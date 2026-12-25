@@ -1,6 +1,6 @@
 # 冲击压缩：选择方法
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix wall/piston`、`nphug` 和 `msst`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix wall/piston`、`nphug` 和 `msst`</p>
 
 冲击波以几个原子面厚的波阵面，把静止的物质带到压强、密度和温度更高的状态。MDAPY 有三种模拟方法，分别回答不同的问题：
 

@@ -56,11 +56,14 @@ between them. The crystal is compressed (blue) between the two glide planes and 
 
 `compute(system, *, progress=None, cancel=None)` takes `progress` and `cancel` as [every
 analysis](index.md#parameters) does. It finds the atoms of the crystal as the [dislocation
-analysis](dislocations.md) does. They include the atoms of stacking faults, which have the
-hcp structure in an fcc crystal and the fcc structure in an hcp crystal. The same holds
-for the two diamond structures. The strain uses the 12 nearest neighbors in fcc and hcp
-and the 14 nearest in bcc. In the diamond structures it uses the 4 nearest neighbors and
-the 3 other nearest neighbors of each of them.
+analysis](dislocations.md) does. That analysis also recognizes the atoms of stacking
+faults, which have the hcp structure in an fcc crystal and the fcc structure in an hcp
+crystal. The same holds for the two diamond structures. `structure` names them, but their
+strain is zero, as for every atom outside the crystal.
+
+The strain uses the 12 nearest neighbors in fcc and hcp and the 14 nearest in bcc. In the
+diamond structures it uses the 4 nearest neighbors and the 3 other nearest neighbors of
+each of them.
 
 ## Results
 

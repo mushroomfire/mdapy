@@ -1,6 +1,6 @@
 # 自旋-晶格动力学
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md)（原子势函数在 GPU 上时） · 单进程 · 不支持 LAMMPS</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)，要求原子的势函数也在 GPU 上 · 单个进程 · 不支持 LAMMPS</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     LAMMPS 引擎不移动磁矩。把磁矩的能量加到 LAMMPS 势函数上：`Overlay([LAMMPS(...), SpinHamiltonian(...)])`：`Overlay` 在 MDAPY 动力学中运行（带或不带 `engine="mdapy"`），原子的力由 LAMMPS 计算，磁矩按本页方式运动。

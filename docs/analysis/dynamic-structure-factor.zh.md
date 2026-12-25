@@ -50,7 +50,7 @@ with plot.style():
 
 ![300 K 下铝的纵向流和横向流的谱沿能带结构路径的分布图，线是静止晶体的声子](images/dynamic-structure-factor.png)
 
-*300 K 下铝的流的谱，分别沿波矢方向（a）和垂直于波矢方向（b）。线是静止晶体的声子。每张图显示使原子沿该方向运动的声子支。离开对称线后，一个声子支在两张图中都出现。盒子在路径上只有少数几个点。每一列是其中一个点，宽度达到与相邻点的中间。*
+*300 K 下铝的流的谱，分别沿波矢方向（a）和垂直于波矢方向（b）。线是静止晶体的声子。每张图显示使原子沿该方向运动的声子支。离开对称线后，一个声子支在两张图中都出现。盒子在路径上只有少数几个点。每一列是其中一个点，向两侧各延伸到与相邻点的中点。*
 
 **声子请看流的谱。** 在第一布里渊区中，`s` 只显示纵向部分，并且除以了频率的平方。横向模式只有在其他布里渊区的波矢处才出现在 `s` 中。
 
@@ -151,7 +151,7 @@ with plot.style():
 | `longitudinal_f`、`transverse_f` | (Q, L + 1) float64 或 None | Å²/ps² | 流随时间的关联函数 |
 | `incoherent`、`incoherent_f` | (Q, L + 1) float64 或 None | 1/THz， | 非相干的 S(q, ν)，以及自中间散射函数，后者在 t = 0 处为 1 |
 | `partial_incoherent`、`partial_incoherent_f` | 字典 | | 每种元素的这两个量，按该元素的每个原子计 |
-| `f_error`、`s_error`、`longitudinal_error`、`transverse_error`、`incoherent_error` | (Q, L + 1) float64 或 None | | 标准误差，计算方法与[速度](velocity-autocorrelation.md#results)相同，在 ν = 0 处偏小；`incoherent_error` 是 `incoherent_f` 的误差 |
+| `f_error`、`s_error`、`longitudinal_error`、`transverse_error`、`incoherent_error` | (Q, L + 1) float64 或 None | | 标准误差，计算方法与[速度](velocity-autocorrelation.md#results)相同，在 ν = 0 处略偏小；`incoherent_error` 是 `incoherent_f` 的误差 |
 | `fractions`、`num_frames`、`num_blocks` | 字典、int32、int32 | | 每种元素的比例、读取的帧数，以及计算误差所用的块数 |
 
 **与实验对应的量。** `result.weighted("neutron")` 返回的 S(q, ν) 中，每对元素都乘以它们的相干散射长度，单位为 fm² 每 THz 每原子。`result.weighted("xray")` 使用每个长度处的形状因子，单位为电子数² 每 THz 每原子。`weights={"H": 6.6681}` 替换某些元素的权重，与[全散射](total-scattering.md)相同。

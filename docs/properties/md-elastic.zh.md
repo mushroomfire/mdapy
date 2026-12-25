@@ -1,6 +1,6 @@
 # 由分子动力学计算弹性常数
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `mdapy.properties.elastic.md_elastic_constants(system, potential, temperature,
 *, pressure=0.0, strain=0.01, timestep=0.001, equilibration=10000,

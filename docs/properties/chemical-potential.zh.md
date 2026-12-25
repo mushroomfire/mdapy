@@ -1,6 +1,6 @@
 # 化学势差
 
-<p class="runs-on" markdown>**运行位置** CPU 和 [GPU](../simulation/gpu.md)，配 [EAM](../simulation/potentials/eam.md)、[NEP](../simulation/potentials/nep.md) 或 [MIRAP](../simulation/potentials/mirap.md) 势函数</p>
+<p class="runs-on" markdown>**运行环境** CPU 和 [GPU](../simulation/gpu.md)，配 [EAM](../simulation/potentials/eam.md)、[NEP](../simulation/potentials/nep.md) 或 [MIRAP](../simulation/potentials/mirap.md) 势函数</p>
 
 `mdapy.properties.thermodynamics.chemical_potential_difference(frames, calculator,
 elements, temperature, *, blocks=10)` 给出固定成分的合金中一种元素的化学势减去另一种元素的化学势。在平衡构型中，把两种元素的每个原子依次试作另一种元素：只计算能量的变化，不作任何改变。该差值是自由能对成分的斜率。从[自由能](free-energy.md)已知的某一成分出发积分，便得到固溶体的自由能（包含其短程有序），可用于[相图](phase-diagram.md)。

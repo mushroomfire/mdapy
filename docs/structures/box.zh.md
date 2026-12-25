@@ -28,7 +28,7 @@ box.minimum_image([[9.0, 0.0, 0.0]])  # [[-1, 0, 0]]
 
 | 构造方法 | 含义 |
 |---|---|
-| `Box.from_lengths_angles(a, b, c, alpha=90, beta=90, gamma=90, origin, pbc)` | 由边长（Å）和夹角（度）创建（alpha 在 **b** 与 **c** 之间，beta 在 **a** 与 **c** 之间，gamma 在 **a** 与 **b** 之间）。**a** 沿 x 轴，**b** 在 xy 平面内。 |
+| `Box.from_lengths_angles(a, b, c, alpha=90, beta=90, gamma=90, origin, pbc)` | 由边长（Å）和夹角（度）创建（alpha 在 **b** 与 **c** 之间，beta 在 **a** 与 **c** 之间，gamma 在 **a** 与 **b** 之间）。** a** 沿 x 轴，**b** 在 xy 平面内。 |
 | `Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)` | 由 LAMMPS 的边界 `(xlo, ylo, zlo)`、`(xhi, yhi, zhi)` 和倾斜因子 `(xy, xz, yz)` 创建。 |
 | `Box.enclosing(positions, padding=1.0)` | 包住一组原子的非周期正交盒子，用于分子和团簇。 |
 

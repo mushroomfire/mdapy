@@ -82,7 +82,7 @@ with plot.style():
 
 | 函数 | 画出 |
 |---|---|
-| `parity(reference, predicted, *, ax=None, label="", unit="", scale=1.0, density=False, color=None)` | 预测值对参考值，并画出对角线。图例显示均方根误差乘以 `scale`。`density` 用六边形密度图代替点。画在同一个 `ax` 上的几组数据共用范围和对角线 |
+| `parity(reference, predicted, *, ax=None, label="", unit="", scale=1.0, density=False, color=None)` | 以预测值对参考值作图，并画出对角线。图例显示均方根误差乘以 `scale`。`density` 用六边形密度图代替点。画在同一个 `ax` 上的几组数据共用范围和对角线 |
 | `scatter(system, x, y, *, ax=None, atoms=None, max_points=20000, color=None)` | 原子的两列、分量或表达式中一个对另一个，写法与 `system[x]` 相同，用于所有原子，或掩码、索引 `atoms` 选出的原子。只画有限值，至多画 `max_points` 个原子，它们用固定的种子随机选出 |
 
 **结构**
@@ -101,9 +101,9 @@ with plot.style():
 
 | 函数 | 画出 |
 |---|---|
-| `msd(result, *, timestep=1.0, ax=None, fit=None)` | 均方位移对时间，时间单位为 ps。`fit=(first, last)` 对这些间隔拟合一条直线，图例显示扩散系数，即斜率除以 6 |
-| `velocity_autocorrelation(result, *, ax=None, partial=False)` | [速度自相关](../velocity-autocorrelation.md)除以它在零点的值，对时间；用 `partial` 时还有每种元素的 |
-| `vibrational_dos(result, *, ax=None, partial=False)` | 同一结果的振动态密度对频率，标准误差画成色带；用 `partial` 时还有每种元素的 |
+| `msd(result, *, timestep=1.0, ax=None, fit=None)` | 均方位移随时间的变化，时间单位为 ps。`fit=(first, last)` 对这些间隔拟合一条直线，图例显示扩散系数，即斜率除以 6 |
+| `velocity_autocorrelation(result, *, ax=None, partial=False)` | [速度自相关](../velocity-autocorrelation.md)除以它在零点的值后随时间的变化；用 `partial` 时还有每种元素的 |
+| `vibrational_dos(result, *, ax=None, partial=False)` | 同一结果的振动态密度随频率的变化，标准误差画成色带；用 `partial` 时还有每种元素的 |
 | `dynamic_structure_factor(result, quantity="s", *, ax=None, unit="THz", log=False, vmax=None, cmap="viridis")` | [动态结构因子](../dynamic-structure-factor.md)的分布图，或它的 `"incoherent"`、`"longitudinal"` 或 `"transverse"` 谱。对于[磁矩](../spin-structure-factor.md)，是 `"transverse"`、`"longitudinal"` 或 `"total"` 谱。横轴是路径，或波矢的长度或编号。`unit="meV"` 用能量，`log` 使颜色跨越四个数量级，`vmax` 是最后一种颜色对应的值 |
 | `van_hove(result, *, ax=None, element=None, gaussian=False)` | [自 Van Hove 函数](../van-hove.md)的位移密度，每个时间一条曲线，用于所有原子或一种 `element`。`gaussian` 加上一条虚线，表示均方位移相同的高斯运动 |
 
@@ -136,8 +136,8 @@ with plot.style():
 
 | 函数 | 画出 |
 |---|---|
-| `site_potentials(result, *, ax=None)` | [带电缺陷](../../properties/charged-defects.md)周围每个原子处的势对距离，以及点电荷的势和两者之差。虚线以外差值的平均用来对齐晶胞 |
-| `formation_energies(result, *, ax=None, **options)` | 缺陷的形成能对 Fermi 能级：每个电荷态一条细线，沿稳定的电荷态一条粗线，每个跃迁处一个点 |
+| `site_potentials(result, *, ax=None)` | [带电缺陷](../../properties/charged-defects.md)周围每个原子处的势随距离的变化，以及点电荷的势和两者之差。虚线以外差值的平均用来对齐晶胞 |
+| `formation_energies(result, *, ax=None, **options)` | 缺陷的形成能随 Fermi 能级的变化：每个电荷态一条细线，沿稳定的电荷态一条粗线，每个跃迁处一个点 |
 | `huang_rhys_factors(result, *, ax=None, smearing=0.006, **options)` | [缺陷](../../properties/luminescence.md)的光学跃迁与声子的耦合，对声子能量：谱函数中每个模式是 `smearing` eV 的高斯峰；每个模式的因子画成一根柱，它的坐标轴在右边 |
 | `lineshape(result, *, ax=None, **options)` | 缺陷的发光带或吸收带，对光子能量 |
 | `configuration_coordinate(result, *, ax=None)` | 缺陷的两个态沿它们的结构之间的路径的能量，画出给定的点和拟合的曲线 |

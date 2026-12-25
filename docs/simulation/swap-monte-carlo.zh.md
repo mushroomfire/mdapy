@@ -1,6 +1,6 @@
 # 原子交换蒙特卡洛
 
-<p class="runs-on" markdown>**运行位置** CPU 和 [GPU](gpu.md)，配 [EAM](potentials/eam.md)、[NEP](potentials/nep.md) 或 [MIRAP](potentials/mirap.md) 势函数</p>
+<p class="runs-on" markdown>**运行环境** CPU 和 [GPU](gpu.md)，使用 [EAM](potentials/eam.md)、[NEP](potentials/nep.md) 或 [MIRAP](potentials/mirap.md) 势函数</p>
 
 `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,

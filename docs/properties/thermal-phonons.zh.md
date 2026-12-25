@@ -1,6 +1,6 @@
 # 有限温度下的声子
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `mdapy.properties.phonons.thermal_phonons(cell, potential, temperature)` 由[分子动力学](../simulation/running.md)给出晶体在某温度下的声子：即在运动原子上最能给出力的力常数。它们包含了[简谐声子](phonons.md)略去的内容：振动感受到偏离能量极小值的晶体，且盒子具有该温度下的尺寸。`phonons_from_frames` 用任何动力学（如*从头算*分子动力学）的构型做同样的事。
 

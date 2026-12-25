@@ -1,6 +1,6 @@
 # 自适应时间步长
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix dt/reset`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix dt/reset`</p>
 
 `AdaptiveTimestep` 是[分子动力学](running.md)运行的一个[控制项](controls.md)，按最快的原子设定时间步长：任何原子在一步中的移动不超过给定距离。碰撞级联中的原子起初带几百电子伏，在不到一皮秒内减速；起初对它足够短的时间步长会浪费其余部分的运行时间，而适合其余部分的步长又会让它过深地闯入近邻。
 

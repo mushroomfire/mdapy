@@ -1,6 +1,6 @@
 # 势函数之间的切换
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md)；不支持 LAMMPS</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · 不支持 LAMMPS</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     LAMMPS 引擎没有 `Switch`。使用 LAMMPS 计算器时，`MolecularDynamics(..., engine="mdapy")` 在 MDAPY 动力学中运行它，每一步的力由 LAMMPS 计算。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。

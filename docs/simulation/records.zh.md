@@ -1,6 +1,6 @@
 # 记录与帧
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
 [分子动力学](running.md)的运行边进行边给出：`thermo` 中的热力学状态、显示进度的日志，以及原子：在 `frames` 中，或由 `iterate` 逐个给出，写入文件或直接送入分析。
 

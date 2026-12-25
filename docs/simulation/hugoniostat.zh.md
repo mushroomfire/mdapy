@@ -1,6 +1,6 @@
 # Hugoniostat
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix nphug`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix nphug`</p>
 
 `run(..., ensemble="nphug")` 把晶体保持在某压强下（沿一个轴，或各轴相同），同时其恒温器把能量驱向某参考态的 Hugoniot 曲线：即定常冲击波在其后方留下的状态，
 

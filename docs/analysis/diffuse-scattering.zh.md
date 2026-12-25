@@ -81,12 +81,12 @@ X 射线几乎看不到这种有序，因为 Mo 和 W 只比它们在元素周�
 
 以原点为中心的立方体包含盒子中直到其半宽的所有波矢，也包括 Bragg 峰。由这样的立方体可以分两步计算粉末的衍射图：
 
-1. `powder()` 像粉末那样把强度对所有方向取平均。它返回一条谱线，其中有 Bragg 峰之间各球壳上的平均强度，以及每一族 Bragg 峰的总和。
-2. `pattern()` 把这条谱线变成某一波长的粉末衍射图，单位与 [`PowderDiffraction`](powder-diffraction.md) 相同。
+1. `powder()` 像粉末那样把强度对所有方向取平均。它返回强度分布（profile），其中有 Bragg 峰之间各球壳上的平均强度，以及每一族 Bragg 峰的总和。
+2. `pattern()` 把这个强度分布变成某一波长的粉末衍射图，单位与 [`PowderDiffraction`](powder-diffraction.md) 相同。
 
-衍射图需要全部强度，所以计算立方体时要用 `subtract_mean=False`，并且不用 `laue`。如果减去平均值，谱线的各球壳只显示短程有序。
+衍射图需要全部强度，所以计算立方体时要用 `subtract_mean=False`，并且不用 `laue`。如果减去平均值，强度分布的各球壳只显示短程有序。
 
-用 `partials=True` 时，结果还保存每种元素的振幅。这样 `weighted()` 就能给出另一种辐射的谱线（总是全部强度），而不必重新计算立方体。
+用 `partials=True` 时，结果还保存每种元素的振幅。这样 `weighted()` 就能给出另一种辐射的强度分布（总是全部强度），而不必重新计算立方体。
 
 **内存。** 强度在立方体的每个点占 8 B。振幅对每个点和每种元素占 16 B。对于下一个例子的 217³ 个点和四种元素，它们分别是 0.08 GB 和 0.65 GB。
 
@@ -102,7 +102,7 @@ profile = cube.powder()  # 1/24 r.l.u. 的球壳，Bragg 峰族
 lab = profile.pattern(1.5406, (20, 120), 5000, broadening=0.05)
 
 # 30 keV 同步辐射 X 射线（f' 和 f'' 取自 Henke et al. (1993)）
-# 和中子，由同样的偏谱得到
+# 和中子，由同样的偏强度分布得到
 synchrotron = profile.weighted(
     "xray",
     anomalous={"Nb": (0.10, 1.75), "Mo": (0.04, 1.89),
@@ -132,11 +132,11 @@ with plot.style():
 
 ![原子位移后的 B2 畴的粉末衍射图](images/diffuse-powder.png)
 
-*原子位移后的畴对 Cu Kα1 X 射线的粉末衍射图，一条由谱线得到，另一条由对盒子的每个波矢求和的 `PowderDiffraction` 得到。两者的总和相差在 1e-5 以内。在峰之间，`PowderDiffraction` 统计落入每个区间的波矢，这个数目在平均值附近涨落。谱线则用每个球壳的平均强度乘以其中波矢的平均数目，得到大晶体的衍射图。Bragg 峰是位于精确角度处的高斯峰，峰之间的部分与 `PowderDiffraction` 一样展宽。*
+*原子位移后的畴对 Cu Kα1 X 射线的粉末衍射图，一条由强度分布得到，另一条由对盒子的每个波矢求和的 `PowderDiffraction` 得到。两者的总和相差在 1e-5 以内。在峰之间，`PowderDiffraction` 统计落入每个区间的波矢，这个数目在平均值附近涨落。强度分布则用每个球壳的平均强度乘以其中波矢的平均数目，得到大晶体的衍射图。Bragg 峰是位于精确角度处的高斯峰，峰之间的部分与 `PowderDiffraction` 一样展宽。*
 
-对于这个有 217³ 个点和四种元素的立方体，计算在 4 个线程上用了 6 s，内存最多 2.0 GB。谱线用了 0.8 s，每张衍射图用几毫秒。
+对于这个有 217³ 个点和四种元素的立方体，计算在 4 个线程上用了 6 s，内存最多 2.0 GB。强度分布用了 0.8 s，每张衍射图用几毫秒。
 
-**该用哪一个。** `PowderDiffraction` 对任意形状的盒子给出同样的衍射图，并且不需要振幅。如果需要许多波长、辐射或晶格常数，或者需要把衍射图的漫散射部分与峰分开，谱线就有用。在这个例子中，B2 的超结构峰 (100) 淹没在畴的漫散射之下。对于 X 射线，这一族的总和只有 (110) 族总和的 7e-7。
+**该用哪一个。** `PowderDiffraction` 对任意形状的盒子给出同样的衍射图，并且不需要振幅。如果需要许多波长、辐射或晶格常数，或者需要把衍射图的漫散射部分与峰分开，强度分布就有用。在这个例子中，B2 的超结构峰 (100) 淹没在畴的漫散射之下。对于 X 射线，这一族的总和只有 (110) 族总和的 7e-7。
 
 `powder(width=None)` 返回 `PowderProfile`：
 
@@ -152,12 +152,12 @@ with plot.style():
 | `radiation` | str 或 None | `"xray"`、`"neutron"`，为每种元素都给出权重时为 `None` |
 | `subtract_mean`、`laue` | bool | 是否减去了平均权重，强度是否以 Laue 单位表示，与立方体相同；由 `weighted` 得到时为 `False` |
 | `partial_diffuse`、`partial_bragg` | 字典或 None | 每对元素 `(s, t)` 的偏强度的 `diffuse` 和 `bragg`，按原子序数 `s` 不在 `t` 之后；没有振幅时为 `None` |
-| `weighted(radiation=None, *, weights=None, anomalous=None)` | `PowderProfile` | 另一种辐射的全部强度的谱线，由偏谱线得到，权重取每个球壳中点处和每一族处的值 |
+| `weighted(radiation=None, *, weights=None, anomalous=None)` | `PowderProfile` | 另一种辐射的全部强度的强度分布，由偏强度分布得到，权重取每个球壳中点处和每一族处的值 |
 | `pattern(wavelength=1.5406, two_theta=(10, 90), bins=1600, *, lattice_constant=None, lorentz=True, polarization="unpolarized", broadening=None)` | `PowderDiffractionResult` | 全部强度的粉末衍射图，单位与 `PowderDiffraction` 相同，并有 `diffuse` 和 `bragg` 两部分，见[下文](#definition) |
 
 `pattern` 的参数与 `PowderDiffraction` 相同，只有两个例外：
 
-- `lattice_constant` 决定角度，|q| = 2π |h| / a，例如可以取测量的晶格常数。不给出时用盒子的平均晶格常数。谱线和它的权重不变。
+- `lattice_constant` 决定角度，|q| = 2π |h| / a，例如可以取测量的晶格常数。不给出时用盒子的平均晶格常数。强度分布和它的权重不变。
 - `broadening` 是高斯分布的半高全宽，单位为度。每一族 Bragg 峰成为位于精确角度处的这样一个高斯峰。峰之间的部分逐个区间展宽，与 `PowderDiffraction` 相同。两者描述同一台仪器。
 
 MDAPY 不把衍射图归一到某个峰，也不扣除背景。`powder` 需要立方晶胞，因为球壳和峰族只用一个晶格常数。
@@ -177,7 +177,7 @@ MDAPY 不把衍射图归一到某个峰，也不扣除背景。`powder` 需要�
 | `laue` | bool | `False` | | 以 Laue 单位给出强度，即除以权重的方差 |
 | `symmetrize` | str | `None` | | `"cubic"` 对立方体的 48 个旋转和反射取平均；这时盒子沿每个轴的晶胞数必须相同。平均同时包括 q 和 −q，因此会消除反常散射项在两者之间造成的差别 |
 | `tolerance` | float64 | 1e-6 | | 非均匀变换的相对容差，从 1e-14 到 0.1 |
-| `anomalous` | str 到 float64 元组的字典 | `None` | 电子 | 某些元素的反常散射项 f′ 和 f″，它们的形状因子变为 f(q) + f′ + i f″；只用于 X 射线，并且只用于没有给出权重的元素。[Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993) 这样的表按能量列出它们，其中 f₁ 为 Z + f′ |
+| `anomalous` | str 到 float64 元组的字典 | `None` | 电子数 | 某些元素的反常散射项 f′ 和 f″，它们的形状因子变为 f(q) + f′ + i f″；只用于 X 射线，并且只用于没有给出权重的元素。[Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993) 这样的表按能量列出它们，其中 f₁ 为 Z + f′ |
 | `partials` | bool | `False` | | 同时保存每种元素的振幅，用于元素对的偏强度和 `PowderProfile.weighted`；不能与 `symmetrize` 一起使用 |
 
 `compute(system, *, progress=None, cancel=None)` 的 `progress` 和 `cancel` 与[其他分析](index.md#parameters)相同。体系需要 `element` 列。盒子必须沿 x、y 和 z 都是周期性的，棱沿这些轴，它们也是晶体的立方轴。
@@ -217,7 +217,7 @@ MDAPY 不把衍射图归一到某个峰，也不扣除背景。`powder` 需要�
 体系没有 `element` 列时，`compute` 抛出 `MissingProperty`。遇到下面的情况，它抛出 `InvalidParameter`：
 
 - 体系没有原子，或者某种元素没有权重；
-- 盒子没有在 x、y 和 z 三个方向上都是周期性的，棱不沿这些轴，或者短得放不下一个立方晶胞；
+- 盒子在 x、y、z 三个方向上不都是周期性的，棱不沿这些轴，或者短得放不下一个立方晶胞；
 - `center` 不在盒子的网格上；
 - 使用了 `symmetrize="cubic"`，而沿各轴的晶胞数不同；
 - 使用了 `laue`，而所有原子的权重相同；
@@ -231,11 +231,11 @@ MDAPY 不把衍射图归一到某个峰，也不扣除背景。`powder` 需要�
 - 没有振幅时调用 `partial`，或者体系中没有所给的元素；
 - 立方体不以原点为中心，或者各晶格常数之差超过平均值的 1e-3 时，调用 `powder`。对这样的盒子请用 `PowderDiffraction`。
 
-没有偏谱线，或者权重对 `DiffuseScattering` 来说也不允许时，`PowderProfile.weighted` 抛出它。遇到下面的情况，`PowderProfile.pattern` 抛出它：
+没有偏强度分布，或者权重对 `DiffuseScattering` 来说也不允许时，`PowderProfile.weighted` 抛出它。遇到下面的情况，`PowderProfile.pattern` 抛出它：
 
 - 减去了平均权重，或者强度以 Laue 单位表示；请用 `subtract_mean=False, laue=False` 计算立方体；
 - 波长、区间数、晶格常数或展宽不为正；
-- 2θ 的范围不是递增的，不在 0 到 180 度之间，或者超出谱线的球壳；
+- 2θ 的范围不是递增的，不在 0 到 180 度之间，或者超出强度分布的球壳；
 - 偏振方式未知。
 
 ## 定义 { #definition }
@@ -291,9 +291,9 @@ $$
 
 对实数权重，它就是 $I(\mathbf q)$ 本身。复数权重给 $I(\mathbf q)$ 加上 $-\sum_{s,t} \mathrm{Im}(w_s w_t^*)\, \mathrm{Im}(A_s A_t^*)$。这一项从 $\mathbf q$ 到 $-\mathbf q$ 变号，因此在粉末中抵消，因为粉末的球壳和峰族同时包含两者。
 
-**粉末谱线。** `powder` 把以原点为中心的立方体的点分成两类。h、k 和 l 不全是整数的点归入球壳 $i w \le |\mathbf h| < (i + 1) w$。其余的点是 Bragg 峰。$m = h^2 + k^2 + l^2 > 0$ 相同的归为一族，$\sqrt m$ 直到最后一个球壳的外缘。这些族的 h、k、l 都不超出立方体。
+**粉末强度分布。** `powder` 把以原点为中心的立方体的点分成两类。h、k 和 l 不全是整数的点归入球壳 $i w \le |\mathbf h| < (i + 1) w$。其余的点是 Bragg 峰。$m = h^2 + k^2 + l^2 > 0$ 相同的归为一族，$\sqrt m$ 直到最后一个球壳的外缘。这些族的 h、k、l 都不超出立方体。
 
-`weighted` 按上面的公式对偏谱线求和。权重取 $q = 2\pi |\mathbf h| / a$ 处的值，其中 $a$ 是平均晶格常数，$|\mathbf h|$ 是每个球壳的中点或每一族的 $\sqrt m$。
+`weighted` 按上面的公式对偏强度分布求和。权重取 $q = 2\pi |\mathbf h| / a$ 处的值，其中 $a$ 是平均晶格常数，$|\mathbf h|$ 是每个球壳的中点或每一族的 $\sqrt m$。
 
 **粉末衍射图。** `pattern` 在 $|\mathbf h| = 2a \sin\theta / \lambda$ 处计算 2θ 的每个区间，区间的宽度为 $\Delta$，中点为 $2\theta$。设 $\bar I$ 是那里的球壳的平均强度，在各球壳中点之间按 2θ 线性插值。它乘以这个区间中盒子的点的平均数目：
 

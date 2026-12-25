@@ -1,6 +1,6 @@
 # 压痕
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix indent`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix indent`</p>
 
 `Indenter` 是[分子动力学](running.md)运行的一个[控制项](controls.md)，即虚拟压头，同 LAMMPS 的 `fix indent`：球、圆柱或平面一侧的区域，用力 $K d^2$ 把其内部的原子推出，$d$ 为进入的深度。以恒定速度压入晶体就形成压痕；原子对它的作用力就是载荷。
 

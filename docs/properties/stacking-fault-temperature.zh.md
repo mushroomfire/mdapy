@@ -1,6 +1,6 @@
 # 有限温度下的层错
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `mdapy.properties.defects.stacking_fault_free_energy(crystal, potential, direction,
 temperatures)` 给出各温度下层错单位面积的自由能：有层错与无层错晶体[自由能](free-energy.md)之差，两者在同一个盒子中，尺寸为该温度和压强下晶体的尺寸。静止时的能量由 [`stacking_fault_energy`](defect-energies.md) 计算。

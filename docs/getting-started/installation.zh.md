@@ -88,7 +88,7 @@ python -c "import mdapy; mdapy.show_versions()"  # “GPU part” 一行给出�
 
 ### DFT 使用的 NVIDIA 库 { #nvidias-libraries-for-the-dft }
 
-除非你想用 `DFT(kernels="vendor")`，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 `kernels="vendor"` 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。`mdapy-cuda12` 不包含这些库。可选依赖 `cuda12-vendor` 把它们与它一起安装：
+除非你想用 `DFT(kernels="vendor")`，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 `kernels="vendor"` 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。`mdapy-cuda12` 不包含这些库。可选依赖 `cuda12-vendor` 会把这个包和这些库一起安装：
 
 ```bash
 pip install "mdapy[cuda12-vendor]"

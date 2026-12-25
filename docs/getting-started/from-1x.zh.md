@@ -6,7 +6,7 @@ MDAPY 2.0 是重新编写的，1.x 的脚本不经修改不能在它上面运行
 
 - **体系从不改变。** 每次修改都返回一个新的体系，例如 `system.with_columns(...)` 或 `system.with_box(...)`。1.x 的 `system.cal_*` 方法把结果写入 `system.data`。它们现在是类，用法是 `result = Analysis(parameters).compute(system)`。要把结果的列加到体系中，请写 `system = system.with_columns(result)`。
 - **位置是一列。** `positions` 是 (N, 3) float64 的一列，`velocities` 和 `forces` 也是。1.x 中则是 `x`、`y`、`z`、`vx` 等。原子的 polars DataFrame 在 1.x 中是 `system.data`，现在是 `system.table`。
-- **每样东西都有自己的模块。** 它们是 `mdapy.io`、`mdapy.build`、`mdapy.transform`、`mdapy.identify`（结构分析）、`mdapy.analysis`、`mdapy.calculators`、`mdapy.simulation`、`mdapy.properties`、`mdapy.mlip`、`mdapy.visualization` 和 `mdapy.interop`。`mdapy` 本身只包含基础部分：`System`、`Box`、`Topology`、`NeighborList` 和线程数。
+- **所有功能都归入各个模块。** 它们是 `mdapy.io`、`mdapy.build`、`mdapy.transform`、`mdapy.identify`（结构分析）、`mdapy.analysis`、`mdapy.calculators`、`mdapy.simulation`、`mdapy.properties`、`mdapy.mlip`、`mdapy.visualization` 和 `mdapy.interop`。`mdapy` 本身只包含基础部分：`System`、`Box`、`Topology`、`NeighborList` 和线程数。
 - **近邻列表是一个对象**，不再是体系的状态。只需创建一次，再交给共用它的所有分析：`compute(system, neighbors=nl)`。
 - **势函数是一个参数**，例如 `minimize(system, potential)`。它不再作为 `system.calc` 附在体系上。
 - **结果有带名称的属性。** 结果不再有 `plot()` 方法，图改由 [`mdapy.visualization.plot`](../analysis/visualization/plots.md) 绘制。
@@ -105,7 +105,7 @@ write("copper.dump", system)
 | `cal_chill_plus(cutoff)` | `ChillPlus(cutoff)` | `chill_plus_structure` |
 | `identify_fcc_planar_faults=True` | `PlanarFaults()` | `planar_fault` |
 
-各结构的编号与 1.x 和 OVITO 相同：0 为 other，1 为 fcc，2 为 hcp，3 为 bcc，4 为 ico。它们用于共近邻分析、Ackland-Jones 和多面体模板匹配的前五种结构。`result.names` 包含各名称，`result.counts()` 返回每种结构的原子数。
+各结构的编号与 1.x 和 OVITO 相同：0 为 other，1 为 fcc，2 为 hcp，3 为 bcc，4 为 ico。这些编号适用于共近邻分析、Ackland-Jones 和多面体模板匹配的前五种结构。`result.names` 包含各名称，`result.counts()` 返回每种结构的原子数。
 
 ## 其他分析 { #other-analyses }
 

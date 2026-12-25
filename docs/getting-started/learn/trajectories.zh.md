@@ -132,7 +132,7 @@ with read_trajectory("melt.xyz") as trajectory:
     print(np.round(again.values, 2))
 ```
 
-这些数是每隔十帧的 fcc 原子比例。不同计算机上的熔化过程略有不同，所以你得到的数也可能不同：
+这些数是每十帧取一帧得到的 fcc 原子比例。不同计算机上的熔化过程略有不同，所以你得到的数也可能不同：
 
 ```text
 61

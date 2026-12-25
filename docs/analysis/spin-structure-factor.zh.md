@@ -64,7 +64,7 @@ with plot.style():
 
 ![铁磁体和反铁磁体的磁矩的横向动态结构因子沿布里渊区路径的分布图，以及线性自旋波理论的能量](images/spin-structure-factor.png)
 
-*20 K 下铁磁体（a）和反铁磁体（b）的自旋波。点是线性理论在盒子的每个波矢处的能量。每一列是其中一个波矢，宽度达到与相邻波矢的中间。（b）中 H 处的亮斑来自反铁磁体的磁有序，它的轴已稍微偏离 z。*
+*20 K 下铁磁体（a）和反铁磁体（b）的自旋波。点是线性理论在盒子的每个波矢处的能量。每一列是其中一个波矢，向两侧各延伸到与相邻波矢的中点。（b）中 H 处的亮斑来自反铁磁体的磁有序，它的轴已稍微偏离 z。*
 
 ## 参数 { #parameters }
 
@@ -95,7 +95,7 @@ with plot.style():
 | `transverse` | (Q, L + 1) float64 或 None | μ<sub>B</sub>²/THz | 垂直于轴的 S(q, ν)，取两个方向之一；它显示自旋波 |
 | `longitudinal` | (Q, L + 1) float64 或 None | μ<sub>B</sub>²/THz | 沿轴的 S(q, ν)；在 q = 0 和磁有序的波矢处，有序的磁矩表现为 ν = 0 处的谱线 |
 | `total` | (Q, L + 1) float64 | μ<sub>B</sub>²/THz | 三个方向之和 |
-| `total_error`、`longitudinal_error`、`transverse_error` | (Q, L + 1) float64 或 None | μ<sub>B</sub>²/THz | 标准误差，计算方法与[速度](velocity-autocorrelation.md#results)相同，在 ν = 0 处偏小 |
+| `total_error`、`longitudinal_error`、`transverse_error` | (Q, L + 1) float64 或 None | μ<sub>B</sub>²/THz | 标准误差，计算方法与[速度](velocity-autocorrelation.md#results)相同，在 ν = 0 处略偏小 |
 | `tensor` | (Q, L + 1, 3, 3) float64 | μ<sub>B</sub>²/THz | x、y 和 z 每两个分量的 S(q, ν) |
 | `tensor_f` | (Q, L + 1, 3, 3) float64 | μ<sub>B</sub>² | 随时间的关联函数，没有展宽；`tensor_f[:, 0]` 是静态结构因子 |
 | `axis` | (3,) float64 或 None | | 纵向部分的单位矢量。如果没有给出轴，而平均磁矩小于磁矩大小的十分之一，它就是 `None`，`longitudinal` 和 `transverse` 也是如此 |

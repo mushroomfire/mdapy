@@ -7,7 +7,7 @@ hide:
 
 分析用来回答关于结构或轨迹的问题。原子从哪里来都可以：MDAPY 的模拟、LAMMPS 的 dump、VASP 的输出，或者 MDAPY 能读取的其他任何文件。有些分析为每个原子算出一个值，例如晶体结构或应变。另一些分析为整个体系算出一个结果，例如径向分布函数。
 
-**从这里开始：**教程的第 [2 课：向原子提问](../getting-started/learn/analyses.md)介绍了分析功能。接着可以看[共近邻分析](cna.md)和[径向分布函数](rdf.md)。几乎所有分析的[用法都一样](#how-an-analysis-is-used)。
+**从这里开始：** 教程的第 [2 课：向原子提问](../getting-started/learn/analyses.md)介绍了分析功能。接着可以看[共近邻分析](cna.md)和[径向分布函数](rdf.md)。几乎所有分析的[用法都一样](#how-an-analysis-is-used)。
 
 <div class="grid cards overview" markdown>
 
@@ -130,7 +130,7 @@ hide:
 - **[结构因子](structure-factor.md)** 计算 S(q)，包括总的和每对元素的。
 - **[全散射](total-scattering.md)** 计算 X 射线或中子实验测得的 S(q) 和 G(r)。
 - **[漫散射](diffuse-scattering.md)** 计算 Bragg 峰之间和峰周围的强度。
-- **[粉末衍射](powder-diffraction.md)** 计算 X 射线或中子的粉末衍射谱。
+- **[粉末衍射](powder-diffraction.md)** 计算 X 射线或中子的粉末衍射图。
 - **[电子衍射](electron-diffraction.md)** 计算沿某个晶带轴的选区衍射花样。
 
 </div>
@@ -183,7 +183,7 @@ hide:
 - **[时间序列](time-series.md)** 从每一帧收集一个数。
 - **[帧间差值](frame-difference.md)** 计算每个原子的某个值相对参考帧变化了多少。
 - **[冻结值](freeze.md)** 把某一帧的值带到其他帧。
-- **[轨迹平滑](smooth-trajectory.md)** 平均掉振动，保留缓慢的运动。
+- **[平滑轨迹](smooth-trajectory.md)** 平均掉振动，保留缓慢的运动。
 - **[轨迹线](trajectory-lines.md)** 跟踪每个原子的路径，可以直接绘制。
 - **[空间分箱](spatial-binning.md)** 计算沿盒子的分布曲线和平面上的分布图。
 - **[直方图](histogram.md)** 给出原子的数值怎样分布。
@@ -202,7 +202,7 @@ hide:
 - **[绘图](visualization/plots.md)** 按期刊的样式绘制结果。
 - **[插值](fitting/interpolation.md)** 用样条穿过直线或网格上的值。
 - **[曲线拟合](fitting/curve-fitting.md)** 用最小二乘法拟合多项式、曲面和其他任意函数。
-- **[状态方程](fitting/equation-of-state.md)** 根据几个体积下的能量，计算平衡体积、能量和体模量。
+- **[状态方程](fitting/equation-of-state.md)** 根据几个体积下的能量，计算平衡体积、能量和体积模量。
 
 </div>
 
@@ -242,9 +242,9 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 
 除了 `system`，这些参数都只能用关键字给出。不是每个分析都接受全部参数。例如 Voronoi 分析没有 `neighbors`，因为它对每个胞按需要的范围搜索；很快就能算完的分析没有 `progress` 和 `cancel`。轨迹的分析，例如均方位移和 Lindemann 指数，接收的不是 `system`，而是由多个体系组成的序列 `frames`。每个分析的页面都写明了它的参数。
 
-**什么时候传入近邻列表。**如果几个分析需要相同的近邻，就传入近邻列表，这样 MDAPY 只搜索一次。不传入时，大多数基于截断半径的分析在搜索的同时统计每个原子的近邻，不保存原子对。这样，体系很大时占用的内存也很小。
+**什么时候传入近邻列表。** 如果几个分析需要相同的近邻，就传入近邻列表，这样 MDAPY 只搜索一次。不传入时，大多数基于截断半径的分析在搜索的同时统计每个原子的近邻，不保存原子对。这样，体系很大时占用的内存也很小。
 
-**什么样的列表可以用。**列表必须属于这个体系：它是用这个体系构建的，或者是用盒子和原子位置都相同的另一个体系构建的。它包含的近邻也必须足够：
+**什么样的列表可以用。** 列表必须属于这个体系：它是用这个体系构建的，或者是用盒子和原子位置都相同的另一个体系构建的。它包含的近邻也必须足够：
 
 - 分析截断半径内的近邻时，列表的截断半径不能小于分析的截断半径。
 - 分析 k 个最近邻时，列表中每个原子至少要有 k 个近邻。最近邻列表和按截断半径构建的列表都可以。
@@ -266,9 +266,9 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
 | `structure` | (N,) int8 | 每个原子的类型，是 `names` 中的索引；其列以方法命名，如 `cna_structure` |
-| `names` | str 元组 | 每种类型的名称，小写，如 `"fcc"`；类型 0 总是 `"other"` |
-| `colors` | (3,) float64 元组 | 每种类型的默认颜色，取值 0 到 1 |
-| `counts()` | dict of str to int64 | 按名称给出的每种类型的原子数 |
+| `names` | str 的元组 | 每种类型的名称，小写，如 `"fcc"`；类型 0 总是 `"other"` |
+| `colors` | (3,) float64 的元组 | 每种类型的默认颜色，取值 0 到 1 |
+| `counts()` | dict，从 str 到 int64 | 按名称给出的每种类型的原子数 |
 
 ### 错误 { #errors }
 

@@ -1,6 +1,6 @@
 # 最小能量路径
 
-<p class="runs-on" markdown>**运行位置** CPU，可在[多进程](#on-many-processes)上 · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器，每个像点单独计算</p>
+<p class="runs-on" markdown>**运行环境** CPU，可以用[多个进程](#on-many-processes) · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器，每个像点单独计算</p>
 
 `mdapy.simulation.neb(initial, final, calculator, *, images=5, climb=True,
 spring=1.0, interpolation="linear", max_force=0.01, max_steps=1000,

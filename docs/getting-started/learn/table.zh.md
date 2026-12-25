@@ -61,7 +61,7 @@ System: 2048 atoms (Ni1066 Cu982)
 
 ## 选择原子 { #select-atoms }
 
-`filter` 保留满足条件的原子。你可以把条件写成文字，也可以给出某一列必须有的值，或者两者都用：
+`filter` 保留满足条件的原子。你可以把条件写成字符串，也可以给出某一列必须有的值，或者两者都用：
 
 ```python
 top = alloy.filter("positions.z > 20")

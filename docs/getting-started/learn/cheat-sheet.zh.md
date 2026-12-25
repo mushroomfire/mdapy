@@ -171,7 +171,7 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | 一个磁体 | `DFT(600.0, magmoms={"Fe": 2.5})` |
 | 能量、力和维里 | `dft.compute(system, ("energy", "forces", "virial"))`，然后 `dft.last` |
 | 电子能带 | `structure = electronic_structure(cell, dft)`，然后 `plot.electronic_bands(structure.band_structure("fcc"))` |
-| 电子态密度 | `plot.electronic_dos(structure.dos())`，单位为晶胞的每 eV 态数 |
+| 电子态密度 | `plot.electronic_dos(structure.dos())`，单位为每个晶胞每 eV 的态数 |
 | 网格上的电子密度 | `structure.density()`，然后 `.isosurface(0.4)` 用于 `render(..., mesh=...)` |
 
 ## 拟合数据 { #fit-data }
@@ -183,7 +183,7 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | 过各点的光滑曲线 | `curve = Spline(x, y)`，然后 `curve(new_x)`，其斜率 `curve(new_x, 1)` |
 | 过网格的光滑曲面 | `GridSpline(x, y, z)` |
 | 一个多项式 | `line = fit_polynomial(x, y, 2)`，然后 `line.coefficients`、`line(new_x)` |
-| 两个变量的多项式 | `fit_surface(x, y, z, 2)` |
+| 二元多项式 | `fit_surface(x, y, z, 2)` |
 | 一个峰、一个衰减、一个 Arrhenius 定律 | `fit = fit_curve(gaussian, x, y)`，然后 `fit["center"]`、`fit.errors` |
 | 我自己的函数 | `fit_curve(lambda x, a, b: a * np.exp(-x / b), x, y, guess=[1.0, 10.0])`，然后 `fit.parameters` |
 | 一个状态方程 | `eos = fit_eos(volumes, energies)`，然后 `eos.v0`、`eos.b0`、`eos.pressure(11.0)` |

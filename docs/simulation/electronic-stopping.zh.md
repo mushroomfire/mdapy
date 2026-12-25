@@ -1,6 +1,6 @@
 # 电子阻止
 
-<p class="runs-on" markdown>**运行位置** CPU，可在多进程上 · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix electron/stopping`</p>
+<p class="runs-on" markdown>**运行环境** CPU，可以用多个进程 · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix electron/stopping`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     在 LAMMPS 中，`fix electron/stopping` 不把能量交给 `TwoTemperature`。使用 LAMMPS 计算器时，`MolecularDynamics(..., engine="mdapy")` 在 MDAPY 动力学中同时运行两者，力由 LAMMPS 计算。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。

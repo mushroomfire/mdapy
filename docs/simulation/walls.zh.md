@@ -1,6 +1,6 @@
 # 壁面
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix wall/reflect`，以及沿 z 从下方向上运动的壁面用 `fix wall/piston`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix wall/reflect`；沿 z 从下方向上移动的壁面对应 `fix wall/piston`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     LAMMPS 的壁面要求盒子第一个矢量沿 x、第二个在 xy 平面内，且 LAMMPS 只能让壁面从 z 的低侧向上运动。使用 LAMMPS 计算器时，`MolecularDynamics(..., engine="mdapy")` 在 MDAPY 动力学中运行任意壁面，力由 LAMMPS 计算。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。

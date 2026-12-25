@@ -56,7 +56,7 @@ write_png(
 
 ![按最初的位置着色的原子](images/freeze.png)
 
-*熔化前后的铜。左：晶体，沿 x 方向由蓝到红着色。右：10 ps 后的液体，每个原子仍保留最初位置的颜色。彩色条纹已经混合了几个埃。在盒子两端跨过周期边界的原子，把颜色带到了另一侧。*
+*熔化前后的铜。左：晶体，沿 x 方向由蓝到红着色。右：10 ps 后的液体，每个原子仍保留最初位置的颜色。彩色条纹已在几个 Å 的范围内混合。在盒子两端跨过周期边界的原子，把颜色带到了另一侧。*
 
 ## 参数 { #parameters }
 
@@ -79,7 +79,7 @@ write_png(
 
 ## 另见 { #see-also }
 
-- [帧间差异](frame-difference.md)计算相对参考帧的变化。
+- [帧间差值](frame-difference.md)计算相对参考帧的变化。
 - OVITO 中相同的功能是 [Freeze property](https://docs.ovito.org/reference/pipelines/modifiers/freeze_property.html)。
 
 <!-- translated from 6df7cb07f63a -->

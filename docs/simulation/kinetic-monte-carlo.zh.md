@@ -1,6 +1,6 @@
 # 动力学蒙特卡洛
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器</p>
 
 `mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99,
 centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0,

@@ -23,7 +23,7 @@ squeezed = squeezed.with_columns(
 # 轴比不同于理想值的 hcp 镁
 ElasticStrain("hcp", 3.21, c=5.21)
 
-# 周期盒子中铜的两个扩展刃位错，沿位错线观察
+# 周期盒子中铜的两个分解的刃位错，沿位错线观察
 dipole = dislocation_quadrupole("fcc edge", 3.615, (168.4, 121.4, 75.4), (14, 8, 3),
                                 elements="Cu", dissociation=10)  # fmt: skip
 strain = ElasticStrain("fcc", 3.615).compute(dipole)
@@ -45,7 +45,9 @@ render(dipole, "images/elastic-strain.png", color=strain.volumetric, colormap="c
 | `a` | float64 | | Å | 无应变晶体的晶格常数：立方晶胞的常数，或六方晶胞的 a |
 | `c` | float64 | a √(8/3) | Å | 无应变六方晶胞的晶格常数 c；只用于 hcp 和六方金刚石 |
 
-`compute(system, *, progress=None, cancel=None)` 的 `progress` 和 `cancel` 与[其他分析](index.md#parameters)相同。它用与[位错分析](dislocations.md)相同的方法找出属于晶体的原子。其中包括层错的原子：它们在 fcc 晶体中具有 hcp 结构，在 hcp 晶体中具有 fcc 结构。两种金刚石结构也是如此。计算应变时，fcc 和 hcp 使用 12 个最近邻，bcc 使用 14 个。金刚石结构使用 4 个最近邻，以及它们各自的另外 3 个最近邻。
+`compute(system, *, progress=None, cancel=None)` 的 `progress` 和 `cancel` 与[其他分析](index.md#parameters)相同。它用与[位错分析](dislocations.md)相同的方法找出属于晶体的原子。这种方法也识别层错的原子：它们在 fcc 晶体中具有 hcp 结构，在 hcp 晶体中具有 fcc 结构。两种金刚石结构也是如此。`structure` 给出它们的结构，但它们的应变为零，与晶体以外的所有原子一样。
+
+计算应变时，fcc 和 hcp 使用 12 个最近邻，bcc 使用 14 个。金刚石结构使用 4 个最近邻，以及它们各自的另外 3 个最近邻。
 
 ## 结果 { #results }
 
@@ -94,4 +96,4 @@ $$
 !!! quote "请引用"
     [Stukowski and Arsenlis (2012)](../reference/references.md#stukowski2012elastic)。
 
-<!-- translated from 8de2aca42d35 -->
+<!-- translated from 221985ccbb9d -->

@@ -1,6 +1,6 @@
 # 在 LAMMPS 中
 
-<p class="runs-on" markdown>**运行位置** [LAMMPS](https://www.lammps.org)，stable_30Sep2026</p>
+<p class="runs-on" markdown>**运行环境** [LAMMPS](https://www.lammps.org)，stable_30Sep2026</p>
 
 使用 [LAMMPS 计算器](potentials/lammps.md)时，同样的调用在 LAMMPS 中运行：使用它的 fix `nve`、`nvt`、`npt`、`nph`、`nphug` 和 `msst`，控制项也作为它的 fix，可使用其任何势函数和软件包，用 MPI 在多个进程上或在 GPU 上运行：
 

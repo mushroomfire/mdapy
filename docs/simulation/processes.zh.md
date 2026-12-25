@@ -1,6 +1,6 @@
 # 在多个进程上
 
-<p class="runs-on" markdown>**运行位置** CPU、用 MPI 的多个进程 · 每个进程一块 [GPU](gpu.md) · [LAMMPS](in-lammps.md) 自行划分其运行：见[在多个进程上运行 LAMMPS](../examples/mpi.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU，用 MPI 在多个进程上运行 · 每个进程一块 [GPU](gpu.md) · [LAMMPS](in-lammps.md) 自己划分它的模拟，见[在多个进程上运行 LAMMPS](../examples/mpi.md)</p>
 
 用 `mpirun` 启动的分子动力学脚本在其全部进程上共同运行：每个进程拥有盒子中一个区块内的原子，并保存附近原子的副本，因此对一个进程来说太大或太慢的体系可由多个进程分担，在一台或多台机器上。脚本保持原样，运行结果也一样：与单进程运行一致到力的舍入误差（求和顺序不同）。
 

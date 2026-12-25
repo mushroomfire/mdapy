@@ -1,6 +1,6 @@
 # 多尺度冲击技术
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix msst`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix msst`</p>
 
 `run(..., ensemble="msst")` 沿一个轴压缩周期盒子，如同给定速度的定常冲击波压缩它经过的物质，同 LAMMPS 的 `fix msst` [(Reed et al. 2003)](../reference/references.md#reed2003)：盒子沿该轴的长度服从一个运动方程，把沿该轴的应力驱向冲击波速度 $U_s$ 的 Rayleigh 线，
 

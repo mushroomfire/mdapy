@@ -1,6 +1,6 @@
 # 熔点
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `mdapy.properties.thermodynamics.melting_point(crystal, potential, temperature)` 从一个初始猜测出发，用[分子动力学](../simulation/running.md)中的两相法给出晶体的熔点，动力学在 MDAPY 中运行，[LAMMPS 计算器](../simulation/potentials/lammps.md)则在 LAMMPS 中运行：固体和液体在恒焓恒压下共处一个盒子，两者间的界面移动，直到达到共同温度。某一相占据整个盒子的运行给出新的猜测，直到两相都能保持。
 

@@ -1,6 +1,6 @@
 # 沉积
 
-<p class="runs-on" markdown>**运行位置** CPU，也可在[多进程](processes.md)上 · [GPU](gpu.md)，单进程 · 不支持 [LAMMPS](in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU，也可以用[多个进程](processes.md) · [GPU](gpu.md)，单进程 · 不支持 [LAMMPS](in-lammps.md)</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     `MolecularDynamics(..., engine="mdapy")` 配合 LAMMPS 计算器在 MDAPY 动力学中运行 `Deposit`，力由 LAMMPS 计算。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。

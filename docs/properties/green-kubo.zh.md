@@ -1,6 +1,6 @@
 # Green–Kubo 热导率
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时：EAM、对势、NEP、至多一个消息传递层的 MIRAP、Stillinger–Weber 或 Tersoff） · [LAMMPS](../simulation/in-lammps.md)（多体势须向 LAMMPS 给出各原子的质心形式应力）</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时：EAM、对势、NEP、至多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff） · [LAMMPS](../simulation/in-lammps.md)（多体势须向 LAMMPS 给出各原子的质心形式应力）</p>
 
 `mdapy.properties.transport.green_kubo(system, potential, temperature, ...)` 由平衡[分子动力学](../simulation/running.md)中热流的涨落，按 Green–Kubo 关系给出晶体或液体的热导率，动力学在 MDAPY 中运行，[LAMMPS 计算器](../simulation/potentials/lammps.md)则在 LAMMPS 中运行；`green_kubo_from_flux` 用任何分子动力学的热流做同样的事。与[弛豫时间近似](thermal-conductivity.md)不同，它包含各阶非谐性，原子按经典粒子运动，且不需要力常数。
 

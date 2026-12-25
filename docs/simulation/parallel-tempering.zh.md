@@ -1,6 +1,6 @@
 # 副本交换（并行回火）
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器 · [多进程](processes.md)，各持有自己的副本</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器 · [多个进程](processes.md)，每个进程负责一部分副本</p>
 
 团簇、小合金或缺陷可能有几个由高势垒隔开的状态。低温下分子动力学停留在出发的状态，其平均值仅属于该状态。`mdapy.simulation.ParallelTempering` 让同样的原子同时在几个温度下运行，即*副本*，并让相邻温度不时交换其副本，每次交换按使每个温度保持平衡的规则接受 ([Hukushima and Nemoto 1996](../reference/references.md#hukushima1996))。副本于是在热时越过势垒，把找到的东西带到低温。该方法也叫 replica exchange；[Earl and Deem (2005)](../reference/references.md#earl2005) 作了综述。
 

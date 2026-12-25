@@ -1,6 +1,6 @@
 # 原子组与控制项
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix setforce`、`move`、`addforce` 和 `langevin`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix setforce`、`move`、`addforce` 和 `langevin`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     在 LAMMPS 中，沿某些方向固定原子要求盒子的第一个矢量沿 x、第二个在 xy 平面内，并且一次运行至多 24 个控制项。使用 LAMMPS 计算器时，`MolecularDynamics(..., engine="mdapy")` 在 MDAPY 动力学中运行它们，两个限制都不存在，力由 LAMMPS 计算。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。

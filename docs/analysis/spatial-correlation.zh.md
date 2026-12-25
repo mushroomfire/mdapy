@@ -74,7 +74,7 @@ with plot.style():
 | `correlation` | (bins,) float64 | | 由网格得到的关联函数；没有网格点的区间为 0 |
 | `rdf` | (bins,) float64 | | 同一个网格的径向分布函数；没有网格点的区间为 0 |
 | `q` | (wavevectors,) float64 | 1/Å | 各波矢区间的中心 |
-| `reciprocal` | (wavevectors,) float64 | | 倒空间中的关联函数，单位是两个性质的单位乘以 Å³；两个性质都等于 1 时，它是结构因子除以数密度 |
+| `reciprocal` | (wavevectors,) float64 | | 倒易空间中的关联函数，单位是两个性质的单位乘以 Å³；两个性质都等于 1 时，它是结构因子除以数密度 |
 | `means` | (2,) float64 | | 每个性质对所有原子的平均值 |
 | `mean_squares` | (2,) float64 | | 每个性质的平方的平均值 |
 | `mean_product` | float64 | | 两个性质的乘积对所有原子的平均值 |

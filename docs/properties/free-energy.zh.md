@@ -1,6 +1,6 @@
 # 自由能
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `mdapy.properties.thermodynamics.free_energy(system, potential, temperatures)` 由[分子动力学](../simulation/running.md)给出固体或液体每原子的自由能，动力学在 MDAPY 中运行，[LAMMPS 计算器](../simulation/potentials/lammps.md)则在 LAMMPS 中运行：在一个温度下切换到自由能已知的体系得到，再沿一次运行中的焓推到其他温度。
 

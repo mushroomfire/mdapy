@@ -109,7 +109,7 @@ with MolecularDynamics(relaxed.system, potential, timestep=0.002) as md:
 
 ## 电子 { #electrons }
 
-平面波 DFT 从电子出发计算同一种晶体。它与上面的势函数一样是计算器，所以也可以交给 `minimize` 或 `elastic_constants`。这一段需要其他各段不需要的两样东西：[MDAPY 的 GPU 部分](installation.md#on-a-gpu)，以及铜的赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹中。[第一个计算](../dft/first.md)说明从哪里得到它。为了节省时间，先把晶体缩小为它的原胞：
+平面波 DFT 从电子出发计算同一种晶体。它与上面的势函数一样是计算器，所以也可以交给 `minimize` 或 `elastic_constants`。这一段需要其他各段不需要的两样东西：[MDAPY 的 GPU 部分](installation.md#on-a-gpu)，以及铜的赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹中。[第一个计算](../dft/first.md)说明从哪里得到它。为了节省时间，先把晶体约化为它的原胞：
 
 <!-- skip-test -->
 ```python
@@ -156,7 +156,7 @@ render(
 
 ## 接下来 { #where-next }
 
-- **一步一步地学：** 八课[教程](learn/table.md)，从第一个晶体到受力的晶体。
+- **一步一步地学：** 八课[教程](learn/table.md)，从第一个晶体到受载的晶体。
 - **在 GPU 上计算电子**：[密度泛函理论](../dft/index.md)。
 - **构建训练集**，并训练机器学习势：[MLIP](../mlip/index.md)。
 - **运行模拟**，包括加载、冲击和级联碰撞：[模拟](../simulation/index.md)。

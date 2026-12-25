@@ -1,6 +1,6 @@
 # 系综
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix nve`、`nvt`、`npt`、`nph` 和 `langevin`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix nve`、`nvt`、`npt`、`nph` 和 `langevin`</p>
 
 [`run`](running.md#running) 的 `ensemble` 指明动力学保持什么不变：能量、温度、压强，或对冲击而言波后的状态。恒温器保持温度，恒压器保持压强；它们的目标值可以在一次运行中变化。
 

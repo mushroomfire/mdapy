@@ -30,7 +30,7 @@ curve.integral(3.5, 3.7)  # eV Å
 curve(3.9)  # NaN：数据点范围之外没有值
 ```
 
-一个 `Spline` 可以包含通过同样的点的几条曲线。请把它们作为 `y` 的各列给出。这时，样条的值会多出一个轴。
+一个 `Spline` 可以包含共用同一组 x 的几条曲线。请把它们作为 `y` 的各列给出。这时，样条的值会多出一个轴。
 
 ## 参数 { #parameters }
 
@@ -118,4 +118,4 @@ with plot.style():
 
 - [曲线拟合](curve-fitting.md)得到的曲线从有噪声的值附近经过，而不是通过它们。
 
-<!-- translated from fd1f87b7d2a9 -->
+<!-- translated from 09acba8f7f9a -->

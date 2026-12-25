@@ -48,10 +48,10 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 
 这个函数返回一个 `System`，盒子的三个矢量分别沿 x、y 和 z，原点和原来的盒子相同。盒子里填满原来原子的副本，用 `minimal` 时则是原胞中原子的副本，每一列都会复制。如果出发时的盒子已经是沿 x、y、z 的正交盒子，就直接返回那个体系：原来的晶体，或者用 `minimal` 时它的原胞。
 
-- **id 和分子。**每个副本的 `id` 和大于 0 的 `molecule` 编号，都按原体系中的最大值依次错开，和 [`replicate`](transform.md#results) 一样。
-- **镜像标志。**有 `image` 列时，原子按未卷回的位置放置，并得到新盒子的镜像标志。这些标志必须让成键的原子彼此相邻，和 [`replicate`](transform.md#replicate) 的要求一样。
-- **拓扑。**每个键、键角、二面角和反常二面角连接的都是彼此相邻的原子。没有 `image` 列时，一项中的每个原子都取离该项第一个原子最近的周期镜像。`minimal` 的原胞容纳不下连接不同原胞中原子的项，遇到这样的项，函数会抛出异常。不用 `minimal` 时，这些项会保留。
-- **全局值。**`info` 会保留，但 `energy`、`virial` 和 `entropy_term` 除外，因为它们描述的是整个原体系。
+- **id 和分子。** 每个副本的 `id` 和大于 0 的 `molecule` 编号，都按原体系中的最大值依次错开，和 [`replicate`](transform.md#results) 一样。
+- **镜像标志。** 有 `image` 列时，原子按未卷回的位置放置，并得到新盒子的镜像标志。这些标志必须让成键的原子彼此相邻，和 [`replicate`](transform.md#replicate) 的要求一样。
+- **拓扑。** 每个键、键角、二面角和反常二面角连接的都是彼此相邻的原子。没有 `image` 列时，一项中的每个原子都取离该项第一个原子最近的周期镜像。`minimal` 的原胞容纳不下连接不同原胞中原子的项，遇到这样的项，函数会抛出异常。不用 `minimal` 时，这些项会保留。
+- **全局值。** `info` 会保留，但 `energy`、`virial` 和 `entropy_term` 除外，因为它们描述的是整个原体系。
 
 ## 错误 { #errors }
 

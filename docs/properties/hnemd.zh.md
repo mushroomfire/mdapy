@@ -1,6 +1,6 @@
 # HNEMD 热导率
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时：EAM、对势、NEP、至多一个消息传递层的 MIRAP、Stillinger–Weber 或 Tersoff） · 不能在 LAMMPS 中运行</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时：EAM、对势、NEP、至多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff） · 不能在 LAMMPS 中运行</p>
 
 !!! note "使用 LAMMPS 势函数时"
     HNEMD 只在 MDAPY 的动力学中运行，且需要各原子的质心形式应力（centroid stress）。LAMMPS 计算器传递的是 LAMMPS 的 `stress/atom`，而非其 `centroid/stress/atom`，因此即使用 `engine="mdapy"` 也不能做 HNEMD：应改用 MDAPY 自己的同一势函数计算器，例如 EAM 文件用 `EAM`、NEP 模型用 `NEP`。

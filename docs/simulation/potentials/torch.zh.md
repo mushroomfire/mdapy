@@ -1,7 +1,7 @@
 <!-- needs: torch -->
 # PyTorch 模型
 
-<p class="runs-on" markdown>**运行位置** CPU、多个进程 · PyTorch 的 GPU（动力学的时间步在 CPU 上推进） · 在 LAMMPS 中这类模型通过 `pair_style mliap` 和各模型自带的 pair style 使用</p>
+<p class="runs-on" markdown>**运行环境** CPU，也可以用多个进程；或者通过 PyTorch 使用 GPU，这时时间步仍在 CPU 上计算 · 在 LAMMPS 中，这类模型用 `pair_style mliap` 或各个模型自己的 pair style 运行</p>
 
 `Torch(model)` 计算用 PyTorch 编写的机器学习势的能量、力和维里：可以是经 AOTInductor 预先编译成 `.pt2` 包的模型（运行时无需模型的 Python 代码），也可以是一个 `torch.nn.Module`。它需要 PyTorch，`pip install mdapy[torch]`，或从 [pytorch.org](https://pytorch.org) 安装适合你的 GPU 的版本。PyPI 上的 PyTorch 在 Linux 上用 CUDA 13 构建，已无法在 V100 上计算，V100 需要用 CUDA 12.6 构建的版本：`torch.cuda.get_arch_list()` 中必须有 `sm_70`。
 

@@ -7,7 +7,7 @@ hide:
 
 在 MDAPY 里，几乎做任何事都从 `System` 开始。它就是一个原子构型：一张表，每个原子一行，再加上[模拟盒子](box.md)和能量等几个全局值。它可以从文件读入，可以用 MDAPY 搭建，也可以从别的程序转换过来，然后交给计算器、模拟或分析使用。
 
-**从这里开始：**先看[原子体系](system.md)和[读写文件](io.md)。想一步一步地学，可以看教程第 [1](../getting-started/learn/table.md) 课和第 [4](../getting-started/learn/your-files.md) 课。
+**从这里开始：** 先看[原子体系](system.md)和[读写文件](io.md)。想一步一步地学，可以看教程第 [1](../getting-started/learn/table.md) 课和第 [4](../getting-started/learn/your-files.md) 课。
 
 <div class="grid cards overview" markdown>
 

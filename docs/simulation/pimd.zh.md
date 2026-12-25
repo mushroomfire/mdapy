@@ -1,6 +1,6 @@
 # 路径积分
 
-<p class="runs-on" markdown>**运行位置** CPU，珠子可分在[多进程](processes.md)上 · 力可在 [GPU](gpu.md) 上 · 不支持 LAMMPS</p>
+<p class="runs-on" markdown>**运行环境** CPU，珠子可以分给[多个进程](processes.md) · 力可以在 [GPU](gpu.md) 上计算 · 不支持 LAMMPS</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     LAMMPS 引擎没有路径积分。`MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")` 在 MDAPY 动力学中运行它们，每个珠子的力由 LAMMPS 计算，单进程。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。

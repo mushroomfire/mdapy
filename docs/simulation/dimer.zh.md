@@ -1,6 +1,6 @@
 # 从单个状态寻找鞍点
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器</p>
 
 `mdapy.simulation.dimer(system, calculator, *, mode=None, seed=0, separation=0.01,
 max_force=0.01, max_steps=1000, max_step=0.1, timestep=0.001, turns=4, callback=None,

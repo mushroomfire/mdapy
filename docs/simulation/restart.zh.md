@@ -1,6 +1,6 @@
 # 续算文件
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · 不支持 [LAMMPS](in-lammps.md)，它用 `write_restart` 写自己的续算文件</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · 不支持 [LAMMPS](in-lammps.md)，它用 `write_restart` 写自己的续算文件</p>
 
 !!! tip "使用 LAMMPS 势函数时"
     LAMMPS 引擎用 `md.command("write_restart file")` 写 LAMMPS 自己的续算文件。MDAPY 动力学中的 LAMMPS 计算器，即 `MolecularDynamics(..., engine="mdapy")`，写本页的续算文件，并可用 `MolecularDynamics.load(path, LAMMPS(...))` 从中继续。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。

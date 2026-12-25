@@ -134,7 +134,7 @@ $$
 
 其中求和遍及各对元素。复数权重的虚部在这两个波矢之间互相抵消。
 
-**得到同一衍射图的其他方法。** 也可以用 [`DiffuseScattering`](diffuse-scattering.md#powder-patterns)，由倒空间中以原点为中心的立方体计算衍射图。它使用各球壳上的平均强度，并把漫散射部分与 Bragg 峰分开。LAMMPS 的 `compute xrd` 对与 MDAPY 相同的波矢求和，但使用国际表（International Tables）的形状因子。两者相差不超过 0.3 %。
+**得到同一衍射图的其他方法。** 也可以用 [`DiffuseScattering`](diffuse-scattering.md#powder-patterns)，由倒易空间中以原点为中心的立方体计算衍射图。它使用各球壳上的平均强度，并把漫散射部分与 Bragg 峰分开。LAMMPS 的 `compute xrd` 对与 MDAPY 相同的波矢求和，但使用国际表（International Tables）的形状因子。两者相差不超过 0.3 %。
 
 ## 计算方法 { #computation }
 
@@ -163,7 +163,7 @@ Bragg 峰之间的区间与直接求和的偏差最多为其强度的 3e-9。
 
 ## 另见 { #see-also }
 
-- [漫散射](diffuse-scattering.md)在倒空间中显示 Bragg 峰之间的强度。
+- [漫散射](diffuse-scattering.md)在倒易空间中显示 Bragg 峰之间的强度。
 - [全散射](total-scattering.md)计算玻璃、液体或无序晶体的 S(q) 和对分布函数。
 - [电子衍射](electron-diffraction.md)计算电子显微镜的衍射花样。
 

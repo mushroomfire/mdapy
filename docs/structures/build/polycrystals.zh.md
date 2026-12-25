@@ -124,11 +124,11 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 | `min_distance` | float64 | 0.7 × `unit` 中的最近距离 | Å | 两个原子之间的最小距离。比这更近的原子会去掉，而且尽可能少去，和 [`find_overlapping`](../overlapping.md) 一样。如果结构单元由分子组成，默认值只考虑不同分子之间的距离 |
 | `seed` | int64 或 `numpy.random.Generator` | `None` | | 决定种子点的随机位置和晶粒的随机取向 |
 
-**柱状多晶。**如果盒子沿某个轴不比 `unit` 的盒子长，多晶就是柱状的。它的种子点都在一个平面内，每个晶粒沿这个轴贯穿整个盒子，而且只绕这个轴旋转。盒子沿这个轴的长度取 `unit` 的长度。两个盒子都必须是正交的。
+**柱状多晶。** 如果盒子沿某个轴不比 `unit` 的盒子长，多晶就是柱状的。它的种子点都在一个平面内，每个晶粒沿这个轴贯穿整个盒子，而且只绕这个轴旋转。盒子沿这个轴的长度取 `unit` 的长度。两个盒子都必须是正交的。
 
-**旋转。**`random_rotations(count, *, seed=None)` 返回在所有取向上均匀分布的旋转。`rotations_about(axis, angles)` 返回绕同一个轴的旋转，角度以度为单位，用于柱状多晶的晶粒。
+**旋转。** `random_rotations(count, *, seed=None)` 返回在所有取向上均匀分布的旋转。`rotations_about(axis, angles)` 返回绕同一个轴的旋转，角度以度为单位，用于柱状多晶的晶粒。
 
-**孪晶。**`twin_lamellae(cell, layers)` 需要一个周期晶体，它的第三个盒子矢量沿 z，原子分布在垂直于 z 的等间距平面上，例如 z 沿 [111] 的 fcc。`layers` 是每个片层的原子面数，至少为 2。
+**孪晶。** `twin_lamellae(cell, layers)` 需要一个周期晶体，它的第三个盒子矢量沿 z，原子分布在垂直于 z 的等间距平面上，例如 z 沿 [111] 的 fcc。`layers` 是每个片层的原子面数，至少为 2。
 
 ## 结果 { #results }
 

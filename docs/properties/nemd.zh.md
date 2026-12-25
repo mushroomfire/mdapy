@@ -1,6 +1,6 @@
 # NEMD 热导率
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `mdapy.properties.transport.nemd(system, potential, temperature)` 由非平衡分子动力学（NEMD）给出晶体沿某盒子矢量的热导率：一个高温和一个低温 Langevin 热浴驱动热量在两者之间流过晶体，热导率等于热流除以它建立的温度梯度。它在 MDAPY 中运行（CPU 或 [GPU](../simulation/gpu.md)），[LAMMPS 计算器](../simulation/potentials/lammps.md)则在 LAMMPS 中运行；热浴是 [`Langevin`](../simulation/controls.md) 控制。热浴控制的是开始时处于其切片中的原子，各为一组：在液体中这些原子会漂出其切片，热导率就没有意义了。液体应采用 [Green–Kubo](green-kubo.md) 热导率或 `convective=True` 的 [HNEMD](hnemd.md)；在液态氩和液态硅中，NEMD 给出的值是上述方法结果的四倍。
 

@@ -1,6 +1,6 @@
 # 变形
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix deform`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix deform`</p>
 
 `Deform` 是[分子动力学](running.md)运行的一个[控制项](controls.md)，以恒定速率拉伸、压缩或剪切盒子，原子随之移动：即拉伸、压缩或剪切试验的加载。
 

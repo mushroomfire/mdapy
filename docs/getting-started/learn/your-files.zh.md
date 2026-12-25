@@ -124,7 +124,7 @@ shape: (4, 3)
 ## 动手试试 { #try-it }
 
 1. 逐帧地只把不是 fcc 的原子写入 `defects.xyz`。`frame.filter("...")` 保留满足条件的原子。
-2. 只在每隔一个的 dump 文件中统计 fcc 原子。
+2. 每两个 dump 文件取一个，统计其中的 fcc 原子。
 
 ??? note "参考答案"
 

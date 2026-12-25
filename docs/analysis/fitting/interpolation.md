@@ -35,7 +35,7 @@ curve.integral(3.5, 3.7)  # eV Å
 curve(3.9)  # NaN: no values beyond the points
 ```
 
-A `Spline` can contain several curves through the same points. Give them as the columns of
+A `Spline` can contain several curves at the same x. Give them as the columns of
 `y`. The values of the spline then have one more axis.
 
 ## Parameters

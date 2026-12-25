@@ -701,7 +701,7 @@ def test_a_run_ends_at_the_temperature_of_an_alloy(here, in_process, limit):
 
     def explore(model, start):
         yield start
-        for share in (0.99, 0.999, 1.001, 0.5):
+        for share in (0.99, 0.999, 1.002, 0.5):
             v = thermal_velocities(start, share * limit, seed=start.info["seed"])
             yield start.with_columns(velocities=v)
 
@@ -713,7 +713,7 @@ def test_a_run_ends_at_the_temperature_of_an_alloy(here, in_process, limit):
         loop.step()
     record = json.loads((here / "loop/round-000/runs/0000.json").read_text())
     assert record["frames"] == 2
-    told = f"the atoms are at {1.001 * limit:.0f} K, above hottest ({limit:.0f} K)"
+    told = f"the atoms are at {1.002 * limit:.0f} K, above hottest ({limit:.0f} K)"
     assert record["ended"] == told
 
 

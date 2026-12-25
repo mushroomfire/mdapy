@@ -244,7 +244,7 @@ radial distribution function.
 
 **OVITO** computes in double precision, as MDAPY does. The following must agree:
 
-- structure types, cluster sizes, occupancies and bins must be the same;
+- structure types, cluster sizes, occupancies and the counts in bins must be the same;
 - floating-point values must agree within 1e-10. This includes the mean squared displacements.
   For Steinhardt parameters weighted by Voronoi faces the tolerance is 1e-8, because the areas
   come from two tessellations;
@@ -259,8 +259,8 @@ radial distribution function.
 3e-5 Å. The tolerances are therefore larger:
 
 - values must agree within 1e-4;
-- the numbers of neighbors and the bins of the radial distribution function may differ only by
-  the pairs that are closer than 1e-4 Å to a cutoff or to the edge of a bin;
+- the numbers of neighbors and the counts in the bins of the radial distribution function may
+  differ only by the pairs that are closer than 1e-4 Å to a cutoff or to the edge of a bin;
 - Steinhardt parameters of the 12 nearest neighbors are compared with those that MDAPY computes
   from the rounded positions of freud, and must agree within 3e-4. Only atoms whose 12th and
   13th neighbors differ in distance by more than 1e-4 Å are compared, which is nearly all.

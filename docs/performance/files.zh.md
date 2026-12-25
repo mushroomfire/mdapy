@@ -1,6 +1,6 @@
 # 读写文件
 
-本页把 MDAPY 与 [OVITO](https://www.ovito.org) 和 [ASE](https://wiki.fysik.dtu.dk/ase/) 比较。这些程序读写 LAMMPS dump、LAMMPS data 文件和扩展 XYZ，包括不压缩的和 gzip 压缩的，有 4 000 到近 1000 万个原子。只有当一个程序读出的位置与 MDAPY 写入的相同，或者 MDAPY 能从它写出的文件中读回同一个体系时，才对它计时。
+本页把 MDAPY 与 [OVITO](https://www.ovito.org) 和 [ASE](https://wiki.fysik.dtu.dk/ase/) 比较。这些程序读写 LAMMPS dump、LAMMPS data 文件和扩展 XYZ，包括不压缩的和 gzip 压缩的，体系有 4 000 到近 1000 万个原子。只有当一个程序读出的位置与 MDAPY 写入的相同，或者 MDAPY 能从它写出的文件中读回同一个体系时，才对它计时。
 
 ## 结果 { #results }
 
@@ -19,7 +19,7 @@
 
 ### 时间和内存 { #times-and-memory }
 
-每个时间都是三次中最短的。内存是调用在体系之外需要的内存，即进程的峰值常驻内存减去计时开始前的峰值。
+每个时间都是三次中最短的。内存是读写本身所需的内存，不包括体系，即进程的峰值常驻内存减去计时开始前的峰值。
 
 #### OVITO { #ovito }
 
@@ -154,7 +154,7 @@
 
 gzip 压缩的案例使用同样的调用，只是路径以 `.gz` 结尾。
 
-体系是 fcc 铜，原子沿每个轴随机偏离 0.1 Å。dump 文件有 `id type x y z` 这几列。data 文件的 atom style 是 atomic，并写有铜的质量。扩展 XYZ 文件包含元素和位置。
+体系是 fcc 铜，原子沿每个轴随机偏离 0.1 Å。dump 文件有 `id type x y z` 这几列。data 文件的原子样式（atom style）是 atomic，并写有铜的质量。扩展 XYZ 文件包含元素和位置。
 
 MDAPY 写每个数时，用能够精确读回所需的位数，最多 17 位。OVITO 按要求写 17 位有效数字。ASE 完整地写出 data 文件中的位置，但扩展 XYZ 中的位置只写 8 位小数，所以它的扩展 XYZ 文件大约小三分之一。
 
@@ -174,7 +174,7 @@ MDAPY 写每个数时，用能够精确读回所需的位数，最多 17 位。O
 ```bash
 python benchmarks/comparison.py run --group files \
     --sizes 4000 32000 256000 2048000 9841500 \
-    --threads 40 --memory 170 --timeout 1800 --output files.json   # as above
+    --threads 40 --memory 170 --timeout 1800 --output files.json   # 与上面相同
 python benchmarks/comparison.py table files.json
 python benchmarks/comparison.py plot files.json files.png
 ```

@@ -122,7 +122,7 @@ neighbor lists.
   the perfect crystal, and rebuild it equally often. Both use a skin of 1 Å and check the
   list at every step.
 - **The time** of LAMMPS is the loop time that it reports. The time of MDAPY is that of
-  `run`, which also computes the forces and records the state at the start and at the end.
+  `run`, which also computes the forces once at the start and records the state at the end.
 - **The neighbor lists of KOKKOS**: it ran with full lists and Newton's third law off, its
   default on GPUs, and with half lists and the law on, and the faster of the two counts. Its
   Stillinger–Weber, Tersoff and MEAM need the law on, so they ran with half lists only.
@@ -176,9 +176,10 @@ at the [end of this page](#running-it_1) instead.
 - **Without a CUDA-aware MPI** the data goes through the memory of the host, which is slower.
   With `MDAPY_GPU_AWARE_MPI=0`, which forces this, 4 GPUs need 5.32 ms per step for EAM with
   2 048 000 atoms, 1.83 ms for Lennard-Jones and 3.64 ms for Tersoff.
-- **NEP**, measured in MDAPY alone with the UNEP-v1 model of Song et al. (2024) for fcc copper
-  at 600 K in mixed precision: a step of 864 000 atoms takes 26.1, 15.1 and 8.9 ms on 1, 2 and
-  4 GPUs, and a step of 256 000 atoms 8.1, 5.0 and 3.0 ms.
+- **NEP**, measured in MDAPY alone with the UNEP-v1 model of [Song et al.
+  (2024)](../reference/references.md#song2024) for fcc copper at 600 K in mixed precision: a
+  step of 864 000 atoms takes 26.1, 15.1 and 8.9 ms on 1, 2 and 4 GPUs, and a step of
+  256 000 atoms 8.1, 5.0 and 3.0 ms.
 
 ### MIRAP
 
@@ -219,12 +220,12 @@ OpenMPI 4.1.6 built with CUDA. At constant pressure, each step also computes the
 | 500,000 for each GPU | 2 | 386.3 (98 %) | |
 | 500,000 for each GPU | 4 | 398.9 (95 %) | |
 
-Each case of MIRAP ran once, except those of 256,000 atoms at constant pressure, which ran
+Each case of MIRAP ran once, except those of 256 000 atoms at constant pressure, which ran
 twice; the table gives their mean.
 
-XL needs much memory. In mixed precision, one V100 of 32 GB could hold 1,000,188 atoms of this
-alloy, at constant volume and at constant pressure. Four of them could hold 3,456,000 atoms at
-constant volume, 864,000 on each. These are the largest sizes that were tried, and with 31 GiB
+XL needs much memory. In mixed precision, one V100 of 32 GB could hold 1 000 188 atoms of this
+alloy, at constant volume and at constant pressure. Four of them could hold 3 456 000 atoms at
+constant volume, 864 000 on each. These are the largest sizes that were tried, and with 31 GiB
 in use they leave little room for more. These runs had 220 steps, because the memory grows
 when the neighbor list is built again.
 

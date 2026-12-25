@@ -4,7 +4,7 @@
 
 | 体系 | 势函数 | 温度 | 时间步长 | 原子数 |
 |---|---|---:|---:|---|
-| 铜 | Zhou et al. 的 EAM；Morse | 600 K | 2 fs | 256 000 和 2 048 000 |
+| 铜 | Zhou 等人的 EAM；Morse | 600 K | 2 fs | 256 000 和 2 048 000 |
 | 镍 | ADP | 600 K | 2 fs | 256 000 和 2 048 000 |
 | 硅 | Stillinger–Weber；Tersoff | 1000 K | 1 fs | 262 144 和 2 097 152 |
 | 氩 | Lennard-Jones | 60 K | 5 fs | 131 072 和 1 048 576 |
@@ -35,7 +35,7 @@ MDAPY 先运行 50 步。然后两个程序都从这个状态的原子位置和�
 - **六种势函数中的五种**：MDAPY 在每一行都更快。它的速度与 LAMMPS 之比，EAM 为 1.19 到 1.35，Morse 为 1.20 到 1.33，ADP 为 1.16 到 1.25，Tersoff 为 1.05 到 1.17，Stillinger–Weber 为 1.03 到 1.14。
 - **Lennard-Jones**：每个进程的原子很少时，LAMMPS 更快。有 131 072 个原子时，MDAPY 与 LAMMPS 的速度之比在 16 个进程上为 0.97，在 40 个进程上为 0.91。有 1 048 576 个原子时，两者在 40 个进程上一样快。在其余各行，MDAPY 的速度是 LAMMPS 的 1.05 到 1.07 倍。
 - **LAMMPS 的 OPT 包**不在表中。对于 Lennard-Jones，它在每一行都比 MDAPY 快：在有两颗 Xeon Gold 6248 的节点上，MDAPY 的速度是它的 0.73 到 0.85。
-- **LAMMPS 打印的循环时间**比这里测得的时间最多短 9 %。这是用 EAM 和 Lennard-Jones 的较小体系、在 skin 为 1 Å 时比较的。以循环时间为准，用 EAM 时 MDAPY 的速度是 LAMMPS 的 1.17 到 1.29 倍；用 Lennard-Jones 时，在 4、16 和 40 个进程上，速度之比为 1.02、0.88 和 0.90。
+- **LAMMPS 打印的循环时间**（loop time，即主循环所用的时间）比这里测得的时间最多短 9 %。这是用 EAM 和 Lennard-Jones 的较小体系、在 skin 为 1 Å 时比较的。以循环时间为准，用 EAM 时 MDAPY 的速度是 LAMMPS 的 1.17 到 1.29 倍；用 Lennard-Jones 时，在 4、16 和 40 个进程上，速度之比为 1.02、0.88 和 0.90。
 - **另一种节点**有两颗 Xeon Gold 6248，比值与此相近：EAM 为 1.13 到 1.30，Morse 为 1.15 到 1.31，ADP 为 1.13 到 1.23，Tersoff 为 1.02 到 1.11，Stillinger–Weber 为 0.99 到 1.12，Lennard-Jones 为 0.77 到 1.10。每种势函数的最低值都出现在 40 个进程上。在这些运行中，两个程序在不同的节点上，并且 MDAPY 的时间包括它的准备时间。
 - **skin**：在 LAMMPS 中，Lennard-Jones 从较小的 skin 得益最多，而 ADP 用 2 Å 更快。
 - **本页的早期版本**给出的 MDAPY 与 LAMMPS 的速度之比是 0.66 到 1.12。此后，MDAPY 的对势、EAM 和 ADP 都变快了，见[版本说明](../about/release-notes.md)。

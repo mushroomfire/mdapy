@@ -13,30 +13,30 @@
 ### 结果说明 { #what-they-show }
 
 - **200 万个原子时与 OVITO 相比**：在共有的每项分析中，MDAPY 都更快。
-    - 建立近邻列表的速度是 7.5 倍，需要的内存是四分之一。
+    - 建立近邻列表的速度是 7.5 倍，内存只需要 OVITO 的四分之一。
     - 计算 Voronoi 胞的速度是 22 到 24 倍。
-    - 用 Voronoi 面计算 Steinhardt 参数的速度是 502 倍（1.3 s 与 11 分钟）。
+    - 用 Voronoi 面计算 Steinhardt 参数的速度是 502 倍（1.3 s 对 11 分钟）。
     - 查找团簇的速度是 5.7 倍。
     - 其他所有分析的速度是 1.2 到 3.7 倍。
 - **规模较小时与 OVITO 相比**：从 32 000 个原子起，只有原子应变这一项分析，MDAPY 并不总是更快。在这项分析中，4 000 个原子时 OVITO 的速度是 MDAPY 的 3 倍，32 000 个原子时是 1.3 倍。256 000 个原子时，MDAPY 的速度是 OVITO 的 1.1 倍，200 万个原子时是 1.2 倍。
 - **与 freud 相比**：从 256 000 个原子起，MDAPY 在每项分析中都更快。32 000 个原子时，两者的团簇分析一样快。从 256 000 个原子起，MDAPY 的速度是 freud 的若干倍：
-    - 近邻列表：23 到 26 倍，200 万个原子时内存是七分之一；
+    - 近邻列表：23 到 26 倍，200 万个原子时，内存是 freud 的七分之一；
     - 12 个最近邻：6 到 9 倍；
     - Voronoi 胞：32 到 39 倍；
     - 用 Voronoi 面计算的 Steinhardt 参数：39 到 42 倍；
     - 用 12 个最近邻计算的 Steinhardt 参数，以及径向分布函数：2.9 到 4.7 倍；
     - 团簇分析：2.2 到 2.5 倍。
-- **几项分析共用一次近邻搜索**：对铜做六项分析并共用一个近邻列表时，200 万个原子 MDAPY 需要 0.80 s，而六个案例分别计时共需要 1.54 s。256 000 个原子时，分别是 0.11 s 和 0.21 s。（共用列表时，径向分布函数算到 5 Å，单独计算时算到 6 Å。）OVITO 用一条流水线做这六项分析，所用的时间与六个案例之和差不多，分别是 2.97 s 和 3.11 s。
+- **几项分析共用一次近邻搜索**：对铜做六项分析并共用一个近邻列表，200 万个原子时，MDAPY 需要 0.80 s，而六个案例分别计时共需要 1.54 s。256 000 个原子时，分别是 0.11 s 和 0.21 s。（共用列表时，径向分布函数算到 5 Å，单独计算时算到 6 Å。）OVITO 用一条流水线做这六项分析，所用的时间与六个案例之和差不多，分别是 2.97 s 和 3.11 s。
 - **需要时才给出 Voronoi 面**：不要各个面时，MDAPY 计算 200 万个胞的体积和配位数需要 0.99 s 和 205 MB。要给出每个面和它的近邻、面积和棱时，需要 1.17 s 和 1.7 GB。
 - **多面体模板匹配**只在需要时才查找每个原子的近邻。200 万个原子时，除体系以外它占用 174 MB，OVITO 占用 248 MB。
 - **轨迹**：从 dump 文件读取 20 帧并计算均方位移，从 32 000 个原子起，速度是 OVITO 的 1.6 到 1.7 倍。大部分时间用于读取。
 - **4 000 个原子**时，MDAPY 完成单帧的各项分析需要 1 到 15 ms。这时 MDAPY 在大多数分析中也更快。例外是：
     - 与 OVITO 相比：团簇分析、Wigner–Seitz 占据数和原子应变是 OVITO 更快，均方位移两者一样快；
-    - 与 freud 相比：团簇分析是 freud 更快（0.0009 s 与 0.0056 s），12 个最近邻两者差不多一样快。
+    - 与 freud 相比：团簇分析是 freud 更快（0.0009 s 对 0.0056 s），12 个最近邻两者差不多一样快。
 
 ### 时间和内存 { #times-and-memory }
 
-每个时间都是三次中最短的。内存是计算在体系以外需要的内存，即进程常驻内存的峰值减去计时之前的峰值。
+每个时间都是三次中最短的。内存是计算本身所需的内存，不包括体系，即进程常驻内存的峰值减去计时之前的峰值。
 
 #### OVITO { #ovito }
 
@@ -175,7 +175,7 @@
 | Ackland–Jones 分析 | fcc Cu | `AcklandJonesAnalysis()` | `AcklandJonesModifier()` | |
 | 多面体模板匹配 | fcc Cu | `PolyhedralTemplateMatching()` | `PolyhedralTemplateMatchingModifier()` | |
 | 中心对称参数 | fcc Cu | `CentroSymmetryParameter(12)` | `CentroSymmetryModifier(num_neighbors=12)` | |
-| 金刚石结构 | 金刚石 Si | `DiamondStructure()` | `IdentifyDiamondModifier()` | |
+| 金刚石结构 | 金刚石结构的 Si | `DiamondStructure()` | `IdentifyDiamondModifier()` | |
 | Steinhardt q2–q6，12 个近邻 | fcc Cu | `SteinhardtParameters((2, 3, 4, 5, 6), num_neighbors=12)` | `SteinhardtParametersModifier(neighbor_mode=NearestNeighbors, num_neighbors=12, max_l=6)` | `Steinhardt([2, 3, 4, 5, 6])`，使用 `{"num_neighbors": 12, "exclude_ii": True}` |
 | Steinhardt q2–q6，Voronoi | fcc Cu | `SteinhardtParameters((2, 3, 4, 5, 6), voronoi=True, weighted=True)` | `SteinhardtParametersModifier(neighbor_mode=Voronoi, max_l=6)` | `Voronoi()`，再在其近邻上用 `Steinhardt([2, 3, 4, 5, 6], weighted=True)` |
 | 径向分布函数 | fcc Cu | `RadialDistributionFunction(6.0, bins=200)` | `CoordinationAnalysisModifier(cutoff=6.0, number_of_bins=200)` | `RDF(bins=200, r_max=6.0)` |
@@ -184,7 +184,7 @@
 | 带面的 Voronoi 胞 | fcc Cu | `VoronoiAnalysis(faces=True)` | `VoronoiAnalysisModifier(generate_bonds=True)` | `Voronoi()` |
 | 团簇分析，2 Å | 随机点 | `ClusterAnalysis(cutoff=2.0)` | `ClusterAnalysisModifier(cutoff=2.0, sort_by_size=True)` | `Cluster()`，使用 `{"r_max": 2.0}` |
 | Wigner–Seitz 占据数 | fcc Cu，0.5 % 空位 | `WignerSeitz(reference)` | `WignerSeitzAnalysisModifier()` | |
-| 原子应变，3 Å | 应变的 fcc Cu | `AtomicStrain(reference, 3.0)` | `AtomicStrainModifier(cutoff=3.0)` | |
+| 原子应变，3 Å | 有应变的 fcc Cu | `AtomicStrain(reference, 3.0)` | `AtomicStrainModifier(cutoff=3.0)` | |
 | 均方位移，20 帧 | 随机行走的 fcc Cu，从 dump 读入 | `MeanSquaredDisplacement(unwrap=False).compute(read_trajectory(path))` | 对文件各帧用 `DiffusionModifier()` | |
 | 铜的六项分析，一次近邻搜索 | fcc Cu | `NeighborList.build(system, 5.0)` 交给自适应共近邻、Ackland–Jones、中心对称、Steinhardt（12 个近邻）、5 Å 内的径向分布函数和 3 Å 内的键角分析 | 六个修改器组成的一条流水线 | |
 | Steinhardt q2–q6 与 RDF，一次近邻搜索 | fcc Cu | `NeighborList.build(system, 5.0)` 交给两者 | 两个修改器组成的一条流水线 | 两者共用一个 `AABBQuery` |
@@ -203,7 +203,7 @@ fcc 铜的原子沿每个轴随机位移 0.1 Å，与室温时相当；硅的原
 
 **OVITO** 与 MDAPY 一样用双精度计算。下面各项必须一致：
 
-- 结构类型、团簇大小、占据数和各个分箱必须相同；
+- 结构类型、团簇大小、占据数和各分箱中的计数必须相同；
 - 浮点数的差必须在 1e-10 以内，均方位移也是如此。对于用 Voronoi 面加权的 Steinhardt 参数，容差是 1e-8，因为面积来自两个不同的剖分；
 - 在近邻列表中，每个原子的近邻数必须相同，近邻距离之和也必须相同；
 - Voronoi 胞的体积和面数必须相同。计算各个面时，每个原子在 OVITO 中的键数还必须等于在 MDAPY 中的面数。在几百万个原子中，有时一个剖分找到一个面积为零的面，而另一个没有找到。这种情况最多允许每 100 000 个原子中有一个，计算各个面时最多两个。
@@ -211,7 +211,7 @@ fcc 铜的原子沿每个轴随机位移 0.1 Å，与室温时相当；硅的原
 **freud** 用单精度计算，在 600 Å 的盒子中，位置的舍入误差约为 3e-5 Å。因此容差更大：
 
 - 数值的差必须在 1e-4 以内；
-- 近邻数和径向分布函数的各个分箱，差别只能来自这样的原子对：它们的距离与截断半径或分箱的边界相差不到 1e-4 Å；
+- 近邻数和径向分布函数各分箱中的计数，差别只能来自这样的原子对：它们的距离与截断半径或分箱的边界相差不到 1e-4 Å；
 - 对于 12 个最近邻的 Steinhardt 参数，用来比较的是 MDAPY 由 freud 舍入后的位置算出的值，差必须在 3e-4 以内。只比较第 12 个和第 13 个近邻的距离相差超过 1e-4 Å 的原子，这几乎是全部原子。freud 的球谐函数用单精度计算，由此产生的差别最大为 2e-5，每一百万个原子中有几个可达 2e-4；
 - freud 中每个大于 0.01 Å² 的 Voronoi 面，在 MDAPY 中也必须有。freud 会漏掉一些较远近邻的面，它们都小于 0.02 Å²，所以它用 Voronoi 面计算的 Steinhardt 参数只一致到 1e-3 以内。
 
@@ -230,4 +230,4 @@ python benchmarks/comparison.py plot results.json ratio.png
 
 命令 `run` 把每个案例和规模的一行 JSON 追加到 `results.json`，或追加到用 `--output` 指定的文件。这一行包括机器、版本、各程序的一致程度，以及它们的时间和内存峰值。要增加一个案例，就在 `_cases()` 中加一个 `Case`。它说明怎样构建体系和怎样调用 MDAPY，并对每个其他程序说明怎样调用它，以及怎样把它的结果与 MDAPY 的比较。
 
-<!-- translated from b00d9e4fb434 -->
+<!-- translated from fb8a9ecdf175 -->

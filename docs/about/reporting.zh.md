@@ -45,7 +45,7 @@ torch                2.11.0
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `file` | text stream | 标准输出 | 报告打印到哪里。 |
+| `file` | 文本流 | 标准输出 | 报告打印到哪里。 |
 
 ```python
 import mdapy as mp
@@ -64,7 +64,7 @@ with open("report.txt", "w") as report:
 | MDAPY threads | MDAPY 现在使用的线程数（[并行](../structures/parallelism.md)）。 |
 | GPU | 绘制图片的 GPU 和绘制方式，没有时为 `none found`（[在 GPU 上绘制图片](../getting-started/installation.md#pictures-on-the-gpu)）。 |
 | GPU part | 包含 MDAPY 的 GPU 部分的包，以及它使用的 GPU；没有安装时为 `none`（[在 GPU 上](../getting-started/installation.md#on-a-gpu)）。 |
-| FFmpeg | MDAPY 能否写出[动画](../analysis/visualization/movies.md)。 |
+| FFmpeg | MDAPY 能否写出[视频](../analysis/visualization/movies.md)。 |
 | numpy | 版本号，括号中是 numpy 对所用线性代数库的称呼。在 conda-forge 上，无论 conda 安装了哪个库，这里总是 `blas`。 |
 | numpy 到 seekpath | MDAPY 必需的包。 |
 | 再往下的包 | 可选的包，安装以后各用于一项功能。 |

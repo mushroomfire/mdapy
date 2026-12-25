@@ -43,7 +43,7 @@
 
 Atomsk 总是把构建的结构写入文件。因此，两个程序的时间都包括构建结构和写出 LAMMPS data 文件。
 
-多晶用 20 个晶粒填满一个立方的周期盒子。这些晶粒是 20 个随机放置的种子点的 Voronoi 单元，每个晶粒里是取向随机的 fcc 铜。两个程序使用相同的种子点和取向：对每个种子点，Atomsk 读取三个旋转角，依次绕 x、y 和 z 轴；MDAPY 使用由这些角得到的旋转矩阵。
+多晶用 20 个晶粒填满一个立方的周期盒子。这些晶粒是 20 个随机放置的种子点的 Voronoi 胞，每个晶粒里是取向随机的 fcc 铜。两个程序使用相同的种子点和取向：对每个种子点，Atomsk 读取三个旋转角，依次绕 x、y 和 z 轴；MDAPY 使用由这些角得到的旋转矩阵。
 
 Atomsk 不删除晶粒相接处的原子。MDAPY 默认会删除间距小于最近邻距离 0.7 倍的原子。这次比较把 `min_distance` 设为 0.01 Å，这样 MDAPY 只删除位置重合的原子。
 
@@ -52,7 +52,7 @@ Atomsk 不删除晶粒相接处的原子。MDAPY 默认会删除间距小于最�
 - MDAPY 在单独的进程中用 40 个线程运行。这个进程用命令启动 Atomsk，并把 `OMP_NUM_THREADS` 设为 40，所以 Atomsk 的时间包括启动程序的时间。
 - 计时之前，由另一个进程用两个程序各构建一次结构，再用 MDAPY 读取两个文件并加以比较：
     - 单晶的盒子必须相同，原子也必须相同，误差在 1e-9 Å 以内，顺序不限（Atomsk 写 12 位小数）。
-    - 多晶的盒子必须相同，原子数相差在 0.5 % 以内，每个晶粒的点阵相同。原子本身的位置不同，因为两个程序在晶粒中放置点阵的规则不同：MDAPY 把一个格点放在种子点上，Atomsk 把一块点阵的中心放在晶胞的一个中心上。因此，在一个晶粒中，把 MDAPY 的原子平移一个矢量，就得到 Atomsk 的原子，每个晶粒的矢量不同。检查确认，对于一个晶粒中远离晶粒表面的所有原子，这个矢量都相同，误差在 1e-6 Å 以内。
+    - 多晶的盒子必须相同，原子数相差在 0.5 % 以内，每个晶粒的点阵相同。原子本身的位置不同，因为两个程序在晶粒中放置点阵的规则不同：MDAPY 把一个格点放在种子点上，Atomsk 用另一种规则。因此，在一个晶粒中，把 MDAPY 的原子平移一个矢量，就得到 Atomsk 的原子，每个晶粒的矢量不同。检查确认，对于一个晶粒中远离晶粒表面的所有原子，这个矢量都相同，误差在 1e-6 Å 以内。
 - MDAPY 的时间是在 Atomsk 之后测量的，用的是另一个同类节点。
 - 每个进程先构建一个 500 个原子的结构来预热，然后构建目标结构三次，取最短的时间。
 
@@ -63,9 +63,9 @@ Atomsk 不删除晶粒相接处的原子。MDAPY 默认会删除间距小于最�
 ```bash
 ATOMSK=/path/to/atomsk python benchmarks/comparison.py run --group builders \
     --sizes 4000 32000 256000 2048000 9841500 --threads 40 --memory 170 --timeout 1800 \
-    --output builders.json   # as above
+    --output builders.json   # 与上面相同
 python benchmarks/comparison.py table builders.json
 python benchmarks/comparison.py plot builders.json builders.png
 ```
 
-<!-- translated from e703758c34a5 -->
+<!-- translated from 2055c5c48bca -->

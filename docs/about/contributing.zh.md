@@ -19,7 +19,7 @@
 3. 它自己的页面，位置符合[文档的结构](#documentation-layout)，写法符合[功能页面的模板](#feature-pages)；
 4. 新术语在[术语表](../reference/glossary.md)中的条目。
 
-如果你的改动影响 [AI 助手的技能](../getting-started/assistants.md) 中的内容，请同时更新 `src/mdapy/.agents/skills/mdapy`。`tests/test_skill.py` 会检查它。
+如果你的改动影响 [AI 助手的技能](../getting-started/assistants.md)中的内容，请同时更新 `src/mdapy/.agents/skills/mdapy`。`tests/test_skill.py` 会检查它。
 
 如果你的改动增加了公开的名称，例如函数或参数，请同时把它写进[版本说明](release-notes.md)的“Unreleased”一节。写一行就够了，`tests/api` 会检查它是否在那里。其余内容由维护者在合并功能时撰写。
 
@@ -27,7 +27,7 @@
 
 一次发布就是 master 上的一个标签，由 `v` 加版本号组成，例如 `v2.0.0`。随后 CI 构建各个 wheel，逐个测试，并上传到 PyPI。发布遵守[兼容性](compatibility.md)一页的承诺：破坏公开 API 的改动要等到 3.0，被替换的名称在那之前仍然可用，同时发出警告。
 
-`tests/api` 保存每个发布版的 API，每个名称一行，包括它的种类和参数。`tests/api/test_api.py` 把代码与其中最新的文件比较。遇到下面的情况，测试失败：某个名称消失，某个参数改变，或者版本说明中该版本的标题以上没有写出某个新增的名称。每次发布时，维护者写出一个新文件。例如，`python tests/api/test_api.py 2.1.0` 写出 `tests/api/2.1.0.txt`。
+`tests/api` 保存每个发布版的 API，每个名称一行，包括它的种类和参数。`tests/api/test_api.py` 把代码与其中最新的文件比较。遇到下面的情况，测试失败：某个名称消失，某个参数改变，或者版本说明中，在该版本的标题上方没有写出某个新增的名称。每次发布时，维护者写出一个新文件。例如，`python tests/api/test_api.py 2.1.0` 写出 `tests/api/2.1.0.txt`。
 
 文档有几个版本，可以用页面顶部的菜单切换：
 
@@ -137,7 +137,7 @@ mkdocs serve                # 预览文档
 - 判断结果是否正确，要用不依赖被测代码的来源：
     - 解析结果，例如完美晶格的已知值；
     - 物理不变性：旋转、平移、交换原子的顺序、复制晶胞、选用等价的晶胞；
-    - 对小体系，用纯 NumPy 写的暴力参考实现；
+    - 对小体系，用纯 NumPy 写的、逐一枚举的参考实现；
     - 对力和维里，用有限差分；
     - 对文件格式，用往返读写和手写的示例。
 - 如果 LAMMPS、OVITO、freud 或 Atomsk 有同样的方法，测试就运行它们并比较结果。参考版本是 LAMMPS stable_30Sep2026、OVITO 3.18.0、freud 3.6.1 和 Atomsk Beta 0.13.1。freud 用单精度计算，所以它的值在约 1e-6 以内一致。没有安装这些程序时，跳过这些测试。测试从不与其他软件保存下来的输出比较。
@@ -157,7 +157,7 @@ pytest --cov --cov-report=term
 
 默认情况下，在 GPU 上绘制图片时，从不使用在 CPU 上运行的驱动。环境变量 `MDAPY_SOFTWARE_GPU` 允许这样做。CI 在 Linux 和 Windows 上没有 GPU，所以它的完整测试在那里用这个变量把图片的测试再运行一次。这样可以测试 Vulkan 和 Direct3D 12 的代码和着色器。真实 GPU 的驱动和光线追踪单元只能在真实的 GPU 上测试。
 
-CI 对所需的包测试支持范围的两端。一个作业使用 Python 3.11 和 `pyproject.toml` 接受的最低版本，其他作业使用最新版本。如果你提高了 `pyproject.toml` 中的下限，这个作业就安装新的版本。
+对必需的包，CI 既测试支持的最低版本，也测试最新版本。一个作业使用 Python 3.11 和 `pyproject.toml` 接受的最低版本，其他作业使用最新版本。如果你提高了 `pyproject.toml` 中的下限，这个作业就会改用新的最低版本。
 
 MDAPY 最依赖 NumPy 和 polars。因此，每周还用它们的最新发布版运行测试，并用 NumPy 的每夜构建 wheel 和 polars 的预发布版运行测试。这样，如果它们的某个改动使 MDAPY 出错，或者对 MDAPY 用到的内容发出警告，我们可以在它影响用户之前发现。
 
@@ -167,9 +167,9 @@ MDAPY 最依赖 NumPy 和 polars。因此，每周还用它们的最新发布版
 
 ### CI 运行什么 { #what-ci-runs }
 
-CI 有一套简短测试和一套完整测试。
+CI 有一套精简测试和一套完整测试。
 
-**简短测试**用于仓库自己的分支提交的 pull request，以及推送到 master 的提交：
+**精简测试**用于仓库自己的分支提交的 pull request，以及推送到 master 的提交：
 
 - ruff；
 - 在 Linux x86-64 上用 Python 3.13 运行的带覆盖率的测试。它们分成四份同时运行，然后由一个作业合并并检查覆盖率；
@@ -191,9 +191,9 @@ CI 有一套简短测试和一套完整测试。
 
 带覆盖率的四份测试所用的时间大致相同。`tests/parts.py` 根据 `tests/durations.json` 中的秒数，把测试文件分到各份中，文档的示例则逐个分配。新文件按 10 s 计算，直到更新这个表。`tests/parts.py` 可以用一次完整运行的 junit 报告更新它。`MDAPY_TEST_PART=k/n` 运行 n 份中的第 k 份。
 
-### 完整运行需要什么 { #what-a-complete-run-needs }
+### 在本机运行全部测试需要什么 { #what-a-complete-run-needs }
 
-`pip install -e ".[dev]"` 安装普通的 `pytest` 所需的一切：MDAPY 和它必需的包、测试工具和 [ASE](https://ase-lib.org)。如果一个测试还需要别的东西，而它没有安装，就跳过这个测试，所以普通运行在任何机器上都能通过。`pytest -rs` 列出跳过的测试和原因。要完整地运行，请安装下面的包：
+`pip install -e ".[dev]"` 安装普通的 `pytest` 所需的一切：MDAPY 和它必需的包、测试工具和 [ASE](https://ase-lib.org)。如果一个测试还需要别的东西，而它没有安装，就跳过这个测试，所以这样运行 在任何机器上都能通过。`pytest -rs` 列出跳过的测试和原因。要运行全部测试，请安装下面的包：
 
 ```bash
 pip install -e ".[dev]"
@@ -206,11 +206,11 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 |---|---|
 | [OVITO](https://www.ovito.org) | 结构分析、颜色和图片，对照 OVITO |
 | [freud](https://freud.readthedocs.io) | 分析和转换，对照 freud |
-| [phonopy](https://phonopy.github.io/phonopy) | 声子及其文件，对照 phonopy；其依赖 symfc 用于拟合力常数，对照 symfc |
+| [phonopy](https://phonopy.github.io/phonopy) | 声子及其文件，对照 phonopy；phonopy 的依赖 symfc 用于拟合力常数，对照 symfc |
 | [phono3py](https://phonopy.github.io/phono3py) | 热导率，对照 phono3py；需与 phonopy 和 symfc 一起安装，因为更新的 phono3py 会升级它们 |
 | [DScribe](https://singroup.github.io/dscribe) | SOAP 描述符，对照 DScribe |
-| [QUESTS](https://github.com/dskoda/quests) | 其描述符、熵和信息增益，对照 QUESTS |
-| [pymatgen](https://pymatgen.org) | 与其互相转换 |
+| [QUESTS](https://github.com/dskoda/quests) | QUESTS 的描述符、熵和信息增益，对照 QUESTS |
+| [pymatgen](https://pymatgen.org) | 与 pymatgen 互相转换 |
 | [NetworkX](https://networkx.org) | 环，对照暴力搜索 |
 | [SciPy](https://scipy.org)，随 ASE 安装 | 样条和曲线拟合，对照 SciPy |
 | [torchnep](https://github.com/mushroomfire/torchnep)，配 [PyTorch](https://pytorch.org) | 训练和预测的文件 |
@@ -241,7 +241,7 @@ pip install lammps-build/lammps-*.whl
 | `MOLECULE` | 分子文件 |
 | `EXTRA-COMPUTE` | 键角、熵指纹和 Ackland-Jones |
 | `EXTRA-FIX`, `EXTRA-PAIR` | 固体和液体的自由能 |
-| `SHOCK` | 作活塞运动的壁面、Hugoniot 恒温器和多尺度冲击技术 |
+| `SHOCK` | 作活塞运动的壁面、Hugoniostat 和多尺度冲击技术 |
 | `SPIN` | 磁矩动力学 |
 | `MC` | 原子交换蒙特卡洛，对照 `fix atom/swap` |
 | `VORONOI` | Voronoi 分析 |
@@ -253,19 +253,19 @@ pip install lammps-build/lammps-*.whl
 
 | 需要 | 用它测试的内容 |
 |---|---|
-| `PATH` 上的 [Atomsk](https://atomsk.univ-lille.fr) Beta 0.13.1 | 结构构建器，对照 Atomsk |
-| `PATH` 上的 [FFmpeg](https://ffmpeg.org) | 影片 |
+| `PATH` 上的 [Atomsk](https://atomsk.univ-lille.fr) Beta 0.13.1 | 结构构建函数，对照 Atomsk |
+| `PATH` 上的 [FFmpeg](https://ffmpeg.org) | 视频 |
 | 一块 GPU | GPU 上的图片；光线追踪需要带光线追踪单元的 GPU |
-| `render_vulkan.comp` 中指明的 shaderc 版本的 `glslc` | Linux 的编译着色器 |
-| `render_d3d12.hlsl` 中指明的 Windows SDK 的 `dxc` | Windows 的编译着色器 |
-| [torchnep](https://github.com/mushroomfire/torchnep) 的测试数据，位于本仓库旁或 `MDAPY_TORCHNEP_DATA` 处 | NEP 对照其参考值 |
+| `render_vulkan.comp` 中指明的 shaderc 版本的 `glslc` | Linux 上编译好的着色器 |
+| `render_d3d12.hlsl` 中指明的 Windows SDK 的 `dxc` | Windows 上编译好的着色器 |
+| [torchnep](https://github.com/mushroomfire/torchnep) 的测试数据，位于本仓库旁或 `MDAPY_TORCHNEP_DATA` 处 | NEP，对照参考值 |
 | 带 MPI 和 `REPLICA` 包构建的 LAMMPS，由 `MDAPY_LAMMPS_NEB` 启动，其中 `{n}` 为进程数，如 `mpirun -np {n} /path/to/lmp` | 微动弹性带，对照 LAMMPS 的 `neb`（它让每个像点在各自的分区中运行） |
 | Python 3.14 | zstd 压缩的文件 |
 | 德语或法语 locale | 在以逗号作小数点的 locale 下的数字 |
-| 带 DFT 的 GPU 部分（由 `cuda12/` 构建的 `mdapy_cuda12._dft`）、已安装 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER（测试用它们与 MDAPY 的内核比较）和一块 NVIDIA GPU；或用 ROCm 从 `rocm6/` 构建的 `mdapy_rocm6._dft` 和一块 AMD GPU（见[下文](#the-gpu-part)） | 平面波 DFT |
+| 带 DFT 的 GPU 部分（由 `cuda12/` 构建的 `mdapy_cuda12._dft`）、已安装 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER（测试用它们与 MDAPY 的计算内核比较）和一块 NVIDIA GPU；或用 ROCm 从 `rocm6/` 构建的 `mdapy_rocm6._dft` 和一块 AMD GPU（见[下文](#the-gpu-part)） | 平面波 DFT |
 | `pylibxc`，即 [libxc](https://libxc.gitlab.io) 的 Python 模块，CPU 构建 | DFT 的泛函，对照 libxc |
-| 一次网络访问 | [Quantum ESPRESSO](https://pseudopotentials.quantum-espresso.org) 库和 [GBRV](https://www.physics.rutgers.edu/gbrv/) 的 UPF 文件，DFT 读取的每种类型各一个，对照它们自身的数值；`tests/dft/public.py` 将其下载到文件夹 `MDAPY_TEST_CACHE`（默认 `~/.cache/mdapy/tests`） |
-| `PATH` 上的 [Quantum ESPRESSO](https://www.quantum-espresso.org) 7.6 的 `pw.x`，以及文件夹 `MDAPY_PSEUDO_DIR` 中的 [PseudoDojo](http://www.pseudo-dojo.org) 模守恒赝势（PBE，standard），其子文件夹 `pslibrary` 中由 [pslibrary](https://github.com/dalcorso/pslibrary) 1.0.0 的 `us_ps_high.job` 和 `paw_ps_high.job` 用 `ld1.x` 生成的 Al、Si、Fe 和 Ni 的超软和 PAW 文件，以及子文件夹 `sssp` 中的 [SSSP](https://www.materialscloud.org/discover/sssp) 1.3 precision 文件 | DFT 对照 Quantum ESPRESSO（用相同输入运行）；若 `MDAPY_REFERENCE_CACHE` 中指定文件夹，其运行结果保存在那里，输入、赝势和程序相同时直接读回 |
+| 一次网络访问 | [Quantum ESPRESSO](https://pseudopotentials.quantum-espresso.org) 库和 [GBRV](https://www.physics.rutgers.edu/gbrv/) 的 UPF 文件，DFT 读取的每种类型各一个，对照文件自身的数值；`tests/dft/public.py` 把这些文件下载到文件夹 `MDAPY_TEST_CACHE`（默认 `~/.cache/mdapy/tests`） |
+| `PATH` 上的 [Quantum ESPRESSO](https://www.quantum-espresso.org) 7.6 的 `pw.x`，以及文件夹 `MDAPY_PSEUDO_DIR` 中的 [PseudoDojo](http://www.pseudo-dojo.org) 模守恒赝势（PBE，standard），其子文件夹 `pslibrary` 中由 [pslibrary](https://github.com/dalcorso/pslibrary) 1.0.0 的 `us_ps_high.job` 和 `paw_ps_high.job` 用 `ld1.x` 生成的 Al、Si、Fe 和 Ni 的超软和 PAW 文件，以及子文件夹 `sssp` 中的 [SSSP](https://www.materialscloud.org/discover/sssp) 1.3 precision 文件 | DFT 对照 Quantum ESPRESSO（用相同输入运行）；如果用 `MDAPY_REFERENCE_CACHE` 指定文件夹，运行结果就保存在那里，输入、赝势和程序相同时直接读回 |
 | [mpi4py](https://mpi4py.readthedocs.io) 及 `mpirun` | 多个进程分担一个构型 k 点的 DFT |
 
 ## 编译代码 { #compiled-code }
@@ -273,7 +273,7 @@ pip install lammps-build/lammps-*.whl
 - MDAPY 使用 C++17。所有编译代码都放在一个扩展模块 `mdapy._core` 中，每个领域从 `src/cpp/bindings/` 注册一个子模块。[GPU 部分](#the-gpu-part)是单独的包。
 - 计算内核从不自己创建线程，也不使用 OpenMP。它们调用 `mdapy::parallel_for` 或 `mdapy::parallel_reduce`。
 - 从 Python 调用的计算内核通过 `mdapy::bindings::run_released` 运行，它释放 GIL，并支持 `progress` 和 `cancel`。
-- 代码用 `-Wall -Wextra -Wpedantic -Wshadow` 编译时没有警告。除 Windows 以外，CI 把警告当作错误。
+- 代码用 `-Wall -Wextra -Wpedantic -Wshadow` 编译时不能有警告。除 Windows 以外，CI 把警告当作错误。
 - CI 还在 AddressSanitizer 和 UndefinedBehaviorSanitizer 下运行测试。有些模拟为了得到结果的统计而需要很长时间，它们标记为 `long_dynamics`，在那里跳过，所以必须有短的测试用到同样的计算内核。
 - `tests/cpp/thread_checks.cpp` 不通过 Python 检查线程池和并行计算内核，CI 在 ThreadSanitizer 下运行它。请为每个新的并行计算内核在那里加一项检查。
 

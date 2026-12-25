@@ -1,11 +1,11 @@
 # 训练势函数
 
-本页比较 MDAPY 的 [`train_mirap`](../mlip/training.md) 和 [mirap](https://github.com/mushroomfire/mirap) 的命令 `mirap train`，后者是一个 PyTorch 程序。两者在同一块 GPU 上，用同一个输入文件训练同样的 [MIRAP](../simulation/potentials/mirap.md) 模型。mirap 运行时编译了它的模型，这是它最快的方式。
+本页比较 MDAPY 的 [`train_mirap`](../mlip/training.md) 和 [mirap](https://github.com/mushroomfire/mirap) 的命令 `mirap train`，后者是一个 PyTorch 程序。两者在同一块 GPU 上，用同一个输入文件训练同样的 [MIRAP](../simulation/potentials/mirap.md) 模型。mirap 在运行时先编译模型，这是它最快的方式。
 
 | 案例 | 构型数 | 原子数 | 元素数 | 每步 | 模型 |
 |---|---:|---:|---:|---|---|
-| UNEP-v1 | 105 464 | 6 886 241 | 16 | 128 个构型 | 不含专家 |
-| MatPES | 386 544 | 3 049 029 | 89 | 约 30 000 个原子 | 含 8 个专家 |
+| UNEP-v1 | 105 464 | 6 886 241 | 16 | 128 个构型 | 不使用成分专家 |
+| MatPES | 386 544 | 3 049 029 | 89 | 约 30 000 个原子 | 有 8 组成分专家 |
 
 UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的金属及其合金的训练集。MatPES 是 [Kaplan et al. (2025)](../reference/references.md#kaplan2025) 的 r²SCAN 计算的数据集，版本 2025.2，有 89 种元素，遍布整个周期表。两个案例都留出约十分之一的构型用于验证，截断半径都是 6 Å 和 5 Å。其他设置都是两个程序共同的默认值。
 

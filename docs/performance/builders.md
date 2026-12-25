@@ -78,11 +78,10 @@ closer than 0.7 times the nearest-neighbor distance. For this comparison `min_di
       1e-9 Å (Atomsk writes 12 decimals).
     - The polycrystals must have the same box, the same number of atoms within 0.5 %, and the
       same lattice in each grain. The atoms themselves are at different places, because each
-      program has its own rule for placing the lattice in a grain: MDAPY puts a lattice site
-      at the seed, and Atomsk puts the center of a block of lattice at a center of the cell.
-      As a result, the atoms of Atomsk in a grain are those of MDAPY moved by one vector,
-      which is different for each grain. The check confirms that this vector is the same
-      within 1e-6 Å for every atom of a grain away from its faces.
+      program has its own rule for placing the lattice in a grain: MDAPY puts a lattice site at
+      the seed, and Atomsk has another rule. As a result, the atoms of Atomsk in a grain are
+      those of MDAPY moved by one vector, which is different for each grain. The check confirms
+      that this vector is the same within 1e-6 Å for every atom of a grain away from its faces.
 - The times of MDAPY were measured later than those of Atomsk, on another node of the same
   kind.
 - Each process first builds a structure of 500 atoms as a warm-up. It then builds the

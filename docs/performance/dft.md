@@ -92,13 +92,13 @@ step, and the difference of the free energy from that of MDAPY on the H100.
 - **A single step** of `pw.x` with its default mixing takes 0.9 to 1.3 times as long as one of
   MDAPY for silicon and tungsten. For W54 with `local-TF` it takes 1.1 times as long on the A100
   and 1.4 times on the H100, and for the PAW iron with spin 1.5 and 2.1 times.
-- **The number of steps** is smaller in MDAPY for three of the four cases. MDAPY needs 9 steps
-  for Si64 and `pw.x` 13, and for Si216 12 and 18. For W54 MDAPY needs 10 steps, and `pw.x` 34
-  with its defaults or 12 with `mixing_mode = 'local-TF'` and `mixing_beta = 0.3`. For Fe54 both
-  need 31 steps on the GPU, but `pw.x` only with its local Thomas–Fermi screening: its plain
-  mixing of 0.7 diverges, and that of 0.3 has not converged after 100 steps. MDAPY mixes the
-  densities by Pulay's method in the metric of Kresse and Furthmüller, with Kerker's
-  preconditioner.
+- **The number of steps** is smaller in MDAPY for three of the four cases. MDAPY needs 9 steps for
+  Si64 and `pw.x` 13, and for Si216 12 and 18. For W54 MDAPY needs 10 steps, and `pw.x` 34 with its
+  defaults or 12 with `mixing_mode = 'local-TF'` and `mixing_beta = 0.3`. For Fe54 both need 31
+  steps on the GPU, but `pw.x` only with its local Thomas–Fermi screening: its default mixing
+  (`'plain'`, without a screening) diverges with a factor of 0.7, and with 0.3 it has not converged
+  after 100 steps. MDAPY mixes the densities by Pulay's method in the metric of Kresse and
+  Furthmüller, with Kerker's preconditioner.
 - **Against a node of processors**, where 128 cores run Quantum ESPRESSO 7.2, MDAPY is 3.4 to 11
   times as fast on one A100, and 6 to 22 times on one H100.
 - **Between the GPUs**, MDAPY runs 1.4 to 1.9 times as fast on the H100 as on the A100, and 1.1
@@ -131,12 +131,12 @@ and, for PAW, the one-center terms of every atom.
 
 ### Band groups
 
-At Γ, a cell without spin has a single pair of spin and k-point, so its processes form a band
-group and share the plane waves of its bands. The tables below are for silicon in the diamond
-structure, with every atom moved by a normal draw of 0.02 Å and the norm-conserving
-pseudopotential of PseudoDojo 0.4 at 300 eV. Each run computes the energy and the forces,
-starting from the density of the free atoms. The memory is the most that the arrays of the run
-used on the GPU of the first process.
+At Γ, a cell without spin has a single pair of spin and k-point, so its processes form a band group
+and share the plane waves of its bands. The tables below are for silicon in the diamond structure,
+with every atom moved at random along each axis, with a standard deviation of 0.02 Å, and the
+norm-conserving pseudopotential of PseudoDojo 0.4 at 300 eV. Each run computes the energy and the
+forces, starting from the density of the free atoms. The memory is the most that the arrays of the
+run used on the GPU of the first process.
 
 On the node of four NVIDIA Tesla V100-PCIE-32GB, with Open MPI 5.0.3:
 
@@ -232,10 +232,10 @@ has a calculator of its own:
 
 This section is about the comparison with Quantum ESPRESSO.
 
-- **Cells**: perfect crystals of 2 × 2 × 2 and 3 × 3 × 3 cubic cells of silicon (a = 5.431 Å),
-  and 3 × 3 × 3 cells of bcc tungsten (3.17 Å) and bcc iron (2.83 Å). Every fractional coordinate
-  is moved by a normal draw of 0.003 (seed 0), so that neither code finds a symmetry beyond time
-  reversal.
+- **Cells**: perfect crystals of 2 × 2 × 2 and 3 × 3 × 3 cubic cells of silicon (a = 5.431 Å), and
+  3 × 3 × 3 cells of bcc tungsten (3.17 Å) and bcc iron (2.83 Å). Every fractional coordinate is
+  moved at random, with a standard deviation of 0.003 (seed 0), so that neither code finds a
+  symmetry beyond time reversal.
 - **Convergence**: MDAPY stops when the energy changes by less than 1e-6 eV and the Hartree
   energy of the change of the density is below 1e-7 Ha. `pw.x` stops when its estimated error of
   the energy is below 1e-8 Ry.

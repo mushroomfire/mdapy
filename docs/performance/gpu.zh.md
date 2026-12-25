@@ -1,6 +1,6 @@
 # GPU 上的分子动力学
 
-本页把 MDAPY 与 LAMMPS 的 KOKKOS 包比较。两者在一块 NVIDIA GPU 上做同样的能量守恒的分子动力学，分别用混合精度和双精度，有 16 000 到 200 万个原子。所用的七种势函数是两个程序都能在 [GPU](../simulation/gpu.md) 上运行的：EAM、Lennard-Jones、Morse、ADP、Stillinger–Weber、Tersoff 和 MEAM。本页最后是[多块 GPU](#on-several-gpus-of-a-node) 上的模拟，其中还有 NEP 和 MIRAP。
+本页把 MDAPY 与 LAMMPS 的 KOKKOS 包比较。两者在一块 NVIDIA GPU 上做同样的能量守恒的分子动力学，分别用混合精度和双精度，体系有 16 000 到 200 万个原子。所用的七种势函数是两个程序都能在 [GPU](../simulation/gpu.md) 上运行的：EAM、Lennard-Jones、Morse、ADP、Stillinger–Weber、Tersoff 和 MEAM。本页最后是[多块 GPU](#on-several-gpus-of-a-node) 上的模拟，其中还有 NEP 和 MIRAP。
 
 ## 结果 { #results }
 
@@ -23,7 +23,7 @@
 
 各表列出每一步的时间（ms）。对于 KOKKOS，这是用较快的一种近邻列表的时间。
 
-#### Cu，Zhou et al. 的 EAM { #cu-eam-of-zhou-et-al }
+#### Cu，Zhou 等人的 EAM { #cu-eam-of-zhou-et-al }
 
 | 原子数 | MDAPY，混合精度 | KOKKOS，混合精度 | MDAPY，双精度 | KOKKOS，双精度 |
 |---:|---:|---:|---:|---:|
@@ -89,10 +89,10 @@
 ## 测量方法 { #how-it-was-measured }
 
 - **体系**：EAM、Morse 和 MEAM 用 600 K 的 fcc 铜，时间步长 2 fs；ADP 用 600 K 的 fcc 镍，2 fs；Stillinger–Weber 和 Tersoff 用 1000 K 的金刚石结构硅，1 fs；Lennard-Jones 用 60 K 的 fcc 氩，5 fs。
-- **势函数**：铜的 EAM 来自 Zhou et al.，由 MDAPY 写出；Lennard-Jones 的 ε = 0.0104 eV，σ = 3.40 Å，在 8.5 Å 处截断；Morse 的 D0 = 0.3429 eV，α = 1.3588 Å⁻¹，r0 = 2.866 Å，在 6.5 Å 处截断；其余来自 LAMMPS 的势函数文件夹，即 `Ni.adp`、`Si.sw`、`Si.tersoff`，以及 `library.meam` 和 `Cu.meam`。
+- **势函数**：铜的 EAM 来自 Zhou 等人，由 MDAPY 写出；Lennard-Jones 的 ε = 0.0104 eV，σ = 3.40 Å，在 8.5 Å 处截断；Morse 的 D0 = 0.3429 eV，α = 1.3588 Å⁻¹，r0 = 2.866 Å，在 6.5 Å 处截断；其余来自 LAMMPS 的势函数文件夹，即 `Ni.adp`、`Si.sw`、`Si.tersoff`，以及 `library.meam` 和 `Cu.meam`。
 - **起始状态**：MDAPY 构建晶体，按温度给原子赋予速度，再在能量守恒的条件下模拟 50 步。两个程序都从这个状态出发，对随后的 300 步计时。这样，两者都为运动中的原子而不是完美晶体建立近邻列表，重建的次数也相同。两者的 skin 都是 1 Å，每一步都检查列表。
-- **时间**：LAMMPS 的时间是它自己报告的循环时间。MDAPY 的时间是 `run` 的时间，其中还包括计算力，以及记录开始和结束时的状态。
-- **KOKKOS 的近邻列表**：它用两种设置运行，取较快的一种。一种用完整的列表并关闭牛顿第三定律，这是它在 GPU 上的默认设置；另一种用一半的列表并打开该定律。它的 Stillinger–Weber、Tersoff 和 MEAM 必须打开该定律，所以只用一半的列表。
+- **时间**：LAMMPS 的时间是它自己报告的循环时间（loop time，即主循环所用的时间）。MDAPY 的时间是 `run` 的时间，其中还包括开始时计算一次力，以及结束时记录一次状态。
+- **KOKKOS 的近邻列表**：它用两种设置运行，取较快的一种。一种用全近邻列表（full），不使用牛顿第三定律，这是它在 GPU 上的默认设置；另一种用半近邻列表（half），使用该定律。它的 Stillinger–Weber、Tersoff 和 MEAM 必须使用该定律，所以只用半近邻列表运行。
 
 ## 运行 { #running-it }
 
@@ -127,7 +127,7 @@ python benchmarks/gpu.py plot gpu.json gpu.png
 - **4 块 GPU**：MDAPY 的速度与 KOKKOS 之比，EAM 为 1.18 到 1.27，Morse 为 1.00，Lennard-Jones 为 0.97，Stillinger–Weber 为 0.95，Tersoff 为 0.92。
 - **2 块 GPU**：EAM 为 1.25 到 1.31，Morse 为 1.06，Lennard-Jones 为 1.06，Stillinger–Weber 为 0.95，Tersoff 为 0.94。
 - **MPI 不支持 CUDA 时**，数据要经过主机内存，因此更慢。设置 `MDAPY_GPU_AWARE_MPI=0` 会强制这样做。这时，对于 2 048 000 个原子的 EAM，4 块 GPU 每步需要 5.32 ms，Lennard-Jones 需要 1.83 ms，Tersoff 需要 3.64 ms。
-- **NEP** 只在 MDAPY 中测量，使用 Song et al. (2024) 的 UNEP-v1 模型，混合精度，体系是 600 K 的 fcc 铜。在 1、2 和 4 块 GPU 上，864 000 个原子每步需要 26.1、15.1 和 8.9 ms，256 000 个原子需要 8.1、5.0 和 3.0 ms。
+- **NEP** 只在 MDAPY 中测量，使用 [Song et al. (2024)](../reference/references.md#song2024) 的 UNEP-v1 模型，混合精度，体系是 600 K 的 fcc 铜。在 1、2 和 4 块 GPU 上，864 000 个原子每步需要 26.1、15.1 和 8.9 ms，256 000 个原子需要 8.1、5.0 和 3.0 ms。
 
 ### MIRAP { #mirap }
 
@@ -140,8 +140,8 @@ python benchmarks/gpu.py plot gpu.json gpu.png
 | 1,000,188 | 1 | 59.5 | 143.0 | 317.9 |
 | 1,000,188 | 2 | 32.1 (93 %) | 74.2 (96 %) | 159.7 (100 %) |
 | 1,000,188 | 4 | 17.3 (86 %) | 38.8 (92 %) | 82.2 (97 %) |
-| 1,000,188 每块 GPU | 2 | 62.2 (96 %) | 145.7 (98 %) | 323.4 (98 %) |
-| 1,000,188 每块 GPU | 4 | 64.8 (92 %) | 150.3 (95 %) | 327.9 (97 %) |
+| 每块 GPU 1,000,188 个 | 2 | 62.2 (96 %) | 145.7 (98 %) | 323.4 (98 %) |
+| 每块 GPU 1,000,188 个 | 4 | 64.8 (92 %) | 150.3 (95 %) | 327.9 (97 %) |
 | 256,000 | 1 | 14.5 | 36.2 | 80.0 |
 | 256,000 | 2 | 8.6 (84 %) | 20.0 (91 %) | 41.9 (95 %) |
 | 256,000 | 4 | 5.4 (68 %) | 11.2 (81 %) | 22.3 (90 %) |
@@ -156,17 +156,17 @@ python benchmarks/gpu.py plot gpu.json gpu.png
 | 1,000,188 | 1 | 762.6 | 765.8 |
 | 1,000,188 | 2 | 392.6 (97 %) | 394.6 (97 %) |
 | 1,000,188 | 4 | 200.7 (95 %) | 203.7 (94 %) |
-| 500,000 每块 GPU | 1 | 379.2 | |
-| 500,000 每块 GPU | 2 | 386.3 (98 %) | |
-| 500,000 每块 GPU | 4 | 398.9 (95 %) | |
+| 每块 GPU 500,000 个 | 1 | 379.2 | |
+| 每块 GPU 500,000 个 | 2 | 386.3 (98 %) | |
+| 每块 GPU 500,000 个 | 4 | 398.9 (95 %) | |
 
-MIRAP 的每个案例运行一次，只有 256,000 个原子的等压案例运行两次，表中是平均值。
+MIRAP 的每个案例运行一次，只有 256 000 个原子的等压案例运行两次，表中是平均值。
 
-XL 需要很多显存。用混合精度时，一块 32 GB 的 V100 可以容纳 1,000,188 个这种合金的原子，等容和等压都可以。四块在等容时可以容纳 3,456,000 个原子，每块 864,000 个。这些是试过的最大规模，已经用了 31 GiB，剩余的显存很少。这些模拟有 220 步，因为重建近邻列表时，占用的显存会增加。
+XL 需要很多显存。用混合精度时，一块 32 GB 的 V100 可以容纳 1 000 188 个这种合金的原子，等容和等压都可以。四块在等容时可以容纳 3 456 000 个原子，每块 864 000 个。这些是试过的最大规模，已经用了 31 GiB，剩余的显存很少。这些模拟有 220 步，因为重建近邻列表时，占用的显存会增加。
 
 ### 测量方法 { #how-it-was-measured_1 }
 
-- **与 KOKKOS 的比较**在能量守恒的条件下进行，skin 为 1 Å。MDAPY 先在一块 GPU 上模拟 50 步，两个程序都从这个状态出发，对 300 步计时。对于 EAM、Lennard-Jones 和 Morse，KOKKOS 用完整的近邻列表并关闭牛顿第三定律；Stillinger–Weber 和 Tersoff 需要该定律，所以打开它并用一半的列表。
+- **与 KOKKOS 的比较**在能量守恒的条件下进行，skin 为 1 Å。MDAPY 先在一块 GPU 上模拟 50 步，两个程序都从这个状态出发，对 300 步计时。对于 EAM、Lennard-Jones 和 Morse，KOKKOS 用全近邻列表，不使用牛顿第三定律；Stillinger–Weber 和 Tersoff 需要该定律，所以使用它，并用半近邻列表。
 - **NEP** 从 600 K 开始，以 2 fs 的时间步长模拟 30 步。然后从得到的状态出发，对随后的 100 步计时。
 - **MIRAP** 在 600 K 的恒定温度下模拟，时间步长 1 fs。先模拟 20 步，然后计时。S、M 和 L 计时 100 步，256 000 个原子时计时 200 步。XL 计时 50 步，256 000 个原子时以及一块 GPU 上 1 000 188 个原子时计时 100 步。等压模拟的压强为 0 GPa。
 
@@ -182,4 +182,4 @@ cd potentials && srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix \
     lmp -k on g 4 -sf kk -pk kokkos neigh full newton off -in in.run
 ```
 
-<!-- translated from 74560529d49c -->
+<!-- translated from 58f3207b26bb -->

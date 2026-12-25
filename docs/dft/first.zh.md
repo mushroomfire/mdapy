@@ -45,7 +45,7 @@ result.stress  # GPa
 dft.last["iterations"], dft.last["kpoints"]  # 自洽迭代的步数，k 点网格
 ```
 
-`dft` 和其他[计算器](../simulation/potentials/calculators.md)用法一样。把它交给 [`minimize`](../simulation/minimize.md) 可以弛豫晶胞，也可以用它跑[分子动力学](../simulation/running.md)，或者计算[弹性常数](../properties/elastic-constants.md)等性质。每次算完，`dft.last` 里都有详细信息，包括费米能级、磁矩、显存用量和全部参数。
+`dft` 和其他[计算器](../simulation/potentials/calculators.md)用法一样。把它交给 [`minimize`](../simulation/minimize.md) 可以弛豫晶胞，也可以用它做[分子动力学](../simulation/running.md)，或者计算[弹性常数](../properties/elastic-constants.md)等性质。每次算完，`dft.last` 里都有详细信息，包括费米能级、磁矩、显存用量和全部参数。
 
 ## 看日志 { #the-log }
 

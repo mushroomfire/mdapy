@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Ten fixes and nothing else, for results that were wrong without an error. Results to look at
+Eleven fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
@@ -83,6 +83,10 @@ change and how to tell.
   and analyses within a cutoff, such as `CoordinationNumber`, took it for a complete one. It now
   raises `InvalidParameter` beyond the smallest distance of an atom to its last neighbor, up to
   which the list is complete. Lists built with a cutoff were and are right.
+- Fixed: **`spin_orbit` missing in the record of a `DFT`.** `DFT.last["parameters"]`, the logs and
+  the labels left it out, so that a `DFT` made again from the `arguments` of a computation with
+  spin–orbit coupling was one without it: add `spin_orbit=True` to those of earlier versions.
+  The computations themselves were right.
 
 ## 2.3.3
 

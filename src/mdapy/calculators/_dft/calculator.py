@@ -837,6 +837,7 @@ class DFT(Calculator):
             "sigma": self.sigma,
             "magmoms": magmoms,
             "hubbard": {e: [label, u] for e, (label, u) in self.hubbard.items()},
+            "spin_orbit": self.spin_orbit,
             "functional": self.functional or scf.functional_of(pseudos),
             "tolerance": self.tolerance,
             "max_iterations": self.max_iterations,

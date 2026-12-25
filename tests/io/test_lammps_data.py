@@ -591,6 +591,8 @@ def test_masses_comments_only_for_types_of_one_element(tmp_path):
         np.zeros((3, 3)), mdapy.Box(5.0), elements=["Cu", "Zr", "Ni"], types=[1, 1, 2]
     )
     path = tmp_path / "m.data"
+    # an atom of no known element does not name its type
+    system = system.with_columns(element=["X", "X", "Ni"])
     with pytest.raises(
         InvalidParameter, match=r"no mass is known for atom types \[1\]"
     ):
@@ -1032,9 +1034,8 @@ def test_writing_finds_the_element_and_mass_of_each_type(tmp_path):
     ).with_columns(type=np.array([1, 2, 1, 2]))
     back = round_trip(tmp_path, system)
     assert back["element"].tolist() == ["Cu", "Ni", "Cu", "Ni"]
-    # a type of two elements names none of them, and has no mass to give
     mixed = system.with_columns(type=np.array([1, 1, 1, 2]))
-    with pytest.raises(InvalidParameter, match="no mass is known"):
+    with pytest.raises(InvalidParameter, match="type 1 stands for Cu and Ni"):
         round_trip(tmp_path, mixed)
     with_masses = system.with_columns(mass=np.array([1.0, 2.0, 1.0, 2.0]))
     assert round_trip(tmp_path, with_masses)["mass"].tolist() == [1.0, 2.0, 1.0, 2.0]
@@ -1072,10 +1073,9 @@ def test_writing_many_atoms_of_several_types_names_their_elements(tmp_path):
     mdapy.io.write(path, system)
     written = path.read_text()
     assert "1 63.546 # Cu" in written and "2 58.6934 # Ni" in written
-    # a type of two elements names none of them
     mixed = np.arange(count) % 2 + 1
     mixed[1] = 1
-    with pytest.raises(InvalidParameter, match="no mass is known"):
+    with pytest.raises(InvalidParameter, match="type 1 stands for Cu and Ni"):
         mdapy.io.write(path, system.with_columns(type=mixed))
 
 
@@ -1088,3 +1088,21 @@ def test_writing_few_atoms_of_several_types_names_their_elements(tmp_path):
     mdapy.io.write(path, system)
     written = path.read_text()
     assert "1 63.546 # Cu" in written and "2 58.6934 # Ni" in written
+
+
+def test_a_type_of_two_elements_is_refused(tmp_path):
+    """Read back, all atoms of a type would be one element."""
+    system = mdapy.System(
+        [[0.0, 0, 0], [1.0, 0, 0], [2.0, 0, 0]],
+        mdapy.Box(5.0),
+        elements=["Cu", "Al", "X"],
+        types=[1, 1, 1],
+    )
+    path = tmp_path / "a.data"
+    with pytest.raises(InvalidParameter, match="type 1 stands for Al and Cu"):
+        mdapy.io.write(path, system, format="lammps-data")
+    mdapy.io.write(path, system.drop("type").gather([0, 1]), format="lammps-data")
+    assert mdapy.io.read(path)["element"].tolist() == ["Cu", "Al"]
+    known = system.gather([0, 2])  # one element, and an atom of none
+    mdapy.io.write(path, known, format="lammps-data")
+    assert mdapy.io.read(path)["element"].tolist() == ["Cu", "Cu"]

@@ -1,6 +1,6 @@
 # 切片
 
-`mdapy.transform.slice` 保留平面一侧的原子，或平面附近一个薄层中的原子，做法同 OVITO 的 Slice 修改器：切开一个多晶、取半个圆柱、取一薄层来绘图。平面任意：其法向是任意矢量，或盒子矢量下的 Miller 指数。`slice_mask` 以掩码给出同样的选择，不生成新体系。
+`mdapy.transform.slice` 沿一个平面切开体系，保留平面某一侧的原子，或者平面附近一层的原子，和 OVITO 的 Slice 修改器一样。可以用它查看多晶的内部，把圆柱切成两半，或者只画一个薄层。平面的法向可以用一个矢量给出，也可以给出平面在盒子矢量下的 Miller 指数。
 
 ```python
 from mdapy.build import build_crystal, build_polycrystal
@@ -20,7 +20,7 @@ also = slice(crystal, (1, 1, 1), 1.5, width=6.0, miller=True)
 len(slab), len(same), len(also)  # 各 886 个原子
 ```
 
-用掩码代替新体系，便于计数、绘图或组合，以及只作用于部分原子的平面：
+`slice_mask` 做同样的选择，但返回的是掩码，可以用来计数、画图，或者和其他掩码组合。给出 `atoms` 时，平面只对这一部分原子起作用，其余的原子全部保留：
 
 ```python
 from mdapy.transform import slice_mask
@@ -31,7 +31,7 @@ copper = crystal["element"] == "Cu"
 lower_copper = slice(crystal, "z", 18.0, atoms=copper)  # 其余原子全部保留
 ```
 
-穿过多晶的一个薄层，原子按结构着色：
+下面从多晶里切出一个薄层，并按结构给原子着色：
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -50,37 +50,35 @@ render(
 
 ![穿过多晶的薄层](images/slice.png)
 
-*从上方看穿过铜多晶中部、厚 6 Å 的薄层：晶粒为 fcc 的蓝色，晶界为白色。结构来自整个多晶，以颜色列保存；若只在薄层中判定，它的两个表面不会是 fcc。*
+*从铜多晶的中部切出的薄层，厚 6 Å，从上方看。fcc 晶粒为蓝色，晶界为白色。结构是在整个多晶里判定的，然后作为一列颜色保存下来。如果只用这个薄层来判定，它两个表面上的原子就不会算作 fcc。*
 
 ## 参数 { #parameters }
 
-`slice(system, normal, distance=0.0, *, width=0.0, invert=False, miller=False, through=None, atoms=None)`，`slice_mask` 参数相同
+`slice(system, normal, distance=0.0, *, width=0.0, invert=False, miller=False, through=None, atoms=None)`，`slice_mask` 的参数相同
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `normal` | (3,) float64 或 str | | | 平面法向的笛卡尔坐标，长度任意，或轴 `"x"`、`"y"`、`"z"`；给 `miller` 时为平面在盒子矢量下的 Miller 指数 $hkl$，不必是整数 |
-| `distance` | float64 | 0 | Å 或 $d_{hkl}$ | 平面包含满足 $\hat{\mathbf n} \cdot \mathbf x$ = `distance` 的点 $\mathbf x$；给 `miller` 时，它距盒子原点 `distance` 个盒子面间距 $d_{hkl}$ |
-| `width` | float64 | 0 | Å | 改为保留距平面小于 `width / 2` 的原子；0 时保留法向背离一侧的原子 |
-| `invert` | bool | `False` | | 保留另外那部分原子 |
-| `miller` | bool | `False` | | `normal` 是 Miller 指数 |
-| `through` | (3,) float64 | `None` | Å | 平面经过的一点，代替 `distance` |
-| `atoms` | 掩码或索引 | 全部 | | 平面作用于的原子；其他原子保留 |
+| `normal` | (3,) float64 或 str | | | 平面的法向，用笛卡尔坐标表示，长度任意，也可以是轴 `"x"`、`"y"`、`"z"`。使用 `miller` 时，是平面在盒子矢量下的 Miller 指数 $hkl$，不必是整数 |
+| `distance` | float64 | 0 | Å 或 $d_{hkl}$ | 平面的位置：平面由满足 $\hat{\mathbf n} \cdot \mathbf x$ = `distance` 的点 $\mathbf x$ 组成。使用 `miller` 时，是平面到盒子原点的距离，以盒子的面间距 $d_{hkl}$ 为单位 |
+| `width` | float64 | 0 | Å | 要保留的薄层的厚度，即保留离平面不超过 `width / 2` 的原子。为 0 时，保留法向所背离的那一侧的原子 |
+| `invert` | bool | `False` | | 是否改为保留其他原子 |
+| `miller` | bool | `False` | | `normal` 是否为 Miller 指数 |
+| `through` | (3,) float64 | `None` | Å | 平面上的一点，用来代替 `distance` |
+| `atoms` | 掩码或编号 | 全部 | | 平面对哪些原子起作用，其他原子全部保留 |
 
-原子按其所在位置取用，无论是否在盒内；不考虑它们的周期镜像。
+原子位置按原样使用，不管是不是在盒内。周期镜像不考虑在内。
 
 ### Miller 指数 { #miller-indices }
 
-`miller=True` 时，三个数是平面在盒子矢量 $\mathbf a$、$\mathbf b$、$\mathbf c$ 下的 Miller 指数 $(hkl)$，`distance` 从一组平行平面中选出一个：该面包含盒子分数坐标 $\mathbf f$ 满足
+使用 `miller=True` 时，三个数是平面在盒子矢量 $\mathbf a$、$\mathbf b$、$\mathbf c$ 下的 Miller 指数 $(hkl)$，`distance` 从一组平行平面中选出一个。平面上的点，在盒子中的分数坐标 $\mathbf f$ 满足
 
 $$
 h f_1 + k f_2 + l f_3 = \text{distance} .
 $$
 
-的点。
+例如，`(0, 0, 1)` 取 0.5 时，在 $\mathbf c$ 的一半处切开盒子。不管盒子是什么形状，它的中心总在距离 $(h + k + l) / 2$ 处，所以 `(1, 1, 1)` 取 1.5 时正好通过中心。
 
-`(0, 0, 1)` 取 0.5 时在 $\mathbf c$ 一半处切开盒子，`(1, 1, 1)` 取 1.5 时穿过盒子中心，与盒子形状无关：距离以盒子的面间距 $d_{hkl}$ 为单位从原点计数，$(h + k + l) / 2$ 即中心。
-
-在矢量正交且等长的盒子中，平面 $(hkl)$ 垂直于笛卡尔矢量 $(h, k, l)$，两种方式给出同一平面。在其他盒子中则不然：在 hcp 晶体的六方盒子中（$\mathbf b$ 与 $\mathbf a$ 成 120°），盒子的 $(100)$ 面是晶体的一个棱柱面，沿 $\mathbf b$ 方向延伸，而笛卡尔法向 $(1, 0, 0)$ 的平面则横切它：
+如果盒子是沿 x、y、z 的立方体，平面 $(hkl)$ 就垂直于笛卡尔矢量 $(h, k, l)$，所以用不用 `miller`，平面的方向都一样。在其他盒子里，两者的方向一般不同。以 hcp 晶体的六方盒子为例，$\mathbf b$ 与 $\mathbf a$ 的夹角是 120°。盒子的 $(100)$ 面是晶体的一个棱柱面，沿着 $\mathbf b$ 延伸，而笛卡尔法向为 $(1, 0, 0)$ 的平面则横切 $\mathbf b$：
 
 ```python
 import numpy as np
@@ -99,41 +97,46 @@ write_png("images/slice_miller.png", np.hstack(pictures))
 
 ![六方盒子的 (100) 面和垂直于 x 的平面](images/slice_miller.png)
 
-*六方盒子中的镁，从上方看。左：盒子在 $\mathbf a$ 一半处的 $(100)$ 面保留盒子的一半，沿 $\mathbf b$ 切开。右：过中心的笛卡尔法向 $(1, 0, 0)$ 横切 $\mathbf b$。*
+*六方盒子中的镁，从上方看。左：盒子的 $(100)$ 面位于 $\mathbf a$ 的一半处，切完剩下半个盒子，切口沿着 $\mathbf b$。右：通过中心、笛卡尔法向为 $(1, 0, 0)$ 的平面，横切 $\mathbf b$。*
 
-这些指数和面间距是盒子的（同 OVITO），不是晶体的。当盒子沿其矢量是整数个晶胞时（如 `build_crystal` 所生成），它们沿晶体方向，但对 $n$ 个晶胞，$d_{hkl}$ 是晶体的 $n$ 倍：在第一个例子的铜盒子中，$d_{111}$ = 20.9 Å，是其 (111) 原子层间距 2.09 Å 的十倍。由 `orientation` 旋转的晶体盒子矢量不同：请用笛卡尔法向切它。
+和 OVITO 一样，指数和面间距都是对盒子而言的，不是对晶体。如果盒子沿它的三个矢量都由完整的晶胞组成，就像 `build_crystal` 不带 `orientation` 时搭建的那样，这些指数也就是晶体的指数。但面间距仍然不同：如果沿每个矢量有 $n$ 个晶胞，盒子的 $d_{hkl}$ 就是晶体的 $n$ 倍。在第一个例子的铜盒子里，$d_{111}$ 是 20.9 Å，是 (111) 原子层间距 2.09 Å 的十倍。
+
+用 `orientation` 搭建的晶体，盒子矢量不同，所以要用笛卡尔法向来切。
 
 ## 结果 { #results }
 
-`slice` 返回保留原子组成的新体系，原顺序、含所有列、盒子不变；`slice_mask` 返回这些原子的 (N,) bool 掩码，`system.filter(mask)` 把它变成同样的体系。掩码之外的原子是 OVITO 的 Slice 在选择模式下选中的原子。
+`slice` 返回由保留下来的原子组成的新体系，原子的顺序、所有的列和盒子都不变。`slice_mask` 返回这些原子的 (N,) bool 掩码，`system.filter(mask)` 会得到同样的体系。OVITO 的 Slice 在选择模式下正好相反：它选中的是不在这个掩码里的原子。
 
 ## 错误 { #errors }
 
-法向为零、不是三个数或轴未知、Miller 指数以轴给出、宽度为负、点不是三个数、同时给距离和点，以及所给原子不是该体系的掩码或索引时，`slice` 和 `slice_mask` 抛出 `InvalidParameter`。
+遇到下面的情况，`slice` 和 `slice_mask` 会抛出 `InvalidParameter`：
+
+- `normal` 为零、不是三个数，或者是未知的轴；设置了 `miller`，给出的却是一个轴；
+- `width` 为负；
+- `through` 不是三个数，或者同时给了 `distance` 和 `through`；
+- `atoms` 不是这个体系的掩码或原子编号。
 
 ## 定义 { #definition }
 
-位于 $\mathbf x$ 的原子与平面的有符号距离为
+位于 $\mathbf x$ 的原子到平面的有符号距离是
 
 $$
 s = \hat{\mathbf n} \cdot \mathbf x - d
 $$
 
-其中 $\hat{\mathbf n}$ 为单位法向，$d$ 为距离；对原点为 $\mathbf o$ 的盒子使用 Miller 指数 $hkl$ 时，设原子在盒中的分数坐标为 $\mathbf f$，并用盒子的倒格矢构造 $\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* +
-l\,\mathbf c^*$，则
+其中 $\hat{\mathbf n}$ 是单位法向，$d$ 是 `distance`。使用 Miller 指数时，设盒子的原点为 $\mathbf o$，原子的分数坐标为 $\mathbf f$，并用盒子的倒格矢构成 $\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* + l\,\mathbf c^*$，这时距离是
 
 $$
 s = (\mathbf g \cdot (\mathbf x - \mathbf o) - d)\, d_{hkl}
 = (hkl \cdot \mathbf f - d)\, d_{hkl},
-\qquad d_{hkl} = 1 / |\mathbf g| ;
+\qquad d_{hkl} = 1 / |\mathbf g| .
 $$
 
-过点 $\mathbf p$ 时，$s = \hat{\mathbf n} \cdot (\mathbf x -
-\mathbf p)$，或 $\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}$。保留 $s \le 0$ 的原子，宽度 $w > 0$ 时保留 $|s| \le w/2$ 的原子。
+如果平面通过点 $\mathbf p$，距离是 $s = \hat{\mathbf n} \cdot (\mathbf x - \mathbf p)$，使用 Miller 指数时是 $\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}$。保留 $s \le 0$ 的原子；如果宽度 $w$ 大于 0，则保留 $|s| \le w/2$ 的原子。
 
 ## 另见 { #see-also }
 
-- OVITO 的 [Slice](https://docs.ovito.org/reference/pipelines/modifiers/slice.html)，同样支持 Miller 指数、选择模式（这里是 `slice_mask`）和仅作用于选中原子（这里是 `atoms`）。
-- 用 `"positions.z < 18"` 这样的条件[选择原子](../selecting.md)。
+- OVITO 的 [Slice](https://docs.ovito.org/reference/pipelines/modifiers/slice.html) 也支持 Miller 指数。它的选择模式选中的是 `slice_mask` 为假的原子，它“只作用于选中的原子”的选项对应这里的 `atoms`。
+- [选择与排序原子](../selecting.md)使用 `"positions.z < 18"` 这样的条件。
 
-<!-- translated from 4c7151d4b9e2 -->
+<!-- translated from a1a4cabecb52 -->

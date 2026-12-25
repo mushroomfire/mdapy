@@ -20,7 +20,7 @@ layers = build_crystal(
 )
 twinned = build_polycrystal(twin_lamellae(layers, 6), mp.Box(80.0), 8, seed=1)
 
-# columnar grains along [111] on a hexagonal pattern, every neighbor turned by 20°
+# columnar grains along [111] on a hexagonal pattern, neighbors turned by 20° or 40°
 d = 40.0
 places = [(i, k) for i in range(3) for k in range(2)]
 seeds = [[(i + k / 2) * d, k * d * np.sqrt(3) / 2, 0.0] for i, k in places]
@@ -129,8 +129,11 @@ one side, from both sides and with two different slopes.
 `build_polycrystal`. The number of grains follows from the sizes. Along the box vector,
 the seeds are spread so that every slab has as many grains as its sizes ask for. Across
 it, 16 random places are tried for each seed, and the one farthest from the other seeds is
-taken, relative to the grain sizes. The grains therefore have nearly even sizes at each
-height.
+taken, relative to the grain sizes. The grains at one height therefore have nearly even
+sizes, within about 10 % of the diameter asked for.
+
+The box is periodic along the gradient too. If the sizes at 0 and 1 differ, the first and
+the last grains meet across this boundary, and their sizes lie in between.
 
 `gradient_seeds` raises `InvalidParameter` when `sizes` is not a list of pairs, the
 positions do not increase from 0 to 1, a grain size is not positive, or the gradient is
@@ -171,6 +174,9 @@ boundaries. In each grain, the first atom of `unit` is at the seed. In a molecul
 polycrystal the molecules are numbered from 1, and an `image` column tells how to put
 together the molecules that the box cuts.
 
+The other columns are copied as they are. Vectors in them, such as magnetic moments, are
+not turned with the grain. The `info` of `unit` is not kept.
+
 A grain can be so large that it touches its own periodic image. The image is shifted by a
 box vector, which is generally not a lattice vector of the turned crystal, so there is a
 boundary there too.
@@ -178,7 +184,7 @@ boundary there too.
 `twin_lamellae` returns two lamellae, which are 2 × `layers` planes, in a box with the x
 and y vectors of `cell`. Each lamella is the mirror image of the next across the plane
 between them. In fcc this plane is a coherent twin boundary. The periodic box repeats the
-lamellae along z.
+lamellae along z. Of the columns of `cell`, only the positions and elements are kept.
 
 ## Errors
 
@@ -208,4 +214,4 @@ lamellae along z.
   polycrystal of graphene](../../examples/graphene-polycrystal.md) and [a molecular
   polycrystal](../../examples/molecular-polycrystal.md).
 - atomsk [`--polycrystal`](https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html)
-  builds polycrystals in the same way.
+  builds Voronoi polycrystals too, but by default keeps atoms that are too close.

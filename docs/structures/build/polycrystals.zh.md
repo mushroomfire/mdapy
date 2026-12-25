@@ -1,6 +1,6 @@
 # 多晶与孪晶
 
-`build_polycrystal` 用晶粒填满周期盒子，每个晶粒是某个晶胞的晶体经旋转后填满其种子点的 Voronoi 胞；`twin_lamellae` 生成由孪晶片层构成的晶体，把它作为结构单元即得到孪晶化的晶粒。
+`build_polycrystal` 用晶粒填满一个周期盒子。每个晶粒有一个种子点，它把晶胞的晶体转到自己的取向，填满这个种子点的 Voronoi 胞。`twin_lamellae` 搭建由孪晶片层组成的晶体。把它作为结构单元，得到的就是带孪晶的晶粒。
 
 ```python
 import numpy as np
@@ -17,7 +17,7 @@ layers = build_crystal(
 )
 twinned = build_polycrystal(twin_lamellae(layers, 6), mp.Box(80.0), 8, seed=1)
 
-# 沿 [111] 的柱状晶粒，按六方图案排列，相邻晶粒相差 20°
+# 沿 [111] 的柱状晶粒，按六方图案排列，相邻晶粒相差 20° 或 40°
 d = 40.0
 places = [(i, k) for i in range(3) for k in range(2)]
 seeds = [[(i + k / 2) * d, k * d * np.sqrt(3) / 2, 0.0] for i, k in places]
@@ -26,7 +26,7 @@ box = mp.Box([3 * d, d * np.sqrt(3), 1.0])
 columns = build_polycrystal(layers, box, seeds, orientations=turns)
 ```
 
-按晶粒、按结构着色，以及沿柱轴方向观察：
+下面画出这三个多晶，依次按晶粒着色、按结构着色，以及沿柱轴方向看、按晶粒着色：
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -54,11 +54,11 @@ write_png("images/polycrystals.png", np.hstack([by_grain, twins, from_above]))
 
 ![多晶](images/polycrystals.png)
 
-*左：八个晶粒。中：去掉 fcc 原子后的孪晶化晶粒，只剩晶界（白色）和孪晶界（红色，经[共近邻分析](../../analysis/cna.md)为 hcp）。右：从上方看到的柱状晶粒，沿 y 重复两次以显示六方图案。*
+*左：八个晶粒。中：带孪晶的晶粒，去掉了 fcc 原子，剩下的是晶界（白色）和孪晶界（红色）。[共近邻分析](../../analysis/cna.md)把孪晶界识别为 hcp。右：从上方看到的柱状晶粒，沿 y 重复两次，以显示六方图案。*
 
 ## 二维晶粒 { #two-dimensional-grains }
 
-二维薄片是厚度为一层的柱状多晶。结构单元需要正交盒子，例如 x 和 y 沿面内两个方向、z 方向带真空的石墨烯，并且多晶盒子沿 z 不长于结构单元：
+二维薄片就是只有一层厚的[柱状多晶](#parameters)。结构单元要用正交盒子，例如石墨烯，x 和 y 沿面内的两个方向，z 方向是真空。多晶的盒子沿 z 不能比结构单元长：
 
 ```python
 sheet = build_crystal(
@@ -74,15 +74,15 @@ flakes = build_polycrystal(
 flakes.box.lengths  # 120、120 和 10 Å
 ```
 
-[石墨烯多晶](../../examples/graphene-polycrystal.md)用势函数弛豫晶界并展示其中的环。
+[石墨烯多晶](../../examples/graphene-polycrystal.md)用势函数弛豫晶界，并显示其中的碳环。
 
 ## 分子 { #molecules }
 
-结构单元带 `molecule` 列时，分子保持完整：分子归属于包含其中心的晶粒，过近的原子按整个分子移除，拓扑的键和键角保留。[分子多晶](../../examples/molecular-polycrystal.md)用这种方式构建冰的多晶。
+如果结构单元有 `molecule` 列，分子会保持完整。分子的中心在哪个晶粒里，它就属于哪个晶粒；分子靠得太近时，去掉的也是整个分子。拓扑中的键和键角会保留。每个分子的长度必须小于结构单元盒子的一半。[分子多晶](../../examples/molecular-polycrystal.md)就这样搭建了冰的多晶。
 
 ## 梯度多晶 { #gradient-polycrystals }
 
-在梯度多晶中，晶粒尺寸沿一个方向变化，如表面经过变形的金属：`gradient_seeds` 给出生成它的种子点。`sizes` 列出沿盒子矢量的位置（0 到 1 的分数）及该处的晶粒尺寸，两点之间线性插值，因此一个列表可以描述任意分布：
+在梯度多晶里，晶粒尺寸沿一个方向变化，例如表面经过变形的金属。`gradient_seeds` 返回这种多晶的种子点。在 `sizes` 中列出沿某个盒子矢量的位置（0 到 1 之间的分数）和那里的晶粒尺寸。两个位置之间，尺寸线性变化，所以可以描述任意的分布：
 
 ```python
 from mdapy.build import gradient_seeds
@@ -93,19 +93,23 @@ graded = build_polycrystal(copper, box, seeds, seed=1)
 len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 ```
 
-[梯度多晶](../../examples/gradient-polycrystals.md)构建从一侧、从两侧以及带两种不同斜率的梯度。
+[梯度多晶](../../examples/gradient-polycrystals.md)搭建了从一侧开始、从两侧开始，以及有两种不同斜率的梯度。
 
 ![三个梯度多晶](../../examples/images/gradient-polycrystals.png)
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `box` | `Box` 或 (3, 3) float64 | | Å | 多晶的盒子 |
-| `sizes` | (K, 2) float64 | | —, Å | 沿盒子矢量的位置（从 0 到 1 递增）及各处的晶粒尺寸 |
-| `axis` | int32 或 str | `2` | | 尺寸沿其变化的盒子矢量，为 0、1、2 或 `"x"`、`"y"`、`"z"` |
-| `columns` | int32 或 str | `None` | | 柱状多晶中柱轴所沿的盒子矢量：种子点位于一个平面内，晶粒尺寸为面积相同的圆的直径 |
-| `seed` | int64 或 `numpy.random.Generator` | `None` | | 随机种子点 |
+| `sizes` | (K, 2) float64 | | —, Å | 沿盒子矢量的位置，从 0 到 1 递增，以及每个位置的晶粒尺寸。晶粒尺寸是同体积球的直径 |
+| `axis` | int32 或 str | `2` | | 晶粒尺寸沿哪个盒子矢量变化，写成 0、1、2 或 `"x"`、`"y"`、`"z"` |
+| `columns` | int32 或 str | `None` | | 对柱状多晶，柱轴沿哪个盒子矢量。这时种子点都在一个平面内，晶粒尺寸是同面积圆的直径 |
+| `seed` | int64 或 `numpy.random.Generator` | `None` | | 决定种子点的随机位置 |
 
-`gradient_seeds` 返回 (G, 3) 的 `float64` 位置（Å），供 `build_polycrystal` 使用。晶粒数由尺寸要求决定。沿盒子矢量，每个种子点占其中相等的一份，因此每个切片都有其尺寸所要求的晶粒数；在横向上，每个种子点取 16 个随机位置中离其他点最远的一个，因此晶粒大小接近均匀。当 `sizes` 不是数对、位置不是从 0 到 1 递增、晶粒尺寸不为正，或梯度沿柱方向时，它抛出 `InvalidParameter`。
+`gradient_seeds` 返回种子点的位置，是 (G, 3) 的 `float64` 数组，单位 Å，供 `build_polycrystal` 使用。晶粒数由尺寸决定。沿盒子矢量，种子点的疏密使每一段里的晶粒数正好符合那里的尺寸。在横向上，每个种子点尝试 16 个随机位置，取其中离别的种子点最远的一个，这个距离是相对晶粒尺寸而言的。所以，同一高度的晶粒大小相当均匀，和给定的直径相差约 10 % 以内。
+
+盒子沿梯度方向也是周期的。如果 0 和 1 处的尺寸不同，第一批和最后一批晶粒就会隔着这个边界相接，它们的尺寸介于两者之间。
+
+如果 `sizes` 不是由数对组成的列表，位置不是从 0 到 1 递增，某个晶粒尺寸不是正数，或者梯度沿着柱轴，`gradient_seeds` 会抛出 `InvalidParameter`。
 
 ## 参数 { #parameters }
 
@@ -113,35 +117,52 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `unit` | `System` | | | 每个晶粒的晶体，置于周期盒子中：一个晶胞或任意周期排列；其他列（如电荷）保留，但计算器的力、能量和维里不保留 |
-| `box` | `Box` 或 (3, 3) float64 | | Å | 多晶的盒子，每个方向都周期 |
-| `grains` | int32 或 (G, 3) float64 | | Å | 种子点随机放置时的晶粒数，或种子点位置 |
-| `orientations` | (G, 3, 3) float64 | 随机 | | 每个晶粒从 `unit` 坐标轴到盒子坐标轴的旋转 |
-| `min_distance` | float64 | 0.7 × `unit` 中的最近距离 | Å | 任意两个原子都不会比此值更近，移除的原子尽可能少，同 [`find_overlapping`](../overlapping.md) |
-| `seed` | int64 或 `numpy.random.Generator` | `None` | | 随机种子点和取向 |
+| `unit` | `System` | | | 每个晶粒的晶体，盒子是周期的，可以是晶胞，也可以是其他任何周期排列。电荷等其他列会保留，但 id、速度，以及计算器给出的力、能量和维里除外 |
+| `box` | `Box` 或 (3, 3) float64 | | Å | 多晶的盒子，在每个方向都是周期的，也可以只给晶格矢量 |
+| `grains` | int32 或 (G, 3) float64 | | Å | 晶粒数，这时种子点随机放置；或者直接给出种子点的位置 |
+| `orientations` | (G, 3, 3) float64 | 随机 | | 把 `unit` 转到每个晶粒取向的矩阵 |
+| `min_distance` | float64 | 0.7 × `unit` 中的最近距离 | Å | 两个原子之间的最小距离。比这更近的原子会去掉，而且尽可能少去，和 [`find_overlapping`](../overlapping.md) 一样。如果结构单元由分子组成，默认值只考虑不同分子之间的距离 |
+| `seed` | int64 或 `numpy.random.Generator` | `None` | | 决定种子点的随机位置和晶粒的随机取向 |
 
-当盒子沿某轴不长于 `unit` 的盒子时，多晶为柱状：种子点位于一个平面内，每个晶粒贯穿该轴，盒子沿该轴取 `unit` 的长度，晶粒只绕该轴旋转。此时两个盒子都必须正交。`random_rotations(count, *, seed=None)` 给出在所有取向上均匀分布的旋转。
+**柱状多晶。**如果盒子沿某个轴不比 `unit` 的盒子长，多晶就是柱状的。它的种子点都在一个平面内，每个晶粒沿这个轴贯穿整个盒子，而且只绕这个轴旋转。盒子沿这个轴的长度取 `unit` 的长度。两个盒子都必须是正交的。
 
-`rotations_about(axis, angles)` 给出绕同一轴、角度以度为单位的旋转，用于柱状多晶的晶粒。
+**旋转。**`random_rotations(count, *, seed=None)` 返回在所有取向上均匀分布的旋转。`rotations_about(axis, angles)` 返回绕同一个轴的旋转，角度以度为单位，用于柱状多晶的晶粒。
 
-`twin_lamellae(cell, layers)` 接受第三个盒子矢量沿 z、原子位于垂直于 z 的等间距面上的周期晶体（例如 z 沿 [111] 的 fcc），以及每个片层的面数，至少为 2。
+**孪晶。**`twin_lamellae(cell, layers)` 需要一个周期晶体，它的第三个盒子矢量沿 z，原子分布在垂直于 z 的等间距平面上，例如 z 沿 [111] 的 fcc。`layers` 是每个片层的原子面数，至少为 2。
 
 ## 结果 { #results }
 
-`build_polycrystal` 返回带 `grain` 列（编号与种子点一致）、卷回盒内的原子，以及 `info["seeds"]` 中 (G, 3) 的种子点位置，[`add_graphene`](graphene.md) 据此找到晶界。`unit` 的第一个原子位于每个晶粒的种子点上。与自身周期镜像相接的晶粒，遇到的是平移了一个盒子矢量的副本，它一般不是旋转后晶体的晶格矢量，因此那里也形成晶界。
+`build_polycrystal` 返回卷回盒内的原子，其中的 `grain` 列按种子点的顺序给晶粒编号。`info["seeds"]` 是种子点的 (G, 3) 位置，[`add_graphene`](graphene.md) 用它来寻找晶界。在每个晶粒里，`unit` 的第一个原子位于种子点上。在分子多晶里，分子从 1 开始编号，`image` 列说明怎样把被盒子切开的分子拼起来。
 
-`twin_lamellae` 返回两个片层，共 2 × `layers` 个面，x 和 y 方向同 `cell` 的盒子；相邻片层关于它们之间的面互为镜像，该面是 fcc 的共格孪晶界，盒子沿 z 周期重复它们。
+其他列原样复制。列中的矢量，例如磁矩，不会随晶粒一起旋转。`unit` 的 `info` 不保留。
+
+晶粒可能很大，以至于和自己的周期镜像相接。镜像相对它平移了一个盒子矢量，而这个矢量一般不是旋转后晶体的晶格矢量，所以那里也有一个晶界。
+
+`twin_lamellae` 返回两个片层，共 2 × `layers` 个原子面，盒子的 x 和 y 矢量与 `cell` 相同。相邻的两个片层以它们之间的平面为镜面，互为镜像。在 fcc 里，这个平面就是共格孪晶界。周期盒子让片层沿 z 不断重复。`cell` 的各列中，只保留位置和元素。
 
 ## 错误 { #errors }
 
-下列情况下 `build_polycrystal` 抛出 `InvalidParameter`：结构单元或盒子不是周期的；晶粒数少于一；种子点形状不是 (G, 3)；取向形状不对或不是旋转；柱状多晶的旋转不是绕其轴；盒子沿两个轴都不长于结构单元；柱状时盒子非正交；最小距离为负；结构单元有拓扑而无 `molecule` 列，或拓扑项跨分子。`twin_lamellae` 在晶胞非周期、第三个矢量不沿 z 或前两个不在 xy 平面内、原子不位于等间距面上，或层数少于二时抛出。
+遇到下面的情况，`build_polycrystal` 会抛出 `InvalidParameter`：
+
+- 结构单元或盒子不是在每个方向都是周期的，或者结构单元没有原子；
+- 晶粒数小于一，或者种子点的形状不是 (G, 3)；
+- 取向的形状不对，或者不是旋转；
+- `min_distance` 为负；
+- 盒子沿两个轴都不比结构单元长；
+- 在柱状多晶中，某个盒子不是正交的，或者某个旋转不是绕柱轴的；
+- 结构单元有拓扑而没有 `molecule` 列，或者拓扑中的某一项连接了两个分子。
+
+遇到下面的情况，`twin_lamellae` 会抛出这个异常：
+
+- 晶胞不是周期的，第三个矢量不沿 z，或者前两个矢量不在 xy 平面内；
+- 原子不在等间距的平面上；
+- `layers` 小于二，或者不是数。
 
 ## 另见 { #see-also }
 
-- [晶界](grain-boundaries.md)，一次一个晶界。
-- [晶界上的石墨烯](graphene.md)。
-- [梯度多晶](../../examples/gradient-polycrystals.md)、[石墨烯多晶](../../examples/graphene-polycrystal.md)和[分子多晶](../../examples/molecular-polycrystal.md)。
+- [晶界](grain-boundaries.md)一次搭建一个晶界。
+- [晶界上的石墨烯](graphene.md)把石墨烯放进多晶。
+- 示例中搭建了[梯度多晶](../../examples/gradient-polycrystals.md)、[石墨烯多晶](../../examples/graphene-polycrystal.md)和[分子多晶](../../examples/molecular-polycrystal.md)。
+- atomsk 的 [`--polycrystal`](https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html) 也搭建 Voronoi 多晶，但默认保留靠得太近的原子。
 
-- atomsk 的 [`--polycrystal`](https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html)。
-
-<!-- translated from c0d64607d670 -->
+<!-- translated from a2930b69bf65 -->

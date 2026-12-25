@@ -91,7 +91,7 @@ there the result is no better than chance.*
 | `fractions` | dict of str to float64 | | the fraction of each element. The numbers of atoms are those of [`random_alloy`](alloys.md#results) |
 | `shells` | int32 | 3 | how many shells of neighbors to make random, 1 to 10 |
 | `weights` | sequence of float64 | all 1 | the weight of each shell in the [deviation](#definition) |
-| `steps` | int64 | 100000 | the number of swaps that are tried |
+| `steps` | int64 | 100000 | the number of random pairs of atoms that are tried for a swap. Pairs of the same element count too, so a dilute alloy needs more steps |
 | `temperature` | float64 | 1 | the starting temperature of the annealing, in units of the typical change of the deviation by a swap. With 0, a swap that increases the deviation is never accepted |
 | `seed` | int64 or `numpy.random.Generator` | `None` | sets the starting alloy and the swaps |
 | `progress`, `cancel` | | `None` | as for [every analysis](../../analysis/index.md#parameters) |
@@ -136,8 +136,9 @@ where
 If all weights are positive, $D$ is zero exactly when the Warren–Cowley parameters
 $\alpha^{(s)}_{ab} = 1 - N^{(s)}_{ab} / (x_a x_b P_s)$ of every shell are zero.
 
-The search starts from a random alloy and swaps two atoms of different elements at a time.
-A swap that changes $D$ by $\Delta D$ is accepted if it does not increase $D$, and
+The search starts from a random alloy. In each step it picks two atoms at random and, if
+they are of different elements, tries to swap them. A swap that changes $D$ by $\Delta D$
+is accepted if it does not increase $D$, and
 otherwise with the probability $e^{-\Delta D / T}$. The temperature $T$ starts at
 `temperature` times the typical change of $D$ by a swap and falls linearly to zero over
 the `steps`. The arrangement with the lowest $D$ is returned.

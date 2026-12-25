@@ -76,11 +76,12 @@ Some examples:
 - If three atoms are in a row and only neighbors overlap, the middle one is deleted.
 - If one atom overlaps four others that do not overlap each other, only that one is
   deleted.
-- In a longer chain where only neighbors overlap, the two ends are kept and about half of
-  the atoms are deleted.
+- In a longer chain where only neighbors overlap, half of the atoms are deleted if they
+  are numbered along the chain, and up to two thirds otherwise.
 
 In a group of atoms that all overlap each other, OVITO keeps a random atom. It can
-therefore select other atoms than MDAPY, but the same number of them.
+therefore select other atoms than MDAPY, but the same number of them. OVITO also never
+counts an atom as overlapping its own periodic image.
 
 ## Errors
 

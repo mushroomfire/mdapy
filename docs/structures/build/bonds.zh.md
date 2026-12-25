@@ -1,6 +1,6 @@
 # 创建化学键
 
-`create_bonds` 在相邻原子之间创建化学键并写入体系的拓扑，做法同 OVITO 的 create bonds：在距离小于截断半径的原子之间，或根据元素半径创建共价键。拓扑中的键是[键长分布](../../analysis/bond-lengths.md)所统计的对象、LAMMPS data 文件写出的内容，以及 `render(..., bonds="topology")` 所画的键。
+`create_bonds` 在相距很近的原子之间创建化学键，并保存到体系的拓扑里，和 OVITO 的 create bonds 修改器一样。可以给一个截断半径，也可以让 MDAPY 根据元素的半径找出共价键。之后，[键长分布](../../analysis/bond-lengths.md)统计的就是这些键，LAMMPS data 文件会保存它们，`render(..., bonds="topology")` 会把它们画出来。
 
 ```python
 import numpy as np
@@ -23,7 +23,7 @@ ethanol = mp.System(
 ethanol = create_bonds(ethanol, "covalent")  # 8 个键
 ```
 
-画出拓扑中的键：
+下面画出这两个体系的化学键：
 
 ```python
 from mdapy.visualization import render, write_png
@@ -44,7 +44,7 @@ write_png(
 
 ![硅和乙醇的化学键](images/bonds.png)
 
-*左：2.6 Å 以内成键的硅，跨周期边界的键画到盒子边界为止。右：乙醇的共价键。*
+*左：硅，键长不超过 2.6 Å。跨过周期边界的键只画到盒子边上。右：乙醇的共价键。*
 
 ## 参数 { #parameters }
 
@@ -53,19 +53,21 @@ write_png(
 | 名称 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `system` | `System` | | 原子 |
-| `cutoff` | float64 或 `"covalent"` | Å | 在距离小于它的原子之间成键，也跨周期边界；或为 `"covalent"`，在距离小于两者共价半径之和加 0.45 Å 的原子之间成键，与 [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules) 查找的方式相同 |
+| `cutoff` | float64 或 `"covalent"` | Å | 距离小于这个值的原子成键，跨过周期边界的也算。用 `"covalent"` 时，如果两个原子的距离小于它们的共价半径之和再加 0.45 Å，它们就成键，和 [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules) 一样 |
 
 ## 结果 { #results }
 
-拓扑中带有这些键的体系，每对只列一次，且第一个原子在第二个之前；原有的键被替换，键角、二面角和反常二面角保留。
+`create_bonds` 返回拓扑中带有新化学键的体系。原有的键会被替换，键角、二面角和反常二面角则保留。
+
+每一对原子只出现一次，编号较小的在前。在很小的盒子里，同一对原子可能有好几个周期镜像都很近，这时也只算一次。原子不会和自己的镜像成键。
 
 ## 错误 { #errors }
 
-截断半径既不为正也不是 `"covalent"` 时抛出 `InvalidParameter`；共价键需要 `element` 列。
+如果 `cutoff` 既不是正数，也不是 `"covalent"`，或者要找共价键而体系没有 `element` 列，`create_bonds` 会抛出 `InvalidParameter`。
 
 ## 另见 { #see-also }
 
-- [拓扑](../topology.md)。
-- OVITO 的 [Create bonds](https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html)。
+- [拓扑](../topology.md)说明化学键是怎样保存的。
+- OVITO 对应的修改器是 [Create bonds](https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html)。
 
-<!-- translated from 20028fcbc954 -->
+<!-- translated from 5676abc3675c -->

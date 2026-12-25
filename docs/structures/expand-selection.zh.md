@@ -1,6 +1,6 @@
 # 扩展选区
 
-`mdapy.neighbor.expand_selection` 按近邻扩大所选的原子集合：加入距某个选中原子在截断半径内的原子、每个选中原子的最近邻，或与某个选中原子成键的原子，可按要求重复若干次，做法与 OVITO 的 expand selection 修改器相同。
+`mdapy.neighbor.expand_selection` 把所选原子的近邻也选进来，和 OVITO 的 expand selection 修改器一样。近邻可以是截断半径以内的原子，可以是固定个数的最近原子，也可以是和所选原子成键的原子。这一步可以重复，从而选到近邻的近邻。
 
 ```python
 import numpy as np
@@ -15,7 +15,7 @@ nearest = expand_selection(crystal, center, num_neighbors=12)  # 同样的 13 �
 upper = expand_selection(crystal, crystal["positions"][:, 2] > 15, cutoff=3.0)  # 掩码
 ```
 
-中间一个原子周围的两个壳层，剖开显示：
+下面把晶体剖开，显示中间一个原子周围的两个壳层：
 
 ```python
 from mdapy.visualization import render
@@ -46,7 +46,7 @@ render(
 
 ![一个原子周围的两个壳层](images/expand-selection.png)
 
-*从上方看晶体的下半部分，在中间原子处剖开。*
+*晶体的下半部分，从上方看，剖面通过中间的原子（红色）。它周围是最近邻（绿色）和第二步加入的原子（蓝色）。*
 
 ## 参数 { #parameters }
 
@@ -55,25 +55,34 @@ render(
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `system` | `System` | | | 原子和盒子 |
-| `atoms` | (N,) bool 或索引 | | | 选中的原子 |
-| `cutoff` | float64 | | Å | 加入距某个选中原子小于此距离的原子 |
-| `num_neighbors` | int32 | | | 加入每个选中原子的 `num_neighbors` 个最近邻 |
-| `bonds` | bool | `False` | | 按[拓扑](topology.md)中的键，加入与某个选中原子成键的原子 |
-| `iterations` | int32 | 1 | | 选区扩大的次数，每次加入当前所有选中原子的近邻；0 表示保持不变 |
+| `atoms` | (N,) bool 或编号 | | | 从哪些原子开始 |
+| `cutoff` | float64 | | Å | 加入离某个所选原子比这更近的原子 |
+| `num_neighbors` | int32 | | | 每个所选原子加入这么多个最近邻 |
+| `bonds` | bool | `False` | | 加入通过[拓扑](topology.md)中的键与所选原子相连的原子 |
+| `iterations` | int32 | 1 | | 选区扩大多少次。每次都加入目前所有选中原子的近邻。为 0 时，选区不变 |
 
-`cutoff`、`num_neighbors` 和 `bonds` 三者恰好给一个。近邻跨周期边界查找，使用 MDAPY 的[近邻列表](neighbor.md)。
+`cutoff`、`num_neighbors` 和 `bonds` 必须给一个，而且只能给一个。用前两个时，也会跨过周期边界寻找近邻，和[近邻列表](neighbor.md)一样。
 
 ## 结果 { #results }
 
-每个原子一个值的布尔掩码：原来选中的原子和加入的原子。用 `num_neighbors` 时，一个原子当它是某个选中原子的最近邻之一时加入，反过来则不算，与 OVITO 相同。某一步没有加入任何原子时，选区即提前停止扩大。
+这个函数返回一个布尔掩码，每个原子一个值，原来选中的和新加入的原子都为真。
+
+使用 `num_neighbors` 时，一个原子必须是某个所选原子的最近邻之一，才会加入。如果只是某个所选原子是它的最近邻之一，它不会加入。OVITO 也是这样。
 
 ## 错误 { #errors }
 
-当 `cutoff`、`num_neighbors` 和 `bonds` 没有恰好给一个，`iterations` 不是整数或为负，`atoms` 不是该体系的掩码或索引，以及截断半径和近邻数不符合 [`NeighborList.build`](neighbor.md#building) 的要求时，`expand_selection` 抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)；给 `bonds` 而体系没有键时抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
+遇到下面的情况，`expand_selection` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
+
+- `cutoff`、`num_neighbors` 和 `bonds` 不是正好给了一个；
+- `iterations` 为负，或者不是整数；
+- `atoms` 不是这个体系的掩码或原子编号；
+- [`NeighborList.build`](neighbor.md#building) 不接受给定的截断半径或近邻数。
+
+如果设置了 `bonds` 而体系没有化学键，会抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
 
 ## 另见 { #see-also }
 
-- OVITO 的 [expand selection](https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html)。
-- [选择与排序原子](selecting.md)。
+- OVITO 对应的修改器是 [expand selection](https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html)。
+- [选择与排序原子](selecting.md)介绍怎样作最初的选择。
 
-<!-- translated from 5bd36ad2c619 -->
+<!-- translated from be07cffb4527 -->

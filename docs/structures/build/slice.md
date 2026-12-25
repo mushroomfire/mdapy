@@ -163,7 +163,7 @@ vectors of the box. The distance is then
 $$
 s = (\mathbf g \cdot (\mathbf x - \mathbf o) - d)\, d_{hkl}
 = (hkl \cdot \mathbf f - d)\, d_{hkl},
-\qquad d_{hkl} = 1 / |\mathbf g| ;
+\qquad d_{hkl} = 1 / |\mathbf g| .
 $$
 
 For a plane through a point $\mathbf p$ it is
@@ -174,6 +174,6 @@ $s \le 0$ are kept, or those with $|s| \le w/2$ if the width $w$ is above 0.
 ## See also
 
 - OVITO [Slice](https://docs.ovito.org/reference/pipelines/modifiers/slice.html) also
-  offers Miller indices. Its select mode corresponds to `slice_mask`, and its option to
-  act on selected atoms only corresponds to `atoms`.
+  offers Miller indices. Its select mode selects the atoms for which `slice_mask` is
+  false, and its option to act on selected atoms only corresponds to `atoms`.
 - [Selecting atoms](../selecting.md) uses conditions such as `"positions.z < 18"`.

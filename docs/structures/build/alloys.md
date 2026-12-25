@@ -41,12 +41,13 @@ Fe-10Cr on bcc sites, with chromium in blue.*
 ## Results
 
 `random_alloy` returns the system with a new `element` column. If the system has masses or
-types, they follow the elements:
+types, they change with the elements:
 
-- An atom whose element changes gets the `mass` of the new element.
-- Its `type` becomes that of the new element. This needs exactly one type for every
-  element of the alloy among the atoms that keep their element. Otherwise the `type`
-  column is removed, and a writer then gives each element a type of its own.
+- **Masses.** An atom whose element changes gets the `mass` of the new element.
+- **Types.** The `type` column is kept if the alloy only rearranges elements that the
+  system already has, each with one type. Every atom then has the type of its element. If
+  a new element comes in, or an element has several types, the column is removed, and a
+  writer numbers the elements itself.
 
 All other columns, the box and the global values do not change.
 

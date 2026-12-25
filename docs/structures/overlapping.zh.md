@@ -1,6 +1,6 @@
 # 重叠原子
 
-`mdapy.neighbor.find_overlapping` 选出与另一原子距离小于某个值的原子，即结构拼接处发生冲突的原子。默认情况下它选出应删除的原子：尽可能少删，使得不再有距离这么近的原子对。`keep_one=False` 时它选出与其他原子重叠的每个原子，以便查看它们在哪里。
+把两个结构拼在一起时，总有一些原子靠得太近。`mdapy.neighbor.find_overlapping` 可以把它们找出来。默认情况下，它选出应当删除的原子：数量尽可能少，而剩下的原子两两之间都不小于给定的距离。使用 `keep_one=False` 时，它选出所有与别的原子靠得太近的原子，可以看出两个结构在哪里重叠。
 
 ```python
 import numpy as np
@@ -21,7 +21,7 @@ every = find_overlapping(merged, 2.0, keep_one=False)  # 36 个，晶体和晶�
 cleaned = merged.filter(~too_close)  # 不再有距离小于 2 Å 的两个原子
 ```
 
-`find_overlapping` 选出的晶粒原子：
+下面画出 `find_overlapping` 在晶粒中选出的原子：
 
 ```python
 from mdapy.visualization import assign_color, render
@@ -35,7 +35,7 @@ render(shown, "images/overlapping.png", view="top", width=600, height=600)
 
 ![晶体中一个旋转的晶粒，其中与晶体过近的原子为红色](images/overlapping.png)
 
-*沿 z 方向看到的铜：晶体（蓝色）、其中旋转 25° 的晶粒（橙色），以及晶粒中与晶体某原子距离小于 2 Å 的原子（红色）。*
+*沿 z 方向看到的铜：晶体（蓝色），其中转过 25° 的晶粒（橙色），以及晶粒中离晶体的某个原子不到 2 Å 的原子（红色）。*
 
 ## 参数 { #parameters }
 
@@ -44,26 +44,35 @@ render(shown, "images/overlapping.png", view="top", width=600, height=600)
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `system` | `System` | | | 原子和盒子 |
-| `distance` | float64 | | Å | 距离小于它的两个原子算重叠 |
-| `keep_one` | bool | `True` | | 只选出应删除的原子，见下；`False` 选出与其他原子重叠的每个原子 |
-| `molecules` | bool | `False` | | 把 `molecule` 列的分子视为整体：同一分子的原子彼此不算重叠，一个分子的原子一起被选中；分子号为 0 的原子单独计 |
-| `atoms` | (N,) bool 或索引 | 全部 | | 参与考虑的原子；其余原子既不算重叠，也不会被选中 |
+| `distance` | float64 | | Å | 两个原子的距离小于这个值，就算重叠 |
+| `keep_one` | bool | `True` | | 是否只选出要删除的原子（见[结果](#results)）。为 `False` 时，选出所有与别的原子重叠的原子 |
+| `molecules` | bool | `False` | | 是否保持分子完整。分子由 `molecule` 列给出，同一个分子里的原子不算重叠，而且总是一起选中。分子编号为 0 的原子单独处理 |
+| `atoms` | (N,) bool 或编号 | 全部 | | 只考虑这些原子，其他原子一律忽略，也不会选中 |
 
-距离跨周期边界度量，使用 MDAPY 的[近邻列表](neighbor.md)；位置重合的原子算重叠。
-
-为使删除尽可能少，与其他原子重叠数最少的原子优先保留，索引小的先于索引大的，每个保留下来的原子删除与它重叠的原子。三个原子排成一行、只有相邻者重叠时，去掉中间那个；一个原子与另外四个彼此不重叠的原子重叠时，去掉这个原子。与自身周期镜像重叠的原子也去掉。对大量原子，找出真正的最少删除数太难，这一规则与之接近。
+距离也跨过周期边界计算，和[近邻列表](neighbor.md)一样。位置完全相同的两个原子也算重叠。
 
 ## 结果 { #results }
 
-每个原子一个值的布尔掩码。`keep_one` 时，删除选中的原子后不再有距离小于 `distance` 的原子对；对彼此都重叠的每一组原子（例如一个原子的多个副本）保留一个，即索引最小的那个。对一串原子，若每个只与下一个的距离小于 `distance`，则隔一个选中一个，两端保留。OVITO 在每组中随机保留一个原子，因此它选出的原子可能与这里不同，但每组中选出的个数相同。
+这个函数返回一个布尔掩码，每个原子一个值。
+
+**使用 `keep_one=True` 时**，删除选中的原子之后，不会再有距离小于 `distance` 的原子对。对大体系来说，要找出真正最少的删除数量太费时间，所以 MDAPY 用一个简单的规则来接近它。它依次检查有重叠的原子，重叠数最少的在前，数目相同时编号最小的在前。轮到的原子如果还在，就保留它，并删除与它重叠的原子。与自己的周期镜像重叠的原子总是删除，除非设置了 `molecules`。
+
+几个例子：
+
+- 一组原子全都互相重叠时，例如同一个原子的几个副本，保留编号最小的那个。
+- 三个原子排成一行，只有相邻的重叠时，删除中间那个。
+- 一个原子与另外四个重叠，而这四个互不重叠时，只删除这一个。
+- 在更长的一串原子里，如果只有相邻的重叠，并且沿着这一串依次编号，就删除一半，否则最多删除三分之二。
+
+一组原子全都互相重叠时，OVITO 随机保留一个。所以它选出的原子可能和 MDAPY 不同，但数目一样。另外，OVITO 从不把一个原子和它自己的周期镜像算作重叠。
 
 ## 错误 { #errors }
 
-当 `atoms` 不是该体系的掩码或索引，以及距离不符合 [`NeighborList.build`](neighbor.md#building) 的要求时，抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+如果 `atoms` 不是这个体系的掩码或原子编号，或者 [`NeighborList.build`](neighbor.md#building) 不接受给定的距离，`find_overlapping` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。如果设置了 `molecules` 而体系没有 `molecule` 列，会抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)。
 
 ## 另见 { #see-also }
 
-- OVITO 的 [find overlapping particles](https://docs.ovito.org/reference/pipelines/modifiers/find_overlapping_particles.html)。
-- [扩展选区](expand-selection.md)、[选择原子](selecting.md#masks)。
+- OVITO 对应的修改器是 [find overlapping particles](https://docs.ovito.org/reference/pipelines/modifiers/find_overlapping_particles.html)。
+- [扩展选区](expand-selection.md)加入所选原子的近邻，[掩码](selecting.md#masks)之间可以互相组合。
 
-<!-- translated from 56f3aea19331 -->
+<!-- translated from 586755d578d0 -->

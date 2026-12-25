@@ -61,7 +61,7 @@ and then those of `other`:
 
 | What | How it is combined |
 |---|---|
-| columns | The result has the columns of both systems, those of `system` first. Where one system lacks a column, its atoms get a zero: 0, false, an empty text or the element X, and a missing value for other types such as lists. If a column has integers in one system and floats in the other, it becomes float |
+| columns | The result has the columns of both systems, those of `system` first. Where one system lacks a column, its atoms get a zero: 0, false, an empty text or the element X, and a missing value for other types such as lists. Only `movable` is filled with true, so atoms of a system without this column are movable. If a column has integers in one system and floats in the other, it becomes float |
 | `mass` | If only one system has masses, the atoms of the other get the masses of their elements |
 | `type` | If only one system has types, each atom of the other gets the type that its element has there. An element that is not there, or has several types there, gets a new type after the largest |
 | `id` | If either system has ids, the atoms of `system` keep theirs, or are numbered from 1 if they have none. The added atoms are numbered on from the largest, in their order, whatever ids they had |

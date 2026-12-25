@@ -56,15 +56,18 @@ was turned by an arbitrary angle does not.
 The function returns a `System` whose box has its three vectors along x, y and z and the
 origin of the original box. It is filled with copies of the original atoms, or of those of
 the primitive cell with `minimal`, and every column is copied. If the box it starts from
-is already the shortest orthogonal one, the crystal is returned unchanged.
+is already orthogonal along x, y and z, that system is returned as it is: the original
+crystal, or its primitive cell with `minimal`.
 
 - **Ids and molecules.** The `id`s of each copy, and its `molecule` numbers above 0, are
   offset by the largest one of the original, as in [`replicate`](transform.md#results).
 - **Image flags.** With an `image` column, the atoms are placed by their unwrapped
-  positions and get the image flags of the new box.
+  positions and get the image flags of the new box. The flags must place bonded atoms next
+  to each other, as for [`replicate`](transform.md#replicate).
 - **Topology.** Each bond, angle, dihedral and improper joins atoms that lie next to each
   other. Without an `image` column, each atom of a term is taken at the periodic image
-  nearest to its first atom.
+  nearest to its first atom. With `minimal`, terms that join atoms outside the primitive
+  cell are lost, so create the bonds again with [`create_bonds`](bonds.md).
 - **Global values.** `info` is kept, except for `energy`, `virial` and `entropy_term`,
   which describe the original system as a whole.
 

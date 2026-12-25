@@ -1,6 +1,10 @@
 # 点缺陷、层错与表面
 
-`add_vacancies`、`add_interstitials` 和 `substitute` 制造点缺陷；`slip` 移动某平面以上的原子，用于层错；`add_vacuum` 撑大盒子加入真空，得到带两个表面的平板：即计算空位形成能、层错能和表面能所需的构型。
+要计算空位、层错或表面的能量，就要把含有它的晶体和完美晶体作比较。下面这些函数用来搭建有缺陷的晶体：
+
+- `add_vacancies`、`add_interstitials` 和 `substitute` 产生点缺陷。
+- `slip` 移动某个平面以上的原子，从而产生层错。
+- `add_vacuum` 把盒子加长，让晶体变成有两个表面的平板。
 
 ```python
 import numpy as np
@@ -32,7 +36,7 @@ fault = slip(layers, [a / np.sqrt(6), 0, 0])
 slab = add_vacuum(layers, 15.0)  # 两个 (111) 表面
 ```
 
-按结构类型显示：
+下面画出其中三种结构，按[共近邻分析](../../analysis/cna.md)着色：
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -69,36 +73,43 @@ write_png("images/defects.png", np.hstack(pictures))
 
 ![点缺陷和面缺陷](images/defects.png)
 
-*左：铜中的六个空位，由每个空位周围失去 fcc 序的十二个近邻显示，其他原子隐藏。中：本征层错，fcc（蓝色）中两个 hcp 序的 (111) 面（红色），沿 y 方向看。右：平板，(111) 表面（白色）面向真空。*
+*左：铜中的六个空位。只画出每个空位的十二个近邻，它们不再是 fcc。中：沿 y 方向看到的本征层错，fcc（蓝色）中有两个 hcp 的 (111) 面（红色）。右：平板，它的 (111) 表面（白色）朝向真空。*
 
 ## 参数 { #parameters }
 
-| 函数 | 参数 |
+| 函数 | 作用 |
 |---|---|
-| `add_vacancies(system, count=None, *, atoms=None, seed=None)` | 随机移除 `count` 个原子，或移除以索引或布尔掩码给出的 `atoms` |
-| `substitute(system, element, count=None, *, atoms=None, seed=None)` | 随机的 `count` 个原子或给出的 `atoms` 变为 `element` |
-| `add_interstitials(system, element, count=None, *, positions=None, min_distance=1.0, seed=None, attempts=1000)` | 在 (M, 3) 的 `positions`（单位 Å）处放置 `element` 原子，或在随机位置放置 `count` 个原子，每个距任意原子至少 `min_distance` Å；每个原子尝试 `attempts` 个随机位置 |
-| `slip(system, displacement, *, height=None, axis=2)` | 盒子矢量 `axis` 的分数坐标 `height`（默认 0.5）处平面以上的原子移动 `displacement`（Å，沿该平面） |
-| `add_vacuum(system, thickness, *, axis=2)` | 盒子矢量 `axis` 加长 `thickness` Å |
+| `add_vacancies(system, count=None, *, atoms=None, seed=None)` | 随机去掉 `count` 个原子，或者去掉指定的 `atoms`（编号或布尔掩码） |
+| `substitute(system, element, count=None, *, atoms=None, seed=None)` | 把随机的 `count` 个原子，或者指定的 `atoms`，换成 `element` |
+| `add_interstitials(system, element, count=None, *, positions=None, min_distance=1.0, seed=None, attempts=1000)` | 加入 `element` 原子，可以放在 (M, 3) 的 `positions` 处（单位 Å），也可以在随机位置放 `count` 个。随机位置离其他任何原子都至少有 `min_distance` Å，每个原子最多尝试 `attempts` 个位置 |
+| `slip(system, displacement, *, height=None, axis=2)` | 把一个平面以上的原子移动 `displacement`，它是平面内的一个矢量，单位 Å。这个平面位于盒子矢量 `axis` 的分数坐标 `height`（默认 0.5）处，另外两个盒子矢量在平面内 |
+| `add_vacuum(system, thickness, *, axis=2)` | 把盒子矢量 `axis` 加长 `thickness` Å |
 
-`axis` 为 0、1、2 或 `"x"`、`"y"`、`"z"`。`seed` 是整数或 `numpy.random.Generator`；同一种子给出同样的选择。
+`axis` 可以是 0、1、2 或 `"x"`、`"y"`、`"z"`。`seed` 是整数或 `numpy.random.Generator`，种子相同，选择也相同。
 
 ## 结果 { #results }
 
-每个函数返回一个新的 [`System`](../system.md)：
+每个函数都返回一个新的 [`System`](../system.md)：
 
-- `add_vacancies` 保持其余原子的顺序。
-- `substitute` 保留每个原子；没有元素的体系得到 `"X"`。
-- `add_interstitials` 把新原子放在其他原子之后；它们的其他列取自第一个原子，但 `id` 从最大值接着编号。
-- `slip` 移动原子；若该轴是周期的，盒子矢量随原子一起移动，使盒子中只有一个滑移面，而不会在盒子重复处出现第二个。
-- `add_vacuum` 按整个盒子矢量平移原子，使得没有原子被该轴的边界切开，并保持周期性：轴为周期时，平板有两个面向厚度为 `thickness` 的真空的表面。
+- `add_vacancies` 不改变其余原子的顺序。
+- `substitute` 不改变任何原子的顺序。如果体系没有元素，其他原子的元素是 `"X"`。质量和类型跟着元素改变，和 [`random_alloy`](alloys.md#results) 一样。
+- `add_interstitials` 把新原子放在其他原子后面。它们的 `mass` 是自己元素的质量，`id` 从最大的往后编号。如果这种元素在体系里正好只有一个 `type`，新原子就用这个类型，否则去掉 `type` 列。其他数值列都填 0，所以它们没有电荷和速度，但它们是 `movable` 的。文本列则取第一个原子的值。
+- `slip` 不改变原子的顺序。如果这个轴是周期的，盒子矢量会随原子一起移动。这样，晶体只在一个平面上滑移，不会在盒子重复的地方出现第二个滑移面。
+- `add_vacuum` 先沿这个轴把所有原子都放进盒内，不管它是不是周期的，所以两个表面就在盒子的边界上。弛豫过的晶体或高温下的晶体，可能有原子略低于边界，它们会移到另一个表面上去：如果有一层原子正好在边界上，要先平移晶体。周期性不变。如果这个轴是周期的，平板就有两个隔着真空相对的表面。沿盒子矢量量，两个表面的最外层相距 `thickness` 再加上一个层间距。
 
 ## 错误 { #errors }
 
-元素未知、个数与原子（或位置）同时给出或都未给、个数超出范围、索引重复或无效、掩码长度错误、尝试 `attempts` 次后仍放不下间隙原子、位移离开该平面、轴未知，或厚度、距离为负时，它们抛出 `InvalidParameter`。
+遇到下面的情况，这些函数会抛出 `InvalidParameter`：
+
+- 不认识的元素或轴；
+- `count` 和 `atoms`，或者 `count` 和 `positions`，两个都给了，或者一个也没有给；
+- `count` 超出范围，编号重复或超出范围，或者掩码的长度不对；
+- 尝试 `attempts` 次后，仍然找不到放间隙原子的位置；
+- `slip` 的位移不在平面内；
+- `thickness` 或 `min_distance` 为负。
 
 ## 另见 { #see-also }
 
-- [表面与滑移系](slip-systems.md)：常见表面和滑移系的取向、它们的能量，以及金刚石的 shuffle 面和 glide 面。
+- [表面与滑移系](slip-systems.md)列出了常见表面和滑移系的取向、它们的能量，以及金刚石的 shuffle 面和 glide 面。
 
-<!-- translated from 9cbb50017589 -->
+<!-- translated from 6fbbc914b4b8 -->

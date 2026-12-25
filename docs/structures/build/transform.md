@@ -78,7 +78,9 @@ the same origin, where $n_a$, $n_b$ and $n_c$ are the numbers of copies (`repeat
   times the largest `id`. `molecule` numbers above 0 change in the same way, and 0, which
   means no molecule, stays 0.
 - **Topology.** With an `image` column, the bonds, angles, dihedrals and impropers of copy
-  $k$ join atoms of copy $k$. Without one, each atom of a term is taken where it is
+  $k$ join atoms of copy $k$. The image flags must then place bonded atoms next to each
+  other. In a crystal with bonds across the boundary they usually do not, so drop the
+  `image` column first. Without this column, each atom of a term is taken where it is
   nearest to the first atom of the term. If a bond crosses a periodic boundary of the
   original box, it therefore joins atoms of two neighboring copies.
 - **Everything else.** Other columns are copied. `info` is kept, except for `energy`,

@@ -1,6 +1,6 @@
 # 仿射变换
 
-`mdapy.transform.affine` 平移、旋转、剪切或缩放一个体系：它的原子、原子携带的矢量和它的盒子，做法与 OVITO 的 affine transformation 修改器相同。
+用 `mdapy.transform.affine` 可以平移、旋转、剪切或缩放一个体系，和 OVITO 的 affine transformation 修改器一样。变换作用于原子、它们的速度等矢量，以及盒子。
 
 ```python
 import numpy as np
@@ -21,7 +21,7 @@ top = crystal["positions"][:, 2] > 10
 moved = affine(crystal, np.eye(3), (0.0, 0.0, 3.0), box=False, atoms=top)
 ```
 
-剪切后和旋转后的晶体：
+下面画出原来的晶体，以及剪切和旋转之后的样子：
 
 ```python
 from mdapy.visualization import render, write_png
@@ -35,7 +35,7 @@ write_png("images/affine.png", np.hstack(pictures))
 
 ![剪切和旋转后的晶体](images/affine.png)
 
-*沿 z 方向看到的铜：构建时的状态、x 方向沿 y 剪切 0.3，以及绕 z 轴旋转 45°；盒子跟随原子。*
+*沿 z 方向看到的铜。左：原来的晶体。中：沿 x 方向剪切，位移为 y 的 0.3 倍。右：绕 z 轴旋转 45°。盒子跟着原子一起变。*
 
 ## 参数 { #parameters }
 
@@ -44,30 +44,35 @@ write_png("images/affine.png", np.hstack(pictures))
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `system` | `System` | | | 要变换的体系 |
-| `matrix` | (3, 3) float64 | | | 线性部分 $M$，作用于笛卡尔列矢量 |
+| `matrix` | (3, 3) float64 | | | 线性部分 $M$，作用在笛卡尔列矢量上 |
 | `translation` | (3,) float64 | 零 | Å | 平移 $\mathbf t$ |
-| `box` | bool | `True` | | 盒子是否也变换 |
-| `vectors` | str 序列 | `velocities`, `forces`, `displacement` | | 随 $M$ 一起旋转的矢量列（体系中存在时） |
-| `atoms` | (N,) bool 或索引 | 所有原子 | | 移动的原子，连同其矢量 |
+| `box` | bool | `True` | | 盒子是否一起变换 |
+| `vectors` | str 序列 | `velocities`, `forces`, `displacement` | | 要用 $M$ 变换的矢量列。体系里没有的列会跳过 |
+| `atoms` | (N,) bool 或编号 | 所有原子 | | 要移动的原子，它们的矢量也一起变换 |
 
 ## 结果 { #results }
 
-一个新的 `System`：
+`affine` 返回一个新的 `System`：
 
-- 移动原子的每个位置 $\mathbf x$ 变为 $M\mathbf x + \mathbf t$；
-- `vectors` 中各列的每个矢量 $\mathbf v$ 变为 $M\mathbf v$，不加平移；
-- 给 `box` 时，无论哪些原子移动，晶格矢量都变为 $M\mathbf a$、$M\mathbf b$ 和 $M\mathbf c$，原点变为 $M\mathbf o + \mathbf t$，因此移动原子的分数坐标保持不变，它们的镜像标志仍按同样的晶格矢量计数；
-- 其他列、拓扑和 `info` 保留。
+- 每个要移动的原子，位置 $\mathbf x$ 变成 $M\mathbf x + \mathbf t$。
+- 对这些原子，`vectors` 各列中的每个矢量 $\mathbf v$ 变成 $M\mathbf v$，不受平移影响。
+- `box=True` 时，晶格矢量变成 $M\mathbf a$、$M\mathbf b$ 和 $M\mathbf c$，原点变成 $M\mathbf o + \mathbf t$。即使只移动一部分原子，盒子也会这样变。移动的原子分数坐标不变，镜像标志仍然有效。
+- 其他列、拓扑和 `info` 不变。
 
-要把盒子变换为给定形状而原子保持分数坐标，用 `system.with_box(box, scale_positions=True)`。
+如果知道的是新盒子而不是变换矩阵，用 `system.with_box(box, scale_positions=True)`。这样，原子在给定的盒子里保持原来的分数坐标。
 
 ## 错误 { #errors }
 
-当矩阵不是 (3, 3) 的有限数、盒子一起变换时矩阵奇异、平移不是三个有限数、移动的原子不是该体系的掩码或索引，以及 `vectors` 中某列并非每个原子三个数时，`affine` 抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+遇到下面的情况，`affine` 会抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
+
+- `matrix` 不是 (3, 3)，或者有非有限值；盒子要一起变换，而矩阵是奇异的；
+- `translation` 不是三个有限的数；
+- `atoms` 不是这个体系的掩码或原子编号；
+- `vectors` 中的某一列不是每个原子三个数。
 
 ## 另见 { #see-also }
 
-- OVITO 的 [affine transformation](https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html)。
-- [周期复制与镜像](transform.md)。
+- OVITO 对应的修改器是 [affine transformation](https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html)。
+- [周期复制与镜像](transform.md)把原子平移整数个晶格矢量。
 
-<!-- translated from a643db493d9d -->
+<!-- translated from 95686076a9e5 -->

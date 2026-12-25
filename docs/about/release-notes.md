@@ -91,6 +91,30 @@
   `"positions.z"`, or of an expression with them averaged the positions in the box, also with
   `unwrap=True`, the default, so that an atom that crossed a boundary had its mean in the
   middle of the box. They now follow the atoms, as `"positions"` did.
+- Fixed: **results that change: the symmetry of crystals with magnetic moments.**
+  `elastic_constants`, `thermal_elastic_constants`, `phonons`, the force constants and all that
+  comes from them took atoms of one element for alike whatever their moments, in a column
+  `magmoms` or in `DFT(magmoms=...)`, so that an antiferromagnet or a ferrimagnet got the
+  constants and the frequencies of too high a symmetry: in a model of fcc iron with layers of
+  opposite moments C33 came out as 135 GPa in place of 100 GPa, and frequencies were off by up
+  to 0.4 THz. `primitive_cell` merged atoms of different moments. Only operations between equal
+  moments are used now, and of moments that are vectors only translations, which takes longer
+  for a ferromagnet with vector moments. With the default `symmetry`, look again at
+  results of crystals whose atoms of one element have different moments, or whose moments are
+  vectors with spin-orbit coupling, an anisotropy or a field; `symmetry=False` was right, and so
+  were the phonons of `ElectronicStructure`.
+- Fixed: **results that change: the group velocities of crystals with isotopes in order.** Where
+  atoms that are equivalent but for their mass have different ones in a `mass` column,
+  `group_velocities`, `thermal_conductivity`, `thermal_elastic_constants`, the average of
+  `phonons_from_frames` and the wave vectors that `WaveVectors.path(symmetry=True)` averages took
+  too high a symmetry. The masses count now. The frequencies were right, and so was a crystal
+  with one mass for each element.
+- Fixed: **results that change: `replicate` and `orthogonal_cell` of a system whose image flags
+  do not follow its bonds**, such as flags of zero with a bond across the boundary, or a chain
+  without ends: the bond joined two atoms of one copy, which are far apart in the larger box.
+  All terms now join the nearest images, as without an `image` column.
+- Fixed: `DifferentialDisplacement` of a system with repeated ids gave numbers without meaning,
+  and now raises `InvalidParameter`.
 - Fixed: **results that change: the masses of isotopes.** `free_energy` took the masses of the
   elements where the dynamics took those of a `mass` column, an error of 3/2 kT times the
   logarithm of their ratio; the temperature by which `ActiveLearning` judges a frame did too.

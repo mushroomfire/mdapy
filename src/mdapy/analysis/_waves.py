@@ -164,7 +164,7 @@ class WaveVectors:
         """
         # loaded when used: the properties import the analyses
         from mdapy.properties import _paths
-        from mdapy.properties._phonons import _kinds, primitive_cell
+        from mdapy.properties._phonons import _kinds, _without_moments, primitive_cell
 
         matrix = _check_box(system)
         _check_box(cell)
@@ -173,7 +173,7 @@ class WaveVectors:
             sections = _paths.auto_path(cell, _kinds(cell))
         elif isinstance(path, str):
             sections = _paths.standard_path(
-                cell.box.matrix, primitive_cell(cell).box.matrix, path
+                cell.box.matrix, primitive_cell(_without_moments(cell)).box.matrix, path
             )
         else:
             sections = _paths.given_path(path)
@@ -202,7 +202,8 @@ class WaveVectors:
         if symmetry:
             from mdapy.analysis._symmetry import _rotations
 
-            turns = _rotations(cell, True, supercell)
+            masses = cell["mass"] if "mass" in cell.table.columns else None
+            turns = _rotations(cell, True, supercell, masses=masses)
             # Cartesian rows of the cell, turned, back in units of the box
             back = np.linalg.inv(supercell).T @ own
             stars = np.rint(

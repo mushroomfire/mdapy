@@ -898,6 +898,19 @@ def test_moments_are_given_as_a_calculator_takes_them(tmp_path):
     assert along.tolist() == [1.5, -1.5]
     assert across.shape == (2, 3)
     assert own == dft.magmoms == {"Al": 9.0}
+
+    def held(crystal):
+        """The moments that the symmetry of the crystal must keep."""
+        return ready._first_moments(crystal).tolist()
+
+    assert held(crystal) == [9.0, 9.0]
+    assert held(crystal.with_columns(magmoms=moments)) == [1.5, -1.5]
+    across = moments[:, [2, 1, 0]]
+    assert held(crystal.with_columns(magmoms=across)) == across.tolist()
+    dft.spin_orbit = True
+    assert held(crystal.with_columns(magmoms=moments[:, 2])) == moments.tolist()
+    ready = _validation_sources._Moments(EAM.zhou(["Al"]))
+    assert ready._first_moments(crystal) is None
     assert _validation_sources._ready(dft, crystal) is dft
 
     potential = Counted(ZHOU)

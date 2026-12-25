@@ -35,7 +35,6 @@ from mdapy.calculators._dft import calculator as settings
 from mdapy.calculators._dft import scf
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.properties import _dynamical
-from mdapy.properties._electronic import _keeping_moments
 from mdapy.properties.electronic import electronic_structure
 from mdapy.properties.phonons import Phonons, phonons
 
@@ -235,10 +234,10 @@ def test_operations_that_keep_the_moments(tight):
     fixed = dft._fixed_density(system)
     assert fixed["spins"] == 2
     every = _symmetry(system, True)
-    kept = _keeping_moments(every, np.asarray(fixed["moments"], dtype=float))
+    kept = _symmetry(system.with_columns(magmoms=fixed["moments"]), True)
     assert len(every.rotations) == 96 and len(kept.rotations) == 48
     assert (kept.atoms == np.arange(2)).all()
-    same = _keeping_moments(every, np.array([3.0, 3.0]))
+    same = _symmetry(system.with_columns(magmoms=np.array([3.0, 3.0])), True)
     assert len(same.rotations) == 96
     counts = np.asarray(fixed["mesh"])
     for q, apart in [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 0.0, 0.0), 1e-9), ((1 / 3, 1 / 3, 0.0), 1e-9)]:  # fmt: skip

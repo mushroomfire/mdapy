@@ -233,6 +233,6 @@ seed=None, name=None)`：
 
 ## 错误 { #errors }
 
-以下情况抛出 `InvalidParameter`：选项超出范围；`"nve"` 以外的系综；[路径积分](pimd.md)的 `beads`；势函数或 `ElectronicStopping` 表中没有的元素；不符合上述要求的盒子；平面以上的原子；无截断半径的势函数，或带专家的 [MIRAP](potentials/mirap.md) 模型（专家按组分合并）；体系中 `element`、`id`、`mass` 和 `movable` 以外的列（到达原子没有其值，如 `type`：请删去）；磁矩；每进程一个 GPU 的多进程，或带 `SwapAtoms` 的多进程：请在单进程运行；以及同一运行中的 `Deform`、`Switch`、`TwoTemperature`、不带 `max_distance` 的 `SwapAtoms` 或沿 z 的高侧 `Wall`。
+以下情况抛出 `InvalidParameter`：选项超出范围；`"nve"` 以外的系综；[路径积分](pimd.md)的 `beads`；势函数或 `ElectronicStopping` 表中没有的元素；不符合上述要求的盒子；平面以上的原子；无截断半径的势函数，或带专家的 [MIRAP](potentials/mirap.md) 模型（专家按组分合并）；体系中 `element`、`id`、`mass`、`image` 和 `movable` 以外的列（到达原子没有其值，如 `type`：请删去）；磁矩；每进程一个 GPU 的多进程，或带 `SwapAtoms` 的多进程：请在单进程运行；以及同一运行中的 `Deform`、`Switch`、`TwoTemperature`、不带 `max_distance` 的 `SwapAtoms` 或沿 z 的高侧 `Wall`。
 
-<!-- translated from 9b380a0f45c9 -->
+<!-- translated from 48aeb29e0bea -->

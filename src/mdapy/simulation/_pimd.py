@@ -39,7 +39,8 @@ _native = _core.core
 _HBAR = units.PLANCK / (2.0 * math.pi)  # eV ps
 _PIMD_STREAM = 2  # of the random numbers of the thermostat of the normal modes
 _BAROSTAT_STREAM = 3  # of the random numbers of the barostat
-_MOVING = ("positions", "velocities", "image", "forces", "atomic_energies",
+# as in _integrator, the images the atoms came with kept
+_MOVING = ("positions", "velocities", "forces", "atomic_energies",
            "atomic_virials")  # fmt: skip
 
 
@@ -243,6 +244,8 @@ class _RingPolymer:
     def __system(self, x: np.ndarray, v: np.ndarray, info: dict) -> System:
         box = self.__box
         wrapped, image = box.wrap(x)
+        if "image" in self.__table.columns:
+            image = image + self.__table["image"].to_numpy()
         table = self.__table.with_columns(
             pl.Series("positions", wrapped, dtype=pl.Array(pl.Float64, 3)),
             pl.Series("velocities", v, dtype=pl.Array(pl.Float64, 3)),

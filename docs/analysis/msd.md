@@ -69,7 +69,7 @@ LAMMPS dump, the positions are used as they are.
 ## From molecular dynamics
 
 Each frame that [`MolecularDynamics`](../simulation/records.md) keeps or gives has
-the `image` column, the boxes each atom has crossed since the start, in MDAPY, on
+the `image` column, the boxes each atom has crossed since the start, on from the flags of the system the run began with, in MDAPY, on
 the GPU and in LAMMPS alike, so that the atoms are followed exactly however far
 they move between two frames:
 

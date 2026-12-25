@@ -148,7 +148,8 @@ def test_free_centroids_need_beads(potentials):  # noqa: F811
             with pytest.raises(InvalidParameter, match="barostat_damping must be"):
                 md.run(1, ensemble="npt", temperature=300, pressure=0.0,
                        barostat_damping=damping)  # fmt: skip
-        md.run(1, ensemble="nve", thermostat_damping=math.inf)
+        with pytest.warns(UserWarning, match="thermostat_damping without effect"):
+            md.run(1, ensemble="nve", thermostat_damping=math.inf)
     _, lmp = potentials
     if lmp is not None:
         from simulation.test_controls import slab

@@ -8,6 +8,8 @@ atoms that begin at rest and that the thermostat has not heated. The suite
 turns warnings into errors, so a run outside pytest.warns shows that it gives
 none."""
 
+import importlib.util
+import re
 import warnings
 
 import numpy as np
@@ -134,3 +136,50 @@ def test_the_dynamics_of_lammps_warns_too(crystal, copper, tmp_path):
         md.run(100, controls=[Move(everyone, (0.0, 0, 0))], **run)
         md.velocities(300, seed=1)
         md.run(100, **run)
+
+
+def engines(copper, folder):
+    copper.write(folder / "cu.eam.alloy")
+    commands = f"pair_style eam/alloy\npair_coeff * * {folder / 'cu.eam.alloy'} Cu"
+    yield copper
+    if importlib.util.find_spec("lammps"):
+        yield LAMMPS(commands, ["Cu"])
+
+
+def test_options_that_a_run_does_not_read(crystal, copper, tmp_path):
+    """A temperature or a pressure without a thermostat or barostat is refused;
+    what else has no effect is named in one warning."""
+    nvt = {"ensemble": "nvt", "temperature": 300}
+    langevin = nvt | {"thermostat": "langevin"}
+    refused = {
+        '"nvt", or md.velocities': {"temperature": 300},
+        '"npt", or md.velocities': {
+            "ensemble": "nph", "pressure": 0.0, "temperature": 300
+        },
+        'use "nph"': {"pressure": 0.0},
+        'use "npt"': nvt | {"pressure": 0.0},
+    }  # fmt: skip
+    warned = {
+        "thermostat and seed": {"thermostat": "langevin", "seed": 3},
+        "thermostat_damping": {"thermostat_damping": 0.1},
+        "barostat": {"barostat": "tri"},
+        "barostat and barostat_damping": langevin
+        | {"barostat": "aniso", "barostat_damping": 1.0},
+        "seed": nvt | {"seed": 3},
+    }
+    for potential in engines(copper, tmp_path):
+        with MolecularDynamics(crystal, potential) as md:
+            md.velocities(300, seed=1)
+            for message, options in refused.items():
+                with pytest.raises(InvalidParameter, match=re.escape(message)):
+                    md.run(2, **options)
+                with pytest.raises(InvalidParameter, match=re.escape(message)):
+                    md.iterate(2, save_every=1, **options)
+            for names, options in warned.items():
+                with pytest.warns(UserWarning, match=f"^{names} without") as caught:
+                    md.run(2, **options)
+                assert len(caught) == 1 and caught[0].filename == __file__
+            # what is read gives no warning
+            md.run(2, **langevin, seed=3, thermostat_damping=0.1)
+            md.run(2, ensemble="nph", pressure=0.0, barostat="tri", barostat_damping=1)
+            md.run(2, ensemble="nphug", pressure=9.0, thermostat_damping=0.1)

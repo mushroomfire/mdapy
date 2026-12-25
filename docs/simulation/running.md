@@ -151,7 +151,7 @@ md.run(
 | Parameter of `run` | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `ensemble` | str | `"nve"` | | `"nve"`, `"nvt"`, `"npt"` or `"nph"`, or for a shock `"nphug"` or `"msst"`: see [Ensembles](ensembles.md) |
-| `temperature` | float64 or (float64, float64) | | K | the temperature of the thermostat, or its values at the start and end of the run; for `"nvt"` and `"npt"` |
+| `temperature` | float64 or (float64, float64) | | K | the temperature of the thermostat, or its values at the start and end of the run; for `"nvt"` and `"npt"`, and with beads also `"nve"` |
 | `pressure` | float64 or (float64, float64) | | GPa | the pressure of the barostat, or its values at the start and end; for `"npt"`, `"nph"` and `"nphug"`, which takes one value |
 | `barostat` | str | `"iso"` | | how the box may change: `"iso"`, `"aniso"`, `"tri"`, `"xy"`, `"x"`, `"y"` or `"z"`: see [Barostats](ensembles.md#barostats) |
 | `thermostat` | str | `"nose-hoover"` | | a chain of Nosé–Hoover thermostats, or `"langevin"` dynamics: see [Thermostats](ensembles.md#thermostats) |
@@ -243,7 +243,7 @@ in Å/ps, zero for the other atoms if the system had none. The example
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `system` | `System` | the atoms now, with `velocities` and `image` columns, the box, and `timestep` and `time` in `info`; the other columns of `system`, except forces and energies, which would be out of date |
+| `system` | `System` | the atoms now, with `velocities` and `image` columns, the box, and `timestep` and `time` in `info`; the images go on from those of the starting system, so that the unwrapped positions are continuous over runs joined; the other columns of `system`, except forces and energies, which would be out of date |
 | `thermo` | polars `DataFrame` | the thermodynamic state of all the runs so far, one row per record |
 | `frames` | tuple of `System` | the atoms that `save_every` of `run` kept in all the runs so far, as `system` gives them |
 | `step` | int64 | the time step number |
@@ -263,9 +263,11 @@ The columns of `thermo`, and those that ensembles and controls add, are in
 | `set_pka` | `InvalidParameter` | an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both `index` and `element`; an element no atom is |
 | | `MissingProperty` | a system without masses or elements; `element` for a system without elements |
 | `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads |
+| | | a `temperature` with `"nve"` (without beads) or `"nph"`, or a `pressure` with `"nve"` or `"nvt"`, which nothing would hold: `velocities` gives the atoms a temperature at the start |
 | | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms without a temperature |
 | | | a barostat the box cannot take: `"aniso"` or `"tri"` in a box that is not periodic, `"xy"` in one not periodic along its first two vectors, `"x"`, `"y"` or `"z"` in one not periodic along that axis or not in the form of LAMMPS |
 | | | `"nphug"` with two pressures, a temperature, Langevin dynamics, controls, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to another ensemble; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
+| | a warning | another option that the run does not read: a thermostat, a barostat or a damping that the ensemble does not have, or a `seed` without the `"langevin"` thermostat |
 | | `CalculationFailed` | in MDAPY, the energy or the forces stop being finite |
 | `iterate` | `InvalidParameter` | no `save_every`; it checks its options at once and raises the rest of `run`'s errors as its frames are read |
 | `run`, `iterate`, `velocities`, `command` | `InvalidParameter` | called while the frames of an `iterate` are being read |

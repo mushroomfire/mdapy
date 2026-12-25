@@ -17,6 +17,7 @@ from mdapy.calculators._base import (
     Calculator,
     CalculatorResult,
     _Part,
+    for_small_strains,
 )
 from mdapy.calculators._mirap import MIRAP
 from mdapy.core.system import System
@@ -117,7 +118,7 @@ class Overlay(Calculator):
             )
 
     def _for_small_strains(self, system: System) -> Calculator:
-        parts = [p._for_small_strains(system) for p in self.calculators]
+        parts = [for_small_strains(p, system) for p in self.calculators]
         if all(a is b for a, b in zip(parts, self.calculators)):
             return self
         return Overlay(parts)

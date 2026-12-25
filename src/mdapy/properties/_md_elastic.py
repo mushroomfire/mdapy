@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from mdapy import units
-from mdapy.calculators._base import Calculator
+from mdapy.calculators._base import Calculator, for_small_strains
 from mdapy.calculators._lammps import LAMMPS
 from mdapy.core.box import Box
 from mdapy.core.system import System
@@ -74,7 +74,7 @@ def _born(system: System, potential: Calculator) -> np.ndarray:
     gives it: central differences of the virial under strains of +-_DELTA of
     the box and the atoms, then the terms of the virial itself (Zhen, Comput.
     Phys. Commun. 183, 261 (2012))."""
-    potential = potential._for_small_strains(system)
+    potential = for_small_strains(potential, system)
 
     def virial(strained: System) -> np.ndarray:
         w = potential.compute(strained, ("virial",)).virial
@@ -411,7 +411,7 @@ def md_elastic_constants(
                 errors[np.ix_(keep, keep)] * scale,
             )
         return ElasticResult(constants, errors)
-    potential = potential._for_small_strains(reference)
+    potential = for_small_strains(potential, reference)
     columns = [_PAIRS.index(pair) for pair in pairs]  # of the stress, in Voigt order
     constants, errors = np.zeros((len(pairs),) * 2), np.zeros((len(pairs),) * 2)
     for k, (a, b) in enumerate(pairs):

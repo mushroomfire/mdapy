@@ -110,3 +110,22 @@ def test_errors(potential, copper):
         elastic_constants(rattled, potential, max_steps=2)
     with pytest.raises(InvalidParameter, match="average must be"):
         elastic_constants(copper, potential, relax=False).bulk_modulus("mean")
+
+
+class _NoCalculator:
+    """What a calculator needs for the elastic constants, and not a Calculator."""
+
+    implemented = frozenset({"energy", "forces", "virial"})
+
+    def __init__(self, potential):
+        self.potential, self.cutoff = potential, potential.cutoff
+        self.elements = potential.elements
+
+    def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+        return self.potential.compute(system, properties, neighbors=neighbors)
+
+
+def test_a_class_of_its_own_that_computes(potential, copper):
+    expected = elastic_constants(copper, potential).constants
+    found = elastic_constants(copper, _NoCalculator(potential)).constants
+    np.testing.assert_array_equal(found, expected)

@@ -1437,9 +1437,9 @@ class SharedForces:
         reach, inner = _reach(calculator)
         self.__reach, self.__inner = reach + self.__skin, inner
         if _on_gpu(calculator):
-            from mdapy.calculators._gpu import warn_if_shared
+            from mdapy.calculators._gpu import share
 
-            warn_if_shared(comm)
+            share(comm, calculator)
         # a potential on the GPU computes the atoms and the ghosts whole there
         self.__split = (
             None if _on_gpu(calculator) else getattr(calculator, "_split", None)

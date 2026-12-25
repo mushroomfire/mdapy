@@ -1256,6 +1256,7 @@ class _Native:
             and getattr(calculator, "_on_device", None) is not None
         )
         if self.__comm is None and on_gpu:
+            _gpu.alone()
             self.__atoms: Any = _device.DeviceAtoms(
                 calculator, system, x, v, masses, _SKIN, self.__movable, self.__rotation
             )

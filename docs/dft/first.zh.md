@@ -1,33 +1,33 @@
 # 第一个计算
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
-本页从安装 DFT 讲起，一直到算出硅的能量、力和能带。每一步在一块 GPU 上都只需几秒。
+这一课从安装开始，计算硅的能量、力和能带。装好之后，每个计算在一块 GPU 上只要几秒钟。
 
 ## 安装 GPU 部分 { #install-the-gpu-part }
 
-DFT 位于 MDAPY 的 GPU 部分。在 V100 及之后的 NVIDIA GPU 上：
+DFT 包含在 MDAPY 的 GPU 部分里。如果用 NVIDIA GPU，就运行：
 
 ```bash
 pip install "mdapy[cuda12]"
-python -c "import mdapy; mdapy.show_versions()"  # “GPU part”一行给出 GPU 的名称
+python -c "import mdapy; mdapy.show_versions()"  # “GPU part”一行显示 GPU 的名称
 ```
 
-在 Instinct MI200 或 MI300 系列的 AMD GPU 上用 `pip install "mdapy[rocm6]"`；其他 AMD GPU 需要从源码构建：见[安装](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu)。
+第二条命令检查 MDAPY 能不能找到你的 GPU。AMD GPU 的安装方法，以及哪些 GPU 可以用，见[安装](../getting-started/installation.md#on-a-gpu)。
 
-## 获取赝势 { #get-pseudopotentials }
+## 准备赝势 { #get-pseudopotentials }
 
-DFT 读取 UPF 格式的赝势：模守恒、超软或 PAW。下载一套赝势表，例如 [PseudoDojo](http://www.pseudo-dojo.org) 的模守恒 PBE “standard” 表或 [SSSP](https://www.materialscloud.org/discover/sssp) 库，解压到一个文件夹，其中每种元素放一个文件，命名为 `Si.upf` 或 `Si_<anything>.upf`。然后为所有脚本指定一次这个文件夹：
+平面波计算需要给每种元素准备一个赝势，用它代替原子核和内层电子。MDAPY 不附带赝势，但可以读取 UPF 格式的文件，模守恒、超软和 PAW 都支持。刚开始时，可以下载 [PseudoDojo](http://www.pseudo-dojo.org) 的模守恒 PBE “standard” 赝势表，或者 [SSSP](https://www.materialscloud.org/discover/sssp) 库。把它解压到一个文件夹，每种元素一个文件，命名为 `Si.upf` 或 `Si_<anything>.upf`，再告诉 MDAPY 这个文件夹在哪里：
 
 ```bash
 export MDAPY_PSEUDO_DIR=/path/to/pseudopotentials
 ```
 
-也可以在每个计算器中用 `DFT(..., pseudopotentials="/path/to/pseudopotentials")` 给出。像 `{"Si": "Si.upf"}` 这样的映射则逐个指定文件。[赝势与泛函](functionals.md)说明它读取哪些文件，以及从中取用哪个泛函。
+也可以只为某个计算器指定文件夹，写成 `DFT(..., pseudopotentials="/path/to/pseudopotentials")`，或者用 `{"Si": "Si.upf"}` 这样的字典逐个指定文件。哪些赝势文件可以用，泛函又怎样由赝势确定，见[赝势与泛函](functionals.md)。
 
 ## 能量和力 { #the-energy-and-the-forces }
 
-`DFT` 接受以 eV 为单位的平面波截断能（相当于 VASP 的 ENCUT），以及以 1/Å 为单位的 k 点网格间距（相当于 VASP 的 KSPACING）。硅是绝缘体，所以占据数固定：
+计算的精度由两个数决定：一个是平面波截断能，单位 eV，相当于 VASP 的 ENCUT；另一个是 k 点间距，单位 1/Å，相当于 VASP 的 KSPACING。硅有带隙，能带要么全满，要么全空，设置 `smearing="fixed"` 就是让 MDAPY 按这种方式填充电子：
 
 <!-- skip-test -->
 ```python
@@ -39,21 +39,21 @@ silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))  # 2 �
 dft = DFT(500.0, kspacing=0.2, smearing="fixed", log="silicon.log")
 result = dft.compute(silicon, ("energy", "forces", "virial"))
 
-result.energy  # eV，整个晶胞
-result.forces  # (2, 3) float64 eV/Å，由对称性为零
+result.energy  # eV，整个晶胞的能量
+result.forces  # (2, 3) float64 eV/Å，由于对称性都是零
 result.stress  # GPa
-dft.last["iterations"], dft.last["kpoints"]  # 自洽场步数，网格
+dft.last["iterations"], dft.last["kpoints"]  # 自洽迭代的步数，k 点网格
 ```
 
-`compute` 给出每个[计算器](../simulation/potentials/calculators.md)都给出的结果，因此同一个 `dft` 可以用 [`minimize`](../simulation/minimize.md) 弛豫晶胞、运行[分子动力学](../simulation/running.md)或计算[弹性常数](../properties/elastic-constants.md)。`dft.last` 保存计算的其余信息：费米能级、磁矩、GPU 显存以及所用的全部参数。
+`dft` 和其他[计算器](../simulation/potentials/calculators.md)用法一样。把它交给 [`minimize`](../simulation/minimize.md) 可以弛豫晶胞，也可以用它跑[分子动力学](../simulation/running.md)，或者计算[弹性常数](../properties/elastic-constants.md)等性质。每次算完，`dft.last` 里都有详细信息，包括费米能级、磁矩、显存用量和全部参数。
 
-## 日志 { #the-log }
+## 看日志 { #the-log }
 
-`log="silicon.log"` 记录自洽场的每一步：自由能、自由能的变化量、密度残差，有自旋时还记录磁化强度。收敛中的自洽场里，变化量大约每一两步下降一个数量级。[日志、标签与续算](logs.md)逐行讲解一份日志。
+想知道计算是否顺利，就打开 `silicon.log`。自洽迭代每走一步，日志里就多一行，写着自由能、能量变化了多少、密度残差，考虑自旋时还有磁化强度。如果计算正在收敛，能量变化大约每一两步缩小到原来的十分之一。[日志、标签与续算](logs.md)逐行讲解了一份日志。
 
 ## 能带 { #the-bands }
 
-同一个计算器还给出电子结构：再做一次自洽场，然后在其势场中计算任意波矢处的能带和态密度。
+把同一个计算器交给 `electronic_structure`，就能得到能带和态密度。它会再做一次自洽计算，让密度收敛，之后就能计算任意波矢处的电子能量：
 
 <!-- skip-test -->
 ```python
@@ -64,13 +64,14 @@ bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–
 dos = structure.dos(14, bands=8)  # 每 eV 的态数，14 × 14 × 14 个波矢
 ```
 
-[能带与态密度](bands.md)为这个硅绘制二者，并说明路径和网格。
+[能带与态密度](bands.md)把硅的这两样结果画了出来，并说明路径和网格怎么选。
 
 ## 接下来 { #where-next }
 
-- 针对你需要的量收敛 `encut` 和 `kspacing`：[截断能、k 点及其误差](convergence.md)。
-- 金属需要展宽，即 `smearing="marzari-vanderbilt"` 和 `sigma`；磁性体系还需要初始磁矩 `magmoms`：[DFT 计算器](dft.md)列出全部参数，[磁态](magnetism.md)说明如何启动磁性计算。
-- 训练集的标签：[从 DFT 得到势函数](../examples/dft-potential.md)。
-- 不收敛的自洽场：[自洽场不收敛时](scf.md)。
+- **检查精度。** 上面的 `encut` 和 `kspacing` 只是起步的取值。怎样针对你关心的量做收敛测试，见[截断能、k 点及其误差](convergence.md)。
+- **计算金属。** 不要用 `smearing="fixed"`。默认是 0.1 eV 的高斯展宽；用 `smearing` 可以换成别的方法，例如 `"marzari-vanderbilt"`，用 `sigma` 设置展宽宽度。全部参数见 [DFT 计算器](dft.md)。
+- **计算磁性材料。** 用 `magmoms` 给原子设置初始磁矩，方法见[磁态](magnetism.md)。
+- **标注训练集。** [从 DFT 得到势函数](../examples/dft-potential.md)演示了从准备结构到训练出模型的全过程。
+- **计算不收敛。** 该改什么，见[自洽场不收敛时](scf.md)。
 
-<!-- translated from 2be4b317d052 -->
+<!-- translated from 53eebfceaa69 -->

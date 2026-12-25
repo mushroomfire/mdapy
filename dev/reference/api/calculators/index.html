@@ -20784,9 +20784,10 @@ spheres with a smooth edge from 1/1.2 of it on, whose moments
                 <p>Add to the virial the Pulay stress of the incomplete basis, -2/3 of
 dE/dln(encut) on its diagonal, so that it is that of energies at a
 fixed cutoff: True estimates the derivative at each computation from
-two more fields at cutoffs lower by e^-0.05 and e^-0.1; a number
-gives it in eV per atom, such as <code>last["basis_derivative"]</code> of an
-earlier computation. Default False.</p>
+two more fields, at cutoffs higher and lower by a factor of e^0.025;
+a number gives it in eV per atom, such as
+<code>last["basis_derivative"]</code> of an earlier computation. Default
+False.</p>
               </div>
             </td>
             <td>

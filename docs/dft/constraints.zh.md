@@ -104,4 +104,4 @@ for _ in range(8):
 
 在膨胀 8 % 和 12 % 的 27 原子 CrCoNi 中，默认设置和 Quantum ESPRESSO 都不收敛，而每个起点都得到了结果；单个随机起点最终平均比找到的最低态高 2.9 和 7.6 meV/原子，取 8 个中最低者则高 0.2 和 1.4：见[验证方法](verification.md#moments-that-compete)。
 
-<!-- translated from 211bbd7fd5a3 -->
+<!-- translated from 7b6893ed12c8 -->

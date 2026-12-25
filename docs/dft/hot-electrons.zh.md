@@ -169,4 +169,4 @@ $$
 
 `DFT` 在以下情况给出警告：高于 5 eV、给定的 `bands` 使最高能带的占据超过它自己会取的限值、能带之上的电子没有计入，以及能带高于 `encut` 的一半；`hot_electrons` 对 k<sub>B</sub>T 低于 0.2 eV 时只有一个 k 点的自洽场给出警告，因为其能级太少，不能当作态密度。
 
-<!-- translated from 1a65e53137c6 -->
+<!-- translated from a6c7842f98a2 -->

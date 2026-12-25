@@ -150,4 +150,4 @@ dft.last["xc_entropy"]  # eV：仅该部分
 - **偶极修正**在每个密度的势上加锯齿势，计入它的能量、对离子的力，以及电荷分数位置固定时能量对应变的导数；对超软和 PAW 赝势，投影子强度和缀加电荷的应力也像感受其余势一样感受锯齿势。
 - **维里**是保持平面波 Miller 指数的应变下能量的导数，Quantum ESPRESSO 和 VASP 的应力也是如此。固定截断能下的能量（如不同体积的标注），在更大的晶胞中要用更多平面波，其导数与维里相差不完备基组带来的 Pulay 应力（[Pulay 应力](convergence.md#the-pulay-stress)）。
 
-<!-- translated from a61aed4b02e8 -->
+<!-- translated from ca2ef1a79545 -->

@@ -54,7 +54,7 @@ shock = shock_hugoniot(crystal, (e0, crystal.box.volume, 0.0), temperatures, run
 | 8.0 | 液态 | 31 830 ± 90 | 1828 ± 8 | 30.46 | 17.07 |
 | 8.5 | 液态 | 50 830 ± 80 | 2419 ± 5 | 34.25 | 20.09 |
 
-这些数值要注意两点。8.5 g/cm³ 的状态位于两次模拟之间，其中最近原子对的重叠分别达 0.44 和 0.50，超出了对这一赝势[实测检验过](#pseudopotentials)的重叠范围（0.38）。另外，u<sub>p</sub> = 17.07 km/s 处的 U<sub>s</sub>（即第一个可供比较的液态状态）比实验测量值高 2.0 %，约为实验误差的 2.5 倍，原因尚不清楚。
+这些数值要注意两点。8.5 g/cm³ 的状态位于两次模拟之间，其中最近原子对的重叠分别达 0.44 和 0.50，超出了对这一模守恒赝势[实测检验过](#pseudopotentials)的重叠范围（0.38）。另外，u<sub>p</sub> = 17.07 km/s 处的 U<sub>s</sub>（即第一个可供比较的液态状态）比实验测量值高 2.0 %，约为实验误差的 2.5 倍，原因尚不清楚。
 
 ![金刚石的 Hugoniot 线：压强与密度、冲击波速度与粒子速度、温度与压强](images/warm-dense-matter.png)
 
@@ -137,4 +137,4 @@ e0 = static + vibrations.thermal([300.0]).energy[0]
 
 在带 `electron_temperature` 的 `DFT` 上使用 [`ensemble="nphug"`](../simulation/hugoniostat.md)，把内能驱向 Hugoniot 线，但电子温度保持给定值，而原子温度由模拟给出。只有两者一致时状态才在 Hugoniot 线上：用上一次模拟的平均温度重新运行，直到两者一致。它给出某一压强下的一个状态，而定容模拟得到的是物态方程上的点，可用于任何参考态。
 
-<!-- translated from 6510cd9c23d3 -->
+<!-- translated from 22d85068d1f4 -->

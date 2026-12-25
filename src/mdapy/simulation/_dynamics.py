@@ -10,6 +10,7 @@ import math
 import os
 import tempfile
 import time
+import warnings
 import weakref
 from collections.abc import Iterator
 from typing import Any
@@ -313,7 +314,10 @@ create_box {len(potential.elements)} box
                 + " pxx pyy pzz pyz pxz pxy"
                 + "\nthermo_modify norm no"
             )
-            wrapped, _ = box.wrap(system["positions"])
+            # the images go on from those the atoms came with
+            wrapped, self.__image = box.wrap(system["positions"])
+            if "image" in system.table.columns:
+                self.__image = self.__image + system["image"]
             x = wrapped @ self.__rotation - self.__lo
             ids = list(range(1, self.__n + 1))
             v = None
@@ -348,6 +352,12 @@ create_box {len(potential.elements)} box
                     "the column out, or take a potential of MDAPY, whose own dynamics "
                     "take the masses of the column"
                 )
+        # an atom that rounding left beside a face LAMMPS takes to the other
+        # without counting it in its flags
+        taken = np.ctypeslib.as_array(lmp.gather_atoms("x", 1, 3)).reshape(-1, 3)
+        h = np.array([[lx, 0, 0], [xy, ly, 0], [xz, yz, lz]])
+        moved = np.round((x - taken) @ np.linalg.inv(h)).astype(np.int64)
+        self.__image = self.__image + (moved[:, [0, 2, 1]] if self.__swapped else moved)
 
     # -- the LAMMPS instance --------------------------------------------
 
@@ -408,6 +418,7 @@ create_box {len(potential.elements)} box
         pbc = self.__pbc
         if self.__swapped:
             matrix, image = matrix[[0, 2, 1]], image[:, [0, 2, 1]]
+        image = image + self.__image
         table = self.__table.with_columns(
             pl.Series(
                 "positions", (x + self.__lo) @ r.T, dtype=pl.Array(pl.Float64, 3)
@@ -926,6 +937,44 @@ create_box {len(potential.elements)} box
         self.__computes.append("mdapy_temp")
         self.__temperature = "mdapy_temp"
         return group, extra
+
+
+def _warn_of_unread(
+    ensemble: str,
+    temperature: Any,
+    pressure: Any,
+    barostat: str,
+    thermostat: str,
+    thermostat_damping: Any,
+    barostat_damping: Any,
+    seed: Any,
+    beads: int,
+) -> None:
+    """Warns of the options that nothing in the run reads."""
+    thermostats, barostats = ("nvt", "npt"), ("npt", "nph", "nphug")
+    held, langevin = ensemble in thermostats, thermostat == "langevin"
+    unread = {
+        "temperature": temperature is not None
+        and ensemble in ("nve", "nph")
+        and beads == 1,
+        "pressure": pressure is not None and ensemble in ("nve", "nvt"),
+        "thermostat": langevin and not held,
+        "thermostat_damping": thermostat_damping is not None
+        and not (held or ensemble == "nphug"),
+        "seed": seed is not None and not (held and langevin),
+        "barostat": barostat != "iso" and ensemble in ("nve", "nvt"),
+        "barostat_damping": barostat_damping is not None and ensemble not in barostats,
+    }
+    if any(unread.values()):
+        names = " and ".join(name for name, is_unread in unread.items() if is_unread)
+        text = f"{names} without effect: {ensemble}"
+        text += f" with the {thermostat} thermostat" if held else ""
+        text += " does not read it"
+        if unread["temperature"]:
+            text += '; "nvt" and "npt" hold a temperature'
+        if unread["pressure"]:
+            text += '; "nph" and "npt" hold a pressure'
+        warnings.warn(text, stacklevel=4)
 
 
 class MolecularDynamics:
@@ -1817,6 +1866,17 @@ class MolecularDynamics:
                 self.__pbc,
                 checked,
             )
+        _warn_of_unread(
+            ensemble,
+            temperature,
+            pressure,
+            barostat,
+            thermostat,
+            thermostat_damping,
+            barostat_damping,
+            seed,
+            getattr(self.__engine, "beads", 1),
+        )
         if temperatures is not None and ensemble in ("nvt", "npt"):
             if not min(temperatures) > 0:
                 raise InvalidParameter(

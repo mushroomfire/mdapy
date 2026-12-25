@@ -47,8 +47,9 @@ _EV_PER_A3_TO_GPA = units.EV_PER_A3_TO_GPA
 _CHAIN = 3
 # the skin of the neighbor list kept between steps, in Å
 _SKIN = 1.0
-# the columns the dynamics changes, or leaves out of date
-_MOVING = ("positions", "velocities", "image", "forces", "atomic_energies",
+# the columns the dynamics changes, or leaves out of date, but for the images the
+# atoms came with, from which those of the dynamics go on
+_MOVING = ("positions", "velocities", "forces", "atomic_energies",
            "atomic_virials")  # fmt: skip
 # the components of a symmetric tensor in the order of LAMMPS: xx, yy, zz,
 # yz, xz, xy
@@ -1068,6 +1069,8 @@ class _Native:
             matrix = matrix[[0, 2, 1]]
         box = Box(matrix, origin=lo @ r.T, pbc=self.__pbc)
         wrapped, image = box.wrap(self.__from_frame(self.__atoms.positions))
+        if "image" in self.__table.columns:
+            image = image + self.__table["image"].to_numpy()
         table = self.__table.with_columns(
             pl.Series("positions", wrapped, dtype=pl.Array(pl.Float64, 3)),
             pl.Series(

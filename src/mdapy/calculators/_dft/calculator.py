@@ -1157,6 +1157,7 @@ class DFT(Calculator):
         self.__fixed: dict[str, Any] | None = None
         self.__kinetic = False  # the kinetic energy density of the next computation
         self.__continued = None  # the field the next computation goes on from
+        self.__unfolded = None  # what gives the label of a repeated cell
         self.cutoff = 0.0
         self.elements = None
         self.last: dict[str, Any] = {}
@@ -2676,9 +2677,21 @@ class DFT(Calculator):
         count, radii = len(ground["kinds"]), None
         if ground["spins"] == 2:
             radii = np.full(count, self.moment_radius / constraints.OUTER / BOHR)
-        raw, change, crossing = self._dynamical(
-            ground, ground["mesh"], np.zeros(3), raw=True, radii=radii
-        )
+        made: dict[str, Any] = {
+            "method": "perturbation theory",
+            "unit": "eV/Å²",
+            "order": "1x 1y 1z 2x 2y 2z ...",
+            "kpoints": [int(n) for n in ground["mesh"]],
+            "irreducible_displacements": 3 * count,
+        }
+        if self.__unfolded is None:
+            raw, change, crossing = self._dynamical(
+                ground, ground["mesh"], np.zeros(3), raw=True, radii=radii
+            )
+        else:  # of all the atoms of the repeated cell
+            raw, change, crossing, more = self.__unfolded(radii)
+            made.update(more)
+            count = len(raw) // 3
         raw = raw.real
         # the forces have their mean taken away: so do their derivatives, and
         # their change with a shift of all atoms, which only the grid makes
@@ -2686,14 +2699,9 @@ class DFT(Calculator):
         kept = rows - rows.mean(axis=2, keepdims=True)
         kept = (kept - kept.mean(axis=0)).reshape(raw.shape)
         self.last["hessian"] = 0.5 * (kept + kept.T)
-        label: dict[str, Any] = {
-            "method": "perturbation theory",
-            "unit": "eV/Å²",
-            "order": "1x 1y 1z 2x 2y 2z ...",
-            "kpoints": [int(n) for n in ground["mesh"]],
+        label = made | {
             "asr_residual": float(np.abs(rows.sum(axis=2)).max()),
             "sym_error": float(np.abs(raw - raw.T).max()),
-            "irreducible_displacements": 3 * count,
             "density_crossing": crossing,
         }
         if label["asr_residual"] > _HESSIAN_SHIFT_WARN:
@@ -2718,7 +2726,7 @@ class DFT(Calculator):
         mean = change.mean(axis=1, keepdims=True)
         change = (change - mean).reshape(count, 3 * count)
         self.last["moment_response"] = change
-        self.last["constraint_radii"] = np.full(count, self.moment_radius)
+        self.last["constraint_radii"] = np.full(len(radii), self.moment_radius)
         # they follow the atoms: the derivatives are not those at held moments
         label["moments"] = "relaxed"
         # the column of the frame that moment_response is the change of
@@ -3028,6 +3036,41 @@ class DFT(Calculator):
             return self._fixed_density(system)
         finally:
             self.__continued = None
+
+    def _repeated_label(
+        self, system: System, ground: dict[str, Any], unfolded: Any
+    ) -> CalculatorResult:
+        """The result of a cell with the label of its repeats, as
+        ``hessian=True`` gives that of the cell.
+
+        Parameters
+        ----------
+        system : System
+            That of ``ground``.
+        ground : dict
+            The state of ``_response_density``, from which the field goes on.
+        unfolded : callable
+            Takes the inner radii (N,) float64 in bohr of the spheres of the
+            moments, None without spin, and returns of the M atoms of the
+            repeated cell the second derivatives (3 M, 3 M) float64 in eV/Å²
+            as the response gives them, the change of the moments (M, 3 M)
+            float64 in Bohr magnetons/Å or None, the part of points where a
+            density crosses zero, and a dict of what else the label says.
+
+        Returns
+        -------
+        CalculatorResult
+            Energy, forces, virial and moments of the cell, and in ``info``
+            the label of the repeated cell.
+        """
+        self.__no_spiral()
+        hessian, self.hessian = self.hessian, True
+        self.__continued, self.__unfolded = ground, unfolded
+        try:
+            return self.compute(system, ("energy", "forces", "virial"))
+        finally:
+            self.hessian = hessian
+            self.__continued = self.__unfolded = None
 
     def _check_response(self, ground: dict[str, Any], response: str) -> None:
         """Refuses what a response does not take: the one place that knows.
@@ -3471,14 +3514,17 @@ class DFT(Calculator):
             Return the change of the potential too, every atom displaced (no
             ``atoms``). Default False.
         raw : bool, optional
-            At Γ, return three: the matrix as the response gives it, not made
+            Return three: the matrix as the response gives it, not made
             Hermitian; with ``radii`` the change of the moments, else None;
             and how much of the response comes from points where the density
             of a spin crosses zero, float64 eV/Å². Default False.
         radii : numpy.ndarray, optional
             (N,) float64 inner radii in bohr of smooth spheres around the
-            atoms, of a field with two spins at Γ: with ``raw`` the change of
-            their moments comes too, (N, 3 N) float64 Bohr magnetons/Å.
+            atoms, of a field with two spins: with ``raw`` the change of
+            their moments comes too, (N, 3 N) Bohr magnetons/Å, float64 at Γ,
+            else complex128: that of an atom in the cell at the lattice
+            vector R by it times exp(iq·R). The columns of the atoms not
+            displaced are zero.
         memory : float64, optional
             Bytes that the changes of the bands of the perturbations solved
             together may take on the GPU; more perturbations go one batch

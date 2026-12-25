@@ -292,6 +292,85 @@ def complete(
     return 0.5 * (out + out.conj().transpose(0, 2, 1))
 
 
+def complete_moments(
+    counts: np.ndarray,
+    fractions: np.ndarray,
+    rotations: np.ndarray,
+    cartesian: np.ndarray,
+    atoms: np.ndarray,
+    known: dict[int, list],
+) -> np.ndarray:
+    """The changes of the moments of the atoms with the displacements at a
+    whole mesh of wave vectors from those of some, as ``complete`` for the
+    dynamical matrices: M(I, Jb; q) = sum_R T(0 I, R J b) exp(iq.R), a moment
+    a number that an operation takes from atom to atom.
+
+    Parameters
+    ----------
+    counts, fractions, rotations, cartesian, atoms
+        As in ``complete``; the operations keep the moment of every atom.
+    known : dict
+        Of each index of ``mesh_points`` it holds, a list of pairs of a
+        (N, 3 N) complex M and the (A,) int64 atoms J whose columns it has.
+
+    Returns
+    -------
+    numpy.ndarray
+        (Q, N, 3 N) complex128 the changes at the mesh.
+
+    Raises
+    ------
+    ValueError
+        If no known column reaches some column of a wave vector of the mesh.
+    """
+    counts = np.asarray(counts, dtype=int)
+    points, n = mesh_points(counts), len(fractions)
+    out = np.zeros((len(points), n, n, 3), dtype=complex)
+    met = np.zeros((len(points), n), dtype=int)
+
+    def smooth(q):
+        turn = np.exp(2j * np.pi * (np.asarray(fractions, dtype=float) @ q))
+        return (turn.conj()[:, None] * turn[None, :])[:, :, None]
+
+    for index, given in known.items():
+        q = points[index]
+        for change, columns in given:
+            columns = np.asarray(columns, dtype=int)
+            still = np.asarray(change).reshape(n, n, 3) * smooth(q)
+            for r, c, to in zip(rotations, cartesian, atoms):
+                image = np.linalg.solve(r.T.astype(float), q)
+                turned = np.zeros_like(still)
+                turned[np.ix_(to, to)] = still @ c.T
+                for sign in (1.0, -1.0):
+                    at = _place(sign * image, counts)
+                    if at is None:
+                        continue
+                    found = turned if sign > 0 else turned.conj()
+                    # the phases of the wave vector of the mesh, which the
+                    # image may leave by a reciprocal lattice vector
+                    found = found * smooth(sign * image).conj()
+                    out[at][:, to[columns]] += found[:, to[columns]]
+                    met[at, to[columns]] += 1
+    if not met.all():
+        raise ValueError("the known columns do not reach the whole mesh")
+    return (out / met[:, None, :, None]).reshape(len(points), n, 3 * n)
+
+
+def moment_constants(counts: np.ndarray, changes: np.ndarray) -> np.ndarray:
+    """The change of the moment of each atom of the cell with the position of
+    each atom of the supercell of a mesh, the Fourier sum of
+    ``complete_moments``: (N, N Q, 3) float64, the atoms of the supercell in
+    the order of ``force_constants``."""
+    counts = np.asarray(counts, dtype=int)
+    points = mesh_points(counts)
+    cells = np.indices(tuple(counts)).reshape(3, -1).T
+    n = changes.shape[1]
+    phases = np.exp(-2j * np.pi * (cells @ points.T))
+    blocks = np.einsum("rq,qab->rab", phases, changes).real / len(points)
+    blocks = blocks.reshape(len(cells), n, n, 3).transpose(1, 0, 2, 3)
+    return np.ascontiguousarray(blocks.reshape(n, len(cells) * n, 3))
+
+
 def force_constants(counts: np.ndarray, matrices: np.ndarray) -> np.ndarray:
     """The force constants of the supercell of a mesh from the dynamical
     matrices of its wave vectors, their Fourier sum.

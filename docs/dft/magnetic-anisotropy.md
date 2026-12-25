@@ -102,8 +102,8 @@ direction, as with `lforcet` in Quantum ESPRESSO. The moments of the atoms turn 
 
 MDAPY solves only those wave vectors of the mesh that the magnetic group of the direction
 does not relate to each other. Every band is converged to a residual norm of 1e-6 hartree.
-The number of spinor bands is twice the `bands` of the calculator, or by default as many
-as the electrons need as spinors. The smearing is that of the calculator.
+The number of spinor bands is twice the number of bands per spin in the self-consistent
+calculation. The smearing is that of the calculator.
 
 ## Errors
 
@@ -133,7 +133,7 @@ of the density, the difference of the band energies in the potential of one fixe
 $$
 E(\hat{\mathbf u}) - E(\hat{\mathbf u}_0) = \sum_{n\mathbf k} w_{\mathbf k}
 f_{n\mathbf k}(\hat{\mathbf u})\, \varepsilon_{n\mathbf k}(\hat{\mathbf u})
-- TS(\hat{\mathbf u}) - \bigl[\hat{\mathbf u}_0\bigr],
+- TS(\hat{\mathbf u}) - \bigl[\hat{\mathbf u}_0\bigr].
 $$
 
 Here $\varepsilon_{n\mathbf k}(\hat{\mathbf u})$ are the energies of the spinors. Their

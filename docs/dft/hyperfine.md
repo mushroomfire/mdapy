@@ -71,7 +71,7 @@ measurement of [Felton et al. (2009)](../reference/references.md#felton2009):
 | MHz | ¹⁴N, along | ¹⁴N, across | ¹³C beside the vacancy, along | ¹³C, across |
 |---|---:|---:|---:|---:|
 | PBE, 215 atoms | −1.83 | −2.18 | 166.8 | 87 |
-| PBE, 63 atoms | | | 149 | 68 |
+| PBE, 63 atoms | −2.41 | −2.34 | 149 | 68 |
 | measured | −2.14 | −2.70 | 199.7 | 120.3 |
 
 PBE spreads the spin over too many atoms, so too little of it is on the nearest ones.
@@ -172,9 +172,9 @@ the core contributes −97 MHz and the valence +163 MHz.
 spherical part of the valence spin density, and adds their contribution. With HSE06, a
 quarter of the exchange of the core orbitals is exact exchange.
 
-Some published values with PBE leave out the core, which cancels a part of the error of
-the functional ([Körner et al. 2021](../reference/references.md#korner2021), after Szász
-et al. 2013). To compare with them, use `isotropic - core`.
+Some published values with PBE leave out the core. This omission cancels a part of the
+error of the functional ([Körner et al. 2021](../reference/references.md#korner2021),
+after Szász et al. 2013). To compare with them, use `isotropic - core`.
 
 ## The box
 

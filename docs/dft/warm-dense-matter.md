@@ -4,9 +4,9 @@
 
 Behind a strong shock, or deep inside a planet, matter can be several times as dense as at
 rest. It is also so hot that not only the atoms but also the electrons are excited. You
-can simulate such matter by molecular dynamics with `DFT(electron_temperature=T)`. The
-electrons then have the temperature of the atoms, and the forces and the pressure follow
-from their free energy.
+can simulate such matter by molecular dynamics with `DFT(electron_temperature=T)`. Set T
+to the temperature of the atoms. The forces and the pressure then follow from the free
+energy of the electrons at this temperature.
 
 A cell of 64 to 256 atoms is too small to contain a shock front, but it does not need one.
 The state behind a steady shock is an equilibrium state. It lies on the Hugoniot, where
@@ -177,6 +177,7 @@ and a PAW file (1.58 bohr):
 | Overlap | Error of the forces |
 |---|---|
 | up to 0.35, both files | at most 1.1 % |
+| 0.38, norm-conserving | 0.8 % |
 | 0.44 to 0.48, PAW | 2.5 to 2.8 % |
 
 The threshold tells you when to check. It does not bound the error, because it was

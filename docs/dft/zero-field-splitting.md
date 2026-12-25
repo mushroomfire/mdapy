@@ -68,9 +68,10 @@ than the measured 2872 MHz ([Felton et al. 2009](../reference/references.md#felt
 because a single determinant overestimates the effect of the spin polarization ([see
 below](#the-unpaired-electrons-and-the-others)).
 
-The cell of 63 atoms is an example and not converged. In 215 atoms, D is 4 % smaller, and
-the D of the unpaired electrons alone is 1.6 % larger. Compare cells of growing size
-before you compare with an experiment. The cutoff matters less: 1100 eV adds 0.2 %.
+The cell of 63 atoms is an example and not converged. In 215 atoms, D is about 4 %
+smaller, and the D of the unpaired electrons alone is about 1.5 % larger. Compare cells of
+growing size before you compare with an experiment. The cutoff matters less: 1100 eV adds
+0.2 %.
 
 `zero_field_splitting` solves all occupied bands at Γ once more. This takes about as long
 as the self-consistent calculation, and up to twice as long in a cell of hundreds of
@@ -175,7 +176,7 @@ The dipolar interaction of the electrons is
 $$
 \hat H = C\sum_{i<j}\hat s_{ia}\,K_{ab}(\mathbf r_i-\mathbf r_j)\,\hat s_{jb},\qquad
 K_{ab}(\mathbf r)=\frac{\delta_{ab}r^2-3r_ar_b}{r^5},\qquad
-C=\frac{\mu_0}{4\pi}(g_e\mu_B)^2,
+C=\frac{\mu_0}{4\pi}(g_e\mu_B)^2.
 $$
 
 For the determinant of the occupied orbitals $\phi_n$ with the spins $\sigma_n=\pm1$, its

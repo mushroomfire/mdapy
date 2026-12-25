@@ -74,15 +74,27 @@ number of wave vectors, B the number of bands and F the number of energies.
 | `labels` | tuple of (float64, str) | the distance and label of each special point |
 | `spectral(energies, sigma=0.05)` | (S, P, F) float64 | the spectral function per eV: the weights of the states, each broadened by a Gaussian of width `sigma` in eV |
 
-**What the weights mean.** In a perfect crystal, the weights are 0 or 1. Each state of the
-supercell is then a state of the primitive cell at one of the wave vectors that fold onto
-its own wave vector. Over all these wave vectors, the weights of a state add up to 1. A
-defect mixes the states of different wave vectors, so the weights spread. Degenerate
-states share their weights equally.
+**What the weights mean.** In a perfect crystal, the weight of a state that is not
+degenerate is 0 or 1. The state is then a state of the primitive cell at one of the wave
+vectors that fold onto its own wave vector. Over all these wave vectors, the weights of a
+state add up to 1. A defect mixes the states of different wave vectors, so the weights
+spread. Degenerate states share their weights equally, so in a perfect crystal only the
+sum over them is a whole number.
 
 **Plotting.** `plot.unfolded_bands(unfolded, ax=None, color=None, size=4.0)` draws each
 state with a weight above 1 % as a dot. The area of the dot in points² is `size` times the
 weight. Spin up and spin down have different colors.
+
+## Errors
+
+`unfold` raises `InvalidParameter` when:
+
+- the box is not a supercell of `primitive`;
+- [`band_structure`](bands.md) would refuse `path`, or `points` is below 2;
+- `bands` is below 1;
+- the calculator uses `constrain_moments`.
+
+It raises `CalculationFailed` when a band does not converge.
 
 ## Definition
 

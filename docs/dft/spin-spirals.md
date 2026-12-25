@@ -71,8 +71,9 @@ calculation relaxes them.
 
 **Equivalent spirals.** The spirals of **q** and −**q** have the same energy. The energy
 also stays the same if you add a reciprocal lattice vector to **q** and turn the moments
-accordingly. If **q** is half a reciprocal lattice vector, the moments of neighboring
-cells are opposite. This is the collinear antiferromagnet of a cell twice as long.
+accordingly. In a flat spiral whose **q** is half a reciprocal lattice vector, the moments
+of neighboring cells along it are opposite. With one atom in the cell, this is the
+collinear antiferromagnet of a cell twice as long.
 
 ## Choosing the settings
 
@@ -80,8 +81,7 @@ cells are opposite. This is the collinear antiferromagnet of a cell twice as lon
 |**q**|. The cores of the pseudopotentials would then be cut off at different spheres,
 which shifts the energies of the spirals relative to each other. Set `ecutrho` for all
 spirals to the value that the largest **q** needs, as in the example. The default is (√(8
-E<sub>cut</sub>) + |**q**|)²/2 in hartree, a little above the 4 `encut` of a cell without
-a spiral.
+E<sub>cut</sub>) + |**q**|)²/2 in hartree, with E<sub>cut</sub> in hartree and the length |**q**| in 1/bohr, including the factor 2π. This is a little above the 4 `encut` of a cell without a spiral.
 
 **Use the same dense mesh of k-points.** The differences between spirals are
 millielectronvolts per atom, so they need meshes as dense as a magnetic anisotropy does.
@@ -106,7 +106,7 @@ the [Dzyaloshinskii–Moriya interaction](dmi.md).
 
 **Iron.** The iron pseudopotential of PseudoDojo has [too large a
 moment](functionals.md#iron-with-moments). For the spiral that was compared, however, its
-energy agrees with PAW [within 2
+energy with PBE agrees with PAW [within 2
 %](verification.md#iron-with-other-pseudopotentials-and-with-elk).
 
 ## Results
@@ -122,9 +122,9 @@ strained together with the cell. `last` contains:
 | `magnetization` | (3,) float64 | Bohr magneton | (0, 0, M<sub>z</sub>) per cell, because the components in the plane cancel over the crystal |
 
 As without a spiral, the moment of an atom is the integral over its sphere. Before the
-integration, however, MDAPY turns the magnetization back by **q** · (**r** − **τ**) about
+integration, however, MDAPY turns the magnetization back by 2π **q** · (**r** − **τ**) about
 the atom at **τ**. In a supercell of the same spiral, this is not done. The moment in the
-plane is then smaller by a factor, the mean of cos(**q** · (**r** − **τ**)) over the
+plane is then smaller by a factor, the mean of cos(2π **q** · (**r** − **τ**)) over the
 sphere.
 
 The density that `save` writes and `start` reads is the density in the frame that turns
@@ -150,7 +150,8 @@ In the frame that turns with the spiral, the density, the magnetization and the 
 are periodic in the cell. MDAPY runs the self-consistent calculation in this frame. In
 LDA, exchange and correlation are local. For PBE and PBEsol, the gradients of the
 magnetization are those in the crystal, transformed into the turning frame. The default
-density cutoff is the largest wave vector that products of the bands reach in this frame.
+density cutoff is the energy of the largest wave vector that products of the bands reach
+in this frame.
 
 In a flat spiral, **k** and −**k** are equivalent for the following reason. Time reversal
 inverts the moments, and half a turn of the spins about z turns them back.

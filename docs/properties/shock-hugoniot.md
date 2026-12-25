@@ -50,7 +50,7 @@ def equilibrium(a, temperature):
 
 crystal = build_crystal("fcc", 3.645, elements="Cu", repeat=4)
 cold = equilibrium(3.645, 300.0)
-missing = 1.5 * units.BOLTZMANN * 300.0  # of the centre of the atoms, which rests
+missing = 1.5 * units.BOLTZMANN * 300.0  # of the center of the atoms, which rests
 before = (
     cold["total_energy"].mean() + missing,
     crystal.box.volume,

@@ -199,4 +199,4 @@ $$
 - [速度自相关](velocity-autocorrelation.md)描述原子的运动，不按波矢分辨。
 - [有限温度的声子](../properties/thermal-phonons.md)对模拟的数据拟合力常数。
 
-<!-- translated from 7b34cfbf8ba1 -->
+<!-- translated from 4592c15b3ee3 -->

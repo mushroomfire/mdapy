@@ -1,6 +1,10 @@
 # 表面网格
 
-`SurfaceMesh` 找出原子所构成固体的表面：颗粒的外表面、平板模型的两个面、晶体中空洞和孔隙的壁。表面是经过外层原子的三角形网格，用 alpha-shape 方法求得：探针球进不去的空间是固体。给 `regions=True` 时，还把固体和空的空间分成连通区域（其中包括空洞），并给出每个区域的体积和面积。
+原子是一个个点，但很多问题问的是它们构成的固体：颗粒的表面积、空洞的体积、泡沫的孔隙率。表面网格可以回答这些问题。它是经过最外层原子的三角形网格，把固体与空的空间分开，例如颗粒的外部、平板上方的真空，或者晶体中的空洞和孔隙。
+
+在 MDAPY 中它是 `SurfaceMesh` 类，使用 alpha-shape 方法：探针球进不去的空间属于固体。用 `regions=True` 时，它还把固体和空的空间分成连通的区域，找出其中的空洞，并计算每个区域的体积和面积。
+
+下面的例子在铜晶体中挖出三个空洞，并测量它们：
 
 ```python
 import numpy as np
@@ -31,7 +35,7 @@ result.mesh  # TriangleMesh(166 vertices, 320 triangles, periodic)
 system = system.with_columns(result)  # surface：位于其上的 166 个原子
 ```
 
-非周期盒子中的颗粒被外部区域包围，这是一个无边界的空区域：
+在非周期性的盒子中，颗粒被外部包围，外部是一个没有尽头的空区域：
 
 ```python
 from mdapy import Box
@@ -47,7 +51,7 @@ outside.regions.volume  # Å³，[inf, 12062]
 outside.area  # Å²，2570，经过外层原子中心
 ```
 
-各空洞分别着色，颗粒的原始和平滑后表面，由[渲染器](visualization/rendering.md)绘制：
+[渲染器](visualization/rendering.md)画出各个空洞，每个用一种颜色，并画出颗粒平滑前后的表面：
 
 ```python
 from mdapy.visualization import render, write_png
@@ -74,65 +78,67 @@ write_png("images/surface-mesh.png", np.hstack(pictures))
 
 ![铜中的空洞和颗粒的表面](images/surface-mesh.png)
 
-*左：三个空洞；位于盒子一角的那个被盒子面切开，在全部八个角上可见。中：铜颗粒经过外层原子中心的表面，原子画得很小。右：同一表面经过 8 步平滑。*
+*左：三个空洞。位于盒子一角的那个被盒子的面切开，出现在全部八个角上。中：铜颗粒的表面，它经过外层原子的中心；原子画得很小。右：同一表面经过 8 步平滑之后。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `radius` | float64 | 4 | Å | 探针球半径；大于近邻间距、小于要寻找的空洞 |
-| `smoothing` | int32 | 8 | | 网格平滑步数，使其形状变圆滑而体积保持不变 |
+| `radius` | float64 | 4 | Å | 探针球的半径；它应大于近邻之间的距离，并且必须小于你要寻找的空洞 |
+| `smoothing` | int32 | 8 | | 平滑的步数；平滑使网格变得圆滑，不改变各体积 |
 | `regions` | bool | `False` | | 同时把固体和空的空间分成区域，并找出空洞 |
 | `surface` | bool | `False` | | 同时标记表面上的原子 |
 
-`compute(system, *, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的 `progress` 和 `cancel`，但不接收近邻列表。任何两个原子不能位于同一位置。非周期盒子之外是空的空间。
+`compute(system, *, progress=None, cancel=None)` 的 `progress` 和 `cancel` 与[其他分析](index.md#parameters)相同，但它不接受近邻列表。任何两个原子都不能位于同一位置。沿非周期方向，盒子外面是空的。
 
-较小的探针能钻进较小的缝隙：小于近邻间距的探针会把晶体原子之间的缝隙看作空的，大到空洞那样的探针则会把空洞填满。区域的体积和面积与平滑无关；网格的面积与之有关。
+**探针的半径。** 小的探针能进入小的缝隙。如果它小于完美晶体中原子之间最大的缝隙，这些缝隙就算作空的。在 fcc、bcc、hcp 和金刚石结构中，半径大于近邻之间的距离就总是足够的。如果它与空洞一样大，空洞就被填满。
+
+**平滑。** 各区域的体积和面积与平滑无关，网格的面积与平滑有关。
 
 ## 结果 { #results }
 
-返回 `SurfaceMeshResult`：
+`compute` 返回 `SurfaceMeshResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `mesh` | `TriangleMesh` | 表面，其法向指向固体之外 |
-| `atoms` | (V,) int64 | 网格每个顶点处的原子 |
-| `area` | float64 | 表面面积（Å²） |
-| `solid_volume` | float64 | 固体体积（Å³） |
-| `regions` | `SurfaceRegions` or `None` | 区域，给 `regions=True` 时有 |
-| `surface` | (N,) bool or `None` | 每个原子是否在表面上，给 `surface=True` 时有；对应的列为 `surface` |
+| `mesh` | `TriangleMesh` | 表面，法向指向固体外面 |
+| `atoms` | (V,) int64 | 网格的每个顶点处的原子的索引 |
+| `area` | float64 | 表面的面积，单位为 Å² |
+| `solid_volume` | float64 | 固体的体积，单位为 Å³ |
+| `regions` | `SurfaceRegions` 或 `None` | 各个区域，用 `regions=True` 时才有 |
+| `surface` | (N,) bool 或 `None` | 每个原子是否在表面上，用 `surface=True` 时才有；写入 `surface` 列 |
 
-`SurfaceRegions`：
+`SurfaceRegions` 描述 R 个区域：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `solid` | (R,) bool | 每个区域是否为固体 |
-| `volume` | (R,) float64 | 每个区域的体积（Å³）；外部区域为无穷大 |
-| `area` | (R,) float64 | 每个区域周围的表面面积（Å²） |
-| `exterior` | (R,) bool | 该区域是否为非周期盒子之外、原子周围的空空间；存在时为第一个区域 |
-| `periodic` | (R,) bool | 该区域是否跨过周期边界进入自身的镜像、无边界地延伸，如平板模型上方的真空 |
-| `faces` | (F, 2) int64 | 网格每个三角形两侧的固体区域和空区域 |
-| `voids` | (K,) int64 | 既不是外部也不是周期性的空区域：各面都被固体封闭 |
+| `volume` | (R,) float64 | 每个区域的体积，单位为 Å³；外部为无穷大 |
+| `area` | (R,) float64 | 每个区域周围的表面的面积，单位为 Å² |
+| `exterior` | (R,) bool | 该区域是否为原子周围的空的空间，它延续到非周期盒子的外面；有这样的区域时，它是第一个 |
+| `periodic` | (R,) bool | 该区域是否跨过周期边界与自身的镜像相连，因而没有尽头，例如平板上方的真空 |
+| `faces` | (F, 2) int64 | 网格的每个三角形两侧的固体区域和空区域 |
+| `voids` | (K,) int64 | 既不是外部、也不是周期性的空区域的索引，它们四面都被固体封闭 |
 
-周期盒子中各区域的体积相加等于盒子体积。OVITO 把平板模型上方的真空也称作空洞；这里它是 `periodic` 的，不在 `voids` 之中。
+在周期性的盒子中，各区域的体积之和等于盒子的体积。平板上方的真空在 OVITO 中也叫空洞，在这里它是 `periodic` 的，不在 `voids` 中。
 
 ### 三角网格 { #triangle-meshes }
 
-`TriangleMesh`（也是 `mdapy.analysis.TriangleMesh`）可保存任意三角形网格，包括跨周期边界的：
+`mdapy.analysis.TriangleMesh` 保存任意的三角形网格，也包括跨过周期边界的网格：
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `vertices` | (V, 3) float64 | 顶点位置（Å） |
-| `faces` | (F, 3) int64 | 每个三角形的顶点，从法向所指一侧看为逆时针 |
-| `shifts` | (F, 3, 3) int8 or `None` | 每个角的周期镜像：三角形 f 的第 k 个角位于 `vertices[faces[f, k]] + shifts[f, k] @ box.matrix` |
-| `box` | `Box` or `None` | 周期镜像所用的盒子 |
-| `corners()` | (F, 3, 3) float64 | 每个三角形的角点（Å），每个三角形都完整 |
-| `areas` | (F,) float64 | 每个三角形的面积（Å²） |
-| `area` | float64 | 面积之和 |
-| `normals` | (F, 3) float64 | 每个三角形的单位法向，无面积者为零 |
-| `pieces()` | (T, 3, 3) float64, (T,) int64 | 在盒子周期面处切开并移入盒内的三角形，以及每一片所属的三角形 |
+| `vertices` | (V, 3) float64 | 顶点的位置，单位为 Å |
+| `faces` | (F, 3) int64 | 每个三角形的三个顶点，从法向所指的一侧看为逆时针 |
+| `shifts` | (F, 3, 3) int8 或 `None` | 每个角的周期镜像：三角形 f 的第 k 个角位于 `vertices[faces[f, k]] + shifts[f, k] @ box.matrix` |
+| `box` | `Box` 或 `None` | 周期镜像所用的盒子 |
+| `corners()` | (F, 3, 3) float64 | 每个三角形的三个角，单位为 Å，三角形不会被盒子切开 |
+| `areas` | (F,) float64 | 每个三角形的面积，单位为 Å² |
+| `area` | float64 | 总面积，单位为 Å² |
+| `normals` | (F, 3) float64 | 每个三角形的单位法向；没有面积的三角形为零 |
+| `pieces()` | (T, 3, 3) float64、(T,) int64 | 在盒子的周期面处切开并移入盒子的三角形，以及每一块所属的三角形的索引 |
 
-`TriangleMesh(vertices, faces, shifts=None, box=None)` 创建一个网格；与 `Box` 一样不可修改。`render(system, mesh=...)` 按其 `pieces()` 绘制它，`mesh_color` 为一种颜色或每个三角形一种，`mesh_alpha` 为不透明度。
+`TriangleMesh(vertices, faces, shifts=None, box=None)` 创建一个网格。它与 `Box` 一样，创建后不能修改。`render(system, mesh=...)` 画出网格的 `pieces()`。`mesh_color` 是一种颜色，或每个三角形一种颜色；`mesh_alpha` 是不透明度。
 
 ```python
 mesh = result.mesh
@@ -143,35 +149,47 @@ pieces, triangle = mesh.pieces()  # 在盒子内，用于在别处绘制
 
 ## 错误 { #errors }
 
-`radius` 不为正、`smoothing` 不是不小于 0 的整数时，构造函数抛出 `InvalidParameter`；周期盒子太短，以致原子在剖分的一个单元中遇到自身周期镜像时，`compute` 抛出该异常（请先复制体系）。数组形状错误、顶点不是有限值、面引用不存在的顶点，以及给出周期镜像而没有盒子时，`TriangleMesh` 抛出该异常。
+`radius` 不为正，或者 `smoothing` 不是不小于 0 的整数时，构造函数抛出 `InvalidParameter`。周期性的盒子太短，使原子在剖分的一个单元中遇到自身的周期镜像时，`compute` 抛出它；请先复制体系。
+
+遇到下面的情况，`TriangleMesh` 会抛出 `InvalidParameter`：
+
+- 某个数组的形状不对；
+- 某个顶点不是有限数；
+- 某个面引用了不存在的顶点；
+- 给出了 `shifts` 而没有给盒子。
 
 ## 定义 { #definition }
 
-原子（含周期镜像）被剖分成其 Delaunay 剖分的四面体：没有原子位于任一四面体四个角点的外接球内部。当该球半径 $R$ 小于探针半径 $r$，
+**固体。** Delaunay 剖分把原子（包括周期镜像）之间的空间分成四面体。通过四面体四个角的球内没有原子。这个球的半径 $R$ 小于探针的半径 $r$ 时，这个四面体是固体，
 
 $$
 R < r ,
 $$
 
-时四面体为固体，其他四面体以及剖分之外的空间为空：即原子的 alpha shape。表面由固体四面体与空四面体之间的面组成，朝向使法向指向空侧；其顶点是面上的原子，经过该原子的每一片表面各有一个顶点，例如两个孔隙在一个原子处接触时。固体体积是其四面体体积之和。共享面的固体四面体构成一个区域，空四面体也一样；在另一个周期镜像中遇到自身的区域无限延伸。OVITO 在两个空区域的表面沿一条棱相接时也把它们合并，因此在孔隙率很高的固体中它找到的空区域更少更大：在随机去掉 30 % 和 50 % 原子的 fcc 中，OVITO 为 28 和 12 个，MDAPY 为 38 和 79 个。仅沿一条线接触的孔隙在这里是分开的，因为没有探针能从两者之间通过。
+其他四面体以及剖分以外的空间是空的。固体就是原子的 alpha 形状，它的体积是其中各四面体的体积之和。
 
-平滑使每个顶点 $\mathbf x$ 向网格棱上其 $n$ 个近邻的平均位置移动，
+**表面。** 表面由固体四面体与空四面体之间的面组成，法向指向空的一侧。表面的顶点是其上的原子。当表面的几层经过同一个原子时，例如两个孔隙在一个原子处相接，网格中每一层各有一个顶点。
+
+**区域。** 共面的固体四面体构成一个区域，空的四面体也是这样。与自身的周期镜像相遇的区域没有尽头。只沿一条线相接的孔隙是不同的区域，因为探针不能从中通过。两个空区域的表面沿一条棱相遇时，OVITO 也把它们合并，因此在孔隙很多的固体中，它找到的空区域更少、更大。在随机去掉 30 % 和 50 % 原子的 fcc 中，它找到 28 个和 12 个，MDAPY 找到 38 个和 79 个。
+
+**平滑。** 平滑使每个顶点 $\mathbf x$ 向它沿网格的棱相邻的 $n$ 个顶点的平均位置移动，
 
 $$
 \mathbf x \leftarrow \mathbf x + \frac{\lambda}{n} \sum_{k=1}^{n}
 (\mathbf x_k - \mathbf x) ,
 $$
 
-每一步先取 $\lambda = 0.5$ 做一次，再取 $\mu = 1/(0.1 - 1/\lambda) \approx -0.53$ 做一次，使网格变圆滑而不收缩（Taubin），系数与 OVITO 相同。
+每一步先用 $\lambda = 0.5$ 做一次，再用 $\mu = 1/(0.1 - 1/\lambda) \approx -0.53$ 代替 $\lambda$ 做一次。这是 Taubin 的方法，系数与 OVITO 相同。它使网格变得圆滑，而不使它收缩。
 
-完美晶体的剖分不是唯一的：正方形的四个原子可沿任一对角线分成两个三角形。原子先随机移动至多 $10^{-4}$ Å（每次方式相同），从而确定每个这类选择。面积和体积对两种选择相同；平滑后的网格可能与 OVITO 的不同，因为 OVITO 做了另一种选择。
+**完美晶体。** 完美晶体的剖分不是唯一的。例如，四个原子构成的正方形可以沿任一条对角线分成两个三角形。因此 MDAPY 先把原子随机移动至多 $10^{-4}$ Å，每次运行用的都是同样的位移，由它们决定所有这样的情形。无论怎样选择，面积和体积都相同。在 OVITO 作了另一种选择的地方，平滑后的网格可能与它的不同。
 
 !!! quote "请引用"
-    [Edelsbrunner and Mücke (1994)](../reference/references.md#edelsbrunner1994) 和 [Stukowski (2014)](../reference/references.md#stukowski2014)；使用平滑时另引 [Taubin (1995)](../reference/references.md#taubin1995)。
+    [Edelsbrunner and Mücke (1994)](../reference/references.md#edelsbrunner1994) 以及 [Stukowski (2014)](../reference/references.md#stukowski2014)；使用平滑时还有 [Taubin (1995)](../reference/references.md#taubin1995)。
 
 ## 另见 { #see-also }
 
-- OVITO [Construct surface mesh](https://docs.ovito.org/reference/pipelines/modifiers/construct_surface_mesh.html) 的 alpha-shape 方法。
-- [Voronoi 分析](voronoi.md)用于单个原子周围的空隙，[团簇分析](clusters.md)用于原子组。
+- OVITO 中相同的分析是 [Construct surface mesh](https://docs.ovito.org/reference/pipelines/modifiers/construct_surface_mesh.html) 的 alpha-shape 方法。
+- [Voronoi 分析](voronoi.md)测量单个原子周围的空的空间。
+- [团簇分析](clusters.md)找出成群的原子。
 
-<!-- translated from 866040bca273 -->
+<!-- translated from 8c5e86aa4adc -->

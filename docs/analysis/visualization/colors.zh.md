@@ -1,14 +1,16 @@
 # 原子着色 { #coloring-atoms }
 
-三个函数给体系的原子着色，并把颜色保存在它的 `color` 列中，[`render`](rendering.md) 默认绘制该列，下一次着色也从它开始：
+颜色在图中显示原子的性质。三个函数计算颜色，并把它们保存在体系的 `color` 列中。[`render`](rendering.md) 默认用这些颜色画原子，你也可以继续调用这些函数，一步步修改颜色：
 
-| 函数 | 着色方式 | 对应 OVITO 的 |
+| 函数 | 怎样给原子着色 | 在 OVITO 中 |
 |---|---|---|
-| `color_coding(system, column, *, colormap="rainbow", value_range=None, atoms=None)` | 按某列的值经色图着色 | color coding |
-| `color_by_type(system, column, *, atoms=None)` | 某列的每个值一种颜色 | color by type |
-| `assign_color(system, color, *, atoms=None)` | 一种颜色 | assign color |
+| `color_coding(system, column, *, colormap="rainbow", value_range=None, atoms=None)` | 按某一列的值，通过色图 | color coding |
+| `color_by_type(system, column, *, atoms=None)` | 某一列的每个值一种颜色 | color by type |
+| `assign_color(system, color, *, atoms=None)` | 用单一颜色 | assign color |
 
-每个函数给全部原子着色，或只给 `atoms` 指定的原子着色（掩码，如 [`System.where`](../../structures/selecting.md#masks) 给出的，或索引）；其他原子保留原有颜色。
+每个函数给所有原子着色，或只给你用 `atoms` 选出的原子着色，它可以是 [`System.where`](../../structures/selecting.md#masks) 得到的掩码，也可以是索引。其他原子的颜色不变。
+
+下面的例子给一块合金着色：先按高度，再按元素，最后把其中一层涂成单一颜色：
 
 ```python
 import numpy as np
@@ -32,7 +34,7 @@ layer = alloy.where("positions.z > 12 and positions.z < 16")
 marked = assign_color(by_element, "#222222", atoms=layer)
 ```
 
-画出这三个体系，每个带一个图例。颜色列只保存颜色，所以图例需要说明它们的含义：色条需要数值和色图，类型的颜色需要名称到颜色的映射：
+下一段代码画出这三个体系，并加上图例。`color` 列只包含颜色，不包含它们的含义，所以你要向图例说明含义。色条需要数值和色图，类型的颜色需要从名称到颜色的映射：
 
 ```python
 from mdapy.visualization import write_png
@@ -60,33 +62,40 @@ write_png(
 
 ![按高度、按元素着色的原子，以及用一种颜色标出的一层](images/colors.png)
 
-*左：从最低到最高的 z 呈彩虹色，用同一色图由数值绘出。中：Al、Cu、Ni 各一种颜色。右：在按元素着色之上，一层为深灰色。*
+*Al、Cu 和 Ni 的合金的三种着色。左：按 z，用 rainbow 色图，从最低值到最高值。中：按元素。右：按元素，其中一层为深灰色。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `column` | str | | 对 `color_coding`，是数值列、某个分量（如 `"velocities.z"`）或表达式；对 `color_by_type`，是单分量的列（如 `"element"`、`"type"` 或 `"cluster"`）或表达式 |
+| `column` | str | | 对 `color_coding`：数值列、`"velocities.z"` 这样的分量，或表达式。对 `color_by_type`：只有一个分量的列，例如 `"element"`、`"type"` 或 `"cluster"`，或表达式 |
 | `colormap` | str | `"rainbow"` | [`COLORMAPS`](rendering.md#colormaps) 之一 |
-| `value_range` | (float64, float64) | 有限值范围 | 色图两端对应的值；默认为被着色原子中最小和最大的有限值；超出的值取所在端的颜色 |
-| `color` | color | | `"#rrggbb"`、名称（如 `"red"`）或三个 0 到 1 的数 |
-| `atoms` | mask or indices | 全部 | 被着色的原子 |
+| `value_range` | (float64, float64) | 有限值的范围 | 色图两端对应的值，默认为着色的原子中最小和最大的有限值。超出一端的值取该端的颜色 |
+| `color` | 颜色 | | `"#rrggbb"`、`"red"` 这样的名称，或三个从 0 到 1 的数 |
+| `atoms` | 掩码或索引 | 全部 | 要着色的原子 |
 
-`color_by_type` 把各个值按递增顺序依次赋以 `LABEL_COLORS` 的颜色：十二种互不相同的颜色，第十三个值又取第一种。
+`color_by_type` 把 `LABEL_COLORS` 的十二种不同颜色按递增顺序分给各个值。第十三个值又用第一种颜色。
 
 ## 结果 { #results }
 
-每个函数都返回体系，其 `color` 列为 (N, 3) 的 0 到 1 颜色；其他列保持原样。
+每个函数返回体系，它的 `color` 列是从 0 到 1 的 (N, 3) 颜色。其他列不变。
 
 ## 原子的颜色和半径 { #the-colors-and-radii-of-atoms }
 
-`atom_colors(system, color=None, *, colormap="viridis",
-value_range=None, elements=None)` 给出 `render` 绘制时的 (N, 3) 颜色：即 [`render`](rendering.md#parameters) 所接受的 `color` 的颜色，默认为 `color` 列，没有该列时为元素的颜色；`elements`（如 `{"Cu": "#d4875a"}`）中给出的颜色替代元素自身的颜色。
-`atom_radii(system, kind="display", *, elements=None, scale=1.0)` 给出 (N,) 半径（Å）：即 `radius` 列，没有该列时为该类元素半径（`"display"`、`"covalent"` 或 `"vdw"`），`elements` 中给出的替代元素自身的；各自再乘以 `scale`。
+两个函数返回 `render` 所用的颜色和半径，便于你修改：
 
-只有 `type` 列而没有 `element` 列的体系（如 `id type x y z` 的 LAMMPS dump），以原子类型代替元素，命名为 `Type 1`、`Type 2` 等：每种有自己的颜色，类型 k 取 `TYPE_COLORS[(k - 1) % 9]`，半径全部相同，因为类型不说明大小。`elements` 接受这些名称，如 `{"Type 2": "#222222"}`；`atom_names(system)` 给出每个原子的名称，元素 X 的原子也按类型命名。
+- `atom_colors(system, color=None, *, colormap="viridis", value_range=None, elements=None)` 返回 (N, 3) 颜色。`color` 与 [`render`](rendering.md#colors-of-the-atoms) 中相同。默认的颜色来自 `color` 列，没有这一列时来自元素。`elements` 替换某些元素的颜色，例如 `{"Cu": "#d4875a"}`。
+- `atom_radii(system, kind="display", *, elements=None, scale=1.0)` 返回 (N,) 半径，单位为 Å。它们来自 `radius` 列，没有这一列时来自元素，这时 `kind` 为 `"display"`、`"covalent"` 或 `"vdw"`。`elements` 替换某些元素的半径，`scale` 乘以所有半径。
 
-要给类型指定元素，读文件时用 [`elements=`](../../reference/formats/lammps-dump.md)：颜色和半径就按这些元素取，由它写出的文件也带有元素。
+```python
+colors = atom_colors(alloy, elements={"Al": "#9ecae1"})
+radii = atom_radii(alloy, elements={"Al": 1.0}, scale=0.8)
+picture = render(alloy, color=colors, radius=radii, width=400, height=400)
+```
+
+**有类型而没有元素的体系。** 列为 `id type x y z` 的 LAMMPS dump 有 `type` 列而没有 `element` 列。这时 MDAPY 用类型代替元素，命名为 `Type 1`、`Type 2` 等等。类型 k 的颜色是 `TYPE_COLORS[(k - 1) % 9]`。所有类型的半径相同，因为类型不包含大小的信息。`elements` 接受这些名称，例如 `{"Type 2": "#222222"}`。`atom_names(system)` 返回每个原子的名称。未知元素 X 的原子也按类型命名。
+
+要给类型指定元素，读取文件时用 [`elements=`](../../reference/formats/lammps-dump.md)。这样原子就有这些元素的颜色和半径，由体系写出的文件也包含元素：
 
 ```python
 from mdapy.io import read_trajectory, write
@@ -98,15 +107,9 @@ frames = read_trajectory("types.dump", elements=["Cu", "X"])
 print(sorted(set(atom_names(frames[0]))))  # ['Cu', 'Type 2']
 ```
 
-```python
-colors = atom_colors(alloy, elements={"Al": "#9ecae1"})
-radii = atom_radii(alloy, elements={"Al": 1.0}, scale=0.8)
-picture = render(alloy, color=colors, radius=radii, width=400, height=400)
-```
-
 ## 元素的颜色 { #the-colors-of-elements }
 
-每种元素有自己的颜色，色调与结构类型的颜色一致：
+每种元素有自己的颜色，色调与结构的颜色一致：
 
 ```python
 import numpy as np
@@ -138,27 +141,27 @@ with plot.style():
 
 ![元素周期表中各元素的颜色](images/element-colors.png)
 
-元素在有惯用色调时就取该色调：氧为红色，氮为蓝色，碳为深灰色，硫为黄色，铜为铜色，金为金色，铁为铁锈色。在合金和化合物中一起出现的元素，如 Al、Zr 和 Cu，Cr、Co 和 Ni，或 W、Mo、Ta、Nb 和 V，红绿色盲读者也能分辨。103 种元素中一些很少一起出现的元素看起来相似；从 Rf 起的元素共用一种灰色。`elements=` 可给某元素另一种颜色。
+如果一种元素有惯用的颜色，MDAPY 就用它的色相：氧为红色，氮为蓝色，碳为深灰色，硫为黄色，铜和金为这两种金属的颜色，铁为铁锈色。在合金和化合物中一起出现的元素，颜色对红绿色盲的读者也能区分，例如 Al、Zr 和 Cu；Cr、Co 和 Ni；W、Mo、Ta、Nb 和 V。元素共有 103 种，有些很少一起出现的元素看起来相近。从 Rf 起的元素共用一种灰色。要给某种元素换一种颜色，请用 `elements=`。
 
 ## 结构的颜色 { #the-colors-of-structures }
 
-同一结构在找出它的每一种分析中颜色相同：
+同一种结构在所有识别它的分析中颜色相同：
 
 | 结构 | 颜色 | |
 |---|---|---|
 | `other` | 白色 | `#f1ede4` |
-| `fcc` | 浅蓝 | `#7bb4f5` |
+| `fcc` | 浅蓝色 | `#7bb4f5` |
 | `hcp` | 红色 | `#d32b48` |
 | `bcc` | 琥珀色 | `#f3aa02` |
 | `ico` | 绿色 | `#50c697` |
 | `sc` | 紫色 | `#9a7cf0` |
-| `cubic_diamond` | 青色 | `#1b9db1` |
+| `cubic_diamond` | 蓝绿色 | `#1b9db1` |
 | `hexagonal_diamond` | 橙色 | `#ed733f` |
-| `graphene` | 石板灰 | `#5c6b82` |
+| `graphene` | 石板灰色 | `#5c6b82` |
 
-红绿色盲读者也能分辨它们。[金刚石的近邻](../diamond.md#results)、[各种冰](../chill-plus.md#definition)、[化学有序](../ptm.md)、[面缺陷](../planar-faults.md)和[位错线](../dislocations.md)取这些颜色，或它们更浅、更深的色调。
+红绿色盲的读者也能区分这些颜色。[金刚石的近邻](../diamond.md#results)、[各种冰](../chill-plus.md#definition)、[有序结构](../ptm.md)、[面缺陷](../planar-faults.md)和[位错线](../dislocations.md)使用同样的颜色，或它们较浅、较深的色调。
 
-每个分析把自己的颜色保存为 `COLORS`（按其 `NAMES` 的顺序），结果中为 `colors`。要用其他颜色绘制，请给出每个原子的颜色和图例：
+每个分析的类把它的颜色放在 `COLORS` 中，顺序与 `NAMES` 相同，它的结果把颜色放在 `colors` 中。要用其他颜色画图，请把每个原子的颜色和图例交给 `render`：
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -177,10 +180,15 @@ picture = render(
 
 ## 错误 { #errors }
 
-色图或颜色未知、`color_coding` 给了文本列、列有多个分量，或掩码错误时，抛出 `InvalidParameter`。
+遇到下面的情况，这些函数会抛出 `InvalidParameter`：
+
+- 色图或颜色未知；
+- `color_coding` 用于文本列；
+- 列有几个分量；
+- `atoms` 不是有效的掩码或索引。
 
 ## 另见 { #see-also }
 
-- OVITO [Color coding](https://docs.ovito.org/reference/pipelines/modifiers/color_coding.html)、[Color by type](https://docs.ovito.org/reference/pipelines/modifiers/color_by_type.html) 和 [Assign color](https://docs.ovito.org/reference/pipelines/modifiers/assign_color.html)。
+- OVITO 中相同的功能是 [Color coding](https://docs.ovito.org/reference/pipelines/modifiers/color_coding.html)、[Color by type](https://docs.ovito.org/reference/pipelines/modifiers/color_by_type.html) 和 [Assign color](https://docs.ovito.org/reference/pipelines/modifiers/assign_color.html)。
 
-<!-- translated from 8697917aaf04 -->
+<!-- translated from d232425d8082 -->

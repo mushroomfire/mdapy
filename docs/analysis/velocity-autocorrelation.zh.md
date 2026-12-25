@@ -186,4 +186,4 @@ $$
 - [动态结构因子](dynamic-structure-factor.md)按波矢分辨原子的运动。
 - [有限温度的声子](../properties/thermal-phonons.md)对模拟的数据拟合力常数，并计算每个声子支。
 
-<!-- translated from 507922b14c81 -->
+<!-- translated from 32f93c31a562 -->

@@ -57,7 +57,7 @@ write_png(
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `quantity` | str 或可调用对象 | | | 要平均的量：原子的一列数值，例如 `"positions"` 或 `"csp"`；`"box"` 表示晶格矢量；或者一个函数，它接受一帧，返回一个数，或返回在各帧中形状相同的数组 |
-| `unwrap` | bool | `True` | | 只用于位置。`True`：跨过周期边界跟踪原子；`False`：直接平均给出的位置 |
+| `unwrap` | bool | `True` | | 只用于 `positions` 及其分量，例如 `positions.z`。`True`：跨过周期边界跟踪原子；`False`：直接平均给出的位置 |
 
 `compute(frames)` 接受体系的可迭代对象，例如 [`Trajectory`](../structures/trajectory.md) 或它的切片，每次读取一帧。对于一列，原子的对应和位置的展开与[均方位移](msd.md#parameters)相同。
 
@@ -87,4 +87,4 @@ write_png(
 - [时间序列](time-series.md)计算每一帧的量。
 - OVITO 中相同的分析是它的 time averaging 修改器。它按原子出现的顺序对应原子，并且要求位置已经展开。
 
-<!-- translated from f9bc259c94b6 -->
+<!-- translated from 8f1b78cd430a -->

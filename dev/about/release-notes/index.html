@@ -3541,6 +3541,7 @@ dislocation cores and time correlations. The documentation is now also in
 <li>Molecular dynamics on several GPUs in a slanted or hexagonal box, above all with atoms held
   in place on a face of the box.</li>
 <li><code>Langevin</code> with <code>keep_momentum=True</code> for atoms of unequal masses, in small cells.</li>
+<li><code>build_crystal("graphite")</code> with two elements, such as boron nitride.</li>
 <li>Analyses within a cutoff, such as <code>CoordinationNumber</code>, of a list that
   <code>NeighborList.within</code> made from a list of nearest neighbors.</li>
 </ul>
@@ -4069,6 +4070,9 @@ dislocation cores and time correlations. The documentation is now also in
   one, was pure green and is now a deep teal. <code>elements=</code> still sets others.</li>
 <li><code>build_polycrystal</code> no longer copies the energies and virials per atom of the unit, as
   <code>minimize</code> leaves them, to the atoms of the grains.</li>
+<li>Fixed: <code>build_crystal("graphite", ...)</code> with two elements put one element in each layer. Both are
+  now in every layer, as in boron nitride, with unlike atoms above each other. Graphite itself was
+  and is right.</li>
 <li>Fixed: <code>NeighborList.within</code> of a list of nearest neighbors returned a list with pairs
   missing where an atom has more neighbors within the cutoff than the list holds, and the
   analyses took it for a complete one. It now raises <code>InvalidParameter</code> beyond the smallest

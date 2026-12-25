@@ -1863,6 +1863,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.hessian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hessian
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.electronic.ElectronicStructure.electron_phonon" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3072,6 +3083,17 @@
     <span class="md-ellipsis">
       
         phonons
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.electronic.ElectronicStructure.hessian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hessian
       
     </span>
   </a>
@@ -5445,6 +5467,124 @@ or a cell with a charge.</p>
             <td>
               <div class="doc-md-description">
                 <p>If a band or the response does not converge.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.electronic.ElectronicStructure.hessian" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">hessian</span>
+
+
+<a href="#mdapy.properties.electronic.ElectronicStructure.hessian" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">hessian</span><span class="p">(</span><span class="n">supercell</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The crystal repeated, as a labelled frame for the training of a
+potential: what <code>DFT(hessian=True)</code> gives for the supercell, from
+the responses of the cell at the wave vectors that the supercell
+repeats, without building its field.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Repeats of the cell along its vectors, one count or (3,) int32.
+The mesh of the field along each vector must be a multiple of
+them, so that it is a mesh of the supercell.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell repeated as <code>mdapy.transform.replicate</code> does, with the
+columns and the <code>info</code> of a result of the DFT: the energy and
+the virial in eV, the moments in Bohr magnetons and the settings
+those of the supercell; <code>hessian</code>, <code>hessian_projected</code> and with collinear
+spins <code>moment_response</code> as <code>DFT(hessian=True)</code> gives them.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a supercell that is not positive integers or does not divide
+the mesh, a box that is not periodic in every direction, and what
+<code>DFT(hessian=True)</code> refuses.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the field, a band or the response does not converge.</p>
               </div>
             </td>
           </tr>

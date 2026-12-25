@@ -1350,6 +1350,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-crystal-repeated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        周期复制的晶体
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shifts-of-all-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2172,6 +2183,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-crystal-repeated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        周期复制的晶体
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shifts-of-all-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2334,7 +2356,7 @@
 <tr>
 <td><code>irreducible_displacements</code></td>
 <td></td>
-<td>实际求解了响应的位移数，为 3N</td>
+<td>实际求解了响应的位移数，<code>DFT(hessian=True)</code> 时为 3N</td>
 </tr>
 <tr>
 <td><code>asr_residual</code></td>
@@ -2375,6 +2397,37 @@
 \frac{\mathrm dM}{\mathrm du} = -E_{MM}^{-1}\,E_{Mu}.
 \]</div>
 <p>不求逆矩阵也可由它在 <span class="arithmatex">\((u \pm h v,\ M \pm h M' v)\)</span> 处的力得到同样结果，其中 <span class="arithmatex">\(M' = \mathrm dM/\mathrm du\)</span> 取自标签：两处力的中心差分为 <span class="arithmatex">\(-\Phi v\)</span>。</p>
+<h2 id="a-crystal-repeated">周期复制的晶体<a class="headerlink" href="#a-crystal-repeated" title="Permanent link">&para;</a></h2>
+<p>如果完美晶体的晶胞只有一两个原子，它的标签包含的声子信息很少，只涉及所有晶胞运动完全相同的那些声子。<a href="../electronic-structure/"><code>ElectronicStructure</code></a> 的 <code>hessian(supercell)</code> 可以给出更大晶胞的标签。它与 <a href="../dfpt/"><code>phonons</code></a> 一样，只计算小晶胞在若干波矢处的响应（这些波矢与大晶胞相容），并利用晶体的对称性，不需要计算超胞的自洽场：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">},</span> <span class="n">moment_radius</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">hessian</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 2 × 2 × 2 个晶胞，16 个原子</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"iron-16.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+</code></pre></div>
+<p>结果是一个 <code>System</code>，即按 <a href="../../structures/build/transform/"><code>replicate</code></a> 的方式重复的晶胞，带有 DFT 结果的各列和 <code>info</code>：<code>energy</code>、<code>virial</code> 和 <code>magnetization</code> 是超胞的值，<code>hessian</code>、<code>hessian_projected</code> 和 <code>moment_response</code> 的含义、单位、顺序和投影都与 <code>DFT(hessian=True)</code> 的一致。</p>
+<table>
+<thead>
+<tr>
+<th>构型</th>
+<th>使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>晶体重复而成：完美的、有应变的，或晶胞内原子偏离格点的</td>
+<td><code>hessian(supercell)</code></td>
+</tr>
+<tr>
+<td>其他任何构型：各原子各自位移的、缺陷、液体、分子</td>
+<td><code>DFT(hessian=True)</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>supercell</code> 为一个或三个重复数。自洽场的网格 <code>kpoints</code> 沿每个矢量都必须是 <code>supercell</code> 的整数倍：晶胞用 16 × 16 × 16 的网格，相当于它的 2 × 2 × 2 超胞用 8 × 8 × 8 的网格。<code>info["dft"]["arguments"]</code> 中的设置是该构型的设置：超胞的这一网格、其全部晶胞的 <code>bands</code>，以及 <code>magmoms</code>（若是逐个原子给出的，则按超胞的原子重复）。<code>info["dft"]["hessian"]</code> 说明标签是怎样得到的：其 <code>method</code> 以 "unfolded from the wave vectors of the cell" 结尾，<code>cell</code> 记录实际计算的对象，含 <code>atoms</code>、<code>repeats</code>、<code>kpoints</code>、<code>bands</code> 和 <code>magmoms</code>，<code>irreducible_displacements</code> 是所有波矢处求解的位移总数。</p>
+<p>该标签严格具有晶体的对称性。密度网格会略微破坏对称性，正如<a href="#shifts-of-all-atoms">下文</a>所述的整体平移那样；对同一超胞，<code>DFT(hessian=True)</code> 不使用对称性，会保留这一部分：对两个有应变的铁晶胞、用 pslibrary 的 PAW 数据集，<code>encut</code> 为 544 eV、<code>ecutrho</code> 为其八倍时，两个标签最多相差 0.2 eV/Å²；把 <code>DFT(hessian=True)</code> 的标签对晶体的反演取平均后，最多只差 2 × 10⁻⁵ eV/Å²。</p>
 <h2 id="shifts-of-all-atoms">所有原子的整体平移<a class="headerlink" href="#shifts-of-all-atoms" title="Permanent link">&para;</a></h2>
 <p>晶体整体移动时能量不变，力场里也只能如此。然而 DFT 的密度处在网格上，原子相对格点移动时能量会略有变化。因此计算器从力中扣除其对原子的平均值，<code>hessian</code> 是这些力对保持平均位置不变的移动的导数：</p>
 <div class="arithmatex">\[
@@ -2480,9 +2533,10 @@
 <ul>
 <li>对响应计算不支持的情况，在自洽场之前指名抛出 <code>InvalidParameter</code>：旋量（非共线的 <code>magmoms</code>、<code>spin_orbit</code>、<code>spin_spiral</code>）、r2SCAN、HSE06 和电子温度泛函、DFT+U（<code>hubbard</code>）、<code>constrain_moments</code>、<code>relax_moments</code>、<code>total_magnetization</code>、<code>excitation</code>、<code>charge</code>、<code>dipole_correction</code>，以及多进程的 <code>comm</code>。</li>
 <li>有 <code>magmoms</code> 而没有 <code>moment_radius</code>，或球相交时，抛出 <code>InvalidParameter</code>。</li>
+<li><code>hessian(supercell)</code> 对同样的设置、对不是正整数的超胞、以及对不是超胞倍数的网格，抛出 <code>InvalidParameter</code>。</li>
 <li>自洽场或响应不收敛时抛出 <code>CalculationFailed</code>。给了 <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> 时会先用其他设置尝试自洽场，但它的磁矩不会被弛豫：固定磁矩的场不是基态。</li>
 </ul>
-<!-- translated from aca09401d296 -->
+<!-- translated from 14dd2e56051d -->
 
 
 

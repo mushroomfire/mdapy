@@ -1348,6 +1348,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-crystal-repeated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A crystal repeated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shifts-of-all-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2170,6 +2181,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-crystal-repeated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A crystal repeated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shifts-of-all-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2349,7 +2371,7 @@ them to the last digit:</p>
 <tr>
 <td><code>irreducible_displacements</code></td>
 <td></td>
-<td>the displacements whose response was solved, 3N</td>
+<td>the displacements whose response was solved, 3N with <code>DFT(hessian=True)</code></td>
 </tr>
 <tr>
 <td><code>asr_residual</code></td>
@@ -2395,6 +2417,57 @@ variables must eliminate them before it compares: with E(u, M) and the condition
 \]</div>
 <p>The same follows without an inverse from its forces at <span class="arithmatex">\((u \pm h v,\ M \pm h M' v)\)</span>, with
 <span class="arithmatex">\(M' = \mathrm dM/\mathrm du\)</span> from the label: their central difference is <span class="arithmatex">\(-\Phi v\)</span>.</p>
+<h2 id="a-crystal-repeated">A crystal repeated<a class="headerlink" href="#a-crystal-repeated" title="Permanent link">&para;</a></h2>
+<p>A perfect crystal in a cell of one or two atoms says little about its phonons: it holds only
+those in which all cells move alike. <code>hessian(supercell)</code> of an
+<a href="../electronic-structure/"><code>ElectronicStructure</code></a> gives the label of a larger cell from the
+responses of the small one at the wave vectors that the larger cell repeats, as
+<a href="../dfpt/"><code>phonons</code></a> does, with the symmetry of the crystal. The field of the supercell is
+never computed:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">1200.0</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">),</span> <span class="n">magmoms</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">},</span> <span class="n">moment_radius</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">hessian</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 2 × 2 × 2 cells, 16 atoms</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"iron-16.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+</code></pre></div>
+<p>The result is a <code>System</code>, the cell repeated as
+<a href="../../structures/build/transform/"><code>replicate</code></a> does, with the columns and the <code>info</code> of a DFT
+result: <code>energy</code>, <code>virial</code> and <code>magnetization</code> are those of the supercell, and <code>hessian</code>,
+<code>hessian_projected</code> and <code>moment_response</code> mean what they mean for <code>DFT(hessian=True)</code>, with
+the same units, order and projection.</p>
+<table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a crystal, perfect or strained, or with the atoms of its cell off their sites, repeated</td>
+<td><code>hessian(supercell)</code></td>
+</tr>
+<tr>
+<td>any other: atoms displaced each in its own way, defects, liquids, molecules</td>
+<td><code>DFT(hessian=True)</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>supercell</code> is one count or three. The mesh of the field, <code>kpoints</code>, must be a multiple of
+<code>supercell</code> along each vector: 16 × 16 × 16 for the cell is 8 × 8 × 8 for its 2 × 2 × 2 supercell.
+The settings in <code>info["dft"]["arguments"]</code> are those of the frame: this mesh of the supercell,
+the <code>bands</code> of all its cells, and <code>magmoms</code>, repeated for every atom if they were given atom
+by atom. <code>info["dft"]["hessian"]</code> says how
+the label was made: its <code>method</code> ends with "unfolded from the wave vectors of the cell", <code>cell</code>
+holds what was computed, with its <code>atoms</code>, <code>repeats</code>, <code>kpoints</code>, <code>bands</code> and <code>magmoms</code>, and
+<code>irreducible_displacements</code> counts the displacements solved at all wave vectors.</p>
+<p>The label has the symmetry of the crystal exactly. The grid of the density breaks it a little, as
+<a href="#shifts-of-all-atoms">below</a> for the shifts, and <code>DFT(hessian=True)</code> of the same supercell, which
+takes no symmetry, keeps that part: for two strained cells of iron with the PAW dataset of
+pslibrary, at an <code>encut</code> of 544 eV and an <code>ecutrho</code> eight times that, the two labels differ by up to 0.2 eV/Å², and by 2 × 10⁻⁵ eV/Å² after averaging the
+label of <code>DFT(hessian=True)</code> over the inversion of the crystal.</p>
 <h2 id="shifts-of-all-atoms">Shifts of all atoms<a class="headerlink" href="#shifts-of-all-atoms" title="Permanent link">&para;</a></h2>
 <p>A crystal moved as a whole keeps its energy, and a force field knows nothing else. The
 density of a DFT lives on a grid, though, and its energy changes a little as the atoms move
@@ -2521,6 +2594,8 @@ eight times <code>encut</code> is thus too low for accurate labels with these da
   <code>relax_moments</code>, <code>total_magnetization</code>, <code>excitation</code>, <code>charge</code>, <code>dipole_correction</code>, and
   a <code>comm</code> of several processes.</li>
 <li><code>InvalidParameter</code> with <code>magmoms</code> without <code>moment_radius</code>, or with spheres that meet.</li>
+<li><code>InvalidParameter</code> from <code>hessian(supercell)</code> for the same settings, for a supercell that is not
+  positive integers, and for a mesh that is not a multiple of it.</li>
 <li><code>CalculationFailed</code> when the field or the response does not converge. With
   <a href="../scf/#rescuing-a-field"><code>rescue=True</code></a> the field is tried with other settings first, but
   its moments are not relaxed: a held field is no ground state.</li>

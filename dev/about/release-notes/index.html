@@ -3534,6 +3534,8 @@
 <li>New: a <a href="../../getting-started/assistants/">skill for AI assistants</a> in the package, so that
   they write code for MDAPY 2.x instead of 1.x, and <code>llms.txt</code>, the list of the pages of the
   documentation for them.</li>
+<li>New: <code>ElectronicStructure.hessian(supercell)</code>, the <a href="../../dft/hessian-labels/#a-crystal-repeated">Hessian label</a>
+  of a crystal repeated, from the responses of its own cell.</li>
 <li>Messages: <code>minimize</code> warns when it reaches <code>max_steps</code> before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   <code>md.velocities</code>; <code>with_columns</code> warns of a result without values per atom; <code>System</code> of a

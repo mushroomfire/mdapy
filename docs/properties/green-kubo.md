@@ -167,8 +167,8 @@ $$
 $$
 
 where $V$ is the volume of the box, $\mathbf v_i$ the velocity of atom $i$, $e_i$ its
-kinetic and potential energy, and $\mathsf S_i$ its virial, the centroid stress times the
-volume. The thermal conductivity at the temperature $T$ is
+kinetic and potential energy, and $\mathsf S_i$ its virial, as described in [The heat
+flux](#the-heat-flux). The thermal conductivity at the temperature $T$ is
 
 $$
 \kappa_{\alpha\beta} = \frac{V}{k_B T^2} \int_0^{\tau} \langle J_\alpha(0)\, J_\beta(t)

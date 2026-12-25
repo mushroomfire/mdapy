@@ -168,7 +168,7 @@ $$
 \frac{e_{a\alpha}(\lambda)\, e_{b\beta}(\lambda')\, e_{c\gamma}(\lambda'')}
 {\sqrt{m_a m_b m_c}}
 \sqrt{\frac{\hbar^3}{8\,\omega_\lambda\omega_{\lambda'}\omega_{\lambda''}}}\;
-e^{i(\mathbf q'\cdot\mathbf r_{ab} + \mathbf q''\cdot\mathbf r_{ac})},
+e^{i(\mathbf q'\cdot\mathbf r_{ab} + \mathbf q''\cdot\mathbf r_{ac})}.
 $$
 
 Here $\Psi$ are the third order force constants of an atom $a$ of the cell and the atoms $b$

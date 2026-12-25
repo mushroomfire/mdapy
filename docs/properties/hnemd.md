@@ -115,8 +115,9 @@ In liquids it matters. Set `convective=True` to include it. For liquid argon at 
 | Green–Kubo with `compute heat/flux` of LAMMPS | 0.134 ± 0.005 | |
 
 HNEMD gave the same value for fields of 0.006, 0.015 and 0.029 1/Å. For liquid silicon with
-the Stillinger–Weber potential at 2000 K, HNEMD gave 1.13 and 1.07 W/(m K), and Green–Kubo
-1.13 ± 0.05 and 1.09 ± 0.05 W/(m K).
+the Stillinger–Weber potential at 2000 K, HNEMD gave 1.13 W/(m K) for the whole flux and
+1.07 W/(m K) without the energy that the atoms carry. Green–Kubo gave 1.13 ± 0.05 and
+1.09 ± 0.05 W/(m K).
 
 `convective=True` works only if all atoms have the same element and mass. In a mixture, the
 field would drive the elements against each other, because their atoms have different

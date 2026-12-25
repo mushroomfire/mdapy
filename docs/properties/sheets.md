@@ -63,6 +63,29 @@ sheet has no periodic images along z. Some calculators, such as
 [VASP](../simulation/potentials/vasp.md), always treat the box as periodic. For them, choose
 the box so high that the images of the sheet do not interact.
 
+## With DFT
+
+[`DFT`](../dft/dft.md) takes only boxes that are periodic in every direction, and raises
+`InvalidParameter` for the box of a sheet. The functions on this page can therefore not call
+it. For the phonons you can compute the forces yourself, in a box that is periodic along z
+too, and fit the [force constants](force-constants.md) of the sheet to them. Relax the sheet
+in such a box first. Then give its cell the box of a sheet again, which is `sheet` here:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+from mdapy.properties.phonons import displaced_supercells, force_constants
+
+dft = DFT(500.0, kspacing=0.2)
+frames = []
+for supercell in displaced_supercells(sheet, supercell=5):
+    box = mdapy.Box(supercell.box.matrix, origin=supercell.box.origin)
+    closed = supercell.with_box(box)  # periodic along z too
+    forces = dft.compute(closed, ("forces",)).forces
+    frames.append(closed.with_columns(forces=forces))
+result = force_constants(sheet, frames).phonons()
+```
+
 ## Elastic constants
 
 `elastic_constants` strains the sheet along xx, yy and xy only. It has the same
@@ -135,7 +158,7 @@ tension, given as a negative `pressure`, you can go higher.
 | `temperatures` | (T,) float64 | the temperatures in K |
 | `pressure` | float64 | the pressure in the plane in N/m |
 | `area` | (T,) float64 | the equilibrium area per atom in Å² |
-| `gibbs_energy` | (T,) float64 | the Gibbs energy per atom in eV: the static energy, the free energy of the vibrations, that of the electrons with `electrons`, and the pressure times the area |
+| `gibbs_energy` | (T,) float64 | the Gibbs energy per atom in eV: the static energy, the free energy of the vibrations, and the pressure times the area |
 | `entropy` | (T,) float64 | the entropy per atom in eV/K |
 | `area_modulus` | (T,) float64 | the isothermal area modulus in N/m |
 | `thermal_expansion` | (T,) float64 | the thermal expansion of the area in 1/K |
@@ -143,7 +166,6 @@ tension, given as a negative `pressure`, you can go higher.
 | `areas`, `energies` | (A,) float64 | the areas per atom in Å² at which the phonons were computed, and the static energy per atom at each in eV |
 | `free_energies` | (A, T) float64 | the free energy of the vibrations per atom at each area and temperature in eV |
 | `cells` | tuple of `System` | the relaxed cell at each area |
-| `electronic_free_energies` | (A, T) float64 or `None` | with `electrons`, the free energy per atom of the excited electrons at each area and temperature in eV |
 
 At each temperature $T$, the free energy is fitted by a cubic polynomial in $1/A$, where $A$
 is the area per atom. This is the form of the third-order Birch–Murnaghan equation in two

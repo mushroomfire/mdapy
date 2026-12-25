@@ -188,9 +188,11 @@ table by up to 35 % for the thermal expansion. The jumps are for the default vol
 | EAM of Foiles et al. (`Cu_u3.eam`), Mendelev et al. (`Al_mm.eam.fs`) | are cut off | 8 to 33 % |
 
 **Copper with `EAM.zhou`.** The Zhou potentials of fcc metals are cut off at the fifth shell
-of neighbors, so every range around the equilibrium volume crosses it, with a jump of 1 %.
-This copper also becomes unstable between 1.07 and 1.08 of its volume, which the default
-range includes. Give it volumes up to 1.07.
+of neighbors, so every range around the equilibrium volume crosses it. The jump grows with
+the temperature. This copper also becomes unstable between 1.07 and 1.08 of its volume,
+which the default range includes. Give it volumes from 0.97 to 1.07, which is enough up to
+about 500 K. A range that starts at 1 is too narrow: the jump is then above the limit already
+at 300 K. For higher temperatures, take another potential.
 
 ## Definition
 

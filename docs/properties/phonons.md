@@ -275,7 +275,8 @@ calculation of this box gives it. Only the components of `epsilon` and of the ch
 fields in the plane matter.
 
 The periodic images of the sheet also act on the forces in the supercell. A vacuum at least
-as thick as the supercell is wide keeps this effect small.
+as thick as the supercell is wide keeps this effect small. [With DFT](sheets.md#with-dft)
+shows how to compute the forces, because `DFT` does not take the box of a sheet.
 
 ### Infrared intensities { #infrared-intensities }
 
@@ -389,7 +390,7 @@ $m_b$, the dynamical matrix at the wave vector $\mathbf q$ is
 $$
 D_{a\beta, b\gamma}(\mathbf q) = \frac{1}{\sqrt{m_a m_b}} \sum_{j \in b}
 \Phi_{a\beta, j\gamma}\, \frac{1}{N_j} \sum_{\mathbf T}
-e^{i\mathbf q\cdot(\mathbf r_j + \mathbf T - \mathbf r_a)},
+e^{i\mathbf q\cdot(\mathbf r_j + \mathbf T - \mathbf r_a)}.
 $$
 
 The first sum runs over the atoms $j$ of the supercell that are copies of $b$. The second
@@ -427,7 +428,7 @@ $$
 F = \frac{h\nu}{2} + k_BT\ln(1 - e^{-x}),\quad
 E = h\nu\left(\frac12 + \frac{1}{e^x - 1}\right),\quad
 S = k_B\left[\frac{x}{e^x - 1} - \ln(1 - e^{-x})\right],\quad
-C_V = k_B\frac{x^2 e^x}{(e^x - 1)^2},
+C_V = k_B\frac{x^2 e^x}{(e^x - 1)^2}.
 $$
 
 The sums over the $3nK$ modes are divided by $nK$.

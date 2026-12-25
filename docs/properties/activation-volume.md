@@ -126,14 +126,14 @@ changes by
 
 $$
 \Delta E^*(\varepsilon) - \Delta E^*(0) = -\Delta P_{ij}\,\varepsilon_{ij},
-\qquad \Delta P = P^\text{saddle} - P^\text{initial},
+\qquad \Delta P = P^\text{saddle} - P^\text{initial}.
 $$
 
 Under a stress σ, with the compliance S, the corresponding quantity is the activation volume
 tensor ([Varvenne and Clouet 2017](../reference/references.md#varvenne2017))
 
 $$
-\Delta V_{ij} = S_{ijkl}\,\Delta P_{kl} = -\frac{\partial \Delta G^*}{\partial \sigma_{ij}},
+\Delta V_{ij} = S_{ijkl}\,\Delta P_{kl} = -\frac{\partial \Delta G^*}{\partial \sigma_{ij}}.
 $$
 
 Both states are in the same box, so the stress of the perfect crystal cancels in ΔP.

@@ -146,12 +146,13 @@ $C_{12} + P$ and $C_{44} - P$. The errors come from `blocks` blocks of the run.
 | error for more atoms | falls as $1/\sqrt N$ | stays the same, so 256 atoms are enough |
 | constants with a strong internal relaxation, such as C44 of silicon (92 GPa unrelaxed, 10 relaxed) | ±0.1 GPa | ±1.5 GPa, because the fluctuations must cancel most of the Born term |
 | low temperature | a strain of 1 % is too large (+0.2 % for C11 of copper at 20 K) | gives the limit of small strains |
-| liquids and glasses | the box cannot hold a liquid | gives the bulk modulus, and a shear modulus of zero for a liquid |
+| liquids and glasses | the box cannot hold a liquid | gives the bulk modulus, and a shear modulus of zero within the error for a liquid |
 | cost of one value of the stress | one step | one step, and for every tenth value the Born term with 13 evaluations of the forces. In MDAPY also one evaluation for each virial stress |
 
 With the same number of steps per run, the fluctuations need one run where the strains need
-twelve. The fluctuations with `production=300000` cost about as much as the strains with
-their defaults.
+twelve. The fluctuations with `production=300000` cost a little less than twice as much as
+the strains with their defaults, because the run that finds the mean box also takes
+`production` steps.
 
 Where both methods apply, they agree within their errors. We compared them for copper (EAM
 of Mishin) from 20 to 900 K, with 256 to 2048 atoms and also under 10 GPa, and for C11 and

@@ -181,8 +181,8 @@ of one cell after the other, each with its atoms in the order of `cell`.
 | `write(path, *, full=False)` | | writes the second order force constants to a `FORCE_CONSTANTS` file of phonopy |
 
 **How to read `error`.** It is the size of the forces that the force constants do not
-explain, divided by the size of all forces. These are the anharmonic forces and the noise of
-the calculator. In the examples above it is below 1 % with one atom moved by 0.01 Å, and 4 %
+explain, divided by the size of all forces. The unexplained part consists of the anharmonic
+forces and the noise of the calculator. In the examples above it is below 1 % with one atom moved by 0.01 Å, and 4 %
 with random displacements of 0.03 Å. A second order fit with an error of a few percent can
 still have good force constants, because the cubic part of the forces is the same forward
 and back and cancels in the fit, though not in the error.

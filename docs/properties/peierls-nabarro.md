@@ -140,9 +140,11 @@ stay compact. The screw dislocation is 2.4 Å wide and has a Peierls stress of 2
 
 The dislocation feels a resistance because the atoms sit in discrete rows. The model does
 not say how the elastic energy between two rows should be computed, and every choice gives
-another Peierls stress. The table shows three choices. It uses a sinusoidal energy of slip,
-rows one Burgers vector apart, and a half-width $\zeta$ that the continuous model would
-give. The stresses are divided by $K$, which is defined below:
+another Peierls stress. In the table, the first three columns of stresses show three
+choices. The last column is another approach, the sum of the misfit energy over the rows of
+a rigid core. The table uses a sinusoidal energy of slip, rows one Burgers vector apart, and
+a half-width $\zeta$ that the continuous model would give. The stresses are divided by $K$,
+which is defined below:
 
 | ζ / spacing | This function | \|sin\| | cut at the zone edge | Joós and Duesbery |
 |---|---|---|---|---|
@@ -152,15 +154,15 @@ give. The stresses are divided by $K$, which is defined below:
 | 1.5 | 2.8e-4 | 5.8e-5 | 2.9e-5 | 8.1e-5 |
 | 2 | 1.5e-5 | 2.6e-6 | 1.2e-6 | 3.5e-6 |
 
-- **This function** spreads the Burgers vector evenly between two rows, as Bulatov and
-  Kaxiras do.
+- **This function** lets the disregistry grow linearly from one row to the next, as Bulatov
+  and Kaxiras do.
 - **`|sin|`** uses the energy of a wave of wave number $k$ in a row of springs.
 - **Cut at the zone edge** keeps the $|k|$ of the continuous model up to the shortest wave
   that the rows allow.
 - **Joós and Duesbery** take the core of the continuous model, move it rigidly, and sum the
   misfit energy over the rows.
 
-For wide cores the three choices give the same elastic energy. Still, at a half-width of two
+For wide cores the first three give the same elastic energy. Still, at a half-width of two
 rows their stresses differ by up to an order of magnitude.
 
 A split core is even more sensitive, because its two partials do not pass the rows at the

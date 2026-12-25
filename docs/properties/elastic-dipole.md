@@ -41,7 +41,7 @@ np.trace(result.relaxation_volume)  # Å³, 23.1
 ```
 
 As soon as the cell contains the strongly distorted region around the defect, the dipole
-hardly depends on its size. Here a few hundred sites are enough:
+hardly depends on the size of the cell. Here a few hundred sites are enough:
 
 ```python
 from mdapy.visualization import plot
@@ -126,7 +126,7 @@ $\bar\sigma_{ij}$. After subtracting the stress of the perfect crystal, the elas
 is
 
 $$
-P_{ij} = -V\,\bar\sigma_{ij},
+P_{ij} = -V\,\bar\sigma_{ij}.
 $$
 
 In linear elasticity this is the first moment of the forces that the defect exerts on the

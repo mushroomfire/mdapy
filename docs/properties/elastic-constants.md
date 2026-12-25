@@ -95,7 +95,7 @@ The directions refer to the x, y and z axes of the box. If you built the crystal
 | `calculator` | `Calculator` | | | computes the virial, and to relax the positions also energies and forces |
 | `strain` | float64 | 1e-3 | | the size $\delta$ of the strains |
 | `relax` | bool | `True` | | whether the atoms relax in each strained box (relaxed-ion constants) or keep their places in it (clamped-ion constants) |
-| `max_force` | float64 | 1e-4 | eV/Å | the largest force left at the end of each relaxation. If the strain itself makes only small forces, the limit is 10<sup>−4</sup> of the largest of them instead, but at least 10<sup>−3</sup> `max_force` |
+| `max_force` | float64 | 1e-4 | eV/Å | the largest force left at the end of each relaxation. The limit is 10<sup>−4</sup> of the largest force that the strain makes, if this is smaller than `max_force`, but never below 10<sup>−3</sup> `max_force` |
 | `max_steps` | int32 | 5000 | | the largest number of steps of each relaxation |
 | `symmetry` | bool or `None` | `None` | | whether to use the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md), to compute fewer strains. `None` means `True` |
 
@@ -145,7 +145,7 @@ of the strain on each off-diagonal entry. The constants are the central differen
 stress $\sigma$, which is positive under tension:
 
 $$
-C_{jk} = \frac{\sigma_j(+\delta\, \mathbf e_k) - \sigma_j(-\delta\, \mathbf e_k)}{2\delta},
+C_{jk} = \frac{\sigma_j(+\delta\, \mathbf e_k) - \sigma_j(-\delta\, \mathbf e_k)}{2\delta}.
 $$
 
 Here $\delta$ is `strain`, $\mathbf e_k$ is the unit strain of component $k$ alone, and
@@ -182,7 +182,7 @@ $\mathbf n$ per unit of hydrostatic pressure. With a sum over repeated indices,
 
 $$
 E(\mathbf n) = \left(s_{ijkl}\, n_i n_j n_k n_l\right)^{-1}, \qquad
-\beta(\mathbf n) = s_{ijkk}\, n_i n_j,
+\beta(\mathbf n) = s_{ijkk}\, n_i n_j.
 $$
 
 The compliance tensor $s_{ijkl}$ is the entry of $S$ for the Voigt components of the pairs

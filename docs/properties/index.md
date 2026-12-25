@@ -6,10 +6,11 @@ hide:
 # Properties
 
 Here you compute the properties of a material: how stiff it is, how it vibrates and conducts
-heat, what a defect costs, where it melts. Each property is one function. You give it a
-structure and a [calculator](../simulation/potentials/calculators.md), and it does the
-relaxations or simulations that are needed. Nearly every function works with any calculator:
-a potential of MDAPY, a machine-learned model, the [DFT](../dft/index.md) or LAMMPS.
+heat, what a defect costs, where it melts. Each property is one function. Most of them take
+a structure and a [calculator](../simulation/potentials/calculators.md). Relax the crystal
+first; the pages say which other inputs a function needs. Nearly every function works with
+any calculator: a potential of MDAPY, a machine-learned model, the [DFT](../dft/index.md) or
+LAMMPS.
 
 Most properties are computed at rest, from relaxed structures and the forces on displaced
 atoms. They hold at 0 K, or at a temperature in the quasi-harmonic approximation. The

@@ -149,8 +149,11 @@ class DifferentialDisplacement:
             raise InvalidParameter(
                 f"the system has {len(system)} atoms, the reference {len(reference)}"
             )
+        back = _matching(reference, system)
+        if (np.bincount(back, minlength=len(back)) != 1).any():
+            raise InvalidParameter("the system has repeated ids")
         order = np.empty(len(system), dtype=np.int64)
-        order[_matching(reference, system)] = np.arange(len(system))
+        order[back] = np.arange(len(system))
         pairs = NeighborList.build(reference, self.cutoff)
         i, j, before = pairs.i, pairs.j, pairs.vectors
         k = self.line

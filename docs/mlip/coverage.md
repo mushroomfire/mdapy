@@ -156,8 +156,8 @@ authors, with these differences:
 - **Neighbors at the same distance.** In a perfect crystal the k-th neighbor and the next
   one can be equally far, and the second part of the descriptor depends on which of them is
   taken. MDAPY goes by the number of the atom and then by the periodic image, and QUESTS by
-  the order of its search, so the values can differ. In shaken structures, such as those of
-  training sets, this does not happen.
+  the order of its search, so the values can differ. If the atoms are displaced at random,
+  this does not happen.
 - **Boxes that are periodic along some directions only.** MDAPY counts the periodic images
   along these directions. QUESTS treats such a box as not periodic at all.
 - **Rounding.** QUESTS rounds the fractional coordinates of the atoms to 12 digits, and

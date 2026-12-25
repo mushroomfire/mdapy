@@ -63,7 +63,7 @@ with plot.style():
 *Left: each force component of all atoms in the thirty frames, predicted by MIRAP and as
 labelled by the EAM. Right: root mean square force error of each frame against the size of
 the displacements. The errors are large because this model learned from DFT and not from the
-EAM, and the two potentials differ more the farther the atoms are from their crystal sites.
+EAM, and they grow with the displacements, above all where two atoms come very close.
 `worst` picks the frames with the largest errors, here mostly those at the right end.*
 
 Look at the worst frames first. Either the model has not learned such structures, or [the
@@ -123,9 +123,10 @@ Its methods summarize the errors:
   first.
 
 **Energies from different sources.** The energies of two potentials, or of DFT codes with
-other reference energies, differ by a constant for each atom of an element. The mean energy
-error then tells you nothing about the model. Compare the errors of the forces, and how much
-the energy errors scatter among frames of the same composition.
+other reference energies, differ mainly by a constant for each atom of an element. The mean
+energy error then tells you nothing about the model, and neither does the `energy` of
+`rmse()`, which contains this constant. Compare the errors of the forces, and how much the
+energy errors scatter among frames of the same composition.
 
 ## Errors
 

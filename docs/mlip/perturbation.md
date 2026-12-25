@@ -41,8 +41,8 @@ with plot.style():
 ![Displacements of the three styles](images/perturbation.png)
 
 *Lengths of the displacements with `displacement=0.1`. The `normal` ones have a root mean
-square of 0.1 Å, and some are longer. The `uniform` ones fill a ball of radius 0.1 Å, and
-most end near its surface. The `const` ones are all exactly 0.1 Å long.*
+square of 0.1 Å, and about two in five are longer. The `uniform` ones fill a ball of radius
+0.1 Å, and most end near its surface. The `const` ones are all exactly 0.1 Å long.*
 
 ## Parameters
 

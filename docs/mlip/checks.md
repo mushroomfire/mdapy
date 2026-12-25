@@ -2,7 +2,7 @@
 
 A few bad frames can spoil a model, and a training set that was collected from many
 calculations often has some. Atoms may overlap after a failed relaxation or a wrong wrap
-into the box. The forces of a calculation that did not converge do not sum to zero.
+into the box. The forces of a calculation that did not converge may not sum to zero.
 Sometimes a label is missing. `check_frames` finds such frames before you train.
 
 In this example, three of forty frames of a CrCoNi alloy are spoiled on purpose:
@@ -87,7 +87,9 @@ frame 27 all forces were shifted by 0.05 eV/Å along x, which adds up to 5.4 eV/
 
 **How to read `net_force`.** In a crystal, or a cluster in vacuum, the forces must sum to
 zero. If the sum is far above rounding, the calculation did not converge, or the forces
-belong to another frame.
+belong to another frame. A sum of zero does not prove that the calculation converged,
+because MDAPY's DFT and some other codes subtract the net force from the forces. For VASP,
+look at the info `converged` of the [frames that MDAPY reads](vasp.md).
 
 MDAPY checks many frames at the same time, one on each
 [thread](../structures/parallelism.md). The result does not depend on the number of threads.

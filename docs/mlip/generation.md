@@ -1,9 +1,9 @@
 # Generated structures
 
 A model can only be trusted near the structures it was trained on. `generate_structures`
-makes a set that covers as many different surroundings of the atoms as possible, compressed
-and expanded, ordered and disordered, inside a solid and at its surface. It needs neither a
-model nor a calculation.
+makes a set that covers many different surroundings of the atoms, compressed and expanded,
+ordered and disordered, inside a solid and at its surface. It needs neither a model nor a
+calculation.
 
 The function starts from small periodic cells of random shape, size and composition. Some of
 them are slabs or clusters in vacuum. It then moves the atoms, the box and the elements of
@@ -75,20 +75,21 @@ the better the set covers these crystals.*
 The sets contain cells of 2 to 32 atoms, and a fifth of the random cells are slabs or
 clusters. No structure was made from a crystal. The first structures go to the edges of the
 allowed volumes and shapes. After that, the generated set covers the crystals better than
-the random cells do.
+the random cells do. Its information gain is still above zero, so the crystals are not
+covered completely. Add shaken crystals to such a set if your model must describe them.
 
 ## How many structures
 
 The entropy rises fast with the first structures. Later it grows by about the same amount
 each time the set doubles, or a little less. Each structure therefore adds less than the one
-before, but the entropy never stops rising, because no set contains every possible
-surrounding. `generate_structures` therefore stops after `count` structures. The default is
-1000 for each element, which is about 7000 atoms for aluminium. Take this as a start, and
-use the following to decide whether you need more or fewer:
+before, but in practice the entropy shows no clear point at which to stop.
+`generate_structures` therefore stops after `count` structures. The default is 1000 for each
+element, which is about 7000 atoms for aluminium. Take this as a start, and use the
+following to decide whether you need more or fewer:
 
 - **The entropy** in the result, plotted against the number of atoms on a logarithmic scale,
-  shows what the last doubling of the set added. Another doubling would add about as much,
-  at the cost of twice the calculations.
+  shows what the last doubling of the set added. Another doubling would add about as much or
+  a little less, at the cost of twice the calculations.
 - **The [information gain](coverage.md)** of the structures that your model must describe,
   measured against the set, tells you whether the set covers them. The right panel above
   shows this.
@@ -106,7 +107,7 @@ use the following to decide whether you need more or fewer:
 | `elements` | str or sequence of str | | | the elements. With several, each structure has a random composition |
 | `count` | int32 | 1000 per element | | the number of structures to make. With the same `seed`, a larger count makes the same first structures and then more |
 | `volume` | tuple of float64 | | Å³ | the smallest and the largest volume per atom, for example half and twice the volume in the crystal. The vacuum of slabs and clusters does not count |
-| `atoms` | tuple of int32 | (2, 32) | | the smallest and the largest number of atoms in a structure. Each doubling of the number, such as 2 to 4 and 4 to 8, gets equally many structures |
+| `atoms` | tuple of int32 | (2, 32) | | the smallest and the largest number of atoms in a structure. The random cells are drawn equally often from each doubling of the number, such as 2 to 4 and 4 to 8, but more of the small ones are kept |
 | `vacuum` | float64 | 0.2 | | the fraction of the random cells that are slabs or clusters, half of each. A slab has vacuum along its third edge, a cluster along all three. With 0 all cells are filled |
 | `closest` | float64 | 0.75 | | the shortest distance of two atoms, as a fraction of the sum of their covalent radii ([Cordero et al. 2008](../reference/references.md#cordero2008)) |
 | `per` | str | `"atom"` | | what counts as a point of the set: the descriptor of each atom (`"atom"`), or the mean of the descriptors in each structure (`"structure"`) |
@@ -189,7 +190,7 @@ covalent radii, s = r / (R<sub>i</sub> + R<sub>j</sub>), and has three parts:
   [T<sub>k</sub>(2(s/s<sub>c</sub> − 1)² − 1) + 1] f<sub>c</sub>(s) / 2 with k < 8.
   T<sub>k</sub> are the Chebyshev polynomials, and f<sub>c</sub>(s) = [1 + cos(π s /
   s<sub>c</sub>)] / 2 falls to zero at s<sub>c</sub> = 2.4;
-- sixteen sums over the pairs of neighbors j and k of f<sub>n</sub>(s<sub>j</sub>)
+- sixteen sums over all neighbors j and k, also with j = k, of f<sub>n</sub>(s<sub>j</sub>)
   f<sub>n</sub>(s<sub>k</sub>) P<sub>l</sub>(cos θ<sub>jk</sub>) with n < 4 and 1 ≤ l ≤ 4,
   where P<sub>l</sub> are the Legendre polynomials and s<sub>c</sub> = 1.7;
 - with several elements, the sums of the first two radial functions over the neighbors of

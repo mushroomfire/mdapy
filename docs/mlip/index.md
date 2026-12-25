@@ -83,9 +83,9 @@ flowchart LR
 ```
 
 Each turn of the loop adds the frames about which the last model knew least. You can stop
-when the errors on new frames are as small as the errors on the training set. The next three
-sections lead to the tools for each step. [Active learning](active-learning.md) runs the
-whole loop for you.
+when the errors on new frames are as small as those on the training set and small enough for
+your purpose. The next three sections lead to the tools for each step. [Active
+learning](active-learning.md) runs the whole loop for you.
 
 ## Making structures
 

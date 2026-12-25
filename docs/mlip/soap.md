@@ -4,10 +4,10 @@ To compare atomic environments, you need numbers that describe them. `SOAP` comp
 vector for each atom, the smooth overlap of atomic positions. The vector stays the same when
 you rotate or move the structure or reorder its atoms, and it needs no model.
 
-SOAP is the default descriptor of MDAPY's tools for training sets. You can [choose
-frames](selection.md) with it and draw maps of a set, as with the descriptors of a MIRAP or
-NEP model. The values are those of SOAP in DScribe with its default Gaussian radial
-functions.
+Because it needs no trained model, you can use SOAP from the start, to [choose
+frames](selection.md) or to draw a map of a set. The descriptors of a MIRAP or NEP model
+serve the same purpose. The values are those of SOAP in DScribe with its default Gaussian
+radial functions.
 
 ```python
 import numpy as np

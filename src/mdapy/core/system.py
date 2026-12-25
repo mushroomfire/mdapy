@@ -736,8 +736,9 @@ class System:
         Raises
         ------
         InvalidParameter
-            For a mask of the wrong length, an unknown column or component, a
-            condition that cannot be read or does not give true or false.
+            For a mask of the wrong length, an unknown column, component or
+            chemical symbol, a condition that cannot be read or does not give
+            true or false.
         """
         n, schema = len(self), self.__table.schema
         keep = np.ones(n, dtype=bool)
@@ -757,10 +758,7 @@ class System:
                 keep &= mask
         for name, value in equal.items():
             exprs.append(
-                (
-                    f"{name} == {value!r}",
-                    _conditions.column(name, None, schema) == value,
-                )
+                (f"{name} == {value!r}", _conditions.equal(name, value, schema))
             )
         for text, expr in exprs:
             try:
@@ -849,7 +847,8 @@ class System:
             Columns, components written ``column.component`` such as
             ``"positions.z"``, or polars expressions; atoms equal in the
             first are sorted by the second, and so on. Atoms equal in all
-            keep their order. Elements sort by atomic number.
+            keep their order. Elements sort by atomic number, and NaN as
+            larger than every number.
         descending : bool or sequence of bool, optional
             Sort from the largest, for all keys or for each. Default False.
 

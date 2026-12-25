@@ -4,7 +4,7 @@
 
 <p class="runs-on" markdown>**运行位置** NVIDIA GPU，或带 ROCm 的 AMD GPU，需要 MDAPY 的 GPU 部分：见[安装](../getting-started/installation.md#on-a-gpu)</p>
 
-MDAPY 的势函数在装有 CUDA 的 NVIDIA GPU 上计算，或在装有 ROCm 的 [AMD GPU](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu) 上计算，使用它们的[分子动力学](running.md)整个在那里运行，可处理几十万到几百万原子的体系：`device="cuda"` 把势函数放到 GPU 上，势函数在 GPU 上时 `MolecularDynamics` 就在 GPU 上运行。
+MDAPY 的势函数在装有 CUDA 的 NVIDIA GPU 上计算，或在装有 ROCm 的 [AMD GPU](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu) 上计算，使用它们的[分子动力学](running.md)整个都在 GPU 上运行，可处理几十万到几百万原子的体系：`device="cuda"` 把势函数放到 GPU 上，势函数在 GPU 上时 `MolecularDynamics` 就在 GPU 上运行。
 
 ```python
 from mdapy.build import build_crystal
@@ -22,7 +22,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
     hot = md.system
 ```
 
-调用方式与 CPU 上相同，结果也一样：`thermo`、`frames`、`iterate` 和 `system` 给出与 CPU 上相同的内容。GPU 保存原子、其近邻列表和积分器的步骤；每一步只复制回恒温器和恒压器所需的几个数，当需要某一帧或体系时原子才传回。
+调用方式与 CPU 上相同，结果也一样：`thermo`、`frames`、`iterate` 和 `system` 给出与 CPU 上相同的内容。原子和它们的近邻列表保存在 GPU 上，积分步骤也在 GPU 上执行；每一步只复制回恒温器和恒压器所需的几个数，当需要某一帧或体系时原子才传回。
 
 600 K 铜在恒定能量下的总能量，混合精度与双精度：
 
@@ -77,7 +77,7 @@ GPU 部分是一个单独的包：NVIDIA GPU 上用 `pip install "mdapy[cuda12]"
 | `device` | str | `"cpu"` | `"cpu"`，或用 `"cuda"` 在 NVIDIA 或 AMD 的 GPU 上计算 |
 | `precision` | str | GPU 上为 `"mixed"` | `"mixed"`：每对原子的距离和各项用单精度，位置、速度和所有求和用双精度，同 LAMMPS 的 GPU 包混合精度；或 `"double"`：全部双精度。CPU 只以双精度计算 |
 
-对 GPU 上的势函数调用 `compute`，会把原子复制过去，自己构建一个带 1 Å skin 的[近邻列表](../structures/neighbor.md)（下一个原子数相同的体系在列表仍适用时会复用它），再把结果复制回来；传给它的近邻列表不使用。沿某周期方向薄于截断半径加 skin 的盒子（直到单原子晶胞），按能超过该厚度的最少份数复制成超胞来计算，盒中每个原子取其各副本的平均值：其能量和维里是超胞的值除以副本数。MDAPY 的每个势函数都有 `device` 和 `precision`；`DFT` 总在 GPU 上运行，`VASP`、`LAMMPS` 和 ASE 计算器在各自的位置运行。
+对 GPU 上的势函数调用 `compute`，会把原子复制过去，自己构建一个带 1 Å skin 的[近邻列表](../structures/neighbor.md)（下一个原子数相同的体系在列表仍适用时会复用它），再把结果复制回来；传给它的近邻列表不使用。沿某周期方向薄于截断半径加 skin 的盒子（直到单原子晶胞），按能超过该厚度的最少份数复制成超胞来计算，盒中每个原子取其各副本的平均值：盒子的能量和维里是超胞的值除以副本数。MDAPY 的每个势函数都有 `device` 和 `precision`；`DFT` 总在 GPU 上运行，`VASP`、`LAMMPS` 和 ASE 计算器按各自的方式运行。
 
 ## 精度 { #precision }
 

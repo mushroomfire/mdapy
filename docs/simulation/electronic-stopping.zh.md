@@ -28,7 +28,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     md.run(500, ensemble="nvt", temperature=300)
     warm = md.system
 
-# Lindhard 和 Scharff 的铜中铜的阻止，正比于速度
+# Lindhard–Scharff 给出的铜原子在铜中的阻止本领，正比于速度
 z, a0, e2 = 29.0, 0.529177, 14.399645  # Bohr 半径（Å），e²（eV Å）
 bohr = 21876.9  # Bohr 速度，Å/ps
 density = 4 / 3.615**3  # 每 Å³ 原子数
@@ -53,7 +53,7 @@ for name, controls in (("with", [stopping]), ("without", [])):
         runs[name] = md.thermo
 ```
 
-`thermo` 记录 `electronic_loss`，即自运行开始以来原子交给电子的能量。它就是晶体总能量损失的部分：
+`thermo` 记录 `electronic_loss`，即自运行开始以来原子交给电子的能量。它等于晶体总能量的减少量：
 
 ```python
 from mdapy.visualization import plot
@@ -78,7 +78,7 @@ with plot.style():
 
 ![铜中 500 eV 原子交给电子的能量随时间变化，以及有无电子阻止时晶体的温度](images/electronic-stopping.png)
 
-*a：原子交给电子的能量与晶体损失的总能量，两者相差在 0.2 eV 内。0.12 ps 内级联中的原子减慢到 10 eV 以下，电子取走了 110 eV，即 500 eV 的五分之一。b：晶体温度，起初因初级离位原子的 500 eV 为 650 K，之后晶体把它分配到动能和势能。有阻止时它稳定在低 40 K 处，即电子取走的 110 eV。*
+*a：原子交给电子的能量与晶体损失的总能量，两者相差在 0.2 eV 内。0.12 ps 内级联中的原子减慢到 10 eV 以下，电子取走了 110 eV，即 500 eV 的五分之一。b：晶体温度，起初因初级离位原子的 500 eV 为 650 K，之后晶体把它分配到动能和势能。有阻止时它稳定的温度低 40 K，这对应电子取走的 110 eV。*
 
 ## 参数 { #parameters }
 
@@ -111,7 +111,7 @@ with plot.style():
   其中 $\mathbf{v}$ 是该步中点的速度，即计算力时 velocity Verlet 所持有的速度，$S_e$ 在表中 $E$ 两侧能量之间线性。
 - 运行开始、第一步之前的力没有这一项，同 LAMMPS。
 - `electronic_loss` 在每一步累加每个原子的 $S_e |\mathbf{v}|\, \Delta t$。
-- 表中的阻止是材料中原子的阻止，通常来自阻止单位为 eV/Å 的 [SRIM](http://www.srim.org)，或由 [`electronic_stopping`](../dft/electronic-stopping.md) 计算（其 `table()` 就是一个）；在级联原子的能量范围它约正比于速度，如示例。
+- 表中的阻止是材料中原子的阻止，通常取自 [SRIM](http://www.srim.org)（阻止本领的单位选 eV/Å），或由 [`electronic_stopping`](../dft/electronic-stopping.md) 计算（其 `table()` 就是一个）；在级联原子的能量范围它约正比于速度，如示例。
 - 在 [GPU](gpu.md) 上它在设备上起作用。在[多进程](processes.md)上每个进程减慢自己的原子，运行与单进程一致，误差仅为力的舍入。
 - 在 LAMMPS 中它是 `fix electron/stopping`，运行与 MDAPY 逐步一致。LAMMPS 在截断半径加近邻列表 skin（metal 单位下 2 Å）范围内计数近邻，MDAPY 只在截断半径内计数；处于两者之间（靠近表面）的原子在 LAMMPS 中受阻止而在 MDAPY 中不受。
 

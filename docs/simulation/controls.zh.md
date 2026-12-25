@@ -106,6 +106,6 @@ with plot.style():
 
 ## 错误 { #errors }
 
-在以下情况下 `run` 和 `iterate` 抛出 `InvalidParameter`：控制项不是 `Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`；原子组的原子数不对；某原子同时被固定和移动、被两个控制项移动、被移动又在热浴中，或在两个热浴中；两个控制项同名；固定或移动原子与恒压器或 `Deform` 并用；热浴与 `"nvt"` 或 `"npt"` 的恒温器并用；在 GPU 上超过 31 个带名称移动、加热浴或带 `mask` 的 `ElectronicStopping` 减速的原子组；以及在 LAMMPS 中超过 24 个控制项，或在非 LAMMPS 形式的盒子中沿某些方向固定原子。当 mask 不是 (N,) bool、`directions` 不是 x、y、z 中若干个、速度或力不是三个有限数、温度不为正、阻尼时间不为正、种子不是正整数，或名称不是一个单词时，控制项抛出该异常。
+在以下情况下 `run` 和 `iterate` 抛出 `InvalidParameter`：控制项不是 `Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`；原子组的原子数不对；某原子同时被固定和移动、被两个控制项移动、被移动又在热浴中，或在两个热浴中；两个控制项同名；固定或移动原子与恒压器或 `Deform` 并用；热浴与 `"nvt"` 或 `"npt"` 的恒温器并用；在 GPU 上超过 31 个原子组（带名称移动的、处于热浴中的，或由带 `mask` 的 `ElectronicStopping` 减速的）；以及在 LAMMPS 中超过 24 个控制项，或在非 LAMMPS 形式的盒子中沿某些方向固定原子。当 mask 不是 (N,) bool、`directions` 不是 x、y、z 中若干个、速度或力不是三个有限数、温度不为正、阻尼时间不为正、种子不是正整数，或名称不是一个单词时，控制项抛出该异常。
 
 <!-- translated from 057d61da3ad4 -->

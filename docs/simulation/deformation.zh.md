@@ -72,12 +72,12 @@ for name, deform in (
         pulled = md.thermo
     time = pulled["time"].to_numpy() - pulled["time"][0]
     # 厚 3.35 Å（石墨层间距）薄片的应力，
-    # 由带 20 Å 高真空的盒子上的应力换算
+    # 由高 20 Å（含真空层）的盒子上的应力换算
     stress = np.stack(pulled["stress"].to_numpy())[:, :2] * flat.box.matrix[2, 2] / 3.35
     pulls[name] = (rate * time, stress)
 ```
 
-应变是速率乘以自运行开始以来的时间：每个长度每 ps 增长速率乘以其起始长度，倾斜量 xy 则增长速率乘以沿 y 的长度。`thermo` 的 `stress` 按 xx、yy、zz、yz、xz、xy 排列，拉伸为正；薄片的应力是对其盒子体积取的，[同 LAMMPS](../properties/sheets.md#molecular-dynamics)。每个点是某一步的应力，铜每 10 步、石墨烯每 20 步一个：
+应变是速率乘以自运行开始以来的时间：每个长度每 ps 的增量为速率乘以其起始长度，倾斜量 xy 每 ps 的增量为速率乘以沿 y 的长度。`thermo` 的 `stress` 按 xx、yy、zz、yz、xz、xy 排列，拉伸为正；薄片的应力是对其盒子体积取的，[同 LAMMPS](../properties/sheets.md#molecular-dynamics)。每个点是某一步的应力，铜每 10 步、石墨烯每 20 步一个：
 
 <!-- skip-test -->
 ```python
@@ -122,12 +122,12 @@ with plot.style():
 | 参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `xx`、`yy`、`zz` | float64 | 0.0 | 1/ps | 盒子沿 x、y、z 长度的应变率，正值拉伸，负值压缩；0 保持长度不变 |
-| `yz`、`xz`、`xy` | float64 | 0.0 | 1/ps | 剪切应变率：每 ps 倾斜量 yz 增长速率乘以运行开始时沿 z 的长度，xz 相同，xy 增长速率乘以沿 y 的长度 |
-| `kind` | str | `"engineering"` | | 长度的变化方式：`"engineering"`，每个长度每 ps 增长速率乘以起始长度，匀速；`"true"`，增长速率乘以当前长度，指数增长 |
+| `yz`、`xz`、`xy` | float64 | 0.0 | 1/ps | 剪切应变率：倾斜量 yz 每 ps 的增量为速率乘以运行开始时沿 z 的长度，xz 相同，xy 为速率乘以沿 y 的长度 |
+| `kind` | str | `"engineering"` | | 长度的变化方式：`"engineering"`，每个长度每 ps 的增量为速率乘以起始长度，匀速变化；`"true"`，增量为速率乘以当前长度，按指数变化 |
 
 ## 如何起作用 { #how-it-acts }
 
-- 每一步结束时盒子取速率给出的长度和倾斜量（长度关于盒子中心对称变化），原子随之移动：它们的位置保持在盒子中的位置不变，即盒子矢量的分数坐标不变。速度保持不变；盒子的运动通过力传给它们。
+- 每一步结束时盒子取速率给出的长度和倾斜量（长度关于盒子中心对称变化），原子随之移动：它们在盒子中的相对位置不变，即相对于盒子矢量的分数坐标不变。速度保持不变；盒子的运动通过力传给它们。
 - 速率只在给出它的运行中有效；下一次运行从当前盒子开始，不带 `Deform` 的运行保持盒子不变。
 - 恒压器（`"npt"` 或 `"nph"`，`barostat="iso"` 或 `"aniso"`）保持变形未控制的长度的压强：沿 x 拉伸时，`"iso"` 一起控制 y 和 z，`"aniso"` 分别控制。
 - 在 LAMMPS 中它是带 `erate` 或 `trate`、`remap x` 和 `flip no` 的 `fix deform 1`，恒压器作用于其余长度：运行与 MDAPY 逐步一致。在 [GPU](gpu.md) 上盒子像 CPU 上一样变化。

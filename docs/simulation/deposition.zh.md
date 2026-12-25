@@ -24,7 +24,7 @@ copper = EAM.zhou(["Cu"])
 a = 3.615
 crystal = build_crystal("fcc", a, elements="Cu", repeat=(6, 6, 3))  # 432 个原子
 matrix = crystal.box.matrix.copy()
-matrix[2, 2] = 32.0  # 真空；原子从其上面到达
+matrix[2, 2] = 32.0  # 真空；原子在其上表面处进入
 crystal = crystal.with_box(mdapy.Box(matrix, pbc=(True, True, False)))
 z = crystal["positions"][:, 2]
 bottom, middle = z < 1.0, (z > 1.0) & (z < 5.0)
@@ -72,7 +72,7 @@ render(film, "images/deposition.png", color=colors, view=(1.0, 2.0, -0.6),
 
 ![带有到达原子的铜晶体](images/deposition.png)
 
-*灰色为晶体，及到达其上的 150 个原子。有些还在飞行。*
+*晶体（灰色）和到达其上的 150 个原子。有些还在飞行。*
 
 ![前三层覆盖度随到达原子数的变化](images/deposition-coverage.png)
 
@@ -82,7 +82,7 @@ render(film, "images/deposition.png", color=colors, view=(1.0, 2.0, -0.6),
 
 - **速率。** 这里两层在 90 ps 内长成，即 4 m/s。实验中薄膜以 0.1 到 10 nm/s 生长，慢一亿倍或更多。原子停在落处，但不像两次到达之间那样扩散。[原子交换](#an-alloy-film)能找回其中一部分：元素的排布，而不是它所需的时间。
 - **热量。** 每个原子带来其动能和与表面的结合能（铜中约 3.5 eV），全部必须向下流到热浴。在这样的速率下，薄膜顶部比热浴热，薄膜越厚、导热越差（如金属玻璃）越明显。请比较两种速率。长时间沉积可以分段运行，每段为之前生长的原子加一个 `Langevin`：运行的 mask 针对其开始时的原子，即 `len(md.system)` 个。
-- **温度。** `thermo` 中的温度是全部原子的，包括飞行中的原子，一个 0.2 eV 的原子相当于 1500 K 的一个。要得到薄膜温度，取平面下有近邻原子的速度。
+- **温度。** `thermo` 中的温度是全部原子的，包括飞行中的原子，一个 0.2 eV 的原子相当于一个 1500 K 的原子。要得到薄膜温度，取平面以下且有近邻的那些原子的速度。
 - **电荷。** 这里离子是中性原子。
 
 ## 能量和角度 { #the-energies-and-angles }
@@ -105,7 +105,7 @@ cosine = np.degrees(np.arcsin(np.sqrt(rng.random(10_000))))  # 来自平面源
 
 ## 高能原子 { #energetic-atoms }
 
-约 10 eV 以上时固定时间步长对撞击来说太长。[`AdaptiveTimestep`](adaptive-timestep.md) 在原子到达时缩短步长，[`ElectronicStopping`](electronic-stopping.md) 取走原子给电子的能量。60 eV 的原子，一次一个：
+约 10 eV 以上时固定时间步长对撞击来说太长。[`AdaptiveTimestep`](adaptive-timestep.md) 在原子到达时缩短步长，[`ElectronicStopping`](electronic-stopping.md) 扣除原子损失给电子的能量。60 eV 的原子，一次一个：
 
 ```python
 from mdapy.simulation.controls import AdaptiveTimestep, ElectronicStopping
@@ -126,7 +126,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 - `every` 计步数而非时间：用自适应时间步长时到达间隔的时间会变。把 `every` 取得足够长，使晶体在两次撞击之间冷却。
 - 一次运行一次撞击：`every` 与运行一样长。运行结束时也移除原子，使 `departed` 保存该撞击溅射出的原子。
 - 势函数必须能描述如此接近的原子。许多势函数在那里未拟合；常见做法是添加 [ZBL 排斥](potentials/pair-potentials.md)。
-- 不要从缓慢离开或运行后离开的原子取产额：结束时仍在平面下的不计。
+- 产额不能靠离开缓慢或运行结束后才离开的原子来统计：运行结束时仍在平面以下的原子不计入。
 
 与 LAMMPS 的 `fix deposit` 和 `fix electron/stopping` 核对：单个铜原子垂直落在铜 (001) 上，每个代码和能量各 10 000 次撞击，用相同的势函数、阻止、时间步长规则、固定层和热浴。每次撞击溅射原子数及标准误差：
 
@@ -139,7 +139,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 ## 合金薄膜 { #an-alloy-film }
 
-`elements` 给出各元素的比例。基底可以是另一种元素，只要势函数包含全部元素。配合 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)，薄膜中的近邻在生长时交换位置。势函数取 [Cheng et al. (2009)](../reference/references.md#cheng2009) 的合金拟合势；[金属玻璃薄膜](../examples/glass-film.md)说明在哪里获取它并用它生长薄膜：
+`elements` 给出各元素的比例。基底可以是另一种元素，只要势函数包含全部元素。配合 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)，薄膜中的近邻在生长时交换位置。所用势函数出自 [Cheng et al. (2009)](../reference/references.md#cheng2009)，是针对该合金拟合的；[金属玻璃薄膜](../examples/glass-film.md)说明在哪里获取它并用它生长薄膜：
 
 <!-- skip-test -->
 ```python
@@ -163,7 +163,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 在 4 个[进程](processes.md)上生长的薄膜与单进程的相同：八对各 400 次到达的运行（每对到达相同）中，离开的原子、每原子能量、热浴热量、厚度和能量平衡的差异小于差值标准误差的两倍。
 
-下表是每步时间（ms），每进程一个线程，用 Zhou 等人的 EAM 在 200 Å 宽的铜薄膜上，底层固定、其上热浴、每 500 步一个原子，对比 LAMMPS 在同一薄膜上的 `fix deposit`：一次用 1 Å 的 skin（即 MDAPY 的），一次用其默认的 2 Å；薄膜运行 5000 步，厚膜 1500 步，各运行一次，在两颗 Intel Xeon Gold 6248 上：
+下表是每步时间（ms），每进程一个线程，用 Zhou 等人的 EAM 在 200 Å 宽的铜薄膜上，底层固定、其上热浴、每 500 步一个原子，对比 LAMMPS 在同一薄膜上的 `fix deposit`：一次用 1 Å 的 skin（即 MDAPY 的），一次用其默认的 2 Å；较薄的膜运行 5000 步，较厚的膜运行 1500 步，各运行一次，在两颗 Intel Xeon Gold 6248 上：
 
 | 原子数 | 进程数 | MDAPY, 1 Å | LAMMPS, 1 Å | LAMMPS, 2 Å | 较快的 LAMMPS / MDAPY |
 |---:|---:|---:|---:|---:|---:|
@@ -178,7 +178,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | 338 800 | 16 | 31.6 | 34.9 | 39.5 | 1.10 |
 | 338 800 | 32 | 18.2 | 19.5 | 22.8 | 1.07 |
 
-十行中八行 MDAPY 更快：薄膜在至多 8 个进程上为 LAMMPS 速度的 1.08 到 1.18 倍，厚膜为 1.07 到 1.27 倍。薄膜在 16 和 32 个进程上 LAMMPS 更快：MDAPY 的速度为其 0.98 和 0.85。到达占 MDAPY 时间的 2 % 到 5 %，厚膜在 16 个进程上占 7 %。
+十行中八行 MDAPY 更快：较薄的膜在至多 8 个进程上为 LAMMPS 速度的 1.08 到 1.18 倍，较厚的膜为 1.07 到 1.27 倍。较薄的膜在 16 和 32 个进程上则是 LAMMPS 更快：MDAPY 的速度为其 0.98 和 0.85。原子到达的处理占 MDAPY 时间的 2 % 到 5 %，较厚的膜在 16 个进程上占 7 %。
 
 ## 参数 { #parameters }
 
@@ -197,16 +197,16 @@ seed=None, name=None)`：
 | `seed` | int32 | `None` | | 抽取的种子，须为正；`None` 时不可预测；带种子的运行抽取[同一个序列](ensembles.md#seeds-over-several-runs) |
 | `name` | str | `None` | | 给名称时 `thermo` 记录下面的内容 |
 
-- **平面**应比势函数截断半径更高于薄膜最高原子：原子出发处离其他每个原子都比截断半径远，位置反复抽取直到满足。靠近粗糙薄膜时只会剩下谷上方的位置。抽 100 次位置后运行以 `CalculationFailed` 停止。升到平面以上的薄膜原子像其他原子一样移除。
+- **平面**与薄膜最高原子的距离应保持大于势函数的截断半径：原子出发处离其他每个原子都比截断半径远，位置反复抽取直到满足。若平面贴近粗糙的薄膜，就只剩下凹谷上方的位置可用。抽 100 次位置后运行以 `CalculationFailed` 停止。升到平面以上的薄膜原子像其他原子一样移除。
 - **盒子**沿两个垂直于 z 的矢量周期，沿第三个开放。
-- **分层。** 固定底层，否则到达原子的动量会把晶体向下推。热浴应在撞击到达的原子之下，因为在那里的热浴会制动它们。带 `Deposit` 的运行不接受对全部原子的恒温器或恒压器，只能 `ensemble="nve"`：否则它们会制动飞行中的原子。
+- **分层。** 固定底层，否则到达原子的动量会把晶体向下推。热浴应设在撞击波及不到的下方原子上，因为位于撞击波及处的热浴会制动这些原子。带 `Deposit` 的运行不接受对全部原子的恒温器或恒压器，只能 `ensemble="nve"`：否则它们会制动飞行中的原子。
 - **到达的开销**是一次近邻列表和一次力计算：CPU 上为两三步的时间，GPU 上为三到六步，不论一次到达多少 `atoms`。
-- **到达的原子**不在运行的任何 `Hold`、`Move`、`AddForce` 或 `Langevin` 中。它们受 `ElectronicStopping`，`SwapAtoms` 移动它们，不论其 mask。
+- **到达的原子**不在运行的任何 `Hold`、`Move`、`AddForce` 或 `Langevin` 中。它们受 `ElectronicStopping` 作用，`SwapAtoms` 也会移动它们，无论其 mask 如何。
 - **在[多进程](processes.md)上**，对同一 `seed`，到达的原子与单进程相同：步数、元素、能量和角度相同。起始位置也相同，直到两次运行因舍入而分开（同样原子的两次运行随时间都会如此）：之后一次运行中离某原子太近的位置在另一次中可能是空闲的。
 
 ## 结果 { #results }
 
-`md.system` 有当前的原子，到达的排在其他之后。其 `id` (int64) 标识每个：1、2、3 依此类推，或从体系原有 `id` 续编，且不重复使用。xyz、LAMMPS dump 和 MDAPY 自有格式的轨迹可保存原子数不同的帧。
+`md.system` 有当前的原子，后到达的原子排在其余原子之后。其 `id` (int64) 标识每个：1、2、3 依此类推，或从体系原有 `id` 续编，且不重复使用。xyz、LAMMPS dump 和 MDAPY 自有格式的轨迹可保存原子数不同的帧。
 
 带 `Deposit` 的运行中 `thermo` 记录：
 
@@ -233,6 +233,6 @@ seed=None, name=None)`：
 
 ## 错误 { #errors }
 
-对超出范围的选项；`"nve"` 以外的系综；[路径积分](pimd.md)的 `beads`；势函数或 `ElectronicStopping` 表中没有的元素；不符合上述要求的盒子；平面以上的原子；无截断半径的势函数，或带专家的 [MIRAP](potentials/mirap.md) 模型（专家按组分合并）；体系中 `element`、`id`、`mass` 和 `movable` 以外的列（到达原子没有其值，如 `type`：请删去）；磁矩；每进程一个 GPU 的多进程，或带 `SwapAtoms` 的多进程：请在单进程运行；以及同一运行中的 `Deform`、`Switch`、`TwoTemperature`、不带 `max_distance` 的 `SwapAtoms` 或跨 z 的高侧 `Wall`，抛出 `InvalidParameter`。
+以下情况抛出 `InvalidParameter`：选项超出范围；`"nve"` 以外的系综；[路径积分](pimd.md)的 `beads`；势函数或 `ElectronicStopping` 表中没有的元素；不符合上述要求的盒子；平面以上的原子；无截断半径的势函数，或带专家的 [MIRAP](potentials/mirap.md) 模型（专家按组分合并）；体系中 `element`、`id`、`mass` 和 `movable` 以外的列（到达原子没有其值，如 `type`：请删去）；磁矩；每进程一个 GPU 的多进程，或带 `SwapAtoms` 的多进程：请在单进程运行；以及同一运行中的 `Deform`、`Switch`、`TwoTemperature`、不带 `max_distance` 的 `SwapAtoms` 或沿 z 的高侧 `Wall`。
 
 <!-- translated from 9b380a0f45c9 -->

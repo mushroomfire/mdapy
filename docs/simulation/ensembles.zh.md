@@ -60,7 +60,7 @@ with plot.style():
 
 `keep_momentum=True` 使随机力之和为零，从而在没有固定或移动原子时保持总动量。每个原子按其质量分担总和的一部分，这正是噪声赋予质心的速度：于是无论质量如何，速度都符合固定动量下的平衡分布。在 GPU 混合精度下，单精度的力本身会使动量略有移动。
 
-以 LAMMPS 为引擎时，这对应 `fix langevin ... zero yes`，它让每个原子承担相等的份额。质量相等时两者相同；质量不等时温度偏高，对 $N$ 个原子偏高目标值的比例为
+以 LAMMPS 为引擎时，这对应 `fix langevin ... zero yes`，它让每个原子承担相等的份额。质量相等时两者相同；质量不等时温度偏高，对 $N$ 个原子，偏高量与目标温度之比为
 
 $$
 \frac{\langle m \rangle \langle 1/m \rangle - 1}{N - 1}
@@ -109,7 +109,7 @@ flowchart TB
     W --> N
 ```
 
-在 [GPU](gpu.md) 上，各框都留在显卡上；每一步只复制回恒温器和恒压器所需的几个数。使用[路径积分](pimd.md)时，力对每个珠子分别计算。[控制项](controls.md#how-they-act)在以其命名的框处起作用。
+在 [GPU](gpu.md) 上，上图中的各步都在显卡上执行；每一步只复制回恒温器和恒压器所需的几个数。使用[路径积分](pimd.md)时，力对每个珠子分别计算。[控制项](controls.md#how-they-act)在图中标有其名称的框处起作用。
 
 MDAPY 以相同的步骤积分 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`nphug` 和 `msst` 所积分的运动方程：velocity Verlet、三个 Nosé–Hoover 恒温器链，以及对盒子长度和倾斜的 Martyna–Tobias–Klein 恒压器。它的物理常数是 MDAPY 的（CODATA 2018），与 LAMMPS metal 单位的常数相差约百万分之一。Langevin 动力学在每步之前和之后各加半步的摩擦力和随机力。每一步调用一次计算器；带 1 Å skin 的近邻列表可用于多步，恒压器或 `Deform` 改变盒子时也是如此，直到原子运动和盒子应变合起来可能把不在列表中的原子对带进截断半径。质量取 `mass` 列或元素的质量；LAMMPS 则取某些势函数文件（例如 EAM 文件）中的质量。
 

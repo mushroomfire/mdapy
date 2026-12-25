@@ -144,6 +144,8 @@ train_mirap(
 mirap export mirap-m-omat.pt --training mirap-m-omat.npz
 ```
 
+这需要比 1.1.0 更新的 mirap；在新版本发布之前，请从[它的仓库](https://github.com/mushroomfire/mirap)安装 mirap。
+
 <!-- skip-test -->
 ```python
 train_mirap("cu-ni", "cu_ni.xyz", start="mirap-m-omat.npz", epochs=30)
@@ -191,4 +193,4 @@ GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增�
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 3ea6fb741616 -->
+<!-- translated from e87a9a279075 -->

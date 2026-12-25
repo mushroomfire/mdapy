@@ -161,6 +161,9 @@ another training, or a model of mirap, such as a released one, that mirap has co
 mirap export mirap-m-omat.pt --training mirap-m-omat.npz
 ```
 
+This needs a mirap newer than 1.1.0; until it is released, install mirap from
+[its repository](https://github.com/mushroomfire/mirap).
+
 <!-- skip-test -->
 ```python
 train_mirap("cu-ni", "cu_ni.xyz", start="mirap-m-omat.npz", epochs=30)

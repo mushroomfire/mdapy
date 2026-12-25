@@ -2542,6 +2542,14 @@
 <td>不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；<code>swap_monte_carlo</code>，分子动力学过程中用 <code>SwapAtoms</code></td>
 </tr>
 <tr>
+<td>虚拟换元（virtual change）</td>
+<td>在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；<code>chemical_potential_difference</code></td>
+</tr>
+<tr>
+<td>过剩化学势差（excess）</td>
+<td>一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：<code>ChemicalPotentialDifference.excess</code></td>
+</tr>
+<tr>
 <td>沉积（deposition）</td>
 <td>分子动力学运行中到达表面的原子，以及被移除的离开表面的原子：从蒸气生长的薄膜、溅射、离子注入；<code>Deposit</code></td>
 </tr>
@@ -4432,7 +4440,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from cf0caf2d6e4e -->
+<!-- translated from a374540aedbe -->
 
 
 

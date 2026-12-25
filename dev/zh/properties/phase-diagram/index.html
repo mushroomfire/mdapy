@@ -1270,6 +1270,8 @@
       
         
       
+        
+      
     
     
     
@@ -1358,6 +1360,34 @@
     
   
     自由能
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chemical-potential/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    化学势差
   
 
     
@@ -2189,7 +2219,7 @@
 </tbody>
 </table>
 <p>只有一个成分的相是该成分的化合物。有多个成分的相是其最低与最高成分之间的固溶体（或溶液）：在每个温度下，自由能减去理想混合的自由能是成分的多项式，在其次数允许范围内尽量通过给定点。超出其温度范围的自由能沿直线延伸；那里的相通常是已经被另一相取代的相，例如超过晶体保持晶态的温度之后的晶体。</p>
-<p>自由能必须包含混合熵：<a href="../free-energy/"><code>free_energy</code></a> 对液体自动给出，对随机固溶体用 <code>mixing=True</code>。固溶体中的短程有序（动力学无法达到）不计入。所有自由能必须处于同一压强。</p>
+<p>自由能必须包含混合熵：<a href="../free-energy/"><code>free_energy</code></a> 对液体自动给出，对随机固溶体用 <code>mixing=True</code>。固溶体中的短程有序（动力学无法达到）不计入；由带原子交换的运行得到的<a href="../chemical-potential/">化学势差</a>则包含它。所有自由能必须处于同一压强。</p>
 <p>对任意元素数目、由形成能得到的 0 K 相图，见 <a href="https://pymatgen.org">pymatgen</a> 的 <code>PhaseDiagram</code>，某一温度下的自由能可作为条目的能量给它。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>binary_phase_diagram</code> 返回一个 <code>BinaryPhaseDiagram</code>；数组是只读的。</p>
@@ -2249,7 +2279,7 @@ G(x, T) = \sum_k a_k(T) x^k + k_B T \left[ x \ln x + (1 - x) \ln (1 - x) \right]
 <p>即次数不超过 <code>degree</code> 的 <span class="arithmatex">\(x\)</span> 的多项式（系数 <span class="arithmatex">\(a_k(T)\)</span> 在每个温度拟合）加上理想混合自由能，<span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>当没有相、某相没有自由能、成分超出范围、没有覆盖成分 0 或 1 的相、自由能的数值个数与温度个数不同，或温度、<code>points</code>、<code>degree</code>、<code>elements</code> 无效时，<code>binary_phase_diagram</code> 抛出 <code>InvalidParameter</code>。成分超出范围时，<code>phases_at</code> 抛出该异常。</p>
-<!-- translated from c9a3acc3ddb1 -->
+<!-- translated from 38627455bfe8 -->
 
 
 

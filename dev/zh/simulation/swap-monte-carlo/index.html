@@ -2512,7 +2512,7 @@ progress=None, cancel=None)</code> 使合金中元素的排布在某温度下达
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="c1"># 无序出发 -0.130 和 0.029，有序出发 -0.128 和 0.027</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"swaps_accepted"</span><span class="p">]</span>  <span class="c1"># 每条记录处已接受的次数</span>
 </code></pre></div>
-<p>不做交换时，4 ps 动力学使两者保持原样。</p>
+<p>不做交换时，4 ps 动力学使两者保持原样。这种运行的构型还能给出两种元素的<a href="../../properties/chemical-potential/">化学势差</a>，进而得到合金的自由能。</p>
 <p><code>SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None,
 seed=None, name=None)</code>：</p>
 <table>
@@ -2826,7 +2826,7 @@ seed=None, name=None)</code>：</p>
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#metropolis1953">Metropolis et al. (1953)</a>；分子动力学中的交换还引用 <a href="../../reference/references/#sadigh2012">Sadigh et al. (2012)</a>。</p>
 </div>
-<!-- translated from d3bfa3f573c8 -->
+<!-- translated from 750c81e24642 -->
 
 
 

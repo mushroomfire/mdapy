@@ -2546,7 +2546,9 @@ the ordered arrangement:</p>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="c1"># -0.130 and 0.029 from the random, -0.128 and 0.027 from the ordered alloy</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"swaps_accepted"</span><span class="p">]</span>  <span class="c1"># those accepted so far, at each record</span>
 </code></pre></div>
-<p>Without the swaps, 4 ps of dynamics leave the two as they were.</p>
+<p>Without the swaps, 4 ps of dynamics leave the two as they were. The configurations of such a
+run also give the <a href="../../properties/chemical-potential/">difference of the chemical potentials</a>
+of two elements, and from it the free energy of the alloy.</p>
 <p><code>SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None,
 seed=None, name=None)</code>:</p>
 <table>

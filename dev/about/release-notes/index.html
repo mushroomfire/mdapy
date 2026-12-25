@@ -3531,6 +3531,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <code>chemical_potential_difference</code> in <code>mdapy.properties.thermodynamics</code>,
+  <a href="../../properties/chemical-potential/">chemical potential differences</a> of two elements in an
+  alloy of fixed composition, from the energy of changing the element of each atom: the slope of the
+  free energy of a solution, its short-range order included, for phase diagrams. The result is a
+  <code>ChemicalPotentialDifference</code>. With EAM, NEP and MIRAP potentials, on the processor and on the GPU.</li>
 <li>New: a <a href="../../getting-started/assistants/">skill for AI assistants</a> in the package, so that
   they write code for MDAPY 2.x instead of 1.x, and <code>llms.txt</code>, the list of the pages of the
   documentation for them.</li>

@@ -1270,6 +1270,8 @@
       
         
       
+        
+      
     
     
     
@@ -2015,6 +2017,7 @@
 <ul>
 <li><strong><a href="quasi-harmonic/">准谐近似</a></strong> 热膨胀、体模量、热容和 Gibbs 能。<code>quasi_harmonic</code></li>
 <li><strong><a href="free-energy/">自由能</a></strong> 经典原子固体或液体的自由能。<code>free_energy</code> · <em>MD</em></li>
+<li><strong><a href="chemical-potential/">化学势差</a></strong> 合金中两种元素的化学势差，用于计算包含短程有序的固溶体自由能。<code>chemical_potential_difference</code> · <em>MD</em></li>
 <li><strong><a href="melting-point/">熔点</a></strong> 用一个盒子中的两相共存确定。<code>melting_point</code> · <em>MD</em></li>
 <li><strong><a href="shock-hugoniot/">冲击的 Hugoniot 曲线</a></strong> 由已完成的定容分子动力学运行得到。<code>shock_hugoniot</code></li>
 <li><strong><a href="phase-diagram/">二元相图</a></strong> 由自由能随成分的变化得到。<code>binary_phase_diagram</code></li>
@@ -2024,7 +2027,7 @@
 <p>热力学各项层层相依：先得到所需温度和压强下的自由能，再由它们得到相图。熔点则独立得到。</p>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>这些调用位于 <code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code> 中，按给出的结果命名。每个返回一个带数组和 polars 表的结果对象，可直接用于<a href="../analysis/visualization/plots/">绘图</a>和<a href="../analysis/fitting/curve-fitting/">拟合</a>。下列示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from 41fb8c21c64f -->
+<!-- translated from 29f7056e2f6e -->
 
 
 

@@ -1948,6 +1948,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chemical-potential-differences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemical potential differences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chemical potential differences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.chemical_potential_difference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        chemical_potential_difference
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.ChemicalPotentialDifference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ChemicalPotentialDifference
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#melting-point" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2638,6 +2677,45 @@
     <span class="md-ellipsis">
       
         PhaseCoexistence
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chemical-potential-differences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemical potential differences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chemical potential differences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.chemical_potential_difference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        chemical_potential_difference
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.thermodynamics.ChemicalPotentialDifference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ChemicalPotentialDifference
       
     </span>
   </a>
@@ -4419,6 +4497,403 @@ free energies do not cross between them.</p>
             <td>
               <div class="doc-md-description">
                 <p>The change of volume in Å³.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="chemical-potential-differences">Chemical potential differences<a class="headerlink" href="#chemical-potential-differences" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.thermodynamics.chemical_potential_difference" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">chemical_potential_difference</span>
+
+
+<a href="#mdapy.properties.thermodynamics.chemical_potential_difference" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">chemical_potential_difference</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">elements</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The chemical potential of one element minus that of another in an alloy
+of fixed composition, from its configurations in equilibrium: in each, every
+atom of either element is tried as the other, and nothing is changed.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>frames</code>
+            </td>
+            <td>
+                  <code>iterable of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Configurations of one alloy in equilibrium at the temperature, their
+elements arranged by swaps, for example from
+<code>MolecularDynamics.iterate</code> with <code>SwapAtoms</code>. They are read one
+after the other.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>calculator</code>
+            </td>
+            <td>
+                  <code>(EAM, NEP or MIRAP)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The potential of the configurations, on the processor or on the GPU, a
+MIRAP without message layers, magnetic moments and experts. The changes
+are computed in double precision.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>elements</code>
+            </td>
+            <td>
+                  <code>sequence of 2 str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The elements A and B; the result is of B minus A. One of them may have
+no atoms.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K, positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>blocks</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Blocks of frames that follow each other for the errors, at least 2.
+Default 10, at most one a frame.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ChemicalPotentialDifference
+
+
+  
+      dataclass
+   (mdapy.properties._virtual_change.ChemicalPotentialDifference)" href="#mdapy.properties.thermodynamics.ChemicalPotentialDifference">ChemicalPotentialDifference</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The difference without the term of ideal mixing, its error, and the
+changes of the energy.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a potential that is not taken, elements that are not two different
+ones or without any atom, no frames, frames of different compositions,
+or an invalid temperature or number of blocks.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a frame has no elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a change of the energy is not finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.thermodynamics.ChemicalPotentialDifference" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ChemicalPotentialDifference</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.thermodynamics.ChemicalPotentialDifference" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ChemicalPotentialDifference</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">fraction</span><span class="p">,</span> <span class="n">excess</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">forward</span><span class="p">,</span> <span class="n">backward</span><span class="p">,</span> <span class="n">forward_error</span><span class="p">,</span> <span class="n">backward_error</span><span class="p">,</span> <span class="n">effective</span><span class="p">,</span> <span class="n">forward_changes</span><span class="p">,</span> <span class="n">backward_changes</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The outcome of <code>chemical_potential_difference</code>, for the elements A
+and B.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.elements">elements</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A and B.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.fraction">fraction</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of B atoms over that of A and B atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.excess">excess</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The chemical potential of B minus that of A in eV, without the term of
+ideal mixing, from the changes both ways; of a system without one of
+the two, from the one way there is.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.error">error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The standard error of <code>excess</code> in eV; NaN from a single frame.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.forward">forward</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>excess</code> from the changes of A into B alone; None without A atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.backward">backward</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>excess</code> from the changes of B into A alone; None without B atoms.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.forward_error, backward_error">forward_error, backward_error</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The standard errors of the two in eV.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.effective">effective</span></code></td>
+            <td>
+                  <code>tuple of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The effective number of samples of each way: about how many of its
+changes carry the average. 0 where there is none.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.forward_changes">forward_changes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F, A) float64, the change of the energy in eV when each A atom
+becomes B, in each frame.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.thermodynamics.ChemicalPotentialDifference.backward_changes">backward_changes</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F, B) float64, the same of each B atom that becomes A.</p>
               </div>
             </td>
           </tr>

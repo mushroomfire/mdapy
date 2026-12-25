@@ -2542,6 +2542,14 @@ the top of the page finds any name.</p>
 <td>atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; <code>swap_monte_carlo</code>, and <code>SwapAtoms</code> during molecular dynamics</td>
 </tr>
 <tr>
+<td>virtual change (of element)</td>
+<td>an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; <code>chemical_potential_difference</code></td>
+</tr>
+<tr>
+<td>excess (of a chemical potential difference)</td>
+<td>the chemical potential of one element minus that of another without the term of ideal mixing, k<sub>B</sub>T ln(x / (1 − x)), finite also in a pure crystal: <code>ChemicalPotentialDifference.excess</code></td>
+</tr>
+<tr>
 <td>deposition</td>
 <td>atoms that arrive at a surface during a run of molecular dynamics, and those that leave it taken out: a film that grows from a vapour, sputtering, implantation; <code>Deposit</code></td>
 </tr>

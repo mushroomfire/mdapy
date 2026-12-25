@@ -10,6 +10,10 @@
 
 ::: mdapy.properties.electronic.ElectronicDOS
 
+::: mdapy.properties.electronic.ElectronicThermalProperties
+
+::: mdapy.properties.electronic.MeshError
+
 ::: mdapy.properties.electronic.VolumetricField
 
 ::: mdapy.properties.electronic.ProjectedDOS
@@ -21,6 +25,12 @@
 ::: mdapy.properties.electronic.HyperfineTensors
 
 ::: mdapy.properties.electronic.ZeroFieldSplitting
+
+::: mdapy.properties.electronic.MagneticAnisotropy
+
+::: mdapy.properties.electronic.DielectricResponse
+
+::: mdapy.properties.electronic.DielectricFunction
 
 ::: mdapy.properties.electronic.BaderResult
 

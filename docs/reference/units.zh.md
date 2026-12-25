@@ -81,6 +81,6 @@ stress_gpa = stress_ev_per_a3 * units.EV_PER_A3_TO_GPA  # 1.602 GPa
 | `MDAPY_GPU_AWARE_MPI` | 由 MDAPY 询问 Open MPI | MPI 库能直接发送显存中的数据时设为 `1`，不能时设为 `0`（[在多个进程上](../simulation/processes.md#sending-from-gpu-to-gpu)） |
 | `MDAPY_GPU_RAY_TRACING` | | 设为 `0` 时，在 Linux 和 Windows 上绘图不使用 GPU 的光线追踪单元（[渲染](../analysis/visualization/rendering.md#on-the-gpu)） |
 
-在 AMD GPU 上使用 `DFT(..., kernels="vendor")` 时，MDAPY 依次在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找 ROCm 的库。
+在 AMD GPU 上使用 `DFT(..., kernels="vendor")` 时，MDAPY 依次在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找 ROCm 的库。在 Windows 上使用 NVIDIA GPU 时，MDAPY 先在 `mdapy[cuda12-vendor]` 安装的包中查找，再在 `%CUDA_PATH%\bin` 中查找。`CUDA_PATH` 由 CUDA 工具包的安装程序设置。
 
-<!-- translated from e7cc1841e452 -->
+<!-- translated from bb5bb7b0ae2f -->

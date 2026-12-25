@@ -102,4 +102,6 @@ pseudopotentials. You can set them once as environment variables. MDAPY reads th
 | `MDAPY_GPU_RAY_TRACING` | | `0` draws pictures without the ray tracing units of the GPU, on Linux and Windows ([Rendering](../analysis/visualization/rendering.md#on-the-gpu)) |
 
 For `DFT(..., kernels="vendor")` on an AMD GPU, MDAPY looks for the libraries of ROCm in
-`LD_LIBRARY_PATH`, then in `$ROCM_PATH/lib` and in `/opt/rocm/lib`.
+`LD_LIBRARY_PATH`, then in `$ROCM_PATH/lib` and in `/opt/rocm/lib`. On an NVIDIA GPU under
+Windows, it looks in the packages of `mdapy[cuda12-vendor]` and then in `%CUDA_PATH%\bin`. The
+installer of the CUDA toolkit sets `CUDA_PATH`.

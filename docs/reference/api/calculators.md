@@ -6,6 +6,13 @@
 
 ::: mdapy.calculators.CalculatorResult
 
+::: mdapy.calculators.PROPERTIES
+    options:
+      show_attribute_values: false
+
+The quantities that a calculator can be asked for. A magnetic calculator also computes
+`"mforces"`, the forces on the magnetic moments.
+
 ::: mdapy.calculators.testing.check_calculator
 
 ## Native

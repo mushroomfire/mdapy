@@ -37,6 +37,8 @@ dislocation cores and time correlations. The documentation is now also in
   in place on a face of the box.
 - `Langevin` with `keep_momentum=True` for atoms of unequal masses, in small cells.
 - `build_crystal("graphite")` with two elements, such as boron nitride.
+- Bonds, angles and the like after `replicate` of a system without an `image` column in a tilted
+  box.
 - Analyses within a cutoff, such as `CoordinationNumber`, of a list that
   `NeighborList.within` made from a list of nearest neighbors.
 
@@ -568,6 +570,12 @@ dislocation cores and time correlations. The documentation is now also in
 - Fixed: `build_crystal("graphite", ...)` with two elements put one element in each layer. Both are
   now in every layer, as in boron nitride, with unlike atoms above each other. Graphite itself was
   and is right.
+- Fixed: `replicate` of a system with bonds or other terms and without an `image` column joined
+  other copies than the nearest where a term crosses the boundary of a tilted box, so that some
+  bonds of the copies were too long. Systems in straight boxes, and those with an `image`
+  column, were right.
+- Fixed: `primitive_cell`, and `orthogonal_cell` with `minimal=True`, kept the `energy` and the
+  `virial` of the whole crystal in the info of the smaller cell.
 - Fixed: `NeighborList.within` of a list of nearest neighbors returned a list with pairs
   missing where an atom has more neighbors within the cutoff than the list holds, and the
   analyses took it for a complete one. It now raises `InvalidParameter` beyond the smallest

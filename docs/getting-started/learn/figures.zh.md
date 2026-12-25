@@ -1,10 +1,10 @@
 # 3. 从数据到图表
 
-有些分析给出每个原子一个值，如上一课那样。另一些描述整个体系，结果是可以直接绘图的普通 NumPy 数组。本课展示热效应在铜的径向分布函数中是什么样子。
+上一课的分析给每个原子一个值。另一些分析描述整个体系，例如给出一条曲线。本课计算这样一条曲线，即铜的径向分布函数，所用的晶体中，原子像受热那样偏离原位，然后把它画出来。
 
-## 晶体和被扰动的晶体 { #a-crystal-and-a-shaken-crystal }
+## 晶体和扰动后的晶体 { #a-crystal-and-a-shaken-crystal }
 
-有限温度下原子在平衡位置附近运动，随机位移可以粗略地模拟这一点。记住 `with_columns` 也能替换已有的列，位置列也一样：
+在热的晶体中，原子在格点周围运动。随机位移可以粗略地表示这种情形。`with_columns` 可以像替换其他列那样替换位置：
 
 ```python
 import numpy as np
@@ -17,9 +17,9 @@ shaken = crystal.with_columns(
 )
 ```
 
-## 整个体系的结果 { #a-result-of-the-whole-system }
+## 整个体系的结果 { #a-result-for-the-whole-system }
 
-模式还是你熟悉的那样：先给参数，再 `compute`。这里没有要添加的列，因为所有原子只对应一条曲线：
+步骤与以前相同：先给出参数，然后 `compute`。这次没有要添加的列，因为结果是所有原子共同的一条曲线。`r` 是距离，`g` 是函数值：
 
 ```python
 from mdapy.analysis import RadialDistributionFunction
@@ -36,11 +36,11 @@ print(f"first peak at {hot.r[hot.g.argmax()]:.2f} Å")
 first peak at 2.58 Å
 ```
 
-第一个峰靠近 fcc 的最近邻距离 a/√2 = 2.556 Å。
+第一个峰接近 fcc 中最近邻的距离 a/√2 = 2.556 Å。
 
-## 绘图 { #a-figure }
+## 一张图 { #a-figure }
 
-`hot.r` 和 `hot.g` 是 NumPy 数组，因此任何绘图库都可以用。`mdapy.visualization.plot` 为期刊图表设置好 matplotlib，`plot.save` 写出文件：
+`hot.r` 和 `hot.g` 是 NumPy 数组，所以可以用任何绘图库画出它们。`mdapy.visualization.plot` 把 matplotlib 设置成适合期刊插图的样子。`plot.figure("single")` 创建一张期刊单栏宽的图，`plot.save` 保存它：
 
 ```python
 from mdapy.visualization import plot
@@ -54,13 +54,13 @@ with plot.style():
     plot.save(fig, "images/rdf", formats=("png",))
 ```
 
-![被扰动铜晶体的径向分布函数](images/rdf.png)
+![扰动后的铜的径向分布函数](images/rdf.png)
 
-*峰位于 fcc 格点间距处，并因位移而展宽。*
+*扰动后的晶体的径向分布函数。峰位于 fcc 格点之间的距离处，位移使它们变宽。*
 
-## 现成的绘图函数 { #the-ready-made-plots }
+## 现成的绘图函数 { #ready-made-plots }
 
-常见结果有专用的绘图函数，坐标轴标签已经设好。一张图可以有多个子图：
+常见的结果各有一个函数，可以画出带坐标轴标签的图。一张图也可以有几个子图：
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -78,11 +78,11 @@ with plot.style():
 
 ![径向分布函数和各结构的原子数](images/panels.png)
 
-*a：被扰动晶体的 g(r)。b：按结构分类的原子数。*
+*a：扰动后的晶体的径向分布函数。b：其中每种结构的原子数。*
 
-## 原子的数值 { #values-of-the-atoms }
+## 一列的分布 { #the-distribution-of-a-column }
 
-`Histogram` 给出某一列的分布。这里是每个原子偏离其格点的距离，由两个体系的数组计算得到：
+`Histogram` 统计某一列的值落在每个区间中的原子有多少。下面的例子由两个体系的位置算出每个原子移动了多远，并画出它的分布：
 
 ```python
 from mdapy.analysis import Histogram
@@ -102,12 +102,12 @@ with plot.style():
 
 ![原子移动的距离](images/moved.png)
 
-*三维高斯步长的长度分布。*
+*原子数对移动距离的曲线。这是三维随机位移的长度分布，位移的各分量服从高斯分布。*
 
 ## 动手试试 { #try-it }
 
-1. 把晶体扰动 0.3 Å，在同一张图中画出两条曲线。第一个峰的高度有什么变化？
-2. 用 `np.savetxt("rdf.txt", np.c_[hot.r, hot.g])` 把曲线保存为文本文件。
+1. 把晶体扰动 0.3 Å，并把两条曲线画在一张图中。第一个峰的高度怎样变化？
+2. 用 `np.savetxt("rdf.txt", np.c_[hot.r, hot.g])` 把曲线保存到文本文件。
 
 ??? note "参考答案"
 
@@ -124,8 +124,8 @@ with plot.style():
         plot.save(fig, "images/two", formats=("png",))
     ```
 
-    峰高降到大约一半，峰宽增加到约两倍：它的面积（即近邻数）保持不变。
+    第一个峰的高度降到大约一半，峰变宽，并与第二个峰连在一起。峰中的近邻数保持不变。
 
-下一课：[你自己的文件](your-files.md)。[用 MDAPY 绘制图表](../../examples/plotting.md)展示如何改变文字、线条的大小和颜色。另见[绘图](../../analysis/visualization/plots.md)、[径向分布函数](../../analysis/rdf.md)和[直方图](../../analysis/histogram.md)。
+下一课：[你自己的文件](your-files.md)。[用 MDAPY 绘制图表](../../examples/plotting.md)说明怎样修改文字的大小、线条和颜色。另见[绘图](../../analysis/visualization/plots.md)、[径向分布函数](../../analysis/rdf.md)和[直方图](../../analysis/histogram.md)。
 
-<!-- translated from 9bc8d7a0eda8 -->
+<!-- translated from adeafdea35da -->

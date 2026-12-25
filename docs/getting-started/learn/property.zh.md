@@ -1,10 +1,10 @@
 # 6. 材料的一个性质
 
-第 5 课用两个能量手动算出了空位的能量。大多数材料性质需要多得多的计算（应变的盒子或位移的原子，每个都要弛豫）；MDAPY 用一次调用完成，它是以晶体和计算器为参数的函数。本课用第 5 课的势函数计算铜的弹性常数和声子，在笔记本电脑上只需几秒。
+在第 5 课中，你由两个能量自己算出了空位的能量。大多数性质需要多得多的计算，例如用应变后的盒子或移动后的原子。MDAPY 用一个函数完成所有这些计算，它接受晶体和计算器。本课用第 5 课的势函数计算铜的弹性常数和声子，在笔记本电脑上只需几秒。
 
 ## 弛豫晶体 { #relax-the-crystal }
 
-性质属于静止状态的晶体：原子上没有力，盒子没有应力。设置 `cell="full"` 的 `minimize` 同时弛豫两者：
+从弛豫后的晶体出发，这时原子不受力，盒子没有应力。使用 `cell="full"` 的 `minimize` 使两者都弛豫：
 
 ```python
 from mdapy.build import build_crystal
@@ -23,7 +23,7 @@ lattice parameter 3.6150 Å
 
 ## 弹性常数 { #elastic-constants }
 
-`elastic_constants` 以每种不同的方式让盒子发生微小应变，弛豫其中的原子并读取应力。弹性常数是一个 6 × 6 矩阵，顺序为 xx、yy、zz、yz、xz、xy；立方晶体有三个独立常数：
+`elastic_constants` 使盒子以每种独立的方式发生微小应变，弛豫原子并计算应力。结果是一个 6 × 6 的矩阵，顺序为 xx、yy、zz、yz、xz、xy。立方晶体只有三个独立的常数：
 
 ```python
 from mdapy.properties.elastic import elastic_constants
@@ -39,11 +39,11 @@ C11 168.6, C12 121.6, C44 75.4 GPa
 bulk modulus 137.3 GPa
 ```
 
-铜在室温下的实测值为 168、121 和 75 GPa，也就是该势函数的拟合目标值。同一结果还给出沿任意方向的模量：见[弹性常数](../../properties/elastic-constants.md)。
+铜在室温下的测量值为 168、121 和 75 GPa，这个势函数就是对它们拟合的。同一个结果还包含沿任意方向的模量，见[弹性常数](../../properties/elastic-constants.md)。
 
 ## 声子 { #phonons }
 
-`phonons` 让超胞中的每个原子发生微小位移并读取力，得到力常数，由它可得任意波矢处的振动。把单原子的原胞交给它最省计算：
+声子是晶体的振动。`phonons` 使超胞中一个晶胞的原子发生微小的位移，并计算力。由此得到力常数，再由力常数得到任意波矢处的振动。用原胞计算最快，这里的原胞只有一个原子：
 
 ```python
 from mdapy.properties.phonons import phonons, primitive_cell
@@ -69,11 +69,13 @@ highest frequency 8.39 THz
 
 ![铜的声子](images/copper-phonons.png)
 
-*每个波矢有三支，两支横向、一支纵向，它们在 Γ 点汇合，此时晶体整体运动。中子散射测得 X 点横向支为 5.1 THz，纵向支的最高点约为 7.3 THz：由能量和弹性常数拟合出的势函数准确给出了前者，但纵向支偏高约 15 %。*
+*左：沿特殊波矢之间的连线，声子的频率。右：它们的态密度。共有三支，两支横向，一支纵向，它们在 Γ 处相交，那里晶体作整体运动。*
+
+中子散射测得 X 处横向支为 5.1 THz，纵向支的最高点约为 7.3 THz。这个势函数是对能量和弹性常数拟合的，没有对声子拟合。它正确地给出第一个值，但纵向支约高 15 %。
 
 ## 振动中的热 { #heat-in-the-vibrations }
 
-声子给出晶体的热容，并且是量子力学意义上的：只有当能量量子 hν 远小于 k<sub>B</sub> T 时，每个模式才承载完整的 k<sub>B</sub> T：
+`thermal` 由声子计算晶体在每个温度下的热容。在经典物理中，它总是每个原子 3 k<sub>B</sub>。在量子力学中，只有当 hν 远小于 k<sub>B</sub> T 时，频率为 ν 的振动才有完整的贡献：
 
 ```python
 import numpy as np
@@ -87,16 +89,16 @@ print(np.round(thermal.heat_capacity / classical, 3))
 [0.241 0.612 0.939 0.984]
 ```
 
-这是 50、100、300 和 600 K 时热容与每原子经典值 3 k<sub>B</sub> 之比：室温下铜接近经典极限；50 K 时大部分模式被冻结。
+这些是 50、100、300 和 600 K 时的热容除以经典值的结果。在室温下，铜接近经典情形。在 50 K 时，它的大部分振动被冻结。
 
 ## 任意计算器 { #any-calculator }
 
-这些调用接受任意计算器：可以用 [NEP](../../simulation/potentials/nep.md) 模型、[DFT](../../dft/index.md) 或 LAMMPS 代替 `potential`。[性质](../../properties/index.md)列出全部性质计算，从缺陷能量到熔点，以及在有限温度下运行分子动力学的那些。
+这些函数可以用任意计算器代替 `potential`，例如 [MIRAP](../../simulation/potentials/mirap.md) 或 [NEP](../../simulation/potentials/nep.md) 模型、[DFT](../../dft/index.md) 或 LAMMPS。[性质](../../properties/index.md)列出所有这些函数，从缺陷能量到熔点，并说明哪些要运行分子动力学。
 
 ## 动手试试 { #try-it }
 
-1. 用 `relax=False` 计算弹性常数，即原子保持在应变把它们放到的位置。为什么铜的结果不变？
-2. 用 `EAM.zhou(["Al"])` 和晶格参数 4.05 Å 计算铝的声子。它比铜软吗？
+1. 用 `relax=False` 计算弹性常数。这时原子留在应变把它们带到的位置。为什么铜的弹性常数不变？
+2. 用 `EAM.zhou(["Al"])` 和晶格常数 4.05 Å 计算铝的弹性常数和声子。它比铜软吗？
 
 ??? note "参考答案"
 
@@ -119,8 +121,8 @@ print(np.round(thermal.heat_capacity / classical, 3))
     highest frequency 9.09 THz
     ```
 
-    铝更软，正如它的弹性常数所示，但它的振动比铜的 8.39 THz 更快：频率按刚度与质量之比的平方根增长，而一个铝原子重 27 u，铜原子重 63.5 u。
+    从弹性常数看，铝更软，但它的最高频率却高于铜的 8.39 THz。频率与刚度除以质量的平方根成正比，而一个铝原子的质量只有 27 u，铜原子为 63.5 u。
 
 下一课：[纳米颗粒的熔化](trajectories.md)。另见[弹性常数](../../properties/elastic-constants.md)、[声子](../../properties/phonons.md)和[性质](../../properties/index.md)。
 
-<!-- translated from 58100fda76de -->
+<!-- translated from 98aba5028f14 -->

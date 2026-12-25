@@ -66,9 +66,9 @@ crystal, or its primitive cell with `minimal`.
   to each other, as for [`replicate`](transform.md#replicate).
 - **Topology.** Each bond, angle, dihedral and improper joins atoms that lie next to each
   other. Without an `image` column, each atom of a term is taken at the periodic image
-  nearest to its first atom. The primitive cell of `minimal` cannot hold terms that join atoms of
-  different primitive cells, and the function then raises an error. Without `minimal` they
-  are kept.
+  nearest to its first atom. The primitive cell of `minimal` cannot hold terms that join
+  atoms of different primitive cells, and the function then raises an error. Without
+  `minimal` they are kept.
 - **Global values.** `info` is kept, except for `energy`, `virial` and `entropy_term`,
   which describe the original system as a whole.
 

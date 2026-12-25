@@ -53,8 +53,9 @@ was fitted to them. The same result also contains the moduli along any direction
 ## Phonons
 
 Phonons are the vibrations of the crystal. `phonons` displaces the atoms of one cell in a
-supercell a little and computes the forces. From these force constants follow the vibrations at any
-wave vector. The computation is fastest with the primitive cell, which has one atom here:
+supercell a little and computes the forces. From these force constants follow the
+vibrations at any wave vector. The computation is fastest with the primitive cell, which
+has one atom here:
 
 ```python
 from mdapy.properties.phonons import phonons, primitive_cell

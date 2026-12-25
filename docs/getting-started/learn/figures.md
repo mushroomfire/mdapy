@@ -94,8 +94,9 @@ each structure.*
 
 ## The distribution of a column
 
-`Histogram` counts how many atoms have a value of a column in each interval. This example computes how far
-each atom was moved, from the positions of the two systems, and draws the distribution:
+`Histogram` counts how many atoms have a value of a column in each interval. This example
+computes how far each atom was moved, from the positions of the two systems, and draws the
+distribution:
 
 ```python
 from mdapy.analysis import Histogram

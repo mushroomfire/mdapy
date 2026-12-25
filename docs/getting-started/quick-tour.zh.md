@@ -1,10 +1,10 @@
 # 快速导览
 
-本页构建一个小的铜晶体，写出并读入它，查找近邻，用势函数计算能量，弛豫它，用它运行分子动力学，并绘制一个多晶。每个代码块按顺序原样运行即可。如果想一步一步地学习，请从[教程](learn/table.md)开始。
+本页用一小块铜晶体展示 MDAPY 的主要部分：先搭建它，计算它的能量，弛豫它，加热它，最后画一个多晶。每段代码都使用前面各段的变量，所以请按顺序运行，例如在 notebook 中。除了使用 DFT 的那一段需要 GPU，其他各段都在 CPU 上运行。如果你更想一步一步地学，请从[教程](learn/table.md)开始。
 
 ## 原子体系 { #a-system }
 
-`System` 包含原子（一张按列组织的表）和模拟盒子。
+MDAPY 中的一切都围绕 `System` 进行。它包含模拟盒子和一张原子表，每个原子一行，每个量一列：
 
 ```python
 import numpy as np
@@ -20,6 +20,8 @@ len(system), system.box.volume  # 108 个原子，Å^3
 
 ## 文件 { #files }
 
+`write` 保存体系，`read` 再把它读入。格式由文件名决定：
+
 ```python
 from mdapy.io import read, write
 
@@ -28,9 +30,11 @@ back = read("copper.xyz")
 np.abs(back["positions"] - system["positions"]).max()  # 0.0
 ```
 
-参见[读写文件](../structures/io.md)；整条轨迹见[轨迹](../structures/trajectory.md)。
+参见[读写文件](../structures/io.md)；有很多帧的文件见[轨迹](../structures/trajectory.md)。
 
 ## 近邻 { #neighbors }
+
+近邻列表包含距离小于截断半径的所有原子对，这里的截断半径是 3 Å。大多数分析会自己创建近邻列表，你也可以直接使用它：
 
 ```python
 nl = mp.NeighborList.build(system, 3.0)
@@ -41,6 +45,8 @@ nl.distances.min()  # a / sqrt(2)
 参见[近邻列表](../structures/neighbor.md)。
 
 ## 能量和力 { #energy-and-forces }
+
+计算器计算体系的能量和原子受到的力。这里用的是 MDAPY 自带的铜的嵌入原子势：
 
 ```python
 from mdapy.calculators import EAM
@@ -55,7 +61,7 @@ result.stress  # (3, 3) GPa
 
 ## 弛豫 { #relaxation }
 
-先让原子随机偏移，然后让位置和盒子弛豫到最近的能量极小值。
+`minimize` 把原子移到最近的能量极小值处。为了让它有事可做，先让原子随机偏离原位。使用 `cell="full"` 时，盒子也一起弛豫：
 
 ```python
 from mdapy.simulation import minimize
@@ -73,7 +79,7 @@ write("relaxed.xyz", relaxed.system)  # 包含力、能量和应力
 
 ## 一个性质 { #a-property }
 
-性质计算接受一个结构和一个计算器，每项一次调用。铜的弹性常数：
+大多数性质都是一个函数，它接受结构和计算器。下面是铜的弹性常数：
 
 ```python
 from mdapy.properties.elastic import elastic_constants
@@ -87,7 +93,7 @@ constants.bulk_modulus()  # GPa
 
 ## 分子动力学 { #molecular-dynamics }
 
-MDAPY 自带的引擎把弛豫后的晶体在零压下加热到 300 K；使用 `EAM.zhou(["Cu"], device="cuda")`，同样的运行就在 NVIDIA GPU 上进行。
+接下来，MDAPY 自己的引擎把弛豫后的晶体在零压下加热到 300 K。如果装有 [MDAPY 的 GPU 部分](installation.md#on-a-gpu)，并用 `EAM.zhou(["Cu"], device="cuda")` 创建势函数，同一个脚本就在 GPU 上运行：
 
 ```python
 from mdapy.simulation import MolecularDynamics
@@ -103,7 +109,7 @@ with MolecularDynamics(relaxed.system, potential, timestep=0.002) as md:
 
 ## 电子 { #electrons }
 
-在 GPU 上，平面波 DFT 从电子出发计算同一种晶体，这里用它的原胞；作为计算器，它可以用在上面势函数能用的任何地方。
+平面波 DFT 从电子出发计算同一种晶体。它与上面的势函数一样是计算器，所以也可以交给 `minimize` 或 `elastic_constants`。这一段需要其他各段不需要的两样东西：[MDAPY 的 GPU 部分](installation.md#on-a-gpu)，以及铜的赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹中。[第一个计算](../dft/first.md)说明从哪里得到它。为了节省时间，先把晶体缩小为它的原胞：
 
 <!-- skip-test -->
 ```python
@@ -117,11 +123,9 @@ dft.compute(cell, ("energy", "forces", "virial")).energy  # eV
 bands = electronic_structure(cell, dft).band_structure("fcc")
 ```
 
-参见[第一个计算](../dft/first.md)。
-
 ## 分析与图片 { #analysis-and-pictures }
 
-构建一个多晶，用共近邻分析找出它的晶界，再用光线追踪器绘制：
+最后一段搭建一个多晶，用共近邻分析找出它的晶界，再用光线追踪画出它。图片放在 `images` 文件夹中，所以请先在运行 Python 的地方创建这个文件夹（`mkdir images`）：
 
 ```python
 from mdapy.build import build_polycrystal
@@ -146,17 +150,17 @@ render(
 
 ![切成两半的多晶](images/quick-tour.png)
 
-*由六个晶粒组成的铜，切去一半：fcc 原子为蓝色，晶界为白色。*
+*六个铜晶粒，切去一半。fcc 结构的原子为蓝色，晶界的原子为白色。*
 
 参见[构建结构](../structures/build/polycrystals.md)、[共近邻分析](../analysis/cna.md)和[渲染](../analysis/visualization/rendering.md)。
 
-## 下一步 { #where-next }
+## 接下来 { #where-next }
 
-- **循序渐进地学习：** 八课[教程](learn/table.md)，从第一个晶体到受载的晶体。
-- **分析你的轨迹**（来自 LAMMPS、VASP 或其他程序）：[分析](../analysis/index.md)。
-- **运行模拟**（加载、冲击或级联碰撞）：[模拟](../simulation/index.md)。
-- **计算材料性质**：[性质](../properties/index.md)。
+- **一步一步地学：** 八课[教程](learn/table.md)，从第一个晶体到受力的晶体。
 - **在 GPU 上计算电子**：[密度泛函理论](../dft/index.md)。
-- **构建机器学习势的训练集**：[MLIP](../mlip/index.md)。
+- **构建训练集**，并训练机器学习势：[MLIP](../mlip/index.md)。
+- **运行模拟**，包括加载、冲击和级联碰撞：[模拟](../simulation/index.md)。
+- **计算材料的性质**：[性质](../properties/index.md)。
+- **分析你的轨迹**，它们可以来自 LAMMPS、VASP 或其他程序：[分析](../analysis/index.md)。
 
-<!-- translated from e8e4c8546cc1 -->
+<!-- translated from cd402ab8489a -->

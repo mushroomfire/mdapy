@@ -192,4 +192,4 @@ $$
 - [Voronoi 分析](voronoi.md)测量单个原子周围的空的空间。
 - [团簇分析](clusters.md)找出成群的原子。
 
-<!-- translated from 8c5e86aa4adc -->
+<!-- translated from fc1aa50eebf3 -->

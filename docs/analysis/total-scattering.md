@@ -28,7 +28,7 @@ from mdapy.visualization import plot
 
 # a B2 crystal of Cu and Zr, melted at 2000 K, then ten frames of the liquid
 cubic = build_crystal("bcc", 3.26, elements="Cu", repeat=(8, 8, 8))
-zr = np.arange(len(cubic)) % 2 == 1  # the atoms at the centres of the cubes
+zr = np.arange(len(cubic)) % 2 == 1  # the atoms at the centers of the cubes
 crystal = cubic.with_columns(element=np.where(zr, "Zr", "Cu").tolist())
 with MolecularDynamics(crystal, EAM.zhou(["Cu", "Zr"]), timestep=0.002) as md:
     md.velocities(4000, seed=1)

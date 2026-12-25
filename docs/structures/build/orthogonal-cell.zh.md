@@ -67,4 +67,4 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 - [周期复制与镜像](transform.md)沿盒子自己的矢量重复盒子。
 - atomsk 也有同样的 [orthogonal cell](https://atomsk.univ-lille.fr/doc/en/option_orthocell.html)。
 
-<!-- translated from cae7febdd55e -->
+<!-- translated from 1a03160133cd -->

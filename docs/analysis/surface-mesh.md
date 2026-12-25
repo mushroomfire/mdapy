@@ -107,7 +107,8 @@ position. Along a direction that is not periodic, the space outside the box is e
 
 **The radius of the probe.** A small probe fits into small gaps. If it is smaller than the
 largest gaps between the atoms of a perfect crystal, these count as empty. In fcc, bcc,
-hcp and diamond, a radius larger than the distance between neighbors is always enough. If it is as large as a void, the void is filled.
+hcp and diamond, a radius larger than the distance between neighbors is always enough. If
+it is as large as a void, the void is filled.
 
 **Smoothing.** The volumes and areas of the regions do not depend on the smoothing. The
 area of the mesh does.

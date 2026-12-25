@@ -30,7 +30,7 @@ namespace mdapy::monte_carlo {
 //
 // The ZBL repulsion is that of the pairs of a and b, and needs nothing kept.
 // The composition of the model's experts is that of all the atoms, which
-// swaps keep.
+// swaps keep; a move of one atom needs a model without them.
 //
 // Most of the time goes into the nets, about two thirds for a small model and
 // more for a large one, in blocks of kMirapLanes atoms. One swap has some twenty
@@ -42,8 +42,8 @@ public:
                const double* matrix, const std::int64_t* offsets, const index_t* neighbors,
                const std::int8_t* shifts);
     double refresh(const std::int32_t* species, const Control& control) override;
-    void changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
-                 Trial* trials) override;
+    void changes(const std::int32_t* species, const Move* moves, std::int64_t count,
+                 Trial* trials, bool apart) override;
     void accept(const Trial& trial) override;
     std::int64_t grain() const override { return 0; }
 
@@ -59,18 +59,18 @@ private:
                static_cast<std::size_t>(neighbor);
     }
     double repulsion(int center, int neighbor, double r) const;
-    void load(const std::int32_t* species, std::int64_t i, std::int64_t a, std::int64_t b,
-              Work& work) const;
+    void load(const std::int32_t* species, std::int64_t i, const Move& move, Work& work) const;
     void functions(const std::vector<double>& cutoffs, int element, Center center,
                    const std::vector<calculators::MirapGroup>& groups, int count, Work& work,
                    calculators::MirapRadial& out) const;
     void terms(int element, Center center, const Terms* alike, Work& work, Terms& out) const;
-    void add_row(const std::int32_t* species, std::int64_t i, std::int64_t a, std::int64_t b,
-                 double* own, Work& work, double* repulsion);
-    void add_around(const std::int32_t* species, int from, int to, std::int64_t a, std::int64_t b,
-                    Work& work);
-    void gather(const std::int32_t* species, std::int64_t a, std::int64_t b, Trial& trial);
-    void evaluate_block(const std::int32_t* species, Trial& trial, std::int64_t block) const;
+    void add_row(const std::int32_t* species, std::int64_t i, const Move& move, double* own,
+                 Work& work, double* repulsion, std::int32_t* slot);
+    void add_around(const std::int32_t* species, int from, int to, const Move& move, Work& work,
+                    std::int32_t* slot);
+    void gather(const std::int32_t* species, const Move& move, Trial& trial, std::int32_t* slot);
+    void evaluate_block(const std::int32_t* species, const Move& move, Trial& trial,
+                        std::int64_t block) const;
     void evaluate(int count, const int* elements, double* const* kept,
                   const double* const* before, Work& work) const;
 

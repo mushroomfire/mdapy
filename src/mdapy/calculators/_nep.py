@@ -17,8 +17,11 @@ from mdapy.calculators._base import (
     Calculator,
     CalculatorResult,
     _element_indices,
+    _exchanged,
+    _indices_of,
     _Part,
     _reversed_part,
+    _single_changes,
 )
 from mdapy.core._frames import Frames
 from mdapy.core.system import System
@@ -336,6 +339,19 @@ class NEP(Calculator):
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the potential, (N,) int32."""
         return _element_indices(system, self.elements, "NEP")
+
+    def _element_changes(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        elements: tuple[str, str],
+        atoms: np.ndarray,
+    ) -> np.ndarray:
+        """The changes of the energy by virtual changes of element, as of EAM."""
+        species = self._species(system)
+        pair = _indices_of(elements, self.elements)
+        to = _exchanged(species, pair, atoms)
+        return _single_changes(self.__model, system, species, neighbors, atoms, to)
 
     def _swap_chain(
         self,

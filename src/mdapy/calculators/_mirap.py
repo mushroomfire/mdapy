@@ -28,6 +28,9 @@ from mdapy.calculators._base import (
     Calculator,
     CalculatorResult,
     _element_indices,
+    _exchanged,
+    _indices_of,
+    _single_changes,
 )
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
@@ -151,18 +154,20 @@ class MIRAP(Calculator):
             # built for the elements and the composition of the first system
             self.__gpu = _gpu.OnDevice(None, self.cutoff)
 
-    def __prepared(self, system: System) -> tuple[np.ndarray, Any]:
+    def __prepared(
+        self, system: System, also: tuple[int, ...] = ()
+    ) -> tuple[np.ndarray, Any]:
         """The species of the atoms in the model of their elements alone, in
         the order of the file, (N,) int32, and that model, its experts
         merged for the composition of the system, or of the whole system
-        that it is a part of."""
+        that it is a part of. also: more elements that the model shall have."""
         indices = _element_indices(system, self.elements, "MIRAP")
         counts = (
             np.bincount(indices, minlength=len(self.elements))
             if self.__whole is None
             else self.__whole
         )
-        present = np.flatnonzero(counts)
+        present = np.union1d(np.flatnonzero(counts), also).astype(np.int64)
         if len(present) in (0, len(self.elements)):
             present = np.arange(len(self.elements))
         keep = () if len(present) == len(self.elements) else tuple(present.tolist())
@@ -251,6 +256,37 @@ class MIRAP(Calculator):
         if self.__full.messages:
             return "swaps need a MIRAP model without message layers"
         return None
+
+    @property
+    def _no_element_changes(self) -> str | None:
+        """Why virtual changes of element do not take this model, or None."""
+        if self.magnetic:
+            return "virtual changes of element do not take a magnetic MIRAP model"
+        if self.__full.messages:
+            return (
+                "virtual changes of element need a MIRAP model without message layers"
+            )
+        if self.__experts:
+            return (
+                "virtual changes of element do not take a MIRAP model with experts, "
+                "whose energy depends on the composition of the whole system: train "
+                "one with mole_experts = false"
+            )
+        return None
+
+    def _element_changes(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        elements: tuple[str, str],
+        atoms: np.ndarray,
+    ) -> np.ndarray:
+        """The changes of the energy by virtual changes of element, as of EAM."""
+        pair = _indices_of(elements, self.elements)
+        species, model = self.__prepared(system, pair)
+        kept = np.union1d(_element_indices(system, self.elements, "MIRAP"), pair)
+        to = _exchanged(species, tuple(np.searchsorted(kept, pair)), atoms)
+        return _single_changes(model, system, species, neighbors, atoms, to)
 
     def _swap_chain(
         self,

@@ -1,8 +1,8 @@
 # 自旋结构因子 { #spin-structure-factor }
 
-`SpinStructureFactor` 给出轨迹中的磁矩在盒子各波矢处如何运动：磁矩的动态结构因子 S(q, ν)，即中子测量的量。它的谱线是运行温度下的自旋波（磁振子）及其宽度。它接收[自旋-晶格动力学](../simulation/spin-lattice.md)的帧，或任何把磁矩写为矢量的程序的帧。
+中子也会被晶体的磁矩散射。磁矩的动态结构因子 S(q, ν) 说明它们在波矢 q 和频率 ν 处怎样涨落。它的谱线是模拟温度下的自旋波（即磁振子），并带有线宽。这个分析由带磁矩的轨迹计算它，例如[自旋-晶格 MD](../simulation/spin-lattice.md) 的轨迹，或其他把磁矩写成矢量的程序的轨迹。
 
-一个铁磁体和一个反铁磁体（同一晶体，最近邻交换作用反号），温度 20 K。这里原子固定不动；运动的原子不需要别的处理：
+在 MDAPY 中它是 `SpinStructureFactor` 类。下面的例子比较 20 K 下的铁磁体和反铁磁体。两者是同样的晶体，只有最近邻之间交换作用的符号不同。这里原子固定不动。对于运动的原子，用法相同：
 
 ```python
 import numpy as np
@@ -37,7 +37,7 @@ for name, first in (("ferromagnet", 0.002), ("antiferromagnet", -0.002)):
 results["ferromagnet"].transverse  # （波矢, 频率），单位 μB²/THz
 ```
 
-同一交换作用下线性自旋波理论的谱线：
+下面的代码画出这些谱，以及对同样的交换作用由线性自旋波理论得到的线：
 
 ```python
 from mdapy.visualization import plot
@@ -62,9 +62,9 @@ with plot.style():
     plot.save(fig, "images/spin-structure-factor", formats=("png",))
 ```
 
-![铁磁体和反铁磁体磁矩沿布里渊区路径的横向动态结构因子图，以及线性自旋波理论的能量](images/spin-structure-factor.png)
+![铁磁体和反铁磁体的磁矩的横向动态结构因子沿布里渊区路径的分布图，以及线性自旋波理论的能量](images/spin-structure-factor.png)
 
-*20 K 下铁磁体 (a) 和反铁磁体 (b) 的自旋波，盒子各波矢处线性理论的能量画为点。每一列是这些波矢之一，向两侧各延伸到与相邻波矢的中点。(b) 中 H 处的亮斑是反铁磁体的有序，其轴已略偏离 z。*
+*20 K 下铁磁体（a）和反铁磁体（b）的自旋波。点是线性理论在盒子的每个波矢处的能量。每一列是其中一个波矢，宽度达到与相邻波矢的中间。（b）中 H 处的亮斑来自反铁磁体的磁有序，它的轴已稍微偏离 z。*
 
 ## 参数 { #parameters }
 
@@ -72,71 +72,69 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `waves` | `WaveVectors` | | | 盒子的[波矢](dynamic-structure-factor.md#wave-vectors)：在路径上、按长度分的球壳中或直接给定；q = 0 处是整体的磁矩 |
-| `resolution` | float64 | `0.2` | THz | 使谱展宽的高斯的半高全宽；间隔最大到 1.5 / `resolution`。1 THz 为 4.136 meV |
-| `axis` | (3,) float64 | 平均磁矩 | | 纵向部分的方向，长度任意。反铁磁体没有平均磁矩，需要给出 |
+| `waves` | `WaveVectors` | | | 盒子的[波矢](dynamic-structure-factor.md#wave-vectors)：沿一条路径、按长度划分的区间，或由你给出；q = 0 是总磁矩 |
+| `resolution` | float64 | `0.2` | THz | 展宽谱的高斯分布的半高全宽；关联函数计算到间隔 1.5 / `resolution`。1 THz 是 4.136 meV |
+| `axis` | (3,) float64 | 平均磁矩 | | 纵向部分的方向，是任意长度的矢量。反铁磁体没有平均磁矩，所以要给出这个轴 |
 
-`compute(*runs, interval=None, progress=None, cancel=None)` 像 [`VelocityAutocorrelation`](velocity-autocorrelation.md#parameters) 那样接收一段或多段运行的帧。每一帧有 `magmoms`（(N, 3) float64，单位 μ<sub>B</sub>）和 `waves` 的盒子，盒子保持不变。
+`compute(*runs, interval=None, progress=None, cancel=None)` 接受一次或多次模拟的各帧，与 [`VelocityAutocorrelation`](velocity-autocorrelation.md#parameters) 相同。每一帧都需要有 `magmoms`，即 (N, 3) float64，单位为 μ<sub>B</sub>。盒子必须是 `waves` 的盒子，并且不能变化。
 
-- **系综。** 磁矩热浴使磁矩受阻尼：Gilbert 阻尼为 α 时，频率 ν 处铁磁体的谱线宽 2αν。用 [`SpinLangevin`](../simulation/spin-lattice.md) 达到温度，然后像上面那样不带它记录。绝不要用 `precession=False` 记录：这样的磁矩并不像实际那样随时间运动。
-- **帧间时间。** 最短周期内至少四帧：最高 100 meV 时取 0.01 ps。铁的交换场产生数百 meV 的波，需要 0.002 ps。
-- **多次运行。** 低温下自旋波保持起始时的能量，和[振动](velocity-autocorrelation.md#parameters)一样：一次运行给出位置正确的谱线，多次用不同种子的运行才给出它们的高度。
-- **方向。** 热浴使小磁体的整体磁矩缓慢转动。要做平均的各次运行必须共用同一个轴：`SpinHamiltonian` 中的易轴或外场可将它固定。
+- **系综。** 磁矩的热浴会使磁矩的运动衰减。Gilbert 阻尼为 α 时，铁磁体在频率 ν 处的谱线宽度为 2αν。请像例子中那样，先用 [`SpinLangevin`](../simulation/spin-lattice.md) 达到温度，再去掉它进行记录。记录时绝不要使用 `precession=False`，因为那样磁矩就不按它们真实的方式随时间运动。
+- **相邻两帧的时间间隔。** 在最短的周期内至少保存四帧，对于不超过 100 meV 的能量，即每 0.01 ps 一帧。铁的交换场会产生几百 meV 的波，需要每 0.002 ps 一帧。
+- **多次模拟。** 在低温下，自旋波保持它开始时的能量，与[振动](velocity-autocorrelation.md#how-to-run)一样。一次模拟就能得到正确的谱线频率，但要得到可靠的高度，需要几次随机种子不同的模拟。
+- **方向。** 热浴会使小磁体的总磁矩缓慢转动。取平均的各次模拟必须有相同的轴。`SpinHamiltonian` 中的易轴或磁场可以使它固定。
 
 ## 结果 { #results }
 
-返回 `SpinStructureFactorResult`，对 Q 组波矢和 L + 1 个间隔及频率：
+`compute` 返回 `SpinStructureFactorResult`，这里设有 Q 组波矢，以及 L + 1 个间隔和频率：
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `waves` | `WaveVectors` | | 波矢 |
-| `times` | (L + 1,) float64 | ps | 间隔 |
-| `frequencies`, `energies` | (L + 1,) float64 | THz, meV | ν（不是 2πν）和 hν |
-| `transverse` | (Q, L + 1) float64 or None | μ<sub>B</sub>²/THz | 垂直于轴的 S(q, ν)，按两个方向中每个方向计：即自旋波 |
-| `longitudinal` | (Q, L + 1) float64 or None | μ<sub>B</sub>²/THz | 沿轴的那部分；在 q = 0 和磁有序波矢处，它以 ν = 0 处的谱线形式包含有序磁矩 |
-| `total` | (Q, L + 1) float64 | μ<sub>B</sub>²/THz | 三个方向合在一起 |
-| `total_error`, `longitudinal_error`, `transverse_error` | (Q, L + 1) float64 or None | μ<sub>B</sub>²/THz | 标准误差，同[速度](velocity-autocorrelation.md#results)的做法，在 ν = 0 处偏小 |
-| `tensor` | (Q, L + 1, 3, 3) float64 | μ<sub>B</sub>²/THz | 每两个分量 x、y、z 的 S |
-| `tensor_f` | (Q, L + 1, 3, 3) float64 | μ<sub>B</sub>² | 时间域关联，不展宽；`tensor_f[:, 0]` 是静态的 |
-| `axis` | (3,) float64 or None | | 纵向部分的单位矢量。未给出且平均磁矩低于磁矩大小的十分之一时为 None，横向和纵向两部分也随之为 None |
-| `magnetization`, `mean_moment` | (3,) float64, float64 | μ<sub>B</sub> | 作为矢量的平均磁矩，以及平均大小 |
-| `num_frames`, `num_blocks` | int32 | | 读取的帧数，以及计算误差所用的分块数 |
+| `times` | (L + 1,) float64 | ps | 各个间隔 |
+| `frequencies`、`energies` | (L + 1,) float64 | THz、meV | 频率 ν（不是 2πν）和能量 hν |
+| `transverse` | (Q, L + 1) float64 或 None | μ<sub>B</sub>²/THz | 垂直于轴的 S(q, ν)，取两个方向之一；它显示自旋波 |
+| `longitudinal` | (Q, L + 1) float64 或 None | μ<sub>B</sub>²/THz | 沿轴的 S(q, ν)；在 q = 0 和磁有序的波矢处，有序的磁矩表现为 ν = 0 处的谱线 |
+| `total` | (Q, L + 1) float64 | μ<sub>B</sub>²/THz | 三个方向之和 |
+| `total_error`、`longitudinal_error`、`transverse_error` | (Q, L + 1) float64 或 None | μ<sub>B</sub>²/THz | 标准误差，计算方法与[速度](velocity-autocorrelation.md#results)相同，在 ν = 0 处偏小 |
+| `tensor` | (Q, L + 1, 3, 3) float64 | μ<sub>B</sub>²/THz | x、y 和 z 每两个分量的 S(q, ν) |
+| `tensor_f` | (Q, L + 1, 3, 3) float64 | μ<sub>B</sub>² | 随时间的关联函数，没有展宽；`tensor_f[:, 0]` 是静态结构因子 |
+| `axis` | (3,) float64 或 None | | 纵向部分的单位矢量。如果没有给出轴，而平均磁矩小于磁矩大小的十分之一，它就是 `None`，`longitudinal` 和 `transverse` 也是如此 |
+| `magnetization`、`mean_moment` | (3,) float64、float64 | μ<sub>B</sub> | 作为矢量的平均磁矩，以及磁矩的平均大小 |
+| `num_frames`、`num_blocks` | int32 | | 读取的帧数，以及计算误差所用的块数 |
 
-[`plot.dynamic_structure_factor`](visualization/plots.md) 可绘制 `"transverse"`、`"longitudinal"` 或 `"total"`。
+[`plot.dynamic_structure_factor`](visualization/plots.md) 画出 `"transverse"`、`"longitudinal"` 或 `"total"`。
 
 ## 错误 { #errors }
 
-| 抛出 | 条件 |
-|---|---|
-| `MissingProperty` | 帧没有 `magmoms` |
-| `InvalidParameter` | `magmoms` 是数而不是矢量；`axis` 不是三个数或为零；以及同 [`DynamicStructureFactor`](dynamic-structure-factor.md#errors) 的情况 |
-| `Cancelled` | 计算被取消 |
+如果 `axis` 不是三个数，或者为零，构造函数会抛出 `InvalidParameter`。如果各帧没有 `magmoms`，`compute` 会抛出 `MissingProperty`。如果 `magmoms` 是数而不是矢量，它会抛出 `InvalidParameter`；[`DynamicStructureFactor`](dynamic-structure-factor.md#errors) 抛出它的情况，在这里也一样。
 
 ## 定义 { #definition }
 
-记 $\mathbf s(\mathbf q, t) = \sum_j \mathbf m_j(t)\, e^{-i \mathbf q \cdot \mathbf r_j(t)}$，每一帧都是一个时间起点 [(Van Hove 1954b)](../reference/references.md#vanhove1954b)，对分量 a、b，
+设 $\mathbf s(\mathbf q, t) = \sum_j \mathbf m_j(t)\, e^{-i \mathbf q \cdot \mathbf r_j(t)}$。每一帧都是一个时间起点[（Van Hove 1954b）](../reference/references.md#vanhove1954b)。对于分量 a 和 b，
 
 $$
 S_{ab}(\mathbf q, \nu) = \frac 1N \int_{-\infty}^{\infty} \operatorname{Re} \langle s_a(\mathbf q, t_0 + t)\,
 s_b^*(\mathbf q, t_0) \rangle\, w(t) \cos(2\pi\nu t)\, dt ,
 $$
 
-它关于 a、b 对称，高斯 $w$ 即[速度](velocity-autocorrelation.md#definition)的分辨率窗。沿单位矢量 $\mathbf n$ 的纵向部分为 $\mathbf n \cdot S\, \mathbf n$，横向部分为 $(\operatorname{tr} S - \mathbf n \cdot S\, \mathbf n) / 2$。S 在 −ν 处相同，对 ν 积分的两倍是静态结构因子。它不能说明波向哪个方向转动。
+它对 a 和 b 是对称的。$w$ 是分辨率对应的高斯函数，与[速度](velocity-autocorrelation.md#definition)的情况相同。
 
-对 [`SpinHamiltonian`](../simulation/spin-lattice.md) 的能量 −Σ<sub>i≠j</sub> J<sub>ij</sub> **e**<sub>i</sub> · **e**<sub>j</sub>，线性理论给出铁磁体的波能量 $E = 4\,(J(0) - J(\mathbf q)) / m$（与 DFT 的 [`Exchange.magnons`](../dft/exchange.md) 一致），其横向部分的权重为 $2 m k_B T / E$。磁矩是经典的：波没有零点运动，在远低于波的温度 E / k<sub>B</sub> 时，它的激发程度远高于真实磁体。
+对于单位矢量 $\mathbf n$，纵向部分是 $\mathbf n \cdot S\, \mathbf n$，横向部分是 $(\operatorname{tr} S - \mathbf n \cdot S\, \mathbf n) / 2$。S 在 −ν 处的值相同，它对 ν 的积分的两倍是静态结构因子。它不能显示波沿哪个方向旋转。
 
-谱中只含磁矩：原子的磁形状因子和 **q** 的方向因子（中子实验中也有）不在其中。
+**线性理论。** [`SpinHamiltonian`](../simulation/spin-lattice.md) 的能量是 −Σ<sub>i≠j</sub> J<sub>ij</sub> **e**<sub>i</sub> · **e**<sub>j</sub>。由线性理论，铁磁体的波的能量为 $E = 4\,(J(0) - J(\mathbf q)) / m$，DFT 的 [`Exchange.magnons`](../dft/exchange.md) 也计算它。这些波在横向部分中的权重是 $2 m k_B T / E$。
+
+**限制。** 磁矩是经典的，所以这些波没有零点运动。温度远低于 E / k<sub>B</sub> 时，波的激发程度比真实磁体中高得多。这些谱只包含磁矩。中子实验中还有原子的磁形状因子，以及与 **q** 的方向有关的因子，MDAPY 不包括它们。
 
 ## 验证 { #checks }
 
-- 100 T 场中的一个磁矩以 2.7992 THz 转动（精确到 10⁻⁴），且只在垂直于场的方向转动。
-- 体心晶格上倾斜 10⁻³ rad 的磁矩，其谱线与线性理论相符到 3 · 10⁻⁴，铁磁体和反铁磁体都如此。
-- 在有限温度下，铁磁体的波相互降低彼此的能量。在 20 K 时，例子中铁磁体的波在 128 个原子的盒子中比线性理论低 3.8 %；温度一阶修正，即 [Bloch (1962)](../reference/references.md#bloch1962) 的修正（波的占据数取经典值 $k_B T / E$），为 3.9 %。
+- 100 T 磁场中的磁矩以 2.7992 THz 进动，误差为 10⁻⁴，并且只出现在垂直于磁场的方向。
+- 体心点阵上倾斜 10⁻³ rad 的磁矩，谱线与线性理论的偏差为 3 · 10⁻⁴，铁磁体和反铁磁体都是如此。
+- 在有限温度下，铁磁体的各个波会互相降低能量。在 20 K、128 个原子的盒子中，例子中铁磁体的能量比线性理论低 3.8 %。对温度的一阶修正为 3.9 %，它取自 [Bloch (1962)](../reference/references.md#bloch1962)，其中波的占据数取经典值 $k_B T / E$。
 
 ## 另见 { #see-also }
 
-- [自旋-晶格动力学](../simulation/spin-lattice.md)：运行。
-- [交换相互作用](../dft/exchange.md)：由 DFT 得到铁磁体的 J。
-- [动态结构因子](dynamic-structure-factor.md)：原子的动态结构因子。
+- [自旋-晶格 MD](../simulation/spin-lattice.md) 说明这些模拟。
+- [交换作用](../dft/exchange.md)用 DFT 计算铁磁体的 J。
+- [动态结构因子](dynamic-structure-factor.md)是对原子密度的同样的分析。
 
-<!-- translated from b321a822d777 -->
+<!-- translated from 2e776e499b79 -->

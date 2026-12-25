@@ -1,6 +1,8 @@
 # 插值 { #interpolation }
 
-`mdapy.fitting.Spline` 过一条直线上各点的数值作三次样条，`GridSpline` 过矩形网格上的数值作样条：经过每个数值、一阶和二阶导数连续的曲线或曲面，用于求点间数值、斜率、曲率和积分。
+只知道一个量在某些点处的值时，用插值可以计算这些点之间的值，例如在少数几个 DFT 计算的晶格常数之间求能量。三次样条是通过每个已知值的光滑曲线，它的一阶和二阶导数连续。由它还可以得到斜率、曲率和积分。
+
+在 `mdapy.fitting` 中，`Spline` 对一条线上各点的值插值，`GridSpline` 对矩形网格上的值插值。下面的例子在八个晶格常数之间对铜的能量插值：
 
 ```python
 import numpy as np
@@ -28,7 +30,7 @@ curve.integral(3.5, 3.7)  # eV Å
 curve(3.9)  # NaN：数据点范围之外没有值
 ```
 
-`Spline` 可以一次处理过相同点的多条曲线，即 `y` 的各列；此时它的值多一个轴。
+一个 `Spline` 可以包含通过同样的点的几条曲线。请把它们作为 `y` 的各列给出。这时，样条的值会多出一个轴。
 
 ## 参数 { #parameters }
 
@@ -36,33 +38,35 @@ curve(3.9)  # NaN：数据点范围之外没有值
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `x` | (n,) float64 | | 数据点，严格递增，两个或更多 |
-| `y` | (n,) or (n, m) float64 | | 各点的数值，或 m 条曲线的 |
-| `boundary` | str | `"not-a-knot"` | 两端的条件，`BOUNDARIES` 之一：`"not-a-knot"`，第二个和倒数第二个点处三阶导数连续；`"natural"`，二阶导数为零；`"clamped"`，一阶导数由 `slopes` 给出；`"periodic"`，首末数值相等的周期曲线 |
-| `slopes` | (2,) or (2, m) float64 | `None` | 两端的一阶导数，用于 `"clamped"` |
-| `extrapolate` | bool | `False` | 把两端的三次曲线延续到数据点之外；否则该处的值为 NaN，`"periodic"` 时按周期重复 |
+| `x` | (n,) float64 | | 各点，严格递增，两个或更多 |
+| `y` | (n,) 或 (n, m) float64 | | 各点处的值，或 m 条曲线的值 |
+| `boundary` | str | `"not-a-knot"` | 两端的条件，`BOUNDARIES` 之一：`"not-a-knot"` 使三阶导数在第二个点和倒数第二个点处连续；`"natural"` 使两端的二阶导数为零；`"clamped"` 使用 `slopes` 中的一阶导数；`"periodic"` 得到周期性的曲线，首尾两个值必须相等 |
+| `slopes` | (2,) 或 (2, m) float64 | `None` | 两端的一阶导数，只用于 `"clamped"` |
+| `extrapolate` | bool | `False` | 在各点的范围以外，延续第一段和最后一段三次多项式。否则那里的值为 NaN；对于 `"periodic"`，则是周期性重复的曲线的值 |
 
 `GridSpline(x, y, z, *, boundary="not-a-knot", extrapolate=False)`：
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `x`, `y` | (nx,) and (ny,) float64 | | 沿两个轴的数据点，各自严格递增，两个或更多 |
-| `z` | (nx, ny) float64 | | 网格上的数值 |
-| `boundary` | str or (str, str) | `"not-a-knot"` | 沿每个轴的条件，同 `Spline`，但没有 `"clamped"`；随网格重复的曲面用 `"periodic"` |
-| `extrapolate` | bool | `False` | 同 `Spline` |
+| `x`、`y` | (nx,) 和 (ny,) float64 | | 两个轴上的各点，都严格递增，每个轴两个或更多 |
+| `z` | (nx, ny) float64 | | 网格上的值 |
+| `boundary` | str 或 (str, str) | `"not-a-knot"` | 两个轴共用的条件，或每个轴各一个，与 `Spline` 相同，但没有 `"clamped"`；`"periodic"` 用于以网格为周期重复的曲面 |
+| `extrapolate` | bool | `False` | 与 `Spline` 相同 |
 
-用 `"not-a-knot"` 时，三个或四个点给出一条三次曲线或抛物线，两个点给出直线。
+使用 `"not-a-knot"` 时，四个点得到一条三次曲线，三个点得到一条抛物线，两个点得到一条直线。
 
 ## 结果 { #results }
 
 | 方法或属性 | 返回 |
 |---|---|
-| `Spline(at, derivative=0)` | float64 值，或 1 到 3 阶导数，位于任意形状的点处，m 条曲线时后接 (m,) |
-| `Spline.integral(start, end)` | float64 或 (m,) float64，从 start 到 end 的积分 |
-| `GridSpline(x, y, *, dx=0, dy=0)` | 各点处的 float64 值或导数，x 和 y 一起广播 |
-| `x`, `y`, `boundary` | 给定的点、数值和条件 |
+| `Spline(at, derivative=0)` | 各点 `at` 处的 float64 值，或它们的 1 到 3 阶导数。结果的形状与 `at` 相同；有 m 条曲线时，后面再加上 (m,) |
+| `Spline.integral(start, end)` | 从 start 到 end 的积分，是一个 float64；有 m 条曲线时是 (m,) float64 |
+| `GridSpline(x, y, *, dx=0, dy=0)` | 各点处的 float64 值或导数，x 和 y 按广播规则配合 |
+| `x`、`y`、`boundary` | 你给出的点、值和条件 |
 
-晶格平移上的能量曲面随晶格的晶胞重复；这类数值的一个粗周期网格即可给出整个曲面：
+## 周期性的曲面 { #a-periodic-surface }
+
+有些曲面以一个晶胞为周期重复，例如晶体的一半相对另一半平移时的能量。这时，一个稀疏的周期性网格上的值就足以得到整个曲面：
 
 ```python
 from mdapy.fitting import GridSpline
@@ -88,18 +92,30 @@ with plot.style():
     plot.save(fig, "images/interpolation", formats=("png",))
 ```
 
-![一个粗周期网格和经过它的样条](images/interpolation.png)
+![稀疏的周期性网格和通过它的样条](images/interpolation.png)
+
+*能量随正方形晶胞中的平移的变化。左：9 × 9 个值。右：通过它们的周期性样条，画出两个晶胞。*
 
 ## 错误 { #errors }
 
-点不严格递增或不是有限值、数值形状不对、边界未知、缺少斜率或形状不对、周期数值两端不同、导数阶数超出范围，以及不外推的样条的积分限超出数据点时，抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+遇到下面的情况，样条会抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
+
+- 各点不是严格递增的，或者不是有限的；
+- 值的形状不对；
+- 边界条件未知；
+- `"clamped"` 没有给出 `slopes`，对其他边界条件给出了它，或者它的形状不对；
+- 周期性样条的首尾两个值不同；
+- 导数的阶数超出范围；
+- 积分的端点超出各点的范围，而样条不外推。
 
 ## 定义 { #definition }
 
-在相邻点之间的每个区间上样条是一条三次曲线。各三次曲线在每个点处数值、一阶和二阶导数相等，剩下两个条件可以选择，由 `boundary` 设定。`GridSpline` 是沿 y 的样条再沿 x 作的样条：它在网格每个点处取给定的值，沿网格任意一条线即是过那些值的 `Spline`。
+在相邻两点之间的每个区间上，样条是一个三次多项式。在每个点处，相邻的两个三次多项式的值、一阶导数和二阶导数都相等。这样还剩下两个自由条件，由 `boundary` 决定。
+
+`GridSpline` 先沿 y 作样条，再对它们沿 x 作样条。它在网格的各点处通过给定的值。在网格的任一条线上，它等于通过这条线上各值的 `Spline`。
 
 ## 另见 { #see-also }
 
-- [曲线拟合](curve-fitting.md)：从带噪声的数值附近穿过，而不经过它们。
+- [曲线拟合](curve-fitting.md)得到的曲线从有噪声的值附近经过，而不是通过它们。
 
-<!-- translated from f5a3a6074185 -->
+<!-- translated from fd1f87b7d2a9 -->

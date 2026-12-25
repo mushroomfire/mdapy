@@ -274,7 +274,7 @@ By the theorem of Stokes, the integral of the tensor over an area normal to $j$ 
 integral of $H$ around the edge of this area:
 
 $$
-b_i = \oint \sum_l H_{il}\, dx_l ,
+b_i = \oint \sum_l H_{il}\, dx_l .
 $$
 
 `burgers` computes this integral counterclockwise about +`line`. At each point it takes

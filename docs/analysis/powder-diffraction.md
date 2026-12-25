@@ -140,7 +140,7 @@ with $0 < |\mathbf q| \le q_\text{max}$ scatters
 $$
 I(\mathbf q) = \frac{1}{N} \Big| \sum_j w_j(|\mathbf q|)\, e^{i\mathbf q \cdot
 \mathbf r_j} \Big|^2 L(\theta) P(\theta)\, e^{-2B s^2},
-\qquad \sin\theta = \frac{|\mathbf q| \lambda}{4\pi}, \quad s = \frac{\sin\theta}{\lambda},
+\qquad \sin\theta = \frac{|\mathbf q| \lambda}{4\pi}, \quad s = \frac{\sin\theta}{\lambda}.
 $$
 
 Here $w_j$ is the weight of atom $j$ at $|\mathbf q|$: its form factor ([Waasmaier and

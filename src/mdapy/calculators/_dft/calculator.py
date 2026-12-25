@@ -3136,7 +3136,14 @@ class DFT(Calculator):
         )  # fmt: skip
         first, started, tried = r, r, []
         steps = [len(r["energies"])]
+
+        def leave(r):  # with restart, no field goes on from an impossible state
+            if self.restart and r["converged"]:
+                self.__state = None
+                options["state"] = self.__restart_state()
+
         for i, (name, settings) in enumerate(rows):
+            leave(r)
             how = "an impossible state" if r["converged"] else "not converged"
             writer.note(
                 (f"{how} in {steps[-1]} steps; " if steps[-1] else "out of memory; ")
@@ -3182,6 +3189,7 @@ class DFT(Calculator):
             # not from one that ran away
             if not _possible(started, moments, electrons) and possible:
                 started = r
+        leave(r)
         return r, {"remedy": None, "tried": tried, "steps": steps}
 
     def __rescue_hint(self, rescued) -> str:

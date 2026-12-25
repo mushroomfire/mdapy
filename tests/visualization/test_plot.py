@@ -319,6 +319,46 @@ def test_labels_are_upright():
     assert "$" not in labels
 
 
+def test_boundaries_of_several_gaps():
+    """Two gaps of the same phases at one temperature, of which one closes; gaps
+    that move fast; and one at a single temperature: every end of every tie line
+    is drawn, and nothing joins the two gaps."""
+    from mdapy.properties.thermodynamics import BinaryPhaseDiagram, TieLine
+
+    gaps = {
+        100.0: [(0.1, 0.2), (0.6, 0.9)],
+        200.0: [(0.12, 0.18), (0.4, 0.7)],
+        300.0: [(0.2, 0.5)],
+        500.0: [(0.7, 0.8)],
+    }
+    lines = [
+        TieLine(t, "a", low, "a", high)
+        for t, pairs in gaps.items()
+        for low, high in reversed(pairs)
+    ]
+    diagram = BinaryPhaseDiagram(
+        elements=("A", "B"),
+        phases=("a",),
+        temperatures=np.array([100.0, 200.0, 300.0, 400.0, 500.0]),
+        fractions=np.linspace(0, 1, 11),
+        stable=np.zeros((5, 11), dtype=int),
+        tie_lines=tuple(lines),
+    )
+    drawn = {
+        tuple(map(tuple, k.get_xydata())) for k in plot.phase_diagram(diagram).lines
+    }
+    assert drawn == {
+        ((0.1, 100.0), (0.12, 200.0), (0.2, 300.0)),
+        ((0.6, 100.0), (0.4, 200.0)),
+        ((0.2, 100.0), (0.18, 200.0)),
+        ((0.9, 100.0), (0.7, 200.0), (0.5, 300.0)),
+        ((0.7, 500.0),),
+        ((0.8, 500.0),),
+    }
+    for line in plot.phase_diagram(diagram).lines:
+        assert (line.get_marker() == ".") == (len(line.get_xdata()) == 1)
+
+
 def test_phase_diagram():
     from mdapy.properties.thermodynamics import binary_phase_diagram
 

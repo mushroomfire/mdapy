@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Thirty-three fixes and nothing else, for results that were wrong without an error. Results to look at
+Thirty-four fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
@@ -152,6 +152,9 @@ results change and how to tell.
 - Fixed: **`binary_phase_diagram` with two free energies at one composition**, such as two
   structures of an element, or a compound at an end of a solution, could name the higher one
   stable, and drew a tie line of no width. Only the lowest counts now.
+- Fixed: `plot.phase_diagram` did not draw a boundary that moves by more than 0.1 in the
+  fraction from one temperature to the next, nor those of two gaps between the same phases at
+  one temperature. It now follows each of them.
 - Fixed: **`AtomicTemperature` in a box thinner than twice the cutoff** counted a neighbor once
   for each of its images, and gave too low a temperature. Each atom now counts once.
 - Fixed: `farthest_point_sampling` returned points twice where fewer differ than were asked

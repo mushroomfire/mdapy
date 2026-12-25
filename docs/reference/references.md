@@ -140,6 +140,11 @@ calculations, *Phys. Rev. B* **59**, 12301 (1999).
 [doi:10.1103/PhysRevB.59.12301](https://doi.org/10.1103/PhysRevB.59.12301)
 { #bengtsson1999 }
 
+**Bennett (1976).** C. H. Bennett, Efficient estimation of free energy differences from
+Monte Carlo data, *J. Comput. Phys.* **22**, 245 (1976).
+[doi:10.1016/0021-9991(76)90078-4](https://doi.org/10.1016/0021-9991%2876%2990078-4)
+{ #bennett1976 }
+
 **Berger et al. (2025).** E. Berger, E. Fransson, F. Eriksson, E. Lindgren, G. Wahnström, T. H.
 Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation functions,
 *Comput. Phys. Commun.* **316**, 109759 (2025).
@@ -1029,6 +1034,13 @@ silicon and germanium including self-energy effects, *Phys. Rev. Lett.* **63**, 
 [doi:10.1103/PhysRevLett.63.1719](https://doi.org/10.1103/PhysRevLett.63.1719)
 { #levine1989 }
 
+**Liang et al. (2026).** T. Liang, K. Xu, E. Lindgren, Z. Chen, R. Zhao, J. Liu, E. Berger,
+B. Tang, B. Zhang, Y. Wang, K. Song, P. Ying, N. Xu, H. Dong, S. Chen, P. Erhart, Z. Fan,
+T. Ala-Nissila and J. Xu, NEP89: universal neuroevolution potential for inorganic and
+organic materials across 89 elements, *Nat. Comput. Sci.* **6**, 789 (2026).
+[doi:10.1038/s43588-026-01009-6](https://doi.org/10.1038/s43588-026-01009-6)
+{ #liang2026 }
+
 **Lin (2016).** L. Lin, Adaptively compressed exchange operator, *J. Chem. Theory
 Comput.* **12**, 2242 (2016).
 [doi:10.1021/acs.jctc.6b00092](https://doi.org/10.1021/acs.jctc.6b00092)
@@ -1539,6 +1551,12 @@ stress, *Phys. Rev. B* **69**, 134103 (2004).
 [doi:10.1103/PhysRevB.69.134103](https://doi.org/10.1103/PhysRevB.69.134103)
 { #shinoda2004 }
 
+**Sindzingre et al. (1987).** P. Sindzingre, G. Ciccotti, C. Massobrio and D. Frenkel,
+Partial enthalpies and related quantities in mixtures from computer simulation,
+*Chem. Phys. Lett.* **136**, 35 (1987).
+[doi:10.1016/0009-2614(87)87294-9](https://doi.org/10.1016/0009-2614%2887%2987294-9)
+{ #sindzingre1987 }
+
 **Sinnecker and Neese (2006).** S. Sinnecker and F. Neese, Spin–spin contributions to
 the zero-field splitting tensor in organic triplets, carbenes and biradicals – a density
 functional and ab initio study, *J. Phys. Chem. A* **110**, 12267 (2006).
@@ -1715,6 +1733,11 @@ A. P. Thompson, Massively parallel symplectic algorithm for coupled magnetic spi
 dynamics and molecular dynamics, *J. Comput. Phys.* **372**, 406 (2018).
 [doi:10.1016/j.jcp.2018.06.042](https://doi.org/10.1016/j.jcp.2018.06.042)
 { #tranchida2018 }
+
+**Trinkle (2025).** D. R. Trinkle, Computing ternary liquid phase diagrams: Fe-Cu-Ni,
+*Phys. Rev. Mater.* **9**, 073801 (2025).
+[doi:10.1103/c1zj-cg88](https://doi.org/10.1103/c1zj-cg88)
+{ #trinkle2025 }
 
 **Tsuzuki et al. (2007).** H. Tsuzuki, P. S. Branicio and J. P. Rino,
 Structural characterization of deformed crystals by analysis of common atomic

@@ -130,6 +130,8 @@ the top of the page finds any name.
 | confidence (of searches for events) | of `find_events`: the expected share of the relevant events found, each weighted by how often a search finds it, from the number of events found and of searches that found them; not the probability that all were found |
 | window (of events) | of `find_events`: the barriers within `window` kT of the lowest, those of the relevant events |
 | Monte Carlo of swaps | atoms of different elements trade places, each trade accepted with the probability min(1, exp(−ΔE / k<sub>B</sub>T)) of Metropolis: the arrangements of an alloy in equilibrium at constant composition; `swap_monte_carlo`, and `SwapAtoms` during molecular dynamics |
+| virtual change (of element) | an atom of one element tried as another in a configuration: the change of the energy is computed and nothing is changed; `chemical_potential_difference` |
+| excess (of a chemical potential difference) | the chemical potential of one element minus that of another without the term of ideal mixing, k<sub>B</sub>T ln(x / (1 − x)), finite also in a pure crystal: `ChemicalPotentialDifference.excess` |
 | deposition | atoms that arrive at a surface during a run of molecular dynamics, and those that leave it taken out: a film that grows from a vapour, sputtering, implantation; `Deposit` |
 | `departed` | of `MolecularDynamics`: the atoms that `Deposit` controls took out, a table of `id`, `element`, `step`, `positions` and `velocities`; see [Deposition](../simulation/deposition.md#results) |
 | sputter yield | the atoms that leave a surface for each atom that hits it |

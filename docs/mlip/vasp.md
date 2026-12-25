@@ -4,6 +4,7 @@ If you have finished VASP calculations, you can turn their ionic steps into a tr
 for MIRAP, NEP and other machine-learned potentials. MDAPY reads the energies, forces and
 virials from the OUTCAR files and writes them as one extended XYZ file:
 
+<!-- skip-test -->
 ```python
 from pathlib import Path
 import numpy as np

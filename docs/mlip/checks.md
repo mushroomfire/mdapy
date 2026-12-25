@@ -7,6 +7,7 @@ Sometimes a label is missing. `check_frames` finds such frames before you train.
 
 In this example, three of forty frames of a CrCoNi alloy are spoiled on purpose:
 
+<!-- files: ../examples/crconi -->
 ```python
 import numpy as np
 import polars as pl

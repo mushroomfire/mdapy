@@ -11,6 +11,7 @@ frames you already have. Three functions help you to find them:
 - `principal_components` projects the vectors onto a plane, so that you can look at the
   choice.
 
+<!-- skip-test -->
 ```python
 from mdapy.calculators import MIRAP
 from mdapy.io import read_trajectory, write

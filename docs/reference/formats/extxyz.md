@@ -112,8 +112,8 @@ plain XYZ file, such as `water, relaxed with PBE`, kept whole as `info["comment"
 and its words are not keys. Writing puts it back as `comment="..."`.
 
 When writing, numbers, booleans, text and 1-dimensional arrays are written
-as such. Other values (arrays of other shapes, mappings, `None`, text with a
-line break, and text that would read back as a number) are written as `_JSON` so that they read back
+as such. Other values (arrays of other shapes, mappings, `None`, integers beyond
+`int64`, text with a line break, and text that would read back as a number) are written as `_JSON` so that they read back
 unchanged. `info` cannot use the keys `Lattice`, `pbc`, `Origin` and
 `Properties`, in any case, nor keys with a line break.
 

@@ -30,6 +30,8 @@ _GROUPS = (
     "_symmetry_int_tables_number",
     "_space_group_name_h-m_alt",
     "_symmetry_space_group_name_h-m",
+    "_space_group_name_hall",
+    "_symmetry_space_group_name_hall",
 )
 #: Distance in Å below which images of a site made by symmetry are one atom, and
 #: that up to which they are where the digits of its coordinates allow it. Atoms

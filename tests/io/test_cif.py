@@ -382,3 +382,16 @@ def test_deuterium_and_tritium_are_hydrogen_of_their_mass(tmp_path):
     path.write_text(special(9.0, "0.1 0.2 0.25", "_atom_site_label", "T1"))
     with pytest.raises(FileFormatError, match="unknown element 'T1'"):
         mdapy.io.read(path)
+
+
+def test_a_space_group_named_by_hall_alone(tmp_path):
+    path = tmp_path / "h.cif"
+    text = special(5.0, "0 0 0").replace(
+        "loop_\n_symmetry_equiv_pos_as_xyz\nx,y,z\n-y,x-y,z\n-x+y,-x,z\n", "HALL"
+    )
+    for tag in ("_space_group_name_Hall", "_symmetry_space_group_name_Hall"):
+        path.write_text(text.replace("HALL", f"{tag} '-F 4 2 3'\n"))
+        with pytest.raises(FileFormatError, match="space group -F 4 2 3 but not"):
+            mdapy.io.read(path)
+        path.write_text(text.replace("HALL", f"{tag} 'P 1'\n"))
+        assert len(mdapy.io.read(path)) == 1

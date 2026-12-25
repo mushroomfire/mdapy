@@ -676,3 +676,23 @@ def test_line_breaks_in_information(tmp_path):
     for key in ("a\nb", "a\rb"):
         with pytest.raises(InvalidParameter, match="holds a line break"):
             mdapy.io.write(path, system.with_info({key: 1}))
+
+
+def test_large_integers_and_uneven_lists_in_information(tmp_path):
+    system = mdapy.System([[0.0, 0, 0]], 5.0, elements="Cu")
+    path = tmp_path / "v.xyz"
+    values = {
+        "large": 2**70,
+        "small": -(2**63) - 1,
+        "last": 2**63 - 1,
+        "uneven": (1, (2, 3)),
+        "nested": ((1.5, 2.5), (3.5,), "a"),
+        "mixed": (1, 2**70),
+    }
+    mdapy.io.write(path, system.with_info(values))
+    assert dict(mdapy.io.read(path).info) == values
+    # written plainly by other programs, they are float64
+    path.write_text(f'1\nn={2**70} m="1 {2**70}"\nCu 0 0 0\n')
+    info = mdapy.io.read(path).info
+    assert info["n"] == 2.0**70 and isinstance(info["n"], float)
+    np.testing.assert_array_equal(info["m"], [1.0, 2.0**70])

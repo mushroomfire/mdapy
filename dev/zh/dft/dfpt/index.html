@@ -2224,7 +2224,7 @@
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">)</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">vibrations</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">phonons</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
-<p>用超软赝势和 PAW 数据集时，密度有自己的截断能（计算器的 <code>ecutrho</code>），能带在其光滑网格上响应；这时 <code>symmetry</code> 只减少声子的波矢：每个波矢的动力学矩阵仍来自整个电子网格和每个原子，开销更大但结果相同。Γ 处的矩阵来自网格的一半，即 <span class="arithmatex">\(\mathbf k\)</span> 与 <span class="arithmatex">\(-\mathbf k\)</span> 中的一个，两者的能带互为复共轭。</p>
+<p>用超软赝势和 PAW 数据集时，密度有自己的截断能（计算器的 <code>ecutrho</code>），能带在其光滑网格上响应。不用 <code>symmetry</code> 时，Γ 处的矩阵来自网格的一半，即 <span class="arithmatex">\(\mathbf k\)</span> 与 <span class="arithmatex">\(-\mathbf k\)</span> 中的一个，两者的能带互为复共轭。</p>
 <h3 id="molecules-and-surfaces">分子与表面<a class="headerlink" href="#molecules-and-surfaces" title="Permanent link">&para;</a></h3>
 <p>在真空中，响应计算要求密度不在零附近摆动：在摆动处，按 <span class="arithmatex">\(|n|^{-2/3}\)</span> 增长的交换关联二阶导数无法描述任何大小的位移。氧的部分芯电荷在低密度截断能下就会如此（<a href="../convergence/#forces-and-the-grid-of-the-density">力与密度网格</a>）。544 eV 下的三重态 O₂，Γ 处矩阵与力差分结果相差</p>
 <table>
@@ -2367,7 +2367,7 @@ e^{-i(\mathbf q+\mathbf G)\cdot\mathbf t} \sum_b C_{ab}\,
 <div class="arithmatex">\[
 C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.
 \]</div>
-<!-- translated from eaee04cdd1f5 -->
+<!-- translated from 5c80672a25c8 -->
 
 
 

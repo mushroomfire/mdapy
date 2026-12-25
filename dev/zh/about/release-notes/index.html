@@ -3546,6 +3546,9 @@
 <li>Changed: <code>DFT(restart=True)</code> warns, once, where a computation with spin leaves the state of the
   last one for another, and the documentation shows how to
   <a href="../../dft/charged-cells/#relaxing-a-defect-with-spin">find the lowest spin state</a> of a defect.</li>
+<li>Faster: phonons and Hessian labels by perturbation theory with ultrasoft pseudopotentials and
+  PAW datasets take the symmetry of the crystal, as those with norm-conserving ones do, and on
+  large meshes more displacements are solved together.</li>
 <li>Messages: <code>minimize</code> warns when it reaches <code>max_steps</code> before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   <code>md.velocities</code>; <code>with_columns</code> warns of a result without values per atom; <code>System</code> of a

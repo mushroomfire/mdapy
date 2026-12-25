@@ -2253,11 +2253,9 @@ moment are used, so that an antiferromagnet keeps the lower symmetry of its mome
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">vibrations</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">phonons</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 <p>With ultrasoft pseudopotentials and PAW datasets the density takes its own cutoff
-(<code>ecutrho</code> of the calculator) and the bands respond on their smooth grid; <code>symmetry</code>
-then reduces the wave vectors of the phonons alone: the dynamical matrix of each still
-comes from the whole mesh of the electrons and every atom, which costs more and gives
-the same. At Γ it comes from half of the mesh, one of <span class="arithmatex">\(\mathbf k\)</span> and <span class="arithmatex">\(-\mathbf k\)</span>, whose
-bands are complex conjugates.</p>
+(<code>ecutrho</code> of the calculator) and the bands respond on their smooth grid. Without
+<code>symmetry</code> the matrix at Γ comes from half of the mesh, one of <span class="arithmatex">\(\mathbf k\)</span> and
+<span class="arithmatex">\(-\mathbf k\)</span>, whose bands are complex conjugates.</p>
 <h3 id="molecules-and-surfaces">Molecules and surfaces<a class="headerlink" href="#molecules-and-surfaces" title="Permanent link">&para;</a></h3>
 <p>In a vacuum the response needs a density that does not swing through zero: where it
 does, the second derivatives of exchange and correlation, which grow as <span class="arithmatex">\(|n|^{-2/3}\)</span>, do not

@@ -218,6 +218,49 @@
   the comment of a POSCAR.
 - Messages: a LAMMPS dump of the grid, cfg, yaml or xyz style raises `UnsupportedFormat` that names
   the style, as one of the local style did.
+- Fixed: **results that change: `from_ase` took results of a calculator that were not those of the
+  atoms**: those from before the atoms moved, or of other atoms that a shared calculator computed
+  last. It now takes them only where they belong to the atoms as they are, as ASE judges. Look again
+  at training data made with `from_ase` from atoms changed after their calculation. And where the
+  calculator gives forces and a `free_energy`, this is now the energy, from which the forces derive,
+  as the OUTCAR reader takes it; with a smearing it differs from the `energy` of ASE's DFT
+  calculators.
+- Fixed: **results that change: a `MAGMOM` of each atom in `VASP` went to other atoms** where the
+  elements of the system are not grouped: the POSCAR holds the atoms of each element together, and
+  the INCAR kept the order of the system. The values now follow their atoms, as do those of
+  `M_CONSTR`, `EFOR` and `PHON_BORN_CHARGES`, given as sequences or as text such as `"2*5 2*0"`.
+  Look at earlier magnetic computations of such systems again: they began from other moments.
+- Fixed: **results that change: the image flags of a run began at 0**, not at those of the starting
+  system, in MDAPY and in LAMMPS. The unwrapped positions of runs joined, each from the `system` of
+  the last, jumped, and with them mean squared displacements and diffusion coefficients; look at
+  those again. The flags now go on from run to run and over restarts. In LAMMPS, atoms that began
+  outside the box, or by rounding beside a face, jumped by a box vector in the first step.
+- Fixed: **results that change: `from_ase_calculator` gave zero forces for atoms that a `movable`
+  column holds**, and gives the full ones now, as MDAPY's own calculators do. Dynamics and
+  minimizations, which hold the atoms themselves, are the same.
+- Fixed: **results that change: the calculator of `to_ase_calculator` did not notice another
+  `magmoms` array** and gave the energy and forces of the moments before. Look at results of
+  magnetic models in ASE again where the moments changed and the atoms did not.
+- Fixed: **results that change: `combine` of two systems with types** left one number for two
+  elements, such as copper and aluminum both of type 1, and a LAMMPS data file then made them one.
+  The added atoms now get the type of their element or a new one, and writing a data file with a
+  type of two elements raises `InvalidParameter`. Look at data files written so again. The `image`
+  flags of the added atoms, which count the vectors of their own box, are 0 along those the two
+  boxes do not share.
+- Fixed: **results that change: a comparison with NaN in a condition** counted NaN as larger than
+  every number, so that `where("v > 2")` and `filter` selected its atoms. It is now false, as in
+  NumPy, but for `!=`; `not v < 2` selects them. Look at selections by columns with NaN again.
+- Fixed: `to_ovito` gave some bonds in strongly tilted boxes an image of their second atom that is
+  not the nearest, so that OVITO drew them too long.
+- Changed: a run with a `temperature` and the ensembles `"nve"` or `"nph"`, or with a `pressure` and
+  `"nve"` or `"nvt"`, raises `InvalidParameter`: nothing held it, and `md.run(n, temperature=300)`
+  without an ensemble ran at constant energy without a word. Other options that a run does not
+  read, such as a `seed` without the Langevin thermostat, warn.
+- New: `from_ase` and `from_pymatgen` give the magnetic moments of ASE and pymatgen as the column
+  `magmoms` that MDAPY's magnetic models read; `from_pymatgen` keeps the masses of deuterium and
+  tritium, and warns of a site property that some site lacks, which it left out without a word.
+- Fixed: `to_ovito` refused columns of tensors such as `atomic_virials`, and gives them as 9
+  components; `where(element="Cuu")` selected nothing, and now raises `InvalidParameter`.
 
 ## 2.4.0rc1
 

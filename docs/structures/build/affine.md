@@ -65,7 +65,9 @@ A new `System`:
   $M\mathbf c$ and the origin $M\mathbf o + \mathbf t$, whichever atoms
   move, so the fractional coordinates of the atoms that move stay the
   same and their image flags still count the same lattice vectors;
-- the other columns, the topology and `info` are kept.
+- the other columns, the topology and `info` are kept as they are. After a rotation, moments in
+  `magmoms` turn too with `vectors=("velocities", "forces", "displacement", "magmoms")`, but a
+  `stress` or `virial` in `info` and columns of tensors stay in the old axes.
 
 The transformation of a box to a given shape, the atoms keeping their
 fractional coordinates, is `system.with_box(box, scale_positions=True)`.

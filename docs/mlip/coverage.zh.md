@@ -70,7 +70,7 @@ x^{(1)}_j = \frac{w(r_{ij})}{r_{ij}},
 \qquad
 x^{(2)}_s = \frac{1}{k} \sum_j \left[ \frac{\sqrt{w(r_{ij}) w(r_{il})}}{r_{jl}} \right]_{(s)},
 \qquad
-w(r) = \left( 1 - \frac{r^2}{r_c^2} \right)^2
+w(r) = \left( 1 - \frac{r^2}{r_c^2} \right)^2.
 $$
 
 其中 [·]<sub>(s)</sub> 表示对 i 的其他近邻 l 取第 s 大的值，s = 1 … k − 1。如果原子在截断半径内的近邻少于 k 个，缺少的近邻对应的值为零。描述符共有 2k − 1 个值，与元素无关。
@@ -80,7 +80,7 @@ $$
 $$
 H = -\frac{1}{N} \sum_{i=1}^{N} \ln \left[ \frac{1}{N} \sum_{j=1}^{N} e^{-|x_i - x_j|^2 / 2h^2} \right],
 \qquad
-\delta H(y) = -\ln \sum_{j=1}^{N} e^{-|y - x_j|^2 / 2h^2}
+\delta H(y) = -\ln \sum_{j=1}^{N} e^{-|y - x_j|^2 / 2h^2}.
 $$
 
 **怎样看 H。**所有的点都相同时，H 为零；任意两个点都不靠近时，H 为 ln N。新的点填入新的区域时 H 增大，落在已有的点之间时 H 趋于平稳。它也可能略微下降，因为在已有的点之间加点会提高那里的密度。
@@ -140,4 +140,4 @@ $$
 - [挑选构型](selection.md)挑出与数据集差别最大的构型。
 - [生成的结构](generation.md)和[扰动结构](perturbation.md)可以生成数据集缺少的结构。
 
-<!-- translated from 18ad98ffae50 -->
+<!-- translated from 6922bb3308f6 -->

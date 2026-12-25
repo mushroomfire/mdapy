@@ -504,7 +504,7 @@ C_{ij}(\mathbf q) = \frac{4\pi^2 e^2}{4\pi\varepsilon_0\,A}\Big[\sum_{\mathbf G}
 {|\mathbf K| + 2\pi\,\mathbf K\cdot r\,\mathbf K}
 e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j)}
 - \delta_{ij} \sum_{j'}\sum_{\mathbf G \ne 0} (\ldots)_{\mathbf q = 0}\Big],
-\qquad r = \frac{c}{2}(\varepsilon_\parallel - 1),
+\qquad r = \frac{c}{2}(\varepsilon_\parallel - 1).
 $$
 
 Here $\mathbf G$ and $\mathbf K$ lie in the plane, within a circle that contains about 300

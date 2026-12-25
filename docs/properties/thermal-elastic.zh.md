@@ -116,9 +116,9 @@ $$
 
 $$
 C^S_{ij} = C^T_{ij} + \frac{T V \lambda_i\lambda_j}{C_V}, \qquad
-\lambda_i = \sum_k C^T_{ik}\,\alpha_k
+\lambda_i = \sum_k C^T_{ik}\,\alpha_k.
 $$
 
 MDAPY 由晶胞形状随体积的变化得到 $\alpha$。
 
-<!-- translated from ba5231c7a0e9 -->
+<!-- translated from b8234c1c8ce7 -->

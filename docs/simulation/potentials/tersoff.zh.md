@@ -55,7 +55,7 @@ E = \frac{1}{2} \sum_i \sum_{j \neq i} f_C(r_{ij}) \left[ f_R(r_{ij}) + b_{ij} f
 \qquad
 b_{ij} = \left( 1 + \beta^n \zeta_{ij}^n \right)^{-1/2n},
 \qquad
-\zeta_{ij} = \sum_{k \neq i, j} f_C(r_{ik}) g(\theta_{ijk}) e^{\lambda_3^m (r_{ij} - r_{ik})^m}
+\zeta_{ij} = \sum_{k \neq i, j} f_C(r_{ik}) g(\theta_{ijk}) e^{\lambda_3^m (r_{ij} - r_{ik})^m}.
 $$
 
 每个键都有排斥 $f_R = A e^{-\lambda_1 r}$ 和吸引 $f_A = -B e^{-\lambda_2 r}$。键序 $b_{ij}$ 会减弱吸引。原子 $i$ 的其他近邻 $k$ 越多，键序越小。键序还通过 $g(\theta) = \gamma \left[ 1 + c^2/d^2 - c^2/(d^2 + (\cos\theta - \cos\theta_0)^2) \right]$ 与这些近邻的角度有关。截断函数 $f_C$ 在 R − D 和 R + D 之间从 1 降到 0。
@@ -98,4 +98,4 @@ $$
 !!! quote "请引用"
     [Tersoff (1988)](../../reference/references.md#tersoff1988) 和 [Tersoff (1989)](../../reference/references.md#tersoff1989)，以及参数来源的论文。
 
-<!-- translated from a04ac6fa0548 -->
+<!-- translated from 814f658e3b90 -->

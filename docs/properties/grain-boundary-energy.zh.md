@@ -180,7 +180,7 @@ twin.energy  # J/m²，约 0.106
 设弛豫后的盒子能量为 $E$，体积为 $V$，含 $N$ 个原子和两个面积为 $A$ 的晶界；晶体中每个原子的能量为 $e$，体积为 $v$。晶界的能量和过剩体积为
 
 $$
-\gamma = \frac{E - N e}{2A}, \qquad [V] = \frac{V - N v}{2A}
+\gamma = \frac{E - N e}{2A}, \qquad [V] = \frac{V - N v}{2A}.
 $$
 
 ## 另见 { #see-also }
@@ -188,4 +188,4 @@ $$
 - [晶界](../structures/build/grain-boundaries.md)介绍怎样构建晶界。
 - [缺陷能量](defect-energies.md)介绍表面和层错。
 
-<!-- translated from d9e9246ab43f -->
+<!-- translated from 96f74dc7b6c1 -->

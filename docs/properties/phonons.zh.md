@@ -348,9 +348,9 @@ C_{ij}(\mathbf q) = \frac{4\pi^2 e^2}{4\pi\varepsilon_0\,A}\Big[\sum_{\mathbf G}
 {|\mathbf K| + 2\pi\,\mathbf K\cdot r\,\mathbf K}
 e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j)}
 - \delta_{ij} \sum_{j'}\sum_{\mathbf G \ne 0} (\ldots)_{\mathbf q = 0}\Big],
-\qquad r = \frac{c}{2}(\varepsilon_\parallel - 1),
+\qquad r = \frac{c}{2}(\varepsilon_\parallel - 1).
 $$
 
 其中 $\mathbf G$ 和 $\mathbf K$ 在面内，位于一个圆内，圆中约有 300 个这样的矢量。$\varepsilon_\parallel$ 是高度为 $c$ 的周期盒子的介电张量的面内分量，$r$ 是薄片的屏蔽长度，它不依赖于 $c$。**K** = 0 的项为零，因此 Γ 处的频率不依赖于方向。
 
-<!-- translated from 80a7c94fadd4 -->
+<!-- translated from a8aebb3184f2 -->

@@ -123,14 +123,14 @@ model](peierls-nabarro.md) uses them to compute the core of a dislocation.
 of the crystal with a vacancy, both relaxed. The formation energy of the vacancy is
 
 $$
-E_v = E_{N-1} - \frac{N-1}{N} E_N
+E_v = E_{N-1} - \frac{N-1}{N} E_N.
 $$
 
 **Interstitial.** With the energy $E_{N+1}$ of the crystal with one more atom, the formation
 energy of the interstitial is
 
 $$
-E_i = E_{N+1} - \frac{N+1}{N} E_N
+E_i = E_{N+1} - \frac{N+1}{N} E_N.
 $$
 
 At a site of high symmetry the forces on the interstitial can vanish although the site is

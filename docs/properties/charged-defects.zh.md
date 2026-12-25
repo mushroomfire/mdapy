@@ -221,7 +221,7 @@ v(\mathbf r) = \sum_{\mathbf R} \frac{\operatorname{erfc}(\gamma s_{\mathbf R})}
 + \frac{4\pi}{\Omega} \sum_{\mathbf G \neq 0}
 \frac{e^{-\mathbf G \epsilon \mathbf G / 4\gamma^2}}{\mathbf G \epsilon \mathbf G}\,
 e^{i \mathbf G \cdot \mathbf r} - \frac{\pi}{\Omega \gamma^2},
-\qquad s_{\mathbf R}^2 = (\mathbf r + \mathbf R)\, \epsilon^{-1} (\mathbf r + \mathbf R),
+\qquad s_{\mathbf R}^2 = (\mathbf r + \mathbf R)\, \epsilon^{-1} (\mathbf r + \mathbf R).
 $$
 
 求和遍及晶格矢量 $\mathbf R$ 和倒格矢 $\mathbf G$，结果不依赖于 $\gamma$。设 $v_M$ 是点电荷处的同一个势，但不含该点电荷自身的贡献，则修正为
@@ -245,4 +245,4 @@ $$
 
     修正请引用 [Kumagai 和 Oba (2014)](../reference/references.md#kumagai2014) 和 [Freysoldt 等 (2009)](../reference/references.md#freysoldt2009)。[Komsa 等 (2012)](../reference/references.md#komsa2012) 和 [Freysoldt 等 (2011)](../reference/references.md#freysoldt2011) 解释并比较了这类方法。
 
-<!-- translated from c116279a30e6 -->
+<!-- translated from b167816e669c -->

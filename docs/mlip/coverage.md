@@ -80,7 +80,7 @@ x^{(1)}_j = \frac{w(r_{ij})}{r_{ij}},
 \qquad
 x^{(2)}_s = \frac{1}{k} \sum_j \left[ \frac{\sqrt{w(r_{ij}) w(r_{il})}}{r_{jl}} \right]_{(s)},
 \qquad
-w(r) = \left( 1 - \frac{r^2}{r_c^2} \right)^2
+w(r) = \left( 1 - \frac{r^2}{r_c^2} \right)^2.
 $$
 
 Here [·]<sub>(s)</sub> is the s-th largest value over the other neighbors l of i, for s = 1
@@ -94,7 +94,7 @@ set and the information gain δH of another point y are
 $$
 H = -\frac{1}{N} \sum_{i=1}^{N} \ln \left[ \frac{1}{N} \sum_{j=1}^{N} e^{-|x_i - x_j|^2 / 2h^2} \right],
 \qquad
-\delta H(y) = -\ln \sum_{j=1}^{N} e^{-|y - x_j|^2 / 2h^2}
+\delta H(y) = -\ln \sum_{j=1}^{N} e^{-|y - x_j|^2 / 2h^2}.
 $$
 
 **How to read H.** It is zero when all points are the same, and ln N when no two of them are

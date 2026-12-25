@@ -149,7 +149,7 @@ components $\alpha_k$ ([Wallace (1972)](../reference/references.md#wallace1972))
 
 $$
 C^S_{ij} = C^T_{ij} + \frac{T V \lambda_i\lambda_j}{C_V}, \qquad
-\lambda_i = \sum_k C^T_{ik}\,\alpha_k
+\lambda_i = \sum_k C^T_{ik}\,\alpha_k.
 $$
 
 MDAPY gets $\alpha$ from how the shape of the cells changes with their volume.

@@ -319,7 +319,7 @@ v(\mathbf r) = \sum_{\mathbf R} \frac{\operatorname{erfc}(\gamma s_{\mathbf R})}
 + \frac{4\pi}{\Omega} \sum_{\mathbf G \neq 0}
 \frac{e^{-\mathbf G \epsilon \mathbf G / 4\gamma^2}}{\mathbf G \epsilon \mathbf G}\,
 e^{i \mathbf G \cdot \mathbf r} - \frac{\pi}{\Omega \gamma^2},
-\qquad s_{\mathbf R}^2 = (\mathbf r + \mathbf R)\, \epsilon^{-1} (\mathbf r + \mathbf R),
+\qquad s_{\mathbf R}^2 = (\mathbf r + \mathbf R)\, \epsilon^{-1} (\mathbf r + \mathbf R).
 $$
 
 The sums run over the lattice vectors $\mathbf R$ and the reciprocal lattice vectors

@@ -60,7 +60,7 @@ E = \frac{1}{2} \sum_i \sum_{j \neq i} f_C(r_{ij}) \left[ f_R(r_{ij}) + b_{ij} f
 \qquad
 b_{ij} = \left( 1 + \beta^n \zeta_{ij}^n \right)^{-1/2n},
 \qquad
-\zeta_{ij} = \sum_{k \neq i, j} f_C(r_{ik}) g(\theta_{ijk}) e^{\lambda_3^m (r_{ij} - r_{ik})^m}
+\zeta_{ij} = \sum_{k \neq i, j} f_C(r_{ik}) g(\theta_{ijk}) e^{\lambda_3^m (r_{ij} - r_{ik})^m}.
 $$
 
 Each bond has a repulsion $f_R = A e^{-\lambda_1 r}$ and an attraction

@@ -211,7 +211,7 @@ $$
 F_\mathrm{springs} = \frac{3 k_B T}{N} \sum_i \ln\frac{\hbar\omega_i}{k_B T},
 \qquad
 F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
-\left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
+\left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right],
 $$
 
 where $k_B$ is the Boltzmann constant, $\hbar$ the reduced Planck constant, $m_i$ the mass
@@ -242,7 +242,7 @@ the last and back. The mean enthalpy $H$ per atom of the two runs gives the Gibb
 every temperature in between:
 
 $$
-\frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT',
+\frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT'.
 $$
 
 In MDAPY the switching runs use a [`Switch`](../simulation/switching.md) to

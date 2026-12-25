@@ -170,7 +170,7 @@ $$
 F_\mathrm{springs} = \frac{3 k_B T}{N} \sum_i \ln\frac{\hbar\omega_i}{k_B T},
 \qquad
 F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
-\left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
+\left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right],
 $$
 
 其中 $k_B$ 是 Boltzmann 常数，$\hbar$ 是约化 Planck 常数，$m_i$ 是原子 $i$ 的质量，$\omega_i = \sqrt{k_i/m_i}$ 是其弹簧的角频率，$M$ 是所有原子的总质量。
@@ -189,7 +189,7 @@ $$
 **其他温度。**随后，温度从第一个值 $T_0$ 缓慢变到最后一个值，再变回来。两次运行中每个原子的平均焓 $H$ 给出其间每个温度下的 Gibbs 能：
 
 $$
-\frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT',
+\frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT'.
 $$
 
 在 MDAPY 中，切换运行使用 [`Switch`](../simulation/switching.md)，切换到 [`Springs`](../simulation/switching.md#springs) 或 [`UhlenbeckFord`](../simulation/potentials/pair-potentials.md#the-uhlenbeckford-model)。对固体，Langevin 恒温器用 `keep_momentum` 保持动量守恒。在 LAMMPS 中，对应的是 `fix ti/spring`，以及带有 `ufm` 的 `pair_style hybrid/scaled`；固体的恒温器是带有 `zero yes` 的 `fix langevin`。
@@ -197,4 +197,4 @@ $$
 !!! quote "请引用"
     固体请引用 [Frenkel 和 Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas 等 (2016)](../reference/references.md#freitas2016)，液体请引用 [Paula Leite 等 (2016)](../reference/references.md#paulaleite2016)。
 
-<!-- translated from 1d5b279907b7 -->
+<!-- translated from 8974c51025f2 -->

@@ -231,7 +231,7 @@ boundaries of area $A$. The crystal has the energy $e$ and the volume $v$ per at
 energy and the excess volume of the boundary are
 
 $$
-\gamma = \frac{E - N e}{2A}, \qquad [V] = \frac{V - N v}{2A}
+\gamma = \frac{E - N e}{2A}, \qquad [V] = \frac{V - N v}{2A}.
 $$
 
 ## See also

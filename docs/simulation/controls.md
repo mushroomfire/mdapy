@@ -3,33 +3,28 @@
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix setforce`, `move`, `addforce` and `langevin`</p>
 
 !!! tip "With a LAMMPS potential"
-    In LAMMPS, atoms held along some directions need a box whose
-    first vector is along x and second in the xy plane, and a run takes at most 24
-    controls. With a LAMMPS calculator, `MolecularDynamics(..., engine="mdapy")` runs
-    them in MDAPY's dynamics, which has neither limit, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+    LAMMPS has two limits. Atoms held along only some directions need a box whose first
+    vector is along x and whose second is in the xy plane, and a run accepts at most 24
+    controls. To avoid both, pass `engine="mdapy"` to `MolecularDynamics`: MDAPY then moves
+    the atoms and LAMMPS computes the forces. See [A LAMMPS potential in MDAPY's
+    dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 
-A run of [molecular dynamics](running.md) can hold some atoms still, move
-others at a velocity, push others and keep others at a temperature: the
-controls of the run. Each acts on
-a group, an (N,) bool mask over the atoms of the system, and lasts for the
-run it is given to, through `controls` of `run` or `iterate`. Others act on the
-whole run: a [`Deform`](deformation.md) deforms the box, an
-[`AdaptiveTimestep`](adaptive-timestep.md) sets the time step, a
-[`Switch`](switching.md) turns the potential into another, a [`Wall`](walls.md) or
-an [`Indenter`](indentation.md) pushes the atoms that reach it, an
-[`ElectronicStopping`](electronic-stopping.md) slows the fast atoms, a
-[`TwoTemperature`](two-temperature.md) gives the electrons a temperature of their own
-that heats and cools the atoms, a [`SpinLangevin`](spin-lattice.md) is the bath of
-magnetic moments, a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)
-lets atoms of different elements trade places by Monte Carlo, and with a
-[`Deposit`](deposition.md) atoms arrive at a surface. All of them act in
-MDAPY, on the processor and on the [GPU](gpu.md); all but the
-`Switch`, `SpinLangevin`, `SwapAtoms` and `Deposit` act in LAMMPS too. They live in their own module, beside `MolecularDynamics`:
+Many simulations treat some atoms differently from the rest, for example a wall that is held
+still, a grip that pulls, or a layer that is kept at a temperature. Controls do this. You
+pass them to `run` or `iterate` in the list `controls`, and they act for that run only.
+
+Four controls act on a group of atoms, which you choose with an (N,) bool mask over the
+atoms of the system. This page explains them: `Hold` keeps atoms still, `Move` moves them at
+a velocity, `AddForce` pushes them, and `Langevin` keeps them at a temperature. The other
+controls act on the box, the time step, the potential or all the atoms, and each has a page
+of its own, linked in the [table below](#controls).
+
+Import the controls from their own module:
 `from mdapy.simulation.controls import Hold, Move`.
 
-Copper sheared between two walls at 300 K: the bottom wall held, the top
-one moved along x at 0.2 Å/ps, 20 m/s, the force of the crystal on it
-recorded.
+As an example, shear copper between two walls at 300 K. The bottom wall is held. The top
+wall moves along x at 0.2 Å/ps, which is 20 m/s, and MDAPY records the force of the crystal
+on it:
 
 ```python
 import numpy as np
@@ -59,10 +54,10 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     thermo = md.thermo
 ```
 
-`thermo` records `top_force`, the force of the potential on the atoms of the
-top wall; the stress of the crystal is the opposite force per area of the
-walls, and its strain the distance the top wall went over the distance
-between the walls:
+The column `top_force` of `thermo` is the force of the potential on the atoms of the top
+wall. The shear stress of the crystal is the opposite force divided by the area of the wall.
+The strain is the distance that the top wall has moved, divided by the distance between the
+walls:
 
 ```python
 from mdapy.visualization import plot
@@ -83,100 +78,121 @@ with plot.style():
 
 ![Shear stress against shear strain of copper between two walls](images/controls-shear.png)
 
-*The shear stress of copper sheared along [100] on (001) at 300 K. It rises
-at first by 68 GPa per unit strain, near the elastic constant C44 = 75 GPa
-of this potential at 0 K, softer at 300 K; at about 11 GPa the crystal
-yields and the stress falls, to rise again as the walls go on. Each point is
-the force at one step, which the vibrations of the atoms shake.*
+*The shear stress of copper against its strain, sheared along [100] on the (001) plane at
+300 K. At first the stress rises by 68 GPa per unit strain. This is close to the elastic
+constant C44 of this potential, 75 GPa at 0 K, which is lower at 300 K. At about 11 GPa the
+crystal yields and the stress falls, then rises again as the wall moves on. Each point is
+the force at a single step, so the vibrations of the atoms scatter it.*
 
 ## Controls
 
 | Control | Meaning |
 |---|---|
-| `Hold(mask, *, directions="xyz")` | the atoms keep still along the axes `directions` of the system, any of `"x"`, `"y"` and `"z"`: their velocities there are zero and their forces do nothing, as a `movable` column that is False there |
-| `Move(mask, velocity, *, name=None)` | the atoms move together at `velocity`, (3,) float64 in Å/ps in the axes of the system, whatever the forces on them; with a `name`, `thermo` records `<name>_force`, the force of the potential on them |
-| `AddForce(mask, force)` | adds `force`, (3,) float64 in eV/Å in the axes of the system, to each atom (LAMMPS `fix addforce`) |
-| `Langevin(mask, temperature, *, damping=None, seed=None, name=None)` | a heat bath: friction and random forces on the atoms of the group alone, as the `"langevin"` thermostat of `run` gives every atom; with a `name`, `thermo` records `<name>_energy`, the heat in eV it gave the group since the run began, negative when it took heat away |
-| `Deform(*, xx=0.0, yy=0.0, zz=0.0, yz=0.0, xz=0.0, xy=0.0, kind="engineering")` | the box stretched, compressed or sheared at constant strain rates, the atoms carried with it: see [Deformation](deformation.md) |
-| `AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)` | the time step of the fastest atom, in which no atom moves more than `max_distance`: see [Adaptive time step](adaptive-timestep.md) |
-| `Switch(target, *, start=0.0, stop=1.0, name=None)` | the potential turned into another along the run, for thermodynamic integration: see [Switching between potentials](switching.md) |
-| `Wall(axis="z", *, side="low", position=None, velocity=0.0)` | a flat wall that reflects the atoms, still or moving as a piston: see [Walls](walls.md) |
-| `Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)` | a virtual indenter that pushes the atoms out of a sphere, a cylinder or the region beyond a plane, the force on it recorded: see [Indentation](indentation.md) |
-| `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | the friction of the electrons on the atoms faster than an energy, the energy it took recorded: see [Electronic stopping](electronic-stopping.md) |
-| `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | the electrons on a grid of cells with a temperature of their own, which conduct heat and exchange it with the atoms: see [Two-temperature model](two-temperature.md) |
-| `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` | the bath of the magnetic moments of a `SpinHamiltonian`, damping and random fields at a temperature: see [Spin-lattice dynamics](spin-lattice.md) |
-| `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | Monte Carlo of swaps every so many steps: atoms of different elements trade places, accepted by the change of the energy: see [Monte Carlo of swaps](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
-| `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | atoms that arrive at a surface every so many steps, and those that leave it taken out: see [Deposition](deposition.md) |
+| `Hold(mask, *, directions="xyz")` | keeps the atoms still along the axes in `directions`, any of `"x"`, `"y"` and `"z"`. Their velocities along these axes are zero and forces do not move them, as with a `movable` column that is False there |
+| `Move(mask, velocity, *, name=None)` | moves the atoms together at `velocity`, (3,) float64 in Å/ps in the axes of the system, whatever the forces on them. With a `name`, `thermo` records `<name>_force`, the force of the potential on them |
+| `AddForce(mask, force)` | adds `force`, (3,) float64 in eV/Å in the axes of the system, to each atom |
+| `Langevin(mask, temperature, *, damping=None, seed=None, name=None)` | a heat bath: applies friction and random forces to the atoms of the group, as the `"langevin"` thermostat of `run` does to every atom. With a `name`, `thermo` records `<name>_energy`, the heat in eV that the bath has given the group since the run began, negative when it took heat away |
+| `Deform(*, xx=0.0, yy=0.0, zz=0.0, yz=0.0, xz=0.0, xy=0.0, kind="engineering")` | stretches, compresses or shears the box at constant strain rates and carries the atoms with it. See [Deformation](deformation.md) |
+| `AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)` | adapts the time step to the fastest atom, so that no atom moves more than `max_distance` in a step. See [Adaptive time step](adaptive-timestep.md) |
+| `Switch(target, *, start=0.0, stop=1.0, name=None)` | turns the potential into another one during the run, for thermodynamic integration. See [Switching between potentials](switching.md) |
+| `Wall(axis="z", *, side="low", position=None, velocity=0.0)` | a flat wall that reflects the atoms. It stands still or moves like a piston. See [Walls](walls.md) |
+| `Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)` | a virtual indenter that pushes the atoms out of a sphere, a cylinder or the region beyond a plane. With a `name`, `thermo` records the force on it. See [Indentation](indentation.md) |
+| `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | slows atoms above a kinetic energy by the friction of the electrons, and records the energy they lose. See [Electronic stopping](electronic-stopping.md) |
+| `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | gives the electrons a temperature of their own on a grid of cells, where they conduct heat and exchange it with the atoms. See [Two-temperature model](two-temperature.md) |
+| `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` | a heat bath for the magnetic moments of a `SpinHamiltonian` or a magnetic model: damping and random fields at a temperature. See [Spin-lattice MD](spin-lattice.md) |
+| `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | Monte Carlo swaps of atoms: every `every` steps, atoms of different elements try to exchange their places, and the change of the energy decides whether they do. See [Monte Carlo swaps of atoms](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
+| `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | lets atoms arrive at a surface every `every` steps, and removes those that leave it. See [Deposition](deposition.md) |
+
+All of them work in MDAPY's own dynamics, on the processor and on the [GPU](gpu.md).
+`Switch`, `SpinLangevin`, `SwapAtoms` and `Deposit` do not work in LAMMPS.
+
+The parameters of the four controls for groups are:
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `mask` | (N,) bool | | | the atoms of the group |
-| `directions` | str | `"xyz"` | | the axes along which `Hold` holds them |
-| `velocity` | (3,) float64 | | Å/ps | the velocity of the atoms `Move` moves |
-| `force` | (3,) float64 | | eV/Å | the force `AddForce` adds to each atom |
-| `temperature` | float64 or (float64, float64) | | K | the temperature of a `Langevin` bath, or its values at the start and the end of the run |
+| `directions` | str | `"xyz"` | | the axes along which `Hold` keeps the atoms still |
+| `velocity` | (3,) float64 | | Å/ps | the velocity at which `Move` moves the atoms |
+| `force` | (3,) float64 | | eV/Å | the force that `AddForce` adds to each atom |
+| `temperature` | float64 or (float64, float64) | | K | the temperature of a `Langevin` bath; two values are for the start and the end of the run |
 | `damping` | float64 | 100 time steps | ps | the damping time of a `Langevin` bath |
-| `seed` | int32 | `None` | | seed of the random forces of a `Langevin` bath, positive; unpredictable when `None`; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
-| `name` | str | `None` | | a word: the column `<name>_force` or `<name>_energy` of `thermo` |
+| `seed` | int32 | `None` | | seed of the random forces of a `Langevin` bath, positive. With `None` every run differs. Several runs with the same seed [continue one sequence](ensembles.md#seeds-over-several-runs) |
+| `name` | str | `None` | | a word, from which `thermo` names the column `<name>_force` or `<name>_energy` |
 
 ## How they act
 
-The [step of the integrator](ensembles.md#how-mdapy-integrates) draws where each
-control acts in a step.
+The diagram of [a time step](ensembles.md#how-mdapy-integrates) shows where each control
+acts.
 
-- The order of the controls in `controls` does not matter. In each step, after the
-  atoms move, the [walls](walls.md) put back the atoms that passed them; then come the
-  forces of the potential, the force on each named `Move` group is recorded, the
-  [indenters](indentation.md), the [electronic stopping](electronic-stopping.md) and
-  `AddForce` add theirs, and last `Hold` and `Move`
-  set the velocities of their atoms. The baths act at each half step, as the
-  thermostat does. In LAMMPS the indenters and the added forces are defined first,
-  as LAMMPS applies its fixes in the order they are defined.
-- The velocities of held and moved atoms are set at the start of the run,
-  and stay: the steps of the integrator and the thermostat leave them, and
-  their forces do nothing.
-- The temperature, that of `thermo` and that the thermostat holds, counts
-  the directions that move freely, those no control or `movable` column
-  holds or moves; with atoms held or moved, the total momentum is not kept,
-  and no direction is taken away for it. The kinetic and total energies are
-  those of all the atoms.
-- `<name>_force` is the force of the potential, without the forces controls
-  add, in eV/Å in the axes of the system; it is null in the rows of the runs
-  without that control.
-- An added force does work on the atoms but has no part in the virial: the
-  pressure and stress are those of the potential and the velocities.
-- A `Langevin` bath takes the place of the thermostat of the run, with
-  `"nve"` or `"nph"`: a hot bath at one end of a crystal and a cold one at the
-  other drive heat through it, and borders that take up the heat of a
-  collision cascade keep the rest at its temperature. The energy of the atoms
-  changes by the heat the baths give, to the error of the integrator. Each
-  bath draws its random forces in MDAPY as the `"langevin"` thermostat does,
-  over half steps; in LAMMPS it is a `fix langevin`, whose random forces
-  differ, so the runs agree in their averages.
-- Atoms held or moved by a control do not go together with a barostat or a
-  `Deform`: the box would carry the walls.
-- In LAMMPS the controls are its fixes: `setforce` with `velocity set` for
-  `Hold`, `move linear` for `Move`, `addforce` for `AddForce`, and the
-  ensemble on the atoms that move freely, whose temperature counts the
-  same directions; the runs are those of MDAPY, step by step. Atoms held
-  along some directions only need there a box whose first vector is along x
-  and second in the xy plane, the axes of LAMMPS.
-- On the [GPU](gpu.md) the controls act on the device as on the processor,
-  their groups following the atoms; a bath draws its random forces there as
-  the GPU's `"langevin"` thermostat does, the same for the same seed, other
-  than those of the processor.
+**Held and moved atoms.** Their velocities are set at the start of the run and stay the
+same. Neither the forces nor the thermostat change them. A barostat or a `Deform` cannot run
+together with held or moved atoms, because the changing box would carry the walls with it.
+
+**Temperature.** The temperature in `thermo`, which the thermostat also controls, counts
+only the directions along which atoms can move, without those that a control or a `movable`
+column holds or moves. As the total momentum is not conserved in such a run, no three
+directions are subtracted for it. The kinetic and total energies in `thermo` include all the
+atoms.
+
+**Recorded forces.** `<name>_force` is the force of the potential alone, in eV/Å in the axes
+of the system. Forces that other controls add are not in it. The column is null in the rows
+of runs without that control.
+
+**Added forces.** The force of an `AddForce` does work on the atoms but does not enter the
+virial, so `pressure` and `stress` contain only the potential and the velocities.
+
+**Heat baths.** `Langevin` controls replace the thermostat of the run, so use them with
+`"nve"` or `"nph"`. For example, a hot bath at one end of a crystal and a cold one at the
+other drive heat through it, or a layer at the border takes up the heat of a collision
+cascade. The energy of the atoms changes by the heat that the baths give, apart from the
+error of the integrator.
+
+**Order.** The order of the controls in the list does not matter. In each step MDAPY applies
+them in this order:
+
+1. The baths act for half a step.
+2. The atoms move, and [walls](walls.md) reflect those that crossed them.
+3. The potential computes the forces, and MDAPY records the force on each named group of
+   `Move`.
+4. [Indenters](indentation.md), [electronic stopping](electronic-stopping.md) and `AddForce`
+   add their forces.
+5. `Hold` and `Move` remove the forces on their atoms.
+6. The baths act for the second half of the step.
+
+The remaining controls act at the beginning or at the end of the step, as the diagram shows.
+
+**In LAMMPS.** `Hold` becomes `fix setforce` with `velocity set`, `Move` becomes
+`fix move linear`, `AddForce` becomes `fix addforce` and `Langevin` becomes `fix langevin`.
+The fix of the ensemble acts on the atoms that move freely, and its temperature counts the
+same directions as in MDAPY. MDAPY defines the indenters and the added forces first, because
+LAMMPS applies its fixes in the order of their definition. The run agrees with one in MDAPY
+step by step, except with a `Langevin` bath. LAMMPS draws other random forces, so there the
+two agree in their averages.
+
+**On the GPU.** The controls do the same as on the processor. A `Langevin` bath with the
+same `seed` also draws the same random numbers on both.
 
 ## Errors
 
-`run` and `iterate` raise `InvalidParameter` for a control that is not a
-`Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`,
-`Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin`, `SwapAtoms` or `Deposit`, a group of another number of atoms,
-an atom both held and moved, moved by two controls, moved and in a bath, or
-in two baths, two controls of one name, held or moved atoms with a barostat or a `Deform`,
-a bath with the thermostat of `"nvt"` or `"npt"`, on the GPU more than 31
-groups moved with a name, bathed or slowed by an `ElectronicStopping` with a `mask`, and, in LAMMPS, more than 24 controls or
-atoms held along some directions in a box not in the form of LAMMPS. The controls raise it for a mask that is not
-(N,) bool, `directions` other than some of x, y and z, a velocity or force
-that is not three finite numbers, a temperature that is not positive, a
-damping that is not positive, a seed that is not a positive integer, and a
-name that is not a word.
+The controls themselves raise `InvalidParameter` for:
+
+- a mask that is not (N,) bool, or `directions` other than some of x, y and z;
+- a velocity or a force that is not three finite numbers;
+- a temperature or a damping that is not positive, or a seed that is not a positive integer;
+- a name that is not a word.
+
+`run` and `iterate` raise `InvalidParameter` for:
+
+- something in `controls` that is not one of the controls above;
+- a mask for another number of atoms;
+- an atom that is both held and moved, is moved by two controls, is in two baths, or is
+  moved and in a bath;
+- two controls with the same name;
+- held or moved atoms with a barostat or a `Deform`;
+- a `Langevin` bath with `"nvt"`, `"npt"` or `"nphug"`, and any control with `"msst"`;
+- on the GPU, more than 31 groups in one run, counting those of `Move`, of `Langevin` and
+  the `mask` of an `ElectronicStopping` or a `TwoTemperature`;
+- in LAMMPS, more than 24 controls, or atoms held along some directions in a box whose first
+  vector is not along x or whose second is not in the xy plane.
+
+The pages of the other controls list the errors of those controls.

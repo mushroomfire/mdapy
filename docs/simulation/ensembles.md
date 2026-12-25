@@ -2,12 +2,13 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix nve`, `nvt`, `npt`, `nph` and `langevin`</p>
 
-`ensemble` of [`run`](running.md#running) says what the dynamics keeps: the energy,
-the temperature, the pressure, or for a shock the states behind it. A thermostat holds
-the temperature and a barostat the pressure; their targets may change across a run.
+The ensemble is what a simulation keeps constant: the energy, the temperature, the pressure,
+or, for a shock, the state behind the shock front. You choose it with the parameter
+`ensemble` of [`run`](running.md#running). A thermostat controls the temperature and a
+barostat the pressure, and both targets may change during a run.
 
-Copper heated from 300 K to 900 K in 20 ps at zero pressure, the box free along each
-axis: its lattice parameter grows with the temperature, as thermal expansion does.
+This example heats copper from 300 K to 900 K in 20 ps at zero pressure. The box can change
+its length along each axis, so the lattice parameter shows the thermal expansion:
 
 ```python
 from mdapy.build import build_crystal
@@ -46,85 +47,100 @@ with plot.style():
 
 ![Lattice parameter of copper heated at zero pressure](images/ensembles.png)
 
-*Each point is a record of the run: the temperature of the atoms scatters about the
-target that rises from 300 K to 900 K, and the box follows it at zero pressure.*
+*The lattice parameter of copper against its temperature while it is heated at zero
+pressure. Each point is one record of the run. The temperature of the atoms fluctuates about
+the target, which rises from 300 K to 900 K.*
 
 | `ensemble` | Keeps | LAMMPS |
 |---|---|---|
 | `"nve"` | the energy | `fix nve` |
-| `"nvt"` | the temperature, with a thermostat | `fix nvt`, or `fix langevin` with `fix nve` |
-| `"npt"` | the temperature and the pressure, with a thermostat and a barostat | `fix npt`, or `fix langevin` with `fix nph` |
-| `"nph"` | the pressure, with a barostat alone | `fix nph` |
-| `"nphug"` | the pressure, and the energy on the Hugoniot of a reference state: see [Hugoniostat](hugoniostat.md) | `fix nphug` |
-| `"msst"` | the stress along an axis on the Rayleigh line of a shock: see [Multiscale shock technique](msst.md) | `fix msst` |
+| `"nvt"` | the temperature, with a thermostat | `fix nvt`, or `fix nve` with `fix langevin` |
+| `"npt"` | the temperature and the pressure, with a thermostat and a barostat | `fix npt`, or `fix nph` with `fix langevin` |
+| `"nph"` | the pressure, with a barostat and no thermostat | `fix nph` |
+| `"nphug"` | the pressure, and the energy that belongs to it on the Hugoniot of a reference state. See [Hugoniostat](hugoniostat.md) | `fix nphug` |
+| `"msst"` | the stress along one axis, on the Rayleigh line of a shock. See [Multiscale shock technique](msst.md) | `fix msst` |
 
 ## Thermostats
 
-`thermostat="nose-hoover"`, the default, is a chain of three Nosé–Hoover thermostats:
-deterministic, the same run for the same start. `thermostat="langevin"` adds friction
-and random forces to every atom, as LAMMPS's `fix langevin` with `fix nve` or `fix nph`,
-with the random numbers of `seed`. `thermostat_damping`, 100 time steps by default, is
-the time over which the thermostat brings the temperature to its target. A
-[`Langevin` control](controls.md) is a heat bath on a group of atoms alone.
+There are two thermostats:
 
-`keep_momentum=True` makes the random forces sum to zero, so that the total momentum is
-kept, with no atoms held or moved. Each atom gives up a share of their sum by its mass,
-which is the velocity that the noise gives the center of mass: the velocities are then
-those of the equilibrium at a fixed momentum, whatever the masses. In mixed precision on
-the GPU the forces, of single precision, move the momentum a little themselves.
+- `thermostat="nose-hoover"`, the default, is a chain of three Nosé–Hoover thermostats. It
+  is deterministic: the same start gives the same run.
+- `thermostat="langevin"` adds friction and random forces to every atom, like `fix langevin`
+  of LAMMPS together with `fix nve` or `fix nph`. The random numbers come from `seed`.
 
-With LAMMPS as the engine this is `fix langevin ... zero yes`, which takes an equal share
-from each atom. For equal masses that is the same; for unequal ones the temperature is
-too high, by the fraction
+`thermostat_damping` is the time scale on which the thermostat brings the temperature to its
+target. The default is 100 time steps. To heat or cool only a group of atoms, use a
+[`Langevin` control](controls.md) instead.
+
+The random forces of Langevin dynamics do not sum to zero, so they push the center of mass
+about. With `keep_momentum=True` they do sum to zero. A system that starts without total
+momentum, as after `velocities`, then keeps none. This needs a system in which no atoms are
+held or moved. MDAPY subtracts from every atom the velocity that the noise would give the
+center of mass. The velocities then follow the equilibrium distribution at zero momentum,
+whatever the masses of the atoms. In mixed precision on the GPU the forces are in single
+precision, and their rounding still changes the momentum a little.
+
+In LAMMPS this option is `fix langevin ... zero yes`, which subtracts an equal share of the
+total random force from each atom. For equal masses the result is the same. For unequal
+masses the temperature becomes too high, by the fraction
 
 $$
 \frac{\langle m \rangle \langle 1/m \rangle - 1}{N - 1}
 $$
 
-of the target for $N$ atoms, with the means of the masses $m$ and of their inverses over
-the atoms: 1.8 % for 32 atoms, half of them four times as heavy as the others, and
-0.06 % for 1000.
+of the target, where $N$ is the number of atoms and the means of the masses $m$ and of their
+inverses are over all atoms. If half of the atoms are four times as heavy as the others,
+this is 1.8 % for 32 atoms and 0.06 % for 1000 atoms.
 
 ### Seeds over several runs
 
-In MDAPY's dynamics the random numbers of a `seed` are one sequence over the runs of a
-`MolecularDynamics`: a run with a seed goes on where the last run with that seed
-stopped, so that `run(300)` then `run(700)` with the same seed is `run(1000)`, and the
-noise of a loop of short runs or of an equilibration and the run after it never
-repeats, as a fix of LAMMPS that stays defined keeps its random numbers over the runs
-of a script. This holds for the `seed` of `run` and for those of the `Langevin`,
-`TwoTemperature`, `SpinLangevin`, `SwapAtoms` and `Deposit` controls, on the processor, the GPU and
-[many processes](processes.md), and through a [restart file](restart.md), which keeps
-how far each seed has come. Each kind of noise counts its own seeds, and a seed that
-comes for the first time starts at its first numbers; baths of one seed in the same run
-draw the same numbers of the sequence, each for its own atoms. Without a seed every
-run draws a new one.
+In MDAPY's own dynamics, a `seed` stands for one sequence of random numbers that continues
+over all the runs of a `MolecularDynamics`. A run with a seed goes on where the last run
+with the same seed stopped. So `run(300)` followed by `run(700)` with the same seed is the
+same as `run(1000)`, and a loop of short runs never repeats its noise. LAMMPS does the same
+for a fix that stays defined over the runs of a script.
 
-With the LAMMPS engine the sequence does not go on from run to run, as MDAPY defines
-the fix of each run anew, but no run draws the numbers of an earlier one again: the
-first run with a seed gives LAMMPS the seed itself, and each later run with it another
-seed, made from the seed, the kind of noise and the number of the run. The same runs
-in the same order give the same atoms; `run(300)` then `run(700)` is not `run(1000)`
-there.
+This holds for the `seed` of `run` and for the seeds of the controls `Langevin`,
+`TwoTemperature`, `SpinLangevin`, `SwapAtoms` and `Deposit`. It holds wherever they run, on
+the processor, the GPU and [many processes](processes.md), and a [restart file](restart.md)
+stores how far each seed has come. In detail:
+
+- Each kind of noise counts its own seeds, so the thermostat and a `SwapAtoms` can have the
+  same seed without sharing numbers.
+- A seed that is used for the first time starts at the beginning of its sequence.
+- Two `Langevin` baths with the same seed in one run draw the same part of the sequence,
+  each for its own atoms.
+- Without a seed, every run draws a new one.
+
+In LAMMPS the sequence does not continue, because MDAPY defines the fixes of each run anew.
+No run repeats the numbers of an earlier one, though. The first run with a seed passes the
+seed itself to LAMMPS. Each later run passes another seed, computed from the seed, the kind
+of noise and the number of the run. The same runs in the same order therefore give the same
+atoms, but `run(300)` followed by `run(700)` is not `run(1000)`.
 
 ## Barostats
 
-`barostat_damping`, 1000 time steps by default, is the time over which the barostat
-brings the pressure to its target. `barostat` says how the box may change:
+`barostat_damping` is the time scale on which the barostat brings the pressure to its
+target. The default is 1000 time steps. `barostat` says how the box may change:
 
 | `barostat` | The box | LAMMPS |
 |---|---|---|
-| `"iso"` | alike in every direction | `iso` |
-| `"aniso"` | along each axis, in a box periodic in every direction | `aniso` |
-| `"tri"` | in any way, in a box periodic in every direction | `tri` |
-| `"xy"` | alike along its first two vectors, the third kept, in a box periodic along them | `x`, `y`, `couple xy` |
-| `"x"`, `"y"`, `"z"` | along that axis alone, the others kept, in a box periodic along it with its first vector along x and its second in the xy plane | `x`, `y` or `z` |
+| `"iso"` | all lengths change by the same factor | `iso` |
+| `"aniso"` | the length along each axis changes on its own | `aniso` |
+| `"tri"` | lengths and angles all change on their own | `tri` |
+| `"xy"` | the first two vectors change by the same factor, the third vector stays | `x`, `y`, `couple xy` |
+| `"x"`, `"y"`, `"z"` | only the length along that axis changes. The first box vector must be along x and the second in the xy plane | `x`, `y` or `z` |
 
-[A sheet](../properties/sheets.md#molecular-dynamics) changes in its plane only.
+Every barostat needs a box that is periodic in all three directions or a sheet, a box that
+is periodic along its first two vectors only. A
+[sheet](../properties/sheets.md#molecular-dynamics) changes only in its plane, whichever
+barostat you choose, and `"z"` is not possible for it.
 
 ## How MDAPY integrates
 
-One step of a run, in the order MDAPY takes it ([MSST](msst.md) has its own):
+The diagram shows one time step in the order in which MDAPY computes it. [MSST](msst.md) has
+an integrator of its own.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
@@ -143,28 +159,32 @@ flowchart TB
     W --> N
 ```
 
-On the [GPU](gpu.md) every box stays on the card; each step copies back only the few
-numbers the thermostat and the barostat need. With [path integrals](pimd.md) the forces
-are computed for each bead. The [controls](controls.md#how-they-act) act at the boxes
-named after them.
+On the [GPU](gpu.md) all of this happens on the card, and each step copies back only the few
+numbers that the thermostat and the barostat need. With [path integrals](pimd.md) the forces
+are computed for each bead. The [controls](controls.md#how-they-act) act in the boxes that
+name them.
 
-MDAPY integrates the equations of motion that LAMMPS's fixes `nve`, `nvt`,
-`npt`, `nph`, `nphug` and `msst` integrate, in the same steps: velocity Verlet, a chain of
-three Nosé–Hoover thermostats, and the barostat of Martyna, Tobias and Klein
-on the lengths and tilts of the box. Its constants of nature are those of
-MDAPY (CODATA 2018), which differ from those of LAMMPS's metal units by about
-one part in a million. Langevin dynamics adds friction and random forces for
-half a step before and after each step. Every step calls the calculator
-once; a neighbor list with a skin of 1 Å serves several steps, also while a
-barostat or a `Deform` changes the box, until the motion of the atoms and the
-strain of the box together could bring a pair that is not in it within the
-cutoff. The masses are those of the `mass` column, or of the elements; LAMMPS
-takes those of some potential files, such as EAM's.
+MDAPY integrates the same equations of motion as the fixes `nve`, `nvt`, `npt`, `nph`,
+`nphug` and `msst` of LAMMPS, in the same steps. The method is velocity Verlet with a chain
+of three Nosé–Hoover thermostats and the barostat of Martyna, Tobias and Klein, which acts
+on the lengths and tilts of the box. Langevin dynamics adds friction and random forces for
+half a time step at the beginning and at the end of each step.
+
+Two differences from LAMMPS remain. The constants of nature are the CODATA 2018 values of
+MDAPY, which differ from the metal units of LAMMPS by about one part in a million. The
+masses come from the `mass` column or, without one, from the elements, while LAMMPS takes
+the masses of some potentials, such as EAM, from the potential file.
+
+MDAPY computes the forces once per step, and once more when a control has swapped, added or
+removed atoms. The neighbor list includes a skin of 1 Å beyond the cutoff, so that one list
+serves several steps, also while a barostat or a `Deform` changes the box. MDAPY builds a
+new list as soon as the motion of the atoms and the strain of the box together could bring a
+missing pair within the cutoff.
 
 ## Errors
 
-The ensembles, thermostats and barostats raise what [`run`](running.md#errors) raises
-for them.
+Invalid ensembles, thermostats and barostats raise the errors listed for
+[`run`](running.md#errors).
 
 !!! quote "Please cite"
     For MDAPY's own dynamics:

@@ -280,8 +280,8 @@ those that some ensembles and controls add.
 | | `MissingProperty` | a system without masses or elements; `element` for a system without elements |
 | `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads |
 | | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms without a temperature |
-| | | a barostat the box cannot take: `"aniso"` or `"tri"` in a box that is not periodic, `"xy"` in one not periodic along its first two vectors, `"x"`, `"y"` or `"z"` in one not periodic along that axis or not in the form of LAMMPS |
-| | | `"nphug"` with two pressures, a temperature, Langevin dynamics, controls, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to another ensemble; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
+| | | a barostat in a box that is periodic neither in every direction nor along its first two vectors; `"x"`, `"y"` or `"z"` in a box that is not periodic along that axis, or whose first vector is not along x or second not in the xy plane |
+| | | `"nphug"` with two pressures, a temperature, Langevin dynamics or a `Langevin` control, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to another ensemble; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
 | | `CalculationFailed` | in MDAPY, the energy or the forces stop being finite |
 | `iterate` | `InvalidParameter` | no `save_every`. It checks its options at once and raises the other errors of `run` while you read its frames |
 | `run`, `iterate`, `velocities`, `command` | `InvalidParameter` | called while the frames of an `iterate` are being read |

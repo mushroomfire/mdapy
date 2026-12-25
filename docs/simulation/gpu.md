@@ -124,15 +124,16 @@ The table compares both precisions with the results of the processor:
 These errors do not grow with the box, because MDAPY stores each position in single
 precision relative to a cell of the neighbor list, only a few Å away.
 
-There are three cases to know about:
+There are two cases to know about:
 
 - **A potential that jumps at its cutoff**, such as `LennardJones` and `Morse` without
   `shift`. A pair whose distance is within rounding of the cutoff, some 1e-6 Å, may be
   counted on the GPU and not on the processor, or the other way round.
 - **Double precision on a consumer GPU.** Such cards are much slower in double than in
   single precision, so prefer mixed precision there.
-- **Langevin dynamics.** The GPU draws its own random numbers. The same seed gives the same
-  run on the GPU every time, but another run than on the processor.
+
+Random forces do not change this comparison. For the same `seed`, Langevin dynamics draws the
+same random numbers on the GPU as on the processor.
 
 ## Molecular dynamics
 
@@ -140,7 +141,8 @@ With a potential of the table above, both the forces and the time steps are comp
 GPU. Everything that [MDAPY's own dynamics](ensembles.md#how-mdapy-integrates) can do on the
 processor works there too: every ensemble (`"nve"`, `"nvt"`, `"npt"`, `"nph"`, `"nphug"` and
 `"msst"`), every barostat, both thermostats, a `movable` column and the
-[controls](controls.md).
+[controls](controls.md). Only [path integrals](pimd.md) differ: the GPU computes their forces,
+and the processor moves the beads.
 
 Other calculators that use a GPU, such as the [plane-wave DFT](../dft/dft.md) and PyTorch
 models, compute only the forces there. The processor then moves the atoms, which takes

@@ -115,7 +115,8 @@ as a crystal above the temperature to which it stayed a crystal.
 The free energies must include the entropy of mixing, which
 [`free_energy`](free-energy.md) gives a liquid by itself and a random solid solution
 with `mixing=True`. Short-range order in a solid solution, which the dynamics cannot
-reach, is left out. All free energies must be at one pressure.
+reach, is left out; [chemical potential differences](chemical-potential.md) of runs with swaps
+include it. All free energies must be at one pressure.
 
 For a phase diagram at 0 K of any number of elements, from energies of formation,
 see the `PhaseDiagram` of [pymatgen](https://pymatgen.org), to which a free energy at

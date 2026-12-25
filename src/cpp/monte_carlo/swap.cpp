@@ -141,33 +141,31 @@ double EamSwaps::refresh(const std::int32_t* species, const Control& control) {
     return parallel_reduce(n, 0, 0.0, sum, [](double a, double b) { return a + b; }, control);
 }
 
-double EamSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_t b,
-                        Trial& trial) {
+double EamSwaps::change(const std::int32_t* species, const Move& move, Trial& trial,
+                        double* added) {
     trial.atoms.clear();
     trial.values.clear();
-    const int sa = species[a], sb = species[b];
+    const int sides = move.sides();
     double energy = 0.0;
-    const std::int64_t sites[2] = {a, b};
-    // The two atoms: their whole new densities, and their pairs. A pair of a
-    // with b, or of either with an image of itself, is in both rows or twice in
-    // one: half of it each time.
-    for (int side = 0; side < 2; ++side) {
-        const std::int64_t i = sites[side];
-        const int from = side == 0 ? sa : sb, to = side == 0 ? sb : sa;
+    // The atoms of the move: their whole new densities, and their pairs. A pair
+    // of a with b, or of either with an image of itself, is in both rows or
+    // twice in one: half of it each time.
+    for (int side = 0; side < sides; ++side) {
+        const std::int64_t i = move.atom(side);
+        const int from = species[i], to = move.to(side);
         double rho = 0.0;
         for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
             const double r = rows_.distances[p];
-            const int before = species[j];
-            const int after = j == a ? sb : j == b ? sa : before;
-            const bool inside = j == a || j == b;
+            const int before = species[j], after = move.after(species, j);
+            const bool inside = move.holds(j);
             rho += potential_.density_of(after, to).value(r);
             energy += (inside ? 0.5 : 1.0) *
                       (potential_.pair_of(to, after).value(r) -
                        potential_.pair_of(from, before).value(r)) / r;
             if (!inside) {
-                added_[j] += potential_.density_of(to, before).value(r) -
-                             potential_.density_of(from, before).value(r);
+                added[j] += potential_.density_of(to, before).value(r) -
+                            potential_.density_of(from, before).value(r);
             }
         }
         energy += embedding(to, rho) - embedding(from, rho_[i]);
@@ -175,12 +173,13 @@ double EamSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_
         trial.values.push_back(rho);
     }
     // the atoms around them, each once: its change is taken at its first pair
-    for (const std::int64_t i : sites) {
+    for (int side = 0; side < sides; ++side) {
+        const std::int64_t i = move.atom(side);
         for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
             const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
-            if (added_[j] != 0.0) {
-                const double rho = rho_[j] + added_[j];
-                added_[j] = 0.0;
+            if (added[j] != 0.0) {
+                const double rho = rho_[j] + added[j];
+                added[j] = 0.0;
                 energy += embedding(species[j], rho) - embedding(species[j], rho_[j]);
                 trial.atoms.push_back(j);
                 trial.values.push_back(rho);
@@ -194,6 +193,39 @@ void EamSwaps::accept(const Trial& trial) {
     for (std::size_t k = 0; k < trial.atoms.size(); ++k) {
         rho_[trial.atoms[k]] = trial.values[k];
     }
+}
+
+void single_changes(double cutoff, const MakeEnergy& make, std::int64_t n,
+                    const std::int32_t* species, const double* positions, const double* matrix,
+                    const std::int64_t* offsets, const index_t* neighbors,
+                    const std::int8_t* shifts, std::int64_t count, const std::int64_t* atoms,
+                    const std::int32_t* to, double* out, const Control& control) {
+    const Rows rows = rows_within(cutoff, n, positions, matrix, offsets, neighbors, shifts);
+    const std::unique_ptr<SwapEnergy> energy = make(rows);
+    energy->refresh(species, control);
+    const auto change = [&](std::int64_t first, std::int64_t some, std::vector<Trial>& trials) {
+        Move moves[kTogether];
+        for (std::int64_t k = 0; k < some; ++k) {
+            moves[k] = Move{atoms[first + k], -1, to[first + k], 0};
+        }
+        trials.resize(static_cast<std::size_t>(kTogether));
+        energy->changes(species, moves, some, trials.data(), false);
+        for (std::int64_t k = 0; k < some; ++k) out[first + k] = trials[k].energy;
+    };
+    if (energy->grain() == 0) {  // the threads share the work of some moves
+        std::vector<Trial> trials;
+        for (std::int64_t first = 0; first < count; first += kTogether) {
+            change(first, std::min(kTogether, count - first), trials);
+            if (control.cancel != nullptr && control.cancel->cancelled()) throw Cancelled();
+        }
+        return;
+    }
+    parallel_for(count, energy->grain(), [&](std::int64_t begin, std::int64_t end) {
+        std::vector<Trial> trials;
+        for (std::int64_t first = begin; first < end; first += kTogether) {
+            change(first, std::min(kTogether, end - first), trials);
+        }
+    }, control);
 }
 
 SwapChain::SwapChain(const calculators::EamPotential& potential, std::int64_t n,
@@ -347,8 +379,8 @@ void SwapChain::settle(std::int64_t index, double beta, const Trial& trial) {
 void SwapChain::decide(std::int64_t index, double beta) {
     if (keep(index)) {
         thread_local Trial trial;
-        const Pair pair{swaps_[index].a, swaps_[index].b};
-        energy_->changes(species_.data(), &pair, 1, &trial);
+        const Move move = move_of(swaps_[index]);
+        energy_->changes(species_.data(), &move, 1, &trial, true);
         settle(index, beta, trial);
     }
 }
@@ -360,19 +392,19 @@ void SwapChain::decide_together(double beta) {
         for (std::int64_t i = begin; i < end; ++i) keep(i);
     });
     attempts_.clear();
-    partners_.clear();
+    moves_.clear();
     for (std::int64_t i = 0; i < size_; ++i) {
         const Swap& swap = swaps_[i];
         if (swap.attempted) {
             attempts_.push_back(i);
-            partners_.emplace_back(swap.a, swap.b);
+            moves_.push_back(move_of(swap));
         }
     }
     const auto count = static_cast<std::int64_t>(attempts_.size());
     trials_.resize(static_cast<std::size_t>(kTogether));
     for (std::int64_t first = 0; first < count; first += kTogether) {
         const std::int64_t some = std::min(kTogether, count - first);
-        energy_->changes(species_.data(), partners_.data() + first, some, trials_.data());
+        energy_->changes(species_.data(), moves_.data() + first, some, trials_.data(), true);
         parallel_for(some, 1, [&](std::int64_t begin, std::int64_t end) {
             for (std::int64_t k = begin; k < end; ++k) {
                 settle(attempts_[first + k], beta, trials_[k]);

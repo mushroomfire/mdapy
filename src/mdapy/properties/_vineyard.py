@@ -79,6 +79,34 @@ class VineyardResult(Result):
         return float(out) if out.ndim == 0 else out
 
 
+def _same_elements(initial: System, saddle: System) -> None:
+    """The check that the two states of an event hold the same atoms, in any order.
+
+    Parameters
+    ----------
+    initial, saddle : System
+        The initial state and the saddle point.
+
+    Raises
+    ------
+    InvalidParameter
+        For another number of atoms, or of the atoms of an element or, without
+        elements, of a type.
+    """
+    if len(initial) != len(saddle):
+        raise InvalidParameter(
+            f"the states have {len(initial)} and {len(saddle)} atoms"
+        )
+    for name in ("element", "type"):  # numbers of types only without elements
+        if name in initial.table.columns and name in saddle.table.columns:
+            kinds = (np.sort(np.array(s[name]).astype(str)) for s in (initial, saddle))
+            if not np.array_equal(*kinds):
+                raise InvalidParameter(
+                    f"the states must hold the same atoms: their {name}s differ"
+                )
+            break
+
+
 def _hessian(system: System, calculator: Calculator, displacement: float) -> np.ndarray:
     """(3N, 3N) second derivatives of the energy in eV/Å², from central
     differences of the forces, made symmetric."""
@@ -158,18 +186,7 @@ def vineyard_rate(
     """
     if not (initial.box.pbc.all() and saddle.box.pbc.all()):
         raise InvalidParameter("both states must be periodic in every direction")
-    if len(initial) != len(saddle):
-        raise InvalidParameter(
-            f"the states have {len(initial)} and {len(saddle)} atoms"
-        )
-    for name in ("element", "type"):  # numbers of types only without elements
-        if name in initial.table.columns and name in saddle.table.columns:
-            kinds = (np.sort(np.array(s[name]).astype(str)) for s in (initial, saddle))
-            if not np.array_equal(*kinds):
-                raise InvalidParameter(
-                    f"the states must hold the same atoms: their {name}s differ"
-                )
-            break
+    _same_elements(initial, saddle)
     if not np.allclose(*(np.sort(_masses(s)) for s in (initial, saddle)), rtol=1e-6):
         raise InvalidParameter(
             "the states must hold the same atoms: their masses differ"

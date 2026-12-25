@@ -116,7 +116,7 @@ $$
 
 占据数保持基态的值。每一时刻的交换关联势由该时刻的密度决定（绝热近似，[Runge 与 Gross 1984](../reference/references.md#runge1984)）。运动的原子破坏晶体的对称性，也破坏 **k** 与 −**k** 之间的对称性，所以网格上的所有波矢都要计算。
 
-**时间步。** 每一步都作用以该步中点处哈密顿量的指数（[Castro 等 2004](../reference/references.md#castro2004)）。这个指数用 Chebyshev 多项式求和（[Tal-Ezer 与 Kosloff 1984](../reference/references.md#talezer1984)），精度为 1e-10，中点处的势由前三步外推得到。误差与步长的平方成正比。
+**时间步。** 每一步都把该步中点处哈密顿量的指数函数作用到能带上（[Castro 等 2004](../reference/references.md#castro2004)）。这个指数函数用 Chebyshev 多项式求和（[Tal-Ezer 与 Kosloff 1984](../reference/references.md#talezer1984)），精度为 1e-10，中点处的势由前三步外推得到。误差与步长的平方成正比。
 
 **运动的投影子。** 运动原子的赝势投影子带有由运动产生的相位 exp(i**v**·**r**)（[Stengel 等 2026](../reference/references.md#stengel2026)）。没有这个相位，原子带着自己的电子一起运动时，其行为就会与静止的原子不同。对氢，这个相位使阻止本领在 6 keV 时改变 0.1 %，25 keV 时改变 0.3 %，100 keV 时改变 1.4 %。
 

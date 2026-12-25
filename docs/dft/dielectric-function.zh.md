@@ -149,7 +149,7 @@ with plot.style():
 | `InvalidParameter` | 金属没有设置 `damping`；对金属或在设置了 `electron_temperature` 时使用 `scissors` |
 | `InvalidParameter` | 能带太平，四面体方法漏掉了超过 5 % 的跃迁，例如大晶胞中的分子。应设置 `sigma` |
 | `InvalidParameter` | 计算器使用了不支持的设置。在求解任何能带之前就报错，并指出是哪一项：旋量（非共线的 `magmoms`、`spin_orbit` 或 `spin_spiral`）、r2SCAN、HSE06、[热电子泛函](functionals.md#free-energies-for-hot-electrons)、超软赝势或 PAW 数据集下的 `hubbard`、`constrain_moments`、`total_magnetization`、`excitation`、`charge` 或 `dipole_correction` |
-| `CalculationFailed` | 有能带不收敛，或设置的 `bands` 不够，达不到占据态之上最高的光子能量 |
+| `CalculationFailed` | 有能带不收敛，或设置的 `bands` 太少，最高能带没有达到占据态以上最高光子能量处 |
 
 支持共线自旋，也支持模守恒赝势下的 DFT+U。
 

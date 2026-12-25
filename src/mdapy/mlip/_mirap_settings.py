@@ -20,6 +20,8 @@ from mdapy.elements import SYMBOLS
 from mdapy.errors import InvalidParameter
 from mdapy.mlip._trainer import _BASIS, _COUPLING, _EMBEDDING, _MODES, _TIERS, _triples
 
+# makes a file to start from of a checkpoint of mirap
+CONVERT = "mirap export MODEL.pt --training MODEL.npz"
 # the largest degree and the most hidden layers of the kernels
 _L_MAX, _LAYERS = 6, 4
 # the most radial functions of the kernels, and what no width is above
@@ -202,7 +204,7 @@ def _check_numbers(table: dict[str, Any]) -> None:
         )
 
 
-def _read(settings: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+def read(settings: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     """The tables model and train of a file or a dictionary."""
     if settings is None:
         return {}, {}
@@ -510,8 +512,35 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     return {key: full[key] for key in order}, tier
 
 
+def model_of(table: dict[str, Any]) -> dict[str, Any]:
+    """[model] of a trained model with every key at its value, checked."""
+    model = _plain(_model(table)[0])
+    model["type_names"] = elements_of(model["type_names"], set())
+    return model
+
+
+def _as_start(
+    given: dict[str, Any], start: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """[model] of the model to start from, with the elements given, and its tier;
+    an error where another setting was given."""
+    cutoffs = ("cutoff_radial", "cutoff_angular")
+    of = {key: start[key] for key in cutoffs} if given["preset"] else start
+    full, tier = _model({**of, **given, "type_names": given.get("type_names")})
+    for key, value in _plain(full).items():
+        if key != "type_names" and value != start[key]:
+            raise InvalidParameter(
+                f"the model of start has {key} = {start[key]!r}, not {value!r}: leave out "
+                "the settings of the model, which come from start"
+            )
+    return full, tier
+
+
 def resolve(
-    model_keywords: dict[str, Any], train_keywords: dict[str, Any], settings: Any
+    model_keywords: dict[str, Any],
+    train_keywords: dict[str, Any],
+    settings: Any,
+    start: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Every key of [model] and of [train] with its value, and the tier.
 
@@ -521,8 +550,15 @@ def resolve(
         The keywords by mirap's keys, a ``Default`` or None for one not given.
     settings : str, os.PathLike, dict or None
         The settings of ``train_mirap``.
+    start : dict, optional
+        [model] of the model to start from, which those given must agree with.
     """
-    tables = _read(settings)
+    tables = read(settings)
+    if start is not None:  # which has the settings of the model
+        model_keywords = {
+            key: None if isinstance(value, Default) else value
+            for key, value in model_keywords.items()
+        }
     for table, keywords in zip(tables, (model_keywords, train_keywords)):
         empty = not table
         for key, value in keywords.items():
@@ -541,7 +577,7 @@ def resolve(
                 table.setdefault(key, value.value)
     model, train = tables
     model.setdefault("preset", None)
-    full, tier = _model(model)
+    full, tier = _model(model) if start is None else _as_start(model, start)
     train = {key: value for key, value in train.items() if key not in _OF_OTHERS}
     unknown = sorted(set(train) - set(_TRAIN))
     if unknown:
@@ -550,6 +586,11 @@ def resolve(
     if train["predict"]:
         raise InvalidParameter(
             "predict = true: compute the predictions with mdapy.mlip.predict and the model"
+        )
+    if train["init_from"] is not None:
+        raise InvalidParameter(
+            f"init_from = {train['init_from']!r}: give the model to start from as start, "
+            f"converted with `{CONVERT}`"
         )
     for key in _TRAIN_FIXED:
         if train[key] != _TRAIN[key]:

@@ -73,23 +73,22 @@ with plot.style():
 | `train` | `System` 列表或路径 | | | 用于训练的构型 |
 | `valid` | `System` 列表、路径或 float64 | 0.1 | | 每个 epoch 之后用于计算误差的构型，或从 `train` 中为此留出的比例 |
 | `test` | `System` 列表或路径 | `None` | | 用于计算最终模型误差的构型 |
-| `preset` | str | `"M"` | | 模型大小，`"S"`、`"M"`、`"L"` 或 `"XL"`：从最快到最准确；`"XL"` 带一个消息层 |
-| `elements` | str 序列 | `None` | | 模型的元素；默认为构型中出现的元素 |
+| `preset` | str | `"M"` | | 模型的档位，`"S"`、`"M"`、`"L"` 或 `"XL"`：从最快到最准确；`"XL"` 带一个消息层 |
+| `elements` | str 序列 | `None` | | 模型的元素；默认为构型中出现的元素。给出 `start` 时，为 `mirap.txt` 保留的元素，[见下文](#starting-from-another-model) |
 | `cutoff_radial` | float64 | 6 | Å | 距离的截断半径 |
 | `cutoff_angular` | float64 | 5 | Å | 角度的截断半径 |
 | `epochs` | int32 | 100 | | 每个构型使用的次数 |
 | `batch_size` | int32 | 8 | | 一步中的构型数 |
 | `batch_atoms` | int32 | `None` | | 一步中大约包含的原子数，代替 `batch_size` |
-| `lr` | float64 | 4e-3 | | 第一个 epoch 之后的学习率 |
+| `lr` | float64 | 4e-3，给出 `start` 时为 3e-4 | | 第一个 epoch 之后的学习率 |
 | `lr_min` | float64 | 2e-6 | | 结束时的学习率 |
+| `start` | 路径 | `None` | | 作为起点的模型，[见下文](#starting-from-another-model)；默认从新的参数开始 |
 | `max_hours` | float64 | `None` | h | 在从调用起算的这段时间内容纳不下下一个 epoch 时提前结束，[见下文](#going-on-after-a-stop) |
 | `seed` | int32 | 0 | | 留出部分、初始参数和构型顺序的随机种子 |
 | `settings` | 路径或 dict | `None` | | `mirap train` 的输入文件或其中的表，[见下文](#an-input-file-of-mirap) |
 | `log` | bool | `True` | | 每个 epoch 打印一行 |
 | `progress` | callable | `None` | | 按步数以 `progress(done, total)` 调用 |
 | `cancel` | `CancelToken` | `None` | | 停止训练；同样的调用会从最后一个检查点继续 |
-
-作为训练起点的模型 `start` 目前会被拒绝。
 
 ### mirap 的输入文件 { #an-input-file-of-mirap }
 
@@ -131,27 +130,52 @@ train_mirap(
 | 文件 | 内容 |
 |---|---|
 | `mirap.txt` | 最后一个检查点的模型，结束时为最终模型 |
-| `training.npz` | 最后一个检查点：参数以及继续训练所需的一切 |
+| `training.npz` | 最后一个检查点：参数以及继续训练所需的一切，也可作为另一次训练的起点 |
 | `loss.out` | 每个 epoch 的误差，格式同 mirap 的输出：每原子 meV、meV/Å、GPa |
 | `train.log` | 打印过的各行 |
 | `input.toml` | 全部设置，可作为 `mirap train` 的输入 |
 | `result.json` | 训练如何结束，以及最终模型的误差 |
 
+## 从另一个模型开始 { #starting-from-another-model }
+
+`start` 让一个模型在新的构型上继续训练，用于微调。它接受另一次训练的 `training.npz`，或由 mirap 转换过的 mirap 模型（例如已发布的模型）：
+
+```bash
+mirap export mirap-m-omat.pt --training mirap-m-omat.npz
+```
+
+这需要比 1.1.0 更新的 mirap；在新版本发布之前，请从[它的仓库](https://github.com/mushroomfire/mirap)安装 mirap。
+
+<!-- skip-test -->
+```python
+train_mirap("cu-ni", "cu_ni.xyz", start="mirap-m-omat.npz", epochs=30)
+train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
+```
+
+模型的档位、截断半径和其他设置都取自 `start`；给出与之不同的值会报错。参数和特征的缩放保持不变，优化器和学习率则重新开始；不给出 `lr` 时，学习率从 3e-4 开始。单凭 `mirap.txt` 不能开始训练：它的表中没有这些参数。
+
+- **能量。** 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。
+- **元素。** `mirap.txt` 只包含训练构型中的元素，因此 [`MIRAP`](../simulation/potentials/mirap.md) 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。`elements` 可以保留更多元素，并给出警告。`training.npz` 含有 `start` 的全部元素，供以后的训练使用。
+- **旧构型。** 只用新构型训练，模型会忘记它在别处学到的内容。要保留这些内容，请把旧类型的构型放进同一个列表；其他 DFT 设置的构型不带 `energy` 放入。此时请把新构型作为 `valid` 给出：按比例留出时也会抽到旧构型。
+- **构型很少时。** 只有几百个构型时，请留意日志中 `valid` 的力误差：如果它上升而 `train` 的力误差仍在下降，说明模型在死记这些构型。这时请用更小的 `epochs` 重新训练，减少步数。
+- **是否值得？** 微调并不总是优于从头训练：只有几百个构型时，力可能更准，能量却可能更差。请在留出的构型上比较两者。
+
+对同一文件夹的同样调用会自行继续：`start` 用于训练的开始，而不是续算。
+
 ## 停止后继续训练 { #going-on-after-a-stop }
 
-同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 大小的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。因此，达到时间限制的集群作业原样重新提交即可。设置 `max_hours` 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 `max_hours` 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。
+同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 档的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。因此，达到时间限制的集群作业原样重新提交即可。设置 `max_hours` 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 `max_hours` 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。
 
-一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中）会报错。`max_hours` 和 `log` 可以更改。
+一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中），或换用另一个 `start`，都会报错。`max_hours` 和 `log` 可以更改。
 
 ## 内存 { #memory }
 
-GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增长。在覆盖整个元素周期表的数据上训练，一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 模型约需 1.2 GiB，M 约 2.1 GiB，L 约 3 GiB，XL 约 4 GiB。如果一步放不下，请减小 `batch_size` 或 `batch_atoms`。
+GPU 显存占用随一步中的原子数、它们的近邻数和模型的档位增长。在覆盖整个元素周期表的数据上训练，一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 档约需 1.2 GiB，M 档约 2.1 GiB，L 档约 3 GiB，XL 档约 4 GiB。如果一步放不下，请减小 `batch_size` 或 `batch_atoms`。
 
 构型保存在计算机内存中，连同其所有原子到 `cutoff_radial` 内各近邻的矢量：每个矢量 16 字节，因此一百万个原子、50 个近邻约需 0.8 GB。
 
 ## 尚未支持的功能 { #what-is-not-there-yet }
 
-- **微调**：每次训练都从新的参数开始。
 - **多块 GPU**：一次训练只在一块上运行。
 - **AMD GPU**：训练尚未在其上测试过。
 - **mirap 的其他模型**：X 档、多个消息层、磁性模型和带电荷的模型。
@@ -161,7 +185,7 @@ GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增�
 
 ## 错误 { #errors }
 
-- `InvalidParameter`：没有 GPU，或没有 MDAPY 的 GPU 部分（`pip install "mdapy[cuda12]"`）；某项设置无效，或只有 mirap 支持；没有任何构型带标签；文件夹中保存的是其他构型或设置的训练。
+- `InvalidParameter`：没有 GPU，或没有 MDAPY 的 GPU 部分（`pip install "mdapy[cuda12]"`）；某项设置无效，或只有 mirap 支持；没有任何构型带标签；文件夹中保存的是其他构型或设置的训练；无法从 `start` 开始训练，或其模型的设置不同，或缺少构型中的某种元素。
 - `CalculationFailed`：损失函数不再是有限值。请检查标签，或减小 `lr`。
 - `Cancelled`：`cancel` 被置位。
 - `MemoryError`：一步放不进 GPU 显存；错误信息给出申请了多少、还剩多少。请减小 `batch_size` 或 `batch_atoms`。
@@ -169,4 +193,4 @@ GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增�
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from a9f30be66e27 -->
+<!-- translated from e87a9a279075 -->

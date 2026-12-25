@@ -92,9 +92,10 @@ def _message_layer(
     cutoff: float,
     mean: np.ndarray,
     inv_std: np.ndarray,
+    rows: list[int],
 ) -> list[bytes]:
     """The message layer of a model, with the scaling of its invariants."""
-    w1, bias, w2 = p["mp.w_h1"], p["mp.type_emb_h"], p["mp.w_h2"]
+    w1, bias, w2 = p["mp.w_h1"], p["mp.type_emb_h"][rows], p["mp.w_h2"]
     types, radial = len(bias), p["mp.w_mp"]
     return [
         b"message_layers 1",
@@ -122,6 +123,7 @@ def write_model(
     e_ref: np.ndarray,
     q_mean: np.ndarray,
     q_inv_std: np.ndarray,
+    kept: Sequence[str] | None = None,
 ) -> None:
     """Writes a model as mirap export does, whole or not at all.
 
@@ -137,11 +139,17 @@ def write_model(
         The parameters by their names.
     e_ref, q_mean, q_inv_std : np.ndarray
         The energies of the elements, and the scaling of the features.
+    kept : sequence of str, optional
+        The elements that the file has, by default all.
     """
-    types, widths = len(elements), tier["widths"]
+    # the tables are of all elements before the rows are taken: the numbers of an
+    # element are the same with and without the others
+    kept = elements if kept is None else kept
+    rows = [elements.index(element) for element in kept]
+    types, widths = len(kept), tier["widths"]
     lines = [
         b"mirap 4",
-        f"types {types} {' '.join(elements)}".encode(),
+        f"types {types} {' '.join(kept)}".encode(),
         f"cutoff {architecture['rc_radial']} {architecture['rc_angular']}".encode(),
         f"basis {architecture['basis']}".encode(),
         f"widths {len(widths)} {' '.join(map(str, widths))}".encode(),
@@ -151,7 +159,7 @@ def write_model(
         c = (1.0 + p[f"gamma_{tag}"])[:, None, :] * p[f"w_{tag}"]
         c = c + np.einsum("tcr,kr->tkc", p[f"u_{tag}"], p[f"v_{tag}"])
         c[:, 0] += p[f"beta_{tag}"]
-        c = np.broadcast_to(c, (types, *c.shape))
+        c = np.broadcast_to(c[rows], (types, *c[rows].shape))
         lines.append(f"coef_{tag} ".encode() + _numbers(c))
     lines += _readout(tier, p)
     size, messages = architecture["features"], architecture["messages"]
@@ -163,7 +171,7 @@ def write_model(
     ]
     if messages:
         cutoff, of = architecture["rc_angular"], tier["messages"]
-        lines += _message_layer(of, p, cutoff, q_mean[local:], q_inv_std[local:])
+        lines += _message_layer(of, p, cutoff, q_mean[local:], q_inv_std[local:], rows)
     neurons, experts = tier["neurons"], tier["experts"]
     layers = f"{len(neurons)} {' '.join(map(str, range(len(neurons))))}"
     if experts:
@@ -174,18 +182,21 @@ def write_model(
         for w, b in zip(weights, biases) if experts else [(weights, biases)]:
             if n == 0:  # the embedding of an element is part of its bias
                 w, b = w[:size], p["type_emb"] @ w[size:] + b
+                b = b[rows]
             lines += [_numbers(w), _numbers(b)]
     lines += [
-        _numbers(p["w_out"]),
-        _numbers(e_ref),
-        b"linear " + _numbers(p["lin_w"]),
+        _numbers(p["w_out"][rows]),
+        _numbers(e_ref[rows]),
+        b"linear " + _numbers(p["lin_w"][rows]),
     ]
     if experts:
         gate = [p[f"mole_{name}"] for name in ("emb", "w1", "b1", "w2", "b2")]
+        gate[0] = gate[0][rows]
         head = f"gate {gate[0].shape[1]} {gate[1].shape[1]} ".encode()
         lines.append(head + b" ".join(map(_numbers, gate)))
     if architecture["zbl"]:
-        zbl = np.reshape(architecture["zbl"], (types * types, 4))
+        zbl = np.reshape(architecture["zbl"], (len(elements), len(elements), 4))
+        zbl = zbl[np.ix_(rows, rows)].reshape(-1, 4)
         screening = np.tile(_UNIVERSAL, (types * types, 1))
         lines.append(b"zbl " + _numbers(np.hstack([zbl, screening])))
     lines.append(b"end\n")
@@ -206,10 +217,14 @@ def _value(value: Any) -> str:
     return repr(value)
 
 
-def write_input(path: Path, tables: dict[str, dict[str, Any]]) -> None:
+def write_input(
+    path: Path, tables: dict[str, dict[str, Any]], start: str | None = None
+) -> None:
     """Writes the input of a training for mirap train, a comment for each key that
     is not set."""
     text = "# A training by mdapy.mlip.train_mirap, every key at the value used.\n"
+    if start is not None:
+        text += f"# It started from {start}, which no key here tells.\n"
     for name, table in tables.items():
         text += f"\n[{name}]\n"
         for key, value in table.items():

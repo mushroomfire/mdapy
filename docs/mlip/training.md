@@ -86,22 +86,21 @@ training.
 | `valid` | list of `System`, path or float64 | 0.1 | | the frames the errors are computed on after each epoch, or the share of `train` held out for them |
 | `test` | list of `System`, or path | `None` | | frames for the errors of the final model |
 | `preset` | str | `"M"` | | the size of the model, `"S"`, `"M"`, `"L"` or `"XL"`: from the fastest to the most accurate; `"XL"` has a message layer |
-| `elements` | sequence of str | `None` | | the elements of the model; by default those of the frames |
+| `elements` | sequence of str | `None` | | the elements of the model; by default those of the frames. With `start`, those that `mirap.txt` keeps, [below](#starting-from-another-model) |
 | `cutoff_radial` | float64 | 6 | Å | the cutoff of the distances |
 | `cutoff_angular` | float64 | 5 | Å | the cutoff of the angles |
 | `epochs` | int32 | 100 | | how often each frame is used |
 | `batch_size` | int32 | 8 | | the frames of a step |
 | `batch_atoms` | int32 | `None` | | about how many atoms a step has, in place of `batch_size` |
-| `lr` | float64 | 4e-3 | | the learning rate after the first epoch |
+| `lr` | float64 | 4e-3, or 3e-4 with `start` | | the learning rate after the first epoch |
 | `lr_min` | float64 | 2e-6 | | the learning rate at the end |
+| `start` | path | `None` | | the model to start from, [below](#starting-from-another-model); by default new parameters |
 | `max_hours` | float64 | `None` | h | ends before the epoch that would not fit in this time from the call, [below](#going-on-after-a-stop) |
 | `seed` | int32 | 0 | | of the share held out, the first parameters and the order of the frames |
 | `settings` | path or dict | `None` | | an input file of `mirap train`, or its tables, [below](#an-input-file-of-mirap) |
 | `log` | bool | `True` | | print a line for each epoch |
 | `progress` | callable | `None` | | called as `progress(done, total)` with the steps |
 | `cancel` | `CancelToken` | `None` | | stops the training; the same call goes on from its last checkpoint |
-
-`start`, a model to start from, is refused for now.
 
 ### An input file of mirap
 
@@ -147,11 +146,54 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 | File | Holds |
 |---|---|
 | `mirap.txt` | the model of the last checkpoint, and at the end the final one |
-| `training.npz` | the last checkpoint: the parameters and all that is needed to go on |
+| `training.npz` | the last checkpoint: the parameters and all that is needed to go on, or to start another training from |
 | `loss.out` | the errors of each epoch, as mirap writes them: meV per atom, meV/Å, GPa |
 | `train.log` | the lines printed |
 | `input.toml` | every setting, as an input of `mirap train` |
 | `result.json` | how the training ended, and the errors of the final model |
+
+## Starting from another model
+
+`start` trains a model further on new frames, for a fine-tuning. It takes the `training.npz` of
+another training, or a model of mirap, such as a released one, that mirap has converted:
+
+```bash
+mirap export mirap-m-omat.pt --training mirap-m-omat.npz
+```
+
+This needs a mirap newer than 1.1.0; until it is released, install mirap from
+[its repository](https://github.com/mushroomfire/mirap).
+
+<!-- skip-test -->
+```python
+train_mirap("cu-ni", "cu_ni.xyz", start="mirap-m-omat.npz", epochs=30)
+train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
+```
+
+The size, the cutoffs and the other settings of the model come from `start`; one given that
+differs is an error. The parameters and the scaling of the features are kept, and the optimizer
+and the learning rate begin anew, the rate from 3e-4 unless `lr` is given. `mirap.txt` alone
+cannot be started from: its tables do not hold the parameters.
+
+- **Energies.** The reference energy of each element is fitted to the frames before the first
+  step, since labels of other DFT settings differ mostly by an energy for each element. The log
+  lists the changes. It warns of elements in fewer than 10 frames, and says when the frames cannot
+  tell the references apart, as when all have one composition.
+- **Elements.** `mirap.txt` has only the elements of the training frames, so that
+  [`MIRAP`](../simulation/potentials/mirap.md) refuses the others: their energies would still be
+  those of the old labels while the rest of the model has changed. `elements` keeps more, with a
+  warning. `training.npz` has all elements of `start`, for a later training.
+- **Old frames.** New frames alone let the model forget what it knew elsewhere. To keep it, put
+  frames of the old kind in the same list; those of other DFT settings go in without `energy`.
+  Give `valid` as new frames then: a share would be drawn from the old ones too.
+- **Few frames.** With a few hundred frames, watch the force errors of `valid` in the log: when
+  they rise while those of `train` still fall, the model learns the frames by heart. Train again
+  for fewer steps then, with smaller `epochs`.
+- **Is it worth it?** Fine-tuning is not always better than training from scratch: with a few
+  hundred frames the forces may gain and the energies lose. Compare the two on frames held out.
+
+The same call on the same folder goes on by itself: `start` is for the beginning of a training
+and no restart.
 
 ## Going on after a stop
 
@@ -166,7 +208,7 @@ about as long as an epoch: set `max_hours` lower than the limit of the job by tw
 more. When the training has ended, the call returns its result at once.
 
 The folder belongs to one training: other frames or settings, the number of epochs among
-them, are an error. `max_hours` and `log` may change.
+them, or another `start` are an error. `max_hours` and `log` may change.
 
 ## Memory
 
@@ -181,7 +223,6 @@ The frames stay in the memory of the computer, with the vectors to the neighbors
 
 ## What is not there yet
 
-- **Fine-tuning**: every training starts from new parameters.
 - **Several GPUs**: a training runs on one.
 - **AMD GPUs**: the training has not been tested on them.
 - **Other models of mirap**: the size X, several message layers, magnetic models and models with
@@ -194,7 +235,8 @@ The frames stay in the memory of the computer, with the vectors to the neighbors
 
 - `InvalidParameter`: there is no GPU, or no GPU part of MDAPY (`pip install "mdapy[cuda12]"`);
   a setting is not valid, or only mirap has it; no frame has a label; the folder holds a training
-  of other frames or settings.
+  of other frames or settings; no training can start from `start`, or its model has other
+  settings or lacks an element of the frames.
 - `CalculationFailed`: the loss is no longer finite. Look at the labels, or lower `lr`.
 - `Cancelled`: `cancel` was set.
 - `MemoryError`: a step does not fit in the memory of the GPU; the message tells what was asked

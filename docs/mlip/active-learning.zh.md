@@ -46,7 +46,7 @@ print(loop.table)  # 每一轮的误差
 potential = MIRAP(loop.model())  # 最后一个模型
 ```
 
-`train` 保存 `train_mirap` 的 [`settings`](training.md#an-input-file-of-mirap)：包含 `"model"` 和 `"train"` 两个表的 dict，或含有它们的 TOML 文件，如 `mirap train` 的输入文件。不给时循环用默认值训练尺寸 M。单一元素或少数几种元素时把 `mole_experts` 设为 `False`：否则 MIRAP 的每种尺寸都有 8 个面向不同成分的专家。`train_mirap` 接收的其他内容也放在这里：
+`train` 保存 `train_mirap` 的 [`settings`](training.md#an-input-file-of-mirap)：包含 `"model"` 和 `"train"` 两个表的 dict，或含有它们的 TOML 文件，如 `mirap train` 的输入文件。不给时循环用默认值训练 M 档。单一元素或少数几种元素时把 `mole_experts` 设为 `False`：否则 MIRAP 的每一档都有 8 个面向不同成分的专家。`train_mirap` 接收的其他内容也放在这里：
 
 <!-- skip-test -->
 ```python
@@ -283,7 +283,7 @@ al/
 
 ## 用 mirap 训练 { #training-with-mirap }
 
-给 `mirap=`（[mirap](https://github.com/mushroomfire/mirap) 程序（`pip install pymirap`）的命令，或它在另一环境中的路径）时，由该程序训练。用它做 `train_mirap` [尚未支持](training.md#what-is-not-there-yet)的事，如 X 档或微调通用模型，以及外推等级。此时 `train` 是它的输入文件，不含 `train_xyz`、`epochs`、`resume` 和 `out_dir`，这些由循环写入：
+给 `mirap=`（[mirap](https://github.com/mushroomfire/mirap) 程序（`pip install pymirap`）的命令，或它在另一环境中的路径）时，由该程序训练。用它做 `train_mirap` [尚未支持](training.md#what-is-not-there-yet)的事（如 X 档）、微调通用模型（循环把它交给 mirap），以及外推等级。此时 `train` 是它的输入文件，不含 `train_xyz`、`epochs`、`resume` 和 `out_dir`，这些由循环写入：
 
 ```toml
 [model]
@@ -349,4 +349,4 @@ mirap 的外推等级把一个原子的环境写成训练集中一组环境构�
 !!! quote "请引用"
     等级及按它挑选：[Podryabinkin and Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy et al. (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from d4f1f8ed22e9 -->
+<!-- translated from 823eb3680e4b -->

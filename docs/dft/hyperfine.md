@@ -122,7 +122,7 @@ coupling in MHz divided by 28.025 is in mT, for g = 2.0023.
 
 Against all-electron calculations with the same functional on small radicals ([the
 numbers](verification.md#hyperfine-tensors)), the dipolar part agrees to 1 to 3 %, and the
-contact to 1 MHz for ¹H, 3 MHz for ¹⁴N, 0.4 to 8 MHz for ¹³C (the last of 505) and 6 MHz
+contact to 1 MHz for ¹H, 3 MHz for ¹⁴N, 0.4 to 8 MHz for ¹³C (the 8 MHz on a contact of 505 MHz) and 6 MHz
 for ¹⁷O. What remains is of the PAW datasets: their two s orbitals do not span how the
 polarization changes the true orbital near the nucleus. It weighs most where the contact
 is all polarization and the parts cancel, as in the free nitrogen atom (−9 for −1 MHz).

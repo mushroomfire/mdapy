@@ -79,7 +79,7 @@ ICOHP 依赖于局域基组：这里的赝轨道是赝势文件中带有的、�
 
 ## 错误 { #errors }
 
-遇到以下情况 `cohp` 抛出 `InvalidParameter`：旋量的能带、非正的 cutoff 或 `sigma`、`bands` 不多于赝轨道函数数、没有距离小于 cutoff 的原子对、网格不是一个或三个正整数或其超胞厚度不超过 cutoff 的两倍；当某条能带不收敛或能带无法容纳每个赝轨道时抛出 `CalculationFailed`（应增加 `bands`）。
+遇到以下情况 `cohp` 抛出 `InvalidParameter`：旋量的能带、激发态、非正的 cutoff 或 `sigma`、`bands` 不多于赝轨道函数数、没有距离小于 cutoff 的原子对、网格不是一个或三个正整数或其超胞厚度不超过 cutoff 的两倍；当某条能带不收敛或能带无法容纳每个赝轨道时抛出 `CalculationFailed`（应增加 `bands`）。
 
 ## 定义 { #definition }
 
@@ -105,4 +105,4 @@ $$
 !!! quote "请引用"
     [Dronskowski and Blöchl (1993)](../reference/references.md#dronskowski1993)；COOP 请引用 [Hughbanks and Hoffmann (1983)](../reference/references.md#hughbanks1983)；平面波投影请引用 [Deringer et al. (2011)](../reference/references.md#deringer2011) 和 [Maintz et al. (2013)](../reference/references.md#maintz2013)。
 
-<!-- translated from 84323d0ea38d -->
+<!-- translated from 3c6d919448ab -->

@@ -71,6 +71,6 @@ box.minimum_image([[9.0, 0.0, 0.0]])  # [[-1, 0, 0]]
 **厚度**（thickness）是不被晶格矢量 \(i\) 穿过的两个面之间的距离。
 
 **LAMMPS 形式。** LAMMPS 要求 **a** 沿 +x 方向、**b** 在 xy 平面内，且对角元为正：\(H' = \begin{pmatrix} l_x & 0 & 0\\ xy & l_y & 0\\
-xz & yz & l_z \end{pmatrix}\)。`to_lammps()` 返回 \(H'\) 以及满足 \(H' = HQ\) 的旋转 \(Q\)；每个矢量 \(\mathbf v\)（包括位置和速度）变为 \(\mathbf v Q\)。已经是这种形式的盒子原样返回，\(Q\) 为单位矩阵。对于 LAMMPS 不接受的左手系晶格矢量，`to_lammps()` 通过交换 **b** 和 **c** 将其变为右手系，描述的仍是同一晶格。
+xz & yz & l_z \end{pmatrix}\)。`to_lammps()` 返回 \(H'\) 以及满足 \(H' = HQ\) 的旋转 \(Q\)；每个矢量 \(\mathbf v\)（包括位置和速度）变为 \(\mathbf v Q\)。已经是这种形式的盒子原样返回，\(Q\) 为单位矩阵。LAMMPS 不接受左手系的晶格矢量，这类矢量会通过交换 **b** 和 **c** 变为右手系，描述的仍是同一晶格。
 
 <!-- translated from 3d0d37e112f8 -->

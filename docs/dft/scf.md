@@ -93,21 +93,28 @@ states; for the lowest, compute several first moments and compare
 ### What to expect
 
 Tried on 17 small cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields
-fail in 100 steps of the defaults, about four in five get a label, half of them or more by
-`"mixing"` and the others by `"moments"`.
+fail in 100 steps of the defaults:
 
-- **Patience does much of it.** Most cells that `"mixing"` rescues also converge with the
-  defaults and `max_iterations=300`.
-- **A label may be in a higher state**, by 1 to 5 meV per atom in two of these cells. The
-  warning says so only where the first attempt had passed a state lower by 2 meV per atom or
-  more.
-- **Some labels have no check.** Where nothing but the relaxation of the moments converges
-  there is no other state to compare with.
-- **`"preconditioner"` is for slabs with much vacuum.** It converged none of these cells
-  after `"mixing"` had failed. An Al(100) slab of 48 layers with 100 Å of vacuum, and one of
-  72 layers with 60 Å, fail with `"kerker"`, at the defaults and at the smaller mixing, and
-  converge in 10 and 14 steps with `"ldos"`. With 48 layers and 40 Å the defaults converge.
-- Cells that are almost empty, of hundreds of Å³ per atom, may stay without a label.
+| Outcome | Cells | With the defaults and `max_iterations=300` |
+|---|---:|---|
+| a label by `"mixing"` | 8 | all 8 converge |
+| a label by `"preconditioner"` | 0 | |
+| a label by `"moments"` | 7 | none converges |
+| no label: every remedy failed | 2 | none converges |
+
+- **Patience replaces `"mixing"`, not `"moments"`.** Without `rescue`, a larger
+  `max_iterations` gives the first eight a label too.
+- **A label may be in a higher state.** One of the eight lies 4.9 meV per atom above the state
+  that the defaults reach in 300 steps, and its warning says so. In another the defaults end
+  higher, by 2.2 meV per atom. The warning comes only where the first attempt had passed a
+  state lower by 2 meV per atom or more.
+- **The seven labels of `"moments"` have no check.** Nothing but the relaxation of the moments
+  converged there, so there is no other state to compare with.
+- **`"preconditioner"` is for slabs with much vacuum.** An Al(100) slab of 48 layers with
+  100 Å of vacuum, and one of 72 layers with 60 Å, fail with `"kerker"`, at the defaults and
+  at the smaller mixing, and converge in 10 and 14 steps with `"ldos"`. With 48 layers and
+  40 Å the defaults converge.
+- **The two cells without a label are almost empty**, of 411 and 1149 Å³ per atom.
 
 ### What stays held
 

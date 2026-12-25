@@ -39,7 +39,7 @@ from mdapy.simulation.controls import (
     Switch,
     Wall,
 )
-from simulation import processes
+from simulation import kept_lists, processes
 
 from calculators import gpu_stand_in
 from calculators.gpu_stand_in import stand_in
@@ -417,6 +417,41 @@ def test_a_run_on_gpus_is_the_run_of_one_gpu(monkeypatch, case):
     for split in processes.run(size, lambda rank: run(crystal, potential, options),
                                monkeypatch):  # fmt: skip
         same(split, alone)
+
+
+@pytest.mark.parametrize("size", [2, 4])
+@pytest.mark.parametrize("whole", [False, True])
+@pytest.mark.parametrize("shape", ["slanted", "thin"])
+@pytest.mark.parametrize(
+    "kick, shear, one",
+    [(0.03, 0.002, False), (0.003, 0.02, False), (0.12, 0.0005, True)],
+)
+def test_the_ghosts_are_kept_as_the_box_changes(
+    monkeypatch, size, whole, shape, kick, shear, one
+):
+    """With a GPU each the processes keep their ghosts while the box shears and
+    stretches, all until the same step, that of the bound, and have every pair
+    of their atoms until then: with a potential that needs ghosts within its
+    cutoff, and one that needs them within twice that; in a box cut along
+    several vectors, and in one so thin across the others that atoms meet
+    several images of another."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    potential = LennardJones({"Cu": (0.4, 2.3)}, 4.0, device="cuda", precision="double")
+    if whole:
+        reach = _domain._reach
+        monkeypatch.setattr(_domain_device, "_reach", lambda *a, **k: (
+            2.0 * reach(*a, **k)[0], reach(*a, **k)[0]))  # fmt: skip
+    if shape == "thin":
+        system = build_crystal("fcc", 3.615, elements="Cu", repeat=(2, 2, 12))
+    else:
+        system = copper(6, tilt=0.2)
+    builds = processes.run(
+        size,
+        lambda rank: kept_lists.walk(processes.world(), potential, system, kick, shear,
+                                     one=one),
+        monkeypatch,
+    )  # fmt: skip
+    assert len(set(builds)) == 1 and 1 <= builds[0] <= 8
 
 
 def test_a_run_on_gpus_through_gpu_aware_mpi(monkeypatch):
@@ -1029,7 +1064,7 @@ def test_restart_files_do_not_depend_on_the_processes(monkeypatch, tmp_path, cas
         same(continued, whole)
 
 
-@pytest.mark.parametrize("case", ["langevin", "hnemd convective", "groups"])
+@pytest.mark.parametrize("case", ["langevin", "hnemd convective", "groups", "npt tri"])
 def test_restart_files_on_gpus_do_not_depend_on_the_processes(monkeypatch, tmp_path,
                                                               case):  # fmt: skip
     """Written by two processes on their GPUs, read by two and by one."""

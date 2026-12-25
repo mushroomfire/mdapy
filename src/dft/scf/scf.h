@@ -316,8 +316,8 @@ struct ScfOptions {
     // (0 for all). With phonon_symmetry, operations that keep phonon_q: the
     // k-points are then the irreducible ones of the mesh under them with the
     // weights of their stars, and phonon_atoms the atoms displaced (all when
-    // empty), whose rows of the matrix come out. Without spin,
-    // norm-conserving, on one process, the bands themselves without symmetry
+    // empty), whose rows of the matrix come out. On one process, the bands
+    // themselves without symmetry
     bool phonon = false;
     Vec3 phonon_q{};
     std::vector<double> phonon_local, phonon_core;

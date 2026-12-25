@@ -26,7 +26,7 @@ from mdapy.calculators._base import (
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
-from mdapy.errors import InvalidParameter, MissingProperty
+from mdapy.errors import InvalidParameter, MissingProperty, _unreadable
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -86,7 +86,7 @@ def _read_library(path: str, names: Sequence[str]) -> dict[str, dict[str, Any]]:
         with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines()
     except OSError as error:
-        raise InvalidParameter(f"cannot read {path!r}: {error}") from None
+        raise _unreadable(path, error) from None
     words = [
         w for line in lines for w in re.split(r"[' \t\n\r\f]+", line.split("#")[0]) if w
     ]
@@ -647,7 +647,7 @@ def _read_parameters(path: str, setup: _Setup) -> None:
         with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines()
     except OSError as error:
-        raise InvalidParameter(f"cannot read {path!r}: {error}") from None
+        raise _unreadable(path, error) from None
     for number, line in enumerate(lines, start=1):
         words = [w for w in re.split(r"[=(), '\t\n\r\f]+", line.split("#")[0]) if w]
         if not words:

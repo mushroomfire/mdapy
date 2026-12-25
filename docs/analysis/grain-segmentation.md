@@ -90,7 +90,7 @@ silicon `"cubic_diamond"`.
 takes the arguments of [every analysis](index.md#parameters) and a
 [`PTMResult`](ptm.md) of the system, from
 `PolyhedralTemplateMatching(template_neighbors=True)`, to reuse; the box
-must be at least twice as wide as the bonds along its periodic directions.
+must be more than twice as wide as the bonds along its periodic directions.
 
 ## Results
 
@@ -122,7 +122,8 @@ center and radii are those of whichever of its atoms are unwrapped together.
 The constructor raises `InvalidParameter` for an unknown method, a spanning
 tree without a positive threshold, a threshold that is not finite, or a
 minimum size that is not a positive integer; `compute` raises it for a
-template matching without its neighbors or of another system, and for a box
+template matching without its neighbors or of another system (another number of atoms,
+other positions or another box), and for a box
 too short for the bonds.
 
 ## Definition

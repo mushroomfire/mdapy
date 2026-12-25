@@ -100,12 +100,12 @@ with plot.style():
 - `<name>_force` 是势函数的力，不含控制项添加的力，单位 eV/Å，体系坐标轴；在没有该控制项的运行所对应的行中为 null。
 - 附加力对原子做功，但不计入维里：压强和应力由势函数和速度决定。
 - `Langevin` 热浴代替运行的恒温器，配合 `"nve"` 或 `"nph"`：晶体一端的热浴和另一端的冷浴驱动热量通过它，吸收碰撞级联热量的边界使其余部分保持温度。原子能量的变化等于热浴给出的热量，误差为积分器的误差。MDAPY 中每个热浴像 `"langevin"` 恒温器一样在半步上抽取随机力；在 LAMMPS 中它是 `fix langevin`，随机力不同，因此两种运行只在平均值上一致。
-- 由控制项固定或移动的原子不能与恒压器或 `Deform` 并用：盒子会带着壁一起运动。
+- 使用恒压器时，固定的原子保持相对盒子的位置并随盒子一起移动，`Hold` 固定的和 `movable` 列固定的都是如此。压强是全部原子的，其中的动能部分只计自由运动的方向。在 LAMMPS 中 `Hold` 不能与恒压器并用；`Move` 在两者中都不能，因为盒子会带着壁一起运动。它们都不能与 `Deform` 并用。
 - 在 LAMMPS 中控制项是它的 fix：`Hold` 为带 `velocity set` 的 `setforce`，`Move` 为 `move linear`，`AddForce` 为 `addforce`，系综作用于自由运动的原子，其温度计同样的方向；运行与 MDAPY 逐步一致。只沿某些方向固定的原子在那里要求盒子第一个矢量沿 x、第二个在 xy 平面内，即 LAMMPS 的坐标轴。
 - 在 [GPU](gpu.md) 上控制项像 CPU 上一样在设备上起作用，原子组跟随原子；热浴在那里像 GPU 的 `"langevin"` 恒温器一样抽取随机力，同一种子结果相同，但与 CPU 的不同。
 
 ## 错误 { #errors }
 
-在以下情况下 `run` 和 `iterate` 抛出 `InvalidParameter`：控制项不是 `Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`；原子组的原子数不对；某原子同时被固定和移动、被两个控制项移动、被移动又在热浴中，或在两个热浴中；两个控制项同名；固定或移动原子与恒压器或 `Deform` 并用；热浴与 `"nvt"` 或 `"npt"` 的恒温器并用；在 GPU 上超过 31 个原子组（带名称移动的、处于热浴中的，或由带 `mask` 的 `ElectronicStopping` 减速的）；以及在 LAMMPS 中超过 24 个控制项，或在非 LAMMPS 形式的盒子中沿某些方向固定原子。当 mask 不是 (N,) bool、`directions` 不是 x、y、z 中若干个、速度或力不是三个有限数、温度不为正、阻尼时间不为正、种子不是正整数，或名称不是一个单词时，控制项抛出该异常。
+在以下情况下 `run` 和 `iterate` 抛出 `InvalidParameter`：控制项不是 `Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`；原子组的原子数不对；某原子同时被固定和移动、被两个控制项移动、被移动又在热浴中，或在两个热浴中；两个控制项同名；移动原子与恒压器并用（在 LAMMPS 中固定原子也不行）；固定或移动原子与 `Deform` 并用；热浴与 `"nvt"` 或 `"npt"` 的恒温器并用；在 GPU 上超过 31 个原子组（带名称移动的、处于热浴中的，或由带 `mask` 的 `ElectronicStopping` 减速的）；以及在 LAMMPS 中超过 24 个控制项，或在非 LAMMPS 形式的盒子中沿某些方向固定原子。当 mask 不是 (N,) bool、`directions` 不是 x、y、z 中若干个、速度或力不是三个有限数、温度不为正、阻尼时间不为正、种子不是正整数，或名称不是一个单词时，控制项抛出该异常。
 
-<!-- translated from 057d61da3ad4 -->
+<!-- translated from e57bcec2ec84 -->

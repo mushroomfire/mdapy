@@ -115,6 +115,14 @@ class _EnergyOnly(Calculator):
         return CalculatorResult(energy=0.0)
 
 
+def test_the_order_of_the_atoms_does_not_matter(jump, rate):
+    _, initial, saddle = jump
+    turned = saddle.gather(np.arange(len(saddle))[::-1])
+    again = vineyard_rate(initial, turned, EAM.zhou(["W"]))
+    np.testing.assert_allclose(again.prefactor, rate.prefactor, rtol=1e-6)
+    np.testing.assert_allclose(again.barrier, rate.barrier, atol=1e-9)
+
+
 def test_errors(jump, rate):
     _, initial, saddle = jump
     eam = EAM.zhou(["W"])
@@ -124,6 +132,16 @@ def test_errors(jump, rate):
         vineyard_rate(initial, initial, eam)
     with pytest.raises(InvalidParameter, match="the states have 127 and 126 atoms"):
         vineyard_rate(initial, add_vacancies(saddle, atoms=[0]), eam)
+    other = np.array(saddle["element"], dtype=object)
+    other[3] = "Mo"
+    with pytest.raises(InvalidParameter, match="their elements differ"):
+        vineyard_rate(initial, saddle.with_columns(element=other), eam)
+    heavy = np.full(len(saddle), 183.84)
+    heavy[3] = 186.0
+    with pytest.raises(InvalidParameter, match="their masses differ"):
+        vineyard_rate(initial, saddle.with_columns(mass=heavy), eam)
+    with pytest.raises(InvalidParameter, match="need the mass of every atom"):
+        vineyard_rate(initial.drop("element"), saddle.drop("element"), eam)
     larger = saddle.with_box(mdapy.Box(saddle.box.matrix * 1.01))
     with pytest.raises(InvalidParameter, match="in the same box"):
         vineyard_rate(initial, larger, eam)

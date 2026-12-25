@@ -77,10 +77,10 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 
 ## 错误 { #errors }
 
-当计算器少于两个、给出的对象不是计算器、计算器在不同设备上，以及在 GPU 上某个计算器在该设备上没有势函数或元素顺序不同时，`Overlay` 抛出 `InvalidParameter`。当要求某个计算器不计算的性质时，`compute` 抛出该异常。
+当计算器少于两个、给出的对象不是计算器、计算器在不同设备上，以及在 GPU 上某个计算器在该设备上没有势函数或元素顺序不同时，`Overlay` 抛出 `InvalidParameter`。当要求某个计算器不计算的性质，或原子的元素是某个计算器没有的时，`compute` 抛出该异常。
 
 ## 另见 { #see-also }
 
 - LAMMPS 的 [`pair_style hybrid/overlay`](https://docs.lammps.org/pair_hybrid.html)
 
-<!-- translated from ff48e8f31b16 -->
+<!-- translated from 2319c3abd06c -->

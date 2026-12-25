@@ -82,6 +82,14 @@ def test_errors():
     stranger = current.with_columns(id=current["id"] + 1000)
     with pytest.raises(InvalidParameter, match="not in the reference"):
         AtomicDisplacement(reference).compute(stranger)
+    twice = np.array(reference["id"])
+    twice[1] = twice[0]
+    with pytest.raises(InvalidParameter, match="the reference has repeated ids"):
+        AtomicDisplacement(reference.with_columns(id=twice)).compute(current)
+    with pytest.raises(InvalidParameter, match="the system has repeated ids"):
+        AtomicDisplacement(reference).compute(
+            current.with_columns(id=np.full(len(current), current["id"][0]))
+        )
     with pytest.raises(InvalidParameter, match="no ids"):
         AtomicDisplacement(reference.drop("id")).compute(
             current.drop("id").gather([0, 1])

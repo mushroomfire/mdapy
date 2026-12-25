@@ -79,13 +79,16 @@ class AtomicDisplacement:
         Raises
         ------
         InvalidParameter
-            For atoms not in the reference, or a reference of another
-            number of atoms without ids.
+            For atoms not in the reference, repeated ids, or a reference
+            of another number of atoms without ids.
         """
         reference = self.reference
         start = reference["positions"]
         if "id" in system.table.columns and "id" in reference.table.columns:
             ids, known = system["id"], reference["id"]
+            for name, column in (("system", ids), ("reference", known)):
+                if len(np.unique(column)) != len(column):
+                    raise InvalidParameter(f"the {name} has repeated ids")
             order = np.argsort(known, kind="stable")
             rows = order[np.clip(np.searchsorted(known[order], ids), 0, len(known) - 1)]
             if len(known) == 0 or not np.array_equal(known[rows], ids):

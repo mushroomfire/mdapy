@@ -5,6 +5,8 @@
 
 """Exception types raised by mdapy."""
 
+import os
+
 __all__ = [
     "MdapyError",
     "InvalidParameter",
@@ -25,6 +27,32 @@ class InvalidParameter(MdapyError, ValueError):
 
     The message names the parameter and the accepted values.
     """
+
+
+class _MissingFile(FileNotFoundError, InvalidParameter):
+    """A file of a potential that does not exist: a FileNotFoundError, as of every
+    file, and an InvalidParameter, as some potentials raised it before."""
+
+
+def _unreadable(path: str | os.PathLike, error: OSError) -> InvalidParameter:
+    """What to raise for a file of a potential that cannot be read.
+
+    Parameters
+    ----------
+    path : str or os.PathLike
+        The file.
+    error : OSError
+        What opening or reading it raised.
+
+    Returns
+    -------
+    InvalidParameter
+        One that is also a FileNotFoundError for a file that does not exist.
+    """
+    name = os.fspath(path)
+    if isinstance(error, FileNotFoundError):
+        return _MissingFile(error.errno, error.strerror, name)
+    return InvalidParameter(f"cannot read {name!r}: {error}")
 
 
 class MissingProperty(MdapyError, LookupError):

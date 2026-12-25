@@ -9,6 +9,7 @@ import pytest
 import mdapy
 from mdapy.analysis import SpatialCorrelation
 from mdapy.errors import InvalidParameter
+from mdapy.transform import wrap
 
 MATRIX = [[40.0, 0, 0], [5.0, 36.0, 0], [-3.0, 2.0, 42.0]]
 
@@ -47,7 +48,8 @@ def test_as_ovito(pbc, window):
     from ovito.modifiers import SpatialCorrelationFunctionModifier
     from ovito.pipeline import Pipeline, StaticSource
 
-    system = scattered(pbc)
+    # OVITO puts an atom below the box in another cell than its image inside
+    system = wrap(scattered(pbc))
     data = DataCollection()
     cell = np.zeros((3, 4))
     cell[:, :3] = system.box.matrix.T
@@ -152,6 +154,43 @@ def test_components_expressions_and_missing_values():
     zero = SpatialCorrelation("a").compute(system.with_columns(a=values))
     np.testing.assert_array_equal(missing.correlation, zero.correlation)
     assert np.isnan(missing.means[0])
+
+
+@pytest.mark.parametrize("pbc", [True, (True, False, True)])
+def test_any_image_of_an_atom(pbc):
+    """The atoms moved by up to two boxes along the periodic directions give
+    the same functions, in a tilted box."""
+    system = scattered(pbc)
+    rng = np.random.default_rng(1)
+    shifts = rng.integers(-2, 3, (len(system), 3)) * system.box.pbc
+    moved = system.with_columns(
+        positions=system["positions"] + shifts @ system.box.matrix
+    )
+    ours = SpatialCorrelation("a", "b", grid_spacing=1.5).compute(system)
+    theirs = SpatialCorrelation("a", "b", grid_spacing=1.5).compute(moved)
+    np.testing.assert_allclose(ours.correlation, theirs.correlation, rtol=1e-10)
+    np.testing.assert_allclose(ours.rdf, theirs.rdf, rtol=1e-10)
+    np.testing.assert_allclose(ours.reciprocal, theirs.reciprocal, rtol=1e-10)
+
+
+def test_atoms_just_below_the_origin():
+    """An atom half an Å below the origin of a periodic box counts in the last
+    cell, that of its image; along an open direction it is left out."""
+
+    def rdf(x, pbc):
+        positions = [[1.0, 10.0, 10.0], [x, 10.0, 10.0]]
+        system = mdapy.System(positions, mdapy.Box(20.0, pbc=pbc))
+        system = system.with_columns(one=1.0)
+        return SpatialCorrelation("one", grid_spacing=2.0, window=False).compute(system)
+
+    np.testing.assert_array_equal(rdf(-0.5, True).rdf, rdf(19.5, True).rdf)
+    assert rdf(-0.5, True).rdf.sum() > 0
+    alone = rdf(-0.5, (False, True, True))
+    np.testing.assert_array_equal(alone.rdf, rdf(-50.0, (False, True, True)).rdf)
+    assert np.abs(alone.rdf).max() < 1e-12
+    # just inside the far face it counts, a rounding error or not
+    near = rdf(np.nextafter(20.0, 0.0), (False, True, True))
+    np.testing.assert_array_equal(near.rdf, rdf(19.5, (False, True, True)).rdf)
 
 
 def test_errors():

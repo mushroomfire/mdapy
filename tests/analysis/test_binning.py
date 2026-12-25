@@ -304,3 +304,11 @@ def test_bounds_errors(bounds, message):
 def test_bounds_in_the_repr():
     assert "bounds=((0.0, 5.0),)" in repr(SpatialBinning("charge", 4, bounds=[(0, 5)]))
     assert "bounds" not in repr(SpatialBinning("charge", 4))
+
+
+def test_an_atom_a_rounding_error_below_the_origin():
+    """It counts in the first bin, not in none."""
+    system = mdapy.System([[-1e-17, 5.0, 5.0], [5.0, 5.0, 5.0]], mdapy.Box(10.0))
+    system = system.with_columns(charge=[1.0, 2.0])
+    result = SpatialBinning("charge", 2, axes=0, reduction="sum").compute(system)
+    np.testing.assert_array_equal(result.counts, [1, 1])

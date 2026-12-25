@@ -68,7 +68,7 @@ render(
 
 ## 错误 { #errors }
 
-当某原子的 id 不在参考构型中，或在没有 id 时两个体系的原子数不同，`compute` 抛出 `InvalidParameter`。
+当某原子的 id 不在参考构型中、两个体系之一有重复的 id，或在没有 id 时两个体系的原子数不同，`compute` 抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
@@ -79,4 +79,4 @@ render(
 - OVITO [Displacement vectors](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)，可带或不带最小镜像以及到参考构型的仿射映射。
 - 轨迹上的[均方位移](msd.md)，以及相对参考构型的[原子应变](atomic-strain.md)。
 
-<!-- translated from a3f30e5332e6 -->
+<!-- translated from b08b051d4522 -->

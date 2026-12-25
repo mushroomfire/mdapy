@@ -321,8 +321,11 @@ public:
     // The two halves of update, for processes that build together: whether
     // it would build, and the build itself. Under MPI the atoms of the
     // process come first in the list and the ghosts after them, the atoms
-    // given just before, in the caller's order.
-    bool stale(Atoms& atoms, const Box& box);
+    // given just before, in the caller's order; stale looks at how far those
+    // of the process moved, as its ghosts are atoms of others, and may still
+    // be where they were a step before. ghosts: how far from its brick the
+    // process took them, when that is farther than the cutoff and the skin.
+    bool stale(Atoms& atoms, const Box& box, double ghosts = 0.0);
     void build(Atoms& atoms, const Box& box);
     double cutoff() const;
     double skin() const;

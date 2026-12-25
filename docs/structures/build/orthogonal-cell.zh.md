@@ -55,11 +55,11 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 
 ## 错误 { #errors }
 
-盒子不是每个方向都周期、`max_search` 不是正整数、`tolerance` 不为正，以及在 `max_search` 内找不到沿某个轴的晶格矢量组合的晶体时抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+盒子不是每个方向都周期、`max_search` 不是正整数、`tolerance` 不为正，以及在 `max_search` 内找不到沿某个轴的晶格矢量组合的晶体时抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。使用 `minimal` 时，若有键或其他拓扑项连接不同原胞的原子也抛出该异常，因为原胞容纳不下它们；不用 `minimal` 则保留它们。
 
 ## 另见 { #see-also }
 
 - [周期复制与镜像](transform.md)。
 - atomsk 的 [orthogonal cell](https://atomsk.univ-lille.fr/doc/en/option_orthocell.html)。
 
-<!-- translated from b6afccea55b3 -->
+<!-- translated from 1fce6b439555 -->

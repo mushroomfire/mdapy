@@ -83,9 +83,9 @@ $$
 
 ## 错误 { #errors }
 
-在以下情况下 `MEAM` 抛出 `InvalidParameter`：文件无法读取；条目重复给出、库中没有，或两个同一元素的条目而没有映射；条目的晶格未知、应为数字处是单词、t0 不为 1、ρ0 不为正，或配位数与其晶格不符；参数文件中有未知关键字、下标过少或超出范围、值不是数字、晶格未知；用了上述不支持的参考结构和关键字；ibar 不是 0、1、3、4 或 −5；`ialloy`、`erose_form` 或 `mixture_ref_t` 超出范围；以及原子的元素没有对应条目。
+在以下情况下 `MEAM` 抛出 `InvalidParameter`：文件无法读取（文件不存在时该异常同时也是 `FileNotFoundError`）；条目重复给出、库中没有，或两个同一元素的条目而没有映射；条目的晶格未知、应为数字处是单词、t0 不为 1、ρ0 不为正，或配位数与其晶格不符；参数文件中有未知关键字、下标过少或超出范围、值不是数字、晶格未知；用了上述不支持的参考结构和关键字；ibar 不是 0、1、3、4 或 −5；`ialloy`、`erose_form` 或 `mixture_ref_t` 超出范围；以及原子的元素没有对应条目。
 
 !!! quote "请引用"
     [Baskes (1992)](../../reference/references.md#baskes1992)；使用次近邻时引用 [Lee and Baskes (2000)](../../reference/references.md#lee2000)；以及参数来源的论文。
 
-<!-- translated from 7e45146bc08c -->
+<!-- translated from c88436adb62a -->

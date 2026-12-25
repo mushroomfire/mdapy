@@ -179,8 +179,7 @@ def test_ultrasoft_and_paw_silicon_against_displacements(kind):
     """Ultrasoft pseudopotentials and PAW datasets through phonons: the
     density to 8 times the cutoff of the bands (the default with them), the
     bands on their smooth grid, the wave vectors that the operations of the
-    crystal do not relate, each on the whole mesh, against the atoms
-    displaced in the supercell. The two part by what falls with the cutoff:
+    crystal do not relate, against the atoms displaced in the supercell. The two part by what falls with the cutoff:
     with the ultrasoft one 0.03 THz and 0.016 eV/Å² at 12.5 hartree, 0.004
     and 0.002 at 25."""
     system = crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"])
@@ -197,7 +196,7 @@ def test_ultrasoft_and_paw_silicon_against_displacements(kind):
     np.testing.assert_allclose(ours, theirs, atol=0.01)
     np.testing.assert_allclose(ours[0, :3], 0.0, atol=1e-4)
     np.testing.assert_allclose(found.force_constants, displaced.force_constants, atol=5e-3)  # fmt: skip
-    # the operations pick the wave vectors alone: the same without them
+    # the same without the operations
     plain = structure.phonons(2, symmetry=False)
     np.testing.assert_allclose(found.force_constants, plain.force_constants, atol=1e-5)  # fmt: skip
 
@@ -386,12 +385,12 @@ def wurtzite(strain=0.0):
     return mdapy.System(fractions @ cell, mdapy.Box(cell), elements=["Si", "Si", "C", "C"])  # fmt: skip
 
 
-def layers():
+def layers(height=0.45):
     """Two atoms of aluminium in a tetragonal cell, the second off the middle
     along c: the fourfold axis, its mirrors and the inversion between the
     two atoms stay, and a displacement along c moves the Fermi level."""
     cell = 4.05 * np.array([[0.5, 0.5, 0.0], [-0.5, 0.5, 0.0], [0.0, 0.0, 1.0]])
-    fractions = np.array([[0.0, 0.0, 0.0], [0.5, 0.5, 0.45]])
+    fractions = np.array([[0.0, 0.0, 0.0], [0.5, 0.5, height]])
     return mdapy.System(fractions @ cell, mdapy.Box(cell), elements=["Al", "Al"])
 
 
@@ -528,6 +527,71 @@ def test_operations_against_the_whole_mesh(name, tight):
     assert fewer == related
 
 
+# With an overlap and an augmentation the operations also take the occupations
+# of the projectors of an atom to those of its image, as they turn with the
+# harmonics; of an atom and of its change with an atom displaced.
+AUGMENTED = {
+    "silicon": (
+        lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
+        "Si.pbe-n", dict(encut=12.5 * HARTREE, kpoints=(4, 4, 4), smearing="fixed"),
+        [(0.0, 0.0, 0.0), (0.25, 0.25, 0.0), (0.25, 0.5, -0.125), (0.5, 0.5, 0.0)],
+    ),
+    "layers of aluminium": (
+        # the inversion between the atoms takes the grid of the density to itself
+        lambda: layers(4 / 9), "Al.pbe-n",
+        dict(encut=12.5 * HARTREE, kpoints=(3, 3, 3), smearing="gaussian", sigma=0.5),
+        [(0.0, 0.0, 0.0), (0.0, 0.0, 1 / 3), (1 / 3, 1 / 3, 0.0)],
+    ),
+    "iron": (
+        lambda: mdapy.System(2.87 * np.array([[0.0] * 3, [0.5] * 3]), mdapy.Box(2.87 * np.eye(3)),
+                             elements=["Fe", "Fe"]),
+        "Fe.pbe-spn",
+        dict(encut=20 * HARTREE, kpoints=(3, 3, 3), smearing="gaussian", sigma=0.3, magmoms={"Fe": 3.0}),
+        [(0.0, 0.0, 0.0), (1 / 3, 0.0, 0.0), (0.5, 0.5, 0.0)],
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("kind", ["rrkjus", "kjpaw"])
+@pytest.mark.parametrize("name", list(AUGMENTED))
+def test_operations_with_ultrasoft_and_paw(name, kind, tight):
+    """As norm-conserving ones, but for the one-center terms of PAW, whose angular
+    mesh has not the symmetry of the crystal: of the d shell of iron with PBE
+    the whole mesh is 1.7e-6 hartree/bohr² from symmetric at Gamma and the two
+    are 2.3e-7 apart, 3.9e-8 with 6 more orders of that mesh; without these
+    terms, ultrasoft, 1e-10."""
+    make, file, options, wave_vectors = AUGMENTED[name]
+    system = make()
+    files = {system["element"][0]: espresso.pseudo(f"pslibrary/{file}-{kind}_psl.1.0.0.UPF")}  # fmt: skip
+    options = dict(options)
+    dft = DFT(options.pop("encut"), pseudopotentials=files, tolerance=1e-12, **options)
+    fixed = dft._fixed_density(system)
+    counts, fewer = np.asarray(fixed["mesh"]), False
+    shifts = _symmetry(system, True).translations * np.asarray(fixed["grid"])
+    np.testing.assert_allclose(shifts, np.rint(shifts), atol=1e-6)
+    for q in wave_vectors:
+        q = np.array(q)
+        found, runs = with_operations(dft, fixed, system, counts, q)
+        expected, broken = whole_mesh(dft, fixed, system, counts, q)
+        off = np.abs(found - expected).max()
+        print(
+            name,
+            kind,
+            q,
+            "off",
+            off,
+            "of",
+            np.abs(expected).max(),
+            "broken",
+            broken,
+            runs,
+        )
+        rough = (name, kind) == ("iron", "kjpaw")
+        assert off < (5e-7 if rough else 5e-9) and broken < (5e-6 if rough else 1e-7)
+        fewer = fewer or sum(len(moved) for moved, _ in runs) < len(system)
+    assert fewer  # one of the two atoms displaced
+
+
 def test_operations_in_batches_and_together(tight, monkeypatch):
     """With little memory the atoms go one after the other; the equations of
     the wave vectors of the electrons one at a time or several in one
@@ -553,7 +617,12 @@ def test_operations_in_batches_and_together(tight, monkeypatch):
             m.setattr(scf, "run", recorded)
             again, _ = with_operations(dft, fixed, system, counts, q, memory=1.0)
         np.testing.assert_allclose(again, found, atol=1e-9)
-    assert seen == [3, 3]
+    # of what the GPU has free by default: as many as go, here all
+    together = {}
+    with monkeypatch.context() as m:
+        m.setattr(scf, "run", recorded)
+        with_operations(dft, fixed, system, counts, q)
+    assert seen == [3, 3, 6]
     operations = _symmetry(system, True)
     group, reversals = _dynamical.small_group(np.zeros(3), counts, operations.rotations)
     chosen = (operations.rotations[group], operations.translations[group], reversals)

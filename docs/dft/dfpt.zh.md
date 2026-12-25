@@ -69,7 +69,7 @@ dft = DFT(
 vibrations = electronic_structure(iron, dft).phonons(4)
 ```
 
-用超软赝势和 PAW 数据集时，密度有自己的截断能（计算器的 `ecutrho`），能带在其光滑网格上响应；这时 `symmetry` 只减少声子的波矢：每个波矢的动力学矩阵仍来自整个电子网格和每个原子，开销更大但结果相同。Γ 处的矩阵来自网格的一半，即 $\mathbf k$ 与 $-\mathbf k$ 中的一个，两者的能带互为复共轭。
+用超软赝势和 PAW 数据集时，密度有自己的截断能（计算器的 `ecutrho`），能带在其光滑网格上响应。不用 `symmetry` 时，Γ 处的矩阵来自网格的一半，即 $\mathbf k$ 与 $-\mathbf k$ 中的一个，两者的能带互为复共轭。
 
 ### 分子与表面 { #molecules-and-surfaces }
 
@@ -160,4 +160,4 @@ $$
 C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.
 $$
 
-<!-- translated from eaee04cdd1f5 -->
+<!-- translated from 5c80672a25c8 -->

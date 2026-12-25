@@ -1061,12 +1061,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                                     "bands of Gamma, band group or DFT+U with an overlap, for now");
     if (options.phonon &&
         (nc || hubbard || meta || hybrid || with_held || input.gamma || input.group_size > 1 || input.ranks > 1 ||
-         symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty() ||
-         (ultrasoft && options.phonon_symmetry.operations > 0)))
+         symmetrizer.active() || input.dipole_axis >= 0 || !input.constraint_targets.empty()))
         throw std::invalid_argument("the response to displacements takes norm-conserving or ultrasoft "
                                     "pseudopotentials without noncollinear spin, DFT+U, a meta-GGA, a hybrid, the "
                                     "real bands of Gamma, a band group, pools, symmetry, the dipole correction or "
-                                    "constrained moments, and ultrasoft ones the whole mesh, for now");
+                                    "constrained moments, for now");
     if (options.bands_on_host && (hybrid || input.group_size > 1 || options.dielectric || options.phonon))
         throw std::invalid_argument("the bands kept on the host take no hybrid, band group, dielectric response or "
                                     "response to displacements, for now");
@@ -3942,6 +3941,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         response.core_q = options.phonon_core;
         response.solve = options.phonon_atoms;
         response.symmetry = options.phonon_symmetry;
+        response.symmetry.angular = atom_angular;
         response.time_reversal = options.phonon_time_reversal;
         response.sphere_offsets = options.phonon_sphere_offsets;
         response.sphere_points = options.phonon_sphere_points;

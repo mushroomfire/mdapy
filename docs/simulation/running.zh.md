@@ -62,7 +62,7 @@ with MolecularDynamics(small, model, timestep=0.002) as md:
 
 ## 固定不动的原子 { #atoms-held-still }
 
-`movable` 列（(N, 3) bool，同 VASP 的选择性动力学）使原子沿值为 False 的方向保持不动，仅限 MDAPY 动力学（使用 LAMMPS 计算器时需 `engine="mdapy"`）；此时温度只计原子能运动的方向。
+`movable` 列（(N, 3) bool，同 VASP 的选择性动力学）使原子沿值为 False 的方向保持不动，仅限 MDAPY 动力学（使用 LAMMPS 计算器时需 `engine="mdapy"`）；此时温度只计原子能运动的方向。恒压器使它们随盒子移动，相对盒子的位置不变。
 
 ## 开放边界 { #open-boundaries }
 
@@ -227,4 +227,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自己的动力学时：恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)；Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from ec082d6066aa -->
+<!-- translated from 5f8e7869fc41 -->

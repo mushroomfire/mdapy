@@ -16,6 +16,8 @@ neutral cell bit for bit; the cell shifted; the calculator, its records, its
 refusals, and a relaxation, a band and a dimer in a charged cell, the
 inversion of H3O+."""
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -577,14 +579,20 @@ def test_restart_past_a_crossing_of_spin_states(tmp_path):
     then swings between the two without converging: the field starts again from
     the free atoms and gives the doublet, that of a cold start. With other
     numbers of bands it may converge by itself, to that doublet or, as with
-    the 21 by default, to another, 26 meV higher: a restart does not promise
-    the lowest state past a crossing, a cold start is the reference. With the
-    moment held there is no crossing, and every restart converges."""
+    the 21 by default, to another, 26 meV higher. Neither a restart nor one
+    cold start promises the lowest state past a crossing, and a warning tells
+    of both ways, once. With the moment held there is no crossing, and every
+    restart converges."""
     dft = calculator(charge=-1, restart=True, bands=19, log=tmp_path / "dft.log")
     moments = []
-    for shift in CROSSING:
-        last = dft.compute(system(SITES[1:] + shift))
+    for shift in CROSSING[:2]:
+        dft.compute(system(SITES[1:] + shift))
         moments.append(dft.last["magnetization"])
+    with pytest.warns(UserWarning, match="only from the free atoms again.*total_magn"):
+        # pytest.warns gives back the warnings it does not match, past the filters
+        warnings.filterwarnings("ignore", "Set OLD_ERROR_HANDLING", DeprecationWarning)
+        last = dft.compute(system(SITES[1:] + CROSSING[2]))
+    moments.append(dft.last["magnetization"])
     print(f"\nmoments along the crossing {moments}, restarted {dft.last['restarted']}")
     assert 2.9 < moments[0] < 3.0 and 2.7 < moments[1] < 2.9
     assert moments[2] == pytest.approx(1.0, abs=1e-3)
@@ -594,10 +602,26 @@ def test_restart_past_a_crossing_of_spin_states(tmp_path):
     assert last.energy == pytest.approx(reference.energy, abs=1e-6)
     np.testing.assert_allclose(last.forces, reference.forces, atol=1e-4)
     assert not dft.last["restarted"]
-    assert "from the free atoms again" in (tmp_path / "dft.log").read_text()
+
+    def told():
+        lines = (tmp_path / "dft.log").read_text().splitlines()
+        return [line for line in lines if "spin state" in line]
+
+    assert len(told()) == 1 and "only from the free atoms again" in told()[0]
+    # the same atoms shifted by 1 Å start cold and cross again, by a retry or by
+    # themselves: now the log alone tells
+    for shift in CROSSING + 1.0 / 3.567:
+        dft.compute(system(SITES[1:] + shift))
+    print(told())
+    assert len(told()) == 2
     default = calculator(charge=-1, restart=True)
-    for shift in CROSSING:
-        last = default.compute(system(SITES[1:] + shift))
+    for shift in CROSSING[:2]:
+        default.compute(system(SITES[1:] + shift))
+    with pytest.warns(
+        UserWarning, match="total moment went from 2[.][78]. to 1.00 Bohr"
+    ):
+        warnings.filterwarnings("ignore", "Set OLD_ERROR_HANDLING", DeprecationWarning)
+        last = default.compute(system(SITES[1:] + CROSSING[2]))
     above = last.energy - reference.energy
     print(f"a restart with the default bands ends {above:.6f} eV above a cold start")
     assert default.last["magnetization"] == pytest.approx(1.0, abs=1e-3)
@@ -606,6 +630,48 @@ def test_restart_past_a_crossing_of_spin_states(tmp_path):
     energies = [held.compute(system(SITES[1:] + shift)).energy for shift in CROSSING]
     assert held.last["restarted"]
     assert energies[2] > reference.energy + 0.1
+
+
+def test_restart_does_not_warn_where_the_moment_may_change():
+    """Moments that change by more than a Bohr magneton with another
+    total_magnetization, charge, electron temperature or start, and those of
+    iron along a change of its volume and as its atoms move, are no other
+    state found by a restart: no warning, which would fail this test."""
+    dft = calculator(charge=-1, restart=True, bands=40, total_magnetization=3.0)
+    here = system(SITES[1:] + CROSSING[0])
+    dft.compute(here)
+    dft.total_magnetization = 1.0
+    dft.compute(here)
+    assert dft.last["restarted"] and dft.last["magnetization"] == pytest.approx(1.0)
+    dft.total_magnetization = None
+    dft.charge = 1.0
+    dft.compute(here)
+    assert not dft.last["restarted"]
+    dft = calculator(charge=-1, restart=True, bands=40)
+    dft.compute(here)
+    assert dft.last["magnetization"] > 2.9
+    dft._reheat(12000.0, bands=40)
+    # no moment is left so hot, of which another warning tells
+    with pytest.warns(UserWarning, match="moments are gone") as told:
+        warnings.filterwarnings("ignore", "Set OLD_ERROR_HANDLING", DeprecationWarning)
+        dft.compute(here)
+    assert dft.last["restarted"] and abs(dft.last["magnetization"]) < 0.1
+    assert not any("spin state" in str(w.message) for w in told)
+    iron = DFT(encut=20 * HARTREE, kpoints=(4, 4, 4), smearing="gaussian", sigma=0.15,
+               magmoms={"Fe": 2.5}, restart=True,
+               pseudopotentials={"Fe": espresso.pseudo("Fe_std.upf")})  # fmt: skip
+    moments = []
+    # off its site from the start: another symmetry has other k-points and starts cold
+    path = ((2.70, 0.02), (2.78, 0.02), (2.86, 0.02), (2.94, 0.02), (2.94, 0.1), (2.94, 0.2))  # fmt: skip
+    for a, off in path:
+        places = np.array([[0.0] * 3, [a / 2 + off, a / 2, a / 2]])
+        iron.compute(
+            mdapy.System(places, mdapy.Box(a * np.eye(3)), elements=["Fe"] * 2)
+        )
+        moments.append(iron.last["magnetization"])
+        assert iron.last["restarted"] == (len(moments) > 1)
+    print("moments of iron", moments)
+    assert max(moments) - min(moments) > 0.3
 
 
 def test_an_electron_temperature():

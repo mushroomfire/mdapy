@@ -120,11 +120,35 @@ A defect may have several spin states close in energy, and the one with the lowe
 energy may change as the atoms move: the quartet of V⁻ turns into the doublet along a
 relaxation of a small cell. Near such a crossing the field has more than one solution for
 the same atoms. A relaxation with `restart=True` follows the state it is in until that is
-a solution no more; the field that then does not converge starts again from the free
-atoms (a line of the log says so), and energy and forces jump to the other state. It may also
-converge, after many steps, to a solution above the lowest, with the same total moment and no
-warning: 0.026 eV above in one cell of diamond with a vacancy. Compute the last structure
-once more without `restart` and compare the energies. To stay on
+a solution no more, also where another state has become the lower one. It then goes to another
+state, and energy and forces jump: the field converges there by itself, or does not converge
+and starts again from the free atoms. The calculator warns of either, once, where the
+electrons and the settings are the same and the total moment changes by more than one Bohr
+magneton and a tenth of the absolute magnetization, and the log has a line each time. No
+warning can tell that a state has only ceased to be the lowest.
+
+A computation without `restart` is no sure reference either: from one set of first moments it
+may end above the lowest state too. In a cell of diamond with 7 atoms and V⁻, along the path
+from the quartet to the doublet, such computations from equal moments of the four neighbors
+ended up to 0.06 eV above the lowest state found. Following the doublet back with `restart`
+gave energies up to 0.17 eV higher still. So compute the last structure without `restart` from several first moments, those given
+and those with the moment of one neighbor reversed, and keep the lowest. Of these five starts
+one found the lowest state at each point of that path:
+
+<!-- skip-test -->
+```python
+trials = {}
+for turned in (None, 3, 4, 5, 6):  # the four neighbors of the vacancy
+    moments = [0.0] * 3 + [1.0] * 4
+    if turned is not None:
+        moments[turned] = -1.0
+    dft = DFT(800.0, kpoints=(1, 1, 1), sigma=0.1, charge=-1, magmoms=moments)
+    trials[turned] = dft.compute(relaxed).energy, dft.last["magnetization"]
+lowest = min(trials, key=lambda turned: trials[turned][0])
+print(lowest, trials[lowest])
+```
+
+Here `relaxed` is the last structure, its atoms 3 to 6 the neighbors of the vacancy. To stay on
 one spin state, which is what a barrier or a relaxation of that state means, hold its
 moment: `DFT(..., total_magnetization=3)` ([Fixed total moment](fixed-moment.md)), which
 has no crossing and converges on every step. For a nudged elastic band with `restart=True`

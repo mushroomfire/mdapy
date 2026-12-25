@@ -13,10 +13,37 @@ import numpy as np
 
 from mdapy.errors import InvalidParameter
 
+# the change of the total moment between two steps of a relaxation or a dynamics
+# that is a jump to another state: in Bohr magnetons (a spin turned over is 2),
+# and the part of the absolute magnetization, as that of many atoms may change
+# by more in a smooth way
+JUMP = 1.0
+JUMP_PART = 0.1
+
 _SHIFTS = np.array(list(itertools.product((-1, 0, 1), repeat=3)), dtype=np.float64)
 _SHIFTS_FAR = np.array(
     list(itertools.product((-2, -1, 0, 1, 2), repeat=3)), dtype=np.float64
 )
+
+
+def jumped(before, after, absolute: float) -> bool:
+    """Whether the total moment of a cell changed as between two states, not
+    along one.
+
+    Parameters
+    ----------
+    before, after : float64 or (3,) float64
+        The total moment of two computations of nearly the same atoms, in Bohr
+        magnetons. Its size counts, not its direction.
+    absolute : float64
+        The absolute magnetization of the first, in Bohr magnetons.
+
+    Returns
+    -------
+    bool
+    """
+    change = abs(float(np.linalg.norm(after)) - float(np.linalg.norm(before)))
+    return change > max(JUMP, JUMP_PART * absolute)
 
 
 def default_radius(cell: np.ndarray, positions: np.ndarray) -> float:

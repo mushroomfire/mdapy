@@ -1,9 +1,12 @@
 # Rates from transition state theory
 
-`mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)` gives the rate of a
-thermally activated event, such as the jump of a vacancy or of a solute, in harmonic
-transition state theory: from the barrier and from the normal modes of the initial state
-and of the saddle point, which [`neb`](neb.md) finds.
+How often does a vacancy or a solute atom jump at a given temperature?
+`mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)` computes the rate of
+such a thermally activated event in harmonic transition state theory. It needs the initial
+state and the saddle point, which you find with [`neb`](neb.md) or [`dimer`](dimer.md). From
+these it computes the barrier and the normal modes of both states.
+
+The example is a vacancy in tungsten that jumps to a neighboring site:
 
 ```python
 import numpy as np
@@ -36,7 +39,7 @@ result.prefactor  # THz, 36
 result.rate(1500.0)  # 1/s, 1.4e7, of this one of the eight jumps of the vacancy
 ```
 
-The rate follows the line of Arrhenius:
+The rate follows an Arrhenius line:
 
 ```python
 from mdapy.visualization import plot
@@ -52,21 +55,20 @@ with plot.style():
 
 ![Rate of a vacancy's jump in tungsten](images/transition-rate.png)
 
-*The rate of one jump of a vacancy along [111] in tungsten from 800 K to 2400 K: a
-barrier of 1.91 eV and an attempt frequency of 36 THz.*
+*Rate of one jump of a vacancy along [111] in tungsten from 800 K to 2400 K. The barrier is
+1.91 eV and the attempt frequency 36 THz.*
 
 ## Parameters
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `initial` | `System` | | the initial state, a minimum of the energy, periodic, with a `mass` or an `element` column |
-| `saddle` | `System` | | the saddle point, the same atoms in the same box, such as the image of highest energy of [`neb`](neb.md) with the climbing image |
+| `initial` | `System` | | the initial state, a minimum of the energy, periodic in every direction, with a `mass` or an `element` column |
+| `saddle` | `System` | | the saddle point, with the same atoms and the same box. For a band with a climbing image, this is the image of highest energy |
 | `calculator` | `Calculator` | | computes the energy and the forces |
-| `displacement` | float64 | 0.005 | displacement in Å of each atom along x, y and z, by plus and minus, for the second derivatives of the energy |
+| `displacement` | float64 | 0.005 | how far each atom is moved along ±x, ±y and ±z to compute the second derivatives of the energy, in Å |
 
-The second derivatives of the energy come from central differences of the forces: six
-computations for each atom, of both states. Every atom of the cell moves; the three rigid
-translations of the periodic cell are left out.
+The second derivatives come from central differences of the forces. This takes six
+computations of the forces for each atom, in both states. All atoms of the cell take part.
 
 ## Results
 
@@ -74,28 +76,34 @@ translations of the periodic cell are left out.
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
-| `barrier` | float64 | the energy of the saddle point less that of the initial state, eV |
+| `barrier` | float64 | the energy of the saddle point minus the energy of the initial state in eV |
 | `prefactor` | float64 | the attempt frequency in THz |
 | `initial` | (3N − 3,) float64 | the frequencies of the initial state in THz, ascending |
 | `saddle` | (3N − 4,) float64 | the frequencies of the stable modes of the saddle point in THz, ascending |
-| `unstable` | float64 | the frequency of the unstable mode of the saddle point in THz, the magnitude of the imaginary one |
-| `rate(temperature)` | float64 or (T,) float64 | the rate in 1/s at temperatures in K |
+| `unstable` | float64 | the magnitude of the imaginary frequency of the unstable mode of the saddle point in THz |
+| `rate(temperature)` | float64 or (T,) float64 | the rate in 1/s at one or several temperatures in K |
 
-The rate is that of the event from this initial state through this saddle point. A
-vacancy in a bcc crystal has eight such jumps, alike by symmetry, to its eight nearest
-neighbors; their rates add up.
+This is the rate of one event, from this initial state through this saddle point. Often
+there are several equivalent events, whose rates add up. A vacancy in a bcc crystal can jump
+to any of its eight nearest neighbors, so its total rate is eight times as high.
 
 ## Errors
 
-`vineyard_rate` raises `InvalidParameter` if a state is not periodic in every direction,
-the two states differ in their atoms or their box, there are fewer than two atoms, the
-displacement is not positive, the calculator does not compute the energy and the forces,
-the initial state has a mode of negative curvature, or the saddle point has not exactly
-one. `rate` raises `InvalidParameter` for a temperature that is not positive.
+`vineyard_rate` raises `InvalidParameter` when
+
+- a state is not periodic in every direction, or has neither a `mass` nor an `element`
+  column;
+- the two states differ in their number of atoms or their box, or have fewer than two atoms;
+- `displacement` is not positive;
+- the calculator does not compute the energy and the forces;
+- the initial state has a mode of negative curvature, or the saddle point does not have
+  exactly one.
+
+`rate` raises it for a temperature that is not positive.
 
 ## Definition
 
-In harmonic transition state theory the rate of an event at a temperature T is
+In harmonic transition state theory, the rate of an event at the temperature T is
 
 $$
 k = \nu^* \exp\left(-\frac{\Delta E}{k_\mathrm{B} T}\right),
@@ -103,12 +111,12 @@ k = \nu^* \exp\left(-\frac{\Delta E}{k_\mathrm{B} T}\right),
 \nu^* = \frac{\prod_{i=1}^{3N-3} \nu_i}{\prod_{i=1}^{3N-4} \nu_i^\mathrm{saddle}},
 $$
 
-with ΔE the barrier, $\nu_i$ the frequencies of the normal modes of the initial state and
-$\nu_i^\mathrm{saddle}$ those of the stable modes of the saddle point, the three rigid
-translations of the periodic cell left out of both and the unstable mode of the saddle
-point left out of its product ([Vineyard 1957](../reference/references.md#vineyard1957)).
-The frequencies are those of the dynamical matrix, the second derivatives of the energy
-divided by the square roots of the masses of the two atoms.
+where ΔE is the barrier ([Vineyard 1957](../reference/references.md#vineyard1957)). $\nu_i$
+are the frequencies of the normal modes of the initial state, and $\nu_i^\mathrm{saddle}$
+those of the stable modes of the saddle point. The unstable mode of the saddle point is left
+out, and so are the three rigid translations of the periodic cell in both states. The
+frequencies come from the dynamical matrix, which contains the second derivatives of the
+energy divided by the square roots of the masses of the two atoms.
 
 !!! quote "Please cite"
     [Vineyard (1957)](../reference/references.md#vineyard1957).

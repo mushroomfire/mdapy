@@ -17,7 +17,7 @@ grain = affine(crystal.filter(inside), rotation, center - rotation @ center, box
 merged = combine(crystal.filter(~inside), grain)  # 晶粒旋转 25°
 
 too_close = find_overlapping(merged, 2.0)  # 晶粒的 16 个原子
-every = find_overlapping(merged, 2.0, keep_one=False)  # 36 个，两者都有
+every = find_overlapping(merged, 2.0, keep_one=False)  # 36 个，晶体和晶粒的原子都有
 cleaned = merged.filter(~too_close)  # 不再有距离小于 2 Å 的两个原子
 ```
 
@@ -51,7 +51,7 @@ render(shown, "images/overlapping.png", view="top", width=600, height=600)
 
 距离跨周期边界度量，使用 MDAPY 的[近邻列表](neighbor.md)；位置重合的原子算重叠。
 
-为使删除尽可能少，与最少原子重叠的原子优先保留，索引小的先于索引大的，每个保留下来的原子删除与它重叠的原子。三个原子排成一行、只有相邻者重叠时，去掉中间那个；一个原子与另外四个彼此不重叠的原子重叠时，去掉这个原子。与自身周期镜像重叠的原子也去掉。对大量原子，找出真正的最少删除数太难，这一规则与之接近。
+为使删除尽可能少，与其他原子重叠数最少的原子优先保留，索引小的先于索引大的，每个保留下来的原子删除与它重叠的原子。三个原子排成一行、只有相邻者重叠时，去掉中间那个；一个原子与另外四个彼此不重叠的原子重叠时，去掉这个原子。与自身周期镜像重叠的原子也去掉。对大量原子，找出真正的最少删除数太难，这一规则与之接近。
 
 ## 结果 { #results }
 

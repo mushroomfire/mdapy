@@ -36,7 +36,7 @@ structure.get_space_group_info()  # ('Fm-3m', 225)
 | 其他数值列 | 同名位点属性 |
 | `info` | properties |
 
-pymatgen 的晶格没有原点：`to_pymatgen` 把原子平移减去原点，`from_pymatgen` 给出位于原点的盒子。`Molecule` 得到一个包围它的非周期盒子。字符串列和拓扑不转换。
+pymatgen 的晶格没有原点：`to_pymatgen` 把各原子坐标减去原点，`from_pymatgen` 给出位于原点的盒子。`Molecule` 得到一个包围它的非周期盒子。字符串列和拓扑不转换。
 
 ## 错误 { #errors }
 

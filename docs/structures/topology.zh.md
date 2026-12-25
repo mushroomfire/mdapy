@@ -40,7 +40,7 @@ labelled.bonds["type_label"].to_list()  # ['O-H', 'O-H']
 
 | 名称 | 含义 |
 |---|---|
-| `bonds`、`angles`、`dihedrals`、`impropers` | 各张表，一个共享其列的副本 |
+| `bonds`、`angles`、`dihedrals`、`impropers` | 各张表（与原表共享列的副本） |
 | `tables()` | 按类别给出四张表 |
 | `len(topology)` | 各类项的总数 |
 | `max_atom_index()` | 任意项中最大的原子索引，或 -1 |

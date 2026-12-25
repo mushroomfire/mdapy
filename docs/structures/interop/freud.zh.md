@@ -42,6 +42,6 @@ freud 保存的盒子第一个矢量沿 x、第二个在 xy 平面内、以原�
 ## 另见 { #see-also }
 
 - freud 的 [boxes](https://freud.readthedocs.io/en/latest/modules/box.html)。
-- [MDAPY、OVITO 与 freud](../../performance/comparison.md)：它们共有分析的耗时。
+- [MDAPY、OVITO 与 freud](../../performance/comparison.md)：三者共有的分析的耗时。
 
 <!-- translated from 68737fe6f978 -->

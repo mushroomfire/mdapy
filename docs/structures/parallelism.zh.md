@@ -1,6 +1,6 @@
 # 并行
 
-MDAPY 在它自己的线程池上运行其编译核心。本页说明如何选择线程数、如何跟踪和中止长时间计算，以及 MDAPY 与 PyTorch、LAMMPS 共处时的表现。
+MDAPY 在它自己的线程池上运行其编译内核。本页说明如何选择线程数、如何跟踪和中止长时间计算，以及 MDAPY 与 PyTorch、LAMMPS 共处时的表现。
 
 ```python
 import mdapy as mp
@@ -16,10 +16,10 @@ with mp.num_threads(2):  # 只在此代码块内
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `set_num_threads(n)` | function | | 从现在起使用 `n` 个线程。 |
-| `num_threads(n)` | context manager | | 在 `with` 代码块内使用 `n` 个线程，然后恢复原值。 |
-| `get_num_threads()` | function | | 当前线程数。 |
-| `MDAPY_NUM_THREADS` | environment variable | 本进程可用的逻辑 CPU 数 | 初始线程数，在导入 MDAPY 时读取一次。 |
+| `set_num_threads(n)` | 函数 | | 从现在起使用 `n` 个线程。 |
+| `num_threads(n)` | 上下文管理器 | | 在 `with` 代码块内使用 `n` 个线程，然后恢复原值。 |
+| `get_num_threads()` | 函数 | | 当前线程数。 |
+| `MDAPY_NUM_THREADS` | 环境变量 | 本进程可用的逻辑 CPU 数 | 初始线程数，在导入 MDAPY 时读取一次。 |
 
 `n` 必须是正整数；其他值抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。无效的 `MDAPY_NUM_THREADS` 会使 `import mdapy` 以同样的错误失败，而不是悄悄退回默认值。
 
@@ -49,7 +49,7 @@ except mp.errors.Cancelled:
     ...
 ```
 
-按 Ctrl-C 会照常停止正在运行的核心程序并抛出 `KeyboardInterrupt`。
+按 Ctrl-C 会照常停止正在运行的内核并抛出 `KeyboardInterrupt`。
 
 ## 可复现的结果 { #reproducible-results }
 
@@ -69,7 +69,7 @@ MDAPY 不使用 OpenMP，也不加载任何 OpenMP 运行时。一个进程中�
 
 ## 从多个线程调用 MDAPY { #calling-mdapy-from-several-threads }
 
-编译核心会释放 Python 全局解释器锁（GIL），因此 MDAPY 计算时，其他 Python 线程（例如图形界面的事件循环）仍继续运行。
+编译内核会释放 Python 全局解释器锁（GIL），因此 MDAPY 计算时，其他 Python 线程（例如图形界面的事件循环）仍继续运行。
 
 线程池一次服务一个计算。如果第二个 Python 线程在线程池忙时发起计算，该计算在它自己的线程上运行，而不是等待。结果相同，只是没有并行加速。
 

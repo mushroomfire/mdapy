@@ -60,6 +60,6 @@ system = from_ovito(import_file("run.dump").compute(10))  # 第 10 帧
 ## 另见 { #see-also }
 
 - [OVITO 的 Python 模块](https://docs.ovito.org/python/)。
-- [MDAPY、OVITO 与 freud](../../performance/comparison.md)：它们共有分析的耗时。
+- [MDAPY、OVITO 与 freud](../../performance/comparison.md)：三者共有的分析的耗时。
 
 <!-- translated from 9a703251dbb1 -->

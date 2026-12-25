@@ -7,7 +7,7 @@ import numpy as np
 from mdapy.analysis import DislocationAnalysis
 from mdapy.build import dislocation_quadrupole
 
-# 铜中两条刃位错及其反号位错，每条分解为两个
+# 铜中的一条刃位错和一条 Burgers 矢量相反的刃位错，每条分解为两个
 # 相距 10 Å 的 Shockley 不全位错
 system = dislocation_quadrupole(
     "fcc edge", 3.615, (168.4, 121.4, 75.4), (14, 8, 6), elements="Cu", dissociation=10

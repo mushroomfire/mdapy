@@ -125,9 +125,9 @@ vertex. Thermal motion splits such a vertex and creates small faces and short ed
 would count as extra neighbors. The three thresholds remove them from the count. They do
 not change the volume, the radius or the shapes.
 
-**Memory.** A cell has about 14 faces, and storing them takes about ten times as much
-memory as the other results. Leave `faces` off for large systems if you need only the
-volume and the coordination.
+**Memory.** A cell has about 14 faces. For the crystal of the first example, storing the
+faces takes about ten times as much memory as the other results. Leave `faces` off for
+large systems if you need only the volume and the coordination.
 
 The atoms across the faces can also be used as a [neighbor
 list](../structures/neighbor.md#voronoi-neighbors) in other analyses.

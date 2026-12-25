@@ -16,7 +16,7 @@ import numpy as np
 from mdapy.analysis import DislocationAnalysis
 from mdapy.build import dislocation_quadrupole
 
-# two edge dislocations of copper and their opposites, each split into two
+# one edge dislocation of copper and its opposite, each split into two
 # Shockley partials 10 Å apart
 system = dislocation_quadrupole(
     "fcc edge", 3.615, (168.4, 121.4, 75.4), (14, 8, 6), elements="Cu", dissociation=10
@@ -439,9 +439,9 @@ that an atom meets its own periodic image, or that an edge of the mesh spans hal
   loops in copper and iron, the length was too short by 4 to 9 % at a radius of 10 Å and
   by 1 to 2 % at 18 Å.
 - **Wide partials.** With `perfect_only`, two partials that are far apart are not joined
-  into one perfect line and are left out. In our tests with copper, they were joined up to
-  a distance of 14 Å. With a `circuit_length` of 20 and a `stretch` of 12, they were
-  joined up to 20 Å.
+  into one perfect line and are left out. In our tests with straight dislocations in
+  copper, they were joined up to a distance of 14 Å. With a `circuit_length` of 20 and a
+  `stretch` of 12, they were joined up to 20 Å.
 - **Disorder.** The analysis tolerates random displacements of the atoms of 0.15 Å along
   each axis. At 0.2 Å the lines break into pieces, and at 0.25 Å no line is found. For
   comparison, the atoms of copper vibrate by about 0.08 Å at room temperature.

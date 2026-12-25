@@ -101,7 +101,7 @@ io.write("iron-16.xyz", frame)
 
 `supercell` 为一个或三个重复数。自洽场的网格 `kpoints` 沿每个矢量都必须是 `supercell` 的整数倍：晶胞用 16 × 16 × 16 的网格，相当于它的 2 × 2 × 2 超胞用 8 × 8 × 8 的网格。`info["dft"]["arguments"]` 中的设置是该构型的设置：超胞的这一网格、其全部晶胞的 `bands`，以及 `magmoms`（若是逐个原子给出的，则按超胞的原子重复）。`info["dft"]["hessian"]` 说明标签是怎样得到的：其 `method` 以 "unfolded from the wave vectors of the cell" 结尾，`cell` 记录实际计算的对象，含 `atoms`、`repeats`、`kpoints`、`bands` 和 `magmoms`，`irreducible_displacements` 是所有波矢处求解的位移总数。
 
-该标签严格具有晶体的对称性。密度网格会略微破坏对称性，正如[下文](#shifts-of-all-atoms)所述的整体平移那样；对同一超胞，`DFT(hessian=True)` 不使用对称性，会保留这一部分：对两个有应变的铁晶胞、用 pslibrary 的 PAW 数据集，两个标签最多相差 0.2 eV/Å²；把 `DFT(hessian=True)` 的标签对晶体的反演取平均后，最多只差 2 × 10⁻⁵ eV/Å²。
+该标签严格具有晶体的对称性。密度网格会略微破坏对称性，正如[下文](#shifts-of-all-atoms)所述的整体平移那样；对同一超胞，`DFT(hessian=True)` 不使用对称性，会保留这一部分：对两个有应变的铁晶胞、用 pslibrary 的 PAW 数据集，`encut` 为 544 eV、`ecutrho` 为其八倍时，两个标签最多相差 0.2 eV/Å²；把 `DFT(hessian=True)` 的标签对晶体的反演取平均后，最多只差 2 × 10⁻⁵ eV/Å²。
 
 ## 所有原子的整体平移 { #shifts-of-all-atoms }
 
@@ -147,4 +147,4 @@ $$
 - `hessian(supercell)` 对同样的设置、对不是正整数的超胞、以及对不是超胞倍数的网格，抛出 `InvalidParameter`。
 - 自洽场或响应不收敛时抛出 `CalculationFailed`。给了 [`rescue=True`](scf.md#rescuing-a-field) 时会先用其他设置尝试自洽场，但它的磁矩不会被弛豫：固定磁矩的场不是基态。
 
-<!-- translated from 54143409f2c6 -->
+<!-- translated from 14dd2e56051d -->

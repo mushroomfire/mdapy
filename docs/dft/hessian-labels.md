@@ -142,7 +142,7 @@ holds what was computed, with its `atoms`, `repeats`, `kpoints`, `bands` and `ma
 The label has the symmetry of the crystal exactly. The grid of the density breaks it a little, as
 [below](#shifts-of-all-atoms) for the shifts, and `DFT(hessian=True)` of the same supercell, which
 takes no symmetry, keeps that part: for two strained cells of iron with the PAW dataset of
-pslibrary the two labels differ by up to 0.2 eV/Å², and by 2 × 10⁻⁵ eV/Å² after averaging the
+pslibrary, at an `encut` of 544 eV and an `ecutrho` eight times that, the two labels differ by up to 0.2 eV/Å², and by 2 × 10⁻⁵ eV/Å² after averaging the
 label of `DFT(hessian=True)` over the inversion of the crystal.
 
 ## Shifts of all atoms

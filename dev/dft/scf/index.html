@@ -14035,21 +14035,52 @@ states; for the lowest, compute several first moments and compare
 (<a href="../magnetism/">magnetic states</a>).</p>
 <h3 id="what-to-expect">What to expect<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h3>
 <p>Tried on 17 small cells of magnetic Cr–Co–Ni and Fe–Ni alloys, of 2 to 31 atoms, whose fields
-fail in 100 steps of the defaults, about four in five get a label, half of them or more by
-<code>"mixing"</code> and the others by <code>"moments"</code>.</p>
+fail in 100 steps of the defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th style="text-align: right;">Cells</th>
+<th>With the defaults and <code>max_iterations=300</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a label by <code>"mixing"</code></td>
+<td style="text-align: right;">8</td>
+<td>all 8 converge</td>
+</tr>
+<tr>
+<td>a label by <code>"preconditioner"</code></td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td>a label by <code>"moments"</code></td>
+<td style="text-align: right;">7</td>
+<td>none converges</td>
+</tr>
+<tr>
+<td>no label: every remedy failed</td>
+<td style="text-align: right;">2</td>
+<td>none converges</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><strong>Patience does much of it.</strong> Most cells that <code>"mixing"</code> rescues also converge with the
-  defaults and <code>max_iterations=300</code>.</li>
-<li><strong>A label may be in a higher state</strong>, by 1 to 5 meV per atom in two of these cells. The
-  warning says so only where the first attempt had passed a state lower by 2 meV per atom or
-  more.</li>
-<li><strong>Some labels have no check.</strong> Where nothing but the relaxation of the moments converges
-  there is no other state to compare with.</li>
-<li><strong><code>"preconditioner"</code> is for slabs with much vacuum.</strong> It converged none of these cells
-  after <code>"mixing"</code> had failed. An Al(100) slab of 48 layers with 100 Å of vacuum, and one of
-  72 layers with 60 Å, fail with <code>"kerker"</code>, at the defaults and at the smaller mixing, and
-  converge in 10 and 14 steps with <code>"ldos"</code>. With 48 layers and 40 Å the defaults converge.</li>
-<li>Cells that are almost empty, of hundreds of Å³ per atom, may stay without a label.</li>
+<li><strong>Patience replaces <code>"mixing"</code>, not <code>"moments"</code>.</strong> Without <code>rescue</code>, a larger
+  <code>max_iterations</code> gives the first eight a label too.</li>
+<li><strong>A label may be in a higher state.</strong> One of the eight lies 4.9 meV per atom above the state
+  that the defaults reach in 300 steps, and its warning says so. In another the defaults end
+  higher, by 2.2 meV per atom. The warning comes only where the first attempt had passed a
+  state lower by 2 meV per atom or more.</li>
+<li><strong>The seven labels of <code>"moments"</code> have no check.</strong> Nothing but the relaxation of the moments
+  converged there, so there is no other state to compare with.</li>
+<li><strong><code>"preconditioner"</code> is for slabs with much vacuum.</strong> An Al(100) slab of 48 layers with
+  100 Å of vacuum, and one of 72 layers with 60 Å, fail with <code>"kerker"</code>, at the defaults and
+  at the smaller mixing, and converge in 10 and 14 steps with <code>"ldos"</code>. With 48 layers and
+  40 Å the defaults converge.</li>
+<li><strong>The two cells without a label are almost empty</strong>, of 411 and 1149 Å³ per atom.</li>
 </ul>
 <h3 id="what-stays-held">What stays held<a class="headerlink" href="#what-stays-held" title="Permanent link">&para;</a></h3>
 <p>No remedy lets go of what the calculator was asked to hold; one that would is left out:</p>

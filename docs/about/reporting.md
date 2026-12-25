@@ -40,6 +40,7 @@ nvidia-cufft-cu12    not installed
 nvidia-cusolver-cu12 not installed
 ovito                3.18.0
 pymatgen-core        2026.10.16
+torch                2.11.0
 ```
 
 ## Parameters

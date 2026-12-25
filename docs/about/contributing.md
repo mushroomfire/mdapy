@@ -32,7 +32,9 @@ A feature is merged only when it has all of the following:
 If your change affects what the [skill for AI assistants](../getting-started/assistants.md)
 says, update `src/mdapy/.agents/skills/mdapy` as well. `tests/test_skill.py` checks it.
 
-The maintainers write the [release notes](release-notes.md) when they merge the feature.
+If your change adds a public name, such as a function or a parameter, also name it under
+"Unreleased" in the [release notes](release-notes.md). One line is enough, and `tests/api` checks
+that it is there. The maintainers write the rest when they merge the feature.
 
 ## Releases
 

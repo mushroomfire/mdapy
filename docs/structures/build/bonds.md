@@ -1,11 +1,10 @@
 # Creating bonds
 
-`create_bonds` puts bonds between near atoms into the topology of a system,
-as OVITO's create bonds: between the atoms closer than a cutoff, or
-covalent bonds from the radii of their elements. The bonds of a topology
-are what the [bond length distribution](../../analysis/bond-lengths.md)
-measures, what a LAMMPS data file writes, and what `render(...,
-bonds="topology")` draws.
+`create_bonds` creates bonds between atoms that are close to each other and stores them in
+the topology of the system, like OVITO's create bonds modifier. You can give a cutoff, or
+let MDAPY find the covalent bonds from the radii of the elements. The [bond length
+distribution](../../analysis/bond-lengths.md) then measures these bonds, a LAMMPS data
+file stores them, and `render(..., bonds="topology")` draws them.
 
 ```python
 import numpy as np
@@ -28,7 +27,7 @@ ethanol = mp.System(
 ethanol = create_bonds(ethanol, "covalent")  # 8 bonds
 ```
 
-The bonds of the topology drawn:
+This draws the bonds of both systems:
 
 ```python
 from mdapy.visualization import render, write_png
@@ -49,8 +48,8 @@ write_png(
 
 ![Bonds of silicon and of ethanol](images/bonds.png)
 
-*Left: silicon bonded within 2.6 Å, the bonds across the periodic
-boundaries drawn up to the box. Right: the covalent bonds of ethanol.*
+*Left: silicon with bonds up to 2.6 Å. Bonds across the periodic boundaries are drawn up
+to the box. Right: the covalent bonds of ethanol.*
 
 ## Parameters
 
@@ -59,20 +58,25 @@ boundaries drawn up to the box. Right: the covalent bonds of ethanol.*
 | Name | Type | Unit | Meaning |
 |---|---|---|---|
 | `system` | `System` | | the atoms |
-| `cutoff` | float64 or `"covalent"` | Å | bonds between atoms closer than this, also across periodic boundaries; or `"covalent"`, between atoms closer than the sum of their covalent radii and 0.45 Å, as [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules) finds them |
+| `cutoff` | float64 or `"covalent"` | Å | atoms closer than this distance are bonded, also across periodic boundaries. With `"covalent"`, atoms are bonded if they are closer than the sum of their covalent radii plus 0.45 Å, as in [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules) |
 
 ## Results
 
-The system with these bonds in its topology, each pair once with the first
-atom before the second; bonds it had are replaced, and its angles, dihedrals
-and impropers kept.
+`create_bonds` returns the system with the new bonds in its topology. Bonds it already had
+are replaced, while its angles, dihedrals and impropers are kept.
+
+Each pair of atoms appears once, with the lower index first. This is also true in a small
+box, where several periodic images of the same pair can be close. An atom is never bonded
+to its own image.
 
 ## Errors
 
-`InvalidParameter` for a cutoff that is neither positive nor `"covalent"`;
-covalent bonds need an `element` column.
+`create_bonds` raises `InvalidParameter` when `cutoff` is neither positive nor
+`"covalent"`, or when covalent bonds are asked for and the system has no `element` column.
 
 ## See also
 
-- [Topology](../topology.md).
-- OVITO [Create bonds](https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html).
+- [Topology](../topology.md) describes how bonds are stored.
+- OVITO [Create
+  bonds](https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html) is the
+  corresponding modifier.

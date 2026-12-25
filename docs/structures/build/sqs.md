@@ -1,8 +1,10 @@
 # Special quasirandom structures
 
-`sqs_alloy` places elements in given fractions on the sites of a perfect
-lattice so that the pairs of the nearest shells of neighbors are those of a
-random alloy, the best that a small cell can do for a random alloy.
+In a small cell, a random alloy is never really random: by chance some pairs of elements
+are more frequent than others. `sqs_alloy` looks for an arrangement in which the pairs in
+the nearest shells of neighbors are as frequent as in an infinite random alloy. Such a
+special quasirandom structure (SQS) is a good stand-in for a random alloy when you can
+afford only a small cell, for example in DFT.
 
 ```python
 from mdapy.build import build_crystal, sqs_alloy
@@ -25,13 +27,13 @@ write_png("images/sqs.png", np.hstack([left, right]))
 
 ![Special quasi-random structures](images/sqs.png)
 
-*Left: equiatomic CuNi of 256 atoms whose pair correlations in the first three
-shells come as close as the cell allows to those of the random alloy. Right:
-the Cantor alloy on the same sites.*
+*Left: equiatomic CuNi with 256 atoms. The pair correlations in its first three shells are
+as close to those of the random alloy as the cell allows. Right: the Cantor alloy on the
+same sites.*
 
-The [Warren–Cowley parameters](../../analysis/warren-cowley.md) of every pair
-of elements, shell by shell, against those of a random alloy of the same
-atoms:
+The next example checks the result. It computes the [Warren–Cowley
+parameters](../../analysis/warren-cowley.md) of every pair of elements, shell by shell,
+and compares them with those of a random alloy of the same composition:
 
 ```python
 from mdapy.analysis import WarrenCowley
@@ -73,11 +75,11 @@ with plot.style():
 
 ![Warren–Cowley parameters of the random alloys and of the special quasirandom structures](images/sqs-warren-cowley.png)
 
-*Each point is the Warren–Cowley parameter of one pair of elements in one
-shell, 0 for a random alloy of infinite size. In the three shells made
-random, those of CuNi are 0 and those of the Cantor alloy within 0.03,
-where the random alloys of 256 atoms reach 0.016 and 0.35; the fourth and
-fifth shells, left out, are no better than at random.*
+*Each point is the Warren–Cowley parameter of one pair of elements in one shell. It is 0
+in a random alloy of infinite size. In the three shells that `sqs_alloy` makes random, the
+parameters are 0 for CuNi and within 0.03 for the Cantor alloy. In the random alloys of
+256 atoms they reach 0.016 and 0.35. The fourth and fifth shells were not optimized, and
+there the result is no better than chance.*
 
 ## Parameters
 
@@ -85,47 +87,60 @@ fifth shells, left out, are no better than at random.*
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `system` | `System` | | the sites, a perfect lattice such as from [`build_crystal`](crystals.md) |
-| `fractions` | dict of str to float64 | | the fraction of each element; the counts are those of [`random_alloy`](alloys.md) |
-| `shells` | int32 | 3 | the number of shells of neighbors made random, 1 to 10 |
-| `weights` | sequence of float64 | all 1 | the weight of each shell in the deviation |
-| `steps` | int64 | 100000 | the number of swaps tried |
-| `temperature` | float64 | 1 | the starting temperature of the annealing, in units of the typical change of a swap; 0 keeps only improvements |
-| `seed` | int64 or `numpy.random.Generator` | `None` | the starting alloy and the swaps |
+| `system` | `System` | | the sites of the atoms, which must be a perfect lattice, such as from [`build_crystal`](crystals.md) |
+| `fractions` | dict of str to float64 | | the fraction of each element. The numbers of atoms are those of [`random_alloy`](alloys.md#results) |
+| `shells` | int32 | 3 | how many shells of neighbors to make random, 1 to 10 |
+| `weights` | sequence of float64 | all 1 | the weight of each shell in the [deviation](#definition) |
+| `steps` | int64 | 100000 | the number of swaps that are tried |
+| `temperature` | float64 | 1 | the starting temperature of the annealing, in units of the typical change of the deviation by a swap. With 0, a swap that increases the deviation is never accepted |
+| `seed` | int64 or `numpy.random.Generator` | `None` | sets the starting alloy and the swaps |
 | `progress`, `cancel` | | `None` | as for [every analysis](../../analysis/index.md#parameters) |
 
-The shells are the distinct distances between sites, nearest first, so the
-lattice must be perfect.
+MDAPY finds the shells from the distances between the sites, the nearest first. This is
+why the lattice must be perfect: in a relaxed or hot crystal, the distances within a shell
+differ.
 
 ## Results
 
-The system with a new `element` column, the best arrangement found.
+`sqs_alloy` returns the system with a new `element` column, in the best arrangement it
+found. Masses and types follow the elements as in [`random_alloy`](alloys.md#results).
 
 ## Errors
 
-`sqs_alloy` raises `InvalidParameter` for a number of shells out of range,
-weights that are not one per shell or negative, a negative number of steps
-or temperature, and the errors of `random_alloy`; `Cancelled` when
-cancelled.
+`sqs_alloy` raises `InvalidParameter` when
+
+- the system has no atoms;
+- `shells` is not from 1 to 10;
+- `weights` does not have one number per shell, or one of them is negative;
+- `steps` is negative or not an integer, or `temperature` is negative;
+- `fractions` is empty, or has an unknown element or a fraction that is not positive.
+
+It raises `Cancelled` when it is cancelled.
 
 ## Definition
 
-With $N^{(s)}_{ab}$ the ordered pairs of shell $s$ from an atom of element
-$a$ to one of $b$, $P_s$ all pairs of shell $s$, $x_a$ the fractions and $w_s$ the
-weight of shell $s$ (`weights`), the deviation from a random alloy
+`sqs_alloy` minimizes the deviation from a random alloy
 
 $$
 D = \sum_s w_s \sum_{a,b} \left( \frac{N^{(s)}_{ab}}{P_s} - x_a x_b \right)^2
 $$
 
-is zero when the Warren–Cowley parameters
-$\alpha^{(s)}_{ab} = 1 - N^{(s)}_{ab} / (x_a x_b P_s)$ of every shell
-vanish. Starting from a random alloy, pairs of atoms of different elements
-swap places when the swap lowers $D$, or with the probability
-$e^{-\Delta D / T}$ otherwise, with $\Delta D$ the change of $D$ by the swap and $T$
-the temperature of the annealing, which falls linearly from `temperature` times
-the typical change of a swap to zero over the `steps`; the
-arrangement with the lowest $D$ is returned.
+where
+
+- $N^{(s)}_{ab}$ is the number of ordered pairs in shell $s$ from an atom of element $a$
+  to one of element $b$;
+- $P_s$ is the number of all pairs in shell $s$;
+- $x_a$ are the fractions of the elements;
+- $w_s$ is the weight of shell $s$ (`weights`).
+
+If all weights are positive, $D$ is zero exactly when the Warren–Cowley parameters
+$\alpha^{(s)}_{ab} = 1 - N^{(s)}_{ab} / (x_a x_b P_s)$ of every shell are zero.
+
+The search starts from a random alloy and swaps two atoms of different elements at a time.
+A swap that changes $D$ by $\Delta D$ is accepted if it does not increase $D$, and
+otherwise with the probability $e^{-\Delta D / T}$. The temperature $T$ starts at
+`temperature` times the typical change of $D$ by a swap and falls linearly to zero over
+the `steps`. The arrangement with the lowest $D$ is returned.
 
 !!! quote "Please cite"
     [Zunger et al. (1990)](../../reference/references.md#zunger1990).

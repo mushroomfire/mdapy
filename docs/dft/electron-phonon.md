@@ -227,9 +227,8 @@ displacements $p$, so $H$ does not depend on the phonon frequencies and polariza
 the Fermi level
 $\hbar^2\lambda\langle\omega^2\rangle = 2 H(\varepsilon_F) / N(\varepsilon_F)$, and with
 $H \propto N^2$ one obtains the coupling of
-[`hot_electrons`](hot-electrons.md#the-coupling). When the atoms are colder than the Debye
-temperature, the quantization of the phonons makes the true G smaller. This formula does
-not include that.
+[`hot_electrons`](hot-electrons.md#the-coupling). G is computed with classical phonons.
+When the atoms are colder than the Debye temperature, it is too large.
 
 The two delta functions are $\delta(\varepsilon_n - \varepsilon_m)$ and
 $\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$, and each is replaced by a

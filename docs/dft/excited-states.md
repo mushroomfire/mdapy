@@ -125,13 +125,13 @@ Orbitals with the same occupation are followed together as one space. Mixing the
 with each other therefore changes nothing.
 
 With the whole electron in one partner, the two levels are close and cross as the atoms
-move. Near the crossing, the smallest change can turn the bands into each other. For bands
-within 0.14 eV (0.005 hartree) of a followed orbital, MDAPY therefore keeps the orbital's
-direction fixed, lets the density settle, and then turns it further, until it no longer
-turns. In this way, the energy falls to that of the best partner. At the symmetric
-structure this takes about forty steps, compared with ten for half an electron in each
-partner. In the later steps of a relaxation, it takes hardly more steps than with half an
-electron in each.
+move. Near the crossing, small changes of the potential mix the two bands, and the density
+can change strongly from step to step. For bands within 0.14 eV (0.005 hartree) of a
+followed orbital, MDAPY therefore keeps the orbital's direction fixed, lets the density
+settle, and then turns it further, until it no longer turns. In this way, the energy falls
+to that of the best partner. At the symmetric structure this takes about forty steps,
+compared with ten for half an electron in each partner. In the later steps of a
+relaxation, it takes hardly more steps than with half an electron in each.
 
 ## How an orbital is followed
 

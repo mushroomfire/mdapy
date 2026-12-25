@@ -107,10 +107,9 @@ one, the mass of the element of the projectile.
 | `forces` | tuple of (T,) float64 | eV/Å | for each energy, the force on the projectile against its velocity, at each step |
 
 `table()` returns `(energies, stopping)` in the form that `ElectronicStopping` expects for
-the element of the projectile. A negative stopping power, which averaging can leave in an
-insulator below its threshold, becomes 0 in this table. Below the first energy of the
-table, `ElectronicStopping` has no friction, so begin at a low enough energy. In a metal,
-the stopping power there is proportional to the speed.
+the element of the projectile. A negative stopping power is returned as 0. Below the first
+energy of the table, `ElectronicStopping` has no friction, so begin at a low enough
+energy. In a metal, the stopping power there is proportional to the speed.
 
 `averaged(skip, distance=None)` averages the same runs over another part of their paths.
 

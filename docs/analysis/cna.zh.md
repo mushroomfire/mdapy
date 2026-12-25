@@ -99,11 +99,11 @@ $$
 正好在 fcc 第一和第二壳层的中间。如果这几种结构都不是，MDAPY 再判断是不是 bcc，取 14 个最近邻，也就是 bcc 的前两个壳层，截断半径为
 
 $$
-r_c = \frac{1 + \sqrt 2}{2}\, \frac{1}{14}
+r_c = 1.207\, \frac{1}{14}
 \Big(\frac{2}{\sqrt 3} \sum_{j=1}^{8} r_j + \sum_{j=9}^{14} r_j\Big).
 $$
 
-两次判断中，长度不超过 $r_c$ 的近邻和键才计入。
+系数 1.207 是 $(1 + \sqrt 2)/2$ 的舍入值，与 OVITO 相同。两次判断中，这 12 个或 14 个近邻里的两个原子相距不超过 $r_c$，就算成键。近邻到中心原子本身的距离不作检查。
 
 如果一个小团簇不到 15 个原子，又没有周期方向，每个原子就凑不齐 14 个近邻。这时自适应分析会把其他所有原子都当作近邻。
 
@@ -114,4 +114,4 @@ $$
 !!! quote "请引用"
     [Honeycutt and Andersen (1987)](../reference/references.md#honeycutt1987) 和 [Faken and Jónsson (1994)](../reference/references.md#faken1994)。使用自适应分析时，还要引用 [Stukowski (2012)](../reference/references.md#stukowski2012)。
 
-<!-- translated from 8213430df07c -->
+<!-- translated from 26c269d3de32 -->

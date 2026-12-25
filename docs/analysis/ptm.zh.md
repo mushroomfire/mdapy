@@ -1,6 +1,6 @@
 # 多面体模板匹配 { #polyhedral-template-matching }
 
-`PolyhedralTemplateMatching` 通过把原子最近邻构成的多面体与九种结构的模板相匹配（Larsen、Schmidt 和 Schiøtz 的方法），给出每个原子近邻环境的晶体结构、该晶体的旋转、其弹性变形以及其元素的化学有序。
+多面体模板匹配（PTM）把一个原子的最近邻与理想模板比较，由此识别它周围的晶体结构。如果除了结构还需要更多信息，就用这种分析：它还计算每个原子处晶体的取向、弹性变形和元素的化学有序。在 MDAPY 中它是 `PolyhedralTemplateMatching` 类：
 
 ```python
 import numpy as np
@@ -23,9 +23,9 @@ result.ordering_names[result.ordering[0]]  # "L12_B"：Au 位点，在顶角
 alloy = alloy.with_columns(result)  # structure、rmsd、orientation 等
 ```
 
-## 结构类型 { #the-structures }
+## 能识别的结构 { #the-structures }
 
-PTM 识别九种类型：`other` 和八种结构。要寻找的结构用 `structures` 选择；默认为 fcc、hcp 和 bcc，与 OVITO 相同。每种结构按原子最近邻构成的多面体匹配：
+PTM 识别八种结构。哪种都不符合的原子是 `other`。用 `structures` 选择要寻找的结构，默认是 fcc、hcp 和 bcc，与 OVITO 相同。每种结构的模板包含固定数目的最近邻：
 
 | 结构 | 匹配的近邻 | 例如 |
 |---|---|---|
@@ -33,12 +33,14 @@ PTM 识别九种类型：`other` 和八种结构。要寻找的结构用 `struct
 | `hcp` | 12 | Mg、Ti、Zn，以及 fcc 的层错和孪晶 |
 | `bcc` | 14，其中第一近邻 8、第二近邻 6 | Fe、W、Mo 和 B2 合金 |
 | `ico` | 12 | 金属玻璃和团簇中二十面体的中心 |
-| `sc` | 6 | α-Po 和岩盐（该结构不区分其两种元素） |
+| `sc` | 6 | α-Po，以及岩盐结构（PTM 不区分它的两种元素） |
 | `cubic_diamond` | 第一近邻 4、第二近邻 12 | Si、Ge、金刚石和闪锌矿 |
-| `hexagonal_diamond` | 第一近邻 4、第二近邻 12 | 六方金刚石（lonsdaleite）和纤锌矿 |
+| `hexagonal_diamond` | 第一近邻 4、第二近邻 12 | 六方金刚石（lonsdaleite），以及纤锌矿 |
 | `graphene` | 第一近邻 3、第二近邻 6 | 石墨烯和六方氮化硼 |
 
-每种晶体，以及切成两半的 309 原子 Mackay 二十面体，寻找全部八种结构：
+只寻找体系中可能出现的结构。每多找一种结构就多一个模板，其他结构或缺陷中的原子就可能碰巧与它匹配。液体、表面和晶界的原子大多是 `other`。
+
+下面的例子分析七种晶体和一个 309 个原子的 Mackay 二十面体，在每个体系中寻找全部八种结构：
 
 ```python
 import itertools
@@ -106,15 +108,15 @@ write_png(
 )
 ```
 
-![多面体模板匹配的各种结构](images/ptm-structures.png)
+![多面体模板匹配识别的结构](images/ptm-structures.png)
 
-*上：fcc 铜、hcp 镁、bcc 铁和简单立方钋。下：立方金刚石硅、六方金刚石（lonsdaleite）、石墨烯，以及半个 Mackay 二十面体：其中心为二十面体结构，二十个四面体之间的面为 hcp，四面体内部为 fcc，表面为 other。*
-
-只寻找体系可能具有的结构：每多加一种结构，就多一个模板，另一种结构或缺陷中的原子可能偶然与之匹配。液体、表面或晶界上的原子是 `other`。
+*八种结构，每个原子按它的类型着色。上：fcc 铜、hcp 镁、bcc 铁和简单立方的钋。下：立方金刚石结构的硅、六方金刚石（lonsdaleite）、石墨烯，以及半个 Mackay 二十面体。二十面体中心的原子是二十面体结构，二十个四面体之间的平面是 hcp，四面体内部是 fcc，表面是 other。*
 
 ## RMSD 及其截断值 { #the-rmsd-and-its-cutoff }
 
-热运动使近邻偏离模板；RMSD 度量把模板缩放并旋转到近邻上之后两者相差多远。最优 RMSD 超过 `rmsd_cutoff` 的原子为 `other`。不设截断时，每个原子的 RMSD 显示晶体在何处结束、无序在何处开始：
+热运动使近邻偏离理想模板。PTM 缩放并旋转模板，让它尽可能与近邻重合。剩下的均方根偏差（RMSD）衡量原子周围的结构畸变了多少。如果所有模板中最小的 RMSD 也大于 `rmsd_cutoff`，这个原子就是 `other`。
+
+不设截断值，就能看到所有原子的 RMSD 怎样分布，再据此选择截断值：
 
 ```python
 from mdapy.visualization import plot
@@ -135,13 +137,17 @@ with plot.style():
     plot.save(fig, "images/ptm-rmsd", formats=("png",))
 ```
 
-![扰动铜的 RMSD](images/ptm-rmsd.png)
+![原子随机位移后的铜的 RMSD](images/ptm-rmsd.png)
 
-*铜的每个原子沿每个轴按标准差 0.05 到 0.4 Å 的正态分布扰动；室温下铜原子沿每个轴的振动幅度约 0.08 Å。默认截断值 0.1（虚线）保留扰动 0.05 Å 的晶体，以及扰动 0.1 Å 晶体中相当大的部分；扰动 0.4 Å 的晶体已不再是晶体。热晶体请提高截断值，或用 0 让每个原子都按最优模板分类。*
+*原子随机位移后的铜晶体中 RMSD 的直方图。位移沿每个轴服从正态分布，宽度为 0.05 到 0.4 Å。室温下，铜原子沿每个轴的振动约为 0.08 Å。位移为 0.05 和 0.1 Å 时，默认截断值 0.1（虚线）保留了几乎所有原子；位移为 0.2 Å 时只保留一小部分。位移为 0.4 Å 时，晶体已经不再是晶体。*
+
+对于高温下的晶体，应该提高截断值；也可以设为 0，让每个原子都取最佳模板的结构。
 
 ## 取向 { #orientations }
 
-`orientation` 是每个原子的晶格相对其标准取向（立方结构为立方轴沿 x、y、z）的旋转，用四元数 (x, y, z, w) 表示，并按晶格对称性约化。同一晶粒的原子取向几乎相同；[晶粒分割](grain-segmentation.md)按此把它们分组。这里用四元数的 x、y、z 给每个原子着色：
+`orientation` 是每个原子处的晶格相对标准取向的旋转。对于立方结构，标准取向的立方轴沿 x、y 和 z。旋转用四元数 (x, y, z, w) 表示。晶格有许多等价的旋转，MDAPY 取其中位于对称性基本区内的那一个。
+
+同一个晶粒中的原子取向几乎相同，[晶粒分割](grain-segmentation.md)就是利用这一点来找晶粒的。下面用四元数的 x、y 和 z 决定每个原子的颜色：
 
 ```python
 from mdapy.build import build_polycrystal
@@ -168,13 +174,13 @@ write_png(
 
 ![结构与取向](images/ptm.png)
 
-*八个晶粒的铜多晶。左：每个原子的结构，晶粒内部为 fcc，边界处为 other，两个晶粒共享一层原子处有一些 hcp。右：每个原子的取向，每个晶粒一种颜色。*
+*由八个晶粒组成的铜多晶。左：每个原子的结构。晶粒内部是 fcc，晶界是 other，两个晶粒共用一层原子的地方有一些 hcp。右：每个原子的取向，每个晶粒因此有自己的颜色。*
 
-`interatomic_distance` 给出每个原子所匹配晶格中最近邻之间的距离；设 `deformation_gradient=True` 时，弹性变形梯度把缩放到该距离的模板映射到近邻上：由此得到每个原子的[弹性应变](elastic-strain.md)。
+`interatomic_distance` 是与原子最吻合的晶格中最近邻之间的距离。设 `deformation_gradient=True` 时，PTM 还计算弹性变形梯度。它把按这个距离缩放的模板映射到实际的近邻上。由它可以得到每个原子的[弹性应变](elastic-strain.md)。
 
 ## 化学有序 { #chemical-ordering }
 
-设 `ordering=True` 且有 `element` 列时，PTM 还把近邻的元素与每种结构的有序晶体的亚晶格进行比较：
+设 `ordering=True` 时，PTM 还把近邻的元素与每种结构的有序晶体比较。体系必须有 `element` 列。PTM 能区分这些有序类型：
 
 | 有序类型 | 结构 | 其原子 |
 |---|---|---|
@@ -182,10 +188,10 @@ write_png(
 | `L10` | `fcc` | 两种元素的层沿一个立方轴交替，如 CuAu |
 | `L12_A` | `fcc` | L1<sub>2</sub> 的面心，如 Cu<sub>3</sub>Au 中的 Cu |
 | `L12_B` | `fcc` | L1<sub>2</sub> 的顶角，如 Cu<sub>3</sub>Au 中的 Au |
-| `B2` | `bcc` | 八个第一近邻为另一种元素，如 CuZn |
-| `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | 四个第一近邻为另一种元素，如 GaAs 和 ZnO |
-| `boron_nitride` | `graphene` | 三个第一近邻为另一种元素，如六方 BN |
-| `other` | 任意 | 不属于以上任何一种，如随机合金 |
+| `B2` | `bcc` | 八个第一近邻是另一种元素，六个第二近邻与该原子元素相同，如 CuZn |
+| `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | 四个第一近邻是另一种元素，十二个第二近邻与该原子元素相同，如 GaAs 和 ZnO |
+| `boron_nitride` | `graphene` | 三个第一近邻是另一种元素，六个第二近邻与该原子元素相同，如六方 BN |
+| `other` | 任意 | 不属于以上任何一种，随机合金中大多数原子都是这样 |
 
 ```python
 ordered = PolyhedralTemplateMatching(
@@ -237,9 +243,11 @@ write_png(
 
 ![化学有序](images/ptm-ordering.png)
 
-*有序晶体，按元素着色，标题为找到的有序类型。上：纯铜、L1<sub>0</sub> CuAu、带两个亚晶格的 L1<sub>2</sub> Cu<sub>3</sub>Au 和 B2 CuZn。下：闪锌矿 GaAs、纤锌矿 ZnO、六方氮化硼，以及 64 个 Au 原子中有 4 个与 Cu 原子互换的 Cu<sub>3</sub>Au，按有序类型着色：近邻不再匹配任何亚晶格的原子为 other。*
+*有序晶体，按元素着色。每幅图的标题列出 PTM 找到的有序类型。上：纯铜、L1<sub>0</sub> CuAu、有两个亚晶格的 L1<sub>2</sub> Cu<sub>3</sub>Au，以及 B2 CuZn。下：闪锌矿 GaAs、纤锌矿 ZnO、六方氮化硼，以及 64 个 Au 原子中有 4 个与 Cu 原子交换了位置的 Cu<sub>3</sub>Au。最后一幅图按有序类型着色：如果一个原子的近邻不再与任何亚晶格匹配，这个原子就是 other。*
 
-原子的有序类型是其结构最优模板的有序类型；结构为 `other` 的原子有序类型也是 `other`。在随机固溶体中大多数原子同样是 `other`，某种有序类型的比例是与 [Warren–Cowley 参数](warren-cowley.md)并列的化学有序度量。
+有序类型属于原子的最佳模板。因此，如果一个原子是因为 RMSD 大于截断值而成为 `other` 的，它仍然保留最佳模板的有序类型。与任何模板都不匹配的原子，有序类型是 `other`。
+
+具有某种有序类型的原子所占的比例，可以衡量合金的化学有序。[Warren–Cowley 参数](warren-cowley.md)是另一种衡量方法。
 
 ## 参数 { #parameters }
 
@@ -248,46 +256,62 @@ write_png(
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `structures` | str 的可迭代对象 | `("fcc", "hcp", "bcc")` | | 要寻找的结构：`fcc`、`hcp`、`bcc`、`ico`、`sc`、`cubic_diamond`、`hexagonal_diamond` 和 `graphene` |
-| `rmsd_cutoff` | float64 | 0.1 | | 与最优模板偏差更大的原子为 `other`；0 表示不设截断 |
-| `deformation_gradient` | bool | `False` | | 计算每个原子的弹性变形梯度 |
-| `ordering` | bool | `False` | | 由 `element` 列识别化学有序 |
-| `template_neighbors` | bool | `False` | | 按模板的顺序给出每个原子的近邻 |
+| `rmsd_cutoff` | float64 | 0.1 | | RMSD 大于它的原子是 `other`；0 表示不设截断 |
+| `deformation_gradient` | bool | `False` | | 还计算每个原子的弹性变形梯度 |
+| `ordering` | bool | `False` | | 还根据 `element` 列识别化学有序 |
+| `template_neighbors` | bool | `False` | | 还按模板的顺序给出每个原子的近邻 |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数。给定的近邻列表须包含每个原子的 18 个最近邻。不给时按需查找近邻，占用内存更少；金刚石和石墨烯结构还要看近邻的近邻，包含 18 个最近邻的列表（`NeighborList.build(system, num_neighbors=18)`）能更快地给出它们。
+`compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数是[所有分析共有的](index.md#parameters)。如果传入近邻列表，它必须包含每个原子的 18 个最近邻。
+
+不传入列表时，PTM 在需要时才查找近邻，占用的内存更少。对于金刚石和石墨烯结构，它还要用到近邻的近邻。如果要寻找这些结构，传入由 `NeighborList.build(system, num_neighbors=18)` 得到的列表会更快。
 
 ## 结果 { #results }
 
-返回 `PTMResult`，它是一个 [`StructureResult`](index.md#results)，类型为 `other`、`fcc`、`hcp`、`bcc`、`ico`、`sc`、`cubic_diamond`、`hexagonal_diamond` 和 `graphene`，编号与 OVITO 相同，另有：
+`compute` 返回 `PTMResult`。它是一个 [`StructureResult`](index.md#results)，类型有 `other`、`fcc`、`hcp`、`bcc`、`ico`、`sc`、`cubic_diamond`、`hexagonal_diamond` 和 `graphene`，编号与 OVITO 相同。它还有下面这些属性：
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `rmsd` | (N,) float64 | | 缩放后与最优模板的均方根偏差；没有匹配时为 0 |
+| `rmsd` | (N,) float64 | | 缩放后与最佳模板的均方根偏差；没有匹配的模板时为 0 |
 | `interatomic_distance` | (N,) float64 | Å | 所匹配晶格中最近邻之间的距离 |
 | `orientation` | (N, 4) float64 | | 晶格相对其标准取向的旋转，四元数 (x, y, z, w) |
-| `deformation_gradient` | (N, 3, 3) float64 or `None` | | 弹性变形梯度，从缩放到原子间距的模板到近邻 |
+| `deformation_gradient` | (N, 3, 3) float64 or `None` | | 弹性变形梯度，把按原子间距缩放的模板映射到近邻上 |
 | `ordering` | (N,) int8 or `None` | | 化学有序，是 `ordering_names` 中的索引：`other`、`pure`、`L10`、`L12_A`、`L12_B`、`B2`、`zincblende_wurtzite` 和 `boron_nitride` |
 | `correspondences` | (N,) uint64 | | 与模板匹配的近邻顺序，编码方式同 OVITO 的 Correspondences |
 | `template_index` | (N,) int8 | | 匹配的是该结构的哪一个等价模板 |
-| `neighbors` | (N, 16) `index_dtype` or `None` | | 按模板各点顺序排列的每个原子的近邻，超出其个数处为 -1 |
+| `neighbors` | (N, 16) `index_dtype` or `None` | | 每个原子的近邻，按模板各点的顺序排列；没有用到的位置是 -1 |
 
-对应的列为 `ptm_structure`、`ptm_rmsd`、`ptm_interatomic_distance`、`ptm_orientation`，以及计算时才有的 `ptm_deformation_gradient`（每原子 9 个值，按行排列）和 `ptm_ordering`。与 OVITO 一样，超过 RMSD 截断值的原子为 `other`，但保留其最优模板的其他结果；没有匹配任何模板的原子各项为零。
+结果的列是 `ptm_structure`、`ptm_rmsd`、`ptm_interatomic_distance` 和 `ptm_orientation`。如果要求计算，还有 `ptm_deformation_gradient`（每个原子 9 个值，逐行排列）和 `ptm_ordering`。
+
+RMSD 大于截断值的原子是 `other`，但其他结果仍是最佳模板的，与 OVITO 相同。与任何模板都不匹配的原子，各项结果是零，`neighbors` 中是 −1。
 
 ## 错误 { #errors }
 
-结构未知、没有结构或 RMSD 截断值为负时，构造函数抛出 `InvalidParameter`；近邻列表不包含 18 个最近邻时 `compute` 抛出该异常，做有序识别但没有 `element` 列时抛出 `MissingProperty`。
+遇到下面的情况，构造函数会抛出 `InvalidParameter`：
+
+- `structures` 是空的，或者包含未知的名称；
+- `rmsd_cutoff` 是负数。
+
+`compute` 会抛出：
+
+- `InvalidParameter`：近邻列表不属于这个体系，或者没有包含每个原子的 18 个最近邻；
+- `MissingProperty`：要求识别化学有序，但体系没有 `element` 列。
 
 ## 定义 { #definition }
 
-先按原子的 Voronoi 胞中与各近邻共有的面所张的立体角，对其 18 个最近邻排序。对 fcc、hcp、二十面体、bcc 和简单立方，其中前 12、14 或 6 个构成一个凸包；其棱图化为规范形式后，可找出具有相同图的模板以及近邻映射到模板各点上的每一种方式。对金刚石结构，4 个最近邻和它们各自的 3 个近邻一起匹配，石墨烯则是 3 个和各自的 2 个。对每一种映射，把近邻中心化并缩放，用四元数方法求出使模板最接近它们的旋转；该拟合的均方根偏差（RMSD）挑出最优映射和结构。原子间距来自拟合的缩放因子，变形梯度是使缩放后的模板最接近近邻的线性映射。化学有序在同一模板上比较近邻的元素与有序结构的亚晶格。
+**近邻。**PTM 取原子的 18 个最近邻。在 Voronoi 构造中，每个近邻与这个原子共有一个面。PTM 按这个面所张的立体角给近邻排序，最大的在前。
 
-距离完全相同的近邻（如完美晶体中）的顺序可能与 OVITO 不同。此时结构类型仍相同，但不匹配任何结构的原子可能报告另一个最优模板。
+**映射。**对于 fcc、hcp、二十面体、bcc 和简单立方，排在前面的 12、14 或 6 个近邻构成一个凸包。PTM 把这个凸包的棱构成的图化为规范形式，然后找出图相同的模板，以及近邻与模板各点的所有对应方式。对于金刚石结构和石墨烯，PTM 只用每个原子的 13 个最近邻，也按立体角的顺序排列。对于金刚石结构，它匹配其中的前 4 个，以及这 4 个原子各自的 3 个近邻。对于石墨烯，它匹配前 3 个，以及它们各自的 2 个近邻。
+
+**拟合。**对于每一种映射，PTM 把近邻平移到以中心为原点并加以缩放，再用四元数方法求出使模板与它们最接近的旋转。RMSD 最小的映射和结构就是结果。原子间距由这次拟合的缩放比例得到。变形梯度是使缩放后的模板与近邻最接近的线性映射。对于化学有序，PTM 把近邻的元素与同一模板上各种有序结构的亚晶格比较。
+
+**与 OVITO 的差别。**在完美晶体中，几个近邻的距离完全相同，MDAPY 取它们的顺序可能与 OVITO 不同。得到的结构类型相同，但对于不符合任何结构的原子，两者给出的最佳模板可能不同。
 
 ## 另见 { #see-also }
 
-- [共近邻分析](cna.md)：更快，不给取向。
-- OVITO [Polyhedral template matching](https://docs.ovito.org/reference/pipelines/modifiers/polyhedral_template_matching.html)。
+- [共近邻分析](cna.md)更快，但不计算取向。
+- OVITO 中同样的分析是 [Polyhedral template matching](https://docs.ovito.org/reference/pipelines/modifiers/polyhedral_template_matching.html)。
 
 !!! quote "请引用"
     [Larsen, Schmidt and Schiøtz (2016)](../reference/references.md#larsen2016)。
 
-<!-- translated from e316a92a6e7e -->
+<!-- translated from 5e881406ea81 -->

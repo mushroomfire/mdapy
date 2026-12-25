@@ -1,6 +1,6 @@
 # Ackland–Jones 分析
 
-`AcklandJonesAnalysis` 根据每个原子到各近邻的化学键之间夹角的分布，给出其周围的晶体结构：fcc、hcp、bcc、二十面体或 other。
+Ackland–Jones 分析根据原子与各个近邻之间的键的夹角，识别它周围的晶体结构。它把 fcc、hcp、bcc 和二十面体原子与其他原子区分开。在 MDAPY 中它是 `AcklandJonesAnalysis` 类：
 
 ```python
 import mdapy as mp
@@ -14,7 +14,9 @@ result = AcklandJonesAnalysis().compute(system)
 result.counts()  # {'other': 0, 'fcc': 0, 'hcp': 0, 'bcc': 250, 'ico': 0}
 ```
 
-用于一个弛豫过的铁多晶：
+在我们的测试中，bcc 晶体的原子沿每个轴随机位移 0.1 Å，[共近邻分析](cna.md)仍能识别 99.9 % 的原子，Ackland–Jones 分析只能识别 64 %。因此，它主要用来与用过它的工作比较。
+
+下面的例子分析弛豫后的铁多晶：
 
 ```python
 from mdapy.build import build_crystal, build_polycrystal
@@ -43,34 +45,40 @@ render(
 
 ![铁多晶的 Ackland-Jones 分析](images/ackland-jones.png)
 
-*短时间弛豫后的五个 bcc 铁晶粒（琥珀色）。晶界上的原子可能被判为任意类型，大多是 other（白色），但也有 fcc（蓝色）、hcp（红色）和 ico（绿色）：该分析只看化学键之间的夹角，并不知道晶粒的存在。*
+*短时间弛豫后的五个 bcc 铁晶粒（琥珀色）。晶界上的原子可能是任何类型。大多数是 other（白色），但也有一些是 fcc（蓝色）、hcp（红色）或 ico（绿色），因为这种分析只看每个原子的键与键之间的夹角。*
 
 ## 参数 { #parameters }
 
-`AcklandJonesAnalysis()` 没有参数。`compute(system, *, neighbors=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数。给定的近邻列表必须包含每个原子的 14 个最近邻。
+`AcklandJonesAnalysis()` 没有参数。
+
+`compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数是[所有分析共有的](index.md#parameters)。如果传入近邻列表，它必须包含每个原子的 14 个最近邻。
 
 ## 结果 { #results }
 
-返回 [`StructureResult`](index.md#results)，类型与[共近邻分析](cna.md#results)相同：`other`、`fcc`、`hcp`、`bcc` 和 `ico`。
+`compute` 返回 [`StructureResult`](index.md#results)，类型与[共近邻分析](cna.md#results)相同：`other`、`fcc`、`hcp`、`bcc` 和 `ico`。它的列是 `ackland_jones_structure`。
 
 ## 错误 { #errors }
 
-当近邻列表不包含 14 个最近邻时，`compute` 抛出 `InvalidParameter`。
+如果近邻列表不属于这个体系，或者没有包含每个原子的 14 个最近邻，`compute` 会抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
-该分析取原子的 14 个最近邻。记 $r_0^2$ 为最近 6 个近邻距离平方的平均值，$n_0$ 和 $n_1$ 分别为距离小于 $\sqrt{1.45}\, r_0$ 和 $\sqrt{1.55}\, r_0$ 的近邻数。$n_0$ 根键两两之间夹角的余弦归入八个区间，区间边界为 −1、−0.945、−0.915、−0.755、−0.195、0.195、0.245、0.795 和 1，各区间的计数记为 $\chi_0, \dots, \chi_7$。与理想结构的偏差为
+这种分析取原子的 14 个最近邻。$r_0^2$ 是其中最近的 6 个的距离平方的平均值。$n_0$ 是距离小于 $\sqrt{1.45}\, r_0$ 的近邻数，$n_1$ 是距离小于 $\sqrt{1.55}\, r_0$ 的近邻数。
+
+最近的 $n_0$ 根键两两构成夹角。这些夹角的余弦分到八个区间里，区间的边界是 −1、−0.945、−0.915、−0.755、−0.195、0.195、0.245、0.795 和 1。各区间中的夹角数是 $\chi_0, \dots, \chi_7$。由它们得到与理想结构的偏差：
 
 $$
 \begin{aligned}
 \delta_\mathrm{bcc} &= \frac{0.35\, \chi_4}{\chi_5 + \chi_6 - \chi_4}, \\
 \delta_\mathrm{cp} &= \Big|1 - \frac{\chi_6}{24}\Big|, \\
 \delta_\mathrm{fcc} &= \frac{0.61}{6} \big(|\chi_0 + \chi_1 - 6| + \chi_2\big), \\
-\delta_\mathrm{hcp} &= \frac{1}{12} \big(|\chi_0 - 3| + |\chi_0 + \chi_1 + \chi_2 + \chi_3 - 9|\big),
+\delta_\mathrm{hcp} &= \frac{1}{12} \big(|\chi_0 - 3| + |\chi_0 + \chi_1 + \chi_2 + \chi_3 - 9|\big).
 \end{aligned}
 $$
 
-其中，当 $\chi_0 = 7$ 时 $\delta_\mathrm{bcc} = 0$，当 $\chi_0 = 6$ 时 $\delta_\mathrm{fcc} = 0$，当 $\chi_0 \le 3$ 时 $\delta_\mathrm{hcp} = 0$，当 $\chi_5 + \chi_6 = \chi_4$ 时排除 bcc。随后按下表自上而下依次判断原子的类型：
+有四种例外：$\chi_0 = 7$ 时，$\delta_\mathrm{bcc} = 0$；$\chi_0 = 6$ 时，$\delta_\mathrm{fcc} = 0$；$\chi_0 \le 3$ 时，$\delta_\mathrm{hcp} = 0$；$\chi_5 + \chi_6 = \chi_4$ 时，除非 $\chi_0 = 7$，否则原子不是 bcc。
+
+原子的类型由下表中第一个成立的条件决定：
 
 | 条件 | 类型 |
 |---|---|
@@ -80,13 +88,13 @@ $$
 | $11 \le n_1 \le 12$ | 当 $\delta_\mathrm{fcc} < \delta_\mathrm{hcp}$ 时为 `fcc`，否则为 `hcp` |
 | 其他情况 | `other` |
 
-这些是原始实现的规则，LAMMPS 在 `legacy yes` 时按此运行。近邻少于 6 个的原子记为 `other`，例如没有周期方向且原子数少于 7 的体系。
+这些是原始实现的规则，LAMMPS 设 `legacy yes` 时也用这些规则。近邻少于 6 个的原子是 `other`。只有当体系没有周期方向且不到 7 个原子时才会这样。
 
 ## 另见 { #see-also }
 
-- LAMMPS [`compute ackland/atom`](https://docs.lammps.org/compute_ackland_atom.html)。
+- LAMMPS 中同样的分析是 [`compute ackland/atom`](https://docs.lammps.org/compute_ackland_atom.html)。
 
 !!! quote "请引用"
     [Ackland and Jones (2006)](../reference/references.md#ackland2006)。
 
-<!-- translated from 0e6b3e5e6c9f -->
+<!-- translated from 832ddbcaf2e2 -->

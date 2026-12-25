@@ -3,7 +3,7 @@
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#electronic-stopping)</p>
 
 !!! warning "Experimental"
-    This feature is new and has been checked on hydrogen in aluminium and in lithium fluoride.
+    This feature is new and has been checked on hydrogen in aluminum and in lithium fluoride.
     Its interface may still change.
 
 A fast atom loses energy to the electrons it passes. How much it loses per length of its
@@ -15,7 +15,7 @@ The electrons follow in real time according to time-dependent density functional
 The resulting table can be passed directly to
 [`ElectronicStopping`](../simulation/electronic-stopping.md), the control that adds the
 friction of the electrons to a molecular dynamics simulation. The example computes the
-stopping power for a proton in aluminium, along the middle of a [100] channel:
+stopping power for a proton in aluminum, along the middle of a [100] channel:
 
 <!-- skip-test -->
 ```python
@@ -57,7 +57,7 @@ with plot.style():
     plot.save(fig, "images/stopping-power-aluminium", formats=("png",))
 ```
 
-![The force on a proton along its path through aluminium at three energies, and its stopping power](images/stopping-power-aluminium.png)
+![The force on a proton along its path through aluminum at three energies, and its stopping power](images/stopping-power-aluminium.png)
 
 *Left: the force that slows the proton down. It rises and falls as the proton passes the
 planes of atoms. Right: the stopping power, which is the mean of this force. PBE; the seven
@@ -190,7 +190,7 @@ and the path 16 Å.
 projectile does not meet any cores. If you need a table for atoms that move in all
 directions, average over several lines, including some that pass close to the atoms, and
 compute each line separately. Close to the atoms, the core electrons matter too. With the
-3 electrons per atom in the pseudopotential of aluminium used here, the stopping power of
+3 electrons per atom in the pseudopotential of aluminum used here, the stopping power of
 hydrogen away from the channels is too small above about 50 keV ([Schleife et al.
 2015](../reference/references.md#schleife2015)).
 
@@ -213,7 +213,7 @@ speed is left out (a consequence of the adiabatic approximation).
 
 ## Long runs
 
-Hydrogen in 256 atoms of aluminium takes 3.6 s per step on a GH200, or 20 minutes for one
+Hydrogen in 256 atoms of aluminum takes 3.6 s per step on a GH200, or 20 minutes for one
 energy. Set `restart` for such runs. The folder then contains the ground state and, updated
 every five minutes, the bands of the run. If a job ends, repeat the same call to continue.
 Energies that are already done are read from the folder, and you can add new ones. A folder
@@ -234,7 +234,7 @@ norm of a band, and the seconds since the start.
 | `InvalidParameter` | `dft` is not a `DFT`, or uses something [listed above](#what-it-does-not-do); the energies are not positive and ascending; `direction` is not a vector; `projectile` is not an atom; `distance`, `step` or `timestep` is not positive; `skip` leaves fewer than 8 steps; `corrections` is below 0; the `restart` folder belongs to another run |
 | `MissingProperty` | the system has no `element` column |
 | `CalculationFailed` | the self-consistent calculation does not converge, or the bands lose their norm |
-| `MemoryError` | the GPU has too little memory. 256 atoms of aluminium need 26 GB |
+| `MemoryError` | the GPU has too little memory. 256 atoms of aluminum need 26 GB |
 
 ## See also
 
@@ -246,5 +246,5 @@ norm of a band, and the seconds since the start.
 
 If you use this function, please cite
 [Schleife et al. (2015)](../reference/references.md#schleife2015), who compared the method
-with measurements for hydrogen and helium in aluminium, and the papers named in
+with measurements for hydrogen and helium in aluminum, and the papers named in
 [How it is computed](#how-it-is-computed).

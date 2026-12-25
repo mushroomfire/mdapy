@@ -124,4 +124,4 @@ $$
 
 MDAPY 用梯形法计算这些积分，范围是 $E_F$ 和 $\mu$ 两侧各 20 $kT$。积分步长为 $kT$ 的百分之一，且不超过 1 meV。态密度每隔 2 meV 计算一个点，点与点之间用插值。
 
-<!-- translated from 4a425b7990f8 -->
+<!-- translated from ab03f03a3198 -->

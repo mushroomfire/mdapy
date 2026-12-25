@@ -3,7 +3,7 @@
 Glasses of copper and zirconium are full of icosahedra. So are the Laves phases, the
 crystals that these glasses may turn into, because all of their smaller atoms are centers
 of icosahedra. [Ryltsev et al. (2018)](../reference/references.md#ryltsev2018) saw them
-grow in models of Cu-Zr-Al glasses that were kept hot for a long time.
+grow in long simulations of supercooled Cu-Zr and Cu-Zr-Al melts.
 
 A glass that has begun to crystallize therefore has more icosahedra, but so does a better
 relaxed glass, and the usual tests for crystals find nothing. This page hides a small

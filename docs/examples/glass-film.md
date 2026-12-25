@@ -14,7 +14,7 @@ from a vapour, but not for energetic atoms, because two atoms closer than about 
 attract each other.
 
 [`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley) has
-these elements too, but it is not fitted to their alloys. With it, the aluminium does not
+these elements too, but it is not fitted to their alloys. With it, the aluminum does not
 stay in the film and floats on its surface.
 
 ## Growing the film
@@ -119,7 +119,7 @@ for system, part in ((film, inside), (quenched, np.ones(len(quenched), dtype=boo
 | Atoms in a crystal | 0 % | 0.01 % |
 | Copper atoms in icosahedra | 7.4 % | 7.3 % |
 | Volume of an atom | 17.53 Å³ | 17.49 Å³ |
-| Aluminium | 7.0 % | 7.0 % |
+| Aluminum | 7.0 % | 7.0 % |
 
 The film is a glass, and by these numbers it is the same as the quenched one.
 
@@ -147,7 +147,7 @@ with plot.style():
 ![The film on its copper crystal, and its composition along the height](images/glass-film.png)
 
 *Left: the film on the copper crystal, with zirconium in teal, copper in orange and
-aluminium in light blue-gray. Right: the fraction of each element in slabs of 3 Å.*
+aluminum in light blue-gray. Right: the fraction of each element in slabs of 3 Å.*
 
 Copper and film mix over a few layers. Above them, the film has the composition of the
 vapour.

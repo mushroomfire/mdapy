@@ -141,15 +141,16 @@ with plot.style():
 
 *a: The stress along z. Slabs without atoms are white, and slabs without stress are dark.
 The piston drives a shock (blue) that moves at 5.2 km/s. The stress behind it is about 45
-GPa on average, and up to 51 GPa in single slabs. The piston stops at 5 ps, and a release
-follows the shock and weakens it. At 14 ps, the shock reaches the free surface at 73 nm
-and returns as a release. The two releases meet near 66 nm, where the tension (red)
-reaches 19.3 GPa at 21 ps. The copper spalls there, and in the layer that breaks off, the
-scab, waves run back and forth between its two surfaces. b: When the shock is reflected at
-the free surface, the surface jumps to 2.0 km/s, twice the velocity of the piston. It
-slows down to 0.50 km/s as the release behind the shock arrives. At 25.6 ps it speeds up
-again, because the compression that the spall sends back reaches it. Experiments determine
-the spall strength from this pull-back signal.*
+GPa, as the jump condition ρ₀ U_s u_p = 8.70 g/cm³ × 5.2 km/s × 1.0 km/s gives, and up to
+51 GPa in single slabs. The piston stops at 5 ps, and a release follows the shock and
+weakens it. At 14 ps, the shock reaches the free surface at 73 nm and returns as a
+release. The two releases meet near 66 nm, where the tension (red) reaches 19.3 GPa at 21
+ps. The copper spalls there, and in the layer that breaks off, the scab, waves run back
+and forth between its two surfaces. b: When the shock is reflected at the free surface,
+the surface jumps to 2.0 km/s, twice the velocity of the piston. It slows down to 0.50
+km/s as the release behind the shock arrives. At 25.6 ps it speeds up again, because the
+compression that the spall sends back reaches it. Experiments determine the spall strength
+from this pull-back signal.*
 
 ## The spall
 

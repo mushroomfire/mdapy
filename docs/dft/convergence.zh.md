@@ -206,4 +206,4 @@ $$
 
 在两个网格上的差，其中 $D$ 是原来计算的网格，$mD$ 是更密的网格。能带 $\varepsilon$ 在原来计算的势中求得，每个波矢使用自己的平面波，每个网格按自己的费米能级填充。$S$ 在不考虑自旋时为 1，考虑自旋时为 2；旋量的一条能带容纳一个电子。在密度变化的一阶近似下，总能量的变化等于 $F$ 的变化。使用依赖[电子温度](functionals.md#free-energies-for-hot-electrons)的泛函时，这一点仍然成立，因为两个网格的温度相同。电子温度达到 3 eV 后，$F$ 还包含[能带以上电子](hot-electrons.md#electrons-above-the-bands)的自由电子气部分，与原来计算的能量一致。
 
-<!-- translated from 32fc03648e69 -->
+<!-- translated from 69551c046697 -->

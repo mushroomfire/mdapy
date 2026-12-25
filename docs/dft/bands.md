@@ -38,7 +38,7 @@ with plot.style():
 *The bands of silicon along Γ–X–U|K–Γ–L–W–X, computed with PBE, and the density of states
 beside them.*
 
-[Electronic structure](electronic-structure.md) shows the same for aluminium, for iron,
+[Electronic structure](electronic-structure.md) shows the same for aluminum, for iron,
 and the bands of tungsten with spin-orbit coupling.
 
 ## Band structures
@@ -74,7 +74,7 @@ density of states. It uses the linear tetrahedron method, or, if you set `sigma`
 Gaussian of that width in eV for each state.
 
 **The mesh.** `mesh` is the number of wave vectors along each reciprocal lattice vector.
-The default is the smallest mesh with at most 0.15 1/Å (2π included) between neighbours.
+The default is the smallest mesh with at most 0.15 1/Å (2π included) between neighbors.
 It depends on the lengths of the reciprocal vectors and therefore on the cell you choose.
 The primitive cell of silicon with vectors at 60° to each other gets 14 × 14 × 14, while
 the one from `primitive_cell` above, with angles of 90° and 120°, gets 16 × 14 × 14. A
@@ -139,7 +139,7 @@ hot.heat_capacity / units.BOLTZMANN  # Boltzmann constants per atom: 0.17 at 150
 
 `thermal` uses the linear tetrahedron method on a mesh through Γ, with `mesh` wave vectors
 along each reciprocal lattice vector. The default is the smallest mesh with at most 0.05
-1/Å between neighbours. It is finer than for `dos`, because integrals over the Fermi
+1/Å between neighbors. It is finer than for `dos`, because integrals over the Fermi
 surface converge only with the square of the spacing. The bands must also reach 20 kT
 above the chemical potential at the highest temperature, where the occupations are
 e<sup>−20</sup>. If they do not, `thermal` solves more bands and tries again, up to six

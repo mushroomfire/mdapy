@@ -21,7 +21,7 @@ system = read("al4.xyz")
 write("labels.xyz", dft.compute(system, ("energy", "forces", "virial")).attach(system))
 ```
 
-For four atoms of aluminium the log looks like this:
+For four atoms of aluminum the log looks like this:
 
 ```text
 # MDAPY 2.2.0, DFT, 2026-11-25 13:15:35
@@ -129,7 +129,7 @@ You may want to repeat a calculation of the same structure with a smaller tolera
 more steps. `save` writes the ground state of the last calculation to a file, and the
 argument `start` reads it back. The first calculation of the new calculator then starts
 from this density, and with PAW or DFT+U also from the occupations of the projectors,
-instead of from free atoms. It converges in a few steps: 4 atoms of aluminium take 3
+instead of from free atoms. It converges in a few steps: 4 atoms of aluminum take 3
 instead of 7, and PAW silicon takes 4 instead of 10.
 
 <!-- skip-test -->
@@ -173,7 +173,7 @@ a few steps.
 
 Be careful if you read a band gap from this file. The eigenvalues come from the last step
 of the self-consistent field, which solves the empty bands only loosely, because they do
-not enter the density. In a sheet of aluminium, the bands that hold electrons agreed with
+not enter the density. In a sheet of aluminum, the bands that hold electrons agreed with
 fully converged ones within 1e-6 eV, but the empty ones only within 4e-3 eV. The lowest
 empty band of silicon agreed within 3e-4 eV. The [electronic
 structure](electronic-structure.md) converges every band, but it does not support

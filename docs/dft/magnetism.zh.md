@@ -61,4 +61,4 @@ for name, magmoms in patterns.items():
 lowest = min(states, key=lambda name: states[name][0])
 ```
 
-<!-- translated from 317fae1744fa -->
+<!-- translated from 05c81b106c2a -->

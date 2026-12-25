@@ -45,13 +45,13 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
 
     Phonons without a supercell, and the response to electric fields and light.
 
--   [![The spin density of the nitrogen-vacancy centre of diamond on the atoms around the vacancy](images/zero-field-nv.png)](#surfaces-and-defects)
+-   [![The spin density of the nitrogen-vacancy center of diamond on the atoms around the vacancy](images/zero-field-nv.png)](#surfaces-and-defects)
 
     **[Surfaces and defects](#surfaces-and-defects)**
 
     Work functions, charged defects, and the optical and magnetic signals of defects.
 
--   [![The force on a proton along its path in aluminium, and its stopping power against its energy](images/stopping-power-aluminium.png)](#hot-electrons-and-fast-atoms)
+-   [![The force on a proton along its path in aluminum, and its stopping power against its energy](images/stopping-power-aluminium.png)](#hot-electrons-and-fast-atoms)
 
     **[Hot electrons and fast atoms](#hot-electrons-and-fast-atoms)**
 

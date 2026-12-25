@@ -180,4 +180,4 @@ $$
 
 两个 delta 函数是 $\delta(\varepsilon_n - \varepsilon_m)$ 和 $\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$，各用一个高斯函数代替。默认情况下，高斯函数的宽度取决于其自变量在相邻网格点之间的变化（[Yates 等 2007](../reference/references.md#yates2007)）。对每个 $\mathbf q$，电子网格的平移量都不同，并且避开所有对称面。如果网格落在对称面上，就会有整面的网格点包含能量相等的态对。矩阵 $\langle \sum d^{p*} d^{p'} \delta\delta \rangle$ 对每个星（star）只计算一个 $\mathbf q$，再旋转到其他波矢，与[动力学矩阵](dfpt.md#definition)的做法相同。
 
-<!-- translated from 9f9362d42c67 -->
+<!-- translated from e274b8b44c53 -->

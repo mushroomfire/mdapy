@@ -74,7 +74,7 @@ Three things tell you that a calculation may have ended in the wrong state:
   training set from the same kind of moments, and compare these values between the labels.
 - **Another pattern of signs is lower.** Two patterns of signs are two different states,
   whatever the sizes of the moments. If you do not know the magnetic order, as for
-  neighbouring atoms of chromium, manganese or fcc iron, compute several patterns and keep
+  neighboring atoms of chromium, manganese or fcc iron, compute several patterns and keep
   the one with the lowest energy:
 
 <!-- skip-test -->

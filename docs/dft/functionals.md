@@ -104,7 +104,7 @@ of Quantum ESPRESSO, which are the pseudo-orbitals as they are, not orthogonaliz
 ([Cococcioni and de Gironcoli 2005](../reference/references.md#cococcioni2005)). With
 ultrasoft and PAW pseudopotentials the projectors are S φ, the pseudo-orbitals times the
 overlap, also as in Quantum ESPRESSO. The forces and the stress include all these terms,
-and with S φ also its change with the projectors of the neighbouring atoms.
+and with S φ also its change with the projectors of the neighboring atoms.
 
 Two details matter if you compare with Quantum ESPRESSO:
 
@@ -176,7 +176,7 @@ grid finer.
   meV/Å and 0.7 meV or less. With PBE they are 1.5 meV/Å and 0.05 meV already at 6 times.
 - *Norm-conserving pseudopotentials* can keep the default of 4 times. For CO the errors
   are then 3.7 meV/Å and 0.2 meV, and 0.6 meV/Å and 0.003 meV at 6 times.
-- *A surface* needs nothing special. For a slab of aluminium the errors stay within 0.4
+- *A surface* needs nothing special. For a slab of aluminum the errors stay within 0.4
   meV/Å and 0.4 meV from 6 times on, with either kind of pseudopotential.
 
 **What works with it.** r2SCAN works without spin and with collinear spins, but not yet
@@ -286,7 +286,7 @@ the screened one at k − k' + **G**.
   reversal. Operations that do not map the points of the FFT grid onto each other cannot
   be used here. These are operations whose translation falls between the points, as in
   crystals with atoms off their sites, and operations that mix two cell vectors with
-  different numbers of points, as in a centred cell with the vectors (a, 0) and (a/2,
+  different numbers of points, as in a centered cell with the vectors (a, 0) and (a/2,
   b/2). Without symmetry, or with `symmetry=False`, every k-point is solved.
 - *Spinors.* Two bands exchange through the product of their spinors, summed over both
   components. The whole mesh is solved, because time reversal and the operations of the
@@ -302,7 +302,7 @@ the screened one at k − k' + **G**.
   all-electron partial waves minus the pseudo ones with the bare Coulomb interaction, as
   in Quantum ESPRESSO, and the one-center terms use the semilocal part of HSE06. These
   calculations use complex bands, also at Γ. What HSE06 adds to PBE agrees with Quantum
-  ESPRESSO to 1e-12 hartree for silicon and aluminium, and to 2e-8 hartree for a triplet
+  ESPRESSO to 1e-12 hartree for silicon and aluminum, and to 2e-8 hartree for a triplet
   Si₂ molecule with spin.
 
 ### HSE06 bands
@@ -364,9 +364,9 @@ entropy of the occupations. `entropy_term` contains both, and so do the [interna
 energy](warm-dense-matter.md#free-energy-and-internal-energy) and the
 [Hugoniot](../properties/shock-hugoniot.md) computed from it.
 
-![The pressure of hot aluminium with a functional of cold and of hot electrons](images/thermal-xc-aluminium.png)
+![The pressure of hot aluminum with a functional of cold and of hot electrons](images/thermal-xc-aluminium.png)
 
-*Left: the pressure of fcc aluminium at 3.0 g/cm³ against the temperature of its
+*Left: the pressure of fcc aluminum at 3.0 g/cm³ against the temperature of its
 electrons, with PBE and with its free energy. Right: how much the temperature in the
 functional changes the pressure, for LDA and GGA. Points are from MDAPY, open ones with an
 ultrasoft pseudopotential. Lines are from [Karasiev et al.
@@ -375,7 +375,7 @@ figure. [Verification](verification.md#exchange-and-correlation-of-hot-electrons
 the two.*
 
 How much this matters depends on the ratio of T to the Fermi temperature of the electrons,
-which is 135 000 K for aluminium at its normal density. In the picture the pressure is up
+which is 135 000 K for aluminum at its normal density. In the picture the pressure is up
 to 9 % lower at 60 000 to 70 000 K, and 2 to 5 % higher at 10 000 and 20 000 K. When the
 ratio is small, the functionals become the ones of cold electrons. They still differ
 slightly from `"lda_pw"` and `"pbe"`, because the uniform gas is fitted differently:

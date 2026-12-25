@@ -59,9 +59,9 @@ with plot.style():
     plot.save(fig, "images/hot-electrons-aluminium", formats=("png",))
 ```
 
-![The heat capacity and the coupling of the electrons of aluminium](images/hot-electrons-aluminium.png)
+![The heat capacity and the coupling of the electrons of aluminum](images/hot-electrons-aluminium.png)
 
-*Heat capacity of the electrons of aluminium (left) and their coupling to the atoms (right)
+*Heat capacity of the electrons of aluminum (left) and their coupling to the atoms (right)
 against the electron temperature, with PBE. Solid lines come from a self-consistent
 calculation at each temperature, dashed lines from the density of states of the ground
 state.*
@@ -102,7 +102,7 @@ the same number of atoms and electrons starts with the number of bands found.
 From 10 eV (116 045 K) to 20 eV the limit rises gradually from 1e-5 to 1e-4, where it
 stays. With PAW datasets it remains 1e-5 at every temperature.
 
-Aluminium takes 7 bands per atom at 1 eV, 12 at 2 eV and 26 at 5 eV, and the cost of a
+Aluminum takes 7 bands per atom at 1 eV, 12 at 2 eV and 26 at 5 eV, and the cost of a
 calculation grows with them. `last` contains:
 
 | Key | Type | Unit | Meaning |
@@ -141,7 +141,7 @@ remain those of the bands.
 
 The table shows the error that remains with this correction and, in the last column, the
 error without it. The reference has bands up to an occupation of 1e-7. Each value is the
-largest found for carbon at 3.515 and 8.5 g/cm³, aluminium at 2.7 and 5.4 g/cm³ and copper
+largest found for carbon at 3.515 and 8.5 g/cm³, aluminum at 2.7 and 5.4 g/cm³ and copper
 at 8.96 g/cm³, in cells of four or eight atoms displaced from their sites, at Γ, with
 norm-conserving pseudopotentials:
 
@@ -154,7 +154,7 @@ norm-conserving pseudopotentials:
 | 25 | 30 | 0.024 % | 203, 0.22 % |
 | 30 | 27 | 0.019 % | 308, 0.20 % |
 
-An ultrasoft pseudopotential of aluminium leaves errors of the same size. PAW datasets are
+An ultrasoft pseudopotential of aluminum leaves errors of the same size. PAW datasets are
 different, because the high bands of a PAW calculation of carbon are not those of free
 electrons: with the limit of 1e-4, up to 59 meV per atom and 0.07 % of the pressure would
 be left at 20 eV. This is why PAW datasets keep the limit of 1e-5 and take more bands,
@@ -238,7 +238,7 @@ calculator.
 
 **Chemical potential.** `chemical_potential` is measured from the Fermi level of the
 ground state, and so contains the error of that level from the k-points and the smearing.
-For aluminium the level differs by 0.17 eV between meshes of 8 and 12. The energies, the
+For aluminum the level differs by 0.17 eV between meshes of 8 and 12. The energies, the
 heat capacity and the pressure do not depend on it.
 
 **Pressure.** The pressure of the hot electrons reaches tens of gigapascals at a few
@@ -265,7 +265,7 @@ per volume of the cell. At low temperatures G is the constant of [Allen
 (1987)](../reference/references.md#allen1987), π ħ k<sub>B</sub> λ⟨ω²⟩ g(ε<sub>F</sub>).
 It changes with the temperature when the electrons reach parts of the bands with more or
 fewer states ([Wang et al. 1994](../reference/references.md#wang1994)): little in
-aluminium, upward by several times in copper and gold once their d bands are reached, and
+aluminum, upward by several times in copper and gold once their d bands are reached, and
 downward in nickel and platinum. With `"self-consistent"`, g is the density of states
 computed at each temperature, and ε<sub>F</sub> is the level up to which its electrons
 would fill it at zero temperature.
@@ -279,7 +279,7 @@ it:
 - a measurement of how fast the electrons relax;
 - λ of the superconductor together with a mean square frequency of the phonons.
 
-The tables that Lin et al. distribute for aluminium correspond to 185.9 meV², with 16.6 Å³
+The tables that Lin et al. distribute for aluminum correspond to 185.9 meV², with 16.6 Å³
 per atom.
 
 The expression uses one matrix element for all states, whatever their band. This is its

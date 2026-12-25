@@ -29,10 +29,10 @@ from mdapy.visualization import plot
 
 silicon = primitive_cell(build_crystal("diamond", 5.431, elements="Si"))
 structure = electronic_structure(silicon, DFT(500.0, kspacing=0.2, smearing="fixed"))
-# the pairs up to the second neighbours
+# the pairs up to the second neighbors
 bonds = structure.cohp(4.0, energies=np.linspace(-13.0, 6.0, 1901))
 bonds.distances  # Å: 2.352 four times, then 3.840 twelve times
-bonds.icohp[0]  # eV: -5.52 for each bond, -0.004 for the second neighbours
+bonds.icohp[0]  # eV: -5.52 for each bond, -0.004 for the second neighbors
 bonds.icoop[0]  # electrons: 0.379 and -0.059
 bonds.spilling, bonds.completeness  # 0.009 and 0.98
 

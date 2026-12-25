@@ -1,14 +1,14 @@
 # A potential from MDAPY's DFT
 
 A machine-learned potential is as good as its labels. This page makes the whole chain
-in MDAPY: structures of aluminium generated as in
-[Generated training sets for aluminium](aluminium-training.md), labelled by MDAPY's
+in MDAPY: structures of aluminum generated as in
+[Generated training sets for aluminum](aluminium-training.md), labeled by MDAPY's
 [plane-wave DFT](../dft/dft.md) on the GPU, a [MIRAP](../simulation/potentials/mirap.md)
 model trained on them with [mirap](https://github.com/mushroomfire/mirap), and the model's properties
 against those of the DFT itself: the equation of state, the elastic constants, the
 vacancy, a surface and the phonons near the crystal; the stacking fault and the
 compression to 70 % of the volume far from it, and the Hugoniot against experiment. The
-elastic constants of aluminium need far more k-points than labels do; the last section
+elastic constants of aluminum need far more k-points than labels do; the last section
 shows how many.
 
 <!-- needs: mirap -->
@@ -73,7 +73,7 @@ def near(seed, cells, kind="fcc"):
 ```
 
 and the whole script is [`dft_training.py`](dft-potential/dft_training.py).
-The DFT takes the PBE pseudopotential of aluminium of
+The DFT takes the PBE pseudopotential of aluminum of
 [PseudoDojo](http://www.pseudo-dojo.org) 0.4
 ([van Setten et al. 2018](../reference/references.md#vansetten2018)), 600 eV, a mesh of
 at most 0.15 1/Å between k-points and the smearing of Marzari and Vanderbilt of 0.25 eV:
@@ -101,7 +101,7 @@ the 24 of hcp 1.8 hours on an RTX A2000, in 5 to 8 steps.
 
 The energy of a plane-wave DFT counts the valence electrons against the cores of the
 pseudopotential: −63.06 eV per atom in the crystal here, a number that belongs to the
-pseudopotential, not to aluminium. The model learns the energies counted from that of
+pseudopotential, not to aluminum. The model learns the energies counted from that of
 one isolated atom by the same DFT, with spin, in a box of 12 Å and at Γ alone:
 
 <!-- skip-test -->
@@ -349,7 +349,7 @@ for pressure in (10.0, 20.0, 30.0, 40.0, 50.0):
 ![The stacking fault, the compression and the Hugoniot of the DFT, of the two models and of experiment](images/dft-potential-far.png)
 
 *a: the generalized stacking fault on (111) along [11̄2]. b: the pressure against the
-volume, of the cold crystal and on the Hugoniot, with the measured Hugoniot of aluminium
+volume, of the cold crystal and on the Hugoniot, with the measured Hugoniot of aluminum
 1100 ([Marsh 1980](../reference/references.md#marsh1980)). c: the shock velocity
 against the particle velocity, the measured ones with the linear fit of their table.*
 
@@ -361,7 +361,7 @@ against the particle velocity, the measured ones with the linear fit of their ta
   19 % higher, at 583 and 598.
 - **The cold compression** to 70 % of the volume takes 60.7 GPa in the DFT and 63.3 and
   61.7 in the models; at 80 %, 28.5 against 29.1 and 28.5.
-- **The Hugoniot** of the models follows the measured one of aluminium 1100: from 10 to
+- **The Hugoniot** of the models follows the measured one of aluminum 1100: from 10 to
   50 GPa their shock velocities lie between 1.7 % below and 0.8 % above the linear fit
   of the measurements, and the shocked crystal reaches 1300 K at 50 GPa. The
   measurements go up to 1.8 km/s of particle velocity, about 33 GPa; at 40 and 50 GPa the
@@ -428,7 +428,7 @@ every cell, of the pseudopotential, the functional or the smearing, the model le
 it is. Quantum
 ESPRESSO on the same cell, pseudopotential, mesh and Gaussian smearing gives C11 of
 156.8 and 123.4 GPa with 16 and 24 k-points along each axis, where MDAPY gives 157.0 and
-123.7: the jumps are aluminium's, not the code's.
+123.7: the jumps are aluminum's, not the code's.
 
 ## Running it
 
@@ -459,8 +459,8 @@ points 4 to 6 minutes on the GPU of the RTX A2000.
 - [The DFT calculator](../dft/dft.md), its
   [verification](../dft/verification.md) and its
   [speed](../performance/dft.md).
-- [Generated training sets for aluminium](aluminium-training.md), the same structures
-  labelled by a universal MIRAP model.
+- [Generated training sets for aluminum](aluminium-training.md), the same structures
+  labeled by a universal MIRAP model.
 - [MIRAP](../simulation/potentials/mirap.md).
 
 !!! quote "Please cite"

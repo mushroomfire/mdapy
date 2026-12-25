@@ -102,7 +102,7 @@ vibrations = electronic_structure(primitive, cold).phonons(3)
 e0 = static + vibrations.thermal([300.0]).energy[0]
 ```
 
-对 3.515 g/cm³ 的金刚石，300 K 时振动使能量增加每原子 0.186 eV，其中 0.180 eV 在 0 K 时就已存在。300 K 的经典能量只有 0.078 eV，会漏掉一半以上。如果 E₀ 完全不含振动，上面 8 g/cm³ 的状态就会低 1500 K。
+对 3.515 g/cm³ 的金刚石，300 K 时振动使能量增加每原子 0.186 eV，其中 0.180 eV 在 0 K 时就已存在。300 K 的经典能量只有 0.078 eV，会漏掉一半以上。如果 E₀ 完全不含振动，上面 8 g/cm³ 的状态的温度就会低 1500 K。
 
 ## 经典原子 { #classical-atoms }
 
@@ -159,4 +159,4 @@ e0 = static + vibrations.thermal([300.0]).energy[0]
 
 这种方法一次得到一个压强下的一个状态。定容模拟用处更广：它们是状态方程上的点，可以配合任何冲击前的状态使用。
 
-<!-- translated from 9a9bec6f85ed -->
+<!-- translated from d586347674ad -->

@@ -45,7 +45,7 @@ with plot.style():
 *The bands of 15 silicon atoms and one carbon atom, unfolded onto the path of the
 primitive cell of silicon. Each dot is a state, and its area is proportional to the
 weight. Along most of the path, the dots follow the [bands of silicon](bands.md). Near X,
-L and W these bands split. The faint dots between them are states with little weight
+L and W these bands split. The small dots between them are states with little weight
 anywhere.*
 
 ## Parameters

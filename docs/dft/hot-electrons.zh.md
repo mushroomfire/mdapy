@@ -203,4 +203,4 @@ Lin 等发布的铝数据表相当于 185.9 meV²，每原子体积为 16.6 Å³
 
 如果自洽计算只有一个 k 点，且 k<sub>B</sub>T 低于 0.2 eV（2321 K），`hot_electrons` 会发出警告，因为能级太少，构不成态密度。
 
-<!-- translated from 7bf0dcff70ae -->
+<!-- translated from 5d2896b14e8c -->

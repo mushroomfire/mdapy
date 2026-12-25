@@ -35,7 +35,7 @@ with plot.style():
 
 ![硅中含碳时的反折叠能带](images/electronic-unfolded.png)
 
-*15 个硅原子和 1 个碳原子的能带，反折叠到硅原胞的路径上。每个点是一个态，点的面积与权重成正比。在路径的大部分区段，这些点与[硅的能带](bands.md)一致。在 X、L 和 W 附近，这些能带发生分裂。它们之间颜色很淡的点，是在各处权重都很小的态。*
+*15 个硅原子和 1 个碳原子的能带，反折叠到硅原胞的路径上。每个点是一个态，点的面积与权重成正比。在路径的大部分区段，这些点与[硅的能带](bands.md)一致。在 X、L 和 W 附近，这些能带发生分裂。它们之间很小的点，是在各处权重都很小的态。*
 
 ## 参数 { #parameters }
 
@@ -90,4 +90,4 @@ $$
 
 谱函数为 $A(\mathbf k, E) = \sum_n P_{n\mathbf K}(\mathbf k)\, \delta(E - \varepsilon_n(\mathbf K))$，其中每个 δ 函数用宽度为 `sigma` 的 Gauss 函数代替。
 
-<!-- translated from 28f11705f5f2 -->
+<!-- translated from 1ae65bd1810f -->

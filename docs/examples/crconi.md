@@ -244,7 +244,7 @@ of its vibrations, and
 elastic constants there, from the second derivatives of the static energy
 and of the free energy of the vibrations under strain. The structure, 10.6 Å
 across, is taken as its own supercell to keep this affordable. The sixth
-neighbours of the crystal lie at the cutoff of the model, 6 Å, and pairs of
+neighbors of the crystal lie at the cutoff of the model, 6 Å, and pairs of
 them cross it between the volumes; the functions of MIRAP vanish there with
 their first derivatives but not their second, so the free energy jumps a
 little where a pair crosses. Over the default volumes, 0.97 to 1.09 of the
@@ -473,4 +473,4 @@ fluctuations within 0.5 GPa. The shear modulus follows the measurements to
 - [MIRAP](../simulation/potentials/mirap.md) and
   [On the GPU](../simulation/gpu.md).
 
-Next: [Generated training sets for aluminium](aluminium-training.md).
+Next: [Generated training sets for aluminum](aluminium-training.md).

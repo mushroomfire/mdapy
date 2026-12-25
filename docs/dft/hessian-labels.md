@@ -53,7 +53,7 @@ The memory of the host is used too, 2.7 GB for the 16 atoms and 5.8 GB for 32.
 energy includes the free gas of the [electrons above the
 bands](hot-electrons.md#electrons-above-the-bands), but the forces and `hessian` do not. The
 label of a very hot frame is therefore as exact as its bands. We compared it with the
-forces of moved frames for two aluminium atoms at 40 000 K: it was off by 0.004 % with the
+forces of moved frames for two aluminum atoms at 40 000 K: it was off by 0.004 % with the
 default `bands`, and by less than 0.001 % with 60 bands.
 
 ## Parameters

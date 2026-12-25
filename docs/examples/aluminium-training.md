@@ -1,9 +1,9 @@
-# Generated training sets for aluminium
+# Generated training sets for aluminum
 
 How well does a machine-learned potential learn from
 [generated structures](../mlip/generation.md), against the usual
 training sets of perturbed crystals and molecular dynamics, and how many
-structures are enough? This page answers it for aluminium with a teacher
+structures are enough? This page answers it for aluminum with a teacher
 and its students. The universal [MIRAP](../simulation/potentials/mirap.md)
 model of tier L labels every structure in place of DFT; MIRAP models of tier M
 trained with [mirap](https://github.com/mushroomfire/mirap) on each set are
@@ -181,7 +181,7 @@ def training_sets(seed):
     }
 ```
 
-Each set is labelled and written as an extended XYZ file. The frames keep
+Each set is labeled and written as an extended XYZ file. The frames keep
 their order, so that the first of them make the smaller sets:
 
 ```python
@@ -229,7 +229,7 @@ the 1000 structures of each generation.*
 ## Test structures
 
 Fifteen sets of structures that none of the training sets holds, in five
-groups, labelled by the teacher:
+groups, labeled by the teacher:
 
 ```python
 from mdapy import Box
@@ -665,7 +665,7 @@ the sets took 4800. The errors of the generated sets still fall at 4800
 atoms, by about a fifth in the forces and a quarter to two fifths in the
 energies in the last doubling, while those of crystals and MD hardly change:
 more of the same adds little, more generated structures add new
-environments. For aluminium, some thousands of atoms of generated
+environments. For aluminum, some thousands of atoms of generated
 structures, with half as many of perturbed crystals for the details of
 equilibrium, make a set that holds from compressed solids to liquids and
 clusters, in cells small enough for DFT to compute many of them: with

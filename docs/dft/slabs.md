@@ -97,7 +97,7 @@ with plot.style():
 ![Electrostatic potential across a slab](images/electronic-work-function.png)
 
 *Electrostatic potential energy of an electron, averaged over planes and relative to the
-Fermi level, for four layers of aluminium (111) with oxygen on top. With the dipole
+Fermi level, for four layers of aluminum (111) with oxygen on top. With the dipole
 correction, the potential in the vacuum is flat on both sides of the jump, at 4.68 eV on
 the oxygen side and 4.04 eV on the clean side. Without the correction, an artificial field
 tilts the potential, and the middle of the vacuum gives 4.33 eV for both surfaces.*

@@ -229,4 +229,4 @@ $$
 C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.
 $$
 
-<!-- translated from 46928d00efd2 -->
+<!-- translated from dbba3731ddb9 -->

@@ -399,7 +399,7 @@ plugins:
             Elastic constants of graphene: 石墨烯的弹性常数
             Machine-learned potentials and DFT: 机器学习势与 DFT
             A machine-learned potential for CrCoNi: CrCoNi 的机器学习势
-            Generated training sets for aluminium: 用生成结构构建铝的训练集
+            Generated training sets for aluminum: 用生成结构构建铝的训练集
             A potential from MDAPY's DFT: 用 MDAPY 的 DFT 得到势函数
             Many calculations: 大批量计算
             Screening alloys in many processes: 多进程筛选合金
@@ -980,7 +980,7 @@ nav:
           - Elastic constants of graphene: examples/graphene-elastic.md
       - Machine-learned potentials and DFT:
           - A machine-learned potential for CrCoNi: examples/crconi.md
-          - Generated training sets for aluminium: examples/aluminium-training.md
+          - Generated training sets for aluminum: examples/aluminium-training.md
           - A potential from MDAPY's DFT: examples/dft-potential.md
       - Many calculations:
           - Screening alloys in many processes: examples/high-throughput.md

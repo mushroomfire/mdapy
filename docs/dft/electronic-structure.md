@@ -62,9 +62,9 @@ bands = structure.band_structure("bcc", bands=16)  # Γ–H–N–Γ–P–H|P�
 dos = structure.dos(energies=np.linspace(-8.0, 6.0, 1401), bands=16)
 ```
 
-![Electronic structure of aluminium](images/electronic-aluminium.png)
+![Electronic structure of aluminum](images/electronic-aluminium.png)
 
-*The bands of aluminium and its density of states. The bands are close to those of free
+*The bands of aluminum and its density of states. The bands are close to those of free
 electrons, so the density of states rises from the bottom of the band as the square root of
 the energy.*
 

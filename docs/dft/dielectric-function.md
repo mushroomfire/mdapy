@@ -48,10 +48,10 @@ with plot.style():
     plot.save(fig, "images/optical-spectra", formats=("png",))
 ```
 
-![The dielectric function of silicon and the reflectivity of aluminium](images/optical-spectra.png)
+![The dielectric function of silicon and the reflectivity of aluminum](images/optical-spectra.png)
 
 *Left: ε(ω) of silicon with PBE. It is 13.5 at zero energy, and the absorption begins at
-the direct gap. Right: the reflectivity of aluminium. Its free carriers reflect light up
+the direct gap. Right: the reflectivity of aluminum. Its free carriers reflect light up
 to about 15 eV. The dip at 1.5 eV is the absorption between two parallel bands; its depth
 depends on `sigma` and the [mesh](#the-mesh).*
 
@@ -100,7 +100,7 @@ absorbs the fraction 1 − `reflectivity` of the pulse over a depth of 1/`absorp
 ## The mesh
 
 A spectrum needs a much denser mesh than an energy. The numbers below were computed with
-`pbe_pw` at 400 eV, for silicon with a norm-conserving and for aluminium with an ultrasoft
+`pbe_pw` at 400 eV, for silicon with a norm-conserving and for aluminum with an ultrasoft
 pseudopotential.
 
 **An insulator.** For silicon, `epsilon_static` has converged at 16 × 16 × 16. The
@@ -124,7 +124,7 @@ afterwards, differs from the one of a 48 × 48 × 48 mesh by up to 7 % of the pe
 24 × 24 × 24 and by 3 % at 32 × 32 × 32. With `sigma=0.1`, the differences are 14 % and 8 %.
 
 **A metal.** The free carriers converge fast, but the transitions between bands do not. In
-aluminium, two bands are parallel over whole faces of the Brillouin zone, about 1.5 eV
+aluminum, two bands are parallel over whole faces of the Brillouin zone, about 1.5 eV
 apart. This is why its absorption has a peak at this energy:
 
 | Mesh | 1/Å | ħω<sub>p</sub>, eV | Im ε at 1.5 eV, tetrahedra | `sigma=0.1` | `sigma=0.2` |
@@ -160,7 +160,7 @@ temperature (Γ<sub>0</sub> in Table 2 of [Rakić et al.
 | Metal | `damping`, eV |
 |---|---:|
 | copper | 0.030 |
-| aluminium | 0.047 |
+| aluminum | 0.047 |
 | silver, nickel | 0.048 |
 | gold | 0.053 |
 | tungsten | 0.064 |

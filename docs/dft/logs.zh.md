@@ -192,4 +192,4 @@ with MolecularDynamics(read("al32.xyz"), dft, timestep=0.002, log="md.log") as m
 
 MD 每 10 步在 `md.log` 中写一行，而每次自洽计算的每一步都在 `dft.log` 中写一行。如果 1000 个时间步每步大约需要十步自洽迭代，总共就有约 10 000 行，约 1.5 MB。两个日志必须是不同的文件，否则会抛出 `InvalidParameter`。
 
-<!-- translated from fdd6b408390e -->
+<!-- translated from ba0b6efa20f5 -->

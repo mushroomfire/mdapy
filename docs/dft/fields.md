@@ -85,7 +85,7 @@ below](#definition):
 
 - near 1 where electrons are paired, in bonds, lone pairs and shells;
 - ½ where they are as free as in a uniform gas, and about this value between the atoms of
-  simple metals such as aluminium;
+  simple metals such as aluminum;
 - small between shells and between the atoms of transition metals.
 
 The kinetic energy density and the ELF are computed from the pseudo-wavefunctions of the

@@ -56,9 +56,9 @@ with plot.style():
     plot.save(fig, "images/electron-phonon-aluminium", formats=("png",))
 ```
 
-![The spectral function and the coupling of aluminium](images/electron-phonon-aluminium.png)
+![The spectral function and the coupling of aluminum](images/electron-phonon-aluminium.png)
 
-*Aluminium with PBE. Left: the Eliashberg spectral function. Right: the coupling between
+*Aluminum with PBE. Left: the Eliashberg spectral function. Right: the coupling between
 electrons and atoms as a function of the electron temperature.*
 
 ## Parameters
@@ -112,12 +112,12 @@ electrons. G and λ⟨ω²⟩ do not depend on the phonon frequencies and conver
 gives more weight to slow phonons and needs more wave vectors.
 
 The table shows G in 10<sup>17</sup> W/(m³ K) with PBE. The density was computed on
-16<sup>3</sup> k-points for aluminium (18<sup>3</sup> for a `supercell` of 6) and on
+16<sup>3</sup> k-points for aluminum (18<sup>3</sup> for a `supercell` of 6) and on
 12<sup>3</sup> for copper and gold (16<sup>3</sup> for a `supercell` of 8).
 
 | Metal | `supercell` | `mesh` | G, 300 K | G, 10 000 K | λ |
 |---|---|---|---|---|---|
-| aluminium | 4 | 12 | 5.29 | 5.61 | 0.42 |
+| aluminum | 4 | 12 | 5.29 | 5.61 | 0.42 |
 | | 4 | 16 | 5.42 | 5.62 | 0.41 |
 | | 4 | 24 | 5.46 | 5.68 | 0.40 |
 | | 6 | 12 | 5.45 | 5.60 | 0.47 |
@@ -142,7 +142,7 @@ The default `mesh` has 14 to 16 wave vectors along each direction for these meta
 **Choose `kpoints` as a multiple of `supercell`.** The phonon calculation of a metal needs
 the electrons at **k** and at **k** + **q**. If the mesh of k-points does not contain
 **q**, these are two different meshes. Their densities differ by the error of the
-k-points, and this difference enters the restoring forces. In aluminium the effect is
+k-points, and this difference enters the restoring forces. In aluminum the effect is
 small. In copper, at an eighth of a reciprocal lattice vector, the frequencies are
 imaginary with 12<sup>3</sup> and 18<sup>3</sup> k-points (down to −4.1 and −2.3 THz).
 With 16<sup>3</sup> they are right: 2.0 and 3.3 THz. `electron_phonon` warns when
@@ -160,7 +160,7 @@ density of states and one number, `coupling_moment`, and assumes the same matrix
 for all states. `electron_phonon` computes this number too, but also the matrix elements
 at every energy.
 
-- **Where s and d electrons couple equally strongly,** both ways agree. For aluminium they
+- **Where s and d electrons couple equally strongly,** both ways agree. For aluminum they
   differ by at most 4 % up to 20 000 K.
 - **In copper and gold,** the d electrons couple more weakly than the electrons at the Fermi
   level. A constant matrix element that is right at 1000 K gives a coupling at 10 000 K that

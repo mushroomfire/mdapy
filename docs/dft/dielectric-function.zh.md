@@ -173,4 +173,4 @@ $$
 
 虚部在间隔 0.01 eV 的点上计算，点与点之间为线性。不设置 `sigma` 时，每个点的值是在线性四面体中对 $\varepsilon_{mn}$ 等值面的积分（[Blöchl 等 1994](../reference/references.md#blochl1994)，不含其中的修正）。在每个四面体内，$(f_n - f_m)\, v^a v^b$ 是线性的，积分结果再除以 $\omega^2$。费米面上的积分用同样的方法计算。实部是对这个分段线性虚部的严格 Kramers-Kronig 积分。对称性等价的波矢只求解一个，再把它的张量旋转到其他波矢。
 
-<!-- translated from adbc10ab746c -->
+<!-- translated from 831cbfb42834 -->

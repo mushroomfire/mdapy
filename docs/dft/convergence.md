@@ -87,7 +87,7 @@ smaller its smearing `sigma`, the denser the mesh has to be.
 ### Elastic constants of a metal
 
 The elastic constants of a metal need the densest mesh of all, because a strain moves
-bands across the Fermi level. The table shows this for fcc aluminium, with PBE at 400 eV
+bands across the Fermi level. The table shows this for fcc aluminum, with PBE at 400 eV
 and the constants in GPa:
 
 | `smearing`, `sigma` (eV) | `kspacing` (1/Å) | Mesh of the cubic cell | C11 | C12 | C44 |
@@ -98,7 +98,7 @@ and the constants in GPa:
 | Marzari-Vanderbilt, 0.25 | 0.065 | 24 × 24 × 24 | 120 | 58 | 33 |
 | Marzari-Vanderbilt, 0.5 | 0.065 | 24 × 24 × 24 | 117 | 60 | 36 |
 
-**With the defaults aluminium comes out mechanically unstable**, because C11 is smaller
+**With the defaults aluminum comes out mechanically unstable**, because C11 is smaller
 than C12. In the second row it is unstable too, with a negative C44. The method is not at
 fault: Quantum ESPRESSO finds the same constants on the same meshes. So converge
 `kspacing` for the elastic constants themselves, not for the energy.
@@ -226,7 +226,7 @@ pseudopotential needs, and the Pulay stress is 0.7 GPa. From the energies of nin
 at this cutoff, which agree with Quantum ESPRESSO to 1e-6 eV, the pressure is 2.07 GPa.
 The virial gives 1.34 GPa without the correction and 2.03 GPa with it.
 
-In silicon, aluminium, copper, diamond and iron the corrected pressure is within about 0.1
+In silicon, aluminum, copper, diamond and iron the corrected pressure is within about 0.1
 GPa of the pressure from the energies. In tungsten at 600 eV, where the Pulay stress is 16
 GPa, it is within 0.3 GPa. It is less certain in a small cell with few k-points, because
 there the energy shows single plane waves that enter or leave the basis. The forces need
@@ -267,7 +267,7 @@ error.correction  # -0.009524 eV/atom
 
 !!! warning "The potential stays fixed"
     On the denser mesh the density would change as well. What this adds to the energy is of second
-    order in the change of the density, and the correction does not include it. In aluminium it is
+    order in the change of the density, and the correction does not include it. In aluminum it is
     0.02 meV/atom at most. In a magnet on a coarse mesh it can be as large as the correction
     itself. This is the case for iron with ultrasoft pseudopotentials at 544 eV, compared here with
     two self-consistent calculations:

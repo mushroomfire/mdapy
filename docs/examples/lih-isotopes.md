@@ -4,11 +4,11 @@ Light nuclei are quantum particles. Even at absolute zero they move about their 
 this zero-point motion makes the crystal expand. The lighter the isotope, the more it
 moves, and the larger the crystal is.
 
-Lithium hydride consists of very light atoms, so the effect is large. [Anderson
-et al. (1970)](../reference/references.md#anderson1970) measured the lattice parameter of
-five isotopic compositions at room temperature. It follows a = A μ^−1/2 + B with A ≈ 0.054
-Å, where μ is the reduced mass of the lithium and the hydrogen atom in atomic mass units.
-From ⁶LiH to ⁷LiT, the lattice parameter changes by 0.02 Å.
+Lithium hydride consists of very light atoms, so the effect is large. [Anderson et al.
+(1970)](../reference/references.md#anderson1970) measured the lattice parameter of five
+isotopic compositions at room temperature. It follows a = A μ^−1/2 + B with A ≈ 0.054 Å
+u^1/2, where μ is the reduced mass of the lithium and the hydrogen atom in atomic mass
+units. From ⁶LiH to ⁷LiT, the lattice parameter changes by 0.02 Å.
 
 Classical molecular dynamics cannot reproduce this, because the equilibrium of a classical
 crystal does not depend on the masses of its atoms. [Path
@@ -24,7 +24,8 @@ and zero pressure, with 40 beads and also classically.
     2026](../reference/references.md#wu2026torchnep)) on the training set of Ying et al.,
     whose labels come from DFT with the LDA. The script downloads it from the [TorchNEP
     models](https://github.com/mushroomfire/TorchNEP_models). With the LDA, the lattice of
-    LiH is about 1.5 % smaller than measured, but the isotope effect is still right.
+    LiH is about 1.5 % smaller than measured, but the isotope effect
+    comes out within 10 % of the measured one.
 
 ## One composition
 
@@ -130,14 +131,15 @@ the column `kinetic_energy` of `thermo`:
 classical nuclei, it is 3.9835 Å for all five. With path integrals, the crystal is larger
 the lighter the nuclei are, and the points lie on a straight line in μ^−1/2.*
 
-- **The slope** A is 0.0495 ± 0.0004 Å. Ying et al. obtained 0.051 Å, with 8000 atoms and
-  their own NEP model of the same data, and Anderson et al. measured 0.054 Å.
+- **The slope** A is 0.0495 ± 0.0004 Å u^1/2. Ying et al. obtained 0.051 Å u^1/2, with
+  8000 atoms and their own NEP model of the same data, and Anderson et al. measured 0.054
+  Å u^1/2.
 - **The zero-point expansion** is the difference from the classical crystal. It is 0.019 Å
   for ⁷LiT and 0.039 Å for ⁶LiH, that is 0.5 to 1 %. The kinetic energy of the nuclei is
   52 to 66 meV per atom, which is 1.4 to 1.7 times the classical 3/2 k_B T = 38.5 meV.
 - **The lattice parameter** itself is 4.021 Å for ⁷LiH, 1.5 % below the measured 4.08 Å.
-  The cause is the LDA of the training set, as Ying et al. note. The slope still agrees
-  with the measured one.
+  The cause is the LDA of the training set, as Ying et al. note. The slope is still
+  within 10 % of the measured one.
 
 ## See also
 

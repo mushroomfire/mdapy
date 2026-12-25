@@ -69,7 +69,7 @@ run them.
 
     **[Shock and spall in copper](shock.md)**
 
-    A piston drives a shock through a crystal, and the reflected wave tears it apart. *GPU, minutes*
+    A piston drives a shock through a crystal, and two release waves tear it apart where they meet. *GPU, minutes*
 
 -   [![A metallic glass film](images/glass-film.png){ loading=lazy }](glass-film.md)
 
@@ -146,9 +146,9 @@ run them.
 
     Check a model against its DFT labels and against measurements. *GPU, hours*
 
--   [![Generated training sets for aluminium](images/aluminium-learning.png){ loading=lazy }](aluminium-training.md)
+-   [![Generated training sets for aluminum](images/aluminium-learning.png){ loading=lazy }](aluminium-training.md)
 
-    **[Generated training sets for aluminium](aluminium-training.md)**
+    **[Generated training sets for aluminum](aluminium-training.md)**
 
     Compare generated structures with perturbed crystals as training sets, with a MIRAP
     teacher and its students. *GPU, mirap, hours*

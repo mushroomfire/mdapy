@@ -21,14 +21,14 @@ functional, where what remains is the error of the pseudopotentials.
 | six magnetic elements with spin | `pw.x` on the same input; WIEN2k | ν below 0.005 against `pw.x`; Δ 0.3 to 1.7 meV per atom with SSSP | [Magnetic elements](#magnetic-elements) |
 | `relax_moments` on CrCoNi expanded, whose field converges neither in MDAPY nor in `pw.x` | the states found by 140 runs of every mixing | a result from each of 38 starts; the lowest of eight random starts 0.2 and 1.4 meV per atom above the lowest found | [Moments that compete](#moments-that-compete) |
 | spin spirals: energy, forces, stress, LDA and PBE | the supercell of a commensurate spiral and the collinear antiferromagnet; differences of the energy of an incommensurate one | energy 1e-11 hartree per cell; forces and stress 5e-9 converged far, 2e-7 at the tolerances of the tests | [Spin spirals](#spin-spirals) |
-| electronic stopping in real time | the exponential of a dense Hamiltonian; energy, time reversal, Galilei's boost and slow motion; the published stopping of hydrogen in aluminium | energy gained and work of the projectile 0.01 % apart with steps of 0.0125 Å; 1 % from the published values below 1 atomic unit, 3 to 5 % above, of which the pseudopotentials explain about half | [Electronic stopping](#electronic-stopping) |
+| electronic stopping in real time | the exponential of a dense Hamiltonian; energy, time reversal, Galilei's boost and slow motion; the published stopping of hydrogen in aluminum | energy gained and work of the projectile 0.01 % apart with steps of 0.0125 Å; 1 % from the published values below 1 atomic unit, 3 to 5 % above, of which the pseudopotentials explain about half | [Electronic stopping](#electronic-stopping) |
 | exchange interactions, stiffness and Curie temperatures from flat spirals | classical Heisenberg models of known J, in the tests; bcc iron against the k-points and published values | J of the models 1e-12 meV; iron: J and T<sub>C</sub> converged to 2 % with 16³ k-points, the stiffness from 24³ on, where it agrees with a published plane-wave value and lies a fifth to a third below those of the atomic sphere approximation | [Exchange interactions](#exchange-interactions) |
 | charged cells: energy, forces, stress, magnetization; norm-conserving, ultrasoft, PAW, HSE06 | `pw.x` with `tot_charge` on the same input; the Madelung energy of a point charge; differences of the energy; the Fermi level as −dE/dq | energy 1e-7 hartree, all of it the Ewald sum of `pw.x`, forces 3e-7 hartree/bohr, stress 0.02 kbar; Madelung term 2e-5 of its value | [Charged cells](#charged-cells) |
 | excited states with given occupations: energy, forces, stress, levels; norm-conserving, ultrasoft, PAW, HSE06, r2SCAN, DFT+U | differences of the energy; dE/df against the eigenvalues; the state of a fixed moment; `pw.x` with `occupations = 'from_input'` | dE/df 1e-7 hartree, forces 3e-7 hartree/bohr (norm-conserving); `pw.x` within 2e-6 hartree, forces 1e-5 hartree/bohr | [Excited states](#excited-states) |
 | zero-field splitting: the tensor of Gaussian orbitals; O₂, CH₂ | integrals in closed form, point dipoles, exact spin algebra; PyZFS on the same orbitals; published and measured values | 1e-6 of the closed forms, 4e-8 of PyZFS with its sum over the images | [Zero-field splitting](#zero-field-splitting) |
 | hyperfine tensors of radicals and of NV⁻ | closed forms and all-electron radial atoms, in the tests; all-electron calculations in Gaussian functions; GPAW, `gipaw.x`; published and measured values | dipolar part 1 to 3 %; contact 1 MHz (¹H), 3 MHz (¹⁴N), 2 % (¹³C); NV⁻ 1 % (¹³C) and 3 % (¹⁴N) of published PBE values | [Hyperfine tensors](#hyperfine-tensors) |
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
-| the free energy of exchange and correlation of hot electrons: points, entropy, forces, pressure, `"lda_gdsmfb"` and `"kdt16"` | the program of its authors, libxc, the published equations; T dF/dT and differences of F; ABACUS on the same input; published pressures of aluminium | points 1e-15 of the authors' program; ABACUS 34 μeV per atom, 0.001 GPa; the published change of the pressure within 0.6 GPa in LDA and, in GGA, to about 2 % with an ultrasoft and 12 % with a norm-conserving pseudopotential | [Exchange and correlation of hot electrons](#exchange-and-correlation-of-hot-electrons) |
+| the free energy of exchange and correlation of hot electrons: points, entropy, forces, pressure, `"lda_gdsmfb"` and `"kdt16"` | the program of its authors, libxc, the published equations; T dF/dT and differences of F; ABACUS on the same input; published pressures of aluminum | points 1e-15 of the authors' program; ABACUS 34 μeV per atom, 0.001 GPa; the published change of the pressure within 0.6 GPa in LDA and, in GGA, to about 2 % with an ultrasoft and 12 % with a norm-conserving pseudopotential | [Exchange and correlation of hot electrons](#exchange-and-correlation-of-hot-electrons) |
 | the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
 
 ## Its own derivatives
@@ -37,7 +37,7 @@ The tests check, each time they run:
 
 | Quantity | Against | Agreement |
 |---|---|---|
-| forces | central differences of the energy of displaced atoms (silicon, aluminium, iron with spin; norm-conserving, ultrasoft and PAW) | 1e-7 hartree/bohr |
+| forces | central differences of the energy of displaced atoms (silicon, aluminum, iron with spin; norm-conserving, ultrasoft and PAW) | 1e-7 hartree/bohr |
 | stress | differences of the energy of strained cells whose plane waves keep their Miller indices | 5e-8 hartree |
 | symmetry | the same cell on the whole mesh of k-points without symmetry | 1e-14 hartree (norm-conserving), 1e-8 (PAW, see below) |
 | exchange and correlation | [libxc](https://libxc.gitlab.io), point by point, with and without spin | 1e-10 of the energy |
@@ -126,7 +126,7 @@ Quantum ESPRESSO 7.6 (`pw.x`) runs on the same cells, PseudoDojo files, cutoff,
 k-points, FFT grid and smearing, with `pbe_pw`. The tests run it each time. The
 differences:
 
-| | Silicon, diamond, aluminium (four smearings) | bcc iron, fcc nickel, antiferromagnetic chromium, with spin |
+| | Silicon, diamond, aluminum (four smearings) | bcc iron, fcc nickel, antiferromagnetic chromium, with spin |
 |---|---|---|
 | total energy and each of its terms | below 1e-7 hartree per atom | below 1e-7 hartree per atom once the rounded constant below is allowed for |
 | eigenvalues of the occupied bands, Fermi level | below 1e-7 hartree | below 1e-6 hartree |
@@ -135,7 +135,7 @@ differences:
 | magnetization | | below 1e-4 Bohr magneton |
 
 With the ultrasoft files of pslibrary 1.0.0, on one grid and on two (`ecutrho`
-4 and 8 times `encut`), silicon and aluminium agree in every term of the
+4 and 8 times `encut`), silicon and aluminum agree in every term of the
 energy, the occupied eigenvalues and the Fermi level to 1e-7 hartree and in
 the forces to 1e-7 hartree/bohr; bcc iron with spin in the energy to 1e-7
 hartree per atom once the rounded constant is allowed for, and in the
@@ -144,7 +144,7 @@ magnetization to 1e-6 Bohr magneton. The stress of sheared silicon agrees to
 differences of strained cells at a fixed basis to 1e-7 hartree.
 
 With the PAW files of pslibrary 1.0.0 (`ecutrho` 8 times `encut`),
-aluminium, silicon of two displaced atoms and bcc iron with spin agree in the
+aluminum, silicon of two displaced atoms and bcc iron with spin agree in the
 energy to 1e-8 hartree per atom (iron once the rounded constant is allowed
 for), in the occupied eigenvalues to 1e-7 hartree, in the forces to 1e-7
 hartree/bohr, in the stress to 0.01 kbar and, iron, in the magnetization to
@@ -183,7 +183,7 @@ of the sawtooth (`edir`, `emaxpos` and `eopreg`), and `pp.x` after it: a water m
 upright in a box (norm-conserving) agrees in the energy to 3e-9 hartree, in the forces to
 2e-7 hartree/bohr and in the dipole to the four digits `pw.x` prints, its electrostatic
 potential with the sawtooth point by point to 2e-6 eV over 100 eV, and its work functions
-to 1e-5 eV; a slab of three layers of aluminium (111) with silicon on one side
+to 1e-5 eV; a slab of three layers of aluminum (111) with silicon on one side
 (ultrasoft) in the energy to 3e-9 hartree and in the forces to 2e-9 hartree/bohr.
 `pw.x` gives no stress with the correction; MDAPY's agrees with differences of strained
 cells at a fixed basis to 3e-8 hartree, the water and the slab, with LDA. The vacuum on
@@ -281,7 +281,7 @@ What differs is Quantum ESPRESSO's own:
   the derivative of the energy at the edges of those regions. MDAPY's energy is one
   functional, odd in the density, with one cut (a spin density of 5e-11 e/bohr³), and its
   potential the exact derivative. In bulk the two are the same.
-- What `pw.x` leaves out is 4.5e-7 hartree for a slab of three layers of aluminium with
+- What `pw.x` leaves out is 4.5e-7 hartree for a slab of three layers of aluminum with
   silicon on it, and moves the electrostatic potential around a water molecule by up to
   3e-5 eV. For an O₂ molecule in a box of 5 to 6 Å it is 8e-8 hartree, at any cutoff of the
   density, and 2e-8 hartree in what HSE06 adds to PBE. The tests of the slab and of HSE06
@@ -400,7 +400,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
 - **Bands.** `pw.x` with `calculation = "bands"` after its own self-consistent
   field, on the same path and a wave vector without symmetry, every band converged
   (`diago_full_acc`): the eigenvalues of the occupied and empty bands agree to
-  2e-9 hartree for silicon and aluminium (PseudoDojo) and for silicon with PAW
+  2e-9 hartree for silicon and aluminum (PseudoDojo) and for silicon with PAW
   (pslibrary), to 4e-9 hartree for nickel (GBRV, ultrasoft), and to 5e-8 hartree for
   iron with spin, norm-conserving and PAW, whose spin-polarized PBE in Quantum
   ESPRESSO takes a rounded constant (see the
@@ -453,10 +453,10 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
 - **Work functions.** A water molecule in a box with the dipole correction, against `pw.x`
   with `tefield` and `dipfield` and `pp.x` after it: the potential with its sawtooth point
   by point to 2e-6 eV over 100 eV, and the work functions from it to 1e-5 eV. A slab of
-  aluminium (111) alike on both sides has the same work function, 4.19 eV, with the
+  aluminum (111) alike on both sides has the same work function, 4.19 eV, with the
   correction and without it.
 - **Electrons at a temperature.** Against MDAPY's self-consistent field with Fermi–Dirac
-  occupations of width $kT$, whose free energy is Mermin's: for aluminium, the free energy
+  occupations of width $kT$, whose free energy is Mermin's: for aluminum, the free energy
   from 750 to 3000 K, −0.04145 eV per atom on meshes of 64³ and 80³ wave vectors, agrees
   to 0.3 % with the default mesh of `thermal`, and to 1e-6 eV extrapolated from meshes of
   64³ and 96³, as the square of their spacing. The first step at 3000 K from the density
@@ -520,7 +520,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   two electrons of a band in the occupations and twice more, in the weights of the wave
   vectors and in its prefactor, all of them 1 with spin.
   The sum rule: the integral of ω Im ε, with the free carriers, finds 2.96 of the 3 valence
-  electrons of aluminium (ultrasoft) up to 150 eV and 7.42 of the 8 of silicon
+  electrons of aluminum (ultrasoft) up to 150 eV and 7.42 of the 8 of silicon
   (norm-conserving), still rising there; the nonlocal part of the pseudopotentials also
   changes the full sum.
 - **Phonons by perturbation theory.** `ph.x` after `pw.x` without symmetry, both
@@ -529,7 +529,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   core charge of PseudoDojo) at Γ and at wave vectors on the mesh and off it, to 2e-7 of
   0.15 with LDA and to 8e-7 with PBE (1.4e-6 at one wave vector), the PBE ones parting
   on the blocks of each atom with itself, alike at every wave vector; two atoms of
-  aluminium off their sites with each smearing (Gaussian, Methfessel-Paxton,
+  aluminum off their sites with each smearing (Gaussian, Methfessel-Paxton,
   Marzari-Vanderbilt, Fermi-Dirac), at Γ with the shift of the Fermi level and off it,
   to 3e-7 of 0.05; 3C-SiC off its sites at a general wave vector to 7e-7 of 0.32.
   Against MDAPY's own forces, which are those of `pw.x` to 4e-9 hartree/bohr: at Γ the
@@ -551,7 +551,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   elsewhere. Through `phonons`: the force constants of 2 × 2 × 2 cells of silicon are
   those of atoms displaced in that supercell, with the same wave vectors of the
   electrons, to 1.4e-3 eV/Å² of 14 at displacements of 0.01 Å and 5e-4 at 0.005 Å, the
-  frequencies to 1.7e-3 and 7e-4 THz; those of aluminium to 7e-5 eV/Å² of 5.4 and
+  frequencies to 1.7e-3 and 7e-4 THz; those of aluminum to 7e-5 eV/Å² of 5.4 and
   1e-4 THz. One atom of bcc iron on its site at Γ, without spin, whose matrix is what the
   grid of exchange and correlation leaves of a translation: against the second
   differences of the energy at displacements of 0.0025 and 0.005 bohr, extrapolated, to
@@ -577,8 +577,8 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   not relate, against that of the whole mesh with every atom displaced, made symmetric
   afterwards, both converged to 1e-11 hartree in the potential, in hartree/bohr². They
   are the same calculation, and agree within 1e-9: at Γ, on lines of symmetry, at general
-  wave vectors and on the zone boundary, of silicon, of aluminium with a smearing, of
-  3C-SiC, of two layers of aluminium whose Fermi level moves with a displacement, and
+  wave vectors and on the zone boundary, of silicon, of aluminum with a smearing, of
+  3C-SiC, of two layers of aluminum whose Fermi level moves with a displacement, and
   of wurtzite SiC stretched until four operations are left, two of them with half a
   cell along c. On the zone boundary an operation takes **q** to **q** + **G**; the
   changes of the density and of the potentials hold the plane waves of
@@ -587,7 +587,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   Against `ph.x` with its symmetry
   on, which solves its irreducible representations on its irreducible wave vectors
   (`tr2_ph = 1e-17`), with PBE: silicon at Γ to 5e-7 of 0.15, at L and on the line Δ to
-  1e-6, aluminium at X to 2e-7 of 0.11, and SiC on Δ, at 30 hartree, to 2e-6.
+  1e-6, aluminum at X to 2e-7 of 0.11, and SiC on Δ, at 30 hartree, to 2e-6.
 <a id="a-wave-vector"></a>
 
 - **A wave vector and the cell that repeats it.** The changes at **q** hold the plane
@@ -597,7 +597,7 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   that hold it, which needs no wave vector, in eV/Å², and in brackets with the changes
   cut at |**G**|: SiC at 14 hartree to 5e-5 of 27 (0.023), silicon at 12.5 hartree with
   the ultrasoft file of pslibrary to 1e-6 of 13 and with its PAW dataset to 7e-6 (0.08
-  both), aluminium with them to 6e-6 and 1.5e-5 of 5.7 (6e-4 both), iron
+  both), aluminum with them to 6e-6 and 1.5e-5 of 5.7 (6e-4 both), iron
   norm-conserving at 20 hartree to 3e-4 of 60 (0.9) and with PAW, the density to 8 times
   the cutoff of the bands, to 1e-3 of 19 (0.05). The two need grids that fit one
   another: with the density of PAW iron to 4 times that cutoff the grids of the cell and
@@ -628,9 +628,9 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   difference, an error of `ph.x` that goes with the cutoff of the density. The comparisons
   with `ph.x` off Γ below and above are at cutoffs where it is small.
 - **Phonons by perturbation theory with collinear spins.** Two spins that hold the same
-  electrons give the matrix without spin, for silicon and for aluminium with a
+  electrons give the matrix without spin, for silicon and for aluminum with a
   smearing, with LDA and PBE, at Γ and off it, within 2e-8 hartree/bohr² (1e-12 for
-  aluminium at Γ). Against `ph.x` (`nspin = 2`, without symmetry, `tr2_ph = 1e-17`),
+  aluminum at Γ). Against `ph.x` (`nspin = 2`, without symmetry, `tr2_ph = 1e-17`),
   whose moments and Fermi levels are MDAPY's to 1e-6 μB and 3e-8 hartree: an
   antiferromagnetic insulator, hydrogen on the sites of rock salt with a = 5 Å and one
   atom off its site, to 3e-7 of 0.016 with LDA and to 1.5e-6 of 0.012 with PBE, at Γ
@@ -670,13 +670,13 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   pslibrary 1.0.0 (`rrkjus`), the dynamical matrix in hartree/bohr². At Γ against
   MDAPY's own forces and energies of displaced atoms, extrapolated to no displacement:
   silicon off its sites with LDA to 1e-8 (forces) and 3e-9 (energies), with PBE to
-  2e-7 and 1e-7, aluminium with a Marzari-Vanderbilt smearing to 2e-7 and 1e-7, bcc
+  2e-7 and 1e-7, aluminum with a Marzari-Vanderbilt smearing to 2e-7 and 1e-7, bcc
   iron with PBE and spin to 5e-8 on its diagonal. Against `ph.x` without symmetry
   (`tr2_ph = 1e-17`), the density on the grid of the bands (`ecutrho` 4 times
-  `ecutwfc`): silicon with PBE and aluminium at Γ to 3e-7 of 0.09. With the density to 8
+  `ecutwfc`): silicon with PBE and aluminum at Γ to 3e-7 of 0.09. With the density to 8
   times the cutoff of the bands, which then live on their smooth grid: silicon at Γ to
   1.1e-6, and at a general wave vector with LDA at 30 hartree to 1.1e-6 of 0.15, with
-  PBE, the density to 300 hartree, to 5e-6; aluminium at general wave vectors to 1e-6 of
+  PBE, the density to 300 hartree, to 5e-6; aluminum at general wave vectors to 1e-6 of
   0.04. On a mesh that does not hold k + q for each of its k the matrix
   depends on how the occupations of the two ends are combined; MDAPY takes the
   combination of `ph.x`, and on a mesh that holds them the choices give the same.
@@ -687,12 +687,12 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
 - **Phonons by perturbation theory with PAW datasets.** The datasets of pslibrary 1.0.0
   (`kjpaw`), the dynamical matrix in hartree/bohr². At Γ against MDAPY's own forces and
   energies of displaced atoms, extrapolated to no displacement: silicon off its sites
-  with LDA to 1e-8 (energies), with PBE to 2e-7 (forces) and 7e-7 (energies), aluminium
+  with LDA to 1e-8 (energies), with PBE to 2e-7 (forces) and 7e-7 (energies), aluminum
   with a Marzari-Vanderbilt smearing to 2e-7 and 6e-7; one atom of bcc iron on its site
   with PBE and no spin to 1e-7 and 7e-7 of 0.028, with LDA and spin to 5e-7 and 2e-7
   of 0.0052. Against `ph.x` without symmetry (`tr2_ph = 1e-17`): silicon at Γ with LDA
   to 1e-7 of 0.18, and at a general wave vector with PBE, the density to 300 hartree, to
-  4e-6 of 0.16; aluminium with a smearing to 1.2e-6 of 0.046; one atom of iron with spin and
+  4e-6 of 0.16; aluminum with a smearing to 1.2e-6 of 0.046; one atom of iron with spin and
   LDA at q = (⅓, 0, −⅓), the density to 320 hartree, to 5e-6 of 0.080. The one-center strengths change with the
   occupations of the pairs of projectors by a matrix that is the second derivative of
   the one-center energy, so symmetric; from the differences of the strengths it is
@@ -738,11 +738,11 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   their own), and at the four wave vectors of the primitive cell that fold onto Γ of
   the cubic cell the weights of each state add up to 1 to 1e-6.
 
-**The error of the mesh** is compared instead with the energies of two fields: aluminium of
+**The error of the mesh** is compared instead with the energies of two fields: aluminum of
 one atom at 544 eV with a Gaussian of 0.2 eV, −9.524 against −9.506 meV/atom from 8 × 8 × 8
 to 16 × 16 × 16. The wave vectors that the symmetry leaves are compared with the whole
 meshes, filled in NumPy, with ultrasoft pseudopotentials, DFT+U, r2SCAN, noncollinear
-moments and spin-orbit coupling, within 1e-6 eV. With hot electrons, aluminium against two
+moments and spin-orbit coupling, within 1e-6 eV. With hot electrons, aluminum against two
 fields at the same temperature, meV/atom:
 
 | functional | k<sub>B</sub>T (eV) | meshes | `mesh_error` | two fields |
@@ -944,7 +944,7 @@ python benchmarks/dft_verification_pwx.py report verification Ir-BCC
 The protocol above is without spin. The Delta project
 ([Lejaeghere et al. 2016](../reference/references.md#lejaeghere2016)) took six
 elements with their magnetic order: oxygen, chromium and manganese antiferromagnetic
-(the two molecules of oxygen, the corner and the centre of bcc chromium, and the (001)
+(the two molecules of oxygen, the corner and the center of bcc chromium, and the (001)
 planes of manganese in its simpler fcc cell opposed), iron, cobalt and nickel
 ferromagnetic, with WIEN2k as the all-electron reference. MDAPY takes them with spin,
 the first moments of these orders, and the protocol above otherwise; against pw.x on
@@ -1703,28 +1703,28 @@ download the files of the authors when they run and check, each time:
 |---|---|---|
 | the heat capacity and the chemical potential of free electrons | Sommerfeld's expansion at 1000 and 3000 K; the classical gas with its first quantum correction at 10⁶ K | 2e-4 and 2e-3; 0.5 % and 1e-3 k<sub>B</sub>T |
 | the coupling integral of free electrons, of a flat density of states and of one with a step | their closed forms | 1e-5, 1e-8 and 1e-4 |
-| the coupling over that at 300 K, on the densities of states of the authors: aluminium, copper, nickel | their tables up to 25 000, 20 000 and 15 000 K | 0.5 % |
+| the coupling over that at 300 K, on the densities of states of the authors: aluminum, copper, nickel | their tables up to 25 000, 20 000 and 15 000 K | 0.5 % |
 | the heat capacity on the same | their tables, per volume: the volume of an atom they imply | constant within 1.5 %, the volume of the lattice constant within 0.5 % |
-| the force on an atom off its site, k<sub>B</sub>T of 2 and 5 eV, aluminium and silicon, LDA | central differences of the free energy | 2e-5 eV/Å of 0.36 eV/Å; 3e-6 eV/Å in silicon |
-| the pressure of the same, 16.476 and 77.445 GPa in aluminium, −0.649 and 21.742 GPa in silicon | central differences by a strain of 0.2 % with the same plane waves | 0.001 GPa |
-| four atoms of aluminium moving for 60 steps of 2 fs with their electrons at 2 eV | the free energy and the kinetic energy kept | within 1.8 meV, while −TS changes by 111 meV |
+| the force on an atom off its site, k<sub>B</sub>T of 2 and 5 eV, aluminum and silicon, LDA | central differences of the free energy | 2e-5 eV/Å of 0.36 eV/Å; 3e-6 eV/Å in silicon |
+| the pressure of the same, 16.476 and 77.445 GPa in aluminum, −0.649 and 21.742 GPa in silicon | central differences by a strain of 0.2 % with the same plane waves | 0.001 GPa |
+| four atoms of aluminum moving for 60 steps of 2 fs with their electrons at 2 eV | the free energy and the kinetic energy kept | within 1.8 meV, while −TS changes by 111 meV |
 | the free energy of an `electron_temperature` | that of `smearing="fermi-dirac"` with `sigma` of k<sub>B</sub>T and the same bands | 1e-7 eV |
-| the heat capacity of aluminium from the energies of the fields, 1 to 4.5 eV | that from their entropies | 5e-6 at 1 eV, 1e-4 at 4.5 eV |
-| the heat capacity and the pressure of aluminium at 2 eV with at most 1e-5 in the highest band, 12 bands | with at most 1e-7, 18 bands | 3e-5 and 3e-6 |
-| the self-consistent heat capacity of aluminium at 3000 and 6000 K | that of the density of states of the ground state | 2.8 % and 0.4 % |
-| the heat capacity of the density of states of MDAPY (PBE), aluminium and copper at 5000 to 20 000 K | the tables of the authors (VASP, PW91) | aluminium 1.6 %; copper 10 % at 5000 K, 1 % at 10 000 and 20 000 K |
+| the heat capacity of aluminum from the energies of the fields, 1 to 4.5 eV | that from their entropies | 5e-6 at 1 eV, 1e-4 at 4.5 eV |
+| the heat capacity and the pressure of aluminum at 2 eV with at most 1e-5 in the highest band, 12 bands | with at most 1e-7, 18 bands | 3e-5 and 3e-6 |
+| the self-consistent heat capacity of aluminum at 3000 and 6000 K | that of the density of states of the ground state | 2.8 % and 0.4 % |
+| the heat capacity of the density of states of MDAPY (PBE), aluminum and copper at 5000 to 20 000 K | the tables of the authors (VASP, PW91) | aluminum 1.6 %; copper 10 % at 5000 K, 1 % at 10 000 and 20 000 K |
 
 The coupling of the tables is given over its value at 300 K, which takes the density
-of states at the Fermi level itself. That of aluminium the authors distribute has 0.33
+of states at the Fermi level itself. That of aluminum the authors distribute has 0.33
 states per eV there, in a dip 0.3 eV wide, and their coupling rises by 42 % from 300 K
 to 5000 K. The density of states of MDAPY has such a dip on a mesh of 16 wave vectors
 along each reciprocal lattice vector, where its coupling rises by 38 %; on meshes of
 24, 32 and 48 it has 0.38 to 0.39 states per eV and the coupling rises by 5 to 7 %.
 The tables of MDAPY and of the authors therefore differ at low temperatures by what a
 mesh leaves of the density of states at the Fermi level, and from 5000 K upward, where
-the occupations average over it, they agree: at 10 000 and 20 000 K the coupling of aluminium over
+the occupations average over it, they agree: at 10 000 and 20 000 K the coupling of aluminum over
 that at 5000 K is 1.010 and 1.025, against 1.035 and 1.056 in the tables. The default mesh of `hot_electrons`
-is finer than any of these, 54 wave vectors for aluminium. Of copper the coupling rises
+is finer than any of these, 54 wave vectors for aluminum. Of copper the coupling rises
 steeply once the d band is reached, as exp(−Δ/k<sub>B</sub>T) of the depth Δ of its
 edge below the Fermi level, so that 0.1 eV of difference between two calculations of
 the bands is a quarter of the coupling at 5000 K: from 5000 to 10 000 K it rises 1.95 times in MDAPY
@@ -1745,9 +1745,9 @@ in tests:
 | the free energy and −TS of the free electrons above the lowest 90 and 160 levels of a box | the sums over its plane waves on a mesh of k-points | 3 % of them |
 | −TS and the pressure of the gas | differences of its free energy by the temperature and the volume | 1e-6 |
 | two equal spins; spinors | the gas without spin | the last bit; 1e-9 |
-| energy and pressure at 20 eV, carbon at 8.5 g/cm³, aluminium at 5.4 and copper at 17.9 | bands to an occupation of 1e-7 | 30 meV per atom and 0.05 %, and less than a fifth of what is left without the gas |
+| energy and pressure at 20 eV, carbon at 8.5 g/cm³, aluminum at 5.4 and copper at 17.9 | bands to an occupation of 1e-7 | 30 meV per atom and 0.05 %, and less than a fifth of what is left without the gas |
 
-By hand, at 20 eV: the forces on an atom and the pressure of carbon at 3.515 and 8.5 g/cm³ and of aluminium against
+By hand, at 20 eV: the forces on an atom and the pressure of carbon at 3.515 and 8.5 g/cm³ and of aluminum against
 differences of the whole free energy, within 0.002 eV/Å and 0.014 %; with 2 × 2 × 2 k-points and moments fixed at 4 and 8 the electrons above
 1e-4 against bands to 1e-7, within 14 meV per atom and 0.014 %; without a moment the free energy with spin is that without, 3e-9 eV.
 
@@ -1774,7 +1774,7 @@ Negative densities, which Fourier series leave in a vacuum, take the free energy
 with its sign, as in the functionals of cold electrons and with their one cut. Where the densities of the two spins have
 opposite signs, energy and potentials go on from those of one spin alone without a step.
 
-*In the field*, two atoms of aluminium off their sites, −TS against T dF/dT at fixed volume:
+*In the field*, two atoms of aluminum off their sites, −TS against T dF/dT at fixed volume:
 
 | Functional | k<sub>B</sub>T (eV) | `entropy_term` (eV) | T dF/dT (eV) | of exchange and correlation (eV) |
 |---|---|---|---|---|
@@ -1805,7 +1805,7 @@ double precision within 1e-6 eV.
 The difference, 61 to 68 μeV per cell, is there with the functional of cold electrons too. ABACUS does
 not give the entropy of exchange and correlation.
 
-*Against published pressures.* fcc aluminium at 3.0 g/cm³, 800 eV, 12 × 12 × 12 k-points (1000 eV and 16 × 16 × 16
+*Against published pressures.* fcc aluminum at 3.0 g/cm³, 800 eV, 12 × 12 × 12 k-points (1000 eV and 16 × 16 × 16
 move the pressure by 0.013 GPa at 10 000 K and below 0.001 GPa at 100 000 K), with two
 pseudopotentials made with PBE. The change of the pressure that the temperature in the functional makes, in GPa,
 and that of [Karasiev et al. (2018)](../reference/references.md#karasiev2018), read off the file of their figure:
@@ -1946,7 +1946,7 @@ run:
 | What | Against | Agreement |
 |---|---|---|
 | a step of a fixed Hamiltonian, local potential and projectors of l from 0 to 3, forwards and backwards | the exponential of its dense matrix in NumPy | 2e-11 of the bands |
-| four atoms of aluminium and one of hydrogen in their ground state, 40 steps of 4.8 as | the energy, the density and the bands of the self-consistent field | 5e-10 hartree; 4e-10 of the density |
+| four atoms of aluminum and one of hydrogen in their ground state, 40 steps of 4.8 as | the energy, the density and the bands of the self-consistent field | 5e-10 hartree; 4e-10 of the density |
 | the same after the hydrogen is moved by 0.15 bohr at once, all atoms at rest for 0.6 fs, 0.059 hartree above the ground state | the energy kept | 5e-4 hartree with steps of 2.4 and 4.8 as, 7e-6 with one correction |
 | the hydrogen moving at 0.95 atomic units for 30 steps and back in time | the first energy and bands | 1.5e-7 hartree with one correction, 6e-10 with three, 2e-5 without |
 | the error of the step, path of 6.9 bohr | steps of 0.006 Å | falls as the square of the step: 0.7, 0.17 and 0.04 % of the energy gained with steps of 0.1, 0.05 and 0.025 Å |
@@ -1955,7 +1955,7 @@ run:
 | two hydrogen atoms pulled from 1.6 to 2 bohr at 0.08, 0.04, 0.02 and 0.01 atomic units | the energy of the ground state where they are | a rest of 0.9 to 1.3 v² hartree: 9e-5 hartree of 0.017 at the slowest |
 | a run stopped and gone on | the run | 4e-12 of the bands |
 
-The step of a real run, 32 atoms of aluminium and one of hydrogen along the middle of a
+The step of a real run, 32 atoms of aluminum and one of hydrogen along the middle of a
 [100] channel, 8.1 Å, (2×2×2) k-points, LDA; the stopping power in eV/Å from the
 energy gained and from the work of the hydrogen
 ([how it is defined](electronic-stopping.md#how-it-is-computed)):
@@ -1969,10 +1969,10 @@ energy gained and from the work of the hydrogen
 The two approach each other with the square of the step, to 0.01 %. The value from the
 force hardly moves; what the step changes is the energy, by 0.1 % at the default 0.05 Å.
 
-### Hydrogen in aluminium
+### Hydrogen in aluminum { #hydrogen-in-aluminium }
 
 [Schleife et al. (2015)](../reference/references.md#schleife2015) computed the same with
-`Qbox`: 256 atoms of aluminium (a = 4.05 Å), Γ, plane waves to 25 hartree, LDA,
+`Qbox`: 256 atoms of aluminum (a = 4.05 Å), Γ, plane waves to 25 hartree, LDA,
 the [100] channel. In the same cell with the same cutoff, but the pseudopotentials of
 PseudoDojo, MDAPY gives (hartree/bohr):
 
@@ -1994,8 +1994,8 @@ atomic unit comes from, in the cell of 32 atoms unless said:
 | the cell of 256 atoms, Γ | 0.2396 | +0.3 % |
 | (3×3×3), (4×4×4) k-points | 0.2391, 0.2371 | +0.1, −0.7 % |
 | plane waves to 37 hartree | 0.2392 | +0.1 % |
-| aluminium of 3 electrons by von Barth and Car | 0.2344 | −1.9 % |
-| aluminium of 11 electrons instead of 3, both with PBE (SG15, 51 hartree) | 0.2377 for 0.2410 | −1.4 % |
+| aluminum of 3 electrons by von Barth and Car | 0.2344 | −1.9 % |
+| aluminum of 11 electrons instead of 3, both with PBE (SG15, 51 hartree) | 0.2377 for 0.2410 | −1.4 % |
 | hydrogen by von Barth and Car, by Hartwigsen, Goedecker and Hutter (66 hartree) | 0.2364, 0.2399 | −1.0, +0.4 % |
 | PBE (functional and pseudopotentials) | 0.2410 | +0.9 % |
 
@@ -2005,11 +2005,11 @@ published values. The
 paper does not give its pseudopotentials, so the remaining 2.7 % at 1 atomic unit stay
 unexplained. They are of the size of the errors of the published runs: in the
 [output files of the authors](https://doi.org/10.18126/uy0k-bwkq), which hold the runs
-with 11 electrons per aluminium, the energy gained at 1 atomic unit is 6.681 hartree and the work of
+with 11 electrons per aluminum, the energy gained at 1 atomic unit is 6.681 hartree and the work of
 the hydrogen 6.529, 2.3 % apart, where the two are the same quantity (0.2 % apart at 2).
 
 Those files hold a line off the channels too, along (0.232, 0.651, 0.723) at 1 atomic
-unit. On the same line from the same start MDAPY, with 3 electrons per aluminium, gives
+unit. On the same line from the same start MDAPY, with 3 electrons per aluminum, gives
 a mean of 0.2513 hartree/bohr between 5 and 25.6 bohr, the files 0.2483. The two
 part at the one close encounter, 3 bohr from the start, where the cores of the
 pseudopotentials overlap.
@@ -2018,17 +2018,17 @@ These are lines, not an average over directions. The stopping power
 [SRIM](http://www.srim.org) fits to measurements, 0.117, 0.213 and 0.237 hartree/bohr at
 0.5, 1 and 2 atomic units as the paper shows it, is that of ions in all directions and is not
 the value of a channel; a comparison with it needs the average over many lines with
-the 2s and 2p electrons of aluminium, which has not been made here.
+the 2s and 2p electrons of aluminum, which has not been made here.
 
 ### Slow projectiles
 
 In a metal the stopping power of a slow projectile is proportional to its speed, and in
 an insulator it falls faster, as an electron cannot take less than the gap. The
-published S/v of aluminium is 0.218 at 0.1 and 0.230 at 0.35 atomic units:
+published S/v of aluminum is 0.218 at 0.1 and 0.230 at 0.35 atomic units:
 
 | Speed (atomic units) | 0.1 | 0.2 | 0.25 | 0.4 | 0.5 | 0.6 | 0.75 | 1 |
 |---|---|---|---|---|---|---|---|---|
-| S/v in aluminium, 256 atoms (hartree/bohr per atomic unit) | | | 0.219 | | 0.227 | | 0.234 | 0.240 |
+| S/v in aluminum, 256 atoms (hartree/bohr per atomic unit) | | | 0.219 | | 0.227 | | 0.234 | 0.240 |
 | S/v in lithium fluoride, 96 atoms | 0.024 | 0.038 | | 0.124 | | 0.149 | | 0.114 |
 
 The lithium fluoride is a test of the trend, not of the threshold: its cell and path were
@@ -2052,8 +2052,8 @@ through the same functions as those of the DFT:
 | bcc, three shells of J, mesh 6 × 6 × 6 | the three J, zero for every other star | 1e-12 meV |
 | the ten shells of iron of [Pajda et al. (2001)](../reference/references.md#pajda2001) on a mesh 4 × 4 × 4, too coarse for them | of each star the sum of J over its images by the supercell of the mesh; the sum of all J | 1e-12 of it |
 | the same on 8 × 8 × 8 | the Curie temperature of the mean field, 1414 K in their Table II | 2 K |
-| nearest neighbours of the simple, body-centred and face-centred cubic lattices | the ratio of the Curie temperatures of the mean field and the random phase approximation, the Watson integrals 1.516386, 1.393204 and 1.344661 | 1e-5 |
-| nearest neighbours of bcc | D = 4 J a²/m along [100] and [110], and a diagonal tensor | 1e-5 |
+| nearest neighbors of the simple, body-centered and face-centered cubic lattices | the ratio of the Curie temperatures of the mean field and the random phase approximation, the Watson integrals 1.516386, 1.393204 and 1.344661 | 1e-5 |
+| nearest neighbors of bcc | D = 4 J a²/m along [100] and [110], and a diagonal tensor | 1e-5 |
 | a calculator of two shells of bcc in place of the DFT, through `exchange` | J, D = (2/3m) Σ J R², the spirals that run and their log | J 1e-9 meV, D 1e-4 |
 
 ### The plane waves of a spiral of small q
@@ -2141,9 +2141,9 @@ picture, with 29 spirals of a mesh of 8 × 8 × 8:
 
 J in meV, D in meV Å², T<sub>C</sub> in K, m the magnetization in Bohr magnetons per
 atom. The moment falls by 43 % from the ferromagnet to H, the antiferromagnet; `exchange`
-warns of it, and J₁ is set by that energy, 16 J₁ of a model of nearest neighbours. The
+warns of it, and J₁ is set by that energy, 16 J₁ of a model of nearest neighbors. The
 finer mesh of spirals resolves more stars: the largest beyond the first is the fifth,
-twice the nearest neighbour along [111], with −4.0 meV. It leaves the mean field as it
+twice the nearest neighbor along [111], with −4.0 meV. It leaves the mean field as it
 is and raises the Curie temperature of the random phase approximation by 4 %.
 
 The stiffness asks more of the k-points than anything else here, because the energies
@@ -2228,7 +2228,7 @@ What agrees and what does not:
   spiral at H is the antiferromagnet, 504 meV above the ferromagnet with a moment of
   1.3 μ<sub>B</sub>, and that energy sets J₁ at 31 meV and the mean of all the energies
   at 1585 K. Moments turned a little out of the ferromagnet, by Green functions or in
-  cones of 30° held by constraints, give 20 meV, a second neighbour of 5 to 11 meV
+  cones of 30° held by constraints, give 20 meV, a second neighbor of 5 to 11 meV
   where the flat spirals have none, and about 1200 and 1400 K. `exchange` computes
   the first kind only; cones and held moments are not computed.
 
@@ -2285,7 +2285,7 @@ last table were run apart, with the same settings but for the one named.
 
 The [Dzyaloshinskii–Moriya interaction](dmi.md) is the first order of the spin-orbit
 coupling on flat spin spirals. The checks run on a small crystal of iron and platinum, 3.1 × 3.1 × 4.2 Å with
-the platinum off the centre, in the tests: LDA, 20 hartree, 2.7 to 3.1 μ<sub>B</sub> per iron in every
+the platinum off the center, in the tests: LDA, 20 hartree, 2.7 to 3.1 μ<sub>B</sub> per iron in every
 field. It is a test crystal, not a material; platinum makes the coupling strong.
 
 ### The supercell with the whole coupling
@@ -2465,9 +2465,9 @@ charge, whatever the electrons. It is the Ewald sum of `pw.x` that is not conver
 the norm-conserving cell, sums in NumPy converged at three splittings give
 −41.615882998230 hartree, MDAPY's value to 3e-14. The sum with the choices of `pw.x`, a
 splitting of α = 1.8 bohr⁻² for its density cutoff, the reciprocal vectors within that
-cutoff and the neighbours within 4/√α, gives −41.615883125409 hartree, which is what
+cutoff and the neighbors within 4/√α, gives −41.615883125409 hartree, which is what
 `pw.x` prints, to 5e-14. Of the 1.272e-7 hartree between the two, 1.255e-7 come from the
-neighbours left out beyond 4/√α and 2e-9 from the reciprocal vectors. The energies above allow for the rounded constant of the
+neighbors left out beyond 4/√α and 2e-9 from the reciprocal vectors. The energies above allow for the rounded constant of the
 spin-polarized PBE of `pw.x`
 ([see above](#the-calculator-against-quantum-espresso)), on the plane waves and, with PAW,
 in the sphere of each of the seven atoms.
@@ -2714,7 +2714,7 @@ The [correction of a charged defect](../properties/charged-defects.md) needs no 
 tests check it where its result is known.
 
 **The lattice of point charges.** The Madelung constants of the simple, body- and
-face-centred cubic lattices, 2.8372975, 3.639233 and 4.584862, to 1e-6; those of NaCl and
+face-centered cubic lattices, 2.8372975, 3.639233 and 4.584862, to 1e-6; those of NaCl and
 CsCl to 1e-12; the energy of the Wigner crystal on the hexagonal close-packed lattice to
 the digits published. In a medium with a tensor, the alternating charges of NaCl summed
 one by one, without Ewald's splitting, to 1e-6. The result does not depend on the
@@ -2800,7 +2800,7 @@ The [coupling of the electrons to the phonons](electron-phonon.md) is checked fr
 matrix elements up: they are derivatives of energy levels, which displaced crystals give
 without any perturbation theory; the sums over them have closed forms in two limits; and
 Quantum ESPRESSO's `ph.x` 7.6 gives the coupling of each phonon. The tests check each
-time, with aluminium at 272 eV unless said otherwise:
+time, with aluminum at 272 eV unless said otherwise:
 
 | What | Against | Agreement |
 |---|---|---|
@@ -2827,19 +2827,19 @@ convergence alone. H(ε<sub>F</sub>), which G at low temperature is proportional
 
 | Metal | Factor | `mesh` 8 | 12 | 16 | 24 |
 |---|---|---|---|---|---|
-| aluminium | 0.7 | 33.7 | 33.2 | 34.1 | 34.4 |
+| aluminum | 0.7 | 33.7 | 33.2 | 34.1 | 34.4 |
 | | 1.0 | 35.7 | 35.1 | 35.1 | 34.5 |
 | copper | 0.7 | 4.73 | 4.22 | 4.04 | |
 | | 1.0 | 6.43 | 5.15 | 4.49 | 4.09 |
 
-Both factors go to one limit, 34.4 in aluminium and 4.0 to 4.1 in copper; 0.7 is within
+Both factors go to one limit, 34.4 in aluminum and 4.0 to 4.1 in copper; 0.7 is within
 5 % of it from 12<sup>3</sup> on in both. With 1.0 the Gaussians of copper reach its d bands,
 1.5 eV below the Fermi level, and the error at 12<sup>3</sup> is 26 %. Narrower ones than 0.7 lose
-the smooth sum first in aluminium, 8 % low at 12<sup>3</sup> with 0.5.
+the smooth sum first in aluminum, 8 % low at 12<sup>3</sup> with 0.5.
 
 **The meshes** of the phonons and the electrons are converged on
 [the page](electron-phonon.md#convergence): with PBE G at 300 K is
-5.6 × 10<sup>17</sup> W/(m³ K) in aluminium, 0.90 in copper and 0.21 in gold, each within 5 %,
+5.6 × 10<sup>17</sup> W/(m³ K) in aluminum, 0.90 in copper and 0.21 in gold, each within 5 %,
 and λ 0.45 ± 0.03, 0.12 ± 0.01 and 0.15 ± 0.01.
 
 **Other first-principles values.** G in
@@ -2848,7 +2848,7 @@ from the curves of their Fig. 7, to about 1 %, not from a table:
 
 | Metal | T<sub>e</sub> (K) | MDAPY | Brown et al. |
 |---|---|---|---|
-| aluminium | 1000 | 5.62 | 5.56 |
+| aluminum | 1000 | 5.62 | 5.56 |
 | | 5000 | 5.63 | 5.74 |
 | | 7900 | 5.66 | 5.80 |
 | copper | 1000 | 0.89 | 1.08 |
@@ -2862,11 +2862,11 @@ They take the same expansion in matrix elements with spin-orbit coupling, PBEsol
 the d electrons of the noble metals; MDAPY here PBE without spin-orbit coupling or U.
 The lower values at 1000 K in copper and gold, by a fifth, are beyond the error of the meshes, and which of these
 differences makes them was not separated. The LDA values of λ of
-[Savrasov and Savrasov (1996)](../reference/references.md#savrasov1996), 0.44 for aluminium
-and 0.14 for copper, are 0.45 and 0.12 here. The first-principles coupling of aluminium
+[Savrasov and Savrasov (1996)](../reference/references.md#savrasov1996), 0.44 for aluminum
+and 0.14 for copper, are 0.45 and 0.12 here. The first-principles coupling of aluminum
 of [Waldecker et al. (2016)](../reference/references.md#waldecker2016) is 5.1 to 5.9.
 The tables of [Lin et al. (2008b)](../reference/references.md#lin2008b) hold 2.5 for
-aluminium at 300 K: their λ⟨ω²⟩ comes from an experiment, in which, as
+aluminum at 300 K: their λ⟨ω²⟩ comes from an experiment, in which, as
 [Brown et al.](../reference/references.md#brown2016) argue, the electrons were still coming to
 one temperature among themselves. For copper at 10 000 K they hold 5.3, with one matrix element for
 all states, against 3.3 with those of each energy.
@@ -2908,7 +2908,7 @@ its Fourier transform, 2π on a range of 5 eV, weights the coupling by 2π/5: it
 MDAPY for factors 1.257 times as large, within 1e-3 of the peak, and not for the factors
 themselves.
 
-**The nitrogen-vacancy centre of diamond**, 63 atoms, PBE, half an electron in each e orbital. The
+**The nitrogen-vacancy center of diamond**, 63 atoms, PBE, half an electron in each e orbital. The
 force constants, from 78 displacements, and the energies of nine structures on the path are
 separate computations: the quantum along the path is 78.38 meV from the first and 78.43 meV from the second
 with a polynomial of degree 4, the energy given to the phonons 0.1258 and 0.1256 eV. The factor

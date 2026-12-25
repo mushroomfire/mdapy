@@ -209,4 +209,4 @@ $$
 
 最后一项描述 $\mathbf m$ 的转动，在 $\mathbf m$ 方向不变的地方为零。那里的 ELF 等于沿这个方向的共线自旋的 ELF，所有自旋一起转动也不会改变它。$\tau_W$ 不会超过 $\tau$。只有一个旋量轨道时，$\tau - \tau_W$ 就是它的电流的能量。
 
-<!-- translated from f8150b9a103c -->
+<!-- translated from 5bb640d0d76b -->

@@ -4,7 +4,7 @@
 
 自旋为 1 或更大时，即使没有磁场，能级也会分裂。金刚石中带负电的氮-空位色心是三重态，分裂为 2.87 GHz。这种色心用作磁力计和量子比特，依靠的就是这个频率。
 
-未配对电子的磁偶极子相互作用，由此产生一部分分裂，`zero_field_splitting` 计算的就是这一部分。它使用自洽计算得到的占据轨道，返回自旋 Hamilton 量 $\mathbf S\cdot\mathbf D\cdot\mathbf S$ 中的张量 **D**、以 MHz 为单位的参数 D 和 E，以及主轴。它是 `ElectronicStructure` 的方法，这个对象由 [`electronic_structure(system, dft)`](electronic-structure.md) 返回。
+未配对电子的磁偶极子之间有相互作用，它引起的那部分分裂由 `zero_field_splitting` 计算。它使用自洽计算得到的占据轨道，返回自旋 Hamilton 量 $\mathbf S\cdot\mathbf D\cdot\mathbf S$ 中的张量 **D**、以 MHz 为单位的参数 D 和 E，以及主轴。它是 `ElectronicStructure` 的方法，这个对象由 [`electronic_structure(system, dft)`](electronic-structure.md) 返回。
 
 下面的例子计算氮-空位色心，即空位旁有一个氮原子，立方晶胞有 64 个位点。晶胞比中性时多一个电子，磁矩为 2 Bohr 磁子，因此是三重态：
 

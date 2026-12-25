@@ -147,7 +147,7 @@ state, and you can compare states at the same structure:
 ```python
 from mdapy.calculators import DFT
 
-# cell: a System of diamond with a nitrogen-vacancy centre and one electron more
+# cell: a System of diamond with a nitrogen-vacancy center and one electron more
 states = {}
 for name, moment in (("triplet", 2.0), ("singlet", 0.0)):
     dft = DFT(600.0, kpoints=(1, 1, 1), smearing="fixed", total_magnetization=moment)

@@ -164,7 +164,7 @@ $$
 计算器在自洽计算开始之前抛出 `InvalidParameter`，情况如下：
 
 - 使用了响应计算不支持的设置，错误信息会指出是哪一个：旋量（非共线的 `magmoms`、`spin_orbit`、`spin_spiral`）、r2SCAN、HSE06 和依赖电子温度的泛函、DFT+U（`hubbard`）、`constrain_moments`、`relax_moments`、`total_magnetization`、`excitation`、`charge`、`dipole_correction`，以及含多个进程的 `comm`；
-- 设置了 `magmoms` 却没有给出 `moment_radius`，或者球相交。
+- 设置了 `magmoms` 却没有给出 `moment_radius`，或者球相互接触或重叠。
 
 `hessian(supercell)` 在以下情况抛出 `InvalidParameter`：
 
@@ -174,4 +174,4 @@ $$
 
 自洽迭代或响应不收敛时，两者都抛出 `CalculationFailed`。设置 [`rescue=True`](scf.md#rescuing-a-field) 后，计算器会先尝试其他设置，但不使用补救方法 `"moments"`：固定磁矩的计算不会严格停在基态，而二阶导数需要基态。
 
-<!-- translated from b7014a8905ed -->
+<!-- translated from 657914816a73 -->

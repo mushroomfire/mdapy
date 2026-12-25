@@ -125,4 +125,4 @@ for name, moment in (("triplet", 2.0), ("singlet", 0.0)):
 
 如果磁矩大于电子数，或者使用 `smearing="fixed"` 时磁矩使某种自旋的电子数不是整数，也会抛出 `InvalidParameter`。
 
-<!-- translated from 307c69243a30 -->
+<!-- translated from 40cc04e94393 -->

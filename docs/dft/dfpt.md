@@ -189,7 +189,7 @@ given in brackets:
 | | 4 × 4 × 4 | 8 | 19 | — |
 | | 6 × 6 × 6 | 16 | 57 | — |
 | silicon, 218 eV, 4 × 4 × 4 | 2 × 2 × 2 | 3 | 0.7 | 0.6 (2 × 2 × 2) |
-| aluminium, 218 eV, 6 × 6 × 6, smearing | 2 × 2 × 2 | 3 | 1.0 | 0.3 (3 × 3 × 3) |
+| aluminum, 218 eV, 6 × 6 × 6, smearing | 2 × 2 × 2 | 3 | 1.0 | 0.3 (3 × 3 × 3) |
 | 3C-SiC, 327 eV, 4 × 4 × 4 | 2 × 2 × 2 | 3 | 0.9 | 1.2 (2 × 2 × 2) |
 
 The silicon at 450 eV is the example above (`tolerance=1e-9`). There the frequencies of

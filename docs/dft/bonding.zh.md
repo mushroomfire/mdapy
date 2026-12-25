@@ -123,4 +123,4 @@ $$
 !!! quote "请引用"
     COHP 请引用 [Dronskowski 与 Blöchl (1993)](../reference/references.md#dronskowski1993)；COOP 请引用 [Hughbanks 与 Hoffmann (1983)](../reference/references.md#hughbanks1983)；平面波的投影请引用 [Deringer 等 (2011)](../reference/references.md#deringer2011) 和 [Maintz 等 (2013)](../reference/references.md#maintz2013)。
 
-<!-- translated from 5bfc37e412ab -->
+<!-- translated from 365537043792 -->

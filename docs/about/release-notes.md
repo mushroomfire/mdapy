@@ -14,6 +14,11 @@
   of the atoms need where their sum alone is asked for, as in molecular dynamics at constant
   pressure, where a step takes a quarter less time: 190 ms in place of 258 ms for 256,000 atoms on a
   V100 (PCIe), and 66 ms in place of 88 ms on four. The virial is the same up to rounding.
+- Molecular dynamics on several GPUs keeps the neighbor list and the ghosts while the box
+  changes shape, as on one GPU, until a pair could be missed. Before, both were found again at
+  every step with a barostat or a `Deform`. At constant pressure on two and four V100 (PCIe) a
+  step of `MIRAP` of mirap's size XL takes 100 and 54 ms in place of 124 and 66 ms for 256,000
+  atoms, and one of `EAM` 9.4 and 5.8 ms in place of 29.6 and 18.2 ms for 2,048,000 atoms.
 - Fixed: **the sign of the dislocation of `insert_dislocation` for three of the six choices of
   axes.** With (`line`, `normal`) = (x, y), (y, z) or (z, x) the Burgers vector along +`line`
   was the opposite of `burgers`. It is now `burgers` for every choice, as documented. The

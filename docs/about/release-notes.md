@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Fixed: `DFT` with a smearing could take too few bands for a ferromagnet, without a warning.
+  The default, 1.2 N/2 for N electrons, does not know the moment: for iron with 16 electrons it
+  is 9.6 bands an atom in cells of three atoms or more, while a k-point where the d bands of one
+  spin and an s band all lie below the Fermi level fills 10. Close-packed stacks of four and six
+  atoms at 2.7 μB an atom came out 4 and 10 meV an atom too high and their stress 0.7 and 1.4 GPa
+  off, four atoms of bcc iron at 3.6 μB in another state. The first count now follows the first
+  `magmoms` too, and more bands are added where electrons belong above them
+  (`last["electrons_above"]`), as with a wide smearing; with `bands` given, and with HSE06, a
+  warning says when they may be too few.
 - The [elements have colors of MDAPY's own](../analysis/visualization/colors.md#the-colors-of-elements)
   in pictures and in `element_colors`, in place of those of OVITO and Jmol: quieter, as the colors
   of the structures, with the usual hue where an element has one, and the elements that

@@ -1954,6 +1954,7 @@ NB_MODULE(_dft, m) {
             out["iterations"] = r.iterations;
             out["top_occupation"] = r.top_occupation;
             out["window_repairs"] = r.window_repairs;
+            out["electrons_above"] = r.electrons_above;
             if (in.held_exchange.any()) out["held_rounds"] = r.held_rounds;
             out["energy"] = r.energy;
             out["band"] = r.band;

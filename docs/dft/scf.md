@@ -22,7 +22,7 @@ For a set of labels, `rescue=True` tries the usual changes by itself:
 | more absolute magnetization than there are electrons | the steps ran away: a smaller `mixing`, 0.2 or 0.3 |
 | a magnet that loses its moments (`last["moments_lost"]`) or ends in another state | first moments of the expected signs and sizes, `magmoms`: see [Magnetic states](magnetism.md) |
 | a metal with `smearing="fixed"` | a smearing, such as `"marzari-vanderbilt"`, with `sigma` |
-| `last["top_occupation"]` above about 1e-3 | more `bands` |
+| a warning that the bands are too few, with `bands` given or HSE06 (`last["electrons_above"]`) | more `bands` |
 | the steps of a relaxation or of molecular dynamics each start far away | `restart=True` or `"second_order"` |
 
 ## Examples

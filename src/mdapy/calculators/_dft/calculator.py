@@ -143,8 +143,8 @@ _HYBRID_HINT = (
     "where it is under the noise of the energy (5e-8 eV, or 2e-9 hartree, for an ion "
     "in vacuum), which cannot be reached"
 )
-# with an electron temperature: the largest occupation left in the highest
-# band (a heat capacity within 0.3 % of that of all the bands, the chemical
+# the largest occupation left in the highest band (with an electron temperature
+# a heat capacity within 0.3 % of that of all the bands, the chemical
 # potential within 0.5 meV, for free electrons up to 10 eV), the fields with
 # more bands at most, and k_B T in eV above which it warns and is refused
 _TOP_OCCUPATION = 1e-5
@@ -158,6 +158,13 @@ _HOT_TOP_OCCUPATION = 1e-4
 # the overlap of two cores, 1 - d / (r_i + r_j), above which it warns
 _CORE_OVERLAP = 0.35
 _HOT_TRIES = 6
+# more bands are taken where the electrons that belong above them, which lower the
+# free energy by sigma each or some times that, are worth more than this, eV an atom; those of
+# an atom above which the state may be another; and the occupation of the highest
+# band that stands for both where the bands above are not looked for
+_BANDS_ENERGY = 1e-6
+_OTHER_STATE = 1e-3
+_FEW_BANDS_WARN = 1e-3
 _HOT_WARN = 5.0
 _HOT_MOST = 30.0
 # the step in ln(encut) of the central difference for the Pulay stress: at half
@@ -227,6 +234,19 @@ def _possible(r, moments, electrons: float) -> bool:
     )
 
 
+def _too_few(r, sigma: float, atoms: int) -> tuple[bool, bool]:
+    """Whether more bands would change the energy of the field r of a smearing
+    of sigma eV, and whether by so many electrons that its state may be
+    another: by the electrons that the bands above its highest would hold, or,
+    where they were not looked for, by those in its highest. Of a field that
+    did not converge only so many are a reason for more bands."""
+    above = float(r["electrons_above"])
+    if math.isnan(above):
+        return r["converged"] and float(r["top_occupation"]) > _FEW_BANDS_WARN, False
+    other = above > _OTHER_STATE * atoms
+    return other or (r["converged"] and above * sigma > _BANDS_ENERGY * atoms), other
+
+
 def _relaxes(r, options) -> bool:
     """Whether the moments of the field r may be relaxed: those of collinear
     spins, some not zero, that nothing else holds."""
@@ -252,16 +272,12 @@ def _electrons(pseudos, kinds, charge: float) -> float:
     return electrons
 
 
-def _hot_bands(
-    electrons: float, volume: float, kt: float, left: float | None = None
-) -> int:
-    """The first count of bands, each of two electrons, for electrons at k_B T
-    = kt eV in a cell of volume Å³: the states of free electrons from the
-    bottom of a band that the electrons fill to where the occupation is
-    left, by default _TOP_OCCUPATION, and two."""
+def _hot_bands(electrons: float, volume: float, reach: float) -> int:
+    """The first count of bands, each of two electrons, for hot electrons in a
+    cell of volume Å³: the states of free electrons from the bottom of a band
+    that the electrons fill to reach eV above them, and two."""
     states = _FREE_STATES * volume
     depth = (0.5 * electrons / states) ** (2.0 / 3.0)
-    reach = kt * math.log(1.0 / (left or _TOP_OCCUPATION))
     return math.ceil(states * (depth + reach) ** 1.5) + 2
 
 
@@ -296,21 +312,16 @@ def _more_hot_bands(
     eigenvalues: np.ndarray,
     fermi: float,
     volume: float,
-    kt: float,
-    left: float | None = None,
+    reach: float,
 ) -> int:
-    """More bands than those of a field that left more than left (by default
-    _TOP_OCCUPATION) in its highest: eigenvalues (..., bands) and the Fermi level in eV, the
-    volume in Å³. The states of free electrons between the lowest energy of
-    the highest band and where the occupation is left, were all
-    the bands of the field free, which counts them from above, a tenth more;
-    at least a twentieth of the bands, and two."""
+    """More bands than those of a field with too much in its highest:
+    eigenvalues (..., bands) and the Fermi level in eV, the volume in Å³. The
+    states of free electrons between the lowest energy of the highest band and
+    reach eV above the Fermi level, were all the bands of the field free, which
+    counts them from above, a tenth more; at least a twentieth of the bands,
+    and two."""
     states = _FREE_STATES * volume
-    missing = (
-        fermi
-        + kt * math.log(1.0 / (left or _TOP_OCCUPATION))
-        - float(np.min(eigenvalues[..., -1]))
-    )
+    missing = fermi + reach - float(np.min(eigenvalues[..., -1]))
     depth = (bands / states) ** (2.0 / 3.0)
     more = states * ((depth + max(missing, 0.0)) ** 1.5 - depth**1.5)
     return bands + max(math.ceil(1.1 * more), math.ceil(0.05 * bands), 2)
@@ -526,8 +537,11 @@ class DFT(Calculator):
     bands : int32, optional
         Bands per k-point and spin. Default as Quantum ESPRESSO: four or 10 %
         more than the occupied ones for fixed occupations, else the larger
-        of 1.2 N/2 and N/2 + 4 for N electrons; with
-        ``electron_temperature`` those its occupations need.
+        of 1.2 N/2 and N/2 + 4 for N electrons, with first ``magmoms`` of
+        collinear spins at least the larger spin and 4, and more where
+        electrons belong above them (``last["electrons_above"]``), as with a
+        wide smearing (not with HSE06); with ``electron_temperature`` those
+        its occupations need.
     seed : int32, optional
         Seed of the random first bands. Default 0.
     gpu : int32, optional
@@ -723,7 +737,10 @@ class DFT(Calculator):
         are part of the energy and of ``entropy``), ``bands``
         (those solved at each k-point and spin),
         ``top_occupation`` (the largest occupation of the highest band, a
-        fraction of a full band: above about 1e-3 the bands are too few),
+        fraction of a full band),
+        ``electrons_above`` (the electrons of the cell that the next bands
+        above the highest would hold, NaN where they are not looked for: with
+        vectors of the moments, spin-orbit coupling, HSE06 and band groups),
         ``core_overlap`` (how deep the cores of the two closest atoms overlap,
         1 less their distance over the sum of the radii where the projectors of
         their pseudopotentials end; 0 where none do),
@@ -1809,11 +1826,21 @@ class DFT(Calculator):
         # with an electron temperature and no bands given: those the last
         # computation of as many atoms and electrons took, or a first count
         hot = self.electron_temperature is not None and self.bands is None
+        # at any smearing more than the default count, which does not know the
+        # moment, where the highest band holds electrons; HSE06 keeps its bands
+        grows = hot or (
+            self.bands is None and self.smearing != "fixed" and self.functional != "hse"
+        )
         spinors = self.spin_orbit or np.ndim(moments) == 2
-        corrected = hot_left = None
+        corrected, hot_left = None, _TOP_OCCUPATION
         if self.electron_temperature is not None:
             paw = any(pp.paw is not None for pp in pseudos)
             corrected, hot_left = self.__above_the_bands(spinors, paw)
+        # how far above the Fermi level, in eV, the occupation falls to that
+        reach = math.log(1.0 / hot_left)
+        reach = self.sigma * (
+            reach if self.smearing == "fermi-dirac" else math.sqrt(reach)
+        )
         volume = float(abs(np.linalg.det(cell)))
         # of a fixed total moment the bands hold the spin with more electrons:
         # as many as twice its electrons take without spin
@@ -1826,11 +1853,17 @@ class DFT(Calculator):
             count = self.__hot_bands.get((len(kinds), most))
             if count is None:
                 count = max(
-                    _hot_bands(most, volume, self.sigma, hot_left),
-                    math.ceil(0.6 * most),
-                    math.ceil(most / 2) + 4,
+                    _hot_bands(most, volume, reach),
+                    scf.bands_by_default(
+                        most,
+                        self.smearing,
+                        None if spinors or fixed_moment is not None else moments,
+                    ),
                 )
             # of spinors each holds one electron
+            options["bands"] = 2 * count if spinors else count
+        elif grows and (len(kinds), most) in self.__hot_bands:
+            count = self.__hot_bands[(len(kinds), most)]
             options["bands"] = 2 * count if spinors else count
         if self.dipole_correction is not None:
             start, width, gap = dipoles.region(
@@ -1945,50 +1978,74 @@ class DFT(Calculator):
                     cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **options,
                     on_step=on_step if writer.on else None,
                 )  # fmt: skip
-            rescued = None
-            # a field that goes on from a converged one, for a response, keeps to
-            # its state
-            if self.rescue and self.__continued is None and not (
-                r["converged"] and _possible(r, moments, electrons)
-            ):  # fmt: skip
-                r, rescued = self.__rescue(
-                    r, options, cell, fractional, kinds, pseudos, electrons, writer,
-                    on_step if writer.on else None,
-                )  # fmt: skip
-            tries = 1
-            while hot and r["converged"] and r["top_occupation"] > hot_left:
-                if tries == _HOT_TRIES:
-                    raise CalculationFailed(
-                        f"{options['bands']} bands still leave "
-                        f"{float(r['top_occupation']):.1e} of a full band in the highest "
-                        f"at an electron temperature of {self.electron_temperature:g} K"
-                    )
-                tries += 1
-                # of a fixed total moment the higher of the two levels
-                level = float(np.nanmax(r.get("spin_fermi_levels", r["fermi"])))
-                count = _more_hot_bands(
-                    count, np.asarray(r["eigenvalues"]) * HARTREE,
-                    level * HARTREE, volume, self.sigma, hot_left,
-                )  # fmt: skip
-                options["bands"] = 2 * count if spinors else count
-                writer.note(
-                    f"{float(r['top_occupation']):.1e} of a full band in the highest "
-                    f"band, {options['bands']} bands from here"
+            rescued, tries = None, 1
+            while True:
+                top = float(r["top_occupation"])
+                short, other = _too_few(r, self.sigma, len(kinds))
+                if hot and r["converged"]:
+                    short, other = top > hot_left, False
+                if grows and short and tries < _HOT_TRIES:
+                    # of a fixed total moment the higher of the two levels
+                    level = float(np.nanmax(r.get("spin_fermi_levels", r["fermi"])))
+                    count = int(r["bands"]) // (2 if spinors else 1)
+                    more = _more_hot_bands(
+                        count, np.asarray(r["eigenvalues"]) * HARTREE,
+                        level * HARTREE, volume, reach,
+                    )  # fmt: skip
+                    if not hot:
+                        # those above half the cutoff the plane waves no longer hold
+                        more = max(more, count + max(4, math.ceil(0.1 * count)))
+                        waves = _FREE_STATES * volume * self.encut**1.5
+                        more = min(more, int(0.5**1.5 * waves))
+                    if more > count:
+                        tries += 1
+                        count = more
+                        options["bands"] = 2 * count if spinors else count
+                        # from the density of the field with fewer where they
+                        # lacked only a tail; else as at first, from the first
+                        # moments, as it may be of another state
+                        afresh = not r["converged"] or (other and rescued is None)
+                        writer.note(
+                            f"{top:.1e} of a full band in the highest band, "
+                            f"{options['bands']} bands from here"
+                            + (", from the start again" if afresh else "")
+                        )
+                        if afresh:
+                            if self.restart:  # what the last field left is none
+                                self.__state = None
+                                options["state"] = self.__restart_state()
+                            start = {}
+                        else:
+                            start = dict(start_density=r["density"], start_becsum=r.get("becsum"),
+                                         first_tolerance=_STARTED_TOLERANCE)  # fmt: skip
+                        r = scf.run(
+                            cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE,
+                            **dict(options, **start), on_step=on_step if writer.on else None,
+                        )  # fmt: skip
+                        if rescued is not None and r["converged"]:
+                            # with its settings: now a free field, also where the
+                            # relaxation of the moments ended in a held one
+                            for kept in (rescued, rescued.get("relaxation")):
+                                if kept is not None:
+                                    kept["returned"] = "free"
+                        continue
+                # a field that goes on from a converged one, for a response,
+                # keeps to its state
+                if self.rescue and rescued is None and self.__continued is None and not (
+                    r["converged"] and _possible(r, moments, electrons)
+                ):  # fmt: skip
+                    r, rescued = self.__rescue(
+                        r, options, cell, fractional, kinds, pseudos, electrons, writer,
+                        on_step if writer.on else None,
+                    )  # fmt: skip
+                    continue
+                break
+            if hot and r["converged"] and top > hot_left:
+                raise CalculationFailed(
+                    f"{r['bands']} bands still leave {top:.1e} of a full band in the "
+                    f"highest at an electron temperature of {self.electron_temperature:g} K"
                 )
-                # from the density of the field with fewer
-                more = dict(options, start_density=r["density"], start_becsum=r.get("becsum"),
-                            first_tolerance=_STARTED_TOLERANCE)  # fmt: skip
-                r = scf.run(
-                    cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **more,
-                    on_step=on_step if writer.on else None,
-                )  # fmt: skip
-                if rescued is not None and r["converged"]:
-                    # with its settings, from its density: now a free field, also
-                    # where the relaxation of the moments ended in a held one
-                    for kept in (rescued, rescued.get("relaxation")):
-                        if kept is not None:
-                            kept["returned"] = "free"
-            if hot:
+            if hot or tries > 1:
                 self.__hot_bands[(len(kinds), most)] = count
                 if record:
                     record["arguments"]["bands"] = int(options["bands"])
@@ -2044,7 +2101,7 @@ class DFT(Calculator):
                     kinds,
                     pseudos,
                     moments,
-                    options["bands"] if hot else None,
+                    options["bands"] if grows else None,
                 )  # fmt: skip
             ) from error
         except ValueError as error:
@@ -2198,6 +2255,7 @@ class DFT(Calculator):
             "xc_entropy": float(r["xc_entropy"]) * HARTREE,
             "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
+            "electrons_above": float(r["electrons_above"]),
             "core_overlap": overlap,
             "net_force": r["net_force"] * HARTREE / BOHR,
             "kpoints": mesh,
@@ -2471,6 +2529,21 @@ class DFT(Calculator):
                     f"the {self.last['bands']} bands of an electron temperature of "
                     f"{self.electron_temperature:g} K reach above half of encut, where "
                     "the plane waves no longer hold them well: a higher encut does",
+                    stacklevel=2,
+                )
+        elif self.smearing != "fixed":
+            above = float(r["electrons_above"])
+            unknown = math.isnan(above)
+            if _too_few(r, self.sigma, len(kinds))[0 if unknown else 1]:
+                warnings.warn(
+                    f"the {self.last['bands']} bands are too few: "
+                    + (
+                        f"the highest holds {self.last['top_occupation']:.1e} of a full band"
+                        if unknown
+                        else f"{above:.2g} electrons belong above them"
+                    )
+                    + ", and the energy, the moment and the forces may be those of "
+                    "another state. Give more bands",
                     stacklevel=2,
                 )
         weak = [o for o in self.last.get("excitation", ()) if o["overlap"] < 0.5]
@@ -2806,14 +2879,18 @@ class DFT(Calculator):
         """What the bands of a configuration take on the GPU, and what the
         device holds besides, for the message of a run that ran out of its
         memory."""
+        from mdapy.calculators._dft import scf
+
         volume = abs(np.linalg.det(cell)) / BOHR**3
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         electrons = float(sum(pseudos[k].valence for k in kinds)) - self.charge
         electrons += abs(self.total_magnetization or 0.0)  # the spin with more
-        count = self.bands or max(
-            math.ceil(0.6 * electrons), math.ceil(electrons / 2) + 4
-        )
         spinors = np.ndim(moments) == 2 or self.spin_orbit
+        count = self.bands or scf.bands_by_default(
+            electrons,
+            self.smearing,
+            None if spinors or self.total_magnetization is not None else moments,
+        )
         spins = 1 if moments is None or spinors else 2
         columns = 2 * count if spinors else count
         if (
@@ -4041,7 +4118,7 @@ class DFT(Calculator):
                     ground["cell"], ground["positions"], ground["kinds"], files, self.encut / HARTREE,
                     density_cutoff=ground["density_cutoff"], kgrid=tuple(int(c) for c in counts),
                     smearing=self.smearing, sigma=self.sigma / HARTREE,
-                    bands=None if self.bands is None else 2 * self.bands,
+                    bands=2 * ground["bands"],
                     grid=ground["grid"], smooth_grid=ground["smooth_grid"], max_iterations=1,
                     davidson_iterations=300, seed=self.seed, functional=self.functional,
                     magmoms=np.outer(moments, u), spin_orbit=True, stress=False,

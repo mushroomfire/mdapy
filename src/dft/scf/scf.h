@@ -425,6 +425,10 @@ struct ScfResult {
     // ones of some k-points, summed over them (the check of the window)
     double top_occupation = 0.0;
     int window_repairs = 0;
+    // the electrons of the cell that the bands above the highest, solved in that
+    // check, would hold at the Fermi level: those that too few bands push below
+    // (NaN where they were not solved)
+    double electrons_above = std::numeric_limits<double>::quiet_NaN();
     // of an excited state, the band of each of its orbitals at the last step
     // and its weight in the subspace followed (assign_followed)
     std::vector<int> followed_bands;

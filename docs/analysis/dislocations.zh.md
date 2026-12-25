@@ -361,4 +361,4 @@ $$
 - OVITO [Dislocation analysis (DXA)](https://docs.ovito.org/reference/pipelines/modifiers/dislocation_analysis.html)，同一方法，亦为参照。
 - 构建位错见[位错](../structures/build/dislocations.md)，缺陷原子见[共近邻分析](cna.md)和[面缺陷](planar-faults.md)，另见[表面网格](surface-mesh.md)。
 
-<!-- translated from e5e77372eb7e -->
+<!-- translated from 54be00f3e5c3 -->

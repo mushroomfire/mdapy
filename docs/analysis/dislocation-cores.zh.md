@@ -187,7 +187,7 @@ $$
 
 `burgers` 绕 +`line` 逆时针取此积分，每个点处的 $H$ 由最近的原子及其导数给出，并对沿位错线的八个高度取平均。用表中的近邻（六方金刚石不含最后一层）时，在所有近邻都匹配之处，$\tfrac12(I - H^T H)$ 即[弹性应变](elastic-strain.md)，两者之差为应变平方量级。
 
-**错排量。** 滑移面上方原子面各原子行的平均位移减去下方原子面的，每一面在其原子行之间线性插值，再减去第一行处的整数个 Burgers 矢量。宽度从两端计起：有限晶体在两端尾部缺掉的部分由两端分担。
+**错排量。** 滑移面上方原子面各原子行的平均位移减去下方原子面的，每一面在其原子行之间线性插值，再减去第一行处的整数个 Burgers 矢量。宽度从两端计起：Burgers 矢量落在有限晶体之外的尾部的部分，由两端平分。
 
 ## 另见 { #see-also }
 
@@ -199,4 +199,4 @@ $$
 !!! quote "请引用"
     微分位移引 [Vitek, Perrin and Bowen (1970)](../reference/references.md#vitek1970)，原子的 Nye 张量引 [Hartley and Mishin (2005)](../reference/references.md#hartley2005)。
 
-<!-- translated from c9e88c156f95 -->
+<!-- translated from 45ef70fbc0f1 -->

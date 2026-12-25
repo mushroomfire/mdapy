@@ -133,4 +133,4 @@ X 射线每种元素做一次变换，不依赖于 q 的权重对整个体系只
 !!! quote "请引用"
     X 射线引 [Waasmaier and Kirfel (1995)](../reference/references.md#waasmaier1995)，中子引 [Rauch and Waschkowski (2003)](../reference/references.md#rauch2003)，并引所用的反常散射项表格（如 [Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993)），非均匀变换引 [Barnett, Magland and af Klinteberg (2019)](../reference/references.md#barnett2019)。
 
-<!-- translated from 5c10cbbbea6f -->
+<!-- translated from 5b871fc2bb4b -->

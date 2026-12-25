@@ -53,9 +53,9 @@ atoms of the faults and the cores, which are not fcc, have none (white).*
 | `c` | float64 | a √(8/3) | Å | the lattice constant c of the unstrained hexagonal cell; only for hcp and hexagonal diamond |
 
 `compute(system, *, progress=None, cancel=None)` finds the atoms of the
-crystal as the [dislocation analysis](dislocations.md) does, with the
-stacking faults of fcc and hcp in each other's structure and those of the
-two diamonds in each other's, and their neighbors: the 12 nearest of fcc
+crystal as the [dislocation analysis](dislocations.md) does, those of its
+stacking faults included, which have the structure of hcp in an fcc crystal
+and of fcc in an hcp one, and likewise for the two diamonds, and their neighbors: the 12 nearest of fcc
 and hcp, the 14 nearest of bcc, and of the diamonds the 4 nearest and
 their 3 nearest each.
 

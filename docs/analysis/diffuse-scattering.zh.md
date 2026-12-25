@@ -249,11 +249,11 @@ $$
 \phi(z) = e^{\beta \left(\sqrt{1 - z^2} - 1\right)}, \qquad |z| \le 1,
 $$
 
-沿每个轴覆盖 $w = \max\big(2, \lceil \log_{10}(10 / \text{tolerance}) \rceil\big)$ 个点，$z$ 为距离除以这些点数的一半，$\beta = 2.30\, w$（w = 2、3、4 时分别为 2.20、2.26 和 2.38）。网格由 `numpy.fft` 做傅里叶变换，每个模式再沿每个轴除以核函数的变换（由 Gauss–Legendre 求积给出）。这样得到的振幅与精确求和之差约在 `tolerance` 以内（相对于最大值）。沿某轴超过 191 个点的立方体分块计算，每块沿每个轴至多 191 个点，各自围绕其中点做变换，使每块的网格至多占 0.9 GB。两种变换求的都是 $e^{-i\mathbf q\cdot\mathbf r_j}$ 的和；对取共轭的权重求这种和，得到的是定义中各求和的共轭。扩散步骤沿 x 方向按网格分片并行，每隔一片的分片同时进行，每片内原子顺序固定，因此任意线程数下结果相同。
+沿每个轴覆盖 $w = \max\big(2, \lceil \log_{10}(10 / \text{tolerance}) \rceil\big)$ 个点，$z$ 为距离除以这些点数的一半，$\beta = 2.30\, w$（w = 2、3、4 时分别为 2.20、2.26 和 2.38）。网格由 `numpy.fft` 做傅里叶变换，每个模式再沿每个轴除以核函数的变换（由 Gauss–Legendre 求积给出）。这样得到的振幅与精确求和之差约在 `tolerance` 以内（相对于最大值）。沿某轴超过 191 个点的立方体分块计算，每块沿每个轴至多 191 个点，各自围绕其中点做变换，使每块的网格至多占 0.9 GB。两种变换求的都是 $e^{-i\mathbf q\cdot\mathbf r_j}$ 的和，而定义中是 $e^{i\mathbf q\cdot\mathbf r_j}$；权重取共轭后，得到的是定义中各求和的共轭，其模的平方相同。把原子铺到网格上的步骤沿 x 方向按网格分片并行，先同时处理相间的各片，再处理其余各片，每片内原子顺序固定，因此任意线程数下结果相同。
 
 X 射线按每个 $|\mathbf q|$ 处的形状因子给每种元素加权，因此其求和是每种元素一次变换，与 `partials` 相同；不依赖于 q 的权重（中子的或给定的）对整个体系只需一次变换。对四种元素的 980 万个原子，取 H 周围半宽 0.5 r.l.u.、171³ 个点的立方体并做立方对称化，在 10 个线程上：原子在格点上时 1.4 s，位置偏移时 3.4 s（三次变换），位置偏移的 X 射线 14 s，内存至多 3.3 GB。
 
 !!! quote "请引用"
     非均匀变换引 [Barnett, Magland and af Klinteberg (2019)](../reference/references.md#barnett2019)，权重引 [Waasmaier and Kirfel (1995)](../reference/references.md#waasmaier1995) 或 [Rauch and Waschkowski (2003)](../reference/references.md#rauch2003)，并引所用的反常散射项表格，如 [Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993)。
 
-<!-- translated from de1e92cf2013 -->
+<!-- translated from 273779507918 -->

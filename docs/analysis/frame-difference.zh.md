@@ -55,7 +55,7 @@ write_png(
 |---|---|---|
 | `column` | str | 数值列、某个分量（如 `"velocities.z"`），或对各列的表达式 |
 
-`compute(system, reference)` 接收待比较的帧和参考帧。两者都有 `id` 列时按该列匹配原子，否则按相同顺序取用。位置的变化按给定值计算，不处理周期边界的跨越；[原子位移](displacement.md)会处理。
+`compute(system, reference)` 接收待比较的帧和参考帧。两者都有 `id` 列时按该列匹配原子，否则按相同顺序取用。位置按给定值直接相减，因此跨过周期边界的原子会相差整个盒子；[原子位移](displacement.md)会考虑这种跨越。
 
 ## 结果 { #results }
 
@@ -77,4 +77,4 @@ write_png(
 - [冻结值](freeze.md)：参考帧本身的值。
 - OVITO [Difference between frames](https://docs.ovito.org/reference/pipelines/modifiers/difference_between_frames.html)。
 
-<!-- translated from 2401bcede4de -->
+<!-- translated from baa818d88f21 -->

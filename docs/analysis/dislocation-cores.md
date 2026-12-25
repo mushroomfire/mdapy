@@ -112,7 +112,7 @@ partial, and stays near a half along the stacking fault.*
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `perfect` | `System` | | | the perfect crystal, turned as the crystal of the systems and of its lattice constant; a unit cell is enough, and its atoms need not match those of the systems |
-| `cutoff` | float64 | | Å | the neighbors that are matched to it, between two of its shells |
+| `cutoff` | float64 | | Å | the neighbors matched to those of the perfect crystal: a distance between two of its shells |
 
 | Crystal | `cutoff` | Neighbors |
 |---|---|---|
@@ -234,8 +234,8 @@ table (without the last of hexagonal diamond) $\tfrac12(I - H^T H)$ is the
 
 **Disregistry.** The mean displacements of the rows of atoms of the plane above the glide plane
 less those of the plane below, each taken linear between its rows, less the whole Burgers
-vectors at the first row. The width counts from the ends: what the finite crystal leaves out of
-the tails is shared by both.
+vectors at the first row. The width counts from the ends: the part of the Burgers
+vector that lies in the tails beyond the finite crystal is divided equally between them.
 
 ## See also
 

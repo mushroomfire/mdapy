@@ -43,7 +43,7 @@ render(dipole, "images/elastic-strain.png", color=strain.volumetric, colormap="c
 | `a` | float64 | | Å | 未应变晶体的晶格常数：立方晶胞的常数，或六方晶胞的 a |
 | `c` | float64 | a √(8/3) | Å | 未应变六方晶胞的晶格常数 c；仅用于 hcp 和六方金刚石 |
 
-`compute(system, *, progress=None, cancel=None)` 按[位错分析](dislocations.md)的方式找出晶体原子（其中 fcc 和 hcp 的层错记为对方的结构，两种金刚石的层错亦然）及其近邻：fcc 和 hcp 取 12 个最近邻，bcc 取 14 个最近邻，两种金刚石取 4 个最近邻以及它们各自的 3 个最近邻。
+`compute(system, *, progress=None, cancel=None)` 按[位错分析](dislocations.md)的方式找出晶体原子（包括层错中的原子：它们在 fcc 晶体中具有 hcp 结构，在 hcp 晶体中具有 fcc 结构，两种金刚石同理）及其近邻：fcc 和 hcp 取 12 个最近邻，bcc 取 14 个最近邻，两种金刚石取 4 个最近邻以及它们各自的 3 个最近邻。
 
 ## 结果 { #results }
 
@@ -82,4 +82,4 @@ $$
 !!! quote "请引用"
     [Stukowski and Arsenlis (2012)](../reference/references.md#stukowski2012elastic)。
 
-<!-- translated from b461c6d3bb51 -->
+<!-- translated from b861d5603f48 -->

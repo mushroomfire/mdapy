@@ -49,7 +49,7 @@ with plot.style():
 
 ![液态 Cu–Zr 的总结构因子和对分布函数](images/total-scattering.png)
 
-*2000 K 的液态 Cu–Zr，十帧平均；在 1 1/Å 以下，Debye 方法所及的距离不超过盒子的一半。中子看铜和锆大致相同（7.72 和 7.16 fm）；X 射线看锆（40 个电子）比铜（29 个电子）强，因此距离更长的 Zr–Zr 对权重更大，G(r) 的第一峰向外移，从 2.78 到 2.93 Å。*
+*2000 K 的液态 Cu–Zr，十帧平均。S(q) 从 1 1/Å 画起：Debye 方法只计入相距不超过半个盒子的原子对，更小的 q 处结果因此不可靠。中子看铜和锆大致相同（7.72 和 7.16 fm）；X 射线看锆（40 个电子）比铜（29 个电子）强，因此距离更长的 Zr–Zr 对权重更大，G(r) 的第一峰向外移，从 2.78 到 2.93 Å。*
 
 `result.partial` 给出每对元素在 S(q) − 1 中的份额：在其峰处 Zr–Zr 对 X 射线达 0.65、对中子达 0.46，Cu–Cu 为 0.37 和 0.54。对重水或任意同位素，给出其散射长度 `weights={"H": 6.6681}`；[`mdapy.elements`](../reference/api/utilities.md) 提供形状因子 `xray_form_factors(elements, q)` 以及元素及其同位素的散射长度 `neutron_scattering_lengths(elements, mass_numbers)`。
 
@@ -118,4 +118,4 @@ $$
 !!! quote "请引用"
     [Faber and Ziman (1965)](../reference/references.md#faber1965)，权重另引 [Waasmaier and Kirfel (1995)](../reference/references.md#waasmaier1995) 或 [Rauch and Waschkowski (2003)](../reference/references.md#rauch2003)。
 
-<!-- translated from 5a492283e7dd -->
+<!-- translated from 9aa68545c412 -->

@@ -22,7 +22,7 @@ result.equivalent  # the Au corner on its own, the three Cu face centers togethe
 
 The rotations of the operations, without their translations, form the point group of
 the crystal: the rotations about axes, mirrors, the inversion and their products that
-leave the directions of the crystal as they were. A rotation of order $n$ turns by
+turn the crystal into one that looks the same in every direction. A rotation of order $n$ turns by
 $360°/n$, and its trace is $1 + 2\cos(360°/n)$; a mirror has the determinant $-1$ and
 the trace 1. Each axis and the normal of each mirror is the eigenvector of the
 eigenvalue 1 or $-1$:

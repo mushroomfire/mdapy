@@ -410,9 +410,11 @@ amplitudes are then within about `tolerance` of the sums, relative to the
 largest. A cube of more than 191 points along an axis is computed in tiles
 of at most 191 points along each, each tile its own transform around its
 middle, so that the grid of a tile takes at most 0.9 GB. Both transforms sum
-$e^{-i\mathbf q\cdot\mathbf r_j}$, the conjugate of the sums of the
-definition, which they are of the weights' conjugates. The spreading runs in parallel over slabs of the grid along x, those
-two apart at once, each its atoms in a fixed order, so that the result is the
+$e^{-i\mathbf q\cdot\mathbf r_j}$ where the definition has
+$e^{i\mathbf q\cdot\mathbf r_j}$; with the conjugates of the weights they give
+the conjugates of the sums of the definition, whose squares are the same. The
+spreading runs in parallel over slabs of the grid along x, first every other
+slab and then those between, each its atoms in a fixed order, so that the result is the
 same for any number of threads.
 
 X-rays weigh each element by its form factor at each $|\mathbf q|$, so their

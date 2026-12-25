@@ -667,9 +667,19 @@ def test_within_and_sorted():
     near = NeighborList.build(system, num_neighbors=6)
     np.testing.assert_array_equal(near.sorted().j, near.j)  # nearest first already
     assert near.sorted().num_neighbors == 6
-    inner = near.within(2.0)
-    assert inner.num_neighbors is None and (inner.distances < 2.0).all()
-    assert len(inner) == (near.distances < 2.0).sum()
+    # up to the smallest distance to a sixth neighbor it holds every pair
+    whole = near.distances[near.offsets[1:] - 1].min()
+    inner = near.within(whole)
+    assert inner.num_neighbors is None and len(inner)
+    assert as_dict(inner) == as_dict(NeighborList.build(system, whole))
+    beyond = np.nextafter(whole, np.inf)
+    # further out pairs are missing
+    assert (near.distances < near.cutoff).sum() < len(
+        NeighborList.build(system, near.cutoff)
+    )
+    for bad in (beyond, near.cutoff):
+        with pytest.raises(InvalidParameter, match="6 nearest neighbors holds every"):
+            near.within(bad)
     # atoms without pairs
     lone = mdapy.System(
         [[0.0, 0, 0], [1.0, 0, 0], [9.0, 9, 9]], mdapy.Box(20.0, pbc=False)

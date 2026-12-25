@@ -34,6 +34,8 @@ dislocation cores and time correlations. The documentation is now also in
 - Molecular dynamics on several GPUs in a slanted or hexagonal box, above all with atoms held
   in place on a face of the box.
 - `Langevin` with `keep_momentum=True` for atoms of unequal masses, in small cells.
+- Analyses within a cutoff, such as `CoordinationNumber`, of a list that
+  `NeighborList.within` made from a list of nearest neighbors.
 
 ### Machine-learning potentials
 
@@ -557,6 +559,11 @@ dislocation cores and time correlations. The documentation is now also in
   one, was pure green and is now a deep teal. `elements=` still sets others.
 - `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
   `minimize` leaves them, to the atoms of the grains.
+- Fixed: `NeighborList.within` of a list of nearest neighbors returned a list with pairs
+  missing where an atom has more neighbors within the cutoff than the list holds, and the
+  analyses took it for a complete one. It now raises `InvalidParameter` beyond the smallest
+  distance of an atom to its last neighbor, up to which the list is complete. Lists built with
+  a cutoff were and are right.
 
 ## 2.4.0a2
 

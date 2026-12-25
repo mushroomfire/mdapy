@@ -33,7 +33,7 @@ last.info["converged"]  # 电子自洽循环是否达到 EDIFF
 
 ## 错误 { #errors }
 
-以下情况在出错行引发 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)：第一步之前没有 ions per type 行、该行无法读取、POTCAR 行与 ions per type 不匹配、未知元素、某步缺少晶格矢量、原子位置和力或自由能，以及某行的数字少于应有的个数。
+以下情况在出错行引发 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)：第一步之前没有 ions per type 行、该行无法读取、POTCAR 行与 ions per type 不匹配、未知元素、某步缺少晶格矢量、原子位置与力，或自由能，以及某行的数字少于应有的个数。
 
 ## 另见 { #see-also }
 

@@ -4,7 +4,7 @@ MDAPY 与 LAMMPS 运行同样的等能分子动力学，用 MPI 划分到 4 至 
 
 ## 结果 { #results }
 
-Aalto 大学 Triton 集群的一个节点，两颗 Intel Xeon Gold 6230，40 核，OpenMPI 4.1.6 和 GCC 12.3.0，进程由 `srun --mpi=pmix` 启动，日期 2026 年 12 月 24 日。开发中的 MDAPY 2.4，用 `pip install .` 构建，skin 为 1 Å；带 MPI 和 MANYBODY 包的 LAMMPS stable_30Sep2026，`newton on`，分别用同样的 1 Å skin 和默认的 2 Å 运行一次。每个时间是三次运行中最好的一次，在同一节点上对所有行分三轮测得。
+Aalto 大学 Triton 集群的一个节点，两颗 Intel Xeon Gold 6230，40 核，OpenMPI 4.1.6 和 GCC 12.3.0，进程由 `srun --mpi=pmix` 启动，测于 2026 年 12 月 24 日。开发中的 MDAPY 2.4，用 `pip install .` 构建，skin 为 1 Å；带 MPI 和 MANYBODY 包的 LAMMPS stable_30Sep2026，`newton on`，分别用同样的 1 Å skin 和默认的 2 Å 运行一次。每个时间是三次运行中最好的一次，在同一节点上对所有行分三轮测得。
 
 这些时间只包括时间步本身。两个程序在第一步之前都要做准备：MDAPY 计算力，LAMMPS 建立近邻列表并计算力；零步的运行单独计时并扣除，占 MDAPY 100 步的 1 到 2 %、LAMMPS 的 2 到 6 %。下面的比值取 LAMMPS 两个时间中较快者。
 
@@ -21,7 +21,7 @@ Aalto 大学 Triton 集群的一个节点，两颗 Intel Xeon Gold 6230，40 核
 - 在两颗 Xeon Gold 6248 的节点上（两个程序在不同节点上，且 MDAPY 的准备时间保留在其时间中），比值为：EAM 1.13 到 1.30，Morse 1.15 到 1.31，ADP 1.13 到 1.23，Tersoff 1.02 到 1.11，Stillinger–Weber 0.99 到 1.12，Lennard-Jones 0.77 到 1.10，每种的最低值都出现在 40 个进程上。
 - Lennard-Jones 在 LAMMPS 中从较小的 skin 获益最大；ADP 在 LAMMPS 中用 2 Å 更快。
 - 本页的早期版本显示 MDAPY 为 LAMMPS 速度的 0.66 到 1.12 倍，那是在其对势、EAM 和 ADP 加速之前：见[版本说明](../about/release-notes.md)。
-- 每个单线程进程对每对原子和每个三体项只计算一次，与 LAMMPS 的 `newton on` 相同，跨越其子区域边界面的原子对与相邻进程各分一半。
+- 每个单线程进程对每对原子和每个三体项只计算一次，与 LAMMPS 的 `newton on` 相同，跨越其区块边界面的原子对与相邻进程各分一半。
 
 ### 时间 { #times }
 

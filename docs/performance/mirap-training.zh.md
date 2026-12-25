@@ -4,10 +4,10 @@
 
 | 案例 | 构型数 | 原子数 | 元素数 | 每步 | 模型 |
 |---|---:|---:|---:|---|---|
-| UNEP-v1 | 105 464 | 6 886 241 | 16 | 128 个构型 | 不带 experts |
-| MatPES | 386 544 | 3 049 029 | 89 | 约 30 000 个原子 | 带 8 个 experts |
+| UNEP-v1 | 105 464 | 6 886 241 | 16 | 128 个构型 | 不含专家 |
+| MatPES | 386 544 | 3 049 029 | 89 | 约 30 000 个原子 | 含 8 个专家 |
 
-UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练集，包含金属及其合金；MatPES 是 [Kaplan et al. (2025)](../reference/references.md#kaplan2025) 中保留用于训练的 PBE 结构，覆盖整个周期表。十分之一的构型留出；截断半径为 6 Å 和 5 Å，其他设置是两个程序起步时的默认设置。
+UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练集，包含金属及其合金；MatPES 是 [Kaplan et al. (2025)](../reference/references.md#kaplan2025) 中保留用于训练的 PBE 结构，覆盖整个周期表。十分之一的构型留出；截断半径为 6 Å 和 5 Å，其他设置取两个程序共同的默认值。
 
 ## 结果 { #results }
 
@@ -18,7 +18,7 @@ UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练�
 
 一个 epoch 的时间（秒）：每个训练构型过一遍，并计算全部构型的误差；以及程序数组在 GPU 上占用的最大内存。
 
-| 案例 | 规模 | mirap (s) | MDAPY (s) | 比值 | mirap (GiB) | MDAPY (GiB) |
+| 案例 | 档 | mirap (s) | MDAPY (s) | 比值 | mirap (GiB) | MDAPY (GiB) |
 |---|---|---:|---:|---:|---:|---:|
 | UNEP-v1 | S | 15.4 | 10.0 | 1.54 | 0.95 | 0.31 |
 | UNEP-v1 | M | 32.1 | 17.3 | 1.86 | 1.80 | 0.68 |
@@ -34,7 +34,7 @@ UNEP-v1 是 [Song et al. (2024)](../reference/references.md#song2024) 的训练�
 ## 测量方法 { #how-it-was-measured }
 
 - 每个训练运行五个 epoch。时间取各程序写在其 `loss.out` 中的值，即第一个 epoch（mirap 在其中编译）之后各 epoch 的中位数。
-- 两个程序中每个 epoch 后的检查点都不计入该时间，第一个 epoch 之前读取构型和最后一个 epoch 之后最终模型的误差计算也不计入。
+- 两个程序中每个 epoch 后写检查点的时间都不计入该时间，第一个 epoch 之前读取构型和最后一个 epoch 之后最终模型的误差计算也不计入。
 
 ## 运行 { #running-it }
 

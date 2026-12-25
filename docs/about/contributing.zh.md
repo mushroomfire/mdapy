@@ -99,7 +99,7 @@ docstring 用 numpy 风格，只描述输入和输出：每个参数和返回值
 
 ## 开发环境 { #development-setup }
 
-| extra | 安装内容 | 用途 |
+| 可选依赖 | 安装内容 | 用途 |
 |---|---|---|
 | `dev` | pytest、pytest-cov、pytest-xdist、coverage、ruff、ASE | 运行测试和 linter |
 | `docs` | MkDocs Material、mkdocstrings | 构建本站点 |
@@ -122,7 +122,7 @@ mkdocs serve                # 预览文档
     - 用纯 NumPy 写的暴力参考实现，用于小体系；
     - 力和维里的有限差分；
     - 文件格式的往返读写和手写示例。
-- 当 LAMMPS、OVITO、freud 或 atomsk 实现了同样的方法时，测试现场运行它们在参考版本（LAMMPS stable_30Sep2026、OVITO 3.18.0、freud 3.6.1 和 atomsk Beta 0.13.1）下比较；freud 用单精度计算，因此其数值约在 1e-6 内一致。未安装时这些测试跳过。结果从不与其他软件的存储快照比较。
+- 当 LAMMPS、OVITO、freud 或 atomsk 实现了同样的方法时，测试就与之比较，比较时现场运行它们的参考版本：LAMMPS stable_30Sep2026、OVITO 3.18.0、freud 3.6.1 和 atomsk Beta 0.13.1；freud 用单精度计算，因此其数值约在 1e-6 内一致。未安装时这些测试跳过。结果从不与其他软件的存储快照比较。
 - 并行代码要测试在不同线程数下结果相同。
 - 错误路径要测试：非法输入引发文档所述的异常。
 - 比较要写明容差及理由，失败信息要显示偏差大小。
@@ -139,13 +139,13 @@ pytest --cov --cov-report=term
 
 环境变量 `MDAPY_SOFTWARE_GPU` 允许 GPU 上的图片使用在 CPU 上运行的驱动，平时从不如此。CI 在 Linux 和 Windows 上没有 GPU，因此在那里再以这种方式运行一次图片测试，检验 Vulkan 和 Direct3D 12 的代码和着色器。真实 GPU 仍是检验其驱动和光线追踪单元的唯一方式。
 
-CI 在依赖版本的两端测试 MDAPY 所需的包：一个作业用 Python 3.11 和 `pyproject.toml` 接受的最低版本，其余用最新版本。NumPy 和 polars 是 MDAPY 的根基：每周测试还会用它们的最新版本以及即将发布的版本（NumPy 的每夜 wheel 和 polars 的预发布版）运行，使它们改动导致 MDAPY 出错或发出警告时，能在到达用户之前暴露出来。`pyproject.toml` 中新的下限即最低版本作业安装的版本。
+CI 在依赖版本的两端测试 MDAPY 所需的包：一个作业用 Python 3.11 和 `pyproject.toml` 接受的最低版本，其余用最新版本。NumPy 和 polars 是 MDAPY 的根基：每周测试还会用它们的最新版本以及即将发布的版本（NumPy 的每夜 wheel 和 polars 的预发布版）运行，使它们那些会破坏 MDAPY、或对此发出预警的改动，在到达用户之前就暴露出来。`pyproject.toml` 中新的下限即最低版本作业安装的版本。
 
 来自别处的文件常常损坏。`tests/io/test_damaged_files.py` 以固定种子随机损坏每种格式的样本，要求每个都引发 MDAPY 的错误，绝不是别的异常。其下，`tests/fuzz/` 中有文本文件 C++ 内核的两个 [libFuzzer](https://llvm.org/docs/LibFuzzer.html) 目标：任何文本要么读入要么无故障地拒绝，数字与 `strtod` 逐位一致且写出后原样读回，表格亦然。CI 各运行一分钟；构建命令在每个文件顶部，改动 `src/cpp/io/text.cpp` 之后值得手动做更长的运行。
 
 ### CI 运行哪些内容 { #what-ci-runs }
 
-CI 运行两套之一。来自仓库分支的 pull request 和向 master 的推送运行短套：ruff；Linux x86-64、Python 3.13 上带覆盖率的测试，分成耗时大致相同的四部分并行，再由一个作业合并其数据并检查；macOS、Python 3.13 上除文档示例以外的测试（示例由各部分运行）；MPI 下的运行；GPU 部分的构建；ThreadSanitizer 和模糊测试。每一部分取整个测试文件和逐个示例，依据 `tests/durations.json` 中各自的秒数（`MDAPY_TEST_PART=k/n` 运行 n 部分中的第 k 部分，见 `tests/parts.py`，它还可根据一次完整运行的 junit 报告刷新该表；新文件在此之前按 10 s 计）。来自 fork 的 pull request、对构建（`CMakeLists.txt`、`cmake/`、`pyproject.toml`、`cuda12/`、`rocm6/`）或工作流的改动、带 `full-ci` 标签的 pull request、手动运行以及每晚在 master 上，还会额外运行完整矩阵：最低版本的 Python 3.11、3.14 和 3.15、ARM 上的 Linux、Windows、64 位索引、AddressSanitizer 和 Windows 的 GPU 部分 wheel。发布时在每个平台上构建并测试其 wheel。
+CI 运行两套之一。来自仓库分支的 pull request 和向 master 的推送运行短套：ruff；Linux x86-64、Python 3.13 上带覆盖率的测试，分成耗时大致相同的四部分并行，再由一个作业合并其数据并检查；macOS、Python 3.13 上除文档示例以外的测试（示例由上述四部分运行）；MPI 下的运行；GPU 部分的构建；ThreadSanitizer 和模糊测试。每一部分取整个测试文件和逐个示例，依据 `tests/durations.json` 中各自的秒数（`MDAPY_TEST_PART=k/n` 运行 n 部分中的第 k 部分，见 `tests/parts.py`，它还可根据一次完整运行的 junit 报告刷新该表；新文件在此之前按 10 s 计）。来自 fork 的 pull request、对构建（`CMakeLists.txt`、`cmake/`、`pyproject.toml`、`cuda12/`、`rocm6/`）或工作流的改动、带 `full-ci` 标签的 pull request、手动运行以及每晚在 master 上，还会额外运行完整矩阵：使用最低版本依赖的 Python 3.11，Python 3.14 和 3.15，ARM 上的 Linux、Windows、64 位索引、AddressSanitizer 和 Windows 的 GPU 部分 wheel。发布时在每个平台上构建并测试其 wheel。
 
 ### 完整运行需要什么 { #what-a-complete-run-needs }
 
@@ -170,7 +170,7 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 | [NetworkX](https://networkx.org) | 环，对照暴力搜索 |
 | [SciPy](https://scipy.org)，随 ASE 安装 | 样条和曲线拟合，对照 SciPy |
 | [torchnep](https://github.com/mushroomfire/torchnep)，配 [PyTorch](https://pytorch.org) | 训练和预测的文件 |
-| [pymirap](https://github.com/mushroomfire/mirap)，配 PyTorch | MIRAP，对照 mirap 自身的计算器 |
+| [pymirap](https://github.com/mushroomfire/mirap)，配 PyTorch | MIRAP，对照 mirap 自带的求值代码 |
 | [dftd3](https://dftd3.readthedocs.io)，s-dftd3 的 Python 包 | DFT-D3，对照 s-dftd3 |
 | [dynasor](https://dynasor.materialsmodeling.org) | 动态结构因子和流，对照 dynasor；不在 CI 中 |
 
@@ -199,7 +199,7 @@ pip install lammps-build/lammps-*.whl
 | `EXTRA-FIX`, `EXTRA-PAIR` | 固体和液体的自由能 |
 | `SHOCK` | 作活塞运动的壁面、Hugoniot 恒温器和多尺度冲击技术 |
 | `SPIN` | 磁矩动力学 |
-| `MC` | 交换蒙特卡洛，对照 `fix atom/swap` |
+| `MC` | 原子交换蒙特卡洛，对照 `fix atom/swap` |
 | `VORONOI` | Voronoi 分析 |
 | `DIFFRACTION` | 粉末衍射，对照 `compute xrd` |
 | `PHONON` | 动力学矩阵 |
@@ -215,13 +215,13 @@ pip install lammps-build/lammps-*.whl
 | `render_vulkan.comp` 中指明的 shaderc 版本的 `glslc` | Linux 的编译着色器 |
 | `render_d3d12.hlsl` 中指明的 Windows SDK 的 `dxc` | Windows 的编译着色器 |
 | [torchnep](https://github.com/mushroomfire/torchnep) 的测试数据，位于本仓库旁或 `MDAPY_TORCHNEP_DATA` 处 | NEP 对照其参考值 |
-| 带 MPI 和 `REPLICA` 包构建的 LAMMPS，由 `MDAPY_LAMMPS_NEB` 启动，其中 `{n}` 为进程数，如 `mpirun -np {n} /path/to/lmp` | 微动弹性带，对照 LAMMPS 的 `neb`（它在各自的分区中运行每个映像） |
+| 带 MPI 和 `REPLICA` 包构建的 LAMMPS，由 `MDAPY_LAMMPS_NEB` 启动，其中 `{n}` 为进程数，如 `mpirun -np {n} /path/to/lmp` | 微动弹性带，对照 LAMMPS 的 `neb`（它让每个像点在各自的分区中运行） |
 | Python 3.14 | zstd 压缩的文件 |
 | 德语或法语 locale | 在以逗号作小数点的 locale 下的数字 |
 | 带 DFT 的 GPU 部分（由 `cuda12/` 构建的 `mdapy_cuda12._dft`）、已安装 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER（测试用它们与 MDAPY 的内核比较）和一块 NVIDIA GPU；或用 ROCm 从 `rocm6/` 构建的 `mdapy_rocm6._dft` 和一块 AMD GPU（见[下文](#the-gpu-part)） | 平面波 DFT |
 | `pylibxc`，即 [libxc](https://libxc.gitlab.io) 的 Python 模块，CPU 构建 | DFT 的泛函，对照 libxc |
 | 一次网络访问 | [Quantum ESPRESSO](https://pseudopotentials.quantum-espresso.org) 库和 [GBRV](https://www.physics.rutgers.edu/gbrv/) 的 UPF 文件，DFT 读取的每种类型各一个，对照它们自身的数值；`tests/dft/public.py` 将其下载到文件夹 `MDAPY_TEST_CACHE`（默认 `~/.cache/mdapy/tests`） |
-| `PATH` 上的 [Quantum ESPRESSO](https://www.quantum-espresso.org) 7.6 的 `pw.x`，以及文件夹 `MDAPY_PSEUDO_DIR` 中的 [PseudoDojo](http://www.pseudo-dojo.org) 模守恒赝势（PBE，standard），其子文件夹 `pslibrary` 中由 [pslibrary](https://github.com/dalcorso/pslibrary) 1.0.0 的 `us_ps_high.job` 和 `paw_ps_high.job` 用 `ld1.x` 生成的 Al、Si、Fe 和 Ni 的超软和 PAW 文件，以及子文件夹 `sssp` 中的 [SSSP](https://www.materialscloud.org/discover/sssp) 1.3 precision 文件 | DFT 对照 Quantum ESPRESSO（用相同输入运行）；若 `MDAPY_REFERENCE_CACHE` 中指定文件夹，其运行结果保存在那里，相同的输入、赝势和程序时读回 |
+| `PATH` 上的 [Quantum ESPRESSO](https://www.quantum-espresso.org) 7.6 的 `pw.x`，以及文件夹 `MDAPY_PSEUDO_DIR` 中的 [PseudoDojo](http://www.pseudo-dojo.org) 模守恒赝势（PBE，standard），其子文件夹 `pslibrary` 中由 [pslibrary](https://github.com/dalcorso/pslibrary) 1.0.0 的 `us_ps_high.job` 和 `paw_ps_high.job` 用 `ld1.x` 生成的 Al、Si、Fe 和 Ni 的超软和 PAW 文件，以及子文件夹 `sssp` 中的 [SSSP](https://www.materialscloud.org/discover/sssp) 1.3 precision 文件 | DFT 对照 Quantum ESPRESSO（用相同输入运行）；若 `MDAPY_REFERENCE_CACHE` 中指定文件夹，其运行结果保存在那里，输入、赝势和程序相同时直接读回 |
 | [mpi4py](https://mpi4py.readthedocs.io) 及 `mpirun` | 多个进程分担一个构型 k 点的 DFT |
 
 ## 编译代码 { #compiled-code }
@@ -246,7 +246,7 @@ pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a -Ccmake.define
 - `_cuda` 静态链接 CUDA 运行时，不链接其他 CUDA 库，因此分子动力学只需要驱动。`_dft` 同样静态链接 CUDA 运行时，也不链接其他库：当首次请求 `kernels="vendor"` 时，`src/dft/core/vendor.h` 从 NVIDIA 包安装在其旁的 `nvidia/<library>/lib` 文件夹（否则按系统查找）加载 cuBLAS、cuFFT 和 cuSOLVER，以及 cuBLASLt、cuSPARSE 和 nvJitLink。wheel 中不含它们。
 - ROCm 下两个模块链接机器上的 HIP 运行时，`_dft` 以与 cuBLAS、cuFFT、cuSOLVER 相同的方式从 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 或 `/opt/rocm/lib` 的文件夹加载 hipBLAS、hipFFT 和 hipSOLVER。
 - 在 `MDAPY_CUDA=ON` 或 `MDAPY_HIP=ON` 之外再加 `-Ccmake.define.MDAPY_DFT=ON`，可把 DFT 构建进 MDAPY 本身，即 `mdapy._dft`。
-- MDAPY 在其计算器使用的 GPU 部分中查找 `_dft`（`src/mdapy/calculators/_dft/loader.py`，在 `_gpu.py` 之上），DFT 的测试也从那里取得它（`tests/dft/gpu.py`），没有它时跳过。
+- MDAPY 在其计算器使用的 GPU 部分中查找 `_dft`（`src/mdapy/calculators/_dft/loader.py`，基于 `_gpu.py`），DFT 的测试也从那里取得它（`tests/dft/gpu.py`），没有它时跳过。
 
 ## 代码风格 { #style }
 

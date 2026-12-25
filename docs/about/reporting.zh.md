@@ -63,7 +63,7 @@ with open("report.txt", "w") as report:
 | MDAPY threads | MDAPY 当前使用的线程数（[并行](../structures/parallelism.md)）。 |
 | GPU | 追踪图片的 GPU 及方式，或 `none found`（[GPU 上的图片](../getting-started/installation.md#pictures-on-the-gpu)）。 |
 | FFmpeg | 是否可以写出[影片](../analysis/visualization/movies.md)。 |
-| numpy | 版本号，方括号中是 numpy 所称的线性代数库。在 conda-forge 上它只显示 `blas`，无论 conda 安装的是哪个库。 |
+| numpy | 版本号，括号中是 numpy 所称的线性代数库。在 conda-forge 上它只显示 `blas`，无论 conda 安装的是哪个库。 |
 | numpy 至 seekpath | MDAPY 依赖的包。 |
 | 其下的包 | 安装时 MDAPY 代码会用到的包，各用于一项功能。 |
 

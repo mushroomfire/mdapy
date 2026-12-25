@@ -79,7 +79,7 @@ X 射线几乎看不到这种有序：Mo 和 W 比它们在元素周期表中的
 
 ## 粉末衍射图 { #powder-patterns }
 
-以原点为中心的立方体包含盒子中半宽以内的全部波矢，Bragg 峰与其余部分都在其中：`powder()` 像粉末那样对方向取平均，得到 Bragg 峰之间各球壳上的平均强度和每一族 Bragg 峰的总和，`pattern()` 再把它转换为某一波长下的粉末衍射图，单位与[`PowderDiffraction`](powder-diffraction.md)相同。衍射图需要全强度，即用 `subtract_mean=False` 且不带 `laue` 计算；扣除平均权重后强度的球壳只是短程有序的谱。给 `partials=True` 时立方体保留每种元素的振幅，`weighted()` 给出另一种辐射的谱（全强度），而无需重新计算立方体。振幅为每种元素一个 complex128 立方体，在强度（每点 8 B）之外，占 16 B 乘以立方体点数乘以元素数：对下面的 217³ 个点和四种元素为 0.65 GB 和 0.08 GB。
+以原点为中心的立方体包含盒子中半宽以内的全部波矢，Bragg 峰与其余部分都在其中：`powder()` 像粉末那样对方向取平均，得到 Bragg 峰之间各球壳上的平均强度和每一族 Bragg 峰的总和，`pattern()` 再把它转换为某一波长下的粉末衍射图，单位与[`PowderDiffraction`](powder-diffraction.md)相同。衍射图需要全强度，即用 `subtract_mean=False` 且不带 `laue` 计算；扣除平均权重后强度的球壳平均只是短程有序的谱。给 `partials=True` 时立方体保留每种元素的振幅，`weighted()` 给出另一种辐射的谱（全强度），而无需重新计算立方体。振幅为每种元素一个 complex128 立方体，在强度（每点 8 B）之外，占 16 B 乘以立方体点数乘以元素数：对下面的 217³ 个点和四种元素为 0.65 GB 和 0.08 GB。
 
 ```python
 from mdapy.analysis import PowderDiffraction
@@ -188,7 +188,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-`a`、`half_width`、`tolerance` 或某个权重不是其范围内的有限数，`radiation` 或 `symmetrize` 未知，`center` 不是三个有限数，反常散射项不是两个有限数、不是 X 射线的或属于给定了权重的元素，以及 `partials` 与 `symmetrize` 同用时，`DiffuseScattering` 抛出 `InvalidParameter`。没有 `element` 列时 `compute` 抛出 `MissingProperty`；没有原子、某元素没有权重、盒子不周期或不沿 x、y、z 或容不下一个立方晶胞、中心不在盒子的网格上、各轴晶胞数不同时要求立方对称、权重全部相同时要求 Laue 单位，以及 X 射线超出其形状因子的 75.40 1/Å 范围时，抛出 `InvalidParameter`。结果的方法在以下情况抛出 `InvalidParameter`：点和平面不在立方体网格上、球壳宽于半宽、方向为零、没有振幅或元素不在体系中时调用 `partial`，以及对不以原点为中心的立方体或晶格常数之间相差超过其平均值 1e-3 的晶胞调用 `powder`（这种盒子用 `PowderDiffraction`）。`PowderProfile.weighted` 在没有偏谱时以及对权重的要求与 `DiffuseScattering` 相同之处抛出 `InvalidParameter`；`pattern` 在以下情况抛出该异常：谱是扣除了平均权重或以 Laue 单位表示的强度（它需要用 `subtract_mean=False, laue=False` 计算的立方体），波长、分箱数、晶格常数或展宽不为正，2θ 范围超出 0 到 180 或不递增，偏振方式未知，以及角度超出谱的球壳范围。
+`a`、`half_width`、`tolerance` 或某个权重不是其范围内的有限数，`radiation` 或 `symmetrize` 未知，`center` 不是三个有限数，反常散射项不是两个有限数、不是 X 射线的或属于给定了权重的元素，以及 `partials` 与 `symmetrize` 同用时，`DiffuseScattering` 抛出 `InvalidParameter`。没有 `element` 列时 `compute` 抛出 `MissingProperty`；没有原子、某元素没有权重、盒子不周期或不沿 x、y、z 或容不下一个立方晶胞、中心不在盒子的网格上、各轴晶胞数不同时要求立方对称、权重全部相同时要求 Laue 单位，以及 X 射线超出其形状因子的 75.40 1/Å 范围时，抛出 `InvalidParameter`。结果的方法在以下情况抛出 `InvalidParameter`：点和平面不在立方体网格上、球壳宽于半宽、方向为零、没有振幅或元素不在体系中时调用 `partial`，以及对不以原点为中心的立方体或晶格常数之间相差超过其平均值 1e-3 的晶胞调用 `powder`（这种盒子用 `PowderDiffraction`）。没有偏谱，或权重不符合 `DiffuseScattering` 的要求时，`PowderProfile.weighted` 抛出 `InvalidParameter`；`pattern` 在以下情况抛出该异常：谱是扣除了平均权重或以 Laue 单位表示的强度（它需要用 `subtract_mean=False, laue=False` 计算的立方体），波长、分箱数、晶格常数或展宽不为正，2θ 范围超出 0 到 180 或不递增，偏振方式未知，以及角度超出谱的球壳范围。
 
 ## 定义 { #definition }
 

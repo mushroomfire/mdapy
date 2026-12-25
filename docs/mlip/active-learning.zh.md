@@ -344,7 +344,7 @@ mirap 的外推等级把一个原子的环境写成训练集中一组环境构�
 - `CalculationFailed`：一轮超过五分之一的标注失败、没有运行给出构型、训练以错误结束，或连续三个作业什么也没做。消息包含错误或输出末尾。排除原因后，同一脚本继续运行。
 - `MemoryError`：本进程中训练的某一步放不进 GPU 内存；来自作业时以带同样消息的 `CalculationFailed` 抛出。在 `train` 中给更小的 `batch_size` 或 `batch_atoms`，并在该轮的 `train` 文件夹含有 `training.npz` 时删除它。
 
-启动了三次却从未结束的标注或运行会被放弃，视为它使其进程崩溃的那一个。当 Slurm 按 `#SBATCH --requeue` 的要求把同一作业重新排队时，抢占不计入；作业因抢占被取消时则计入。
+启动了三次却从未结束的标注或运行会被放弃，视为使其进程崩溃者。当 Slurm 按 `#SBATCH --requeue` 的要求把同一作业重新排队时，抢占不计入；作业因抢占被取消时则计入。
 
 !!! quote "请引用"
     等级及按它挑选：[Podryabinkin and Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy et al. (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。

@@ -74,7 +74,7 @@ with plot.style():
 | `bins` | int32 | 1600 | | 2θ 的分箱数 |
 | `radiation` | str | `"xray"` | | `"xray"`，中性原子的形状因子；或 `"neutron"`，相干散射长度 |
 | `debye_waller` | float64 | `None` | Å² | 乘以 $e^{-2B (\sin\theta / \lambda)^2}$，用于没有热运动的晶体；分子动力学的原子自带热运动 |
-| `broadening` | float64 | `None` | degrees | 把每个分箱展开成高斯的半高全宽，强度守恒 |
+| `broadening` | float64 | `None` | degrees | 展宽每个分箱所用高斯的半高全宽，强度守恒 |
 | `weights` | dict of str to float64 | `None` | electrons or fm | 替换某些元素由辐射给出的权重 |
 | `anomalous` | str 到 float64 元组的 dict | `None` | electrons | 某些元素的反常散射项 f′ 和 f″，其形状因子取为 f(q) + f′ + i f″；仅用于 X 射线，且用于没有给定权重的元素 |
 | `lorentz` | bool | True | | 乘以粉末的 Lorentz 因子 $1 / (\sin^2\theta \cos\theta)$ |
@@ -99,7 +99,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-波长、分箱数或展宽不为正，2θ 范围超出 0 到 180 或不递增，辐射、偏振或方法未知，`debye_waller` 为负，`tolerance` 超出 1e-14 到 0.1，反常散射项不是两个有限数、属于中子或属于给定了权重的元素，`lorentz_polarization` 与默认值不同的 `lorentz` 或 `polarization` 同用，以及 X 射线范围超出形状因子（$\sin\theta / \lambda > 6$ 1/Å）时，`PowderDiffraction` 抛出 `InvalidParameter`；没有 `element` 列时 `compute` 抛出 `MissingProperty`，盒子非周期或某元素没有权重时抛出 `InvalidParameter`。
+波长、分箱数或展宽不为正，2θ 范围超出 0 到 180 或不递增，辐射、偏振或方法未知，`debye_waller` 为负，`tolerance` 超出 1e-14 到 0.1，反常散射项不是两个有限数、属于中子或属于给定了权重的元素，`lorentz_polarization` 与默认值不同的 `lorentz` 或 `polarization` 同用，以及 X 射线范围超出形状因子的适用范围（$\sin\theta / \lambda > 6$ 1/Å）时，`PowderDiffraction` 抛出 `InvalidParameter`；没有 `element` 列时 `compute` 抛出 `MissingProperty`，盒子非周期或某元素没有权重时抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 

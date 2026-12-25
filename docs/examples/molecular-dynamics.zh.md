@@ -161,7 +161,7 @@ MDAPY 的若干函数以这种方式运行分子动力学：[弹性常数](../pr
 | 电荷、键和分子：带电荷平衡的 ReaxFF、水、聚合物 | LAMMPS 按 `atom_style atomic` 保存原子：位置、速度和类型 | 使用 LAMMPS 输入脚本；用 [`mdapy.io.read_trajectory`](../structures/trajectory.md) 读它的 dump 文件 |
 | metal 以外的单位 | MDAPY 的单位就是 metal 单位：Å、eV、ps | 用适用于 metal 单位的势函数 |
 | 多节点的 MPI | MDAPY 在自己的进程中运行 LAMMPS | 用 Kokkos 使用单节点的线程或一块 GPU（见下）；需要更多时，用 `mpirun` 运行输入脚本，再用 MDAPY 处理其 dump 文件 |
-| 自定义积分器，如剪切流的 `fix nvt/sllod` | 每次 `run` 都会添加它自己的恒温器或恒压器，第二个会使原子移动两次 | 用这些 fix 和 `md.command("run 10000")`：`thermo` 和 `frames` 只记录 `run`，之后由 `md.system` 读取原子 |
+| 自定义积分器，如剪切流的 `fix nvt/sllod` | 每次 `run` 都会添加它自己的恒温器或恒压器，第二个会使原子移动两次 | 改用 LAMMPS 的 fix 和 `md.command("run 10000")`：`thermo` 和 `frames` 只记录 `run`，之后由 `md.system` 读取原子 |
 | 在 `frames` 中保存大体系的许多帧 | `frames` 留在内存中 | `mdapy.io.write(path, md.iterate(...))`，随运行写入（[写入文件的帧](../simulation/records.md#frames-in-files)），或 `md.command("dump ...")`；用 `mdapy.io.read_trajectory` 读取 |
 
 ## 用 Kokkos 使用多线程和 GPU { #several-threads-and-gpus-with-kokkos }

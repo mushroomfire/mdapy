@@ -80,7 +80,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 
 ## 开放边界 { #open-boundaries }
 
-如果盒子沿某个矢量不是周期的，原子就可能从这个方向跑出盒子，比如自由表面膨胀或者团簇蒸发的时候。MDAPY 会保留这些原子。`system` 和各帧里的盒子会相应放大，把它们包进来，并留出盒子矢量长度 1e-4 倍的余量，但不会比开始时的盒子小，这与 LAMMPS 的 `m` 边界相同。`thermo` 里的 `volume` 和 `pressure` 也按放大后的盒子计算。如果做空间分箱平均时希望箱子的位置不随盒子变化，可以用 [`SpatialBinning` 的 `bounds`](../analysis/spatial-binning.md#fixed-bins)。
+如果盒子沿某个矢量不是周期的，原子就可能从这个方向离开盒子，比如自由表面膨胀或者团簇蒸发的时候。MDAPY 会保留这些原子。`system` 和各帧里的盒子会相应放大，把这些原子包进来，并留出盒子矢量长度 1e-4 倍的余量，但不会比开始时的盒子小，这与 LAMMPS 的 `m` 边界相同。`thermo` 里的 `volume` 和 `pressure` 也按放大后的盒子计算。想做空间分箱平均，又不希望分箱的位置随盒子变化，可以用 [`SpatialBinning` 的 `bounds`](../analysis/spatial-binning.md#fixed-bins)。
 
 ## 参数 { #parameters }
 
@@ -93,7 +93,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 | `timestep` | float64 | 0.001 | ps | 时间步长 |
 | `log` | str、路径或流 | `None` | | [日志](records.md#log)写到哪里：文件（原有内容会被覆盖），或者 `sys.stdout` 之类的流 |
 | `beads` | int32 | 1 | | 每个原子的环聚合物有多少个珠子，用于考虑原子核的量子效应，见[路径积分](pimd.md) |
-| `comm` | mpi4py 通信器 | `None` | | 共同完成这个模拟的进程，默认是 MPI 启动的全部进程。设为 `MPI.COMM_SELF` 时，每个进程各跑各的模拟，见[在多个进程上](processes.md#a-simulation-on-each-process) |
+| `comm` | mpi4py 通信器 | `None` | | 共同完成这个模拟的进程，默认是 MPI 启动的全部进程。设为 `MPI.COMM_SELF` 时，每个进程各自运行一个模拟，见[在多个进程上](processes.md#a-simulation-on-each-process) |
 | `engine` | str | `None` | | 由哪个程序移动原子。`"mdapy"` 可以搭配任意计算器，`"lammps"` 只能搭配 LAMMPS 计算器。默认情况下，LAMMPS 计算器在 LAMMPS 中运行，其他计算器在 MDAPY 中运行 |
 
 ## 运行 { #running }
@@ -157,7 +157,7 @@ md.run(
 
 ## 初始速度 { #starting-velocities }
 
-如果 `system` 有 `velocities` 列，模拟就从这些速度开始；调用 `md.velocities` 会把它们换成所有原子的随机速度。如果只想让一部分原子运动，或者要在热运动之外再加一个速度，可以用 `thermal_velocities` 自己生成这一列。种子相同时，它返回的速度与 MDAPY 自带的分子动力学中 `md.velocities` 设置的相同。
+如果 `system` 有 `velocities` 列，模拟就从这些速度开始；调用 `md.velocities` 会把它们换成所有原子的随机速度。如果只想让一部分原子运动，或者要在随机速度之外再加一个速度，可以用 `thermal_velocities` 自己生成这一列。种子相同时，它返回的速度与 MDAPY 自带的分子动力学中 `md.velocities` 设置的相同。
 
 下面把铜晶体中 x < 20 Å 的部分当作飞片，温度设为 300 K，让它以 1 km/s（即 10 Å/ps）撞向静止的其余部分：
 

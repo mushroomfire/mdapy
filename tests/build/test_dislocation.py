@@ -3,6 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
+import itertools
+
 import numpy as np
 import pytest
 
@@ -61,8 +63,8 @@ ORDER = {"x": (1, 2), "y": (2, 0), "z": (0, 1)}
 )
 def test_as_atomsk(tmp_path, kind, line, normal, sign):
     """The same displacements as atomsk -dislocation of the opposite
-    Burgers vector, to rounding: atomsk follows Hirth and Lothe, mdapy the
-    dislocation analysis, as OVITO."""
+    Burgers vector, to rounding, where the axes are in a right-handed order:
+    atomsk follows Hirth and Lothe, mdapy the dislocation analysis, as OVITO."""
     if kind == "screw":
         cell, b = bcc_screw_cell(), A_FE * np.sqrt(3) / 2
     elif line == "y":
@@ -74,11 +76,15 @@ def test_as_atomsk(tmp_path, kind, line, normal, sign):
     a1 = 3 - "xyz".index(line) - "xyz".index(normal)
     burgers = np.zeros(3)
     burgers["xyz".index(line) if kind == "screw" else a1] = sign * b
+    # atomsk does not look at the order of the axes: in a left-handed one its
+    # Burgers vector is that of mdapy
+    right = (a1 + 1) % 3 == "xyz".index(normal)
     ours = insert_dislocation(
         cell, burgers, line=line, normal=normal, center=center, poisson=0.3
     )
     p1, p2 = (center[k] for k in ORDER[line])
-    options = ["-disloc", p1, p2, kind, line, normal, -sign * b]
+    theirs_b = -sign * b if right else sign * b
+    options = ["-disloc", p1, p2, kind, line, normal, theirs_b]
     if kind == "edge":
         options.append(0.3)
     theirs = atomsk_apply(tmp_path, cell, *options)
@@ -133,6 +139,53 @@ def test_atoms_lifted_across_the_cut_stay_below(line, normal, structure):
     np.testing.assert_allclose(
         np.abs(found.spatial_burgers), np.abs(expected), atol=0.05
     )
+
+
+@pytest.mark.parametrize("elastic", [None, (243.3, 145.0, 116.1)])
+@pytest.mark.parametrize("kind", ["screw", "edge"])
+@pytest.mark.parametrize("line, normal", list(itertools.permutations(range(3), 2)))
+def test_the_burgers_vector_for_any_axes(line, normal, kind, elastic):
+    """The dislocation analysis finds ``burgers`` along +line, whatever axes the
+    line and the plane of cut take."""
+    from mdapy.analysis import DislocationAnalysis
+
+    a1 = 3 - line - normal
+    slip, plane = np.array([1, 1, 1]), np.array([-1, 1, 0])
+    third = np.array([1, 1, -2])
+    orientation = [None] * 3
+    orientation[normal] = plane
+    along, free = (line, a1) if kind == "screw" else (a1, line)
+    orientation[along], orientation[free] = slip, third
+    if np.linalg.det(np.array(orientation, dtype=float)) < 0:
+        orientation[free] = -third
+    orientation = [tuple(int(n) for n in d) for d in orientation]
+    cell = build_crystal("bcc", A_FE, elements="Fe", orientation=orientation)
+    lengths = cell.box.matrix.diagonal()
+    repeat = np.ceil(45 / lengths).astype(int)
+    repeat[line] = int(np.ceil(10 / lengths[line]))
+    cell = build_crystal(
+        "bcc", A_FE, elements="Fe", orientation=orientation,
+        repeat=tuple(int(n) for n in repeat),
+    )  # fmt: skip
+    burgers = np.zeros(3)
+    burgers[along] = A_FE * np.sqrt(3) / 2
+    moved = insert_dislocation(
+        cell,
+        burgers,
+        line=line,
+        normal=normal,
+        center=cell.box.matrix.diagonal() / 2 + [0.13, 0.17, 0.11],
+        elastic=elastic,
+        orientation=None if elastic is None else orientation,
+    )
+    moved = moved.with_box(
+        mdapy.Box(moved.box.matrix, pbc=tuple(k == line for k in range(3)))
+    )
+    lines = DislocationAnalysis("bcc").compute(moved).lines
+    lines = [d for d in lines if np.ptp(d.points[:, line]) > 8]
+    assert len(lines) == 1
+    way = np.sign(lines[0].points[-1, line] - lines[0].points[0, line])
+    np.testing.assert_allclose(way * lines[0].spatial_burgers, burgers, atol=0.1)
 
 
 def test_mixed_is_screw_and_edge():

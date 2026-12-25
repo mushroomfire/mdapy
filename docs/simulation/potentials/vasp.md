@@ -1,5 +1,11 @@
 # The VASP calculator
 
+`VASP` starts VASP for every configuration that MDAPY asks for, so that you can use DFT with
+VASP in [`minimize`](../minimize.md), [elastic
+constants](../../properties/elastic-constants.md) or [defect
+energies](../../properties/defect-energies.md) like any other calculator. Run the Python
+script inside the job script of your cluster:
+
 <!-- skip-test -->
 ```python
 from mdapy.calculators import VASP
@@ -16,42 +22,57 @@ result = vasp.compute(system, ("energy", "forces", "virial"))
 relaxed = minimize(system, vasp, max_force=0.01).system
 ```
 
-`VASP(incar=None, *, kpoints=None, potcars=None, setups=None, command=None,
-directory="vasp", restart=True)` makes VASP a calculator: each call writes
-POSCAR, INCAR, KPOINTS and POTCAR in the directory, runs VASP there with the
-command and reads the energy, forces and stress of its OUTCAR. A Python
-script on a cluster, in the job script, so drives VASP through
-[`minimize`](../minimize.md), [elastic constants](../../properties/elastic-constants.md) or
-[defect energies](../../properties/defect-energies.md) as any other calculator.
+For each computation, the calculator writes the files POSCAR, INCAR, KPOINTS and POTCAR to
+`directory`. It then runs `command` there, and reads the energy, the forces and the stress
+from the OUTCAR. The next computation overwrites these files.
+
+To read calculations that are already finished, see [Training sets from
+VASP](../../mlip/vasp.md).
+
+## Parameters
+
+`VASP(incar=None, *, kpoints=None, potcars=None, setups=None, command=None, directory="vasp", restart=True)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `incar` | mapping | `None` | | INCAR tags; NSW, IBRION and ISIF are set for a single point with the stress and may not be given |
-| `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points; without it VASP takes `KSPACING` from the INCAR |
-| `potcars` | path | `$VASP_PP_PATH` or its `potpaw_PBE` | | the folder of the POTCARs, one folder per element or setup |
-| `setups` | mapping | `None` | | the POTCAR of an element when not its symbol, such as `{"Ti": "Ti_sv"}` |
+| `incar` | mapping | `None` | | the tags of the INCAR. `NSW`, `IBRION` and `ISIF` are not allowed, because the calculator sets them so that VASP computes a single point with its stress |
+| `kpoints` | (3,) int32 | `None` | | a mesh of k-points centered at Gamma. Without it, VASP uses `KSPACING` of the INCAR |
+| `potcars` | path | `$VASP_PP_PATH` or its `potpaw_PBE` | | the folder of the POTCARs. It contains one folder per element or setup |
+| `setups` | mapping | `None` | | the POTCAR of each element whose folder is not called like the element, such as `{"Ti": "Ti_sv"}` |
 | `command` | str | `$MDAPY_VASP_COMMAND`, `$ASE_VASP_COMMAND` or `"vasp_std"` | | the command that runs VASP in the directory, such as `"mpirun -np 128 vasp_std"` |
-| `directory` | path | `"vasp"` | | where VASP runs, made when missing |
-| `restart` | bool | `True` | | keep WAVECAR and CHGCAR between calls, so that each run starts from the wave functions of the last |
+| `directory` | path | `"vasp"` | | the folder in which VASP runs. It is created if it does not exist |
+| `restart` | bool | `True` | | whether to keep WAVECAR and CHGCAR between two computations, so that each starts from the wave functions of the last one |
 
 | Attribute or method | Meaning |
 |---|---|
-| `cutoff` | 0: VASP needs no neighbor list |
-| `compute(system, properties, *, neighbors=None)` | the free energy (TOTEN) in eV, forces in eV/Å and virial in eV; `neighbors` is not used |
+| `cutoff` | 0, because VASP needs no neighbor list |
+| `compute(system, properties, *, neighbors=None)` | the free energy (TOTEN) in eV, the forces in eV/Å and the virial in eV. `neighbors` is not used |
 
-The system needs an `element` column. VASP holds the atoms of each element
-together: the POSCAR lists the elements in the order they first appear,
-the POTCAR follows it, and the forces come back in the order of the atoms
-of the system. Python booleans become `.TRUE.` and `.FALSE.` in the INCAR,
-and sequences numbers separated by spaces, as for `MAGMOM`.
+## The input files
 
-The constructor raises `InvalidParameter` for NSW, IBRION or ISIF in the
-INCAR and k-points that are not three positive integers; `compute` raises
-`InvalidParameter` without POTCARs or for an element without its POTCAR,
-`MissingProperty` without an `element` column, and
-[`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
-when VASP stops with an error or leaves no converged electronic step, with
-the end of what VASP wrote.
+**The order of the atoms.** VASP needs the atoms of each element together. The calculator
+therefore sorts them in the POSCAR and writes the elements in the order in which they first
+appear in the system. The POTCAR has the same order. The forces that `compute` returns are
+again in the order of your system.
+
+**INCAR values.** You can use Python values: `True` and `False` become `.TRUE.` and
+`.FALSE.`, and a sequence becomes numbers separated by spaces. The calculator does not sort
+such a list. If you pass a `MAGMOM` with one value per atom, write it in the order of the
+POSCAR.
+
+## Errors
+
+`VASP` raises `InvalidParameter` for `NSW`, `IBRION` or `ISIF` in the INCAR, and for
+`kpoints` that are not three positive integers.
+
+`compute` raises:
+
+- `InvalidParameter` when it does not know the folder of the POTCARs, or finds no POTCAR for
+  an element;
+- `MissingProperty` when the system has no `element` column;
+- [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
+  when VASP stops with an error or its electronic steps do not converge. The error contains
+  the last lines that VASP printed.
 
 !!! quote "Please cite"
     [Kresse and Furthmüller (1996)](../../reference/references.md#kresse1996).

@@ -1,12 +1,14 @@
 # ASE calculators
 
-`mdapy.interop.to_ase_calculator` makes any MDAPY calculator, such as `EAM`
-or `MIRAP`, an ASE calculator, for the optimizers, filters and molecular
-dynamics of ASE; `from_ase_calculator` makes any ASE calculator, such as the
-calculator of a machine-learned potential, an MDAPY calculator, for
-[`minimize`](../minimize.md),
-[defect energies](../../properties/defect-energies.md) and
-[elastic constants](../../properties/elastic-constants.md).
+ASE has its own interface for calculators, and MDAPY can translate in both directions. With
+`from_ase_calculator` you use a calculator of ASE in MDAPY, for example in
+[`minimize`](../minimize.md), [defect energies](../../properties/defect-energies.md) and
+[elastic constants](../../properties/elastic-constants.md). Many machine-learned potentials
+come with such a calculator. With `to_ase_calculator` you use a calculator of MDAPY, such as
+`EAM` or `MIRAP`, in the optimizers, filters and molecular dynamics of ASE.
+
+Both functions are in `mdapy.interop` and need ASE (`pip install "mdapy[ase]"`). The example
+relaxes copper once in each direction:
 
 ```python
 from ase.build import bulk
@@ -30,9 +32,12 @@ relaxed = minimize(copper, from_ase_calculator(EMT()), cell="isotropic")
 relaxed.system.box.lengths / 2  # [3.590, 3.590, 3.590], the lattice of EMT
 ```
 
-Any ASE calculator serves, for example that of
-[mirap](https://github.com/mushroomfire/mirap) for its MIRAP-X models, whose
-equivariant layers the [MIRAP](mirap.md) calculator does not read:
+The two lattice constants differ because the potentials differ: 3.615 Å is the value of the
+EAM, and 3.590 Å the value of EMT.
+
+A machine-learned potential is used in the same way, here with the calculator that
+[mirap](https://github.com/mushroomfire/mirap) has for ASE. For this model you do not need
+ASE, because MDAPY's own [`MIRAP`](mirap.md) calculator reads it too:
 
 <!-- skip-test -->
 ```python
@@ -41,8 +46,6 @@ from mirap.calculator import MIRAPCalculator
 potential = from_ase_calculator(MIRAPCalculator("mirap-x-omat.pt", device="cuda"))
 potential.compute(system, ("energy", "forces", "virial"))
 ```
-
-Both need ASE (`pip install "mdapy[ase]"`).
 
 ## Parameters
 
@@ -53,7 +56,8 @@ Both need ASE (`pip install "mdapy[ase]"`).
 
 ## Results
 
-The properties of each side and those of the other they come from:
+The table lists the properties of both sides that correspond to each other. Each translated
+calculator offers the properties that the original one computes:
 
 | ASE property | Unit | MDAPY property | Unit |
 |---|---|---|---|
@@ -63,23 +67,25 @@ The properties of each side and those of the other they come from:
 | `stress` | eV/Å³ | `virial`, $W = -\sigma V$ | eV |
 | `stresses` | eV/Å³ | `atomic_virials`, $-\sigma_i V$ | eV |
 
-Here $\sigma$ is the stress of ASE, $\sigma_i$ that of atom $i$, $W$ the virial and $V$
-the volume of the box. ASE gives stresses in the order xx, yy, zz, yz, xz, xy,
-positive under tension. Each side offers the properties that the other computes. An MDAPY
-calculator in ASE gives its energy as both `energy` and `free_energy`; an
-ASE calculator in MDAPY gives `free_energy` as the energy where it computes
-one, since the forces derive from it.
+Here $\sigma$ is the stress in ASE, $\sigma_i$ is the stress of atom $i$, $W$ is the virial
+and $V$ is the volume of the box. ASE stores a stress in the order xx, yy, zz, yz, xz, xy,
+positive under tension.
 
-Each calculation converts the atoms with [`from_ase`](../../structures/interop/ase.md) or
-[`to_ase`](../../structures/interop/ase.md). An ASE calculator in MDAPY has a `cutoff` of 0: it
-searches its own neighbors and takes no neighbor list of MDAPY.
+**The energy.** The forces are the derivatives of the free energy. If a calculator of ASE
+computes `free_energy`, MDAPY therefore uses it as the energy. In the other direction,
+`energy` and `free_energy` are both the energy of the MDAPY calculator.
+
+**Conversion.** Each computation converts the atoms with
+[`from_ase`](../../structures/interop/ase.md) or
+[`to_ase`](../../structures/interop/ase.md). A calculator of ASE searches for its neighbors
+itself. In MDAPY its `cutoff` is therefore 0, and it ignores a neighbor list that you pass.
 
 ## Errors
 
-ASE raises its `PropertyNotImplementedError` for a property that the MDAPY
-calculator does not compute; an ASE calculator in MDAPY raises
-[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter) for
-one that the ASE calculator does not compute.
+In ASE, a property that the MDAPY calculator does not compute raises
+`PropertyNotImplementedError` of ASE. In MDAPY, a property that the ASE calculator does not
+compute raises
+[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter).
 
 ## See also
 

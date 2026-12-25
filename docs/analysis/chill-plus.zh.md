@@ -57,7 +57,7 @@ render(
 
 ## 定义 { #definition }
 
-每个分子 $i$ 得到其近邻 $j$ 上的键序 $q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})$，其中 $\hat{\mathbf r}_{ij}$ 是从 $i$ 指向 $j$ 的单位矢量，$Y_{3m}$ 是 3 阶球谐函数，$m$ 从 $-3$ 到 3；每根键得到关联
+每个分子 $i$ 对其近邻 $j$ 求和得到键序 $q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})$，其中 $\hat{\mathbf r}_{ij}$ 是从 $i$ 指向 $j$ 的单位矢量，$Y_{3m}$ 是 3 阶球谐函数，$m$ 从 $-3$ 到 3；每根键得到关联
 
 $$
 c(i, j) = \frac{\operatorname{Re} \sum_m q_{3m}(i)\, q_{3m}(j)^*}{|q_3(i)|\, |q_3(j)|},

@@ -113,7 +113,7 @@ write_png("images/dislocations.png", np.hstack(pictures))
 | `smoothing` | int32 | 1 | | 位错线的平滑步数 |
 | `mesh_smoothing` | int32 | 8 | | 缺陷网格的平滑步数 |
 | `interface_mesh` | bool | `False` | | 同时给出界面网格（回路在其上运行） |
-| `low_ca_ratio` | bool | `False` | | 用于 c/a 较低的 `hcp`：12 个最近邻不呈 hcp 的原子，将其沿 c 轴拉伸到理想 c/a 后再试一次 |
+| `low_ca_ratio` | bool | `False` | | 用于 c/a 较低的 `hcp`：12 个最近邻不呈 hcp 的原子，把这些近邻沿该原子的 c 轴拉伸到理想 c/a 后再判断一次 |
 | `core_atoms` | bool | `False` | | 同时给出每条线芯部的原子，[见下文](#core-atoms) |
 
 `compute(system, *, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的 `progress` 和 `cancel`，但不接收近邻列表。任何两个原子不能位于同一位置。
@@ -239,7 +239,7 @@ write_png("images/dislocation-character.png", np.hstack(pictures))
 
 ### 芯原子 { #core-atoms }
 
-给 `core_atoms=True` 时，结果给出哪些原子构成每条线的芯：`core_atoms` 为每个原子保存其位错线在 `lines` 中的索引，不在任何芯中的原子为 −1。一条线的芯是其 Burgers 回路所围的坏晶体，见[定义](#definition)。原子的结构类型不计入：坏晶体边缘的晶体原子也是芯原子。
+给 `core_atoms=True` 时，结果给出哪些原子构成每条线的芯：`core_atoms` 为每个原子保存其位错线在 `lines` 中的索引，不在任何芯中的原子为 −1。一条线的芯是其 Burgers 回路所围的坏晶体，见[定义](#definition)。这与原子的结构类型无关：坏晶体边缘的晶体原子也是芯原子。
 
 ```python
 cores = DislocationAnalysis("fcc", core_atoms=True).compute(system)
@@ -301,7 +301,7 @@ again.lengths()  # Å，同 result.lengths()
 
 该文件包含盒子、各结构及其 Burgers 矢量族（颜色取自 `FAMILY_COLORS`）、晶体团簇及其结构、取向和大小、每条线及其点、晶格坐标系中的 Burgers 矢量和所属团簇、结点，以及缺陷网格（三角形按 OVITO 的保存方式反向排列）。OVITO 以 float32 保存团簇取向，因此它给出的空间 Burgers 矢量与 `spatial_burgers` 相差约 $10^{-6}$ Å。后缀 `.gz`、`.bz2`、`.xz` 或 `.zst` 表示压缩文件；OVITO 能读 `.gz`。OVITO 在其统计中以每族的一个矢量命名该族，如 `1/2<011>`。
 
-文件不含原子：读回的结果中 `structure` 和 `crystal_cluster` 为空，每个顶点处的 `defect_atoms` 为 −1。它的 `spatial_burgers` 是按每个团簇取向得到的，即使线周围的晶格相对团簇有转动也如此；晶体取文件中给定的那个，对 OVITO 的文件则取团簇中原子最多的结构。`read_dislocations` 读取版本 5 到 7（多帧文件只读第一帧），文件不符合格式时抛出 `FileFormatError`。CA 文件不含原子，因此读取体系的 `mdapy.io.read` 和 `read_trajectory` 不读它，它们对 `.ca` 文件的错误消息会指向 `read_dislocations`。
+文件不含原子：读回的结果中 `structure` 和 `crystal_cluster` 为空，每个顶点处的 `defect_atoms` 为 −1。它的 `spatial_burgers` 是按每个团簇取向得到的，即使线周围的晶格相对团簇有转动也如此；晶体取文件中给定的那个，对 OVITO 的文件则取各团簇中原子总数最多的那种结构类型。`read_dislocations` 读取版本 5 到 7（多帧文件只读第一帧），文件不符合格式时抛出 `FileFormatError`。CA 文件不含原子，因此读取体系的 `mdapy.io.read` 和 `read_trajectory` 不读它，它们对 `.ca` 文件的错误消息会指向 `read_dislocations`。
 
 ## 错误 { #errors }
 
@@ -341,13 +341,13 @@ OVITO 只分析选中原子的选项这里没有：请分析由那些原子构�
 
 晶体原子由自适应截断半径的共近邻分析找出，规则与 OVITO 位错分析相同，并把它们的近邻按所属晶格理想近邻的顺序排列。结构相同、近邻可经晶格的一个旋转相互对应的相邻原子构成一个晶体团簇，共用一个晶格坐标系；相接触的两个团簇，或同时接触第三个团簇的两个团簇，由它们坐标系之间的旋转联系起来。原子的 Delaunay 剖分的每条棱得到一个理想矢量，即完美晶体中它两端原子之间的矢量，沿晶体原子的近邻，至多走四步；不属于任何团簇的原子取其近邻晶体原子中大多数的团簇。
 
-当六条棱的理想矢量都已知，且沿每个面（包括坐标系之间的旋转）相加为零，即弹性映射在那里相容时，四面体是好的。界面网格由好四面体与其余部分之间的面组成。Burgers 回路是沿界面网格的一条有 $n$ 条棱的闭合路径；它的 Burgers 矢量
+当六条棱的理想矢量都已知，沿每个面相加为零，坐标系之间的旋转沿每个面也闭合，即弹性映射在那里相容时，四面体是好的。界面网格由好四面体与其余部分之间的面组成。Burgers 回路是沿界面网格的一条有 $n$ 条棱的闭合路径；它的 Burgers 矢量
 
 $$
 \mathbf b = \sum_{k=1}^{n} \mathsf R_k \, \mathbf v_k
 $$
 
-是其各棱理想矢量 $\mathbf v_k$ 之和，每个矢量由 $\mathsf R_k$ 旋转到第一条棱的坐标系中。不闭合的回路（$\mathbf b \neq 0$）围住位错：按从短到长寻找，至多 `circuit_length` 条棱，每个回路沿其位错线向两个方向扫过网格的三角形并占用它们，途中各回路的中心就是线上的点。回路彼此靠拢的线在结点处相遇，若只有两条则相连；围绕其余回路之间留下的孔洞的回路，找出那里缺失的线。没有被任何回路占用的网格面，在位错线自由端处封闭，构成缺陷网格。Burgers 矢量随后以晶体某个团簇的坐标系给出，每条线沿它主要走向的轴方向，最后对线做粗化和平滑。
+是其各棱理想矢量 $\mathbf v_k$ 之和，每个矢量由 $\mathsf R_k$ 旋转到第一条棱的坐标系中。不闭合的回路（$\mathbf b \neq 0$）围住位错：按从短到长寻找，至多 `circuit_length` 条棱，每个回路沿其位错线向两个方向扫过网格的三角形并占用它们，途中各回路的中心就是线上的点。回路彼此靠拢的线在结点处相遇，若只有两条则相连；围绕其余回路之间留下的孔洞的回路，找出那里缺失的线。没有被任何回路占用的网格面，在位错线自由端处封闭，构成缺陷网格。Burgers 矢量随后以晶体某个团簇的坐标系给出，每条线的走向取它主要沿着的那个坐标轴的正方向，最后对线做粗化和平滑。
 
 一条线的芯由其回路所占三角形背后的坏四面体（既不好也不是空的空间的四面体）以及从它们出发经其他坏四面体可到达的坏四面体组成。当坏四面体可从几条线的三角形或缺陷网格的三角形到达时，它归于按四面体逐个计步最近的那个：线优先于缺陷网格，靠前的线优先于其他线。一条线的芯原子是其四面体角上的原子。
 

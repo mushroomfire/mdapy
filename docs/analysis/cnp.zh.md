@@ -49,7 +49,7 @@ render(grains, "images/cnp.png", atoms=grains["positions"][:, 0] < 25, color=cnp
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `cnp` | (N,) float64 | Å² | 每个原子的参数，没有近邻的原子为 NaN；同时是其列 `cnp` |
+| `cnp` | (N,) float64 | Å² | 每个原子的参数，没有近邻的原子为 NaN；对应的列为 `cnp` |
 
 ## 错误 { #errors }
 

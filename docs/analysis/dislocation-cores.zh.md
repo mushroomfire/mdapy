@@ -57,7 +57,7 @@ burgers = np.array([-a / np.sqrt(2), 0, 0])
 # 取向与晶体一致的一个单胞就足以作为完美晶体
 cell = build_crystal("fcc", a, orientation=[(1, -1, 0), (1, 1, 1), (-1, -1, 2)])
 nye = NyeTensor(cell, cutoff=0.85 * a).compute(core)
-nye.tensor[:, 0, 2]  # 1/Å，沿 z 的位错线的沿 x 的 Burgers 矢量分量
+nye.tensor[:, 0, 2]  # 1/Å，位错线沿 z、Burgers 矢量沿 x 的分量
 center = core.box.origin + core.box.matrix.sum(axis=0) / 2
 nye.burgers(center, 30.0)  # Å，约 (-2.49, 0, 0)：整个位错
 nye.burgers(center + [12.5, 0, 0], 8.0)  # Å，约 (-1.19, 0, -0.71)：一个不全位错
@@ -99,7 +99,7 @@ with plot.style():
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `perfect` | `System` | | | 完美晶体，取向与各体系的晶体一致、晶格常数相同；一个单胞就够了，其原子不必与各体系的原子匹配 |
-| `cutoff` | float64 | | Å | 与它匹配的近邻的范围，取在它的两个近邻壳层之间 |
+| `cutoff` | float64 | | Å | 此半径内的近邻与完美晶体匹配；取在完美晶体的两个近邻壳层之间 |
 
 | 晶体 | `cutoff` | 近邻数 |
 |---|---|---|
@@ -142,7 +142,7 @@ with plot.style():
 | `matched` | (N,) int32 | 匹配上的近邻数；对应的列为 `nye_matched` |
 | `burgers(center, radius, *, line="z")` | (3,) float64 | 穿过以 `center` 为圆心、垂直于 `line` 的圆的位错的 Burgers 矢量（Å），符号与位错分析一致 |
 
-Burgers 矢量要用 `burgers` 取得，不要对原子上的张量求和：张量是位错芯的图像，晶体在相邻原子之间变化，对它求和与 Burgers 矢量之差在上述模型的芯中可达 16 %。这个圆只需要它所经过的晶体。在 `DISLOCATIONS` 的弹性场中，它在距位错线 12 Å 处给出的 Burgers 矢量误差在 1.5 % 以内；它可以穿过层错，但不能穿过位错芯。
+Burgers 矢量要用 `burgers` 取得，不要对原子上的张量求和：张量描绘的是位错芯，那里的晶体逐个原子地变化，对它求和与 Burgers 矢量之差在上述模型的芯中可达 16 %。这个圆只需要它所经过的晶体。在 `DISLOCATIONS` 的弹性场中，它在距位错线 12 Å 处给出的 Burgers 矢量误差在 1.5 % 以内；它可以穿过层错，但不能穿过位错芯。
 
 热运动在张量中几乎不显现：300 K 下铜和钨晶体中其分量的离散为 0.001 和 0.0002 1/Å，最大 0.01，而位错芯中为 0.05 到 0.2；在这些晶体中半径 8 到 16 Å 的圆，即使没有位错也会给出至多 2 % 的 Burgers 矢量。
 
@@ -159,7 +159,7 @@ Burgers 矢量要用 `burgers` 取得，不要对原子上的张量求和：张�
 
 ## 错误 { #errors }
 
-Burgers 矢量为零或不是三个数、轴未知、原子数与参考结构不同时，`DifferentialDisplacement` 和 `disregistry` 抛出 `InvalidParameter`；截断半径连接不上任何两列时前者抛出该异常，`normal` 沿位错线、`height` 某一侧没有原子面，以及错排量跨过晶体的增量小于半个或大于一个半 Burgers 矢量时后者抛出该异常：没有位错、Burgers 矢量符号错误，或同两个原子面之间另有一个符号相反的位错（如偶极子或四极子中）。它还拒绝卷回盒内的原子，依据是同一面内相邻原子行相对移开超过四分之三个 Burgers 矢量。参考结构中没有某原子的 `id` 时抛出 `MissingProperty`。
+Burgers 矢量为零或不是三个数、轴未知、原子数与参考结构不同时，`DifferentialDisplacement` 和 `disregistry` 抛出 `InvalidParameter`；截断半径连接不上任何两列时前者抛出该异常，`normal` 沿位错线、`height` 某一侧没有原子面，以及错排量跨过晶体的增量小于半个或大于一个半 Burgers 矢量时后者抛出该异常：没有位错、Burgers 矢量符号错误，或同两个原子面之间另有一个符号相反的位错（如偶极子或四极子中）。后者还拒绝卷回盒内的原子，依据是同一面内相邻原子行相对移开超过四分之三个 Burgers 矢量。参考结构中没有某原子的 `id` 时抛出 `MissingProperty`。
 
 截断半径不为正或不含近邻、`perfect` 的原子有超过 64 种不同的局部环境时，`NyeTensor` 抛出 `InvalidParameter`；当圆超出晶体或超出周期盒子的一半，或经过没有对应矩阵的原子时，`burgers` 抛出该异常。
 
@@ -173,7 +173,7 @@ $$
 
 每一项都用各自盒子中该原子对的周期镜像，$\mathbf b$ 为 Burgers 矢量，$n$ 是减去之前最接近 $\mathbf d_{ij} \cdot \mathbf b / b^2$ 的整数。
 
-**Nye 张量。** 原子位于矢量 $\mathbf q$ 处的近邻，与完美晶体中某个位点方向相同的矢量 $\mathbf p$ 相匹配，夹角须在两个 $\mathbf p$ 之间最小夹角的 0.45 倍以内（fcc 中为 27°）。在自身拥有近邻集合的位点中（hcp 和金刚石中有两个），原子取匹配近邻最多、其次最接近的那个。对应矩阵 $H$ 使 $\sum |\mathbf p - H \mathbf q|^2$ 最小，其导数 $\partial_k H$ 以同样方式由 $H$ 与近邻的差求得。Nye 张量是其各行的旋度，
+**Nye 张量。** 原子位于矢量 $\mathbf q$ 处的近邻，与完美晶体中某个位点方向相同的矢量 $\mathbf p$ 相匹配，夹角须在两个 $\mathbf p$ 之间最小夹角的 0.45 倍以内（fcc 中为 27°）。在自身拥有近邻集合的位点中（hcp 和金刚石中有两个），原子取匹配近邻最多、其次最接近的那个。对应矩阵 $H$ 使 $\sum |\mathbf p - H \mathbf q|^2$ 最小，其导数 $\partial_k H$ 以同样方式由该原子与各近邻的 $H$ 之差求得。Nye 张量是其各行的旋度，
 
 $$
 \alpha_{ij} = \sum_{kl} \epsilon_{jkl}\, \partial_k H_{il} ,
@@ -185,7 +185,7 @@ $$
 b_i = \oint \sum_l H_{il}\, dx_l ,
 $$
 
-`burgers` 绕 +`line` 逆时针取此积分，每个点处的 $H$ 由最近的原子及其导数给出，并对沿位错线的八个高度取平均。用表中的近邻（六方金刚石不含最后一层）时，在所有近邻都匹配之处，$\tfrac12(I - H^T H)$ 即[弹性应变](elastic-strain.md)，精确到应变的平方。
+`burgers` 绕 +`line` 逆时针取此积分，每个点处的 $H$ 由最近的原子及其导数给出，并对沿位错线的八个高度取平均。用表中的近邻（六方金刚石不含最后一层）时，在所有近邻都匹配之处，$\tfrac12(I - H^T H)$ 即[弹性应变](elastic-strain.md)，两者之差为应变平方量级。
 
 **错排量。** 滑移面上方原子面各原子行的平均位移减去下方原子面的，每一面在其原子行之间线性插值，再减去第一行处的整数个 Burgers 矢量。宽度从两端计起：有限晶体在两端尾部缺掉的部分由两端分担。
 

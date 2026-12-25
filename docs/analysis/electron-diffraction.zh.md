@@ -64,7 +64,7 @@ with plot.style():
 | `k_max` | float64 | 1.7 | 1/Å | 矢量的最大长度，即最细面间距 d 的 1/d；至多为 4（散射因子的适用范围） |
 | `thickness` | float64 | 0.01 | 1/Å | Ewald 球周围壳层的厚度，矢量落在其内即算在球上 |
 
-`compute(system, *, progress=None, cancel=None)` 需要 `element` 列和各方向周期的任意形状的盒子。其代价是壳层上的矢量数（体积 $V$（Å³）的盒子约为 $\pi k_\text{max}^2 \times$ `thickness` $\times V$）乘以原子数。
+`compute(system, *, progress=None, cancel=None)` 需要 `element` 列和各方向周期的任意形状的盒子。计算量是壳层上的矢量数（体积 $V$（Å³）的盒子约为 $\pi k_\text{max}^2 \times$ `thickness` $\times V$）乘以原子数。
 
 ## 结果 { #results }
 
@@ -80,7 +80,7 @@ with plot.style():
 | `zone_axis` | (3,) float64 | 晶带轴的单位矢量 |
 | `wavelength` | float64 | 电子波长（Å） |
 
-盒子的矢量为其中晶体的斑点编号：对 $n_1 \times n_2 \times n_3$ 个晶胞的盒子，`hkl / (n1, n2, n3)` 给出斑点在晶胞中的指数。[`mdapy.elements`](../reference/api/utilities.md) 提供散射因子 `electron_form_factors(elements, q)`。
+用盒子的矢量可以标定盒中晶体的斑点：对 $n_1 \times n_2 \times n_3$ 个晶胞的盒子，`hkl / (n1, n2, n3)` 给出斑点在晶胞中的指数。[`mdapy.elements`](../reference/api/utilities.md) 提供散射因子 `electron_form_factors(elements, q)`。
 
 ## 错误 { #errors }
 

@@ -46,7 +46,7 @@ print(loop.table)  # 每一轮的误差
 potential = MIRAP(loop.model())  # 最后一个模型
 ```
 
-`train` 保存 `train_mirap` 的 [`settings`](training.md#an-input-file-of-mirap)：包含 `"model"` 和 `"train"` 两个表的 dict，或含有它们的 TOML 文件，如 `mirap train` 的输入文件。不给时循环用默认值训练尺寸 M。单一元素或少数几种元素时把 `mole_experts` 设为 `False`：否则 MIRAP 的每种尺寸都有 8 个面向不同成分的专家。`train_mirap` 接收的其他内容也放在这里：
+`train` 保存 `train_mirap` 的 [`settings`](training.md#an-input-file-of-mirap)：包含 `"model"` 和 `"train"` 两个表的 dict，或含有它们的 TOML 文件，如 `mirap train` 的输入文件。不给时循环用默认值训练 M 档。单一元素或少数几种元素时把 `mole_experts` 设为 `False`：否则 MIRAP 的每一档都有 8 个面向不同成分的专家。`train_mirap` 接收的其他内容也放在这里：
 
 <!-- skip-test -->
 ```python

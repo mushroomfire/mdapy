@@ -59,6 +59,6 @@ P_{n\mathbf K}(\mathbf k) = \frac{\sum_{\mathbf g} |c_n(\mathbf k + \mathbf g)|^
 {\sum_{\mathbf G} |c_n(\mathbf K + \mathbf G)|^2},
 $$
 
-分子中对原胞的倒格矢 $\mathbf g$ 求和，即态的平面波中等于 $\mathbf k$ 加某个 $\mathbf g$ 的那些（[Popescu and Zunger (2012)](../reference/references.md#popescu2012)）。对超软和 PAW 赝势，系数取态的光滑部分的系数。谱函数为 $A(\mathbf k, E) = \sum_n P_{n\mathbf K}(\mathbf k)\, \delta(E - \varepsilon_n(\mathbf K))$，其中每个 delta 函数取宽度为 `sigma` 的 Gauss 函数。
+分子中对原胞的倒格矢 $\mathbf g$ 求和，即态的平面波中等于 $\mathbf k$ 加某一个这样的倒格矢的那些（[Popescu and Zunger (2012)](../reference/references.md#popescu2012)）。对超软和 PAW 赝势，系数取态的光滑部分的系数。谱函数为 $A(\mathbf k, E) = \sum_n P_{n\mathbf K}(\mathbf k)\, \delta(E - \varepsilon_n(\mathbf K))$，其中每个 delta 函数取宽度为 `sigma` 的 Gauss 函数。
 
 <!-- translated from 64f6d8a89048 -->

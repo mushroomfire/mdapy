@@ -1,6 +1,6 @@
 # 有限温度下的层错
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 层错能决定位错的两个不全位错分开多远，而且随温度变化。`stacking_fault_free_energy` 计算给定的每个温度下层错的单位面积自由能。它是含层错的晶体与不含层错的晶体的[自由能](free-energy.md)之差，两者的盒子都取晶体在该温度和压强下的尺寸。对于 0 K 的能量，用 [`stacking_fault_energy`](defect-energies.md) 就够了，而且快得多。
 

@@ -1,6 +1,6 @@
 # NEMD 热导率
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `nemd` 像实验测量那样计算晶体的热导率（非平衡分子动力学，NEMD）。高温热浴和低温热浴使热量流过两者之间的晶体，热导率等于热流除以由此形成的温度梯度。这种方法适用于任何势函数，还能给出热导率怎样依赖于晶体的长度。
 

@@ -1,6 +1,6 @@
 # 熔点
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `melting_point` 用两相法计算晶体的熔点。在恒焓恒压的[分子动力学](../simulation/running.md)中，固体和液体共处一个盒子。两者之间的界面不断移动，直到两相温度相同，这个温度就是熔点。你需要给出温度的初始猜测。如果其中一相占满了盒子，说明猜测偏差太大，函数会用更好的猜测重新尝试。
 

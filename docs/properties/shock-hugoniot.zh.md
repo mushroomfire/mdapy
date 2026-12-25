@@ -1,6 +1,6 @@
 # 冲击的 Hugoniot 曲线
 
-<p class="runs-on" markdown>**运行位置** CPU，基于任何计算器的[分子动力学](../simulation/running.md)运行 · [验证方法](../dft/verification.md#the-hugoniot-of-a-shock)</p>
+<p class="runs-on" markdown>**运行环境** CPU，基于任何计算器的[分子动力学](../simulation/running.md)运行 · [验证方法](../dft/verification.md#the-hugoniot-of-a-shock)</p>
 
 `shock_hugoniot` 求出冲击能使材料达到的状态：每个密度下的压强、温度和冲击波的速度。这些状态构成 Hugoniot 曲线。函数只需要已完成的恒定体积和温度下的平衡运行，不需要模拟冲击波。
 

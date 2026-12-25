@@ -1,6 +1,6 @@
 # 由分子动力学计算弹性常数
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `md_elastic_constants` 计算晶体在某一温度下的等温弹性常数，并给出标准误差。它运行[分子动力学](../simulation/running.md)，因此包含全部非谐振动，而[准谐近似](thermal-elastic.md)不包含这些。
 

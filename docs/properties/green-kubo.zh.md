@@ -1,6 +1,6 @@
 # Green–Kubo 热导率
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时：EAM、对势、NEP、至多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff） · [LAMMPS](../simulation/in-lammps.md)（多体势须向 LAMMPS 给出各原子的质心形式应力）</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时：EAM、对势、NEP、至多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff） · [LAMMPS](../simulation/in-lammps.md)（多体势须向 LAMMPS 给出各原子的质心形式应力）</p>
 
 即使处于平衡态，材料中的热量也在随机地来回流动。这种涨落有多强、持续多久，决定了热导率。`green_kubo` 在没有温差的情况下运行[分子动力学](../simulation/running.md)，记录热流，由热流的时间关联计算热导率。它适用于晶体和液体。
 

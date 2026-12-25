@@ -1,6 +1,6 @@
 # 自由能
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
 `free_energy` 由[分子动力学](../simulation/running.md)计算固体或液体中每个原子的自由能。在一个温度下，它把相互作用逐渐变为一个自由能已知的体系的相互作用，再从那里求出其他温度下的自由能。两相自由能相等的温度，就是两相共存的温度，例如熔点。
 

@@ -39,7 +39,7 @@ descriptors = potential.descriptors(aluminium)  # (N, D)
 
 能量和力与 mirap 双精度结果一致到舍入误差。在 GPU 混合精度下，原子能量与双精度相差在 1e-5 eV 以内，力在 1e-4 eV/Å 以内。两种精度下，对同样原子的每次运行都给出逐位相同的结果。
 
-原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。
+原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。在处理器上，带消息层的模型只在请求 `atomic_virials` 时才给出原子维里：有一个消息层时，它们比只计算总维里更耗时。
 
 ## 原子交换蒙特卡洛 { #monte-carlo-of-swaps }
 
@@ -108,4 +108,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu et al. (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 1cffbb7c99c5 -->
+<!-- translated from cc7b90d2f96a -->

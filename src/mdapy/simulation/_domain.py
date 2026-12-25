@@ -1291,12 +1291,22 @@ class DomainAtoms(_HostAtoms):
         neighbors = (
             None if _on_gpu(calculator) else self._neighbors(slot, current, calculator)
         )
-        extra = ("atomic_energies",) + (("atomic_virials",) if virial else ())
+        # MIRAP sums the virial over this process's atoms itself
+        owned = None if _on_gpu(calculator) else getattr(
+            calculator, "_compute_owned", None
+        )  # fmt: skip
+        extra = ("atomic_energies",)
+        if virial and owned is None:
+            extra += ("atomic_virials",)
         # the energies are needed: only those of this process's atoms count
         wanted = tuple(p for p in wanted if p != WITHOUT_ENERGY) + tuple(
             p for p in extra if p not in wanted
         )
-        result = calculator.compute(current, wanted, neighbors=neighbors)
+        result = (
+            calculator.compute(current, wanted, neighbors=neighbors)
+            if owned is None
+            else owned(current, wanted, n, neighbors)
+        )
         _no_entropy_term(result)
         energies = np.asarray(result.atomic_energies, dtype=float)[:n]
         virials = (
@@ -1304,7 +1314,10 @@ class DomainAtoms(_HostAtoms):
             if result.atomic_virials is not None
             else None
         )
-        work = virials.sum(axis=0) if virial else np.full((3, 3), np.nan)
+        if not virial:
+            work = np.full((3, 3), np.nan)
+        else:
+            work = virials.sum(axis=0) if owned is None else result.virial
         return (
             float(energies.sum()),
             np.asarray(result.forces, dtype=float)[:n],
@@ -1591,14 +1604,24 @@ class SharedForces:
                 if kept.neighbors is None
                 else kept.neighbors._reuse(current, float(calculator.cutoff))
             )
-            extra = ("atomic_energies", "atomic_virials")
+            # MIRAP sums the virial over this process's atoms itself
+            owned = None if _on_gpu(calculator) else getattr(
+                calculator, "_compute_owned", None
+            )  # fmt: skip
+            extra = ("atomic_energies", "atomic_virials" if owned is None else "virial")
             wanted = tuple(properties) + tuple(p for p in extra if p not in properties)
-            result = calculator.compute(current, wanted, neighbors=neighbors)
+            result = (
+                calculator.compute(current, wanted, neighbors=neighbors)
+                if owned is None
+                else owned(current, wanted, local, neighbors)
+            )
             _no_entropy_term(result)
             energies = np.asarray(result.atomic_energies, dtype=float)[:local]
-            virials = np.asarray(result.atomic_virials, dtype=float)[:local]
             energy, forces = float(energies.sum()), np.asarray(result.forces)[:local]
-            virial = virials.sum(axis=0)
+            virials = None
+            if result.atomic_virials is not None:
+                virials = np.asarray(result.atomic_virials, dtype=float)[:local]
+            virial = virials.sum(axis=0) if owned is None else result.virial
         sums = comm.allreduce(
             np.concatenate([[energy], np.ravel(np.asarray(virial, dtype=float))])
         )

@@ -1,5 +1,21 @@
 # Release notes
 
+## Unreleased
+
+- Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
+  atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
+  `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a
+  file name says that `mdapy.io.read` reads it; and the messages about the GPU part name
+  `mdapy[rocm6]` for AMD beside `mdapy[cuda12]` for NVIDIA. No result changes.
+- Fixed: `twin_lamellae` with a number of `layers` that is not whole, such as 2.5, took 2; it
+  now raises `InvalidParameter`.
+- Fixed: `combine` of a system with a `movable` column and one without held the atoms of the
+  latter in place in minimizations and dynamics. They now move.
+- Fixed: `add_vacuum` along a direction that is not periodic moved atoms outside the box to its
+  other side, which cut the crystal; they now stay. Along a periodic one an atom a rounding
+  error below the boundary went to the other surface, and now stays in its plane; an `image`
+  column goes with the atoms.
+
 ## 2.4.0rc1
 
 The first release candidate of MDAPY 2.4: its features are complete, and what follows before

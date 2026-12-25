@@ -19,7 +19,7 @@ from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter, MissingProperty
 from mdapy.neighbor import NeighborList
-from mdapy.simulation._minimize import minimize
+from mdapy.simulation import _minimize
 
 
 @dataclass(frozen=True)
@@ -180,7 +180,7 @@ def _fourier(vectors: np.ndarray, energy: np.ndarray) -> tuple[np.ndarray, np.nd
 def _relaxed(
     system: System, calculator: Calculator, options: dict[str, Any]
 ) -> tuple[float, System]:
-    result = minimize(system, calculator, **options)
+    result = _minimize.relaxed(system, calculator, **options)
     if not result.converged:
         raise InvalidParameter(
             f"the minimization did not converge in {result.steps} steps "

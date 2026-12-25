@@ -89,6 +89,15 @@ the fault, the box moves with the upper half, so that the box holds a single
 fault (see [`slip`](../structures/build/defects.md)); without it, the fault lies
 between two free surfaces, whose energy cancels in the difference.
 
+!!! warning "Copper of `EAM.zhou` changes with the size of the crystal"
+    This potential of copper is cut off close to a shell of neighbors, so that a small
+    strain changes its energy abruptly. The stacking fault, which strains the crystal a
+    little, then falls from 24.5 to 20.0 mJ/m² as the crystal grows from 6 to 30 cells
+    along the normal, and the vacancy from 1.280 to 1.271 eV between `repeat` 3 and 6. The
+    examples of this page use it because it needs no file. For values to report, take a
+    potential that goes smoothly to zero at its cutoff, and check that they no longer
+    change with the size.
+
 ## Results
 
 | Result | Attributes |

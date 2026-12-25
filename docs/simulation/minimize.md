@@ -136,6 +136,9 @@ FIRE over every atom, the minimization of one process, to the rounding of the fo
 A [LAMMPS](potentials/lammps.md) potential computes as LAMMPS splits it, and other
 calculators on every process whole. Only the main process writes the log.
 
+A minimization that reaches `max_steps` before it converges warns with its largest force and
+returns what it has: `converged` is then `False`.
+
 `minimize` raises `InvalidParameter` for a non-positive `max_force`,
 `max_step`, `timestep`, `max_stress`, `save_every` or `log_every`, a negative
 `max_steps`, an unknown `cell`, `"c"` in a box not periodic along its third vector, a calculator that does not compute energies

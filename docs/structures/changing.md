@@ -70,6 +70,9 @@ several = crystal.with_columns(
 several.table.columns  # ..., cna_structure, ptm_structure, near_coordination, far_coordination
 ```
 
+A result without values per atom, such as a radial distribution function, adds no column and
+warns: its values are its attributes.
+
 Two values for one column in one call are an error. A later call replaces the column, as
 when the same analysis runs again on a new frame.
 

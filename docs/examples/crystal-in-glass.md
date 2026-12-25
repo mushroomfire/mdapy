@@ -50,7 +50,7 @@ def quench(held):
         md.run(1000, ensemble="nvt", temperature=2500, controls=controls)
         md.run(2500, ensemble="nvt", temperature=(2500, 300), controls=controls)
         system = md.system
-    return minimize(system, potential, cell="isotropic", max_force=1e-3).system
+    return minimize(system, potential, cell="isotropic", max_steps=5000).system
 
 
 glass = quench(np.zeros(len(laves), dtype=bool))
@@ -99,7 +99,7 @@ def laves_atoms(system):
 
 for system in (glass, hiding):
     icosahedra, found = laves_atoms(system)
-    print(icosahedra.mean(), found.sum())  # about 0.06 and 0; about 0.17 and 70
+    print(icosahedra.mean(), found.sum())  # about 0.06 and 0; about 0.18 and 70
 
 crystals = ClusterAnalysis(cutoff=3.6).compute(hiding.filter(found))
 crystals.sizes  # one crystal

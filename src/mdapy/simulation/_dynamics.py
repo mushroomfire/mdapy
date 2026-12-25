@@ -10,6 +10,7 @@ import math
 import os
 import tempfile
 import time
+import warnings
 import weakref
 from collections.abc import Iterator
 from typing import Any
@@ -38,6 +39,8 @@ from mdapy.simulation._pimd import _RingPolymer
 _ENSEMBLES = ("nve", "nvt", "npt", "nph", "nphug", "msst")
 _BAROSTATS = ("iso", "aniso", "tri", "xy", "x", "y", "z")
 _THERMOSTATS = ("nose-hoover", "langevin")
+# the fraction of the temperature of the thermostat under which atoms count as cold
+_COLD = 0.01
 _ENGINES = ("mdapy", "lammps")
 #: How a LAMMPS calculator gets what the LAMMPS engine does not do.
 _IN_MDAPY = (
@@ -1241,6 +1244,23 @@ def _planned(
     }
 
 
+def _from_rest(spec: dict[str, Any], temperature: float, count: int) -> bool:
+    """Whether atoms that could move are at rest at the start of a run with a
+    thermostat that only rescales velocities, whose temperature is then to be
+    looked at: forces may move them, and the thermostat then heats them."""
+    if spec["ensemble"] not in ("nvt", "npt") or spec["thermostat"] != "nose-hoover":
+        return False
+    if not math.isfinite(spec["thermostat_damping"]):
+        return False
+    held = np.zeros((count, 3), dtype=bool)
+    for control in spec["controls"]:
+        if isinstance(control, _controls.Hold):
+            held |= control.mask[:, None] & control.axes
+        elif isinstance(control, _controls.Move):
+            held |= control.mask[:, None]
+    return not held.all() and temperature < 1e-6 * spec["temperatures"][0]
+
+
 def _restart_settings(
     restart: str | os.PathLike | None, every: int | None
 ) -> tuple[str, int] | None:
@@ -2168,6 +2188,9 @@ class MolecularDynamics:
                         self.__saved = start
                         yield engine.system
                 time0 = self.__rows[-1]["time"]
+                watch = resumed is None and _from_rest(
+                    spec, self.__rows[-1]["temperature"], engine.count
+                )
                 stops = set(range(thermo, steps, thermo)) | {steps}
                 if every is not None:
                     stops |= set(range(every, steps + 1, every))
@@ -2183,6 +2206,8 @@ class MolecularDynamics:
                     done = stop
                     if done % thermo == 0 or done == steps:
                         self.__record()
+                        if watch:
+                            watch = self.__still_cold(spec, time0, done, watch)
                     if progress is not None:
                         progress(done, steps)
                     if every is not None and done % every == 0:
@@ -2221,6 +2246,29 @@ class MolecularDynamics:
                         f"atom-steps/s, "
                         f"{simulated * 86.4 / seconds:.4g} ns/day"
                     )
+
+    def __still_cold(
+        self, spec: dict[str, Any], time0: float, done: int, watch: bool
+    ) -> bool:
+        """Warns of a run from rest that its thermostat has not heated, once,
+        after ten of its damping times or, if at least one passed, at the end of
+        the run. Returns whether to look again."""
+        row, steps = self.__rows[-1], spec["steps"]
+        passed = (row["time"] - time0) / spec["thermostat_damping"]
+        if passed < (1.0 if done == steps else 10.0) * (1 - 1e-9):
+            return watch
+        first, last = spec["temperatures"]
+        target = first + (last - first) * done / steps
+        if row["temperature"] < _COLD * target and self.__engine.writes:
+            warnings.warn(
+                f"the atoms began at rest and are still at {row['temperature']:.2g} K "
+                f"after {row['time'] - time0:.3g} ps, with a thermostat at "
+                f"{target:.4g} K: the Nosé-Hoover thermostat only rescales velocities. "
+                "Give them velocities before the run with md.velocities(temperature, "
+                'seed=...), or use thermostat="langevin"',
+                stacklevel=4,
+            )
+        return False
 
     def __record(self) -> None:
         row = self.__engine.record()

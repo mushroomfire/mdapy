@@ -31,7 +31,7 @@ def test_device_and_precision():
 def test_without_the_gpu_part():
     if _gpu.module() is not None:
         pytest.skip("the GPU part is there")
-    with pytest.raises(InvalidParameter, match="has no GPU part"):
+    with pytest.raises(InvalidParameter, match=r"has no GPU part.*cuda12.*rocm6"):
         EAM.zhou(["Cu"], device="cuda")
 
 

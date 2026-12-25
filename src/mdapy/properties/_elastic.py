@@ -17,7 +17,7 @@ from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
-from mdapy.simulation._minimize import minimize
+from mdapy.simulation import _minimize
 
 # Voigt order xx, yy, zz, yz, xz, xy
 _PAIRS = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
@@ -471,7 +471,7 @@ def elastic_constants(
                 # as at small strains, leaves the atoms half relaxed
                 made = np.abs(calculator.compute(strained, ("forces",)).forces).max()
                 tolerance = min(max_force, max(_RELATIVE * made, 1e-3 * max_force))
-                outcome = minimize(
+                outcome = _minimize.relaxed(
                     strained, calculator, max_force=tolerance, max_steps=max_steps
                 )
                 if not outcome.converged:

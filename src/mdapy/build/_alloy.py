@@ -36,7 +36,10 @@ def random_alloy(
     System
         The system with a new ``element`` column. The number of atoms of each
         element is its fraction of the atoms, rounded so that the counts add
-        up, the largest remainders rounded up.
+        up, the largest remainders rounded up. Where the system has a
+        ``mass`` column, atoms of another element than before get its mass; a
+        ``type`` column gives them the type of the atoms that already were of
+        that element, and goes where there are none or they have several.
     """
     if not fractions:
         raise InvalidParameter("fractions must name at least one element")

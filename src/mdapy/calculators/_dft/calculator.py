@@ -462,8 +462,9 @@ class DFT(Calculator):
     hubbard : mapping of str to (str, float64), optional
         DFT+U of Dudarev: for an element the label of one of the
         pseudo-orbitals of its file (such as ``"3d"``) and U in eV, on
-        Quantum ESPRESSO's atomic projectors (the pseudo-orbitals, neither
-        orthogonalized nor normalized). U belongs to its projectors: values
+        Quantum ESPRESSO's atomic projectors (the pseudo-orbitals, not
+        orthogonalized, and normalized where their norm in the file is off one
+        by more than 1e-6). U belongs to its projectors: values
         fitted with those of other codes, such as the spheres of VASP's PAW,
         do not carry over. With ultrasoft and PAW pseudopotentials the
         projectors are S phi, as Quantum ESPRESSO's. Default none.
@@ -480,7 +481,8 @@ class DFT(Calculator):
         Quantum ESPRESSO's. Without it fully relativistic norm-conserving ones
         act through their scalar-relativistic average, as Quantum ESPRESSO's
         average_pp takes them; ultrasoft and PAW ones then take their
-        scalar-relativistic files. Not with DFT+U. Default False.
+        scalar-relativistic files. DFT+U takes it with norm-conserving
+        pseudopotentials only. Default False.
     spin_spiral : sequence of float64, optional
         The wave vector q of a spin spiral, three fractions of the reciprocal
         lattice vectors of the cell, by the generalized Bloch theorem: the

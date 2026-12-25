@@ -380,9 +380,10 @@ def read_trajectory(
         A system, such as one read from a LAMMPS data file, whose atoms the
         frames move: each frame gets its atoms, matched by id, in their
         order, with their topology and the columns the frame lacks, such as
-        charges, molecules and masses; the box of the frame with the
-        periodicity of the system. Atoms missing from a frame are left out
-        with their bonds, angles and so on.
+        charges, molecules and masses. The box is that of the frame, periodic
+        as the frame says in a LAMMPS dump, an extended XYZ or an MDAPY file,
+        and as the system in the other formats, which do not tell it. Atoms
+        missing from a frame are left out with their bonds, angles and so on.
     **options
         Options of the format, used for every frame.
 

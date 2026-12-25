@@ -51,6 +51,7 @@ def test_the_runs_of_the_list_with_its_skin_are_those_of_the_pairs(
 
 
 @pytest.mark.parametrize("name", ["EAM", "Tersoff"])
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_so_are_the_minimizations(monkeypatch, tmp_path, name):
     if name == "EAM":
         potential, system = EAM.zhou(["Cu"]), copper(4)

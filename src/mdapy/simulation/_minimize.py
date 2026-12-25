@@ -7,6 +7,7 @@
 as LAMMPS min_style fire."""
 
 import math
+import warnings
 from dataclasses import dataclass
 from typing import Any
 
@@ -304,7 +305,8 @@ def minimize(
     Returns
     -------
     MinimizeResult
-        The last configuration and whether it converged.
+        The last configuration and whether it converged. Reaching ``max_steps``
+        before that warns.
 
     Raises
     ------
@@ -316,6 +318,75 @@ def minimize(
     MissingProperty
         If the system has neither masses nor elements.
     """
+    result = relaxed(
+        system,
+        calculator,
+        max_force=max_force,
+        max_steps=max_steps,
+        max_step=max_step,
+        timestep=timestep,
+        cell=cell,
+        pressure=pressure,
+        max_stress=max_stress,
+        save_every=save_every,
+        callback=callback,
+        log=log,
+        log_every=log_every,
+        comm=comm,
+    )
+    if (
+        not result.converged
+        and 0 < max_steps <= result.steps
+        and _is_main(*_processes(calculator, comm))
+    ):
+        warnings.warn(
+            f"the minimization stopped at max_steps={max_steps} before it converged: "
+            f"the largest force is {result.max_force:.3g} eV/Å, max_force "
+            f"{max_force:.3g}"
+            + ("" if cell is None else f", with max_stress {max_stress:.3g} GPa")
+            + "; raise max_steps, and check converged of the result",
+            stacklevel=2,
+        )
+    return result
+
+
+def _processes(calculator: Calculator, comm: Any) -> tuple[Any, Any]:
+    """The processes that share the forces, and those of a LAMMPS that computes
+    on several; None for one alone."""
+    from mdapy.calculators._lammps import LAMMPS
+    from mdapy.simulation import _domain
+
+    several = isinstance(calculator, LAMMPS) and calculator._mpi
+    return (
+        _domain.resolved(comm),
+        _domain.resolved(calculator.comm) if several else None,
+    )
+
+
+def _is_main(*comms: Any) -> bool:
+    """Whether this process writes and warns for all."""
+    return all(comm is None or comm.Get_rank() == 0 for comm in comms)
+
+
+def relaxed(
+    system: System,
+    calculator: Calculator,
+    *,
+    max_force: float = 1e-3,
+    max_steps: int = 1000,
+    max_step: float = 0.1,
+    timestep: float = 0.001,
+    cell: str | None = None,
+    pressure: float = 0.0,
+    max_stress: float = 1e-2,
+    save_every: int | None = None,
+    callback: Any = None,
+    log: Any = None,
+    log_every: int = 10,
+    comm: Any = None,
+) -> MinimizeResult:
+    """What minimize does, without its warning: for the functions of MDAPY that
+    look at ``converged`` themselves."""
     if not max_force > 0:
         raise InvalidParameter("max_force must be positive")
     if max_steps < 0 or not max_step > 0 or not timestep > 0:
@@ -391,16 +462,9 @@ def minimize(
     lists = _Neighbors(calculator)
     # under MPI, the forces of MDAPY's potentials shared among the processes,
     # every process taking the same steps over every atom
-    from mdapy.calculators._lammps import LAMMPS
     from mdapy.simulation import _domain
 
-    comm = _domain.resolved(comm)
-    # the processes of a LAMMPS that computes on several
-    lammps_comm = (
-        _domain.resolved(calculator.comm)
-        if isinstance(calculator, LAMMPS) and calculator._mpi
-        else None
-    )
+    comm, lammps_comm = _processes(calculator, comm)
     inputs = (*_domain.of_system(system), max_force, max_steps, max_step, timestep,
               cell, pressure, max_stress, save_every, log_every,
               type(calculator).__name__)  # fmt: skip
@@ -477,9 +541,7 @@ def minimize(
         if save_every is not None:
             save()
         _apart(log, calculator)
-        writer = _Log(
-            log, active=all(c is None or c.Get_rank() == 0 for c in (comm, lammps_comm))
-        )
+        writer = _Log(log, active=_is_main(comm, lammps_comm))
         if writer.on:
             lengths = " ".join(f"{v:.4f}" for v in np.linalg.norm(box0.matrix, axis=1))
             relax = (

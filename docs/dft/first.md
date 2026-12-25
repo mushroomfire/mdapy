@@ -7,15 +7,18 @@ the installation. Once everything is installed, each calculation takes seconds o
 
 ## Install the GPU part
 
-The DFT comes with the GPU part of MDAPY. For an NVIDIA GPU:
+The DFT comes with the GPU part of MDAPY, and the make of your GPU decides which package you
+install: `mdapy[cuda12]` for NVIDIA, as below, or `mdapy[rocm6]` for an AMD Instinct of the
+MI200 or MI300 series:
 
 ```bash
 pip install "mdapy[cuda12]"
 python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names the GPU
 ```
 
-The second command checks that MDAPY finds your GPU. For an AMD GPU, and for the list of
-GPUs that work, see [Installation](../getting-started/installation.md#on-a-gpu).
+The second command checks that MDAPY finds your GPU, whichever the make.
+[Installation](../getting-started/installation.md#on-a-gpu) lists the GPUs that work and says
+what to do with other AMD GPUs.
 
 ## Get pseudopotentials
 
@@ -38,9 +41,10 @@ says which kinds of files work, and how the functional follows from them.
 
 ## The energy and the forces
 
-Two numbers decide how accurate the calculation is: the cutoff of the plane waves in eV
-(ENCUT in VASP) and the spacing of the k-points in 1/Å (KSPACING in VASP). Silicon has a
-band gap, so its bands are either full or empty, and `smearing="fixed"` tells MDAPY to
+Two numbers decide the numerical accuracy of the calculation: the cutoff of the plane waves
+in eV (ENCUT in VASP) and the spacing of the k-points in 1/Å (KSPACING in VASP). How well the
+result then describes the real material is a matter of the functional and the
+pseudopotentials. Silicon has a band gap, so its bands are either full or empty, and `smearing="fixed"` tells MDAPY to
 fill them that way:
 
 <!-- skip-test -->

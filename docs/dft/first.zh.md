@@ -6,14 +6,14 @@
 
 ## 安装 GPU 部分 { #install-the-gpu-part }
 
-DFT 包含在 MDAPY 的 GPU 部分里。如果用 NVIDIA GPU，就运行：
+DFT 包含在 MDAPY 的 GPU 部分里，装哪个包取决于 GPU 的厂商：NVIDIA GPU 装 `mdapy[cuda12]`，如下所示；AMD Instinct MI200 或 MI300 系列装 `mdapy[rocm6]`。
 
 ```bash
 pip install "mdapy[cuda12]"
 python -c "import mdapy; mdapy.show_versions()"  # “GPU part”一行显示 GPU 的名称
 ```
 
-第二条命令检查 MDAPY 能不能找到你的 GPU。AMD GPU 的安装方法，以及哪些 GPU 可以用，见[安装](../getting-started/installation.md#on-a-gpu)。
+不管是哪家的 GPU，第二条命令都会检查 MDAPY 能不能找到它。哪些 GPU 可以用，其他 AMD GPU 怎么安装，见[安装](../getting-started/installation.md#on-a-gpu)。
 
 ## 准备赝势 { #get-pseudopotentials }
 
@@ -27,7 +27,7 @@ export MDAPY_PSEUDO_DIR=/path/to/pseudopotentials
 
 ## 能量和力 { #the-energy-and-the-forces }
 
-计算的精度由两个数决定：一个是平面波截断能，单位 eV，相当于 VASP 的 ENCUT；另一个是 k 点间距，单位 1/Å，相当于 VASP 的 KSPACING。硅有带隙，能带要么全满，要么全空，设置 `smearing="fixed"` 就是让 MDAPY 按这种方式填充电子：
+计算的数值精度由两个数决定：一个是平面波截断能，单位 eV，相当于 VASP 的 ENCUT；另一个是 k 点间距，单位 1/Å，相当于 VASP 的 KSPACING。至于结果与真实材料有多接近，还要看泛函和赝势。硅有带隙，能带要么全满，要么全空，设置 `smearing="fixed"` 就是让 MDAPY 按这种方式填充电子：
 
 <!-- skip-test -->
 ```python
@@ -74,4 +74,4 @@ dos = structure.dos(14, bands=8)  # 每 eV 的态数，14 × 14 × 14 个波矢
 - **标注训练集。** [从 DFT 得到势函数](../examples/dft-potential.md)演示了从准备结构到训练出模型的全过程。
 - **计算不收敛。** 该改什么，见[自洽迭代不收敛怎么办](scf.md)。
 
-<!-- translated from 53eebfceaa69 -->
+<!-- translated from 8f4ac5809039 -->

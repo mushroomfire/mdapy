@@ -32,7 +32,7 @@ structure.get_space_group_info()  # ('Fm-3m', 225)
 | `positions` | 笛卡尔坐标，自盒子原点起 |
 | `element` | species |
 | `velocities` (Å/ps) | 位点属性 `velocities`（Å/fs，同 POSCAR 文件） |
-| `movable` | 位点属性 `selective_dynamics` |
+| `movable` | 位点属性 `selective_dynamics`，与 [POSCAR 文件](../../reference/formats/poscar.md#reading)一样沿晶格矢量 |
 | 其他数值列 | 同名位点属性 |
 | `info` | properties |
 
@@ -46,4 +46,4 @@ pymatgen 的晶格没有原点：`to_pymatgen` 把各原子坐标减去原点，
 
 - pymatgen 的 [Structure](https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure)。
 
-<!-- translated from 0e68616c2c97 -->
+<!-- translated from 8302db50d90a -->

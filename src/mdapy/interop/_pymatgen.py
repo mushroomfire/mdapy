@@ -12,6 +12,7 @@ import numpy as np
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter, MissingProperty
+from mdapy.io._poscar import _directions
 
 # pymatgen keeps velocities in Å/fs, as POSCAR files do.
 _PS_PER_FS = 1e-3
@@ -58,7 +59,10 @@ def to_pymatgen(system: System) -> Any:
     if "velocities" in table.columns:
         sites["velocities"] = table["velocities"].to_numpy() * _PS_PER_FS
     if "movable" in table.columns:
-        sites["selective_dynamics"] = table["movable"].to_numpy().copy()
+        # of the lattice vectors, as in the POSCAR files pymatgen has them from
+        sites["selective_dynamics"] = _directions(
+            table["movable"].to_numpy(), box.matrix, reading=False
+        )
     for name in table.columns:
         if name not in _HELD:
             values = table[name].to_numpy()
@@ -111,7 +115,10 @@ def from_pymatgen(structure: Any) -> System:
         if name == "velocities":
             columns["velocities"] = array.astype(np.float64) / _PS_PER_FS
         elif name == "selective_dynamics":
-            columns["movable"] = array.astype(bool)
+            free = array.astype(bool)
+            columns["movable"] = (
+                free if box is None else _directions(free, box.matrix, reading=True)
+            )
         elif array.dtype.kind in "biuf":
             columns[name] = array
     system = System(

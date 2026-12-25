@@ -35,7 +35,7 @@ structures alone).
 | `positions` | Cartesian coordinates, from the origin of the box |
 | `element` | species |
 | `velocities` (Å/ps) | site property `velocities` (Å/fs, as in POSCAR files) |
-| `movable` | site property `selective_dynamics` |
+| `movable` | site property `selective_dynamics`, along the lattice vectors as in [POSCAR files](../../reference/formats/poscar.md#reading) |
 | other numeric columns | site properties of the same name |
 | `info` | properties |
 

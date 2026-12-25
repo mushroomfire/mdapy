@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#choosing-frames-by-farthest-point-sampling" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1439,7 +1439,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1450,7 +1450,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1461,7 +1461,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1472,7 +1472,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1919,7 +1919,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1930,7 +1930,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1941,7 +1941,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1952,7 +1952,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1979,13 +1979,8 @@
   
 
 
-<h1 id="choosing-frames-by-farthest-point-sampling">Choosing frames by farthest point sampling<a class="headerlink" href="#choosing-frames-by-farthest-point-sampling" title="Permanent link">&para;</a></h1>
-<p>A training set grows best with frames unlike those it has.
-<code>structure_descriptors</code> gives each frame the mean of the descriptors of its
-atoms, of a <a href="../../simulation/potentials/mirap/">MIRAP</a> or NEP model or <a href="../soap/">SOAP</a> of any structures,
-<code>farthest_point_sampling</code> chooses the frames that cover the space of
-descriptors, and <code>principal_components</code> projects them onto a plane to look
-at.</p>
+<h1 id="_1">用最远点采样挑选构型<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>向训练集加入与已有构型不同的构型，训练集增长得最好。<code>structure_descriptors</code> 给出每个构型中原子描述符的平均值，描述符来自 <a href="../../simulation/potentials/mirap/">MIRAP</a> 或 NEP 模型，或适用于任意结构的 <a href="../soap/">SOAP</a>；<code>farthest_point_sampling</code> 挑选覆盖描述符空间的构型，<code>principal_components</code> 把它们投影到平面上以便查看。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
@@ -2004,12 +1999,12 @@ at.</p>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">old</span> <span class="o">=</span> <span class="n">structure_descriptors</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>  <span class="c1"># (F, D)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">new</span> <span class="o">=</span> <span class="n">structure_descriptors</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 50 candidates far from the training set and from each other</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 50 个远离训练集且彼此远离的候选构型</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">chosen</span> <span class="o">=</span> <span class="n">farthest_point_sampling</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">selected</span><span class="o">=</span><span class="n">old</span><span class="p">)</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">write</span><span class="p">(</span><span class="s2">"add.xyz"</span><span class="p">,</span> <span class="p">[</span><span class="n">candidates</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">])</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">pca</span> <span class="o">=</span> <span class="n">principal_components</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">pca</span><span class="o">.</span><span class="n">ratio</span>  <span class="c1"># fraction of the variance on each component</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">pca</span><span class="o">.</span><span class="n">ratio</span>  <span class="c1"># 各主成分上的方差占比</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">()</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">*</span><span class="n">pca</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">new</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.75"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"candidates"</span><span class="p">)</span>
@@ -2020,96 +2015,78 @@ at.</p>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/selection"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Frames chosen by farthest point sampling" src="../../../mlip/images/selection.png" /></p>
-<p><em>Silicon with the universal MIRAP model of tier S: a training set of slightly perturbed
-diamond crystals (blue) and 200 candidates in four groups, their atoms
-displaced by 0.05 to 0.4 Å (grey, from the top down; the strains of the
-first group spread it sideways). Farthest point sampling takes 40 of the
-50 from the group displaced most, farthest from the training set and from
-one another, and 5, 1 and 4 from the others.</em></p>
-<p>The descriptors of a NEP model and SOAP are computed for many frames at a
-time, a frame on each of the threads of
-<a href="../../structures/parallelism/"><code>set_num_threads</code></a>, each as it would be
-alone; those of other models frame by frame.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="由最远点采样挑选的构型" src="../../../mlip/images/selection.png" /></p>
+<p><em>使用 S 档通用 MIRAP 模型的硅：由轻微扰动的金刚石晶体组成的训练集（蓝色）和分为四组的 200 个候选构型，其原子位移为 0.05 到 0.4 Å（灰色，自上而下；第一组的应变使它向两侧散开）。最远点采样挑选离训练集最远且彼此最远的构型：在挑出的 50 个中，有 40 个取自位移最大的那一组，其余三组分别为 5、1 和 4 个。</em></p>
+<p>NEP 模型和 SOAP 的描述符对多个构型同时计算，<a href="../../structures/parallelism/"><code>set_num_threads</code></a> 的每个线程处理一个构型，每个构型的结果与单独计算时相同；其他模型的描述符则逐个构型计算。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Parameters</th>
+<th>函数</th>
+<th>参数</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>structure_descriptors(frames, calculator)</code></td>
-<td>the frames, and anything with <code>descriptors(system)</code>, such as <a href="../../simulation/potentials/mirap/">MIRAP</a>, <a href="../../simulation/potentials/nep/">NEP</a> or <a href="../soap/">SOAP</a></td>
+<td>构型，以及任何带 <code>descriptors(system)</code> 的对象，例如 <a href="../../simulation/potentials/mirap/">MIRAP</a>、<a href="../../simulation/potentials/nep/">NEP</a> 或 <a href="../soap/">SOAP</a></td>
 </tr>
 <tr>
 <td><code>farthest_point_sampling(points, count, *, start=0, selected=None)</code></td>
-<td>(M, D) candidates, the number chosen, the first one chosen (<code>None</code>: the farthest from <code>selected</code>), and (K, D) points chosen before</td>
+<td>(M, D) 个候选点、挑选的数目、第一个选中的点（<code>None</code>：离 <code>selected</code> 最远的点），以及此前已选的 (K, D) 个点</td>
 </tr>
 <tr>
 <td><code>principal_components(points, count=2)</code></td>
-<td>(M, D) points, two or more, and the number of components kept, at most D</td>
+<td>(M, D) 个点（两个或更多），以及保留的主成分数（至多为 D）</td>
 </tr>
 </tbody>
 </table>
-<p>The points may be descriptors of frames or of atoms, or any other features.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>structure_descriptors</code> returns an (F, D) array.
-<code>farthest_point_sampling</code> returns the int64 indices of the chosen points, in
-the order chosen. <code>principal_components</code> returns a <code>PrincipalComponents</code>:</p>
+<p>这些点可以是构型或原子的描述符，也可以是任何其他特征。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>structure_descriptors</code> 返回 (F, D) 数组。<code>farthest_point_sampling</code> 按挑选顺序返回选中点的 int64 索引。<code>principal_components</code> 返回一个 <code>PrincipalComponents</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>projection</code></td>
-<td>(M, count) coordinates of the points along the components</td>
+<td>(M, count) 各点沿主成分的坐标</td>
 </tr>
 <tr>
 <td><code>components</code></td>
-<td>(count, D) unit vectors by decreasing variance, each with its largest entry positive</td>
+<td>(count, D) 按方差递减排列的单位向量，每个向量中绝对值最大的元素取正</td>
 </tr>
 <tr>
 <td><code>variance</code></td>
-<td>(count,) variance along each component</td>
+<td>(count,) 沿每个主成分的方差</td>
 </tr>
 <tr>
 <td><code>ratio</code></td>
-<td>(count,) fraction of the total variance</td>
+<td>(count,) 占总方差的比例</td>
 </tr>
 <tr>
 <td><code>mean</code></td>
-<td>(D,) mean of the points</td>
+<td>(D,) 各点的平均值</td>
 </tr>
 <tr>
 <td><code>transform(points)</code></td>
-<td>coordinates of other points along the same components</td>
+<td>其他点沿同样主成分的坐标</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>farthest_point_sampling</code> raises <code>InvalidParameter</code> for points that are not
-(M, D), a count outside 0 to M, a start outside the points, and
-<code>start=None</code> without <code>selected</code>. <code>principal_components</code> raises it for fewer
-than two points and a <code>count</code> outside 1 to D.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>Farthest point sampling chooses, after the first, the point whose distance
-to the nearest point already chosen (or in <code>selected</code>) is largest:</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当点不是 (M, D) 形状、数目不在 0 到 M 之内、起点不在这些点之内，或 <code>start=None</code> 而没有 <code>selected</code> 时，<code>farthest_point_sampling</code> 抛出 <code>InvalidParameter</code>。当点少于两个或 <code>count</code> 不在 1 到 D 之内时，<code>principal_components</code> 抛出该异常。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>最远点采样在第一个点之后，每次选取到已选点（或 <code>selected</code> 中的点）的最近距离最大的那个点：</p>
 <div class="arithmatex">\[
 i_{k+1} = \arg\max_i \min_{j \in S_k} \lVert \mathbf{x}_i - \mathbf{x}_j \rVert ,
 \]</div>
-<p>where <span class="arithmatex">\(\mathbf x_i\)</span> are the points, the rows of the descriptors, <span class="arithmatex">\(S_k\)</span> the points
-chosen after <span class="arithmatex">\(k\)</span> steps (with <code>selected</code>) and <span class="arithmatex">\(i_{k+1}\)</span> the next one, so that the
-chosen points spread over the whole set. The principal components are the
-eigenvectors of the covariance of the <span class="arithmatex">\(M\)</span> points,
-<span class="arithmatex">\(\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}\)</span>
-with <span class="arithmatex">\(\bar{\mathbf x}\)</span> their mean, by decreasing eigenvalue, the variance along each.</p>
+<p>其中 <span class="arithmatex">\(\mathbf x_i\)</span> 是各个点，即描述符的各行，<span class="arithmatex">\(S_k\)</span> 是 <span class="arithmatex">\(k\)</span> 步之后选中的点（含 <code>selected</code>），<span class="arithmatex">\(i_{k+1}\)</span> 是下一个点，从而使选中的点分布到整个集合。主成分是这 <span class="arithmatex">\(M\)</span> 个点的协方差矩阵 <span class="arithmatex">\(\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}\)</span> 的本征向量，其中 <span class="arithmatex">\(\bar{\mathbf x}\)</span> 是这些点的平均值；主成分按本征值递减排列，本征值即沿各主成分的方差。</p>
+<!-- translated from 0b7c0ca222c6 -->
 
 
 

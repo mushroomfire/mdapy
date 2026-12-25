@@ -1079,7 +1079,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1090,7 +1090,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2401,7 +2401,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2412,7 +2412,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2446,9 +2446,7 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">ADP</span><span class="p">(</span><span class="s2">"Ni.adp"</span><span class="p">)</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">potential</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span> <span class="n">potential</span><span class="o">.</span><span class="n">cutoff</span>
 </code></pre></div>
-<p>The potential <a href="https://github.com/lammps/lammps/blob/develop/potentials/Ni.adp"><code>Ni.adp</code></a>
-of LAMMPS, in the same folder. The generalized stacking fault energy of nickel
-along [11-2] on its (111) planes:</p>
+<p>使用 LAMMPS 的势函数 <a href="https://github.com/lammps/lammps/blob/develop/potentials/Ni.adp"><code>Ni.adp</code></a>，放在同一文件夹中。镍在 (111) 面上沿 [11-2] 方向的广义层错能：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2465,21 +2463,16 @@ along [11-2] on its (111) planes:</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="p">)</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># along [11-2] on (111), to the stacking fault at a sixth and beyond</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># 在 (111) 上沿 [11-2]，经六分之一处的层错并继续向前</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">fault</span> <span class="o">=</span> <span class="n">stacking_fault_energy</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">points</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">stacking_fault</span><span class="p">(</span><span class="n">fault</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/adp"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The generalized stacking fault energy of nickel with the ADP potential" src="../../../../simulation/potentials/images/adp.png" /></p>
-<p><em>Nickel of the ADP potential of Mishin et al.: the intrinsic stacking fault
-at a third of the way, 1/6 [11-2], of 137 mJ/m², near the measured 125 mJ/m²,
-and the unstable fault before it, of 299 mJ/m².</em></p>
-<p><code>ADP(path)</code> reads a potential file of <code>pair_style adp</code> of LAMMPS and computes
-it as LAMMPS does: the <a href="../eam/">embedded atom method</a> with the dipole and the
-quadrupole of the neighbors of each atom, which make the energy depend on
-the angles between the bonds,</p>
+<p><img alt="ADP 势给出的镍广义层错能" src="../../../../simulation/potentials/images/adp.png" /></p>
+<p><em>Mishin 等人的 ADP 势给出的镍：本征层错位于路径的三分之一处，即 1/6 [11-2]，能量 137 mJ/m²，接近实测的 125 mJ/m²；它之前的不稳定层错能为 299 mJ/m²。</em></p>
+<p><code>ADP(path)</code> 读取 LAMMPS <code>pair_style adp</code> 的势函数文件，并按 LAMMPS 的方式计算：即<a href="../eam/">嵌入原子法</a>加上每个原子近邻的偶极和四极项，使能量依赖于键之间的夹角，</p>
 <div class="arithmatex">\[
 E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} \phi(r_{ij})
 + \frac{1}{2} \sum_\alpha (\mu_i^\alpha)^2
@@ -2493,82 +2486,73 @@ E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} \phi(r_{ij})
 \qquad
 \nu_i = \sum_\alpha \lambda_i^{\alpha\alpha}.
 \]</div>
-<p>The file is an <code>eam/alloy</code> file followed by the tables of u(r) and of w(r)
-for each pair of elements, all interpolated as those of EAM. Beyond its table
-the embedding energy stays at its last value, as in LAMMPS, unlike that of
-<code>EAM</code>, which goes on linearly.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>文件是一个 <code>eam/alloy</code> 文件，后接每对元素的 u(r) 表和 w(r) 表，所有表都按 EAM 的表的方式插值。超出表范围时，嵌入能保持其最后一个值（与 LAMMPS 相同），这与 <code>EAM</code> 线性延续的做法不同。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path-like</td>
-<td>the potential file</td>
+<td>str 或类路径对象</td>
+<td>势函数文件</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
-<td><code>"cpu"</code>, or <code>"cuda"</code> to compute on an NVIDIA GPU: see <a href="../../gpu/">On the GPU</a></td>
+<td><code>"cpu"</code>，或用 <code>"cuda"</code> 在 NVIDIA GPU 上计算：见<a href="../../gpu/">在 GPU 上</a></td>
 </tr>
 <tr>
 <td><code>precision</code></td>
-<td>str or <code>None</code></td>
-<td>on the GPU <code>"mixed"</code> (by default) or <code>"double"</code>; the processor computes in double precision only</td>
+<td>str 或 <code>None</code></td>
+<td>在 GPU 上为 <code>"mixed"</code>（默认）或 <code>"double"</code>；CPU 只以双精度计算</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
 <td>str</td>
-<td>the potential file</td>
+<td>势函数文件</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the elements of the potential, in the order of the file</td>
+<td>str 元组</td>
+<td>势函数的元素，按文件中的顺序</td>
 </tr>
 <tr>
 <td><code>masses</code></td>
 <td>(E,) float64</td>
-<td>their masses in amu</td>
+<td>它们的质量（amu）</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>cutoff radius in Å</td>
+<td>截断半径，单位 Å</td>
 </tr>
 </tbody>
 </table>
-<p>The energy of each pair and its virial are shared equally between its two
-atoms. Its force is not along the bond, so the virial of an atom is not
-symmetric; as in LAMMPS, its component xy is the sum of the x components of
-the bonds times the y components of their forces.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>ADP</code> raises <code>FileFormatError</code> for a file without the number of elements and
-their names, the line of the tables (Nrho drho Nr dr cutoff, with Nrho and
-Nr at least 5 and the rest positive), or the atomic number and mass of an
-element, and <code>InvalidParameter</code> for a file that cannot be read, names that
-are not elements, and atoms of an element it has no tables for.</p>
+<p>每对原子的能量及其维里由两个原子平分。其力不沿键方向，因此原子维里不对称；与 LAMMPS 一致，其 xy 分量是各键的 x 分量乘以其力的 y 分量之和。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当文件缺少元素数目及名称、表信息行（Nrho drho Nr dr cutoff，其中 Nrho 和 Nr 至少为 5、其余为正），或某元素的原子序数和质量时，<code>ADP</code> 抛出 <code>FileFormatError</code>；当文件无法读取、名称不是元素，或原子的元素没有对应的表时，抛出 <code>InvalidParameter</code>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#mishin2005">Mishin, Mehl and Papaconstantopoulos (2005)</a>, and the paper of the potential.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#mishin2005">Mishin, Mehl and Papaconstantopoulos (2005)</a>，以及所用势函数的论文。</p>
 </div>
+<!-- translated from c276150ad16d -->
 
 
 

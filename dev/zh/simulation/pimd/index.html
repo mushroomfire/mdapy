@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#path-integrals" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1521,7 +1521,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1532,7 +1532,7 @@
   <a href="#at-a-pressure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        At a pressure
+        在压强下
       
     </span>
   </a>
@@ -1543,7 +1543,7 @@
   <a href="#on-many-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On many processes
+        多进程
       
     </span>
   </a>
@@ -1554,7 +1554,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1565,7 +1565,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1576,7 +1576,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2249,7 +2249,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2260,7 +2260,7 @@
   <a href="#at-a-pressure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        At a pressure
+        在压强下
       
     </span>
   </a>
@@ -2271,7 +2271,7 @@
   <a href="#on-many-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On many processes
+        多进程
       
     </span>
   </a>
@@ -2282,7 +2282,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2293,7 +2293,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2304,7 +2304,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2331,24 +2331,14 @@
   
 
 
-<h1 id="path-integrals">Path integrals<a class="headerlink" href="#path-integrals" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, the beads on <a href="../processes/">many processes</a> · the forces on the <a href="../gpu/">GPU</a> · not in LAMMPS</p>
+<h1 id="_1">路径积分<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU，珠子可分在<a href="../processes/">多进程</a>上 · 力可在 <a href="../gpu/">GPU</a> 上 · 不支持 LAMMPS</p>
 <div class="admonition tip">
-<p class="admonition-title">With a LAMMPS potential</p>
-<p>The LAMMPS engine has no path integrals.
-<code>MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")</code> runs them in
-MDAPY's dynamics, with LAMMPS computing the forces of each bead, on one process. See <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</p>
+<p class="admonition-title">使用 LAMMPS 势函数时</p>
+<p>LAMMPS 引擎没有路径积分。<code>MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")</code> 在 MDAPY 动力学中运行它们，每个珠子的力由 LAMMPS 计算，单进程。见 <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数</a>。</p>
 </div>
-<p><code>MolecularDynamics(system, potential, beads=P)</code> treats the nuclei as quantum
-particles: path-integral molecular dynamics, in which each atom is a ring polymer of
-<code>P</code> beads joined by springs, and each bead feels the whole potential. Light atoms
-(hydrogen, lithium, helium) and any atom well below its Debye temperature are quantum:
-they keep a zero-point energy and spread over a larger region than classical atoms,
-which changes structures, heat capacities, thermal expansion and the diffusion of
-hydrogen. As the number of beads grows, the averages become those of the quantum
-nuclei.</p>
-<p>Hydrogen atoms tied by springs of <span class="arithmatex">\(\hbar\omega = 0.2\)</span> eV at 300 K, harmonic
-oscillators whose quantum energies are known, for 2 to 16 beads:</p>
+<p><code>MolecularDynamics(system, potential, beads=P)</code> 把原子核当作量子粒子：即路径积分分子动力学，每个原子是由弹簧连接的 <code>P</code> 个珠子组成的环聚合物，每个珠子感受整个势函数。轻原子（氢、锂、氦）和任何远低于其 Debye 温度的原子是量子的：它们保留零点能，分布范围比经典原子大，从而改变结构、热容、热膨胀和氢的扩散。随珠子数增大，平均值趋于量子核的平均值。</p>
+<p>氢原子在 300 K 下由 <span class="arithmatex">\(\hbar\omega = 0.2\)</span> eV 的弹簧束缚，即量子能量已知的谐振子，取 2 到 16 个珠子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2359,12 +2349,12 @@ oscillators whose quantum energies are known, for 2 to 16 beads:</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">kb</span><span class="p">,</span> <span class="n">hbar</span> <span class="o">=</span> <span class="n">units</span><span class="o">.</span><span class="n">BOLTZMANN</span><span class="p">,</span> <span class="n">units</span><span class="o">.</span><span class="n">PLANCK</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>  <span class="c1"># eV/K, eV ps</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">temperature</span><span class="p">,</span> <span class="n">quantum</span> <span class="o">=</span> <span class="mf">300.0</span><span class="p">,</span> <span class="mf">0.2</span>  <span class="c1"># K, ħω in eV</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">temperature</span><span class="p">,</span> <span class="n">quantum</span> <span class="o">=</span> <span class="mf">300.0</span><span class="p">,</span> <span class="mf">0.2</span>  <span class="c1"># K，ħω（eV）</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">w</span> <span class="o">=</span> <span class="n">quantum</span> <span class="o">/</span> <span class="n">hbar</span>  <span class="c1"># 1/ps</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">sites</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">20.0</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"H"</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">stiffness</span> <span class="o">=</span> <span class="mf">1.008</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">AMU_A2_PER_PS2_TO_EV</span>  <span class="c1"># eV/Å², m ω²</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">stiffness</span> <span class="o">=</span> <span class="mf">1.008</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">AMU_A2_PER_PS2_TO_EV</span>  <span class="c1"># eV/Å²，m ω²</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">springs</span> <span class="o">=</span> <span class="n">Springs</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">atoms</span><span class="p">),</span> <span class="n">stiffness</span><span class="p">))</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">kinetic</span><span class="p">,</span> <span class="n">spreads</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
@@ -2373,24 +2363,23 @@ oscillators whose quantum energies are known, for 2 to 16 beads:</p>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ensemble"</span><span class="p">:</span> <span class="s2">"nvt"</span><span class="p">,</span> <span class="s2">"thermostat"</span><span class="p">:</span> <span class="s2">"langevin"</span><span class="p">,</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>                   <span class="s2">"temperature"</span><span class="p">:</span> <span class="n">temperature</span><span class="p">,</span> <span class="s2">"thermostat_damping"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">}</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>  <span class="c1"># to equilibrium</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="n">spread</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># where the beads are along x, every 50 steps</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>  <span class="c1"># 达到平衡</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="n">spread</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># 每 50 步记录珠子沿 x 的位置</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>            <span class="k">for</span> <span class="n">bead</span> <span class="ow">in</span> <span class="n">md</span><span class="o">.</span><span class="n">beads</span><span class="p">:</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>                <span class="n">d</span> <span class="o">=</span> <span class="n">bead</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">sites</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>                <span class="n">spread</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d</span> <span class="o">-</span> <span class="mf">20.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="mf">20.0</span><span class="p">))</span>  <span class="c1"># the nearest image</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>                <span class="n">spread</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d</span> <span class="o">-</span> <span class="mf">20.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="mf">20.0</span><span class="p">))</span>  <span class="c1"># 最近像</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>        <span class="n">thermo</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"step"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">)</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="n">kinetic</span><span class="p">[</span><span class="n">beads</span><span class="p">]</span> <span class="o">=</span> <span class="n">thermo</span><span class="p">[</span><span class="s2">"kinetic_energy"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>  <span class="c1"># eV per atom</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="n">kinetic</span><span class="p">[</span><span class="n">beads</span><span class="p">]</span> <span class="o">=</span> <span class="n">thermo</span><span class="p">[</span><span class="s2">"kinetic_energy"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>  <span class="c1"># 每原子 eV</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="n">spreads</span><span class="p">[</span><span class="n">beads</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">spread</span><span class="p">)</span>
 </code></pre></div>
-<p>The kinetic energy of each atom against the number of beads, and where the beads of
-16 are:</p>
+<p>每个原子的动能随珠子数的变化，以及 16 个珠子时珠子所在位置：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">beta</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">kb</span> <span class="o">*</span> <span class="n">temperature</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">ring_polymer</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>  <span class="c1"># the kinetic energy per atom of the finite ring polymer</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">ring_polymer</span><span class="p">(</span><span class="n">beads</span><span class="p">):</span>  <span class="c1"># 有限环聚合物每原子的动能</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">wk</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">beads</span> <span class="o">/</span> <span class="p">(</span><span class="n">beta</span> <span class="o">*</span> <span class="n">hbar</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">beads</span><span class="p">)</span> <span class="o">/</span> <span class="n">beads</span><span class="p">)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="k">return</span> <span class="mf">1.5</span> <span class="o">/</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="n">w</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">wk</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
@@ -2408,7 +2397,7 @@ oscillators whose quantum energies are known, for 2 to 16 beads:</p>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">a</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="k">for</span> <span class="n">variance</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="c1"># ħ / (2 m ω) coth(βħω / 2), in Å²</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="c1"># ħ / (2 m ω) coth(βħω / 2)，单位 Å²</span>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="p">(</span><span class="n">hbar</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="mf">1.008</span> <span class="o">*</span> <span class="n">w</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">AMU_A2_PER_PS2_TO_EV</span><span class="p">)</span>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>         <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">beta</span> <span class="o">*</span> <span class="n">quantum</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"Quantum"</span><span class="p">),</span>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="p">(</span><span class="n">kb</span> <span class="o">*</span> <span class="n">temperature</span> <span class="o">/</span> <span class="n">stiffness</span><span class="p">,</span> <span class="s2">"Classical"</span><span class="p">),</span>
@@ -2425,66 +2414,56 @@ oscillators whose quantum energies are known, for 2 to 16 beads:</p>
 <a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/pimd"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The kinetic energy of hydrogen on springs against the number of beads, and the distribution of the beads about the sites" src="../../../simulation/images/pimd.png" /></p>
-<p><em>a: The kinetic energy of each atom, from the centroid virial, against the number of
-beads, on the exact energies of the finite ring polymer; with more beads it nears the
-quantum 0.150 eV of <span class="arithmatex">\(\frac{3}{4}\hbar\omega \coth(\beta\hbar\omega/2)\)</span>, nearly four
-times the classical <span class="arithmatex">\(\frac{3}{2} k_B T\)</span>, 0.039 eV. b: The beads of 16 spread about the
-sites as the quantum oscillator does, twice as far as a classical one at 300 K: the
-zero-point motion.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>beads</code> of <code>MolecularDynamics</code>, an int32 of 1 or more; 1, the default, is classical.
-The runs take the options of <a href="../running/">Running</a>, with these:</p>
+<p><img alt="弹簧上氢的动能随珠子数变化，以及珠子围绕格点的分布" src="../../../simulation/images/pimd.png" /></p>
+<p><em>a：质心维里给出的每原子动能随珠子数变化，落在有限环聚合物的精确能量上；珠子越多越接近 <span class="arithmatex">\(\frac{3}{4}\hbar\omega \coth(\beta\hbar\omega/2)\)</span> 的量子值 0.150 eV，将近经典值 <span class="arithmatex">\(\frac{3}{2} k_B T\)</span>（0.039 eV）的四倍。b：16 个珠子围绕格点的分布与量子谐振子一致，是 300 K 经典振子的两倍宽，这就是零点运动。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>MolecularDynamics</code> 的 <code>beads</code>，1 或更大的 int32；默认值 1 即经典。运行取<a href="../running/">运行</a>的选项，外加下列：</p>
 <table>
 <thead>
 <tr>
-<th>Option</th>
-<th>Meaning with beads</th>
+<th>选项</th>
+<th>有珠子时的含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>ensemble</code></td>
-<td><code>"nvt"</code>, sampling the quantum canonical ensemble, <code>"npt"</code>, the quantum isothermal-isobaric one, or <code>"nve"</code>, ring-polymer molecular dynamics (RPMD)</td>
+<td><code>"nvt"</code>，对量子正则系综取样；<code>"npt"</code>，量子等温等压系综；或 <code>"nve"</code>，环聚合物分子动力学 (RPMD)</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
-<td>one temperature, also of <code>"nve"</code>: it sets the springs of the ring polymers</td>
+<td>一个温度，<code>"nve"</code> 也要：它决定环聚合物的弹簧</td>
 </tr>
 <tr>
 <td><code>thermostat</code></td>
-<td>with <code>"nvt"</code> and <code>"npt"</code>, <code>"langevin"</code>: the path-integral Langevin thermostat PILE_L</td>
+<td><code>"nvt"</code> 和 <code>"npt"</code> 时为 <code>"langevin"</code>：路径积分 Langevin 恒温器 PILE_L</td>
 </tr>
 <tr>
 <td><code>thermostat_damping</code></td>
-<td>the damping time of the centroids in ps, the other modes damped critically; <code>math.inf</code> leaves the centroids free, thermostatted RPMD (TRPMD)</td>
+<td>质心的阻尼时间（ps），其他模式临界阻尼；<code>math.inf</code> 使质心自由，即恒温 RPMD (TRPMD)</td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
-<td>with <code>"npt"</code>, one pressure in GPa</td>
+<td><code>"npt"</code> 时一个压强（GPa）</td>
 </tr>
 <tr>
 <td><code>barostat</code></td>
-<td>with <code>"npt"</code>, <code>"iso"</code>: the box keeps its shape, its lengths scaled together</td>
+<td><code>"npt"</code> 时为 <code>"iso"</code>：盒子保持形状，各长度一起缩放</td>
 </tr>
 <tr>
 <td><code>barostat_damping</code></td>
-<td>the time of the barostat in ps, which sets its mass; 1000 time steps by default</td>
+<td>恒压器时间（ps），决定其质量；默认 1000 个时间步</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>of the random forces of the thermostat and the barostat; the runs with a seed draw <a href="../ensembles/#seeds-over-several-runs">one sequence</a></td>
+<td>恒温器和恒压器随机力的种子；带种子的运行抽取<a href="../ensembles/#seeds-over-several-runs">同一个序列</a></td>
 </tr>
 </tbody>
 </table>
-<p><code>md.beads</code> gives the atoms at each bead, a tuple of <code>P</code> systems with the bead in
-<code>info["bead"]</code>; <code>md.system</code>, the frames of <code>iterate</code> and <code>save_every</code> and the system
-of a restart are the centroids, the mean place and velocity of the beads of each atom.</p>
-<h2 id="at-a-pressure">At a pressure<a class="headerlink" href="#at-a-pressure" title="Permanent link">&para;</a></h2>
-<p>With <code>ensemble="npt"</code> the box follows the pressure of the quantum nuclei, which their
-zero-point motion raises: neon at 20 K and zero pressure, its crystal of 4.46 Å, 8
-beads, beside LAMMPS's <code>fix pimd/langevin</code> with <code>ensemble npt barostat BZP iso 0.0
-taup 1.0</code>:</p>
+<p><code>md.beads</code> 给出各珠子处的原子，即 <code>P</code> 个体系的 tuple，珠子号在 <code>info["bead"]</code>；<code>md.system</code>、<code>iterate</code> 和 <code>save_every</code> 的帧以及续算的体系是质心，即每个原子各珠子的平均位置和速度。</p>
+<h2 id="at-a-pressure">在压强下<a class="headerlink" href="#at-a-pressure" title="Permanent link">&para;</a></h2>
+<p>用 <code>ensemble="npt"</code> 时盒子跟随量子核的压强，它因零点运动而升高：20 K、零压的氖（晶格常数 4.46 Å 的晶体），8 个珠子，对比 LAMMPS 的 <code>fix pimd/langevin</code>（<code>ensemble npt barostat BZP iso 0.0
+taup 1.0</code>）：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
@@ -2501,155 +2480,121 @@ taup 1.0</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Mean over the last 10 000 steps</th>
+<th>最后 10 000 步的平均</th>
 <th style="text-align: right;">MDAPY</th>
 <th style="text-align: right;">LAMMPS</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>volume (Å³)</td>
+<td>体积 (Å³)</td>
 <td style="text-align: right;">5763 ± 7</td>
 <td style="text-align: right;">5759 ± 7</td>
 </tr>
 <tr>
-<td>potential energy (eV)</td>
+<td>势能 (eV)</td>
 <td style="text-align: right;">−5.199 ± 0.009</td>
 <td style="text-align: right;">−5.204 ± 0.008</td>
 </tr>
 <tr>
-<td>kinetic energy, centroid virial (eV)</td>
+<td>动能，质心维里 (eV)</td>
 <td style="text-align: right;">0.9913 ± 0.0010</td>
 <td style="text-align: right;">0.9929 ± 0.0009</td>
 </tr>
 <tr>
-<td>pressure, centroid virial (GPa)</td>
+<td>压强，质心维里 (GPa)</td>
 <td style="text-align: right;">−0.0002 ± 0.0003</td>
 <td style="text-align: right;">0.0001 ± 0.0003</td>
 </tr>
 </tbody>
 </table>
-<p><em>Neon of 256 atoms, the standard errors from 20 blocks. The crystal is 1.5 % larger
-than its box of 4.46 Å at the start, and its kinetic energy is 1.5 times the
-classical 0.66 eV: the zero-point motion of light atoms.</em></p>
-<p>The example <a href="../../examples/lih-isotopes/">Isotopes of lithium hydride</a> runs five
-isotopic compositions of LiH this way, with 40 beads, and finds the dependence of the
-lattice parameter on the masses that experiments measure.</p>
-<h2 id="on-many-processes">On many processes<a class="headerlink" href="#on-many-processes" title="Permanent link">&para;</a></h2>
-<p>Under <code>mpirun</code> the beads are shared among the processes, each computing the forces of
-its own beads, <code>P</code> processes for <code>P</code> beads at most; every process then takes the same
-steps, and the run is that of one process. The atoms of a bead are not split further:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">8</span><span class="w"> </span>python<span class="w"> </span>pimd.py<span class="w">  </span><span class="c1"># 8 beads, one each</span>
+<p><em>256 个原子的氖，标准误差由 20 个分块得出。晶体比起始的 4.46 Å 盒子大 1.5 %，动能是经典值 0.66 eV 的 1.5 倍：轻原子的零点运动。</em></p>
+<p>示例<a href="../../examples/lih-isotopes/">氢化锂的同位素</a>用这种方法、40 个珠子运行五种同位素组成的 LiH，得到实验测得的晶格参数对质量的依赖。</p>
+<h2 id="on-many-processes">多进程<a class="headerlink" href="#on-many-processes" title="Permanent link">&para;</a></h2>
+<p>在 <code>mpirun</code> 下珠子在进程间分担，每个进程计算自己珠子的力，<code>P</code> 个珠子至多 <code>P</code> 个进程；每个进程随后走相同的步，运行与单进程一致。一个珠子的原子不再进一步划分：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">8</span><span class="w"> </span>python<span class="w"> </span>pimd.py<span class="w">  </span><span class="c1"># 8 个珠子，每进程一个</span>
 </code></pre></div>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>thermo</code> records the quantum estimators:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>thermo</code> 记录量子估计量：</p>
 <table>
 <thead>
 <tr>
-<th>Column</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>列</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>potential_energy</code></td>
 <td>eV</td>
-<td>the mean over the beads of the potential energy</td>
+<td>势能在珠子上的平均</td>
 </tr>
 <tr>
 <td><code>kinetic_energy</code></td>
 <td>eV</td>
-<td>the kinetic energy of the nuclei, the centroid-virial estimator</td>
+<td>原子核动能，质心维里估计量</td>
 </tr>
 <tr>
 <td><code>total_energy</code></td>
 <td>eV</td>
-<td>their sum</td>
+<td>两者之和</td>
 </tr>
 <tr>
 <td><code>primitive_kinetic_energy</code></td>
 <td>eV</td>
-<td>the kinetic energy of the primitive estimator, the same on average and noisier</td>
+<td>原始估计量的动能，平均相同但噪声更大</td>
 </tr>
 <tr>
-<td><code>pressure</code>, <code>stress</code></td>
+<td><code>pressure</code>、<code>stress</code></td>
 <td>GPa</td>
-<td>of the centroid virial</td>
+<td>质心维里的</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>K</td>
-<td>of the velocities of the beads, which the thermostat keeps at <code>temperature</code></td>
+<td>珠子速度的温度，恒温器保持在 <code>temperature</code></td>
 </tr>
 <tr>
 <td><code>spring_energy</code></td>
 <td>eV</td>
-<td>the energy of the springs of all the ring polymers</td>
+<td>所有环聚合物弹簧的能量</td>
 </tr>
 <tr>
 <td><code>ring_polymer_energy</code></td>
 <td>eV</td>
-<td>the energy of the ring polymers, beads, potential and springs, which <code>"nve"</code> keeps</td>
+<td>环聚合物能量（珠子、势能和弹簧），<code>"nve"</code> 保持它</td>
 </tr>
 </tbody>
 </table>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The ring polymers sample the Hamiltonian</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>环聚合物按下列哈密顿量取样：</p>
 <div class="arithmatex">\[
 H_P = \sum_{k=1}^{P} \left[ \sum_i \frac{|\mathbf{p}_i^{(k)}|^2}{2 m_i} + V(\mathbf{q}^{(k)}) \right]
 + \sum_{k=1}^{P} \sum_i \frac{1}{2} m_i \omega_P^2 \left| \mathbf{q}_i^{(k)} - \mathbf{q}_i^{(k+1)} \right|^2,
 \qquad \omega_P = \frac{P k_B T}{\hbar},
 \]</div>
-<p>at the temperature <span class="arithmatex">\(P T\)</span>, the beads of each atom in a ring, <span class="arithmatex">\(k = P + 1\)</span> the first
-(<a href="../../reference/references/#ceriotti2010">Ceriotti et al. (2010)</a>). Each step is
-BAOAB in the normal modes of the free ring polymer: half a kick of the forces of the
-potential, half a step of the free ring polymer, exactly, the thermostat, the other
-half of the free ring polymer, the forces, and the other half kick. PILE_L damps the
-centroid of each atom in <code>thermostat_damping</code> and each other mode, of frequency
-<span class="arithmatex">\(\omega_k = 2 \omega_P \sin(\pi k / P)\)</span>, critically, in <span class="arithmatex">\(1 / 2\omega_k\)</span>.</p>
-<p>A damping of <code>math.inf</code> gives the centroids no friction and no noise: they move by the
-forces alone, as in RPMD, while the other modes keep the temperature. This is
-thermostatted RPMD, for dynamics such as diffusion and vibrational spectra, in which
-the thermostat damps the spurious vibrations of the ring polymers but not the motion
-of the atoms themselves:</p>
+<p>温度为 <span class="arithmatex">\(P T\)</span>，每个原子的珠子成环，<span class="arithmatex">\(k = P + 1\)</span> 即第一个 (<a href="../../reference/references/#ceriotti2010">Ceriotti et al. (2010)</a>)。每一步是自由环聚合物简正模式中的 BAOAB：势函数力的半个冲量、自由环聚合物精确的半步、恒温器、自由环聚合物另外半步、力、以及另一半冲量。PILE_L 把每个原子的质心以 <code>thermostat_damping</code> 阻尼，其他频率为 <span class="arithmatex">\(\omega_k = 2 \omega_P \sin(\pi k / P)\)</span> 的模式以 <span class="arithmatex">\(1 / 2\omega_k\)</span> 临界阻尼。</p>
+<p>阻尼为 <code>math.inf</code> 时质心没有摩擦和噪声：它们只受力运动（同 RPMD），而其他模式保持温度。这就是恒温 RPMD，用于扩散和振动谱等动力学，恒温器阻尼环聚合物的伪振动但不阻尼原子本身的运动：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">thermostat_damping</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
 </code></pre></div>
-<p>At a pressure, the isotropic barostat of Bussi, Zykova-Timan and Parrinello
-(<a href="../../reference/references/#bussi2009">2009</a>) acts on the centroids, as in
-LAMMPS's <code>fix pimd/langevin</code> with <code>barostat BZP</code> and in i-PI: its rate <span class="arithmatex">\(\dot\epsilon\)</span>,
-of mass <span class="arithmatex">\(W = 3 N \tau^2 P k_B T\)</span> with <span class="arithmatex">\(\tau\)</span> the <code>barostat_damping</code>, is pushed by
-<span class="arithmatex">\(3 [P V (p_\text{cv} - p) + P k_B T] / W\)</span>, with <span class="arithmatex">\(p_\text{cv}\)</span> the pressure of the
-centroid virial and <span class="arithmatex">\(p\)</span> the one set, in the half steps of the forces, and damped with
-noise as the centroids in the step of the thermostat. In the half steps of the free
-ring polymer the centroids and the box grow by <span class="arithmatex">\(e^{\dot\epsilon h}\)</span> about the middle
-of the box, and the velocities of the centroids shrink by <span class="arithmatex">\(e^{-\dot\epsilon h}\)</span>,
-exactly; the other modes do not feel the barostat.</p>
-<p>The kinetic
-energy of the centroid virial is</p>
+<p>在压强下，Bussi、Zykova-Timan 和 Parrinello (<a href="../../reference/references/#bussi2009">2009</a>) 的各向同性恒压器作用于质心，同 LAMMPS 中带 <code>barostat BZP</code> 的 <code>fix pimd/langevin</code> 以及 i-PI：其变化率 <span class="arithmatex">\(\dot\epsilon\)</span>（质量 <span class="arithmatex">\(W = 3 N \tau^2 P k_B T\)</span>，<span class="arithmatex">\(\tau\)</span> 为 <code>barostat_damping</code>）在力的半步中被
+<span class="arithmatex">\(3 [P V (p_\text{cv} - p) + P k_B T] / W\)</span> 推动，<span class="arithmatex">\(p_\text{cv}\)</span> 为质心维里压强、<span class="arithmatex">\(p\)</span> 为设定值；并在恒温器步中像质心一样带噪声阻尼。在自由环聚合物的半步中，质心和盒子关于盒子中部增大 <span class="arithmatex">\(e^{\dot\epsilon h}\)</span>，质心速度精确地缩小 <span class="arithmatex">\(e^{-\dot\epsilon h}\)</span>；其他模式不受恒压器作用。</p>
+<p>质心维里动能为</p>
 <div class="arithmatex">\[
 K = \frac{3 N k_B T}{2} - \frac{1}{2P} \sum_{k, i} \left( \mathbf{q}_i^{(k)} - \mathbf{q}_i^{c} \right) \cdot \mathbf{F}_i^{(k)},
 \]</div>
-<p>with <span class="arithmatex">\(\mathbf{q}^c\)</span> the centroid of each atom and <span class="arithmatex">\(\mathbf{F}^{(k)}\)</span> the forces on
-bead <span class="arithmatex">\(k\)</span>. A system is quantum at a temperature well below <span class="arithmatex">\(\hbar\omega / k_B\)</span> of its
-vibrations; the beads needed grow as <span class="arithmatex">\(\hbar \omega_\text{max} / k_B T\)</span>, some 32 for
-water at 300 K.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>MolecularDynamics</code> raises <code>InvalidParameter</code> for <code>beads</code> that is not a positive
-integer, with a <code>LAMMPS</code> calculator or a <code>movable</code> column. A run raises it
-for an ensemble other than <code>"nvt"</code>, <code>"npt"</code> and <code>"nve"</code>, a thermostat other than
-<code>"langevin"</code> with <code>"nvt"</code> or <code>"npt"</code>, no temperature or two, and controls; with <code>"npt"</code>,
-for a barostat other than <code>"iso"</code>, two pressures, a box that is not periodic in every
-direction, and a calculator without the virial. A run without beads raises it for a
-<code>thermostat_damping</code> of <code>math.inf</code>, and every run for one that is not positive.</p>
+<p>其中 <span class="arithmatex">\(\mathbf{q}^c\)</span> 为每个原子的质心，<span class="arithmatex">\(\mathbf{F}^{(k)}\)</span> 为珠子 <span class="arithmatex">\(k\)</span> 上的力。体系在远低于其振动的 <span class="arithmatex">\(\hbar\omega / k_B\)</span> 的温度下是量子的；所需珠子数随 <span class="arithmatex">\(\hbar \omega_\text{max} / k_B T\)</span> 增长，300 K 的水约 32 个。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>beads</code> 不是正整数、与 <code>LAMMPS</code> 计算器或 <code>movable</code> 列并用时，<code>MolecularDynamics</code> 抛出 <code>InvalidParameter</code>。运行在以下情况抛出该异常：系综不是 <code>"nvt"</code>、<code>"npt"</code> 和 <code>"nve"</code>，<code>"nvt"</code> 或 <code>"npt"</code> 配 <code>"langevin"</code> 以外的恒温器，没有温度或给了两个，带控制项；<code>"npt"</code> 时恒压器不是 <code>"iso"</code>、两个压强、盒子不在每个方向周期、计算器没有维里。没有珠子的运行对 <code>math.inf</code> 的 <code>thermostat_damping</code> 抛出它，任何运行对非正值抛出它。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#ceriotti2010">Ceriotti et al. (2010)</a>; at a
-pressure also <a href="../../reference/references/#bussi2009">Bussi et al. (2009)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#ceriotti2010">Ceriotti et al. (2010)</a>；在压强下还要引用 <a href="../../reference/references/#bussi2009">Bussi et al. (2009)</a>。</p>
 </div>
+<!-- translated from d6771713fc73 -->
 
 
 

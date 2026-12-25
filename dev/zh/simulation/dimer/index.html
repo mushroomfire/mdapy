@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#saddle-points-from-one-state" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1183,7 +1183,7 @@
   <a href="#the-dimer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The dimer
+        二聚体
       
     </span>
   </a>
@@ -2278,7 +2278,7 @@
   <a href="#the-dimer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The dimer
+        二聚体
       
     </span>
   </a>
@@ -2305,18 +2305,12 @@
   
 
 
-<h1 id="saddle-points-from-one-state">Saddle points from one state<a class="headerlink" href="#saddle-points-from-one-state" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> with a potential there · any calculator</p>
+<h1 id="_1">从单个状态寻找鞍点<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a>（势函数在 GPU 上时） · 任意计算器</p>
 <p><code>mdapy.simulation.dimer(system, calculator, *, mode=None, seed=0, separation=0.01,
 max_force=0.01, max_steps=1000, max_step=0.1, timestep=0.001, turns=4, callback=None,
-log=None, log_every=10)</code> finds a saddle point of the energy near a configuration with
-the dimer method of <a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a>,
-from the forces alone. Unlike the <a href="../neb/">nudged elastic band</a>, it needs no final
-state: started near a minimum, it climbs out of it along the direction in which the
-energy rises most gently, and finds the saddle point of a way out that is not known
-beforehand. Its saddle point and the minimum give the rate of the event with
-<a href="../transition-rates/"><code>vineyard_rate</code></a>.</p>
-<p>A vacancy in copper, with one of its neighbors pushed a little toward the empty site:</p>
+log=None, log_every=10)</code> 用 <a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a> 的二聚体方法，仅凭力寻找某构型附近能量的鞍点。与<a href="../neb/">微动弹性带</a>（NEB）不同，它不需要末态：从极小点附近出发，沿能量上升最缓的方向爬出，找到事先未知的出路的鞍点。由它找到的鞍点和极小点，可用 <a href="../transition-rates/"><code>vineyard_rate</code></a> 得到事件的速率。</p>
+<p>铜中一个空位，它的一个近邻被向空位推了一点：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_vacancies</span><span class="p">,</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2329,7 +2323,7 @@ beforehand. Its saddle point and the minimum give the rate of the event with
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">add_vacancies</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">x</span> <span class="o">=</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># a neighbor of the empty site at the origin, pushed a twentieth of the way into it</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 原点空位的一个近邻，向空位推进二十分之一</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">neighbor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">hop</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">hop</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">x</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span>
@@ -2344,8 +2338,8 @@ beforehand. Its saddle point and the minimum give the rate of the event with
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">saddle</span> <span class="o">=</span> <span class="n">dimer</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">hop</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">callback</span><span class="o">=</span><span class="n">record</span><span class="p">)</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">saddle</span><span class="o">.</span><span class="n">energy</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">relaxed</span><span class="o">.</span><span class="n">energy</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV after </span><span class="si">{</span><span class="n">saddle</span><span class="o">.</span><span class="n">steps</span><span class="si">}</span><span class="s2"> steps"</span><span class="p">)</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># 0.551 eV after 109 steps</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"curvature </span><span class="si">{</span><span class="n">saddle</span><span class="o">.</span><span class="n">curvature</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> eV/Å²"</span><span class="p">)</span>  <span class="c1"># curvature -1.08 eV/Å²</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># 109 步后 0.551 eV</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"curvature </span><span class="si">{</span><span class="n">saddle</span><span class="o">.</span><span class="n">curvature</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> eV/Å²"</span><span class="p">)</span>  <span class="c1"># 曲率 -1.08 eV/Å²</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
@@ -2354,20 +2348,16 @@ beforehand. Its saddle point and the minimum give the rate of the event with
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Energy above the minimum (eV)"</span><span class="p">)</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/dimer"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The energy along the search of the dimer" src="../../../simulation/images/dimer.png" /></p>
-<p><em>The energy along the search, from the pushed neighbor to the saddle point where it
-squeezes between the four atoms that neighbor both its site and the empty one:
-0.551 eV with Zhou's EAM, the barrier of the <a href="../neb/">nudged elastic band</a> of the same
-hop. The dimer first steps up along itself, where the energy curves upward, then climbs
-along it and relaxes across it.</em></p>
+<p><img alt="二聚体搜索过程中的能量" src="../../../simulation/images/dimer.png" /></p>
+<p><em>搜索过程中的能量，从被推动的近邻到鞍点，它在那里从同时与其位点和空位点相邻的四个原子之间挤过：用 Zhou 的 EAM 为 0.551 eV，即同一跳跃的<a href="../neb/">微动弹性带</a>势垒。二聚体先沿自身方向向上走（那里能量向上弯曲），然后沿自身爬升、在垂直方向弛豫。</em></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2376,167 +2366,150 @@ along it and relaxes across it.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the configuration to start from, usually a minimum with some atoms displaced; a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column, (N, 3) bool, keeps each atom still along the directions where it is False</td>
+<td>起始构型，通常是位移了一些原子的极小点；须有 <code>mass</code> 或 <code>element</code> 列；<code>movable</code> 列（(N, 3) bool）在为 False 的方向上使原子保持静止</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>computes energies and forces</td>
+<td>计算能量和力</td>
 </tr>
 <tr>
 <td><code>mode</code></td>
 <td>(N, 3) float64</td>
 <td><code>None</code></td>
 <td></td>
-<td>the direction of the dimer to start from, of any length; the displacement that led away from the minimum is a good one; by default a random direction of <code>seed</code></td>
+<td>二聚体的起始方向，长度任意；离开极小点的位移是个好选择；默认由 <code>seed</code> 给出随机方向</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td>0</td>
 <td></td>
-<td>seed of the random direction to start from</td>
+<td>起始随机方向的种子</td>
 </tr>
 <tr>
 <td><code>separation</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>Å</td>
-<td>distance between the middle of the dimer and its far image</td>
+<td>二聚体中心与远端像点的距离</td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>eV/Å</td>
-<td>converged when no force on an atom exceeds it and the curvature along the dimer is negative</td>
+<td>原子上的力都不超过它且沿二聚体的曲率为负时收敛</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
 <td>int32</td>
 <td>1000</td>
 <td></td>
-<td>largest number of steps</td>
+<td>最大步数</td>
 </tr>
 <tr>
 <td><code>max_step</code></td>
 <td>float64</td>
 <td>0.1</td>
 <td>Å</td>
-<td>an atom goes at most this far along x, y or z in one step; where the curvature is positive, each step goes this far</td>
+<td>一步中原子沿 x、y 或 z 至多移动这么远；曲率为正处每步移动这么远</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>first time step of the FIRE dynamics</td>
+<td>FIRE 动力学的初始时间步长</td>
 </tr>
 <tr>
 <td><code>turns</code></td>
 <td>int32</td>
 <td>4</td>
 <td></td>
-<td>largest number of turns of the dimer at each step, each computing the forces once more</td>
+<td>每步中二聚体最多转动次数，每次再算一次力</td>
 </tr>
 <tr>
 <td><code>callback</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called after each step as <code>callback(step, system, energy, curvature, max_force)</code>, with the middle of the dimer as a <code>System</code>; returning True stops it</td>
+<td>每步之后以 <code>callback(step, system, energy, curvature, max_force)</code> 调用，二聚体中心作为 <code>System</code>；返回 True 则停止</td>
 </tr>
 <tr>
 <td><code>log</code></td>
-<td>str, path or stream</td>
+<td>str、路径或流</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes the search to this file, which it overwrites, or to this stream, as the <a href="../records/#log">log of molecular dynamics</a> does: a heading, then <code>step</code>, <code>max_force</code> (eV/Å), <code>energy</code> (eV), <code>curvature</code> (eV/Å²), <code>turns</code> and <code>wall</code> (s) every <code>log_every</code> steps and at the last, and how it ended</td>
+<td>把搜索写入该文件（覆盖）或该流，同<a href="../records/#log">分子动力学的日志</a>：先是表头，然后每 <code>log_every</code> 步和最后一步写 <code>step</code>、<code>max_force</code> (eV/Å)、<code>energy</code> (eV)、<code>curvature</code> (eV/Å²)、<code>turns</code> 和 <code>wall</code> (s)，最后说明如何结束</td>
 </tr>
 <tr>
 <td><code>log_every</code></td>
 <td>int32</td>
 <td>10</td>
 <td></td>
-<td>writes a row to the log every this many steps</td>
+<td>每隔这么多步向日志写一行</td>
 </tr>
 </tbody>
 </table>
-<p>It returns a <code>DimerResult</code>:</p>
+<p>它返回 <code>DimerResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the last configuration, on the saddle point when converged, with the <code>forces</code> of the calculator as a column and its <code>energy</code> in <code>info</code></td>
+<td>最后的构型，收敛时在鞍点上，带计算器的 <code>forces</code> 列和 <code>info</code> 中的 <code>energy</code></td>
 </tr>
 <tr>
 <td><code>energy</code></td>
 <td>float64</td>
-<td>its energy in eV</td>
+<td>它的能量（eV）</td>
 </tr>
 <tr>
 <td><code>mode</code></td>
 <td>(N, 3) float64</td>
-<td>the direction of the dimer, of unit length: the direction of lowest curvature of the energy, along which the saddle point is a maximum</td>
+<td>二聚体方向，单位长度：能量曲率最低的方向，鞍点沿它是极大点</td>
 </tr>
 <tr>
 <td><code>curvature</code></td>
 <td>float64</td>
-<td>curvature of the energy along <code>mode</code>, in eV/Å²; negative at a saddle point</td>
+<td>能量沿 <code>mode</code> 的曲率（eV/Å²）；鞍点处为负</td>
 </tr>
 <tr>
 <td><code>converged</code></td>
 <td>bool</td>
-<td>whether no force on an atom exceeds <code>max_force</code> and the curvature is negative</td>
+<td>是否原子上的力都不超过 <code>max_force</code> 且曲率为负</td>
 </tr>
 <tr>
 <td><code>steps</code></td>
 <td>int32</td>
-<td>number of steps taken</td>
+<td>已走步数</td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
-<td>largest force on an atom, in eV/Å</td>
+<td>原子上的最大力（eV/Å）</td>
 </tr>
 <tr>
 <td><code>computations</code></td>
 <td>int32</td>
-<td>number of energies and forces computed, of the middle and the far image of the dimer</td>
+<td>二聚体中心和远端像点的能量和力的计算次数</td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-dimer">The dimer<a class="headerlink" href="#the-dimer" title="Permanent link">&para;</a></h2>
-<p>The dimer is two images a <code>separation</code> apart: its middle, where the atoms are, and a
-far image along its direction. From the forces on both, it turns toward the direction
-in which the energy curves most gently upward, or most steeply downward, which is
-the direction of lowest curvature: at each turn one more computation of the far
-image, at a trial angle, and the curvature fitted as a function of the angle
-(<a href="../../reference/references/#heyden2005">Heyden et al. 2005</a>), each turn conjugate to
-those before it. Then the middle steps. Where the curvature along the dimer is
-positive, still in the well of a minimum, it steps up along the dimer by <code>max_step</code>.
-Where it is negative, past the inflection, it moves by FIRE on the force with its part
-along the dimer reversed: up along the dimer and down in every other direction, to a
-point where no force acts, a maximum along the dimer and a minimum across it. At that
-saddle point the dimer turns once more with a near image computed too, so that its
-direction and curvature are those of the saddle point to the second order in the
-separation.</p>
-<p>The dimer finds the saddle point nearest its start, along its first direction. Started
-along the displacement that leads away from the minimum, as the hop above, it finds the
-saddle point of that event. Started from random pushes of the atoms near a defect, each
-search finds a way out, which is how the events of a state whose neighbors are not
-known are found, and what <a href="../kinetic-monte-carlo/"><code>find_events</code></a> does by itself:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># the twelve atoms around the empty site, each pushed at random</span>
+<h2 id="the-dimer">二聚体<a class="headerlink" href="#the-dimer" title="Permanent link">&para;</a></h2>
+<p>二聚体是相距 <code>separation</code> 的两个像点：中心即原子所在处，远端像点沿其方向。根据两者上的力，它转向能量向上弯曲最缓或向下弯曲最陡的方向，即最低曲率方向：每次转动在一个试探角再计算一次远端像点，并把曲率拟合为角度的函数 (<a href="../../reference/references/#heyden2005">Heyden et al. 2005</a>)，每次转动与之前的转动共轭。然后中心移动一步。沿二聚体的曲率为正时（仍在极小点的势阱中），它沿二聚体向上走 <code>max_step</code>。曲率为负（越过拐点）时，它按 FIRE 运动，力沿二聚体的部分反向：沿二聚体向上、其他方向向下，走到不受力处，即沿二聚体为极大、垂直方向为极小的点。在该鞍点处二聚体再转一次，同时计算一个近端像点，使其方向和曲率即鞍点处的值，精确到间距的二阶。</p>
+<p>二聚体找到离起点最近、沿其初始方向的鞍点。沿离开极小点的位移出发（如上面的跳跃），它找到该事件的鞍点。从缺陷附近原子的随机推动出发，每次搜索找到一条出路；对于相邻状态未知的状态，其事件就是这样找到的，这也是 <a href="../kinetic-monte-carlo/"><code>find_events</code></a> 自动做的：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 空位周围的十二个原子，各随机推动</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">minimum_image</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">3.0</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">push</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="n">near</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
@@ -2544,32 +2517,19 @@ known are found, and what <a href="../kinetic-monte-carlo/"><code>find_events</c
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                  <span class="n">mode</span><span class="o">=</span><span class="n">push</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">moved</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"atom </span><span class="si">{</span><span class="n">moved</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">found</span><span class="o">.</span><span class="n">energy</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">relaxed</span><span class="o">.</span><span class="n">energy</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV"</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># atom 251: 0.551 eV</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># atom 31: 0.551 eV</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># atom 27: 0.551 eV</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># atom 31: 0.551 eV</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># 原子 251：0.551 eV</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># 原子 31：0.551 eV</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># 原子 27：0.551 eV</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># 原子 31：0.551 eV</span>
 </code></pre></div>
-<p>Each push led to a hop of a neighbor into the vacancy, three different neighbors among
-the four searches. Several searches can find the same saddle point; a saddle point
-whose <code>energy</code>, positions and <code>mode</code> match one found before is the same event.</p>
-<p>A smaller <code>separation</code> gives the curvature and the direction more accurately, with an
-error that falls as its square, until the rounding of the forces takes over. Each step
-costs one computation of the middle and one more for each turn, at most <code>turns</code>; the
-search above computed 461 times in 109 steps. Atoms held with <code>movable</code>, as those far
-from a defect in a large cell, take no part in the dimer and stay where they are.</p>
-<p><code>dimer</code> raises <code>InvalidParameter</code> for a non-positive <code>separation</code>, <code>max_force</code>,
-<code>max_step</code> or <code>timestep</code>, a negative <code>max_steps</code>, a <code>turns</code> or <code>log_every</code> that is not a
-positive integer, a <code>mode</code> of another shape, not finite or with no part along the
-directions the atoms may move, a calculator that does not compute energies and forces,
-or a <code>log</code> that cannot be written;
-<a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> for a
-system with neither masses nor elements; and
-<a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a> when
-an energy or a force is not finite.</p>
+<p>每次推动都导致一个近邻跳入空位，四次搜索共涉及三个不同的近邻。多次搜索可能找到同一鞍点；<code>energy</code>、位置和 <code>mode</code> 与之前找到的匹配的鞍点是同一事件。</p>
+<p>较小的 <code>separation</code> 给出更精确的曲率和方向，误差按其平方减小，直到力的舍入占主导。每步计算一次中心，每次转动再算一次，至多 <code>turns</code> 次；上面的搜索在 109 步中计算了 461 次。用 <code>movable</code> 固定的原子（如大盒子中远离缺陷的原子）不参与二聚体，停在原处。</p>
+<p>当 <code>separation</code>、<code>max_force</code>、<code>max_step</code> 或 <code>timestep</code> 不为正，<code>max_steps</code> 为负，<code>turns</code> 或 <code>log_every</code> 不是正整数，<code>mode</code> 形状不对、非有限或在原子可移动方向上没有分量，计算器不计算能量和力，或 <code>log</code> 无法写入时，<code>dimer</code> 抛出 <code>InvalidParameter</code>；体系既没有质量也没有元素时抛出 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>；能量或力不是有限数时抛出 <a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a>, and for the turns <a href="../../reference/references/#heyden2005">Heyden et al. (2005)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a>，转动引用 <a href="../../reference/references/#heyden2005">Heyden et al. (2005)</a>。</p>
 </div>
+<!-- translated from cb071df71889 -->
 
 
 

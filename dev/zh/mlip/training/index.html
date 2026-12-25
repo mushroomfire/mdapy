@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#training-a-model" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1381,7 +1381,7 @@
   <a href="#the-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The frames
+        构型
       
     </span>
   </a>
@@ -1392,19 +1392,19 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Parameters">
+    <nav class="md-nav" aria-label="参数">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#an-input-file-of-mirap" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An input file of mirap
+        mirap 的输入文件
       
     </span>
   </a>
@@ -1420,19 +1420,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#the-folder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The folder
+        文件夹
       
     </span>
   </a>
@@ -1448,7 +1448,7 @@
   <a href="#going-on-after-a-stop" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Going on after a stop
+        停止后继续训练
       
     </span>
   </a>
@@ -1459,7 +1459,7 @@
   <a href="#memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Memory
+        内存
       
     </span>
   </a>
@@ -1470,7 +1470,7 @@
   <a href="#what-is-not-there-yet" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is not there yet
+        尚未支持的功能
       
     </span>
   </a>
@@ -1481,7 +1481,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1892,7 +1892,7 @@
   <a href="#the-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The frames
+        构型
       
     </span>
   </a>
@@ -1903,19 +1903,19 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Parameters">
+    <nav class="md-nav" aria-label="参数">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#an-input-file-of-mirap" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An input file of mirap
+        mirap 的输入文件
       
     </span>
   </a>
@@ -1931,19 +1931,19 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Results">
+    <nav class="md-nav" aria-label="结果">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#the-folder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The folder
+        文件夹
       
     </span>
   </a>
@@ -1959,7 +1959,7 @@
   <a href="#going-on-after-a-stop" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Going on after a stop
+        停止后继续训练
       
     </span>
   </a>
@@ -1970,7 +1970,7 @@
   <a href="#memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Memory
+        内存
       
     </span>
   </a>
@@ -1981,7 +1981,7 @@
   <a href="#what-is-not-there-yet" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is not there yet
+        尚未支持的功能
       
     </span>
   </a>
@@ -1992,7 +1992,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2020,13 +2020,9 @@
 
 
 <!-- needs: gpu -->
-<h1 id="training-a-model">Training a model<a class="headerlink" href="#training-a-model" title="Permanent link">&para;</a></h1>
-<p><code>train_mirap</code> trains a <a href="../../simulation/potentials/mirap/">MIRAP</a> potential on frames with
-energies, forces and virials, on one NVIDIA GPU and without PyTorch. It follows the recipe of
-<a href="https://github.com/mushroomfire/mirap">mirap</a> and reads its input files. Take mirap itself for
-what is <a href="#what-is-not-there-yet">not there yet</a>, and <a href="../active-learning/">Active learning</a> to let
-a loop choose the frames.</p>
-<p>A small model of aluminium, with an EAM potential in the place of DFT:</p>
+<h1 id="_1">训练模型<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>train_mirap</code> 在一块 NVIDIA GPU 上、无需 PyTorch，用带能量、力和维里的构型训练 <a href="../../simulation/potentials/mirap/">MIRAP</a> 势函数。它沿用 <a href="https://github.com/mushroomfire/mirap">mirap</a> 的训练方案，并读取 mirap 的输入文件。<a href="#what-is-not-there-yet">尚未支持</a>的功能请用 mirap 本身；要让一个循环来挑选构型，请看<a href="../active-learning/">主动学习</a>。</p>
+<p>下面是一个铝的小模型，用 EAM 势函数代替 DFT：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span><span class="p">,</span> <span class="n">MIRAP</span>
@@ -2036,7 +2032,7 @@ a loop choose the frames.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">teacher</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">])</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">3.85</span><span class="p">,</span> <span class="mf">4.25</span><span class="p">,</span> <span class="mi">9</span><span class="p">)):</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 32 atoms</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 32 个原子</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">perturb</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">strain</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">k</span><span class="p">):</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">label</span> <span class="o">=</span> <span class="n">teacher</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -2046,12 +2042,12 @@ a loop choose the frames.</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">training</span> <span class="o">=</span> <span class="n">train_mirap</span><span class="p">(</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="s2">"al"</span><span class="p">,</span>  <span class="c1"># the folder of the training</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="s2">"al"</span><span class="p">,</span>  <span class="c1"># 训练的文件夹</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">frames</span><span class="p">,</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">valid</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>  <span class="c1"># a tenth is held out for the errors</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">valid</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>  <span class="c1"># 留出十分之一用于计算误差</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">preset</span><span class="o">=</span><span class="s2">"S"</span><span class="p">,</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">epochs</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mole_experts"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}},</span>  <span class="c1"># one element needs no experts</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mole_experts"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}},</span>  <span class="c1"># 单一元素不需要专家混合</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">)</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="nb">print</span><span class="p">(</span><span class="n">training</span><span class="o">.</span><span class="n">errors</span><span class="p">[</span><span class="s2">"valid"</span><span class="p">])</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="n">training</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
@@ -2067,202 +2063,190 @@ a loop choose the frames.</p>
 <a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/training"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The force errors of the training and the validation frames against the epoch" src="../../../mlip/images/training.png" /></p>
-<p><em>The mean absolute force errors of the frames trained on and of those held out, after each
-epoch.</em></p>
-<h2 id="the-frames">The frames<a class="headerlink" href="#the-frames" title="Permanent link">&para;</a></h2>
-<p><code>train</code>, <code>valid</code> and <code>test</code> are lists of <code>System</code> or the path of an extended XYZ file. Labels are</p>
+<p><img alt="训练构型与验证构型的力误差随 epoch 的变化" src="../../../mlip/images/training.png" /></p>
+<p><em>每个 epoch 之后，训练所用构型和留出构型的力的平均绝对误差。</em></p>
+<h2 id="the-frames">构型<a class="headerlink" href="#the-frames" title="Permanent link">&para;</a></h2>
+<p><code>train</code>、<code>valid</code> 和 <code>test</code> 是 <code>System</code> 列表或扩展 XYZ 文件的路径。标签包括</p>
 <ul>
-<li>the info <code>energy</code>, in eV;</li>
-<li>the column <code>forces</code>, (N, 3) in eV/Å;</li>
-<li>the info <code>virial</code>, (3, 3) in eV, or else <code>stress</code>, (3, 3) in GPa; in an extended XYZ file
-  the stress is in eV/Å³, and is converted.</li>
+<li>info 中的 <code>energy</code>，单位为 eV；</li>
+<li><code>forces</code> 列，(N, 3)，单位为 eV/Å；</li>
+<li>info 中的 <code>virial</code>，(3, 3)，单位为 eV；否则为 <code>stress</code>，(3, 3)，单位为 GPa；在扩展 XYZ 文件中应力单位为 eV/Å³，会自动换算。</li>
 </ul>
-<p>A frame may lack any of them, and then adds nothing to that part of the loss. The info
-<code>weight</code>, up to 100, is the weight of the frame in the loss. Energies far from zero are no
-problem: a reference energy of each element is fitted before the first step, again after each
-epoch, and at the end on all frames of the training.
-<a href="../checks/">Checking frames</a> finds the labels that would spoil a model.</p>
-<p>With <code>valid</code> a number, that share of <code>train</code> is held out, evenly over the sets of elements and
-the sizes. Frames of at most 4 atoms, and kinds with fewer than 20 frames, all stay in the
-training.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>train_mirap(folder, train, valid, *, ...)</code>:</p>
+<p>构型可以缺少其中任意一项，缺少的项就不计入损失函数的相应部分。info 中的 <code>weight</code>（最大 100）是该构型在损失函数中的权重。能量远离零点没有问题：每种元素的参考能量在第一步之前拟合一次，每个 epoch 之后再拟合一次，最后在训练的全部构型上拟合。<a href="../checks/">检查构型</a>可以找出会损害模型的标签。</p>
+<p>当 <code>valid</code> 是一个数时，从 <code>train</code> 中按该比例留出构型，在各元素组合和各种大小中均匀抽取。至多 4 个原子的构型，以及构型少于 20 个的类别，全部保留在训练中。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>train_mirap(folder, train, valid, *, ...)</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>folder</code></td>
-<td>str or path</td>
+<td>str 或路径</td>
 <td></td>
 <td></td>
-<td>the folder of the training, made if it is not there</td>
+<td>训练的文件夹，不存在时会创建</td>
 </tr>
 <tr>
 <td><code>train</code></td>
-<td>list of <code>System</code>, or path</td>
+<td><code>System</code> 列表或路径</td>
 <td></td>
 <td></td>
-<td>the frames to train on</td>
+<td>用于训练的构型</td>
 </tr>
 <tr>
 <td><code>valid</code></td>
-<td>list of <code>System</code>, path or float64</td>
+<td><code>System</code> 列表、路径或 float64</td>
 <td>0.1</td>
 <td></td>
-<td>the frames the errors are computed on after each epoch, or the share of <code>train</code> held out for them</td>
+<td>每个 epoch 之后用于计算误差的构型，或从 <code>train</code> 中为此留出的比例</td>
 </tr>
 <tr>
 <td><code>test</code></td>
-<td>list of <code>System</code>, or path</td>
+<td><code>System</code> 列表或路径</td>
 <td><code>None</code></td>
 <td></td>
-<td>frames for the errors of the final model</td>
+<td>用于计算最终模型误差的构型</td>
 </tr>
 <tr>
 <td><code>preset</code></td>
 <td>str</td>
 <td><code>"M"</code></td>
 <td></td>
-<td>the size of the model, <code>"S"</code>, <code>"M"</code> or <code>"L"</code>: from the fastest to the most accurate</td>
+<td>模型大小，<code>"S"</code>、<code>"M"</code> 或 <code>"L"</code>：从最快到最准确</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>sequence of str</td>
+<td>str 序列</td>
 <td><code>None</code></td>
 <td></td>
-<td>the elements of the model; by default those of the frames</td>
+<td>模型的元素；默认为构型中出现的元素</td>
 </tr>
 <tr>
 <td><code>cutoff_radial</code></td>
 <td>float64</td>
 <td>6</td>
 <td>Å</td>
-<td>the cutoff of the distances</td>
+<td>距离的截断半径</td>
 </tr>
 <tr>
 <td><code>cutoff_angular</code></td>
 <td>float64</td>
 <td>5</td>
 <td>Å</td>
-<td>the cutoff of the angles</td>
+<td>角度的截断半径</td>
 </tr>
 <tr>
 <td><code>epochs</code></td>
 <td>int32</td>
 <td>100</td>
 <td></td>
-<td>how often each frame is used</td>
+<td>每个构型使用的次数</td>
 </tr>
 <tr>
 <td><code>batch_size</code></td>
 <td>int32</td>
 <td>8</td>
 <td></td>
-<td>the frames of a step</td>
+<td>一步中的构型数</td>
 </tr>
 <tr>
 <td><code>batch_atoms</code></td>
 <td>int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>about how many atoms a step has, in place of <code>batch_size</code></td>
+<td>一步中大约包含的原子数，代替 <code>batch_size</code></td>
 </tr>
 <tr>
 <td><code>lr</code></td>
 <td>float64</td>
 <td>4e-3</td>
 <td></td>
-<td>the learning rate after the first epoch</td>
+<td>第一个 epoch 之后的学习率</td>
 </tr>
 <tr>
 <td><code>lr_min</code></td>
 <td>float64</td>
 <td>2e-6</td>
 <td></td>
-<td>the learning rate at the end</td>
+<td>结束时的学习率</td>
 </tr>
 <tr>
 <td><code>max_hours</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>h</td>
-<td>ends before the epoch that would not fit in this time from the call, <a href="#going-on-after-a-stop">below</a></td>
+<td>在从调用起算的这段时间内容纳不下下一个 epoch 时提前结束，<a href="#going-on-after-a-stop">见下文</a></td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td>0</td>
 <td></td>
-<td>of the share held out, the first parameters and the order of the frames</td>
+<td>留出部分、初始参数和构型顺序的随机种子</td>
 </tr>
 <tr>
 <td><code>settings</code></td>
-<td>path or dict</td>
+<td>路径或 dict</td>
 <td><code>None</code></td>
 <td></td>
-<td>an input file of <code>mirap train</code>, or its tables, <a href="#an-input-file-of-mirap">below</a></td>
+<td><code>mirap train</code> 的输入文件或其中的表，<a href="#an-input-file-of-mirap">见下文</a></td>
 </tr>
 <tr>
 <td><code>log</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>print a line for each epoch</td>
+<td>每个 epoch 打印一行</td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called as <code>progress(done, total)</code> with the steps</td>
+<td>按步数以 <code>progress(done, total)</code> 调用</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>stops the training; the same call goes on from its last checkpoint</td>
+<td>停止训练；同样的调用会从最后一个检查点继续</td>
 </tr>
 </tbody>
 </table>
-<p><code>start</code>, a model to start from, is refused for now.</p>
-<h3 id="an-input-file-of-mirap">An input file of mirap<a class="headerlink" href="#an-input-file-of-mirap" title="Permanent link">&para;</a></h3>
-<p><code>settings</code> takes the TOML file of a <code>mirap train</code>, or a dict of its tables <code>"model"</code> and
-<code>"train"</code>, for the keys that have no parameter above. A key is given once, there or as a
-parameter:</p>
+<p>作为训练起点的模型 <code>start</code> 目前会被拒绝。</p>
+<h3 id="an-input-file-of-mirap">mirap 的输入文件<a class="headerlink" href="#an-input-file-of-mirap" title="Permanent link">&para;</a></h3>
+<p><code>settings</code> 接受 <code>mirap train</code> 的 TOML 文件，或由它的 <code>"model"</code> 和 <code>"train"</code> 两个表组成的 dict，用于上面没有对应参数的键。每个键只给一次，或在此处给出，或作为参数给出：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">settings</span><span class="o">=</span><span class="s2">"input.toml"</span><span class="p">)</span>  <span class="c1"># the frames are in the file too</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">settings</span><span class="o">=</span><span class="s2">"input.toml"</span><span class="p">)</span>  <span class="c1"># 构型也在该文件中</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">train_mirap</span><span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="s2">"run-2"</span><span class="p">,</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">frames</span><span class="p">,</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">preset</span><span class="o">=</span><span class="s2">"M"</span><span class="p">,</span>  <span class="c1"># to be given when there is a table "model"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">preset</span><span class="o">=</span><span class="s2">"M"</span><span class="p">,</span>  <span class="c1"># 有 "model" 表时必须给出</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mole_experts"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="s2">"train"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"lambda_e"</span><span class="p">:</span> <span class="mf">20.0</span><span class="p">,</span> <span class="s2">"stage2_start"</span><span class="p">:</span> <span class="mf">0.67</span><span class="p">,</span> <span class="s2">"eval_every"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="p">},</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span>
 </code></pre></div>
-<p>Keys that only tell how mirap runs, such as <code>compile</code> or <code>device</code>, are ignored. A key whose
-value MDAPY cannot follow is an error that names it. The meaning of the keys is in
-<a href="https://mushroomfire.github.io/mirap/">mirap's documentation</a>.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>train_mirap</code> returns a <code>MIRAPTraining</code>:</p>
+<p>只说明 mirap 如何运行的键（例如 <code>compile</code> 或 <code>device</code>）会被忽略。MDAPY 无法照其值执行的键会报错，错误信息指出该键。各键的含义见 <a href="https://mushroomfire.github.io/mirap/">mirap 的文档</a>。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>train_mirap</code> 返回一个 <code>MIRAPTraining</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2270,117 +2254,103 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 <td><code>model</code></td>
 <td>str</td>
 <td></td>
-<td>the path of the model file, for <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> and <code>pair_style mirap/kk</code> of LAMMPS</td>
+<td>模型文件的路径，供 <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> 和 LAMMPS 的 <code>pair_style mirap/kk</code> 使用</td>
 </tr>
 <tr>
 <td><code>finished</code></td>
 <td>bool</td>
 <td></td>
-<td><code>False</code> when <code>max_hours</code> ended it: the same call goes on</td>
+<td>因 <code>max_hours</code> 而结束时为 <code>False</code>：同样的调用会继续训练</td>
 </tr>
 <tr>
 <td><code>errors</code></td>
 <td>dict</td>
-<td>eV per atom, eV/Å, GPa</td>
-<td>of <code>"train"</code>, <code>"valid"</code> and <code>"test"</code> the errors of the final model: <code>energy_rmse</code>, <code>energy_mae</code>, <code>forces_rmse</code>, <code>forces_mae</code>, <code>stress_rmse</code>, <code>stress_mae</code></td>
+<td>每原子 eV、eV/Å、GPa</td>
+<td>最终模型在 <code>"train"</code>、<code>"valid"</code> 和 <code>"test"</code> 上的误差：<code>energy_rmse</code>、<code>energy_mae</code>、<code>forces_rmse</code>、<code>forces_mae</code>、<code>stress_rmse</code>、<code>stress_mae</code></td>
 </tr>
 <tr>
 <td><code>table</code></td>
 <td>polars.DataFrame</td>
-<td>as <code>errors</code></td>
-<td>a row for each epoch: <code>epoch</code>, <code>lr</code>, <code>loss</code>, and the errors as <code>train_energy_rmse</code> or <code>valid_forces_mae</code></td>
+<td>同 <code>errors</code></td>
+<td>每个 epoch 一行：<code>epoch</code>、<code>lr</code>、<code>loss</code>，以及形如 <code>train_energy_rmse</code> 或 <code>valid_forces_mae</code> 的误差</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
+<td>str 元组</td>
 <td></td>
-<td>the elements of the model</td>
+<td>模型的元素</td>
 </tr>
 <tr>
 <td><code>frames</code></td>
 <td>dict</td>
 <td></td>
-<td>the number of frames of each set</td>
+<td>各数据集的构型数</td>
 </tr>
 </tbody>
 </table>
-<p><a href="../errors/"><code>predict</code></a> gives the errors frame by frame.</p>
-<h3 id="the-folder">The folder<a class="headerlink" href="#the-folder" title="Permanent link">&para;</a></h3>
+<p><a href="../errors/"><code>predict</code></a> 给出逐构型的误差。</p>
+<h3 id="the-folder">文件夹<a class="headerlink" href="#the-folder" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>File</th>
-<th>Holds</th>
+<th>文件</th>
+<th>内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>mirap.txt</code></td>
-<td>the model of the last checkpoint, and at the end the final one</td>
+<td>最后一个检查点的模型，结束时为最终模型</td>
 </tr>
 <tr>
 <td><code>training.npz</code></td>
-<td>the last checkpoint: the parameters and all that is needed to go on</td>
+<td>最后一个检查点：参数以及继续训练所需的一切</td>
 </tr>
 <tr>
 <td><code>loss.out</code></td>
-<td>the errors of each epoch, as mirap writes them: meV per atom, meV/Å, GPa</td>
+<td>每个 epoch 的误差，格式同 mirap 的输出：每原子 meV、meV/Å、GPa</td>
 </tr>
 <tr>
 <td><code>train.log</code></td>
-<td>the lines printed</td>
+<td>打印过的各行</td>
 </tr>
 <tr>
 <td><code>input.toml</code></td>
-<td>every setting, as an input of <code>mirap train</code></td>
+<td>全部设置，可作为 <code>mirap train</code> 的输入</td>
 </tr>
 <tr>
 <td><code>result.json</code></td>
-<td>how the training ended, and the errors of the final model</td>
+<td>训练如何结束，以及最终模型的误差</td>
 </tr>
 </tbody>
 </table>
-<h2 id="going-on-after-a-stop">Going on after a stop<a class="headerlink" href="#going-on-after-a-stop" title="Permanent link">&para;</a></h2>
-<p>The same call goes on from the last checkpoint, written after every epoch, with the frames
-of each step as if it had not been stopped. The models of two trainings with the same input
-still differ a little, stopped or not. So a job of a cluster that reaches its time limit is
-submitted again as it is. With <code>max_hours</code> it ends by itself before the epoch that would not
-fit, but for the first of a call. Reading the frames counts; the last fit of the energy
-references and the final errors come after the time and take about as long as an epoch: set
-<code>max_hours</code> lower than the limit of the job by two epochs or more. When the training has ended,
-the call returns its result at once.</p>
-<p>The folder belongs to one training: other frames or settings, the number of epochs among
-them, are an error. <code>max_hours</code> and <code>log</code> may change.</p>
-<h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
-<p>The memory of the GPU grows with the atoms of a step, their neighbors and the size of the
-model. A step of 30 000 atoms with about 50 neighbors each within 6 Å takes about 0.6 GiB for
-S, 1.2 GiB for M and 2.3 GiB for L. When a step does not fit, take a smaller <code>batch_size</code> or
-<code>batch_atoms</code>.</p>
-<p>The frames stay in the memory of the computer, with the vectors to the neighbors within
-<code>cutoff_radial</code> of all their atoms: 16 bytes for each, so about 0.8 GB for a million atoms with
-50 neighbors.</p>
-<h2 id="what-is-not-there-yet">What is not there yet<a class="headerlink" href="#what-is-not-there-yet" title="Permanent link">&para;</a></h2>
+<h2 id="going-on-after-a-stop">停止后继续训练<a class="headerlink" href="#going-on-after-a-stop" title="Permanent link">&para;</a></h2>
+<p>同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续时每一步所用的构型与没有停止过时相同。无论是否中途停止，同样的输入训练两次，得到的模型仍会略有差别。因此，达到时间限制的集群作业原样重新提交即可。设置 <code>max_hours</code> 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 <code>max_hours</code> 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。</p>
+<p>一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中）会报错。<code>max_hours</code> 和 <code>log</code> 可以更改。</p>
+<h2 id="memory">内存<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
+<p>GPU 显存占用随一步中的原子数、它们的近邻数和模型大小增长。一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 模型约需 0.6 GiB，M 约 1.2 GiB，L 约 2.3 GiB。如果一步放不下，请减小 <code>batch_size</code> 或 <code>batch_atoms</code>。</p>
+<p>构型保存在计算机内存中，连同其所有原子到 <code>cutoff_radial</code> 内各近邻的矢量：每个矢量 16 字节，因此一百万个原子、50 个近邻约需 0.8 GB。</p>
+<h2 id="what-is-not-there-yet">尚未支持的功能<a class="headerlink" href="#what-is-not-there-yet" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Fine-tuning</strong>: every training starts from new parameters.</li>
-<li><strong>Several GPUs</strong>: a training runs on one.</li>
-<li><strong>AMD GPUs</strong>: the training has not been tested on them.</li>
-<li><strong>Other models of mirap</strong>: the larger sizes, magnetic models and models with charges.</li>
-<li><strong>Extrapolation grades</strong>, by which <a href="../active-learning/#training-with-mirap">active learning</a> can choose frames.</li>
+<li><strong>微调</strong>：每次训练都从新的参数开始。</li>
+<li><strong>多块 GPU</strong>：一次训练只在一块上运行。</li>
+<li><strong>AMD GPU</strong>：训练尚未在其上测试过。</li>
+<li><strong>mirap 的其他模型</strong>：更大的尺寸、磁性模型和带电荷的模型。</li>
+<li><strong>外推等级</strong>：<a href="../active-learning/#training-with-mirap">主动学习</a>可以用它来挑选构型。</li>
 </ul>
-<p><a href="https://mushroomfire.github.io/mirap/">mirap</a> does all of these.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><a href="https://mushroomfire.github.io/mirap/">mirap</a> 支持以上全部功能。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>InvalidParameter</code>: there is no GPU, or no GPU part of MDAPY (<code>pip install "mdapy[cuda12]"</code>);
-  a setting is not valid, or only mirap has it; no frame has a label; the folder holds a training
-  of other frames or settings.</li>
-<li><code>CalculationFailed</code>: the loss is no longer finite. Look at the labels, or lower <code>lr</code>.</li>
-<li><code>Cancelled</code>: <code>cancel</code> was set.</li>
-<li><code>MemoryError</code>: a step does not fit in the memory of the GPU.</li>
+<li><code>InvalidParameter</code>：没有 GPU，或没有 MDAPY 的 GPU 部分（<code>pip install "mdapy[cuda12]"</code>）；某项设置无效，或只有 mirap 支持；没有任何构型带标签；文件夹中保存的是其他构型或设置的训练。</li>
+<li><code>CalculationFailed</code>：损失函数不再是有限值。请检查标签，或减小 <code>lr</code>。</li>
+<li><code>Cancelled</code>：<code>cancel</code> 被置位。</li>
+<li><code>MemoryError</code>：一步放不进 GPU 显存。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p>MIRAP: <a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p>MIRAP：<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>。</p>
 </div>
+<!-- translated from 47286422ddbb -->
 
 
 

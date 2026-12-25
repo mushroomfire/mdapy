@@ -1135,7 +1135,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1146,7 +1146,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2401,7 +2401,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2412,7 +2412,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2444,7 +2444,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">StillingerWeber</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># silicon of Stillinger and Weber (1985), as a line of a .sw file of LAMMPS:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Stillinger 和 Weber (1985) 的硅，写成 LAMMPS 的 .sw 文件中的一行：</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># epsilon sigma a lambda gamma cos(theta0) A B p q tol</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"Si.sw"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"Si Si Si 2.1683 2.0951 1.80 21.0 1.20 -0.333333333333 7.049556277 0.6022245584 4.0 0.0 0.0</span><span class="se">\n</span><span class="s2">"</span>
@@ -2452,8 +2452,7 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">StillingerWeber</span><span class="p">(</span><span class="s2">"Si.sw"</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">potential</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span> <span class="n">potential</span><span class="o">.</span><span class="n">cutoff</span>
 </code></pre></div>
-<p>The energy of silicon in the diamond and the simple cubic crystal against the
-volume of an atom:</p>
+<p>金刚石结构和简单立方结构的硅的能量随单个原子所占体积的变化：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2477,14 +2476,9 @@ volume of an atom:</p>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/stillinger-weber"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Energy of silicon in two crystals with the Stillinger–Weber potential" src="../../../../simulation/potentials/images/stillinger-weber.png" /></p>
-<p><em>Silicon of the Stillinger–Weber potential: the diamond crystal is the most
-stable, at 4.34 eV per atom and 20.0 Å³, its tetrahedral angles favored by
-the three-body term.</em></p>
-<p><code>StillingerWeber(path, elements=None)</code> reads a potential file of
-<code>pair_style sw</code> of LAMMPS, in metal units, and computes it as LAMMPS does. The
-energy is a sum of pairs and of the angles of each atom with two of its
-neighbors:</p>
+<p><img alt="Stillinger–Weber 势给出的两种硅晶体的能量" src="../../../../simulation/potentials/images/stillinger-weber.png" /></p>
+<p><em>Stillinger–Weber 势的硅：金刚石晶体最稳定，每原子 4.34 eV、20.0 Å³，其四面体键角受三体项青睐。</em></p>
+<p><code>StillingerWeber(path, elements=None)</code> 读取 LAMMPS <code>pair_style sw</code> 的势函数文件（metal 单位），并按 LAMMPS 的方式计算。能量是对原子对、以及每个原子与其两个近邻构成的键角求和：</p>
 <div class="arithmatex">\[
 E = \sum_i \sum_{j &gt; i} \phi_2(r_{ij}) + \sum_i \sum_{j \neq i} \sum_{k &gt; j} \phi_3(r_{ij}, r_{ik}, \theta_{jik})
 \]</div>
@@ -2494,95 +2488,75 @@ E = \sum_i \sum_{j &gt; i} \phi_2(r_{ij}) + \sum_i \sum_{j \neq i} \sum_{k &gt; 
 \phi_3 = \lambda \varepsilon \left( \cos\theta_{jik} - \cos\theta_0 \right)^2
 e^{\gamma \sigma / (r_{ij} - a \sigma)} e^{\gamma \sigma / (r_{ik} - a \sigma)}
 \]</div>
-<p>both zero beyond a σ.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>两者在超过 a σ 时均为零。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path-like</td>
-<td>a <code>.sw</code> file: for each triplet of elements i, j, k, the 11 numbers ε, σ, a, λ, γ, cos θ0, A, B, p, q and tol, over one or more lines</td>
+<td>str 或类路径对象</td>
+<td><code>.sw</code> 文件：每个元素三元组 i、j、k 有 11 个数 ε、σ、a、λ、γ、cos θ0、A、B、p、q 和 tol，占一行或多行</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>sequence of str, or mapping</td>
-<td>the elements to use, as the names after the file in <code>pair_coeff</code> of LAMMPS; every triplet of them needs an entry. A mapping takes the element of the atoms to a label of the file. Default every element of the file</td>
+<td>str 序列或映射</td>
+<td>要使用的元素，相当于 LAMMPS <code>pair_coeff</code> 中文件名之后的名称；它们的每个三元组都需要有条目。映射把原子的元素对应到文件中的标签。默认使用文件中的全部元素</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
-<td><code>"cpu"</code>, or <code>"cuda"</code> to compute on an NVIDIA GPU: see <a href="../../gpu/">On the GPU</a></td>
+<td><code>"cpu"</code>，或用 <code>"cuda"</code> 在 NVIDIA GPU 上计算：见<a href="../../gpu/">在 GPU 上</a></td>
 </tr>
 <tr>
 <td><code>precision</code></td>
-<td>str or <code>None</code></td>
-<td>on the GPU <code>"mixed"</code> (by default) or <code>"double"</code>; the processor computes in double precision only</td>
+<td>str 或 <code>None</code></td>
+<td>在 GPU 上为 <code>"mixed"</code>（默认）或 <code>"double"</code>；CPU 只以双精度计算</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
 <td>str</td>
-<td>the potential file</td>
+<td>势函数文件</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the elements of the potential</td>
+<td>str 元组</td>
+<td>势函数的元素</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>the largest radius of a pair in Å: a σ, or less where tol is given</td>
+<td>原子对的最大半径，单位 Å：a σ，给出 tol 时更小</td>
 </tr>
 </tbody>
 </table>
-<p>The pair i–j takes ε, σ, a, A, B, p, q and tol of the entry i j j; the angle
-j–i–k, λ and cos θ0 of the entry i j k, and γ, σ and a of i j j and i k k for
-its two arms. A tol above zero ends each pair where its energy falls below
-tol, as LAMMPS does, at most 0.01. The energy and the virial of a pair are
-shared equally between its two atoms, and those of an angle among its three
-atoms. For the heat flux of the <a href="../../../properties/green-kubo/">Green–Kubo</a> and
-<a href="../../../properties/hnemd/">HNEMD</a> conductivities, which these shares would get wrong,
-each angle's energy stays whole with its centre atom and the virial of each atom is that
-of the derivatives of the others' energies by its position
-(<a href="../../../reference/references/#fan2015">Fan et al. (2015)</a>); their sums are the
-same.</p>
-<p><strong>Entries that disagree.</strong> The angle j–i–k is in the entries i j k and
-i k j, and the pair i–j in i j j and j i i. LAMMPS takes one of them by the
-order of the neighbors or the numbering of the atoms, so that its results
-depend on them when the entries differ, as in <code>CdTeZnSeHgS0.sw</code> of LAMMPS by
-1e-8. MDAPY takes their mean; when they agree, the results are those of
-LAMMPS.</p>
-<p>The <code>threebody off</code> keyword and the styles <code>sw/mod</code> and <code>sw/angle/table</code> of
-LAMMPS are not part of <code>StillingerWeber</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>StillingerWeber</code> raises <code>InvalidParameter</code> for a file that cannot be read,
-is in other units than metal, or whose values are not entries of 14; an entry
-with a word for a number, numbers that are not finite or negative parameters
-but cos θ0; two entries of one triplet; a missing triplet of the elements
-used; elements that are not in the file, named twice, or labels that are not
-elements and are not mapped; and atoms of an element it has no entries for.</p>
+<p>原子对 i–j 的 ε、σ、a、A、B、p、q 和 tol 取自条目 i j j；键角 j–i–k 的 λ 和 cos θ0 取自条目 i j k，其两条臂的 γ、σ 和 a 分别取自 i j j 和 i k k。大于零的 tol 使每对原子在能量降到 tol 以下处截止（与 LAMMPS 相同），tol 至多为 0.01。原子对的能量和维里由两个原子平分，键角的能量和维里由三个原子分担。对 <a href="../../../properties/green-kubo/">Green–Kubo</a> 和 <a href="../../../properties/hnemd/">HNEMD</a> 热导率的热流，这种分配会给出错误结果，因此每个键角的能量整个归于其中心原子，每个原子的维里取其他原子能量对其位置的导数所给出的维里（<a href="../../../reference/references/#fan2015">Fan et al. (2015)</a>）；两者之和相同。</p>
+<p><strong>条目不一致时。</strong> 键角 j–i–k 出现在条目 i j k 和 i k j 中，原子对 i–j 出现在 i j j 和 j i i 中。LAMMPS 按近邻顺序或原子编号取其中一个，因此当条目不同时其结果依赖于这些顺序，例如 LAMMPS 的 <code>CdTeZnSeHgS0.sw</code> 可相差 1e-8。MDAPY 取两者的平均值；当两者一致时，结果与 LAMMPS 相同。</p>
+<p>LAMMPS 的 <code>threebody off</code> 关键字以及 <code>sw/mod</code> 和 <code>sw/angle/table</code> 形式不在 <code>StillingerWeber</code> 中。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>在以下情况下 <code>StillingerWeber</code> 抛出 <code>InvalidParameter</code>：文件无法读取、单位不是 metal，或数值不是 14 个一组的条目；条目中应为数字处是单词、数值非有限，或除 cos θ0 外的参数为负；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#stillinger1985">Stillinger and Weber (1985)</a>, and the paper of the parameters.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#stillinger1985">Stillinger and Weber (1985)</a>，以及参数来源的论文。</p>
 </div>
+<!-- translated from f97095eb1e3e -->
 
 
 

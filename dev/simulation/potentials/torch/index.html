@@ -2784,9 +2784,9 @@ calculator its list with the skin, of which it takes the pairs within the cutoff
 at each step.</p>
 <h2 id="on-several-processes">On several processes<a class="headerlink" href="#on-several-processes" title="Permanent link">&para;</a></h2>
 <p>On <a href="../../processes/">several processes</a>, each computes the atoms of its brick and
-the ghosts around it whole, as <a href="../mirap/">MIRAP</a> does: ghosts within twice the
-reach, and the neighbors of those within the reach and the reach less the cutoff
-further. The run is that of one process, to the rounding of the forces. A model
+the ghosts around it whole, as <a href="../mirap/">MIRAP</a> does: it takes the
+ghosts within twice the <code>reach</code>, and the neighbors of those within twice the <code>reach</code>
+less the cutoff. The run is that of one process, to the rounding of the forces. A model
 with message layers must give its <code>reach</code>: with only its cutoff, the processes
 miss the atoms its messages come from.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>

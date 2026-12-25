@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#monte-carlo-of-swaps" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1551,7 +1551,7 @@
   <a href="#swaps-of-neighbors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Swaps of neighbors
+        近邻交换
       
     </span>
   </a>
@@ -1562,7 +1562,7 @@
   <a href="#swaps-in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Swaps in molecular dynamics
+        分子动力学中的交换
       
     </span>
   </a>
@@ -1573,7 +1573,7 @@
   <a href="#with-a-nep-potential" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With a NEP potential
+        使用 NEP 势函数
       
     </span>
   </a>
@@ -1584,7 +1584,7 @@
   <a href="#with-a-mirap-potential" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With a MIRAP potential
+        使用 MIRAP 势函数
       
     </span>
   </a>
@@ -1595,7 +1595,7 @@
   <a href="#on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On the GPU
+        在 GPU 上
       
     </span>
   </a>
@@ -1606,7 +1606,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1617,7 +1617,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1628,7 +1628,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1639,7 +1639,7 @@
   <a href="#the-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The method
+        方法
       
     </span>
   </a>
@@ -1669,7 +1669,7 @@
   <span class="md-ellipsis">
     
   
-    副本交换（并行退火）
+    副本交换（并行回火）
   
 
     
@@ -2282,7 +2282,7 @@
   <a href="#swaps-of-neighbors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Swaps of neighbors
+        近邻交换
       
     </span>
   </a>
@@ -2293,7 +2293,7 @@
   <a href="#swaps-in-molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Swaps in molecular dynamics
+        分子动力学中的交换
       
     </span>
   </a>
@@ -2304,7 +2304,7 @@
   <a href="#with-a-nep-potential" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With a NEP potential
+        使用 NEP 势函数
       
     </span>
   </a>
@@ -2315,7 +2315,7 @@
   <a href="#with-a-mirap-potential" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With a MIRAP potential
+        使用 MIRAP 势函数
       
     </span>
   </a>
@@ -2326,7 +2326,7 @@
   <a href="#on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On the GPU
+        在 GPU 上
       
     </span>
   </a>
@@ -2337,7 +2337,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2348,7 +2348,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2359,7 +2359,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2370,7 +2370,7 @@
   <a href="#the-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The method
+        方法
       
     </span>
   </a>
@@ -2397,18 +2397,12 @@
   
 
 
-<h1 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor and on the <a href="../gpu/">GPU</a>, with an <a href="../potentials/eam/">EAM</a>, a <a href="../potentials/nep/">NEP</a> or a <a href="../potentials/mirap/">MIRAP</a> potential</p>
+<h1 id="_1">原子交换蒙特卡洛<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU 和 <a href="../gpu/">GPU</a>，配 <a href="../potentials/eam/">EAM</a>、<a href="../potentials/nep/">NEP</a> 或 <a href="../potentials/mirap/">MIRAP</a> 势函数</p>
 <p><code>mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
 pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
-progress=None, cancel=None)</code> brings the arrangement of the elements of an alloy to equilibrium at a
-temperature: atoms of different elements trade places, and each trade is accepted or
-rejected by the change of the energy, the rule of
-<a href="../../reference/references/#metropolis1953">Metropolis et al. (1953)</a>. The composition
-is constant and every place stays where it is. Diffusion does the same work in a
-crystal, over times far beyond molecular dynamics; here only the arrangements in
-equilibrium have a meaning, not the way to them, which is no path in time.</p>
-<p>A random alloy of three copper atoms to one of gold, at 700 K:</p>
+progress=None, cancel=None)</code> 使合金中元素的排布在某温度下达到平衡：不同元素的原子交换位置，每次交换按能量变化接受或拒绝，即 <a href="../../reference/references/#metropolis1953">Metropolis et al. (1953)</a> 的规则。组分恒定，每个位置保持原处。在晶体中扩散做同样的工作，但所需时间远超分子动力学；这里只有平衡排布有意义，达到平衡的过程不对应任何时间演化。</p>
+<p>铜、金原子数之比为 3:1 的无序合金，700 K：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">WarrenCowley</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
@@ -2421,18 +2415,16 @@ equilibrium have a meaning, not the way to them, which is no path in time.</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">random</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span><span class="n">ordered</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Cu"</span><span class="p">:</span> <span class="mf">0.75</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">},</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">random</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">700.0</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">200_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">result</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># the atoms at the end</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">result</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># 结束时的原子</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">result</span><span class="o">.</span><span class="n">acceptance</span>  <span class="c1"># 0.18</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span>  <span class="c1"># falls from -7567.6 eV to about -7607 eV, then fluctuates</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">result</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span>  <span class="c1"># 从 -7567.6 eV 降到约 -7607 eV，然后涨落</span>
 </code></pre></div>
-<p>The Warren–Cowley parameter of the second shell is 1 in the ordered crystal, where all
-second neighbors of gold are gold, and 0 in a random alloy. Heating the ordered crystal
-and cooling the random alloy step by step shows where the order is lost:</p>
+<p>第二近邻壳层的 Warren–Cowley 参数在有序晶体中为 1（金的次近邻全是金），在无序合金中为 0。逐步加热有序晶体、冷却无序合金，可见有序在何处丧失：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">order</span> <span class="o">=</span> <span class="n">WarrenCowley</span><span class="p">(</span><span class="n">num_neighbors</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">sweep</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">):</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="c1"># each temperature starts from the arrangement of the one before</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="c1"># 每个温度从前一个的排布开始</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">second</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">temperature</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">temperatures</span><span class="p">):</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">system</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span>
@@ -2455,28 +2447,15 @@ and cooling the random alloy step by step shows where the order is lost:</p>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/swap-monte-carlo"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The order of Cu3Au heated and cooled" src="../../../simulation/images/swap-monte-carlo.png" /></p>
-<p><em>The order of 2048 atoms of Cu<sub>3</sub>Au on a rigid lattice, heated and cooled with
-200 000 swaps at each temperature.</em></p>
-<p>Above 500 K both ways agree: that is equilibrium. Below, they do not: on cooling,
-ordered domains form on different sublattices and few swaps are still accepted, so
-the run is too short. Starting from both sides is the simplest check that a run is long
-enough. The temperature of the transition is that of this potential on a lattice that
-neither expands nor vibrates, not a prediction for the alloy.</p>
+<p><img alt="加热和冷却时 Cu3Au 的有序度" src="../../../simulation/images/swap-monte-carlo.png" /></p>
+<p><em>刚性晶格上 2048 个原子的 Cu<sub>3</sub>Au 的有序度，加热和冷却，每个温度 200 000 次交换。</em></p>
+<p>500 K 以上两条路径一致：即平衡。以下则不一致：冷却时有序畴在不同亚晶格上形成，仍被接受的交换很少，运行太短。从两侧出发是检查运行是否足够长的最简单方法。相变温度是该势函数在既不膨胀也不振动的晶格上的温度，不是对合金的预测。</p>
 <div class="admonition warning">
-<p class="admonition-title">Swaps drawn and swaps attempted</p>
-<p><code>swaps</code> is the number of swaps <strong>drawn</strong>. In a large system many are drawn at once,
-and those that overlap an earlier one of their batch are dropped without computing
-their energy: about half are left, 0.62 of them in 6912 atoms and 0.53 in 131 072
-atoms of this alloy; in small systems, as here, all of them. <code>attempted</code> gives the
-number of swaps whose energy was computed, the one to compare with the attempts of
-other programs.</p>
+<p class="admonition-title">抽取的交换与尝试的交换</p>
+<p><code>swaps</code> 是<strong>抽取</strong>的交换数。大体系中同时抽取许多，与同批中先前交换重叠的被丢弃而不计算其能量：约剩一半，本合金 6912 原子中为 0.62，131 072 原子中为 0.53；小体系（如本例）全部保留。<code>attempted</code> 给出计算了能量的交换数，这才是与其他程序尝试数比较的量。</p>
 </div>
-<h2 id="swaps-of-neighbors">Swaps of neighbors<a class="headerlink" href="#swaps-of-neighbors" title="Permanent link">&para;</a></h2>
-<p>With <code>max_distance</code> only atoms closer than this trade places. The equilibrium is the same;
-the way there is another one: atoms no longer jump across the box, so the composition
-is conserved locally and moves by diffusion, as when layers mix or precipitates grow. A
-layer of gold in copper, on fixed places at 1500 K:</p>
+<h2 id="swaps-of-neighbors">近邻交换<a class="headerlink" href="#swaps-of-neighbors" title="Permanent link">&para;</a></h2>
+<p>给 <code>max_distance</code> 时只有比它近的原子交换位置。平衡相同；到达它的路径不同：原子不再跨盒子跳跃，因此组分局部守恒并以扩散方式移动，如层混合或析出物长大。1500 K 下固定位置上铜中的金层：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.75</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">24</span><span class="p">))</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">z</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">z</span> <span class="o">&gt;</span> <span class="mf">33.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">z</span> <span class="o">&lt;</span> <span class="mf">56.0</span><span class="p">),</span> <span class="s2">"Au"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">)</span>
@@ -2486,11 +2465,11 @@ layer of gold in copper, on fixed places at 1500 K:</p>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">short</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">layered</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">20_000</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">longer</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">layered</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">100_000</span><span class="p">,</span> <span class="o">**</span><span class="n">near</span><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">far</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">layered</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1500.0</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">20_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">short</span><span class="o">.</span><span class="n">sweeps</span><span class="p">,</span> <span class="n">longer</span><span class="o">.</span><span class="n">sweeps</span>  <span class="c1"># 0.88 and 4.4: how often each pair of neighbors was tried</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">short</span><span class="o">.</span><span class="n">sweeps</span><span class="p">,</span> <span class="n">longer</span><span class="o">.</span><span class="n">sweeps</span>  <span class="c1"># 0.88 和 4.4：每对近邻被尝试的次数</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">gold</span><span class="p">(</span><span class="n">system</span><span class="p">):</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="c1"># the fraction of gold in slabs of one lattice constant</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="c1"># 每个晶格常数厚薄层中的金比例</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">slab</span> <span class="o">=</span> <span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="mf">3.75</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="n">system</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Au"</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">slab</span><span class="p">)</span>
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
@@ -2508,31 +2487,16 @@ layer of gold in copper, on fixed places at 1500 K:</p>
 <a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/swap-neighbors"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="A layer of gold in copper spreads by swaps of neighbors" src="../../../simulation/images/swap-neighbors.png" /></p>
-<p><em>The gold spreads from its layer when neighbors swap, and is found everywhere at once
-when atoms at any distance do.</em></p>
+<p><img alt="铜中金层通过近邻交换铺开" src="../../../simulation/images/swap-neighbors.png" /></p>
+<p><em>近邻交换时金从其层铺开，任意距离原子交换时金立刻遍布各处。</em></p>
 <ul>
-<li><code>max_distance</code> belongs between the first and the second shell of neighbors, whose
-  distances depend on the crystal; there is no default. It is at most the cutoff of the
-  potential.</li>
-<li>Every pair of places closer than <code>max_distance</code> is drawn as often as any other, whatever
-  its atoms. Pairs of elements are then tried as often as they are neighbors, not alike.
-  A pair with nothing to swap, two atoms of one element or of a pair not in <code>pairs</code>, is
-  drawn but not <code>attempted</code>. In a dilute alloy that is nearly every draw, 98 of 100 with 1 % of an
-  element: where only the equilibrium counts, swap atoms at any distance.</li>
-<li>Compare runs by <code>sweeps</code>, not by the swaps drawn: the draws that were not dropped, those
-  with nothing to swap too, over the number of pairs. A sweep is no time in seconds.
-  Real alloys mostly diffuse by vacancies, over barriers that the swaps do not know.</li>
-<li><code>fix neighbor/swap</code> of LAMMPS draws an atom and then one of its neighbors, with
-  weights, a different choice of the pairs, and so it gives other averages.</li>
+<li><code>max_distance</code> 应处于第一和第二近邻壳层之间，其距离取决于晶体；没有默认值。至多为势函数截断半径。</li>
+<li>每对比 <code>max_distance</code> 近的位置抽到的机会相同，与其原子无关。因此元素对按它们作为近邻的频率尝试，而非均等。无可交换的对（两个同元素原子，或不在 <code>pairs</code> 中的对）会被抽到但不计入 <code>attempted</code>。在稀合金中几乎每次抽取都如此，1 % 某元素时 100 次中 98 次：只关心平衡时，让任意距离的原子交换。</li>
+<li>按 <code>sweeps</code> 比较运行，而不是按抽取的交换数：前者是未被丢弃的抽取（无可交换者也计入）除以原子对总数。一个 sweep 不是以秒计的时间。真实合金主要靠空位扩散，要越过势垒，而交换并不考虑这些势垒。</li>
+<li>LAMMPS 的 <code>fix neighbor/swap</code> 先抽一个原子再抽它的一个近邻（带权重），对的选择方式不同，因此给出其他平均值。</li>
 </ul>
-<h2 id="swaps-in-molecular-dynamics">Swaps in molecular dynamics<a class="headerlink" href="#swaps-in-molecular-dynamics" title="Permanent link">&para;</a></h2>
-<p><code>SwapAtoms</code>, a <a href="../controls/">control</a> of a run of <a href="../running/">molecular dynamics</a>, makes
-the same swaps every so many steps. Between them the atoms move, relax around their new
-neighbors, vibrate, and the box expands: the elements and the positions reach
-equilibrium together (<a href="../../reference/references/#sadigh2012">Sadigh et al. 2012</a>
-combine the two so). The same alloy at 600 K and no pressure, from the random and from
-the ordered arrangement:</p>
+<h2 id="swaps-in-molecular-dynamics">分子动力学中的交换<a class="headerlink" href="#swaps-in-molecular-dynamics" title="Permanent link">&para;</a></h2>
+<p><code>SwapAtoms</code> 是<a href="../running/">分子动力学</a>运行的一个<a href="../controls/">控制项</a>，每隔若干步做同样的交换。两次之间原子运动、在新近邻周围弛豫、振动，盒子膨胀：元素与位置一起达到平衡（<a href="../../reference/references/#sadigh2012">Sadigh et al. 2012</a> 这样结合两者）。同一合金，600 K、零压，分别从无序和有序排布出发：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">SwapAtoms</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2545,20 +2509,20 @@ the ordered arrangement:</p>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">swaps</span><span class="p">])</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="n">order</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">system</span><span class="p">)[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">]</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="c1"># -0.130 and 0.029 from the random, -0.128 and 0.027 from the ordered alloy</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"swaps_accepted"</span><span class="p">]</span>  <span class="c1"># those accepted so far, at each record</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="c1"># 无序出发 -0.130 和 0.029，有序出发 -0.128 和 0.027</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"swaps_accepted"</span><span class="p">]</span>  <span class="c1"># 每条记录处已接受的次数</span>
 </code></pre></div>
-<p>Without the swaps, 4 ps of dynamics leave the two as they were.</p>
+<p>不做交换时，4 ps 动力学使两者保持原样。</p>
 <p><code>SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None,
-seed=None, name=None)</code>:</p>
+seed=None, name=None)</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2567,86 +2531,72 @@ seed=None, name=None)</code>:</p>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>steps between the swaps, which are made at the end of a step</td>
+<td>两次交换间的步数，交换在步末进行</td>
 </tr>
 <tr>
 <td><code>swaps</code></td>
 <td>int64</td>
 <td></td>
 <td></td>
-<td>number of swaps drawn each time, rounded up to whole batches</td>
+<td>每次抽取的交换数，向上取整到整批</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
-<td>float64 or (float64, float64)</td>
+<td>float64 或 (float64, float64)</td>
 <td><code>None</code></td>
 <td>K</td>
-<td>temperature of the swaps, or its values at the start and the end of the run; by default that of the thermostat of <code>"nvt"</code> or <code>"npt"</code>, along its ramp too; <code>"nve"</code> and <code>"nph"</code> need one</td>
+<td>交换温度，或运行开始和结束时的值；默认取 <code>"nvt"</code> 或 <code>"npt"</code> 恒温器的温度（含其升降温）；<code>"nve"</code> 和 <code>"nph"</code> 需给出</td>
 </tr>
 <tr>
 <td><code>pairs</code></td>
-<td>sequence of (str, str)</td>
+<td>(str, str) 序列</td>
 <td><code>None</code></td>
 <td></td>
-<td>the pairs of elements that trade places, as below</td>
+<td>交换位置的元素对，同下</td>
 </tr>
 <tr>
 <td><code>mask</code></td>
 <td>(N,) bool</td>
 <td><code>None</code></td>
 <td></td>
-<td>the places whose atoms may trade; by default all</td>
+<td>原子可交换的位置；默认全部</td>
 </tr>
 <tr>
 <td><code>max_distance</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>only atoms closer than this, where they are when the swaps are made, trade places: <a href="#swaps-of-neighbors">swaps of neighbors</a></td>
+<td>只有在交换时刻比它近的原子交换位置：<a href="#swaps-of-neighbors">近邻交换</a></td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>seed of the draws, positive; unpredictable when <code>None</code>; the runs with a seed draw <a href="../ensembles/#seeds-over-several-runs">one sequence</a></td>
+<td>抽取的种子，须为正；<code>None</code> 时不可预测；带种子的运行抽取<a href="../ensembles/#seeds-over-several-runs">同一个序列</a></td>
 </tr>
 <tr>
 <td><code>name</code></td>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td>with a name, <code>thermo</code> records <code>&lt;name&gt;_attempted</code> and <code>&lt;name&gt;_accepted</code> (int64), the swaps attempted and accepted since the run began, and <code>&lt;name&gt;_energy</code> (float64, eV), the potential energy they added; with <code>max_distance</code> also <code>&lt;name&gt;_sweeps</code> (float64)</td>
+<td>给名称时 <code>thermo</code> 记录 <code>&lt;name&gt;_attempted</code> 和 <code>&lt;name&gt;_accepted</code>（int64，运行开始以来尝试和接受的交换数）以及 <code>&lt;name&gt;_energy</code>（float64，eV，它们加入的势能）；给 <code>max_distance</code> 时还有 <code>&lt;name&gt;_sweeps</code> (float64)</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>The two atoms take their masses and velocities along, so that the kinetic energy and
-  the momentum do not change, and the forces are computed again: one more computation
-  in a step with swaps.</li>
-<li>A row of the system is a place, not an atom: its <code>element</code>, <code>type</code> and <code>mass</code> change
-  between frames. An analysis over time that follows atoms by their rows, such as the
-  diffusion or the velocity correlation of each element, needs frames of a run without
-  swaps.</li>
-<li>With <code>"nve"</code> or <code>"nph"</code> the swaps exchange heat with the atoms: they are a thermostat,
-  and the energy is no longer constant. The temperature they hold lies a little below
-  their own, by an error that falls with the square of the time step. In a test of 32
-  atoms with masses of 64 and 16 at 900 K it was 16 K at 3 fs, 8 K at 2 fs and 2 K at
-  1 fs; at 0.5 fs none was seen within the statistical error of 0.3 K. Use a thermostat,
-  or a time step half of the usual one or less; light atoms and stiff bonds, which
-  vibrate faster, need a smaller one.</li>
-<li>A temperature of the swaps other than that of the thermostat gives no equilibrium.</li>
-<li>They run in MDAPY's dynamics, in one process; not in LAMMPS, whose own <code>fix atom/swap</code>
-  a <code>md.command</code> defines, nor with <code>beads</code>, magnetic moments,
-  <code>"nphug"</code>, <code>"msst"</code>, a <code>Switch</code>, an <code>ElectronicStopping</code> or a <code>TwoTemperature</code>. Atoms
-  that are held, moved or not free along some direction must be outside <code>mask</code>.</li>
+<li>两个原子带着质量和速度一起走，因此动能和动量不变，力重新计算：有交换的步多一次计算。</li>
+<li>体系的一行是一个位置而非一个原子：其 <code>element</code>、<code>type</code> 和 <code>mass</code> 在帧间改变。按行跟踪原子的随时间分析（如各元素的扩散或速度关联）需要无交换运行的帧。</li>
+<li><code>"nve"</code> 或 <code>"nph"</code> 下交换与原子交换热量：它们是恒温器，能量不再恒定。交换所维持的温度略低于其设定温度，误差随时间步长平方下降。在质量 64 和 16、900 K 的 32 原子测试中，3 fs 时为 16 K、2 fs 时 8 K、1 fs 时 2 K；0.5 fs 时在 0.3 K 统计误差内看不到。请用恒温器，或取常用时间步长的一半或更小；振动更快的轻原子和强键需要更小的步长。</li>
+<li>交换温度与恒温器温度不同时没有平衡。</li>
+<li>它们在 MDAPY 动力学中单进程运行；不在 LAMMPS 中（其自有 <code>fix atom/swap</code> 由 <code>md.command</code> 定义），也不与 <code>beads</code>、磁矩、<code>"nphug"</code>、<code>"msst"</code>、<code>Switch</code>、<code>ElectronicStopping</code> 或 <code>TwoTemperature</code> 并用。固定、移动或沿某方向不自由的原子必须在 <code>mask</code> 之外。</li>
 </ul>
-<h2 id="with-a-nep-potential">With a NEP potential<a class="headerlink" href="#with-a-nep-potential" title="Permanent link">&para;</a></h2>
-<p>A <a href="../potentials/nep/"><code>NEP</code></a> is given in place of the EAM potential:</p>
+<h2 id="with-a-nep-potential">使用 NEP 势函数<a class="headerlink" href="#with-a-nep-potential" title="Permanent link">&para;</a></h2>
+<p><a href="../potentials/nep/"><code>NEP</code></a> 可代替 EAM 势函数：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">)</span>  <span class="c1"># of chromium, cobalt and nickel</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">)</span>  <span class="c1"># 铬、钴、镍的</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">random_alloy</span><span class="p">(</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.55</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)),</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="p">{</span><span class="s2">"Cr"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"Co"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">},</span>
@@ -2654,64 +2604,33 @@ seed=None, name=None)</code>:</p>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">700.0</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">200_000</span><span class="p">)</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">swaps</span> <span class="o">=</span> <span class="n">SwapAtoms</span><span class="p">(</span><span class="n">every</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">700.0</span><span class="p">)</span>
 </code></pre></div>
-<p>A swap costs far more than with EAM: in 55 296 atoms of CrCoNi (cutoffs 6 and 4 Å, 80
-neurons) a Xeon Gold 6230 attempts 1100 swaps a second on one thread and 17 000 on 20, where
-an EAM potential of nickel and cobalt makes 120 000 and 370 000. The energy and forces of all the
-atoms take as long as some 2500 to 3000 attempts there, so that computing the whole energy
-for each swap would be thousands of times slower.</p>
-<p>In molecular dynamics each round of swaps costs, besides its swaps, what is kept of each
-atom and the forces once more: as long as N/14 to N/8 attempts among N atoms on one
-thread and N/12 on 20, from 55 296 to 442 368 atoms. Attempt at least some N/10 swaps a
-round, which is <code>swaps</code> of about N/5, and make rounds less often instead.</p>
-<h2 id="with-a-mirap-potential">With a MIRAP potential<a class="headerlink" href="#with-a-mirap-potential" title="Permanent link">&para;</a></h2>
-<p>A <a href="../potentials/mirap/"><code>MIRAP</code></a> model without message layers, one of mirap's sizes S, M
-and L, is given in the same way:</p>
+<p>一次交换比 EAM 昂贵得多：55 296 个 CrCoNi 原子（截断半径 6 和 4 Å，80 个神经元）中，Xeon Gold 6230 单线程每秒尝试 1100 次、20 线程 17 000 次，而镍钴 EAM 势函数为 120 000 和 370 000。在那台机器上，计算一次全部原子的能量和力约相当于 2500 到 3000 次尝试，因此每次交换都算总能量会慢数千倍。</p>
+<p>在分子动力学中，每轮交换除交换本身外，还要重新计算为每个原子保存的量并再算一次力：单线程约等于 N 个原子中 N/14 到 N/8 次尝试、20 线程 N/12（55 296 到 442 368 原子）。每轮至少尝试约 N/10 次交换，即 <code>swaps</code> 约 N/5，宁可少做几轮。</p>
+<h2 id="with-a-mirap-potential">使用 MIRAP 势函数<a class="headerlink" href="#with-a-mirap-potential" title="Permanent link">&para;</a></h2>
+<p>没有消息层的 <a href="../potentials/mirap/"><code>MIRAP</code></a> 模型（mirap 的 S、M、L 之一）以同样方式给出：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"mirap-m-matpes-r2scan.txt.xz"</span><span class="p">)</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">result</span> <span class="o">=</span> <span class="n">swap_monte_carlo</span><span class="p">(</span><span class="n">alloy</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">700.0</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">20_000</span><span class="p">)</span>
 </code></pre></div>
-<p>In 32 000 atoms of CrCoNi a Xeon Gold 6248 attempts 630 swaps a second with the size S, 180
-with M and 60 with L on one thread, and 11 000, 3900 and 1500 on all its 40 cores, the best
-number there. In 4000 atoms, where few swaps are far enough apart to be tried at once, it
-is 4800, 1700 and 690 on 20 threads, and more threads help L alone, by a quarter. The energy
-and forces of all the atoms take as long as some 500 to 700 attempts in 32 000 atoms, and
-35 to 90 in 4000.</p>
-<p>A model with message layers, such as the size XL, is refused: through them a swap
-reaches atoms twice as far away. So is a <a href="../potentials/mirap/#magnetic-models">magnetic model</a>. The <a href="../potentials/mirap/#the-model-of-a-system">composition experts</a>
-of a model are mixed for the whole box, whose composition the swaps keep.</p>
-<h2 id="on-the-gpu">On the GPU<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
-<p>A potential on the GPU, such as <code>EAM.zhou(["Cu", "Au"], device="cuda")</code> or
-<code>NEP("nep.txt", device="cuda")</code>, makes the swaps there, of <code>swap_monte_carlo</code> and of
-<code>SwapAtoms</code> alike. They are always computed in double precision, also with a potential in
-mixed precision, whose dynamics stay in mixed: with one <code>seed</code> the swaps are those of the
-processor, but for the rounding of the energy changes, and a run on the GPU repeats itself
-to the last bit in a box more than twice the cutoff of the potential wide.</p>
-<p>With EAM it pays from some ten thousand atoms. An NVIDIA V100 attempts 0.12 million swaps a
-second in 6912 atoms, as many as a Xeon Gold 6248 with up to 20 threads; in 55 296 atoms 0.8
-million, four times as many, and in 442 368 atoms 3.7 million, six times. In molecular
-dynamics each round of swaps costs, besides the swaps, about as much as four to seven
-steps there: make many swaps at a time rather than a few very often.</p>
-<p>With NEP it pays from some thousand atoms. For the CrCoNi above a V100 attempts 21 000
-swaps a second in 6912 atoms, four times as many as the Xeon Gold 6230 with up to 20
-threads; in 55 296 atoms 120 000, seven times, and in 442 368 atoms 290 000, sixteen times.
-A round costs, besides its swaps, as much as 7 to 10 steps, or N/40 to N/13 attempts among N
-atoms: the <code>swaps</code> of about N/5 above are right here too. One million atoms take 3.9 GB of
-the GPU's memory in <code>swap_monte_carlo</code>, and in mixed molecular dynamics 9.4 GB with the
-swaps, 6.6 GB without.</p>
-<p>With MIRAP it pays from some thousand atoms too. For a random CrCoNi, the V100 against the
-Xeon Gold 6248 with 20 threads, in swaps attempted a second:</p>
+<p>32 000 个 CrCoNi 原子中，Xeon Gold 6248 单线程每秒尝试：S 尺寸 630 次，M 180 次，L 60 次；全部 40 核（此处最优数目）为 11 000、3900 和 1500。4000 个原子中能同时尝试的相距足够远的交换很少，20 线程上为 4800、1700 和 690，增加线程只对 L 有用，提速四分之一。计算一次全部原子的能量和力，在 32 000 原子中约相当于 500 到 700 次尝试，在 4000 原子中相当于 35 到 90 次。</p>
+<p>带消息层的模型（如 XL 尺寸）被拒绝：通过它们一次交换会影响两倍远的原子。<a href="../potentials/mirap/#magnetic-models">磁性模型</a>同样被拒绝。模型的<a href="../potentials/mirap/#the-model-of-a-system">组分专家</a>按整个盒子混合，盒子组分在交换中保持不变。</p>
+<h2 id="on-the-gpu">在 GPU 上<a class="headerlink" href="#on-the-gpu" title="Permanent link">&para;</a></h2>
+<p>GPU 上的势函数（如 <code>EAM.zhou(["Cu", "Au"], device="cuda")</code> 或 <code>NEP("nep.txt", device="cuda")</code>）在那里做 <code>swap_monte_carlo</code> 和 <code>SwapAtoms</code> 的交换。它们总以双精度计算，即使势函数为混合精度（其动力学保持混合精度）：同一 <code>seed</code> 下交换与 CPU 相同（能量变化舍入除外），GPU 上的运行在宽度超过势函数截断半径两倍的盒子中可逐位复现。</p>
+<p>EAM 从约一万原子起划算。NVIDIA V100 在 6912 原子中每秒尝试 12 万次交换，相当于最多 20 线程的 Xeon Gold 6248；55 296 原子中 80 万次，四倍；442 368 原子中 370 万次，六倍。分子动力学中每轮交换除交换本身外约耗时四到七步：应一次做很多交换，而非频繁做少量交换。</p>
+<p>NEP 从约一千原子起划算。上述 CrCoNi 中 V100 在 6912 原子中每秒尝试 21 000 次，是最多 20 线程 Xeon Gold 6230 的四倍；55 296 原子中 120 000 次，七倍；442 368 原子中 290 000 次，十六倍。一轮除交换外耗时约 7 到 10 步，即 N 个原子中 N/40 到 N/13 次尝试：上面 <code>swaps</code> 约 N/5 在此同样合适。一百万原子在 <code>swap_monte_carlo</code> 中占 GPU 显存 3.9 GB，混合精度分子动力学带交换 9.4 GB、不带 6.6 GB。</p>
+<p>MIRAP 也从约一千原子起划算。随机 CrCoNi 中，V100 对比 20 线程的 Xeon Gold 6248（每秒尝试的交换数）：</p>
 <table>
 <thead>
 <tr>
-<th>Atoms</th>
+<th>原子数</th>
 <th>S, GPU</th>
-<th>S, processor</th>
+<th>S, CPU</th>
 <th>M, GPU</th>
-<th>M, processor</th>
+<th>M, CPU</th>
 <th>L, GPU</th>
-<th>L, processor</th>
+<th>L, CPU</th>
 </tr>
 </thead>
 <tbody>
@@ -2744,20 +2663,17 @@ Xeon Gold 6248 with 20 threads, in swaps attempted a second:</p>
 </tr>
 </tbody>
 </table>
-<p>A round costs, besides its swaps, as much as 4 to 7 steps. One million atoms take 2.5 GB of
-the GPU's memory with S, 4.6 GB with M and 6.1 GB with L in <code>swap_monte_carlo</code>; in mixed
-molecular dynamics the swaps add 2.0 GB with S to 8.9 GB. The first swaps of a potential
-read the model again, which takes 0.6 s with S and 2.4 s with L.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p>Of <code>swap_monte_carlo</code>:</p>
+<p>一轮除交换外耗时约 4 到 7 步。一百万原子在 <code>swap_monte_carlo</code> 中占 GPU 显存：S 为 2.5 GB、M 为 4.6 GB、L 为 6.1 GB；混合精度分子动力学用 S 时占 8.9 GB，交换在此之上再占 2.0 GB。势函数的首次交换会重新读取模型，S 需 0.6 s、L 需 2.4 s。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>swap_monte_carlo</code> 的：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2766,190 +2682,151 @@ read the model again, which takes 0.6 s with S and 2.4 s with L.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms, with an <code>element</code> column</td>
+<td>原子，须有 <code>element</code> 列</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
-<td><code>EAM</code>, <code>NEP</code> or <code>MIRAP</code></td>
+<td><code>EAM</code>、<code>NEP</code> 或 <code>MIRAP</code></td>
 <td></td>
 <td></td>
-<td>the potential; with <code>device="cuda"</code> it makes the swaps <a href="#on-the-gpu">on the GPU</a></td>
+<td>势函数；<code>device="cuda"</code> 时<a href="#on-the-gpu">在 GPU 上</a>做交换</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td></td>
 <td>K</td>
-<td>the temperature, positive</td>
+<td>温度，须为正</td>
 </tr>
 <tr>
 <td><code>swaps</code></td>
 <td>int64</td>
 <td></td>
 <td></td>
-<td>number of swaps drawn, rounded up to whole batches</td>
+<td>抽取的交换数，向上取整到整批</td>
 </tr>
 <tr>
 <td><code>pairs</code></td>
-<td>sequence of (str, str)</td>
+<td>(str, str) 序列</td>
 <td><code>None</code></td>
 <td></td>
-<td>the pairs of elements that trade places, such as <code>[("Cu", "Au")]</code>, each drawn as often as any other whatever its number of atoms; by default every two elements of the atoms that may move</td>
+<td>交换位置的元素对，如 <code>[("Cu", "Au")]</code>，无论原子数多少各对抽取机会相同；默认为可移动原子中每两种元素</td>
 </tr>
 <tr>
 <td><code>mask</code></td>
 <td>(N,) bool</td>
 <td><code>None</code></td>
 <td></td>
-<td>the atoms that may move; by default all</td>
+<td>可移动的原子；默认全部</td>
 </tr>
 <tr>
 <td><code>max_distance</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>only atoms closer than this trade places: <a href="#swaps-of-neighbors">swaps of neighbors</a></td>
+<td>只有比它近的原子交换位置：<a href="#swaps-of-neighbors">近邻交换</a></td>
 </tr>
 <tr>
 <td><code>record_every</code></td>
 <td>int64</td>
 <td><code>None</code></td>
 <td></td>
-<td>records the energy every this many swaps drawn, rounded up to whole batches; by default as many as there are atoms that may move</td>
+<td>每抽取这么多次交换记录一次能量，向上取整到整批；默认等于可移动原子数</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int64</td>
 <td>0</td>
 <td></td>
-<td>seed of the draws: the same seed, the same swaps, for any number of threads</td>
+<td>抽取的种子：同一种子、同样的交换，与线程数无关</td>
 </tr>
 <tr>
 <td><code>log</code></td>
-<td>str, path or stream</td>
+<td>str、路径或流</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes each record to this file, which it overwrites, or to this stream</td>
+<td>把每条记录写入该文件（覆盖）或该流</td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called as <code>progress(done, total)</code> with the swaps drawn</td>
+<td>以 <code>progress(done, total)</code>（已抽取的交换数）调用</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>stops the run, which raises <code>Cancelled</code></td>
+<td>停止运行，运行抛出 <code>Cancelled</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>SwapMonteCarloResult</code>:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>SwapMonteCarloResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the atoms after the last swap, with their <code>energy</code> in <code>info</code></td>
+<td>最后一次交换后的原子，<code>info</code> 中带 <code>energy</code></td>
 </tr>
 <tr>
 <td><code>records</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>the start, then a row every <code>record_every</code> swaps drawn: <code>drawn</code>, <code>attempted</code> and <code>accepted</code> (int64, the swaps so far) and <code>energy</code> (float64, eV); with <code>max_distance</code> also <code>sweeps</code> (float64)</td>
+<td>起始，然后每抽取 <code>record_every</code> 次一行：<code>drawn</code>、<code>attempted</code> 和 <code>accepted</code>（int64，至此的交换数）以及 <code>energy</code>（float64，eV）；给 <code>max_distance</code> 时还有 <code>sweeps</code> (float64)</td>
 </tr>
 <tr>
 <td><code>drawn</code></td>
 <td>int64</td>
-<td>number of swaps drawn</td>
+<td>抽取的交换数</td>
 </tr>
 <tr>
 <td><code>attempted</code></td>
 <td>int64</td>
-<td>number of swaps whose energy change was computed</td>
+<td>计算了能量变化的交换数</td>
 </tr>
 <tr>
 <td><code>accepted</code></td>
 <td>int64</td>
-<td>number of swaps accepted</td>
+<td>接受的交换数</td>
 </tr>
 <tr>
 <td><code>acceptance</code></td>
 <td>float64</td>
-<td><code>accepted</code> over <code>attempted</code>, NaN if none was attempted</td>
+<td><code>accepted</code> 除以 <code>attempted</code>，无尝试时为 NaN</td>
 </tr>
 <tr>
 <td><code>sweeps</code></td>
-<td>float64 or <code>None</code></td>
-<td>with <code>max_distance</code>, how often each pair of neighbors was tried in the mean</td>
+<td>float64 或 <code>None</code></td>
+<td>给 <code>max_distance</code> 时，每对近邻平均被尝试的次数</td>
 </tr>
 </tbody>
 </table>
-<p>A row of <code>system</code> is a place: its position and its other columns stay, while <code>element</code>,
-and <code>type</code>, <code>mass</code> and <code>velocities</code> where the system has them, are those of the atom now
-there. Forces, energies and virials per atom of the system given are dropped.</p>
-<p>Averages over <code>records</code> belong to equilibrium only once the energy no longer drifts:
-leave out the rows before.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for an option out of range, a potential other than EAM, NEP and
-MIRAP, a MIRAP model with message layers or magnetic, an average-atom EAM, an
-<code>Overlay</code> of potentials, fewer than two elements among the atoms that may move, a pair of
-which an element has no atom among them, a <code>max_distance</code> beyond the cutoff of the
-potential, or no two atoms closer than it;
-<code>MissingProperty</code> if the system has no elements; <code>CalculationFailed</code> if the energy is
-not finite; <code>Cancelled</code> if cancelled. <code>SwapAtoms</code> raises <code>InvalidParameter</code> for an
-option out of range, and <code>run</code> and <code>iterate</code> for what it does not go with.</p>
-<h2 id="the-method">The method<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
-<p><strong>One swap.</strong> A pair of elements is drawn, then an atom of each. The swap is accepted
-with the probability <span class="arithmatex">\(\min(1, \exp(-\Delta E / k_\mathrm{B} T))\)</span> and else undone, which
-leads to the arrangements with their Boltzmann probabilities at constant composition.
-<a href="../../reference/references/#kawasaki1966">Kawasaki (1966)</a> exchanged the spins of a
-lattice at constant magnetization for its dynamics; here the two atoms may be at any
-distance and only the equilibrium counts.
-Only the atoms within the cutoff of the two change their energy, so an attempt costs the
-same in a system of any size.</p>
-<p><strong>Many swaps at once.</strong> Each swap of a batch claims its two atoms and all their
-neighbors within the cutoff. A swap that claims an atom claimed by one before it in the
-batch is dropped. The energy changes of the others add exactly, so each is accepted or
-rejected on its own, on any thread. The number drawn at once depends on the number of
-atoms and of their neighbors only, and the swaps dropped are the same after a batch as
-before it: every batch keeps detailed balance, and the distribution is that of swaps
-made one by one.</p>
-<p><strong>With NEP.</strong> The energy of an atom depends on its element and on those of its neighbors, so
-a swap changes the energies of the same atoms as with EAM: the two and their neighbors
-within the largest cutoff of the model. The sums over the neighbors that make the
-descriptors of each atom, and the inputs of its neurons, are kept: around a swap only the
-pairs with its two atoms are computed again, not all those of their neighbors.</p>
-<p><strong>With MIRAP.</strong> The same holds for a model without message layers. Kept of each atom are its
-moments and their normalizers, the inputs of its first layer of neurons and its energy.
-The two atoms of a swap are computed anew, and of those around them the change by their
-pairs with the two. An atom that sees both beyond the angular cutoff keeps its angular
-moments, and few of its descriptors change: its neurons are corrected for these alone.
-The net takes most of the time, so the threads share the atoms of each swap.</p>
-<p><strong>Swaps of neighbors.</strong> The pairs of places closer than <code>max_distance</code> are listed once and
-one of them is drawn, all alike. Every draw claims its atoms and their neighbors, also one
-with nothing to swap: which swaps are dropped then depends on the draws and the places
-only, not on the elements, and the balance holds.</p>
-<p><strong>What is held fixed.</strong> The atoms do not relax around their new neighbors. Elements of
-very different size then trade places less often than they would with room to relax, and
-order and segregation differ. <code>SwapAtoms</code> in molecular dynamics lets them relax;
-<a href="../minimize/"><code>minimize</code></a> relaxes them at the end of a run.</p>
+<p><code>system</code> 的一行是一个位置：其位置和其他列保持，而 <code>element</code> 以及体系原有时的 <code>type</code>、<code>mass</code> 和 <code>velocities</code> 是现在在那里的原子的。给定体系的力、能量和逐原子维里被丢弃。</p>
+<p>只有能量不再漂移后，对 <code>records</code> 的平均才属于平衡：请略去之前的行。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>对超出范围的选项、EAM、NEP 和 MIRAP 以外的势函数、带消息层或磁性的 MIRAP 模型、平均原子 EAM、势函数的 <code>Overlay</code>、可移动原子中少于两种元素、含有某种在这些原子中不存在的元素的元素对、超过势函数截断半径的 <code>max_distance</code>，或没有两个原子比它近，抛出 <code>InvalidParameter</code>；体系没有元素时抛出 <code>MissingProperty</code>；能量不是有限数时抛出 <code>CalculationFailed</code>；取消时抛出 <code>Cancelled</code>。<code>SwapAtoms</code> 对超出范围的选项抛出 <code>InvalidParameter</code>，遇到不能与它并用的内容时，<code>run</code> 和 <code>iterate</code> 抛出该异常。</p>
+<h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
+<p><strong>一次交换。</strong> 抽取一个元素对，再各抽一个原子。交换以概率 <span class="arithmatex">\(\min(1, \exp(-\Delta E / k_\mathrm{B} T))\)</span> 接受，否则撤销，从而以恒定组分下的 Boltzmann 概率到达各排布。<a href="../../reference/references/#kawasaki1966">Kawasaki (1966)</a> 为研究动力学而在恒定磁化强度下交换晶格上的自旋；这里两原子可在任意距离，只关心平衡。只有两原子截断半径内的原子能量改变，因此一次尝试在任何大小体系中开销相同。</p>
+<p><strong>同时多个交换。</strong> 一批中每个交换占用其两个原子及截断半径内的全部近邻。占用了同批中此前交换已占用原子的交换被丢弃。其他交换的能量变化精确可加，因此每个可在任意线程上独立接受或拒绝。一次抽取的数目只取决于原子及其近邻的数目，无论从一批执行之前还是之后的构型出发，被丢弃的交换都相同：每批保持细致平衡，分布与逐个交换一致。</p>
+<p><strong>NEP。</strong> 原子能量取决于其元素及近邻元素，因此交换改变的原子能量与 EAM 相同：两个原子及其模型最大截断半径内的近邻。构成每个原子描述符的近邻求和及其神经元输入被保存：交换周围只重新计算与其两个原子相关的对，而非其近邻的全部对。</p>
+<p><strong>MIRAP。</strong> 对无消息层的模型同样成立。每个原子保存其矩及其归一化量、第一层神经元输入和能量。交换的两个原子重新计算，周围原子则按与这两个原子的对计算变化。在角度截断半径之外看到两者的原子保持其角向矩，只有少数描述符改变：仅就这些修正其神经元。网络耗时最多，因此线程分担每次交换的原子。</p>
+<p><strong>近邻交换。</strong> 比 <code>max_distance</code> 近的位置对一次列出，均等地抽取其中一个。每次抽取占用其原子及近邻，无可交换的也占：因此哪些交换被丢弃只取决于抽取和位置，不取决于元素，平衡成立。</p>
+<p><strong>哪些保持固定。</strong> 原子不在新近邻周围弛豫。因此尺寸差异很大的元素之间的交换比允许弛豫时更少发生，有序与偏析也有所不同。分子动力学中的 <code>SwapAtoms</code> 让它们弛豫；<a href="../minimize/"><code>minimize</code></a> 在运行结束时弛豫它们。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#metropolis1953">Metropolis et al. (1953)</a>, and
-<a href="../../reference/references/#sadigh2012">Sadigh et al. (2012)</a> for swaps in molecular
-dynamics.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#metropolis1953">Metropolis et al. (1953)</a>；分子动力学中的交换还引用 <a href="../../reference/references/#sadigh2012">Sadigh et al. (2012)</a>。</p>
 </div>
+<!-- translated from d3bfa3f573c8 -->
 
 
 
@@ -3002,13 +2879,13 @@ dynamics.</p>
         
         
           
-          <a href="../parallel-tempering/" class="md-footer__link md-footer__link--next" aria-label="下一页: 副本交换（并行退火）">
+          <a href="../parallel-tempering/" class="md-footer__link md-footer__link--next" aria-label="下一页: 副本交换（并行回火）">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                副本交换（并行退火）
+                副本交换（并行回火）
               </div>
             </div>
             <div class="md-footer__button md-icon">

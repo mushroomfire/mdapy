@@ -2295,9 +2295,7 @@
 
 
 <h1 id="nep">NEP<a class="headerlink" href="#nep" title="Permanent link">&para;</a></h1>
-<p><code>NEP(path)</code> reads a neuroevolution potential of version 4 in the <code>nep.txt</code>
-format of GPUMD, without (<code>nep4</code>) or with (<code>nep4_zbl</code>) a ZBL repulsion, and
-computes every property.</p>
+<p><code>NEP(path)</code> 读取 GPUMD <code>nep.txt</code> 格式的第 4 版神经演化势，不带（<code>nep4</code>）或带（<code>nep4_zbl</code>）ZBL 排斥，并计算全部性质。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2308,132 +2306,111 @@ computes every property.</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path-like</td>
-<td>the potential file</td>
+<td>str 或类路径对象</td>
+<td>势函数文件</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
-<td><code>"cpu"</code>, or <code>"cuda"</code> to compute energies, forces and virials on an NVIDIA GPU: see <a href="../../gpu/">On the GPU</a>; <code>descriptors</code> and many frames at once are computed on the processor</td>
+<td><code>"cpu"</code>，或用 <code>"cuda"</code> 在 NVIDIA GPU 上计算能量、力和维里：见<a href="../../gpu/">在 GPU 上</a>；<code>descriptors</code> 和一次计算多个构型在 CPU 上进行</td>
 </tr>
 <tr>
 <td><code>precision</code></td>
-<td>str or <code>None</code></td>
-<td>on the GPU <code>"mixed"</code> (by default) or <code>"double"</code>; the processor computes in double precision only</td>
+<td>str 或 <code>None</code></td>
+<td>在 GPU 上为 <code>"mixed"</code>（默认）或 <code>"double"</code>；CPU 只以双精度计算</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
 <td>str</td>
-<td>the potential file</td>
+<td>势函数文件</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the elements of the potential, in the order of the file</td>
+<td>str 元组</td>
+<td>势函数的元素，按文件中的顺序</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>the largest radial or angular cutoff in Å</td>
+<td>最大的径向或角度截断半径，单位 Å</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Returns</th>
+<th>方法</th>
+<th>返回值</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>compute(system, properties, *, neighbors=None, progress=None, cancel=None)</code></td>
-<td>as every calculator, with the <code>progress=</code> and <code>cancel=</code> of <a href="../../../structures/parallelism/#progress-and-cancellation">Parallelism</a></td>
+<td>同所有计算器，并支持<a href="../../../structures/parallelism/#progress-and-cancellation">并行</a>中的 <code>progress=</code> 和 <code>cancel=</code></td>
 </tr>
 <tr>
 <td><code>descriptors(system, *, neighbors=None, progress=None, cancel=None)</code></td>
-<td>(N, dim) descriptors of each atom, scaled as the network sees them: the radial ones, then the angular ones by <span class="arithmatex">\(l\)</span> and <span class="arithmatex">\(n\)</span>, then the four-body and five-body ones by <span class="arithmatex">\(n\)</span>; <span class="arithmatex">\(n\)</span> numbers the radial functions and <span class="arithmatex">\(l\)</span> is the degree of the spherical harmonics</td>
+<td>每个原子的 (N, dim) 描述符，按网络所见的方式缩放：先是径向描述符，然后是按 <span class="arithmatex">\(l\)</span> 和 <span class="arithmatex">\(n\)</span> 排列的角度描述符，再是按 <span class="arithmatex">\(n\)</span> 排列的四体和五体描述符；<span class="arithmatex">\(n\)</span> 为径向函数编号，<span class="arithmatex">\(l\)</span> 为球谐函数的阶数</td>
 </tr>
 </tbody>
 </table>
-<p>The atoms need an <code>element</code> column; elements the potential does not have
-raise <code>InvalidParameter</code>. Other models of GPUMD (NEP3, NEP5, charge, dipole
-and polarizability models) and malformed files raise
-<a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>.
-On the GPU, a model takes at most 20 radial and 20 angular functions and as many
-Chebyshev polynomials of each kind, as GPUMD; a larger one raises <code>InvalidParameter</code>.</p>
-<p>The model is that of GPUMD (<a href="../../../reference/references/#fan2022">Fan et al. (2022)</a>), version 4
-(<a href="../../../reference/references/#song2024">Song et al. (2024)</a>): radial descriptors from Chebyshev functions of
-the distance, angular ones from real spherical harmonics up to the degree
-<span class="arithmatex">\(l_\text{max}\)</span> of the file, with optional four-body and five-body invariants, each scaled
-by its factor in the file and fed to one hidden layer of <span class="arithmatex">\(\tanh\)</span> neurons per
-element, which gives the energy <span class="arithmatex">\(E_i\)</span> of atom <span class="arithmatex">\(i\)</span>. The cutoff of a pair is
-the mean of the cutoffs of its two elements. With ZBL, each pair within the
-angular cutoff adds the screened Coulomb repulsion of
-<a href="../../../reference/references/#ziegler1985">Ziegler et al. (1985)</a>,
-<span class="arithmatex">\(V(r) = \frac{k_e Z_i Z_j}{r}\,\phi(r/a)\, f_s(r)\)</span>, half to each atom, where <span class="arithmatex">\(r\)</span> is the
-distance of atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span>, <span class="arithmatex">\(Z_i\)</span> and <span class="arithmatex">\(Z_j\)</span> their atomic numbers, <span class="arithmatex">\(k_e = 14.399645\)</span>
-eV Å the Coulomb constant and <span class="arithmatex">\(a = 0.46848\,\text{Å} / (Z_i^{0.23} + Z_j^{0.23})\)</span> the
-screening length; the
-switch <span class="arithmatex">\(f_s\)</span> is 1 below an inner cutoff and falls as a cosine to 0 at an
-outer cutoff, as the <code>zbl</code> line of the file chooses:</p>
+<p>原子需要有 <code>element</code> 列；出现势函数中没有的元素时抛出 <code>InvalidParameter</code>。GPUMD 的其他模型（NEP3、NEP5、电荷、偶极和极化率模型）以及格式错误的文件抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。在 GPU 上，模型最多含 20 个径向函数和 20 个角度函数，以及同样多的各类 Chebyshev 多项式（与 GPUMD 相同）；更大的模型抛出 <code>InvalidParameter</code>。</p>
+<p>该模型即 GPUMD 的模型（<a href="../../../reference/references/#fan2022">Fan et al. (2022)</a>），第 4 版（<a href="../../../reference/references/#song2024">Song et al. (2024)</a>）：由距离的 Chebyshev 函数得到径向描述符，由最高到文件中阶数 <span class="arithmatex">\(l_\text{max}\)</span> 的实球谐函数得到角度描述符，可选四体和五体不变量；每个描述符按文件中的因子缩放，输入每种元素各自的单隐层 <span class="arithmatex">\(\tanh\)</span> 神经网络，给出原子 <span class="arithmatex">\(i\)</span> 的能量 <span class="arithmatex">\(E_i\)</span>。原子对的截断半径取两种元素截断半径的平均。带 ZBL 时，角度截断半径内的每对原子加上 <a href="../../../reference/references/#ziegler1985">Ziegler et al. (1985)</a> 的屏蔽库仑排斥 <span class="arithmatex">\(V(r) = \frac{k_e Z_i Z_j}{r}\,\phi(r/a)\, f_s(r)\)</span>，两个原子各分一半，其中 <span class="arithmatex">\(r\)</span> 是原子 <span class="arithmatex">\(i\)</span> 与 <span class="arithmatex">\(j\)</span> 的距离，<span class="arithmatex">\(Z_i\)</span> 和 <span class="arithmatex">\(Z_j\)</span> 是它们的原子序数，<span class="arithmatex">\(k_e = 14.399645\)</span> eV Å 是库仑常数，<span class="arithmatex">\(a = 0.46848\,\text{Å} / (Z_i^{0.23} + Z_j^{0.23})\)</span> 是屏蔽长度；开关函数 <span class="arithmatex">\(f_s\)</span> 在内截断半径以下为 1，按余弦形式在外截断半径处降到 0，截断半径由文件的 <code>zbl</code> 行决定：</p>
 <table>
 <thead>
 <tr>
-<th><code>zbl</code> line</th>
-<th>screening <span class="arithmatex">\(\phi\)</span></th>
-<th>inner cutoff</th>
-<th>outer cutoff</th>
+<th><code>zbl</code> 行</th>
+<th>屏蔽函数 <span class="arithmatex">\(\phi\)</span></th>
+<th>内截断半径</th>
+<th>外截断半径</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>zbl r1 r2</code></td>
-<td>universal ZBL</td>
+<td>通用 ZBL</td>
 <td>r1</td>
 <td>r2</td>
 </tr>
 <tr>
 <td><code>zbl r1 r2 f</code></td>
-<td>universal ZBL</td>
+<td>通用 ZBL</td>
 <td>0</td>
-<td>the smaller of r2 and f times the sum of the two covalent radii GPUMD uses</td>
+<td>r2 与 f 乘以 GPUMD 所用两个共价半径之和中的较小者</td>
 </tr>
 <tr>
 <td><code>zbl 0 0</code></td>
-<td>from a table at the end of the file, per pair of elements</td>
-<td>from the table</td>
-<td>from the table</td>
+<td>来自文件末尾按元素对给出的表</td>
+<td>取自该表</td>
+<td>取自该表</td>
 </tr>
 </tbody>
 </table>
-<p>As in GPUMD, the derivative of <span class="arithmatex">\(E_i\)</span> by the vector to neighbor <span class="arithmatex">\(j\)</span> adds to
-the atomic virial of atom <span class="arithmatex">\(j\)</span>, so atomic virials are those of GPUMD; EAM
-shares each pair's virial equally between its two atoms, as LAMMPS does. Both
-sum to the same virial.</p>
+<p>与 GPUMD 一致，<span class="arithmatex">\(E_i\)</span> 对指向近邻 <span class="arithmatex">\(j\)</span> 的矢量的导数计入原子 <span class="arithmatex">\(j\)</span> 的原子维里，因此原子维里与 GPUMD 的相同；EAM 则像 LAMMPS 那样把每对原子的维里在两个原子间平分。两者之和是同一个维里。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#fan2022">Fan et al. (2022)</a> and <a href="../../../reference/references/#song2024">Song et al. (2024)</a>; with ZBL, also <a href="../../../reference/references/#ziegler1985">Ziegler et al. (1985)</a>; and the paper of the potential.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#fan2022">Fan et al. (2022)</a> 和 <a href="../../../reference/references/#song2024">Song et al. (2024)</a>；带 ZBL 时还需引用 <a href="../../../reference/references/#ziegler1985">Ziegler et al. (1985)</a>；以及所用势函数的论文。</p>
 </div>
+<!-- translated from 6b07ee33ccb3 -->
 
 
 

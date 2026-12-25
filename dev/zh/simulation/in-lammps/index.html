@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#in-lammps" class="md-skip">
+        <a href="#lammps" class="md-skip">
           跳转至
         </a>
       
@@ -1305,7 +1305,7 @@
   <a href="#what-runs-as-which-fix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What runs as which fix
+        各项对应哪个 fix
       
     </span>
   </a>
@@ -1316,7 +1316,7 @@
   <a href="#a-lammps-potential-in-mdapys-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A LAMMPS potential in MDAPY's dynamics
+        MDAPY 动力学中的 LAMMPS 势函数
       
     </span>
   </a>
@@ -1327,7 +1327,7 @@
   <a href="#the-box-and-the-units" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The box and the units
+        盒子与单位
       
     </span>
   </a>
@@ -1338,7 +1338,7 @@
   <a href="#lammps-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LAMMPS commands
+        LAMMPS 命令
       
     </span>
   </a>
@@ -1349,7 +1349,7 @@
   <a href="#frames-from-a-dump" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames from a dump
+        由 dump 写出帧
       
     </span>
   </a>
@@ -1360,7 +1360,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2277,7 +2277,7 @@
   <a href="#what-runs-as-which-fix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What runs as which fix
+        各项对应哪个 fix
       
     </span>
   </a>
@@ -2288,7 +2288,7 @@
   <a href="#a-lammps-potential-in-mdapys-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A LAMMPS potential in MDAPY's dynamics
+        MDAPY 动力学中的 LAMMPS 势函数
       
     </span>
   </a>
@@ -2299,7 +2299,7 @@
   <a href="#the-box-and-the-units" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The box and the units
+        盒子与单位
       
     </span>
   </a>
@@ -2310,7 +2310,7 @@
   <a href="#lammps-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LAMMPS commands
+        LAMMPS 命令
       
     </span>
   </a>
@@ -2321,7 +2321,7 @@
   <a href="#frames-from-a-dump" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames from a dump
+        由 dump 写出帧
       
     </span>
   </a>
@@ -2332,7 +2332,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2359,11 +2359,9 @@
   
 
 
-<h1 id="in-lammps">In LAMMPS<a class="headerlink" href="#in-lammps" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> <a href="https://www.lammps.org">LAMMPS</a>, stable_30Sep2026</p>
-<p>With a <a href="../potentials/lammps/">LAMMPS calculator</a> the same calls run in LAMMPS: its fixes <code>nve</code>,
-<code>nvt</code>, <code>npt</code>, <code>nph</code>, <code>nphug</code> and <code>msst</code>, and the controls as its fixes, with any of its
-potentials and packages, on several processes with MPI or on GPUs:</p>
+<h1 id="lammps">在 LAMMPS 中<a class="headerlink" href="#lammps" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> <a href="https://www.lammps.org">LAMMPS</a>，stable_30Sep2026</p>
+<p>使用 <a href="../potentials/lammps/">LAMMPS 计算器</a>时，同样的调用在 LAMMPS 中运行：使用它的 fix <code>nve</code>、<code>nvt</code>、<code>npt</code>、<code>nph</code>、<code>nphug</code> 和 <code>msst</code>，控制项也作为它的 fix，可使用其任何势函数和软件包，用 MPI 在多个进程上或在 GPU 上运行：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAMMPS</span>
@@ -2376,31 +2374,29 @@ potentials and packages, on several processes with MPI or on GPUs:</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">"compute peratom all pe/atom"</span><span class="p">)</span>  <span class="c1"># any LAMMPS command between runs</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">"compute peratom all pe/atom"</span><span class="p">)</span>  <span class="c1"># 两次运行之间的任意 LAMMPS 命令</span>
 </code></pre></div>
-<p><a href="../../examples/molecular-dynamics/">Running LAMMPS from MDAPY</a> says what it
-is not made for, and how to run it on several threads or a GPU;
-<a href="../../examples/mpi/">LAMMPS on many processes with MPI</a> runs it with MPI.</p>
-<h2 id="what-runs-as-which-fix">What runs as which fix<a class="headerlink" href="#what-runs-as-which-fix" title="Permanent link">&para;</a></h2>
+<p><a href="../../examples/molecular-dynamics/">从 MDAPY 运行 LAMMPS</a> 说明它不适合什么，以及如何在多线程或 GPU 上运行；<a href="../../examples/mpi/">用 MPI 在多个进程上运行 LAMMPS</a> 用 MPI 运行它。</p>
+<h2 id="what-runs-as-which-fix">各项对应哪个 fix<a class="headerlink" href="#what-runs-as-which-fix" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>In MDAPY</th>
-<th>In LAMMPS</th>
+<th>在 MDAPY 中</th>
+<th>在 LAMMPS 中</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ensemble="nve"</code>, <code>"nvt"</code>, <code>"npt"</code>, <code>"nph"</code></td>
-<td><code>fix nve</code>, <code>nvt</code>, <code>npt</code>, <code>nph</code></td>
+<td><code>ensemble="nve"</code>、<code>"nvt"</code>、<code>"npt"</code>、<code>"nph"</code></td>
+<td><code>fix nve</code>、<code>nvt</code>、<code>npt</code>、<code>nph</code></td>
 </tr>
 <tr>
 <td><code>thermostat="langevin"</code></td>
-<td><code>fix langevin</code> with <code>fix nve</code> or <code>fix nph</code></td>
+<td><code>fix langevin</code> 加 <code>fix nve</code> 或 <code>fix nph</code></td>
 </tr>
 <tr>
-<td><code>"nphug"</code>, <code>"msst"</code></td>
-<td><code>fix nphug</code>, <code>fix msst</code></td>
+<td><code>"nphug"</code>、<code>"msst"</code></td>
+<td><code>fix nphug</code>、<code>fix msst</code></td>
 </tr>
 <tr>
 <td><a href="../controls/"><code>Hold</code></a></td>
@@ -2416,7 +2412,7 @@ is not made for, and how to run it on several threads or a GPU;
 </tr>
 <tr>
 <td><a href="../controls/"><code>Langevin</code></a></td>
-<td><code>fix langevin ... tally yes</code> on the group</td>
+<td>原子组上的 <code>fix langevin ... tally yes</code></td>
 </tr>
 <tr>
 <td><a href="../deformation/"><code>Deform</code></a></td>
@@ -2428,7 +2424,7 @@ is not made for, and how to run it on several threads or a GPU;
 </tr>
 <tr>
 <td><a href="../walls/"><code>Wall</code></a></td>
-<td><code>fix wall/reflect</code>, or <code>fix wall/piston</code> for a moving one, from below along z only</td>
+<td><code>fix wall/reflect</code>，运动壁面用 <code>fix wall/piston</code>（仅从下方沿 z）</td>
 </tr>
 <tr>
 <td><a href="../indentation/"><code>Indenter</code></a></td>
@@ -2440,81 +2436,54 @@ is not made for, and how to run it on several threads or a GPU;
 </tr>
 <tr>
 <td><a href="../two-temperature/"><code>TwoTemperature</code></a></td>
-<td><code>fix ttm</code>, where it <a href="../two-temperature/#how-it-acts">can</a></td>
+<td><code>fix ttm</code>，在它<a href="../two-temperature/#how-it-acts">能做到</a>的情况下</td>
 </tr>
 <tr>
 <td><a href="../switching/"><code>Switch</code></a></td>
-<td>none: MDAPY's dynamics only, <code>engine="mdapy"</code></td>
+<td>无：仅 MDAPY 动力学，<code>engine="mdapy"</code></td>
 </tr>
 <tr>
 <td><a href="../spin-lattice/"><code>SpinLangevin</code></a></td>
-<td>none: MDAPY's dynamics only, with the potential of LAMMPS in an <code>Overlay</code></td>
+<td>无：仅 MDAPY 动力学，LAMMPS 的势函数放在 <code>Overlay</code> 中</td>
 </tr>
 <tr>
 <td><a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a></td>
-<td>none: MDAPY's dynamics with an <code>EAM</code>, a <code>NEP</code> or a <code>MIRAP</code> of MDAPY only; <code>md.command</code> defines LAMMPS's own <code>fix atom/swap</code></td>
+<td>无：仅限使用 MDAPY 的 <code>EAM</code>、<code>NEP</code> 或 <code>MIRAP</code> 的 MDAPY 动力学；<code>md.command</code> 可定义 LAMMPS 自己的 <code>fix atom/swap</code></td>
 </tr>
 <tr>
 <td><a href="../deposition/"><code>Deposit</code></a></td>
-<td>none: MDAPY's dynamics only, <code>engine="mdapy"</code></td>
+<td>无：仅 MDAPY 动力学，<code>engine="mdapy"</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics<a class="headerlink" href="#a-lammps-potential-in-mdapys-dynamics" title="Permanent link">&para;</a></h2>
-<p><code>engine="mdapy"</code> runs a LAMMPS calculator in MDAPY's own dynamics: MDAPY moves the
-atoms, and LAMMPS computes the forces, the energy and the virial of each step. It
-gives any pair style of LAMMPS what the LAMMPS engine does not do:</p>
+<h2 id="a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数<a class="headerlink" href="#a-lammps-potential-in-mdapys-dynamics" title="Permanent link">&para;</a></h2>
+<p><code>engine="mdapy"</code> 在 MDAPY 自己的动力学中运行 LAMMPS 计算器：MDAPY 移动原子，LAMMPS 计算每一步的力、能量和维里。它让 LAMMPS 的任何 pair style 得到 LAMMPS 引擎做不到的功能：</p>
 <ul>
-<li><a href="../pimd/">path integrals</a> (<code>beads</code>) and a <code>movable</code> column;</li>
-<li><a href="../switching/"><code>Switch</code></a> and <a href="../deposition/"><code>Deposit</code></a>;</li>
-<li>a <a href="../two-temperature/"><code>TwoTemperature</code></a> whose heat capacity, conductivity or
-  coupling changes with the temperature, that takes the energy of an
-  <a href="../electronic-stopping/"><code>ElectronicStopping</code></a>, that couples atoms of several
-  masses, or that is in <a href="../two-temperature/#in-a-box-with-vacuum">a box with vacuum</a>;</li>
-<li><a href="../walls/">walls</a> and atoms <a href="../controls/">held</a> along some directions in a box of
-  any orientation, a moving wall on any side, and more than 24 controls in a run;</li>
-<li><a href="../restart/">restart files</a>.</li>
+<li><a href="../pimd/">路径积分</a>（<code>beads</code>）和 <code>movable</code> 列；</li>
+<li><a href="../switching/"><code>Switch</code></a> 和 <a href="../deposition/"><code>Deposit</code></a>；</li>
+<li>热容、热导率或耦合随温度变化、接受 <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> 能量、耦合多种质量的原子，或处于<a href="../two-temperature/#in-a-box-with-vacuum">带真空的盒子</a>中的 <a href="../two-temperature/"><code>TwoTemperature</code></a>；</li>
+<li>任意取向盒子中的<a href="../walls/">壁面</a>和沿某些方向<a href="../controls/">固定</a>的原子、任意一侧的运动壁面，以及一次运行中超过 24 个控制项；</li>
+<li><a href="../restart/">续算文件</a>。</li>
 </ul>
-<p>Here the bottom of a copper slab is held still along z by a <code>movable</code> column, which
-the LAMMPS engine refuses:</p>
+<p>下面用 <code>movable</code> 列固定铜平板底部沿 z 方向的运动，LAMMPS 引擎会拒绝这一点：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">z</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">movable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">movable</span><span class="p">[</span><span class="n">z</span> <span class="o">&lt;</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># the two bottom layers</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">movable</span><span class="p">[</span><span class="n">z</span> <span class="o">&lt;</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># 底部两层</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">movable</span><span class="o">=</span><span class="n">movable</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">slab</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"mdapy"</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
 </code></pre></div>
-<p>The run is the one MDAPY's own EAM of the same file gives, to the rounding of
-the forces. It runs on one process, with its steps on the processor, and each
-step is a <code>run 0</code> of LAMMPS, which builds its neighbor lists again: for a
-potential as fast as EAM, several times slower than LAMMPS's own steps; for a
-costly one, such as a machine-learned potential, little slower. For a run that
-LAMMPS does itself, keep its engine. <code>command</code> and <code>lammps</code> are not there, and
-<a href="../../properties/hnemd/">HNEMD</a> and <a href="../../properties/green-kubo/">Green–Kubo</a>
-still need a potential of MDAPY that gives the heat flux of each atom.</p>
-<h2 id="the-box-and-the-units">The box and the units<a class="headerlink" href="#the-box-and-the-units" title="Permanent link">&para;</a></h2>
-<p>In LAMMPS, the dynamics runs in metal units, those of MDAPY, through its
-Python module, installed as the
-<a href="https://docs.lammps.org/Python_install.html">LAMMPS documentation</a> describes;
-<code>potential</code> gives the commands of the interaction, the element of each atom
-type and the command-line arguments of LAMMPS, such as those of Kokkos. The
-box may have any orientation and need not be periodic: LAMMPS gets it rotated
-into its own form, its non-periodic directions shrink-wrapped but never
-smaller than the box of <code>system</code> (boundary <code>m</code>), and everything comes back in the
-orientation of <code>system</code>. MDAPY's own dynamics works in the same form of the
-box, and gives the box grown as LAMMPS grows it; LAMMPS grows it when it builds its
-neighbor lists again, MDAPY at each record.</p>
-<h2 id="lammps-commands">LAMMPS commands<a class="headerlink" href="#lammps-commands" title="Permanent link">&para;</a></h2>
-<p><code>command(commands)</code> runs any LAMMPS commands between runs, one or several lines, and
-<code>lammps</code> is the LAMMPS instance itself, for what MDAPY does not wrap. Fixes and computes
-that a command defines stay until a command removes them; the fixes MDAPY defines for a
-run are removed at its end.</p>
-<h2 id="frames-from-a-dump">Frames from a dump<a class="headerlink" href="#frames-from-a-dump" title="Permanent link">&para;</a></h2>
-<p>With LAMMPS, a <code>dump</code> writes the frames too, from LAMMPS itself:</p>
+<p>该运行与 MDAPY 自己读取同一文件的 EAM 给出的运行一致到力的舍入误差。它在单个进程上运行，时间步在 CPU 上推进，每一步是 LAMMPS 的一次 <code>run 0</code>，LAMMPS 会重新构建其近邻列表：对 EAM 这样快的势函数，比 LAMMPS 自己推进慢几倍；对开销大的势函数（例如机器学习势），只慢一点。LAMMPS 自己能完成的运行请保留其引擎。<code>command</code> 和 <code>lammps</code> 不可用，<a href="../../properties/hnemd/">HNEMD</a> 和 <a href="../../properties/green-kubo/">Green–Kubo</a> 仍需要能给出每个原子热流的 MDAPY 势函数。</p>
+<h2 id="the-box-and-the-units">盒子与单位<a class="headerlink" href="#the-box-and-the-units" title="Permanent link">&para;</a></h2>
+<p>在 LAMMPS 中，动力学以 metal 单位运行（即 MDAPY 的单位），通过按 <a href="https://docs.lammps.org/Python_install.html">LAMMPS 文档</a>所述安装的 Python 模块运行；<code>potential</code> 给出相互作用的命令、每个原子类型的元素以及 LAMMPS 的命令行参数（例如 Kokkos 的参数）。盒子可以任意取向且不必周期：LAMMPS 得到旋转为其自身形式的盒子，非周期方向为收缩包裹但永远不小于 <code>system</code> 的盒子（边界 <code>m</code>），所有结果按 <code>system</code> 的取向返回。MDAPY 自己的动力学在同样形式的盒子中工作，并像 LAMMPS 一样给出增大后的盒子；LAMMPS 在重新构建近邻列表时增大它，MDAPY 在每次记录时增大。</p>
+<h2 id="lammps-commands">LAMMPS 命令<a class="headerlink" href="#lammps-commands" title="Permanent link">&para;</a></h2>
+<p><code>command(commands)</code> 在两次运行之间运行任意 LAMMPS 命令，一行或多行；<code>lammps</code> 是 LAMMPS 实例本身，用于 MDAPY 未封装的功能。命令定义的 fix 和 compute 会一直保留，直到某个命令删除它们；MDAPY 为一次运行定义的 fix 在运行结束时删除。</p>
+<h2 id="frames-from-a-dump">由 dump 写出帧<a class="headerlink" href="#frames-from-a-dump" title="Permanent link">&para;</a></h2>
+<p>使用 LAMMPS 时，<code>dump</code> 也能由 LAMMPS 自己写出帧：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -2525,27 +2494,10 @@ run are removed at its end.</p>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">"undump frames"</span><span class="p">)</span>
 </code></pre></div>
-<p>LAMMPS writes the atoms in the order it holds them, which changes as it runs,
-each with its <code>id</code>, numbered from 1 in the order of <code>system</code>.
-<a href="../../analysis/displacement/"><code>AtomicDisplacement</code></a> and
-<a href="../../analysis/msd/"><code>MeanSquaredDisplacement</code></a> match the atoms of frames by
-it, and <code>frame.sort("id")</code> puts them in the order of <code>system</code>. Their positions
-are those of LAMMPS, which are those of <code>system</code> for a box at the origin with
-its first vector along x and its second in the xy plane, as <code>build_crystal</code>
-makes them, to the six digits a dump writes by default (<code>format float %.10g</code>
-writes more). <code>iterate</code> is the better choice: it writes any format of
-several frames, in the order and the orientation of <code>system</code>, in LAMMPS and
-in MDAPY. A dump suits a run over several processes with
-<a href="../../examples/mpi/">MPI</a>, where each process would receive every atom
-of every frame of <code>iterate</code>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>MolecularDynamics</code> with a LAMMPS calculator raises <code>InvalidParameter</code> for elements
-without an atom type, a <code>movable</code> column that holds atoms and commands that LAMMPS
-rejects, and <code>ImportError</code> without the LAMMPS Python module; what the LAMMPS engine
-does not do raises <code>InvalidParameter</code> with the way to it, <code>engine="mdapy"</code>. In
-MDAPY's dynamics, a LAMMPS calculator on several processes raises <code>InvalidParameter</code>.
-<code>command</code> raises <code>InvalidParameter</code> in MDAPY and for commands LAMMPS rejects, and
-<code>lammps</code> in MDAPY and after <code>close</code>. See <a href="../running/#errors">Running</a>.</p>
+<p>LAMMPS 按它保存原子的顺序写出原子，该顺序在运行中会变化，每个原子带 <code>id</code>，按 <code>system</code> 的顺序从 1 编号。<a href="../../analysis/displacement/"><code>AtomicDisplacement</code></a> 和 <a href="../../analysis/msd/"><code>MeanSquaredDisplacement</code></a> 按它匹配各帧原子，<code>frame.sort("id")</code> 把它们排回 <code>system</code> 的顺序。其位置是 LAMMPS 的位置，对原点处、第一个矢量沿 x、第二个在 xy 平面内的盒子（如 <code>build_crystal</code> 生成的盒子），它们就是 <code>system</code> 的位置，精确到 dump 默认写出的六位数字（<code>format float %.10g</code> 写得更多）。<code>iterate</code> 是更好的选择：它能以任何支持多帧的格式写出，原子顺序和取向与 <code>system</code> 一致，LAMMPS 和 MDAPY 中都可以。dump 适合用 <a href="../../examples/mpi/">MPI</a> 在多个进程上的运行，因为 <code>iterate</code> 会让每个进程接收每一帧的全部原子。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>使用 LAMMPS 计算器的 <code>MolecularDynamics</code> 对没有原子类型的元素、固定了原子的 <code>movable</code> 列和被 LAMMPS 拒绝的命令抛出 <code>InvalidParameter</code>，没有 LAMMPS Python 模块时抛出 <code>ImportError</code>；LAMMPS 引擎做不到的功能抛出 <code>InvalidParameter</code>，并指出做法 <code>engine="mdapy"</code>。在 MDAPY 动力学中，在多个进程上使用 LAMMPS 计算器抛出 <code>InvalidParameter</code>。<code>command</code> 在 MDAPY 中以及对 LAMMPS 拒绝的命令抛出 <code>InvalidParameter</code>；在 MDAPY 中和 <code>close</code> 之后访问 <code>lammps</code> 也抛出该异常。见<a href="../running/#errors">运行</a>。</p>
+<!-- translated from 455f70f9a7fe -->
 
 
 

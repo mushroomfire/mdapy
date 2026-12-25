@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#calculators" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -995,7 +995,7 @@
   <a href="#choosing-a-calculator" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a calculator
+        选择计算器
       
     </span>
   </a>
@@ -1006,7 +1006,7 @@
   <a href="#an-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An example
+        示例
       
     </span>
   </a>
@@ -1017,7 +1017,7 @@
   <a href="#the-calculator-interface" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The calculator interface
+        计算器接口
       
     </span>
   </a>
@@ -1028,7 +1028,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2423,7 +2423,7 @@
   <a href="#choosing-a-calculator" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a calculator
+        选择计算器
       
     </span>
   </a>
@@ -2434,7 +2434,7 @@
   <a href="#an-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An example
+        示例
       
     </span>
   </a>
@@ -2445,7 +2445,7 @@
   <a href="#the-calculator-interface" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The calculator interface
+        计算器接口
       
     </span>
   </a>
@@ -2456,7 +2456,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2483,27 +2483,22 @@
   
 
 
-<h1 id="calculators">Calculators<a class="headerlink" href="#calculators" title="Permanent link">&para;</a></h1>
-<p>A calculator computes the energy, the forces and the virial of a system. Everything in
-MDAPY that needs them takes one: <a href="../../minimize/">minimization</a>,
-<a href="../../running/">molecular dynamics</a>, the <a href="../../neb/">elastic band</a>, every
-<a href="../../../properties/">property</a> and the measures of <a href="../../../mlip/">models</a>.
-One interface, <code>mdapy.calculators.Calculator</code>, serves all of them, so a calculator of
-any kind goes wherever another does.</p>
-<h2 id="choosing-a-calculator">Choosing a calculator<a class="headerlink" href="#choosing-a-calculator" title="Permanent link">&para;</a></h2>
+<h1 id="_1">计算器<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>计算器计算一个体系的能量、力和维里。MDAPY 中需要这些量的功能都接受一个计算器：<a href="../../minimize/">能量最小化</a>、<a href="../../running/">分子动力学</a>、<a href="../../neb/">弹性带</a>、每一项<a href="../../../properties/">性质</a>以及<a href="../../../mlip/">模型</a>的各种评估。它们都使用同一个接口 <code>mdapy.calculators.Calculator</code>，因此任何种类的计算器都能用在其他计算器能用的地方。</p>
+<h2 id="choosing-a-calculator">选择计算器<a class="headerlink" href="#choosing-a-calculator" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Calculator</th>
-<th>For</th>
-<th>Reads</th>
+<th>计算器</th>
+<th>用途</th>
+<th>读取</th>
 <th style="text-align: center;">GPU</th>
-<th>Page</th>
+<th>页面</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Classical potentials</strong>, computed as LAMMPS computes them</td>
+<td><strong>经典势函数</strong>，计算方式与 LAMMPS 相同</td>
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
@@ -2511,41 +2506,41 @@ any kind goes wherever another does.</p>
 </tr>
 <tr>
 <td><code>EAM</code></td>
-<td>metals and their alloys</td>
-<td>LAMMPS <code>eam</code>, <code>eam/alloy</code>, <code>eam/fs</code> files</td>
+<td>金属及其合金</td>
+<td>LAMMPS 的 <code>eam</code>、<code>eam/alloy</code>、<code>eam/fs</code> 文件</td>
 <td style="text-align: center;">✓</td>
 <td><a href="../eam/">EAM</a></td>
 </tr>
 <tr>
 <td><code>MEAM</code></td>
-<td>metals, covalent crystals and their alloys</td>
-<td>LAMMPS <code>meam</code> library and parameter files</td>
+<td>金属、共价晶体及其合金</td>
+<td>LAMMPS <code>meam</code> 的库文件和参数文件</td>
 <td style="text-align: center;">✓</td>
 <td><a href="../meam/">MEAM</a></td>
 </tr>
 <tr>
 <td><code>ADP</code></td>
-<td>alloys whose bonds have a direction</td>
-<td>LAMMPS <code>adp</code> files</td>
+<td>键有方向性的合金</td>
+<td>LAMMPS <code>adp</code> 文件</td>
 <td style="text-align: center;">✓</td>
 <td><a href="../adp/">ADP</a></td>
 </tr>
 <tr>
-<td><code>Tersoff</code>, <code>StillingerWeber</code></td>
-<td>silicon, carbon, germanium and other covalent crystals</td>
-<td>LAMMPS <code>tersoff</code> and <code>sw</code> files</td>
+<td><code>Tersoff</code>、<code>StillingerWeber</code></td>
+<td>硅、碳、锗和其他共价晶体</td>
+<td>LAMMPS <code>tersoff</code> 和 <code>sw</code> 文件</td>
 <td style="text-align: center;">✓</td>
-<td><a href="../tersoff/">Tersoff</a>, <a href="../stillinger-weber/">Stillinger–Weber</a></td>
+<td><a href="../tersoff/">Tersoff</a>、<a href="../stillinger-weber/">Stillinger–Weber</a></td>
 </tr>
 <tr>
-<td><code>LennardJones</code>, <code>Morse</code>, <code>ZBL</code></td>
-<td>noble gases, simple models, and the repulsion of close atoms</td>
-<td>parameters</td>
+<td><code>LennardJones</code>、<code>Morse</code>、<code>ZBL</code></td>
+<td>稀有气体、简单模型，以及近距离原子的排斥</td>
+<td>参数</td>
 <td style="text-align: center;">✓</td>
-<td><a href="../pair-potentials/">Pair potentials and ZBL</a></td>
+<td><a href="../pair-potentials/">对势与 ZBL</a></td>
 </tr>
 <tr>
-<td><strong>Added together</strong></td>
+<td><strong>叠加</strong></td>
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
@@ -2553,27 +2548,27 @@ any kind goes wherever another does.</p>
 </tr>
 <tr>
 <td><code>Overlay</code></td>
-<td>the sum of several calculators, such as EAM and ZBL</td>
-<td>calculators</td>
+<td>多个计算器之和，例如 EAM 加 ZBL</td>
+<td>计算器</td>
 <td style="text-align: center;">✓</td>
-<td><a href="../overlay/">Overlaid potentials</a></td>
+<td><a href="../overlay/">叠加势</a></td>
 </tr>
 <tr>
 <td><code>D3</code></td>
-<td>the dispersion of Grimme's DFT-D3, added to a model or a DFT</td>
-<td>parameters of the functional</td>
+<td>Grimme 的 DFT-D3 色散，加到模型或 DFT 上</td>
+<td>泛函的参数</td>
 <td style="text-align: center;">✓</td>
-<td><a href="../d3/">DFT-D3 dispersion</a></td>
+<td><a href="../d3/">DFT-D3 色散修正</a></td>
 </tr>
 <tr>
 <td><code>SpinHamiltonian</code></td>
-<td>magnetic moments on the atoms: exchange, an easy axis and a magnetic field, added to the potential of the atoms</td>
-<td>parameters</td>
+<td>原子上的磁矩：交换作用、易轴和磁场，加到原子的势函数上</td>
+<td>参数</td>
 <td style="text-align: center;">✓</td>
-<td><a href="../../spin-lattice/">Spin-lattice dynamics</a></td>
+<td><a href="../../spin-lattice/">自旋-晶格动力学</a></td>
 </tr>
 <tr>
-<td><strong>Machine-learned</strong></td>
+<td><strong>机器学习</strong></td>
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
@@ -2581,34 +2576,34 @@ any kind goes wherever another does.</p>
 </tr>
 <tr>
 <td><code>MIRAP</code></td>
-<td>89 elements with mirap's universal models, or any material a model was trained for</td>
-<td>the model file of mirap</td>
+<td>用 mirap 通用模型处理 89 种元素，或模型经过训练的任何材料</td>
+<td>mirap 的模型文件</td>
 <td style="text-align: center;">✓</td>
 <td><a href="../mirap/">MIRAP</a></td>
 </tr>
 <tr>
 <td><code>NEP</code></td>
-<td>any material a model was trained for</td>
-<td><code>nep.txt</code> of GPUMD</td>
+<td>模型经过训练的任何材料</td>
+<td>GPUMD 的 <code>nep.txt</code></td>
 <td style="text-align: center;">✓</td>
 <td><a href="../nep/">NEP</a></td>
 </tr>
 <tr>
 <td><code>Torch</code></td>
-<td>any model written in PyTorch</td>
-<td>a <code>.pt2</code> package of AOTInductor, or a <code>torch.nn.Module</code></td>
-<td style="text-align: center;">of PyTorch</td>
-<td><a href="../torch/">Models of PyTorch</a></td>
+<td>任何用 PyTorch 编写的模型</td>
+<td>AOTInductor 的 <code>.pt2</code> 包，或 <code>torch.nn.Module</code></td>
+<td style="text-align: center;">随 PyTorch</td>
+<td><a href="../torch/">PyTorch 模型</a></td>
 </tr>
 <tr>
 <td><code>from_ase_calculator</code></td>
-<td>any model with an ASE calculator</td>
-<td>the model's own</td>
+<td>任何带 ASE 计算器的模型</td>
+<td>模型自身的文件</td>
 <td style="text-align: center;"></td>
-<td><a href="../ase-calculators/">ASE calculators</a></td>
+<td><a href="../ase-calculators/">ASE 计算器</a></td>
 </tr>
 <tr>
-<td><strong>First principles</strong></td>
+<td><strong>第一性原理</strong></td>
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
@@ -2616,20 +2611,20 @@ any kind goes wherever another does.</p>
 </tr>
 <tr>
 <td><code>DFT</code></td>
-<td>the electrons of cells of up to a few hundred atoms</td>
-<td>UPF pseudopotentials</td>
-<td style="text-align: center;">only</td>
-<td><a href="../../../dft/dft/">The DFT calculator</a></td>
+<td>至多几百个原子的晶胞中的电子</td>
+<td>UPF 赝势</td>
+<td style="text-align: center;">仅 GPU</td>
+<td><a href="../../../dft/dft/">DFT 计算器</a></td>
 </tr>
 <tr>
 <td><code>VASP</code></td>
-<td>VASP run for each calculation</td>
-<td>VASP's inputs</td>
+<td>每次计算运行一次 VASP</td>
+<td>VASP 的输入</td>
 <td style="text-align: center;"></td>
-<td><a href="../vasp/">The VASP calculator</a></td>
+<td><a href="../vasp/">VASP 计算器</a></td>
 </tr>
 <tr>
-<td><strong>Another engine</strong></td>
+<td><strong>其他引擎</strong></td>
 <td></td>
 <td></td>
 <td style="text-align: center;"></td>
@@ -2637,15 +2632,15 @@ any kind goes wherever another does.</p>
 </tr>
 <tr>
 <td><code>LAMMPS</code></td>
-<td>any interaction of LAMMPS; the dynamics then run in LAMMPS</td>
-<td>LAMMPS commands</td>
-<td style="text-align: center;">in LAMMPS</td>
-<td><a href="../lammps/">The LAMMPS calculator</a></td>
+<td>LAMMPS 的任意相互作用；动力学随后在 LAMMPS 中运行</td>
+<td>LAMMPS 命令</td>
+<td style="text-align: center;">在 LAMMPS 中</td>
+<td><a href="../lammps/">LAMMPS 计算器</a></td>
 </tr>
 </tbody>
 </table>
-<p>A potential of MDAPY goes to the GPU with <code>device="cuda"</code>: see <a href="../../gpu/">On the GPU</a>.</p>
-<h2 id="an-example">An example<a class="headerlink" href="#an-example" title="Permanent link">&para;</a></h2>
+<p>MDAPY 的势函数用 <code>device="cuda"</code> 放到 GPU 上：见<a href="../../gpu/">在 GPU 上</a>。</p>
+<h2 id="an-example">示例<a class="headerlink" href="#an-example" title="Permanent link">&para;</a></h2>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
@@ -2656,64 +2651,52 @@ any kind goes wherever another does.</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># eV</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span><span class="o">.</span><span class="n">forces</span>  <span class="c1"># (N, 3) eV/Å</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span><span class="o">.</span><span class="n">stress</span>  <span class="c1"># (3, 3) GPa</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">system</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># forces as a column, energy and virial in info</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">system</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 力作为列，能量和维里存入 info</span>
 </code></pre></div>
-<h2 id="the-calculator-interface">The calculator interface<a class="headerlink" href="#the-calculator-interface" title="Permanent link">&para;</a></h2>
-<p>Every calculator has these members:</p>
+<h2 id="the-calculator-interface">计算器接口<a class="headerlink" href="#the-calculator-interface" title="Permanent link">&para;</a></h2>
+<p>每个计算器都有以下成员：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>interaction cutoff in Å</td>
+<td>相互作用的截断半径，单位 Å</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str or <code>None</code></td>
-<td>the elements the calculator handles, <code>None</code> for any</td>
+<td>str 元组或 <code>None</code></td>
+<td>计算器能处理的元素，<code>None</code> 表示任意元素</td>
 </tr>
 <tr>
 <td><code>implemented</code></td>
-<td>frozenset of str</td>
-<td>the properties <code>compute</code> can return</td>
+<td>str 的 frozenset</td>
+<td><code>compute</code> 能返回的性质</td>
 </tr>
 <tr>
 <td><code>compute(system, properties=("energy", "forces"), *, neighbors=None)</code></td>
 <td><code>CalculatorResult</code></td>
-<td>at least the requested properties</td>
+<td>至少包含所要求的性质</td>
 </tr>
 </tbody>
 </table>
-<p><code>properties</code> is any of <code>"energy"</code>, <code>"atomic_energies"</code>, <code>"forces"</code>,
-<code>"virial"</code> and <code>"atomic_virials"</code> (<code>mdapy.calculators.PROPERTIES</code>); a
-calculator may compute more than requested. One of magnetic moments also gives
-<code>"mforces"</code>: see <a href="../../spin-lattice/">Spin-lattice dynamics</a>. <code>neighbors</code> is a
-<a href="../../../structures/neighbor/"><code>NeighborList</code></a> of the same system built with a cutoff of at
-least <code>calculator.cutoff</code>, so that several calculators and analyses share
-one search; it is built when not given.</p>
-<p><code>compute</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> for
-an unknown or unimplemented property, and for a neighbor list built for
-other positions or another box, with a smaller cutoff, or of nearest
-neighbors;
-<a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> when
-the system lacks a column the calculator needs.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>CalculatorResult</code> holds:</p>
+<p><code>properties</code> 可以是 <code>"energy"</code>、<code>"atomic_energies"</code>、<code>"forces"</code>、<code>"virial"</code> 和 <code>"atomic_virials"</code>（<code>mdapy.calculators.PROPERTIES</code>）中的任意几项；计算器可以计算得比要求的多。带磁矩的计算器还给出 <code>"mforces"</code>：见<a href="../../spin-lattice/">自旋-晶格动力学</a>。<code>neighbors</code> 是同一体系的 <a href="../../../structures/neighbor/"><code>NeighborList</code></a>，构建时的截断半径不小于 <code>calculator.cutoff</code>，使多个计算器和分析可以共用一次搜索；不给出时会自行构建。</p>
+<p><code>compute</code> 在性质未知或未实现时，以及近邻列表是为其他位置或另一个盒子构建的、截断半径更小或是最近邻列表时，抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>；当体系缺少计算器需要的列时，抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>CalculatorResult</code> 包含：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2721,13 +2704,13 @@ the system lacks a column the calculator needs.</p>
 <td><code>energy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>total energy</td>
+<td>总能量</td>
 </tr>
 <tr>
 <td><code>atomic_energies</code></td>
 <td>(N,) float64</td>
 <td>eV</td>
-<td>they sum to <code>energy</code></td>
+<td>它们之和为 <code>energy</code></td>
 </tr>
 <tr>
 <td><code>forces</code></td>
@@ -2739,54 +2722,50 @@ the system lacks a column the calculator needs.</p>
 <td><code>virial</code></td>
 <td>(3, 3) float64</td>
 <td>eV</td>
-<td>positive under compression</td>
+<td>压缩时为正</td>
 </tr>
 <tr>
 <td><code>atomic_virials</code></td>
 <td>(N, 3, 3) float64</td>
 <td>eV</td>
-<td>they sum to <code>virial</code></td>
+<td>它们之和为 <code>virial</code></td>
 </tr>
 <tr>
 <td><code>volume</code></td>
 <td>float64</td>
 <td>Å³</td>
-<td>of the box</td>
+<td>盒子的体积</td>
 </tr>
 <tr>
 <td><code>stress</code></td>
 <td>(3, 3) float64</td>
 <td>GPa</td>
-<td><span class="arithmatex">\(\sigma = -W/V\)</span>, positive under tension; <code>InvalidParameter</code> without a virial or a volume</td>
+<td><span class="arithmatex">\(\sigma = -W/V\)</span>，拉伸时为正；没有维里或体积时抛出 <code>InvalidParameter</code></td>
 </tr>
 </tbody>
 </table>
-<p>Values that were not computed are <code>None</code>; the arrays are read-only.</p>
+<p>未计算的值为 <code>None</code>；数组是只读的。</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Returns</th>
+<th>方法</th>
+<th>返回值</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>attach(system)</code></td>
-<td>the system with <code>forces</code>, <code>atomic_energies</code> and <code>atomic_virials</code> as columns and <code>energy</code> and <code>virial</code> in <code>info</code></td>
+<td>带 <code>forces</code>、<code>atomic_energies</code> 和 <code>atomic_virials</code> 列、<code>info</code> 中带 <code>energy</code> 和 <code>virial</code> 的体系</td>
 </tr>
 </tbody>
 </table>
-<p>The virial is the response of the energy to a homogeneous strain
-<span class="arithmatex">\(\varepsilon\)</span> of the box and the positions,</p>
+<p>维里是能量对盒子和原子位置的均匀应变 <span class="arithmatex">\(\varepsilon\)</span> 的响应，</p>
 <div class="arithmatex">\[
 W_{ab} = -\frac{\partial E}{\partial \varepsilon_{ab}} = \sum_i x_{i,a} F_{i,b},
 \]</div>
-<p>where <span class="arithmatex">\(E\)</span> is the total energy, <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> are the Cartesian directions x, y
-and z, and <span class="arithmatex">\(x_{i,a}\)</span> and <span class="arithmatex">\(F_{i,b}\)</span> are the components of the position and the
-force of atom <span class="arithmatex">\(i\)</span>, the sum running over the atoms; the second form holds for
-systems without periodic directions. In the table above, <span class="arithmatex">\(\sigma\)</span> is the
-stress and <span class="arithmatex">\(V\)</span> the volume of the box.</p>
-<p>To write a calculator of your own, see <a href="../writing/">Writing a calculator</a>.</p>
+<p>其中 <span class="arithmatex">\(E\)</span> 是总能量，<span class="arithmatex">\(a\)</span> 和 <span class="arithmatex">\(b\)</span> 是笛卡尔方向 x、y 和 z，<span class="arithmatex">\(x_{i,a}\)</span> 和 <span class="arithmatex">\(F_{i,b}\)</span> 是原子 <span class="arithmatex">\(i\)</span> 的位置分量和受力分量，求和遍历所有原子；第二种形式适用于没有周期方向的体系。在上表中，<span class="arithmatex">\(\sigma\)</span> 是应力，<span class="arithmatex">\(V\)</span> 是盒子体积。</p>
+<p>要编写自己的计算器，见<a href="../writing/">编写计算器</a>。</p>
+<!-- translated from 91630f9e63ba -->
 
 
 

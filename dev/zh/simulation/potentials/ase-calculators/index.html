@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ase-calculators" class="md-skip">
+        <a href="#ase" class="md-skip">
           跳转至
         </a>
       
@@ -1203,7 +1203,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1214,7 +1214,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1225,7 +1225,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1236,7 +1236,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2367,7 +2367,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2378,7 +2378,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2389,7 +2389,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2400,7 +2400,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2427,14 +2427,8 @@
   
 
 
-<h1 id="ase-calculators">ASE calculators<a class="headerlink" href="#ase-calculators" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_ase_calculator</code> makes any MDAPY calculator, such as <code>EAM</code>
-or <code>MIRAP</code>, an ASE calculator, for the optimizers, filters and molecular
-dynamics of ASE; <code>from_ase_calculator</code> makes any ASE calculator, such as the
-calculator of a machine-learned potential, an MDAPY calculator, for
-<a href="../../minimize/"><code>minimize</code></a>,
-<a href="../../../properties/defect-energies/">defect energies</a> and
-<a href="../../../properties/elastic-constants/">elastic constants</a>.</p>
+<h1 id="ase">ASE 计算器<a class="headerlink" href="#ase" title="Permanent link">&para;</a></h1>
+<p><code>mdapy.interop.to_ase_calculator</code> 把任意 MDAPY 计算器（例如 <code>EAM</code> 或 <code>MIRAP</code>）变成 ASE 计算器，供 ASE 的优化器、过滤器和分子动力学使用；<code>from_ase_calculator</code> 把任意 ASE 计算器（例如机器学习势的计算器）变成 MDAPY 计算器，供 <a href="../../minimize/"><code>minimize</code></a>、<a href="../../../properties/defect-energies/">缺陷能量</a>和<a href="../../../properties/elastic-constants/">弹性常数</a>使用。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ase.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">bulk</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ase.calculators.emt</span><span class="w"> </span><span class="kn">import</span> <span class="n">EMT</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ase.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">FrechetCellFilter</span>
@@ -2444,63 +2438,61 @@ calculator of a machine-learned potential, an MDAPY calculator, for
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_ase_calculator</span><span class="p">,</span> <span class="n">to_ase_calculator</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># an mdapy potential in ASE</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 在 ASE 中使用 mdapy 的势函数</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">atoms</span> <span class="o">=</span> <span class="n">bulk</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">3.5</span><span class="p">,</span> <span class="n">cubic</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">atoms</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="n">to_ase_calculator</span><span class="p">(</span><span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">]))</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">BFGS</span><span class="p">(</span><span class="n">FrechetCellFilter</span><span class="p">(</span><span class="n">atoms</span><span class="p">),</span> <span class="n">logfile</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">fmax</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">atoms</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">lengths</span><span class="p">()</span>  <span class="c1"># [3.615, 3.615, 3.615]</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># an ASE calculator in mdapy</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 在 mdapy 中使用 ASE 计算器</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">from_ase_calculator</span><span class="p">(</span><span class="n">EMT</span><span class="p">()),</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span><span class="p">)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># [3.590, 3.590, 3.590], the lattice of EMT</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># [3.590, 3.590, 3.590]，EMT 的晶格</span>
 </code></pre></div>
-<p>Any ASE calculator serves, for example that of
-<a href="https://github.com/mushroomfire/mirap">mirap</a> for its MIRAP-X models, whose
-equivariant layers the <a href="../mirap/">MIRAP</a> calculator does not read:</p>
+<p>任何 ASE 计算器都可以，例如 <a href="https://github.com/mushroomfire/mirap">mirap</a> 为其 MIRAP-X 模型提供的计算器，<a href="../mirap/">MIRAP</a> 计算器不读取它的等变层：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mirap.calculator</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAPCalculator</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">from_ase_calculator</span><span class="p">(</span><span class="n">MIRAPCalculator</span><span class="p">(</span><span class="s2">"mirap-x-omat.pt"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">))</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 </code></pre></div>
-<p>Both need ASE (<code>pip install "mdapy[ase]"</code>).</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>两者都需要 ASE（<code>pip install "mdapy[ase]"</code>）。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Function</th>
-<th>Argument</th>
-<th>Returns</th>
+<th>函数</th>
+<th>参数</th>
+<th>返回值</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>to_ase_calculator(calculator)</code></td>
-<td>any MDAPY <code>Calculator</code></td>
-<td>an ASE calculator</td>
+<td>任意 MDAPY <code>Calculator</code></td>
+<td>一个 ASE 计算器</td>
 </tr>
 <tr>
 <td><code>from_ase_calculator(calculator)</code></td>
-<td>any ASE calculator</td>
-<td>an MDAPY <code>Calculator</code></td>
+<td>任意 ASE 计算器</td>
+<td>一个 MDAPY <code>Calculator</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The properties of each side and those of the other they come from:</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>两侧的性质及其对应关系：</p>
 <table>
 <thead>
 <tr>
-<th>ASE property</th>
-<th>Unit</th>
-<th>MDAPY property</th>
-<th>Unit</th>
+<th>ASE 性质</th>
+<th>单位</th>
+<th>MDAPY 性质</th>
+<th>单位</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>energy</code>, <code>free_energy</code></td>
+<td><code>energy</code>、<code>free_energy</code></td>
 <td>eV</td>
 <td><code>energy</code></td>
 <td>eV</td>
@@ -2520,36 +2512,27 @@ equivariant layers the <a href="../mirap/">MIRAP</a> calculator does not read:</
 <tr>
 <td><code>stress</code></td>
 <td>eV/Å³</td>
-<td><code>virial</code>, <span class="arithmatex">\(W = -\sigma V\)</span></td>
+<td><code>virial</code>，<span class="arithmatex">\(W = -\sigma V\)</span></td>
 <td>eV</td>
 </tr>
 <tr>
 <td><code>stresses</code></td>
 <td>eV/Å³</td>
-<td><code>atomic_virials</code>, <span class="arithmatex">\(-\sigma_i V\)</span></td>
+<td><code>atomic_virials</code>，<span class="arithmatex">\(-\sigma_i V\)</span></td>
 <td>eV</td>
 </tr>
 </tbody>
 </table>
-<p>Here <span class="arithmatex">\(\sigma\)</span> is the stress of ASE, <span class="arithmatex">\(\sigma_i\)</span> that of atom <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(W\)</span> the virial and <span class="arithmatex">\(V\)</span>
-the volume of the box. ASE gives stresses in the order xx, yy, zz, yz, xz, xy,
-positive under tension. Each side offers the properties that the other computes. An MDAPY
-calculator in ASE gives its energy as both <code>energy</code> and <code>free_energy</code>; an
-ASE calculator in MDAPY gives <code>free_energy</code> as the energy where it computes
-one, since the forces derive from it.</p>
-<p>Each calculation converts the atoms with <a href="../../../structures/interop/ase/"><code>from_ase</code></a> or
-<a href="../../../structures/interop/ase/"><code>to_ase</code></a>. An ASE calculator in MDAPY has a <code>cutoff</code> of 0: it
-searches its own neighbors and takes no neighbor list of MDAPY.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>ASE raises its <code>PropertyNotImplementedError</code> for a property that the MDAPY
-calculator does not compute; an ASE calculator in MDAPY raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> for
-one that the ASE calculator does not compute.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>其中 <span class="arithmatex">\(\sigma\)</span> 是 ASE 的应力，<span class="arithmatex">\(\sigma_i\)</span> 是原子 <span class="arithmatex">\(i\)</span> 的应力，<span class="arithmatex">\(W\)</span> 是维里，<span class="arithmatex">\(V\)</span> 是盒子体积。ASE 按 xx、yy、zz、yz、xz、xy 的顺序给出应力，拉伸时为正。每一侧提供另一侧能计算的性质。ASE 中的 MDAPY 计算器把能量同时作为 <code>energy</code> 和 <code>free_energy</code> 给出；MDAPY 中的 ASE 计算器在能算 <code>free_energy</code> 时以它作为能量，因为力由它导出。</p>
+<p>每次计算用 <a href="../../../structures/interop/ase/"><code>from_ase</code></a> 或 <a href="../../../structures/interop/ase/"><code>to_ase</code></a> 转换原子。MDAPY 中的 ASE 计算器 <code>cutoff</code> 为 0：它自己搜索近邻，不接受 MDAPY 的近邻列表。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>对 MDAPY 计算器不计算的性质，ASE 抛出其 <code>PropertyNotImplementedError</code>；MDAPY 中的 ASE 计算器对该 ASE 计算器不计算的性质抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../calculators/">The calculator interface</a>.</li>
-<li><a href="https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html">ASE calculators</a>.</li>
+<li><a href="../calculators/">计算器接口</a>。</li>
+<li><a href="https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html">ASE calculators</a>。</li>
 </ul>
+<!-- translated from 7cb55a24daaf -->
 
 
 

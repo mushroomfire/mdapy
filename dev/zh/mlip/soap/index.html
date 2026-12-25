@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#soap-descriptors" class="md-skip">
+        <a href="#soap" class="md-skip">
           跳转至
         </a>
       
@@ -1383,7 +1383,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1394,7 +1394,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1405,7 +1405,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1416,7 +1416,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1427,7 +1427,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1930,7 +1930,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1941,7 +1941,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1952,7 +1952,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1963,7 +1963,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1974,7 +1974,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2001,14 +2001,8 @@
   
 
 
-<h1 id="soap-descriptors">SOAP descriptors<a class="headerlink" href="#soap-descriptors" title="Permanent link">&para;</a></h1>
-<p><code>SOAP</code> gives the smooth overlap of atomic positions of each atom: a vector
-that describes its neighborhood, the same for rotated, moved or reordered
-copies of it, whatever potential the structures were made with. It is the
-default descriptor of MDAPY's tools for training sets: the
-<a href="../selection/">choice of frames</a> and the maps of their structures work
-with it as with the descriptors of a MIRAP or NEP model. The values are those of
-DScribe's SOAP with its default Gaussian radial functions.</p>
+<h1 id="soap">SOAP 描述符<a class="headerlink" href="#soap" title="Permanent link">&para;</a></h1>
+<p><code>SOAP</code> 给出每个原子的原子位置平滑重叠（smooth overlap of atomic positions）：一个描述其周围环境的向量，对环境经旋转、平移或重新排序后的副本保持相同，与生成结构时用的势函数无关。它是 MDAPY 训练集工具的默认描述符：<a href="../selection/">构型的挑选</a>和构型分布图使用它的方式，与使用 MIRAP 或 NEP 模型的描述符相同。其数值与 DScribe 采用默认高斯径向函数的 SOAP 一致。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2017,10 +2011,10 @@ DScribe's SOAP with its default Gaussian radial functions.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">soap</span> <span class="o">=</span> <span class="n">SOAP</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">],</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">n_max</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">l_max</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">soap</span><span class="o">.</span><span class="n">descriptors</span><span class="p">(</span><span class="n">copper</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (108, 252): one row per atom</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">soap</span><span class="o">.</span><span class="n">descriptors</span><span class="p">(</span><span class="n">copper</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (108, 252)：每个原子一行</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">soap</span><span class="o">.</span><span class="n">dimension</span>  <span class="c1"># 252</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># twenty frames each of fcc, hcp and bcc copper, shaken and strained</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># fcc、hcp 和 bcc 铜各二十个构型，经随机扰动并施加应变</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="s2">"fcc"</span><span class="p">:</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
@@ -2036,8 +2030,8 @@ DScribe's SOAP with its default Gaussian radial functions.</p>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">strained</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">strained</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">noise</span><span class="p">))</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="n">names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">points</span> <span class="o">=</span> <span class="n">structure_descriptors</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">soap</span><span class="p">)</span>  <span class="c1"># the mean of the atoms of each frame</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># the length of SOAP grows with the density; unit vectors compare the shapes</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">points</span> <span class="o">=</span> <span class="n">structure_descriptors</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">soap</span><span class="p">)</span>  <span class="c1"># 每个构型中各原子的平均值</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># SOAP 向量的长度随密度增大；归一化为单位向量后比较的是形状</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">points</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">pca</span> <span class="o">=</span> <span class="n">principal_components</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2050,126 +2044,91 @@ DScribe's SOAP with its default Gaussian radial functions.</p>
 <a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/soap"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Frames of three structures by their SOAP" src="../../../mlip/images/soap.png" /></p>
-<p><em>Sixty frames of copper in three structures, each shaken by 0.05 to 0.1 Å
-and strained by about 1 %, by the first two principal components of the
-mean SOAP of their atoms as unit vectors: hcp lies apart, fcc and bcc
-side by side, each spread by its strains and shaking.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="按 SOAP 排布的三种结构的构型" src="../../../mlip/images/soap.png" /></p>
+<p><em>三种结构的六十个铜构型，每个构型受 0.05 到 0.1 Å 的扰动和约 1 % 的应变，按其原子平均 SOAP（归一化为单位向量）的前两个主成分排布：hcp 单独分开，fcc 和 bcc 彼此相邻，各自因应变和扰动而散开。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>SOAP(species, cutoff=5.0, *, n_max=8, l_max=6, sigma=0.5, crossover=True)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>species</code></td>
-<td>sequence of str</td>
+<td>str 序列</td>
 <td></td>
 <td></td>
-<td>the elements; every atom must be one of them, so that systems of other compositions share one layout</td>
+<td>元素；每个原子都必须是其中之一，使不同成分的体系共用同一种排列方式</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td>5.0</td>
 <td>Å</td>
-<td>the cutoff of the radial functions, above 1 Å</td>
+<td>径向函数的截断半径，须大于 1 Å</td>
 </tr>
 <tr>
 <td><code>n_max</code></td>
 <td>int32</td>
 <td>8</td>
 <td></td>
-<td>the number of radial functions</td>
+<td>径向函数的个数</td>
 </tr>
 <tr>
 <td><code>l_max</code></td>
 <td>int32</td>
 <td>6</td>
 <td></td>
-<td>the highest degree of the spherical harmonics, at most 20</td>
+<td>球谐函数的最高阶数，至多为 20</td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
 <td>float64</td>
 <td>0.5</td>
 <td>Å</td>
-<td>the width of the Gaussian on each neighbor</td>
+<td>每个近邻上高斯函数的宽度</td>
 </tr>
 <tr>
 <td><code>crossover</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>keep the products of the densities of two different elements; without them the descriptor grows with the number of elements, not its square</td>
+<td>保留两种不同元素密度的乘积；不保留时描述符长度随元素数目增长，而不是随其平方增长</td>
 </tr>
 </tbody>
 </table>
-<p><code>descriptors(system, *, neighbors=None, progress=None, cancel=None)</code> takes
-a system with an <code>element</code> column of the species, and optionally a
-<a href="../../structures/neighbor/">neighbor list</a> reaching <code>reach</code>. The
-property <code>reach</code> is the reach of the neighbors: <code>cutoff</code> and the distance
-over which the Gaussian of a neighbor decays to a thousandth, 3.72 <code>sigma</code>.
-<code>dimension</code> is the number of values per atom.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A (N, <code>dimension</code>) float64 array: for each atom, for each pair of species
-(in the order of their atomic numbers, each pair once), for each degree l,
-for each pair of radial functions (within one species the second from the
-first on), the power spectrum. A neighborhood of one element has
-(n_max (n_max + 1) / 2) (l_max + 1) values; S elements have
-(S n_max)(S n_max + 1) / 2 (l_max + 1), or S times the first without
-<code>crossover</code>. These are the values and the order of DScribe's <code>SOAP</code>
-with the same species, <code>n_max</code>, <code>l_max</code> and <code>sigma</code> and <code>r_cut</code> the
-<code>cutoff</code>, with <code>compression={"mode": "crossover"}</code> for <code>crossover=False</code>.</p>
-<p>The values grow with the number of neighbors within the cutoff, so that a
-denser or strained structure has a longer vector; divided by their
-lengths, as above, the vectors compare the shapes of the neighborhoods,
-and their dot product is the usual SOAP kernel of two atoms or frames.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>SOAP</code> raises <code>InvalidParameter</code> for no species, an unknown or repeated
-element, <code>cutoff</code> not above 1 Å, <code>n_max</code> below 1, <code>l_max</code> not from 0 to 20,
-<code>sigma</code> not positive, and radial functions so many in so short a cutoff
-that they are linearly dependent. <code>descriptors</code> raises <code>MissingProperty</code>
-without an element column and <code>InvalidParameter</code> for an atom of an element
-not among the species.</p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The density of the neighbors of element Z about atom i is a Gaussian of
-width σ on each, the atom itself included:</p>
+<p><code>descriptors(system, *, neighbors=None, progress=None, cancel=None)</code> 接受一个带 <code>element</code> 列（元素须在 species 中）的体系，并可选地接受一个范围达到 <code>reach</code> 的<a href="../../structures/neighbor/">近邻列表</a>。属性 <code>reach</code> 是近邻的作用范围：<code>cutoff</code> 加上近邻的高斯函数衰减到千分之一所经的距离，即 3.72 <code>sigma</code>。<code>dimension</code> 是每个原子的数值个数。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 (N, <code>dimension</code>) float64 数组：对每个原子，按每对元素（按原子序数排列，每对一次）、每个阶数 l、每对径向函数（同一种元素内第二个从第一个起取）给出功率谱。只有一种元素的环境有 (n_max (n_max + 1) / 2) (l_max + 1) 个值；S 种元素有 (S n_max)(S n_max + 1) / 2 (l_max + 1) 个值，不带 <code>crossover</code> 时则是单一元素时个数的 S 倍。这些数值及其顺序与 DScribe 的 <code>SOAP</code> 一致，条件是采用相同的 species、<code>n_max</code>、<code>l_max</code> 和 <code>sigma</code>，<code>r_cut</code> 取 <code>cutoff</code>，<code>crossover=False</code> 对应 <code>compression={"mode": "crossover"}</code>。</p>
+<p>数值随截断半径内的近邻数增大，因此更密或受应变的结构向量更长；如上例那样除以各自的长度后，向量比较的是环境的形状，其点积就是两个原子或两个构型之间常用的 SOAP 核。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当没有元素、元素未知或重复、<code>cutoff</code> 不大于 1 Å、<code>n_max</code> 小于 1、<code>l_max</code> 不在 0 到 20 之间、<code>sigma</code> 不为正，或在很短的截断半径内放了过多径向函数以致它们线性相关时，<code>SOAP</code> 抛出 <code>InvalidParameter</code>。当没有元素列时，<code>descriptors</code> 抛出 <code>MissingProperty</code>；当某个原子的元素不在 species 中时，抛出 <code>InvalidParameter</code>。</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>原子 i 周围元素 Z 的近邻密度，是在每个近邻上放一个宽度为 σ 的高斯函数，原子自身也包括在内：</p>
 <div class="arithmatex">\[
 \rho^Z_i(\mathbf r) = \sum_{j \in Z,\; r_{ij} &lt; r_\text{cut} + 3.72\sigma} e^{-|\mathbf r - \mathbf r_{ij}|^2 / 2\sigma^2},
 \]</div>
-<p>the sum running over the atoms <span class="arithmatex">\(j\)</span> of element <span class="arithmatex">\(Z\)</span> at the vectors <span class="arithmatex">\(\mathbf r_{ij}\)</span> from
-atom <span class="arithmatex">\(i\)</span>, of length <span class="arithmatex">\(r_{ij}\)</span>, with <span class="arithmatex">\(r_\text{cut}\)</span> the <code>cutoff</code> and <span class="arithmatex">\(\sigma\)</span> <code>sigma</code>. Its
-coefficients in the radial functions <span class="arithmatex">\(g_{nl}\)</span>, <span class="arithmatex">\(n\)</span> from 1 to <code>n_max</code>, and the real
-spherical harmonics <span class="arithmatex">\(Y_{lm}\)</span> of degree <span class="arithmatex">\(l\)</span> up to <code>l_max</code>, with <span class="arithmatex">\(\hat{\mathbf r}\)</span> the
-direction of <span class="arithmatex">\(\mathbf r\)</span>, are <span class="arithmatex">\(c^Z_{nlm} = \int g_{nl}(r)\, Y_{lm}(\hat{\mathbf r})\, \rho^Z_i(\mathbf r)\, d\mathbf r\)</span>,
-and the power spectrum of the pairs of elements <span class="arithmatex">\(Z_1\)</span> and <span class="arithmatex">\(Z_2\)</span> and of radial
-functions <span class="arithmatex">\(n\)</span> and <span class="arithmatex">\(n'\)</span> is</p>
+<p>求和遍历元素 <span class="arithmatex">\(Z\)</span> 的原子 <span class="arithmatex">\(j\)</span>，它们相对原子 <span class="arithmatex">\(i\)</span> 的位置矢量为 <span class="arithmatex">\(\mathbf r_{ij}\)</span>，长度为 <span class="arithmatex">\(r_{ij}\)</span>，<span class="arithmatex">\(r_\text{cut}\)</span> 为 <code>cutoff</code>，<span class="arithmatex">\(\sigma\)</span> 为 <code>sigma</code>。该密度在径向函数 <span class="arithmatex">\(g_{nl}\)</span>（<span class="arithmatex">\(n\)</span> 从 1 到 <code>n_max</code>）和阶数 <span class="arithmatex">\(l\)</span> 至多为 <code>l_max</code> 的实球谐函数 <span class="arithmatex">\(Y_{lm}\)</span> 上的系数为 <span class="arithmatex">\(c^Z_{nlm} = \int g_{nl}(r)\, Y_{lm}(\hat{\mathbf r})\, \rho^Z_i(\mathbf r)\, d\mathbf r\)</span>，其中 <span class="arithmatex">\(\hat{\mathbf r}\)</span> 是 <span class="arithmatex">\(\mathbf r\)</span> 的方向；元素对 <span class="arithmatex">\(Z_1\)</span>、<span class="arithmatex">\(Z_2\)</span> 和径向函数对 <span class="arithmatex">\(n\)</span>、<span class="arithmatex">\(n'\)</span> 的功率谱为</p>
 <div class="arithmatex">\[
 p^{Z_1 Z_2}_{n n' l} = \pi \sqrt{\frac{8}{2l + 1}} \sum_{m=-l}^{l} c^{Z_1}_{nlm}\, c^{Z_2}_{n'lm}.
 \]</div>
-<p>The radial functions of each <span class="arithmatex">\(l\)</span> are made of <code>n_max</code> Gaussians <span class="arithmatex">\(r^l e^{-\alpha_k r^2}\)</span>,
-whose exponents <span class="arithmatex">\(\alpha_k\)</span> make them decay to a thousandth at <code>n_max</code> lengths from
-1 Å to <code>cutoff</code>, made
-orthonormal by Löwdin's symmetric orthonormalization; with them the
-integrals over r have a closed form, so that no integral is approximated.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>每个 <span class="arithmatex">\(l\)</span> 的径向函数由 <code>n_max</code> 个高斯函数 <span class="arithmatex">\(r^l e^{-\alpha_k r^2}\)</span> 构成，指数 <span class="arithmatex">\(\alpha_k\)</span> 使它们分别在从 1 Å 到 <code>cutoff</code> 的 <code>n_max</code> 个长度处衰减到千分之一，再用 Löwdin 对称正交化使之正交归一；采用这样的函数，对 r 的积分有解析形式，因此没有任何积分是近似计算的。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../selection/">Choosing frames</a>, with <code>structure_descriptors</code>,
-  <code>farthest_point_sampling</code> and <code>principal_components</code>.</li>
-<li><a href="../../simulation/potentials/nep/">NEP</a>, whose <code>descriptors</code> work the same way.</li>
+<li><a href="../selection/">挑选构型</a>，包括 <code>structure_descriptors</code>、<code>farthest_point_sampling</code> 和 <code>principal_components</code>。</li>
+<li><a href="../../simulation/potentials/nep/">NEP</a>，它的 <code>descriptors</code> 用法相同。</li>
 </ul>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#bartok2013">Bartók, Kondor and Csányi (2013)</a>; for these conventions, <a href="../../reference/references/#himanen2020">Himanen et al. (2020)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#bartok2013">Bartók, Kondor and Csányi (2013)</a>；这里采用的约定请引用 <a href="../../reference/references/#himanen2020">Himanen et al. (2020)</a>。</p>
 </div>
+<!-- translated from 7e2394d0dcaf -->
 
 
 

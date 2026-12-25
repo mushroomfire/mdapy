@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#records-and-frames" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1245,7 +1245,7 @@
   <a href="#columns-of-thermo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Columns of thermo
+        thermo 的列
       
     </span>
   </a>
@@ -1256,7 +1256,7 @@
   <a href="#log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Log
+        日志
       
     </span>
   </a>
@@ -1267,7 +1267,7 @@
   <a href="#frames-in-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames in files
+        写入文件的帧
       
     </span>
   </a>
@@ -1278,7 +1278,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2283,7 +2283,7 @@
   <a href="#columns-of-thermo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Columns of thermo
+        thermo 的列
       
     </span>
   </a>
@@ -2294,7 +2294,7 @@
   <a href="#log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Log
+        日志
       
     </span>
   </a>
@@ -2305,7 +2305,7 @@
   <a href="#frames-in-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Frames in files
+        写入文件的帧
       
     </span>
   </a>
@@ -2316,7 +2316,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2343,21 +2343,18 @@
   
 
 
-<h1 id="records-and-frames">Records and frames<a class="headerlink" href="#records-and-frames" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a></p>
-<p>A run of <a href="../running/">molecular dynamics</a> gives back, as it goes, the thermodynamic
-state in <code>thermo</code>, a log that shows its progress, and the atoms: in <code>frames</code>, or one at
-a time from <code>iterate</code>, to a file or straight into an analysis.</p>
-<h2 id="columns-of-thermo">Columns of <code>thermo</code><a class="headerlink" href="#columns-of-thermo" title="Permanent link">&para;</a></h2>
-<p><code>thermo</code> is a polars <code>DataFrame</code> of all the runs so far, one row every <code>thermo</code> steps
-of each run, and at its start and end.</p>
+<h1 id="_1">记录与帧<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a></p>
+<p><a href="../running/">分子动力学</a>的运行边进行边给出：<code>thermo</code> 中的热力学状态、显示进度的日志，以及原子：在 <code>frames</code> 中，或由 <code>iterate</code> 逐个给出，写入文件或直接送入分析。</p>
+<h2 id="columns-of-thermo"><code>thermo</code> 的列<a class="headerlink" href="#columns-of-thermo" title="Permanent link">&para;</a></h2>
+<p><code>thermo</code> 是迄今全部运行的 polars <code>DataFrame</code>，每次运行中每 <code>thermo</code> 步一行，开始和结束时各一行。</p>
 <table>
 <thead>
 <tr>
-<th>Column of <code>thermo</code></th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th><code>thermo</code> 的列</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2365,139 +2362,138 @@ of each run, and at its start and end.</p>
 <td><code>step</code></td>
 <td>int64</td>
 <td></td>
-<td>time step number</td>
+<td>时间步序号</td>
 </tr>
 <tr>
 <td><code>time</code></td>
 <td>float64</td>
 <td>ps</td>
-<td>time</td>
+<td>时间</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td>K</td>
-<td>temperature, from the kinetic energy of 3N − 3 directions, or of those the <code>movable</code> column frees</td>
+<td>温度，由 3N − 3 个方向（或 <code>movable</code> 列放开的方向）的动能得到</td>
 </tr>
 <tr>
-<td><code>potential_energy</code>, <code>kinetic_energy</code>, <code>total_energy</code></td>
+<td><code>potential_energy</code>、<code>kinetic_energy</code>、<code>total_energy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>energies of all the atoms</td>
+<td>全部原子的能量</td>
 </tr>
 <tr>
 <td><code>internal_energy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>with electrons at a temperature, a <a href="../../dft/warm-dense-matter/#free-energy-and-internal-energy">DFT with an <code>electron_temperature</code></a>: <code>total_energy</code>, which holds their free energy, less their −TS</td>
+<td>电子处于某温度时，即<a href="../../dft/warm-dense-matter/#free-energy-and-internal-energy">带 <code>electron_temperature</code> 的 DFT</a>：包含电子自由能的 <code>total_energy</code> 减去其 −TS</td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
 <td>float64</td>
 <td>GPa</td>
-<td>pressure; NaN in MDAPY with a calculator without virials</td>
+<td>压强；在 MDAPY 中使用不给维里的计算器时为 NaN</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
 <td>float64</td>
 <td>Å³</td>
-<td>volume of the box</td>
+<td>盒子体积</td>
 </tr>
 <tr>
 <td><code>stress</code></td>
 <td>(6,) float64</td>
 <td>GPa</td>
-<td>stress in Voigt order xx, yy, zz, yz, xz, xy, positive under tension, in the axes of <code>system</code></td>
+<td>按 Voigt 顺序 xx、yy、zz、yz、xz、xy 的应力，拉伸时为正，坐标轴与 <code>system</code> 相同</td>
 </tr>
 <tr>
 <td><code>hugoniot</code></td>
 <td>float64</td>
 <td>K</td>
-<td>with <code>"nphug"</code>: how far the state is from the Hugoniot, the energy it lacks over the kinetic energy of 1 K: see <a href="../hugoniostat/">Hugoniostat</a></td>
+<td><code>"nphug"</code> 时：状态离 Hugoniot 曲线有多远，即它缺少的能量除以 1 K 的动能：见 <a href="../hugoniostat/">Hugoniostat</a></td>
 </tr>
 <tr>
-<td><code>shock_velocity</code>, <code>particle_velocity</code></td>
+<td><code>shock_velocity</code>、<code>particle_velocity</code></td>
 <td>float64</td>
 <td>Å/ps</td>
-<td>with <code>"nphug"</code>: the velocities of a steady shock to this state and of the matter behind it; with <code>"msst"</code>, the second</td>
+<td><code>"nphug"</code> 时：到达该状态的定常冲击波速度及其波后物质的速度；<code>"msst"</code> 时给出后者</td>
 </tr>
 <tr>
-<td><code>rayleigh</code>, <code>lagrangian_position</code>, <code>msst_energy</code></td>
+<td><code>rayleigh</code>、<code>lagrangian_position</code>、<code>msst_energy</code></td>
 <td>float64</td>
-<td>GPa, Å, eV</td>
-<td>with <code>"msst"</code>: see <a href="../msst/#parameters">Multiscale shock technique</a></td>
+<td>GPa、Å、eV</td>
+<td><code>"msst"</code> 时：见<a href="../msst/#parameters">多尺度冲击技术</a></td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_force</code></td>
 <td>(3,) float64</td>
 <td>eV/Å</td>
-<td>with a named <a href="../controls/"><code>Move</code></a>, the force of the potential on its atoms; with a named <a href="../indentation/#parameters"><code>Indenter</code></a>, the force of the atoms on it</td>
+<td>命名的 <a href="../controls/"><code>Move</code></a> 时，势函数作用在其原子上的力；命名的 <a href="../indentation/#parameters"><code>Indenter</code></a> 时，原子作用在压头上的力</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_energy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>with a named <a href="../controls/"><code>Langevin</code></a>, the heat it gave its group since the run began, negative when it took heat away; with a named <code>Indenter</code>, its energy</td>
+<td>命名的 <a href="../controls/"><code>Langevin</code></a> 时，自运行开始以来它给其原子组的热量，取走热量时为负；命名的 <code>Indenter</code> 时为其能量</td>
 </tr>
 <tr>
-<td><code>primitive_kinetic_energy</code>, <code>spring_energy</code>, <code>ring_polymer_energy</code></td>
+<td><code>primitive_kinetic_energy</code>、<code>spring_energy</code>、<code>ring_polymer_energy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>with <code>beads</code>: see <a href="../pimd/#results">Path integrals</a>, whose energies, temperature and pressure are those of the quantum estimators</td>
+<td>有 <code>beads</code> 时：见<a href="../pimd/#results">路径积分</a>，其能量、温度和压强为量子估计量</td>
 </tr>
 <tr>
 <td><code>electronic_loss</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>with an <a href="../electronic-stopping/"><code>ElectronicStopping</code></a>, the energy the atoms gave the electrons since the run began</td>
+<td>有 <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> 时，自运行开始以来原子传给电子的能量</td>
 </tr>
 <tr>
-<td><code>electron_temperature</code>, <code>electron_energy</code></td>
+<td><code>electron_temperature</code>、<code>electron_energy</code></td>
 <td>float64</td>
-<td>K, eV</td>
-<td>with a <a href="../two-temperature/#results"><code>TwoTemperature</code></a>, the mean temperature of the electrons over the cells that hold them and their energy</td>
+<td>K、eV</td>
+<td>有 <a href="../two-temperature/#results"><code>TwoTemperature</code></a> 时，含电子的各格子上电子的平均温度，以及电子能量</td>
 </tr>
 <tr>
-<td><code>magnetization</code>, <code>mean_moment</code>, <code>magnetic_energy</code>, <code>spin_temperature</code></td>
-<td>(3,) float64, float64, float64, float64</td>
-<td>μ<sub>B</sub>, μ<sub>B</sub>, eV, K</td>
-<td>with <a href="../spin-lattice/#results">magnetic moments that move</a>, the mean moment of the atoms, the mean size of the moments, the energy of the moments and their temperature</td>
+<td><code>magnetization</code>、<code>mean_moment</code>、<code>magnetic_energy</code>、<code>spin_temperature</code></td>
+<td>(3,) float64、float64、float64、float64</td>
+<td>μ<sub>B</sub>、μ<sub>B</sub>、eV、K</td>
+<td>有<a href="../spin-lattice/#results">运动的磁矩</a>时：原子的平均磁矩、磁矩大小的平均值、磁矩的能量及其温度</td>
 </tr>
 <tr>
-<td><code>&lt;name&gt;_attempted</code>, <code>&lt;name&gt;_accepted</code></td>
+<td><code>&lt;name&gt;_attempted</code>、<code>&lt;name&gt;_accepted</code></td>
 <td>int64</td>
 <td></td>
-<td>with a named <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>, the swaps attempted and accepted since the run began; its <code>&lt;name&gt;_energy</code> is the potential energy they added</td>
+<td>命名的 <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a> 时，自运行开始以来尝试和接受的交换次数；其 <code>&lt;name&gt;_energy</code> 是交换增加的势能</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_sweeps</code></td>
 <td>float64</td>
 <td></td>
-<td>with a named <code>SwapAtoms</code> that has a <code>max_distance</code>, how often each <a href="../swap-monte-carlo/#swaps-of-neighbors">pair of neighbors</a> was tried in the mean since the run began</td>
+<td>带 <code>max_distance</code> 的命名 <code>SwapAtoms</code> 时，自运行开始以来每对<a href="../swap-monte-carlo/#swaps-of-neighbors">近邻</a>平均被尝试的次数</td>
 </tr>
 <tr>
-<td><code>atoms</code>, <code>&lt;name&gt;_arrived</code>, <code>&lt;name&gt;_left</code></td>
+<td><code>atoms</code>、<code>&lt;name&gt;_arrived</code>、<code>&lt;name&gt;_left</code></td>
 <td>int64</td>
 <td></td>
-<td>with a <a href="../deposition/#results"><code>Deposit</code></a>, the number of atoms; of a named one, those that arrived and those taken out since the run began; its <code>&lt;name&gt;_energy</code> is the energy both added</td>
+<td>有 <a href="../deposition/#results"><code>Deposit</code></a> 时，原子数；命名的控制项给出自运行开始以来到达和移出的原子数；其 <code>&lt;name&gt;_energy</code> 是两者增加的能量</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_lambda</code></td>
 <td>float64</td>
 <td></td>
-<td>with a named <a href="../switching/"><code>Switch</code></a>, λ</td>
+<td>命名的 <a href="../switching/"><code>Switch</code></a> 时，λ</td>
 </tr>
 <tr>
 <td><code>&lt;name&gt;_difference</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>with a named <code>Switch</code>, the energy of the target less that of the potential</td>
+<td>命名的 <code>Switch</code> 时，目标势的能量减去原势的能量</td>
 </tr>
 </tbody>
 </table>
-<h2 id="log">Log<a class="headerlink" href="#log" title="Permanent link">&para;</a></h2>
-<p>With <code>log</code>, the dynamics writes what it does as it goes, so that a long run
-shows its progress, <code>tail -f md.log</code> in a terminal:</p>
+<h2 id="log">日志<a class="headerlink" href="#log" title="Permanent link">&para;</a></h2>
+<p>给出 <code>log</code> 时，动力学边运行边写出它在做什么，使长时间运行能显示进度，例如在终端用 <code>tail -f md.log</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
@@ -2524,31 +2520,9 @@ shows its progress, <code>tail -f md.log</code> in a terminal:</p>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>       200      0.4000       301.119        -1750.691224         19.422382        -1731.268842      3.167338         5905.2042      0.06
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a># run 1: 200 steps in 0.06 s; 3340.2 steps/s, 1.67 million atom-steps/s, 577.2 ns/day
 </code></pre></div>
-<p>Each run writes its settings, a row every <code>thermo</code> steps, the row
-<code>thermo</code> records, with <code>wall</code>, the seconds since the run began, and its
-speed; a run that stops early, cancelled or failed, says where it stopped.
-The engine is MDAPY on the processor with its threads, MDAPY on a GPU with
-its memory, compute capability, multiprocessors and precision, or LAMMPS with
-its processes and command-line arguments; the machine is the processor, its
-logical CPUs, those this process may use, and the memory, as
-<code>mdapy.show_versions()</code> names them, of the main process under MPI. The
-<a href="../minimize/">minimization</a> and the <a href="../neb/">band</a> write the machine, and the
-GPU of a potential there, in their heading too.
-Lines that are not rows of numbers start with <code>#</code>, so that
-<code>numpy.loadtxt("md.log")</code> reads the rows of every run as one table. Under
-MPI the main process alone writes. Every run and <code>iterate</code> of the
-<code>MolecularDynamics</code> writes to the same log, which <code>close</code> closes. A calculator
-with a log of its own, as the <a href="../../dft/logs/#in-molecular-dynamics">DFT</a>, writes
-it to another file: the same file for both raises <code>InvalidParameter</code>, their rows being
-different.</p>
-<h2 id="frames-in-files">Frames in files<a class="headerlink" href="#frames-in-files" title="Permanent link">&para;</a></h2>
-<p>The frames that <code>save_every</code> keeps stay in memory as long as the
-<code>MolecularDynamics</code> or its <code>frames</code> do, about 60 bytes per atom each: a
-hundred frames of a million atoms take 6 GB. <code>iterate</code> runs as <code>run</code> does
-but gives each frame as the run reaches it and keeps none, so that
-<a href="../../structures/io/"><code>mdapy.io.write</code></a> writes them to a file one at a
-time while the run goes on, and
-<a href="../../structures/trajectory/"><code>read_trajectory</code></a> reads them back one at a time:</p>
+<p>每次运行写出其设置、每 <code>thermo</code> 步一行（即 <code>thermo</code> 记录的行，带 <code>wall</code>，即自运行开始的秒数）以及速度；提前停止（被取消或失败）的运行会说明停在哪里。引擎是 CPU 上的 MDAPY 及其线程数，GPU 上的 MDAPY 及其显存、计算能力、多处理器数和精度，或 LAMMPS 及其进程数和命令行参数；机器一行是 CPU、其逻辑核数、本进程可用的核数和内存，名称同 <code>mdapy.show_versions()</code>，MPI 下为主进程的信息。<a href="../minimize/">能量最小化</a>和<a href="../neb/">弹性带</a>也在表头写出机器，势函数在 GPU 上时还写出该 GPU。非数字行的行首为 <code>#</code>，因此 <code>numpy.loadtxt("md.log")</code> 把每次运行的行读作一张表。MPI 下只有主进程写日志。<code>MolecularDynamics</code> 的每次运行和 <code>iterate</code> 写入同一日志，<code>close</code> 关闭它。自带日志的计算器（例如 <a href="../../dft/logs/#in-molecular-dynamics">DFT</a>）写到另一个文件：两者用同一文件会抛出 <code>InvalidParameter</code>，因为它们的行格式不同。</p>
+<h2 id="frames-in-files">写入文件的帧<a class="headerlink" href="#frames-in-files" title="Permanent link">&para;</a></h2>
+<p><code>save_every</code> 保存的帧随 <code>MolecularDynamics</code> 或其 <code>frames</code> 的存在而留在内存中，每帧每个原子约 60 字节：一百帧、一百万个原子需要 6 GB。<code>iterate</code> 同 <code>run</code> 一样运行，但运行到哪一帧就给出哪一帧，一帧也不保留，因此 <a href="../../structures/io/"><code>mdapy.io.write</code></a> 可以在运行进行时把它们逐个写入文件，<a href="../../structures/trajectory/"><code>read_trajectory</code></a> 再逐个读回：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
@@ -2557,37 +2531,25 @@ time while the run goes on, and
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">mdapy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"frames.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>  <span class="c1"># one frame in memory at a time</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">mdapy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"frames.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>  <span class="c1"># 内存中同时只有一帧</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"frames.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">trajectory</span><span class="p">:</span>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">trajectory</span><span class="p">:</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">cna</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()[</span><span class="s2">"fcc"</span><span class="p">])</span>
 </code></pre></div>
-<p>or analyzes them as they come, without a file:</p>
+<p>也可以不经文件，边来边分析：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">):</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">cna</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()[</span><span class="s2">"fcc"</span><span class="p">])</span>
 </code></pre></div>
-<p>Each frame is a <code>System</code> as <code>system</code> gives it: the atoms in the order of
-<code>system</code>, with their velocities, images and other columns, in full
-precision, the box, and the step and the time in <code>info</code>, in LAMMPS and in
-MDAPY alike. The run goes on as the frames are read, from the first, and
-stops where their reading stops, such as at a <code>break</code> out of the loop, with
-the steps run so far kept; while they are being read, the dynamics takes no
-other <code>run</code>, <code>iterate</code>, <code>velocities</code> or <code>command</code>. As <code>save_every</code> does, it
-gives the atoms at the start unless the run before gave them there, so that
-the frames of runs one after the other follow each other once each.</p>
-<p><a href="../in-lammps/#frames-from-a-dump">In LAMMPS</a>, a <code>dump</code> of LAMMPS writes the frames
-too.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>log</code> raises <code>InvalidParameter</code> when it is neither a path nor a stream, or cannot be
-written; <code>iterate</code> raises what <code>run</code> raises, for its options at once and for the rest as
-its frames are read, and <code>InvalidParameter</code> without <code>save_every</code>; <code>run</code>, <code>iterate</code>,
-<code>velocities</code> and <code>command</code> raise <code>InvalidParameter</code> while the frames of an <code>iterate</code> are
-being read. See <a href="../running/#errors">Running</a>.</p>
+<p>每一帧都是一个 <code>System</code>，形式与 <code>system</code> 给出的相同：原子按 <code>system</code> 中的顺序排列，带全精度的速度、镜像和其他列、盒子，以及 <code>info</code> 中的步数和时间，LAMMPS 和 MDAPY 中都一样。运行随帧的读取而推进（从第一帧起），读取停止处运行就停止，例如用 <code>break</code> 跳出循环时，已运行的步数保留；读取帧期间，该动力学不接受其他 <code>run</code>、<code>iterate</code>、<code>velocities</code> 或 <code>command</code>。和 <code>save_every</code> 一样，若上一次运行没有给出开始时的原子，它会给出开始时的原子，使相继运行的帧首尾相接、各出现一次。</p>
+<p><a href="../in-lammps/#frames-from-a-dump">在 LAMMPS 中</a>，LAMMPS 的 <code>dump</code> 也能写出帧。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>log</code> 既不是路径也不是流，或无法写入时，抛出 <code>InvalidParameter</code>；<code>iterate</code> 抛出 <code>run</code> 会抛出的异常，选项方面的立即抛出，其余在读取帧时抛出，没有 <code>save_every</code> 时抛出 <code>InvalidParameter</code>；读取 <code>iterate</code> 的帧期间，<code>run</code>、<code>iterate</code>、<code>velocities</code> 和 <code>command</code> 抛出 <code>InvalidParameter</code>。见<a href="../running/#errors">运行</a>。</p>
+<!-- translated from 9b654edbfd85 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#the-vasp-calculator" class="md-skip">
+        <a href="#vasp" class="md-skip">
           跳转至
         </a>
       
@@ -2294,7 +2294,7 @@
   
 
 
-<h1 id="the-vasp-calculator">The VASP calculator<a class="headerlink" href="#the-vasp-calculator" title="Permanent link">&para;</a></h1>
+<h1 id="vasp">VASP 计算器<a class="headerlink" href="#vasp" title="Permanent link">&para;</a></h1>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">VASP</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2303,115 +2303,100 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="p">{</span><span class="s2">"ENCUT"</span><span class="p">:</span> <span class="mi">520</span><span class="p">,</span> <span class="s2">"EDIFF"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="s2">"ISMEAR"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"SIGMA"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"NCORE"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">setups</span><span class="o">=</span><span class="p">{</span><span class="s2">"Ni"</span><span class="p">:</span> <span class="s2">"Ni_pv"</span><span class="p">},</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">command</span><span class="o">=</span><span class="s2">"srun vasp_std"</span><span class="p">,</span>  <span class="c1"># as the job script of the cluster runs VASP</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">command</span><span class="o">=</span><span class="s2">"srun vasp_std"</span><span class="p">,</span>  <span class="c1"># 与集群作业脚本运行 VASP 的方式相同</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">directory</span><span class="o">=</span><span class="s2">"relax"</span><span class="p">,</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">vasp</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">vasp</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
-<p><code>VASP(incar=None, *, kpoints=None, potcars=None, setups=None, command=None,
-directory="vasp", restart=True)</code> makes VASP a calculator: each call writes
-POSCAR, INCAR, KPOINTS and POTCAR in the directory, runs VASP there with the
-command and reads the energy, forces and stress of its OUTCAR. A Python
-script on a cluster, in the job script, so drives VASP through
-<a href="../../minimize/"><code>minimize</code></a>, <a href="../../../properties/elastic-constants/">elastic constants</a> or
-<a href="../../../properties/defect-energies/">defect energies</a> as any other calculator.</p>
+<p><code>VASP(incar=None, *, kpoints=None, potcars=None, setups=None, command=None, directory="vasp", restart=True)</code> 使 VASP 成为一个计算器：每次调用在目录中写出 POSCAR、INCAR、KPOINTS 和 POTCAR，用给定命令在其中运行 VASP，并从其 OUTCAR 读取能量、力和应力。这样，集群上作业脚本中的 Python 脚本就能像使用任何其他计算器一样，通过 <a href="../../minimize/"><code>minimize</code></a>、<a href="../../../properties/elastic-constants/">弹性常数</a>或<a href="../../../properties/defect-energies/">缺陷能量</a>驱动 VASP。</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>incar</code></td>
-<td>mapping</td>
+<td>映射</td>
 <td><code>None</code></td>
 <td></td>
-<td>INCAR tags; NSW, IBRION and ISIF are set for a single point with the stress and may not be given</td>
+<td>INCAR 标签；NSW、IBRION 和 ISIF 按带应力的单点计算设置，不可给出</td>
 </tr>
 <tr>
 <td><code>kpoints</code></td>
 <td>(3,) int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>a Gamma-centered mesh of k-points; without it VASP takes <code>KSPACING</code> from the INCAR</td>
+<td>以 Gamma 为中心的 k 点网格；不给出时 VASP 取 INCAR 中的 <code>KSPACING</code></td>
 </tr>
 <tr>
 <td><code>potcars</code></td>
-<td>path</td>
-<td><code>$VASP_PP_PATH</code> or its <code>potpaw_PBE</code></td>
+<td>路径</td>
+<td><code>$VASP_PP_PATH</code> 或其下的 <code>potpaw_PBE</code></td>
 <td></td>
-<td>the folder of the POTCARs, one folder per element or setup</td>
+<td>POTCAR 所在文件夹，每个元素或 setup 一个子文件夹</td>
 </tr>
 <tr>
 <td><code>setups</code></td>
-<td>mapping</td>
+<td>映射</td>
 <td><code>None</code></td>
 <td></td>
-<td>the POTCAR of an element when not its symbol, such as <code>{"Ti": "Ti_sv"}</code></td>
+<td>当某元素的 POTCAR 名称不是其元素符号时给出，例如 <code>{"Ti": "Ti_sv"}</code></td>
 </tr>
 <tr>
 <td><code>command</code></td>
 <td>str</td>
-<td><code>$MDAPY_VASP_COMMAND</code>, <code>$ASE_VASP_COMMAND</code> or <code>"vasp_std"</code></td>
+<td><code>$MDAPY_VASP_COMMAND</code>, <code>$ASE_VASP_COMMAND</code> 或 <code>"vasp_std"</code></td>
 <td></td>
-<td>the command that runs VASP in the directory, such as <code>"mpirun -np 128 vasp_std"</code></td>
+<td>在该目录中运行 VASP 的命令，例如 <code>"mpirun -np 128 vasp_std"</code></td>
 </tr>
 <tr>
 <td><code>directory</code></td>
-<td>path</td>
+<td>路径</td>
 <td><code>"vasp"</code></td>
 <td></td>
-<td>where VASP runs, made when missing</td>
+<td>VASP 运行的目录，不存在时创建</td>
 </tr>
 <tr>
 <td><code>restart</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>keep WAVECAR and CHGCAR between calls, so that each run starts from the wave functions of the last</td>
+<td>在各次调用间保留 WAVECAR 和 CHGCAR，使每次运行从上一次的波函数开始</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>cutoff</code></td>
-<td>0: VASP needs no neighbor list</td>
+<td>0：VASP 不需要近邻列表</td>
 </tr>
 <tr>
 <td><code>compute(system, properties, *, neighbors=None)</code></td>
-<td>the free energy (TOTEN) in eV, forces in eV/Å and virial in eV; <code>neighbors</code> is not used</td>
+<td>自由能（TOTEN，eV）、力（eV/Å）和维里（eV）；不使用 <code>neighbors</code></td>
 </tr>
 </tbody>
 </table>
-<p>The system needs an <code>element</code> column. VASP holds the atoms of each element
-together: the POSCAR lists the elements in the order they first appear,
-the POTCAR follows it, and the forces come back in the order of the atoms
-of the system. Python booleans become <code>.TRUE.</code> and <code>.FALSE.</code> in the INCAR,
-and sequences numbers separated by spaces, as for <code>MAGMOM</code>.</p>
-<p>The constructor raises <code>InvalidParameter</code> for NSW, IBRION or ISIF in the
-INCAR and k-points that are not three positive integers; <code>compute</code> raises
-<code>InvalidParameter</code> without POTCARs or for an element without its POTCAR,
-<code>MissingProperty</code> without an <code>element</code> column, and
-<a href="../../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>
-when VASP stops with an error or leaves no converged electronic step, with
-the end of what VASP wrote.</p>
+<p>体系需要有 <code>element</code> 列。VASP 把每种元素的原子放在一起：POSCAR 按元素首次出现的顺序列出元素，POTCAR 与之对应，返回的力按体系中原子的顺序排列。Python 布尔值在 INCAR 中写成 <code>.TRUE.</code> 和 <code>.FALSE.</code>，序列写成以空格分隔的数，例如 <code>MAGMOM</code>。</p>
+<p>当 INCAR 中含 NSW、IBRION 或 ISIF，或 k 点不是三个正整数时，构造函数抛出 <code>InvalidParameter</code>；当没有 POTCAR 或某元素缺少其 POTCAR 时，<code>compute</code> 抛出 <code>InvalidParameter</code>，缺少 <code>element</code> 列时抛出 <code>MissingProperty</code>，当 VASP 报错停止或没有留下收敛的电子步时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>，并附 VASP 输出的末尾部分。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#kresse1996">Kresse and Furthmüller (1996)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#kresse1996">Kresse and Furthmüller (1996)</a>。</p>
 </div>
+<!-- translated from e8e5e717619b -->
 
 
 

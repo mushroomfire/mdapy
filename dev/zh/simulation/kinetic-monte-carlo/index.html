@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#kinetic-monte-carlo" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1239,7 +1239,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1250,7 +1250,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1261,7 +1261,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1272,7 +1272,7 @@
   <a href="#the-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The method
+        方法
       
     </span>
   </a>
@@ -2311,7 +2311,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2322,7 +2322,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2333,7 +2333,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2344,7 +2344,7 @@
   <a href="#the-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The method
+        方法
       
     </span>
   </a>
@@ -2371,23 +2371,13 @@
   
 
 
-<h1 id="kinetic-monte-carlo">Kinetic Monte Carlo<a class="headerlink" href="#kinetic-monte-carlo" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> with a potential there · any calculator</p>
+<h1 id="_1">动力学蒙特卡洛<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a>（势函数在 GPU 上时） · 任意计算器</p>
 <p><code>mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99,
 centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0,
 max_searches=1000, prefactor=10.0, distance=0.1, barrier_difference=0.01,
-max_force=0.01, max_steps=1000, max_step=0.2, seed=0, log=None)</code> finds the thermally
-activated events out of a state, such as the jumps of a vacancy, without being told
-what they are: <a href="../dimer/">dimer</a> searches from random pushes of the atoms near a
-centre, each saddle point joined to the state and to a product by minimizations.
-<code>mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code>
-then walks from state to state, one event at a time, drawn by its rate, the time
-advancing by the time the system waits in each state: adaptive kinetic Monte Carlo
-(<a href="../../reference/references/#henkelman2001">Henkelman and Jónsson 2001</a>). Where
-molecular dynamics reaches nanoseconds, each step of a walk over barriers of half an
-electronvolt at room temperature lasts some ten microseconds.</p>
-<p>The events of a vacancy in copper at 600 K, the searches centred on the twelve atoms
-with a neighbor missing:</p>
+max_force=0.01, max_steps=1000, max_step=0.2, seed=0, log=None)</code> 在不被告知事件是什么的情况下，找出从某状态出发的热激活事件（如空位跳跃）：从某中心附近原子的随机推动出发做<a href="../dimer/">二聚体</a>搜索，每个鞍点通过最小化连接到该状态和一个产物。<code>mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)</code> 则在状态间行走，每次一个事件，按其速率抽取，时间按体系在每个状态中等待的时间前进：即自适应动力学蒙特卡洛 (<a href="../../reference/references/#henkelman2001">Henkelman and Jónsson 2001</a>)。分子动力学只能达到纳秒，而在室温下势垒为半电子伏的行走中，每一步持续约十微秒。</p>
+<p>600 K 铜中空位的事件，搜索以缺一个近邻的十二个原子为中心：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationNumber</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_vacancies</span><span class="p">,</span> <span class="n">build_crystal</span>
@@ -2402,34 +2392,29 @@ with a neighbor missing:</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">def</span><span class="w"> </span><span class="nf">around_the_vacancy</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="c1"># the twelve atoms with a neighbor missing</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="c1"># 缺一个近邻的十二个原子</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="k">return</span> <span class="n">CoordinationNumber</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">coordination</span> <span class="o">&lt;</span> <span class="mi">12</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">catalog</span> <span class="o">=</span> <span class="n">find_events</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span><span class="p">)</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">catalog</span><span class="o">.</span><span class="n">events</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># 13 rows: twelve hops of 0.5502 eV to 0.5509 eV, each the same backward, at</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># 2.4e-4 per ps, and one of 4.86 eV, beyond the window</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># 13 行：十二个 0.5502 eV 到 0.5509 eV 的跳跃，每个反向相同，</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># 速率 2.4e-4 /ps，以及一个超出能量窗口的 4.86 eV 事件</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">catalog</span><span class="o">.</span><span class="n">searches</span><span class="p">,</span> <span class="n">catalog</span><span class="o">.</span><span class="n">confidence</span>  <span class="c1"># (61, 0.990)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">catalog</span><span class="o">.</span><span class="n">outcomes</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># {'new event': 13, 'known event': 44, 'not converged': 0,</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1">#  'barrier out of range': 0, 'not connected': 4}</span>
 </code></pre></div>
-<p>Each of the twelve neighbors hops into the empty site over the same barrier, which the
-<a href="../neb/">nudged elastic band</a> gives too; the searches found each of them a few times and
-stopped once the twelve, and the 56 searches that found them, reached the confidence of
-0.99. The barriers of the twelve differ by less than a meV, as far as the saddle points
-converge at <code>max_force</code> of 0.01 eV/Å.</p>
-<p>A walk of 8 events, the vacancy wandering through the crystal; the centers, a function
-here, follow it from state to state:</p>
+<p>十二个近邻各以相同的势垒跳入空位，<a href="../neb/">微动弹性带</a>给出同样的值；搜索各找到它们几次，当这十二个事件和找到它们的 56 次搜索达到 0.99 的置信度时停止。十二个势垒相差不到 1 meV，即鞍点在 <code>max_force</code> 为 0.01 eV/Å 时的收敛程度。</p>
+<p>8 个事件的行走，空位在晶体中游走；中心（这里由一个函数给出）逐个状态跟随空位：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">walk</span> <span class="o">=</span> <span class="n">kinetic_monte_carlo</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">system</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">centers</span><span class="o">=</span><span class="n">around_the_vacancy</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 6 states, those visited again searched once</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">catalogs</span><span class="p">)</span>  <span class="c1"># 6 个状态，重访的状态只搜索一次</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">walk</span><span class="o">.</span><span class="n">times</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 2858 ps</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># the path of the vacancy: at each step, back along the hop of the atom that moved,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># the vector of the lattice nearest it</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># 空位的路径：每一步，沿移动原子的跳跃反向，</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 取最接近的晶格矢量</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">track</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">for</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">walk</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">minimum_image</span><span class="p">(</span>
@@ -2440,7 +2425,7 @@ here, follow it from state to state:</p>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">track</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">track</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">hop</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">squared</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">track</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># the diffusion of a vacancy of twelve jumps of a / sqrt 2: D = k a^2</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># 十二个长度 a / sqrt 2 跳跃的空位扩散：D = k a^2</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="n">rate</span> <span class="o">=</span> <span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">catalog</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="s2">"relevant"</span><span class="p">])[</span><span class="s2">"rate"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
@@ -2451,20 +2436,17 @@ here, follow it from state to state:</p>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/kinetic-monte-carlo"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The squared displacement of a vacancy in copper" src="../../../simulation/images/kinetic-monte-carlo.png" /></p>
-<p><em>The squared displacement of the vacancy along one walk of 8 events at 600 K, each step
-a hop of a / √2, and the line of its diffusion coefficient from the rate of a hop. Eight
-hops in 2.9 ns are as many as the rates of the twelve make on average; this walk went back
-several times and stays below the line, which the mean of many walks follows.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="铜中空位的位移平方" src="../../../simulation/images/kinetic-monte-carlo.png" /></p>
+<p><em>600 K 下一次 8 个事件行走中空位的位移平方（每步跳跃 a / √2），以及由单个跳跃速率得到的扩散系数直线。2.9 ns 内八次跳跃，与按十二个跳跃速率得到的平均跳跃次数相当；这次行走几次回退，停在直线之下，多次行走的平均则沿该直线。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2473,295 +2455,259 @@ several times and stays below the line, which the mean of many walks follows.</e
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the state, relaxed to a minimum of the energy first; a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column, (N, 3) bool, keeps each atom still along the directions where it is False</td>
+<td>状态，先弛豫到能量极小；须有 <code>mass</code> 或 <code>element</code> 列；<code>movable</code> 列（(N, 3) bool）在为 False 的方向上使原子保持静止</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>computes energies and forces</td>
+<td>计算能量和力</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td></td>
 <td>K</td>
-<td>temperature of the rates and of the window</td>
+<td>速率和能量窗口的温度</td>
 </tr>
 <tr>
 <td><code>confidence</code></td>
 <td>float64</td>
 <td>0.99</td>
 <td></td>
-<td>the searches stop once the relevant events found reach it: see <a href="#the-method">the method</a></td>
+<td>找到的相关事件达到该置信度时搜索停止：见<a href="#the-method">方法</a></td>
 </tr>
 <tr>
 <td><code>centers</code></td>
-<td>(N,) bool or callable</td>
+<td>(N,) bool 或 callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>the atoms a search may centre on, or a function of the relaxed state that gives them; by default every atom free to move</td>
+<td>搜索可以作为中心的原子，或给出它们的、以弛豫状态为参数的函数；默认为每个可自由移动的原子</td>
 </tr>
 <tr>
 <td><code>radius</code></td>
 <td>float64</td>
 <td>4.0</td>
 <td>Å</td>
-<td>atoms within this distance of the centre are pushed</td>
+<td>中心该距离内的原子被推动</td>
 </tr>
 <tr>
 <td><code>magnitude</code></td>
 <td>float64</td>
 <td>0.1</td>
 <td>Å</td>
-<td>standard deviation of the random push of each of their coordinates</td>
+<td>它们每个坐标随机推动的标准差</td>
 </tr>
 <tr>
 <td><code>window</code></td>
 <td>float64</td>
 <td>20.0</td>
 <td>kT</td>
-<td>events with barriers more than this above the lowest are not relevant: they do not count in the confidence and the walk never takes them</td>
+<td>势垒高出最低势垒超过该值的事件不相关：不计入置信度，行走也从不取它们</td>
 </tr>
 <tr>
 <td><code>max_barrier</code></td>
 <td>float64</td>
 <td>20.0</td>
 <td>eV</td>
-<td>saddle points more than this above the state are dropped</td>
+<td>高出状态超过该值的鞍点被丢弃</td>
 </tr>
 <tr>
 <td><code>max_searches</code></td>
 <td>int32</td>
 <td>1000</td>
 <td></td>
-<td>largest number of searches of a state</td>
+<td>一个状态的最大搜索次数</td>
 </tr>
 <tr>
 <td><code>prefactor</code></td>
 <td>float64</td>
 <td>10.0</td>
 <td>THz</td>
-<td>attempt frequency of every event</td>
+<td>每个事件的尝试频率</td>
 </tr>
 <tr>
 <td><code>distance</code></td>
 <td>float64</td>
 <td>0.1</td>
 <td>Å</td>
-<td>two configurations are the same when no atom is farther than this from its place in the other</td>
+<td>当没有原子离其在另一构型中的位置超过该值时，两个构型相同</td>
 </tr>
 <tr>
 <td><code>barrier_difference</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>eV</td>
-<td>two saddle points are of the same event when their energies differ by less than this and they are the same configuration</td>
+<td>两个鞍点能量之差小于该值且构型相同时，属于同一事件</td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>eV/Å</td>
-<td>convergence of the dimer; the state and the products are relaxed to a tenth of it</td>
+<td>二聚体的收敛判据；状态和产物弛豫到其十分之一</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
 <td>int32</td>
 <td>1000</td>
 <td></td>
-<td>largest number of steps of each search and minimization</td>
+<td>每次搜索和最小化的最大步数</td>
 </tr>
 <tr>
 <td><code>max_step</code></td>
 <td>float64</td>
 <td>0.2</td>
 <td>Å</td>
-<td>largest displacement of an atom along x, y or z in one step of the dimer</td>
+<td>二聚体一步中原子沿 x、y 或 z 的最大位移</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td>0</td>
 <td></td>
-<td>seed of the random centres, pushes and draws: the same seed, the same events and walk</td>
+<td>随机中心、推动和抽取的种子：同一种子，事件和行走相同</td>
 </tr>
 <tr>
 <td><code>log</code></td>
-<td>str, path or stream</td>
+<td>str、路径或流</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes a row for each search, or each step of the walk, to this file, which it overwrites, or to this stream</td>
+<td>把每次搜索或行走每一步的一行写入该文件（覆盖）或该流</td>
 </tr>
 </tbody>
 </table>
-<p><code>kinetic_monte_carlo</code> takes the same parameters and <code>steps</code> (int32), the number of
-events of the walk; each state new to the walk is searched as <code>find_events</code> searches it,
-and a state visited again keeps the events found at the first visit.</p>
-<p>The log of <code>find_events</code> holds, for each search, <code>search</code>, <code>event</code> (its row in the
-events found so far, −1 for none), <code>barrier</code> (eV), <code>events</code> and <code>hits</code> (the relevant
-events found and the searches that found them), <code>confidence</code>, <code>computations</code> and <code>wall</code>
-(s), and at the end the number of searches of each outcome. That of
-<code>kinetic_monte_carlo</code> holds, for each step, <code>step</code>, <code>time</code> (ps), <code>energy</code> (eV),
-<code>barrier</code> (eV), <code>state</code>, <code>states</code> (the states known), <code>computations</code> and <code>wall</code> (s).</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>find_events</code> returns an <code>EventCatalog</code>:</p>
+<p><code>kinetic_monte_carlo</code> 取同样的参数以及 <code>steps</code> (int32)，即行走的事件数；行走中每个新状态像 <code>find_events</code> 那样搜索，重访的状态保留首次访问找到的事件。</p>
+<p><code>find_events</code> 的日志对每次搜索记 <code>search</code>、<code>event</code>（它在已找到事件中的行号，无则为 −1）、<code>barrier</code> (eV)、<code>events</code> 和 <code>hits</code>（已找到的相关事件及找到它们的搜索次数）、<code>confidence</code>、<code>computations</code> 和 <code>wall</code> (s)，末尾是各结果类别的搜索次数。<code>kinetic_monte_carlo</code> 的日志每一步记 <code>step</code>、<code>time</code> (ps)、<code>energy</code> (eV)、<code>barrier</code> (eV)、<code>state</code>、<code>states</code>（已知状态数）、<code>computations</code> 和 <code>wall</code> (s)。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>find_events</code> 返回 <code>EventCatalog</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the state: the minimum the searches started from, with its <code>energy</code> in <code>info</code></td>
+<td>状态：搜索出发的极小点，带 <code>info</code> 中的 <code>energy</code></td>
 </tr>
 <tr>
 <td><code>energy</code></td>
 <td>float64</td>
-<td>its energy in eV</td>
+<td>它的能量（eV）</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
-<td>temperature of the rates and of the window, K</td>
+<td>速率和能量窗口的温度，K</td>
 </tr>
 <tr>
 <td><code>events</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>one row per event, by rising barrier: <code>barrier</code> and <code>reverse_barrier</code> (float64, eV, from the state and from the product to the saddle point), <code>rate</code> (float64, 1/ps), <code>count</code> (int32, searches that found it) and <code>relevant</code> (bool, within the window)</td>
+<td>每个事件一行，按势垒升序：<code>barrier</code> 和 <code>reverse_barrier</code>（float64，eV，分别从状态和从产物到鞍点）、<code>rate</code>（float64，1/ps）、<code>count</code>（int32，找到它的搜索次数）和 <code>relevant</code>（bool，在能量窗口内）</td>
 </tr>
 <tr>
 <td><code>saddles</code></td>
-<td>tuple of <code>System</code></td>
-<td>the saddle point of each event, in the order of <code>events</code>, with its <code>energy</code> in <code>info</code></td>
+<td><code>System</code> 的 tuple</td>
+<td>每个事件的鞍点，按 <code>events</code> 顺序，带 <code>info</code> 中的 <code>energy</code></td>
 </tr>
 <tr>
 <td><code>products</code></td>
-<td>tuple of <code>System</code></td>
-<td>the state each event leads to, a minimum, in the order of <code>events</code>, with its <code>energy</code> in <code>info</code></td>
+<td><code>System</code> 的 tuple</td>
+<td>每个事件通向的状态（极小点），按 <code>events</code> 顺序，带 <code>info</code> 中的 <code>energy</code></td>
 </tr>
 <tr>
 <td><code>confidence</code></td>
 <td>float64</td>
-<td>the confidence reached</td>
+<td>达到的置信度</td>
 </tr>
 <tr>
 <td><code>searches</code></td>
 <td>int32</td>
-<td>number of searches made</td>
+<td>已做的搜索次数</td>
 </tr>
 <tr>
 <td><code>outcomes</code></td>
 <td>dict</td>
-<td>number of searches of each outcome: <code>"new event"</code>, <code>"known event"</code>, <code>"not converged"</code> (the dimer found no saddle point), <code>"barrier out of range"</code> (below 0 or above <code>max_barrier</code>) and <code>"not connected"</code> (the saddle point does not lead back to the state on one side and elsewhere on the other)</td>
+<td>各结果类别的搜索次数：<code>"new event"</code>、<code>"known event"</code>、<code>"not converged"</code>（二聚体未找到鞍点）、<code>"barrier out of range"</code>（低于 0 或高于 <code>max_barrier</code>）和 <code>"not connected"</code>（鞍点不能一侧回到该状态、另一侧通向别处）</td>
 </tr>
 <tr>
 <td><code>computations</code></td>
 <td>int64</td>
-<td>number of energies and forces computed</td>
+<td>能量和力的计算次数</td>
 </tr>
 </tbody>
 </table>
-<p><code>kinetic_monte_carlo</code> returns a <code>KineticMonteCarloResult</code>:</p>
+<p><code>kinetic_monte_carlo</code> 返回 <code>KineticMonteCarloResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the last state</td>
+<td>最后的状态</td>
 </tr>
 <tr>
 <td><code>times</code></td>
 <td>(steps + 1,) float64</td>
-<td>time of each state from the first, ps</td>
+<td>各状态相对第一个的时间，ps</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(steps + 1,) float64</td>
-<td>energy of each state, eV</td>
+<td>各状态能量，eV</td>
 </tr>
 <tr>
 <td><code>barriers</code></td>
 <td>(steps,) float64</td>
-<td>barrier of the event of each step, eV</td>
+<td>每一步事件的势垒，eV</td>
 </tr>
 <tr>
 <td><code>events</code></td>
 <td>(steps,) int32</td>
-<td>row of the event of each step in the <code>events</code> of the catalog of the state it left</td>
+<td>每一步事件在所离开状态目录的 <code>events</code> 中的行号</td>
 </tr>
 <tr>
 <td><code>states</code></td>
 <td>(steps + 1,) int32</td>
-<td>index of each state in <code>catalogs</code>; a state visited again keeps its index</td>
+<td>每个状态在 <code>catalogs</code> 中的索引；重访状态保留其索引</td>
 </tr>
 <tr>
 <td><code>catalogs</code></td>
-<td>tuple of <code>EventCatalog</code></td>
-<td>the events of each distinct state, in the order of the first visits; <code>catalogs[i].system</code> is state i</td>
+<td><code>EventCatalog</code> 的 tuple</td>
+<td>每个不同状态的事件，按首次访问顺序；<code>catalogs[i].system</code> 是状态 i</td>
 </tr>
 <tr>
 <td><code>computations</code></td>
 <td>int64</td>
-<td>number of energies and forces computed</td>
+<td>能量和力的计算次数</td>
 </tr>
 </tbody>
 </table>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>Both raise <code>InvalidParameter</code> for an option out of range, a mask of <code>centers</code> of another
-shape or type, centers with no atom free to move, or a calculator that does not compute
-energies and forces; <code>MissingProperty</code> if the system has neither masses nor elements;
-and <code>CalculationFailed</code> if the first state does not relax within <code>max_steps</code> or an
-energy or a force is not finite. <code>kinetic_monte_carlo</code> raises <code>CalculationFailed</code> also
-when the searches of a state find no event.</p>
-<h2 id="the-method">The method<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
-<p><strong>Searches.</strong> Each search picks one of the centers at random and pushes every atom
-within <code>radius</code> of it by a random Gaussian displacement of <code>magnitude</code>; the
-<a href="../dimer/">dimer</a>, started along the push, climbs to a saddle point. From the saddle
-point, a step of 0.2 Å along its unstable direction to either side, minimized, gives two
-minima: one must be the state and the other not, else the search is "not connected".
-The other is the product. A saddle point within <code>distance</code> and <code>barrier_difference</code> of
-one found before is the same event again, whose <code>count</code> grows.</p>
-<p><strong>The window.</strong> Only events within <code>window</code> kT of the lowest barrier are relevant: an
-event 20 kT higher is drawn once in 500 million steps.</p>
-<p><strong>The confidence.</strong> With <span class="arithmatex">\(N_f\)</span> relevant events found, and <span class="arithmatex">\(N_s\)</span> searches that found
-them, the searches stop once <span class="arithmatex">\(N_s \ge N_f\,(-\ln(1 - c)) / c\)</span>, 4.65 <span class="arithmatex">\(N_f\)</span> at
-<span class="arithmatex">\(c = 0.99\)</span>: the confidence of EON
-(<a href="../../reference/references/#chill2014">Chill et al. 2014</a>), the largest root <span class="arithmatex">\(C\)</span> of
-<span class="arithmatex">\(C = 1 - \exp(-C N_s / N_f)\)</span>. It is the expected share of the relevant events found,
-each weighted by how often a search finds it, not the probability that all were found:
-an event rarely found may still be missing.</p>
-<p><strong>The walk.</strong> At each step one relevant event of the state is drawn with the
-probability of its rate, <span class="arithmatex">\(k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)\)</span> with the same
-<code>prefactor</code> <span class="arithmatex">\(\nu\)</span> for all, and the time advances by <span class="arithmatex">\(-\ln u / \sum_i k_i\)</span> for a random
-<span class="arithmatex">\(u\)</span> in (0, 1], the time the system waits in the state
-(<a href="../../reference/references/#bortz1975">Bortz et al. 1975</a>). States are told apart atom
-by atom: the same configuration with two atoms of the same element swapped is another
-state, searched anew.</p>
-<p>Events of low barrier back and forth between two states, such as an atom between two
-sites, take most steps of a walk without moving it on: nothing here groups such states.
-A prefactor of each event, from its vibrations, comes from
-<a href="../transition-rates/"><code>vineyard_rate</code></a>.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>对超出范围的选项、形状或类型不对的 <code>centers</code> mask、没有可自由移动原子的中心，或不计算能量和力的计算器，两者都抛出 <code>InvalidParameter</code>；体系既没有质量也没有元素时抛出 <code>MissingProperty</code>；第一个状态在 <code>max_steps</code> 内不能弛豫，或能量或力不是有限数时抛出 <code>CalculationFailed</code>。当某状态的搜索找不到事件时 <code>kinetic_monte_carlo</code> 也抛出 <code>CalculationFailed</code>。</p>
+<h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
+<p><strong>搜索。</strong> 每次搜索随机取一个中心，把其 <code>radius</code> 内每个原子按 <code>magnitude</code> 的随机高斯位移推动；沿推动方向启动的<a href="../dimer/">二聚体</a>爬到鞍点。从鞍点沿其不稳定方向向两侧各走 0.2 Å 并最小化，得到两个极小点：一个必须是该状态、另一个不是，否则该搜索为 "not connected"。另一个即产物。与之前找到的鞍点在 <code>distance</code> 和 <code>barrier_difference</code> 以内的鞍点是同一事件，其 <code>count</code> 增加。</p>
+<p><strong>能量窗口。</strong> 只有在最低势垒之上 <code>window</code> kT 以内的事件相关：高出 20 kT 的事件每五亿步才抽到一次。</p>
+<p><strong>置信度。</strong> 找到 <span class="arithmatex">\(N_f\)</span> 个相关事件、找到它们的搜索为 <span class="arithmatex">\(N_s\)</span> 次时，当 <span class="arithmatex">\(N_s \ge N_f\,(-\ln(1 - c)) / c\)</span>（<span class="arithmatex">\(c = 0.99\)</span> 时为 4.65 <span class="arithmatex">\(N_f\)</span>）时搜索停止：即 EON 的置信度 (<a href="../../reference/references/#chill2014">Chill et al. 2014</a>)，为 <span class="arithmatex">\(C = 1 - \exp(-C N_s / N_f)\)</span> 的最大根 <span class="arithmatex">\(C\)</span>。它是找到的相关事件的期望份额（每个按搜索找到它的频率加权），不是全部找到的概率：很少找到的事件仍可能缺失。</p>
+<p><strong>行走。</strong> 每一步按其速率的概率抽取该状态的一个相关事件，<span class="arithmatex">\(k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)\)</span>，所有事件用同一个 <code>prefactor</code> <span class="arithmatex">\(\nu\)</span>，时间对 (0, 1] 内的随机数 <span class="arithmatex">\(u\)</span> 前进 <span class="arithmatex">\(-\ln u / \sum_i k_i\)</span>，即体系在该状态中的等待时间 (<a href="../../reference/references/#bortz1975">Bortz et al. 1975</a>)。状态按原子逐一区分：同一构型但两个同元素原子互换是另一个状态，重新搜索。</p>
+<p>两个状态之间往返的低势垒事件（如原子在两个位点间），占行走的大部分步数而没有推进：这里没有任何机制把这类状态归并。各事件的指前因子可由其振动性质用 <a href="../transition-rates/"><code>vineyard_rate</code></a> 计算。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#henkelman2001">Henkelman and Jónsson (2001)</a>,
-<a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a> for the
-dimer, and <a href="../../reference/references/#chill2014">Chill et al. (2014)</a> for the
-confidence.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#henkelman2001">Henkelman and Jónsson (2001)</a>，二聚体引用 <a href="../../reference/references/#henkelman1999">Henkelman and Jónsson (1999)</a>，置信度引用 <a href="../../reference/references/#chill2014">Chill et al. (2014)</a>。</p>
 </div>
+<!-- translated from d2eb102a9edc -->
 
 
 

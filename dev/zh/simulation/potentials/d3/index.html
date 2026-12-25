@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dft-d3-dispersion" class="md-skip">
+        <a href="#dft-d3" class="md-skip">
           跳转至
         </a>
       
@@ -1219,7 +1219,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1230,7 +1230,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1241,7 +1241,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        工作方式
       
     </span>
   </a>
@@ -1252,7 +1252,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1263,7 +1263,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2434,7 +2434,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -2445,7 +2445,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2456,7 +2456,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        工作方式
       
     </span>
   </a>
@@ -2467,7 +2467,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2478,7 +2478,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2505,21 +2505,15 @@
   
 
 
-<h1 id="dft-d3-dispersion">DFT-D3 dispersion<a class="headerlink" href="#dft-d3-dispersion" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../../gpu/">GPU</a> · LAMMPS has it as <code>pair_style dispersion/d3</code>, VASP as <code>IVDW = 11</code> and <code>12</code></p>
-<p><code>D3(functional="pbe", damping="bj")</code> is the dispersion correction DFT-D3 of
-<a href="../../../reference/references/#grimme2010">Grimme et al. (2010)</a>, computed as
-<a href="https://github.com/dftd3/simple-dftd3">s-dftd3</a> computes it. Density functionals such
-as PBE miss the attraction of fluctuating dipoles, which holds the layers of graphite
-and molecular crystals together; D3 adds it, with C6 coefficients that follow the
-coordination of each atom. Its usual use is on a machine-learned potential fitted to
-such a functional, added with <a href="../overlay/"><code>Overlay</code></a>:</p>
+<h1 id="dft-d3">DFT-D3 色散修正<a class="headerlink" href="#dft-d3" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../../gpu/">GPU</a> · 在 LAMMPS 中对应 <code>pair_style dispersion/d3</code>，在 VASP 中对应 <code>IVDW = 11</code> 和 <code>12</code></p>
+<p><code>D3(functional="pbe", damping="bj")</code> 是 <a href="../../../reference/references/#grimme2010">Grimme et al. (2010)</a> 的色散修正 DFT-D3，计算方式与 <a href="https://github.com/dftd3/simple-dftd3">s-dftd3</a> 相同。PBE 这样的密度泛函遗漏了涨落偶极间的吸引，而正是这种吸引把石墨层和分子晶体结合在一起；D3 补上了它，其 C6 系数随每个原子的配位数变化。常见用法是用 <a href="../overlay/"><code>Overlay</code></a> 把它加到对这类泛函拟合的机器学习势上：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">D3</span><span class="p">,</span> <span class="n">NEP</span><span class="p">,</span> <span class="n">Overlay</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">Overlay</span><span class="p">([</span><span class="n">NEP</span><span class="p">(</span><span class="s2">"nep.txt"</span><span class="p">),</span> <span class="n">D3</span><span class="p">(</span><span class="s2">"pbe"</span><span class="p">)])</span>
 </code></pre></div>
-<p>Two argon atoms, with the parameters of PBE and each damping:</p>
+<p>两个氩原子，使用 PBE 的参数和两种阻尼：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
@@ -2539,26 +2533,18 @@ such a functional, added with <a href="../overlay/"><code>Overlay</code></a>:</p
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/d3"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The dispersion energy of two argon atoms against their distance, with Becke–Johnson and with zero damping" src="../../../../simulation/potentials/images/d3.png" /></p>
-<p><em>The dispersion energy of the pair: −11.3 meV with Becke–Johnson damping and −10.1 meV
-with zero damping at 3.76 Å, the distance of the argon dimer. Closer, Becke–Johnson
-damping levels off at −23.5 meV, and zero damping falls back to zero from its lowest,
-−12.6 meV at 3.3 Å; the repulsion is the functional's. From 7 Å on the two agree
-within 1 %, the C6/r⁶ and C8/r⁸ of the pair.</em></p>
-<p>In a crystal the pairs reach 31.75 Å, through as many periodic images as that takes.
-The dispersion energy of graphite at the distance of its layers, from that of the
-sheets apart:</p>
+<p><img alt="两个氩原子的色散能随间距的变化，Becke–Johnson 阻尼与零阻尼" src="../../../../simulation/potentials/images/d3.png" /></p>
+<p><em>原子对的色散能：在氩二聚体的间距 3.76 Å 处，Becke–Johnson 阻尼为 −11.3 meV，零阻尼为 −10.1 meV。距离更近时，Becke–Johnson 阻尼趋于平稳值 −23.5 meV，零阻尼则从最低值（3.3 Å 处的 −12.6 meV）回升到零；排斥部分由泛函给出。从 7 Å 起两者相差在 1 % 以内，即原子对的 C6/r⁶ 和 C8/r⁸。</em></p>
+<p>在晶体中原子对可延伸到 31.75 Å，需要多少周期镜像就取多少。石墨在其层间距处的色散能，相对于分开的单层：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">d3</span> <span class="o">=</span> <span class="n">D3</span><span class="p">(</span><span class="s2">"pbe"</span><span class="p">)</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">graphite</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"graphite"</span><span class="p">,</span> <span class="mf">2.46</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">6.70</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">sheet</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"graphene"</span><span class="p">,</span> <span class="mf">2.46</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">binding</span> <span class="o">=</span> <span class="n">d3</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">graphite</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">4</span> <span class="o">-</span> <span class="n">d3</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">round</span><span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="n">binding</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># -68.0 meV per atom</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">round</span><span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="n">binding</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># 每个原子 -68.0 meV</span>
 </code></pre></div>
-<p>and in a <a href="../../running/">molecular dynamics</a> it computes like any other
-potential, alone or overlaid, on the processor or on the
-<a href="../../gpu/">GPU</a>:</p>
+<p>在<a href="../../running/">分子动力学</a>中，它像任何其他势函数一样计算，单独使用或叠加使用，在 CPU 或 <a href="../../gpu/">GPU</a> 上：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2568,156 +2554,141 @@ potential, alone or overlaid, on the processor or on the
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.0005</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>The energy is a sum over the pairs of atoms within the cutoff, and with
-<code>three_body=True</code> over the triangles whose three sides are within theirs, the term of
-<a href="../../../reference/references/#axilrod1943">Axilrod and Teller (1943)</a> and Muto:</p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>能量是对截断半径内原子对的求和；当 <code>three_body=True</code> 时，还包括对三条边都在各自截断半径内的三角形的求和，即 <a href="../../../reference/references/#axilrod1943">Axilrod and Teller (1943)</a> 和 Muto 项：</p>
 <div class="arithmatex">\[
 E = -\sum_{i&lt;j} \left( s_6 \frac{C_6^{ij}}{r_{ij}^6} f_6(r_{ij})
 + s_8 \frac{C_8^{ij}}{r_{ij}^8} f_8(r_{ij}) \right)
 + \sum_{i&lt;j&lt;k} C_9^{ijk}
 \frac{3 \cos\theta_i \cos\theta_j \cos\theta_k + 1}{(r_{ij} r_{jk} r_{ki})^3} f_9
 \]</div>
-<p><span class="arithmatex">\(C_6^{ij}\)</span> is interpolated between the C6 of the reference systems of the two
-elements, with Gaussian weights of the distance of their coordination numbers, counted
-over the neighbors within <code>cn_cutoff</code> with 4/3 of the covalent radii of
-<a href="../../../reference/references/#pyykko2009">Pyykkö and Atsumi (2009)</a>, from those of the
-references; <span class="arithmatex">\(C_8^{ij} = 3
-C_6^{ij} \sqrt{Q_i Q_j}\)</span> from the ⟨r⁴⟩/⟨r²⟩ of the atoms; and <span class="arithmatex">\(C_9^{ijk} = -s_9
-\sqrt{C_6^{ij} C_6^{jk} C_6^{ki}}\)</span>, with <span class="arithmatex">\(s_9 = 1\)</span>. The damping of
-<a href="../../../reference/references/#grimme2011">Becke and Johnson</a> replaces <span class="arithmatex">\(r^n\)</span> by <span class="arithmatex">\(r^n +
-R_0^n\)</span>, with <span class="arithmatex">\(R_0 = a_1 \sqrt{C_8/C_6} + a_2\)</span>; zero damping is <span class="arithmatex">\(f_n = 1 / (1 + 6
-(r / (s_{r,n} R_0^{ij}))^{-\alpha_n})\)</span> with the radius <span class="arithmatex">\(R_0^{ij}\)</span> of each pair of
-elements, <span class="arithmatex">\(s_{r,6}\)</span> = <code>rs6</code>, <span class="arithmatex">\(s_{r,8}\)</span> = <code>rs8</code>, <span class="arithmatex">\(\alpha_6 = 14\)</span> and <span class="arithmatex">\(\alpha_8 = 16\)</span>.
-The three-body damping is that of zero damping with 4/3 of the radii and <span class="arithmatex">\(\alpha =
-16\)</span>, whichever damping the pairs have. The forces carry the change of the C6 with the
-coordination numbers.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><span class="arithmatex">\(C_6^{ij}\)</span> 在两种元素各参考体系的 C6 之间插值，高斯权重取决于配位数与参考体系配位数的距离；配位数在 <code>cn_cutoff</code> 内的近邻上计数，采用 <a href="../../../reference/references/#pyykko2009">Pyykkö and Atsumi (2009)</a> 共价半径的 4/3。<span class="arithmatex">\(C_8^{ij} = 3 C_6^{ij} \sqrt{Q_i Q_j}\)</span> 由原子的 ⟨r⁴⟩/⟨r²⟩ 得到；<span class="arithmatex">\(C_9^{ijk} = -s_9 \sqrt{C_6^{ij} C_6^{jk} C_6^{ki}}\)</span>，其中 <span class="arithmatex">\(s_9 = 1\)</span>。<a href="../../../reference/references/#grimme2011">Becke 和 Johnson</a> 的阻尼把 <span class="arithmatex">\(r^n\)</span> 换为 <span class="arithmatex">\(r^n + R_0^n\)</span>，其中 <span class="arithmatex">\(R_0 = a_1 \sqrt{C_8/C_6} + a_2\)</span>；零阻尼为 <span class="arithmatex">\(f_n = 1 / (1 + 6 (r / (s_{r,n} R_0^{ij}))^{-\alpha_n})\)</span>，<span class="arithmatex">\(R_0^{ij}\)</span> 是每对元素的半径，<span class="arithmatex">\(s_{r,6}\)</span> = <code>rs6</code>，<span class="arithmatex">\(s_{r,8}\)</span> = <code>rs8</code>，<span class="arithmatex">\(\alpha_6 = 14\)</span>，<span class="arithmatex">\(\alpha_8 = 16\)</span>。无论原子对采用哪种阻尼，三体阻尼都是零阻尼的形式，取半径的 4/3 和 <span class="arithmatex">\(\alpha = 16\)</span>。力中包含 C6 随配位数的变化。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>functional</code></td>
-<td>str or <code>None</code></td>
-<td>the functional whose parameters to take, in any case: see the table below; <code>None</code> with all the numbers of the damping given</td>
+<td>str 或 <code>None</code></td>
+<td>取哪个泛函的参数，大小写不限：见下表；给出全部阻尼参数时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>damping</code></td>
 <td>str</td>
-<td><code>"bj"</code>, the rational damping of Becke and Johnson (VASP's <code>IVDW = 12</code>), or <code>"zero"</code> (VASP's <code>IVDW = 11</code>)</td>
+<td><code>"bj"</code>，Becke 和 Johnson 的有理阻尼（VASP 的 <code>IVDW = 12</code>），或 <code>"zero"</code>（VASP 的 <code>IVDW = 11</code>）</td>
 </tr>
 <tr>
 <td><code>three_body</code></td>
 <td>bool</td>
-<td>add the three-body term of Axilrod, Teller and Muto; default <code>False</code></td>
+<td>加入 Axilrod、Teller 和 Muto 的三体项；默认 <code>False</code></td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>cutoff of the pairs in Å, at least the other two; default 60 bohr, 31.75 Å</td>
+<td>原子对的截断半径，单位 Å，不小于另外两个；默认 60 bohr，即 31.75 Å</td>
 </tr>
 <tr>
 <td><code>cn_cutoff</code></td>
 <td>float64</td>
-<td>cutoff of the coordination numbers in Å; default 40 bohr, 21.17 Å</td>
+<td>配位数的截断半径，单位 Å；默认 40 bohr，即 21.17 Å</td>
 </tr>
 <tr>
 <td><code>three_body_cutoff</code></td>
 <td>float64</td>
-<td>cutoff of each side of the triangles in Å; default 40 bohr, 21.17 Å</td>
+<td>三角形每条边的截断半径，单位 Å；默认 40 bohr，即 21.17 Å</td>
 </tr>
 <tr>
-<td><code>s6</code>, <code>s8</code>, <code>a1</code>, <code>a2</code></td>
-<td>float64 or <code>None</code></td>
-<td>the numbers of Becke–Johnson damping, <code>a2</code> in bohr as published; given, they replace those of the functional</td>
+<td><code>s6</code>、<code>s8</code>、<code>a1</code>、<code>a2</code></td>
+<td>float64 或 <code>None</code></td>
+<td>Becke–Johnson 阻尼的参数，<code>a2</code> 按文献以 bohr 给出；给出时替换泛函的值</td>
 </tr>
 <tr>
-<td><code>rs6</code>, <code>rs8</code></td>
-<td>float64 or <code>None</code></td>
-<td>the numbers of zero damping, with <code>s6</code> and <code>s8</code>; <code>rs8</code> is 1 unless given</td>
+<td><code>rs6</code>、<code>rs8</code></td>
+<td>float64 或 <code>None</code></td>
+<td>零阻尼的参数，与 <code>s6</code> 和 <code>s8</code> 一起使用；不给出时 <code>rs8</code> 为 1</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>sequence of str or <code>None</code></td>
-<td>the elements in the order of the species of an <code>Overlay</code> on the GPU; default any element from H to Lr</td>
+<td>str 序列或 <code>None</code></td>
+<td>按 GPU 上 <code>Overlay</code> 的物种顺序给出的元素；默认从 H 到 Lr 的任意元素</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
-<td><code>"cpu"</code>, or <code>"cuda"</code> to compute on an NVIDIA GPU: see <a href="../../gpu/">On the GPU</a></td>
+<td><code>"cpu"</code>，或用 <code>"cuda"</code> 在 NVIDIA GPU 上计算：见<a href="../../gpu/">在 GPU 上</a></td>
 </tr>
 <tr>
 <td><code>precision</code></td>
-<td>str or <code>None</code></td>
-<td>on the GPU <code>"mixed"</code> (by default) or <code>"double"</code>; the processor computes in double precision only</td>
+<td>str 或 <code>None</code></td>
+<td>在 GPU 上为 <code>"mixed"</code>（默认）或 <code>"double"</code>；CPU 只以双精度计算</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>functional</code></td>
-<td>str or <code>None</code></td>
-<td>the functional, in lower case</td>
+<td>str 或 <code>None</code></td>
+<td>泛函名（小写）</td>
 </tr>
 <tr>
 <td><code>damping</code></td>
 <td>str</td>
-<td><code>"bj"</code> or <code>"zero"</code></td>
+<td><code>"bj"</code> 或 <code>"zero"</code></td>
 </tr>
 <tr>
 <td><code>three_body</code></td>
 <td>bool</td>
-<td>whether the three-body term is added</td>
+<td>是否加入三体项</td>
 </tr>
 <tr>
 <td><code>parameters</code></td>
-<td>dict of str to float64</td>
-<td><code>s6</code>, <code>s8</code>, <code>a1</code> and <code>a2</code> (in bohr), or <code>s6</code>, <code>s8</code>, <code>rs6</code> and <code>rs8</code>, and <code>s9</code></td>
+<td>str 到 float64 的 dict</td>
+<td><code>s6</code>、<code>s8</code>、<code>a1</code> 和 <code>a2</code>（bohr），或 <code>s6</code>、<code>s8</code>、<code>rs6</code> 和 <code>rs8</code>，以及 <code>s9</code></td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>the cutoff of the pairs in Å, the largest of the three</td>
+<td>原子对的截断半径，单位 Å，三者中最大</td>
 </tr>
 <tr>
 <td><code>cn_cutoff</code></td>
 <td>float64</td>
-<td>the cutoff of the coordination numbers in Å</td>
+<td>配位数的截断半径，单位 Å</td>
 </tr>
 <tr>
 <td><code>three_body_cutoff</code></td>
 <td>float64</td>
-<td>the cutoff of the triangles in Å</td>
+<td>三角形的截断半径，单位 Å</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str or <code>None</code></td>
-<td>the elements given, or <code>None</code> for any</td>
+<td>str 元组或 <code>None</code></td>
+<td>给出的元素，<code>None</code> 表示任意元素</td>
 </tr>
 </tbody>
 </table>
-<p>The functionals and where their numbers come from; s6 is 1 for all:</p>
+<p>各泛函及其参数来源；所有泛函的 s6 都为 1：</p>
 <table>
 <thead>
 <tr>
 <th><code>functional</code></th>
-<th><code>"bj"</code>: s8, a1, a2</th>
-<th><code>"zero"</code>: s8, rs6</th>
-<th>Published in</th>
+<th><code>"bj"</code>：s8、a1、a2</th>
+<th><code>"zero"</code>：s8、rs6</th>
+<th>发表于</th>
 </tr>
 </thead>
 <tbody>
@@ -2725,13 +2696,13 @@ coordination numbers.</p>
 <td><code>"pbe"</code></td>
 <td>0.7875, 0.4289, 4.4407</td>
 <td>0.722, 1.217</td>
-<td><a href="../../../reference/references/#grimme2011">Grimme et al. (2011)</a>, <a href="../../../reference/references/#grimme2010">(2010)</a></td>
+<td><a href="../../../reference/references/#grimme2011">Grimme et al. (2011)</a>、<a href="../../../reference/references/#grimme2010">(2010)</a></td>
 </tr>
 <tr>
 <td><code>"pbesol"</code></td>
 <td>2.9491, 0.4466, 6.1742</td>
 <td>0.612, 1.345</td>
-<td><a href="../../../reference/references/#goerigk2011">Goerigk and Grimme (2011)</a>; zero damping as the Grimme group tabulates it</td>
+<td><a href="../../../reference/references/#goerigk2011">Goerigk and Grimme (2011)</a>；零阻尼取 Grimme 组列表中的值</td>
 </tr>
 <tr>
 <td><code>"revpbe"</code></td>
@@ -2743,7 +2714,7 @@ coordination numbers.</p>
 <td><code>"rpbe"</code></td>
 <td>0.8318, 0.1820, 4.0094</td>
 <td>0.514, 0.872</td>
-<td>as the Grimme group tabulates it</td>
+<td>Grimme 组列表中的值</td>
 </tr>
 <tr>
 <td><code>"pbe0"</code></td>
@@ -2795,69 +2766,29 @@ coordination numbers.</p>
 </tr>
 </tbody>
 </table>
-<p>Other functionals take their published numbers, <code>D3(None, s8=..., a1=..., a2=...)</code>.</p>
-<h2 id="how-it-acts">How it acts<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
+<p>其他泛函使用其发表的参数，<code>D3(None, s8=..., a1=..., a2=...)</code>。</p>
+<h2 id="how-it-acts">工作方式<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>compute</code> gives the energy, the energy of each atom, the forces, the virial and the
-  virial of each atom, in eV, eV/Å and eV. Each pair's energy and virial are shared
-  equally by its two atoms, and each triangle's in thirds, as s-dftd3 shares the
-  energies.</li>
-<li>The cutoffs are sharp, as in s-dftd3, LAMMPS and VASP: a pair adds nothing beyond
-  them. At the default a pair of carbon atoms that crosses it changes the energy by
-  1e-8 eV, a pair of heavy atoms by a few 1e-6 eV, which a long run without a
-  thermostat sees as a slow drift. VASP's defaults are
-  <code>VDW_RADIUS = 50.2</code> and <code>VDW_CNRADIUS = 20</code> Å: give <code>cutoff=50.2, cn_cutoff=20.0</code> for
-  its numbers.</li>
-<li>The tables of the references cover H to Lr, with the actinides of
-  <a href="../../../reference/references/#wittmann2024">Wittmann et al. (2024)</a>, and convert
-  with the bohr and the hartree of CODATA 2022. With the constants of s-dftd3, CODATA
-  2018, the energies, forces and virials are those of s-dftd3 1.7.0 to rounding, 1e-13
-  of the largest; with MDAPY's the energies differ by 1e-9 (5e-9 with zero damping) and
-  the forces and virials by 5e-8 of the largest. s-dftd3 1.7.0 counts six references for
-  Cm and for Md, whose tables have seven and five; MDAPY, like tad-dftd3, takes those of
-  the tables, and its C6 of Md differs from that of s-dftd3 by up to 2 %.</li>
-<li>Against <code>pair_style dispersion/d3</code> of LAMMPS, which converts with other constants
-  and holds its covalent radii and ⟨r⁴⟩/⟨r²⟩ in bohr converted with yet another bohr,
-  the energies agree to 1e-8 (1e-7 with zero damping) and the forces to 1e-5 of the
-  largest. LAMMPS rounds the numbers of r²SCAN to four decimals and has no three-body
-  term.</li>
-<li>Each atom of a solid has 7000 to 11 000 neighbors within the default cutoff; the
-  neighbor list of the processor takes about 15 bytes a pair, 1 GB for 10 000 atoms of
-  silicon.
-  The three-body term goes over the pairs of neighbors of each atom within its cutoff,
-  millions of them in a solid at the default: give it a shorter cutoff, or use it on
-  molecules.</li>
-<li>On the <a href="../../gpu/">GPU</a> D3 finds its pairs itself, from cells of a third
-  of its cutoff, so that it needs neither the memory of a neighbor list nor a box
-  thicker than its cutoff; in an <code>Overlay</code> there the list of the device is that
-  of the other potentials. In double precision it gives the energies, forces and virials
-  of the processor to rounding, and its runs of molecular dynamics the trajectories of
-  the processor.</li>
-<li>D3 computes on one process: <a href="../../processes/">MDAPY's dynamics on many
-  processes</a> does not split it. It does not give the
-  atomic virials of a heat flux.</li>
+<li><code>compute</code> 给出能量、每个原子的能量、力、维里和每个原子的维里，单位为 eV、eV/Å 和 eV。每对原子的能量和维里由两个原子平分，每个三角形的则按三分之一分给各原子，与 s-dftd3 分配能量的方式相同。</li>
+<li>截断是突变的，与 s-dftd3、LAMMPS 和 VASP 相同：超出截断的原子对不贡献任何值。在默认值下，一对碳原子跨过截断时能量改变 1e-8 eV，一对重原子改变几个 1e-6 eV，不加恒温器的长时间运行会把它表现为缓慢漂移。VASP 的默认值是 <code>VDW_RADIUS = 50.2</code> 和 <code>VDW_CNRADIUS = 20</code> Å：要得到它的数值，请给出 <code>cutoff=50.2, cn_cutoff=20.0</code>。</li>
+<li>参考数据表涵盖 H 到 Lr，锕系元素取自 <a href="../../../reference/references/#wittmann2024">Wittmann et al. (2024)</a>，单位换算用 CODATA 2022 的 bohr 和 hartree。采用 s-dftd3 的常数（CODATA 2018）时，能量、力和维里与 s-dftd3 1.7.0 一致到舍入误差，即最大值的 1e-13；采用 MDAPY 的常数时，能量相差 1e-9（零阻尼为 5e-9），力和维里相差最大值的 5e-8。s-dftd3 1.7.0 对 Cm 和 Md 按六个参考体系计数，而它们的表中分别有七个和五个；MDAPY 与 tad-dftd3 一样采用表中的数目，其 Md 的 C6 与 s-dftd3 相差最多 2 %。</li>
+<li>与 LAMMPS 的 <code>pair_style dispersion/d3</code>（它用另一套常数换算，并用又一个 bohr 值换算其以 bohr 保存的共价半径和 ⟨r⁴⟩/⟨r²⟩）相比，能量一致到 1e-8（零阻尼为 1e-7），力一致到最大值的 1e-5。LAMMPS 把 r²SCAN 的参数舍入到四位小数，并且没有三体项。</li>
+<li>在默认截断半径内，固体中每个原子有 7000 到 11 000 个近邻；CPU 上的近邻列表每对约占 15 字节，10 000 个硅原子约需 1 GB。三体项遍历每个原子在其截断半径内的近邻对，在默认值下固体中有数百万对：请给它较短的截断半径，或用于分子体系。</li>
+<li>在 <a href="../../gpu/">GPU</a> 上，D3 从边长为其截断半径三分之一的格子中自行查找原子对，因此既不需要近邻列表的内存，也不要求盒子厚于其截断半径；在那里的 <code>Overlay</code> 中，设备上的近邻列表是其他势函数的。在双精度下它给出与 CPU 一致到舍入误差的能量、力和维里，分子动力学运行给出与 CPU 相同的轨迹。</li>
+<li>D3 在单个进程上计算：<a href="../../processes/">MDAPY 在多个进程上的动力学</a>不对它做划分。它不给出热流所需的原子维里。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>D3</code> raises <code>InvalidParameter</code> for a functional it has no numbers for, or none of the
-damping asked, a damping other than <code>"bj"</code> and <code>"zero"</code>, numbers that are missing
-without a functional, belong to the other damping, are not finite, or out of range (a
-negative a1 or a2, both zero, an rs6 or rs8 not positive), cutoffs that are not
-positive or beyond the cutoff of the pairs, a <code>three_body</code> that is not <code>True</code> or
-<code>False</code>, elements beyond Lr or named twice, and a device or precision it does not
-have. <code>compute</code> raises it for atoms of an element beyond Lr or not among those given,
-and <code>MissingProperty</code> without the <code>element</code> column.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>在以下情况下 <code>D3</code> 抛出 <code>InvalidParameter</code>：没有某个泛函的参数，或没有所要求阻尼的参数；阻尼不是 <code>"bj"</code> 或 <code>"zero"</code>；未给泛函时参数缺失、属于另一种阻尼、非有限或超出范围（a1 或 a2 为负、两者都为零、rs6 或 rs8 不为正）；截断半径不为正或超过原子对的截断半径；<code>three_body</code> 不是 <code>True</code> 或 <code>False</code>；元素超出 Lr 或重复给出；以及不支持的设备或精度。当原子的元素超出 Lr 或不在给出的元素中时，<code>compute</code> 抛出该异常；缺少 <code>element</code> 列时抛出 <code>MissingProperty</code>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#grimme2010">Grimme et al. (2010)</a>; with Becke–Johnson
-damping <a href="../../../reference/references/#grimme2011">Grimme, Ehrlich and Goerigk (2011)</a>;
-for actinides <a href="../../../reference/references/#wittmann2024">Wittmann et al. (2024)</a>;
-and the paper of the parameters of the functional.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#grimme2010">Grimme et al. (2010)</a>；使用 Becke–Johnson 阻尼时引用 <a href="../../../reference/references/#grimme2011">Grimme, Ehrlich and Goerigk (2011)</a>；锕系元素引用 <a href="../../../reference/references/#wittmann2024">Wittmann et al. (2024)</a>；以及泛函参数来源的论文。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://docs.lammps.org/pair_dispersion_d3.html"><code>pair_style dispersion/d3</code></a> of LAMMPS</li>
-<li><a href="https://dftd3.readthedocs.io">s-dftd3</a>, the reference implementation</li>
+<li>LAMMPS 的 <a href="https://docs.lammps.org/pair_dispersion_d3.html"><code>pair_style dispersion/d3</code></a></li>
+<li>参考实现 <a href="https://dftd3.readthedocs.io">s-dftd3</a></li>
 </ul>
+<!-- translated from a5da6a40e11a -->
 
 
 

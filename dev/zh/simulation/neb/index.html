@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#minimum-energy-paths" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1155,7 +1155,7 @@
   <a href="#the-band" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The band
+        弹性带
       
     </span>
   </a>
@@ -1166,7 +1166,7 @@
   <a href="#changing-boxes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Changing boxes
+        变化的盒子
       
     </span>
   </a>
@@ -1177,7 +1177,7 @@
   <a href="#calculators" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Calculators
+        计算器
       
     </span>
   </a>
@@ -1188,7 +1188,7 @@
   <a href="#on-many-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On many processes
+        多进程
       
     </span>
   </a>
@@ -2311,7 +2311,7 @@
   <a href="#the-band" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The band
+        弹性带
       
     </span>
   </a>
@@ -2322,7 +2322,7 @@
   <a href="#changing-boxes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Changing boxes
+        变化的盒子
       
     </span>
   </a>
@@ -2333,7 +2333,7 @@
   <a href="#calculators" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Calculators
+        计算器
       
     </span>
   </a>
@@ -2344,7 +2344,7 @@
   <a href="#on-many-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On many processes
+        多进程
       
     </span>
   </a>
@@ -2371,25 +2371,13 @@
   
 
 
-<h1 id="minimum-energy-paths">Minimum energy paths<a class="headerlink" href="#minimum-energy-paths" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, on <a href="#on-many-processes">many processes</a> · the <a href="../gpu/">GPU</a> with a potential there · any calculator, each image a calculation of its own</p>
+<h1 id="_1">最小能量路径<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU，可在<a href="#on-many-processes">多进程</a>上 · <a href="../gpu/">GPU</a>（势函数在 GPU 上时） · 任意计算器，每个像点单独计算</p>
 <p><code>mdapy.simulation.neb(initial, final, calculator, *, images=5, climb=True,
 spring=1.0, interpolation="linear", max_force=0.01, max_steps=1000,
 max_step=0.1, timestep=0.001, cell=None, pressure=0.0, max_stress=1e-2, callback=None,
-log=None, log_every=10, comm=None)</code> finds
-the minimum energy path between two states with the nudged elastic band
-(<a href="../../reference/references/#jonsson1998">Jónsson et al. (1998)</a>): a chain
-of images between them, each pulled down across the path by the forces of the
-potential and kept apart along it by springs, with the tangent of
-<a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a>.
-The image of highest energy climbs to the saddle point
-(<a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>), and
-the barrier is its energy above the initial state. The band relaxes by
-<a href="../minimize/">FIRE 2.0</a>, the minimization of LAMMPS, and reaches the band of
-LAMMPS's <code>neb</code> with <code>fix neb</code> and <code>min_style fire</code>. With <code>cell</code>, the box of
-each image changes too, and the band finds the path of least enthalpy at a
-pressure, as of a phase transition: <a href="#changing-boxes">Changing boxes</a>.</p>
-<p>A vacancy in copper hops to a neighboring site:</p>
+log=None, log_every=10, comm=None)</code> 用微动弹性带（NEB）方法 (<a href="../../reference/references/#jonsson1998">Jónsson et al. (1998)</a>) 寻找两个状态之间的最小能量路径：两者之间的一串像点，每个像点被势函数的力在垂直于路径方向上向下拉，并沿路径方向由弹簧保持间距，切线取自 <a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a>。能量最高的像点爬升到鞍点 (<a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>)，势垒是它高出初态的能量。弹性带用 <a href="../minimize/">FIRE 2.0</a>（LAMMPS 的最小化）弛豫，得到与 LAMMPS 中 <code>neb</code> 配合 <code>fix neb</code> 和 <code>min_style fire</code> 相同的弹性带。给 <code>cell</code> 时，每个像点的盒子也会改变，弹性带找到某压强下焓最小的路径，例如相变的路径：见<a href="#changing-boxes">变化的盒子</a>。</p>
+<p>铜中一个空位跳到近邻位点：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2402,16 +2390,16 @@ pressure, as of a phase transition: <a href="#changing-boxes">Changing boxes</a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">x</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">neighbor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">hopped</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">hopped</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># the neighbor in the place of atom 0</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mi">0</span>  <span class="c1"># atom 0 leaves the vacancy</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">hopped</span><span class="p">[</span><span class="n">neighbor</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 近邻原子放到原子 0 的位置</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mi">0</span>  <span class="c1"># 原子 0 移走，留下空位</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># the two states, each relaxed: the vacancy before and after the hop</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 两个状态，各自弛豫：跳跃前后的空位</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">initial</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">keep</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">final</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">hopped</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">final</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">final</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">band</span> <span class="o">=</span> <span class="n">neb</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">band</span><span class="o">.</span><span class="n">barrier</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV after </span><span class="si">{</span><span class="n">band</span><span class="o">.</span><span class="n">steps</span><span class="si">}</span><span class="s2"> steps"</span><span class="p">)</span>  <span class="c1"># 0.551 eV after 82 steps</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">band</span><span class="o">.</span><span class="n">barrier</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV after </span><span class="si">{</span><span class="n">band</span><span class="o">.</span><span class="n">steps</span><span class="si">}</span><span class="s2"> steps"</span><span class="p">)</span>  <span class="c1"># 82 步后 0.551 eV</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">distance</span><span class="p">,</span> <span class="n">energy</span> <span class="o">=</span> <span class="n">band</span><span class="o">.</span><span class="n">profile</span><span class="p">()</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2422,253 +2410,205 @@ pressure, as of a phase transition: <a href="#changing-boxes">Changing boxes</a>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Energy (eV)"</span><span class="p">)</span>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/neb"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The band of a vacancy hop in copper" src="../../../simulation/images/neb.png" /></p>
-<p><em>The five images between the two states and the energy between them. The
-middle image climbed to the saddle point, where the hopping atom squeezes
-between the four atoms that neighbor both its old and its new site: 0.551 eV
-with Zhou's EAM.</em></p>
+<p><img alt="铜中空位跳跃的弹性带" src="../../../simulation/images/neb.png" /></p>
+<p><em>两个状态之间的五个像点及其间的能量。中间像点爬到鞍点，跳跃原子在那里从同时与其旧位点和新位点相邻的四个原子之间挤过：用 Zhou 的 EAM 为 0.551 eV。</em></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>initial</code>, <code>final</code></td>
+<td><code>initial</code>、<code>final</code></td>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the two states, each a minimum of the energy (relaxed with <a href="../minimize/"><code>minimize</code></a>), with the same atoms in the same order and the same box, and a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column of the initial state, (N, 3) bool, keeps each atom still where it is False; with <code>cell</code>, minima of the enthalpy, each in a box of its own, <a href="#changing-boxes">below</a></td>
+<td>两个状态，各为能量极小点（用 <a href="../minimize/"><code>minimize</code></a> 弛豫），原子相同、顺序相同、盒子相同，须有 <code>mass</code> 或 <code>element</code> 列；初态的 <code>movable</code> 列（(N, 3) bool）为 False 处使该原子保持静止；给 <code>cell</code> 时为焓的极小点，各有自己的盒子，见<a href="#changing-boxes">下文</a></td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
-<td><code>Calculator</code> or sequence of <code>Calculator</code></td>
+<td><code>Calculator</code> 或 <code>Calculator</code> 序列</td>
 <td></td>
 <td></td>
-<td>computes energies and forces, and with <code>cell</code> the virial; or one for each image, which then compute at the same time, below</td>
+<td>计算能量和力，给 <code>cell</code> 时还计算维里；或每个像点一个，它们随后同时计算，见下文</td>
 </tr>
 <tr>
 <td><code>images</code></td>
-<td>int32 or sequence of <code>System</code></td>
+<td>int32 或 <code>System</code> 序列</td>
 <td>5</td>
 <td></td>
-<td>number of images between the states, or the images to start from, such as those of an earlier band</td>
+<td>两状态间的像点数，或起始像点，例如之前某条弹性带的像点</td>
 </tr>
 <tr>
 <td><code>climb</code></td>
 <td>bool</td>
 <td>True</td>
 <td></td>
-<td>whether the image of highest energy climbs to the saddle point</td>
+<td>能量最高的像点是否爬升到鞍点</td>
 </tr>
 <tr>
 <td><code>spring</code></td>
 <td>float64</td>
 <td>1.0</td>
 <td>eV/Å²</td>
-<td>constant of the springs between images (the <code>Kspring</code> of LAMMPS's <code>fix neb</code>)</td>
+<td>像点间弹簧常数（LAMMPS <code>fix neb</code> 的 <code>Kspring</code>）</td>
 </tr>
 <tr>
 <td><code>interpolation</code></td>
 <td>str</td>
 <td><code>"linear"</code></td>
 <td></td>
-<td>how the images start: <code>"linear"</code>, on the straight line between the states, each atom by its shortest periodic displacement; <code>"idpp"</code>, relaxed from it on the image dependent pair potential</td>
+<td>像点如何起始：<code>"linear"</code>，在两状态间的直线上，每个原子按最短周期位移；<code>"idpp"</code>，由此出发在像点依赖对势（image dependent pair potential）上弛豫</td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>eV/Å</td>
-<td>converged when no force of the band on an atom of an image exceeds it</td>
+<td>弹性带施加在各像点原子上的力都不超过它时收敛</td>
 </tr>
 <tr>
 <td><code>max_steps</code></td>
 <td>int32</td>
 <td>1000</td>
 <td></td>
-<td>largest number of steps</td>
+<td>最大步数</td>
 </tr>
 <tr>
 <td><code>max_step</code></td>
 <td>float64</td>
 <td>0.1</td>
 <td>Å</td>
-<td>an atom goes at most this far along x, y or z in one step</td>
+<td>一步中原子沿 x、y 或 z 至多移动这么远</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>first time step of the FIRE dynamics of the band</td>
+<td>弹性带的 FIRE 动力学的初始时间步长</td>
 </tr>
 <tr>
 <td><code>cell</code></td>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td>how the box of each image may change along its periodic directions, as for <a href="../minimize/"><code>minimize</code></a>: <code>None</code>, not at all; <code>"isotropic"</code>, by one scale factor; <code>"axes"</code>, along each Cartesian axis; <code>"full"</code>, by any strain without rotation</td>
+<td>每个像点的盒子沿其周期方向如何变化，同 <a href="../minimize/"><code>minimize</code></a>：<code>None</code>，不变；<code>"isotropic"</code>，一个缩放因子；<code>"axes"</code>，沿每个笛卡尔轴；<code>"full"</code>，任意不含旋转的应变</td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
 <td>float64</td>
 <td>0.0</td>
 <td>GPa</td>
-<td>the pressure on the boxes with <code>cell</code>: the energies of the band are the enthalpies</td>
+<td>给 <code>cell</code> 时作用在盒子上的压强：弹性带的能量为焓</td>
 </tr>
 <tr>
 <td><code>max_stress</code></td>
 <td>float64</td>
 <td>1e-2</td>
 <td>GPa</td>
-<td>with <code>cell</code>, converged when also no component of the stress of the band on the box of an image exceeds it</td>
+<td>给 <code>cell</code> 时，弹性带在各像点盒子上的应力分量也都不超过它时收敛</td>
 </tr>
 <tr>
 <td><code>callback</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called after each step as <code>callback(step, images, energies, max_force)</code>, with the band as a tuple of <code>System</code>; returning True stops it</td>
+<td>每步之后以 <code>callback(step, images, energies, max_force)</code> 调用，弹性带为 <code>System</code> 的 tuple；返回 True 则停止</td>
 </tr>
 <tr>
 <td><code>log</code></td>
-<td>str, path or stream</td>
+<td>str、路径或流</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes the relaxation of the band to this file, which it overwrites, or to this stream, as the <a href="../records/#log">log of molecular dynamics</a> does: a heading, then <code>step</code>, <code>max_force</code> (eV/Å), <code>barrier</code> (eV), <code>highest</code> (the image of highest energy), <code>max_stress</code> (GPa, with <code>cell</code>) and <code>wall</code> (s) every <code>log_every</code> steps and at the last, and how it ended</td>
+<td>把弹性带的弛豫写入该文件（覆盖）或该流，同<a href="../records/#log">分子动力学的日志</a>：先是表头，然后每 <code>log_every</code> 步和最后一步写 <code>step</code>、<code>max_force</code> (eV/Å)、<code>barrier</code> (eV)、<code>highest</code>（能量最高的像点）、<code>max_stress</code>（GPa，给 <code>cell</code> 时）和 <code>wall</code> (s)，最后说明如何结束</td>
 </tr>
 <tr>
 <td><code>log_every</code></td>
 <td>int32</td>
 <td>10</td>
 <td></td>
-<td>writes a row to the log every this many steps</td>
+<td>每隔这么多步向日志写一行</td>
 </tr>
 <tr>
 <td><code>comm</code></td>
-<td>mpi4py communicator</td>
+<td>mpi4py 通信器</td>
 <td><code>None</code></td>
 <td></td>
-<td>the processes that share the images; <code>MPI.COMM_SELF</code> for a band of its own on each process, or with a LAMMPS calculator on several processes; by default every process MPI started: see <a href="../processes/#a-simulation-on-each-process">On many processes</a></td>
+<td>分担像点的进程；<code>MPI.COMM_SELF</code> 使每个进程有自己的弹性带，或配合分布在多个进程上的 LAMMPS 计算器；默认为 MPI 启动的所有进程：见<a href="../processes/#a-simulation-on-each-process">多进程</a></td>
 </tr>
 </tbody>
 </table>
-<p>It returns an <code>NEBResult</code>:</p>
+<p>它返回 <code>NEBResult</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>images</code></td>
-<td>tuple of <code>System</code></td>
-<td>the band, the two states first and last, each with the <code>forces</code> of the calculator as a column and its <code>energy</code> in <code>info</code>; with <code>cell</code>, each in its own box, with its <code>virial</code> in <code>info</code></td>
+<td><code>System</code> 的 tuple</td>
+<td>弹性带，首尾为两个状态，每个带 <code>forces</code> 列（计算器的力）和 <code>info</code> 中的 <code>energy</code>；给 <code>cell</code> 时每个在自己的盒子中，<code>info</code> 中带 <code>virial</code></td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(M,) float64</td>
-<td>energy of each image in eV; with <code>cell</code>, the enthalpy</td>
+<td>各像点能量（eV）；给 <code>cell</code> 时为焓</td>
 </tr>
 <tr>
 <td><code>distances</code></td>
 <td>(M,) float64</td>
-<td>distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up, unless atoms are held without the mean step of the atoms of each image (see <a href="#the-band">The band</a>); with <code>cell</code>, the strain of the box counts as three atoms more</td>
+<td>各像点沿弹性带离第一个像点的距离（Å），即相邻像点间全部原子位移长度的累加；除非有原子被固定，否则要先减去每个像点中原子的平均位移（见<a href="#the-band">弹性带</a>）；给 <code>cell</code> 时盒子应变按另外三个原子计</td>
 </tr>
 <tr>
 <td><code>barrier</code></td>
 <td>float64</td>
-<td>highest energy of the band less that of the initial state, in eV</td>
+<td>弹性带的最高能量减去初态能量（eV）</td>
 </tr>
 <tr>
 <td><code>highest</code></td>
 <td>int32</td>
-<td>index of the image of highest energy; with <code>climb</code>, on the saddle point</td>
+<td>能量最高像点的索引；<code>climb</code> 时在鞍点上</td>
 </tr>
 <tr>
 <td><code>converged</code></td>
 <td>bool</td>
-<td>whether no force of the band exceeds <code>max_force</code>, and with <code>cell</code> no stress <code>max_stress</code></td>
+<td>是否弹性带的力都不超过 <code>max_force</code>，且给 <code>cell</code> 时应力不超过 <code>max_stress</code></td>
 </tr>
 <tr>
 <td><code>steps</code></td>
 <td>int32</td>
-<td>number of steps taken</td>
+<td>已走步数</td>
 </tr>
 <tr>
 <td><code>max_force</code></td>
 <td>float64</td>
-<td>largest force of the band on an atom of an image, in eV/Å</td>
+<td>弹性带施加在某像点原子上的最大力（eV/Å）</td>
 </tr>
 <tr>
 <td><code>max_stress</code></td>
-<td>float64 or None</td>
-<td>largest component of the stress of the band on the box of an image, in GPa; <code>None</code> without <code>cell</code></td>
+<td>float64 或 None</td>
+<td>弹性带施加在某像点盒子上的最大应力分量（GPa）；不给 <code>cell</code> 时为 <code>None</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>profile(points=200)</code> gives the energy along the band between the images, a
-cubic between each two through their energies with the slopes the forces give
-along the band, as <code>(distances, energies)</code>. The barrier back is
-<code>band.energies.max() - band.energies[-1]</code>.</p>
-<h2 id="the-band">The band<a class="headerlink" href="#the-band" title="Permanent link">&para;</a></h2>
-<p>Each image between the two states feels the forces of the potential across
-the band, their part along its tangent taken away, and the springs along it,
-whose force is the constant times the step to the next image less the step from
-the previous: the images slide down to the path and stay apart along it. The
-tangent points to the neighbor of higher energy, and mixes the two by their
-energies at a maximum or a minimum, so that the band neither kinks nor
-bunches. The climbing image feels no springs and the force of the potential
-along the band reversed: it goes up along the band and down across it, to the
-saddle point, where every force vanishes. Without <code>climb</code> the highest image
-sits below the saddle, between images, and <code>profile</code> comes closer to it.</p>
-<p>A shift of all the atoms of an image together changes neither its energy nor
-its forces, yet the springs would count it as a step: images given shifted, or
-a final state shifted as a whole, would pull the band off its path, and forces
-that do not sum to zero, as rounding leaves them, would carry the images away.
-Unless atoms are held, the band measures its steps, its tangents and its
-<code>distances</code> without the mean step of the atoms of each image, and takes the
-mean force on them out of the forces of the band, as
-<a href="../../reference/references/#melander2015">Melander et al. (2015)</a> take out
-translations. A calculator that ties atoms to places, as <code>Springs</code> does, alone
-or in an <code>Overlay</code>, keeps the shifts. Any other is taken to depend only on
-where the atoms are relative to each other: for interactions that tie atoms to
-places otherwise, as a LAMMPS calculator with <code>fix spring/self</code>, a wall or an
-electric field, an ASE calculator with an external field, or a calculator of
-one's own, hold an atom (<code>movable</code>) to keep the shifts counted.</p>
-<p>The band starts on the straight line between the states. Where atoms turn,
-as a molecule or a group on a surface does, the straight line brings them too
-close; <code>interpolation="idpp"</code> first relaxes it on the image dependent pair
-potential of <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a>,
-which keeps the distance of each pair of atoms within 6 Å near that
-interpolated between the two states. The band finds the path nearest its
-start: where two paths lead from one state to the other, start it near the
-one sought, or give the images to start from.</p>
-<p>The states must be minima of the same calculator: relax them with
-<a href="../minimize/"><code>minimize</code></a> first. The images then move by the FIRE dynamics of
-LAMMPS, all together as one system, with the masses of the atoms. LAMMPS runs
-the band first without a climbing image, then climbs with the image highest at
-that moment; MDAPY climbs from the start with whichever image is highest, as
-ASE does, and reaches the same saddle.</p>
-<h2 id="changing-boxes">Changing boxes<a class="headerlink" href="#changing-boxes" title="Permanent link">&para;</a></h2>
-<p>With <code>cell</code>, the box of each image changes along the band as well as its
-atoms: the path of a phase transition, at a <code>pressure</code>, with the generalized
-solid-state band of
-<a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a>. The
-energies of the band are the enthalpies, the energy plus the pressure times
-the volume, and the image of highest enthalpy climbs to the saddle point,
-where no force acts on its atoms and the stress on its box is the pressure.
-The path of Bain takes bcc to fcc by stretching the two atoms of a cube along
-one axis to c/a = √2; in tungsten both are minima, at 0 and at 10 GPa:</p>
+<p><code>profile(points=200)</code> 给出弹性带上像点之间的能量：每两个像点之间一条三次曲线，经过两者的能量，斜率取力给出的沿带值，返回 <code>(distances, energies)</code>。反向势垒为 <code>band.energies.max() - band.energies[-1]</code>。</p>
+<h2 id="the-band">弹性带<a class="headerlink" href="#the-band" title="Permanent link">&para;</a></h2>
+<p>两状态之间的每个像点受垂直于弹性带的势函数力（去掉其沿切线的部分），以及沿带方向的弹簧力，该力为常数乘以“到下一像点的位移减去来自上一像点的位移”：像点滑向路径并在其上保持间距。切线指向能量较高的近邻，在极大或极小处按两个近邻的能量混合两者，使弹性带既不打折也不聚堆。爬坡像点不受弹簧力，且沿带方向的势函数力反向：它沿带向上、垂直于带向下，到达鞍点，那里每个力都为零。不用 <code>climb</code> 时最高像点位于鞍点之下、像点之间，<code>profile</code> 更接近鞍点。</p>
+<p>整个像点的全部原子一起平移，其能量和力都不变，但弹簧会把它算作一步：平移过的像点，或整体平移的末态，会把弹性带拉离路径；舍入留下的合力不为零也会把像点带走。除非有原子固定，弹性带在度量位移、切线和 <code>distances</code> 时减去每个像点中原子的平均位移，并从弹性带的力中去掉原子所受的平均力，即 <a href="../../reference/references/#melander2015">Melander et al. (2015)</a> 去除平动的做法。把原子束缚在位置上的计算器，如 <code>Springs</code>（单独或在 <code>Overlay</code> 中），保留平移。其他计算器一律认为只取决于原子的相对位置：对于以其他方式把原子束缚在位置上的相互作用，如带 <code>fix spring/self</code>、壁面或电场的 LAMMPS 计算器、带外场的 ASE 计算器或自定义计算器，请固定一个原子（<code>movable</code>）以保留对平移的计数。</p>
+<p>弹性带从两状态间的直线出发。当原子发生转动（如表面上的分子或基团）时，直线会让它们靠得太近；<code>interpolation="idpp"</code> 先在 <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a> 的像点依赖对势上弛豫它，使 6 Å 内每对原子的距离接近两状态间插值的距离。弹性带找到离起点最近的路径：当有两条路径连接两状态时，从所求路径附近起始，或给出起始像点。</p>
+<p>两状态必须是同一计算器的极小点：先用 <a href="../minimize/"><code>minimize</code></a> 弛豫。像点随后按 LAMMPS 的 FIRE 动力学运动，作为一个体系整体、带原子质量。LAMMPS 先不带爬坡像点运行弹性带，然后让当时最高的像点爬升；MDAPY 从一开始就让最高的像点爬升（同 ASE），到达同一鞍点。</p>
+<h2 id="changing-boxes">变化的盒子<a class="headerlink" href="#changing-boxes" title="Permanent link">&para;</a></h2>
+<p>给 <code>cell</code> 时，每个像点的盒子与原子一起沿带变化：即在某 <code>pressure</code> 下相变的路径，使用 <a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a> 的广义固态弹性带。弹性带的能量为焓（能量加压强乘体积），焓最高的像点爬升到鞍点，那里原子不受力，盒子上的应力等于压强。Bain 路径把含两个原子的立方晶胞沿一个轴拉伸到 c/a = √2，从而把 bcc 变为 fcc；在钨中两者在 0 和 10 GPa 下都是极小点：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2676,8 +2616,8 @@ one axis to c/a = √2; in tungsten both are minima, at 0 and at 10 GPa:</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"W"</span><span class="p">])</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.165</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"W"</span><span class="p">)</span>  <span class="c1"># two atoms, c/a = 1</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># the same two atoms at c/a = √2: fcc, its cubic box turned by 45° about z</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.165</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"W"</span><span class="p">)</span>  <span class="c1"># 两个原子，c/a = 1</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># 同样两个原子在 c/a = √2 处：fcc，其立方盒子绕 z 转 45°</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">bcc</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">bcc</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">0.89</span><span class="p">,</span> <span class="mf">0.89</span><span class="p">,</span> <span class="mf">0.89</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="mf">0.5</span><span class="p">]),</span> <span class="n">scale_positions</span><span class="o">=</span><span class="kc">True</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">)</span>
@@ -2685,7 +2625,7 @@ one axis to c/a = √2; in tungsten both are minima, at 0 and at 10 GPa:</p>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">70</span><span class="p">)</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="k">for</span> <span class="n">pressure</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">):</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="c1"># each state a minimum of the enthalpy, its box free along its axes</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="c1"># 每个状态是焓的极小点，盒子沿各轴自由</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="n">ends</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>            <span class="n">minimize</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"axes"</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="n">pressure</span><span class="p">,</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                     <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
@@ -2696,7 +2636,7 @@ one axis to c/a = √2; in tungsten both are minima, at 0 and at 10 GPa:</p>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>            <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="n">a</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">band</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="n">band</span><span class="o">.</span><span class="n">highest</span><span class="p">]</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">)</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        <span class="c1"># 0.0 GPa: 0.190 eV/atom at c/a 1.233; 10.0 GPa: 0.254 eV/atom at c/a 1.295</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        <span class="c1"># 0.0 GPa：c/a 1.233 处 0.190 eV/原子；10.0 GPa：c/a 1.295 处 0.254 eV/原子</span>
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pressure</span><span class="si">}</span><span class="s2"> GPa: </span><span class="si">{</span><span class="n">band</span><span class="o">.</span><span class="n">barrier</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV/atom at c/a </span><span class="si">{</span><span class="n">c</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        <span class="n">distance</span><span class="p">,</span> <span class="n">enthalpy</span> <span class="o">=</span> <span class="n">band</span><span class="o">.</span><span class="n">profile</span><span class="p">()</span>
 <a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="p">(</span><span class="n">enthalpy</span> <span class="o">-</span> <span class="n">band</span><span class="o">.</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
@@ -2708,74 +2648,35 @@ one axis to c/a = √2; in tungsten both are minima, at 0 and at 10 GPa:</p>
 <a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/neb_bain"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The path of Bain in tungsten at two pressures" src="../../../simulation/images/neb_bain.png" /></p>
-<p><em>The enthalpy along the path of Bain from bcc (left) to fcc (right) in
-tungsten with Zhou's EAM. The pressure raises the saddle point, from 0.190 to
-0.254 eV per atom, and moves it toward fcc, from c/a = 1.233 to 1.295: the
-highest of the least enthalpies over the box at each c/a, to 1e-9 eV.</em></p>
-<p>Two atoms keep the band tetragonal. In a larger box, the tetragonal crystal
-between bcc and fcc may be unstable to shuffles of its atoms; in tungsten with
-Zhou's EAM it is from about c/a = 1.2 on. A band started on the tetragonal
-path in such a box stays on it only while nothing breaks its symmetry. Any
-break, such as the rounding of single precision on a GPU, lets the atoms
-shuffle, and the band finds a lower path through a lower saddle point.</p>
-<p>The variables of an image are those of <a href="../minimize/"><code>minimize</code></a> with <code>cell</code>:
-the positions of the atoms in the box of the initial state and the strain of
-that box into its own, which counts as three atoms of the mean mass, scaled so
-that a step of the strain is about as long as a step of an atom (the
-"Jacobian" of Sheppard et al.). The springs, the tangent and the climbing image
-act on all of them alike. The final state may be in a box turned against that
-of the initial state: its rotation is taken away, and the final image of the
-result is in the orientation of the initial state. Its box must be one that a
-strain the mode allows makes of the initial box, as fcc is of bcc along the
-axes here. Without <code>cell</code>, the band is that of a fixed box, to the last bit.</p>
-<h2 id="calculators">Calculators<a class="headerlink" href="#calculators" title="Permanent link">&para;</a></h2>
-<p>With one calculator the images compute one after another, each with every
-thread of MDAPY's potentials or on the GPU: the fastest for MDAPY's own
-potentials, where a step of the band costs about as much as computing each
-image once. With one calculator for each image, they compute at the same time,
-each in a thread of its own: for calculators that each run on their own, such
-as <a href="../potentials/vasp/">VASP</a>, each in a directory of its own, in a job that
-has the processors for all of them:</p>
+<p><img alt="钨在两种压强下的 Bain 路径" src="../../../simulation/images/neb_bain.png" /></p>
+<p><em>用 Zhou 的 EAM，钨中沿 Bain 路径从 bcc（左）到 fcc（右）的焓。压强把鞍点从每原子 0.190 抬高到 0.254 eV，并把它移向 fcc，从 c/a = 1.233 到 1.295：即各 c/a 处对盒子取最小焓的最高值，精确到 1e-9 eV。</em></p>
+<p>两个原子使弹性带保持四方对称。在更大的盒子中，bcc 与 fcc 之间的四方晶体可能对原子挪移（shuffle）不稳定；用 Zhou 的 EAM 的钨从约 c/a = 1.2 起就是如此。在这种盒子中沿四方路径起始的弹性带只在没有任何东西破坏其对称性时停留在该路径上。任何破缺，例如 GPU 上单精度的舍入，都会让原子发生挪移，弹性带找到经过更低鞍点的更低路径。</p>
+<p>像点的变量是带 <code>cell</code> 的 <a href="../minimize/"><code>minimize</code></a> 的变量：原子在初态盒子中的位置，以及把该盒子变为自身盒子的应变；后者按三个平均质量原子计，并缩放使应变的一步约与原子的一步等长（Sheppard 等人的"Jacobian"）。弹簧、切线和爬坡像点对它们一视同仁。末态的盒子可相对初态盒子有旋转：旋转被去除，结果中末态像点取初态的取向。其盒子必须是该模式允许的应变从初始盒子能得到的，如这里沿各轴由 bcc 得到 fcc。不给 <code>cell</code> 时，弹性带就是固定盒子的弹性带，精确到最后一位。</p>
+<h2 id="calculators">计算器<a class="headerlink" href="#calculators" title="Permanent link">&para;</a></h2>
+<p>用一个计算器时像点依次计算，每个使用 MDAPY 势函数的全部线程或在 GPU 上计算：这是 MDAPY 自带势函数最快的方式，弹性带的一步成本约等于每个像点计算一次。每个像点一个计算器时，它们同时计算，各在自己的线程中：适用于各自独立运行的计算器，例如 <a href="../potentials/vasp/">VASP</a>，各在自己的目录中，在拥有全部像点所需处理器的作业中：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">VASP</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">incar</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ENCUT"</span><span class="p">:</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"EDIFF"</span><span class="p">:</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="s2">"ISMEAR"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"SIGMA"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">}</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">command</span> <span class="o">=</span> <span class="s2">"srun --exact -n 32 vasp_std"</span>  <span class="c1"># 32 processes for each image</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">command</span> <span class="o">=</span> <span class="s2">"srun --exact -n 32 vasp_std"</span>  <span class="c1"># 每个像点 32 个进程</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">calculators</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">VASP</span><span class="p">(</span><span class="n">incar</span><span class="p">,</span> <span class="n">kpoints</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">command</span><span class="o">=</span><span class="n">command</span><span class="p">,</span> <span class="n">directory</span><span class="o">=</span><span class="sa">f</span><span class="s2">"neb/</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">]</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">band</span> <span class="o">=</span> <span class="n">neb</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">calculators</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
 </code></pre></div>
-<p>The band of a machine-learned potential is a good start for one of DFT: give
-its images, <code>images=band.images[1:-1]</code>, to start the band of VASP near its end.</p>
-<h2 id="on-many-processes">On many processes<a class="headerlink" href="#on-many-processes" title="Permanent link">&para;</a></h2>
-<p>Started by <code>mpirun</code> or <code>srun</code>, as <a href="../processes/">molecular dynamics</a> is, the processes
-share the images: each computes its own whole, image k on process k modulo their
-number, and every process holds the whole band at each step and gets the whole result.
-The path is that of one process, to the last bit. The main process writes the log; a
-<code>callback</code> that asks to stop on one process stops them all. With one calculator for
-each image, each process computes its images with theirs.</p>
+<p>机器学习势的弹性带是 DFT 弹性带的良好起点：给出其像点 <code>images=band.images[1:-1]</code>，使 VASP 的弹性带从接近终点处开始。</p>
+<h2 id="on-many-processes">多进程<a class="headerlink" href="#on-many-processes" title="Permanent link">&para;</a></h2>
+<p>由 <code>mpirun</code> 或 <code>srun</code> 启动时（同<a href="../processes/">分子动力学</a>），各进程分担像点：每个进程整个计算自己的像点，像点 k 在进程号为 k 对进程数取模的进程上，每个进程在每一步持有整条弹性带并得到完整结果。路径与单进程的路径一致到最后一位。主进程写日志；某个进程上要求停止的 <code>callback</code> 使全部进程停止。每个像点一个计算器时，每个进程用相应的计算器计算自己的像点。</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">5</span><span class="w"> </span>python<span class="w"> </span>band.py<span class="w">  </span><span class="c1"># one image on each process</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">5</span><span class="w"> </span>python<span class="w"> </span>band.py<span class="w">  </span><span class="c1"># 每个进程一个像点</span>
 </code></pre></div>
-<p><code>neb</code> raises <code>InvalidParameter</code> for states with other atoms, elements or
-boxes, or with <code>cell</code> other periodic directions or a box that no strain of
-the mode makes of the initial one, images that do not fit them, a number of
-images below 1, an unknown <code>interpolation</code> or <code>cell</code>, a non-positive
-<code>spring</code>, <code>max_force</code>, <code>max_step</code>, <code>timestep</code>, <code>log_every</code> or, with <code>cell</code>,
-<code>max_stress</code>, a negative <code>max_steps</code>, calculators that do not compute
-energies and forces (and virials with <code>cell</code>) or are not one for each image,
-or a <code>log</code> that cannot be written;
-<a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>
-for states with neither masses nor elements; and
-<a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>
-when an energy or a force is not finite.</p>
+<p>当两状态的原子、元素或盒子不同，或给 <code>cell</code> 时周期方向不同或盒子无法由该模式的应变从初始盒子得到，像点与状态不匹配，像点数小于 1，<code>interpolation</code> 或 <code>cell</code> 未知，<code>spring</code>、<code>max_force</code>、<code>max_step</code>、<code>timestep</code>、<code>log_every</code> 或给 <code>cell</code> 时的 <code>max_stress</code> 不为正，<code>max_steps</code> 为负，计算器不计算能量和力（给 <code>cell</code> 时还有维里）或数目不是每个像点一个，或 <code>log</code> 无法写入时，<code>neb</code> 抛出 <code>InvalidParameter</code>；状态既没有质量也没有元素时抛出 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>；能量或力不是有限数时抛出 <a href="../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>, <a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a>, with <code>interpolation="idpp"</code> <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a>, with <code>cell</code> <a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a>, and for the shifts of whole images <a href="../../reference/references/#melander2015">Melander et al. (2015)</a>.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#henkelman2000a">Henkelman et al. (2000)</a>、<a href="../../reference/references/#henkelman2000b">Henkelman and Jónsson (2000)</a>；用 <code>interpolation="idpp"</code> 时引用 <a href="../../reference/references/#smidstrup2014">Smidstrup et al. (2014)</a>，用 <code>cell</code> 时引用 <a href="../../reference/references/#sheppard2012">Sheppard et al. (2012)</a>，整个像点的平移引用 <a href="../../reference/references/#melander2015">Melander et al. (2015)</a>。</p>
 </div>
+<!-- translated from 5059480888c2 -->
 
 
 

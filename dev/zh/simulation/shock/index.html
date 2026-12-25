@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#shock-compression-choosing-a-method" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -2266,70 +2266,59 @@
   
 
 
-<h1 id="shock-compression-choosing-a-method">Shock compression: choosing a method<a class="headerlink" href="#shock-compression-choosing-a-method" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix wall/piston</code>, <code>nphug</code> and <code>msst</code></p>
-<p>A shock wave takes matter from rest to a state of higher pressure, density and
-temperature in a front a few atomic planes thick. MDAPY simulates it in three ways,
-which answer different questions:</p>
+<h1 id="_1">冲击压缩：选择方法<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a>，即 <code>fix wall/piston</code>、<code>nphug</code> 和 <code>msst</code></p>
+<p>冲击波以几个原子面厚的波阵面，把静止的物质带到压强、密度和温度更高的状态。MDAPY 有三种模拟方法，分别回答不同的问题：</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th><a href="../walls/">Piston</a></th>
+<th><a href="../walls/">活塞</a></th>
 <th><a href="../hugoniostat/">Hugoniostat</a></th>
-<th><a href="../msst/">Multiscale shock technique</a></th>
+<th><a href="../msst/">多尺度冲击技术</a></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Call</td>
-<td>a moving <a href="../walls/"><code>Wall</code></a></td>
+<td>调用</td>
+<td>运动的 <a href="../walls/"><code>Wall</code></a></td>
 <td><code>ensemble="nphug"</code></td>
 <td><code>ensemble="msst"</code></td>
 </tr>
 <tr>
-<td>Gives</td>
-<td>the shock wave itself: its front, its velocity, and the matter behind it as the wave passes</td>
-<td>the state behind a shock of a given pressure, with its temperature and its shock velocity</td>
-<td>the matter behind a shock of a given velocity, in time, with its pressure</td>
+<td>给出</td>
+<td>冲击波本身：其波阵面、速度，以及波通过时其后的物质</td>
+<td>给定压强的冲击波后的状态，包括其温度和冲击波速度</td>
+<td>给定速度的冲击波后物质随时间的演化及其压强</td>
 </tr>
 <tr>
-<td>Takes</td>
-<td>the velocity of the piston, the velocity of the matter behind the shock</td>
-<td>the pressure</td>
-<td>the shock velocity</td>
+<td>输入</td>
+<td>活塞速度，即冲击波后物质的速度</td>
+<td>压强</td>
+<td>冲击波速度</td>
 </tr>
 <tr>
-<td>System</td>
-<td>a long crystal, open along the axis of the shock</td>
-<td>a small periodic box, compressed homogeneously</td>
-<td>a small periodic box, compressed along the axis</td>
+<td>体系</td>
+<td>沿冲击轴开放的长晶体</td>
+<td>均匀压缩的小周期盒子</td>
+<td>沿该轴压缩的小周期盒子</td>
 </tr>
 <tr>
-<td>Each run</td>
-<td>one shock, with its front</td>
-<td>one point of the Hugoniot</td>
-<td>the path from the start to the shocked state</td>
+<td>每次运行</td>
+<td>一次带波阵面的冲击</td>
+<td>Hugoniot 曲线上的一个点</td>
+<td>从起始态到冲击态的路径</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>A piston</strong> shows what the wave does: the width of its front, and the plasticity or
-  the phase change behind it. It needs a crystal many times
-  longer than the front, and as many steps as the wave takes to cross it.
-  <a href="../../examples/shock/">Shock and spall in copper</a> drives one into 320000 atoms on
-  a GPU, takes the piston away, and follows the release until the copper spalls.</li>
-<li><strong>The Hugoniostat</strong> maps the shocked states, one pressure per run, in small boxes: the Hugoniot, the temperature along it, and where the crystal
-  melts or changes phase.</li>
-<li><strong>MSST</strong> follows one shock in time, without its front, in a small box: how the
-  matter behind a shock of a given velocity heats, yields or transforms as time goes
-  on.</li>
+<li><strong>活塞</strong>展示波做了什么：波阵面的宽度，以及其后的塑性或相变。它需要比波阵面长很多倍的晶体，步数要足够波穿过它。<a href="../../examples/shock/">铜中的冲击与层裂</a>在 GPU 上用活塞冲击一个 320000 个原子的体系，然后撤掉活塞，追踪卸载直到铜层裂。</li>
+<li><strong>Hugoniostat</strong> 在小盒子中逐个压强描绘冲击态：Hugoniot 曲线、沿曲线的温度，以及晶体在何处熔化或发生相变。</li>
+<li><strong>MSST</strong> 在小盒子中随时间追踪一次冲击（不含波阵面）：给定速度的冲击波后的物质如何随时间升温、屈服或相变。</li>
 </ul>
-<p>With <a href="../../dft/warm-dense-matter/">DFT</a>, and wherever the equation of state is wanted with the
-Hugoniot, runs at constant volume and temperature give it instead:
-<a href="../../properties/shock-hugoniot/"><code>shock_hugoniot</code></a>.</p>
-<p>A <a href="../walls/">still wall</a> is a momentum mirror: a crystal that moves against it is
-shocked as by a piston of its velocity.</p>
+<p>使用 <a href="../../dft/warm-dense-matter/">DFT</a> 时，以及需要状态方程连同 Hugoniot 曲线时，可改用定容定温运行来得到：<a href="../../properties/shock-hugoniot/"><code>shock_hugoniot</code></a>。</p>
+<p><a href="../walls/">静止的壁面</a>是动量镜面：向它运动的晶体受到冲击，如同受到速度等于其运动速度的活塞冲击。</p>
+<!-- translated from 33e3ba8454f7 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#coverage-of-descriptor-space" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1411,7 +1411,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1422,7 +1422,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1433,7 +1433,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1444,7 +1444,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1455,7 +1455,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1930,7 +1930,7 @@
   <a href="#definition" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition
+        定义
       
     </span>
   </a>
@@ -1941,7 +1941,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1952,7 +1952,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1963,7 +1963,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1974,7 +1974,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2001,19 +2001,14 @@
   
 
 
-<h1 id="coverage-of-descriptor-space">Coverage of descriptor space<a class="headerlink" href="#coverage-of-descriptor-space" title="Permanent link">&para;</a></h1>
-<p>A training set covers some of the environments its atoms can have, and a
-model is reliable only among them. <code>entropy</code> measures how much of
-descriptor space a set of environments covers, and <code>information_gain</code> what
-new structures add to it: the methods of QUESTS, which need no labels and do
-not depend on the model. <code>QUESTS</code> gives the descriptor they were made for:
-the distances of each atom to its nearest neighbors and between them.</p>
+<h1 id="_1">描述符空间的覆盖度<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>训练集只覆盖其原子可能出现的环境中的一部分，模型只在这些环境之中才可靠。<code>entropy</code> 衡量一组环境覆盖了描述符空间的多少，<code>information_gain</code> 衡量新结构为它增加了什么：这是 QUESTS 的方法，无需标签，也不依赖模型。<code>QUESTS</code> 给出这些方法所针对的描述符：每个原子到其最近邻的距离，以及这些近邻之间的距离。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">QUESTS</span><span class="p">,</span> <span class="n">entropy</span><span class="p">,</span> <span class="n">information_gain</span><span class="p">,</span> <span class="n">perturb</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">quests</span> <span class="o">=</span> <span class="n">QUESTS</span><span class="p">()</span>  <span class="c1"># 32 nearest neighbors within 5 Å</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">quests</span> <span class="o">=</span> <span class="n">QUESTS</span><span class="p">()</span>  <span class="c1"># 5 Å 内的 32 个最近邻</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.24</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">hcp</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">2.86</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
@@ -2024,7 +2019,7 @@ the distances of each atom to its nearest neighbors and between them.</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">quests</span><span class="o">.</span><span class="n">descriptors</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">])</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># three training sets of 40 frames, shaken and strained by up to 3 %</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># 三个各含 40 个构型的训练集，经随机扰动并施加至多 3 % 的应变</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">mixed</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">perturb</span><span class="p">(</span><span class="n">fcc</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">perturb</span><span class="p">(</span><span class="n">bcc</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
@@ -2035,10 +2030,10 @@ the distances of each atom to its nearest neighbors and between them.</p>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="s2">"fcc, 0.2 Å"</span><span class="p">:</span> <span class="n">perturb</span><span class="p">(</span><span class="n">fcc</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="s2">"fcc, bcc, hcp, 0.2 Å"</span><span class="p">:</span> <span class="p">[</span><span class="n">frame</span> <span class="k">for</span> <span class="n">three</span> <span class="ow">in</span> <span class="n">mixed</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">three</span><span class="p">][:</span><span class="mi">40</span><span class="p">],</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">}</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># new structures: bcc shaken by 0.1 Å</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="c1"># 新结构：扰动 0.1 Å 的 bcc</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">new</span> <span class="o">=</span> <span class="n">descriptors</span><span class="p">(</span><span class="n">perturb</span><span class="p">(</span><span class="n">bcc</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">bins</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">6</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># nats</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">bins</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">6</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># nat</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">sets</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -2056,16 +2051,10 @@ the distances of each atom to its nearest neighbors and between them.</p>
 <a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Atoms"</span><span class="p">)</span>
 <a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/coverage"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Entropy of three training sets and information gain of new structures" src="../../../mlip/images/coverage.png" /></p>
-<p><em>Three training sets of aluminium, each of 40 frames of 72 to 128 atoms.
-Left: the entropy of the first frames of each set. Fcc shaken by 0.05 Å
-levels off near 1.4 nats, as each frame repeats the environments of the
-others; shaken by 0.2 Å, near 4.7; with bcc and hcp, it reaches 5.3. Right:
-what bcc shaken by 0.1 Å adds to each set. To the sets of fcc, every atom is
-new (above zero, the further the newer); to the set with bcc, none is.</em></p>
-<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>For an atom i, its k = <code>num_neighbors</code> nearest neighbors j closer than the
-cutoff r<sub>c</sub>, nearest first, give the two parts of the descriptor:</p>
+<p><img alt="三个训练集的熵与新结构的信息增益" src="../../../mlip/images/coverage.png" /></p>
+<p><em>三个铝训练集，各含 40 个 72 到 128 个原子的构型。左：各训练集前若干个构型的熵。扰动 0.05 Å 的 fcc 在约 1.4 nat 处趋于平稳，因为每个构型都在重复其他构型的环境；扰动 0.2 Å 时在 4.7 附近趋于平稳；加上 bcc 和 hcp 后达到 5.3。右：扰动 0.1 Å 的 bcc 为每个训练集增加了什么。对 fcc 训练集来说，每个原子都是新的（大于零，越远越新）；对含 bcc 的训练集来说，没有一个是新的。</em></p>
+<h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>对原子 i，截断半径 r<sub>c</sub> 内的 k = <code>num_neighbors</code> 个最近邻 j（由近到远）给出描述符的两部分：</p>
 <div class="arithmatex">\[
 x^{(1)}_j = \frac{w(r_{ij})}{r_{ij}},
 \qquad
@@ -2073,41 +2062,25 @@ x^{(2)}_s = \frac{1}{k} \sum_j \left[ \frac{\sqrt{w(r_{ij}) w(r_{il})}}{r_{jl}} 
 \qquad
 w(r) = \left( 1 - \frac{r^2}{r_c^2} \right)^2
 \]</div>
-<p>where [·]<sub>(s)</sub> is the s-th largest over the other neighbors l of j,
-for s = 1 … k − 1. A neighbor the atom lacks within the cutoff gives zeros.
-The descriptor has 2k − 1 values and does not depend on the elements.</p>
-<p>The entropy of N points x<sub>i</sub>, such as the descriptors of all atoms
-of a training set, and the information gain of a point y relative to them
-are those of a Gaussian density of bandwidth h about each point:</p>
+<p>其中 [·]<sub>(s)</sub> 是对 j 的其他近邻 l 取的第 s 大值，s = 1 … k − 1。原子在截断半径内缺少的近邻记为零。描述符有 2k − 1 个值，与元素无关。</p>
+<p>N 个点 x<sub>i</sub>（例如训练集中所有原子的描述符）的熵，以及一个点 y 相对于它们的信息增益，是在每个点处放一个带宽为 h 的高斯密度所得到的量：</p>
 <div class="arithmatex">\[
 H = -\frac{1}{N} \sum_{i=1}^{N} \ln \left[ \frac{1}{N} \sum_{j=1}^{N} e^{-|x_i - x_j|^2 / 2h^2} \right],
 \qquad
 \delta H(y) = -\ln \sum_{j=1}^{N} e^{-|y - x_j|^2 / 2h^2}
 \]</div>
-<p>H is zero when all points are the same and ln N when no two are close. It
-grows while new points fill new regions and levels off where they fall
-among the earlier ones; it may fall a little, since points added among
-others raise the density there. δH is negative for a point among the
-reference points and positive away from them, growing with the square of
-its distance from the nearest. QUESTS found that the errors of a model grow
-with the δH of the environments of a structure relative to its training
-set: δH &gt; 0 marks where a model extrapolates. The fraction of the atoms of a
-set whose δH relative to another set is at most zero is the overlap of
-QUESTS.</p>
-<p>The bandwidth 0.015 Å⁻¹ is that QUESTS chose for its descriptor with a
-cutoff of 5 Å and 32 neighbors. Points of other descriptors, such as
-<a href="../soap/">SOAP</a>, need a bandwidth of their own, in their units. Entropies
-and gains compare only for one descriptor and one bandwidth.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>当所有点都相同时 H 为零，当任意两点都不靠近时为 ln N。新的点填充新区域时 H 增大，新的点落在已有的点之间时 H 趋于平稳；它可能略有下降，因为加在其他点之间的点会提高该处的密度。位于参考点之间的点 δH 为负，远离参考点的点 δH 为正，并按到最近参考点距离的平方增大。QUESTS 发现，模型的误差随结构中各环境相对于训练集的 δH 增大：δH &gt; 0 标出模型在外推的地方。一个集合中相对于另一个集合的 δH 不大于零的原子所占比例，就是 QUESTS 的重叠度。</p>
+<p>带宽 0.015 Å⁻¹ 是 QUESTS 为其描述符在截断半径 5 Å、32 个近邻时选定的值。其他描述符（例如 <a href="../soap/">SOAP</a>）的点需要以其自身单位给出的带宽。只有描述符和带宽都相同时，熵和增益才能相互比较。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>QUESTS(cutoff=5.0, num_neighbors=32)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2116,30 +2089,26 @@ and gains compare only for one descriptor and one bandwidth.</p>
 <td>float64</td>
 <td>5.0</td>
 <td>Å</td>
-<td>the cutoff r<sub>c</sub>, above zero</td>
+<td>截断半径 r<sub>c</sub>，须大于零</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
 <td>int32</td>
 <td>32</td>
 <td></td>
-<td>the number k of nearest neighbors, at least 1</td>
+<td>最近邻个数 k，至少为 1</td>
 </tr>
 </tbody>
 </table>
-<p><code>descriptors(system, *, neighbors=None, progress=None, cancel=None)</code> takes
-a system, and optionally a <a href="../../structures/neighbor/">neighbor list</a>
-reaching <code>cutoff</code>. <code>dimension</code> is the number of values per atom,
-2 <code>num_neighbors</code> − 1.</p>
-<p><code>entropy(points, bandwidth=0.015, *, progress=None, cancel=None)</code> and
-<code>information_gain(points, reference, bandwidth=0.015, *, progress=None, cancel=None)</code>:</p>
+<p><code>descriptors(system, *, neighbors=None, progress=None, cancel=None)</code> 接受一个体系，并可选地接受一个范围达到 <code>cutoff</code> 的<a href="../../structures/neighbor/">近邻列表</a>。<code>dimension</code> 是每个原子的数值个数，即 2 <code>num_neighbors</code> − 1。</p>
+<p><code>entropy(points, bandwidth=0.015, *, progress=None, cancel=None)</code> 和 <code>information_gain(points, reference, bandwidth=0.015, *, progress=None, cancel=None)</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2147,32 +2116,31 @@ reaching <code>cutoff</code>. <code>dimension</code> is the number of values per
 <td><code>points</code></td>
 <td>(N, D) float64</td>
 <td></td>
-<td>the points, such as the descriptors of the atoms of a training set, or of new structures for <code>information_gain</code></td>
+<td>各个点，例如训练集中原子的描述符，对 <code>information_gain</code> 则可以是新结构中原子的描述符</td>
 </tr>
 <tr>
 <td><code>reference</code></td>
 <td>(K, D) float64</td>
 <td></td>
-<td>the points to measure from, such as the descriptors of the atoms of a training set</td>
+<td>作为衡量基准的点，例如训练集中原子的描述符</td>
 </tr>
 <tr>
 <td><code>bandwidth</code></td>
 <td>float64</td>
 <td>0.015</td>
-<td>the width h of the Gaussians, in the units of the points</td>
+<td>高斯函数的宽度 h，单位与点相同</td>
 </tr>
 </tbody>
 </table>
-<p>Both compare every point with every reference point, N² or NK distances, on
-<code>get_num_threads()</code> threads.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>两者都把每个点与每个参考点比较，即 N² 或 NK 个距离，在 <code>get_num_threads()</code> 个线程上计算。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Call</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>调用</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2180,57 +2148,42 @@ reaching <code>cutoff</code>. <code>dimension</code> is the number of values per
 <td><code>descriptors(system)</code></td>
 <td>(N, dimension) float64</td>
 <td>Å⁻¹</td>
-<td>the k values of x<sup>(1)</sup>, nearest first, then the k − 1 of x<sup>(2)</sup>, largest first</td>
+<td>先是 x<sup>(1)</sup> 的 k 个值（由近到远），然后是 x<sup>(2)</sup> 的 k − 1 个值（由大到小）</td>
 </tr>
 <tr>
 <td><code>entropy(points)</code></td>
 <td>float64</td>
-<td>nats</td>
-<td>the entropy H of the points</td>
+<td>nat</td>
+<td>这些点的熵 H</td>
 </tr>
 <tr>
 <td><code>information_gain(points, reference)</code></td>
 <td>(N,) float64</td>
-<td>nats</td>
-<td>δH of each point relative to the reference</td>
+<td>nat</td>
+<td>每个点相对于参考点的 δH</td>
 </tr>
 </tbody>
 </table>
-<p>The values are those of the <a href="https://github.com/dskoda/quests">QUESTS package</a>
-of its authors, but for these differences:</p>
+<p>这些值与作者的 <a href="https://github.com/dskoda/quests">QUESTS 软件包</a>一致，但有以下差异：</p>
 <ul>
-<li><code>information_gain</code> is taken from the nearest reference point, so that it
-  stays finite far from all of them, where QUESTS gives infinity as each
-  Gaussian falls below the smallest double.</li>
-<li>Where the k-th and the next neighbor of an atom are at the same distance,
-  as in a perfect crystal, the second part depends on which of them is
-  taken: MDAPY takes them by atom and then periodic image, QUESTS in the
-  order of its search, so that the two may differ there. Shaken atoms, as in
-  training sets, have no such ties.</li>
-<li>For a box periodic along some directions only, MDAPY counts the periodic
-  images along those; QUESTS takes a box that is not periodic along every
-  direction as free.</li>
-<li>QUESTS rounds the fractional coordinates of the atoms to 12 digits.</li>
+<li><code>information_gain</code> 从最近的参考点起算，因此在远离所有参考点处仍为有限值；QUESTS 则因每个高斯函数都小于最小的双精度数而给出无穷大。</li>
+<li>当一个原子的第 k 个和下一个近邻距离相同时（例如在完美晶体中），第二部分取决于取了哪一个：MDAPY 按原子、再按周期镜像选取，QUESTS 按其搜索顺序选取，因此两者在这种情况下可能不同。经随机扰动的原子（训练集中即如此）不存在这种简并。</li>
+<li>对只在部分方向上周期的盒子，MDAPY 沿这些方向计入周期镜像；QUESTS 把并非所有方向都周期的盒子当作非周期处理。</li>
+<li>QUESTS 把原子的分数坐标舍入到 12 位数字。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>QUESTS</code> raises <code>InvalidParameter</code> for a cutoff that is not above zero and
-finite, or a <code>num_neighbors</code> that is not an integer of at least 1;
-<code>descriptors</code> raises it for a neighbor list built for other positions or
-reaching less than <code>cutoff</code>. <code>entropy</code> and <code>information_gain</code> raise it for
-points that are not (N, D) with at least one point, values that are not
-finite, points and reference of different D, and a bandwidth that is not
-above zero.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当截断半径不是大于零的有限值，或 <code>num_neighbors</code> 不是至少为 1 的整数时，<code>QUESTS</code> 抛出 <code>InvalidParameter</code>；当近邻列表是为其他位置构建的，或范围小于 <code>cutoff</code> 时，<code>descriptors</code> 抛出该异常。当点不是至少含一个点的 (N, D) 数组、数值非有限、点与参考点的 D 不同，或带宽不大于零时，<code>entropy</code> 和 <code>information_gain</code> 抛出该异常。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
+<p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#schwalbe-koda2025">Schwalbe-Koda et al. (2025)</a></p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../uncertainty/">Uncertainty and novelty</a>: the distance of a frame from a
-  training set, and the spread of a committee of models.</li>
-<li><a href="../selection/">Choosing frames</a>.</li>
-<li><a href="../perturbation/">Perturbed structures</a>.</li>
+<li><a href="../uncertainty/">不确定度与新颖度</a>：构型到训练集的距离，以及模型委员会的离散度。</li>
+<li><a href="../selection/">挑选构型</a>。</li>
+<li><a href="../perturbation/">扰动结构</a>。</li>
 </ul>
+<!-- translated from 3e644e872f69 -->
 
 
 

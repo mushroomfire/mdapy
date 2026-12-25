@@ -1487,7 +1487,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1498,7 +1498,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -1509,7 +1509,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2328,7 +2328,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2339,7 +2339,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -2350,7 +2350,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2378,26 +2378,20 @@
 
 
 <h1 id="hugoniostat">Hugoniostat<a class="headerlink" href="#hugoniostat" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix nphug</code></p>
-<p><code>run(..., ensemble="nphug")</code> holds a crystal at a pressure, along one axis or alike
-along every axis, while its thermostat drives the energy to the Hugoniot of a
-reference state: the states that a steady shock wave leaves behind it,</p>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a>，即 <code>fix nphug</code></p>
+<p><code>run(..., ensemble="nphug")</code> 把晶体保持在某压强下（沿一个轴，或各轴相同），同时其恒温器把能量驱向某参考态的 Hugoniot 曲线：即定常冲击波在其后方留下的状态，</p>
 <div class="arithmatex">\[
 E - E_0 = \tfrac{1}{2}\,(P + P_0)\,(V_0 - V).
 \]</div>
-<p>Each run gives one point of the Hugoniot, with its temperature, without the shock wave
-itself: the box is compressed homogeneously, as LAMMPS's <code>fix nphug</code> does
-<a href="../../reference/references/#ravelo2004">(Ravelo et al. 2004)</a>. A <a href="../walls/">piston</a>
-drives the shock itself, through a long crystal.</p>
-<p>Copper at 300 K and no pressure, compressed along z to 10–50 GPa, 20 ps at each
-pressure:</p>
+<p>每次运行给出 Hugoniot 曲线上的一个点及其温度，无需冲击波本身：盒子均匀压缩，同 LAMMPS 的 <code>fix nphug</code> <a href="../../reference/references/#ravelo2004">(Ravelo et al. 2004)</a>。<a href="../walls/">活塞</a>则驱动冲击波本身穿过一个长晶体。</p>
+<p>300 K、无压强的铜沿 z 压缩到 10–50 GPa，每个压强运行 20 ps：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 2048 atoms</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 2048 个原子</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"aniso"</span><span class="p">)</span>
@@ -2418,7 +2412,7 @@ pressure:</p>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>            <span class="n">thermostat_damping</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>            <span class="n">barostat_damping</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="p">)</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="n">late</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># the last 10 ps</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="n">late</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># 最后 10 ps</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="p">(</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>            <span class="n">pressure</span><span class="p">,</span>
@@ -2429,9 +2423,7 @@ pressure:</p>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>        <span class="p">)</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="p">)</span>
 </code></pre></div>
-<p>Every run starts from the same crystal and keeps its Hugoniot, <code>hugoniot</code>, the state at
-0 GPa: the energy and volume of the warm crystal, and no pressure. The velocities are in
-Å/ps, 10 Å/ps being 1 km/s:</p>
+<p>每次运行都从同一晶体开始并保持同一条 Hugoniot 曲线，其参考态 <code>hugoniot</code> 是 0 GPa 下的状态：热平衡后晶体的能量和体积，以及零压强。速度单位为 Å/ps，10 Å/ps 即 1 km/s：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2448,26 +2440,18 @@ pressure:</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/hugoniostat"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The shock velocity of copper against the particle velocity, and its temperature against the pressure, on its Hugoniot along z" src="../../../simulation/images/hugoniostat.png" /></p>
-<p><em>a: The shock velocity rises from 4.6 to 5.4 km/s as the particle velocity rises from
-0.25 to 1.07 km/s; between 0.9 and 1.07 km/s it is about the 5.18 km/s at which the
-front that a <a href="../walls/">piston</a> at 1 km/s drove moved. b: The temperature on the
-Hugoniot. Up to 30 GPa the crystal stays elastic, its shear stress, half the pressure
-along z less that across, growing to 4.5 GPa. At 40 GPa stacking faults relax it to
-2.7 GPa, 700 of the atoms hcp by <a href="../../analysis/cna/">common neighbor analysis</a>, and
-more of the energy of the Hugoniot goes into heat: 600 K instead of 450 K. At every
-pressure the distance from the Hugoniot averages to less than 1.5 K.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p>The ensemble <code>"nphug"</code> of <a href="../running/#running"><code>run</code> and <code>iterate</code></a>, with these of
-their parameters:</p>
+<p><img alt="铜沿 z 的 Hugoniot 曲线上冲击波速度随粒子速度的变化，以及温度随压强的变化" src="../../../simulation/images/hugoniostat.png" /></p>
+<p><em>a：粒子速度从 0.25 升到 1.07 km/s 时，冲击波速度从 4.6 升到 5.4 km/s；在 0.9 到 1.07 km/s 之间约为 5.18 km/s，即 1 km/s 的<a href="../walls/">活塞</a>驱动的前沿的速度。b：Hugoniot 曲线上的温度。30 GPa 以内晶体保持弹性，其剪应力（沿 z 的压强减去横向压强之差的一半）增大到 4.5 GPa。40 GPa 时层错使它弛豫到 2.7 GPa，按<a href="../../analysis/cna/">共近邻分析</a>有 700 个原子为 hcp，Hugoniot 能量中更多变成热：600 K 而不是 450 K。在每个压强下，到 Hugoniot 曲线的距离平均小于 1.5 K。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><a href="../running/#running"><code>run</code> 和 <code>iterate</code></a> 的系综 <code>"nphug"</code>，使用它们的下列参数：</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2476,46 +2460,46 @@ their parameters:</p>
 <td>float64</td>
 <td></td>
 <td>GPa</td>
-<td>the pressure, one value</td>
+<td>压强，一个值</td>
 </tr>
 <tr>
 <td><code>barostat</code></td>
 <td>str</td>
 <td><code>"iso"</code></td>
 <td></td>
-<td>the pressure alike along every axis, with the box changing alike (<code>"iso"</code>), along each axis (<code>"aniso"</code>) or in any way (<code>"tri"</code>); or along one axis alone, a uniaxial compression (<code>"x"</code>, <code>"y"</code> or <code>"z"</code>), in a box with its first vector along x and its second in the xy plane</td>
+<td>压强各轴相同且盒子同步变化（<code>"iso"</code>）、各轴分别控制（<code>"aniso"</code>）或任意方式（<code>"tri"</code>）；或只沿一个轴，即单轴压缩（<code>"x"</code>、<code>"y"</code> 或 <code>"z"</code>），要求盒子第一个矢量沿 x、第二个在 xy 平面内</td>
 </tr>
 <tr>
 <td><code>hugoniot</code></td>
 <td>(float64, float64, float64)</td>
 <td><code>None</code></td>
 <td>eV, Å³, GPa</td>
-<td>the reference state: its internal energy, volume and pressure, along the axis of a barostat along one axis; <code>None</code>, the state at the start of the run</td>
+<td>参考态：其内能、体积和压强（恒压器只沿一个轴时为沿该轴的值）；<code>None</code> 为运行开始时的状态</td>
 </tr>
 <tr>
 <td><code>thermostat_damping</code></td>
 <td>float64</td>
-<td>100 time steps</td>
+<td>100 个时间步</td>
 <td>ps</td>
-<td>the damping time of the thermostat</td>
+<td>恒温器的阻尼时间</td>
 </tr>
 <tr>
 <td><code>barostat_damping</code></td>
 <td>float64</td>
-<td>1000 time steps</td>
+<td>1000 个时间步</td>
 <td>ps</td>
-<td>the damping time of the barostat</td>
+<td>恒压器的阻尼时间</td>
 </tr>
 </tbody>
 </table>
-<p><code>thermo</code> records, besides the usual columns:</p>
+<p>除常规列外，<code>thermo</code> 还记录：</p>
 <table>
 <thead>
 <tr>
-<th>Column</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>列</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2523,51 +2507,33 @@ their parameters:</p>
 <td><code>hugoniot</code></td>
 <td>float64</td>
 <td>K</td>
-<td>how far the state is from the Hugoniot: the energy it lacks, ½(P + P₀)(V₀ − V) + E₀ − E, over the kinetic energy of 1 K, N_f k_B</td>
+<td>状态离 Hugoniot 曲线多远：所缺能量 ½(P + P₀)(V₀ − V) + E₀ − E 除以 1 K 的动能 N_f k_B</td>
 </tr>
 <tr>
 <td><code>shock_velocity</code></td>
 <td>float64</td>
 <td>Å/ps</td>
-<td>the velocity of a steady shock to this state, √((P − P₀)/(ρ₀ε)), with ε = 1 − V/V₀ and ρ₀ the density of the reference; 0 before the box is compressed</td>
+<td>到达该状态的定常冲击波速度 √((P − P₀)/(ρ₀ε))，ε = 1 − V/V₀，ρ₀ 为参考态密度；盒子被压缩前为 0</td>
 </tr>
 <tr>
 <td><code>particle_velocity</code></td>
 <td>float64</td>
 <td>Å/ps</td>
-<td>the velocity of the matter behind it, ε times the shock velocity</td>
+<td>其后物质的速度，即 ε 乘以冲击波速度</td>
 </tr>
 </tbody>
 </table>
-<h2 id="how-it-acts">How it acts<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
+<h2 id="how-it-acts">如何起作用<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The barostat is that of <code>"nph"</code>, held at one pressure; the thermostat is the chain of
-  Nosé–Hoover thermostats of <code>"nvt"</code>. At the start of each step its target
-  temperature is the temperature now plus the distance from the Hugoniot, so the
-  energy follows the Hugoniot as the box is compressed. P is the pressure along the
-  axis of a barostat along one axis, else the mean of the diagonal.</li>
-<li>E is the internal energy with the kinetic energy of the atoms: <code>total_energy</code>, less the
-  <code>entropy_term</code> of a calculator whose energy is a free energy of hot electrons, a
-  <a href="../../dft/warm-dense-matter/#with-the-hugoniostat">DFT with an <code>electron_temperature</code></a>, while
-  the forces and the pressure stay those of the free energy. The electrons keep the temperature
-  given: the state is on the Hugoniot only where the mean temperature of the atoms is theirs.</li>
-<li>The masses of the thermostats and of the barostat are those of the temperature at
-  the start of the run, and stay so; the reference state is that of the start unless
-  <code>hugoniot</code> gives it. A run that goes on from another needs the same <code>hugoniot</code>.</li>
-<li>Along one axis the box keeps its other lengths: the compression of a plane shock.
-  The crystal is compressed homogeneously, without the front of a shock; where it
-  starts to flow depends on the size of the box and the length of the run, as for
-  copper above between 30 and 40 GPa.</li>
-<li>In LAMMPS it is <code>fix nphug</code> with <code>temp</code>, the barostat and, with <code>hugoniot</code>,
-  <code>fix_modify ... e0 v0 p0</code>; the runs are those of MDAPY, step by step. On the
-  <a href="../gpu/">GPU</a> it runs as on the processor.</li>
+<li>恒压器是 <code>"nph"</code> 的恒压器，保持在一个压强；恒温器是 <code>"nvt"</code> 的 Nosé–Hoover 恒温器链。在每一步开始时，其目标温度为当前温度加上到 Hugoniot 曲线的距离，因此能量随盒子压缩沿 Hugoniot 曲线变化。P 为恒压器沿一个轴时该轴的压强，否则为对角元的平均。</li>
+<li>E 是含原子动能的内能：即 <code>total_energy</code>；若计算器的能量是热电子自由能（<a href="../../dft/warm-dense-matter/#with-the-hugoniostat">带 <code>electron_temperature</code> 的 DFT</a>），则再减去其 <code>entropy_term</code>，而力和压强仍取自由能的。电子保持给定温度：只有当原子的平均温度等于电子温度时，该状态才在 Hugoniot 曲线上。</li>
+<li>恒温器和恒压器的质量是运行开始时温度对应的质量，且保持不变；除非由 <code>hugoniot</code> 给出，参考态为开始时的状态。接续另一次运行的运行需要相同的 <code>hugoniot</code>。</li>
+<li>沿一个轴时盒子保持其他长度：即平面冲击波的压缩。晶体被均匀压缩，没有冲击波前沿；它何处开始流动取决于盒子大小和运行长度，如上面的铜在 30 到 40 GPa 之间。</li>
+<li>在 LAMMPS 中它是带 <code>temp</code>、恒压器，以及（给 <code>hugoniot</code> 时）<code>fix_modify ... e0 v0 p0</code> 的 <code>fix nphug</code>；运行与 MDAPY 逐步一致。在 <a href="../gpu/">GPU</a> 上与 CPU 上运行相同。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>run</code> and <code>iterate</code> raise <code>InvalidParameter</code> for <code>"nphug"</code> without a pressure, with a
-start and a stop of the pressure, with a temperature, with Langevin dynamics or
-Langevin controls, with the barostat <code>"xy"</code>, in a box that is not periodic in every
-direction, with atoms without a temperature, and for a <code>hugoniot</code> that is not three
-numbers with a positive volume, or that is given to another ensemble.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>对下列情况，<code>run</code> 和 <code>iterate</code> 抛出 <code>InvalidParameter</code>：<code>"nphug"</code> 没有压强、给了压强的起止值、给了温度、有 Langevin 动力学或 Langevin 控制项、恒压器为 <code>"xy"</code>、盒子不在每个方向周期、含没有温度的原子，以及 <code>hugoniot</code> 不是体积为正的三个数，或把它用于其他系综。</p>
+<!-- translated from 7169b261fce1 -->
 
 
 

@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#training-sets-from-vasp" class="md-skip">
+        <a href="#vasp" class="md-skip">
           跳转至
         </a>
       
@@ -1323,7 +1323,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1334,7 +1334,7 @@
   <a href="#writing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Writing
+        写出
       
     </span>
   </a>
@@ -1869,7 +1869,7 @@
   <a href="#reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading
+        读取
       
     </span>
   </a>
@@ -1880,7 +1880,7 @@
   <a href="#writing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Writing
+        写出
       
     </span>
   </a>
@@ -1907,10 +1907,8 @@
   
 
 
-<h1 id="training-sets-from-vasp">Training sets from VASP<a class="headerlink" href="#training-sets-from-vasp" title="Permanent link">&para;</a></h1>
-<p>The ionic steps of VASP calculations, read from their OUTCAR files with
-their energies, forces and virials, become the extended XYZ training set of
-MIRAP, NEP and other machine-learned potentials in a few lines:</p>
+<h1 id="vasp">由 VASP 得到训练集<a class="headerlink" href="#vasp" title="Permanent link">&para;</a></h1>
+<p>VASP 计算的离子步连同能量、力和维里从 OUTCAR 文件中读出，几行代码就能变成 MIRAP、NEP 和其他机器学习势的扩展 XYZ 训练集：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1920,51 +1918,47 @@ MIRAP, NEP and other machine-learned potentials in a few lines:</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">frame</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">converged</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">for</span> <span class="n">outcar</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"calculations"</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*/OUTCAR"</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="n">outcar</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="c1"># the converged steps, without those of huge forces</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="c1"># 收敛的离子步，去掉力过大的那些</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">if</span> <span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"converged"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"forces"</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mf">30.0</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">]</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">write</span><span class="p">(</span><span class="s2">"train.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>  <span class="c1"># energy, virial and forces of each frame</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">write</span><span class="p">(</span><span class="s2">"train.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>  <span class="c1"># 每个构型的能量、维里和力</span>
 </code></pre></div>
-<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
-<p>Each OUTCAR is read as a <a href="../../structures/trajectory/">trajectory</a> of
-one frame per ionic step, of a single point, a relaxation or molecular
-dynamics, in the format <a href="../../reference/formats/outcar/"><code>outcar</code></a>:</p>
+<h2 id="reading">读取<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<p>每个 OUTCAR 作为<a href="../../structures/trajectory/">轨迹</a>读取，单点计算、弛豫或分子动力学的每个离子步为一帧，格式为 <a href="../../reference/formats/outcar/"><code>outcar</code></a>：</p>
 <table>
 <thead>
 <tr>
-<th>Where</th>
-<th>Name</th>
-<th>Meaning</th>
+<th>位置</th>
+<th>名称</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>column</td>
+<td>列</td>
 <td><code>forces</code></td>
-<td>(N, 3) eV/Å, <code>TOTAL-FORCE</code></td>
+<td>(N, 3) eV/Å，<code>TOTAL-FORCE</code></td>
 </tr>
 <tr>
 <td><code>info</code></td>
 <td><code>energy</code></td>
-<td>eV, the free energy <code>TOTEN</code></td>
+<td>eV，自由能 <code>TOTEN</code></td>
 </tr>
 <tr>
 <td><code>info</code></td>
 <td><code>virial</code></td>
-<td>(3, 3) eV, from <code>FORCE on cell =-STRESS</code>; only when VASP computed the stress (ISIF ≥ 1)</td>
+<td>(3, 3) eV，来自 <code>FORCE on cell =-STRESS</code>；仅当 VASP 计算了应力时（ISIF ≥ 1）</td>
 </tr>
 <tr>
 <td><code>info</code></td>
 <td><code>converged</code></td>
-<td>whether the electronic loop reached EDIFF</td>
+<td>电子自洽循环是否达到 EDIFF</td>
 </tr>
 </tbody>
 </table>
-<h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
-<p><a href="../../reference/formats/extxyz/">Extended XYZ</a> files keep the <code>energy</code>
-and <code>virial</code> of each frame in its comment line and the <code>forces</code> as a
-column, as mirap, GPUMD and torchnep read them. <code>converged</code> is set to <code>None</code> above so
-that the file leaves it out.</p>
+<h2 id="writing">写出<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
+<p><a href="../../reference/formats/extxyz/">扩展 XYZ</a> 文件把每个构型的 <code>energy</code> 和 <code>virial</code> 保存在注释行中，<code>forces</code> 保存为一列，mirap、GPUMD 和 torchnep 就是这样读取的。上面把 <code>converged</code> 设为 <code>None</code>，使文件中不写入它。</p>
+<!-- translated from 97220697731d -->
 
 
 

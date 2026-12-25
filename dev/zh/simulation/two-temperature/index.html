@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#two-temperature-model" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1491,7 +1491,7 @@
   <a href="#in-a-box-with-vacuum" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In a box with vacuum
+        带真空的盒子
       
     </span>
   </a>
@@ -1502,7 +1502,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1513,7 +1513,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1524,7 +1524,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -1535,7 +1535,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1546,7 +1546,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2277,7 +2277,7 @@
   <a href="#in-a-box-with-vacuum" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In a box with vacuum
+        带真空的盒子
       
     </span>
   </a>
@@ -2288,7 +2288,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2299,7 +2299,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2310,7 +2310,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -2321,7 +2321,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2332,7 +2332,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2359,27 +2359,14 @@
   
 
 
-<h1 id="two-temperature-model">Two-temperature model<a class="headerlink" href="#two-temperature-model" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, on many processes · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix ttm</code>, with a heat capacity, a conductivity and a coupling that do not change with the temperature, atoms of one mass and atoms in every cell</p>
+<h1 id="_1">双温模型<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU，可在多进程上 · <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a>，即 <code>fix ttm</code>，要求热容、热导率和耦合不随温度变化、原子质量单一且每个格子都有原子</p>
 <div class="admonition tip">
-<p class="admonition-title">With a LAMMPS potential</p>
-<p>LAMMPS's <code>fix ttm</code> takes a heat capacity, a conductivity and a
-coupling that do not change with the temperature, atoms of one mass and a box with
-atoms in every cell of the grid, and no energy of an <code>ElectronicStopping</code>. For the rest, a LAMMPS calculator runs in MDAPY's dynamics
-with <code>MolecularDynamics(..., engine="mdapy")</code>, LAMMPS computing the forces. See <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</p>
+<p class="admonition-title">使用 LAMMPS 势函数时</p>
+<p>LAMMPS 的 <code>fix ttm</code> 要求热容、热导率和耦合不随温度变化、原子质量单一、盒子中网格每个格子都有原子，且不接收 <code>ElectronicStopping</code> 的能量。其余情况下，LAMMPS 计算器以 <code>MolecularDynamics(..., engine="mdapy")</code> 在 MDAPY 动力学中运行，力由 LAMMPS 计算。见 <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数</a>。</p>
 </div>
-<p><code>TwoTemperature</code>, a <a href="../controls/">control</a> of a run of
-<a href="../running/">molecular dynamics</a>, gives the electrons of a metal a temperature of their
-own on a grid of cells over the box. The electrons of each cell conduct heat to the
-cells beside them and exchange it with the atoms in the cell, which they heat when they
-are hotter and cool when they are colder. A pulse of a laser shorter than a picosecond
-heats the electrons first and the atoms after them, and the electrons of a cascade of
-radiation damage take the energy of the fast atoms by
-<a href="../electronic-stopping/">electronic stopping</a>, carry it away and give part of it back:
-the potential alone describes neither.</p>
-<p>A nickel bar whose electrons are at 3000 K in a slab across its middle and at 300 K
-elsewhere, as a short pulse leaves them, with the heat capacity γT and the conductivity
-of the electrons of nickel, both changing with their temperature:</p>
+<p><code>TwoTemperature</code> 是<a href="../running/">分子动力学</a>运行的一个<a href="../controls/">控制项</a>，在覆盖盒子的格子网格上给金属的电子一个独立温度。每个格子的电子向相邻格子导热，并与格子中的原子交换热量：电子较热时加热原子，较冷时冷却原子。短于皮秒的激光脉冲先加热电子、再加热原子，辐照损伤级联中的电子通过<a href="../electronic-stopping/">电子阻止</a>取走快原子的能量、带走并交还一部分：仅靠势函数两者都描述不了。</p>
+<p>一根镍棒，中部薄片内电子温度 3000 K、其余 300 K（如短脉冲之后），电子热容为 γT、热导率取镍电子的值，两者随电子温度变化：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
@@ -2391,13 +2378,13 @@ of the electrons of nickel, both changing with their temperature:</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">nickel</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">])</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">bar</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.52</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">48</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>  <span class="c1"># 3 072 atoms, 169 Å long</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>  <span class="c1"># 3 072 个原子，长 169 Å</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">bar</span><span class="p">,</span> <span class="n">nickel</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">warm</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span>  <span class="c1"># 7 Å along the bar</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span>  <span class="c1"># 沿棒 7 Å</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">30000.0</span><span class="p">])</span>  <span class="c1"># K</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">heat_capacity</span> <span class="o">=</span> <span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="mf">1065.0</span> <span class="o">*</span> <span class="n">temperatures</span><span class="p">)</span>  <span class="c1"># J/(m³ K)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">conductivity</span> <span class="o">=</span> <span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="mf">91.0</span> <span class="o">*</span> <span class="n">temperatures</span> <span class="o">/</span> <span class="mf">300.0</span><span class="p">)</span>  <span class="c1"># W/(m K)</span>
@@ -2416,10 +2403,7 @@ of the electrons of nickel, both changing with their temperature:</p>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>        <span class="n">profiles</span><span class="p">[</span><span class="n">at</span><span class="p">]</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">electron_temperatures</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 </code></pre></div>
-<p>Each run after the first takes up the grid of the electrons where the run before it
-left them, so that <code>md.electron_temperatures</code> gives the grid at each time. <code>thermo</code>
-records the energy of the electrons, <code>electron_energy</code>, beside the total energy of the
-atoms:</p>
+<p>第一次之后的每次运行从上次运行留下的电子网格接续，因此 <code>md.electron_temperatures</code> 给出各时刻的网格。<code>thermo</code> 除原子总能量外记录电子能量 <code>electron_energy</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2442,18 +2426,13 @@ atoms:</p>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/two-temperature"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The temperature of the electrons along a nickel bar at times after a hot slab, and the energy the electrons lost and the atoms gained over time" src="../../../simulation/images/two-temperature.png" /></p>
-<p><em>a: The temperature of the electrons of each cell: those of the slab conduct their heat
-along the bar within a tenth of a picosecond, and then cool together. b: The atoms take
-the heat over picoseconds, 122 eV in 3 ps, as much as the electrons lose.</em></p>
-<h2 id="in-a-box-with-vacuum">In a box with vacuum<a class="headerlink" href="#in-a-box-with-vacuum" title="Permanent link">&para;</a></h2>
-<p>Only the cells with atoms hold electrons, so that a film, a wire, a particle or a target
-that a laser ablates may stand in a box with vacuum. A nickel film 11 nm thick, whose
-electrons a pulse has heated from its left face, in a box twice as long, with the metal
-of the example above:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">film</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.52</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>  <span class="c1"># 1 920 atoms</span>
+<p><img alt="热薄片之后各时刻沿镍棒的电子温度，以及电子失去和原子获得的能量随时间变化" src="../../../simulation/images/two-temperature.png" /></p>
+<p><em>a：各格子电子温度：薄片内的电子在十分之一皮秒内沿棒把热导开，然后一起冷却。b：原子在皮秒尺度上吸收热量，3 ps 内 122 eV，与电子失去的一样多。</em></p>
+<h2 id="in-a-box-with-vacuum">带真空的盒子<a class="headerlink" href="#in-a-box-with-vacuum" title="Permanent link">&para;</a></h2>
+<p>只有有原子的格子持有电子，因此薄膜、线、颗粒或激光烧蚀的靶可以放在带真空的盒子中。11 nm 厚的镍薄膜，电子被脉冲从其左面加热，盒子长度为两倍，金属参数同上例：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">film</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.52</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>  <span class="c1"># 1 920 个原子</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">box</span> <span class="o">=</span> <span class="n">film</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">box</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*=</span> <span class="mi">2</span>  <span class="c1"># vacuum around it, 211 Å in all</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">box</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*=</span> <span class="mi">2</span>  <span class="c1"># 周围为真空，共 211 Å</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">film</span> <span class="o">=</span> <span class="n">film</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">film</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">50.16</span><span class="p">])</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">film</span> <span class="o">=</span> <span class="n">film</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">box</span><span class="p">))</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">film</span><span class="p">,</span> <span class="n">nickel</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2497,58 +2476,28 @@ of the example above:</p>
 <a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/two-temperature-film"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The temperature of the electrons across a nickel film in vacuum at times after a pulse has heated one face, and the energy of the electrons, of the atoms and of both over time" src="../../../simulation/images/two-temperature-film.png" /></p>
-<p><em>a: The temperature of the electrons of the cells that hold them: the heat spreads to
-the far face within 0.2 ps and stops there, the vacuum taking none. The hot film
-expands, and by 3 ps a cell more on each side holds electrons, 17 for the 15 of the
-start. b: The electrons give the atoms 342 eV in 3 ps; the two together keep their energy
-to 0.1 eV, the error of the time step.</em></p>
+<p><img alt="一面被脉冲加热后各时刻跨真空中镍薄膜的电子温度，以及电子、原子和两者之和的能量随时间变化" src="../../../simulation/images/two-temperature-film.png" /></p>
+<p><em>a：持有电子的格子的电子温度：热在 0.2 ps 内扩散到远面并停在那里，真空不带走任何热量。热薄膜膨胀，到 3 ps 时两侧各多一个格子持有电子，起始 15 个变为 17 个。b：3 ps 内电子给原子 342 eV；两者之和的能量保持在 0.1 eV 以内，即时间步长误差。</em></p>
 <ul>
-<li>A cell holds electrons while it has a tenth at least of the atoms of a cell of the
-  material, and one at least, the rule of
-  <a href="../../reference/references/#ivanov2003">Ivanov and Zhigilei (2003)</a>. All the atoms
-  count, those that <code>mask</code> leaves out too: the electrons of a layer that is held or
-  thermostatted go on conducting.</li>
-<li>No heat crosses a face to a cell without electrons, and the atoms in such a cell,
-  a vapour, feel no friction and no random force of electrons.</li>
-<li>After each step the cells are counted again. One that gains its electrons shares the
-  energy of the nearest cells that hold them: a cell beside one other takes half of its
-  energy, and one between two a third of each. One that loses its electrons gives their
-  energy in equal parts to the nearest cells that hold them. The atoms and the electrons
-  together keep their energy through every change; a layer that flies through the grid
-  takes its electrons along.</li>
-<li>The rate of the coupling is that of the density of the material, which is <code>density</code>
-  or, without it, that of the atoms in the cells they fill at the start. Runs that go on
-  from the grid of the last (<code>temperature=None</code>) in the same box, and restart files, keep
-  it, wherever the atoms went. It is exact for surfaces on the faces of cells, and lower by up to a
-  cell in the length of the film for surfaces inside them: give <code>density</code>, 0.0917 1/Å³
-  for nickel, for a film of a few cells, a porous target or atoms that have already
-  spread at the start.</li>
-<li><code>md.electron_temperatures</code> is NaN in the cells without electrons, and
-  <code>electron_temperature</code> is the mean over the others.</li>
-<li>A cell has the heat capacity and the conductivity of a full cell however many atoms it
-  holds from a tenth on. When a surface moves into a new cell, the electrons of its last
-  cell spread over two, their temperature falls there until conduction evens it out,
-  and the film gains the heat capacity of a cell of electrons. Take several cells across
-  a film, with tens of atoms or more in each: small cells whose faces lie on planes of
-  atoms gain and lose their electrons by the vibrations alone.</li>
-<li>With a LAMMPS calculator it needs <code>MolecularDynamics(..., engine="mdapy")</code>: <code>fix ttm</code>
-  gives every cell electrons, and the LAMMPS engine refuses a run whose cells do not all
-  hold them at the start. In a run that starts with every cell filled, <code>fix ttm</code> keeps
-  the electrons of cells that empty later.</li>
+<li>一个格子只要所含原子数至少为该材料满格子的十分之一、且至少有一个原子，就持有电子，即 <a href="../../reference/references/#ivanov2003">Ivanov and Zhigilei (2003)</a> 的规则。所有原子都计入，<code>mask</code> 排除的也计入：固定或受恒温控制层的电子继续导热。</li>
+<li>没有热量穿过通向无电子格子的面，这种格子中的原子（蒸气）不受电子的摩擦和随机力。</li>
+<li>每步之后重新清点格子。新获得电子的格子分享最近的持有电子格子的能量：只与一个这样的格子相邻时，取走它一半的能量；夹在两个之间时，从两者各取三分之一。失去电子的格子把电子能量等分给最近的持有电子的格子。每一次这样的变化中，原子与电子的总能量都守恒；穿越网格飞行的层带着其电子一起走。</li>
+<li>耦合速率按材料密度，即 <code>density</code>；不给时取开始时所填格子中原子的密度。在同一盒子中从上次网格接续的运行（<code>temperature=None</code>）和续算文件保持它，无论原子走到哪里。当表面在格子面上时它是精确的；表面在格子内部时它偏低，偏差最多相当于把薄膜长度多算了一个格子：对几个格子的薄膜、多孔靶或开始时已散开的原子，请给出 <code>density</code>，镍为 0.0917 1/Å³。</li>
+<li><code>md.electron_temperatures</code> 在无电子格子中为 NaN，<code>electron_temperature</code> 是其余格子的平均。</li>
+<li>格子从十分之一起，不论实际含多少原子，都有一个满格子的热容和热导率。当表面移入新格子时，最后一个格子的电子分到两个上，其温度下降直到导热把它抹平，薄膜多出一个格子电子的热容。薄膜厚度方向取若干格子，每个含数十个或更多原子：格子面落在原子面上的小格子仅靠振动就会获得和失去电子。</li>
+<li>使用 LAMMPS 计算器时需要 <code>MolecularDynamics(..., engine="mdapy")</code>：<code>fix ttm</code> 给每个格子电子，LAMMPS 引擎拒绝开始时不是所有格子都持有电子的运行。开始时所有格子都填满的运行中，<code>fix ttm</code> 保留后来变空的格子的电子。</li>
 </ul>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None,
-density=None, mask=None, seed=None)</code>, given to <code>run</code> or <code>iterate</code> by <code>controls</code>, one in a run, with the
-ensemble <code>"nve"</code>.</p>
+density=None, mask=None, seed=None)</code>，通过 <code>controls</code> 传给 <code>run</code> 或 <code>iterate</code>，一次运行一个，配系综 <code>"nve"</code>。</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2557,67 +2506,67 @@ ensemble <code>"nve"</code>.</p>
 <td>(3,) int32</td>
 <td></td>
 <td></td>
-<td><code>(nx, ny, nz)</code>, the cells of the grid along x, y and z, each the box divided evenly</td>
+<td><code>(nx, ny, nz)</code>，沿 x、y、z 的网格格子数，各为盒子均分</td>
 </tr>
 <tr>
 <td><code>heat_capacity</code></td>
-<td>float64 or tuple</td>
+<td>float64 或 tuple</td>
 <td></td>
 <td>J/(m³ K)</td>
-<td>the heat capacity of the electrons per volume, positive; or <code>(temperatures, values)</code>, a table of two or more positive ascending temperatures in K and the heat capacity at each, linear in between and the value of the nearest end beyond</td>
+<td>单位体积电子热容，须为正；或 <code>(temperatures, values)</code>，两个及以上正的递增温度（K）与各处热容的表，中间线性，之外取最近端值</td>
 </tr>
 <tr>
 <td><code>conductivity</code></td>
-<td>float64 or tuple</td>
+<td>float64 或 tuple</td>
 <td></td>
 <td>W/(m K)</td>
-<td>the thermal conductivity of the electrons, 0 or more; or a table as <code>heat_capacity</code></td>
+<td>电子热导率，0 或更大；或如 <code>heat_capacity</code> 的表</td>
 </tr>
 <tr>
 <td><code>coupling</code></td>
-<td>float64 or tuple</td>
+<td>float64 或 tuple</td>
 <td></td>
 <td>W/(m³ K)</td>
-<td>the coupling of the electrons and the atoms, G, positive; or a table of it with the temperature of the electrons, as <code>heat_capacity</code></td>
+<td>电子与原子的耦合 G，须为正；或其随电子温度的表，同 <code>heat_capacity</code></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
-<td>float64 or (nx, ny, nz) float64</td>
+<td>float64 或 (nx, ny, nz) float64</td>
 <td><code>None</code></td>
 <td>K</td>
-<td>the temperature of the electrons at the start, of every cell or of each; <code>None</code>, the grid the last run with a <code>TwoTemperature</code> left, of the same cells; the values of cells without atoms are not used</td>
+<td>开始时电子温度，全部格子或每个格子；<code>None</code> 为上次带 <code>TwoTemperature</code> 的运行留下的同样格子的网格；无原子格子的值不使用</td>
 </tr>
 <tr>
 <td><code>density</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>1/Å³</td>
-<td>the atoms of the material per volume, positive, those that <code>mask</code> leaves out too; <code>None</code>, that of the atoms in the cells they fill at the start, or of the last run where its grid goes on in the same box</td>
+<td>单位体积材料原子数，须为正，<code>mask</code> 排除的也计入；<code>None</code> 取开始时所填格子中原子的密度，或在同一盒子中接续上次网格时取上次的</td>
 </tr>
 <tr>
 <td><code>mask</code></td>
 <td>(N,) bool</td>
 <td><code>None</code></td>
 <td></td>
-<td>the atoms coupled to the electrons; <code>None</code>, every atom</td>
+<td>与电子耦合的原子；<code>None</code> 为全部原子</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>the seed of the noise of the coupling, positive; <code>None</code>, a random one; the runs with a seed draw <a href="../ensembles/#seeds-over-several-runs">one sequence</a></td>
+<td>耦合噪声的种子，须为正；<code>None</code> 时随机；带种子的运行抽取<a href="../ensembles/#seeds-over-several-runs">同一个序列</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Column of <code>thermo</code></th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th><code>thermo</code> 的列</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2625,95 +2574,40 @@ ensemble <code>"nve"</code>.</p>
 <td><code>electron_temperature</code></td>
 <td>float64</td>
 <td>K</td>
-<td>the mean temperature of the electrons over the cells that hold them</td>
+<td>持有电子格子的电子平均温度</td>
 </tr>
 <tr>
 <td><code>electron_energy</code></td>
 <td>float64</td>
 <td>eV</td>
-<td>the energy of the electrons of all the cells</td>
+<td>全部格子电子的能量</td>
 </tr>
 </tbody>
 </table>
-<p>Both are null in runs without a <code>TwoTemperature</code>. <code>md.electron_temperatures</code>, (nx, ny,
-nz) float64 in K, is the grid at the end of the last run with one, NaN in the cells
-without electrons, <code>None</code> before; a restart file keeps it.</p>
-<h2 id="how-it-acts">How it acts<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
+<p>在没有 <code>TwoTemperature</code> 的运行中两者为 null。<code>md.electron_temperatures</code>（(nx, ny, nz) float64，单位 K）是上次带它的运行结束时的网格，无电子格子为 NaN，之前为 <code>None</code>；续算文件保存它。</p>
+<h2 id="how-it-acts">如何起作用<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The electrons of a cell hold the energy <span class="arithmatex">\(u = \int_0^{T_e} C_e(T)\, dT\)</span> per volume,
-  and their temperature <span class="arithmatex">\(T_e\)</span> follows from <span class="arithmatex">\(u\)</span>.</li>
-<li>They conduct heat by <span class="arithmatex">\(\partial u / \partial t = \nabla \cdot (\kappa_e \nabla T_e)\)</span>,
-  in finite differences between the cells beside each other, the conductivity between
-  two cells the mean of theirs, periodic along every direction, and none across a face to
-  a cell without electrons. As LAMMPS's <code>fix ttm</code>,
-  a step of the dynamics takes as many steps of conduction as keep them stable.</li>
-<li>Each coupled atom in a cell feels the friction and the random force of a Langevin
-  bath at the temperature of the electrons of its cell, at the rate
-  <span class="arithmatex">\(\Gamma = G / (3 n k_B)\)</span>, <span class="arithmatex">\(n\)</span> the coupled atoms per volume at the start, in the
-  part of the material that holds them:
-  on average the atoms of a cell gain <span class="arithmatex">\(G\, (T_e - T)\)</span> per volume, <span class="arithmatex">\(T\)</span> their
-  temperature. Half the bath acts at the start of a step and half at its end; the
-  energy the atoms gain the electrons of the cell lose, exactly, so that the atoms and
-  the electrons together keep their energy.</li>
-<li>With a table of the coupling, the atoms of a cell relax at the rate of
-  <span class="arithmatex">\(G(T_e)\)</span> of the temperature of its electrons at the start of the step, in both halves
-  of the step. A table whose values are all the same acts as the number.</li>
-<li>With a <code>mask</code> of a region, as all but a layer that a <code>Langevin</code> bath holds at its
-  temperature, <span class="arithmatex">\(n\)</span> is the density of the material, and the coupled atoms relax as in a
-  box that is all coupled. With a <code>mask</code> of one element of an alloy, <span class="arithmatex">\(n\)</span> is the density of
-  that element: its atoms alone exchange the heat <span class="arithmatex">\(G\, (T_e - T)\)</span> of the volume, and
-  relax the faster the fewer they are. A region is told from a dilute element by the cells
-  without coupled atoms that would have five or more: a <code>mask</code> of a region needs cells of
-  more atoms than that.</li>
-<li>With an <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> in the same run, the energy
-  each atom loses to the stopping goes to the electrons of its cell.</li>
-<li>The heat capacity and the conductivity of the electrons of a metal are often
-  <span class="arithmatex">\(C_e = \gamma T_e\)</span> and <span class="arithmatex">\(\kappa_e = \kappa_0 T_e / T\)</span>, as in the example; tables of
-  both with their temperature give them over a wider range, and a table of the coupling
-  the change of <span class="arithmatex">\(G\)</span> where the electrons are hot enough to excite the d bands
-  (<a href="../../reference/references/#lin2008b">Lin et al. (2008b)</a>).
-  <a href="../../dft/hot-electrons/"><code>hot_electrons</code></a> computes the tables of the heat capacity
-  and of the coupling of a crystal with the DFT calculator, and its <code>table</code> gives them
-  in these units; <a href="../../dft/electron-phonon/"><code>electron_phonon</code></a> computes the coupling
-  of a metal from first principles.</li>
-<li>The box must be orthogonal and periodic in every direction, and its volume fixed:
-  only the ensemble <code>"nve"</code>, without a <code>Deform</code>.</li>
-<li>On the <a href="../gpu/">GPU</a> it acts on the device, which sums the energies of each cell in
-  fixed point, so that its runs repeat; with the same seed they are those of the
-  processor, to the rounding. On <a href="../processes/">many processes</a> each process couples
-  its own atoms, and the runs are those of one process, to the rounding of the forces.</li>
-<li>In LAMMPS it is <code>fix ttm</code>, whose grid steps as MDAPY's. Its random force is uniform
-  rather than Gaussian and acts on the forces rather than on the velocities, so that its
-  runs are MDAPY's on average rather than step by step. <code>fix ttm</code> takes one friction for
-  every atom, so that it couples atoms of one mass only, and neither tables nor an
-  <code>ElectronicStopping</code> in the same run. It writes the grid at the last step of the run,
-  so that a run stopped before it leaves <code>md.electron_temperatures</code> <code>None</code>.</li>
+<li>一个格子的电子单位体积持有能量 <span class="arithmatex">\(u = \int_0^{T_e} C_e(T)\, dT\)</span>，其温度 <span class="arithmatex">\(T_e\)</span> 由 <span class="arithmatex">\(u\)</span> 得出。</li>
+<li>它们按 <span class="arithmatex">\(\partial u / \partial t = \nabla \cdot (\kappa_e \nabla T_e)\)</span> 导热，用相邻格子间的有限差分，两格子间热导率取两者平均，沿每个方向周期，通向无电子格子的面不导热。同 LAMMPS 的 <code>fix ttm</code>，动力学一步内做足够多的导热子步使其稳定。</li>
+<li>格子中每个耦合原子受格子电子温度下 Langevin 热浴的摩擦和随机力，速率 <span class="arithmatex">\(\Gamma = G / (3 n k_B)\)</span>，<span class="arithmatex">\(n\)</span> 是开始时持有它们的那部分材料中单位体积的耦合原子数：平均地，格子原子单位体积获得 <span class="arithmatex">\(G\, (T_e - T)\)</span>，<span class="arithmatex">\(T\)</span> 为其温度。一半热浴作用在步首、一半在步末；原子获得的能量恰好由格子电子失去，使原子与电子的总能量守恒。</li>
+<li>用耦合表时，格子原子以步首电子温度下 <span class="arithmatex">\(G(T_e)\)</span> 的速率弛豫，步的两个半段相同。各值都相同的表与给一个数的作用相同。</li>
+<li><code>mask</code> 为一个区域时（如除去由 <code>Langevin</code> 热浴保持温度的层以外全部），<span class="arithmatex">\(n\)</span> 是材料密度，耦合原子像全耦合盒子中一样弛豫。<code>mask</code> 为合金中一种元素时，<span class="arithmatex">\(n\)</span> 是该元素的密度：只有其原子交换该体积的热量 <span class="arithmatex">\(G\, (T_e - T)\)</span>，数目越少弛豫越快。区分区域与稀元素的依据是：是否有格子本应含五个及以上耦合原子，实际却一个也没有；因此区域 <code>mask</code> 要求格子中的原子数多于此。</li>
+<li>同一运行中有 <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> 时，每个原子因电子阻止损失的能量进入其所在格子的电子。</li>
+<li>金属电子的热容和热导率常取 <span class="arithmatex">\(C_e = \gamma T_e\)</span> 和 <span class="arithmatex">\(\kappa_e = \kappa_0 T_e / T\)</span>（如示例）；两者随温度的表可覆盖更宽范围，耦合的表给出电子热到能激发 d 带处 <span class="arithmatex">\(G\)</span> 的变化 (<a href="../../reference/references/#lin2008b">Lin et al. (2008b)</a>)。<a href="../../dft/hot-electrons/"><code>hot_electrons</code></a> 用 DFT 计算器计算晶体的热容与耦合表，其 <code>table</code> 以这些单位给出；<a href="../../dft/electron-phonon/"><code>electron_phonon</code></a> 从第一性原理计算金属的耦合。</li>
+<li>盒子必须正交、每个方向周期且体积固定：只用系综 <code>"nve"</code>，且不带 <code>Deform</code>。</li>
+<li>在 <a href="../gpu/">GPU</a> 上它在设备上起作用，以定点数累加每个格子能量，使运行可复现；同一种子下与 CPU 一致（在舍入内）。在<a href="../processes/">多进程</a>上每个进程耦合自己的原子，运行与单进程一致，误差仅为力的舍入。</li>
+<li>在 LAMMPS 中它是 <code>fix ttm</code>，其网格步进同 MDAPY。其随机力为均匀分布而非高斯，且作用于力而非速度，因此运行只在平均上与 MDAPY 一致，不是逐步一致。<code>fix ttm</code> 对每个原子用一个摩擦，因此只能耦合单一质量的原子，且不支持表，也不支持同一运行中的 <code>ElectronicStopping</code>。它在运行最后一步写网格，因此提前停止的运行使 <code>md.electron_temperatures</code> 为 <code>None</code>。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>TwoTemperature</code> raises <code>InvalidParameter</code> for <code>cells</code> that are not three positive
-whole numbers, a <code>heat_capacity</code> or a <code>coupling</code> that is not positive, a negative
-<code>conductivity</code>, a table that does not have two or more positive ascending temperatures
-and as many values, positive for the heat capacity and the coupling, a <code>temperature</code> that is not positive or not of the shape of
-<code>cells</code>, a <code>density</code> that is not a positive number, a <code>mask</code> that is not a bool mask and a <code>seed</code> that is not a positive whole
-number.</p>
-<p>A run raises <code>InvalidParameter</code> for a second <code>TwoTemperature</code>, an ensemble other than
-<code>"nve"</code>, a <code>Deform</code>, a box that is not orthogonal or not periodic in every direction,
-no coupled atoms, no cell with the atoms to hold electrons, as with a <code>density</code> far above
-that of the atoms, a coupled atom in a <code>Langevin</code> bath or moved by a <code>Move</code>, a <code>mask</code> of
-another number of atoms, and no <code>temperature</code> when no run before it left a grid of the
-same cells. It raises <code>CalculationFailed</code> when the electrons of a cell lose all their
-energy, as in cells so small that their electrons hold less heat than the random force
-of the coupling moves in a step, when the atoms leave every cell with fewer than a
-tenth of those of the material, and when the conduction would need more than a million
-steps in a time step.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>cells</code> 不是三个正整数，<code>heat_capacity</code> 或 <code>coupling</code> 不为正，<code>conductivity</code> 为负，表没有两个及以上正的递增温度和同样多的值（热容与耦合的值须为正），<code>temperature</code> 不为正或形状不同于 <code>cells</code>，<code>density</code> 不是正数，<code>mask</code> 不是 bool mask，以及 <code>seed</code> 不是正整数时，<code>TwoTemperature</code> 抛出 <code>InvalidParameter</code>。</p>
+<p>运行在以下情况抛出 <code>InvalidParameter</code>：第二个 <code>TwoTemperature</code>、<code>"nve"</code> 以外的系综、<code>Deform</code>、盒子不正交或并非每个方向周期、没有耦合原子、没有格子含有足以持有电子的原子（如 <code>density</code> 远高于原子密度）、耦合原子在 <code>Langevin</code> 热浴中或由 <code>Move</code> 移动、原子数不对的 <code>mask</code>，以及之前没有运行留下同样格子网格时没给 <code>temperature</code>。当某格子电子失去全部能量（如格子太小、电子热容小于耦合随机力在一步中移动的量）、原子使每个格子原子数都少于材料的十分之一，以及一个时间步内导热需超过一百万子步时抛出 <code>CalculationFailed</code>。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://docs.lammps.org/fix_ttm.html"><code>fix ttm</code></a> of LAMMPS</li>
-<li><a href="../../reference/references/#duffy2007">Duffy and Rutherford (2007)</a>, the model in
-  cascades of radiation damage</li>
-<li><a href="../../reference/references/#ivanov2003">Ivanov and Zhigilei (2003)</a>, the model with
-  the atoms of a metal heated by a laser</li>
+<li>LAMMPS 的 <a href="https://docs.lammps.org/fix_ttm.html"><code>fix ttm</code></a></li>
+<li><a href="../../reference/references/#duffy2007">Duffy and Rutherford (2007)</a>，辐照损伤级联中的该模型</li>
+<li><a href="../../reference/references/#ivanov2003">Ivanov and Zhigilei (2003)</a>，激光加热金属原子的该模型</li>
 </ul>
+<!-- translated from 981e4e8cd270 -->
 
 
 

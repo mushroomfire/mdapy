@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#generated-structures" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1293,7 +1293,7 @@
   <a href="#how-many-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How many structures
+        生成多少结构
       
     </span>
   </a>
@@ -1304,7 +1304,7 @@
   <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it works
+        工作原理
       
     </span>
   </a>
@@ -1315,7 +1315,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1326,7 +1326,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1337,7 +1337,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1348,7 +1348,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1913,7 +1913,7 @@
   <a href="#how-many-structures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How many structures
+        生成多少结构
       
     </span>
   </a>
@@ -1924,7 +1924,7 @@
   <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it works
+        工作原理
       
     </span>
   </a>
@@ -1935,7 +1935,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1946,7 +1946,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1957,7 +1957,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1968,7 +1968,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -1995,32 +1995,23 @@
   
 
 
-<h1 id="generated-structures">Generated structures<a class="headerlink" href="#generated-structures" title="Permanent link">&para;</a></h1>
-<p><code>generate_structures</code> makes the structures of a training set without a
-model or a calculation: small periodic cells of random shape, size and
-composition, some of them slabs or clusters in vacuum, whose atoms, box and
-elements are moved, one structure after the other, as long as they raise the
-entropy of the descriptors of the set. The structures spread over the
-environments atoms can have, from compressed to expanded, ordered to
-disordered, inside a solid or at its surface, rather than around a few
-crystals. They complement, not replace, structures near equilibrium such as
-<a href="../perturbation/">perturbed crystals</a>, and an existing training set can be
-given for them to complement.</p>
+<h1 id="_1">生成的结构<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>generate_structures</code> 无需模型、也无需计算即可生成训练集的结构：形状、大小和成分随机的周期性小晶胞，其中一些是真空中的平板或团簇；逐个结构地移动其原子、盒子和元素，只要这样能提高整个数据集描述符的熵就继续移动。这些结构散布在原子可能出现的各种环境中，从压缩到膨胀、从有序到无序、固体内部或表面，而不是集中在少数几种晶体周围。它们是对平衡附近结构（例如<a href="../perturbation/">扰动晶体</a>）的补充，而非替代；也可以给出一个已有的训练集，让它们对其进行补充。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">QUESTS</span><span class="p">,</span> <span class="n">generate_structures</span><span class="p">,</span> <span class="n">information_gain</span><span class="p">,</span> <span class="n">perturb</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># aluminium, 16.6 Å³ per atom in its crystal, from half to twice that:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 300 structures here, 1000 by default</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 铝，晶体中每个原子 16.6 Å³，体积从其一半到两倍：</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 这里生成 300 个结构，默认为 1000 个</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">result</span> <span class="o">=</span> <span class="n">generate_structures</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="p">(</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">33.2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">write</span><span class="p">(</span><span class="s2">"generated.xyz"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">structures</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># the same random cells, not moved</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># 同样的随机晶胞，不做移动</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">cells</span> <span class="o">=</span> <span class="n">generate_structures</span><span class="p">(</span><span class="s2">"Al"</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="p">(</span><span class="mf">8.3</span><span class="p">,</span> <span class="mf">33.2</span><span class="p">),</span> <span class="n">steps</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># shaken crystals that neither set was made from</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 经扰动的晶体，两个数据集都不是由它们生成的</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">quests</span> <span class="o">=</span> <span class="n">QUESTS</span><span class="p">()</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.24</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
@@ -2036,7 +2027,7 @@ given for them to complement.</p>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="c1"># from the tenth structure on, against the atoms on a scale of doublings</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="c1"># 从第十个结构起作图，横轴原子数取以 2 为底的对数刻度</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span><span class="mi">9</span><span class="p">:],</span> <span class="n">result</span><span class="o">.</span><span class="n">entropy</span><span class="p">[</span><span class="mi">9</span><span class="p">:])</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">2048</span><span class="p">],</span> <span class="p">[</span><span class="s2">"128"</span><span class="p">,</span> <span class="s2">"256"</span><span class="p">,</span> <span class="s2">"512"</span><span class="p">,</span> <span class="s2">"1024"</span><span class="p">,</span> <span class="s2">"2048"</span><span class="p">])</span>
@@ -2055,271 +2046,186 @@ given for them to complement.</p>
 <a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Atoms in the set"</span><span class="p">)</span>
 <a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/generation"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The entropy of the generated set, and its coverage of shaken crystals against random cells" src="../../../mlip/images/generation.png" /></p>
-<p><em>Left: the entropy of the set as each structure joins it, which <code>result</code>
-gives: about one and a half nats each time the set doubles. Right: what shaken fcc, bcc and compressed fcc aluminium would add to
-each set, by the median <a href="../coverage/">information gain</a> of their atoms: the
-lower, the better the set covers them, though no structure was made from a
-crystal. The sets hold cells of 2 to 32 atoms, a fifth of the random cells
-slabs or clusters. The first structures go to the edges of the volumes and
-shapes allowed; then the set covers the crystals better than the random
-cells.</em></p>
-<h2 id="how-many-structures">How many structures<a class="headerlink" href="#how-many-structures" title="Permanent link">&para;</a></h2>
-<p>The entropy of the set rises fast with its first structures, then by about
-the same each time the set doubles, a little less as it grows: each structure
-adds less, but the entropy never stops rising, for the set never holds every
-environment there is. So the generation makes <code>count</code> structures, by
-default 1000 for each element (some 7000 atoms for aluminium), and no more.
-That is a start, not an end:</p>
+<p><img alt="生成数据集的熵，以及它与随机晶胞对扰动晶体覆盖度的对比" src="../../../mlip/images/generation.png" /></p>
+<p><em>左：每加入一个结构时数据集的熵，由 <code>result</code> 给出：数据集每增大一倍约增加 1.5 nat。右：经扰动的 fcc、bcc 和压缩 fcc 铝能为每个数据集增加什么，用其原子的<a href="../coverage/">信息增益</a>中位数表示：数值越低，数据集对它们的覆盖越好，尽管没有任何结构是由晶体生成的。数据集包含 2 到 32 个原子的晶胞，随机晶胞中有五分之一是平板或团簇。最初的结构趋向所允许的体积和形状范围的边缘；之后数据集对这些晶体的覆盖就好于随机晶胞。</em></p>
+<h2 id="how-many-structures">生成多少结构<a class="headerlink" href="#how-many-structures" title="Permanent link">&para;</a></h2>
+<p>数据集的熵在最初的结构上增长很快，之后数据集每增大一倍增加的量大致相同，随着增大略有减少：每个结构的贡献越来越小，但熵从不停止增长，因为数据集永远无法包含所有存在的环境。因此生成过程产生 <code>count</code> 个结构，默认每种元素 1000 个（对铝约 7000 个原子），不再多做。这只是开始，而不是终点：</p>
 <ul>
-<li>the entropy in <code>result</code>, against the atoms on a scale of doublings, shows
-  what the last structures still added: what a doubling of the set would
-  add, at the cost of twice the calculations;</li>
-<li>the <a href="../coverage/">information gain</a> of the structures a model must
-  describe, against the set, as on the right above, tells whether the set
-  covers them;</li>
-<li><code>result.extend(500)</code> adds 500 structures where the generation ended, as a
-  larger <code>count</code> would have made them, without making the first ones again;
-  the same <code>seed</code> with a larger <code>count</code> makes the same structures from the
-  start; and <a href="../selection/">farthest point sampling</a> takes fewer from a set
-  too large to compute.</li>
+<li>把 <code>result</code> 中的熵对原子数（以 2 为底的对数刻度）作图，可看出最后那些结构还增加了多少：也就是数据集扩大一倍能增加多少，代价是两倍的计算量；</li>
+<li>模型必须描述的结构相对于数据集的<a href="../coverage/">信息增益</a>（如上图右侧）说明数据集是否覆盖了它们；</li>
+<li><code>result.extend(500)</code> 从生成结束处再添加 500 个结构，结果与用更大的 <code>count</code> 生成的相同，而不必重新生成前面那些；相同的 <code>seed</code> 配合更大的 <code>count</code> 会从头生成同样的结构；如果数据集大到算不过来，可以用<a href="../selection/">最远点采样</a>从中取少一些。</li>
 </ul>
-<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Each structure starts as a cell of a random number of atoms within
-<code>atoms</code>, as many cells of each doubling of the number, 2 to 4, 4 to 8 and
-so on, so that small cells are many and large ones few; a random volume per
-atom within <code>volume</code>, drawn on a logarithmic scale; and a random shape. With
-several elements, its composition is drawn uniformly over all compositions,
-and each atom's element from it. The atoms are placed at random, no two
-closer than <code>closest</code> times the sum of their covalent radii, also across the
-periodic boundaries, or, in cells too dense for that, on a jittered grid.
-A fraction <code>vacuum</code> of the cells are slabs or clusters, half of each. The
-box of a slab is first stretched along its third edge and narrowed along the
-others, its volume kept, until it is as thick as the reach of the
-descriptor, 2.4 times twice the largest covalent radius (5.8 Å for
-aluminium), so that the atoms of its surfaces have others beneath them. Once
-the atoms are placed, the box is widened along its third edge, or along all
-three for a cluster, so that the atoms are 10 Å farther from their images
-across it, or more when the reach of the descriptor is longer. The atoms stay
-in the box they were placed in, the box of the atoms, and their surfaces
-give the set the environments of atoms with neighbors on one side only.</p>
-<p>The points of the set are the descriptors of its atoms (<code>per="atom"</code>), or
-their mean in each structure (<code>per="structure"</code>), each value divided by its
-standard deviation over 20 random cells. The entropy of the set is that of
-a Gaussian of these points: half the logarithm of the determinant of their
-covariance, with a thousandth added to its diagonal. <code>steps</code> times per atom, the
-structure is moved, one of:</p>
+<h2 id="how-it-works">工作原理<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p>每个结构起初是一个晶胞：原子数在 <code>atoms</code> 范围内随机选取，原子数的每个倍增区间（2 到 4、4 到 8，依此类推）内晶胞数相同，因此小晶胞多、大晶胞少；每原子体积在 <code>volume</code> 范围内按对数尺度随机抽取；形状随机。有多种元素时，成分在所有成分上均匀抽取，每个原子的元素再按成分抽取。原子随机放置，任意两个原子的距离（包括跨周期边界）不小于 <code>closest</code> 乘以其共价半径之和；对于过于致密而无法这样放置的晶胞，则放在加了抖动的网格上。比例为 <code>vacuum</code> 的晶胞是平板或团簇，各占一半。平板的盒子首先沿第三条边拉长、沿另外两条边缩窄（体积保持不变），直到厚度达到描述符的作用范围，即 2.4 乘以最大共价半径的两倍（铝为 5.8 Å），使其表面原子下方还有其他原子。原子放好后，盒子沿第三条边加宽（团簇则沿三条边都加宽），使原子与其跨越该方向的周期镜像之间的距离增加 10 Å；当描述符的作用范围更大时则增加得更多。原子停留在放置它们的那个盒子（即原子盒子）内，它们的表面为数据集提供了只有一侧有近邻的原子环境。</p>
+<p>数据集中的点是其原子的描述符（<code>per="atom"</code>），或每个结构中描述符的平均值（<code>per="structure"</code>），每个值除以它在 20 个随机晶胞上的标准差。数据集的熵是这些点的高斯分布的熵：即它们协方差矩阵（对角元加上千分之一）行列式对数的一半。每个结构被移动的次数为每个原子 <code>steps</code> 次，每次移动为以下之一：</p>
 <ul>
-<li>in two moves out of ten, the box of the atoms strained by a symmetric
-  strain of components of 0.03, the atoms with it, when the volume per atom
-  stays within <code>volume</code>, no face of the box is narrower than a quarter of
-  its longest edge and a slab stays as thick as the reach; the vacuum keeps
-  its width;</li>
-<li>with atoms of several elements, in one move out of ten, the elements of
-  two of them swapped;</li>
-<li>in the other moves, an atom displaced by a Gaussian of 0.3 times the mean
-  covalent radius of the elements, in a slab or cluster only within the box
-  of the atoms;</li>
+<li>每十次移动中有两次，对原子盒子施加一个应变，其分量随机抽取（标准差 0.03）并对称化，原子随之移动，前提是每原子体积仍在 <code>volume</code> 内、盒子的每个面间距都不小于其最长边的四分之一，且平板厚度仍不小于作用范围；真空层保持原宽度；</li>
+<li>原子含多种元素时，每十次移动中有一次交换其中两个原子的元素；</li>
+<li>其他移动中，将一个原子按高斯分布位移，其尺度为各元素平均共价半径的 0.3 倍；平板或团簇中仅限在原子盒子之内；</li>
 </ul>
-<p>and the move is taken when it raises the entropy of the set with the
-structure, keeps the atoms apart and, with a <code>calculator</code>, keeps the energy
-per atom at most <code>max_energy</code>. The structure is kept when it raises the
-entropy of the set, and joins it.</p>
-<p>The descriptor of an atom is in a fixed basis, on the distance of each
-neighbor over the sum of their covalent radii, s = r / (R<sub>i</sub> + R<sub>j</sub>):
-the sums over the neighbors of the radial functions of NEP,
-f<sub>k</sub>(s) = [T<sub>k</sub>(2(s/s<sub>c</sub> − 1)² − 1) + 1] f<sub>c</sub>(s) / 2,
-k &lt; 8, with T<sub>k</sub> the Chebyshev polynomials and
-f<sub>c</sub>(s) = [1 + cos(π s / s<sub>c</sub>)] / 2 up to s<sub>c</sub> = 2.4;
-the sums over pairs of neighbors j, k up to s<sub>c</sub> = 1.7 of
-f<sub>n</sub>(s<sub>j</sub>) f<sub>n</sub>(s<sub>k</sub>) P<sub>l</sub>(cos θ<sub>jk</sub>),
-n &lt; 4, 1 ≤ l ≤ 4; and with several elements, the sums of the first two
-radial functions over the neighbors of each element: 24 values with one
-element, 24 + 2 per element with several.</p>
-<p>The generation ends after <code>count</code> structures; should 1000 candidates in a
-row raise the entropy no more, or all exceed <code>max_energy</code>, it ends with those
-it kept.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>当一次移动能提高加入该结构后数据集的熵、保持原子间距，并且在给定 <code>calculator</code> 时使每原子能量不超过 <code>max_energy</code>，该移动即被接受。结构能提高数据集的熵时被保留，并加入数据集。</p>
+<p>原子的描述符采用固定的基，基于到每个近邻的距离与二者共价半径之和的比值 s = r / (R<sub>i</sub> + R<sub>j</sub>)：NEP 径向函数对近邻的求和，f<sub>k</sub>(s) = [T<sub>k</sub>(2(s/s<sub>c</sub> − 1)² − 1) + 1] f<sub>c</sub>(s) / 2，k &lt; 8，其中 T<sub>k</sub> 为 Chebyshev 多项式，f<sub>c</sub>(s) = [1 + cos(π s / s<sub>c</sub>)] / 2，范围到 s<sub>c</sub> = 2.4；对 s<sub>c</sub> = 1.7 以内的近邻对 j、k 求和的 f<sub>n</sub>(s<sub>j</sub>) f<sub>n</sub>(s<sub>k</sub>) P<sub>l</sub>(cos θ<sub>jk</sub>)，n &lt; 4，1 ≤ l ≤ 4；有多种元素时，还包括前两个径向函数对每种元素近邻的求和：单一元素时有 24 个值，多种元素时为 24 个值加上每种元素 2 个。</p>
+<p>生成在得到 <code>count</code> 个结构后结束；如果连续 1000 个候选结构都不能再提高熵，或全部超过 <code>max_energy</code>，则以已保留的结构结束。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>generate_structures(elements, count=None, *, volume, atoms=(2, 32), vacuum=0.2, closest=0.75, per="atom", steps=10, reference=None, calculator=None, max_energy=None, seed=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>elements</code></td>
-<td>str or sequence of str</td>
+<td>str 或 str 序列</td>
 <td></td>
 <td></td>
-<td>the elements; with several, each structure has a random composition</td>
+<td>元素；有多种时，每个结构的成分随机</td>
 </tr>
 <tr>
 <td><code>count</code></td>
 <td>int32</td>
-<td>1000 per element</td>
+<td>每种元素 1000</td>
 <td></td>
-<td>the structures to make; the same <code>seed</code> with a larger count makes the same first ones and more</td>
+<td>要生成的结构数；相同的 <code>seed</code> 配合更大的数目，前面的结构相同，后面更多</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
-<td>tuple of float64</td>
+<td>float64 元组</td>
 <td></td>
 <td>Å³</td>
-<td>the smallest and largest volume per atom of the box of the atoms, without vacuum, such as half and twice that of the crystal</td>
+<td>原子盒子（不含真空）每原子体积的最小值和最大值，例如晶体值的一半和两倍</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
-<td>tuple of int32</td>
+<td>int32 元组</td>
 <td>(2, 32)</td>
 <td></td>
-<td>the fewest and most atoms of a structure, with as many structures of each doubling of the number of atoms</td>
+<td>结构的最少和最多原子数，原子数的每个倍增区间内结构数相同</td>
 </tr>
 <tr>
 <td><code>vacuum</code></td>
 <td>float64</td>
 <td>0.2</td>
 <td></td>
-<td>the fraction of the random cells that are slabs, at least as thick as the reach of the descriptor, with vacuum across the third edge, or clusters, with vacuum across all three, half of each; 0 for periodic cells only</td>
+<td>随机晶胞中平板（厚度不小于描述符作用范围，跨第三条边有真空）和团簇（三个方向都有真空）所占的比例，两者各半；0 表示只生成周期晶胞</td>
 </tr>
 <tr>
 <td><code>closest</code></td>
 <td>float64</td>
 <td>0.75</td>
 <td></td>
-<td>the shortest distance of two atoms, as a fraction of the sum of their covalent radii (<a href="../../reference/references/#cordero2008">Cordero et al. 2008</a>)</td>
+<td>两个原子的最短距离，以其共价半径之和的比例表示（<a href="../../reference/references/#cordero2008">Cordero et al. 2008</a>）</td>
 </tr>
 <tr>
 <td><code>per</code></td>
 <td>str</td>
 <td><code>"atom"</code></td>
 <td></td>
-<td>the points of the set: <code>"atom"</code>, the descriptor of each atom; <code>"structure"</code>, their mean in each structure</td>
+<td>数据集中的点：<code>"atom"</code> 为每个原子的描述符；<code>"structure"</code> 为每个结构中描述符的平均值</td>
 </tr>
 <tr>
 <td><code>steps</code></td>
 <td>int32</td>
 <td>10</td>
 <td></td>
-<td>the moves tried on each structure per atom; 0 keeps the random cells that raise the entropy</td>
+<td>每个结构按每原子计的尝试移动次数；0 表示只保留能提高熵的随机晶胞</td>
 </tr>
 <tr>
 <td><code>reference</code></td>
-<td>sequence of <code>System</code></td>
+<td><code>System</code> 序列</td>
 <td><code>None</code></td>
 <td></td>
-<td>a training set of the elements, whose atoms are in the set from the start, for the structures to complement</td>
+<td>这些元素的一个训练集，其原子从一开始就在数据集中，使生成的结构对其形成补充</td>
 </tr>
 <tr>
 <td><code>calculator</code></td>
-<td>calculator</td>
+<td>计算器</td>
 <td><code>None</code></td>
 <td></td>
-<td>computes the energy of each structure and move, with <code>max_energy</code></td>
+<td>计算每个结构和每次移动的能量，与 <code>max_energy</code> 配合使用</td>
 </tr>
 <tr>
 <td><code>max_energy</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>eV/atom</td>
-<td>the highest energy per atom of a structure</td>
+<td>结构的每原子能量上限</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>int64 or <code>numpy.random.Generator</code></td>
+<td>int64 或 <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>seed of the random numbers</td>
+<td>随机数种子</td>
 </tr>
 </tbody>
 </table>
-<p>With <code>max_energy</code>, the moves push the structures toward the bound: the
-entropy rises toward the edges of what is allowed. A bound some eV per atom
-above the crystal keeps the structures within what DFT converges and a model
-should learn.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>GeneratedStructures</code>:</p>
+<p>给定 <code>max_energy</code> 时，移动会把结构推向该上限：熵朝着所允许范围的边缘增大。比晶体的每原子能量高几个 eV 的上限，可使结构保持在 DFT 能收敛、模型也应该学习的范围内。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>一个 <code>GeneratedStructures</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>structures</code></td>
-<td>tuple of <code>System</code></td>
+<td><code>System</code> 元组</td>
 <td></td>
-<td>the structures in the order they were kept, <code>count</code> of them</td>
+<td>按保留顺序排列的结构，共 <code>count</code> 个</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>(S,) int64</td>
 <td></td>
-<td>the atoms of the first 1, 2, ... S structures</td>
+<td>前 1、2、…… S 个结构的原子数</td>
 </tr>
 <tr>
 <td><code>entropy</code></td>
 <td>(S,) float64</td>
-<td>nats</td>
-<td>the entropy of the set of the first 1, 2, ... S structures, with the <code>reference</code> if one was given</td>
+<td>nat</td>
+<td>前 1、2、…… S 个结构组成的数据集的熵；给出了 <code>reference</code> 时包含它</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Meaning</th>
+<th>方法</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>extend(count, *, progress=None, cancel=None)</code></td>
-<td>these structures and <code>count</code> more, made where their generation ended, in a new <code>GeneratedStructures</code>; these stay as they are</td>
+<td>返回一个新的 <code>GeneratedStructures</code>，包含这些结构以及从其生成结束处再生成的 <code>count</code> 个结构；原对象保持不变</td>
 </tr>
 </tbody>
 </table>
-<p>The structures are periodic cells with an <code>element</code> column, the atoms
-wrapped into the box, without energies or forces; a slab or cluster is a
-periodic cell whose atoms leave the vacuum free. The <code>config_type</code> in the
-<code>info</code> of each, <code>"bulk"</code>, <code>"slab"</code> or <code>"cluster"</code>, says which it is, to
-group them. The first n structures make a set of their own, so that sets of
-several sizes come from one generation.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>generate_structures</code> raises <code>InvalidParameter</code> for no element, an unknown
-element or one without a covalent radius, an element given twice; a count,
-<code>atoms</code> or <code>steps</code> that is not a non-negative integer or a pair of positive
-ones; a <code>volume</code> that is not a pair of positive numbers, the smaller first;
-a <code>vacuum</code> outside 0 to 1; a <code>closest</code> not above zero; an unknown <code>per</code>; <code>calculator</code> without
-<code>max_energy</code> or the reverse; a
-<code>reference</code> that is not a sequence of systems or holds other elements; and
-volumes too small for the atoms to be placed apart in 200 cells in a row. It
-raises <code>MissingProperty</code> for a reference frame without an <code>element</code> column.
-<code>extend</code> raises <code>InvalidParameter</code> for a count that is not a non-negative
-integer, and for structures that <code>generate_structures</code> did not make.</p>
+<p>结构是带 <code>element</code> 列的周期晶胞，原子已折回盒子内，不带能量或力；平板或团簇是原子留出真空区的周期晶胞。每个结构 <code>info</code> 中的 <code>config_type</code>（<code>"bulk"</code>、<code>"slab"</code> 或 <code>"cluster"</code>）表明其类型，便于分组。前 n 个结构本身就构成一个数据集，因此一次生成即可得到多种大小的数据集。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>在以下情况下 <code>generate_structures</code> 抛出 <code>InvalidParameter</code>：没有元素、元素未知或没有共价半径、元素重复给出；数目、<code>atoms</code> 或 <code>steps</code> 不是非负整数或一对正整数；<code>volume</code> 不是较小者在前的一对正数；<code>vacuum</code> 不在 0 到 1 之内；<code>closest</code> 不大于零；<code>per</code> 未知；给了 <code>calculator</code> 却没有 <code>max_energy</code>，或反之；<code>reference</code> 不是体系序列或含有其他元素；以及体积太小，连续 200 个晶胞都无法把原子分开放置。当 reference 中的构型没有 <code>element</code> 列时，它抛出 <code>MissingProperty</code>。当数目不是非负整数，以及对不是由 <code>generate_structures</code> 生成的结构调用时，<code>extend</code> 抛出 <code>InvalidParameter</code>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#subramanyam2025">Subramanyam and Perez (2025)</a>
-and <a href="../../reference/references/#bochkarev2026">Bochkarev et al. (2026)</a>,
-whose method of raising the entropy of a Gaussian of the descriptors this
-follows.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#subramanyam2025">Subramanyam and Perez (2025)</a> 和 <a href="../../reference/references/#bochkarev2026">Bochkarev et al. (2026)</a>，本功能沿用了他们提高描述符高斯分布熵的方法。</p>
 </div>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../coverage/">Coverage of descriptor space</a>: the entropy and the
-  information gain of the QUESTS descriptor, to compare sets.</li>
-<li><a href="../perturbation/">Perturbed structures</a>.</li>
-<li><a href="../vasp/">Training sets from VASP</a>: computing the structures with DFT.</li>
+<li><a href="../coverage/">描述符空间的覆盖度</a>：QUESTS 描述符的熵和信息增益，用于比较数据集。</li>
+<li><a href="../perturbation/">扰动结构</a>。</li>
+<li><a href="../vasp/">由 VASP 得到训练集</a>：用 DFT 计算这些结构。</li>
 </ul>
+<!-- translated from 49d4b7766cbb -->
 
 
 

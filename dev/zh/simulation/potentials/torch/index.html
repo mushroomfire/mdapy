@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#models-of-pytorch" class="md-skip">
+        <a href="#pytorch" class="md-skip">
           跳转至
         </a>
       
@@ -1119,7 +1119,7 @@
   <a href="#the-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The model
+        模型
       
     </span>
   </a>
@@ -1130,7 +1130,7 @@
   <a href="#magnetic-models" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Magnetic models
+        磁性模型
       
     </span>
   </a>
@@ -1141,7 +1141,7 @@
   <a href="#packages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Packages
+        包
       
     </span>
   </a>
@@ -1152,7 +1152,7 @@
   <a href="#on-several-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On several processes
+        在多个进程上
       
     </span>
   </a>
@@ -1163,7 +1163,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2378,7 +2378,7 @@
   <a href="#the-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The model
+        模型
       
     </span>
   </a>
@@ -2389,7 +2389,7 @@
   <a href="#magnetic-models" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Magnetic models
+        磁性模型
       
     </span>
   </a>
@@ -2400,7 +2400,7 @@
   <a href="#packages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Packages
+        包
       
     </span>
   </a>
@@ -2411,7 +2411,7 @@
   <a href="#on-several-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On several processes
+        在多个进程上
       
     </span>
   </a>
@@ -2422,7 +2422,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2450,21 +2450,15 @@
 
 
 <!-- needs: torch -->
-<h1 id="models-of-pytorch">Models of PyTorch<a class="headerlink" href="#models-of-pytorch" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, on many processes · a GPU of PyTorch, the steps of the dynamics on the processor · LAMMPS has such models through <code>pair_style mliap</code> and the pair styles of each model</p>
-<p><code>Torch(model)</code> computes the energies, forces and virials of a machine-learned
-potential written in PyTorch: a model compiled ahead of time by AOTInductor into a
-<code>.pt2</code> package, which runs without Python code of the model, or a
-<code>torch.nn.Module</code>. It needs PyTorch, <code>pip install mdapy[torch]</code>, or the build of
-<a href="https://pytorch.org">pytorch.org</a> for your GPU.
-The PyTorch of PyPI is built with CUDA 13 on Linux and no longer computes on a V100, which
-needs a build with CUDA 12.6: <code>torch.cuda.get_arch_list()</code> must name <code>sm_70</code>.</p>
+<h1 id="pytorch">PyTorch 模型<a class="headerlink" href="#pytorch" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU、多个进程 · PyTorch 的 GPU（动力学的时间步在 CPU 上推进） · 在 LAMMPS 中这类模型通过 <code>pair_style mliap</code> 和各模型自带的 pair style 使用</p>
+<p><code>Torch(model)</code> 计算用 PyTorch 编写的机器学习势的能量、力和维里：可以是经 AOTInductor 预先编译成 <code>.pt2</code> 包的模型（运行时无需模型的 Python 代码），也可以是一个 <code>torch.nn.Module</code>。它需要 PyTorch，<code>pip install mdapy[torch]</code>，或从 <a href="https://pytorch.org">pytorch.org</a> 安装适合你的 GPU 的版本。PyPI 上的 PyTorch 在 Linux 上用 CUDA 13 构建，已无法在 V100 上计算，V100 需要用 CUDA 12.6 构建的版本：<code>torch.cuda.get_arch_list()</code> 中必须有 <code>sm_70</code>。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Torch</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">Torch</span><span class="p">(</span><span class="s2">"model.pt2"</span><span class="p">)</span>  <span class="c1"># its elements and cutoff from the package</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">Torch</span><span class="p">(</span><span class="s2">"model.pt2"</span><span class="p">)</span>  <span class="c1"># 元素和截断半径取自该包</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.83</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2474,167 +2468,156 @@ needs a build with CUDA 12.6: <code>torch.cuda.get_arch_list()</code> must name 
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>model</code></td>
-<td>str, path-like or <code>torch.nn.Module</code></td>
-<td>the <code>.pt2</code> package, or the module</td>
+<td>str、类路径对象或 <code>torch.nn.Module</code></td>
+<td><code>.pt2</code> 包或模块</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>sequence of str or <code>None</code></td>
-<td>the elements of the types of the model, in their order, in place of those of the model</td>
+<td>str 序列或 <code>None</code></td>
+<td>模型各类型对应的元素（按顺序），替换模型自带的设置</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
-<td>float64 or <code>None</code></td>
-<td>the cutoff of the model in Å, in place of its own</td>
+<td>float64 或 <code>None</code></td>
+<td>模型的截断半径，单位 Å，替换模型自带的值</td>
 </tr>
 <tr>
 <td><code>reach</code></td>
-<td>float64 or <code>None</code></td>
-<td>how far the energy of an atom depends on other atoms in Å, at least the cutoff: the cutoff and those of the message layers; by default that of the model, or the cutoff</td>
+<td>float64 或 <code>None</code></td>
+<td>一个原子的能量依赖其他原子的最远距离，单位 Å，不小于截断半径：即截断半径加各消息层的截断半径；默认取模型自带值，否则取截断半径</td>
 </tr>
 <tr>
 <td><code>dtype</code></td>
-<td>str or <code>None</code></td>
-<td><code>"float32"</code> or <code>"float64"</code>, the dtype of the vectors the model takes and of its results, in place of its own</td>
+<td>str 或 <code>None</code></td>
+<td><code>"float32"</code> 或 <code>"float64"</code>，模型接受的矢量及其结果的数据类型，替换模型自带设置</td>
 </tr>
 <tr>
 <td><code>magnetic</code></td>
-<td>bool or <code>None</code></td>
-<td>whether the model takes the moments of the atoms, in place of its own; see <a href="#magnetic-models">Magnetic models</a></td>
+<td>bool 或 <code>None</code></td>
+<td>模型是否接受原子磁矩，替换模型自带设置；见<a href="#magnetic-models">磁性模型</a></td>
 </tr>
 <tr>
 <td><code>device</code></td>
-<td>str or <code>None</code></td>
-<td>of a module, <code>"cpu"</code> (by default) or <code>"cuda"</code>; a package computes on the device it was compiled for</td>
+<td>str 或 <code>None</code></td>
+<td>对模块为 <code>"cpu"</code>（默认）或 <code>"cuda"</code>；包在其编译时针对的设备上计算</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or <code>None</code></td>
-<td>the package, <code>None</code> for a module</td>
+<td>str 或 <code>None</code></td>
+<td>包的路径，模块为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the elements of the model</td>
+<td>str 元组</td>
+<td>模型的元素</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>the cutoff in Å</td>
+<td>截断半径，单位 Å</td>
 </tr>
 <tr>
 <td><code>reach</code></td>
 <td>float64</td>
-<td>how far the energy of an atom reaches, in Å</td>
+<td>原子能量的作用范围，单位 Å</td>
 </tr>
 <tr>
 <td><code>dtype</code></td>
 <td>str</td>
-<td><code>"float32"</code> or <code>"float64"</code></td>
+<td><code>"float32"</code> 或 <code>"float64"</code></td>
 </tr>
 <tr>
 <td><code>magnetic</code></td>
 <td>bool</td>
-<td>whether the model takes the moments of the atoms</td>
+<td>模型是否接受原子磁矩</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
-<td><code>"cpu"</code> or <code>"cuda"</code></td>
+<td><code>"cpu"</code> 或 <code>"cuda"</code></td>
 </tr>
 <tr>
 <td><code>precision</code></td>
 <td>str</td>
-<td><code>"double"</code> for a model of float64, <code>"mixed"</code> for one of float32</td>
+<td>float64 模型为 <code>"double"</code>，float32 模型为 <code>"mixed"</code></td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Returns</th>
+<th>方法</th>
+<th>返回值</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>compute(system, properties, *, neighbors=None)</code></td>
-<td>as every calculator: the energy, the energies of the atoms, the forces, the virial and the virials of the atoms; of a magnetic model also <code>mforces</code></td>
+<td>同所有计算器：能量、原子能量、力、维里和原子维里；磁性模型还有 <code>mforces</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-model">The model<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
-<p>The model takes the pairs of atoms within its cutoff and gives the energy of each
-atom and the derivative of their sum with the vector of each pair:</p>
+<h2 id="the-model">模型<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
+<p>模型接受截断半径内的原子对，给出每个原子的能量，以及这些能量之和对每对原子矢量的导数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>energies, gradient = model(rij, i, j, types)
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Argument</th>
-<th>Shape and dtype</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>形状与数据类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>rij</code></td>
-<td>(P, 3), the dtype of the model</td>
-<td>the vector from atom <code>i</code> to the image of atom <code>j</code> of each pair, in Å</td>
+<td>(P, 3)，模型的 dtype</td>
+<td>每对原子中从原子 <code>i</code> 到原子 <code>j</code> 的镜像的矢量，单位 Å</td>
 </tr>
 <tr>
-<td><code>i</code>, <code>j</code></td>
+<td><code>i</code>、<code>j</code></td>
 <td>(P,) int64</td>
-<td>the atoms of each pair; every pair comes both ways</td>
+<td>每对中的原子；每对在两个方向上都出现</td>
 </tr>
 <tr>
 <td><code>types</code></td>
 <td>(N,) int64</td>
-<td>the index of the element of each atom in <code>elements</code></td>
+<td>每个原子的元素在 <code>elements</code> 中的索引</td>
 </tr>
 <tr>
 <td><code>energies</code></td>
 <td>(N,)</td>
-<td>the energy of each atom in eV</td>
+<td>每个原子的能量，单位 eV</td>
 </tr>
 <tr>
 <td><code>gradient</code></td>
 <td>(P, 3)</td>
-<td>the derivative of the sum of <code>energies</code> with each <code>rij</code>, in eV/Å</td>
+<td><code>energies</code> 之和对每个 <code>rij</code> 的导数，单位 eV/Å</td>
 </tr>
 </tbody>
 </table>
-<p>The force on atom k is the sum of the <code>gradient</code> of its pairs as <code>i</code> less that of
-its pairs as <code>j</code>, the virial is the sum of −<code>rij</code> ⊗ <code>gradient</code> over the pairs, and
-half of the virial of each pair goes to each of its two atoms. These virials of the
-atoms sum to the virial; they are not those of the heat flux of a many-body model,
-and <a href="../../../properties/green-kubo/">Green–Kubo</a> and
-<a href="../../../properties/hnemd/">HNEMD</a> do not take the calculator. A model of float32
-takes <code>rij</code> in float32; the positions, the vectors before the model and every sum
-after it are in float64.</p>
-<p>A module gives its elements, cutoff, reach and dtype as attributes of these names,
-or they are given to <code>Torch</code>. Its <code>forward</code> may compute the gradient with
-<code>torch.autograd.grad</code>; with its tensors on the device of <code>rij</code>, it runs on the
-processor and on the GPU alike:</p>
+<p>原子 k 受的力是它作为 <code>i</code> 的各对的 <code>gradient</code> 之和减去它作为 <code>j</code> 的各对的之和，维里是对所有原子对的 −<code>rij</code> ⊗ <code>gradient</code> 之和，每对的维里一半分给两个原子中的每一个。这样的原子维里之和等于总维里；它们不是多体模型热流所需的原子维里，<a href="../../../properties/green-kubo/">Green–Kubo</a> 和 <a href="../../../properties/hnemd/">HNEMD</a> 不接受该计算器。float32 模型接受 float32 的 <code>rij</code>；原子位置、输入模型之前的矢量以及之后的所有求和用 float64。</p>
+<p>模块以同名属性给出其元素、截断半径、reach 和 dtype，否则由 <code>Torch</code> 给出。其 <code>forward</code> 可以用 <code>torch.autograd.grad</code> 计算梯度；当其张量位于 <code>rij</code> 所在设备上时，它在 CPU 和 GPU 上都能运行：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Torch</span>
@@ -2658,38 +2641,32 @@ processor and on the GPU alike:</p>
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">result</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="magnetic-models">Magnetic models<a class="headerlink" href="#magnetic-models" title="Permanent link">&para;</a></h2>
-<p>A magnetic model takes the moments of the atoms too, the column <code>magmoms</code> in Bohr
-magnetons, and gives the derivative of the energy with them:</p>
+<h2 id="magnetic-models">磁性模型<a class="headerlink" href="#magnetic-models" title="Permanent link">&para;</a></h2>
+<p>磁性模型还接受原子磁矩，即以 Bohr 磁子为单位的 <code>magmoms</code> 列，并给出能量对它们的导数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>energies, gradient, dm = model(rij, i, j, types, magmoms)
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Argument</th>
-<th>Shape and dtype</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>形状与数据类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>magmoms</code></td>
-<td>(N, 3), the dtype of the model</td>
-<td>the moment of each atom, in μ<sub>B</sub></td>
+<td>(N, 3)，模型的 dtype</td>
+<td>每个原子的磁矩，单位 μ<sub>B</sub></td>
 </tr>
 <tr>
 <td><code>dm</code></td>
 <td>(N, 3)</td>
-<td>the derivative of the sum of <code>energies</code> with each moment, in eV/μ<sub>B</sub></td>
+<td><code>energies</code> 之和对每个磁矩的导数，单位 eV/μ<sub>B</sub></td>
 </tr>
 </tbody>
 </table>
-<p>The field on the moments, <code>mforces</code>, is −<code>dm</code>, the same field as that of
-<a href="../../spin-lattice/"><code>SpinHamiltonian</code></a>, and their <code>mforces</code> add up in an <code>Overlay</code>.
-The sizes of the moments are free: the model sees each moment whole, its direction
-and its size. A module says it is magnetic with an attribute <code>magnetic = True</code>, a
-package with <code>magnetic</code> <code>"1"</code> in its metadata, or <code>Torch(..., magnetic=True)</code> says it
-for either:</p>
+<p>磁矩上的场 <code>mforces</code> 为 −<code>dm</code>，与 <a href="../../spin-lattice/"><code>SpinHamiltonian</code></a> 的场是同一种场，它们的 <code>mforces</code> 在 <code>Overlay</code> 中相加。磁矩大小是自由的：模型看到每个完整的磁矩，包括方向和大小。模块用属性 <code>magnetic = True</code> 声明自己是磁性模型，包在元数据中用 <code>magnetic</code> <code>"1"</code> 声明，也可以用 <code>Torch(..., magnetic=True)</code> 为两者声明：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2718,22 +2695,9 @@ for either:</p>
 <a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">iron</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">magmoms</span><span class="o">=</span><span class="n">up</span><span class="p">)</span>
 <a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">result</span> <span class="o">=</span> <span class="n">Torch</span><span class="p">(</span><span class="n">Exchange</span><span class="p">())</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"mforces"</span><span class="p">))</span>
 </code></pre></div>
-<p>In <a href="../../spin-lattice/">spin-lattice dynamics</a> the moments of a magnetic model move
-in its field as in that of any calculator that gives <code>mforces</code>, with
-<code>SpinLangevin(..., longitudinal=...)</code> for <a href="../../spin-lattice/#moments-of-free-sizes">moments of free sizes</a>
-and <code>precession=False</code> for <a href="../../spin-lattice/#averages-without-precession">averages at a temperature</a>,
-as a Curie temperature.</p>
-<h2 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h2>
-<p>A package is a model exported by <code>torch.export</code> with any number of atoms and pairs
-and compiled by AOTInductor, for the processor or for a GPU, with the elements and
-the cutoff in its metadata, all as strings: <code>elements</code>, the symbols separated by
-spaces; <code>cutoff</code> in Å; and if they are not the defaults, <code>reach</code> in Å, <code>dtype</code> and
-<code>magnetic</code>. The package of a magnetic model is exported with <code>magmoms</code> as a fifth
-input of the atoms.
-AOTInductor does not differentiate the program it compiles: the exported program
-gives the gradient itself, written out or traced through <code>torch.autograd.grad</code>
-with <code>torch.fx.experimental.proxy_tensor.make_fx</code> before the export. Tools of the
-models make their packages; by hand, for a pair potential with its gradient written out:</p>
+<p>在<a href="../../spin-lattice/">自旋-晶格动力学</a>中，磁性模型的磁矩在其场中运动，与任何给出 <code>mforces</code> 的计算器的场中一样；<code>SpinLangevin(..., longitudinal=...)</code> 用于<a href="../../spin-lattice/#moments-of-free-sizes">大小自由的磁矩</a>，<code>precession=False</code> 用于<a href="../../spin-lattice/#averages-without-precession">某一温度下的平均值</a>，例如求 Curie 温度。</p>
+<h2 id="packages">包<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h2>
+<p>包是一个用 <code>torch.export</code> 按任意原子数和原子对数导出、并由 AOTInductor 为 CPU 或 GPU 编译的模型，元数据中带有元素和截断半径，全部为字符串：<code>elements</code> 是以空格分隔的元素符号；<code>cutoff</code> 单位 Å；若不是默认值，还有单位 Å 的 <code>reach</code>、<code>dtype</code> 和 <code>magnetic</code>。磁性模型的包导出时以 <code>magmoms</code> 作为原子的第五个输入。AOTInductor 不会对它编译的程序求导：导出的程序需自己给出梯度，可以显式写出，或在导出前用 <code>torch.fx.experimental.proxy_tensor.make_fx</code> 追踪 <code>torch.autograd.grad</code>。各模型的工具会生成自己的包；下面是手工为一个显式写出梯度的对势生成包：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.export</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dim</span>
@@ -2744,16 +2708,16 @@ models make their packages; by hand, for a pair potential with its gradient writ
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rij</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">types</span><span class="p">):</span>
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="n">r</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">vector_norm</span><span class="p">(</span><span class="n">rij</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>        <span class="n">s</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">r</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span>  <span class="c1"># the pairs come within the cutoff</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>        <span class="n">s</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">r</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span>  <span class="c1"># 原子对都在截断半径内</span>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>        <span class="n">phi</span> <span class="o">=</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">s</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">r</span><span class="p">)</span>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        <span class="n">dphi</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.4</span> <span class="o">*</span> <span class="n">s</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">3</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span> <span class="o">+</span> <span class="n">s</span><span class="p">)</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">r</span><span class="p">)</span>
 <a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        <span class="n">energies</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">types</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">rij</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">rij</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
 <a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>        <span class="n">energies</span> <span class="o">=</span> <span class="n">energies</span><span class="o">.</span><span class="n">index_add</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">phi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>        <span class="n">gradient</span> <span class="o">=</span> <span class="p">(</span><span class="n">dphi</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">r</span><span class="p">))</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">rij</span>  <span class="c1"># d(sum of energies)/d(rij)</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>        <span class="n">gradient</span> <span class="o">=</span> <span class="p">(</span><span class="n">dphi</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">r</span><span class="p">))</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">rij</span>  <span class="c1"># d(能量之和)/d(rij)</span>
 <a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>        <span class="k">return</span> <span class="n">energies</span><span class="p">,</span> <span class="n">gradient</span>
 <a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
 <a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c1"># example inputs of any size: 6 pairs of 2 atoms</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c1"># 任意大小的示例输入：2 个原子的 6 个原子对</span>
 <a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="n">args</span> <span class="o">=</span> <span class="p">(</span>
 <a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>    <span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">,</span>
 <a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
@@ -2769,37 +2733,17 @@ models make their packages; by hand, for a pair potential with its gradient writ
 <a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>    <span class="n">package_path</span><span class="o">=</span><span class="s2">"model.pt2"</span><span class="p">,</span>
 <a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a>    <span class="n">inductor_configs</span><span class="o">=</span><span class="p">{</span>
 <a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>        <span class="s2">"aot_inductor.metadata"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"elements"</span><span class="p">:</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"cutoff"</span><span class="p">:</span> <span class="s2">"5.0"</span><span class="p">},</span>
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>        <span class="s2">"cpp.dynamic_threads"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>  <span class="c1"># the threads of the run, not of the compiler</span>
+<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a>        <span class="s2">"cpp.dynamic_threads"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>  <span class="c1"># 使用运行时的线程数，而非编译时的</span>
 <a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a>    <span class="p">},</span>
 <a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a><span class="p">)</span>
 </code></pre></div>
-<p>On the processor, PyTorch takes MDAPY's <a href="../../../structures/parallelism/#choosing-the-number-of-threads">number of threads</a>,
-when the calculator is made and at each computation after the number changes.
-The kernels of a package follow it if the package was compiled with
-<code>"cpp.dynamic_threads": True</code>; without it, PyTorch may fix in the package the
-number of threads of the machine that compiled it.</p>
-<p>A package compiled for <code>cuda</code> computes on the GPU of PyTorch; the neighbor list
-and the steps of the dynamics stay on the processor, and each step sends the
-positions to the GPU and takes back the forces. The pairs of the list go to the
-GPU when it is built, and stay there until the next build: the dynamics gives the
-calculator its list with the skin, of which it takes the pairs within the cutoff
-at each step.</p>
-<h2 id="on-several-processes">On several processes<a class="headerlink" href="#on-several-processes" title="Permanent link">&para;</a></h2>
-<p>On <a href="../../processes/">several processes</a>, each computes the atoms of its brick and
-the ghosts around it whole, as <a href="../mirap/">MIRAP</a> does: ghosts within twice the
-reach, and the neighbors of those within the reach and the reach less the cutoff
-further. The run is that of one process, to the rounding of the forces. A model
-with message layers must give its <code>reach</code>: with only its cutoff, the processes
-miss the atoms its messages come from.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The atoms need an <code>element</code> column. Elements the model does not have raise
-<code>InvalidParameter</code>, as do a model without its elements or cutoff, a package given
-another device than its own, <code>device="cuda"</code> where PyTorch finds no GPU, results
-of the wrong shapes or number, and moments that are not finite. A magnetic model
-raises <code>MissingProperty</code> for atoms without a <code>magmoms</code> column; a model that is not
-magnetic, for <code>mforces</code>. A file that is not a package raises
-<a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>;
-a missing one, <code>FileNotFoundError</code>; without PyTorch, <code>ImportError</code>.</p>
+<p>在 CPU 上，PyTorch 在创建计算器时以及线程数改变后的每次计算时，采用 MDAPY 的<a href="../../../structures/parallelism/#choosing-the-number-of-threads">线程数</a>。如果包是用 <code>"cpp.dynamic_threads": True</code> 编译的，包中的内核会跟随它；否则 PyTorch 可能把编译机器的线程数固定在包里。</p>
+<p>为 <code>cuda</code> 编译的包在 PyTorch 的 GPU 上计算；近邻列表和动力学时间步仍在 CPU 上，每一步把位置发送到 GPU 并取回力。列表中的原子对在构建时传到 GPU，并一直保留到下次构建：动力学把带 skin 的列表交给计算器，计算器在每一步取其中截断半径内的原子对。</p>
+<h2 id="on-several-processes">在多个进程上<a class="headerlink" href="#on-several-processes" title="Permanent link">&para;</a></h2>
+<p>在<a href="../../processes/">多个进程</a>上，每个进程整体计算其区块中的原子和周围的幽灵原子，与 <a href="../mirap/">MIRAP</a> 做法相同：幽灵原子取到两倍 <code>reach</code> 以内，其中位于“两倍 <code>reach</code> 减去截断半径”以内的，还要取它们的近邻。结果与单进程运行一致到力的舍入误差。带消息层的模型必须给出 <code>reach</code>：若只给截断半径，各进程会漏掉消息来源的原子。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>原子需要有 <code>element</code> 列。模型中没有的元素抛出 <code>InvalidParameter</code>；以下情况也抛出它：模型没有给出元素或截断半径，给包指定了与其编译设备不同的设备，PyTorch 找不到 GPU 时指定 <code>device="cuda"</code>，结果的形状或个数不对，以及磁矩非有限。磁性模型在原子没有 <code>magmoms</code> 列时抛出 <code>MissingProperty</code>；非磁性模型在要求 <code>mforces</code> 时也抛出该异常。不是包的文件抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>；文件不存在抛出 <code>FileNotFoundError</code>；没有安装 PyTorch 时抛出 <code>ImportError</code>。</p>
+<!-- translated from df89f0752c7f -->
 
 
 

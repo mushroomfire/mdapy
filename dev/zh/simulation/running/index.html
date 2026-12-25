@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#running-molecular-dynamics" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1189,7 +1189,7 @@
   <a href="#atoms-held-still" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Atoms held still
+        固定不动的原子
       
     </span>
   </a>
@@ -1200,7 +1200,7 @@
   <a href="#open-boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Open boundaries
+        开放边界
       
     </span>
   </a>
@@ -1211,7 +1211,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1222,7 +1222,7 @@
   <a href="#running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running
+        运行
       
     </span>
   </a>
@@ -1233,19 +1233,19 @@
   <a href="#starting-velocities" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Starting velocities
+        初始速度
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Starting velocities">
+    <nav class="md-nav" aria-label="初始速度">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#a-knock-on-atom" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A knock-on atom
+        撞出原子
       
     </span>
   </a>
@@ -1261,7 +1261,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1272,7 +1272,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2333,7 +2333,7 @@
   <a href="#atoms-held-still" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Atoms held still
+        固定不动的原子
       
     </span>
   </a>
@@ -2344,7 +2344,7 @@
   <a href="#open-boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Open boundaries
+        开放边界
       
     </span>
   </a>
@@ -2355,7 +2355,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2366,7 +2366,7 @@
   <a href="#running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running
+        运行
       
     </span>
   </a>
@@ -2377,19 +2377,19 @@
   <a href="#starting-velocities" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Starting velocities
+        初始速度
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Starting velocities">
+    <nav class="md-nav" aria-label="初始速度">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#a-knock-on-atom" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A knock-on atom
+        撞出原子
       
     </span>
   </a>
@@ -2405,7 +2405,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -2416,7 +2416,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2443,40 +2443,29 @@
   
 
 
-<h1 id="running-molecular-dynamics">Running molecular dynamics<a class="headerlink" href="#running-molecular-dynamics" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a></p>
-<p><code>mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)</code>
-runs molecular dynamics of a system and gives back the thermodynamic state,
-the atoms along the way and the system at the end. With any calculator of MDAPY,
-such as <a href="../potentials/eam/">EAM</a>, <a href="../potentials/mirap/">MIRAP</a> or an
-<a href="../potentials/ase-calculators/">ASE calculator</a>, it runs in MDAPY itself, on the
-processor or, for a potential with <code>device="cuda"</code>, on an NVIDIA <a href="../gpu/">GPU</a>; with a
-<a href="../potentials/lammps/">LAMMPS calculator</a> it runs <a href="../in-lammps/">in LAMMPS</a>. The
-two take the same calls and give the same runs, step by step. What only MDAPY's
-dynamics does, a LAMMPS calculator gets with <code>engine="mdapy"</code>: see
-<a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.
-<a href="../../examples/cluster-melting/">A copper cluster melting</a> runs it from
-start to end.</p>
+<h1 id="_1">运行分子动力学<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a></p>
+<p><code>mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)</code> 运行一个体系的分子动力学，并给出热力学状态、途中的原子和结束时的体系。使用 MDAPY 的任意计算器（例如 <a href="../potentials/eam/">EAM</a>、<a href="../potentials/mirap/">MIRAP</a> 或 <a href="../potentials/ase-calculators/">ASE 计算器</a>）时，它在 MDAPY 内部运行，在 CPU 上，或对 <code>device="cuda"</code> 的势函数在 NVIDIA <a href="../gpu/">GPU</a> 上；使用 <a href="../potentials/lammps/">LAMMPS 计算器</a>时则<a href="../in-lammps/">在 LAMMPS 中</a>运行。两者接受同样的调用，逐步给出同样的运行。只有 MDAPY 动力学才有的功能，LAMMPS 计算器可通过 <code>engine="mdapy"</code> 获得：见 <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数</a>。<a href="../../examples/cluster-melting/">铜团簇熔化</a>示例完整演示了它从头到尾的一次运行。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># 864 atoms</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>  <span class="c1"># 864 个原子</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>  <span class="c1"># polars DataFrame: step, time, temperature, energies, ...</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">md</span><span class="o">.</span><span class="n">frames</span>  <span class="c1"># the atoms every 500 steps of the second run</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">hot</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># the atoms at the end, with velocities and images</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>  <span class="c1"># polars DataFrame：步数、时间、温度、能量等</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">md</span><span class="o">.</span><span class="n">frames</span>  <span class="c1"># 第二次运行中每 500 步的原子</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">hot</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># 结束时的原子，带速度和镜像</span>
 </code></pre></div>
-<p>The thermodynamic state along the two runs:</p>
+<p>两次运行中的热力学状态：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">thermo</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">a</span> <span class="o">=</span> <span class="p">(</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">216</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># lattice parameter of the 6 x 6 x 6 cells</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">a</span> <span class="o">=</span> <span class="p">(</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">216</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># 6 x 6 x 6 晶胞的晶格参数</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">nrows</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">top</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">thermo</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">])</span>
@@ -2485,17 +2474,12 @@ start to end.</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">bottom</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Lattice parameter (Å)"</span><span class="p">)</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">bottom</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time (ps)"</span><span class="p">)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">):</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>  <span class="c1"># npt, then nvt</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>  <span class="c1"># 先 npt，后 nvt</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/dynamics"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Temperature and lattice parameter in molecular dynamics" src="../../../simulation/images/dynamics.png" /></p>
-<p><em>Copper started at 600 K: half the kinetic energy goes into the potential
-energy at once, and the thermostat holds the rest at 300 K. The barostat
-expands the box from the lattice parameter of 0 K, 3.615 Å, to that of 300 K at zero
-pressure, 3.648 Å; after the dashed line the box is fixed (nvt).</em></p>
-<p>The same calls run a calculator that LAMMPS does not have, here a universal
-<a href="../potentials/mirap/">MIRAP</a> model, or any model with an ASE calculator, with no LAMMPS
-installed:</p>
+<p><img alt="分子动力学中的温度和晶格参数" src="../../../simulation/images/dynamics.png" /></p>
+<p><em>从 600 K 开始的铜：一半动能立即转入势能，恒温器把其余部分保持在 300 K。恒压器把盒子从 0 K 的晶格参数 3.615 Å 扩张到 300 K、零压下的 3.648 Å；虚线之后盒子固定（nvt）。</em></p>
+<p>同样的调用可以运行 LAMMPS 没有的计算器，这里是通用 <a href="../potentials/mirap/">MIRAP</a> 模型，或任何带 ASE 计算器的模型，无需安装 LAMMPS：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2506,35 +2490,20 @@ installed:</p>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">thermostat</span><span class="o">=</span><span class="s2">"langevin"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
 </code></pre></div>
-<p>The same calls run in three places. On the processor, MDAPY suits systems from a few
-atoms to some hundred thousand, and <a href="../processes/">many processes</a> started by <code>mpirun</code>
-share larger ones. With a potential on an NVIDIA or AMD GPU the whole run stays on the
-card, for millions of atoms: see <a href="../gpu/">On the GPU</a>. With a
-<a href="../potentials/lammps/">LAMMPS calculator</a> it runs <a href="../in-lammps/">in LAMMPS</a>, for its
-potentials and fixes beyond MDAPY's. The <a href="../controls/">controls</a> hold, move, push, heat,
-deform, indent and shock the atoms in all three.</p>
-<h2 id="atoms-held-still">Atoms held still<a class="headerlink" href="#atoms-held-still" title="Permanent link">&para;</a></h2>
-<p>A <code>movable</code> column, (N, 3) bool as VASP's selective dynamics, keeps atoms
-still along the directions where it is False, in MDAPY's dynamics only (with a LAMMPS
-calculator, <code>engine="mdapy"</code>); the temperature then counts the directions in which the
-atoms move.</p>
-<h2 id="open-boundaries">Open boundaries<a class="headerlink" href="#open-boundaries" title="Permanent link">&para;</a></h2>
-<p>Along a box vector that is not periodic, atoms may leave the box, as a free surface
-that expands or a cluster that evaporates; the dynamics keeps them. The box that a run
-gives, in <code>system</code> and in the frames, grows to hold them, never smaller than the box
-of <code>system</code>, with a room of 1e-4 of the vector, as LAMMPS's boundary <code>m</code> grows it; the
-<code>volume</code> and the <code>pressure</code> of <code>thermo</code> are those of that box. Bins that stay where
-they are, whatever the box, are <a href="../../analysis/spatial-binning/#fixed-bins"><code>SpatialBinning</code></a>'s
-<code>bounds</code>.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>同样的调用可在三处运行。在 CPU 上，MDAPY 适合几个到几十万个原子的体系，更大的体系由 <code>mpirun</code> 启动的<a href="../processes/">多个进程</a>分担。势函数在 NVIDIA 或 AMD GPU 上时，整个运行都留在显卡上，可处理数百万原子：见<a href="../gpu/">在 GPU 上</a>。使用 <a href="../potentials/lammps/">LAMMPS 计算器</a>时<a href="../in-lammps/">在 LAMMPS 中</a>运行，以使用 MDAPY 之外的势函数和 fix。<a href="../controls/">控制项</a>在三种方式下都能固定、移动、推动、加热、变形、压入和冲击原子。</p>
+<h2 id="atoms-held-still">固定不动的原子<a class="headerlink" href="#atoms-held-still" title="Permanent link">&para;</a></h2>
+<p><code>movable</code> 列（(N, 3) bool，同 VASP 的选择性动力学）使原子沿值为 False 的方向保持不动，仅限 MDAPY 动力学（使用 LAMMPS 计算器时需 <code>engine="mdapy"</code>）；此时温度只计原子能运动的方向。</p>
+<h2 id="open-boundaries">开放边界<a class="headerlink" href="#open-boundaries" title="Permanent link">&para;</a></h2>
+<p>沿非周期的盒子矢量，原子可以离开盒子，例如膨胀的自由表面或蒸发的团簇；动力学会保留它们。运行在 <code>system</code> 和帧中给出的盒子会增大以容纳它们，但永远不小于 <code>system</code> 的盒子，并留有矢量长度 1e-4 的余量，与 LAMMPS 的 <code>m</code> 边界增大方式相同；<code>thermo</code> 的 <code>volume</code> 和 <code>pressure</code> 是该盒子的值。若要让分箱位置固定、不随盒子改变，请使用 <a href="../../analysis/spatial-binning/#fixed-bins"><code>SpatialBinning</code></a> 的 <code>bounds</code>。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2543,84 +2512,84 @@ they are, whatever the box, are <a href="../../analysis/spatial-binning/#fixed-b
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms, with an <code>element</code> column (or, in MDAPY, a <code>mass</code> column), <code>velocities</code> in Å/ps when it has them, and a <code>movable</code> column (MDAPY only)</td>
+<td>原子，带 <code>element</code> 列（或在 MDAPY 中带 <code>mass</code> 列），有速度时带单位为 Å/ps 的 <code>velocities</code>，以及 <code>movable</code> 列（仅 MDAPY）</td>
 </tr>
 <tr>
 <td><code>potential</code></td>
-<td>calculator</td>
+<td>计算器</td>
 <td></td>
 <td></td>
-<td>the interaction: a <code>LAMMPS</code> calculator, run in LAMMPS, or any other calculator, run in MDAPY, which needs energies and forces, and the virial for a barostat</td>
+<td>相互作用：<code>LAMMPS</code> 计算器在 LAMMPS 中运行；任何其他计算器在 MDAPY 中运行，需要能给出能量和力，用恒压器时还需给出维里</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>the time step</td>
+<td>时间步长</td>
 </tr>
 <tr>
 <td><code>log</code></td>
-<td>str, path or stream</td>
+<td>str、路径或流</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes the runs to this file, which it overwrites, or to this stream, such as <code>sys.stdout</code>: see <a href="../records/#log">Log</a></td>
+<td>把运行写入该文件（覆盖原内容）或该流（例如 <code>sys.stdout</code>）：见<a href="../records/#log">日志</a></td>
 </tr>
 <tr>
 <td><code>beads</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the beads of the ring polymer of each atom, for quantum nuclei: see <a href="../pimd/">Path integrals</a></td>
+<td>每个原子的环形聚合物珠子数，用于量子原子核：见<a href="../pimd/">路径积分</a></td>
 </tr>
 <tr>
 <td><code>comm</code></td>
-<td>mpi4py communicator</td>
+<td>mpi4py 通信器</td>
 <td><code>None</code></td>
 <td></td>
-<td>the processes that run this dynamics together; <code>MPI.COMM_SELF</code> for a dynamics of its own on each process; by default every process MPI started: see <a href="../processes/#a-simulation-on-each-process">On many processes</a></td>
+<td>共同运行该动力学的进程；<code>MPI.COMM_SELF</code> 表示每个进程有自己的动力学；默认是 MPI 启动的全部进程：见<a href="../processes/#a-simulation-on-each-process">在多个进程上</a></td>
 </tr>
 <tr>
 <td><code>engine</code></td>
 <td>str</td>
 <td><code>None</code></td>
 <td></td>
-<td>who runs the steps: <code>"lammps"</code>, LAMMPS, with a LAMMPS calculator only; <code>"mdapy"</code>, MDAPY's own dynamics with any calculator, a LAMMPS one included: see <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>; by default LAMMPS with a LAMMPS calculator, MDAPY with any other</td>
+<td>由谁推进时间步：<code>"lammps"</code> 即 LAMMPS，只能配 LAMMPS 计算器；<code>"mdapy"</code> 即 MDAPY 自己的动力学，任何计算器（包括 LAMMPS 计算器）都可以：见 <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数</a>；默认 LAMMPS 计算器用 LAMMPS，其他用 MDAPY</td>
 </tr>
 </tbody>
 </table>
-<h2 id="running">Running<a class="headerlink" href="#running" title="Permanent link">&para;</a></h2>
+<h2 id="running">运行<a class="headerlink" href="#running" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Method or attribute</th>
-<th>Meaning</th>
+<th>方法或属性</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>velocities(temperature, *, seed)</code></td>
-<td>random velocities of a temperature in K, Gaussian, with no total momentum; the same for the same seed and atoms, whatever their positions</td>
+<td>温度（K）下的随机速度，高斯分布，总动量为零；相同的种子和原子得到相同结果，与原子位置无关</td>
 </tr>
 <tr>
 <td><code>run(steps, ...)</code></td>
-<td>runs <code>steps</code> steps, with the parameters below</td>
+<td>运行 <code>steps</code> 步，参数见下</td>
 </tr>
 <tr>
 <td><code>iterate(steps, *, save_every, ...)</code></td>
-<td>runs as <code>run</code> does, with its parameters, giving the atoms every <code>save_every</code> steps as the run reaches them and keeping none: see <a href="../records/#frames-in-files">Frames in files</a></td>
+<td>同 <code>run</code> 一样运行，参数相同，每隔 <code>save_every</code> 步，运行一到就给出原子，而不保留：见<a href="../records/#frames-in-files">写入文件的帧</a></td>
 </tr>
 <tr>
 <td><code>command(commands)</code></td>
-<td>runs any LAMMPS commands, one or several lines (LAMMPS only): see <a href="../in-lammps/#lammps-commands">In LAMMPS</a></td>
+<td>运行任意 LAMMPS 命令，一行或多行（仅 LAMMPS）：见<a href="../in-lammps/#lammps-commands">在 LAMMPS 中</a></td>
 </tr>
 <tr>
 <td><code>lammps</code></td>
-<td>the LAMMPS instance itself (LAMMPS only)</td>
+<td>LAMMPS 实例本身（仅 LAMMPS）</td>
 </tr>
 <tr>
 <td><code>close()</code></td>
-<td>closes the instance; leaving a <code>with</code> block closes it too</td>
+<td>关闭实例；离开 <code>with</code> 块时也会关闭</td>
 </tr>
 </tbody>
 </table>
@@ -2651,11 +2620,11 @@ they are, whatever the box, are <a href="../../analysis/spatial-binning/#fixed-b
 <table>
 <thead>
 <tr>
-<th>Parameter of <code>run</code></th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th><code>run</code> 的参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2664,132 +2633,125 @@ they are, whatever the box, are <a href="../../analysis/spatial-binning/#fixed-b
 <td>str</td>
 <td><code>"nve"</code></td>
 <td></td>
-<td><code>"nve"</code>, <code>"nvt"</code>, <code>"npt"</code> or <code>"nph"</code>, or for a shock <code>"nphug"</code> or <code>"msst"</code>: see <a href="../ensembles/">Ensembles</a></td>
+<td><code>"nve"</code>、<code>"nvt"</code>、<code>"npt"</code> 或 <code>"nph"</code>，冲击则为 <code>"nphug"</code> 或 <code>"msst"</code>：见<a href="../ensembles/">系综</a></td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
-<td>float64 or (float64, float64)</td>
+<td>float64 或 (float64, float64)</td>
 <td></td>
 <td>K</td>
-<td>the temperature of the thermostat, or its values at the start and end of the run; for <code>"nvt"</code> and <code>"npt"</code></td>
+<td>恒温器的温度，或运行开始和结束时的值；用于 <code>"nvt"</code> 和 <code>"npt"</code></td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
-<td>float64 or (float64, float64)</td>
+<td>float64 或 (float64, float64)</td>
 <td></td>
 <td>GPa</td>
-<td>the pressure of the barostat, or its values at the start and end; for <code>"npt"</code>, <code>"nph"</code> and <code>"nphug"</code>, which takes one value</td>
+<td>恒压器的压强，或开始和结束时的值；用于 <code>"npt"</code>、<code>"nph"</code> 和 <code>"nphug"</code>（后者只取一个值）</td>
 </tr>
 <tr>
 <td><code>barostat</code></td>
 <td>str</td>
 <td><code>"iso"</code></td>
 <td></td>
-<td>how the box may change: <code>"iso"</code>, <code>"aniso"</code>, <code>"tri"</code>, <code>"xy"</code>, <code>"x"</code>, <code>"y"</code> or <code>"z"</code>: see <a href="../ensembles/#barostats">Barostats</a></td>
+<td>盒子可以怎样变化：<code>"iso"</code>、<code>"aniso"</code>、<code>"tri"</code>、<code>"xy"</code>、<code>"x"</code>、<code>"y"</code> 或 <code>"z"</code>：见<a href="../ensembles/#barostats">恒压器</a></td>
 </tr>
 <tr>
 <td><code>thermostat</code></td>
 <td>str</td>
 <td><code>"nose-hoover"</code></td>
 <td></td>
-<td>a chain of Nosé–Hoover thermostats, or <code>"langevin"</code> dynamics: see <a href="../ensembles/#thermostats">Thermostats</a></td>
+<td>Nosé–Hoover 恒温器链，或 <code>"langevin"</code> 动力学：见<a href="../ensembles/#thermostats">恒温器</a></td>
 </tr>
 <tr>
 <td><code>thermostat_damping</code></td>
 <td>float64</td>
-<td>100 time steps</td>
+<td>100 个时间步</td>
 <td>ps</td>
-<td>the damping time of the thermostat, positive; with beads <code>math.inf</code> leaves the centroids free: see <a href="../pimd/#parameters">Path integrals</a></td>
+<td>恒温器的阻尼时间，须为正；有珠子时 <code>math.inf</code> 使质心自由：见<a href="../pimd/#parameters">路径积分</a></td>
 </tr>
 <tr>
 <td><code>barostat_damping</code></td>
 <td>float64</td>
-<td>1000 time steps</td>
+<td>1000 个时间步</td>
 <td>ps</td>
-<td>the damping time of the barostat, positive</td>
+<td>恒压器的阻尼时间，须为正</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>seed of the random forces of Langevin dynamics, positive (at most 900000000 in LAMMPS); unpredictable when <code>None</code>; the runs with a seed draw <a href="../ensembles/#seeds-over-several-runs">one sequence</a></td>
+<td>Langevin 动力学随机力的种子，须为正（LAMMPS 中至多 900000000）；<code>None</code> 时不可预测；带种子的各次运行抽取<a href="../ensembles/#seeds-over-several-runs">同一个序列</a></td>
 </tr>
 <tr>
 <td><code>keep_momentum</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>with Langevin dynamics, random forces that keep the total momentum: see <a href="../ensembles/#thermostats">Thermostats</a></td>
+<td>Langevin 动力学中使随机力保持总动量：见<a href="../ensembles/#thermostats">恒温器</a></td>
 </tr>
 <tr>
-<td><code>hugoniot</code>, <code>shock_velocity</code>, <code>msst</code></td>
+<td><code>hugoniot</code>、<code>shock_velocity</code>、<code>msst</code></td>
 <td></td>
 <td><code>None</code></td>
 <td></td>
-<td>for <code>"nphug"</code> and <code>"msst"</code>: see <a href="../hugoniostat/#parameters">Hugoniostat</a> and <a href="../msst/#parameters">Multiscale shock technique</a></td>
+<td>用于 <code>"nphug"</code> 和 <code>"msst"</code>：见 <a href="../hugoniostat/#parameters">Hugoniostat</a> 和<a href="../msst/#parameters">多尺度冲击技术</a></td>
 </tr>
 <tr>
 <td><code>thermo</code></td>
 <td>int32</td>
 <td>100</td>
 <td></td>
-<td>records the thermodynamic state every this many steps, and at the start and the end</td>
+<td>每这么多步记录一次热力学状态，开始和结束时也记录</td>
 </tr>
 <tr>
 <td><code>save_every</code></td>
 <td>int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>keeps the atoms every this many steps, in <code>frames</code>; <code>iterate</code> gives them instead, and needs it</td>
+<td>每这么多步把原子保存在 <code>frames</code> 中；<code>iterate</code> 则直接给出原子，且必须给出此参数</td>
 </tr>
 <tr>
 <td><code>controls</code></td>
-<td>sequence</td>
+<td>序列</td>
 <td><code>None</code></td>
 <td></td>
-<td><code>Hold</code>, <code>Move</code>, <code>AddForce</code>, <code>Langevin</code>, <code>Deform</code>, <code>AdaptiveTimestep</code>, <code>Switch</code>, <code>Wall</code>, <code>Indenter</code>, <code>ElectronicStopping</code>, <code>TwoTemperature</code>, <code>SpinLangevin</code>, <code>SwapAtoms</code> or <code>Deposit</code>: what is done to the atoms, the box, the time step or the potential during the run; see <a href="../controls/">Groups and controls</a></td>
+<td><code>Hold</code>、<code>Move</code>、<code>AddForce</code>、<code>Langevin</code>、<code>Deform</code>、<code>AdaptiveTimestep</code>、<code>Switch</code>、<code>Wall</code>、<code>Indenter</code>、<code>ElectronicStopping</code>、<code>TwoTemperature</code>、<code>SpinLangevin</code>、<code>SwapAtoms</code> 或 <code>Deposit</code>：运行期间对原子、盒子、时间步长或势函数所做的操作；见<a href="../controls/">原子组与控制项</a></td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>called as <code>progress(done, total)</code> with the steps run</td>
+<td>按已运行步数以 <code>progress(done, total)</code> 调用</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>stops the run, which raises <code>Cancelled</code></td>
+<td>停止运行，此时抛出 <code>Cancelled</code></td>
 </tr>
 <tr>
 <td><code>restart</code></td>
-<td>str or path</td>
+<td>str 或路径</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes the whole state of the run to this file every <code>restart_every</code> steps and at its end, in MDAPY only: see <a href="../restart/">Restart</a></td>
+<td>每 <code>restart_every</code> 步以及结束时把运行的全部状态写入该文件，仅限 MDAPY：见<a href="../restart/">续算文件</a></td>
 </tr>
 <tr>
 <td><code>restart_every</code></td>
 <td>int32</td>
 <td>1000</td>
 <td></td>
-<td>the steps between restart files, with <code>restart</code></td>
+<td>两次续算文件之间的步数，与 <code>restart</code> 配合</td>
 </tr>
 </tbody>
 </table>
-<p>A run goes in pieces between the steps at which something is recorded; the
-pieces run as one run would, a temperature or pressure changing from its
-start to its end value across all of them. With Langevin dynamics and a
-barostat, the barostat's mass is that of the temperature at the start.</p>
-<h2 id="starting-velocities">Starting velocities<a class="headerlink" href="#starting-velocities" title="Permanent link">&para;</a></h2>
-<p>The velocities of <code>system</code>, if it has them, are where the dynamics starts;
-<code>thermal_velocities</code> gives a system those of a temperature, the same as
-<code>velocities</code> gives in MDAPY with the same seed, to all its atoms or to a
-part, the others still: a flyer of copper at 300 K that strikes the rest
-at 1 km/s, 10 Å/ps,</p>
+<p>一次运行在各记录步之间分段进行；各段的运行结果与一次连续运行相同，从起始值到终值变化的温度或压强跨越所有分段连续变化。Langevin 动力学配恒压器时，恒压器质量按起始温度确定。</p>
+<h2 id="starting-velocities">初始速度<a class="headerlink" href="#starting-velocities" title="Permanent link">&para;</a></h2>
+<p><code>system</code> 中若有速度，动力学就从它开始；<code>thermal_velocities</code> 为体系给出某温度下的速度，与 MDAPY 中用相同种子的 <code>velocities</code> 给出的相同，可给全部原子，也可给一部分原子而其余静止：例如一块 300 K 的铜飞片以 1 km/s（10 Å/ps）撞击其余部分，</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span><span class="p">,</span> <span class="n">thermal_velocities</span>
@@ -2804,11 +2766,11 @@ at 1 km/s, 10 Å/ps,</p>
 <table>
 <thead>
 <tr>
-<th>Parameter of <code>thermal_velocities</code></th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th><code>thermal_velocities</code> 的参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2817,40 +2779,34 @@ at 1 km/s, 10 Å/ps,</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms, with a <code>mass</code> or an <code>element</code> column; a <code>movable</code> column keeps them still along the directions where it is False, and then their total momentum is not removed</td>
+<td>原子，带 <code>mass</code> 或 <code>element</code> 列；<code>movable</code> 列使原子沿值为 False 的方向保持静止，此时不去除其总动量</td>
 </tr>
 <tr>
 <td><code>temperature</code></td>
 <td>float64</td>
 <td></td>
 <td>K</td>
-<td>the temperature, not negative</td>
+<td>温度，不能为负</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>seed of the random numbers, positive</td>
+<td>随机数种子，须为正</td>
 </tr>
 <tr>
 <td><code>mask</code></td>
 <td>(N,) bool</td>
-<td>every atom</td>
+<td>全部原子</td>
 <td></td>
-<td>the atoms that get velocities, with no total momentum among them; the others get none</td>
+<td>获得速度的原子，它们之间总动量为零；其余原子没有速度</td>
 </tr>
 </tbody>
 </table>
-<p>It returns the (N, 3) float64 velocities in Å/ps: Gaussian, scaled so that
-their kinetic energy is that of the temperature over 3n − 3 directions of
-the n atoms of <code>mask</code>, or over those a <code>movable</code> column frees.</p>
-<h3 id="a-knock-on-atom">A knock-on atom<a class="headerlink" href="#a-knock-on-atom" title="Permanent link">&para;</a></h3>
-<p><code>set_pka</code> starts a collision cascade: it gives one atom, the primary
-knock-on atom, a kinetic energy along a direction, by default the atom
-nearest the center of the box, and leaves the velocities of the others as
-they are. A tantalum atom of 5 keV along [1 3 5] in a warm crystal of
-tantalum and tungsten:</p>
+<p>它返回 (N, 3) float64 速度，单位 Å/ps：高斯分布，并缩放使其动能等于该温度在 <code>mask</code> 中 n 个原子的 3n − 3 个方向上（或 <code>movable</code> 列放开的方向上）对应的动能。</p>
+<h3 id="a-knock-on-atom">撞出原子<a class="headerlink" href="#a-knock-on-atom" title="Permanent link">&para;</a></h3>
+<p><code>set_pka</code> 用于启动碰撞级联：它给一个原子（初级离位原子）沿某方向的动能，默认是最靠近盒子中心的原子，其他原子的速度保持不变。下面是在温热的钽钨晶体中沿 [1 3 5] 给一个钽原子 5 keV：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2865,11 +2821,11 @@ tantalum and tungsten:</p>
 <table>
 <thead>
 <tr>
-<th>Parameter of <code>set_pka</code></th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th><code>set_pka</code> 的参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2878,178 +2834,169 @@ tantalum and tungsten:</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the atoms, with a <code>mass</code> or an <code>element</code> column</td>
+<td>原子，带 <code>mass</code> 或 <code>element</code> 列</td>
 </tr>
 <tr>
 <td><code>energy</code></td>
 <td>float64</td>
 <td></td>
 <td>eV</td>
-<td>the kinetic energy of the atom, positive</td>
+<td>该原子的动能，须为正</td>
 </tr>
 <tr>
 <td><code>direction</code></td>
 <td>(3,) float64</td>
 <td></td>
 <td></td>
-<td>the direction of its velocity, of any length but zero</td>
+<td>速度方向，长度任意但不能为零</td>
 </tr>
 <tr>
 <td><code>index</code></td>
 <td>int32</td>
-<td>the atom nearest the center</td>
+<td>最靠近中心的原子</td>
 <td></td>
-<td>the atom</td>
+<td>该原子</td>
 </tr>
 <tr>
 <td><code>element</code></td>
 <td>str</td>
-<td>any</td>
+<td>任意</td>
 <td></td>
-<td>without <code>index</code>, the atom of this element nearest the center</td>
+<td>不给 <code>index</code> 时，取该元素中最靠近中心的原子</td>
 </tr>
 </tbody>
 </table>
-<p>The center is that of the box, and the distances to it are taken through
-the periodic directions. It returns the system with a <code>velocities</code> column
-in Å/ps, zero for the other atoms if the system had none. The example
-<a href="../../examples/radiation-cascade/">Radiation damage</a> runs cascades from it.</p>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>中心是盒子的中心，到中心的距离跨周期方向计算。它返回带单位为 Å/ps 的 <code>velocities</code> 列的体系；若原体系没有速度，其他原子的速度为零。示例<a href="../../examples/radiation-cascade/">辐照损伤</a>从它开始运行级联。</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the atoms now, with <code>velocities</code> and <code>image</code> columns, the box, and <code>timestep</code> and <code>time</code> in <code>info</code>; the other columns of <code>system</code>, except forces and energies, which would be out of date</td>
+<td>当前的原子，带 <code>velocities</code> 和 <code>image</code> 列、盒子，以及 <code>info</code> 中的 <code>timestep</code> 和 <code>time</code>；带 <code>system</code> 的其他列，但不包括力和能量，因为它们会过时</td>
 </tr>
 <tr>
 <td><code>thermo</code></td>
 <td>polars <code>DataFrame</code></td>
-<td>the thermodynamic state of all the runs so far, one row per record</td>
+<td>迄今全部运行的热力学状态，每条记录一行</td>
 </tr>
 <tr>
 <td><code>frames</code></td>
-<td>tuple of <code>System</code></td>
-<td>the atoms that <code>save_every</code> of <code>run</code> kept in all the runs so far, as <code>system</code> gives them</td>
+<td><code>System</code> 元组</td>
+<td><code>run</code> 的 <code>save_every</code> 在迄今全部运行中保存的原子，按 <code>system</code> 给出的形式</td>
 </tr>
 <tr>
 <td><code>step</code></td>
 <td>int64</td>
-<td>the time step number</td>
+<td>时间步序号</td>
 </tr>
 </tbody>
 </table>
-<p>The columns of <code>thermo</code>, and those that ensembles and controls add, are in
-<a href="../records/#columns-of-thermo">Records and frames</a>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>thermo</code> 的各列以及系综和控制项增加的列见<a href="../records/#columns-of-thermo">记录与帧</a>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Raised by</th>
-<th>Error</th>
-<th>When</th>
+<th>抛出者</th>
+<th>错误</th>
+<th>条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>MolecularDynamics</code></td>
 <td><code>InvalidParameter</code></td>
-<td>a potential that is not a calculator; a time step that is not positive; a <code>log</code> that is neither a path nor a stream, or cannot be written; an <code>engine</code> other than <code>"mdapy"</code> and <code>"lammps"</code>, or <code>"lammps"</code> without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a <code>movable</code> column that holds atoms, or commands LAMMPS rejects</td>
+<td>势函数不是计算器；时间步长不为正；<code>log</code> 既不是路径也不是流，或无法写入；<code>engine</code> 不是 <code>"mdapy"</code> 和 <code>"lammps"</code>，或为 <code>"lammps"</code> 但没有 LAMMPS 计算器；在多个进程上的 MDAPY 动力学中使用 LAMMPS 计算器；在 LAMMPS 中，元素没有原子类型、<code>movable</code> 列固定了原子，或 LAMMPS 拒绝命令</td>
 </tr>
 <tr>
 <td></td>
 <td><code>MissingProperty</code></td>
-<td>a system without elements (or, in MDAPY, without masses)</td>
+<td>体系没有元素（或在 MDAPY 中没有质量）</td>
 </tr>
 <tr>
 <td></td>
 <td><code>ImportError</code></td>
-<td>a LAMMPS calculator without the LAMMPS Python module</td>
+<td>使用 LAMMPS 计算器但没有 LAMMPS Python 模块</td>
 </tr>
 <tr>
-<td><code>velocities</code>, <code>thermal_velocities</code></td>
+<td><code>velocities</code>、<code>thermal_velocities</code></td>
 <td><code>InvalidParameter</code></td>
-<td>a negative temperature or a seed that is not positive; for <code>thermal_velocities</code>, a mask that is not one bool for each atom</td>
+<td>温度为负或种子不为正；对 <code>thermal_velocities</code>，mask 不是每个原子一个 bool</td>
 </tr>
 <tr>
 <td><code>thermal_velocities</code></td>
 <td><code>MissingProperty</code></td>
-<td>a system without masses or elements</td>
+<td>体系没有质量或元素</td>
 </tr>
 <tr>
 <td><code>set_pka</code></td>
 <td><code>InvalidParameter</code></td>
-<td>an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both <code>index</code> and <code>element</code>; an element no atom is</td>
+<td>能量不为正；方向不是三个有限数或为零；index 不对应原子；同时给出 <code>index</code> 和 <code>element</code>；没有原子是该元素</td>
 </tr>
 <tr>
 <td></td>
 <td><code>MissingProperty</code></td>
-<td>a system without masses or elements; <code>element</code> for a system without elements</td>
+<td>体系没有质量或元素；对没有元素的体系给出 <code>element</code></td>
 </tr>
 <tr>
-<td><code>run</code>, <code>iterate</code></td>
+<td><code>run</code>、<code>iterate</code></td>
 <td><code>InvalidParameter</code></td>
-<td>a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, <code>thermo</code>, <code>save_every</code> or <code>seed</code> that is not positive; <code>thermostat_damping=math.inf</code> without beads</td>
+<td>步数为负；系综、恒压器或恒温器未知；阻尼时间、<code>thermo</code>、<code>save_every</code> 或 <code>seed</code> 不为正；没有珠子时 <code>thermostat_damping=math.inf</code></td>
 </tr>
 <tr>
 <td></td>
 <td></td>
-<td>a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for <code>"nph"</code> and <code>"nphug"</code> with atoms without a temperature</td>
+<td>恒温器没有正的温度或没有可自由运动的原子；恒压器没有压强，或在 MDAPY 中所用计算器不给维里，或 <code>"nph"</code> 和 <code>"nphug"</code> 中原子没有温度</td>
 </tr>
 <tr>
 <td></td>
 <td></td>
-<td>a barostat the box cannot take: <code>"aniso"</code> or <code>"tri"</code> in a box that is not periodic, <code>"xy"</code> in one not periodic along its first two vectors, <code>"x"</code>, <code>"y"</code> or <code>"z"</code> in one not periodic along that axis or not in the form of LAMMPS</td>
+<td>盒子无法采用的恒压器：非全周期盒子中的 <code>"aniso"</code> 或 <code>"tri"</code>，前两个矢量方向不周期的盒子中的 <code>"xy"</code>，该轴不周期或不是 LAMMPS 形式的盒子中的 <code>"x"</code>、<code>"y"</code> 或 <code>"z"</code></td>
 </tr>
 <tr>
 <td></td>
 <td></td>
-<td><code>"nphug"</code> with two pressures, a temperature, Langevin dynamics, controls, <code>"xy"</code> or a box that is not periodic; a <code>hugoniot</code> that is not three numbers with a positive volume, or that is given to another ensemble; the errors of <code>"msst"</code>, in <a href="../msst/#errors">Multiscale shock technique</a></td>
+<td><code>"nphug"</code> 给了两个压强、温度、Langevin 动力学、控制项、<code>"xy"</code>，或盒子非周期；<code>hugoniot</code> 不是三个数且体积为正，或给了其他系综；<code>"msst"</code> 的错误见<a href="../msst/#errors">多尺度冲击技术</a></td>
 </tr>
 <tr>
 <td></td>
 <td><code>CalculationFailed</code></td>
-<td>in MDAPY, the energy or the forces stop being finite</td>
+<td>在 MDAPY 中能量或力变为非有限值</td>
 </tr>
 <tr>
 <td><code>iterate</code></td>
 <td><code>InvalidParameter</code></td>
-<td>no <code>save_every</code>; it checks its options at once and raises the rest of <code>run</code>'s errors as its frames are read</td>
+<td>没有 <code>save_every</code>；它立即检查自身选项，<code>run</code> 的其余错误在读取帧时抛出</td>
 </tr>
 <tr>
-<td><code>run</code>, <code>iterate</code>, <code>velocities</code>, <code>command</code></td>
+<td><code>run</code>、<code>iterate</code>、<code>velocities</code>、<code>command</code></td>
 <td><code>InvalidParameter</code></td>
-<td>called while the frames of an <code>iterate</code> are being read</td>
+<td>在读取 <code>iterate</code> 的帧期间调用</td>
 </tr>
 <tr>
 <td><code>command</code></td>
 <td><code>InvalidParameter</code></td>
-<td>in MDAPY; commands LAMMPS rejects</td>
+<td>在 MDAPY 中调用；LAMMPS 拒绝命令</td>
 </tr>
 <tr>
 <td><code>lammps</code></td>
 <td><code>InvalidParameter</code></td>
-<td>in MDAPY; after <code>close</code></td>
+<td>在 MDAPY 中访问；<code>close</code> 之后</td>
 </tr>
 </tbody>
 </table>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p>For MDAPY's own dynamics:
-<a href="../../reference/references/#martyna1994">Martyna et al. (1994)</a>,
-<a href="../../reference/references/#shinoda2004">Shinoda et al. (2004)</a>
-and <a href="../../reference/references/#tuckerman2006">Tuckerman et al. (2006)</a>
-for the thermostats and barostat;
-<a href="../../reference/references/#bussi2007">Bussi and Parrinello (2007)</a> for
-Langevin dynamics.</p>
+<p class="admonition-title">请引用</p>
+<p>使用 MDAPY 自己的动力学时：恒温器和恒压器引用 <a href="../../reference/references/#martyna1994">Martyna et al. (1994)</a>、<a href="../../reference/references/#shinoda2004">Shinoda et al. (2004)</a> 和 <a href="../../reference/references/#tuckerman2006">Tuckerman et al. (2006)</a>；Langevin 动力学引用 <a href="../../reference/references/#bussi2007">Bussi and Parrinello (2007)</a>。</p>
 </div>
+<!-- translated from ec082d6066aa -->
 
 
 

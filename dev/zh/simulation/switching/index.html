@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#switching-between-potentials" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1387,7 +1387,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2266,7 +2266,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2293,24 +2293,14 @@
   
 
 
-<h1 id="switching-between-potentials">Switching between potentials<a class="headerlink" href="#switching-between-potentials" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a>; not in LAMMPS</p>
+<h1 id="_1">势函数之间的切换<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a>；不支持 LAMMPS</p>
 <div class="admonition tip">
-<p class="admonition-title">With a LAMMPS potential</p>
-<p>The LAMMPS engine has no <code>Switch</code>. With a LAMMPS calculator,
-<code>MolecularDynamics(..., engine="mdapy")</code> runs it in MDAPY's dynamics, with LAMMPS
-computing the forces of each step. See <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</p>
+<p class="admonition-title">使用 LAMMPS 势函数时</p>
+<p>LAMMPS 引擎没有 <code>Switch</code>。使用 LAMMPS 计算器时，<code>MolecularDynamics(..., engine="mdapy")</code> 在 MDAPY 动力学中运行它，每一步的力由 LAMMPS 计算。见 <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数</a>。</p>
 </div>
-<p><code>Switch</code>, a <a href="../controls/">control</a> of a run of <a href="../running/">molecular dynamics</a> in
-MDAPY, turns the potential of the run into another along the run: the forces are
-those of <span class="arithmatex">\((1-\lambda) U + \lambda U_\mathrm{target}\)</span>, and <span class="arithmatex">\(\lambda\)</span> goes from 0 to 1,
-or back. The mean of <span class="arithmatex">\(U_\mathrm{target} - U\)</span> over the way is the difference of the
-free energies of the two, as <a href="../../properties/free-energy/"><code>free_energy</code></a> takes it, from a solid to
-an Einstein crystal of <a href="#springs"><code>Springs</code></a> or from a liquid to the
-<a href="../potentials/pair-potentials/#the-uhlenbeckford-model">Uhlenbeck–Ford model</a>.</p>
-<p>Solid argon at 40 K switched to springs at the places of its atoms in 20 ps, and
-back, at the temperature of a Langevin thermostat that keeps the momentum, so that
-the crystal does not drift away from its springs:</p>
+<p><code>Switch</code> 是 MDAPY 中<a href="../running/">分子动力学</a>运行的一个<a href="../controls/">控制项</a>，沿运行把势函数过渡为另一个：力取自 <span class="arithmatex">\((1-\lambda) U + \lambda U_\mathrm{target}\)</span>，<span class="arithmatex">\(\lambda\)</span> 从 0 变到 1 或反向。<span class="arithmatex">\(U_\mathrm{target} - U\)</span> 沿该路径的平均值就是两者自由能之差，<a href="../../properties/free-energy/"><code>free_energy</code></a> 即这样计算：从固体到 <a href="#springs"><code>Springs</code></a> 的 Einstein 晶体，或从液体到 <a href="../potentials/pair-potentials/#the-uhlenbeckford-model">Uhlenbeck–Ford 模型</a>。</p>
+<p>下面把 40 K 的固态氩在 20 ps 内切换为其原子位置上的弹簧，再切换回来，使用保持动量的 Langevin 恒温器，使晶体不会漂离其弹簧：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2325,7 +2315,7 @@ the crystal does not drift away from its springs:</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">springs</span> <span class="o">=</span> <span class="n">Springs</span><span class="p">(</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="mf">0.2</span><span class="p">)</span>  <span class="c1"># eV/Å², tied to the places of the atoms</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">springs</span> <span class="o">=</span> <span class="n">Springs</span><span class="p">(</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="mf">0.2</span><span class="p">)</span>  <span class="c1"># eV/Å²，系在原子的位置上</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">langevin</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">temperature</span><span class="o">=</span><span class="mf">40.0</span><span class="p">,</span>
@@ -2356,11 +2346,9 @@ the crystal does not drift away from its springs:</p>
 <a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="n">there</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">paths</span><span class="p">[</span><span class="s2">"there"</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">paths</span><span class="p">[</span><span class="s2">"there"</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">n</span>
 <a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="n">back</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">paths</span><span class="p">[</span><span class="s2">"back"</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">paths</span><span class="p">[</span><span class="s2">"back"</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">n</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">there</span> <span class="o">-</span> <span class="n">back</span><span class="p">),</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">there</span> <span class="o">+</span> <span class="n">back</span><span class="p">)</span>  <span class="c1"># 0.0760 eV per atom, and 5e-5 eV lost</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">there</span> <span class="o">-</span> <span class="n">back</span><span class="p">),</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">there</span> <span class="o">+</span> <span class="n">back</span><span class="p">)</span>  <span class="c1"># 每原子 0.0760 eV，损失 5e-5 eV</span>
 </code></pre></div>
-<p>Half the difference of the two integrals is the free energy of the springs less that
-of the crystal; half their sum, the heat lost on the way, is small when the switching
-is slow enough:</p>
+<p>两个积分之差的一半是弹簧的自由能减去晶体的自由能；两者之和的一半是沿途损失的热量，当切换足够慢时它很小：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2371,80 +2359,61 @@ is slow enough:</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/switching"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The energy of the springs less that of the crystal along the switching there and back" src="../../../simulation/images/switching.png" /></p>
-<p><em>The difference of the energies of the springs and of the crystal of argon at 40 K
-against λ, from the crystal to the springs and back: the two ways meet, as the
-switching is slow enough for the atoms to follow.</em></p>
+<p><img alt="往返切换中弹簧能量与晶体能量之差" src="../../../simulation/images/switching.png" /></p>
+<p><em>40 K 的氩中弹簧与晶体的能量差随 λ 的变化，从晶体到弹簧再返回：两条路径重合，因为切换足够慢，原子跟得上。</em></p>
 <h2 id="switch">Switch<a class="headerlink" href="#switch" title="Permanent link">&para;</a></h2>
-<p><code>Switch(target, *, start=0.0, stop=1.0, name=None)</code>, given to <code>run</code> or <code>iterate</code> by
-<code>controls</code>.</p>
+<p><code>Switch(target, *, start=0.0, stop=1.0, name=None)</code>，通过 <code>controls</code> 传给 <code>run</code> 或 <code>iterate</code>。</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>target</code></td>
-<td><code>Calculator</code> or <code>None</code></td>
+<td><code>Calculator</code> 或 <code>None</code></td>
 <td></td>
-<td>the other interaction, such as <code>Springs</code> or <code>UhlenbeckFord</code>; <code>None</code> for none, the ideal gas</td>
+<td>另一个相互作用，例如 <code>Springs</code> 或 <code>UhlenbeckFord</code>；<code>None</code> 表示没有，即理想气体</td>
 </tr>
 <tr>
 <td><code>start</code></td>
 <td>float64</td>
 <td>0.0</td>
-<td>λ at the start of the run, from 0 to 1</td>
+<td>运行开始时的 λ，0 到 1</td>
 </tr>
 <tr>
 <td><code>stop</code></td>
 <td>float64</td>
 <td>1.0</td>
-<td>λ at the end of the run, from 0 to 1</td>
+<td>运行结束时的 λ，0 到 1</td>
 </tr>
 <tr>
 <td><code>name</code></td>
 <td>str</td>
 <td><code>None</code></td>
-<td>a word: <code>thermo</code> records <code>&lt;name&gt;_lambda</code> and <code>&lt;name&gt;_difference</code></td>
+<td>一个单词：<code>thermo</code> 记录 <code>&lt;name&gt;_lambda</code> 和 <code>&lt;name&gt;_difference</code></td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>λ goes from <code>start</code> to <code>stop</code> by the switching function of LAMMPS's <code>fix ti/spring</code>
-  with <code>function 2</code>, <span class="arithmatex">\(\lambda = s(t)\)</span> of the part <span class="arithmatex">\(t\)</span> of the run done, where
-  <span class="arithmatex">\(s(t) = t^5 (70 t^4 - 315 t^3 + 540 t^2 - 420 t + 126)\)</span>, which leaves and reaches its
-  ends with zero slope; λ stays at <code>start</code> when the two are equal. It is set at the
-  start of each step.</li>
-<li>The forces, the energy and the virial are those of <span class="arithmatex">\((1-\lambda)\)</span> times the potential
-  of the run and λ times the target; a target that computes no virial, as <code>Springs</code>,
-  adds none, as <code>fix ti/spring</code> adds none in LAMMPS. <code>potential_energy</code> of <code>thermo</code> is
-  that of the mixture.</li>
-<li><code>&lt;name&gt;_lambda</code> is λ, and <code>&lt;name&gt;_difference</code> the energy of the target less that of
-  the potential in eV, both unscaled, at each record: their integral over λ along a
-  slow run is the difference of the free energies of the two.</li>
-<li>A <code>Switch</code> runs in MDAPY, on the processor or on the <a href="../gpu/">GPU</a>. On the GPU the
-  target computes there too: a calculator with <code>device="cuda"</code>, <code>Springs</code> or <code>None</code>;
-  one neighbor list, of the longer of the two cutoffs, serves both. The runs are those
-  of LAMMPS step by step: with an Uhlenbeck–Ford target, <code>pair_style hybrid/scaled</code> with λ a variable of
-  the step; with <code>Springs</code>, <code>fix ti/spring</code> with <code>function 2</code>.</li>
+<li>λ 按 LAMMPS <code>fix ti/spring</code> 的 <code>function 2</code> 切换函数从 <code>start</code> 变到 <code>stop</code>：<span class="arithmatex">\(\lambda = s(t)\)</span>，<span class="arithmatex">\(t\)</span> 为运行已完成的比例，<span class="arithmatex">\(s(t) = t^5 (70 t^4 - 315 t^3 + 540 t^2 - 420 t + 126)\)</span>，它在两端离开和到达时斜率为零；两端相同时 λ 保持为 <code>start</code>。它在每一步开始时设定。</li>
+<li>力、能量和维里为运行的势函数乘以 <span class="arithmatex">\((1-\lambda)\)</span> 加目标乘以 λ；不计算维里的目标（如 <code>Springs</code>）不增加维里，同 LAMMPS 的 <code>fix ti/spring</code> 不增加维里。<code>thermo</code> 的 <code>potential_energy</code> 是混合体系的势能。</li>
+<li>每次记录时，<code>&lt;name&gt;_lambda</code> 是 λ，<code>&lt;name&gt;_difference</code> 是目标能量减去势函数能量（eV），两者都不缩放：在慢速运行中它们对 λ 的积分就是两者自由能之差。</li>
+<li><code>Switch</code> 在 MDAPY 中、CPU 或 <a href="../gpu/">GPU</a> 上运行。在 GPU 上目标也在那里计算：<code>device="cuda"</code> 的计算器、<code>Springs</code> 或 <code>None</code>；一个按两个截断半径中较长者构建的近邻列表供两者使用。运行与 LAMMPS 逐步一致：对 Uhlenbeck–Ford 目标，对应 λ 为步变量的 <code>pair_style hybrid/scaled</code>；对 <code>Springs</code>，对应 <code>function 2</code> 的 <code>fix ti/spring</code>。</li>
 </ul>
 <h2 id="springs">Springs<a class="headerlink" href="#springs" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.calculators.Springs(sites, constants)</code> ties each atom to its own site by a
-harmonic spring, <span class="arithmatex">\(E = k |\mathbf{x} - \mathbf{x}_0|^2 / 2\)</span>, the displacement taken to
-the nearest image of the site across the periodic directions: an Einstein crystal,
-whose free energy is known.</p>
+<p><code>mdapy.calculators.Springs(sites, constants)</code> 用谐振弹簧把每个原子系在自己的格点上，<span class="arithmatex">\(E = k |\mathbf{x} - \mathbf{x}_0|^2 / 2\)</span>，位移取跨周期方向到格点最近镜像的位移：即自由能已知的 Einstein 晶体。</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2452,31 +2421,24 @@ whose free energy is known.</p>
 <td><code>sites</code></td>
 <td>(N, 3) float64</td>
 <td>Å</td>
-<td>the site of each atom, in the order of the atoms</td>
+<td>每个原子的格点，按原子顺序</td>
 </tr>
 <tr>
 <td><code>constants</code></td>
-<td>float64 or (N,) float64</td>
+<td>float64 或 (N,) float64</td>
 <td>eV/Å²</td>
-<td>the spring constant of every atom, or of each, positive</td>
+<td>全部原子或各原子的弹簧常数，须为正</td>
 </tr>
 </tbody>
 </table>
-<p>It computes <code>energy</code>, <code>atomic_energies</code> and <code>forces</code>, and no virial.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>Switch</code> raises <code>InvalidParameter</code> for a target that is neither a calculator nor
-<code>None</code>, and a <code>start</code> or <code>stop</code> outside 0 to 1; <code>run</code> and <code>iterate</code> raise it for two
-<code>Switch</code> in one run, a barostat with a target that computes no virial, a <code>Switch</code> in
-LAMMPS, a target that does not compute on the GPU when the potential does, and two
-controls of one name. <code>Springs</code> raises it for sites that
-are not (N, 3) finite numbers, constants that are not positive, and a system of
-another number of atoms.</p>
+<p>它计算 <code>energy</code>、<code>atomic_energies</code> 和 <code>forces</code>，不计算维里。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当目标既不是计算器也不是 <code>None</code>，或 <code>start</code>、<code>stop</code> 不在 0 到 1 内时，<code>Switch</code> 抛出 <code>InvalidParameter</code>；一次运行中有两个 <code>Switch</code>、恒压器配不计算维里的目标、在 LAMMPS 中使用 <code>Switch</code>、势函数在 GPU 上而目标不在 GPU 上计算，以及两个控制项同名时，<code>run</code> 和 <code>iterate</code> 抛出该异常。当格点不是 (N, 3) 有限数、弹簧常数不为正，或体系原子数不同时，<code>Springs</code> 抛出该异常。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#frenkel1984">Frenkel and Ladd (1984)</a> and
-<a href="../../reference/references/#freitas2016">Freitas et al. (2016)</a> for switching
-to springs.</p>
+<p class="admonition-title">请引用</p>
+<p>切换到弹簧时引用 <a href="../../reference/references/#frenkel1984">Frenkel and Ladd (1984)</a> 和 <a href="../../reference/references/#freitas2016">Freitas et al. (2016)</a>。</p>
 </div>
+<!-- translated from 94f3c230ab89 -->
 
 
 

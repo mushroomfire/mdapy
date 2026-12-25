@@ -1063,7 +1063,7 @@
   <a href="#the-model-of-a-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The model of a system
+        体系的模型
       
     </span>
   </a>
@@ -1074,7 +1074,7 @@
   <a href="#monte-carlo-of-swaps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monte Carlo of swaps
+        原子交换蒙特卡洛
       
     </span>
   </a>
@@ -1085,7 +1085,7 @@
   <a href="#magnetic-models" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Magnetic models
+        磁性模型
       
     </span>
   </a>
@@ -1107,7 +1107,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2378,7 +2378,7 @@
   <a href="#the-model-of-a-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The model of a system
+        体系的模型
       
     </span>
   </a>
@@ -2389,7 +2389,7 @@
   <a href="#monte-carlo-of-swaps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monte Carlo of swaps
+        原子交换蒙特卡洛
       
     </span>
   </a>
@@ -2400,7 +2400,7 @@
   <a href="#magnetic-models" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Magnetic models
+        磁性模型
       
     </span>
   </a>
@@ -2422,7 +2422,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2450,16 +2450,7 @@
 
 
 <h1 id="mirap">MIRAP<a class="headerlink" href="#mirap" title="Permanent link">&para;</a></h1>
-<p><code>MIRAP(path)</code> reads a model of <a href="https://github.com/mushroomfire/mirap">mirap</a>, the
-Moment-Invariant Radial–Angular Potential, from the model file that mirap writes
-(its first line is <code>mirap 4</code>, <code>mirap 5</code> for a <a href="#magnetic-models">magnetic model</a> or
-<code>mirap 6</code> for a <a href="#mirap-x">MIRAP-X model</a>), and
-computes every property, on the processor or on the GPU. The universal models of mirap
-for 89 elements, in five sizes, are in the releases of
-<a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>; mirap's <a href="https://mushroomfire.github.io/mirap/latest/models/">Pretrained
-models</a> says which one to take. A
-model of your own comes from <a href="../../../mlip/training/"><code>train_mirap</code></a>, or from <code>mirap train</code>
-(see <a href="https://mushroomfire.github.io/mirap/">mirap's documentation</a>).</p>
+<p><code>MIRAP(path)</code> 读取 <a href="https://github.com/mushroomfire/mirap">mirap</a> 的模型，即 Moment-Invariant Radial–Angular Potential（矩不变量径向–角度势），读取的是 mirap 写出的模型文件（首行为 <code>mirap 4</code>，<a href="#magnetic-models">磁性模型</a>为 <code>mirap 5</code>，<a href="#mirap-x">MIRAP-X 模型</a>为 <code>mirap 6</code>），并在 CPU 或 GPU 上计算全部性质。mirap 面向 89 种元素的通用模型有五种大小，发布在 <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a> 的 releases 中；应选哪一个见 mirap 的 <a href="https://mushroomfire.github.io/mirap/latest/models/">Pretrained models</a>。你自己的模型可由 <a href="../../../mlip/training/"><code>train_mirap</code></a> 或 <code>mirap train</code> 得到（见 <a href="https://mushroomfire.github.io/mirap/">mirap 的文档</a>）。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
@@ -2473,142 +2464,106 @@ model of your own comes from <a href="../../../mlip/training/"><code>train_mirap
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str or path-like</td>
-<td>the model file, plain or compressed as <code>.xz</code>, <code>.gz</code> or <code>.bz2</code></td>
+<td>str 或类路径对象</td>
+<td>模型文件，未压缩或以 <code>.xz</code>、<code>.gz</code> 或 <code>.bz2</code> 压缩</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
-<td><code>"cpu"</code>, or <code>"cuda"</code> to compute on the GPU: see <a href="../../gpu/">On the GPU</a></td>
+<td><code>"cpu"</code>，或用 <code>"cuda"</code> 在 GPU 上计算：见<a href="../../gpu/">在 GPU 上</a></td>
 </tr>
 <tr>
 <td><code>precision</code></td>
-<td>str or <code>None</code></td>
-<td>on the GPU <code>"mixed"</code> (by default) or <code>"double"</code>; the processor computes in double precision only</td>
+<td>str 或 <code>None</code></td>
+<td>在 GPU 上为 <code>"mixed"</code>（默认）或 <code>"double"</code>；CPU 只以双精度计算</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>path</code></td>
 <td>str</td>
-<td>the model file</td>
+<td>模型文件</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str</td>
-<td>the elements of the model, in the order of the file</td>
+<td>str 元组</td>
+<td>模型的元素，按文件中的顺序</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>the largest cutoff of the model in Å</td>
+<td>模型最大的截断半径，单位 Å</td>
 </tr>
 <tr>
 <td><code>magnetic</code></td>
 <td>bool</td>
-<td>whether the model takes the magnetic moments of the atoms</td>
+<td>模型是否接受原子的磁矩</td>
 </tr>
 <tr>
 <td><code>moment_range</code></td>
-<td>dict or <code>None</code></td>
-<td>of a magnetic model, the largest moment of each element in its training data in μ<sub>B</sub>; <code>None</code> where the file does not tell</td>
+<td>dict 或 <code>None</code></td>
+<td>磁性模型中每种元素在训练数据里的最大磁矩，单位 μ<sub>B</sub>；文件未说明时为 <code>None</code></td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Returns</th>
+<th>方法</th>
+<th>返回值</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>compute(system, properties, *, neighbors=None, progress=None, cancel=None)</code></td>
-<td>as every calculator, with the <code>progress=</code> and <code>cancel=</code> of <a href="../../../structures/parallelism/#progress-and-cancellation">Parallelism</a></td>
+<td>同所有计算器，并支持<a href="../../../structures/parallelism/#progress-and-cancellation">并行</a>中的 <code>progress=</code> 和 <code>cancel=</code></td>
 </tr>
 <tr>
 <td><code>descriptors(system, *, neighbors=None, progress=None, cancel=None)</code></td>
-<td>(N, D) descriptors of each atom, the input of the fitting net (mirap's <code>"fit"</code> level): the scaled invariants of each atom, then the features of each message layer; computed on the processor, also for a calculator on the GPU. <a href="../../../mlip/selection/">Choosing frames</a> and the other analyses of descriptors take them</td>
+<td>每个原子的 (N, D) 描述符，即拟合网络的输入（mirap 的 <code>"fit"</code> 层级）：每个原子经缩放的不变量，随后是每个消息层的特征；在 CPU 上计算，GPU 上的计算器也是如此。<a href="../../../mlip/selection/">挑选构型</a>和其他描述符分析使用它们</td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-model-of-a-system">The model of a system<a class="headerlink" href="#the-model-of-a-system" title="Permanent link">&para;</a></h2>
-<p>A system takes from a model of many elements the model of its own elements, as
-mirap's <code>pair_style mirap/kk</code> of LAMMPS does: the tables of the other elements
-are left out, which changes no result but the time and the memory. A model with
-composition experts mixes them by the fractions of the elements of the system, as
-mirap trained it: the same atoms in a box of another composition have other
-energies. <code>MIRAP</code> builds the model when the first system comes and builds it again
-only when a system has other elements or another composition; a molecular dynamics
-run keeps its model from start to end. On <a href="../../processes/">several processes</a>, with
-a GPU each or on the processor, each process computes the atoms of its brick and the
-ghosts around it with the model of all the atoms, its experts mixed for the
-composition of the whole box, and the run is that of one process, to the rounding of
-the forces. The ghosts reach twice the cutoff and the cutoffs of the message layers,
-or on GPUs, but for <a href="#mirap-x">MIRAP-X</a>, the cutoff alone:
-the box must be thicker than that, and the skin, along each vector it is cut along.</p>
-<p>The energies and forces are those of mirap in double precision, to rounding. In
-mixed precision on the GPU, the energies of the atoms are within 1e-5 eV and the
-forces within 1e-4 eV/Å of double precision. Both precisions give the same bits in
-every run of the same atoms.</p>
-<p>The virials of the atoms sum to the virial. With at most one message layer they are
-mirap's and give the heat flux, so that <a href="../../../properties/green-kubo/">Green–Kubo</a>
-and <a href="../../../properties/hnemd/">HNEMD</a> take the model; with more message layers they
-do not, and those two refuse it.</p>
-<h2 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h2>
-<p>The models without message layers, mirap's sizes S, M and L, also drive the
-<a href="../../swap-monte-carlo/#with-a-mirap-potential">Monte Carlo of swaps</a>:
-atoms of different elements trade places until the arrangement of an alloy is that of
-equilibrium.</p>
-<h2 id="magnetic-models">Magnetic models<a class="headerlink" href="#magnetic-models" title="Permanent link">&para;</a></h2>
-<p>A magnetic model of mirap takes the moments of the atoms too, the column <code>magmoms</code>,
-(N, 3) in Bohr magnetons, and also gives <code>mforces</code>, the field −∂E/∂<strong>m</strong> on each moment
-in eV/μ<sub>B</sub>:</p>
+<h2 id="the-model-of-a-system">体系的模型<a class="headerlink" href="#the-model-of-a-system" title="Permanent link">&para;</a></h2>
+<p>体系从多元素模型中取出自身元素的模型，与 mirap 的 LAMMPS <code>pair_style mirap/kk</code> 做法相同：去掉其他元素的表，这只改变耗时和内存，不改变任何结果。带成分专家的模型按体系中各元素的比例混合专家，与 mirap 训练时一致：同样的原子放在另一种成分的盒子中，能量会不同。<code>MIRAP</code> 在第一个体系到来时构建模型，只有当体系的元素或成分改变时才重新构建；一次分子动力学运行从头到尾使用同一模型。在<a href="../../processes/">多个进程</a>上（每个进程一块 GPU 或用 CPU），每个进程用全部原子的模型（专家按整个盒子的成分混合）计算自己区块中的原子和周围的幽灵原子，结果与单进程运行一致到力的舍入误差。幽灵原子取到“截断半径与各消息层截断半径之和”的两倍以内，在 GPU 上（<a href="#mirap-x">MIRAP-X</a> 除外）只取一个截断半径：沿被切分的每个矢量方向，盒子厚度必须大于该距离加 skin。</p>
+<p>能量和力与 mirap 双精度结果一致到舍入误差。在 GPU 混合精度下，原子能量与双精度相差在 1e-5 eV 以内，力在 1e-4 eV/Å 以内。两种精度下，对同样原子的每次运行都给出逐位相同的结果。</p>
+<p>原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 <a href="../../../properties/green-kubo/">Green–Kubo</a> 和 <a href="../../../properties/hnemd/">HNEMD</a> 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。</p>
+<h2 id="monte-carlo-of-swaps">原子交换蒙特卡洛<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h2>
+<p>没有消息层的模型（mirap 的 S、M 和 L 大小）还能驱动<a href="../../swap-monte-carlo/#with-a-mirap-potential">原子交换蒙特卡洛</a>：不同元素的原子交换位置，直到合金的排布达到平衡分布。</p>
+<h2 id="magnetic-models">磁性模型<a class="headerlink" href="#magnetic-models" title="Permanent link">&para;</a></h2>
+<p>mirap 的磁性模型还接受原子的磁矩，即 <code>magmoms</code> 列，(N, 3)，单位为 Bohr 磁子，并给出 <code>mforces</code>，即作用在每个磁矩上的场 −∂E/∂<strong>m</strong>，单位 eV/μ<sub>B</sub>：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"iron.txt"</span><span class="p">)</span>  <span class="c1"># of `mirap export` from a magnetic model</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"iron.txt"</span><span class="p">)</span>  <span class="c1"># 由磁性模型经 `mirap export` 得到</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.8665</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">iron</span> <span class="o">=</span> <span class="n">iron</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">magmoms</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">],</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">iron</span><span class="p">),</span> <span class="mi">1</span><span class="p">)))</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">iron</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"mforces"</span><span class="p">))</span>
 </code></pre></div>
-<p>The moments enter whole, with their directions and their sizes, which need not be those
-of the ground state. The energy stays the same when all the moments turn together, the
-lattice as it is, and when all of them change sign: the model has no spin-orbit coupling.</p>
-<p>A moment larger than the <code>moment_range</code> of its element is not refused, though the model
-has not learned it: compare the two, above all in a run where the sizes of the moments
-are free. On the atoms of an element whose range is 0 <code>mforces</code> is a number that no
-training data stands behind; the dynamics leaves atoms without a moment as they are.</p>
-<p>In <a href="../../spin-lattice/">spin-lattice dynamics</a> the moments of the atoms move in the field
-of the model, on the processor or, with <code>device="cuda"</code>, all of it on the GPU. Magnetic
-models run in one process. On the GPU the moments enter with at most 12 vector, 4 tensor,
-6 angular and 8 geometric channels, to degree 3; mirap's own sizes, 8, 2, 4 and 4 to
-degree 2, for which the kernels are made, run fastest.</p>
+<p>磁矩以完整形式输入，包括方向和大小，它们不必是基态的值。当全部磁矩一起转动（晶格不动）时，以及全部磁矩变号时，能量不变：模型没有自旋轨道耦合。</p>
+<p>超过该元素 <code>moment_range</code> 的磁矩不会被拒绝，但模型并未学过它：请比较两者，尤其是在磁矩大小自由变化的运行中。对范围为 0 的元素的原子，<code>mforces</code> 是没有任何训练数据支撑的数值；动力学中无磁矩的原子保持原状。</p>
+<p>在<a href="../../spin-lattice/">自旋-晶格动力学</a>中，原子磁矩在模型给出的场中运动，在 CPU 上进行，或用 <code>device="cuda"</code> 全部在 GPU 上进行。磁性模型在单个进程中运行。在 GPU 上，磁矩输入最多 12 个矢量、4 个张量、6 个角度和 8 个几何通道，阶数至多 3；mirap 自身的大小（8、2、4 和 4，阶数至多 2）是内核针对设计的，运行最快。</p>
 <h2 id="mirap-x">MIRAP-X<a class="headerlink" href="#mirap-x" title="Permanent link">&para;</a></h2>
-<p>MIRAP-X adds equivariant message layers to the descriptor of MIRAP: more accurate, and
-much slower. Its models run on the GPU alone, from the model file that <code>mirap export</code>
-writes (<code>mirap export model.pt mirap-x.txt</code>, with a mirap newer than 1.1.0), with the same
-calls:</p>
+<p>MIRAP-X 在 MIRAP 描述符上加入等变消息层：更准确，但慢得多。它的模型只能在 GPU 上运行，使用 <code>mirap export</code> 写出的模型文件（<code>mirap export model.pt mirap-x.txt</code>，需要比 1.1.0 新的 mirap），调用方式相同：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
@@ -2620,62 +2575,44 @@ calls:</p>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
 </code></pre></div>
-<p>Energies, forces and virials are those of mirap in double precision, to rounding. The
-kernels are made for the size of the released models, 64 channels to degree and order 4
-with 4 heads; another size raises <code>InvalidParameter</code>. In place of a trade of memory for
-time that you would have to choose, the kernels keep as many of their intermediate values as the
-free memory of the GPU holds and compute the others again: a system that fills the GPU
-runs at about three quarters of the speed of a small one, and gives the same results, to
-rounding. Two runs of the same atoms agree to rounding too, not to the last bit.</p>
-<p>The matrix products, two thirds of the time, run by cuBLAS where the process, the library path (the
-CUDA toolkit) or the package <code>nvidia-cublas-cu12</code> gives it, and else by MDAPY's own
-kernels, slower by a fifth. Variables of the environment, read when a model is
-built:</p>
+<p>能量、力和维里与 mirap 双精度结果一致到舍入误差。内核针对已发布模型的大小设计：64 个通道、阶数和级数到 4、4 个头；其他大小抛出 <code>InvalidParameter</code>。无需你在内存和时间之间做取舍：内核按 GPU 空闲显存保留尽可能多的中间值，其余重新计算：占满 GPU 的体系以小体系约四分之三的速度运行，结果一致到舍入误差。对同样原子的两次运行也只一致到舍入误差，而非逐位相同。</p>
+<p>矩阵乘法占三分之二的时间，当进程本身、库路径（CUDA 工具包）或 <code>nvidia-cublas-cu12</code> 包提供 cuBLAS 时由它执行，否则由 MDAPY 自己的内核执行，慢五分之一。以下环境变量在构建模型时读取：</p>
 <table>
 <thead>
 <tr>
-<th>Variable</th>
-<th>Default</th>
-<th>Meaning</th>
+<th>变量</th>
+<th>默认值</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>MDAPY_MIRAP_KEEP</code></td>
 <td><code>1</code></td>
-<td>the share of the intermediate values to keep, 0 to 1, as far as the free memory allows; <code>0</code> takes the least memory, for a GPU that other programs share</td>
+<td>在空闲显存允许的范围内保留中间值的比例，0 到 1；<code>0</code> 占用显存最少，用于与其他程序共享的 GPU</td>
 </tr>
 <tr>
 <td><code>MDAPY_MIRAP_BLAS</code></td>
 <td><code>1</code></td>
-<td><code>0</code>: MDAPY's own matrix products</td>
+<td><code>0</code>：使用 MDAPY 自己的矩阵乘法</td>
 </tr>
 <tr>
 <td><code>MDAPY_MIRAP_TF32</code></td>
 <td><code>0</code></td>
-<td><code>1</code>: in mixed precision, the products of cuBLAS in the TF32 format of the Ampere GPUs and later, 10 bits of mantissa: faster, less exact</td>
+<td><code>1</code>：混合精度下，cuBLAS 的乘法使用 Ampere 及以后 GPU 的 TF32 格式（10 位尾数）：更快，精度更低</td>
 </tr>
 </tbody>
 </table>
-<p>The virials of the atoms add up to the virial only, so that Green–Kubo and HNEMD refuse the
-model; the Monte Carlo of swaps and <code>descriptors</code> do not take it either.</p>
-<p>The kernels are made for one GPU. A run on <a href="../../processes/">several processes</a> is that of
-one, but each GPU computes all the layers of its ghosts too, which for the released models
-(cutoffs of 6 Å and, in 4 layers, 5 Å) reach 52 Å to each side: it is faster than one GPU, or
-holds more atoms, only where the bricks are much thicker than that.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>A magnetic model without the column <code>magmoms</code> raises <code>MissingProperty</code>; moments that are
-not finite vectors, and a moment on an element that never had one in the training data
-(0 in <code>moment_range</code>), raise <code>InvalidParameter</code>.</p>
-<p>The atoms need an <code>element</code> column. Elements the model does not have raise
-<code>InvalidParameter</code>. A malformed file, or one that does not decompress, raises
-<a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>; a
-missing one, <code>FileNotFoundError</code>. On the GPU an <a href="../overlay/"><code>Overlay</code></a> does not add
-MIRAP.</p>
+<p>原子维里只是加起来等于总维里，因此 Green–Kubo 和 HNEMD 拒绝该模型；原子交换蒙特卡洛和 <code>descriptors</code> 也不接受它。</p>
+<p>内核是为单块 GPU 设计的。在<a href="../../processes/">多个进程</a>上运行的结果与单进程相同，但每块 GPU 还要计算其幽灵原子的全部消息层，对已发布的模型（截断半径 6 Å，外加 4 层 5 Å）幽灵原子向每侧延伸到 52 Å：只有当区块远厚于此时，它才比单块 GPU 快或能容纳更多原子。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>磁性模型缺少 <code>magmoms</code> 列时抛出 <code>MissingProperty</code>；磁矩不是有限矢量，或在训练数据中从未带磁矩的元素（<code>moment_range</code> 中为 0）上给出磁矩时，抛出 <code>InvalidParameter</code>。</p>
+<p>原子需要有 <code>element</code> 列。模型中没有的元素抛出 <code>InvalidParameter</code>。格式错误或无法解压的文件抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>；文件不存在抛出 <code>FileNotFoundError</code>。在 GPU 上，<a href="../overlay/"><code>Overlay</code></a> 不能叠加 MIRAP。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#wu2026mirap">Wu et al. (2026)</a>, and the paper of the model.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#wu2026mirap">Wu et al. (2026)</a>，以及所用模型的论文。</p>
 </div>
+<!-- translated from bc9063e1e6c2 -->
 
 
 

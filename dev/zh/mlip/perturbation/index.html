@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#perturbed-structures" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1265,7 +1265,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1276,7 +1276,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1287,7 +1287,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1880,7 +1880,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1891,7 +1891,7 @@
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Results
+        结果
       
     </span>
   </a>
@@ -1902,7 +1902,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1929,10 +1929,8 @@
   
 
 
-<h1 id="perturbed-structures">Perturbed structures<a class="headerlink" href="#perturbed-structures" title="Permanent link">&para;</a></h1>
-<p><code>perturb</code> makes copies of a system with its atoms displaced and its box
-strained at random: the first frames of a training set, to be computed by
-DFT, around a crystal or any other structure.</p>
+<h1 id="_1">扰动结构<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>perturb</code> 生成体系的副本，并随机地位移原子、对盒子施加应变：这是训练集的第一批构型，围绕一个晶体或任何其他结构，待用 DFT 计算。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">perturb</span>
@@ -1941,10 +1939,10 @@ DFT, around a crystal or any other structure.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">copies</span> <span class="o">=</span> <span class="n">perturb</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">strain</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">write</span><span class="p">(</span><span class="s2">"perturbed.xyz"</span><span class="p">,</span> <span class="n">copies</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># displacements of exactly 0.05 Å, without strain</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># 位移恰好为 0.05 Å，不施加应变</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">small</span> <span class="o">=</span> <span class="n">perturb</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">strain</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"const"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
-<p>The lengths of the displacements of the three styles, without strain:</p>
+<p>三种方式在不施加应变时的位移长度：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -1960,19 +1958,17 @@ DFT, around a crystal or any other structure.</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/perturbation"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="Displacements of the three styles" src="../../../mlip/images/perturbation.png" /></p>
-<p><em><code>displacement=0.1</code>: Gaussian displacements of root mean square length
-0.1 Å, with a tail beyond it; uniform ones in a ball of radius 0.1 Å, most
-near its surface; and all exactly 0.1 Å long.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><img alt="三种方式的位移" src="../../../mlip/images/perturbation.png" /></p>
+<p><em><code>displacement=0.1</code>：均方根长度为 0.1 Å 的高斯位移，有超出该值的拖尾；在半径 0.1 Å 的球内均匀分布的位移，大多靠近球面；以及长度全部恰好为 0.1 Å 的位移。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -1981,55 +1977,50 @@ near its surface; and all exactly 0.1 Å long.</em></p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the structure perturbed</td>
+<td>被扰动的结构</td>
 </tr>
 <tr>
 <td><code>count</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>number of copies</td>
+<td>副本数</td>
 </tr>
 <tr>
 <td><code>displacement</code></td>
 <td>float64</td>
 <td>0.05</td>
 <td>Å</td>
-<td>size of the displacement of each atom</td>
+<td>每个原子位移的大小</td>
 </tr>
 <tr>
 <td><code>strain</code></td>
 <td>float64</td>
 <td>0.03</td>
 <td></td>
-<td>largest component of the strain of the box</td>
+<td>盒子应变的最大分量</td>
 </tr>
 <tr>
 <td><code>style</code></td>
 <td>str</td>
 <td><code>"normal"</code></td>
 <td></td>
-<td><code>"normal"</code>: Gaussian, <code>displacement</code> the root mean square length; <code>"uniform"</code>: uniform in a ball of radius <code>displacement</code>; <code>"const"</code>: exactly <code>displacement</code> long, in a random direction</td>
+<td><code>"normal"</code>：高斯分布，<code>displacement</code> 为均方根长度；<code>"uniform"</code>：在半径为 <code>displacement</code> 的球内均匀分布；<code>"const"</code>：长度恰好为 <code>displacement</code>，方向随机</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
-<td>int64 or <code>numpy.random.Generator</code></td>
+<td>int64 或 <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>seed of the random numbers</td>
+<td>随机数种子</td>
 </tr>
 </tbody>
 </table>
-<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A list of <code>count</code> systems. Each box is deformed by
-<span class="arithmatex">\(\mathbf{F} = \mathbf{I} + (\mathbf{e} + \mathbf{e}^\mathsf{T})/2\)</span>, the
-components of <span class="arithmatex">\(\mathbf{e}\)</span> uniform in ±<code>strain</code>; the atoms move with the box
-and are then displaced. The copies keep every column and value of <code>info</code>
-except <code>forces</code>, <code>velocities</code>, <code>energy</code>, <code>virial</code> and <code>stress</code>, which belong
-to the system before the perturbation.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>perturb</code> raises <code>InvalidParameter</code> for a negative or non-integer count, a
-negative displacement or strain, and an unknown style.</p>
+<h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>包含 <code>count</code> 个体系的列表。每个盒子按 <span class="arithmatex">\(\mathbf{F} = \mathbf{I} + (\mathbf{e} + \mathbf{e}^\mathsf{T})/2\)</span> 变形，<span class="arithmatex">\(\mathbf{e}\)</span> 的各分量在 ±<code>strain</code> 内均匀分布；原子随盒子移动，然后再施加位移。副本保留 <code>info</code> 中的每一列和每个值，但 <code>forces</code>、<code>velocities</code>、<code>energy</code>、<code>virial</code> 和 <code>stress</code> 除外，它们属于扰动之前的体系。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当副本数为负数或非整数、位移或应变为负，或方式未知时，<code>perturb</code> 抛出 <code>InvalidParameter</code>。</p>
+<!-- translated from de126351cf7b -->
 
 
 

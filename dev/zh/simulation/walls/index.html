@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#walls" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1459,7 +1459,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1470,7 +1470,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -1481,7 +1481,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2328,7 +2328,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2339,7 +2339,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -2350,7 +2350,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2377,20 +2377,14 @@
   
 
 
-<h1 id="walls">Walls<a class="headerlink" href="#walls" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix wall/reflect</code>, and <code>fix wall/piston</code> for a wall moving up from below along z</p>
+<h1 id="_1">壁面<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a>，即 <code>fix wall/reflect</code>，以及沿 z 从下方向上运动的壁面用 <code>fix wall/piston</code></p>
 <div class="admonition tip">
-<p class="admonition-title">With a LAMMPS potential</p>
-<p>LAMMPS's walls need a box whose first vector is along x and
-second in the xy plane, and LAMMPS moves a wall only up from the low side of z. With a
-LAMMPS calculator, <code>MolecularDynamics(..., engine="mdapy")</code> runs any wall in MDAPY's
-dynamics, LAMMPS computing the forces. See <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">A LAMMPS potential in MDAPY's dynamics</a>.</p>
+<p class="admonition-title">使用 LAMMPS 势函数时</p>
+<p>LAMMPS 的壁面要求盒子第一个矢量沿 x、第二个在 xy 平面内，且 LAMMPS 只能让壁面从 z 的低侧向上运动。使用 LAMMPS 计算器时，<code>MolecularDynamics(..., engine="mdapy")</code> 在 MDAPY 动力学中运行任意壁面，力由 LAMMPS 计算。见 <a href="../in-lammps/#a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数</a>。</p>
 </div>
-<p><code>Wall</code>, a <a href="../controls/">control</a> of a run of <a href="../running/">molecular dynamics</a>, is a
-flat wall across an axis that reflects the atoms that reach it. A still wall is a
-momentum mirror that a moving crystal hits; a moving wall is a piston that drives a
-shock wave into the crystal before it.</p>
-<p>Copper at 300 K, open along z, pushed from below by a piston at 1 km/s for 3 ps:</p>
+<p><code>Wall</code> 是<a href="../running/">分子动力学</a>运行的一个<a href="../controls/">控制项</a>，是垂直于某轴的平面壁，反射到达它的原子。静止的壁面是运动晶体撞击的动量镜面；运动的壁面是活塞，向它前方的晶体驱动冲击波。</p>
+<p>沿 z 开放的 300 K 铜，被下方以 1 km/s 运动的活塞推动 3 ps：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
@@ -2401,19 +2395,19 @@ shock wave into the crystal before it.</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Wall</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span>  <span class="c1"># 8640 atoms</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span>  <span class="c1"># 8640 个原子</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">barostat</span><span class="o">=</span><span class="s2">"aniso"</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">warm</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># open along z: free surfaces at the bottom and the top</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># 沿 z 开放：顶部和底部为自由表面</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mdapy</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">warm</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="n">warm</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">origin</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">warm</span> <span class="o">=</span> <span class="n">warm</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">box</span><span class="p">)</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">bottom</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">warm</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">piston</span> <span class="o">=</span> <span class="n">Wall</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="n">bottom</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">velocity</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># 1 km/s up z</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">piston</span> <span class="o">=</span> <span class="n">Wall</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="n">bottom</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">velocity</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># 沿 z 向上 1 km/s</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"velocities.z"</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="s2">"z"</span><span class="p">)</span>  <span class="c1"># slabs of 1.8 Å</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">SpatialBinning</span><span class="p">(</span><span class="s2">"velocities.z"</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="s2">"z"</span><span class="p">)</span>  <span class="c1"># 厚 1.8 Å 的薄层</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">times</span><span class="p">,</span> <span class="n">profiles</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">warm</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">3000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">piston</span><span class="p">):</span>
@@ -2421,7 +2415,7 @@ shock wave into the crystal before it.</p>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="n">profiles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">centers</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">warm</span><span class="p">)</span><span class="o">.</span><span class="n">centers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 </code></pre></div>
-<p>The front of the shock is the highest slab that moves faster than half the piston:</p>
+<p>冲击波前沿是运动速度超过活塞一半的最高薄层：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">times</span><span class="p">,</span> <span class="n">profiles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">times</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">profiles</span><span class="p">)</span>
@@ -2445,22 +2439,18 @@ shock wave into the crystal before it.</p>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/walls"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The velocity of copper along z behind a piston at 1, 2 and 3 ps, and the position of the shock front over time" src="../../../simulation/images/walls.png" /></p>
-<p><em>a: The mean velocity along z of the atoms in each slab. Behind the front the copper
-moves with the piston at 10 Å/ps; ahead of it the copper is at rest. Below the piston
-the slabs are empty. b: The piston reaches the crystal after 0.1 ps; from 0.5 ps the
-front moves at a constant 51.8 Å/ps, 5.18 km/s, five times as fast as the piston.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>Wall(axis="z", *, side="low", position=None, velocity=0.0)</code>, given to <code>run</code> or
-<code>iterate</code> by <code>controls</code>.</p>
+<p><img alt="活塞后铜在 1、2、3 ps 时沿 z 的速度，以及冲击波前沿位置随时间的变化" src="../../../simulation/images/walls.png" /></p>
+<p><em>a：每个薄层中原子沿 z 的平均速度。前沿之后铜随活塞以 10 Å/ps 运动；前沿之前铜静止。活塞下方的薄层是空的。b：活塞在 0.1 ps 后到达晶体；从 0.5 ps 起前沿以恒定的 51.8 Å/ps（5.18 km/s）运动，是活塞速度的五倍。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>Wall(axis="z", *, side="low", position=None, velocity=0.0)</code>，通过 <code>controls</code> 传给 <code>run</code> 或 <code>iterate</code>。</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2469,67 +2459,43 @@ front moves at a constant 51.8 Å/ps, 5.18 km/s, five times as fast as the pisto
 <td>str</td>
 <td><code>"z"</code></td>
 <td></td>
-<td><code>"x"</code>, <code>"y"</code> or <code>"z"</code>, the axis of the system the wall is across</td>
+<td><code>"x"</code>、<code>"y"</code> 或 <code>"z"</code>，壁面所垂直的体系轴</td>
 </tr>
 <tr>
 <td><code>side</code></td>
 <td>str</td>
 <td><code>"low"</code></td>
 <td></td>
-<td><code>"low"</code> keeps the atoms above the wall, <code>"high"</code> below it</td>
+<td><code>"low"</code> 使原子留在壁面上方，<code>"high"</code> 使其留在下方</td>
 </tr>
 <tr>
 <td><code>position</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>the coordinate of the wall along the axis at the start of the run; <code>None</code>, the face of the box on that side</td>
+<td>运行开始时壁面沿该轴的坐标；<code>None</code> 为该侧的盒子面</td>
 </tr>
 <tr>
 <td><code>velocity</code></td>
 <td>float64</td>
 <td>0.0</td>
 <td>Å/ps</td>
-<td>the velocity of the wall along the axis, positive up the axis; 0, a still wall</td>
+<td>壁面沿该轴的速度，沿轴正向为正；0 为静止壁面</td>
 </tr>
 </tbody>
 </table>
-<h2 id="how-it-acts">How it acts<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
+<h2 id="how-it-acts">如何起作用<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
 <ul>
-<li>In each step, after the atoms move and before their forces are computed, an atom
-  that has passed a wall is put back by as far as it passed, and its velocity across
-  the wall becomes <span class="arithmatex">\(2u - v\)</span>, where <span class="arithmatex">\(u\)</span> is the velocity of the wall and <span class="arithmatex">\(v\)</span> that of
-  the atom. Its velocity along the wall does not change. A still wall turns the
-  velocity across it.</li>
-<li>A moving wall starts at its position at the start of the run and moves at its
-  velocity. Each run starts again from <code>position</code>, or from the face of the box, so a
-  piston that goes on in another run needs the position it reached.</li>
-<li>A wall acts on every atom. A run takes at most one wall on each side of an axis,
-  for instance a floor and a ceiling across z.</li>
-<li>The periodic vectors of the box must be normal to the axis. Atoms leave the box
-  across an open face as they would without the wall, as when a shock reaches a free
-  surface and the crystal releases or spalls, and the box grows to hold them, as
-  along any vector that is not periodic (<a href="../running/#parameters">Running</a>). For
-  profiles on the same bins in every frame, give
-  <a href="../../analysis/spatial-binning/#fixed-bins"><code>SpatialBinning</code></a> <code>bounds</code> that reach
-  beyond the atoms.</li>
-<li>A crystal given a velocity <span class="arithmatex">\(-u\)</span> towards a still wall is the same as a crystal at
-  rest hit by a piston at <span class="arithmatex">\(u\)</span>, seen from the piston. This is the momentum mirror.</li>
-<li>In LAMMPS a still wall is <code>fix wall/reflect</code> and a moving one <code>fix wall/piston</code>,
-  both with <code>units box</code>. LAMMPS moves a wall only on the low side of z and up z, and
-  during the run it shrink-wraps the low side of z, as <code>fix wall/piston</code> needs. The
-  runs are those of MDAPY, step by step. On the <a href="../gpu/">GPU</a> the walls act on the
-  device as on the processor.</li>
+<li>每一步中，在原子移动之后、计算力之前，越过壁面的原子按越过的距离放回，其垂直于壁面的速度变为 <span class="arithmatex">\(2u - v\)</span>，<span class="arithmatex">\(u\)</span> 是壁面速度，<span class="arithmatex">\(v\)</span> 是原子速度。平行于壁面的速度不变。静止壁面把垂直速度反向。</li>
+<li>运动壁面在运行开始时位于其位置，并以其速度运动。每次运行重新从 <code>position</code> 或盒子面开始，因此在另一次运行中继续运动的活塞需要给出它到达的位置。</li>
+<li>壁面作用于每个原子。一次运行在某轴的每一侧至多一个壁面，例如垂直于 z 的地板和天花板。</li>
+<li>盒子的周期矢量必须垂直于该轴。原子像没有壁面时一样从开放面离开盒子，例如冲击波到达自由表面时晶体卸载或层裂，盒子随之增大以容纳它们，如同任何非周期矢量方向（<a href="../running/#parameters">运行</a>）。要让各帧的分布使用相同的分箱，请给 <a href="../../analysis/spatial-binning/#fixed-bins"><code>SpatialBinning</code></a> 超出原子范围的 <code>bounds</code>。</li>
+<li>给晶体以朝向静止壁面的速度 <span class="arithmatex">\(-u\)</span>，与静止晶体被速度为 <span class="arithmatex">\(u\)</span> 的活塞撞击相同（从活塞参考系看）。这就是动量镜面。</li>
+<li>在 LAMMPS 中静止壁面是 <code>fix wall/reflect</code>，运动壁面是 <code>fix wall/piston</code>，都带 <code>units box</code>。LAMMPS 只让 z 低侧的壁面沿 z 向上运动，并且运行中对 z 低侧做收缩包裹，因为 <code>fix wall/piston</code> 需要这样。运行与 MDAPY 逐步一致。在 <a href="../gpu/">GPU</a> 上壁面像 CPU 上一样在设备上起作用。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>Wall</code> raises <code>InvalidParameter</code> for an <code>axis</code> other than <code>"x"</code>, <code>"y"</code> or <code>"z"</code>, a
-<code>side</code> other than <code>"low"</code> or <code>"high"</code>, and a <code>position</code> or <code>velocity</code> that is not a
-finite number. <code>run</code> and <code>iterate</code> raise it for two walls on the same side of an
-axis, a box with a periodic vector that is not normal to the axis of a wall, a wall
-with a <a href="../deformation/"><code>Deform</code></a>, and a moving wall with an
-<a href="../adaptive-timestep/"><code>AdaptiveTimestep</code></a>. In LAMMPS they raise it for a box whose
-first vector is not along x or whose second is not in the xy plane, and for a moving
-wall other than one on the low side of z moving up z.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>axis</code> 不是 <code>"x"</code>、<code>"y"</code> 或 <code>"z"</code>，<code>side</code> 不是 <code>"low"</code> 或 <code>"high"</code>，或 <code>position</code>、<code>velocity</code> 不是有限数时，<code>Wall</code> 抛出 <code>InvalidParameter</code>。同一轴同一侧有两个壁面、盒子有不垂直于壁面轴的周期矢量、壁面与 <a href="../deformation/"><code>Deform</code></a> 并用、运动壁面与 <a href="../adaptive-timestep/"><code>AdaptiveTimestep</code></a> 并用时，<code>run</code> 和 <code>iterate</code> 抛出该异常。在 LAMMPS 中，当盒子第一个矢量不沿 x 或第二个不在 xy 平面内，以及运动壁面不是 z 低侧沿 z 向上运动的那种时，它们抛出该异常。</p>
+<!-- translated from 98d55f76ecbf -->
 
 
 

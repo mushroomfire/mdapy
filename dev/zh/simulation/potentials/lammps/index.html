@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#the-lammps-calculator" class="md-skip">
+        <a href="#lammps" class="md-skip">
           跳转至
         </a>
       
@@ -2294,7 +2294,7 @@
   
 
 
-<h1 id="the-lammps-calculator">The LAMMPS calculator<a class="headerlink" href="#the-lammps-calculator" title="Permanent link">&para;</a></h1>
+<h1 id="lammps">LAMMPS 计算器<a class="headerlink" href="#lammps" title="Permanent link">&para;</a></h1>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAMMPS</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2305,26 +2305,19 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">calculator</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">calculator</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </code></pre></div>
-<p><code>LAMMPS(pair, elements, *, commands="", cmdargs=(), cutoff=None, comm=None)</code> makes any
-interaction that LAMMPS computes a calculator, through the LAMMPS Python
-module, installed as the
-<a href="https://docs.lammps.org/Python_install.html">LAMMPS documentation</a>
-describes.</p>
+<p><code>LAMMPS(pair, elements, *, commands="", cmdargs=(), cutoff=None, comm=None)</code> 通过 LAMMPS 的 Python 模块（按 <a href="https://docs.lammps.org/Python_install.html">LAMMPS 文档</a>所述安装），使 LAMMPS 能计算的任何相互作用成为一个计算器。</p>
 <div class="admonition warning">
-<p class="admonition-title">Metal units only</p>
-<p>LAMMPS runs in metal units, those of MDAPY: Å, eV, ps and amu. The
-commands in <code>pair</code> must define the interaction for metal units;
-potentials written for other units, such as real or si, give wrong
-results.</p>
+<p class="admonition-title">仅限 metal 单位</p>
+<p>LAMMPS 以 metal 单位运行，与 MDAPY 的单位相同：Å、eV、ps 和 amu。<code>pair</code> 中的命令必须按 metal 单位定义相互作用；按其他单位（例如 real 或 si）编写的势函数会给出错误结果。</p>
 </div>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2333,91 +2326,82 @@ results.</p>
 <td>str</td>
 <td></td>
 <td></td>
-<td>the LAMMPS commands of the interaction, such as <code>pair_style</code> and <code>pair_coeff</code>, for metal units</td>
+<td>定义相互作用的 LAMMPS 命令，例如 <code>pair_style</code> 和 <code>pair_coeff</code>，按 metal 单位</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>sequence of str</td>
+<td>str 序列</td>
 <td></td>
 <td></td>
-<td>the element of each LAMMPS atom type, from type 1</td>
+<td>每个 LAMMPS 原子类型对应的元素，从类型 1 起</td>
 </tr>
 <tr>
 <td><code>commands</code></td>
 <td>str</td>
 <td><code>""</code></td>
 <td></td>
-<td>LAMMPS commands run before <code>pair</code>, such as <code>newton on</code></td>
+<td>在 <code>pair</code> 之前运行的 LAMMPS 命令，例如 <code>newton on</code></td>
 </tr>
 <tr>
 <td><code>cmdargs</code></td>
-<td>sequence of str</td>
+<td>str 序列</td>
 <td><code>()</code></td>
 <td></td>
-<td>command-line arguments of LAMMPS, such as <code>["-k", "on", "t", "4", "-sf", "kk"]</code> for Kokkos with four threads</td>
+<td>LAMMPS 的命令行参数，例如 <code>["-k", "on", "t", "4", "-sf", "kk"]</code> 表示 4 线程的 Kokkos</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>the largest cutoff of the interaction; asked from LAMMPS when not given, which LAMMPS older than 30 Sep 2026 cannot tell</td>
+<td>相互作用的最大截断半径；不给出时向 LAMMPS 查询，早于 30 Sep 2026 的 LAMMPS 无法给出</td>
 </tr>
 <tr>
 <td><code>comm</code></td>
-<td>mpi4py communicator</td>
+<td>mpi4py 通信器</td>
 <td><code>None</code></td>
 <td></td>
-<td>the processes LAMMPS computes on, such as <code>MPI.COMM_SELF</code> for a LAMMPS of its own on each process; by default those of <code>MPI.COMM_WORLD</code>: see <a href="../../processes/#a-simulation-on-each-process">On many processes</a></td>
+<td>LAMMPS 在哪些进程上计算，例如 <code>MPI.COMM_SELF</code> 表示每个进程有自己的 LAMMPS；默认为 <code>MPI.COMM_WORLD</code> 的进程：见<a href="../../processes/#a-simulation-on-each-process">在多个进程上</a></td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute or method</th>
-<th>Meaning</th>
+<th>属性或方法</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>elements</code></td>
-<td>the element of each atom type</td>
+<td>每个原子类型的元素</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
-<td>the largest cutoff of the interaction in Å</td>
+<td>相互作用的最大截断半径，单位 Å</td>
 </tr>
 <tr>
 <td><code>comm</code></td>
-<td>the processes LAMMPS computes on, or <code>None</code></td>
+<td>LAMMPS 所用的进程，或 <code>None</code></td>
 </tr>
 <tr>
 <td><code>compute(system, properties, *, neighbors=None)</code></td>
-<td>every property; LAMMPS searches its own neighbors, so <code>neighbors</code> is not used</td>
+<td>全部性质；LAMMPS 自己搜索近邻，因此不使用 <code>neighbors</code></td>
 </tr>
 <tr>
 <td><code>close()</code></td>
-<td>closes the LAMMPS instance; the next computation starts a new one</td>
+<td>关闭 LAMMPS 实例；下次计算会启动一个新实例</td>
 </tr>
 </tbody>
 </table>
-<p>The calculator keeps one LAMMPS instance while the atoms and their elements
-stay the same, as during <a href="../../minimize/"><code>minimize</code></a>, also when the box changes but not its
-periodic directions; it starts a new one for other atoms, elements or
-periodic directions. Any box works: LAMMPS receives it rotated to its restricted
-triclinic form, and forces and virials are rotated back. Along non-periodic
-directions LAMMPS has fixed boundaries around the atoms. With Kokkos, LAMMPS
-is shut down when Python exits.</p>
-<p>The constructor raises <code>InvalidParameter</code> when LAMMPS rejects the commands,
-with the message of LAMMPS, cannot tell the cutoff that is not given, or cannot run
-on the processes of <code>comm</code>, as a LAMMPS without MPI on more than one, and
-<code>ImportError</code> without the LAMMPS Python module; <code>compute</code> raises
-<code>InvalidParameter</code> for atoms of an element that no atom type has.</p>
+<p>当原子及其元素保持不变时（例如 <a href="../../minimize/"><code>minimize</code></a> 过程中），计算器保持同一个 LAMMPS 实例，即使盒子改变（但周期方向不变）也是如此；原子、元素或周期方向改变时则启动新实例。任何盒子都可以：LAMMPS 收到的是旋转成其受限三斜形式的盒子，力和维里再旋转回来。沿非周期方向，LAMMPS 采用包围原子的固定边界。使用 Kokkos 时，LAMMPS 在 Python 退出时关闭。</p>
+<p>当 LAMMPS 拒绝命令（附 LAMMPS 的错误信息）、无法给出未提供的截断半径，或无法在 <code>comm</code> 的进程上运行（例如不带 MPI 的 LAMMPS 用于多于一个进程）时，构造函数抛出 <code>InvalidParameter</code>；没有 LAMMPS Python 模块时抛出 <code>ImportError</code>。当原子的元素不对应任何原子类型时，<code>compute</code> 抛出 <code>InvalidParameter</code>。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../../reference/references/#thompson2022">Thompson et al. (2022)</a>, and the paper of the potential.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../../reference/references/#thompson2022">Thompson et al. (2022)</a>，以及所用势函数的论文。</p>
 </div>
+<!-- translated from 922be7f994b2 -->
 
 
 

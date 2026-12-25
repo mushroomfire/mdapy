@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#overlaid-potentials" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1191,7 +1191,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1202,7 +1202,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        工作方式
       
     </span>
   </a>
@@ -1213,7 +1213,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1224,7 +1224,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2423,7 +2423,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2434,7 +2434,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        工作方式
       
     </span>
   </a>
@@ -2445,7 +2445,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2456,7 +2456,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        另见
       
     </span>
   </a>
@@ -2483,14 +2483,10 @@
   
 
 
-<h1 id="overlaid-potentials">Overlaid potentials<a class="headerlink" href="#overlaid-potentials" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, on many processes · the <a href="../../gpu/">GPU</a> · LAMMPS has it as <code>pair_style hybrid/overlay</code></p>
-<p><code>Overlay(calculators)</code> adds calculators together: its energy, forces and virials are
-the sums of theirs, as LAMMPS's <code>pair_style hybrid/overlay</code>. Its usual use is a
-<a href="../pair-potentials/#the-zbl-repulsion">ZBL</a> repulsion on a potential fitted to the
-solid, which gives the close collisions of a cascade of radiation damage.</p>
-<p>Two copper atoms brought together, with the EAM of Zhou et al. alone and with a ZBL
-switched off between 1 and 2 Å added:</p>
+<h1 id="_1">叠加势<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU、多个进程 · <a href="../../gpu/">GPU</a> · 在 LAMMPS 中对应 <code>pair_style hybrid/overlay</code></p>
+<p><code>Overlay(calculators)</code> 把计算器相加：其能量、力和维里是各计算器之和，同 LAMMPS 的 <code>pair_style hybrid/overlay</code>。常见用法是在对固体拟合的势函数上叠加 <a href="../pair-potentials/#the-zbl-repulsion">ZBL</a> 排斥，以处理辐照损伤级联中的近距离碰撞。</p>
+<p>把两个铜原子相互靠近，分别使用单独的 Zhou et al. EAM，以及再加上在 1 到 2 Å 之间关闭的 ZBL：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
@@ -2512,7 +2508,7 @@ switched off between 1 and 2 Å added:</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">energy</span> <span class="ow">in</span> <span class="n">energies</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">energy</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"symlog"</span><span class="p">,</span> <span class="n">linthresh</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># linear between -1 and 1 eV</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"symlog"</span><span class="p">,</span> <span class="n">linthresh</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># -1 到 1 eV 之间为线性</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">10000</span><span class="p">],</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>                  <span class="p">[</span><span class="s2">"−1"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"10"</span><span class="p">,</span> <span class="s2">"100"</span><span class="p">,</span> <span class="s2">"1000"</span><span class="p">,</span> <span class="s2">"10 000"</span><span class="p">])</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Distance (Å)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Energy (eV)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mf">3e4</span><span class="p">))</span>
@@ -2520,106 +2516,85 @@ switched off between 1 and 2 Å added:</p>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/overlay"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The energy of two copper atoms against their distance, of the EAM of Zhou et al. alone and with a ZBL repulsion added" src="../../../../simulation/potentials/images/overlay.png" /></p>
-<p><em>The energy of the pair, on a scale logarithmic above 1 eV and linear below. The EAM
-of Zhou et al. is fitted near the distances of the crystal: closer, its repulsion
-bends at 0.5 Å and reaches 0.64 keV at 0.2 Å. With the ZBL added the pair rises to
-15 keV there, the repulsion of two copper nuclei. In the gray band the ZBL is switched
-off, and from 2 Å on the two are the same.</em></p>
-<p>In a <a href="../../running/">molecular dynamics</a> of a cascade it is the potential,
-with an <a href="../../electronic-stopping/"><code>ElectronicStopping</code></a> among the
-controls:</p>
+<p><img alt="两个铜原子的能量随间距的变化，单独的 Zhou et al. EAM 与加上 ZBL 排斥" src="../../../../simulation/potentials/images/overlay.png" /></p>
+<p><em>原子对的能量，纵轴在 1 eV 以上为对数刻度、以下为线性刻度。Zhou et al. 的 EAM 是在晶体中的距离附近拟合的：距离更近时，其排斥在 0.5 Å 处弯折，在 0.2 Å 处达到 0.64 keV。加上 ZBL 后，原子对能量在该处升到 15 keV，即两个铜原子核的排斥。在灰色带内 ZBL 被逐渐关闭，从 2 Å 起两者相同。</em></p>
+<p>在级联的<a href="../../running/">分子动力学</a>中，它就是势函数，并在控制项中加入一个 <a href="../../electronic-stopping/"><code>ElectronicStopping</code></a>：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdaptiveTimestep</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># crystal: copper with a fast atom; stopping: an ElectronicStopping of copper</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># crystal: 带一个快原子的铜；stopping: 铜的 ElectronicStopping</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">overlay</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.0005</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">AdaptiveTimestep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">),</span> <span class="n">stopping</span><span class="p">])</span>
 </code></pre></div>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>calculators</code></td>
-<td>sequence of Calculator</td>
-<td>two or more calculators, all on the processor or all on the GPU</td>
+<td>Calculator 序列</td>
+<td>两个或更多计算器，全部在 CPU 上或全部在 GPU 上</td>
 </tr>
 </tbody>
 </table>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>calculators</code></td>
-<td>tuple of Calculator</td>
-<td>the calculators, in their order</td>
+<td>Calculator 元组</td>
+<td>各计算器，按给出顺序</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>the largest of their cutoffs, in Å</td>
+<td>它们的截断半径中最大者，单位 Å</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
-<td>tuple of str or <code>None</code></td>
-<td>the elements of all of them, in the order they first come; <code>None</code> when one takes any element</td>
+<td>str 元组或 <code>None</code></td>
+<td>各计算器元素的并集，按首次出现的顺序；当某个计算器接受任意元素时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>implemented</code></td>
-<td>frozenset of str</td>
-<td>the properties every one of them computes</td>
+<td>str 的 frozenset</td>
+<td>每个计算器都能计算的性质</td>
 </tr>
 <tr>
 <td><code>device</code></td>
 <td>str</td>
-<td>the device of the calculators</td>
+<td>计算器所在的设备</td>
 </tr>
 </tbody>
 </table>
-<h2 id="how-it-acts">How it acts<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
+<h2 id="how-it-acts">工作方式<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>compute</code> asks each calculator in turn for the same properties and adds what they
-  give: the energies, the forces and the virials, total and of each atom. A property
-  one of them leaves out, the sum leaves out.</li>
-<li>One neighbor list serves all, with the largest cutoff; MDAPY's potentials pass over
-  the pairs beyond their own cutoff, and other calculators get the pairs within
-  theirs.</li>
-<li>On the <a href="../../gpu/">GPU</a> the calculators must be MDAPY's potentials with
-  <code>device="cuda"</code> and the same elements in the same order: they compute in turn on
-  the device, with one neighbor list of the largest of their cutoffs; <a href="../d3/">D3</a>
-  finds its pairs itself and leaves the list to the others.</li>
-<li>On <a href="../../processes/">many processes</a>, MDAPY's potentials of the same
-  elements in the same order split as each of them splits, with ghosts within the
-  largest cutoff; others are computed whole on each process, its atoms and their
-  ghosts, with ghosts within twice the cutoff of a many-body potential.</li>
-<li>In <a href="../lammps/">LAMMPS</a> it is <code>pair_style hybrid/overlay</code>, which a <code>LAMMPS</code>
-  calculator gives; the energies, forces and virials of an <code>Overlay</code> of <code>EAM</code> and <code>ZBL</code>
-  are those of <code>hybrid/overlay eam/alloy zbl</code>, atom by atom, and so are the runs of a
-  cascade, step by step.</li>
+<li><code>compute</code> 依次向每个计算器要求同样的性质，并把结果相加：能量、力和维里，包括总量和每个原子的量。某个计算器缺少的性质，总和中也缺少。</li>
+<li>所有计算器共用一个按最大截断半径构建的近邻列表；MDAPY 的势函数跳过超出自身截断半径的原子对，其他计算器只得到自身截断半径内的原子对。</li>
+<li>在 <a href="../../gpu/">GPU</a> 上，计算器必须是 <code>device="cuda"</code> 且元素及顺序相同的 MDAPY 势函数：它们在设备上依次计算，共用一个按最大截断半径构建的近邻列表；<a href="../d3/">D3</a> 自己查找原子对，把列表留给其他势函数。</li>
+<li>在<a href="../../processes/">多个进程</a>上，元素及顺序相同的 MDAPY 势函数按各自的方式划分，幽灵原子取到最大截断半径以内；其他计算器在每个进程上整体计算该进程的原子及其幽灵原子，对多体势，幽灵原子取到两倍截断半径以内。</li>
+<li>在 <a href="../lammps/">LAMMPS</a> 中它就是 <code>pair_style hybrid/overlay</code>，可由 <code>LAMMPS</code> 计算器给出；<code>EAM</code> 与 <code>ZBL</code> 的 <code>Overlay</code> 的能量、力和维里与 <code>hybrid/overlay eam/alloy zbl</code> 逐原子一致，级联模拟也逐步一致。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>Overlay</code> raises <code>InvalidParameter</code> for fewer than two calculators, something that is
-not a calculator, calculators on different devices, and on the GPU a calculator
-without a potential there or elements in another order. <code>compute</code> raises it for a
-property one of them does not compute.</p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当计算器少于两个、给出的对象不是计算器、计算器在不同设备上，以及在 GPU 上某个计算器在该设备上没有势函数或元素顺序不同时，<code>Overlay</code> 抛出 <code>InvalidParameter</code>。当要求某个计算器不计算的性质时，<code>compute</code> 抛出该异常。</p>
+<h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://docs.lammps.org/pair_hybrid.html"><code>pair_style hybrid/overlay</code></a> of LAMMPS</li>
+<li>LAMMPS 的 <a href="https://docs.lammps.org/pair_hybrid.html"><code>pair_style hybrid/overlay</code></a></li>
 </ul>
+<!-- translated from ff48e8f31b16 -->
 
 
 

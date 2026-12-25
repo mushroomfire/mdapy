@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#adaptive-time-step" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1337,7 +1337,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1348,7 +1348,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -1359,7 +1359,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2244,7 +2244,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2255,7 +2255,7 @@
   <a href="#how-it-acts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How it acts
+        如何起作用
       
     </span>
   </a>
@@ -2266,7 +2266,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2293,17 +2293,10 @@
   
 
 
-<h1 id="adaptive-time-step">Adaptive time step<a class="headerlink" href="#adaptive-time-step" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> as <code>fix dt/reset</code></p>
-<p><code>AdaptiveTimestep</code>, a <a href="../controls/">control</a> of a run of
-<a href="../running/">molecular dynamics</a>, sets the time step by the fastest atom: no atom moves
-more than a given distance in a step. An atom of a collision cascade starts with
-hundreds of electronvolts and slows down in a fraction of a picosecond; a time step
-short enough for it at the start would waste the rest of the run, and one fit for the
-rest would let it pass too far into its neighbors.</p>
-<p>Copper at 300 K, one atom near the middle sent off with 50 eV along [1 3 5], at
-constant energy for 1500 steps, once with steps of at most 0.05 Å and once with a
-fixed step of 2 fs:</p>
+<h1 id="_1">自适应时间步长<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a>，即 <code>fix dt/reset</code></p>
+<p><code>AdaptiveTimestep</code> 是<a href="../running/">分子动力学</a>运行的一个<a href="../controls/">控制项</a>，按最快的原子设定时间步长：任何原子在一步中的移动不超过给定距离。碰撞级联中的原子起初带几百电子伏，在不到一皮秒内减速；起初对它足够短的时间步长会浪费其余部分的运行时间，而适合其余部分的步长又会让它过深地闯入近邻。</p>
+<p>300 K 的铜，靠近中心的一个原子沿 [1 3 5] 以 50 eV 射出，在恒定能量下运行 1500 步，一次用最多移动 0.05 Å 的步长，一次用固定的 2 fs 步长：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
@@ -2313,7 +2306,7 @@ fixed step of 2 fs:</p>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdaptiveTimestep</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 2048 atoms</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 2048 个原子</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
@@ -2332,7 +2325,7 @@ fixed step of 2 fs:</p>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nve"</span><span class="p">,</span> <span class="n">thermo</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">)</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="n">runs</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 </code></pre></div>
-<p><code>time</code> of <code>thermo</code> is the time the steps add up to:</p>
+<p><code>thermo</code> 的 <code>time</code> 是各步时间累加的时间：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2351,23 +2344,18 @@ fixed step of 2 fs:</p>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="n">plot</span><span class="o">.</span><span class="n">panel_label</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/adaptive-timestep"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The time step of a copper crystal with a fast atom, and its total energy with an adaptive and a fixed time step" src="../../../simulation/images/adaptive-timestep.png" /></p>
-<p><em>a: The steps start at 0.41 fs, the time in which the atom of 123 Å/ps moves
-0.05 Å, and grow as it slows down, to 2 fs, the time step of <code>MolecularDynamics</code>
-and the longest, 0.13 ps later. b: With steps of 2 fs from the start, the total
-energy jumps by 0.13 eV at the first collision and stays 0.025 eV above where it
-began; with the adaptive time step it stays within 0.02 eV.</em></p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)</code>,
-given to <code>run</code> or <code>iterate</code> by <code>controls</code>.</p>
+<p><img alt="含快原子的铜晶体的时间步长，以及自适应与固定步长下的总能量" src="../../../simulation/images/adaptive-timestep.png" /></p>
+<p><em>a：步长从 0.41 fs 开始（即 123 Å/ps 的原子移动 0.05 Å 所用时间），随其减速而增大，0.13 ps 后达到 2 fs，即 <code>MolecularDynamics</code> 的时间步长和最长步长。b：从一开始就用 2 fs 步长时，总能量在第一次碰撞处跳升 0.13 eV，并停留在比起始值高 0.025 eV 处；用自适应步长时保持在 0.02 eV 以内。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)</code>，通过 <code>controls</code> 传给 <code>run</code> 或 <code>iterate</code>。</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2376,53 +2364,40 @@ given to <code>run</code> or <code>iterate</code> by <code>controls</code>.</p>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>the longest move of an atom in a step</td>
+<td>一步中原子的最大移动距离</td>
 </tr>
 <tr>
 <td><code>min_timestep</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>ps</td>
-<td>the shortest time step; <code>None</code>, no bound</td>
+<td>最短时间步长；<code>None</code> 表示无下限</td>
 </tr>
 <tr>
 <td><code>max_timestep</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>ps</td>
-<td>the longest time step; <code>None</code>, the time step of <code>MolecularDynamics</code></td>
+<td>最长时间步长；<code>None</code> 为 <code>MolecularDynamics</code> 的时间步长</td>
 </tr>
 <tr>
 <td><code>every</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>steps between the settings of the time step</td>
+<td>两次设定时间步长之间的步数</td>
 </tr>
 </tbody>
 </table>
-<h2 id="how-it-acts">How it acts<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
+<h2 id="how-it-acts">如何起作用<a class="headerlink" href="#how-it-acts" title="Permanent link">&para;</a></h2>
 <ul>
-<li>At the start of the run and at the end of every step whose number is a multiple of
-  <code>every</code>, each atom of mass <span class="arithmatex">\(m\)</span>, velocity <span class="arithmatex">\(v\)</span> and force <span class="arithmatex">\(f\)</span> gives the time step
-  <span class="arithmatex">\(\min(d / |v|, \sqrt{2 d m / |f|})\)</span>, with <span class="arithmatex">\(d\)</span> = <code>max_distance</code>, shortened in
-  proportion if its move <span class="arithmatex">\(v\,\delta t + f\,\delta t^2 / 2m\)</span> is still longer than <span class="arithmatex">\(d\)</span>;
-  the shortest over the atoms, within the bounds, is the time step of the next steps.</li>
-<li><code>time</code> of <code>thermo</code> and of the frames is the time the steps add up to. The time steps
-  of the thermostat, the barostat and the Langevin baths follow; their damping times
-  stay what they are in ps. The next run starts again from the time step of
-  <code>MolecularDynamics</code>.</li>
-<li>In LAMMPS it is <code>fix dt/reset</code> with <code>units box</code>: the runs are those of MDAPY, step by
-  step, but where a Langevin thermostat or bath acts, whose friction and random forces
-  count among the forces of LAMMPS. On the <a href="../gpu/">GPU</a> the time step is that of the
-  processor.</li>
+<li>在运行开始时，以及每个步数为 <code>every</code> 倍数的步结束时，每个质量为 <span class="arithmatex">\(m\)</span>、速度为 <span class="arithmatex">\(v\)</span>、受力为 <span class="arithmatex">\(f\)</span> 的原子给出时间步长 <span class="arithmatex">\(\min(d / |v|, \sqrt{2 d m / |f|})\)</span>，<span class="arithmatex">\(d\)</span> = <code>max_distance</code>；若其移动 <span class="arithmatex">\(v\,\delta t + f\,\delta t^2 / 2m\)</span> 仍大于 <span class="arithmatex">\(d\)</span>，则按比例缩短；取所有原子中最短者，限制在上下界内，即为之后各步的时间步长。</li>
+<li><code>thermo</code> 和帧的 <code>time</code> 是各步时间的累加。恒温器、恒压器和 Langevin 热浴的时间步随之变化；它们以 ps 计的阻尼时间不变。下一次运行重新从 <code>MolecularDynamics</code> 的时间步长开始。</li>
+<li>在 LAMMPS 中它是带 <code>units box</code> 的 <code>fix dt/reset</code>：运行与 MDAPY 逐步一致，但当 Langevin 恒温器或热浴起作用时例外，因为其摩擦和随机力计入 LAMMPS 的力中。在 <a href="../gpu/">GPU</a> 上时间步长与 CPU 上相同。</li>
 </ul>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>AdaptiveTimestep</code> raises <code>InvalidParameter</code> for a <code>max_distance</code>, <code>min_timestep</code> or
-<code>max_timestep</code> that is not positive, a <code>min_timestep</code> not less than <code>max_timestep</code>, and
-an <code>every</code> that is not a positive integer. <code>run</code> and <code>iterate</code> raise it for two
-<code>AdaptiveTimestep</code> in one run, and one with a <a href="../deformation/"><code>Deform</code></a> or with
-atoms that <code>Move</code> moves.</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>max_distance</code>、<code>min_timestep</code> 或 <code>max_timestep</code> 不为正、<code>min_timestep</code> 不小于 <code>max_timestep</code>，或 <code>every</code> 不是正整数时，<code>AdaptiveTimestep</code> 抛出 <code>InvalidParameter</code>。一次运行中有两个 <code>AdaptiveTimestep</code>，以及与 <a href="../deformation/"><code>Deform</code></a> 或 <code>Move</code> 移动原子并用时，<code>run</code> 和 <code>iterate</code> 抛出该异常。</p>
+<!-- translated from 17d7d3bd7d06 -->
 
 
 

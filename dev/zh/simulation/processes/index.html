@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#on-many-processes" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -1277,7 +1277,7 @@
   <a href="#what-it-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it needs
+        需要什么
       
     </span>
   </a>
@@ -1288,7 +1288,7 @@
   <a href="#every-process-runs-the-script" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Every process runs the script
+        每个进程都运行脚本
       
     </span>
   </a>
@@ -1299,7 +1299,7 @@
   <a href="#a-simulation-on-each-process" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A simulation on each process
+        每个进程一个模拟
       
     </span>
   </a>
@@ -1310,7 +1310,7 @@
   <a href="#how-the-box-is-split" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the box is split
+        盒子如何划分
       
     </span>
   </a>
@@ -1321,7 +1321,7 @@
   <a href="#what-it-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it runs
+        它能运行什么
       
     </span>
   </a>
@@ -1332,19 +1332,19 @@
   <a href="#with-a-gpu-each" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With a GPU each
+        每个进程一块 GPU
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="With a GPU each">
+    <nav class="md-nav" aria-label="每个进程一块 GPU">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#a-gpu-for-each-process" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A GPU for each process
+        每个进程对应一块 GPU
       
     </span>
   </a>
@@ -1360,7 +1360,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2305,7 +2305,7 @@
   <a href="#what-it-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it needs
+        需要什么
       
     </span>
   </a>
@@ -2316,7 +2316,7 @@
   <a href="#every-process-runs-the-script" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Every process runs the script
+        每个进程都运行脚本
       
     </span>
   </a>
@@ -2327,7 +2327,7 @@
   <a href="#a-simulation-on-each-process" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A simulation on each process
+        每个进程一个模拟
       
     </span>
   </a>
@@ -2338,7 +2338,7 @@
   <a href="#how-the-box-is-split" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How the box is split
+        盒子如何划分
       
     </span>
   </a>
@@ -2349,7 +2349,7 @@
   <a href="#what-it-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What it runs
+        它能运行什么
       
     </span>
   </a>
@@ -2360,19 +2360,19 @@
   <a href="#with-a-gpu-each" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With a GPU each
+        每个进程一块 GPU
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="With a GPU each">
+    <nav class="md-nav" aria-label="每个进程一块 GPU">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#a-gpu-for-each-process" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A GPU for each process
+        每个进程对应一块 GPU
       
     </span>
   </a>
@@ -2388,7 +2388,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2415,14 +2415,9 @@
   
 
 
-<h1 id="on-many-processes">On many processes<a class="headerlink" href="#on-many-processes" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor, on many processes with MPI · a <a href="../gpu/">GPU</a> for each process · <a href="../in-lammps/">LAMMPS</a> splits its own runs: see <a href="../../examples/mpi/">LAMMPS on many processes</a></p>
-<p>A script of molecular dynamics started with <code>mpirun</code> runs on all its processes
-together: each process owns the atoms in a brick of the box and keeps copies of
-those near it, so that a system too large or too slow for one process is shared
-by many, on one machine or on many. The script stays as it is, and so does the
-run: that of one process, to the rounding of the forces, which sum in another
-order.</p>
+<h1 id="_1">在多个进程上<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU、用 MPI 的多个进程 · 每个进程一块 <a href="../gpu/">GPU</a> · <a href="../in-lammps/">LAMMPS</a> 自行划分其运行：见<a href="../../examples/mpi/">在多个进程上运行 LAMMPS</a></p>
+<p>用 <code>mpirun</code> 启动的分子动力学脚本在其全部进程上共同运行：每个进程拥有盒子中一个区块内的原子，并保存附近原子的副本，因此对一个进程来说太大或太慢的体系可由多个进程分担，在一台或多台机器上。脚本保持原样，运行结果也一样：与单进程运行一致到力的舍入误差（求和顺序不同）。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2430,7 +2425,7 @@ order.</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>  <span class="c1"># 500 000 atoms</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>  <span class="c1"># 500 000 个原子</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"md.log"</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2446,27 +2441,16 @@ order.</p>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="p">)</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 </code></pre></div>
-<p>Saved as <code>heat.py</code>, it runs on 16 processes of one thread each with</p>
+<p>保存为 <code>heat.py</code> 后，在 16 个进程（每个一个线程）上运行：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">16</span><span class="w"> </span>python<span class="w"> </span>heat.py
 </code></pre></div>
-<p>On a cluster with Slurm, <code>srun</code> starts the processes, with the plugin of MPI
-that the cluster names, often PMIx:</p>
+<p>在使用 Slurm 的集群上，由 <code>srun</code> 启动进程，并使用集群指定的 MPI 插件，常见为 PMIx：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">64</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>heat.py
 </code></pre></div>
-<h2 id="what-it-needs">What it needs<a class="headerlink" href="#what-it-needs" title="Permanent link">&para;</a></h2>
-<p><a href="https://mpi4py.readthedocs.io">mpi4py</a>, built with the MPI that starts the
-processes: <code>pip install mpi4py</code>. MDAPY splits its dynamics when <code>mpirun</code> or
-<code>mpiexec</code> started more than one process, or <code>srun</code> with the plugin of PMIx or
-PMI-2 (<code>--mpi=pmix</code>, <code>--mpi=pmi2</code>); with another launcher, the script imports
-<code>mpi4py</code> before it makes the <code>MolecularDynamics</code>.</p>
-<h2 id="every-process-runs-the-script">Every process runs the script<a class="headerlink" href="#every-process-runs-the-script" title="Permanent link">&para;</a></h2>
-<p>Each process runs the whole script: what the script builds, each process builds,
-and each makes every call of <code>MolecularDynamics</code>, in the same order, as one call
-of all. Each gets the whole result: <code>system</code>, <code>thermo</code> and the frames of
-<code>save_every</code> and <code>iterate</code> are the same on every process. The main process, of
-rank 0, writes the log and the restart files. The files the script writes
-itself, the main process writes alone, while every process goes through the
-frames:</p>
+<h2 id="what-it-needs">需要什么<a class="headerlink" href="#what-it-needs" title="Permanent link">&para;</a></h2>
+<p><a href="https://mpi4py.readthedocs.io">mpi4py</a>，需与启动进程的 MPI 一起构建：<code>pip install mpi4py</code>。当 <code>mpirun</code> 或 <code>mpiexec</code> 启动了多于一个进程，或 <code>srun</code> 使用 PMIx 或 PMI-2 插件（<code>--mpi=pmix</code>、<code>--mpi=pmi2</code>）时，MDAPY 会划分其动力学；使用其他启动器时，脚本应在创建 <code>MolecularDynamics</code> 之前导入 <code>mpi4py</code>。</p>
+<h2 id="every-process-runs-the-script">每个进程都运行脚本<a class="headerlink" href="#every-process-runs-the-script" title="Permanent link">&para;</a></h2>
+<p>每个进程运行整个脚本：脚本构建的内容每个进程都构建，每个进程按相同顺序做 <code>MolecularDynamics</code> 的每一次调用，相当于所有进程的一次调用。每个进程都得到完整结果：<code>system</code>、<code>thermo</code> 以及 <code>save_every</code> 和 <code>iterate</code> 的帧在每个进程上相同。主进程（rank 0）写日志和续算文件。脚本自己写的文件由主进程单独写，但每个进程都要遍历各帧：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
@@ -2479,23 +2463,11 @@ frames:</p>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="k">if</span> <span class="n">main</span><span class="p">:</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>            <span class="n">mdapy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"frame.</span><span class="si">{</span><span class="n">frame</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s1">'timestep'</span><span class="p">]</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
 </code></pre></div>
-<p>A restart file holds the atoms in their own order, whatever the number of
-processes: a run stopped on 16 processes goes on from its file on 32, or on one.</p>
-<p>The processes of one dynamics must hold the same system and take the same runs.
-Each checks it, at <code>MolecularDynamics</code>, <code>velocities</code> and each run, and when one
-differs every process raises <code>InvalidParameter</code>. Without this check, a
-temperature of its own on each process would give one system made of the atoms
-of each process, each part at its own temperature.</p>
-<p>When one process fails during a run, every process ends: where all reach the end or fail
-too, each raises its own error, and those without one a <code>RuntimeError</code>; where the others
-wait for the one that failed, it prints its error after 30 s and ends the job, which would
-otherwise wait until the queue stops it. The same holds for <code>minimize</code>, <code>neb</code> and
-<a href="../pimd/">path-integral dynamics</a>. The frames of <code>iterate</code> are read by all to the same
-one: a process that stops reading alone leaves the others waiting.</p>
-<h2 id="a-simulation-on-each-process">A simulation on each process<a class="headerlink" href="#a-simulation-on-each-process" title="Permanent link">&para;</a></h2>
-<p>For many independent simulations, such as a temperature or a seed on each
-process, <code>comm=MPI.COMM_SELF</code> gives each process a simulation of its own, as if
-it were alone:</p>
+<p>续算文件按原子自身的顺序保存原子，与进程数无关：在 16 个进程上中断的运行可在 32 个或 1 个进程上从其文件继续。</p>
+<p>同一动力学的各进程必须持有相同的体系并执行相同的运行。每个进程在 <code>MolecularDynamics</code>、<code>velocities</code> 和每次运行时检查这一点，若有进程不同，每个进程都抛出 <code>InvalidParameter</code>。没有这一检查，每个进程各自的温度会给出由各进程原子拼成的一个体系，各部分处于各自的温度。</p>
+<p>运行中某个进程失败时，每个进程都会结束：当所有进程都到达终点或也失败时，各自抛出自己的错误，没有错误的进程抛出 <code>RuntimeError</code>；当其他进程在等待失败的进程时，它在 30 s 后打印其错误并终止作业，否则作业会一直等到被队列停止。<code>minimize</code>、<code>neb</code> 和<a href="../pimd/">路径积分动力学</a>也是如此。<code>iterate</code> 的帧由所有进程读到同一个位置：单独停止读取的进程会让其他进程一直等待。</p>
+<h2 id="a-simulation-on-each-process">每个进程一个模拟<a class="headerlink" href="#a-simulation-on-each-process" title="Permanent link">&para;</a></h2>
+<p>对于许多独立的模拟（例如每个进程一个温度或种子），<code>comm=MPI.COMM_SELF</code> 给每个进程自己的模拟，如同它单独运行：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
@@ -2508,143 +2480,31 @@ it were alone:</p>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="n">temperature</span><span class="p">)</span>
 </code></pre></div>
-<p>A communicator of a group of processes splits a simulation among the group:
-<code>MPI.COMM_WORLD.Split(world.rank // 4)</code> gives each four processes a simulation
-of their own. <code>minimize</code> and <code>neb</code> take <code>comm</code> too, and so does the
-<a href="../potentials/lammps/">LAMMPS calculator</a>, whose LAMMPS computes on the
-processes given: <code>MPI.COMM_SELF</code> for a LAMMPS of its own on each process. <code>neb</code>
-shares its images among its processes, each computing its own, so it refuses a
-LAMMPS calculator on several processes unless <code>neb</code> runs with
-<code>comm=MPI.COMM_SELF</code>, all of them then computing each image together.</p>
-<h2 id="how-the-box-is-split">How the box is split<a class="headerlink" href="#how-the-box-is-split" title="Permanent link">&para;</a></h2>
-<p>The box is cut into a grid of bricks, one for each process, with the least
-surface between them, as LAMMPS's <code>processors * * *</code> cuts it: 16 processes cut
-a cube 2 × 2 × 4. Each process computes the atoms of its brick alone, from them
-and from the ghosts, copies of the atoms within the cutoff of the potential and
-a skin of 1 Å of the brick, which come from the processes around it, periodic
-images among them; along a box vector of one brick the box stays periodic and
-has no ghosts. What an atom of a many-body potential has of its neighbors goes
-to its ghosts within each step, as the slope of the embedding function of EAM,
-or the forces of a process's atoms on the ghosts go back to the atoms, as for
-Tersoff, MEAM and NEP. MIRAP computes on the processor the atoms of the process and
-the ghosts whole, with ghosts within twice its cutoff and the cutoffs of its message
-layers (12 Å for mirap's models of 6 Å without message layers, 24 Å for its XL
-models); <a href="#with-a-gpu-each">on a GPU</a> it needs ghosts within the cutoff
-alone, but for MIRAP-X. Its experts are merged for the composition of all the atoms,
-whatever the brick holds. A <a href="../potentials/torch/">model of PyTorch</a> is computed as MIRAP on the processor, with
-ghosts within twice its reach. Bricks thinner than the cutoff pass the
-ghosts on, brick to brick, so that a box may be cut into as many bricks as it
-has room for, as long as it is thicker than the cutoff and the skin along each
-vector it is cut along. The atoms go to the processes of their bricks, and the
-ghosts are found again, when the atoms and the box have moved so far that a
-pair could be missed, by half the skin for an atom in a box that stays; in
-between, the ghosts move with their atoms and with the box.</p>
-<p>Where the atoms crowd into some bricks, as a film in a box with vacuum, a cluster
-or a crystal behind a shock, the faces of the bricks move to share them, as
-LAMMPS's <code>balance</code> with its <code>shift</code> style moves them, by itself where LAMMPS needs
-<code>fix balance</code>. At a build of the neighbor lists where the process of the most atoms
-holds more than 1.1 times their mean, the faces along each box vector cut into
-bricks move so that the slabs between them hold as many atoms, none thinner than a
-tenth of an even slab, and the atoms go to the processes of their new bricks. A film
-of copper in a box twice its thickness, cut into 4 bricks along its normal, leaves
-two processes with nothing until its faces move; after, each holds 3 or 4 of its 14
-lattice planes. The faces stay where they are while the atoms remain shared, and
-move with the box as it changes.</p>
-<p>A run in which a film grows by a <a href="../deposition/"><code>Deposit</code></a> chooses its grid anew at its
-start: the bricks of least surface in a box only as high as the atoms reach then, without
-the vacuum above them. A thin film is so cut along its plane alone, each brick from the bottom of
-the box to its top, and grows alike on every process; of a film
-100 Å wide and 20 Å thick on 16 processes, the process with the most has 2000 atoms and
-ghosts, against 4500 in the grid of a box 130 Å high. A thicker film is cut along
-its height too, and the faces follow it as it grows. The grid stays for the runs
-that follow, until another with a <code>Deposit</code>.</p>
-<p>A process of one thread computes each pair of atoms of EAM, ADP and the pair
-potentials once among all the processes, as LAMMPS with <code>newton on</code>: a pair of two of its atoms once, a pair of
-one of its atoms and a ghost on the process of one of the two, half the pairs
-across each face of a brick on each side, and the forces on the ghost go back to
-their atom. A process of several threads, set by
-<code>MDAPY_NUM_THREADS</code>, has each atom gather its pairs, so that the threads write
-no atom but their own. One thread a process is the faster: run
-as many processes as cores, with <code>MDAPY_NUM_THREADS=1</code>; <a href="../../performance/mpi/">Performance</a>
-compares the times with those of LAMMPS. The forces of a run on
-many processes sum in another order than on one, and so differ in their last
-digits with the number of processes and of threads.</p>
-<h2 id="what-it-runs">What it runs<a class="headerlink" href="#what-it-runs" title="Permanent link">&para;</a></h2>
-<p>Every ensemble and every control that runs on the processor (see
-<a href="../#what-it-can-do">What it can do</a>) but <code>SwapAtoms</code>, with MDAPY's own potentials:
-<a href="../potentials/eam/">EAM</a>, <a href="../potentials/adp/">ADP</a>,
-<a href="../potentials/meam/">MEAM</a>, <a href="../potentials/mirap/">MIRAP</a>, <a href="../potentials/nep/">NEP</a>,
-<a href="../potentials/tersoff/">Tersoff</a>,
-<a href="../potentials/stillinger-weber/">Stillinger–Weber</a> and the
-<a href="../potentials/pair-potentials/">pair potentials</a>, and the
-<a href="../potentials/torch/">models of PyTorch</a>. Other calculators, as those
-of ASE or <a href="../potentials/vasp/">VASP</a>, run on one process; a
-<a href="../potentials/lammps/">LAMMPS</a> potential runs the dynamics in LAMMPS, which
-splits it itself. <a href="../neb/#on-many-processes"><code>neb</code></a> shares its images among the
-processes, with any calculator.</p>
-<p><a href="../minimize/">Energy minimization</a> shares the forces in the same way: every process
-keeps every atom and takes the same steps, and computes the forces of the atoms of its
-brick with the ghosts it finds among them, the faces of the bricks moved to share
-the atoms as in the dynamics.</p>
-<h2 id="with-a-gpu-each">With a GPU each<a class="headerlink" href="#with-a-gpu-each" title="Permanent link">&para;</a></h2>
-<p>With a potential of <code>device="cuda"</code>, each process keeps its atoms and their ghosts
-on a GPU, and the steps of the dynamics run there, as on <a href="../gpu/">one GPU</a>. At each
-step only the positions of the atoms that other processes keep as ghosts go out,
-and the few sums that the thermostats and the barostat need. Between two builds of
-the neighbor list nothing else leaves the GPUs. A build, when an atom of any process
-has moved half the skin or the box has changed, and so at every step with a barostat,
-moves the atoms to the processes of their bricks, whose faces move as on the processor,
-and finds the ghosts again.</p>
-<p>The pair potentials, EAM, Stillinger-Weber, Tersoff, NEP and MIRAP take ghosts within their
-cutoff and the skin, as KOKKOS does. EAM sends the slopes of the embedding functions
-of the atoms to their ghosts at each step, between its densities and its forces. The
-message layers of MIRAP, one in mirap's size XL, send the features of the atoms to
-their ghosts, and on the way back the derivatives of the energy by the features of the
-ghosts to their atoms.
-The terms of Stillinger-Weber and Tersoff, and the energies of NEP and MIRAP, are those
-of the atoms of the process, and the forces they leave on the ghosts go back to their
-atoms, with their virials under a heat field, and with NEP and MIRAP whenever virials
-are computed. ADP and MEAM take ghosts within twice their cutoff and the skin, so that
-each GPU computes the atoms of its process from all their neighbors;
-<a href="../potentials/mirap/#mirap-x">MIRAP-X</a> takes them within twice the cutoff and the cutoffs of
-its layers, and the skin. A <a href="../deposition/"><code>Deposit</code></a> runs on one GPU, or on
-many processes on the processor, not on a GPU for each of several processes.</p>
-<p>What the processes send each other goes to MPI in the memory of the GPU itself
-when MPI moves that memory (an MPI built with CUDA, often called GPU-aware or
-CUDA-aware), over NVLink or PCIe between the GPUs of a machine; otherwise through
-the memory of the host, which takes longer. MDAPY asks Open MPI whether it moves
-the memory of the GPU (<code>MPIX_Query_cuda_support</code>). For another MPI, or to decide,
-set <code>MDAPY_GPU_AWARE_MPI</code> to <code>1</code> or <code>0</code> on every process:</p>
+<p>一组进程的通信器可把模拟在该组内划分：<code>MPI.COMM_WORLD.Split(world.rank // 4)</code> 让每四个进程运行一个自己的模拟。<code>minimize</code> 和 <code>neb</code> 也接受 <code>comm</code>，<a href="../potentials/lammps/">LAMMPS 计算器</a>也接受，其 LAMMPS 在给定进程上计算：<code>MPI.COMM_SELF</code> 表示每个进程有自己的 LAMMPS。<code>neb</code> 在其进程间分配像点，每个进程计算自己的像点，因此它拒绝在多个进程上的 LAMMPS 计算器，除非 <code>neb</code> 以 <code>comm=MPI.COMM_SELF</code> 运行，此时各进程一起计算每个像点。</p>
+<h2 id="how-the-box-is-split">盒子如何划分<a class="headerlink" href="#how-the-box-is-split" title="Permanent link">&para;</a></h2>
+<p>盒子被切成区块网格，每个进程一个，区块间的表面积最小，同 LAMMPS 的 <code>processors * * *</code>：16 个进程把立方盒子切成 2 × 2 × 4。每个进程只计算自己区块中的原子，依据这些原子和幽灵原子——即区块周围势函数截断半径加 1 Å skin 以内的原子副本，来自周围进程，包括周期镜像；沿只有一个区块的盒子矢量，盒子保持周期，没有幽灵原子。多体势中原子从近邻得到的量在每一步内传给它的幽灵原子（例如 EAM 嵌入函数的斜率），或者进程中原子对幽灵原子的力传回对应原子（Tersoff、MEAM 和 NEP）。MIRAP 在 CPU 上整体计算进程的原子和幽灵原子，幽灵原子取到“截断半径与各消息层截断半径之和”的两倍以内（mirap 无消息层的 6 Å 模型为 12 Å，XL 模型为 24 Å）；<a href="#with-a-gpu-each">在 GPU 上</a>除 MIRAP-X 外只需一个截断半径以内的幽灵原子。其专家按全部原子的成分合并，与区块中有什么无关。<a href="../potentials/torch/">PyTorch 模型</a>按 CPU 上 MIRAP 的方式计算，幽灵原子取到两倍 reach 以内。比截断半径薄的区块把幽灵原子逐区块传递，因此盒子可切成它容得下的任意多区块，只要沿每个被切分的矢量它厚于截断半径加 skin。当原子和盒子移动到可能漏掉某对原子时（盒子不变时某原子移动半个 skin），原子转到其区块所在进程，幽灵原子重新查找；其间幽灵原子随其原子和盒子移动。</p>
+<p>当原子聚集在某些区块中时（例如带真空盒子中的薄膜、团簇或冲击波后的晶体），区块面移动以分担原子，同 LAMMPS <code>balance</code> 的 <code>shift</code> 方式，只是它自动进行，而 LAMMPS 需要 <code>fix balance</code>。在构建近邻列表时，如果原子最多的进程的原子数超过平均值的 1.1 倍，沿每个被切分盒子矢量的区块面会移动，使它们之间的各层含同样多的原子，任何层不薄于均匀层的十分之一，原子转到新区块对应的进程。例如铜薄膜位于两倍其厚度的盒子中，沿其法向切成 4 个区块，在区块面移动前有两个进程什么都没有；移动后各进程持有其 14 个晶面中的 3 或 4 个。原子仍然分配均衡时区块面保持原位，盒子变化时随盒子移动。</p>
+<p>由 <a href="../deposition/"><code>Deposit</code></a> 生长薄膜的运行在开始时重新选择网格：在只到原子当前最高处、不含上方真空的盒子中取表面最小的区块。于是较薄的膜只沿其平面切分，每个区块从盒子底部贯穿到顶部，在各进程上均匀生长；对宽 100 Å、厚 20 Å 的薄膜在 16 个进程上，原子和幽灵原子最多的进程有 2000 个，而按高 130 Å 盒子的网格则有 4500 个。较厚的薄膜也沿高度切分，区块面随生长移动。该网格沿用于之后的运行，直到另一个带 <code>Deposit</code> 的运行。</p>
+<p>单线程的进程对 EAM、ADP 和对势，每对原子在全部进程中只计算一次，同 LAMMPS 的 <code>newton on</code>：两个原子都属于它的原子对算一次，它的原子与幽灵原子构成的原子对由两个进程之一计算，跨区块每个面的原子对两侧各算一半，幽灵原子上的力传回对应原子。由 <code>MDAPY_NUM_THREADS</code> 设为多线程的进程则让每个原子收集自己的原子对，使各线程只写自己的原子。每个进程一个线程更快：进程数与核数相同，并设 <code>MDAPY_NUM_THREADS=1</code>；<a href="../../performance/mpi/">性能</a>将其耗时与 LAMMPS 比较。多进程运行中力的求和顺序与单进程不同，因此最后几位数字随进程数和线程数而不同。</p>
+<h2 id="what-it-runs">它能运行什么<a class="headerlink" href="#what-it-runs" title="Permanent link">&para;</a></h2>
+<p>在 CPU 上运行的每种系综和每个控制项（见<a href="../#what-it-can-do">各功能在哪里运行</a>），<code>SwapAtoms</code> 除外，配合 MDAPY 自己的势函数：<a href="../potentials/eam/">EAM</a>、<a href="../potentials/adp/">ADP</a>、<a href="../potentials/meam/">MEAM</a>、<a href="../potentials/mirap/">MIRAP</a>、<a href="../potentials/nep/">NEP</a>、<a href="../potentials/tersoff/">Tersoff</a>、<a href="../potentials/stillinger-weber/">Stillinger–Weber</a> 和<a href="../potentials/pair-potentials/">对势</a>，以及 <a href="../potentials/torch/">PyTorch 模型</a>。其他计算器（例如 ASE 或 <a href="../potentials/vasp/">VASP</a> 的）在单个进程上运行；<a href="../potentials/lammps/">LAMMPS</a> 势函数在 LAMMPS 中运行动力学，由 LAMMPS 自行划分。<a href="../neb/#on-many-processes"><code>neb</code></a> 在进程间分配像点，可用任何计算器。</p>
+<p><a href="../minimize/">能量最小化</a>以同样方式分担力的计算：每个进程保存全部原子、执行同样的步骤，计算自己区块中原子的力，幽灵原子从全部原子中找出，区块面像动力学中那样移动以分担原子。</p>
+<h2 id="with-a-gpu-each">每个进程一块 GPU<a class="headerlink" href="#with-a-gpu-each" title="Permanent link">&para;</a></h2>
+<p>对 <code>device="cuda"</code> 的势函数，每个进程把其原子和幽灵原子保存在一块 GPU 上，动力学的时间步在那里推进，同<a href="../gpu/">单块 GPU</a>。每一步只发出其他进程作为幽灵原子保存的那些原子的位置，以及恒温器和恒压器所需的几个总和。在两次构建近邻列表之间，没有别的数据离开 GPU。当任一进程的某原子移动了半个 skin 或盒子改变时构建（因此使用恒压器时每一步都构建），构建时原子转到其区块对应的进程（区块面像 CPU 上那样移动），并重新查找幽灵原子。</p>
+<p>对势、EAM、Stillinger-Weber、Tersoff、NEP 和 MIRAP 像 KOKKOS 一样取截断半径加 skin 以内的幽灵原子。EAM 在每一步的密度与力之间把原子嵌入函数的斜率发送给它们的幽灵原子。MIRAP 的消息层（mirap 的 XL 大小中有一层）把原子的特征发送给幽灵原子，返回时把能量对幽灵原子特征的导数传回对应原子。Stillinger-Weber 和 Tersoff 的各项以及 NEP 和 MIRAP 的能量是进程自身原子的，它们留在幽灵原子上的力传回对应原子，施加热场时还连同它们的维里传回，NEP 和 MIRAP 在计算维里时总是如此。ADP 和 MEAM 取两倍截断半径加 skin 以内的幽灵原子，使每块 GPU 能从全部近邻计算其进程的原子；<a href="../potentials/mirap/#mirap-x">MIRAP-X</a> 取“截断半径与其各层截断半径之和”的两倍、再加 skin 以内的幽灵原子。<a href="../deposition/"><code>Deposit</code></a> 在单块 GPU 上或 CPU 上多个进程运行，不支持多个进程各用一块 GPU。</p>
+<p>进程间发送的数据，当 MPI 能传输 GPU 显存时（用 CUDA 构建的 MPI，常称 GPU-aware 或 CUDA-aware），直接在 GPU 显存中交给 MPI，经一台机器内 GPU 间的 NVLink 或 PCIe；否则经主机内存，耗时更长。MDAPY 向 Open MPI 查询它是否传输 GPU 显存（<code>MPIX_Query_cuda_support</code>）。对其他 MPI，或要自行决定时，在每个进程上把 <code>MDAPY_GPU_AWARE_MPI</code> 设为 <code>1</code> 或 <code>0</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">MDAPY_GPU_AWARE_MPI</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>heat.py
 </code></pre></div>
-<p>With <code>1</code> and an MPI that does not move the memory of the GPU, the processes crash.</p>
-<h3 id="a-gpu-for-each-process">A GPU for each process<a class="headerlink" href="#a-gpu-for-each-process" title="Permanent link">&para;</a></h3>
-<p>The processes on a machine share its GPUs in turn: the first process of the
-machine takes the first GPU, the second the second, and so on, starting again from
-the first when there are more processes than GPUs. The launcher numbers the
-processes (<code>OMPI_COMM_WORLD_LOCAL_RANK</code> of Open MPI, <code>MPI_LOCALRANKID</code> of MPICH,
-<code>SLURM_LOCALID</code> of Slurm). On a cluster of nodes with 4 GPUs each:</p>
+<p>在设为 <code>1</code> 而 MPI 不传输 GPU 显存时，进程会崩溃。</p>
+<h3 id="a-gpu-for-each-process">每个进程对应一块 GPU<a class="headerlink" href="#a-gpu-for-each-process" title="Permanent link">&para;</a></h3>
+<p>一台机器上的进程轮流分享其 GPU：机器上第一个进程取第一块 GPU，第二个取第二块，依此类推，进程多于 GPU 时从第一块重新开始。启动器给进程编号（Open MPI 的 <code>OMPI_COMM_WORLD_LOCAL_RANK</code>、MPICH 的 <code>MPI_LOCALRANKID</code>、Slurm 的 <code>SLURM_LOCALID</code>）。在每节点 4 块 GPU 的集群上：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>srun<span class="w"> </span>-N<span class="w"> </span><span class="m">2</span><span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>heat.py
 </code></pre></div>
-<p>Leave out <code>--gpu-bind=none</code>. With it Slurm 26.05 can give the processes a
-<code>CUDA_VISIBLE_DEVICES</code> that lacks some of the GPUs of the job, where these are spread
-unevenly over the processors of the node: processes then share a GPU while another is
-idle. At the start of a dynamics or a minimization MDAPY compares the GPUs of the processes
-and warns of this, a <code>UserWarning</code> of the first process. It does not warn when there are more
-processes than GPUs and every GPU has some.</p>
-<p>One process on its GPU, with the whole dynamics there, is the faster on one
-machine with one GPU: see <a href="../gpu/">On the GPU</a>.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>MolecularDynamics</code>, <code>minimize</code> and <code>neb</code> raise <code>InvalidParameter</code> for a <code>comm</code> that
-is not a communicator of mpi4py, and on every process when the processes of one
-simulation hold different systems or options. <code>MolecularDynamics</code>
-under MPI raises <code>InvalidParameter</code> for a calculator other
-than MDAPY's own potentials, a box thinner than the
-reach of the ghosts along a vector it is cut along, and when mpi4py is not
-installed. A run raises it when the box shrinks until it is that thin, when a
-<code>Switch</code> turns to a potential of a longer reach than the box holds, and when an
-atom moves farther than a brick between two builds of the neighbor lists, a sign
-of a time step far too long.</p>
+<p>不要使用 <code>--gpu-bind=none</code>。使用它时，当作业的 GPU 在节点各处理器间分布不均，Slurm 26.05 可能给进程一个缺少部分作业 GPU 的 <code>CUDA_VISIBLE_DEVICES</code>：于是进程共享一块 GPU 而另一块闲置。动力学或最小化开始时，MDAPY 比较各进程的 GPU，并对此发出警告，即第一个进程的 <code>UserWarning</code>。当进程多于 GPU 且每块 GPU 都有进程时不警告。</p>
+<p>在单机单 GPU 上，一个进程在其 GPU 上运行整个动力学更快：见<a href="../gpu/">在 GPU 上</a>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>当 <code>comm</code> 不是 mpi4py 的通信器时，<code>MolecularDynamics</code>、<code>minimize</code> 和 <code>neb</code> 抛出 <code>InvalidParameter</code>；当同一模拟的各进程持有不同体系或选项时，每个进程都抛出该异常。MPI 下，当计算器不是 MDAPY 自己的势函数、盒子沿某个被切分矢量薄于幽灵原子的范围，以及未安装 mpi4py 时，<code>MolecularDynamics</code> 抛出 <code>InvalidParameter</code>。当盒子收缩到那样薄、<code>Switch</code> 切换到作用范围超过盒子所能容纳的势函数，或某原子在两次构建近邻列表之间移动超过一个区块（时间步长远远过大的迹象）时，运行抛出该异常。</p>
+<!-- translated from d19d90b5d60d -->
 
 
 

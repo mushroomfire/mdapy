@@ -31,7 +31,7 @@
     
     
       
-        <title>副本交换（并行退火） - MDAPY</title>
+        <title>副本交换（并行回火） - MDAPY</title>
       
     
     
@@ -88,7 +88,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#parallel-tempering" class="md-skip">
+        <a href="#_1" class="md-skip">
           跳转至
         </a>
       
@@ -137,7 +137,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              副本交换（并行退火）
+              副本交换（并行回火）
             
           </span>
         </div>
@@ -1532,7 +1532,7 @@
   <span class="md-ellipsis">
     
   
-    副本交换（并行退火）
+    副本交换（并行回火）
   
 
     
@@ -1550,7 +1550,7 @@
   <span class="md-ellipsis">
     
   
-    副本交换（并行退火）
+    副本交换（并行回火）
   
 
     
@@ -1579,7 +1579,7 @@
   <a href="#a-cluster-that-melts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A cluster that melts
+        熔化的团簇
       
     </span>
   </a>
@@ -1590,7 +1590,7 @@
   <a href="#reading-the-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading the results
+        读取结果
       
     </span>
   </a>
@@ -1601,7 +1601,7 @@
   <a href="#choosing-the-temperatures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing the temperatures
+        选择温度
       
     </span>
   </a>
@@ -1612,7 +1612,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -1623,7 +1623,7 @@
   <a href="#with-swaps-of-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With swaps of atoms
+        配合原子交换
       
     </span>
   </a>
@@ -1634,7 +1634,7 @@
   <a href="#on-a-gpu-and-on-many-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On a GPU and on many processes
+        在 GPU 上和多进程上
       
     </span>
   </a>
@@ -1645,7 +1645,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -1656,7 +1656,7 @@
   <a href="#the-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The method
+        方法
       
     </span>
   </a>
@@ -2271,7 +2271,7 @@
   <a href="#a-cluster-that-melts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A cluster that melts
+        熔化的团簇
       
     </span>
   </a>
@@ -2282,7 +2282,7 @@
   <a href="#reading-the-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reading the results
+        读取结果
       
     </span>
   </a>
@@ -2293,7 +2293,7 @@
   <a href="#choosing-the-temperatures" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing the temperatures
+        选择温度
       
     </span>
   </a>
@@ -2304,7 +2304,7 @@
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parameters
+        参数
       
     </span>
   </a>
@@ -2315,7 +2315,7 @@
   <a href="#with-swaps-of-atoms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With swaps of atoms
+        配合原子交换
       
     </span>
   </a>
@@ -2326,7 +2326,7 @@
   <a href="#on-a-gpu-and-on-many-processes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On a GPU and on many processes
+        在 GPU 上和多进程上
       
     </span>
   </a>
@@ -2337,7 +2337,7 @@
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Errors
+        错误
       
     </span>
   </a>
@@ -2348,7 +2348,7 @@
   <a href="#the-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The method
+        方法
       
     </span>
   </a>
@@ -2375,36 +2375,16 @@
   
 
 
-<h1 id="parallel-tempering">Parallel tempering<a class="headerlink" href="#parallel-tempering" title="Permanent link">&para;</a></h1>
-<p class="runs-on"><strong>Runs on</strong> the processor · the <a href="../gpu/">GPU</a> with a potential there · any calculator · <a href="../processes/">many processes</a>, each with its replicas</p>
-<p>A cluster, a small alloy or a defect may have several states with high barriers between
-them. At a low temperature molecular dynamics stays in the state it started from, and its
-averages are those of this state alone. <code>mdapy.simulation.ParallelTempering</code> runs the same
-atoms at several temperatures at once, the <em>replicas</em>, and lets neighboring temperatures
-trade their replicas now and then, each trade accepted by a rule that keeps every
-temperature in equilibrium (<a href="../../reference/references/#hukushima1996">Hukushima and Nemoto 1996</a>).
-A replica then crosses the barriers while it is hot and brings what it found to the low
-temperatures. The method is also called replica exchange;
-<a href="../../reference/references/#earl2005">Earl and Deem (2005)</a> review it.</p>
+<h1 id="_1">副本交换（并行回火）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>运行位置</strong> CPU · <a href="../gpu/">GPU</a>（势函数在 GPU 上时） · 任意计算器 · <a href="../processes/">多进程</a>，各持有自己的副本</p>
+<p>团簇、小合金或缺陷可能有几个由高势垒隔开的状态。低温下分子动力学停留在出发的状态，其平均值仅属于该状态。<code>mdapy.simulation.ParallelTempering</code> 让同样的原子同时在几个温度下运行，即<em>副本</em>，并让相邻温度不时交换其副本，每次交换按使每个温度保持平衡的规则接受 (<a href="../../reference/references/#hukushima1996">Hukushima and Nemoto 1996</a>)。副本于是在热时越过势垒，把找到的东西带到低温。该方法也叫 replica exchange；<a href="../../reference/references/#earl2005">Earl and Deem (2005)</a> 作了综述。</p>
 <div class="admonition warning">
-<p class="admonition-title">Not for large systems, and not for glasses</p>
-<p>The temperatures have to lie closer the larger the system is, so the number of
-replicas grows as the square root of the number of atoms, and the way from the lowest
-temperature to the highest grows with it. It is a method for some tens to some
-thousands of atoms. For bulk glasses its gain is modest
-(<a href="../../reference/references/#berthier2023">Berthier and Reichman 2023</a>): a replica
-forgets its structure only at the top, and what it brings down is no better than a
-quench from there. To bring the order of the elements of a glass or an alloy toward
-equilibrium, swap atoms while it cools slowly: <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>.</p>
-<p>Nor is it a way to collect training structures for a machine learning potential. Every
-temperature is sampled as plain dynamics samples it, so the structures are those of plain
-runs at the same temperatures and pressures, and these are cheaper: see
-<a href="../../mlip/generation/">generating structures</a>.</p>
+<p class="admonition-title">不适用于大体系，也不适用于玻璃</p>
+<p>体系越大温度必须靠得越近，因此副本数随原子数平方根增长，从最低温到最高温的路程也随之增长。它适用于几十到几千原子。对块体玻璃收益有限 (<a href="../../reference/references/#berthier2023">Berthier and Reichman 2023</a>)：副本只在顶端忘记其结构，带下来的并不比从那里淬火更好。要使玻璃或合金的元素有序趋向平衡，请在缓慢冷却时交换原子：<a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a>。</p>
+<p>它也不是为机器学习势收集训练结构的方法。每个温度的取样方式与普通动力学相同，因此结构就是相同温度和压强下普通运行的结构，而后者更便宜：见<a href="../../mlip/generation/">生成结构</a>。</p>
 </div>
-<h2 id="a-cluster-that-melts">A cluster that melts<a class="headerlink" href="#a-cluster-that-melts" title="Permanent link">&para;</a></h2>
-<p>Thirteen argon atoms make an icosahedron, which melts and freezes again and again over a
-range of temperatures. Six short runs give the mean energy at some temperatures, from
-which <code>temperature_ladder</code> finds temperatures that trade equally often:</p>
+<h2 id="a-cluster-that-melts">熔化的团簇<a class="headerlink" href="#a-cluster-that-melts" title="Permanent link">&para;</a></h2>
+<p>十三个氩原子组成二十面体，在某温度范围内反复熔化和凝固。六个短运行给出若干温度下的平均能量，<code>temperature_ladder</code> 由此找出交换频率相等的温度：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Box</span><span class="p">,</span> <span class="n">System</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
@@ -2413,14 +2393,14 @@ which <code>temperature_ladder</code> finds temperatures that trade equally ofte
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">LennardJones</span><span class="p">({</span><span class="s2">"Ar"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0104</span><span class="p">,</span> <span class="mf">3.4</span><span class="p">)},</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">13.6</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># an atom in the middle of twelve at the corners of an icosahedron</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># 二十面体中心一个原子，顶点十二个</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">golden</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">5</span><span class="o">**</span><span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">corners</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span> <span class="o">*</span> <span class="n">golden</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">corners</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">corners</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)])</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">places</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">3.67</span> <span class="o">*</span> <span class="n">corners</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">golden</span><span class="p">)])</span> <span class="o">+</span> <span class="mf">25.0</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">cluster</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">places</span><span class="p">,</span> <span class="n">Box</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ar"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">13</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># a sphere that no atom leaves</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 没有原子能离开的球</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">wall</span> <span class="o">=</span> <span class="n">Indenter</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span> <span class="n">radius</span><span class="o">=</span><span class="mf">13.6</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"in"</span><span class="p">,</span> <span class="n">stiffness</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">options</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="s2">"exchange_every"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
@@ -2439,10 +2419,9 @@ which <code>temperature_ladder</code> finds temperatures that trade equally ofte
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">few</span><span class="o">.</span><span class="n">temperatures</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="p">]</span>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="n">temperature_ladder</span><span class="p">(</span><span class="n">few</span><span class="o">.</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">means</span><span class="p">,</span> <span class="n">lowest</span><span class="o">=</span><span class="mi">22</span><span class="p">,</span> <span class="n">highest</span><span class="o">=</span><span class="mi">48</span><span class="p">)</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="c1"># 22, 27.7, 31.8, 35.6, 40.6 and 48 K</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="c1"># 22、27.7、31.8、35.6、40.6 和 48 K</span>
 </code></pre></div>
-<p>Closer temperatures than needed do no harm to so small a system, and draw a smoother
-curve. The fluctuations of the energy give the heat capacity at each:</p>
+<p>对如此小的体系，比必需更近的温度无害，且给出更光滑的曲线。能量涨落给出每个温度的热容：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">BOLTZMANN</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2453,14 +2432,14 @@ curve. The fluctuations of the energy give the heat capacity at each:</p>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">)</span> <span class="k">as</span> <span class="n">pt</span><span class="p">:</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">pt</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">pt</span><span class="o">.</span><span class="n">exchanges</span>  <span class="c1"># attempted, accepted and acceptance of every two neighbors</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">pt</span><span class="o">.</span><span class="n">round_trips</span>  <span class="c1"># of each replica, from the lowest temperature to the highest and back</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">pt</span><span class="o">.</span><span class="n">exchanges</span>  <span class="c1"># 每两个相邻温度的尝试、接受和接受率</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">pt</span><span class="o">.</span><span class="n">round_trips</span>  <span class="c1"># 每个副本从最低温到最高温再返回的次数</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">rows</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">thermo</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"step"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">100_000</span><span class="p">)</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">capacity</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">temperatures</span><span class="p">:</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="n">energy</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span> <span class="o">==</span> <span class="n">t</span><span class="p">)[</span><span class="s2">"potential_energy"</span><span class="p">]</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="c1"># in kB per atom, 3/2 of it kinetic</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="c1"># 以每原子 kB 计，其中 3/2 为动能部分</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">capacity</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">energy</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">BOLTZMANN</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">13</span> <span class="o">+</span> <span class="mf">1.5</span><span class="p">)</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2470,46 +2449,27 @@ curve. The fluctuations of the energy give the heat capacity at each:</p>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Heat capacity ($k_\mathrm</span><span class="si">{B}</span><span class="s2">$ per atom)"</span><span class="p">)</span>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/parallel-tempering"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="The heat capacity of thirteen argon atoms" src="../../../simulation/images/parallel-tempering.png" /></p>
-<p><em>The heat capacity of Ar<sub>13</sub> from one run of ten temperatures: ten million steps in all, at
-0.29 ms each on one core of an Apple M5, the time of a step of <code>MolecularDynamics</code>.</em></p>
-<p>The peak near 35 K is the melting of the cluster: over some kelvin it is now an icosahedron,
-now a liquid drop. In this run every replica went from the lowest temperature to the highest
-and back 17 to 29 times, and 54 to 76 % of the trades were accepted. A second run with
-another seed gives capacities that differ by at most 0.3 <span class="arithmatex">\(k_\mathrm{B}\)</span>. The rise at the last
-temperature is that of atoms leaving the drop, and depends on the radius of the sphere.</p>
-<h2 id="reading-the-results">Reading the results<a class="headerlink" href="#reading-the-results" title="Permanent link">&para;</a></h2>
+<p><img alt="十三个氩原子的热容" src="../../../simulation/images/parallel-tempering.png" /></p>
+<p><em>由一次含十个温度的运行得到的 Ar<sub>13</sub> 热容：共一千万步，在一个 Apple M5 核上每步 0.29 ms，即 <code>MolecularDynamics</code> 一步的时间。</em></p>
+<p>35 K 附近的峰是团簇熔化：在几开尔文范围内它时而是二十面体、时而是液滴。该运行中每个副本从最低温到最高温再返回 17 到 29 次，54 到 76 % 的交换被接受。换种子的第二次运行给出的热容相差至多 0.3 <span class="arithmatex">\(k_\mathrm{B}\)</span>。最后一个温度处的上升是原子离开液滴所致，取决于球半径。</p>
+<h2 id="reading-the-results">读取结果<a class="headerlink" href="#reading-the-results" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>thermo</code> has a row for <strong>each temperature</strong> every <code>thermo</code> steps. <code>target</code> is the
-  temperature the thermostat holds, <code>replica</code> the one that was there. The rows of one
-  <code>target</code> are a sample of the equilibrium at it, also under <code>"npt"</code>.</li>
-<li><strong>The atoms at one temperature are pieces of different replicas.</strong> They give averages,
-  not times: no diffusion, no velocity correlations, no viscosity.</li>
-<li><strong>Is it long enough?</strong> Every replica should have gone from the lowest temperature to the
-  highest and back several times, <code>round_trips</code>. That is needed but not enough: the walk
-  may be quick while the replicas do not change their state at the top. Run it twice, once
-  from the ordered and once from the molten or random state, which <code>system</code> takes for each
-  temperature: the averages have to agree.</li>
-<li>An acceptance near 0 between two neighbors splits the temperatures into two groups that
-  never meet. Put another between them. Much above 0.4 the temperatures are closer than they
-  need to be: about 0.2 is found best for the walk where the energies are normally
-  distributed (<a href="../../reference/references/#earl2005">Earl and Deem 2005</a>), and more leaves
-  room for where they are not.</li>
+<li><code>thermo</code> 每隔 <code>thermo</code> 步对<strong>每个温度</strong>记一行。<code>target</code> 是恒温器保持的温度，<code>replica</code> 是当时在那里的副本。一个 <code>target</code> 的行是该温度平衡的样本，<code>"npt"</code> 下亦然。</li>
+<li><strong>某温度处的原子是不同副本的片段。</strong> 它们给出平均，不给出时间：没有扩散、速度关联或粘度。</li>
+<li><strong>够长吗？</strong> 每个副本应从最低温到最高温再返回数次，即 <code>round_trips</code>。这必要但不充分：游走可能很快而副本在顶端并不改变状态。运行两次，一次从有序、一次从熔融或无序状态（<code>system</code> 对每个温度可取），平均应一致。</li>
+<li>两相邻间接受率接近 0 会把温度分成永不相遇的两组。在其间加一个。远高于 0.4 时温度靠得比必要更近：能量正态分布时约 0.2 对游走最优 (<a href="../../reference/references/#earl2005">Earl and Deem 2005</a>)，更高则为非正态分布处留有余量。</li>
 </ul>
-<h2 id="choosing-the-temperatures">Choosing the temperatures<a class="headerlink" href="#choosing-the-temperatures" title="Permanent link">&para;</a></h2>
-<p>The highest has to be one at which the system forgets its state within a small part of the
-run. The lowest is the one of interest. Those between them:</p>
-<p><code>temperature_ladder(temperatures, enthalpies, *, lowest, highest, acceptance=0.4)</code> takes the
-mean energies of a few short runs and gives the smallest number of temperatures whose
-neighbors trade with at least this probability, the same for every two:</p>
+<h2 id="choosing-the-temperatures">选择温度<a class="headerlink" href="#choosing-the-temperatures" title="Permanent link">&para;</a></h2>
+<p>最高温必须是体系在运行的一小部分内忘记其状态的温度。最低温是关心的温度。两者之间的温度这样选取。</p>
+<p><code>temperature_ladder(temperatures, enthalpies, *, lowest, highest, acceptance=0.4)</code> 取几个短运行的平均能量，给出数目最少的一组温度，使每对相邻温度都以相同且不低于该值的概率交换：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2518,112 +2478,106 @@ neighbors trade with at least this probability, the same for every two:</p>
 <td>(K,) float64</td>
 <td></td>
 <td>K</td>
-<td>the temperatures of the short runs, two or more, rising</td>
+<td>短运行的温度，两个或更多，递增</td>
 </tr>
 <tr>
 <td><code>enthalpies</code></td>
 <td>(K,) float64</td>
 <td></td>
 <td>eV</td>
-<td>the mean potential energy of the whole system at each, at constant pressure plus the pressure times the mean volume; without the kinetic energy, which takes no part in the trades; it has to rise</td>
+<td>每个温度下整个体系的平均势能，恒压时加压强乘平均体积；不含不参与交换的动能；须递增</td>
 </tr>
 <tr>
-<td><code>lowest</code>, <code>highest</code></td>
+<td><code>lowest</code>、<code>highest</code></td>
 <td>float64</td>
 <td></td>
 <td>K</td>
-<td>the first and the last temperature of the result, within those of the short runs</td>
+<td>结果的首末温度，在短运行温度范围内</td>
 </tr>
 <tr>
 <td><code>acceptance</code></td>
 <td>float64</td>
 <td>0.4</td>
 <td></td>
-<td>the least probability of a trade</td>
+<td>交换的最低概率</td>
 </tr>
 </tbody>
 </table>
-<p>It returns the temperatures, (M,) float64 in K. The energies are taken as normally
-distributed, with the fluctuations that the slope of their mean gives; the mean
-acceptance of two temperatures is then <span class="arithmatex">\(\operatorname{erfc}(\sqrt{m}/2)\)</span>, with
-<span class="arithmatex">\(m = (1/k_\mathrm{B}T_1 - 1/k_\mathrm{B}T_2)(H_2 - H_1)\)</span> and the enthalpies <span class="arithmatex">\(H\)</span>. Where the energies are
-not in equilibrium, below a glass transition, or at a first-order transition, where they
-have two peaks, the real acceptance is another: look at <code>exchanges</code> after a short run.</p>
-<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>它返回温度，(M,) float64，单位 K。能量按正态分布处理，涨落由其平均值的斜率给出；两温度的平均接受率为 <span class="arithmatex">\(\operatorname{erfc}(\sqrt{m}/2)\)</span>，其中 <span class="arithmatex">\(m = (1/k_\mathrm{B}T_1 - 1/k_\mathrm{B}T_2)(H_2 - H_1)\)</span>，<span class="arithmatex">\(H\)</span> 为焓。当能量未平衡、低于玻璃化转变，或在一级相变处（能量有两个峰）时，实际接受率不同：短运行后查看 <code>exchanges</code>。</p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>ParallelTempering(system, potential, temperatures, *, timestep=0.001, seed=None, log=None,
-comm=None)</code>:</p>
+comm=None)</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>system</code></td>
-<td><code>System</code>, or one for each temperature</td>
+<td><code>System</code>，或每个温度一个</td>
 <td></td>
 <td></td>
-<td>the atoms every replica starts from, or a system for each temperature, the lowest first, of the same atoms</td>
+<td>每个副本出发的原子，或每个温度一个体系（最低温在前），原子相同</td>
 </tr>
 <tr>
 <td><code>potential</code></td>
 <td><code>Calculator</code></td>
 <td></td>
 <td></td>
-<td>the interaction, shared by the replicas</td>
+<td>相互作用，副本共享</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
 <td>(M,) float64</td>
 <td></td>
 <td>K</td>
-<td>two or more temperatures, rising</td>
+<td>两个或更多温度，递增</td>
 </tr>
 <tr>
 <td><code>timestep</code></td>
 <td>float64</td>
 <td>0.001</td>
 <td>ps</td>
-<td>the time step of every replica; choose it for the highest temperature</td>
+<td>每个副本的时间步长；按最高温选择</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int64</td>
 <td><code>None</code></td>
 <td></td>
-<td>of the velocities, the random forces and the trades; unpredictable when <code>None</code></td>
+<td>速度、随机力和交换的种子；<code>None</code> 时不可预测</td>
 </tr>
 <tr>
 <td><code>log</code></td>
-<td>str, path or stream</td>
+<td>str、路径或流</td>
 <td><code>None</code></td>
 <td></td>
-<td>writes a heading, a row for each temperature every <code>thermo</code> steps, and the trades of each run</td>
+<td>写表头、每 <code>thermo</code> 步每个温度一行，以及每次运行的交换</td>
 </tr>
 <tr>
 <td><code>comm</code></td>
-<td>communicator of mpi4py</td>
+<td>mpi4py 通信器</td>
 <td><code>None</code></td>
 <td></td>
-<td>the processes that share the replicas; by default every process that MPI started</td>
+<td>分担副本的进程；默认为 MPI 启动的所有进程</td>
 </tr>
 </tbody>
 </table>
-<p><code>run(steps, *, ...)</code> runs every replica, and <code>iterate(steps, *, save_every, ...)</code> gives the
-atoms too, a tuple with a <code>System</code> for each temperature every <code>save_every</code> steps:</p>
+<p><code>run(steps, *, ...)</code> 运行每个副本，<code>iterate(steps, *, save_every, ...)</code> 还给出原子：每 <code>save_every</code> 步一个 tuple，每个温度一个 <code>System</code>：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Default</th>
-<th>Unit</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>默认值</th>
+<th>单位</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
@@ -2632,143 +2586,138 @@ atoms too, a tuple with a <code>System</code> for each temperature every <code>s
 <td>int32</td>
 <td></td>
 <td></td>
-<td>steps of each replica</td>
+<td>每个副本的步数</td>
 </tr>
 <tr>
 <td><code>exchange_every</code></td>
 <td>int32</td>
 <td>100</td>
 <td></td>
-<td>steps between the trades; the neighbors 0–1, 2–3, … and 1–2, 3–4, … try in turn</td>
+<td>两次交换间的步数；相邻对 0–1、2–3、… 与 1–2、3–4、… 轮流尝试</td>
 </tr>
 <tr>
 <td><code>ensemble</code></td>
 <td>str</td>
 <td><code>"nvt"</code></td>
 <td></td>
-<td><code>"nvt"</code>, for replicas with one and the same box, or <code>"npt"</code></td>
+<td><code>"nvt"</code>（盒子相同的副本）或 <code>"npt"</code></td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>GPa</td>
-<td>the pressure of <code>"npt"</code>, one for every replica</td>
+<td><code>"npt"</code> 的压强，每个副本一个值</td>
 </tr>
 <tr>
 <td><code>barostat</code></td>
 <td>str</td>
 <td><code>"iso"</code></td>
 <td></td>
-<td>how the box changes, as in <a href="../ensembles/">ensembles</a>; the boxes of the replicas may differ only by what it changes</td>
+<td>盒子如何变化，同<a href="../ensembles/">系综</a>；副本盒子只能在它改变的方面不同</td>
 </tr>
 <tr>
 <td><code>thermostat</code></td>
 <td>str</td>
 <td><code>"langevin"</code></td>
 <td></td>
-<td><code>"langevin"</code>, whose random forces sum to zero where every atom is free, or <code>"nose-hoover"</code></td>
+<td><code>"langevin"</code>（所有原子自由时随机力总和为零）或 <code>"nose-hoover"</code></td>
 </tr>
 <tr>
 <td><code>thermostat_damping</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>ps</td>
-<td>100 time steps when <code>None</code></td>
+<td><code>None</code> 时为 100 个时间步</td>
 </tr>
 <tr>
 <td><code>barostat_damping</code></td>
 <td>float64</td>
 <td><code>None</code></td>
 <td>ps</td>
-<td>1000 time steps when <code>None</code></td>
+<td><code>None</code> 时为 1000 个时间步</td>
 </tr>
 <tr>
 <td><code>thermo</code></td>
 <td>int32</td>
 <td>100</td>
 <td></td>
-<td>records the state of every replica every this many steps</td>
+<td>每隔这么多步记录每个副本的状态</td>
 </tr>
 <tr>
 <td><code>controls</code></td>
-<td>sequence</td>
+<td>序列</td>
 <td><code>None</code></td>
 <td></td>
-<td><code>SwapAtoms</code> without a temperature, and <code>Indenter</code> that do not move</td>
+<td>不带温度的 <code>SwapAtoms</code>，以及不移动的 <code>Indenter</code></td>
 </tr>
 <tr>
-<td><code>progress</code>, <code>cancel</code></td>
+<td><code>progress</code>、<code>cancel</code></td>
 <td></td>
 <td><code>None</code></td>
 <td></td>
-<td>as in <a href="../running/"><code>MolecularDynamics.run</code></a></td>
+<td>同 <a href="../running/"><code>MolecularDynamics.run</code></a></td>
 </tr>
 <tr>
-<td><code>restart</code>, <code>restart_every</code></td>
-<td>str or path, int32</td>
-<td><code>None</code>, 1000</td>
+<td><code>restart</code>、<code>restart_every</code></td>
+<td>str 或路径、int32</td>
+<td><code>None</code>、1000</td>
 <td></td>
-<td>writes one <a href="../restart/">restart file</a> of every replica</td>
+<td>写一个包含每个副本的<a href="../restart/">续算文件</a></td>
 </tr>
 </tbody>
 </table>
-<p>What it holds:</p>
+<p>它持有的内容：</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Meaning</th>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>thermo</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>the <a href="../records/">records</a> of molecular dynamics, with <code>target</code> (float64, K) and <code>replica</code> (int64); a row for each temperature</td>
+<td>分子动力学的<a href="../records/">记录</a>，带 <code>target</code>（float64，K）和 <code>replica</code> (int64)；每个温度一行</td>
 </tr>
 <tr>
 <td><code>exchanges</code></td>
 <td><code>polars.DataFrame</code></td>
-<td>a row for every two neighbors: <code>lower</code>, <code>upper</code> (float64, K), <code>attempted</code>, <code>accepted</code> (int64) and <code>acceptance</code> (float64)</td>
+<td>每对相邻一行：<code>lower</code>、<code>upper</code>（float64，K）、<code>attempted</code>、<code>accepted</code> (int64) 和 <code>acceptance</code> (float64)</td>
 </tr>
 <tr>
 <td><code>round_trips</code></td>
 <td>(M,) int64</td>
-<td>how often each replica went from the lowest temperature to the highest and back</td>
+<td>每个副本从最低温到最高温再返回的次数</td>
 </tr>
 <tr>
 <td><code>systems</code></td>
-<td>tuple of <code>System</code></td>
-<td>the atoms at each temperature now, the lowest first, with <code>temperature</code> and <code>replica</code> in <code>info</code></td>
+<td><code>System</code> 的 tuple</td>
+<td>当前各温度的原子，最低温在前，<code>info</code> 中带 <code>temperature</code> 和 <code>replica</code></td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
 <td>(M,) float64</td>
-<td>in K</td>
+<td>单位 K</td>
 </tr>
 <tr>
 <td><code>step</code></td>
 <td>int32</td>
-<td>steps run</td>
+<td>已运行步数</td>
 </tr>
 </tbody>
 </table>
-<p><code>save(path)</code>, <code>ParallelTempering.load(path, potential)</code> and <code>resume()</code> work as those of
-<a href="../restart/">molecular dynamics</a>, also on another number of processes. A run that goes on
-from a file agrees with one that did not stop to rounding, not to the last bit, as its
-neighbor lists are built again.</p>
-<h2 id="with-swaps-of-atoms">With swaps of atoms<a class="headerlink" href="#with-swaps-of-atoms" title="Permanent link">&para;</a></h2>
-<p><a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a> in <code>controls</code> swaps the elements
-of every replica at the temperature where it is; its counts in <code>thermo</code> are those of the
-temperature. Swaps that are hardly accepted when cold are made hot and travel down:</p>
+<p><code>save(path)</code>、<code>ParallelTempering.load(path, potential)</code> 和 <code>resume()</code> 与<a href="../restart/">分子动力学</a>的用法相同，进程数也可以与保存时不同。从文件继续的运行与未中断的运行在舍入内一致，但不逐位一致，因为近邻列表会重建。</p>
+<h2 id="with-swaps-of-atoms">配合原子交换<a class="headerlink" href="#with-swaps-of-atoms" title="Permanent link">&para;</a></h2>
+<p><code>controls</code> 中的 <a href="../swap-monte-carlo/#swaps-in-molecular-dynamics"><code>SwapAtoms</code></a> 在每个副本所在温度下交换其元素；<code>thermo</code> 中其计数属于该温度。低温下很难被接受的交换在高温下完成，再传到低温：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">SwapAtoms</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># 108 atoms of Cu3Au, the elements at random</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># 108 个原子的 Cu3Au，元素随机</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">elements</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Au"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">27</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"Cu"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">81</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">elements</span><span class="p">))</span>
@@ -2783,16 +2732,14 @@ temperature. Swaps that are hardly accepted when cold are made hot and travel do
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">SwapAtoms</span><span class="p">(</span><span class="n">every</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">swaps</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"swaps"</span><span class="p">)],</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="p">)</span>
 </code></pre></div>
-<h2 id="on-a-gpu-and-on-many-processes">On a GPU and on many processes<a class="headerlink" href="#on-a-gpu-and-on-many-processes" title="Permanent link">&para;</a></h2>
-<p>With a potential on the GPU the replicas run there one after another, between two trades
-each, and share the potential. The replicas themselves need little memory. Measured on an
-RTX A2000, with one potential for all:</p>
+<h2 id="on-a-gpu-and-on-many-processes">在 GPU 上和多进程上<a class="headerlink" href="#on-a-gpu-and-on-many-processes" title="Permanent link">&para;</a></h2>
+<p>势函数在 GPU 上时，副本在两次交换之间逐个在那里运行，并共享势函数。副本本身占显存很少。在 RTX A2000 上测量，全部共用一个势函数：</p>
 <table>
 <thead>
 <tr>
-<th>Atoms in each replica</th>
-<th>EAM, for each replica more</th>
-<th>NEP, for each replica more</th>
+<th>每个副本的原子数</th>
+<th>EAM，每多一个副本</th>
+<th>NEP，每多一个副本</th>
 </tr>
 </thead>
 <tbody>
@@ -2808,17 +2755,15 @@ RTX A2000, with one potential for all:</p>
 </tr>
 </tbody>
 </table>
-<p>A small system does not fill a GPU, and the replicas do not fill it together, as they take
-turns: M replicas take M times as long as one. A step of one replica, on the same GPU and on
-four threads of a Core i5-12600K:</p>
+<p>小体系填不满 GPU，副本轮流运行，所以也不能一起填满：M 个副本耗时是一个的 M 倍。一个副本的一步，在同一 GPU 和 Core i5-12600K 的四个线程上：</p>
 <table>
 <thead>
 <tr>
-<th>Atoms in each replica</th>
+<th>每个副本的原子数</th>
 <th>EAM, GPU</th>
-<th>EAM, 4 threads</th>
+<th>EAM, 4 线程</th>
 <th>NEP, GPU</th>
-<th>NEP, 4 threads</th>
+<th>NEP, 4 线程</th>
 </tr>
 </thead>
 <tbody>
@@ -2845,56 +2790,27 @@ four threads of a Core i5-12600K:</p>
 </tr>
 </tbody>
 </table>
-<p>With some hundred atoms and an empirical potential a node of processors, every replica on a
-few cores of its own, is therefore as good or better. Under MPI every process takes its share
-of the replicas, and its own GPU where there are several:</p>
+<p>因此对几百个原子和经验势，一个 CPU 节点（每个副本占几个核）同样好或更好。在 MPI 下每个进程取其份额的副本，有多个 GPU 时各用自己的：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">10</span><span class="w"> </span>python<span class="w"> </span>tempering.py
 </code></pre></div>
-<p>There may be at most as many processes as temperatures, and best a divisor of their number.
-The results do not depend on it to the last bit. Every process holds the same records;
-read <code>systems</code> on all of them.</p>
-<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for temperatures that do not rise, systems that are not the same atoms,
-atoms held by a <code>movable</code> column that are not at the same places in every replica, held
-atoms with <code>"npt"</code>, boxes that the run would not bring to each other, more processes than
-temperatures, magnetic moments, an ensemble other than <code>"nvt"</code> and <code>"npt"</code>, and controls
-other than those above;
-<code>CalculationFailed</code> if the energy or the forces stop being finite; <code>Cancelled</code> if cancelled.
-There is no engine of LAMMPS here: a <code>LAMMPS</code> calculator gives its forces to MDAPY's
-dynamics. LAMMPS has <code>temper</code> for its own.</p>
-<h2 id="the-method">The method<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
-<p>Two neighbors at the temperatures <span class="arithmatex">\(T_1\)</span> and <span class="arithmatex">\(T_2\)</span>, with the potential energies <span class="arithmatex">\(U_1\)</span> and <span class="arithmatex">\(U_2\)</span> and
-the volumes <span class="arithmatex">\(V_1\)</span> and <span class="arithmatex">\(V_2\)</span>, trade with the probability</p>
+<p>进程数至多等于温度数，最好是其约数。结果不依赖进程数到最后一位。每个进程持有相同记录；在所有进程上读 <code>systems</code>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>对不递增的温度、不是相同原子的体系、由 <code>movable</code> 列固定而各副本不在同一位置的原子、<code>"npt"</code> 下有固定原子、彼此的差别无法由运行消除的盒子、进程多于温度、磁矩、<code>"nvt"</code> 和 <code>"npt"</code> 以外的系综，以及上述以外的控制项，抛出 <code>InvalidParameter</code>；能量或力不再有限时抛出 <code>CalculationFailed</code>；取消时抛出 <code>Cancelled</code>。这里没有 LAMMPS 引擎：<code>LAMMPS</code> 计算器把力交给 MDAPY 动力学。LAMMPS 自有 <code>temper</code>。</p>
+<h2 id="the-method">方法<a class="headerlink" href="#the-method" title="Permanent link">&para;</a></h2>
+<p>两个相邻温度 <span class="arithmatex">\(T_1\)</span> 和 <span class="arithmatex">\(T_2\)</span>、势能 <span class="arithmatex">\(U_1\)</span> 和 <span class="arithmatex">\(U_2\)</span>、体积 <span class="arithmatex">\(V_1\)</span> 和 <span class="arithmatex">\(V_2\)</span> 的副本以概率</p>
 <div class="arithmatex">\[
 \min\left(1, \exp\left[\left(\frac{1}{k_\mathrm{B} T_1} - \frac{1}{k_\mathrm{B} T_2}\right)
 \left(U_1 - U_2 + P (V_1 - V_2)\right)\right]\right),
 \]</div>
-<p>the ratio of the probabilities of the two states after and before. What they trade is the
-temperature, a number; the atoms stay where they are, on their processor or GPU.</p>
-<p><strong>The velocities</strong> are multiplied by the square root of the ratio of the temperatures. The
-kinetic energy then drops out of the rule. The thermostats and the barostat have kinetic
-energies as well: their rates stay and their masses go as the temperature, which does the
-same for them (<a href="../../reference/references/#mori2010">Mori and Okamoto 2010</a>). The energy in
-an <code>Indenter</code> belongs to <span class="arithmatex">\(U\)</span>.</p>
-<p><strong>Which neighbors try.</strong> The pairs 0–1, 2–3, … and 1–2, 3–4, … in turn. A replica that was
-just accepted goes on in the same direction, and crosses the temperatures faster than
-with pairs drawn at random (<a href="../../reference/references/#syed2022">Syed et al. 2022</a>).</p>
-<p><strong>Compared with</strong> the exact probabilities of all 24 assignments of four replicas that do not
-move; the exact energies, their fluctuations and the acceptance of atoms on springs; the exact
-volume of an ideal gas at constant pressure; runs of <code>MolecularDynamics</code>, the same to rounding
-where nothing is traded; and <code>temper</code> of LAMMPS, for 108 argon atoms at 40, 44, 48.5 and
-53.5 K over 80 000 steps: the mean energies differ by at most 2.9 meV in 8.1 eV, 1.6 times their
-statistical error, and the acceptances are 0.41, 0.40 and 0.43 here against 0.41, 0.44 and
-0.39 ± 0.01 there. The heat capacity of 13 Lennard-Jones atoms, from four runs of 16
-temperatures, has its peak at <span class="arithmatex">\(k_\mathrm{B}T/\varepsilon\)</span> = 0.2867 ± 0.0003 with
-9.00 ± 0.05 <span class="arithmatex">\(k_\mathrm{B}\)</span> per atom; <a href="../../reference/references/#frantz1995">Frantz (1995)</a>
-found 0.2875 ± 0.0007 and 9.06 ± 0.01 by Monte Carlo. Above the peak the numbers depend on
-the sphere that holds the atoms, fixed here and around the center of mass there.</p>
+<p>交换，即交换后与交换前两状态概率之比。交换的是温度这个数；原子留在原处，在各自的处理器或 GPU 上。</p>
+<p><strong>速度</strong>乘以温度比的平方根，动能于是从规则中消去。恒温器和恒压器也有动能：其速率保持不变、质量与温度成正比，对它们起同样作用 (<a href="../../reference/references/#mori2010">Mori and Okamoto 2010</a>)。<code>Indenter</code> 中的能量属于 <span class="arithmatex">\(U\)</span>。</p>
+<p><strong>哪些相邻对尝试。</strong> 对 0–1、2–3、… 和 1–2、3–4、… 轮流。刚被接受的副本继续沿同一方向移动，比随机抽对更快穿越温度 (<a href="../../reference/references/#syed2022">Syed et al. 2022</a>)。</p>
+<p><strong>与以下对比</strong>：四个不移动副本的全部 24 种分配的精确概率；弹簧上原子的精确能量、涨落和接受率；恒压下理想气体的精确体积；不发生任何交换时，与 <code>MolecularDynamics</code> 的运行在舍入误差内一致；以及 LAMMPS 的 <code>temper</code>，108 个氩原子在 40、44、48.5 和 53.5 K 下 80 000 步：平均能量在 8.1 eV 中相差至多 2.9 meV（其统计误差的 1.6 倍），接受率这里为 0.41、0.40、0.43，那里为 0.41、0.44、0.39 ± 0.01。13 个 Lennard-Jones 原子的热容（四次 16 温度运行）峰位于 <span class="arithmatex">\(k_\mathrm{B}T/\varepsilon\)</span> = 0.2867 ± 0.0003，每原子 9.00 ± 0.05 <span class="arithmatex">\(k_\mathrm{B}\)</span>；<a href="../../reference/references/#frantz1995">Frantz (1995)</a> 用蒙特卡洛得到 0.2875 ± 0.0007 和 9.06 ± 0.01。峰以上的数值取决于约束原子的球：这里的球固定不动，该文中的球以质心为中心。</p>
 <div class="admonition quote">
-<p class="admonition-title">Please cite</p>
-<p><a href="../../reference/references/#hukushima1996">Hukushima and Nemoto (1996)</a>, and
-<a href="../../reference/references/#mori2010">Mori and Okamoto (2010)</a> at constant pressure.</p>
+<p class="admonition-title">请引用</p>
+<p><a href="../../reference/references/#hukushima1996">Hukushima and Nemoto (1996)</a>；恒压时还引用 <a href="../../reference/references/#mori2010">Mori and Okamoto (2010)</a>。</p>
 </div>
+<!-- translated from 40952939efb5 -->
 
 
 

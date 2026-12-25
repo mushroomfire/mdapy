@@ -2,7 +2,9 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#exchange-interactions)</p>
 
-`exchange` 把铁磁体的磁矩转成过 Γ 点波矢网格上的平面[自旋螺旋](spin-spirals.md)。由它们的能量给出一个原子与各近邻星之间的交换相互作用 J、自旋波刚度，以及平均场近似和无规相近似下的居里温度。每个螺旋只需单原子晶胞的一次自洽场。这样得到的交换相互作用是这些螺旋所描绘的经典 Heisenberg 模型的参数，即磁体的自旋-晶格模型或 Monte Carlo 所需的输入：
+`exchange` 计算铁磁体的交换相互作用 J，可以用作[自旋-晶格模型](../simulation/spin-lattice.md)或磁性蒙特卡洛（MC）模拟的输入。它还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。
+
+为得到 J，`exchange` 把磁矩转成平面[自旋螺旋](spin-spirals.md)，在经过 Γ 点的波矢网格上计算它们的能量。如果一个经典 Heisenberg 模型具有相同的能量，它的相互作用就是 J。由对称性等价的一组近邻称为一个近邻组（star），每组有一个 J。每个自旋螺旋需要对原胞做一次自洽计算：
 
 <!-- skip-test -->
 ```python
@@ -21,7 +23,7 @@ dft = DFT(1200.0, kpoints=(16, 16, 16), smearing="gaussian", sigma=0.1,
           tolerance=1e-8, magmoms={"Fe": 2.2}, pseudopotentials="pseudo-dojo")  # fmt: skip
 result = exchange(iron, dft, mesh=8, log="exchange.log")
 
-print(result.shells.head(4))  # 前四个星的 J，meV
+print(result.shells.head(4))  # 前四个近邻组的 J，meV
 print(result.stiffness[0, 0], "meV Å²")
 print(result.curie_mean_field, result.curie_rpa, "K")
 
@@ -41,88 +43,140 @@ with plot.style():
 
 ![铁的自旋波](images/exchange-iron.png)
 
-*由 8 × 8 × 8 波矢网格上的平面螺旋得到的 PBE 下 bcc 铁的自旋波，网格点的能量用交换相互作用插值。朝 H 方向螺旋的磁矩缩小（见[结果](#results)），那里的能量是这些螺旋的能量，而不是可测量的自旋波能量。*
+*用 PBE 计算的 bcc 铁的自旋波，由 8 × 8 × 8 波矢网格上的平面自旋螺旋得到。网格点之间由交换相互作用插值。靠近 H 点时，自旋螺旋的磁矩变小（见[磁矩大小的变化](#moments-that-change-size)），所以那里的能量属于自旋螺旋，而不是实验可以测到的自旋波。*
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `system` | System | | 含一个磁性原子的原胞 |
-| `calculator` | DFT | | 铁磁体的计算器，`magmoms` 为数值或矢量，不带 `spin_spiral` |
-| `mesh` | int32 或 (3,) int32 | | 沿每个倒格矢的螺旋波矢数，过 Γ 点的网格 |
-| `stiffness` | bool | True | 是否也计算小 q 螺旋以求自旋波刚度 |
-| `log` | str、路径或流 | None | 每个螺旋一行并即时写出，铁磁体在先：波矢、能量、磁矩和步数 |
+| `system` | System | | 原胞，含一个磁性原子 |
+| `calculator` | DFT | | 用于铁磁体的计算器，`magmoms` 为数值或矢量，不设置 `spin_spiral` |
+| `mesh` | int32 或 (3,) int32 | | 自旋螺旋的波矢沿每个倒格矢的个数；网格包含 Γ 点 |
+| `stiffness` | bool | True | 同时计算小 **q** 的自旋螺旋，以得到自旋波刚度 |
+| `log` | str、路径或输出流 | None | 日志写到哪里。每个自旋螺旋一行，铁磁体在最前面，写有波矢、能量、磁矩和步数；每行立即写出 |
 
-每个螺旋保持 `magmoms` 磁矩的大小，在垂直于 z 的平面内转动它。先计算铁磁体，以磁矩位于该平面内的旋量计算，使它与螺旋具有相同的能带数以及相同的交换关联。全部计算使用同一个密度截断能（最长螺旋的那个），不用对称性，冷启动。其他设置取计算器的设置，计算结束后计算器保持不变。
+## 选择参数 { #choosing-the-settings }
 
-k 点网格沿每个矢量必须是螺旋网格的偶数倍，例如螺旋网格为 8 时取 16。这样每个螺旋波矢的一半是一个 k 点，每个螺旋对与铁磁体相同的态取样。螺旋能量在 meV/原子量级，需要像各向异性那样密的网格。只计算晶体操作无法联系起来的螺旋：bcc 的 8 × 8 × 8 网格 512 个中只有 29 个。
+**k 点。** 沿每个矢量，k 点网格必须是自旋螺旋网格的偶数倍，例如自旋螺旋网格为 8 时取 16。这样，每个自旋螺旋波矢的一半都是 k 点，每个自旋螺旋采样的态与铁磁体相同。自旋螺旋的能量只有几 meV/原子，所以需要与计算磁各向异性同样密的网格。
 
-设置 `stiffness` 时，还沿晶体操作无法联系起来的方向添加小 q 螺旋：立方晶体中为 [100] 和 [110]。每个方向六个螺旋，直到最短倒格矢的 0.15，给出沿该方向的刚度。刚度张量取与所有这些方向及其像上的刚度最接近的对称张量。立方晶体中它是一个数，沿 [100] 和 [110] 的刚度应相同：两者之差计入 `stiffness_error`。
+**收敛标准。** 这些能量是很小的差值，所以计算器的 `tolerance` 应取 1e-8 eV。
 
-波矢 **q** 的螺旋中两种自旋位于 **k** − **q**/2 和 **k** + **q**/2。对网格上的螺旋，**q**/2 是一个 k 点。于是每种自旋在自己的波矢处取截断能以内的平面波，在整个网格上就是铁磁体的平面波，螺旋与其[超胞](verification.md#spin-spirals)完全一致。对用于刚度的螺旋，**q**/2 不是 k 点。那样取平面波就与铁磁体的不同，每当某个平面波越过截断能时能量会跳变。这时两种自旋都取 **k** 本身的平面波，使任意 **q** 的螺旋都具有铁磁体的平面波和 k 点，其能量从铁磁体平滑地增长。
+**刚度。** 刚度 D 的要求比 J 和居里温度更高：
 
-螺旋能量是很小的差值。应给自洽场设 1e-8 eV 的容差。刚度对截断能的要求也比交换相互作用高：两种自旋都用 **k** 的平面波时，平面波未能收敛的能量部分会抬高 D。[验证方法](verification.md#exchange-interactions)给出铁的数值；应提高 `encut` 直到 D 不再变化。它对 k 点的要求也更高：铁的 D 在 16³ k 点时为 216 meV Å²，24³ 时为 200，32³ 时为 201，而 J 和居里温度变化最多 2 %。`stiffness_error` 是拟合误差，不包含 k 点不足造成的误差。
+- 需要更高的 `encut`，因为截断能没有收敛时 D 偏大。应提高 `encut`，直到 D 不再变化。铁的数据见[验证方法](verification.md#exchange-interactions)；
+- 需要更多 k 点。铁的 D 在 16³ 个 k 点时为 216 meV Å²，24³ 时为 200，32³ 时为 201，而 J 和居里温度最多只变化 2%。`stiffness_error` 只是拟合的误差，不包括 k 点引起的误差。
 
-D 要除以磁矩，而 PseudoDojo 的模守恒铁赝势磁矩偏大：D 比用 PAW 低 5 到 8 %。周期为八层原子面的螺旋，其能量[几乎不变](verification.md#iron-with-other-pseudopotentials-and-with-elk)；决定最近邻 J 和居里温度的较短螺旋没有做过比较。
+**铁的赝势。** PseudoDojo 的模守恒铁赝势使磁矩偏大。D 要除以磁矩，所以比 PAW 的结果低 5% 到 8%。周期为八层原子的自旋螺旋，能量[几乎不变](verification.md#iron-with-other-pseudopotentials-and-with-elk)。最近邻的 J 和居里温度由更短的自旋螺旋决定，这些还没有比较过。
+
+## 自旋螺旋怎样计算 { #how-the-spirals-are-computed }
+
+`exchange` 先计算铁磁体，使用旋量，磁矩位于垂直于 z 的平面内。自旋螺旋的磁矩也在这个平面内转动，初始大小都取 `magmoms` 给定的值。因此铁磁体和自旋螺旋使用同一类能带、同样的交换关联。所有计算都不用对称性，从自由原子开始，并使用同一个密度截断能：如果你设置了 `ecutrho` 就用这个值，否则取最长波矢所需的值。其他设置与你的计算器相同，`exchange` 不会修改这个计算器。
+
+只计算在晶体对称操作下互不等价的自旋螺旋。以 bcc 为例，8 × 8 × 8 网格的 512 个波矢只需计算 29 个，其中一个是 Γ 点处的铁磁体。
+
+**用于刚度的自旋螺旋。** 设置 `stiffness` 时，`exchange` 沿每个互不等价的方向增加六个小 **q** 的自旋螺旋。立方晶体的这些方向是 [100] 和 [110]。它们的长度最大为最短倒格矢的 0.15 倍，由此得到沿该方向的刚度。张量 D 是最符合所有这些方向及其等价方向的对称张量。立方晶体的 D 只有一个数值，[100] 和 [110] 的刚度应当相同，两者的差别会计入 `stiffness_error`。
+
+**平面波。** 自旋螺旋的两种自旋，波矢分别为 **k** − **q**/2 和 **k** + **q**/2。
+
+- 对网格上的自旋螺旋，**q**/2 是 k 点。每种自旋使用自己波矢处截断能以内的平面波。就整个网格而言，这些平面波与铁磁体相同，自旋螺旋的结果与相应的[超胞](verification.md#spin-spirals)严格一致。
+- 对用于刚度的自旋螺旋，**q**/2 不是 k 点。如果仍这样选取，每当有平面波越过截断能，能量就会跳变。因此两种自旋都使用 **k** 本身的平面波。这样自旋螺旋的 k 点和平面波与铁磁体相同，能量从铁磁体的值开始平滑增加。
 
 ## 结果 { #results }
 
-`exchange` 返回一个 `Exchange`，其数组是只读的：
+`exchange` 返回一个 `Exchange`，其中的数组是只读的：
 
 | 名称 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `spirals` | polars.DataFrame | | 每个计算过的螺旋一行：`q1`、`q2`、`q3`（分数），`qx`、`qy`、`qz`（1/Å），`energy`（meV 每磁性原子，相对铁磁体），`moment`（Bohr 磁子，磁性原子球内磁矩的大小），`weight`（其星在网格中所占的份额，网格外为 0）和 `iterations` |
-| `shells` | polars.DataFrame | | 每个近邻星一行，由近到远：`n1`、`n2`、`n3`（int32，星中一个矢量的晶格坐标），`x`、`y`、`z`（Å），`distance`（Å），`count`（int32），`J`（meV），`pair_energy`（2 J，meV）和 `inside` |
-| `stiffness` | (3, 3) float64 或 None | meV Å² | 自旋波刚度 D：小 **q** 自旋波的能量为 **q** · D **q** |
-| `stiffness_error` | float64 或 None | meV Å² | 不同拟合范围和阶数之间 D 沿某方向的最大变化；若张量沿某方向对 D 的偏差更大，则取该偏差 |
-| `curie_mean_field` | float64 | K | 平均场近似下的居里温度 |
-| `curie_rpa` | float64 或 None | K | 无规相近似下的居里温度；当网格上某个螺旋或它们之间的插值能量等于或低于铁磁体时为 None，并给出警告 |
-| `moment` | float64 | Bohr 磁子 | 铁磁体的磁化强度，按每个磁性原子计 |
-| `moment_change` | float64 | | 网格上各螺旋中磁性原子磁矩的最大变化，以铁磁体磁矩的分数表示 |
-| `mesh` | (3,) int32 | | 螺旋网格 |
-| `cell` | (3, 3) float64 | Å | 晶胞矢量（按行） |
-| `vectors` | (V, 3) int32 | | 各星中的每个晶格矢量，晶格坐标 |
-| `couplings` | (V,) float64 | meV | 每个矢量的 J |
+| `spirals` | polars.DataFrame | | 每个计算过的自旋螺旋一行：`q1`、`q2`、`q3`（分数），`qx`、`qy`、`qz`（1/Å），`energy`（相对于铁磁体，meV/磁性原子），`moment`（玻尔磁子，磁性原子球内磁矩的大小），`weight`（它的等价波矢占网格的比例，不在网格上时为 0）和 `iterations` |
+| `shells` | polars.DataFrame | | 每个近邻组一行，由近到远：`n1`、`n2`、`n3`（int32，组内一个矢量的晶格坐标），`x`、`y`、`z`（Å），`distance`（Å），`count`（int32），`J`（meV），`pair_energy`（2 J，meV）和 `inside`（bool，见[下文](#the-range-of-j)） |
+| `stiffness` | (3, 3) float64 或 None | meV Å² | 自旋波刚度 D：小 **q** 的自旋波能量为 **q** · D **q** |
+| `stiffness_error` | float64 或 None | meV Å² | 取下面两者中较大的：改变拟合范围或阶数时，D 沿某一方向的最大变化；张量与某一方向的 D 之间的最大差别 |
+| `curie_mean_field` | float64 | K | 平均场近似的居里温度 |
+| `curie_rpa` | float64 或 None | K | 无规相近似的居里温度。如果网格上某个自旋螺旋的能量，或者网格点之间插值得到的能量，不高于铁磁体，则为 None 并发出警告 |
+| `moment` | float64 | 玻尔磁子 | 铁磁体中平均每个磁性原子的磁化强度 |
+| `moment_change` | float64 | | 网格的各个自旋螺旋中，磁性原子磁矩的最大变化，以它在铁磁体中的磁矩为 1 |
+| `mesh` | (3,) int32 | | 自旋螺旋的网格 |
+| `cell` | (3, 3) float64 | Å | 晶胞矢量，每行一个 |
+| `vectors` | (V, 3) int32 | | 所有近邻组的全部格矢，以晶格坐标表示 |
+| `couplings` | (V,) float64 | meV | `vectors` 中每个格矢的 J |
 
-`energy(q)` 给出任意波矢（分数）平面螺旋的能量（meV 每磁性原子）：在网格点上与网格值完全一致，之间用交换相互作用插值。`magnons(q)` 给出自旋波能量 4 `energy(q)` / `moment`（meV）。
+有两个方法可以计算任意波矢处的结果，波矢以倒格矢的分数表示：
 
-交换相互作用由网格能量经 Fourier 求和得到。沿某矢量取 N 个波矢的网格确定 N 倍晶胞超胞内的相互作用。超胞以外的相互作用折叠到内部：一个星的 J 是它按该超胞矢量平移的各个像的 J 之和。位于超胞 Wigner–Seitz 胞边界上的星把其 J 均分给各像，`inside` 为 False。折叠保持所有 J 之和，即网格能量的平均值，它给出平均场居里温度：不同网格之间变化很小，铁的 4 × 4 × 4 螺旋为 1588 K，8 × 8 × 8 为 1583 K。在金属中 J 衰减缓慢且变号，因此较远星的 J 随网格变化。在解读第三个星及更远者之前，应比较两个网格（如 6 和 8）。刚度来自它专用的螺旋，而不是来自 J R² 之和（该和在金属中不收敛）。
+- `energy(q)` 返回平面自旋螺旋的能量，单位 meV/磁性原子。它在网格点上是精确的，在网格点之间由交换相互作用插值。
+- `magnons(q)` 返回自旋波的能量，即 4 `energy(q)` / `moment`，单位 meV。
 
-螺旋的磁矩大小会弛豫。在 PBE 的铁中，球内磁矩从铁磁态的 2.3 Bohr 磁子降到 N 处的 1.8 和 H 处的 1.3。因此这里的交换相互作用是磁矩弛豫后的平面螺旋能量对应的值（[Rosengaard and Johansson (1997)](../reference/references.md#rosengaard1997) 也从 DFT 螺旋得到它们），而不是铁磁体磁矩小角度转动对应的值，后者由 [Pajda et al. (2001)](../reference/references.md#pajda2001) 的 Green 函数方法给出。`moment_change` 说明相差多少，超过 10 % 时给出警告。
+### J 的作用范围 { #the-range-of-j }
 
-`spiral_energies(system, calculator, q)` 是其下一层：任意波矢（倒格矢分数）平面螺旋相对铁磁体的能量。它的晶胞可以含多个磁性原子，每个按其位置 **x** 转过 2π **q** · **x**。**q**/2 为 k 点的螺旋中，每种自旋用自己的平面波，其他螺旋两种自旋都用 **k** 的平面波，如上。它返回一个 `SpiralEnergies`，包含 `waves`、`cartesian`（1/Å）、`energies`（meV 每磁性原子）、`moments`（每个螺旋中各原子磁矩的大小，Bohr 磁子）、`ferromagnet`（铁磁体的相应值）、`magnetization`（每磁性原子）、`magnetic`（bool，赋了磁矩的原子）和 `iterations`。
+J 由网格上的能量经傅里叶求和得到。沿某个矢量有 N 个波矢的网格，只能分辨 N 个晶胞的超胞以内的相互作用。更远的相互作用会折叠到超胞以内：一个近邻组的 J，是它在各个超胞中的镜像的 J 之和。如果一个近邻组正好落在超胞 Wigner–Seitz 原胞的边界上，J 就平均分给它的各个镜像，`inside` 为 False。
+
+金属的 J 随距离衰减很慢，而且会变号，所以较远近邻组的 J 与网格有关。在使用第三组或更远的 J 之前，应比较两种网格，例如 6 和 8。
+
+折叠时，原子与它自身在各超胞中的镜像之间的 J 会丢失，除此之外，所有 J 之和保持不变。剩下的这个和等于网格上能量的平均值，由它得到平均场的居里温度。所以这个温度随网格变化很小：铁在 4 × 4 × 4 网格上为 1588 K，在 8 × 8 × 8 网格上为 1583 K。刚度由专门的自旋螺旋得到，不是由 J R² 求和得到，因为金属的这个求和不收敛。
+
+### 磁矩大小的变化 { #moments-that-change-size }
+
+自旋螺旋中磁矩的大小没有固定，会发生变化。以 PBE 计算的铁为例，球内的磁矩在铁磁体中为 2.3 玻尔磁子，在 N 点降到 1.8，在 H 点降到 1.3。`exchange` 得到的 J 描述的是磁矩大小可以弛豫的平面自旋螺旋的能量。[Rosengaard 和 Johansson (1997)](../reference/references.md#rosengaard1997) 的 J 也由 DFT 计算的自旋螺旋得到。如果让铁磁体的磁矩只转动很小的角度，得到的是另一种 J，[Pajda 等 (2001)](../reference/references.md#pajda2001) 的格林函数方法计算的就是那一种，与 `exchange` 的 J 不同。`moment_change` 表示变化有多大，超过 10% 时 `exchange` 会发出警告。
+
+## 单个自旋螺旋的能量 { #energies-of-single-spirals }
+
+`spiral_energies(system, calculator, q)` 是 `exchange` 内部调用的函数。它返回任意波矢的平面自旋螺旋相对于铁磁体的能量，**q** 以倒格矢的分数表示。晶胞可以有几个磁性原子，位于 **x** 的原子转过 2π **q** · **x**。[平面波](#how-the-spirals-are-computed)的选取方法与上面相同，取决于 **q**/2 是不是 k 点。
+
+结果是一个 `SpiralEnergies`，包含：
+
+- `waves`，以及以 1/Å 为单位的 `cartesian`；
+- `energies`，单位 meV/磁性原子；
+- `moments`，每个自旋螺旋中每个原子磁矩的大小；`ferromagnet`，铁磁体中磁矩的大小。单位都是玻尔磁子；
+- `magnetization`，铁磁体中平均每个磁性原子的磁化强度；
+- `magnetic`，每个原子一个 bool，表示这个原子是否设置了磁矩；
+- `iterations`。
 
 ## 错误 { #errors }
 
-`exchange` 和 `spiral_energies` 对非 DFT 的计算器以及螺旋不支持的设置抛出 `InvalidParameter`：自旋轨道耦合、DFT+U、`"r2scan"`、`"hse"`、超软或 PAW 赝势、混合精度、约束或弛豫磁矩。没有 `magmoms` 以及波矢形状不是 (Q, 3) 时也抛出。`exchange` 还在晶胞没有磁性原子或多于一个时、网格不是一个或三个正整数（且不能全为 1）时、k 点不是网格的偶数倍时抛出。不收敛的螺旋抛出 `CalculationFailed`。当某个螺旋低于铁磁体时给出警告：此时铁磁体不是这些螺旋的基态，无规相近似不给出居里温度。当仅仅是网格螺旋之间的插值能量低于铁磁体时给出另一个警告：应尝试更密的网格。
+在以下情况下，`exchange` 和 `spiral_energies` 会抛出 `InvalidParameter`：
+
+- 计算器不是 `DFT`，或者没有设置 `magmoms`；
+- 计算器使用了自旋螺旋不支持的设置：自旋轨道耦合、DFT+U、`"r2scan"`、`"hse"`、超软或 PAW 赝势、混合精度、`total_magnetization`、约束磁矩或弛豫磁矩；
+- `spiral_energies` 的波矢形状不是 (Q, 3)。
+
+`exchange` 在以下情况下也会抛出 `InvalidParameter`：
+
+- 晶胞中没有磁性原子，或者多于一个；
+- 网格不是一个或三个正整数，或者三个都是 1；
+- k 点数不是网格的偶数倍。
+
+有自旋螺旋不收敛时，两个函数都会抛出 `CalculationFailed`。
+
+如果某个自旋螺旋的能量低于铁磁体，`exchange` 会发出警告。这说明铁磁体不是基态，无规相近似得不到居里温度。如果只是网格点之间插值得到的能量低于铁磁体，它也会发出警告，这时应换用更密的网格。
 
 ## 定义 { #definition }
 
-模型是磁矩单位矢量 **e** 上的经典 Heisenberg 模型，每对计两次，磁矩大小包含在 J 中，J > 0 为铁磁（[Pajda et al. (2001)](../reference/references.md#pajda2001)）：
+所用模型是磁矩单位矢量 **e** 的经典 Heisenberg 模型。每个原子对计入两次，磁矩的大小包含在 J 中，J > 0 为铁磁耦合（[Pajda 等 (2001)](../reference/references.md#pajda2001)）：
 
 $$
 H = -\sum_{i \neq j} J_{ij}\, \mathbf e_i \cdot \mathbf e_j .
 $$
 
-一对的能量为 2J。波矢 **q** 的平面螺旋每磁性原子的能量代价为
+所以一个原子对的耦合为 2J。波矢为 **q** 的平面自旋螺旋，平均每个磁性原子的能量为
 
 $$
 \Delta E(\mathbf q) = J(0) - J(\mathbf q), \qquad
 J(\mathbf q) = \sum_{\mathbf R \neq 0} J(\mathbf R) \cos(\mathbf q \cdot \mathbf R),
 $$
 
-在 $N_q$ 个波矢的网格上，相互作用为
+在有 $N_q$ 个波矢的网格上，相互作用为
 
 $$
 J(\mathbf R) = -\frac{1}{N_q} \sum_{\mathbf q} \Delta E(\mathbf q) \cos(\mathbf q \cdot \mathbf R),
 \quad \mathbf R \neq 0 .
 $$
 
-自旋波的能量为 $\hbar\omega(\mathbf q) = 4\,\Delta E(\mathbf q) / m$，$m$ 是以 Bohr 磁子为单位的磁矩（[Halilov et al. (1998)](../reference/references.md#halilov1998)），小 q 时 $\hbar\omega = \mathbf q \cdot D\, \mathbf q$。沿每个方向的 D 是把 $D q^2 + b q^4 + c q^6$ 拟合到沿该方向的六个螺旋得到的。居里温度是经典自旋的值：
+自旋波的能量为 $\hbar\omega(\mathbf q) = 4\,\Delta E(\mathbf q) / m$，其中 $m$ 是以玻尔磁子为单位的磁矩（[Halilov 等 (1998)](../reference/references.md#halilov1998)）。**q** 很小时，$\hbar\omega = \mathbf q \cdot D\, \mathbf q$。为得到某个方向的 D，用 $D q^2 + b q^4 + c q^6$ 拟合沿这个方向的六个自旋螺旋的自旋波能量。居里温度是经典自旋的结果：
 
 $$
 k_B T_C^{\mathrm{MFA}} = \frac{2}{3} \bigl\langle \Delta E(\mathbf q) \bigr\rangle, \qquad
 k_B T_C^{\mathrm{RPA}} = \frac{2}{3} \Bigl\langle \frac{1}{\Delta E(\mathbf q)} \Bigr\rangle^{-1},
 $$
 
-平均取遍布里渊区。第一式是网格螺旋能量的平均值。对第二式，ΔE 插值到沿每个矢量 32、64 和 128 个波矢、不含 Γ 的网格上，再外推到无限密网格。不计算每个晶胞含多个磁性原子的情形、锥形螺旋以及固定大小磁矩的情形，也不计算无规相近似以外的居里温度修正。自旋轨道耦合带来的 [Dzyaloshinskii–Moriya 相互作用](dmi.md)有单独的页面。
+其中的平均对布里渊区进行。第一个平均取自网格上的自旋螺旋。第二个平均则把 ΔE 插值到沿每个矢量有 32、64 和 128 个波矢的网格上，不含 Γ 点，再外推到无限密的网格。
 
-<!-- translated from 65aebfb1a6ce -->
+`exchange` 不支持每个晶胞有几个磁性原子、锥形自旋螺旋，也不支持固定磁矩的大小；除无规相近似外，它不对居里温度做其他修正。由自旋轨道耦合引起的 [Dzyaloshinskii–Moriya 相互作用](dmi.md)另有一页。
+
+<!-- translated from 5c9bb0e11629 -->

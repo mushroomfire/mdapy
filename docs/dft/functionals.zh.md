@@ -106,7 +106,7 @@ HSE06 是 [Heyd、Scuseria 和 Ernzerhof (2003)](../reference/references.md#heyd
 ```python
 from mdapy.calculators import DFT
 
-# cell：一个大的 System；silicon：硅晶体；两者沿 a、b、c 周期性
+# cell：一个大的 System；silicon：硅晶体；两者沿 a、b、c 都是周期性的性
 dft = DFT(500.0, kpoints=(1, 1, 1), functional="hse")
 result = dft.compute(cell, ("energy", "forces"))  # 大晶胞，仅 Γ 点
 
@@ -184,7 +184,7 @@ result.entropy_term  # eV：-TS，含交换关联部分
 dft.last["xc_entropy"]  # eV：仅该部分
 ```
 
-除了占据数的熵，这个自由能自身也有熵，即 −∂F<sub>xc</sub>/∂T。`entropy_term` 包含这两部分，由它得到的[内能](warm-dense-matter.md#free-energy-and-internal-energy)和[冲击绝热线](../properties/shock-hugoniot.md)也是如此。
+除了占据数的熵，这个自由能自身也有熵，即 −∂F<sub>xc</sub>/∂T。`entropy_term` 包含这两部分，由它得到的[内能](warm-dense-matter.md#free-energy-and-internal-energy)和[Hugoniot 曲线](../properties/shock-hugoniot.md)也是如此。
 
 ![分别用冷电子泛函和热电子泛函计算的热铝的压强](images/thermal-xc-aluminium.png)
 
@@ -194,7 +194,7 @@ dft.last["xc_entropy"]  # eV：仅该部分
 
 如果要计算能量差，例如冲击波前后两个态之差，就用同一个泛函计算所有的态，冷的态使用较低的 `electron_temperature`。
 
-两个泛函都支持模守恒和超软赝势，也支持混合精度；`"lda_gdsmfb"` 还支持共线和非共线自旋。目前没有专为它们生成的赝势，请使用 LDA 或 PBE 的赝势。它们不能用于 PAW 数据集、介电响应、微扰理论的声子和电子-声子耦合，也不能用于 `hot_electrons`，因为后者的计算器描述的是基态。
+两个泛函都支持模守恒和超软赝势，也支持混合精度；`"lda_gdsmfb"` 还支持共线和非共线自旋。目前没有专为它们生成的赝势，请使用 LDA 或 PBE 的赝势。它们不能用于 PAW 数据集、介电响应、微扰理论的声子和电声耦合，也不能用于 `hot_electrons`，因为后者的计算器描述的是基态。
 
 ## 定义 { #definition }
 

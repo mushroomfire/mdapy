@@ -29,7 +29,7 @@
 from mdapy.calculators import DFT
 from mdapy.errors import CalculationFailed
 
-# slab: 带真空层的金属平板模型的 System，沿 a、b、c 周期
+# slab: 带真空层的金属平板模型的 System，沿 a、b、c 都是周期性的
 dft = DFT(600.0, preconditioner="ldos")
 try:
     result = dft.compute(slab, ("energy", "forces", "virial"))

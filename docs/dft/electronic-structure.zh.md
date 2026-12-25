@@ -120,7 +120,7 @@ with plot.style():
 | `cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)` | `CrystalOrbitalPopulations` | 距离小于 `cutoff` Å 的原子对的 COHP 和 COOP 及其积分（[详见](bonding.md)） |
 | `hyperfine(isotopes=None)` | [`HyperfineTensors`](hyperfine.md#results) | 带自旋的分子或缺陷中原子核的超精细张量，单位 MHz；需要 PAW 数据集 |
 | `zero_field_splitting()` | [`ZeroFieldSplitting`](zero-field-splitting.md#results) | 自旋为 1 或更大、只用 Γ 点计算时，由电子的偶极相互作用引起的零场分裂，单位 MHz |
-| `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | 把超胞的能带展开到原胞的一条路径上（[详见](unfolding.md)） |
+| `unfold(primitive, path, *, points=51, bands=None)` | `UnfoldedBandStructure` | 把超胞的能带反折叠到原胞的一条路径上（[详见](unfolding.md)） |
 | `bader()` | `BaderResult` | 每个原子的 Bader 电荷和体积，有自旋时还有磁矩（[详见](charges.md#bader-charges-of-a-ground-state)） |
 | `work_function(axis=None)` | (2,) float64 | 平板模型上、下表面的功函数，单位 eV（[详见](slabs.md#work-functions)） |
 | `dielectric(mesh=None)` | `DielectricResponse` | 绝缘体的高频介电张量和 Born 有效电荷（[详见](dielectric.md)） |

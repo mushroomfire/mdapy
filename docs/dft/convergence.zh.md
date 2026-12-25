@@ -144,7 +144,7 @@ $$
 ```python
 from mdapy.calculators import DFT
 
-# cell：晶体的 System，沿 a、b、c 周期性
+# cell：晶体的 System，沿 a、b、c 都是周期性的性
 
 dft = DFT(250.0, basis_correction=True)
 dft.compute(cell, ("energy", "forces", "virial"))

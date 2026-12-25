@@ -84,9 +84,9 @@ of [Savin et al. (1992)](../reference/references.md#savin1992), [defined
 below](#definition):
 
 - near 1 where electrons are paired, in bonds, lone pairs and shells;
-- ½ where they are as free as in a uniform gas;
-- small between shells and between the atoms of transition metals. Between the atoms of
-  simple metals, such as aluminium, it is about ½.
+- ½ where they are as free as in a uniform gas, and about this value between the atoms of
+  simple metals such as aluminium;
+- small between shells and between the atoms of transition metals.
 
 The kinetic energy density and the ELF are computed from the pseudo-wavefunctions of the
 valence electrons, as in VASP and Quantum ESPRESSO:

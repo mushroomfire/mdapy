@@ -74,7 +74,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `spin_orbit` | bool | `False` | | 考虑自旋轨道耦合，需要全相对论赝势；这时能带是旋量（[自旋轨道耦合](noncollinear.md#spin-orbit-coupling)） |
 | `spin_spiral` | (3,) float64 | `None` | | 自旋螺旋的波矢 **q**，以倒格矢的分数表示。晶胞中的磁矩由 `magmoms` 以矢量形式给出，在位于 **R** 的晶胞中绕 z 轴转过 2π **q** · **R**（[自旋螺旋](spin-spirals.md)） |
 | `hubbard` | 从 str 到 (str, float64) 的字典 | `None` | eV | DFT+U：为每种元素指定一个赝轨道的名称（例如 `"3d"`）和 U 值（[DFT+U](functionals.md#dftu)） |
-| `dipole_correction` | int32 或 str | `None` | `0`、`1`、`2`、`"x"`、`"y"`、`"z"` | 用于沿这个晶胞矢量有真空的平板模型或分子：加入一个锯齿势，抵消偶极的周期性镜像产生的电场（[平板模型与偶极修正](slabs.md#slabs-and-the-dipole-correction)） |
+| `dipole_correction` | int32 或 str | `None` | `0`、`1`、`2`、`"x"`、`"y"`、`"z"` | 用于沿这个晶胞矢量有真空的平板模型或分子：加入一个锯齿势，抵消偶极的周期镜像产生的电场（[平板模型与偶极修正](slabs.md#slabs-and-the-dipole-correction)） |
 
 ### 自洽计算 { #the-self-consistent-field }
 
@@ -94,7 +94,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `moment_radius` | float64 | `None` | Å | 考虑自旋时，在每个原子周围以此为半径的球内积分得到原子的磁矩。默认为最短原子间距（计入周期性镜像）的一半。所有原子用同一个半径，所以球互不重叠。设置 `constrain_moments` 时，这是约束所用球的外半径 |
+| `moment_radius` | float64 | `None` | Å | 考虑自旋时，在每个原子周围以此为半径的球内积分得到原子的磁矩。默认为最短原子间距（计入周期镜像）的一半。所有原子用同一个半径，所以球互不重叠。设置 `constrain_moments` 时，这是约束所用球的外半径 |
 | `constrain_moments` | bool 或 str | `False` | `True`、`"exact"`、`"penalty"` | 把每个原子在球内积分得到的磁矩 M 固定为 `magmoms` 给定的值 m。`True` 或 `"exact"` 的误差在 1e-4 玻尔磁子以内。`"penalty"` 只加上能量 `constraint_strength` (M − m)²，因此 M 达不到 m，与 Quantum ESPRESSO 的 `constrained_magnetization = "atomic"` 相同。非共线自旋或自旋轨道耦合时，固定的是整个矢量（[约束磁矩](constraints.md)） |
 | `constraint_strength` | float64 | 1.0 | eV/玻尔磁子² | 约束的强度 λ |
 | `relax_moments` | bool | `False` | | `magmoms` 为共线磁矩的自洽计算不收敛时，弛豫磁矩（[弛豫不收敛计算的磁矩](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge)） |
@@ -246,7 +246,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | `compute` | `InvalidParameter` | 盒子沿 a、b、c 不全是周期性的；有元素没有赝势；磁矩列表的长度不等于原子数 |
 | | `ValueError` | 赝势中没有 `hubbard` 指定的轨道 |
 | | `MissingProperty` | 体系没有 `element` 列 |
-| | `MemoryError` | 显存不足。错误消息说明能带最多占多少、计算停止后还剩多少、其他进程占用多少，并给出解决办法：增大 `kspacing`、降低 `encut`、用 `comm` 让几块 GPU 分担 k 点，或者减少同一块 GPU 上同时进行的计算 |
+| | `MemoryError` | 显存不足。错误消息说明能带最多占多少、计算停止后还剩多少、其他进程占用多少，并说明解决办法：增大 `kspacing`、降低 `encut`、用 `comm` 让几块 GPU 分担 k 点，或者减少同一块 GPU 上同时进行的计算 |
 | | [`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) | 自洽计算不收敛，消息中列出最后几步的能量。考虑自旋时，如果迭代发散，绝对磁化强度超过了电子数，也会抛出，因为没有哪种密度能做到这一点。用 pslibrary 含半芯态的镍数据集和默认混合比例计算几个原子的晶胞时出现过这种情况，`mixing` 取 0.2 或 0.3 可以避免。设置 `rescue=True` 后，会先尝试[其他设置](scf.md#rescuing-a-field)，都不行才抛出错误 |
 
 ## 已移走的章节 { #sections-that-moved }

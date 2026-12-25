@@ -38,7 +38,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 | [`Wall`](walls.md) | `fix wall/reflect`；移动的壁面用 `fix wall/piston`，它只能放在 z 的下侧并向上移动 |
 | [`Indenter`](indentation.md) | `fix indent` |
 | [`ElectronicStopping`](electronic-stopping.md) | `fix electron/stopping` |
-| [`TwoTemperature`](two-temperature.md) | `fix ttm`，仅限[它能做到的情况](two-temperature.md#how-it-acts) |
+| [`TwoTemperature`](two-temperature.md) | `fix ttm`，仅限[它能做到的情况](two-temperature.md#in-lammps) |
 | [`Switch`](switching.md) | 没有，请用 `engine="mdapy"` |
 | [`SpinLangevin`](spin-lattice.md) | 没有。把 LAMMPS 的势函数和磁性势函数一起放进 `Overlay`，用 MDAPY 自带的分子动力学运行 |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | 没有。它需要 MDAPY 的 `EAM`、`NEP` 或 `MIRAP`。LAMMPS 有自己的 `fix atom/swap`，可以用 `md.command` 定义 |
@@ -126,4 +126,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 其他错误见[运行分子动力学](running.md#errors)。
 
-<!-- translated from 3479616a48de -->
+<!-- translated from 8ad5783e35c4 -->

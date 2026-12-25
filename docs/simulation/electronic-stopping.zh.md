@@ -1,13 +1,13 @@
 # 电子阻止
 
-<p class="runs-on" markdown>**运行位置** CPU，可在多进程上 · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix electron/stopping`</p>
+<p class="runs-on" markdown>**运行环境** CPU，可以用多个进程 · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix electron/stopping`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    在 LAMMPS 中，`fix electron/stopping` 不把能量交给 `TwoTemperature`。使用 LAMMPS 计算器时，`MolecularDynamics(..., engine="mdapy")` 在 MDAPY 动力学中同时运行两者，力由 LAMMPS 计算。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    LAMMPS 不能把 `fix electron/stopping` 的能量传给 [`TwoTemperature`](two-temperature.md)。要用 LAMMPS 的势函数同时使用这两项，请把 LAMMPS 计算器传给 `MolecularDynamics(..., engine="mdapy")`。这时动力学由 MDAPY 完成，力由 LAMMPS 计算，详见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
-`ElectronicStopping` 是[分子动力学](running.md)运行的一个[控制项](controls.md)，用电子的摩擦减慢快原子。势函数描述原子如何相互推挤。几百 eV 或更高的原子（如辐照损伤级联中被中子或离子撞出的原子）还会把能量损失给它穿过的电子，而势函数没有包含这一损失。
+能量达到几百 eV 或更高的原子，穿过材料时会把一部分能量损失给电子。辐照损伤中就有这样的原子，例如被中子撞出的原子，或者注入的离子。势函数只描述原子之间怎样相互推挤，不包含这部分损失。要考虑它，请使用 `ElectronicStopping`。它是[分子动力学](running.md)的一个[控制项](controls.md)，用摩擦力减慢快原子。
 
-300 K 铜中 500 eV 的初级离位原子，带与不带 [Lindhard and Scharff (1961)](../reference/references.md#lindhard1961) 阻止运行：
+下面的例子中，300 K 的铜晶体里有一个原子以 500 eV 出发，相当于辐照损伤中的初级离位原子。模拟做两次，一次使用 [Lindhard and Scharff (1961)](../reference/references.md#lindhard1961) 的阻止本领，一次没有电子阻止：
 
 ```python
 import numpy as np
@@ -28,7 +28,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     md.run(500, ensemble="nvt", temperature=300)
     warm = md.system
 
-# Lindhard–Scharff 给出的铜原子在铜中的阻止本领，正比于速度
+# Lindhard–Scharff 公式：铜原子在铜中的阻止本领，与速度成正比
 z, a0, e2 = 29.0, 0.529177, 14.399645  # Bohr 半径（Å），e²（eV Å）
 bohr = 21876.9  # Bohr 速度，Å/ps
 density = 4 / 3.615**3  # 每 Å³ 原子数
@@ -53,7 +53,7 @@ for name, controls in (("with", [stopping]), ("without", [])):
         runs[name] = md.thermo
 ```
 
-`thermo` 记录 `electronic_loss`，即自运行开始以来原子交给电子的能量。它等于晶体总能量的减少量：
+`thermo` 记录 `electronic_loss`，也就是这段模拟开始以来原子损失给电子的能量。它应当等于晶体总能量减少的量，所以把两者画在一起：
 
 ```python
 from mdapy.visualization import plot
@@ -78,52 +78,72 @@ with plot.style():
 
 ![铜中 500 eV 原子交给电子的能量随时间变化，以及有无电子阻止时晶体的温度](images/electronic-stopping.png)
 
-*a：原子交给电子的能量与晶体损失的总能量，两者相差在 0.2 eV 内。0.12 ps 内级联中的原子减慢到 10 eV 以下，电子取走了 110 eV，即 500 eV 的五分之一。b：晶体温度，起初因初级离位原子的 500 eV 为 650 K，之后晶体把它分配到动能和势能。有阻止时它稳定的温度低 40 K，这对应电子取走的 110 eV。*
+*a：交给电子的能量和晶体损失的总能量，两者相差不超过 0.2 eV。b：有电子阻止和没有电子阻止时，晶体的温度。*
+
+**能量（a）。** 0.12 ps 之内，级联碰撞中的所有原子都减慢到 10 eV 以下，这是 `min_energy` 的默认值，电子阻止到此结束。到这时，电子一共拿走了 110 eV，约为 500 eV 的五分之一。
+
+**温度（b）。** 晶体的温度从 650 K 开始，因为离位原子的 500 eV 也算作热。随后晶体把一部分动能变成势能，温度下降。有电子阻止时，温度最后低 40 K，因为电子拿走了 110 eV。
 
 ## 参数 { #parameters }
 
-`ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)`，通过 `controls` 传给 `run` 或 `iterate`，一次运行一个。
+`ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` 通过 `controls` 传给 `run` 或 `iterate`，一段模拟只能有一个：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `stopping` | dict | | eV, eV/Å | 每种元素的 `(energies, values)`：动能（正且递增，各元素相同）和各处的电子阻止本领；中间线性插值 |
-| `min_energy` | float64 | 10.0 | eV | 原子动能低于它时不受阻止 |
-| `min_neighbors` | int32 | 1 | | 原子要受阻止需要在势函数截断半径内具有的近邻数，使离开材料的原子不受阻止；0 表示不要求 |
-| `mask` | (N,) bool | `None` | | 可能受阻止的原子；`None` 为全部原子 |
+| `stopping` | dict | | eV, eV/Å | 每种元素一个表 `(energies, values)`：两个或更多个动能，必须为正并且递增，以及每个动能下的电子阻止本领，中间线性插值。所有元素的动能必须相同 |
+| `min_energy` | float64 | 10.0 | eV | 动能低于它的原子不会减慢 |
+| `min_neighbors` | int32 | 1 | | 势函数的截断半径之内至少有这么多个原子时，才会减慢这个原子。这样，已经离开材料的原子就能自由飞行。设为 0 时不看近邻 |
+| `mask` | (N,) bool | `None` | | 哪些原子可以减慢，`None` 表示全部原子 |
 
-`ElectronicStopping.read(path, elements, **options)` 读取 LAMMPS 格式的表：每个能量（eV）一行，后接各元素的阻止本领（eV/Å），按 `elements` 的顺序；行中 `#` 之后是注释。`options` 为 `min_energy`、`min_neighbors` 和 `mask`。
+如果阻止本领存在 LAMMPS 格式的文件里，可以用 `ElectronicStopping.read(path, elements, **options)` 读取。文件的每一行先写能量，单位 eV，再写每种元素的阻止本领，单位 eV/Å。`#` 之后都是注释。`options` 是 `min_energy`、`min_neighbors` 和 `mask`。
 
 | 名称 | 类型 | 含义 |
 |---|---|---|
 | `path` | str 或 os.PathLike | 文件 |
-| `elements` | str 序列 | 能量之后各列的元素 |
+| `elements` | str 序列 | 能量之后各列对应的元素，按列的顺序 |
+
+**从哪里得到这个表。** 这里需要的，是原子在你的材料中运动时的阻止本领。它通常来自 [SRIM](http://www.srim.org)，阻止本领的单位要选 eV/Å。也可以用 [`electronic_stopping`](../dft/electronic-stopping.md) 计算，它的结果有一个 `table()` 方法，返回的正是这种形式。在级联碰撞的能量范围内，阻止本领大致与速度成正比，例子里就是这样。
 
 ## 结果 { #results }
 
 | `thermo` 的列 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `electronic_loss` | float64 | eV | 运行开始以来原子交给电子的能量 |
+| `electronic_loss` | float64 | eV | 这段模拟开始以来，原子损失给电子的能量 |
 
 ## 如何起作用 { #how-it-acts }
 
-- 每一步中，在势函数的力之后，组内动能 $E = m |\mathbf{v}|^2 / 2$ 达到 `min_energy` 及以上、达到表的首个能量及以上，且在势函数截断半径内有 `min_neighbors` 个及以上原子的每个原子受力
-  $$\mathbf{F} = -S_e(E)\, \frac{\mathbf{v}}{|\mathbf{v}|},$$
-  其中 $\mathbf{v}$ 是该步中点的速度，即计算力时 velocity Verlet 所持有的速度，$S_e$ 在表中 $E$ 两侧能量之间线性。
-- 运行开始、第一步之前的力没有这一项，同 LAMMPS。
-- `electronic_loss` 在每一步累加每个原子的 $S_e |\mathbf{v}|\, \Delta t$。
-- 表中的阻止是材料中原子的阻止，通常取自 [SRIM](http://www.srim.org)（阻止本领的单位选 eV/Å），或由 [`electronic_stopping`](../dft/electronic-stopping.md) 计算（其 `table()` 就是一个）；在级联原子的能量范围它约正比于速度，如示例。
-- 在 [GPU](gpu.md) 上它在设备上起作用。在[多进程](processes.md)上每个进程减慢自己的原子，运行与单进程一致，误差仅为力的舍入。
-- 在 LAMMPS 中它是 `fix electron/stopping`，运行与 MDAPY 逐步一致。LAMMPS 在截断半径加近邻列表 skin（metal 单位下 2 Å）范围内计数近邻，MDAPY 只在截断半径内计数；处于两者之间（靠近表面）的原子在 LAMMPS 中受阻止而在 MDAPY 中不受。
+每一步算完势函数的力以后，MDAPY 会减慢 `mask` 中满足下列条件的原子：动能 $E = m |\mathbf{v}|^2 / 2$ 不低于 `min_energy`，也不低于表中的第一个能量，并且有 `min_neighbors` 个近邻。摩擦力是
+
+$$\mathbf{F} = -S_e(E)\, \frac{\mathbf{v}}{|\mathbf{v}|},$$
+
+其中 $S_e$ 是阻止本领，在表中 $E$ 两侧的两个能量之间插值。速度 $\mathbf{v}$ 是一步中点的速度，velocity Verlet 计算力时用的正是它。这一步损失的能量 $S_e |\mathbf{v}|\, \Delta t$ 会加到 `electronic_loss` 上。一段模拟开始时，第一步之前的力不包含摩擦力，与 LAMMPS 相同。
+
+使用[多个进程](processes.md)时，每个进程减慢自己的原子。结果与单进程一致，只差力的舍入误差。
+
+LAMMPS 的 `fix electron/stopping` 每一步的做法相同，只有近邻的计数方式不同。LAMMPS 数的是截断半径加上近邻列表的 skin 之内的原子，在 metal 单位下 skin 是 2 Å；MDAPY 只数截断半径之内的原子。因此在表面附近，如果一个原子的近邻全都在这两个距离之间，它在 LAMMPS 中会减慢，在 MDAPY 中不会。
 
 ## 错误 { #errors }
 
-当 `stopping` 不是 `(energies, values)` 的字典、能量不是正且递增或各元素不同、能量少于两个、值为负或非有限、`min_energy` 为负，以及 `min_neighbors` 不是 0 或更大的整数时，`ElectronicStopping` 抛出 `InvalidParameter`。`read` 在无法读取文件或缺少某元素的列时抛出该异常。
+`ElectronicStopping` 在下面几种情况会抛出 `InvalidParameter`：
 
-运行在以下情况抛出 `InvalidParameter`：第二个 `ElectronicStopping`、原子数不对的 `mask`、组内原子的元素没有表、原子没有 `element` 列，以及 `min_neighbors` 大于 0 而计算器没有截断半径。当受阻止的原子快于表的最后一个能量时抛出 `CalculationFailed`。
+- `stopping` 不是由 `(energies, values)` 组成的字典；
+- 某个表的能量少于两个，能量不为正或不是递增，阻止本领为负或不是有限的数，或者各元素的能量不同；
+- `min_energy` 为负，或者 `min_neighbors` 不是大于等于 0 的整数。
+
+文件无法读取，或者文件中不是每种元素恰好一列时，`ElectronicStopping.read` 也会抛出它。
+
+`run` 和 `iterate` 在下面几种情况会抛出 `InvalidParameter`：
+
+- 一段模拟中有两个 `ElectronicStopping`，或者它与 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 一起使用；
+- `mask` 的原子数与体系不同；
+- 体系没有 `element` 列，或者可以减慢的原子中有某种元素没有表；
+- `min_neighbors` 大于 0，而计算器没有截断半径。
+
+如果某个要减慢的原子，动能超过表中最后一个能量，它们会抛出 `CalculationFailed`。这时请把表延伸到更高的能量。
 
 ## 另见 { #see-also }
 
 - LAMMPS 的 [`fix electron/stopping`](https://docs.lammps.org/fix_electron_stopping.html)
-- [SRIM](http://www.srim.org)，物质中离子的阻止与射程
+- [SRIM](http://www.srim.org)，计算离子在物质中的阻止和射程
 
-<!-- translated from 73f14049c5fb -->
+<!-- translated from 253a1b3e7687 -->

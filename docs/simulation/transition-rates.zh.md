@@ -1,6 +1,8 @@
 # 由过渡态理论计算速率
 
-`mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)` 在简谐过渡态理论中给出热激活事件（如空位或溶质的跳跃）的速率：由势垒以及初态和鞍点的简正模式得到，鞍点由 [`neb`](neb.md) 找到。
+在给定温度下，空位或溶质原子多久跳一次？`mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)` 用简谐过渡态理论计算这类热激活事件的速率。它需要初态和鞍点，鞍点可以用 [`neb`](neb.md) 或 [`dimer`](dimer.md) 找到。根据这两个状态，它算出势垒，以及两个状态各自的简正模式。
+
+下面以钨里的一个空位为例，它跳到相邻的位置：
 
 ```python
 import numpy as np
@@ -30,10 +32,10 @@ band = neb(first, second, tungsten, images=5, max_force=1e-4)
 result = vineyard_rate(band.images[0], band.images[band.highest], tungsten)
 result.barrier  # eV，1.91
 result.prefactor  # THz，36
-result.rate(1500.0)  # 1/s，1.4e7，空位八个跳跃中的这一个
+result.rate(1500.0)  # 1/s，1.4e7，这是空位八种跳跃中的一种
 ```
 
-速率遵循 Arrhenius 直线：
+速率与温度的关系符合 Arrhenius 公式，画出来是一条直线：
 
 ```python
 from mdapy.visualization import plot
@@ -49,41 +51,49 @@ with plot.style():
 
 ![钨中空位跳跃的速率](images/transition-rate.png)
 
-*钨中空位沿 [111] 一个跳跃在 800 K 到 2400 K 的速率：势垒 1.91 eV，尝试频率 36 THz。*
+*钨中空位沿 [111] 做某一次跳跃的速率，从 800 K 到 2400 K。势垒是 1.91 eV，尝试频率是 36 THz。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `initial` | `System` | | 初态，能量极小点，周期性，须有 `mass` 或 `element` 列 |
-| `saddle` | `System` | | 鞍点，同样原子在同样盒子中，例如带爬坡像点的 [`neb`](neb.md) 能量最高的像点 |
+| `initial` | `System` | | 初态，是能量的极小点，在每个方向上都是周期的，有 `mass` 或 `element` 列 |
+| `saddle` | `System` | | 鞍点，原子和盒子都与初态相同。如果弹性带有爬坡像点，鞍点就是能量最高的像点 |
 | `calculator` | `Calculator` | | 计算能量和力 |
-| `displacement` | float64 | 0.005 | 求能量二阶导数时每个原子沿 x、y、z 正负方向的位移（Å） |
+| `displacement` | float64 | 0.005 | 计算能量的二阶导数时，每个原子沿 ±x、±y 和 ±z 移动的距离，单位 Å |
 
-能量二阶导数由力的中心差分得到：两个状态各每个原子六次计算。晶胞中每个原子都移动；周期晶胞的三个刚性平移不计。
+二阶导数由力的中心差分得到。两个状态中，每个原子都要计算六次力。晶胞里的原子全部参与计算。
 
 ## 结果 { #results }
 
-`vineyard_rate` 返回 `VineyardResult`。
+`vineyard_rate` 返回一个 `VineyardResult`。
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `barrier` | float64 | 鞍点能量减去初态能量，eV |
-| `prefactor` | float64 | 尝试频率，THz |
-| `initial` | (3N − 3,) float64 | 初态的频率（THz），升序 |
-| `saddle` | (3N − 4,) float64 | 鞍点稳定模式的频率（THz），升序 |
-| `unstable` | float64 | 鞍点不稳定模式的频率（THz），即虚频的大小 |
-| `rate(temperature)` | float64 或 (T,) float64 | 在以 K 为单位的温度下的速率（1/s） |
+| `barrier` | float64 | 鞍点的能量减去初态的能量，单位 eV |
+| `prefactor` | float64 | 尝试频率，单位 THz |
+| `initial` | (3N − 3,) float64 | 初态的频率，单位 THz，按升序排列 |
+| `saddle` | (3N − 4,) float64 | 鞍点的稳定模式的频率，单位 THz，按升序排列 |
+| `unstable` | float64 | 鞍点的不稳定模式的虚频的大小，单位 THz |
+| `rate(temperature)` | float64 或 (T,) float64 | 在一个或多个温度（K）下的速率，单位 1/s |
 
-该速率是从此初态经此鞍点的事件的速率。bcc 晶体中的空位有八个这样的跳跃（对称等价，到它的八个最近邻）；它们的速率相加。
+这是单个事件的速率，从这个初态出发，经过这个鞍点。等价的事件往往有好几个，它们的速率要相加。例如 bcc 晶体中的空位可以跳到八个最近邻中的任意一个，所以总速率是这里的八倍。
 
 ## 错误 { #errors }
 
-如果某状态不在每个方向周期、两状态原子或盒子不同、原子少于两个、位移不为正、计算器不计算能量和力、初态有负曲率模式，或鞍点不恰好有一个，`vineyard_rate` 抛出 `InvalidParameter`。温度不为正时 `rate` 抛出 `InvalidParameter`。
+`vineyard_rate` 在下面几种情况会抛出 `InvalidParameter`：
+
+- 某个状态不是在每个方向上都是周期的，或者既没有 `mass` 列，也没有 `element` 列；
+- 两个状态的原子数或盒子不同，或者原子少于两个；
+- `displacement` 不为正；
+- 计算器不能计算能量和力；
+- 初态有曲率为负的模式，或者鞍点的这种模式不是恰好一个。
+
+温度不为正时，`rate` 也会抛出它。
 
 ## 定义 { #definition }
 
-在简谐过渡态理论中，温度 T 下事件的速率为
+按照简谐过渡态理论，温度 T 下一个事件的速率是
 
 $$
 k = \nu^* \exp\left(-\frac{\Delta E}{k_\mathrm{B} T}\right),
@@ -91,9 +101,9 @@ k = \nu^* \exp\left(-\frac{\Delta E}{k_\mathrm{B} T}\right),
 \nu^* = \frac{\prod_{i=1}^{3N-3} \nu_i}{\prod_{i=1}^{3N-4} \nu_i^\mathrm{saddle}},
 $$
 
-其中 ΔE 为势垒，$\nu_i$ 为初态简正模式的频率，$\nu_i^\mathrm{saddle}$ 为鞍点稳定模式的频率，两者都略去周期晶胞的三个刚性平移，鞍点的不稳定模式不进入其乘积 ([Vineyard 1957](../reference/references.md#vineyard1957))。频率是动力学矩阵（能量二阶导数除以两个原子质量的平方根）的频率。
+其中 ΔE 是势垒（[Vineyard 1957](../reference/references.md#vineyard1957)）。$\nu_i$ 是初态简正模式的频率，$\nu_i^\mathrm{saddle}$ 是鞍点稳定模式的频率。鞍点的不稳定模式不计入，两个状态中周期晶胞的三个刚性平移也不计入。频率由动力学矩阵算出，这个矩阵是能量的二阶导数除以两个原子质量的平方根。
 
 !!! quote "请引用"
     [Vineyard (1957)](../reference/references.md#vineyard1957)。
 
-<!-- translated from ee1914d60e12 -->
+<!-- translated from 8ccd87a9c6da -->

@@ -124,7 +124,7 @@ The log starts with a heading and ends with a line that says how the search ende
 |---|---|---|
 | `system` | `System` | the last configuration, which is the saddle point if the search converged, with the `forces` of the calculator as a column and its `energy` in `info` |
 | `energy` | float64 | the energy of this configuration in eV |
-| `mode` | (N, 3) float64 | the direction of the dimer, of unit length. The energy has its lowest curvature along it, and at the saddle point its maximum |
+| `mode` | (N, 3) float64 | the direction of the dimer, of unit length. Along it the curvature of the energy is lowest, and at the saddle point the energy is at a maximum along it |
 | `curvature` | float64 | the curvature of the energy along `mode` in eV/Å², negative at a saddle point |
 | `converged` | bool | whether the force on every atom is below `max_force` and the curvature is negative |
 | `steps` | int32 | number of steps taken |
@@ -156,7 +156,8 @@ on its other side computed too. The direction and the curvature at the saddle po
 therefore accurate to second order in the `separation`.
 
 **Cost.** Each step computes the forces at the middle, at the far image, and once for each
-turn. The search of the first example needed 461 computations in 109 steps.
+turn. The final turns after convergence compute two images each. The search of the first
+example needed about 460 computations in 109 steps.
 
 ## Errors
 

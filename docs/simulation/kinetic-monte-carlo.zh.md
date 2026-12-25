@@ -1,13 +1,17 @@
 # 动力学蒙特卡洛
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md)（势函数在 GPU 上时） · 任意计算器</p>
 
-`mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99,
-centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0,
-max_searches=1000, prefactor=10.0, distance=0.1, barrier_difference=0.01,
-max_force=0.01, max_steps=1000, max_step=0.2, seed=0, log=None)` 在不被告知事件是什么的情况下，找出从某状态出发的热激活事件（如空位跳跃）：从某中心附近原子的随机推动出发做[二聚体](dimer.md)搜索，每个鞍点通过最小化连接到该状态和一个产物。`mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` 则在状态间行走，每次一个事件，按其速率抽取，时间按体系在每个状态中等待的时间前进：即自适应动力学蒙特卡洛 ([Henkelman and Jónsson 2001](../reference/references.md#henkelman2001))。分子动力学只能达到纳秒，而在室温下势垒为半电子伏的行走中，每一步持续约十微秒。
+分子动力学能达到纳秒量级。空位跳跃这类热激活事件，在这段时间里往往很少发生，因为两次事件之间，原子要振动很多次。动力学蒙特卡洛跳过了等待的过程：它从一个状态走到下一个状态，每次发生一个事件，时间则按体系在每个状态停留多久往前推进。室温下，势垒为半个电子伏特时，一步大约相当于十微秒。
 
-600 K 铜中空位的事件，搜索以缺一个近邻的十二个原子为中心：
+MDAPY 用两个函数来做这件事：
+
+- `find_events` 寻找离开一个状态的事件，不需要事先知道有哪些事件。它随机选一个中心，推动附近的原子，再从那里开始[二聚体](dimer.md)搜索。然后从鞍点的两侧分别做能量最小化，看这个鞍点是否把原来的状态和一个新状态连接起来。这个新状态称为产物。
+- `kinetic_monte_carlo` 完成整个行走。在每个状态下，它先找出事件，再按速率抽取其中一个，然后从这个事件的产物继续。
+
+这就是 [Henkelman and Jónsson (2001)](../reference/references.md#henkelman2001) 的自适应动力学蒙特卡洛。
+
+下面的例子寻找铜中一个空位在 600 K 下的事件。缺一个近邻的原子有十二个，搜索就以它们为中心：
 
 ```python
 import numpy as np
@@ -38,9 +42,9 @@ catalog.outcomes
 #  'barrier out of range': 0, 'not connected': 4}
 ```
 
-十二个近邻各以相同的势垒跳入空位，[微动弹性带](neb.md)给出同样的值；搜索各找到它们几次，当这十二个事件和找到它们的 56 次搜索达到 0.99 的置信度时停止。十二个势垒相差不到 1 meV，即鞍点在 `max_force` 为 0.01 eV/Å 时的收敛程度。
+十二个近邻中的每一个都能跳进空位，势垒与[微动弹性带](neb.md)找到的相同。这十二个势垒相差不到 1 meV，这也是 `max_force` 为 0.01 eV/Å 时鞍点收敛的精度。每种跳跃都被搜索找到了好几次。有 56 次搜索通向这十二个事件之一以后，置信度达到 0.99，搜索停止。4.86 eV 的那个事件在窗口之外，所以不计入。
 
-8 个事件的行走，空位在晶体中游走；中心（这里由一个函数给出）逐个状态跟随空位：
+第二部分让空位在晶体中行走 8 个事件。这里的 `centers` 是一个函数，所以每到一个新状态，搜索都会跟着空位走：
 
 ```python
 walk = kinetic_monte_carlo(
@@ -49,7 +53,7 @@ walk = kinetic_monte_carlo(
 len(walk.catalogs)  # 6 个状态，重访的状态只搜索一次
 walk.times[-1]  # 2858 ps
 
-# 空位的路径：每一步，沿移动原子的跳跃反向，
+# 空位的路径：每一步都与移动的原子方向相反，
 # 取最接近的晶格矢量
 track = [np.zeros(3)]
 for before, after in zip(walk.states[:-1], walk.states[1:]):
@@ -61,7 +65,7 @@ for before, after in zip(walk.states[:-1], walk.states[1:]):
     track.append(track[-1] - np.round(hop / (a / 2)) * (a / 2))
 squared = (np.array(track) ** 2).sum(axis=1)
 
-# 十二个长度 a / sqrt 2 跳跃的空位扩散：D = k a^2
+# 空位有十二种长度为 a / sqrt 2 的跳跃，扩散系数 D = k a^2
 rate = catalog.events.filter(catalog.events["relevant"])["rate"].mean()
 with plot.style():
     fig, ax = plot.figure("single", 70)
@@ -75,82 +79,105 @@ with plot.style():
 
 ![铜中空位的位移平方](images/kinetic-monte-carlo.png)
 
-*600 K 下一次 8 个事件行走中空位的位移平方（每步跳跃 a / √2），以及由单个跳跃速率得到的扩散系数直线。2.9 ns 内八次跳跃，与按十二个跳跃速率得到的平均跳跃次数相当；这次行走几次回退，停在直线之下，多次行走的平均则沿该直线。*
+*600 K 下，空位在一次 8 个事件的行走中的位移平方。直线由扩散系数得到，扩散系数由单个跳跃的速率算出。每次跳跃的长度都是 a / √2。*
+
+这次行走用了 2.9 ns，接近按这些速率跳八次平均所需的时间。空位有几次跳了回去，所以这次行走落在直线下方。只有许多次行走的平均才与直线相符。
 
 ## 参数 { #parameters }
 
+`mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, max_searches=1000, prefactor=10.0, distance=0.1, barrier_difference=0.01, max_force=0.01, max_steps=1000, max_step=0.2, seed=0, log=None)`
+
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 状态，先弛豫到能量极小；须有 `mass` 或 `element` 列；`movable` 列（(N, 3) bool）在为 False 的方向上使原子保持静止 |
+| `system` | `System` | | | 出发的状态，必须有 `mass` 或 `element` 列。先把它弛豫到能量极小点。要让原子在某些方向上不动，就加一个 `movable` 列，(N, 3) bool，在这些方向上设为 False |
 | `calculator` | `Calculator` | | | 计算能量和力 |
-| `temperature` | float64 | | K | 速率和能量窗口的温度 |
-| `confidence` | float64 | 0.99 | | 找到的相关事件达到该置信度时搜索停止：见[方法](#the-method) |
-| `centers` | (N,) bool 或 callable | `None` | | 搜索可以作为中心的原子，或给出它们的、以弛豫状态为参数的函数；默认为每个可自由移动的原子 |
-| `radius` | float64 | 4.0 | Å | 中心该距离内的原子被推动 |
-| `magnitude` | float64 | 0.1 | Å | 它们每个坐标随机推动的标准差 |
-| `window` | float64 | 20.0 | kT | 势垒高出最低势垒超过该值的事件不相关：不计入置信度，行走也从不取它们 |
-| `max_barrier` | float64 | 20.0 | eV | 高出状态超过该值的鞍点被丢弃 |
-| `max_searches` | int32 | 1000 | | 一个状态的最大搜索次数 |
-| `prefactor` | float64 | 10.0 | THz | 每个事件的尝试频率 |
-| `distance` | float64 | 0.1 | Å | 当没有原子离其在另一构型中的位置超过该值时，两个构型相同 |
-| `barrier_difference` | float64 | 0.01 | eV | 两个鞍点能量之差小于该值且构型相同时，属于同一事件 |
-| `max_force` | float64 | 0.01 | eV/Å | 二聚体的收敛判据；状态和产物弛豫到其十分之一 |
-| `max_steps` | int32 | 1000 | | 每次搜索和最小化的最大步数 |
-| `max_step` | float64 | 0.2 | Å | 二聚体一步中原子沿 x、y 或 z 的最大位移 |
-| `seed` | int32 | 0 | | 随机中心、推动和抽取的种子：同一种子，事件和行走相同 |
-| `log` | str、路径或流 | `None` | | 把每次搜索或行走每一步的一行写入该文件（覆盖）或该流 |
+| `temperature` | float64 | | K | 计算速率和 `window` 用的温度 |
+| `confidence` | float64 | 0.99 | | 相关事件达到这个置信度时，搜索停止，见[方法](#the-method) |
+| `centers` | (N,) bool 或 callable | `None` | | 搜索可以从哪些原子附近开始。可以是掩码，也可以是一个函数，它根据弛豫后的状态返回掩码。`None` 表示所有能自由移动的原子 |
+| `radius` | float64 | 4.0 | Å | 与中心的距离不超过它的原子都会被推动 |
+| `magnitude` | float64 | 0.1 | Å | 随机推动的标准差，指原子的每个坐标 |
+| `window` | float64 | 20.0 | kT | 势垒最多比最低的势垒高出这么多时，事件才算相关。其他事件不计入置信度，行走中也绝不会发生 |
+| `max_barrier` | float64 | 20.0 | eV | 鞍点比原来的状态高出的能量超过它时，丢弃这个鞍点 |
+| `max_searches` | int32 | 1000 | | 一个状态最多搜索多少次 |
+| `prefactor` | float64 | 10.0 | THz | 尝试频率，所有事件相同 |
+| `distance` | float64 | 0.1 | Å | 如果每个原子与它在另一个构型中的位置相距都不超过这个值，两个构型就算相同 |
+| `barrier_difference` | float64 | 0.01 | eV | 两个鞍点的能量差小于它，并且构型相同时，属于同一个事件 |
+| `max_force` | float64 | 0.01 | eV/Å | 二聚体的收敛标准。状态和产物弛豫到它的十分之一 |
+| `max_steps` | int32 | 1000 | | 每次搜索和每次能量最小化的最大步数 |
+| `max_step` | float64 | 0.2 | Å | 二聚体的一步中，原子沿 x、y 或 z 方向移动的最大距离 |
+| `seed` | int32 | 0 | | 所有随机数的种子。种子相同时，找到的事件和得到的行走都相同 |
+| `log` | str、路径或流 | `None` | | 日志写入的文件或流，已有的文件会被覆盖。每次搜索或行走的每一步写一行，见[日志](#the-log) |
 
-`kinetic_monte_carlo` 取同样的参数以及 `steps` (int32)，即行走的事件数；行走中每个新状态像 `find_events` 那样搜索，重访的状态保留首次访问找到的事件。
+`mdapy.simulation.kinetic_monte_carlo(system, calculator, *, temperature, steps, ...)` 的参数与上面相同，另外还有 `steps`（int32），即行走中的事件数。每到一个新状态，它都像 `find_events` 那样搜索。回到以前到过的状态时，它使用第一次到达时找到的事件。
 
-`find_events` 的日志对每次搜索记 `search`、`event`（它在已找到事件中的行号，无则为 −1）、`barrier` (eV)、`events` 和 `hits`（已找到的相关事件及找到它们的搜索次数）、`confidence`、`computations` 和 `wall` (s)，末尾是各结果类别的搜索次数。`kinetic_monte_carlo` 的日志每一步记 `step`、`time` (ps)、`energy` (eV)、`barrier` (eV)、`state`、`states`（已知状态数）、`computations` 和 `wall` (s)。
+### 日志 { #the-log }
+
+`find_events` 的日志中，一行对应一次搜索：
+
+- `search` 是搜索的序号；
+- `event` 是找到的事件在目前已找到的事件中排第几行，没有找到时为 −1；
+- `barrier` 的单位是 eV；
+- `events` 是相关事件的个数，`hits` 是找到它们的搜索次数；
+- 后面是 `confidence`、`computations` 和 `wall`（s）。
+
+最后几行统计每种结局各有多少次搜索。`kinetic_monte_carlo` 的日志中，一行对应一步，内容是 `step`、`time`（ps）、`energy`（eV）、`barrier`（eV）、`state`、`states`（已知状态的个数）、`computations` 和 `wall`（s）。
 
 ## 结果 { #results }
 
-`find_events` 返回 `EventCatalog`：
+`find_events` 返回一个 `EventCatalog`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `system` | `System` | 状态：搜索出发的极小点，带 `info` 中的 `energy` |
-| `energy` | float64 | 它的能量（eV） |
-| `temperature` | float64 | 速率和能量窗口的温度，K |
-| `events` | `polars.DataFrame` | 每个事件一行，按势垒升序：`barrier` 和 `reverse_barrier`（float64，eV，分别从状态和从产物到鞍点）、`rate`（float64，1/ps）、`count`（int32，找到它的搜索次数）和 `relevant`（bool，在能量窗口内） |
-| `saddles` | `System` 的 tuple | 每个事件的鞍点，按 `events` 顺序，带 `info` 中的 `energy` |
-| `products` | `System` 的 tuple | 每个事件通向的状态（极小点），按 `events` 顺序，带 `info` 中的 `energy` |
+| `system` | `System` | 弛豫后的状态，搜索从这里开始，`info` 中有它的 `energy` |
+| `energy` | float64 | 这个状态的能量，单位 eV |
+| `temperature` | float64 | 计算速率和窗口用的温度，单位 K |
+| `events` | `polars.DataFrame` | 每个事件一行，势垒最低的在最前：`barrier` 和 `reverse_barrier`（float64，eV，分别从原来的状态和从产物到鞍点的势垒）、`rate`（float64，1/ps）、`count`（int32，有多少次搜索找到了它）和 `relevant`（bool，是否在窗口之内） |
+| `saddles` | `System` 元组 | 每个事件的鞍点，顺序与 `events` 相同，`info` 中有它的 `energy` |
+| `products` | `System` 元组 | 每个事件通向的状态，已经弛豫，顺序与 `events` 相同，`info` 中有它的 `energy` |
 | `confidence` | float64 | 达到的置信度 |
-| `searches` | int32 | 已做的搜索次数 |
-| `outcomes` | dict | 各结果类别的搜索次数：`"new event"`、`"known event"`、`"not converged"`（二聚体未找到鞍点）、`"barrier out of range"`（低于 0 或高于 `max_barrier`）和 `"not connected"`（鞍点不能一侧回到该状态、另一侧通向别处） |
-| `computations` | int64 | 能量和力的计算次数 |
+| `searches` | int32 | 搜索的次数 |
+| `outcomes` | dict | 每种结局各有多少次搜索：`"new event"`（新事件）、`"known event"`（已知事件）、`"not converged"`（二聚体没有找到鞍点）、`"barrier out of range"`（势垒低于 0 或高于 `max_barrier`）和 `"not connected"`（从鞍点出发，不是恰好有一侧回到原来的状态，或者能量最小化没有收敛） |
+| `computations` | int64 | 能量和力一共计算了多少次 |
 
-`kinetic_monte_carlo` 返回 `KineticMonteCarloResult`：
+`kinetic_monte_carlo` 返回一个 `KineticMonteCarloResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `system` | `System` | 最后的状态 |
-| `times` | (steps + 1,) float64 | 各状态相对第一个的时间，ps |
-| `energies` | (steps + 1,) float64 | 各状态能量，eV |
-| `barriers` | (steps,) float64 | 每一步事件的势垒，eV |
-| `events` | (steps,) int32 | 每一步事件在所离开状态目录的 `events` 中的行号 |
-| `states` | (steps + 1,) int32 | 每个状态在 `catalogs` 中的索引；重访状态保留其索引 |
-| `catalogs` | `EventCatalog` 的 tuple | 每个不同状态的事件，按首次访问顺序；`catalogs[i].system` 是状态 i |
-| `computations` | int64 | 能量和力的计算次数 |
+| `times` | (steps + 1,) float64 | 到达每个状态的时间，单位 ps |
+| `energies` | (steps + 1,) float64 | 每个状态的能量，单位 eV |
+| `barriers` | (steps,) float64 | 每一步越过的势垒，单位 eV |
+| `events` | (steps,) int32 | 每一步发生的事件，用行号表示，即它在所离开状态的 `events` 中排第几行 |
+| `states` | (steps + 1,) int32 | 每一步之后的状态，用它在 `catalogs` 中的索引表示。再次到达的状态，索引不变 |
+| `catalogs` | `EventCatalog` 元组 | 每个不同状态的事件，按第一次到达的顺序排列。`catalogs[i].system` 就是状态 i |
+| `computations` | int64 | 能量和力一共计算了多少次 |
 
 ## 错误 { #errors }
 
-对超出范围的选项、形状或类型不对的 `centers` mask、没有可自由移动原子的中心，或不计算能量和力的计算器，两者都抛出 `InvalidParameter`；体系既没有质量也没有元素时抛出 `MissingProperty`；第一个状态在 `max_steps` 内不能弛豫，或能量或力不是有限数时抛出 `CalculationFailed`。当某状态的搜索找不到事件时 `kinetic_monte_carlo` 也抛出 `CalculationFailed`。
+如果参数超出范围，`centers` 不是 (N,) bool 掩码，或者其中没有能自由移动的原子，或者计算器不能计算能量和力，这两个函数都会抛出 `InvalidParameter`。体系既没有质量也没有元素时，抛出 `MissingProperty`。
+
+它们在下面几种情况会抛出 `CalculationFailed`：
+
+- 第一个状态在 `max_steps` 步之内没有弛豫好；
+- 能量或力不是有限的数；
+- 在某个状态下，所有搜索都没有找到事件（只有 `kinetic_monte_carlo` 会这样）。
 
 ## 方法 { #the-method }
 
-**搜索。** 每次搜索随机取一个中心，把其 `radius` 内每个原子按 `magnitude` 的随机高斯位移推动；沿推动方向启动的[二聚体](dimer.md)爬到鞍点。从鞍点沿其不稳定方向向两侧各走 0.2 Å 并最小化，得到两个极小点：一个必须是该状态、另一个不是，否则该搜索为 "not connected"。另一个即产物。与之前找到的鞍点在 `distance` 和 `barrier_difference` 以内的鞍点是同一事件，其 `count` 增加。
+**搜索。** 每次搜索随机选一个中心，把 `radius` 以内的每个原子都推动一下，位移服从高斯分布，大小由 `magnitude` 决定。[二聚体](dimer.md)沿这个推动的方向出发，爬到一个鞍点。从鞍点开始，MDAPY 沿不稳定方向向两侧各移动 0.2 Å，再做能量最小化。得到的两个极小点中，必须有一个是出发的状态，另一个必须与它不同，也就是产物。否则，这次搜索记为“not connected”。如果鞍点与某个已知的鞍点在 `distance` 和 `barrier_difference` 的范围内一致，它们就是同一个事件，这个事件的 `count` 加一。
 
-**能量窗口。** 只有在最低势垒之上 `window` kT 以内的事件相关：高出 20 kT 的事件每五亿步才抽到一次。
+**窗口。** 只有势垒比最低势垒高出不超过 `window` kT 的事件才算相关。高出 20 kT 的事件，平均五亿步才会抽到一次。
 
-**置信度。** 找到 $N_f$ 个相关事件、找到它们的搜索为 $N_s$ 次时，当 $N_s \ge N_f\,(-\ln(1 - c)) / c$（$c = 0.99$ 时为 4.65 $N_f$）时搜索停止：即 EON 的置信度 ([Chill et al. 2014](../reference/references.md#chill2014))，为 $C = 1 - \exp(-C N_s / N_f)$ 的最大根 $C$。它是找到的相关事件的期望份额（每个按搜索找到它的频率加权），不是全部找到的概率：很少找到的事件仍可能缺失。
+**置信度**表示事件找得有多全。设已找到的相关事件有 $N_f$ 个，找到其中任意一个的搜索有 $N_s$ 次。置信度是方程 $C = 1 - \exp(-C N_s / N_f)$ 的最大的根 $C$，与 EON 相同（[Chill et al. 2014](../reference/references.md#chill2014)）。因此，当 $N_s \ge N_f\,(-\ln(1 - c)) / c$ 时，搜索停止；`confidence` 为 $c = 0.99$ 时，这个数是 4.65 $N_f$。
 
-**行走。** 每一步按其速率的概率抽取该状态的一个相关事件，$k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)$，所有事件用同一个 `prefactor` $\nu$，时间对 (0, 1] 内的随机数 $u$ 前进 $-\ln u / \sum_i k_i$，即体系在该状态中的等待时间 ([Bortz et al. 1975](../reference/references.md#bortz1975))。状态按原子逐一区分：同一构型但两个同元素原子互换是另一个状态，重新搜索。
+!!! warning "仍可能漏掉事件"
+    置信度是已找到的相关事件所占比例的期望值，每个事件按搜索找到它的频率加权。它不是所有事件都已找到的概率。很少被搜索找到的事件，仍可能漏掉。
 
-两个状态之间往返的低势垒事件（如原子在两个位点间），占行走的大部分步数而没有推进：这里没有任何机制把这类状态归并。各事件的指前因子可由其振动性质用 [`vineyard_rate`](transition-rates.md) 计算。
+**行走。** 在每个状态下抽取一个相关事件，抽到的概率与它的速率 $k_i = \nu \exp(-\Delta E_i / k_\mathrm{B} T)$ 成正比。所有事件的 `prefactor` $\nu$ 都相同。体系在这个状态停留的时间是 $-\ln u / \sum_i k_i$，其中 $u$ 是 (0, 1] 内的随机数（[Bortz et al. 1975](../reference/references.md#bortz1975)）。要由振动计算某个事件的指前因子，可以用 [`vineyard_rate`](transition-rates.md)。
+
+**局限。** 比较状态时，MDAPY 逐个原子比较。如果两个相同元素的原子交换了位置，MDAPY 会把结果当作新状态，重新搜索。势垒很低的事件也会拖慢行走。如果一个原子在两个位置之间来回跳，大部分步数都会花在这些跳跃上，因为 MDAPY 不会把这样的状态归为一组。
 
 !!! quote "请引用"
-    [Henkelman and Jónsson (2001)](../reference/references.md#henkelman2001)，二聚体引用 [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill et al. (2014)](../reference/references.md#chill2014)。
+    [Henkelman and Jónsson (2001)](../reference/references.md#henkelman2001)；二聚体引用 [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999)，置信度引用 [Chill et al. (2014)](../reference/references.md#chill2014)。
 
-<!-- translated from d2eb102a9edc -->
+<!-- translated from 88160ca1d37b -->

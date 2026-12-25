@@ -197,7 +197,7 @@ the atoms every `save_every` steps, as a tuple with one `System` for each temper
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `steps` | int32 | | | number of steps of each replica |
-| `exchange_every` | int32 | 100 | | number of steps between exchanges. The pairs 0–1, 2–3, … and the pairs 1–2, 3–4, … take turns |
+| `exchange_every` | int32 | 100 | | number of steps between exchanges. The pairs 0–1, 2–3, … and the pairs 1–2, 3–4, … take turns. With two temperatures there is only one pair, which tries at every exchange |
 | `ensemble` | str | `"nvt"` | | `"nvt"`, for which all replicas need the same box, or `"npt"` |
 | `pressure` | float64 | `None` | GPa | the pressure for `"npt"`, the same for every replica |
 | `barostat` | str | `"iso"` | | how the box changes, see [Ensembles](ensembles.md). The boxes of the replicas may differ only in what the barostat changes |
@@ -303,6 +303,8 @@ collects the atoms from all processes, so read it on every one of them.
 `run` and `iterate` raise it when
 
 - the ensemble is not `"nvt"` or `"npt"`, or atoms are held under `"npt"`;
+- `pressure` is set for `"nvt"`, or is not a single number;
+- `thermostat_damping` is infinite;
 - the boxes of the replicas differ in more than what the barostat changes;
 - `controls` contains anything except a `SwapAtoms` without a temperature and `Indenter`
   that do not move.

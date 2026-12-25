@@ -43,7 +43,7 @@ directly. [LAMMPS on many processes with MPI](../examples/mpi.md) uses MPI.
 | [`Wall`](walls.md) | `fix wall/reflect`; a moving wall is `fix wall/piston`, which exists only at the low side of z and moves up |
 | [`Indenter`](indentation.md) | `fix indent` |
 | [`ElectronicStopping`](electronic-stopping.md) | `fix electron/stopping` |
-| [`TwoTemperature`](two-temperature.md) | `fix ttm`, [where it can](two-temperature.md#how-it-acts) |
+| [`TwoTemperature`](two-temperature.md) | `fix ttm`, [where it can](two-temperature.md#in-lammps) |
 | [`Switch`](switching.md) | none. Use `engine="mdapy"` |
 | [`SpinLangevin`](spin-lattice.md) | none. Add the potential of LAMMPS and a magnetic one in an `Overlay`, which runs in MDAPY's dynamics |
 | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) | none. It needs an `EAM`, a `NEP` or a `MIRAP` of MDAPY. LAMMPS has its own `fix atom/swap`, which you can define with `md.command` |

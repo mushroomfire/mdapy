@@ -173,3 +173,20 @@ def test_invalid_parameters():
         VASP(kpoints=(3.0, 3.0, 3.0))
     with pytest.raises(InvalidParameter, match="at least 1"):
         VASP(kpoints=(3, 0, 3))
+
+
+def test_the_mesh_follows_the_lattice_vectors_of_a_left_handed_box(tmp_path):
+    """The POSCAR of a left-handed box has b and c exchanged, and so the mesh."""
+    folder = potcars(tmp_path / "pp", "Cu")
+    copper = build_crystal("fcc", 3.6, elements="Cu", repeat=(2, 2, 3))
+    turned = copper.with_box(mdapy.Box(copper.box.matrix[[1, 0, 2]]))
+    results = {}
+    for name, system in (("right", copper), ("left", turned)):
+        run = tmp_path / name
+        vasp = VASP(kpoints=(4, 3, 2), potcars=folder, command=FAKE, directory=run)
+        results[name] = vasp.compute(system)
+        mesh = (run / "KPOINTS").read_text().splitlines()[3]
+        assert mesh == ("4 3 2" if name == "right" else "4 2 3")
+        written = mdapy.io.read(run / "POSCAR").box.matrix
+        assert np.linalg.det(written) > 0
+    assert results["left"].energy == pytest.approx(results["right"].energy, abs=1e-8)

@@ -157,7 +157,10 @@ class VASP(Calculator):
         write(here / "POSCAR", system.gather(order), format="poscar")
         self.__write_incar(here / "INCAR")
         if self.kpoints is not None:
-            mesh = " ".join(str(k) for k in self.kpoints)
+            a, b, c = self.kpoints
+            if np.linalg.det(system.box.matrix) < 0:
+                b, c = c, b  # as the lattice vectors in the POSCAR
+            mesh = f"{a} {b} {c}"
             (here / "KPOINTS").write_text(f"MDAPY\n0\nGamma\n{mesh}\n0 0 0\n")
         else:
             (here / "KPOINTS").unlink(missing_ok=True)

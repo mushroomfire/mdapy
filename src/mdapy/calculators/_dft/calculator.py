@@ -7,6 +7,7 @@
 periodic cells from norm-conserving, ultrasoft or PAW pseudopotentials on a
 GPU."""
 
+import copy
 import inspect
 import math
 import os
@@ -713,7 +714,7 @@ class DFT(Calculator):
         self.__ground: dict[str, Any] | None = None
         loader.module()  # the GPU part with the DFT and its libraries, loaded
         self.__writer: Any = None
-        self.__calculations = 0
+        self.__calculations = [0]  # shared with the copies for small strains
         self.__state = None
         # the bands that cells of so many atoms and electrons took, more than
         # the default count
@@ -918,6 +919,27 @@ class DFT(Calculator):
             for v in b
         )
 
+    def _kpoint_mesh(self, system: System) -> tuple[int, int, int]:
+        """The mesh of k-points of a cell, kpoints or that of kspacing."""
+        return tuple(int(k) for k in self.__mesh(system.box.matrix))
+
+    def _for_small_strains(self, system: System) -> "DFT":
+        """This calculator with ``kpoints``; else a copy with the mesh that
+        ``kspacing`` gives the system, with nothing computed, which writes the
+        log of this one: a mesh that changed between the strained cells would
+        put the difference of the two meshes into their finite differences. A
+        ground state ``start`` that this one has not used yet is also that of
+        the copy, whose first computation takes it or raises."""
+        if self.kpoints is not None:
+            return self
+        self.__log_writer()  # one for both
+        other = copy.copy(self)
+        other.__state = other.__fixed = other.__ground = None
+        other.__bands = {}
+        other.last = {}
+        other.kpoints = self._kpoint_mesh(system)
+        return other
+
     def __moments(self, elements: list[str]) -> np.ndarray | None:
         """(N,) moments, or (N, 3) vectors of noncollinear spin (a number among
         vectors along z)."""
@@ -1113,8 +1135,8 @@ class DFT(Calculator):
             # steps instead of 12, PAW Si2 4 instead of 15)
             options["first_tolerance"] = _STARTED_TOLERANCE
             self.__start = None
-        self.__calculations += 1
-        number = self.__calculations
+        self.__calculations[0] += 1
+        number = self.__calculations[0]
         writer = self.__log_writer()
         record: dict[str, Any] = {}
 

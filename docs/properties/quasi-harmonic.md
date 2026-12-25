@@ -76,7 +76,7 @@ default nine volumes it is good to about 1 %.
 | `system` | `System` | | | the cell of the crystal, periodic in every direction, or of a [sheet](sheets.md#quasi-harmonic-approximation), with an `element` or a `mass` column; best relaxed and primitive |
 | `calculator` | `Calculator` | | | computes energies and forces |
 | `temperatures` | (T,) float64 | | K | the temperatures, not negative |
-| `volumes` | (V,) float64 | 9 from 0.97 to 1.09 | | the volumes of the phonons, as ratios to the volume of `system`; five or more |
+| `volumes` | (V,) float64 | 9 from 0.97 to 1.09 | | the volumes of the phonons, as ratios to the volume of `system`; five or more. With a [DFT](../dft/dft.md) all take the mesh of k-points of `system` where the lengths change by up to 5 %, else each that of `kspacing` |
 | `pressures` | (V,) float64 | | GPa | instead of volumes, the pressures under which the box and the positions relax; five or more |
 | `pressure` | float64 | 0 | GPa | the pressure $P$ |
 | `supercell` | int32 or (3,) int32 | | | repeats of the cell for the phonons, as in [`phonons`](phonons.md) |

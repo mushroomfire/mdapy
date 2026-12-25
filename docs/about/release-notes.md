@@ -43,6 +43,14 @@ too few, and virials at the default `tolerance`. Please read whether yours are a
   mass, which leaves the [equilibrium](../simulation/ensembles.md#thermostats). `free_energy` of
   solids of several elements runs such dynamics, and its results change with it. Runs of equal
   masses are unchanged but for the rounding.
+- Fixed: **elastic constants of a `DFT` with `kspacing`.** The number of k-points is rounded up
+  for each cell, so that the mesh could change from one strained cell to the next, and the
+  difference of the two meshes went into the results: 8 GPa of C11 of aluminium at 0.12 1/Å.
+  `elastic_constants`, `md_elastic_constants`, `thermal_elastic_constants` and `quasi_harmonic`
+  now hold the mesh over their [small strains](../dft/convergence.md#elastic-constants-of-a-metal).
+  Results at a `kspacing` where the mesh changed will differ; with `kpoints` they stay the same.
+  With `kspacing`, these functions no longer change `last` of the calculator, and with
+  `restart=True` they start from the atoms and `magmoms`, not from the calculator's last field.
 
 ## 2.3.3
 

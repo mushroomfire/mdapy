@@ -236,6 +236,24 @@ class Calculator(ABC):
             If the system lacks a column the calculator needs.
         """
 
+    def _for_small_strains(self, system: System) -> "Calculator":
+        """The calculator for finite differences and fits over strains of a
+        system by a few per cent, of the same atoms: one whose settings do not
+        change from one strained cell to the next, as the mesh of k-points of a
+        DFT would. This calculator itself where nothing depends on the cell.
+
+        Parameters
+        ----------
+        system : System
+            The unstrained system.
+
+        Returns
+        -------
+        Calculator
+            The calculator for the strained cells.
+        """
+        return self
+
     def _check_properties(self, properties: Iterable[str]) -> frozenset[str]:
         wanted = frozenset(properties) - {HEAT_FLUX_TERMS, WITHOUT_VIRIAL}
         unknown = wanted - PROPERTIES

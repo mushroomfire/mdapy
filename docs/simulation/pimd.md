@@ -257,7 +257,8 @@ the artificial vibrations of the ring polymers, but not the motion of the atoms 
 ```python
 import math
 
-md.run(10_000, ensemble="nvt", temperature=300, thermostat_damping=math.inf)
+md.run(10_000, ensemble="nvt", thermostat="langevin", temperature=300,
+       thermostat_damping=math.inf)  # fmt: skip
 ```
 
 ### The barostat

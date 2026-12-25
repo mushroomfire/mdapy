@@ -2,11 +2,11 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) with a potential there · any calculator</p>
 
-Molecular dynamics reaches nanoseconds, but a thermally activated event, such as the jump of
-a vacancy, may happen only once in microseconds or seconds. Kinetic Monte Carlo skips the
-waiting. It moves from state to state, one event at a time, and advances the time by how
-long the system stays in each state. With barriers of half an electronvolt at room
-temperature, one step covers some ten microseconds.
+Molecular dynamics reaches nanoseconds. Thermally activated events, such as the jumps of a
+vacancy, are often too rare for that, because the atoms vibrate many times between two of
+them. Kinetic Monte Carlo skips the waiting. It moves from state to state, one event at a
+time, and advances the time by how long the system stays in each state. With barriers of
+half an electronvolt at room temperature, one step covers some ten microseconds.
 
 MDAPY does this in two functions:
 

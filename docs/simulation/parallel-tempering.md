@@ -276,9 +276,10 @@ i5-12600K:
 | 2048 | 0.38 ms | 1.8 ms | 0.46 ms | 8.0 ms |
 | 10 976 | 0.55 ms | 7.4 ms | 0.87 ms | 39 ms |
 
-For some hundred atoms and an empirical potential, a node of processors is therefore as fast
-or faster, with a few cores for each replica. Start the script under MPI, and every process
-takes a share of the replicas, and a GPU of its own when there are several:
+On a node of processors, the replicas can run side by side instead, each on a few cores. For
+some hundred atoms and an empirical potential, this is as fast as one GPU or faster. Start
+the script under MPI, and every process computes a share of the replicas. With several GPUs,
+each process uses one of its own:
 
 ```bash
 MDAPY_NUM_THREADS=2 mpirun -np 10 python tempering.py

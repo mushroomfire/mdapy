@@ -295,8 +295,9 @@ selects:
 - One element of an alloy. Then $n$ is the density of that element. Its atoms alone exchange
   the heat $G\, (T_e - T)$ of the whole volume, so they relax faster the fewer they are.
 
-MDAPY recognizes a region by its cells outside, where at least five coupled atoms would be
-expected but fewer than a tenth of them are there. When the mask selects a region, use cells
+MDAPY finds the region cell by cell. A cell counts as outside when it contains fewer than a
+tenth of the coupled atoms expected there. This only works where at least five are expected,
+because with fewer a cell may lack them by chance. When the mask selects a region, use cells
 with more atoms than that.
 
 **With electronic stopping.** When an [`ElectronicStopping`](electronic-stopping.md) acts in

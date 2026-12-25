@@ -182,7 +182,8 @@ $$
 ```python
 import math
 
-md.run(10_000, ensemble="nvt", temperature=300, thermostat_damping=math.inf)
+md.run(10_000, ensemble="nvt", thermostat="langevin", temperature=300,
+       thermostat_damping=math.inf)  # fmt: skip
 ```
 
 在压强下，Bussi、Zykova-Timan 和 Parrinello ([2009](../reference/references.md#bussi2009)) 的各向同性恒压器作用于质心，同 LAMMPS 中带 `barostat BZP` 的 `fix pimd/langevin` 以及 i-PI：其变化率 $\dot\epsilon$（质量 $W = 3 N \tau^2 P k_B T$，$\tau$ 为 `barostat_damping`）在力的半步中被

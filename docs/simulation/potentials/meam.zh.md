@@ -1,5 +1,7 @@
 # MEAM
 
+修正嵌入原子法（modified embedded atom method，MEAM）在[嵌入原子法](eam.md)的基础上，让电子密度还与键之间的夹角有关。`MEAM(library, elements, parameters=None)` 读取 LAMMPS 的 `pair_style meam` 所用的库文件和参数文件，结果与 LAMMPS 相同：
+
 ```python
 from pathlib import Path
 
@@ -17,7 +19,7 @@ potential = MEAM("library.meam", ["Cu"])
 potential.elements, potential.rc, potential.cutoff
 ```
 
-铜在其参考晶体 fcc 中的能量随晶格参数的变化，以及库文件的 Rose 函数：
+一种元素的参数是这样确定的：它在参考晶体中的能量，要符合一条已知的曲线，即 Rose 函数。铜的参考晶体是 fcc。下面的例子计算不同晶格常数下的能量，再与这个函数比较：
 
 ```python
 import numpy as np
@@ -42,11 +44,15 @@ with plot.style():
     plot.save(fig, "images/meam", formats=("png",))
 ```
 
-![MEAM 给出的 fcc 铜能量及其 Rose 函数](images/meam.png)
+![用 MEAM 计算的 fcc 铜的能量和 Rose 函数](images/meam.png)
 
-*参考晶体中只计最近邻的铜，其次近邻被屏蔽：在每个晶格参数处 MEAM 都给出库文件的 Rose 能量，其极小值是 3.62 Å 处的内聚能 3.54 eV。*
+*fcc 铜每个原子的能量随晶格常数的变化。灰线是库文件的 Rose 函数，蓝线是 MEAM。*
 
-`MEAM(library, elements, parameters=None)` 读取 LAMMPS `pair_style meam` 的库文件和参数文件，按 LAMMPS 的方式计算该势函数，包括每对原子被其近邻的屏蔽、参考结构以及参数文件中的选项。原子的能量是它在由其近邻的 0 到 3 阶分密度构成的背景密度中的嵌入能，加上它与每个近邻的对函数（经屏蔽）的一半（见 [Baskes (1992)](../../reference/references.md#baskes1992)，次近邻见 [Lee and Baskes (2000)](../../reference/references.md#lee2000)）：
+在每个晶格常数下，两条曲线都一致。极小值处的晶格常数是 3.62 Å，内聚能是 3.54 eV，与库文件中的相同。在这个模型中，只有最近邻之间有相互作用，因为次近邻被它们屏蔽了。
+
+## 能量 { #the-energy }
+
+一个原子的能量，等于它在背景密度 $\bar\rho_i$ 中的嵌入能，加上它与每个近邻的对势能的一半：
 
 $$
 E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} S_{ij} \phi(r_{ij}),
@@ -56,15 +62,17 @@ E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} S_{ij} \phi(r_{ij}),
 \Gamma_i = \sum_{l=1}^{3} t_i^{(l)} \left( \frac{\rho_i^{(l)}}{\rho_i^{(0)}} \right)^2 .
 $$
 
+背景密度由近邻的分密度 $\rho_i^{(0)}$ 到 $\rho_i^{(3)}$ 组成。因子 $S_{ij}$ 表示屏蔽：如果 $i$ 和 $j$ 的连线附近有其他原子，这个原子对的相互作用就会减弱，甚至消失。这种方法见 [Baskes (1992)](../../reference/references.md#baskes1992)，考虑次近邻的形式见 [Lee and Baskes (2000)](../../reference/references.md#lee2000)。
+
 ## 参数 { #parameters }
 
 | 参数 | 类型 | 含义 |
 |---|---|---|
-| `library` | str 或类路径对象 | 库文件：每种元素的晶格、配位数、原子序数、质量、α、β0 到 β3、晶格常数、内聚能、A、t0 到 t3、ρ0 和 G 的形式（ibar），占一行或多行 |
-| `elements` | str 序列或映射 | 要使用的库条目，其顺序即参数文件中下标的编号顺序，相当于 LAMMPS `pair_coeff` 中文件名之后的名称。以元素命名的条目（如 `'Cu'`）就是该元素；其他名称（如 `'AlS'`）是其原子序数对应的元素。映射把原子的元素对应到条目，如 `{"Al": "AlS"}` |
-| `parameters` | str、类路径对象或 `None` | 参数文件，每行形如 `keyword(indices) = value`；`None` 表示没有，相当于 LAMMPS 中的 `NULL` |
-| `device` | str | `"cpu"`，或用 `"cuda"` 在 NVIDIA GPU 上计算：见[在 GPU 上](../gpu.md) |
-| `precision` | str 或 `None` | 在 GPU 上为 `"mixed"`（默认）或 `"double"`；CPU 只以双精度计算 |
+| `library` | str 或类路径对象 | 库文件。每种元素的条目依次包含晶格、配位数、原子序数、质量、α、β0 到 β3、晶格常数、内聚能、A、t0 到 t3、ρ0 和 G 的形式（ibar），可以写成一行或多行 |
+| `elements` | str 序列或映射 | 使用库文件中的哪些条目，相当于 LAMMPS 的 `pair_coeff` 中写在文件后面的名称。参数文件中的下标就按这个顺序编号。条目的名称如果是元素，例如 `'Cu'`，就用于这种元素；其他名称，例如 `'AlS'`，则用于它的原子序数对应的元素。想自己指定，就传入从原子的元素到条目的映射，例如 `{"Al": "AlS"}` |
+| `parameters` | str、类路径对象或 `None` | 参数文件，每行的形式是 `keyword(indices) = value`。`None` 表示没有参数文件，相当于 LAMMPS 的 `NULL` |
+| `device` | str | `"cpu"`（默认），或者用 `"cuda"` 在 [GPU](../gpu.md) 上计算 |
+| `precision` | str 或 `None` | `"mixed"`（GPU 上的默认值）或 `"double"`。CPU 总是用双精度计算 |
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
@@ -72,20 +80,40 @@ $$
 | `parameters` | str 或 `None` | 参数文件 |
 | `elements` | str 元组 | 原子的元素，按条目顺序 |
 | `masses` | (E,) float64 | 各条目的质量（amu） |
-| `rc` | float64 | 原子对的截断半径，单位 Å |
-| `cutoff` | float64 | 所需近邻的半径（Å）：为 rc，当更远的原子会屏蔽某对原子时更大；C<sub>max</sub> 大于 2 时最大为 rc C<sub>max</sub> / (2 (C<sub>max</sub> − 1)<sup>1/2</sup>) |
+| `rc` | float64 | 原子对的截断半径（Å） |
+| `cutoff` | float64 | 需要多大半径以内的近邻（Å）。它等于 rc，如果更远的原子能屏蔽某个原子对，就会更大。C<sub>max</sub> 大于 2 时，最大为 rc C<sub>max</sub> / (2 (C<sub>max</sub> − 1)<sup>1/2</sup>) |
 
-参数文件的关键字与 LAMMPS 相同：`Ec`、`alpha`、`rho0`、`delta`、`lattce`、`attrac`、`repuls`、`nn2`、`Cmin`、`Cmax`、`rc`、`delr`、`augt1`、`gsmooth_factor`、`re`、`ialloy`、`mixture_ref_t`、`erose_form`、`zbl`、`emb_lin_neg` 和 `bkgd_dyn`，默认值及合金的默认值也与 LAMMPS 相同。单质的参考结构为 fcc、bcc、hcp、dia、dim 和 sc，原子对还可用 b1、b2 和 l12；G 的形式为 ibar 0、1、3、4 和 −5 对应的形式。
+参数文件可以使用 LAMMPS 的这些关键字：`Ec`、`alpha`、`rho0`、`delta`、`lattce`、`attrac`、`repuls`、`nn2`、`Cmin`、`Cmax`、`rc`、`delr`、`augt1`、`gsmooth_factor`、`re`、`ialloy`、`mixture_ref_t`、`erose_form`、`zbl`、`emb_lin_neg` 和 `bkgd_dyn`。它们的默认值与 LAMMPS 相同，合金的默认值也是。
 
-一对原子的能量及其维里由两个原子平分，某个原子产生的屏蔽部分由三个原子分担；原子维里是对称的，与 LAMMPS 一致。屏蔽范围超出 rc 的势函数（C<sub>max</sub> 大于 2）需要 `cutoff` 以内的近邻；LAMMPS 只在其 skin 范围内找到它们，因此当 rc 加 skin 达到 `cutoff` 时，两者结果才一致。
+单质的参考结构可以是 fcc、bcc、hcp、dia、dim 或 sc，元素对还可以是 b1、b2 或 l12。G 的形式，即 ibar，可以是 0、1、3、4 或 −5。
 
-参考结构 c11、ch4、dia3、lin、zig 和 tri、`theta` 关键字、`pair_style meam/ms` 的多态 MEAM，以及样条形式 `meam/spline` 和 `meam/sw/spline` 不在 `MEAM` 中。
+**单个原子的值。** 一个原子对的能量和维里平分给两个原子。由第三个原子的屏蔽产生的部分，分给这三个原子。与 LAMMPS 一样，原子的维里是对称的。
+
+**rc 以外的屏蔽。** C<sub>max</sub> 大于 2 时，比 rc 更远的原子也能屏蔽一个原子对。MDAPY 按 `cutoff` 搜索近邻，所以总能找到它们。LAMMPS 只有当它们在 rc 加 skin 以内时才能找到。因此，只有 rc 加 skin 不小于 `cutoff` 时，LAMMPS 的结果才与 MDAPY 一致。
+
+**不支持的功能。** `MEAM` 不支持参考结构 c11、ch4、dia3、lin、zig 和 tri，不支持 `theta` 关键字，也不支持 `pair_style meam/ms` 的多态 MEAM，以及样条形式 `meam/spline` 和 `meam/sw/spline`。
 
 ## 错误 { #errors }
 
-在以下情况下 `MEAM` 抛出 `InvalidParameter`：文件无法读取；条目重复给出、库中没有，或两个同一元素的条目而没有映射；条目的晶格未知、应为数字处是单词、t0 不为 1、ρ0 不为正，或配位数与其晶格不符；参数文件中有未知关键字、下标过少或超出范围、值不是数字、晶格未知；用了上述不支持的参考结构和关键字；ibar 不是 0、1、3、4 或 −5；`ialloy`、`erose_form` 或 `mixture_ref_t` 超出范围；以及原子的元素没有对应条目。
+文件无法读取时，`MEAM` 抛出 `InvalidParameter`。库文件有下面的问题时也会抛出它：
+
+- 找不到某个条目，或者同一个条目写了两次；
+- 两个条目是同一种元素，却没有传入映射；
+- 晶格未知，或者配位数与晶格不符；
+- 该写数字的地方写了单词，t0 不是 1，或者 ρ0 不是正数；
+- ibar 不是 0、1、3、4 或 −5。
+
+参数文件中，不能有下面的内容：
+
+- 未知的关键字，或者不支持的关键字；
+- 下标太少，或者超出范围；
+- 值不是数字，或者 ρ0 不是正数；
+- 晶格未知，或者不支持；
+- `ialloy`、`erose_form` 或 `mixture_ref_t` 超出范围。
+
+某个原子的元素没有对应的条目时，`compute` 抛出 `InvalidParameter`。体系没有 `element` 列时，抛出 `MissingProperty`。
 
 !!! quote "请引用"
-    [Baskes (1992)](../../reference/references.md#baskes1992)；使用次近邻时引用 [Lee and Baskes (2000)](../../reference/references.md#lee2000)；以及参数来源的论文。
+    [Baskes (1992)](../../reference/references.md#baskes1992)；考虑次近邻时，还要引用 [Lee and Baskes (2000)](../../reference/references.md#lee2000)；以及参数来源的论文。
 
-<!-- translated from 7e45146bc08c -->
+<!-- translated from 97fdf3494380 -->

@@ -1,5 +1,7 @@
 # Stillinger–Weber
 
+Stillinger–Weber 势最初是为硅建立的，也用于其他有四面体键的材料。除了原子对的能量，它还为两个键之间的每个夹角加上一项。`StillingerWeber(path, elements=None)` 读取 LAMMPS 的 `pair_style sw` 所用的势函数文件（metal 单位），结果与 LAMMPS 相同：
+
 ```python
 from pathlib import Path
 
@@ -14,7 +16,7 @@ potential = StillingerWeber("Si.sw")
 potential.elements, potential.cutoff
 ```
 
-金刚石结构和简单立方结构的硅的能量随单个原子所占体积的变化：
+下面的例子比较硅在金刚石结构和简单立方结构中，不同体积下的能量：
 
 ```python
 import numpy as np
@@ -41,11 +43,15 @@ with plot.style():
     plot.save(fig, "images/stillinger-weber", formats=("png",))
 ```
 
-![Stillinger–Weber 势给出的两种硅晶体的能量](images/stillinger-weber.png)
+![用 Stillinger–Weber 势计算的两种硅晶体的能量](images/stillinger-weber.png)
 
-*Stillinger–Weber 势的硅：金刚石晶体最稳定，每原子 4.34 eV、20.0 Å³，其四面体键角受三体项青睐。*
+*硅在金刚石结构和简单立方结构中，每个原子的能量随每个原子所占体积的变化。*
 
-`StillingerWeber(path, elements=None)` 读取 LAMMPS `pair_style sw` 的势函数文件（metal 单位），并按 LAMMPS 的方式计算。能量是对原子对、以及每个原子与其两个近邻构成的键角求和：
+金刚石结构更稳定，在 20.0 Å³ 时，每个原子的能量为 −4.34 eV。它的四面体角正是夹角项所偏好的角度。
+
+## 能量 { #the-energy }
+
+能量是对所有原子对求和，再对每个原子 $i$ 与它的两个近邻形成的夹角求和：
 
 $$
 E = \sum_i \sum_{j > i} \phi_2(r_{ij}) + \sum_i \sum_{j \neq i} \sum_{k > j} \phi_3(r_{ij}, r_{ik}, \theta_{jik})
@@ -58,34 +64,46 @@ $$
 e^{\gamma \sigma / (r_{ij} - a \sigma)} e^{\gamma \sigma / (r_{ik} - a \sigma)}
 $$
 
-两者在超过 a σ 时均为零。
+距离超过 a σ 时，两项都为零。
 
 ## 参数 { #parameters }
 
 | 参数 | 类型 | 含义 |
 |---|---|---|
-| `path` | str 或类路径对象 | `.sw` 文件：每个元素三元组 i、j、k 有 11 个数 ε、σ、a、λ、γ、cos θ0、A、B、p、q 和 tol，占一行或多行 |
-| `elements` | str 序列或映射 | 要使用的元素，相当于 LAMMPS `pair_coeff` 中文件名之后的名称；它们的每个三元组都需要有条目。映射把原子的元素对应到文件中的标签。默认使用文件中的全部元素 |
-| `device` | str | `"cpu"`，或用 `"cuda"` 在 NVIDIA GPU 上计算：见[在 GPU 上](../gpu.md) |
-| `precision` | str 或 `None` | 在 GPU 上为 `"mixed"`（默认）或 `"double"`；CPU 只以双精度计算 |
+| `path` | str 或类路径对象 | `.sw` 文件。每个元素三元组 i、j、k 有 11 个数，即 ε、σ、a、λ、γ、cos θ0、A、B、p、q 和 tol，可以写成一行或多行 |
+| `elements` | str 序列或映射 | 使用哪些元素，相当于 LAMMPS 的 `pair_coeff` 中写在文件后面的名称。这些元素的每个三元组，文件中都必须有条目。如果文件中的标签不是元素，就传入从原子的元素到标签的映射。默认使用文件中的所有元素 |
+| `device` | str | `"cpu"`（默认），或者用 `"cuda"` 在 [GPU](../gpu.md) 上计算 |
+| `precision` | str 或 `None` | `"mixed"`（GPU 上的默认值）或 `"double"`。CPU 总是用双精度计算 |
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `path` | str | 势函数文件 |
 | `elements` | str 元组 | 势函数的元素 |
-| `cutoff` | float64 | 原子对的最大半径，单位 Å：a σ，给出 tol 时更小 |
+| `cutoff` | float64 | 原子对的最大截断半径（Å）：等于 a σ，tol 大于零时更小 |
 
-原子对 i–j 的 ε、σ、a、A、B、p、q 和 tol 取自条目 i j j；键角 j–i–k 的 λ 和 cos θ0 取自条目 i j k，其两条臂的 γ、σ 和 a 分别取自 i j j 和 i k k。大于零的 tol 使每对原子在能量降到 tol 以下处截止（与 LAMMPS 相同），tol 至多为 0.01。原子对的能量和维里由两个原子平分，键角的能量和维里由三个原子分担。对 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 热导率的热流，这种分配会给出错误结果，因此每个键角的能量整个归于其中心原子，每个原子的维里取其他原子能量对其位置的导数所给出的维里（[Fan et al. (2015)](../../reference/references.md#fan2015)）；两者之和相同。
+**使用哪个条目。** 原子对 i–j 使用条目 i j j 的 ε、σ、a、A、B、p、q 和 tol。夹角 j–i–k 使用条目 i j k 的 λ 和 cos θ0，它的两个键则分别使用条目 i j j 和 i k k 的 γ、σ 和 a。
 
-**条目不一致时。** 键角 j–i–k 出现在条目 i j k 和 i k j 中，原子对 i–j 出现在 i j j 和 j i i 中。LAMMPS 按近邻顺序或原子编号取其中一个，因此当条目不同时其结果依赖于这些顺序，例如 LAMMPS 的 `CdTeZnSeHgS0.sw` 可相差 1e-8。MDAPY 取两者的平均值；当两者一致时，结果与 LAMMPS 相同。
+**容差。** 条目中的 tol 会缩短原子对的截断半径，与 LAMMPS 相同。它是一个没有单位的数。原子对的能量中有因子 $e^{\sigma/(r - a\sigma)}$，越接近截断半径 $a\sigma$，它越接近零。tol 大于零时，原子对在这个因子降到 tol 的距离处截止；如果 γ 小于 1，则看 $e^{\gamma\sigma/(r - a\sigma)}$。能量在这里跳变到零。例如硅，tol 取 0.01 时，截止在 3.316 Å 处，那里的能量是 −0.138 eV。大于 0.01 的 tol 按 0.01 处理。
 
-LAMMPS 的 `threebody off` 关键字以及 `sw/mod` 和 `sw/angle/table` 形式不在 `StillingerWeber` 中。
+**条目不一致时。** 夹角 j–i–k 在文件中出现两次，分别在条目 i j k 和 i k j 中。原子对 i–j 也是这样，在 i j j 和 j i i 中。两者一致时，结果与 LAMMPS 相同。两者不同时，例如在 LAMMPS 的 `CdTeZnSeHgS0.sw` 中相差 1e-8，LAMMPS 使用其中一个，用哪一个取决于近邻的顺序或原子的编号。MDAPY 取两者的平均值，所以结果与顺序无关。
+
+**单个原子的值。** 原子对的能量和维里平分给两个原子，夹角的能量和维里分给三个原子。但用这样的值计算 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 的热流，结果是错的。所以计算热流时，MDAPY 把一个夹角的能量全部算给它的中心原子，每个原子的维里则由其他原子的能量对它的位置的导数得到（[Fan et al. (2015)](../../reference/references.md#fan2015)）。能量和维里的总量不变。
+
+**不支持的功能。** `StillingerWeber` 不支持 LAMMPS 的 `threebody off` 关键字，也不支持 `sw/mod` 和 `sw/angle/table`。
 
 ## 错误 { #errors }
 
-在以下情况下 `StillingerWeber` 抛出 `InvalidParameter`：文件无法读取、单位不是 metal，或数值不是 14 个一组的条目；条目中应为数字处是单词、数值非有限，或除 cos θ0 外的参数为负；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。
+`StillingerWeber` 在下面几种情况会抛出 `InvalidParameter`：
+
+- 文件无法读取，单位不是 metal，或者其中的内容不能分成每 14 个值一个的条目；
+- 条目中该写数字的地方写了单词，数值不是有限值，或者除 cos θ0 以外的参数是负数；
+- 同一个三元组有两个条目，或者所用的元素缺少某个三元组；
+- 某种元素不在文件中，或者写了两次；
+- 标签不是元素，却没有传入映射。
+
+某个原子的元素没有对应的条目时，`compute` 抛出 `InvalidParameter`。体系没有 `element` 列时，抛出 `MissingProperty`。
 
 !!! quote "请引用"
     [Stillinger and Weber (1985)](../../reference/references.md#stillinger1985)，以及参数来源的论文。
 
-<!-- translated from f97095eb1e3e -->
+<!-- translated from adca5922a3f8 -->

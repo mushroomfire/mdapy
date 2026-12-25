@@ -1,9 +1,11 @@
 <!-- needs: torch -->
 # PyTorch 模型
 
-<p class="runs-on" markdown>**运行位置** CPU、多个进程 · PyTorch 的 GPU（动力学的时间步在 CPU 上推进） · 在 LAMMPS 中这类模型通过 `pair_style mliap` 和各模型自带的 pair style 使用</p>
+<p class="runs-on" markdown>**运行环境** CPU，也可以用多个进程；或者通过 PyTorch 使用 GPU，这时时间步仍在 CPU 上计算 · 在 LAMMPS 中，这类模型用 `pair_style mliap` 或各个模型自己的 pair style 运行</p>
 
-`Torch(model)` 计算用 PyTorch 编写的机器学习势的能量、力和维里：可以是经 AOTInductor 预先编译成 `.pt2` 包的模型（运行时无需模型的 Python 代码），也可以是一个 `torch.nn.Module`。它需要 PyTorch，`pip install mdapy[torch]`，或从 [pytorch.org](https://pytorch.org) 安装适合你的 GPU 的版本。PyPI 上的 PyTorch 在 Linux 上用 CUDA 13 构建，已无法在 V100 上计算，V100 需要用 CUDA 12.6 构建的版本：`torch.cuda.get_arch_list()` 中必须有 `sm_70`。
+如果机器学习势是用 PyTorch 编写的，可以用 `Torch(model)` 计算能量、力和维里，用法与其他计算器一样。模型可以是一个 `torch.nn.Module`，也可以是由它编译成的 `.pt2` 包，编译用的是 PyTorch 的编译器 AOTInductor。运行这样的包，不需要模型的 Python 代码。
+
+需要先安装 PyTorch：用 `pip install mdapy[torch]`，或者从 [pytorch.org](https://pytorch.org) 安装适合你的 GPU 的版本。在 Linux 上，PyPI 的 PyTorch 是用 CUDA 13 构建的，已经不能在 V100 上运行。V100 需要用 CUDA 12.6 构建的版本，这种版本的 `torch.cuda.get_arch_list()` 中有 `sm_70`。
 
 <!-- skip-test -->
 ```python
@@ -22,31 +24,33 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
 | 参数 | 类型 | 含义 |
 |---|---|---|
 | `model` | str、类路径对象或 `torch.nn.Module` | `.pt2` 包或模块 |
-| `elements` | str 序列或 `None` | 模型各类型对应的元素（按顺序），替换模型自带的设置 |
-| `cutoff` | float64 或 `None` | 模型的截断半径，单位 Å，替换模型自带的值 |
-| `reach` | float64 或 `None` | 一个原子的能量依赖其他原子的最远距离，单位 Å，不小于截断半径：即截断半径加各消息层的截断半径；默认取模型自带值，否则取截断半径 |
-| `dtype` | str 或 `None` | `"float32"` 或 `"float64"`，模型接受的矢量及其结果的数据类型，替换模型自带设置 |
-| `magnetic` | bool 或 `None` | 模型是否接受原子磁矩，替换模型自带设置；见[磁性模型](#magnetic-models) |
-| `device` | str 或 `None` | 对模块为 `"cpu"`（默认）或 `"cuda"`；包在其编译时针对的设备上计算 |
+| `elements` | str 序列或 `None` | 模型的元素，顺序与模型给元素的编号一致 |
+| `cutoff` | float64 或 `None` | 模型的截断半径（Å） |
+| `reach` | float64 或 `None` | 多远以内的其他原子会影响一个原子的能量（Å），等于截断半径加上各个消息层的截断半径。默认为截断半径 |
+| `dtype` | str 或 `None` | `"float32"` 或 `"float64"`（默认），模型接收的矢量和返回的结果用什么精度 |
+| `magnetic` | bool 或 `None` | 模型是否需要原子的磁矩（见[磁性模型](#magnetic-models)） |
+| `device` | str 或 `None` | 对于模块，是 `"cpu"`（默认）或 `"cuda"`。包总是在编译时指定的设备上计算 |
+
+模型通常自己说明 `elements`、`cutoff`、`reach`、`dtype` 和 `magnetic`：模块用同名的属性，包用[元数据](#packages)。传给 `Torch` 的值会替换模型自己的值。
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `path` | str 或 `None` | 包的路径，模块为 `None` |
 | `elements` | str 元组 | 模型的元素 |
-| `cutoff` | float64 | 截断半径，单位 Å |
-| `reach` | float64 | 原子能量的作用范围，单位 Å |
+| `cutoff` | float64 | 截断半径（Å） |
+| `reach` | float64 | 上面说的 reach（Å） |
 | `dtype` | str | `"float32"` 或 `"float64"` |
-| `magnetic` | bool | 模型是否接受原子磁矩 |
+| `magnetic` | bool | 模型是否需要原子的磁矩 |
 | `device` | str | `"cpu"` 或 `"cuda"` |
-| `precision` | str | float64 模型为 `"double"`，float32 模型为 `"mixed"` |
+| `precision` | str | float64 的模型为 `"double"`，float32 的模型为 `"mixed"` |
 
 | 方法 | 返回值 |
 |---|---|
-| `compute(system, properties, *, neighbors=None)` | 同所有计算器：能量、原子能量、力、维里和原子维里；磁性模型还有 `mforces` |
+| `compute(system, properties, *, neighbors=None)` | 与[其他计算器](calculators.md#results)相同的结果：能量、原子能量、力、维里和原子的维里，磁性模型还有 `mforces` |
 
 ## 模型 { #the-model }
 
-模型接受截断半径内的原子对，给出每个原子的能量，以及这些能量之和对每对原子矢量的导数：
+MDAPY 找出截断半径以内的原子对，传给模型。模型返回每个原子的能量，以及总能量对每个原子对的矢量的导数：
 
 ```text
 energies, gradient = model(rij, i, j, types)
@@ -54,15 +58,19 @@ energies, gradient = model(rij, i, j, types)
 
 | 参数 | 形状与数据类型 | 含义 |
 |---|---|---|
-| `rij` | (P, 3)，模型的 dtype | 每对原子中从原子 `i` 到原子 `j` 的镜像的矢量，单位 Å |
-| `i`、`j` | (P,) int64 | 每对中的原子；每对在两个方向上都出现 |
+| `rij` | (P, 3)，精度为模型的 dtype | 每个原子对中，从原子 `i` 指向原子 `j` 的镜像的矢量（Å） |
+| `i`、`j` | (P,) int64 | 每个原子对的两个原子。每对出现两次，两个方向各一次 |
 | `types` | (N,) int64 | 每个原子的元素在 `elements` 中的索引 |
-| `energies` | (N,) | 每个原子的能量，单位 eV |
-| `gradient` | (P, 3) | `energies` 之和对每个 `rij` 的导数，单位 eV/Å |
+| `energies` | (N,) | 每个原子的能量（eV） |
+| `gradient` | (P, 3) | `energies` 之和对每个 `rij` 的导数（eV/Å） |
 
-原子 k 受的力是它作为 `i` 的各对的 `gradient` 之和减去它作为 `j` 的各对的之和，维里是对所有原子对的 −`rij` ⊗ `gradient` 之和，每对的维里一半分给两个原子中的每一个。这样的原子维里之和等于总维里；它们不是多体模型热流所需的原子维里，[Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 不接受该计算器。float32 模型接受 float32 的 `rij`；原子位置、输入模型之前的矢量以及之后的所有求和用 float64。
+MDAPY 由 `gradient` 计算力和维里。原子 k 受的力，等于它作为 `i` 的那些原子对的 `gradient` 之和，减去它作为 `j` 的那些原子对的和。维里等于所有原子对的 −`rij` ⊗ `gradient` 之和，每个原子对的维里，两个原子各得一半。
 
-模块以同名属性给出其元素、截断半径、reach 和 dtype，否则由 `Torch` 给出。其 `forward` 可以用 `torch.autograd.grad` 计算梯度；当其张量位于 `rij` 所在设备上时，它在 CPU 和 GPU 上都能运行：
+这样得到的原子维里，加起来等于总维里，但对于多体模型，不能用来计算热流。所以 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 会拒绝 `Torch` 计算器。
+
+float32 的模型接收 float32 的 `rij`。MDAPY 自己保存位置、计算矢量和累加结果时，用的都是 float64。
+
+模块的 `forward` 可以用 `torch.autograd.grad` 计算导数。只要它把张量建在 `rij` 所在的设备上，同一个模块在 CPU 和 GPU 上就都能运行：
 
 ```python
 import torch
@@ -91,7 +99,7 @@ result = potential.compute(copper, ("energy", "forces"))
 
 ## 磁性模型 { #magnetic-models }
 
-磁性模型还接受原子磁矩，即以 Bohr 磁子为单位的 `magmoms` 列，并给出能量对它们的导数：
+磁性模型还接收原子的磁矩，它们来自 `magmoms` 列，单位是 Bohr 磁子。模型还要返回能量对磁矩的导数：
 
 ```text
 energies, gradient, dm = model(rij, i, j, types, magmoms)
@@ -99,10 +107,12 @@ energies, gradient, dm = model(rij, i, j, types, magmoms)
 
 | 参数 | 形状与数据类型 | 含义 |
 |---|---|---|
-| `magmoms` | (N, 3)，模型的 dtype | 每个原子的磁矩，单位 μ<sub>B</sub> |
-| `dm` | (N, 3) | `energies` 之和对每个磁矩的导数，单位 eV/μ<sub>B</sub> |
+| `magmoms` | (N, 3)，精度为模型的 dtype | 每个原子的磁矩（μ<sub>B</sub>） |
+| `dm` | (N, 3) | `energies` 之和对每个磁矩的导数（eV/μ<sub>B</sub>） |
 
-磁矩上的场 `mforces` 为 −`dm`，与 [`SpinHamiltonian`](../spin-lattice.md) 的场是同一种场，它们的 `mforces` 在 `Overlay` 中相加。磁矩大小是自由的：模型看到每个完整的磁矩，包括方向和大小。模块用属性 `magnetic = True` 声明自己是磁性模型，包在元数据中用 `magnetic` `"1"` 声明，也可以用 `Torch(..., magnetic=True)` 为两者声明：
+这时计算器还能计算 `mforces`，即磁矩受到的场，等于 −`dm`。[`SpinHamiltonian`](../spin-lattice.md) 用的是同样的定义，所以 [`Overlay`](overlay.md) 可以把两者的场加起来。模型把每个磁矩当作有方向和大小的矢量接收，大小可以变化。
+
+要说明一个模型是磁性模型，可以在模块中设属性 `magnetic = True`，或者在包的元数据中把 `magnetic` 设为 `"1"`。`Torch(..., magnetic=True)` 对两者都有效：
 
 ```python
 import numpy as np
@@ -134,11 +144,19 @@ iron = iron.with_columns(magmoms=up)
 result = Torch(Exchange()).compute(iron, ("energy", "forces", "mforces"))
 ```
 
-在[自旋-晶格（spin-lattice）MD](../spin-lattice.md)中，磁性模型的磁矩在其场中运动，与任何给出 `mforces` 的计算器的场中一样；`SpinLangevin(..., longitudinal=...)` 用于[大小自由的磁矩](../spin-lattice.md#moments-of-free-sizes)，`precession=False` 用于[某一温度下的平均值](../spin-lattice.md#averages-without-precession)，例如求 Curie 温度。
+磁性模型可以用于[自旋-晶格（spin-lattice）MD](../spin-lattice.md)，与其他有 `mforces` 的计算器一样。如果[磁矩的大小](../spin-lattice.md#moments-of-free-sizes)也要变化，请使用 `SpinLangevin(..., longitudinal=...)`。如果只想计算[某个温度下的平均值](../spin-lattice.md#averages-without-precession)，例如用来确定 Curie 温度的磁化强度，请用 `precession=False`。
 
 ## 包 { #packages }
 
-包是一个用 `torch.export` 按任意原子数和原子对数导出、并由 AOTInductor 为 CPU 或 GPU 编译的模型，元数据中带有元素和截断半径，全部为字符串：`elements` 是以空格分隔的元素符号；`cutoff` 单位 Å；若不是默认值，还有单位 Å 的 `reach`、`dtype` 和 `magnetic`。磁性模型的包导出时以 `magmoms` 作为原子的第五个输入。AOTInductor 不会对它编译的程序求导：导出的程序需自己给出梯度，可以显式写出，或在导出前用 `torch.fx.experimental.proxy_tensor.make_fx` 追踪 `torch.autograd.grad`。各模型的工具会生成自己的包；下面是手工为一个显式写出梯度的对势生成包：
+许多训练模型的程序都能直接写出这种包。要自己制作，先用 `torch.export` 导出模型，让它适用于任意多个原子和原子对，再用 AOTInductor 为 CPU 或 GPU 编译。MDAPY 需要的信息写在包的元数据中，所有的值都是字符串：
+
+- `elements`：元素符号，用空格分开；
+- `cutoff`，单位是 Å；
+- `reach`（单位是 Å）、`dtype` 和 `magnetic`，与默认值不同时才需要写。
+
+导出磁性模型时，把 `magmoms` 作为第五个输入。
+
+AOTInductor 不能对它编译的程序求导，所以导出的程序必须自己计算导数。可以把导数直接写出来，也可以在导出之前，用 `torch.fx.experimental.proxy_tensor.make_fx` 追踪模型中的 `torch.autograd.grad`。下面的例子是一个对势，导数是直接写出来的：
 
 <!-- skip-test -->
 ```python
@@ -181,16 +199,31 @@ torch._inductor.aoti_compile_and_package(
 )
 ```
 
-在 CPU 上，PyTorch 在创建计算器时以及线程数改变后的每次计算时，采用 MDAPY 的[线程数](../../structures/parallelism.md#choosing-the-number-of-threads)。如果包是用 `"cpp.dynamic_threads": True` 编译的，包中的内核会跟随它；否则 PyTorch 可能把编译机器的线程数固定在包里。
+**线程。** 在 CPU 上，PyTorch 使用 [MDAPY 的线程数](../../structures/parallelism.md#choosing-the-number-of-threads)，之后改了线程数也会跟着变。对于包，编译时必须像上面那样设 `"cpp.dynamic_threads": True`。否则 PyTorch 可能把线程数固定为编译这个包的那台机器的线程数。
 
-为 `cuda` 编译的包在 PyTorch 的 GPU 上计算；近邻列表和动力学时间步仍在 CPU 上，每一步把位置发送到 GPU 并取回力。列表中的原子对在构建时传到 GPU，并一直保留到下次构建：动力学把带 skin 的列表交给计算器，计算器在每一步取其中截断半径内的原子对。
+**在 GPU 上。** 模型在 GPU 上只计算力，寻找近邻和移动原子仍由 CPU 完成。每一步，MDAPY 把位置传到 GPU，再取回力。只有重建近邻列表时才需要传原子对。这个列表在截断半径之外还包含一层 skin，所以每一步调用模型之前，MDAPY 会先选出截断半径以内的原子对。
 
 ## 在多个进程上 { #on-several-processes }
 
-在[多个进程](../processes.md)上，每个进程整体计算其区块中的原子和周围的幽灵原子，与 [MIRAP](mirap.md) 做法相同：幽灵原子取到两倍 `reach` 以内，其中位于“两倍 `reach` 减去截断半径”以内的，还要取它们的近邻。结果与单进程运行一致到力的舍入误差。带消息层的模型必须给出 `reach`：若只给截断半径，各进程会漏掉消息来源的原子。
+在[多个进程](../processes.md)上，每个进程计算自己那部分盒子中的原子，以及周围原子的副本，即幽灵原子，做法与 CPU 上的 [MIRAP](mirap.md) 相同。结果与一个进程的相同，只差力的舍入误差。每个进程需要两倍 `reach` 以内的幽灵原子。其中距离在两倍 `reach` 减去截断半径以内的那些，还需要它们的近邻。
+
+带消息层的模型必须说明 `reach`。如果 MDAPY 只知道截断半径，每个进程那部分盒子边界附近的原子就会缺少近邻，它们受的力就是错的。
+
+[磁性模型](#magnetic-models)只能在一个进程中运行。
 
 ## 错误 { #errors }
 
-原子需要有 `element` 列。模型中没有的元素抛出 `InvalidParameter`；以下情况也抛出它：模型没有给出元素或截断半径，给包指定了与其编译设备不同的设备，PyTorch 找不到 GPU 时指定 `device="cuda"`，结果的形状或个数不对，以及磁矩非有限。磁性模型在原子没有 `magmoms` 列时抛出 `MissingProperty`；非磁性模型在要求 `mforces` 时也抛出该异常。不是包的文件抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)；文件不存在抛出 `FileNotFoundError`；没有安装 PyTorch 时抛出 `ImportError`。
+没有安装 PyTorch 时，`Torch` 抛出 `ImportError`；文件不存在时抛出 `FileNotFoundError`；文件不是包时抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)。下面几种情况抛出 `InvalidParameter`：
 
-<!-- translated from df89f0752c7f -->
+- 模型没有 `elements` 或 `cutoff`，你也没有传入；
+- `device` 与编译包时指定的设备不同；
+- 设了 `device="cuda"`，但 PyTorch 找不到 GPU。
+
+体系没有 `element` 列，或者用磁性模型时没有 `magmoms` 列，`compute` 会抛出 `MissingProperty`。在下面几种情况会抛出 `InvalidParameter`：
+
+- 体系中有模型不包含的元素；
+- 磁矩不是有限值；
+- 模型不是磁性模型，却要求计算 `mforces`；
+- 模型返回的结果个数不对，或者形状不对。
+
+<!-- translated from b759d1ac2736 -->

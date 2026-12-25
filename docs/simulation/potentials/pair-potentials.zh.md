@@ -1,5 +1,7 @@
 # 对势
 
+在对势中，两个原子的能量只取决于它们的距离和元素。MDAPY 有四种对势，用几个数就能创建，不需要文件：`LennardJones`、`Morse`、[Uhlenbeck–Ford 模型](#the-uhlenbeckford-model)和 [ZBL 排斥](#the-zbl-repulsion)。它们算出的能量和力与 LAMMPS 的 pair style 相同。
+
 ```python
 from mdapy.calculators import LennardJones, Morse
 
@@ -17,7 +19,7 @@ morse = Morse(
 lj.elements, lj.cutoff
 ```
 
-两种势函数中两个原子的能量随其间距的变化：
+想看看这两种势函数的形状，可以计算两个原子在不同距离下的能量：
 
 ```python
 import numpy as np
@@ -48,53 +50,57 @@ with plot.style():
     plot.save(fig, "images/pair-potentials", formats=("png",))
 ```
 
-![Lennard-Jones 势和 Morse 势中一对原子的能量](images/pair-potentials.png)
+![Lennard-Jones 势和 Morse 势中两个原子的能量](images/pair-potentials.png)
 
-*氩和氪的 Lennard-Jones 势（两者间的原子对按几何平均混合），以及铜和镍的 Morse 势：每对原子分别在 2^(1/6) σ 处或 r0 处能量最低，阱深为 ε 或 D0。*
+*两个原子的能量随距离的变化。左图是氩和氪的 Lennard-Jones 势，右图是铜和镍的 Morse 势。*
 
-`LennardJones(parameters, cutoff, *, mixing="geometric", shift=False)` 和 `Morse(parameters, cutoff, *, shift=False)` 是为每对元素给定参数的对势，计算方式与 LAMMPS 的 `pair_style lj/cut` 和 `pair_style morse` 相同。其能量在原子对的截断半径以内为
+每条曲线都有一个极小值，Lennard-Jones 势在 2^(1/6) σ 处，深度为 ε；Morse 势在 r0 处，深度为 D0。Ar–Kr 的 σ 和 ε 是两种元素数值的几何平均。
+
+## Lennard-Jones 和 Morse { #lennard-jones-and-morse }
+
+`LennardJones(parameters, cutoff, *, mixing="geometric", shift=False)` 对应 LAMMPS 的 `pair_style lj/cut`，`Morse(parameters, cutoff, *, shift=False)` 对应 `pair_style morse`。在原子对的截断半径以内，能量为
 
 $$
 E_{LJ}(r) = 4 \varepsilon \left[ \left( \frac{\sigma}{r} \right)^{12} -
 \left( \frac{\sigma}{r} \right)^{6} \right], \qquad
-E_{M}(r) = D_0 \left[ e^{-2 \alpha (r - r_0)} - 2 e^{-\alpha (r - r_0)} \right]
+E_{M}(r) = D_0 \left[ e^{-2 \alpha (r - r_0)} - 2 e^{-\alpha (r - r_0)} \right],
 $$
 
-超出则为零。
+在截断半径以外为零。
 
-## 参数 { #parameters }
+### 参数 { #parameters }
 
 | 参数 | 类型 | 含义 |
 |---|---|---|
-| `parameters` | 映射；`LennardJones` 也可为 float64 序列 | 以一个元素为键时，是它与自身组成的原子对的参数；以两个元素的元组（如 `("Cu", "Ni")`）为键时，是该原子对的参数：`LennardJones` 为 (ε, σ) 或 (ε, σ, cutoff)，`Morse` 为 (D0, α, r0) 或 (D0, α, r0, cutoff) |
-| `cutoff` | float64 | 未单独给出截断半径的原子对的截断半径，单位 Å |
-| `mixing` | str | 仅 `LennardJones`：单独给出的两种元素之间如何混合，同 `pair_modify mix`：`"geometric"`（ε、σ 和截断半径）、`"arithmetic"`（ε 几何平均，σ 和截断半径算术平均，即 Lorentz–Berthelot）或 `"sixthpower"` |
-| `shift` | bool | 从每对原子的能量中减去其截断处的能量，同 `pair_modify shift yes`，使能量在该处趋于零 |
-| `device` | str | `"cpu"`，或用 `"cuda"` 在 NVIDIA GPU 上计算：见[在 GPU 上](../gpu.md) |
-| `precision` | str 或 `None` | 在 GPU 上为 `"mixed"`（默认）或 `"double"`；CPU 只以双精度计算 |
+| `parameters` | 映射；`LennardJones` 也可以是 float64 序列 | 每个原子对的参数：`LennardJones` 是 (ε, σ) 或 (ε, σ, cutoff)，`Morse` 是 (D0, α, r0) 或 (D0, α, r0, cutoff)。用一种元素作键，表示这种元素的两个原子；用元组作键，例如 `("Cu", "Ni")`，表示这两种元素的原子对 |
+| `cutoff` | float64 | 截断半径（Å），用于 `parameters` 中没有写截断半径的原子对 |
+| `mixing` | str | 用于 `LennardJones`：没有指定两种不同元素之间的参数时，怎样由各自的参数混合得到，与 LAMMPS 的 `pair_modify mix` 相同。可以是 `"geometric"`（ε、σ 和截断半径都取几何平均）、`"arithmetic"`（ε 取几何平均，σ 和截断半径取算术平均，即 Lorentz–Berthelot）或 `"sixthpower"` |
+| `shift` | bool | 是否从每个原子对的能量中减去截断半径处的能量，让能量在那里变为零，与 `pair_modify shift yes` 相同 |
+| `device` | str | `"cpu"`（默认），或者用 `"cuda"` 在 [GPU](../gpu.md) 上计算 |
+| `precision` | str 或 `None` | `"mixed"`（GPU 上的默认值）或 `"double"`。CPU 总是用双精度计算 |
 
-`LennardJones((ε, σ), cutoff)`（只给数值）表示一种任意元素的原子：它可计算没有元素的体系。
+如果只需要一种原子，直接传入数值即可：`LennardJones((ε, σ), cutoff)`。这时不管是什么元素，每个原子都按这一种原子计算，体系甚至可以没有元素。
 
-Morse 参数不做混合：这些元素的每对原子都需要自己的参数，与 LAMMPS 一致。以元组给出的原子对按原样使用；某个元素既单独给出又作为自身原子对给出时，两处的数值必须相同。
+Morse 势的参数不能混合。与 LAMMPS 一样，这些元素的每个原子对都要指定参数。同种元素的原子对，如果既用元素作键，又用元组作键，两处的数值必须相同。
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `elements` | str 元组或 `None` | 元素，按参数中的顺序；只有一种原子时为 `None` |
-| `cutoffs` | (E, E) float64 | 每对元素的截断半径，单位 Å |
-| `cutoff` | float64 | 其中最大者 |
-| `epsilon`、`sigma` | (E, E) float64 | 仅 `LennardJones`：混合后每对原子的参数 |
+| `cutoffs` | (E, E) float64 | 每个元素对的截断半径（Å） |
+| `cutoff` | float64 | 最大的截断半径（Å） |
+| `epsilon`、`sigma` | (E, E) float64 | 用于 `LennardJones`：混合之后每个元素对的参数 |
 
-每对原子的能量和维里由两个原子平分。这些计算器不包含 LAMMPS 的长程修正（`pair_modify tail`）和成键近邻的权重（`special_bonds`）。
+每个原子对的能量和维里平分给两个原子。LAMMPS 的长程修正（`pair_modify tail`）和成键近邻的权重（`special_bonds`）在这里都没有。
 
 ## Uhlenbeck–Ford 模型 { #the-uhlenbeckford-model }
 
-`UhlenbeckFord(parameters, cutoff, *, mixing="geometric", shift=False)` 是 LAMMPS `pair_style ufm` 的 Uhlenbeck–Ford 模型，一种作用范围有限的软排斥，
+Uhlenbeck–Ford 模型是一种作用范围很短的软排斥。用这种势函数的液体，自由能是已知的（[Paula Leite et al. (2016)](../../reference/references.md#paulaleite2016)），所以 MDAPY 以它为参考，计算其他液体的[自由能](../../properties/free-energy.md#definition)。`UhlenbeckFord(parameters, cutoff, *, mixing="geometric", shift=False)` 对应 LAMMPS 的 `pair_style ufm`：
 
 $$
 E_{UF}(r) = -\varepsilon \ln\left(1 - e^{-r^2/\sigma^2}\right),
 $$
 
-其中 ε 单位为 eV，σ 单位为 Å；它是[自由能](../../properties/free-energy.md#definition)计算的参考液体，其自身的自由能是已知的（[Paula Leite et al. (2016)](../../reference/references.md#paulaleite2016)）。它的参数、混合和平移与 `LennardJones` 相同：对一个元素或一对元素给出 (ε, σ) 或 (ε, σ, cutoff)，或只给数值表示任意原子。
+其中 ε 的单位是 eV，σ 的单位是 Å。参数、混合和 shift 的用法与 `LennardJones` 相同：可以为一种元素或一个元素对指定 (ε, σ) 或 (ε, σ, cutoff)，也可以直接传入数值，用于任意原子。
 
 ```python
 from mdapy.calculators import UhlenbeckFord
@@ -104,7 +110,9 @@ model = UhlenbeckFord((1.29, 1.5), 6.0)  # ε = 300 K 下的 50 kT，σ = 1.5 Å
 
 ## ZBL 排斥 { #the-zbl-repulsion }
 
-`ZBL(elements, inner, cutoff)` 是 [Ziegler et al. (1985)](../../reference/references.md#ziegler1985) 的两个原子核的通用屏蔽排斥，同 LAMMPS 的 `pair_style zbl`：
+两个原子靠得比在固体中近得多，只相距零点几埃时，排斥主要来自它们的原子核。辐照损伤的级联碰撞中就有这种情况，而多数势函数没有对它拟合过。`ZBL(elements, inner, cutoff)` 就是用于这种情况的通用排斥，由 [Ziegler et al. (1985)](../../reference/references.md#ziegler1985) 提出。通常用 [`Overlay`](overlay.md) 把它加到另一个势函数上，并让 `cutoff` 小于晶体的最近邻距离，这样晶体就不受影响。
+
+它对应 LAMMPS 的 `pair_style zbl`：
 
 $$
 E_{ZBL}(r) = \frac{Z_i Z_j e^2}{4 \pi \varepsilon_0 r}\, \phi(r / a), \qquad
@@ -116,7 +124,7 @@ $$
 + 0.28022\, e^{-0.40290 x} + 0.02817\, e^{-0.20162 x},
 $$
 
-其中 $Z_i$ 和 $Z_j$ 是两种元素的原子序数。从 `inner` 到 `cutoff`，加上一个关于 $r - r_\text{inner}$ 的多项式，使能量及其前两阶导数在截断处为零。它描述原子靠得比固体中近得多时的排斥，例如辐照损伤级联中相距零点几埃，多数势函数在此处没有经过拟合：把它[叠加](overlay.md)到势函数上即可处理近距离碰撞，`cutoff` 要小于晶体的最近邻距离。
+其中 $Z_i$ 和 $Z_j$ 是两种元素的原子序数。在 `inner` 和 `cutoff` 之间，会加上一个关于 $r - r_\text{inner}$ 的多项式，让能量及其前两阶导数在截断半径处变为零。为此，在所有距离上还要从能量中减去一个常数，与 LAMMPS 相同。所以在 `inner` 以内，力就是公式的力，能量则比公式低这个常数。对于两个铜原子，取 1 和 2 Å 时，这个常数是 15.4 eV。
 
 ```python
 from mdapy.calculators import ZBL
@@ -126,18 +134,34 @@ zbl = ZBL(["Cu", "Ni"], 1.0, 2.0)  # 在 1 到 2 Å 之间关闭
 
 | 参数 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `elements` | str 序列 | | 元素，其原子序数即原子核电荷 |
-| `inner` | float64 | Å | 开始关闭的距离 |
-| `cutoff` | float64 | Å | 超过该距离时为零，大于 `inner` |
-| `device`、`precision` | str | | 同其他计算器 |
+| `elements` | str 序列 | | 元素。原子核的电荷就是元素的原子序数 |
+| `inner` | float64 | Å | 从这个距离开始逐渐关闭排斥 |
+| `cutoff` | float64 | Å | 超过这个距离，排斥为零。必须大于 `inner` |
+| `device`、`precision` | str | | 与其他对势相同 |
 
-它的属性有 `elements`、`inner`、`cutoffs` 和 `cutoff`。
+它有属性 `elements`、`inner`、`cutoffs` 和 `cutoff`。
 
 ## 错误 { #errors }
 
-在以下情况下这些计算器抛出 `InvalidParameter`：参数不是带条目的映射，键不是元素或元素对，数值个数不对或非有限，ε 或 D0 为负，σ、α 或 r0 不为正，截断半径不为正，混合规则未知，同一原子对给出两次且数值不同，某对元素没有参数，以及原子的元素没有参数。当元素不是由不同元素组成的序列，或 `inner` 不是小于截断半径的正数时，`ZBL` 抛出该异常。
+四种对势在下面几种情况都会抛出 `InvalidParameter`：
+
+- 传入的名称不是元素；
+- 截断半径不是正数；
+- 计算体系时，某个原子的元素没有参数。
+
+`LennardJones`、`Morse` 和 `UhlenbeckFord` 在下面几种情况也会抛出它：
+
+- `parameters` 不是至少有一项的映射，不过 `LennardJones` 和 `UhlenbeckFord` 可以直接传入数值；
+- 数值的个数不对，或者不是有限值；
+- ε 或 D0 是负数，或者 σ、α 或 r0 不是正数；
+- 某个元素对没有参数，或者同一个元素对指定了两次，数值却不同；
+- 混合规则未知。
+
+`ZBL` 的 `elements` 不是一组互不相同的元素，或者 `inner` 不是小于截断半径的正数时，也会抛出它。
+
+体系没有 `element` 列时，`compute` 抛出 `MissingProperty`。直接传入数值创建的势函数不需要这一列。
 
 !!! quote "请引用"
     [Jones (1924)](../../reference/references.md#jones1924)、[Morse (1929)](../../reference/references.md#morse1929) 或 [Ziegler et al. (1985)](../../reference/references.md#ziegler1985)，以及参数来源的论文。
 
-<!-- translated from 991be0eec1b3 -->
+<!-- translated from 12d9712521ad -->

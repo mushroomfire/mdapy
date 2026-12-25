@@ -150,4 +150,4 @@ calm = [f for f in frames if f.info["rescue"] == "none"]  # 去掉经过补救�
 
 设置 `restart=True` 或 `"second_order"` 时，计算从前一步的密度出发。对它的补救会再次从那里开始；若前一步失败，则从自由原子和 `magmoms` 开始，可能收敛到另一个磁态：此时能量在相邻两步之间发生跳变。在必须保持同一态的分子动力学中应关闭 `rescue`，或在每一步之后查看 `last["rescue"]`。
 
-<!-- translated from 05682d45d1cb -->
+<!-- translated from 7f691a390ad9 -->

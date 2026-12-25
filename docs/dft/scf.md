@@ -41,7 +41,7 @@ from mdapy.errors import CalculationFailed
 dft = DFT(600.0, preconditioner="ldos")
 try:
     result = dft.compute(slab, ("energy", "forces", "virial"))
-except CalculationFailed:  # still not converged: a smaller share of the residual, more steps
+except CalculationFailed:  # not yet: a smaller share of the residual, more steps
     dft = DFT(600.0, preconditioner="ldos", mixing=0.2, max_iterations=200)
     result = dft.compute(slab, ("energy", "forces", "virial"))
 print(dft.last["iterations"])

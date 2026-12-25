@@ -66,7 +66,8 @@ cases:
 - The atoms fill only a tiny part of the space they span, so that the search would take
   too long. Examples are a million atoms in two groups that are more than a micrometer
   apart along x, y and z at once, or in one group in a periodic box wider than a
-  micrometer. Analyze each group on its own, or use a smaller box.
+  micrometer. With a dozen such groups the search runs, but can take minutes. Analyze each
+  group on its own, or use a smaller box.
 
 ## Contents
 

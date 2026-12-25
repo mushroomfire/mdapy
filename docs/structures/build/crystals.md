@@ -95,7 +95,7 @@ These structures are available. If you give a single element, it fills every sub
 | `"hcp"` | hexagonal | 2 | the two layers |
 | `"wurtzite"` | hexagonal | 4 | (Zn, O) |
 | `"lonsdaleite"` | hexagonal | 4 | |
-| `"graphite"` | hexagonal | 4 | the two sites of each layer: with two elements like hexagonal BN |
+| `"graphite"` | hexagonal | 4 | the two sites of each layer: with two elements like hexagonal BN, unlike atoms above each other |
 | `"graphene"` | hexagonal | 2 | the two sites: with two elements hexagonal BN |
 
 The cubic cell has the lattice vectors $a\,\mathbf x$, $a\,\mathbf y$ and $a\,\mathbf z$.

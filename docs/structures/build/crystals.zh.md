@@ -90,7 +90,7 @@ write_png(
 | `"hcp"` | 六方 | 2 | 两层 |
 | `"wurtzite"` | 六方 | 4 | (Zn, O) |
 | `"lonsdaleite"` | 六方 | 4 | |
-| `"graphite"` | 六方 | 4 | 每层的两个位置：给两种元素时类似六方 BN |
+| `"graphite"` | 六方 | 4 | 每层的两个位置：给两种元素时类似六方 BN，上下相对的是不同元素的原子 |
 | `"graphene"` | 六方 | 2 | 两个位置：给两种元素时为六方 BN |
 
 立方晶胞的晶格矢量是 $a\,\mathbf x$、$a\,\mathbf y$ 和 $a\,\mathbf z$。六方晶胞的晶格矢量是 $\mathbf a_1 = a\,\mathbf x$、$\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)$ 和 $\mathbf c = c\,\mathbf z$，所以它的盒子不是正交的。
@@ -125,4 +125,4 @@ write_png(
 - LAMMPS 的 [`lattice`](https://docs.lammps.org/lattice.html) 加上 `orient`，可以在 LAMMPS 脚本里做同样的事。
 - [表面与滑移系](slip-systems.md)列出了常见表面和滑移面的取向。
 
-<!-- translated from e45c9220338b -->
+<!-- translated from 905fe429bed5 -->

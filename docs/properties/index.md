@@ -5,18 +5,20 @@ hide:
 
 # Properties
 
-This part computes the properties of a material, each in one call. A property is a
-function of a structure and a calculator, and nearly every one takes any calculator: a
-potential of MDAPY, a machine-learned model, the [DFT](../dft/index.md) or LAMMPS.
+Here you compute the properties of a material: how stiff it is, how it vibrates and conducts
+heat, what a defect costs, where it melts. Each property is one function. You give it a
+structure and a [calculator](../simulation/potentials/calculators.md), and it does the
+relaxations or simulations that are needed. Nearly every function works with any calculator:
+a potential of MDAPY, a machine-learned model, the [DFT](../dft/index.md) or LAMMPS.
 
-Some properties come from static calculations: relaxations and the forces on displaced
-atoms, at 0 K or in the quasi-harmonic approximation. Others, marked *MD* below, run
-[molecular dynamics](../simulation/index.md) themselves and hold every anharmonic effect
-at a temperature; their pages say where they run.
+Most properties are computed at rest, from relaxed structures and the forces on displaced
+atoms. They hold at 0 K, or at a temperature in the quasi-harmonic approximation. The
+functions marked *MD* below run [molecular dynamics](../simulation/index.md) themselves.
+They take longer, but include all anharmonic effects.
 
-**Start here:** [Elastic constants](elastic-constants.md) and [Phonons](phonons.md), the
-two most used. The properties of the electrons, such as bands, exchange and magnetic
-anisotropy, are in [DFT](../dft/index.md).
+**Start here:** [Elastic constants](elastic-constants.md) and [Phonons](phonons.md) are the
+two properties used most. The properties of the electrons, such as bands, exchange and
+magnetic anisotropy, are in [DFT](../dft/index.md).
 
 <div class="grid cards overview" markdown>
 
@@ -24,31 +26,33 @@ anisotropy, are in [DFT](../dft/index.md).
 
     **[Defects](#defects)**
 
-    Vacancies, surfaces, stacking faults, boundaries, charged defects.
+    Compute what vacancies, surfaces, stacking faults and boundaries cost, also for charged
+    defects.
 
 -   [![The Young's modulus of copper and of titanium along every direction](images/elastic-surfaces.png)](#elasticity)
 
     **[Elasticity](#elasticity)**
 
-    Elastic constants at rest and at temperatures, of crystals and sheets.
+    Compute the elastic constants of crystals and sheets, at rest or at a temperature.
 
 -   [![The phonon bands of copper beside their density of states](images/phonons.png)](#phonons)
 
     **[Phonons](#phonons)**
 
-    Bands, densities of states, force constants, softening with temperature.
+    Compute bands, densities of states and force constants, and how they change with
+    temperature.
 
 -   [![The thermal conductivity of copper against temperature, and the lifetimes of its phonons](images/thermal-conductivity.png)](#thermal-conductivity)
 
     **[Thermal conductivity](#thermal-conductivity)**
 
-    From phonons, or from molecular dynamics in three ways.
+    Compute how a material conducts heat, from its phonons or with molecular dynamics.
 
 -   [![The phase diagram of copper and nickel, with the lens between solid and liquid](images/phase-diagram.png)](#thermodynamics)
 
     **[Thermodynamics](#thermodynamics)**
 
-    Expansion, free energies, melting points, phase diagrams, shocks.
+    Find thermal expansion, free energies, melting points and phase diagrams.
 
 </div>
 
@@ -56,27 +60,27 @@ anisotropy, are in [DFT](../dft/index.md).
 
 <div class="features" markdown>
 
-- **[Defect energies](defect-energies.md)** Of vacancies, surfaces, stacking faults and
-  every slip in a plane. `vacancy_formation_energy`, `interstitial_formation_energy`,
-  `surface_energy`, `gamma_surface`
-- **[Peierls–Nabarro model](peierls-nabarro.md)** The core of a dislocation from the energy
-  of slip: its width, and the order of magnitude of the stress that moves it. `peierls_nabarro`
-- **[Grain boundary energy](grain-boundary-energy.md)** The structure of lowest energy
-  among many tried, in cubic and hexagonal crystals. `grain_boundary_energy`
-- **[Charged defects](charged-defects.md)** Corrected for the size of the cell: formation
-  energies and transition levels. `finite_size_correction`, `defect_formation_energy`,
-  `charge_transition_levels`
-- **[Luminescence of defects](luminescence.md)** The Huang–Rhys factors of an optical
-  transition, and its luminescence and absorption bands. `huang_rhys`,
-  `configuration_coordinate`
-- **[Elastic dipoles](elastic-dipole.md)** The stress a point defect leaves in the
-  crystal around it, and its relaxation volume. `elastic_dipole`
+- **[Defect energies](defect-energies.md)** The energy of a vacancy, an interstitial, a
+  surface or a stacking fault, or of every slip in a plane. `vacancy_formation_energy`,
+  `interstitial_formation_energy`, `surface_energy`, `stacking_fault_energy`,
+  `gamma_surface`
+- **[Peierls–Nabarro model](peierls-nabarro.md)** How wide the core of a dislocation is, and
+  roughly which stress moves it. `peierls_nabarro`
+- **[Grain boundary energy](grain-boundary-energy.md)** Tries many structures of a boundary
+  and finds the one of lowest energy. `grain_boundary_energy`
+- **[Charged defects](charged-defects.md)** Formation energies and transition levels in
+  semiconductors and insulators, corrected for the size of the cell.
+  `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels`
+- **[Luminescence of defects](luminescence.md)** The light that a defect emits and absorbs,
+  with its Huang–Rhys factors. `huang_rhys`, `configuration_coordinate`
+- **[Elastic dipoles](elastic-dipole.md)** How a point defect strains the crystal around it,
+  and its relaxation volume. `elastic_dipole`
 - **[Activation volumes](activation-volume.md)** How a stress changes the barrier of an
   event. `activation_volume`
-- **[Stacking faults at finite temperature](stacking-fault-temperature.md)** Their free
-  energy. `stacking_fault_free_energy` · *MD*
-- **[Rates from transition state theory](../simulation/transition-rates.md)** In
-  Simulation: how often an event happens, such as the jump of a vacancy. `vineyard_rate`
+- **[Stacking faults at finite temperature](stacking-fault-temperature.md)** The free energy
+  of a stacking fault. `stacking_fault_free_energy` · *MD*
+- **[Rates from transition state theory](../simulation/transition-rates.md)** In Simulation:
+  how often an event happens, such as the jump of a vacancy. `vineyard_rate`
 
 </div>
 
@@ -88,23 +92,23 @@ anisotropy, are in [DFT](../dft/index.md).
   along every direction. `elastic_constants`
 - **[Elastic constants at finite temperature](thermal-elastic.md)** In the quasi-harmonic
   approximation. `thermal_elastic_constants`
-- **[Elastic constants from molecular dynamics](md-elastic.md)** With every anharmonic
-  effect and standard errors. `md_elastic_constants` · *MD*
-- **[Two-dimensional materials](sheets.md)** What differs for a sheet such as graphene.
+- **[Elastic constants from molecular dynamics](md-elastic.md)** With all anharmonic
+  effects, and with standard errors. `md_elastic_constants` · *MD*
+- **[Two-dimensional materials](sheets.md)** What is different for a sheet such as graphene.
   `young_modulus`
 
 </div>
 
 ??? note "Which elastic constants to use"
 
-    | Call | Temperature | Holds | Costs | Use it for |
+    | Call | Temperature | What it includes | Cost | Use it for |
     |---|---|---|---|---|
-    | `elastic_constants` | 0 K | the relaxed crystal | a few relaxations | a first number, any calculator, the DFT included |
-    | `thermal_elastic_constants` | any, quasi-harmonic | the thermal expansion and harmonic vibrations | phonons at several strains | crystals well below their melting point |
-    | `md_elastic_constants` | one, in MD | every anharmonic effect, with standard errors | long runs under small strains | high temperatures, alloys, and checks of the others |
+    | `elastic_constants` | 0 K | the relaxed crystal | a few relaxations | a first number, with any calculator, also DFT |
+    | `thermal_elastic_constants` | any, quasi-harmonic | thermal expansion and harmonic vibrations | phonons at several strains | crystals well below their melting point |
+    | `md_elastic_constants` | one, in MD | all anharmonic effects, with standard errors | long runs under small strains | high temperatures, alloys, and checks of the others |
 
-    At low temperature the three agree. Near melting, the quasi-harmonic constants miss the
-    anharmonic softening that molecular dynamics holds.
+    At low temperature the three agree. Near the melting point the quasi-harmonic constants
+    are too high, because they miss the anharmonic softening.
 
 ## Phonons
 
@@ -114,10 +118,10 @@ anisotropy, are in [DFT](../dft/index.md).
   `phonons`
 - **[Force constants](force-constants.md)** Of second and third order, fitted to forces.
   `force_constants`
-- **[Bond stiffness](bond-stiffness.md)** Springs along the bonds that give the phonons of
-  any arrangement of the elements. `bond_stiffness`
-- **[Phonons at finite temperature](thermal-phonons.md)** From the moving atoms.
-  `thermal_phonons` · *MD*
+- **[Bond stiffness](bond-stiffness.md)** The stiffness of each kind of bond, from which you
+  get the phonons of any arrangement of the elements. `bond_stiffness`
+- **[Phonons at finite temperature](thermal-phonons.md)** From the motion of the atoms in
+  molecular dynamics. `thermal_phonons` · *MD*
 
 </div>
 
@@ -125,31 +129,32 @@ anisotropy, are in [DFT](../dft/index.md).
 
 <div class="features" markdown>
 
-- **[From phonons](thermal-conductivity.md)** In the relaxation-time approximation, with
-  three-phonon scattering. `thermal_conductivity`
-- **[Green–Kubo](green-kubo.md)** From the fluctuations of the heat flux, of a crystal or a
+- **[From phonons](thermal-conductivity.md)** From the scattering of three phonons, in the
+  relaxation-time approximation. `thermal_conductivity`
+- **[Green–Kubo](green-kubo.md)** From the fluctuations of the heat flux in a crystal or a
   liquid. `green_kubo` · *MD*
-- **[HNEMD](hnemd.md)** Of a crystal under a small driving field. `hnemd` · *MD*
-- **[NEMD](nemd.md)** Of a crystal between a hot and a cold bath. `nemd` · *MD*
+- **[HNEMD](hnemd.md)** From the heat flux of a crystal under a small driving field. `hnemd`
+  · *MD*
+- **[NEMD](nemd.md)** From the heat that flows between a hot and a cold bath. `nemd` · *MD*
 
 </div>
 
-The heat flux of `green_kubo` and `hnemd` needs a potential that gives the stress of each
-atom: EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or
-Tersoff (or LAMMPS for `green_kubo`).
+`green_kubo` and `hnemd` need a potential that gives the stress of each atom. These are EAM,
+pair potentials, NEP, Stillinger–Weber, Tersoff and MIRAP models with at most one message
+layer. `green_kubo` can also use LAMMPS.
 
 ??? note "Which thermal conductivity to use"
 
-    | Call | Holds | Costs | Calculators | Use it for |
+    | Call | What it includes | Cost | Calculators | Use it for |
     |---|---|---|---|---|
-    | `thermal_conductivity` | three-phonon scattering of harmonic phonons, the relaxation-time approximation | force constants of two orders, no dynamics | any, through its force constants | crystals at low and moderate temperature, by mode; quantum occupations |
-    | `green_kubo` | every order of anharmonicity, at equilibrium | long runs and many seeds, a slowly converging integral | EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff; LAMMPS | crystals and liquids |
-    | `hnemd` | every order, under a field small enough to stay linear | one run per direction, faster than Green–Kubo | EAM, a pair potential, NEP, MIRAP of at most one message layer, Stillinger–Weber or Tersoff | crystals |
-    | `nemd` | every order, across a finite length | a long box between baths; its conductivity grows with length | any | nanostructures and interfaces, length-dependent conductivity |
+    | `thermal_conductivity` | scattering of three harmonic phonons, in the relaxation-time approximation | force constants of two orders, no dynamics | any | crystals at low and moderate temperature, and the part of each phonon |
+    | `green_kubo` | all orders of anharmonicity, in equilibrium | long runs with many seeds, because the integral converges slowly | those listed above, and LAMMPS | crystals and liquids |
+    | `hnemd` | all orders, under a field small enough for a linear response | one run for each direction, faster than Green–Kubo | those listed above | crystals |
+    | `nemd` | all orders, over a finite length | a long box between two baths. The conductivity grows with its length | any | nanostructures and interfaces, and how the conductivity depends on the length |
 
-    The three dynamic methods treat the atoms as classical. Below the Debye temperature,
-    where the occupations of the phonons are quantum, the relaxation-time conductivity holds
-    them and the dynamics do not.
+    The three methods with molecular dynamics treat the atoms as classical particles. Below
+    the Debye temperature the phonons follow quantum statistics, which only
+    `thermal_conductivity` includes.
 
 ## Thermodynamics
 
@@ -157,28 +162,31 @@ Tersoff (or LAMMPS for `green_kubo`).
 
 - **[Quasi-harmonic approximation](quasi-harmonic.md)** Thermal expansion, bulk modulus,
   heat capacity and Gibbs energy. `quasi_harmonic`
-- **[Free energy](free-energy.md)** Of a solid or a liquid of classical atoms.
-  `free_energy` · *MD*
-- **[Melting point](melting-point.md)** By two phases in one box. `melting_point` · *MD*
-- **[Hugoniot of a shock](shock-hugoniot.md)** From finished runs of molecular dynamics at
-  constant volume. `shock_hugoniot`
-- **[Phase diagrams of two elements](phase-diagram.md)** From free energies against the
-  composition. `binary_phase_diagram`
-- **[Pressure-temperature diagrams](pressure-temperature.md)** Of one element, from the
-  free energies of its phases. `pressure_temperature_diagram`
+- **[Free energy](free-energy.md)** Of a solid or a liquid of classical atoms. `free_energy`
+  · *MD*
+- **[Melting point](melting-point.md)** From a box that holds the crystal and its liquid.
+  `melting_point` · *MD*
+- **[Hugoniot of a shock](shock-hugoniot.md)** From molecular dynamics runs that you have
+  done at constant volume. `shock_hugoniot`
+- **[Phase diagrams of two elements](phase-diagram.md)** From free energies at several
+  compositions. `binary_phase_diagram`
+- **[Pressure-temperature diagrams](pressure-temperature.md)** Of one element, from the free
+  energies of its phases. `pressure_temperature_diagram`
 
 </div>
 
-The thermodynamics build on each other: free energies at the temperatures and pressures
-wanted, then the diagrams from them. The melting point comes independently.
+For a phase diagram, first compute the free energies at the temperatures and pressures that
+you need, then pass them to the function of the diagram. The melting point does not need
+free energies, so you can use it to check them.
 
 ## What comes out
 
-The calls live in `mdapy.properties.defects`, `.elastic`, `.phonons`, `.transport` and
-`.thermodynamics`, named by what they give. Each returns a result object with arrays and
-polars tables, ready for [figures](../analysis/visualization/plots.md) and
-[fits](../analysis/fitting/curve-fitting.md).
-The examples compute several properties together:
-[elastic anisotropy](../examples/elastic-anisotropy.md),
-[defect energies](../examples/defect-energies.md) and
-[a potential from DFT](../examples/dft-potential.md).
+The functions are in five modules, `mdapy.properties.defects`, `.elastic`, `.phonons`,
+`.transport` and `.thermodynamics`. Each returns a result object with NumPy arrays and
+polars tables, which you can [plot](../analysis/visualization/plots.md) or
+[fit](../analysis/fitting/curve-fitting.md).
+
+These examples compute several properties together: [elastic
+anisotropy](../examples/elastic-anisotropy.md), [defect
+energies](../examples/defect-energies.md) and [a potential from
+DFT](../examples/dft-potential.md).

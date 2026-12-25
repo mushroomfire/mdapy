@@ -2,12 +2,12 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
 
-`mdapy.properties.defects.stacking_fault_free_energy(crystal, potential, direction,
-temperatures)` gives the free energy of a stacking fault per area at each temperature:
-the difference of the [free energies](free-energy.md) of the crystal with and without
-it, in one box of the size the crystal has at that temperature and pressure. The
-energy at rest is the business of
-[`stacking_fault_energy`](defect-energies.md).
+The energy of a stacking fault decides how far the partials of a dislocation split, and it
+changes with temperature. `stacking_fault_free_energy` computes the free energy of a
+stacking fault per area at each temperature that you give. It is the difference between the
+[free energies](free-energy.md) of the crystal with and without the fault, both in a box of
+the size that the crystal has at this temperature and pressure. For the energy at 0 K,
+[`stacking_fault_energy`](defect-energies.md) is enough and much faster.
 
 <!-- skip-test -->
 ```python
@@ -44,14 +44,17 @@ result = stacking_fault_free_energy(
 result.energy, result.error  # J/m²
 ```
 
-The harmonic part of the same difference, for comparison: classical atoms in the
-[phonons](phonons.md) of a perfect and a faulted cell of 24 (111) layers, each at the
-volume per atom of the crystal at that temperature. The free energy of the vibrations
-of classical atoms is $k_BT\sum\ln(h\nu/k_BT)$ over the modes of frequencies $\nu$, with
-$h$ the Planck constant, $k_B$ the Boltzmann constant and $T$ the temperature, so the difference of
-two cells of as many atoms is $k_BT$ times the difference of their sums of $\ln\nu$,
-here averaged over a mesh of wave vectors that misses Γ. At 0 K only the static part is
-left, the fault at rest:
+## Compared with the harmonic part
+
+A cheaper estimate uses only the [phonons](phonons.md) of a perfect and of a faulted cell.
+The next example computes it for the same copper, with cells of 24 (111) layers that have
+the volume per atom of the crystal at each temperature.
+
+For classical atoms, the free energy of the vibrations is $k_BT\sum\ln(h\nu/k_BT)$ over all
+modes with frequency $\nu$, where $h$ is the Planck constant, $k_B$ the Boltzmann constant
+and $T$ the temperature. For two cells with the same number of atoms, the difference is
+$k_BT$ times the difference of their sums of $\ln\nu$. The sums are averaged over a mesh of
+wave vectors that does not contain Γ. At 0 K only the static energy of the fault remains.
 
 <!-- skip-test -->
 ```python
@@ -84,7 +87,7 @@ for temperature, volume in zip([0, *result.temperatures], [a**3 / 4, *result.vol
     harmonic.append(difference / area * units.EV_PER_A2_TO_J_PER_M2)
 ```
 
-The fault gets cheaper with the temperature:
+The next lines draw both against the temperature:
 
 <!-- skip-test -->
 ```python
@@ -112,71 +115,82 @@ with plot.style():
 
 ![The stacking fault energy of copper with temperature](images/stacking-fault-temperature.png)
 
-*Copper with the EAM potential of Mishin et al., 1440 atoms and a plane of 684 Å²,
-44 mJ/m² at rest. Up to about 500 K the free energy follows the harmonic part; above
-that it falls more slowly: 23 mJ/m² against -5 mJ/m² at 1150 K. The harmonic part
-leaves out the anharmonic vibrations, which the switching of the free energy takes in.*
+*The free energy of a stacking fault in copper against the temperature, from molecular
+dynamics (points) and from phonons (dashed), with the EAM potential of Mishin et al., 1440
+atoms and a fault of 684 Å². At rest the energy is 44 mJ/m². Up to about 500 K the two
+agree. At higher temperatures the free energy falls more slowly than the harmonic part, and
+at 1150 K they are 23 and −5 mJ/m². The harmonic part leaves out the anharmonic vibrations.*
 
-The wider the plane the smaller the error: the error of the free energy of all atoms
-grows with their square root, the free energy of the fault with the area. The error
-also grows towards the melting point, where 192 atoms of this copper gave ±33 mJ/m² at
-1250 K against ±7 mJ/m² at 1040 K: look at `error` and `dissipation`. The crystal must
-keep its fault during the runs: a slip vector that leads to no minimum of the
-energy, as a partial in a potential with no stable stacking fault, slides back, and
-gives something lower than the energy at rest.
+## A reliable result
+
+- **Use a wide fault.** The error of the free energy grows with the square root of the
+  number of atoms, but the free energy of the fault grows with its area. A wider plane
+  therefore gives a smaller relative error.
+- **Look at `error` and `dissipation`**, above all near the melting point, where the error
+  grows. A crystal of only 192 atoms of this copper gave ±7 mJ/m² at 1040 K and ±33 mJ/m² at
+  1250 K.
+- **The fault must be stable.** If the slip vector does not lead to a minimum of the energy,
+  the crystal slides back during the run, and the result is lower than the energy at rest.
+  This happens for a partial slip in a potential that has no stable stacking fault.
+
+## Parameters
+
+`stacking_fault_free_energy(crystal, potential, direction, temperatures, *, ...)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `crystal` | `System` | | | the crystal, relaxed, with an `element` column, periodic in every direction, with the plane of the fault normal to the Cartesian axis of `axis`, such as fcc with z along [111] |
-| `potential` | `Calculator` | | | the interaction: any calculator of energies, forces and virials, on the processor or the GPU; the dynamics run in MDAPY, or in LAMMPS for a [LAMMPS calculator](../simulation/potentials/lammps.md) |
-| `direction` | (3,) float64 | | Å | (3,) the slip vector in the plane, such as a/6 [11-2] |
-| `temperatures` | float64 or (T,) float64 | | K | the temperatures |
-| `height` | float64 | between the two layers nearest the middle | | the fault, as a fractional coordinate along the box vector of `axis` |
+| `crystal` | `System` | | | the relaxed crystal, periodic in every direction and with an `element` column. The plane of the fault must be normal to the Cartesian axis `axis`, for example fcc with z along [111] |
+| `potential` | `Calculator` | | | the interaction: any calculator that gives energies, forces and virials. The dynamics run in MDAPY, or in LAMMPS for a [LAMMPS calculator](../simulation/potentials/lammps.md) |
+| `direction` | (3,) float64 | | Å | the slip vector in the plane, such as a/6 [11-2] |
+| `temperatures` | float64 or (T,) float64 | | K | the temperatures, above 0 |
+| `height` | float64 | between the two layers nearest the middle | | the height of the fault, as a fractional coordinate along the box vector of `axis` |
 | `axis` | int32 or str | `z` | | the Cartesian axis normal to the fault |
 | `pressure` | float64 | 0 | GPa | the pressure |
 | `timestep` | float64 | 0.001 | ps | the time step |
 | `equilibration` | float64 | 10 | ps | the time of each equilibration |
-| `switching` | float64 | 50 | ps | the time of each switching between the crystal and the springs |
-| `repeats` | int32 | 4 | | independent free energies of each crystal at each temperature |
-| `max_force` | float64 | 1e-4 | eV/Å | convergence of the relaxation of the fault at each size of the box |
+| `switching` | float64 | 50 | ps | the time in which the crystal is changed into atoms on springs, and the time back |
+| `repeats` | int32 | 4 | | the number of independent free energies of each crystal at each temperature |
+| `max_force` | float64 | 1e-4 | eV/Å | the largest force left when the fault is relaxed at each size of the box |
 | `max_steps` | int32 | 10000 | | the largest number of steps of each relaxation |
 | `seed` | int32 | 1 | | the seed of the random numbers |
-| `progress` | callable | `None` | | called as `progress(done, total)` with the steps run |
+| `progress` | callable | `None` | | a function called as `progress(done, total)` with the number of steps |
 | `cancel` | `CancelToken` | `None` | | stops the calculation, which raises `Cancelled` |
 
 ## Results
 
-It returns a `FaultFreeEnergyResult`; arrays are read-only.
+The function returns a `FaultFreeEnergyResult`. Its arrays are read-only.
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
 | `temperatures` | (T,) float64 | K | the temperatures |
 | `energy` | (T,) float64 | J/m² | the free energy of the fault per area |
-| `error` | (T,) float64 | J/m² | its standard error from the repeats; zero for one repeat |
+| `error` | (T,) float64 | J/m² | the standard error, from the repeats; zero if there is only one |
 | `area` | float64 | Å² | the area of the fault at the first temperature |
 | `volume` | (T,) float64 | Å³ | the volume per atom of the crystal |
-| `dissipation` | (T,) float64 | eV | half the difference of the work there and back per atom, the largest over the runs |
+| `dissipation` | (T,) float64 | eV | half the difference between the work of the switching and that of the way back, per atom; the largest value over the runs. It is close to zero if the switching is slow enough |
 
 ## Definition
+
+The free energy of the fault per area at the temperature $T$ is
 
 $$
 \gamma(T) = \frac{F_\mathrm{fault}(T) - F_\mathrm{crystal}(T)}{A},
 $$
 
-is the free energy of the fault per area at the temperature $T$, with $A$ the area of the
-fault in the box, where both free energies are those of [`free_energy`](free-energy.md) for solids, of
-the same atoms in one box but for the box vector that the fault tilts. Classical atoms,
-as in molecular dynamics. With the phonons of the two cells, the
-[harmonic part](phonons.md) of this difference is cheaper and free of noise, but it
-gets worse with the temperature.
+where $A$ is the area of the fault in the box. Both free energies are those that
+[`free_energy`](free-energy.md) computes for solids. They belong to the same atoms in the
+same box, except that the fault tilts one box vector. As in all molecular dynamics, the
+atoms are classical.
 
 ## Errors
 
-`stacking_fault_free_energy` raises `InvalidParameter` for invalid options, a plane not
-normal to the axis, a box not periodic in every direction, a `potential` that is not a
-calculator, or if the dynamics fail;
-`MissingProperty` for a crystal without an `element` column; `Cancelled` when
-cancelled.
+`stacking_fault_free_energy` raises
+
+- `InvalidParameter` when an option is not valid, the plane is not normal to `axis`, the box
+  is not periodic in every direction, `potential` is not a calculator, a relaxation does not
+  converge, or the dynamics fail;
+- `MissingProperty` when the crystal has no `element` column;
+- `Cancelled` when you cancel it with `cancel`.
 
 !!! quote "Please cite"
     [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) and

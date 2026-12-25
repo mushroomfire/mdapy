@@ -1,9 +1,12 @@
 # Defect energies
 
-`vacancy_formation_energy`, `interstitial_formation_energy`, `surface_energy`,
-`stacking_fault_energy` and `gamma_surface` relax the configurations of the [structure builder](../structures/build/defects.md)
-with a calculator and give the energies of their defects. A defect that holds a charge, in
-a semiconductor or an insulator, has its own page: [Charged defects](charged-defects.md).
+These functions compute what a defect costs: a vacancy, an interstitial, a surface, a
+stacking fault, or any slip in a plane. Each function builds the defect in the crystal that
+you give, relaxes the atoms with the [calculator](../simulation/potentials/calculators.md),
+and compares the energy with that of the perfect crystal.
+
+A defect in a semiconductor or an insulator can also hold a charge. For such defects see
+[Charged defects](charged-defects.md).
 
 ```python
 import numpy as np
@@ -51,7 +54,7 @@ surface = gamma_surface(period, copper, (12, 6))
 surface.at([a / np.sqrt(6), 0, 0])  # J/m², of any slip: the same stacking fault
 ```
 
-The curve, with `plot.stacking_fault`:
+`plot.stacking_fault` draws the curve:
 
 ```python
 from mdapy.visualization import plot
@@ -64,103 +67,115 @@ with plot.style():
 
 ![Generalized stacking fault energy of copper](images/stacking-fault-energy.png)
 
-*The energy of copper slipped along [11-2] on (111), over a full lattice
-vector: the unstable stacking fault at the first maximum, the intrinsic
-stacking fault at the local minimum a third of the way along, and at two
-thirds the highest energy, with the atoms of the two halves on top of each
-other.*
+*The energy of copper when the upper half slips along [11-2] on (111), over a full lattice
+vector. The first maximum is the unstable stacking fault. The local minimum a third of the
+way along is the intrinsic stacking fault. The highest energy, at two thirds, is reached
+when the atoms of the two halves lie on top of each other.*
+
+## Size of the crystal
+
+The crystal must be so large that a defect does not feel its periodic images, and a slab so
+thick that its two surfaces do not feel each other. Repeat the calculation with a larger
+crystal to check this.
+
+A crystal that is periodic along the normal of the fault contains a single stacking fault,
+because the box moves together with the upper half (see
+[`slip`](../structures/build/defects.md)). If it is not periodic there, the fault lies
+between two free surfaces. Their energy cancels in the difference.
+
+!!! warning "The copper potential of `EAM.zhou` depends strongly on the size"
+    This potential ends abruptly close to a shell of neighbors, so a small strain changes
+    its energy by a jump. A stacking fault strains the crystal a little. Its energy
+    therefore falls from 24.5 to 20.0 mJ/m² when the crystal grows from 6 to 30 cells along
+    the normal, and that of the vacancy from 1.280 to 1.271 eV between `repeat` 3 and 6. The
+    examples use this potential because it needs no file. For values that you want to
+    report, take a potential that goes smoothly to zero at its cutoff.
 
 ## Parameters
 
 | Function | Parameters |
 |---|---|
-| `vacancy_formation_energy(crystal, calculator, *, atom=0, cell=None, max_force=1e-4, max_steps=10000)` | the perfect `crystal`, the `atom` removed, and how the box relaxes (`cell` of [minimize](../simulation/minimize.md)) |
-| `interstitial_formation_energy(crystal, calculator, position=None, *, dumbbell=None, atom=0, separation=None, cell=None, max_force=1e-4, max_steps=10000)` | the perfect `crystal` of one element, and the `position` in Å of the added atom, or the direction of a `dumbbell` at the place of `atom`, its two atoms `separation` Å apart before the relaxation (default 0.85 of the nearest distance) |
-| `surface_energy(crystal, calculator, *, axis=2, vacuum=15.0, max_force=1e-4, max_steps=10000)` | the periodic `crystal`, the box vector `axis` across the slab, and the `vacuum` in Å added along it |
-| `stacking_fault_energy(crystal, calculator, direction, *, points=21, height=None, axis=2, relax=True, max_force=1e-4, max_steps=10000)` | the `crystal` with the plane of the fault normal to the Cartesian `axis`, the slip vector `direction` in Å, the number of `points` from 0 to the whole vector, the fractional `height` of the fault (default 0.5) and whether the atoms relax along the normal |
-| `gamma_surface(crystal, calculator, points, *, height=None, axis=2, relax=True, max_force=1e-4, max_steps=10000)` | as `stacking_fault_energy`, with the numbers of `points` along the two box vectors in the plane: the box should be one period of the plane |
+| `vacancy_formation_energy(crystal, calculator, *, atom=0, cell=None, max_force=1e-4, max_steps=10000)` | `crystal`: the perfect crystal. `atom`: the atom that is removed. `cell`: how the box relaxes, as in [minimize](../simulation/minimize.md); by default it stays fixed |
+| `interstitial_formation_energy(crystal, calculator, position=None, *, dumbbell=None, atom=0, separation=None, cell=None, max_force=1e-4, max_steps=10000)` | `crystal`: the perfect crystal of one element, with an `element` column. Give either `position`, the place of the added atom in Å, or `dumbbell`, the direction of two atoms that share the place of `atom`. `separation`: their distance in Å before the relaxation, by default 0.85 of the nearest distance |
+| `surface_energy(crystal, calculator, *, axis=2, vacuum=15.0, max_force=1e-4, max_steps=10000)` | `crystal`: a crystal that is periodic in every direction. `axis`: the box vector along which it is cut open. `vacuum`: the thickness of the vacuum in Å |
+| `stacking_fault_energy(crystal, calculator, direction, *, points=21, height=None, axis=2, relax=True, max_force=1e-4, max_steps=10000)` | `crystal`: a crystal whose fault plane is normal to the Cartesian `axis`. `direction`: the slip vector in Å. `points`: the number of slips from 0 to the whole vector. `height`: the fractional height of the fault, by default 0.5. `relax`: whether the atoms relax along the normal |
+| `gamma_surface(crystal, calculator, points, *, height=None, axis=2, relax=True, max_force=1e-4, max_steps=10000)` | as for `stacking_fault_energy`, but `points` contains the numbers of slips along the two box vectors in the plane. The box should be one period of the plane |
 
-`max_force` (eV/Å) and `max_steps` are those of each
-[minimization](../simulation/minimize.md), with FIRE; a minimization that does not
-converge raises an error. The crystal must be large enough that a defect
-does not meet its periodic images, and the slab thick enough that its
-surfaces do not feel each other. With a crystal periodic along the normal of
-the fault, the box moves with the upper half, so that the box holds a single
-fault (see [`slip`](../structures/build/defects.md)); without it, the fault lies
-between two free surfaces, whose energy cancels in the difference.
-
-!!! warning "Copper of `EAM.zhou` changes with the size of the crystal"
-    This potential of copper is cut off close to a shell of neighbors, so that a small
-    strain changes its energy abruptly. The stacking fault, which strains the crystal a
-    little, then falls from 24.5 to 20.0 mJ/m² as the crystal grows from 6 to 30 cells
-    along the normal, and the vacancy from 1.280 to 1.271 eV between `repeat` 3 and 6. The
-    examples of this page use it because it needs no file. For values to report, take a
-    potential that goes smoothly to zero at its cutoff, and check that they no longer
-    change with the size.
+`max_force` (eV/Å) and `max_steps` are the limits of each
+[relaxation](../simulation/minimize.md).
 
 ## Results
 
 | Result | Attributes |
 |---|---|
-| `VacancyResult` | `energy` (eV), `perfect` and `defect` energies (eV), the relaxed `system` |
-| `InterstitialResult` | `energy` (eV), `perfect` and `defect` energies (eV), the defect before (`initial`) and after the relaxation (`system`), the added atom last |
-| `SurfaceResult` | `energy` (J/m²), `bulk` and `slab` energies (eV), the `area` of one surface (Å²), the relaxed `system` |
-| `StackingFaultResult` | `fraction` of the slip vector, `displacement` (P, 3) in Å, `energy` (P,) in J/m² relative to no slip, the `area` of the fault (Å²) |
-| `GammaSurfaceResult` | the `vectors` (2, 3) in Å of the period of the map, `energy` (n1, n2) in J/m² at the slip i/n1 of the first and j/n2 of the second, the `area` of the fault (Å²); `at(displacement)` gives the energy in J/m² of any slip vectors (P, 3) in Å, by the Fourier series through the points |
+| `VacancyResult` | `energy` in eV; the energies `perfect` and `defect` of the two crystals in eV; the relaxed `system` |
+| `InterstitialResult` | `energy` in eV; the energies `perfect` and `defect` in eV; the crystal with the interstitial before the relaxation (`initial`) and after it (`system`), with the added atom as the last one |
+| `SurfaceResult` | `energy` in J/m²; the energies `bulk` and `slab` in eV; the `area` of one surface in Å²; the relaxed `system` |
+| `StackingFaultResult` | `fraction` of the slip vector, (P,); `displacement` in Å, (P, 3); `energy` in J/m² relative to no slip, (P,); the `area` of the fault in Å² |
+| `GammaSurfaceResult` | the two periods of the map, `vectors`, in Å, (2, 3); `energy` in J/m², (n1, n2), where entry (i, j) belongs to a slip by i/n1 of the first and j/n2 of the second vector; the `area` of the fault in Å². `at(displacement)` returns the energy in J/m² for any slip vectors in Å, (P, 3), from the Fourier series through the points |
 
-The [example](../examples/gamma-surface.md) draws gamma surfaces, and the
-[Peierls–Nabarro model](peierls-nabarro.md) takes them for the core of a dislocation.
-
-## Errors
-
-They raise `InvalidParameter` for a crystal of fewer than two atoms, one
-of several elements for an interstitial, a
-crystal that is not periodic for a surface, a vacuum that is not positive,
-fewer than two points along a direction, a plane of fault not normal to the axis, an unknown
-axis, and a minimization that does not converge.
+The [example](../examples/gamma-surface.md) draws gamma surfaces. The [Peierls–Nabarro
+model](peierls-nabarro.md) uses them to compute the core of a dislocation.
 
 ## Definition
 
-With $E_N$ the energy of the perfect crystal of $N$ atoms and $E_{N-1}$ that
-of the crystal with a vacancy, both relaxed,
+**Vacancy.** Let $E_N$ be the energy of the perfect crystal of $N$ atoms and $E_{N-1}$ that
+of the crystal with a vacancy, both relaxed. The formation energy of the vacancy is
 
 $$
 E_v = E_{N-1} - \frac{N-1}{N} E_N
 $$
 
-is the vacancy formation energy, and with $E_{N+1}$ that of the crystal with an atom too
-many,
+**Interstitial.** With the energy $E_{N+1}$ of the crystal with one more atom, the formation
+energy of the interstitial is
 
 $$
 E_i = E_{N+1} - \frac{N+1}{N} E_N
 $$
 
-the interstitial formation energy. An interstitial at a site of high symmetry stays there
-even where the site is no minimum; shake `initial` and minimize it to find out.
+At a site of high symmetry the forces on the interstitial can vanish although the site is
+not a minimum of the energy. To find out, displace the atoms of `initial` a little at random
+and minimize the result.
 
-With $E_\text{slab}$ the energy of the crystal opened by the vacuum, relaxed,
-$E_\text{bulk}$ that of the same crystal without vacuum, and $A$ the area of
-each of its two surfaces, the surface energy is
+**Surface.** The crystal is opened by the vacuum and relaxed, which gives the energy
+$E_\text{slab}$. With the energy $E_\text{bulk}$ of the same crystal without vacuum, and the
+area $A$ of each of the two surfaces, the surface energy is
 
 $$
 \gamma_s = \frac{E_\text{slab} - E_\text{bulk}}{2A} .
 $$
 
-The generalized stacking fault energy at the slip $f\,\mathbf d$, a fraction
-$f$ from 0 to 1 of the slip vector $\mathbf d$ (`direction`), is
+**Stacking fault.** The half above the plane slips by $f\,\mathbf d$, a fraction $f$ from 0
+to 1 of the slip vector $\mathbf d$ (`direction`). The generalized stacking fault energy is
 
 $$
 \gamma(f) = \frac{E(f\,\mathbf d) - E(0)}{A},
 $$
 
-with $E(f\,\mathbf d)$ the energy of the crystal slipped by $f\,\mathbf d$
-across the fault plane, $E(0)$ that of the perfect crystal, and $A$ the area of
-the fault plane in the box, each configuration relaxed along the normal of the fault only: a `movable`
-column keeps the atoms still along the plane, as LAMMPS `fix setforce 0 0
-NULL` does. In fcc along $[11\bar2]$ the curve has the unstable stacking
-fault energy as its first maximum and the intrinsic stacking fault energy
-at $\tfrac16[11\bar2]$. The gamma surface is the same energy for every slip vector in the
+where $E(f\,\mathbf d)$ is the energy of the slipped crystal, $E(0)$ that of the crystal
+without slip, and $A$ the area of the fault plane in the box. The atoms relax only along the
+normal of the plane, so that they do not slide back. MDAPY uses a `movable` column for this,
+which acts like `fix setforce 0 0 NULL` of LAMMPS. In fcc, the curve along $[11\bar2]$ has
+the unstable stacking fault energy as its first maximum and the intrinsic one at
+$\tfrac16[11\bar2]$. The gamma surface is the same energy for every slip vector in the
 plane.
+
+## Errors
+
+`InvalidParameter` is raised when
+
+- the crystal has fewer than two atoms, for a vacancy or an interstitial;
+- the crystal has several elements, or both or neither of `position` and `dumbbell` are
+  given, for an interstitial;
+- the crystal is not periodic in every direction, or `vacuum` is not positive, for a
+  surface;
+- there are fewer than two points along a direction, or the plane is not normal to `axis`,
+  for a fault;
+- `axis` is unknown;
+- a relaxation does not converge within `max_steps`.
+
+`MissingProperty` is raised when an interstitial is wanted in a crystal without an `element`
+column.
 
 ## See also
 

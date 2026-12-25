@@ -19,6 +19,7 @@ from mdapy.build import (
     twin_lamellae,
 )
 from mdapy.build._polycrystal import _whole_molecules
+from mdapy.calculators import EAM
 from mdapy.core.threads import get_num_threads, set_num_threads
 from mdapy.core.topology import Topology
 from mdapy.errors import InvalidParameter
@@ -27,6 +28,7 @@ from mdapy.neighbor import NeighborList, find_overlapping
 from mdapy.transform import unwrap
 
 A = 3.615
+CALCULATED = ("forces", "atomic_energies", "atomic_virials")
 FCC111 = [(1, 1, -2), (-1, 1, 0), (1, 1, 1)]
 
 
@@ -168,6 +170,10 @@ def test_twin_lamellae():
         twin_lamellae(cell, 1)
     with pytest.raises(InvalidParameter, match="layers must be a whole number"):
         twin_lamellae(cell, [3, 3])
+    for layers in (2.5, float("inf"), "4"):  # not cut to 2, not read as 4
+        with pytest.raises(InvalidParameter, match="layers must be a whole number"):
+            twin_lamellae(cell, layers)
+    assert len(twin_lamellae(cell, 4.0)) == len(twin_lamellae(cell, 4))
     hcp = build_crystal("hcp", 3.2, elements="Mg")  # a tilted box
     with pytest.raises(InvalidParameter, match="xy plane|third vector"):
         twin_lamellae(
@@ -176,6 +182,34 @@ def test_twin_lamellae():
     uneven = mdapy.System([[0.0, 0, 0], [0, 0, 1.0]], mdapy.Box(4.0), elements="Cu")
     with pytest.raises(InvalidParameter, match="equally spaced planes"):
         twin_lamellae(uneven, 2)
+
+
+def test_twin_lamellae_keep_the_columns():
+    """Two elements on alternate planes: each atom keeps what belongs to its
+    element, and what it had by its place is left out."""
+    cell = build_crystal("fcc", A, elements="Cu", orientation=FCC111)
+    n = len(cell)
+    kind = np.arange(n) % 2
+    cell = cell.with_columns(
+        element=np.where(kind, "Ag", "Cu"),
+        mass=np.where(kind, 107.9, 63.5),
+        type=1 + kind,
+        charge=np.where(kind, -0.5, 0.5),
+        id=np.arange(n) + 1,
+        velocities=np.ones((n, 3)),
+    )
+    twins = twin_lamellae(cell, 7)
+    silver = np.array(twins["element"]) == "Ag"
+    assert 0 < silver.sum() < len(twins)
+    np.testing.assert_array_equal(twins["mass"], np.where(silver, 107.9, 63.5))
+    np.testing.assert_array_equal(twins["type"], np.where(silver, 2, 1))
+    np.testing.assert_array_equal(twins["charge"], np.where(silver, -0.5, 0.5))
+    assert not {"id", "velocities"} & set(twins.table.columns)
+    plain = mdapy.System(cell["positions"], cell.box).with_columns(type=1 + kind)
+    np.testing.assert_array_equal(twin_lamellae(plain, 7)["type"], twins["type"])
+    bonded = cell.with_topology(Topology(bonds=[[0, 1]]))
+    with pytest.raises(InvalidParameter, match="without a topology"):
+        twin_lamellae(bonded, 7)
 
 
 def test_errors():
@@ -646,3 +680,12 @@ def test_fill_grains_checks_what_fits():
     ):
         with pytest.raises(ValueError):
             _native.fill_grains(**{**good, **wrong})
+
+
+def test_what_a_calculator_gave_stays_with_the_unit():
+    calculator = EAM.zhou(["Cu"])
+    unit = build_crystal("fcc", 3.615, elements="Cu").with_columns(charge=np.ones(4))
+    unit = unit.with_columns(calculator.compute(unit, CALCULATED))
+    assert set(CALCULATED) <= set(unit.table.columns)
+    grains = build_polycrystal(unit, mdapy.Box(20.0), 2, seed=1)
+    assert set(grains.table.columns) == {"positions", "element", "grain", "charge"}

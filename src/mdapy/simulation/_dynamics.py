@@ -1708,6 +1708,19 @@ class MolecularDynamics:
     ) -> dict[str, Any]:
         """The checked options of a run."""
         checked = _controls.checked(controls, self.__n)
+        for control in checked:
+            # the control itself has compared the bounds it was given
+            if (
+                isinstance(control, _controls.AdaptiveTimestep)
+                and control.min_timestep is not None
+                and control.max_timestep is None
+                and control.min_timestep >= self.timestep
+            ):
+                raise InvalidParameter(
+                    f"min_timestep={control.min_timestep!r} of an AdaptiveTimestep must "
+                    "be less than its longest time step, that of the dynamics, "
+                    f"{self.timestep!r} ps, unless max_timestep is given"
+                )
         if ensemble in ("nvt", "npt", "nphug") and any(
             isinstance(c, _controls.Langevin) for c in checked
         ):

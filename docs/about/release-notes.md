@@ -2,15 +2,19 @@
 
 ## 2.3.4
 
-Fifteen fixes and nothing else, for results that were wrong without an error. Results to look at
+Twenty-six fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
 pseudopotentials and PAW datasets, datasets written by atompaw, elastic constants with
-`kspacing`, and computations with `restart` after an atom moved far; and `free_energy` and
-Langevin dynamics with `keep_momentum=True` of atoms of unequal masses; and analyses of a list
-that `NeighborList.within` made from a list of nearest neighbors. Each entry says which results
-change and how to tell.
+`kspacing`, and computations with `restart` after an atom moved far; `free_energy` and
+Langevin dynamics with `keep_momentum=True` of atoms of unequal masses; analyses of a list
+that `NeighborList.within` made from a list of nearest neighbors; `SpatialCorrelation` of atoms
+outside the box; `AtomicDisplacement` with repeated ids; and systems made by
+`build_crystal("graphite")` with two elements, `insert_dislocation`, `twin_lamellae`, `combine`
+where one part has a `movable` column, `add_vacuum` with atoms outside the box, `replicate` with
+bonds in a tilted box and `orthogonal_cell(minimal=True)` with bonds. Each entry says which
+results change and how to tell.
 
 - Fixed: **wrong forces in molecular dynamics on several GPUs with atoms exactly on a face of a
   slanted box**, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong forces
@@ -103,6 +107,38 @@ change and how to tell.
   column, were right.
 - Fixed: `primitive_cell`, and `orthogonal_cell` with `minimal=True`, kept the `energy` and the
   `virial` of the whole crystal in the info of the smaller cell.
+- Fixed: **`orthogonal_cell(minimal=True)` lost the bonds and other terms between atoms of
+  different primitive cells.** It now raises `InvalidParameter` for them; without `minimal` they
+  are kept.
+- Fixed: **`SpatialCorrelation` of atoms outside the box.** An atom less than one cell of the grid
+  below the lower face of the box counted in the first cell. It now counts in the last cell
+  along a periodic direction, so that the functions are the same for every image of the atoms,
+  and is left out along an open one. Atoms inside the box give the results they gave, except
+  that an atom on the edge of two cells is now always in the upper.
+- Fixed: `SpatialBinning` left out an atom a rounding error below the lower face of a periodic
+  box. It now counts in the first bin.
+- Fixed: **`combine` of a system with a `movable` column and one without** held the atoms of the
+  latter in place in minimizations and dynamics. They now move.
+- Fixed: **`add_vacuum` with atoms outside the box.** Along a direction that is not periodic it
+  moved them to the other side, which cut the crystal; they now stay. Along a periodic one an
+  atom a rounding error below the boundary went to the other surface, and now stays in its
+  plane; an `image` column goes with the atoms.
+- Fixed: **`twin_lamellae` lost the masses, types, charges and other columns of the cell**, and now
+  keeps them, so that a mass or a charge set by hand has to be looked at in crystals of earlier
+  versions. It refuses a cell with a topology, whose terms it lost, and a number of `layers`
+  that is not whole, such as 2.5, for which it took 2.
+- Fixed: `build_polycrystal` kept the `atomic_energies` and `atomic_virials` that a calculator had
+  computed for the unit, which are not those of the atoms in the grains. They are now left out,
+  as the forces were.
+- Fixed: `vineyard_rate` took two states of other elements or masses, whose rate means nothing. It
+  now raises `InvalidParameter`.
+- Fixed: `AtomicDisplacement` with ids that repeat measured atoms from the place of another one. It
+  now raises `InvalidParameter`.
+- Fixed: `GrainSegmentation` took the `PTMResult` of another system of as many atoms. It now raises
+  `InvalidParameter`.
+- Fixed: an `AdaptiveTimestep` whose `min_timestep` is not below the time step of the dynamics,
+  without a `max_timestep`, ran at that time step without a word. The run now raises
+  `InvalidParameter`.
 
 ## 2.3.3
 

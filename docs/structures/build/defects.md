@@ -102,9 +102,9 @@ Each returns a new [`System`](../system.md):
 - `slip` moves the atoms; along a periodic axis the box vector moves with
   them, so that the box holds a single plane of slip, and not a second one
   where the box repeats.
-- `add_vacuum` moves the atoms by whole box vectors so that none is cut by
-  the boundary of that axis, and keeps the periodicity: with a periodic axis
-  the slab has two surfaces facing a vacuum of `thickness`.
+- `add_vacuum` keeps the periodicity. Along a periodic axis it moves the atoms by whole
+  box vectors into the box, an `image` column with them, so that the slab has two surfaces
+  facing a vacuum of `thickness`; along another axis no atom moves.
 
 ## Errors
 

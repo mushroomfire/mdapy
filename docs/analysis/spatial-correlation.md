@@ -103,12 +103,16 @@ difference correlation,
 `(mean_squares.sum() / 2) - correlation`. Atoms whose value is NaN are left
 out of the grid and make the means NaN.
 
+The functions are the same whichever periodic image of an atom is given. In OVITO an
+atom outside the box may count in another cell than its image inside, so wrap the atoms
+([`mdapy.transform.wrap`](../structures/build/transform.md)) before you compare the two.
+
 ## Errors
 
 `SpatialCorrelation` raises `InvalidParameter` for a grid spacing or a
 cutoff that is not positive, and a number of bins that is not a positive
 integer; `compute` raises it for a property that is not one number per
-atom, a system of no atoms, and a grid spacing larger than a quarter of the
+atom, a system of no atoms, and a grid spacing larger than half the
 shortest distance between opposite faces of the box.
 
 ## Definition
@@ -116,7 +120,7 @@ shortest distance between opposite faces of the box.
 Each property is summed over the atoms in the cells of a grid of
 $n_a \times n_b \times n_c$ cells along the box vectors, $n_a$ the length
 of $\mathbf a$ over the grid spacing, rounded down; an atom falls in the
-cell its fractional coordinates times $n$ give, rounded toward zero. With
+cell its fractional coordinates times $n$ give, rounded down. With
 $\hat P_1$, $\hat P_2$ and $\hat\rho$ the discrete Fourier transforms of the
 grids of the two properties and of the number of atoms,
 

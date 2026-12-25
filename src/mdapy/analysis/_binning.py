@@ -166,6 +166,8 @@ class SpatialBinning:
         fractional = box.to_fractional(system["positions"])[:, self.axes]
         periodic = box.pbc[list(self.axes)]
         fractional[:, periodic] -= np.floor(fractional[:, periodic])
+        # an atom a rounding error below the origin folds to 1.0, which is 0
+        fractional[:, periodic] %= 1.0
         lengths = np.linalg.norm(box.matrix[list(self.axes)], axis=1)
         # with bounds, the place along the vector from (0, 0, 0), as a fraction
         # of the range

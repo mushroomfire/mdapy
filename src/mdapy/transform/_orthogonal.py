@@ -140,7 +140,8 @@ def orthogonal_cell(
         If the box is not periodic in every direction, ``max_search`` is not
         a positive integer, ``tolerance`` is not positive, or no combination
         lies along an axis, as for a crystal turned at an angle with no
-        lattice vector along it.
+        lattice vector along it; or if, with ``minimal``, bonds or other terms
+        of the topology join atoms of different primitive cells.
     """
     if not system.box.pbc.all():
         raise InvalidParameter(
@@ -162,6 +163,17 @@ def orthogonal_cell(
         from mdapy.properties._phonons import primitive_cell
 
         source = primitive_cell(system)
+        copies = len(system) / max(len(source), 1)
+        terms, kept = (
+            {} if s.topology is None else s.topology.tables() for s in (system, source)
+        )
+        for kind in terms:
+            if len(kept.get(kind, ())) * copies != len(terms[kind]):
+                raise InvalidParameter(
+                    f"the primitive cell does not keep all {kind} of the topology, as "
+                    "some join atoms of different primitive cells: leave minimal out, "
+                    "which keeps them"
+                )
     box = source.box
     matrix = box.matrix
     rows, axis = _along_axes(matrix, int(max_search), float(tolerance))

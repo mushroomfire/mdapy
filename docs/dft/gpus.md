@@ -241,7 +241,7 @@ like this, and every process gets the whole result:
 
 | Methods | What the processes share |
 |---|---|
-| `energies`, `band_structure`, `dos`, `projected_dos`, `populations`, `unfold`, `thermal` | the wave vectors: each process solves a block of them on its GPU |
+| `energies`, `band_structure`, `dos`, `projected_dos`, `populations`, `cohp`, `unfold`, `thermal`, `mesh_error` | the wave vectors: each process solves a block of them on its GPU |
 | `dielectric` | the wave vectors of its mesh, and the spins, as in the self-consistent field |
 | `phonons`, `electron_phonon` | the wave vectors of the phonons that the symmetry does not relate: each process computes the dynamical matrices of its share. More processes than such wave vectors bring no gain |
 | `density`, `magnetization`, `kinetic_energy_density`, `elf`, `electrostatic_potential`, `bader`, `work_function` | nothing: every process computes them whole |

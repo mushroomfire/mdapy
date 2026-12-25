@@ -101,7 +101,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 | Key | Meaning |
 |---|---|
 | `mdapy` | the version of MDAPY |
-| `arguments` | the arguments of `DFT` that repeat the calculation: all [parameters of `DFT`](dft.md#parameters) except `pseudopotentials`, `gpu`, `comm`, `log` and `start`, and except `spin_orbit`, which the record does not contain yet, so pass it yourself. `kpoints` is the mesh itself, even if `kspacing` chose it |
+| `arguments` | the arguments of `DFT` that repeat the calculation: all [parameters of `DFT`](dft.md#parameters) except `pseudopotentials`, `gpu`, `comm`, `log` and `start`. `kpoints` is the mesh itself, even if `kspacing` chose it |
 | `pseudopotentials` | for each element, the name of the file and its SHA-256, which tells apart two different files of the same name |
 | `internal` | settings of the self-consistent field that are not arguments of `DFT`, under their internal names and in eV and Å. An example is the number of earlier steps that Pulay mixing uses |
 | `environment` | the environment variables `MDAPY_DFT_*` that were set |
@@ -218,10 +218,10 @@ These functions work with an `ElectronicBandStructure`, `UnfoldedBandStructure`,
 `ElectronicDOS`, `ProjectedDOS` or `VolumetricField`. The file again has the format
 `.npz`, and `numpy.load` reads it without pickles. It contains `format`
 (`"MDAPY electronic structure"`), `version` (1), `kind` (the name of the class) and an
-array for each attribute of the class. `labels` and `channels` are stored as JSON, and the box of a
-field as `cell` and `origin`. `InvalidParameter` is raised for any other result, and for a
-file that is not one of these, is damaged or comes from a later version. To take a field
-to other programs, write a [cube file](fields.md#cube-and-vasp-files).
+array for each attribute of the class. `labels` and `channels` are stored as JSON, and the
+box of a field as `cell` and `origin`. `InvalidParameter` is raised for any other result,
+and for a file that is not one of these, is damaged or comes from a later version. To take
+a field to other programs, write a [cube file](fields.md#cube-and-vasp-files).
 
 ## In molecular dynamics
 

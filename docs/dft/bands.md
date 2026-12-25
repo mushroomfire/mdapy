@@ -190,4 +190,4 @@ $$
 
 MDAPY computes these integrals with the trapezoidal rule, within 20 $kT$ of $E_F$ and
 $\mu$. The steps are a hundredth of $kT$, at most 1 meV, and the density of states is
-interpolated between its points, which are 2 meV apart.2 meV apart.
+interpolated between its points, which are 2 meV apart.

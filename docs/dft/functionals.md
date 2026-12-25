@@ -11,8 +11,9 @@ the functional they were made with, unless you choose another one with `function
 
 ## Pseudopotential files
 
-Set `pseudopotentials` to a folder that contains one file for each element, named `Si.upf`
-or `Si_*.upf`, or to a mapping from each element to its file. If you do not set it, MDAPY
+Set `pseudopotentials` to a folder that contains one file for each element, or to a
+mapping from each element to its file. In a folder, the file of silicon is named `Si.upf`,
+`Si_*.upf`, `Si.*.upf` or `Si-*.upf`, in upper or lower case. If you do not set it, MDAPY
 uses the folder in the environment variable `MDAPY_PSEUDO_DIR`:
 
 <!-- skip-test -->
@@ -74,9 +75,9 @@ use another one, name it, as in `DFT(600.0, functional="pbesol")`:
 | `functional` | What it is |
 |---|---|
 | `"lda_pw"` | LDA with the correlation of Perdew and Wang, with the constants of their paper. The default for LDA pseudopotentials |
-| `"lda_pw_mod"` | the same with the constants of libxc |
+| `"lda_pw_mod"` | the same with more digits in the constants, called `LDA_C_PW_MOD` in libxc |
 | `"pbe_pw"` | PBE on the correlation of Perdew and Wang with the constants of their paper, as in Quantum ESPRESSO. The default for PBE pseudopotentials |
-| `"pbe"` | PBE with the constants of libxc. The two differ by about 1e-6 of the correlation energy, which is 0.01 to 0.25 meV per atom |
+| `"pbe"` | PBE on `"lda_pw_mod"`, as in libxc. The two differ by about 1e-6 of the correlation energy, which is 0.01 to 0.25 meV per atom |
 | `"pbesol_pw"`, `"pbesol"` | PBEsol, in the same two forms |
 | `"r2scan"` | the meta-GGA r2SCAN, [below](#the-r2scan-meta-gga) |
 | `"hse"` | the hybrid HSE06, [below](#the-hse06-hybrid) |
@@ -131,7 +132,8 @@ mix the spins of S φ.
 r2SCAN is a meta-GGA by [Furness et al. (2020)](../reference/references.md#furness2020).
 Besides the density and its gradient it uses the kinetic energy density of the bands, τ =
 ½ Σ f |∇ψ|² for each spin. It describes the bonds in solids, their lattices and formation
-energies, and magnets better than PBE, at a few times the cost:
+energies better than PBE, at a few times the cost. It also improves many insulating
+magnets. In metallic magnets such as iron, however, it makes the moments too large:
 
 <!-- skip-test -->
 ```python
@@ -264,12 +266,13 @@ of 27 and agrees with the whole mesh to 1e-13 hartree.
 
 **Compare energies on the same grid.** The part of HSE06 that is not exact exchange
 depends on the grid of the density more than PBE does. The energy of silicon changes by
-1e-4 to 1e-3 hartree between 30 and 32 points a side, in Quantum ESPRESSO as well. A small
+1e-4 to 1e-3 hartree between 30 and 32 points a side, in Quantum ESPRESSO as well. One
 difference between the programs remains. The short-range exchange of PBE does not vanish
-where the gradient of the density does, for example at an atom that sits on a grid point.
-MDAPY includes such points. Quantum ESPRESSO skips them, so its HSE06 energy depends on
-whether there are any: for diamond silicon on 32 points a side it changes by 9.4e-3
-hartree when they move off the grid, compared with 4.7e-7 for PBE.
+where the gradient of the density does, at an atom or a center of inversion that lies on a
+grid point. MDAPY includes such points. Quantum ESPRESSO skips them, so its HSE06 energy
+depends on whether there are any: for diamond silicon on 32 points a side it changes by
+9.4e-3 hartree (0.26 eV) per cell when they move off the grid, compared with 4.7e-7
+hartree for PBE.
 
 ### How the exact exchange is computed
 

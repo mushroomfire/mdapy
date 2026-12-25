@@ -120,7 +120,8 @@ The mean force on the atoms shows how large the error is, because it would be ze
 exact calculation. MDAPY subtracts this mean from the forces and stores it in
 `last["net_force"]` (eV/Å). The error that remains in single forces can be somewhat
 larger. If the net force is not small compared with the accuracy you need, raise `encut`,
-or make the grid denser by setting `ecutrho` above its default of four times `encut`.
+or make the grid denser by setting `ecutrho` above its default, which is four times
+`encut`, or eight times with ultrasoft or PAW pseudopotentials.
 
 A symmetry that maps the atoms onto each other, such as the inversion of a dimer, cancels
 the net force before it is measured. `net_force` is then zero and says nothing about the
@@ -167,6 +168,9 @@ for factor in (4, 8):
     print(factor, dft.last["net_force"])
 ```
 
+The example holds the quartet of O₂⁻. For its ground state, the doublet, set
+`total_magnetization=1.0`.
+
 For O₂⁻ in a cell of 5.8 × 4.8 × 5.0 Å, the net force along the molecule falls from 24
 meV/Å with four times `encut` (680 eV) to 0.4 meV/Å with eight times. We also compared the
 forces with the slope of the energy. On the first grid they were wrong by up to 40 meV/Å,
@@ -193,11 +197,12 @@ Because the energy falls with the cutoff, the pressure without the correction is
 and cells relaxed with it come out too small.
 
 `basis_correction=True` corrects this. Each calculation with the virial then runs two more
-self-consistent fields from its density, at cutoffs higher and lower by a factor of
-$e^{0.025}$, both on the grids that the higher one needs. The difference of their energies
-gives the derivative, and MDAPY adds $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$
-to the diagonal of the virial. The two extra fields take fewer steps than the first, but
-the calculation still takes two and a half to three times as long.
+self-consistent fields from its density, with the cutoffs of the plane waves and of the
+density both higher and both lower by a factor of $e^{0.025}$, on the grids that the
+higher one needs. The difference of their energies gives the derivative, and MDAPY adds
+$-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ to the diagonal of the virial. The
+two extra fields take fewer steps than the first, but the calculation still takes two and
+a half to three times as long.
 
 The derivative depends little on the structure. For a set of labels, estimate it once and
 pass it as a number, in eV per atom, which costs nothing more:

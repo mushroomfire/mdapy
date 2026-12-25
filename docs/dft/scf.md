@@ -81,15 +81,16 @@ write("labels.xyz", labels)
 | | the first attempt, as without `rescue` | 100 |
 | `"mixing"` | `mixing` 0.2, or that given where it is smaller; twice `max_iterations` | 200 |
 | `"preconditioner"` | `"ldos"` in place of `"kerker"`, or the reverse, with the mixing given | 100 |
-| `"moments"` | the [relaxation of the moments](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge), from the field of the first attempt | 40 held fields of 100, the free one of 100 |
+| `"moments"` | the [relaxation of the moments](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge), from the density of the first attempt, or, if that attempt ended with an impossible magnetization, from the first remedy that did not | 40 held fields of 100, the free one of 100 |
 
 A cell that converges at the first attempt costs nothing more, and its result is the same
 to the last bit. The remedies also run if a field converges to a larger absolute
 magnetization than there are electrons, because no density can have that. The first two
-remedies start from the same density and moments as the first attempt. The energy, the
-forces and the stress are always converged to the `tolerance` you gave, never to a looser
-one. The [log](logs.md) says which attempt is running, and if every remedy fails,
-`CalculationFailed` lists them.
+remedies start from the density and moments of the first attempt. If that attempt began
+from the previous calculation (`restart`), they start from the free atoms and `magmoms`
+instead. The energy, the forces and the stress are always converged to the `tolerance` you
+gave, never to a looser one. The [log](logs.md) says which attempt is running, and if
+every remedy fails, `CalculationFailed` lists them.
 
 **A rescue finds a self-consistent state, whose energy, forces and stress belong together.
 This need not be the lowest state**, nor the one that `magmoms` describes, because a
@@ -203,7 +204,7 @@ leave the frame out.
 
 With `restart=True` or `"second_order"` each calculation starts from the density of the
 previous one. If it does not converge from there, MDAPY runs it again from the free atoms
-and `magmoms`, and the remedies start from there as well. It may then endIt may then end
+and `magmoms`, and the remedies start from there as well. It may then end
 in another magnetic state, and the energy jumps between two steps. If your molecular
 dynamics must stay in one state, leave `rescue` off, or check `last["rescue"]` after each
-step.after each step.
+step.

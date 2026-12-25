@@ -62,7 +62,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 |---|---|---|---|---|
 | `encut` | float64 | | eV | the kinetic energy cutoff of the plane waves, ENCUT in VASP |
 | `ecutrho` | float64 | 4 `encut`, 8 with ultrasoft or PAW pseudopotentials | eV | the cutoff of the density, `ecutrho` in Quantum ESPRESSO |
-| `pseudopotentials` | mapping or path | `$MDAPY_PSEUDO_DIR` | | a UPF file for each element, or a folder with `{element}.upf` or one `{element}_*.upf` for each element |
+| `pseudopotentials` | mapping or path | `$MDAPY_PSEUDO_DIR` | | a UPF file for each element, or a folder with one file for each element, named `{element}.upf`, `{element}_*.upf`, `{element}.*.upf` or `{element}-*.upf` in upper or lower case |
 | `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points |
 | `kspacing` | float64 | 0.25 | 1/Å | used if `kpoints` is not given: the largest spacing of the mesh, 2π included, KSPACING in VASP |
 | `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order; not with `functional="hse"`), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
@@ -142,6 +142,7 @@ The keys of `last`:
 | `iterations` | int32 | | the number of steps of the self-consistent field |
 | `davidson` | int32 | | the iterations of the eigensolver, summed over the steps, k-points and spins |
 | `restarted` | bool | | whether it started from the previous calculation |
+| `operations` | int32 | | the number of symmetry operations that were used, 1 without symmetry |
 | `fermi` | float64 | eV | the Fermi level; with `total_magnetization` the mean of the levels of the two spins, or with `smearing="fixed"` the higher one |
 | `charge` | float64 | e | the charge of the cell ([charged cells](charged-cells.md)) |
 | `electrons` | float64 | | the number of electrons in the cell: the valence electrons of its atoms minus the charge |
@@ -150,6 +151,7 @@ The keys of `last`:
 | `energy_difference` | float64 | eV | the energy of the output density of the last step minus that of its input density. If everything else already meets `tolerance`, the calculation goes on for at most 15 more steps to bring this below it too, but not into the last 15 steps of `max_iterations`, and with HSE06, where each step costs an exact exchange, not at all. If the two still differ by more, the result is kept and a warning, shown once per calculator, gives the difference. The energy may then be wrong by a few times as much |
 | `bands` | int32 | | the number of bands for each k-point and spin; with spinors, for each k-point |
 | `entropy` | float64 | eV | −TS of the occupations, which is the free energy that `compute` returns minus the internal energy ([hot electrons](hot-electrons.md)) |
+| `xc_entropy` | float64 | eV | the part of `entropy` that comes from exchange and correlation, with a [functional that depends on the temperature](functionals.md#free-energies-for-hot-electrons); otherwise 0 |
 | `core_overlap` | float64 | | how far the cores of two atoms overlap: 1 − d/(r₁ + r₂), with their distance d and the radii r₁ and r₂ at which the projectors of their pseudopotentials end, for the pair that overlaps most; 0 if none do ([shocks and warm dense matter](warm-dense-matter.md#pseudopotentials)) |
 | `net_force` | (3,) float64 | eV/Å | the mean force on the atoms, which MDAPY has subtracted from the forces |
 | `kpoints` | (3,) int32 | | the mesh of k-points |
@@ -170,6 +172,8 @@ The keys of `last`:
 | `sphere_moments` | (N,) float64; noncollinear (N, 3) float64 | Bohr magneton | the moments in the spheres of `moment_radius`. They differ from `magnetic_moments` with `constrain_moments` and with `hessian`, which use spheres of their own |
 | `held_steps` | int32 | | for how many steps at the start the magnetization was kept at `magmoms` |
 | `moments_lost` | bool | | whether the starting moments have vanished ([the first moments and the magnetic state](magnetism.md#the-first-moments-and-the-magnetic-state)) |
+| **With `electron_temperature`** | | | ([hot electrons](hot-electrons.md#electrons-above-the-bands)) |
+| `free_gas` | dict | | what the electrons above the bands add to the energy, the entropy and the pressure; `None` where they are left out |
 | **With `spin_spiral`** | | | ([spin spirals](spin-spirals.md)) |
 | `spin_spiral` | (3,) float64 | | the wave vector |
 | **With `total_magnetization`** | | | ([fixed total moment](fixed-moment.md)) |
@@ -209,9 +213,9 @@ kernels](gpus.md#precision-and-kernels)).
 
 The magnetic moments come from the smooth density on the grid. For ultrasoft and PAW
 pseudopotentials it includes the augmentation charges, but not the one-center corrections
-of PAW. Because the spheres do not overlap, the moments depend on their radius, and their
-sum differs from `magnetization`, which counts the whole cell. Compare moments between the
-labels of a set only if they share the same `moment_radius`.
+of PAW. The moments depend on the radius of the spheres. The spheres do not fill the cell,
+so the sum of the moments differs from `magnetization`, which counts the whole cell.
+Compare moments between the labels of a set only if they share the same `moment_radius`.
 
 ## The results in the system
 
@@ -242,6 +246,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 |---|---|---|
 | `energy` | eV | always; with `constrain_moments="penalty"`, `constraint_energy` is subtracted |
 | `virial` | eV | if you asked for it |
+| `entropy_term` | eV | with `electron_temperature`: −TS of the electrons, `entropy` of `last` |
 | `charge` | elementary charge | always: the charge of the cell, 0 if it is neutral |
 | `fermi` | eV | always |
 | `fermi_levels` | eV | with `total_magnetization` |

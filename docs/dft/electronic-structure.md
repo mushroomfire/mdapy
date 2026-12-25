@@ -119,10 +119,11 @@ together as fit into about 1 GB of GPU memory.
 `electronic_structure` returns an `ElectronicStructure`. The table lists its methods and
 links to the page that explains each.
 
-Wave vectors are given in units of the reciprocal lattice vectors of the cell: $\mathbf k
-= (h, k, l)$ is $h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$, with $\mathbf
-a_i\cdot\mathbf b_j = 2\pi\delta_{ij}$. Energies are in eV relative to the Fermi level of
-the self-consistent field, or to the highest occupied level if the occupations are fixed.
+Wave vectors are given in units of the reciprocal lattice vectors of the cell:
+$\mathbf k = (h, k, l)$ is $h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$, with
+$\mathbf a_i\cdot\mathbf b_j = 2\pi\delta_{ij}$. Energies are in eV relative to the Fermi
+level of the self-consistent field, or to the highest occupied level if the occupations
+are fixed.
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
@@ -176,9 +177,9 @@ if the self-consistent field does not converge. Its methods raise:
 | `unfold` | a box that is not a supercell of the primitive cell; what `band_structure` refuses. `spectral` of the result refuses a `sigma` that is not positive | a band does not converge |
 | `magnetization` | a field without magnetization; a `direction` with collinear spins, or one of zero length | |
 | `work_function` | an axis that is not 0, 1, 2, x, y or z, or that differs from the axis of the dipole correction; a cell with a charge. `planar_average` of a field refuses the same names of axes | |
-| `mesh_error` | a `fold` that is not an integer of 2 or more; HSE06, a fixed total moment, constrained moments or an excitation | |
-| `dielectric` | a mesh as for `dos`; settings that the [response](dielectric.md) does not support yet, such as HSE06 or DFT+U; a [charged cell](charged-cells.md#what-is-refused) or a fixed total moment | the crystal is a metal, whose bands are not all full or empty; a band or the response does not converge |
-| `phonons` | a supercell or mesh that is not one or three positive integers; a box that is not periodic in every direction; an atom without a mass; a metal with `smearing="fixed"`; settings that the [response](dfpt.md) does not support yet; a charged cell or a fixed total moment | a band or the response does not converge |
+| `mesh_error` | a `fold` that is not an integer of 2 or more; HSE06, a fixed total moment, constrained moments or an excitation | a band does not converge |
+| `dielectric` | a mesh as for `dos`; settings that the [response](dielectric.md) does not support yet, such as HSE06 or DFT+U; a [charged cell](charged-cells.md#what-is-refused) or a fixed total moment | the crystal is a metal, whose bands are not all full or empty; the self-consistent field cannot be converged further, as the response needs; a band or the response does not converge |
+| `phonons` | a supercell or mesh that is not one or three positive integers; a box that is not periodic in every direction; an atom without a mass; a metal with `smearing="fixed"`; settings that the [response](dfpt.md) does not support yet; a charged cell or a fixed total moment | the self-consistent field cannot be converged further, as the response needs; a band or the response does not converge |
 
 The other methods have their errors on their own pages: [`cohp`](bonding.md#errors),
 [`hyperfine`](hyperfine.md#errors),
@@ -188,14 +189,16 @@ The other methods have their errors on their own pages: [`cohp`](bonding.md#erro
 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors). When several processes share the
 calculation, all of them raise the error.
 
-Two kinds of calculation support only some of the methods, and the others raise
-`InvalidParameter`:
+Some settings of the calculator do not work with every method, which then raises
+`InvalidParameter`. The page of each method lists them. Two kinds of calculation in
+particular support only some of the methods:
 
 - **[Constrained moments](constraints.md).** The bands cannot be computed yet, because
   solving for them at the fixed density would leave out the field that holds the moments.
   This rules out `energies`, `band_structure`, `dos` and every other method that needs
   bands. The fields on the grid, `bader`, `hyperfine` and `work_function` still work.
-- **[HSE06](functionals.md#hse06-bands).** `mesh_error` and `magnetic_anisotropy` never
-  work. No method that computes bands works if the self-consistent field ran on more
-  processes than there are k-points times spins, so that several processes shared the
-  bands of one k-point.
+- **[HSE06](functionals.md#hse06-bands).** `mesh_error`, `magnetic_anisotropy`,
+  `dielectric`, `dielectric_function`, `phonons` and `electron_phonon` never work. No
+  method that computes bands works if the self-consistent field ran on more processes than
+  there are k-points times spins, so that several processes shared the bands of one
+  k-point.

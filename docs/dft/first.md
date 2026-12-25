@@ -17,8 +17,8 @@ python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names the 
 ```
 
 The second command checks that MDAPY finds your GPU, whichever the make.
-[Installation](../getting-started/installation.md#on-a-gpu) lists the GPUs that work and says
-what to do with other AMD GPUs.
+[Installation](../getting-started/installation.md#on-a-gpu) lists the GPUs that work and
+says what to do with other AMD GPUs.
 
 ## Get pseudopotentials
 
@@ -27,25 +27,27 @@ nucleus and the inner electrons. MDAPY does not bring any. It reads files in the
 format, whether norm-conserving, ultrasoft or PAW. To start, download the norm-conserving
 PBE "standard" table of [PseudoDojo](http://www.pseudo-dojo.org) or the
 [SSSP](https://www.materialscloud.org/discover/sssp) library. Unpack it into a folder with
-one file per element, named `Si.upf` or `Si_<anything>.upf`, and tell MDAPY where the
-folder is:
+one file per element, and tell MDAPY where the folder is. The files need no renaming.
+MDAPY finds a file named `Si.upf`, `Si_<anything>.upf`, `Si.<anything>.upf` or
+`Si-<anything>.upf`, in upper or lower case:
 
 ```bash
 export MDAPY_PSEUDO_DIR=/path/to/pseudopotentials
 ```
 
-You can also give the folder to a single calculator, `DFT(...,
-pseudopotentials="/path/to/pseudopotentials")`, or name the files one by one with a
-mapping such as `{"Si": "Si.upf"}`. [Pseudopotentials and functionals](functionals.md)
-says which kinds of files work, and how the functional follows from them.
+You can also give the folder to a single calculator,
+`DFT(..., pseudopotentials="/path/to/pseudopotentials")`, or name the files one by one
+with a mapping such as `{"Si": "Si.upf"}`. [Pseudopotentials and
+functionals](functionals.md) says which kinds of files work, and how the functional
+follows from them.
 
 ## The energy and the forces
 
-Two numbers decide the numerical accuracy of the calculation: the cutoff of the plane waves
-in eV (ENCUT in VASP) and the spacing of the k-points in 1/Å (KSPACING in VASP). How well the
-result then describes the real material is a matter of the functional and the
-pseudopotentials. Silicon has a band gap, so its bands are either full or empty, and `smearing="fixed"` tells MDAPY to
-fill them that way:
+Two numbers decide the numerical accuracy of the calculation: the cutoff of the plane
+waves in eV (ENCUT in VASP) and the spacing of the k-points in 1/Å (KSPACING in VASP). How
+well the result then describes the real material is a matter of the functional and the
+pseudopotentials. Silicon has a band gap, so its bands are either full or empty, and
+`smearing="fixed"` tells MDAPY to fill them that way:
 
 <!-- skip-test -->
 ```python

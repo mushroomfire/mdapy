@@ -3531,11 +3531,23 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: a <a href="../../getting-started/assistants/">skill for AI assistants</a> in the package, so that
+  they write code for MDAPY 2.x instead of 1.x, and <code>llms.txt</code>, the list of the pages of the
+  documentation for them.</li>
 <li>Messages: <code>minimize</code> warns when it reaches <code>max_steps</code> before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   <code>md.velocities</code>; <code>with_columns</code> warns of a result without values per atom; <code>System</code> of a
   file name says that <code>mdapy.io.read</code> reads it; and the messages about the GPU part name
   <code>mdapy[rocm6]</code> for AMD beside <code>mdapy[cuda12]</code> for NVIDIA. No result changes.</li>
+<li>Fixed: <strong>the sign of the dislocation of <code>insert_dislocation</code> for three of the six choices of
+  axes.</strong> With (<code>line</code>, <code>normal</code>) = (x, y), (y, z) or (z, x) the Burgers vector along +<code>line</code>
+  was the opposite of <code>burgers</code>. It is now <code>burgers</code> for every choice, as documented. The
+  default, a line along z and a normal along y, was right, and so were <code>dislocation_cylinder</code>
+  and <code>dislocation_quadrupole</code>. A dislocation of the other sign has the same energy in most
+  crystals, but it moves the other way under a stress: with these axes, look at earlier results
+  again where the sign matters.</li>
+<li>Fixed: <code>build_bicrystal</code> with more atoms <code>removed</code> than there are at a boundary raised a bare
+  <code>StopIteration</code>, and now <code>InvalidParameter</code>.</li>
 <li>Fixed: <code>twin_lamellae</code> with a number of <code>layers</code> that is not whole, such as 2.5, took 2; it
   now raises <code>InvalidParameter</code>.</li>
 <li>Fixed: <code>combine</code> of a system with a <code>movable</code> column and one without held the atoms of the

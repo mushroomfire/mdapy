@@ -2011,6 +2011,7 @@
 <li>自己的页面，按文档布局放置并遵循下面的页面模板；</li>
 <li>为任何新名称在<a href="../../reference/glossary/">术语表</a>中添加条目。</li>
 </ol>
+<p>如果改动涉及 <a href="../../getting-started/assistants/">AI 助手的技能</a>中写到的内容，就同时修改 <code>src/mdapy/.agents/skills/mdapy</code>，<code>tests/test_skill.py</code> 会检查。</p>
 <p>维护者在合并时撰写<a href="../release-notes/">版本说明</a>。</p>
 <h2 id="releases">发布<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
 <p>一次发布就是 master 上由 <code>v</code> 和版本号组成的标签，如 <code>v2.0.0</code>；CI 构建 wheel、逐个测试并上传到 PyPI。发布遵循<a href="../compatibility/">兼容性</a>的承诺：对公共 API 的改动要等到 3.0，被替换的名称在此之前继续可用并发出警告。</p>
@@ -2415,7 +2416,7 @@
 <li>不可变对象（<code>System</code>、<code>Box</code>、<code>Topology</code>）拒绝新属性，<code>copy.copy</code> 和 <code>copy.deepcopy</code> 返回自身。</li>
 <li>提交信息是描述改动的简短英文句子。</li>
 </ul>
-<!-- translated from 37ec49c0f54d -->
+<!-- translated from ed4997d19492 -->
 
 
 

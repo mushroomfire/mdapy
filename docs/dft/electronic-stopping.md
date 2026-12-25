@@ -107,9 +107,16 @@ one, the mass of the element of the projectile.
 | `forces` | tuple of (T,) float64 | eV/Å | for each energy, the force on the projectile against its velocity, at each step |
 
 `table()` returns `(energies, stopping)` in the form that `ElectronicStopping` expects for
-the element of the projectile. A negative stopping power is returned as 0. Below the first
-energy of the table, `ElectronicStopping` has no friction, so begin at a low enough
-energy. In a metal, the stopping power there is proportional to the speed.
+the element of the projectile. `ElectronicStopping` accepts no negative stopping power.
+Averaging can leave one in an insulator below its threshold, and the table then contains 0
+instead.
+
+Choose the range of energies for the simulation:
+
+- **Begin at a low enough energy.** Below the first energy of the table,
+  `ElectronicStopping` has no friction, and also none below its own `min_energy` (10 eV by
+  default). In a metal, the stopping power at low energy is proportional to the speed.
+- **End at a high enough energy.** An atom faster than the last energy stops the simulation.
 
 `averaged(skip, distance=None)` averages the same runs over another part of their paths.
 
@@ -149,10 +156,10 @@ keV.
 
 - `gains` is the total energy of the electrons in the field of the atoms at each step, minus
   its value at the start.
-- `forces` is the force on the projectile, taken against its velocity. It is minus the
-  derivative of this energy with respect to the position of the projectile, at fixed bands
-  and velocity (the Hellmann–Feynman force). It includes the local pseudopotential, the
-  projectors with their phase, the core charge and the other ions.
+- The force on the projectile is minus the derivative of this energy with respect to its
+  position, at fixed bands and velocity (the Hellmann–Feynman force). It includes the local
+  pseudopotential, the projectors with their phase, the core charge and the other ions.
+  `forces` is its component against the velocity.
 
 Only the moving atom makes the Hamiltonian depend on time. The energy gained must
 therefore equal the work of the force that keeps the projectile at its velocity, which is
@@ -168,8 +175,8 @@ planes, whatever their distance.
 
 | What | How you see it | What to do |
 |---|---|---|
-| the start of the path: the electrons need a few Å to adjust to the moving atom | `averaged(6.0)` differs from `averaged(4.0)`, and a longer path does not remove the difference | a larger `skip` |
-| the length of the path | `averaged(6.0)` differs from `averaged(4.0)`, and a longer path removes the difference | a larger `distance`, in a cell that is longer along the path |
+| the start of the path: the electrons need a few Å to adjust to the moving atom | `averaged(4.0, 14.0)` differs from `averaged(6.0, 16.0)`, two windows of the same length | a larger `skip`, or a longer path |
+| the length of the path | `averaged(4.0, 12.0)` differs from `averaged(4.0)` | a larger `distance`, in a cell that is longer along the path |
 | the width of the cell across the path: the projectile meets its own wake, and long plasmons do not fit into the cell | a wider cell changes the result, at high speed first | a wider cell |
 | the energy levels of the cell, which are too far apart for a slow projectile | the stopping power falls below the line S ∝ v | more k-points, a larger cell |
 | the steps | `stopping` and `force_stopping` differ | a smaller `step`; at low speed a smaller `timestep` |

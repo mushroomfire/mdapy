@@ -6,7 +6,7 @@ To assign a charge and a magnetic moment to each atom, the electron density of t
 to be divided among the atoms. MDAPY can do this in three ways:
 
 - **Hirshfeld** divides each point of space among the nearby atoms, in proportion to the
-  densities of the free atoms. The [DFT](dft.md) computes these charges with every
+  densities of the free atoms. The [DFT](dft.md) can compute these charges with every
   calculation.
 - **Bader** cuts the density along surfaces between the atoms. You can compute these charges
   with every calculation, or afterwards from an electronic structure.

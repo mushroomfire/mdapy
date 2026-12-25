@@ -165,11 +165,11 @@ last orbitals.
 | `energy` | float64 | eV | the energy of that band |
 | `overlap` | float64 | | the weight of the band in the followed orbitals, at most 1 |
 
-Only one band can have an overlap above one half. If the overlap falls below this value,
-MDAPY warns you. The hole or the electron has then mixed with other bands, for example
-with the valence band into which its level has fallen, and the state is no longer the one
-you named. A larger cell can help, and so can HSE06, which has a wider gap around the
-levels.
+For a single followed orbital, only one band can have an overlap above one half. If the
+overlap falls below this value, MDAPY warns you. The hole or the electron has then mixed
+with other bands, for example with the valence band into which its level has fallen, and
+the state is no longer the one you named. A larger cell can help, and so can HSE06, which
+has a wider gap around the levels.
 
 **More steps with HSE06.** If hole and electron share the same few atoms and their levels
 are close, the exact exchange from the last bands can overshoot, and the calculation then

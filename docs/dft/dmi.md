@@ -109,8 +109,8 @@ sign.
 **The fit.** MDAPY fits D q + c q³ + e q⁵ to the first-order energies A(q) of the three
 spirals, and the fit passes through all three points. To estimate its error, MDAPY also
 fits D q + c q³, once to the first two spirals and once to all three. `error` is the
-largest change of D between the fits. If the symmetric tensor deviates more than this from
-the slopes of the spirals, `error` is this deviation.
+largest change of D between the fits. If the tensor with the symmetry of the crystal
+deviates more than this from the slopes of the spirals, `error` is this deviation.
 
 How large the cubic term is depends on the material and on the range of q, and only
 several q can show it. This is why there are three spirals. In
@@ -140,11 +140,14 @@ atom.
 
 `spiral_energies` with `spin_orbit=True` raises it when **q**/2 is not a k-point.
 
-Both functions raise it when no pseudopotential is fully relativistic, and for everything
-that [spin spirals](exchange.md#errors) do not support: ultrasoft and PAW
-pseudopotentials, DFT+U, `"r2scan"`, `"hse"`, mixed precision and constrained moments.
-They raise `CalculationFailed` when a band does not converge on the k-points for the
-spin-orbit coupling.
+`spiralization`, and `spiral_energies` with `spin_orbit=True`, also raise it when no
+pseudopotential is fully relativistic. Both functions raise it for everything that [spin
+spirals](exchange.md#errors) do not support: ultrasoft and PAW pseudopotentials, DFT+U,
+`"r2scan"`, `"hse"`, mixed precision, constrained moments, `total_magnetization` and
+`relax_moments`.
+
+They raise `CalculationFailed` when a spiral does not converge, or when a band does not
+converge on the k-points for the spin-orbit coupling.
 
 ## Definition
 

@@ -54,8 +54,8 @@ decides the number.
 
 **Use the same number along all three vectors of a primitive cell.** Such a mesh has the
 symmetry of the crystal, whichever vectors the cell has, and so do the tensors. Different
-numbers break the symmetry. For 3C-SiC in the cell above, a mesh of 12 × 10 × 10 changes ε∞
-by 0.02.
+numbers along vectors that the symmetry relates break it. For 3C-SiC in the cell above, a
+mesh of 12 × 10 × 10 changes ε∞ by 0.02.
 
 **The charges need a higher `encut` than the energy,** because each wave vector has its own
 plane waves. With PAW datasets, the charge of carbon in 3C-SiC is wrong by 0.002 at 760 eV

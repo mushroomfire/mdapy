@@ -148,9 +148,10 @@ imaginary with 12<sup>3</sup> and 18<sup>3</sup> k-points (down to −4.1 and �
 With 16<sup>3</sup> they are right: 2.0 and 3.3 THz. `electron_phonon` warns when
 `kpoints` is not a multiple of `supercell`.
 
-**λ lacks the contribution around Γ.** `mode_couplings` are zero at Γ, so the cell of the
-mesh around this point does not contribute to λ. The missing part falls as 1/N², where N
-is the number of cells along a side of the `supercell`.
+**λ lacks the contribution of the acoustic phonons around Γ.** Their `mode_couplings` are
+zero at Γ itself, so the cell of the mesh around this point contributes nothing for them.
+The missing part falls as 1/N², where N is the number of cells along a side of the
+`supercell`.
 
 ## The coupling and the density of states
 

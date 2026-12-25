@@ -50,7 +50,7 @@ with plot.style():
 
 ![Lennard-Jones 势和 Morse 势中一对原子的能量](images/pair-potentials.png)
 
-*氩和氪的 Lennard-Jones 势（两者间的原子对按几何平均混合），以及铜和镍的 Morse 势：每对原子分别在 2^(1/6) σ 处或 r0 处能量最低，低至 ε 或 D0。*
+*氩和氪的 Lennard-Jones 势（两者间的原子对按几何平均混合），以及铜和镍的 Morse 势：每对原子分别在 2^(1/6) σ 处或 r0 处能量最低，阱深为 ε 或 D0。*
 
 `LennardJones(parameters, cutoff, *, mixing="geometric", shift=False)` 和 `Morse(parameters, cutoff, *, shift=False)` 是为每对元素给定参数的对势，计算方式与 LAMMPS 的 `pair_style lj/cut` 和 `pair_style morse` 相同。其能量在原子对的截断半径以内为
 

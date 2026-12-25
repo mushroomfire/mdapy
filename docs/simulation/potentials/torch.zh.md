@@ -187,7 +187,7 @@ torch._inductor.aoti_compile_and_package(
 
 ## 在多个进程上 { #on-several-processes }
 
-在[多个进程](../processes.md)上，每个进程整体计算其区块中的原子和周围的幽灵原子，与 [MIRAP](mirap.md) 做法相同：幽灵原子取到两倍 reach 以内，再加上它们在 reach 以内的近邻以及 reach 减截断半径的更远距离。结果与单进程运行一致到力的舍入误差。带消息层的模型必须给出 `reach`：若只给截断半径，各进程会漏掉消息来源的原子。
+在[多个进程](../processes.md)上，每个进程整体计算其区块中的原子和周围的幽灵原子，与 [MIRAP](mirap.md) 做法相同：幽灵原子取到两倍 reach 以内，其中与区块相距不超过“reach 再加上（reach 减截断半径）”的原子还需要它们的近邻。结果与单进程运行一致到力的舍入误差。带消息层的模型必须给出 `reach`：若只给截断半径，各进程会漏掉消息来源的原子。
 
 ## 错误 { #errors }
 

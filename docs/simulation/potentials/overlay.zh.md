@@ -63,7 +63,7 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 |---|---|---|
 | `calculators` | Calculator 元组 | 各计算器，按给出顺序 |
 | `cutoff` | float64 | 它们的截断半径中最大者，单位 Å |
-| `elements` | str 元组或 `None` | 所有计算器共有的元素，按首次出现的顺序；当某个计算器接受任意元素时为 `None` |
+| `elements` | str 元组或 `None` | 各计算器元素的并集，按首次出现的顺序；当某个计算器接受任意元素时为 `None` |
 | `implemented` | str 的 frozenset | 每个计算器都能计算的性质 |
 | `device` | str | 计算器所在的设备 |
 

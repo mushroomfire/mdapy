@@ -319,6 +319,8 @@ def test_atoms_removed_at_the_boundary():
             2 * table[2] - system["positions"], system["positions"], system.box.matrix
         )
     assert np.diff(nearest).min() > -1e-9 and nearest[-1] > 1.5 * nearest[0]
+    with pytest.raises(InvalidParameter, match="leaves no atoms"):
+        build_bicrystal(unit, boundary, thickness=20.0, removed=1000)
     # away from the boundaries nothing moved
     z = whole["positions"][:, 2]
     top = whole.box.matrix[2, 2]

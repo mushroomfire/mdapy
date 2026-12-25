@@ -173,7 +173,8 @@ Only the main process writes the log.
   relaxes;
 - a `log` that is neither a path nor a stream, that cannot be written, or that is also the
   log of the calculator;
-- under MPI, processes that hold different systems or options.
+- under MPI, processes that hold different systems or options, or a box that is [too thin
+  for the bricks](processes.md#how-the-box-is-split) it is cut into.
 
 It raises [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)
 for a system with neither masses nor elements, and `CalculationFailed` when the energy or

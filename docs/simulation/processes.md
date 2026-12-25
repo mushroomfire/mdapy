@@ -144,7 +144,8 @@ It works with these potentials:
   [Tersoff](potentials/tersoff.md), [Stillinger–Weber](potentials/stillinger-weber.md) and
   the [pair potentials](potentials/pair-potentials.md);
 - [MIRAP](potentials/mirap.md), [NEP](potentials/nep.md) and [models of
-  PyTorch](potentials/torch.md).
+  PyTorch](potentials/torch.md);
+- an [`Overlay`](potentials/overlay.md) of these.
 
 Other calculators run on one process, for example [DFT-D3](potentials/d3.md),
 [VASP](potentials/vasp.md) and those of ASE. With a [LAMMPS](potentials/lammps.md) potential
@@ -253,9 +254,9 @@ If your MPI can send the memory of a GPU directly, the data goes from GPU to GPU
 or PCIe. Such an MPI is often called GPU-aware or CUDA-aware. Otherwise the data goes
 through the memory of the host, which takes longer.
 
-MDAPY finds this out only from an Open MPI built with CUDA, which it asks with
-`MPIX_Query_cuda_support`. For any other MPI, or to decide yourself, set
-`MDAPY_GPU_AWARE_MPI` to `1` or `0` on every process:
+MDAPY detects this by itself only for an Open MPI built with CUDA, which it asks with
+`MPIX_Query_cuda_support`. For any other MPI, including one built for AMD GPUs, or to decide
+yourself, set `MDAPY_GPU_AWARE_MPI` to `1` or `0` on every process:
 
 ```bash
 MDAPY_GPU_AWARE_MPI=1 srun --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
@@ -293,7 +294,7 @@ are more processes than GPUs and every GPU has some.
 
 - a calculator that cannot be split, or magnetic moments;
 - a box that is thinner than the reach of the ghosts and the skin along a vector along which
-  it is cut. Use fewer processes.
+  it is cut. `minimize` raises it for such a box too. Use fewer processes.
 
 A run raises it when:
 

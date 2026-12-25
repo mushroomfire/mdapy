@@ -135,7 +135,8 @@ target. The default is 1000 time steps. `barostat` says how the box may change:
 Every barostat needs a box that is periodic in all three directions or a sheet, a box that
 is periodic along its first two vectors only. A
 [sheet](../properties/sheets.md#molecular-dynamics) changes only in its plane, whichever
-barostat you choose, and `"z"` is not possible for it.
+barostat you choose, and `"z"` is not possible for it. The ensembles `"nphug"` and `"msst"`
+always need a box that is periodic in all three directions.
 
 ## How MDAPY integrates
 
@@ -146,13 +147,13 @@ an integrator of its own.
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TB
     A["<b>start of the step</b>: a Deposit takes atoms out and puts others in, then the forces again · the weight of a Switch"] --> B
-    B["<b>first half of the thermostats</b><br/>Langevin and heat baths: friction and noise for half a step<br/>Nosé–Hoover chains of the barostat and of the atoms; the barostat's velocity"] --> C
+    B["<b>first half of the thermostats</b><br/>Langevin and heat baths: friction and noise for half a step<br/>TwoTemperature: the atoms exchange heat with the electrons for half a step<br/>Nosé–Hoover chains of the barostat and of the atoms; the barostat's velocity"] --> C
     C["<b>half kick</b>: the velocities, by half a step of the forces"] --> D
-    D["<b>drift</b>: the positions, by a whole step; the box too under a barostat"] --> E
+    D["<b>drift</b>: the positions, by a whole step; the box too under a barostat<br/>magnetic moments turn before, during or after it, SpinLangevin with them"] --> E
     E["<b>walls</b> put back the atoms that passed them"] --> F
-    F["<b>forces</b>: the calculator, on a neighbor list with a 1 Å skin, rebuilt when atoms move too far<br/>then the Switch's mix · Indenter · ElectronicStopping · AddForce<br/>last Hold and Move set their atoms' velocities"] --> G
+    F["<b>forces</b>: the calculator, on a neighbor list with a 1 Å skin, rebuilt when atoms move too far<br/>then the Switch's mix · Indenter · ElectronicStopping · AddForce<br/>last Hold and Move remove the forces on their atoms"] --> G
     G["<b>half kick</b>"] --> H
-    H["<b>second half of the thermostats</b>, in the reverse order"] --> I
+    H["<b>second half of the thermostats</b>, in the reverse order<br/>then the electrons of a TwoTemperature conduct heat"] --> I
     I["<b>end of the step</b>: SwapAtoms trades atoms, then the forces again · Deform changes the box · AdaptiveTimestep sets the next step"] --> R{"a record<br/>due?"}
     R -- "yes" --> W["thermo · frame · log · restart"]
     R -- "no" --> N(["the next step, from the top"])
@@ -175,11 +176,14 @@ MDAPY, which differ from the metal units of LAMMPS by about one part in a millio
 masses come from the `mass` column or, without one, from the elements, while LAMMPS takes
 the masses of some potentials, such as EAM, from the potential file.
 
-MDAPY computes the forces once per step, and once more when a control has swapped, added or
-removed atoms. The neighbor list includes a skin of 1 Å beyond the cutoff, so that one list
-serves several steps, also while a barostat or a `Deform` changes the box. MDAPY builds a
-new list as soon as the motion of the atoms and the strain of the box together could bring a
-missing pair within the cutoff.
+MDAPY computes the forces once at the start of each run and once in every step, and once
+more when a control has swapped, added or removed atoms. When all [magnetic
+moments](spin-lattice.md#the-motion-and-the-time-step) turn together, as with a magnetic
+MIRAP model, it also evaluates the potential several more times in each step for their
+fields. The neighbor list includes a skin of 1 Å beyond the cutoff, so that one list serves
+several steps, also while a barostat or a `Deform` changes the box. MDAPY builds a new list
+as soon as the motion of the atoms and the strain of the box together could bring a missing
+pair within the cutoff.
 
 ## Errors
 

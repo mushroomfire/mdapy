@@ -26,7 +26,7 @@ in the rows of the other runs.
 | `pressure` | float64 | GPa | pressure; NaN in MDAPY when the calculator does not compute the virial |
 | `volume` | float64 | Å³ | volume of the box |
 | `stress` | (6,) float64 | GPa | stress in Voigt order xx, yy, zz, yz, xz, xy, positive under tension, in the axes of `system` |
-| `hugoniot` | float64 | K | with `"nphug"` and `"msst"`: the distance of the state from the Hugoniot, which is the energy it lacks divided by the kinetic energy that corresponds to 1 K. See [Hugoniostat](hugoniostat.md) |
+| `hugoniot` | float64 | K | with `"nphug"` and `"msst"`: the distance of the state from the Hugoniot, which is the energy it lacks divided by N_f k_B, where N_f is the number of degrees of freedom. See [Hugoniostat](hugoniostat.md) |
 | `shock_velocity`, `particle_velocity` | float64 | Å/ps | with `"nphug"`: the velocity of a steady shock that leads to this state, and the velocity of the matter behind it. `"msst"` records only the second |
 | `rayleigh`, `lagrangian_position`, `msst_energy` | float64 | GPa, Å, eV | with `"msst"`. See [Multiscale shock technique](msst.md#parameters) |
 | `<name>_force` | (3,) float64 | eV/Å | with a named [`Move`](controls.md), the force of the potential on its atoms. With a named [`Indenter`](indentation.md#parameters), the force of the atoms on the indenter |

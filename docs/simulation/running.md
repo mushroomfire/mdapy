@@ -129,7 +129,7 @@ enlarged box. To average over bins that stay in place whatever the box does, use
 
 | Method or attribute | Meaning |
 |---|---|
-| `velocities(temperature, *, seed)` | gives the atoms random Gaussian velocities at a temperature in K, with no total momentum. The same seed and atoms get the same velocities, whatever the positions |
+| `velocities(temperature, *, seed)` | gives the atoms random Gaussian velocities at a temperature in K, with no total momentum unless a `movable` column holds atoms. The same seed and atoms get the same velocities, whatever the positions |
 | `run(steps, ...)` | runs `steps` time steps, with the parameters below |
 | `iterate(steps, *, save_every, ...)` | runs like `run`, with the same parameters, and lets you loop over the atoms every `save_every` steps without keeping them in memory: see [Frames in files](records.md#frames-in-files) |
 | `command(commands)` | passes one or several lines of commands to LAMMPS (LAMMPS only): see [In LAMMPS](in-lammps.md#lammps-commands) |
@@ -278,10 +278,10 @@ those that some ensembles and controls add.
 | `thermal_velocities` | `MissingProperty` | a system without masses or elements |
 | `set_pka` | `InvalidParameter` | an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both `index` and `element`; an element no atom is |
 | | `MissingProperty` | a system without masses or elements; `element` for a system without elements |
-| `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads |
+| `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads; `keep_momentum=True` without the `"langevin"` thermostat in `"nvt"` or `"npt"`, or with atoms held or moved |
 | | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms without a temperature |
 | | | a barostat in a box that is periodic neither in every direction nor along its first two vectors; `"x"`, `"y"` or `"z"` in a box that is not periodic along that axis, or whose first vector is not along x or second not in the xy plane |
-| | | `"nphug"` with two pressures, a temperature, Langevin dynamics or a `Langevin` control, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to another ensemble; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
+| | | `"nphug"` with two pressures, a temperature, Langevin dynamics or a `Langevin` control, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to an ensemble other than `"nphug"` and `"msst"`; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
 | | `CalculationFailed` | in MDAPY, the energy or the forces stop being finite |
 | `iterate` | `InvalidParameter` | no `save_every`. It checks its options at once and raises the other errors of `run` while you read its frames |
 | `run`, `iterate`, `velocities`, `command` | `InvalidParameter` | called while the frames of an `iterate` are being read |

@@ -150,16 +150,21 @@ error of the integrator.
 **Order.** The order of the controls in the list does not matter. In each step MDAPY applies
 them in this order:
 
-1. The baths act for half a step.
-2. The atoms move, and [walls](walls.md) reflect those that crossed them.
-3. The potential computes the forces, and MDAPY records the force on each named group of
-   `Move`.
+1. The baths act for half a step. The atoms of a [`TwoTemperature`](two-temperature.md)
+   exchange heat with the electrons for half a step.
+2. The atoms move, and [walls](walls.md) reflect those that crossed them. [Magnetic
+   moments](spin-lattice.md) turn in this part too, and a `SpinLangevin` acts on them there.
+3. The potential computes the forces, a [`Switch`](switching.md) mixes them with those of
+   its target, and MDAPY records the force on each named group of `Move`.
 4. [Indenters](indentation.md), [electronic stopping](electronic-stopping.md) and `AddForce`
    add their forces.
 5. `Hold` and `Move` remove the forces on their atoms.
-6. The baths act for the second half of the step.
+6. The baths and the `TwoTemperature` act for the second half of the step. Then the
+   electrons conduct heat.
 
-The remaining controls act at the beginning or at the end of the step, as the diagram shows.
+A [`Deposit`](deposition.md) acts before all this, and there a `Switch` also sets its λ.
+`SwapAtoms`, `Deform` and `AdaptiveTimestep` act at the end of the step, in this order. The
+[diagram](ensembles.md#how-mdapy-integrates) shows the whole step.
 
 **In LAMMPS.** `Hold` becomes `fix setforce` with `velocity set`, `Move` becomes
 `fix move linear`, `AddForce` becomes `fix addforce` and `Langevin` becomes `fix langevin`.

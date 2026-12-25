@@ -2,11 +2,17 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
-晶胞的电荷密度可以用三种方式分配给各原子：按 Hirshfeld 权重和按 Bader 分割面（在 [DFT](dft.md) 的每次计算中或之后进行），以及通过电子结构的[赝轨道投影](projections.md)。
+要给每个原子指定电荷和磁矩，就必须把晶胞的电子密度分给各个原子。MDAPY 有三种分法：
+
+- **Hirshfeld** 按自由原子密度的比例，把空间中的每个点分给附近的原子。[DFT](dft.md) 可以在每次计算中同时求出这种电荷。
+- **Bader** 用原子之间的曲面切分电子密度。这种电荷可以在每次计算中求出，也可以事后由电子结构计算。
+- **Löwdin** 把电子结构中的态[投影到赝轨道](projections.md)上。
 
 ## 在每次计算中 { #in-each-computation }
 
-设置 `hirshfeld=True` 时，每次计算还按 Hirshfeld 方法把密度分给各原子：网格上的每个点按各自由原子（即赝势的自由原子）在该处的密度比例分给各原子。原子的电荷是其价电子数减去它分得的电子数，有自旋时其磁矩是它分得的磁化强度。它们保存在 `last` 中，并成为结果的 `hirshfeld_charge`（基本电荷）和 `hirshfeld_moment`（Bohr 磁子）两列，因而也进入 `attach` 和 `write` 给出的每个构型：
+设置 `hirshfeld=True` 后，每次计算还会求出 Hirshfeld 电荷。网格上的每个点按比例分给各原子，比例取自由原子在该点的密度，自由原子的密度来自赝势。原子的电荷等于它的价电子数减去它分到的电子数。有自旋时，原子的磁矩就是它分到的磁化强度。
+
+电荷和磁矩保存在 `last` 中。计算结果也包含它们，列名为 `hirshfeld_charge`（基本电荷）和 `hirshfeld_moment`（Bohr 磁子），因此 `attach` 会把它们加入原子体系，`write` 会把它们写入每一帧：
 
 <!-- skip-test -->
 ```python
@@ -19,13 +25,17 @@ frame["hirshfeld_charge"], frame["hirshfeld_moment"]
 write("labels.xyz", frame)  # 带这两列
 ```
 
-各份额覆盖整个晶胞，因此无论晶胞如何，中性晶胞中电荷之和为零，磁矩之和等于 `magnetization`；超软和 PAW 赝势的缀加电荷计入在内，PAW 的单中心修正不计入。与球内磁矩不同，它们不需要半径，并且随原子运动平滑变化，这正是电荷和磁矩模型的标签所需要的。它们依赖于赝势，因为赝势的自由原子决定份额：只应在用相同文件计算的标签之间比较。
+各原子分到的部分合起来覆盖整个晶胞。因此，中性晶胞的电荷之和为零，磁矩之和等于 `magnetization`。这里的密度包含超软赝势和 PAW 赝势的缀加电荷，但不包含 PAW 的单中心修正。
 
-设置 `bader=True` 时，每次计算还按 Bader 零通量面分割密度，做法同 [`ElectronicStructure.bader`](#bader-charges-of-a-ground-state)：`last` 保存 `bader_charges`、`bader_volumes`（Å³），有自旋时还有 `bader_moments`；结果中有 `bader_charge`、`bader_volume` 和 `bader_moment` 列。Bader 电荷比 Hirshfeld 电荷大（后者把每个点分给附近所有原子），并且当原子运动使零通量面越过密度的某个鞍点时会发生跳变。
+与球内的磁矩不同，Hirshfeld 电荷和磁矩不需要指定半径，而且随原子的移动平滑变化，因此适合作为电荷模型和磁矩模型的标签。它们依赖于赝势，因为自由原子由赝势决定，所以只能比较用相同赝势文件算出的标签。
+
+设置 `bader=True` 后，每次计算还会求出 Bader 电荷，方法与 [`ElectronicStructure.bader`](#bader-charges-of-a-ground-state) 相同。这时 `last` 包含 `bader_charges`、`bader_volumes`（Å³），有自旋时还有 `bader_moments`；计算结果则有 `bader_charge`、`bader_volume` 和 `bader_moment` 三列。
+
+Bader 电荷比 Hirshfeld 电荷大，因为 Hirshfeld 方法把每个点分给附近的所有原子。原子移动时，如果两个原子之间的分界面越过电子密度的鞍点，Bader 电荷会发生跳变。
 
 ## 基态的 Bader 电荷 { #bader-charges-of-a-ground-state }
 
-`bader()` 按价电子密度梯度的零通量面把它分给各原子（[Bader 1990](../reference/references.md#bader1990)）：每个极大值点的盆，即沿密度上升能到达它的那些点。每个原子得到其盆内的电子、等于价电子数减去这些电子的电荷以及盆的体积：
+`bader()` 沿梯度通量为零的曲面切分价电子密度（[Bader 1990](../reference/references.md#bader1990)）。这些曲面在密度的每个极大值周围围出一个盆：从盆内任一点出发，沿密度上升的方向都会到达这个极大值。原子的电荷等于它的价电子数减去盆内的电子数。`bader()` 还返回每个盆的体积：
 
 <!-- skip-test -->
 ```python
@@ -55,18 +65,26 @@ render(charged, "images/electronic-bader.png", color="bader_charge", colormap="c
 
 ![金红石的 Bader 电荷](images/electronic-bader.png)
 
-*沿 c 方向看的金红石，每个原子按其 Bader 电荷着色：钛给出 2.27 个电子给氧，化学式中的两个氧各得 1.13 个。*
+*沿 c 方向看的金红石，每个原子按 Bader 电荷着色。每个钛原子失去 2.27 个电子，化学式单元中的两个氧原子各得到 1.13 个。*
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `charges` | (N,) float64 | 每个原子的价电子数减去其盆内电子数，e |
+| `charges` | (N,) float64 | 每个原子的价电子数减去盆内的电子数，e |
 | `volumes` | (N,) float64 | 每个盆的体积，Å³ |
-| `moments` | (N,) float64 或 `None` | 有自旋时每个盆的磁化强度，μB |
-| `nonnuclear` | (A, 3) float64 | 距所有原子超过 0.53 Å 的极大值点位置（Å） |
-| `vacuum_electrons`、`vacuum_volume` | float64 | 真空区的电子数和体积（Å³） |
+| `moments` | (N,) 或 (N, 3) float64，或 `None` | 有自旋时每个盆的磁矩，μB；非共线自旋时为矢量 |
+| `nonnuclear` | (A, 3) float64 | 与所有原子的距离都大于 0.53 Å 的极大值的位置，Å |
+| `vacuum_electrons`、`vacuum_volume` | float64 | 真空中的电子数和真空的体积（Å³） |
 
-`system.with_columns(bader)` 添加 `bader_charge`、`bader_volume` 列，有自旋时还添加 `bader_moment`。
+`system.with_columns(bader)` 添加 `bader_charge` 和 `bader_volume` 列，有自旋时还添加 `bader_moment` 列。
 
-盆的划分采用 [Yu and Trinkle (2011)](../reference/references.md#yu2011) 的权重方法：密度网格上的每个点按通过其 Voronoi 胞各面的通量比例分给密度更高的近邻，适用于任意晶胞，因此盆交界面上的点按比例分给两边，电荷随网格加密快速收敛。赝势的价电子密度未必在原子核处有极大值：盆按价电子密度加上赝势的部分芯电荷划分，后者在核处形成极大值，正如 VASP 电荷的分割面是含芯电子的全电子密度的分割面；计数的电子是价电子，含超软和 PAW 赝势的缀加电荷。远离所有原子的极大值（低密度金属可能出现）把其盆归给最近的原子，并列在 `nonnuclear` 中。在含芯电荷的密度低于 1e-3 e/Å³ 处（即真空中），这些点不属于任何原子。有自旋时，磁化强度按相同的盆分配，因此各磁矩之和等于总磁化强度。
+**网格上的做法。** MDAPY 使用 [Yu 与 Trinkle (2011)](../reference/references.md#yu2011) 的权重方法。密度网格上的每个点把自己的电子分给密度更高的相邻点，比例由穿过其 Voronoi 胞各个面的通量决定。因此，两个盆交界处的点分别有一部分属于两边；无论晶胞是什么形状，电荷都随网格加密很快收敛。
 
-<!-- translated from a41f3e7e71c0 -->
+**原子核处。** 赝势的价电子密度在原子核处不一定有极大值。因此 MDAPY 用价电子密度加上赝势的部分芯电荷来确定盆，芯电荷会在核处产生极大值。用 VASP 计算 Bader 电荷时也是类似的做法，分界面由包含芯电子的全电子密度确定。计数时只计价电子，其中包括超软赝势和 PAW 赝势的缀加电荷。
+
+**原子之间的极大值。** 低密度金属的电子密度可能在远离所有原子的地方有极大值。这个盆归最近的原子所有，它的位置列在 `nonnuclear` 中。
+
+**真空。** 如果某点的密度（包括芯电荷）低于 1e-3 e/Å³，这个点不属于任何原子。这些点的电子数和体积记在 `vacuum_electrons` 和 `vacuum_volume` 中。
+
+**磁矩。** 有自旋时，磁化强度按同样的盆来分，因此各原子的磁矩之和等于总磁矩。
+
+<!-- translated from 38517eaf36db -->

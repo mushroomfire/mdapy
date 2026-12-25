@@ -38,7 +38,7 @@ write("labels.xyz", dft.compute(system, ("energy", "forces", "virial")).attach(s
 - 一行 JSON 形式的参数，当它与上次写入的不同时；
 - 自洽场每一步的一行，`precision="mixed"` 中单精度步的起止处有标记，带自旋时标出磁化强度保持为 `magmoms` 的那些步；
 - 使用 [`rescue`](scf.md#rescuing-a-field) 时，若自洽场未收敛，写明接下来是第几次尝试、共几次以及改了什么；
-- 结尾：步数、秒数、能量、最大力，有维里时还有压强；若中途停止，写明停在何处和原因。
+- 结尾：步数、秒数、能量、最大力，有维里时还有压强，以及最后输入与输出密度的能量之差；若中途停止，写明停在何处和原因。
 
 不是数据行的行以 `#` 开头，因此 `numpy.loadtxt("dft.log")` 能把所有计算的数据行读成一张表；第一列区分它们。
 
@@ -179,4 +179,4 @@ with MolecularDynamics(read("al32.xyz"), dft, timestep=0.002, log="md.log") as m
 
 `md.log` 每 10 个动力学步记一行；`dft.log` 记录每个动力学步中自洽场的所有步。两者用同一文件会抛出 `InvalidParameter`。一千步动力学、每步约十个自洽场步，产生约 10 000 行，约 1.5 MB。
 
-<!-- translated from 18b35e9c001f -->
+<!-- translated from c43831267c13 -->

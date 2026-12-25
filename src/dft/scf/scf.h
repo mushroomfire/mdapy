@@ -384,7 +384,8 @@ struct ScfStep {
     double tolerance = 0.0;  // of the residuals of the bands
     // the Kohn-Sham free energy of the output density and occupations of the
     // step, variational where energy is the Harris-Foulkes functional of its
-    // input; with output_energies, and not with DFT+U (NaN then)
+    // input; with output_energies, and where the field was about to stop (NaN
+    // elsewhere)
     double output_energy = 0.0;
     bool accepted = true;  // with adaptive damping, whether the step was taken
     bool single = false;   // the bands of the step in single precision
@@ -429,6 +430,12 @@ struct ScfResult {
     // check, would hold at the Fermi level: those that too few bands push below
     // (NaN where they were not solved)
     double electrons_above = std::numeric_limits<double>::quiet_NaN();
+    // the energy of the output density less that of the input at the last step
+    // that met the tolerances, and whether they agree within energy_tolerance
+    // or the rounding: a converged field of which they do not has gone on for
+    // some steps in vain
+    double energy_difference = std::numeric_limits<double>::quiet_NaN();
+    bool energies_agree = true;
     // of an excited state, the band of each of its orbitals at the last step
     // and its weight in the subspace followed (assign_followed)
     std::vector<int> followed_bands;

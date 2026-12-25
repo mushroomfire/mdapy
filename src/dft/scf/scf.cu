@@ -2218,6 +2218,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     // run at most so many times
     constexpr int kWindowChecks = 8;
     int window_checks = 0;
+    // the step to which a field goes on whose two energies do not agree, and
+    // the steps it goes on at most (below): of 36 fields of hydrogen above aluminium
+    // that ever agreed the last did after 15
+    constexpr int kPatience = 15;
+    int patience = -1;
     // the most rounds of the exchange of bands held at a k-point
     constexpr int kHeldRounds = 30;
     for (int iteration = 1; iteration <= options.max_iterations; ++iteration) {
@@ -2661,30 +2666,39 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             throw std::runtime_error("the energy or the density is not finite");
         step.energy = energy;
         step.accuracy = accuracy;
-        if (outputs) {
-            // band - int V_Hxc[rho_in] rho_out + E_Hxc[rho_out], with PAW
-            // E^1 of the output occupations less the strengths of the input on them
-            step.output_energy = std::numeric_limits<double>::quiet_NaN();
-            if (!hubbard) {
-                hxc_output.resize(parts * points);
-                vtau_output.resize(meta ? spins * points : 0);
-                const PotentialEnergies e_o =
-                    nc ? pot.compute_noncollinear(rho_out.data(), hxc_output.data(), axis, terms)
-                       : pot.compute(rho_out.data(), hxc_output.data(), meta ? tau_out.data() : nullptr,
-                                     meta ? vtau_output.data() : nullptr);
-                double paw_o = 0.0;
-                if (paw) {
-                    std::vector<std::vector<double>> strengths_o(sets);
-                    paw_o = one(becsum, strengths_o);
-                    for (std::size_t s = 0; s < sets; ++s)
-                        for (std::size_t i = 0; i < becsum[s].size(); ++i) paw_o -= onecenter[s][i] * becsum[s][i];
-                }
-                step.output_energy = band - pot.integral(hxc.data(), rho_out.data(), static_cast<int>(parts)) +
-                                     e_o.hartree + e_o.xc + e_o.dipole_energy + e_o.constraint_energy + input.ewald +
-                                     occ.entropy + paw_o;
-                if (meta) step.output_energy -= pot.integral(vtau.data(), tau_out.data(), static_cast<int>(spins));
+        // the free energy of Kohn and Sham of the output: band - int V_Hxc[rho_in]
+        // rho_out + E_Hxc[rho_out], with PAW E^1 of the output occupations less
+        // the strengths of the input on them, with DFT+U E_U of them less the
+        // same. Of a hybrid the exchange is that of the operator in both
+        // energies, whose change operator_changes follows
+        const auto energy_of_output = [&] {
+            hxc_output.resize(parts * points);
+            vtau_output.resize(meta ? spins * points : 0);
+            const PotentialEnergies e_o =
+                nc ? pot.compute_noncollinear(rho_out.data(), hxc_output.data(), axis, terms)
+                   : pot.compute(rho_out.data(), hxc_output.data(), meta ? tau_out.data() : nullptr,
+                                 meta ? vtau_output.data() : nullptr);
+            double of_atoms = 0.0;
+            if (paw) {
+                std::vector<std::vector<double>> strengths_o(sets);
+                of_atoms = one(becsum, strengths_o);
+                for (std::size_t s = 0; s < sets; ++s)
+                    for (std::size_t i = 0; i < becsum[s].size(); ++i) of_atoms -= onecenter[s][i] * becsum[s][i];
             }
-        }
+            // (at the first step of a cold start the strengths of the bands are
+            // no longer those of becsum_in, and hubbard_vn is of the output)
+            if (hubbard)
+                of_atoms += hubbard_of(becsum, imaginary_out, false, nullptr) -
+                            (iteration == 1 && !restart
+                                 ? hubbard_vn
+                                 : hubbard_cross(becsum_in, imaginary_in, becsum, imaginary_out));
+            double of_output = band - exchange_ace - pot.integral(hxc.data(), rho_out.data(), static_cast<int>(parts)) +
+                               e_o.hartree + e_o.xc + e_o.dipole_energy + e_o.constraint_energy + input.ewald +
+                               occ.entropy + of_atoms;
+            if (meta) of_output -= pot.integral(vtau.data(), tau_out.data(), static_cast<int>(spins));
+            return of_output;
+        };
+        step.output_energy = outputs ? energy_of_output() : std::numeric_limits<double>::quiet_NaN();
         step.fermi = occ.fermi;
         step.magnetization = 0.0;
         if (ns == 2) {  // the component G = 0 of the magnetization
@@ -2907,6 +2921,45 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             double count = done ? 1.0 : 0.0;
             sum(&count, 1);
             done = count > input.ranks - 0.5;
+        }
+        // About to stop, the energy of the output has to agree with that of the
+        // input too. The estimate is of second order in the change of the
+        // density, and so are the errors of both energies, but for the gradient
+        // functionals where one spin is all but empty: what the mixing leaves
+        // of it in the input changes the energy almost to first order (1e-5
+        // electrons of the other spin around a hydrogen atom by 1e-6 hartree,
+        // of an estimate of 1e-9), and the change from step to step can be small
+        // by chance. A field that would have stopped goes on for kPatience
+        // steps, but not into the last kPatience, which it may need to meet the
+        // tolerances once more, and then ends as it is: some, next to a state of
+        // another moment, never bring the two together. A hybrid ends at once,
+        // as every further end costs it another exchange: 46 of them instead of
+        // 38 changed the energy of hydrogen above aluminium by 1e-8 hartree
+        if (done) {
+            if (!outputs) {
+                result.steps.back().output_energy = energy_of_output();
+                // given back, as the forces and the stress take no more than the steps
+                hxc_output.resize(0);
+                vtau_output.resize(0);
+                result.steps.back().memory = pool_memory();  // with this energy, a part of the step
+            }
+            const double apart = result.steps.back().output_energy - energy;
+            const double rounding = 1e-14 * (std::abs(band) + std::abs(e.hxc_density) + std::abs(e.hartree) +
+                                             std::abs(e.xc) + std::abs(input.ewald));
+            bool agree = std::abs(apart) < std::max(options.energy_tolerance, rounding);
+            if (input.ranks > 1) {
+                double count = agree ? 1.0 : 0.0;
+                sum(&count, 1);
+                agree = count > input.ranks - 0.5;
+            }
+            result.energy_difference = apart;
+            result.energies_agree = agree;
+            if (!agree) {
+                if (patience < 0)
+                    patience = hybrid ? iteration
+                                      : iteration + std::clamp(options.max_iterations - iteration - kPatience, 0, kPatience);
+                done = iteration >= patience;
+            }
         }
         // the largest occupation of the highest band, a fraction of a full band
         double top = 0.0;

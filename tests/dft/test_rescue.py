@@ -97,7 +97,7 @@ class Fields:
             energies=np.array(energies), accuracy=np.full(len(energies), 1e-6), energy=self.energy,
             forces=np.zeros((2, 3)), net_force=np.zeros(3), density=density, iterations=steps, davidson=np.ones(steps),
             operations=1, fermi=0.0, electrons=ELECTRONS, entropy=0.0, xc_entropy=0.0, bands=12, top_occupation=0.0,
-            electrons_above=0.0,
+            electrons_above=0.0, energy_difference=0.0, energies_agree=True,
             grid=GRID, smooth_grid=GRID, spins=spins, kernels="mdapy", kpoints=np.zeros((1, 3)), weights=np.ones(1),
             memory=dict(in_use=[0], reserved=[0], device_used=[0]), eigenvalues=np.zeros((min(spins, 2), 1, 12)),
             occupations=np.zeros((min(spins, 2) if spins != 4 else 1, 1, 12)), held=np.zeros(steps),
@@ -492,6 +492,37 @@ def test_more_bands_by_the_electrons_above(pseudo, monkeypatch):
         # the next computation takes as many at once
         calculator.compute(cell())
         assert len(fields.calls) == 3 and fields.calls[2]["bands"] == more["bands"]
+
+
+def test_two_energies_apart_are_a_warning_and_no_failure(pseudo, monkeypatch, tmp_path):
+    """A field whose energies of the input and the output density stay apart by
+    more than the tolerance is a result: no remedy, no more fields, a warning
+    that names the difference, once for a calculator, as the steps of a dynamics
+    each have their own; within the tolerance none."""
+    log = tmp_path / "dft.log"
+    for apart, agree in ((3e-7, False), (3e-9, False), (-3e-7, True)):
+        fields = Fields(monkeypatch, "ok")
+
+        def field(*args, fields=fields, apart=apart, agree=agree, **options):
+            return fields(*args, **options) | dict(
+                energy_difference=apart, energies_agree=agree
+            )
+
+        monkeypatch.setattr(scf, "run", field)
+        calculator = dft(pseudo, log=log, tolerance=1e-6)
+        with warnings.catch_warnings(record=True) as told:
+            warnings.simplefilter("always")
+            calculator.compute(cell())
+            calculator.compute(cell())
+        assert len(fields.calls) == 2 and "rescue" not in calculator.last
+        assert calculator.last["energy_difference"] == apart * H
+        said = [str(w.message) for w in told if "densities differ by" in str(w.message)]
+        assert len(said) == (abs(apart * H) > 1e-6 and not agree)
+        assert (
+            not said
+            or "differ by 8.2e-06 eV, more than the tolerance of 1e-06 eV" in said[0]
+        )
+        assert f"input density {apart * H:.1e} eV apart" in log.read_text()
 
 
 def test_too_few_bands_before_the_rescue(pseudo, monkeypatch):

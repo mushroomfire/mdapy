@@ -741,6 +741,8 @@ class DFT(Calculator):
         ``electrons_above`` (the electrons of the cell that the next bands
         above the highest would hold, NaN where they are not looked for: with
         vectors of the moments, spin-orbit coupling, HSE06 and band groups),
+        ``energy_difference`` (the energy of the output density of the last step
+        less that of its input, eV: within ``tolerance``, or a warning says so),
         ``core_overlap`` (how deep the cores of the two closest atoms overlap,
         1 less their distance over the sum of the radii where the projectors of
         their pseudopotentials end; 0 where none do),
@@ -1145,6 +1147,7 @@ class DFT(Calculator):
         # the bands an electron temperature took, by the atoms and electrons
         self.__hot_bands: dict[tuple[int, float], int] = {}
         self.__overlap_told = False  # whether it has warned of cores that overlap
+        self.__apart_told = False  # of the two energies of a field
         self.__gas_told = False  # and of electrons above the bands left out
         self.__state = None
         self.__state_charge = self.charge  # that of the fields the state holds
@@ -2224,6 +2227,10 @@ class DFT(Calculator):
                 summary += "; the moments it started with are gone"
             if rescued is not None:
                 summary += f"; rescued by {rescues.SAID[rescued['remedy']]}"
+            summary += (
+                f"; energies of the output and the input density "
+                f"{float(r['energy_difference']) * HARTREE:.1e} eV apart"
+            )
             writer.end(summary)
         overlap, closest = _core_overlap(
             system, kinds, [pp.core_radius * BOHR for pp in pseudos]
@@ -2256,6 +2263,7 @@ class DFT(Calculator):
             "bands": int(r["bands"]),
             "top_occupation": float(r["top_occupation"]),
             "electrons_above": float(r["electrons_above"]),
+            "energy_difference": float(r["energy_difference"]) * HARTREE,
             "core_overlap": overlap,
             "net_force": r["net_force"] * HARTREE / BOHR,
             "kpoints": mesh,
@@ -2546,6 +2554,18 @@ class DFT(Calculator):
                     "another state. Give more bands",
                     stacklevel=2,
                 )
+        apart = abs(self.last["energy_difference"])
+        if not r["energies_agree"] and apart > self.tolerance and not self.__apart_told:
+            self.__apart_told = True  # once, not at each step of a dynamics
+            warnings.warn(
+                "the self-consistent field met its tolerance, but the energies of its "
+                f"last input and output densities differ by {apart:.1e} eV, more than "
+                f"the tolerance of {self.tolerance:g} eV: the energy may be off by as "
+                "much, or some times that. The magnetization may be close to changing "
+                "into another state; other first magmoms or a wider smearing can help. "
+                "This calculator tells it once, last['energy_difference'] each time",
+                stacklevel=2,
+            )
         weak = [o for o in self.last.get("excitation", ()) if o["overlap"] < 0.5]
         if weak:
             warnings.warn(

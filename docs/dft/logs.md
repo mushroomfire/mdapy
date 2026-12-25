@@ -45,7 +45,8 @@ the GPU and the machine. Each computation then writes:
 - with [`rescue`](scf.md#rescuing-a-field), where a field did not converge, the attempt that
   follows, of how many, and what it changes;
 - its end: the steps, the seconds, the energy, the largest force and, with the virial,
-  the pressure; or, if it stopped, where and why.
+  the pressure, and how far apart the energies of the last input and output densities are;
+  or, if it stopped, where and why.
 
 Lines that are not rows start with `#`, so that `numpy.loadtxt("dft.log")` reads the rows
 of every computation as one table; its first column tells them apart.

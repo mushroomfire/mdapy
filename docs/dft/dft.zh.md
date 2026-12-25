@@ -78,7 +78,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `tolerance` | float64 | 1e-6 | eV | 当能量变化小于它且密度变化的 Hartree 能低于它时，自洽场停止；力和位力按剩余变化做修正 |
+| `tolerance` | float64 | 1e-6 | eV | 当能量变化小于它、密度变化的 Hartree 能低于它、且输入与输出密度的能量之差在它以内（`energy_difference`）时，自洽场停止；力和位力按剩余变化做修正 |
 | `max_iterations` | int32 | 100 | | 自洽场失败前的步数 |
 | `mixing` | float64 | None | | 每步取密度残差的比例；None 表示无自旋时 0.7（同 Quantum ESPRESSO），有自旋时 0.4 |
 | `magnetic_mixing` | float64 | 1.0 | | 有自旋时每步取磁化强度残差的比例，即 VASP 的 AMIX_MAG |
@@ -135,6 +135,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `electrons` | float64 | | 晶胞的电子数，即原子价电子数减去电荷 |
 | `top_occupation` | float64 | | 任一 k 点最高能带的最大占据数，以满带为 1；能带是否太少看 `electrons_above` |
 | `electrons_above` | float64 | | 晶胞中应处于最高能带之上能带的电子数：它们被压在其下，能量因此偏高，每个约 `sigma` 或其数倍；未查看那些能带时为 NaN（矢量磁矩、自旋轨道耦合、HSE06、分担平面波的进程），这时最高能带占据超过约 1e-3 说明能带数可能太少 |
+| `energy_difference` | float64 | eV | 最后一步输出密度的能量减去其输入密度的能量。若只有这一项未满足 `tolerance`，自洽场最多再走 15 步，且不进入 `max_iterations` 的最后 15 步（HSE06 每次都要重算精确交换，因此不再多走）；两者若仍相差更多，结果照常给出，并有一条警告说明差值（每个计算器只警告一次），能量的误差可能是该差值的几倍 |
 | `bands` | int32 | | 每个 k 点和自旋的能带数；旋量时为每个 k 点 |
 | `entropy` | float64 | eV | 占据数的 −TS：`compute` 给出的自由能减去能量（[热电子](hot-electrons.md)） |
 | `core_overlap` | float64 | | 最近两原子的芯重叠有多深，为 1 − d/(r₁ + r₂)，由其距离和赝势投影子终止处的半径得到；无重叠时为 0（[冲击与温稠密物质](warm-dense-matter.md#pseudopotentials)） |
@@ -265,4 +266,4 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 - [原子的电荷与磁矩](charges.md){#charges-and-moments-of-the-atoms}
 - [薄片模型与偶极修正](slabs.md#slabs-and-the-dipole-correction){#slabs-and-the-dipole-correction}
 
-<!-- translated from 226ba6915de5 -->
+<!-- translated from c2756c1de08f -->

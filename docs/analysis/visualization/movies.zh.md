@@ -1,6 +1,6 @@
 # 视频 { #movies }
 
-`mdapy.visualization.write_movie` 用 [FFmpeg](https://ffmpeg.org) 把图片写成视频，FFmpeg 必须在 `PATH` 中：`conda install ffmpeg`、`brew install ffmpeg` 或 `apt install ffmpeg`。MDAPY 不自带它。
+`mdapy.visualization.write_movie` 把一系列图片写成视频，例如一条轨迹的各帧。它使用 [FFmpeg](https://ffmpeg.org)，而 FFmpeg 不包含在 MDAPY 中。请用 `conda install ffmpeg`、`brew install ffmpeg` 或 `apt install ffmpeg` 安装，使它位于 `PATH` 中。
 
 <!-- skip-test -->
 ```python
@@ -15,7 +15,9 @@ pictures = (
 write_movie("run.mp4", pictures, fps=30)
 ```
 
-像这里一样以生成器给出图片：每张图在视频需要时才绘制，因此长视频不会全部保存在内存中。用 `focus` 和 `span` 固定画面范围，否则每张图按自己的原子取景，视频会跳动。
+**使用生成器。** 请像例子中那样用生成器给出图片。这样，写视频时用到哪张图片才画哪张，长视频也不会占满内存。
+
+**固定相机。** 请设置 `focus` 和 `span`。否则，相机会随每一帧的原子调整，视频就会跳动。
 
 ## 参数 { #parameters }
 
@@ -23,20 +25,22 @@ write_movie("run.mp4", pictures, fps=30)
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `path` | str or path-like | | | 文件；其后缀（如 `.mp4`）告诉 FFmpeg 格式 |
-| `pictures` | iterable of (H, W, 3) or (H, W, 4) uint8 | | | 大小相同的 (H, W, 3) 或 (H, W, 4) uint8 图像，如 [`render`](rendering.md) 给出的 |
-| `fps` | float64 | 30 | 1/s | 每秒图片数 |
+| `path` | str 或路径对象 | | | 文件；FFmpeg 按后缀选择格式，例如 `.mp4` |
+| `pictures` | (H, W, 3) 或 (H, W, 4) uint8 的可迭代对象 | | | 大小都相同的图像，例如 [`render`](rendering.md) 返回的图像 |
+| `fps` | float64 | 30 | 1/s | 每秒的图片数 |
 
-FFmpeg 支持时视频为 H.264，这是 `.mp4` 的常用选择；奇数尺寸的图像会填充为偶数尺寸以便播放器播放。绘制图片时请带 `background`：视频没有透明度。
+如果 FFmpeg 对所用的格式支持 H.264，视频就用 H.264 编码，`.mp4` 通常如此。播放器要求尺寸是偶数，所以尺寸为奇数的图片会加上边。视频没有透明度，所以画图片时请使用 `background`。
 
 ## 错误 { #errors }
 
-`write_movie` 抛出：
+`write_movie` 会抛出：
 
-- FFmpeg 不在 `PATH` 中时抛出 `FileNotFoundError`；
-- `fps` 不为正、没有图片、某张图片不是与第一张同样大小的图像，或它们超过 8192 × 4320 像素（H.264 的最大尺寸）时抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)；
-- FFmpeg 失败时抛出 [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)，附带它的输出。
+- `FileNotFoundError`：FFmpeg 不在 `PATH` 中；
+- [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)：`fps` 不是正数，没有图片，某张图片不是图像或大小与第一张不同，或者图片超过 8192 × 4320 像素，即 H.264 的最大尺寸；
+- [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)：FFmpeg 运行失败；错误信息中有 FFmpeg 的输出。
 
-教程[穿越晶体的视频](../../examples/movie.md)由一个体系制作视频。
+## 另见 { #see-also }
 
-<!-- translated from 0585b19eeeb9 -->
+- [穿越晶体的视频](../../examples/movie.md)用一个体系制作视频。
+
+<!-- translated from 6539555c31e4 -->

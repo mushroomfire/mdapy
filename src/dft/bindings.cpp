@@ -1439,6 +1439,7 @@ NB_MODULE(_dft, m) {
            nb::list angular, nb::list dij, double dq, Rows positions, Kinds species, Rows kpoints,
            nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu> weights, Rows local,
            nb::object core, nb::object local_slopes, nb::object core_slopes, nb::object atom_factors,
+           nb::object atom_slopes,
            nb::ndarray<const double, nb::c_contig, nb::device::cpu> density, double ewald,
            int spins, int bands, double electrons, const std::string& functional, const std::string& smearing,
            double sigma, double beta, double kerker, double minimum, double magnetic_beta, int history,
@@ -1677,6 +1678,10 @@ NB_MODULE(_dft, m) {
             if (!atom_factors.is_none()) {
                 auto c = nb::cast<Rows>(atom_factors);
                 in.atom_factors.assign(c.data(), c.data() + c.size());
+            }
+            if (!atom_slopes.is_none()) {
+                auto c = nb::cast<Rows>(atom_slopes);
+                in.atom_slopes.assign(c.data(), c.data() + c.size());
             }
             in.ewald = ewald;
             if (!smooth_grid.is_none()) in.smooth_grid = grid_of(nb::cast<std::array<int, 3>>(smooth_grid));
@@ -2075,6 +2080,7 @@ NB_MODULE(_dft, m) {
         nb::arg("angular"), nb::arg("dij"), nb::arg("dq"), nb::arg("positions"), nb::arg("species"),
         nb::arg("kpoints"), nb::arg("weights"), nb::arg("local"), nb::arg("core").none(),
         nb::arg("local_slopes").none(), nb::arg("core_slopes").none(), nb::arg("atom_factors").none(),
+        nb::arg("atom_slopes").none(),
         nb::arg("density"),
         nb::arg("ewald"), nb::arg("spins"), nb::arg("bands"), nb::arg("electrons"), nb::arg("functional"),
         nb::arg("smearing"), nb::arg("sigma"), nb::arg("beta"), nb::arg("kerker"), nb::arg("minimum"),

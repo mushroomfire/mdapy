@@ -16,15 +16,15 @@ constexpr double kTwoPi = 6.28318530717958647692528676655900577;
 
 unsigned blocks(std::size_t work) { return static_cast<unsigned>((work + kThreads - 1) / kThreads); }
 
-// out(G) = sum_I factor_{s(I)}(G) exp(-2 pi i m.tau_I)
+// out(G) = sum_I w_I factor_{s(I)}(G) exp(-2 pi i m.tau_I), w_I = 1 without weights
 __global__ void structure_kernel(std::size_t n, int atoms, const int* miller, const double* tau, const int* kinds,
-                                 const double* factors, Complex* out) {
+                                 const double* factors, const double* weights, Complex* out) {
     const std::size_t g = blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
     if (g >= n) return;
     const double m0 = miller[3 * g], m1 = miller[3 * g + 1], m2 = miller[3 * g + 2];
     double re = 0.0, im = 0.0;
     for (int a = 0; a < atoms; ++a) {
-        const double f = factors[static_cast<std::size_t>(kinds[a]) * n + g];
+        const double f = (weights != nullptr ? weights[a] : 1.0) * factors[static_cast<std::size_t>(kinds[a]) * n + g];
         const double phase = -kTwoPi * (m0 * tau[3 * a] + m1 * tau[3 * a + 1] + m2 * tau[3 * a + 2]);
         double s, c;
         sincos(phase, &s, &c);
@@ -123,9 +123,9 @@ Ions::Ions(const Lattice& lattice, const Sphere& sphere, const std::vector<Atom>
     if (has_core_) core_.upload(core.data(), core.size());
 }
 
-void Ions::structure(const DeviceArray<double>& factors, Complex* out) const {
+void Ions::structure(const DeviceArray<double>& factors, Complex* out, const double* weights) const {
     structure_kernel<<<blocks(n_), kThreads>>>(n_, atoms_, miller_.data(), tau_.data(), kinds_.data(), factors.data(),
-                                               out);
+                                               weights, out);
     check_cuda(cudaGetLastError(), "the structure factors");
 }
 
@@ -165,6 +165,21 @@ void Ions::set_atom_factors(const std::vector<double>& atom) {
     if (atom.size() != static_cast<std::size_t>(species_) * n_)
         throw std::invalid_argument("the form factors of the atoms are (species, the sphere of the density)");
     atom_.upload(atom.data(), atom.size());
+}
+
+void Ions::set_atom_slopes(const std::vector<double>& atom) {
+    if (atom.size() != static_cast<std::size_t>(species_) * n_)
+        throw std::invalid_argument("the slopes of the atoms' form factors are (species, the sphere of the density)");
+    atom_slope_.upload(atom.data(), atom.size());
+}
+
+void Ions::atom_slope_components(Complex* out, const std::vector<double>& weights) const {
+    if (!has_atom_slopes()) throw std::logic_error("no slopes of the form factors of the atoms");
+    if (!weights.empty() && weights.size() != static_cast<std::size_t>(atoms_))
+        throw std::invalid_argument("a weight for every atom");
+    DeviceArray<double> w;
+    if (!weights.empty()) w.upload(weights.data(), weights.size());
+    structure(atom_slope_, out, weights.empty() ? nullptr : w.data());
 }
 
 std::vector<double> Ions::forces_of(const DeviceArray<double>& factors, const Complex* x) const {

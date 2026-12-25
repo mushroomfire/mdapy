@@ -117,7 +117,7 @@ enlarged box. To average over bins that stay in place whatever the box does, use
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the atoms, with an `element` column (or, in MDAPY, a `mass` column), `velocities` in Å/ps when it has them, and a `movable` column (MDAPY only). In MDAPY the masses are those of the `mass` column if there is one, and otherwise the standard ones of the elements. LAMMPS takes the standard ones, and a run with other masses in the column is refused |
+| `system` | `System` | | | the atoms, with an `element` column (or, in MDAPY, a `mass` column), `velocities` in Å/ps when it has them, and a `movable` column (MDAPY only). In MDAPY the masses are those of the `mass` column if there is one, and otherwise the standard ones of the elements. LAMMPS takes the standard ones, or those of the potential's file, and a run with other masses in the column is refused |
 | `potential` | calculator | | | the calculator of the interaction. It must compute energies and forces, and the virial when a barostat is used |
 | `timestep` | float64 | 0.001 | ps | the time step |
 | `log` | str, path or stream | `None` | | a file, which is overwritten, or a stream such as `sys.stdout`, to write the [log](records.md#log) of the runs to |

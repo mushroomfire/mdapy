@@ -98,7 +98,7 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 原子，带有 `element` 列，盒子在各方向都周期。对固体，原子应位于晶体中的平衡位置，因此请先弛豫。对液体，原子可以在任何位置，因为体系会先被熔化。在 MDAPY 中，如果有 `mass` 列，质量就取自该列，否则取各元素的标准质量。LAMMPS 使用标准质量，如果该列中是其他质量，运行会被拒绝 |
+| `system` | `System` | | | 原子，带有 `element` 列，盒子在各方向都周期。对固体，原子应位于晶体中的平衡位置，因此请先弛豫。对液体，原子可以在任何位置，因为体系会先被熔化。在 MDAPY 中，如果有 `mass` 列，质量就取自该列，否则取各元素的标准质量。LAMMPS 使用标准质量或势函数文件中的质量，如果该列中是其他质量，运行会被拒绝 |
 | `potential` | `Calculator` | | | 任意能给出能量、力和维里的计算器，在 CPU 或 GPU 上。在 LAMMPS 中，液体需要单一的 pair style，不能是 hybrid |
 | `temperatures` | float64 或 (T,) float64 | | K | 在第一个温度下计算自由能，再由此求出其他温度下的值。温度必须依次升高或依次降低 |
 | `phase` | str | `"solid"` | | `"solid"`（固体）或 `"liquid"`（液体） |
@@ -197,4 +197,4 @@ $$
 !!! quote "请引用"
     固体请引用 [Frenkel 和 Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas 等 (2016)](../reference/references.md#freitas2016)，液体请引用 [Paula Leite 等 (2016)](../reference/references.md#paulaleite2016)。
 
-<!-- translated from 8974c51025f2 -->
+<!-- translated from 6b160f8c3b62 -->

@@ -62,11 +62,16 @@ render(
 | `data_name` | one frame per data block; `info["name"]` |
 | `_cell_length_a`, `_b`, `_c`, `_cell_angle_alpha`, `_beta`, `_gamma` | `box.matrix`: a along x, b in the xy plane; periodic in all directions; angles 90° if absent |
 | `_atom_site_fract_x`, `_y`, `_z`, or `_atom_site_Cartn_x`, `_y`, `_z` | `positions` of the sites |
-| `_atom_site_type_symbol`, or else `_atom_site_label` | `element`: the letters before charges and numbers, such as `Fe` of `Fe2+` or `O` of `OW1` |
+| `_atom_site_type_symbol`, or else `_atom_site_label` | `element`: the letters before charges and numbers, such as `Fe` of `Fe2+` or `O` of `OW1`; `D` and, as a type symbol, `T` are hydrogen, and the file then gives a `mass` column with the masses of the isotopes |
 | `_space_group_symop_operation_xyz` or `_symmetry_equiv_pos_as_xyz` | the operations, such as `-x+1/2,y,z+1/2` |
 
 Each site is moved by every operation into the cell, fractional coordinates
-in [0, 1); an image closer than 0.01 Å to one before it is the same atom.
+in [0, 1). Images of a site on a special position are one atom, at their mean:
+those closer than 0.01 Å, and those up to 0.5 Å apart that differ by no more
+than the last digits of the coordinates allow, such as the three images of
+0.333, 0.667 about a threefold axis at 1/3, 2/3. Atoms that remain closer than
+0.5 Å give a warning that names their sites: the coordinates may have too few
+digits, or the file may list the atoms of the whole cell beside the operations.
 The atoms follow the sites, and those of a site the operations. Without
 operations the sites are taken as they are, unless the file names a space
 group other than P1.
@@ -78,6 +83,10 @@ or `"`, or span lines between lines starting with `;`; `#` starts a
 comment. Other items are read and left out. Occupancies are not kept:
 sites partly occupied by different atoms give atoms on top of each other,
 and reading warns of them.
+
+Without type symbols, a label in capitals such as `CA1` may be calcium or a
+carbon atom named A1. It is read as the element of two letters, calcium, with a
+warning that names such labels.
 
 ## Errors
 

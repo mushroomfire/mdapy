@@ -165,3 +165,71 @@ def test_a_file_without_atoms(tmp_path):
     path.write_text("REMARK nothing here\nEND\n")
     with pytest.raises(FileFormatError, match="no ATOM or HETATM"):
         mdapy.io.read(path)
+
+
+def record(serial, name, residue="ALA", number=1, x=0.0, location=" ", element=""):
+    return (
+        f"ATOM  {serial:>5} {name:4}{location}{residue:3} A{number:4}    "
+        f"{x:8.3f}{0:8.3f}{0:8.3f}  1.00  0.00          {element:>2}\n"
+    )
+
+
+def read_records(tmp_path, *lines):
+    path = tmp_path / "r.pdb"
+    path.write_text("".join(lines) + "END\n")
+    return mdapy.io.read(path)
+
+
+def test_elements_of_names_that_fill_four_columns(tmp_path):
+    """HG11 of valine is hydrogen and not mercury, which is in the first two columns
+    of a shorter name."""
+    names = ["HG11", "HE21", "HO5'", "HH11", "HG  ", " HG ", "CL1 ", "DG11", " D  "]
+    system = read_records(
+        tmp_path, *(record(k + 1, n, x=3.0 * k) for k, n in enumerate(names))
+    )
+    assert system["element"].tolist() == [*"HHHH", "Hg", "H", "Cl", "H", "H"]
+    np.testing.assert_allclose(system["mass"][[0, 7, 8]], [1.008, 2.014, 2.014], 1e-3)
+
+
+def test_the_first_of_alternate_locations(tmp_path):
+    lines = [
+        record(1, " N  ", element="N"),
+        record(2, " CA ", x=1.4, location="A", element="C"),
+        record(3, " CA ", x=1.7, location="B", element="C"),
+        record(4, " CB ", x=2.9, location="B", element="C"),  # only there
+        # two residues on one place: the first
+        record(5, " CA ", "SER", 2, 5.0, "A", "C"),
+        record(6, " OG ", "SER", 2, 6.4, "A", "O"),
+        record(7, " CA ", "THR", 2, 5.2, "B", "C"),
+        record("*****", " OG1", "THR", 2, 6.6, "B", "O"),
+        "CONECT    1    2    3\nCONECT    2    4\nCONECT    7    8\n",
+    ]
+    match = "3 alternate locations are left out.*: CA ALA A 1 B, CA THR A 2 B, OG1 THR"
+    with pytest.warns(UserWarning, match=match):
+        system = read_records(tmp_path, *lines)
+    assert system["id"].tolist() == [1, 2, 4, 5, 6]
+    np.testing.assert_allclose(system["positions"][:, 0], [0, 1.4, 2.9, 5.0, 6.4])
+    # the bonds of the atoms left out go with them
+    assert system.topology.bonds["atoms"].to_list() == [[0, 1], [1, 2]]
+
+
+def test_serials_that_repeat(tmp_path):
+    """The atoms are numbered anew, and no bond goes to an atom that is not sure."""
+    lines = [
+        record(5, " C  "),
+        record(2, " C  ", x=3.0),
+        record("*****", " O  ", x=6.0),
+        record(2, " O  ", x=9.0),
+        record(9, " O  ", x=1.2),
+        "CONECT    5    9\nCONECT    2    5\n",
+    ]
+    with pytest.warns(UserWarning) as caught:
+        system = read_records(tmp_path, *lines)
+    messages = [str(w.message) for w in caught]
+    assert "1 serials repeat, such as 2:" in messages[0]
+    assert "1 bonds of CONECT are left out" in messages[1] and "2-5" in messages[1]
+    assert system["id"].tolist() == [1, 2, 3, 4, 5]
+    assert system.topology.bonds["atoms"].to_list() == [[0, 4]]
+    # stars alone: the number of the atom, where no other has it
+    system = read_records(tmp_path, record(1, " C  "), record("*****", " O  ", x=2.0))
+    assert system["id"].tolist() == [1, 2]

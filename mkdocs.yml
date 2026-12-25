@@ -773,6 +773,7 @@ nav:
       - How it was checked: dft/verification.md
   - MLIP:
       - mlip/index.md
+      - Training a model: mlip/training.md
       - Making structures:
           - Perturbed structures: mlip/perturbation.md
           - Generated structures: mlip/generation.md
@@ -783,7 +784,6 @@ nav:
           - SOAP descriptors: mlip/soap.md
           - Coverage of descriptor space: mlip/coverage.md
           - Farthest point sampling: mlip/selection.md
-      - Training a model: mlip/training.md
       - Measuring a model:
           - Errors of a model: mlip/errors.md
           - Uncertainty and novelty: mlip/uncertainty.md

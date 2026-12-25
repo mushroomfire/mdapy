@@ -250,6 +250,12 @@
   pressure changes by −0.12 GPa in silicon at 250 eV, +0.4 GPa in iron at 816 eV, and up to
   +0.8 GPa in copper at 1200 eV. Energies, forces, and virials without it or with a number
   for it stay the same.
+- The virial of `DFT` at the default `tolerance` is now within about 0.01 GPa of that of the
+  converged field: as the forces before, it is corrected for the change of the potential in
+  the last step. It was off by up to 0.7 GPa in iron without moments with the ultrasoft
+  pseudopotential of GBRV, and by some 0.02 to 0.1 GPa in magnetic iron, copper and its
+  alloy with aluminium. Energies and forces stay the same, and so does the virial of a
+  tightly converged field.
 - The response of `DFT` (phonons, dielectric constants, electron-phonon coupling) takes the
   exact second derivatives of the functional, where it took differences of the potential.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its

@@ -47,6 +47,11 @@ public:
     // the forces
     void set_atom_factors(const std::vector<double>& atom);
     bool has_atom_factors() const noexcept { return atom_.size() > 0; }
+    // their slopes d/d|G| at a fixed volume, for the correction of the stress,
+    // and sum_I w_I slope_{s(I)}(G) exp(-i G.tau_I), w_I = 1 without weights
+    void set_atom_slopes(const std::vector<double>& atom);
+    bool has_atom_slopes() const noexcept { return atom_slope_.size() > 0; }
+    void atom_slope_components(Complex* out, const std::vector<double>& weights = {}) const;
     // Omega sum_G Re[i G a_s(G) exp(-i G.tau_I) conj(dV(G))] (atoms, 3): the
     // forces of a change dV of the potential on densities of free atoms
     // moving with their atoms
@@ -67,7 +72,7 @@ public:
     std::vector<double> core_tau_forces(const Complex* vtau) const;
 
 private:
-    void structure(const DeviceArray<double>& factors, Complex* out) const;
+    void structure(const DeviceArray<double>& factors, Complex* out, const double* weights = nullptr) const;
     // Omega sum_G Re[i G f_s(G) exp(-i G.tau_I) conj(x(G))] (atoms, 3)
     std::vector<double> forces_of(const DeviceArray<double>& factors, const Complex* x) const;
 
@@ -76,7 +81,7 @@ private:
     int atoms_, species_;
     bool has_core_;
     DeviceArray<int> miller_, kinds_;
-    DeviceArray<double> g_, tau_, local_, core_, local_slope_, core_slope_, atom_,
+    DeviceArray<double> g_, tau_, local_, core_, local_slope_, core_slope_, atom_, atom_slope_,
         core_tau_, core_tau_slope_;
 };
 

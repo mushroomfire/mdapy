@@ -105,7 +105,7 @@ for name in ("train", "near", "near-hcp", "test"):
 ```
 
 Each calculation starts from scratch, without the density of another cell. The 611 cells
-of the training set and the test set took 6.3 GPU-hours on two A100 and two H100 GPUs, 37
+of the first part and of the test set took 6.3 GPU-hours on two A100 and two H100 GPUs, 37
 s per cell on average. Small cells take as long as large ones because they need more
 k-points. Every calculation converged, in 5 to 35 steps of the self-consistent iteration,
 with a median of 7.
@@ -331,7 +331,7 @@ fig.savefig("properties.png", dpi=300)
   0.3 GPa in B0. With k-points twice as dense, the DFT itself changes by 0.002 Å and 0.9
   GPa, so the labels are converged well enough for this property.
 - **The vacancy and the (100) surface.** For the vacancy, the model of seed 0 agrees
-  within 0.001 eV, and that of seed 1 is 0.11 eV too low. For the surface, they are 0.01
+  within 0.002 eV, and that of seed 1 is 0.11 eV too low. For the surface, they are 0.01
   and 0.09 J/m² too low. The two seeds differ from each other about as much as the second
   differs from the DFT. The spread of models trained on the same cells is therefore a
   measure of their uncertainty.
@@ -342,7 +342,7 @@ fig.savefig("properties.png", dpi=300)
 
 ## Far from the crystal
 
-The next three tests go further away from the training cells:
+The next three tests go far from the perfect crystal:
 
 - the generalized stacking fault, for which (111) planes slip along [11̄2] in a slab of 12
   layers, with each point relaxed normal to the planes;
@@ -512,9 +512,9 @@ The scripts are [`dft_training.py`](dft-potential/dft_training.py),
 
 With the DFT, the properties took 34 minutes on an H100 with the mesh of the labels, and
 two hours on an A100 with the mesh twice as dense. Most of this time goes into the vacancy
-with its 107 atoms. The stacking fault took another 4.4 hours on a V100. With a model, the
-properties take a second and the Hugoniot of five points takes 4 to 6 minutes on an RTX
-A2000.
+with its 107 atoms. The stacking fault took about 2 more hours on one GPU. With a model,
+the properties take a second and the Hugoniot of five points takes 4 to 6 minutes on an
+RTX A2000.
 
 ## See also
 

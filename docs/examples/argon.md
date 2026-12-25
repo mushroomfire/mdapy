@@ -185,8 +185,8 @@ rta = thermal_conductivity(anharmonic, temperatures, mesh=11)
 rta.kappa[:, 0, 0]  # 1.47, 1.04, 0.82, 0.57, 0.43 W/(m K)
 ```
 
-Molecular dynamics holds every order of anharmonicity, in a box of 256 atoms of the
-same size, 400 ps at constant energy at each temperature:
+Molecular dynamics holds every order of anharmonicity, in a box of 256 atoms with the
+same lattice constant, 400 ps at constant energy at each temperature:
 
 ```python
 md = [

@@ -188,7 +188,7 @@ atom of the lowest:
 | seed 0 | 56 | 0.173 | 99 | 12.5 | 0.027 |
 | seed 1 | 65 | 0.205 | 116 | 10.2 | 0.031 |
 
-The test cells are generated ones, as the training cells: their energies lie 3.4 eV per
+The test cells are generated structures and perturbed crystals, 2 to 1 by atoms, as the training cells: their energies lie 3.4 eV per
 atom above the lowest in the median, up to 7.2, and their forces reach 24 eV/Å.
 
 mirap draws the training from the files it writes:

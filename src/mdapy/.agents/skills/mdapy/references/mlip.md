@@ -53,8 +53,8 @@ errors.rmse()  # {"energy": eV/atom, "forces": eV/Å, "virial": eV/atom}
 
 ## Train and test
 
-`mdapy.mlip.train_mirap("folder", "train.xyz", valid=0.1)` trains on one NVIDIA GPU; the result
-has `.model`, the file for `MIRAP(...)`, and `.errors`. See `mlip/training.md`.
+`mdapy.mlip.train_mirap("folder", "train.xyz", valid=0.1)` trains on a GPU, NVIDIA or
+AMD, with the GPU part of MDAPY; the result has `.model`, the file for `MIRAP(...)`, and `.errors`. See `mlip/training.md`.
 
 - Test on frames that are not in the training set nor cut from the same trajectory.
 - A small force error does not prove a potential. Compute lattice constant, elastic constants,

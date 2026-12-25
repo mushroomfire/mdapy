@@ -221,13 +221,17 @@ def test_the_calls_of_1x_fail(copper, potential, tmp_path, monkeypatch):
     assert tried > 8
 
 
-def test_the_silent_mistakes_of_the_skill_are_still_silent(copper, potential, tmp_path):
+@pytest.mark.filterwarnings("ignore::UserWarning")  # a mistake may come with a warning
+def test_the_mistakes_of_the_skill_still_run(copper, potential, tmp_path):
     """Where one of these fails, MDAPY has become better: take it out of the skill."""
+    result = potential.compute(copper, ("energy", "forces", "virial"))
+    assert result.stress.shape == result.virial.shape == (3, 3)
     rdf = RadialDistributionFunction(5.0).compute(copper)
     assert copper.with_columns(rdf).table.columns == copper.table.columns
     with MolecularDynamics(copper, potential) as md:
         md.run(200, ensemble="nvt", temperature=300)
         assert md.thermo["temperature"][-1] < 1e-10
+        assert np.stack(md.thermo["stress"].to_numpy()).shape[1] == 6
     pushed = copper.with_columns(
         positions=copper["positions"]
         + np.random.default_rng(0).normal(0, 0.1, (108, 3))

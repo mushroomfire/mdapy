@@ -3,11 +3,11 @@ name: mdapy
 description: >-
   Correct use of the Python package mdapy 2.x (MDAPY) for atomistic simulation in
   materials science: read and write LAMMPS, VASP, XYZ and CIF files; build crystals,
-  alloys, polycrystals and dislocations; analyse structures and trajectories (CNA, PTM,
-  RDF, MSD, dislocations, Voronoi); run molecular dynamics, minimization and NEB with
-  EAM, NEP, MIRAP, LAMMPS or other potentials; compute defect energies, elastic
-  constants, phonons, free energies and plane-wave DFT; train and check machine-learned
-  potentials; render atoms and plot. Use it whenever code imports mdapy or the user
+  alloys, polycrystals and dislocations; compute plane-wave DFT; train and check
+  machine-learned potentials; run molecular dynamics, minimization and NEB with EAM, NEP,
+  MIRAP, LAMMPS or other potentials; compute defect energies, elastic constants, phonons
+  and free energies; analyse structures and trajectories (CNA, PTM, RDF, MSD,
+  dislocations, Voronoi); render atoms and plot. Use it whenever code imports mdapy or the user
   mentions MDAPY. The API of 2.x has nothing in common with 1.x, so code recalled from
   1.x does not run.
 license: MPL-2.0
@@ -40,8 +40,9 @@ published before 2.0 (`mp.System("file.dump")`, `system.cal_*`, `system.data`) i
   `interop`. The top level has only `System`, `Box`, `Topology`, `NeighborList` and the
   threads.
 - **Units**: Å, eV, ps, K, amu; velocity Å/ps, force eV/Å; stress and pressure **GPa**
-  (not bar); stress is positive in tension, pressure in compression; six components are
-  in the order xx yy zz yz xz xy. The time step is in **ps**: 1 fs is `0.001`.
+  (not bar); stress is positive in tension, pressure in compression. `result.stress` and
+  `result.virial` of a calculator are (3, 3) arrays; the `stress` column of `md.thermo` has
+  six components, in the order xx yy zz yz xz xy. The time step is in **ps**: 1 fs is `0.001`.
 
 ## A whole script
 
@@ -104,18 +105,13 @@ marked with a file, read that file first: it holds what goes wrong there.
 | vacancies, slab | `mdapy.build.add_vacancies`, `mdapy.build.add_vacuum` | `structures/build/defects.md` |
 | supercell, wrap, cut | `mdapy.transform.replicate`, `mdapy.transform.wrap`, `mdapy.transform.slice` | `structures/build/transform.md` |
 | ASE, pymatgen, OVITO | `mdapy.interop.to_ase`, `mdapy.interop.from_ase` | `structures/interop/ase.md` |
-| **Analysis** ([references/analysis.md](references/analysis.md)) | | |
-| fcc, bcc, hcp atoms | `mdapy.identify.CommonNeighborAnalysis` | `analysis/cna.md` |
-| the same in hot or strained crystals | `mdapy.identify.PolyhedralTemplateMatching` | `analysis/ptm.md` |
-| grains; stacking faults | `mdapy.identify.GrainSegmentation`, `mdapy.identify.PlanarFaults` | `analysis/grain-segmentation.md` |
-| dislocation lines | `mdapy.analysis.DislocationAnalysis` | `analysis/dislocations.md` |
-| g(r); S(q) | `mdapy.analysis.RadialDistributionFunction`, `mdapy.analysis.StructureFactor` | `analysis/rdf.md` |
-| diffusion | `mdapy.analysis.MeanSquaredDisplacement` | `analysis/msd.md` |
-| Voronoi volumes | `mdapy.analysis.VoronoiAnalysis` | `analysis/voronoi.md` |
-| short-range order | `mdapy.analysis.WarrenCowley` | `analysis/warren-cowley.md` |
-| atomic strain; vacancies of a cascade | `mdapy.analysis.AtomicStrain`, `mdapy.analysis.WignerSeitz` | `analysis/atomic-strain.md` |
-| some 50 more | | `analysis/index.md` |
-| picture; figure | `mdapy.visualization.render`, `mdapy.visualization.plot` | `analysis/visualization/plots.md` |
+| **DFT**, on a GPU ([references/dft.md](references/dft.md)) | | |
+| energy, forces, stress | `mdapy.calculators.DFT` | `dft/dft.md` |
+| bands, density of states | `mdapy.properties.electronic.electronic_structure` | `dft/electronic-structure.md` |
+| **Machine-learned potentials** ([references/mlip.md](references/mlip.md)) | | |
+| use one | `mdapy.calculators.MIRAP`, `mdapy.calculators.NEP` | `simulation/potentials/mirap.md` |
+| make, check frames | `mdapy.mlip.perturb`, `mdapy.mlip.check_frames` | `mlip/index.md` |
+| train; test | `mdapy.mlip.train_mirap`, `mdapy.mlip.predict` | `mlip/training.md` |
 | **Simulation** ([references/simulation.md](references/simulation.md)) | | |
 | choose a potential | `mdapy.calculators` | `simulation/potentials/calculators.md` |
 | relax atoms, box | `mdapy.simulation.minimize` | `simulation/minimize.md` |
@@ -131,13 +127,18 @@ marked with a file, read that file first: it holds what goes wrong there.
 | thermal expansion | `mdapy.properties.thermodynamics.quasi_harmonic` | `properties/quasi-harmonic.md` |
 | melting point; free energy | `mdapy.properties.thermodynamics.melting_point`, `mdapy.properties.thermodynamics.free_energy` | `properties/melting-point.md` |
 | thermal conductivity | `mdapy.properties.transport.thermal_conductivity`, `mdapy.properties.transport.green_kubo` | `properties/index.md` |
-| **DFT**, on a GPU ([references/dft.md](references/dft.md)) | | |
-| energy, forces, stress | `mdapy.calculators.DFT` | `dft/dft.md` |
-| bands, density of states | `mdapy.properties.electronic.electronic_structure` | `dft/electronic-structure.md` |
-| **Machine-learned potentials** ([references/mlip.md](references/mlip.md)) | | |
-| use one | `mdapy.calculators.MIRAP`, `mdapy.calculators.NEP` | `simulation/potentials/mirap.md` |
-| make, check frames | `mdapy.mlip.perturb`, `mdapy.mlip.check_frames` | `mlip/index.md` |
-| train; test | `mdapy.mlip.train_mirap`, `mdapy.mlip.predict` | `mlip/training.md` |
+| **Analysis** ([references/analysis.md](references/analysis.md)) | | |
+| fcc, bcc, hcp atoms | `mdapy.identify.CommonNeighborAnalysis` | `analysis/cna.md` |
+| the same in hot or strained crystals | `mdapy.identify.PolyhedralTemplateMatching` | `analysis/ptm.md` |
+| grains; stacking faults | `mdapy.identify.GrainSegmentation`, `mdapy.identify.PlanarFaults` | `analysis/grain-segmentation.md` |
+| dislocation lines | `mdapy.analysis.DislocationAnalysis` | `analysis/dislocations.md` |
+| g(r); S(q) | `mdapy.analysis.RadialDistributionFunction`, `mdapy.analysis.StructureFactor` | `analysis/rdf.md` |
+| diffusion | `mdapy.analysis.MeanSquaredDisplacement` | `analysis/msd.md` |
+| Voronoi volumes | `mdapy.analysis.VoronoiAnalysis` | `analysis/voronoi.md` |
+| short-range order | `mdapy.analysis.WarrenCowley` | `analysis/warren-cowley.md` |
+| atomic strain; vacancies of a cascade | `mdapy.analysis.AtomicStrain`, `mdapy.analysis.WignerSeitz` | `analysis/atomic-strain.md` |
+| some 50 more | | `analysis/index.md` |
+| picture; figure | `mdapy.visualization.render`, `mdapy.visualization.plot` | `analysis/visualization/plots.md` |
 
 If a function above does the task, use it rather than writing the loop yourself: it
 handles periodic images, relaxation and units.
@@ -165,7 +166,7 @@ The full list is the page `getting-started/from-1x.md`.
 - `build_crystal` without `elements=`, and a LAMMPS file with types only, have no
   elements a potential knows: `read("a.dump", elements=["Cu", "Ni"])` names types 1, 2.
 - Dynamics without `md.velocities(...)` starts at 0 K, and the default Nosé–Hoover
-  thermostat never leaves it. Nothing warns.
+  thermostat only rescales velocities, so a relaxed crystal stays there.
 - `minimize` that runs out of steps does not raise: check `.converged`.
 - `with_columns` of a result of the whole system, such as an RDF, adds nothing: use the
   attributes of the result.
@@ -197,8 +198,9 @@ reporting a number:
    module: `python -c "import mdapy.analysis as m; print(m.__all__)"`.
 2. The page gives the method, runnable examples, results and errors. Take `PAGE` from the
    table and the tag from `mdapy.__version__`:
-   `https://raw.githubusercontent.com/mushroomfire/mdapy/vVERSION/docs/PAGE`. If that tag
-   is not found, use `master` in place of `vVERSION`. On the site the same page is, for
+   `https://raw.githubusercontent.com/mushroomfire/mdapy/vVERSION/docs/PAGE`. A version
+   that is not released yet has no tag and answers 404: put `master` in place of `vVERSION`,
+   `https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/PAGE`. On the site the same page is, for
    example, `https://mushroomfire.github.io/mdapy/latest/analysis/rdf/`; keep `latest/`.
 3. All pages, one line each: `https://mushroomfire.github.io/mdapy/latest/llms.txt`.
    Whole studies: `examples/index.md`. Common calls on one page:

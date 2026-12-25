@@ -25,7 +25,7 @@ labelled = result.attach(crystal)  # forces as a column, energy and virial in in
 - Do not invent the path of a potential file. Ask for it, or say where it comes from.
 - `LAMMPS("pair_style ...\npair_coeff ...", elements=[...])` runs any interaction of LAMMPS,
   where its Python module is installed.
-- `device="cuda"` puts a potential, and the dynamics with it, on the GPU, for large
+- `device="cuda"` puts a potential, and the dynamics with it, on the GPU, NVIDIA or AMD, for large
   systems and machine-learned models.
 - Any calculator of ASE: `mdapy.interop.from_ase_calculator(calculator)`.
 

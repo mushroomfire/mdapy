@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New: a [skill for AI assistants](../getting-started/assistants.md) in the package, so that
+  they write code for MDAPY 2.x instead of 1.x, and `llms.txt`, the list of the pages of the
+  documentation for them.
 - Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a

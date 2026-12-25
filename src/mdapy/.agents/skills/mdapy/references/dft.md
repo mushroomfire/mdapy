@@ -1,8 +1,9 @@
 # DFT
 
 Read this before using `mdapy.calculators.DFT`. It runs on an NVIDIA or AMD GPU only, with the
-GPU part of MDAPY (`pip install "mdapy[cuda12]"`); without them it raises an error, and there is
-no slower way on the processor. Check first with `python -c "import mdapy; mdapy.show_versions()"`.
+GPU part of MDAPY: `pip install "mdapy[cuda12]"` for NVIDIA, `"mdapy[rocm6]"` for AMD.
+Without them it raises an error, and there is no slower way on the processor. Check first with
+`python -c "import mdapy; mdapy.show_versions()"`.
 
 It also needs pseudopotentials in UPF format, one file for each element, in the folder
 `$MDAPY_PSEUDO_DIR` or `pseudopotentials=`. MDAPY ships none: ask where they are, or say which

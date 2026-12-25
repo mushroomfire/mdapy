@@ -19,6 +19,8 @@ MDAPY 2.0 一次增加一个功能。本页列出每项改动都遵循的规则�
 3. 自己的页面，按文档布局放置并遵循下面的页面模板；
 4. 为任何新名称在[术语表](../reference/glossary.md)中添加条目。
 
+如果改动涉及 [AI 助手的技能](../getting-started/assistants.md)中写到的内容，就同时修改 `src/mdapy/.agents/skills/mdapy`，`tests/test_skill.py` 会检查。
+
 维护者在合并时撰写[版本说明](release-notes.md)。
 
 ## 发布 { #releases }
@@ -255,4 +257,4 @@ pip install ./rocm6 -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a -Ccmake.define
 - 不可变对象（`System`、`Box`、`Topology`）拒绝新属性，`copy.copy` 和 `copy.deepcopy` 返回自身。
 - 提交信息是描述改动的简短英文句子。
 
-<!-- translated from 37ec49c0f54d -->
+<!-- translated from ed4997d19492 -->

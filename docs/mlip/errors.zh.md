@@ -116,4 +116,4 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 - [验证](validation.md)检验模型给出的性质，而不只是能量和力。
 - [挑选构型](selection.md)为训练集挑选新构型。
 
-<!-- translated from f27e2fb2546c -->
+<!-- translated from c08f8b9b7ff8 -->

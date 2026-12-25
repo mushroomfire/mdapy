@@ -67,7 +67,7 @@ with plot.style():
 
 ![Phonons of copper at rest and at 1000 K](images/thermal-phonons.png)
 
-*Phonon bands of copper, harmonic (grey) and at 1000 K (blue). At 1000 K the frequencies are
+*Phonon bands of copper, harmonic (gray) and at 1000 K (blue). At 1000 K the frequencies are
 9 to 17 % lower. The crystal has expanded by 5.5 % in volume, and the atoms move further
 from their places.*
 

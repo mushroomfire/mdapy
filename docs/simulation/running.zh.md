@@ -88,7 +88,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 要模拟的原子，需要有 `element` 列（在 MDAPY 中也可以是 `mass` 列）；可以带 `velocities` 列，单位 Å/ps，也可以带 `movable` 列（仅限 MDAPY） |
+| `system` | `System` | | | 要模拟的原子，需要有 `element` 列（在 MDAPY 中也可以是 `mass` 列）；可以带 `velocities` 列，单位 Å/ps，也可以带 `movable` 列（仅限 MDAPY）。在 MDAPY 中，如果有 `mass` 列，质量就取自该列，否则取各元素的标准质量。LAMMPS 使用标准质量，如果该列中是其他质量，运行会被拒绝 |
 | `potential` | 计算器 | | | 计算相互作用的计算器，要能计算能量和力；使用恒压器时还要能计算维里 |
 | `timestep` | float64 | 0.001 | ps | 时间步长 |
 | `log` | str、路径或流 | `None` | | [日志](records.md#log)写到哪里：文件（原有内容会被覆盖），或者 `sys.stdout` 之类的流 |
@@ -225,7 +225,7 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 
 | 抛出错误的调用 | 错误 | 什么情况下出现 |
 |---|---|---|
-| `MolecularDynamics` | `InvalidParameter` | 势函数不是计算器；时间步长不是正数；`log` 既不是路径也不是流，或者无法写入；`engine` 不是 `"mdapy"` 或 `"lammps"`，或者选了 `"lammps"` 却没有用 LAMMPS 计算器；MDAPY 自带的分子动力学在多个进程上使用 LAMMPS 计算器；在 LAMMPS 中，有元素没有对应的原子类型、`movable` 列固定了原子，或者 LAMMPS 不接受某条命令 |
+| `MolecularDynamics` | `InvalidParameter` | 势函数不是计算器；时间步长不是正数；`log` 既不是路径也不是流，或者无法写入；`engine` 不是 `"mdapy"` 或 `"lammps"`，或者选了 `"lammps"` 却没有用 LAMMPS 计算器；MDAPY 自带的分子动力学在多个进程上使用 LAMMPS 计算器；在 LAMMPS 中，有元素没有对应的原子类型、`movable` 列固定了原子，`mass` 列与 LAMMPS 中的质量相差超过 0.5 %，或者 LAMMPS 不接受某条命令 |
 | | `MissingProperty` | 体系没有元素；在 MDAPY 中则是既没有质量也没有元素 |
 | | `ImportError` | 使用 LAMMPS 计算器，但没有安装 LAMMPS 的 Python 模块 |
 | `velocities`、`thermal_velocities` | `InvalidParameter` | 温度为负，或者种子不是正数；对 `thermal_velocities`，还包括掩码不是每个原子一个 bool |
@@ -245,4 +245,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from fe405db2e964 -->
+<!-- translated from 6b12ca8f12c3 -->

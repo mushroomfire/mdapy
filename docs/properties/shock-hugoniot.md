@@ -11,7 +11,7 @@ A steady shock leaves the material with an internal energy E, a volume V and a p
 that satisfy
 
 $$
-E - E_0 = \tfrac{1}{2} (P + P_0)(V_0 - V).
+E - E_0 = \tfrac{1}{2} (P + P_0)(V_0 - V),
 $$
 
 where E₀, V₀ and P₀ belong to the state before the shock. At each volume you give runs at
@@ -24,7 +24,8 @@ the equation of state and stay useful for any other initial state. This suits
 machine-learned potential, the [Hugoniostat](../simulation/hugoniostat.md) finds a state at
 a given pressure in a single run.
 
-The example compresses copper, initially at 300 K and zero pressure, to four volumes:
+The example compresses copper, initially at 300 K and nearly zero pressure (0.2 GPa), to
+four volumes:
 
 <!-- skip-test -->
 ```python
@@ -138,7 +139,7 @@ the largest volume to the smallest:
 | `shock_velocity`, `particle_velocity` | (S,) float64 | Å/ps | the velocity of the shock, U<sub>s</sub> = V₀ √((P − P₀) / (M (V₀ − V))) with the mass M of the cell, and that of the material behind it, u<sub>p</sub> = U<sub>s</sub> (1 − V/V₀). They are NaN unless both the density and the pressure rise |
 | `temperature_error`, `pressure_error`, `shock_velocity_error`, `particle_velocity_error` | (S,) float64 | as the values | the standard errors that come from the finite length of the runs |
 | `curvature` | (S,) float64 | K | how far the temperature from a parabola through three runs is from that of a straight line between two. It is NaN with two runs |
-| `phases` | tuple of str | | the phase of each state, `None` if you gave no `phases` |
+| `phases` | tuple of str | | the phase of each state, each of them `None` if you gave no `phases` |
 | `states` | `polars.DataFrame` | | one row for each run, with its means and their errors. `distance` is its energy minus that of the Hugoniot at its volume and pressure, in eV. `kinetic_missing` in eV and `correlation_time` in rows are explained below |
 
 Where the runs at a volume do not enclose a state, its values are NaN.

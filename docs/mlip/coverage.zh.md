@@ -140,4 +140,4 @@ $$
 - [挑选构型](selection.md)挑出与数据集差别最大的构型。
 - [生成的结构](generation.md)和[扰动结构](perturbation.md)可以生成数据集缺少的结构。
 
-<!-- translated from b7ce24f40f5f -->
+<!-- translated from 18ad98ffae50 -->

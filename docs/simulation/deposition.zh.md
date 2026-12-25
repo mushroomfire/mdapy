@@ -30,8 +30,8 @@ z = crystal["positions"][:, 2]
 bottom, middle = z < 1.0, (z > 1.0) & (z < 5.0)
 
 rng = np.random.default_rng(1)
-vapour = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # eV，平均 2 kT
-arrivals = Deposit("Cu", every=300, energy=vapour, seed=1, name="film")
+vapor = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # eV，平均 2 kT
+arrivals = Deposit("Cu", every=300, energy=vapor, seed=1, name="film")
 layers = [Hold(bottom), Langevin(middle, 300.0, seed=1)]
 
 with MolecularDynamics(crystal, copper, timestep=0.002) as md:
@@ -92,7 +92,7 @@ render(film, "images/deposition.png", color=colors, view=(1.0, 2.0, -0.6),
 
 ```python
 u = rng.random(10_000)
-vapour = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # 1400 K 蒸发
+vapor = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # 1400 K 蒸发
 binding = 3.5  # eV
 sputtered = binding * np.sqrt(u) / (1.0 - np.sqrt(u))  # Thompson 分布
 sputtered = sputtered[sputtered < 100.0]  # 原子得到的能量不会超过离子能传给它的
@@ -150,7 +150,7 @@ from mdapy.simulation.controls import SwapAtoms
 
 potential = EAM("ZrCuAl.lammps.eam")
 arrivals = Deposit(
-    {"Zr": 0.47, "Cu": 0.46, "Al": 0.07}, every=500, energy=vapour, seed=1, name="film"
+    {"Zr": 0.47, "Cu": 0.46, "Al": 0.07}, every=500, energy=vapor, seed=1, name="film"
 )
 swaps = SwapAtoms(every=100, swaps=2000, temperature=500.0, max_distance=3.6,
                   mask=~bottom, seed=1)  # fmt: skip
@@ -247,4 +247,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 - 一段模拟中有两个 `Deposit`，或者有一个，但同时用了下面任何一项：`Deform`、`Switch`、`TwoTemperature`、`SpinLangevin`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场、没有设 `max_distance` 的 `SwapAtoms`，或者 z 方向高侧的 `Wall`；
 - 多个进程各用一个 GPU，或者多个进程中使用 `SwapAtoms`。这两种情况请只用一个进程。
 
-<!-- translated from e69278adf86c -->
+<!-- translated from 4bc5d6a5f43f -->

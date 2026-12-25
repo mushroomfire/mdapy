@@ -117,7 +117,7 @@ enlarged box. To average over bins that stay in place whatever the box does, use
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the atoms, with an `element` column (or, in MDAPY, a `mass` column), `velocities` in Å/ps when it has them, and a `movable` column (MDAPY only) |
+| `system` | `System` | | | the atoms, with an `element` column (or, in MDAPY, a `mass` column), `velocities` in Å/ps when it has them, and a `movable` column (MDAPY only). In MDAPY the masses are those of the `mass` column if there is one, and otherwise the standard ones of the elements. LAMMPS takes the standard ones, and a run with other masses in the column is refused |
 | `potential` | calculator | | | the calculator of the interaction. It must compute energies and forces, and the virial when a barostat is used |
 | `timestep` | float64 | 0.001 | ps | the time step |
 | `log` | str, path or stream | `None` | | a file, which is overwritten, or a stream such as `sys.stdout`, to write the [log](records.md#log) of the runs to |
@@ -271,7 +271,7 @@ those that some ensembles and controls add.
 
 | Raised by | Error | When |
 |---|---|---|
-| `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; an `engine` other than `"mdapy"` and `"lammps"`, or `"lammps"` without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, or commands LAMMPS rejects |
+| `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; an `engine` other than `"mdapy"` and `"lammps"`, or `"lammps"` without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, a `mass` column that differs by more than 0.5 % from the masses in LAMMPS, or commands LAMMPS rejects |
 | | `MissingProperty` | a system without elements; in MDAPY, only a system with neither masses nor elements |
 | | `ImportError` | a LAMMPS calculator without the LAMMPS Python module |
 | `velocities`, `thermal_velocities` | `InvalidParameter` | a negative temperature or a seed that is not positive; for `thermal_velocities`, a mask that is not one bool for each atom |

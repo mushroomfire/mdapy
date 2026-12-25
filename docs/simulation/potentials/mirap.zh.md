@@ -11,9 +11,9 @@ from mdapy.calculators import MIRAP
 
 # https://github.com/mushroomfire/MIRAP_models/releases/download/v1.0/mirap-m-omat.txt.xz
 potential = MIRAP("mirap-m-omat.txt.xz", device="cuda")
-aluminium = build_crystal("fcc", 4.04, elements="Al", repeat=10)
-result = potential.compute(aluminium, ("energy", "forces", "virial"))
-descriptors = potential.descriptors(aluminium)  # (N, D)
+aluminum = build_crystal("fcc", 4.04, elements="Al", repeat=10)
+result = potential.compute(aluminum, ("energy", "forces", "virial"))
+descriptors = potential.descriptors(aluminum)  # (N, D)
 ```
 
 | 参数 | 类型 | 含义 |
@@ -129,4 +129,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu et al. (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 68ac98c19e56 -->
+<!-- translated from 78eadabe4202 -->

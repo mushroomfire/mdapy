@@ -179,7 +179,7 @@ of a full cell of the material. This is the rule of [Ivanov and Zhigilei
 (2003)](../reference/references.md#ivanov2003). All atoms count, also those outside the
 `mask`, so the electrons of a layer that is held or in a heat bath still conduct.
 
-No heat flows into a cell without electrons. The atoms in such a cell, for example a vapour,
+No heat flows into a cell without electrons. The atoms in such a cell, for example a vapor,
 feel no friction and no random force from electrons. `md.electron_temperatures` is NaN
 there, and `electron_temperature` is the mean over the other cells.
 

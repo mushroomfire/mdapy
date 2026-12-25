@@ -14,7 +14,7 @@ out how far you can trust it.
 **Start here:** If a ready-made model covers your elements, download it as
 [MIRAP](../simulation/potentials/mirap.md) describes and test it on your material. To make a
 model of your own, follow [A potential from DFT](../examples/dft-potential.md), which goes
-through all the steps for aluminium.
+through all the steps for aluminum.
 
 <div class="grid cards overview" markdown>
 
@@ -32,7 +32,7 @@ through all the steps for aluminium.
 
 -   [![The net force of each frame of a set, one frame far above the others](images/checks.png)](#labelling-and-checking)
 
-    **[Labelling and checking](#labelling-and-checking)**
+    **[Labeling and checking](#labelling-and-checking)**
 
     Compute energies and forces with DFT, and find frames that would spoil a model.
 
@@ -100,7 +100,7 @@ learning](active-learning.md) runs the whole loop for you.
 
 </div>
 
-## Labelling and checking
+## Labeling and checking { #labelling-and-checking }
 
 The energies, forces and virials of the frames are called their labels.
 
@@ -152,7 +152,7 @@ The energies, forces and virials of the frames are called their labels.
 **Training sets** are lists of `System` with their energies, forces and virials, and you can
 pass them to `train_mirap` as they are. Written as extended XYZ files, they can also be read
 by mirap, GPUMD and most other programs. [Generated training sets for
-aluminium](../examples/aluminium-training.md) compares several ways to make them.
+aluminum](../examples/aluminium-training.md) compares several ways to make them.
 
 **Models** of MIRAP work like any other potential in [simulations](../simulation/index.md)
 and in the calculation of [properties](../properties/index.md), on the processor or the GPU.

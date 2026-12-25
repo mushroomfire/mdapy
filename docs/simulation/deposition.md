@@ -9,7 +9,7 @@
     See [A LAMMPS potential in MDAPY's
     dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 
-To grow a film from a vapour or from sputtered atoms, or to simulate sputtering and
+To grow a film from a vapor or from sputtered atoms, or to simulate sputtering and
 implantation, let atoms arrive at a surface with `Deposit`. This [control](controls.md) of
 [molecular dynamics](running.md) starts new atoms at regular intervals, at random places on
 a plane that lies above the surface and is normal to z. They move down from there. Atoms
@@ -40,8 +40,8 @@ z = crystal["positions"][:, 2]
 bottom, middle = z < 1.0, (z > 1.0) & (z < 5.0)
 
 rng = np.random.default_rng(1)
-vapour = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # eV, mean 2 kT
-arrivals = Deposit("Cu", every=300, energy=vapour, seed=1, name="film")
+vapor = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # eV, mean 2 kT
+arrivals = Deposit("Cu", every=300, energy=vapor, seed=1, name="film")
 layers = [Hold(bottom), Langevin(middle, 300.0, seed=1)]
 
 with MolecularDynamics(crystal, copper, timestep=0.002) as md:
@@ -119,14 +119,14 @@ draws one. The usual distributions take a line or two each:
 
 ```python
 u = rng.random(10_000)
-vapour = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # evaporated at 1400 K
+vapor = rng.gamma(2.0, units.BOLTZMANN * 1400.0, 10_000)  # evaporated at 1400 K
 binding = 3.5  # eV
 sputtered = binding * np.sqrt(u) / (1.0 - np.sqrt(u))  # Thompson's distribution
 sputtered = sputtered[sputtered < 100.0]  # none has more than the ion gave
 cosine = np.degrees(np.arcsin(np.sqrt(rng.random(10_000))))  # from a flat source
 ```
 
-- **Evaporated atoms.** The mean energy of the atoms that leave a vapour is 2 kT instead of
+- **Evaporated atoms.** The mean energy of the atoms that leave a vapor is 2 kT instead of
   3/2 kT, because fast atoms leave more often.
 - **Sputtered atoms.** They follow the distribution of [Thompson
   (1968)](../reference/references.md#thompson1968), which is proportional to E / (E +
@@ -205,7 +205,7 @@ from mdapy.simulation.controls import SwapAtoms
 
 potential = EAM("ZrCuAl.lammps.eam")
 arrivals = Deposit(
-    {"Zr": 0.47, "Cu": 0.46, "Al": 0.07}, every=500, energy=vapour, seed=1, name="film"
+    {"Zr": 0.47, "Cu": 0.46, "Al": 0.07}, every=500, energy=vapor, seed=1, name="film"
 )
 swaps = SwapAtoms(every=100, swaps=2000, temperature=500.0, max_distance=3.6,
                   mask=~bottom, seed=1)  # fmt: skip

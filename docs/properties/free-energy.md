@@ -124,7 +124,7 @@ run in LAMMPS. It needs the package `EXTRA-FIX` for solids and `EXTRA-PAIR` for 
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the atoms, with an `element` column, in a box that is periodic in every direction. For a solid they are at their places in the crystal, so relax them first. For a liquid they can be anywhere, because the system is melted first |
+| `system` | `System` | | | the atoms, with an `element` column, in a box that is periodic in every direction. For a solid they are at their places in the crystal, so relax them first. For a liquid they can be anywhere, because the system is melted first. In MDAPY the masses are those of the `mass` column if there is one, and otherwise the standard ones of the elements. LAMMPS takes the standard ones, and a run with other masses in the column is refused |
 | `potential` | `Calculator` | | | any calculator of energies, forces and virials, on the processor or the GPU. A liquid in LAMMPS needs a single pair style, not a hybrid |
 | `temperatures` | float64 or (T,) float64 | | K | the free energy is computed at the first temperature and followed from there to the others. They must go up or down in order |
 | `phase` | str | `"solid"` | | `"solid"` or `"liquid"` |
@@ -197,7 +197,7 @@ energy per atom of the $N$ atoms at temperature $T$ is
 $$
 F = F_\mathrm{springs} + F_\mathrm{cm} + \frac{1}{2N}
 \left[ \int_0^1 (U - U_\mathrm{springs})\, d\lambda
-- \int_1^0 (U - U_\mathrm{springs})\, d\lambda \right],
+- \int_1^0 (U - U_\mathrm{springs})\, d\lambda \right].
 $$
 
 Here $U$ is the potential energy of the crystal and $U_\mathrm{springs}$ that of the

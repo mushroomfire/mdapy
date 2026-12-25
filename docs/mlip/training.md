@@ -19,7 +19,7 @@ The training follows the recipe of [mirap](https://github.com/mushroomfire/mirap
 its input files. [A few things that mirap can do](#what-is-not-there-yet) are still missing
 here. The times of two large trainings are in [Performance](../performance/mirap-training.md).
 
-The example trains a small model of aluminium. To keep it quick, an EAM potential computes
+The example trains a small model of aluminum. To keep it quick, an EAM potential computes
 the energies, forces and virials that would normally come from DFT:
 
 ```python

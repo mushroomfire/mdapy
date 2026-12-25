@@ -120,8 +120,8 @@ more. For the copper above, runs from guesses of 1000, 1327 and 1700 K gave:
 | 16000 | 500 | 1325, 1323, 1325 |
 
 The [free energies](free-energy.md) of 16384 atoms cross at 1326 K. The `error` of a result
-is the statistical error of a single run, and it is smaller than the scatter in this table.
-To learn how accurate a melting point is, repeat the calculation with another `seed`.
+is the statistical error of a single run, and it can be smaller than the scatter in this
+table. To learn how accurate a melting point is, repeat the calculation with another `seed`.
 
 ## Results
 

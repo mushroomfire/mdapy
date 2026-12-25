@@ -147,7 +147,7 @@ with plot.style():
 - `reference` 不是体系的序列，或者含有其他元素；
 - `volume` 太小，连续 200 个晶胞都无法让原子保持足够的距离。
 
-`reference` 中有构型缺少 `element` 列时，它抛出 `MissingProperty`。`count` 不是大于等于 0 的整数，或者结构不是由 `generate_structures` 生成的，`extend` 抛出 `InvalidParameter`。
+`reference` 中有构型缺少 `element` 列时，`generate_structures` 抛出 `MissingProperty`。`count` 不是大于等于 0 的整数，或者结构不是由 `generate_structures` 生成的，`extend` 抛出 `InvalidParameter`。
 
 !!! quote "请引用"
     [Subramanyam and Perez (2025)](../reference/references.md#subramanyam2025) 和 [Bochkarev et al. (2026)](../reference/references.md#bochkarev2026)，他们提出了提高描述符高斯分布的熵这一方法。
@@ -157,4 +157,4 @@ with plot.style():
 - [描述符空间的覆盖度](coverage.md)用 QUESTS 的描述符计算熵和信息增益，可以用来比较数据集。
 - [由 VASP 得到训练集](vasp.md)和 [DFT 计算器](../dft/dft.md)计算这些结构的标签。
 
-<!-- translated from d894b6eb051a -->
+<!-- translated from 582fe724ca3b -->

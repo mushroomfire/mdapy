@@ -124,4 +124,4 @@ flowchart LR
 
 **其他程序**也能为 MDAPY 训练模型。[NEP 计算器](../simulation/potentials/nep.md)可以读取 [torchnep](https://github.com/mushroomfire/torchnep) 和 [GPUMD](https://gpumd.org) 的程序 `nep` 训练的模型。许多其他模型可以通过各自的 [ASE 计算器](../simulation/potentials/ase-calculators.md)使用。
 
-<!-- translated from 18e57c8335be -->
+<!-- translated from 4872fe97b920 -->

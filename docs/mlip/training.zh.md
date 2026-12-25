@@ -226,4 +226,4 @@ mirap export model.pt --training model.npz
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 1fd2cf4883d3 -->
+<!-- translated from 0a591884481e -->

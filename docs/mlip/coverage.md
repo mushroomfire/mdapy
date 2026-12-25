@@ -62,7 +62,7 @@ with plot.style():
 
 ![Entropy of three training sets and information gain of new structures](images/coverage.png)
 
-*Three training sets of aluminium, each of 40 frames with 72 to 128 atoms. Left: entropy of
+*Three training sets of aluminum, each of 40 frames with 72 to 128 atoms. Left: entropy of
 the first frames of each set. With fcc shaken by 0.05 Å it levels off near 1.4 nats, because
 each new frame repeats the environments of the others. With fcc shaken by 0.2 Å it reaches
 about 4.7, and with bcc and hcp added 5.3. Right: information gain of the atoms of new

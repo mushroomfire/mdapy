@@ -263,12 +263,15 @@ cells](../dft/charged-cells.md#forces-and-stress).
 
 ## For a training set
 
-Train a potential on the energies as they were computed. The correction depends mainly on
-the cell and the charge, and the forces need none. To compare formation energies later, keep
-the parts of the correction with each frame: `point_charge`, which is the same for all
-frames with one charge in one cell, `alignment` with its `scatter`, and the valence band
-maximum of the perfect crystal in the same cell. They are plain numbers, so `System.info` or
-the comment line of a file can hold them.
+Train a potential on the energies as they were computed. The computed forces are the
+derivatives of these energies, not of the corrected ones. The two parts of the correction
+behave differently. `point_charge` is the same for all frames with one charge in one cell.
+`alignment` depends on the defect and its charge, −0.52 eV for the V⁺ above and +0.26 eV for
+V⁻, and it changes a little when the atoms move.
+
+To compare formation energies later, keep `point_charge`, `alignment` and its `scatter` with
+each frame, and the valence band maximum of the perfect crystal in the same cell. They are
+plain numbers, so `System.info` or the comment line of a file can hold them.
 
 ## Errors
 

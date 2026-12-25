@@ -21,7 +21,7 @@ from mdapy.io import write
 from mdapy.mlip import QUESTS, generate_structures, information_gain, perturb
 from mdapy.visualization import plot
 
-# aluminium, 16.6 Å³ per atom in its crystal, from half to twice that:
+# aluminum, 16.6 Å³ per atom in its crystal, from half to twice that:
 # 300 structures here, 1000 by default
 result = generate_structures("Al", 300, volume=(8.3, 33.2), seed=0)
 write("generated.xyz", result.structures)
@@ -69,7 +69,7 @@ with plot.style():
 
 *Left: entropy of the set as each structure joins it. It grows by about one and a half nats
 each time the set doubles. Right: median [information gain](coverage.md) of the atoms of
-shaken fcc, bcc and compressed fcc aluminium, measured against each set. The lower it is,
+shaken fcc, bcc and compressed fcc aluminum, measured against each set. The lower it is,
 the better the set covers these crystals.*
 
 The sets contain cells of 2 to 32 atoms, and a fifth of the random cells are slabs or
@@ -84,7 +84,7 @@ The entropy rises fast with the first structures. Later it grows by about the sa
 each time the set doubles, or a little less. Each structure therefore adds less than the one
 before, but in practice the entropy shows no clear point at which to stop.
 `generate_structures` therefore stops after `count` structures. The default is 1000 for each
-element, which is about 7000 atoms for aluminium. Take this as a start, and use the
+element, which is about 7000 atoms for aluminum. Take this as a start, and use the
 following to decide whether you need more or fewer:
 
 - **The entropy** in the result, plotted against the number of atoms on a logarithmic scale,
@@ -157,7 +157,7 @@ they are placed on a grid and shifted a little at random.
 **Slabs and clusters.** For a slab, the box is first stretched along its third edge and
 narrowed along the others at the same volume, until it is at least as thick as the reach of
 the descriptor. The atoms of its surfaces then have others beneath them. This reach is 2.4
-times twice the largest covalent radius, which is 5.8 Å for aluminium. After the atoms are
+times twice the largest covalent radius, which is 5.8 Å for aluminum. After the atoms are
 placed, the box is widened to add the vacuum. The gap between the atoms and their periodic
 images grows by 10 Å, or by the reach of the descriptor if that is longer. The atoms stay
 within the box in which they were placed.
@@ -166,8 +166,8 @@ within the box in which they were placed.
 
 - Two moves in ten strain the box and the atoms in it. The strain is symmetric, and its
   components are random with a standard deviation of 0.03. The volume per atom must stay
-  within `volume`, no face of the box may become narrower than a quarter of its longest
-  edge, and a slab must stay as thick as the reach. The vacuum keeps its width.
+  within `volume`, no two opposite faces of the box may come closer than a quarter of its
+  longest edge, and a slab must stay as thick as the reach. The vacuum keeps its width.
 - With several elements, one move in ten swaps the elements of two atoms.
 - All other moves displace one atom by a Gaussian with a standard deviation of 0.3 times the
   mean covalent radius of the elements, along x, y and z. In a slab or a cluster, the atom
@@ -211,9 +211,9 @@ This makes 24 values with one element, and 24 + 2 per element with several.
 - `reference` is not a sequence of systems, or contains other elements;
 - `volume` is so small that the atoms cannot be placed apart in 200 cells in a row.
 
-It raises `MissingProperty` when a frame of `reference` has no `element` column. `extend`
-raises `InvalidParameter` when its `count` is not an integer of 0 or more, or when the
-structures do not come from `generate_structures`.
+`generate_structures` raises `MissingProperty` when a frame of `reference` has no `element`
+column. `extend` raises `InvalidParameter` when its `count` is not an integer of 0 or more,
+or when the structures do not come from `generate_structures`.
 
 !!! quote "Please cite"
     [Subramanyam and Perez (2025)](../reference/references.md#subramanyam2025) and

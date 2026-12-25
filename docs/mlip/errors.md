@@ -61,7 +61,7 @@ with plot.style():
 ![Forces of a MIRAP model against labels of an EAM](images/errors.png)
 
 *Left: each force component of all atoms in the thirty frames, predicted by MIRAP and as
-labelled by the EAM. Right: root mean square force error of each frame against the size of
+labeled by the EAM. Right: root mean square force error of each frame against the size of
 the displacements. The errors are large because this model learned from DFT and not from the
 EAM, and they grow with the displacements, above all where two atoms come very close.
 `worst` picks the frames with the largest errors, here mostly those at the right end.*

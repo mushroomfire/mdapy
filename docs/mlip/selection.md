@@ -1,7 +1,7 @@
 # Choosing frames by farthest point sampling
 
 Molecular dynamics quickly gives thousands of frames, but most of them look alike, and
-labelling each one with DFT is expensive. It pays to label those that differ most from the
+labeling each one with DFT is expensive. It pays to label those that differ most from the
 frames you already have. Three functions help you to find them:
 
 - `structure_descriptors` describes each frame by one vector, the mean of the descriptors of
@@ -50,7 +50,7 @@ with plot.style():
 ![Frames chosen by farthest point sampling](images/selection.png)
 
 *Map of silicon frames, described by the universal MIRAP model of size S. The training set
-(blue) consists of slightly perturbed diamond crystals. The 200 candidates (grey) form four
+(blue) consists of slightly perturbed diamond crystals. The 200 candidates (gray) form four
 groups, whose atoms are displaced by 0.05 to 0.4 Å, from top to bottom. The strains of the
 first group spread it sideways. Of the 50 chosen frames, 40 come from the group with the
 largest displacements, which is farthest from the training set, and 5, 1 and 4 from the

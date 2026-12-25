@@ -163,7 +163,7 @@ in eV per defect, those of surfaces in J/m² and those of faults in mJ/m².
 
 If the DFT is not converged, a good potential fails because of the errors of the DFT. The
 elastic constants of a metal need the densest k-point mesh of all checks. The table shows
-them for fcc aluminium in GPa, computed with PBE, a cutoff of 400 eV and Marzari-Vanderbilt
+them for fcc aluminum in GPa, computed with PBE, a cutoff of 400 eV and Marzari-Vanderbilt
 smearing:
 
 | `sigma` (eV) | `kspacing` (1/Å) | Mesh of the cubic cell | C11 | C12 | C44 |
@@ -391,7 +391,7 @@ A `Check` can do more:
 ## Known numbers and test frames
 
 If you know a number, for example from an experiment, give it in `values`. It takes the
-place of the reference, which then does not compute this number. You can also pass labelled
+place of the reference, which then does not compute this number. You can also pass labeled
 frames that the potential was never trained on as `test`. The table then contains their root
 mean square errors, for all frames together and for each `config_type`:
 
@@ -441,7 +441,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
   and `label` that for the reference. Both need a line `{command}`, as for [active
   learning](active-learning.md#on-a-cluster). A script for training is not needed.
 - **Number of jobs.** `tasks` is the number of jobs that share the work. The work is divided
-  into single checks, each for one crystal at one state, and single labelled frames.
+  into single checks, each for one crystal at one state, and single labeled frames.
 - **Functions instead of calculators.** Give the potentials and the reference as functions,
   as here. The script on the login node has no GPU and does not call them.
 - **Stopping.** If you stop the script and start it again, it finds its jobs and continues.
@@ -461,7 +461,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 | `reference` | Calculator, callable or str | None | The reference: a calculator, a function without arguments that makes it, or `"stored"`. |
 | `label` | Calculator or callable | None | The calculator that made the labels of `test`, if it is not `reference`. It also computes the frames of the check `frames`. |
 | `values` | dict | None | Known numbers, `{crystal: {check: {quantity: number}}}`. |
-| `test` | path or System list | None | Labelled frames that were never used for training. |
+| `test` | path or System list | None | Labeled frames that were never used for training. |
 | `states` | sequence of tuple | () | Temperatures in K and pressures in GPa, such as `(300, 0)` or `(1000, 0, "liquid")`. |
 | `checks` | sequence of Check | `METALS` | The checks, for example `SEMICONDUCTORS` or `ALLOYS`. If two have the same name, the later one is used. |
 | `tolerances` | dict | None | Your own tolerances, `{check: number}` or `{check: {quantity: number}}`. |
@@ -474,7 +474,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 
 The potentials and the reference relax with the same limits. The default of 0.01 eV/Å is a
 common limit for relaxations with DFT. A limit a hundred times smaller changes the numbers
-of an EAM potential of aluminium by less than a tenth of their tolerances.
+of an EAM potential of aluminum by less than a tenth of their tolerances.
 
 ## Results
 

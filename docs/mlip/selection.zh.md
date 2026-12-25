@@ -95,4 +95,4 @@ $$
 
 主成分是 $M$ 个点的协方差矩阵 $\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}$ 的本征矢量，其中 $\bar{\mathbf x}$ 是这些点的平均值。它们按本征值从大到小排列，本征值就是沿该主成分的方差。
 
-<!-- translated from 4b05198517c9 -->
+<!-- translated from ab5862a2be62 -->

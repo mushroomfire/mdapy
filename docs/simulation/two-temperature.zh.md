@@ -265,4 +265,4 @@ MDAPY 逐个格子判断区域的范围。如果一个格子中的耦合原子�
 - [Duffy and Rutherford (2007)](../reference/references.md#duffy2007)，辐照损伤级联碰撞中的双温模型
 - [Ivanov and Zhigilei (2003)](../reference/references.md#ivanov2003)，激光加热金属的双温模型
 
-<!-- translated from 33d4fb2c595a -->
+<!-- translated from 7d8338699bec -->

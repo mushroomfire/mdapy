@@ -3547,6 +3547,8 @@
 <li>Faster: phonons and Hessian labels by perturbation theory with ultrasoft pseudopotentials and
   PAW datasets take the symmetry of the crystal, as those with norm-conserving ones do, and on
   large meshes more displacements are solved together.</li>
+<li><code>mdapy.mlip.predict</code> and <code>committee</code> compute <a href="../../mlip/errors/">many frames at once</a> with a
+  MIRAP model on the GPU, no longer frame by frame.</li>
 <li>Messages: <code>minimize</code> warns when it reaches <code>max_steps</code> before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   <code>md.velocities</code>; <code>with_columns</code> warns of a result without values per atom; <code>System</code> of a
@@ -3561,6 +3563,11 @@
   every step with a barostat or a <code>Deform</code>. At constant pressure on two and four V100 (PCIe) a
   step of <code>MIRAP</code> of mirap's size XL takes 100 and 54 ms in place of 124 and 66 ms for 256,000
   atoms, and one of <code>EAM</code> 9.4 and 5.8 ms in place of 29.6 and 18.2 ms for 2,048,000 atoms.</li>
+<li>Faster: molecular dynamics on the processor with a <a href="../../simulation/potentials/mirap/">MIRAP</a>
+  of one message layer, such as the XL models, on one process or several. A step takes about a
+  quarter less time, since the virial no longer goes through those of the atoms. <code>compute</code>
+  returns <code>atomic_virials</code> of a model with message layers on the processor only when they are
+  asked for.</li>
 <li>Fixed: <strong>the sign of the dislocation of <code>insert_dislocation</code> for three of the six choices of
   axes.</strong> With (<code>line</code>, <code>normal</code>) = (x, y), (y, z) or (z, x) the Burgers vector along +<code>line</code>
   was the opposite of <code>burgers</code>. It is now <code>burgers</code> for every choice, as documented. The

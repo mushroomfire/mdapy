@@ -2040,7 +2040,7 @@
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># torchnep：predict_dataset("nep.txt", "data/all.xyz", "predicted")</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">other</span> <span class="o">=</span> <span class="n">read_gpumd</span><span class="p">(</span><span class="s2">"predicted"</span><span class="p">,</span> <span class="n">xyz</span><span class="o">=</span><span class="s2">"data/all.xyz"</span><span class="p">)</span>
 </code></pre></div>
-<p>在 <code>predict</code> 和 <code>committee</code> 中，NEP 模型同时计算多个构型，<a href="../../structures/parallelism/"><code>set_num_threads</code></a> 的每个线程处理一个构型，每个构型的结果与单独计算时相同；其他模型则逐个构型计算。</p>
+<p>在 <code>predict</code> 和 <code>committee</code> 中，NEP 模型同时计算多个构型，<a href="../../structures/parallelism/"><code>set_num_threads</code></a> 的每个线程处理一个构型，每个构型的结果与单独计算时相同。使用 <code>device="cuda"</code> 的 MIRAP 模型在 GPU 上一次计算许多构型，精度与计算器相同，数值与 <code>compute</code> 的结果在舍入误差内一致。其他模型逐个构型计算；在 CPU 上的 MIRAP、磁性模型、MIRAP-X 以及超过 512 个原子的构型也是如此。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2117,7 +2117,7 @@
 <li><a href="../checks/">检查构型</a>：训练前看起来有问题的构型。</li>
 <li><a href="../selection/">挑选构型</a>。</li>
 </ul>
-<!-- translated from be1348d9e727 -->
+<!-- translated from 549fd318be12 -->
 
 
 

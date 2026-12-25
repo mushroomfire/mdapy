@@ -2544,7 +2544,7 @@
 <h2 id="the-model-of-a-system">体系的模型<a class="headerlink" href="#the-model-of-a-system" title="Permanent link">&para;</a></h2>
 <p>体系从多元素模型中取出自身元素的模型，与 mirap 的 LAMMPS <code>pair_style mirap/kk</code> 做法相同：去掉其他元素的表，这只改变耗时和内存，不改变任何结果。带成分专家的模型按体系中各元素的比例混合专家，与 mirap 训练时一致：同样的原子放在另一种成分的盒子中，能量会不同。<code>MIRAP</code> 在第一个体系到来时构建模型，只有当体系的元素或成分改变时才重新构建；一次分子动力学运行从头到尾使用同一模型。在<a href="../../processes/">多个进程</a>上（每个进程一块 GPU 或用 CPU），每个进程用全部原子的模型（专家按整个盒子的成分混合）计算自己区块中的原子和周围的幽灵原子，结果与单进程运行一致到力的舍入误差。幽灵原子取到“截断半径与各消息层截断半径之和”的两倍以内，在 GPU 上（<a href="#mirap-x">MIRAP-X</a> 除外）只取一个截断半径：沿被切分的每个矢量方向，盒子厚度必须大于该距离加 skin。</p>
 <p>能量和力与 mirap 双精度结果一致到舍入误差。在 GPU 混合精度下，原子能量与双精度相差在 1e-5 eV 以内，力在 1e-4 eV/Å 以内。两种精度下，对同样原子的每次运行都给出逐位相同的结果。</p>
-<p>原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 <a href="../../../properties/green-kubo/">Green–Kubo</a> 和 <a href="../../../properties/hnemd/">HNEMD</a> 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。</p>
+<p>原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 <a href="../../../properties/green-kubo/">Green–Kubo</a> 和 <a href="../../../properties/hnemd/">HNEMD</a> 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。在处理器上，带消息层的模型只在请求 <code>atomic_virials</code> 时才给出原子维里：有一个消息层时，它们比只计算总维里更耗时。</p>
 <h2 id="monte-carlo-of-swaps">原子交换蒙特卡洛<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h2>
 <p>没有消息层的模型（mirap 的 S、M 和 L 大小）还能驱动<a href="../../swap-monte-carlo/#with-a-mirap-potential">原子交换蒙特卡洛</a>：不同元素的原子交换位置，直到合金的排布达到平衡分布。</p>
 <h2 id="magnetic-models">磁性模型<a class="headerlink" href="#magnetic-models" title="Permanent link">&para;</a></h2>
@@ -2613,7 +2613,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#wu2026mirap">Wu et al. (2026)</a>，以及所用模型的论文。</p>
 </div>
-<!-- translated from 1cffbb7c99c5 -->
+<!-- translated from cc7b90d2f96a -->
 
 
 

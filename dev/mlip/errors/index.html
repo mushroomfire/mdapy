@@ -2053,7 +2053,11 @@ ran in, or of the predictions of torchnep, whose frames may lie elsewhere:</p>
 </code></pre></div>
 <p>A NEP model computes many frames at a time, a frame on each of the threads
 of <a href="../../structures/parallelism/"><code>set_num_threads</code></a>, each as it would
-be alone, in <code>predict</code> and <code>committee</code>; other models frame by frame.</p>
+be alone, in <code>predict</code> and <code>committee</code>. A MIRAP model with <code>device="cuda"</code>
+computes many frames at once on the GPU, in the precision of the calculator, and
+the numbers agree with those of <code>compute</code> within its rounding. Other models go
+frame by frame, and so do MIRAP on the processor, magnetic models, MIRAP-X, and
+frames of more than 512 atoms.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

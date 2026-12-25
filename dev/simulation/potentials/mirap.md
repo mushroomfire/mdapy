@@ -67,7 +67,9 @@ every run of the same atoms.
 The virials of the atoms sum to the virial. With at most one message layer they are
 mirap's and give the heat flux, so that [Green–Kubo](../../properties/green-kubo.md)
 and [HNEMD](../../properties/hnemd.md) take the model; with more message layers they
-do not, and those two refuse it.
+do not, and those two refuse it. On the processor, a model with message layers gives the
+virials of the atoms only when `atomic_virials` is asked for: with one layer they take more
+time than the virial alone.
 
 ## Monte Carlo of swaps
 

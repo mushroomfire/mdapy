@@ -2570,7 +2570,9 @@ every run of the same atoms.</p>
 <p>The virials of the atoms sum to the virial. With at most one message layer they are
 mirap's and give the heat flux, so that <a href="../../../properties/green-kubo/">Green–Kubo</a>
 and <a href="../../../properties/hnemd/">HNEMD</a> take the model; with more message layers they
-do not, and those two refuse it.</p>
+do not, and those two refuse it. On the processor, a model with message layers gives the
+virials of the atoms only when <code>atomic_virials</code> is asked for: with one layer they take more
+time than the virial alone.</p>
 <h2 id="monte-carlo-of-swaps">Monte Carlo of swaps<a class="headerlink" href="#monte-carlo-of-swaps" title="Permanent link">&para;</a></h2>
 <p>The models without message layers, mirap's sizes S, M and L, also drive the
 <a href="../../swap-monte-carlo/#with-a-mirap-potential">Monte Carlo of swaps</a>:

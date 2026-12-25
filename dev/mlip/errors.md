@@ -83,7 +83,11 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 
 A NEP model computes many frames at a time, a frame on each of the threads
 of [`set_num_threads`](../structures/parallelism.md), each as it would
-be alone, in `predict` and `committee`; other models frame by frame.
+be alone, in `predict` and `committee`. A MIRAP model with `device="cuda"`
+computes many frames at once on the GPU, in the precision of the calculator, and
+the numbers agree with those of `compute` within its rounding. Other models go
+frame by frame, and so do MIRAP on the processor, magnetic models, MIRAP-X, and
+frames of more than 512 atoms.
 
 ## Parameters
 

@@ -1,12 +1,17 @@
 # Surface mesh
 
-`SurfaceMesh` finds the surface of the solid the atoms make: the outside of
-a particle, the two faces of a slab, the walls of the voids and pores in a
-crystal. The surface is a mesh of triangles through the outer atoms, found
-by the alpha-shape method: the space a probe sphere cannot enter is solid.
-With `regions=True` the solid and the empty space are also split into
-connected regions, among them the voids, with the volume and the area of
-each.
+Atoms are points, but many questions are about the solid that they form: the area of a
+particle, the volume of a void, the porosity of a foam. A surface mesh answers them. It is
+a mesh of triangles through the outermost atoms, which separates the solid from the empty
+space, such as the outside of a particle, the vacuum over a slab, or the voids and pores
+in a crystal.
+
+In MDAPY it is the class `SurfaceMesh`, which uses the alpha-shape method: space that a
+probe sphere cannot enter belongs to the solid. With `regions=True` it also splits the
+solid and the empty space into connected regions, finds the voids among them, and computes
+the volume and the area of each.
+
+The example cuts three voids into a copper crystal and measures them:
 
 ```python
 import numpy as np
@@ -37,8 +42,8 @@ result.mesh  # TriangleMesh(166 vertices, 320 triangles, periodic)
 system = system.with_columns(result)  # surface: the 166 atoms on it
 ```
 
-A particle in a box that is not periodic is surrounded by the exterior, an
-empty region without end:
+In a box that is not periodic, a particle is surrounded by the exterior, an empty region
+without an end:
 
 ```python
 from mdapy import Box
@@ -54,8 +59,8 @@ outside.regions.volume  # Å³, [inf, 12062]
 outside.area  # Å², 2570, through the centers of the outer atoms
 ```
 
-The voids, each in its own color, the particle as it is and smoothed, drawn
-by the [renderer](visualization/rendering.md):
+The [renderer](visualization/rendering.md) draws the voids, each in its own color, and the
+particle with its surface before and after smoothing:
 
 ```python
 from mdapy.visualization import render, write_png
@@ -82,80 +87,81 @@ write_png("images/surface-mesh.png", np.hstack(pictures))
 
 ![Voids in copper and the surface of a particle](images/surface-mesh.png)
 
-*Left: the three voids; the one around a corner of the box is cut by its
-faces and seen in all eight corners. Middle: the surface of a copper
-particle through the centers of its outer atoms, drawn small. Right: the
-same surface after 8 smoothing steps.*
+*Left: the three voids. The one around a corner of the box is cut by the faces of the box
+and appears in all eight corners. Middle: the surface of a copper particle, which passes
+through the centers of its outer atoms; the atoms are drawn small. Right: the same surface
+after 8 smoothing steps.*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `radius` | float64 | 4 | Å | radius of the probe sphere; larger than the distance between neighbors and smaller than the voids looked for |
-| `smoothing` | int32 | 8 | | the number of smoothing steps of the mesh, which round its shape and leave the volumes as they are |
+| `radius` | float64 | 4 | Å | the radius of the probe sphere; it must be larger than the distance between neighbors and smaller than the voids that you want to find |
+| `smoothing` | int32 | 8 | | the number of smoothing steps, which round the mesh and do not change the volumes |
 | `regions` | bool | `False` | | also split the solid and the empty space into regions, and find the voids |
 | `surface` | bool | `False` | | also mark the atoms on the surface |
 
-`compute(system, *, progress=None, cancel=None)` takes the `progress` and
-`cancel` of [every analysis](index.md#parameters), but no neighbor list.
-No two atoms may be at the same position. Out of a box that is not periodic
-is empty space.
+`compute(system, *, progress=None, cancel=None)` takes `progress` and `cancel` as [every
+analysis](index.md#parameters) does, but no neighbor list. No two atoms may be at the same
+position. Along a direction that is not periodic, the space outside the box is empty.
 
-A smaller probe fits into smaller gaps: a probe smaller than the distance
-between neighbors sees the gaps between the atoms of a crystal as empty,
-one as large as a void fills it. The volumes and the areas of the regions
-do not depend on the smoothing; the area of the mesh does.
+**The radius of the probe.** A small probe fits into small gaps. If it is smaller than the
+distance between neighbors, the gaps between the atoms of a perfect crystal count as
+empty. If it is as large as a void, the void is filled.
+
+**Smoothing.** The volumes and areas of the regions do not depend on the smoothing. The
+area of the mesh does.
 
 ## Results
 
-A `SurfaceMeshResult`:
+`compute` returns a `SurfaceMeshResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `mesh` | `TriangleMesh` | the surface, its normals pointing out of the solid |
-| `atoms` | (V,) int64 | the atom at each vertex of the mesh |
+| `mesh` | `TriangleMesh` | the surface, with normals that point out of the solid |
+| `atoms` | (V,) int64 | the index of the atom at each vertex of the mesh |
 | `area` | float64 | the area of the surface in Å² |
 | `solid_volume` | float64 | the volume of the solid in Å³ |
 | `regions` | `SurfaceRegions` or `None` | the regions, with `regions=True` |
-| `surface` | (N,) bool or `None` | whether each atom lies on the surface, with `surface=True`; its column `surface` |
+| `surface` | (N,) bool or `None` | whether each atom is on the surface, with `surface=True`; written to the column `surface` |
 
-A `SurfaceRegions`:
+`SurfaceRegions` describes the R regions:
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `solid` | (R,) bool | whether each region is solid |
-| `volume` | (R,) float64 | the volume of each region in Å³; infinite for the exterior |
+| `volume` | (R,) float64 | the volume of each region in Å³, infinite for the exterior |
 | `area` | (R,) float64 | the area of the surface around each region in Å² |
-| `exterior` | (R,) bool | whether the region is the empty space around the atoms, out of a box that is not periodic; the first region when there is one |
-| `periodic` | (R,) bool | whether the region runs across a periodic boundary into its own image, without end, as the vacuum over a slab |
-| `faces` | (F, 2) int64 | the solid and the empty region on the two sides of each triangle of the mesh |
-| `voids` | (K,) int64 | the empty regions that are neither exterior nor periodic: closed by the solid on every side |
+| `exterior` | (R,) bool | whether the region is the empty space around the atoms, which continues outside a box that is not periodic; when there is one, it is the first region |
+| `periodic` | (R,) bool | whether the region connects to its own image across a periodic boundary and so has no end, such as the vacuum over a slab |
+| `faces` | (F, 2) int64 | the solid region and the empty region on the two sides of each triangle of the mesh |
+| `voids` | (K,) int64 | the indices of the empty regions that are neither exterior nor periodic, so that the solid closes them on every side |
 
-In a periodic box the volumes of the regions add up to that of the box.
-OVITO also calls the vacuum over a slab a void; here it is `periodic` and
-not among the `voids`.
+In a periodic box the volumes of the regions add up to the volume of the box. The vacuum
+over a slab, which OVITO also calls a void, is `periodic` here and is not among the
+`voids`.
 
 ### Triangle meshes
 
-A `TriangleMesh`, also `mdapy.analysis.TriangleMesh`, holds any mesh of triangles,
-across periodic boundaries too:
+`mdapy.analysis.TriangleMesh` stores any mesh of triangles, also one that crosses periodic
+boundaries:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
 | `vertices` | (V, 3) float64 | the positions of the vertices in Å |
-| `faces` | (F, 3) int64 | the vertices of each triangle, counterclockwise seen from the side its normal points to |
+| `faces` | (F, 3) int64 | the three vertices of each triangle, counterclockwise when seen from the side to which the normal points |
 | `shifts` | (F, 3, 3) int8 or `None` | the periodic image of each corner: corner k of triangle f is at `vertices[faces[f, k]] + shifts[f, k] @ box.matrix` |
 | `box` | `Box` or `None` | the box of the periodic images |
-| `corners()` | (F, 3, 3) float64 | the corners of each triangle in Å, each triangle whole |
+| `corners()` | (F, 3, 3) float64 | the corners of each triangle in Å, with no triangle cut by the box |
 | `areas` | (F,) float64 | the area of each triangle in Å² |
-| `area` | float64 | their sum |
-| `normals` | (F, 3) float64 | the unit normal of each triangle, zero for one without area |
-| `pieces()` | (T, 3, 3) float64, (T,) int64 | the triangles cut at the periodic faces of the box and moved into it, and the triangle of each piece |
+| `area` | float64 | the total area in Å² |
+| `normals` | (F, 3) float64 | the unit normal of each triangle, zero for a triangle without area |
+| `pieces()` | (T, 3, 3) float64, (T,) int64 | the triangles cut at the periodic faces of the box and moved into it, and the index of the triangle to which each piece belongs |
 
-`TriangleMesh(vertices, faces, shifts=None, box=None)` makes one; like a
-`Box` it cannot be changed. `render(system, mesh=...)` draws it as its
-`pieces()`, with `mesh_color` one color or one per triangle and
-`mesh_alpha` its opacity.
+`TriangleMesh(vertices, faces, shifts=None, box=None)` creates a mesh, which cannot be
+changed afterwards, like a `Box`. `render(system, mesh=...)` draws the `pieces()` of a
+mesh. `mesh_color` is one color or one color per triangle, and `mesh_alpha` is the
+opacity.
 
 ```python
 mesh = result.mesh
@@ -166,38 +172,45 @@ pieces, triangle = mesh.pieces()  # in the box, for drawing elsewhere
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a `radius` that is not
-positive and a `smoothing` that is not an integer of at least 0; `compute`
-raises it for a periodic box so short that an atom meets its own periodic
-image across a cell of the tessellation (replicate the system first).
-`TriangleMesh` raises it for arrays of the wrong shape, vertices that are
-not finite, faces of vertices that do not exist, and shifts without a box.
+The constructor raises `InvalidParameter` when `radius` is not positive, or when
+`smoothing` is not an integer of at least 0. `compute` raises it when a periodic box is so
+short that an atom meets its own periodic image across a cell of the tessellation.
+Replicate the system first.
+
+`TriangleMesh` raises `InvalidParameter`
+
+- when an array has the wrong shape;
+- when a vertex is not finite;
+- when a face refers to a vertex that does not exist;
+- when `shifts` are given without a box.
 
 ## Definition
 
-The atoms, periodic images included, are divided into the tetrahedra of
-their Delaunay tessellation: no atom lies inside the sphere through the
-four corners of a tetrahedron. A tetrahedron is solid when the radius $R$
-of that sphere is smaller than the probe radius $r$,
+**The solid.** The Delaunay tessellation divides the space between the atoms, periodic
+images included, into tetrahedra. No atom is inside the sphere through the four corners of
+a tetrahedron. A tetrahedron is solid when the radius $R$ of this sphere is smaller than
+the radius $r$ of the probe,
 
 $$
 R < r ,
 $$
 
-the others and the space outside the tessellation empty: the alpha shape
-of the atoms. The surface is made of the faces between a solid and an empty
-tetrahedron, turned so that their normals point to the empty side; its
-vertices are the atoms on it, one for each sheet of the surface through the
-atom, as where two pores touch at an atom. The volume of the solid is that
-of its tetrahedra. Solid tetrahedra that share faces make a region, and so do
-empty ones; a region that meets itself in another periodic image runs
-without end. OVITO joins two empty regions also where their surfaces meet
-along an edge, so in a very porous solid it finds fewer and larger empty
-regions: in fcc with 30 % and 50 % of its atoms removed at random, 28 and 12
-where MDAPY finds 38 and 79. Pores that touch only along a line are apart
-here, as no probe passes between them.
+and the other tetrahedra, and the space outside the tessellation, are empty. The solid is
+the alpha shape of the atoms, and its volume is that of its tetrahedra.
 
-Smoothing moves every vertex $\mathbf x$ toward the mean of its $n$
+**The surface.** The surface consists of the faces between a solid and an empty
+tetrahedron, oriented so that their normals point to the empty side. Its vertices are the
+atoms on it. When several sheets of the surface pass through one atom, as where two pores
+touch at an atom, the mesh has one vertex for each sheet.
+
+**The regions.** Solid tetrahedra that share faces form a region, and so do empty ones. A
+region that meets its own periodic image has no end. Pores that touch only along a line
+are separate regions, because no probe passes between them. OVITO also joins two empty
+regions when their surfaces meet along an edge, so in a very porous solid it finds fewer
+and larger empty regions. In fcc with 30 % and 50 % of the atoms removed at random it
+finds 28 and 12, and MDAPY finds 38 and 79.
+
+**The smoothing.** Smoothing moves every vertex $\mathbf x$ toward the mean of its $n$
 neighbors along the edges of the mesh,
 
 $$
@@ -205,15 +218,15 @@ $$
 (\mathbf x_k - \mathbf x) ,
 $$
 
-once with $\lambda = 0.5$ and once with $\mu = 1/(0.1 - 1/\lambda) \approx
--0.53$ per step, which rounds the mesh without shrinking it (Taubin), with
-the factors OVITO takes.
+once with $\lambda = 0.5$ and once with $\mu = 1/(0.1 - 1/\lambda) \approx -0.53$ in place
+of $\lambda$ in each step. This is the method of Taubin, with the factors that OVITO uses.
+It rounds the mesh without shrinking it.
 
-The tessellation of a perfect crystal is not unique: four atoms of a square
-can be split into two triangles along either diagonal. The atoms are moved
-at random by up to $10^{-4}$ Å first, always the same way, which settles
-each such choice. The area and the volumes are those of either choice; the
-smoothed mesh can differ from OVITO's where OVITO chose otherwise.
+**Perfect crystals.** The tessellation of a perfect crystal is not unique. For example, a
+square of four atoms can be split into two triangles along either diagonal. MDAPY
+therefore first moves the atoms by random displacements of up to $10^{-4}$ Å, always the
+same ones, which decide every such case. The area and the volumes are the same for either
+choice. The smoothed mesh can differ from that of OVITO where OVITO decided otherwise.
 
 !!! quote "Please cite"
     [Edelsbrunner and Mücke (1994)](../reference/references.md#edelsbrunner1994)
@@ -222,7 +235,8 @@ smoothed mesh can differ from OVITO's where OVITO chose otherwise.
 
 ## See also
 
-- OVITO [Construct surface mesh](https://docs.ovito.org/reference/pipelines/modifiers/construct_surface_mesh.html),
+- OVITO has the same analysis as [Construct surface
+  mesh](https://docs.ovito.org/reference/pipelines/modifiers/construct_surface_mesh.html),
   with its alpha-shape method.
-- [Voronoi analysis](voronoi.md) for the empty space around single atoms,
-  and [cluster analysis](clusters.md) for groups of atoms.
+- [Voronoi analysis](voronoi.md) measures the empty space around single atoms.
+- [Cluster analysis](clusters.md) finds groups of atoms.

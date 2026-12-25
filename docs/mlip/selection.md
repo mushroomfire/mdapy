@@ -1,13 +1,16 @@
 # Choosing frames by farthest point sampling
 
-A training set grows best with frames unlike those it has.
-`structure_descriptors` gives each frame the mean of the descriptors of its
-atoms, of a [MIRAP](../simulation/potentials/mirap.md) or NEP model or [SOAP](soap.md) of any structures,
-`farthest_point_sampling` chooses the frames that cover the space of
-descriptors, and `principal_components` projects them onto a plane to look
-at.
+Molecular dynamics quickly gives thousands of frames, but most of them look alike, and
+labelling each one with DFT is expensive. It pays to label those that differ most from the
+frames you already have. Three functions help you to find them:
 
-<!-- skip-test -->
+- `structure_descriptors` describes each frame by one vector, the mean of the descriptors of
+  its atoms. They can come from a [MIRAP](../simulation/potentials/mirap.md) or NEP model,
+  or from [SOAP](soap.md) if you have no model.
+- `farthest_point_sampling` chooses frames far from the training set and from each other.
+- `principal_components` projects the vectors onto a plane, so that you can look at the
+  choice.
+
 ```python
 from mdapy.calculators import MIRAP
 from mdapy.io import read_trajectory, write
@@ -45,33 +48,35 @@ with plot.style():
 
 ![Frames chosen by farthest point sampling](images/selection.png)
 
-*Silicon with the universal MIRAP model of tier S: a training set of slightly perturbed
-diamond crystals (blue) and 200 candidates in four groups, their atoms
-displaced by 0.05 to 0.4 Å (grey, from the top down; the strains of the
-first group spread it sideways). Farthest point sampling takes 40 of the
-50 from the group displaced most, farthest from the training set and from
-one another, and 5, 1 and 4 from the others.*
+*Map of silicon frames, described by the universal MIRAP model of size S. The training set
+(blue) consists of slightly perturbed diamond crystals. The 200 candidates (grey) form four
+groups, whose atoms are displaced by 0.05 to 0.4 Å, from top to bottom. The strains of the
+first group spread it sideways. Of the 50 chosen frames, 40 come from the group with the
+largest displacements, which is farthest from the training set, and 5, 1 and 4 from the
+other groups.*
 
-The descriptors of a NEP model and SOAP are computed for many frames at a
-time, a frame on each of the threads of
-[`set_num_threads`](../structures/parallelism.md), each as it would be
-alone; those of other models frame by frame.
+With NEP and SOAP, `structure_descriptors` works on many frames at the same time, one on
+each [thread](../structures/parallelism.md). With other models it takes one frame after the
+other.
 
 ## Parameters
 
 | Function | Parameters |
 |---|---|
-| `structure_descriptors(frames, calculator)` | the frames, and anything with `descriptors(system)`, such as [MIRAP](../simulation/potentials/mirap.md), [NEP](../simulation/potentials/nep.md) or [SOAP](soap.md) |
-| `farthest_point_sampling(points, count, *, start=0, selected=None)` | (M, D) candidates, the number chosen, the first one chosen (`None`: the farthest from `selected`), and (K, D) points chosen before |
-| `principal_components(points, count=2)` | (M, D) points, two or more, and the number of components kept, at most D |
+| `structure_descriptors(frames, calculator)` | the frames, and an object with a method `descriptors(system)`, such as [MIRAP](../simulation/potentials/mirap.md), [NEP](../simulation/potentials/nep.md) or [SOAP](soap.md) |
+| `farthest_point_sampling(points, count, *, start=0, selected=None)` | `points`: the (M, D) candidates. `count`: how many to choose. `start`: the index of the first one to choose, or `None` for the one farthest from `selected`. `selected`: (K, D) points that you already have |
+| `principal_components(points, count=2)` | `points`: two or more (M, D) points. `count`: the number of components to keep, at most D |
 
-The points may be descriptors of frames or of atoms, or any other features.
+If you pass `selected`, also set `start=None`. Otherwise the first candidate is always
+chosen, even if it is close to a frame that you have.
+
+The points can be descriptors of frames or of atoms, or any other features.
 
 ## Results
 
-`structure_descriptors` returns an (F, D) array.
-`farthest_point_sampling` returns the int64 indices of the chosen points, in
-the order chosen. `principal_components` returns a `PrincipalComponents`:
+`structure_descriptors` returns an (F, D) array. `farthest_point_sampling` returns the int64
+indices of the chosen points, in the order in which they were chosen. `principal_components`
+returns a `PrincipalComponents`:
 
 | Attribute | Meaning |
 |---|---|
@@ -84,23 +89,29 @@ the order chosen. `principal_components` returns a `PrincipalComponents`:
 
 ## Errors
 
-`farthest_point_sampling` raises `InvalidParameter` for points that are not
-(M, D), a count outside 0 to M, a start outside the points, and
-`start=None` without `selected`. `principal_components` raises it for fewer
-than two points and a `count` outside 1 to D.
+`farthest_point_sampling` raises `InvalidParameter` when
+
+- `points` is not (M, D), or contains values that are not finite;
+- `count` is outside 0 to M, or `start` is not the index of a point;
+- `start=None` is given without `selected`.
+
+`principal_components` raises `InvalidParameter` when there are fewer than two points, a
+value is not finite, or `count` is outside 1 to D.
 
 ## Definition
 
-Farthest point sampling chooses, after the first, the point whose distance
-to the nearest point already chosen (or in `selected`) is largest:
+After the first point, farthest point sampling always chooses the point whose distance to
+the nearest point already chosen, or in `selected`, is largest:
 
 $$
 i_{k+1} = \arg\max_i \min_{j \in S_k} \lVert \mathbf{x}_i - \mathbf{x}_j \rVert ,
 $$
 
-where $\mathbf x_i$ are the points, the rows of the descriptors, $S_k$ the points
-chosen after $k$ steps (with `selected`) and $i_{k+1}$ the next one, so that the
-chosen points spread over the whole set. The principal components are the
-eigenvectors of the covariance of the $M$ points,
-$\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}$
-with $\bar{\mathbf x}$ their mean, by decreasing eigenvalue, the variance along each.
+where $\mathbf x_i$ are the points, $S_k$ the points chosen after $k$ steps together with
+`selected`, and $i_{k+1}$ the next one. The chosen points therefore spread over the whole
+set.
+
+The principal components are the eigenvectors of the covariance of the $M$ points,
+$\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}$,
+where $\bar{\mathbf x}$ is their mean. They are sorted by decreasing eigenvalue, which is
+the variance along the component.

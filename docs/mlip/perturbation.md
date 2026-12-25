@@ -1,8 +1,9 @@
 # Perturbed structures
 
-`perturb` makes copies of a system with its atoms displaced and its box
-strained at random: the first frames of a training set, to be computed by
-DFT, around a crystal or any other structure.
+A training set usually starts from structures close to the ones you care about. `perturb`
+makes copies of a crystal or any other structure, displaces the atoms of each copy at random
+and strains its box. You can then compute the energies and forces of the copies, normally
+with [DFT](../dft/dft.md).
 
 ```python
 from mdapy.build import build_crystal
@@ -17,7 +18,8 @@ write("perturbed.xyz", copies)
 small = perturb(crystal, 5, displacement=0.05, strain=0.0, style="const", seed=2)
 ```
 
-The lengths of the displacements of the three styles, without strain:
+`style` decides how long the displacements are. This script compares the three styles,
+without strain:
 
 ```python
 import numpy as np
@@ -38,31 +40,32 @@ with plot.style():
 
 ![Displacements of the three styles](images/perturbation.png)
 
-*`displacement=0.1`: Gaussian displacements of root mean square length
-0.1 Å, with a tail beyond it; uniform ones in a ball of radius 0.1 Å, most
-near its surface; and all exactly 0.1 Å long.*
+*Lengths of the displacements with `displacement=0.1`. The `normal` ones have a root mean
+square of 0.1 Å, and some are longer. The `uniform` ones fill a ball of radius 0.1 Å, and
+most end near its surface. The `const` ones are all exactly 0.1 Å long.*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the structure perturbed |
+| `system` | `System` | | | the structure to copy |
 | `count` | int32 | | | number of copies |
-| `displacement` | float64 | 0.05 | Å | size of the displacement of each atom |
+| `displacement` | float64 | 0.05 | Å | the size of the displacement of each atom, see `style` |
 | `strain` | float64 | 0.03 | | largest component of the strain of the box |
-| `style` | str | `"normal"` | | `"normal"`: Gaussian, `displacement` the root mean square length; `"uniform"`: uniform in a ball of radius `displacement`; `"const"`: exactly `displacement` long, in a random direction |
+| `style` | str | `"normal"` | | `"normal"`: Gaussian displacements with `displacement` as the root mean square of their lengths. `"uniform"`: uniform in a ball of radius `displacement`. `"const"`: exactly `displacement` long, in a random direction |
 | `seed` | int64 or `numpy.random.Generator` | `None` | | seed of the random numbers |
 
 ## Results
 
-A list of `count` systems. Each box is deformed by
-$\mathbf{F} = \mathbf{I} + (\mathbf{e} + \mathbf{e}^\mathsf{T})/2$, the
-components of $\mathbf{e}$ uniform in ±`strain`; the atoms move with the box
-and are then displaced. The copies keep every column and value of `info`
-except `forces`, `velocities`, `energy`, `virial` and `stress`, which belong
-to the system before the perturbation.
+`perturb` returns a list of `count` systems. Each box is deformed by
+$\mathbf{F} = \mathbf{I} + (\mathbf{e} + \mathbf{e}^\mathsf{T})/2$, where the components of
+$\mathbf{e}$ are drawn uniformly between −`strain` and +`strain`. The atoms first move with
+the box and are then displaced.
+
+The copies keep every column and every value of `info`, except `forces`, `velocities`,
+`energy`, `virial` and `stress`, which are no longer valid after the perturbation.
 
 ## Errors
 
-`perturb` raises `InvalidParameter` for a negative or non-integer count, a
-negative displacement or strain, and an unknown style.
+`perturb` raises `InvalidParameter` when `count` is negative or not an integer,
+`displacement` or `strain` is negative, or `style` is unknown.

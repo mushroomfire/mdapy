@@ -2,11 +2,22 @@
 # Training a model
 
 If you have structures with known energies and forces, usually from DFT, `train_mirap`
-turns them into a [MIRAP](../simulation/potentials/mirap.md) potential. You need one NVIDIA
-GPU, but not PyTorch. The training follows the recipe of
-[mirap](https://github.com/mushroomfire/mirap) and reads its input files; [a few things that
-mirap can do](#what-is-not-there-yet) are still missing here. If you do not know yet which
-structures to compute, [Active learning](active-learning.md) can choose them for you.
+turns them into a [MIRAP](../simulation/potentials/mirap.md) potential. You need one
+[GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch.
+
+You may not have to start from nothing:
+
+- **Is a ready-made model good enough?** The [universal MIRAP
+  models](../simulation/potentials/mirap.md) cover 89 elements. Test one on your material
+  first.
+- **Do you have only a few frames, or a model of a similar material?** [Continue the
+  training of that model](#starting-from-another-model) on your frames.
+- **Otherwise, train from scratch**, as in the example below. If you do not know yet which
+  structures to compute, [Active learning](active-learning.md) can choose them for you.
+
+The training follows the recipe of [mirap](https://github.com/mushroomfire/mirap) and reads
+its input files. [A few things that mirap can do](#what-is-not-there-yet) are still missing
+here. The times of two large trainings are in [Performance](../performance/mirap-training.md).
 
 The example trains a small model of aluminium. To keep it quick, an EAM potential computes
 the energies, forces and virials that would normally come from DFT:
@@ -262,7 +273,6 @@ neighbors need about 0.8 GB.
 yet:
 
 - training on several GPUs;
-- training on AMD GPUs, which has not been tested in MDAPY;
 - other models: the size X, several message layers, magnetic models and models with charges;
 - extrapolation grades, one of the ways in which [active
   learning](active-learning.md#training-with-mirap) can choose frames.

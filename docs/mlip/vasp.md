@@ -1,10 +1,9 @@
 # Training sets from VASP
 
-The ionic steps of VASP calculations, read from their OUTCAR files with
-their energies, forces and virials, become the extended XYZ training set of
-MIRAP, NEP and other machine-learned potentials in a few lines:
+If you have finished VASP calculations, you can turn their ionic steps into a training set
+for MIRAP, NEP and other machine-learned potentials. MDAPY reads the energies, forces and
+virials from the OUTCAR files and writes them as one extended XYZ file:
 
-<!-- skip-test -->
 ```python
 from pathlib import Path
 import numpy as np
@@ -20,22 +19,29 @@ frames = [
 write("train.xyz", frames)  # energy, virial and forces of each frame
 ```
 
+The script leaves out the steps whose electronic iteration did not converge, and those with
+a force component above 30 eV/Å.
+
 ## Reading
 
-Each OUTCAR is read as a [trajectory](../structures/trajectory.md) of
-one frame per ionic step, of a single point, a relaxation or molecular
-dynamics, in the format [`outcar`](../reference/formats/outcar.md):
+MDAPY reads each OUTCAR as a [trajectory](../structures/trajectory.md) with one frame for
+each ionic step. The calculation may be a single point, a relaxation or molecular dynamics.
+Each frame contains:
 
 | Where | Name | Meaning |
 |---|---|---|
-| column | `forces` | (N, 3) eV/Å, `TOTAL-FORCE` |
-| `info` | `energy` | eV, the free energy `TOTEN` |
-| `info` | `virial` | (3, 3) eV, from `FORCE on cell =-STRESS`; only when VASP computed the stress (ISIF ≥ 1) |
-| `info` | `converged` | whether the electronic loop reached EDIFF |
+| column | `forces` | (N, 3) in eV/Å, from `TOTAL-FORCE` |
+| `info` | `energy` | in eV, the free energy `TOTEN` |
+| `info` | `virial` | (3, 3) in eV, from `FORCE on cell =-STRESS`, if VASP computed the stress (ISIF ≥ 1) |
+| `info` | `converged` | whether the electronic iteration reached EDIFF |
+
+The format [`outcar`](../reference/formats/outcar.md) describes the details.
 
 ## Writing
 
-[Extended XYZ](../reference/formats/extxyz.md) files keep the `energy`
-and `virial` of each frame in its comment line and the `forces` as a
-column, as mirap, GPUMD and torchnep read them. `converged` is set to `None` above so
-that the file leaves it out.
+An [extended XYZ](../reference/formats/extxyz.md) file contains the `energy` and the
+`virial` of each frame in its comment line, and the `forces` as a column. mirap, GPUMD and
+torchnep read it in this form. The script sets `converged` to `None`, so that the file does
+not contain it.
+
+Before you train on the file, [check the frames](checks.md).

@@ -34,6 +34,13 @@
       show_root_heading: true
       heading_level: 3
 
+::: mdapy.elements.SYMBOLS
+    options:
+      show_attribute_values: false
+
+A tuple of the chemical symbols, in which the index is the atomic number, up to 118. Index 0 is `"X"`,
+an unknown element.
+
 ## Units
 
 ::: mdapy.units

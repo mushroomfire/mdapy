@@ -83,3 +83,14 @@ The names of the colormaps that `colormap` accepts: `"rainbow"`, `"viridis"`, `"
 ## Plots
 
 ::: mdapy.visualization.plot
+
+::: mdapy.visualization.plot.COLORS
+
+The colors of the curves, in this order: eight that readers with color blindness can tell apart.
+
+::: mdapy.visualization.plot.STYLE
+    options:
+      show_attribute_values: false
+
+A mapping of matplotlib settings for the figures of journals: sans-serif text of 5 to 7 points,
+thin lines, and no spines at the top and on the right.

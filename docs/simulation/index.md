@@ -5,19 +5,20 @@ hide:
 
 # Simulation
 
-This part moves atoms: it relaxes them, follows them in time at a temperature and a
-pressure, under load, in a shock or in a cascade, and finds the paths and barriers between
-their states. The forces come from a [calculator](potentials/calculators.md): a potential
-of MDAPY, a machine-learned model, the [plane-wave DFT](../dft/index.md) or LAMMPS.
+Here you set atoms in motion. You can relax a structure, follow it in time at a given
+temperature and pressure, load it, shock it or irradiate it, and find the paths and barriers
+between its states. The forces come from a [calculator](potentials/calculators.md): a
+potential of MDAPY, a machine-learned model, the [plane-wave DFT](../dft/index.md) or
+LAMMPS.
 
-The engine is MDAPY's own, written for materials: metals, alloys, semiconductors and
-other crystals, and glasses and liquids of atoms. Molecular force fields, with bonds,
-angles and dihedrals, are not its aim; for those, run LAMMPS or another program and
-bring the trajectories to the [analysis](../analysis/index.md).
+MDAPY has its own molecular dynamics engine. It is written for materials: metals, alloys,
+semiconductors and other crystals, and glasses and liquids made of atoms. It does not aim at
+molecular force fields with bonds, angles and dihedrals. For those, run LAMMPS or another
+program and bring the trajectories to the [analysis](../analysis/index.md).
 
 **Start here:** [Running molecular dynamics](running.md), [Ensembles](ensembles.md) and
-[Records and frames](records.md) cover what every run needs.
-[Calculators](potentials/calculators.md) says which potential to take.
+[Records and frames](records.md) cover what every simulation needs.
+[Calculators](potentials/calculators.md) helps you to choose a potential.
 
 <div class="grid cards overview" markdown>
 
@@ -25,81 +26,84 @@ bring the trajectories to the [analysis](../analysis/index.md).
 
     **[Potentials](#potentials)**
 
-    EAM, MEAM, ADP, Tersoff and more, on the processor and the GPU.
+    Use EAM, MEAM, ADP, Tersoff and other classical potentials.
 
 -   [![Elastic constants of CrCoNi against temperature with a MIRAP model](../examples/images/crconi-md.png)](#machine-learned-and-other-calculators)
 
     **[Machine-learned and other calculators](#machine-learned-and-other-calculators)**
 
-    MIRAP, NEP, models of PyTorch, and LAMMPS, VASP and ASE.
+    Use MIRAP, NEP or a PyTorch model, or let LAMMPS, VASP or ASE compute the forces.
 
 -   [![The energy along the path of a vacancy hop, over its barrier](images/neb.png)](#relaxation-paths-and-rates)
 
     **[Relaxation, paths and rates](#relaxation-paths-and-rates)**
 
-    Minima, barriers, saddle points, and events over long times.
+    Relax a structure, find saddle points and barriers, and follow rare events.
 
 -   [![Half of a copper cluster at 300, 900 and 1500 K, colored by structure](../examples/images/cluster-melting-atoms.png)](#running-molecular-dynamics)
 
     **[Running molecular dynamics](#running-molecular-dynamics)**
 
-    Ensembles, records and restarts, on processors, GPUs or in LAMMPS.
+    Choose an ensemble, record the results and continue after a stop.
 
 -   [![The shear stress of copper against its strain, sheared between two walls](images/controls-shear.png)](#acting-on-a-run)
 
     **[Acting on a run](#acting-on-a-run)**
 
-    Groups held, moved, pushed or heated; the time step; the potential.
+    Hold, move, push or heat some of the atoms, or change the time step or the potential on
+    the way.
 
 -   [![The stress in copper against place and time: a shock, its reflection and the spall](../examples/images/shock-spall-wave.png)](#loading-and-shock)
 
     **[Loading and shock](#loading-and-shock)**
 
-    Stretch, shear, indent, and shock by three methods.
+    Stretch, shear or indent a crystal, or shock it by one of three methods.
 
 -   [![A copper crystal in gray and the atoms that arrived on it](images/deposition.png)](#films-and-radiation)
 
     **[Films and radiation](#films-and-radiation)**
 
-    Atoms that arrive at a surface, and fast atoms among electrons.
+    Let atoms land on a surface, or follow fast atoms and the electrons they heat.
 
 -   [![The lattice parameter of lithium hydride of five isotopic compositions, from path integrals](../examples/images/lih-isotopes.png)](#spins-and-quantum-nuclei)
 
     **[Spins and quantum nuclei](#spins-and-quantum-nuclei)**
 
-    Moments that move with the atoms, and light atoms as quantum particles.
+    Let magnetic moments move together with the atoms, or treat light atoms as quantum
+    particles.
 
 -   [![The chemical order of an alloy against temperature, heated and cooled](images/swap-monte-carlo.png)](#sampling-equilibrium)
 
     **[Sampling equilibrium](#sampling-equilibrium)**
 
-    The order of alloys by swaps, and small systems with barriers.
+    Find the chemical order of an alloy, or sample a small system that has several states.
 
 </div>
 
 ## Potentials
 
-Each of these runs on the processor and, with `device="cuda"`, on the GPU.
+All of these compute on the processor and, with `device="cuda"`, on the GPU.
 
 <div class="features" markdown>
 
-- **[Calculators](potentials/calculators.md)** Which one to choose, and the calls they all
-  share. `compute`
-- **[EAM](potentials/eam.md)** Metals and alloys, from LAMMPS files or by the tables of
-  Zhou. `EAM`, `EAM.zhou`
-- **[MEAM](potentials/meam.md)** Metals, covalent crystals and their alloys, from the files
-  of LAMMPS. `MEAM`
-- **[ADP](potentials/adp.md)** EAM with dipoles and quadrupoles, for bonds that have a
+- **[Calculators](potentials/calculators.md)** Which potential to choose, and the calls that
+  all calculators share. `compute`
+- **[EAM](potentials/eam.md)** For metals and alloys, from LAMMPS files or from the tables
+  of Zhou. `EAM`, `EAM.zhou`
+- **[MEAM](potentials/meam.md)** For metals, covalent crystals and their alloys, from the
+  files of LAMMPS. `MEAM`
+- **[ADP](potentials/adp.md)** EAM with dipole and quadrupole terms, for bonds that have a
   direction. `ADP`
-- **[Tersoff](potentials/tersoff.md)** Silicon, carbon and other covalent crystals.
+- **[Tersoff](potentials/tersoff.md)** For silicon, carbon and other covalent crystals.
   `Tersoff`
-- **[Stillinger–Weber](potentials/stillinger-weber.md)** Silicon and other covalent
+- **[Stillinger–Weber](potentials/stillinger-weber.md)** For silicon and other covalent
   crystals. `StillingerWeber`
-- **[Pair potentials and ZBL](potentials/pair-potentials.md)** Noble gases, simple models,
-  and the repulsion of close atoms. `LennardJones`, `Morse`, `ZBL`
-- **[Overlaid potentials](potentials/overlay.md)** The sum of several calculators, such as
-  a potential and ZBL. `Overlay`
-- **[DFT-D3 dispersion](potentials/d3.md)** Van der Waals forces added to a model or a DFT.
+- **[Pair potentials and ZBL](potentials/pair-potentials.md)** For noble gases and simple
+  models, and for the repulsion of atoms that come very close. `LennardJones`, `Morse`,
+  `ZBL`
+- **[Overlaid potentials](potentials/overlay.md)** Adds several calculators, such as a
+  potential and ZBL. `Overlay`
+- **[DFT-D3 dispersion](potentials/d3.md)** Adds van der Waals forces to a model or to DFT.
   `D3`
 
 </div>
@@ -108,21 +112,21 @@ Each of these runs on the processor and, with `device="cuda"`, on the GPU.
 
 <div class="features" markdown>
 
-- **[MIRAP](potentials/mirap.md)** Universal models of 89 elements, or one trained on your
-  data; MDAPY's main machine-learned potential. `MIRAP` · *processor · GPU*
-- **[NEP](potentials/nep.md)** The neuroevolution potentials of GPUMD, from `nep.txt`.
-  `NEP` · *processor · GPU*
-- **[Models of PyTorch](potentials/torch.md)** Any model as a compiled package or a module.
-  `Torch` · *processor · forces on the GPU*
-- **[The LAMMPS calculator](potentials/lammps.md)** Any interaction of LAMMPS. `LAMMPS` ·
-  *LAMMPS*
-- **[The VASP calculator](potentials/vasp.md)** VASP run for each calculation. `VASP`
-- **[ASE calculators](potentials/ase-calculators.md)** Those of ASE in MDAPY, and those of
-  MDAPY in ASE. `from_ase_calculator`, `to_ase_calculator`
-- **[Writing a calculator](potentials/writing.md)** Your own model as a class, and a check
-  of it. `Calculator`, `check_calculator`
-- **[The DFT calculator](../dft/dft.md)** In DFT: the electrons by plane waves. `DFT` ·
-  *GPU*
+- **[MIRAP](potentials/mirap.md)** MDAPY's main machine-learned potential: use a universal
+  model of 89 elements, or a model trained on your data. `MIRAP` · *processor · GPU*
+- **[NEP](potentials/nep.md)** Runs the neuroevolution potentials of GPUMD from their
+  `nep.txt`. `NEP` · *processor · GPU*
+- **[Models of PyTorch](potentials/torch.md)** Runs any PyTorch model, given as a compiled
+  package or a module. `Torch` · *processor · forces on the GPU*
+- **[The LAMMPS calculator](potentials/lammps.md)** Uses any interaction that LAMMPS has.
+  `LAMMPS` · *LAMMPS*
+- **[The VASP calculator](potentials/vasp.md)** Runs VASP for each calculation. `VASP`
+- **[ASE calculators](potentials/ase-calculators.md)** Use ASE calculators in MDAPY, and
+  MDAPY calculators in ASE. `from_ase_calculator`, `to_ase_calculator`
+- **[Writing a calculator](potentials/writing.md)** Wrap your own model in a class and check
+  it. `Calculator`, `check_calculator`
+- **[The DFT calculator](../dft/dft.md)** In the DFT part: computes the forces from the
+  electrons, with plane waves. `DFT` · *GPU*
 
 </div>
 
@@ -130,16 +134,17 @@ Each of these runs on the processor and, with `device="cuda"`, on the GPU.
 
 <div class="features" markdown>
 
-- **[Energy minimization](minimize.md)** The atoms, and the box if wanted, relaxed to the
-  nearest minimum. `minimize` · *processor · forces on the GPU*
-- **[Minimum energy paths](neb.md)** The path and the barrier between two states, by the
-  nudged elastic band. `neb` · *processor · forces on the GPU*
-- **[Saddle points from one state](dimer.md)** By the dimer method, without the final
-  state. `dimer` · *processor · forces on the GPU*
-- **[Rates from transition state theory](transition-rates.md)** From the barrier and the
-  vibrations of an event. `vineyard_rate`
-- **[Kinetic Monte Carlo](kinetic-monte-carlo.md)** The events out of a state found, and a
-  walk from one to the next over long times. `find_events`, `kinetic_monte_carlo` · *processor · forces on the GPU*
+- **[Energy minimization](minimize.md)** Relax the atoms, and the box if you want, to the
+  nearest energy minimum. `minimize` · *processor · forces on the GPU*
+- **[Minimum energy paths](neb.md)** Find the path and the barrier between two states with
+  the nudged elastic band. `neb` · *processor · forces on the GPU*
+- **[Saddle points from one state](dimer.md)** Find a saddle point with the dimer method
+  when you do not know the final state. `dimer` · *processor · forces on the GPU*
+- **[Rates from transition state theory](transition-rates.md)** Compute how often an event
+  happens from its barrier and the vibrations. `vineyard_rate`
+- **[Kinetic Monte Carlo](kinetic-monte-carlo.md)** Find the events that lead out of a
+  state, and follow them from state to state over long times. `find_events`,
+  `kinetic_monte_carlo` · *processor · forces on the GPU*
 
 </div>
 
@@ -147,13 +152,16 @@ Each of these runs on the processor and, with `device="cuda"`, on the GPU.
 
 <div class="features" markdown>
 
-- **[Running molecular dynamics](running.md)** The object of a run, starting velocities,
-  a knock-on atom. `MolecularDynamics`, `velocities`, `set_pka` · *processor · GPU · LAMMPS*
-- **[Ensembles](ensembles.md)** Constant energy, temperature or pressure, with their
-  thermostats and barostats. `ensemble="nve"`, `"nvt"`, `"npt"`, `"nph"` · *processor · GPU · LAMMPS*
-- **[Records and frames](records.md)** The state in a table, a log, the atoms kept or
-  streamed. `thermo`, `save_every`, `iterate` · *processor · GPU · LAMMPS*
-- **[Restart files](restart.md)** Go on after a crash. `restart`, `load`, `resume` · *processor · GPU*
+- **[Running molecular dynamics](running.md)** Start a simulation, set the starting
+  velocities, or give one atom a kick. `MolecularDynamics`, `velocities`, `set_pka` ·
+  *processor · GPU · LAMMPS*
+- **[Ensembles](ensembles.md)** Keep the energy, the temperature or the pressure constant.
+  `ensemble="nve"`, `"nvt"`, `"npt"`, `"nph"` · *processor · GPU · LAMMPS*
+- **[Records and frames](records.md)** Get the thermodynamic state as a table or a log, and
+  keep the atoms or write them to a file. `thermo`, `save_every`, `iterate` · *processor ·
+  GPU · LAMMPS*
+- **[Restart files](restart.md)** Continue a simulation that was stopped. `restart`, `load`,
+  `resume` · *processor · GPU*
 
 </div>
 
@@ -161,34 +169,38 @@ Each of these runs on the processor and, with `device="cuda"`, on the GPU.
 
 <div class="features" markdown>
 
-- **[On the GPU](gpu.md)** Hundreds of thousands to millions of atoms on one card.
+- **[On the GPU](gpu.md)** Simulate hundreds of thousands to millions of atoms on one card.
   `device="cuda"`
-- **[On many processes](processes.md)** A large system shared by MPI. `mpirun` · *processor · GPU · LAMMPS*
-- **[In LAMMPS](in-lammps.md)** The same calls, the steps taken by LAMMPS, with any of its
-  potentials. `LAMMPS`
+- **[On many processes](processes.md)** Share a large system among processes with MPI.
+  `mpirun` · *processor · GPU · LAMMPS*
+- **[In LAMMPS](in-lammps.md)** Use the same calls with any potential of LAMMPS, which then
+  moves the atoms. `LAMMPS`
 
 </div>
 
 ### What runs where { #what-it-can-do }
 
-The words in italics after a line say where it runs. *GPU*: with a potential put there,
-the whole run is on an NVIDIA or AMD GPU, for which MDAPY needs its GPU part (see
-[Installation](../getting-started/installation.md)). *Forces on the GPU*: the calculator
-computes there, and the steps are taken on the processor. *LAMMPS*: with a
-[LAMMPS calculator](potentials/lammps.md) the run is made in LAMMPS; what does not name it
-runs in MDAPY only. The page of each feature says more, such as which runs over many
-processes.
+The words in italics at the end of a line say where a feature runs:
+
+- *GPU*: when the potential is on the GPU, the whole simulation is. This needs the GPU part
+  of MDAPY (see [Installation](../getting-started/installation.md)).
+- *Forces on the GPU*: the calculator can compute the forces on the GPU, and the processor
+  moves the atoms.
+- *LAMMPS*: with a [LAMMPS calculator](potentials/lammps.md), the simulation runs in LAMMPS.
+  A feature without this word runs in MDAPY only.
+
+The page of each feature says more, for example whether it runs on many processes.
 
 ## Acting on a run
 
 <div class="features" markdown>
 
-- **[Groups and controls](controls.md)** Hold, move or push a group, or keep it at a
-  temperature. `Hold`, `Move`, `AddForce`, `Langevin` · *processor · GPU · LAMMPS*
-- **[Adaptive time step](adaptive-timestep.md)** Smaller steps while atoms move fast.
+- **[Groups and controls](controls.md)** Hold, move or push a group of atoms, or keep it at
+  a temperature. `Hold`, `Move`, `AddForce`, `Langevin` · *processor · GPU · LAMMPS*
+- **[Adaptive time step](adaptive-timestep.md)** Take smaller steps while atoms move fast.
   `AdaptiveTimestep` · *processor · GPU · LAMMPS*
-- **[Switching between potentials](switching.md)** One potential turned into another
-  during a run. `Switch` · *processor · GPU*
+- **[Switching between potentials](switching.md)** Turn one potential into another during a
+  run. `Switch` · *processor · GPU*
 
 </div>
 
@@ -196,17 +208,18 @@ processes.
 
 <div class="features" markdown>
 
-- **[Deformation](deformation.md)** Stretch, compress or shear the box. `Deform` · *processor · GPU · LAMMPS*
+- **[Deformation](deformation.md)** Stretch, compress or shear the box. `Deform` ·
+  *processor · GPU · LAMMPS*
 - **[Indentation](indentation.md)** Press a sphere, a cylinder or a plane into the atoms.
   `Indenter` · *processor · GPU · LAMMPS*
-- **[Choosing a shock method](shock.md)** The next three compared: what each gives and
-  costs.
-- **[Walls](walls.md)** A piston that drives a shock, or a still wall that reflects the
-  atoms. `Wall` · *processor · GPU · LAMMPS*
-- **[Hugoniostat](hugoniostat.md)** States on the Hugoniot of a shock, without the front.
-  `ensemble="nphug"` · *processor · GPU · LAMMPS*
-- **[Multiscale shock technique](msst.md)** The matter behind a steady shock, in time.
-  `ensemble="msst"` · *processor · GPU · LAMMPS*
+- **[Choosing a shock method](shock.md)** Compare the three methods below: what each one
+  computes and what it costs.
+- **[Walls](walls.md)** Drive a shock with a piston, or reflect the atoms with a wall that
+  stands still. `Wall` · *processor · GPU · LAMMPS*
+- **[Hugoniostat](hugoniostat.md)** Reach states on the Hugoniot of a shock without
+  simulating the shock front. `ensemble="nphug"` · *processor · GPU · LAMMPS*
+- **[Multiscale shock technique](msst.md)** Follow in time the material behind a steady
+  shock. `ensemble="msst"` · *processor · GPU · LAMMPS*
 
 </div>
 
@@ -214,12 +227,13 @@ processes.
 
 <div class="features" markdown>
 
-- **[Deposition](deposition.md)** Atoms that arrive at a surface: films, sputtering,
+- **[Deposition](deposition.md)** Let atoms arrive at a surface, for films, sputtering and
   implantation. `Deposit` · *processor · GPU*
-- **[Electronic stopping](electronic-stopping.md)** Fast atoms slowed by the friction of
-  the electrons. `ElectronicStopping` · *processor · GPU · LAMMPS*
-- **[Two-temperature model](two-temperature.md)** Electrons with a temperature of their
-  own, heated by a laser or a cascade. `TwoTemperature` · *processor · GPU · LAMMPS*
+- **[Electronic stopping](electronic-stopping.md)** Slow fast atoms by the friction of the
+  electrons. `ElectronicStopping` · *processor · GPU · LAMMPS*
+- **[Two-temperature model](two-temperature.md)** Give the electrons a temperature of their
+  own, for a metal heated by a laser or a cascade. `TwoTemperature` · *processor · GPU ·
+  LAMMPS*
 
 </div>
 
@@ -227,10 +241,10 @@ processes.
 
 <div class="features" markdown>
 
-- **[Spin-lattice dynamics](spin-lattice.md)** Magnetic moments that move with the atoms,
-  coupled by their exchange. `SpinHamiltonian`, `SpinLangevin` · *processor · GPU*
-- **[Path integrals](pimd.md)** Light atoms and cold crystals as quantum particles.
-  `beads` · *processor · forces on the GPU*
+- **[Spin-lattice MD](spin-lattice.md)** Simulate magnetic moments and atoms together,
+  coupled by the exchange interaction. `SpinHamiltonian`, `SpinLangevin` · *processor · GPU*
+- **[Path integrals](pimd.md)** Treat light atoms, or crystals at low temperature, as
+  quantum particles. `beads` · *processor · forces on the GPU*
 
 </div>
 
@@ -238,15 +252,18 @@ processes.
 
 <div class="features" markdown>
 
-- **[Monte Carlo of swaps](swap-monte-carlo.md)** The order of an alloy, with an EAM, a NEP
-  or a MIRAP potential, alone or during molecular dynamics. `swap_monte_carlo`,
-  `SwapAtoms` · *processor · GPU*
-- **[Parallel tempering](parallel-tempering.md)** A small system with barriers between its
-  states, at many temperatures at once. `ParallelTempering` · *processor · GPU*
+- **[Monte Carlo swaps of atoms](swap-monte-carlo.md)** Find the chemical order of an alloy
+  with an EAM, a NEP or a MIRAP potential, alone or during molecular dynamics.
+  `swap_monte_carlo`, `SwapAtoms` · *processor · GPU*
+- **[Parallel tempering](parallel-tempering.md)** Sample a small system with barriers
+  between its states by simulating it at many temperatures at once. `ParallelTempering` ·
+  *processor · GPU*
 
 </div>
 
 ## A run of molecular dynamics
+
+The diagram shows how the parts of a molecular dynamics simulation fit together:
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
@@ -273,16 +290,14 @@ flowchart TB
     F --> A["Analysis and pictures"]
 ```
 
-A `MolecularDynamics` holds the atoms, the calculator and the time step. The
-calculator decides where the steps are taken: [in LAMMPS](in-lammps.md) for a
-[LAMMPS calculator](potentials/lammps.md), on the [GPU](gpu.md) for a potential put
-there with `device="cuda"`, and otherwise on the processor, which
-[`mpirun`](processes.md) spreads over many processes. Each `run` integrates a number of
-steps in an [ensemble](ensembles.md); [controls](controls.md) act on groups of atoms,
-the box, the time step or the potential while it lasts; and what it gives back is
-[recorded](records.md). A study is a sequence of runs on the same object.
+You create a `MolecularDynamics` from the atoms, a calculator and a time step. The
+calculator decides where the simulation runs, as [Where it runs](running.md#where-it-runs)
+explains. Each call of `run` then simulates a number of steps in an
+[ensemble](ensembles.md). [Controls](controls.md) can act on groups of atoms, the box, the
+time step or the potential during these steps, and MDAPY [records](records.md) the results.
+For a whole study, call `run` several times on the same object.
 
-A copper crystal brought to 300 K at zero pressure, then stretched along x:
+This script brings a copper crystal to 300 K at zero pressure, then stretches it along x:
 
 ```python
 from mdapy.build import build_crystal
@@ -303,25 +318,25 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 ## Properties from molecular dynamics
 
-These calculations run the dynamics themselves, one call each, and belong to
-[Properties](../properties/index.md); their pages say where they run.
+Some functions run the molecular dynamics for you and return a property from one call. They
+are in the part [Properties](../properties/index.md), and their pages say where they run:
 
-- Thermal conductivity: [Green–Kubo](../properties/green-kubo.md),
-  [HNEMD](../properties/hnemd.md) and [NEMD](../properties/nemd.md).
-- [Free energy](../properties/free-energy.md),
-  [melting point](../properties/melting-point.md),
-  [phase diagrams of two elements](../properties/phase-diagram.md) and
-  [pressure-temperature diagrams](../properties/pressure-temperature.md).
-- [Elastic constants from molecular dynamics](../properties/md-elastic.md),
-  [phonons at finite temperature](../properties/thermal-phonons.md) and
-  [stacking faults at finite temperature](../properties/stacking-fault-temperature.md).
+- thermal conductivity by [Green–Kubo](../properties/green-kubo.md),
+  [HNEMD](../properties/hnemd.md) or [NEMD](../properties/nemd.md);
+- [free energy](../properties/free-energy.md), [melting
+  point](../properties/melting-point.md), [phase diagrams of two
+  elements](../properties/phase-diagram.md) and [pressure-temperature
+  diagrams](../properties/pressure-temperature.md);
+- [elastic constants from molecular dynamics](../properties/md-elastic.md), [phonons at
+  finite temperature](../properties/thermal-phonons.md) and [stacking faults at finite
+  temperature](../properties/stacking-fault-temperature.md).
 
 ## What comes out
 
-`md.thermo` is a polars table, one row per record; `md.frames`, `md.iterate` and
-`md.system` give `System` objects, which go to every
-[analysis](../analysis/index.md) and [picture](../analysis/visualization/rendering.md)
-as a structure read from a file does. The examples run whole studies this way:
-[a copper cluster melting](../examples/cluster-melting.md),
-[radiation damage in tungsten and MoNbTaVW](../examples/radiation-cascade.md) and
-[shock and spall in copper](../examples/shock.md).
+`md.thermo` is a polars table with one row per record. `md.frames`, `md.iterate` and
+`md.system` return `System` objects, which you can pass to every
+[analysis](../analysis/index.md) and [picture](../analysis/visualization/rendering.md) like
+a structure read from a file. Three examples show whole studies: [a copper cluster
+melting](../examples/cluster-melting.md), [radiation damage in tungsten and
+MoNbTaVW](../examples/radiation-cascade.md) and [shock and spall in
+copper](../examples/shock.md).

@@ -79,10 +79,19 @@ a supercell, from the response of the electrons to displacements of each wave ve
 that the supercell repeats:
 [`ElectronicStructure.phonons`](../dft/dfpt.md).
 
+**Magnetic moments and masses.** An operation of the symmetry must take each atom to one of
+the same moment, given by the column `magmoms` of the system or by the `magmoms` of
+[`DFT`](../dft/dft.md): a cubic antiferromagnet of layers is tetragonal. Where the moments are
+vectors, or `DFT` has `spin_orbit=True`, only the translations between atoms of equal moments
+are used, since a rotation would have to turn the moments too, and the computation takes
+longer. The cell of the phonons gets the moments of `DFT` as its column `magmoms`. Different
+masses of one element, in a column `mass`, leave the symmetry of the force constants as it is,
+and count for that of the group velocities.
+
 `primitive_cell(system, *, tolerance=1e-4)` gives the smallest cell of a
 crystal: the atoms of one primitive cell, in a box of short lattice vectors
 of the crystal with the same origin. Atoms are alike when they have the
-same element, type and mass; `tolerance` is how far in Å an atom may be
+same element, type, mass and magnetic moment (`magmoms`); `tolerance` is how far in Å an atom may be
 from the image of another. A box that is already primitive comes back as
 it is.
 

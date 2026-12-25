@@ -949,6 +949,28 @@ class DFT(Calculator):
         other.kpoints = self._kpoint_mesh(system)
         return other
 
+    def _first_moments(self, system: System) -> np.ndarray | None:
+        """The first moments of the atoms of a cell in Bohr magnetons, (N,),
+        or (N, 3) vectors where their direction counts; None without any. Those
+        of a supercell are the moments of its cell where each copy has them."""
+        if self.magmoms is None or "element" not in system.table.columns:
+            return None
+        n = len(system)
+        given = np.asarray(0.0 if isinstance(self.magmoms, Mapping) else self.magmoms)
+        copies = len(given) // n if given.ndim and len(given) % n == 0 else 1
+        elements = [str(e) for e in system.table["element"]] * copies
+        moments = self.__moments(elements)
+        moments = moments.reshape(copies, n, *moments.shape[1:])
+        if (moments != moments[0]).any():
+            raise InvalidParameter(
+                "the copies of the cell have different magmoms: give the cell that "
+                "the magnetic order repeats"
+            )
+        first = moments[0]
+        if self.spin_orbit and first.ndim == 1:
+            first = np.outer(first, (0.0, 0.0, 1.0))
+        return first
+
     def __moments(self, elements: list[str]) -> np.ndarray | None:
         """(N,) moments, or (N, 3) vectors of noncollinear spin (a number among
         vectors along z)."""

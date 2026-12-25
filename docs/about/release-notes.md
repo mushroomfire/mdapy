@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Fifty-nine fixes and nothing else, most of them for results that were wrong without an error.
+Sixty-two fixes and nothing else, most of them for results that were wrong without an error.
 Results to look at again, the most serious first; the entries below say which change and how to
 tell:
 
@@ -11,8 +11,9 @@ tell:
   `restart` after an atom moved far, with HSE06 and `smearing="methfessel-paxton"` or with
   datasets written by atompaw; `VASP` with a `MAGMOM`, `M_CONSTR` or `EFOR` of each atom where the
   elements are not grouped; virials of `DFT` at the default `tolerance`, and its elastic constants
-  with `kspacing`; `kinetic_energy_density` and `elf` with ultrasoft pseudopotentials and PAW
-  datasets.
+  with `kspacing`; elastic constants and phonons of crystals whose atoms of one element have
+  different magnetic moments, or moments that are vectors; `kinetic_energy_density` and `elf` with
+  ultrasoft pseudopotentials and PAW datasets.
 - Training data: virials from OUTCAR files with `ISIF = 1`; energies, forces and stresses that
   `from_ase` took from atoms changed after their calculation; `Predictions` of a potential that
   may give no finite number.
@@ -21,15 +22,17 @@ tell:
   with alternate locations or with repeated serials; POSCAR files with selective dynamics along
   some directions or with Direct velocities; `combine` of systems with types, for LAMMPS data
   files, or where one part has a `movable` column; `add_vacuum` with atoms outside the box;
-  `twin_lamellae` of cells with masses or charges; `replicate` with bonds in a tilted box, and
+  `twin_lamellae` of cells with masses or charges; `replicate` with bonds in a tilted box, or, as
+  `orthogonal_cell`, with image flags that do not follow the bonds; and
   `orthogonal_cell(minimal=True)` with bonds.
 - Trajectories: mean squared displacements, diffusion coefficients and unwrapped positions from
   LAMMPS dumps with both `xu yu zu` and `ix iy iz`, or over several runs of molecular dynamics
   joined; velocities, forces and energies of frames read with a `topology`; vectors and tensors in
   dumps written with `triclinic="restricted"`.
 - Dynamics and thermodynamics: `free_energy` and Langevin dynamics with `keep_momentum=True` of
-  atoms of unequal masses; `free_energy` of isotopes, and LAMMPS runs with a `mass` column;
-  `binary_phase_diagram` with two phases at one composition.
+  atoms of unequal masses; `free_energy` of isotopes, and LAMMPS runs with a `mass` column; group
+  velocities and thermal conductivities of crystals with isotopes in order; `binary_phase_diagram`
+  with two phases at one composition.
 - Analyses: those of a list that `NeighborList.within` made from a list of nearest neighbors;
   `TimeAverage` of components of the positions; `AtomicTemperature` in small boxes;
   `AtomicDisplacement` with repeated ids; `SpatialCorrelation` of atoms outside the box;
@@ -81,6 +84,20 @@ tell:
   Results at a `kspacing` where the mesh changed will differ; with `kpoints` they stay the same.
   With `kspacing`, these functions no longer change `last` of the calculator, and with
   `restart=True` they start from the atoms and `magmoms`, not from the calculator's last field.
+- Fixed: **the symmetry of crystals with magnetic moments.** `elastic_constants`,
+  `thermal_elastic_constants`, `phonons`, the force constants and all that comes from them took
+  atoms of one element for alike whatever their moments, in `DFT(magmoms=...)` or in a column
+  `magmoms`, so that an antiferromagnet or a ferrimagnet could get the constants and the
+  frequencies of too high a symmetry, such as C33 = C11 for a cubic crystal with layers of
+  opposite moments. `primitive_cell` merged atoms of different moments. Only operations between
+  equal moments are used now, and of moments that are vectors, or with `spin_orbit=True`, only
+  translations, which takes longer. Results of ferromagnets with one moment for each element,
+  given as numbers and without spin-orbit coupling, were right, and so was `symmetry=False`.
+- Fixed: **the group velocities of crystals with isotopes in order.** Where atoms that are
+  equivalent but for their mass have different ones in a `mass` column, `group_velocities`,
+  `thermal_conductivity`, `thermal_elastic_constants` and the average of `phonons_from_frames`
+  took too high a symmetry. The masses count now. The frequencies of `phonons` were right, and so
+  was a crystal with one mass for each element.
 - Fixed: **wrong `kinetic_energy_density` and `elf` of `electronic_structure`** with ultrasoft
   pseudopotentials and PAW datasets, and wherever `ecutrho` is above four times `encut`: the
   values of the coarser grid of the bands stood in the array of the grid of the density. Please
@@ -126,6 +143,10 @@ tell:
   other copies than the nearest where a term crosses the boundary of a tilted box, so that some
   bonds of the copies were too long. Systems in straight boxes, and those with an `image`
   column, were right.
+- Fixed: **`replicate` and `orthogonal_cell` of a system whose image flags do not follow its
+  bonds**, such as flags of zero with a bond across the boundary, or a chain without ends: the
+  bond joined two atoms of one copy, which are far apart in the larger box. All terms now join the
+  nearest images, as without an `image` column.
 - Fixed: `primitive_cell`, and `orthogonal_cell` with `minimal=True`, kept the `energy` and the
   `virial` of the whole crystal in the info of the smaller cell.
 - Fixed: **`orthogonal_cell(minimal=True)` lost the bonds and other terms between atoms of

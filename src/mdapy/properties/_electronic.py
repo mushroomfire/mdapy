@@ -33,6 +33,7 @@ from mdapy.properties._phonons import (
     _symmetrized,
     _tetrahedra,
     _tetrahedron_density,
+    _without_moments,
     primitive_cell,
 )
 
@@ -679,7 +680,9 @@ class ElectronicStructure:
             sections = _paths.auto_path(self.system, _kinds(self.system))
         elif isinstance(path, str):
             sections = _paths.standard_path(
-                self.system.box.matrix, primitive_cell(self.system).box.matrix, path
+                self.system.box.matrix,
+                primitive_cell(_without_moments(self.system)).box.matrix,
+                path,
             )
         else:
             sections = _paths.given_path(path)
@@ -835,7 +838,7 @@ class ElectronicStructure:
             sections = _paths.auto_path(primitive, _kinds(primitive))
         elif isinstance(path, str):
             sections = _paths.standard_path(
-                base, primitive_cell(primitive).box.matrix, path
+                base, primitive_cell(_without_moments(primitive)).box.matrix, path
             )
         else:
             sections = _paths.given_path(path)
@@ -1190,7 +1193,7 @@ class ElectronicStructure:
         )
         masses = _masses(self.system)
         fractions = np.asarray(fixed["positions"], dtype=float)
-        operations = _symmetry(self.system, symmetry)
+        operations = _symmetry(_without_moments(self.system), symmetry)
         rotations, cartesian, atoms = (
             (np.eye(3, dtype=int)[None], np.eye(3)[None], np.arange(len(fractions))[None])
             if operations is None

@@ -76,10 +76,10 @@ with plot.style():
 ps, at 9.7, 19.4 and 29.4 GPa over the last 10 ps. b: Particle velocity over time. It
 settles at 0.24, 0.46 and 0.67 km/s.*
 
-The temperatures settle at 353, 398 and 445 K. The [Hugoniostat](hugoniostat.md) finds the
-same states at 10, 20 and 30 GPa, where its shock velocities are the three used here, to
-within 2 %. The distances from the Rayleigh line and from the Hugoniot average to within
-0.01 GPa and 0.1 K.
+The temperatures settle at 353, 398 and 445 K. The three shock velocities are those that the
+[Hugoniostat](hugoniostat.md) found at 10, 20 and 30 GPa. MSST leads to the same states: its
+pressures agree with these to within 3 %. The distances from the Rayleigh line and from the
+Hugoniot average to within 0.01 GPa and 0.1 K.
 
 ## Parameters
 
@@ -101,7 +101,7 @@ parameters:
 | `rayleigh` | float64 | GPa | how far the pressure along the axis lies above the Rayleigh line |
 | `particle_velocity` | float64 | Å/ps | the velocity of the matter behind the shock, $U_s (1 - V/V_0)$ |
 | `lagrangian_position` | float64 | Å | the position of the box in the matter at rest, relative to where the shock reached it. It is negative and falls by $U_s V/V_0$ every ps |
-| `msst_energy` | float64 | eV | the energy of the motion of the box and of the work of the shock. Its sum with `total_energy` is conserved when `"mu"` is 0, up to the error of the integrator |
+| `msst_energy` | float64 | eV | the energy of the motion of the box and of the work of the shock. Its sum with `total_energy` is conserved, up to the error of the integrator, when `"mu"` is 0 and as long as the volume stays below $V_0$ |
 
 ## How it acts
 

@@ -97,7 +97,9 @@ to `run` or `iterate` as `controls`.
   step in proportion. The shortest value of all atoms, kept within the limits, is the time
   step of the following steps.
 - **Lower limit.** When `min_timestep` is longer than the time step that `max_distance`
-  allows, `min_timestep` is used, and the fastest atoms move farther than `max_distance`.
+  allows, `min_timestep` is used, and the fastest atoms move farther than `max_distance`. It
+  must be shorter than the longest time step: than `max_timestep`, or than the time step of
+  `MolecularDynamics` if you give none.
 - **Time and baths.** `time` in `thermo` and in the frames is the sum of the time steps. The
   thermostat, the barostat and the Langevin baths use the current time step, and their
   damping times in ps do not change. The next run starts again from the time step of
@@ -113,6 +115,10 @@ to `run` or `iterate` as `controls`.
 `max_timestep` that is not positive, a `min_timestep` that is not shorter than
 `max_timestep`, and an `every` that is not a positive integer.
 
-`run` and `iterate` raise it when a run has two `AdaptiveTimestep`, or one together with a
-[`Deform`](deformation.md), a moving [`Wall`](walls.md), a moving
-[`Indenter`](indentation.md) or atoms that a `Move` moves.
+`run` and `iterate` raise it, in MDAPY and in LAMMPS, when
+
+- `max_timestep` is `None` and `min_timestep` is not shorter than the time step of
+  `MolecularDynamics`;
+- a run has two `AdaptiveTimestep`, or one together with a [`Deform`](deformation.md), a
+  moving [`Wall`](walls.md), a moving [`Indenter`](indentation.md) or atoms that a `Move`
+  moves.

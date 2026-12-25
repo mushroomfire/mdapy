@@ -14,10 +14,18 @@ run. `Switch` does this. It is a [control](controls.md) of [molecular dynamics](
 with which the atoms feel the forces of $(1-\lambda) U + \lambda U_\mathrm{target}$, while
 $\lambda$ goes from 0 to 1, or back.
 
-The integral of $U_\mathrm{target} - U$ over $\lambda$ is the difference of the two free
-energies. If the free energy of the target is known, this yields the free energy of your
-system. For a solid the target is an Einstein crystal of [`Springs`](#springs), and for a
-liquid the [Uhlenbeck–Ford model](potentials/pair-potentials.md#the-uhlenbeckford-model).
+The free energy of the target minus that of the potential is an integral over $\lambda$,
+
+$$
+F_\mathrm{target} - F = \int_0^1 \langle U_\mathrm{target} - U \rangle_\lambda \, d\lambda,
+$$
+
+where $\langle\dots\rangle_\lambda$ is the average over a simulation with the mixed forces
+at this $\lambda$. In a run in which λ changes slowly, the values along the way take the
+place of these averages. If the free energy of the target is known, this yields the free
+energy of your system. For a solid the target is an Einstein crystal of
+[`Springs`](#springs), and for a liquid the [Uhlenbeck–Ford
+model](potentials/pair-potentials.md#the-uhlenbeckford-model).
 [`free_energy`](../properties/free-energy.md) does the whole calculation for you.
 
 In this example solid argon at 40 K is switched to springs at the sites of its atoms in 20
@@ -117,8 +125,9 @@ switching is slow enough for the atoms to follow.*
   mixture. A target that computes no virial, such as `Springs`, adds nothing to the virial,
   as in `fix ti/spring`.
 - **Recorded columns.** `<name>_lambda` is λ. `<name>_difference` is the energy of the
-  target minus the energy of the potential in eV, neither of them scaled by λ. The integral
-  of this difference over λ along a slow run is the difference of the free energies.
+  target minus the energy of the potential in eV, neither of them scaled by λ. Its integral
+  over λ along a slow run from λ = 0 to 1 is the free energy of the target minus that of the
+  potential. From 1 to 0 the integral has the opposite sign.
 - **On the [GPU](gpu.md).** The target must compute there too, so it is a calculator with
   `device="cuda"`, `Springs` or `None`. One neighbor list with the longer of the two cutoffs
   serves both.
@@ -149,7 +158,7 @@ for a `start` or `stop` outside 0 to 1.
 
 - a run has two `Switch`, or two controls with the same name;
 - there is a barostat and the target computes no virial;
-- the run is in LAMMPS;
+- the run is in LAMMPS, has `beads` or uses `"msst"`;
 - the potential is on the GPU and the target does not compute there;
 - the run also has a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), a
   [`Deposit`](deposition.md), a heat field or moving [magnetic moments](spin-lattice.md).

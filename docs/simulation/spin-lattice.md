@@ -155,9 +155,11 @@ only 128 of them.*
     but among moments that do not, so use only averages of the lattice too.
 
 The precession does not change how the moments are distributed at a temperature. Following
-it is expensive, however. It takes about four computations of the potential in each time
-step, and the fastest precession limits the time step. Without precession a step needs only
-one computation, the one of the forces, and you can use the time step of the atoms:
+it is expensive, however, when all moments turn together, as they do with `longitudinal` or
+with the fields of another calculator. It then takes about four to six more computations of
+their fields in each step, and the fastest precession limits the time step. Without
+precession a step needs only one computation, the one of the forces, and you can use the
+time step of the atoms:
 
 ```python
 bath = SpinLangevin(1000, 0.0, longitudinal=100.0, precession=False, seed=2)
@@ -217,7 +219,7 @@ A run with moving moments adds these columns to `thermo`:
 | `magnetic_energy` | float64 | eV | the energy of the `SpinHamiltonian`, which is part of `potential_energy`; null when another calculator computes fields of the moments |
 | `spin_temperature` | float64 | K | the temperature of the moments at this step, computed [from their directions or, when the sizes change, from the vectors](#the-temperature-of-the-moments); null for moments of fixed sizes when another calculator computes fields |
 
-They are null in runs without moving moments.
+Without moving moments `thermo` does not have these columns.
 
 `compute` of a `SpinHamiltonian` returns `mforces` in addition to the energy, the forces and
 the virial if you ask for it. This is an (N, 3) float64 array, minus the derivative of the
@@ -310,9 +312,10 @@ The thermostats, barostats and controls of the atoms act as they do without mome
 
 - **Fixed sizes.** `spin_temperature` is the mean square of the torques divided by the mean
   curvature of the energy on the spheres of the moments [(Nurdin and Schotte
-  2000)](../reference/references.md#nurdin2000). In a small system without magnetic order
-  its value in one frame scatters, and the average of these values is too high. It is
-  reliable only when the two means are taken over many atoms, so use a larger system.
+  2000)](../reference/references.md#nurdin2000). Without magnetic order the values of single
+  steps scatter widely around the temperature and can even be negative. In iron at 1500 K
+  their standard deviation was 5200 K with 128 atoms, 190 K with 1024 and 77 K with 8192. In
+  a small system the average over a run does not repair this, so use a larger one.
 - **Free sizes.** It is the mean of $\mathbf m_i \cdot \partial E / \partial \mathbf m_i$
   divided by 3 k<sub>B</sub>. This needs an energy that rises with the sizes, such as
   `landau`.
@@ -339,7 +342,7 @@ which conserves the energy.
 | `InvalidParameter` | a parameter of `SpinLangevin` is invalid: `damping` is negative, or 0 without `longitudinal`; `longitudinal` is not positive; the temperature is negative; `precession` is not a bool, or is `False` with `longitudinal` and a damping that is not 0 |
 | `InvalidParameter` | a run has a `SpinLangevin` although its potential computes no fields of the moments, or in the LAMMPS engine, or it has two of them |
 | `InvalidParameter` | an `Overlay` contains two `SpinHamiltonian`, the atoms move with the exchange of shells, or the first vector of the box is not along x or the second not in the xy plane |
-| `InvalidParameter` | moments are combined with `beads`, many processes, `"msst"`, a [`Switch`](switching.md), a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) or a heat field for the thermal conductivity, or a `SpinLangevin` with a [`Deposit`](deposition.md) |
+| `InvalidParameter` | moments are combined with `beads`, many processes, `"msst"`, a [`Switch`](switching.md), a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), a [`Deposit`](deposition.md) or a heat field for the thermal conductivity |
 
 ## See also
 

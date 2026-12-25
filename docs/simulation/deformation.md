@@ -132,10 +132,10 @@ or free (uniaxial stress). b: Copper sheared in the xy plane. c: Graphene stretc
 its zigzag and its armchair direction, for a thickness of 3.35 Å.*
 
 **Uniaxial strain (a).** The stress along x rises by 134 GPa per unit strain over the first
-percent. The elastic constant C11 of this potential at 300 K is 137 GPa, from [elastic
-constants from molecular dynamics](../properties/md-elastic.md). At 0 K it is 169 GPa, so
-the vibrations of the atoms soften copper by a fifth with this potential. As the strain
-grows, the stress rises less, to 15 GPa at 20 %.
+percent. The elastic constant C11 of this potential at 300 K is 137 GPa, computed as in
+[Elastic constants from molecular dynamics](../properties/md-elastic.md). At 0 K it is 169
+GPa, so the vibrations of the atoms soften copper by a fifth with this potential. As the
+strain grows, the stress rises less, to 15 GPa at 20 %.
 
 **Uniaxial stress (a).** Once the barostat has let the sides move in, the stress rises by 45
 GPa per unit strain over the first 2 %. Young's modulus along [100] is 46.5 GPa at 300 K.

@@ -89,8 +89,9 @@ with plot.style():
 Temperature against pressure.*
 
 **Shock velocity (a).** It rises from 4.6 to 5.4 km/s as the particle velocity rises from
-0.25 to 1.07 km/s. Between 0.9 and 1.07 km/s it is about 5.18 km/s, the velocity of the
-front that a [piston](walls.md) at 1 km/s drove.
+0.25 to 1.07 km/s. At a particle velocity of 1 km/s the line between the last two points is
+at 5.27 km/s. The front that a [piston](walls.md) at 1 km/s drove was 2 % slower, at 5.18
+km/s.
 
 **Temperature (b).** Up to 30 GPa the crystal stays elastic. Its shear stress, half the
 difference between the pressure along z and the pressure across it, grows to 4.5 GPa. At 40
@@ -152,10 +153,14 @@ parameters:
 `run` and `iterate` raise `InvalidParameter` for `"nphug"` when
 
 - the pressure is missing, or has a start and a stop;
-- a temperature is given, or the thermostat is `"langevin"`, or the run has a `Langevin` or
-  a [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics);
+- a temperature is given, or the thermostat is `"langevin"`, or the run has a `Langevin`, a
+  [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), a
+  [`TwoTemperature`](two-temperature.md) or a [`Deposit`](deposition.md);
 - the barostat is `"xy"`, or the box is not periodic in every direction;
-- atoms are held or moved;
+- the barostat acts along one axis, and the first vector of the box is not along x or the
+  second is not in the xy plane;
+- a [`Hold` or a `Move`](controls.md) holds or moves atoms. A `movable` column is allowed;
+- the calculator does not compute virials;
 - the atoms have no temperature at the start, because the masses of the thermostat and
   barostat need one;
 - `hugoniot` is not three finite numbers with a positive volume.

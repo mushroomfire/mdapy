@@ -1,6 +1,10 @@
 # 键取向关联
 
-`BondOrientationalCorrelation` 按两个原子之间的距离给出它们的局部环境彼此转过多少：环境相同且取向一致时（如在同一晶体中）为 1，彼此毫无关系时为 0。它显示多晶中晶体有序能延伸多远，或者玻璃、液体中是否存在这种有序，这是单个原子的 [Steinhardt 参数](steinhardt.md)无法告诉你的。对于数值型性质的关联，用[空间关联函数](spatial-correlation.md)。
+键取向关联表示晶体的有序延伸多远。它比较两个原子周围的键的方向，给出这种一致程度随两者距离的变化。如果两个原子周围的环境相同，取向也相同，例如在同一个晶体中，它就是 1；如果两者没有联系，它就是 0。单个原子的 [Steinhardt 参数](steinhardt.md)给不出这一点，因为它们与取向无关。
+
+可以用它来衡量多晶中的有序延伸多远，或者判断玻璃和液体中有没有这种有序。如果要计算的性质是一个数，请使用[空间关联函数](spatial-correlation.md)。
+
+在 MDAPY 中它是 `BondOrientationalCorrelation` 类：
 
 ```python
 import numpy as np
@@ -8,7 +12,7 @@ from mdapy.analysis import BondOrientationalCorrelation, SteinhardtParameters
 from mdapy.build import build_crystal, build_polycrystal
 from mdapy.visualization import plot
 
-# 两种晶粒尺寸的铜，原子位移约 0.1 Å
+# 晶粒有两种尺寸的铜，原子偏移约 0.1 Å
 copper = build_crystal("fcc", 3.615, elements="Cu")
 rng = np.random.default_rng(0)
 order = BondOrientationalCorrelation(
@@ -39,7 +43,7 @@ with plot.style():
 
 ![多晶中键取向的关联](images/bond-orientational-correlation.png)
 
-*边长 70 Å 盒子中的铜，分为 8 个晶粒和 64 个晶粒，晶粒宽约 35 Å 和 18 Å。随着两个原子越来越少处于同一晶粒，关联下降：64 个晶粒时在约 20 Å 处降到零，8 个晶粒时要到 30 Å 以外。曲线上的凹坑是位于晶体近邻壳层之间的区间，其中的原子对大多有一个原子在晶界上。*
+*边长 70 Å 的盒子中铜多晶的关联，一种有 8 个晶粒，宽约 35 Å，另一种有 64 个晶粒，宽约 18 Å。它随距离下降，因为相距较远的两个原子较少在同一个晶粒中。有 64 个晶粒时，它在约 20 Å 处降到零。有 8 个晶粒时，在 30 Å 处仍约为 0.1。曲线凹下去的地方，是完美晶体中近邻很少或没有近邻的距离，所以那里的原子对大多有一个原子在晶界上。*
 
 ## 参数 { #parameters }
 
@@ -47,53 +51,61 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `parameters` | `SteinhardtParameters` | 6 阶，`voronoi=True, weighted=True` | | 阶数，以及原子的哪些近邻构成它的环境：见 [Steinhardt 参数](steinhardt.md#parameters)；不带 `average` 和 `solid` |
-| `cutoff` | float64 | 15 | Å | 两个原子间的最大距离；可以超过盒子 |
-| `bins` | int32 | 75 | | 等宽区间的个数 |
+| `parameters` | `SteinhardtParameters` | 6 阶，`voronoi=True, weighted=True` | | 阶数，以及用哪些近邻来定义原子周围的环境，见 [Steinhardt 参数](steinhardt.md#parameters)；不能使用 `average` 和 `solid` |
+| `cutoff` | float64 | 15 | Å | 两个原子之间的最大距离；可以大于盒子 |
+| `bins` | int32 | 75 | | 从 0 到 `cutoff` 等分成多少个区间 |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数。`neighbors` 是构成环境所用的近邻，与 `SteinhardtParameters` 接收的相同；`cutoff` 以内的原子对在找到的同时即求和，不保存。
+`compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数是[所有分析共有的](index.md#parameters)。传入的近邻列表只用来确定原子周围的环境，必须与 `SteinhardtParameters` 相符。`cutoff` 以内的原子对总是由 MDAPY 自己搜索，而且不保存。
 
-以 Voronoi 面确定近邻适合玻璃或液体，那里没有某个距离或数目能区分近邻与非近邻；对于密排晶体，取 12 个最近邻同样好，而且更快。
+**选用哪些近邻。** 在玻璃或液体中，没有哪个距离或个数能把近邻与其他原子分开。默认使用隔着 Voronoi 胞的面相对的近邻，适合这类体系。在密堆积晶体中，12 个最近邻同样好用，而且更快。
 
 ## 结果 { #results }
 
-返回 `BondOrientationalCorrelationResult`：
+`compute` 返回 `BondOrientationalCorrelationResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `r` | (bins,) float64 | 区间中心（Å） |
-| `edges` | (bins + 1,) float64 | 区间边界（Å） |
-| `correlation` | (degrees, bins) float64 | 每个阶数的关联 $G_l(r)$；没有原子对的区间为 NaN，对所有原子都为零的阶数（如 fcc 中的奇数阶）也为 NaN |
-| `pairs` | (bins,) int64 | 每个区间内的原子对数，每对只计一次 |
-| `degrees` | int32 元组 | 每一行对应的阶数；`result[6]` 是 6 阶那一行 |
+| `r` | (bins,) float64 | 各区间的中心（Å） |
+| `edges` | (bins + 1,) float64 | 各区间的边界（Å） |
+| `correlation` | (degrees, bins) float64 | 每个阶数的关联 $G_l(r)$；没有原子对的区间为 NaN；如果某个阶数对所有原子都为零，例如 fcc 中的奇数阶，也为 NaN |
+| `pairs` | (bins,) int64 | 每个区间中有多少个原子对，每对只计一次 |
+| `degrees` | int32 元组 | 每一行的阶数；`result[6]` 是 6 阶的那一行 |
 
-**噪声。** 对于取向随机的环境，当一个区间内有 $n$ 个原子对时，$G_l$ 在 0 附近的涨落约为 $1/\sqrt{(2l+1)\,n}$；相邻原子协同运动时涨落更大。
+**噪声。** 如果各处环境的取向是随机的，$G_l$ 就在 0 附近涨落，幅度约为 $1/\sqrt{(2l+1)\,n}$，其中 $n$ 是一个区间中的原子对数。如果相邻的原子一起运动，涨落更大。
 
-**不给出关联长度。** 关联长度取决于拟合从哪里开始、拟合什么曲线，在玻璃中可相差两倍或更多；引用它时须同时给出这两项。
+**不给出关联长度。** 结果中没有关联长度。这个长度取决于用什么曲线拟合，以及从多大的距离开始拟合，在玻璃中可以相差两倍或更多。如果要发表关联长度，请把这两点都写明。
 
 ## 错误 { #errors }
 
-当 `parameters` 不是 `SteinhardtParameters`、或带有 `average` 或 `solid`，以及 `cutoff` 或 `bins` 不为正时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常；访问未计算的阶数时 `result[l]` 抛出 `KeyError`。
+遇到下面的情况，构造函数会抛出 `InvalidParameter`：
+
+- `parameters` 不是 `SteinhardtParameters`，或者使用了 `average` 或 `solid`；
+- `cutoff` 不是正的有限数；
+- `bins` 不是正整数。
+
+如果近邻列表不合适，`compute` 会抛出该异常。如果没有计算过阶数 $l$，`result[l]` 会抛出 `KeyError`。
 
 ## 定义 { #definition }
 
-记 $q_{lm}(i)$ 为原子 $i$ 各键的球谐函数对其近邻取平均的值，与 [Steinhardt 参数](steinhardt.md#definition)相同，则
+设 $q_{lm}(i)$ 是原子 $i$ 的各个键的球谐函数对它的近邻取的平均，与 [Steinhardt 参数](steinhardt.md#definition)相同。关联为
 
 $$
 G_l(r) = \frac{\left\langle \sum_{m=-l}^{l} q_{lm}(i)\, q_{lm}(j)^* \right\rangle_{r_{ij} \in \text{bin}}}
 {\left\langle \sum_{m=-l}^{l} \lvert q_{lm}(i) \rvert^2 \right\rangle_i} ,
 $$
 
-分子是对距离落在该区间内的原子对（含周期镜像）取平均，分母是对所有原子取平均。对 $m$ 的求和在整个体系旋转时不变。在只有 $q_l$ 大的原子才有的距离处，$G_l$ 可以大于 1；在各环境彼此转开之处，它为负。
+分子对距离 $r_{ij}$ 落在这个区间中的原子对取平均，包括周期镜像。分母对所有原子取平均。
 
-这就是 [Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012) 的函数，以其在 $r = 0$ 处的值归一化；他们先把每个原子的球谐函数与其近邻的取平均，并指出不做这一步平均的原始值（此处所用）给出相近的结果。
+整个体系旋转时，对 $m$ 的求和不变。如果在某个距离处，只有 $q_l$ 较大的原子才有近邻，$G_l$ 就可能大于 1。如果两个原子周围环境的取向彼此错开，它就是负的。
+
+这就是 [Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012) 的函数，用它在 $r = 0$ 处的值归一化。他们先把每个原子的球谐函数与它的近邻的取平均。MDAPY 使用没有这样平均的球谐函数，据他们说，结果相近。
 
 !!! quote "请引用"
     [Steinhardt et al. (1983)](../reference/references.md#steinhardt1983) 和 [Leocmach and Tanaka (2012)](../reference/references.md#leocmach2012)。
 
 ## 另见 { #see-also }
 
-- [Steinhardt 参数](steinhardt.md)，含近邻之间的类固体键。
-- freud [`CorrelationFunction`](https://freud.readthedocs.io/en/latest/modules/density.html#freud.density.CorrelationFunction)，一次处理一个分量。
+- [Steinhardt 参数](steinhardt.md)还统计近邻之间的类固体键。
+- freud 用 [`CorrelationFunction`](https://freud.readthedocs.io/en/latest/modules/density.html#freud.density.CorrelationFunction) 每次计算一个分量。
 
-<!-- translated from 87f173733ef7 -->
+<!-- translated from 4f48955bd10c -->

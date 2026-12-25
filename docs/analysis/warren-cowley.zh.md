@@ -1,6 +1,8 @@
 # Warren–Cowley 参数
 
-`WarrenCowley` 度量合金的化学短程有序：每种元素的近邻中另一种元素是比合金整体更富还是更贫，可按最近邻或按壳层逐层统计。
+Warren–Cowley 参数衡量合金的化学短程有序。它们说明，在一种元素的近邻中，另一种元素比在整个合金中更多还是更少。在随机合金中，参数为 0；两种元素喜欢彼此相邻时为负，互相避开时为正。
+
+在 MDAPY 中它是 `WarrenCowley` 类。它对最近邻计算这些参数，也可以对每个近邻壳层分别计算：
 
 ```python
 import numpy as np
@@ -22,7 +24,7 @@ shells.alpha.shape  # (2, 2, 2)：壳层、行、列
 same = WarrenCowley(cutoff=(2.7, 3.3)).compute(system)
 ```
 
-有序晶体与元素被打乱的同一批原子，在 bcc 晶格的前四个壳层上对比：
+下一个例子在 bcc 晶格的前四个壳层上，把有序的晶体与打乱元素之后的同一批原子作比较：
 
 ```python
 from mdapy.visualization import plot, render
@@ -51,11 +53,11 @@ with plot.style():
 ```
 
 ![CsCl 型有序的 CuZn](images/warren-cowley-b2.png){ width="49%" }
-![按壳层的 Warren–Cowley 参数](images/warren-cowley.png){ width="49%" }
+![各壳层的 Warren–Cowley 参数](images/warren-cowley.png){ width="49%" }
 
-*左：CsCl 型有序的 CuZn，Cu 为橙色，Zn 为灰紫色。右：Cu 周围 Zn 按壳层的有序度，只含 Zn 的壳层为 −1，只含 Cu 的壳层为 1；元素打乱后保持在 0 附近。*
+*左：CsCl 型有序的 CuZn，Cu 为橙色，Zn 为灰紫色。右：各壳层中 Cu 周围 Zn 的参数。在有序的晶体中，只含 Zn 的壳层为 −1，只含 Cu 的壳层为 1。元素打乱之后，它保持在 0 附近，这里偏离不超过约 0.1。*
 
-单个壳层的参数，所有元素对一次给出，以带数值的矩阵表示：
+`plot.warren_cowley` 把一个壳层中所有元素对的参数画成矩阵，并标出数值：
 
 ```python
 from mdapy.build import random_alloy
@@ -73,41 +75,57 @@ with plot.style():
 
 ![矩阵形式的 Warren–Cowley 参数](images/warren-cowley-matrix.png)
 
-*左：L1<sub>2</sub> 有序的 Cu<sub>3</sub>Au，其中 Au 周围只有 Cu，因此 Au–Au 参数为 1。右：随机 CoCrFeNi，每个元素对都接近 0。对于多个壳层的参数，用 `shell` 选择要画的壳层；见[绘图](visualization/plots.md)。*
+*左：L1<sub>2</sub> 有序的 Cu<sub>3</sub>Au。Au 的最近邻都是 Cu，所以 Au–Au 的参数为 1。右：随机的 CoCrFeNi 合金，所有元素对的参数都接近 0。*
+
+如果结果中有几个壳层，用 `shell` 选择要画哪一个，见[绘图](visualization/plots.md)。
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `cutoff` | float64 或 float64 序列 | `None` | Å | 距离小于它的是近邻；递增的截断半径构成壳层，每层从前一个截断半径到它自己的截断半径 |
-| `num_neighbors` | int32 或 int32 序列 | `None` | | 代替 `cutoff`，最近邻个数；序列表示依次由这么多个最近邻构成的壳层，如 fcc 中的 (12, 6, 24) |
+| `cutoff` | float64 或 float64 序列 | `None` | Å | 距离小于它的原子是近邻；给出一系列递增的截断半径时，每两个相邻的截断半径之间是一个壳层，第一个壳层从 0 开始 |
+| `num_neighbors` | int32 或 int32 序列 | `None` | | 代替 `cutoff`，取多少个最近邻；给出序列时，是每个壳层的近邻数，例如 fcc 中的 (12, 6, 24) |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数；体系需要 `element` 列。给定的近邻列表必须达到截断半径，或包含每个原子的 `num_neighbors` 个最近邻。
+`compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数是[所有分析共有的](index.md#parameters)。体系需要 `element` 列。如果传入近邻列表，它的截断半径不能小于最大的 `cutoff`，或者它必须包含每个原子在所有壳层中的最近邻。
 
 ## 结果 { #results }
 
-返回 `WarrenCowleyResult`：
+`compute` 返回 `WarrenCowleyResult`：
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `elements` | str 元组 | 元素，按原子序数排列 |
-| `alpha` | (n, n) float64 | $\alpha_{ab}$，第 $a$ 行第 $b$ 列；某元素的原子没有近邻时为 NaN；有壳层时为 (shells, n, n) |
-| `result[a, b]` | float64 | 一个参数；有壳层时为各壳层组成的数组 |
-| `result[a, b, shell]` | float64 | 一个壳层的参数 |
+| `elements` | str 元组 | 各种元素，按原子序数排列 |
+| `alpha` | (n, n) float64 | 第 $a$ 行第 $b$ 列是 $\alpha_{ab}$，$n$ 是元素数；如果某种元素的原子没有近邻，它那一行为 NaN；要求按壳层计算时为 (shells, n, n) |
+| `result[a, b]` | float64 | 一对元素的参数；要求按壳层计算时，是各壳层的值组成的数组 |
+| `result[a, b, shell]` | float64 | 按壳层计算时，一个壳层的参数，壳层从 0 开始编号 |
 
 ## 错误 { #errors }
 
-`cutoff` 和 `num_neighbors` 没有恰好给出一个、其值不为正、截断半径不递增或近邻数不是整数时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，没有 `element` 列时抛出 `MissingProperty`；元素不在体系中时 `result[a, b]` 抛出 `InvalidParameter`，对单个壳层的参数调用 `result[a, b, shell]` 也抛出该异常。
+遇到下面的情况，构造函数会抛出 `InvalidParameter`：
+
+- `cutoff` 和 `num_neighbors` 都没有给出，或者两个都给出了；
+- 某个截断半径不为正，或者各截断半径不是递增的；
+- 某个近邻数不是整数，或者小于 1。
+
+如果近邻列表不合适，`compute` 会抛出 `InvalidParameter`。如果体系没有 `element` 列，则抛出 `MissingProperty`。如果体系中没有其中某种元素，`result[a, b]` 会抛出 `InvalidParameter`。如果结果没有壳层，`result[a, b, shell]` 会抛出该异常。
 
 ## 定义 { #definition }
+
+元素 $a$ 和 $b$ 的参数为
 
 $$
 \alpha_{ab} = 1 - \frac{p(b \mid a)}{x_b},
 $$
 
-其中 $p(b \mid a)$ 是元素 $a$ 所有原子的近邻中元素 $b$ 原子所占比例，$x_b$ 是 $b$ 在体系中的比例；对某个壳层，近邻即该壳层的近邻。随机合金中它为 0，相互吸引的元素对为负，相互排斥的元素对为正；在取 8 个近邻的 CsCl 结构中，异类元素间 $\alpha_{ab} = -1$，同类元素间为 1。
+这里 $p(b \mid a)$ 是元素 $a$ 的所有原子的近邻中，元素 $b$ 的原子所占的比例，$x_b$ 是 $b$ 在体系中的比例。对于一个壳层，只计入这个壳层中的近邻。
+
+在取 8 个近邻的 CsCl 结构中，异种元素之间 $\alpha_{ab}$ 为 −1，同种元素之间为 1。
 
 !!! quote "请引用"
     [Cowley (1950)](../reference/references.md#cowley1950)。
 
-<!-- translated from 23fcbeac73f4 -->
+## 另见 { #see-also }
+
+- [亚晶格有序](sublattice-order.md)衡量 bcc 合金的长程有序。
+
+<!-- translated from 7df2643c46b7 -->

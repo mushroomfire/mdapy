@@ -1,6 +1,8 @@
 # 环统计
 
-`RingStatistics` 找出成键网络（如二氧化硅、非晶硅、碳或冰）中的环：由化学键构成、经过互不相同原子的闭合路径，其中任意两个原子沿网络走都不比沿环走更近，即 Franzblau 的最短路径环。它给出每个环、每种大小的环数，以及每个原子所在的环数。
+在二氧化硅、非晶硅、碳或冰这样的成键网络中，原子会构成环：从一个原子出发，沿着键一个接一个地走，最后回到这个原子的闭合路径。环的大小描述最近邻以外的网络结构。例如，晶体硅和石墨烯中只有六元环，而玻璃中有多种大小的环。
+
+在 MDAPY 中，`RingStatistics` 类找出这些环。它统计 Franzblau 定义的最短路径环：环上任意两个原子，沿整个网络走都不会比沿环走更近。结果包含每一个环、每种大小的环数，以及每个原子在多少个环中：
 
 ```python
 import numpy as np
@@ -24,7 +26,7 @@ rings.counts  # [0, 0, 0, 0, 0, 2, 60, 2, 0]：两个五元环，两个七元环
 rings.atoms[0], rings.sizes[0]  # 第一个环的原子及其大小
 defect = defect.with_columns(rings)  # 每个原子所在的环数
 
-mesh, ring = rings.polygons(defect)  # 每个环对应一个扇形三角形组
+mesh, ring = rings.polygons(defect)  # 每个环由一组围绕中心的三角形画成
 size = rings.sizes[ring]
 named = {f"{n} atoms": colormap([n], "coolwarm", (5, 7))[0] for n in (5, 6, 7)}
 render(defect, "images/rings.png", radius=0.35, bonds=1.7, mesh=mesh,
@@ -34,7 +36,7 @@ render(defect, "images/rings.png", radius=0.35, bonds=1.7, mesh=mesh,
 
 ![Stone–Wales 缺陷的环](images/rings.png)
 
-*带 Stone–Wales 缺陷的石墨烯中的环，按大小着色：转过的键在六元环之间形成两个五元环（蓝色）和两个七元环（红色）。*
+*带有 Stone–Wales 缺陷的石墨烯中的环，按大小着色。转过的那个键使六元环之间出现两个五元环（蓝色）和两个七元环（红色）。*
 
 ## 参数 { #parameters }
 
@@ -42,49 +44,66 @@ render(defect, "images/rings.png", radius=0.35, bonds=1.7, mesh=mesh,
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `max_size` | int32 | 8 | | 最大的环，至多 36 |
+| `max_size` | int32 | 8 | | 最大的环，最多 36 |
 | `min_size` | int32 | 3 | | 最小的环，至少 3 |
 | `cutoff` | float64 | `None` | Å | 距离小于它的原子成键 |
-| `cutoffs` | dict of (str, str) to float64 | `None` | Å | 每对元素 `(a, b)` 的键长上限，顺序任意；未给出的元素对不成键，同[团簇](clusters.md) |
+| `cutoffs` | dict，从 (str, str) 到 float64 | `None` | Å | 每对元素 `(a, b)` 的键长，顺序任意；没有给出的元素对永远不成键，与[团簇分析](clusters.md)相同 |
 
-不给 `cutoff` 或 `cutoffs` 时，化学键取体系[拓扑](../structures/topology.md)中的键（如 LAMMPS data 文件中的键），每根键连接两个原子的最近周期镜像。`compute(system, *, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数。耗时随从每个原子出发、长度不超过最大环一半的路径数增长：一千个原子的金刚石中，找大小不超过 12 的环需要十分之一秒。
+如果 `cutoff` 和 `cutoffs` 都不给出，MDAPY 就使用体系的[拓扑](../structures/topology.md)中的键，例如 LAMMPS 的 data 文件中的键。每个键连接它的两个原子最近的周期镜像。
+
+`compute(system, *, progress=None, cancel=None)` 的 `progress` 和 `cancel` 与[所有分析](index.md#parameters)的相同。它不接受近邻列表。
+
+**计算量。** 耗时随路径的数量增加，这里指从每个原子出发、长度不超过最大环一半的路径。对于 1000 个原子的金刚石，用 10 个核时，找出不超过 8 个原子的环约需 0.02 s，不超过 12 个原子的需要零点几秒，不超过 14 个原子的约需 2 s。
 
 ## 结果 { #results }
 
-返回 `RingResult`：
+`compute` 返回 `RingResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `atoms` | (M, max_size) int64 | 每个环上按顺序排列的原子，从索引最小的原子开始，朝其两个近邻中索引较小者方向；末尾之后填 -1 |
-| `shifts` | (M, max_size, 3) int32 | 环中每个原子相对第一个原子所在的周期镜像，因此 `positions[atoms] + shifts @ box.matrix` 给出完整的环 |
+| `atoms` | (M, max_size) int64 | 每个环的原子，沿环排列，从索引最小的原子开始，走向它的两个近邻中索引较小的那个；最后一个原子之后是 -1 |
+| `shifts` | (M, max_size, 3) int32 | 环上每个原子相对第一个原子的周期镜像，所以 `positions[atoms] + shifts @ box.matrix` 就是完整的环 |
 | `sizes` | (M,) int64 | 每个环的原子数 |
 | `counts` | (max_size + 1,) int64 | 每种大小的环数 |
-| `per_atom` | (N,) int64 | 每个原子所在的环数；对应的列为 `rings` |
+| `per_atom` | (N,) int64 | 每个原子在多少个环中；它的列是 `rings` |
 
-环按其第一个原子、其次按大小、再按原子排序。`polygons(system)` 返回环的 `TriangleMesh`（围绕每个环中心的扇形三角形），以及每个三角形所属的环，用于 `render(mesh=..., mesh_color=...)`。
+环先按第一个原子排序，再按大小，最后按其他原子排序。
+
+要画出这些环，可以调用 `polygons(system)`。它返回一个 `TriangleMesh`，其中每个环由一组围绕中心的三角形构成，同时返回每个三角形属于哪个环。像例子中那样，把它们传给 `render(mesh=..., mesh_color=...)`。
 
 ## 错误 { #errors }
 
-大小不是满足 3 ≤ `min_size` ≤ `max_size` ≤ 36 的整数，或同时给出 `cutoff` 和 `cutoffs` 时，`RingStatistics` 抛出 `InvalidParameter`；不给截断半径而体系拓扑中没有化学键，或给 `cutoffs` 而体系没有元素列时，`compute` 抛出 `MissingProperty`。
+遇到下面的情况，构造函数会抛出 `InvalidParameter`：
+
+- `min_size` 或 `max_size` 不是整数，或者不满足 3 ≤ `min_size` ≤ `max_size` ≤ 36；
+- `cutoff` 和 `cutoffs` 两个都给出了；
+- 某个截断半径不为正；
+- `cutoffs` 中有未知的元素。
+
+如果没有给出截断半径，而体系的拓扑中又没有键，`compute` 会抛出 `MissingProperty`。如果使用了 `cutoffs`，而体系没有 `element` 列，它也抛出该异常。
 
 ## 定义 { #definition }
 
-环是经过互不相同原子的化学键闭合路径，原子以其周期镜像区分，因此无论盒子多小，绕过周期盒子一圈的路径都不是环。当环上任意两个原子之间在整个网络中最短路径的键数等于沿环较短的键数时，n 原子环是最短路径环：
+环是由键构成、经过互不相同的原子的闭合路径。一个原子的两个周期镜像算作不同的原子。因此，绕周期性盒子一圈的路径不是环，无论盒子多小。
+
+把 $n$ 个原子的环上的原子沿环编号，原子 $i$ 的位置是 $k_i$。如果对环上任意两个原子 $i$ 和 $j$ 都有
 
 $$
 d(i, j) = \min(|k_i - k_j|,\; n - |k_i - k_j|)
 $$
 
-其中 $i$、$j$ 是位于 $n$ 原子环第 $k_i$、$k_j$ 位置的原子，$d(i, j)$ 是网络中两者之间最短路径的键数。有捷径（两个原子之间经网络别处有更短路径）的环实际上是两个较小的环，予以舍弃。当两个原子由若干条长度相同的路径连接时，其中任意两条构成的环都是最短路径环：例如立方体的各个面和绕其体对角线的四个六元环；两个原子由三条长度为三根键的路径连接时，得到三个六原子环。其他定义在这类情形下有所不同：OVITO 的查找环保留其中一部分，而本原环（primitive ring）或强环（strong ring）保留得更少。
+这个环就是最短路径环。这里 $d(i, j)$ 是整个网络中两者之间的最短路径有多少个键，右边是沿环的两个方向中较少的键数。如果网络的其他地方有一条连接这两个原子的更短的路径，这条捷径就把环分成两个更小的环，原来的环不计入。
 
-每个环从其索引最小的原子出发寻找：从它开始对网络做广度优先搜索（每个周期镜像中的每个原子各为一个节点），给出长度不超过最大环一半的所有最短路径；2k 原子环是到达 k 键远处某原子、且没有其他公共原子的两条这样的路径，2k + 1 原子环是到达 k 键远处某根键两端的两条路径，仅当环上没有任何两个原子之间存在捷径时保留。
+**几条长度相同的路径。** 两个原子之间可以有几条最短路径。其中任意两条，只要没有其他共同的原子，就构成一个最短路径环，前提是其他原子之间也没有捷径。在立方体中，两个相对的顶角相隔三个键；除了六个面以外，立方体还有四个这样的六元环。在我们的测试中，OVITO 找到的环与此相同，只是默认不给出三个原子的环。其他定义，例如本原环（primitive ring）或强环（strong ring），保留的环更少。
+
+**怎样找到环。** MDAPY 从每个环中索引最小的原子出发寻找这个环。从这个原子做广度优先搜索，得到长度不超过最大环一半的所有最短路径。$2k$ 个原子的环，由两条通往相隔 $k$ 个键的同一个原子的路径构成。$2k + 1$ 个原子的环，由分别通往一个键两端的两条路径构成，这两端都相隔 $k$ 个键。这两条路径不能有其他共同的原子。最后，如果环上任意两个原子之间都没有捷径，MDAPY 就保留这个环。
 
 ## 另见 { #see-also }
 
-- OVITO [Find rings](https://docs.ovito.org/reference/pipelines/modifiers/find_rings.html)。
-- [团簇分析](clusters.md)，化学键定义相同。
+- [团簇分析](clusters.md)找出由同样的键连在一起的原子。
+- OVITO 中同样的分析是 [Find rings](https://docs.ovito.org/reference/pipelines/modifiers/find_rings.html)。
 
 !!! quote "请引用"
     [Franzblau (1991)](../reference/references.md#franzblau1991)。
 
-<!-- translated from 3b72a7f28c1e -->
+<!-- translated from e3c52f8f32ef -->

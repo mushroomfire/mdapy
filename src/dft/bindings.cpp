@@ -640,6 +640,18 @@ NB_MODULE(_dft, m) {
             return nb::make_tuple(m_out, k_out, b_out, p_out);
         },
         nb::arg("a"), nb::arg("k"), nb::arg("cutoff"), nb::arg("grid"), nb::arg("half") = false);
+    // the Miller indices (n, 3) of the fields of a wave vector, in the order of the response
+    m.def(
+        "wave_sphere",
+        [](Matrix a, std::array<double, 3> q, double cutoff, std::array<int, 3> grid) {
+            const auto sphere = mdapy::dft::wave_sphere(lattice_of(a), Vec3{q[0], q[1], q[2]}, cutoff, grid_of(grid));
+            std::int32_t* miller = nullptr;
+            auto out = new_array<std::int32_t>({sphere.size(), 3}, miller);
+            for (std::size_t g = 0; g < sphere.size(); ++g)
+                for (std::size_t i = 0; i < 3; ++i) miller[3 * g + i] = sphere.miller[g][i];
+            return out;
+        },
+        nb::arg("a"), nb::arg("q"), nb::arg("cutoff"), nb::arg("grid"));
     m.def(
         "monkhorst_pack",
         [](std::array<int, 3> n, std::array<double, 3> offset, bool time_reversal) {
@@ -1954,6 +1966,7 @@ NB_MODULE(_dft, m) {
             out["iterations"] = r.iterations;
             out["top_occupation"] = r.top_occupation;
             out["window_repairs"] = r.window_repairs;
+            out["electrons_above"] = r.electrons_above;
             if (in.held_exchange.any()) out["held_rounds"] = r.held_rounds;
             out["energy"] = r.energy;
             out["band"] = r.band;

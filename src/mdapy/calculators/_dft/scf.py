@@ -530,6 +530,22 @@ def _grids(
     return tuple(grid), tuple(smooth_grid)
 
 
+def bands_by_default(
+    electrons: float, smearing: str, magmoms: np.ndarray | None = None
+) -> int:
+    """The bands of each k-point and spin, or half those of spinors, where none
+    are given: for electrons, of a fixed total moment twice those of the
+    larger spin. With a smearing also the larger spin of the first moments of
+    collinear spins (none of a fixed total moment), and four."""
+    occupied = math.ceil(electrons / 2 - 1e-9)
+    if smearing == "fixed":
+        return occupied + max(4, math.ceil(0.1 * occupied))
+    larger = electrons
+    if magmoms is not None and np.ndim(magmoms) == 1:
+        larger = max(electrons, electrons + abs(float(np.sum(magmoms))))
+    return max(math.ceil(0.6 * electrons), math.ceil(larger / 2 - 1e-9) + 4)
+
+
 def run(
     cell,
     positions,
@@ -757,11 +773,13 @@ def run(
     in the potential of that density. The result holds unconverged, the bands that Davidson left
     above their tolerance at each step, summed over the k-points, and
     top_occupation, the largest occupation of the highest band at the last
-    step (a fraction of a full band): above about 1e-3 the bands are too few.
+    step (a fraction of a full band).
     Converged with electrons in the highest band, the run solves more bands
     once in its last potential and, where they lower the occupied ones, goes
     on from them (not with band groups, spinors or hybrids); the result
-    holds window_repairs, the k-points so taken up, summed over the checks. precision
+    holds window_repairs, the k-points so taken up, summed over the checks, and
+    electrons_above, the electrons of the cell that the bands above would hold
+    at the Fermi level of the run (NaN where they were not solved). precision
     "mixed": the first steps in single precision (complex bands, spinors
     too, and the real ones of gamma), then double precision to the end; the result holds single (1 for
     the steps in single precision); "auto": mixed on GPUs of little double
@@ -975,11 +993,9 @@ def run(
             magmoms = np.full(len(kinds), total_magnetization / len(kinds))
     default_bands = bands is None
     if bands is None:
-        occupied = math.ceil(most / 2 - 1e-9)
-        if smearing == "fixed":
-            bands = occupied + max(4, math.ceil(0.1 * occupied))
-        else:
-            bands = max(math.ceil(1.2 * most / 2), occupied + 4)
+        # a fixed total moment is in most
+        held = spin_orbit or total_magnetization is not None
+        bands = bands_by_default(most, smearing, None if held else magmoms)
     spins = 1
     if magmoms is not None:
         magmoms = np.asarray(magmoms, dtype=float)
@@ -1365,10 +1381,15 @@ def run(
             around = constraints.spheres(
                 cell, grid, positions, phonon["radii"], "smooth"
             )
-        # the form factors at |q + G| on the sphere of the density
+        # the form factors at |q + G| on the sphere of the fields of q
         wave = np.asarray(phonon["q"], dtype=float).reshape(3)
+        indices = (
+            _dft.wave_sphere(cell, wave.tolist(), density_cutoff, grid)
+            if wave.any()
+            else miller
+        )
         norms = np.linalg.norm(
-            (miller + wave) @ (2 * math.pi * np.linalg.inv(cell).T), axis=1
+            (indices + wave) @ (2 * math.pi * np.linalg.inv(cell).T), axis=1
         )
         local_q = np.array(
             [radial.local_potential(pp, norms, volume) for pp in pseudos]

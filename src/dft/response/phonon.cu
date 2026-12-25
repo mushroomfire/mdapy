@@ -206,8 +206,19 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         throw std::invalid_argument("the bands and eigenvalues of every k and k+q, and the weights of the k");
     const std::size_t species = in.local_factors.size() / std::max<std::size_t>(ng, 1);
     const bool has_core = !in.core_factors.empty();
-    if (in.local_factors.size() != species * ng || in.local_q.size() != species * ng ||
-        (has_core && (in.core_factors.size() != species * ng || in.core_q.size() != species * ng)))
+    // The fields of q hold the components of |q + G| within the cutoff, those
+    // that the density of the repeated cell has: cut at |G| instead, a field
+    // of q = -q modulo a reciprocal vector would not be real
+    const Sphere sphere = at_gamma ? pot.sphere() : wave_sphere(in.lattice, in.q, in.density_cutoff, in.grid);
+    const std::size_t nw = sphere.size();
+    // of this call alone, however it ends: the next respond_q is of another q
+    struct SphereOfWave {
+        Potentials& potentials;
+        ~SphereOfWave() { potentials.set_wave(nullptr); }
+    } of_this_call{pot};
+    pot.set_wave(at_gamma ? nullptr : &sphere);
+    if (in.local_factors.size() != species * ng || in.local_q.size() != species * nw ||
+        (has_core && (in.core_factors.size() != species * ng || in.core_q.size() != species * nw)))
         throw std::invalid_argument("the form factors of each species at |G| and at |q+G|");
     auto partner = [&](std::size_t k) { return at_gamma ? k : nk + k; };
     const double volume = pot.volume();
@@ -290,7 +301,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                                              pairs_all);
         aug_q = aug.get();
         if (!at_gamma) {
-            aug_wave = std::make_unique<Augmentation>(in.lattice, pot.sphere(), in.atoms, *in.augmentation,
+            aug_wave = std::make_unique<Augmentation>(in.lattice, sphere, in.atoms, *in.augmentation,
                                                       h.kernels(), starts, pairs_all, in.q);
             aug_q = aug_wave.get();
         }
@@ -402,17 +413,16 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
 
     // the perturbations of V_loc and of the core charge on the grid, the
     // periodic parts
-    const Sphere& sphere = pot.sphere();
     DeviceArray<int> miller_d;
     DeviceArray<std::int64_t> box_d;
     {
-        std::vector<int> miller(3 * ng);
-        for (std::size_t g = 0; g < ng; ++g)
+        std::vector<int> miller(3 * nw);
+        for (std::size_t g = 0; g < nw; ++g)
             for (int j = 0; j < 3; ++j) miller[3 * g + static_cast<std::size_t>(j)] = sphere.miller[g][static_cast<std::size_t>(j)];
         miller_d.upload(miller.data(), miller.size());
-        box_d.upload(sphere.box.data(), ng);
+        box_d.upload(sphere.box.data(), nw);
     }
-    DeviceArray<Complex> sphere_work(ng), box_work(points);
+    DeviceArray<Complex> sphere_work(std::max(ng, nw)), box_work(points);
     auto displacements = [&](const std::vector<double>& factors, DeviceArray<Complex>& out) {
         DeviceArray<double> factors_d;
         factors_d.upload(factors.data(), factors.size());
@@ -424,12 +434,12 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                 c.q[a] = in.q[static_cast<std::size_t>(a)];
                 c.tau[a] = in.atoms[i].position[static_cast<std::size_t>(a)];
             }
-            const double* f = factors_d.data() + static_cast<std::size_t>(in.atoms[i].species) * ng;
+            const double* f = factors_d.data() + static_cast<std::size_t>(in.atoms[i].species) * nw;
             for (int d = 0; d < 3; ++d) {
-                displacement_kernel<<<blocks(ng), kThreads>>>(ng, miller_d.data(), c, d, f, sphere_work.data());
+                displacement_kernel<<<blocks(nw), kThreads>>>(nw, miller_d.data(), c, d, f, sphere_work.data());
                 launched("the perturbation of a displacement");
                 Complex* to = out.data() + (3 * i + static_cast<std::size_t>(d)) * points;
-                scatter(sphere_work.data(), ng, box_d.data(), nullptr, 1, to, points);
+                scatter(sphere_work.data(), nw, box_d.data(), nullptr, 1, to, points);
                 pot.fft().to_real(to, 1);
             }
         }
@@ -439,26 +449,44 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     if (has_core) displacements(in.core_q, dcore);
     // complex fields of the dense grid on the smooth one of the bands, and
     // those of the bands added to fields of the dense grid
-    DeviceArray<std::int64_t> box_s;
+    // the components on both, by their places on each
+    DeviceArray<std::int64_t> box_s, box_both;
+    std::size_t nw_s = 0;
     DeviceArray<Complex> smooth_work;
     if (smooth) {
-        box_s.upload(smooth->sphere().box.data(), ng_s);
+        if (at_gamma) {
+            nw_s = ng_s;
+            box_s.upload(smooth->sphere().box.data(), ng_s);
+            box_both.upload(sphere.box.data(), ng_s);
+        } else {
+            const Sphere few = wave_sphere(in.lattice, in.q, in.smooth_cutoff, in.smooth_grid);
+            std::vector<std::int64_t> dense_places, smooth_places;
+            for (std::size_t g = 0, w = 0; g < few.size(); ++g) {  // both in one order
+                while (w < nw && sphere.miller[w] != few.miller[g]) ++w;
+                if (w == nw) throw std::logic_error("the smooth sphere of a wave vector is within the dense one");
+                dense_places.push_back(sphere.box[w]);
+                smooth_places.push_back(few.box[g]);
+            }
+            nw_s = few.size();
+            box_s.upload(smooth_places.data(), nw_s);
+            box_both.upload(dense_places.data(), nw_s);
+        }
         smooth_work.resize(points_h);
     }
     auto to_smooth = [&](const Complex* dense, Complex* out) {
         check_cuda(cudaMemcpy(box_work.data(), dense, points * sizeof(Complex), cudaMemcpyDeviceToDevice), "cudaMemcpy");
         pot.fft().to_reciprocal(box_work.data(), 1);
-        gather(box_work.data(), points, box_d.data(), ng_s, 1, 1.0 / static_cast<double>(points), sphere_work.data());
-        scatter(sphere_work.data(), ng_s, box_s.data(), nullptr, 1, out, points_h);
+        gather(box_work.data(), points, box_both.data(), nw_s, 1, 1.0 / static_cast<double>(points), sphere_work.data());
+        scatter(sphere_work.data(), nw_s, box_s.data(), nullptr, 1, out, points_h);
         h.fft().to_real(out, 1);
     };
     auto add_to_dense = [&](const Complex* from, Complex* dense) {
         check_cuda(cudaMemcpy(smooth_work.data(), from, points_h * sizeof(Complex), cudaMemcpyDeviceToDevice),
                    "cudaMemcpy");
         h.fft().to_reciprocal(smooth_work.data(), 1);
-        gather(smooth_work.data(), points_h, box_s.data(), ng_s, 1, 1.0 / static_cast<double>(points_h),
+        gather(smooth_work.data(), points_h, box_s.data(), nw_s, 1, 1.0 / static_cast<double>(points_h),
                sphere_work.data());
-        scatter(sphere_work.data(), ng_s, box_d.data(), nullptr, 1, box_work.data(), points);
+        scatter(sphere_work.data(), nw_s, box_both.data(), nullptr, 1, box_work.data(), points);
         pot.fft().to_real(box_work.data(), 1);
         axpy_complex<<<blocks(points), kThreads>>>(points, make_cuDoubleComplex(1.0, 0.0), box_work.data(), dense);
         launched("the density of the bands on the dense grid");
@@ -689,7 +717,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     // field (points) += the function of components on the sphere, and the
     // components of a field
     auto add_from_sphere = [&](const Complex* components, Complex* field) {
-        scatter(components, ng, box_d.data(), nullptr, 1, box_work.data(), points);
+        scatter(components, nw, box_d.data(), nullptr, 1, box_work.data(), points);
         pot.fft().to_real(box_work.data(), 1);
         axpy_complex<<<blocks(points), kThreads>>>(points, one, box_work.data(), field);
         launched("a function of the sphere");
@@ -699,7 +727,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     auto integrals_of = [&](const Complex* field) {
         check_cuda(cudaMemcpy(box_work.data(), field, points * sizeof(Complex), cudaMemcpyDeviceToDevice), "cudaMemcpy");
         pot.fft().to_reciprocal(box_work.data(), 1);
-        gather(box_work.data(), points, box_d.data(), ng, 1, 1.0 / static_cast<double>(points), sphere_work.data());
+        gather(box_work.data(), points, box_d.data(), nw, 1, 1.0 / static_cast<double>(points), sphere_work.data());
         std::vector<Complex> x = aug_q->integrals(sphere_work.data());
         for (Complex& c : x) c.y = -c.y;
         return x;
@@ -1013,7 +1041,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
     // own component has no Hartree potential), or the mixing, which takes
     // the potential of a step as exact, wanders at short wave vectors
     double shortest = 1e300;
-    for (std::size_t i = 0; i < ng; ++i) {
+    for (std::size_t i = 0; i < nw; ++i) {
         const Vec3 g = in.lattice.cartesian(in.q, sphere.miller[i]);
         const double g2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
         if (g2 > 1e-12) shortest = std::min(shortest, g2);
@@ -1717,7 +1745,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             }
         std::vector<Vec3> g(ng);
         for (std::size_t i = 0; i < ng; ++i) {
-            g[i] = in.lattice.cartesian(Vec3{0.0, 0.0, 0.0}, sphere.miller[i]);
+            g[i] = in.lattice.cartesian(Vec3{0.0, 0.0, 0.0}, pot.sphere().miller[i]);
             const double g2 = g[i][0] * g[i][0] + g[i][1] * g[i][1] + g[i][2] * g[i][2];
             if (g2 > 1e-12) {  // V_xc = V_Hxc - V_H
                 vxc[i].x -= 4.0 * kPi / g2 * rho[i].x;
@@ -1729,7 +1757,7 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             double second[9] = {};
             for (std::size_t i = 0; i < ng; ++i) {
                 double phase = 0.0;
-                for (std::size_t j = 0; j < 3; ++j) phase += sphere.miller[i][j] * in.atoms[a].position[j];
+                for (std::size_t j = 0; j < 3; ++j) phase += pot.sphere().miller[i][j] * in.atoms[a].position[j];
                 phase *= -2.0 * kPi;
                 const double c = std::cos(phase), sn = std::sin(phase);
                 // Re[exp(i phase) conj(x)] = cos Re x + sin Im x

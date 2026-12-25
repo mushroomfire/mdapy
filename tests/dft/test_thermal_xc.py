@@ -421,14 +421,15 @@ def test_the_entropy_the_forces_and_the_pressure_of_the_field(folder, functional
     assert trace == pytest.approx(-slope, abs=max(2e-3 * abs(slope), 5e-3))
 
 
-def test_spins_spinors_and_mixed_precision(folder):
+def test_spins_spinors_and_mixed_precision():
     """Ferromagnetic iron at 3000 K: the entropy with spin, spinors along an
     axis against collinear spins, and steps in single precision."""
-    espresso.pseudo("Fe_std.upf")
+    gpu.device()
+    files = {"Fe": espresso.pseudo("Fe_std.upf")}
     h = 2.87 / 2
     cell = mdapy.Box(np.array([[-h, h, h], [h, -h, h], [h, h, -h]]))
     iron = mdapy.System(np.zeros((1, 3)), cell, elements=["Fe"])
-    options = dict(pseudopotentials=folder, kpoints=(4, 4, 4), functional="lda_gdsmfb",
+    options = dict(pseudopotentials=files, kpoints=(4, 4, 4), functional="lda_gdsmfb",
                    tolerance=1e-9, symmetry=False)  # fmt: skip
     dft = DFT(500.0, electron_temperature=3000.0, magmoms=[2.0], **options)
     energy = dft.compute(iron, ("energy",)).energy

@@ -180,10 +180,9 @@ def test_ultrasoft_and_paw_silicon_against_displacements(kind):
     density to 8 times the cutoff of the bands (the default with them), the
     bands on their smooth grid, the wave vectors that the operations of the
     crystal do not relate, each on the whole mesh, against the atoms
-    displaced in the supercell. The two part by the plane waves of the
-    augmentation that the sphere at q + G holds and that of the supercell
-    does not: with the ultrasoft one 0.03 THz and 0.016 eV/Å² at 12.5
-    hartree, 0.004 and 0.002 at 25."""
+    displaced in the supercell. The two part by what falls with the cutoff:
+    with the ultrasoft one 0.03 THz and 0.016 eV/Å² at 12.5 hartree, 0.004
+    and 0.002 at 25."""
     system = crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"])
     files = {"Si": espresso.pseudo(f"pslibrary/Si.pbe-n-{kind}_psl.1.0.0.UPF")}
 
@@ -206,9 +205,8 @@ def test_ultrasoft_and_paw_silicon_against_displacements(kind):
 def test_iron_against_displacements():
     """Two spins: bcc iron with its moment, against the atoms displaced in
     the supercell with the same moments and wave vectors of the electrons.
-    At the cutoff its pseudopotential needs: below it the changes of the
-    density on the zone boundary lack plane waves that the supercell keeps
-    (0.5 THz at H at 25 hartree)."""
+    At H at 25 hartree, below what its pseudopotential needs, the two are
+    0.003 THz apart as well (0.5 when the changes at q were cut at |G|)."""
     cell = 2.87 * 0.5 * np.array([[-1.0, 1.0, 1.0], [1.0, -1.0, 1.0], [1.0, 1.0, -1.0]])
     system = mdapy.System(np.zeros((1, 3)), mdapy.Box(cell), elements=["Fe"])
     settings = dict(smearing="marzari-vanderbilt", sigma=0.3, magmoms={"Fe": 3.0})
@@ -456,73 +454,50 @@ def tight(monkeypatch):
     monkeypatch.setattr(settings, "_PHONON_TOLERANCE", 1e-11)
 
 
-# Of each crystal the wave vectors and how far the two may part, in
-# hartree/bohr², and whether the operations take atoms to one another. Inside
-# the zone they are the same calculation, 1e-11 to 1e-12 apart. On the zone
-# boundary an operation takes q to q + G: the changes of the density and of
-# the potentials are kept on the sphere of G, as Quantum ESPRESSO keeps
-# them, which q + G and its image fill differently, so that at a cutoff
-# below what an element needs the matrix of the whole mesh is not symmetric
-# before it is made so, and the two symmetric ones part by a share of what
-# it lacks: at X, silicon 4e-8 at 8 hartree and 2e-11 at 16, aluminium 1e-8
-# at 8, 4e-10 at 16 and 6e-11 at 24 (at W 3e-9 and 1e-10), SiC 6e-6 at 12
-# (the whole mesh 7e-5 from symmetric), 8e-9 at 20 and 6e-10 at 30. The
-# crystals "on the boundary" have the cutoff at which the two agree there
-# too, to 1e-9. The last wave vector of strained
-# wurtzite is the worst case: one operation is left, which takes each atom to
-# the other of its kind, so that one atom of each kind is displaced on the
-# whole mesh and the rows of the other follow by the operation, where the
-# whole mesh averages both: half of what it lacks of symmetry, 3e-4 of 0.26.
+# Of each crystal the wave vectors, and whether the operations take atoms to one
+# another. The two are the same calculation, 1e-11 to 1e-12 hartree/bohr² apart,
+# on the zone boundary too, where an operation takes q to q + G: the changes
+# hold the plane waves of |q + G| within the cutoff, which the image has too.
 SYMMETRIC = {
     "silicon": (
         lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
         lambda: calculator(["Si"], 8.0, (4, 4, 4), smearing="fixed"),
-        [((0.0, 0.0, 0.0), 1e-9), ((0.25, 0.0, 0.0), 1e-9), ((0.25, 0.25, 0.0), 1e-9),
-         ((0.25, 0.5, -0.125), 1e-9), ((0.5, 0.0, 0.0), 3e-8), ((0.5, 0.5, 0.0), 2e-7)],
-        True,
-    ),
-    "silicon on the boundary": (
-        lambda: crystal(5.43, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "Si"]),
-        lambda: calculator(["Si"], 16.0, (4, 4, 4), smearing="fixed"),
-        [((0.5, 0.0, 0.0), 1e-9), ((0.5, 0.5, 0.0), 1e-9), ((0.5, 0.25, 0.75), 1e-9)],
+        [(0.0, 0.0, 0.0), (0.25, 0.0, 0.0), (0.25, 0.25, 0.0),
+         (0.25, 0.5, -0.125), (0.5, 0.0, 0.0), (0.5, 0.5, 0.0),
+         (0.5, 0.25, 0.75)],
         True,
     ),
     "aluminium": (
         lambda: crystal(4.05, [[0.0, 0.0, 0.0]], ["Al"]),
         lambda: calculator(["Al"], 8.0, (6, 6, 6), smearing="marzari-vanderbilt", sigma=0.5),
-        [((0.0, 0.0, 0.0), 1e-9), ((1 / 3, 0.0, 0.0), 1e-9), ((0.5, 0.5, 0.0), 6e-7)],
-        False,
-    ),
-    "aluminium on the boundary": (
-        lambda: crystal(4.05, [[0.0, 0.0, 0.0]], ["Al"]),
-        lambda: calculator(["Al"], 24.0, (4, 4, 4), smearing="marzari-vanderbilt", sigma=0.5),
-        [((0.5, 0.0, 0.0), 1e-9), ((0.5, 0.5, 0.0), 1e-9), ((0.5, 0.25, 0.75), 1e-9)],
+        [(0.0, 0.0, 0.0), (1 / 3, 0.0, 0.0), (0.5, 0.0, 0.0), (0.5, 0.5, 0.0),
+         (0.5, 0.25, 0.75)],
         False,
     ),
     "silicon carbide": (
         lambda: crystal(4.36, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "C"]),
         lambda: calculator(["Si", "C"], 12.0, (4, 4, 4), smearing="fixed"),
-        [((0.0, 0.0, 0.0), 1e-9), ((0.25, 0.25, 0.0), 1e-9), ((0.25, 0.5, -0.125), 1e-9),
-         ((0.5, 0.5, 0.0), 3e-5)],
+        [(0.0, 0.0, 0.0), (0.25, 0.25, 0.0), (0.25, 0.5, -0.125),
+         (0.5, 0.0, 0.0), (0.5, 0.5, 0.0)],
         False,
     ),
-    "silicon carbide on the boundary": (
+    "silicon carbide at 30 hartree": (
         lambda: crystal(4.36, [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]], ["Si", "C"]),
         lambda: calculator(["Si", "C"], 30.0, (4, 4, 4), smearing="fixed"),
-        [((0.5, 0.0, 0.0), 2e-9), ((0.5, 0.5, 0.0), 2e-9)],
+        [(0.5, 0.0, 0.0), (0.5, 0.5, 0.0)],
         False,
     ),
     "layers of aluminium": (
         layers,
         lambda: calculator(["Al"], 8.0, (3, 3, 3), smearing="gaussian", sigma=0.5),
-        [((0.0, 0.0, 0.0), 1e-9), ((0.0, 0.0, 1 / 3), 1e-9), ((1 / 3, 1 / 3, 0.0), 1e-9)],
+        [(0.0, 0.0, 0.0), (0.0, 0.0, 1 / 3), (1 / 3, 1 / 3, 0.0)],
         True,  # by the inversion between the two atoms
     ),
     "strained wurtzite": (
         lambda: wurtzite(0.04),
         lambda: calculator(["Si", "C"], 12.0, (3, 3, 2), smearing="fixed"),
-        [((0.0, 0.0, 0.0), 1e-9), ((0.0, 0.0, 0.25), 1e-9), ((1 / 3, 0.0, 0.25), 1e-9),
-         ((0.0, 0.0, 0.5), 5e-6), ((1 / 3, 0.0, 0.5), 1e-3)],
+        [(0.0, 0.0, 0.0), (0.0, 0.0, 0.25), (1 / 3, 0.0, 0.25),
+         (0.0, 0.0, 0.5), (1 / 3, 0.0, 0.5)],
         True,
     ),
 }  # fmt: skip
@@ -536,16 +511,13 @@ def test_operations_against_the_whole_mesh(name, tight):
     counts = np.asarray(fixed["mesh"])
     atoms = len(system)
     fewer = False
-    for q, apart in wave_vectors:
+    for q in wave_vectors:
         q = np.array(q)
         found, runs = with_operations(dft, fixed, system, counts, q)
         expected, broken = whole_mesh(dft, fixed, system, counts, q)
         assert np.abs(expected).max() > 0.02 or not q.any()
-        np.testing.assert_allclose(found, expected, atol=apart, err_msg=f"{name} {q}")
-        if apart < 1e-8:  # the whole mesh was symmetric already
-            assert broken < 1e-9
-        elif name == "strained wurtzite":
-            assert np.abs(found - expected).max() < broken
+        np.testing.assert_allclose(found, expected, atol=1e-9, err_msg=f"{name} {q}")
+        assert broken < 1e-9  # the whole mesh was symmetric already
         fewer = fewer or sum(len(moved) for moved, _ in runs) < atoms
         if not q.any():
             # a translation costs nothing but what the grid leaves
@@ -610,14 +582,19 @@ def test_operations_in_batches_and_together(tight, monkeypatch):
     "name, q, apart",
     [("silicon", (0.0, 0.0, 0.0), 2e-6), ("silicon", (0.5, 0.0, 0.0), 2e-6),
      ("silicon", (0.25, 0.25, 0.0), 2e-6), ("aluminium", (0.5, 0.5, 0.0), 2e-6),
-     ("silicon carbide", (0.25, 0.25, 0.0), 2e-6)],
+     ("silicon carbide at 30 hartree", (0.25, 0.25, 0.0), 2e-6)],
 )  # fmt: skip
 def test_against_ph_with_symmetry(name, q, apart, tight):
     """ph.x with the symmetry of the crystal: its irreducible wave vectors of
-    the electrons and its irreducible representations, on the same mesh."""
+    the electrons and its irreducible representations, on the same mesh; SiC
+    at 30 hartree, as ph.x cuts the changes at |G| and not at |q + G|. There
+    the forces of pw.x on displaced atoms are MDAPY's matrix to 1.6e-7, that
+    of ph.x to 1.3e-6."""
     make, dft, _, _ = SYMMETRIC[name]
     system, dft = make(), dft()
-    fixed = dft._fixed_density(system)
+    # the field as phonons converges it, to 1e-12 eV: one within 1e-10 leaves
+    # 1.6e-6 in the matrix of SiC
+    fixed = dft._response_density(system, dft._fixed_density(system))
     counts = np.asarray(fixed["mesh"])
     found, _ = with_operations(dft, fixed, system, counts, np.array(q))
     symbols = [str(e) for e in system["element"]]
@@ -628,7 +605,7 @@ def test_against_ph_with_symmetry(name, q, apart, tight):
         files={e: espresso.pseudo(f"{e}_std.upf") for e in set(symbols)},
         cutoff=dft.encut / HARTREE, kpoints=k, weights=np.full(len(k), 1.0 / len(k)),
         smearing=dft.smearing, sigma=dft.sigma / HARTREE if metal else 0.0,
-        conv_thr=1e-14, threads=8, symmetric=True,
+        conv_thr=1e-15, threads=8, symmetric=True,
         phonon="tr2_ph = 1e-17", phonon_q=q,
     )  # fmt: skip
     assert "No symmetry" not in qe["ph"]

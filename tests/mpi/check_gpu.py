@@ -24,6 +24,7 @@ from mdapy.build import build_crystal
 from mdapy.calculators import EAM, MIRAP, NEP, LennardJones, StillingerWeber, Tersoff
 from mdapy.simulation import MolecularDynamics, _domain
 from mdapy.simulation._controls import _HeatField
+from mdapy.simulation._domain_device import DomainDeviceAtoms
 from mdapy.simulation.controls import Deform, Hold, Langevin, Move
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -77,8 +78,28 @@ crconi = mixed(("Cr", "Co", "Ni"), p=[0.5, 0.3, 0.2], structure=("fcc", 3.56, 9)
 matrix = crystal.box.matrix.copy()
 matrix[2, 2] *= 2.0
 film = crystal.with_box(mdapy.Box(matrix))
+
+
+def leaning(system):
+    matrix = system.box.matrix.copy()
+    matrix[1, 0], matrix[2, 1] = 0.15 * matrix[0, 0], -0.15 * matrix[1, 1]
+    return system.with_box(mdapy.Box(matrix), scale_positions=True)
+
+
+def held(system):
+    z = system["positions"][:, 2]
+    return {"controls": [Hold(z < z.min() + 1.0)]}
+
+
+slanted, alloy = leaning(crystal), leaning(crconi)
 CASES = {
     "nve": (crystal, eam, {}),
+    # atoms on the slanted faces of the box, on which side they are by
+    # rounding, and their ghosts: at the start, and to the end where held
+    "slanted": (slanted, eam, {}),
+    "slanted held": (slanted, eam, held(slanted)),
+    "slanted held message": (alloy, message, held(alloy)),
+    "slanted held x": (alloy, equivariant, held(alloy)),
     "film": (film, eam, {"ensemble": "nvt", "temperature": 300}),
     "npt": (crystal, eam, {"ensemble": "npt", "temperature": 300, "pressure": 1.0}),
     # atoms of two masses, whose noise gives up shares by mass
@@ -124,6 +145,29 @@ def run(crystal, potential, options):
         return md.system, md.thermo
 
 
+def at_every_step(system, potential, options, name):
+    """run, the forces of each step compared with those of one GPU at the
+    same positions, as an error of some steps may hardly show at the end."""
+    evaluate, steps = DomainDeviceAtoms._evaluate, []
+
+    def kept(self, *args):
+        evaluate(self, *args)
+        steps.append((self.positions, self.forces, self._bricks.h, self._bricks.lo))
+
+    DomainDeviceAtoms._evaluate = kept
+    try:
+        out = run(system, potential, options)
+    finally:
+        DomainDeviceAtoms._evaluate = evaluate
+    assert len(steps) > 40, name
+    if rank == 0:
+        for k, (x, forces, h, lo) in enumerate(steps):
+            now = system.with_columns(positions=x).with_box(mdapy.Box(h, origin=lo))
+            error = np.abs(potential.compute(now).forces - forces).max()
+            assert error < 1e-8, f"{name}: the forces of computation {k} off by {error}"
+    return out
+
+
 def compare(a, b, name):
     (sa, ta), (sb, tb) = a, b
     d = (sa["positions"] - sb["positions"]) @ np.linalg.inv(sb.box.matrix)
@@ -139,7 +183,9 @@ def compare(a, b, name):
 
 
 for name, (system, potential, options) in CASES.items():
-    split = run(system, potential, options)
+    follow = name.startswith("slanted")
+    split = (at_every_step(system, potential, options, name) if follow
+             else run(system, potential, options))  # fmt: skip
     if rank == 0:
         _domain.world = lambda: None
         try:

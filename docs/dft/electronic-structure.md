@@ -170,8 +170,8 @@ the field that holds the moments: these three, `unfold`, `projected_dos`, `popul
 `thermal`, `mesh_error`, `magnetic_anisotropy` and `zero_field_splitting` raise
 `InvalidParameter` with them, while the fields on the grid, `bader` and `work_function`
 are given. With [HSE06](functionals.md#hse06-bands) `mesh_error` and `magnetic_anisotropy`
-raise it, and the bands where several processes share those of one k-point (more
-processes than k-points of the field, of each spin). `thermal` raises `InvalidParameter` for
+raise it always, and all methods that compute bands where the field had more processes than
+k-points times spins, so that several shared the bands of one k-point. `thermal` raises `InvalidParameter` for
 a negative temperature and a mesh as `dos` does, and `CalculationFailed` when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. `magnetization` raises
 `InvalidParameter` for a field without magnetization, a `direction` of collinear spins
@@ -180,7 +180,7 @@ and a `direction` of zero length;
 when a band does not converge; `cohp`, `hyperfine` and `zero_field_splitting` raise what their pages list ([bonds](bonding.md#errors),
 [hyperfine tensors](hyperfine.md#errors),
 [zero-field splitting](zero-field-splitting.md#errors)). `unfold` raises `InvalidParameter` for a box that is not
-a supercell of the primitive cell and what `band_structure` raises; `spectral` raises
+a supercell of the primitive cell and what `band_structure` raises; `spectral` of its result raises
 `InvalidParameter` for a `sigma` that is not positive.
 `work_function` raises `InvalidParameter` for an axis that is not 0, 1, 2, x, y or z, or
 another than that of the dipole correction; `planar_average` for an axis that is not one

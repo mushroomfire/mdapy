@@ -1181,6 +1181,18 @@ void Potentials::respond(const double* rho, const double* drho, double* dhxc) {
     }
 }
 
+void Potentials::set_wave(const Sphere* sphere) {
+    wave_size_ = sphere != nullptr ? sphere->size() : 0;
+    if (wave_size_ == 0) return;
+    std::vector<double> g(3 * wave_size_);
+    for (std::size_t i = 0; i < wave_size_; ++i) {
+        const Vec3 x = lattice_.cartesian(Vec3{0.0, 0.0, 0.0}, sphere->miller[i]);
+        for (std::size_t c = 0; c < 3; ++c) g[3 * i + c] = x[c];
+    }
+    wave_g_.upload(g.data(), g.size());
+    wave_box_.upload(sphere->box.data(), wave_size_);
+}
+
 void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore,
                            Complex* dhxc, Complex* dxc, bool prepared, std::size_t stride) {
     if (xc::meta(functional_)) throw std::invalid_argument("the response of a meta-GGA is not yet");
@@ -1190,7 +1202,9 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
         respond_q_spins(rho, q, drho, dcore, dhxc, dxc, prepared, stride);
         return;
     }
-    const std::size_t points = fft_.points(), n = sphere_.size();
+    const std::size_t points = fft_.points(), n = wave_size_ > 0 ? wave_size_ : sphere_.size();
+    const std::int64_t* box = wave_size_ > 0 ? wave_box_.data() : box_.data();
+    const double* g = wave_size_ > 0 ? wave_g_.data() : g_.data();
     if (!prepared) {  // the state at rho: its densities, gradients, sigma, v and vs
         DeviceArray<double> base(points);
         compute(rho, base.data());
@@ -1202,9 +1216,9 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
     fft_.to_reciprocal(boxes_.data(), 1);
     q_g_.reserve(4 * n);
     Complex* components = q_g_.data();
-    gather(boxes_.data(), points, box_.data(), n, 1, scale, components);
+    gather(boxes_.data(), points, box, n, 1, scale, components);
     vh_.reserve(n);
-    hartree_q_kernel<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g_.data(), components, vh_.data());
+    hartree_q_kernel<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g, components, vh_.data());
     launched("the Hartree potential of a wave vector");
     // the change exchange and correlation see, with the core's
     q_total_.reserve(points);
@@ -1217,13 +1231,13 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
         check_cuda(cudaMemcpy(boxes_.data(), q_total_.data(), points * sizeof(Complex), cudaMemcpyDeviceToDevice),
                    "cudaMemcpy");
         fft_.to_reciprocal(boxes_.data(), 1);
-        gather(boxes_.data(), points, box_.data(), n, 1, scale, components);
+        gather(boxes_.data(), points, box, n, 1, scale, components);
         for (int j = 0; j < 3; ++j)
-            times_iqg<<<blocks(n), kThreads>>>(n, j, q[static_cast<std::size_t>(j)], g_.data(), components,
+            times_iqg<<<blocks(n), kThreads>>>(n, j, q[static_cast<std::size_t>(j)], g, components,
                                                components + static_cast<std::size_t>(1 + j) * n);
         launched("the gradient of a change");
         q_grads_.reserve(3 * points);
-        scatter(components + n, n, box_.data(), nullptr, 3, q_grads_.data(), points);
+        scatter(components + n, n, box, nullptr, 3, q_grads_.data(), points);
         fft_.to_real(q_grads_.data(), 3);
         dgrads_.resize(6 * points);
         q_flux_.reserve(3 * points);
@@ -1260,18 +1274,18 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
     check_cuda(cudaMemset(xc_g, 0, n * sizeof(Complex)), "cudaMemset");
     if (gga) {
         fft_.to_reciprocal(q_flux_.data(), 3);
-        gather(q_flux_.data(), points, box_.data(), n, 3, scale, components + n);
-        subtract_divergence_q<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g_.data(), components + n, xc_g);
+        gather(q_flux_.data(), points, box, n, 3, scale, components + n);
+        subtract_divergence_q<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g, components + n, xc_g);
         launched("the divergence of the change");
     }
     if (dxc != nullptr) {
-        scatter(xc_g, n, box_.data(), nullptr, 1, boxes_.data(), points);
+        scatter(xc_g, n, box, nullptr, 1, boxes_.data(), points);
         fft_.to_real(boxes_.data(), 1);
         complex_sum<<<blocks(points), kThreads>>>(points, boxes_.data(), q_v_.data(), dxc);
         launched("the change of the potential of exchange and correlation");
     }
     add_components<<<blocks(n), kThreads>>>(n, xc_g, vh_.data(), xc_g);
-    scatter(xc_g, n, box_.data(), nullptr, 1, boxes_.data(), points);
+    scatter(xc_g, n, box, nullptr, 1, boxes_.data(), points);
     fft_.to_real(boxes_.data(), 1);
     complex_sum<<<blocks(points), kThreads>>>(points, boxes_.data(), q_v_.data(), dhxc);
     launched("the change of the potential");
@@ -1279,7 +1293,9 @@ void Potentials::respond_q(const double* rho, const Vec3& q, const Complex* drho
 
 void Potentials::respond_q_spins(const double* rho, const Vec3& q, const Complex* drho, const Complex* dcore,
                                  Complex* dhxc, Complex* dxc, bool prepared, std::size_t stride) {
-    const std::size_t points = fft_.points(), n = sphere_.size();
+    const std::size_t points = fft_.points(), n = wave_size_ > 0 ? wave_size_ : sphere_.size();
+    const std::int64_t* box = wave_size_ > 0 ? wave_box_.data() : box_.data();
+    const double* g = wave_size_ > 0 ? wave_g_.data() : g_.data();
     if (stride == 0) stride = points;
     if (!prepared) {  // the state at rho: its densities, gradients, sigma, v and vs
         DeviceArray<double> base(2 * points);
@@ -1293,9 +1309,9 @@ void Potentials::respond_q_spins(const double* rho, const Vec3& q, const Complex
     fft_.to_reciprocal(boxes_.data(), 1);
     q_g_.reserve(8 * n);
     Complex* components = q_g_.data();
-    gather(boxes_.data(), points, box_.data(), n, 1, scale, components);
+    gather(boxes_.data(), points, box, n, 1, scale, components);
     vh_.reserve(n);
-    hartree_q_kernel<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g_.data(), components, vh_.data());
+    hartree_q_kernel<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g, components, vh_.data());
     launched("the Hartree potential of a wave vector");
     // the change exchange and correlation see of each spin, with half the core's
     q_total_.reserve(2 * points);
@@ -1310,15 +1326,15 @@ void Potentials::respond_q_spins(const double* rho, const Vec3& q, const Complex
         check_cuda(cudaMemcpy(boxes_.data(), q_total_.data(), 2 * points * sizeof(Complex), cudaMemcpyDeviceToDevice),
                    "cudaMemcpy");
         fft_.to_reciprocal(boxes_.data(), 2);
-        gather(boxes_.data(), points, box_.data(), n, 2, scale, components);
+        gather(boxes_.data(), points, box, n, 2, scale, components);
         for (std::size_t s = 0; s < 2; ++s)
             for (int j = 0; j < 3; ++j)
-                times_iqg<<<blocks(n), kThreads>>>(n, j, q[static_cast<std::size_t>(j)], g_.data(),
+                times_iqg<<<blocks(n), kThreads>>>(n, j, q[static_cast<std::size_t>(j)], g,
                                                    components + s * n,
                                                    components + (2 + 3 * s + static_cast<std::size_t>(j)) * n);
         launched("the gradients of a change");
         q_grads_.reserve(6 * points);
-        scatter(components + 2 * n, n, box_.data(), nullptr, 6, q_grads_.data(), points);
+        scatter(components + 2 * n, n, box, nullptr, 6, q_grads_.data(), points);
         fft_.to_real(q_grads_.data(), 6);
         dgrads_.resize(6 * points);
         q_flux_.reserve(6 * points);
@@ -1360,24 +1376,24 @@ void Potentials::respond_q_spins(const double* rho, const Vec3& q, const Complex
     Complex* xc_g = components;  // the components of -div dh
     if (gga) {
         fft_.to_reciprocal(q_flux_.data(), 6);
-        gather(q_flux_.data(), points, box_.data(), n, 6, scale, components + n);
+        gather(q_flux_.data(), points, box, n, 6, scale, components + n);
     }
     for (std::size_t s = 0; s < 2; ++s) {
         check_cuda(cudaMemset(xc_g, 0, n * sizeof(Complex)), "cudaMemset");
         if (gga) {
-            subtract_divergence_q<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g_.data(),
+            subtract_divergence_q<<<blocks(n), kThreads>>>(n, q[0], q[1], q[2], g,
                                                            components + (1 + 3 * s) * n, xc_g);
             launched("the divergence of the change");
         }
         if (dxc != nullptr) {
-            scatter(xc_g, n, box_.data(), nullptr, 1, boxes_.data(), points);
+            scatter(xc_g, n, box, nullptr, 1, boxes_.data(), points);
             fft_.to_real(boxes_.data(), 1);
             complex_sum<<<blocks(points), kThreads>>>(points, boxes_.data(), q_v_.data() + s * points,
                                                       dxc + s * stride);
             launched("the change of the potential of exchange and correlation");
         }
         add_components<<<blocks(n), kThreads>>>(n, xc_g, vh_.data(), xc_g);
-        scatter(xc_g, n, box_.data(), nullptr, 1, boxes_.data(), points);
+        scatter(xc_g, n, box, nullptr, 1, boxes_.data(), points);
         fft_.to_real(boxes_.data(), 1);
         complex_sum<<<blocks(points), kThreads>>>(points, boxes_.data(), q_v_.data() + s * points, dhxc + s * stride);
         launched("the change of the potential");

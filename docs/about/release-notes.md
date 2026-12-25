@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Fixed: `DFT` with a smearing could take too few bands for a ferromagnet, without a warning.
+  The default, 1.2 N/2 for N electrons, does not know the moment: for iron with 16 electrons it
+  is 9.6 bands an atom in cells of three atoms or more, while a k-point where the d bands of one
+  spin and an s band all lie below the Fermi level fills 10. Close-packed stacks of four and six
+  atoms at 2.7 μB an atom came out 4 and 10 meV an atom too high and their stress 0.7 and 1.4 GPa
+  off, four atoms of bcc iron at 3.6 μB in another state. The first count now follows the first
+  `magmoms` too, and more bands are added where electrons belong above them
+  (`last["electrons_above"]`), as with a wide smearing; with `bands` given, and with HSE06, a
+  warning says when they may be too few.
 - The [elements have colors of MDAPY's own](../analysis/visualization/colors.md#the-colors-of-elements)
   in pictures and in `element_colors`, in place of those of OVITO and Jmol: quieter, as the colors
   of the structures, with the usual hue where an element has one, and the elements that
@@ -73,6 +82,13 @@
 - Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
   process had no atoms within the reach of its brick, as in a box with much empty space. A
   calculator on the GPU gives zeros for a system without atoms, as on the processor.
+- Fixed, since 2.3.0: wrong forces in molecular dynamics on several GPUs with atoms exactly
+  on a face of a slanted box, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong
+  forces at every second step, by up to some eV/Å on the atoms around the face: **such runs
+  should be done again.** Runs that start from a perfect crystal had wrong forces at their
+  first step alone. An atom and its copy on another GPU were wrapped to opposite sides of the
+  box by rounding. Not affected: runs on one GPU or on the processor, also with many
+  processes, straight boxes, runs whose barostat changes the box at every step, and `minimize`.
 - A potential or a simulation that asks for more [memory](../simulation/gpu.md#errors) than
   the GPU has raises `MemoryError` with what was asked for and what is free, no longer
   `RuntimeError: CUDA: out of memory`.
@@ -216,6 +232,12 @@
 - Fixed: phonons by perturbation theory stopped with "the derivative of the projectors failed:
   invalid configuration argument" when one spin held no electron. Since 2.4.0a1, the first
   version that takes two spins.
+- Fixed: phonons by perturbation theory away from Γ. The changes of the density and the potential
+  at a wave vector q kept the plane waves with G within the cutoff of the density, not those
+  with q + G, which the supercell of q has. This matters for a hard core charge at a low
+  cutoff: for iron at 544 eV with `ecutrho` of 4 times that, a matrix at the zone boundary was off by
+  1.5 %, with 6 times by less than 0.01 %; silicon was right. At such low cutoffs the frequencies now
+  differ from those of ph.x, which cuts at G.
 - HSE06 of `DFT` also ends where its exact exchange swings between two states far below the
   tolerance, where it ran out of steps or began again from PBE.
 - Results that change: energies of `DFT` in cells with vacuum. MDAPY left the gradient

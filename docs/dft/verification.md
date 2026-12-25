@@ -575,30 +575,58 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
 - **Phonons by perturbation theory with symmetry.** The dynamical matrix of a wave
   vector from the wave vectors of the electrons and the atoms that its operations do
   not relate, against that of the whole mesh with every atom displaced, made symmetric
-  afterwards, both converged to 1e-11 hartree in the potential, in hartree/bohr². Inside
-  the Brillouin zone they are the same calculation: 2e-12 to 2e-11 at Γ, on lines of
-  symmetry and at general wave vectors of silicon, of aluminium with a smearing, of
+  afterwards, both converged to 1e-11 hartree in the potential, in hartree/bohr². They
+  are the same calculation, and agree within 1e-9: at Γ, on lines of symmetry, at general
+  wave vectors and on the zone boundary, of silicon, of aluminium with a smearing, of
   3C-SiC, of two layers of aluminium whose Fermi level moves with a displacement, and
   of wurtzite SiC stretched until four operations are left, two of them with half a
-  cell along c. On the zone boundary an operation takes **q** to **q** + **G**, and the
-  plane waves **G** of the density, on which both programs keep the changes of the
-  density and of the potentials, are not those of its image: the matrix of the whole
-  mesh is itself not symmetric before it is made so, and the two symmetric matrices
-  part by a share of what it lacks. For silicon at 8 hartree 4e-9 at L and 4e-8 at X;
-  for aluminium 5e-8 and 2e-7; for SiC at 12 hartree, far below what its carbon needs,
-  5e-7 at L and 6e-6 at X, where the whole mesh is 1.5e-5 and 7e-5 from symmetric
-  (at X 8e-9 at 20 hartree, 6e-10 at 30 and 4e-11 at 40; for silicon 2e-11 at 16; for
-  aluminium 4e-10 at 16 and 6e-11 at 24). The largest is half of what the whole mesh lacks: at (1/3, 0, 1/2) of the
-  stretched wurtzite one operation is left, which takes each atom to the other of its
-  kind, so that one atom of each kind is displaced and the rows of the other follow by
-  that operation, where the whole mesh averages the two: 3e-4 of 0.26 at 12 hartree.
-  Through `phonons`, the force constants of 2 × 2 × 2 cells with and without the
-  operations inside each wave vector part by 1e-6 eV/Å² of 14 for silicon, 5e-6 of 5.4
-  for aluminium and 2e-4 of 26 for SiC at 12 hartree. Against `ph.x` with its symmetry
+  cell along c. On the zone boundary an operation takes **q** to **q** + **G**; the
+  changes of the density and of the potentials hold the plane waves of
+  |**q** + **G**| within the cutoff, which are those of the image too, so that the matrix
+  of the whole mesh is symmetric within 1e-9 before it is made so, at any cutoff.
+  Against `ph.x` with its symmetry
   on, which solves its irreducible representations on its irreducible wave vectors
   (`tr2_ph = 1e-17`), with PBE: silicon at Γ to 5e-7 of 0.15, at L and on the line Δ to
-  1e-6, aluminium at X to 2e-7 of 0.11, and SiC on Δ to 1e-6 of 0.37, the differences of
-  the crystals off their sites above.
+  1e-6, aluminium at X to 2e-7 of 0.11, and SiC on Δ, at 30 hartree, to 2e-6.
+<a id="a-wave-vector"></a>
+
+- **A wave vector and the cell that repeats it.** The changes at **q** hold the plane
+  waves of |**q** + **G**| within the cutoff of the density, those of the supercell that
+  **q** fits, and the matrix at **q** is that of the supercell at any cutoff. The matrix of
+  q = (½, 0, 0) with PBE against the [Hessian label](hessian-labels.md) of the two cells
+  that hold it, which needs no wave vector, in eV/Å², and in brackets with the changes
+  cut at |**G**|: SiC at 14 hartree to 5e-5 of 27 (0.023), silicon at 12.5 hartree with
+  the ultrasoft file of pslibrary to 1e-6 of 13 and with its PAW dataset to 7e-6 (0.08
+  both), aluminium with them to 6e-6 and 1.5e-5 of 5.7 (6e-4 both), iron
+  norm-conserving at 20 hartree to 3e-4 of 60 (0.9) and with PAW, the density to 8 times
+  the cutoff of the bands, to 1e-3 of 19 (0.05). The two need grids that fit one
+  another: with the density of PAW iron to 4 times that cutoff the grids of the cell and
+  of its repeat differ, and with them exchange and correlation by 4 eV/Å².
+  `ph.x` cuts the changes at |**G**|, and off Γ the two programs part at low cutoffs: by
+  4e-4 of 0.32 hartree/bohr² for SiC at 14 hartree, 2e-3 of 0.31 for iron and 0.04 of 0.67
+  for nickel at 18. The forces of `pw.x` 7.6 decide: the atoms displaced one way in the
+  first of the two cells that hold q = (½, 0, 0) and the other way in the second, along
+  each axis by 0.02, 0.04 and 0.08 bohr and extrapolated, on the same files, FFT grids and
+  k-points. The largest differences in hartree/bohr², the bands to 12.5 hartree for
+  silicon (two atoms off their sites) and 20 for iron (PAW, LDA, one atom, 2.25 μB), the
+  density to a multiple of that:
+
+    | Matrix against the forces of `pw.x` | | 4 | 8 | 12 | 16 | 24 |
+    |---|---|---|---|---|---|---|
+    | silicon, ultrasoft, PBE | MDAPY | 1.1e-6 | 8e-7 | 6e-7 | 6e-7 | 6e-7 |
+    | | `ph.x` | 6.7e-4 | 2.2e-5 | 2.6e-5 | 5.8e-6 | 3.0e-6 |
+    | silicon, ultrasoft, LDA | MDAPY | 8e-7 | 6e-7 | 6e-7 | 6e-7 | 6e-7 |
+    | | `ph.x` | 8.9e-6 | 9.5e-6 | 1.6e-6 | 2.7e-6 | 2.0e-6 |
+    | silicon, PAW, PBE | MDAPY | 1.3e-6 | 1.0e-6 | | | |
+    | | `ph.x` | 6.7e-4 | 2.3e-5 | | | |
+    | iron, PAW, LDA, spin | MDAPY | 2.9e-6 | 3.4e-6 | 3.4e-6 | 3.4e-6 | |
+    | | `ph.x` | 2.0e-3 | 4.1e-4 | 3.9e-5 | 1.6e-5 | |
+
+  The forces of MDAPY for the same cells are those of `pw.x` to 1e-6 for silicon and 4e-6
+  for iron. With its changes cut at |**G**| too, MDAPY gave the numbers of `ph.x` at every
+  one of these cutoffs, to 2e-6 for silicon and 6e-6 for iron: the cut is the whole
+  difference, an error of `ph.x` that goes with the cutoff of the density. The comparisons
+  with `ph.x` off Γ below and above are at cutoffs where it is small.
 - **Phonons by perturbation theory with collinear spins.** Two spins that hold the same
   electrons give the matrix without spin, for silicon and for aluminium with a
   smearing, with LDA and PBE, at Γ and off it, within 2e-8 hartree/bohr² (1e-12 for
@@ -610,8 +638,8 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   smearing far narrower than its gap, to 1e-12; two atoms of bcc iron off their sites
   with PBE and a moment of 4.0 μB, at Γ, where the Fermi level of both spins shifts, to
   3e-6 of 0.55, the sum rule of a translation missed alike by both programs; one atom
-  of iron and of fcc nickel at a general wave vector with LDA to 4e-7 of 0.31 and
-  1.2e-6 of 0.67. With PBE and one atom on its site of symmetry the two programs part,
+  of iron and of fcc nickel at a general wave vector with LDA, at 45 hartree, to 2e-6 of
+  0.070 and 1.2e-6 of 0.056. With PBE and one atom on its site of symmetry the two programs part,
   by 3e-5 of 0.31 for iron and by 2e-3 of 0.6 for nickel at that wave vector, and by
   2e-2 of 1.0 for iron at H. There the gradient of the density vanishes at grid points
   of high symmetry, where the functionals drop their gradient corrections; the change
@@ -634,9 +662,8 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   the same moments: the frequencies to 1e-3 THz of 9.5 at displacements of 0.01 Å, and
   to 1e-4 THz once the displaced atoms are extrapolated to no displacement; nickel on
   3 × 3 × 3 cells at 35 hartree to 3e-3 THz of 6.1, and to 1e-3 extrapolated. Below
-  that cutoff the zone boundary lacks plane waves as above, far more for these
-  elements: at 25 hartree the H point of iron parts from the displaced atoms by
-  0.5 THz. With the operations that keep the moments, two atoms of iron with unlike
+  that cutoff, at 25 hartree, iron parts from the displaced atoms by 0.003 THz of 4.6 at
+  H and by 0.018 of 4.3 at N (with the changes cut at |**G**| by 0.49 and 0.03). With the operations that keep the moments, two atoms of iron with unlike
   first moments keep 48 of the 96 operations, and the matrix is that of the whole mesh
   to 2e-11.
 - **Phonons by perturbation theory with ultrasoft pseudopotentials.** The files of
@@ -646,22 +673,13 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   2e-7 and 1e-7, aluminium with a Marzari-Vanderbilt smearing to 2e-7 and 1e-7, bcc
   iron with PBE and spin to 5e-8 on its diagonal. Against `ph.x` without symmetry
   (`tr2_ph = 1e-17`), the density on the grid of the bands (`ecutrho` 4 times
-  `ecutwfc`): silicon at a general wave vector to 8e-7 of 0.14 with PBE and 4e-7 with
-  LDA, aluminium with three kinds of smearing at Γ and at general wave vectors to 3e-7
-  of 0.09. With the density to 8 times the cutoff of the bands, which then live on
-  their smooth grid: silicon to 1.4e-6 at a general wave vector and 1.1e-6 at Γ,
-  aluminium (6 times) to 3e-7, and bcc iron with PBE and spin at q = (⅓, 0, −⅓) to
-  6e-7 of 0.115. On a mesh that does not hold k + q for each of its k the matrix
+  `ecutwfc`): silicon with PBE and aluminium at Γ to 3e-7 of 0.09. With the density to 8
+  times the cutoff of the bands, which then live on their smooth grid: silicon at Γ to
+  1.1e-6, and at a general wave vector with LDA at 30 hartree to 1.1e-6 of 0.15, with
+  PBE, the density to 300 hartree, to 5e-6; aluminium at general wave vectors to 1e-6 of
+  0.04. On a mesh that does not hold k + q for each of its k the matrix
   depends on how the occupations of the two ends are combined; MDAPY takes the
-  combination of `ph.x` (silicon at (¼, −½, ⅛) on 2 × 2 × 2 to 1.4e-6, aluminium at X
-  on 3 × 3 × 3 to 6e-6), and on a mesh that holds them the choices give the same. At a
-  zone boundary (2q a vector of the reciprocal lattice) the matrix is real; the sums
-  over the sphere of plane waves at q + G leave a small imaginary part with gradient
-  corrections (1e-4 for silicon at X at 12.5 hartree, 4e-6 at 30), which time
-  reversal takes away when `phonons` completes the mesh, as `ph.x` does. The matrix of q = (½, 0, 0) against that of Γ of
-  the doubled cell, each on its own sphere of plane waves: 7e-4 at 12.5 hartree and
-  8e-6 (LDA) to 2.5e-5 (PBE) at 30, where norm-conserving silicon gives 2e-7; the
-  difference is the truncation of the augmentation charges and goes with the cutoff.
+  combination of `ph.x`, and on a mesh that holds them the choices give the same.
   Through `phonons`, silicon with PBE on 2 × 2 × 2 cells against the atoms displaced in
   the supercell: the frequencies to 0.03 THz of 15 and the force constants to 0.016 eV/Å²
   of 13.9 at 12.5 hartree, to 0.004 THz and 0.002 eV/Å² at 25, and with the symmetry of
@@ -673,10 +691,9 @@ pseudopotentials, cutoffs, FFT grids and smearing, with `pbe_pw`.
   with a Marzari-Vanderbilt smearing to 2e-7 and 6e-7; one atom of bcc iron on its site
   with PBE and no spin to 1e-7 and 7e-7 of 0.028, with LDA and spin to 5e-7 and 2e-7
   of 0.0052. Against `ph.x` without symmetry (`tr2_ph = 1e-17`): silicon at Γ with LDA
-  to 1e-7 of 0.18 and at a general wave vector with PBE to 1.2e-6 of 0.16, the same
-  with the density to 8 times the cutoff of the bands; aluminium with a smearing to
-  2e-7 of 0.046; one atom of iron with spin at q = (⅓, 0, −⅓) to 1.8e-6 of 0.086 with
-  LDA and to 2.6e-6 of 0.105 with PBE. The one-center strengths change with the
+  to 1e-7 of 0.18, and at a general wave vector with PBE, the density to 300 hartree, to
+  4e-6 of 0.16; aluminium with a smearing to 1.2e-6 of 0.046; one atom of iron with spin and
+  LDA at q = (⅓, 0, −⅓), the density to 320 hartree, to 5e-6 of 0.080. The one-center strengths change with the
   occupations of the pairs of projectors by a matrix that is the second derivative of
   the one-center energy, so symmetric; from the differences of the strengths it is
   symmetric to 2e-9 for silicon with LDA, 5e-7 with PBE, 3e-6 for iron with PBE and

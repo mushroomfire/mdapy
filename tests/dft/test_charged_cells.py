@@ -573,11 +573,14 @@ CROSSING = np.array([
 def test_restart_past_a_crossing_of_spin_states(tmp_path):
     """Where the relaxation leaves the quartet of V- the fields of both spin
     states are solutions at the same atoms. A restart follows the quartet, its
-    moment falling below 3, until it is a solution no more, and then swings
-    between the two without converging: the field starts again from the free
-    atoms and gives the doublet, that of a cold start. With the moment held
-    there is no crossing, and every restart converges."""
-    dft = calculator(charge=-1, restart=True, log=tmp_path / "dft.log")
+    moment falling below 3, until it is a solution no more. With 19 bands it
+    then swings between the two without converging: the field starts again from
+    the free atoms and gives the doublet, that of a cold start. With other
+    numbers of bands it may converge by itself, to that doublet or, as with
+    the 21 by default, to another, 26 meV higher: a restart does not promise
+    the lowest state past a crossing, a cold start is the reference. With the
+    moment held there is no crossing, and every restart converges."""
+    dft = calculator(charge=-1, restart=True, bands=19, log=tmp_path / "dft.log")
     moments = []
     for shift in CROSSING:
         last = dft.compute(system(SITES[1:] + shift))
@@ -587,10 +590,18 @@ def test_restart_past_a_crossing_of_spin_states(tmp_path):
     assert moments[2] == pytest.approx(1.0, abs=1e-3)
     cold = calculator(charge=-1)
     reference = cold.compute(system(SITES[1:] + CROSSING[2]))
+    assert cold.last["bands"] == 21
     assert last.energy == pytest.approx(reference.energy, abs=1e-6)
     np.testing.assert_allclose(last.forces, reference.forces, atol=1e-4)
     assert not dft.last["restarted"]
     assert "from the free atoms again" in (tmp_path / "dft.log").read_text()
+    default = calculator(charge=-1, restart=True)
+    for shift in CROSSING:
+        last = default.compute(system(SITES[1:] + shift))
+    above = last.energy - reference.energy
+    print(f"a restart with the default bands ends {above:.6f} eV above a cold start")
+    assert default.last["magnetization"] == pytest.approx(1.0, abs=1e-3)
+    assert -1e-6 < above < 0.05
     held = calculator(charge=-1, restart=True, total_magnetization=3.0)
     energies = [held.compute(system(SITES[1:] + shift)).energy for shift in CROSSING]
     assert held.last["restarted"]

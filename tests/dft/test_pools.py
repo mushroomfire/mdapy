@@ -347,11 +347,47 @@ def electronic(comm=None):
     }
 
 
+def grown(comm=None):
+    """Iron and aluminium whose first count of bands is too small, for its
+    moment (from the start again) and for its smearing (from the density of
+    the field before): what every process ends with."""
+    import mdapy
+    from mdapy.calculators import DFT
+
+    b, a = 2.87, 4.04
+    iron = mdapy.System(b * np.array([[0, 0, 0], [0.5, 0.5, 0.5], [1, 0, 0], [1.5, 0.5, 0.5]]),
+                        mdapy.Box(b * np.diag([2.0, 1.0, 1.0])), elements=["Fe"] * 4)  # fmt: skip
+    aluminium = mdapy.System(np.zeros((1, 3)), mdapy.Box(0.5 * a * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])),
+                             elements=["Al"])  # fmt: skip
+    files = {"Fe": espresso.pseudo("pslibrary/Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"),
+             "Al": espresso.pseudo("Al_std.upf")}  # fmt: skip
+    default, out = scf.bands_by_default, {}
+    for name, system, count, options in (
+        ("Fe", iron, 39, dict(kpoints=(1, 2, 2), sigma=0.3, magmoms={"Fe": 3.0}, max_iterations=300)),
+        ("Al", aluminium, 4, dict(kpoints=(3, 3, 3), smearing="fermi-dirac", sigma=1.0)),
+    ):  # fmt: skip
+        scf.bands_by_default = lambda *a, count=count: count
+        try:
+            dft = DFT(20 * 27.211386245988, pseudopotentials={name: files[name]},
+                      tolerance=1e-9, comm=comm, **options)  # fmt: skip
+            energy = dft.compute(system).energy
+        finally:
+            scf.bands_by_default = default
+        mine = [dft.last["bands"], energy, dft.last["electrons_above"]]
+        out[name] = [mine] if comm is None else comm.allgather(mine)
+    return out
+
+
 if __name__ == "__main__":  # under mpirun: the results of rank 0
     from mpi4py import MPI
 
     if sys.argv[2] == "electronic":
         out = electronic(MPI.COMM_WORLD)
+        if MPI.COMM_WORLD.Get_rank() == 0:
+            Path(sys.argv[1]).write_text(json.dumps(out))
+        sys.exit(0)
+    if sys.argv[2] == "grown":
+        out = grown(MPI.COMM_WORLD)
         if MPI.COMM_WORLD.Get_rank() == 0:
             Path(sys.argv[1]).write_text(json.dumps(out))
         sys.exit(0)
@@ -497,6 +533,27 @@ def test_the_electronic_structure(tmp_path):
         # the tolerance of the bands: their projections to 1e-7
         loose = key in ("projected", "populations", "unfolded", "phonons", "hybrid")
         np.testing.assert_allclose(many[key], one[key], rtol=0, atol=1e-7 if loose else 1e-9, err_msg=key)  # fmt: skip
+
+
+def test_the_processes_take_as_many_more_bands(tmp_path):
+    mpirun = shutil.which("mpirun")
+    if mpirun is None:
+        pytest.skip("no mpirun")
+    pytest.importorskip("mpi4py")
+    out = tmp_path / "grown.json"
+    tests = str(Path(__file__).resolve().parents[1])
+    env = {**os.environ,
+           "PYTHONPATH": os.pathsep.join(filter(None, [tests, os.environ.get("PYTHONPATH")]))}  # fmt: skip
+    subprocess.run([mpirun, "-np", "3", "--oversubscribe", sys.executable, __file__, str(out), "grown"],
+                   env=env, check=True, timeout=1800)  # fmt: skip
+    many, one = json.loads(out.read_text()), grown()
+    for name, first in (("Fe", 39), ("Al", 4)):
+        bands, energy, above = one[name][0]
+        assert bands > first and len(many[name]) == 3, name
+        for found in many[name]:
+            assert found[0] == bands, name
+            assert found[1] == pytest.approx(energy, abs=1e-7), name
+            assert found[2] == pytest.approx(above, abs=1e-6), name
 
 
 class Partner:

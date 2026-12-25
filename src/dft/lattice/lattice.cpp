@@ -159,6 +159,39 @@ Sphere make_sphere(const Lattice& lattice, const Lattice* basis, const Vec3& k, 
     return sphere;
 }
 
+Sphere wave_sphere(const Lattice& lattice, const Vec3& q, double cutoff, const Int3& grid) {
+    if (!(cutoff > 0.0)) throw std::invalid_argument("the cutoff must be positive");
+    cutoff *= 1.0 + 1e-10;
+    const double reach = std::sqrt(2.0 * cutoff) + norm(lattice.cartesian(q, {0, 0, 0}));
+    Int3 bound{};
+    for (int i = 0; i < 3; ++i) bound[i] = static_cast<int>(std::ceil(reach * norm(lattice.a[i]) / kTwoPi)) + 1;
+    std::vector<std::pair<double, Int3>> found;
+    for (int m0 = -bound[0]; m0 <= bound[0]; ++m0)
+        for (int m1 = -bound[1]; m1 <= bound[1]; ++m1)
+            for (int m2 = -bound[2]; m2 <= bound[2]; ++m2) {
+                const Vec3 g = lattice.cartesian(q, {m0, m1, m2});
+                const double kinetic = 0.5 * (g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+                if (kinetic <= cutoff) found.push_back({kinetic, {m0, m1, m2}});
+            }
+    std::sort(found.begin(), found.end());
+    auto place = [&](const Int3& m) {
+        return static_cast<std::size_t>((static_cast<std::int64_t>(wrap(m[0], grid[0])) * grid[1] + wrap(m[1], grid[1])) *
+                                            grid[2] + wrap(m[2], grid[2]));
+    };
+    std::vector<int> times(static_cast<std::size_t>(grid[0]) * static_cast<std::size_t>(grid[1]) *
+                           static_cast<std::size_t>(grid[2]));
+    for (const auto& f : found) ++times[place(f.second)];
+    Sphere sphere;
+    for (const auto& f : found) {
+        const std::size_t at = place(f.second);
+        if (times[at] != 1) continue;
+        sphere.miller.push_back(f.second);
+        sphere.kinetic.push_back(f.first);
+        sphere.box.push_back(static_cast<std::int64_t>(at));
+    }
+    return sphere;
+}
+
 KPoints monkhorst_pack(const Int3& n, const Vec3& offset, bool time_reversal) {
     for (int i = 0; i < 3; ++i)
         if (n[i] < 1) throw std::invalid_argument("a k-point grid needs one point or more");

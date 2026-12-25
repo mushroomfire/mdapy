@@ -116,8 +116,8 @@ degree 2, for which the kernels are made, run fastest.
 MIRAP-X adds equivariant message layers to the descriptor of MIRAP: more accurate, and
 much slower. Its models run on the GPU alone, with the same calls. The model files of the released
 ones are in [version 1.1 of MIRAP_models](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1);
-that of a model of your own is written by `mirap export model.pt mirap-x.txt`, with mirap 1.2.0 or
-newer:
+that of a model of your own is written by [`train_mirap`](../../mlip/training.md) with `preset="X"`,
+or by `mirap export model.pt mirap-x.txt`, with mirap 1.2.0 or newer:
 
 <!-- skip-test -->
 ```python

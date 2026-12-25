@@ -19,6 +19,8 @@
 
 namespace mdapy::cuda {
 
+// check, allocate and what counts the memory are in memory.cu.
+//
 // Throws std::runtime_error naming the call when a CUDA call fails, or
 // OutOfMemory when it found too little memory on the device, as a kernel may.
 void check(cudaError_t error, const char* call);

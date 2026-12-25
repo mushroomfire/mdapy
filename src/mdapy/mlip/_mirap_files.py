@@ -6,6 +6,7 @@
 """What a training writes as mirap does: the model for MIRAP and for LAMMPS, the
 input with every key, the errors of each epoch, and the lines of its log."""
 
+import functools
 import itertools
 import json
 import math
@@ -28,8 +29,9 @@ _LOSS_HEADER = (
 )
 
 
-def _numbers(values: Any) -> bytes:
-    return _native.model_numbers(np.ascontiguousarray(values, dtype=np.float64).ravel())
+def _numbers(values: Any, digits: int = 11) -> bytes:
+    flat = np.ascontiguousarray(values, dtype=np.float64).ravel()
+    return _native.model_numbers(flat, digits - 1)
 
 
 def _entries(rows: Any) -> list[bytes]:
@@ -71,18 +73,22 @@ def _features(tier: dict[str, Any], norm: bool) -> list[bytes]:
 
 
 def _readout(
-    of: dict[str, Any], p: dict[str, np.ndarray], start: str = "", norm: bool = True
+    of: dict[str, Any],
+    p: dict[str, np.ndarray],
+    numbers: Any,
+    start: str = "",
+    norm: bool = True,
 ) -> list[bytes]:
     """The mixing of the channels, the probes and the invariants of a tier, or of its
     message layer with ``start`` before the names of its parameters."""
     lines = []
     for l, width in enumerate(of["widths"][1:], 1):  # noqa: E741
         mix = p[f"{start}readout.mix.{l}"]
-        lines.append(f"mix {l} {width} ".encode() + _numbers(mix))
+        lines.append(f"mix {l} {width} ".encode() + numbers(mix))
     for l, width in enumerate(of["widths"][1:], 1):  # noqa: E741
         probe = p.get(f"{start}readout.probe.{l}")
         head = f"probe {l} {width} {of['ranks'][l - 1]}".encode()
-        lines.append(head if probe is None else head + b" " + _numbers(probe))
+        lines.append(head if probe is None else head + b" " + numbers(probe))
     return lines + _features(of, norm)
 
 
@@ -107,11 +113,63 @@ def _message_layer(
         b"coef " + _numbers(np.broadcast_to(radial, (types, types, *radial.shape))),
         f"feature_net {of['hidden']} {w2.shape[1]} {len(w1)}".encode(),
         *(b"w1 " + _numbers(w1), b"b1 " + _numbers(bias), b"w2 " + _numbers(w2)),
-        *_readout(of, p, "mp.", norm=False),
+        *_readout(of, p, _numbers, "mp.", norm=False),
         f"descriptor {len(mean)}".encode(),
         b"m_mean " + _numbers(mean),
         b"m_inv_std " + _numbers(inv_std),
     ]
+
+
+def _equivariant(
+    x: dict[str, Any],
+    p: dict[str, np.ndarray],
+    size: int,
+    numbers: Any,
+    rows: list[int],
+) -> list[bytes]:
+    """The equivariant layers of MIRAP-X on ``size`` features, the embedding of the
+    elements as part of the biases."""
+    names = ("channels", "l_max", "orders", "layers", "basis", "hidden", "heads", "ffn")
+    c, degrees, orders, layers, basis, hidden = (x[name] for name in names[:6])
+    emb, width = p["xnet.type_emb"], x["type_dim"]
+    w = p["xnet.init0.weight"]
+
+    def folded(weight: np.ndarray, bias: Any = 0.0) -> np.ndarray:
+        return (emb @ weight.T + bias)[rows]
+
+    lines = [
+        f"equivariant {' '.join(str(x[name]) for name in names)}".encode(),
+        f"cutoff {x['cutoff']!r}".encode(),
+        b"init " + numbers(w[:, :size]),
+        numbers(folded(w[:, size:], p["xnet.init0.bias"])),
+    ]
+    paths = np.reshape(x["paths"], (-1, 3)).tolist()
+    lines.append(f"paths {len(paths)}".encode())
+    for path in paths:
+        entries = _entries(_gaunt(*path))
+        lines += [f"{' '.join(map(str, path))} {len(entries)}".encode(), *entries]
+    for n in range(layers):
+        y = {
+            name.removeprefix(f"xnet.layers.{n}."): value
+            for name, value in p.items()
+            if name.startswith(f"xnet.layers.{n}.")
+        }
+        w, a = y["rad1.weight"], y["att1.weight"]
+        arrays = [
+            *(w[:, :basis], folded(w[:, basis : basis + width], y["rad1.bias"])),
+            *(folded(w[:, basis + width :]), y["rad2.weight"], y["rad2.bias"]),
+            *(a[:, :hidden], a[:, hidden : hidden + c], a[:, hidden + c :]),
+            *(y["att1.bias"], y["att2.weight"], y["att2.bias"], y["so2_0.weight"]),
+            *(y[f"so2_m.{m}.weight"] for m in range(orders)),
+            *(y[f"mix.{k}.weight"] for k in range(degrees + 1)),
+            *(y[name] for name in ("mix.0.bias", "xs_pre", "xs_prod", "xs_norm")),
+            *([y["xs_prodw"]] if paths else []),
+            *(y[f"{of}.{part}"] for of in ("ffn1", "ffn2", "gate")
+              for part in ("weight", "bias")),
+            *(y[f"vec.{k}.weight"] for k in range(degrees)),
+        ]  # fmt: skip
+        lines += [f"layer {n + 1}".encode(), *map(numbers, arrays)]
+    return [*lines, b"out " + numbers(p["xnet.xs_out"])]
 
 
 def write_model(
@@ -147,8 +205,11 @@ def write_model(
     kept = elements if kept is None else kept
     rows = [elements.index(element) for element in kept]
     types, widths = len(kept), tier["widths"]
+    x = architecture["equivariant"]
+    # mirap's digits: all of them for the equivariant layers
+    numbers = functools.partial(_numbers, digits=11 if x is None else 17)
     lines = [
-        b"mirap 4",
+        b"mirap 4" if x is None else b"mirap 6",
         f"types {types} {' '.join(kept)}".encode(),
         f"cutoff {architecture['rc_radial']} {architecture['rc_angular']}".encode(),
         f"basis {architecture['basis']}".encode(),
@@ -160,18 +221,21 @@ def write_model(
         c = c + np.einsum("tcr,kr->tkc", p[f"u_{tag}"], p[f"v_{tag}"])
         c[:, 0] += p[f"beta_{tag}"]
         c = np.broadcast_to(c[rows], (types, *c[rows].shape))
-        lines.append(f"coef_{tag} ".encode() + _numbers(c))
-    lines += _readout(tier, p)
+        lines.append(f"coef_{tag} ".encode() + numbers(c))
+    lines += _readout(tier, p, numbers)
     size, messages = architecture["features"], architecture["messages"]
-    local = size - (messages["features"] if messages else 0)
+    # the features of the layers come after those of the tier
+    local = size - (messages["features"] if messages else x["channels"] if x else 0)
     lines += [
         f"descriptor {local}".encode(),
-        b"q_mean " + _numbers(q_mean[:local]),
-        b"q_inv_std " + _numbers(q_inv_std[:local]),
+        b"q_mean " + numbers(q_mean[:local]),
+        b"q_inv_std " + numbers(q_inv_std[:local]),
     ]
     if messages:
         cutoff, of = architecture["rc_angular"], tier["messages"]
         lines += _message_layer(of, p, cutoff, q_mean[local:], q_inv_std[local:], rows)
+    if x is not None:
+        lines += _equivariant(x, p, local, numbers, rows)
     neurons, experts = tier["neurons"], tier["experts"]
     layers = f"{len(neurons)} {' '.join(map(str, range(len(neurons))))}"
     if experts:
@@ -183,22 +247,22 @@ def write_model(
             if n == 0:  # the embedding of an element is part of its bias
                 w, b = w[:size], p["type_emb"] @ w[size:] + b
                 b = b[rows]
-            lines += [_numbers(w), _numbers(b)]
+            lines += [numbers(w), numbers(b)]
     lines += [
-        _numbers(p["w_out"][rows]),
-        _numbers(e_ref[rows]),
-        b"linear " + _numbers(p["lin_w"][rows]),
+        numbers(p["w_out"][rows]),
+        numbers(e_ref[rows]),
+        b"linear " + numbers(p["lin_w"][rows]),
     ]
     if experts:
         gate = [p[f"mole_{name}"] for name in ("emb", "w1", "b1", "w2", "b2")]
         gate[0] = gate[0][rows]
         head = f"gate {gate[0].shape[1]} {gate[1].shape[1]} ".encode()
-        lines.append(head + b" ".join(map(_numbers, gate)))
+        lines.append(head + b" ".join(map(numbers, gate)))
     if architecture["zbl"]:
         zbl = np.reshape(architecture["zbl"], (len(elements), len(elements), 4))
         zbl = zbl[np.ix_(rows, rows)].reshape(-1, 4)
         screening = np.tile(_UNIVERSAL, (types * types, 1))
-        lines.append(b"zbl " + _numbers(np.hstack([zbl, screening])))
+        lines.append(b"zbl " + numbers(np.hstack([zbl, screening])))
     lines.append(b"end\n")
     with open_output(path) as file:
         file.write(b"\n".join(lines))
@@ -211,9 +275,6 @@ def _value(value: Any) -> str:
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, (list, tuple)):
         return "[" + ", ".join(map(_value, value)) + "]"
-    if isinstance(value, dict):
-        items = (f"{json.dumps(k)} = {_value(v)}" for k, v in value.items())
-        return "{" + ", ".join(items) + "}"
     return repr(value)
 
 
@@ -225,11 +286,19 @@ def write_input(
     text = "# A training by mdapy.mlip.train_mirap, every key at the value used.\n"
     if start is not None:
         text += f"# It started from {start}, which no key here tells.\n"
-    for name, table in tables.items():
+    waiting = list(tables.items())
+    while waiting:
+        name, table = waiting.pop(0)
         text += f"\n[{name}]\n"
+        inner = []
         for key, value in table.items():
-            unset = value is None
-            text += f"# {key} = (unset)\n" if unset else f"{key} = {_value(value)}\n"
+            if isinstance(value, dict):  # a table of its own, after the other keys
+                inner.append((f"{name}.{key}", value))
+            elif value is None:
+                text += f"# {key} = (unset)\n"
+            else:
+                text += f"{key} = {_value(value)}\n"
+        waiting = inner + waiting
     with open_output(path) as file:
         file.write(text.encode())
 

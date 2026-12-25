@@ -3565,7 +3565,7 @@ class DFT(Calculator):
         keep: bool = False,
         raw: bool = False,
         radii: np.ndarray | None = None,
-        memory: float = 2.0e9,
+        memory: float | None = None,
     ) -> Any:
         """The dynamical matrix at a wave vector by density-functional
         perturbation theory: the response of the bands of a mesh through Γ,
@@ -3612,7 +3612,8 @@ class DFT(Calculator):
         memory : float64, optional
             Bytes that the changes of the bands of the perturbations solved
             together may take on the GPU; more perturbations go one batch
-            after another, with operations whole atoms. Default 2e9.
+            after another, with operations whole atoms, which costs up to
+            twice the time. Default half of what the bands leave free of it.
 
         Returns
         -------
@@ -3672,7 +3673,13 @@ class DFT(Calculator):
         # of the bands, at every k-point
         volume = abs(np.linalg.det(ground["cell"]))
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
-        each = 32.0 * waves * needed * len(weights)
+        states = waves * ground["spins"] * len(weights)
+        each = 32.0 * needed * states / (2 if q.any() else 1)  # none at the k + q
+        if memory is None:
+            self.__select_device()
+            device = _dft.memory()
+            free = device["free"] + device["reserved"] - device["in_use"]
+            memory = max(0.0, 0.5 * (free - 16.0 * (needed + 4) * states))
         # and on the host the history of the mixing of their potentials
         kept = 32.0 * np.prod(ground["grid"]) * ground["spins"] * _PHONON_HISTORY
         batch = min(int(memory // each), int(_PHONON_HISTORY_MEMORY // kept))

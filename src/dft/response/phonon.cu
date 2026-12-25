@@ -293,7 +293,6 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         return a * w - a * (a + 1) / 2 + b;
     };
     if (us) {
-        if (ops > 0) throw std::invalid_argument("the response to displacements with ultrasoft: the whole mesh");
         if (in.pair_offsets.size() != atoms + 1 || in.overlaps.size() != in.bare.size())
             throw std::invalid_argument("the pairs, strengths and overlaps of every atom");
         const std::vector<std::size_t> starts(in.pair_offsets.begin(), in.pair_offsets.end() - 1);
@@ -843,6 +842,121 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         axpy_columns<<<blocks(nq * count * v), kThreads>>>(nq, static_cast<int>(count * v), minus_e.data(), ds, out);
         launched("the change of the overlap");
     };
+    // The operations on occupations of the pairs of projectors, packed as
+    // becsum, those off the diagonal twice their element: of the irreducible
+    // k-points made whole, as the changes of the density. With B_I^b the
+    // matrix of atom I in the component b,
+    //   B_J^a = 1/N sum_S f_S,J sum_b C_S,ab M_S B_I^b M_S^T, I = sources(S, J),
+    // conjugated with time reversal. The rotation of each operation and atom I
+    // (w, w), block diagonal over its projectors
+    std::vector<std::vector<double>> turned(us ? ops * atoms : 0);
+    if (us && ops > 0) {
+        const std::size_t values = sym.harmonics.size() / ops;
+        if (sym.angular.size() != atoms || values * ops != sym.harmonics.size())
+            throw std::invalid_argument("the operations of the response: the rotations of the projectors");
+        for (std::size_t s = 0; s < ops; ++s)
+            for (std::size_t i = 0; i < atoms; ++i) {
+                const std::size_t w = static_cast<std::size_t>(of[2 * i + 1]);
+                std::vector<double>& m = turned[s * atoms + i];
+                m.assign(w * w, 0.0);
+                std::size_t at = 0;
+                for (const int l : sym.angular[i]) {
+                    const std::size_t e = static_cast<std::size_t>(l), d = 2 * e + 1;
+                    const std::size_t start = e * (4 * e * e - 1) / 3;  // 1 + 9 + 25 ...
+                    if (start + d * d > values || at + d > w)
+                        throw std::invalid_argument("projectors above the l of the operations of the response");
+                    for (std::size_t x = 0; x < d; ++x)
+                        for (std::size_t y = 0; y < d; ++y)
+                            m[(at + x) * w + at + y] = sym.harmonics[s * values + start + x * d + y];
+                    at += d;
+                }
+                if (at != w) throw std::invalid_argument("the projectors of an atom and their angular momenta");
+            }
+    }
+    // out += scale M B M^T of the packed pairs of the operation s from atom i
+    // to those of an atom of its kind
+    std::vector<Complex> square, half;
+    auto turn_pairs = [&](std::size_t s, std::size_t i, const Complex* from, Complex scale, bool reversed, Complex* to) {
+        const std::size_t w = static_cast<std::size_t>(of[2 * i + 1]);
+        const std::vector<double>& m = turned[s * atoms + i];
+        square.resize(w * w);
+        half.assign(w * w, zero);
+        for (std::size_t j = 0; j < w; ++j)
+            for (std::size_t l = 0; l < w; ++l) {
+                const Complex x = from[pair_of(j, l, w)];
+                const double part = j == l ? 1.0 : 0.5;
+                square[j * w + l] = make_cuDoubleComplex(part * x.x, (reversed ? -part : part) * x.y);
+            }
+        for (std::size_t j = 0; j < w; ++j)
+            for (std::size_t k = 0; k < w; ++k) {
+                const double c = m[j * w + k];
+                if (c == 0.0) continue;
+                for (std::size_t l = 0; l < w; ++l) {
+                    half[j * w + l].x += c * square[k * w + l].x;
+                    half[j * w + l].y += c * square[k * w + l].y;
+                }
+            }
+        for (std::size_t j = 0; j < w; ++j)
+            for (std::size_t l = j; l < w; ++l) {
+                double re = 0.0, im = 0.0;
+                for (std::size_t k = 0; k < w; ++k) {
+                    re += half[j * w + k].x * m[l * w + k];
+                    im += half[j * w + k].y * m[l * w + k];
+                }
+                const double twice = j == l ? 1.0 : 2.0;
+                Complex& y = to[pair_of(j, l, w)];
+                y.x += twice * (scale.x * re - scale.y * im);
+                y.y += twice * (scale.x * im + scale.y * re);
+            }
+    };
+    // real occupations that the crystal has at every k-point set: of every
+    // pair, or (three components) that change as their own atom moves along
+    // each direction
+    auto symmetrize_own = [&](std::vector<double>* const* parts, std::size_t components) {
+        std::vector<std::vector<Complex>> from(components, std::vector<Complex>(pairs_all)),
+            to(components, std::vector<Complex>(pairs_all, zero));
+        for (std::size_t b = 0; b < components; ++b)
+            for (std::size_t e = 0; e < pairs_all; ++e) from[b][e] = make_cuDoubleComplex((*parts[b])[e], 0.0);
+        for (std::size_t s = 0; s < ops; ++s)
+            for (std::size_t j = 0; j < atoms; ++j) {
+                const std::size_t i = static_cast<std::size_t>(sym.sources[s * atoms + j]);
+                for (std::size_t a = 0; a < components; ++a)
+                    for (std::size_t b = 0; b < components; ++b) {
+                        const double c = (components == 3 ? sym.turns[13 * s + 3 * a + b] : 1.0) / static_cast<double>(ops);
+                        if (std::abs(c) > 1e-14)
+                            turn_pairs(s, i, from[b].data() + in.pair_offsets[i], make_cuDoubleComplex(c, 0.0), false,
+                                       to[a].data() + in.pair_offsets[j]);
+                    }
+            }
+        for (std::size_t b = 0; b < components; ++b)
+            for (std::size_t e = 0; e < pairs_all; ++e) (*parts[b])[e] = to[b][e].x;
+    };
+    // the changes of the occupations of count perturbations of whole atoms,
+    // whose atom each operation takes from places (operations, atoms solved):
+    // f_S,J = exp(iq.L_t) exp(-iq.L_J) of the atom t displaced
+    auto symmetrize_changes = [&](std::vector<Complex>* changes, std::size_t count, const std::vector<int>& places,
+                                  const std::vector<double>& turns_of) {
+        const std::size_t together = count / 3;
+        std::vector<std::vector<Complex>> to(count, std::vector<Complex>(pairs_all, zero));
+        for (std::size_t s = 0; s < ops; ++s)
+            for (std::size_t t = 0; t < together; ++t) {
+                const std::size_t source = static_cast<std::size_t>(places[s * together + t]);
+                const double pr = turns_of[2 * (s * together + t)], pi = turns_of[2 * (s * together + t) + 1];
+                for (std::size_t j = 0; j < atoms; ++j) {
+                    const std::size_t i = static_cast<std::size_t>(sym.sources[s * atoms + j]);
+                    const double ar = sym.phases[2 * (s * atoms + j)], ai = -sym.phases[2 * (s * atoms + j) + 1];
+                    for (std::size_t a = 0; a < 3; ++a)
+                        for (std::size_t b = 0; b < 3; ++b) {
+                            const double c = sym.turns[13 * s + 3 * a + b] / static_cast<double>(ops);
+                            if (std::abs(c) > 1e-14)
+                                turn_pairs(s, i, changes[3 * source + b].data() + in.pair_offsets[i],
+                                           make_cuDoubleComplex(c * (pr * ar - pi * ai), c * (pr * ai + pi * ar)),
+                                           sym.turns[13 * s + 12] != 0.0, to[3 * t + a].data() + in.pair_offsets[j]);
+                        }
+                }
+            }
+        for (std::size_t p = 0; p < count; ++p) changes[p].swap(to[p]);
+    };
     // The weight of the band b of k (state sk) with the band m of k + q
     // (state kq) in the terms of the change of the overlap, theta_bm f_m +
     // theta_mb f_b as Quantum ESPRESSO's compute_weight: the two orders of
@@ -928,6 +1042,14 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
                     }
                 }
             }
+        }
+        for (std::size_t s = 0; s < spins && ops > 0; ++s) {  // of the irreducible k-points: made whole
+            std::vector<double>* one_part = &becsum[s];
+            symmetrize_own(&one_part, 1);
+            one_part = &fermi_pairs[s];
+            symmetrize_own(&one_part, 1);
+            std::vector<double>* parts[3] = {&moved_pairs[s][0], &moved_pairs[s][1], &moved_pairs[s][2]};
+            symmetrize_own(parts, 3);
         }
         dexpl.resize(spins * modes * points);
         dexpl.zero();
@@ -1096,11 +1218,13 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
         // of the atoms they take to one another, which the operations mix at
         // every step, so that coefficients of their own would part them
         std::vector<std::size_t> set_of(count);
+        std::vector<int> sources;  // of the atoms of the batch, with operations
+        std::vector<double> phases;
         for (std::size_t p = 0; p < count; ++p) set_of[p] = p;
         if (ops > 0) {  // the atoms of the batch that each operation takes to each
             const std::size_t together = count / 3;
-            std::vector<int> sources(ops * together);
-            std::vector<double> phases(2 * ops * together);
+            sources.resize(ops * together);
+            phases.resize(2 * ops * together);
             for (std::size_t s = 0; s < ops; ++s)
                 for (std::size_t t = 0; t < together; ++t) {
                     const std::size_t atom = list[3 * t] / 3;
@@ -1426,7 +1550,10 @@ PhononResult phonon(const PhononInput& in, const PhononOptions& options) {
             }
             if (spins > 1) use_spin(0);
             if (ops > 0)
-                for (std::size_t s = 0; s < spins; ++s) symmetrize(dn.data() + s * field, count);
+                for (std::size_t s = 0; s < spins; ++s) {
+                    symmetrize(dn.data() + s * field, count);
+                    if (paw) symmetrize_changes(pairs_change.data() + s * count, count, sources, phases);
+                }
             if (shift) {  // the shift of the Fermi level that keeps the electrons, one for both spins
                 host.resize(spins * field);
                 dn.download(host.data(), spins * field);

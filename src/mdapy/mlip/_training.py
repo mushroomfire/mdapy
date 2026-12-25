@@ -17,12 +17,14 @@ import numpy as np
 import polars as pl
 
 from mdapy._core import neighbor as _neighbors
+from mdapy.calculators import MIRAP
 from mdapy.core._frames import Frames, batches
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import get_num_threads
 from mdapy.elements import COVALENT_RADII
 from mdapy.errors import InvalidParameter, MissingProperty
+from mdapy.mlip._mirap_frames import mirap_results
 from mdapy.neighbor._neighbor_list import _run
 
 # GPUMD's components of a virial, and its mark of a missing reference
@@ -169,21 +171,20 @@ def _results(
     frames: list[System], calculator: Any, wanted: Sequence[str]
 ) -> list[tuple[float, np.ndarray, np.ndarray | None]]:
     """The energy, forces and virial (None where not computed) of each frame:
-    of a model of MDAPY many frames at a time, a frame on a thread; of any
-    other, frame by frame."""
+    of a NEP model many frames at a time, a frame on a thread, and of a MIRAP
+    model on the GPU many frames at once; of any other, frame by frame."""
+
+    def alone(frame: System) -> tuple[float, np.ndarray, np.ndarray | None]:
+        r = calculator.compute(frame, wanted)
+        virial = None if r.virial is None else np.asarray(r.virial)
+        return float(r.energy), np.asarray(r.forces), virial
+
+    if isinstance(calculator, MIRAP):
+        found = mirap_results(frames, calculator)
+        return [alone(f) if r is None else r for f, r in zip(frames, found)]
     batch = getattr(calculator, "_frame_results", None)
     if batch is None:
-        found = []
-        for frame in frames:
-            r = calculator.compute(frame, wanted)
-            found.append(
-                (
-                    float(r.energy),
-                    np.asarray(r.forces),
-                    None if r.virial is None else np.asarray(r.virial),
-                )
-            )
-        return found
+        return [alone(frame) for frame in frames]
     packed = Frames(frames)
     energies, forces, virials = batch(packed)
     sizes = np.diff(packed.starts)

@@ -1733,9 +1733,6 @@ class ElectronicStructure:
         masses = _masses(self.system)
         fractions = np.asarray(fixed["positions"], dtype=float)
         operations = _symmetry(self.system, symmetry)
-        # with ultrasoft pseudopotentials or PAW datasets the operations give the
-        # irreducible wave vectors alone: each matrix whole, on the whole mesh, for now
-        whole = any(pp.ultrasoft for pp in fixed["pseudos"])
         if operations is not None and self.spins == 2:
             # the operations that take every atom to one of the same first moment
             moments = np.asarray(fixed["moments"], dtype=float)
@@ -1781,7 +1778,7 @@ class ElectronicStructure:
                     continue
                 q = points[index] - np.rint(points[index])
                 try:
-                    if operations is None or whole:
+                    if operations is None:
                         known[int(index)] = response(place, index, q)
                         continue
                     # the operations that keep q, and the grid of the density: the

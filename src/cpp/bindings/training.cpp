@@ -3,10 +3,12 @@
 // v. 2.0. If a copy of the MPL was not distributed with this file, You can
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
-// Bindings of the frames of a training set and their batches.
+// Bindings of the frames of a training set and their batches, and of the models
+// of files for the sessions that take them.
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
+#include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 
 #include <charconv>
@@ -20,6 +22,7 @@
 #include "bindings/control.h"
 #include "bindings/frames.h"
 #include "calculators/mirap_batch.h"
+#include "calculators/mirap_session.h"
 
 namespace mdapy::bindings {
 namespace {
@@ -122,6 +125,53 @@ nb::bytes model_numbers(Array<double> numbers) {
     return nb::bytes(text.data(), text.size());
 }
 
+nb::dict invariants(const training::Invariants& a) {
+    nb::dict d;
+    d["widths"] = a.widths;
+    d["ranks"] = a.ranks;
+    d["features"] = a.features;
+    d["inter_size"] = a.inter_size;
+    d["quad"] = a.quad;
+    d["cubic"] = a.cubic;
+    d["inter"] = a.inter;
+    d["square"] = a.square;
+    d["quad_c"] = a.quad_c;
+    d["cubic_c"] = a.cubic_c;
+    d["inter_c"] = a.inter_c;
+    return d;
+}
+
+// The architecture as mlip/_trainer.py gives it, and the arguments of
+// MirapSession.set_model; None for a model that no session computes.
+nb::object session_model(const calculators::MirapModel& model, const std::vector<int>& keep) {
+    auto found = training::session_model(model, keep);
+    if (!found) return nb::none();
+    const training::Architecture& a = found->architecture;
+    nb::dict d;
+    d["types"] = a.types;
+    d["basis"] = a.basis;
+    d["modes"] = a.modes;
+    d["embedding"] = a.embedding;
+    d["neurons"] = a.neurons;
+    d["experts"] = a.experts;
+    d["gate_embedding"] = a.gate_embedding;
+    d["gate_hidden"] = a.gate_hidden;
+    d["rc_radial"] = a.rc_radial;
+    d["rc_angular"] = a.rc_angular;
+    d["zbl"] = a.zbl;
+    d["features"] = a.net_features();
+    d["local"] = invariants(a.local);
+    d["messages"] = nb::none();
+    if (a.message_basis > 0) {
+        nb::dict messages = invariants(a.messages);
+        messages["basis"] = a.message_basis;
+        messages["hidden"] = a.message_hidden;
+        d["messages"] = messages;
+    }
+    return nb::make_tuple(d, nb::make_tuple(to_array(std::move(found->parameters)), to_array(std::move(found->e_ref)),
+                                            to_array(std::move(found->q_mean)), to_array(std::move(found->q_inv_std))));
+}
+
 template <class Real>
 void bind_batch(nb::module_& m) {
     m.def("frame_batch", &frame_batch<Real>, nb::arg("frames"), nb::arg("species"), nb::arg("offsets"),
@@ -136,6 +186,7 @@ void bind_training(nb::module_& m) {
           nb::arg("origins"), nb::arg("pbc"), nb::arg("cutoff"), nb::arg("single"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
     m.def("model_numbers", &model_numbers, nb::arg("numbers"));
+    m.def("session_model", &session_model, nb::arg("model"), nb::arg("keep"));
     bind_batch<float>(m);
     bind_batch<double>(m);
 }

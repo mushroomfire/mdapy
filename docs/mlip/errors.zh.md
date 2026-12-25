@@ -68,7 +68,7 @@ test = read_gpumd("nep_folder", "test")  # 配合 test.xyz
 other = read_gpumd("predicted", xyz="data/all.xyz")
 ```
 
-在 `predict` 和 `committee` 中，NEP 模型同时计算多个构型，[`set_num_threads`](../structures/parallelism.md) 的每个线程处理一个构型，每个构型的结果与单独计算时相同；其他模型则逐个构型计算。
+在 `predict` 和 `committee` 中，NEP 模型同时计算多个构型，[`set_num_threads`](../structures/parallelism.md) 的每个线程处理一个构型，每个构型的结果与单独计算时相同。使用 `device="cuda"` 的 MIRAP 模型在 GPU 上一次计算许多构型，精度与计算器相同，数值与 `compute` 的结果在舍入误差内一致。其他模型逐个构型计算；在 CPU 上的 MIRAP、磁性模型、MIRAP-X 以及超过 512 个原子的构型也是如此。
 
 ## 参数 { #parameters }
 
@@ -102,4 +102,4 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 - [检查构型](checks.md)：训练前看起来有问题的构型。
 - [挑选构型](selection.md)。
 
-<!-- translated from be1348d9e727 -->
+<!-- translated from 549fd318be12 -->

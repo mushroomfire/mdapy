@@ -146,6 +146,18 @@ class FrameSet:
         self.has_energy = energy.astype(np.uint8)
         self.has_virial = (virial | stressed).astype(np.uint8)
 
+    @classmethod
+    def unlabeled(cls, packed: Frames) -> "FrameSet":
+        """Frames for the predictions of a model alone."""
+        of = cls.__new__(cls)
+        of.__set(packed)
+        atoms, count = len(packed.positions), packed.count
+        of.energy, of.weight = np.zeros(count), np.ones(count)
+        of.virial, of.forces = np.zeros((count, 9)), np.zeros((atoms, 3))
+        of.has_energy = of.has_virial = np.zeros(count, dtype=np.uint8)
+        of.has_forces = np.zeros(atoms, dtype=np.uint8)
+        return of
+
     def __set(self, packed: Frames) -> None:
         self.packed = packed
         self.count = packed.count

@@ -6,8 +6,8 @@
 """Chemical elements: symbols, atomic numbers, standard atomic weights and
 radii.
 
-Atomic weights are the IUPAC 2016 standard atomic weights; for elements
-without stable isotopes they are the mass of the longest-lived isotope.
+Atomic weights are the IUPAC 2016 standard atomic weights; an element without
+one has the mass of its longest-lived isotope.
 Covalent radii are those of Cordero et al. (2008), van der Waals radii those
 of Alvarez (2013).
 """

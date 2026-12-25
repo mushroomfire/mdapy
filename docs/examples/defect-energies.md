@@ -1,15 +1,15 @@
 # Defect energies of copper
 
-The energies of vacancies, surfaces and stacking faults are the first
-check of a potential for a metal. This page computes them for copper with
-the EAM potential of Zhou et al., and checks that each has converged with
-the size of the cell. See [Defect energies](../properties/defect-energies.md)
-for the functions themselves.
+A good first check of a potential for a metal is to compute the energies of vacancies,
+surfaces and stacking faults. This page does so for copper with the EAM potential of Zhou
+et al., and checks that the energies of the vacancy and of the stacking fault have
+converged with the size of the cell. The functions themselves are described in [Defect
+energies](../properties/defect-energies.md).
 
 ## The lattice constant
 
-Every cell below is built with the lattice constant of the potential, not
-the measured one: relax the cubic cell of fcc copper at zero pressure.
+Every cell on this page is built with the lattice constant of the potential, not with the
+measured one. To find it, relax the cubic cell of fcc copper at zero pressure:
 
 ```python
 import numpy as np
@@ -26,9 +26,9 @@ round(a, 4)  # 3.615 Å
 
 ## Vacancies
 
-A vacancy disturbs the atoms around it, and in a small periodic cell it
-also meets its own images. Compute the formation energy in cells of 2 to 5
-cubic cells along each side, until it no longer changes:
+A vacancy disturbs the atoms around it, and in a small periodic cell it also interacts
+with its own images. Therefore, compute the formation energy in larger and larger cells
+until it no longer changes. Here the cells have 2 to 5 cubic cells along each side:
 
 ```python
 from mdapy.properties.defects import vacancy_formation_energy
@@ -46,12 +46,13 @@ for n in (2, 3, 4, 5):
  500 atoms: 1.273 eV
 ```
 
-256 atoms are converged to some meV; the measured value is about 1.28 eV.
+With 256 atoms, the energy has converged to a few meV. The measured value is about 1.28
+eV.
 
 ## Surfaces
 
-For each face, orient the crystal with the face normal to z, about 24 Å
-thick and 8 Å wide, and open it with vacuum along z:
+For each surface, orient the crystal so that the normal of the surface is along z. The
+slab is about 24 Å thick and 8 Å wide, and `surface_energy` opens it with vacuum along z:
 
 ```python
 from mdapy.properties.defects import surface_energy
@@ -77,20 +78,20 @@ for face, orientation in faces.items():
 (111): 1.501 J/m²
 ```
 
-The close-packed (111) face costs least and the open (110) face most, as
-for every fcc metal.
+The close-packed (111) surface has the lowest energy and the open (110) surface the
+highest, as is usual for fcc metals.
 
 ## Stacking faults
 
-The generalized stacking fault energy is the energy of slipping the upper
-half of a crystal over the lower half on a (111) plane. Along [11-2] it has
-a local minimum at a third of the period, a/6 [11-2], the intrinsic
-stacking fault, behind the unstable stacking fault energy.
+The generalized stacking fault energy is the energy needed to slip the upper half of a
+crystal over the lower half on a (111) plane. Along [11-2], it first rises to a maximum,
+the unstable stacking fault energy. At one third of the period, a/6 [11-2], it reaches a
+local minimum, the intrinsic stacking fault.
 
-The atoms relax only along the normal of the fault, and how much room they
-have for that depends on the cell. Compare the intrinsic stacking fault in
-crystals periodic along the normal and in slabs between two free surfaces,
-whose energy cancels in the difference, for 9 to 36 (111) planes:
+The atoms relax only along the normal of the fault, and the cell determines how much room
+they have for this. The following code compares two kinds of cells, with 9 to 36 (111)
+planes: crystals that are periodic along the normal, and slabs between two free surfaces.
+The energy of the surfaces cancels in the difference:
 
 ```python
 import mdapy as mp
@@ -119,13 +120,13 @@ for n in (3, 6, 9, 12):
 36 planes: 22.60 and 22.46 mJ/m²
 ```
 
-Between free surfaces the energy has converged at 18 planes. In a periodic
-crystal the height of the box stays as it is: the planes next to the fault
-move apart and squeeze the others, which costs an energy that fades only
-slowly with the thickness. Use slabs, and a tight `max_force`: with the
-default of 1e-4 eV/Å the energies scatter by some tenths of a mJ/m².
+Between free surfaces, the energy has converged at 18 planes. In a periodic crystal, the
+height of the box stays fixed. The planes next to the fault move apart and squeeze the
+others, and the energy that this costs fades only slowly with the thickness. Therefore,
+use slabs. Also use a small `max_force`, because with the default of 1e-4 eV/Å the
+energies scatter by some tenths of a mJ/m².
 
-Then slip along both directions, with 24 steps per period:
+With this slab, compute the energy along both directions, in 24 steps per period:
 
 ```python
 layers = build_crystal(
@@ -141,9 +142,9 @@ unstable = partial.energy[:9].max() * 1000
 round(intrinsic, 1), round(unstable, 1)  # (22.5, 110.5)
 ```
 
-The measured intrinsic stacking fault energy of copper is about 40 to
-45 mJ/m²; this potential gives about half of it, which matters for
-anything that involves partial dislocations.
+The measured intrinsic stacking fault energy of copper is about 40 to 45 mJ/m². This
+potential gives about half of it, which matters for every simulation that involves partial
+dislocations.
 
 ## The curves
 
@@ -162,12 +163,15 @@ with plot.style():
 
 ![Generalized stacking fault energy of copper on (111)](images/gsfe.png)
 
+*The generalized stacking fault energy of copper for slip along [11-2] and [-110]. The
+minimum at one third of the period along [11-2] is the intrinsic stacking fault.*
+
 ## See also
 
-- [Defect energies](../properties/defect-energies.md) and
-  [Point defects, stacking faults and surfaces](../structures/build/defects.md).
-- [EAM](../simulation/potentials/eam.md) and
-  [Energy minimization](../simulation/minimize.md).
+- [Defect energies](../properties/defect-energies.md) and [Point defects, stacking faults
+  and surfaces](../structures/build/defects.md).
+- [EAM](../simulation/potentials/eam.md) and [Energy
+  minimization](../simulation/minimize.md).
 - [Plots](../analysis/visualization/plots.md).
 
 Next: [Gamma surfaces of copper and tungsten](gamma-surface.md).

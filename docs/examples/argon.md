@@ -2,25 +2,28 @@
 
 # Lattice dynamics of solid argon
 
-Solid argon is the crystal of the textbooks of lattice dynamics: atoms of one kind on an
-fcc lattice, held together by the Lennard-Jones potential, light and soft enough that
-their vibrations are large and strongly anharmonic. This page follows it from the forces
-on a few displaced atoms to its thermal conductivity, with every tool of MDAPY for force
-constants: the harmonic force constants and the phonons, the files of phonopy, the
-thermal displacements and the Grüneisen parameters, springs along the bonds, the third
-order force constants and the thermal conductivity of the phonons, and the conductivity
-of molecular dynamics by the Green–Kubo relation. See
-[Force constants](../properties/force-constants.md),
-[Phonons](../properties/phonons.md),
-[Bond stiffness](../properties/bond-stiffness.md),
-[Thermal conductivity](../properties/thermal-conductivity.md) and
-[Green–Kubo conductivity](../properties/green-kubo.md) for the functions
-themselves.
+Solid argon is the textbook crystal of lattice dynamics. It has one kind of atom on an fcc
+lattice, held together by the Lennard-Jones potential. The atoms are light and the crystal
+is soft, so the vibrations are large and strongly anharmonic. This page uses all the tools
+of MDAPY for force constants on it, in this order:
+
+1. the harmonic force constants and the phonons, with a file for phonopy;
+2. the thermal displacements and the Grüneisen parameters;
+3. the springs along the bonds;
+4. the third-order force constants and the thermal conductivity of the phonons;
+5. the thermal conductivity from MD, with the Green–Kubo relation.
+
+The functions themselves are described in [Force
+constants](../properties/force-constants.md), [Phonons](../properties/phonons.md), [Bond
+stiffness](../properties/bond-stiffness.md), [Thermal
+conductivity](../properties/thermal-conductivity.md) and [Green–Kubo
+conductivity](../properties/green-kubo.md).
 
 ## The crystal
 
-The Lennard-Jones potential of argon, ε = 10.4 meV and σ = 3.405 Å, cut at 8.5 Å, in
-LAMMPS; the cubic cell relaxed at zero pressure, and its primitive cell of one atom:
+LAMMPS computes the Lennard-Jones potential of argon, with ε = 10.4 meV, σ = 3.405 Å and a
+cutoff of 8.5 Å. The following code relaxes the cubic cell at zero pressure and takes its
+primitive cell of one atom:
 
 ```python
 import numpy as np
@@ -53,9 +56,10 @@ def with_forces(frames):
 
 ## Phonons
 
-The force constants of the harmonic crystal come from the forces on one atom displaced
-in a supercell of 5 × 5 × 5 primitive cells, wider than twice the cutoff: with the
-symmetry of fcc, one supercell holds every free force constant.
+The harmonic force constants follow from the forces that appear when one atom is displaced
+in a supercell. The supercell has 5 × 5 × 5 primitive cells, so that an atom is more than
+twice the cutoff away from its own images. With the symmetry of fcc, a single supercell is
+enough for all the free force constants.
 
 ```python
 moved = displaced_supercells(cell, supercell=5)  # one supercell
@@ -82,12 +86,13 @@ with plot.style():
 
 ![Phonons of argon](images/argon-phonons.png)
 
-*The phonons of solid argon of the Lennard-Jones potential, up to 2 THz.*
+*The phonon bands of solid argon and their density of states, with the Lennard-Jones
+potential. The frequencies reach 2 THz.*
 
 ## How the atoms move
 
-The atoms of argon move far even at rest, by their zero point motion, and their mean
-square displacement grows with the temperature; the Debye–Waller factor is
+The atoms of argon move a long way even at 0 K, because of their zero-point motion, and
+their mean square displacement ⟨u²⟩ grows with the temperature. The Debye–Waller factor is
 B = 8π² ⟨u²⟩:
 
 ```python
@@ -96,9 +101,8 @@ displacement = u[:, 0, 0, 0]  # 0.0109, 0.0139, 0.0216, 0.0395 Å²
 debye_waller = 8 * np.pi**2 * displacement  # 0.86, 1.10, 1.70, 3.12 Å²
 ```
 
-The mode Grüneisen parameters, from the phonons at volumes 1 % smaller and larger, tell
-how much the vibrations soften as the crystal expands:
-
+The mode Grüneisen parameters tell you how much each vibration softens when the crystal
+expands. They follow from the phonons at a volume 1 % smaller and one 1 % larger:
 
 ```python
 def scaled(volume):
@@ -121,17 +125,18 @@ above = frequencies > 0.2
 np.nanmean(gamma[above])  # 3.0
 ```
 
-The parameters lie between 2.7 and 3.4 for the modes above 0.2 THz. The acoustic modes
-nearest Γ, of the lowest frequencies, change little in absolute terms, and the
-differences of the force constants of supercells of one size at three volumes are too
-coarse for them; they are left out here.
+For the modes above 0.2 THz, the parameters lie between 2.7 and 3.4. The acoustic modes
+nearest to Γ, which have the lowest frequencies, are left out. Their frequencies change
+little in absolute terms, and the differences between the force constants at the three
+volumes are too coarse to resolve this change.
 
 ## Springs along the bonds
 
-A pair potential is a set of springs: along a bond of length r its stiffness is the
-second derivative φ″(r), across it the first over the length, φ′(r)/r. Fitting springs
-to the forces of the crystal at three sizes, one polynomial for each of the five shells
-of neighbors within the cutoff, gives them back:
+A pair potential acts like a set of springs. For a bond of length r, the stiffness along
+the bond is the second derivative φ″(r), and the stiffness across it is the first
+derivative divided by the length, φ′(r)/r. `bond_stiffness` recovers these springs from
+forces alone. Here it fits them to the forces in the crystal at three sizes, with one
+polynomial for each of the five shells of neighbors within the cutoff:
 
 ```python
 data = []
@@ -162,16 +167,20 @@ with plot.style():
 
 ![Springs of argon](images/argon-springs.png)
 
-*The springs between nearest neighbors fitted to the forces, over the bond lengths of
-the three sizes, on the derivatives of the Lennard-Jones potential: they agree to a few
-parts in a thousand, the error of the anharmonic forces and of a parabola over the
-lengths.*
+*The stiffness of the bond between nearest neighbors, along the bond (left) and across it
+(right), over the bond lengths of the three sizes. The blue lines are fitted to the
+forces, and the gray ones are the derivatives of the Lennard-Jones potential.*
+
+The two agree to a few parts in a thousand. The difference comes from the anharmonic part
+of the forces, and from describing the stiffness by a parabola over these lengths.
 
 ## Thermal conductivity
 
-Three-phonon scattering limits how far the phonons carry heat. Random displacements of
-every atom by 0.03 Å, a pattern and its opposite, give the third order force constants
-with the second; within 6.5 Å they cover the first three shells of neighbors:
+Scattering between three phonons limits the heat that the phonons carry. It needs the
+third-order force constants. They are fitted together with the second-order ones, to
+supercells in which every atom is displaced at random by 0.03 Å. The two supercells are
+one such pattern and its opposite. With a cutoff of 6.5 Å, the third-order force constants
+cover the first three shells of neighbors:
 
 ```python
 moved = displaced_supercells(
@@ -185,8 +194,8 @@ rta = thermal_conductivity(anharmonic, temperatures, mesh=11)
 rta.kappa[:, 0, 0]  # 1.47, 1.04, 0.82, 0.57, 0.43 W/(m K)
 ```
 
-Molecular dynamics holds every order of anharmonicity, in a box of 256 atoms with the
-same lattice constant, 400 ps at constant energy at each temperature:
+MD includes every order of anharmonicity. It runs in a box of 256 atoms with the same
+lattice constant, for 400 ps at constant energy at each temperature:
 
 ```python
 md = [
@@ -222,21 +231,27 @@ with plot.style():
 
 ![Thermal conductivity of argon](images/argon-conductivity.png)
 
-*The thermal conductivity of solid argon from the phonons with three-phonon scattering
-and from molecular dynamics: both fall as 1/T. The phonons carry somewhat more: they
-leave out the scattering of four phonons and more, which grows with the temperature;
-their occupations are those of quantum oscillators, where the atoms of molecular
-dynamics are classical; and a box of 256 atoms has no phonons longer than itself.*
+*The thermal conductivity of solid argon, from phonons with three-phonon scattering (line)
+and from MD with the Green–Kubo relation (squares with standard errors).*
 
-The two calculations answer different questions and check each other: the phonons give
-the conductivity mode by mode, its frequencies, velocities and lifetimes, and need only
-a few static forces, which DFT can give; molecular dynamics holds the whole
-anharmonicity of the potential at the price of long runs and of statistics, as the
+Both results fall roughly as 1/T. The phonons give a somewhat larger conductivity, and
+there are three differences between the methods:
+
+- The phonon calculation leaves out the scattering of four and more phonons, which grows
+  with the temperature.
+- The occupations of the phonons are those of quantum oscillators, while the atoms in MD
+  are classical.
+- A box of 256 atoms contains no phonons with wavelengths longer than the box.
+
+The two calculations answer different questions, and each checks the other. The phonons
+give the conductivity mode by mode, with the frequencies, velocities and lifetimes. They
+need only a few static forces, which DFT can compute. MD includes the full anharmonicity
+of the potential, but it needs long runs, and its result has a statistical error, as the
 error bars show.
 
 ## See also
 
-- [phonopy](https://phonopy.github.io/phonopy/) reads the `FORCE_CONSTANTS` written above,
-  with the primitive cell as its unit cell.
+- [phonopy](https://phonopy.github.io/phonopy/), which reads the `FORCE_CONSTANTS` written
+  above, with the primitive cell as its unit cell.
 
 Next: [Elastic constants of graphene](graphene-elastic.md).

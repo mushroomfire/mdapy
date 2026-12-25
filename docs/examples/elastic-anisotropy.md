@@ -1,28 +1,31 @@
 # Elastic anisotropy of copper and titanium
 
-Elastic constants hold everything about how a crystal answers a small load, but a
-6 × 6 matrix is hard to read. This page turns the constants of copper and of titanium
-into the numbers and pictures that answer the usual questions: how stiff is the crystal
-along a direction, what does a polycrystal of it do, which shear does a dislocation
-feel, and does a stretch make it wider somewhere. See
-[Elastic constants](../properties/elastic-constants.md) for the functions
-themselves and their definitions, and [Plots](../analysis/visualization/plots.md) for
-the figures.
+The elastic constants describe completely how a crystal responds to a small load, but a 6
+× 6 matrix is hard to read. This page turns the constants of copper and titanium into
+numbers and pictures that answer four common questions:
+
+- How stiff is the crystal along a given direction?
+- How stiff is a polycrystal of it?
+- Which shear modulus does a dislocation feel?
+- Does the crystal become wider in some direction when it is stretched?
+
+The functions and their definitions are described in [Elastic
+constants](../properties/elastic-constants.md), and the figures in
+[Plots](../analysis/visualization/plots.md).
 
 !!! note "Cite the model and the data"
 
     The MIRAP models for 16 metals and their alloys were trained with
-    [mirap](https://github.com/mushroomfire/mirap) on the data of
-    [Song et al. (2024)](../reference/references.md#song2024). Cite that paper and
-    MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks,
-    when you use them.
+    [mirap](https://github.com/mushroomfire/mirap) on the data of [Song et al.
+    (2024)](../reference/references.md#song2024). When you use them, cite that paper and
+    MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks.
 
 <!-- files: high-throughput -->
 
-Download the model [`mirap-m-unep16.txt.xz`](high-throughput/mirap-m-unep16.txt.xz),
-from the releases of [MIRAP_models](https://github.com/mushroomfire/MIRAP_models), into
-the working directory; [Screening alloys in many processes](high-throughput.md) takes
-the faster model of the same data.
+Download the model [`mirap-m-unep16.txt.xz`](high-throughput/mirap-m-unep16.txt.xz) into
+the working directory. It comes from the releases of
+[MIRAP_models](https://github.com/mushroomfire/MIRAP_models). A faster model trained on
+the same data is used in [Screening alloys in many processes](high-throughput.md).
 
 ## The constants of copper
 
@@ -64,17 +67,19 @@ Zener ratio 3.02
 universal anisotropy 1.62
 ```
 
-A cubic crystal has three independent constants, $C_{11}$, $C_{12}$ and $C_{44}$, the
-entries of the matrix above in Voigt order (xx, yy, zz, yz, xz, xy). Its Zener ratio
-$2C_{44}/(C_{11} - C_{12})$ is 1 when it is isotropic; copper's, above 3, is far from it. The universal
-anisotropy index measures the same for any crystal: zero when isotropic, 1.62 here.
+The rows and columns of the matrix are in the Voigt order (xx, yy, zz, yz, xz, xy). A
+cubic crystal has three independent constants, $C_{11}$, $C_{12}$ and $C_{44}$. Two
+numbers measure its anisotropy. The Zener ratio $2C_{44}/(C_{11} - C_{12})$ is 1 for an
+isotropic crystal. For copper it is above 3, so copper is far from isotropic. The
+universal anisotropy index is defined for any crystal and is zero for an isotropic one.
+For copper it is 1.62.
 
 ## A polycrystal
 
-A polycrystal of grains in every orientation is isotropic: one bulk and one shear
-modulus describe it, and from them its Young's modulus and Poisson ratio. Its moduli
-lie between the Voigt bound, with the same strain in every grain, and the Reuss bound,
-with the same stress; the Hill average, their mean, is the usual estimate:
+A polycrystal with grains in every orientation is isotropic. A bulk modulus and a shear
+modulus describe it, and its Young's modulus and Poisson ratio follow from them. These
+moduli lie between two bounds. The Voigt bound assumes the same strain in every grain, and
+the Reuss bound the same stress. The usual estimate is their mean, the Hill average:
 
 ```python
 for average in ("voigt", "reuss", "hill"):
@@ -92,13 +97,13 @@ reuss  K 138.2 GPa  G 44.0 GPa  E 119.2 GPa  nu 0.356
 hill   K 138.2 GPa  G 51.1 GPa  E 136.4 GPa  nu 0.335
 ```
 
-The bulk modulus has no spread: a cubic crystal shrinks alike in every direction under
-pressure. The shear modulus spreads by almost a third between the bounds, as
-copper's anisotropy lies in shear.
+The two bounds of the bulk modulus are equal, because a cubic crystal shrinks equally in
+every direction under pressure. The bounds of the shear modulus differ by almost a third,
+because copper is anisotropic in shear.
 
 ## Stiff and soft directions
 
-The Young's modulus of a single crystal depends on the direction it is pulled along:
+The Young's modulus of a single crystal depends on the direction in which it is pulled:
 
 ```python
 for direction in ([1, 0, 0], [1, 1, 0], [1, 1, 1]):
@@ -111,10 +116,10 @@ for direction in ([1, 0, 0], [1, 1, 0], [1, 1, 1]):
 [1, 1, 1] 199.9 GPa
 ```
 
-Copper is almost three times stiffer along ⟨111⟩ than along ⟨100⟩, and the
-polycrystal, at 136 GPa, lies in between. The modulus along every direction is a
-surface, drawn on [Elastic constants](../properties/elastic-constants.md#along-directions);
-its sections in three planes are easier to read:
+Copper is almost three times stiffer along ⟨111⟩ than along ⟨100⟩, and the polycrystal,
+with 136 GPa, lies in between. The modulus over all directions is a surface, which is
+drawn in [Elastic constants](../properties/elastic-constants.md#along-directions).
+Sections of this surface in three planes are easier to read:
 
 ```python
 from mdapy.visualization import plot
@@ -130,15 +135,16 @@ with plot.style():
 
 ![The Young's modulus of copper in the (001), (110) and (111) planes](images/elastic-young-sections.png)
 
-*The Young's modulus of copper along the directions of three planes, as far from the
-center as its value. a: the cube face, softest along the cube axes. b: the (110) plane,
-through ⟨100⟩, ⟨110⟩ and the stiffest ⟨111⟩. c: the (111) plane, where it is the same in
-every direction, as for every cubic crystal.*
+*The Young's modulus of copper for the directions in three planes. The distance of the
+curve from the center is the modulus in that direction. a: the (001) plane, where the
+modulus is smallest along the cube axes. b: the (110) plane, which contains ⟨100⟩, ⟨110⟩
+and the stiffest direction ⟨111⟩. c: the (111) plane, where the modulus is the same in
+every direction, as in every cubic crystal.*
 
 ## Shear on the slip planes
 
-A shear modulus takes two directions: the normal of the plane sheared and the direction
-of the shear. Dislocations in copper glide on {111} planes along ⟨110⟩:
+A shear modulus depends on two directions, the normal of the sheared plane and the
+direction of the shear. In copper, dislocations glide on {111} planes along ⟨110⟩:
 
 ```python
 slip = copper.shear_modulus(normal=[1, 1, 1], direction=[1, -1, 0])
@@ -151,11 +157,14 @@ print(f"{{111}}<110> {slip:.1f}  {{100}}<010> {cube:.1f}  {{110}}<1-10> {soft:.1
 {111}<110> 33.9  {100}<010> 79.4  {110}<1-10> 26.3 GPa
 ```
 
-The shear of the cube faces is $C_{44}$, that of {110} along ⟨1-10⟩ is $(C_{11} -
-C_{12})/2$, and the slip systems, at 33.9 GPa, are much softer than the polycrystal's
-51.1 GPa. On a (111) plane the modulus is the same along every direction of the shear.
-Across each direction $\mathbf n$, the shear modulus ranges between a smallest and a
-largest value over the directions of the shear; `elastic_surface` draws either:
+The modulus for shear on the cube faces is $C_{44}$, and that for shear on {110} along
+⟨1-10⟩ is $(C_{11} - C_{12})/2$. The modulus of the slip systems is 33.9 GPa, much smaller
+than the 51.1 GPa of the polycrystal. On a (111) plane, it is the same for every direction
+of shear.
+
+On most other planes, the shear modulus lies between a smallest and a largest value,
+depending on the direction of shear. `elastic_surface` draws either of them for every
+normal $\mathbf n$ of the plane:
 
 ```python
 with plot.style():
@@ -171,15 +180,16 @@ with plot.style():
 
 ![The smallest and the largest shear modulus of copper](images/elastic-shear.png)
 
-*The shear modulus of copper on the plane normal to each direction: a, the smallest over
-the directions of the shear, b, the largest. Both are $C_{44}$ across ⟨100⟩, and they meet
-across ⟨111⟩, where the shear is the same in every direction.*
+*The shear modulus of copper on the plane normal to each direction. a: the smallest over
+the directions of shear. b: the largest. For planes normal to ⟨100⟩, both are $C_{44}$.
+For planes normal to ⟨111⟩, they are also equal, because the modulus is the same in every
+direction of shear.*
 
 ## A stretch that makes copper wider
 
-The Poisson ratio also takes two directions: that of the stretch and that of the
-contraction across it. Stretched along [110], copper narrows strongly along [001], and
-grows along [1-10]:
+The Poisson ratio also depends on two directions, that of the stretch and that of the
+contraction across it. When copper is stretched along [110], it contracts strongly along
+[001] and expands along [1-10]:
 
 ```python
 print(f"{copper.poisson_ratio([1, 1, 0], [0, 0, 1]):.3f}")
@@ -193,11 +203,11 @@ print(f"{copper.poisson_ratio([1, 0, 0], [0, 1, 0]):.3f}")
 0.410
 ```
 
-A negative Poisson ratio along some direction is common among cubic metals
-([Baughman et al. (1998)](../reference/references.md#baughman1998)). Stretched along a
-cube axis, copper narrows by 0.410 in every direction across it. Drawn for the
-stretches in the cube face, the smallest ratio turns negative around ⟨110⟩, where its
-curve is dashed:
+A negative Poisson ratio in some direction is common among cubic metals ([Baughman et al.
+(1998)](../reference/references.md#baughman1998)). When copper is stretched along a cube
+axis, the ratio is 0.410 in every direction across it. The next figure shows the largest
+and the smallest ratio for all stretches in the cube face. The smallest ratio is negative
+around ⟨110⟩, where its curve is dashed:
 
 ```python
 with plot.style():
@@ -212,14 +222,14 @@ with plot.style():
 
 ![The largest and the smallest Poisson ratio of copper for stretches in the cube face](images/elastic-poisson.png)
 
-*For each direction of stretch in the (001) plane, the largest and the smallest Poisson
-ratio over the directions across it, as far from the center as their size; dashed where
-negative.*
+*The largest and the smallest Poisson ratio of copper over the directions across the
+stretch, for each direction of stretch in the (001) plane. The distance of the curve from
+the center is the size of the ratio. The curve is dashed where the ratio is negative.*
 
 ## Titanium
 
-Hexagonal titanium has five independent constants. In the box that `build_crystal`
-makes, its c axis lies along z:
+Hexagonal titanium has five independent constants. In the box that `build_crystal` makes,
+its c axis is along z:
 
 ```python
 crystal = relaxed("hcp", 2.94, "Ti", (4, 4, 3), c=4.65)
@@ -240,10 +250,10 @@ print(np.round(titanium.linear_compressibility([[1, 0, 0], [0, 0, 1]]), 5))
 [0.00313 0.00283]
 ```
 
-$C_{66}$ is $(C_{11} - C_{12})/2$, and in the basal plane every direction is alike: the
-Young's modulus is 121.2 GPa along x and along y, and along any direction between them.
-Along the c axis it is 160.8 GPa, and under pressure the crystal shrinks some 10 % less
-along c than across it. A plane through the c axis shows both:
+$C_{66}$ is $(C_{11} - C_{12})/2$, and all directions in the basal plane are equivalent.
+The Young's modulus is 121.2 GPa along x, along y, and along any direction between them.
+Along the c axis it is 160.8 GPa. Under pressure, the crystal shrinks about 10 % less
+along c than across it. A plane that contains the c axis shows both:
 
 ```python
 with plot.style():
@@ -257,14 +267,15 @@ with plot.style():
 
 ![The Young's modulus and the linear compressibility of titanium in a plane through its c axis](images/elastic-titanium.png)
 
-*Titanium along the directions of the x-z plane, its c axis upward: a, the Young's
-modulus; b, the linear compressibility.*
+*Titanium in the directions of the x-z plane, with the c axis upward. a: the Young's
+modulus. b: the linear compressibility.*
 
 ## A crystal in other axes
 
-The constants, and every direction given to these functions, are in the axes of the
-box. Build copper with [1-10], [11-2] and [111] along x, y and z, and its constants
-change, as they are those of the turned crystal, but nothing physical does:
+The constants, and every direction that you give to these functions, refer to the axes of
+the box. The following code builds copper with [1-10], [11-2] and [111] along x, y and z.
+Its matrix of constants changes, because the crystal is turned, but its physical
+properties do not:
 
 ```python
 turned = elastic_constants(
@@ -289,14 +300,15 @@ print(f"universal anisotropy {turned.universal_anisotropy():.2f}")
 universal anisotropy 1.62
 ```
 
-Along z, now [111], the Young's modulus is that of ⟨111⟩ above, and the anisotropy
-index, which belongs to the crystal and not to its axes, is the same.
+The z axis is now along [111], and the Young's modulus along it is the one found for ⟨111⟩
+above. The anisotropy index is also the same, because it is a property of the crystal and
+does not depend on the axes.
 
 ## See also
 
 - [Elastic constants](../properties/elastic-constants.md).
-- [MIRAP](../simulation/potentials/mirap.md) and
-  [Energy minimization](../simulation/minimize.md).
+- [MIRAP](../simulation/potentials/mirap.md) and [Energy
+  minimization](../simulation/minimize.md).
 - [Plots](../analysis/visualization/plots.md).
 
 Next: [Lattice dynamics of solid argon](argon.md).

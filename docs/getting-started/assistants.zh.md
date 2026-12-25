@@ -46,8 +46,8 @@ shutil.copytree(skill, ".agents/skills/mdapy", dirs_exist_ok=True)
 
 ## 给助手看的文档 { #llms-txt }
 
-没有技能的助手，也可以上网阅读这份文档。[llms.txt](https://mushroomfire.github.io/mdapy/latest/llms.txt) 列出了全部页面，每页一行，并附有 Markdown 原文的链接。
+没有技能的助手，也可以上网阅读这份文档。[llms.txt](https://mushroomfire.github.io/mdapy/dev/llms.txt) 列出了全部页面，每页一行，并附有 Markdown 原文的链接。
 
 如果想让助手修改 MDAPY 本身的代码，先让它读仓库里的 [AGENTS.md](https://github.com/mushroomfire/mdapy/blob/master/AGENTS.md)，其中概括了[参与贡献](../about/contributing.md)一页的规则。
 
-<!-- translated from a1ac9c64f06c -->
+<!-- translated from bbf58b0e9707 -->

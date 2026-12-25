@@ -62,7 +62,7 @@ You can ask the assistant to do these checks, because the skill explains them.
 ## The documentation for assistants { #llms-txt }
 
 An assistant without the skill can still read this documentation on the web. The file
-[llms.txt](https://mushroomfire.github.io/mdapy/latest/llms.txt) lists all pages, one line each,
+[llms.txt](https://mushroomfire.github.io/mdapy/dev/llms.txt) lists all pages, one line each,
 with links to their Markdown text.
 
 If you want an assistant to change the code of MDAPY itself, let it read

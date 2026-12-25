@@ -204,6 +204,7 @@ reporting a number:
    `https://raw.githubusercontent.com/mushroomfire/mdapy/master/docs/PAGE`. On the site the same page is, for
    example, `https://mushroomfire.github.io/mdapy/latest/analysis/rdf/`; keep `latest/`.
 3. All pages, one line each: `https://mushroomfire.github.io/mdapy/latest/llms.txt`.
+   For a pre-release (`a`, `b` or `rc` in the version) put `dev/` in place of `latest/`.
    Whole studies: `examples/index.md`. Common calls on one page:
    `getting-started/learn/cheat-sheet.md`. Units: `reference/units.md`.
 

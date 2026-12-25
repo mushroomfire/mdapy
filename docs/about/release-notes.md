@@ -26,6 +26,8 @@ dislocation cores and time correlations. The documentation is now also in
 - Energies of a `DFT` in cells with vacuum, by the gradient corrections at low densities.
 - Pressures and virials of `DFT(basis_correction=True)`.
 - `kinetic_energy_density` and `elf` with ultrasoft pseudopotentials and PAW datasets.
+- A `DFT` made again from the `parameters` of a computation with `spin_orbit=True`, which did
+  not record it.
 - Bands of HSE06 from `electronic_structure` of 2.4.0a2, which were those of PBE.
 - Phonons of a `DFT` by perturbation theory away from Γ, for elements with a hard core
   charge at a density cutoff of only four times `encut`.
@@ -34,6 +36,11 @@ dislocation cores and time correlations. The documentation is now also in
 - Molecular dynamics on several GPUs in a slanted or hexagonal box, above all with atoms held
   in place on a face of the box.
 - `Langevin` with `keep_momentum=True` for atoms of unequal masses, in small cells.
+- `build_crystal("graphite")` with two elements, such as boron nitride.
+- Bonds, angles and the like after `replicate` of a system without an `image` column in a tilted
+  box.
+- Analyses within a cutoff, such as `CoordinationNumber`, of a list that
+  `NeighborList.within` made from a list of nearest neighbors.
 
 ### Machine-learning potentials
 
@@ -272,6 +279,9 @@ dislocation cores and time correlations. The documentation is now also in
   cutoff: for iron at 544 eV with `ecutrho` of 4 times that, a matrix at the zone boundary was off by
   1.5 %, with 6 times by less than 0.01 %; silicon was right. At such low cutoffs the frequencies now
   differ from those of ph.x, which cuts at G.
+- Fixed: `DFT.last["parameters"]`, the logs and the labels did not record `spin_orbit`. A `DFT`
+  made again from the `arguments` of a computation with spin–orbit coupling was one without it:
+  add `spin_orbit=True` to those of earlier versions.
 - Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
   not converge with a tight `tolerance`. Since 2.3.0.
 - Fixed: HSE06 of `DFT` with noncollinear spins could give values that are not numbers at
@@ -557,6 +567,20 @@ dislocation cores and time correlations. The documentation is now also in
   one, was pure green and is now a deep teal. `elements=` still sets others.
 - `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
   `minimize` leaves them, to the atoms of the grains.
+- Fixed: `build_crystal("graphite", ...)` with two elements put one element in each layer. Both are
+  now in every layer, as in boron nitride, with unlike atoms above each other. Graphite itself was
+  and is right.
+- Fixed: `replicate` of a system with bonds or other terms and without an `image` column joined
+  other copies than the nearest where a term crosses the boundary of a tilted box, so that some
+  bonds of the copies were too long. Systems in straight boxes, and those with an `image`
+  column, were right.
+- Fixed: `primitive_cell`, and `orthogonal_cell` with `minimal=True`, kept the `energy` and the
+  `virial` of the whole crystal in the info of the smaller cell.
+- Fixed: `NeighborList.within` of a list of nearest neighbors returned a list with pairs
+  missing where an atom has more neighbors within the cutoff than the list holds, and the
+  analyses took it for a complete one. It now raises `InvalidParameter` beyond the smallest
+  distance of an atom to its last neighbor, up to which the list is complete. Lists built with
+  a cutoff were and are right.
 
 ## 2.4.0a2
 

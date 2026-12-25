@@ -1,6 +1,6 @@
 # 轨迹
 
-`mdapy.io.read_trajectory` 打开文件中的各帧而不读取它们。帧在使用时才读取，因此长轨迹从不需要装入内存，遍历也可立即开始。
+`mdapy.io.read_trajectory` 打开一个有很多帧的文件，但并不马上读取这些帧。用到哪一帧，才读哪一帧，所以再长的轨迹也不必全部装进内存，循环也能立即开始。
 
 ```python
 import numpy as np
@@ -25,32 +25,36 @@ with read_trajectory("run.xyz") as trajectory:
 
 ## 用法 { #use }
 
-`mdapy.io.read_trajectory(path, format=None, *, topology=None, **options)` 接受与 [`mdapy.io.read`](io.md#reading) 相同的参数，但没有 `frame`；该格式的选项作用于每一帧。`path` 也可以指[多个文件](#several-files)，`topology` 可以指一个体系，各帧[移动](#a-topology-for-the-frames)它的原子。它返回一个 `Trajectory`：
+`mdapy.io.read_trajectory(path, format=None, *, topology=None, **options)` 的参数和 [`mdapy.io.read`](io.md#reading) 相同，只是没有 `frame`。格式的选项对每一帧都有效。另外多了两点：`path` 可以指[多个文件](#several-files)；`topology` 是一个体系，为各帧补上它们没有的[化学键和其他列](#a-topology-for-the-frames)。
+
+这个函数返回一个 `Trajectory`：
 
 | 操作 | 结果 |
 |---|---|
-| `trajectory[i]` | 第 `i` 帧，从文件读取；负索引从末尾倒数 |
-| `trajectory[a:b:c]` | 选中帧组成的 `Trajectory`，共享已打开的文件 |
-| `trajectory.file_of(i)` | 保存第 `i` 帧的文件路径，无需读取该帧 |
-| `for frame in trajectory` | 按顺序逐个给出各帧 |
+| `trajectory[i]` | 第 `i` 帧，从文件读取。负数从末尾往前数 |
+| `trajectory[a:b:c]` | 由选中的帧组成的 `Trajectory`，共用已经打开的文件 |
+| `trajectory.file_of(i)` | 第 `i` 帧所在文件的路径，不读取这一帧 |
+| `for frame in trajectory` | 按顺序逐帧读取 |
 | `len(trajectory)` | 帧数 |
-| `trajectory.path`、`trajectory.format` | 文件，或多个文件时的模式或第一个文件，以及第一个文件的格式 |
-| `trajectory.close()`、`with ...` | 释放文件 |
-| `trajectory.map(function)` | 经函数处理的各帧，见[下文](#frames-through-a-function) |
+| `trajectory.path`、`trajectory.format` | 文件名和格式。有多个文件时，`path` 是模式或第一个文件，`format` 是第一个文件的格式 |
+| `trajectory.close()`、`with ...` | 关闭文件 |
+| `trajectory.map(function)` | 每一帧经过一个函数处理后的结果（见[下文](#frames-through-a-function)） |
 
-任何格式都适用；只能保存一帧的格式给出含一帧的轨迹。轨迹是体系的可迭代对象，因此 `mdapy.io.write` 可以把它或它的切片写成任何能保存多帧的格式。
+MDAPY 能读的格式都可以这样打开。如果格式只能存一帧，得到的轨迹就只有一帧。轨迹是由体系组成的可迭代对象，所以可以把它或它的切片传给 `mdapy.io.write`，写成任何一种支持多帧的格式。
 
 ## 读取帧 { #reading-frames }
 
-帧在使用时才读取，打开轨迹时不读任何其他内容：即使是数 GB 的文件，遍历也立即开始。`len`、负索引和切片要把整个文件读一遍，但不保存其中的原子。
+MDAPY 只在用到某一帧时，才在文件里往后找到这一帧。所以即使文件有很多 GB，循环也能立即开始。`len`、负数编号和切片需要知道总帧数，第一次用到它们时，会把整个文件过一遍，但不会把原子留在内存里。
 
-打开轨迹时，压缩文件会解压到内存中；未压缩的文件则不会。文件由 `close()`、`with` 代码块结束时，或不再有任何轨迹使用它时释放。
+压缩文件在打开时就解压到内存里，没有压缩的文件则不会装进内存。文件会一直开着，直到调用 `close()`、`with` 代码块结束，或者不再有轨迹使用它。
 
-如果文件在某一帧中间结束，它之前的帧正常读取，读到不完整的那一帧时抛出 [`FileFormatError`](../reference/api/utilities.md#mdapy.errors.FileFormatError)。
+如果文件在某一帧的中间就结束了，它前面的帧可以正常读取。读到这个不完整的帧时，MDAPY 会抛出 [`FileFormatError`](../reference/api/utilities.md#mdapy.errors.FileFormatError)。
 
 ## 经函数处理的帧 { #frames-through-a-function }
 
-`trajectory.map(function)` 给出经过一个单帧函数处理的各帧，例如一串添加各自列的分析，每一帧在使用时才计算。它和轨迹一样是序列：支持索引、切片（切片同样经过映射）、`len` 和遍历，遍历时逐帧读取；它的 `map` 再叠加一个函数。轨迹分析，例如 [`TimeAverage`](../analysis/time-average.md) 或 [`TimeSeries`](../analysis/time-series.md)，以及 [`remove_drift`](../analysis/drift.md) 或 [`smooth_trajectory`](../analysis/smooth-trajectory.md)，像接受轨迹一样接受它。
+有时要对每一帧做同样的处理，例如做几种分析，再把结果加成列。这时可以写一个函数，接受一帧，返回新的一帧。`trajectory.map(function)` 会返回处理后的各帧，每一帧也是用到时才计算。
+
+它的结果用起来和轨迹一样，可以用编号、切片、`len` 和循环，还可以再次调用 `map`，加上另一个函数。凡是接受轨迹的地方也都接受它，例如 [`TimeAverage`](../analysis/time-average.md)、[`TimeSeries`](../analysis/time-series.md)、[`remove_drift`](../analysis/drift.md) 和 [`smooth_trajectory`](../analysis/smooth-trajectory.md)。
 
 ```python
 from mdapy.analysis import TimeSeries
@@ -69,7 +73,7 @@ with read_trajectory("run.xyz") as trajectory:
 
 ## 多个文件 { #several-files }
 
-带 `*` 的模式代表与之匹配的文件，按文件名中数字的顺序排列，因此 `dump.10.lammpstrj` 排在 `dump.9.lammpstrj` 之后；列表则按列表中的顺序给出文件。每个文件的帧接在前一个文件的帧之后，单帧文件和多帧文件可以混用：
+如果一条轨迹分散在几个文件里，可以给一个带 `*` 的模式，也可以给一个列表。模式代表所有与它匹配的文件，按文件名中数字的大小排序，所以 `dump.10.lammpstrj` 排在 `dump.9.lammpstrj` 后面。列表则保持自己的顺序。后一个文件的帧接在前一个文件的帧之后，单帧文件和多帧文件可以混在一起：
 
 ```python
 for k in range(3):
@@ -79,11 +83,11 @@ parts = read_trajectory("part.*.xyz")  # part.0、part.50、part.100：6 帧
 chosen = read_trajectory(["part.100.xyz", "part.0.xyz"])  # 4 帧
 ```
 
-每个文件按其文件名确定格式，因此格式可以混用；文件名无法判断时，沿用第一个文件的格式；`format=` 给所有文件指定同一种格式。同时最多打开两个文件，因此模式可以匹配数千个文件。
+MDAPY 根据每个文件的文件名判断它的格式，所以不同的格式也可以混用。如果从文件名看不出格式，就按第一个文件的格式读取。用 `format=` 可以给所有文件指定同一种格式。同时打开的文件最多两个，所以一个模式可以匹配几千个文件。
 
 ## 为各帧提供拓扑 { #a-topology-for-the-frames }
 
-LAMMPS dump 保存位置，data 文件保存化学键、键角、电荷和分子。给 `topology` 时，每一帧取用某个体系的原子（例如从 data 文件读入的体系），并带上所有这些内容：
+LAMMPS dump 里往往只有原子位置，而键、键角、电荷和分子都在 data 文件里。可以先把 data 文件读成一个体系，再作为 `topology` 传入，这样每一帧就都有了这个体系的化学键和各列：
 
 ```python
 from mdapy.io import read
@@ -116,14 +120,22 @@ for frame in read_trajectory("water.*.dump", topology=data):
     frame["charge"]  # 其中的电荷，按其顺序
 ```
 
-每一帧的结果与 OVITO 的 load trajectory 大体相同：
+这样读取的每一帧，按下面的规则生成，和 OVITO 的 load trajectory 修改器大体相同：
 
-- 按拓扑体系的顺序排列其原子，按 id 匹配，带有该帧的列，以及拓扑体系中有、该帧没有的列；
-- 略去该帧缺少的原子，连同它们的键、键角、二面角和反常二面角，其余项重新编号；含全部原子的帧共享该体系的 `Topology` 对象；
-- 采用该帧的盒子，周期方向取该帧文件所记录的方向（LAMMPS dump、扩展 XYZ 和 MDAPY 文件）；对按惯例为周期的文件（如 POSCAR），则取拓扑体系的周期方向；两者的全局信息都保留，同名项以该帧的为准；当该帧没有镜像标志时，拓扑体系的镜像标志被丢弃。
+- **原子。**原子按拓扑体系的顺序排列，用 id 来对应。如果某一帧缺少一些原子，就把这些原子连同它们的键、键角、二面角和反常二面角一起去掉，其余的重新编号。原子齐全的帧共用拓扑体系的 `Topology` 对象。
+- **列。**每一帧有它自己的列，再加上拓扑体系里有而它没有的列。镜像标志是例外：如果这一帧没有镜像标志，拓扑体系中的旧标志会去掉。
+- **盒子。**盒子用这一帧的。LAMMPS dump、扩展 XYZ 和 MDAPY 文件记录了盒子沿哪些方向是周期的，就按文件的记录。POSCAR 等其他格式只是按惯例当作周期的，所以周期性取自拓扑体系。
+- **全局值。**两者的全局值都保留。如果有同名的条目，用这一帧的。
 
-LAMMPS data 文件无法说明模拟的边界条件，而它的 dump 可以：和它的 dump 一起读入的平板仍是平板。OVITO 则保持拓扑体系的周期性。
+周期性之所以取自 dump，是因为 LAMMPS data 文件无法记录模拟的边界条件。这样，平板模型的 data 文件和它的 dump 一起读入后，仍然是平板。OVITO 则保留拓扑的周期性。
 
-没有 id 时，帧的原子数必须与拓扑体系相同，按顺序对应，而拓扑体系的 id（如有）必须依次为 1 到 N。当帧中有拓扑体系没有的原子（OVITO 会把它们加进来）、id 重复，或没有 id 而原子数不同时，读取帧抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+如果各帧没有 id，每一帧的原子数就必须和拓扑体系相同，顺序也要一致。这时如果拓扑体系有 id，它们必须依次是 1 到 N。
 
-<!-- translated from c391d028eeec -->
+遇到下面的情况，读取某一帧时会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
+
+- 这一帧有拓扑体系里没有的原子（OVITO 会把它们加进来）；
+- 这一帧或者拓扑体系里有重复的 id；
+- 这一帧有 id，而拓扑体系没有；
+- 这一帧没有 id，而原子数和拓扑体系不同，或者拓扑体系的 id 不是依次从 1 到 N。
+
+<!-- translated from 3f7c1b73f792 -->

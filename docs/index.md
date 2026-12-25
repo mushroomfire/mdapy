@@ -26,8 +26,8 @@ CPUs**.
 
     **[Structures](structures/index.md)**
 
-    Build crystals, alloys, defects and polycrystals, read and write eight file
-    formats, or exchange structures with ASE, OVITO, pymatgen and freud.
+    Build crystals, alloys, defects and polycrystals, read eight file formats and write
+    five of them, or exchange structures with ASE, OVITO, pymatgen and freud.
 
 -   [![The valence density of silicon, on the bonds between neighboring atoms](dft/images/electronic-density.png)](dft/index.md)
 

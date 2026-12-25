@@ -66,7 +66,7 @@ several = crystal.with_columns(
     near=CoordinationNumber(cutoff=3.0).compute(crystal),
     far=CoordinationNumber(cutoff=4.0).compute(crystal),
 )
-several.table.columns  # ..., cna_structure, ptm_structure, near_coordination, far_coordination
+several.table.columns  # ..., cna_structure, ..., ptm_structure, ..., near_coordination, far_coordination
 ```
 
 If one call gives two values for the same column, it raises an error. A later call
@@ -215,7 +215,9 @@ to other processes, such as the workers of a `ProcessPoolExecutor`, and back, an
 remain unchangeable:
 
 ```python
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
+
 from mdapy.identify import CommonNeighborAnalysis
 from mdapy.io import read_trajectory
 
@@ -226,9 +228,13 @@ def fcc_atoms(system):
 
 if __name__ == "__main__":
     frames = list(read_trajectory("melt.dump"))
-    with ProcessPoolExecutor() as pool:
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(mp_context=context) as pool:
         print(list(pool.map(fcc_atoms, frames)))
 ```
+
+[Many processes](parallelism.md#many-processes) explains why the processes start with
+`spawn`.
 
 Do not use pickle as a file format, because a pickle from one version of MDAPY may not
 load in another. Save systems with [`mdapy.io.write`](io.md).

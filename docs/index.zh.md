@@ -18,7 +18,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，搭建结构、模拟�
 
     **[结构](structures/index.md)**
 
-    搭建晶体、合金、缺陷和多晶，读写八种格式的文件，也可以和 ASE、OVITO、pymatgen、freud 互相转换结构。
+    搭建晶体、合金、缺陷和多晶，读取八种格式的文件并写出其中五种，也可以和 ASE、OVITO、pymatgen、freud 互相转换结构。
 
 -   [![硅的价电子密度，集中在相邻原子之间的键上](dft/images/electronic-density.png)](dft/index.md)
 
@@ -221,4 +221,4 @@ pip install "mdapy[rocm6]"
 
 其他功能需要引用哪些论文，见该功能自己的页面。[引用 MDAPY 的论文](about/citations.md)列出了目前用到它的工作，每个版本的新内容见[发布说明](about/release-notes.md)。
 
-<!-- translated from 5cf6a0428231 -->
+<!-- translated from f003f04ebfc6 -->

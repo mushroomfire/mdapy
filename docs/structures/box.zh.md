@@ -32,7 +32,7 @@ box.minimum_image([[9.0, 0.0, 0.0]])  # [[-1, 0, 0]]
 | `Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)` | 由 LAMMPS 的边界 `(xlo, ylo, zlo)`、`(xhi, yhi, zhi)` 和倾斜因子 `(xy, xz, yz)` 创建。 |
 | `Box.enclosing(positions, padding=1.0)` | 包住一组原子的非周期正交盒子，用于分子和团簇。 |
 
-晶格矢量如果有非有限值，或者线性相关，会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+如果晶格矢量有非有限值、形状不对或线性相关，或者 `origin`、`pbc` 无效，`Box` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
 
 ## 属性 { #properties }
 
@@ -64,12 +64,14 @@ box.minimum_image([[9.0, 0.0, 0.0]])  # [[-1, 0, 0]]
 
 把晶格矢量作为矩阵 \(H\) 的各行，位置 \(\mathbf r\) 的分数坐标就是 \(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\)，其中 \(\mathbf r_0\) 是原点。
 
-**卷回盒内**（wrapping）就是把一个位置移进盒子。周期方向上的镜像标志 \(\mathbf n = \lfloor \mathbf s \rfloor\) 记录移动了几个盒子，卷回后的位置满足 \(0 \le s_i < 1\)，并且 \(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)。把已经在盒内的位置平移整数个晶格矢量，再卷回来，数值和原来完全一样。
+**卷回盒内**（wrapping）就是沿周期方向把一个位置移进盒子。镜像标志 \(\mathbf n = \lfloor \mathbf s \rfloor\) 说明这个位置原来在盒子的哪个周期镜像里，沿其他方向为零。卷回后的位置沿周期方向满足 \(0 \le s_i < 1\)，原来的位置是 \(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)，只差舍入误差。
 
-一个矢量的**最小镜像**（minimum image）是它最短的周期镜像。只要盒子的倾斜因子不超过相应边长的一半，`minimum_image` 就能找到它，LAMMPS 也有同样的限制。
+一个矢量的**最小镜像**（minimum image）是它最短的周期镜像。盒子无论什么形状，倾斜得多厉害，`minimum_image` 都能找到它。
 
 晶格矢量 \(i\) 方向的**厚度**（thickness），是另外两个矢量所张成的那两个面之间的距离。
 
-**LAMMPS 形式。** LAMMPS 要求 **a** 沿 +x 方向，**b** 在 xy 平面内，对角元为正：\(H' = \begin{pmatrix} l_x & 0 & 0\\ xy & l_y & 0\\ xz & yz & l_z \end{pmatrix}\)。`to_lammps()` 返回 \(H'\) 和旋转矩阵 \(Q\)，它们满足 \(H' = HQ\)。包括位置和速度在内，每个矢量 \(\mathbf v\) 都变成 \(\mathbf v Q\)。如果盒子已经是这种形式，就原样返回，\(Q\) 是单位矩阵。LAMMPS 不接受左手系的晶格矢量，所以 `to_lammps()` 会交换 **b** 和 **c**，把它们变成右手系，描述的仍然是同一个晶格。
+**LAMMPS 形式。** LAMMPS 要求 **a** 沿 +x 方向，**b** 在 xy 平面内，对角元为正：\(H' = \begin{pmatrix} l_x & 0 & 0\\ xy & l_y & 0\\ xz & yz & l_z \end{pmatrix}\)。`to_lammps()` 把盒子旋转成这种形式，\(H' = HQ\)。结果包括边界 `lo` 和 `hi`、倾斜因子 `tilt`，以及矩阵 \(Q\)，即 `rotation`。位置、速度和其他所有矢量也要同样旋转：\(\mathbf v\) 变成 \(\mathbf v Q\)。
 
-<!-- translated from bf5a99fbc8f2 -->
+如果盒子已经是这种形式，就不再旋转，\(Q\) 是单位矩阵。LAMMPS 不接受左手系的晶格矢量，所以遇到这种盒子，`to_lammps()` 会先交换 **b** 和 **c**，把它们变成右手系，描述的仍然是同一个晶格。
+
+<!-- translated from cac98b54b5ed -->

@@ -53,7 +53,7 @@ pair = mp.System(table=table, box=mp.Box(3.6))
 
 不过更常见的做法，是用 [`mdapy.io.read`](io.md) 从文件读入，或者用[结构构建函数](build/crystals.md)来搭建。
 
-MDAPY 会复制传入的数组，之后再改这些数组，不会影响体系。如果不给盒子，体系会得到一个正好包住所有原子的非周期盒子。
+MDAPY 会复制传入的数组，之后再改这些数组，不会影响体系。如果不给盒子，体系会得到一个包住所有原子的非周期盒子，最外侧的原子到盒子的面有 1 Å 的距离。
 
 ## 列 { #columns }
 
@@ -167,9 +167,11 @@ System: 108 atoms (Cu81 Ni27)
 遇到下面几种情况，构造函数会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
 
 - `positions` 和 `table` 都没有给，或者都给了；
+- 给了 `elements` 或 `types`，而表里已经有这一列；
 - 位置的形状不是 (N, 3)，或者有非有限值；
+- 某一列的数值个数不对；
 - 化学符号不认识，或者类型小于 1；
 - 标准列里有缺失值，或者有不符合其类型的值；
 - 拓扑里的原子编号超出了原子数。
 
-<!-- translated from 5a72758bafcb -->
+<!-- translated from b131627ef4e2 -->

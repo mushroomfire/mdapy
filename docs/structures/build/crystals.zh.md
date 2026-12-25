@@ -1,6 +1,6 @@
 # 晶体
 
-`build_crystal` 在周期盒子中生成完美晶体，可以是单质，也可以在若干子晶格上有序排列，晶向任意。
+`build_crystal` 在周期盒子里搭建完美晶体。晶体可以只有一种元素，也可以在不同的子晶格上放不同的元素，还可以选择让哪些晶向沿着盒子的方向。
 
 ```python
 from mdapy.build import build_crystal
@@ -25,7 +25,7 @@ magnesium = build_crystal(
 )
 ```
 
-其中八种结构，用[渲染器](../../analysis/visualization/rendering.md)画出：
+下面用[渲染器](../../analysis/visualization/rendering.md)画出其中八种结构：
 
 ```python
 import numpy as np
@@ -60,18 +60,20 @@ write_png(
 
 ![八种晶体结构](images/crystals.png)
 
-*上：fcc 铜、bcc 铁、hcp 镁和金刚石硅。下：岩盐 NaCl、钙钛矿 SrTiO<sub>3</sub>、纤锌矿 ZnO 和石墨。球的半径为显示半径的四分之三，以便看到内部的原子。*
+*上排：fcc 铜、bcc 铁、hcp 镁和金刚石结构的硅。下排：岩盐结构的 NaCl、钙钛矿 SrTiO<sub>3</sub>、纤锌矿结构的 ZnO 和石墨。球的半径取显示半径的四分之三，这样也能看到里面的原子。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `structure` | str | | | 下列结构之一 |
+| `structure` | str | | | 下面列出的一种结构 |
 | `a` | float64 | | Å | 晶格常数 |
-| `c` | float64 | `None` | Å | 六方结构的晶格常数 $c$；默认为理想值 $\sqrt{8/3}\,a$，石墨和石墨烯必须给出 |
-| `elements` | str 或 str 序列 | `"X"` | | 所有原子的元素，或按表中顺序给每个子晶格一个元素 |
-| `orientation` | 三个方向 | `None` | | 沿三个盒子矢量的晶向；默认取表中的晶胞 |
-| `repeat` | int32 或 (3,) int32 | (1, 1, 1) | | 沿每个盒子矢量的周期数，或三个方向共用一个数 |
+| `c` | float64 | `None` | Å | 六方结构的晶格常数 $c$，默认取理想值 $\sqrt{8/3}\,a$。石墨和石墨烯没有默认值，必须给出 |
+| `elements` | str 或 str 序列 | `"X"` | | 所有原子共用的元素，或者按下表中的顺序，每个子晶格一种元素 |
+| `orientation` | 三个方向 | `None` | | 沿三个盒子矢量的晶向。默认用下表中的晶胞作为盒子 |
+| `repeat` | int32 或 (3,) int32 | (1, 1, 1) | | 沿每个盒子矢量的周期数；只给一个数时，三个方向都用它 |
+
+可以使用下面这些结构。如果只给一种元素，它会占据所有子晶格：
 
 | 结构 | 晶胞 | 原子数 | 子晶格 |
 |---|---|---|---|
@@ -91,27 +93,36 @@ write_png(
 | `"graphite"` | 六方 | 4 | 每层的两个位置：给两种元素时类似六方 BN |
 | `"graphene"` | 六方 | 2 | 两个位置：给两种元素时为六方 BN |
 
-立方晶胞的晶格矢量为 $a\,\mathbf x$、$a\,\mathbf y$ 和 $a\,\mathbf z$；六方晶胞为 $\mathbf a_1 = a\,\mathbf x$、$\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)$ 和 $\mathbf c = c\,\mathbf z$，是非正交盒子。只给一种元素时它填满所有子晶格。
+立方晶胞的晶格矢量是 $a\,\mathbf x$、$a\,\mathbf y$ 和 $a\,\mathbf z$。六方晶胞的晶格矢量是 $\mathbf a_1 = a\,\mathbf x$、$\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)$ 和 $\mathbf c = c\,\mathbf z$，所以它的盒子不是正交的。
 
-`orientation` 中的方向在立方晶胞中是三个整数 $[hkl]$，在六方晶胞中是 $[uvw]$，或满足 $h + k + i = 0$ 的四个整数 $[hkil]$，其中 $[hkil]$ 为 $[uvw] = [2h + k,\; h + 2k,\; l]$。每个方向都约化为互质整数。
+### 取向 { #orientation }
 
-- 在立方晶体中三个方向必须两两正交，盒子是正交的，第一个方向沿 x，第二个沿 y，第三个沿 z。一组左手系的方向给出晶体的镜像，它是同一个晶体。
-- 在六方晶体中三个方向只需线性无关：第一个沿 x，第二个在 xy 平面内，只有方向两两正交时盒子才正交。
+`orientation` 中的方向，在立方晶体里是三个整数 $[hkl]$；在六方晶体里是三个整数 $[uvw]$，或者满足 $h + k + i = 0$ 的四个整数 $[hkil]$，其中 $[hkil]$ 表示 $[uvw] = [2h + k,\; h + 2k,\; l]$。MDAPY 会约去每个方向的公因数，所以 $[220]$ 和 $[110]$ 是一样的。
 
-沿每个方向，盒子取把每个原子映射到同种元素原子上的最短晶格平移，例如单质 fcc 中的 $\tfrac12[110]$ 和单质 bcc 中的 $\tfrac12[111]$，但在 CsCl 中为 $[111]$。原子按 z、然后 y、然后 x 排序：逐面排列，面内逐行排列，即使舍入使同一面或同一行原子的坐标末几位有差异，也仍视为同一面或同一行。
+- **立方晶体。**三个方向必须互相垂直。盒子也是正交的，第一个方向沿 x，第二个沿 y，第三个沿 z。如果三个方向构成左手系，得到的是晶体的镜像，而它和原来是同一个晶体。
+- **六方晶体。**三个方向只要线性无关就可以。第一个沿 x，第二个在 xy 平面内。只有三个方向互相垂直时，盒子才是正交的。
+
+沿每个方向，盒子的长度都是最短的平移周期，也就是能让每个原子都移到同种元素原子上的最短平移。例如，在单一元素的 fcc 和 bcc 晶体里，它分别是 $\tfrac12[110]$ 和 $\tfrac12[111]$。在 CsCl 里则是整个 $[111]$，因为只移动一半会把 Cs 移到 Cl 上。
 
 ## 结果 { #results }
 
-带 `element` 列的 [`System`](../system.md)，盒子在每个方向都是周期的。
+`build_crystal` 返回一个带 `element` 列的 [`System`](../system.md)，盒子在每个方向都是周期的。原子先按 z、再按 y、最后按 x 排序，也就是一个面接一个面、一行接一行。舍入误差不会打乱这个顺序：即使坐标的最后几位不同，同一个面或同一行的原子也能识别出来。
 
 ## 错误 { #errors }
 
-当结构未知、晶格常数不为正、给立方结构设了 `c`、石墨或石墨烯没有给出 `c`、元素个数与结构不符或元素未知、方向不是三个整数方向、为零、在立方晶体中不正交或在六方晶体中线性相关、或 $h + k + i \ne 0$，以及 `repeat` 不是三个正整数时，`build_crystal` 抛出 `InvalidParameter`。
+遇到下面的情况，`build_crystal` 会抛出 `InvalidParameter`：
+
+- 结构或元素不认识，或者元素的个数不适合这种结构；
+- 晶格常数不是正数，给立方结构设置了 `c`，或者石墨、石墨烯没有给出 `c`；
+- `orientation` 不是三个由整数组成的方向，或者其中有零矢量；
+- 立方晶体的三个方向不互相垂直，或者六方晶体的三个方向线性相关；
+- 用四个整数表示的六方晶向，$h + k + i \ne 0$；
+- `repeat` 不是一个或三个正整数。
 
 ## 另见 { #see-also }
 
-- atomsk 的 [`--create`](https://atomsk.univ-lille.fr/doc/en/mode_create.html) 生成同样的晶体。对两种元素的 bcc，它把 $h$、$k$、$l$ 为奇数的 $\tfrac12[hkl]$ 当作周期，这并不保持元素；`build_crystal` 在此给出与 `"cscl"` 相同的 CsCl。
-- LAMMPS 带 `orient` 的 [`lattice`](https://docs.lammps.org/lattice.html)。
-- [表面与滑移系](slip-systems.md)：常见表面和滑移面的取向。
+- atomsk 的 [`--create`](https://atomsk.univ-lille.fr/doc/en/mode_create.html) 可以搭建同样的晶体。只有一种情况两者不同：有两种元素的 bcc，方向 $[hkl]$ 的 $h$、$k$、$l$ 都是奇数。这时 atomsk 把 $\tfrac12[hkl]$ 当作周期，会把一种元素移到另一种元素上；`build_crystal` 则保持 CsCl 的有序排列，和 `"cscl"` 一样。
+- LAMMPS 的 [`lattice`](https://docs.lammps.org/lattice.html) 加上 `orient`，可以在 LAMMPS 脚本里做同样的事。
+- [表面与滑移系](slip-systems.md)列出了常见表面和滑移面的取向。
 
-<!-- translated from d7320cef7a94 -->
+<!-- translated from e45c9220338b -->

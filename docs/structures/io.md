@@ -93,15 +93,24 @@ as a polars DataFrame.
 
 ## Numbers in text files
 
-Numbers survive writing and reading without any loss:
+MDAPY avoids rounding when it reads and writes numbers as text:
 
 - **Reading** returns the double closest to the decimal number in the file, exactly as
   Python's `float()` does. The decimal point is always `.`, even if the program has set a
   locale that uses a comma, as GUI toolkits do.
-- **Writing** uses the shortest text that reads back to the same double, so a file written
-  by MDAPY reads back to exactly the same numbers.
+- **Writing** uses the shortest text that reads back to the same double.
 - **Unit conversions by a power of ten** add no rounding and are exact in both directions.
   An example is a velocity in Å/fs in a file and in Å/ps in MDAPY.
+
+Numbers that a file stores as they are in the system therefore read back exactly the same.
+Two formats store some of them in another form:
+
+- A [POSCAR](../reference/formats/poscar.md) contains fractional coordinates by default, so
+  the positions can change in their last digits. It also has no origin of the box. If the
+  origin is not zero, it is lost, and the positions move with the box.
+- A [LAMMPS dump](../reference/formats/lammps-dump.md) contains the outer bounds of a tilted
+  box. The box vectors and the origin are calculated from them and can change in their last
+  digits.
 
 ## Errors
 

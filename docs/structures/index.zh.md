@@ -5,7 +5,7 @@ hide:
 
 # 结构
 
-在 MDAPY 里做任何事，都从 `System` 开始。一个 `System` 就是一个原子构型：一张表，每个原子一行，再加上[模拟盒子](box.md)和能量等几个全局值。它可以从文件读入，可以用 MDAPY 搭建，也可以从别的程序转换过来，然后交给计算器、模拟或分析使用。
+在 MDAPY 里，几乎做任何事都从 `System` 开始。它就是一个原子构型：一张表，每个原子一行，再加上[模拟盒子](box.md)和能量等几个全局值。它可以从文件读入，可以用 MDAPY 搭建，也可以从别的程序转换过来，然后交给计算器、模拟或分析使用。
 
 **从这里开始：**先看[原子体系](system.md)和[读写文件](io.md)。想一步一步地学，可以看教程第 [1](../getting-started/learn/table.md) 课和第 [4](../getting-started/learn/your-files.md) 课。
 
@@ -21,7 +21,7 @@ hide:
 
     **[文件与轨迹](#files-and-trajectories)**
 
-    读写 LAMMPS、VASP、XYZ、CIF 和 PDB 文件，逐帧处理很长的轨迹。
+    读取 LAMMPS、VASP、XYZ、CIF 和 PDB 文件，写出其中大部分格式，逐帧处理很长的轨迹。
 
 -   [![三个多晶：晶粒、单独显示的晶界，以及从上方看的柱状晶粒](build/images/polycrystals.png)](#building)
 
@@ -136,7 +136,7 @@ flowchart LR
     S -- "filter · slice · replicate<br/>affine · combine" --> S
     S --> C["计算器<br/>与模拟"]
     S --> A["分析<br/>与图片"]
-    S -- write --> F
+    S -- write --> W["<b>文件</b><br/>LAMMPS · POSCAR · XYZ · MDAPY"]
 ```
 
 原子体系本身不会改变，每次操作都返回一个新的体系。它的表是一个 [polars](https://pola.rs) DataFrame，各列是 NumPy 数组，所以 NumPy 和 polars 的代码都可以直接用。
@@ -145,4 +145,4 @@ flowchart LR
 
 把体系交给[计算器](../simulation/potentials/calculators.md)或 [DFT](../dft/index.md)，可以计算它的能量和力；从它出发，可以做[能量最小化](../simulation/minimize.md)或[分子动力学](../simulation/index.md)模拟。还可以[分析](../analysis/index.md)它，画出它的[图片](../analysis/visualization/rendering.md)，或者写成其他程序能读的文件。
 
-<!-- translated from 79b2d55f3aca -->
+<!-- translated from 95d46982f394 -->

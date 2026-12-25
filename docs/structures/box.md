@@ -73,9 +73,9 @@ the fractional coordinates \(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\), whe
 \(\mathbf r_0\) is the origin.
 
 **Wrapping** moves a position into the box along the periodic directions. The image flags
-\(\mathbf n = \lfloor \mathbf s \rfloor\) say by how many boxes it was moved, and are zero
-along the other directions. Along the periodic directions, the wrapped position has
-\(0 \le s_i < 1\). The original position is
+\(\mathbf n = \lfloor \mathbf s \rfloor\) say in which periodic image of the box the
+position was, and are zero along the other directions. Along the periodic directions, the
+wrapped position has \(0 \le s_i < 1\). The original position is
 \(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\), up to rounding.
 
 The **minimum image** of a vector is its shortest periodic image. `minimum_image` finds it

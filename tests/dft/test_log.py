@@ -7,6 +7,7 @@
 the form of the log on the processor, from steps made up; on a GPU the log of
 real runs, the record in the labels, and a calculator made again from it."""
 
+import inspect
 import io
 import json
 from collections.abc import Mapping
@@ -272,6 +273,12 @@ def test_the_record_gives_the_calculator_again(tmp_path):
     assert result.info == {"dft": result.info["dft"], "charge": 0.0, "fermi": fermi}
     assert labelled == record
     arguments = record["arguments"]
+    # every parameter but those of where it runs and what it writes
+    parameters = set(inspect.signature(DFT).parameters)
+    assert parameters - set(arguments) == {
+        "pseudopotentials", "gpu", "comm", "log", "start",
+    }  # fmt: skip
+    assert arguments["spin_orbit"] is False
     # defaults and "auto" resolved
     assert arguments["ecutrho"] == 1200.0 and arguments["mixing"] == 0.7
     assert arguments["kernels"] in ("mdapy", "vendor")

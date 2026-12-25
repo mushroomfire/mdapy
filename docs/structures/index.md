@@ -26,8 +26,8 @@ teach the same step by step.
 
     **[Files and trajectories](#files-and-trajectories)**
 
-    Read and write LAMMPS, VASP, XYZ, CIF and PDB files, and go through a long trajectory
-    frame by frame.
+    Read LAMMPS, VASP, XYZ, CIF and PDB files, write most of these formats, and go through
+    a long trajectory frame by frame.
 
 -   [![Three polycrystals: the grains, their boundaries alone, and columnar grains from above](build/images/polycrystals.png)](#building)
 
@@ -174,7 +174,7 @@ flowchart LR
     S -- "filter · slice · replicate<br/>affine · combine" --> S
     S --> C["calculators<br/>and simulations"]
     S --> A["analyses<br/>and pictures"]
-    S -- write --> F
+    S -- write --> W["<b>files</b><br/>LAMMPS · POSCAR · XYZ · MDAPY"]
 ```
 
 A system never changes: every operation returns a new one. Its table is a

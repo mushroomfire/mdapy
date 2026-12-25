@@ -75,8 +75,8 @@ digit, put it in backticks (the key left of 1), as in pandas: `` `Shear Strain` 
 
 You rarely need this. The columns of MDAPY have Python names, columns from OVITO get names
 in lowercase with underscores, and LAMMPS columns such as `c_stress[1]` … `c_stress[6]`
-become one array column `c_stress`. When the whole text is only a column name, no
-backticks are needed: `system["Shear Strain"]` reads the column.
+become one array column `c_stress`. Only conditions need the backticks:
+`system["Shear Strain"]` and `sort("Shear Strain")` take the plain name.
 
 **Components** of array columns are written `column.component`. You can use the name of
 the component or its index, counted from 0:

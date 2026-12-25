@@ -1510,12 +1510,15 @@ def minimizations(tmp_path):
                   {"cell": "full", "max_steps": 100}, 2),
         "mirap message": (layered_alloy((4, 4, 6)), MIRAP(MIRAPS / "one_message.txt"),
                           {"max_steps": 100}, 2),
+        "mirap message cell": (layered_alloy((4, 4, 6)),
+                               MIRAP(MIRAPS / "one_message.txt"),
+                               {"cell": "full", "max_steps": 40}, 2),
     }  # fmt: skip
 
 
 @pytest.mark.parametrize(
     "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface", "film",
-             "mirap", "mirap message"]
+             "mirap", "mirap message", "mirap message cell"]
 )  # fmt: skip
 @pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):

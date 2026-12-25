@@ -267,6 +267,62 @@ def test_virials_only_when_asked():
     assert full.virial.shape == (3, 3)
 
 
+@pytest.mark.parametrize("name", ["one_message", "two_messages", "magnetic_message"])
+@pytest.mark.parametrize("where", ["CrCoNi", "slab", "triclinic"])
+def test_the_virial_alone(name, where):
+    """With message layers the virial alone leaves out what only the virials of
+    the atoms need: it is their sum, and minus the derivative of the energy
+    with a strain, each component; what the atoms then have only adds up and is
+    not given. The energies and the forces have the same bits."""
+    system = systems()[where]
+    if "magnetic" in name:
+        system = with_moments(system)
+    potential = MIRAP(FILES / f"{name}.txt")
+    every = potential.compute(system, WANTED)
+    alone = potential.compute(system, ("energy", "forces", "virial"))
+    assert alone.atomic_virials is None and "atomic_virials" not in alone.columns()
+    assert every.atomic_virials.shape == (len(system), 3, 3)
+    np.testing.assert_allclose(alone.virial, every.virial, rtol=0, atol=1e-10)
+    np.testing.assert_array_equal(alone.forces, every.forces)
+    np.testing.assert_array_equal(alone.atomic_energies, every.atomic_energies)
+
+    def energy(strain):
+        turn = np.eye(3) + strain
+        box = mdapy.Box(system.box.matrix @ turn, pbc=system.box.pbc)
+        table = system.with_columns(positions=system["positions"] @ turn).table
+        return potential.compute(mdapy.System(table=table, box=box)).energy
+
+    for a in range(3):
+        for b in range(3):
+            strain = np.zeros((3, 3))
+            strain[a, b] = 1e-5
+            slope = (energy(strain) - energy(-strain)) / 2e-5
+            assert alone.virial[a, b] == pytest.approx(-slope, abs=2e-5), (a, b)
+
+
+@pytest.mark.parametrize("name", ["plain", "one_message", "two_messages"])
+def test_the_virial_of_the_first_atoms(name):
+    """The virials of the atoms that two processes own, each the first of its
+    atoms, sum to that of all, with and without the virials of the atoms."""
+    system = systems()["CrCoNi"]
+    potential = MIRAP(FILES / f"{name}.txt")
+    whole = potential.compute(system, WANTED)
+    order = np.random.default_rng(2).permutation(len(system))
+    half = len(system) // 3
+    for wanted in (("virial",), WANTED):
+        parts = []
+        for mine, count in ((order, half), (order[::-1], len(system) - half)):
+            part = mdapy.System(table=system.table[mine], box=system.box)
+            found = potential._compute_owned(part, wanted, count, None)
+            parts.append(found.virial)
+            if wanted == WANTED:
+                np.testing.assert_allclose(
+                    found.atomic_virials, whole.atomic_virials[mine], atol=1e-10
+                )
+        np.testing.assert_allclose(sum(parts), whole.virial, rtol=0, atol=1e-10)
+        assert np.abs(parts[0]).max() > 1e-3
+
+
 @pytest.mark.parametrize("suffix", [".xz", ".gz", ".bz2"])
 def test_compressed_files(tmp_path, suffix):
     opener = {".xz": lzma.open, ".gz": gzip.open, ".bz2": bz2.open}[suffix]

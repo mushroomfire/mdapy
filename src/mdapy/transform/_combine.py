@@ -65,6 +65,11 @@ def _masses_of(table: pl.DataFrame) -> pl.Series:
     return pl.Series("mass", atomic_masses(table["element"].to_list()))
 
 
+def _free(table: pl.DataFrame) -> pl.Series:
+    """A movable column of atoms that move along every direction."""
+    return pl.Series("movable", np.ones((len(table), 3), dtype=bool))
+
+
 def _types_for(table: pl.DataFrame, typed: pl.DataFrame) -> pl.Series:
     """Types for the atoms of a table that has none: that of an element in the
     other where it has one, new ones numbered on otherwise."""
@@ -106,8 +111,9 @@ def combine(system: System, other: System) -> System:
     System
         The atoms of both in the box of system, with the columns of either:
         zeros where one has no column (the element X for ``element``), but
-        masses of the elements for ``mass``, and for ``type`` the type of an
-        element in the other or new types numbered on. Where either has an
+        masses of the elements for ``mass``, True for ``movable``, and for
+        ``type`` the type of an element in the other or new types numbered
+        on. Where either has an
         ``id`` column, the atoms of system keep theirs (or are numbered from
         1) and the added atoms are numbered on in their order; molecules of
         other above 0 are offset by the largest molecule of system. The topology terms of both, those
@@ -123,8 +129,9 @@ def combine(system: System, other: System) -> System:
     """
     n, m = len(system), len(other)
     first, second = system.table, other.table
-    # masses and types where only one has them, so that every atom has one
-    for name, fill in (("mass", _masses_of), ("type", None)):
+    # where only one has them, masses and types, so that every atom has one,
+    # and movable, so that the atoms of the other are not held
+    for name, fill in (("mass", _masses_of), ("type", None), ("movable", _free)):
         if (name in first.columns) == (name in second.columns):
             continue
         if name in first.columns:

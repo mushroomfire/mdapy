@@ -19,7 +19,7 @@ from mdapy.calculators import Calculator
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
-from mdapy.simulation._minimize import minimize
+from mdapy.simulation import _minimize
 
 # Atoms are removed first until no pair is closer than this, in nearest distances of the
 # crystal, and then one at a time over this many lattice planes.
@@ -147,7 +147,7 @@ class _Search:
         self, system: System, force: float, stress: float
     ) -> tuple[float, float, System, bool]:
         """The energy in J/m² and the excess volume in Å of a relaxed boundary."""
-        result = minimize(
+        result = _minimize.relaxed(
             system,
             self.__calculator,
             cell="c",

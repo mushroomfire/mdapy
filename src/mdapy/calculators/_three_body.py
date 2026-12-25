@@ -260,7 +260,7 @@ class Tersoff(_ThreeBody):
         element of the atoms to a label of the file, as {"Si": "Si(D)"}.
         Default every element of the file.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms and double for the
@@ -337,7 +337,7 @@ class StillingerWeber(_ThreeBody):
         element of the atoms to a label of the file. Default every element of
         the file.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU with a
+        Where it computes: on the processor, or on a GPU with a
         neighbor list of its own. Default "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms and double for the

@@ -64,6 +64,7 @@ of `system`:
 |---|---|
 | columns | those of either, `system`'s first; where one has no column, zeros: 0, false, an empty text, the element X, and missing values for other types such as lists; integers in one and floats in the other become floats |
 | `mass` | where one has masses and the other not, those of the elements of the other |
+| `movable` | where one has it and the other not, true for the atoms of the other: they move |
 | `type` | where one has types and the other not, each atom of the other the type of its element in the one, or a new type numbered on for an element the one does not have |
 | `id` | where either has ids, the atoms of `system` keep theirs, or are numbered from 1 without, and the added atoms are numbered on from the largest, in their order, whatever their own ids |
 | `molecule` | the molecules of `other` above 0 offset by the largest of `system`; 0, no molecule, stays 0 |

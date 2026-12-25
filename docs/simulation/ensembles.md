@@ -69,6 +69,13 @@ There are two thermostats:
 - `thermostat="langevin"` adds friction and random forces to every atom, like `fix langevin`
   of LAMMPS together with `fix nve` or `fix nph`. The random numbers come from `seed`.
 
+The Nosé–Hoover chain only rescales the velocities that the atoms already have. A crystal
+that starts at rest near its equilibrium positions therefore stays near 0 K for many
+picoseconds, whatever the target is. Give the atoms velocities with
+[`md.velocities`](running.md#parameters) first. `run` warns you when atoms that started at
+rest are still cold after ten times `thermostat_damping`. Langevin dynamics heats atoms at
+rest by itself.
+
 `thermostat_damping` is the time scale on which the thermostat brings the temperature to its
 target. The default is 100 time steps. To heat or cool only a group of atoms, use a
 [`Langevin` control](controls.md) instead.

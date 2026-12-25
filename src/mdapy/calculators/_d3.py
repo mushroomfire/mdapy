@@ -221,7 +221,7 @@ class D3(Calculator):
         The elements, in the order of the species of an `Overlay` on the GPU.
         Default any element from H to Lr.
     device : {"cpu", "cuda"}, optional
-        Where it computes: on the processor, or on an NVIDIA GPU. Default
+        Where it computes: on the processor, or on a GPU. Default
         "cpu".
     precision : {"mixed", "double"}, optional
         On the GPU: single precision for the terms of each pair and double

@@ -157,6 +157,7 @@ def test_a_log_that_does_not_write():
     assert stream.getvalue() == ""
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_minimization(tmp_path):
     rng = np.random.default_rng(0)
     shaken = copper().with_columns(

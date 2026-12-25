@@ -218,6 +218,8 @@ pip install "mdapy[rocm6]"
 
 MDAPY 需要 Python 3.11 或更新版本。[安装](https://mushroomfire.github.io/mdapy/zh/getting-started/installation/)页面介绍了其他安装方式、如何为其他 AMD GPU 构建 GPU 部分，以及可选依赖包。为 1.x 编写的代码在 `pip install "mdapy<2"` 之后仍可运行。
 
+如果你让 AI 助手帮你写脚本，可以把 MDAPY 自带的[技能（skill）](https://mushroomfire.github.io/mdapy/zh/getting-started/assistants/)交给它（2.4 起提供）。这是一份简短的说明，助手读过就知道怎样使用 MDAPY 2.x。
+
 ## 🧪 测试
 
 ```bash
@@ -251,4 +253,4 @@ pytest
 
 Mozilla Public License 2.0，见 [LICENSE](https://github.com/mushroomfire/mdapy/blob/master/LICENSE)：MDAPY 可以用于任何软件，无论开源还是闭源；对其自身文件的修改须在相同许可证下共享。
 
-<!-- translated from 172aa4822eaf -->
+<!-- translated from 95d954cc8b93 -->

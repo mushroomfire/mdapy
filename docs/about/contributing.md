@@ -29,6 +29,9 @@ A feature is merged only when it has all of the following:
    template below;
 4. entries in the [Glossary](../reference/glossary.md) for any new names.
 
+If you change what the [skill for AI assistants](../getting-started/assistants.md) says,
+change `src/mdapy/.agents/skills/mdapy` as well; `tests/test_skill.py` checks it.
+
 The maintainers write the [release notes](release-notes.md) when they merge it.
 
 ## Releases

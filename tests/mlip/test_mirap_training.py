@@ -981,7 +981,7 @@ def test_rejects_arguments(frames, tmp_path, monkeypatch):
     assert not (tmp_path / "x").exists()
     monkeypatch.undo()
     if training._gpu.module() is None:
-        with pytest.raises(InvalidParameter, match="no GPU part"):
+        with pytest.raises(InvalidParameter, match=r"GPU part.*cuda12.*rocm6"):
             train_mirap(tmp_path / "x", frames)
     radii = settings.COVALENT_RADII
     model = {"type_names": ["Al", "Lr"], "zbl": 2.5, "zbl_typewise_factor": 0.7,

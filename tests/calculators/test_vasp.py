@@ -118,6 +118,7 @@ def test_restarts_keep_or_drop_the_wave_functions(tmp_path):
         assert (run / "CHGCAR").exists() is restart
 
 
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_a_minimization_with_vasp(tmp_path):
     # copper with one atom off its site
     system = build_crystal("fcc", 3.615, elements="Cu", repeat=(2, 2, 2))

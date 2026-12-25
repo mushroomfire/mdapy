@@ -82,6 +82,10 @@ restricted triclinic form, so the two boxes agree up to a rotation.
 `stress` and `virial` are there whenever the calculator computes the virial, also when the
 box does not change.
 
+If the minimization reaches `max_steps` before it converges, `minimize` warns you with the
+largest force that is left. You still get the last configuration, and `converged` is
+`False`.
+
 ## Following a minimization
 
 With `save_every` you keep configurations on the way to the minimum, and can write them as a

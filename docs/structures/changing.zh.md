@@ -62,6 +62,8 @@ several = crystal.with_columns(
 several.table.columns  # ..., cna_structure, ptm_structure, near_coordination, far_coordination
 ```
 
+没有逐原子值的结果（如径向分布函数）不会添加任何列，并会发出警告：它的值要从其属性读取。
+
 一次调用中给同一列两个值是错误的。之后的调用会替换该列，例如对新的一帧再次运行同一分析时。
 
 `with_table` 用于 polars 对整个表的、没有专门方法的操作，例如与保存在别处的值做连接：
@@ -231,4 +233,4 @@ if __name__ == "__main__":
 
 正因如此，MDAPY 可以共享而不复制。为某个体系构建的[近邻列表](neighbor.md)适用于位置和盒子相同的任何体系，例如只是多了几列的体系；给定参考构型的分析（例如[原子应变](../analysis/atomic-strain.md)）对它比较的每个构型都沿用同一个参考构型；体系可以同时被多个线程读取。如果体系创建后还能改变，这一切都不会成立。
 
-<!-- translated from 9f97567103a3 -->
+<!-- translated from 1785d5088603 -->

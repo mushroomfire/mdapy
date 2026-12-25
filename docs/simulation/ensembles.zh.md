@@ -61,6 +61,8 @@ with plot.style():
 - `thermostat="nose-hoover"` 是默认值，它是由三个 Nosé–Hoover 恒温器组成的链。这种方法是确定性的，从同样的状态开始，得到的模拟就相同。
 - `thermostat="langevin"` 给每个原子加上摩擦力和随机力，相当于 LAMMPS 的 `fix langevin` 加 `fix nve` 或 `fix nph`。随机数由 `seed` 产生。
 
+Nosé–Hoover 链只能缩放原子已有的速度。如果晶体开始时静止，原子又在平衡位置附近，那么不管目标温度是多少，温度都会在许多皮秒内停留在 0 K 附近。所以要先用 [`md.velocities`](running.md#parameters) 给原子设定速度。如果原子开始时静止，过了 `thermostat_damping` 的十倍时间还是很冷，`run` 会发出警告。Langevin 动力学自己就能加热静止的原子。
+
 `thermostat_damping` 是恒温器把温度调到目标值的时间尺度，默认为 100 个时间步。如果只想加热或冷却一组原子，请用 [`Langevin` 控制项](controls.md)。
 
 Langevin 动力学的随机力加起来不为零，会推着质心到处移动。设 `keep_momentum=True` 后，随机力之和为零，开始时没有总动量的体系（例如刚调用过 `velocities`）就一直没有总动量。这要求体系中没有固定或移动的原子。具体做法是，MDAPY 算出噪声会让质心获得多大的速度，再从每个原子的速度中减去它。这样，不管各个原子的质量是多少，速度都服从零动量下的平衡分布。在 GPU 上用混合精度时，力是单精度的，舍入误差仍会让动量略有变化。
@@ -136,4 +138,4 @@ MDAPY 在每段模拟开始时计算一次力，之后每步计算一次；如�
 !!! quote "请引用"
     使用 MDAPY 自带的分子动力学时，恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)，Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from 78f663361870 -->
+<!-- translated from 815539c338c2 -->

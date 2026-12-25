@@ -62,6 +62,7 @@ write_data {out}
 
 
 @pytest.mark.parametrize("steps", [1, 3, 30, 120])
+@pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_steps_as_lammps(tmp_path, steps):
     """The positions after each number of steps are those of LAMMPS
     min_style fire with its default settings, with the masses of the

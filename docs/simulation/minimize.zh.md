@@ -67,6 +67,8 @@ result = minimize(system, potential, cell="isotropic", pressure=10.0)
 
 只要计算器能计算维里，就会有 `stress` 和 `virial`，盒子不变时也是如此。
 
+如果到了 `max_steps` 还没有收敛，`minimize` 会发出警告，并报告此时最大的力。最后的构型照常返回，`converged` 为 `False`。
+
 ## 跟踪最小化的过程 { #following-a-minimization }
 
 用 `save_every` 可以保存通往极小值途中的构型，再把它们写成轨迹：
@@ -143,4 +145,4 @@ FIRE 像分子动力学那样移动原子，所以需要质量。质量只影响
 !!! quote "请引用"
     [Guénolé et al. (2020)](../reference/references.md#guenole2020) 和 [Bitzek et al. (2006)](../reference/references.md#bitzek2006)。
 
-<!-- translated from 9e120a317d1d -->
+<!-- translated from 203723572407 -->

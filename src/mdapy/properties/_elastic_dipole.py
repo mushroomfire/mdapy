@@ -17,7 +17,7 @@ from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
 from mdapy.properties._elastic import ElasticResult
-from mdapy.simulation._minimize import minimize
+from mdapy.simulation import _minimize
 
 # Voigt order xx yy zz yz xz xy
 _PAIRS = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
@@ -56,7 +56,9 @@ def _virial(
     """The virial (eV) of the system with its atoms relaxed in its box, or as
     they are."""
     if relax:
-        result = minimize(system, calculator, max_force=max_force, max_steps=max_steps)
+        result = _minimize.relaxed(
+            system, calculator, max_force=max_force, max_steps=max_steps
+        )
         if not result.converged:
             raise InvalidParameter(
                 f"the minimization did not converge in {result.steps} steps "

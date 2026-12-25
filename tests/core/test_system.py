@@ -3,13 +3,16 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
 
 from mdapy import Box, System, Topology
-from mdapy.analysis import CoordinationNumber
+from mdapy.analysis import CoordinationNumber, RadialDistributionFunction
 from mdapy.build import build_crystal
+from mdapy.calculators import EAM
 from mdapy.elements import ELEMENT_DTYPE
 from mdapy.errors import InvalidParameter
 
@@ -840,7 +843,31 @@ def test_the_table_cannot_be_changed_in_place(change):
 
 def test_positions_that_are_not_numbers():
     with pytest.raises(InvalidParameter, match="positions must be numbers"):
-        System("nonsense")
+        System([["a", "b", "c"]])
+
+
+@pytest.mark.parametrize("name", ["copper.xyz", Path("copper.xyz")])
+def test_a_file_is_read_not_made_into_a_system(name):
+    with pytest.raises(
+        InvalidParameter, match=r"read 'copper.xyz' with mdapy\.io\.read"
+    ):
+        System(name)
+
+
+def test_a_result_without_values_per_atom():
+    system = build_crystal("fcc", 3.6, elements="Cu", repeat=(3, 3, 3))
+    rdf = RadialDistributionFunction(cutoff=5.0).compute(system)
+    with pytest.warns(
+        UserWarning, match=r"has no values per atom.*attributes"
+    ) as caught:
+        same = system.with_columns(rdf)
+    assert same.table.columns == system.table.columns
+    assert len(caught) == 1 and caught[0].filename == __file__
+    with pytest.warns(UserWarning, match="no values per atom"):
+        system.with_columns(coordination=0, near=rdf)
+    # the energy of a calculator that gives nothing else goes to info
+    energy = EAM.zhou(["Cu"]).compute(system, ("energy",))
+    assert energy.attach(system).info["energy"] == energy.energy
 
 
 def test_results_with_names_and_collisions():

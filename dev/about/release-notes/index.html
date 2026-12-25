@@ -3531,6 +3531,8 @@ dislocation cores and time correlations. The documentation is now also in
 <li>Energies of a <code>DFT</code> in cells with vacuum, by the gradient corrections at low densities.</li>
 <li>Pressures and virials of <code>DFT(basis_correction=True)</code>.</li>
 <li><code>kinetic_energy_density</code> and <code>elf</code> with ultrasoft pseudopotentials and PAW datasets.</li>
+<li>A <code>DFT</code> made again from the <code>parameters</code> of a computation with <code>spin_orbit=True</code>, which did
+  not record it.</li>
 <li>Bands of HSE06 from <code>electronic_structure</code> of 2.4.0a2, which were those of PBE.</li>
 <li>Phonons of a <code>DFT</code> by perturbation theory away from Γ, for elements with a hard core
   charge at a density cutoff of only four times <code>encut</code>.</li>
@@ -3779,6 +3781,9 @@ dislocation cores and time correlations. The documentation is now also in
   cutoff: for iron at 544 eV with <code>ecutrho</code> of 4 times that, a matrix at the zone boundary was off by
   1.5 %, with 6 times by less than 0.01 %; silicon was right. At such low cutoffs the frequencies now
   differ from those of ph.x, which cuts at G.</li>
+<li>Fixed: <code>DFT.last["parameters"]</code>, the logs and the labels did not record <code>spin_orbit</code>. A <code>DFT</code>
+  made again from the <code>arguments</code> of a computation with spin–orbit coupling was one without it:
+  add <code>spin_orbit=True</code> to those of earlier versions.</li>
 <li>Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
   not converge with a tight <code>tolerance</code>. Since 2.3.0.</li>
 <li>Fixed: HSE06 of <code>DFT</code> with noncollinear spins could give values that are not numbers at

@@ -138,8 +138,11 @@ def replicate(system: System, repeat: int | Sequence[int]) -> System:
             x = system["positions"]
             for kind, df in topology.tables().items():
                 atoms = df["atoms"].to_numpy().reshape(len(df), KINDS[kind])
-                fractional = (x[atoms] - x[atoms[:, :1]]) @ box.inverse
-                step = np.where(box.pbc, np.round(fractional), 0.0)
+                delta = x[atoms] - x[atoms[:, :1]]
+                # not the rounded fractional coordinates, which are another
+                # image in a tilted box
+                nearest = box.minimum_image(delta.reshape(-1, 3)).reshape(delta.shape)
+                step = np.round((delta - nearest) @ box.inverse)
                 shifts[kind] = step.astype(np.int64)
         topology = _repeat_topology(topology, n, counts, cells, shifts)
     copied = System(table=table, box=new_box, info=info, topology=topology)

@@ -129,6 +129,31 @@ def test_neighbors_of_a_crystal_do_not_change():
     )
 
 
+def test_bonds_without_image_flags_in_a_tilted_box():
+    """Of a bond across the boundary the copies join the nearest images, which
+    the rounded fractional coordinates are not in a tilted box."""
+    from mdapy.transform import create_bonds
+
+    a = 3.0
+    hexagonal = [[a, 0, 0], [-0.5 * a, 0.75**0.5 * a, 0], [0, 0, 20.0]]
+    kagome = mdapy.System(
+        np.array([[0.5, 0, 0.5], [0, 0.5, 0.5], [0.5, 0.5, 0.5]]) @ hexagonal,
+        mdapy.Box(hexagonal),
+        elements=["C"] * 3,
+    )
+    rng = np.random.default_rng(4)
+    box = mdapy.Box([[12.0, 0, 0], [-6.0, 6 * 3**0.5, 0], [0, 0, 12.0]])
+    liquid = mdapy.System(rng.random((60, 3)) @ box.matrix, box, elements=["C"] * 60)
+    for system, cutoff in ((kagome, 1.6), (liquid, 5.5)):
+        copies = replicate(create_bonds(system, cutoff), (3, 3, 1))
+        bonds = copies.topology.bonds["atoms"].to_numpy()
+        x = copies["positions"]
+        lengths = np.linalg.norm(
+            copies.box.minimum_image(x[bonds[:, 1]] - x[bonds[:, 0]]), axis=1
+        )
+        assert len(bonds) and lengths.max() < cutoff
+
+
 def test_single_copies_empty_systems_and_errors():
     system = molecules()
     same = replicate(system, 1)

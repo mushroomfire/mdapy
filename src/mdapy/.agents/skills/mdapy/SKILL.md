@@ -166,7 +166,8 @@ The full list is the page `getting-started/from-1x.md`.
 - `build_crystal` without `elements=`, and a LAMMPS file with types only, have no
   elements a potential knows: `read("a.dump", elements=["Cu", "Ni"])` names types 1, 2.
 - Dynamics without `md.velocities(...)` starts at 0 K, and the default Nosé–Hoover
-  thermostat only rescales velocities, so a relaxed crystal stays there.
+  thermostat only rescales velocities, so a relaxed crystal stays near 0 K for many
+  picoseconds.
 - `minimize` that runs out of steps does not raise: check `.converged`.
 - `with_columns` of a result of the whole system, such as an RDF, adds nothing: use the
   attributes of the result.

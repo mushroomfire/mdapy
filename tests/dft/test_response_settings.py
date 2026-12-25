@@ -202,6 +202,80 @@ def test_what_a_label_says(monkeypatch, spins):
         dft._DFT__hessian({"density": np.array([up, down])})
 
 
+def test_the_label_of_a_repeated_crystal(monkeypatch):
+    """The matrix and the changes of the moments of the repeated cell, in the
+    order of its atoms: of a pair potential, whose dynamical matrices stand
+    in for the response, against differences of the forces of the repeated
+    cell; the moment of an atom there is minus its force along x."""
+    from mdapy.calculators import CalculatorResult, LennardJones
+    from mdapy.properties import _dynamical
+    from mdapy.properties.phonons import phonons
+    from mdapy.transform import replicate
+
+    counts, pair = np.array([2, 3, 1]), LennardJones({"Al": (0.4, 2.3)}, 3.9)
+    box = np.array([[3.0, 0.1, 0.0], [0.0, 3.1, 0.2], [0.3, 0.0, 3.3]])
+    places = np.array([[0.0, 0.0, 0.0], [0.45, 0.52, 0.55]])
+    cell = mdapy.System(places @ box, mdapy.Box(box), elements=["Al", "Al"])
+    constants = phonons(cell, pair, supercell=counts, displacement=1e-3).force_constants
+    dft, field, _ = structure(monkeypatch, moment_radius=0.8, magmoms=[1.0, 1.0])
+    # two moments, so that no operation takes one atom to the other and x to -x
+    field.update(moments=np.array([1.0, 2.0]), positions=places, kinds=[0, 0], mesh=np.array([4, 6, 2]), grid=(12, 12, 12))  # fmt: skip
+
+    def dynamical(self, ground, mesh, q, *, raw, radii, atoms=None, operations=None):
+        assert raw
+        found = _dynamical.from_force_constants(counts, constants, q)
+        moments = None if radii is None else found[::3]
+        return found, moments, 0.25 if q.any() else 0.0
+
+    def label(self, system, ground, unfolded):
+        matrix, change, crossing, said = unfolded(np.ones(2))
+        assert unfolded(None)[1] is None
+        assert crossing == 0.25 and said["irreducible_displacements"] > 0
+        said["kpoints"] = (4, 6, 2)
+        return CalculatorResult(
+            energy=1.5, forces=np.ones((2, 3)) * [[1], [2]], virial=np.eye(3), volume=1.0, entropy_term=-0.5,
+            info={"magnetization": 2.0, "fermi": 3.0, "hessian": matrix.ravel(), "moment_response": change,
+                  "dft": {"arguments": {"kpoints": [4, 6, 2], "bands": 5, "magmoms": given, "sigma": 0.1}, "hessian": said}})  # fmt: skip
+
+    monkeypatch.setattr(DFT, "_dynamical", dynamical)
+    monkeypatch.setattr(DFT, "_repeated_label", label)
+    monkeypatch.setattr(DFT, "_response_density", lambda self, system, ground: ground)
+    for given, repeated in (({"Al": 1.0}, {"Al": 1.0}), ((1.0, 2.0), (1.0, 2.0) * 6)):
+        frame = electronic_structure(cell, dft).hessian(counts)
+        # the settings of the twelve atoms, and those of the two computed
+        said = frame.info["dft"]
+        assert said["arguments"] == {"kpoints": (2, 2, 2), "bands": 30, "magmoms": repeated, "sigma": 0.1}  # fmt: skip
+        assert said["hessian"]["kpoints"] == (2, 2, 2)
+        assert said["hessian"]["cell"] == {
+            "atoms": 2, "repeats": (2, 3, 1), "kpoints": (4, 6, 2), "bands": 5, "magmoms": given,
+        }  # fmt: skip
+    whole = replicate(cell, counts)
+    np.testing.assert_array_equal(frame["positions"], whole["positions"])
+    np.testing.assert_array_equal(frame["forces"][:, 0], np.tile([1.0, 2.0], 6))
+    assert frame.info["energy"] == 9.0 and frame.info["entropy_term"] == -3.0
+    assert frame.info["magnetization"] == 12.0 and frame.info["fermi"] == 3.0
+    np.testing.assert_array_equal(frame.info["virial"], 6 * np.eye(3))
+    move = np.random.default_rng(2).normal(size=(12, 3))
+    ends = [np.asarray(pair.compute(mdapy.System(whole["positions"] + h * move, whole.box, elements=["Al"] * 12)).forces)
+            for h in (1e-4, -1e-4)]  # fmt: skip
+    slope = (ends[0] - ends[1]) / 2e-4
+    predicted = -(np.reshape(frame.info["hessian"], (36, 36)) @ move.ravel())
+    np.testing.assert_allclose(predicted.reshape(12, 3), slope, atol=1e-3 * np.abs(slope).max())  # fmt: skip
+    np.testing.assert_allclose(
+        -np.asarray(frame.info["moment_response"]) @ move.ravel(), slope[:, 0],
+        atol=1e-3 * np.abs(slope).max(),
+    )  # fmt: skip
+
+
+def test_what_a_repeated_crystal_refuses(monkeypatch):
+    _, _, bands = structure(monkeypatch)
+    with pytest.raises(InvalidParameter, match=r"\(2, 2, 2\), must be a multiple of the supercell \(3, 1, 1\)"):  # fmt: skip
+        bands.hessian((3, 1, 1))
+    _, _, bands = structure(monkeypatch, functional="hse")
+    with pytest.raises(InvalidParameter, match='hessian does not take functional="hse"'):  # fmt: skip
+        bands.hessian(2)
+
+
 def test_the_spheres_of_a_label(monkeypatch):
     dft, field, _ = structure(monkeypatch, magmoms=[1.0], moment_radius=2.01)
     check = dft._DFT__check_hessian

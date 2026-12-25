@@ -5,7 +5,7 @@
 
 """mdapy: analysis and modelling of atomistic simulations."""
 
-__version__ = "2.4.0a2"
+__version__ = "2.4.0rc1"
 
 from mdapy import (
     analysis,

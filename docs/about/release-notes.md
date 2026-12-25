@@ -1,105 +1,42 @@
 # Release notes
 
-## Unreleased
+## 2.4.0rc1
 
-- Fixed: a self-consistent field of `DFT` could stop with an energy off by up to some ten times
-  its `tolerance` where one spin is all but empty around some atoms, as around a hydrogen atom
-  above a metal, with a gradient functional. It now stops only when the energies of its input
-  and its output density agree too (`last["energy_difference"]`). Such fields take some more
-  steps, and their results change by about the tolerance; other fields take the same steps with
-  the same results. A field whose two energies stay apart ends with a warning that names the
-  difference; one that met the tolerance by chance and does not meet it again is now reported
-  as not converged.
-- Fixed: `DFT` with a smearing could take too few bands for a ferromagnet, without a warning.
-  The default, 1.2 N/2 for N electrons, does not know the moment: for iron with 16 electrons it
-  is 9.6 bands an atom in cells of three atoms or more, while a k-point where the d bands of one
-  spin and an s band all lie below the Fermi level fills 10. Close-packed stacks of four and six
-  atoms at 2.7 μB an atom came out 4 and 10 meV an atom too high and their stress 0.7 and 1.4 GPa
-  off, four atoms of bcc iron at 3.6 μB in another state. The first count now follows the first
-  `magmoms` too, and more bands are added where electrons belong above them
-  (`last["electrons_above"]`), as with a wide smearing; with `bands` given, and with HSE06, a
-  warning says when they may be too few.
-- The [elements have colors of MDAPY's own](../analysis/visualization/colors.md#the-colors-of-elements)
-  in pictures and in `element_colors`, in place of those of OVITO and Jmol: quieter, as the colors
-  of the structures, with the usual hue where an element has one, and the elements that
-  meet in alloys and compounds told apart under red-green color blindness too. Zr, for
-  one, was pure green and is now a deep teal. `elements=` still sets others.
-- New: `DFT(hessian=True)`, [Hessian labels](../dft/hessian-labels.md) for training potentials:
-  the second derivatives of the energy of a frame, and with collinear spins the change of the
-  moment of each atom as the atoms move, by perturbation theory, in the `info` of a result and
-  its files.
-- Faster `EAM`, `ADP` and pair potentials on one thread, and on many processes of one thread
-  each, and `ADP` on several threads too, with the same results to the bit: the place in the
-  tables is found once for each pair, and atoms away from the boundaries skip the periodic
-  images. A neighbor list whose offsets do not go up from 0 is refused.
-- Faster [molecular dynamics](../simulation/index.md) on the processor with `EAM`, `ADP`,
-  `LennardJones`, `Morse` and the other pair potentials: a step takes 20 to 30 % less time on
-  one thread and on many processes of one thread each; on several threads, 20 to 30 % less
-  for `EAM` and 5 to 10 % less for `LennardJones`. The pairs within the cutoff are picked out
-  of the list before their terms are computed, the energy is left out at the steps that do
-  not record it, one thread searches each pair once, and less is copied between processes.
-  The results are the same to the bit on one process; on several they differ from before by
-  rounding.
-- The times of molecular dynamics [on the GPU](../performance/gpu.md) and [on many
-  processes](../performance/mpi.md) are measured again. Before, MDAPY kept the neighbor
-  list of the perfect crystal through the timed steps, with fewer pairs than that of
-  moving atoms, and on the processor LAMMPS had its default skin of 2 Å against the 1 Å of
-  MDAPY: the first favored MDAPY with EAM, Morse, ADP and MEAM, the second with
-  Lennard-Jones, EAM and Morse. Now both codes start from the same moving atoms, and on
-  the processor LAMMPS is timed with both skins, and both codes without the setup of a run.
-  With the faster potentials above, on 4 to 40 processes, MDAPY runs at 1.19 to 1.35 times the
-  speed of LAMMPS with EAM, 1.20 to 1.33 with Morse, 1.16 to 1.25 with ADP, 1.05 to 1.17 with
-  Tersoff and 1.03 to 1.14 with Stillinger–Weber. With Lennard-Jones it runs at 0.91 to 1.07:
-  LAMMPS is the faster where a process has few atoms, and its OPT package in every row.
-- Faster [molecular dynamics](../simulation/index.md) with `Hold`, `Move`, `Langevin` and
-  `TwoTemperature` on the processor, with the same results to the bit: the held directions are
-  taken out in one pass, and the noise is drawn for the atoms of the bath alone.
-- New: `write_electronic` and `read_electronic` of `mdapy.properties.electronic`,
-  [bands, densities of states and fields in files](../dft/logs.md#bands-densities-of-states-and-fields-in-files):
-  computed on a cluster, drawn on another machine.
-- New: `read_volumetric` of `mdapy.properties.electronic` reads the density, the
-  magnetization, the potential or the electron localization function of
-  [cube files and VASP's CHGCAR, CHG, LOCPOT and ELFCAR](../dft/fields.md#cube-and-vasp-files),
-  and `write_cube` writes a field to a cube.
-- New: `mdapy.simulation.ParallelTempering`, [parallel tempering](../simulation/parallel-tempering.md)
-  (replica exchange): the same atoms at several temperatures that trade places, for clusters,
-  small alloys and defects whose states barriers separate, at constant volume or pressure, with
-  `SwapAtoms` too. `temperature_ladder` finds the temperatures from a few short runs. In
-  MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
-  against exact averages and `temper` of LAMMPS.
-- New: `MIRAP` runs [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) models, those with equivariant
-  message layers, on the GPU: energies, forces and virials with kernels of its own, in
-  place of a package of PyTorch. It needs no PyTorch and far less memory.
-- Several molecular dynamics that share one `NEP` potential on the GPU give the same results to the
-  last bit as each with a potential of its own; before, they differed by rounding. The kernel
-  now sums over the pairs in the order of the places at the last build of the neighbor list,
-  so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
-- `MIRAP` takes ghosts within its cutoff, no longer twice that and the cutoffs of its
-  message layers, in molecular dynamics
-  [on several GPUs](../simulation/processes.md#with-a-gpu-each): each GPU computes the energies
-  of the atoms of its process alone and sends the forces on the ghosts back, and the message
-  layers, as of mirap's size XL, exchange their features, which takes less time and memory.
-  MIRAP-X keeps the ghosts it had.
-- Molecular dynamics and `minimize` on several GPUs warn when processes of a node
-  [share a GPU](../simulation/processes.md#a-gpu-for-each-process) while another is idle, as
-  Slurm's `--gpu-bind=none` can cause; the commands of the documentation no longer use it.
-- A `MIRAP` with `device="cuda"` reads its model file once, no longer again for every system of
-  other elements or, of a model with composition experts, another composition, as the frames of a
-  data set are: such a frame takes 28 ms in place of 1.1 s with mirap's size M, and 0.13 s in
-  place of 4.7 s with XL.
-- Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
-  process had no atoms within the reach of its brick, as in a box with much empty space. A
-  calculator on the GPU gives zeros for a system without atoms, as on the processor.
-- Fixed, since 2.3.0: wrong forces in molecular dynamics on several GPUs with atoms exactly
-  on a face of a slanted box, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong
-  forces at every second step, by up to some eV/Å on the atoms around the face: **such runs
-  should be done again.** Runs that start from a perfect crystal had wrong forces at their
-  first step alone. An atom and its copy on another GPU were wrapped to opposite sides of the
-  box by rounding. Not affected: runs on one GPU or on the processor, also with many
-  processes, straight boxes, runs whose barostat changes the box at every step, and `minimize`.
-- A potential or a simulation that asks for more [memory](../simulation/gpu.md#errors) than
-  the GPU has raises `MemoryError` with what was asked for and what is free, no longer
-  `RuntimeError: CUDA: out of memory`.
+The first release candidate of MDAPY 2.4: its features are complete, and what follows before
+2.4.0 are corrections, and tests on AMD GPUs and on several GPUs. New since 2.4.0a2: MIRAP
+potentials trained, validated and improved by active learning within MDAPY; Monte Carlo of
+swaps, parallel tempering and deposition; faster potentials on the processor and the GPU;
+bands of HSE06, dielectric response, optical spectra, electron-phonon coupling, electronic
+stopping, very hot electrons and Hessian labels in the DFT; and analyses of glasses,
+dislocation cores and time correlations. The documentation is now also in
+[Chinese](https://mushroomfire.github.io/mdapy/dev/zh/).
+
+**Results that change.** Please compute again what depends on one of these:
+
+- `elastic_constants` and the other elastic properties of a `DFT` with `kspacing`, where the
+  mesh of k-points changed between the strained cells.
+- Energies, forces and virials of a `DFT` of ferromagnets with a smearing and the default
+  `bands`, in cells of three atoms or more: for some there were too few bands, mostly at large
+  moments and in close-packed iron. `last["electrons_above"]` now tells.
+- Virials and pressures of a `DFT` at the default `tolerance`, by up to 0.1 GPa in most metals.
+- Energies of a `DFT` with a gradient functional where one spin is all but empty around some
+  atoms, such as hydrogen above a metal, by some times the `tolerance`.
+- Forces of a `DFT` with spin on atoms around which one spin holds no electron, such as
+  hydrogen far from other atoms.
+- Energies of a `DFT` in cells with vacuum, by the gradient corrections at low densities.
+- Pressures and virials of `DFT(basis_correction=True)`.
+- `kinetic_energy_density` and `elf` with ultrasoft pseudopotentials and PAW datasets.
+- Bands of HSE06 from `electronic_structure` of 2.4.0a2, which were those of PBE.
+- Phonons of a `DFT` by perturbation theory away from Γ, for elements with a hard core
+  charge at a density cutoff of only four times `encut`.
+- Phonons and dielectric response of a `DFT` with `hubbard`, which left U out.
+- `"nphug"` and `"msst"` with a `DFT` at an `electron_temperature`.
+- Molecular dynamics on several GPUs in a slanted or hexagonal box, above all with atoms held
+  in place on a face of the box.
+- `Langevin` with `keep_momentum=True` for atoms of unequal masses, in small cells.
+
+### Machine-learning potentials
+
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by `train_mirap`, molecular dynamics, and the next
   frames from its runs, at random. No other program is needed; with `mirap=` the program mirap
@@ -122,23 +59,17 @@
   `stacking_fault`, `phonons`, `dynamics`, `frames`, `swap`, `formation`,
   `vacancy_migration`, `quasi_harmonic`, `grain_boundary`, `approach`, `hugoniot`, `melting_point`, and a `Check` of one's own, a plain function that gives numbers
   or a `Quantity` with its error. With `slurm` the numbers are computed as jobs of a cluster.
-- New: `interstitial_formation_energy` in `mdapy.properties.defects`, the
-  [energy of a self-interstitial](../properties/defect-energies.md) at a position or as a dumbbell,
-  an `InterstitialResult`.
-- New: `Phonons.infrared_intensities(born_charges)`, the
-  [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
+
+### Density functional theory
+
+- New: `DFT(hessian=True)`, [Hessian labels](../dft/hessian-labels.md) for training potentials:
+  the second derivatives of the energy of a frame, and with collinear spins the change of the
+  moment of each atom as the atoms move, by perturbation theory, in the `info` of a result and
+  its files.
 - New: the [bands of HSE06](../dft/functionals.md#hse06-bands) at any wave vector, with
   the densities of states and projections: `electronic_structure` takes
   `DFT(functional="hse")`, with norm-conserving, ultrasoft and PAW pseudopotentials, spin,
   and spinors with norm-conserving ones.
-- `DFT(functional="r2scan")` takes [PAW datasets](../dft/functionals.md#the-r2scan-meta-gga),
-  without spin or with collinear spins: energies, forces and stresses, DFT+U, the electronic
-  structure. MDAPY makes the kinetic energy density of the core that the datasets do not hold.
-  Ultrasoft pseudopotentials that are no PAW datasets stay refused.
-- r2SCAN with a norm-conserving pseudopotential takes the kinetic energy density of the core
-  from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
-  a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
-  a core charge without it.
 - New: the [dielectric response](../dft/dielectric.md) of a `DFT`, ε∞ and the Born effective
   charges, with ultrasoft pseudopotentials and PAW datasets. It also takes cells in which one
   spin holds no electron, such as hydrogen atoms apart from one another, which it refused.
@@ -148,38 +79,139 @@
   energy loss; the free carriers of metals, also of hot electrons; norm-conserving and
   ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U with
   norm-conserving ones.
-- Fixed: `elastic_constants`, `md_elastic_constants`, `thermal_elastic_constants` and
-  `quasi_harmonic` with a `DFT` hold the mesh of k-points over their
-  [small strains](../dft/convergence.md#elastic-constants-of-a-metal). With `kspacing` the mesh
-  could change from one strained cell to the next, and the difference of the two meshes went
-  into the results: 8 GPa of C11 of aluminium at 0.12 1/Å. Results at a `kspacing` where the
-  mesh changed will differ; with `kpoints` they stay the same. With `kspacing`, these
-  functions no longer change `last` of the calculator, and with `restart=True` they start from
-  the atoms and `magmoms`, not from the calculator's last field.
 - New: `DFT(rescue=True)`, for labels of magnetic cells: a field that does not converge is
   [started again with other settings](../dft/scf.md#rescuing-a-field), a smaller mixing, the
   other preconditioner and a relaxation of the moments, until one converges to the same
   tolerance. What is held stays held, and each label tells whether and how it was rescued.
+- New: the [Dzyaloshinskii–Moriya interaction](../dft/dmi.md) of ferromagnets without
+  inversion symmetry. `spiralization` in `mdapy.properties.magnetism` takes the spin-orbit
+  coupling in first order on flat spin spirals of small wave vector and gives the tensor per
+  cell and per volume, the error of its fit and the exchange stiffness (`Spiralization`);
+  `spiral_energies(..., spin_orbit=True)` gives the first order of any spiral and the part of
+  each atom. Fully relativistic norm-conserving pseudopotentials.
+- New: `functional="lda_gdsmfb"` and `"kdt16"` of `DFT`, the
+  [free energy of exchange and correlation](../dft/functionals.md#free-energies-for-hot-electrons)
+  of hot electrons at their `electron_temperature`: the LDA of Groth et al. (2017), with
+  spin and noncollinear spins, and the GGA of Karasiev et al. (2018), without spin, on norm-conserving and ultrasoft
+  pseudopotentials. Its entropy is part of `entropy_term` and of the internal energy, and
+  `last["xc_entropy"]` gives it alone. Other functionals are as before.
+- `DFT(functional="r2scan")` takes [PAW datasets](../dft/functionals.md#the-r2scan-meta-gga),
+  without spin or with collinear spins: energies, forces and stresses, DFT+U, the electronic
+  structure. MDAPY makes the kinetic energy density of the core that the datasets do not hold.
+  Ultrasoft pseudopotentials that are no PAW datasets stay refused.
+- r2SCAN with a norm-conserving pseudopotential takes the kinetic energy density of the core
+  from a UPF file that holds it (`PP_TAUMOD`), as Quantum ESPRESSO: the lattice constant of silicon with
+  a pseudopotential made with r2SCAN becomes 0.006 Å smaller. The calculator warns once for a file with
+  a core charge without it.
 - `DFT(relax_moments=True)` gives up a cell that it cannot converge much earlier: once a held
   field failed at the strongest hold, the same field ran again up to 40 times. No result
   changes.
-- Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
-  another model that needs less memory was made after it in the same process: in double
-  precision, and in mixed precision for models of other sizes than mirap's own. No result
-  was wrong. Since 2.3.0.
-- Fixed: `MEAM` on the GPU could give three atoms forces that are not numbers, where one
-  screens the pair of the others with C equal to Cmin to rounding; a simulation then stops
-  with "the energy or the forces are not finite". Seen in mixed precision, after 262 steps of
-  864 000 atoms of copper; in double precision it is far less likely. Since 2.2.0. The processor
-  is not affected. Also in [2.3.3](#233).
-- Fixed: wrong energies, and with `NEP`, `Tersoff` and `StillingerWeber` wrong forces, without
-  an error, in molecular dynamics on several GPUs of a box with empty space, when a process had
-  no atoms left. Since 2.3.0. [2.3.3](#233) says which runs are concerned.
-- Fixed: wrong forces of `NEP`, `MIRAP`, `MEAM`, `Tersoff` and `StillingerWeber` on the
-  processor from a `NeighborList` given to them, then to an analysis that sorts the nearest
-  neighbors, such as polyhedral template matching or common neighbor analysis, and then to
-  the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
-  their own, were not affected.
+- [Phonons by perturbation theory](../dft/dfpt.md), the [dielectric response](../dft/dielectric.md)
+  and the [electron-phonon coupling](../dft/electron-phonon.md) converge the density of the
+  self-consistent field to 1e-12 eV first, whatever the `tolerance` of the `DFT`: at its
+  default ε∞ of 3C-SiC was 3e-4 off, the frequencies of iron up to 3e-4 THz. The response of
+  magnetic cells of several atoms converges where it did not: its mixing keeps 30 steps in
+  place of 8, on the host.
+- HSE06 of `DFT` also ends where its exact exchange swings between two states far below the
+  tolerance, where it ran out of steps or began again from PBE.
+- Results that change: energies of `DFT` in cells with vacuum. MDAPY left the gradient
+  corrections of PBE, PBEsol and HSE06 out below thresholds that differed with spin and
+  without, as Quantum ESPRESSO does, so that a cell of two equal spins had another energy than
+  the same without spin: 40 meV for a water molecule at 544 eV, now 0.1 µeV. There is one
+  functional now, whose potential is its exact derivative, and which stays bounded where
+  the densities of the spins have opposite signs. With PBE at 544 eV the energy of that
+  molecule with two spins rises by 40 meV, that of O₂ by 64 meV with `ecutrho` of four times
+  `encut` and by 0.01 meV with eight; iron and aluminium slabs of five atoms change by
+  0.02 meV, one of iron with PAW by 0.4 meV; LDA by at most 0.01 meV. The energies of bulk
+  cells and of molecules without spin do not change, the electrostatic potential around a
+  molecule by up to 0.03 meV. Its stress with PBE now agrees with differences of the energy
+  as that with LDA does: to 2e-8 hartree per unit strain for water, before to 3e-6.
+- `mesh_error` of `electronic_structure` computes the bands of the two meshes exactly, where it
+  took a model of them: it is more than twenty times faster in five cells of aluminium and iron, and
+  the model was wrong by 11 to 42 meV per atom for iron with ultrasoft pseudopotentials at
+  544 eV. It now takes spinors, r2SCAN, the functionals of hot electrons, DFT+U and the dipole
+  correction too, and pseudopotentials of different kinds together. With hot electrons from
+  3 eV on it includes the free electron gas above the bands. `uncertainty`, `corrections` and
+  `ranks` of its result, which described the model, are deprecated and go in 2.6.
+- `phonons` of `electronic_structure` warns where the density cutoff is too low for the
+  [response in a vacuum](../dft/dfpt.md#molecules-and-surfaces).
+- The virial of `DFT` at the default `tolerance` is now within about 0.01 GPa of that of the
+  converged field: as the forces before, it is corrected for the change of the potential in
+  the last step. It was off by up to 0.7 GPa in iron without moments with the ultrasoft
+  pseudopotential of GBRV, and by some 0.02 to 0.1 GPa in magnetic iron, copper and its
+  alloy with aluminium. Energies and forces stay the same, and so does the virial of a
+  tightly converged field.
+- The response of `DFT` (phonons, dielectric constants, electron-phonon coupling) takes the
+  exact second derivatives of the functional, where it took differences of the potential.
+- HSE06 makes the exact exchange fewer times and faster, with the same results to the
+  tolerance of the field: the density now converges in the field of one exchange before the
+  next is made from its bands, in the place of a new one at each step; at Γ with
+  norm-conserving pseudopotentials each pair of bands is made once instead of twice, and in
+  single precision for all exchanges but the last of the field and that of the energy and
+  the stress (in double precision throughout with a `tolerance` below 3e-8 eV). A field
+  that does not converge raises `CalculationFailed` with its last energies, in the place
+  of a second scheme that could end above the ground state, and `last["hybrid_steps"]` now
+  counts the exact exchanges made, no longer the fields of the outer loop. With
+  `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
+  goes on from the bands and the exchange of the last, without a field of PBE.
+- Computations on several processes, a `DFT` with `comm`, `MolecularDynamics`, `minimize`
+  and `neb`, end the job with the error of the process that failed, such as one out of GPU
+  memory, in the place of the others waiting for ever.
+- An excited state with HSE06 whose field swings between two states now converges, as the
+  exact exchange is renewed in parts: a whole electron in one e orbital of the negative
+  nitrogen-vacancy centre in diamond.
+- `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
+  radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
+  PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization
+  of the core, the dipolar part, the principal values and axes, for the usual isotopes or
+  those given. Checked against all-electron calculations of radicals, GPAW and the
+  published tensors of the nitrogen-vacancy centre of diamond. See
+  [Hyperfine tensors](../dft/hyperfine.md).
+- [Electronic stopping from TDDFT](../dft/electronic-stopping.md) (experimental):
+  `electronic_stopping` in `mdapy.properties.electronic` takes an atom through a crystal
+  at constant velocity while the electrons follow in real time by time-dependent density
+  functional theory, on the GPU, and gives the energy they gain per length of the path as
+  the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
+  pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
+  pseudopotential of the moving atom carries the phase of its motion.
+- `DFT` tells how deep the cores of its pseudopotentials overlap in compressed matter,
+  `last["core_overlap"]`, and warns once where they do too much.
+- Flat spin spirals of the DFT, and with them `exchange` and `spiral_energies`, take
+  **k** and −**k** as one, half of the k-points they took.
+- `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
+  (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
+- [Electron-phonon coupling](../dft/electron-phonon.md) from first principles:
+  `ElectronicStructure.electron_phonon` finds the matrix elements between the electrons
+  of a metal and its phonons from the potentials that its phonons by perturbation theory
+  already make. The new `ElectronPhononCoupling` gives the coupling G of the
+  two-temperature model with the temperature of the electrons, whose `table` goes into
+  `TwoTemperature`, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
+  function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
+  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
+  It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
+  of the supercell of the phonons, which can turn frequencies imaginary.
+- `DFT(electron_temperature=...)` reaches 30 eV, 348 136 K, in place of 10 eV. The electrons
+  [above the bands](../dft/hot-electrons.md#electrons-above-the-bands) are now part of the energy,
+  the entropy and the pressure as a free electron gas, which `last["free_gas"]` gives alone, so that
+  at 20 eV and above bands to an occupation of 1e-4 are enough. This changes results from 3 eV on: at 10 eV
+  by up to 8 meV per atom and 0.03 % of the pressure; below 3 eV nothing changes.
+- Fixed: a self-consistent field of `DFT` could stop with an energy off by up to some ten times
+  its `tolerance` where one spin is all but empty around some atoms, as around a hydrogen atom
+  above a metal, with a gradient functional. It now stops only when the energies of its input
+  and its output density agree too (`last["energy_difference"]`). Such fields take some more
+  steps, and their results change by about the tolerance; other fields take the same steps with
+  the same results. A field whose two energies stay apart ends with a warning that names the
+  difference; one that met the tolerance by chance and does not meet it again is now reported
+  as not converged.
+- Fixed: `DFT` with a smearing could take too few bands for a ferromagnet, without a warning.
+  The default, 1.2 N/2 for N electrons, does not know the moment: for iron with 16 electrons it
+  is 9.6 bands an atom in cells of three atoms or more, while a k-point where the d bands of one
+  spin and an s band all lie below the Fermi level fills 10. Close-packed stacks of four and six
+  atoms at 2.7 μB an atom came out 4 and 10 meV an atom too high and their stress 0.7 and 1.4 GPa
+  off, four atoms of bcc iron at 3.6 μB in another state. The first count now follows the first
+  `magmoms` too, and more bands are added where electrons belong above them
+  (`last["electrons_above"]`), as with a wide smearing; with `bands` given, and with HSE06, a
+  warning says when they may be too few.
 - Fixed: `kinetic_energy_density` and `elf` of `electronic_structure` were wrong with
   ultrasoft pseudopotentials and PAW datasets, and wherever `ecutrho` is above four times
   `encut`: the values of the coarser grid of the bands stood in the array of the grid of the
@@ -220,12 +252,6 @@
   whose occupations are never negative, were not affected.
 - Fixed: HSE06 of `DFT` stopped with "the exchange of the bands is not negative definite" when
   one spin held no electron, as in a hydrogen atom. That spin now has no exact exchange.
-- [Phonons by perturbation theory](../dft/dfpt.md), the [dielectric response](../dft/dielectric.md)
-  and the [electron-phonon coupling](../dft/electron-phonon.md) converge the density of the
-  self-consistent field to 1e-12 eV first, whatever the `tolerance` of the `DFT`: at its
-  default ε∞ of 3C-SiC was 3e-4 off, the frequencies of iron up to 3e-4 THz. The response of
-  magnetic cells of several atoms converges where it did not: its mixing keeps 30 steps in
-  place of 8, on the host.
 - Fixed: wrong forces of `DFT` on atoms around which one spin holds no electron: hydrogen atoms
   apart from one another, or one far from a surface or a molecule, in a cell with spin. With PBE
   they were wrong by 1 eV/Å and more, with the local density by 0.01 eV/Å, without a warning,
@@ -246,31 +272,8 @@
   cutoff: for iron at 544 eV with `ecutrho` of 4 times that, a matrix at the zone boundary was off by
   1.5 %, with 6 times by less than 0.01 %; silicon was right. At such low cutoffs the frequencies now
   differ from those of ph.x, which cuts at G.
-- HSE06 of `DFT` also ends where its exact exchange swings between two states far below the
-  tolerance, where it ran out of steps or began again from PBE.
-- Results that change: energies of `DFT` in cells with vacuum. MDAPY left the gradient
-  corrections of PBE, PBEsol and HSE06 out below thresholds that differed with spin and
-  without, as Quantum ESPRESSO does, so that a cell of two equal spins had another energy than
-  the same without spin: 40 meV for a water molecule at 544 eV, now 0.1 µeV. There is one
-  functional now, whose potential is its exact derivative, and which stays bounded where
-  the densities of the spins have opposite signs. With PBE at 544 eV the energy of that
-  molecule with two spins rises by 40 meV, that of O₂ by 64 meV with `ecutrho` of four times
-  `encut` and by 0.01 meV with eight; iron and aluminium slabs of five atoms change by
-  0.02 meV, one of iron with PAW by 0.4 meV; LDA by at most 0.01 meV. The energies of bulk
-  cells and of molecules without spin do not change, the electrostatic potential around a
-  molecule by up to 0.03 meV. Its stress with PBE now agrees with differences of the energy
-  as that with LDA does: to 2e-8 hartree per unit strain for water, before to 3e-6.
-- `mesh_error` of `electronic_structure` computes the bands of the two meshes exactly, where it
-  took a model of them: it is more than twenty times faster in five cells of aluminium and iron, and
-  the model was wrong by 11 to 42 meV per atom for iron with ultrasoft pseudopotentials at
-  544 eV. It now takes spinors, r2SCAN, the functionals of hot electrons, DFT+U and the dipole
-  correction too, and pseudopotentials of different kinds together. With hot electrons from
-  3 eV on it includes the free electron gas above the bands. `uncertainty`, `corrections` and
-  `ranks` of its result, which described the model, are deprecated and go in 2.6.
 - Fixed: the field of an atom one of whose spins holds no electron, such as hydrogen, often did
   not converge with a tight `tolerance`. Since 2.3.0.
-- `phonons` of `electronic_structure` warns where the density cutoff is too low for the
-  [response in a vacuum](../dft/dfpt.md#molecules-and-surfaces).
 - Fixed: HSE06 of `DFT` with noncollinear spins could give values that are not numbers at
   points of a vacuum with spin densities near 7.4e-9 e/bohr³, where the second derivatives
   of its short-range exchange overflowed.
@@ -283,20 +286,133 @@
   pressure changes by −0.12 GPa in silicon at 250 eV, +0.4 GPa in iron at 816 eV, and up to
   +0.8 GPa in copper at 1200 eV. Energies, forces, and virials without it or with a number
   for it stay the same.
-- The virial of `DFT` at the default `tolerance` is now within about 0.01 GPa of that of the
-  converged field: as the forces before, it is corrected for the change of the potential in
-  the last step. It was off by up to 0.7 GPa in iron without moments with the ultrasoft
-  pseudopotential of GBRV, and by some 0.02 to 0.1 GPa in magnetic iron, copper and its
-  alloy with aluminium. Energies and forces stay the same, and so does the virial of a
-  tightly converged field.
-- The response of `DFT` (phonons, dielectric constants, electron-phonon coupling) takes the
-  exact second derivatives of the functional, where it took differences of the potential.
+
+### Molecular dynamics and Monte Carlo
+
+- New: `mdapy.simulation.ParallelTempering`, [parallel tempering](../simulation/parallel-tempering.md)
+  (replica exchange): the same atoms at several temperatures that trade places, for clusters,
+  small alloys and defects whose states barriers separate, at constant volume or pressure, with
+  `SwapAtoms` too. `temperature_ladder` finds the temperatures from a few short runs. In
+  MDAPY's dynamics, on the processor, on the GPU and over many processes. Checked
+  against exact averages and `temper` of LAMMPS.
+- New: `mdapy.simulation.controls.Deposit`, [atoms that arrive at a surface](../simulation/deposition.md)
+  during molecular dynamics, for films, sputtering and implantation: their elements, energies
+  and angles drawn from what is given, thermal or of tens of eV, together with `AdaptiveTimestep`,
+  `ElectronicStopping` and `SwapAtoms`. Atoms that leave are taken out and listed in
+  `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor, on many processes and on
+  one GPU.
+  Checked by the energy and momentum that the atoms bring, the distributions they are
+  drawn from, and LAMMPS with the same atoms.
+- New example: [a metallic glass film](../examples/glass-film.md), Zr-Cu-Al deposited on copper
+  from its vapour and compared with the quenched glass.
+- New: `mdapy.simulation.controls.SwapAtoms`, the same swaps
+  [during molecular dynamics](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics),
+  every so many steps, at the temperature of the thermostat or one of their own. The two
+  atoms take their velocities along, so that the kinetic energy and the momentum stay.
+  In MDAPY's dynamics, on the processor and on the GPU.
+- New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
+  of atoms of different elements, which brings the order of an alloy to equilibrium at a
+  temperature and at constant composition, with an EAM potential on the processor
+  or on the GPU. Swaps far enough apart are decided at once, with the same result on any number
+  of threads. It gives a `SwapMonteCarloResult`. Checked against the exact probabilities of small systems, the energy
+  of the square Ising lattice and `fix atom/swap` of LAMMPS.
+- Faster [molecular dynamics](../simulation/index.md) on the processor with `EAM`, `ADP`,
+  `LennardJones`, `Morse` and the other pair potentials: a step takes 20 to 30 % less time on
+  one thread and on many processes of one thread each; on several threads, 20 to 30 % less
+  for `EAM` and 5 to 10 % less for `LennardJones`. The pairs within the cutoff are picked out
+  of the list before their terms are computed, the energy is left out at the steps that do
+  not record it, one thread searches each pair once, and less is copied between processes.
+  The results are the same to the bit on one process; on several they differ from before by
+  rounding.
+- The times of molecular dynamics [on the GPU](../performance/gpu.md) and [on many
+  processes](../performance/mpi.md) are measured again. Before, MDAPY kept the neighbor
+  list of the perfect crystal through the timed steps, with fewer pairs than that of
+  moving atoms, and on the processor LAMMPS had its default skin of 2 Å against the 1 Å of
+  MDAPY: the first favored MDAPY with EAM, Morse, ADP and MEAM, the second with
+  Lennard-Jones, EAM and Morse. Now both codes start from the same moving atoms, and on
+  the processor LAMMPS is timed with both skins, and both codes without the setup of a run.
+  With the faster potentials above, on 4 to 40 processes, MDAPY runs at 1.19 to 1.35 times the
+  speed of LAMMPS with EAM, 1.20 to 1.33 with Morse, 1.16 to 1.25 with ADP, 1.05 to 1.17 with
+  Tersoff and 1.03 to 1.14 with Stillinger–Weber. With Lennard-Jones it runs at 0.91 to 1.07:
+  LAMMPS is the faster where a process has few atoms, and its OPT package in every row.
+- Faster [molecular dynamics](../simulation/index.md) with `Hold`, `Move`, `Langevin` and
+  `TwoTemperature` on the processor, with the same results to the bit: the held directions are
+  taken out in one pass, and the noise is drawn for the atoms of the bath alone.
+- Several molecular dynamics that share one `NEP` potential on the GPU give the same results to the
+  last bit as each with a potential of its own; before, they differed by rounding. The kernel
+  now sums over the pairs in the order of the places at the last build of the neighbor list,
+  so a run differs from one of 2.4.0a2 by rounding; a step takes as long as before.
+- Molecular dynamics and `minimize` on several GPUs warn when processes of a node
+  [share a GPU](../simulation/processes.md#a-gpu-for-each-process) while another is idle, as
+  Slurm's `--gpu-bind=none` can cause; the commands of the documentation no longer use it.
 - Molecular dynamics with a barostat, `Deform`, `nphug` or `msst`, and `minimize` with its
   cell, keep a neighbor list on the processor while the box changes a little, where they
   built one at every step: a step at constant pressure with EAM, 4000 or 32 000 atoms, takes
   2.8 to 3 times less on one thread of an Intel Xeon and 2.3 times less on four. On many
   processes the ghosts are kept too. The pairs are those of a new search at every step,
   checked in runs that heat, shear and compress the box.
+- `swap_monte_carlo` and `SwapAtoms` take [MIRAP](../simulation/swap-monte-carlo.md#with-a-mirap-potential)
+  models without message layers too, on the processor and on the GPU. Only the atoms around
+  a swap are computed again. Checked against whole energies, for cutoffs that depend on the elements,
+  the ZBL repulsion and composition experts too, and the exact probabilities of a small
+  system.
+- `AdaptiveTimestep` finds its time step on the GPU, without copying the atoms back: with
+  1 000 000 atoms and an EAM potential on an A100, 5.7 ms a step in place of 63 ms.
+- `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
+  too, on the processor and on the GPU. Only the atoms around a swap are computed again.
+  Checked against whole energies and the exact probabilities of small systems.
+- `swap_monte_carlo` and `SwapAtoms` swap only [neighbors](../simulation/swap-monte-carlo.md#swaps-of-neighbors)
+  with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
+  local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
+  the exact probabilities of small systems, swaps over any distance and a random walk.
+- `minimize(cell="c")` relaxes the third box vector alone, in length and direction, as an
+  interface between two crystals needs. See
+  [Energy minimization](../simulation/minimize.md). The minimizations and bands with
+  `cell="full"` change in the last bit, from the order of a sum.
+- Fixed: `mdapy.simulation.minimize` on several GPUs stopped with "the GPU needs atoms" where a
+  process had no atoms within the reach of its brick, as in a box with much empty space. A
+  calculator on the GPU gives zeros for a system without atoms, as on the processor.
+- Fixed, since 2.3.0: wrong forces in molecular dynamics on several GPUs with atoms exactly
+  on a face of a slanted box, such as a hexagonal cell. Atoms held there, as by `Hold`, gave wrong
+  forces at every second step, by up to some eV/Å on the atoms around the face: **such runs
+  should be done again.** Runs that start from a perfect crystal had wrong forces at their
+  first step alone. An atom and its copy on another GPU were wrapped to opposite sides of the
+  box by rounding. Not affected: runs on one GPU or on the processor, also with many
+  processes, straight boxes, runs whose barostat changes the box at every step, and `minimize`.
+- Fixed: the Hugoniostat (`"nphug"`) and the distance from the Hugoniot of `"msst"` took the
+  free energy of a `DFT` with an `electron_temperature` for its internal energy. The result of
+  such a `DFT` now holds −TS as `CalculatorResult.entropy_term`, which goes into the `info`
+  of a label, sums in an `Overlay`, and gives `thermo` the column `internal_energy`. Results
+  without it are as before.
+- Fixed: Langevin dynamics with `keep_momentum=True` in MDAPY's dynamics were too hot for
+  atoms of unequal masses, by about 1/N of the temperature for N atoms (1.8 % for 32 atoms,
+  half of them four times as heavy as the others; 0.06 % for 1000): each atom gave up an equal
+  share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
+  the [equilibrium](../simulation/ensembles.md#thermostats). This concerns also `free_energy`
+  of solids of several elements. Runs of equal masses are unchanged but for the rounding.
+
+### Potentials and their speed
+
+- New: `MIRAP` runs [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) models, those with equivariant
+  message layers, on the GPU: energies, forces and virials with kernels of its own, in
+  place of a package of PyTorch. It needs no PyTorch and far less memory.
+- Faster `EAM`, `ADP` and pair potentials on one thread, and on many processes of one thread
+  each, and `ADP` on several threads too, with the same results to the bit: the place in the
+  tables is found once for each pair, and atoms away from the boundaries skip the periodic
+  images. A neighbor list whose offsets do not go up from 0 is refused.
+- `MIRAP` takes ghosts within its cutoff, no longer twice that and the cutoffs of its
+  message layers, in molecular dynamics
+  [on several GPUs](../simulation/processes.md#with-a-gpu-each): each GPU computes the energies
+  of the atoms of its process alone and sends the forces on the ghosts back, and the message
+  layers, as of mirap's size XL, exchange their features, which takes less time and memory.
+  MIRAP-X keeps the ghosts it had.
+- A `MIRAP` with `device="cuda"` reads its model file once, no longer again for every system of
+  other elements or, of a model with composition experts, another composition, as the frames of a
+  data set are: such a frame takes 28 ms in place of 1.1 s with mirap's size M, and 0.13 s in
+  place of 4.7 s with XL.
+- A potential or a simulation that asks for more [memory](../simulation/gpu.md#errors) than
+  the GPU has raises `MemoryError` with what was asked for and what is free, no longer
+  `RuntimeError: CUDA: out of memory`.
 - `EAM`, `LennardJones`, `Morse` and `ZBL` compute each pair once on one thread, also without
   MPI: from 1300 atoms on, a step of molecular dynamics on an Intel Xeon takes 1.5 to 1.7
   times less. The results are still the same to the last bit for any number of threads, and
@@ -308,30 +424,88 @@
 - `MIRAP` is about twice as fast on the processor: 1.6 to 2.6 times for the released models,
   from S to XL, on an Apple M5 and an Intel Xeon. The results are the same up to rounding:
   energies and forces differ from those of 2.4.0a2 in the last digits.
-- `swap_monte_carlo` and `SwapAtoms` take [MIRAP](../simulation/swap-monte-carlo.md#with-a-mirap-potential)
-  models without message layers too, on the processor and on the GPU. Only the atoms around
-  a swap are computed again. Checked against whole energies, for cutoffs that depend on the elements,
-  the ZBL repulsion and composition experts too, and the exact probabilities of a small
-  system.
-- New: `mdapy.simulation.controls.Deposit`, [atoms that arrive at a surface](../simulation/deposition.md)
-  during molecular dynamics, for films, sputtering and implantation: their elements, energies
-  and angles drawn from what is given, thermal or of tens of eV, together with `AdaptiveTimestep`,
-  `ElectronicStopping` and `SwapAtoms`. Atoms that leave are taken out and listed in
-  `MolecularDynamics.departed`. In MDAPY's dynamics, on the processor, on many processes and on
-  one GPU.
-  Checked by the energy and momentum that the atoms bring, the distributions they are
-  drawn from, and LAMMPS with the same atoms.
-- `AdaptiveTimestep` finds its time step on the GPU, without copying the atoms back: with
-  1 000 000 atoms and an EAM potential on an A100, 5.7 ms a step in place of 63 ms.
-- `swap_monte_carlo` and `SwapAtoms` take a [NEP](../simulation/swap-monte-carlo.md#with-a-nep-potential)
-  too, on the processor and on the GPU. Only the atoms around a swap are computed again.
-  Checked against whole energies and the exact probabilities of small systems.
-- `swap_monte_carlo` and `SwapAtoms` swap only [neighbors](../simulation/swap-monte-carlo.md#swaps-of-neighbors)
-  with `max_distance`, on the processor and on the GPU: the same equilibrium, reached by
-  local exchanges, with the `sweeps` over the pairs of neighbors recorded. Checked against
-  the exact probabilities of small systems, swaps over any distance and a random walk.
-- New example: [a metallic glass film](../examples/glass-film.md), Zr-Cu-Al deposited on copper
-  from its vapour and compared with the quenched glass.
+- NEP on the GPU is 1.6 to 4 times as fast as before in mixed precision and about twice as
+  fast in double precision, by the model, the elements and the number of atoms. MIRAP gains
+  too, from a faster step after each build of the neighbor list.
+- Fixed: a `MIRAP` model on the GPU stopped with `CUDA: invalid argument (kernel launch)` when
+  another model that needs less memory was made after it in the same process: in double
+  precision, and in mixed precision for models of other sizes than mirap's own. No result
+  was wrong. Since 2.3.0.
+- Fixed: `MEAM` on the GPU could give three atoms forces that are not numbers, where one
+  screens the pair of the others with C equal to Cmin to rounding; a simulation then stops
+  with "the energy or the forces are not finite". Seen in mixed precision, after 262 steps of
+  864 000 atoms of copper; in double precision it is far less likely. Since 2.2.0. The processor
+  is not affected. Also in [2.3.3](#233).
+- Fixed: wrong energies, and with `NEP`, `Tersoff` and `StillingerWeber` wrong forces, without
+  an error, in molecular dynamics on several GPUs of a box with empty space, when a process had
+  no atoms left. Since 2.3.0. [2.3.3](#233) says which runs are concerned.
+- Fixed: wrong forces of `NEP`, `MIRAP`, `MEAM`, `Tersoff` and `StillingerWeber` on the
+  processor from a `NeighborList` given to them, then to an analysis that sorts the nearest
+  neighbors, such as polyhedral template matching or common neighbor analysis, and then to
+  the potential again. Since 2.3.0. Molecular dynamics and minimization, which keep lists of
+  their own, were not affected.
+
+### Properties
+
+- New: `write_electronic` and `read_electronic` of `mdapy.properties.electronic`,
+  [bands, densities of states and fields in files](../dft/logs.md#bands-densities-of-states-and-fields-in-files):
+  computed on a cluster, drawn on another machine.
+- New: `read_volumetric` of `mdapy.properties.electronic` reads the density, the
+  magnetization, the potential or the electron localization function of
+  [cube files and VASP's CHGCAR, CHG, LOCPOT and ELFCAR](../dft/fields.md#cube-and-vasp-files),
+  and `write_cube` writes a field to a cube.
+- New: `interstitial_formation_energy` in `mdapy.properties.defects`, the
+  [energy of a self-interstitial](../properties/defect-energies.md) at a position or as a dumbbell,
+  an `InterstitialResult`.
+- New: `Phonons.infrared_intensities(born_charges)`, the
+  [infrared intensities](../properties/phonons.md#results) of the modes at Γ.
+- New: the [Peierls–Nabarro model](../properties/peierls-nabarro.md) of dislocation cores.
+  `peierls_nabarro` gives the disregistry of a dislocation, its width or the distance between
+  its partials, and the order of magnitude of its Peierls energy and stress, from the energy
+  of slip and the elastic constants, as a `PeierlsNabarroResult`. `gamma_surface` gives the
+  energy of every slip in a plane, as a `GammaSurfaceResult` whose `at` gives it between the
+  points too. A new [example](../examples/peierls-stress.md) moves the screw dislocation of
+  iron with a stress, atom by atom.
+- New: [luminescence and absorption bands of point defects](../properties/luminescence.md)
+  with their phonons. `huang_rhys` gives the Huang–Rhys factor of each phonon from the
+  structures or the forces of the two states and the force constants of the ground state,
+  of any program or potential, and the bands at any temperature by the generating
+  function; `configuration_coordinate` the diagram of two states along one coordinate, its
+  factors and its bands from the overlaps of two oscillators; `configuration_displacement`
+  the displacement between the structures. `plot.huang_rhys_factors`, `plot.lineshape` and
+  `plot.configuration_coordinate` draw them. The results are a `HuangRhysResult`, a
+  `ConfigurationCoordinateResult`, a `DisplacementResult`, and for each band a
+  `LineshapeResult`.
+- Twin boundaries of hexagonal crystals such as magnesium, titanium and zirconium, and their
+  energies: `build_bicrystal` and `grain_boundary_energy` take a `TwinBoundary`, given by its
+  plane (hkil), at any c/a. Checked against the published twin energies of zirconium and
+  LAMMPS. See [Grain boundaries](../structures/build/grain-boundaries.md).
+- `grain_boundary_energy` does not take a structure in which the two boundaries of the box
+  met, as mobile ones do in thin grains: its energy is not that of a boundary.
+- [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
+  [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
+  tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
+  `build_bicrystal` builds two grains with it in a periodic box. `grain_boundary_energy` in
+  `mdapy.properties.defects` finds the structure of lowest energy with any calculator, over the
+  translations of the grains and the atoms at the boundary, and gives a
+  `GrainBoundaryResult`. Checked against LAMMPS and published energies of copper.
+- [`shock_hugoniot`](../properties/shock-hugoniot.md) in
+  `mdapy.properties.thermodynamics` finds the Hugoniot of a shock, as `ShockHugoniot`,
+  from finished runs at constant volume and temperature: density, temperature, pressure and
+  the velocities of the shock and of the matter behind it, with the errors of the runs from
+  their autocorrelation times. [Shocks and warm dense matter](../dft/warm-dense-matter.md)
+  shows it with DFT.
+- Fixed: `elastic_constants`, `md_elastic_constants`, `thermal_elastic_constants` and
+  `quasi_harmonic` with a `DFT` hold the mesh of k-points over their
+  [small strains](../dft/convergence.md#elastic-constants-of-a-metal). With `kspacing` the mesh
+  could change from one strained cell to the next, and the difference of the two meshes went
+  into the results: 8 GPa of C11 of aluminium at 0.12 1/Å. Results at a `kspacing` where the
+  mesh changed will differ; with `kpoints` they stay the same. With `kspacing`, these
+  functions no longer change `last` of the calculator, and with `restart=True` they start from
+  the atoms and `magmoms`, not from the calculator's last field.
+
+### Analysis, structures and pictures
+
 - New example: [a crystal hidden in a glass](../examples/crystal-in-glass.md), a small Laves
   crystal that the usual tests miss, found by its Voronoi neighborhoods.
 - New: `BondOrientationalCorrelation`, the [correlation of the bond orientations](../analysis/bond-orientational-correlation.md)
@@ -348,29 +522,10 @@
   edge or a face that they share, or interpenetrating, and the networks they make
   (`VoronoiConnectionsResult`). Checked against the Laves phase C15, lattices and a count over
   all pairs.
-- New: `mdapy.simulation.controls.SwapAtoms`, the same swaps
-  [during molecular dynamics](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics),
-  every so many steps, at the temperature of the thermostat or one of their own. The two
-  atoms take their velocities along, so that the kinetic energy and the momentum stay.
-  In MDAPY's dynamics, on the processor and on the GPU.
-- New: `mdapy.simulation.swap_monte_carlo`, the [Monte Carlo of swaps](../simulation/swap-monte-carlo.md)
-  of atoms of different elements, which brings the order of an alloy to equilibrium at a
-  temperature and at constant composition, with an EAM potential on the processor
-  or on the GPU. Swaps far enough apart are decided at once, with the same result on any number
-  of threads. It gives a `SwapMonteCarloResult`. Checked against the exact probabilities of small systems, the energy
-  of the square Ising lattice and `fix atom/swap` of LAMMPS.
 - New: `SelfVanHove`, the [self part of the Van Hove function](../analysis/van-hove.md): the
   distribution of the distances that atoms go in given times, the mean squared displacement and
   the non-Gaussian parameter, of all the atoms and of each element (`SelfVanHoveResult`), drawn
   by `plot.van_hove`.
-- Twin boundaries of hexagonal crystals such as magnesium, titanium and zirconium, and their
-  energies: `build_bicrystal` and `grain_boundary_energy` take a `TwinBoundary`, given by its
-  plane (hkil), at any c/a. Checked against the published twin energies of zirconium and
-  LAMMPS. See [Grain boundaries](../structures/build/grain-boundaries.md).
-- `grain_boundary_energy` does not take a structure in which the two boundaries of the box
-  met, as mobile ones do in thin grains: its energy is not that of a boundary.
-- `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
-  `minimize` leaves them, to the atoms of the grains.
 - New: `SpinStructureFactor`, the [dynamic structure factor of the magnetic moments](../analysis/spin-structure-factor.md)
   of a trajectory, along and across an axis, which shows the spin waves of a ferromagnet or an
   antiferromagnet at a temperature. The result is a `SpinStructureFactorResult`, which
@@ -386,13 +541,6 @@
   The results are a `VelocityAutocorrelationResult` and a `DynamicStructureFactorResult`;
   `plot.velocity_autocorrelation`, `plot.vibrational_dos` and `plot.dynamic_structure_factor`
   draw them.
-- New: the [Peierls–Nabarro model](../properties/peierls-nabarro.md) of dislocation cores.
-  `peierls_nabarro` gives the disregistry of a dislocation, its width or the distance between
-  its partials, and the order of magnitude of its Peierls energy and stress, from the energy
-  of slip and the elastic constants, as a `PeierlsNabarroResult`. `gamma_surface` gives the
-  energy of every slip in a plane, as a `GammaSurfaceResult` whose `at` gives it between the
-  points too. A new [example](../examples/peierls-stress.md) moves the screw dislocation of
-  iron with a stress, atom by atom.
 - New: [dislocation cores](../analysis/dislocation-cores.md). `DifferentialDisplacement`
   gives the differential displacements between the columns of atoms along a line, as Vitek
   maps them; `NyeTensor` the Nye tensor of each atom, in any crystal, and
@@ -402,111 +550,13 @@
   `DisregistryResult`; `plot.differential_displacement` and `plot.disregistry` draw them.
   `dislocation_cylinder` and `dislocation_quadrupole` take `displaced=False`, which gives
   the perfect crystal of the same atoms.
-- HSE06 makes the exact exchange fewer times and faster, with the same results to the
-  tolerance of the field: the density now converges in the field of one exchange before the
-  next is made from its bands, in the place of a new one at each step; at Γ with
-  norm-conserving pseudopotentials each pair of bands is made once instead of twice, and in
-  single precision for all exchanges but the last of the field and that of the energy and
-  the stress (in double precision throughout with a `tolerance` below 3e-8 eV). A field
-  that does not converge raises `CalculationFailed` with its last energies, in the place
-  of a second scheme that could end above the ground state, and `last["hybrid_steps"]` now
-  counts the exact exchanges made, no longer the fields of the outer loop. With
-  `DFT(restart=True)` a computation whose atoms moved little (0.03 Å, root mean square)
-  goes on from the bands and the exchange of the last, without a field of PBE.
-- Computations on several processes, a `DFT` with `comm`, `MolecularDynamics`, `minimize`
-  and `neb`, end the job with the error of the process that failed, such as one out of GPU
-  memory, in the place of the others waiting for ever.
-- An excited state with HSE06 whose field swings between two states now converges, as the
-  exact exchange is renewed in parts: a whole electron in one e orbital of the negative
-  nitrogen-vacancy centre in diamond.
-- [Grain boundaries](../structures/build/grain-boundaries.md) of cubic crystals and
-  [their energies](../properties/grain-boundary-energy.md). `coincidence_boundaries` lists the
-  tilt and twist boundaries of an axis by sigma, a `GrainBoundary` names one of any plane, and
-  `build_bicrystal` builds two grains with it in a periodic box. `grain_boundary_energy` in
-  `mdapy.properties.defects` finds the structure of lowest energy with any calculator, over the
-  translations of the grains and the atoms at the boundary, and gives a
-  `GrainBoundaryResult`. Checked against LAMMPS and published energies of copper.
-- `minimize(cell="c")` relaxes the third box vector alone, in length and direction, as an
-  interface between two crystals needs. See
-  [Energy minimization](../simulation/minimize.md). The minimizations and bands with
-  `cell="full"` change in the last bit, from the order of a sum.
-- `ElectronicStructure.hyperfine()`: the hyperfine tensors of the nuclei of a defect or a
-  radical in MHz (`HyperfineTensors`), from a collinear field with PAW datasets, LDA, PBE,
-  PBEsol, HSE06 or DFT+U: the scalar-relativistic Fermi contact with the spin polarization
-  of the core, the dipolar part, the principal values and axes, for the usual isotopes or
-  those given. Checked against all-electron calculations of radicals, GPAW and the
-  published tensors of the nitrogen-vacancy centre of diamond. See
-  [Hyperfine tensors](../dft/hyperfine.md).
-- New: [luminescence and absorption bands of point defects](../properties/luminescence.md)
-  with their phonons. `huang_rhys` gives the Huang–Rhys factor of each phonon from the
-  structures or the forces of the two states and the force constants of the ground state,
-  of any program or potential, and the bands at any temperature by the generating
-  function; `configuration_coordinate` the diagram of two states along one coordinate, its
-  factors and its bands from the overlaps of two oscillators; `configuration_displacement`
-  the displacement between the structures. `plot.huang_rhys_factors`, `plot.lineshape` and
-  `plot.configuration_coordinate` draw them. The results are a `HuangRhysResult`, a
-  `ConfigurationCoordinateResult`, a `DisplacementResult`, and for each band a
-  `LineshapeResult`.
-- [Electronic stopping from TDDFT](../dft/electronic-stopping.md) (experimental):
-  `electronic_stopping` in `mdapy.properties.electronic` takes an atom through a crystal
-  at constant velocity while the electrons follow in real time by time-dependent density
-  functional theory, on the GPU, and gives the energy they gain per length of the path as
-  the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
-  pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
-  pseudopotential of the moving atom carries the phase of its motion.
-- [`shock_hugoniot`](../properties/shock-hugoniot.md) in
-  `mdapy.properties.thermodynamics` finds the Hugoniot of a shock, as `ShockHugoniot`,
-  from finished runs at constant volume and temperature: density, temperature, pressure and
-  the velocities of the shock and of the matter behind it, with the errors of the runs from
-  their autocorrelation times. [Shocks and warm dense matter](../dft/warm-dense-matter.md)
-  shows it with DFT.
-- Fixed: the Hugoniostat (`"nphug"`) and the distance from the Hugoniot of `"msst"` took the
-  free energy of a `DFT` with an `electron_temperature` for its internal energy. The result of
-  such a `DFT` now holds −TS as `CalculatorResult.entropy_term`, which goes into the `info`
-  of a label, sums in an `Overlay`, and gives `thermo` the column `internal_energy`. Results
-  without it are as before.
-- `DFT` tells how deep the cores of its pseudopotentials overlap in compressed matter,
-  `last["core_overlap"]`, and warns once where they do too much.
-- New: the [Dzyaloshinskii–Moriya interaction](../dft/dmi.md) of ferromagnets without
-  inversion symmetry. `spiralization` in `mdapy.properties.magnetism` takes the spin-orbit
-  coupling in first order on flat spin spirals of small wave vector and gives the tensor per
-  cell and per volume, the error of its fit and the exchange stiffness (`Spiralization`);
-  `spiral_energies(..., spin_orbit=True)` gives the first order of any spiral and the part of
-  each atom. Fully relativistic norm-conserving pseudopotentials.
-- Flat spin spirals of the DFT, and with them `exchange` and `spiral_energies`, take
-  **k** and −**k** as one, half of the k-points they took.
-- `DFT` reads the functional of the LDA pseudopotentials of PseudoDojo
-  (`SLA PW NOGX NOGC`) without `functional="lda_pw"`.
-- [Electron-phonon coupling](../dft/electron-phonon.md) from first principles:
-  `ElectronicStructure.electron_phonon` finds the matrix elements between the electrons
-  of a metal and its phonons from the potentials that its phonons by perturbation theory
-  already make. The new `ElectronPhononCoupling` gives the coupling G of the
-  two-temperature model with the temperature of the electrons, whose `table` goes into
-  `TwoTemperature`, λ of each phonon and in sum, λ⟨ω²⟩ and the Eliashberg spectral
-  function. Norm-conserving pseudopotentials, LDA or GGA, without spin. Checked against
-  the levels of displaced crystals and, mode by mode, against Quantum ESPRESSO's `ph.x`.
-  It and `ElectronicStructure.phonons` warn for a metal whose k-points are not a multiple
-  of the supercell of the phonons, which can turn frequencies imaginary.
-- Fixed: Langevin dynamics with `keep_momentum=True` in MDAPY's dynamics were too hot for
-  atoms of unequal masses, by about 1/N of the temperature for N atoms (1.8 % for 32 atoms,
-  half of them four times as heavy as the others; 0.06 % for 1000): each atom gave up an equal
-  share of the momentum of the noise, as in LAMMPS, and now a share by its mass, which leaves
-  the [equilibrium](../simulation/ensembles.md#thermostats). This concerns also `free_energy`
-  of solids of several elements. Runs of equal masses are unchanged but for the rounding.
-- NEP on the GPU is 1.6 to 4 times as fast as before in mixed precision and about twice as
-  fast in double precision, by the model, the elements and the number of atoms. MIRAP gains
-  too, from a faster step after each build of the neighbor list.
-- New: `functional="lda_gdsmfb"` and `"kdt16"` of `DFT`, the
-  [free energy of exchange and correlation](../dft/functionals.md#free-energies-for-hot-electrons)
-  of hot electrons at their `electron_temperature`: the LDA of Groth et al. (2017), with
-  spin and noncollinear spins, and the GGA of Karasiev et al. (2018), without spin, on norm-conserving and ultrasoft
-  pseudopotentials. Its entropy is part of `entropy_term` and of the internal energy, and
-  `last["xc_entropy"]` gives it alone. Other functionals are as before.
-- `DFT(electron_temperature=...)` reaches 30 eV, 348 136 K, in place of 10 eV. The electrons
-  [above the bands](../dft/hot-electrons.md#electrons-above-the-bands) are now part of the energy,
-  the entropy and the pressure as a free electron gas, which `last["free_gas"]` gives alone, so that
-  at 20 eV and above bands to an occupation of 1e-4 are enough. This changes results from 3 eV on: at 10 eV
-  by up to 8 meV per atom and 0.03 % of the pressure; below 3 eV nothing changes.
+- The [elements have colors of MDAPY's own](../analysis/visualization/colors.md#the-colors-of-elements)
+  in pictures and in `element_colors`, in place of those of OVITO and Jmol: quieter, as the colors
+  of the structures, with the usual hue where an element has one, and the elements that
+  meet in alloys and compounds told apart under red-green color blindness too. Zr, for
+  one, was pure green and is now a deep teal. `elements=` still sets others.
+- `build_polycrystal` no longer copies the energies and virials per atom of the unit, as
+  `minimize` leaves them, to the atoms of the grains.
 
 ## 2.4.0a2
 

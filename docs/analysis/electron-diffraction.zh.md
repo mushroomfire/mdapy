@@ -117,7 +117,7 @@ I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
 \mathbf r_j} \Big|^2, \qquad s = \frac{|\mathbf K|}{2} = \frac{\sin\theta}{\lambda},
 $$
 
-其中 $f_j$ 是原子 $j$ 的电子散射因子（[Peng 等 (1996)](../reference/references.md#peng1996)）。这是运动学强度，即每个电子只散射一次。电子经电压 $U$ 加速后，波长由相对论公式 $\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}$ 给出。
+其中 $f_j$ 是原子 $j$ 的电子散射因子（[Peng 等 1996](../reference/references.md#peng1996)）。这是运动学强度，即每个电子只散射一次。电子经电压 $U$ 加速后，波长由相对论公式 $\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}$ 给出。
 
 所用的方法见 [Coleman、Spearot 和 Capolungo (2013)](../reference/references.md#coleman2013)。LAMMPS 的 `compute saed` 使用相同的散射因子；对于正交盒子，它使用的矢量也相同，它的 `dR_Ewald` 相当于这里厚度的一半。两者的结果在舍入误差内一致。
 

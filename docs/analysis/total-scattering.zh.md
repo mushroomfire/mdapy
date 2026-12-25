@@ -118,7 +118,7 @@ F(q) = \sum_{a, b} x_a x_b\, w_a w_b \big[A_{ab}(q) - 1\big], \qquad
 S(q) = 1 + \frac{F(q)}{\langle w \rangle^2},
 $$
 
-求和对有序的元素对进行。S(q) 在 q 很大时趋于 1（[Faber 和 Ziman (1965)](../reference/references.md#faber1965)）。
+求和对有序的元素对进行。S(q) 在 q 很大时趋于 1（[Faber 和 Ziman 1965](../reference/references.md#faber1965)）。
 
 **实空间。** 径向分布函数 $g_{ab}$ 按同样的方式加权：
 
@@ -129,7 +129,7 @@ $$
 
 这里 $\rho$ 是数密度。用 X 射线时，实空间中的权重是 q = 0 处的形状因子，也就是电子数，与 PDFgui 相同。
 
-**由一段 q 计算。** 实验只能在一段 q 上测量 S(q)。`transform` 像实验那样，由这样的一段计算 G(r)（[Keen (2001)](../reference/references.md#keen2001)）：
+**由一段 q 计算。** 实验只能在一段 q 上测量 S(q)。`transform` 像实验那样，由这样的一段计算 G(r)（[Keen 2001](../reference/references.md#keen2001)）：
 
 $$
 G(r) = \frac{2}{\pi} \int_{q_\text{min}}^{q_\text{max}} q\, \big[S(q) - 1\big]\,

@@ -187,9 +187,9 @@ d_l(i, j) = \frac{\operatorname{Re} \sum_{m=-l}^{l} q_{lm}(i)\, q_{lm}(j)^*}
 > d_c ,
 $$
 
-这里 $d_c$ 是 `bond_threshold`。$q_{lm}$ 按上面选定的近邻和权重计算，总是用没有取平均的值。一个原子至少有 `min_solid_bonds` 个这样的键，就是类固体原子（[ten Wolde 等 (1996)](../reference/references.md#tenwolde1996)）。
+这里 $d_c$ 是 `bond_threshold`。$q_{lm}$ 按上面选定的近邻和权重计算，总是用没有取平均的值。一个原子至少有 `min_solid_bonds` 个这样的键，就是类固体原子（[ten Wolde 等 1996](../reference/references.md#tenwolde1996)）。
 
-在完美的 fcc 或 hcp 晶体中，每个键的 $d_6 = 1$；在 bcc 中，使用 `num_neighbors=14` 时也是如此。取 $l = 6$ 和 $d_c = 0.7$ 时，下限取 6 到 8 个键适合 fcc 和 bcc 晶体（[Filion 等 (2010)](../reference/references.md#filion2010)）。没有近邻的原子没有键。
+在完美的 fcc 或 hcp 晶体中，每个键的 $d_6 = 1$；在 bcc 中，使用 `num_neighbors=14` 时也是如此。取 $l = 6$ 和 $d_c = 0.7$ 时，下限取 6 到 8 个键适合 fcc 和 bcc 晶体（[Filion 等 2010](../reference/references.md#filion2010)）。没有近邻的原子没有键。
 
 ## 另见 { #see-also }
 

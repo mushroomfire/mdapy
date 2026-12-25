@@ -122,7 +122,7 @@ I(\mathbf q) = \frac{1}{N} \Big| \sum_j w_j(|\mathbf q|)\, e^{i\mathbf q \cdot
 \qquad \sin\theta = \frac{|\mathbf q| \lambda}{4\pi}, \quad s = \frac{\sin\theta}{\lambda}.
 $$
 
-这里 $w_j$ 是原子 $j$ 在 $|\mathbf q|$ 处的权重，即它的形状因子（[Waasmaier 和 Kirfel (1995)](../reference/references.md#waasmaier1995)）或散射长度（[Rauch 和 Waschkowski (2003)](../reference/references.md#rauch2003)）。有反常散射项时，它是 $f(q) + f' + i f''$。$B$ 是 `debye_waller`。使用 `lorentz` 时有因子 $L = 1/(\sin^2\theta\cos\theta)$；对于 X 射线，使用 `polarization` 时有因子 $P = 1 + \cos^2 2\theta$。否则它们为 1。
+这里 $w_j$ 是原子 $j$ 在 $|\mathbf q|$ 处的权重，即它的形状因子（[Waasmaier 和 Kirfel 1995](../reference/references.md#waasmaier1995)）或散射长度（[Rauch 和 Waschkowski 2003](../reference/references.md#rauch2003)）。有反常散射项时，它是 $f(q) + f' + i f''$。$B$ 是 `debye_waller`。使用 `lorentz` 时有因子 $L = 1/(\sin^2\theta\cos\theta)$；对于 X 射线，使用 `polarization` 时有因子 $P = 1 + \cos^2 2\theta$。否则它们为 1。
 
 一个区间的强度是 2θ 落在其中的所有波矢的强度之和。因此，晶体的反射 $(hkl)$ 按它的多重性计入。每个波矢与它的反向波矢合起来的散射强度为
 
@@ -145,7 +145,7 @@ $$
 **变换。** 其他方法一次计算许多整数 $\mathbf m$ 处的和。它们把半个空间分成小块，每块沿每个轴最多 191 个整数。超出 $q_\text{max}$ 的波矢不计入。变换有两种：
 
 - **原子位于网格上。** 原子与通过第一个原子的盒子网格的偏差在 $10^{-9}$ 格以内，例如没有位移的晶体的格点。这时，和就是这个网格的离散傅里叶变换。`numpy.fft` 计算它，除舍入误差外是精确的。
-- **其他任何位置。** MDAPY 使用第一类非均匀快速傅里叶变换，与[漫散射](diffuse-scattering.md#computation)相同（[Barnett、Magland 和 af Klinteberg (2019)](../reference/references.md#barnett2019)），它的核按 `tolerance` 除以 $\sqrt N$ 设定。
+- **其他任何位置。** MDAPY 使用第一类非均匀快速傅里叶变换，与[漫散射](diffuse-scattering.md#computation)相同（[Barnett、Magland 和 af Klinteberg 2019](../reference/references.md#barnett2019)），它的核按 `tolerance` 除以 $\sqrt N$ 设定。
 
 **精度。** 非均匀变换得到的振幅与直接求和相差约在 `tolerance` $\sqrt N$ 以内。在 Bragg 峰之间，原子的散射强度与位置随机的原子大致相同，所以那里每个区间与直接求和的相对偏差在 `tolerance` 的两倍以内。含有峰的区间，偏差在 `tolerance` 的两倍除以 $\sqrt N$ 以内。
 

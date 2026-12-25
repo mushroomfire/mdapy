@@ -167,6 +167,6 @@ with plot.style():
 
 ## 定义 { #definition }
 
-空间群包含所有把晶体映射到自身的旋转、反射和平移，每个原子都映射到同种原子上。spglib（[Togo 等 (2024)](../reference/references.md#togo2024)）在容差范围内，根据晶格和原子位置求出它。
+空间群包含所有把晶体映射到自身的旋转、反射和平移，每个原子都映射到同种原子上。spglib（[Togo 等 2024](../reference/references.md#togo2024)）在容差范围内，根据晶格和原子位置求出它。
 
 <!-- translated from dd77b34e72ce -->

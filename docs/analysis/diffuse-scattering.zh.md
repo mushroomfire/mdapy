@@ -271,7 +271,7 @@ $$
 
 - 第一项包含平均晶格的 Bragg 峰，它们因原子的位移而减弱。在峰的周围，它包含这些位移引起的 Huang 漫散射和热漫散射。
 - 第二项是化学有序：各原子在其位置上的差异所产生的散射。
-- 第三项是尺寸效应，位移与原子种类有关时就会出现。它使漫散射峰不对称（[Warren、Averbach 和 Roberts (1951)](../reference/references.md#warren1951)）。
+- 第三项是尺寸效应，位移与原子种类有关时就会出现。它使漫散射峰不对称（[Warren、Averbach 和 Roberts 1951](../reference/references.md#warren1951)）。
 
 `subtract_mean=True` 只保留第二项。`subtract_mean=False` 保留全部三项，与实验所测的一样。原子填满晶格的格点时，在盒子的所有波矢处，除 Bragg 峰外 $S_0$ 都为零，两种选择在其他各处一致。
 
@@ -313,7 +313,7 @@ MDAPY 在两种方法之间选择。
 
 **原子在格点上。** 当所有原子到间距为 $a_e / 2$ 的网格的距离都在 $10^{-9}$ 步以内时，例如在 bcc、fcc 或简单立方晶体的格点上，这些和就是权重在这个 $2n_x \times 2n_y \times 2n_z$ 点的网格上的离散傅里叶变换。它由 `numpy.fft` 计算，在盒子的任意波矢处都精确到舍入误差。
 
-**原子有位移。** 否则 MDAPY 使用第一类非均匀快速傅里叶变换，与 finufft 相同（[Barnett、Magland 和 af Klinteberg (2019)](../reference/references.md#barnett2019)）。它用原子的分数坐标 $\mathbf s_j$，在相对于立方体中心 $\mathbf k_0 = (h n_x, k n_y, l n_z)$ 的偏移 $\mathbf m$ 处计算这些和，$F(\mathbf m) = \sum_j c_j e^{-2\pi i \mathbf k_0\cdot\mathbf s_j}\, e^{-2\pi i \mathbf m\cdot\mathbf s_j}$。
+**原子有位移。** 否则 MDAPY 使用第一类非均匀快速傅里叶变换，与 finufft 相同（[Barnett、Magland 和 af Klinteberg 2019](../reference/references.md#barnett2019)）。它用原子的分数坐标 $\mathbf s_j$，在相对于立方体中心 $\mathbf k_0 = (h n_x, k n_y, l n_z)$ 的偏移 $\mathbf m$ 处计算这些和，$F(\mathbf m) = \sum_j c_j e^{-2\pi i \mathbf k_0\cdot\mathbf s_j}\, e^{-2\pi i \mathbf m\cdot\mathbf s_j}$。
 
 每个强度乘以其相位后，先分布到一个周期网格上，网格沿每个轴的点数至少是立方体的两倍。核函数是
 

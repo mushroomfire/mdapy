@@ -179,7 +179,7 @@ $$
 
 其中 $w(t) = \exp(-(\pi\, \Delta\nu\, t)^2 / 4 \ln 2)$ 使它按高斯分布展宽，半高全宽 $\Delta\nu$ 就是 `resolution`。结果中的 `correlation` 不包含 $w$。
 
-在简谐晶体中，$g$ 就是声子态密度（[Dickey 和 Paskin (1969)](../reference/references.md#dickey1969)）。在液体中，它在零频率处不为零：$g(0) = 12\, m D / k_B T$（[Lin 等 (2003)](../reference/references.md#lin2003)）。原子的运动是经典的。
+在简谐晶体中，$g$ 就是声子态密度（[Dickey 和 Paskin 1969](../reference/references.md#dickey1969)）。在液体中，它在零频率处不为零：$g(0) = 12\, m D / k_B T$（[Lin 等 2003](../reference/references.md#lin2003)）。原子的运动是经典的。
 
 ## 另见 { #see-also }
 

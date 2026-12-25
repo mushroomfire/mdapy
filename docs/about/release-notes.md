@@ -2,7 +2,7 @@
 
 ## 2.3.4
 
-Thirty-four fixes and nothing else, for results that were wrong without an error. Results to look at
+Thirty-five fixes and nothing else, for results that were wrong without an error. Results to look at
 again: molecular dynamics on several GPUs in slanted boxes with atoms held on a face; of
 `DFT`, ferromagnets with the default number of bands, virials at the default `tolerance`,
 HSE06 with `smearing="methfessel-paxton"`, `kinetic_energy_density` and `elf` with ultrasoft
@@ -157,6 +157,9 @@ results change and how to tell.
   one temperature. It now follows each of them.
 - Fixed: **`AtomicTemperature` in a box thinner than twice the cutoff** counted a neighbor once
   for each of its images, and gave too low a temperature. Each atom now counts once.
+- Fixed: `RingStatistics` with the bonds of a topology, `build_polycrystal` with molecules and
+  `read_ca` took for the nearest image of an atom the one nearest in the fractions of the
+  box, which in a thin tilted box can be another. They now take the nearest.
 - Fixed: `farthest_point_sampling` returned points twice where fewer differ than were asked
   for, and now raises `InvalidParameter`.
 - Fixed: `SurfaceMesh(regions=True)` counted flat pieces, of atoms in one plane, as solid

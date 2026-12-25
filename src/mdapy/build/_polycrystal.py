@@ -103,7 +103,9 @@ def _whole_molecules(
     molecule = _molecules_of(unit)
     sizes = np.bincount(molecule)
     leaders = np.unique(molecule, return_index=True)[1]
-    pieces = np.rint(sites[leaders][molecule] - sites)
+    matrix = unit.box.matrix
+    step = (sites - sites[leaders][molecule]) @ matrix
+    pieces = np.rint((unit.box.minimum_image(step) - step) @ unit.box.inverse)
     whole = sites + pieces
     centers = np.zeros((len(sizes), 3))
     np.add.at(centers, molecule, whole)

@@ -236,3 +236,19 @@ def test_errors():
         RingStatistics(8).compute(bare)
     with pytest.raises(MissingProperty, match="element"):
         RingStatistics(8, cutoffs={("C", "C"): 1.5}).compute(bare)
+
+
+def test_bonds_in_a_thin_tilted_box():
+    """A bond joins the nearest images of its atoms, also where another image is
+    the nearest in the fractions of the box: here a triangle across it."""
+    box = mdapy.Box([[3.0, 0, 0], [1.4, 2.6, 0], [0, 0, 10.0]])
+    positions = [[0, 0, 0], [2.03, 1.04, 0], [-0.5, 0.5, 1.2]]
+    system = mdapy.System(positions, box)
+    system = system.with_topology(mdapy.Topology(bonds=[[0, 1], [1, 2], [2, 0]]))
+    result = RingStatistics(4).compute(system)
+    assert result.sizes.tolist() == [3]
+    corners = system["positions"][result.atoms[0, :3]] + (
+        result.shifts[0, :3] @ box.matrix
+    )
+    sides = np.linalg.norm(corners - np.roll(corners, 1, axis=0), axis=1)
+    assert sides.max() < 1.6

@@ -61,6 +61,10 @@ too few, and virials at the default `tolerance`. Please read whether yours are a
   to first order). The two now raise `InvalidParameter`: please compute such results again with
   another smearing. The others, whose occupations are never negative, were not affected. Since
   2.3.0.
+- Fixed: **PAW datasets that atompaw writes in the UPF format** were read only up to the
+  `mesh_size` of their header, which is smaller than the radial grid of the file, in some files
+  inside the first bohr. The functions are now read whole: energies, forces and virials with
+  such files change, and are to be computed again.
 
 ## 2.3.3
 

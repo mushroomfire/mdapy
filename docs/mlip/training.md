@@ -155,14 +155,15 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 
 ## Going on after a stop
 
-The same call goes on from the last checkpoint, written after every epoch, with the frames
-of each step as if it had not been stopped. The models of two trainings with the same input
-still differ a little, stopped or not. So a job of a cluster that reaches its time limit is
-submitted again as it is. With `max_hours` it ends by itself before the epoch that would not
-fit, but for the first of a call. Reading the frames counts; the last fit of the energy
-references and the final errors come after the time and take about as long as an epoch: set
-`max_hours` lower than the limit of the job by two epochs or more. When the training has ended,
-the call returns its result at once.
+The same call goes on from the last checkpoint, written after every epoch, as if it had not been
+stopped: with the same build of MDAPY and the same type of GPU, two trainings of the size S, M, L
+or XL with the same input give the same model to the last bit, stopped or not. On another type
+of GPU, or with another version of MDAPY or CUDA, the models differ a little. So a job of a
+cluster that reaches its time limit is submitted again as it is. With `max_hours` it ends by
+itself before the epoch that would not fit, but for the first of a call. Reading the frames
+counts; the last fit of the energy references and the final errors come after the time and take
+about as long as an epoch: set `max_hours` lower than the limit of the job by two epochs or
+more. When the training has ended, the call returns its result at once.
 
 The folder belongs to one training: other frames or settings, the number of epochs among
 them, are an error. `max_hours` and `log` may change.

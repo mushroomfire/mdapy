@@ -48,6 +48,7 @@ class Gpu {
 public:
     // the shared memory of a block that every GPU grants a kernel
     static constexpr std::size_t kScratch = 48 * 1024;
+    static constexpr bool kParallel = true;  // several teams at once, in any order
     class Memory {
     public:
         void reserve(std::size_t bytes) {

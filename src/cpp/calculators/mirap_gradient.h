@@ -419,15 +419,49 @@ struct ProductList {
     }
 };
 
-// A sum that several atoms may add to at once.
+// The forces, 3 numbers of an atom, to which the teams of several atoms add at
+// once, on a GPU in another order each time. With `units` each term is rounded to
+// an integer of 1 / kUnits, and integers add up to the same sum in any order: equal
+// trainings give equal models.
+//   Resolution: the unit, 1.5e-11 eV/A, is below the rounding in single precision
+// of a term above 2.5e-4 eV/A.
+//   Range: a term is at most `largest`, of which even the most terms of a force add
+// up to half of what 64 bits hold: no sum wraps. A larger term, or one that is not
+// finite, goes to the sum of floating-point numbers, `forces`, to which the
+// integers are added at the end: no force is lost, but for such ones the order may
+// change the last bits.
+// Without `units` every term goes there: on the processor, where one thread adds
+// them in one order, and in double precision, for the tests, to which the unit is
+// too coarse.
 template <class Real>
-MDAPY_HD inline void add_shared(Real* to, Real x) {
+struct ForceSums {
+    static constexpr double kUnits = std::int64_t(1) << 36;  // in 1 eV/A
+    Real* forces;
+    unsigned long long* units;  // or null
+    Real largest;               // eV/A
+
+    // the largest term, where no force has more than `most` of them
+    static Real largest_of(std::int64_t most) {
+        return static_cast<Real>(static_cast<double>(std::int64_t(1) << 62) / kUnits / static_cast<double>(most));
+    }
+    // adds to number k
+    MDAPY_HD void add(std::int64_t k, Real x) const {
 #if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
-    atomicAdd(to, x);
+        if (units != nullptr && fabs(x) <= largest) {
+            atomicAdd(units + k, static_cast<unsigned long long>(llrint(static_cast<double>(x) * kUnits)));
+        } else {
+            atomicAdd(forces + k, x);
+        }
 #else
-    *to += x;
+        forces[k] += x;
 #endif
-}
+    }
+    // the kernel after all terms: number k of the forces
+    MDAPY_HD void operator()(std::int64_t k) const {
+        const double sum = static_cast<double>(static_cast<long long>(units[k]));
+        forces[k] += static_cast<Real>(sum / kUnits);
+    }
+};
 
 // Numbers of which each is a Num: the values, and with a Jet the derivatives
 // after them.
@@ -673,6 +707,7 @@ struct Work {
     Real force_factor;
     double *energies, *forces_norm, *frame_energies, *frame_virials;
     Real *forces, *virials;
+    ForceSums<Real> force_sums;  // to add to the forces
     const Real *seed, *q;  // w and Q of the frames
     Real* v;
     Pair<Real> r, s, count_r, count_a;           // R, S, the sums of chi^2
@@ -912,7 +947,7 @@ MDAPY_HD inline void add_pair(const Work<Real>& w, std::int64_t j, const Real* d
     for (int a = 0; a < 3; ++a) g[a] = (slope[a] + d[a] * (along - radial)) * one;
     for (int a = 0; a < 3; ++a) {
         sums[a] += g[a];
-        add_shared(w.forces + 3 * j + a, -g[a]);
+        w.force_sums.add(3 * j + a, -g[a]);
         for (int c = 0; c < 3; ++c) sums[3 + 3 * a + c] -= d[a] * g[c];
     }
 }
@@ -986,7 +1021,7 @@ struct PairForces {
             Real sum = 0;
             for (int k = 0; k < team.size; ++k) sum += team.scratch[t * kTeam + k];
             if (t < 3) {
-                add_shared(w.forces + 3 * i + t, sum);
+                w.force_sums.add(3 * i + t, sum);
             } else if (t < 12) {
                 w.virials[9 * i + t - 3] = sum;
             } else {
@@ -1280,7 +1315,7 @@ struct MessageForces {
             Real sum = 0;
             for (int k = 0; k < team.size; ++k) sum += team.scratch[t * kTeam + k];
             if (t < 3) {
-                add_shared(w.forces + 3 * i + t, sum);
+                w.force_sums.add(3 * i + t, sum);
             } else {
                 w.virials[9 * i + t - 3] += sum;
             }
@@ -1823,6 +1858,8 @@ private:
         double lambda_e = 0, lambda_v = 0, force_factor = 0;
     };
 
+    static constexpr bool kIntegerForces = Backend::kParallel && std::is_same_v<Real, float>;  // ForceSums
+
     Backend on_;
     const Architecture a_;
     const Layout at_;
@@ -1859,9 +1896,11 @@ private:
         ready_ = false;
         coefficients_of_model();
         on_.fill_zero(w_.forces, 3 * w_.n);
+        if (kIntegerForces) on_.fill_zero(w_.force_sums.units, 3 * w_.n);
         pass<Real>();
         on_.template teams<Real>(w_.n, PairForces<Real>::scratch(), PairForces<Real>{w_});
         if (messages()) on_.template teams<Real>(w_.n, MessageForces<Real>::scratch(), MessageForces<Real>{w_, m_});
+        if (kIntegerForces) on_.each(3 * w_.n, w_.force_sums);
         on_.each(w_.frames_count, FrameSums<Real>{w_});
         slopes();
     }
@@ -2134,6 +2173,7 @@ private:
             }
             in.message_pairs = static_cast<int>(std::min<std::int64_t>(most, kMessagePairs<Real>));
         }
+        if (kIntegerForces) w.force_sums.largest = ForceSums<Real>::largest_of(most_terms(b));
         w.labels = numbers(in.memory, b.forces, 3 * n);
         w.weight = numbers(in.memory, b.weight, frames);
         in.frames.assign(b.frames, b.frames + frames + 1);
@@ -2168,11 +2208,21 @@ private:
         in.starts = keep(in.memory, starts);
     }
 
+    // The most terms of a force: a pass over the pairs adds one for each pair to the
+    // atom and one for all of its own, and the messages are a second pass.
+    std::int64_t most_terms(const Batch& b) const {
+        std::vector<std::int64_t> terms(static_cast<std::size_t>(b.atoms), 1);
+        for (std::int64_t p = 0; p < b.first[b.atoms * b.slots]; ++p) ++terms[b.neighbors[p]];
+        return *std::max_element(terms.begin(), terms.end()) * (messages() ? 2 : 1);
+    }
+
     // the memory of the steps on the batch
     void take_memory() {
         const std::int64_t n = w_.n, frames = w_.frames_count;
         w_.energies = batch_.template take<double>(n);
         w_.forces = batch_.template take<Real>(3 * n);
+        w_.force_sums.forces = w_.forces;
+        if (kIntegerForces) w_.force_sums.units = batch_.template take<unsigned long long>(3 * n);
         w_.virials = batch_.template take<Real>(9 * n);
         w_.forces_norm = batch_.template take<double>(frames);
         w_.frame_energies = batch_.template take<double>(frames);

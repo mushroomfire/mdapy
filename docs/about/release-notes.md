@@ -9,6 +9,8 @@
   `mdapy[rocm6]` for AMD beside `mdapy[cuda12]` for NVIDIA. No result changes.
 - Fixed: `twin_lamellae` with a number of `layers` that is not whole, such as 2.5, took 2; it
   now raises `InvalidParameter`.
+- Fixed: `combine` of a system with a `movable` column and one without held the atoms of the
+  latter in place in minimizations and dynamics. They now move.
 
 ## 2.4.0rc1
 

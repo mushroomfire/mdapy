@@ -97,8 +97,9 @@ again.settings["reference"]  # the calculator of the numbers, and when each was 
 ```
 
 MDAPY then computes nothing with the reference, and a number that is not stored gets no
-verdict. It refuses a folder that contains numbers of two calculators, or of one calculator
-with two different settings.
+verdict. Here the folder must contain the numbers of a single calculator with one set of
+settings. Otherwise `run` raises `InvalidParameter`, because it cannot know which numbers to
+take.
 
 ## Checks
 
@@ -446,8 +447,8 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 - **Stopping.** If you stop the script and start it again, it finds its jobs and continues.
   If you changed a model file or a check in the meantime, first delete the folder `jobs` in
   `folder`.
-- **Failures.** If the job of a number died three times, the number counts as failed, with a
-  note.
+- **Failures.** If the job of a number died three times, a number of the potential counts as
+  failed, and one of the reference as missing. A note says so.
 - **Running the finished script again.** It submits jobs once more, because only a job can
   tell whether the calculators are still the same. These jobs read the stored numbers.
 
@@ -471,9 +472,9 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 | `max_steps` | int32 | 500 | The largest number of steps of each relaxation. |
 | `slurm` | Slurm | None | The job scripts, to compute the numbers as jobs of a cluster. |
 
-The potentials and the reference relax with the same limits. The default of 0.01 eV/Å is
-about as precise as the forces of a DFT allow. A limit a hundred times smaller changes the
-numbers of an EAM potential of aluminium by less than a tenth of their tolerances.
+The potentials and the reference relax with the same limits. The default of 0.01 eV/Å is a
+common limit for relaxations with DFT. A limit a hundred times smaller changes the numbers
+of an EAM potential of aluminium by less than a tenth of their tolerances.
 
 ## Results
 
@@ -503,7 +504,7 @@ How a verdict is reached:
   another symmetry or became unstable under a small strain, atoms left their places at a
   vacancy or a surface, an interstitial moved to another site, or a phonon frequency is
   imaginary. The check fails if the structure stays the same with the reference. If it
-  changes there too, there is no verdict.
+  changes with the reference, there is no verdict, whatever the potential does.
 - **A calculation that fails.** If the potential cannot compute a check, the check fails. If
   the reference cannot, there is no verdict. The other checks still run.
 - **No total score.** To add up the checks you would have to weight them, and the right
@@ -516,11 +517,11 @@ computed.
 
 The folder contains `table.csv`, `log.txt` and the folders `references` and `potentials`,
 which have a file for each check, crystal and state. MDAPY uses a stored number only if the
-crystal, the options and version of the check, and the settings of the calculator are the
-same. Two potentials can have the same settings and still differ, so for every calculator
-other than a DFT it also compares the energy and forces of a distorted crystal. An
-incomplete file is computed again. Several processes can use the same folder of references
-at the same time.
+crystal, the options and version of the check, the limits of the relaxations, and the
+settings of the calculator are the same. Two potentials can have the same settings and still
+differ, so for every calculator other than a DFT it also compares the energy and forces of a
+distorted crystal. An incomplete file is computed again. Several processes can use the same
+folder of references at the same time.
 
 ## Magnetic crystals
 

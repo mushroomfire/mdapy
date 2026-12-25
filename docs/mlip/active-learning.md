@@ -81,9 +81,9 @@ train = {
 }
 ```
 
-The loop itself sets the training frames and the number of epochs. It sets a tenth of the
-frames aside for the validation errors, unless you give another `valid_ratio` above 0 or a
-`valid_xyz`.
+The loop itself sets the training frames and the number of epochs. With `train_mirap` it
+sets a tenth of the frames aside for the validation errors, unless you give another
+`valid_ratio` above 0 or a `valid_xyz`.
 
 ## What a round does
 
@@ -116,7 +116,9 @@ return.
 
 **When the loop ends.** The loop ends after `rounds`, or earlier when it reaches the
 `target`. For this, the errors on the random frames plus their standard errors must be
-within `target` in two rounds in a row, and no run of these rounds may be broken. With
+within `target` in two rounds in a row, and no run of these rounds may be broken. A `target`
+needs at least two structures in `starts`: the standard error compares the runs with each
+other, so with a single run it is not defined, and the loop goes on until `rounds`. With
 `random=0` it also ends when it finds no new frame. The log says why the loop ended. To
 continue, run the same script with a larger `rounds` or another `target`.
 
@@ -214,9 +216,9 @@ less on the last round:
 
 No label failed, no run was broken, and none went beyond `max_grade`. The first 60 new
 labels more than halve the errors, and the next 60 change little. In the last round the
-force error of all random frames even rises. This is mostly chance: 9 of its 20 frames come
-from the liquid at 1500 K, where the forces are largest, and only 8 of 60 in the round
-before. The error of no single run rises by more than 3 %.
+force error of all random frames even rises. This comes from the draw. By chance, 9 of its
+20 frames come from the liquid at 1500 K, where the forces are largest. In the round before
+it was only 8 of 60. The error of no single run rises by more than 3 %.
 
 The picture is made from the files of the loop:
 
@@ -367,11 +369,14 @@ error a whole run counts as one sample. With few runs it is too small, by about 
 15 runs and by a quarter with 5.
 
 **What they do not tell.** The errors hold only for the states that `explore` visits. The
-loop is probably learning the wrong thing if
+following can be signs that the loop learns the wrong thing:
 
 - the errors on the random frames are not smaller than those on the frames chosen by grade;
 - `rank` is close to zero;
 - the errors on the test set stay the same while the random ones fall.
+
+A test set can also contain frames far from everything that `explore` visits. These do not
+improve even in a good loop, as in the [example above](#the-rounds-of-aluminium).
 
 The final test is always a comparison of properties with the same DFT, as in [A potential
 from MDAPY's DFT](../examples/dft-potential.md). [Validation](validation.md) can do it for
@@ -486,9 +491,10 @@ large ones.
 
 **Random or by grade?** We compared both for liquids and glasses of Al-Zr-Cu, with labels
 from an [EAM potential](../simulation/potentials/eam.md). With `random=0.25`, three quarters
-of the frames are chosen by their grade. For each choice we ran five loops of the size S,
-which started from the same first models and had five rounds of up to 40 labels. These are
-the errors on 300 other cells:
+of the frames are chosen by their grade. For each choice we ran five loops with models of
+the size S and five rounds of up to 40 labels. Each loop had a first model of its own, and
+both choices used the same five first models. These are the errors on 300 other cells, with
+the standard error over the five loops:
 
 | Frames | Forces (eV/Å) | Energy (meV per atom) |
 |---|---:|---:|

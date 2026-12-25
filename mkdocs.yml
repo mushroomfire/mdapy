@@ -15,6 +15,7 @@ theme:
     - navigation.tabs
     - navigation.indexes
     - navigation.top
+    - navigation.prune
     - navigation.footer
     - search.suggest
     - search.highlight
@@ -65,10 +66,6 @@ markdown_extensions:
 exclude_docs: |
   overrides/
 
-# the front page is reached by the logo, not by a tab
-not_in_nav: |
-  /index.md
-
 extra:
   version:
     provider: mike
@@ -84,6 +81,26 @@ extra_javascript:
 
 plugins:
   - search
+  # page.zh.md beside page.md is its Chinese; a page without one is shown in English
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: zh
+          name: 简体中文
+          build: true
+          site_description: 原子尺度模拟的一体化 Python 工具包
+          nav_translations:
+            Home: 首页
+  # the API pages exist once in each language: a link goes to that of its own
+  - autorefs:
+      resolve_closest: true
   - mkdocstrings:
       handlers:
         python:
@@ -303,6 +320,7 @@ validation:
   anchors: warn
 
 nav:
+  - Home: index.md  # its tab is hidden: the front page is reached by the logo
   - Getting started:
       - First steps:
           - Installation: getting-started/installation.md

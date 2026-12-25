@@ -10,6 +10,11 @@
 </p>
 
 <p align="center">
+  English ·
+  <a href="https://github.com/mushroomfire/mdapy/blob/master/README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/mushroomfire/mdapy/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/mushroomfire/mdapy/actions/workflows/tests.yml/badge.svg?branch=master"></a>
   <a href="https://codecov.io/gh/mushroomfire/mdapy"><img alt="Coverage" src="https://codecov.io/gh/mushroomfire/mdapy/branch/master/graph/badge.svg"></a>
   <a href="https://pypi.org/project/mdapy/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/mdapy"></a>
@@ -31,7 +36,8 @@
 
 MDAPY is an **all-in-one Python toolkit for atomistic simulation**. It builds
 structures, computes their energies and forces with **classical potentials,
-machine-learned potentials or its own plane-wave DFT**, runs **molecular dynamics on
+machine-learned potentials or its own plane-wave DFT**, **trains
+machine-learned potentials (MIRAP)** on the GPU, runs **molecular dynamics on
 processors and on NVIDIA and AMD GPUs**, computes the **properties of materials**, and
 **analyzes and draws** the results. **It requires only NumPy, polars, matplotlib, spglib
 and seekpath.**
@@ -58,10 +64,12 @@ and seekpath.**
   other programs: molecular dynamics runs on the processor, on NVIDIA and AMD GPUs and
   over many processes, and the plane-wave DFT runs whole on NVIDIA and AMD GPUs, with
   magnetism, spin–orbit coupling and hybrid functionals.
+- **Machine-learned potentials from end to end.** MIRAP is native: MDAPY trains a model on
+  the GPU, without PyTorch, runs it in its own molecular dynamics on processors and GPUs,
+  and makes, labels and checks the training sets.
 - **Rich.** More than 50 analyses; defect energies, elastic constants, phonons, thermal
   conductivity, free energies, melting points and phase diagrams; potentials from EAM to
-  MIRAP; training sets of machine-learned potentials. Each is one call, and nearly every
-  property runs with any calculator.
+  MIRAP. Each is one call, and nearly every property runs with any calculator.
 - **Light.** It requires only NumPy, polars, matplotlib, spglib and seekpath, and carries
   no third-party code.
 - **Robust.** Tests cover more than 99 % of the code, compare each feature with analytic
@@ -89,7 +97,7 @@ comes back as a calculator.
 <tr><td><b>Build</b></td><td>💎&nbsp;<a href="https://mushroomfire.github.io/mdapy/structures/"><b>Structures</b></a></td><td>Crystals, alloys, special quasirandom structures, defects, dislocations and polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and freud</td></tr>
 <tr><td rowspan="3"><b>Energies and forces</b></td><td>⚙️&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/potentials/calculators/"><b>Potentials</b></a></td><td>The machine-learned MIRAP and NEP; EAM, MEAM, ADP, Tersoff, Stillinger–Weber, pair potentials, DFT-D3; LAMMPS, <a href="https://www.vasp.at">VASP</a> and ASE calculators</td></tr>
 <tr><td>⚛️&nbsp;<a href="https://mushroomfire.github.io/mdapy/dft/"><b>DFT</b></a></td><td>Plane waves on NVIDIA and AMD GPUs: norm-conserving, ultrasoft and PAW pseudopotentials, collinear and noncollinear magnetism, spin–orbit coupling, DFT+U, r²SCAN and HSE06; bands, densities of states, charges, work functions, magnetic anisotropy and phonons</td></tr>
-<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>MIRAP, universal or trained on your own data, on processors and GPUs; training sets of machine-learned potentials: structures made, labelled by the DFT, checked and chosen; the errors and the uncertainty of a model</td></tr>
+<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/mlip/"><b>MLIP</b></a></td><td>MIRAP trained on your own data on an NVIDIA GPU, or a universal model; training sets: structures made, labelled by the DFT, checked and chosen; active learning; the errors, the uncertainty and the validation of a model</td></tr>
 <tr><td><b>Simulate</b></td><td>🚀&nbsp;<a href="https://mushroomfire.github.io/mdapy/simulation/"><b>Simulation</b></a></td><td>Energy minimization; its own molecular dynamics on the processor, on NVIDIA and AMD GPUs and over many processes; deformation, indentation, shock, radiation damage and path integrals; minimum energy paths</td></tr>
 <tr><td rowspan="2"><b>Results</b></td><td>📐&nbsp;<a href="https://mushroomfire.github.io/mdapy/properties/"><b>Properties</b></a></td><td>Defect energies, elastic constants, phonons, thermal conductivity, free energies, melting points and phase diagrams, nearly all with any calculator</td></tr>
 <tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/analysis/"><b>Analysis</b></a></td><td>More than 50 analyses of structure, local order, scattering, defects and dynamics, of any file too; ray-traced pictures on the processor or the GPU, movies and plots</td></tr>
@@ -123,25 +131,45 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 ## 🧠 Machine-learned potentials
 
 [MIRAP](https://mushroomfire.github.io/mdapy/simulation/potentials/mirap/) is MDAPY's main
-machine-learned potential. Its universal models cover 89 elements, H to Bi and Ac to Pu,
-in five sizes from the fastest to the most accurate, and a model trained on your own data
-with [mirap](https://github.com/mushroomfire/mirap) runs the same way. MDAPY computes MIRAP
-itself, on the processor or the GPU, in its molecular dynamics, its properties and its
-analyses of descriptors; its MLIP part makes, labels and checks the training sets.
+machine-learned potential, and MDAPY supports it natively, from the training to the
+simulation, without PyTorch and without another program:
+
+- **Training.** [`train_mirap`](https://mushroomfire.github.io/mdapy/mlip/training/)
+  trains a model on your own frames, entirely on an NVIDIA GPU, with the recipe of
+  [mirap](https://github.com/mushroomfire/mirap)
+  ([times](https://mushroomfire.github.io/mdapy/performance/mirap-training/)).
+- **Molecular dynamics.** A model runs on the processor or the GPU, on [several
+  GPUs](https://mushroomfire.github.io/mdapy/simulation/processes/) too, and drives the
+  [Monte Carlo of
+  swaps](https://mushroomfire.github.io/mdapy/simulation/swap-monte-carlo/) that orders an
+  alloy, the [spin-lattice
+  dynamics](https://mushroomfire.github.io/mdapy/simulation/spin-lattice/) of a magnet and
+  the calculations of [properties](https://mushroomfire.github.io/mdapy/properties/).
+- **Around them.** The [MLIP](https://mushroomfire.github.io/mdapy/mlip/) part makes,
+  labels and chooses the training sets, runs the whole loop by itself ([active
+  learning](https://mushroomfire.github.io/mdapy/mlip/active-learning/)) and checks a
+  model against its reference
+  ([validation](https://mushroomfire.github.io/mdapy/mlip/validation/)).
+
+Universal models of 89 elements, H to Bi and Ac to Pu, in five sizes from the fastest to
+the most accurate, are [ready to use](https://github.com/mushroomfire/MIRAP_models).
 
 ```python
-from mdapy.build import build_crystal, random_alloy
+from mdapy.build import build_crystal
 from mdapy.calculators import MIRAP
+from mdapy.mlip import train_mirap
 from mdapy.simulation import MolecularDynamics
 
-# a universal model of 89 elements, from https://github.com/mushroomfire/MIRAP_models
-mirap = MIRAP("mirap-m-omat.txt.xz", device="cuda")
-sites = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
-cantor = random_alloy(sites, {"Co": 1, "Cr": 1, "Fe": 1, "Mn": 1, "Ni": 1}, seed=1)
-with MolecularDynamics(cantor, mirap, timestep=0.002) as md:
+# frames.xyz: your structures with their energies, forces and virials
+training = train_mirap("alloy", "frames.xyz", valid=0.1, preset="M")
+print(training.errors["valid"])  # the errors on the frames held out
+
+mirap = MIRAP(training.model, device="cuda")
+crystal = build_crystal("fcc", 3.6, elements="Ni", repeat=(20, 20, 20))
+with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
     md.velocities(300, seed=1)
     md.run(5000, ensemble="npt", temperature=300, pressure=0.0)
-    volume = md.thermo["volume"]  # the volume of the alloy at 300 K
+    volume = md.thermo["volume"]  # the volume of the crystal at 300 K
 ```
 
 ## ⚛️ Density functional theory

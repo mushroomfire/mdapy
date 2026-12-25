@@ -111,6 +111,26 @@ the title, with the line that says where it runs:
 `<p class="runs-on" markdown>**Runs on** ...</p>`. A page that moves leaves its old
 path in the `redirects` of `mkdocs.yml`, so that links to it keep working.
 
+## English and Chinese
+
+The documentation and the README are in English and in Chinese. The English is written
+first; `page.zh.md` beside `page.md` is its Chinese, and `README.zh-CN.md` that of the
+README. A page without a Chinese one is shown in English on the Chinese site. A change of
+a page that has one is made in both.
+
+- The Chinese says what the English says, no more and no less, in the words of the
+  [Glossary](../reference/glossary.md). Names of the API, units and numbers stay as they are.
+- Code, formulas, links and pictures are those of the English; comments in the code and the
+  words of diagrams are translated.
+- Each heading keeps the anchor of the English one, so that links work in both:
+  `## 参数 { #parameters }`.
+- `python tests/test_docs_chinese.py docs/mlip/training.md` marks the Chinese page as up to
+  date with the English. Until then the test fails for a page whose English has changed.
+- The titles of the navigation are translated in `nav_translations` of `mkdocs.yml`.
+- The release notes, and the docstrings the Python API is made of, are in English only.
+
+If you do not write Chinese, say so in the pull request: the maintainers add it.
+
 ## Feature pages
 
 Each feature has a hand-written page that tells how to use it, with these

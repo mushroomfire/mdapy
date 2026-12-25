@@ -1,0 +1,24 @@
+{#- The language switch of Material. The plugin i18n links each page to the same page of
+    the other language, but the front page by a path without the version of mike: its
+    links are made relative here. -#}
+{% set icon = config.theme.icon.alternate or "material/translate" %}
+{% set front = page and page.url in ("", "./", "zh/") %}
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="{{ lang.t('select.language') }}">
+      {% include ".icons/" ~ icon ~ ".svg" %}
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        {% for alt in config.extra.alternate %}
+          {% set link = ("zh/" if alt.lang == "zh" else "./") if front else alt.link %}
+          <li class="md-select__item">
+            <a href="{{ link | url }}" hreflang="{{ alt.lang }}" class="md-select__link">
+              {{ alt.name }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>

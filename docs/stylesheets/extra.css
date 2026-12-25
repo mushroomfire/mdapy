@@ -47,6 +47,10 @@
 .md-tabs {
   box-shadow: 0 1px 0 var(--md-default-fg-color--lightest);
 }
+/* the front page, the first of the navigation, is reached by the logo */
+.md-tabs__item:first-child {
+  display: none;
+}
 .md-search__form,
 .md-search__form:hover {
   background-color: var(--md-primary-fg-color--light);

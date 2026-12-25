@@ -2,6 +2,11 @@
 {% extends "base.html" %}
 
 {% block outdated %}
+  {% if config.theme.language == "zh" %}
+  这是 MDAPY 另一个版本的文档，不是最新发布版的。
+  <a href="{{ '../' ~ base_url }}"><strong>前往最新版。</strong></a>
+  {% else %}
   This is the documentation of another version of MDAPY than the latest release.
   <a href="{{ '../' ~ base_url }}"><strong>Go to the latest.</strong></a>
+  {% endif %}
 {% endblock %}

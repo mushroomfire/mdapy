@@ -1,10 +1,17 @@
 # 藏在玻璃中的晶体
 
-铜锆玻璃中充满二十面体，它们可能转变成的晶体也是如此：即 Laves 相，其中较小的原子全部位于二十面体中心（[Ryltsev et al. (2018)](../reference/references.md#ryltsev2018) 在长时间保温的 Cu-Zr-Al 玻璃模型中看到了它们的生长）。因此，开始这样结晶的玻璃会显示出更多二十面体，与弛豫得更充分的玻璃一样，而常用的晶体检测方法什么也看不出来。本页在玻璃中藏一个小的 Laves 晶体，再用 [Voronoi 胞](../analysis/voronoi.md)、[团簇](../analysis/clusters.md)和[键取向关联](../analysis/bond-orientational-correlation.md)把它找出来。
+铜和锆的玻璃中充满二十面体。这类玻璃可能转变成的晶体，即 Laves 相，也是如此，因为其中较小的原子全都是二十面体的中心。[Ryltsev 等 (2018)](../reference/references.md#ryltsev2018) 在过冷 Cu-Zr 和 Cu-Zr-Al 熔体的长时间模拟中看到了 Laves 相的生长。
+
+因此，已经开始结晶的玻璃含有更多的二十面体，但弛豫得更充分的玻璃也是这样，而通常的晶体检测方法什么也找不到。本页在玻璃中藏入一个小的 Laves 晶体，再用 [Voronoi 胞](../analysis/voronoi.md)、[团簇](../analysis/clusters.md)和[键取向关联](../analysis/bond-orientational-correlation.md)把它找出来。
 
 ## 两种玻璃 { #two-glasses }
 
-取 Cu<sub>2</sub>Zr 的 Laves 相 C15，4 × 4 × 4 个晶胞。第一种玻璃：把所有原子打乱，在 2500 K 熔化并在 10 ps 内淬火。第二种玻璃：中部半径 9 Å 的球保持不动，直到周围其余部分成为玻璃；然后让所有原子自由，对两者做能量最小化。所用势函数 [`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley) 并未针对这一合金拟合，这里只用来演示函数的用法：
+两种玻璃都从 Cu<sub>2</sub>Zr 的 Laves 相 C15 开始，有 4 × 4 × 4 个晶胞：
+
+- 对第一种玻璃，把所有原子随机移动，在 2500 K 熔化，并在 10 ps 内淬火。
+- 对第二种玻璃，固定中间半径 9 Å 的球，使周围的其余部分成为玻璃。
+
+最后对两者都做能量最小化，这时所有原子都可以自由移动。势函数 [`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley) 没有针对这种合金拟合，这里只用来演示这些函数的用法：
 
 ```python
 import numpy as np
@@ -57,11 +64,16 @@ for system in (glass, hiding):
     print(solid.sum())  # 具有类固键的原子：两者中都几乎没有
 ```
 
-两种方法都不认识这种结构：多面体模板匹配没有它的模板；而在 Laves 相中，相邻原子的键取向彼此相对转动，因此没有一个键是类固键。
+两种检测方法都不能识别这种结构。多面体模板匹配没有它的模板。在 Laves 相中，相邻原子的键彼此转过一定角度，因此没有一个键算作类固键。
 
 ## Laves 相的局域环境 { #the-neighborhood-of-a-laves-phase }
 
-Laves 相中的局域环境是已知的。每个较小原子是一个二十面体的中心，Voronoi 指数 ⟨0, 0, 12, 0⟩，近邻中有 6 个同类小原子和 6 个大原子；每个较大原子有 16 个近邻，指数 ⟨0, 0, 12, 4⟩，即 12 个小原子和 4 个大原子。一个原子若满足以上全部条件，就在两层壳内都有正确位置上的正确近邻，这几乎不可能是偶然的：
+在 Laves 相中，每个原子的局域环境都是已知的：
+
+- 每个较小的原子是二十面体的中心，Voronoi 指数为 ⟨0, 0, 12, 0⟩。它的近邻是 6 个较小的原子和 6 个较大的原子。
+- 每个较大的原子有 16 个近邻，其中 12 个较小，4 个较大，指数为 ⟨0, 0, 12, 4⟩。
+
+如果一个原子和它的近邻都满足以上全部条件，它周围两个壳层内的有序就是正确的。这几乎不可能偶然发生：
 
 ```python
 from mdapy.analysis import ClusterAnalysis, VoronoiAnalysis
@@ -89,7 +101,7 @@ crystals.sizes  # 一个晶体
 nucleus[found].mean()  # 全部位于藏入晶体的地方
 ```
 
-该检测找到的是晶体内部：晶体表面原子的近邻中有玻璃原子。找到的原子连同它们的近邻共约 200 个原子，是对藏入的 235 个原子的更好估计。盒子是周期性的，因此每个面的另一侧都有原子；若盒子有开放的边，需去掉 `cells.j` 为 −1 的面。
+这种检测找到的是晶体的内部，因为晶体表面的原子有近邻在玻璃中。找到的原子连同它们的近邻约有 200 个，这是对藏入的 235 个原子更好的估计。盒子是周期性的，因此 Voronoi 胞每个面的另一侧都有原子。如果盒子有开放的侧面，请去掉 `cells.j` 为 −1 的面。
 
 ```python
 from mdapy.visualization import render, write_png
@@ -109,7 +121,7 @@ write_png(
 
 ![切开的玻璃以及在其中找到的晶体](images/crystal-in-glass.png)
 
-*左：藏有晶体的玻璃，从中间切开，铜和锆用元素颜色表示。右：找到的原子。*
+*左：藏有晶体的玻璃，从中间切开，铜和锆用元素的颜色表示。右：找到的原子。*
 
 ## 有序能延伸多远 { #how-far-the-order-reaches }
 
@@ -134,15 +146,17 @@ with plot.style():
 
 ![两种玻璃的键取向关联](images/crystal-in-glass-order.png)
 
-*相距 r 的原子对的键取向关联。灰线是 Laves 晶体中等价位置之间的距离 a√(n/2)。*
+*相距 r 的原子对的键取向关联。灰线标出 Laves 晶体中等价位置之间的距离 a√(n/2)。*
 
-在玻璃中，关联在三个壳层内就衰减掉。藏入的晶体占原子数的 15 %，它在晶格距离处增添了峰，一直到 11 Å。这些峰不需要对该相有任何了解，但它们是对所有原子的平均：更小的晶体，或处于更大玻璃中的晶体，会淹没在平均值里，而局域环境仍能找到它。
+在玻璃中，关联在三个壳层内消失。藏入的晶体含有 15 % 的原子，它在晶格的距离处增添了峰，一直到 11 Å。看到这些峰并不需要知道是什么相。但关联是对所有原子的平均，因此更小的晶体，或更大玻璃中的同一晶体，就不再显示出来。局域环境仍能找到它。
 
 ## 用于你自己的玻璃 { #in-your-own-glass }
 
-- 比较热历史不同的玻璃时，先查找晶体：二十面体更多，可能意味着玻璃弛豫得更好，也可能意味着晶体开始形成，`laves_atoms` 能区分是哪一种。
-- 一个这样的原子都没有，并不能证明没有晶体：别的相有别的局域环境。B2 结构的晶体 CuZr 可由[多面体模板匹配](../analysis/ptm.md)找出。
-- 三种 Laves 相 C14、C15 和 C36 的局域环境相同；本检测无法区分它们。
-- 玻璃中二十面体如何相互连接：见[团簇连接](../analysis/voronoi-connections.md)。原子被束缚得多牢：见[原子振动](../analysis/atomic-vibrations.md)。
+- 比较经历不同的玻璃时，请先查找晶体。二十面体更多，可能说明玻璃弛豫得更充分，也可能说明开始结晶，`laves_atoms` 能说明是哪一种。
+- 即使 `laves_atoms` 没有找到原子，仍可能有晶体，因为其他相的局域环境不同。[多面体模板匹配](../analysis/ptm.md)能找到 B2，即 CuZr 的晶体。
+- C14、C15 和 C36 三种 Laves 相的局域环境相同，因此这种检测不能区分它们。
+- 要了解玻璃中的二十面体怎样连接，请用[团簇连接](../analysis/voronoi-connections.md)。要了解其中的原子被束缚得多牢，请用[原子振动](../analysis/atomic-vibrations.md)。
 
-<!-- translated from 560ed68f8d1b -->
+下一篇：[从 MDAPY 运行 LAMMPS](molecular-dynamics.md)。
+
+<!-- translated from cea15b646586 -->

@@ -146,9 +146,9 @@ def threshold(atom, direction, seed):
     return energy - 1.0
 ```
 
-A run of 6 ps with 4368 atoms takes about 20 s on a V100, and one direction needs 10 to 40
-runs. The 2000 directions on this page needed 18098 runs, which took 47 GPU-hours with
-eight runs sharing each GPU.
+A run of 6 ps with 4368 atoms takes about 20 s on a V100, and one direction needs 1 to
+about 35 runs, 9 on average. The 2000 directions on this page needed 18098 runs, which
+took 47 GPU-hours with eight runs sharing each GPU.
 
 ### The pure metals
 
@@ -516,7 +516,7 @@ that are in clusters of two or more:
   most, and those of the alloy are half those of tungsten.
 - **The defects** cluster differently in the two materials. In tungsten, 54 to 70 % of the
   interstitials and 10 to 17 % of the vacancies are in clusters from 5 keV on. In the
-  alloy, it is 10 to 25 % of the interstitials and 22 to 45 % of the vacancies. Liu et al.
+  alloy, it is 13 to 25 % of the interstitials and 36 to 45 % of the vacancies. Liu et al.
   also find fewer clustered interstitials in the alloy, under a quarter, and more
   clustered vacancies.
 - **The damage energies** follow from the stopping of Lindhard and Scharff. At 1, 5 and 10

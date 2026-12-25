@@ -178,9 +178,9 @@ of the forces, and from describing the stiffness by a parabola over these length
 
 Scattering between three phonons limits the heat that the phonons carry. It needs the
 third-order force constants. They are fitted together with the second-order ones, to
-supercells in which every atom is displaced at random by 0.03 Å. The two supercells are
-one such pattern and its opposite. With a cutoff of 6.5 Å, the third-order force constants
-cover the first three shells of neighbors:
+supercells in which every atom is displaced at random by 0.03 Å. The four supercells are
+two such patterns, each with its opposite. With a cutoff of 6.5 Å, the third-order force
+constants cover the first three shells of neighbors:
 
 ```python
 moved = displaced_supercells(

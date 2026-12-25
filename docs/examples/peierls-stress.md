@@ -98,9 +98,10 @@ differential displacements of the core without stress.*
 
 The core does not move at all up to 0.9 GPa and leaves its place at 1.0 GPa. This is the
 Peierls stress of this potential for this direction of shear, with the step of 0.1 GPa as
-its uncertainty. The core first stops part of the way to the next place. It moves on at
-1.2 GPa and again at 1.4 GPa, because the shell pulls it back more strongly the farther it
-goes. The stress pushes the core along x, but it moves at an angle to x.
+its uncertainty. The core first stops part of the way to the next place. It moves on only
+at 1.2 GPa and again at 1.4 GPa. Each further step needs more stress, because the shell
+pulls the core back more strongly the farther it goes. The stress pushes the core along x,
+but it moves at an angle to x.
 
 ## How sure the number is
 
@@ -109,9 +110,9 @@ goes. The stress pushes the core along x, but it moves at an angle to x.
 - **The size.** The shell is held at the field of a dislocation in the center, and pulls a
   core that has moved back. With a radius of 50 Å, the core left its place at the same
   stress.
-- **The direction.** Screw dislocations of bcc metals do not depend on the resolved shear
-  stress alone. Another plane of shear can change the Peierls stress, and so can stresses
-  that do no work on the dislocation.
+- **The direction.** The motion of screw dislocations in bcc metals does not depend on the
+  resolved shear stress alone. Another plane of shear can change the Peierls stress, and
+  so can stresses that do no work on the dislocation.
 - **The potential.** The core and its Peierls stress differ greatly between potentials.
   First compare the core with that from DFT.
 

@@ -164,10 +164,11 @@ with plot.style():
 static crystal (points).*
 
 At 1 K, the stress in the MD follows that of the static crystal up to a strain of about 7
-%. There the crystal gives way and its stress stops rising. The static crystal cannot give
-way, because its atoms stay on the perfect lattice, so its stress continues to rise. At
-300 K the crystal is softer. The curves bend from the start, because the stiffness of
-copper falls as it is stretched. For this potential, it is 168.5 GPa at zero strain.
+%. There the crystal gives way: its stress drops and then rises only slowly. The static
+crystal cannot give way, because its atoms stay on the perfect lattice, so its stress
+continues to rise. At 300 K the crystal is softer until it gives way. The curves bend from
+the start, because the stiffness of copper falls as it is stretched. For this potential,
+it is 168.5 GPa at zero strain.
 
 The box keeps its size along y and z, so this is a uniaxial strain. For a uniaxial stress,
 y and z have to be free. Combine the `Deform` with `ensemble="npt"`, `pressure=0.0` and

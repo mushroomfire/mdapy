@@ -1,15 +1,21 @@
 # 氢化锂的同位素
 
-轻原子核是量子粒子：即使在绝对零度，它们也在格点附近运动，这种零点运动把晶体中的原子推开。同位素越轻，运动越剧烈，晶体就越大。由最轻原子组成的氢化锂，在室温下对五种同位素组成测得的晶格常数服从 a = A μ^−1/2 + B，其中 μ 是锂原子和氢原子以原子质量单位表示的约化质量，A ≈ 0.054 Å（[Anderson et al. 1970](../reference/references.md#anderson1970)）：从 ⁶LiH 到 ⁷LiT 相差 0.02 Å。经典分子动力学中原子是点，看不到这一效应：原子质量不进入经典晶体的平衡态。[路径积分](../simulation/pimd.md)则可以。
+轻原子核是量子粒子。即使在绝对零度，它们也在格点附近运动，这种零点运动使晶体膨胀。同位素越轻，运动越剧烈，晶体就越大。
 
-本页在 MDAPY 中重复 [Ying et al. (2025)](../reference/references.md#ying2025) 的研究：五种组成 ⁶LiH、⁷LiH、⁶LiD、⁷LiD 和 ⁷LiT，298.15 K、零压强，分别用 40 个珠子和经典方法计算。
+氢化锂由很轻的原子组成，因此这种效应很大。[Anderson 等 (1970)](../reference/references.md#anderson1970) 在室温下测量了五种同位素组成的晶格常数。它服从 a = A μ^−1/2 + B，A ≈ 0.054 Å u^1/2，其中 μ 是锂原子与氢原子的约化质量，以原子质量单位表示。从 ⁶LiH 到 ⁷LiT，晶格常数改变 0.02 Å。
+
+经典分子动力学不能重现这种效应，因为经典晶体的平衡态不依赖于原子的质量。[路径积分](../simulation/pimd.md)则可以。
+
+本页在 MDAPY 中重复 [Ying 等 (2025)](../reference/references.md#ying2025) 的研究，在 298.15 K 和零压强下计算 ⁶LiH、⁷LiH、⁶LiD、⁷LiD 和 ⁷LiT 五种组成，既用 40 个珠子计算，也用经典方法计算。
 
 !!! note "模型"
-    一个 LiH 的 NEP 模型，由 [torchnep](https://github.com/mushroomfire/torchnep)（[Wu et al. 2026](../reference/references.md#wu2026torchnep)）在 Ying et al. 的训练集上训练，该训练集由 LDA 泛函的 DFT 标注；模型取自 [TorchNEP 模型库](https://github.com/mushroomfire/TorchNEP_models)，本页会下载它。LDA 使 LiH 的晶格比实测值小约 1.5 %，但不影响它的同位素效应。
+    势函数是 LiH 的 NEP 模型，由 [torchnep](https://github.com/mushroomfire/torchnep)（[Wu 等 2026](../reference/references.md#wu2026torchnep)）在 Ying 等人的训练集上训练，训练集的标签来自使用 LDA 的 DFT。脚本从 [TorchNEP 模型库](https://github.com/mushroomfire/TorchNEP_models)下载它。使用 LDA 时，LiH 的晶格比实测值小约 1.5 %，但得到的同位素效应与实测值相差不到 10 %。
 
 ## 一种组成 { #one-composition }
 
-取 6 × 6 × 6 个立方晶胞、1728 个原子的岩盐结构晶体，其同位素质量放在 `mass` 列中；`beads=40` 使每个原子成为 40 个珠子的环聚合物。环的简正模式上施加 Langevin 恒温器（PILE），质心上施加 Bussi、Zykova-Timan 和 Parrinello 的各向同性恒压器，保持 298.15 K 和零压强运行 50 ps，其中后 25 ps 用于求晶格常数：
+岩盐结构的晶体有 6 × 6 × 6 个立方晶胞，即 1728 个原子。`mass` 列包含同位素的质量，`beads=40` 把每个原子变为 40 个珠子的环聚合物。
+
+作用于环的简正模式的 Langevin 恒温器（PILE）使晶体保持在 298.15 K。Bussi、Zykova-Timan 和 Parrinello 的各向同性恒压器作用于环的质心，使晶体保持零压强。运行时长为 50 ps，晶格常数是后 25 ps 的平均值：
 
 <!-- skip-test -->
 ```python
@@ -50,7 +56,7 @@ def lattice(lithium, hydrogen, beads, seed=1):
 lattice("7Li", "1H", 40)
 ```
 
-40 个珠子的一次运行在 V100 GPU 上约需四小时，经典运行只需四分钟。
+在 V100 GPU 上，40 个珠子的运行约需四小时，经典运行需要四分钟。
 
 ## 同位素效应 { #the-isotope-effect }
 
@@ -86,7 +92,7 @@ with plot.style():
     plot.save(fig, "images/lih-isotopes", formats=("png",))
 ```
 
-晶格常数（后 25 ps 的平均值及其标准误差），以及由质心维里估计量得到的原子核动能：
+下表列出晶格常数，即后 25 ps 的平均值及其标准误差，以及原子核的动能。动能由质心维里估计量得到，即 `thermo` 的 `kinetic_energy` 列：
 
 | 组成 | μ (u) | a，40 个珠子 (Å) | a，经典 (Å) | 每原子动能，40 个珠子 (meV) |
 |---|---:|---:|---:|---:|
@@ -98,11 +104,11 @@ with plot.style():
 
 ![五种组成 LiH 的晶格常数随约化质量平方根倒数的变化，路径积分与经典结果](images/lih-isotopes.png)
 
-*五种组成在 298.15 K、零压强下的晶格常数。经典原子核对五者都给出 3.9835 Å；用路径积分时，原子核越轻晶体越大，与 μ^−1/2 呈直线关系。*
+*五种组成在 298.15 K 和零压强下的晶格常数。原子核为经典粒子时，五种组成都是 3.9835 Å。使用路径积分时，原子核越轻，晶体越大，各点位于一条关于 μ^−1/2 的直线上。*
 
-- **斜率** A = 0.0495 ± 0.0004 Å；Ying et al. 用 8000 个原子和他们在同一数据上训练的 NEP 得到 0.051，Anderson et al. 的实测值为 0.054。
-- **零点膨胀**，即与经典晶体的差，⁷LiT 为 0.019 Å，⁶LiH 为 0.039 Å，相当于 0.5 到 1 %。原子核动能为每原子 52 到 66 meV，是经典值 3/2 k_B T = 38.5 meV 的 1.4 到 1.7 倍。
-- **晶格常数**本身，⁷LiH 为 4.021 Å，比实测值 4.08 Å 低 1.5 %：这来自训练集所用的 LDA，正如 Ying et al. 指出的；斜率仍与实测值一致。
+- **斜率** A 为 0.0495 ± 0.0004 Å u^1/2。Ying 等人用 8000 个原子和他们自己在同一数据上训练的 NEP 模型得到 0.051 Å u^1/2，Anderson 等人的测量值为 0.054 Å u^1/2。
+- **零点膨胀**是与经典晶体的差。⁷LiT 为 0.019 Å，⁶LiH 为 0.039 Å，即 0.5 到 1 %。原子核的动能为每原子 52 到 66 meV，是经典值 3/2 k_B T = 38.5 meV 的 1.4 到 1.7 倍。
+- **晶格常数**本身，⁷LiH 为 4.021 Å，比实测值 4.08 Å 低 1.5 %。正如 Ying 等人指出的，原因是训练集使用 LDA。斜率与实测值仍相差不到 10 %。
 
 ## 另见 { #see-also }
 
@@ -110,8 +116,8 @@ with plot.style():
 - [GPU 上的分子动力学](../simulation/gpu.md)。
 
 !!! quote "请引用"
-    本研究及其训练集：[Ying et al. (2025)](../reference/references.md#ying2025)；模型：[Wu et al. (2026)](../reference/references.md#wu2026torchnep)；实测数据：[Anderson et al. (1970)](../reference/references.md#anderson1970)。
+    本研究及其训练集：[Ying 等 (2025)](../reference/references.md#ying2025)；模型：[Wu 等 (2026)](../reference/references.md#wu2026torchnep)；测量数据：[Anderson 等 (1970)](../reference/references.md#anderson1970)。
 
 下一篇：[铜中的冲击与层裂](shock.md)。
 
-<!-- translated from be7dfc753e3e -->
+<!-- translated from 2bb0f095fe9c -->

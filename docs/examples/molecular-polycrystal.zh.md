@@ -1,10 +1,10 @@
 # 分子多晶
 
-分子晶体在晶界处不能把分子切断。当结构单元带有 `molecule` 列时，[`build_polycrystal`](../structures/build/polycrystals.md) 会保持每个分子完整：分子属于包含其中心的晶粒；对相距过近的分子，则整个分子地删除。本页构建一个冰的多晶并加以检查。
+在分子组成的多晶中，晶界不能切断分子。如果结构单元有 `molecule` 列，[`build_polycrystal`](../structures/build/polycrystals.md) 就保持每个分子完整。分子属于包含其中心的晶粒；分子彼此过近时，删除的是整个分子。本页构建并检查一个冰的多晶。
 
 ## 结构单元 { #the-unit }
 
-MDAPY 没有分子晶体的构建器，因此结构单元来自文件或几行代码。这里用的是立方冰：氧原子位于金刚石点阵上，每个氧沿其四个键中的两个各带一个氢原子，使每个键上恰有一个氢。`molecule` 列指明哪些原子属于同一分子，拓扑（topology）中保存它们的键和键角：
+MDAPY 没有构建分子晶体的函数，因此结构单元来自文件或几行代码。这里用的是立方冰。氧原子构成金刚石点阵，每个氧原子沿它四个键中的两个各有一个氢原子，使每个键上有一个氢原子。`molecule` 列说明哪些原子属于同一个分子，拓扑（topology）包含分子的键和键角：
 
 ```python
 import numpy as np
@@ -33,11 +33,11 @@ unit = (
 )
 ```
 
-不含分子信息的文件可由 [`ChemicalSpecies`](../analysis/species.md) 得到分子：`unit.with_columns(ChemicalSpecies().compute(unit))`。
+如果从文件中读取的晶体没有 `molecule` 列，可以用 [`ChemicalSpecies`](../analysis/species.md) 找出分子：`unit.with_columns(ChemicalSpecies().compute(unit))`。
 
 ## 多晶 { #the-polycrystal }
 
-调用方式与原子体系相同。不同分子的两个原子之间距离不会小于 `min_distance`。其默认值是结构单元中分子间最近距离的 0.7 倍，这里为 1.25 Å。取 1.78 Å（略小于晶体中氢键的 1.79 Å）时，任何两个分子都不会近到处于化学键的作用范围内：
+调用方式与原子组成的晶体相同。属于不同分子的任意两个原子，距离都不小于 `min_distance`。它的默认值是结构单元中分子间最近距离的 0.7 倍，这里为 1.25 Å。示例设为 1.78 Å，略小于晶体中氢键的 1.79 Å，这样任意两个分子都不会近到足以形成化学键：
 
 ```python
 ice = build_polycrystal(unit, mp.Box(100.0), 8, min_distance=1.78, seed=3)
@@ -46,7 +46,7 @@ ice["molecule"].max(), len(ice)  # 29805 个分子，89415 个原子
 
 ## 分子是否完整？ { #are-the-molecules-whole }
 
-[`ChemicalSpecies`](../analysis/species.md) 仅根据原子间距离找出分子，不使用 `molecule` 列：
+[`ChemicalSpecies`](../analysis/species.md) 只根据距离找出分子，不使用 `molecule` 列：
 
 ```python
 from mdapy.analysis import ChemicalSpecies
@@ -54,11 +54,11 @@ from mdapy.analysis import ChemicalSpecies
 ChemicalSpecies().compute(ice).counts()  # H2O 29805 个，没有别的
 ```
 
-键和键角随分子一起保留，`image` 列说明如何把被盒子边界卷回的分子拼合起来，因此 `mdapy.io.write("ice.data", ice)` 即可生成 LAMMPS 的 data 文件。
+拓扑包含留下来的分子的键和键角。有些分子在盒子的面上被切开，`image` 列说明怎样把它们重新拼合。因此，`mdapy.io.write("ice.data", ice)` 写出的是完整的 LAMMPS data 文件。
 
 ## 是哪种冰？ { #which-ice }
 
-[CHILL+](../analysis/chill-plus.md) 只考察氧原子：晶粒内部是立方冰，晶界处是其他结构。
+[CHILL+](../analysis/chill-plus.md) 只需要氧原子。它在晶粒内部找到立方冰，在晶界处找到其他结构。
 
 ```python
 from mdapy.identify import ChillPlus
@@ -103,7 +103,7 @@ write_png("images/molecular-polycrystal.png", np.hstack([structures, molecules])
 
 *左：盒子下半部分的氧原子，按 CHILL+ 识别出的结构着色。右：由完整分子组成的薄层，按晶粒着色，并画出拓扑中的键。*
 
-晶界处的氢键不遵循冰的成键规则，因此在计算任何依赖它们的量之前，应先用水的势函数弛豫该多晶。
+晶界处的氢键不遵循冰的成键规则。如果要计算任何依赖氢键的量，请先用水的势函数弛豫这个多晶。
 
 ## 另见 { #see-also }
 
@@ -113,4 +113,4 @@ write_png("images/molecular-polycrystal.png", np.hstack([structures, molecules])
 
 下一篇（分子动力学部分）：[铜团簇的熔化](cluster-melting.md)。
 
-<!-- translated from 8d1de23d86da -->
+<!-- translated from ad12332b1e0b -->

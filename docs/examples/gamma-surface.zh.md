@@ -1,10 +1,10 @@
 # γ 面
 
-[层错能](../properties/defect-energies.md)只考察一个滑移方向。γ 面（gamma surface，广义层错能面）则以图的形式给出面内每一个滑移矢量的能量：图中的谷显示位错如何分解，以及滑移沿哪些路径进行。本页用 Zhou 等人的 EAM 势，计算铜 {111} 面和钨 {110} 面的 γ 面。
+[层错能](../properties/defect-energies.md)沿一个滑移方向计算。γ 面（gamma surface，广义层错能面）则是面内每个滑移矢量的能量图。图中的谷显示位错怎样分解，以及滑移沿哪些路径进行。本页用 Zhou 等人的 EAM 势函数，计算铜在 {111} 面上和钨在 {110} 面上的 γ 面。
 
 ## 晶体 { #the-crystals }
 
-每个晶体的 z 轴垂直于该面，x 和 y 沿面内的两个方向，因此盒子沿 x 和 y 方向重复整张图。z 方向的自由表面使层错能够沿面法线膨胀：如果盒子在 z 方向是周期性的且高度保持固定，晶体会受到层错的挤压，能量随层数缓慢下降。
+在每个晶体中，z 垂直于滑移面，x 和 y 沿面内的两个方向，因此能量图沿 x 和 y 随盒子重复。晶体沿 z 有自由表面，因此可以在层错处膨胀。如果盒子沿 z 周期且高度不变，层错会挤压晶体的其余部分，能量随层数只缓慢收敛。
 
 ```python
 import numpy as np
@@ -26,7 +26,7 @@ tungsten = slab("bcc", 3.165, "W", [(1, -1, 0), (0, 0, 1), (1, 1, 0)])
 
 ## 能量图 { #the-map }
 
-[`gamma_surface`](../properties/defect-energies.md) 在盒子的一个周期内，将晶体的上半部分按每个滑移矢量移动；与 `stacking_fault_energy` 一样，只沿该面的法线方向弛豫原子；给出的是单位面积上相对于无滑移晶体高出的能量：
+[`gamma_surface`](../properties/defect-energies.md) 把晶体的上半部分移动一个盒子周期内的每个滑移矢量。与 `stacking_fault_energy` 一样，原子只沿该面的法线弛豫。结果是单位面积上高出无滑移晶体的能量：
 
 ```python
 from mdapy.properties.defects import gamma_surface
@@ -80,17 +80,19 @@ with plot.style():
 
 ![铜和钨的 γ 面](images/gamma-surface.png)
 
-*左：铜的 {111} 面。深谷是点阵矢量，深谷之间是位于 a/6 <11-2> 处内禀层错的浅极小值，因此位错分解为两个不全位错。右：钨的 {110} 面。沿 Burgers 矢量 a/2 <111>，能量升高到位于其中点的唯一极大值，途中没有极小值：没有稳定层错，位错也不分解。*
+*铜在 {111} 面上（左）和钨在 {110} 面上（右）的 γ 面。白点标出内禀层错，虚线是 Burgers 矢量 a/2 <111>。*
 
-移动一个点阵矢量后晶体回到与自身重合的状态，因此该处能量为零；能量图具有该面的对称性：{111} 面上层错的两个位置能量相同，并且每张图都与自身的镜像相同。
+在铜中，能量在点阵矢量处为零。它们之间是内禀层错的浅极小值，位于 a/6 <11-2>。因此位错可以分解为两个不全位错。在钨中，沿 Burgers 矢量 a/2 <111>，能量升到位于中点的唯一极大值，途中没有极小值。没有稳定的层错，位错也不分解。
+
+移动一个点阵矢量后，晶体与自身重合，因此那里的能量为零。能量图还具有该面的对称性：在 {111} 面上，晶胞中层错的两个位置能量相同，而且每张图都与自身的镜像相同。
 
 ## 另见 { #see-also }
 
-- [Peierls–Nabarro 模型](../properties/peierls-nabarro.md)，由这类能量图得到位错芯。
+- [Peierls–Nabarro 模型](../properties/peierls-nabarro.md)，由这些能量图计算位错芯。
 - [缺陷能量](../properties/defect-energies.md)和[点缺陷、层错与表面](../structures/build/defects.md)。
 - [EAM](../simulation/potentials/eam.md) 和[能量最小化](../simulation/minimize.md)。
 - [绘图](../analysis/visualization/plots.md)。
 
 下一篇：[铁中螺位错的 Peierls 应力](peierls-stress.md)。
 
-<!-- translated from 55a4f8a8d834 -->
+<!-- translated from 43049a69320f -->

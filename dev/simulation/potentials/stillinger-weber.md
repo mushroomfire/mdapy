@@ -83,8 +83,9 @@ both zero beyond a σ.
 
 The pair i–j takes ε, σ, a, A, B, p, q and tol of the entry i j j; the angle
 j–i–k, λ and cos θ0 of the entry i j k, and γ, σ and a of i j j and i k k for
-its two arms. A tol above zero ends each pair where its energy falls below
-tol, as LAMMPS does, at most 0.01. The energy and the virial of a pair are
+its two arms. A tol above zero, taken as at most 0.01, ends each
+pair, as LAMMPS does, where the factor exp(σ/(r − aσ)) that takes its energy to zero falls
+below tol, or with γ < 1 the factor exp(γσ/(r − aσ)) of the angles. The energy and the virial of a pair are
 shared equally between its two atoms, and those of an angle among its three
 atoms. For the heat flux of the [Green–Kubo](../../properties/green-kubo.md) and
 [HNEMD](../../properties/hnemd.md) conductivities, which these shares would get wrong,
@@ -105,8 +106,8 @@ LAMMPS are not part of `StillingerWeber`.
 
 ## Errors
 
-`StillingerWeber` raises `InvalidParameter` for a file that cannot be read,
-is in other units than metal, or whose values are not entries of 14; an entry
+`StillingerWeber` raises `InvalidParameter` for a file that cannot be read
+(for a missing one the error is a `FileNotFoundError` too), is in other units than metal, or whose values are not entries of 14; an entry
 with a word for a number, numbers that are not finite or negative parameters
 but cos θ0; two entries of one triplet; a missing triplet of the elements
 used; elements that are not in the file, named twice, or labels that are not

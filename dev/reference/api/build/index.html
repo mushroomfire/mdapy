@@ -5582,7 +5582,7 @@ z, each the mirror image of the next across the plane between them.</p>
               <div class="doc-md-description">
                 <p>A periodic crystal whose third box vector is along z and whose atoms
 lie on equally spaced planes normal to z, such as fcc with z along
-[111].</p>
+[111]; without a topology.</p>
               </div>
             </td>
             <td>
@@ -5625,7 +5625,35 @@ lie on equally spaced planes normal to z, such as fcc with z along
             <td>
               <div class="doc-md-description">
                 <p>Two lamellae, 2 layers planes along z, with the box of cell in x and
-y; repeated along z, the twin boundaries are equally spaced.</p>
+y; repeated along z, the twin boundaries are equally spaced. The atoms
+keep their columns, such as masses, types and charges, but not
+velocities, ids, molecules, image flags or what a calculator gave.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a cell that is not periodic, whose third vector is not along z or
+first two not in the xy plane, whose atoms are not on equally spaced
+planes, or that has a topology, and for layers that is not a whole
+number of at least 2.</p>
               </div>
             </td>
           </tr>
@@ -6827,7 +6855,8 @@ first atom. <code>energy</code> and <code>virial</code> are left out of the info
                 <p>If the box is not periodic in every direction, <code>max_search</code> is not
 a positive integer, <code>tolerance</code> is not positive, or no combination
 lies along an axis, as for a crystal turned at an angle with no
-lattice vector along it.</p>
+lattice vector along it; or if, with <code>minimal</code>, bonds or other terms
+of the topology join atoms of different primitive cells.</p>
               </div>
             </td>
           </tr>

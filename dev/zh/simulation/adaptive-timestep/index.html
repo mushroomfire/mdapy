@@ -2396,8 +2396,8 @@
 <li>在 LAMMPS 中它是带 <code>units box</code> 的 <code>fix dt/reset</code>：运行与 MDAPY 逐步一致，但当 Langevin 恒温器或热浴起作用时例外，因为其摩擦和随机力计入 LAMMPS 的力中。在 <a href="../gpu/">GPU</a> 上时间步长与 CPU 上相同。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>当 <code>max_distance</code>、<code>min_timestep</code> 或 <code>max_timestep</code> 不为正、<code>min_timestep</code> 不小于 <code>max_timestep</code>，或 <code>every</code> 不是正整数时，<code>AdaptiveTimestep</code> 抛出 <code>InvalidParameter</code>。一次运行中有两个 <code>AdaptiveTimestep</code>，以及与 <a href="../deformation/"><code>Deform</code></a> 或 <code>Move</code> 移动原子并用时，<code>run</code> 和 <code>iterate</code> 抛出该异常。</p>
-<!-- translated from 17d7d3bd7d06 -->
+<p>当 <code>max_distance</code>、<code>min_timestep</code> 或 <code>max_timestep</code> 不为正、<code>min_timestep</code> 不小于 <code>max_timestep</code>，或 <code>every</code> 不是正整数时，<code>AdaptiveTimestep</code> 抛出 <code>InvalidParameter</code>。没有给出 <code>max_timestep</code> 而 <code>min_timestep</code> 不小于动力学的时间步长、一次运行中有两个 <code>AdaptiveTimestep</code>，以及与 <a href="../deformation/"><code>Deform</code></a> 或 <code>Move</code> 移动原子并用时，<code>run</code> 和 <code>iterate</code> 抛出该异常。</p>
+<!-- translated from 0fabc7348d41 -->
 
 
 

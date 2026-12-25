@@ -2561,7 +2561,8 @@ the bonds times the y components of their forces.</p>
 <p><code>ADP</code> raises <code>FileFormatError</code> for a file without the number of elements and
 their names, the line of the tables (Nrho drho Nr dr cutoff, with Nrho and
 Nr at least 5 and the rest positive), or the atomic number and mass of an
-element, and <code>InvalidParameter</code> for a file that cannot be read, names that
+element, and <code>InvalidParameter</code> for a file that cannot be read
+(for a missing one the error is a <code>FileNotFoundError</code> too), names that
 are not elements, and atoms of an element it has no tables for.</p>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>

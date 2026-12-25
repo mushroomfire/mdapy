@@ -2551,7 +2551,7 @@
 </table>
 <p>环按其第一个原子、其次按大小、再按原子排序。<code>polygons(system)</code> 返回环的 <code>TriangleMesh</code>（围绕每个环中心的扇形三角形），以及每个三角形所属的环，用于 <code>render(mesh=..., mesh_color=...)</code>。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>大小不是满足 3 ≤ <code>min_size</code> ≤ <code>max_size</code> ≤ 36 的整数，或同时给出 <code>cutoff</code> 和 <code>cutoffs</code> 时，<code>RingStatistics</code> 抛出 <code>InvalidParameter</code>；不给截断半径而体系拓扑中没有化学键，或给 <code>cutoffs</code> 而体系没有元素列时，<code>compute</code> 抛出 <code>MissingProperty</code>。</p>
+<p>大小不是满足 3 ≤ <code>min_size</code> ≤ <code>max_size</code> ≤ 36 的整数，同时给出 <code>cutoff</code> 和 <code>cutoffs</code>，或 <code>cutoffs</code> 为空时，<code>RingStatistics</code> 抛出 <code>InvalidParameter</code>；不给截断半径而体系拓扑中没有化学键，或给 <code>cutoffs</code> 而体系没有元素列时，<code>compute</code> 抛出 <code>MissingProperty</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>环是经过互不相同原子的化学键闭合路径，原子以其周期镜像区分，因此无论盒子多小，绕过周期盒子一圈的路径都不是环。当环上任意两个原子之间在整个网络中最短路径的键数等于沿环较短的键数时，n 原子环是最短路径环：</p>
 <div class="arithmatex">\[
@@ -2568,7 +2568,7 @@ d(i, j) = \min(|k_i - k_j|,\; n - |k_i - k_j|)
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#franzblau1991">Franzblau (1991)</a>。</p>
 </div>
-<!-- translated from 3b72a7f28c1e -->
+<!-- translated from 53a02a016018 -->
 
 
 

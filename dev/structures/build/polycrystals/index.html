@@ -2534,7 +2534,8 @@ boundary forms there too.</p>
 <p><code>twin_lamellae</code> returns two lamellae, 2 × <code>layers</code> planes, in the box of
 <code>cell</code> along x and y; every lamella is the mirror image of the next across
 the plane between them, which is a coherent twin boundary of fcc, and the
-box repeats them along z.</p>
+box repeats them along z. The atoms keep their columns, such as masses, types and
+charges, but not velocities, ids, molecules, image flags or what a calculator gave.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>build_polycrystal</code> raises <code>InvalidParameter</code> for a unit or box that is not
 periodic, a number of grains below one, seeds not of shape (G, 3),
@@ -2544,7 +2545,8 @@ axes, a box that is not orthogonal when columnar, a negative minimum
 distance, a unit with a topology and no <code>molecule</code> column, or terms of a topology across
 molecules. <code>twin_lamellae</code> raises it for a cell that is not periodic, whose
 third vector is not along z or first two not in the xy plane, whose atoms
-are not on equally spaced planes, or for fewer than two layers.</p>
+are not on equally spaced planes, or that has a topology, and for <code>layers</code> that is not a
+whole number of at least two.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../grain-boundaries/">Grain boundaries</a>, one boundary at a time.</li>

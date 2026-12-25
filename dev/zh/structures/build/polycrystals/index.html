@@ -2499,9 +2499,9 @@
 <p><code>twin_lamellae(cell, layers)</code> 接受第三个盒子矢量沿 z、原子位于垂直于 z 的等间距面上的周期晶体（例如 z 沿 [111] 的 fcc），以及每个片层的面数，至少为 2。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>build_polycrystal</code> 返回带 <code>grain</code> 列（编号与种子点一致）、卷回盒内的原子，以及 <code>info["seeds"]</code> 中 (G, 3) 的种子点位置，<a href="../graphene/"><code>add_graphene</code></a> 据此找到晶界。<code>unit</code> 的第一个原子位于每个晶粒的种子点上。与自身周期镜像相接的晶粒，遇到的是平移了一个盒子矢量的副本，它一般不是旋转后晶体的晶格矢量，因此那里也形成晶界。</p>
-<p><code>twin_lamellae</code> 返回两个片层，共 2 × <code>layers</code> 个面，x 和 y 方向同 <code>cell</code> 的盒子；相邻片层关于它们之间的面互为镜像，该面是 fcc 的共格孪晶界，盒子沿 z 周期重复它们。</p>
+<p><code>twin_lamellae</code> 返回两个片层，共 2 × <code>layers</code> 个面，x 和 y 方向同 <code>cell</code> 的盒子；相邻片层关于它们之间的面互为镜像，该面是 fcc 的共格孪晶界，盒子沿 z 周期重复它们。原子保留其各列，如质量、类型和电荷，但不保留速度、id、分子编号、镜像标志和计算器给出的结果。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>下列情况下 <code>build_polycrystal</code> 抛出 <code>InvalidParameter</code>：结构单元或盒子不是周期的；晶粒数少于一；种子点形状不是 (G, 3)；取向形状不对或不是旋转；柱状多晶的旋转不是绕其轴；盒子沿两个轴都不长于结构单元；柱状时盒子非正交；最小距离为负；结构单元有拓扑而无 <code>molecule</code> 列，或拓扑项跨分子。<code>twin_lamellae</code> 在晶胞非周期、第三个矢量不沿 z 或前两个不在 xy 平面内、原子不位于等间距面上，或层数少于二时抛出。</p>
+<p>下列情况下 <code>build_polycrystal</code> 抛出 <code>InvalidParameter</code>：结构单元或盒子不是周期的；晶粒数少于一；种子点形状不是 (G, 3)；取向形状不对或不是旋转；柱状多晶的旋转不是绕其轴；盒子沿两个轴都不长于结构单元；柱状时盒子非正交；最小距离为负；结构单元有拓扑而无 <code>molecule</code> 列，或拓扑项跨分子。<code>twin_lamellae</code> 在晶胞非周期、第三个矢量不沿 z 或前两个不在 xy 平面内、原子不位于等间距面上、晶胞带有拓扑，或 <code>layers</code> 不是至少为二的整数时抛出。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../grain-boundaries/">晶界</a>，一次一个晶界。</li>
@@ -2513,7 +2513,7 @@
 <p>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html"><code>--polycrystal</code></a>。</p>
 </li>
 </ul>
-<!-- translated from c0d64607d670 -->
+<!-- translated from b7da1480685d -->
 
 
 

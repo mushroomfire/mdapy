@@ -2547,12 +2547,12 @@ E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} \phi(r_{ij})
 </table>
 <p>每对原子的能量及其维里由两个原子平分。其力不沿键方向，因此原子维里不对称；与 LAMMPS 一致，其 xy 分量是各键的 x 分量乘以其力的 y 分量之和。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>当文件缺少元素数目及名称、表信息行（Nrho drho Nr dr cutoff，其中 Nrho 和 Nr 至少为 5、其余为正），或某元素的原子序数和质量时，<code>ADP</code> 抛出 <code>FileFormatError</code>；当文件无法读取、名称不是元素，或原子的元素没有对应的表时，抛出 <code>InvalidParameter</code>。</p>
+<p>当文件缺少元素数目及名称、表信息行（Nrho drho Nr dr cutoff，其中 Nrho 和 Nr 至少为 5、其余为正），或某元素的原子序数和质量时，<code>ADP</code> 抛出 <code>FileFormatError</code>；当文件无法读取（文件不存在时该异常同时也是 <code>FileNotFoundError</code>）、名称不是元素，或原子的元素没有对应的表时，抛出 <code>InvalidParameter</code>。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#mishin2005">Mishin, Mehl and Papaconstantopoulos (2005)</a>，以及所用势函数的论文。</p>
 </div>
-<!-- translated from c276150ad16d -->
+<!-- translated from ab1a642f5333 -->
 
 
 

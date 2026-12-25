@@ -74,7 +74,7 @@ An `AtomicDisplacementResult`:
 ## Errors
 
 `compute` raises `InvalidParameter` for an atom whose id is not in the
-reference, and, without ids, for systems of different numbers of atoms.
+reference, for ids that repeat in either, and, without ids, for systems of different numbers of atoms.
 
 ## Definition
 

@@ -2519,7 +2519,7 @@
 </tbody>
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正或元素未知时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>。</p>
+<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正、元素未知或 <code>cutoffs</code> 为空时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>原子的近邻是距离小于其元素对截断半径的其他原子和周期镜像。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -2527,7 +2527,7 @@
 <li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/coordination_analysis.html">Coordination analysis</a>。</li>
 <li>LAMMPS <a href="https://docs.lammps.org/compute_coord_atom.html"><code>compute coord/atom</code></a>。</li>
 </ul>
-<!-- translated from b97d1dd1ef4f -->
+<!-- translated from c5f229e7a131 -->
 
 
 

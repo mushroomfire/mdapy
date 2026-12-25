@@ -2492,7 +2492,7 @@
 </code></pre></div>
 <p>同样的调用可在三处运行。在 CPU 上，MDAPY 适合几个到几十万个原子的体系，更大的体系由 <code>mpirun</code> 启动的<a href="../processes/">多个进程</a>分担。势函数在 NVIDIA 或 AMD GPU 上时，整个运行都留在显卡上，可处理数百万原子：见<a href="../gpu/">在 GPU 上</a>。使用 <a href="../potentials/lammps/">LAMMPS 计算器</a>时<a href="../in-lammps/">在 LAMMPS 中</a>运行，以使用 MDAPY 之外的势函数和 fix。<a href="../controls/">控制项</a>在三种方式下都能固定、移动、推动、加热、变形、压入和冲击原子。</p>
 <h2 id="atoms-held-still">固定不动的原子<a class="headerlink" href="#atoms-held-still" title="Permanent link">&para;</a></h2>
-<p><code>movable</code> 列（(N, 3) bool，同 VASP 的选择性动力学）使原子沿值为 False 的方向保持不动，仅限 MDAPY 动力学（使用 LAMMPS 计算器时需 <code>engine="mdapy"</code>）；此时温度只计原子能运动的方向。</p>
+<p><code>movable</code> 列（(N, 3) bool，同 VASP 的选择性动力学）使原子沿值为 False 的方向保持不动，仅限 MDAPY 动力学（使用 LAMMPS 计算器时需 <code>engine="mdapy"</code>）；此时温度只计原子能运动的方向。恒压器使它们随盒子移动，相对盒子的位置不变。</p>
 <h2 id="open-boundaries">开放边界<a class="headerlink" href="#open-boundaries" title="Permanent link">&para;</a></h2>
 <p>沿非周期的盒子矢量，原子可以离开盒子，例如膨胀的自由表面或蒸发的团簇；动力学会保留它们。运行在 <code>system</code> 和帧中给出的盒子会增大以容纳它们，但永远不小于 <code>system</code> 的盒子，并留有矢量长度 1e-4 的余量，与 LAMMPS 的 <code>m</code> 边界增大方式相同；<code>thermo</code> 的 <code>volume</code> 和 <code>pressure</code> 是该盒子的值。若要让分箱位置固定、不随盒子改变，请使用 <a href="../../analysis/spatial-binning/#fixed-bins"><code>SpatialBinning</code></a> 的 <code>bounds</code>。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
@@ -2996,7 +2996,7 @@
 <p class="admonition-title">请引用</p>
 <p>使用 MDAPY 自己的动力学时：恒温器和恒压器引用 <a href="../../reference/references/#martyna1994">Martyna et al. (1994)</a>、<a href="../../reference/references/#shinoda2004">Shinoda et al. (2004)</a> 和 <a href="../../reference/references/#tuckerman2006">Tuckerman et al. (2006)</a>；Langevin 动力学引用 <a href="../../reference/references/#bussi2007">Bussi and Parrinello (2007)</a>。</p>
 </div>
-<!-- translated from ec082d6066aa -->
+<!-- translated from 5f8e7869fc41 -->
 
 
 

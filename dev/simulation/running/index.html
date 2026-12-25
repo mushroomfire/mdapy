@@ -2515,7 +2515,7 @@ deform, indent and shock the atoms in all three.</p>
 <p>A <code>movable</code> column, (N, 3) bool as VASP's selective dynamics, keeps atoms
 still along the directions where it is False, in MDAPY's dynamics only (with a LAMMPS
 calculator, <code>engine="mdapy"</code>); the temperature then counts the directions in which the
-atoms move.</p>
+atoms move. A barostat moves them with the box, at the same place relative to it.</p>
 <h2 id="open-boundaries">Open boundaries<a class="headerlink" href="#open-boundaries" title="Permanent link">&para;</a></h2>
 <p>Along a box vector that is not periodic, atoms may leave the box, as a free surface
 that expands or a cluster that evaporates; the dynamics keeps them. The box that a run

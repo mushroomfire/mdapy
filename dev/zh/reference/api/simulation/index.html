@@ -5505,8 +5505,8 @@ is negative.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of energies and forces computed, of the middle and the far
-image of the dimer.</p>
+                <p>Number of energies and forces computed: of the middle and the far
+image of the dimer, and at the saddle point of both images.</p>
               </div>
             </td>
           </tr>
@@ -8558,10 +8558,10 @@ kept at a temperature, the box deformed at constant rates, the
 time step set by the fastest atom, atoms of different elements
 that trade places by Monte Carlo. Held and
 moved atoms take no part in the thermostat, and the temperature
-counts the directions that move freely; held or moved atoms not
-with a barostat or a deformation, baths not with the thermostat
-of "nvt" or "npt", a TwoTemperature with "nve" only. Default
-none.</p>
+counts the directions that move freely; moved atoms not with a
+barostat, nor held ones in LAMMPS, neither with a deformation,
+baths not with the thermostat of "nvt" or "npt", a TwoTemperature
+with "nve" only. Default none.</p>
               </div>
             </td>
             <td>
@@ -9008,10 +9008,10 @@ kept at a temperature, the box deformed at constant rates, the
 time step set by the fastest atom, atoms of different elements
 that trade places by Monte Carlo. Held and
 moved atoms take no part in the thermostat, and the temperature
-counts the directions that move freely; held or moved atoms not
-with a barostat or a deformation, baths not with the thermostat
-of "nvt" or "npt", a TwoTemperature with "nve" only. Default
-none.</p>
+counts the directions that move freely; moved atoms not with a
+barostat, nor held ones in LAMMPS, neither with a deformation,
+baths not with the thermostat of "nvt" or "npt", a TwoTemperature
+with "nve" only. Default none.</p>
               </div>
             </td>
             <td>
@@ -11812,7 +11812,8 @@ atoms start fast and slow down.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The smallest time step in ps, positive. Default None, no bound.</p>
+                <p>The smallest time step in ps, positive, less than the largest.
+Default None, no bound.</p>
               </div>
             </td>
             <td>

@@ -2589,12 +2589,12 @@
 <li>在 <a href="../lammps/">LAMMPS</a> 中它就是 <code>pair_style hybrid/overlay</code>，可由 <code>LAMMPS</code> 计算器给出；<code>EAM</code> 与 <code>ZBL</code> 的 <code>Overlay</code> 的能量、力和维里与 <code>hybrid/overlay eam/alloy zbl</code> 逐原子一致，级联模拟也逐步一致。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>当计算器少于两个、给出的对象不是计算器、计算器在不同设备上，以及在 GPU 上某个计算器在该设备上没有势函数或元素顺序不同时，<code>Overlay</code> 抛出 <code>InvalidParameter</code>。当要求某个计算器不计算的性质时，<code>compute</code> 抛出该异常。</p>
+<p>当计算器少于两个、给出的对象不是计算器、计算器在不同设备上，以及在 GPU 上某个计算器在该设备上没有势函数或元素顺序不同时，<code>Overlay</code> 抛出 <code>InvalidParameter</code>。当要求某个计算器不计算的性质，或原子的元素是某个计算器没有的时，<code>compute</code> 抛出该异常。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>LAMMPS 的 <a href="https://docs.lammps.org/pair_hybrid.html"><code>pair_style hybrid/overlay</code></a></li>
 </ul>
-<!-- translated from ff48e8f31b16 -->
+<!-- translated from 2319c3abd06c -->
 
 
 

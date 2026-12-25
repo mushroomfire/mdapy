@@ -2546,12 +2546,12 @@ b_{ij} = \left( 1 + \beta^n \zeta_{ij}^n \right)^{-1/2n},
 <p><strong>条目不一致时。</strong> 原子对 i–j 的排斥出现在条目 i j j 和 j i i 中。LAMMPS 按原子编号取其中一个，因此当两者不同时其结果依赖于编号，例如 LAMMPS 的 <code>SiC_1989.tersoff</code> 和 <code>SiC_1994.tersoff</code> 可相差达 1e-3 eV/Å。MDAPY 不论编号都取两者的平均值；当两者一致时（多数文件如此），结果与 LAMMPS 相同。</p>
 <p>文件中数值更多的 <code>tersoff/mod</code>、<code>tersoff/mod/c</code> 和 <code>tersoff/zbl</code> 形式，以及 LAMMPS 的 <code>shift</code> 关键字不在 <code>Tersoff</code> 中。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>在以下情况下 <code>Tersoff</code> 抛出 <code>InvalidParameter</code>：文件无法读取、单位不是 metal，或数值不是 17 个一组的条目；条目中应为数字处是单词、数值非有限、m 不是 1 或 3、参数为负或 D 大于 R；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。</p>
+<p>在以下情况下 <code>Tersoff</code> 抛出 <code>InvalidParameter</code>：文件无法读取（文件不存在时该异常同时也是 <code>FileNotFoundError</code>）、单位不是 metal，或数值不是 17 个一组的条目；条目中应为数字处是单词、数值非有限、m 不是 1 或 3、参数为负或 D 大于 R；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#tersoff1988">Tersoff (1988)</a> 和 <a href="../../../reference/references/#tersoff1989">Tersoff (1989)</a>，以及参数来源的论文。</p>
 </div>
-<!-- translated from 3c773428f6e5 -->
+<!-- translated from e678fcf9e59e -->
 
 
 

@@ -2561,7 +2561,7 @@ once, never stored. Partial counts and <code>cutoffs</code> need an <code>elemen
 </table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>The constructor raises <code>InvalidParameter</code> without exactly one of <code>cutoff</code>
-and <code>cutoffs</code>, for a cutoff that is not positive, an unknown element or
+and <code>cutoffs</code>, for a cutoff that is not positive, an unknown element, empty <code>cutoffs</code> or
 fewer than one bin; <code>compute</code> raises it for a neighbor list that does not
 fit, and <code>MissingProperty</code> for <code>cutoffs</code> without an <code>element</code> column;
 <code>triplet</code> raises <code>InvalidParameter</code> for a triplet without counts.</p>

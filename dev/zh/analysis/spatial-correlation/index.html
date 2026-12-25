@@ -2595,10 +2595,11 @@
 </tbody>
 </table>
 <p>它们是 OVITO 的表 <code>correlation-real-space</code>、<code>correlation-real-space-rdf</code>、<code>correlation-reciprocal-space</code>、<code>correlation-neighbor</code> 和 <code>correlation-neighbor-rdf</code>，以及它的属性 <code>mean1</code>、<code>mean2</code>、<code>variance1</code>、<code>variance2</code> 和 <code>covariance</code>，即均值、均方值和乘积均值。OVITO 的绘图提供三种归一化，每种都是如上的一行 NumPy：除以径向分布函数 <code>correlation / rdf</code>；按协方差 <code>(correlation - means.prod()) / (mean_product - means.prod())</code>；以及差值关联 <code>(mean_squares.sum() / 2) - correlation</code>。值为 NaN 的原子不计入网格，并使均值为 NaN。</p>
+<p>无论给出原子的哪个周期镜像，这些函数都相同。在 OVITO 中，盒外的原子可能计入与其盒内镜像不同的单元，因此比较两者之前请先把原子折回盒内（<a href="../../structures/build/transform/"><code>mdapy.transform.wrap</code></a>）。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>网格间距或截断半径不为正、分箱数不是正整数时，<code>SpatialCorrelation</code> 抛出 <code>InvalidParameter</code>；性质不是每个原子一个数、体系没有原子，或网格间距大于盒子相对面之间最短距离的四分之一时，<code>compute</code> 抛出该异常。</p>
+<p>网格间距或截断半径不为正、分箱数不是正整数时，<code>SpatialCorrelation</code> 抛出 <code>InvalidParameter</code>；性质不是每个原子一个数、体系没有原子，或网格间距大于盒子相对面之间最短距离的一半时，<code>compute</code> 抛出该异常。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>每个性质在沿盒子矢量的 <span class="arithmatex">\(n_a \times n_b \times n_c\)</span> 个网格单元中对原子求和，<span class="arithmatex">\(n_a\)</span> 为 <span class="arithmatex">\(\mathbf a\)</span> 的长度除以网格间距后向下取整；原子落在其分数坐标乘以 <span class="arithmatex">\(n\)</span> 后向零取整给出的单元中。记 <span class="arithmatex">\(\hat P_1\)</span>、<span class="arithmatex">\(\hat P_2\)</span> 和 <span class="arithmatex">\(\hat\rho\)</span> 为两个性质网格及原子数网格的离散傅里叶变换，则</p>
+<p>每个性质在沿盒子矢量的 <span class="arithmatex">\(n_a \times n_b \times n_c\)</span> 个网格单元中对原子求和，<span class="arithmatex">\(n_a\)</span> 为 <span class="arithmatex">\(\mathbf a\)</span> 的长度除以网格间距后向下取整；原子落在其分数坐标乘以 <span class="arithmatex">\(n\)</span> 后向下取整给出的单元中。记 <span class="arithmatex">\(\hat P_1\)</span>、<span class="arithmatex">\(\hat P_2\)</span> 和 <span class="arithmatex">\(\hat\rho\)</span> 为两个性质网格及原子数网格的离散傅里叶变换，则</p>
 <div class="arithmatex">\[
 C(\mathbf q) = \frac{V}{N^2}\,\operatorname{Re}\,\hat P_1(\mathbf q)\,\hat P_2^*(\mathbf q),
 \qquad
@@ -2610,7 +2611,7 @@ C(\mathbf r) = \frac{1}{N^2}\sum_{\mathbf q} \hat P_1(\mathbf q)\,\hat P_2^*(\ma
 <li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/correlation_function.html">Spatial correlation function</a>。</li>
 <li><a href="../rdf/">径向分布函数</a>和<a href="../structure-factor/">结构因子</a>。</li>
 </ul>
-<!-- translated from a11367d96891 -->
+<!-- translated from 672031d7d9e1 -->
 
 
 

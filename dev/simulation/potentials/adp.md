@@ -93,7 +93,8 @@ the bonds times the y components of their forces.
 `ADP` raises `FileFormatError` for a file without the number of elements and
 their names, the line of the tables (Nrho drho Nr dr cutoff, with Nrho and
 Nr at least 5 and the rest positive), or the atomic number and mass of an
-element, and `InvalidParameter` for a file that cannot be read, names that
+element, and `InvalidParameter` for a file that cannot be read
+(for a missing one the error is a `FileNotFoundError` too), names that
 are not elements, and atoms of an element it has no tables for.
 
 !!! quote "Please cite"

@@ -2418,9 +2418,10 @@ given to <code>run</code> or <code>iterate</code> by <code>controls</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>AdaptiveTimestep</code> raises <code>InvalidParameter</code> for a <code>max_distance</code>, <code>min_timestep</code> or
 <code>max_timestep</code> that is not positive, a <code>min_timestep</code> not less than <code>max_timestep</code>, and
-an <code>every</code> that is not a positive integer. <code>run</code> and <code>iterate</code> raise it for two
-<code>AdaptiveTimestep</code> in one run, and one with a <a href="../deformation/"><code>Deform</code></a> or with
-atoms that <code>Move</code> moves.</p>
+an <code>every</code> that is not a positive integer. <code>run</code> and <code>iterate</code> raise it for a
+<code>min_timestep</code> not less than the time step of the dynamics where no <code>max_timestep</code> is
+given, two <code>AdaptiveTimestep</code> in one run, and one with a <a href="../deformation/"><code>Deform</code></a> or
+with atoms that <code>Move</code> moves.</p>
 
 
 

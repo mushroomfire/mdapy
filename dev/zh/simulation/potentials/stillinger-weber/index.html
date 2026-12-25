@@ -2547,16 +2547,16 @@ e^{\gamma \sigma / (r_{ij} - a \sigma)} e^{\gamma \sigma / (r_{ik} - a \sigma)}
 </tr>
 </tbody>
 </table>
-<p>原子对 i–j 的 ε、σ、a、A、B、p、q 和 tol 取自条目 i j j；键角 j–i–k 的 λ 和 cos θ0 取自条目 i j k，其两条臂的 γ、σ 和 a 分别取自 i j j 和 i k k。大于零的 tol 使每对原子在能量降到 tol 以下处截止（与 LAMMPS 相同），tol 至多为 0.01。原子对的能量和维里由两个原子平分，键角的能量和维里由三个原子分担。对 <a href="../../../properties/green-kubo/">Green–Kubo</a> 和 <a href="../../../properties/hnemd/">HNEMD</a> 热导率的热流，这种分配会给出错误结果，因此每个键角的能量整个归于其中心原子，每个原子的维里取其他原子能量对其位置的导数所给出的维里（<a href="../../../reference/references/#fan2015">Fan et al. (2015)</a>）；两者之和相同。</p>
+<p>原子对 i–j 的 ε、σ、a、A、B、p、q 和 tol 取自条目 i j j；键角 j–i–k 的 λ 和 cos θ0 取自条目 i j k，其两条臂的 γ、σ 和 a 分别取自 i j j 和 i k k。大于零的 tol（至多取 0.01）使每对原子在因子 exp(σ/(r − aσ)) 降到 tol 以下处截止，正是这个因子使能量趋于零；γ &lt; 1 时用键角的因子 exp(γσ/(r − aσ))。这与 LAMMPS 相同。原子对的能量和维里由两个原子平分，键角的能量和维里由三个原子分担。对 <a href="../../../properties/green-kubo/">Green–Kubo</a> 和 <a href="../../../properties/hnemd/">HNEMD</a> 热导率的热流，这种分配会给出错误结果，因此每个键角的能量整个归于其中心原子，每个原子的维里取其他原子能量对其位置的导数所给出的维里（<a href="../../../reference/references/#fan2015">Fan et al. (2015)</a>）；两者之和相同。</p>
 <p><strong>条目不一致时。</strong> 键角 j–i–k 出现在条目 i j k 和 i k j 中，原子对 i–j 出现在 i j j 和 j i i 中。LAMMPS 按近邻顺序或原子编号取其中一个，因此当条目不同时其结果依赖于这些顺序，例如 LAMMPS 的 <code>CdTeZnSeHgS0.sw</code> 可相差 1e-8。MDAPY 取两者的平均值；当两者一致时，结果与 LAMMPS 相同。</p>
 <p>LAMMPS 的 <code>threebody off</code> 关键字以及 <code>sw/mod</code> 和 <code>sw/angle/table</code> 形式不在 <code>StillingerWeber</code> 中。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>在以下情况下 <code>StillingerWeber</code> 抛出 <code>InvalidParameter</code>：文件无法读取、单位不是 metal，或数值不是 14 个一组的条目；条目中应为数字处是单词、数值非有限，或除 cos θ0 外的参数为负；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。</p>
+<p>在以下情况下 <code>StillingerWeber</code> 抛出 <code>InvalidParameter</code>：文件无法读取（文件不存在时该异常同时也是 <code>FileNotFoundError</code>）、单位不是 metal，或数值不是 14 个一组的条目；条目中应为数字处是单词、数值非有限，或除 cos θ0 外的参数为负；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#stillinger1985">Stillinger and Weber (1985)</a>，以及参数来源的论文。</p>
 </div>
-<!-- translated from f97095eb1e3e -->
+<!-- translated from c166b95edb83 -->
 
 
 

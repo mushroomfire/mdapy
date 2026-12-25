@@ -2536,7 +2536,7 @@ G(T_e) = \frac{\pi \hbar k_B \, \lambda\langle\omega^2\rangle}{g(\varepsilon_F)}
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
-<td><code>hot_electrons</code>：<code>dft</code> 不是 <code>DFT</code>，或带 <code>electron_temperature</code>；未知的 <code>method</code>；温度不为正，或 <code>"self-consistent"</code> 时低于 1000 K；<code>coupling_moment</code> 不为正；<code>coupling_moment</code> 配合 <code>smearing="fixed"</code>，或费米能级处态密度为零</td>
+<td><code>hot_electrons</code>：<code>dft</code> 不是 <code>DFT</code>，或带 <code>electron_temperature</code> 或 <code>total_magnetization</code>（后者使两种自旋各有自己的费米能级）；未知的 <code>method</code>；温度不为正，或 <code>"self-consistent"</code> 时低于 1000 K；<code>coupling_moment</code> 不为正；<code>coupling_moment</code> 配合 <code>smearing="fixed"</code>，或费米能级处态密度为零</td>
 </tr>
 <tr>
 <td><code>InvalidParameter</code></td>
@@ -2545,7 +2545,7 @@ G(T_e) = \frac{\pi \hbar k_B \, \lambda\langle\omega^2\rangle}{g(\varepsilon_F)}
 </tbody>
 </table>
 <p><code>DFT</code> 在以下情况给出警告：高于 5 eV、给定的 <code>bands</code> 使最高能带的占据超过它自己会取的限值、能带之上的电子没有计入，以及能带高于 <code>encut</code> 的一半；<code>hot_electrons</code> 对 k<sub>B</sub>T 低于 0.2 eV 时只有一个 k 点的自洽场给出警告，因为其能级太少，不能当作态密度。</p>
-<!-- translated from a6c7842f98a2 -->
+<!-- translated from 39d6a21a6654 -->
 
 
 

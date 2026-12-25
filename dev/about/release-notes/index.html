@@ -3570,6 +3570,36 @@
   other side, which cut the crystal; they now stay. Along a periodic one an atom a rounding
   error below the boundary went to the other surface, and now stays in its plane; an <code>image</code>
   column goes with the atoms.</li>
+<li>Fixed: <strong>results that change: <code>SpatialCorrelation</code> of atoms outside the box.</strong> An atom less
+  than one cell of the grid below the lower face of the box counted in the first cell. It now
+  counts in the last cell along a periodic direction, so that the functions are the same for
+  every image of the atoms, and is left out along an open one. Atoms inside the box give the
+  results they gave, except that an atom on the edge of two cells is now always in the upper.</li>
+<li>Fixed: <code>SpatialBinning</code> left out an atom a rounding error below the lower face of a periodic
+  box. It now counts in the first bin.</li>
+<li>Fixed: <code>ElectronicStructure.thermal</code>, and <code>hot_electrons</code> with <code>method="fixed-dos"</code>, took one
+  Fermi level for both spins of a <code>DFT</code> with <code>total_magnetization</code>, which has one for each, and
+  gave wrong results. They now raise <code>InvalidParameter</code>. <code>hot_electrons</code> with
+  <code>"self-consistent"</code> refused it already, and now does so before the first field.</li>
+<li>New: <code>Hold</code> works with a barostat in MDAPY's own dynamics, as a <code>movable</code> column already did:
+  the atoms held keep their places relative to the box. In LAMMPS it is refused as before.</li>
+<li>Fixed: an <code>AdaptiveTimestep</code> whose <code>min_timestep</code> is not below the time step of the dynamics,
+  without a <code>max_timestep</code>, ran at that time step without a word. The run now raises
+  <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>AtomicDisplacement</code> with ids that repeat measured atoms from the place of another one,
+  and <code>GrainSegmentation</code> took the <code>PTMResult</code> of another system of as many atoms. Both now
+  raise <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>twin_lamellae</code> lost the masses, types, charges and other columns of the cell, and now
+  keeps them. It refuses a cell with a topology, whose terms it lost.</li>
+<li>Fixed: <code>orthogonal_cell(minimal=True)</code> lost the bonds and other terms between atoms of
+  different primitive cells. It now raises <code>InvalidParameter</code> for them.</li>
+<li>Fixed: <code>vineyard_rate</code> took states of other elements or masses, and now raises
+  <code>InvalidParameter</code>.</li>
+<li>Changed: a missing file of <code>ADP</code>, <code>MEAM</code>, <code>Tersoff</code> or <code>StillingerWeber</code> raises
+  <code>FileNotFoundError</code>, as those of the other potentials. The error is an <code>InvalidParameter</code> as
+  well, so that scripts that catch this one go on.</li>
+<li>Fixed: empty <code>cutoffs</code> of <code>CoordinationNumber</code>, <code>ClusterAnalysis</code>, <code>BondAngleDistribution</code> and
+  <code>RingStatistics</code> raise <code>InvalidParameter</code>.</li>
 </ul>
 <h2 id="240rc1">2.4.0rc1<a class="headerlink" href="#240rc1" title="Permanent link">&para;</a></h2>
 <p>The first release candidate of MDAPY 2.4: its features are complete, and what follows before

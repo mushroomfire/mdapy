@@ -2495,7 +2495,8 @@ the field that holds the moments: these three, <code>unfold</code>, <code>projec
 are given. With <a href="../functionals/#hse06-bands">HSE06</a> <code>mesh_error</code> and <code>magnetic_anisotropy</code>
 raise it always, and all methods that compute bands where the field had more processes than
 k-points times spins, so that several shared the bands of one k-point. <code>thermal</code> raises <code>InvalidParameter</code> for
-a negative temperature and a mesh as <code>dos</code> does, and <code>CalculationFailed</code> when a band does not converge or the bands do not
+a negative temperature, a mesh as <code>dos</code> does, and a fixed total moment, which gives each
+spin a Fermi level of its own, and <code>CalculationFailed</code> when a band does not converge or the bands do not
 reach 20 kT above the chemical potential after six tries. <code>magnetization</code> raises
 <code>InvalidParameter</code> for a field without magnetization, a <code>direction</code> of collinear spins
 and a <code>direction</code> of zero length;

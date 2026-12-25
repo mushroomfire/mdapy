@@ -2503,7 +2503,7 @@
 </tbody>
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>当某原子的 id 不在参考构型中，或在没有 id 时两个体系的原子数不同，<code>compute</code> 抛出 <code>InvalidParameter</code>。</p>
+<p>当某原子的 id 不在参考构型中、两个体系之一有重复的 id，或在没有 id 时两个体系的原子数不同，<code>compute</code> 抛出 <code>InvalidParameter</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>原子的位移为 <span class="arithmatex">\(\mathbf u = \mathbf x - \mathbf x_0\)</span>，其中 <span class="arithmatex">\(\mathbf x_0\)</span> 是它在参考构型中的位置。给 <code>affine</code> 时，先把 <span class="arithmatex">\(\mathbf x\)</span> 映射到参考盒子中：<span class="arithmatex">\(\mathbf x \to (\mathbf x - \mathbf o) H^{-1} H_0 + \mathbf o_0\)</span>，其中 <span class="arithmatex">\(H\)</span>、<span class="arithmatex">\(H_0\)</span> 是以盒子矢量为行的矩阵，<span class="arithmatex">\(\mathbf o\)</span>、<span class="arithmatex">\(\mathbf o_0\)</span> 是原点。给 <code>minimum_image</code> 时，把 <span class="arithmatex">\(\mathbf u\)</span> 沿周期矢量的分数坐标舍入到最近整数，再减去这些整数。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -2511,7 +2511,7 @@
 <li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html">Displacement vectors</a>，可带或不带最小镜像以及到参考构型的仿射映射。</li>
 <li>轨迹上的<a href="../msd/">均方位移</a>，以及相对参考构型的<a href="../atomic-strain/">原子应变</a>。</li>
 </ul>
-<!-- translated from a3f30e5332e6 -->
+<!-- translated from b08b051d4522 -->
 
 
 

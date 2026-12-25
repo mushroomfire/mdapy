@@ -2590,7 +2590,8 @@ rc plus the skin reaches <code>cutoff</code>.</p>
 keyword, the multi-state MEAM of <code>pair_style meam/ms</code> and the spline styles
 <code>meam/spline</code> and <code>meam/sw/spline</code> are not part of <code>MEAM</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>MEAM</code> raises <code>InvalidParameter</code> for files that cannot be read; entries
+<p><code>MEAM</code> raises <code>InvalidParameter</code> for files that cannot be read
+(for a missing one the error is a <code>FileNotFoundError</code> too); entries
 named twice, missing from the library, or two of one element without a
 mapping; an entry of an unknown lattice, a word for a number, t0 other than
 1, ρ0 not positive, or a coordination that is not that of its lattice; an

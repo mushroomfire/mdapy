@@ -2494,7 +2494,7 @@
 </tbody>
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正或元素未知时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>。</p>
+<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正、元素未知或 <code>cutoffs</code> 为空时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>两个原子的距离小于其元素对的截断半径时成键；团簇是由化学键连通的极大原子集合。没有键的原子自成一个团簇。</p>
 <p>展开后的位置保持每个团簇第一个原子不动，其他原子放在与其成键原子相邻的周期镜像处。记 <span class="arithmatex">\(\mathbf u_i\)</span> 为这些位置，<span class="arithmatex">\(m_i\)</span> 为质量为 <span class="arithmatex">\(M\)</span> 的团簇中各原子的质量，则</p>
@@ -2509,7 +2509,7 @@ R_g = \sqrt{\operatorname{tr} G} .
 <li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/cluster_analysis.html">Cluster analysis</a>。</li>
 <li>LAMMPS <a href="https://docs.lammps.org/compute_cluster_atom.html"><code>compute cluster/atom</code></a>。</li>
 </ul>
-<!-- translated from 100d0896bcae -->
+<!-- translated from b3356f76ef47 -->
 
 
 

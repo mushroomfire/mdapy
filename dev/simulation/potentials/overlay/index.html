@@ -2574,7 +2574,7 @@ controls:</p>
 <tr>
 <td><code>elements</code></td>
 <td>tuple of str or <code>None</code></td>
-<td>the elements of all of them, in the order they first come; <code>None</code> when one takes any element</td>
+<td>the elements that at least one of them has, in the order they first come; <code>None</code> when one takes any element</td>
 </tr>
 <tr>
 <td><code>implemented</code></td>
@@ -2613,7 +2613,8 @@ controls:</p>
 <p><code>Overlay</code> raises <code>InvalidParameter</code> for fewer than two calculators, something that is
 not a calculator, calculators on different devices, and on the GPU a calculator
 without a potential there or elements in another order. <code>compute</code> raises it for a
-property one of them does not compute.</p>
+property one of them does not compute, and for atoms of an element one of them does not
+have.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://docs.lammps.org/pair_hybrid.html"><code>pair_style hybrid/overlay</code></a> of LAMMPS</li>

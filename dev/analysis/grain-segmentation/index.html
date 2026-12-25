@@ -2619,7 +2619,7 @@ silicon <code>"cubic_diamond"</code>.</p>
 takes the arguments of <a href="../#parameters">every analysis</a> and a
 <a href="../ptm/"><code>PTMResult</code></a> of the system, from
 <code>PolyhedralTemplateMatching(template_neighbors=True)</code>, to reuse; the box
-must be at least twice as wide as the bonds along its periodic directions.</p>
+must be more than twice as wide as the bonds along its periodic directions.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>A <code>GrainResult</code>:</p>
 <table>
@@ -2720,7 +2720,8 @@ center and radii are those of whichever of its atoms are unwrapped together.</p>
 <p>The constructor raises <code>InvalidParameter</code> for an unknown method, a spanning
 tree without a positive threshold, a threshold that is not finite, or a
 minimum size that is not a positive integer; <code>compute</code> raises it for a
-template matching without its neighbors or of another system, and for a box
+template matching without its neighbors or of another system (another number of atoms,
+other positions or another box), and for a box
 too short for the bonds.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>Polyhedral template matching gives each atom a structure and a lattice

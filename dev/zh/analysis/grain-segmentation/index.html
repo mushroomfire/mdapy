@@ -2701,7 +2701,7 @@ rmsd_cutoff=0.1)</code></p>
 </table>
 <p><code>with_columns(result)</code> 添加列 <code>grain</code>。有 <code>mass</code> 列时质心按它加权。经周期边界与自身相连的晶粒没有质心：它的中心和半径取决于其中哪些原子恰好被一起展开。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>方法未知、生成树没有正的阈值、阈值不是有限值，或最小尺寸不是正整数时，构造函数抛出 <code>InvalidParameter</code>；模板匹配结果缺少近邻或属于别的体系，以及盒子对键长来说太短时，<code>compute</code> 抛出该异常。</p>
+<p>方法未知、生成树没有正的阈值、阈值不是有限值，或最小尺寸不是正整数时，构造函数抛出 <code>InvalidParameter</code>；模板匹配结果缺少近邻或属于别的体系（原子数、位置或盒子不同），以及盒子对键长来说太短时，<code>compute</code> 抛出该异常。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>多面体模板匹配给每个原子一个结构类型和一个晶格取向。每个原子与其模板的近邻成键，没有结构的原子与其 8 个最近邻成键。一条键的取向差是把一个原子的晶格转到另一个原子的晶格所需的最小角度（对保持晶格不变的各旋转取最小）；它只对同一结构的原子有定义。给 <code>stacking_faults</code> 时，fcc 与 hcp（立方与六方金刚石）中较少的那种结构的原子，从取向差最小的键开始逐个取得其跨共格界面近邻的结构和等价取向。</p>
 <p>团簇从单个原子出发，沿取向差小于 4° 的键合并长大，每次合并把另一个团簇的取向（旋转到最近的等价取向）加入团簇中：</p>
@@ -2714,7 +2714,7 @@ rmsd_cutoff=0.1)</code></p>
 <p class="admonition-title">请引用</p>
 <p>多面体模板匹配引 <a href="../../reference/references/#larsen2016">Larsen et al. (2016)</a>，节点对采样引 <a href="../../reference/references/#bonald2018">Bonald et al. (2018)</a>。</p>
 </div>
-<!-- translated from 76cf39bdea35 -->
+<!-- translated from 9c0e3c85d4fa -->
 
 
 

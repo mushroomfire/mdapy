@@ -2505,7 +2505,8 @@ vacancy in a bcc crystal has eight such jumps, alike by symmetry, to its eight n
 neighbors; their rates add up.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>vineyard_rate</code> raises <code>InvalidParameter</code> if a state is not periodic in every direction,
-the two states differ in their atoms or their box, there are fewer than two atoms, the
+the two states differ in the number, elements, types or masses of their atoms (their order
+does not matter) or in their box, an atom has neither an element nor a mass, there are fewer than two atoms, the
 displacement is not positive, the calculator does not compute the energy and the forces,
 the initial state has a mode of negative curvature, or the saddle point has not exactly
 one. <code>rate</code> raises <code>InvalidParameter</code> for a temperature that is not positive.</p>

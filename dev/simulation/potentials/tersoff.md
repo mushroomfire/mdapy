@@ -100,7 +100,8 @@ more numbers, and the `shift` keyword of LAMMPS are not part of `Tersoff`.
 
 ## Errors
 
-`Tersoff` raises `InvalidParameter` for a file that cannot be read, is in
+`Tersoff` raises `InvalidParameter` for a file that cannot be read
+(for a missing one the error is a `FileNotFoundError` too), is in
 other units than metal, or whose values are not entries of 17; an entry with
 a word for a number, numbers that are not finite, an m other than 1 or 3, a
 negative parameter or D greater than R; two entries of one triplet; a missing

@@ -2295,13 +2295,13 @@
 <li>描述整个原体系的 <code>energy</code> 和 <code>virial</code> 从 info 中去掉。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>盒子不是每个方向都周期、<code>max_search</code> 不是正整数、<code>tolerance</code> 不为正，以及在 <code>max_search</code> 内找不到沿某个轴的晶格矢量组合的晶体时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<p>盒子不是每个方向都周期、<code>max_search</code> 不是正整数、<code>tolerance</code> 不为正，以及在 <code>max_search</code> 内找不到沿某个轴的晶格矢量组合的晶体时抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。使用 <code>minimal</code> 时，若有键或其他拓扑项连接不同原胞的原子也抛出该异常，因为原胞容纳不下它们；不用 <code>minimal</code> 则保留它们。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../transform/">周期复制与镜像</a>。</li>
 <li>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/option_orthocell.html">orthogonal cell</a>。</li>
 </ul>
-<!-- translated from b6afccea55b3 -->
+<!-- translated from 1fce6b439555 -->
 
 
 

@@ -2555,7 +2555,7 @@
 </tbody>
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正、元素未知或区间少于一个时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>；三元组没有计数时 <code>triplet</code> 抛出 <code>InvalidParameter</code>。</p>
+<p><code>cutoff</code> 和 <code>cutoffs</code> 没有恰好给出一个、截断半径不为正、元素未知、<code>cutoffs</code> 为空或区间少于一个时，构造函数抛出 <code>InvalidParameter</code>；近邻列表不适用时 <code>compute</code> 抛出该异常，给 <code>cutoffs</code> 而没有 <code>element</code> 列时抛出 <code>MissingProperty</code>；三元组没有计数时 <code>triplet</code> 抛出 <code>InvalidParameter</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>原子 <span class="arithmatex">\(i\)</span> 的每两根键 <span class="arithmatex">\(ij\)</span> 和 <span class="arithmatex">\(ik\)</span> 给出指向 <span class="arithmatex">\(j\)</span> 和 <span class="arithmatex">\(k\)</span> 的矢量之间的夹角 <span class="arithmatex">\(\theta_{jik}\)</span>，计入区间 <span class="arithmatex">\(\lfloor \theta / \Delta\theta \rfloor\)</span>，其中 <span class="arithmatex">\(\Delta\theta\)</span> 是区间宽度，即 180 度除以 <code>bins</code>；有 <span class="arithmatex">\(n\)</span> 根键的原子给出 <span class="arithmatex">\(n(n - 1)/2\)</span> 个夹角。化学键连接距离小于其元素对截断半径的原子，包括跨周期边界。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -2563,7 +2563,7 @@
 <li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/bond_angle_distribution.html">Bond angle distribution</a>。</li>
 <li>LAMMPS <a href="https://docs.lammps.org/compute_adf.html"><code>compute adf</code></a>。</li>
 </ul>
-<!-- translated from a21e2aed7a1d -->
+<!-- translated from 86a5c591c601 -->
 
 
 

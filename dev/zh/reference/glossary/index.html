@@ -2833,6 +2833,10 @@
 <td>H = −Σ<sub>i≠j</sub> J<sub>ij</sub> <strong>e</strong><sub>i</sub> · <strong>e</strong><sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J &gt; 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经 Fourier 求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；<code>mdapy.properties.magnetism.exchange</code>。见<a href="../../dft/exchange/">交换相互作用</a></td>
 </tr>
 <tr>
+<td>星（star）</td>
+<td>晶体的对称操作相互变换的一组矢量。一个波矢星中的波矢（也可借助时间反演）能量和频率相同，因此每个星只计算一个；一个近邻星中的近邻距离相同、J 也相同，同一距离的近邻壳层可以含有几个星；<a href="../../dft/exchange/"><code>exchange</code></a> 的 <code>shells</code></td>
+</tr>
+<tr>
 <td>Dzyaloshinskii–Moriya 相互作用、螺旋化（Dzyaloshinskii–Moriya interaction, spiralization）</td>
 <td>无反演对称晶体中偏好磁矩某一旋转方向的自旋轨道耦合能量；对缓变磁矩，是小 <strong>q</strong> 平面螺旋（磁矩绕 <strong>n</strong> 转动）每晶胞能量 <strong>n</strong> · D <strong>q</strong> 的张量 D，单位 meV Å，或按体积用 mJ/m²；<code>mdapy.properties.magnetism.spiralization</code>。见<a href="../../dft/dmi/">Dzyaloshinskii–Moriya 相互作用</a></td>
 </tr>
@@ -4440,7 +4444,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from a374540aedbe -->
+<!-- translated from d04ac94d6beb -->
 
 
 

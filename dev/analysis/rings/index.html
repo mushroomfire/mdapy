@@ -2565,8 +2565,8 @@ of triangles about the center of each, and the ring of each triangle, for
 <code>render(mesh=..., mesh_color=...)</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>RingStatistics</code> raises <code>InvalidParameter</code> for sizes that are not integers
-with 3 ≤ <code>min_size</code> ≤ <code>max_size</code> ≤ 36, and for both <code>cutoff</code> and
-<code>cutoffs</code>; <code>compute</code> raises <code>MissingProperty</code> without a cutoff for a
+with 3 ≤ <code>min_size</code> ≤ <code>max_size</code> ≤ 36, for both <code>cutoff</code> and
+<code>cutoffs</code>, and for empty <code>cutoffs</code>; <code>compute</code> raises <code>MissingProperty</code> without a cutoff for a
 system with no bonds in its topology, and with <code>cutoffs</code> for a system
 without an element column.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>

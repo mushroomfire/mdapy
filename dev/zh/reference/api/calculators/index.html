@@ -3674,8 +3674,9 @@ same result.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Relative and absolute tolerances of the comparisons, in the units of
-each quantity.</p>
+                <p>Relative and absolute tolerances of the forces and the virial against
+the finite differences, the absolute one in eV/Å and eV. The other
+comparisons have fixed tolerances, 1e-8 and smaller.</p>
               </div>
             </td>
             <td>
@@ -3691,8 +3692,9 @@ each quantity.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Relative and absolute tolerances of the comparisons, in the units of
-each quantity.</p>
+                <p>Relative and absolute tolerances of the forces and the virial against
+the finite differences, the absolute one in eV/Å and eV. The other
+comparisons have fixed tolerances, 1e-8 and smaller.</p>
               </div>
             </td>
             <td>
@@ -5939,8 +5941,9 @@ On the GPU, MDAPY's potentials with their elements in the same order.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The elements of all of them, in the order they first come; None when
-one takes any element.</p>
+                <p>The elements that at least one of them has, in the order they first
+come; None when one takes any element. Atoms of an element that a part
+does not have are refused by that part in <code>compute</code>.</p>
               </div>
             </td>
           </tr>

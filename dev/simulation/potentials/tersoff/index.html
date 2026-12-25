@@ -2567,7 +2567,8 @@ those of LAMMPS.</p>
 <p>The styles <code>tersoff/mod</code>, <code>tersoff/mod/c</code> and <code>tersoff/zbl</code>, whose files have
 more numbers, and the <code>shift</code> keyword of LAMMPS are not part of <code>Tersoff</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>Tersoff</code> raises <code>InvalidParameter</code> for a file that cannot be read, is in
+<p><code>Tersoff</code> raises <code>InvalidParameter</code> for a file that cannot be read
+(for a missing one the error is a <code>FileNotFoundError</code> too), is in
 other units than metal, or whose values are not entries of 17; an entry with
 a word for a number, numbers that are not finite, an m other than 1 or 3, a
 negative parameter or D greater than R; two entries of one triplet; a missing

@@ -7,7 +7,7 @@ hide:
 
 机器学习原子间势（MLIP）从量子力学计算中学习能量和力。它比量子力学计算快得多，通常又比经典势函数更接近量子力学的结果。MDAPY 主要使用的机器学习势是 [MIRAP](../simulation/potentials/mirap.md)。这一部分介绍怎样得到模型，怎样准备供它学习的数据，以及怎样判断它有多可信。
 
-**从这里开始：**如果现成的模型已经包含你要的元素，就按 [MIRAP](../simulation/potentials/mirap.md) 一页的说明下载，在你的材料上试一试。想训练自己的模型，请看[从 DFT 得到势函数](../examples/dft-potential.md)，它以铝为例走完全部步骤。
+**从这里开始：** 如果现成的模型已经包含你要的元素，就按 [MIRAP](../simulation/potentials/mirap.md) 一页的说明下载，在你的材料上试一试。想训练自己的模型，请看[从 DFT 得到势函数](../examples/dft-potential.md)，它以铝为例走完全部步骤。
 
 <div class="grid cards overview" markdown>
 

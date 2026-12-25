@@ -79,7 +79,7 @@ with plot.style():
 | `net_force` | float64 | eV/Å | 所有力之和（合力）的大小，没有力时为 NaN |
 | `has_energy`、`has_forces`、`has_virial` | bool | | 构型是否带有这些标签 |
 
-**怎样看 `net_force`。**在晶体或真空中的团簇里，所有力之和必须为零。如果这个和远大于舍入误差，要么计算没有收敛，要么这些力属于另一个构型。反过来，和为零并不能证明计算已经收敛，因为 MDAPY 的 DFT 和其他一些程序会从力中减去合力。对于 VASP，请看 [MDAPY 读取的构型](vasp.md)的 info 中的 `converged`。
+**怎样看 `net_force`。** 在晶体或真空中的团簇里，所有力之和必须为零。如果这个和远大于舍入误差，要么计算没有收敛，要么这些力属于另一个构型。反过来，和为零并不能证明计算已经收敛，因为 MDAPY 的 DFT 和其他一些程序会从力中减去合力。对于 VASP，请看 [MDAPY 读取的构型](vasp.md)的 info 中的 `converged`。
 
 MDAPY 同时检查多个构型，每个[线程](../structures/parallelism.md)一个。结果与线程数无关。
 

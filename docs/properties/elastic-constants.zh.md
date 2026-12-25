@@ -91,7 +91,7 @@ with plot.style():
 
 如果盒子只沿 x-y 平面内的两个矢量周期，体系就是[二维薄片](sheets.md)，其弹性常数的单位为 N/m。
 
-**用 DFT 计算。**金属的弹性常数需要[很密的 k 点网格](../dft/convergence.md#elastic-constants-of-a-metal)。所有有应变的晶胞必须使用同一个网格：
+**用 DFT 计算。** 金属的弹性常数需要[很密的 k 点网格](../dft/convergence.md#elastic-constants-of-a-metal)。所有有应变的晶胞必须使用同一个网格：
 
 - [`DFT`](../dft/dft.md) 对所有应变都沿用无应变晶体的网格，设置 `kspacing` 时也是如此。
 - `VASP` 不会这样做，因此要给它 `kpoints`。
@@ -126,7 +126,7 @@ $$
 
 其中 $\delta$ 是 `strain`，$\mathbf e_k$ 是只有分量 $k$ 的单位应变，$\sigma_j(\pm\delta\, \mathbf e_k)$ 是有应变并弛豫后的晶体的应力的第 $j$ 个分量。$j$ 和 $k$ 都取遍六个 Voigt 分量。
 
-**多晶的模量。**设 $S = C^{-1}$ 为柔度，$S_{jk}$ 和 $C_{jk}$ 的下标按 Voigt 顺序从 1 到 6 编号。Voigt（V）平均和 Reuss（R）平均是体积模量 $K$ 和剪切模量 $G$ 的界限，Hill（H）平均是两者的平均值（[Hill (1952)](../reference/references.md#hill1952)）：
+**多晶的模量。** 设 $S = C^{-1}$ 为柔度，$S_{jk}$ 和 $C_{jk}$ 的下标按 Voigt 顺序从 1 到 6 编号。Voigt（V）平均和 Reuss（R）平均是体积模量 $K$ 和剪切模量 $G$ 的界限，Hill（H）平均是两者的平均值（[Hill (1952)](../reference/references.md#hill1952)）：
 
 $$
 \begin{aligned}
@@ -145,7 +145,7 @@ $$
 E = \frac{9KG}{3K + G}, \qquad \nu = \frac{3K - 2G}{2(3K + G)}.
 $$
 
-**沿一个方向。**沿单位矢量 $\mathbf n$ 的杨氏模量 $E$，是沿 $\mathbf n$ 拉伸晶体而横向可以自由收缩时应力与应变之比。线压缩率 $\beta$ 是单位静水压强引起的沿 $\mathbf n$ 的相对缩短。对重复下标求和，有
+**沿一个方向。** 沿单位矢量 $\mathbf n$ 的杨氏模量 $E$，是沿 $\mathbf n$ 拉伸晶体而横向可以自由收缩时应力与应变之比。线压缩率 $\beta$ 是单位静水压强引起的沿 $\mathbf n$ 的相对缩短。对重复下标求和，有
 
 $$
 E(\mathbf n) = \left(s_{ijkl}\, n_i n_j n_k n_l\right)^{-1}, \qquad
@@ -161,7 +161,7 @@ G(\mathbf n, \mathbf m) = \left(4\, s_{ijkl}\, n_i m_j n_k m_l\right)^{-1}, \qqu
 \nu(\mathbf n, \mathbf m) = -\frac{s_{ijkl}\, n_i n_j m_k m_l}{s_{ijkl}\, n_i n_j n_k n_l}.
 $$
 
-**各向异性。**通用各向异性指数（[Ranganathan 和 Ostoja-Starzewski (2008)](../reference/references.md#ranganathan2008)）
+**各向异性。** 通用各向异性指数（[Ranganathan 和 Ostoja-Starzewski (2008)](../reference/references.md#ranganathan2008)）
 
 $$
 A^\mathrm U = 5\,\frac{G_\mathrm V}{G_\mathrm R} + \frac{K_\mathrm V}{K_\mathrm R} - 6

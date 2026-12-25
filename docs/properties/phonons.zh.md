@@ -52,9 +52,9 @@ with plot.style():
 | `displacement` | float64 | 0.01 | Å | 原子位移的大小 |
 | `symmetry` | bool 或 `None` | `None` | | 是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称操作来减少位移的数目。`None` 等同于 `True` |
 
-**超胞。**力常数的作用范围为超胞的一半。默认超胞包含截断半径以内的所有直接相互作用。在 EAM 等多体势中，两个原子还通过它们之间的原子相互作用，范围可达截断半径的两倍，因此更大的超胞可能使频率略有变化。默认超胞与晶胞的形状无关：截断半径为 5.5 Å 时，fcc 铜的原胞和立方晶胞都给出 4 × 4 × 4 个立方晶胞。
+**超胞。** 力常数的作用范围为超胞的一半。默认超胞包含截断半径以内的所有直接相互作用。在 EAM 等多体势中，两个原子还通过它们之间的原子相互作用，范围可达截断半径的两倍，因此更大的超胞可能使频率略有变化。默认超胞与晶胞的形状无关：截断半径为 5.5 Å 时，fcc 铜的原胞和立方晶胞都给出 4 × 4 × 4 个立方晶胞。
 
-**力的计算次数。**不利用对称性时，MDAPY 使晶胞中的每个原子沿 x、y 和 z 各向前和向后移动一次，每个原子需要六次计算。利用对称性时，几个等价的原子只移动其中一个，移动的轴也尽可能少；如果某个对称操作使该轴反向，就省去向后的移动。这样 fcc 和 bcc 只需一次计算，hcp 需要两次，L1<sub>2</sub> 需要三次。没有对称性的结构（例如特殊准随机结构）得不到任何节省。
+**力的计算次数。** 不利用对称性时，MDAPY 使晶胞中的每个原子沿 x、y 和 z 各向前和向后移动一次，每个原子需要六次计算。利用对称性时，几个等价的原子只移动其中一个，移动的轴也尽可能少；如果某个对称操作使该轴反向，就省去向后的移动。这样 fcc 和 bcc 只需一次计算，hcp 需要两次，L1<sub>2</sub> 需要三次。没有对称性的结构（例如特殊准随机结构）得不到任何节省。
 
 如果对称操作把 x、y、z 轴互相变换，如立方晶体，那么利用与不利用对称性得到的力常数在舍入误差内一致。在 hcp 等晶体中，对称操作使坐标轴转动 60°，两者相差有限差分的误差，量级为位移的平方。
 
@@ -105,7 +105,7 @@ with plot.style():
 | `labels` | (float64, str) 的元组 | 每个特殊点的距离和标记。路径跳跃处的两个标记合在一起，如 `"U\|K"` |
 | `write(path)` | | 按 phonopy 的 `band.dat` 格式写出声子谱 |
 
-**与其他计算比较。**`BandStructure.write` 写出的文件与 phonopy 的 `band.dat` 相同，因此两个程序的文件可以用同样的方法绘制。文件中的距离不含因子 2π。`read_band_structure(path)` 读取这样的文件，并把这个因子乘回去。文件中没有波矢，因此 `q` 为 NaN。
+**与其他计算比较。** `BandStructure.write` 写出的文件与 phonopy 的 `band.dat` 相同，因此两个程序的文件可以用同样的方法绘制。文件中的距离不含因子 2π。`read_band_structure(path)` 读取这样的文件，并把这个因子乘回去。文件中没有波矢，因此 `q` 为 NaN。
 
 晶格常数不同的两个计算，其路径长度也不同。要把一个画在另一个上面，需要把路径的每一段拉伸到相同的长度：
 
@@ -186,7 +186,7 @@ polar.frequencies([0, 0, 0], direction=[1, 0, 0])  # 沿 a* 的 LO
 
 所用方法来自 [Gonze 和 Lee (1997)](../reference/references.md#gonze1997)，它也是 phonopy 的默认方法。先在与超胞相容的波矢处从力常数中减去偶极子的相互作用，再在每个 **q** 处加回来。因此，在超胞的波矢处，结果与原来的力常数给出的结果相同。
 
-**二维薄片。**在[二维薄片](sheets.md)中，纵光学模和横光学模在 Γ 处相交，劈裂随 |**q**| 线性增长。MDAPY 把偶极子当作真空中单个薄片的偶极子处理（[Sohier 等 2017](../reference/references.md#sohier2017)），与 Quantum ESPRESSO 的 `matdyn.x` 使用 `loto_2d` 时相同。`epsilon` 应给出这样一个盒子的介电张量：它在所有方向都周期，矢量与薄片的盒子相同；对这个盒子做 DFT 计算就能得到。只有 `epsilon` 和电荷中对应面内电场的分量起作用。
+**二维薄片。** 在[二维薄片](sheets.md)中，纵光学模和横光学模在 Γ 处相交，劈裂随 |**q**| 线性增长。MDAPY 把偶极子当作真空中单个薄片的偶极子处理（[Sohier 等 2017](../reference/references.md#sohier2017)），与 Quantum ESPRESSO 的 `matdyn.x` 使用 `loto_2d` 时相同。`epsilon` 应给出这样一个盒子的介电张量：它在所有方向都周期，矢量与薄片的盒子相同；对这个盒子做 DFT 计算就能得到。只有 `epsilon` 和电荷中对应面内电场的分量起作用。
 
 薄片的周期镜像也会影响超胞中的力。真空层的厚度不小于超胞的宽度时，这种影响很小。[用 DFT 计算](sheets.md#with-dft)说明怎样计算力，因为 `DFT` 不接受二维薄片的盒子。
 
@@ -259,7 +259,7 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 
 ## 定义 { #definition }
 
-**力常数。**第一个晶胞中的原子 $a$ 沿笛卡尔方向 $\beta$ 移动 $\pm\Delta$（`displacement`）。力常数是超胞中各原子 $j$ 受力 $\mathbf F$ 的中心差分：
+**力常数。** 第一个晶胞中的原子 $a$ 沿笛卡尔方向 $\beta$ 移动 $\pm\Delta$（`displacement`）。力常数是超胞中各原子 $j$ 受力 $\mathbf F$ 的中心差分：
 
 $$
 \Phi_{a\beta, j\gamma} = -\frac{F_{j\gamma}(+\Delta) - F_{j\gamma}(-\Delta)}{2\Delta},
@@ -267,7 +267,7 @@ $$
 
 其中 $F_{j\gamma}(\pm\Delta)$ 是原子 $j$ 受力的 $\gamma$ 分量。MDAPY 随后使力常数对称，即 $\Phi_{a\beta,(b,\mathbf L)\gamma} = \Phi_{b\gamma,(a,-\mathbf L)\beta}$，其中 $(b, \mathbf L)$ 是原子 $b$ 在平移了晶格矢量 $\mathbf L$ 的晶胞中的副本。MDAPY 还使力常数对 $j$ 求和为零，这样平移整个晶体不改变能量。
 
-**动力学矩阵。**对晶胞中质量为 $m_a$ 和 $m_b$ 的原子 $a$ 和 $b$，波矢 $\mathbf q$ 处的动力学矩阵为
+**动力学矩阵。** 对晶胞中质量为 $m_a$ 和 $m_b$ 的原子 $a$ 和 $b$，波矢 $\mathbf q$ 处的动力学矩阵为
 
 $$
 D_{a\beta, b\gamma}(\mathbf q) = \frac{1}{\sqrt{m_a m_b}} \sum_{j \in b}
@@ -279,7 +279,7 @@ $$
 
 本征值为 $\omega^2$，$\omega$ 是角频率。频率 $\nu = \omega/2\pi$ 的符号与本征值相同。本征矢量 $\mathbf e$ 就是极化矢量。在平移了晶格矢量 $\mathbf R$ 的晶胞中，原子 $b$ 随时间 $t$ 的运动为 $\mathbf e_b\, e^{i\mathbf q\cdot(\mathbf R + \mathbf r_b) - i\omega t}/\sqrt{m_b}$，其中 $\mathbf e_b$ 是 $\mathbf e$ 中属于原子 $b$ 的三个分量。
 
-**态密度。**设网格上有 $K$ 个波矢，晶胞中有 $n$ 个原子，每个原子的态密度为
+**态密度。** 设网格上有 $K$ 个波矢，晶胞中有 $n$ 个原子，每个原子的态密度为
 
 $$
 g(\nu) = \frac{1}{Kn}\sum_{\mathbf q, s} \delta(\nu - \nu_{\mathbf q s}),
@@ -287,7 +287,7 @@ $$
 
 其中 $\nu_{\mathbf q s}$ 是波矢 $\mathbf q$ 处分支 $s$ 的频率，分支共有 $3n$ 个。在四面体方法中，δ 函数 $\delta$ 展开到网格的每个四面体各顶点的频率之间（[Blöchl 等 (1994)](../reference/references.md#blochl1994)）。使用 `sigma` 时，用高斯函数代替它。在原子 $a$ 的投影态密度中，每个模式的权重为 $|\mathbf e_a|^2$，对四面体的各顶点取平均。
 
-**热力学性质。**设 $h$ 为 Planck 常数，$k_B$ 为 Boltzmann 常数，$T$ 为温度，$x = h\nu/k_B T$。频率为 $\nu$ 的模式对自由能 $F$、能量 $E$、熵 $S$ 和定容热容 $C_V$ 的贡献为
+**热力学性质。** 设 $h$ 为 Planck 常数，$k_B$ 为 Boltzmann 常数，$T$ 为温度，$x = h\nu/k_B T$。频率为 $\nu$ 的模式对自由能 $F$、能量 $E$、熵 $S$ 和定容热容 $C_V$ 的贡献为
 
 $$
 F = \frac{h\nu}{2} + k_BT\ln(1 - e^{-x}),\quad
@@ -298,7 +298,7 @@ $$
 
 对 $3nK$ 个模式求和后除以 $nK$。
 
-**红外强度。**Γ 处模式 $s$ 的强度为
+**红外强度。** Γ 处模式 $s$ 的强度为
 
 $$
 I_s = \sum_\alpha \left| \sum_{a\beta} Z^*_{a,\alpha\beta}\,
@@ -307,7 +307,7 @@ $$
 
 其中 $Z^*_{a,\alpha\beta}$ 是原子 $a$ 沿 $\beta$ 移动时晶胞偶极矩沿 $\alpha$ 的变化率（[Gonze 和 Lee (1997)](../reference/references.md#gonze1997)）。
 
-**模式 Grüneisen 参数。**对晶胞体积 $V$ 下本征值为 $\omega^2$、极化矢量为 $\mathbf e$ 的模式，有
+**模式 Grüneisen 参数。** 对晶胞体积 $V$ 下本征值为 $\omega^2$、极化矢量为 $\mathbf e$ 的模式，有
 
 $$
 \gamma = -\frac{V}{\omega}\frac{\partial \omega}{\partial V}
@@ -316,7 +316,7 @@ $$
 
 其中 $D(V_-)$ 和 $D(V_+)$ 是 `smaller` 和 `larger` 在同一波矢处的动力学矩阵，$\mathbf e^\dagger$ 是 $\mathbf e$ 的共轭转置。与 phonopy 一样，如果几个模式的本征值相差小于 1e-4 eV/(Å² amu)，MDAPY 取使 $D$ 的变化为对角矩阵的混合方式。
 
-**热位移。**温度 $T$ 下，原子 $a$ 沿笛卡尔方向 $\alpha$ 和 $\beta$ 的位移 $u_{a\alpha}$ 与 $u_{a\beta}$ 之积的平均值为
+**热位移。** 温度 $T$ 下，原子 $a$ 沿笛卡尔方向 $\alpha$ 和 $\beta$ 的位移 $u_{a\alpha}$ 与 $u_{a\beta}$ 之积的平均值为
 
 $$
 \langle u_{a\alpha} u_{a\beta} \rangle = \frac{1}{K m_a} \sum_{\mathbf q, s}
@@ -326,7 +326,7 @@ $$
 
 其中 $\hbar$ 是约化 Planck 常数，$\omega_{\mathbf q s}$ 是 $\mathbf q$ 处分支 $s$ 的角频率，$n_{\mathbf q s} = 1/(e^{\hbar\omega_{\mathbf q s}/k_BT} - 1)$ 是它的 Bose–Einstein 占据数。$e_{a\alpha}(\mathbf q s)$ 是原子 $a$ 极化矢量的 $\alpha$ 分量，$e^*$ 是它的复共轭，$\mathrm{Re}$ 表示实部。
 
-**极性晶体。**偶极子在动力学矩阵中增加下面这一项，还要除以两个质量的平方根：
+**极性晶体。** 偶极子在动力学矩阵中增加下面这一项，还要除以两个质量的平方根：
 
 $$
 C_{ij}(\mathbf q) = \frac{4\pi e^2}{4\pi\varepsilon_0\,\Omega}\Big[\sum_{\mathbf G}
@@ -340,7 +340,7 @@ $$
 
 在超胞的各波矢处从力常数中减去 $C$，每个波矢先移入第一布里渊区。对布里渊区边界上的点，MDAPY 的选择与 phonopy 相同。
 
-**极性二维薄片。**对面积为 $A$ 的薄片，这一项是真空中单个薄片的贡献（[Sohier 等 2017](../reference/references.md#sohier2017)）：
+**极性二维薄片。** 对面积为 $A$ 的薄片，这一项是真空中单个薄片的贡献（[Sohier 等 2017](../reference/references.md#sohier2017)）：
 
 $$
 C_{ij}(\mathbf q) = \frac{4\pi^2 e^2}{4\pi\varepsilon_0\,A}\Big[\sum_{\mathbf G}

@@ -9,7 +9,7 @@ hide:
 
 多数性质是静态计算的，由弛豫后的结构和原子位移后的受力得到，对应 0 K，或准谐近似下的某一温度。下文标有 *MD* 的函数会自己运行[分子动力学](../simulation/index.md)，耗时更长，但包含全部非谐效应。
 
-**从这里开始：**[弹性常数](elastic-constants.md)和[声子](phonons.md)是最常用的两项性质。能带、交换和磁各向异性等电子性质在 [DFT](../dft/index.md) 部分。
+**从这里开始：** [弹性常数](elastic-constants.md)和[声子](phonons.md)是最常用的两项性质。能带、交换和磁各向异性等电子性质在 [DFT](../dft/index.md) 部分。
 
 <div class="grid cards overview" markdown>
 

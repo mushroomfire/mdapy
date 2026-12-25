@@ -58,7 +58,7 @@ with plot.style():
 
 *铜的声子谱，简谐（灰色）和 1000 K（蓝色）。1000 K 时频率低 9 到 17 %。晶体的体积膨胀了 5.5 %，原子偏离各自的位置也更远。*
 
-**何时使用。**分子动力学中的原子是经典的。温度远低于德拜温度时，量子效应很重要，应改用简谐声子和[准谐近似](quasi-harmonic.md)。
+**何时使用。** 分子动力学中的原子是经典的。温度远低于德拜温度时，量子效应很重要，应改用简谐声子和[准谐近似](quasi-harmonic.md)。
 
 ## 参数 { #parameters }
 
@@ -108,7 +108,7 @@ result = phonons_from_frames(cell, frames, supercell=4)
 
 每一帧的原子必须按 MDAPY 生成的超胞的顺序排列：晶胞依次排列，沿晶胞第三个矢量变化最快。如果帧的顺序不同，请使用 `force_constants`，它按位置匹配原子。晶胞中每个原子至少需要 3 帧，帧越多，拟合越好。
 
-**该用哪个函数。**[`force_constants`](force-constants.md) 可以用 `force_constants(cell, frames).phonons()` 拟合同样的帧。它在拟合时就利用了对称性，因此需要的帧更少。以 4 × 4 × 4 个原胞的铜为例，随机位移为 0.08 Å，大约相当于室温附近的位移。要与 200 帧的结果相差不超过 0.2 THz，`force_constants` 需要 3 到 5 帧，`phonons_from_frames` 需要 10 到 20 帧。使用 200 帧时，两者相差不超过 0.006 THz。对原子很多而对称性很低的晶胞，例如特殊准随机结构，`force_constants` 的拟合需要太多内存，用 `phonons_from_frames` 更好。
+**该用哪个函数。** [`force_constants`](force-constants.md) 可以用 `force_constants(cell, frames).phonons()` 拟合同样的帧。它在拟合时就利用了对称性，因此需要的帧更少。以 4 × 4 × 4 个原胞的铜为例，随机位移为 0.08 Å，大约相当于室温附近的位移。要与 200 帧的结果相差不超过 0.2 THz，`force_constants` 需要 3 到 5 帧，`phonons_from_frames` 需要 10 到 20 帧。使用 200 帧时，两者相差不超过 0.006 THz。对原子很多而对称性很低的晶胞，例如特殊准随机结构，`force_constants` 的拟合需要太多内存，用 `phonons_from_frames` 更好。
 
 ## 错误 { #errors }
 

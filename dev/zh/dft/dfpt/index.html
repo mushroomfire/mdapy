@@ -2423,7 +2423,13 @@ and the change of the exchange-correlation potential by <span class="arithmatex"
 linear in it: the derivatives of the potential and of <span class="arithmatex">\(\partial E_\mathrm{xc}/\partial\sigma\)</span>
 by the density and by <span class="arithmatex">\(\sigma = |\nabla n|^2\)</span>, central differences along each alone at
 every point of the grid, with the gradients of a function of wave vector <span class="arithmatex">\(\mathbf q\)</span>;
-the two are solved and mixed as for the field. Then</p>
+the two are solved and mixed as for the field. The perturbations, the Hartree potential and
+the gradients hold the plane waves with <span class="arithmatex">\(\mathbf q + \mathbf G\)</span> within the cutoff of the
+density, those of the supercell that <span class="arithmatex">\(\mathbf q\)</span> fits. <code>ph.x</code> cuts at <span class="arithmatex">\(\mathbf G\)</span>, the
+same only at a converged <code>ecutrho</code>: cut that way, a matrix of iron at the zone boundary, of up to
+60 eV/Å² with a hard core charge at 544 eV, was off from that supercell by 0.93 eV/Å² with
+<code>ecutrho</code> at 4 times the cutoff and by 0.004 with 6 times
+(<a href="../verification/#a-wave-vector">compared with forces</a>). Then</p>
 <div class="arithmatex">\[
 D_{p p'} = 4 \sum_{\mathbf k} w_{\mathbf k} \sum_v
 \langle \Delta\psi^p_{\mathbf k v} | \Delta V^{p'}_\mathrm{bare} | \psi_{\mathbf k v} \rangle

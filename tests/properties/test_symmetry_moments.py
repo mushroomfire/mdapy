@@ -238,6 +238,8 @@ def test_moments_that_dft_holds():
     assert held(magmoms=[2.0, -2.0] * 8) == [2.0, -2.0]
     assert held(magmoms=[2.0, -2.0], spin_orbit=True) == [[0, 0, 2.0], [0, 0, -2.0]]
     assert held(magmoms=[[1.0, 0, 0], [0, 1.0, 0]]) == [[1.0, 0, 0], [0, 1.0, 0]]
+    along = {"Fe": (0.0, 0.0, 2.0)}
+    assert held(magmoms=along) == [[0, 0, 2.0], [0, 0, 2.0]]
     assert held(cell.drop("element"), magmoms={"Fe": 2.0}) is None
     with pytest.raises(InvalidParameter, match="the magnetic order repeats"):
         held(magmoms=[2.0, -2.0, -2.0, 2.0])

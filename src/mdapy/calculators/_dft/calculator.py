@@ -1701,7 +1701,8 @@ class DFT(Calculator):
         given = np.asarray(0.0 if isinstance(self.magmoms, Mapping) else self.magmoms)
         copies = len(given) // n if given.ndim and len(given) % n == 0 else 1
         elements = [str(e) for e in system.table["element"]] * copies
-        moments = self.__moments(elements).reshape(copies, n, *given.shape[1:2])
+        moments = self.__moments(elements)
+        moments = moments.reshape(copies, n, *moments.shape[1:])
         if (moments != moments[0]).any():
             raise InvalidParameter(
                 "the copies of the cell have different magmoms: give the cell that "

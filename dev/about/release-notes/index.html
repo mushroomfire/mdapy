@@ -3541,6 +3541,9 @@
   documentation for them.</li>
 <li>New: <code>ElectronicStructure.hessian(supercell)</code>, the <a href="../../dft/hessian-labels/#a-crystal-repeated">Hessian label</a>
   of a crystal repeated, from the responses of its own cell.</li>
+<li>Changed: <code>DFT(restart=True)</code> warns, once, where a computation with spin leaves the state of the
+  last one for another, and the documentation shows how to
+  <a href="../../dft/charged-cells/#relaxing-a-defect-with-spin">find the lowest spin state</a> of a defect.</li>
 <li>Messages: <code>minimize</code> warns when it reaches <code>max_steps</code> before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   <code>md.velocities</code>; <code>with_columns</code> warns of a result without values per atom; <code>System</code> of a

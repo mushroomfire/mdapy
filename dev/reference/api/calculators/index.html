@@ -8954,7 +8954,9 @@ difference extrapolated from the last three computations (Arias,
 Payne and Joannopoulos), which saves iterations along a smooth path
 such as molecular dynamics. A computation starts cold when an atom
 is more than 0.25 Å from where it was in the last one, and starts
-again cold when it does not converge from it. Default False: each
+again cold when it does not converge from it. With spin it follows
+the state it is in, which need not be the lowest; a warning tells,
+once, where it went to another. Default False: each
 computation starts cold, as the labels of a training set should.</p>
               </div>
             </td>

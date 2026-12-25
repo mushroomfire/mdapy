@@ -12,6 +12,9 @@
   documentation for them.
 - New: `ElectronicStructure.hessian(supercell)`, the [Hessian label](../dft/hessian-labels.md#a-crystal-repeated)
   of a crystal repeated, from the responses of its own cell.
+- Changed: `DFT(restart=True)` warns, once, where a computation with spin leaves the state of the
+  last one for another, and the documentation shows how to
+  [find the lowest spin state](../dft/charged-cells.md#relaxing-a-defect-with-spin) of a defect.
 - Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a

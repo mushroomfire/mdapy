@@ -1,5 +1,9 @@
 # ADP
 
+The angular-dependent potential (ADP) extends the [embedded atom method](eam.md) with terms
+that depend on the angles between the bonds. `ADP(path)` reads a potential file of
+`pair_style adp` of LAMMPS and computes the same results as LAMMPS:
+
 <!-- skip-test -->
 ```python
 from mdapy.calculators import ADP
@@ -8,9 +12,10 @@ potential = ADP("Ni.adp")
 potential.elements, potential.cutoff
 ```
 
-The potential [`Ni.adp`](https://github.com/lammps/lammps/blob/develop/potentials/Ni.adp)
-of LAMMPS, in the same folder. The generalized stacking fault energy of nickel
-along [11-2] on its (111) planes:
+The file [`Ni.adp`](https://github.com/lammps/lammps/blob/develop/potentials/Ni.adp) comes
+with LAMMPS. Copy it into the folder of the script. The next example uses it to compute the
+generalized stacking fault energy of nickel, the energy that it costs to slide one half of
+the crystal over the other on a (111) plane along [11-2]:
 
 <!-- skip-test -->
 ```python
@@ -39,14 +44,17 @@ with plot.style():
 
 ![The generalized stacking fault energy of nickel with the ADP potential](images/adp.png)
 
-*Nickel of the ADP potential of Mishin et al.: the intrinsic stacking fault
-at a third of the way, 1/6 [11-2], of 137 mJ/m², near the measured 125 mJ/m²,
-and the unstable fault before it, of 299 mJ/m².*
+*Generalized stacking fault energy of nickel on (111) along [11-2], with the ADP potential
+of Mishin et al.*
 
-`ADP(path)` reads a potential file of `pair_style adp` of LAMMPS and computes
-it as LAMMPS does: the [embedded atom method](eam.md) with the dipole and the
-quadrupole of the neighbors of each atom, which make the energy depend on
-the angles between the bonds,
+The first maximum is the unstable stacking fault with 299 mJ/m². The minimum behind it, at a
+third of the slip vector or 1/6 [11-2], is the intrinsic stacking fault with 137 mJ/m². The
+measured value is 125 mJ/m².
+
+## The energy
+
+ADP adds to the energy of the embedded atom method the dipole $\mu_i$ and the quadrupole
+$\lambda_i$ of the neighbors of each atom, which depend on the angles between its bonds:
 
 $$
 E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} \phi(r_{ij})
@@ -63,38 +71,45 @@ $$
 \nu_i = \sum_\alpha \lambda_i^{\alpha\alpha}.
 $$
 
-The file is an `eam/alloy` file followed by the tables of u(r) and of w(r)
-for each pair of elements, all interpolated as those of EAM. Beyond its table
-the embedding energy stays at its last value, as in LAMMPS, unlike that of
-`EAM`, which goes on linearly.
+The file is an `eam/alloy` file, followed by the tables of u(r) and w(r) for each pair of
+elements. All tables are interpolated as for EAM. There is one difference: when the density
+is beyond the end of its table, the embedding energy of `ADP` stays at the last value, as in
+LAMMPS, whereas that of `EAM` continues linearly.
+
+**Virials of the atoms.** The energy and the virial of each pair are divided equally between
+its two atoms. The force of a pair does not point along the bond, so the virial of an atom
+is not symmetric. As in LAMMPS, its component xy is the sum of the x components of the bonds
+times the y components of their forces.
 
 ## Parameters
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `path` | str or path-like | the potential file |
-| `device` | str | `"cpu"`, or `"cuda"` to compute on an NVIDIA GPU: see [On the GPU](../gpu.md) |
-| `precision` | str or `None` | on the GPU `"mixed"` (by default) or `"double"`; the processor computes in double precision only |
+| `device` | str | `"cpu"` (the default) or `"cuda"` for the [GPU](../gpu.md) |
+| `precision` | str or `None` | `"mixed"` (the default on the GPU) or `"double"`. The processor always computes in double precision |
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `path` | str | the potential file |
 | `elements` | tuple of str | the elements of the potential, in the order of the file |
-| `masses` | (E,) float64 | their masses in amu |
-| `cutoff` | float64 | cutoff radius in Å |
-
-The energy of each pair and its virial are shared equally between its two
-atoms. Its force is not along the bond, so the virial of an atom is not
-symmetric; as in LAMMPS, its component xy is the sum of the x components of
-the bonds times the y components of their forces.
+| `masses` | (E,) float64 | the masses of the elements in amu |
+| `cutoff` | float64 | the cutoff in Å |
 
 ## Errors
 
-`ADP` raises `FileFormatError` for a file without the number of elements and
-their names, the line of the tables (Nrho drho Nr dr cutoff, with Nrho and
-Nr at least 5 and the rest positive), or the atomic number and mass of an
-element, and `InvalidParameter` for a file that cannot be read, names that
-are not elements, and atoms of an element it has no tables for.
+`ADP` raises `InvalidParameter` for a file that cannot be read or that contains names that
+are not elements. It raises `FileFormatError` when one of these is missing or wrong in the
+file:
+
+- the number of elements and their names;
+- the line of the tables, Nrho drho Nr dr cutoff, in which Nrho and Nr must be at least 5
+  and the other values positive;
+- the atomic number and the mass of an element.
+
+`compute` raises `InvalidParameter` for an atom of an element that has no tables, and
+`MissingProperty` when the system has no `element` column.
 
 !!! quote "Please cite"
-    [Mishin, Mehl and Papaconstantopoulos (2005)](../../reference/references.md#mishin2005), and the paper of the potential.
+    [Mishin, Mehl and Papaconstantopoulos (2005)](../../reference/references.md#mishin2005),
+    and the paper of the potential.

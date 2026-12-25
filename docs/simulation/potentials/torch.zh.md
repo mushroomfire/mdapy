@@ -134,7 +134,7 @@ iron = iron.with_columns(magmoms=up)
 result = Torch(Exchange()).compute(iron, ("energy", "forces", "mforces"))
 ```
 
-在[自旋-晶格动力学](../spin-lattice.md)中，磁性模型的磁矩在其场中运动，与任何给出 `mforces` 的计算器的场中一样；`SpinLangevin(..., longitudinal=...)` 用于[大小自由的磁矩](../spin-lattice.md#moments-of-free-sizes)，`precession=False` 用于[某一温度下的平均值](../spin-lattice.md#averages-without-precession)，例如求 Curie 温度。
+在[自旋-晶格（spin-lattice）MD](../spin-lattice.md)中，磁性模型的磁矩在其场中运动，与任何给出 `mforces` 的计算器的场中一样；`SpinLangevin(..., longitudinal=...)` 用于[大小自由的磁矩](../spin-lattice.md#moments-of-free-sizes)，`precession=False` 用于[某一温度下的平均值](../spin-lattice.md#averages-without-precession)，例如求 Curie 温度。
 
 ## 包 { #packages }
 

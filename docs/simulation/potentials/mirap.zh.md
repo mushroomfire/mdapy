@@ -41,9 +41,9 @@ descriptors = potential.descriptors(aluminium)  # (N, D)
 
 原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。
 
-## 原子交换蒙特卡洛 { #monte-carlo-of-swaps }
+## 蒙特卡洛交换原子 { #monte-carlo-of-swaps }
 
-没有消息层的模型（mirap 的 S、M 和 L 大小）还能驱动[原子交换蒙特卡洛](../swap-monte-carlo.md#with-a-mirap-potential)：不同元素的原子交换位置，直到合金的排布达到平衡分布。
+没有消息层的模型（mirap 的 S、M 和 L 大小）还能用于[蒙特卡洛交换原子](../swap-monte-carlo.md#with-a-mirap-potential)：不同元素的原子交换位置，直到合金的排布达到平衡分布。
 
 ## 磁性模型 { #magnetic-models }
 
@@ -65,7 +65,7 @@ result = potential.compute(iron, ("energy", "forces", "mforces"))
 
 超过该元素 `moment_range` 的磁矩不会被拒绝，但模型并未学过它：请比较两者，尤其是在磁矩大小自由变化的运行中。对范围为 0 的元素的原子，`mforces` 是没有任何训练数据支撑的数值；动力学中无磁矩的原子保持原状。
 
-在[自旋-晶格动力学](../spin-lattice.md)中，原子磁矩在模型给出的场中运动，在 CPU 上进行，或用 `device="cuda"` 全部在 GPU 上进行。磁性模型在单个进程中运行。在 GPU 上，磁矩输入最多 12 个矢量、4 个张量、6 个角度和 8 个几何通道，阶数至多 3；mirap 自身的大小（8、2、4 和 4，阶数至多 2）是内核针对设计的，运行最快。
+在[自旋-晶格（spin-lattice）MD](../spin-lattice.md)中，原子磁矩在模型给出的场中运动，在 CPU 上进行，或用 `device="cuda"` 全部在 GPU 上进行。磁性模型在单个进程中运行。在 GPU 上，磁矩输入最多 12 个矢量、4 个张量、6 个角度和 8 个几何通道，阶数至多 3；mirap 自身的大小（8、2、4 和 4，阶数至多 2）是内核针对设计的，运行最快。
 
 ## MIRAP-X { #mirap-x }
 
@@ -95,7 +95,7 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 | `MDAPY_MIRAP_BLAS` | `1` | `0`：使用 MDAPY 自己的矩阵乘法 |
 | `MDAPY_MIRAP_TF32` | `0` | `1`：混合精度下，cuBLAS 的乘法使用 Ampere 及以后 GPU 的 TF32 格式（10 位尾数）：更快，精度更低 |
 
-原子维里只是加起来等于总维里，因此 Green–Kubo 和 HNEMD 拒绝该模型；原子交换蒙特卡洛和 `descriptors` 也不接受它。
+原子维里只是加起来等于总维里，因此 Green–Kubo 和 HNEMD 拒绝该模型；蒙特卡洛交换原子和 `descriptors` 也不接受它。
 
 内核是为单块 GPU 设计的。在[多个进程](../processes.md)上运行的结果与单进程相同，但每块 GPU 还要计算其幽灵原子的全部消息层，对已发布的模型（截断半径 6 Å，外加 4 层 5 Å）幽灵原子向每侧延伸到 52 Å：只有当区块远厚于此时，它才比单块 GPU 快或能容纳更多原子。
 

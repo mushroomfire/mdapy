@@ -1,5 +1,10 @@
 # Stillinger–Weber
 
+The Stillinger–Weber potential was made for silicon and is used for other materials with
+tetrahedral bonds too. It adds to the energy of the pairs a term for each angle between two
+bonds. `StillingerWeber(path, elements=None)` reads a potential file of `pair_style sw` of
+LAMMPS in metal units and computes the same results as LAMMPS:
+
 ```python
 from pathlib import Path
 
@@ -14,8 +19,8 @@ potential = StillingerWeber("Si.sw")
 potential.elements, potential.cutoff
 ```
 
-The energy of silicon in the diamond and the simple cubic crystal against the
-volume of an atom:
+As an example, compare the energy of silicon in the diamond and in the simple cubic
+structure for different volumes:
 
 ```python
 import numpy as np
@@ -44,14 +49,16 @@ with plot.style():
 
 ![Energy of silicon in two crystals with the Stillinger–Weber potential](images/stillinger-weber.png)
 
-*Silicon of the Stillinger–Weber potential: the diamond crystal is the most
-stable, at 4.34 eV per atom and 20.0 Å³, its tetrahedral angles favored by
-the three-body term.*
+*Energy per atom of silicon in the diamond and the simple cubic structure against the volume
+per atom.*
 
-`StillingerWeber(path, elements=None)` reads a potential file of
-`pair_style sw` of LAMMPS, in metal units, and computes it as LAMMPS does. The
-energy is a sum of pairs and of the angles of each atom with two of its
-neighbors:
+The diamond structure is the more stable one, with an energy of −4.34 eV per atom at 20.0
+Å³. The angular term favors its tetrahedral angles.
+
+## The energy
+
+The energy is a sum over the pairs and over the angles that each atom $i$ forms with two of
+its neighbors:
 
 $$
 E = \sum_i \sum_{j > i} \phi_2(r_{ij}) + \sum_i \sum_{j \neq i} \sum_{k > j} \phi_3(r_{ij}, r_{ik}, \theta_{jik})
@@ -64,53 +71,62 @@ $$
 e^{\gamma \sigma / (r_{ij} - a \sigma)} e^{\gamma \sigma / (r_{ik} - a \sigma)}
 $$
 
-both zero beyond a σ.
+Both terms are zero beyond a σ.
 
 ## Parameters
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `path` | str or path-like | a `.sw` file: for each triplet of elements i, j, k, the 11 numbers ε, σ, a, λ, γ, cos θ0, A, B, p, q and tol, over one or more lines |
-| `elements` | sequence of str, or mapping | the elements to use, as the names after the file in `pair_coeff` of LAMMPS; every triplet of them needs an entry. A mapping takes the element of the atoms to a label of the file. Default every element of the file |
-| `device` | str | `"cpu"`, or `"cuda"` to compute on an NVIDIA GPU: see [On the GPU](../gpu.md) |
-| `precision` | str or `None` | on the GPU `"mixed"` (by default) or `"double"`; the processor computes in double precision only |
+| `path` | str or path-like | a `.sw` file. It contains for each triplet of elements i, j, k the 11 numbers ε, σ, a, λ, γ, cos θ0, A, B, p, q and tol, on one or more lines |
+| `elements` | sequence of str, or mapping | the elements to use, as the names after the file in `pair_coeff` of LAMMPS. The file must have an entry for every triplet of them. If the file has labels that are not elements, pass a mapping from the element of the atoms to the label. By default all elements of the file are used |
+| `device` | str | `"cpu"` (the default) or `"cuda"` for the [GPU](../gpu.md) |
+| `precision` | str or `None` | `"mixed"` (the default on the GPU) or `"double"`. The processor always computes in double precision |
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `path` | str | the potential file |
 | `elements` | tuple of str | the elements of the potential |
-| `cutoff` | float64 | the largest radius of a pair in Å: a σ, or less where tol is given |
+| `cutoff` | float64 | the largest cutoff of a pair in Å: a σ, or less if tol is above zero |
 
-The pair i–j takes ε, σ, a, A, B, p, q and tol of the entry i j j; the angle
-j–i–k, λ and cos θ0 of the entry i j k, and γ, σ and a of i j j and i k k for
-its two arms. A tol above zero ends each pair where its energy falls below
-tol, as LAMMPS does, at most 0.01. The energy and the virial of a pair are
-shared equally between its two atoms, and those of an angle among its three
-atoms. For the heat flux of the [Green–Kubo](../../properties/green-kubo.md) and
-[HNEMD](../../properties/hnemd.md) conductivities, which these shares would get wrong,
-each angle's energy stays whole with its centre atom and the virial of each atom is that
-of the derivatives of the others' energies by its position
-([Fan et al. (2015)](../../reference/references.md#fan2015)); their sums are the
-same.
+**Which entry is used.** The pair i–j uses ε, σ, a, A, B, p, q and tol of the entry i j j.
+The angle j–i–k uses λ and cos θ0 of the entry i j k, and for its two bonds γ, σ and a of
+the entries i j j and i k k.
 
-**Entries that disagree.** The angle j–i–k is in the entries i j k and
-i k j, and the pair i–j in i j j and j i i. LAMMPS takes one of them by the
-order of the neighbors or the numbering of the atoms, so that its results
-depend on them when the entries differ, as in `CdTeZnSeHgS0.sw` of LAMMPS by
-1e-8. MDAPY takes their mean; when they agree, the results are those of
-LAMMPS.
+**The tolerance.** With a tol above zero, each pair ends at the distance where its energy
+falls below tol, as in LAMMPS. Values above 0.01 count as 0.01.
 
-The `threebody off` keyword and the styles `sw/mod` and `sw/angle/table` of
-LAMMPS are not part of `StillingerWeber`.
+**Entries that disagree.** The angle j–i–k is in the file twice, in the entries i j k and i
+k j, and so is the pair i–j, in i j j and j i i. If the two agree, the results are those of
+LAMMPS. If they differ, as by 1e-8 in `CdTeZnSeHgS0.sw` of LAMMPS, LAMMPS uses one of them,
+depending on the order of the neighbors or the numbering of the atoms. MDAPY uses the mean
+of both, so its results do not depend on the order.
+
+**Values of single atoms.** The energy and the virial of a pair are divided equally between
+its two atoms, and those of an angle among its three atoms. The heat flux of
+[Green–Kubo](../../properties/green-kubo.md) and [HNEMD](../../properties/hnemd.md) would be
+wrong with these values. For it, MDAPY assigns the whole energy of an angle to its central
+atom, and each atom has the virial that follows from the derivatives of the energies of the
+other atoms with respect to its position ([Fan et al.
+(2015)](../../reference/references.md#fan2015)). The totals are the same.
+
+**Not available.** `StillingerWeber` does not support the `threebody off` keyword or the
+styles `sw/mod` and `sw/angle/table` of LAMMPS.
 
 ## Errors
 
-`StillingerWeber` raises `InvalidParameter` for a file that cannot be read,
-is in other units than metal, or whose values are not entries of 14; an entry
-with a word for a number, numbers that are not finite or negative parameters
-but cos θ0; two entries of one triplet; a missing triplet of the elements
-used; elements that are not in the file, named twice, or labels that are not
-elements and are not mapped; and atoms of an element it has no entries for.
+`StillingerWeber` raises `InvalidParameter` for:
+
+- a file that cannot be read, that is in other units than metal, or whose values do not form
+  entries of 14;
+- an entry with a word instead of a number, a number that is not finite, or a negative
+  parameter other than cos θ0;
+- two entries for the same triplet, or a missing triplet of the elements that you use;
+- an element that is not in the file or that you name twice;
+- a label that is not an element, without a mapping.
+
+`compute` raises `InvalidParameter` for an atom of an element that has no entries, and
+`MissingProperty` when the system has no `element` column.
 
 !!! quote "Please cite"
-    [Stillinger and Weber (1985)](../../reference/references.md#stillinger1985), and the paper of the parameters.
+    [Stillinger and Weber (1985)](../../reference/references.md#stillinger1985), and the
+    paper of the parameters.

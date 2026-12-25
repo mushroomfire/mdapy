@@ -1,5 +1,11 @@
 # Pair potentials
 
+In a pair potential the energy of two atoms depends only on their distance and their
+elements. MDAPY has four of them, which you create from a few numbers instead of a file:
+`LennardJones` and `Morse`, the [Uhlenbeck–Ford model](#the-uhlenbeckford-model) and the
+[ZBL repulsion](#the-zbl-repulsion). They compute the same energies and forces as the pair
+styles of LAMMPS.
+
 ```python
 from mdapy.calculators import LennardJones, Morse
 
@@ -17,7 +23,7 @@ morse = Morse(
 lj.elements, lj.cutoff
 ```
 
-The energy of two atoms against their distance, of both potentials:
+To see the two potentials, compute the energy of two atoms at different distances:
 
 ```python
 import numpy as np
@@ -50,67 +56,73 @@ with plot.style():
 
 ![The energy of a pair of the Lennard-Jones and the Morse potential](images/pair-potentials.png)
 
-*The Lennard-Jones potential of argon and krypton, their pair mixed by the
-geometric means, and the Morse potential of copper and nickel: each pair
-lowest at 2^(1/6) σ, or at r0, by ε or D0.*
+*Energy of two atoms against their distance. Left: the Lennard-Jones potential of argon and
+krypton. Right: the Morse potential of copper and nickel.*
 
-`LennardJones(parameters, cutoff, *, mixing="geometric", shift=False)` and
-`Morse(parameters, cutoff, *, shift=False)` are pair potentials with numbers
-for each pair of elements, computed as LAMMPS computes `pair_style lj/cut`
-and `pair_style morse`. Their energy is
+Each curve has its minimum at the distance 2^(1/6) σ for Lennard-Jones and r0 for Morse,
+with a depth of ε or D0. For Ar–Kr, σ and ε are the geometric means of the values of the two
+elements.
+
+## Lennard-Jones and Morse
+
+`LennardJones(parameters, cutoff, *, mixing="geometric", shift=False)` corresponds to
+`pair_style lj/cut` of LAMMPS, and `Morse(parameters, cutoff, *, shift=False)` to
+`pair_style morse`. Below the cutoff of a pair the energies are
 
 $$
 E_{LJ}(r) = 4 \varepsilon \left[ \left( \frac{\sigma}{r} \right)^{12} -
 \left( \frac{\sigma}{r} \right)^{6} \right], \qquad
-E_{M}(r) = D_0 \left[ e^{-2 \alpha (r - r_0)} - 2 e^{-\alpha (r - r_0)} \right]
+E_{M}(r) = D_0 \left[ e^{-2 \alpha (r - r_0)} - 2 e^{-\alpha (r - r_0)} \right],
 $$
 
-below the cutoff of the pair, and zero beyond.
+and beyond it they are zero.
 
-## Parameters
+### Parameters
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `parameters` | mapping, or sequence of float64 for `LennardJones` | keyed by an element, the numbers of its pairs with itself; by a tuple of two elements, as `("Cu", "Ni")`, those of that pair: (ε, σ) or (ε, σ, cutoff) of `LennardJones`, (D0, α, r0) or (D0, α, r0, cutoff) of `Morse` |
-| `cutoff` | float64 | cutoff in Å of the pairs given none |
-| `mixing` | str | of `LennardJones`, how the pairs of two elements given alone mix, as `pair_modify mix`: `"geometric"` (ε, σ and the cutoff), `"arithmetic"` (ε geometric, σ and the cutoff arithmetic, Lorentz–Berthelot) or `"sixthpower"` |
-| `shift` | bool | take off each pair its energy at its cutoff, as `pair_modify shift yes`, so that the energy goes to zero there |
-| `device` | str | `"cpu"`, or `"cuda"` to compute on an NVIDIA GPU: see [On the GPU](../gpu.md) |
-| `precision` | str or `None` | on the GPU `"mixed"` (by default) or `"double"`; the processor computes in double precision only |
+| `parameters` | mapping, or sequence of float64 for `LennardJones` | the numbers of each pair: (ε, σ) or (ε, σ, cutoff) for `LennardJones`, (D0, α, r0) or (D0, α, r0, cutoff) for `Morse`. An element as the key means a pair of two atoms of this element, a tuple such as `("Cu", "Ni")` a pair of these two elements |
+| `cutoff` | float64 | the cutoff in Å of the pairs that have none in `parameters` |
+| `mixing` | str | for `LennardJones`, how the numbers of two different elements are mixed if you do not specify their pair, as `pair_modify mix` in LAMMPS: `"geometric"` (ε, σ and the cutoff), `"arithmetic"` (ε geometric, σ and the cutoff arithmetic, Lorentz–Berthelot) or `"sixthpower"` |
+| `shift` | bool | subtract from each pair its energy at the cutoff, as `pair_modify shift yes`, so that the energy goes to zero there |
+| `device` | str | `"cpu"` (the default) or `"cuda"` for the [GPU](../gpu.md) |
+| `precision` | str or `None` | `"mixed"` (the default on the GPU) or `"double"`. The processor always computes in double precision |
 
-`LennardJones((ε, σ), cutoff)`, numbers alone, is one kind of atom of any
-element: it computes systems that have no elements.
+If you need only one kind of atom, pass the numbers alone: `LennardJones((ε, σ), cutoff)`.
+Every atom is then of this kind, whatever its element, and the system does not even need
+elements.
 
-Morse parameters do not mix: every pair of the elements needs its own, as in
-LAMMPS. A pair given as a tuple is taken as it is, and an element given both
-alone and as its own pair must have the same numbers in both.
+The parameters of Morse cannot be mixed. As in LAMMPS, you must specify every pair of the
+elements. If you specify a pair of an element with itself in both ways, by the element and
+by a tuple, the numbers must be the same.
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `elements` | tuple of str or `None` | the elements, in the order of the parameters; `None` for one kind of atom |
+| `elements` | tuple of str or `None` | the elements, in the order of the parameters; `None` if there is one kind of atom |
 | `cutoffs` | (E, E) float64 | the cutoff of each pair of elements in Å |
-| `cutoff` | float64 | the largest of them |
-| `epsilon`, `sigma` | (E, E) float64 | of `LennardJones`, the numbers of each pair after mixing |
+| `cutoff` | float64 | the largest cutoff in Å |
+| `epsilon`, `sigma` | (E, E) float64 | for `LennardJones`, the numbers of each pair after mixing |
 
-The energy and the virial of each pair are shared equally between its two
-atoms. The long-range corrections of LAMMPS (`pair_modify tail`) and the
-weights of bonded neighbors (`special_bonds`) are not part of these
-calculators.
+The energy and the virial of each pair are divided equally between its two atoms. The
+long-range corrections of LAMMPS (`pair_modify tail`) and its weights for bonded neighbors
+(`special_bonds`) are not available.
 
 ## The Uhlenbeck–Ford model
 
-`UhlenbeckFord(parameters, cutoff, *, mixing="geometric", shift=False)` is the
-Uhlenbeck–Ford model of LAMMPS's `pair_style ufm`, a soft repulsion of finite reach,
+The Uhlenbeck–Ford model is a soft repulsion with a short range. The free energy of a liquid
+with this potential is known ([Paula Leite et al.
+(2016)](../../reference/references.md#paulaleite2016)), and therefore it is the reference
+from which MDAPY computes the [free energies](../../properties/free-energy.md#definition) of
+other liquids. `UhlenbeckFord(parameters, cutoff, *, mixing="geometric", shift=False)`
+corresponds to `pair_style ufm` of LAMMPS:
 
 $$
 E_{UF}(r) = -\varepsilon \ln\left(1 - e^{-r^2/\sigma^2}\right),
 $$
 
-with ε in eV and σ in Å, the reference liquid of
-[free energies](../../properties/free-energy.md#definition), whose own free energy is known
-([Paula Leite et al. (2016)](../../reference/references.md#paulaleite2016)).
-Its parameters, mixing and shift are those of `LennardJones`: (ε, σ) or
-(ε, σ, cutoff) for an element or a pair, or numbers alone for any atom.
+with ε in eV and σ in Å. The parameters, the mixing and the shift work as for
+`LennardJones`: pass (ε, σ) or (ε, σ, cutoff) for an element or a pair, or the numbers alone
+for any atom.
 
 ```python
 from mdapy.calculators import UhlenbeckFord
@@ -120,9 +132,15 @@ model = UhlenbeckFord((1.29, 1.5), 6.0)  # ε = 50 kT at 300 K, σ = 1.5 Å
 
 ## The ZBL repulsion
 
-`ZBL(elements, inner, cutoff)` is the universal screened repulsion of two nuclei of
-[Ziegler et al. (1985)](../../reference/references.md#ziegler1985), as LAMMPS's
-`pair_style zbl`:
+Two atoms that come much closer than in a solid, to a few tenths of an ångström, repel each
+other mainly through their nuclei. This happens in the cascades of radiation damage, and
+most potentials are not fitted for it. `ZBL(elements, inner, cutoff)` is the universal
+repulsion of [Ziegler et al. (1985)](../../reference/references.md#ziegler1985) for this
+case. You normally add it to another potential with an [`Overlay`](overlay.md), with a
+`cutoff` below the distance of nearest neighbors in the crystal, so that the crystal does
+not change.
+
+It corresponds to `pair_style zbl` of LAMMPS:
 
 $$
 E_{ZBL}(r) = \frac{Z_i Z_j e^2}{4 \pi \varepsilon_0 r}\, \phi(r / a), \qquad
@@ -134,13 +152,9 @@ $$
 + 0.28022\, e^{-0.40290 x} + 0.02817\, e^{-0.20162 x},
 $$
 
-with $Z_i$ and $Z_j$ the atomic numbers of the elements. From `inner` to `cutoff`
-a polynomial in $r - r_\text{inner}$ added to it brings its energy and its first
-two derivatives to zero at the cutoff. It is the repulsion of atoms that come much
-closer than in a solid, a few tenths of an ångström apart in a cascade of radiation
-damage, where most potentials are not fitted: [overlaid](overlay.md) on a potential
-it gives the close collisions, its `cutoff` below the nearest neighbors of the
-crystal.
+where $Z_i$ and $Z_j$ are the atomic numbers of the elements. Between `inner` and `cutoff` a
+polynomial in $r - r_\text{inner}$ is added, so that the energy and its first two
+derivatives go to zero at the cutoff.
 
 ```python
 from mdapy.calculators import ZBL
@@ -150,25 +164,39 @@ zbl = ZBL(["Cu", "Ni"], 1.0, 2.0)  # switched off between 1 and 2 Å
 
 | Parameter | Type | Unit | Meaning |
 |---|---|---|---|
-| `elements` | sequence of str | | the elements, whose atomic numbers are the charges of the nuclei |
-| `inner` | float64 | Å | the distance from which it is switched off |
-| `cutoff` | float64 | Å | the distance beyond which it is zero, greater than `inner` |
-| `device`, `precision` | str | | as for the others |
+| `elements` | sequence of str | | the elements. Their atomic numbers are the charges of the nuclei |
+| `inner` | float64 | Å | the distance at which the switching off begins |
+| `cutoff` | float64 | Å | the distance beyond which the repulsion is zero, larger than `inner` |
+| `device`, `precision` | str | | as for the other pair potentials |
 
-Its attributes are `elements`, `inner`, `cutoffs` and `cutoff`.
+It has the attributes `elements`, `inner`, `cutoffs` and `cutoff`.
 
 ## Errors
 
-The calculators raise `InvalidParameter` for parameters that are not a
-mapping with an entry, a key that is not an element or a pair of elements,
-numbers of the wrong count or not finite, a negative ε or D0, a σ, α or r0
-that is not positive, a cutoff that is not positive, an unknown mixing rule,
-a pair given twice with other numbers, a pair of elements without numbers,
-and atoms of an element they have no numbers for. `ZBL` raises it for
-elements that are not a sequence of different elements, and an `inner` that is not
-positive and less than the cutoff.
+All four raise `InvalidParameter` for:
+
+- something that is not an element;
+- a cutoff that is not positive;
+- an atom of an element that they have no numbers for, when you compute a system.
+
+`LennardJones`, `Morse` and `UhlenbeckFord` also raise it for:
+
+- `parameters` that are not a mapping with at least one entry, except the numbers alone for
+  `LennardJones` and `UhlenbeckFord`;
+- a wrong count of numbers, or numbers that are not finite;
+- a negative ε or D0, or a σ, α or r0 that is not positive;
+- a pair of elements without numbers, or a pair that is specified twice with different
+  numbers;
+- an unknown mixing rule.
+
+`ZBL` also raises it when `elements` is not a sequence of different elements, or when
+`inner` is not positive and smaller than the cutoff.
+
+`compute` raises `MissingProperty` when the system has no `element` column, except with
+numbers alone.
 
 !!! quote "Please cite"
     [Jones (1924)](../../reference/references.md#jones1924),
     [Morse (1929)](../../reference/references.md#morse1929) or
-    [Ziegler et al. (1985)](../../reference/references.md#ziegler1985), and the paper of the parameters.
+    [Ziegler et al. (1985)](../../reference/references.md#ziegler1985), and the paper of the
+    parameters.

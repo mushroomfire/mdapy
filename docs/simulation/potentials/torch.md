@@ -1,15 +1,17 @@
 <!-- needs: torch -->
 # Models of PyTorch
 
-<p class="runs-on" markdown>**Runs on** the processor, on many processes · a GPU of PyTorch, the steps of the dynamics on the processor · LAMMPS has such models through `pair_style mliap` and the pair styles of each model</p>
+<p class="runs-on" markdown>**Runs on** the processor, also with many processes, or on a GPU through PyTorch, where the processor still computes the time steps · LAMMPS runs such models with `pair_style mliap` or the pair style of each model</p>
 
-`Torch(model)` computes the energies, forces and virials of a machine-learned
-potential written in PyTorch: a model compiled ahead of time by AOTInductor into a
-`.pt2` package, which runs without Python code of the model, or a
-`torch.nn.Module`. It needs PyTorch, `pip install mdapy[torch]`, or the build of
-[pytorch.org](https://pytorch.org) for your GPU.
-The PyTorch of PyPI is built with CUDA 13 on Linux and no longer computes on a V100, which
-needs a build with CUDA 12.6: `torch.cuda.get_arch_list()` must name `sm_70`.
+`Torch(model)` lets you use a machine-learned potential that is written in PyTorch, with
+energies, forces and virials like any other calculator. The model can be a
+`torch.nn.Module`, or a `.pt2` package that AOTInductor, a compiler of PyTorch, has made
+from it. A package runs without the Python code of the model.
+
+You need PyTorch: `pip install mdapy[torch]`, or the build for your GPU from
+[pytorch.org](https://pytorch.org). On Linux, the PyTorch of PyPI is built with CUDA 13 and
+no longer works on a V100. That GPU needs a build with CUDA 12.6, for which
+`torch.cuda.get_arch_list()` contains `sm_70`.
 
 <!-- skip-test -->
 ```python
@@ -27,33 +29,38 @@ with MolecularDynamics(iron, potential, timestep=0.001) as md:
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `model` | str, path-like or `torch.nn.Module` | the `.pt2` package, or the module |
-| `elements` | sequence of str or `None` | the elements of the types of the model, in their order, in place of those of the model |
-| `cutoff` | float64 or `None` | the cutoff of the model in Å, in place of its own |
-| `reach` | float64 or `None` | how far the energy of an atom depends on other atoms in Å, at least the cutoff: the cutoff and those of the message layers; by default that of the model, or the cutoff |
-| `dtype` | str or `None` | `"float32"` or `"float64"`, the dtype of the vectors the model takes and of its results, in place of its own |
-| `magnetic` | bool or `None` | whether the model takes the moments of the atoms, in place of its own; see [Magnetic models](#magnetic-models) |
-| `device` | str or `None` | of a module, `"cpu"` (by default) or `"cuda"`; a package computes on the device it was compiled for |
+| `model` | str, path-like or `torch.nn.Module` | the `.pt2` package or the module |
+| `elements` | sequence of str or `None` | the elements of the model, in the order in which it numbers them |
+| `cutoff` | float64 or `None` | the cutoff of the model in Å |
+| `reach` | float64 or `None` | how far away, in Å, other atoms can influence the energy of an atom: the cutoff plus the cutoffs of the message layers. The default is the cutoff |
+| `dtype` | str or `None` | `"float32"` or `"float64"` (the default), the precision of the vectors that the model receives and of its results |
+| `magnetic` | bool or `None` | whether the model needs the magnetic moments of the atoms (see [Magnetic models](#magnetic-models)) |
+| `device` | str or `None` | for a module, `"cpu"` (the default) or `"cuda"`. A package always computes on the device it was compiled for |
+
+A model normally states its own `elements`, `cutoff`, `reach`, `dtype` and `magnetic`, a
+module as attributes with these names and a package in its [metadata](#packages). A value
+that you pass to `Torch` replaces the one of the model.
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `path` | str or `None` | the package, `None` for a module |
+| `path` | str or `None` | the package, or `None` for a module |
 | `elements` | tuple of str | the elements of the model |
 | `cutoff` | float64 | the cutoff in Å |
-| `reach` | float64 | how far the energy of an atom reaches, in Å |
+| `reach` | float64 | the reach in Å, as above |
 | `dtype` | str | `"float32"` or `"float64"` |
-| `magnetic` | bool | whether the model takes the moments of the atoms |
+| `magnetic` | bool | whether the model needs the magnetic moments of the atoms |
 | `device` | str | `"cpu"` or `"cuda"` |
-| `precision` | str | `"double"` for a model of float64, `"mixed"` for one of float32 |
+| `precision` | str | `"double"` for a model in float64, `"mixed"` for one in float32 |
 
 | Method | Returns |
 |---|---|
-| `compute(system, properties, *, neighbors=None)` | as every calculator: the energy, the energies of the atoms, the forces, the virial and the virials of the atoms; of a magnetic model also `mforces` |
+| `compute(system, properties, *, neighbors=None)` | the results of [every calculator](calculators.md#results): the energy, the energies of the atoms, the forces, the virial and the virials of the atoms; for a magnetic model also `mforces` |
 
 ## The model
 
-The model takes the pairs of atoms within its cutoff and gives the energy of each
-atom and the derivative of their sum with the vector of each pair:
+MDAPY finds the pairs of atoms within the cutoff and passes them to the model. The model
+returns the energy of each atom, and the derivative of the total energy with respect to the
+vector of each pair:
 
 ```text
 energies, gradient = model(rij, i, j, types)
@@ -62,24 +69,25 @@ energies, gradient = model(rij, i, j, types)
 | Argument | Shape and dtype | Meaning |
 |---|---|---|
 | `rij` | (P, 3), the dtype of the model | the vector from atom `i` to the image of atom `j` of each pair, in Å |
-| `i`, `j` | (P,) int64 | the atoms of each pair; every pair comes both ways |
+| `i`, `j` | (P,) int64 | the atoms of each pair. Every pair is there twice, once in each direction |
 | `types` | (N,) int64 | the index of the element of each atom in `elements` |
 | `energies` | (N,) | the energy of each atom in eV |
-| `gradient` | (P, 3) | the derivative of the sum of `energies` with each `rij`, in eV/Å |
+| `gradient` | (P, 3) | the derivative of the sum of `energies` with respect to each `rij`, in eV/Å |
 
-The force on atom k is the sum of the `gradient` of its pairs as `i` less that of
-its pairs as `j`, the virial is the sum of −`rij` ⊗ `gradient` over the pairs, and
-half of the virial of each pair goes to each of its two atoms. These virials of the
-atoms sum to the virial; they are not those of the heat flux of a many-body model,
-and [Green–Kubo](../../properties/green-kubo.md) and
-[HNEMD](../../properties/hnemd.md) do not take the calculator. A model of float32
-takes `rij` in float32; the positions, the vectors before the model and every sum
-after it are in float64.
+MDAPY computes the forces and the virial from `gradient`. The force on atom k is the sum of
+`gradient` over the pairs in which k is `i`, minus the sum over those in which it is `j`.
+The virial is the sum of −`rij` ⊗ `gradient` over all pairs, and half of the virial of each
+pair is added to each of its two atoms.
 
-A module gives its elements, cutoff, reach and dtype as attributes of these names,
-or they are given to `Torch`. Its `forward` may compute the gradient with
-`torch.autograd.grad`; with its tensors on the device of `rij`, it runs on the
-processor and on the GPU alike:
+These virials of the atoms add up to the total virial, but for a many-body model they do not
+give the heat flux. [Green–Kubo](../../properties/green-kubo.md) and
+[HNEMD](../../properties/hnemd.md) therefore refuse a `Torch` calculator.
+
+A model in float32 receives `rij` in float32. MDAPY itself keeps the positions, computes the
+vectors and adds up the results in float64.
+
+The `forward` of a module can compute the gradient with `torch.autograd.grad`. If it creates
+its tensors on the device of `rij`, the same module runs on the processor and on the GPU:
 
 ```python
 import torch
@@ -108,8 +116,8 @@ result = potential.compute(copper, ("energy", "forces"))
 
 ## Magnetic models
 
-A magnetic model takes the moments of the atoms too, the column `magmoms` in Bohr
-magnetons, and gives the derivative of the energy with them:
+A magnetic model also receives the magnetic moments of the atoms, from the column `magmoms`
+in Bohr magnetons, and returns the derivative of the energy with respect to them:
 
 ```text
 energies, gradient, dm = model(rij, i, j, types, magmoms)
@@ -118,14 +126,15 @@ energies, gradient, dm = model(rij, i, j, types, magmoms)
 | Argument | Shape and dtype | Meaning |
 |---|---|---|
 | `magmoms` | (N, 3), the dtype of the model | the moment of each atom, in μ<sub>B</sub> |
-| `dm` | (N, 3) | the derivative of the sum of `energies` with each moment, in eV/μ<sub>B</sub> |
+| `dm` | (N, 3) | the derivative of the sum of `energies` with respect to each moment, in eV/μ<sub>B</sub> |
 
-The field on the moments, `mforces`, is −`dm`, the same field as that of
-[`SpinHamiltonian`](../spin-lattice.md), and their `mforces` add up in an `Overlay`.
-The sizes of the moments are free: the model sees each moment whole, its direction
-and its size. A module says it is magnetic with an attribute `magnetic = True`, a
-package with `magnetic` `"1"` in its metadata, or `Torch(..., magnetic=True)` says it
-for either:
+The calculator then also computes `mforces`, the field on the moments, which is −`dm`.
+[`SpinHamiltonian`](../spin-lattice.md) uses the same definition, so an
+[`Overlay`](overlay.md) can add the fields of both. The model receives each moment as a
+vector with its direction and its size, and the sizes can change.
+
+To mark a model as magnetic, set the attribute `magnetic = True` in a module, or `magnetic`
+to `"1"` in the metadata of a package. `Torch(..., magnetic=True)` works for both:
 
 ```python
 import numpy as np
@@ -157,24 +166,29 @@ iron = iron.with_columns(magmoms=up)
 result = Torch(Exchange()).compute(iron, ("energy", "forces", "mforces"))
 ```
 
-In [spin-lattice dynamics](../spin-lattice.md) the moments of a magnetic model move
-in its field as in that of any calculator that gives `mforces`, with
-`SpinLangevin(..., longitudinal=...)` for [moments of free sizes](../spin-lattice.md#moments-of-free-sizes)
-and `precession=False` for [averages at a temperature](../spin-lattice.md#averages-without-precession),
-as a Curie temperature.
+You can use a magnetic model for [spin-lattice MD](../spin-lattice.md) like any calculator
+with `mforces`. Pass `SpinLangevin(..., longitudinal=...)` if the [sizes of the
+moments](../spin-lattice.md#moments-of-free-sizes) should change too. For [averages at a
+temperature](../spin-lattice.md#averages-without-precession), such as the magnetization from
+which you find a Curie temperature, use `precession=False`.
 
 ## Packages
 
-A package is a model exported by `torch.export` with any number of atoms and pairs
-and compiled by AOTInductor, for the processor or for a GPU, with the elements and
-the cutoff in its metadata, all as strings: `elements`, the symbols separated by
-spaces; `cutoff` in Å; and if they are not the defaults, `reach` in Å, `dtype` and
-`magnetic`. The package of a magnetic model is exported with `magmoms` as a fifth
-input of the atoms.
-AOTInductor does not differentiate the program it compiles: the exported program
-gives the gradient itself, written out or traced through `torch.autograd.grad`
-with `torch.fx.experimental.proxy_tensor.make_fx` before the export. Tools of the
-models make their packages; by hand, for a pair potential with its gradient written out:
+Many programs that train models can also write the package. To make one yourself, export the
+model with `torch.export` for any number of atoms and pairs, and compile it with AOTInductor
+for the processor or for a GPU. The metadata of the package tell MDAPY what it needs to
+know. All values are strings:
+
+- `elements`: the symbols, separated by spaces;
+- `cutoff` in Å;
+- `reach` in Å, `dtype` and `magnetic`, if they differ from the defaults.
+
+For a magnetic model, export the program with `magmoms` as the fifth input.
+
+AOTInductor cannot differentiate the program that it compiles, so the exported program must
+compute the gradient itself. You can write the derivative out, or trace the model through
+`torch.autograd.grad` with `torch.fx.experimental.proxy_tensor.make_fx` before the export.
+This example is a pair potential with its gradient written out:
 
 <!-- skip-test -->
 ```python
@@ -217,35 +231,44 @@ torch._inductor.aoti_compile_and_package(
 )
 ```
 
-On the processor, PyTorch takes MDAPY's [number of threads](../../structures/parallelism.md#choosing-the-number-of-threads),
-when the calculator is made and at each computation after the number changes.
-The kernels of a package follow it if the package was compiled with
-`"cpp.dynamic_threads": True`; without it, PyTorch may fix in the package the
-number of threads of the machine that compiled it.
+**Threads.** On the processor PyTorch uses the [number of threads of
+MDAPY](../../structures/parallelism.md#choosing-the-number-of-threads), also when you change
+it later. For a package this requires that you compile it with
+`"cpp.dynamic_threads": True`, as above. Otherwise PyTorch may fix the number of threads to
+that of the machine on which the package was compiled.
 
-A package compiled for `cuda` computes on the GPU of PyTorch; the neighbor list
-and the steps of the dynamics stay on the processor, and each step sends the
-positions to the GPU and takes back the forces. The pairs of the list go to the
-GPU when it is built, and stay there until the next build: the dynamics gives the
-calculator its list with the skin, of which it takes the pairs within the cutoff
-at each step.
+**On a GPU.** A model on the GPU computes only the forces there. The processor finds the
+neighbors and moves the atoms. In each step MDAPY sends the positions to the GPU and gets
+the forces back. The pairs are sent only when a new neighbor list is built. This list
+contains a skin beyond the cutoff, so MDAPY selects the pairs within the cutoff in each step
+before it calls the model.
 
 ## On several processes
 
-On [several processes](../processes.md), each computes the atoms of its brick and
-the ghosts around it whole, as [MIRAP](mirap.md) does: it takes the
-ghosts within twice the `reach`, and the neighbors of those within twice the `reach`
-less the cutoff. The run is that of one process, to the rounding of the forces. A model
-with message layers must give its `reach`: with only its cutoff, the processes
-miss the atoms its messages come from.
+On [several processes](../processes.md) each process computes the atoms of its part of the
+box together with copies of the atoms around it, the ghosts, as for [MIRAP](mirap.md) on the
+processor. The results are those of one process, to the rounding of the forces. The process
+needs the ghosts within twice the `reach`, and it needs the neighbors of those atoms that
+lie within twice the `reach` minus the cutoff.
+
+A model with message layers must state its `reach`. If MDAPY knows only the cutoff, the
+processes miss atoms that the messages come from, and the forces are wrong.
 
 ## Errors
 
-The atoms need an `element` column. Elements the model does not have raise
-`InvalidParameter`, as do a model without its elements or cutoff, a package given
-another device than its own, `device="cuda"` where PyTorch finds no GPU, results
-of the wrong shapes or number, and moments that are not finite. A magnetic model
-raises `MissingProperty` for atoms without a `magmoms` column; a model that is not
-magnetic, for `mforces`. A file that is not a package raises
-[`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError);
-a missing one, `FileNotFoundError`; without PyTorch, `ImportError`.
+`Torch` raises `ImportError` when PyTorch is not installed, `FileNotFoundError` for a
+missing file and
+[`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError) for a
+file that is not a package. It raises `InvalidParameter` for:
+
+- a model without `elements` or `cutoff`, when you do not pass them either;
+- a `device` other than the one a package was compiled for;
+- `device="cuda"` when PyTorch finds no GPU.
+
+`compute` raises `MissingProperty` when the system has no `element` column or, for a
+magnetic model, no `magmoms` column. It raises `InvalidParameter` for:
+
+- an element that the model does not have;
+- moments that are not finite;
+- `mforces` from a model that is not magnetic;
+- a model that returns the wrong number of results or results of the wrong shape.

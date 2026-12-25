@@ -60,7 +60,7 @@ response.born_charges  # 对角元：Si 为 +2.696，C 为 −2.703
 
 ## 定义 { #definition }
 
-方法来自 [Baroni 等 (2001)](../reference/references.md#baroni2001) 和 [Gonze 与 Lee (1997)](../reference/references.md#gonze1997)。公式采用 hartree 原子单位。$f$ 是满带的占据数：不考虑自旋时为 2；有自旋时为 1，这时对能带的求和也遍历两种自旋。
+方法来自 [Baroni 等 (2001)](../reference/references.md#baroni2001) 和 [Gonze 和 Lee (1997)](../reference/references.md#gonze1997)。公式采用 hartree 原子单位。$f$ 是满带的占据数：不考虑自旋时为 2；有自旋时为 1，这时对能带的求和也遍历两种自旋。
 
 在晶体中，位置算符 $r_a$ 通过它与哈密顿量的对易子 $[H, r_a] = -i\, \partial H_k / \partial k_a$ 出现，这就是动能和赝势投影子对波矢的导数。对能量为 $\varepsilon_v$ 的每条占据带 $\psi_v$，由方程
 
@@ -94,7 +94,7 @@ $$
 
 ### 超软赝势与 PAW { #ultrasoft-pseudopotentials-and-paw }
 
-使用这些赝势时，能带的正交归一是相对于重叠算符 $S = 1 + \sum_{ij} |\beta_i\rangle q_{ij} \langle\beta_j|$ 而言的。对位于 $\tau$ 的原子，每一对投影子有缀加电荷 $Q_{ij}(r)$，它的积分为 $q_{ij}$，相对于原子的偶极矩为 $d^a_{ij} = \int (r - \tau)_a\, Q_{ij}(r)\, dr$。这时能带之间的位置矩阵元按 [Tóbik 与 Dal Corso (2004)](../reference/references.md#tobik2004) 计算：
+使用这些赝势时，能带的正交归一是相对于重叠算符 $S = 1 + \sum_{ij} |\beta_i\rangle q_{ij} \langle\beta_j|$ 而言的。对位于 $\tau$ 的原子，每一对投影子有缀加电荷 $Q_{ij}(r)$，它的积分为 $q_{ij}$，相对于原子的偶极矩为 $d^a_{ij} = \int (r - \tau)_a\, Q_{ij}(r)\, dr$。这时能带之间的位置矩阵元按 [Tóbik 和 Dal Corso (2004)](../reference/references.md#tobik2004) 计算：
 
 $$
 (H - \varepsilon_v S + \alpha S P_v S)\, x^a_v = -i\, P_c^\dagger

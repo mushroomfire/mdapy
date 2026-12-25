@@ -160,7 +160,7 @@ with plot.style():
 
 ### 超胞收敛了吗？ { #converged-with-the-supercell }
 
-计算中略去了超出超胞范围的力常数。为了看出它们的影响有多大，在 6 × 6 × 6 个惯用晶胞的超胞中再次计算 Ni 的色散，超胞以原胞的矩阵给出：
+计算中略去了超出超胞范围的力常数。为了看出它们的影响有多大，在 6 × 6 × 6 个惯用晶胞的超胞中再次计算 Ni 的色散，超胞用以原胞为单位的整数矩阵给出：
 
 ```python
 matrix = 6 * conventional["Ni"].box.matrix @ np.linalg.inv(primitive["Ni"].box.matrix)
@@ -331,7 +331,7 @@ MD 把原子当作经典粒子。准谐近似是量子力学的，包含零点�
 
 [Laplanche 等 (2018)](../reference/references.md#laplanche2018) 用共振超声测量了 CrCoNi 的弹性模量，并把它们拟合为温度的函数。超声振动太快，热量来不及流动，因此这些模量是绝热的。所以必须用模型的绝热弹性常数来比较，并用 Voigt–Reuss–Hill 方法对多晶的取向求平均。
 
-MD 给出的是等温弹性常数。绝热弹性常数与它的差别来自应变释放的热量，代码从同一温度下的准谐近似取得这个修正。在立方晶体中，C11 和 C12 的修正相同，C44 的修正为零。因此它使体模量增大，而剪切模量不变：
+MD 给出的是等温弹性常数。绝热弹性常数与它的差别来自应变释放的热量，代码从同一温度下的准谐近似取得这个修正。在立方晶体中，C11 和 C12 的修正相同，C44 的修正为零。因此它使体积模量增大，而剪切模量不变：
 
 <!-- skip-test -->
 ```python
@@ -394,7 +394,7 @@ shear modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
   900 K: 69.3, 69.1, 69.3, 69.6
 ```
 
-![CrCoNi 的杨氏模量和剪切模量随温度的变化：准谐近似以及应变法和涨落法分子动力学下的 MIRAP 模型，与实验测量比较](images/crconi-moduli.png)
+![CrCoNi 的杨氏模量和剪切模量随温度的变化。MIRAP 模型采用准谐近似，以及应变法和涨落法的分子动力学，并与实验测量比较](images/crconi-moduli.png)
 
 *多晶 CrCoNi 的杨氏模量和剪切模量随温度的变化，来自 MIRAP 模型的三种方法和对实验测量的拟合（叉号）。*
 
@@ -408,4 +408,4 @@ shear modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
 
 下一篇：[用生成结构构建铝的训练集](aluminium-training.md)。
 
-<!-- translated from a264e939c7e5 -->
+<!-- translated from 3883166d4e1c -->

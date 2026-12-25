@@ -136,7 +136,7 @@ with plot.style():
 
 - **电子与空穴的吸引。** 没有考虑这种作用，所以硅在 3.4 eV 处的第一个强峰偏弱。对 MgO、LiF 和金刚石等宽带隙晶体，带隙以下的束缚激子完全没有出现。
 - **局域场。** 电子不响应彼此的场，因此静态极限比包含局域场的 [`dielectric`](dielectric.md) 的结果高几个百分点。
-- **正确的带隙。** LDA 和 GGA 泛函的带隙偏小，因此吸收开始的能量偏低，静态极限偏大。`scissors` 按 [Levine 与 Allan (1989)](../reference/references.md#levine1989) 的方法把空带整体向上移动一个常数，能带之间的位置矩阵元保持不变。光谱整体向高能移动而形状不变，静态极限降低。
+- **正确的带隙。** LDA 和 GGA 泛函的带隙偏小，因此吸收开始的能量偏低，静态极限偏大。`scissors` 按 [Levine 和 Allan (1989)](../reference/references.md#levine1989) 的方法把空带整体向上移动一个常数，能带之间的位置矩阵元保持不变。光谱整体向高能移动而形状不变，静态极限降低。
 - **声子。** 只包括波矢相同的跃迁，所以硅和金刚石在直接带隙以下都是透明的。
 
 对平板模型，张量是整个晶胞的张量，包括真空。
@@ -155,7 +155,7 @@ with plot.style():
 
 ## 定义 { #definition }
 
-介电张量采用 [Ehrenreich 与 Cohen (1959)](../reference/references.md#ehrenreich1959) 的形式，使用 hartree 原子单位。$w_k$ 是网格的权重。$f$ 是一条满带的电子数：不考虑自旋时为 2；有自旋时为 1，这时求和也遍历两种自旋。$f_{nk}$ 是 0 到 1 之间的 Fermi-Dirac 占据数，$\varepsilon_{mn} = \varepsilon_{mk} - \varepsilon_{nk}$，$\Omega$ 是晶胞体积：
+介电张量采用 [Ehrenreich 和 Cohen (1959)](../reference/references.md#ehrenreich1959) 的形式，使用 hartree 原子单位。$w_k$ 是网格的权重。$f$ 是一条满带的电子数：不考虑自旋时为 2；有自旋时为 1，这时求和也遍历两种自旋。$f_{nk}$ 是 0 到 1 之间的 Fermi-Dirac 占据数，$\varepsilon_{mn} = \varepsilon_{mk} - \varepsilon_{nk}$，$\Omega$ 是晶胞体积：
 
 $$
 \varepsilon_{ab}(\omega) = \delta_{ab} + \frac{4\pi}{\Omega} \sum_k w_k f
@@ -169,7 +169,7 @@ $$
 \left(-\frac{\partial f}{\partial \varepsilon}\right)_{nk} v^a_{nn} v^b_{nn},
 $$
 
-其中 $\gamma$ 就是 `damping`。位置矩阵元由速度矩阵元得到，$r_{nm} = -i\, v_{nm} / (\varepsilon_n - \varepsilon_m)$。速度包含动能和赝势投影子对波矢的导数；对超软赝势和 PAW 数据集，还包含重叠算符的导数和缀加电荷的偶极矩（[Tóbik 与 Dal Corso 2004](../reference/references.md#tobik2004)）。对简并能带，$v^a v^b$ 是它们所有矩阵元之和，与简并能带的选取方式无关。
+其中 $\gamma$ 就是 `damping`。位置矩阵元由速度矩阵元得到，$r_{nm} = -i\, v_{nm} / (\varepsilon_n - \varepsilon_m)$。速度包含动能和赝势投影子对波矢的导数；对超软赝势和 PAW 数据集，还包含重叠算符的导数和缀加电荷的偶极矩（[Tóbik 和 Dal Corso 2004](../reference/references.md#tobik2004)）。对简并能带，$v^a v^b$ 是它们所有矩阵元之和，与简并能带的选取方式无关。
 
 虚部在间隔 0.01 eV 的点上计算，点与点之间为线性。不设置 `sigma` 时，每个点的值是在线性四面体中对 $\varepsilon_{mn}$ 等值面的积分（[Blöchl 等 1994](../reference/references.md#blochl1994)，不含其中的修正）。在每个四面体内，$(f_n - f_m)\, v^a v^b$ 是线性的，积分结果再除以 $\omega^2$。费米面上的积分用同样的方法计算。实部是对这个分段线性虚部的严格 Kramers-Kronig 积分。对称性等价的波矢只求解一个，再把它的张量旋转到其他波矢。
 

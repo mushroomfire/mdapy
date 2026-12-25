@@ -77,7 +77,7 @@ render(charged, "images/electronic-bader.png", color="bader_charge", colormap="c
 
 `system.with_columns(bader)` 添加 `bader_charge` 和 `bader_volume` 列，有自旋时还添加 `bader_moment` 列。
 
-**网格上的做法。** MDAPY 使用 [Yu 与 Trinkle (2011)](../reference/references.md#yu2011) 的权重方法。密度网格上的每个点把自己的电子分给密度更高的相邻点，比例由穿过其 Voronoi 胞各个面的通量决定。因此，两个盆交界处的点分别有一部分属于两边；无论晶胞是什么形状，电荷都随网格加密很快收敛。
+**网格上的做法。** MDAPY 使用 [Yu 和 Trinkle (2011)](../reference/references.md#yu2011) 的权重方法。密度网格上的每个点把自己的电子分给密度更高的相邻点，比例由穿过其 Voronoi 胞各个面的通量决定。因此，两个盆交界处的点分别有一部分属于两边；无论晶胞是什么形状，电荷都随网格加密很快收敛。
 
 **原子核处。** 赝势的价电子密度在原子核处不一定有极大值。因此 MDAPY 用价电子密度加上赝势的部分芯电荷来确定盆，芯电荷会在核处产生极大值。用 VASP 计算 Bader 电荷时也是类似的做法，分界面由包含芯电子的全电子密度确定。计数时只计价电子，其中包括超软赝势和 PAW 赝势的缀加电荷。
 

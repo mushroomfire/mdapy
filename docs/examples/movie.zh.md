@@ -124,7 +124,7 @@ def early(part, distance=345.0):
     return on_circle(first + turning * part, distance)
 
 
-# 秒数、眼睛位置、注视点、朝上方向、竖直视角（度）
+# 秒数、相机位置、注视点、朝上方向、竖直视角（度）
 TABLE = [
     (0.0, early(0.0), middle, UP, 30),
     (2.0, early(0.2), middle, UP, 30),
@@ -164,7 +164,7 @@ def camera(seconds):
 - `sliced` 标记一个平面前方的原子，这个平面移进来，然后退回。平面的法向与朝向相机的方向成 55°。从侧面看，盒子仍框在原子周围，能清楚看出原子是被切开的。如果切面正对相机，看起来就像晶体的另一个表面。
 - `gone` 标记一个平面后方的 fcc 原子，这个平面扫过晶体，之后又扫回。
 - `radius` 使靠近相机的原子逐渐缩小直到消失。否则，原子会占满画面，然后突然消失。
-- `focus` 和 `span` 决定相机的位置。相机与焦点的距离，正好使它在当前视角下显示给定的跨度，这里为 20 Å。
+- `focus` 和 `span` 决定相机的位置。焦点是相机前方 20 Å 处的一点，跨度是这个距离处视野的高度。
 - `box` 在相机靠近盒子的边时隐藏这些边，因为它们看起来会像粗大的条。
 
 晶体内部的光照是难点。`bright` 样式按原子能看到多少天空来决定它的明暗，而两个面之间的通道中的原子看不到天空。`ao_distance` 默认没有上限，因此内部的一切都会是黑的。所以当相机靠近原子时，代码减小 `ao_distance`，使只有最近的原子相互遮蔽，并去掉阴影。
@@ -265,7 +265,7 @@ write_movie("movie.mp4", pictures, fps=30)
 
 - **轨迹。** 用 `frames = mdapy.io.read_trajectory("run.dump")` 读入轨迹，在每张图片中绘制 `frames[k]`，使相机移动的同时原子也在运动。
 - **另一种外观。** 使用另一种[样式或其设置](../analysis/visualization/rendering.md)，例如 `style="shiny"`，或用 `fog` 表现纵深。
-- **另一个主题。** 给出任意的 `color` 和 `atoms`，或用 `dislocations=` 绘制体系中的[位错](../analysis/dislocations.md)。
+- **另一种对象。** 给出任意的 `color` 和 `atoms`，或用 `dislocations=` 绘制体系中的[位错](../analysis/dislocations.md)。
 
 ## 另见 { #see-also }
 
@@ -275,4 +275,4 @@ write_movie("movie.mp4", pictures, fps=30)
 
 下一篇：[用 MDAPY 绘制图表](plotting.md)。
 
-<!-- translated from b21d12644f4f -->
+<!-- translated from 41bd4d6d3e94 -->

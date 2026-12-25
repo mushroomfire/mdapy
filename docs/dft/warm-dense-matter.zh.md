@@ -63,7 +63,7 @@ shock = shock_hugoniot(crystal, (e0, crystal.box.volume, 0.0), temperatures, run
 
 ![金刚石的 Hugoniot 曲线：压强与密度、冲击波速度与粒子速度、温度与压强](images/warm-dense-matter.png)
 
-*从 3.515 g/cm³ 开始冲击的金刚石：MDAPY（PBE）的状态，[Gregor et al. (2017)](../reference/references.md#gregor2017) 沿 ⟨110⟩ 的测量值，以及 [Militzer et al. (2021)](../reference/references.md#militzer2021) 数据表（FPEOS）中两点之间的状态。MDAPY 的误差棒只包含模拟长度有限带来的误差，[其他误差](verification.md#the-hugoniot-of-a-shock)更大。*
+*从 3.515 g/cm³ 开始冲击的金刚石：MDAPY（PBE）的状态，[Gregor 等 (2017)](../reference/references.md#gregor2017) 沿 ⟨110⟩ 的测量值，以及 [Militzer 等 (2021)](../reference/references.md#militzer2021) 数据表（FPEOS）中两点之间的状态。MDAPY 的误差棒只包含模拟长度有限带来的误差，[其他误差](verification.md#the-hugoniot-of-a-shock)更大。*
 
 **在哪里熔化。** 在 6.46 g/cm³，两个相都没有位于 Hugoniot 曲线上的状态。过热固体在 10 000 K 时仍在 Hugoniot 曲线下方，到 11 000 K 就熔化；而液体在 8000 K 时已经在曲线上方。这个密度下的物质是两相的混合物，只有一个相的晶胞不能告诉你两相的比例。在这个区域，给 `shock_hugoniot` 传入 `phases`，把两个相都看一看。用[均方位移](../analysis/msd.md)检查每次模拟是否始终保持在你指定的相。
 

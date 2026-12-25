@@ -128,7 +128,7 @@ nl.fits(shifted)  # False
 try:
     CommonNeighborAnalysis().compute(shifted, neighbors=nl)
 except InvalidParameter as error:
-    print(error)  # 近邻列表是针对其他位置或其他盒子构建的
+    print(error)  # the neighbor list was built for other positions or another box
 ```
 
 [能量最小化](../simulation/minimize.md)在各步之间保留自己的列表。这个列表的范围略超出计算器的截断半径，因此只有当某个原子移动得足够远、需要重新搜索时，才会重新搜索。

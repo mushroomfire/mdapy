@@ -167,7 +167,7 @@ $$
 \alpha^2F(\omega) = \frac12 \Big\langle \sum_\nu \omega_{\mathbf q\nu} \lambda_{\mathbf q\nu}\, \delta(\omega - \omega_{\mathbf q\nu}) \Big\rangle_{\mathbf q},
 $$
 
-其中 $N$ 是一种自旋的态密度（[Savrasov 与 Savrasov 1996](../reference/references.md#savrasov1996)）。温度为 $T_e$ 的电子按费米黄金定则把能量传给温度为 $T$ 的声子。如果声子能量远小于 $k_B T$，功率就是 $G (T_e - T)$，其中（[Allen 1987](../reference/references.md#allen1987)）
+其中 $N$ 是一种自旋的态密度（[Savrasov 和 Savrasov 1996](../reference/references.md#savrasov1996)）。温度为 $T_e$ 的电子按费米黄金定则把能量传给温度为 $T$ 的声子。如果声子能量远小于 $k_B T$，功率就是 $G (T_e - T)$，其中（[Allen 1987](../reference/references.md#allen1987)）
 
 $$
 G(T_e) = \frac{4\pi k_B}{\hbar\Omega} \int \left(-\frac{\partial f}{\partial\varepsilon}\right) H(\varepsilon)\, d\varepsilon ,

@@ -219,7 +219,7 @@ Quantum ESPRESSO 沿群的不可约表示移动原子。MDAPY 则移动在群下
 - 密度的变化包括能带变化引起的缀加电荷，以及随原子移动的缀加电荷；
 - 投影子的强度随 $\Delta V^p_\mathrm{Hxc}$ 变化。
 
-使用 PAW 数据集时（[Dal Corso, 2010b](../reference/references.md#dalcorso2010b)），单中心强度也会变化，与各对投影子的占据数呈线性关系。它们的导数在基态处沿每个占据数用中心差分计算。
+使用 PAW 数据集时（[Dal Corso 2010b](../reference/references.md#dalcorso2010b)），单中心强度也会变化，与各对投影子的占据数呈线性关系。它们的导数在基态处沿每个占据数用中心差分计算。
 
 ### 力常数 { #the-force-constants }
 

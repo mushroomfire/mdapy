@@ -397,13 +397,14 @@ volume, for the cold crystal and on the Hugoniot, with the measured Hugoniot of 
 1100 ([Marsh 1980](../reference/references.md#marsh1980)). c: the shock velocity against
 the particle velocity, with the measured points and the linear fit from the same table.*
 
-- **The stacking fault.** In the DFT, the unstable maximum is 175 mJ/m² and the intrinsic
-  fault is 143 mJ/m². The models give 172 and 169 mJ/m² for the first, and 145 and 146
-  mJ/m² for the second. No training cell contains a fault. An intrinsic fault consists of
-  two planes stacked as in hcp, so its energy follows from the energy of hcp relative to
-  fcc. This is 29.6 meV per atom in the DFT, and the model learns it from the hcp cells
-  near equilibrium. At the maximum of the slip, the DFT gives 502 mJ/m², and the models
-  are 16 and 19 % too high, with 583 and 598 mJ/m².
+- **The stacking fault.** In the DFT, the unstable stacking fault energy, the first
+  maximum of the slip, is 175 mJ/m², and the intrinsic fault is 143 mJ/m². The models give
+  172 and 169 mJ/m² for the first, and 145 and 146 mJ/m² for the second. No training cell
+  contains a fault. An intrinsic fault consists of two planes stacked as in hcp, so its
+  energy follows from the energy of hcp relative to fcc. This is 29.6 meV per atom in the
+  DFT, and the model learns it from the hcp cells near equilibrium. At the highest maximum
+  of the slip, the DFT gives 502 mJ/m², and the models are 16 and 19 % too high, with 583
+  and 598 mJ/m².
 - **The cold compression.** At 70 % of the volume, the pressure is 60.7 GPa in the DFT,
   and 63.3 and 61.7 GPa in the models. At 80 %, it is 28.5 GPa in the DFT, and 29.1 and
   28.5 GPa in the models.
@@ -492,8 +493,9 @@ as large as the elastic energy of a strain of 1 %.
 The model does not learn the finite differences of the DFT. It is a smooth function of the
 atomic positions, fitted to hundreds of cells with strains of up to 5 %. It cannot follow
 the jumps, so it averages them out and keeps the smooth curvature below them. This works
-only for the scatter of the labels. If an error is the same in every cell, for example
-that of the pseudopotential, the functional or the smearing, the model learns it as it is.
+only for errors that scatter from cell to cell. If an error is the same in every cell, for
+example that of the pseudopotential, the functional or the smearing, the model learns it
+as it is.
 
 The jumps are a property of aluminum and not of the code. With the same cell,
 pseudopotential, mesh and Gaussian smearing, Quantum ESPRESSO gives 156.8 and 123.4 GPa

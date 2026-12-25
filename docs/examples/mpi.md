@@ -233,9 +233,10 @@ memory and leaves cores idle:
   as it does in LAMMPS alone. Averages, such as the temperature or the fraction of fcc
   atoms, agree.
 - **`minimize` gains less.** It moves the atoms in MDAPY, which needs all the forces on
-  every process at each step. With 108 000 atoms on 8 processes, it ran 1.6 times faster,
-  while molecular dynamics ran 7.2 times faster. For large systems, use the minimizer of
-  LAMMPS, which runs on the processes alone: `md.command("minimize 0 1e-6 1000 10000")`.
+  every process at each step. With 108 000 atoms, 8 processes were 1.6 times as fast as
+  one, but 7.2 times as fast in molecular dynamics. For large systems, use the minimizer
+  of LAMMPS, which runs on the processes alone:
+  `md.command("minimize 0 1e-6 1000 10000")`.
 - **A small system gains little** from many processes, because each process holds only a
   few atoms. One process with the threads of LAMMPS is as fast, for example with Kokkos:
   `cmdargs=["-k", "on", "t", "8", "-sf", "kk"]`.

@@ -421,8 +421,8 @@ an energy error of 138 meV/atom in the extreme group.
 
 The generated sets cover all of these cases. The default, which includes slabs and
 clusters, reduces the energy error of the cluster to a fifth. The force errors, however,
-become larger, 155 against 109 meV/Å for the cluster and 44 against 35 meV/Å for the
-interfaces.
+become larger. They rise from 109 to 155 meV/Å for the cluster and from 35 to 44 meV/Å for
+the interfaces.
 
 Generated structures with a third of crystals come close to the pure crystals at
 equilibrium, with 6 meV/Å and 1 meV/atom. In every group except the cluster, their energy
@@ -620,10 +620,10 @@ crystals and MD deviate by 34 and 577 meV/atom.
 ## On their own
 
 In the end, a model has to run its own MD. Each model of the largest sets runs 108 atoms
-for 1000 steps of 2 fs under three conditions: a liquid at 3000 K, a solid at half the
-volume of the crystal and 1500 K, and one at 1.6 times the volume and 600 K. The teacher
-then computes the forces in the five snapshots of each run. A run counts as failed when
-two atoms come closer than 1.5 Å.
+under three conditions, for 1000 steps of 2 fs each: a liquid at 3000 K, a solid at half
+the volume of the crystal and 1500 K, and one at 1.6 times the volume and 600 K. The
+teacher then computes the forces in the five snapshots of each run. A run counts as failed
+when two atoms come closer than 1.5 Å.
 
 ```python
 RUNS = {"liquid 3000 K": (1.15, 3000), "0.5 V0 1500 K": (0.5, 1500)}

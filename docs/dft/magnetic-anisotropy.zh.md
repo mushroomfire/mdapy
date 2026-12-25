@@ -95,7 +95,7 @@ with plot.style():
 
 ## 定义 { #definition }
 
-根据力定理（[Weinert et al. 1985](../reference/references.md#weinert1985)，[Daalderop et al. 1990](../reference/references.md#daalderop1990)），磁化沿两个方向 $\hat{\mathbf u}$ 的总能量之差，准确到密度变化的一阶，等于在同一个固定密度的势场中能带能量之差：
+根据力定理（[Weinert 等 1985](../reference/references.md#weinert1985)，[Daalderop 等 1990](../reference/references.md#daalderop1990)），磁化沿两个方向 $\hat{\mathbf u}$ 的总能量之差，准确到密度变化的一阶，等于在同一个固定密度的势场中能带能量之差：
 
 $$
 E(\hat{\mathbf u}) - E(\hat{\mathbf u}_0) = \sum_{n\mathbf k} w_{\mathbf k}

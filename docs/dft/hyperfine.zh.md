@@ -56,7 +56,7 @@ render(
 
 *各向同性耦合超过 1 MHz 的 52 个原子核。颜色按对数标度表示耦合的大小，从 1 MHz（深色）到 113.6 MHz（黄色）。空位旁的三个碳原子耦合最大。*
 
-下表把沿张量轴向和垂直于轴向的值与 [Felton et al. (2009)](../reference/references.md#felton2009) 的测量值作比较：
+下表把沿张量轴向和垂直于轴向的值与 [Felton 等 (2009)](../reference/references.md#felton2009) 的测量值作比较：
 
 | MHz | ¹⁴N，沿轴向 | ¹⁴N，垂直于轴向 | 空位旁的 ¹³C，沿轴向 | ¹³C，垂直于轴向 |
 |---|---:|---:|---:|---:|
@@ -118,7 +118,7 @@ s.hyperfine({"C": 1.4048})  # 原子核的 g 因子 μ / (μ_N I)
 
 **泛函** 的影响更大。碳原子的接触项，PBE 和杂化泛函相差 4 到 20 %。
 
-**振动。** 测量值对应的是运动着的原子。CH₃ 是平面结构，其中碳原子的接触项只来自极化，振动使它增大 44 %（[Adam et al. 2015](../reference/references.md#adam2015)）。
+**振动。** 测量值对应的是运动着的原子。CH₃ 是平面结构，其中碳原子的接触项只来自极化，振动使它增大 44 %（[Adam 等 2015](../reference/references.md#adam2015)）。
 
 ## 芯 { #the-core }
 
@@ -126,7 +126,7 @@ PAW 数据集的芯轨道是冻结的，没有自旋。在真实的原子中，�
 
 因此，`hyperfine` 在每个原子核周围，取价电子自旋密度的球对称部分，分别求解两种自旋的芯轨道，再加上它们的贡献。使用 HSE06 时，芯轨道的交换有四分之一是精确交换。
 
-一些已发表的 PBE 结果没有计入芯的贡献，这一遗漏抵消了泛函的一部分误差（[Körner et al. 2021](../reference/references.md#korner2021)，依据 Szász et al. 2013）。要与这些结果比较，用 `isotropic - core`。
+一些已发表的 PBE 结果没有计入芯的贡献，这一遗漏抵消了泛函的一部分误差（[Körner 等 2021](../reference/references.md#korner2021)，依据 Szász 等 2013）。要与这些结果比较，用 `isotropic - core`。
 
 ## 盒子 { #the-box }
 
@@ -151,7 +151,7 @@ A_{ab}=\frac{\mu_0}{4\pi h}\,\frac{g_e\mu_B\,g_N\mu_N}{2S}\int m(\mathbf r)\left
 \mathrm d\mathbf r .
 $$
 
-在点状原子核处，相对论性 s 电子的密度发散。因此 $\delta_T$ 是经相对论效应展宽的 δ 函数（[Blügel et al. 1987](../reference/references.md#blugel1987)），
+在点状原子核处，相对论性 s 电子的密度发散。因此 $\delta_T$ 是经相对论效应展宽的 δ 函数（[Blügel 等 1987](../reference/references.md#blugel1987)），
 
 $$
 \delta_T(r)=\frac1{4\pi r^2}\,\frac{r_T/2}{(r+r_T/2)^2},\qquad r_T=\frac{Z}{c^2}
@@ -163,7 +163,7 @@ $$
 
 - **平面波。** 光滑的自旋密度连同补偿电荷，贡献为 −4π (G<sub>a</sub>G<sub>b</sub>/G² − δ<sub>ab</sub>/3) m(**G**)。
 - **原子球。** 在每个球内，MDAPY 加上分波的全电子密度，减去分波的赝密度，两者都按分波的占据数计算（[Blöchl 2000](../reference/references.md#blochl2000)）。
-- **芯。** 每种自旋的芯轨道由 [Koelling and Harmon (1977)](../reference/references.md#koelling1977) 的标量相对论方程求得，所用的交换关联势由价电子和芯共同产生。方程反复求解，直到芯的自旋密度不再变化。[Yazyev et al. (2005)](../reference/references.md#yazyev2005) 和 [Bahramy et al. (2007)](../reference/references.md#bahramy2007) 以一阶近似表明，使用赝势时芯的贡献很重要。
+- **芯。** 每种自旋的芯轨道由 [Koelling 和 Harmon (1977)](../reference/references.md#koelling1977) 的标量相对论方程求得，所用的交换关联势由价电子和芯共同产生。方程反复求解，直到芯的自旋密度不再变化。[Yazyev 等 (2005)](../reference/references.md#yazyev2005) 和 [Bahramy 等 (2007)](../reference/references.md#bahramy2007) 以一阶近似表明，使用赝势时芯的贡献很重要。
 
 ## 错误 { #errors }
 

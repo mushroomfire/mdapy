@@ -114,13 +114,13 @@ e^{2\pi i \mathbf k \cdot \mathbf R} \sum_{\mu \in A,\, \nu \in B}
 U^*_{\mu n} U_{\nu n} H_{\mu\nu}(\mathbf R) \Big]\, \delta(E - \varepsilon_n),
 $$
 
-不考虑自旋的计算要再乘以 2，以计入两种自旋（[Dronskowski 与 Blöchl 1993](../reference/references.md#dronskowski1993)）。同一个原子对也可以从另一端来看，即 B 在原点晶胞、A 在晶胞 −**R** 中，这时布居相同，所以不重复列出。
+不考虑自旋的计算要再乘以 2，以计入两种自旋（[Dronskowski 和 Blöchl 1993](../reference/references.md#dronskowski1993)）。同一个原子对也可以从另一端来看，即 B 在原点晶胞、A 在晶胞 −**R** 中，这时布居相同，所以不重复列出。
 
-计算 COOP 时，用赝轨道本身的系数 $O^{-1/2} U$ 代替 $U$，用赝轨道的重叠 $O(\mathbf R)$ 代替 $H(\mathbf R)$（[Hughbanks 与 Hoffmann 1983](../reference/references.md#hughbanks1983)）。
+计算 COOP 时，用赝轨道本身的系数 $O^{-1/2} U$ 代替 $U$，用赝轨道的重叠 $O(\mathbf R)$ 代替 $H(\mathbf R)$（[Hughbanks 和 Hoffmann 1983](../reference/references.md#hughbanks1983)）。
 
 求和遍历整个网格，其中 −**k** 处的能带是 **k** 处能带的复共轭。简并态平分它们的布居。与态密度一样，曲线用线性四面体方法或高斯展宽得到。如果自洽计算利用了晶体的对称性，对称性等价的原子对都取它们的平均值。若不取平均，金属中这些值会略有差别，因为四面体是沿网格的某一条对角线切分的。
 
 !!! quote "请引用"
-    COHP 请引用 [Dronskowski 与 Blöchl (1993)](../reference/references.md#dronskowski1993)；COOP 请引用 [Hughbanks 与 Hoffmann (1983)](../reference/references.md#hughbanks1983)；平面波的投影请引用 [Deringer 等 (2011)](../reference/references.md#deringer2011) 和 [Maintz 等 (2013)](../reference/references.md#maintz2013)。
+    COHP 请引用 [Dronskowski 和 Blöchl (1993)](../reference/references.md#dronskowski1993)；COOP 请引用 [Hughbanks 和 Hoffmann (1983)](../reference/references.md#hughbanks1983)；平面波的投影请引用 [Deringer 等 (2011)](../reference/references.md#deringer2011) 和 [Maintz 等 (2013)](../reference/references.md#maintz2013)。
 
 <!-- translated from 365537043792 -->

@@ -86,7 +86,7 @@ P_{n\mathbf K}(\mathbf k) = \frac{\sum_{\mathbf g} |c_n(\mathbf k + \mathbf g)|^
 {\sum_{\mathbf G} |c_n(\mathbf K + \mathbf G)|^2},
 $$
 
-其中分子对原胞的倒格矢 $\mathbf g$ 求和。也就是说，在组成这个态的平面波中，只计入波矢等于 $\mathbf k$ 加上一个这样的倒格矢的那些（[Popescu and Zunger 2012](../reference/references.md#popescu2012)）。使用超软和 PAW 赝势时，系数取自态的光滑部分。
+其中分子对原胞的倒格矢 $\mathbf g$ 求和。也就是说，在组成这个态的平面波中，只计入波矢等于 $\mathbf k$ 加上一个这样的倒格矢的那些（[Popescu 和 Zunger 2012](../reference/references.md#popescu2012)）。使用超软和 PAW 赝势时，系数取自态的光滑部分。
 
 谱函数为 $A(\mathbf k, E) = \sum_n P_{n\mathbf K}(\mathbf k)\, \delta(E - \varepsilon_n(\mathbf K))$，其中每个 δ 函数用宽度为 `sigma` 的 Gauss 函数代替。
 

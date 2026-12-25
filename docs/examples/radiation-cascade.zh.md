@@ -244,7 +244,7 @@ with plot.style():
 - 能量不超过 10 keV 时，晶体有 50 × 50 × 50 个 bcc 晶胞，即 250 000 个原子，宽 16 nm。从 20 keV 起，有 100 × 100 × 100 个晶胞，即 2 000 000 个原子，宽 32 nm。晶体在 300 K 和零压强下弛豫 10 ps。合金对每种尺寸只弛豫一次，各次运行的 PKA 不同。
 - PKA 从中心附近出发，沿一个 ⟨135⟩ 方向运动，避开晶格中的沟道。各次运行中，指数的顺序和符号不同。在合金中，依次以每种元素为 PKA。
 - 每次运行 50 ps。只有距盒子面 3 个晶格常数以内的原子由恒温器保持在 300 K。
-- 电子阻止作为摩擦力作用于 10 eV 以上的原子。它采用 Lindhard 和 Scharff（[1961](../reference/references.md#lindhard1961)）的公式，在合金中对每种元素使用 Bragg 规则（见[电子阻止](../simulation/electronic-stopping.md)）。
+- 电子阻止作为摩擦力作用于 10 eV 以上的原子。它采用 [Lindhard 和 Scharff (1961)](../reference/references.md#lindhard1961) 的公式，在合金中对每种元素使用 Bragg 规则（见[电子阻止](../simulation/electronic-stopping.md)）。
 - 时间步长自适应调整，使每个原子每步的移动不超过 0.015 Å，步长不超过 1 fs。
 - 每皮秒用 Wigner–Seitz 分析统计一次 Frenkel 对。结束时把缺陷分为团簇。两个空位相距不超过 1.2 a 时属于同一团簇，这个距离介于第二与第三近邻之间。对间隙原子，这个距离为 1.55 a，介于第三与第四近邻之间。
 
@@ -304,7 +304,7 @@ with MolecularDynamics(shot, gpu, timestep=0.001) as md:
 
 ### Frenkel 对随能量的变化 { #the-frenkel-pairs-against-the-energy }
 
-对损伤能量 T_d，即 PKA 的能量减去传给电子的部分，NRT 模型（[Norgett, Robinson 和 Torrens 1975](../reference/references.md#norgett1975)）预测有 0.8 T_d / (2 E_d) 个 Frenkel 对。级联碰撞打出的原子，大多数在冷却时落回原位。因此，[Nordlund 等 (2018)](../reference/references.md#nordlund2018) 的 arc-dpa 模型把 NRT 的数目乘以 ξ = (1 − c) (2 E_d / 0.8)^−b T_d^b + c。
+对损伤能量 T_d，即 PKA 的能量减去传给电子的部分，NRT 模型（[Norgett、Robinson 和 Torrens 1975](../reference/references.md#norgett1975)）预测有 0.8 T_d / (2 E_d) 个 Frenkel 对。级联碰撞打出的原子，大多数在冷却时落回原位。因此，[Nordlund 等 (2018)](../reference/references.md#nordlund2018) 的 arc-dpa 模型把 NRT 的数目乘以 ξ = (1 − c) (2 E_d / 0.8)^−b T_d^b + c。
 
 对钨，参数取自 Nordlund 等人：E_d = 70 eV，b = −0.56，c = 0.12。对合金，b = −0.73 和 c = 0.21 取自 Liu 等人。他们的论文没有说明这个拟合对应哪个 E_d。本页使用 51 eV，即他们表 2 中合金的平均阈值离位能，因为这样模型从 5 keV 起与他们的级联碰撞结果相符。Liu 等人还给出合金的有效阈值 108 eV，但使用它时，模型只有他们级联碰撞结果的一半。
 
@@ -315,7 +315,7 @@ with MolecularDynamics(shot, gpu, timestep=0.001) as md:
 from matplotlib.ticker import FuncFormatter
 
 # rows：每种材料和每个能量一个字典：material、energy、damage、pairs、error
-# arc-dpa：E_d (eV)、b 和 c；Liu et al. 的幂律 N = a E^b，E 以 keV 计，
+# arc-dpa：E_d (eV)、b 和 c；Liu 等人的幂律 N = a E^b，E 以 keV 计，
 # 钨分两段，在 29 keV 处相交
 ARC = {"W": (70.0, -0.56, 0.12), "HEA": (51.0, -0.73, 0.21)}
 POWER = {"W": [(2.14, 0.58), (0.16, 1.35)], "HEA": [(1.67, 0.94)]}

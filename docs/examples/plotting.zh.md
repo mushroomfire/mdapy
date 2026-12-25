@@ -39,7 +39,7 @@ with plot.style():
     plot.save(fig, "images/plotting-first", formats=("png",))
 ```
 
-![原子位移三种幅度的铜的径向分布函数](images/plotting-first.png)
+![铜的径向分布函数，原子的随机位移有三种幅度](images/plotting-first.png)
 
 *默认样式下的三条径向分布函数。文字为 7 磅，线宽为 1 磅，上边和右边没有边框线，颜色采用 Okabe 和 Ito 的配色，色盲读者也能区分。*
 
@@ -144,7 +144,7 @@ with plot.style():
 
 ![一条灰色粗线、另一条虚线，并标出各壳层距离](images/plotting-lines.png)
 
-*其中两条函数，一条画成灰色粗线，一条画成虚线。点线标出 fcc 的前三个近邻壳层，位于 a/√2、a 和 a√(3/2)。*
+*其中两条函数，一条画成灰色粗线，一条画成虚线。点状线标出 fcc 的前三个近邻壳层，位于 a/√2、a 和 a√(3/2)。*
 
 | 要改变 | 调用 |
 |---|---|

@@ -52,7 +52,7 @@ render(
 
 *磁化强度为 0.06 μB/Å³ 的等值面。两个未配对电子分布在空位周围三个碳原子的悬挂键上，氮原子（蓝色）几乎没有磁化。*
 
-这个色心有三重轴，所以 E 为零。计算得到的 D 为 3097 MHz，大于测量值 2872 MHz（[Felton et al. 2009](../reference/references.md#felton2009)），因为单个行列式高估了自旋极化的作用（[见下文](#the-unpaired-electrons-and-the-others)）。
+这个色心有三重轴，所以 E 为零。计算得到的 D 为 3097 MHz，大于测量值 2872 MHz（[Felton 等 2009](../reference/references.md#felton2009)），因为单个行列式高估了自旋极化的作用（[见下文](#the-unpaired-electrons-and-the-others)）。
 
 63 个原子的晶胞只是示例，并没有收敛。215 个原子时，D 约小 4 %，而只计未配对电子的 D 约大 1.5 %。与实验比较之前，要先比较几个逐渐增大的晶胞。截断能的影响较小：1100 eV 使结果增大 0.2 %。
 
@@ -85,7 +85,7 @@ render(
 
 每个电子只与一定距离以内的电子相互作用，这个距离是盒子最小厚度的一半。更远的部分都不计入，包括缺陷的周期镜像。只要自旋密度的范围不到盒子的一半，得到的就是单独一个缺陷的结果。盒子更小时会有误差，它随尺寸增大而减小，比尺寸的任何幂次都快。
 
-其他程序对所有镜像求和，但不含 G = 0 的项（[Rayson and Briddon 2008](../reference/references.md#rayson2008)）。它们的结果因此包含其他晶胞的场，这部分贡献一般按 1/L³ 减小，在立方盒子中按 1/L⁵ 减小。无论用哪种方法，轨道本身仍随晶胞尺寸变化。
+其他程序对所有镜像求和，但不含 G = 0 的项（[Rayson 和 Briddon 2008](../reference/references.md#rayson2008)）。它们的结果因此包含其他晶胞的场，这部分贡献一般按 1/L³ 减小，在立方盒子中按 1/L⁵ 减小。无论用哪种方法，轨道本身仍随晶胞尺寸变化。
 
 ## 未配对电子与其他电子 { #the-unpaired-electrons-and-the-others }
 
@@ -94,7 +94,7 @@ render(
 - N↑ − N↓ 个未配对电子的贡献，即 `unpaired`；
 - 配对电子的贡献。未配对电子使每一对电子的自旋向上轨道和自旋向下轨道略微分开。这些电子对因此有了自旋密度，也与未配对电子相互作用。
 
-**第二部分被高估了。** 如果自旋向上和自旋向下的轨道不同，行列式就不是自旋 S 的纯态，还混有一些自旋 S + 1 的成分，`spin_squared` 也就大于 S (S + 1)。准确到极化的一阶，这种 *自旋污染* 多加了一项相互作用：每个电子与它自己引起的极化之间的相互作用。自旋 1/2 并没有这样的相互作用（[Jost and van Wüllen 2013](../reference/references.md#jost2013)）。
+**第二部分被高估了。** 如果自旋向上和自旋向下的轨道不同，行列式就不是自旋 S 的纯态，还混有一些自旋 S + 1 的成分，`spin_squared` 也就大于 S (S + 1)。准确到极化的一阶，这种 *自旋污染* 多加了一项相互作用：每个电子与它自己引起的极化之间的相互作用。自旋 1/2 并没有这样的相互作用（[Jost 和 van Wüllen 2013](../reference/references.md#jost2013)）。
 
 **其中有多少是真实的，** 取决于未配对电子。如果它们以相同的方式极化其他电子，第二部分有 (2S − 1)/(2S) 是真实的，对三重态就是一半。如果它们相距很远，如双自由基，第二部分就全都不是真实的。因此，真实的分裂通常介于两个值之间。对紧凑的缺陷或分子的三重态，它接近中间值：
 
@@ -109,7 +109,7 @@ principal(zfs.unpaired)  # 2098 MHz
 principal(0.5 * (zfs.tensor + zfs.unpaired))  # 2597 MHz，中点
 ```
 
-[Sinnecker and Neese (2006)](../reference/references.md#sinnecker2006) 使用未配对的自然轨道，`unpaired` 也是这样。[Biktagirov et al. (2020)](../reference/references.md#biktagirov2020) 用额外的 M = S − 1 的自洽计算去除虚假的部分，同样准确到一阶。
+[Sinnecker 和 Neese (2006)](../reference/references.md#sinnecker2006) 使用未配对的自然轨道，`unpaired` 也是这样。[Biktagirov 等 (2020)](../reference/references.md#biktagirov2020) 用额外的 M = S − 1 的自洽计算去除虚假的部分，同样准确到一阶。
 
 ## 未计入的内容 { #what-it-leaves-out }
 

@@ -112,9 +112,9 @@ $$
 
 其中 $\varepsilon_{ns}(\mathbf k)$ 是自旋 $s$ 的第 $n$ 条能带在波矢 $\mathbf k$ 处的能量，$K$ 是网格的波矢数，$S$ 是自旋数，$\delta$ 是狄拉克 δ 函数。不考虑自旋时每个态容纳两个电子。旋量态只容纳一个电子，这时 $2/S$ 换成 1。
 
-线性四面体方法沿最短的体对角线把网格的每个小格分成六个四面体，在四面体内部对能量做线性插值，从而把每个 δ 函数分布到四面体各顶点的能量之间（[Lehmann 和 Taut (1972)](../reference/references.md#lehmann1972)、[Blöchl 等 (1994)](../reference/references.md#blochl1994)，不使用后一篇论文中的修正）。设置 `sigma` 时，每个 δ 函数换成高斯函数 $\exp(-(E - \varepsilon)^2/2\sigma^2)/(\sigma\sqrt{2\pi})$；Quantum ESPRESSO 的 `degauss` 等于 $\sqrt 2\,\sigma$。
+线性四面体方法沿最短的体对角线把网格的每个小格分成六个四面体，在四面体内部对能量做线性插值，从而把每个 δ 函数分布到四面体各顶点的能量之间（[Lehmann 和 Taut 1972](../reference/references.md#lehmann1972)、[Blöchl 等 1994](../reference/references.md#blochl1994)，不使用后一篇论文中的修正）。设置 `sigma` 时，每个 δ 函数换成高斯函数 $\exp(-(E - \varepsilon)^2/2\sigma^2)/(\sigma\sqrt{2\pi})$；Quantum ESPRESSO 的 `degauss` 等于 $\sqrt 2\,\sigma$。
 
-热学性质由对自旋求和的态密度 $g(E)$ 得到，并假定它不随温度变化。这就是密度固定时的 Mermin 自由能（[Mermin (1965)](../reference/references.md#mermin1965)）。占据数为 $f(E) = 1/(e^{(E - \mu)/kT} + 1)$，化学势 $\mu(T)$ 使电子数保持不变，即 $\int g f\, dE = \int_{-\infty}^{E_F} g\, dE$。于是
+热学性质由对自旋求和的态密度 $g(E)$ 得到，并假定它不随温度变化。这就是密度固定时的 Mermin 自由能（[Mermin 1965](../reference/references.md#mermin1965)）。占据数为 $f(E) = 1/(e^{(E - \mu)/kT} + 1)$，化学势 $\mu(T)$ 使电子数保持不变，即 $\int g f\, dE = \int_{-\infty}^{E_F} g\, dE$。于是
 
 $$
 U = \int g E f\, dE - \int_{-\infty}^{E_F} g E\, dE, \qquad

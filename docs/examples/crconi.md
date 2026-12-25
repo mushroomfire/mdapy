@@ -189,7 +189,7 @@ with plot.style():
 
 The calculation leaves out the force constants that reach beyond the supercell. To see how
 much this matters, compute the dispersion of Ni again in a supercell of 6 × 6 × 6
-conventional cells, given as a matrix of primitive cells:
+conventional cells, given as an integer matrix in units of the primitive cell:
 
 ```python
 matrix = 6 * conventional["Ni"].box.matrix @ np.linalg.inv(primitive["Ni"].box.matrix)

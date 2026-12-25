@@ -148,7 +148,7 @@ J 由网格上的能量经傅里叶求和得到。沿某个矢量有 N 个波矢
 
 ## 定义 { #definition }
 
-所用模型是磁矩单位矢量 **e** 的经典 Heisenberg 模型。每个原子对计入两次，磁矩的大小包含在 J 中，J > 0 为铁磁耦合（[Pajda 等 (2001)](../reference/references.md#pajda2001)）：
+所用模型是磁矩单位矢量 **e** 的经典 Heisenberg 模型。每个原子对计入两次，磁矩的大小包含在 J 中，J > 0 为铁磁耦合（[Pajda 等 2001](../reference/references.md#pajda2001)）：
 
 $$
 H = -\sum_{i \neq j} J_{ij}\, \mathbf e_i \cdot \mathbf e_j .
@@ -168,7 +168,7 @@ J(\mathbf R) = -\frac{1}{N_q} \sum_{\mathbf q} \Delta E(\mathbf q) \cos(\mathbf 
 \quad \mathbf R \neq 0 .
 $$
 
-自旋波的能量为 $\hbar\omega(\mathbf q) = 4\,\Delta E(\mathbf q) / m$，其中 $m$ 是以 Bohr 磁子为单位的磁矩（[Halilov 等 (1998)](../reference/references.md#halilov1998)）。**q** 很小时，$\hbar\omega = \mathbf q \cdot D\, \mathbf q$。为得到某个方向的 D，用 $D q^2 + b q^4 + c q^6$ 拟合沿这个方向的六个自旋螺旋的自旋波能量。居里温度是经典自旋的结果：
+自旋波的能量为 $\hbar\omega(\mathbf q) = 4\,\Delta E(\mathbf q) / m$，其中 $m$ 是以 Bohr 磁子为单位的磁矩（[Halilov 等 1998](../reference/references.md#halilov1998)）。**q** 很小时，$\hbar\omega = \mathbf q \cdot D\, \mathbf q$。为得到某个方向的 D，用 $D q^2 + b q^4 + c q^6$ 拟合沿这个方向的六个自旋螺旋的自旋波能量。居里温度是经典自旋的结果：
 
 $$
 k_B T_C^{\mathrm{MFA}} = \frac{2}{3} \bigl\langle \Delta E(\mathbf q) \bigr\rangle, \qquad

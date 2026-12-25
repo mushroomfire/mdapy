@@ -194,8 +194,8 @@ A function of the frame number contains everything that changes:
   back.
 - `radius` shrinks the atoms that come near the camera until they vanish. Otherwise, an
   atom would fill the picture and then suddenly disappear.
-- `focus` and `span` set the position of the camera. The camera stands as far back from
-  the focus as it must to show the span at this angle of view, here 20 Å.
+- `focus` and `span` set the position of the camera. The focus is a point 20 Å in front of
+  the camera, and the span is the height of the view at that distance.
 - `box` hides the edges of the box while the camera is near them, because they would look
   like thick bars.
 

@@ -166,8 +166,8 @@ Set the environment variables at the very top of the script, as above, because p
 reads its variable only when it is first imported, and MDAPY also reads its own at import.
 
 Use one process for each logical CPU, as the script does, even if two logical CPUs share a
-core. On the i5, 200 relaxations ran 7.5 times faster in 10 processes than in one, and 8
-times faster in 16. Each process needs about 100 MB here.
+core. On the i5, 200 relaxations ran at 7.5 times the speed of one process in 10
+processes, and at 8 times in 16. Each process needs about 100 MB here.
 
 ## Start the processes with spawn
 

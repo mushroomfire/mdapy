@@ -134,7 +134,7 @@ $$
 \frac{2}{3V}\frac{\partial E}{\partial \ln E_\text{cut}},
 $$
 
-其中 $V$ 是体积，$E_\text{cut}$ 是截断能 `encut`。这一项就是基组不完备引起的 Pulay 应力（[Francis 和 Payne (1990)](../reference/references.md#francis1990)），截断能收敛时消失。能量随截断能升高而降低，所以未修正的压强偏低，用它弛豫得到的晶胞偏小。
+其中 $V$ 是体积，$E_\text{cut}$ 是截断能 `encut`。这一项就是基组不完备引起的 Pulay 应力（[Francis 和 Payne 1990](../reference/references.md#francis1990)），截断能收敛时消失。能量随截断能升高而降低，所以未修正的压强偏低，用它弛豫得到的晶胞偏小。
 
 设置 `basis_correction=True` 可以修正这一项。每次计算维里时，MDAPY 会从已得到的密度出发再做两次自洽计算，平面波和密度的截断能一次同时乘以、一次同时除以 $e^{0.025}$，两次都使用较高截断能所需的网格。由两次能量之差得到这个导数后，MDAPY 把 $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ 加到维里的对角元上。这两次额外计算的步数比第一次少，但总时间仍是原来的两倍半到三倍。
 

@@ -2,13 +2,12 @@
 
 # On the GPU
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm, with the GPU part of MDAPY: see [Installation](../getting-started/installation.md#on-a-gpu)</p>
+<p class="runs-on" markdown>**Runs on** an NVIDIA or AMD GPU, with the [GPU part of MDAPY](../getting-started/installation.md#on-a-gpu)</p>
 
-The potentials of MDAPY compute on an NVIDIA GPU with CUDA, or on an
-[AMD GPU](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu) with ROCm, and
-[molecular dynamics](running.md) with them runs there whole, for systems of
-hundreds of thousands to millions of atoms: `device="cuda"` puts a potential on the
-GPU, and `MolecularDynamics` runs on the GPU with a potential that is there.
+A GPU makes molecular dynamics fast enough for systems of hundreds of thousands to millions
+of atoms. To use it, create the potential with `device="cuda"` and leave the rest of the
+script as it is. `MolecularDynamics` sees where the potential is and runs the whole
+simulation there. The name is `"cuda"` on AMD GPUs too.
 
 ```python
 from mdapy.build import build_crystal
@@ -26,14 +25,13 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
     hot = md.system
 ```
 
-The calls are those of the processor, and so are the results: `thermo`, `frames`,
-`iterate` and `system` give what they give there. The GPU keeps the atoms, their
-neighbor list and the steps of the integrator; each step copies back only the few
-numbers the thermostat and the barostat need, and the atoms come back when a frame or
-the system is asked for.
+You read the results from `thermo`, `frames`, `iterate` and `system`, as in a [run on the
+processor](running.md#results). The atoms stay on the card during the run and are copied
+back only when a frame is saved or you ask for the system.
 
-The total energy of copper at 600 K at constant energy, in mixed and in double
-precision:
+By default the GPU computes in mixed precision, which is faster than double precision. To
+see whether this harms a simulation, run copper at constant energy in both and compare how
+well the total energy is conserved:
 
 ```python
 import numpy as np
@@ -59,98 +57,114 @@ with plot.style():
 
 ![Total energy at constant energy in mixed and double precision](images/gpu-energy.png)
 
-*The total energy of 256 000 copper atoms at constant energy from 600 K, from its
-value at 0.1 ps. In the first picosecond, alike in both precisions, it is the error of
-the time step of 2 fs, as the atoms leave the perfect crystal, where no force acts.
-After it, double precision keeps the energy to 0.2 µeV per atom, and mixed precision
-lets it drift by less than 0.1 µeV per atom per ps.*
+*The change of the total energy of 256 000 copper atoms since 0.1 ps, in a simulation at
+constant energy started at 600 K. The change in the first picosecond is the same in both
+precisions: it is the error of the 2 fs time step while the atoms leave their perfect
+lattice sites. After that, the energy stays within 0.2 µeV per atom in double precision and
+drifts by less than 0.1 µeV per atom per ps in mixed precision.*
 
 ## Installing the GPU part
 
-The GPU part is a package of its own, `pip install "mdapy[cuda12]"` on NVIDIA GPUs and
-`pip install "mdapy[rocm6]"` on the AMD Instinct MI200 and MI300 series; other AMD GPUs
-build it from source: see [Installation](../getting-started/installation.md#on-a-gpu).
-`mdapy.show_versions()` names the GPU part and the GPU it found, in its row `GPU part`.
+The code for the GPU is a separate package that you install once, with the command for your
+card in [Installation](../getting-started/installation.md#on-a-gpu). To check that it
+works, call `mdapy.show_versions()`: the row `GPU part` names the package and the GPU it
+found.
 
 ## Potentials
 
-| Calculator | On the GPU |
+These calculators have a version for the GPU:
+
+| Calculator | What the GPU version covers |
 |---|---|
-| [`EAM`](potentials/eam.md), `EAM.zhou` and their average atoms | `eam/alloy`, `eam/fs` and funcfl files of `eam` |
-| [`LennardJones`](potentials/pair-potentials.md), [`Morse`](potentials/pair-potentials.md) | every pair of elements, with `shift` and the mixing rules |
-| [`ZBL`](potentials/pair-potentials.md) | the screened repulsion of every pair of elements |
-| [`ADP`](potentials/adp.md) | the dipole and the quadrupole of the neighbors of each atom |
-| [`Tersoff`](potentials/tersoff.md), [`StillingerWeber`](potentials/stillinger-weber.md) | every triplet of elements; the energy and the virial of each three-body term shared among its atoms as on the processor when the atoms' own are asked for |
-| [`MEAM`](potentials/meam.md) | every reference structure and option of the processor, screening within and beyond rc; the densities of each atom held in double precision |
-| [`NEP`](potentials/nep.md) | NEP4 with and without ZBL, harmonics up to l = 8 and the four- and five-body terms, at most 20 functions of each kind; the descriptors and the network in single precision in mixed precision. `descriptors` stays on the processor |
-| [`MIRAP`](potentials/mirap.md) | every model file of mirap, its model built for the elements and the composition of the system; the terms of each pair and the network in single precision in mixed precision |
-| [`D3`](potentials/d3.md) | its pairs found by itself, from cells of a third of its cutoff, with no neighbor list |
-| [`SpinHamiltonian`](spin-lattice.md) | the magnetic moments of the atoms and their dynamics, in double precision |
-| [`Overlay`](potentials/overlay.md) | the sum of the potentials above but MIRAP, all with `device="cuda"` and the same elements in the same order |
+| [`EAM`](potentials/eam.md), `EAM.zhou` and their average atoms | files of `eam/alloy` and `eam/fs`, and funcfl files of `eam` |
+| [`LennardJones`, `Morse`, `UhlenbeckFord`](potentials/pair-potentials.md) | everything, including `shift` and, where the potential has them, the mixing rules |
+| [`ZBL`](potentials/pair-potentials.md) | everything |
+| [`ADP`](potentials/adp.md) | everything |
+| [`Tersoff`](potentials/tersoff.md), [`StillingerWeber`](potentials/stillinger-weber.md) | everything; energies and virials of single atoms are divided as on the processor |
+| [`MEAM`](potentials/meam.md) | every reference structure and option, including screening beyond rc. The densities of the atoms are in double precision also in mixed precision |
+| [`NEP`](potentials/nep.md) | NEP4 with and without ZBL, harmonics up to l = 8, and the four- and five-body terms, with at most 20 functions of each kind. `descriptors` is computed on the processor |
+| [`MIRAP`](potentials/mirap.md) | every model file of mirap; for [magnetic models](potentials/mirap.md#magnetic-models) up to a certain size. [MIRAP-X](potentials/mirap.md#mirap-x) models run on the GPU only. `descriptors` is computed on the processor |
+| [`D3`](potentials/d3.md) | everything; it finds its own pairs and needs no neighbor list |
+| [`SpinHamiltonian`](spin-lattice.md) | the magnetic moments and their dynamics, in double precision |
+| [`Overlay`](potentials/overlay.md) | sums of the potentials above, except MIRAP. All parts need `device="cuda"` and the same elements in the same order |
+
+They all take two parameters:
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `device` | str | `"cpu"` | `"cpu"`, or `"cuda"` to compute on the GPU, NVIDIA's or AMD's |
-| `precision` | str | `"mixed"` on the GPU | `"mixed"`: the distance and the terms of each pair in single precision, the positions, the velocities and every sum in double, as the GPU package of LAMMPS in mixed precision; or `"double"` throughout. The processor computes in double precision only |
+| `device` | str | `"cpu"` | `"cpu"` for the processor or `"cuda"` for the GPU |
+| `precision` | str | `"mixed"` on the GPU | `"mixed"` computes the distance and the terms of each pair, and the network of NEP and MIRAP, in single precision, but keeps positions, velocities and all sums in double, like the mixed precision of the GPU package of LAMMPS. `"double"` uses double precision throughout, as the processor always does |
 
-`compute` of a potential on the GPU copies the atoms there, builds a
-[neighbor list](../structures/neighbor.md) of its own, with a skin of 1 Å that the
-next system of as many atoms uses again while it fits, and copies the results back;
-a neighbor list given to it is not used. A box thinner than the cutoff and the skin
-along a periodic direction, down to a cell of one atom, is computed as the supercell of
-the fewest copies of it that are thicker, and each atom of the box gets the mean of its
-copies: its energy and the virial are those of the supercell over the number of
-copies. Every potential of MDAPY has `device` and
-`precision`; `DFT` runs on the GPU always, and `VASP`, `LAMMPS` and ASE calculators on
-their own.
+The other calculators decide for themselves where they compute: [`DFT`](../dft/dft.md)
+always on the GPU, a [PyTorch model](potentials/torch.md) on its own `device`, and `VASP`,
+`LAMMPS` and ASE calculators according to their own settings.
+
+You can also call `compute` of a potential on the GPU without a simulation. It copies the
+atoms to the card, builds its own [neighbor list](../structures/neighbor.md) and copies the
+results back; a list that you pass as `neighbors` is ignored. The list includes a skin of
+1 Å beyond the cutoff, so that the next system with the same number of atoms can use it
+again if the atoms have moved little.
+
+Here the box may be small, even a cell of one atom. If it is thinner than the cutoff plus
+the skin along a periodic direction, MDAPY computes the smallest supercell that is thick
+enough and returns the results for one copy: the mean over the copies for each atom, and
+the energy and the virial divided by the number of copies.
 
 ## Precision
 
+The table compares both precisions with the results of the processor:
+
 | | Mixed | Double |
 |---|---|---|
-| Forces, atom by atom | within about 1e-6 of the largest force, up to 6e-6 for Tersoff and MEAM | those of the processor to rounding, 1e-14 |
-| Energies | of each atom within about 2e-6 of the largest, the total within 1e-6 | to rounding |
-| Total virial | within about 1e-5 of its largest component, more near zero pressure, where its terms cancel | to rounding |
-| Molecular dynamics | the same runs as long as rounding allows | the runs of the processor, step by step, in every ensemble |
+| Force on each atom | within about 1e-6 of the largest force, up to 6e-6 for Tersoff and MEAM | equal to rounding, 1e-14 |
+| Energy | each atom within about 2e-6 of the largest atomic energy, the total within 1e-6 | equal to rounding |
+| Total virial | within about 1e-5 of its largest component; the relative error is larger near zero pressure, where its terms cancel | equal to rounding |
+| Molecular dynamics | the same trajectory until rounding errors grow | the same trajectory step by step, in every ensemble |
 
-Single precision holds the position of each atom from the corner of its cell of the
-neighbor list, a few Å, so that these hold whatever the size of the box. A pair within
-its rounding, some 1e-6 Å, of the cutoff of a potential whose energy does not go to zero
-there, such as `LennardJones` and `Morse` without `shift`, may count on one side on the
-GPU and on the other on the processor.
+These errors do not grow with the box, because MDAPY stores each position in single
+precision relative to a cell of the neighbor list, only a few Å away.
 
-In double precision a consumer GPU computes much slower than in single, a part of
-its speed in single precision. Langevin dynamics draws its random forces on the GPU:
-a seed gives the same run there every time, but not the run of the processor with
-that seed.
+There are three cases to know about:
+
+- **A potential that jumps at its cutoff**, such as `LennardJones` and `Morse` without
+  `shift`. A pair whose distance is within rounding of the cutoff, some 1e-6 Å, may be
+  counted on the GPU and not on the processor, or the other way round.
+- **Double precision on a consumer GPU.** Such cards are much slower in double than in
+  single precision, so prefer mixed precision there.
+- **Langevin dynamics.** The GPU draws its own random numbers. The same seed gives the same
+  run on the GPU every time, but another run than on the processor.
 
 ## Molecular dynamics
 
-`MolecularDynamics` with a potential of the table above on the GPU runs the steps
-there too. Other calculators on the GPU, such as the [plane-wave DFT](../dft/dft.md)
-and models of torch, compute there and return their forces; the steps of their atoms
-run on the processor, which costs nothing beside them. A potential on the GPU runs
-every ensemble, `"nve"`, `"nvt"`,
-`"npt"`, `"nph"`, `"nphug"` and `"msst"`, with every barostat and both thermostats, as
-[MDAPY's own dynamics](ensembles.md#how-mdapy-integrates) does on the
-processor. Along every periodic direction the box must be thicker than the cutoff of
-the potential and the skin, 1 Å, at every step, also as a barostat changes it; where it
-is thinner than twice those, an atom meets another through each image of the box
-within the cutoff, as on the processor. Thinner boxes run on the processor, or
-[replicated](../structures/build/transform.md) first. A
-`movable` column holds
-atoms along the directions where it is False, and the [controls](controls.md) of a run
-hold, move, push and bathe groups of atoms, as on the processor.
+With a potential of the table above, both the forces and the time steps are computed on the
+GPU. Everything that [MDAPY's own dynamics](ensembles.md#how-mdapy-integrates) can do on the
+processor works there too: every ensemble (`"nve"`, `"nvt"`, `"npt"`, `"nph"`, `"nphug"` and
+`"msst"`), every barostat, both thermostats, a `movable` column and the
+[controls](controls.md).
+
+Other calculators that use a GPU, such as the [plane-wave DFT](../dft/dft.md) and PyTorch
+models, compute only the forces there. The processor then moves the atoms, which takes
+almost no time compared with such forces.
+
+One limit is stricter than on the processor. Along every periodic direction the box must be
+thicker than the cutoff of the potential plus the skin of 1 Å, at every step, also while a
+barostat changes the box. Run a thinner box on the processor, or
+[replicate](../structures/build/transform.md) it first. A box thinner than twice that length
+is fine: an atom then interacts with several images of the same neighbor, as on the
+processor.
 
 ## Errors
 
-A potential with `device="cuda"` raises `InvalidParameter` when MDAPY was built
-without its GPU part, when there is no GPU, for a `device` or a `precision` not in
-the tables above, and for `"mixed"` on the processor; `MolecularDynamics` raises it
-for a box too thin along a periodic direction. The dynamics raises `CalculationFailed`
-when the positions, the energy or the forces stop being finite. When the GPU has too
-little memory they raise `MemoryError`, with what was asked for and what is free: a
-smaller system, [more GPUs](processes.md#with-a-gpu-each) or the mixed precision take
-less on each.
+Creating a potential with `device="cuda"` raises `InvalidParameter` when MDAPY has no GPU
+part, when it finds no GPU, or when `device` or `precision` has a value that is not in the
+table above. Asking for `"mixed"` on the processor raises it too.
 
-See also: [Molecular dynamics on the GPU](../performance/gpu.md), how fast it is.
+`MolecularDynamics` raises `InvalidParameter` when the box is too thin along a periodic
+direction, and `CalculationFailed` when the positions, the energy or the forces are no
+longer finite.
+
+When the GPU runs out of memory you get a `MemoryError` that says how much was asked for and
+how much is free. Use a smaller system, [several GPUs](processes.md#with-a-gpu-each) or, if
+you were using double precision, mixed precision.
+
+See also: [Molecular dynamics on the GPU](../performance/gpu.md) shows how fast it is.

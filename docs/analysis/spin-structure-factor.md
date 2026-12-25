@@ -163,7 +163,7 @@ direction of **q**, which a neutron experiment also has, are not in them.
 - At a temperature the waves of a ferromagnet lower the energies of each other. At 20 K those of the
   example's ferromagnet, in a box of 128 atoms, lie 3.8 % below linear theory; the correction
   of first order in the temperature, that of [Bloch (1962)](../reference/references.md#bloch1962)
-  with classical numbers of waves, is 3.9 %.
+  with the classical occupation of the waves, $k_B T / E$, is 3.9 %.
 
 ## See also
 

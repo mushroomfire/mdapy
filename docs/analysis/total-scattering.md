@@ -59,8 +59,8 @@ with plot.style():
 
 ![The total structure factor and pair distribution function of liquid Cu–Zr](images/total-scattering.png)
 
-*Liquid Cu–Zr at 2000 K, ten frames averaged; below 1 1/Å the Debye method
-reaches no further than half the box. Neutrons see copper and zirconium about
+*Liquid Cu–Zr at 2000 K, ten frames averaged. S(q) is drawn from 1 1/Å on: the
+Debye method takes only pairs up to half the box apart, which spoils it at smaller q. Neutrons see copper and zirconium about
 alike (7.72 and 7.16 fm); X-rays see zirconium, 40 electrons, more than copper,
 29, so the Zr–Zr pairs, at longer distances, weigh more and the first peak of
 G(r) moves out, from 2.78 to 2.93 Å.*

@@ -165,8 +165,8 @@ that $\mathbf q \cdot \mathbf r_j = 2\pi\, \mathbf m \cdot \mathbf s_j$
 with $\mathbf s_j$ the fractional coordinates of atom $j$. `method="direct"`
 sums over the atoms at each vector of the half space within $q_\text{max} =
 4\pi \sin(\theta_\text{max}) / \lambda$, about $q_\text{max}^3 V /
-(12\pi^2)$ vectors for a box of volume $V$, each costing the number of atoms,
-as MDAPY 2.3 did, to the last digit. The transforms take the modes
+(12\pi^2)$ vectors for a box of volume $V$, each costing the number of atoms;
+MDAPY 2.3 did the same, and the results agree to the last digit. The transforms take the modes
 $\mathbf m$ of the box instead, in tiles of at most 191 along each axis that
 cover the half space of the vectors, those beyond $q_\text{max}$ left out:
 

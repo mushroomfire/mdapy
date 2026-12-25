@@ -97,7 +97,8 @@ Both on a logarithmic scale.*
 
 **How well this works.** In 40 other glasses of Cu<sub>64</sub>Zr<sub>36</sub>, of 2000 atoms and
 with the same potential, each sheared in six directions with steps of 0.0005, the atom that
-moved most in the first rearrangement ($D^2_\text{min}$ > 0.5 Å²) was ranked among all atoms:
+moved most in the first rearrangement (the first step in which an atom has
+$D^2_\text{min}$ > 0.5 Å²) was ranked among all atoms:
 C is the fraction of atoms with a smaller value less the fraction with a larger one, 0 by
 chance and 1 for the largest. Means over 20 glasses for each rate of cooling, each glass the
 mean of its directions, with standard errors:

@@ -61,8 +61,9 @@ fewer (blue) and a few more (orange).*
 
 `compute(system, reference)` takes the frame and the reference frame. Their
 atoms are matched by the `id` column where both have one, else taken in the
-same order. Positions change through the periodic boundaries as they are
-given; the [atomic displacement](displacement.md) follows them.
+same order. Positions are subtracted as they are given, so an atom that crosses a
+periodic boundary changes by a whole box; the
+[atomic displacement](displacement.md) takes the crossing into account.
 
 ## Results
 

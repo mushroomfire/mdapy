@@ -259,8 +259,8 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
 | `structure` | (N,) int8 | 每个原子的类型，是 `names` 中的索引；其列以方法命名，如 `cna_structure` |
-| `names` | tuple of str | 每种类型的名称，小写，如 `"fcc"`；类型 0 总是 `"other"` |
-| `colors` | tuple of (3,) float64 | 每种类型的默认颜色，取值 0 到 1 |
+| `names` | str 元组 | 每种类型的名称，小写，如 `"fcc"`；类型 0 总是 `"other"` |
+| `colors` | (3,) float64 元组 | 每种类型的默认颜色，取值 0 到 1 |
 | `counts()` | dict of str to int64 | 按名称给出的每种类型的原子数 |
 
 ### 错误 { #errors }

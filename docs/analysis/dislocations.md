@@ -375,8 +375,8 @@ A file holds no atoms: the result read has empty `structure` and
 `crystal_cluster`, and `defect_atoms` −1 at every vertex. Its
 `spatial_burgers` are those of the orientation of each cluster, also where
 the lattice about a line is turned from it, and the crystal is the one the
-file names, or for the files of OVITO the structure of the most atoms in
-clusters. `read_dislocations` reads versions 5 to 7, the first frame of a
+file names, or for the files of OVITO the structure whose clusters hold the most
+atoms. `read_dislocations` reads versions 5 to 7, the first frame of a
 file of several, and raises `FileFormatError` for a file that does not
 follow the format. A CA file holds no atoms, so `mdapy.io.read` and
 `read_trajectory`, which read systems, do not read it, and their error for a
@@ -517,7 +517,7 @@ in on each other meet in a junction, or, two of them, join; circuits around
 the holes left between others find the lines missing there. The faces of
 the mesh no circuit took, closed over the free ends of the lines, are the
 defect mesh. Burgers vectors are then given in the frame of a cluster of
-the crystal, each line runs along the axis it runs along most, and the
+the crystal, each line is directed forward along the axis it follows most closely, and the
 lines are coarsened and smoothed.
 
 The core of a line is made of the bad tetrahedra, those that are not good

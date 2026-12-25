@@ -132,4 +132,4 @@ highest - ground.compute(at_excited).energy  # 1.624 eV，垂直发射
 
 激发态的[电子结构](electronic-structure.md)中，`cohp` 被拒绝，因为它的积分按单一能级填充能带。
 
-<!-- translated from a51cb6b537d3 -->
+<!-- translated from c0d34bf19d24 -->

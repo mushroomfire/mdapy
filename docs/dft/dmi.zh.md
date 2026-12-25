@@ -102,4 +102,4 @@ $$
 
 **这是一阶方法。** 它在自旋轨道耦合相对交换劈裂很弱时成立。在铁和铂的一个测试晶体中，它比带完整耦合的超胞[大 7 到 18 %](verification.md#the-supercell-with-the-whole-coupling)；FeGe 的差别没有测过。不计算二阶项、原子对之间的相互作用 D<sub>ij</sub>，以及子格磁矩偏离螺旋平面的倾斜。
 
-<!-- translated from dd848f9e7acc -->
+<!-- translated from 972d273ef2d2 -->

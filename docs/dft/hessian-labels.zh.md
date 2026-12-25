@@ -121,4 +121,4 @@ $$
 - 有 `magmoms` 而没有 `moment_radius`，或球相交时，抛出 `InvalidParameter`。
 - 自洽场或响应不收敛时抛出 `CalculationFailed`。给了 [`rescue=True`](scf.md#rescuing-a-field) 时会先用其他设置尝试自洽场，但它的磁矩不会被弛豫：固定磁矩的场不是基态。
 
-<!-- translated from aca09401d296 -->
+<!-- translated from 543c8b5b04e1 -->

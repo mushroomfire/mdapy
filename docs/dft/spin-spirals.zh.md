@@ -77,4 +77,4 @@ with plot.style():
 | `InvalidParameter` | `spin_spiral` 不是三个有限数；与 `spin_orbit`、`hubbard`、`"r2scan"`、`"hse"`、`symmetry=True`、`constrain_moments`、`relax_moments` 或 `precision="mixed"` 同用；`magmoms` 不是矢量 |
 | `InvalidParameter` | 超软或 PAW 赝势 |
 
-<!-- translated from 05acf420c6f0 -->
+<!-- translated from 58d7d7e85551 -->

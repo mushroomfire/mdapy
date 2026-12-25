@@ -17,7 +17,7 @@ python -c "import mdapy; mdapy.show_versions()"  # “GPU part”一行显示 GP
 
 ## 准备赝势 { #get-pseudopotentials }
 
-平面波计算需要给每种元素准备一个赝势，用它代替原子核和内层电子。MDAPY 不附带赝势，但可以读取 UPF 格式的文件，模守恒、超软和 PAW 都支持。刚开始时，可以下载 [PseudoDojo](http://www.pseudo-dojo.org) 的模守恒 PBE “standard” 赝势表，或者 [SSSP](https://www.materialscloud.org/discover/sssp) 库。把它解压到一个文件夹，每种元素一个文件，命名为 `Si.upf` 或 `Si_<anything>.upf`，再告诉 MDAPY 这个文件夹在哪里：
+平面波计算需要给每种元素准备一个赝势，用它代替原子核和内层电子。MDAPY 不附带赝势，但可以读取 UPF 格式的文件，模守恒、超软和 PAW 都支持。刚开始时，可以下载 [PseudoDojo](http://www.pseudo-dojo.org) 的模守恒 PBE “standard” 赝势表，或者 [SSSP](https://www.materialscloud.org/discover/sssp) 库。把它解压到一个文件夹，每种元素一个文件，再告诉 MDAPY 这个文件夹在哪里。文件不需要改名，只要叫 `Si.upf`、`Si_<anything>.upf`、`Si.<anything>.upf` 或 `Si-<anything>.upf`，不论大小写，MDAPY 都能找到：
 
 ```bash
 export MDAPY_PSEUDO_DIR=/path/to/pseudopotentials
@@ -74,4 +74,4 @@ dos = structure.dos(14, bands=8)  # 每 eV 的态数，14 × 14 × 14 个波矢
 - **标注训练集。** [从 DFT 得到势函数](../examples/dft-potential.md)演示了从准备结构到训练出模型的全过程。
 - **计算不收敛。** 该改什么，见[自洽迭代不收敛怎么办](scf.md)。
 
-<!-- translated from 8f4ac5809039 -->
+<!-- translated from daefd182daf1 -->

@@ -147,4 +147,4 @@ electronic_stopping(system, dft, energies, direction, *, projectile=-1, distance
 
 如果使用它，请引用 [Schleife 等 (2015)](../reference/references.md#schleife2015)（他们用铝中氢和氦的实验测量检验了该方法），以及上述各步骤的论文。
 
-<!-- translated from b74294a759fb -->
+<!-- translated from 44b4846cac8d -->

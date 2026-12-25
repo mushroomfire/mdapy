@@ -105,4 +105,4 @@ $$
 !!! quote "请引用"
     [Dronskowski and Blöchl (1993)](../reference/references.md#dronskowski1993)；COOP 请引用 [Hughbanks and Hoffmann (1983)](../reference/references.md#hughbanks1983)；平面波投影请引用 [Deringer et al. (2011)](../reference/references.md#deringer2011) 和 [Maintz et al. (2013)](../reference/references.md#maintz2013)。
 
-<!-- translated from 3c6d919448ab -->
+<!-- translated from 287dd668bd96 -->

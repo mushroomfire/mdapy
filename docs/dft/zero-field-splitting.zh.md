@@ -134,4 +134,4 @@ $$
 
 遇到以下情况 `zero_field_splitting` 抛出 `InvalidParameter`：没有共线自旋的自洽场、Γ 以外的 k 点、超软或 PAW 赝势、既非全满也非全空的能带（占据数与 0 和 1 相差超过 1e-3），或自旋小于 1（没有分裂）；当某条能带不收敛时抛出 `CalculationFailed`。
 
-<!-- translated from 2c9a4f8d7a1f -->
+<!-- translated from fbf6524d5705 -->

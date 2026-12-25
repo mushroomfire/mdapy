@@ -137,4 +137,4 @@ e0 = static + vibrations.thermal([300.0]).energy[0]
 
 在带 `electron_temperature` 的 `DFT` 上使用 [`ensemble="nphug"`](../simulation/hugoniostat.md)，把内能驱向 Hugoniot 线，但电子温度保持给定值，而原子温度由模拟给出。只有两者一致时状态才在 Hugoniot 线上：用上一次模拟的平均温度重新运行，直到两者一致。它给出某一压强下的一个状态，而定容模拟得到的是物态方程上的点，可用于任何参考态。
 
-<!-- translated from 22d85068d1f4 -->
+<!-- translated from 0cb7874fab7c -->

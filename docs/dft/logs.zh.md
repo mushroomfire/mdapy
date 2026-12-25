@@ -2,9 +2,11 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
-[DFT](dft.md) 的每次计算可以把各步写入日志，把所用的每个参数与结果一起保存，并可保存基态供下一次计算作为起点。训练集的标签把这些全部带进文件。
+[DFT](dft.md) 计算会留下三种记录。日志在计算过程中逐步写出每一步的情况。每个结果都带有计算时使用的参数，训练集文件中的每个标签也是如此。你还可以保存基态，供以后的计算作为起点。
 
-## 每次计算的日志和参数 { #the-log-and-the-parameters-of-each-computation }
+## 日志与每次计算的参数 { #the-log-and-the-parameters-of-each-computation }
+
+把 `log` 设为文件名，或设为 `sys.stdout` 这样的输出流：
 
 <!-- skip-test -->
 ```python
@@ -15,6 +17,8 @@ dft = DFT(300.0, kpoints=(2, 2, 2), sigma=0.2, log="dft.log")
 system = read("al4.xyz")
 write("labels.xyz", dft.compute(system, ("energy", "forces", "virial")).attach(system))
 ```
+
+对四个铝原子，日志如下：
 
 ```text
 # MDAPY 2.2.0, DFT, 2026-11-25 13:15:35
@@ -32,34 +36,36 @@ write("labels.xyz", dft.compute(system, ("energy", "forces", "virial")).attach(s
 # calculation 1: converged in 5 steps, 0.86 s; energy -249.978991 eV, largest force 0.184590 eV/Å, pressure -4.4583 GPa
 ```
 
-`log` 接受路径，或 `sys.stdout` 之类的流。一个计算器的第一次计算会重写该文件，之后的计算在其后追加。文件头写明 MDAPY、GPU 和机器。此后每次计算写入：
+同一个计算器的第一次计算会新建日志文件，以后的计算接着往后写。文件开头写明 MDAPY 的版本、GPU 和机器。然后每次计算依次写出：
 
-- 一行给出原子、网格及其不可约 k 点、对称操作数、能带数和 FFT 网格；
-- 一行 JSON 形式的参数，当它与上次写入的不同时；
-- 自洽场每一步的一行，`precision="mixed"` 中单精度步的起止处有标记，带自旋时标出磁化强度保持为 `magmoms` 的那些步；
-- 使用 [`rescue`](scf.md#rescuing-a-field) 时，若自洽场未收敛，写明接下来是第几次尝试、共几次以及改了什么；
-- 结尾：步数、秒数、能量、最大力，有维里时还有压强，以及最后输入与输出密度的能量之差；若中途停止，写明停在何处和原因。
+- 一行概况：原子、网格和不可约 k 点数、对称操作数、能带数和 FFT 网格；
+- 一行 JSON 格式的参数，只在与上一次写出的参数不同时才写；
+- 自洽计算的每一步各一行。有两类步会标出从哪里开始、到哪里结束：`precision="mixed"` 时的单精度步，以及有自旋时把磁化强度固定为 `magmoms` 的步；
+- 设置了 [`rescue`](scf.md#rescuing-a-field) 而计算不收敛时，写一行说明接下来是第几次尝试、总共有几次、改了什么；
+- 最后一行：步数、用时（秒）、能量、最大的力、压强（计算了维里时），以及最后一步输入密度与输出密度的能量相差多少。如果计算提前停止，这一行会写明停在哪里、为什么停。
 
-不是数据行的行以 `#` 开头，因此 `numpy.loadtxt("dft.log")` 能把所有计算的数据行读成一张表；第一列区分它们。
+除了每一步的数据行，其他行都以 `#` 开头，所以 `numpy.loadtxt("dft.log")` 可以把所有计算的数据读成一张表，用第一列区分不同的计算。
 
 | 列 | 单位 | 含义 |
 |---|---|---|
-| `calculation` | | 该计算器的计算序号，即 `last["calculation"]` |
-| `step` | | 自洽场步序号，从 1 起 |
-| `free_energy` | eV | 该步由输入密度得到的自由能（Harris–Foulkes）；最后一步的值就是标签 |
-| `change` | eV | 相对上一步的变化，第一步为 `nan` |
-| `residual` | eV | 密度变化的 Hartree 能，即 `tolerance` 限定的量 |
-| `magnetization` | Bohr 磁子 | 晶胞磁矩，无自旋时为 0 |
-| `absolute` | Bohr 磁子 | 绝对磁化强度在晶胞上的积分，相互抵消的磁矩也计入；无自旋时为 0 |
+| `calculation` | | 计算的编号，从该计算器的第一次计算数起，与 `last["calculation"]` 相同 |
+| `step` | | 自洽计算的第几步，从 1 开始 |
+| `free_energy` | eV | 这一步的自由能，由输入密度计算（Harris–Foulkes）。最后一步的值就是标签的能量 |
+| `change` | eV | 自由能相对于上一步的变化；第一步为 `nan` |
+| `residual` | eV | 密度变化的 Hartree 能，必须降到 `tolerance` 以下 |
+| `magnetization` | 玻尔磁子 | 晶胞的磁矩，不考虑自旋时为 0 |
+| `absolute` | 玻尔磁子 | 磁化强度绝对值在晶胞中的积分，相互抵消的磁矩也计算在内；不考虑自旋时为 0 |
 | `fermi` | eV | 费米能级 |
-| `davidson` | | 本征求解器的迭代次数，对各 k 点和自旋求和 |
-| `wall` | s | 自洽场开始以来的秒数 |
+| `davidson` | | 本征求解器的迭代次数，对所有 k 点和自旋求和 |
+| `wall` | s | 自洽计算开始以来的时间 |
 
-日志不给计算增加任何本来没有的开销。一步的数值是自洽场本来就为每步保存、已在 CPU 上的数值，因此不需要再从 GPU 传回任何东西。没有日志时不报告任何步。在 MPI 下由第一个进程写；共用一块 GPU 的多个线程应给每个计算器各自的文件。
+写日志不会拖慢计算，因为写出的数值本来就在处理器上。使用 MPI 时只有第一个进程写日志。如果几个线程共用一块 GPU，请给每个计算器单独的日志文件。
 
-## 每个标签保存什么 { #what-each-label-keeps }
+## 每个标签保存了什么 { #what-each-label-keeps }
 
-每次计算在 `last["parameters"]` 中保存所用的每个参数（默认值和 `"auto"` 已解析）：混合参数、`ecutrho`、网格、能带数、对称性、精度和计算内核，即实际运行的值。其结果把它们保存在 `info["dft"]` 中，`attach` 将其放入构型，`write` 写入扩展 XYZ 文件的每个构型。因此无论有无日志，标签都说明它是如何算出来的。带自旋时，结果还在 `info` 中保存 `magnetization` 和 `absolute_magnetization`，使一批标签的磁态可直接从文件比较。MDAPY 的后续版本默认值可能改变，可按记录重新计算某个标签：
+不论是否写日志，标签都会记录自己是怎样算出来的。每次计算后，`last["parameters"]` 包含实际使用的全部参数，默认值和 `"auto"` 都换成了具体的值，例如混合比例、`ecutrho`、网格、能带数、对称性、精度和计算核心。计算结果的 `info["dft"]` 中也有同样的记录。`attach` 把这份记录放进构型，`write` 把它写入扩展 XYZ 文件的每一帧。有自旋时，`info` 还包含 `magnetization` 和 `absolute_magnetization`，这样只看文件就能比较各个标签的磁态。
+
+以后的 MDAPY 版本即使改了默认值，也能根据这份记录重复计算：
 
 <!-- skip-test -->
 ```python
@@ -74,31 +80,31 @@ print(again.compute(frame).energy, frame.info["energy"])
 
 | 键 | 含义 |
 |---|---|
-| `mdapy` | MDAPY 版本 |
-| `arguments` | 给出相同计算的 `DFT` 参数：即[`DFT` 的参数](dft.md#parameters)中除 `pseudopotentials`、`gpu`、`comm`、`log` 和 `start` 之外的那些；`kpoints` 是网格本身（即使由 `kspacing` 选定），并附 `smearing` 和 `sigma` |
-| `pseudopotentials` | 每种元素的文件名及其 SHA-256：同名的另一个文件是另一个赝势 |
-| `internal` | `DFT` 不接受的自洽场设置，如 Pulay 混合的历史步数，按内部名称给出，单位与其他一致为 eV 和 Å |
-| `environment` | 设置过的 `MDAPY_DFT_*` 环境变量 |
-| `constraint_radii`、`constraint_inner_radii` | 使用 `constrain_moments` 时，每种元素球的外半径和内半径（Å），两者之间球的边缘平滑降到零；磁矩取决于它们 |
-| `gpu`、`processes` | GPU，以及 `comm` 的进程数 |
-| `commit` | MDAPY 源码（`"mdapy"`）及其 GPU 部分（`"gpu"`）的提交，若有未提交的改动带 `-dirty`，在 git 检出之外构建时为 `"unknown"` |
-| `noncollinear_gga` | 非共线自旋且 PBE、PBEsol 或 HSE06 时梯度修正的形式（[非共线自旋](noncollinear.md)）：`"multicollinear"`，附 `|m|/n` 位于 `below` 和 `above` 之间的窗口和方向对数 `pairs`；或带自旋轨道耦合且初始磁矩平行时为 `"axis"`，附 `axis` |
+| `mdapy` | MDAPY 的版本 |
+| `arguments` | 能重复这次计算的 `DFT` 参数，包括 [`DFT` 的全部参数](dft.md#parameters)，但不含 `pseudopotentials`、`gpu`、`comm`、`log` 和 `start`。`kpoints` 记录的是网格本身，即使网格由 `kspacing` 确定 |
+| `pseudopotentials` | 每种元素的赝势文件名及其 SHA-256，后者用来区分同名但内容不同的文件 |
+| `internal` | 不属于 `DFT` 参数的自洽计算设置，以内部名称记录，单位为 eV 和 Å。例如 Pulay 混合使用前面多少步 |
+| `environment` | 设置过的环境变量 `MDAPY_DFT_*` |
+| `constraint_radii`、`constraint_inner_radii` | 使用 `constrain_moments` 时，每种元素的球的外半径和内半径，单位 Å。球的权重在两者之间平滑地降到零，磁矩的数值与两者都有关 |
+| `gpu`、`processes` | GPU 的名称，以及 `comm` 的进程数 |
+| `commit` | 构建 MDAPY（`"mdapy"`）及其 GPU 部分（`"gpu"`）时的 git 提交。如果有未提交的改动，后面加 `-dirty`；如果不是在 git 仓库中构建，则为 `"unknown"` |
+| `noncollinear_gga` | 使用非共线自旋和 PBE、PBEsol 或 HSE06 时，梯度修正的形式（[非共线自旋](noncollinear.md)）。通常为 `"multicollinear"`，并记录 `|m|/n` 从 `below` 到 `above` 的窗口和方向对数 `pairs`；如果考虑自旋轨道耦合且初始磁矩相互平行，则为 `"axis"`，并记录 `axis` |
 
-计算结果的 `info["dft"]` 在 `last["parameters"]` 之外还增加：
+结果的 `info["dft"]` 比 `last["parameters"]` 多几个键：
 
 | 键 | 含义 |
 |---|---|
-| `iterations` | 自洽场步数 |
-| `accuracy` | 最后一步密度变化的 Hartree 能（eV），不超过 `tolerance` |
-| `moments` | 带自旋时，说明磁矩含义的字典：`magmoms` 为 `"sphere"` 表示磁矩是半径 `sphere_radius`（Å）的球内磁矩，为 `"constraint"` 表示是约束所用球内的磁矩（使用 `constrain_moments` 或 `hessian` 时）；`sphere_radius` 为该半径 |
-| `rescue` | 经过[补救](scf.md#rescuing-a-field)后的补救办法、步数和设置，以及磁矩的结局；此时 `arguments` 是第一次尝试的参数 |
-| `energy_less_constraint` | 使用 `constrain_moments` 时，`energy` 是否为结果能量减去 `constraint_energy`：`"penalty"` 时为真，精确约束时为假 |
+| `iterations` | 自洽计算的步数 |
+| `accuracy` | 最后一步密度变化的 Hartree 能，单位 eV，不超过 `tolerance` |
+| `moments` | 有自旋时，一个说明磁矩定义的字典。`magmoms` 为 `"sphere"` 表示磁矩在半径为 `sphere_radius`（Å）的球内积分；为 `"constraint"` 表示在约束所用的球内积分，使用 `constrain_moments` 或 `hessian` 时就是这样 |
+| `rescue` | 经过[补救](scf.md#rescuing-a-field)后，记录所用的补救办法、步数和设置，以及磁矩的变化。这时 `arguments` 是第一次尝试的参数 |
+| `energy_less_constraint` | 使用 `constrain_moments` 时，`energy` 是否已减去 `constraint_energy`：用 `"penalty"` 时为真，用精确约束时为假 |
 
-记录给出相同的计算，而非相同的数字：另一块 GPU 或另一套计算内核的累加顺序不同，结果在容差范围内一致。
+按这份记录可以重复计算，但不能保证每一位数字都相同。换一种 GPU 或计算核心，求和的顺序就不同，因此结果只在收敛精度以内一致。
 
-## 基态文件 { #the-ground-state-in-a-file }
+## 保存基态的文件 { #the-ground-state-in-a-file }
 
-`save` 写出最后一次计算的基态，`start` 再读入它：第一次计算就从它的密度（以及 PAW 或 DFT+U 投影子的占据数）出发，取代自由原子的值，例如用另一个容差或更多自洽场步数计算同一结构。它的第一步在该势场中精确求解能带，几步即收敛：4 个原子的铝 3 步而非 7 步，PAW 硅 4 步而非 10 步。
+有时需要对同一个结构用更小的收敛容差或更多步数再算一次。`save` 把上一次计算的基态写入文件，参数 `start` 再把它读回来。新计算器的第一次计算就从这个密度出发，使用 PAW 或 DFT+U 时还用到投影子的占据数，而不是从自由原子开始。这样几步就能收敛：4 个铝原子只需 3 步，而不是 7 步；PAW 的硅只需 4 步，而不是 10 步。
 
 <!-- skip-test -->
 ```python
@@ -114,33 +120,40 @@ tighter = DFT(500.0, kspacing=0.2, tolerance=1e-9, start="al32.npz")
 result = tighter.compute(system)  # 只需几步
 ```
 
-该文件是 NumPy 的 `.npz`，`numpy.load(path)` 不用 pickle 即可读取。文件要么完整写出，要么完全不写，MPI 下由第一个进程写。它包含：
+文件采用 NumPy 的 `.npz` 格式，`numpy.load(path)` 不需要 pickle 就能读取。文件要么完整写出，要么完全不写；使用 MPI 时由第一个进程写。文件包含：
 
 | 数组 | 形状 | 单位 | 含义 |
 |---|---|---|---|
 | `format`、`version` | | | `"MDAPY DFT ground state"` 和文件版本 1 |
-| `parameters` | | | 计算记录（同 `last["parameters"]`），JSON 格式 |
-| `elements` | (N,) str | | 原子 |
-| `cell`、`positions` | (3, 3)、(N, 3) float64 | Å | 晶胞矢量（按行），以及原样给出的原子 |
+| `parameters` | | | 计算的记录，即 `last["parameters"]`，JSON 格式 |
+| `elements` | (N,) str | | 每个原子的元素 |
+| `cell`、`positions` | (3, 3)、(N, 3) float64 | Å | 晶胞矢量（每行一个），以及你给出的原子坐标 |
 | `energy`、`fermi` | float64 | eV | 自由能和费米能级 |
 | `forces` | (N, 3) float64 | eV/Å | 力 |
-| `density` | (spins, n1, n2, n3) float64 | 电子数/Å³ | 密度 FFT 网格上的值，含缀加电荷；带自旋时先向上后向下 |
-| `kpoints`、`weights` | (K, 3)、(K,) float64 | | 以倒格矢分数表示的不可约 k 点及其权重（和为 1） |
+| `density` | (spins, n1, n2, n3) float64 | 电子/Å³ | FFT 网格上的密度，包含缀加电荷；有自旋时先自旋向上，后自旋向下 |
+| `kpoints`、`weights` | (K, 3)、(K,) float64 | | 不可约 k 点（以倒格矢的分数表示）及其权重，权重之和为 1 |
 | `eigenvalues` | (spins, K, bands) float64 | eV | 能带 |
-| `occupations` | (spins, K, bands) float64 | | 每条能带的占据数，0 到 1（Methfessel–Paxton 和 Marzari–Vanderbilt 略超出）；无自旋时一条能带容纳 2 个电子，带自旋时 1 个 |
-| `becsum` | (spins, pairs) float64 | | PAW 或 DFT+U 时投影子的占据数 |
-| `magnetic_moments` | (N,) float64；非共线 (N, 3) float64 | Bohr 磁子 | 带自旋时，同 `last["magnetic_moments"]` |
+| `occupations` | (spins, K, bands) float64 | | 每条能带的占据数，从 0 到 1，使用 Methfessel–Paxton 或 Marzari–Vanderbilt 展宽时可能略微超出。占满的能带不考虑自旋时容纳 2 个电子，考虑自旋时容纳 1 个 |
+| `becsum` | (spins, pairs) float64 | | 使用 PAW 或 DFT+U 时，投影子的占据数 |
+| `magnetic_moments` | (N,) float64；非共线时 (N, 3) float64 | 玻尔磁子 | 有自旋时，与 `last["magnetic_moments"]` 相同 |
 | `fermi_levels` | (2,) float64 | eV | 使用 `total_magnetization` 时，自旋向上和向下的费米能级 |
 
-本征值是自洽场最后一步的值，它对含电子的能带求解得精确，对空带求解得粗略，因为空带不进入密度：在一个铝薄层中，前者与求解到底的能带相差在 1e-6 eV 以内，空带相差在 4e-3 eV 以内；硅的最低空带在 3e-4 eV 以内。从文件读出的带隙带有其空带的误差。[电子结构](electronic-structure.md)把每条能带求解到底，但尚不支持约束磁矩。
+`spins` 在不考虑自旋时为 1，共线自旋时为 2。对[非共线磁性](noncollinear.md)，能带只有一组，而密度和 `becsum` 有四组：电子数，以及磁化强度的 x、y、z 分量。文件中没有波函数，因为只靠密度，几步就能回到基态。
 
-`spins` 无自旋时为 1，带自旋时为 2；对旋量（[非共线磁性](noncollinear.md)），密度和 `becsum` 有四部分，即电子的以及沿 x、y、z 磁化强度的，能带只有一组。波函数不保存：密度几步就能让计算回到基态。
+如果要从这个文件读取带隙，请特别小心。文件中的本征值来自自洽计算的最后一步，这一步对空带的求解比较粗略，因为空带不影响密度。以一片铝为例，有电子占据的能带与完全收敛的结果相差不超过 1e-6 eV，空带则相差到 4e-3 eV。硅的最低空带相差不超过 3e-4 eV。[电子结构](electronic-structure.md)计算会使每条能带都收敛，但目前还不支持约束磁矩。
 
-从文件启动的计算必须具有与之相同的元素（顺序相同）、晶胞和原子位置（在 1e-6 Å 以内，原子按晶胞矢量平移视为相同）、按 SHA-256 相同的赝势和相同的电荷；由于密度在其网格上，还须有相同的截断能、对称性和自旋。`InvalidParameter` 说明哪一项不同。在任何计算之前调用 `save` 抛出 `InvalidParameter`；读入的文件不是基态文件或版本更新时也是如此。
+文件只能用作同一体系、同样设置的计算的起点。以下各项必须一致：
 
-## 能带、态密度和场的文件 { #bands-densities-of-states-and-fields-in-files }
+- 元素及其顺序，以及电荷；
+- 晶胞和原子坐标，容差为 1e-6 Å，原子可以平移整数个晶胞矢量；
+- 赝势，按 SHA-256 判断；
+- 截断能、对称性和自旋，因为密度存储在由它们决定的网格上。
 
-`write_electronic` 把[电子结构](electronic-structure.md)的一个结果写入文件，`read_electronic` 读回，以便在集群上计算、在另一台无需 GPU 的机器上绘图：
+如果不一致，就会抛出 `InvalidParameter`，并说明哪里不同。如果在任何计算之前调用 `save`，或者文件不是基态文件、来自更新的版本，也会抛出这个错误。
+
+## 把能带、态密度和标量场存入文件 { #bands-densities-of-states-and-fields-in-files }
+
+你可以在集群上计算[电子结构](electronic-structure.md)，再在另一台机器上画图，画图不需要 GPU。`write_electronic` 把一个结果写入文件，`read_electronic` 把它读回来：
 
 <!-- skip-test -->
 ```python
@@ -159,11 +172,11 @@ potential = read_electronic("potential.npz")  # 一个 VolumetricField
 z, mean = potential.planar_average("z")
 ```
 
-它们接受 `ElectronicBandStructure`、`UnfoldedBandStructure`、`ElectronicDOS`、`ProjectedDOS` 或 `VolumetricField`。文件是 NumPy 的 `.npz`，`numpy.load` 不用 pickle 即可读取：`format` 为 `"MDAPY electronic structure"`；`version` 为 1；`kind` 为类名；类的每个属性对应一个数组，`labels` 和 `channels` 以 JSON 保存，场的盒子保存为 `cell` 和 `origin`。对其他结果，以及不属于此类、已损坏或版本更新的文件，抛出 `InvalidParameter`。[Cube 文件](fields.md#cube-and-vasp-files)可把场交给其他程序。
+这两个函数支持 `ElectronicBandStructure`、`UnfoldedBandStructure`、`ElectronicDOS`、`ProjectedDOS` 和 `VolumetricField`。文件同样是 `.npz` 格式，`numpy.load` 不需要 pickle 就能读取。文件包含 `format`（`"MDAPY electronic structure"`）、`version`（1）、`kind`（类的名称），以及与类的每个属性对应的数组。`labels` 和 `channels` 以 JSON 存储，标量场的盒子存为 `cell` 和 `origin`。如果结果不属于这些类，或者文件不是这种文件、已损坏或来自更新的版本，就会抛出 `InvalidParameter`。要在其他程序中使用标量场，请写成 [cube 文件](fields.md#cube-and-vasp-files)。
 
-## 在分子动力学中 { #in-molecular-dynamics }
+## 用于分子动力学 { #in-molecular-dynamics }
 
-DFT 的日志和动力学的日志写入两个文件：
+用 DFT 做分子动力学（MD）时，DFT 和 MD 各写各的日志：
 
 <!-- skip-test -->
 ```python
@@ -177,6 +190,6 @@ with MolecularDynamics(read("al32.xyz"), dft, timestep=0.002, log="md.log") as m
     md.run(1000, ensemble="nvt", temperature=300, thermo=10)
 ```
 
-`md.log` 每 10 个动力学步记一行；`dft.log` 记录每个动力学步中自洽场的所有步。两者用同一文件会抛出 `InvalidParameter`。一千步动力学、每步约十个自洽场步，产生约 10 000 行，约 1.5 MB。
+MD 每 10 步在 `md.log` 中写一行，而每次自洽计算的每一步都在 `dft.log` 中写一行。如果 1000 个时间步每步大约需要十步自洽迭代，总共就有约 10 000 行，约 1.5 MB。两个日志必须是不同的文件，否则会抛出 `InvalidParameter`。
 
-<!-- translated from c43831267c13 -->
+<!-- translated from fdd6b408390e -->

@@ -95,4 +95,4 @@ $$
 
 其中 $w$ 遍历占据带，$\partial_b H$ 在电子的势固定时取，最后三项在能带固定时取。没有交叠算符时，它就是上面的表达式。
 
-<!-- translated from f47eec866157 -->
+<!-- translated from 9bd941dad037 -->

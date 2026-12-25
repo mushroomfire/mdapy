@@ -153,4 +153,4 @@ $\gamma$ 即 `damping`。位置矩阵元由速度得出，$r_{nm} = -i\, v_{nm} 
 
 虚部是过间隔 0.01 eV 各点的折线。不给 `sigma` 时，每个点是线性四面体中对等 $\varepsilon_{mn}$ 面的积分（[Blöchl 等 1994](../reference/references.md#blochl1994)，不含其修正），每个四面体内 $(f_n - f_m)\, v^a v^b$ 为线性，再除以 $\omega^2$；费米面部分同样处理。实部是该折线的 Kramers-Kronig 积分，对该折线是精确的。由晶体对称操作相互联系的波矢只求解一次，其张量经旋转得到。
 
-<!-- translated from b3b4196e4125 -->
+<!-- translated from ff04b141eafd -->

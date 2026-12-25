@@ -69,4 +69,4 @@ render(charged, "images/electronic-bader.png", color="bader_charge", colormap="c
 
 盆的划分采用 [Yu and Trinkle (2011)](../reference/references.md#yu2011) 的权重方法：密度网格上的每个点按通过其 Voronoi 胞各面的通量比例分给密度更高的近邻，适用于任意晶胞，因此盆交界面上的点按比例分给两边，电荷随网格加密快速收敛。赝势的价电子密度未必在原子核处有极大值：盆按价电子密度加上赝势的部分芯电荷划分，后者在核处形成极大值，正如 VASP 电荷的分割面是含芯电子的全电子密度的分割面；计数的电子是价电子，含超软和 PAW 赝势的缀加电荷。远离所有原子的极大值（低密度金属可能出现）把其盆归给最近的原子，并列在 `nonnuclear` 中。在含芯电荷的密度低于 1e-3 e/Å³ 处（即真空中），这些点不属于任何原子。有自旋时，磁化强度按相同的盆分配，因此各磁矩之和等于总磁化强度。
 
-<!-- translated from a7aec7e162e7 -->
+<!-- translated from a41f3e7e71c0 -->

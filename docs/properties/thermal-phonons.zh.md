@@ -56,7 +56,7 @@ with plot.style():
 
 ![铜在静止和 1000 K 时的声子](images/thermal-phonons.png)
 
-*用 Mishin 等人 EAM 势函数的铜：静止时和 1000 K 时的能带，后者软化 9 到 17 %，因为晶体体积膨胀了 5.5 %，原子离静止位置更远处感受到其近邻。*
+*用 Mishin 等人 EAM 势函数的铜：静止时和 1000 K 时的能带，后者软化 9 到 17 %，因为晶体体积膨胀了 5.5 %，原子在离其静止位置更远处感受到近邻的作用。*
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ with plot.style():
 
 ## 由任意动力学的构型计算 { #from-frames-of-any-dynamics }
 
-`phonons_from_frames(cell, frames, *, supercell, symmetry=None)` 接受带 `forces` 列的超胞原子，顺序按 `phonons` 构造超胞的顺序：晶胞内原子按 `cell` 的顺序，第三个矢量变化最快。构型之间最好间隔足够长的时间，使它们彼此不同。
+`phonons_from_frames(cell, frames, *, supercell, symmetry=None)` 接受带 `forces` 列的超胞原子，顺序按 `phonons` 构造超胞的顺序：逐个晶胞排列，晶胞内原子按 `cell` 的顺序，沿第三个矢量的晶胞序号变化最快。构型之间最好间隔足够长的时间，使它们彼此不同。
 
 <!-- skip-test -->
 ```python
@@ -90,7 +90,7 @@ result = phonons_from_frames(cell, frames, supercell=4)
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
 | `cell` | `System` | | 晶体的晶胞，原子位于构型体积下其应在的位置，每个方向都周期，带 `element` 或 `mass` 列 |
-| `frames` | `System` 的 iterable | | 超胞原子，带 `forces` |
+| `frames` | `System` 的可迭代对象 | | 超胞原子，带 `forces` |
 | `supercell` | int32、(3,) int32 或 (3, 3) int32 | | 晶胞的重复数 |
 | `symmetry` | bool 或 `None` | `None` | 同上 |
 

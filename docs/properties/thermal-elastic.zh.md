@@ -74,7 +74,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-当方法未知、应变不为正、结果不含晶胞、弛豫在 `max_steps` 内不收敛，或某应变晶胞有虚频时，`thermal_elastic_constants` 抛出 `InvalidParameter`。用准谐方法时，在以下情况它也会在计算应变晶胞的声子之前抛出它：某原子对在应变晶胞之间跨越计算器的截断半径，且自由能在该处的跳变超过它随应变变化量的 2 %（测量方式同 [`quasi_harmonic`](quasi-harmonic.md#crossing-the-cutoff)）。二阶导数会把这种跳变整个计入：对 NEP 以及未经平滑就截断的势函数，弹性常数会偏差 5 到 60 %。在截断半径处光滑的势函数可以避免此问题，或取一个使该原子对保持在同一侧的应变。
+当方法未知、应变不为正、结果不含晶胞、弛豫在 `max_steps` 内不收敛，或某应变晶胞有虚频时，`thermal_elastic_constants` 抛出 `InvalidParameter`。用准谐方法时，在以下情况它也会在计算应变晶胞的声子之前抛出该异常：某原子对在应变晶胞之间跨越计算器的截断半径，且自由能在该处的跳变超过它随应变变化量的 2 %（测量方式同 [`quasi_harmonic`](quasi-harmonic.md#crossing-the-cutoff)）。二阶导数会把这种跳变整个计入：对 NEP 以及未经平滑就截断的势函数，弹性常数会偏差 5 到 60 %。在截断半径处光滑的势函数可以避免此问题，或取一个使该原子对保持在同一侧的应变。
 
 ## 定义 { #definition }
 

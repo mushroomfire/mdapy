@@ -1,6 +1,6 @@
 # 由声子计算热导率
 
-`mdapy.properties.transport.thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)` 在弛豫时间近似下给出晶体的晶格热导率：由二阶和三阶[力常数](force-constants.md)计算声子携带的热量，每个模式携带到三声子散射结束它为止。
+`mdapy.properties.transport.thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)` 在弛豫时间近似下给出晶体的晶格热导率：由二阶和三阶[力常数](force-constants.md)计算声子携带的热量：每个模式携带热量，直到三声子散射使其终止。
 
 ```python
 import numpy as np

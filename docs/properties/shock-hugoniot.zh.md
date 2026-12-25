@@ -98,9 +98,9 @@ with plot.style():
 |---|---|---|---|---|
 | `crystal` | `System` | | | 各运行的晶胞（任意体积）：提供原子数和质量 |
 | `hugoniot` | (float64, float64, float64) | | eV, Å³, GPa | 冲击前的状态，取法同 [`"nphug"`](../simulation/hugoniostat.md#parameters)：与 `crystal` 原子数相同的体系的内能 E₀、体积 V₀ 和压强 P₀ |
-| `temperatures` | float64 的 sequence | | K | 各运行控温器的温度 |
-| `runs` | `polars.DataFrame` 的 sequence | | | 各运行恒体积下、去掉平衡段后的 `thermo`，各行在时间上均匀分布 |
-| `phases` | str 的 sequence | `None` | | 各运行的相，如 `"solid"` 和 `"liquid"`：各相的状态由其自身的运行求出 |
+| `temperatures` | float64 的序列 | | K | 各运行控温器的温度 |
+| `runs` | `polars.DataFrame` 的序列 | | | 各运行恒体积下、去掉平衡段后的 `thermo`，各行在时间上均匀分布 |
+| `phases` | str 的序列 | `None` | | 各运行的相，如 `"solid"` 和 `"liquid"`：各相的状态由其自身的运行求出 |
 
 用 `md.thermo.write_parquet("run.parquet")` 保存的运行可用 `polars.read_parquet` 读回。
 
@@ -116,7 +116,7 @@ with plot.style():
 | `shock_velocity`, `particle_velocity` | (S,) float64 | Å/ps | U<sub>s</sub> = V₀ √((P − P₀) / (M (V₀ − V)))（M 为晶胞质量），以及 u<sub>p</sub> = U<sub>s</sub> (1 − V/V₀) |
 | `temperature_error`, `pressure_error`, `shock_velocity_error`, `particle_velocity_error` | (S,) float64 | 同对应的值 | 由运行长度得到的标准误差 |
 | `curvature` | (S,) float64 | K | 过三次运行的抛物线给出的温度与过其两侧两次运行的直线给出的温度相差多少；两次运行时为 NaN |
-| `phases` | str 的 tuple | | 各状态的相，未给 `phases` 时为 `None` |
+| `phases` | str 的元组 | | 各状态的相，未给 `phases` 时为 `None` |
 | `states` | `polars.DataFrame` | | 每次运行一行：其均值和误差、`distance`（eV，能量减去该体积和压强下 Hugoniot 曲线的能量）、`kinetic_missing`（eV）和 `correlation_time`（行数） |
 
 ## 求解方法 { #how-it-finds-them }

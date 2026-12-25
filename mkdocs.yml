@@ -280,6 +280,7 @@ plugins:
             Thermodynamics: 热力学
             Quasi-harmonic approximation: 准谐近似
             Free energy: 自由能
+            Chemical potential differences: 化学势差
             Melting point: 熔点
             Hugoniot of a shock: 冲击的 Hugoniot 曲线
             Phase diagrams of two elements: 二元相图
@@ -856,6 +857,7 @@ nav:
       - Thermodynamics:
           - Quasi-harmonic approximation: properties/quasi-harmonic.md
           - Free energy: properties/free-energy.md
+          - Chemical potential differences: properties/chemical-potential.md
           - Melting point: properties/melting-point.md
           - Hugoniot of a shock: properties/shock-hugoniot.md
           - Phase diagrams of two elements: properties/phase-diagram.md

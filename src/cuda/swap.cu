@@ -23,6 +23,7 @@ namespace mdapy::cuda {
 namespace {
 
 constexpr int kThreads = 64;  // of a swap
+constexpr std::int64_t kSingles = 1024;  // changes of single atoms at once
 
 // The swaps of a batch and, unless it has only one, their claims.
 __global__ void draw(SwapView v, std::uint64_t seed, std::uint64_t batch, std::uint64_t round,
@@ -135,6 +136,13 @@ __global__ void enlist(std::int64_t movable, const std::int32_t* atoms, const st
     place[p] = static_cast<std::int32_t>(k);
 }
 
+// The places of atoms of the caller.
+__global__ void places_of(std::int64_t count, const std::int32_t* where, const std::int32_t* atoms,
+                          std::int32_t* places) {
+    const std::int64_t k = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (k < count) places[k] = where[atoms[k]];
+}
+
 // Values by place in the order of the caller.
 __global__ void by_caller(std::int64_t n, const std::int32_t* where, const std::int32_t* in,
                           std::int32_t* out) {
@@ -198,6 +206,9 @@ struct SwapChain::Impl {
     Buffer<double> uniform, changes;
     Buffer<std::int64_t> kept, attempted, accepted;
     Buffer<double> velocities, masses;  // room for those traded
+    // of changes of single atoms
+    Buffer<std::int32_t> single_atoms, single_places, single_species;
+    Buffer<double> single_changes;
 
     SwapView view() {
         SwapView v{};
@@ -386,9 +397,6 @@ struct SwapChain::Impl {
         if (!(distance >= 0.0 && distance <= reach)) {
             throw std::invalid_argument("the distance of neighbors is beyond the cutoff");
         }
-        if (pairs.empty()) {
-            throw std::invalid_argument("swaps need a pair of species");
-        }
         std::vector<std::uint8_t> trades(static_cast<std::size_t>(count) * count, 0);
         for (const auto& [one, other] : pairs) {
             if (one < 0 || other < 0 || one >= count || other >= count || one == other) {
@@ -399,7 +407,7 @@ struct SwapChain::Impl {
             trades[one * count + other] = trades[other * count + one] = 1;
         }
         trade.upload(trades.data(), trades.size());
-        kind.upload(kinds.data(), kinds.size());
+        if (!kinds.empty()) kind.upload(kinds.data(), kinds.size());
     }
 };
 
@@ -525,12 +533,44 @@ double SwapChain::energy() {
     return energy;
 }
 
+void SwapChain::changes(std::int64_t count, const std::int64_t* atoms, const std::int32_t* to,
+                        double* out) {
+    Impl& s = *impl_;
+    s.need_atoms();
+    std::vector<std::int32_t> narrow(static_cast<std::size_t>(count));
+    for (std::int64_t k = 0; k < count; ++k) {
+        if (atoms[k] < 0 || atoms[k] >= s.n || to[k] < 0 || to[k] >= s.elements) {
+            throw std::invalid_argument("no such atom or species");
+        }
+        narrow[static_cast<std::size_t>(k)] = static_cast<std::int32_t>(atoms[k]);
+    }
+    s.refresh();
+    SwapView v = s.view();
+    for (std::int64_t first = 0; first < count; first += kSingles) {
+        const std::int64_t some = std::min(kSingles, count - first);
+        const auto size = static_cast<std::size_t>(some);
+        s.single_atoms.upload(narrow.data() + first, size);
+        s.single_species.upload(to + first, size);
+        s.single_places.resize(size);
+        s.single_changes.resize(size);
+        places_of<<<blocks(some), kBlock>>>(some, s.where.data(), s.single_atoms.data(),
+                                            s.single_places.data());
+        MDAPY_LAUNCHED();
+        v.first = s.single_places.data();
+        v.second = s.single_species.data();
+        v.changes = s.single_changes.data();
+        s.energy->single(v, static_cast<unsigned>(some));
+        s.single_changes.download(out + first, size);
+    }
+}
+
 monte_carlo::SwapCounts SwapChain::run(std::int64_t batches, std::int64_t first, double kt) {
     Impl& s = *impl_;
     s.need_atoms();
     if (!(kt > 0.0) || batches < 0) {
         throw std::invalid_argument("swaps need a positive temperature");
     }
+    if (s.kinds.empty()) throw std::invalid_argument("swaps need a pair of species");
     if (s.max_distance != 0.0 && s.near == 0) {
         throw std::invalid_argument("no two atoms are near enough to swap");
     }

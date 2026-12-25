@@ -13,6 +13,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from mdapy import units
+from mdapy._core import calculators as _native
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.elements import SYMBOLS
@@ -308,6 +309,50 @@ def _element_indices(system: Any, elements: tuple[str, ...], name: str) -> np.nd
             f"the potential has no parameters for {missing}; it has {list(elements)}"
         )
     return indices
+
+
+def _indices_of(names: tuple[str, str], elements: tuple[str, ...]) -> tuple[int, int]:
+    """The indices of two elements among those of a potential."""
+    missing = sorted(set(names) - set(elements))
+    if missing:
+        raise InvalidParameter(
+            f"the potential has no parameters for {missing}; it has {list(elements)}"
+        )
+    return elements.index(names[0]), elements.index(names[1])
+
+
+def _exchanged(
+    species: np.ndarray, indices: tuple[int, int], atoms: np.ndarray
+) -> np.ndarray:
+    """The species, (C,) int32, that atoms of the two in indices become when each
+    becomes the other."""
+    first, second = indices
+    return np.where(species[atoms] == first, second, first).astype(np.int32)
+
+
+def _single_changes(
+    system: System,
+    species: np.ndarray,
+    neighbors: Any,
+    atoms: np.ndarray,
+    to: np.ndarray,
+    model: Any = None,
+    chain: Any = None,
+) -> np.ndarray:
+    """The changes of the energy, (C,) float64, when each of the atoms alone
+    becomes of the species to: of a model of the native code, or of a chain of
+    swaps on the GPU without its atoms yet."""
+    place = (
+        species,
+        np.ascontiguousarray(system["positions"]),
+        np.ascontiguousarray(system.box.matrix),
+    )
+    with neighbors._reading():
+        rows = (neighbors.offsets, neighbors.j, neighbors.shifts)
+        if chain is None:
+            return _native.single_changes(model, *place, *rows, atoms, to)
+        chain.place(*place, *rows, None)
+        return chain.changes(atoms, to)
 
 
 def for_small_strains(calculator: Calculator, system: System) -> Calculator:

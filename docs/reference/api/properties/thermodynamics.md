@@ -18,6 +18,12 @@
 
 ::: mdapy.properties.thermodynamics.PhaseCoexistence
 
+## Chemical potential differences
+
+::: mdapy.properties.thermodynamics.chemical_potential_difference
+
+::: mdapy.properties.thermodynamics.ChemicalPotentialDifference
+
 ## Melting point
 
 ::: mdapy.properties.thermodynamics.melting_point

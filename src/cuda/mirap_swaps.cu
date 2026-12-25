@@ -90,6 +90,7 @@ struct MirapView {
 // wholes, short ones from shorts to rows.
 struct Group {
     std::int64_t pitch, wholes, shorts, rows;
+    int moved;  // the atoms that a move changes, 2 of a swap or 1
     std::int32_t* species;  // (rows)
     std::int32_t* atoms;    // (rows)
     double* moments;        // (inputs, pitch), as kept
@@ -355,12 +356,17 @@ __device__ inline Room room_of(const MirapView& m, int index) {
                 m.vectors + at};
 }
 
+// Of the swaps of DeviceSwapEnergy::decide, or, for Single, of the changes of
+// single atoms of DeviceSwapEnergy::single: these claim nothing, so that they find
+// the first pair of an atom among their own.
+template <bool Single>
 __global__ void mirap_find(SwapView v, MirapView m, std::uint64_t round, bool claimed) {
+    constexpr int kMoved = Single ? 1 : 2;
     __shared__ unsigned masks[kTeam / kLanes];
     __shared__ int lost;
     const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
-    const std::int32_t a = v.first[index], b = v.second[index];
-    const SwapRow rows[2] = {row_of(v, a), row_of(v, b)};
+    const std::int32_t a = v.first[index], b = Single ? -1 : v.second[index];
+    const SwapRow rows[2] = {row_of(v, a), row_of(v, Single ? a : b)};
     const Room room = room_of(m, index);
     if (t == 0) {
         lost = 0;
@@ -368,9 +374,9 @@ __global__ void mirap_find(SwapView v, MirapView m, std::uint64_t round, bool cl
     }
     MDAPY_SYNC_BLOCK();
     const Word mine = monte_carlo::claim_of(round, index);
-    bool missed = claimed && (v.claims[a] != mine || v.claims[b] != mine);
-    Found f{0, 0, 0, 0, 2, 0};
-    for (int side = 0; side < 2; ++side) {
+    bool missed = !Single && claimed && (v.claims[a] != mine || v.claims[b] != mine);
+    Found f{0, 0, 0, 0, kMoved, 0};
+    for (int side = 0; side < kMoved; ++side) {
         for (std::int64_t from = rows[side].begin; from < rows[side].end; from += kTeam) {
             std::int32_t j = 0;
             double d[3] = {0.0, 0.0, 0.0}, r = 0.0;
@@ -383,7 +389,7 @@ __global__ void mirap_find(SwapView v, MirapView m, std::uint64_t round, bool cl
                 room.atoms[place] = j;
                 room.vectors[place] = double4a{d[0] / r, d[1] / r, d[2] / r, r};
                 room.near_of[place] = near ? near_place : -1;
-                missed = missed || (claimed && v.claims[j] != mine);
+                missed = missed || (!Single && claimed && v.claims[j] != mine);
             }
         }
         if (side == 0) {
@@ -394,42 +400,66 @@ __global__ void mirap_find(SwapView v, MirapView m, std::uint64_t round, bool cl
     if (missed) lost = 1;
     together();
     if (lost != 0) return;
-    if (t == 0) ++v.kept[index];
-    const int kinds[2] = {v.species[a], v.species[b]};
-    if (v.trade[kinds[0] * v.elements + kinds[1]] == 0) return;
+    const int kinds[2] = {v.species[a], Single ? v.second[index] : v.species[b]};
+    if constexpr (!Single) {
+        if (t == 0) ++v.kept[index];
+        if (v.trade[kinds[0] * v.elements + kinds[1]] == 0) return;
+    }
 
     // each atom by its first pair, in the order of these
     const auto around = [&](std::int32_t j) { return j != a && j != b; };
-    for (int e = t; e < f.pairs; e += kTeam) {
-        const std::int32_t j = room.atoms[e];
-        if (!around(j)) continue;
-        atomicMin(&m.owner[j], e);
-        const int at = v.species[j] * m.m.types;
+    const auto within = [&](int e) {
+        const int at = v.species[room.atoms[e]] * m.m.types;
         const double r = room.vectors[e].w;
-        if (r < m.m.rc_angular[at + kinds[0]] || r < m.m.rc_angular[at + kinds[1]]) {
-            atomicMax(&m.whole[j], 1);
+        return r < m.m.rc_angular[at + kinds[0]] || r < m.m.rc_angular[at + kinds[1]];
+    };
+    if constexpr (!Single) {
+        for (int e = t; e < f.pairs; e += kTeam) {
+            const std::int32_t j = room.atoms[e];
+            if (!around(j)) continue;
+            atomicMin(&m.owner[j], e);
+            if (within(e)) atomicMax(&m.whole[j], 1);
         }
+        together();
     }
-    together();
+    const auto owns_pair = [&](int e) {
+        if constexpr (Single) {
+            return first_of(room.atoms, e);
+        } else {
+            return m.owner[room.atoms[e]] == e;
+        }
+    };
+    const auto is_whole = [&](int e) {
+        if constexpr (Single) {
+            for (int k = e; k < f.pairs; ++k) {
+                if (room.atoms[k] == room.atoms[e] && within(k)) return true;
+            }
+            return false;
+        } else {
+            return m.whole[room.atoms[e]] != 0;
+        }
+    };
     for (int from = 0; from < f.pairs; from += kTeam) {
         const int e = from + t;
         const std::int32_t j = e < f.pairs ? room.atoms[e] : a;
-        const bool owns = around(j) && m.owner[j] == e;
-        const bool whole = owns && m.whole[j] != 0;
+        const bool owns = around(j) && owns_pair(e);
+        const bool whole = owns && is_whole(e);
         const int place = listed<kTeam>(whole, masks, f.wholes);
         const int short_place = listed<kTeam>(owns && !whole, masks, f.shorts);
         if (whole) {
-            room.whole_pairs[place - 2] = e;
+            room.whole_pairs[place - kMoved] = e;
         } else if (owns) {
             room.short_pairs[short_place] = e;
         }
     }
     if (t == 0) m.found[index] = f;
-    MDAPY_SYNC_BLOCK();
-    for (int e = t; e < f.pairs; e += kTeam) {
-        const std::int32_t j = room.atoms[e];
-        m.owner[j] = kNoOwner;
-        m.whole[j] = 0;
+    if constexpr (!Single) {
+        MDAPY_SYNC_BLOCK();
+        for (int e = t; e < f.pairs; e += kTeam) {
+            const std::int32_t j = room.atoms[e];
+            m.owner[j] = kNoOwner;
+            m.whole[j] = 0;
+        }
     }
 }
 
@@ -441,8 +471,9 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
     const Found f = m.found[at.index];
     const Room room = room_of(m, at.index);
     const int t = static_cast<int>(threadIdx.x), types = m.m.types, basis = m.m.basis;
-    const std::int32_t a = v.first[at.index], b = v.second[at.index];
-    const int kinds[2] = {v.species[a], v.species[b]};
+    const bool alone = g.moved == 1;
+    const std::int32_t a = v.first[at.index], b = alone ? -1 : v.second[at.index];
+    const int kinds[2] = {v.species[a], alone ? v.second[at.index] : v.species[b]};
     const auto around = [&](std::int32_t j) { return j != a && j != b; };
     const auto after_of = [&](std::int32_t j) {
         return j == a ? kinds[1] : j == b ? kinds[0] : v.species[j];
@@ -547,10 +578,10 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
     // the atoms, those of the swap first; their norms
     const int slots = f.wholes + f.shorts;
     const auto pair_of = [&](int slot) {
-        return slot < f.wholes ? room.whole_pairs[slot - 2] : room.short_pairs[slot - f.wholes];
+        return slot < f.wholes ? room.whole_pairs[slot - g.moved] : room.short_pairs[slot - f.wholes];
     };
     const auto atom_of = [&](int slot) {
-        return slot < 2 ? (slot == 0 ? a : b) : room.atoms[pair_of(slot)];
+        return slot < g.moved ? (slot == 0 ? a : b) : room.atoms[pair_of(slot)];
     };
     const auto row_at = [&](int slot) {
         return slot < f.wholes ? at.wholes + slot : at.shorts + (slot - f.wholes);
@@ -563,9 +594,9 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
         const std::int64_t row = row_at(slot);
         const Column<double> moments = column(g.moments, g.pitch, row);
         g.atoms[row] = atom_of(slot);
-        g.species[row] = slot < 2 ? kinds[1 - slot] : v.species[atom_of(slot)];
+        g.species[row] = slot < g.moved ? kinds[1 - slot] : v.species[atom_of(slot)];
         double norm = 0.0, near_norm = 0.0;
-        if (slot < 2) {
+        if (slot < g.moved) {
             const int end = slot == 0 ? f.pairs_a : f.pairs;
             for (int e = slot == 0 ? 0 : f.pairs_a; e < end; ++e) {
                 norm += square(radial[e * m.variants * basis]);
@@ -599,7 +630,7 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
         const int slot = task / m.w0, c = task % m.w0;
         const std::int64_t row = row_at(slot);
         double sum = 0.0;
-        if (slot < 2) {
+        if (slot < g.moved) {
             const int end = slot == 0 ? f.pairs_a : f.pairs;
 #pragma unroll 8
             for (int e = slot == 0 ? 0 : f.pairs_a; e < end; ++e) sum += scalar[e * 2 * m.w0 + c];
@@ -636,7 +667,7 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
         const int slot = task / m.size, x = task % m.size, part = m.parts[x];
         const int h = part & 0x7f, c = part >> 8;
         double sum = 0.0;
-        if (slot < 2) {
+        if (slot < g.moved) {
             const int end = slot == 0 ? f.nears_a : f.nears;
 #pragma unroll 8
             for (int e = slot == 0 ? 0 : f.nears_a; e < end; ++e) {
@@ -667,7 +698,7 @@ __global__ void mirap_decide(SwapView v, MirapView m, Group g, double beta) {
     const auto kept_at = [&](std::int64_t row) {
         return m.kept + static_cast<std::int64_t>(g.atoms[row]) * m.stride;
     };
-    // the reference energies of the elements of the two add up to the same
+    // the reference energies of the elements of two that swap add up to the same
     double energy = t == 0 ? g.repulsion[blockIdx.x] : 0.0;
     for (int slot = t; slot < f.wholes + f.shorts; slot += kTeam) {
         const std::int64_t row = row_at(slot);
@@ -675,6 +706,13 @@ __global__ void mirap_decide(SwapView v, MirapView m, Group g, double beta) {
         energy += (g.energies[row] - before[0]) + (g.energies[g.pitch + row] - before[1]);
     }
     energy = block_sum<kTeam>(parts, energy);
+    if (g.moved == 1) {
+        if (t == 0) {
+            v.changes[at.index] = energy + (m.m.e_ref[v.second[at.index]] -
+                                            m.m.e_ref[v.species[v.first[at.index]]]);
+        }
+        return;
+    }
     const bool accept = accepts(v, at.index, beta, energy);
     if (accept) {
         for (int task = t; task < f.wholes * m.stride; task += kTeam) {
@@ -787,8 +825,21 @@ public:
     void decide(const SwapView& v, unsigned swaps, double beta, std::uint64_t round,
                 bool claimed) override {
         if (swaps != swaps_) make_room(swaps);
-        mirap_find<<<swaps, kTeam>>>(v, view_, round, claimed);
+        mirap_find<false><<<swaps, kTeam>>>(v, view_, round, claimed);
         MDAPY_LAUNCHED();
+        compute_all(v, swaps, 2, beta);
+    }
+
+    void single(const SwapView& v, unsigned count) override {
+        if (count != swaps_) make_room(count);
+        mirap_find<true><<<count, kTeam>>>(v, view_, 0, false);
+        MDAPY_LAUNCHED();
+        compute_all(v, count, 1, 0.0);
+    }
+
+private:
+    // The moves found, each of so many atoms, some at a time.
+    void compute_all(const SwapView& v, unsigned swaps, int moved, double beta) {
         found_.download(host_.data(), swaps);
         for (unsigned index = 0; index < swaps;) {
             Placed all{};
@@ -808,11 +859,10 @@ public:
                 all.shorts += f.shorts;
             }
             if (places_.empty()) return;
-            compute(v, all, beta);
+            compute(v, all, moved, beta);
         }
     }
 
-private:
     template <class T>
     static T* resized(Buffer<T>& buffer, std::int64_t size) {
         buffer.resize(static_cast<std::size_t>(size));
@@ -934,10 +984,11 @@ private:
         MDAPY_LAUNCHED();
     }
 
-    // The swaps at places_, all so many pairs and atoms.
-    void compute(const SwapView& v, const Placed& all, double beta) {
+    // The moves at places_, all so many pairs and atoms.
+    void compute(const SwapView& v, const Placed& all, int moved, double beta) {
         const MirapView& m = view_;
         Group g = group(all.wholes, all.shorts);
+        g.moved = moved;
         for (Placed& place : places_) place.shorts += g.shorts;
         device_places_.upload(places_.data(), places_.size());
         g.places = device_places_.data();

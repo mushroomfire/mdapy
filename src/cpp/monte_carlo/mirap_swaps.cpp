@@ -108,15 +108,15 @@ double MirapSwaps::repulsion(int center, int neighbor, double r) const {
     return calculators::mirap_zbl(&model_.zbl[12 * pair], r, slope);
 }
 
-// The pairs of the row of atom i, the neighbors with their elements after a and
-// b traded places, or as they are for a = b = -1.
-void MirapSwaps::load(const std::int32_t* species, std::int64_t i, std::int64_t a, std::int64_t b,
+// The pairs of the row of atom i, the neighbors with their elements after the
+// move.
+void MirapSwaps::load(const std::int32_t* species, std::int64_t i, const Move& move,
                       Work& work) const {
     const std::int64_t begin = rows_.offsets[i], end = rows_.offsets[i + 1];
     const int types = model_.types;
     const auto place_of = [&](std::int64_t p) {
         const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
-        const int element = species[j == a ? b : j == b ? a : j];
+        const int element = move.after(species, j);
         return static_cast<std::size_t>(
             rows_.distances[p] < model_.rc_angular ? element : types + element);
     };
@@ -200,16 +200,16 @@ void MirapSwaps::terms(int element, Center center, const Terms* alike, Work& wor
                out.angular);
 }
 
-// The moments and norms of atom i when a and b have traded places, or, for a =
-// b = -1, as the species are, into own. For i = a or b, the changes that the
-// atoms around it see are added to work. repulsion: of the pairs, the half of
-// atom i for a = -1, else the change of it, with both halves of the pairs with
-// the atoms around.
-void MirapSwaps::add_row(const std::int32_t* species, std::int64_t i, std::int64_t a,
-                         std::int64_t b, double* own, Work& work, double* repulsion_sum) {
-    const bool swap = a >= 0;
-    const int from = species[i], to = species[i == a ? b : i == b ? a : i];
-    load(species, i, a, b, work);
+// The moments and norms of atom i after the move, or, for that of no atom, as
+// the species are, into own. For an atom of the move, the changes that the atoms
+// around it see are added to work. repulsion: of the pairs, the half of atom i
+// without a move, else the change of it, with both halves of the pairs with the
+// atoms around.
+void MirapSwaps::add_row(const std::int32_t* species, std::int64_t i, const Move& move,
+                         double* own, Work& work, double* repulsion_sum, std::int32_t* slot) {
+    const bool moves = move.a >= 0;
+    const int from = species[i], to = move.after(species, i);
+    load(species, i, move, work);
     terms(to, Center::row, nullptr, work, work.own);
     calculators::mirap_harmonics(model_.l_max, work.unit, work.near, work.stride, work.y, work.dy,
                                  work.space);
@@ -235,40 +235,40 @@ void MirapSwaps::add_row(const std::int32_t* species, std::int64_t i, std::int64
                 const double r = work.r[0][p];
                 const int before = species[j], after = group.element;
                 double energy = repulsion(to, after, r);
-                if (swap) energy -= repulsion(from, before, r);
+                if (moves) energy -= repulsion(from, before, r);
                 // a pair of a with b, or of either with an image of itself, is
                 // in both rows or twice in one: half of it each time
-                if (swap && j != a && j != b) {
+                if (moves && !move.holds(j)) {
                     energy += repulsion(after, to, r) - repulsion(before, from, r);
                 }
                 *repulsion_sum += energy;
             }
         }
     }
-    if (swap) {
-        add_around(species, from, to, a, b, work);
+    if (moves) {
+        add_around(species, from, to, move, work, slot);
     }
 }
 
-// Adds the changes that the neighbors in the row at hand, but a and b, see when
-// its atom goes from one element to another.
-void MirapSwaps::add_around(const std::int32_t* species, int from, int to, std::int64_t a,
-                            std::int64_t b, Work& work) {
+// Adds the changes that the neighbors in the row at hand, but the atoms of the
+// move, see when its atom goes from one element to another.
+void MirapSwaps::add_around(const std::int32_t* species, int from, int to, const Move& move,
+                            Work& work, std::int32_t* slots) {
     const Terms* alike = alike_ ? &work.own : nullptr;
     terms(to, Center::neighbor, alike, work, work.gained);
     terms(from, Center::neighbor, alike, work, work.lost);
     for (int p = 0; p < work.count; ++p) {
         const std::int64_t j = work.atom[static_cast<std::size_t>(p)];
-        if (j == a || j == b) {
+        if (move.holds(j)) {
             continue;
         }
-        if (slot_[j] < 0) {
-            slot_[j] = static_cast<std::int32_t>(work.atoms.size());
+        if (slots[j] < 0) {
+            slots[j] = static_cast<std::int32_t>(work.atoms.size());
             work.atoms.push_back(j);
             work.whole.push_back(0);
             work.added.resize(work.added.size() + inputs_, 0.0);
         }
-        const auto slot = static_cast<std::size_t>(slot_[j]);
+        const auto slot = static_cast<std::size_t>(slots[j]);
         double* added = &work.added[slot * inputs_];
         for (int c = 0; c < model_.widths[0]; ++c) {
             added[c] += work.gained.scalar[c][p] - work.lost.scalar[c][p];
@@ -417,7 +417,8 @@ double MirapSwaps::refresh(const std::int32_t* species, const Control& control) 
             for (int b = 0; b < count; ++b) {
                 kept[b] = &kept_[static_cast<std::size_t>(first + b) * stride_];
                 elements[b] = species[first + b];
-                add_row(species, first + b, -1, -1, kept[b], work, &repulsion);
+                add_row(species, first + b, Move{-1, -1, 0, 0}, kept[b], work, &repulsion,
+                        nullptr);
             }
             evaluate(count, elements, kept, nullptr, work);
             for (int b = 0; b < count; ++b) {
@@ -431,27 +432,31 @@ double MirapSwaps::refresh(const std::int32_t* species, const Control& control) 
                            [](double a, double b) { return a + b; }, control);
 }
 
-// What a swap of a and b changes, but for the nets: into the trial the atoms, a
-// and b first and those that change as a whole before the others, with their
-// moments and norms after the swap; and the change of the repulsion.
-void MirapSwaps::gather(const std::int32_t* species, std::int64_t a, std::int64_t b,
-                        Trial& trial) {
+// What a move changes, but for the nets: into the trial the atoms, those of the
+// move first and those that change as a whole before the others, with their
+// moments and norms after it; and the change of the repulsion.
+void MirapSwaps::gather(const std::int32_t* species, const Move& move, Trial& trial,
+                        std::int32_t* slots) {
     thread_local Work work;
     work.prepare(model_);
     work.atoms.clear();
     work.whole.clear();
     work.added.clear();
-    work.two.resize(2 * inputs_);
+    const auto sides = static_cast<std::size_t>(move.sides());
+    work.two.resize(sides * inputs_);
     trial.energy = 0.0;
-    add_row(species, a, a, b, work.two.data(), work, &trial.energy);
-    add_row(species, b, a, b, work.two.data() + inputs_, work, &trial.energy);
-
+    trial.atoms.clear();
+    for (std::size_t side = 0; side < sides; ++side) {
+        trial.atoms.push_back(move.atom(static_cast<int>(side)));
+        add_row(species, trial.atoms.back(), move, &work.two[side * inputs_], work, &trial.energy,
+                slots);
+    }
     const std::size_t around = work.atoms.size();
-    trial.atoms.assign({a, b});
-    trial.whole.assign(2, 1);
-    trial.values.resize((around + 2) * stride_);
-    std::copy_n(work.two.data(), inputs_, trial.values.data());
-    std::copy_n(work.two.data() + inputs_, inputs_, trial.values.data() + stride_);
+    trial.whole.assign(sides, 1);
+    trial.values.resize((around + sides) * stride_);
+    for (std::size_t side = 0; side < sides; ++side) {
+        std::copy_n(&work.two[side * inputs_], inputs_, &trial.values[side * stride_]);
+    }
     for (const int whole : {1, 0}) {
         for (std::size_t slot = 0; slot < around; ++slot) {
             if (work.whole[slot] != whole) {
@@ -464,7 +469,7 @@ void MirapSwaps::gather(const std::int32_t* species, std::int64_t a, std::int64_
             for (std::size_t k = 0; k < inputs_; ++k) after[k] = before[k] + added[k];
             trial.atoms.push_back(i);
             trial.whole.push_back(static_cast<std::uint8_t>(whole));
-            slot_[i] = -1;
+            slots[i] = -1;
         }
     }
 }
@@ -485,7 +490,7 @@ struct Blocks {
 
 }  // namespace
 
-void MirapSwaps::evaluate_block(const std::int32_t* species, Trial& trial,
+void MirapSwaps::evaluate_block(const std::int32_t* species, const Move& move, Trial& trial,
                                 std::int64_t block) const {
     thread_local Work work;
     work.prepare(model_);
@@ -502,16 +507,17 @@ void MirapSwaps::evaluate_block(const std::int32_t* species, Trial& trial,
         const auto slot = static_cast<std::size_t>(first + k);
         after[k] = &trial.values[slot * stride_];
         before[k] = &kept_[static_cast<std::size_t>(trial.atoms[slot]) * stride_];
-        elements[k] = species[trial.atoms[slot < 2 ? 1 - slot : slot]];
+        elements[k] = move.after(species, trial.atoms[slot]);
     }
     evaluate(count, elements, after, whole ? nullptr : before, work);
 }
 
-void MirapSwaps::changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
-                         Trial* trials) {
+void MirapSwaps::changes(const std::int32_t* species, const Move* moves, std::int64_t count,
+                         Trial* trials, bool apart) {
     parallel_for(count, 1, [&](std::int64_t begin, std::int64_t end) {
+        std::int32_t* slots = own_or(slot_, apart, std::int32_t{-1});
         for (std::int64_t k = begin; k < end; ++k) {
-            gather(species, pairs[k].first, pairs[k].second, trials[k]);
+            gather(species, moves[k], trials[k], slots);
         }
     });
     std::vector<std::int64_t> starts(static_cast<std::size_t>(count) + 1, 0);
@@ -522,12 +528,15 @@ void MirapSwaps::changes(const std::int32_t* species, const Pair* pairs, std::in
         for (std::int64_t block = begin; block < end; ++block) {
             const auto k = std::upper_bound(starts.begin(), starts.end(), block) -
                            starts.begin() - 1;
-            evaluate_block(species, trials[k], block - starts[k]);
+            evaluate_block(species, moves[k], trials[k], block - starts[k]);
         }
     });
-    // the reference energies of the elements of the two add up to the same
     for (std::int64_t k = 0; k < count; ++k) {
         Trial& trial = trials[k];
+        if (moves[k].b < 0) {  // the reference energies of two that swap add up to the same
+            trial.energy += model_.e_ref[static_cast<std::size_t>(moves[k].to_a)] -
+                            model_.e_ref[static_cast<std::size_t>(species[moves[k].a])];
+        }
         for (std::size_t slot = 0; slot < trial.atoms.size(); ++slot) {
             const double* before = &kept_[static_cast<std::size_t>(trial.atoms[slot]) * stride_];
             const double* after = &trial.values[slot * stride_];

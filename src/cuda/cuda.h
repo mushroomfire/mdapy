@@ -626,7 +626,8 @@ void end_turn(Atoms& atoms);
 // the draws of the processor, and its decisions but for rounding.
 class SwapChain {
 public:
-    // pairs and max_distance as of monte_carlo::SwapChain.
+    // pairs and max_distance as of monte_carlo::SwapChain; no pairs for changes
+    // of single atoms alone.
     SwapChain(const calculators::EamPotential& potential,
               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
               double max_distance);
@@ -658,6 +659,10 @@ public:
     std::int64_t size() const;
     void set_size(std::int64_t size);
     monte_carlo::SwapCounts run(std::int64_t batches, std::int64_t first, double kt);
+    // The energy changes in eV when each of count atoms alone becomes one of the
+    // species to, and nothing else changes.
+    void changes(std::int64_t count, const std::int64_t* atoms, const std::int32_t* to,
+                 double* out);
     double energy();
     // (n,) each, in the order of the caller.
     void species(std::int32_t* out) const;

@@ -2,9 +2,16 @@
 
 ## Unreleased
 
+- New: `chemical_potential_difference` in `mdapy.properties.thermodynamics`,
+  [chemical potential differences](../properties/chemical-potential.md) of two elements in an
+  alloy of fixed composition, from the energy of changing the element of each atom: the slope of the
+  free energy of a solution, its short-range order included, for phase diagrams. The result is a
+  `ChemicalPotentialDifference`. With EAM, NEP and MIRAP potentials, on the processor and on the GPU.
 - New: a [skill for AI assistants](../getting-started/assistants.md) in the package, so that
   they write code for MDAPY 2.x instead of 1.x, and `llms.txt`, the list of the pages of the
   documentation for them.
+- New: `ElectronicStructure.hessian(supercell)`, the [Hessian label](../dft/hessian-labels.md#a-crystal-repeated)
+  of a crystal repeated, from the responses of its own cell.
 - Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a

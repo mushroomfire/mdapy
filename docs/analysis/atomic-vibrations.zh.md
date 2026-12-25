@@ -20,7 +20,7 @@ with MolecularDynamics(alloy, potential, timestep=0.004) as md:
     md.run(1000, ensemble="npt", temperature=2000, pressure=0.0)
     md.run(3000, ensemble="npt", temperature=(2000, 300), pressure=0.0)
     glass = md.system
-glass = minimize(glass, potential, cell="isotropic", max_force=1e-3).system
+glass = minimize(glass, potential, cell="isotropic", max_force=1e-3, max_steps=10_000).system
 
 # 在固定盒子中，先用 5 ps 在 10 K 稳定下来，再测量 20 ps
 cold = dict(ensemble="nvt", temperature=10, seed=1)
@@ -48,7 +48,7 @@ step = np.eye(3)
 step[0, 1] = -1e-3  # x 随 y 移动
 sheared, strain = glass, 0.0
 while strain < 0.1:
-    after = minimize(affine(sheared, step), potential, max_force=1e-3).system
+    after = minimize(affine(sheared, step), potential, max_force=1e-3, max_steps=10_000).system
     d2min = AtomicStrain(sheared, 4.0, d2min=True).compute(after).d2min
     sheared, strain = after, strain + 1e-3
     if d2min.max() > 0.5:  # Å²；没有重排的一步约为 0.01
@@ -157,4 +157,4 @@ $$
 - [原子应变](atomic-strain.md)：每个原子的非仿射位移。
 - [团簇连接](voronoi-connections.md)：玻璃中的二十面体。
 
-<!-- translated from bb3ef3233d23 -->
+<!-- translated from 03dc513fb0d7 -->

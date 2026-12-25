@@ -49,7 +49,7 @@ with plot.style():
 
 ![液态 Cu–Zr 的总结构因子和对分布函数](images/total-scattering.png)
 
-*2000 K 的液态 Cu–Zr，十帧平均；低于 1 1/Å 时 Debye 方法只能达到盒子的一半。中子看铜和锆大致相同（7.72 和 7.16 fm）；X 射线看锆（40 个电子）比铜（29 个电子）强，因此距离更长的 Zr–Zr 对权重更大，G(r) 的第一峰向外移，从 2.78 到 2.93 Å。*
+*2000 K 的液态 Cu–Zr，十帧平均；在 1 1/Å 以下，Debye 方法所及的距离不超过盒子的一半。中子看铜和锆大致相同（7.72 和 7.16 fm）；X 射线看锆（40 个电子）比铜（29 个电子）强，因此距离更长的 Zr–Zr 对权重更大，G(r) 的第一峰向外移，从 2.78 到 2.93 Å。*
 
 `result.partial` 给出每对元素在 S(q) − 1 中的份额：在其峰处 Zr–Zr 对 X 射线达 0.65、对中子达 0.46，Cu–Cu 为 0.37 和 0.54。对重水或任意同位素，给出其散射长度 `weights={"H": 6.6681}`；[`mdapy.elements`](../reference/api/utilities.md) 提供形状因子 `xray_form_factors(elements, q)` 以及元素及其同位素的散射长度 `neutron_scattering_lengths(elements, mass_numbers)`。
 
@@ -113,7 +113,7 @@ G(r) = \frac{2}{\pi} \int_{q_\text{min}}^{q_\text{max}} q\, \big[S(q) - 1\big]\,
 \sin(qr)\, M(q)\, \mathrm dq ,
 $$
 
-其中 $M(q) = \sin(\pi q / q_\text{max}) / (\pi q / q_\text{max})$ 是 [Lorch (1969)](../reference/references.md#lorch1969) 的函数，用来抑制截断范围造成的起伏，或取 $M = 1$。散射长度几乎相消的元素（如 Ni 和 Ti，10.3 和 −3.37 fm）的中子 S(q) 要除以很小的 $\langle b \rangle^2$，因而远偏离 1；F(q) 能更好地显示这类数据。
+其中 $M(q) = \sin(\pi q / q_\text{max}) / (\pi q / q_\text{max})$ 是 [Lorch (1969)](../reference/references.md#lorch1969) 的函数，用来抑制截断范围造成的起伏，或取 $M = 1$。散射长度几乎相消的元素（如 Ni 和 Ti，10.3 和 −3.37 fm）的中子 S(q) 要除以很小的 $\langle b \rangle^2$，因而大幅偏离 1；F(q) 能更好地显示这类数据。
 
 !!! quote "请引用"
     [Faber and Ziman (1965)](../reference/references.md#faber1965)，权重另引 [Waasmaier and Kirfel (1995)](../reference/references.md#waasmaier1995) 或 [Rauch and Waschkowski (2003)](../reference/references.md#rauch2003)。

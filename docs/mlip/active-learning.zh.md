@@ -122,7 +122,7 @@ source /path/to/envs/mdapy/bin/activate
 {command}
 ```
 
-在能用 `sbatch` 的地方、在其文件所在文件夹中启动脚本，并让它一直运行，如在 `tmux` 中，或在一个 CPU 上的长作业中。它每隔 `poll` 秒查询 `squeue`，既不需要 GPU，也不怎么占 CPU，只有每一轮的误差由它自己计算。它可以随时被终止并重新启动。
+在能用 `sbatch` 的地方、在其文件所在文件夹中启动脚本，并让它一直运行，如在 `tmux` 中，或在一个 CPU 上的长作业中。它每隔 `poll` 秒查询 `squeue`；除了由它自己计算每一轮的误差外，它既不需要 GPU，也不怎么占 CPU。它可以随时被终止并重新启动。
 
 - **每个作业都会重新运行这个脚本**，一直到 `run()`，它执行作业的那一部分并在那里结束进程。`run()` 之上的内容在每个作业中都执行：耗时计算要放在只运行一次的 `initial` 和 `test` 里面。`run()` 之后的内容（如 `print(loop.table)`）在作业中不会到达。
 - `tasks` 个作业以一个作业数组分担一轮的标注或运行。结果一得到就保存，所以到达时间限制的作业只丢掉它正在做的那部分。作业因时间限制、节点故障或抢占而未完成的部分，进入下一个作业。
@@ -254,7 +254,7 @@ with plot.style():
 | `rank` | | 新构型的等级与力误差之间的秩相关系数 |
 | `runs`, `broken` | | 运行数，以及提前结束的运行数 |
 | `beyond` | | 超过 `max_grade` 的运行数 |
-| `cut` | | 出现在这类构型之后、不从中挑选的部分在全部保存构型中的比例 |
+| `cut` | | 出现在超过上述限值的构型之后、因而不从中挑选的构型占全部保存构型的比例 |
 | `labels`, `failed` | | 得到标签的新构型，以及标注失败的构型 |
 
 **随机**构型衡量模型：它们是运行在被截断处之前部分的公平样本，而不是整个运行的样本。当 `beyond` 和 `broken` 不为零时，误差对此后发生的事情毫无说明。运行的起始结构不在其中。**挑选**的构型是因为模型对它们没有把握而被选中的，因此它们的误差更大。由于同一运行的构型彼此相似，标准误差按运行数而非构型数计算；运行少时它偏小，15 个运行时约小十分之一，5 个时约小四分之一。
@@ -283,7 +283,7 @@ al/
 
 ## 用 mirap 训练 { #training-with-mirap }
 
-用 `mirap=`（[mirap](https://github.com/mushroomfire/mirap) 程序的命令（`pip install pymirap`），或它在另一环境中的路径）时，由该程序训练。用它做 `train_mirap` [尚未支持](training.md#what-is-not-there-yet)的事，如更大的尺寸或微调通用模型，以及外推等级。此时 `train` 是它的输入文件，不含 `train_xyz`、`epochs`、`resume` 和 `out_dir`，这些由循环写入：
+给 `mirap=`（[mirap](https://github.com/mushroomfire/mirap) 程序（`pip install pymirap`）的命令，或它在另一环境中的路径）时，由该程序训练。用它做 `train_mirap` [尚未支持](training.md#what-is-not-there-yet)的事，如更大的尺寸或微调通用模型，以及外推等级。此时 `train` 是它的输入文件，不含 `train_xyz`、`epochs`、`resume` 和 `out_dir`，这些由循环写入：
 
 ```toml
 [model]
@@ -344,7 +344,7 @@ mirap 的外推等级把一个原子的环境写成训练集中一组环境构�
 - `CalculationFailed`：一轮超过五分之一的标注失败、没有运行给出构型、训练以错误结束，或连续三个作业什么也没做。消息包含错误或输出末尾。排除原因后，同一脚本继续运行。
 - `MemoryError`：本进程中训练的某一步放不进 GPU 内存；来自作业时以带同样消息的 `CalculationFailed` 抛出。在 `train` 中给更小的 `batch_size` 或 `batch_atoms`，并在该轮的 `train` 文件夹含有 `training.npz` 时删除它。
 
-启动了三次却从未结束的标注或运行会被放弃，视为使其进程崩溃者。当 Slurm 按 `#SBATCH --requeue` 的要求把同一作业重新排队时，抢占不计入；作业因抢占被取消时则计入。
+启动了三次却从未结束的标注或运行会被放弃，视为会使进程崩溃的任务。当 Slurm 按 `#SBATCH --requeue` 的要求把同一作业重新排队时，抢占不计入；作业因抢占被取消时则计入。
 
 !!! quote "请引用"
     等级及按它挑选：[Podryabinkin and Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy et al. (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。

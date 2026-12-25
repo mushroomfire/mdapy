@@ -23,7 +23,7 @@ result = SpatialCorrelation("copper", direct=True, cutoff=10.0, bins=40).compute
 result.r, result.correlation  # 网格结果，到盒子的一半
 result.neighbor_r, result.neighbor_correlation  # 距离小于 10 Å 的原子对
 
-# 按 OVITO 绘图中提供的方式归一化：除以对分布，减去
+# 按 OVITO 绘图中提供的方式归一化：除以对分布函数，减去
 # 均值的平方，再除以方差
 mean = result.means[0]
 variance = result.mean_squares[0] - mean**2
@@ -44,7 +44,7 @@ with plot.style():
 
 ![镍中铜的关联](images/spatial-correlation.png)
 
-*在析出相尺寸范围内，铜原子与铜原子相伴：铜比例的关联从最近邻处的 0.75（析出相表面的原子与镍共享最近邻）在约 16 Å（即其直径）内降到零。网格单元宽约 3 Å，模糊了最短距离，而直接求和的近邻壳层能分辨它们。*
+*在析出相尺寸范围内，铜原子与铜原子相伴：铜比例的关联从最近邻处的 0.75（析出相表面原子的最近邻中有一部分是镍）降到约 16 Å（即析出相直径）处的零。网格单元宽约 3 Å，模糊了最短距离，而直接求和的近邻壳层能分辨它们。*
 
 ## 参数 { #parameters }
 

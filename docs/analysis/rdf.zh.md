@@ -7,7 +7,7 @@ import numpy as np
 from mdapy.analysis import RadialDistributionFunction
 from mdapy.build import build_crystal, random_alloy
 
-# 由 5 x 5 x 5 个立方晶胞构成的 fcc 晶格上的无序 Cu-Ni 合金
+# 由 5 x 5 x 5 个立方晶胞构成的 fcc 晶格上的随机 Cu-Ni 合金
 crystal = build_crystal("fcc", 3.6, elements="Cu", repeat=(5, 5, 5))
 system = random_alloy(crystal, {"Cu": 0.5, "Ni": 0.5}, seed=0)
 
@@ -37,7 +37,7 @@ with plot.style():
 
 ![偏径向分布函数](images/rdf.png)
 
-*无序合金的三个偏分布函数一致：Cu 和 Ni 随机占据格点。峰位于 fcc 的各近邻壳层 a/√2、a、a√(3/2)、a√2 及更远处。*
+*随机合金的三个偏分布函数一致：Cu 和 Ni 随机占据格点。峰位于 fcc 的各近邻壳层 a/√2、a、a√(3/2)、a√2 及更远处。*
 
 ## 参数 { #parameters }
 

@@ -170,11 +170,11 @@ write_png(
 
 *八个晶粒的铜多晶。左：每个原子的结构，晶粒内部为 fcc，边界处为 other，两个晶粒共享一层原子处有一些 hcp。右：每个原子的取向，每个晶粒一种颜色。*
 
-`interatomic_distance` 给出每个原子所匹配晶格中最近邻之间的距离；给 `deformation_gradient=True` 时，弹性变形梯度把缩放到该距离的模板映射到近邻上：由此得到每个原子的[弹性应变](elastic-strain.md)。
+`interatomic_distance` 给出每个原子所匹配晶格中最近邻之间的距离；设 `deformation_gradient=True` 时，弹性变形梯度把缩放到该距离的模板映射到近邻上：由此得到每个原子的[弹性应变](elastic-strain.md)。
 
 ## 化学有序 { #chemical-ordering }
 
-给 `ordering=True` 且有 `element` 列时，PTM 还把近邻的元素与每种结构的有序晶体的亚晶格进行比较：
+设 `ordering=True` 且有 `element` 列时，PTM 还把近邻的元素与每种结构的有序晶体的亚晶格进行比较：
 
 | 有序类型 | 结构 | 其原子 |
 |---|---|---|
@@ -185,7 +185,7 @@ write_png(
 | `B2` | `bcc` | 八个第一近邻为另一种元素，如 CuZn |
 | `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | 四个第一近邻为另一种元素，如 GaAs 和 ZnO |
 | `boron_nitride` | `graphene` | 三个第一近邻为另一种元素，如六方 BN |
-| `other` | 任意 | 不属于以上任何一种，如无序合金 |
+| `other` | 任意 | 不属于以上任何一种，如随机合金 |
 
 ```python
 ordered = PolyhedralTemplateMatching(
@@ -239,7 +239,7 @@ write_png(
 
 *有序晶体，按元素着色，标题为找到的有序类型。上：纯铜、L1<sub>0</sub> CuAu、带两个亚晶格的 L1<sub>2</sub> Cu<sub>3</sub>Au 和 B2 CuZn。下：闪锌矿 GaAs、纤锌矿 ZnO、六方氮化硼，以及 64 个 Au 原子中有 4 个与 Cu 原子互换的 Cu<sub>3</sub>Au，按有序类型着色：近邻不再匹配任何亚晶格的原子为 other。*
 
-原子的有序类型是其结构最优模板的有序类型；结构为 `other` 的原子有序类型也是 `other`。在无序固溶体中大多数原子同样是 `other`，某种有序类型的比例是与 [Warren–Cowley 参数](warren-cowley.md)并列的化学有序度量。
+原子的有序类型是其结构最优模板的有序类型；结构为 `other` 的原子有序类型也是 `other`。在随机固溶体中大多数原子同样是 `other`，某种有序类型的比例是与 [Warren–Cowley 参数](warren-cowley.md)并列的化学有序度量。
 
 ## 参数 { #parameters }
 

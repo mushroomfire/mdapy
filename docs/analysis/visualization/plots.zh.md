@@ -28,7 +28,7 @@ with plot.style():
 
 ![CuNi 合金的偏径向分布函数和一张 parity 图](images/plots.png)
 
-*a：CuNi 无序合金的偏径向分布函数。b：一张 parity 图，图例中标出其误差。*
+*a：CuNi 随机合金的偏径向分布函数。b：一张 parity 图，图例中标出其误差。*
 
 在 notebook 中，`with plot.style():` 的图在它结束时显示，因为样式只在其内部有效。请在 `with` 内向图中添加内容并保存。
 
@@ -70,7 +70,7 @@ with plot.style():
 | `panel_label(ax, text, *, x=-0.12, y=1.02)` | 子图左上角的粗体标号 |
 | `save(fig, path, *, formats=("pdf", "svg", "png"))` | 以各种格式保存图，SVG 的文字保留为文本 |
 | `parity(reference, predicted, *, ax=None, label="", unit="", scale=1.0, density=False, color=None)` | 预测值对参考值作图并画对角线，图例给出均方根误差乘以 `scale`；`density` 画六边形密度图；画在同一 `ax` 上的几组数据共用范围和对角线 |
-| `scatter(system, x, y, *, ax=None, atoms=None, max_points=20000, color=None)` | 原子的两列（分量或表达式，或只取掩码或索引 `atoms` 指定的原子）彼此对照作图，按 `system[x]` 的方式取值，只取有限值的原子；至多 `max_points` 个，用固定种子随机抽取 |
+| `scatter(system, x, y, *, ax=None, atoms=None, max_points=20000, color=None)` | 全部原子（或掩码、索引 `atoms` 指定的原子）的两列（分量或表达式）彼此对照作图，按 `system[x]` 的方式取值，只取有限值的原子；至多 `max_points` 个，用固定种子随机抽取 |
 | `rdf(result, *, ax=None, partial=False)` | g(r)，或偏函数 |
 | `structure_factor(result, *, ax=None)` | S(q) |
 | `warren_cowley(result, *, ax=None, shell=None, vmin=-2.0, vmax=1.0, cmap="GnBu")` | [Warren–Cowley 参数](../warren-cowley.md)的颜色矩阵，数值写在格内，中心元素沿 x，其近邻沿 y；`shell` 从多个壳层中选一个，无法确定的值显示为 – |
@@ -94,7 +94,7 @@ with plot.style():
 | `electronic_bands(result, *, ax=None, color=None)` | 电子能量沿路径相对 Fermi 能级，标出特殊点；有自旋时向上为实线、向下为虚线 |
 | `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | 超胞的能带反折叠到原胞路径上，每个态是一个面积为 `size` 乘其谱权重的点，权重低于 1 % 的略去；有自旋时上下两种颜色 |
 | `electronic_dos(result, *, ax=None)` | 电子态密度，能量向上以便与能带图并排；有自旋时向上在右、向下在左 |
-| `elastic_surface(result, quantity="young_modulus", *, ax=None, extreme=None, points=60, colormap="viridis")` | [弹性常数](../../properties/elastic-constants.md#along-directions)沿每个方向的 `"young_modulus"`、`"linear_compressibility"`、`"shear_modulus"` 或 `"poisson_ratio"`，画成一个曲面：沿每个方向到原点的距离等于该处数值的大小，颜色表示数值，不加阴影以便按色条读颜色；剪切模量和 Poisson 比还需垂直于第一方向的第二方向，`extreme`（`"min"` 或 `"max"`）画出在其上的最小或最大值；`points` 是从 z 轴到其反方向的方向数，绕轴的数目为其两倍；`ax` 必须是 3D 的，用 `projection="3d"` 创建 |
+| `elastic_surface(result, quantity="young_modulus", *, ax=None, extreme=None, points=60, colormap="viridis")` | [弹性常数](../../properties/elastic-constants.md#along-directions)沿每个方向的 `"young_modulus"`、`"linear_compressibility"`、`"shear_modulus"` 或 `"poisson_ratio"`，画成一个曲面：沿每个方向到原点的距离等于该处数值的大小，颜色表示数值，不加阴影以便按色条读颜色；剪切模量和 Poisson 比还需垂直于第一方向的第二方向，`extreme`（`"min"` 或 `"max"`）画出对第二方向取最小值或最大值的结果；`points` 是从 z 轴到其反方向的方向数，绕轴的数目为其两倍；`ax` 必须是 3D 的，用 `projection="3d"` 创建 |
 | `elastic_section(result, quantity="young_modulus", normal=(0, 0, 1), *, ax=None, extreme=None, points=360, color=None, label=None)` | 同上，但沿垂直于 `normal` 的平面内的各方向，画成曲线，数值为负处为虚线；图的轴是最接近该平面的盒子轴（投到平面内）以及平面内垂直于它的方向，按其指数命名 | 
 
 每个绘图函数在 `ax` 上绘制（默认为一张新图），并返回坐标轴。`rdf`、`structure_factor`、`bond_angles` 或 `msd` 的曲线不超过 30 个点时（如少数几帧的 MSD），在线上以圆点显示各点。

@@ -64,7 +64,7 @@ with plot.style():
 
 ![铁磁体和反铁磁体磁矩沿布里渊区路径的横向动态结构因子图，以及线性自旋波理论的能量](images/spin-structure-factor.png)
 
-*20 K 下铁磁体 (a) 和反铁磁体 (b) 的自旋波，盒子各波矢处线性理论的能量画为点。每一列是这些波矢之一，宽度为到两侧相邻波矢距离的一半。(b) 中 H 处的亮斑是反铁磁体的有序，其轴已略偏离 z。*
+*20 K 下铁磁体 (a) 和反铁磁体 (b) 的自旋波，盒子各波矢处线性理论的能量画为点。每一列是这些波矢之一，向两侧各延伸到与相邻波矢的中点。(b) 中 H 处的亮斑是反铁磁体的有序，其轴已略偏离 z。*
 
 ## 参数 { #parameters }
 
@@ -73,7 +73,7 @@ with plot.style():
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `waves` | `WaveVectors` | | | 盒子的[波矢](dynamic-structure-factor.md#wave-vectors)：在路径上、按长度分的球壳中或直接给定；q = 0 处是整体的磁矩 |
-| `resolution` | float64 | `0.2` | THz | 使谱展宽的高斯的半高全宽；间隔达到 1.5 / `resolution`。1 THz 为 4.136 meV |
+| `resolution` | float64 | `0.2` | THz | 使谱展宽的高斯的半高全宽；间隔最大到 1.5 / `resolution`。1 THz 为 4.136 meV |
 | `axis` | (3,) float64 | 平均磁矩 | | 纵向部分的方向，长度任意。反铁磁体没有平均磁矩，需要给出 |
 
 `compute(*runs, interval=None, progress=None, cancel=None)` 像 [`VelocityAutocorrelation`](velocity-autocorrelation.md#parameters) 那样接收一段或多段运行的帧。每一帧有 `magmoms`（(N, 3) float64，单位 μ<sub>B</sub>）和 `waves` 的盒子，盒子保持不变。
@@ -131,7 +131,7 @@ $$
 
 - 100 T 场中的一个磁矩以 2.7992 THz 转动（精确到 10⁻⁴），且只在垂直于场的方向转动。
 - 体心晶格上倾斜 10⁻³ rad 的磁矩，其谱线与线性理论相符到 3 · 10⁻⁴，铁磁体和反铁磁体都如此。
-- 在有限温度下，铁磁体的波相互降低彼此的能量。在 20 K 时，例子中铁磁体的波在 128 个原子的盒子中比线性理论低 3.8 %；温度一阶修正，即用经典波数的 [Bloch (1962)](../reference/references.md#bloch1962) 修正，为 3.9 %。
+- 在有限温度下，铁磁体的波相互降低彼此的能量。在 20 K 时，例子中铁磁体的波在 128 个原子的盒子中比线性理论低 3.8 %；温度一阶修正，即按经典的波（磁振子）数目计算的 [Bloch (1962)](../reference/references.md#bloch1962) 修正，为 3.9 %。
 
 ## 另见 { #see-also }
 

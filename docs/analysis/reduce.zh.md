@@ -1,6 +1,6 @@
 # 归约
 
-`reduce` 由原子某一列的数值得到一个数：均值、总和、极值、中位数、离散程度、非零值的个数，或取最小值、最大值的原子，与 OVITO 的归约属性相同。对轨迹的各帧，[`TimeSeries`](time-series.md) 从每一帧取一个这样的数。
+`reduce` 由原子某一列的数值得到一个数：均值、总和、极值、中位数、离散程度、非零值的个数，或取最小值、最大值的原子，与 OVITO 的 Reduce property 相同。对轨迹的各帧，[`TimeSeries`](time-series.md) 从每一帧取一个这样的数。
 
 ```python
 import numpy as np

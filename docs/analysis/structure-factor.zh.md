@@ -7,7 +7,7 @@ import numpy as np
 from mdapy.analysis import StructureFactor
 from mdapy.build import build_crystal, random_alloy
 
-# 在 4 x 4 x 4 个立方晶胞的无序 fcc 晶格上的 Cu-Ni 无序合金
+# 在 4 x 4 x 4 个立方晶胞的无序 fcc 晶格上的随机 Cu-Ni 合金
 crystal = build_crystal("fcc", 3.6, elements="Cu", repeat=(4, 4, 4))
 shake = np.random.default_rng(0).normal(0, 0.1, (len(crystal), 3))
 disordered = crystal.with_columns(positions=crystal["positions"] + shake)
@@ -63,11 +63,11 @@ with plot.style():
 
 ## 错误 { #errors }
 
-`q_max` 不为正、分箱少于一个、方法未知、`cutoff` 不为正或给了直接法，以及 Debye 方法带 `weight` 时，构造函数抛出 `InvalidParameter`；`weight` 不能给出每个原子一个有限数、盒子不是各方向周期、给直接法传了近邻列表或传的列表不合适、直接法的波矢超过 10<sup>8</sup> 个（需要 1.6 GB）时，`compute` 抛出该异常；元素对没有因子时 `pair` 抛出该异常。
+`q_max` 不为正、分箱少于一个、方法未知、`cutoff` 不为正或在直接法中给出，以及 Debye 方法带 `weight` 时，构造函数抛出 `InvalidParameter`；`weight` 不能给出每个原子一个有限数、盒子不是各方向周期、给直接法传了近邻列表或传的列表不合适、直接法的波矢超过 10<sup>8</sup> 个（需要 1.6 GB）时，`compute` 抛出该异常；元素对没有因子时 `pair` 抛出该异常。
 
 ## 按原子属性加权 { #weighted-by-a-property-of-the-atoms }
 
-给 `weight` 时，对原子求和时每个原子按某列的值计入。原子的磁矩给出磁结构因子，即晶体磁有序散射的位置：在反铁磁 bcc 铬中，立方晶胞顶角与体心磁矩相对，在 (100) 处散射，而原子本身在那里不散射：
+给 `weight` 时，对原子求和时每个原子按某列的值计入。原子的磁矩给出磁结构因子，即晶体磁有序散射的位置：在反铁磁 bcc 铬中，立方晶胞顶角与体心的磁矩反向，在 (100) 处散射，而原子本身在那里不散射：
 
 ```python
 import numpy as np
@@ -168,7 +168,7 @@ with plot.style():
 
 ![用 g(r) 和用 g(r) − 1 得到的 Debye 结构因子](images/structure-factor-ovito.png)
 
-*该合金的 Debye 结构因子，分别由 $g(r)$（OVITO 的做法）和由 $g(r) - 1$ 得到：两者相差的均匀密度变换在 2 Å⁻¹ 以下占主导；在其上两者几乎一致。*
+*该合金的 Debye 结构因子，分别由 $g(r)$（OVITO 的做法）和由 $g(r) - 1$ 得到：两者相差的均匀密度变换在 2 Å⁻¹ 以下占主导；在 2 Å⁻¹ 以上两者几乎一致。*
 
 ## 另见 { #see-also }
 

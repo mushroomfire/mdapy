@@ -67,7 +67,7 @@ render(
 
 ## 网络是否超出偶然？ { #is-a-network-more-than-chance }
 
-占玻璃相当大部分的十来个原子的团簇，无论位于何处都会相互接触，因此一个大网络（即使贯穿整个盒子）本身并不说明有序。应与同样数目、随机抽取的原子比较，用 `centers` 代替指数来指定中心：
+由十来个原子构成、合起来占玻璃相当大部分的团簇，无论分布在哪里都会相互接触，因此一个大网络（即使贯穿整个盒子）本身并不说明有序。应与同样数目、随机抽取的原子比较，用 `centers` 代替指数来指定中心：
 
 ```python
 rng = np.random.default_rng(0)
@@ -105,7 +105,7 @@ edge_threshold=0.0)`
 | `shared` | (P,) int64 | 同时处于两个壳层中的原子数 |
 | `kind` | (P,) int8 | 每个连接的类型，是 `kinds` 中的索引 |
 | `kinds` | str 元组 | `("vertex", "edge", "face", "four", "interpenetrating")`；`np.array(result.kinds)[result.kind]` 给出每个连接的类型名 |
-| `counts` | dict of str to int64 | 每种类型的连接数，每个计一次：一个中心平均有 2 × `counts` / `centers.sum()` 个 |
+| `counts` | dict of str to int64 | 每种类型的连接数，每个计一次：一个中心平均有 2 × `counts` / `centers.sum()` 个连接 |
 | `cluster` | (N,) int64 | 每个中心所在的网络，按大小从大到小从 0 编号，没有连接的中心自成一个网络；其他原子为 −1；对应的列为 `cluster` |
 | `sizes` | (clusters,) int64 | 每个网络中的中心数 |
 | `spanning` | (clusters,) bool | 网络是否与自身的周期镜像相连，即贯穿整个盒子 |

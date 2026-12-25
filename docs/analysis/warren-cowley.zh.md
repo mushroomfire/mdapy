@@ -73,7 +73,7 @@ with plot.style():
 
 ![矩阵形式的 Warren–Cowley 参数](images/warren-cowley-matrix.png)
 
-*左：L1<sub>2</sub> 有序的 Cu<sub>3</sub>Au，其中 Au 周围只有 Cu，因此 Au–Au 参数为 1。右：无序 CoCrFeNi，每个元素对都接近 0。对于多个壳层的参数，用 `shell` 选择要画的壳层；见[绘图](visualization/plots.md)。*
+*左：L1<sub>2</sub> 有序的 Cu<sub>3</sub>Au，其中 Au 周围只有 Cu，因此 Au–Au 参数为 1。右：随机 CoCrFeNi，每个元素对都接近 0。对于多个壳层的参数，用 `shell` 选择要画的壳层；见[绘图](visualization/plots.md)。*
 
 ## 参数 { #parameters }
 
@@ -105,7 +105,7 @@ $$
 \alpha_{ab} = 1 - \frac{p(b \mid a)}{x_b},
 $$
 
-其中 $p(b \mid a)$ 是元素 $a$ 所有原子的近邻中元素 $b$ 原子所占比例，$x_b$ 是 $b$ 在体系中的比例；对某个壳层，近邻即该壳层的近邻。无序合金中它为 0，相互吸引的元素对为负，相互排斥的元素对为正；在取 8 个近邻的 CsCl 结构中，异类元素间 $\alpha_{ab} = -1$，同类元素间为 1。
+其中 $p(b \mid a)$ 是元素 $a$ 所有原子的近邻中元素 $b$ 原子所占比例，$x_b$ 是 $b$ 在体系中的比例；对某个壳层，近邻即该壳层的近邻。随机合金中它为 0，相互吸引的元素对为负，相互排斥的元素对为正；在取 8 个近邻的 CsCl 结构中，异类元素间 $\alpha_{ab} = -1$，同类元素间为 1。
 
 !!! quote "请引用"
     [Cowley (1950)](../reference/references.md#cowley1950)。

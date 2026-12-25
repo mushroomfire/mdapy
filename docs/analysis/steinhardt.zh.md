@@ -65,7 +65,7 @@ melt = melt.with_columns(positions=melt["positions"] + shake)
 
 phases = SteinhardtParameters(solid=True).compute(melt)
 phases.solid  # 类固体原子为 True
-phases.solid_bonds  # 它们的类固体键数，共 12 根
+phases.solid_bonds  # 它们的类固体键数（每个原子共 12 根键）
 melt = melt.with_columns(phases)  # 列 q4、q6、solid 和 solid_bonds
 
 side = [0, -1, 0.15]

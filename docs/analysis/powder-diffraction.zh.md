@@ -111,7 +111,7 @@ I(\mathbf q) = \frac{1}{N} \Big| \sum_j w_j(|\mathbf q|)\, e^{i\mathbf q \cdot
 \qquad \sin\theta = \frac{|\mathbf q| \lambda}{4\pi}, \quad s = \frac{\sin\theta}{\lambda},
 $$
 
-其中 $w_j$ 是原子 $j$ 在 $|\mathbf q|$ 处的形状因子（[Waasmaier and Kirfel 1995](../reference/references.md#waasmaier1995)）或其散射长度（[Rauch and Waschkowski 2003](../reference/references.md#rauch2003)），带反常散射项时为 $f(q) + f' + i f''$；给 `lorentz` 时 $L = 1/(\sin^2\theta\cos\theta)$，给 `polarization` 时对 X 射线 $P = 1 + \cos^2 2\theta$。一个分箱的强度是 2θ 落在其中的矢量之和，每个矢量与其反矢量合起来的散射为
+其中 $w_j$ 是原子 $j$ 在 $|\mathbf q|$ 处的形状因子（[Waasmaier and Kirfel 1995](../reference/references.md#waasmaier1995)）或其散射长度（[Rauch and Waschkowski 2003](../reference/references.md#rauch2003)），带反常散射项时为 $f(q) + f' + i f''$；开启 `lorentz` 时 $L = 1/(\sin^2\theta\cos\theta)$，设 `polarization` 时对 X 射线 $P = 1 + \cos^2 2\theta$。一个分箱的强度是 2θ 落在其中的矢量之和，每个矢量与其反矢量合起来的散射为
 
 $$
 I(\mathbf q) + I(-\mathbf q) = \frac{2}{N} \sum_{s,t} \mathrm{Re}(w_s w_t^*)\,
@@ -123,7 +123,7 @@ $$
 
 ## 计算方法 { #computation }
 
-任意周期盒子的波矢为 $\mathbf q = 2\pi\, \mathbf m B$，$\mathbf m$ 为三个整数，$B$ 为盒子矩阵的逆，因此 $\mathbf q \cdot \mathbf r_j = 2\pi\, \mathbf m \cdot \mathbf s_j$，$\mathbf s_j$ 为原子 $j$ 的分数坐标。`method="direct"` 在 $q_\text{max} = 4\pi \sin(\theta_\text{max}) / \lambda$ 以内的半空间中每个矢量处对原子求和，体积 $V$ 的盒子约有 $q_\text{max}^3 V / (12\pi^2)$ 个矢量，每个的代价为原子数，与 MDAPY 2.3 完全相同，逐位一致。变换方法则取盒子的模式 $\mathbf m$，按沿每个轴至多 191 个的分块覆盖这些矢量所在的半空间，超出 $q_\text{max}$ 的舍去：
+任意周期盒子的波矢为 $\mathbf q = 2\pi\, \mathbf m B$，$\mathbf m$ 为三个整数，$B$ 为盒子矩阵的逆，因此 $\mathbf q \cdot \mathbf r_j = 2\pi\, \mathbf m \cdot \mathbf s_j$，$\mathbf s_j$ 为原子 $j$ 的分数坐标。`method="direct"` 在 $q_\text{max} = 4\pi \sin(\theta_\text{max}) / \lambda$ 以内的半空间中每个矢量处对原子求和，体积 $V$ 的盒子约有 $q_\text{max}^3 V / (12\pi^2)$ 个矢量，每个的代价为原子数；这与 MDAPY 2.3 的做法相同，结果逐位一致。变换方法则取盒子的模式 $\mathbf m$，按沿每个轴至多 191 个的分块覆盖这些矢量所在的半空间，超出 $q_\text{max}$ 的舍去：
 
 - 原子位于以第一个原子为起点的盒子网格的 $10^{-9}$ 个步长以内时（如无位移晶体的格点），由 `numpy.fft` 给出该网格的离散傅里叶变换，在舍入误差内精确；
 - 否则用第一类非均匀快速傅里叶变换（与[漫散射](diffuse-scattering.md#computation)相同，[Barnett, Magland and af Klinteberg 2019](../reference/references.md#barnett2019)）求每块的和，其核函数按 `tolerance` 除以 $\sqrt N$ 设置：这样振幅与精确和相差约在 `tolerance` $\sqrt N$ 以内，因此在 Bragg 峰之间（原子的散射与随机时相近）每个分箱与直接求和相差不超过 `tolerance` 的两倍，峰的分箱则不超过 `tolerance` 除以 $\sqrt N$ 的两倍。

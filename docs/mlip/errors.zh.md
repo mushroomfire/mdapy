@@ -94,7 +94,7 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 
 ## 错误 { #errors }
 
-当没有构型时，`predict` 抛出 `InvalidParameter`，当模型无法计算某些构型时，则抛出模型自身抛出的异常；当文件无法读取、列数不符，或文件内容与 XYZ 文件的构型不对应时，`read_gpumd` 抛出 `InvalidParameter`；当指定了其他列时，`worst` 抛出该异常。
+当没有构型时，`predict` 抛出 `InvalidParameter`，当模型无法计算某些构型时，则抛出模型自身抛出的异常；`read_gpumd` 对无法读取的文件、列数不符的文件，以及内容与 XYZ 文件的构型不对应的文件，也抛出该异常；当指定了其他列时，`worst` 抛出该异常。
 
 ## 另见 { #see-also }
 

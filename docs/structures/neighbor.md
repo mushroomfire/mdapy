@@ -1,11 +1,12 @@
 # Neighbor lists
 
-A `NeighborList` holds pairs of atoms, including periodic images, in any box:
-every pair closer than a cutoff, the nearest neighbors of each atom, or the
-atoms that share a face of their Voronoi cells.
-Analyses and calculators take one with the keyword `neighbors=`, so a list can
-be built once and shared: it serves every system with the same positions in
-the same box, whatever their other columns.
+A `NeighborList` contains pairs of neighboring atoms, periodic images included. You choose
+what counts as a neighbor: every atom within a cutoff, a fixed number of nearest atoms, or
+the atoms that share a face of their Voronoi cells.
+
+Analyses and calculators find neighbors by themselves. When several of them need the same
+neighbors, build the list once and pass it with the keyword `neighbors=`. A list fits
+every system with the same positions in the same box, whatever its other columns.
 
 ```python
 import numpy as np
@@ -35,37 +36,37 @@ faces.areas  # Å², the face that each pair shares
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms and the box |
-| `cutoff` | float64 | | Å | build every pair closer than this, positive |
-| `num_neighbors` | int32 | | | build the `num_neighbors` nearest neighbors of each atom, positive |
-| `voronoi` | bool | `False` | | build the [Voronoi neighbors](#voronoi-neighbors) of each atom |
-| `face_threshold`, `relative_face_threshold`, `edge_threshold` | float64 | 0 | Å², , Å | with `voronoi`, the faces that count, as in the [Voronoi analysis](../analysis/voronoi.md#parameters) |
-| `progress` | callable | `None` | | called as `progress(done, total)`, see [Parallelism](parallelism.md#progress-and-cancellation) |
+| `cutoff` | float64 | | Å | find every pair closer than this distance; positive |
+| `num_neighbors` | int32 | | | find this many nearest neighbors of each atom; positive |
+| `voronoi` | bool | `False` | | find the [Voronoi neighbors](#voronoi-neighbors) of each atom |
+| `face_threshold`, `relative_face_threshold`, `edge_threshold` | float64 | 0 | Å², , Å | with `voronoi`, leave out small faces and short edges, as in the [Voronoi analysis](../analysis/voronoi.md#parameters) |
+| `progress` | callable | `None` | | called as `progress(done, total)` ([Parallelism](parallelism.md#progress-and-cancellation)) |
 | `cancel` | `CancelToken` | `None` | | stops the search |
 
 Give exactly one of `cutoff`, `num_neighbors` and `voronoi`.
 
-Any box works: triclinic, left-handed, periodic in some directions only, and
-thinner than the cutoff or than the distance to the farthest neighbor. An
-atom then sees several images of the same neighbor, and images of itself,
-each as its own pair; a single atom in a small periodic cell has a full list.
+Any box works. It can be triclinic or left-handed, periodic in some directions only, or
+thinner than the cutoff. In a thin box an atom sees several images of the same neighbor,
+and images of itself, and each of them is a pair of its own. Even a single atom in a small
+periodic cell therefore has all its neighbors.
 
 `build` raises
-[`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter) when:
+[`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter) in these
+cases:
 
-- not exactly one of `cutoff`, `num_neighbors` and `voronoi` is given, or
-  `cutoff` or `num_neighbors` is not a positive number (an integer for
-  `num_neighbors`);
-- a threshold is negative, `relative_face_threshold` is 1 or more, or a
-  threshold is given without `voronoi`;
-- with `voronoi`, two atoms are at the same position;
-- a system without periodic directions has `num_neighbors` atoms or fewer;
-- a pair is more than 127 boxes away, which comes from positions far outside
-  the box, such as unwrapped coordinates after a long diffusion; wrap them
-  into the box first with [`Box.wrap`](box.md);
-- the atoms fill a tiny part of the space they span, so that the search would
-  take too long, such as a million atoms in groups more than a micrometer
-  apart along every direction, or in one group in a periodic box wider than a
-  micrometer. Analyze each group on its own, or use a smaller box.
+- You give none or several of `cutoff`, `num_neighbors` and `voronoi`, or a `cutoff` or
+  `num_neighbors` that is not positive. `num_neighbors` must also be an integer.
+- A threshold is negative, `relative_face_threshold` is 1 or more, or you give a threshold
+  without `voronoi`.
+- With `voronoi`, two atoms are at the same position.
+- The system has no periodic direction and only `num_neighbors` atoms or fewer.
+- A pair is more than 127 boxes apart. This happens when positions are far outside the
+  box, such as unwrapped coordinates after a long diffusion. Wrap them into the box first
+  with [`wrap`](build/transform.md).
+- The atoms fill only a tiny part of the space they span, so that the search would take
+  too long. Examples are a million atoms in groups that are more than a micrometer apart
+  along every direction, or in one group in a periodic box wider than a micrometer.
+  Analyze each group on its own, or use a smaller box.
 
 ## Contents
 
@@ -75,87 +76,95 @@ each as its own pair; a single atom in a small periodic cell has a full list.
 | `offsets` | (N + 1,) int64 | the pairs of atom `i` are `offsets[i]:offsets[i + 1]` |
 | `j` | (P,) `mdapy.index_dtype` | the second atom of each pair |
 | `shifts` | (P, 3) int8 | the periodic image of `j`: zero along non-periodic directions |
-| `distances` | (P,) float64 | distance in Å |
-| `areas` | (P,) float64 or `None` | in a list of Voronoi neighbors, the area in Å² of the face of each pair; `None` otherwise |
-| `cutoff` | float64 | every pair is closer than it, in Å; for nearest and Voronoi neighbors, the largest distance, slightly enlarged |
-| `num_neighbors` | int32 or `None` | pairs per atom in a list of nearest neighbors, `None` otherwise |
-| `voronoi` | bool | whether the list holds Voronoi neighbors |
+| `distances` | (P,) float64 | the distance of each pair in Å |
+| `areas` | (P,) float64 or `None` | the area in Å² of the face that each pair shares, in a list of Voronoi neighbors; `None` otherwise |
+| `cutoff` | float64 | a distance in Å that every pair is below. For nearest and Voronoi neighbors it is the largest distance, slightly enlarged |
+| `num_neighbors` | int32 or `None` | the number of pairs of each atom in a list of nearest neighbors, `None` otherwise |
+| `voronoi` | bool | whether this is a list of Voronoi neighbors |
 
-The arrays are read-only. `mdapy.index_dtype` is int32, or int64 in MDAPY
-built with [64-bit atom indices](../getting-started/installation.md#64-bit-atom-indices). A list
-keeps these arrays only, 15 bytes per pair with int32 indices; `i` and
-`vectors` (below) are computed when asked for and not kept.
+The arrays are read-only. `mdapy.index_dtype` is int32, or int64 if MDAPY was built with
+[64-bit atom indices](../getting-started/installation.md#64-bit-atom-indices). With int32
+indices, `j`, `shifts` and `distances` need 15 bytes per pair, and `areas` another 8. The
+[properties](#methods) `i` and `vectors` are computed each time you read them and are not
+stored.
+
 The vector from atom `i` to the image of atom `j` is
 
 $$
 \mathbf{r}_{ij} = \mathbf{x}_j - \mathbf{x}_i + \mathbf{n}_{ij} \mathbf{H},
 $$
 
-with $\mathbf{n}_{ij}$ the `shifts` and $\mathbf{H}$ the box matrix, whose
-rows are the lattice vectors, for the positions as stored, inside the box or
-not. Both kinds of list compute a distance the same way, so a pair has the
-same distance, to the last bit, in either.
+where $\mathbf{n}_{ij}$ are the `shifts` and $\mathbf{H}$ is the box matrix, whose rows
+are the lattice vectors. The positions are used as they are stored, inside the box or not.
+All kinds of list compute a distance in the same way, so a pair has exactly the same
+distance in each of them.
 
-In a list within a cutoff every pair appears in both directions. The pairs of
-an atom come in an order that depends on the positions, the box and the
-cutoff, never on the number of threads, until an analysis puts the nearest
-first (below). In a list of nearest neighbors each
-atom has `num_neighbors` pairs, nearest first; pairs at the same distance are
-ordered by `j` and then by the image, so the equal neighbors of a perfect
-crystal come in a definite order. There `j` may be among the nearest of `i`
-without `i` being among the nearest of `j`.
+**In a list within a cutoff**, every pair appears in both directions. The order of the
+pairs of an atom depends on the positions, the box and the cutoff, never on the number of
+threads. An analysis may later [put the nearest ones first](#lists-given-to-analyses).
+
+**In a list of nearest neighbors**, each atom has `num_neighbors` pairs, the nearest
+first. Pairs at the same distance are ordered by `j` and then by the image, so the
+equidistant neighbors in a perfect crystal have a definite order. A pair may appear in one
+direction only: `j` can be among the nearest neighbors of `i` without `i` being among
+those of `j`.
 
 ## Voronoi neighbors
 
-With `voronoi=True`, the neighbors of an atom are the atoms across the faces
-of its [Voronoi cell](../analysis/voronoi.md), periodic images included, one
-pair for each face that counts, with the area of the face in `areas`. The
-walls that close a box in a direction that is not periodic are not
-neighbors. A face counts for each of its two atoms separately: with a
-`relative_face_threshold`, which depends on the surface of each cell, a pair
-may be in the list of one atom only; without it every pair appears in both
-directions, with the same area. The pairs of an atom come in an order that
-depends on the positions and the box only.
+With `voronoi=True`, two atoms are neighbors when their [Voronoi
+cells](../analysis/voronoi.md) share a face, periodic images included. There is one pair
+for each face that counts, and `areas` contains the area of the face. Along a direction
+that is not periodic the cells end at the walls of the box, and these walls are not
+neighbors.
 
-A list of Voronoi neighbors goes to the analyses that take one, such as the
-[Steinhardt parameters](../analysis/steinhardt.md) with `voronoi=True`; the
-analyses of the neighbors within a cutoff or of the nearest neighbors refuse
-it, since it holds neither.
+The thresholds decide which faces count, and they are applied to each cell on its own.
+With a `relative_face_threshold`, which depends on the surface of the cell, a pair may
+therefore be in the list of one of its atoms only. Without it, every pair appears in both
+directions with the same area. The order of the pairs of an atom depends only on the
+positions and the box.
+
+You can pass a list of Voronoi neighbors to analyses that use them, such as the
+[Steinhardt parameters](../analysis/steinhardt.md) with `voronoi=True`. Analyses that need
+the neighbors within a cutoff or the nearest neighbors refuse it.
 
 ## Lists given to analyses
 
-An analysis given a list with `neighbors=` reads it where it is, without a
-copy. An analysis of the neighbors within a cutoff takes a list with that
-cutoff or a longer one, and leaves out the pairs farther than its own.
+An analysis reads the list you pass with `neighbors=` directly, without a copy. What the
+list must contain depends on the analysis:
 
-An analysis of the k nearest neighbors of each atom takes a list with at
-least k pairs per atom. From a list within a cutoff, the first such
-analysis puts the k nearest pairs of each atom first, in the order of a list
-of nearest neighbors, in the list itself: the pairs of each atom stay the
-same and change their order, in `j`, `shifts` and `distances` together. The list keeps the number sorted, so a later analysis of as many
-neighbors or fewer finds them in place, and one of more sorts a few more.
-Sums of floating-point numbers over the pairs of an atom, such as the
-Steinhardt parameters within a cutoff, may then differ in their last bits
-from those of the same list before. A list of nearest neighbors is in that
-order already. Read the arrays of a list after the analyses, not before.
+- An analysis of the neighbors within a cutoff needs a list with at least that cutoff. It
+  leaves out the pairs that are farther apart.
+- An analysis of the k nearest neighbors needs a list with at least k pairs for every
+  atom. It can be a list of nearest neighbors or a list within a cutoff.
 
-One kernel at a time reads a list and none while it is sorted, so analyses
-running in several threads may share one.
+In the second case, a list within a cutoff changes: the analysis puts the k nearest pairs
+of each atom first, in the order of a list of nearest neighbors. The pairs of each atom
+stay the same, and `j`, `shifts` and `distances` change their order together. The list
+remembers how far it is sorted, so a later analysis sorts again only if it needs more
+neighbors.
+
+This has two consequences. Read the arrays of a list after the analyses, not before. And a
+sum over the pairs of an atom, as in the Steinhardt parameters within a cutoff, may differ
+in the last bits before and after the sorting, because the numbers are added in another
+order.
+
+Analyses in several threads can share one list, because only one of them at a time reads
+or sorts it.
 
 ## Methods
 
 | Name | Returns |
 |---|---|
-| `counts` | (N,) int64 number of pairs of each atom |
-| `i` | (P,) `mdapy.index_dtype` first atom of each pair, a new array made from `offsets` on each access |
-| `vectors` | (P, 3) float64 vectors $\mathbf{r}_{ij}$ in Å, a new array computed from the positions and `shifts` on each access |
-| `within(cutoff)` | the pairs closer than a smaller cutoff, in their order, without a new search; the list itself for its own cutoff. From a list of nearest neighbors it gives a list within a cutoff; a list of Voronoi neighbors refuses it. |
-| `sorted()` | the same pairs, each atom's sorted by distance, pairs at the same distance by atom and then image, as in a list of nearest neighbors; a list of Voronoi neighbors keeps its areas |
-| `fits(system)` | whether the list serves a system: the one it was built for, or any with equal positions in an equal box |
+| `counts` | (N,) int64, the number of pairs of each atom |
+| `i` | (P,) `mdapy.index_dtype` the first atom of each pair, a new array on each access |
+| `vectors` | (P, 3) float64, the vectors $\mathbf{r}_{ij}$ in Å, a new array on each access |
+| `within(cutoff)` | the pairs of this list that are closer than a smaller cutoff, in the same order and without a new search. Do not use it on a list of nearest neighbors, where pairs within the cutoff may be missing; a list of Voronoi neighbors refuses it. |
+| `sorted()` | a list of the same pairs in which those of each atom are sorted as in a list of nearest neighbors. A list of Voronoi neighbors keeps its areas |
+| `fits(system)` | whether the list fits a system, that is, whether the system has the same positions in the same box |
 | `len(nl)` | the number of pairs P |
 
-The arrays work directly with NumPy, for example to sum over the neighbors of
-each atom or to look at the pairs of one atom:
+The arrays work directly with NumPy. For example, you can sum over the neighbors of each
+atom or look at the pairs of one atom:
 
 ```python
 weights = np.exp(-nl.distances)
@@ -168,8 +177,8 @@ ordered = nl.sorted()
 nearest = ordered.j[ordered.offsets[:-1][nl.counts > 0]]  # each atom's nearest
 ```
 
-The 12 nearest neighbors of atom 5, some of them across the periodic
-boundaries of the tilted box:
+This picture shows the 12 nearest neighbors of atom 5. Some of them are across the
+periodic boundaries of the tilted box:
 
 ```python
 from mdapy.visualization import render
@@ -198,6 +207,6 @@ render(
 
 ![Neighbors of one atom](images/neighbor.png)
 
-*Atom 5 (red) and its 12 nearest neighbors (orange) among the 200 atoms of
-the triclinic box. An orange atom near the opposite face is a neighbor through
-the periodic boundary: its image, not drawn, lies next to atom 5.*
+*Atom 5 (red) and its 12 nearest neighbors (orange) among the 200 atoms of the triclinic
+box. The orange atoms near other faces of the box are neighbors through the periodic
+boundary: a periodic image of each, which is not drawn, lies next to atom 5.*

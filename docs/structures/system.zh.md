@@ -1,6 +1,6 @@
 # 原子体系
 
-`System` 是一个原子构型：一张每个原子一行的表、一个[模拟盒子](box.md)、能量等全局信息，对分子还有由键、键角、二面角和反常二面角组成的可选[拓扑](topology.md)。MDAPY 的每个分析、构建器、读取器和计算器都接收并返回原子体系。
+一个 `System` 就是一个原子构型。它包括一张每个原子一行的表、一个[模拟盒子](box.md)，以及能量等全局值。对于分子，还可以带上由键、键角、二面角和反常二面角组成的[拓扑](topology.md)。MDAPY 的分析、结构构建、文件读取和计算器，用的都是原子体系。
 
 ```python
 import numpy as np
@@ -22,21 +22,21 @@ water["positions"]  # 位置的 (3, 3) NumPy 数组，只读
 water.table  # 逐原子表，一个 polars DataFrame
 ```
 
-原子体系从不改变。`with_columns`、`filter` 和 `sort` 等方法返回一个新体系，旧体系保持原样；见[修改原子体系](changing.md)和[选择与排序原子](selecting.md)。
+原子体系本身不会改变。`with_columns`、`filter`、`sort` 等方法都返回一个新体系，原来的保持不变，详见[修改原子体系](changing.md)和[选择与排序原子](selecting.md)。
 
 ## 创建原子体系 { #creating-a-system }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `positions` | (N, 3) float64 | | Å | 位置。`positions` 和 `table` 二者给其一。 |
-| `box` | `Box` 或晶格矢量 | 包围原子的非周期盒子 | Å | 模拟盒子；一个数或三个数给出正交的周期盒子。 |
-| `table` | polars DataFrame | | | 逐原子表，含 `positions` 列，每个原子 3 个数。 |
-| `elements` | str 或 N 个 str | | | 化学符号；只给一个符号时用于所有原子。 |
-| `types` | int32 或 (N,) int32 | | | 原子类型，从 1 开始；只给一个值时用于所有原子。 |
-| `info` | mapping | `{}` | | 全局信息，例如 `energy` (eV)、`virial` (eV)、`timestep`。 |
-| `topology` | `Topology` | `None` | | 键、键角、二面角和反常二面角，见[拓扑](topology.md)。 |
+| `positions` | (N, 3) float64 | | Å | 原子位置。`positions` 和 `table` 只能给一个。 |
+| `box` | `Box` 或晶格矢量 | 包围原子的非周期盒子 | Å | 模拟盒子。只写一个数或三个数时，得到正交的周期盒子。 |
+| `table` | polars DataFrame | | | 每个原子一行的表，要有 `positions` 列，每个原子 3 个数。 |
+| `elements` | str 或 N 个 str | | | 化学符号。只写一个时，所有原子都用它。 |
+| `types` | int32 或 (N,) int32 | | | 原子类型，从 1 开始。只写一个值时，所有原子都用它。 |
+| `info` | mapping | `{}` | | 全局值，例如 `energy` (eV)、`virial` (eV)、`timestep`。 |
+| `topology` | `Topology` | `None` | | 键、键角、二面角和反常二面角（[拓扑](topology.md)）。 |
 
-可以像上面那样从位置创建，也可以从已经含有这些列的表创建：
+可以像上面那样给出原子位置，也可以给出一张已经有这些列的表：
 
 ```python
 table = pl.DataFrame(
@@ -51,17 +51,17 @@ table = pl.DataFrame(
 pair = mp.System(table=table, box=mp.Box(3.6))
 ```
 
-大多数原子体系用 [`mdapy.io.read`](io.md) 从文件读入，或来自[结构构建器](build/crystals.md)，它们以同样的方式返回体系。
+不过更常见的做法，是用 [`mdapy.io.read`](io.md) 从文件读入，或者用[结构构建函数](build/crystals.md)来搭建。
 
-传给原子体系的数组会被复制，因此之后再改这些数组不会改变体系。未给出的盒子包围所有原子，并且是非周期的。
+MDAPY 会复制传入的数组，之后再改这些数组，不会影响体系。如果不给盒子，体系会得到一个正好包住所有原子的非周期盒子。
 
 ## 列 { #columns }
 
-表中每个原子一行，列数任意。具有标准名称的列有固定的类型。每当设置这些列时（创建体系时，以及通过 `with_columns` 和 `with_table`），它们都会转换为该类型，因此 MDAPY 的其余部分可以依赖这一点：
+表里每个原子一行，列数不限。下面这些列有标准名称，类型是固定的。不管是创建体系，还是用 `with_columns` 或 `with_table` 设置这些列，MDAPY 都会把它们转换成表中的类型：
 
 | 列 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `positions` | (3,) float64 | Å | 位置，必需 |
+| `positions` | (3,) float64 | Å | 位置，必须有 |
 | `velocities` | (3,) float64 | Å/ps | 速度 |
 | `forces` | (3,) float64 | eV/Å | 力 |
 | `element` | element | | 化学符号 |
@@ -73,9 +73,16 @@ pair = mp.System(table=table, box=mp.Box(3.6))
 | `image` | (3,) int32 | | 周期镜像标志 |
 | `movable` | (3,) bool | | 原子是否可以沿 x、y、z 移动 |
 
-会改变数值的转换将报错。数值较小的 `int64` 镜像标志会变为 `int32`，`1.0` 会变为类型 1，但 `1.5` 作为类型、`2**40` 作为镜像标志、`movable` 中的 `2` 都不合适，每个原子的值的个数不对也不行。标准列不得有缺失值，位置、速度、力、质量和电荷必须是有限值，质量须为正，类型至少为 1。其他列一律原样保留：数值、布尔值、文本和数值数组，例如[多面体模板匹配](../analysis/ptm.md)的 `ptm_orientation`。[术语表](../reference/glossary.md#per-atom-properties)列出了 MDAPY 自己写入的列。
+如果转换会改变数值，就会报错。例如，数值不大的 `int64` 镜像标志可以转成 `int32`，类型 `1.0` 可以转成 1；而类型写成 `1.5`，镜像标志写成 `2**40`，或者 `movable` 里出现 `2`，都会被拒绝，每个原子的数值个数不对也一样。此外，标准列还要满足这些条件：
 
-`element` 列保存化学符号；其底层是原子序数，因此元素按文本比较，按原子序数排序：
+- 不能有缺失值；
+- 位置、速度、力、质量和电荷必须是有限值；
+- 质量必须为正；
+- 类型至少为 1。
+
+其他列按你给的原样保存，可以是数值、布尔值、文本，也可以是数值数组，例如[多面体模板匹配](../analysis/ptm.md)的 `ptm_orientation`。MDAPY 自己会写入哪些列，见[术语表](../reference/glossary.md#per-atom-properties)。
+
+`element` 列显示的是化学符号，实际存的是原子序数。所以比较元素时用文本，排序时则按原子序数：
 
 ```python
 water.table["element"].to_list()  # ['O', 'H', 'H']
@@ -86,16 +93,16 @@ water.table["element"].to_physical().to_list()  # [8, 1, 1]
 
 | 名称 | 含义 |
 |---|---|
-| `system["name"]` | 某一列、某一分量或某个表达式的值，每个原子一个，为只读的 NumPy 数组；`system["positions"]` 是以 Å 为单位的 (N, 3) 位置，不做复制。 |
-| `table` | 逐原子表，一个 polars DataFrame。 |
+| `system["name"]` | 一列、一个分量或一个表达式的值，每个原子一个，是只读的 NumPy 数组。`system["positions"]` 返回 (N, 3) 的位置，单位 Å，不复制数据。 |
+| `table` | 每个原子一行的表，是 polars DataFrame。 |
 | `box` | [`Box`](box.md)。 |
-| `info` | 全局信息，只读的映射。 |
+| `info` | 全局值，只读的映射。 |
 | `topology` | [`Topology`](topology.md)，或 `None`。 |
 | `len(system)` | 原子数。 |
 
 ### 按名称取值 { #values-by-name }
 
-`system["name"]` 以 NumPy 数组给出每个原子的值。名称可以是一列、写作 `column.component` 的数组列分量，或基于各列的表达式，写法与 [`filter` 的条件](selecting.md#conditions-as-text)相同：
+`system["name"]` 返回一个 NumPy 数组，每个原子一个值。名称可以是一列，可以是数组列的一个分量（写成 `column.component`），也可以是由各列组成的表达式，写法和 [`filter` 的条件](selecting.md#conditions-as-text)一样：
 
 ```python
 from mdapy.build import build_crystal
@@ -112,30 +119,32 @@ alloy["sqrt(positions.x**2 + positions.y**2)"]  # 到 z 轴的距离
 alloy["element"]  # ['Ni', 'Cu', 'Cu', ...]
 ```
 
-| 名称 | 示例 | 给出 |
+| 名称 | 示例 | 返回 |
 |---|---|---|
 | 一列 | `"charge"`、`"element"`、`"positions"` | 该列的值，(N,)；数组列为 (N, k) |
 | 一个分量 | `"positions.z"`、`"velocities.x"`、`"group.1"` | 单个分量，(N,) |
 | 一个表达式 | `"positions.x**2 + positions.y**2"`、`"charge > 0"` | 每个原子的值，(N,) |
 
-分量的命名与条件中相同：3 个值时为 `x`、`y`、`z`，4 个值时为 `x`、`y`、`z`、`w`，9 个值时按行为 `xx` 到 `zz`，任意个数时用从 0 开始的索引。对没有缺失值的数值，列或分量直接在原处读取，不做复制；表达式则需要计算。这些数组是只读的，因此不能通过它们改变体系。
+分量的名称也和条件里一样。每个原子有 3 个值时是 `x`、`y`、`z`，有 4 个值时是 `x`、`y`、`z`、`w`，有 9 个值时按行依次是 `xx` 到 `zz`。不管有几个值，都可以用从 0 开始的编号。
 
-每一列都这样读取，位置也不例外：原子体系没有与某一列对应的属性，因此每一列都用同样的方式读取和修改，即通过 `system["name"]` 和 [`with_columns`](changing.md)。原子体系只能用名称索引：原子用 [`filter`、`gather` 和 `sort`](selecting.md) 来选取，而且体系不是可以循环遍历的原子序列。
+读取没有缺失值的数值列或它的分量时，不复制数据；表达式则要先计算。返回的数组是只读的，不能通过它们修改体系。
+
+包括位置在内，所有列都用这种方式读取，用 [`with_columns`](changing.md) 修改，没有 `system.positions` 这样的属性。`system["name"]` 里的名称指的总是列，不是原子。要挑选原子，用 [`filter`、`gather` 或 `sort`](selecting.md)；原子体系也不能像原子列表那样循环遍历。
 
 ### 表 { #the-table }
 
-其他内容都从表中读取。它是一个 polars DataFrame，polars 的所有操作都适用，例如按元素计数和求平均：
+其他需要都可以通过这张表来完成。它是 polars DataFrame，polars 的所有操作都能用，例如按元素计数、求平均：
 
 ```python
 alloy.table.group_by("element").agg(pl.len(), pl.col("charge").mean())
 alloy.table["positions"].arr.get(2).max()  # 最大的 z，按 polars 的写法
 ```
 
-这个表是体系自身那张表的副本：修改它不会改变体系。要得到修改后的体系，见[修改原子体系](changing.md)。
+`system.table` 是一份副本，改动它不会影响体系。要得到修改后的体系，见[修改原子体系](changing.md)。
 
 ## 打印原子体系 { #printing-a-system }
 
-`print(system)` 给出几行摘要：
+`print(system)` 用几行文字概括一个体系：
 
 ```text
 System: 108 atoms (Cu81 Ni27)
@@ -145,14 +154,22 @@ System: 108 atoms (Cu81 Ni27)
   topology: 2 bonds, 1 angle
 ```
 
-- 原子数和元素，数目最多的元素排在最前；
-- 盒子：正交盒子给出各边长，原点不为零时给出原点；三斜盒子给出 **a**、**b**、**c** 的长度和它们之间的夹角；以及周期方向；
-- 各列，数组列在括号中注明分量数；
-- 全局信息（如有）：数值和短文本给出其值，数组给出其形状；
-- 拓扑（如有）：每类项的数目。
+其中包括：
+
+- 原子数和各种元素，数目最多的排在最前；
+- 盒子和它的周期方向。正交盒子显示三条边长，原点不为零时也显示原点；三斜盒子显示 **a**、**b**、**c** 的长度和它们之间的夹角；
+- 各列的名称，数组列在括号里注明有几个分量；
+- 全局值（如果有）：数值和短文本直接显示，数组只显示形状；
+- 拓扑（如果有）：每一类各有多少项。
 
 ## 错误 { #errors }
 
-输入不一致时，构造函数抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)：`positions` 和 `table` 都未给出或同时给出，位置的形状不是 (N, 3) 或含非有限值，未知的化学符号，类型小于 1，标准列中有缺失值，值不适合标准列的类型，或拓扑索引超出原子数。
+遇到下面几种情况，构造函数会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
 
-<!-- translated from 8108f621ebeb -->
+- `positions` 和 `table` 都没有给，或者都给了；
+- 位置的形状不是 (N, 3)，或者有非有限值；
+- 化学符号不认识，或者类型小于 1；
+- 标准列里有缺失值，或者有不符合其类型的值；
+- 拓扑里的原子编号超出了原子数。
+
+<!-- translated from 5a72758bafcb -->

@@ -53,17 +53,17 @@ write("labels.xyz", dft.compute(system, ("energy", "forces", "virial")).attach(s
 | `free_energy` | eV | 这一步的自由能，由输入密度计算（Harris–Foulkes）。最后一步的值就是标签的能量 |
 | `change` | eV | 自由能相对于上一步的变化；第一步为 `nan` |
 | `residual` | eV | 密度变化的 Hartree 能，必须降到 `tolerance` 以下 |
-| `magnetization` | 玻尔磁子 | 晶胞的磁矩，不考虑自旋时为 0 |
-| `absolute` | 玻尔磁子 | 磁化强度绝对值在晶胞中的积分，相互抵消的磁矩也计算在内；不考虑自旋时为 0 |
+| `magnetization` | Bohr 磁子 | 晶胞的磁矩，不考虑自旋时为 0 |
+| `absolute` | Bohr 磁子 | 磁化强度绝对值在晶胞中的积分，相互抵消的磁矩也计算在内；不考虑自旋时为 0 |
 | `fermi` | eV | 费米能级 |
 | `davidson` | | 本征求解器的迭代次数，对所有 k 点和自旋求和 |
 | `wall` | s | 自洽计算开始以来的时间 |
 
-写日志不会拖慢计算，因为写出的数值本来就在处理器上。使用 MPI 时只有第一个进程写日志。如果几个线程共用一块 GPU，请给每个计算器单独的日志文件。
+写日志不会拖慢计算，因为写出的数值本来就在 CPU 端。使用 MPI 时只有第一个进程写日志。如果几个线程共用一块 GPU，请给每个计算器单独的日志文件。
 
 ## 每个标签保存了什么 { #what-each-label-keeps }
 
-不论是否写日志，标签都会记录自己是怎样算出来的。每次计算后，`last["parameters"]` 包含实际使用的全部参数，默认值和 `"auto"` 都换成了具体的值，例如混合比例、`ecutrho`、网格、能带数、对称性、精度和计算核心。计算结果的 `info["dft"]` 中也有同样的记录。`attach` 把这份记录放进构型，`write` 把它写入扩展 XYZ 文件的每一帧。有自旋时，`info` 还包含 `magnetization` 和 `absolute_magnetization`，这样只看文件就能比较各个标签的磁态。
+不论是否写日志，标签都会记录自己是怎样算出来的。每次计算后，`last["parameters"]` 包含实际使用的全部参数，默认值和 `"auto"` 都换成了具体的值，例如混合比例、`ecutrho`、网格、能带数、对称性、精度和计算内核。计算结果的 `info["dft"]` 中也有同样的记录。`attach` 把这份记录放进构型，`write` 把它写入扩展 XYZ 文件的每一帧。有自旋时，`info` 还包含 `magnetization` 和 `absolute_magnetization`，这样只看文件就能比较各个标签的磁态。
 
 以后的 MDAPY 版本即使改了默认值，也能根据这份记录重复计算：
 
@@ -88,7 +88,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 | `constraint_radii`、`constraint_inner_radii` | 使用 `constrain_moments` 时，每种元素的球的外半径和内半径，单位 Å。球的权重在两者之间平滑地降到零，磁矩的数值与两者都有关 |
 | `gpu`、`processes` | GPU 的名称，以及 `comm` 的进程数 |
 | `commit` | 构建 MDAPY（`"mdapy"`）及其 GPU 部分（`"gpu"`）时的 git 提交。如果有未提交的改动，后面加 `-dirty`；如果不是在 git 仓库中构建，则为 `"unknown"` |
-| `noncollinear_gga` | 使用非共线自旋和 PBE、PBEsol 或 HSE06 时，梯度修正的形式（[非共线自旋](noncollinear.md)）。通常为 `"multicollinear"`，并记录 `|m|/n` 从 `below` 到 `above` 的窗口和方向对数 `pairs`；如果考虑自旋轨道耦合且初始磁矩相互平行，则为 `"axis"`，并记录 `axis` |
+| `noncollinear_gga` | 使用非共线自旋和 PBE、PBEsol 或 HSE06 时，梯度修正的形式（[非共线自旋](noncollinear.md)）。通常为 `"multicollinear"`，并记录 `|m|/n` 从 `below` 到 `above` 的窗口和方向对的数目 `pairs`；如果考虑自旋轨道耦合且初始磁矩相互平行，则为 `"axis"`，并记录 `axis` |
 
 结果的 `info["dft"]` 比 `last["parameters"]` 多几个键：
 
@@ -100,7 +100,7 @@ print(again.compute(frame).energy, frame.info["energy"])
 | `rescue` | 经过[补救](scf.md#rescuing-a-field)后，记录所用的补救办法、步数和设置，以及磁矩的变化。这时 `arguments` 是第一次尝试的参数 |
 | `energy_less_constraint` | 使用 `constrain_moments` 时，`energy` 是否已减去 `constraint_energy`：用 `"penalty"` 时为真，用精确约束时为假 |
 
-按这份记录可以重复计算，但不能保证每一位数字都相同。换一种 GPU 或计算核心，求和的顺序就不同，因此结果只在收敛精度以内一致。
+按这份记录可以重复计算，但不能保证每一位数字都相同。换一种 GPU 或计算内核，求和的顺序就不同，因此结果只在收敛精度以内一致。
 
 ## 保存基态的文件 { #the-ground-state-in-a-file }
 
@@ -135,7 +135,7 @@ result = tighter.compute(system)  # 只需几步
 | `eigenvalues` | (spins, K, bands) float64 | eV | 能带 |
 | `occupations` | (spins, K, bands) float64 | | 每条能带的占据数，从 0 到 1，使用 Methfessel–Paxton 或 Marzari–Vanderbilt 展宽时可能略微超出。占满的能带不考虑自旋时容纳 2 个电子，考虑自旋时容纳 1 个 |
 | `becsum` | (spins, pairs) float64 | | 使用 PAW 或 DFT+U 时，投影子的占据数 |
-| `magnetic_moments` | (N,) float64；非共线时 (N, 3) float64 | 玻尔磁子 | 有自旋时，与 `last["magnetic_moments"]` 相同 |
+| `magnetic_moments` | (N,) float64；非共线时 (N, 3) float64 | Bohr 磁子 | 有自旋时，与 `last["magnetic_moments"]` 相同 |
 | `fermi_levels` | (2,) float64 | eV | 使用 `total_magnetization` 时，自旋向上和向下的费米能级 |
 
 `spins` 在不考虑自旋时为 1，共线自旋时为 2。对[非共线磁性](noncollinear.md)，能带只有一组，而密度和 `becsum` 有四组：电子数，以及磁化强度的 x、y、z 分量。文件中没有波函数，因为只靠密度，几步就能回到基态。

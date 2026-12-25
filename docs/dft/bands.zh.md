@@ -88,7 +88,7 @@ aluminium = primitive_cell(build_crystal("fcc", 4.04, elements="Al"))
 dft = DFT(500.0, kspacing=0.2, smearing="marzari-vanderbilt", sigma=0.1)
 hot = electronic_structure(aluminium, dft).thermal(np.arange(0, 3001, 250))
 hot.free_energy  # eV/原子：750 K 时 -0.0028，3000 K 时 -0.044
-hot.heat_capacity / units.BOLTZMANN  # 每原子的 Boltzmann 常数个数：1500 K 时 0.17
+hot.heat_capacity / units.BOLTZMANN  # 以每原子 k_B 为单位：1500 K 时 0.17
 ```
 
 `thermal` 在经过 Γ 点的网格上使用线性四面体方法，`mesh` 是沿每个倒格矢的波矢数。默认取相邻波矢间距不超过 0.05 1/Å 的最小网格。它比 `dos` 的网格更密，因为费米面上的积分误差只随间距的平方减小。能带还必须达到最高温度下化学势以上 20 kT 处，那里的占据数为 e<sup>−20</sup>。如果达不到，`thermal` 会增加能带数再试，总共最多六次。

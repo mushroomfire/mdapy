@@ -150,7 +150,7 @@ hot_electrons(system, dft, temperatures, *, method="self-consistent",
 | `electronic_pressure` | (T,) float64 | GPa | `pressure` 减去基态的压强；`"fixed-dos"` 时为 `None` |
 | `coupling` | (T,) float64 | W/(m³ K) | 电声耦合；没有设置 `coupling_moment` 时为 `None` |
 | `consistency` | (T,) float64 | | 由能量得到的热容与由熵得到的热容的相对差；`"fixed-dos"` 时为 `None` |
-| `magnetization` | (T,) float64 | 玻尔磁子 | 晶胞的磁矩；不考虑自旋或用 `"fixed-dos"` 时为 `None` |
+| `magnetization` | (T,) float64 | Bohr 磁子 | 晶胞的磁矩；不考虑自旋或用 `"fixed-dos"` 时为 `None` |
 | `bands` | (T,) int32 | | 每个温度的能带数；`"fixed-dos"` 时为 `None` |
 | `fixed_dos` | `HotElectrons` | | 用 `"self-consistent"` 时，由基态态密度得到的同样这些量；否则为 `None` |
 

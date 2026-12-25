@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#charged-cells)</p>
 
-半导体或绝缘体中的点缺陷可以从晶体俘获电子，也可以向晶体释放电子。例如金刚石中的空位既可以是电中性的，也可以多带一个电子，氮-空位中心也是如此。用 `DFT(charge=q)` 可以计算这样的电荷态：它的能量、弛豫后的结构和势垒。
+半导体或绝缘体中的点缺陷可以从晶体俘获电子，也可以向晶体释放电子。例如金刚石中的空位既可以是电中性的，也可以多带一个电子，氮-空位色心也是如此。用 `DFT(charge=q)` 可以计算这样的电荷态：它的能量、弛豫后的结构和势垒。
 
 ## 设置电荷 { #the-charge }
 
@@ -32,7 +32,7 @@ result = dft.compute(vacancy)
 result.energy  # -10288.408 eV
 np.linalg.norm(result.forces, axis=1).max()  # 2.82 eV/Å，在四个近邻上
 dft.last["charge"], dft.last["electrons"]  # -1.0, 253.0
-dft.last["magnetization"]  # 3.0 玻尔磁子：V⁻ 的四重态
+dft.last["magnetization"]  # 3.0 Bohr 磁子：V⁻ 的四重态
 m = electronic_structure(vacancy, dft).magnetization()  # μB/Å³
 render(
     vacancy,
@@ -90,7 +90,7 @@ render(
 
 计算势垒，或者弛豫某个特定的自旋态时，自始至终都要处在同一个自旋态。为此应固定磁矩，设置 `DFT(..., total_magnetization=3)`（[固定总磁矩](fixed-moment.md)）。这样计算就不会变到磁矩不同的态，由此引起的突变和不收敛也就不会发生。磁矩相同但占据轨道不同的态仍然可能交叉。
 
-用 `restart=True` 做 NEB 计算时，给每个 image 单独的计算器。如果一个计算器轮流计算各个 image，原子离上一次的位置太远，每次都会从自由原子开始。
+用 `restart=True` 做 NEB 计算时，给每个像点单独的计算器。如果一个计算器轮流计算各个像点，原子离上一次的位置太远，每次都会从自由原子开始。
 
 ## 不能使用的功能 { #what-is-refused }
 

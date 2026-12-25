@@ -61,7 +61,7 @@ dos = structure.dos(energies=np.linspace(-8.0, 6.0, 1401), bands=16)
 
 ![铁的电子结构](images/electronic-iron.png)
 
-*铁磁性铁的能带，磁矩为每原子 2.26 玻尔磁子，自旋向上用实线，自旋向下用虚线。在 Γ 点，两种自旋的 d 带相距 2 到 3 eV。态密度图中，自旋向上画在右侧，自旋向下画在左侧。*
+*铁磁性铁的能带，磁矩为每原子 2.26 Bohr 磁子，自旋向上用实线，自旋向下用虚线。在 Γ 点，两种自旋的 d 带相距 2 到 3 eV。态密度图中，自旋向上画在右侧，自旋向下画在左侧。*
 
 考虑自旋轨道耦合或使用非共线磁矩时，调用方法也一样。这时能带是旋量：不再是每种自旋一组能带，而是总共一组，每条能带容纳一个电子。因此 `energies` 的 S = 1，能带数是不考虑自旋时的两倍。
 
@@ -114,7 +114,7 @@ with plot.style():
 | `magnetization(direction=None)` | `VolumetricField` | 有自旋时的磁化密度，单位 μB/Å³：自旋向上减自旋向下；非共线自旋时为沿 `direction` 的分量（[详见](fields.md)） |
 | `electrostatic_potential()` | `VolumetricField` | 电子的静电势能，单位 eV（[详见](fields.md)） |
 | `kinetic_energy_density()` | `VolumetricField` | 能带的动能密度 ½ Σ f \|∇ψ\|²，单位 eV/Å³（[详见](fields.md)） |
-| `elf()` | `VolumetricField` | 电子局域函数，取值 0 到 1（[详见](fields.md)） |
+| `elf()` | `VolumetricField` | 电子局域化函数，取值 0 到 1（[详见](fields.md)） |
 | `projected_dos(mesh=None, *, energies=None, sigma=None, bands=None)` | `ProjectedDOS` | 分配到各原子赝轨道的态密度（[详见](projections.md)） |
 | `populations()` | `OrbitalPopulations` | 各原子每个赝轨道上的电子数，有自旋时还有磁矩（[详见](projections.md)） |
 | `cohp(cutoff, mesh=None, *, energies=None, sigma=None, bands=None)` | `CrystalOrbitalPopulations` | 距离小于 `cutoff` Å 的原子对的 COHP 和 COOP 及其积分（[详见](bonding.md)） |
@@ -153,7 +153,7 @@ with plot.style():
 
 其他方法的错误列在各自的页面：[`cohp`](bonding.md#errors)、[`hyperfine`](hyperfine.md#errors)、[`zero_field_splitting`](zero-field-splitting.md#errors)、[`dielectric_function`](dielectric-function.md#errors)、[`electron_phonon`](electron-phonon.md#errors) 和 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors)。多个进程共同计算时，所有进程都会抛出错误。
 
-计算器的某些设置不能用于全部方法，不能用时相应的方法会抛出 `InvalidParameter`。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：
+某些设置只能用于一部分方法，用在其他方法上时会抛出 `InvalidParameter`。每个方法的页面都列出了这些设置。下面两类计算的限制尤其多：
 
 - **[约束磁矩](constraints.md)。** 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 `energies`、`band_structure`、`dos` 和其他需要能带的方法都不能用。网格上的标量场、`bader`、`hyperfine` 和 `work_function` 仍然可用。
 - **[HSE06](functionals.md#hse06-bands)。** `mesh_error`、`magnetic_anisotropy`、`dielectric`、`dielectric_function`、`phonons` 和 `electron_phonon` 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。

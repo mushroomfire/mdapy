@@ -68,8 +68,8 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `functional` | str | 赝势所用的泛函，与 Quantum ESPRESSO 相同 | | `"pbe"`、`"pbe_pw"`、`"pbesol"`、`"pbesol_pw"`、`"lda_pw"`、`"lda_pw_mod"`、`"r2scan"`（[r2SCAN meta-GGA](functionals.md#the-r2scan-meta-gga)）、`"hse"`（[HSE06 杂化泛函](functionals.md#the-hse06-hybrid)）；设置了 `electron_temperature` 时还可以用 `"lda_gdsmfb"` 或 `"kdt16"`（[热电子的自由能泛函](functionals.md#free-energies-for-hot-electrons)） |
-| `magmoms` | 字典、(N,) float64 或 (N, 3) float64 | `None` | 玻尔磁子 | 初始磁矩，按元素给出，或每个原子一个。数值表示共线自旋，矢量表示非共线自旋（[非共线磁性](noncollinear.md#noncollinear-magnetism)）。最初几步磁化强度固定在这些磁矩上，等密度趋于稳定（[初始磁矩与磁态](magnetism.md#the-first-moments-and-the-magnetic-state)） |
-| `total_magnetization` | float64 | `None` | 玻尔磁子 | 把晶胞的总磁矩 M 固定为该值。N 个电子中，(N + M) / 2 个自旋向上，(N − M) / 2 个自旋向下，自旋共线，每种自旋有自己的费米能级。初始磁矩仍由 `magmoms` 设定。默认不固定总磁矩（[固定总磁矩](fixed-moment.md)） |
+| `magmoms` | 字典、(N,) float64 或 (N, 3) float64 | `None` | Bohr 磁子 | 初始磁矩，按元素给出，或每个原子一个。数值表示共线自旋，矢量表示非共线自旋（[非共线磁性](noncollinear.md#noncollinear-magnetism)）。最初几步磁化强度固定在这些磁矩上，等密度趋于稳定（[初始磁矩与磁态](magnetism.md#the-first-moments-and-the-magnetic-state)） |
+| `total_magnetization` | float64 | `None` | Bohr 磁子 | 把晶胞的总磁矩 M 固定为该值。N 个电子中，(N + M) / 2 个自旋向上，(N − M) / 2 个自旋向下，自旋共线，每种自旋有自己的费米能级。初始磁矩仍由 `magmoms` 设定。默认不固定总磁矩（[固定总磁矩](fixed-moment.md)） |
 | `excitation` | 从 (str, int32) 到 float64 的字典 | `None` | 电子 | 改变某些轨道的占据数，计算激发态。每个轨道用自旋和序号表示，序号从该自旋的最高占据能带数起，例如 `{("down", 0): -1, ("down", 1): 1}`。需要 `smearing="fixed"`、`total_magnetization` 和 `kpoints=(1, 1, 1)`（[缺陷的激发态](excited-states.md)） |
 | `spin_orbit` | bool | `False` | | 考虑自旋轨道耦合，需要全相对论赝势；这时能带是旋量（[自旋轨道耦合](noncollinear.md#spin-orbit-coupling)） |
 | `spin_spiral` | (3,) float64 | `None` | | 自旋螺旋的波矢 **q**，以倒格矢的分数表示。晶胞中的磁矩由 `magmoms` 以矢量形式给出，在位于 **R** 的晶胞中绕 z 轴转过 2π **q** · **R**（[自旋螺旋](spin-spirals.md)） |
@@ -95,9 +95,9 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `moment_radius` | float64 | `None` | Å | 考虑自旋时，在每个原子周围以此为半径的球内积分得到原子的磁矩。默认为最短原子间距（计入周期镜像）的一半。所有原子用同一个半径，所以球互不重叠。设置 `constrain_moments` 时，这是约束所用球的外半径 |
-| `constrain_moments` | bool 或 str | `False` | `True`、`"exact"`、`"penalty"` | 把每个原子在球内积分得到的磁矩 M 固定为 `magmoms` 给定的值 m。`True` 或 `"exact"` 的误差在 1e-4 玻尔磁子以内。`"penalty"` 只加上能量 `constraint_strength` (M − m)²，因此 M 达不到 m，与 Quantum ESPRESSO 的 `constrained_magnetization = "atomic"` 相同。非共线自旋或自旋轨道耦合时，固定的是整个矢量（[约束磁矩](constraints.md)） |
-| `constraint_strength` | float64 | 1.0 | eV/玻尔磁子² | 约束的强度 λ |
-| `relax_moments` | bool | `False` | | `magmoms` 为共线磁矩的自洽计算不收敛时，弛豫磁矩（[弛豫不收敛计算的磁矩](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge)） |
+| `constrain_moments` | bool 或 str | `False` | `True`、`"exact"`、`"penalty"` | 把每个原子在球内积分得到的磁矩 M 固定为 `magmoms` 给定的值 m。`True` 或 `"exact"` 的误差在 1e-4 Bohr 磁子以内。`"penalty"` 只加上能量 `constraint_strength` (M − m)²，因此 M 达不到 m，与 Quantum ESPRESSO 的 `constrained_magnetization = "atomic"` 相同。非共线自旋或自旋轨道耦合时，固定的是整个矢量（[约束磁矩](constraints.md)） |
+| `constraint_strength` | float64 | 1.0 | eV/Bohr 磁子² | 约束的强度 λ |
+| `relax_moments` | bool | `False` | | `magmoms` 为共线磁矩的自洽计算不收敛时，弛豫磁矩（[计算不收敛时弛豫磁矩](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge)） |
 | `rescue` | bool | `False` | | 自洽计算不收敛时，依次换用其他设置重新计算，直到有一个收敛。在默认设置下，最多需要 400 步而不是 100 步；如果共线磁矩没有被固定，最多 4500 步（[补救不收敛的计算](scf.md#rescuing-a-field)） |
 | `hirshfeld` | bool | `False` | | 同时计算每个原子的 Hirshfeld 电荷，考虑自旋时还计算磁矩，非共线时磁矩为矢量。结果写入 `hirshfeld_charge` 和 `hirshfeld_moment` 两列（[原子的电荷与磁矩](charges.md#charges-and-moments-of-the-atoms)） |
 | `bader` | bool | `False` | | 同时计算每个原子的 Bader 电荷和体积，考虑自旋时还计算磁矩，非共线时磁矩为矢量。结果写入 `bader_charge`、`bader_volume` 和 `bader_moment` 三列（[原子的电荷与磁矩](charges.md#charges-and-moments-of-the-atoms)） |
@@ -107,9 +107,9 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `gpu` | int32 | `None` | | 使用第几块 GPU，按本进程能看到的 GPU 编号；默认用第一块 |
-| `precision` | str | `"double"` | `"double"`、`"mixed"`、`"auto"` | `"mixed"` 用单精度计算前面的步，适合双精度较慢的 GPU。`"auto"` 根据你的 GPU 选择（[精度与计算核心](gpus.md#precision-and-kernels)） |
-| `kernels` | str | `"mdapy"` | `"mdapy"`、`"vendor"` | 使用 MDAPY 自己的计算核心，还是 GPU 厂商的库。两者的结果在舍入误差内一致（[精度与计算核心](gpus.md#precision-and-kernels)） |
+| `gpu` | int32 | `None` | | 要用的 GPU 的编号，在本进程能看到的 GPU 中计数；默认用第一块 |
+| `precision` | str | `"double"` | `"double"`、`"mixed"`、`"auto"` | `"mixed"` 用单精度计算前面的步，适合双精度较慢的 GPU。`"auto"` 根据你的 GPU 选择（[精度与计算内核](gpus.md#precision-and-kernels)） |
+| `kernels` | str | `"mdapy"` | `"mdapy"`、`"vendor"` | 使用 MDAPY 自己的计算内核，还是 GPU 厂商的库。两者的结果在舍入误差内一致（[精度与计算内核](gpus.md#precision-and-kernels)） |
 | `bands_on_host` | bool | `False` | | 把所有 k 点的能带放在主机内存中，只在求解时才复制到 GPU。k 点很多、显存放不下能带时使用。结果相同，只是复制需要一些时间。不能与 `"hse"` 或能带组同时使用（[把能带放在主机内存中](gpus.md#bands-on-the-host)） |
 | `comm` | mpi4py 通信器 | `None` | | 共同计算每个构型的进程，每个进程用一块 GPU（[使用多块 GPU](gpus.md#many-gpus)）。它们分担 k 点和自旋；进程数更多时，还分担能带的平面波。每个进程都用同一个体系调用 `compute`，并得到完整的结果。没有设置 `gpu` 时，每个进程按自己在本机上的序号选用 GPU |
 | `log` | 路径或输出流 | `None` | | 把每次自洽计算的各步以及计算参数写到这里（[日志与每次计算的参数](logs.md#the-log-and-the-parameters-of-each-computation)） |
@@ -147,7 +147,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `kpoints` | (3,) int32 | | k 点网格 |
 | `grid` | (3,) int32 | | 密度网格沿 a、b、c 的点数 |
 | `gpu_memory` | float64 的字典 | MiB | [显存](gpus.md#memory-of-the-gpu)的峰值：`in_use`、`reserved` 和 `device` |
-| `provenance` | dict | | 两个标签要能相互比较必须相同的设置，见下文 |
+| `provenance` | dict | | 两个标签必须在哪些设置上相同，才能相互比较，见下文 |
 | `calculation` | int32 | | 这次计算的编号，从该计算器的第一次计算数起 |
 | `parameters` | dict | | 使用的全部参数（[日志与每次计算的参数](logs.md#the-log-and-the-parameters-of-each-computation)） |
 | `single_steps` | int32 | | `precision="mixed"` 时，单精度的步数 |
@@ -156,10 +156,10 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `hybrid_steps` | int32 | | `functional="hse"` 时，构建精确交换的次数（[HSE06 杂化泛函](functionals.md#the-hse06-hybrid)） |
 | `exchange_energy` | float64 | eV | `functional="hse"` 时，能量中精确交换的部分 |
 | **考虑自旋时** | | | |
-| `magnetization`、`absolute_magnetization` | float64；非共线时 `magnetization` 为 (3,) float64 | 玻尔磁子 | 磁化强度及其绝对值在整个晶胞中的积分 |
-| `magnetic_moments` | (N,) float64；非共线时 (N, 3) float64 | 玻尔磁子 | 每个原子的磁矩：磁化密度（自旋向上减自旋向下）在半径为 `moment_radius` 的球内的积分 |
+| `magnetization`、`absolute_magnetization` | float64；非共线时 `magnetization` 为 (3,) float64 | Bohr 磁子 | 磁化强度及其绝对值在整个晶胞中的积分 |
+| `magnetic_moments` | (N,) float64；非共线时 (N, 3) float64 | Bohr 磁子 | 每个原子的磁矩：磁化密度（自旋向上减自旋向下）在半径为 `moment_radius` 的球内的积分 |
 | `moment_radius` | float64 | Å | 实际使用的半径 |
-| `sphere_moments` | (N,) float64；非共线时 (N, 3) float64 | 玻尔磁子 | 半径为 `moment_radius` 的球内的磁矩。设置 `constrain_moments` 或 `hessian` 时，`magnetic_moments` 使用另外的球，两者因此不同 |
+| `sphere_moments` | (N,) float64；非共线时 (N, 3) float64 | Bohr 磁子 | 半径为 `moment_radius` 的球内的磁矩。设置 `constrain_moments` 或 `hessian` 时，`magnetic_moments` 使用另外的球，两者因此不同 |
 | `held_steps` | int32 | | 开始时有多少步把磁化强度固定为 `magmoms` |
 | `moments_lost` | bool | | 初始磁矩是否已经消失（[初始磁矩与磁态](magnetism.md#the-first-moments-and-the-magnetic-state)） |
 | **设置 `electron_temperature` 时** | | | （[热电子](hot-electrons.md#electrons-above-the-bands)） |
@@ -167,24 +167,24 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | **设置 `spin_spiral` 时** | | | （[自旋螺旋](spin-spirals.md)） |
 | `spin_spiral` | (3,) float64 | | 波矢 |
 | **设置 `total_magnetization` 时** | | | （[固定总磁矩](fixed-moment.md)） |
-| `total_magnetization` | float64 | 玻尔磁子 | 固定的总磁矩 |
+| `total_magnetization` | float64 | Bohr 磁子 | 固定的总磁矩 |
 | `fermi_levels` | (2,) float64 | eV | 自旋向上和向下的费米能级；某种自旋没有电子时为 NaN |
 | **设置 `excitation` 时** | | | （[激发态](excited-states.md#how-an-orbital-is-followed)） |
 | `excitation` | dict 的列表 | | 每个轨道的 `spin`、`orbital`、`change`、`occupation`、`band`、`energy`（eV）和 `overlap` |
 | `ground_energy`、`excitation_energy` | float64 | eV | 相同原子坐标下基态的能量，以及激发态比基态高多少；只有也计算了基态时才有 |
 | **设置 `constrain_moments` 时** | | | （[约束磁矩](constraints.md)） |
-| `magnetic_moments` | | 玻尔磁子 | 约束所用球内的磁矩 |
+| `magnetic_moments` | | Bohr 磁子 | 约束所用球内的磁矩 |
 | `constraint_radii` | (N,) float64 | Å | 球的外半径 |
 | `constraint_energy` | float64 | eV | 约束的能量 |
-| `constraint_fields` | (N,) float64；非共线时 (N, 3) float64 | eV/玻尔磁子 | 固定磁矩所需的场 |
+| `constraint_fields` | (N,) float64；非共线时 (N, 3) float64 | eV/Bohr 磁子 | 固定磁矩所需的场 |
 | `constraint_steps` | int32 | | 达到给定磁矩用了几次自洽计算；`"penalty"` 时为 1 |
 | **设置 `relax_moments` 并做了弛豫时** | | | |
-| `moment_relaxation` | dict | | 弛豫过程的记录。对每次固定磁矩的计算，记录最大的约束场（eV/玻尔磁子）、约束强度（eV/玻尔磁子²）和步数；最后记录放开磁矩的那次计算的步数 |
+| `moment_relaxation` | dict | | 弛豫过程的记录。对每次固定磁矩的计算，记录最大的约束场（eV/Bohr 磁子）、约束强度（eV/Bohr 磁子²）和步数；最后记录放开磁矩的那次计算的步数 |
 | **设置 `rescue` 并经过补救时** | | | （[补救不收敛的计算](scf.md#what-the-label-tells)） |
 | `rescue` | dict | | 成功的补救办法、每次尝试的步数、补救办法改了什么，以及磁矩的变化 |
 | **设置 `hirshfeld` 或 `bader` 时** | | | |
 | `hirshfeld_charges`、`bader_charges` | (N,) float64 | 元电荷 | 每个原子的电荷 |
-| `hirshfeld_moments`、`bader_moments` | (N,) float64；非共线时 (N, 3) float64 | 玻尔磁子 | 考虑自旋时，每个原子的磁矩 |
+| `hirshfeld_moments`、`bader_moments` | (N,) float64；非共线时 (N, 3) float64 | Bohr 磁子 | 考虑自旋时，每个原子的磁矩 |
 | `bader_volumes` | (N,) float64 | Å³ | 每个原子的体积 |
 | **设置 `dipole_correction` 时** | | | |
 | `dipole` | float64 | e·Å | 晶胞沿真空方向的偶极矩，离子电荷取正 |
@@ -194,7 +194,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 
 体系沿 a、b、c 都必须是周期性的，并带有 `element` 列。返回的能量是包含展宽的自由能，相当于 VASP 的 TOTEN。
 
-训练集的标签只有用同样的方式计算，才能相互比较。`provenance` 列出了它们应当相同的内容：每个赝势的 SHA-256、截断能、网格、展宽方法和宽度、泛函、U、自旋、密度网格和能带数。其中也有 `kernels`，但它对结果的影响只有舍入误差（[精度与计算核心](gpus.md#precision-and-kernels)）。
+训练集的标签只有用同样的方式计算，才能相互比较。`provenance` 列出了它们应当相同的内容：每个赝势的 SHA-256、截断能、网格、展宽方法和宽度、泛函、U、自旋、密度网格和能带数。其中也有 `kernels`，但它对结果的影响只有舍入误差（[精度与计算内核](gpus.md#precision-and-kernels)）。
 
 磁矩由网格上的平滑密度得到。超软和 PAW 赝势的密度包含缀加电荷，但不包含 PAW 的单中心修正。磁矩的数值与球的半径有关。这些球没有填满晶胞，所以各原子磁矩之和不等于 `magnetization`，后者统计整个晶胞。只有 `moment_radius` 相同时，才能比较不同标签的磁矩。
 
@@ -213,11 +213,11 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | 列 | 类型 | 单位 | 何时有 |
 |---|---|---|---|
 | `forces` | (3,) float64 | eV/Å | 总是 |
-| `magmoms` | float64；非共线时 (3,) float64 | 玻尔磁子 | 考虑自旋时：`last` 的 `magnetic_moments` |
-| `mforces` | float64；非共线时 (3,) float64 | eV/玻尔磁子 | 作用在每个磁矩上的力：设置 `constrain_moments` 时有，设置 `hessian` 时为零（[磁矩的标签](constraints.md#labels-of-the-moments)） |
-| `sphere_moment` | float64；非共线时 (3,) float64 | 玻尔磁子 | 考虑自旋时：`last` 的 `sphere_moments`。没有设置 `constrain_moments` 或 `hessian` 时与 `magmoms` 相同 |
-| `hirshfeld_charge`、`hirshfeld_moment` | float64；旋量的磁矩为 (3,) float64 | 元电荷、玻尔磁子 | 设置 `hirshfeld` 时；磁矩只在考虑自旋时有 |
-| `bader_charge`、`bader_volume`、`bader_moment` | float64；旋量的磁矩为 (3,) float64 | 元电荷、Å³、玻尔磁子 | 设置 `bader` 时；磁矩只在考虑自旋时有 |
+| `magmoms` | float64；非共线时 (3,) float64 | Bohr 磁子 | 考虑自旋时：`last` 的 `magnetic_moments` |
+| `mforces` | float64；非共线时 (3,) float64 | eV/Bohr 磁子 | 作用在每个磁矩上的力：设置 `constrain_moments` 时有，设置 `hessian` 时为零（[磁矩的标签](constraints.md#labels-of-the-moments)） |
+| `sphere_moment` | float64；非共线时 (3,) float64 | Bohr 磁子 | 考虑自旋时：`last` 的 `sphere_moments`。没有设置 `constrain_moments` 或 `hessian` 时与 `magmoms` 相同 |
+| `hirshfeld_charge`、`hirshfeld_moment` | float64；旋量的磁矩为 (3,) float64 | 元电荷、Bohr 磁子 | 设置 `hirshfeld` 时；磁矩只在考虑自旋时有 |
+| `bader_charge`、`bader_volume`、`bader_moment` | float64；旋量的磁矩为 (3,) float64 | 元电荷、Å³、Bohr 磁子 | 设置 `bader` 时；磁矩只在考虑自旋时有 |
 
 | `info` 的项 | 单位 | 何时有 |
 |---|---|---|
@@ -227,12 +227,12 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | `charge` | 元电荷 | 总是：晶胞的电荷，电中性时为 0 |
 | `fermi` | eV | 总是 |
 | `fermi_levels` | eV | 设置 `total_magnetization` 时 |
-| `magnetization`、`absolute_magnetization` | 玻尔磁子 | 考虑自旋时 |
+| `magnetization`、`absolute_magnetization` | Bohr 磁子 | 考虑自旋时 |
 | `constraint_energy` | eV | 设置 `constrain_moments` 时 |
 | `hubbard_energy` | eV | 设置 `hubbard` 时 |
 | `exchange_energy` | eV | `functional="hse"` 时 |
 | `dipole` | e·Å | 设置 `dipole_correction` 时 |
-| `hessian`、`hessian_projected`、`moment_response` | eV/Å²、—、玻尔磁子/Å | 设置 `hessian` 时；最后一项只在考虑自旋时有（[Hessian 标签](hessian-labels.md#results)） |
+| `hessian`、`hessian_projected`、`moment_response` | eV/Å²、—、Bohr 磁子/Å | 设置 `hessian` 时；最后一项只在考虑自旋时有（[Hessian 标签](hessian-labels.md#results)） |
 | `rescue` | | 设置 `rescue=True` 时：计算自行收敛则为 `"none"`，否则为所用的补救办法，即 `"mixing"`、`"preconditioner"` 或 `"moments"`（[标签记录了什么](scf.md#what-the-label-tells)） |
 | `dft` | | 总是：[计算的全部参数](logs.md#what-each-label-keeps)、收敛情况，以及磁矩的定义 |
 
@@ -269,7 +269,7 @@ DFT 的全部文档曾经都在这一页。如果你是从旧链接来到这里�
 - [约束磁矩](constraints.md){#moments-held-by-a-constraint}
 - [固定总磁矩](fixed-moment.md){#a-fixed-total-moment}
 - [缺陷的激发态](excited-states.md){#excited-states-of-defects}
-- [弛豫不收敛计算的磁矩](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge){#relaxing-the-moments-of-a-field-that-does-not-converge}
+- [计算不收敛时弛豫磁矩](constraints.md#relaxing-the-moments-of-a-field-that-does-not-converge){#relaxing-the-moments-of-a-field-that-does-not-converge}
 - [非共线磁性](noncollinear.md#noncollinear-magnetism){#noncollinear-magnetism}
 - [自旋轨道耦合](noncollinear.md#spin-orbit-coupling){#spin-orbit-coupling}
 - [原子的电荷与磁矩](charges.md){#charges-and-moments-of-the-atoms}

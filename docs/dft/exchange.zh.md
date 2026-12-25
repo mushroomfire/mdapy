@@ -4,7 +4,7 @@
 
 `exchange` 计算铁磁体的交换相互作用 J，可以用作[自旋-晶格模型](../simulation/spin-lattice.md)或磁性蒙特卡洛（MC）模拟的输入。它还返回自旋波的刚度，以及用平均场和无规相近似两种方法得到的居里温度。
 
-为得到 J，`exchange` 把磁矩转成平面[自旋螺旋](spin-spirals.md)，在经过 Γ 点的波矢网格上计算它们的能量。如果一个经典 Heisenberg 模型具有相同的能量，它的相互作用就是 J。由对称性等价的一组近邻称为一个近邻组（star），每组有一个 J。每个自旋螺旋需要对原胞做一次自洽计算：
+为得到 J，`exchange` 把磁矩转成平面[自旋螺旋](spin-spirals.md)，在经过 Γ 点的波矢网格上计算它们的能量。如果一个经典 Heisenberg 模型具有相同的能量，它的相互作用就是 J。对称性等价的一组近邻称为一个近邻星（star），每个近邻星有一个 J。每个自旋螺旋需要对原胞做一次自洽计算：
 
 <!-- skip-test -->
 ```python
@@ -23,7 +23,7 @@ dft = DFT(1200.0, kpoints=(16, 16, 16), smearing="gaussian", sigma=0.1,
           tolerance=1e-8, magmoms={"Fe": 2.2}, pseudopotentials="pseudo-dojo")  # fmt: skip
 result = exchange(iron, dft, mesh=8, log="exchange.log")
 
-print(result.shells.head(4))  # 前四个近邻组的 J，meV
+print(result.shells.head(4))  # 前四个近邻星的 J，meV
 print(result.stiffness[0, 0], "meV Å²")
 print(result.curie_mean_field, result.curie_rpa, "K")
 
@@ -85,17 +85,17 @@ with plot.style():
 
 | 名称 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `spirals` | polars.DataFrame | | 每个计算过的自旋螺旋一行：`q1`、`q2`、`q3`（分数），`qx`、`qy`、`qz`（1/Å），`energy`（相对于铁磁体，meV/磁性原子），`moment`（玻尔磁子，磁性原子球内磁矩的大小），`weight`（它的等价波矢占网格的比例，不在网格上时为 0）和 `iterations` |
-| `shells` | polars.DataFrame | | 每个近邻组一行，由近到远：`n1`、`n2`、`n3`（int32，组内一个矢量的晶格坐标），`x`、`y`、`z`（Å），`distance`（Å），`count`（int32），`J`（meV），`pair_energy`（2 J，meV）和 `inside`（bool，见[下文](#the-range-of-j)） |
+| `spirals` | polars.DataFrame | | 每个计算过的自旋螺旋一行：`q1`、`q2`、`q3`（分数），`qx`、`qy`、`qz`（1/Å），`energy`（相对于铁磁体，meV/磁性原子），`moment`（Bohr 磁子，磁性原子球内磁矩的大小），`weight`（它的等价波矢占网格的比例，不在网格上时为 0）和 `iterations` |
+| `shells` | polars.DataFrame | | 每个近邻星一行，由近到远：`n1`、`n2`、`n3`（int32，星内一个矢量的晶格坐标），`x`、`y`、`z`（Å），`distance`（Å），`count`（int32），`J`（meV），`pair_energy`（2 J，meV）和 `inside`（bool，见[下文](#the-range-of-j)） |
 | `stiffness` | (3, 3) float64 或 None | meV Å² | 自旋波刚度 D：小 **q** 的自旋波能量为 **q** · D **q** |
 | `stiffness_error` | float64 或 None | meV Å² | 取下面两者中较大的：改变拟合范围或阶数时，D 沿某一方向的最大变化；张量与某一方向的 D 之间的最大差别 |
 | `curie_mean_field` | float64 | K | 平均场近似的居里温度 |
 | `curie_rpa` | float64 或 None | K | 无规相近似的居里温度。如果网格上某个自旋螺旋的能量，或者网格点之间插值得到的能量，不高于铁磁体，则为 None 并发出警告 |
-| `moment` | float64 | 玻尔磁子 | 铁磁体中平均每个磁性原子的磁化强度 |
+| `moment` | float64 | Bohr 磁子 | 铁磁体中平均每个磁性原子的磁化强度 |
 | `moment_change` | float64 | | 网格的各个自旋螺旋中，磁性原子磁矩的最大变化，以它在铁磁体中的磁矩为 1 |
 | `mesh` | (3,) int32 | | 自旋螺旋的网格 |
 | `cell` | (3, 3) float64 | Å | 晶胞矢量，每行一个 |
-| `vectors` | (V, 3) int32 | | 所有近邻组的全部格矢，以晶格坐标表示 |
+| `vectors` | (V, 3) int32 | | 所有近邻星的全部格矢，以晶格坐标表示 |
 | `couplings` | (V,) float64 | meV | `vectors` 中每个格矢的 J |
 
 有两个方法可以计算任意波矢处的结果，波矢以倒格矢的分数表示：
@@ -105,15 +105,15 @@ with plot.style():
 
 ### J 的作用范围 { #the-range-of-j }
 
-J 由网格上的能量经傅里叶求和得到。沿某个矢量有 N 个波矢的网格，只能分辨 N 个晶胞的超胞以内的相互作用。更远的相互作用会折叠到超胞以内：一个近邻组的 J，是它在各个超胞中的镜像的 J 之和。如果一个近邻组正好落在超胞 Wigner–Seitz 原胞的边界上，J 就平均分给它的各个镜像，`inside` 为 False。
+J 由网格上的能量经傅里叶求和得到。沿某个矢量有 N 个波矢的网格，只能分辨 N 个晶胞的超胞以内的相互作用。更远的相互作用会折叠到超胞以内：一个近邻星的 J，是它在各个超胞中的镜像的 J 之和。如果一个近邻星正好落在超胞 Wigner–Seitz 原胞的边界上，J 就平均分给它的各个镜像，`inside` 为 False。
 
-金属的 J 随距离衰减很慢，而且会变号，所以较远近邻组的 J 与网格有关。在使用第三组或更远的 J 之前，应比较两种网格，例如 6 和 8。
+金属的 J 随距离衰减很慢，而且会变号，所以较远近邻星的 J 与网格有关。在使用第三个或更远的近邻星的 J 之前，应比较两种网格，例如 6 和 8。
 
 折叠时，原子与它自身在各超胞中的镜像之间的 J 会丢失，除此之外，所有 J 之和保持不变。剩下的这个和等于网格上能量的平均值，由它得到平均场的居里温度。所以这个温度随网格变化很小：铁在 4 × 4 × 4 网格上为 1588 K，在 8 × 8 × 8 网格上为 1583 K。刚度由专门的自旋螺旋得到，不是由 J R² 求和得到，因为金属的这个求和不收敛。
 
 ### 磁矩大小的变化 { #moments-that-change-size }
 
-自旋螺旋中磁矩的大小没有固定，会发生变化。以 PBE 计算的铁为例，球内的磁矩在铁磁体中为 2.3 玻尔磁子，在 N 点降到 1.8，在 H 点降到 1.3。`exchange` 得到的 J 描述的是磁矩大小可以弛豫的平面自旋螺旋的能量。[Rosengaard 和 Johansson (1997)](../reference/references.md#rosengaard1997) 的 J 也由 DFT 计算的自旋螺旋得到。如果让铁磁体的磁矩只转动很小的角度，得到的是另一种 J，[Pajda 等 (2001)](../reference/references.md#pajda2001) 的格林函数方法计算的就是那一种，与 `exchange` 的 J 不同。`moment_change` 表示变化有多大，超过 10% 时 `exchange` 会发出警告。
+自旋螺旋中磁矩的大小没有固定，会发生变化。以 PBE 计算的铁为例，球内的磁矩在铁磁体中为 2.3 Bohr 磁子，在 N 点降到 1.8，在 H 点降到 1.3。`exchange` 得到的 J 描述的是磁矩大小可以弛豫的平面自旋螺旋的能量。[Rosengaard 和 Johansson (1997)](../reference/references.md#rosengaard1997) 的 J 也由 DFT 计算的自旋螺旋得到。如果让铁磁体的磁矩只转动很小的角度，得到的是另一种 J，[Pajda 等 (2001)](../reference/references.md#pajda2001) 的格林函数方法计算的就是那一种，与 `exchange` 的 J 不同。`moment_change` 表示变化有多大，超过 10% 时 `exchange` 会发出警告。
 
 ## 单个自旋螺旋的能量 { #energies-of-single-spirals }
 
@@ -123,7 +123,7 @@ J 由网格上的能量经傅里叶求和得到。沿某个矢量有 N 个波矢
 
 - `waves`，以及以 1/Å 为单位的 `cartesian`；
 - `energies`，单位 meV/磁性原子；
-- `moments`，每个自旋螺旋中每个原子磁矩的大小；`ferromagnet`，铁磁体中磁矩的大小。单位都是玻尔磁子；
+- `moments`，每个自旋螺旋中每个原子磁矩的大小；`ferromagnet`，铁磁体中磁矩的大小。单位都是 Bohr 磁子；
 - `magnetization`，铁磁体中平均每个磁性原子的磁化强度；
 - `magnetic`，每个原子一个 bool，表示这个原子是否设置了磁矩；
 - `iterations`。
@@ -168,7 +168,7 @@ J(\mathbf R) = -\frac{1}{N_q} \sum_{\mathbf q} \Delta E(\mathbf q) \cos(\mathbf 
 \quad \mathbf R \neq 0 .
 $$
 
-自旋波的能量为 $\hbar\omega(\mathbf q) = 4\,\Delta E(\mathbf q) / m$，其中 $m$ 是以玻尔磁子为单位的磁矩（[Halilov 等 (1998)](../reference/references.md#halilov1998)）。**q** 很小时，$\hbar\omega = \mathbf q \cdot D\, \mathbf q$。为得到某个方向的 D，用 $D q^2 + b q^4 + c q^6$ 拟合沿这个方向的六个自旋螺旋的自旋波能量。居里温度是经典自旋的结果：
+自旋波的能量为 $\hbar\omega(\mathbf q) = 4\,\Delta E(\mathbf q) / m$，其中 $m$ 是以 Bohr 磁子为单位的磁矩（[Halilov 等 (1998)](../reference/references.md#halilov1998)）。**q** 很小时，$\hbar\omega = \mathbf q \cdot D\, \mathbf q$。为得到某个方向的 D，用 $D q^2 + b q^4 + c q^6$ 拟合沿这个方向的六个自旋螺旋的自旋波能量。居里温度是经典自旋的结果：
 
 $$
 k_B T_C^{\mathrm{MFA}} = \frac{2}{3} \bigl\langle \Delta E(\mathbf q) \bigr\rangle, \qquad

@@ -12,7 +12,7 @@
 | `magnetization()` | 自旋向上减自旋向下；非共线自旋时为沿某个方向的分量 |
 | `electrostatic_potential()` | 电子的静电势能 |
 | `kinetic_energy_density()` | 能带的动能密度 |
-| `elf()` | 电子局域函数 |
+| `elf()` | 电子局域化函数 |
 
 [`electronic_structure(system, dft)`](electronic-structure.md) 做一次自洽计算，返回 `ElectronicStructure`，下文称为 `structure`。下面的例子画出硅的电子密度和铁的磁化密度：
 
@@ -62,7 +62,7 @@ render(
 
 **动能密度。** `kinetic_energy_density` 是能带的 ½ Σ f |∇ψ|²，两种自旋之和。它的积分等于能带的动能。
 
-**电子局域函数。** `elf` 显示电子在哪里成对。它是 [Becke 和 Edgecombe (1990)](../reference/references.md#becke1990) 提出的函数，采用 [Savin 等 (1992)](../reference/references.md#savin1992) 的形式，[定义见下文](#definition)：
+**电子局域化函数。** `elf` 显示电子在哪里成对。它是 [Becke 和 Edgecombe (1990)](../reference/references.md#becke1990) 提出的函数，采用 [Savin 等 (1992)](../reference/references.md#savin1992) 的形式，[定义见下文](#definition)：
 
 - 电子成对的地方接近 1，例如化学键、孤对电子和电子壳层；
 - 电子像在均匀电子气中那样自由的地方为 ½，铝等简单金属的原子之间也大约是这个值；
@@ -77,9 +77,9 @@ surface = elf.isosurface(0.85)
 render(silicon, "images/electronic-elf.png", radius=0.45, mesh=surface, mesh_color=blue)
 ```
 
-![硅的电子局域函数](images/electronic-elf.png){ width="49%" }
+![硅的电子局域化函数](images/electronic-elf.png){ width="49%" }
 
-*硅的电子局域函数为 0.85 的等值面，每个键的中央有一对电子。每个原子周围还有一层壳，这是因为赝波函数在那里是平滑的，而且不包含芯电子。*
+*硅的电子局域化函数为 0.85 的等值面，每个键的中央有一对电子。每个原子周围还有一层壳，这是因为赝波函数在那里是平滑的，而且不包含芯电子。*
 
 ## 使用标量场 { #working-with-a-field }
 
@@ -140,7 +140,7 @@ render(
 ```python
 system, fields = read_volumetric("CHGCAR")
 fields["density"].integral()  # 价电子数
-fields["magnetization"].integral()  # 晶胞的磁矩，单位 玻尔磁子
+fields["magnetization"].integral()  # 晶胞的磁矩，单位为 Bohr 磁子
 
 _, fields = read_volumetric("LOCPOT")
 z, mean = fields["potential"].planar_average("z")  # eV
@@ -188,7 +188,7 @@ Cube 文件没有说明自己存的是什么，所以 MDAPY 做三个假设：
 
 ## 定义 { #definition }
 
-设密度为 $n = \sum_s n_s$，能带的动能密度为 $\tau = \frac12\sum_{b} f_b |\nabla\psi_b|^2$，则电子局域函数为
+设密度为 $n = \sum_s n_s$，能带的动能密度为 $\tau = \frac12\sum_{b} f_b |\nabla\psi_b|^2$，则电子局域化函数为
 
 $$
 \mathrm{ELF} = \frac{1}{1 + \chi^2}, \qquad

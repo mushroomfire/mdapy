@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#a-fixed-total-moment)</p>
 
-设置 `total_magnetization` 后，晶胞的磁矩固定为给定的 M，单位为玻尔磁子，MDAPY 计算这个磁矩下的能量、力和维里。它主要有两种用途：
+设置 `total_magnetization` 后，晶胞的磁矩固定为给定的 M，单位为 Bohr 磁子，MDAPY 计算这个磁矩下的能量、力和维里。它主要有两种用途：
 
 - **磁性金属。** 不固定磁矩的计算只能得到特定的磁矩，用这个参数可以计算其他磁矩下的能量，即固定自旋磁矩曲线 E(M)。描述纵向涨落的模型用这条曲线拟合 Landau 系数。
 - **半导体中的点缺陷。** 固定自旋态 S<sub>z</sub>，使一批标签中的每个构型都在同一个态下计算。
@@ -30,11 +30,11 @@ print(dft.last["fermi_levels"])  # 自旋向上和向下的费米能级，eV
 
 dF/dM = (μ↑ − μ↓) / 2，
 
-单位为 eV/玻尔磁子。两个能级之差的一半就是固定这个磁矩所需的场 B，它在能量中对应的项是 −B M。[约束磁矩](constraints.md)返回的场 `constraint_fields` 符号相反，因为它是能量的导数取负号。沿 E(M) 曲线来看：
+单位为 eV/Bohr 磁子。两个能级之差的一半就是固定这个磁矩所需的场 B，它在能量中对应的项是 −B M。[约束磁矩](constraints.md)返回的场 `constraint_fields` 符号相反，因为它是能量的导数取负号。沿 E(M) 曲线来看：
 
-- 磁矩小于自由计算的值时，能量随磁矩增大而降低，μ↑ 低于 μ↓。
-- 磁矩等于自由计算的值时，两个能级相等。
-- 磁矩大于自由计算的值时，μ↑ 高于 μ↓。
+- 磁矩小于不固定磁矩时的值时，能量随磁矩增大而降低，μ↑ 低于 μ↓。
+- 磁矩等于不固定磁矩时的值时，两个能级相等。
+- 磁矩大于不固定磁矩时的值时，μ↑ 高于 μ↓。
 
 如果某种自旋的能隙远大于展宽，例如绝缘体中的缺陷或分子，能隙内任何位置的能级都对应同样的电子数。这时 `last` 中的能级只是其中一个，而且能量对磁矩的导数在这个磁矩处会跳变。
 
@@ -71,7 +71,7 @@ energies, splitting = [], []
 dft = DFT(800.0, kpoints=(14, 14, 14), smearing="marzari-vanderbilt", sigma=0.1,
           restart=True)  # fmt: skip
 for value in moments:
-    dft.total_magnetization = float(value)  # 每次自洽计算都从上一次开始
+    dft.total_magnetization = float(value)  # 每次自洽计算都从上一次的结果开始
     energies.append(dft.compute(iron).energy)
     up, down = dft.last["fermi_levels"]
     splitting.append(up - down)
@@ -98,13 +98,13 @@ with plot.style():
 
 ## 点缺陷的自旋态 { #spin-states-of-point-defects }
 
-半导体中缺陷的电荷态决定了它可能的自旋：金刚石中电中性的替位氮为 S = ½，带负电的氮-空位中心为 S = 1。不固定磁矩的计算会得到其中一个态，但弛豫、跳跃路径或一批标签中的各个构型，得到的不一定是同一个态。设置 `total_magnetization` = 2 S<sub>z</sub> 后，每个构型都在同一个态下计算，还可以在同一结构下比较不同的态：
+半导体中缺陷的电荷态决定了它可能的自旋：金刚石中电中性的替位氮为 S = ½，带负电的氮-空位色心为 S = 1。不固定磁矩的计算会得到其中一个态，但弛豫、跳跃路径或一批标签中的各个构型，得到的不一定是同一个态。设置 `total_magnetization` = 2 S<sub>z</sub> 后，每个构型都在同一个态下计算，还可以在同一结构下比较不同的态：
 
 <!-- skip-test -->
 ```python
 from mdapy.calculators import DFT
 
-# cell: 含一个氮-空位中心、多一个电子的金刚石 System
+# cell: 含一个氮-空位色心、多一个电子的金刚石 System
 states = {}
 for name, moment in (("triplet", 2.0), ("singlet", 0.0)):
     dft = DFT(600.0, kpoints=(1, 1, 1), smearing="fixed", total_magnetization=moment)

@@ -136,7 +136,7 @@ $$
 
 其中 $V$ 是体积，$E_\text{cut}$ 是截断能 `encut`。这一项就是基组不完备引起的 Pulay 应力（[Francis 和 Payne (1990)](../reference/references.md#francis1990)），截断能收敛时消失。能量随截断能升高而降低，所以未修正的压强偏低，用它弛豫得到的晶胞偏小。
 
-设置 `basis_correction=True` 可以修正这一项。每次计算维里时，MDAPY 会从已得到的密度出发再做两次自洽计算，把平面波和密度的截断能一次同时提高、一次同时降低 $e^{0.025}$ 倍，两次都使用较高截断能所需的网格。由两次能量之差得到这个导数后，MDAPY 把 $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ 加到维里的对角元上。这两次额外计算的步数比第一次少，但总时间仍是原来的两倍半到三倍。
+设置 `basis_correction=True` 可以修正这一项。每次计算维里时，MDAPY 会从已得到的密度出发再做两次自洽计算，平面波和密度的截断能一次同时乘以、一次同时除以 $e^{0.025}$，两次都使用较高截断能所需的网格。由两次能量之差得到这个导数后，MDAPY 把 $-\frac{2}{3}\,\partial E/\partial \ln E_\text{cut}$ 加到维里的对角元上。这两次额外计算的步数比第一次少，但总时间仍是原来的两倍半到三倍。
 
 这个导数受结构的影响很小。计算一批标签时，只需估算一次，然后以数值形式传入，单位 eV/原子，这样不增加任何开销：
 
@@ -144,12 +144,12 @@ $$
 ```python
 from mdapy.calculators import DFT
 
-# cell：晶体的 System，沿 a、b、c 都是周期性的性
+# cell：晶体的 System，沿 a、b、c 都是周期性的
 
 dft = DFT(250.0, basis_correction=True)
 dft.compute(cell, ("energy", "forces", "virial"))
 derivative = dft.last["basis_derivative"]  # eV 每原子
-labels = DFT(250.0, basis_correction=derivative)  # 同样的修正，不再做额外的场
+labels = DFT(250.0, basis_correction=derivative)  # 同样的修正，不再做额外的自洽计算
 ```
 
 `last["basis_correction"]` 是加上去的 (3, 3) 维里，单位 eV。
@@ -197,7 +197,7 @@ error.correction  # -0.009524 eV/atom
 
 ### 定义 { #definition }
 
-`mesh_error` 的修正是 $F(m D) - F(D)$，即每原子能带自由能
+`mesh_error` 的修正是 $F(m D) - F(D)$，即每个原子的能带自由能
 
 $$
 F(X) = \frac{2}{S} \sum_{s,\,\mathbf k \in X} w_{\mathbf k} \sum_n f_{n s}(\mathbf k)\,

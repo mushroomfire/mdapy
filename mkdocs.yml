@@ -215,7 +215,7 @@ plugins:
             Cutoffs, k-points and their errors: 截断能、k 点及其误差
             When the field does not converge: 自洽迭代不收敛怎么办
             Logs, labels and restarts: 日志、标签与续算
-            GPUs, memory and precision: GPU、内存与精度
+            GPUs, memory and precision: GPU、显存与精度
             Magnetism: 磁性
             Magnetic states and first moments: 磁态与初始磁矩
             Constrained moments: 约束磁矩
@@ -239,7 +239,7 @@ plugins:
             Optical spectra: 光学谱
             Electron-phonon coupling: 电声耦合
             Surfaces and defects: 表面与缺陷
-            Slabs, dipoles and work functions: 平板、偶极与功函数
+            Slabs, dipoles and work functions: 平板模型、偶极与功函数
             Charged cells: 带电晶胞
             Excited states of defects: 缺陷的激发态
             Zero-field splitting: 零场分裂

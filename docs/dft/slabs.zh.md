@@ -1,4 +1,4 @@
-# 平板、偶极与功函数
+# 平板模型、偶极与功函数
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 

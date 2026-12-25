@@ -38,7 +38,7 @@ with plot.style():
 
 ![FePt 的磁各向异性](images/magnetic-anisotropy-fept.png)
 
-*PBE 下 L1<sub>0</sub> FePt 的磁化方向从 c 转向 a 时的带自由能（相对沿 c 的值），波矢网格 20 × 20 × 15，灰色曲线是过最后一个点的 K sin²θ。c 是易轴。*
+*PBE 下 L1<sub>0</sub> FePt 的磁化方向从 c 转向 a 时的能带自由能（相对沿 c 的值），波矢网格 20 × 20 × 15，灰色曲线是过最后一个点的 K sin²θ。c 是易轴。*
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
@@ -58,7 +58,7 @@ with plot.style():
 | 名称 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `directions` | (D, 3) float64 | | 各方向，单位矢量 |
-| `energies` | (D,) float64 | 每晶胞 eV | 各方向的带自由能减第一个方向的带自由能 |
+| `energies` | (D,) float64 | 每晶胞 eV | 各方向的能带自由能减第一个方向的能带自由能 |
 | `band_energies` | (D,) float64 | 每晶胞 eV | 各方向上占据数乘能带能量之和，即 Quantum ESPRESSO 的 `eband` |
 | `fermi` | (D,) float64 | eV | 各方向的费米能级 |
 | `kpoints` | (D,) int32 | | 各方向求解的波矢数 |

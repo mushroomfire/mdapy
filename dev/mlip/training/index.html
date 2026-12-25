@@ -2368,19 +2368,23 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 </table>
 <h2 id="starting-from-another-model">Starting from another model<a class="headerlink" href="#starting-from-another-model" title="Permanent link">&para;</a></h2>
 <p><code>start</code> trains a model further on new frames, for a fine-tuning. It takes the <code>training.npz</code> of
-another training, or a model of mirap, such as a released one, that mirap has converted:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>mirap-m-omat.pt<span class="w"> </span>--training<span class="w"> </span>mirap-m-omat.npz
-</code></pre></div>
-<p>This needs a mirap newer than 1.1.0; until it is released, install mirap from
-<a href="https://github.com/mushroomfire/mirap">its repository</a>.</p>
+another training, or a released model of mirap in this form, from
+<a href="https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1">version 1.1 of MIRAP_models</a>:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </code></pre></div>
 <p>The size, the cutoffs and the other settings of the model come from <code>start</code>; one given that
 differs is an error. The parameters and the scaling of the features are kept, and the optimizer
 and the learning rate begin anew, the rate from 3e-4 unless <code>lr</code> is given. <code>mirap.txt</code> alone
 cannot be started from: its tables do not hold the parameters.</p>
+<p>A model that you trained with mirap itself is converted by mirap 1.2.0 or newer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
+</code></pre></div>
+<p>Two kinds of models cannot be started from yet: MIRAP-X, and models in which the repulsion of ZBL takes
+over at short distances (<code>zbl_takeover</code>), such as the released ones of MPtrj and SPICE. Train them
+further with mirap.</p>
 <ul>
 <li><strong>Energies.</strong> The reference energy of each element is fitted to the frames before the first
   step, since labels of other DFT settings differ mostly by an energy for each element. The log

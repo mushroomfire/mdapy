@@ -2353,15 +2353,17 @@
 </tbody>
 </table>
 <h2 id="starting-from-another-model">从另一个模型开始<a class="headerlink" href="#starting-from-another-model" title="Permanent link">&para;</a></h2>
-<p><code>start</code> 让一个模型在新的构型上继续训练，用于微调。它接受另一次训练的 <code>training.npz</code>，或由 mirap 转换过的 mirap 模型（例如已发布的模型）：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>mirap-m-omat.pt<span class="w"> </span>--training<span class="w"> </span>mirap-m-omat.npz
-</code></pre></div>
-<p>这需要比 1.1.0 更新的 mirap；在新版本发布之前，请从<a href="https://github.com/mushroomfire/mirap">它的仓库</a>安装 mirap。</p>
+<p><code>start</code> 让一个模型在新的构型上继续训练，用于微调。它接受另一次训练的 <code>training.npz</code>，或 mirap 已发布的模型（转换成同一格式），可从 <a href="https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1">MIRAP_models 的 1.1 版</a>下载：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </code></pre></div>
 <p>模型的档位、截断半径和其他设置都取自 <code>start</code>；给出与之不同的值会报错。参数和特征的缩放保持不变，优化器和学习率则重新开始；不给出 <code>lr</code> 时，学习率从 3e-4 开始。单凭 <code>mirap.txt</code> 不能开始训练：它的表中没有这些参数。</p>
+<p>你自己用 mirap 训练的模型，用 mirap 1.2.0 或更新的版本转换：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
+</code></pre></div>
+<p>有两类模型目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（<code>zbl_takeover</code>），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。</p>
 <ul>
 <li><strong>能量。</strong> 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。</li>
 <li><strong>元素。</strong> <code>mirap.txt</code> 只包含训练构型中的元素，因此 <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。<code>elements</code> 可以保留更多元素，并给出警告。<code>training.npz</code> 含有 <code>start</code> 的全部元素，供以后的训练使用。</li>
@@ -2395,7 +2397,7 @@
 <p class="admonition-title">请引用</p>
 <p>MIRAP：<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>。</p>
 </div>
-<!-- translated from e87a9a279075 -->
+<!-- translated from a25df64334c2 -->
 
 
 

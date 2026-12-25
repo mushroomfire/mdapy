@@ -47,7 +47,7 @@ write_png("images/dislocations.png", np.hstack([along_screw, along_edge]))
 
 ![位错](images/dislocations.png)
 
-*左：沿位错线看到的铁中螺位错：芯（白色）周围是 bcc 原子（琥珀色）；切割面终止处的盒子表面也不是 bcc。右：沿位错线看到的铜中弛豫后的刃位错，不含 fcc 原子：两个 Shockley 分位错（白色）围着一条层错带（红色），位于上下两个自由表面之间。*
+*左：沿位错线看到的铁中螺位错：芯（白色）周围是 bcc 原子（琥珀色）；切割面终止处的盒子面上的原子也不是 bcc。右：沿位错线看到的铜中弛豫后的刃位错，不含 fcc 原子：两个 Shockley 分位错（白色）围着一条层错带（红色），位于上下两个自由表面之间。*
 
 ## 各向异性弹性、圆柱和四极子 { #anisotropic-elasticity-cylinders-and-quadrupoles }
 
@@ -78,8 +78,8 @@ anisotropic = insert_dislocation(
     orientation=[(1, 1, -2), (-1, 1, 0), (1, 1, 1)],
 )
 
-# 铜中分解为相距 20 Å 的 Shockley 分位错的刃位错，位于
-# 半径 50 Å、外层 6 Å 固定的圆柱中
+# 铜的刃位错，分解为相距 20 Å 的两个 Shockley 分位错，
+# 位于半径 50 Å、最外 6 Å 固定的圆柱中
 edge = dislocation_cylinder(
     "fcc edge", a_cu, c_cu, 50.0, elements="Cu", length=2, dissociation=20.0
 )
@@ -166,7 +166,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 ## 结果 { #results }
 
-`insert_dislocation` 返回盒子不变、发生了位移的同一批原子。在垂直于位错线的周期盒子中，这些位移与周期性不相容：切割面延伸到盒子的一个面，晶体在那里不再连续。
+`insert_dislocation` 返回盒子不变、发生了位移的同一批原子。若盒子在垂直于位错线的方向上是周期的，这些位移与周期性不相容：切割面延伸到盒子的一个面，晶体在那里不再连续。
 
 `dislocation_cylinder` 返回沿 z 方向的圆柱，位错线位于 x 和 y 的中间，盒子只沿 z 周期，带有 `movable` 列 (N, 3)，固定外壳的原子为 False，`minimize` 使它们保持不动。`dislocation_quadrupole` 返回一个完全周期的晶体，在 x、y 各四分之一处有一个位错，在沿两个方向各偏移半个盒子处有一个反号位错，因此每个位错周围有四个异号位错；其盒子按偶极子的塑性应变倾斜，有刃型分量时还要移去两滑移面之间的一片原子，见下面的定义。
 
@@ -174,7 +174,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 ## 错误 { #errors }
 
-`insert_dislocation` 在下列情况下抛出 `InvalidParameter`：位错线与法向取同一轴；Burgers 矢量不在切割面内或分量数不是三个；Poisson 比超出 (−1, 0.5)；弹性常数的形状不是 (3,) 或 (6, 6)，或不对称正定；取向不是三个正交方向；轴未知；或有原子位于位错线上。`edge_dislocation` 在晶胞非正交、非周期，或 `repeat` 过小时抛出。`Dislocation` 在结构不是立方、取向不是正交右手系，以及 Burgers 矢量为零或不在滑移面内时抛出；`dislocation_cylinder` 和 `dislocation_quadrupole` 在名称未知、半径不为正、`fixed` 或 `dissociation` 为负、`length` 不是正整数、`repeat` 沿 x 或 y 小于 2、在四极子中放分位错，以及对分位错、对非 fcc 和金刚石的位错、对不在 {111} 面上或不由两个 Shockley 分位错组成的位错给出分解时抛出。
+`insert_dislocation` 在下列情况下抛出 `InvalidParameter`：位错线与法向取同一轴；Burgers 矢量不在切割面内或分量数不是三个；Poisson 比超出 (−1, 0.5)；弹性常数的形状不是 (3,) 或 (6, 6)，或不是对称正定的；取向不是三个正交方向；轴未知；或有原子位于位错线上。`edge_dislocation` 在晶胞非正交、非周期，或 `repeat` 过小时抛出。`Dislocation` 在结构不是立方、取向不是正交右手系，以及 Burgers 矢量为零或不在滑移面内时抛出；`dislocation_cylinder` 和 `dislocation_quadrupole` 在名称未知、半径不为正、`fixed` 或 `dissociation` 为负、`length` 不是正整数、`repeat` 沿 x 或 y 小于 2、在四极子中放分位错，以及对分位错、对非 fcc 和金刚石的位错、对不在 {111} 面上或不由两个 Shockley 分位错组成的位错给出分解时抛出。
 
 ## 定义 { #definition }
 
@@ -190,7 +190,7 @@ u_1 = -\frac{b_e}{2\pi}\left[\arctan\frac{x_2}{x_1} + \frac{x_1 x_2}{2(1-\nu)(x_
 u_2 = \frac{b_e}{2\pi}\left[\frac{1-2\nu}{4(1-\nu)} \ln(x_1^2 + x_2^2) + \frac{x_1^2 - x_2^2}{4(1-\nu)(x_1^2+x_2^2)}\right],
 $$
 
-其中 $u_1$、$u_2$、$u_3$ 是沿 $x_1$、$x_2$、$x_3$ 的位移，$\nu$ 为 Poisson 比：在完美晶体中绕位错线逆时针走一圈，沿回路累加各原子的位移得到 $\mathbf b$。螺型部分的切割面是半平面 $x_1 < 0$；刃型部分的切割面是半平面 $x_1 > 0$，在那里平面以下的原子先沿 $x_1$ 移动 $|b_e|/2$，平面以上的原子在位移之后回移 $|b_e|/2$，做法同 atomsk 的 `-dislocation ... edge`。
+其中 $u_1$、$u_2$、$u_3$ 是沿 $x_1$、$x_2$、$x_3$ 的位移，$\nu$ 为 Poisson 比：绕位错线逆时针沿原子走一个回路，把各步按完美晶体中的对应矢量相加，得到 $\mathbf b$。螺型部分的切割面是半平面 $x_1 < 0$；刃型部分的切割面是半平面 $x_1 > 0$，在那里平面以下的原子先沿 $x_1$ 移动 $|b_e|/2$，平面以上的原子在位移之后回移 $|b_e|/2$，做法同 atomsk 的 `-dislocation ... edge`。
 
 在各向异性弹性中，以 $C_{ijkl}$ 表示位错坐标轴 $x_1$、$x_2$、$x_3$ 下的弹性常数，位移为 Stroh 的解：
 
@@ -199,11 +199,11 @@ $$
 \mathbf a_\alpha \ln(x_1 + p_\alpha x_2)\, \mathbf l_\alpha \cdot \mathbf b ,
 $$
 
-其中 $\mathbf u$ 是位移，$\operatorname{Im}$ 为虚部，$\alpha = 1, 2, 3$ 编号 $\det[Q + p(R + R^\mathsf T) + p^2 T] = 0$ 的虚部为正的根 $p_\alpha$，$3 \times 3$ 矩阵为 $Q_{ik} = C_{i1k1}$、$R_{ik} = C_{i1k2}$、$T_{ik} = C_{i2k2}$，$(\mathbf a_\alpha, \mathbf l_\alpha)$ 是 Stroh 六阶本征问题的本征矢量，即每个根的位移部分和面力部分，归一化为 $2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1$。对各个分量，切割面都是半平面 $x_1 < 0$；自下而上穿过它时，位移减少 $\mathbf b$。当位错线沿 z、切割面法向为 y 时，这些就是 atomsk 带弹性张量时对 $-\mathbf b$ 给出的位移。当这些根彼此接近到 $10^{-4}$ 以内时，就实际效果而言晶体关于位错线是各向同性的，改用上面的各向同性位移，Poisson 比取 Voigt 平均值。
+其中 $\mathbf u$ 是位移，$\operatorname{Im}$ 为虚部，$\alpha = 1, 2, 3$ 编号 $\det[Q + p(R + R^\mathsf T) + p^2 T] = 0$ 的虚部为正的根 $p_\alpha$，$3 \times 3$ 矩阵为 $Q_{ik} = C_{i1k1}$、$R_{ik} = C_{i1k2}$、$T_{ik} = C_{i2k2}$，$(\mathbf a_\alpha, \mathbf l_\alpha)$ 是 Stroh 六阶本征问题的本征矢量，即每个根的位移部分和面力部分，归一化为 $2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1$。螺型和刃型各部分的切割面都是半平面 $x_1 < 0$；自下而上穿过它时，位移减少 $\mathbf b$。当位错线沿 z、切割面法向为 y 时，这些就是 atomsk 带弹性张量时对 $-\mathbf b$ 给出的位移。当这些根彼此接近到 $10^{-4}$ 以内时，就实际效果而言晶体关于位错线是各向同性的，改用上面的各向同性位移，Poisson 比取 Voigt 平均值。
 
-在上述模型中，位错在其 {111} 滑移面上分解为 Shockley 分位错 $\mathbf b = \mathbf b_1 + \mathbf b_2$，$\mathbf b_2$ 在 +x 一侧；它们的切割使二者之间面以上的晶体移动 $-\mathbf b_2$，这必须是一个本征层错：即上方某个最近邻在该面上的投影。每条位错线位于两个原子面之间、沿 x 的原子行之间，位移按完美晶体中的位置取值。
+在上述模型中，位错在其 {111} 滑移面上分解为 Shockley 分位错 $\mathbf b = \mathbf b_1 + \mathbf b_2$，$\mathbf b_2$ 在 +x 一侧；它们的切割使二者之间面以上的晶体移动 $-\mathbf b_2$，该位移必须形成本征层错，即等于指向上方某个最近邻的矢量在该面上的投影。每条位错线位于两个原子面之间、沿 x 的原子行之间，位移按完美晶体中的位置取值。
 
-在四极子中，切割面从第一个位错沿其滑移面延伸到一半处，再穿过两滑移面之间的原子面，然后沿第二个位错的滑移面到达它。穿过原子面时，刃型分量 $b_x$ 会打开间隙或使原子拥挤；第二个位错取在第一个的上方或下方，使它使原子拥挤，并移去切割面旁宽度为 $|b_x|$ 的一片原子。偶极子及其两个方向上各 10 个周期以内的镜像的位移相加；该和只在相差一个线性项的意义上是周期的，这一项这样确定：位移从一个周期镜像到下一个改变 $\Delta_k$，盒子矢量 $\mathbf c_k$（$k = 1, 2$）变为 $\mathbf c_k + \Delta_k$：
+在四极子中，切割面从第一个位错沿其滑移面延伸到一半处，再穿过两滑移面之间的原子面，然后沿第二个位错的滑移面到达它。穿过原子面时，刃型分量 $b_x$ 会打开间隙或使原子拥挤；第二个位错取在第一个的上方或下方，使该刃型分量造成原子拥挤（而不是张开缝隙），并移去切割面旁宽度为 $|b_x|$ 的一片原子。偶极子及其两个方向上各 10 个周期以内的镜像的位移相加；该和只在相差一个线性项的意义上是周期的，这一项这样确定：位移从一个周期镜像到下一个改变 $\Delta_k$，盒子矢量 $\mathbf c_k$（$k = 1, 2$）变为 $\mathbf c_k + \Delta_k$：
 
 $$
 \Delta_k = -\frac{1}{L_x L_y} \sum_{\text{cuts}} \mathbf b_s

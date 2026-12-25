@@ -1,6 +1,6 @@
 # 点缺陷、层错与表面
 
-`add_vacancies`、`add_interstitials` 和 `substitute` 制造点缺陷；`slip` 移动某平面以上的原子，用于层错；`add_vacuum` 打开盒子，得到带两个表面的平板：即计算空位形成能、层错能和表面能所需的构型。
+`add_vacancies`、`add_interstitials` 和 `substitute` 制造点缺陷；`slip` 移动某平面以上的原子，用于层错；`add_vacuum` 撑大盒子加入真空，得到带两个表面的平板：即计算空位形成能、层错能和表面能所需的构型。
 
 ```python
 import numpy as np
@@ -90,7 +90,7 @@ write_png("images/defects.png", np.hstack(pictures))
 - `add_vacancies` 保持其余原子的顺序。
 - `substitute` 保留每个原子；没有元素的体系得到 `"X"`。
 - `add_interstitials` 把新原子放在其他原子之后；它们的其他列取自第一个原子，但 `id` 从最大值接着编号。
-- `slip` 移动原子；沿周期轴时盒子矢量随之移动，使盒子中只有一个滑移面，而不会在盒子重复处出现第二个。
+- `slip` 移动原子；若该轴是周期的，盒子矢量随原子一起移动，使盒子中只有一个滑移面，而不会在盒子重复处出现第二个。
 - `add_vacuum` 按整个盒子矢量平移原子，使得没有原子被该轴的边界切开，并保持周期性：轴为周期时，平板有两个面向厚度为 `thickness` 的真空的表面。
 
 ## 错误 { #errors }

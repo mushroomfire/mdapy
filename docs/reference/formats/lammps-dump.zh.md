@@ -60,14 +60,18 @@ last.info["timestep"]  # 200
 | `q` | `charge` | |
 | `mass` | `mass` | |
 | `x y z`，否则 `xs ys zs`，否则 `xu yu zu`，否则 `xsu ysu zsu` | `positions` | 分数（缩放）坐标转为笛卡尔坐标 |
-| `ix iy iz` | `image` | |
+| `ix iy iz` | `image`；若原子位置来自 `xu yu zu` 或 `xsu ysu zsu`，则仍为 `ix`、`iy`、`iz` 列 | |
 | `vx vy vz` | `velocities` | real：Å/fs 到 Å/ps，按十进制换算 |
 | `fx fy fz` | `forces` | real：kcal/mol/Å 到 eV/Å |
 | `name[1]` ... `name[k]` | `name`，数组列 | |
 
 矢量需要三个分量齐全。其他列，包括未用于原子位置的坐标组，保持其名称和值；名称以 `i_` 开头的读为 `int64`，其余读为 `float64`。行保持文件中的顺序。
 
-写出时，首先是 `id`（或 1 到 N）、`type`（来自 `type` 列，或按 [LAMMPS data](lammps-data.md#types-masses-and-elements) 的规则由元素得到）、如有的 `element` 和 `typelabel`，以及 `x y z`，接着是存在的 `mol`、`q`、`mass`、`ix iy iz`、`vx vy vz` 和 `fx fy fz`，然后是其余每个数值列（用自身名称），数组列写为 `name[1]` 到 `name[k]`。布尔值写为 0 和 1；除 LAMMPS 自身整数列以外的列读回时为 `float64`，因为 dump 不保存类型；[MDAPY 格式](mdapy.md)可保留类型。第一帧以 `ITEM: UNITS` 开头；当 `info` 有 `time` 时写出 `ITEM: TIME`。`info` 的其他值不写出。
+解折叠坐标（`xu yu zu`、`xsu ysu zsu`）已经包含了镜像，旁边的镜像标志不能再加一次，因此不生成 `image` 列。含 `x y z ix iy iz` 的 dump 无论原子在两帧之间移动多远都能跟踪；对于解折叠坐标，[均方位移](../../analysis/msd.md#parameters)等分析用 `unwrap=False` 做到这一点。
+
+写出时，首先是 `id`（或 1 到 N）、`type`（来自 `type` 列，或按 [LAMMPS data](lammps-data.md#types-masses-and-elements) 的规则由元素得到）、如有的 `element` 和 `typelabel`，以及 `x y z`，接着是存在的 `mol`、`q`、`mass`、`ix iy iz`、`vx vy vz` 和 `fx fy fz`，然后是其余每个数值列（用自身名称），数组列写为 `name[1]` 到 `name[k]`。布尔值写为 0 和 1；除 LAMMPS 自身整数列以外的列读回时为 `float64`，因为 dump 不保存类型；[MDAPY 格式](mdapy.md)可保留类型。第一帧以 `ITEM: UNITS` 开头；当 `info` 有 `time` 时写出 `ITEM: TIME`。`info` 的其他值不写出。若体系带有普通列 `ix`、`iy` 和 `iz`，其原子位置写为 `xu yu zu`，这样读回的结果不变；若同时有 `image` 列，则不写出这三列。
+
+`triclinic="restricted"` 会把其他取向的盒子转过来，同时转动原子位置、速度和力，MDAPY 认识的其他矢量（`magmoms`、`mforces`、`sphere_moment` 和 `displacement`）以及张量（`atomic_virials`、`born_charges` 和 `elastic_strain`）。其他可能含有方向的列，包括有 3、6 或 9 个值的列，按原样写出，并发出警告指明是哪些列。
 
 ## 另见 { #see-also }
 
@@ -77,4 +81,4 @@ last.info["timestep"]  # 200
   <https://docs.lammps.org/read_dump.html>
 - LAMMPS 中的三斜盒子：<https://docs.lammps.org/Howto_triclinic.html>
 
-<!-- translated from 03f80715e8c3 -->
+<!-- translated from fac64dc35c36 -->

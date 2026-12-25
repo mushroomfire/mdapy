@@ -81,7 +81,9 @@ collinear antiferromagnet of a cell twice as long.
 |**q**|. The cores of the pseudopotentials would then be cut off at different spheres,
 which shifts the energies of the spirals relative to each other. Set `ecutrho` for all
 spirals to the value that the largest **q** needs, as in the example. The default is (√(8
-E<sub>cut</sub>) + |**q**|)²/2 in hartree, with E<sub>cut</sub> in hartree and the length |**q**| in 1/bohr, including the factor 2π. This is a little above the 4 `encut` of a cell without a spiral.
+E<sub>cut</sub>) + |**q**|)²/2 in hartree, with E<sub>cut</sub> in hartree and the length
+|**q**| in 1/bohr, including the factor 2π. This is a little above the 4 `encut` of a cell
+without a spiral.
 
 **Use the same dense mesh of k-points.** The differences between spirals are
 millielectronvolts per atom, so they need meshes as dense as a magnetic anisotropy does.
@@ -122,8 +124,8 @@ strained together with the cell. `last` contains:
 | `magnetization` | (3,) float64 | Bohr magneton | (0, 0, M<sub>z</sub>) per cell, because the components in the plane cancel over the crystal |
 
 As without a spiral, the moment of an atom is the integral over its sphere. Before the
-integration, however, MDAPY turns the magnetization back by 2π **q** · (**r** − **τ**) about
-the atom at **τ**. In a supercell of the same spiral, this is not done. The moment in the
+integration, however, MDAPY turns the magnetization back by 2π **q** · (**r** − **τ**)
+about the atom at **τ**. In a supercell of the same spiral, this is not done. The moment in the
 plane is then smaller by a factor, the mean of cos(2π **q** · (**r** − **τ**)) over the
 sphere.
 

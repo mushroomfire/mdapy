@@ -135,30 +135,22 @@ $$
 !!! warning "Check the potential before you use it for an alloy"
     The parameters are fitted only to the pure metals, and the pair potentials between
     different elements come from the rule above, not from a fit to alloys. Formation
-    energies of
-    alloys can therefore be wrong, even in sign. For example, Al<sub>3</sub>Zr
+    energies of alloys can therefore be wrong, even in sign. For example, Al<sub>3</sub>Zr
     (L1<sub>2</sub>) has +0.09 eV per atom with this potential, but −0.47 eV with MIRAP
-    models
-    trained on density-functional theory.
+    models trained on density-functional theory.
 
 !!! warning "The cutoff lies on a shell of neighbors"
     The cutoff, $\sqrt{10}/2$ times the fcc lattice constant, is also the distance of the
-    fifth
-    neighbors in fcc. In a relaxed fcc crystal of one element these neighbors lie less than
-    $10^{-4}$ Å outside the cutoff, and a strain above about $10^{-5}$ brings some of them
-    inside. The stress then jumps, so results that come from small strains depend on the
-    size of
-    the strain.
+    fifth neighbors in fcc. In a relaxed fcc crystal of one element these neighbors lie less
+    than $10^{-4}$ Å outside the cutoff, and a strain above about $10^{-5}$ brings some of
+    them inside. The stress then jumps, so results that come from small strains depend on
+    the size of the strain.
 
     For example, [`elastic_constants`](../../properties/elastic-constants.md) finds for the
-    elastic
-    constant $C_{11}$ of relaxed copper 168.6 GPa with the default `strain=1e-3`, but 158.8
-    GPa
-    with 1e-4. With 1e-6 it is 169.7 GPa, because the fifth neighbors then stay outside.
-    LAMMPS
-    behaves in the same way with the same tables. Potentials that go smoothly to zero at
-    their
-    cutoff, such as [NEP](nep.md), do not have this problem.
+    elastic constant $C_{11}$ of relaxed copper 168.6 GPa with the default `strain=1e-3`,
+    but 158.8 GPa with 1e-4. With 1e-6 it is 169.7 GPa, because the fifth neighbors then
+    stay outside. LAMMPS behaves in the same way with the same tables. Potentials that go
+    smoothly to zero at their cutoff, such as [NEP](nep.md), do not have this problem.
 
 !!! quote "Please cite"
     [Zhou et al. (2004)](../../reference/references.md#zhou2004); with Cr, also [Lin et al.

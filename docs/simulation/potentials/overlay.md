@@ -73,7 +73,7 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 |---|---|---|
 | `calculators` | tuple of Calculator | the calculators, in their order |
 | `cutoff` | float64 | the largest of their cutoffs, in Å |
-| `elements` | tuple of str or `None` | the elements of all of them, in the order they first come; `None` when one takes any element |
+| `elements` | tuple of str or `None` | the elements that at least one of them has, in the order they first come; `None` when one takes any element |
 | `implemented` | frozenset of str | the properties every one of them computes |
 | `device` | str | the device of the calculators |
 
@@ -103,7 +103,8 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 `Overlay` raises `InvalidParameter` for fewer than two calculators, something that is
 not a calculator, calculators on different devices, and on the GPU a calculator
 without a potential there or elements in another order. `compute` raises it for a
-property one of them does not compute.
+property one of them does not compute, and for atoms of an element one of them does not
+have.
 
 ## See also
 

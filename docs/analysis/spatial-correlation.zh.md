@@ -82,13 +82,15 @@ with plot.style():
 
 它们是 OVITO 的表 `correlation-real-space`、`correlation-real-space-rdf`、`correlation-reciprocal-space`、`correlation-neighbor` 和 `correlation-neighbor-rdf`，以及它的属性 `mean1`、`mean2`、`variance1`、`variance2` 和 `covariance`，即均值、均方值和乘积均值。OVITO 的绘图提供三种归一化，每种都是如上的一行 NumPy：除以径向分布函数 `correlation / rdf`；按协方差 `(correlation - means.prod()) / (mean_product - means.prod())`；以及差值关联 `(mean_squares.sum() / 2) - correlation`。值为 NaN 的原子不计入网格，并使均值为 NaN。
 
+无论给出原子的哪个周期镜像，这些函数都相同。在 OVITO 中，盒外的原子可能计入与其盒内镜像不同的单元，因此比较两者之前请先把原子折回盒内（[`mdapy.transform.wrap`](../structures/build/transform.md)）。
+
 ## 错误 { #errors }
 
-网格间距或截断半径不为正、分箱数不是正整数时，`SpatialCorrelation` 抛出 `InvalidParameter`；性质不是每个原子一个数、体系没有原子，或网格间距大于盒子相对面之间最短距离的四分之一时，`compute` 抛出该异常。
+网格间距或截断半径不为正、分箱数不是正整数时，`SpatialCorrelation` 抛出 `InvalidParameter`；性质不是每个原子一个数、体系没有原子，或网格间距大于盒子相对面之间最短距离的一半时，`compute` 抛出该异常。
 
 ## 定义 { #definition }
 
-每个性质在沿盒子矢量的 $n_a \times n_b \times n_c$ 个网格单元中对原子求和，$n_a$ 为 $\mathbf a$ 的长度除以网格间距后向下取整；原子落在其分数坐标乘以 $n$ 后向零取整给出的单元中。记 $\hat P_1$、$\hat P_2$ 和 $\hat\rho$ 为两个性质网格及原子数网格的离散傅里叶变换，则
+每个性质在沿盒子矢量的 $n_a \times n_b \times n_c$ 个网格单元中对原子求和，$n_a$ 为 $\mathbf a$ 的长度除以网格间距后向下取整；原子落在其分数坐标乘以 $n$ 后向下取整给出的单元中。记 $\hat P_1$、$\hat P_2$ 和 $\hat\rho$ 为两个性质网格及原子数网格的离散傅里叶变换，则
 
 $$
 C(\mathbf q) = \frac{V}{N^2}\,\operatorname{Re}\,\hat P_1(\mathbf q)\,\hat P_2^*(\mathbf q),
@@ -103,4 +105,4 @@ $$
 - OVITO [Spatial correlation function](https://docs.ovito.org/reference/pipelines/modifiers/correlation_function.html)。
 - [径向分布函数](rdf.md)和[结构因子](structure-factor.md)。
 
-<!-- translated from a11367d96891 -->
+<!-- translated from 672031d7d9e1 -->

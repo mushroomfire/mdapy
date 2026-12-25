@@ -153,8 +153,11 @@ control acts in a step.
   bath draws its random forces in MDAPY as the `"langevin"` thermostat does,
   over half steps; in LAMMPS it is a `fix langevin`, whose random forces
   differ, so the runs agree in their averages.
-- Atoms held or moved by a control do not go together with a barostat or a
-  `Deform`: the box would carry the walls.
+- With a barostat, held atoms keep their places relative to the box and move with it,
+  those of `Hold` as those of a `movable` column. The pressure is that of all the atoms,
+  and the kinetic part of it that of the directions that move freely. In LAMMPS `Hold`
+  does not go together with a barostat, and `Move` in neither, as the box would carry the
+  wall. Neither goes together with a `Deform`.
 - In LAMMPS the controls are its fixes: `setforce` with `velocity set` for
   `Hold`, `move linear` for `Move`, `addforce` for `AddForce`, and the
   ensemble on the atoms that move freely, whose temperature counts the
@@ -172,7 +175,7 @@ control acts in a step.
 `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`,
 `Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin`, `SwapAtoms` or `Deposit`, a group of another number of atoms,
 an atom both held and moved, moved by two controls, moved and in a bath, or
-in two baths, two controls of one name, held or moved atoms with a barostat or a `Deform`,
+in two baths, two controls of one name, moved atoms with a barostat, in LAMMPS held ones too, held or moved atoms with a `Deform`,
 a bath with the thermostat of `"nvt"` or `"npt"`, on the GPU more than 31
 groups moved with a name, bathed or slowed by an `ElectronicStopping` with a `mask`, and, in LAMMPS, more than 24 controls or
 atoms held along some directions in a box not in the form of LAMMPS. The controls raise it for a mask that is not

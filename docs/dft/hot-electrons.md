@@ -260,7 +260,7 @@ differently: at 10 000 K it is 2.8 times too high in copper. The `coupling` of
 | `InvalidParameter` | a functional of the temperature without `electron_temperature`, or with PAW datasets, a dielectric response, phonons of perturbation theory or electron-phonon coupling |
 | `InvalidParameter` | the bands that the temperature needs are more than the plane waves of `encut` |
 | `CalculationFailed` | bands added six times still leave more than this in the highest |
-| `InvalidParameter` | `hot_electrons`: `dft` is not `DFT`, or has an `electron_temperature`; an unknown `method`; temperatures that are not positive, or below 1000 K with `"self-consistent"`; a `coupling_moment` that is not positive; a `coupling_moment` with `smearing="fixed"` or a density of states that is zero at the Fermi level |
+| `InvalidParameter` | `hot_electrons`: `dft` is not `DFT`, or has an `electron_temperature` or a `total_magnetization`, which gives each spin a Fermi level of its own; an unknown `method`; temperatures that are not positive, or below 1000 K with `"self-consistent"`; a `coupling_moment` that is not positive; a `coupling_moment` with `smearing="fixed"` or a density of states that is zero at the Fermi level |
 | `InvalidParameter` | `table`: an unknown name, a coupling that was not computed, fewer than two temperatures, values that are not positive |
 
 `DFT` warns above 5 eV, where `bands` given leave more in the highest band than it does itself,

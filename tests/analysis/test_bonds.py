@@ -11,6 +11,8 @@ from mdapy.analysis import (
     BondAngleDistribution,
     BondLengthDistribution,
     ClusterAnalysis,
+    CoordinationNumber,
+    RingStatistics,
     WarrenCowley,
 )
 from mdapy.errors import InvalidParameter, MissingProperty
@@ -500,3 +502,17 @@ def test_bond_lengths_errors():
     # without elements, no partial distributions
     plain = system.drop("element")
     assert BondLengthDistribution().compute(plain).partial == {}
+
+
+@pytest.mark.parametrize(
+    "analysis",
+    [
+        CoordinationNumber,
+        ClusterAnalysis,
+        BondAngleDistribution,
+        RingStatistics,
+    ],
+)
+def test_cutoffs_of_no_pair(analysis):
+    with pytest.raises(InvalidParameter, match="cutoffs is empty"):
+        analysis(cutoffs={})

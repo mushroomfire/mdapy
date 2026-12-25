@@ -71,14 +71,17 @@ def _grid(fractional, values, n, pbc, window):
     periodic; the atoms of a NaN value left out."""
     keep = ~np.isnan(values)
     fractional, values = fractional[keep], values[keep]
-    # the cell by truncation toward zero, then into the grid along the
-    # periodic directions; atoms outside it along the others are left out
-    cell = np.trunc(fractional * n).astype(np.int64)
+    # the cell, folded into the grid along the periodic directions; atoms
+    # outside it along the others are left out. The small number keeps an atom
+    # on the edge of a cell in it, whichever image of the atom is given
+    cell = np.floor(fractional * n + 1e-9).astype(np.int64)
     weight = np.ones(len(values))
     for e in range(3):
         if pbc[e]:
             cell[:, e] %= n[e]
-        elif window:
+            continue
+        cell[(cell[:, e] == n[e]) & (fractional[:, e] < 1.0), e] -= 1
+        if window:
             weight *= np.sqrt(2.0 / 3.0) * (
                 1.0 - np.cos(2.0 * np.pi * fractional[:, e])
             )
@@ -173,7 +176,8 @@ class SpatialCorrelation:
         ------
         InvalidParameter
             For a property that is not one number per atom, no atoms, or a
-            grid spacing larger than a quarter of the box.
+            grid spacing larger than half the shortest distance between
+            opposite faces of the box.
         """
         n_atoms = len(system)
         if n_atoms == 0:

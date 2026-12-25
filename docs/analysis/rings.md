@@ -81,8 +81,8 @@ of triangles about the center of each, and the ring of each triangle, for
 ## Errors
 
 `RingStatistics` raises `InvalidParameter` for sizes that are not integers
-with 3 ≤ `min_size` ≤ `max_size` ≤ 36, and for both `cutoff` and
-`cutoffs`; `compute` raises `MissingProperty` without a cutoff for a
+with 3 ≤ `min_size` ≤ `max_size` ≤ 36, for both `cutoff` and
+`cutoffs`, and for empty `cutoffs`; `compute` raises `MissingProperty` without a cutoff for a
 system with no bonds in its topology, and with `cutoffs` for a system
 without an element column.
 

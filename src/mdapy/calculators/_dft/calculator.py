@@ -2873,7 +2873,7 @@ class DFT(Calculator):
         DFT
             The copy, with nothing computed.
         """
-        self.__one_level("the properties of hot electrons take the electrons")
+        self._one_level("the properties of hot electrons take the electrons")
         other = self.__anew()
         other.restart = True
         other._reheat(temperature)
@@ -3039,9 +3039,19 @@ class DFT(Calculator):
                 "the electronic structure, phonons and the dielectric response of a spin spiral are not computed"
             )
 
-    def __one_level(self, what: str) -> None:
-        """InvalidParameter for what takes one Fermi level, with a fixed
-        total moment, which has one of each spin."""
+    def _one_level(self, what: str) -> None:
+        """The check of what takes one Fermi level for both spins.
+
+        Parameters
+        ----------
+        what : str
+            What takes it, the start of the message.
+
+        Raises
+        ------
+        InvalidParameter
+            With a fixed total moment, which has a Fermi level of each spin.
+        """
         if self.total_magnetization is not None:
             raise InvalidParameter(
                 f"{what} with one Fermi level, and total_magnetization holds one of "
@@ -3433,7 +3443,7 @@ class DFT(Calculator):
             If a band does not converge.
         """
         self.__no_spiral()
-        self.__one_level("the error of the mesh takes the band free energy")
+        self._one_level("the error of the mesh takes the band free energy")
         if self.excitation is not None:
             raise InvalidParameter("the error of the mesh takes no excitation")
         self.__check_bands(ground, "the error of the mesh")
@@ -4226,7 +4236,7 @@ class DFT(Calculator):
             If a band does not converge.
         """
         self.__no_spiral()
-        self.__one_level("the force theorem fills the bands of spinors")
+        self._one_level("the force theorem fills the bands of spinors")
         from mdapy.calculators._dft import scf
 
         if ground["spins"] != 2:

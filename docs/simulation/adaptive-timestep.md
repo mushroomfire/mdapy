@@ -105,6 +105,7 @@ given to `run` or `iterate` by `controls`.
 
 `AdaptiveTimestep` raises `InvalidParameter` for a `max_distance`, `min_timestep` or
 `max_timestep` that is not positive, a `min_timestep` not less than `max_timestep`, and
-an `every` that is not a positive integer. `run` and `iterate` raise it for two
-`AdaptiveTimestep` in one run, and one with a [`Deform`](deformation.md) or with
-atoms that `Move` moves.
+an `every` that is not a positive integer. `run` and `iterate` raise it for a
+`min_timestep` not less than the time step of the dynamics where no `max_timestep` is
+given, two `AdaptiveTimestep` in one run, and one with a [`Deform`](deformation.md) or
+with atoms that `Move` moves.

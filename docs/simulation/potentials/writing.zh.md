@@ -65,8 +65,8 @@ SoftSpheres().compute(system, ("energy", "forces", "virial")).stress  # GPa
 | `calculator` | `Calculator` | | | 要检查的计算器 |
 | `system` | `System` | | | 计算器能处理的几十个原子 |
 | `displacement` | float64 | 1e-4 | Å | 有限差分步长，也用作应变 |
-| `rtol`、`atol` | float64 | 1e-6 | | 比较的相对和绝对容差 |
+| `rtol`、`atol` | float64 | 1e-6 | | 力和维里与有限差分比较的相对和绝对容差；其他比较的容差是固定的 |
 | `num_atoms` | int32 | 3 | | 用有限差分检查力的原子数 |
 | `seed` | int32 | 0 | | 随机旋转、平移和原子选取的种子 |
 
-<!-- translated from 1939609ac5f3 -->
+<!-- translated from 057577670f76 -->

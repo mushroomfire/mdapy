@@ -106,7 +106,8 @@ keyword, the multi-state MEAM of `pair_style meam/ms` and the spline styles
 
 ## Errors
 
-`MEAM` raises `InvalidParameter` for files that cannot be read; entries
+`MEAM` raises `InvalidParameter` for files that cannot be read
+(for a missing one the error is a `FileNotFoundError` too); entries
 named twice, missing from the library, or two of one element without a
 mapping; an entry of an unknown lattice, a word for a number, t0 other than
 1, ρ0 not positive, or a coordination that is not that of its lattice; an

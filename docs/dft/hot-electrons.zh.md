@@ -164,9 +164,9 @@ $$
 | `InvalidParameter` | 依赖温度的泛函没有 `electron_temperature`，或用于 PAW 数据集、介电响应、微扰理论声子或电声耦合 |
 | `InvalidParameter` | 该温度所需的能带数超过 `encut` 的平面波数 |
 | `CalculationFailed` | 增加能带六次后最高能带的占据仍超过限值 |
-| `InvalidParameter` | `hot_electrons`：`dft` 不是 `DFT`，或带 `electron_temperature`；未知的 `method`；温度不为正，或 `"self-consistent"` 时低于 1000 K；`coupling_moment` 不为正；`coupling_moment` 配合 `smearing="fixed"`，或费米能级处态密度为零 |
+| `InvalidParameter` | `hot_electrons`：`dft` 不是 `DFT`，或带 `electron_temperature` 或 `total_magnetization`（后者使两种自旋各有自己的费米能级）；未知的 `method`；温度不为正，或 `"self-consistent"` 时低于 1000 K；`coupling_moment` 不为正；`coupling_moment` 配合 `smearing="fixed"`，或费米能级处态密度为零 |
 | `InvalidParameter` | `table`：未知名称、未计算的耦合系数、温度少于两个、数值不为正 |
 
 `DFT` 在以下情况给出警告：高于 5 eV、给定的 `bands` 使最高能带的占据超过它自己会取的限值、能带之上的电子没有计入，以及能带高于 `encut` 的一半；`hot_electrons` 对 k<sub>B</sub>T 低于 0.2 eV 时只有一个 k 点的自洽场给出警告，因为其能级太少，不能当作态密度。
 
-<!-- translated from a6c7842f98a2 -->
+<!-- translated from 39d6a21a6654 -->

@@ -25,7 +25,7 @@ from mdapy.calculators._eam import _Numbers
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
-from mdapy.errors import FileFormatError, InvalidParameter
+from mdapy.errors import FileFormatError, InvalidParameter, _unreadable
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -38,7 +38,7 @@ def _read_adp(path: str | os.PathLike) -> dict[str, Any]:
     try:
         reader = _Numbers(path)
     except OSError as error:
-        raise InvalidParameter(f"cannot read {os.fspath(path)!r}: {error}") from None
+        raise _unreadable(path, error) from None
     reader.line = 3  # three comment lines
     words = reader.next_line()
     try:

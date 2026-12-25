@@ -75,7 +75,7 @@ $$
 | `elements` | str 元组 | 势函数的元素 |
 | `cutoff` | float64 | 原子对的最大半径，单位 Å：a σ，给出 tol 时更小 |
 
-原子对 i–j 的 ε、σ、a、A、B、p、q 和 tol 取自条目 i j j；键角 j–i–k 的 λ 和 cos θ0 取自条目 i j k，其两条臂的 γ、σ 和 a 分别取自 i j j 和 i k k。大于零的 tol 使每对原子在能量降到 tol 以下处截止（与 LAMMPS 相同），tol 至多为 0.01。原子对的能量和维里由两个原子平分，键角的能量和维里由三个原子分担。对 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 热导率的热流，这种分配会给出错误结果，因此每个键角的能量整个归于其中心原子，每个原子的维里取其他原子能量对其位置的导数所给出的维里（[Fan et al. (2015)](../../reference/references.md#fan2015)）；两者之和相同。
+原子对 i–j 的 ε、σ、a、A、B、p、q 和 tol 取自条目 i j j；键角 j–i–k 的 λ 和 cos θ0 取自条目 i j k，其两条臂的 γ、σ 和 a 分别取自 i j j 和 i k k。大于零的 tol（至多取 0.01）使每对原子在因子 exp(σ/(r − aσ)) 降到 tol 以下处截止，正是这个因子使能量趋于零；γ < 1 时用键角的因子 exp(γσ/(r − aσ))。这与 LAMMPS 相同。原子对的能量和维里由两个原子平分，键角的能量和维里由三个原子分担。对 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 热导率的热流，这种分配会给出错误结果，因此每个键角的能量整个归于其中心原子，每个原子的维里取其他原子能量对其位置的导数所给出的维里（[Fan et al. (2015)](../../reference/references.md#fan2015)）；两者之和相同。
 
 **条目不一致时。** 键角 j–i–k 出现在条目 i j k 和 i k j 中，原子对 i–j 出现在 i j j 和 j i i 中。LAMMPS 按近邻顺序或原子编号取其中一个，因此当条目不同时其结果依赖于这些顺序，例如 LAMMPS 的 `CdTeZnSeHgS0.sw` 可相差 1e-8。MDAPY 取两者的平均值；当两者一致时，结果与 LAMMPS 相同。
 
@@ -83,9 +83,9 @@ LAMMPS 的 `threebody off` 关键字以及 `sw/mod` 和 `sw/angle/table` 形式�
 
 ## 错误 { #errors }
 
-在以下情况下 `StillingerWeber` 抛出 `InvalidParameter`：文件无法读取、单位不是 metal，或数值不是 14 个一组的条目；条目中应为数字处是单词、数值非有限，或除 cos θ0 外的参数为负；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。
+在以下情况下 `StillingerWeber` 抛出 `InvalidParameter`：文件无法读取（文件不存在时该异常同时也是 `FileNotFoundError`）、单位不是 metal，或数值不是 14 个一组的条目；条目中应为数字处是单词、数值非有限，或除 cos θ0 外的参数为负；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。
 
 !!! quote "请引用"
     [Stillinger and Weber (1985)](../../reference/references.md#stillinger1985)，以及参数来源的论文。
 
-<!-- translated from f97095eb1e3e -->
+<!-- translated from c166b95edb83 -->

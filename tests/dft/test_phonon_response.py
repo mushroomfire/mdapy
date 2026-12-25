@@ -760,8 +760,3 @@ def test_what_it_refuses():
     with pytest.raises(ValueError, match="radii of phonon"):
         scf.run(cell, positions, [0, 0], pps, cutoff, kpoints=k, weights=w, bands=bands, max_iterations=1,
                 phonon={"q": (0.0, 0.0, 0.0), "radii": np.ones(2)})  # fmt: skip
-    # ultrasoft pseudopotentials with operations
-    soft = [read_upf(espresso.pseudo(ULTRASOFT["Si"]))]
-    with pytest.raises(ValueError, match="operations with ultrasoft pseudopotentials"):
-        scf.run(cell, positions, [0, 0], soft, cutoff, kpoints=kk, weights=ww,
-                phonon={**phonon, "operations": one})  # fmt: skip

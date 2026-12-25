@@ -21,7 +21,7 @@ last.info["converged"]  # 电子自洽循环是否达到 EDIFF
 | `POTCAR:` 行（每行写两次）和 `ions per type` | `element`；允许某类型没有离子 |
 | `direct lattice vectors`，取每步原子位置之前的最后一个 | `box.matrix`；各方向周期性 |
 | `POSITION ... TOTAL-FORCE (eV/Angst)` | `positions` (Å) 和 `forces` (eV/Å) |
-| `FORCE on cell =-STRESS` 的 `Total`（eV），当 VASP 计算应力时（ISIF ≥ 1） | `info["virial"]`，(3, 3) |
+| `FORCE on cell =-STRESS` 的 `Total`（eV），当 VASP 计算整个应力时（ISIF ≥ 2）；ISIF = 1 时只有应力的迹是对的，因此舍去并发出警告 | `info["virial"]`，(3, 3) |
 | `free  energy   TOTEN` | `info["energy"]` (eV)，自由能，力是它的斜率 |
 | 该步中的 `aborting loop because EDIFF is reached` | `info["converged"]` |
 
@@ -40,4 +40,4 @@ last.info["converged"]  # 电子自洽循环是否达到 EDIFF
 - [由 VASP 得到训练集](../../mlip/vasp.md)
 - [VASP](../../structures/interop/vasp.md) 和 [VASP 计算器](../../simulation/potentials/vasp.md)
 
-<!-- translated from a180844661e3 -->
+<!-- translated from a4b30da9a1bf -->

@@ -21,7 +21,7 @@ relaxed = minimize(system, vasp, max_force=0.01).system
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `incar` | 映射 | `None` | | INCAR 标签；NSW、IBRION 和 ISIF 按带应力的单点计算设置，不可给出 |
-| `kpoints` | (3,) int32 | `None` | | 以 Gamma 为中心的 k 点网格；不给出时 VASP 取 INCAR 中的 `KSPACING` |
+| `kpoints` | (3,) int32 | `None` | | 以 Gamma 为中心的 k 点网格；不给出时 VASP 取 INCAR 中的 `KSPACING`；它对应盒子的晶格矢量，左手系的盒子也是如此（POSCAR 中交换了其 **b** 和 **c**） |
 | `potcars` | 路径 | `$VASP_PP_PATH` 或其下的 `potpaw_PBE` | | POTCAR 所在文件夹，每个元素或 setup 一个子文件夹 |
 | `setups` | 映射 | `None` | | 当某元素的 POTCAR 名称不是其元素符号时给出，例如 `{"Ti": "Ti_sv"}` |
 | `command` | str | `$MDAPY_VASP_COMMAND`, `$ASE_VASP_COMMAND` 或 `"vasp_std"` | | 在该目录中运行 VASP 的命令，例如 `"mpirun -np 128 vasp_std"` |
@@ -40,4 +40,4 @@ relaxed = minimize(system, vasp, max_force=0.01).system
 !!! quote "请引用"
     [Kresse and Furthmüller (1996)](../../reference/references.md#kresse1996)。
 
-<!-- translated from e8e5e717619b -->
+<!-- translated from 3c2e9df83d70 -->

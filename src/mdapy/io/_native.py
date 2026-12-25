@@ -106,6 +106,11 @@ def _info_columns(infos: list[Mapping[str, Any]]) -> list[pl.Series]:
         kinds = {type(v.item() if isinstance(v, np.generic) else v) for v in values}
         if len(kinds) == 1 and kinds <= {bool, int, float, str}:
             values = [v.item() if isinstance(v, np.generic) else v for v in values]
+            if kinds == {int} and not all(-(2**63) <= v < 2**63 for v in values):
+                raise InvalidParameter(
+                    f"info[{key!r}] is an integer beyond int64, which MDAPY files cannot "
+                    "hold"
+                )
             columns.append(
                 pl.Series(
                     name,

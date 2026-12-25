@@ -153,14 +153,19 @@ Each frame, much as OVITO's load trajectory makes it:
 
 - has the atoms of the topology in their order, matched by id, with the
   columns of the frame and those of the topology the frame lacks;
+- takes nothing of the topology that belongs to one configuration:
+  velocities, forces, energies and virials of the atoms, moments, charges
+  from a DFT, displacements and image flags, and in the information the
+  energy, virial, stress, time and time step. Columns that MDAPY does not
+  know, such as your own, and the results of analyses stay as the topology
+  has them;
 - leaves out the atoms a frame lacks, with their bonds, angles, dihedrals
   and impropers, the others renumbered; frames with every atom share the
   `Topology` object of the system;
 - has the box of the frame, periodic along the directions its file tells
   (LAMMPS dumps, extended XYZ and MDAPY files), or along those of the
-  topology for files periodic by convention, such as POSCAR; the
-  information of both, that of the frame first; and loses the image flags
-  of the topology when the frame has none.
+  topology for files periodic by convention, such as POSCAR; and the
+  information of both, that of the frame first.
 
 A LAMMPS data file cannot tell the boundaries of the simulation, while its
 dumps do: a slab read with its dumps stays a slab. OVITO keeps the

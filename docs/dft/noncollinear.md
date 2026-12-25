@@ -2,14 +2,17 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-Moments given as vectors make the spins noncollinear, and `spin_orbit=True` couples the spin of the electrons to their motion; both make the bands spinors.
+With collinear spins, every moment points up or down along one axis. Two options go beyond
+this. `magmoms` given as vectors let the moments point in any direction, and
+`spin_orbit=True` couples the spin of the electrons to their motion. In both cases the
+bands become spinors, each with a spin-up and a spin-down part, and each band contains one
+electron instead of two.
 
 ## Noncollinear magnetism
 
-With `magmoms` of vectors the spins are noncollinear: each band is a spinor of a spin-up
-and a spin-down part and holds one electron, and the magnetization is a vector field
-that turns from point to point, as in the spirals, the triangular and the canted orders of
-frustrated magnets:
+Give `magmoms` as vectors to compute magnetic orders such as spirals, and the triangular
+and canted orders of frustrated magnets. The magnetization is then a vector field whose
+direction can change from point to point:
 
 <!-- skip-test -->
 ```python
@@ -28,48 +31,64 @@ dft.last["magnetization"]  # the vector of the cell, near zero
 dft.last["magnetic_moments"]  # (3, 3): the vector of each atom
 ```
 
-A number among vectors in a mapping by element stands along z. A state the field reaches
-only by turning moments converges slowly, as the angle relaxes over the steps: start from
-moments near the state you look for.
+In a mapping by element, a number among the vectors stands for a moment along z.
 
-- **Direction**: without spin-orbit coupling the energy depends only on the angles between
-  the moments. Moments that all start parallel give the energy, the forces, the stress and
-  the levels of the collinear computation.
-- **Symmetry**: the first moments decide the magnetic group, and with it the k-points: the
-  operations of the crystal that keep the moments, and those that reverse them, joined with
-  time reversal. A state that breaks it stays out of reach; `symmetry=False` lets the
-  moments turn freely.
-- **Pseudopotentials**: norm-conserving, ultrasoft and PAW.
-- **With other options**: [DFT+U](functionals.md#dftu), `precision="mixed"`, `start`, and the
-  [electronic structure](electronic-structure.md) take noncollinear spins as they take
-  collinear ones; `hirshfeld` and `bader` give the moments as vectors, (N, 3).
+Turning moments relax slowly in the self-consistent calculation. Start from moments near
+the state you look for.
 
-Exchange and correlation take the densities (n ± |**m**|)/2 along the local magnetization,
-as Quantum ESPRESSO does. The gradient correction of exchange of PBE, PBEsol and HSE06
-differs: where |**m**| is small against n it is that of the multi-collinear approach
-([Pu et al. 2023](../reference/references.md#pu2023)), the collinear correction averaged
-over all directions, as that of (n ± |**m**|)/2 has a kink where **m** vanishes. With PBE
-and moments that are not parallel the energies therefore differ from those of Quantum
-ESPRESSO; with LDA they agree.
+- **Direction.** Without spin-orbit coupling, the energy depends only on the angles between
+  the moments. If all moments start parallel, the energy, the forces, the stress and
+  the levels are those of the collinear calculation.
+- **Symmetry.** The starting moments determine the magnetic group, which reduces the
+  k-points. It contains the operations of the crystal that keep the moments, and those
+  that reverse them, combined with time reversal. The calculation cannot reach a state
+  that breaks this symmetry. With `symmetry=False`, the moments can turn freely.
+- **Pseudopotentials.** Norm-conserving, ultrasoft and PAW ones work. HSE06 needs
+  norm-conserving ones.
+- **Other options.** [DFT+U](functionals.md#dftu), `precision="mixed"` and `start` work as
+  with collinear spins, and `hirshfeld` and `bader` give the moments as vectors, (N, 3).
+  The functionals `"r2scan"` and `"kdt16"` do not support noncollinear spins. Of the
+  [electronic structure](electronic-structure.md), `cohp` and the responses to fields and
+  displacements do not support them.
 
-The difference is not small. In bcc iron a spiral whose moments turn by 45° from one plane
-of atoms to the next lies 39 meV per atom above the collinear ferromagnet, and 50 to 51 meV with
-the gradient of |**m**|, in MDAPY and in the all-electron code Elk
-([the check](verification.md#iron-with-other-pseudopotentials-and-with-elk)). Part of that is there
-however little the moments turn: once its spins are noncollinear, Elk has the ferromagnet
-itself 6.5 meV per atom above the collinear one, as |**m**| has its kinks between the atoms, where
-the magnetization changes sign. Counted from the noncollinear ferromagnet
-the form on |**m**| still raises that spiral of iron by 14 %, and the stiffness of
-[FeGe](verification.md#fege) by 19 %. Compare energies of turned moments, and train on them,
-within one form.
+### Exchange and correlation of turning moments
+
+At each point, exchange and correlation are computed from the densities (n ± |**m**|)/2
+along the local magnetization, as in Quantum ESPRESSO. With LDA, the two programs
+therefore agree.
+
+The gradient correction of exchange in PBE, PBEsol and HSE06 is different. The gradient of
+(n ± |**m**|)/2 has a kink where **m** vanishes. Where |**m**| is small compared with n,
+MDAPY therefore uses the multi-collinear approach ([Pu et al.
+2023](../reference/references.md#pu2023)), which averages the collinear correction over
+all directions. With PBE and moments that are not parallel, the energies consequently
+differ from those of Quantum ESPRESSO.
+
+The difference is not small. In a spiral of bcc iron, the moments turn by 45° from one
+plane of atoms to the next. MDAPY finds this spiral 39 meV per atom above the collinear
+ferromagnet. With the gradient of |**m**|, the value is 50 to 51 meV, both in MDAPY and in
+the all-electron code Elk ([the
+check](verification.md#iron-with-other-pseudopotentials-and-with-elk)).
+
+Part of this difference exists however little the moments turn. Between the atoms the
+magnetization changes sign, and |**m**| has kinks there. As a result, Elk finds even the
+noncollinear calculation of the ferromagnet 6.5 meV per atom above the collinear one.
+Relative to the noncollinear ferromagnet, the form with |**m**| still raises the spiral of
+iron by 14 %, and the stiffness of [FeGe](verification.md#fege) by 19 %.
+
+Therefore, compare energies of turned moments only within one form, and do not mix the two
+forms in a training set.
 
 ## Spin-orbit coupling
 
-`spin_orbit=True` couples the spin of the electrons to their motion around the nuclei, which
-splits the levels of heavy elements by tenths of an eV to eV, as the 6p of lead or the 5d
-of gold and tungsten, and ties the direction of a magnetization to the crystal. The bands are
-spinors, as for noncollinear spins, and the pseudopotentials are fully relativistic: each
-projector belongs to l and to a total angular momentum j = l ± 1/2, PseudoDojo's FR sets.
+`spin_orbit=True` couples the spin of the electrons to their motion around the nuclei.
+This splits the levels of heavy elements by tenths of an eV to eV, for example the 6p
+levels of lead or the 5d levels of gold and tungsten. It also ties the direction of the
+magnetization to the crystal.
+
+The calculation needs fully relativistic pseudopotentials, such as the FR sets of
+PseudoDojo. Each of their projectors belongs to an angular momentum l and a total angular
+momentum j = l ± 1/2.
 
 <!-- skip-test -->
 ```python
@@ -87,28 +106,33 @@ dft = DFT(1200.0, kpoints=(12, 12, 12), spin_orbit=True,
 dft.compute(iron)  # magnetized along z; along x gives another energy
 ```
 
-- **Without `magmoms`** the magnetization is held at zero, as with `domag = .false.` of
-  Quantum ESPRESSO: a nonmagnetic crystal.
-- **With them**, numbers along z or vectors, the direction of the magnetization changes the
-  energy. The difference between two directions is the energy of magnetic anisotropy, micro-
-  to millielectronvolts, which needs dense meshes of k-points; the
-  [force theorem](magnetic-anisotropy.md) gives it from one collinear field.
-- **Pseudopotentials**: fully relativistic norm-conserving, ultrasoft and PAW ones, such as
-  the `rel-pbe` datasets of pslibrary. Scalar-relativistic ones may stand beside them and act
-  alike on both spins.
-- **Without `spin_orbit`** fully relativistic norm-conserving ones act through their
-  scalar-relativistic average, as in Quantum ESPRESSO; ultrasoft and PAW ones are refused:
-  take their scalar-relativistic files.
-- **With other options** it takes what noncollinear spins take.
+- **Without `magmoms`**, the magnetization is held at zero, as with `domag = .false.` in
+  Quantum ESPRESSO. Use this for a nonmagnetic crystal.
+- **With `magmoms`**, as numbers along z or as vectors, the energy depends on the
+  direction of the magnetization. The difference between two directions is the magnetic
+  anisotropy energy. It is only micro- to millielectronvolts and needs dense meshes of
+  k-points. The [force theorem](magnetic-anisotropy.md) computes it from one collinear
+  calculation.
+- **Pseudopotentials.** Fully relativistic norm-conserving, ultrasoft and PAW ones work,
+  such as the `rel-pbe` datasets of pslibrary. You can combine them with
+  scalar-relativistic ones, which act in the same way on both spins.
+- **Fully relativistic files without `spin_orbit`.** Norm-conserving ones are averaged to
+  scalar-relativistic ones, as in Quantum ESPRESSO. Ultrasoft and PAW ones are refused, so
+  use their scalar-relativistic files.
+- **Other options.** The same options work as with noncollinear spins, except that
+  DFT+U needs norm-conserving pseudopotentials.
 
-The projectors act through the states of total angular momentum j
-([Theurich and Hill 2001](../reference/references.md#theurich2001)), those of ultrasoft and
-PAW pseudopotentials with their augmentation charges
+### How it is computed
+
+The projectors act on the states of total angular momentum j
+([Theurich and Hill 2001](../reference/references.md#theurich2001)). With ultrasoft and
+PAW pseudopotentials, the augmentation charges are included
 ([Dal Corso and Mosca Conte 2005](../reference/references.md#dalcorso2005),
 [Dal Corso 2010](../reference/references.md#dalcorso2010)).
 
-With PBE and moments that all start parallel, the gradient correction takes the sign of **m**
-along their direction, which jumps where spin-orbit coupling turns **m** past 90° from it: the
-field of `pw.x` then does not settle. MDAPY takes a smooth sign there, so that iron with PAW
-converges in about 20 steps; its energy of magnetic anisotropy is within 1 % of that of
-`pw.x`, and its moment 0.01 to 0.04 μB smaller.
+With PBE and moments that all start parallel, the gradient correction uses the sign of
+**m** along their direction. Spin-orbit coupling can turn **m** by more than 90° from this
+direction at some points, where the sign jumps, and the calculation of `pw.x` then does
+not settle. MDAPY uses a smooth sign instead, so that iron with PAW converges in about 20
+steps. The magnetic anisotropy energy is within 1 % of the value of `pw.x`, and the moment
+is 0.01 to 0.04 μB smaller.

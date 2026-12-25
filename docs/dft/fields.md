@@ -2,11 +2,23 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-`density`, `magnetization`, `electrostatic_potential`, `kinetic_energy_density` and
-`elf` give the fields of the self-consistent field on its grid, each a
-`VolumetricField`: integrate it, cut an isosurface for a picture, average it over planes
-or write it to a file. These are methods of an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once; `structure` below is one.
-The density of silicon and the magnetization of iron:
+A self-consistent calculation gives the density of the electrons and their potential at
+every point of a grid. This page shows how to draw such a field, integrate it, average it
+over planes, and write it to a file or read it from one.
+
+Five methods of an `ElectronicStructure` return such fields, each as a `VolumetricField`:
+
+| Method | Field |
+|---|---|
+| `density()` | the density of the valence electrons |
+| `magnetization()` | spin up minus spin down; with noncollinear spins, the component along a direction |
+| `electrostatic_potential()` | the electrostatic potential energy of an electron |
+| `kinetic_energy_density()` | the kinetic energy density of the bands |
+| `elf()` | the electron localization function |
+
+[`electronic_structure(system, dft)`](electronic-structure.md) runs the self-consistent
+calculation once and returns the `ElectronicStructure`, called `structure` below. The
+example draws the density of silicon and the magnetization of iron:
 
 <!-- skip-test -->
 ```python
@@ -42,26 +54,41 @@ render(
 ![Valence density of silicon](images/electronic-density.png){ width="49%" }
 ![Magnetization of iron](images/electronic-magnetization.png){ width="49%" }
 
-*Left: where the valence density of silicon is 0.45 e/Å³, on the bonds between
-neighboring atoms. Right: where the magnetization of bcc iron is 1.5 μB/Å³, in the
-d shells of its atoms, at the corner and the center of the cubic cell.*
+*Left: surface on which the valence density of silicon is 0.45 e/Å³. It surrounds the bonds
+between neighboring atoms. Right: surface on which the magnetization of bcc iron is
+1.5 μB/Å³. It surrounds the d shells of the atoms at the corner and the center of the
+cubic cell.*
 
-`density` holds both spins and, with ultrasoft and PAW pseudopotentials, the
-augmentation charges, as the field mixes it; it integrates to the valence electrons.
-`electrostatic_potential` is the Hartree potential of that density and the local part
-of the pseudopotentials, as an electron feels them, without exchange and correlation:
-the potential the eigenvalues and `fermi` are measured in, with the zero of the
-self-consistent field, where the Hartree potential averages to zero over the cell. With
-the calculator's [dipole correction](slabs.md#slabs-and-the-dipole-correction)
-it holds its sawtooth too.
+## What each field contains
 
-`kinetic_energy_density` is ½ Σ f |∇ψ|² of the bands of the field, both spins; it
-integrates to their kinetic energy. `elf` is the electron localization function of
-[Becke and Edgecombe (1990)](../reference/references.md#becke1990) in the form of
-[Savin et al. (1992)](../reference/references.md#savin1992), near 1 where electrons pair,
-in bonds, lone pairs and shells, ½ where they are as free as in a uniform gas, and small
-between shells and in metals' interstices ([below](#definition)). Both are of the
-pseudo-wavefunctions of the valence, as VASP's and Quantum ESPRESSO's are:
+**Density.** `density` contains both spins and, with ultrasoft and PAW pseudopotentials, the
+augmentation charges. Its integral is the number of valence electrons.
+
+**Magnetization.** The integral of `magnetization` is the moment of the cell. With
+noncollinear spins it returns the component along `direction`, by default the direction of
+the magnetization of the cell.
+
+**Electrostatic potential.** `electrostatic_potential` is the Hartree potential of the
+density plus the local part of the pseudopotentials, as an electron feels them, without
+exchange and correlation. Its zero is the zero of the eigenvalues and of `fermi`: the mean
+of the Hartree potential over the cell is zero. With the [dipole
+correction](slabs.md#slabs-and-the-dipole-correction) of the calculator, it also contains
+the sawtooth.
+
+**Kinetic energy density.** `kinetic_energy_density` is ½ Σ f |∇ψ|² of the bands, for both
+spins together. Its integral is their kinetic energy.
+
+**Electron localization function.** `elf` shows where electrons form pairs. It is the
+function of [Becke and Edgecombe (1990)](../reference/references.md#becke1990) in the form
+of [Savin et al. (1992)](../reference/references.md#savin1992), [defined
+below](#definition):
+
+- near 1 where electrons are paired, in bonds, lone pairs and shells;
+- ½ where they are as free as in a uniform gas;
+- small between shells and in the interstices of metals.
+
+The kinetic energy density and the ELF are computed from the pseudo-wavefunctions of the
+valence electrons, as in VASP and Quantum ESPRESSO:
 
 <!-- skip-test -->
 ```python
@@ -72,9 +99,13 @@ render(silicon, "images/electronic-elf.png", radius=0.45, mesh=surface, mesh_col
 
 ![Electron localization function of silicon](images/electronic-elf.png){ width="49%" }
 
-*Where the electron localization function of silicon is 0.85: a pair of electrons at the
-middle of each bond, and a shell around each atom, where the pseudo-wavefunctions,
-without the core electrons, are smooth.*
+*Surface on which the electron localization function of silicon is 0.85. It shows a pair
+of electrons in the middle of each bond. The shell around each atom appears because the
+pseudo-wavefunctions are smooth there and contain no core electrons.*
+
+## Working with a field
+
+A `VolumetricField` has these attributes and methods:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
@@ -82,15 +113,15 @@ without the core electrons, are smooth.*
 | `box` | `Box` | the box of the system |
 | `unit` | str | `"e/Å^3"`, `"muB/Å^3"`, `"eV"`, `"eV/Å^3"` or `""` |
 | `integral()` | float64 | the integral over the box, the mean of the values times the volume |
-| `isosurface(level)` | `TriangleMesh` | the surface where the field crosses the level, across the periodic boundaries, for [`render`](../analysis/visualization/rendering.md) (`mesh=`) |
-| `at(positions, width=0.5)` | (P,) float64 | the field at points in Å, averaged around each with a Gaussian of the standard deviation `width` in Å, 0 for the field itself: the [site potentials](../properties/charged-defects.md) of the atoms |
-| `planar_average(axis=2)` | tuple of (n,) float64 | the distance in Å of each plane of the grid spanned by the other two box vectors, and the mean of the field on it |
+| `isosurface(level)` | `TriangleMesh` | the surface on which the field has the value `level`, continued across the periodic boundaries, for [`render`](../analysis/visualization/rendering.md) (`mesh=`) |
+| `at(positions, width=0.5)` | (P,) float64 | the field at positions in Å, averaged around each with a Gaussian of standard deviation `width` in Å; `width=0` gives the field itself; at the atoms, this gives the [site potentials](../properties/charged-defects.md) |
+| `planar_average(axis=2)` | tuple of (n,) float64 | the distance in Å of each plane of the grid that the other two box vectors span, and the mean of the field on that plane |
 
 ## Cube and VASP files
 
-`read_volumetric` reads the atoms and the fields of a cube file, which many programs
-write, and of VASP's CHGCAR, CHG, AECCAR, PARCHG, LOCPOT and ELFCAR. `write_cube` writes
-a field to a cube, for other programs. Neither needs a GPU:
+`read_volumetric` reads the atoms and the fields from cube files, which many programs
+write, and from VASP's CHGCAR, CHG, AECCAR, PARCHG, LOCPOT and ELFCAR. `write_cube` writes
+a field to a cube file for other programs. Neither needs a GPU:
 
 ```python
 import numpy as np
@@ -125,10 +156,10 @@ render(
 
 ![Model density of MgO from a cube file](images/volumetric-cube.png){ width="49%" }
 
-*Where the model density read from the cube is 1.5 e/Å³, around
-each oxygen of MgO, with the magnesium atoms between.*
+*Surface on which the model density read from the cube file is 1.5 e/Å³. It surrounds each
+oxygen of MgO, and the magnesium atoms lie between.*
 
-Of a calculation of VASP with spin:
+For a VASP calculation with spin:
 
 <!-- skip-test -->
 ```python
@@ -140,52 +171,64 @@ _, fields = read_volumetric("LOCPOT")
 z, mean = fields["potential"].planar_average("z")  # eV
 ```
 
-It returns a `System`, periodic along the three vectors, and a dict of
-`VolumetricField`:
+`read_volumetric` returns a `System`, periodic along the three vectors, and a dict of
+`VolumetricField` with these names:
 
 | File | Fields | Unit |
 |---|---|---|
-| cube | `field` | that of `unit` |
-| CHGCAR, CHG, AECCAR, PARCHG | `density`; with spin `magnetization`, up less down; noncollinear `magnetization_x`, `_y`, `_z`, along the axes of `SAXIS` | e/Å³, μB/Å³ |
+| cube | `field` | set by `unit` |
+| CHGCAR, CHG, AECCAR, PARCHG | `density`; with spin `magnetization`, up minus down; noncollinear `magnetization_x`, `_y`, `_z`, along the axes of `SAXIS` | e/Å³, μB/Å³ |
 | LOCPOT | `potential`; with spin `potential_up`, `potential_down`; noncollinear `potential` and `field_x`, `_y`, `_z` | eV |
 | ELFCAR | `elf`; with spin `elf_up`, `elf_down` | |
 
-VASP writes the density times the volume of the cell, which is divided out. The
-potential is what VASP wrote, with the exchange and correlation or without
-(`LVTOT`, `LVHAR`). The occupancies of the augmentation charges and the moments of the
-atoms that stand between the grids of a CHGCAR are not kept.
+VASP writes the density multiplied by the volume of the cell, and `read_volumetric`
+divides by the volume. The potential is the one that VASP wrote, with exchange and
+correlation (`LVTOT`) or without (`LVHAR`). A CHGCAR also contains the occupancies of the
+augmentation charges and the moments of the atoms, which are not kept.
+
+The parameters are:
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `path` | str or path | | the file, also compressed with gzip, bzip2, xz or zstd |
-| `format` | str | from the name | `"cube"`, `"chgcar"` (also CHG, AECCAR and PARCHG), `"locpot"` or `"elfcar"`; the name tells it by `.cube` or `.cub`, by its beginning (`CHG`, `AECCAR`, `PARCHG`, `LOCPOT`, `ELFCAR`) or by an extension as `.chgcar`. The grids of VASP look the same inside, so another name needs `format` |
-| `unit` | str | `"e/bohr^3"` | of a cube, the unit of its values: `"e/bohr^3"`, `"e/Å^3"`, `"muB/bohr^3"`, `"Ha"`, `"Ry"`, `"eV"`, `"Ha/bohr^3"` or `""` |
-| `repeated` | bool | from the planes | of a cube, whether its last plane along each axis is its first again |
-| `elements` | sequence of str | | of a file of VASP 4, the element of each atom count |
+| `format` | str | from the name | `"cube"`, `"chgcar"` (also CHG, AECCAR and PARCHG), `"locpot"` or `"elfcar"`; by default found from the extension `.cube` or `.cub`, from the beginning of the name (`CHG`, `AECCAR`, `PARCHG`, `LOCPOT`, `ELFCAR`) or from an extension such as `.chgcar`. The VASP files look the same inside, so a file with another name needs `format` |
+| `unit` | str | `"e/bohr^3"` | for a cube, the unit of its values: `"e/bohr^3"`, `"e/Å^3"`, `"muB/bohr^3"`, `"Ha"`, `"Ry"`, `"eV"`, `"Ha/bohr^3"` or `""` |
+| `repeated` | bool | from the planes | for a cube, whether the last plane along each axis repeats the first |
+| `elements` | sequence of str | | for a file of VASP 4, which does not name the elements, the element of each atom count |
 
-A cube does not say what it holds, so three things are assumed:
+### What a cube file leaves open
 
-- **The unit.** The values are taken as a density in electrons per bohr³ unless `unit`
-  says otherwise; a potential in rydberg, as Quantum ESPRESSO writes, needs `unit="Ry"`.
-  Densities become e/Å³ or μB/Å³ and energies eV. The lengths of a cube are in bohr.
-- **The period.** The grid is taken to divide a periodic cell. That of a molecule in a box
-  is read the same way: its box is then repeated.
+A cube file does not say what it contains, so MDAPY makes three assumptions:
+
+- **The unit.** The values are read as a density in electrons per bohr³ unless `unit` says
+  otherwise. A potential in rydberg, as Quantum ESPRESSO writes it, needs `unit="Ry"`.
+  Densities are converted to e/Å³ or μB/Å³ and energies to eV. The lengths in the file are
+  in bohr.
+- **The period.** The grid is read as the grid of a periodic cell. This also applies to a
+  molecule in a box, whose box is then repeated.
 - **The last planes.** Some programs write the first plane of each axis again at the end.
-  When the last planes equal the first to the digits of the file, they are left out;
-  when they differ, the grid is taken as it is. Planes in vacuum, where the field does not
-  change, and equal planes that a mirror between them explains tell nothing; where nothing
-  tells, or the axes differ, `InvalidParameter` asks for `repeated`.
+  If the last planes equal the first within the digits of the file, they are left out. If
+  they differ, the grid is kept as it is. Sometimes the planes do not tell: the field may
+  not change there, as in vacuum, or a mirror plane between them may make them equal. If
+  no axis tells, or the axes disagree, `read_volumetric` raises `InvalidParameter`, and
+  you give `repeated`.
 
-`write_cube(path, system, field)` writes the atoms, the origin and the grid in bohr and
-the values with six digits, in e/bohr³, μB/bohr³, hartree or without a unit. The last
-planes are not repeated. The second line of the file says both, and
-`read_volumetric` goes by it.
+`write_cube(path, system, field)` writes the atoms, the origin and the grid in bohr, and
+the values with six digits in e/bohr³, μB/bohr³, hartree, hartree/bohr³ or without a unit.
+It does not repeat the last planes. The second line of the file records the unit and that
+no plane is repeated, and `read_volumetric` uses this line, so you need neither `unit` nor
+`repeated`.
 
-A damaged file, or one cut short, raises `FileFormatError` with the line. A CHGCAR that
-ends exactly after a grid reads as one with fewer grids, as nothing in it tells how many
-there should be. Three kinds of cubes are refused: those with several values at each point, those
-of molecular orbitals, and those with negative numbers of points, whose meaning programs disagree on; so is a CHG with
-the densities of several steps of a molecular dynamics.
+### Files that are not read
+
+These files raise `FileFormatError` with the line:
+
+- a file that is damaged or cut short. The exception is a CHGCAR that ends exactly after a
+  grid. It is read as a file with fewer grids, because nothing in the file tells how many
+  there should be;
+- a cube with several values at each point, or with molecular orbitals;
+- a cube with negative numbers of points, because programs disagree on their meaning;
+- a CHG with the densities of several steps of a molecular dynamics.
 
 ## Definition
 
@@ -198,28 +241,29 @@ $$
 {\frac{3}{10}(6\pi^2)^{2/3}\sum_s n_s^{5/3}},
 $$
 
-in hartree atomic units: $|\nabla n_s|^2/(8 n_s)$ is the kinetic energy density of a
-single orbital of each spin (von Weizsäcker's) and the denominator that of the uniform
-gas (Thomas and Fermi's), $\frac{3}{10}(3\pi^2)^{2/3} n^{5/3}$ without spin. The small
-constant is Quantum ESPRESSO's, which keeps the function near zero where the density
-vanishes; it is zero where a density is not positive. The gradients come from the
-Fourier components of the density on its sphere.
+in hartree atomic units. Here $|\nabla n_s|^2/(8 n_s)$ is von Weizsäcker's kinetic energy
+density of a single orbital of each spin. The denominator is Thomas and Fermi's kinetic
+energy density of the uniform gas, $\frac{3}{10}(3\pi^2)^{2/3} n^{5/3}$ without spin. The
+small constant is the one of Quantum ESPRESSO and keeps the function near zero where the
+density vanishes. Where a density is not positive, the function is zero. The gradients
+come from the Fourier components of the density within its cutoff.
 
-Of magnetized spinors, with noncollinear spins or a moment with spin-orbit coupling, the
-spins are those along the magnetization $\mathbf m$ at each point,
-$n_\pm = (n \pm |\mathbf m|)/2$, and the von Weizsäcker term is the least kinetic energy
-density that spinor orbitals of the density and magnetization there and their gradients
-can have,
+For magnetized spinors, that is, with noncollinear spins or a moment with spin-orbit
+coupling, the two spins are defined along the magnetization $\mathbf m$ at each point,
+$n_\pm = (n \pm |\mathbf m|)/2$. The von Weizsäcker term is then the lowest kinetic energy
+density that spinor orbitals can have for the given density, magnetization and gradients,
 
 $$
 \tau_W = \sum_\pm \frac{|\nabla n_\pm|^2}{8 n_\pm}
 + \frac{\sum_a |\nabla m_a|^2 - |\nabla|\mathbf m||^2}{8 n},
 $$
 
-an eighth of the quantum Fisher information of the spin density matrix
+which is an eighth of the quantum Fisher information of the spin density matrix
 $(n + \mathbf m\cdot\boldsymbol\sigma)/2$
-([Braunstein and Caves 1994](../reference/references.md#braunstein1994)), as
-$|\nabla n|^2/(8n)$ is an eighth of the classical one. Its last term, of the turning of
-$\mathbf m$, vanishes where $\mathbf m$ keeps its direction: there the ELF is that of
-collinear spins along it, which a rotation of all the spins does not change. It never
-exceeds $\tau$: of one spinor orbital $\tau - \tau_W$ is the energy of its current alone.
+([Braunstein and Caves 1994](../reference/references.md#braunstein1994)), just as
+$|\nabla n|^2/(8n)$ is an eighth of the classical one.
+
+The last term describes the turning of $\mathbf m$ and vanishes where $\mathbf m$ keeps
+its direction. There the ELF equals the ELF of collinear spins along that direction, and
+rotating all spins together does not change it. $\tau_W$ never exceeds $\tau$. For a
+single spinor orbital, $\tau - \tau_W$ is the energy of its current alone.

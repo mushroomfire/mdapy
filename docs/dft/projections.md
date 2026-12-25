@@ -2,12 +2,20 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-The states project on the pseudo-orbitals of the atoms
-that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal
-as Löwdin did, with the overlap of ultrasoft and PAW pseudopotentials, as Quantum
-ESPRESSO's `projwfc.x` makes them. `projected_dos` gives the density of states of each
-atom and pseudo-orbital, its m together, as `dos` gives the whole, and `populations`
-the electrons of each in the self-consistent field, and with spin its moment. Both are methods of an `ElectronicStructure`, the result of [`electronic_structure(system, dft)`](electronic-structure.md), which runs the self-consistent field once; `structure` below is one.
+Projections tell you how much each atomic orbital contributes to the electronic states.
+MDAPY projects the states on the pseudo-orbitals of the atoms that the pseudopotential
+files contain, such as 3s, 3p, 3d and 4s for iron. There are two methods:
+
+- `projected_dos` returns the density of states of each atom and pseudo-orbital, summed
+  over its m, in the same form as `dos` returns the total;
+- `populations` returns the electrons in each pseudo-orbital in the self-consistent
+  calculation and, with spin, its moment.
+
+Both are methods of the `ElectronicStructure` that
+[`electronic_structure(system, dft)`](electronic-structure.md) returns, called `structure`
+below. As in Quantum ESPRESSO's `projwfc.x`, the pseudo-orbitals are first made
+orthonormal by Löwdin's method, including the overlap of ultrasoft and PAW
+pseudopotentials.
 
 <!-- skip-test -->
 ```python
@@ -39,35 +47,49 @@ with plot.style():
 
 ![Projected density of states of iron](images/electronic-projected.png)
 
-*The density of states of ferromagnetic iron, up above and down below, gray, and that of
-its 3d pseudo-orbital, which holds nearly all of it within 5 eV of the Fermi level: its
-up states filled, its down states half empty, the 2.4 μB of the 3d.*
+*Total density of states of ferromagnetic iron (gray) and the part of its 3d
+pseudo-orbital (color), with spin up above the axis and spin down below. The 3d states
+make up nearly all of the density within 5 eV of the Fermi level. Their spin-up states are
+filled and their spin-down states half empty, which gives the 3d moment of 2.4 μB.*
 
-Spinors project on each pseudo-orbital with spin up and with spin down, and on the
-states $|l\,j\,m_j\rangle$ of the orbitals of fully relativistic pseudopotentials, as
-`projwfc.x` does: their channels carry j in the label, `(0, "5D5/2", 2)` and
-`(0, "5D3/2", 2)` of gold. The moments of magnetized spinors on scalar-relativistic
-pseudo-orbitals are vectors, (C, 3); with fully relativistic ones there are none.
+The result depends on the kind of spin:
+
+- **Spinors with scalar-relativistic pseudopotentials** are projected on each
+  pseudo-orbital with spin up and with spin down. If the spinors are magnetized, the
+  moments are vectors, (C, 3).
+- **Fully relativistic pseudopotentials** have orbitals of a total angular momentum j. The
+  states are projected on $|l\,j\,m_j\rangle$, as in `projwfc.x`, and the labels of the
+  channels contain j, such as `(0, "5D5/2", 2)` and `(0, "5D3/2", 2)` for gold. There are
+  no moments in this case.
+
+In the table, C is the number of channels, S the number of spins, F the number of energies
+and N the number of atoms:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `channels` | tuple of (int32, str, int32) | the atom, the label of its pseudo-orbital (of a fully relativistic one with its j, `"5D5/2"`) and its l of each channel |
-| `projected` | (S, C, F) float64 | of `ProjectedDOS`: the density of each channel, per eV |
-| `dos`, `energies`, `fermi`, `mesh` | | of `ProjectedDOS`: as `ElectronicDOS` |
+| `channels` | tuple of (int32, str, int32) | for each channel the atom, the label of the pseudo-orbital (with j if fully relativistic, `"5D5/2"`) and l |
+| `projected` | (S, C, F) float64 | of `ProjectedDOS`: the density of states of each channel, per eV |
+| `dos`, `energies`, `fermi`, `mesh` | | of `ProjectedDOS`: as in `ElectronicDOS` |
 | `populations` | (C,) float64 | of `OrbitalPopulations`: the electrons of each channel, both spins |
-| `moments` | (C,) or (C, 3) float64 or `None` | of `OrbitalPopulations`: with collinear spin the electrons up less down of each channel; of magnetized spinors on scalar-relativistic pseudo-orbitals the vector of each; μB |
+| `moments` | (C,) or (C, 3) float64 or `None` | of `OrbitalPopulations`: the moment of each channel in μB; with collinear spin a number, spin up minus spin down; with magnetized spinors and scalar-relativistic pseudo-orbitals a vector; otherwise `None` |
 | `of_atoms()` | (N,) float64 | of `OrbitalPopulations`: the electrons of each atom |
 | `atoms` | int32 | of `OrbitalPopulations`: the number of atoms N |
-| `spilling` | float64 | the mean of the part of each state outside the pseudo-orbitals: of the bands asked for in `ProjectedDOS`, of the occupied states in `OrbitalPopulations` |
+| `spilling` | float64 | the mean part of the states that lies outside the pseudo-orbitals; `ProjectedDOS` averages over the bands you asked for, `OrbitalPopulations` over the occupied states |
 
 `iron.with_columns(populations)` adds the electrons of each atom as the column
 `lowdin_electrons` and, with spin, its moment as `lowdin_moment`.
 
-The pseudo-orbitals span the states near the atoms; the states far above the Fermi
-level, and those between the atoms, spill out of them, so that the channels add up to
-the whole density less the spilling. The density of each channel with the tetrahedron
-method weighs each tetrahedron by the mean of the weights at its corners; the states of
-a degenerate set share their projections equally, which the eigensolver would split at
-random. With the symmetry of the field, one wave vector of each star is solved and the
-operations carry its projections to the atoms they move; the projections of spinors, whose
-spin turns with the operations, are solved at every wave vector.
+## What the projections leave out
+
+The pseudo-orbitals describe the states near the atoms. States far above the Fermi level,
+and states between the atoms, lie partly outside them. This part is the spilling, and the
+channels add up to the total density of states minus the spilling.
+
+## How they are computed
+
+With the tetrahedron method, the density of a channel weights each tetrahedron by the mean
+of the projections at its corners. The states of a degenerate set share their projections
+equally, because the eigensolver would otherwise divide them at random. If the calculation
+uses symmetry, only one wave vector of each star is computed, and the operations carry its
+projections over to the atoms that they move. The projections of spinors are
+computed at every wave vector, because their spin turns with the operations.

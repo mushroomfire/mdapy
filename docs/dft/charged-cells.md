@@ -2,21 +2,22 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#charged-cells)</p>
 
-A point defect of a semiconductor or an insulator holds electrons it took from the
-crystal or gave to it: the vacancy of diamond is found neutral and with one electron
-more, the nitrogen-vacancy centre neutral and negative. `DFT(charge=q)` computes a cell
-with that charge, for the energies, the relaxed structures and the barriers of each
-charge state.
+A point defect in a semiconductor or an insulator can capture electrons from the crystal
+or give electrons to it. The vacancy of diamond, for example, exists neutral and with one
+additional electron, and so does the nitrogen-vacancy center. With `DFT(charge=q)` you
+compute such a charge state: its energy, its relaxed structure and its barriers.
 
 ## The charge
 
-`charge` is in elementary charges, positive with electrons removed: the cell holds the
-valence electrons of its atoms less the charge, so `charge=-1` adds an electron and
-`charge=1` takes one away. It need not be a whole number. A periodic cell with a net
-charge has no finite energy, so a uniform background of the opposite charge fills the
-cell and makes it neutral, as in every plane-wave program. The vacancy of diamond with
-one electron more, in the cubic cell of 64 sites, started with a moment on each of the
-four atoms around it:
+`charge` is given in elementary charges and is positive when electrons are removed. The
+cell contains the valence electrons of its atoms minus the charge, so `charge=-1` adds an
+electron and `charge=1` takes one away. The charge need not be a whole number.
+
+A periodic cell with a net charge has no finite energy. As in every plane-wave program, a
+uniform background of the opposite charge therefore fills the cell and makes it neutral.
+
+The example computes the vacancy of diamond with one additional electron, in the cubic
+cell of 64 sites. The four atoms around the vacancy get a starting moment:
 
 <!-- skip-test -->
 ```python
@@ -51,104 +52,131 @@ render(
 
 ![Spin density of the negative vacancy of diamond](images/charged-vacancy.png){ width="60%" }
 
-*Where the magnetization of the vacancy of diamond with one electron more is
-0.06 μB/Å³: the three unpaired electrons of its quartet sit in the dangling bonds of the
-four atoms around the empty site, in the middle of the cell.*
+*Surface on which the magnetization is 0.06 μB/Å³, for the vacancy of diamond with one
+additional electron. The three unpaired electrons sit in the dangling bonds of the four
+atoms around the empty site in the middle of the cell.*
 
-The result is used like that of a neutral cell: [`minimize`](../simulation/minimize.md)
-relaxes the atoms, [`neb`](../simulation/neb.md) and [`dimer`](../simulation/dimer.md)
-find the barriers of a hop in that charge state, and the labels of a training set hold
-the energy and the forces. `last["charge"]` and `last["electrons"]`, the parameters in the
-[log](logs.md) and the file that `save` writes record the charge. A spin state is chosen
-as in a neutral cell, by the [first moments](magnetism.md), or held with
-[`total_magnetization`](fixed-moment.md): `DFT(charge=q, total_magnetization=M)` gives
-(N − q + M) / 2 electrons of spin up and (N − q − M) / 2 of spin down, N the valence
-electrons of the atoms, such as 16 and 13 for the quartet of V⁻ here.
+You can use the calculator as for a neutral cell. [`minimize`](../simulation/minimize.md)
+relaxes the atoms, and [`neb`](../simulation/neb.md) and [`dimer`](../simulation/dimer.md)
+find the barriers of a hop in this charge state. Labels of a training set contain the
+energy and the forces. The charge is recorded in `last["charge"]` and `last["electrons"]`,
+in the parameters of the [log](logs.md) and in the file that `save` writes.
+
+You choose the spin state as in a neutral cell, by the [starting moments](magnetism.md),
+or hold it with [`total_magnetization`](fixed-moment.md).
+`DFT(charge=q, total_magnetization=M)` has (N − q + M) / 2 electrons with spin up and (N −
+q − M) / 2 with spin down, where N is the number of valence electrons of the atoms. Of the
+253 electrons of the quartet above, 128 have spin up and 125 spin down.
 
 ## What the energy is
 
-The energy is that of the ions, the electrons and the background together, with nothing
-added or taken away:
+The energy is the energy of the ions, the electrons and the background together, and MDAPY
+adds no correction to it. The parts are treated as follows:
 
-- the Hartree energy leaves out its term of G = 0, as in a neutral cell: the three
-  charges together have none;
-- the electrons feel the part of the local pseudopotentials that is not Coulomb's
-  (its mean over the cell, the "alpha Z" term) in proportion to their true number, and
-  the background does not feel it;
-- the Ewald energy is that of the ions in a background of their own charge, the same as
-  in the neutral cell.
+- The Hartree energy leaves out its term at G = 0, as in a neutral cell, because the three
+  charges together have no such term.
+- The part of the local pseudopotentials that is not a Coulomb potential acts on the
+  electrons through its mean over the cell, the "alpha Z" term. This term is proportional
+  to the true number of electrons, and the background does not feel it.
+- The Ewald energy is the energy of the ions in a background of their own charge, the same
+  as in the neutral cell.
 
-This is the convention of Quantum ESPRESSO's `tot_charge`. The
-zero of the potential is the same as for the levels and the Fermi level
-(`electrostatic_potential` of the [electronic structure](fields.md)): the Hartree
-potential averages to zero. A program with another zero gives an energy that differs by
-the charge times a constant, so raw energies of charged cells compare between programs
-only when their conventions agree; between charge states computed here, the same
-cutoffs, k-points and cell make them comparable in the way a formation energy needs.
+This is the convention of Quantum ESPRESSO's `tot_charge`.
 
-**No correction for the size of the cell.** The charge interacts with its periodic
-images and with the background. For a charge q that is well localized, in a cube of
-side L and without screening, the energy differs from that of the single charge by
-−αq²/(2L) with α = 2.8373, and by a term in L⁻³ after it
-([Makov and Payne 1995](../reference/references.md#makov1995)); in a crystal the
-dielectric constant divides the first term. MDAPY gives the energy of the cell as it is:
-a formation energy or a charge transition level needs the correction and the alignment
-of the potential, which [`finite_size_correction`](../properties/charged-defects.md)
-gives. To compare states of one charge in one cell, such as the two ends and the saddle
-point of a hop, the first term is the same for all and drops out.
+**The zero of the potential.** The mean of the Hartree potential over the cell is zero.
+The energy, the levels, the Fermi level and the `electrostatic_potential` of the
+[electronic structure](fields.md) all use this zero. A program with another zero gives an
+energy that differs by the charge times a constant. You can therefore compare energies of
+charged cells between programs only if their conventions agree. Charge states that MDAPY
+computes with the same cutoffs, k-points and cell can be compared with each other, as a
+formation energy requires.
+
+**The size of the cell.** The charge interacts with its periodic images and with the
+background. For a well localized charge q in a cube of side L without screening, the
+energy differs from that of a single charge by −αq²/(2L) with α = 2.8373, followed by a
+term in L⁻³ ([Makov and Payne 1995](../reference/references.md#makov1995)). In a crystal,
+the dielectric constant divides the first term.
+
+`DFT` returns the energy without a correction for this. A formation energy or a charge
+transition level needs the correction and the alignment of the potential, and
+[`finite_size_correction`](../properties/charged-defects.md) computes both. The correction
+matters less if you compare states with the same charge in the same cell, such as the two
+ends and the saddle point of a hop: the first term is then the same for all and cancels.
 
 ## Forces and stress
 
-The forces and the virial are the derivatives of that energy at the charge of the cell,
+The forces and the virial are the derivatives of the energy at the charge of the cell,
 and agree with differences of the energy. The forces need no correction.
 
-The stress needs care. As the cell is strained the density of the background follows
-its volume, and the zero of the potential, a convention, moves with it. The pressure of
-a charged cell is therefore the derivative of an energy that depends on that convention,
-and it is not the pressure of a defect that exchanges electrons with the crystal around
-it ([Bruneval et al. 2015](../reference/references.md#bruneval2015)): for that the
-change of the level of the electrons with the strain enters as well, which is not added
-here. In practice: relax the atoms of a charged defect in the cell of the perfect
-crystal, at fixed volume and shape, and do not relax the cell or take a relaxation
-volume from the stress of a charged cell. Elastic constants and phonons by finite
-displacements of a charged cell run, as they only call the calculator; those that strain
-the cell carry the same caveat.
+The stress of a charged cell is not the stress of the defect. When the cell is strained,
+the density of the background changes with the volume, and with it the zero of the
+potential, which is a convention. The pressure therefore depends on that convention. A
+real defect exchanges electrons with the crystal around it, and its pressure also contains
+the change of the level of those electrons with the strain ([Bruneval et al.
+2015](../reference/references.md#bruneval2015)), which `DFT` does not add.
+
+In practice:
+
+- Relax the atoms of a charged defect in the cell of the perfect crystal, at fixed volume
+  and shape.
+- Do not relax the cell, and do not derive a relaxation volume from the stress of a
+  charged cell.
+- Elastic constants and phonons by finite displacements run for a charged cell, because
+  they only call the calculator. Those that strain the cell have the same problem as the
+  stress.
 
 ## Relaxing a defect with spin
 
-A defect may have several spin states close in energy, and the one with the lowest
-energy may change as the atoms move: the quartet of V⁻ turns into the doublet along a
-relaxation of a small cell. Near such a crossing the field has more than one solution for
-the same atoms. A relaxation with `restart=True` follows the state it is in until that is
-a solution no more; the field that then does not converge starts again from the free
-atoms (a line of the log says so), and energy and forces jump to the other state. It may also
-converge, after many steps, to a solution above the lowest, with the same total moment and no
-warning: 0.026 eV above in one cell of diamond with a vacancy. Compute the last structure
-once more without `restart` and compare the energies. To stay on
-one spin state, which is what a barrier or a relaxation of that state means, hold its
-moment: `DFT(..., total_magnetization=3)` ([Fixed total moment](fixed-moment.md)), which
-has no crossing and converges on every step. For a nudged elastic band with `restart=True`
-give each image a calculator of its own, since one calculator that goes from image to image
-finds the atoms too far from the last and starts cold.
+A defect may have several spin states close in energy, and the lowest one may change as
+the atoms move. In a small cell, for example, the quartet of V⁻ turns into the doublet
+during a relaxation. Near such a crossing, the self-consistent equations have several
+solutions for the same atoms.
+
+A relaxation with `restart=True` follows its present state for as long as this state is a
+solution. Two things can then happen:
+
+- The calculation no longer converges from the last state. It starts again from free
+  atoms, the log says so, and the energy and the forces jump to the other state.
+- The calculation converges, after many steps, to a solution above the lowest one, with
+  the same total moment and without a warning. In one cell of diamond with a vacancy, this
+  solution was 0.026 eV above. To detect this, compute the last structure once more
+  without `restart` and compare the energies.
+
+A barrier, or the relaxation of a particular spin state, needs one spin state from
+beginning to end. Hold its moment for that, with `DFT(..., total_magnetization=3)` ([Fixed
+total moment](fixed-moment.md)). The state then has no crossing with a state of another
+moment, and each step converges.
+
+For a nudged elastic band with `restart=True`, give each image its own calculator. A
+single calculator that goes from image to image finds the atoms too far from their last
+positions and starts from free atoms each time.
 
 ## What is refused
 
-Each with `InvalidParameter` and its reason:
+The following raise `InvalidParameter`:
 
-- `dipole_correction` with a charge: a charged slab in a uniform background has a field
-  of its own across the vacuum, which the sawtooth of a dipole does not describe.
-- `ElectronicStructure.dielectric()` and `phonons()`: the response of the electrons of
-  a charged cell is that of the cell with its background, not that of the defect;
-  `electron_phonon()`, which takes the same response, and `electronic_stopping`.
-- `ElectronicStructure.work_function()`: with the background the potential has no flat
-  level in the vacuum.
-- `DFT(start=...)` from the file of a ground state of another charge: its density holds
-  other electrons. With `restart`, a computation after a change of `charge` starts anew.
+- `dipole_correction` together with a charge. A charged slab in a uniform background has a
+  field across the vacuum that the sawtooth potential of a dipole does not describe.
+- `dielectric()`, `dielectric_function()`, `phonons()` and `electron_phonon()` of an
+  `ElectronicStructure`, `DFT(hessian=True)`, and `electronic_stopping`. They would
+  describe the electrons of the cell with its background, not those of the defect.
+- `work_function()` of an `ElectronicStructure`, because with the background the potential
+  has no flat level in the vacuum.
+- `DFT(start=...)` with the file of a ground state of another charge, whose density
+  contains another number of electrons. If you change `charge` with `restart=True`, the
+  next calculation starts from free atoms.
 - A charge that leaves no electrons.
 
-The self-consistent field takes a charge with everything else: PBE, LDA, r2SCAN and
-HSE06 (the screened exchange has no divergence at G = 0, so nothing in it depends on the charge); no spin, collinear and
-noncollinear spin, spin-orbit coupling and spin spirals; norm-conserving, ultrasoft and
-PAW pseudopotentials; symmetry; DFT+U; constrained moments; an electron temperature;
-mixed precision; several GPUs. With `smearing="fixed"` and no spin, an odd number of
-electrons does not fill whole bands: give `magmoms`, or a smearing.
+## What works with a charge
+
+The energy, the forces and the virial of a charged cell are available with:
+
+- the functionals LDA, PBE, r2SCAN and HSE06, whose screened exchange does not diverge at
+  G = 0 and so contains no term that depends on the charge;
+- no spin, collinear and noncollinear spins, spin-orbit coupling and spin spirals;
+- norm-conserving, ultrasoft and PAW pseudopotentials;
+- symmetry, DFT+U, constrained moments, an electron temperature, mixed precision and
+  several GPUs.
+
+With `smearing="fixed"` and no spin, an odd number of electrons does not fill whole bands.
+Give `magmoms` or use a smearing.

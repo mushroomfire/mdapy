@@ -2,11 +2,19 @@
 
 <p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#a-fixed-total-moment)</p>
 
-With `total_magnetization`, the magnetic moment of the cell is held at a value M, in Bohr
-magnetons. The spins are collinear, and of the N electrons (N + M) / 2 have spin up and
-(N − M) / 2 spin down; in a [cell with a charge](charged-cells.md) q, N is the valence of
-the atoms less q. The energy, the forces and the virial are those of the cell at that
-moment:
+With `total_magnetization`, you hold the magnetic moment of the cell at a value M, in Bohr
+magnetons, and compute the energy, the forces and the virial at that moment. There are two
+main uses:
+
+- **Magnetic metals.** You obtain the energy at moments that a free calculation does not
+  reach. This is the fixed-spin-moment curve E(M), to which the Landau coefficients of a
+  model of longitudinal fluctuations are fitted.
+- **Point defects in semiconductors.** You fix the spin state S<sub>z</sub>, so that every
+  configuration of a set of labels is computed in the same state.
+
+The spins are collinear. Of the N electrons of the cell, (N + M) / 2 have spin up and (N −
+M) / 2 have spin down. In a [cell with a charge](charged-cells.md) q, N is the number of
+valence electrons of the atoms minus q.
 
 <!-- skip-test -->
 ```python
@@ -19,56 +27,58 @@ print(dft.last["magnetization"])  # 1.5
 print(dft.last["fermi_levels"])  # of spin up and of spin down, eV
 ```
 
-It serves two purposes. In a magnetic metal, the energy at moments the free field does not
-reach: the fixed-spin-moment curve E(M), from which the Landau coefficients of a model of
-longitudinal fluctuations are fitted. And at a point defect of a semiconductor, the spin
-state: the same S<sub>z</sub> in every configuration, so that a label is the same state for
-the same structure.
+`magmoms` still sets the starting moments and with them the pattern of signs. Without
+`magmoms`, the total moment is first spread evenly over the atoms.
 
-`magmoms` still give the first moments, and with them the pattern of signs. Without them
-the moment starts spread evenly over the atoms. A moment of zero is computed like any
-other, with two collinear spins of as many electrons each, so that the energies of
-different moments compare. For a state of zero moment with the symmetry of the spins
-broken, such as an antiferromagnet or two radicals far apart, give `magmoms` of opposite
-signs.
+A moment of zero is computed like any other, with two collinear spins that have the same
+number of electrons, so that its energy can be compared with the energies of other
+moments. If the state has zero total moment but broken spin symmetry, such as an
+antiferromagnet or two radicals far apart, give `magmoms` of opposite signs.
 
 ## The two Fermi levels
 
-Each spin fills its bands up to its own Fermi level, μ↑ and μ↓, with the same `smearing`
-and `sigma` (or `electron_temperature`), and each has its own term of the smearing in the
-free energy F. `last["fermi_levels"]` gives the two, in eV. They are the derivatives of the
-free energy by the electrons of each spin, so that at a fixed number of electrons
+Each spin fills its bands up to its own Fermi level, μ↑ or μ↓. Both spins use the same
+`smearing` and `sigma` (or `electron_temperature`), and each contributes its own smearing
+term to the free energy F. `last["fermi_levels"]` contains the two levels in eV. They are
+the derivatives of the free energy with respect to the number of electrons of each spin,
+so that at a fixed number of electrons
 
 dF/dM = (μ↑ − μ↓) / 2,
 
-in eV per Bohr magneton: half the difference of the levels is the field that would hold the
-moment, with the other sign. Below the moment of the free field the energy falls as the
-moment grows and μ↑ lies below μ↓; at that moment the two levels are equal, the fixed field is
-the free one, and above it μ↑ lies above μ↓.
+in eV per Bohr magneton. Half the difference of the levels, with the opposite sign, is the
+field that would hold the moment. Along the curve E(M) this means:
 
-Where a spin has a gap and the smearing is narrow against it, as at a defect of an
-insulator or in a molecule, any level inside the gap holds its electrons: the level given
-is one of them, and the derivative by the moment jumps there.
+- Below the moment of the free calculation, the energy falls as the moment grows, and μ↑
+  lies below μ↓.
+- At the moment of the free calculation, the two levels are equal.
+- Above it, μ↑ lies above μ↓.
 
-`last["fermi"]` stays one number. With a smearing it is the mean (μ↑ + μ↓) / 2, the
-derivative of the free energy by the number of electrons at the fixed moment. With
-`smearing="fixed"` it is the highest level that holds electrons, of either spin; the
-energies of [bands and densities of states](electronic-structure.md) are relative to it.
+If a spin has a gap that is wide compared with the smearing, as at a defect in an
+insulator or in a molecule, any level inside the gap gives the same number of electrons.
+The level in `last` is then only one of them, and the derivative with respect to the
+moment jumps at this moment.
 
-With `smearing="fixed"`, the electrons of each spin fill whole bands: (N + M) / 2 and
-(N − M) / 2 must be whole numbers, and the levels of `last["fermi_levels"]` are the highest
-band of each spin that holds electrons. A molecule or a defect with a gap in both spins
-takes this, such as the triplet of the oxygen molecule with seven bands of spin up and
-five of spin down. A spin without electrons, as spin down of a hydrogen atom, has empty
-bands and no level: its entry is NaN.
+**One number for both spins.** `last["fermi"]` remains a single number. With a smearing it
+is the mean (μ↑ + μ↓) / 2, which is the derivative of the free energy with respect to the
+number of electrons at the fixed moment. With `smearing="fixed"` it is the highest
+occupied level of either spin. The energies of [bands and densities of
+states](electronic-structure.md) are relative to it.
 
-By default the bands are as many as the spin with more electrons needs. The log holds
-`total_magnetization` among the parameters, and the last line of each computation both
-levels.
+**Fixed occupations.** With `smearing="fixed"`, the electrons of each spin fill whole
+bands, so (N + M) / 2 and (N − M) / 2 must be whole numbers. This suits molecules and
+defects with a gap in both spins, such as the triplet of the oxygen molecule with seven
+bands of spin up and five of spin down. `last["fermi_levels"]` then contains the highest
+occupied band of each spin. A spin without electrons, such as spin down of a hydrogen
+atom, has no level, and its entry is NaN.
+
+By default, the number of bands is the number that the spin with more electrons needs. The
+log lists `total_magnetization` among the parameters, and the last line of each
+calculation shows both levels.
 
 ## The energy of iron against its moment
 
-The curve E(M) of bcc iron, and the difference of the levels along it:
+The example computes the curve E(M) of bcc iron and the difference of the two levels along
+it:
 
 <!-- skip-test -->
 ```python
@@ -114,22 +124,22 @@ with plot.style():
 
 ![The energy of bcc iron against its moment](images/fixed-moment-iron.png)
 
-*Above, the energy of bcc iron with PBE held at each moment, relative to the free
-ferromagnet (the square, at its moment). Below, the difference of the Fermi levels of
-spin up and down (circles) and twice the slope of the curve above by differences of its
-points (dashed): the levels cross where the energy is lowest.*
+*Top: energy of bcc iron with PBE at each fixed moment, relative to the free ferromagnet
+(square). Bottom: difference of the Fermi levels of spin up and spin down (circles), and
+twice the slope of the curve above from differences of its points (dashed). The levels cross
+where the energy is lowest.*
 
-`restart=True` keeps the bands and the density while `total_magnetization` changes, so
-that each point of a scan starts from the one before.
+With `restart=True`, the bands and the density are kept when `total_magnetization`
+changes, so each point of a scan starts from the one before.
 
 ## Spin states of point defects
 
-A defect in a semiconductor carries a spin set by its charge state: S = ½ for the neutral
-substitutional nitrogen of diamond, S = 1 for the negative nitrogen-vacancy centre. A free
-field finds one of the states, and which one may change from a configuration to the next
-along a relaxation, a path of a jump or the frames of a set of labels. With
-`total_magnetization` = 2 S<sub>z</sub> every configuration is computed in the same state,
-and states are compared at the same structure:
+The charge state of a defect in a semiconductor determines its possible spins: S = ½ for
+the neutral substitutional nitrogen of diamond, S = 1 for the negative nitrogen-vacancy
+center. A free calculation finds one of the states, but not necessarily the same one for
+each configuration of a relaxation, a path of a jump or a set of labels. With
+`total_magnetization` = 2 S<sub>z</sub>, every configuration is computed in the same
+state, and you can compare states at the same structure:
 
 <!-- skip-test -->
 ```python
@@ -142,23 +152,28 @@ for name, moment in (("triplet", 2.0), ("singlet", 0.0)):
     states[name] = dft.compute(cell).energy
 ```
 
-The state of the highest S<sub>z</sub> of a multiplet is one determinant, which the field
-describes; a state of lower S<sub>z</sub> held this way is in general a mixture of
-multiplets, to be read as such. An electron moved to another level of the defect, as light
-does, is an [excited state](excited-states.md) counted from the state held here.
+The state with the highest S<sub>z</sub> of a multiplet is a single determinant, which a
+self-consistent calculation describes well. A state with a lower S<sub>z</sub> held in
+this way is in general a mixture of multiplets, so interpret its energy with care.
+
+To compute the state after light has moved an electron to another level of the defect, see
+[Excited states](excited-states.md). Its orbitals are counted from the state that is held
+here.
 
 ## What it does not take
 
-- Noncollinear `magmoms`, `spin_orbit` and `spin_spiral`: spinors have no electrons of
-  spin up and down to count. A moment of the cell along an axis would need a field found
-  self-consistently, which is not done.
-- `constrain_moments` and `relax_moments`: the [constraint of the atoms](constraints.md)
-  already sets the moments its spheres hold, whose sum is nearly the moment of the cell.
-- The [dielectric response and phonons by perturbation theory](dfpt.md), the
-  [force theorem](magnetic-anisotropy.md) of the magnetic anisotropy, the
-  [error of the mesh](convergence.md) and the properties of
-  [hot electrons](hot-electrons.md): they fill the bands with one Fermi level. Phonons by
-  finite displacements take a fixed moment as any calculator.
+The following cannot be combined with `total_magnetization` and raise `InvalidParameter`:
 
-Each raises `InvalidParameter` and says so, as a moment larger than the electrons does,
-or with `smearing="fixed"` one that leaves a fraction of an electron of a spin.
+- Noncollinear `magmoms`, `spin_orbit` and `spin_spiral`, because spinors are not divided
+  into electrons of spin up and spin down.
+- `constrain_moments` and `relax_moments`, because the [constraint of the
+  atoms](constraints.md) already sets the moments in the spheres, whose sum is nearly the
+  moment of the cell.
+- The [dielectric response](dielectric.md), [phonons by perturbation theory](dfpt.md), the
+  [force theorem](magnetic-anisotropy.md) of the magnetic anisotropy, the [error of the
+  mesh](convergence.md) and the properties of [hot electrons](hot-electrons.md), because
+  they fill the bands up to one Fermi level. Phonons by finite displacements work with a
+  fixed moment.
+
+A moment larger than the number of electrons also raises `InvalidParameter`, as does a
+moment that leaves a fraction of an electron in a spin with `smearing="fixed"`.

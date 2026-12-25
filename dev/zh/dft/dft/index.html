@@ -2585,7 +2585,7 @@
 <td>float64</td>
 <td>1e-6</td>
 <td>eV</td>
-<td>当能量变化小于它且密度变化的 Hartree 能低于它时，自洽场停止；力和位力按剩余变化做修正</td>
+<td>当能量变化小于它、密度变化的 Hartree 能低于它、且输入与输出密度的能量之差在它以内（<code>energy_difference</code>）时，自洽场停止；力和位力按剩余变化做修正</td>
 </tr>
 <tr>
 <td><code>max_iterations</code></td>
@@ -2866,6 +2866,12 @@
 <td>float64</td>
 <td></td>
 <td>晶胞中应处于最高能带之上能带的电子数：它们被压在其下，能量因此偏高，每个约 <code>sigma</code> 或其数倍；未查看那些能带时为 NaN（矢量磁矩、自旋轨道耦合、HSE06、分担平面波的进程），这时最高能带占据超过约 1e-3 说明能带数可能太少</td>
+</tr>
+<tr>
+<td><code>energy_difference</code></td>
+<td>float64</td>
+<td>eV</td>
+<td>最后一步输出密度的能量减去其输入密度的能量。若只有这一项未满足 <code>tolerance</code>，自洽场最多再走 15 步，且不进入 <code>max_iterations</code> 的最后 15 步（HSE06 每次都要重算精确交换，因此不再多走）；两者若仍相差更多，结果照常给出，并有一条警告说明差值（每个计算器只警告一次），能量的误差可能是该差值的几倍</td>
 </tr>
 <tr>
 <td><code>bands</code></td>
@@ -3365,7 +3371,7 @@
 <li><a href="../charges/" id="charges-and-moments-of-the-atoms">原子的电荷与磁矩</a></li>
 <li><a href="../slabs/#slabs-and-the-dipole-correction" id="slabs-and-the-dipole-correction">薄片模型与偶极修正</a></li>
 </ul>
-<!-- translated from 226ba6915de5 -->
+<!-- translated from c2756c1de08f -->
 
 
 

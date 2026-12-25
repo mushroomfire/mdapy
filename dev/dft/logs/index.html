@@ -2278,7 +2278,8 @@ the GPU and the machine. Each computation then writes:</p>
 <li>with <a href="../scf/#rescuing-a-field"><code>rescue</code></a>, where a field did not converge, the attempt that
   follows, of how many, and what it changes;</li>
 <li>its end: the steps, the seconds, the energy, the largest force and, with the virial,
-  the pressure; or, if it stopped, where and why.</li>
+  the pressure, and how far apart the energies of the last input and output densities are;
+  or, if it stopped, where and why.</li>
 </ul>
 <p>Lines that are not rows start with <code>#</code>, so that <code>numpy.loadtxt("dft.log")</code> reads the rows
 of every computation as one table; its first column tells them apart.</p>

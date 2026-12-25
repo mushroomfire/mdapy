@@ -2346,6 +2346,10 @@
 <td>增加 <code>bands</code></td>
 </tr>
 <tr>
+<td>警告最后一步输入与输出密度的能量不一致（<code>last["energy_difference"]</code>）</td>
+<td>该态接近转变为另一个态，往往是磁矩不同的态：换用其他初始 <code>magmoms</code>，或更大的 <code>sigma</code></td>
+</tr>
+<tr>
 <td>弛豫或分子动力学中每一步都从离解很远处开始</td>
 <td><code>restart=True</code> 或 <code>"second_order"</code></td>
 </tr>
@@ -2575,7 +2579,7 @@
 <p>对可疑构型换用别的初始磁矩重新计算，保留能量较低的态，或将其剔除。</p>
 <h3 id="in-molecular-dynamics-and-relaxations">在分子动力学和弛豫中<a class="headerlink" href="#in-molecular-dynamics-and-relaxations" title="Permanent link">&para;</a></h3>
 <p>设置 <code>restart=True</code> 或 <code>"second_order"</code> 时，计算从前一步的密度出发。对它的补救会再次从那里开始；若前一步失败，则从自由原子和 <code>magmoms</code> 开始，可能收敛到另一个磁态：此时能量在相邻两步之间发生跳变。在必须保持同一态的分子动力学中应关闭 <code>rescue</code>，或在每一步之后查看 <code>last["rescue"]</code>。</p>
-<!-- translated from 681222739bd6 -->
+<!-- translated from 8b1e397d477d -->
 
 
 

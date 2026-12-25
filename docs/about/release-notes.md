@@ -51,6 +51,10 @@ too few, and virials at the default `tolerance`. Please read whether yours are a
   Results at a `kspacing` where the mesh changed will differ; with `kpoints` they stay the same.
   With `kspacing`, these functions no longer change `last` of the calculator, and with
   `restart=True` they start from the atoms and `magmoms`, not from the calculator's last field.
+- Fixed: **wrong `kinetic_energy_density` and `elf` of `electronic_structure`** with ultrasoft
+  pseudopotentials and PAW datasets, and wherever `ecutrho` is above four times `encut`: the
+  values of the coarser grid of the bands stood in the array of the grid of the density. Please
+  compute them again. Since 2.3.0. Energies, forces and stresses were not affected.
 
 ## 2.3.3
 

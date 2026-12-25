@@ -113,6 +113,29 @@ def test_silicon_kinetic_density_and_elf_against_pp(silicon):
     assert worst < 1e-6 and 0.0 <= elf.values.min() and elf.values.max() <= 1.0
 
 
+@pytest.mark.parametrize("symmetry", [True, False])
+def test_kinetic_density_on_two_grids(symmetry):
+    """With PAW the bands are on a coarser grid than the density: their kinetic
+    energy density is on that of the density, and the same as with the bands on
+    the finer grid, as it has no component beyond twice their cutoff."""
+    gpu.device()
+    from mdapy.calculators._dft import scf
+    from mdapy.calculators._dft.upf import read_upf
+
+    h = 5.431 / 2 / BOHR
+    cell = np.array([[0, h, h], [h, 0, h], [h, h, 0]])
+    x = np.array([[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]])
+    pp = read_upf(espresso.pseudo("pslibrary/Si.pbe-n-kjpaw_psl.1.0.0.UPF"))
+    options = dict(kgrid=(2, 2, 2), density_cutoff=96.0, density_tolerance=1e-12,
+                   energy_tolerance=1e-10, kinetic=True, symmetry=symmetry)  # fmt: skip
+    two = scf.run(cell, x, [0, 0], [pp], 12.0, **options)
+    one = scf.run(cell, x, [0, 0], [pp], 12.0, grid=two["grid"], smooth_grid=two["grid"], **options)  # fmt: skip
+    tau, expected = two["kinetic_density"], one["kinetic_density"]
+    assert tau.shape == expected.shape == two["density"].shape
+    print(f"\ntwo grids: max |t - t_1| = {np.abs(tau - expected).max():.1e} of {expected.max():.3f}")  # fmt: skip
+    np.testing.assert_allclose(tau, expected, atol=1e-6 * expected.max())
+
+
 def test_iron_magnetization_against_pp():
     _dft = gpu.device()
     from mdapy.calculators import DFT

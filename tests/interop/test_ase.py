@@ -242,3 +242,29 @@ def test_moments():
     np.testing.assert_array_equal(from_ase(atoms)["magmoms"], vectors)
     atoms.set_array("magmoms", 2 * vectors)
     np.testing.assert_array_equal(from_ase(atoms)["magmoms"], 2 * vectors)
+    atoms.calc = SinglePointCalculator(atoms, magmoms=[2.2, -1.1])
+    np.testing.assert_array_equal(  # calculated from the array: newer
+        from_ase(atoms)["magmoms"], [[0, 0, 2.2], [0, 0, -1.1]]
+    )
+
+
+@pytest.mark.parametrize(
+    "moments, initial",
+    [
+        ([[0, 0, 2.0], [0, 0, -1.0]], [2.0, -1.0]),
+        ([[0, 0, 2.0], [0, 0.5, -1.0]], [[0, 0, 2.0], [0, 0.5, -1.0]]),
+        ([2.0, -1.0], [2.0, -1.0]),
+    ],
+)
+def test_moments_become_the_initial_ones_of_ase(moments, initial):
+    system = mdapy.System([[0.0, 0, 0], [0, 0, 2.5]], mdapy.Box(9.0), elements="Fe")
+    assert not to_ase(system).has("initial_magmoms")
+    system = system.with_columns(magmoms=moments)
+    atoms = to_ase(system)
+    np.testing.assert_array_equal(atoms.get_initial_magnetic_moments(), initial)
+    back = from_ase(atoms)
+    assert back.table.columns == system.table.columns
+    np.testing.assert_array_equal(back["magmoms"], moments)
+    # moments of the system win over initial ones it still holds, of any shape
+    atoms = to_ase(system.with_columns(initial_magmoms=[[1.0, 1, 1]] * 2))
+    np.testing.assert_array_equal(atoms.get_initial_magnetic_moments(), initial)

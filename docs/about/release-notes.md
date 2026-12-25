@@ -259,6 +259,10 @@
 - New: `from_ase` and `from_pymatgen` give the magnetic moments of ASE and pymatgen as the column
   `magmoms` that MDAPY's magnetic models read; `from_pymatgen` keeps the masses of deuterium and
   tritium, and warns of a site property that some site lacks, which it left out without a word.
+- Fixed: **results that change: an ASE calculator in MDAPY did not get the moments** of a `magmoms`
+  column, and computed magnetic models with the moments of its own defaults, mostly zero.
+  `from_ase_calculator` and `to_ase` now give them as ASE's initial moments. Look at results of
+  magnetic ASE calculators used in MDAPY again.
 - Fixed: `to_ovito` refused columns of tensors such as `atomic_virials`, and gives them as 9
   components; `where(element="Cuu")` selected nothing, and now raises `InvalidParameter`.
 

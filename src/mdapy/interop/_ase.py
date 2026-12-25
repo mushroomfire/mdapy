@@ -68,8 +68,9 @@ def to_ase(system: System) -> Any:
     system : System
         The atoms. Elements, masses, velocities, charges and ``movable``
         become the corresponding properties of ``ase.Atoms``; other numeric
-        columns become arrays of the same name; the box origin becomes the
-        cell displacement; ``info`` is copied, and its ``energy`` and
+        columns become arrays of the same name, and ``magmoms`` the initial
+        moments too, numbers where all lie along z and vectors otherwise;
+        the box origin becomes the cell displacement; ``info`` is copied, and its ``energy`` and
         ``stress`` or ``virial``, with a ``forces`` column, become a
         single-point calculator.
 
@@ -113,6 +114,12 @@ def to_ase(system: System) -> Any:
             values = table[name].to_numpy()
             if values.dtype.kind in "biuf":  # numbers and fixed-size arrays of them
                 atoms.set_array(name, values.copy())
+    if "magmoms" in table.columns:
+        moments = np.asarray(table["magmoms"].to_numpy(), dtype=np.float64)
+        if moments.ndim == 2 and not moments[:, :2].any():
+            moments = moments[:, 2]
+        atoms.set_array("initial_magmoms", None)  # may be of another shape
+        atoms.set_initial_magnetic_moments(moments)
     info = dict(system.info)
     results = {}
     if "energy" in info:
@@ -149,9 +156,9 @@ def from_ase(atoms: Any) -> System:
         of an attached calculator become ``energy``, a ``forces`` column and
         ``stress`` in GPa, where they belong to the atoms as they are now;
         with forces the energy is the free energy they derive from, where
-        the calculator gives it. Without an array ``magmoms``, that column
-        holds the moments the calculator gave, or else the initial ones,
-        (N, 3) in Bohr magnetons, numbers along z.
+        the calculator gives it. The column ``magmoms`` holds the moments
+        the calculator gave, or else an array of that name, or else the
+        initial ones, (N, 3) in Bohr magnetons, numbers along z.
 
     Returns
     -------
@@ -202,11 +209,13 @@ def from_ase(atoms: Any) -> System:
             xx, yy, zz, yz, xz, xy = s
             s = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
         info["stress"] = s * units.EV_PER_A3_TO_GPA
-    if "magmoms" not in columns:
-        if "magmoms" in results:
-            columns["magmoms"] = _vectors(results["magmoms"])
-        elif atoms.has("initial_magmoms"):
-            columns["magmoms"] = _vectors(atoms.arrays["initial_magmoms"])
+    initial = atoms.arrays.get("initial_magmoms")
+    if initial is not None:
+        given = columns.setdefault("magmoms", _vectors(initial))
+        if atoms.has("magmoms") and np.array_equal(_vectors(given), _vectors(initial)):
+            del columns["initial_magmoms"]  # those that to_ase set
+    if "magmoms" in results:
+        columns["magmoms"] = _vectors(results["magmoms"])
     box = _box_of(atoms)
     system = System(atoms.positions.copy(), box, elements=atoms.get_chemical_symbols())
     if columns:

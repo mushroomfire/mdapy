@@ -38,13 +38,14 @@ back.constraints  # [FixAtoms(indices=[0, 1])]
 | `velocities` (Å/ps) | momenta，以 ASE 的时间单位 Å·(amu/eV)<sup>1/2</sup> 计 |
 | `charge` | initial charges |
 | `movable` | 不能移动的原子为 `FixAtoms`，沿某些轴固定的原子为 `FixCartesian` |
+| `magmoms` (μB) | 同名数组，并作为初始磁矩：全部沿 z 方向时为单个数值，否则为矢量 |
 | 其他数值列 | 同名数组 |
 | `info` | `info` |
 | `info["energy"]`、`forces`、`info["stress"]` (GPa) 或 `info["virial"]` (eV) | 带能量、力和应力 (eV/Å³) 的单点计算器 |
 
 只有当计算器的结果属于当前的这些原子时，`from_ase` 才取用它们，判断方法与 ASE 自身相同：原子移动之后的旧结果，以及共用的计算器最后为其他原子算出的结果，都不取。转换之前应重新计算，例如调用 `atoms.get_forces()`。计算器同时给出力和 `free_energy` 时，以后者作为 `energy`，因为力由它导出。
 
-为供 MDAPY 的[磁性模型](../../simulation/potentials/mirap.md)使用，`from_ase` 给出 `magmoms` 列，(N, 3)，单位为玻尔磁子：原子有名为 `magmoms` 的数组时取它，否则取计算器给出的磁矩，再否则取初始磁矩；单个数值的磁矩沿 z 方向。
+为供 MDAPY 的[磁性模型](../../simulation/potentials/mirap.md)使用，`from_ase` 给出 `magmoms` 列，(N, 3)，单位为玻尔磁子：计算器给出磁矩时取它，否则取原子名为 `magmoms` 的数组，再否则取初始磁矩；单个数值的磁矩沿 z 方向。
 
 字符串列（如 `type_label`）不转换。ASE 以 eV/Å³ 给出应力，顺序为 xx、yy、zz、yz、xz、xy；MDAPY 将其保存为 GPa 单位的 (3, 3) 数组。两者都以拉伸为正。
 
@@ -56,4 +57,4 @@ back.constraints  # [FixAtoms(indices=[0, 1])]
 
 - [ase.Atoms](https://wiki.fysik.dtu.dk/ase/ase/atoms.html) 对象。
 
-<!-- translated from 326f50e7ac3f -->
+<!-- translated from 29f08a04392f -->

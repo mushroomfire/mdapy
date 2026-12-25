@@ -211,6 +211,33 @@ def test_the_free_energy_is_the_energy_where_there_is_one():
     assert from_ase_calculator(Smeared(free=False)).compute(system).energy == -1.0
 
 
+def test_an_ase_calculator_gets_the_moments():
+    """The column magmoms as ASE's initial moments, by which ASE judges
+    whether its results still hold."""
+
+    class Ferromagnet(AseCalculator):
+        implemented_properties = ["energy"]
+        runs = 0
+
+        def calculate(self, atoms=None, properties=("energy",), system_changes=()):
+            super().calculate(atoms, properties, system_changes)
+            self.runs += 1
+            moments = self.atoms.get_initial_magnetic_moments()
+            self.results = {"energy": -float((moments.sum(axis=0) ** 2).sum())}
+
+    ase_calculator = Ferromagnet()
+    calculator = from_ase_calculator(ase_calculator)
+    system = crystal(repeat=1)
+    n = len(system)
+    assert calculator.compute(system, ["energy"]).energy == 0
+    for runs, moment in enumerate(([0, 0, 2.0], [0, 0, 1.0], [3.0, 0, 4.0]), start=2):
+        turned = system.with_columns(magmoms=[moment] * n)
+        for _ in range(2):  # the second from ASE's cache
+            energy = calculator.compute(turned, ["energy"]).energy
+            assert energy == pytest.approx(-(n**2) * np.dot(moment, moment))
+            assert ase_calculator.runs == runs
+
+
 def test_mdapy_relaxes_with_an_ase_calculator_as_ase_does():
     system = crystal(repeat=2, a=3.6, jitter=0.08, seed=6)
     relaxed = minimize(

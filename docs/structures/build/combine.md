@@ -66,7 +66,7 @@ of `system`:
 | `mass` | where one has masses and the other not, those of the elements of the other |
 | `movable` | where one has it and the other not, true for the atoms of the other: they move |
 | `type` | where one has types and the other not, each atom of the other the type of its element in the one, or a new type numbered on for an element the one does not have; where both have types and a number means one element in `system` and another in `other`, the atoms of `other` with it get the type of their element in `system`, or a new one |
-| `image` | the flags of `other` count the vectors of its box: they stay along those that both boxes share and are 0 along the others; the positions are as they are |
+| `image` | the flags of `other` count the vectors of its box: they stay along those that both boxes share and are 0 along the others; the positions stay as given, not unwrapped |
 | `id` | where either has ids, the atoms of `system` keep theirs, or are numbered from 1 without, and the added atoms are numbered on from the largest, in their order, whatever their own ids |
 | `molecule` | the molecules of `other` above 0 offset by the largest of `system`; 0, no molecule, stays 0 |
 | topology | the bonds, angles, dihedrals and impropers of both, those of `other` moved to its atoms; types as they are |

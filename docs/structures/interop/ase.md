@@ -41,6 +41,7 @@ The result shares no memory with its source.
 | `velocities` (Å/ps) | momenta, in ASE's unit of time, Å·(amu/eV)<sup>1/2</sup> |
 | `charge` | initial charges |
 | `movable` | `FixAtoms` for atoms that cannot move, `FixCartesian` for atoms fixed along some axes |
+| `magmoms` (μB) | an array of that name, and the initial moments: numbers where all lie along z, vectors otherwise |
 | other numeric columns | arrays of the same name |
 | `info` | `info` |
 | `info["energy"]`, `forces`, `info["stress"]` (GPa) or `info["virial"]` (eV) | a single-point calculator with the energy, forces and stress (eV/Å³) |
@@ -52,8 +53,8 @@ that a shared calculator computed last. Compute them again, for example with
 `free_energy`, this is the `energy`, since the forces derive from it.
 
 For the [magnetic models](../../simulation/potentials/mirap.md) of MDAPY `from_ase` gives a column
-`magmoms`, (N, 3) in Bohr magnetons: the array `magmoms` of the atoms if they have one, else
-the moments of the calculator, else the initial moments, numbers along z.
+`magmoms`, (N, 3) in Bohr magnetons: the moments of the calculator, else the array `magmoms` of the
+atoms if they have one, else the initial moments, numbers along z.
 
 Columns of strings, such as `type_label`, are not converted. ASE gives the
 stress in eV/Å³ in the order xx, yy, zz, yz, xz, xy; MDAPY keeps it as a

@@ -2339,8 +2339,9 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 </tbody>
 </table>
 <h2 id="going-on-after-a-stop">Going on after a stop<a class="headerlink" href="#going-on-after-a-stop" title="Permanent link">&para;</a></h2>
-<p>The same call goes on from the last checkpoint, written after every epoch, with the same
-steps as if it had not been stopped. So a job of a cluster that reaches its time limit is
+<p>The same call goes on from the last checkpoint, written after every epoch, with the frames
+of each step as if it had not been stopped. The models of two trainings with the same input
+still differ a little, stopped or not. So a job of a cluster that reaches its time limit is
 submitted again as it is. With <code>max_hours</code> it ends by itself before the epoch that would not
 fit, but for the first of a call. Reading the frames counts; the last fit of the energy
 references and the final errors come after the time and take about as long as an epoch: set
@@ -2362,7 +2363,7 @@ S, 1.2 GiB for M and 2.3 GiB for L. When a step does not fit, take a smaller <co
 <li><strong>Several GPUs</strong>: a training runs on one.</li>
 <li><strong>AMD GPUs</strong>: the training has not been tested on them.</li>
 <li><strong>Other models of mirap</strong>: the larger sizes, magnetic models and models with charges.</li>
-<li><strong>Active learning</strong> still trains with mirap.</li>
+<li><strong>Extrapolation grades</strong>, by which <a href="../active-learning/#training-with-mirap">active learning</a> can choose frames.</li>
 </ul>
 <p><a href="https://mushroomfire.github.io/mirap/">mirap</a> does all of these.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>

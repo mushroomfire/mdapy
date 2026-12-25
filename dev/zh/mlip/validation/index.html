@@ -2692,8 +2692,8 @@ them and waits; each job runs the same script and computes its share:</p>
 <ul>
 <li><code>explore</code> is the job script of the potentials, which come first, and <code>label</code> that of the
   reference; <code>tasks</code> is how many jobs share the work of each. The scripts hold a line
-  <code>{command}</code>, as those of <a href="../active-learning/#on-a-cluster">active learning</a>; that of mirap
-  is not needed. The unit of work is one check of one crystal at one state, or one labelled
+  <code>{command}</code>, as those of <a href="../active-learning/#on-a-cluster">active learning</a>; that of the
+  training is not needed. The unit of work is one check of one crystal at one state, or one labelled
   frame.</li>
 <li>Give potentials and reference as functions: the script on the login node has no GPU and
   makes none of them.</li>

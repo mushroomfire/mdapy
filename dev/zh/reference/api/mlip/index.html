@@ -10149,15 +10149,16 @@ compared with that of the user.</p>
 
 
 <a href="#mdapy.mlip.ActiveLearning" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ActiveLearning</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">initial</span><span class="p">,</span> <span class="n">starts</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">random</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">closest</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">max_grade</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">rounds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">atom_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mirap</span><span class="o">=</span><span class="s1">'mirap'</span><span class="p">,</span> <span class="n">slurm</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ActiveLearning</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">initial</span><span class="p">,</span> <span class="n">starts</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">test</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">random</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">closest</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">hottest</span><span class="o">=</span><span class="mf">10000.0</span><span class="p">,</span> <span class="n">max_grade</span><span class="o">=</span><span class="n">Default</span><span class="p">(</span><span class="mf">10.0</span><span class="p">),</span> <span class="n">target</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">rounds</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">atom_energies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mirap</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">slurm</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
 
 
-        <p>A loop that improves a MIRAP potential in rounds: label frames, train, run
-molecular dynamics with the model, choose the frames to label next.</p>
+        <p>A loop that improves a MIRAP potential in rounds: label frames, train with
+<code>train_mirap</code>, run molecular dynamics with the model, choose the frames to
+label next.</p>
 <p>Everything is in a folder, and the same script goes on where it was stopped.</p>
 
 
@@ -10263,16 +10264,18 @@ positive number that no other run has.</p>
                 <code>train</code>
             </td>
             <td>
-                  <code><span title="str">str</span> or <span title="os.PathLike">PathLike</span></code>
+                  <code>(<span title="dict">dict</span>, <span title="str">str</span> or <span title="os.PathLike">PathLike</span>)</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The input file of mirap, without <code>train_xyz</code>, <code>epochs</code>, <code>resume</code> and
-<code>out_dir</code>.</p>
+                <p>The <code>settings</code> of <code>train_mirap</code>: a dict of the tables <code>"model"</code> and
+<code>"train"</code>, or their TOML file, without <code>train_xyz</code> and <code>epochs</code>.
+Default those of <code>train_mirap</code>. With <code>mirap</code> its input file, also
+without <code>resume</code> and <code>out_dir</code>.</p>
               </div>
             </td>
             <td>
-                <em>required</em>
+                  <code>None</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -10318,7 +10321,8 @@ trained on. Called once.</p>
             <td>
               <div class="doc-md-description">
                 <p>The share of them drawn at random, whatever their grade, on which the
-errors are measured; the others are chosen by their grade. Default 1.</p>
+errors are measured; the others are chosen by their grade, which needs
+<code>mirap</code>. Default 1.</p>
               </div>
             </td>
             <td>
@@ -10344,6 +10348,23 @@ covalent radii. Default 0.5.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>hottest</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A run ends when its atoms are hotter than this temperature in K, by the
+<code>velocities</code> of its frames where they have them. Default 10000.</p>
+              </div>
+            </td>
+            <td>
+                  <code>10000.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>max_grade</code>
             </td>
             <td>
@@ -10351,12 +10372,13 @@ covalent radii. Default 0.5.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A run gives no frames after its first of a higher extrapolation grade.
-None, only with <code>random</code> 1, for a loop without grades. Default 10.</p>
+                <p>A run gives no frames after its first of a higher extrapolation grade,
+which needs <code>mirap</code>. None, only with <code>random</code> 1, for a loop without
+grades. Default None, and 10 with <code>mirap</code>.</p>
               </div>
             </td>
             <td>
-                  <code>10.0</code>
+                  <code><span title="mdapy.mlip._mirap_settings.Default">Default</span>(10.0)</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -10451,11 +10473,12 @@ Default 1 for each.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The command mirap, such as its path in another environment.</p>
+                <p>The command mirap, such as its path in another environment, to train with
+that program. Default None, for <code>train_mirap</code>.</p>
               </div>
             </td>
             <td>
-                  <code>&#39;mirap&#39;</code>
+                  <code>None</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -10905,8 +10928,9 @@ Default gpu.sh.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The job script of mirap, with the environment of mirap active. Default
-mirap.sh, which only a loop needs.</p>
+                <p>The job script of the training, one job with a GPU, which only a loop needs;
+of a loop with <code>mirap</code> that of its commands, with the environment of mirap
+active. Default gpu.sh.</p>
               </div>
             </td>
             <td>

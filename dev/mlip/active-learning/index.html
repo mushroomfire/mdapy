@@ -1553,6 +1553,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#training-with-mirap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training with mirap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-choice-of-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1993,6 +2004,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#training-with-mirap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training with mirap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-choice-of-frames" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2053,11 +2075,13 @@
 
 <h1 id="active-learning">Active learning<a class="headerlink" href="#active-learning" title="Permanent link">&para;</a></h1>
 <p><code>ActiveLearning</code> improves a <a href="../../simulation/potentials/mirap/">MIRAP</a> potential in rounds:
-it labels frames, trains a model with <a href="https://github.com/mushroomfire/mirap">mirap</a>, runs
-molecular dynamics with that model, and labels frames of these runs next. It takes a script of functions that would be written anyway, in this process or
-as jobs of a cluster, and goes on where it was stopped. For a set that is made once, without
-a model, see <a href="../generation/">Generated structures</a>; to choose from frames that are
-there, see <a href="../selection/">Choosing frames</a>.</p>
+it labels frames, trains a model with <a href="../training/"><code>train_mirap</code></a> on an NVIDIA GPU, runs
+molecular dynamics with that model, and labels frames of these runs next. It takes a script
+of functions that would be written anyway, in this process or as jobs of a cluster, and goes
+on where it was stopped. No other program is needed; that of <a href="#training-with-mirap">mirap</a>
+can train in its place. For a set that is made once, without a model, see
+<a href="../generation/">Generated structures</a>; to choose from frames that are there, see
+<a href="../selection/">Choosing frames</a>.</p>
 <p>A potential for aluminium, with the labels of MDAPY's <a href="../../dft/dft/">DFT</a>:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2093,58 +2117,59 @@ there, see <a href="../selection/">Choosing frames</a>.</p>
 <a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">starts</span><span class="o">=</span><span class="p">[</span><span class="n">box</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">1500</span><span class="p">)],</span>
 <a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">explore</span><span class="o">=</span><span class="n">explore</span><span class="p">,</span>
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">train</span><span class="o">=</span><span class="s2">"input.toml"</span><span class="p">,</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="n">train</span><span class="o">=</span><span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"preset"</span><span class="p">:</span> <span class="s2">"M"</span><span class="p">,</span> <span class="s2">"mole_experts"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}},</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="p">)</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">loop</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="nb">print</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">table</span><span class="p">)</span>  <span class="c1"># the errors of each round</span>
 <a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">model</span><span class="p">())</span>  <span class="c1"># the last model</span>
 </code></pre></div>
-<p><code>input.toml</code> is the input of <code>mirap train</code>, without the training set, the number of epochs
-and the folder, which the loop writes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[model]</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">preset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"M"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">type_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Al"</span><span class="p">]</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">cutoff_radial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">6.0</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">cutoff_angular</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.0</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">mole_experts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">[train]</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">valid_ratio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">batch_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">lr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">lr_min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-6</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">stage2_start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.67</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">compile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<p><code>train</code> holds the <a href="../training/#an-input-file-of-mirap"><code>settings</code></a> of <code>train_mirap</code>: a dict of
+the tables <code>"model"</code> and <code>"train"</code>, or a TOML file with them, such as the input of a <code>mirap train</code>.
+Without it the loop trains the size M with the defaults. Set <code>mole_experts</code> to <code>False</code> for one
+element or a few: every size of MIRAP otherwise has 8 experts for different compositions.
+Everything else that <code>train_mirap</code> takes goes there too:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">train</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="s2">"preset"</span><span class="p">:</span> <span class="s2">"M"</span><span class="p">,</span>  <span class="c1"># to be given when there is a table "model"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="s2">"cutoff_radial"</span><span class="p">:</span> <span class="mf">6.0</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="s2">"cutoff_angular"</span><span class="p">:</span> <span class="mf">5.0</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="s2">"mole_experts"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="p">},</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="s2">"train"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"valid_ratio"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"batch_size"</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span> <span class="s2">"stage2_start"</span><span class="p">:</span> <span class="mf">0.67</span><span class="p">},</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">}</span>
 </code></pre></div>
-<p>Any other key of mirap passes through. To tune a universal model rather than train a new
-one, give <code>init_from = "mirap-m-omat.pt"</code> in <code>[train]</code> and no table <code>[model]</code>: each round
-then starts from that model.</p>
+<p>The training set and the number of epochs are the loop's. A tenth of the frames is held out for
+the validation errors unless <code>valid_ratio</code> or <code>valid_xyz</code> says otherwise.</p>
 <h2 id="what-a-round-does">What a round does<a class="headerlink" href="#what-a-round-does" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Label.</strong> <code>label</code> gives a calculator, which computes energy, forces and virial of each new
    frame. A label that fails, such as a field that does not converge, is left out and counted;
    for magnetic cells give the calculator <a href="../../dft/scf/#rescuing-a-field"><code>rescue=True</code></a>.</li>
 <li><strong>Train.</strong> A new model on all labelled frames, for the same number of optimizer <code>steps</code>
-   in each round.</li>
+   in each round: <code>epochs</code> follows from the frames that are not held out.</li>
 <li><strong>Explore.</strong> <code>explore</code> runs from each of <code>starts</code>. A run ends early, and is counted as
-   broken, when two atoms come closer than <code>closest</code> allows, when the volume per atom leaves
-   half to twice that of its start, or when MDAPY raises an error, as for a force that is not
+   broken, when two atoms come closer than <code>closest</code> allows, when the atoms are hotter than
+   <code>hottest</code>, when the volume per atom leaves half to twice that of its start, or when MDAPY
+   raises an error, as for a force that is not
    finite. Its frames before that are kept. They are looked at as they are saved: what goes
-   wrong between two saved frames is seen at the second.</li>
-<li><strong>Grade.</strong> mirap gives each frame its <a href="#the-choice-of-frames">extrapolation grade</a>. A run
-   gives frames up to and including its first above <code>max_grade</code>: beyond it the model may
-   drive the atoms to states that no real material visits.</li>
-<li><strong>Choose.</strong> The share <code>random</code> of the <code>labels</code>, by default all, is drawn from these frames
-   whatever their grade; the others are taken from the highest grade down, each only if it is still new
-   after those taken before it. When fewer are new, fewer are labelled.</li>
+   wrong between two saved frames is seen at the second. Raise <code>hottest</code> for shocked or
+   laser-heated matter. To end a run for another reason, let
+   <code>explore</code> return.</li>
+<li><strong>Choose.</strong> Up to <code>labels</code> of these frames are drawn at random. With
+   <a href="#training-with-mirap">mirap</a> a share of them can be chosen by their extrapolation grade.</li>
 <li><strong>Measure.</strong> The chosen frames are labelled, and the errors of the model on them, which it
    was not trained on, go into the <a href="#the-table">table</a>. They join the training set of
    the next round.</li>
 </ol>
 <p>The loop ends when the errors on the random frames plus their standard error are within
-<code>target</code> in two rounds in a row, in which no run was broken or went beyond <code>max_grade</code>; when
+<code>target</code> in two rounds in a row, in which no run was broken; when
 no frame is new; or after <code>rounds</code>. It says which. Run again with a larger <code>rounds</code> or another
 <code>target</code>, the same script goes on.</p>
+<p>The first frames matter: a model trained on a handful can hold the atoms in a wrong state for a
+whole run, at a usual distance and temperature, and such frames would be labelled. Give
+<code>initial</code> some hundred frames that cover the volumes and the disorder of the runs, and look at
+<code>chosen.csv</code> and at the largest forces of the new labels after the first round.</p>
 <h2 id="on-a-cluster">On a cluster<a class="headerlink" href="#on-a-cluster" title="Permanent link">&para;</a></h2>
 <p>With <code>slurm=</code> each step becomes jobs, and the process of the script only submits them and
 waits. A test set, energies of free atoms and a target:</p>
@@ -2170,17 +2195,16 @@ waits. A test set, energies of free atoms and a target:</p>
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">starts</span><span class="o">=</span><span class="p">[</span><span class="n">box</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">1500</span><span class="p">)],</span>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">explore</span><span class="o">=</span><span class="n">explore</span><span class="p">,</span>
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">train</span><span class="o">=</span><span class="s2">"input.toml"</span><span class="p">,</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">train</span><span class="o">=</span><span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"preset"</span><span class="p">:</span> <span class="s2">"M"</span><span class="p">,</span> <span class="s2">"mole_experts"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}},</span>
 <a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">atom_energies</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="o">-</span><span class="mf">59.64</span><span class="p">},</span>  <span class="c1"># of the free atom, with the same pseudopotential</span>
 <a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">target</span><span class="o">=</span><span class="p">{</span><span class="s2">"energy"</span><span class="p">:</span> <span class="mf">0.003</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">},</span>  <span class="c1"># eV per atom, eV/Å</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">slurm</span><span class="o">=</span><span class="n">Slurm</span><span class="p">(</span><span class="n">explore</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="s2">"mirap.sh"</span><span class="p">,</span> <span class="n">tasks</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">slurm</span><span class="o">=</span><span class="n">Slurm</span><span class="p">(</span><span class="n">explore</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">tasks</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>
 <a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="p">)</span>
 <a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="n">loop</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 <a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="nb">print</span><span class="p">(</span><span class="n">loop</span><span class="o">.</span><span class="n">table</span><span class="p">)</span>
 </code></pre></div>
-<p><code>gpu.sh</code> and <code>mirap.sh</code> are job scripts as you write them for your cluster, with the line
-<code>{command}</code> where the work goes. <code>mirap.sh</code> activates the environment of mirap, which may be
-another one than that of MDAPY:</p>
+<p><code>gpu.sh</code> is a job script as you write it for your cluster, with the line
+<code>{command}</code> where the work goes. The runs, the labels and the training may have a script each:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="ch">#!/bin/bash</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1">#SBATCH --partition=gpu</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">#SBATCH --gres=gpu:1</span>
@@ -2199,8 +2223,9 @@ computes itself. It may be killed at any time and started again.</p>
   <code>print(loop.table)</code>, is not reached in a job.</li>
 <li><code>tasks</code> jobs share the labels, or the runs, of a round as one array. A result is kept as
   soon as it is there, so a job at its time limit loses only what it was at. What a job left
-  undone, through a time limit, a node or preemption, goes into the next one; a training goes
-  on from its checkpoint.</li>
+  undone, through a time limit, a node or preemption, goes into the next one.</li>
+<li>A training is one job with one GPU. It goes on from its checkpoint, written after every epoch,
+  in the next job, so its time limit may be shorter than the training, but not than an epoch.</li>
 <li>Choose the time limit of the jobs well above the time of one run and of one label: either
   starts from its beginning in the next job, is <a href="#errors">given up</a> after three, and a run
   gives none of its frames before it ends.</li>
@@ -2210,7 +2235,8 @@ computes itself. It may be killed at any time and started again.</p>
   short job or <code>cron</code>: it takes in what the jobs have done, submits the next and returns.</li>
 </ul>
 <h3 id="the-rounds-of-aluminium">The rounds of aluminium<a class="headerlink" href="#the-rounds-of-aluminium" title="Permanent link">&para;</a></h3>
-<p>This script reached its target after three rounds, in 10 hours with the waiting for the queue.
+<p>This script, but for the training, which was that of <a href="#training-with-mirap">mirap</a> with
+<code>max_grade=10</code>, reached its target after three rounds, in 10 hours with the waiting for the queue.
 It was killed twice on the way and started again, the second time with <code>labels=20</code>, to spend less
 on the last round:</p>
 <table>
@@ -2384,10 +2410,10 @@ cells in <code>starts</code> save the most.</p>
 </tr>
 <tr>
 <td><code>train</code></td>
-<td>str or path</td>
+<td>dict, str or path</td>
+<td><code>None</code></td>
 <td></td>
-<td></td>
-<td>the input file of mirap, without <code>train_xyz</code>, <code>epochs</code>, <code>resume</code> and <code>out_dir</code></td>
+<td>the <code>settings</code> of <a href="../training/#an-input-file-of-mirap"><code>train_mirap</code></a>, without <code>train_xyz</code> and <code>epochs</code>; by default those of its own. With <code>mirap</code> its <a href="#training-with-mirap">input file</a></td>
 </tr>
 <tr>
 <td><code>test</code></td>
@@ -2408,7 +2434,7 @@ cells in <code>starts</code> save the most.</p>
 <td>float64</td>
 <td>1</td>
 <td></td>
-<td>the share of them drawn at random; the others are <a href="#the-choice-of-frames">chosen by their grade</a></td>
+<td>the share of them drawn at random; the others are <a href="#the-choice-of-frames">chosen by their grade</a>, which needs <code>mirap</code></td>
 </tr>
 <tr>
 <td><code>closest</code></td>
@@ -2418,11 +2444,18 @@ cells in <code>starts</code> save the most.</p>
 <td>two atoms closer than this fraction of the sum of their covalent radii end a run, as in <a href="../checks/"><code>check_frames</code></a></td>
 </tr>
 <tr>
+<td><code>hottest</code></td>
+<td>float64</td>
+<td>10000</td>
+<td>K</td>
+<td>atoms hotter than this end a run, by the <code>velocities</code> of its frames where they have them</td>
+</tr>
+<tr>
 <td><code>max_grade</code></td>
 <td>float64</td>
-<td>10</td>
+<td><code>None</code>; 10 with <code>mirap</code></td>
 <td></td>
-<td>a run gives no frames after its first of a higher grade; <code>None</code>, only with <code>random=1</code>, for a <a href="#without-grades">loop without grades</a></td>
+<td>a run gives no frames after its first of a higher grade, which needs <code>mirap</code>; <code>None</code>, only with <code>random=1</code>, for a <a href="#without-grades">loop without grades</a></td>
 </tr>
 <tr>
 <td><code>target</code></td>
@@ -2462,9 +2495,9 @@ cells in <code>starts</code> save the most.</p>
 <tr>
 <td><code>mirap</code></td>
 <td>str</td>
-<td><code>"mirap"</code></td>
+<td><code>None</code></td>
 <td></td>
-<td>the command, such as its path in another environment</td>
+<td>the command mirap, such as its path in another environment, to <a href="#training-with-mirap">train with it</a></td>
 </tr>
 <tr>
 <td><code>slurm</code></td>
@@ -2504,9 +2537,9 @@ cells in <code>starts</code> save the most.</p>
 <tr>
 <td><code>train</code></td>
 <td>str or path</td>
-<td><code>"mirap.sh"</code></td>
+<td><code>"gpu.sh"</code></td>
 <td></td>
-<td>the job script of the training and the grades</td>
+<td>the job script of the training, and of the grades</td>
 </tr>
 <tr>
 <td><code>tasks</code></td>
@@ -2652,19 +2685,64 @@ is that of properties computed with the same DFT, as in
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  round-000/
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    to-label.xyz         the frames to label
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    labels/00017.xyz     a file for each label, or 00017.failed with the reason
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    train/               input.toml, train.xyz, mirap.txt and what else mirap writes
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    runs/0007.xyz        the frames of a run, and 0007.json with why it ended
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    grade/               the grades of the frames
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    errors.json          the row of the table
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    jobs/                the job scripts as submitted, and what the jobs printed
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  round-001/ ...
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    train/               train.xyz, train.json with the settings, and the folder of train_mirap;
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                         the file trained tells that mirap.txt is the final model
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    runs/0007.xyz        the frames of a run, and 0007.json with why it ended
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    grade/               which frames were chosen, and with mirap their grades
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    errors.json          the row of the table
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    jobs/                the job scripts as submitted, and what the jobs printed
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  round-001/ ...
 </code></pre></div>
 <p>A file that is there is whole and is not computed again; to repeat something, delete its
 file and those that followed from it. <code>starts</code>, <code>explore</code>, <code>labels</code>, <code>random</code>, <code>max_grade</code>, <code>target</code>,
-<code>rounds</code> and <code>input.toml</code> may be changed between two starts of the script and hold from the
-next step on. The calculator and <code>atom_energies</code> may not. All columns and <code>info</code> of the
+<code>rounds</code> and <code>train</code> may be changed between two starts of the script and hold from the
+next step on; a training that has written its first checkpoint keeps its settings, unless you delete its folder
+<code>train</code>. The calculator, <code>atom_energies</code> and what trains, <code>train_mirap</code> or mirap, may not. All columns and <code>info</code> of the
 labelled frames are kept in the training sets, such as magnetic moments.</p>
+<h2 id="training-with-mirap">Training with mirap<a class="headerlink" href="#training-with-mirap" title="Permanent link">&para;</a></h2>
+<p>With <code>mirap=</code>, the command of the program <a href="https://github.com/mushroomfire/mirap">mirap</a>
+(<code>pip install pymirap</code>) or its path in another environment, that program trains. Take it for
+what <code>train_mirap</code> <a href="../training/#what-is-not-there-yet">does not have yet</a>, such as the larger sizes
+or the tuning of a universal model, and for extrapolation grades. <code>train</code> is then its input
+file, without <code>train_xyz</code>, <code>epochs</code>, <code>resume</code> and <code>out_dir</code>, which the loop writes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">[model]</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">preset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"M"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">type_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Al"</span><span class="p">]</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">cutoff_radial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">6.0</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">cutoff_angular</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5.0</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">mole_experts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="k">[train]</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">valid_ratio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">batch_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">lr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">lr_min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-6</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">stage2_start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.67</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">compile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">loop</span> <span class="o">=</span> <span class="n">ActiveLearning</span><span class="p">(</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="s2">"al-mirap"</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">initial</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">cells</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">starts</span><span class="o">=</span><span class="p">[</span><span class="n">box</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">1500</span><span class="p">)],</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">explore</span><span class="o">=</span><span class="n">explore</span><span class="p">,</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">train</span><span class="o">=</span><span class="s2">"input.toml"</span><span class="p">,</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">mirap</span><span class="o">=</span><span class="s2">"/path/to/envs/mirap/bin/mirap"</span><span class="p">,</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="n">slurm</span><span class="o">=</span><span class="n">Slurm</span><span class="p">(</span><span class="n">explore</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"gpu.sh"</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="s2">"mirap.sh"</span><span class="p">,</span> <span class="n">tasks</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="p">)</span>
+</code></pre></div>
+<p><code>mirap.sh</code> is a job script that activates the environment of mirap, which need not have MDAPY.
+Any other key of mirap passes through. To tune a universal model rather than train a new
+one, give <code>init_from = "mirap-m-omat.pt"</code> in <code>[train]</code> and no table <code>[model]</code>: each round
+then starts from that model.</p>
+<p>After the runs, mirap grades their frames, in a job of its own. A run gives frames up to and
+including its first above <code>max_grade</code>, by default 10: beyond it the model may drive the atoms to
+states that no real material visits. The share <code>random</code> of the <code>labels</code> is drawn from these
+frames whatever their grade; the others are taken from the highest grade down, each only if it is
+still new after those taken before it. When fewer are new, fewer are labelled. A <code>target</code>
+then also asks that no run went beyond <code>max_grade</code>.</p>
 <h2 id="the-choice-of-frames">The choice of frames<a class="headerlink" href="#the-choice-of-frames" title="Permanent link">&para;</a></h2>
 <p>mirap's extrapolation grade writes the environment of an atom in the basis of a set of
 environments of the training set, chosen to span the largest volume, separately for each
@@ -2710,20 +2788,24 @@ five rounds of up to 40 labels, five loops of each kind that share the first mod
 energy surface of an EAM potential is much simpler than that of DFT, so this comparison may not
 show what a better choice gives with DFT labels.</p>
 <h3 id="without-grades">Without grades<a class="headerlink" href="#without-grades" title="Permanent link">&para;</a></h3>
-<p>With <code>max_grade=None</code> step 4 and its job are left out: the frames to label are drawn from all
-frames of the runs, which only <code>closest</code>, the volume and errors end early. <code>rank</code>, <code>beyond</code> and <code>cut</code>
+<p>Without <code>mirap</code>, or with <code>max_grade=None</code>, there are no grades and no job for them: the frames to label are drawn from all
+frames of the runs, which only <code>closest</code>, <code>hottest</code>, the volume and errors end early. <code>rank</code>, <code>beyond</code> and <code>cut</code>
 are then empty in the table, the log lists no errors by grade, and <code>target</code> asks only that no
-run was broken. The limit protects when the first model is weak: in a loop for aluminium that
+run was broken. The limit of the grade protects when the first model is weak: in a loop for aluminium that
 began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å, and one
 of these runs went on to twice its volume.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>InvalidParameter</code>: a parameter that is not valid, a job script without <code>{command}</code>, a
-  key in <code>input.toml</code> that is the loop's, a calculator or <code>atom_energies</code> other than those of the first labels, or another
-  process at work in the folder.</li>
+  key in <code>train</code> that is the loop's or that <code>train_mirap</code> does not have, <code>max_grade</code> or <code>random</code> below 1 without
+  <code>mirap</code>, no GPU for the training, a calculator or <code>atom_energies</code> other than those of the first labels, a loop
+  that began with the other of <code>train_mirap</code> and mirap, or another process at work in the folder.</li>
 <li><code>CalculationFailed</code>: more than a fifth of the labels of a round failed, no run gave a frame,
-  mirap ended with an error, or three jobs in a row did nothing. The message holds the end of
+  the training ended with an error, or three jobs in a row did nothing. The message holds the error or the end of
   the output. After the cause is mended, the same script goes on.</li>
+<li><code>MemoryError</code>: a step of the training does not fit in the memory of the GPU, in this process; from a
+  job it comes as <code>CalculationFailed</code> with the same message. Give a smaller <code>batch_size</code> or <code>batch_atoms</code> in <code>train</code>,
+  and delete the folder <code>train</code> of the round if it holds <code>training.npz</code>.</li>
 </ul>
 <p>A label, or a run, that was started three times and never ended is given up, as one
 that takes its process down. A preemption is not counted when Slurm queues the same job

@@ -87,7 +87,7 @@ render(
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `degrees` | sequence of int32 | (4, 6) | | 阶数 $l$，0 到 20 |
+| `degrees` | int32 序列 | (4, 6) | | 阶数 $l$，0 到 20 |
 | `num_neighbors` | int32 | `None` | | 最近邻个数；当它、`cutoff` 和 `voronoi` 都未给出时取 12 |
 | `cutoff` | float64 | `None` | Å | 改为以距离小于它的原子为近邻 |
 | `voronoi` | bool | `False` | | 改为以共享 [Voronoi 胞](voronoi.md)面的原子为近邻 |
@@ -106,7 +106,7 @@ render(
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `degrees` | tuple of int32 | 阶数 |
+| `degrees` | int32 元组 | 阶数 |
 | `q` | (N, degrees) float64 | 每个原子的 $q_l$，每个阶数一列；没有近邻的原子为 0 |
 | `average` | bool | 参数是否经过平均 |
 | `result[l]` | (N,) float64 | $l$ 阶参数 |

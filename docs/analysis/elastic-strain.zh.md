@@ -52,7 +52,7 @@ render(dipole, "images/elastic-strain.png", color=strain.volumetric, colormap="c
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `structure` | (N,) int8 | 每个原子的结构，是 `names` 中的索引；对应的列为 `elastic_strain_structure` |
-| `names`, `colors` | tuple of str, tuple of (3,) float64 | other、fcc、hcp、bcc、cubic_diamond、hexagonal_diamond 及其颜色（与 [PTM](ptm.md) 相同） |
+| `names`, `colors` | str 元组，(3,) float64 元组 | other、fcc、hcp、bcc、cubic_diamond、hexagonal_diamond 及其颜色（与 [PTM](ptm.md) 相同） |
 | `strain_tensor` | (N, 3, 3) float64 | 晶体中每个原子在空间坐标系中的弹性应变 $\varepsilon$，其他原子为零；对应的列为 `elastic_strain` |
 | `volumetric` | (N,) float64 | $\operatorname{tr}\varepsilon / 3$，不属于晶体的原子为零；对应的列为 `elastic_volumetric_strain` |
 

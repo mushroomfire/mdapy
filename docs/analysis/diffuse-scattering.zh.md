@@ -159,7 +159,7 @@ with plot.style():
 | `laue` | bool | `False` | | 强度是否以 Laue 单位表示（除以权重的方差） |
 | `symmetrize` | str | `None` | | `"cubic"`，对立方体的 48 个旋转和反射取平均；盒子沿每个轴的晶胞数须相同。这些像同时含有 q 和 −q，因此平均后两者没有差别，而反常散射项会造成这种差别 |
 | `tolerance` | float64 | 1e-6 | | 非均匀变换的相对容差，从 1e-14 到 0.1 |
-| `anomalous` | dict of str to tuple of float64 | `None` | electrons | 某些元素的反常散射项 f′ 和 f″，其 X 射线形状因子取为 f(q) + f′ + i f″；仅用于 X 射线，且用于没有给定权重的元素。[Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993) 之类的表格按能量给出它们，其 f₁ 为 Z + f′ |
+| `anomalous` | str 到 float64 元组的 dict | `None` | electrons | 某些元素的反常散射项 f′ 和 f″，其 X 射线形状因子取为 f(q) + f′ + i f″；仅用于 X 射线，且用于没有给定权重的元素。[Henke, Gullikson and Davis (1993)](../reference/references.md#henke1993) 之类的表格按能量给出它们，其 f₁ 为 Z + f′ |
 | `partials` | bool | `False` | | 结果是否保留每种元素的振幅，用于原子对的偏强度和 `PowderProfile.weighted`；不能与 `symmetrize` 同用 |
 
 `compute(system, *, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数；体系需要 `element` 列，且盒子在 x、y、z 方向周期、棱沿这些方向（即立方轴）。

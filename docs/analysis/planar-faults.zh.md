@@ -71,8 +71,8 @@ render(
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
 | `fault` | (N,) int8 | 每个原子的类型，是 `names` 中的索引 |
-| `names` | tuple of str | `non-hcp`、`other hcp`、`intrinsic stacking fault`、`coherent twin boundary` 和 `multilayer stacking fault`（编号与 OVITO 相同），以及 `extrinsic stacking fault` |
-| `colors` | tuple of (3,) float64 | 每种类型的默认颜色 |
+| `names` | str 元组 | `non-hcp`、`other hcp`、`intrinsic stacking fault`、`coherent twin boundary` 和 `multilayer stacking fault`（编号与 OVITO 相同），以及 `extrinsic stacking fault` |
+| `colors` | (3,) float64 元组 | 每种类型的默认颜色 |
 | `interatomic_distance` | (N,) float64 | 每个原子所匹配晶格中最近邻间距（Å） |
 | `counts()` | dict of str to int64 | 每种类型的原子数 |
 | `areas()` | dict of str to float64 | 内禀层错、共格孪晶界和外禀层错的面积（Å²） |

@@ -65,7 +65,7 @@ with plot.style():
 | `edges` | (bins + 1,) float64 | 区间边界（Å） |
 | `correlation` | (degrees, bins) float64 | 每个阶数的关联 $G_l(r)$；没有原子对的区间为 NaN，对所有原子都为零的阶数（如 fcc 中的奇数阶）也为 NaN |
 | `pairs` | (bins,) int64 | 每个区间内的原子对数，每对只计一次 |
-| `degrees` | tuple of int32 | 每一行对应的阶数；`result[6]` 是 6 阶那一行 |
+| `degrees` | int32 元组 | 每一行对应的阶数；`result[6]` 是 6 阶那一行 |
 
 **噪声。** 对于取向随机的环境，当一个区间内有 $n$ 个原子对时，$G_l$ 在 0 附近的涨落约为 $1/\sqrt{(2l+1)\,n}$；相邻原子协同运动时涨落更大。
 

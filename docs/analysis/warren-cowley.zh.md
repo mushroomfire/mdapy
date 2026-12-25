@@ -79,8 +79,8 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `cutoff` | float64 or sequence of float64 | `None` | Å | 距离小于它的是近邻；递增的截断半径构成壳层，每层从前一个截断半径到它自己的截断半径 |
-| `num_neighbors` | int32 or sequence of int32 | `None` | | 代替 `cutoff`，最近邻个数；序列表示依次由这么多个最近邻构成的壳层，如 fcc 中的 (12, 6, 24) |
+| `cutoff` | float64 或 float64 序列 | `None` | Å | 距离小于它的是近邻；递增的截断半径构成壳层，每层从前一个截断半径到它自己的截断半径 |
+| `num_neighbors` | int32 或 int32 序列 | `None` | | 代替 `cutoff`，最近邻个数；序列表示依次由这么多个最近邻构成的壳层，如 fcc 中的 (12, 6, 24) |
 
 `compute(system, *, neighbors=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数；体系需要 `element` 列。给定的近邻列表必须达到截断半径，或包含每个原子的 `num_neighbors` 个最近邻。
 
@@ -90,7 +90,7 @@ with plot.style():
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `elements` | tuple of str | 元素，按原子序数排列 |
+| `elements` | str 元组 | 元素，按原子序数排列 |
 | `alpha` | (n, n) float64 | $\alpha_{ab}$，第 $a$ 行第 $b$ 列；某元素的原子没有近邻时为 NaN；有壳层时为 (shells, n, n) |
 | `result[a, b]` | float64 | 一个参数；有壳层时为各壳层组成的数组 |
 | `result[a, b, shell]` | float64 | 一个壳层的参数 |

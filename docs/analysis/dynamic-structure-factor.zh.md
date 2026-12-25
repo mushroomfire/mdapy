@@ -117,7 +117,7 @@ with plot.style():
 | `length` | (Q,) float64 | 1/Å | 每组的长度，球壳中为平均值 |
 | `q` | (Q, 3) float64 or None | 1/Å | 波矢；球壳时为 None |
 | `reduced` | (Q, 3) float64 or None | | 同上，以晶胞的倒易点阵矢量为单位，即 `Phonons.frequencies` 所用的单位 |
-| `distances`, `labels` | (Q,) float64, tuple, or None | 1/Å | 每组在路径上的位置和特殊点，同 `BandStructure` |
+| `distances`, `labels` | (Q,) float64、元组，或 None | 1/Å | 每组在路径上的位置和特殊点，同 `BandStructure` |
 | `indices`, `group`, `counts` | (W, 3), (W,), (Q,) int64 | | 以盒子波矢为单位的每个波矢、它所属的组、每组的大小 |
 
 温度对应密度下的盒子，相对 `cell` 超胞的应变可相差至多 5 %。

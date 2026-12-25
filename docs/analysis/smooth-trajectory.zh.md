@@ -50,7 +50,7 @@ with plot.style():
 
 | 名称 | 类型 | 含义 |
 |---|---|---|
-| `frames` | sequence of `System` | 各帧原子相同，如 [`Trajectory`](../structures/trajectory.md)；帧带 `id` 列时按该列匹配，否则按相同顺序；没有 `image` 列时，原子在帧间的移动必须小于盒子的一半 |
+| `frames` | `System` 序列 | 各帧原子相同，如 [`Trajectory`](../structures/trajectory.md)；帧带 `id` 列时按该列匹配，否则按相同顺序；没有 `image` 列时，原子在帧间的移动必须小于盒子的一半 |
 | `window` | int32 | 参与平均的帧数：本帧、之前的 `(window - 1) // 2` 帧和之后的 `window // 2` 帧，超出两端时重复首末帧；1 表示位置保持不变 |
 
 ## 结果 { #results }

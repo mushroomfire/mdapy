@@ -90,8 +90,8 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `plus` | str or sequence of str | | | 有序度为正时位于立方晶胞顶角的元素 |
-| `minus` | str or sequence of str | | | 有序度为正时位于体心的元素 |
+| `plus` | str 或 str 序列 | | | 有序度为正时位于立方晶胞顶角的元素 |
+| `minus` | str 或 str 序列 | | | 有序度为正时位于体心的元素 |
 | `a` | float64 | | Å | 近似的晶格常数：沿每个轴，盒子容纳最接近其长度除以 `a` 的整数个立方晶胞，格点间距由盒子除以晶胞数得到 |
 | `lattice` | str | `"bcc"` | | 晶格，`LATTICES` 之一，其中只有 bcc |
 | `origin` | (3,) float64 | 盒子原点 | Å | 第一个亚晶格上的一个格点，即顶角 |
@@ -106,7 +106,7 @@ with plot.style():
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `elements` | tuple of str | 元素，按原子序数排列 |
+| `elements` | str 元组 | 元素，按原子序数排列 |
 | `cells` | (3,) int64 | 沿 x、y、z 的立方晶胞数 |
 | `sublattice` | (N,) int8 | 立方晶胞顶角上的原子为 +1，体心上的为 −1 |
 | `spin` | (N,) int8 | plus 元素的原子取其亚晶格值，minus 元素的取其相反数，其他元素为 0 |

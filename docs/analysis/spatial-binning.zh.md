@@ -134,10 +134,10 @@ fixed.counts[:5]  # 铜下方没有原子
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `column` | str | | | 一列、某个分量（如 `positions.z`），或对各列的表达式，与 `system[...]` 接收的相同 |
-| `bins` | int32 or sequence of int32 | | | 每个轴上的分箱数，或对所有轴用一个数 |
-| `axes` | int32, str or a sequence of them | `"z"` | | 分箱所沿的盒子矢量，取 0、1、2 或 x、y、z 中的一到三个 |
+| `bins` | int32 或 int32 序列 | | | 每个轴上的分箱数，或对所有轴用一个数 |
+| `axes` | int32、str 或它们的序列 | `"z"` | | 分箱所沿的盒子矢量，取 0、1、2 或 x、y、z 中的一到三个 |
 | `reduction` | str | `"mean"` | | `REDUCTIONS` 之一：`"mean"`、`"sum"`、`"density"`（每 Å³ 的总和）、`"min"`、`"max"`、`"mass_mean"`（按质量加权）、`"temperature"`（速度的温度，相对每个分箱的质心）或 `"stress"`（每个原子的维里与相对质心的速度给出的应力，GPa，拉伸为正） |
-| `bounds` | sequence of (float64, float64) or `None` | `None` | Å | 每个轴分箱的范围，沿其盒子矢量从 (0, 0, 0) 起的 (lo, hi)，或用 `None` 表示盒子本身：见[固定分箱](#fixed-bins) |
+| `bounds` | (float64, float64) 序列或 `None` | `None` | Å | 每个轴分箱的范围，沿其盒子矢量从 (0, 0, 0) 起的 (lo, hi)，或用 `None` 表示盒子本身：见[固定分箱](#fixed-bins) |
 
 `compute(system)` 接收体系。沿周期矢量方向原子先卷回盒内；沿其他方向，盒外原子被排除。给 `bounds` 时，超出某个轴范围的原子被排除，用于 `"density"` 和 `"stress"` 的分箱体积为盒子体积除以分箱数再乘以各盒子矢量被范围覆盖的部分。
 
@@ -149,7 +149,7 @@ fixed.counts[:5]  # 铜下方没有原子
 |---|---|---|
 | `values` | (n1[, n2[, n3]]) float64 | 每个分箱中归约后的性质，性质有多个分量时最后一轴为分量，应力则有两轴 (3, 3)；空分箱的均值、最小值、最大值为 NaN，原子少于两个的分箱的温度为 NaN |
 | `counts` | (n1[, n2[, n3]]) int64 | 每个分箱的原子数 |
-| `centers` | tuple of (n,) float64 | 每个轴上各分箱中心沿其盒子矢量的位置（Å），从盒子原点起，给 `bounds` 时从 (0, 0, 0) 起 |
+| `centers` | (n,) float64 元组 | 每个轴上各分箱中心沿其盒子矢量的位置（Å），从盒子原点起，给 `bounds` 时从 (0, 0, 0) 起 |
 
 分箱按给定轴的顺序编号：`values[i, j]` 是沿第一个轴第 `i` 个、沿第二个轴第 `j` 个分箱。
 

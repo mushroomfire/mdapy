@@ -87,8 +87,8 @@ edge_threshold=0.0)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `index` | sequence of int32 | `(0, 0, 12, 0)` | | 中心的 Voronoi 指数：具有 3、4、5、… 条棱的面数；省略的数为零 |
-| `network` | sequence of str | 全部五种 | | 把中心连成网络的连接类型；无论它取什么，每种类型都会被找出并计数 |
+| `index` | int32 序列 | `(0, 0, 12, 0)` | | 中心的 Voronoi 指数：具有 3、4、5、… 条棱的面数；省略的数为零 |
+| `network` | str 序列 | 全部五种 | | 把中心连成网络的连接类型；无论它取什么，每种类型都会被找出并计数 |
 | `face_threshold`, `relative_face_threshold`, `edge_threshold` | float64 | 0 | Å², , Å | 不计的面和棱，同 [Voronoi 分析](voronoi.md#parameters) |
 
 `compute(system, *, centers=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的 `progress` 和 `cancel`，不接收近邻列表。`centers`（(N,) bool）代替指数来指定中心：某种元素的原子、几种指数的原子或随机抽取的原子。
@@ -104,7 +104,7 @@ edge_threshold=0.0)`
 | `shifts` | (P, 3) int64 | 第二个中心的周期镜像：两者之间的矢量为 `x[j] - x[i] + shifts @ box.matrix` |
 | `shared` | (P,) int64 | 同时处于两个壳层中的原子数 |
 | `kind` | (P,) int8 | 每个连接的类型，是 `kinds` 中的索引 |
-| `kinds` | tuple of str | `("vertex", "edge", "face", "four", "interpenetrating")`；`np.array(result.kinds)[result.kind]` 给出每个连接的类型名 |
+| `kinds` | str 元组 | `("vertex", "edge", "face", "four", "interpenetrating")`；`np.array(result.kinds)[result.kind]` 给出每个连接的类型名 |
 | `counts` | dict of str to int64 | 每种类型的连接数，每个计一次：一个中心平均有 2 × `counts` / `centers.sum()` 个 |
 | `cluster` | (N,) int64 | 每个中心所在的网络，按大小从大到小从 0 编号，没有连接的中心自成一个网络；其他原子为 −1；对应的列为 `cluster` |
 | `sizes` | (clusters,) int64 | 每个网络中的中心数 |

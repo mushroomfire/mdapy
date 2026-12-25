@@ -45,7 +45,7 @@ for name, these in (("drift", frames), ("steady", steady)):
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `frames` | sequence of `System` | | 各帧，如 [`Trajectory`](../structures/trajectory.md)、其切片或列表 |
+| `frames` | `System` 序列 | | 各帧，如 [`Trajectory`](../structures/trajectory.md)、其切片或列表 |
 | `reference` | int32 | `0` | 保持其质心的那一帧；负数从末尾数起 |
 | `atoms` | 掩码或索引 | 全部 | 第一帧中保持其质心的原子，相当于 OVITO 的“仅选中的原子” |
 | `unwrap` | bool | `True` | 跨越周期边界追踪原子以求质心，否则直接使用给定位置 |

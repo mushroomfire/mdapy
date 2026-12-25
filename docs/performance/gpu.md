@@ -189,21 +189,22 @@ several times their number, or over that of several where each has as many atoms
 
 The size XL, with one message layer, trained on the same data, for the same alloy, also on
 four V100-PCIE-32GB of one node, on OpenMPI 4.1.6 built with CUDA. At constant pressure
-each step computes the virial, and on several GPUs builds the neighbor list too:
+each step computes the virial:
 
 | Atoms | GPUs | XL, constant volume | XL, constant pressure |
 |---|---:|---:|---:|
-| 256,000 | 1 | 188.3 | 189.7 |
-| 256,000 | 2 | 98.7 (95 %) | 123.9 (77 %) |
-| 256,000 | 4 | 52.4 (90 %) | 66.0 (72 %) |
-| 1,000,188 | 1 | 762.6 | 766.6 |
-| 1,000,188 | 2 | 392.6 (97 %) | 478.5 (80 %) |
-| 1,000,188 | 4 | 200.7 (95 %) | 250.4 (77 %) |
+| 256,000 | 1 | 188.3 | 191.3 |
+| 256,000 | 2 | 98.7 (95 %) | 100.0 (96 %) |
+| 256,000 | 4 | 52.4 (90 %) | 53.7 (89 %) |
+| 1,000,188 | 1 | 762.6 | 765.8 |
+| 1,000,188 | 2 | 392.6 (97 %) | 394.6 (97 %) |
+| 1,000,188 | 4 | 200.7 (95 %) | 203.7 (94 %) |
 | 500,000 for each GPU | 1 | 379.2 | |
 | 500,000 for each GPU | 2 | 386.3 (98 %) | |
 | 500,000 for each GPU | 4 | 398.9 (95 %) | |
 
-Each case of MIRAP ran once.
+Each case of MIRAP ran once, those of 256,000 atoms at constant pressure twice, of which
+the mean is given.
 
 XL needs much memory. In mixed precision a V100 of 32 GB took 1,000,188 atoms of this alloy, at
 constant volume and at constant pressure, and four of them 3,456,000 at constant volume,

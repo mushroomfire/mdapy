@@ -475,7 +475,7 @@ bool Neighbors::update(Atoms& atoms, const Box& box) {
     return true;
 }
 
-bool Neighbors::stale(Atoms& atoms, const Box& box) {
+bool Neighbors::stale(Atoms& atoms, const Box& box, double ghosts) {
     Impl& l = *impl_;
     Atoms::Impl& a = atoms.impl();
     const double reach = l.cutoff + l.skin;
@@ -489,7 +489,11 @@ bool Neighbors::stale(Atoms& atoms, const Box& box) {
     }
     if (!build) {
         // the atoms moved, and the box changed shape: a pair can come closer
-        // by twice the largest displacement and by its length times the strain
+        // by twice the largest displacement and by its length times the strain,
+        // and so can an atom that was too far from the brick for a ghost. The
+        // box of a brick and its ghosts has the strain of the whole box, as
+        // its faces stay at the same fractions of it
+        const std::int64_t own = a.active();
         double m[9];
         inverse_times(l.box_built, box, m);
         double strain = 0.0;
@@ -502,18 +506,20 @@ bool Neighbors::stale(Atoms& atoms, const Box& box) {
         strain = std::sqrt(strain);
         Matrix mm{};
         std::memcpy(mm.m, m, sizeof(m));
-        l.displacement.resize(static_cast<std::size_t>(n));
-        moved<<<blocks(n), kBlock>>>(
-            n, a.x.data(), l.x_built.data(), make_double3(box.lo[0], box.lo[1], box.lo[2]),
-            make_double3(l.box_built.lo[0], l.box_built.lo[1], l.box_built.lo[2]), mm,
-            l.displacement.data());
-        MDAPY_LAUNCHED();
-        const double farthest =
-            n > 0 ? std::sqrt(largest(l.displacement.data(), n)) : 0.0;
+        double farthest = 0.0;
+        if (own > 0) {
+            l.displacement.resize(static_cast<std::size_t>(own));
+            moved<<<blocks(own), kBlock>>>(
+                own, a.x.data(), l.x_built.data(), make_double3(box.lo[0], box.lo[1], box.lo[2]),
+                make_double3(l.box_built.lo[0], l.box_built.lo[1], l.box_built.lo[2]), mm,
+                l.displacement.data());
+            MDAPY_LAUNCHED();
+            farthest = std::sqrt(largest(l.displacement.data(), own));
+        }
         if (!std::isfinite(farthest)) {
             throw NotFinite("the positions are not finite: atoms may have overlapped");
         }
-        build = 2.0 * farthest + reach * strain > l.skin;
+        build = 2.0 * farthest + std::max(reach, ghosts) * strain > l.skin;
     }
     return build;
 }

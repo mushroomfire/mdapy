@@ -596,12 +596,14 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             nb::arg("atoms"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
         .def(
             "stale",
-            [](Neighbors& l, Atoms& a, Matrix h, Vector lo, std::array<bool, 3> pbc) {
+            [](Neighbors& l, Atoms& a, Matrix h, Vector lo, std::array<bool, 3> pbc,
+               double ghosts) {
                 const Box box = make_box(h, lo, pbc);
                 nb::gil_scoped_release release;
-                return l.stale(a, box);
+                return l.stale(a, box, ghosts);
             },
-            nb::arg("atoms"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+            nb::arg("atoms"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
+            nb::arg("ghosts") = 0.0)
         .def(
             "build",
             [](Neighbors& l, Atoms& a, Matrix h, Vector lo, std::array<bool, 3> pbc) {

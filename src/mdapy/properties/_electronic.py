@@ -57,6 +57,7 @@ from mdapy.properties._phonons import (
     primitive_cell,
 )
 from mdapy.properties._zero_field import ZeroFieldSplitting, _occupied, _spin_spin
+from mdapy.transform._periodic import replicate
 
 
 def _keeping_moments(operations: _Operations, moments: np.ndarray) -> _Operations:
@@ -662,6 +663,27 @@ def _warn_apart(counts: np.ndarray, repeats: np.ndarray, level: int) -> None:
             "can turn frequencies imaginary",
             stacklevel=level,
         )
+
+
+def _of_repeats(
+    record: dict[str, Any], atoms: int, counts: np.ndarray
+) -> dict[str, Any]:
+    """The record of a labelled field of a cell of so many atoms as that of
+    its repeats: the mesh, the bands and the moments given to atoms are those
+    of the supercell, and the label says under "cell" what was computed."""
+    copies, record = int(np.prod(counts)), dict(record)
+    given, label = dict(record["arguments"]), dict(record["hessian"])
+    label["cell"] = {
+        "atoms": atoms,
+        "repeats": counts.tolist(),
+        **{name: given[name] for name in ("kpoints", "bands", "magmoms")},
+    }
+    mesh = (np.asarray(given["kpoints"], dtype=int) // counts).tolist()
+    given.update(kpoints=mesh, bands=given["bands"] * copies)
+    if isinstance(given["magmoms"], (list, tuple)):  # of each atom, not of elements
+        given["magmoms"] = list(given["magmoms"]) * copies
+    label["kpoints"] = mesh
+    return {**record, "arguments": given, "hessian": label}
 
 
 class ElectronicStructure:
@@ -1677,14 +1699,22 @@ class ElectronicStructure:
         mesh: int | ArrayLike | None,
         symmetry: bool | None,
         tensors: Any = None,
-    ) -> tuple[Phonons, np.ndarray | None]:
+        radii: np.ndarray | None = None,
+        raw: bool = False,
+    ) -> tuple[Phonons, Any]:
         """``phonons``, and with a callable tensors a (3 N, 3 N) matrix of
         each wave vector of the supercell that turns as the dynamical matrix
         does, (Q, 3 N, 3 N) complex in the order of ``_dynamical.mesh_points``,
         else None: tensors(place, count, index, q, potential) gives that of
         the wave vector q, the place-th of count that the symmetry does not
         relate and the index-th of the mesh, from the change of the potential
-        that the calculator's ``_dynamical`` keeps."""
+        that the calculator's ``_dynamical`` keeps. With raw, instead of the
+        matrices of tensors: the force constants as the response gives them,
+        without the sum rule (``_dynamical.force_constants``); with radii (N,)
+        float64 in bohr, of two spins, the changes of the moments of smooth
+        spheres of these inner radii (``_dynamical.moment_constants``) in Bohr
+        magnetons/Å, else None; the largest part of points where a density
+        crosses zero, eV/Å²; and the number of displacements solved."""
         fixed = self.__fixed
         self.__calculator._check_response(fixed, "phonons")
         if not self.system.box.pbc.all():
@@ -1721,9 +1751,22 @@ class ElectronicStructure:
         comm = self.__calculator.comm
         size, rank = (1, 0) if comm is None else (comm.Get_size(), comm.Get_rank())
         known, failure, coupled = {}, None, {}
+        turned: dict[int, list] = {}  # the changes of the moments
+        crossings, solved = [0.0], 0
         first = _dynamical.irreducible(repeats, rotations)
 
         def response(place: int, index: int, q: np.ndarray, **given: Any) -> np.ndarray:
+            if raw:
+                nonlocal solved
+                matrix, change, crossing = self.__calculator._dynamical(
+                    fixed, counts, q, raw=True, radii=radii, **given
+                )
+                columns = given.get("atoms", np.arange(len(fractions)))
+                if change is not None:
+                    turned.setdefault(int(index), []).append((change, columns))
+                crossings.append(crossing)
+                solved += 3 * len(columns)
+                return matrix
             if tensors is None:
                 return self.__calculator._dynamical(fixed, counts, q, **given)
             matrix, potential = self.__calculator._dynamical(
@@ -1781,7 +1824,17 @@ class ElectronicStructure:
         )
         matrix = np.diag(repeats)
         constants = _dynamical.force_constants(repeats, matrices)
-        whole_mesh = None
+        whole_mesh: Any = None
+        if raw:
+            changes = None
+            if radii is not None:
+                changes = _dynamical.moment_constants(
+                    repeats,
+                    _dynamical.complete_moments(
+                        repeats, fractions, rotations, cartesian, atoms, turned
+                    ),
+                )
+            whole_mesh = constants, changes, max(crossings), solved
         if tensors is not None:
             whole_mesh = _dynamical.complete(
                 repeats, fractions, rotations, cartesian, atoms, coupled
@@ -1789,6 +1842,84 @@ class ElectronicStructure:
         return (
             Phonons(self.system, matrix, _symmetrized(constants, matrix), masses),
             whole_mesh,
+        )
+
+    def hessian(self, supercell: int | ArrayLike) -> System:
+        """The crystal repeated, as a labelled frame for the training of a
+        potential: what ``DFT(hessian=True)`` gives for the supercell, from
+        the responses of the cell at the wave vectors that the supercell
+        repeats, without building its field.
+
+        Parameters
+        ----------
+        supercell : int32 or array_like
+            Repeats of the cell along its vectors, one count or (3,) int32.
+            The mesh of the field along each vector must be a multiple of
+            them, so that it is a mesh of the supercell.
+
+        Returns
+        -------
+        System
+            The cell repeated as ``mdapy.transform.replicate`` does, with the
+            columns and the ``info`` of a result of the DFT: the energy and
+            the virial in eV, the moments in Bohr magnetons and the settings
+            those of the supercell; ``hessian``, ``hessian_projected`` and with collinear
+            spins ``moment_response`` as ``DFT(hessian=True)`` gives them.
+
+        Raises
+        ------
+        InvalidParameter
+            For a supercell that is not positive integers or does not divide
+            the mesh, a box that is not periodic in every direction, and what
+            ``DFT(hessian=True)`` refuses.
+        CalculationFailed
+            If the field, a band or the response does not converge.
+        """
+        calculator, counts = self.__calculator, _repeat(supercell, "supercell")
+        calculator._check_response(self.__fixed, "hessian")
+        mesh = np.asarray(self.__fixed["mesh"], dtype=int)
+        if (mesh % counts).any():
+            raise InvalidParameter(
+                f"the mesh of the field, {tuple(mesh.tolist())}, must be a multiple of the "
+                f"supercell {tuple(counts.tolist())}: give kpoints to DFT"
+            )
+        n, copies = len(self.system), int(np.prod(counts))
+        # the copies as replicate puts them, the first repeat the fastest
+        cells = np.indices(tuple(counts[::-1])).reshape(3, -1).T[:, ::-1]
+        apart = np.mod(cells[None] - cells[:, None], counts)  # from first to second
+        place = (apart[..., 0] * counts[1] + apart[..., 1]) * counts[2] + apart[..., 2]
+
+        def spread(blocks: np.ndarray) -> np.ndarray:
+            """(n, n S, ...) of the first cell to (S, n, S, n, ...) of all."""
+            whole = blocks.reshape(n, copies, n, *blocks.shape[2:])[:, place]
+            return np.moveaxis(whole, 0, 1)
+
+        def unfolded(radii: np.ndarray | None) -> tuple:
+            _, (constants, changes, crossing, solved) = self.__respond(
+                counts, None, None, radii=radii, raw=True
+            )
+            size = 3 * n * copies
+            matrix = spread(constants).transpose(0, 1, 4, 2, 3, 5).reshape(size, size)
+            if changes is not None:
+                changes = spread(changes).reshape(n * copies, size)
+            return matrix, changes, crossing, {
+                "method": "perturbation theory, unfolded from the wave vectors of the cell",
+                "irreducible_displacements": solved,
+            }  # fmt: skip
+
+        result = calculator._repeated_label(self.system, self.__converge(), unfolded)
+        info = {
+            name: result.info[name] * copies
+            for name in ("magnetization", "absolute_magnetization")
+            if name in result.info
+        }
+        if result.entropy_term is not None:
+            info["entropy_term"] = result.entropy_term * copies
+        if "moment_response" not in result.info:
+            info["moment_response"] = None  # of an older label of the system
+        info["dft"] = _of_repeats(result.info["dft"], n, counts)
+        return replicate(result.attach(self.system), counts).with_info(
+            energy=result.energy * copies, virial=result.virial * copies, **info
         )
 
     def electron_phonon(

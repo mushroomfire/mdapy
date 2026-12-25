@@ -152,6 +152,7 @@ are fixed.
 | `dielectric(mesh=None)` | `DielectricResponse` | for an insulator, the high-frequency dielectric tensor and the Born effective charges ([page](dielectric.md)) |
 | `dielectric_function(energies=None, *, mesh=None, bands=None, sigma=None, damping=None, scissors=0.0)` | [`DielectricFunction`](dielectric-function.md#results) | the dielectric tensor at the frequencies of light, from the transitions between the bands and the free carriers |
 | `phonons(supercell, *, mesh=None, symmetry=None)` | [`Phonons`](../properties/phonons.md#results) | harmonic phonons by density-functional perturbation theory, on the wave vectors of a supercell ([page](dfpt.md)) |
+| `hessian(supercell)` | `System` | the crystal repeated, with labels for training a potential: the second derivatives of the energy and, with collinear spins, the change of the moments ([page](hessian-labels.md#a-crystal-repeated)) |
 | `electron_phonon(supercell, *, mesh=None, temperature=20000.0, sigma=None, symmetry=None)` | [`ElectronPhononCoupling`](electron-phonon.md#results) | for a metal, the coupling between electrons and phonons ([page](electron-phonon.md)) |
 | `mesh_error(fold=2)` | `MeshError` | the error of the energy caused by the mesh of k-points, eV per atom ([page](convergence.md#the-error-of-the-mesh)) |
 | `magnetic_anisotropy(directions, *, mesh=None)` | [`MagneticAnisotropy`](magnetic-anisotropy.md#results) | with collinear spins, the magnetic anisotropy energy from the force theorem |
@@ -185,6 +186,7 @@ The other methods have their errors on their own pages: [`cohp`](bonding.md#erro
 [`hyperfine`](hyperfine.md#errors),
 [`zero_field_splitting`](zero-field-splitting.md#errors),
 [`dielectric_function`](dielectric-function.md#errors),
+[`hessian`](hessian-labels.md#errors),
 [`electron_phonon`](electron-phonon.md#errors) and
 [`magnetic_anisotropy`](magnetic-anisotropy.md#errors). When several processes share the
 calculation, all of them raise the error.
@@ -198,7 +200,7 @@ particular support only some of the methods:
   This rules out `energies`, `band_structure`, `dos` and every other method that needs
   bands. The fields on the grid, `bader`, `hyperfine` and `work_function` still work.
 - **[HSE06](functionals.md#hse06-bands).** `mesh_error`, `magnetic_anisotropy`,
-  `dielectric`, `dielectric_function`, `phonons` and `electron_phonon` never work. No
-  method that computes bands works if the self-consistent field ran on more processes than
-  there are k-points times spins, so that several processes shared the bands of one
-  k-point.
+  `dielectric`, `dielectric_function`, `phonons`, `hessian` and `electron_phonon` never
+  work. No method that computes bands works if the self-consistent field ran on more
+  processes than there are k-points times spins, so that several processes shared the
+  bands of one k-point.

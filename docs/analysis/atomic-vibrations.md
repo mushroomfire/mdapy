@@ -27,7 +27,7 @@ with MolecularDynamics(alloy, potential, timestep=0.004) as md:
     md.run(1000, ensemble="npt", temperature=2000, pressure=0.0)
     md.run(3000, ensemble="npt", temperature=(2000, 300), pressure=0.0)
     glass = md.system
-glass = minimize(glass, potential, cell="isotropic", max_force=1e-3).system
+glass = minimize(glass, potential, cell="isotropic", max_force=1e-3, max_steps=10_000).system
 
 # 5 ps to settle at 10 K, then 20 ps measured, in a fixed box
 cold = dict(ensemble="nvt", temperature=10, seed=1)
@@ -58,7 +58,7 @@ step = np.eye(3)
 step[0, 1] = -1e-3  # x moves with y
 sheared, strain = glass, 0.0
 while strain < 0.1:
-    after = minimize(affine(sheared, step), potential, max_force=1e-3).system
+    after = minimize(affine(sheared, step), potential, max_force=1e-3, max_steps=10_000).system
     d2min = AtomicStrain(sheared, 4.0, d2min=True).compute(after).d2min
     sheared, strain = after, strain + 1e-3
     if d2min.max() > 0.5:  # Å²; a step without a rearrangement gives about 0.01

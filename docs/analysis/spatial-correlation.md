@@ -76,8 +76,7 @@ resolves.*
 
 `compute(system)` takes the atoms in their box. Along a periodic box vector, an atom
 outside the box counts in the cell into which it folds back. Along the other box vectors,
-atoms outside the box are left out, except those less than one cell before the origin,
-which count in the first cell.
+atoms outside the box are left out.
 
 ## Results
 
@@ -143,10 +142,10 @@ The constructor raises `InvalidParameter`
 
 **The grid.** The box is divided into $n_a \times n_b \times n_c$ cells along the box
 vectors, where $n_a$ is the length of $\mathbf a$ divided by the grid spacing, rounded
-down. The values of each property are summed over the atoms of each cell. Along a periodic
-box vector, the atoms are first folded back into the box. The cell of an atom is its
-fractional coordinates times $n$, rounded toward zero. Along the other box vectors, an
-atom less than one cell before the origin of the box therefore counts in the first cell.
+down. The values of each property are summed over the atoms of each cell. The cell of an
+atom is its fractional coordinates times $n$, rounded down. Along a periodic box vector,
+an atom outside the box is first folded back into it. Along the other box vectors, it is
+left out.
 
 Let $\hat P_1$, $\hat P_2$ and $\hat\rho$ be the discrete Fourier transforms of the grids
 of the two properties and of the number of atoms. The correlation functions are

@@ -24,7 +24,7 @@ octahedral = add_interstitials(copper, "Cu", positions=[[a / 2, a / 2, a / 2]])
 hydrogen = add_interstitials(copper, "H", 10, min_distance=1.5, seed=1)
 nickel = substitute(copper, "Ni", 5, seed=2)
 
-# 本征层错：在 (111) 面上滑移 1/6 [11-2]
+# 内禀层错：在 (111) 面上滑移 1/6 [11-2]
 layers = build_crystal(
     "fcc",
     a,
@@ -73,7 +73,7 @@ write_png("images/defects.png", np.hstack(pictures))
 
 ![点缺陷和面缺陷](images/defects.png)
 
-*左：铜中的六个空位。只画出每个空位的十二个近邻，它们不再是 fcc。中：沿 y 方向看到的本征层错，fcc（蓝色）中有两个 hcp 的 (111) 面（红色）。右：平板模型，它的 (111) 表面（白色）朝向真空。*
+*左：铜中的六个空位。只画出每个空位的十二个近邻，它们不再是 fcc。中：沿 y 方向看到的内禀层错，fcc（蓝色）中有两个 hcp 的 (111) 面（红色）。右：平板模型，它的 (111) 表面（白色）朝向真空。*
 
 ## 参数 { #parameters }
 

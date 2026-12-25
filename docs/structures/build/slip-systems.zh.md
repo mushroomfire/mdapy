@@ -20,7 +20,7 @@ crystal = build_crystal(
 )
 surface_energy(crystal, copper).energy  # J/m²，(111) 表面
 curve = stacking_fault_energy(crystal, copper, [period, 0, 0], points=25)
-curve.energy[8]  # J/m²，三分之一处的本征层错：1/6 [11-2]
+curve.energy[8]  # J/m²，三分之一处的内禀层错：1/6 [11-2]
 ```
 
 **滑移矢量。** 沿 x 方向，`build_crystal` 使盒子的长度等于晶体在这个方向的最短周期。因此，单个晶胞的盒子长度 `cell.box.matrix[0, 0]` 就是从一个完美堆垛到下一个完美堆垛的滑移矢量。
@@ -158,7 +158,7 @@ with plot.style():
 
 ![广义层错能](images/slip-systems.png)
 
-*沿滑移矢量的广义层错能。左上，铜：不全位错的路径在三分之一处有一个局部极小，也就是本征层错，它的势垒低于沿整个 <110> 矢量的势垒。这就是 fcc 金属中位错会分解的原因。右上，铁：{112} 的曲线关于二分之一处不对称，因为沿孪生方向滑移比沿相反方向滑移所需的能量低。左下，镁：在基面上，沿 <10-10> 的路径越过 60 mJ/m² 的势垒，在三分之一处到达层错；这个势垒是沿 $\langle a\rangle$ 直接滑移的势垒的三分之一。棱柱面只有一个势垒。右下，镁：在锥面的各滑移矢量中，只有 $\langle c+a\rangle$ 使晶体沿 c 应变。在 I 型锥面上沿 $\langle a\rangle$ 滑移只有一个 230 mJ/m² 的势垒。在 I 型和 II 型锥面上沿 $\langle c+a\rangle$ 滑移，先到达约 200 mJ/m² 的平台，然后是更高的势垒。*
+*沿滑移矢量的广义层错能。左上，铜：不全位错的路径在三分之一处有一个局部极小，也就是内禀层错，它的势垒低于沿整个 <110> 矢量的势垒。这就是 fcc 金属中位错会分解的原因。右上，铁：{112} 的曲线关于二分之一处不对称，因为沿孪生方向滑移比沿相反方向滑移所需的能量低。左下，镁：在基面上，沿 <10-10> 的路径越过 60 mJ/m² 的势垒，在三分之一处到达层错；这个势垒是沿 $\langle a\rangle$ 直接滑移的势垒的三分之一。棱柱面只有一个势垒。右下，镁：在锥面的各滑移矢量中，只有 $\langle c+a\rangle$ 使晶体沿 c 应变。在 I 型锥面上沿 $\langle a\rangle$ 滑移只有一个 230 mJ/m² 的势垒。在 I 型和 II 型锥面上沿 $\langle c+a\rangle$ 滑移，先到达约 200 mJ/m² 的平台，然后是更高的势垒。*
 
 ## 金刚石的 shuffle 面和 glide 面 { #shuffle-and-glide-planes-of-diamond }
 
@@ -213,7 +213,7 @@ with plot.style():
 
 ![硅的 shuffle 面和 glide 面](images/shuffle-glide.png)
 
-*硅在 shuffle 组和 glide 组上的广义层错能。沿 <110> 滑移时，shuffle 组的势垒约为 0.9 J/m²，glide 组的接近 7 J/m²。沿 <112> 滑移时，glide 组在三分之一处有本征层错。用这个势函数时，这个层错的能量为零，因为该势函数只包含最近邻之间的相互作用。在硅中，不全位错在 glide 组上运动，全位错在 shuffle 组上运动。*
+*硅在 shuffle 组和 glide 组上的广义层错能。沿 <110> 滑移时，shuffle 组的势垒约为 0.9 J/m²，glide 组的接近 7 J/m²。沿 <112> 滑移时，glide 组在三分之一处有内禀层错。用这个势函数时，这个层错的能量为零，因为该势函数只包含最近邻之间的相互作用。在硅中，不全位错在 glide 组上运动，全位错在 shuffle 组上运动。*
 
 ## 另见 { #see-also }
 

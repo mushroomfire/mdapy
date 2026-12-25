@@ -43,7 +43,7 @@ render(
 
 `compute` 返回 [`StructureResult`](index.md#results)，类型如下，编号与 OVITO 相同：
 
-| 索引 | 名称 | 默认颜色 |
+| 编号 | 名称 | 默认颜色 |
 |---|---|---|
 | 0 | `other` | 白色 |
 | 1 | `cubic_diamond` | 青绿 |

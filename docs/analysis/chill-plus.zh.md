@@ -57,7 +57,7 @@ render(
 
 ## 定义 { #definition }
 
-分子 $i$ 的键序是 $q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})$。求和对它的近邻 $j$ 进行，$\hat{\mathbf r}_{ij}$ 是从 $i$ 指向 $j$ 的单位矢量，$Y_{3m}$ 是 3 阶球谐函数，$m$ 从 $-3$ 到 3。每根键的关联是
+分子 $i$ 的键取向序参数是 $q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})$。求和对它的近邻 $j$ 进行，$\hat{\mathbf r}_{ij}$ 是从 $i$ 指向 $j$ 的单位矢量，$Y_{3m}$ 是 3 阶球谐函数，$m$ 从 $-3$ 到 3。每根键的关联是
 
 $$
 c(i, j) = \frac{\operatorname{Re} \sum_m q_{3m}(i)\, q_{3m}(j)^*}{|q_3(i)|\, |q_3(j)|},
@@ -67,7 +67,7 @@ $$
 
 当 $c < -0.8$ 时，键是交错式（staggered）；当 $-0.35 < c < 0.25$ 时，键是重叠式（eclipsed）。如果一个分子正好有四个近邻，它的结构由交错键和重叠键的数目决定。近邻数不是四个的分子是 `other`。
 
-| 索引 | 名称 | 默认颜色 | 键 |
+| 编号 | 名称 | 默认颜色 | 键 |
 |---|---|---|---|
 | 1 | `hexagonal_ice` | 浅蓝 | 3 根交错、1 根重叠 |
 | 2 | `cubic_ice` | 深蓝 | 4 根交错 |
@@ -79,4 +79,4 @@ $$
 !!! quote "请引用"
     [Nguyen and Molinero (2015)](../reference/references.md#nguyen2015)。
 
-<!-- translated from d1dbe4cf50af -->
+<!-- translated from ebc41c694b10 -->

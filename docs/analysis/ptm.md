@@ -11,7 +11,7 @@ import numpy as np
 from mdapy.build import build_crystal
 from mdapy.identify import PolyhedralTemplateMatching
 
-# Cu3Au: an fcc lattice ordered in the L1_2 structure, slightly disordered
+# Cu3Au: an fcc lattice ordered in the L1_2 structure, the atoms slightly displaced at random
 alloy = build_crystal("l1_2", 3.75, elements=("Cu", "Au"), repeat=(4, 4, 4))
 rng = np.random.default_rng(1)
 alloy = alloy.with_columns(

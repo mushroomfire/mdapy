@@ -7,7 +7,7 @@ import numpy as np
 from mdapy.build import build_crystal
 from mdapy.identify import PolyhedralTemplateMatching
 
-# Cu3Au：按 L1_2 结构有序的 fcc 晶格，略有无序
+# Cu3Au：按 L1_2 结构有序的 fcc 晶格，原子略有随机位移
 alloy = build_crystal("l1_2", 3.75, elements=("Cu", "Au"), repeat=(4, 4, 4))
 rng = np.random.default_rng(1)
 alloy = alloy.with_columns(
@@ -160,7 +160,7 @@ grains = grains.with_columns(
 )
 found = PolyhedralTemplateMatching().compute(grains)
 rotation = np.clip(0.5 + 1.25 * found.orientation[:, :3], 0, 1)
-rotation[found.structure == 0] = 0.95  # 其他
+rotation[found.structure == 0] = 0.95  # other
 write_png(
     "images/ptm.png",
     np.hstack(
@@ -182,14 +182,14 @@ write_png(
 
 设 `ordering=True` 时，PTM 还把近邻的元素与每种结构的有序晶体比较。体系必须有 `element` 列。PTM 能区分这些有序类型：
 
-| 有序类型 | 结构 | 其原子 |
+| 有序类型 | 结构 | 属于它的原子 |
 |---|---|---|
 | `pure` | 任意 | 所有近邻都与该原子元素相同 |
 | `L10` | `fcc` | 两种元素的层沿一个立方轴交替，如 CuAu |
 | `L12_A` | `fcc` | L1<sub>2</sub> 的面心，如 Cu<sub>3</sub>Au 中的 Cu |
 | `L12_B` | `fcc` | L1<sub>2</sub> 的顶角，如 Cu<sub>3</sub>Au 中的 Au |
 | `B2` | `bcc` | 八个第一近邻是另一种元素，六个第二近邻与该原子元素相同，如 CuZn |
-| `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | 四个第一近邻是另一种元素，十二个第二近邻与该原子元素相同，如 GaAs 和 ZnO |
+| `zincblende_wurtzite` | `cubic_diamond`、`hexagonal_diamond` | 四个第一近邻是另一种元素，十二个第二近邻与该原子元素相同，如 GaAs 和 ZnO |
 | `boron_nitride` | `graphene` | 三个第一近邻是另一种元素，六个第二近邻与该原子元素相同，如六方 BN |
 | `other` | 任意 | 不属于以上任何一种，随机合金中大多数原子都是这样 |
 
@@ -274,11 +274,11 @@ write_png(
 | `rmsd` | (N,) float64 | | 缩放后与最佳模板的均方根偏差；没有匹配的模板时为 0 |
 | `interatomic_distance` | (N,) float64 | Å | 所匹配晶格中最近邻之间的距离 |
 | `orientation` | (N, 4) float64 | | 晶格相对其标准取向的旋转，四元数 (x, y, z, w) |
-| `deformation_gradient` | (N, 3, 3) float64 or `None` | | 弹性变形梯度，把按原子间距缩放的模板映射到近邻上 |
-| `ordering` | (N,) int8 or `None` | | 化学有序，是 `ordering_names` 中的索引：`other`、`pure`、`L10`、`L12_A`、`L12_B`、`B2`、`zincblende_wurtzite` 和 `boron_nitride` |
+| `deformation_gradient` | (N, 3, 3) float64 或 `None` | | 弹性变形梯度，把按原子间距缩放的模板映射到近邻上 |
+| `ordering` | (N,) int8 或 `None` | | 化学有序，是 `ordering_names` 中的索引：`other`、`pure`、`L10`、`L12_A`、`L12_B`、`B2`、`zincblende_wurtzite` 和 `boron_nitride` |
 | `correspondences` | (N,) uint64 | | 与模板匹配的近邻顺序，编码方式同 OVITO 的 Correspondences |
 | `template_index` | (N,) int8 | | 匹配的是该结构的哪一个等价模板 |
-| `neighbors` | (N, 16) `index_dtype` or `None` | | 每个原子的近邻，按模板各点的顺序排列；没有用到的位置是 -1 |
+| `neighbors` | (N, 16) `index_dtype` 或 `None` | | 每个原子的近邻，按模板各点的顺序排列；没有用到的位置是 -1 |
 
 结果的列是 `ptm_structure`、`ptm_rmsd`、`ptm_interatomic_distance` 和 `ptm_orientation`。如果要求计算，还有 `ptm_deformation_gradient`（每个原子 9 个值，逐行排列）和 `ptm_ordering`。
 
@@ -302,7 +302,7 @@ RMSD 大于截断值的原子是 `other`，但其他结果仍是最佳模板的�
 
 **映射。**对于 fcc、hcp、二十面体、bcc 和简单立方，排在前面的 12、14 或 6 个近邻构成一个凸包。PTM 把这个凸包的棱构成的图化为规范形式，然后找出图相同的模板，以及近邻与模板各点的所有对应方式。对于金刚石结构和石墨烯，PTM 只用每个原子的 13 个最近邻，也按立体角的顺序排列。对于金刚石结构，它匹配其中的前 4 个，以及这 4 个原子各自的 3 个近邻。对于石墨烯，它匹配前 3 个，以及它们各自的 2 个近邻。
 
-**拟合。**对于每一种映射，PTM 把近邻平移到以中心为原点并加以缩放，再用四元数方法求出使模板与它们最接近的旋转。RMSD 最小的映射和结构就是结果。原子间距由这次拟合的缩放比例得到。变形梯度是使缩放后的模板与近邻最接近的线性映射。对于化学有序，PTM 把近邻的元素与同一模板上各种有序结构的亚晶格比较。
+**拟合。**对于每一种映射，PTM 先平移近邻，使它们的中心落在原点，再加以缩放，然后用四元数方法求出使模板与它们最接近的旋转。RMSD 最小的映射和结构就是结果。原子间距由这次拟合的缩放比例得到。变形梯度是使缩放后的模板与近邻最接近的线性映射。对于化学有序，PTM 把近邻的元素与同一模板上各种有序结构的亚晶格比较。
 
 **与 OVITO 的差别。**在完美晶体中，几个近邻的距离完全相同，MDAPY 取它们的顺序可能与 OVITO 不同。得到的结构类型相同，但对于不符合任何结构的原子，两者给出的最佳模板可能不同。
 
@@ -314,4 +314,4 @@ RMSD 大于截断值的原子是 `other`，但其他结果仍是最佳模板的�
 !!! quote "请引用"
     [Larsen, Schmidt and Schiøtz (2016)](../reference/references.md#larsen2016)。
 
-<!-- translated from 5e881406ea81 -->
+<!-- translated from f596d61ed7af -->

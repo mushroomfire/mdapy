@@ -164,12 +164,12 @@ hide:
 <div class="features" markdown>
 
 - **[均方位移](msd.md)** 给出原子随时间移动多远，并得到扩散系数。
-- **[自 Van Hove 函数](van-hove.md)** 给出是所有原子的运动都一样，还是一部分原子跳跃而其余的留在原处。
+- **[自 Van Hove 函数](van-hove.md)** 可以看出是所有原子的运动都一样，还是一部分原子跳跃，其余的留在原处。
 - **[Lindemann 指数](lindemann.md)** 判断团簇或纳米颗粒是否已经熔化。
 - **[原子振动](atomic-vibrations.md)** 计算每个原子在平均位置附近的振动幅度。
 - **[速度自相关](velocity-autocorrelation.md)** 给出振动态密度和扩散系数。
 - **[动态结构因子](dynamic-structure-factor.md)** 计算中子和 X 射线测量的量：一定温度下的声子，以及液体和玻璃中的声波与弛豫。
-- **[自旋结构因子](spin-structure-factor.md)** 给出运动的磁矩的自旋波。
+- **[自旋结构因子](spin-structure-factor.md)** 给出磁矩运动时形成的自旋波。
 - **[原子温度](temperature.md)** 计算每个原子周围的温度。
 - **[质心漂移](drift.md)** 去掉整个体系的漂移。
 

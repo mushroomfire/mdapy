@@ -1,6 +1,6 @@
 # 空间群
 
-`SpaceGroup` 用 [spglib](https://spglib.readthedocs.io) 求出晶体的空间群。结果中有空间群的编号和符号、对称操作，以及哪些原子在对称性下等价。MDAPY 用同样的操作来减少计算量：对于能由对称性从其他位移和应变得到的那些位移和应变，[声子](../properties/phonons.md)和[弹性常数](../properties/elastic-constants.md)的计算会跳过。
+`SpaceGroup` 用 [spglib](https://spglib.readthedocs.io) 求出晶体的空间群。结果中有空间群的编号和符号、对称操作，以及哪些原子在对称性下等价。MDAPY 用同样的操作来减少计算量：计算[声子](../properties/phonons.md)和[弹性常数](../properties/elastic-constants.md)时，如果某个位移或应变能由对称性从别的位移或应变得到，就不再计算。
 
 ```python
 from mdapy.analysis import SpaceGroup

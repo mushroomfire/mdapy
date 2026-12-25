@@ -68,10 +68,10 @@ raises it when the neighbor list does not belong to the system or is too short.
 
 ## Definition
 
-The bond order of a molecule $i$ is $q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})$. The
-sum runs over its neighbors $j$, $\hat{\mathbf r}_{ij}$ is the unit vector from $i$ to
-$j$, and $Y_{3m}$ are the spherical harmonics of degree 3, with $m$ from $-3$ to 3. Each
-bond has the correlation
+The bond-orientational order parameter of a molecule $i$ is
+$q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})$. The sum runs over its
+neighbors $j$, $\hat{\mathbf r}_{ij}$ is the unit vector from $i$ to $j$, and $Y_{3m}$ are
+the spherical harmonics of degree 3, with $m$ from $-3$ to 3. Each bond has the correlation
 
 $$
 c(i, j) = \frac{\operatorname{Re} \sum_m q_{3m}(i)\, q_{3m}(j)^*}{|q_3(i)|\, |q_3(j)|},

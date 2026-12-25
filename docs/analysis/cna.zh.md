@@ -67,7 +67,7 @@ write_png("images/cna.png", np.hstack([whole, boundaries]))
 
 ## 错误 { #errors }
 
-如果截断半径不是正数，创建分析对象时会抛出 `InvalidParameter`。如果传入的近邻列表不属于这个体系，或者范围不够，`compute` 会抛出同样的错误。
+如果截断半径不是正数，构造函数会抛出 `InvalidParameter`。如果传入的近邻列表不属于这个体系，或者范围不够，`compute` 会抛出该异常。
 
 ## 定义 { #definition }
 

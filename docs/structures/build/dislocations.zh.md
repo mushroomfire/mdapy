@@ -25,7 +25,7 @@ center = iron.box.matrix.diagonal() / 2 + [0.1, 0.1, 0.0]
 screw = insert_dislocation(iron, [0, 0, 2.87 * np.sqrt(3) / 2], line="z", center=center)
 
 # 铜中的刃位错：x 沿 [1-10]，y 沿位错线，z 垂直于
-# (111) 滑移面；它沿 +y 方向的 Burgers 矢量是 1/2 [-110]
+# (111) 滑移面；位错线方向取 +y 时，它的 Burgers 矢量是 1/2 [-110]
 cell = build_crystal(
     "fcc", 3.615, elements="Cu", orientation=[(1, -1, 0), (1, 1, -2), (1, 1, 1)]
 )
@@ -123,7 +123,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 ## 常见位错 { #common-dislocations }
 
-`DISLOCATIONS` 包含下表中的位错。每个位错的 x 都在滑移面内，y 垂直于滑移面，z 沿位错线。表中的 Burgers 矢量是[位错分析](../../analysis/dislocations.md)沿 +z 方向得到的矢量：
+`DISLOCATIONS` 包含下表中的位错。每个位错的 x 都在滑移面内，y 垂直于滑移面，z 沿位错线。表中的 Burgers 矢量，是位错线方向取 +z 时[位错分析](../../analysis/dislocations.md)得到的矢量：
 
 | 名称 | Burgers 矢量 | x | y | z（位错线） | 不全位错 |
 |---|---|---|---|---|---|
@@ -155,7 +155,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `burgers` | (3,) float64 | | Å | 位错分析沿 +`line` 方向得到的 Burgers 矢量。它必须在切割面内。沿 `line` 的部分是螺型分量，其余是刃型分量 |
+| `burgers` | (3,) float64 | | Å | 位错线方向取 +`line` 时位错分析得到的 Burgers 矢量。它必须在切割面内。沿 `line` 的部分是螺型分量，其余是刃型分量 |
 | `line` | int32 或 str | `"z"` | | 位错线所沿的笛卡尔轴 |
 | `normal` | int32 或 str | `"y"` | | 垂直于切割面的笛卡尔轴，不能与 `line` 相同 |
 | `center` | (3,) float64 | 盒子中心 | Å | 位错线上的一点 |
@@ -226,7 +226,7 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 ## 定义 { #definition }
 
-**Burgers 矢量的正负号。** 沿 +`line` 的位错，其 Burgers 矢量 $\mathbf b$ 就是[位错分析](../../analysis/dislocations.md)得到的矢量，也与 OVITO 的相同。它与 Hirth 和 Lothe 的 Burgers 矢量（FS/RH）方向相反。因此，这里使用他们的公式时代入 $-\mathbf b$。
+**Burgers 矢量的正负号。** 位错线方向取 +`line` 时，Burgers 矢量 $\mathbf b$ 就是[位错分析](../../analysis/dislocations.md)得到的矢量，也与 OVITO 的相同。它与 Hirth 和 Lothe 的 Burgers 矢量（FS/RH）方向相反。因此，这里使用他们的公式时代入 $-\mathbf b$。
 
 **各向同性弹性。** 坐标从 `center` 量起：$x_2$ 沿 `normal`，$x_3$ 沿 `line`，$x_1$ 沿剩下的那个笛卡尔轴。Burgers 矢量的螺型部分 $b_s$ 是它沿 $x_3$ 的分量，使原子沿位错线移动。刃型部分 $b_e$ 是它沿 $x_1$ 的分量，使原子在垂直于位错线的平面内移动：
 
@@ -244,7 +244,7 @@ $$
 
 螺型部分的切割面是半平面 $x_1 < 0$，刃型部分的切割面是半平面 $x_1 > 0$。在后一个半平面处，如果 $b_e > 0$，平面以上的原子在施加位移之前先沿 $+x_1$ 移动 $|b_e|/2$，平面以下的原子在施加位移之后退回 $|b_e|/2$。如果 $b_e < 0$，上下互换。atomsk 的 `-dislocation ... edge` 也是这样做的。
 
-本节的公式和切割面适用于 $x_1$、$x_2$ 和 $x_3$ 构成右手系的情况，默认的轴就是这样。如果它们构成左手系，例如位错线沿 z、法向沿 x，计算时 $\mathbf b$ 就取相反的符号。这样，沿 +`line` 的 Burgers 矢量仍然是 $\mathbf b$。
+本节的公式和切割面适用于 $x_1$、$x_2$ 和 $x_3$ 构成右手系的情况，默认的轴就是这样。如果它们构成左手系，例如位错线沿 z、法向沿 x，计算时 $\mathbf b$ 就取相反的符号。这样，位错线方向取 +`line` 时，Burgers 矢量仍然是 $\mathbf b$。
 
 **各向异性弹性。** 设 $C_{ijkl}$ 是位错坐标轴 $x_1$、$x_2$、$x_3$ 下的弹性常数，位移就是 Stroh 的解：
 

@@ -58,7 +58,7 @@ render(
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `structures` | iterable of str | `("fcc", "hcp", "bcc")` | | 多面体模板匹配要寻找的结构，必须包含 fcc 和 hcp |
+| `structures` | str 的可迭代对象 | `("fcc", "hcp", "bcc")` | | 多面体模板匹配要寻找的结构，必须包含 fcc 和 hcp |
 | `rmsd_cutoff` | float64 | 0.1 | | 与最佳模板的 RMSD 大于它的原子是 `other`；0 表示不设截断 |
 | `extrinsic` | bool | `False` | | 还寻找外禀层错；否则它们算作两个共格孪晶界 |
 

@@ -69,7 +69,7 @@ with plot.style():
 | `min_grain_size` | int64 | 100 | atoms | 更小的团簇不算晶粒 |
 | `stacking_faults` | bool | `True` | | 层错和孪晶界的原子（fcc 中的 hcp、立方金刚石中的六方金刚石，或者反过来）归入周围的晶粒 |
 | `adopt_orphans` | bool | `True` | | 不属于任何晶粒的原子归入沿键最近的晶粒 |
-| `structures`, `rmsd_cutoff` | | | | [多面体模板匹配](ptm.md)的参数，没有传入它的结果时使用 |
+| `structures`、`rmsd_cutoff` | | | | [多面体模板匹配](ptm.md)的参数，没有传入它的结果时使用 |
 
 `structures` 必须包含晶粒的结构，例如 hcp 晶粒需要 `"hcp"`，硅的晶粒需要 `"cubic_diamond"`。在两种方法中，团簇都不会沿取向差达到 4° 的键合并，因此对于生成树，大于 4° 的阈值不会改变结果。
 
@@ -92,7 +92,7 @@ with plot.style():
 | `colors` | (G, 3) float64 | | 每个晶粒一种互不相同的颜色，RGB 取值 0 到 1 |
 | `atom_colors(*, ungrouped=(0.8, 0.8, 0.8))` | (N, 3) float64 | | 每个原子所属晶粒的颜色，不属于任何晶粒的原子为 `ungrouped` |
 | `threshold` | float64 | | 实际使用的阈值：合并距离的对数，生成树时以度为单位 |
-| `merge_distance`, `merge_size` | (M,) float64 | , atoms | 两个团簇都至少有 20 个原子的合并，按距离排序：合并距离（生成树时以度为单位）和较小团簇的原子数 |
+| `merge_distance`、`merge_size` | (M,) float64 | ，原子数 | 两个团簇都至少有 20 个原子的合并，按距离排序：合并距离（生成树时以度为单位）和较小团簇的原子数 |
 | `count` | int32 | | 晶粒数 |
 
 `system.with_columns(result)` 添加列 `grain`。

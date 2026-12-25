@@ -58,7 +58,7 @@ def test_against_pw():
         **dict(options, stress=True),
     )
     pbe = scf.run(cell, positions, [0] * 8, [pp], 10.0, functional="pbe_pw", **options)
-    assert hse["converged"] and hse["hybrid_steps"] == 1
+    assert hse["converged"] and hse["hybrid_steps"] == 1 and not hse["restarted"]
     # fields of a fixed exact exchange, each from the bands of the last, as
     # Quantum ESPRESSO's outer loop: the same ground state
     state = _dft.State()

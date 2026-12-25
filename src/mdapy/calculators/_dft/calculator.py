@@ -312,8 +312,10 @@ class DFT(Calculator):
         plus the free atoms where they are now. "second_order": that
         difference extrapolated from the last three computations (Arias,
         Payne and Joannopoulos), which saves iterations along a smooth path
-        such as molecular dynamics. Default False: each computation starts
-        cold, as the labels of a training set should.
+        such as molecular dynamics. A computation starts cold when an atom
+        is more than 0.25 Å from where it was in the last one, and starts
+        again cold when it does not converge from it. Default False: each
+        computation starts cold, as the labels of a training set should.
     symmetry : bool, optional
         Use the symmetry of the crystal, found by spglib, to keep the
         irreducible k-points alone and make the density, the forces and the
@@ -1177,6 +1179,14 @@ class DFT(Calculator):
                 cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **options,
                 on_start=on_start, on_step=on_step if writer.on else None,
             )  # fmt: skip
+            if not r["converged"] and r["restarted"]:
+                # the state that the atoms were followed in may be none here,
+                # as past the crossing of two spin states: from the free atoms
+                writer.note(
+                    f"not converged in {len(r['energies'])} steps from the last "
+                    "ground state, from the free atoms again"
+                )
+                r = field({})
             if grows:
                 r = self.__enough_bands(
                     r, options, field, len(kinds), volume, writer, True

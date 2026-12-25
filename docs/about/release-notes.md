@@ -65,6 +65,14 @@ too few, and virials at the default `tolerance`. Please read whether yours are a
   `mesh_size` of their header, which is smaller than the radial grid of the file, in some files
   inside the first bohr. The functions are now read whole: energies, forces and virials with
   such files change, and are to be computed again.
+- Fixed: with **`DFT(restart=True)` or `"second_order"`**, a computation of atoms far from
+  those of the last (the next image of a nudged elastic band, the other end of a hop)
+  started from the density, the magnetization and the bands of the old places, however far
+  the atoms had moved. Where a neighbor had hopped into a vacancy of diamond, the moment of
+  the cell came out reversed, −2 instead of 2 μB, at the energy of a cold start. It now
+  starts cold when an atom is more than 0.25 Å from where it was, and a computation that
+  does not converge from the last ground state starts again from the free atoms.
+  `last["restarted"]` of HSE06 was True on a cold start too.
 
 ## 2.3.3
 

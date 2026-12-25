@@ -360,6 +360,57 @@ def test_restart(folder):
     assert not dft.last["restarted"]
 
 
+def test_a_restart_from_atoms_near_by_alone(folder):
+    """An atom just within 0.25 Å of where it was and just beyond, along x and
+    across the boundary of the cell; one moved by whole vectors of the cell is
+    where it was. Beyond, the steps are those of a cold start."""
+    dft = calculator(folder, restart=True)
+    inverse = np.linalg.inv(silicon_cell())
+    for step, restarted in ((0.24, True), (0.26, False)):
+        moved = FRACTIONS.copy()
+        moved[1] += np.array([step, 0.0, 0.0]) @ inverse + [1.0, 0.0, -1.0]
+        dft.compute(silicon())
+        result = dft.compute(silicon(fractions=moved))
+        assert dft.last["restarted"] == restarted, step
+        fresh = calculator(folder)
+        cold = fresh.compute(silicon(fractions=moved))
+        assert result.energy == pytest.approx(cold.energy, abs=1e-7)
+        np.testing.assert_allclose(result.forces, cold.forces, atol=1e-4)
+        if not restarted:
+            assert dft.last["iterations"] == fresh.last["iterations"]
+
+
+def test_a_restart_that_does_not_converge(folder, monkeypatch, tmp_path):
+    """A field that does not converge from the last ground state is made again
+    from the free atoms; one that started from them is not."""
+    plain, starts = scf.run, []
+
+    def run(*arguments, **options):
+        result = plain(*arguments, **options)
+        starts.append(result["restarted"])
+        if result["restarted"] or fails:
+            result["converged"] = False
+            options["state"].clear()  # as a field that did not converge leaves it
+        return result
+
+    fails = False
+    log = tmp_path / "dft.log"
+    dft = calculator(folder, restart=True, log=log)
+    dft.compute(silicon())
+    monkeypatch.setattr(scf, "run", run)
+    moved = silicon(fractions=FRACTIONS + [[0.003, 0.0, -0.002], [0.0, 0.004, 0.001]])
+    result = dft.compute(moved)
+    assert starts == [True, False] and not dft.last["restarted"]
+    assert "from the free atoms again" in log.read_text()
+    cold = calculator(folder).compute(moved)
+    assert result.energy == pytest.approx(cold.energy, abs=1e-9)
+    fails = True
+    starts.clear()
+    with pytest.raises(CalculationFailed, match="did not converge"):
+        calculator(folder, restart=True).compute(moved)
+    assert starts == [False]
+
+
 def test_molecular_dynamics(folder):
     """MDAPY's dynamics with the DFT as its calculator, the steps on the
     processor, each computation from the bands and the density of the last:

@@ -663,3 +663,16 @@ def test_numbers_in_info_are_written_exactly(tmp_path):
     value = 0.1 + 0.2
     back = round_trip(tmp_path, h_atom(energy=np.float32(1.5), x=value, n=np.int16(3)))
     assert back.info == {"energy": 1.5, "x": value, "n": 3}
+
+
+def test_line_breaks_in_information(tmp_path):
+    system = mdapy.System([[0.0, 0, 0]], 5.0, elements="Cu")
+    path = tmp_path / "b.xyz"
+    texts = {"a": "one\ntwo", "b": 'one\r\ntwo "three"', "c": "\\n", "d": "\n"}
+    mdapy.io.write(path, [system.with_info(texts), system])
+    assert path.read_bytes().count(b"\n") == 6 and b"\r" not in path.read_bytes()
+    first, second = mdapy.io.read_trajectory(path)
+    assert dict(first.info) == texts and len(second) == 1
+    for key in ("a\nb", "a\rb"):
+        with pytest.raises(InvalidParameter, match="holds a line break"):
+            mdapy.io.write(path, system.with_info({key: 1}))

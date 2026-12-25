@@ -487,6 +487,10 @@ def _plain(value: Any) -> Any:
     return value
 
 
+def _breaks(text: str) -> bool:
+    return "\n" in text or "\r" in text
+
+
 def _text(key: str, value: Any) -> str:
     """Text of an info value; _value reads it back."""
     if key in ("virial", "stress"):
@@ -515,7 +519,8 @@ def _text(key: str, value: Any) -> str:
             parsed = _value(value)
         except ValueError:  # text that starts with "_JSON " but is not JSON
             parsed = None
-        if isinstance(parsed, str) and parsed == value:
+        # a line break would end the comment line; JSON escapes it
+        if isinstance(parsed, str) and parsed == value and not _breaks(value):
             return value
     elif isinstance(value, (np.ndarray, list, tuple)):
         array = np.asarray(value)
@@ -547,6 +552,8 @@ def _comment(system: System, properties: str) -> str:
             )
         if not key:
             raise InvalidParameter("info keys cannot be empty in extxyz")
+        if _breaks(key):
+            raise InvalidParameter(f"the info key {key!r} holds a line break")
         parts.append(f"{_quote(key)}={_quote(_text(key, value))}")
     return " ".join(parts)
 

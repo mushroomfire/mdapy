@@ -2,9 +2,9 @@
 
 <p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
-`mdapy.properties.thermodynamics.free_energy(system, potential, temperatures)` 由[分子动力学](../simulation/running.md)给出固体或液体每原子的自由能，动力学在 MDAPY 中运行，[LAMMPS 计算器](../simulation/potentials/lammps.md)则在 LAMMPS 中运行：在一个温度下切换到自由能已知的体系得到，再沿一次运行中的焓推到其他温度。
+`free_energy` 由[分子动力学](../simulation/running.md)计算固体或液体中每个原子的自由能。在一个温度下，它把相互作用逐渐变为一个自由能已知的体系的相互作用，再从那里求出其他温度下的自由能。两相自由能相等的温度，就是两相共存的温度，例如熔点。
 
-40 K、零压下的固态氩，用 MDAPY 的 [Lennard-Jones](../simulation/potentials/pair-potentials.md) 势：
+示例是 40 K、零压强下的固态氩，使用 MDAPY 的 [Lennard-Jones](../simulation/potentials/pair-potentials.md) 势：
 
 ```python
 from mdapy.build import build_crystal
@@ -25,9 +25,11 @@ solid = free_energy(
 solid.free_energy, solid.dissipation  # 每原子约 -0.0743 eV 和 6e-5 eV
 ```
 
-对同一晶体，LAMMPS 给出每原子 −0.07428 eV，MDAPY 给出 −0.07430（各为三个种子的平均），标准误差 1e-5 eV。
+对同一晶体，LAMMPS 给出每原子 −0.07428 eV，MDAPY 给出 −0.07430 eV。两者都是三个种子的平均值，标准误差为 1e-5 eV。
 
-由固体和液体自由能的交点得到铜的熔点，两者各 5324 个原子，用 Mishin 等人的 EAM 势函数，在 [GPU](../simulation/gpu.md) 上：
+## 铜的熔点 { #the-melting-point-of-copper }
+
+固态铜和液态铜的自由能在熔点处相交。这个示例对每一相使用 5324 个原子和 Mishin 等人的 EAM 势函数，在 [GPU](../simulation/gpu.md) 上运行：
 
 <!-- skip-test -->
 ```python
@@ -56,7 +58,7 @@ melting = solid.crossing(liquid)
 melting.temperature, melting.latent_heat  # 1327 K，每原子 0.124 eV
 ```
 
-铜的两相在其熔点处相交：
+绘制两个自由能之差：
 
 <!-- skip-test -->
 ```python
@@ -73,75 +75,96 @@ with plot.style():
     plot.save(fig, "images/free-energy", formats=("png",))
 ```
 
-![固态和液态铜的自由能](images/free-energy.png)
+![液态铜与固态铜的自由能之差随温度的变化，在 1327 K 处过零](images/free-energy.png)
 
-*用 Mishin 等人 EAM 势函数的铜，5324 个原子，在一块 V100 上用 29 分钟：1327 K 以上液体的自由能更低，与 LAMMPS 的 1328 K 一致。这里每原子 1 毫电子伏对应 11 K。*
+*使用 Mishin 等人的 EAM 势函数的铜，液体的自由能减去固体的自由能。高于 1327 K 时，液体的自由能更低。LAMMPS 给出 1328 K。每原子 1 meV 的误差使交点移动 11 K。计算在一块 V100 上用时 29 分钟。*
 
-这些是恰好这些原子在其周期盒子中的自由能，因此略依赖于原子数，两相的交点也是如此：同样的铜用 2048 个原子给出 1331 K，16384 个原子给出 1326 K，用 16000 个原子的[两相法](melting-point.md)给出的结果与后者一致。
+得到的自由能属于周期性盒子中恰好这些数目的原子。它们略微依赖于原子数，两相相交的温度也是如此。同样的铜，2048 个原子给出 1331 K，16384 个原子给出 1326 K。使用 16000 个原子的[两相法](melting-point.md)与后者一致。
 
-!!! warning "势函数要光滑"
-    势函数在其截断半径处必须连续，为金属拟合的势函数就是如此；Lennard-Jones 势需要 `pair_modify shift yes`。截断处的能量跳变出现在积分读取的能量中，却不出现在推动原子的力中，它在 60 K 的氩晶体中造成每原子 1.6 meV 的误差。
+## 开始之前 { #before-you-start }
 
-原子是经典的，同分子动力学：自由能不含零点能，远低于 Debye 温度时[准谐近似](quasi-harmonic.md)更好。在 MDAPY 中势函数在 CPU 或 [GPU](../simulation/gpu.md) 上计算；LAMMPS 中固体需要 `EXTRA-FIX` 包，液体需要 `EXTRA-PAIR` 包。
+!!! warning "势函数要平滑"
+    能量必须在截断半径处连续地趋于零，为金属拟合的势函数就是这样。Lennard-Jones 势需要 `shift=True`，在 LAMMPS 中需要 `pair_modify shift yes`。否则，被积分的能量在截断半径处跳变，而推动原子的力并不包含这个跳变。对 60 K 的氩晶体，这造成每原子 1.6 meV 的误差。
+
+**经典原子。**原子按经典力学运动，因此自由能不包含零点能。远低于德拜温度时，[准谐近似](quasi-harmonic.md)更好。
+
+**温度的顺序。**固体请从最低温度（晶体在那里稳定）开始，逐渐升温；液体请从最高温度开始，逐渐降温。晶体过热太多会熔化，液体过冷太多会凝固。`free_energy` 由焓识别出这种情况，在更小的范围内重新扫描，略去超出该范围的温度，并发出警告。在 200 ps 的扫描中，铜、铝和镍的晶体在约 1.2 倍熔点以内都保持结构不变。
+
+**在 LAMMPS 中。**使用 [LAMMPS 计算器](../simulation/potentials/lammps.md)时，动力学在 LAMMPS 中运行。固体需要 `EXTRA-FIX` 包，液体需要 `EXTRA-PAIR` 包。
+
+## 参数 { #parameters }
+
+`free_energy(system, potential, temperatures, *, phase="solid", pressure=0.0, timestep=0.001, equilibration=10.0, switching=50.0, scan=100.0, repeats=1, mixing=False, melt_temperature=None, barostat=None, seed=1, progress=None, cancel=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 原子，带 `element` 列，处在每个方向都周期的盒子中：固体时原子处于其晶体中的位置（先弛豫），液体时任意位置，因为会先将其熔化 |
-| `potential` | `Calculator` | | | 相互作用：任何计算能量、力和维里的计算器，在 CPU 或 GPU 上；在 LAMMPS 中，液体需要单一对势样式，不能是 hybrid |
-| `temperatures` | float64 或 (T,) float64 | | K | 在第一个温度计算自由能，再由它依次推到其他温度，这些温度按顺序位于其一侧 |
-| `phase` | str | `"solid"` | | `"solid"` 或 `"liquid"` |
-| `pressure` | float64 或 `None` | 0 | GPa | 压强，用于 Gibbs 能量；`None` 表示在 `system` 的盒子中求 Helmholtz 能量 |
+| `system` | `System` | | | 原子，带有 `element` 列，盒子在各方向都周期。对固体，原子应位于晶体中的平衡位置，因此请先弛豫。对液体，原子可以在任何位置，因为体系会先被熔化。在 MDAPY 中，如果有 `mass` 列，质量就取自该列，否则取各元素的标准质量。LAMMPS 使用标准质量，如果该列中是其他质量，运行会被拒绝 |
+| `potential` | `Calculator` | | | 任意能给出能量、力和维里的计算器，在 CPU 或 GPU 上。在 LAMMPS 中，液体需要单一的 pair style，不能是 hybrid |
+| `temperatures` | float64 或 (T,) float64 | | K | 在第一个温度下计算自由能，再由此求出其他温度下的值。温度必须依次升高或依次降低 |
+| `phase` | str | `"solid"` | | `"solid"`（固体）或 `"liquid"`（液体） |
+| `pressure` | float64 或 `None` | 0 | GPa | 压强，此时得到 Gibbs 能。`None` 保持 `system` 的盒子不变，得到 Helmholtz 自由能 |
 | `timestep` | float64 | 0.001 | ps | 时间步长 |
-| `equilibration` | float64 | 10 | ps | 每次平衡的时间 |
-| `switching` | float64 | 50 | ps | 两种相互作用之间每次切换的时间 |
-| `scan` | float64 | 100 | ps | 第一个与最后一个温度之间每次运行的时间 |
-| `repeats` | int32 | 1 | | 在第一个温度处的独立计算次数，用于 `error` |
-| `mixing` | bool | `False` | | 加入随机固溶体的理想混合熵（其原子在动力学中不交换位置）；液体自身已包含 |
-| `melt_temperature` | float64 | 第一个温度的两倍 | K | 熔化液体的温度 |
-| `barostat` | str | `"aniso"`，液体为 `"iso"` | | 盒子如何变化，同 [`run`](../simulation/running.md#running) |
-| `seed` | int32 | 1 | | 随机数种子 |
-| `progress` | callable | `None` | | 以 `progress(done, total)`（已运行步数）调用 |
-| `cancel` | `CancelToken` | `None` | | 停止计算，计算抛出 `Cancelled` |
-
-固体从低的第一个温度开始（靠近晶体稳定的区域）向上扫描；液体从高温开始向下。晶体过热会熔化，液体过冷会凝固：当某次扫描的焓显示出这一点时，会在该处之前重新扫描，超出的温度则舍去并给出警告。在 200 ps 的扫描中，铜、铝和镍的晶体直到约熔点的 1.2 倍仍保持其结构。
+| `equilibration` | float64 | 10 | ps | 每次平衡的时长 |
+| `switching` | float64 | 50 | ps | 每次从一种相互作用变为另一种的时长 |
+| `scan` | float64 | 100 | ps | 从第一个温度到最后一个温度的运行时长，返回的运行时长与此相同 |
+| `repeats` | int32 | 1 | | 在第一个温度下做多少次独立计算；要得到 `error`，至少需要两次 |
+| `mixing` | bool | `False` | | 是否加上无规固溶体的理想混合熵，因为在动力学中，固体的原子不会交换位置。液体已经包含这个熵，因此对液体不能设为 `True` |
+| `melt_temperature` | float64 | 第一个温度的两倍 | K | 在哪个温度下熔化得到液体 |
+| `barostat` | str | `"aniso"`，液体为 `"iso"` | | 盒子可以怎样变化，与 [`run`](../simulation/running.md#running) 相同 |
+| `seed` | int32 | 1 | | 随机数种子，为正 |
+| `progress` | callable | `None` | | 以 `progress(done, total)` 的形式调用，参数是步数 |
+| `cancel` | `CancelToken` | `None` | | 停止计算，并抛出 `Cancelled` |
 
 ## 结果 { #results }
 
-`free_energy` 返回一个 `FreeEnergyResult`，各量均按每原子计；数组是只读的。
+`free_energy` 返回 `FreeEnergyResult`。所有量都按每个原子计，数组只读。
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `temperatures` | (T,) float64 | K | 温度 |
-| `pressure` | float64 或 `None` | GPa | 压强 |
-| `free_energy` | (T,) float64 | eV | Gibbs 能量，定容时为 Helmholtz 能量 |
-| `enthalpy` | (T,) float64 | eV | 焓，定容时为能量，经平滑 |
-| `entropy` | (T,) float64 | eV/K | 熵 $(H - G)/T$；经典值，因此低温下为负 |
-| `volume` | (T,) float64 | Å³ | 体积 |
+| `pressure` | float64 或 `None` | GPa | 压强，恒定体积时为 `None` |
+| `free_energy` | (T,) float64 | eV | Gibbs 能；恒定体积时为 Helmholtz 自由能 |
+| `enthalpy` | (T,) float64 | eV | 焓；恒定体积时为能量。沿扫描的值经过平滑 |
+| `entropy` | (T,) float64 | eV/K | 熵，$(H - G)/T$。这是经典原子的熵，因此在低温下会变为负数 |
+| `volume` | (T,) float64 | Å³ | 体积，沿扫描的值同样经过平滑 |
 | `phase` | str | | `"solid"` 或 `"liquid"` |
-| `error` | float64 或 `None` | eV | 第一个温度处由 `repeats` 得到的标准误差；只重复一次时为 `None` |
-| `dissipation` | (T,) float64 | eV | 去程与回程做功之差的一半：当切换和扫描足够慢且相保持不变时接近零 |
-| `system` | `System` | | 第一个温度盒子中的原子 |
+| `error` | float64 或 `None` | eV | 第一个温度下的标准误差，由 `repeats` 次计算得到；只有一次时为 `None` |
+| `dissipation` | (T,) float64 | eV | 去程与回程所做功之差的一半。切换和扫描足够慢且相保持不变时，它接近零 |
+| `system` | `System` | | 第一个温度下处于平均盒子中的原子 |
 
-`crossing(other)` 给出该相与同一压强下另一相自由能相等之处，为一个 `PhaseCoexistence`：
+`solid.crossing(liquid)` 求出同一压强下两相自由能相等的位置。它返回 `PhaseCoexistence`，其中的变化量都是从第一相到第二相的变化：
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `temperature` | float64 | K | 温度 |
-| `latent_heat` | float64 | eV | 转到另一相时的焓变 |
-| `entropy` | float64 | eV/K | 熵变 |
-| `volume` | float64 | Å³ | 体积变化 |
+| `latent_heat` | float64 | eV | 焓的变化 |
+| `entropy` | float64 | eV/K | 熵的变化 |
+| `volume` | float64 | Å³ | 体积的变化 |
+
+## 错误 { #errors }
+
+以下情况 `free_energy` 抛出 `InvalidParameter`：
+
+- 某个选项无效，或温度不是沿一个方向变化；
+- 盒子不是各方向都周期；
+- `potential` 不是计算器，或在 LAMMPS 中对液体使用 hybrid 的 pair style；
+- 液体的原子没有离开它们的近邻，说明它不是液体；
+- 三次缩小扫描范围后，相仍然改变；
+- 动力学运行失败。
+
+体系没有 `element` 列时抛出 `MissingProperty`，取消计算时抛出 `Cancelled`。两相的压强不同，或温度没有重叠，或自由能在两者共同覆盖的范围内不相交时，`crossing` 抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
-**固体**（体积 $V$）切换为位于其原子位置、弹簧常数为 $k_i$ 的独立简谐弹簧（弹簧常数的选取使各元素的均方位移与其在晶体中的相同），再切换回来（[Frenkel and Ladd (1984)](../reference/references.md#frenkel1984)；[Freitas et al. (2016)](../reference/references.md#freitas2016)）：
+**固体**在体积 $V$ 下逐渐变为把原子束缚在各自位置上的独立简谐弹簧，再变回来（[Frenkel 和 Ladd (1984)](../reference/references.md#frenkel1984)；[Freitas 等 (2016)](../reference/references.md#freitas2016)）。弹簧常数 $k_i$ 的选取，使每种元素的均方位移与其在晶体中相同。温度 $T$ 下，$N$ 个原子中每个原子的自由能为
 
 $$
 F = F_\mathrm{springs} + F_\mathrm{cm} + \frac{1}{2N}
 \left[ \int_0^1 (U - U_\mathrm{springs})\, d\lambda
-- \int_1^0 (U - U_\mathrm{springs})\, d\lambda \right],
+- \int_1^0 (U - U_\mathrm{springs})\, d\lambda \right].
 $$
 
-即温度 $T$ 下 $N$ 个原子每原子的自由能 $F$，其中 $U$ 为晶体的势能，$U_\mathrm{springs}$ 为弹簧的势能，耦合参数 $\lambda$ 从 0 到 1 再返回，力为 $(1-\lambda)$ 倍的晶体力加 $\lambda$ 倍的弹簧力；积分分别沿去程和回程。弹簧和质心给出
+其中 $U$ 是晶体的势能，$U_\mathrm{springs}$ 是弹簧的势能。耦合参数 $\lambda$ 在第一次运行中从 0 变到 1，在第二次运行中变回 0。原子受到的力是晶体的力乘以 $1-\lambda$，加上弹簧的力乘以 $\lambda$。沿途损失的热量在两次运行中符号相同，因此切换足够慢时，它在两者的平均中抵消。另外两项是弹簧的自由能，以及因质心固定而需要的修正：
 
 $$
 F_\mathrm{springs} = \frac{3 k_B T}{N} \sum_i \ln\frac{\hbar\omega_i}{k_B T},
@@ -150,34 +173,28 @@ F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
 \left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
 $$
 
-后一项为保持固定的质心的贡献，其中 $k_B$ 为 Boltzmann 常数，$\hbar$ 为约化 Planck 常数，$\omega_i = \sqrt{k_i/m_i}$ 为原子 $i$ 弹簧的角频率，$m_i$ 为其质量，$M$ 为全部原子的质量。两程之差的一半扣除途中损失的热量。
+其中 $k_B$ 是 Boltzmann 常数，$\hbar$ 是约化 Planck 常数，$m_i$ 是原子 $i$ 的质量，$\omega_i = \sqrt{k_i/m_i}$ 是其弹簧的角频率，$M$ 是所有原子的总质量。
 
-在 MDAPY 中，切换是带 [`Switch`](../simulation/switching.md) 的运行，切换到 [`Springs`](../simulation/switching.md#springs) 或 [`UhlenbeckFord`](../simulation/potentials/pair-potentials.md#the-uhlenbeckford-model)，固体时 Langevin 控温器保持动量（`keep_momentum`）；在 LAMMPS 中为 `fix ti/spring` 和带 `ufm` 的 `pair_style hybrid/scaled`，以及带 `zero yes` 的 `fix langevin`。
-
-**液体**（体积 $V$）以同样方式切换到原子对距离为 $r$ 的 Uhlenbeck-Ford 模型 $U_\mathrm{UF} = -p\,k_B T \ln(1 - e^{-r^2/\sigma^2})$（对原子对求和），强度 $p = 50$，长度 $\sigma = 1.5$ Å（[Paula Leite et al. (2016)](../reference/references.md#paulaleite2016)）；该模型又从无相互作用（即理想气体）切换而来：
+**液体**在体积 $V$ 下以同样的方式变为 Uhlenbeck–Ford 模型（[Paula Leite 等 (2016)](../reference/references.md#paulaleite2016)）。在这个模型中，距离为 $r$ 的每对原子的能量为 $-p\,k_B T \ln(1 - e^{-r^2/\sigma^2})$，这里强度 $p = 50$，长度 $\sigma = 1.5$ Å。所有原子对的能量之和为 $U_\mathrm{UF}$。然后再把这个模型关闭，变为理想气体，并重新打开，这些运行的时长是 `switching` 的四倍：
 
 $$
 F = F_\mathrm{gas} + \frac{1}{N} \int_0^1 \langle U_\mathrm{UF} \rangle_\lambda\, d\lambda
 + \frac{1}{N} \int_0^1 \langle U - U_\mathrm{UF} \rangle_\lambda\, d\lambda,
 $$
 
-其中 $F_\mathrm{gas}$ 是同样原子在相同体积和温度下理想气体的每原子自由能，$\langle \cdot \rangle_\lambda$ 为耦合参数 $\lambda$ 下运行的平均。
+其中 $F_\mathrm{gas}$ 是同样的原子在相同体积和温度下作为理想气体时每个原子的自由能，$\langle \cdot \rangle_\lambda$ 是耦合参数为 $\lambda$ 时的平均值。
 
-**不同温度之间**，每原子 Gibbs 能量 $G$ 沿温度升降两个方向运行中的每原子焓 $H$ 推算，取两者平均：
+**压强。**压强 $P$ 下的 Gibbs 能为 $G = F + PV$，其中 $V$ 是第一个温度和压强 $P$ 下每个原子的平均体积。
+
+**其他温度。**随后，温度从第一个值 $T_0$ 缓慢变到最后一个值，再变回来。两次运行中每个原子的平均焓 $H$ 给出其间每个温度下的 Gibbs 能：
 
 $$
 \frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT',
 $$
 
-从切换给出 $G$ 的第一个温度 $T_0$ 出发，$T'$ 为沿运行的温度。
-
-压强 $P$ 下的 Gibbs 能量为 $G = F + PV$，$V$ 为第一个温度和 $P$ 下的平均体积。
-
-## 错误 { #errors }
-
-当选项无效、盒子不是每个方向都周期、液体使用 hybrid 对势样式、液体原子不离开其近邻、每次扫描中相都发生变化、`potential` 不是计算器，或动力学失败时，`free_energy` 抛出 `InvalidParameter`；体系没有 `element` 列时抛出 `MissingProperty`；被中止时抛出 `Cancelled`。当压强不同、温度范围不重叠，或两者之间自由能不相交时，`crossing` 抛出 `InvalidParameter`。
+在 MDAPY 中，切换运行使用 [`Switch`](../simulation/switching.md)，切换到 [`Springs`](../simulation/switching.md#springs) 或 [`UhlenbeckFord`](../simulation/potentials/pair-potentials.md#the-uhlenbeckford-model)。对固体，Langevin 恒温器用 `keep_momentum` 保持动量守恒。在 LAMMPS 中，对应的是 `fix ti/spring`，以及带有 `ufm` 的 `pair_style hybrid/scaled`；固体的恒温器是带有 `zero yes` 的 `fix langevin`。
 
 !!! quote "请引用"
-    固体引用 [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas et al. (2016)](../reference/references.md#freitas2016)；液体引用 [Paula Leite et al. (2016)](../reference/references.md#paulaleite2016)。
+    固体请引用 [Frenkel 和 Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas 等 (2016)](../reference/references.md#freitas2016)，液体请引用 [Paula Leite 等 (2016)](../reference/references.md#paulaleite2016)。
 
-<!-- translated from c4812cfd1cdf -->
+<!-- translated from 1d5b279907b7 -->

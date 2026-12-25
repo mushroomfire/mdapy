@@ -1,8 +1,6 @@
 # 有限温度下的弹性常数
 
-`mdapy.properties.elastic.thermal_elastic_constants(qha, calculator, *,
-method="quasi-harmonic", strain=5e-3, supercell=None, mesh=20,
-displacement=0.01, max_force=1e-6, max_steps=5000, symmetry=None)` 给出晶体在[准谐计算](quasi-harmonic.md)各温度下的等温和绝热弹性常数。
+晶体受热时变软。`thermal_elastic_constants` 计算[准谐计算](quasi-harmonic.md)中各个温度下的等温和绝热弹性常数，需要先完成这一准谐计算。它不需要分子动力学。在熔点附近，振动有很强的非谐性，应改用[分子动力学](md-elastic.md)。
 
 <!-- skip-test -->
 ```python
@@ -19,7 +17,7 @@ result.adiabatic[:, 3, 3]  # C44
 fast = thermal_elastic_constants(qha, potential, method="quasi-static")
 ```
 
-两种方法得到的铜的等温常数：
+下面绘制用两种方法计算的铜的等温弹性常数：
 
 <!-- skip-test -->
 ```python
@@ -37,66 +35,90 @@ with plot.style():
     plot.save(fig, "images/thermal-elastic", formats=("png",))
 ```
 
-![铜在有限温度下的弹性常数](images/thermal-elastic.png)
+![有限温度下铜的弹性常数](images/thermal-elastic.png)
 
-*用 Mishin 等人 EAM 势函数的铜，准谐（实线）和准静态（点线）：晶体受热变软。准静态常数只包含热膨胀，软化较少；低温下零点振动使准谐常数略硬。*
+*铜的等温弹性常数随温度的变化，使用 Mishin 等人的 EAM 势函数，分别用准谐方法（实线）和准静态方法（点线）计算。准静态弹性常数只包含热膨胀，软化得较少。低温下，零点振动使准谐弹性常数略硬。*
 
-某温度下的弹性常数是该温度体积下自由能对应变的二阶导数。它们在准谐网格中各温度体积附近的晶胞（两侧各多取两个）上计算，再用穿过这些晶胞的三次多项式给出各体积处的值。
+## 两种方法 { #the-two-methods }
 
-- `"quasi-harmonic"`：自由能为静态能量加振动自由能，后者由每个应变晶胞的声子得到。每个晶胞需要 73 次声子计算，用 EAM 势函数时为几秒。
-- `"quasi-static"`：仅用静态能量，在各温度的体积处计算；晶体仅因膨胀而变软。不计算声子，因此快得多，远低于熔点时接近准谐常数，接近熔点时则偏硬。
+某一温度下的弹性常数，是自由能在晶体该温度下的体积处对应变的二阶导数。
+
+- **`"quasi-harmonic"`** 是默认方法，使用静态能量和振动自由能。它需要每个有应变的晶胞的声子。不利用对称性时，每个晶胞要做 73 次声子计算，使用 EAM 势函数需要几秒钟。
+- **`"quasi-static"`** 只使用静态能量，因此晶体只因膨胀而变软。它不需要声子，所以快得多。远低于熔点时，结果接近准谐方法；接近熔点时，结果偏硬。
+
+MDAPY 从准谐计算的晶胞中，取体积处在各温度的体积附近的那些，计算它们的导数，再用体积的三次多项式拟合，得到每个温度的体积处的弹性常数。
+
+## 参数 { #parameters }
+
+`thermal_elastic_constants(qha, calculator, *, method="quasi-harmonic", strain=5e-3, supercell=None, mesh=20, displacement=0.01, max_force=1e-6, max_steps=5000, symmetry=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `qha` | `QuasiHarmonicResult` | | | 准谐计算结果，含其晶胞 |
-| `calculator` | `Calculator` | | | 计算能量和力，同准谐计算 |
+| `qha` | `QuasiHarmonicResult` | | | [`quasi_harmonic`](quasi-harmonic.md) 的结果，包含其晶胞 |
+| `calculator` | `Calculator` | | | 计算能量和力；请使用准谐计算所用的计算器 |
 | `method` | str | `"quasi-harmonic"` | | `"quasi-harmonic"` 或 `"quasi-static"` |
-| `strain` | float64 | 5e-3 | | 有限差分的 Lagrange 应变幅度 $h$ |
-| `supercell`, `mesh`, `displacement` | | | | 应变晶胞声子的参数，同 [`phonons`](phonons.md) |
-| `max_force` | float64 | 1e-6 | eV/Å | 每个应变晶胞中位置弛豫的收敛判据 |
+| `strain` | float64 | 5e-3 | | 有限差分所用 Lagrange 应变的大小 $h$ |
+| `supercell`、`mesh`、`displacement` | | | | 用于有应变的晶胞的声子，与 [`phonons`](phonons.md) 中相同 |
+| `max_force` | float64 | 1e-6 | eV/Å | 弛豫有应变的晶胞中的原子后剩余的最大力 |
 | `max_steps` | int32 | 5000 | | 每次弛豫的最大步数 |
-| `symmetry` | bool 或 `None` | `None` | | 对由对称操作可互相得到的每组应变只计算一个，并在声子计算中利用对称性，对称操作由 [spglib](../analysis/space-group.md) 找到：`True` 或 `False`；默认的 `None` 表示 `True` |
+| `symmetry` | bool 或 `None` | `None` | | 是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称操作来减少要计算的应变和声子。`None` 等同于 `True` |
 
-差分需要的 73 个应变中，立方晶体只需计算 12 个，hcp 需 36 个。用 [DFT](../dft/dft.md) 时，当各晶胞的长度相差不超过 5 % 时，所有应变晶胞用同一套 k 点网格，否则每个晶胞的应变晶胞用它自己的网格。应变晶胞沿用其晶胞的超胞以及力常数所指向的周期镜像，这样即使超胞比力常数的作用范围薄，其自由能也随应变平滑变化。
+利用对称性时，73 个有应变的晶胞中，立方晶体只需计算 12 个，hcp 只需计算 36 个。
+
+有应变的晶胞沿用无应变晶胞的超胞，力常数也沿用相同的周期镜像。这样，即使超胞比力常数的作用范围还薄，自由能也随应变平滑变化。
+
+使用 [DFT](../dft/dft.md) 时，如果各晶胞的边长相差不超过 5 %，所有有应变的晶胞共用一个 k 点网格。否则每个晶胞与由它产生的有应变的晶胞使用各自的网格。
 
 ## 结果 { #results }
 
-一个 `ThermalElasticResult`；数组是只读的。
+函数返回 `ThermalElasticResult`，其中的数组只读。
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `temperatures` | (T,) float64 | K | 温度 |
-| `isothermal` | (T, 6, 6) float64 | GPa | 等温弹性常数 $C^T$，Voigt 顺序 xx、yy、zz、yz、xz、xy |
-| `adiabatic` | (T, 6, 6) float64 | GPa | 绝热弹性常数 $C^S$，即声波的弹性常数 |
-| `method` | str | | 所用方法 |
+| `isothermal` | (T, 6, 6) float64 | GPa | 等温弹性常数 $C^T$，按 Voigt 顺序 xx、yy、zz、yz、xz、xy |
+| `adiabatic` | (T, 6, 6) float64 | GPa | 绝热弹性常数 $C^S$，声速由它决定 |
+| `method` | str | | 所用的方法 |
 
-在压强下，这些常数是应力-应变系数，给出该压强下的声速和晶体的稳定性。
+在压强下，弹性常数是应力–应变系数，它们决定该压强下晶体的声速和稳定性。
 
 ## 错误 { #errors }
 
-当方法未知、应变不为正、结果不含晶胞、弛豫在 `max_steps` 内不收敛，或某应变晶胞有虚频时，`thermal_elastic_constants` 抛出 `InvalidParameter`。用准谐方法时，在以下情况它也会在计算应变晶胞的声子之前抛出该异常：某原子对在应变晶胞之间跨越计算器的截断半径，且自由能在该处的跳变超过它随应变变化量的 2 %（测量方式同 [`quasi_harmonic`](quasi-harmonic.md#crossing-the-cutoff)）。二阶导数会把这种跳变整个计入：对 NEP 以及未经平滑就截断的势函数，弹性常数会偏差 5 到 60 %。在截断半径处光滑的势函数可以避免此问题，或取一个使该原子对保持在同一侧的应变。
+以下情况 `thermal_elastic_constants` 抛出 `InvalidParameter`：
+
+- `method` 未知，或 `strain` 不为正；
+- `qha` 不包含晶胞；
+- 弛豫在 `max_steps` 步内不收敛；
+- 某个有应变的晶胞有虚频；
+- 势函数在截断半径处不平滑，并且在两个有应变的晶胞之间，有一对原子越过截断半径（仅限准谐方法）。
+
+在最后一种情况下，自由能在这对原子越过截断半径处发生跳变，这个跳变完全进入二阶导数。使用 NEP 模型或没有平滑处理就截断的势函数时，这可以使弹性常数改变 5 到 60 %。因此，如果跳变超过自由能随应变的变化的 2 %，MDAPY 会在计算有应变的晶胞的声子之前停止，衡量方法与 [`quasi_harmonic`](quasi-harmonic.md#crossing-the-cutoff) 相同。请使用在截断半径处平滑的势函数，或选择使这对原子始终处在截断半径同一侧的应变。
 
 ## 定义 { #definition }
 
-网格中体积为 $V$ 的晶胞按 Lagrange 应变 $\eta$ 变形为 $\sqrt{1 + 2\eta}$，其位置弛豫，且
+体积为 $V$ 的晶胞按 Lagrange 应变 $\eta$ 变形，即乘以 $\sqrt{1 + 2\eta}$，其中的原子弛豫，于是
 
 $$
 C_{ij} = \frac{1}{V}\frac{\partial^2 F}{\partial\eta_i\,\partial\eta_j},
 $$
 
-其中 $i$ 和 $j$ 为 Voigt 分量 1 到 6（xx、yy、zz、yz、xz、xy），剪切取工程应变，用步长 $h$ 的中心差分；$F$ 为静态能量 $E$，除准静态方法外还包括温度 $T$ 下的振动自由能。在压强 $P$ 下，应力-应变系数为
+其中 $i$ 和 $j$ 是 Voigt 分量 1 到 6（xx、yy、zz、yz、xz、xy），剪切采用工程应变。导数是步长为 $h$ 的中心差分。$F$ 是静态能量 $E$ 加上温度 $T$ 下的振动自由能。准静态方法只用 $E$。
+
+在压强 $P$ 下，应力–应变系数为
 
 $$
 B_{ijkl} = C_{ijkl} - P(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk} - \delta_{ij}\delta_{kl}),
 $$
 
-这里用常数作为张量时的笛卡尔指标 $i, j, k, l$ 书写，$\delta_{ik}$ 在 $i = k$ 时为 1，否则为 0。设 $\alpha$ 为热膨胀张量（由网格晶胞随体积的变化得到），$\alpha_k$ 为其 Voigt 分量，$C_V$ 为晶胞的定容热容，则绝热常数 $C^S$ 由等温常数 $C^T$ 得到：
+这里使用笛卡尔下标 $i, j, k, l$。符号 $\delta_{ik}$ 在 $i = k$ 时为 1，否则为 0。
+
+绝热弹性常数 $C^S$ 由等温弹性常数 $C^T$、晶胞的定容热容 $C_V$ 和热膨胀张量 $\alpha$（其 Voigt 分量为 $\alpha_k$）得到（[Wallace (1972)](../reference/references.md#wallace1972)）：
 
 $$
 C^S_{ij} = C^T_{ij} + \frac{T V \lambda_i\lambda_j}{C_V}, \qquad
 \lambda_i = \sum_k C^T_{ik}\,\alpha_k
 $$
 
-（[Wallace (1972)](../reference/references.md#wallace1972)）。
+MDAPY 由晶胞形状随体积的变化得到 $\alpha$。
 
-<!-- translated from 37cac0392e1e -->
+<!-- translated from ba5231c7a0e9 -->

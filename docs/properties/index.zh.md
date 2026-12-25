@@ -5,43 +5,43 @@ hide:
 
 # 性质
 
-这一部分计算材料的性质，每项只需一次调用。性质是以结构和计算器为参数的函数，几乎所有性质都接受任意计算器：MDAPY 的势函数、机器学习模型、[DFT](../dft/index.md) 或 LAMMPS。
+这一部分计算材料的性质：有多硬，怎样振动和导热，产生一个缺陷要多少能量，在什么温度熔化。每项性质对应一个函数，多数函数的输入是一个结构和一个[计算器](../simulation/potentials/calculators.md)。请先弛豫晶体；函数还需要的其他输入见各自的页面。几乎每个函数都能使用任意计算器：MDAPY 的势函数、机器学习模型、[DFT](../dft/index.md) 或 LAMMPS。
 
-有些性质来自静态计算：0 K 或准谐近似下的弛豫和位移原子上的力。下文标有 *MD* 的另一些自己运行[分子动力学](../simulation/index.md)，包含某温度下的全部非谐效应；各自的页面说明它们在哪里运行。
+多数性质是静态计算的，由弛豫后的结构和原子位移后的受力得到，对应 0 K，或准谐近似下的某一温度。下文标有 *MD* 的函数会自己运行[分子动力学](../simulation/index.md)，耗时更长，但包含全部非谐效应。
 
-**从这里开始：**[弹性常数](elastic-constants.md)和[声子](phonons.md)，这是最常用的两项。能带、交换和磁各向异性等电子性质在 [DFT](../dft/index.md) 部分。
+**从这里开始：**[弹性常数](elastic-constants.md)和[声子](phonons.md)是最常用的两项性质。能带、交换和磁各向异性等电子性质在 [DFT](../dft/index.md) 部分。
 
 <div class="grid cards overview" markdown>
 
--   [![铜的一个晶界，一排风筝状结构单元，按中心对称参数着色](images/grain-boundary-energy.png)](#defects)
+-   [![铜的一个晶界，一排风筝形结构，按中心对称参数着色](images/grain-boundary-energy.png)](#defects)
 
     **[缺陷](#defects)**
 
-    空位、表面、层错、晶界、带电缺陷。
+    计算空位、表面、层错和晶界的能量，也包括带电缺陷。
 
 -   [![铜和钛沿各方向的杨氏模量](images/elastic-surfaces.png)](#elasticity)
 
     **[弹性](#elasticity)**
 
-    静止和有限温度下晶体与薄片的弹性常数。
+    计算晶体和二维薄片在静止时或某一温度下的弹性常数。
 
 -   [![铜的声子谱和旁边的态密度](images/phonons.png)](#phonons)
 
     **[声子](#phonons)**
 
-    声子谱、态密度、力常数、随温度的软化。
+    计算声子谱、态密度和力常数，以及它们随温度的变化。
 
--   [![铜的热导率随温度的变化及其声子寿命](images/thermal-conductivity.png)](#thermal-conductivity)
+-   [![铜的热导率随温度的变化，以及其声子的寿命](images/thermal-conductivity.png)](#thermal-conductivity)
 
     **[热导率](#thermal-conductivity)**
 
-    由声子计算，或用分子动力学的三种方法。
+    由声子或用分子动力学计算材料的导热能力。
 
 -   [![铜镍相图，固相与液相之间的透镜形区域](images/phase-diagram.png)](#thermodynamics)
 
     **[热力学](#thermodynamics)**
 
-    热膨胀、自由能、熔点、相图、冲击。
+    计算热膨胀、自由能、熔点和相图。
 
 </div>
 
@@ -49,15 +49,15 @@ hide:
 
 <div class="features" markdown>
 
-- **[缺陷能量](defect-energies.md)** 空位、表面、层错以及面内各种滑移的能量。`vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`gamma_surface`
-- **[Peierls–Nabarro 模型](peierls-nabarro.md)** 由滑移能量得到位错芯：其宽度，以及使其运动所需应力的数量级。`peierls_nabarro`
-- **[晶界能](grain-boundary-energy.md)** 在立方和六方晶体中尝试多种结构，取能量最低者。`grain_boundary_energy`
-- **[带电缺陷](charged-defects.md)** 经晶胞尺寸修正的形成能和跃迁能级。`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`
-- **[缺陷发光](luminescence.md)** 光学跃迁的 Huang–Rhys 因子，以及其发光和吸收带。`huang_rhys`、`configuration_coordinate`
-- **[弹性偶极子](elastic-dipole.md)** 点缺陷在周围晶体中留下的应力，以及它的弛豫体积。`elastic_dipole`
-- **[激活体积](activation-volume.md)** 应力如何改变某事件的势垒。`activation_volume`
+- **[缺陷能量](defect-energies.md)** 空位、间隙原子、表面或层错的能量，以及某个面内任意滑移的能量。`vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`stacking_fault_energy`、`gamma_surface`
+- **[Peierls–Nabarro 模型](peierls-nabarro.md)** 位错芯有多宽，大约多大的应力能使位错运动。`peierls_nabarro`
+- **[晶界能](grain-boundary-energy.md)** 尝试一个晶界的多种结构，找出能量最低的一种。`grain_boundary_energy`
+- **[带电缺陷](charged-defects.md)** 半导体和绝缘体中缺陷的形成能和跃迁能级，经晶胞尺寸修正。`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`
+- **[缺陷发光](luminescence.md)** 缺陷发射和吸收的光，及其 Huang–Rhys 因子。`huang_rhys`、`configuration_coordinate`
+- **[弹性偶极子](elastic-dipole.md)** 点缺陷怎样使周围的晶体变形，以及它的弛豫体积。`elastic_dipole`
+- **[激活体积](activation-volume.md)** 应力怎样改变一个事件的势垒。`activation_volume`
 - **[有限温度下的层错](stacking-fault-temperature.md)** 层错的自由能。`stacking_fault_free_energy` · *MD*
-- **[由过渡态理论计算速率](../simulation/transition-rates.md)** 见模拟部分：某事件（如空位跳跃）发生得多频繁。`vineyard_rate`
+- **[由过渡态理论计算速率](../simulation/transition-rates.md)** 在“模拟”部分：一个事件（例如空位的跳跃）多久发生一次。`vineyard_rate`
 
 </div>
 
@@ -65,31 +65,31 @@ hide:
 
 <div class="features" markdown>
 
-- **[弹性常数](elastic-constants.md)** 0 K 下的弹性常数，含模量和沿各方向的刚度。`elastic_constants`
-- **[有限温度下的弹性常数](thermal-elastic.md)** 准谐近似。`thermal_elastic_constants`
+- **[弹性常数](elastic-constants.md)** 0 K 的弹性常数，以及各种模量和沿任意方向的刚度。`elastic_constants`
+- **[有限温度下的弹性常数](thermal-elastic.md)** 采用准谐近似。`thermal_elastic_constants`
 - **[由分子动力学计算弹性常数](md-elastic.md)** 包含全部非谐效应，并给出标准误差。`md_elastic_constants` · *MD*
-- **[二维材料](sheets.md)** 石墨烯这类薄片有何不同。`young_modulus`
+- **[二维材料](sheets.md)** 计算石墨烯这样的二维薄片时有哪些不同。`young_modulus`
 
 </div>
 
 ??? note "该用哪种弹性常数"
 
-    | 调用 | 温度 | 包含 | 代价 | 适用场合 |
+    | 函数 | 温度 | 包含什么 | 代价 | 适用场合 |
     |---|---|---|---|---|
-    | `elastic_constants` | 0 K | 弛豫后的晶体 | 几次弛豫 | 初步数值，任意计算器，包括 DFT |
-    | `thermal_elastic_constants` | 任意温度，准谐 | 热膨胀和简谐振动 | 多个应变下的声子 | 远低于熔点的晶体 |
-    | `md_elastic_constants` | 单一温度，MD | 全部非谐效应，带标准误差 | 小应变下的长时间运行 | 高温、合金，以及检验其他方法 |
+    | `elastic_constants` | 0 K | 弛豫后的晶体 | 几次弛豫 | 初步估计，任意计算器都可以，包括 DFT |
+    | `thermal_elastic_constants` | 任意，准谐近似 | 热膨胀和简谐振动 | 几个应变下的声子 | 远低于熔点的晶体 |
+    | `md_elastic_constants` | 一个温度，在 MD 中 | 全部非谐效应，带标准误差 | 小应变下的长时间运行 | 高温、合金，以及检验另外两种方法 |
 
-    低温下三者一致。接近熔点时，准谐弹性常数缺少分子动力学所包含的非谐软化。
+    低温下三者一致。接近熔点时，准谐近似的弹性常数偏高，因为它不包含非谐软化。
 
 ## 声子 { #phonons }
 
 <div class="features" markdown>
 
-- **[声子](phonons.md)** 简谐声子谱、态密度和热力学量。`phonons`
-- **[力常数](force-constants.md)** 由力拟合的二阶和三阶力常数。`force_constants`
-- **[键刚度](bond-stiffness.md)** 沿化学键的弹簧，可给出元素任意排布的声子。`bond_stiffness`
-- **[有限温度下的声子](thermal-phonons.md)** 由运动中的原子得到。`thermal_phonons` · *MD*
+- **[声子](phonons.md)** 简谐声子谱、态密度和热力学性质。`phonons`
+- **[力常数](force-constants.md)** 由原子受力拟合的二阶和三阶力常数。`force_constants`
+- **[键刚度](bond-stiffness.md)** 每种键的刚度，由此可得元素任意排布时的声子。`bond_stiffness`
+- **[有限温度下的声子](thermal-phonons.md)** 由分子动力学中原子的运动得到。`thermal_phonons` · *MD*
 
 </div>
 
@@ -97,43 +97,45 @@ hide:
 
 <div class="features" markdown>
 
-- **[由声子计算](thermal-conductivity.md)** 弛豫时间近似，含三声子散射。`thermal_conductivity`
-- **[Green–Kubo](green-kubo.md)** 由热流涨落计算，适用于晶体或液体。`green_kubo` · *MD*
-- **[HNEMD](hnemd.md)** 晶体在小驱动场下。`hnemd` · *MD*
-- **[NEMD](nemd.md)** 晶体置于冷热两个热浴之间。`nemd` · *MD*
+- **[由声子计算](thermal-conductivity.md)** 由三声子散射计算，采用弛豫时间近似。`thermal_conductivity`
+- **[Green–Kubo](green-kubo.md)** 由晶体或液体中热流的涨落计算。`green_kubo` · *MD*
+- **[HNEMD](hnemd.md)** 由晶体在小驱动场下的热流计算。`hnemd` · *MD*
+- **[NEMD](nemd.md)** 由高温热浴与低温热浴之间流过的热量计算。`nemd` · *MD*
 
 </div>
 
-`green_kubo` 和 `hnemd` 的热流需要能给出每个原子应力的势函数：EAM、对势、NEP、最多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff（`green_kubo` 也可用 LAMMPS）。
+`green_kubo` 和 `hnemd` 需要能给出每个原子应力的势函数，即 EAM、对势、NEP、Stillinger–Weber、Tersoff 和最多一个消息层的 MIRAP 模型。`green_kubo` 还可以使用 LAMMPS。
 
 ??? note "该用哪种热导率方法"
 
-    | 调用 | 包含 | 代价 | 计算器 | 适用场合 |
+    | 函数 | 包含什么 | 代价 | 计算器 | 适用场合 |
     |---|---|---|---|---|
-    | `thermal_conductivity` | 简谐声子的三声子散射，弛豫时间近似 | 两阶力常数，无需动力学 | 任意，通过其力常数 | 低温和中温下的晶体，按模式分解；量子占据数 |
-    | `green_kubo` | 平衡态下的各阶非谐性 | 长时间运行和多个随机种子，积分收敛缓慢 | EAM、对势、NEP、最多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff；LAMMPS | 晶体和液体 |
-    | `hnemd` | 各阶非谐性，场足够小以保持线性 | 每个方向一次运行，比 Green–Kubo 快 | EAM、对势、NEP、最多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff | 晶体 |
-    | `nemd` | 各阶非谐性，跨有限长度 | 两个热浴之间的长盒子；其热导率随长度增大 | 任意 | 纳米结构和界面，长度依赖的热导率 |
+    | `thermal_conductivity` | 三个简谐声子之间的散射，采用弛豫时间近似 | 二阶和三阶力常数，不需要动力学 | 任意 | 低温和中等温度下的晶体，以及每个声子的贡献 |
+    | `green_kubo` | 平衡态下各阶非谐性 | 用许多随机数种子长时间运行，因为积分收敛很慢 | 上面列出的势函数，以及 LAMMPS | 晶体和液体 |
+    | `hnemd` | 各阶非谐性，驱动场小到响应为线性 | 每个方向运行一次，比 Green–Kubo 快 | 上面列出的势函数 | 晶体 |
+    | `nemd` | 各阶非谐性，长度有限 | 两个热浴之间的长盒子。热导率随其长度增大 | 任意 | 纳米结构和界面，以及热导率对长度的依赖 |
 
-    三种动力学方法都把原子当作经典粒子。在德拜温度以下，声子占据数是量子的，弛豫时间近似的热导率包含这一点，动力学方法则不包含。
+    三种分子动力学方法都把原子当作经典粒子。低于德拜温度时，声子服从量子统计，只有 `thermal_conductivity` 包含这一点。
 
 ## 热力学 { #thermodynamics }
 
 <div class="features" markdown>
 
-- **[准谐近似](quasi-harmonic.md)** 热膨胀、体模量、热容和 Gibbs 能。`quasi_harmonic`
-- **[自由能](free-energy.md)** 经典原子固体或液体的自由能。`free_energy` · *MD*
-- **[熔点](melting-point.md)** 用一个盒子中的两相共存确定。`melting_point` · *MD*
-- **[冲击的 Hugoniot 曲线](shock-hugoniot.md)** 由已完成的定容分子动力学运行得到。`shock_hugoniot`
-- **[二元相图](phase-diagram.md)** 由自由能随成分的变化得到。`binary_phase_diagram`
+- **[准谐近似](quasi-harmonic.md)** 热膨胀、体积模量、热容和 Gibbs 能。`quasi_harmonic`
+- **[自由能](free-energy.md)** 由经典原子构成的固体或液体的自由能。`free_energy` · *MD*
+- **[熔点](melting-point.md)** 由同时含有晶体及其液体的盒子得到。`melting_point` · *MD*
+- **[冲击的 Hugoniot 曲线](shock-hugoniot.md)** 由已经完成的定容分子动力学运行得到。`shock_hugoniot`
+- **[二元相图](phase-diagram.md)** 由几种成分下的自由能得到。`binary_phase_diagram`
 - **[压强–温度相图](pressure-temperature.md)** 单一元素的相图，由各相的自由能得到。`pressure_temperature_diagram`
 
 </div>
 
-热力学各项层层相依：先得到所需温度和压强下的自由能，再由它们得到相图。熔点则独立得到。
+计算相图时，先计算所需温度和压强下的自由能，再把它们传给相图函数。熔点的计算不需要自由能，因此可以用来检验自由能。
 
 ## 输出结果 { #what-comes-out }
 
-这些调用位于 `mdapy.properties.defects`、`.elastic`、`.phonons`、`.transport` 和 `.thermodynamics` 中，按给出的结果命名。每个返回一个带数组和 polars 表的结果对象，可直接用于[绘图](../analysis/visualization/plots.md)和[拟合](../analysis/fitting/curve-fitting.md)。下列示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
+这些函数在五个模块中：`mdapy.properties.defects`、`.elastic`、`.phonons`、`.transport` 和 `.thermodynamics`。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以[绘图](../analysis/visualization/plots.md)或[拟合](../analysis/fitting/curve-fitting.md)。
 
-<!-- translated from 41fb8c21c64f -->
+下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
+
+<!-- translated from a1f201011eaf -->

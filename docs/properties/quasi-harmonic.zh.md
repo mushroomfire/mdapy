@@ -1,9 +1,8 @@
 # 准谐近似
 
-`mdapy.properties.thermodynamics.quasi_harmonic(system, calculator, temperatures, *,
-volumes=None, pressures=None, pressure=0.0, supercell=None, mesh=20,
-displacement=0.01, max_force=1e-6, max_stress=1e-4, max_steps=5000, symmetry=None,
-electrons=False)` 由晶体在几个体积下的[声子](phonons.md)给出其在有限温度下的热膨胀、体积模量、热容和 Gibbs 能量。
+晶体受热时膨胀多少，体积模量和热容怎样变化？`quasi_harmonic` 不用分子动力学就能回答这些问题。它在几个体积下计算[声子](phonons.md)，把振动自由能加到静态能量上。每个温度下，自由能最低的体积就是平衡体积。
+
+这里 `potential` 是 Mishin 等人的铜 EAM 势函数。其他任何能给出能量和力的[计算器](../simulation/potentials/calculators.md)也可以使用：
 
 <!-- skip-test -->
 ```python
@@ -26,7 +25,7 @@ result.bulk_modulus  # GPa
 result.heat_capacity  # C_P，每原子 eV/K
 ```
 
-铜的晶格常数（其立方胞含四个原子）和线热膨胀系数：
+下面绘制铜的晶格参数（其立方晶胞有四个原子）和线热膨胀系数：
 
 <!-- skip-test -->
 ```python
@@ -46,52 +45,60 @@ with plot.style():
 
 ![铜的热膨胀](images/quasi-harmonic.png)
 
-*用 Mishin 等人 EAM 势函数的铜：0 K 时零点振动已使晶格比静态值 3.615 Å 略宽；起初随着振动冻结而增长缓慢，之后近似线性增长。膨胀系数从 0 上升，在 Debye 温度以上仍缓慢增大。*
+*左：铜的晶格参数。由于零点振动，0 K 时它已经略大于静态值 3.615 Å。右：线热膨胀系数。它从零开始上升，在德拜温度以上继续缓慢增大。*
 
-在每个体积下，盒子保持体积不变而形状和原子位置弛豫，使形状随体积变化的晶体（如 c/a 可变的 hcp）在每个体积下取最优形状；然后由声子给出振动自由能。体积必须包含每个温度下的平衡体积：默认值为 `system` 体积的 0.97 到 1.09 倍，可覆盖到大多数金属的熔点。也可不给体积而给 `pressures`，在各压强下弛豫盒子和原子位置。网格的晶胞会保留下来，用于[有限温度下的弹性常数](thermal-elastic.md)。
+**何时使用。**准谐近似包含频率随体积的变化，但不包含其他非谐效应。它在远低于熔点时效果很好；在低温下比经典分子动力学更好，因为振动服从量子统计。接近熔点时，请使用分子动力学。
 
-准谐近似只通过频率随体积的变化计入非谐性，略去了其余的非谐振动，因此远低于熔点时成立；接近熔点时需要分子动力学。体积模量由穿过各体积的拟合曲线的曲率得到；默认九个体积时精度约 1 %。
+## 参数 { #parameters }
+
+`quasi_harmonic(system, calculator, temperatures, *, volumes=None, pressures=None, pressure=0.0, supercell=None, mesh=20, displacement=0.01, max_force=1e-6, max_stress=1e-4, max_steps=5000, symmetry=None, electrons=False)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 晶体的晶胞（每个方向都周期）或[二维薄片](sheets.md#quasi-harmonic-approximation)的晶胞，带 `element` 或 `mass` 列；最好已弛豫且为原胞 |
+| `system` | `System` | | | 晶体的晶胞，各方向都周期，或[二维薄片](sheets.md#quasi-harmonic-approximation)的晶胞，带有 `element` 或 `mass` 列。请先弛豫它；用原胞可以节省时间 |
 | `calculator` | `Calculator` | | | 计算能量和力 |
-| `temperatures` | (T,) float64 | | K | 温度，非负 |
-| `volumes` | (V,) float64 | 0.97 到 1.09 的 9 个值 | | 声子计算的体积（与 `system` 体积之比）；五个或更多。用 [DFT](../dft/dft.md) 时，当长度变化不超过 5 % 时各体积都用 `system` 的 k 点网格，否则各自用 `kspacing` 的网格 |
-| `pressures` | (V,) float64 | | GPa | 代替体积：盒子和原子位置在其下弛豫的压强；五个或更多 |
-| `pressure` | float64 | 0 | GPa | 压强 $P$ |
-| `supercell` | int32 或 (3,) int32 | | | 声子计算所用晶胞的重复数，同 [`phonons`](phonons.md) |
-| `mesh` | int32 或 (3,) int32 | 20 | | 热学性质沿各倒格矢的波矢数 |
-| `displacement` | float64 | 0.01 | Å | 求力常数时原子的位移 |
-| `max_force` | float64 | 1e-6 | eV/Å | 各体积下弛豫的收敛判据 |
-| `max_stress` | float64 | 1e-4 | GPa | 盒子弛豫的收敛判据 |
+| `temperatures` | (T,) float64 | | K | 温度，不能为负 |
+| `volumes` | (V,) float64 | 0.97 到 1.09 的 9 个值 | | 在哪些体积下计算声子，以与 `system` 体积之比表示，至少五个 |
+| `pressures` | (V,) float64 | | GPa | 代替 `volumes`：在这些压强下分别弛豫盒子和原子位置，至少五个，再在得到的体积下计算声子 |
+| `pressure` | float64 | 0 | GPa | 要在哪个压强 $P$ 下计算性质 |
+| `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 计算声子的超胞，与 [`phonons`](phonons.md#parameters) 相同。每个体积都用同样的超胞 |
+| `mesh` | int32 或 (3,) int32 | 20 | | 计算振动自由能时，沿每个倒格矢的波矢数 |
+| `displacement` | float64 | 0.01 | Å | 计算力常数时原子位移的大小 |
+| `max_force` | float64 | 1e-6 | eV/Å | 每个体积下的弛豫在所有力都不超过它时停止 |
+| `max_stress` | float64 | 1e-4 | GPa | 同时应力与目标值之差也不超过它 |
 | `max_steps` | int32 | 5000 | | 每次弛豫的最大步数 |
-| `symmetry` | bool 或 `None` | `None` | | 在声子计算中使用晶体的对称操作（由 [spglib](../analysis/space-group.md) 找到），同 [`phonons`](phonons.md)：`True` 或 `False`；默认的 `None` 表示 `True` |
-| `electrons` | bool | `False` | | 同时计入各体积下越过费米能级激发的电子，由每个弛豫晶胞的态密度得到（[见下文](#electrons)）；需要计算器 [`DFT`](../dft/dft.md) |
+| `symmetry` | bool 或 `None` | `None` | | 计算声子时是否利用晶体的对称性，与 [`phonons`](phonons.md#parameters) 相同。`None` 等同于 `True` |
+| `electrons` | bool | `False` | | 是否计入越过费米能级激发的电子，见[下文](#electrons)。需要计算器 [`DFT`](../dft/dft.md) |
+
+**体积。**在每个体积下，盒子的形状和原子位置都弛豫，因此 hcp 等晶体在每个体积下都取最佳的 c/a。所有温度下的平衡体积都必须在这个范围内。对多数金属，默认范围直到熔点都足够宽。
+
+**精度。**体积模量来自对各体积的拟合曲线的曲率。使用默认的九个体积时，误差约为 1 %。
+
+**用 DFT 计算。**如果各体积使晶胞边长的变化不超过 5 %（默认设置就是如此），所有晶胞都使用 `system` 的 k 点网格，使能量可以相互比较。超过这个范围，或使用 `pressures` 时，每个晶胞使用由 `kspacing` 得到的网格。
 
 ## 结果 { #results }
 
-返回一个 `QuasiHarmonicResult`，各量均按每原子计；数组是只读的。
+`quasi_harmonic` 返回 `QuasiHarmonicResult`。所有值都按每个原子计，数组只读。
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `temperatures` | (T,) float64 | K | 温度 |
 | `pressure` | float64 | GPa | 压强 |
 | `volume` | (T,) float64 | Å³ | 平衡体积 $V(T)$ |
-| `gibbs_energy` | (T,) float64 | eV | Gibbs 能量 $G(T, P)$ |
+| `gibbs_energy` | (T,) float64 | eV | Gibbs 能 $G(T, P)$ |
 | `entropy` | (T,) float64 | eV/K | 熵 $S$ |
 | `bulk_modulus` | (T,) float64 | GPa | 等温体积模量 $B_T$ |
-| `thermal_expansion` | (T,) float64 | 1/K | 体积热膨胀系数 $\alpha$；其三分之一是立方晶体的线膨胀系数 |
+| `thermal_expansion` | (T,) float64 | 1/K | 体热膨胀系数 $\alpha$。在立方晶体中，它的三分之一是线热膨胀系数 |
 | `heat_capacity` | (T,) float64 | eV/K | 定压热容 $C_P$ |
-| `volumes` | (V,) float64 | Å³ | 声子计算的体积 |
-| `energies` | (V,) float64 | eV | 各体积下的静态能量 |
-| `free_energies` | (V, T) float64 | eV | 各体积和温度下的振动自由能 |
-| `cells` | `System` 的元组 | | 各体积下弛豫后的晶胞 |
-| `electronic_free_energies` | (V, T) float64 或 `None` | eV | 给出 `electrons` 时，各体积和温度下激发电子的自由能 |
+| `volumes` | (V,) float64 | Å³ | 计算声子的各个体积 |
+| `energies` | (V,) float64 | eV | 每个体积下的静态能量 |
+| `free_energies` | (V, T) float64 | eV | 每个体积和温度下的振动自由能 |
+| `cells` | `System` 的元组 | | 每个体积下弛豫后的晶胞，可用于计算[有限温度下的弹性常数](thermal-elastic.md) |
+| `electronic_free_energies` | (V, T) float64 或 `None` | eV | 使用 `electrons` 时，每个体积和温度下被激发的电子的自由能 |
 
 ### 电子 { #electrons }
 
-在金属中，越过费米能级激发的电子对自由能、熵和热容有贡献，并通过其自由能随体积的变化影响膨胀；过渡金属中影响最大，因为其 d 带在费米能级处有很多态。给 `electrons=True` 和计算器 `DFT` 时，每个弛豫晶胞还按其自洽场的态密度给出其[电子的热学性质](../dft/bands.md#electrons-at-a-temperature)：
+在金属中，加热还会使电子越过费米能级激发。这增加了熵和热容，也增加了热膨胀，因为电子的自由能依赖于体积。过渡金属的 d 带在费米能级处有许多态，因此这种效应在过渡金属中最大。使用 `electrons=True` 时，`quasi_harmonic` 由每个弛豫后晶胞的态密度计算[电子的热力学性质](../dft/bands.md#electrons-at-a-temperature)：
 
 <!-- skip-test -->
 ```python
@@ -103,39 +110,63 @@ result = quasi_harmonic(primitive_cell(crystal), dft, np.arange(0, 1501, 100),
 result.electronic_free_energies  # 各体积和温度下每原子 eV
 ```
 
-静态能量是计算器展宽下的自由能，其中已经包含了一部分温度相当于展宽宽度时的电子自由能：应采用 Marzari 和 Vanderbilt 或 Methfessel 和 Paxton 的展宽（其自由能接近 0 K 时的能量），而不要用 Fermi 和 Dirac 或 Gauss 展宽。
+请使用 Marzari 和 Vanderbilt 的展宽，或 Methfessel 和 Paxton 的展宽。静态能量是 DFT 计算在其展宽下的自由能，用这两种展宽时接近 0 K 的能量。用 Fermi 和 Dirac 的展宽或高斯展宽时，它已经包含一部分电子自由能，这部分会被计算两次。
 
 ## 错误 { #errors }
 
-在下列情况 `quasi_harmonic` 抛出 `InvalidParameter`：盒子既非每个方向都周期也不是二维薄片的盒子；温度为负；同时给出体积和压强；体积或压强少于五个；用 `electrons` 时计算器不是 `DFT`；弛豫在 `max_steps` 内不收敛；某体积下有虚频；平衡体积超出所给体积范围；以及出现 [`phonons`](phonons.md) 的错误。此外，当某原子对在各体积之间跨越计算器的截断半径，且自由能在该处的跳变超过其在八分之一体积范围内变化量的 2 %（这会使结果偏差百分之几或更多）时，它也会在计算网格的声子之前抛出该异常。
+以下情况 `quasi_harmonic` 抛出 `InvalidParameter`：
 
-### 跨越截断半径 { #crossing-the-cutoff }
+- 盒子既不是各方向都周期，也不是二维薄片的盒子；
+- 某个温度为负；
+- 同时给出 `volumes` 和 `pressures`，或给出的值少于五个；
+- 对 `DFT` 以外的计算器使用 `electrons`；
+- 弛豫在 `max_steps` 步内不收敛；
+- 晶体在某个体积下有虚频；
+- 某个温度下的平衡体积在给出的体积范围之外；
+- 在各体积之间，有一对原子越过势函数的截断半径，使结果失真，见下文。
 
-当某原子对在一些体积下距截断半径不到 `displacement`、在另一些体积下则超过该距离时，自由能会发生跳变，跳变大小取决于势函数在截断处有多不光滑。`quasi_harmonic` 这样测量跳变：把最接近跨越点的晶胞缩放，使该原子对位于截断半径内外 2、3、4 个位移处，从两侧把最高温度下的振动自由能外推到截断半径，静态能量则从两侧 1e-4 Å 处外推。它把跳变与静态能量在八分之一体积范围（即默认九个体积的间距）上的二阶差分相比。无论体积有 6 个还是 25 个，跳变对穿过体积的拟合的扭曲程度相同，因此决定尺度的是体积范围而非个数。默认体积下：
+它还会抛出 [`phonons`](phonons.md#errors) 的错误。
 
-| 势函数 | 其函数在截断半径处 | 跳变（占八分之一范围内变化量的比例） |
+### 越过截断半径 { #crossing-the-cutoff }
+
+晶体膨胀时，一对原子的距离可能超出势函数的截断半径。如果势函数在那里不是平滑地趋于零，自由能就会跳变，对各体积的拟合也会失真。`quasi_harmonic` 在计算各体积的声子之前检查这一点。如果跳变太大，它抛出 `InvalidParameter`，错误信息说明这对原子在截断半径两侧的距离，以及跳变的大小。
+
+这时可以采取以下两种做法之一：
+
+- 选择都在越过点同一侧的 `volumes` 或 `pressures`；
+- 使用在截断半径处平滑的势函数。
+
+**怎样衡量跳变。**MDAPY 取这对原子最接近截断半径的晶胞，对它缩放，使这对原子刚好在截断半径以内和刚好在以外。分别从两侧把静态能量和最高温度下的振动自由能外推到截断半径，两侧之差就是跳变。把它与静态能量的二阶差分比较，差分的间隔为体积范围的八分之一，即默认九个体积的间隔。在同样的范围内增加体积没有帮助，因为跳变使拟合失真的程度不变。
+
+限度为 2 %。低于它时，把各体积相对于越过点平移，结果的变化小于 1 %。高于它时，变化可能大得多：对下表中的势函数，热膨胀最多改变 35 %。表中的跳变对应默认的体积：
+
+| 势函数 | 函数在截断半径处的行为 | 跳变与二阶差分之比 |
 |---|---|---|
-| Mishin 等人的 EAM（`Cu_mishin1.eam.alloy`） | 函数及其一阶、二阶导数均为零 | 0.2 % |
+| Mishin 等人的 EAM（`Cu_mishin1.eam.alloy`） | 函数及其一阶和二阶导数都趋于零 | 0.2 % |
 | `EAM.zhou` | 约为其最大值的 1e-6 | 1 % |
-| NEP | 函数及其一阶导数为零 | 4 到 17 % |
-| MIRAP，[CrCoNi](../examples/crconi.md#from-0-to-1000-k) 的模型 | 函数及其一阶导数为零 | 3 % |
-| Foiles 等人（`Cu_u3.eam`）、Mendelev 等人（`Al_mm.eam.fs`）的 EAM | 直接截断 | 8 到 33 % |
+| NEP | 函数及其一阶导数趋于零 | 4 到 17 % |
+| MIRAP，[CrCoNi](../examples/crconi.md#from-0-to-1000-k) 的模型 | 函数及其一阶导数趋于零 | 3 % |
+| Foiles 等人的 EAM（`Cu_u3.eam`）、Mendelev 等人的 EAM（`Al_mm.eam.fs`） | 突然截断 | 8 到 33 % |
 
-不超过 2 % 时，结果随体积相对跨越点的位置的变化小于 1 %，计算继续进行。超过时结果变化可能大得多，上述势函数的热膨胀最多达 35 %，`quasi_harmonic` 抛出 `InvalidParameter`，并指出原子对、跳变及其比例。应选取全部位于跨越点一侧的体积或压强，或使用在截断处光滑的势函数。Zhou 势函数在其 fcc 晶体的第五壳层处截断，围绕它取的任何体积范围都会跨越该壳层，跳变为 1 %。它们的铜在体积为 1.07 到 1.08 倍之间还会变得不稳定，而默认体积会到达这一范围：应给它不超过 1.07 的体积。
+**使用 `EAM.zhou` 的铜。**fcc 金属的 Zhou 势函数在第五近邻壳层处截断，因此平衡体积附近的任何范围都会越过它。跳变随温度增大。此外，这种铜在体积比为 1.07 与 1.08 之间时变得不稳定，而默认范围包含这一区域。请给出从 0.97 到 1.07 的体积，这个范围大约到 500 K 都够用。从 1 开始的范围太窄，300 K 时跳变就已超过限度。温度更高时，请改用其他势函数。
 
 ## 定义 { #definition }
 
-在每个温度 $T$ 下，自由能
+在每个温度 $T$ 下，对体积 $V$ 求下面函数的最小值：
 
 $$
 F(V, T) = E(V) + F_\mathrm{vib}(V, T) + F_\mathrm{el}(V, T) + PV,
 $$
 
-其中 $E$ 为静态能量，$F_\mathrm{vib}$ 为体积 $V$ 下振动的简谐自由能，$F_\mathrm{el}$ 为给出 `electrons` 时的电子自由能（否则为 0），$P$ 为压强（`pressure`），用三阶 Birch–Murnaghan 形式（$V^{-2/3}$ 的三次多项式）做最小二乘拟合。其极小值给出平衡体积 $V(T)$ 和 Gibbs 能量 $G = F(V(T), T)$，该处的曲率给出体积模量 $B_T = V\,\partial^2F/\partial V^2$。振动和电子的熵 $S = S_\mathrm{vib} + S_\mathrm{el}$ 及热容 $C_V$ 以同样方式拟合，在 $V(T)$ 处给出熵、体积热膨胀系数 $\alpha$ 和定压热容 $C_P$：
+其中 $E$ 是静态能量，$F_\mathrm{vib}$ 是振动的简谐自由能，$P$ 是压强（`pressure`）。$F_\mathrm{el}$ 是电子的自由能，不使用 `electrons` 时为零。
+
+各体积处的值用三阶 Birch–Murnaghan 形式拟合，即 $V^{-2/3}$ 的三次多项式。拟合曲线的最小值处就是平衡体积 $V(T)$，该处的值是 Gibbs 能 $G = F(V(T), T)$。由曲率得到体积模量 $B_T = V\,\partial^2F/\partial V^2$。
+
+熵 $S = S_\mathrm{vib} + S_\mathrm{el}$ 以及振动和电子的定容热容 $C_V$ 用同样的方法拟合。由它们在 $V(T)$ 处的值得到体热膨胀系数 $\alpha$ 和定压热容 $C_P$：
 
 $$
 \alpha = \frac{1}{B_T}\left(\frac{\partial S}{\partial V}\right)_T, \qquad
 C_P = C_V + T V B_T \alpha^2.
 $$
 
-<!-- translated from 7708bbcb14be -->
+<!-- translated from c72983680a11 -->

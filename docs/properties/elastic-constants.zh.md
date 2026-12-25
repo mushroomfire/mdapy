@@ -1,7 +1,6 @@
 # 弹性常数
 
-`mdapy.properties.elastic.elastic_constants(system, calculator, *, strain=1e-3,
-relax=True, max_force=1e-4, max_steps=5000, symmetry=None)` 由周期性晶体在小应变下的应力给出其弹性常数。
+弹性常数说明晶体受到应变时会产生多大的应力。`elastic_constants` 计算 0 K 的弹性常数：沿每个方向使晶体产生微小应变，弛豫原子，再测量应力。由结果可以得到体积模量、剪切模量和杨氏模量，既可以是多晶的，也可以沿晶体的任意方向。
 
 <!-- skip-test -->
 ```python
@@ -15,29 +14,20 @@ result.bulk_modulus(), result.shear_modulus("voigt")
 ```
 
 !!! warning "先弛豫盒子"
-    弹性常数属于所给定的盒子。应先把它弛豫到零应力（如上），否则这些常数属于受力状态下的晶体。
+    这个函数不弛豫盒子。如果盒子受到应力，得到的是有应变的晶体的弹性常数，因此请像上面那样先把盒子弛豫到零应力。
 
-| 名称 | 类型 | 默认值 | 单位 | 含义 |
-|---|---|---|---|---|
-| `system` | `System` | | | 晶体，每个方向都周期，或[二维薄片](sheets.md)；位置需要弛豫时带 `mass` 或 `element` 列 |
-| `calculator` | `Calculator` | | | 计算维里，位置弛豫时还计算能量和力 |
-| `strain` | float64 | 1e-3 | | 应变幅度 $\delta$ |
-| `relax` | bool | `True` | | 位置在每个应变盒子中是否弛豫（弛豫离子常数），否则固定不动（固定离子常数） |
-| `max_force` | float64 | 1e-4 | eV/Å | 每次弛豫的收敛判据，同 `minimize`：剩余的最大力，若应变产生的最大力的 10<sup>−4</sup> 更小则取后者，但不小于 10<sup>−3</sup> `max_force` |
-| `max_steps` | int32 | 5000 | | 每次弛豫的最大步数 |
-| `symmetry` | bool 或 `None` | `None` | | 当某对称操作由一个应变得到另一个应变时，把后者下的应力取为前者应力的像，对称操作由 [spglib](../analysis/space-group.md) 找到：`True` 或 `False`；默认的 `None` 表示 `True` |
+某一温度下的弹性常数见[准谐近似](thermal-elastic.md)或[分子动力学](md-elastic.md)。
 
-立方晶体只需 3 个应变而非 12 个：正反两个方向的拉伸和一个剪切。
+## 沿不同方向 { #along-directions }
 
-用 [DFT](../dft/dft.md) 时，每个应变晶胞都沿用所给晶体的 k 点网格，即使 `kspacing` 会给它另一套网格；`VASP` 没有这一规则，因此应给它 `kpoints`。使用 `kspacing` 时，应变晶胞从原子和 `magmoms` 出发，而非从计算器的上一个场出发，即使 `restart=True` 也如此；要从它已达到的磁性状态继续，应给出 `kpoints` 和 `restart=True`。金属的弹性常数需要[密的网格](../dft/convergence.md#elastic-constants-of-a-metal)。
+晶体沿某些方向比沿其他方向更硬。结果的各个方法接受一个方向或一组方向，返回
 
-在截断半径处不平滑地趋于零的势函数，当有近邻位于截断半径处时，其弹性常数可能依赖于 `strain`：fcc 金属的 [Zhou 势函数](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley)就是如此。
+- 沿一个方向的杨氏模量和线压缩率；
+- 在一个面上沿一个方向的剪切模量；
+- 沿一个方向拉伸、沿另一个方向收缩时的泊松比；
+- 用一个数表示的各向异性，各向同性晶体为零。
 
-仅在 x-y 平面内沿两个矢量周期的盒子，使体系成为[二维薄片](sheets.md)，其常数单位为 N/m。
-
-## 沿各个方向 { #along-directions }
-
-晶体沿某些方向比沿其他方向更硬。结果可给出沿任一方向（或多个方向中的每一个）的杨氏模量和线压缩率、任一平面上沿任一方向的剪切模量、任一拉伸及其横向方向的泊松比，以及用一个数表示的各向异性（各向同性晶体为零）。[`plot.elastic_surface`](../analysis/visualization/plots.md) 绘出某量沿所有方向的曲面，`plot.elastic_section` 绘出沿一个平面内各方向的曲线；[铜和钛的弹性各向异性](../examples/elastic-anisotropy.md)详细解读这些结果：
+[`plot.elastic_surface`](../analysis/visualization/plots.md) 绘制一个量沿所有方向的值，`plot.elastic_section` 绘制它沿一个平面内各方向的值。示例[铜和钛的弹性各向异性](../examples/elastic-anisotropy.md)详细解释这类结果。
 
 ```python
 from mdapy.build import build_crystal
@@ -77,23 +67,66 @@ with plot.style():
 [0.00347453 0.00256451]
 ```
 
-![铜和钛沿各个方向的杨氏模量](images/elastic-surfaces.png)
+![铜和钛沿各方向的杨氏模量](images/elastic-surfaces.png)
 
-*沿各个方向的杨氏模量，用 Zhou 等人的 EAM 势函数。a：铜，立方，沿 ⟨111⟩ 最硬、沿 ⟨100⟩ 最软。b：钛，六方，沿其 c 轴最硬，绕该轴的各方向相同。*
+*沿各方向的杨氏模量，用 Zhou 等人的 EAM 势函数计算。a：铜是立方晶体，沿 ⟨111⟩ 最硬，沿 ⟨100⟩ 最软。b：钛是六方晶体，沿 c 轴最硬，绕该轴的各方向模量相同。*
 
-方向以盒子的坐标轴表示：用 `orientation` 构建的晶体，其方向随之转动。
+方向以盒子的 x、y、z 轴表示。如果用 `orientation` 构建晶体，晶体的晶向也相应转动。
+
+## 参数 { #parameters }
+
+`elastic_constants(system, calculator, *, strain=1e-3, relax=True, max_force=1e-4, max_steps=5000, symmetry=None)`
+
+| 名称 | 类型 | 默认值 | 单位 | 含义 |
+|---|---|---|---|---|
+| `system` | `System` | | | 各方向都周期的晶体，或[二维薄片](sheets.md)。要弛豫原子位置，需要有 `mass` 或 `element` 列 |
+| `calculator` | `Calculator` | | | 计算维里；弛豫原子位置时还计算能量和力 |
+| `strain` | float64 | 1e-3 | | 应变的大小 $\delta$ |
+| `relax` | bool | `True` | | 原子在每个有应变的盒子中弛豫（离子弛豫的弹性常数），还是保持在盒子中的相对位置（离子固定的弹性常数） |
+| `max_force` | float64 | 1e-4 | eV/Å | 每次弛豫结束时剩余的最大力。如果应变产生的最大力的 10<sup>−4</sup> 小于 `max_force`，就以它为限，但不会低于 `max_force` 的 10<sup>−3</sup> |
+| `max_steps` | int32 | 5000 | | 每次弛豫的最大步数 |
+| `symmetry` | bool 或 `None` | `None` | | 是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称操作来减少要计算的应变。`None` 等同于 `True` |
+
+利用对称性时，立方晶体只需要 3 个应变而不是 12 个：一个拉伸、一个压缩和一个剪切。
+
+如果盒子只沿 x-y 平面内的两个矢量周期，体系就是[二维薄片](sheets.md)，其弹性常数的单位为 N/m。
+
+**用 DFT 计算。**金属的弹性常数需要[很密的 k 点网格](../dft/convergence.md#elastic-constants-of-a-metal)。所有有应变的晶胞必须使用同一个网格：
+
+- [`DFT`](../dft/dft.md) 对所有应变都沿用无应变晶体的网格，设置 `kspacing` 时也是如此。
+- `VASP` 不会这样做，因此要给它 `kpoints`。
+- 使用 `kspacing` 时，`DFT` 对每个有应变的晶胞都从原子及其 `magmoms` 开始计算，即使 `restart=True` 也是如此。如果计算器已经达到某个磁性状态，并且要从该状态继续，请给出 `kpoints` 和 `restart=True`。
+
+**使用在截断半径处突然截断的势函数时**，弹性常数可能依赖于 `strain`，因为截断半径附近的近邻会进入或离开截断范围。使用 [Zhou 势函数](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley)的 fcc 金属就是如此。
+
+## 结果 { #results }
+
+`elastic_constants` 返回 `ElasticResult`：
+
+| 属性或方法 | 类型 | 含义 |
+|---|---|---|
+| `constants` | (6, 6) float64 | 弹性常数 $C$，单位 GPa，按 Voigt 顺序 xx、yy、zz、yz、xz、xy；只读 |
+| `bulk_modulus(average="hill")` | float64 | 体积模量，单位 GPa，取 `"voigt"`、`"reuss"` 或 `"hill"` 平均 |
+| `shear_modulus(average="hill", *, normal=None, direction=None)` | float64 或 (N,) float64 | 剪切模量，单位 GPa，平均方式同上。给出 `normal` 和 `direction` 时，是在垂直于 `normal` 的面上沿 `direction` 剪切的模量。两者必须垂直，各为 (3,) float64；要计算 N 对方向，则各为 (N, 3) float64 |
+| `young_modulus(direction=None, *, average="hill")` | float64 或 (N,) float64 | 沿一个方向（(3,) float64，长度任意）或沿 (N, 3) float64 中每个方向的杨氏模量，单位 GPa。不给方向时，是多晶的杨氏模量，由 `average` 的体积模量和剪切模量得到 |
+| `poisson_ratio(direction=None, transverse=None, *, average="hill")` | float64 或 (N,) float64 | 沿 `direction` 拉伸、沿 `transverse` 收缩时的泊松比，两个方向必须垂直，可以是一对或 N 对。不给方向时，是多晶的泊松比 |
+| `linear_compressibility(direction)` | float64 或 (N,) float64 | 沿一个或 N 个方向的线压缩率，单位 1/GPa |
+| `universal_anisotropy()` | float64 | 通用各向异性指数 $A^\mathrm U$ |
+| `errors` | (6, 6) float64 或 `None` | 弹性常数来自[分子动力学](md-elastic.md)时的标准误差，单位 GPa；这里为 `None` |
+
+对二维薄片，返回 [`SheetElasticResult`](sheets.md)。
 
 ## 定义 { #definition }
 
-盒子和原子按应变 Voigt 顺序 xx、yy、zz、yz、xz、xy 的六个分量 $k$ 各施加 $\pm\delta$，剪切分量按工程应变（每个非对角元各占一半），常数是应力 $\sigma$（拉伸为正）按同一顺序的中心差分：
+盒子和原子按应变的六个分量 $k$ 分别产生 $\pm\delta$ 的应变，按 Voigt 顺序 xx、yy、zz、yz、xz、xy。剪切采用工程应变，每个非对角元取一半。弹性常数是应力 $\sigma$（拉伸为正）的中心差分：
 
 $$
-C_{jk} = \frac{\sigma_j(+\delta\, \mathbf e_k) - \sigma_j(-\delta\, \mathbf e_k)}{2\delta},
+C_{jk} = \frac{\sigma_j(+\delta\, \mathbf e_k) - \sigma_j(-\delta\, \mathbf e_k)}{2\delta}.
 $$
 
-其中 $\delta$ 为 `strain`，$\mathbf e_k$ 为仅分量 $k$ 的单位应变，$\sigma_j(\pm\delta\, \mathbf e_k)$ 为应变并弛豫后晶体应力的分量 $j$；$j$ 和 $k$ 遍历六个 Voigt 分量。
+其中 $\delta$ 是 `strain`，$\mathbf e_k$ 是只有分量 $k$ 的单位应变，$\sigma_j(\pm\delta\, \mathbf e_k)$ 是有应变并弛豫后的晶体的应力的第 $j$ 个分量。$j$ 和 $k$ 都取遍六个 Voigt 分量。
 
-记柔度 $S = C^{-1}$，其元素 $S_{jk}$ 与 $C$ 的元素 $C_{jk}$ 按从 1 到 6 的 Voigt 分量编号，则多晶体的体积模量 $K$ 和剪切模量 $G$ 是 Voigt (V) 和 Reuss (R) 界及其平均值，即 Hill (H) 平均（[Hill (1952)](../reference/references.md#hill1952)）：
+**多晶的模量。**设 $S = C^{-1}$ 为柔度，$S_{jk}$ 和 $C_{jk}$ 的下标按 Voigt 顺序从 1 到 6 编号。Voigt（V）平均和 Reuss（R）平均是体积模量 $K$ 和剪切模量 $G$ 的界限，Hill（H）平均是两者的平均值（[Hill (1952)](../reference/references.md#hill1952)）：
 
 $$
 \begin{aligned}
@@ -106,47 +139,50 @@ G_\mathrm H &= \tfrac12 (G_\mathrm V + G_\mathrm R).
 \end{aligned}
 $$
 
-沿单位矢量 $\mathbf n$，杨氏模量 $E$（沿 $\mathbf n$ 拉伸且横向无应力时应力与应变之比）和线压缩率 $\beta$（单位静水压强下沿 $\mathbf n$ 的相对缩短）为
+如果多晶中的晶粒具有各种取向，多晶就是各向同性的。它的杨氏模量和泊松比由其中一种平均的 $K$ 和 $G$ 得到：
+
+$$
+E = \frac{9KG}{3K + G}, \qquad \nu = \frac{3K - 2G}{2(3K + G)}.
+$$
+
+**沿一个方向。**沿单位矢量 $\mathbf n$ 的杨氏模量 $E$，是沿 $\mathbf n$ 拉伸晶体而横向可以自由收缩时应力与应变之比。线压缩率 $\beta$ 是单位静水压强引起的沿 $\mathbf n$ 的相对缩短。对重复下标求和，有
 
 $$
 E(\mathbf n) = \left(s_{ijkl}\, n_i n_j n_k n_l\right)^{-1}, \qquad
-\beta(\mathbf n) = s_{ijkk}\, n_i n_j,
+\beta(\mathbf n) = s_{ijkk}\, n_i n_j.
 $$
 
-对重复指标求和，柔度张量 $s_{ijkl}$ 是 $S$ 中按指标对 $ij$ 和 $kl$ 的 Voigt 顺序的元素，两者中每一个为剪切时就减半一次（[Nye (1985)](../reference/references.md#nye1985)）。普适各向异性指数（[Ranganathan and Ostoja-Starzewski (2008)](../reference/references.md#ranganathan2008)）
+柔度张量 $s_{ijkl}$ 等于 $S$ 中与下标对 $ij$ 和 $kl$ 的 Voigt 分量对应的元素，其中每有一对是剪切分量，就除以 2（[Nye (1985)](../reference/references.md#nye1985)）。
 
-$$
-A^\mathrm U = 5\,\frac{G_\mathrm V}{G_\mathrm R} + \frac{K_\mathrm V}{K_\mathrm R} - 6
-$$
-
-对各向同性晶体为零，对其他晶体为正。在法向为 $\mathbf n$ 的平面上沿与之垂直的 $\mathbf m$，剪切模量 $G$，以及对沿 $\mathbf n$ 的拉伸的泊松比 $\nu$（沿 $\mathbf m$ 的收缩与拉伸之比）为
+剪切模量 $G$ 对应垂直于 $\mathbf n$ 的面和该面内的方向 $\mathbf m$。泊松比 $\nu$ 是沿 $\mathbf m$ 的收缩除以沿 $\mathbf n$ 的拉伸：
 
 $$
 G(\mathbf n, \mathbf m) = \left(4\, s_{ijkl}\, n_i m_j n_k m_l\right)^{-1}, \qquad
 \nu(\mathbf n, \mathbf m) = -\frac{s_{ijkl}\, n_i n_j m_k m_l}{s_{ijkl}\, n_i n_j n_k n_l}.
 $$
 
-晶粒取向遍及所有方向的多晶体是各向同性的，其体积模量 $K$ 和剪切模量 $G$ 取某种平均值，且
+**各向异性。**通用各向异性指数（[Ranganathan 和 Ostoja-Starzewski (2008)](../reference/references.md#ranganathan2008)）
 
 $$
-E = \frac{9KG}{3K + G}, \qquad \nu = \frac{3K - 2G}{2(3K + G)}.
+A^\mathrm U = 5\,\frac{G_\mathrm V}{G_\mathrm R} + \frac{K_\mathrm V}{K_\mathrm R} - 6
 $$
 
-## 结果 { #results }
+对各向同性晶体为零，对其他晶体为正。
 
-返回一个 `ElasticResult`：
+## 错误 { #errors }
 
-| 属性或方法 | 类型 | 含义 |
-|---|---|---|
-| `constants` | (6, 6) float64 | 弹性常数 $C$（GPa），Voigt 顺序；只读 |
-| `bulk_modulus(average="hill")` | float64 | 体积模量（GPa）：`"voigt"`、`"reuss"` 或 `"hill"` 平均 |
-| `shear_modulus(average="hill", *, normal=None, direction=None)` | float64 或 (N,) float64 | 同样几种平均的剪切模量（GPa）；给出 `normal` 和 `direction` 时，为晶体在以 `normal` 为法向的平面上沿与之垂直的 `direction` 剪切时的值，对一对 (3,) float64 或每一对 (N, 3) float64 |
-| `young_modulus(direction=None, *, average="hill")` | float64 或 (N,) float64 | 沿方向 (3,) float64（以盒子坐标轴表示，长度任意）或方向组 (N, 3) float64 中每一个的杨氏模量（GPa）；不给方向时为由 `average` 的体积模量和剪切模量得到的多晶体值 |
-| `poisson_ratio(direction=None, transverse=None, *, average="hill")` | float64 或 (N,) float64 | 沿 `direction` 拉伸、沿与之垂直的 `transverse` 收缩的泊松比，对一对或每一对；不给时为多晶体的值 |
-| `linear_compressibility(direction)` | float64 或 (N,) float64 | 线压缩率（1/GPa），方向的给法同 `young_modulus` |
-| `universal_anisotropy()` | float64 | 普适各向异性指数 $A^\mathrm U$ |
-| `errors` | (6, 6) float64 或 `None` | 来自[分子动力学](md-elastic.md)的标准误差（GPa）；此处为 None |
+以下情况 `elastic_constants` 抛出 `InvalidParameter`：
 
-当盒子并非每个方向都周期且不是[二维薄片](sheets.md)的盒子、`strain` 不为正、计算器缺少所需的物理量，或弛豫在 `max_steps` 内不收敛时，`elastic_constants` 抛出 `InvalidParameter`。各方法在下列情况抛出该异常：`average` 未知；给出方向时还给了 `average`；一对方向只给了一个；方向形状不同、为零、非有限值，或成对的两个方向不垂直、形状不一致；以及弹性常数不可逆。
+- 盒子既不是各方向都周期，也不是[二维薄片](sheets.md)的盒子；
+- `strain` 不为正；
+- 计算器不能计算所需的量；
+- 弛豫在 `max_steps` 步内不收敛。
 
-<!-- translated from 1570992b00d6 -->
+以下情况结果的方法抛出该异常：
+
+- `average` 未知，或与方向同时给出；
+- 两个方向只给了一个，或两者不垂直，或形状不同；
+- 方向为零、不是有限值，或形状不是 (3,) 或 (N, 3)；
+- 弹性常数不可逆。
+
+<!-- translated from 54002c8e8b49 -->

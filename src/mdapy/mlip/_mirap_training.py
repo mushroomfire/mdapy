@@ -12,6 +12,7 @@ import os
 import sys
 import threading
 import time
+import warnings
 from collections import deque
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -41,6 +42,7 @@ from mdapy.mlip._mirap_data import (
     split,
 )
 from mdapy.mlip._mirap_settings import Default
+from mdapy.mlip._mirap_start import Start, read_start
 
 # batches prepared while the session takes a step
 _AHEAD = 2
@@ -48,6 +50,10 @@ _AHEAD = 2
 _SAMPLE = 50_000
 # the scaling of the messages is that over so many atoms, or a few more
 _MESSAGE_ATOMS = 300_000
+# the learning rate from another model, where none is given
+_START_LR = 3e-4
+# an element in fewer frames has a reference that may fit only these
+_FEW = 10
 _ERRORS = tuple(
     f"{name}_{kind}"
     for name in ("energy", "forces", "stress")
@@ -172,10 +178,17 @@ class _Training:
         progress: Callable[[int, int], Any] | None,
         cancel: CancelToken | None,
         begin: float,
+        start: Start | None = None,
+        kept: Sequence[str] | None = None,
+        lowered: bool = False,
     ):
         self.folder, self.model, self.train, self.tier = folder, model, train, tier
         self.sets, self.progress, self.cancel = sets, progress, cancel
         self.elements = tuple(model["type_names"])
+        # the model to start from, the elements that the model file has, and whether
+        # the learning rate is the default with start
+        self.start, self.lowered = start, lowered
+        self.kept = self.elements if kept is None else tuple(kept)
         self.architecture = _trainer.architecture(
             tier,
             len(self.elements),
@@ -199,7 +212,11 @@ class _Training:
         apart = {*_settings.IGNORED, *paths, "max_hours", "log_every"}
         train = {k: v for k, v in self.train.items() if k not in apart}
         frames = {name: of.fingerprint() for name, of in self.sets.items()}
-        return {"model": self.model, "train": train, "frames": frames}
+        start = {}
+        if self.start is not None:
+            digest = f"sha256 {self.start.digest[:16]}"
+            start = {"start": digest, "elements": list(self.kept)}
+        return {"start": start, "model": self.model, "train": train, "frames": frames}
 
     def __read(self) -> dict[str, Any] | None:
         """The last checkpoint, checked to be of this training; None before the
@@ -217,10 +234,11 @@ class _Training:
         with np.load(path, allow_pickle=False) as file:
             found = dict(file)
         found.update(json.loads(str(found.pop("state"))))
-        was, now = found["identity"], json.loads(json.dumps(self.__identity))
-        for table in ("model", "train"):
-            for key in now[table]:
-                a, b = was[table].get(key), now[table][key]
+        now = json.loads(json.dumps(self.__identity))
+        was = {"start": {}, **found["identity"]}
+        for table in ("start", "model", "train"):
+            for key in {**was[table], **now[table]}:
+                a, b = was[table].get(key), now[table].get(key)
                 if a != b:
                     reason = " (it sets the length of the cosine schedule)"
                     raise InvalidParameter(
@@ -287,6 +305,7 @@ class _Training:
             e_ref,
             self.q_mean,
             self.q_inv_std,
+            self.kept,
         )
 
     # -- batches -------------------------------------------------------------
@@ -405,7 +424,13 @@ class _Training:
         self.random = np.random.default_rng(self.train["seed"])
         for name in ("train", "valid"):  # those of the test at the end
             self.__find_neighbors(self.sets[name])
-        if state is None:
+        if state is None and self.start is not None:
+            messages = self.architecture["messages"]
+            layer = messages["features"] if messages else 0
+            local = self.architecture["features"] - layer
+            found = self.start.values(self.shapes, local, layer)
+            self.parameters, self.e_ref, self.q_mean, self.q_inv_std = found
+        elif state is None:
             self.e_ref = energy_references(self.sets["train"])
             self.parameters = _start_values(self.shapes, self.train["seed"])
             self.__calibrate()
@@ -418,6 +443,45 @@ class _Training:
             self.session.set_optimizer_state(
                 state["first"], state["second"], state["highest"], state["step"]
             )
+        elif self.start is not None:
+            self.__refit_start()
+
+    def __refit_start(self) -> None:
+        """Fits the energy references of the model to start from to the frames: labels
+        of other settings differ mostly by an energy for each element."""
+        frames, log = self.sets["train"], self.log
+        self.__measure("train", np.arange(frames.count))
+        shift = last_shift(frames, self.measured["train"].energy)
+        self.__shift(shift)
+        counts = frames.counts[frames.has_energy != 0]
+        held = (counts > 0).sum(axis=0)
+        there = np.flatnonzero(held)
+        if not len(there):
+            log("start   energy references unchanged: no training frame has an energy")
+        else:
+            log(
+                f"start   energy references refit (L1) on {len(counts):,} training frames, "
+                "their change in eV (frames):"
+            )
+            changes = [
+                f"{self.elements[t]} {-shift[t]:+.4f} ({held[t]:,})" for t in there
+            ]
+            for k in range(0, len(changes), 5):
+                log(f"        {' · '.join(changes[k : k + 5])}")
+            few = [self.elements[t] for t in there if held[t] < _FEW]
+            if few:
+                log(
+                    f"warning fewer than {_FEW} frames have {' '.join(few)}: the energies of "
+                    "these elements may fit only these frames"
+                )
+            if np.linalg.matrix_rank(counts[:, there]) < len(there):
+                log(
+                    "        the compositions of the frames do not determine the references "
+                    "of the elements one by one"
+                )
+        for name in ("train", "valid"):
+            errors = self.__measure(name, self.__sample(name))
+            log(f"        {name:5} {_files.errors_line(errors)}")
 
     def __find_neighbors(self, frames: FrameSet) -> None:
         if not hasattr(frames, "vectors"):
@@ -499,7 +563,12 @@ class _Training:
         ended.unlink(missing_ok=True)
         self.log = _files.Log(self.folder / "train.log", self.screen)
         _files.write_input(
-            self.folder / "input.toml", {"model": self.model, "train": self.train}
+            self.folder / "input.toml",
+            {
+                "model": {**self.model, "type_names": list(self.kept)},
+                "train": self.train,
+            },
+            None if self.start is None else str(self.start.path),
         )
         _files.write_loss(self.folder / "loss.out", self.history)
         self.__head()
@@ -530,11 +599,7 @@ class _Training:
             for name, s in self.sets.items()
         )
         log(f"data    {' · '.join(sets)}")
-        names = (
-            self.elements
-            if len(self.elements) <= 12
-            else (f"{len(self.elements)} elements",)
-        )
+        names = self.kept if len(self.kept) <= 12 else (f"{len(self.kept)} elements",)
         log(
             f"model   {' '.join(names)} · rc {model['cutoff_radial']:g} / "
             f"{model['cutoff_angular']:g} Å · widths {model['widths']}"
@@ -547,6 +612,11 @@ class _Training:
             f"{f' · MoLE {experts} experts' if experts else ''}"
             f" · ZBL {'on' if self.architecture['zbl'] else 'off'}"
         )
+        if self.start is not None:
+            log(
+                f"start   {self.start.path} · sha256 {self.start.digest[:16]} · "
+                f"{len(self.elements)} elements, {len(self.kept)} of them in {_MODEL}"
+            )
 
     def __epochs(self, step: int) -> None:
         of, frames = self.train, self.sets["train"]
@@ -556,7 +626,8 @@ class _Training:
         self.log(f"        {len(self.parameters):,} parameters")
         self.log(
             f"train   {epochs} epochs × {steps:,} steps of "
-            f"{f'{atoms:,} atoms' if atoms else f'{size} frames'} · lr {of['lr']:.1e} → "
+            f"{f'{atoms:,} atoms' if atoms else f'{size} frames'} · lr {of['lr']:.1e}"
+            f"{' (default with start)' if self.lowered else ''} → "
             f"{of['lr_min']:.1e} · λ E/F/V {of['lambda_e']:g}/{of['lambda_f']:g}/"
             f"{of['lambda_v']:g}"
         )
@@ -602,6 +673,11 @@ class _Training:
         shift = last_shift(frames, self.measured["train"].energy)
         self.__shift(shift)
         refit = self.__refit_lines(frames, shift, time.monotonic() - start)
+        # for a training that starts from this one; to go on needs those before
+        with np.load(self.folder / _STATE, allow_pickle=False) as file:
+            arrays = {**file, "e_ref_final": self.e_ref}
+        with open_output(self.folder / _STATE) as file:
+            np.savez(file, **arrays)
         self.__write_model(self.session.parameters(), self.e_ref)
         errors = {}
         for name, of in self.sets.items():
@@ -653,7 +729,10 @@ class _Training:
             "atoms": {name: int(of.frames[-1]) for name, of in self.sets.items()},
             "errors": {name: _files.to_mirap(e) for name, e in errors.items()},
             "units": {"E": "meV/atom", "F": "meV/Å", "S": "GPa"},
-            "energy_references": dict(zip(self.elements, self.e_ref.tolist())),
+            "energy_references": {
+                element: float(self.e_ref[self.elements.index(element)])
+                for element in self.kept
+            },
             "seed": self.train["seed"],
             "mdapy": mdapy.__version__,
         }
@@ -673,7 +752,7 @@ class _Training:
             finished=self.epoch == self.train["epochs"],
             errors=errors,
             table=table,
-            elements=self.elements,
+            elements=self.kept,
             frames={name: of.count for name, of in self.sets.items()},
         )
 
@@ -715,6 +794,30 @@ def _sources(
     if share is None and given["valid"] is None:
         raise InvalidParameter("valid must be frames or the share of train held out")
     return given["train"], given["valid"], share, given["test"]
+
+
+def _elements_from(start: Start, given: Any, sets: dict[str, FrameSet]) -> list[str]:
+    """The elements that the model file has of a training from another model: those
+    given, or those trained on. The energies of the others are not those of the new
+    labels."""
+    known, trained = start.model["type_names"], sets["train"].elements
+    present = set().union(*(of.elements for of in sets.values()))
+    unknown = sorted(present - set(known))
+    if unknown:
+        raise InvalidParameter(
+            f"the frames have {unknown}, which the model of start does not know: train "
+            "from scratch, without start"
+        )
+    if given is None and present > trained:
+        raise InvalidParameter(
+            f"no train frame has {sorted(present - trained)}, but those of valid or test "
+            "do: leave these frames out, or give elements to keep them in the model"
+        )
+    kept = _settings.elements_of(given, present)
+    unknown = [element for element in kept if element not in known]
+    if unknown:
+        raise InvalidParameter(f"elements: the model of start does not know {unknown}")
+    return kept
 
 
 def train_mirap(
@@ -769,6 +872,8 @@ def train_mirap(
         message layer. Default ``"M"``.
     elements : sequence of str, optional
         The elements of the model, by default those of the frames by atomic number.
+        With ``start``, those of its elements that ``mirap.txt`` has, by default the
+        ones of ``train``.
     cutoff_radial, cutoff_angular : float64, optional
         The cutoffs in Å of the distances and of the angles. Default 6 and 5.
     epochs : int32, optional
@@ -778,10 +883,14 @@ def train_mirap(
     batch_atoms : int32, optional
         About how many atoms a step has, instead of ``batch_size``. Default none.
     lr, lr_min : float64, optional
-        The learning rate after the first epoch, and at the end. Default 4e-3 and
-        2e-6.
+        The learning rate after the first epoch, and at the end. Default 4e-3, or
+        3e-4 with ``start``, and 2e-6.
     start : str or os.PathLike, optional
-        For the training from another model, which is not there yet.
+        The model that the training starts from, for a fine-tuning: ``training.npz``
+        of another folder, or a model of mirap converted by ``mirap export MODEL.pt
+        --training MODEL.npz``. It has the settings of the model, and those given must
+        agree. Its energy references are fitted to the frames before the first step.
+        Default none: from new parameters.
     max_hours : float64, optional
         Ends the training before the epoch that would not fit in so many hours from
         the call; one epoch is always done. The last change of the energy references
@@ -811,7 +920,8 @@ def train_mirap(
     ------
     InvalidParameter
         Without a GPU; for a setting that only mirap has; if the folder holds a
-        training of other frames or settings.
+        training of other frames or settings; if no training can start from
+        ``start``, or its model has other settings or not the elements.
     CalculationFailed
         If the loss is not finite.
     Cancelled
@@ -821,9 +931,20 @@ def train_mirap(
     """
     begin = time.monotonic()
     backend = _backend()
-    if start is not None:
-        raise InvalidParameter("start: a training from another model is not there yet")
     _native_token(cancel)
+    folder = Path(folder)
+    origin, lowered = None, False
+    tables = dict(zip(("model", "train"), _settings.read(settings)))
+    if start is not None:
+        own = folder / _STATE
+        if own.exists() and Path(start).exists() and own.samefile(start):
+            raise InvalidParameter(
+                f"start is the checkpoint of {folder} itself: train in another folder, or "
+                "give the call of that training to go on with it"
+            )
+        origin = read_start(start)
+        lowered = isinstance(lr, Default) and "lr" not in tables["train"]
+        lr = Default(_START_LR) if lowered else lr
     model_keys = {
         "preset": preset,
         "type_names": elements,
@@ -839,10 +960,11 @@ def train_mirap(
         "max_hours": max_hours,
         "seed": seed,
     }
-    model, table, tier = _settings.resolve(model_keys, train_keys, settings)
+    model, table, tier = _settings.resolve(
+        model_keys, train_keys, tables, None if origin is None else origin.model
+    )
     given = {"train": train, "valid": valid, "test": test}
     train, valid, share, test = _sources(given, table)
-    folder = Path(folder)
     table["out_dir"] = str(folder)
     sets = {"train": FrameSet(train, "train")}
     if share is not None:
@@ -860,11 +982,36 @@ def train_mirap(
         raise InvalidParameter(
             "the train frames have no energy, forces, virial or stress"
         )
-    present = set().union(*(of.elements for of in sets.values()))
-    model["type_names"] = _settings.elements_of(model["type_names"], present)
+    if origin is None:
+        present = set().union(*(of.elements for of in sets.values()))
+        kept = _settings.elements_of(model["type_names"], present)
+        model["type_names"] = kept
+    else:
+        kept = _elements_from(origin, model["type_names"], sets)
+        model["type_names"] = origin.model["type_names"]
+        others = [element for element in kept if element not in labels.elements]
+        if others:
+            warnings.warn(
+                f"the model keeps {' '.join(others)}, which no train frame has: their "
+                "energies stay in the convention of start, and their forces change without "
+                "a label",
+                stacklevel=2,
+            )
     folder.mkdir(parents=True, exist_ok=True)
     training = _Training(
-        folder, model, table, tier, sets, backend, bool(log), progress, cancel, begin
+        folder,
+        model,
+        table,
+        tier,
+        sets,
+        backend,
+        bool(log),
+        progress,
+        cancel,
+        begin,
+        origin,
+        kept,
+        lowered,
     )
     try:
         return training.run()

@@ -636,7 +636,8 @@ def test_checkpoints_one_after_the_other(compute, frames, tmp_path, monkeypatch)
 
     monkeypatch.setattr(training.np, "savez", slow)
     train(tmp_path / "a", frames[:20], epochs=4)
-    assert seen == [1, 2, 3, 4]
+    # the last again, with the final references of the energy
+    assert seen == [1, 2, 3, 4, 4]
     with np.load(tmp_path / "a" / "training.npz") as last:
         assert json.loads(str(last["state"]))["epoch"] == 4
 
@@ -955,7 +956,7 @@ def test_rejects_arguments(frames, tmp_path, monkeypatch):
     monkeypatch.setattr(training, "_backend", lambda: (_core.testing, False, "a test"))
     (tmp_path / "bad.toml").write_text("[model\n")
     for options, match in (
-        ({"start": "a.npz"}, "start: "),
+        ({"start": __file__}, "start: no training can start"),
         ({"settings": tmp_path / "bad.toml"}, "bad.toml"),
         ({"settings": {"trian": {}}}, "settings must be"),
         ({"settings": {"train": {"lr": 1e-3}}, "lr": 1e-3}, "lr is given as a keyword"),

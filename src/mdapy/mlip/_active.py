@@ -565,7 +565,7 @@ class ActiveLearning:
             raise InvalidParameter(f"train: there is no input file {self.train}")
         defaults = {k: v for k, v in _DEFAULTS.items() if k != "valid"}
         try:
-            model, train = _mirap_settings._read(self.train)
+            model, train = _mirap_settings.read(self.train)
             # what the program mirap reads and train_mirap does not
             train = {k: v for k, v in train.items() if k not in _MIRAP_KEYS}
             self.__check_keys(train, ("train_xyz", "epochs"))

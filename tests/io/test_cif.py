@@ -297,3 +297,88 @@ def test_partly_occupied_sites_warn(tmp_path):
         system = mdapy.io.read(path)
     assert len(system) == 4
     np.testing.assert_array_equal(system["positions"][0], system["positions"][1])
+
+
+def special(a, xyz, symbol="_atom_site_type_symbol", name="Mg", more=""):
+    """A site with the operations of a threefold axis through 1/3, 2/3."""
+    return (
+        f"data_x\n_cell_length_a {a}\n_cell_length_b {a}\n_cell_length_c 9\n"
+        "_cell_angle_gamma 120\nloop_\n_symmetry_equiv_pos_as_xyz\n"
+        "x,y,z\n-y,x-y,z\n-x+y,-x,z\n"
+        f"loop_\n{symbol}\n_atom_site_fract_x\n_atom_site_fract_y\n"
+        f"_atom_site_fract_z\n{name} {xyz}\n{more}"
+    )
+
+
+@pytest.mark.parametrize("a", [3.2, 12.0, 40.0])
+@pytest.mark.parametrize(
+    "xy", ["0.33 0.67", "0.333 0.667", "0.33 0.66", "0.3333 0.6667", "3.33e-1 .667"]
+)
+def test_special_positions_of_few_digits(tmp_path, a, xy):
+    """The images of a site on a threefold axis are one atom, on the axis."""
+    path = tmp_path / "s.cif"
+    path.write_text(special(a, f"{xy} 0.25"))
+    system = mdapy.io.read(path)
+    assert len(system) == 1
+    fractions = system["positions"] @ np.linalg.inv(system.box.matrix)
+    np.testing.assert_allclose(fractions, [[1 / 3, 2 / 3, 0.25]], atol=1e-12)
+
+
+def test_special_positions_as_the_digits_of_cartesian_coordinates_tell(tmp_path):
+    # 1/3, 2/3 of a = 12 Å is 0, 6.9282 Å
+    text = special(12.0, "0.01 6.92 2.25").replace("_fract_", "_Cartn_")
+    path = tmp_path / "s.cif"
+    path.write_text(text)
+    system = mdapy.io.read(path)
+    np.testing.assert_allclose(
+        system["positions"], [[0.0, 12 / np.sqrt(3), 2.25]], atol=1e-12
+    )
+
+
+def test_images_of_a_site_that_stay_close_warn(tmp_path):
+    """0.340 is not 1/3 to three digits: three atoms, and a warning that names them;
+    so do atoms listed beside the operations that make them."""
+    path = tmp_path / "s.cif"
+    label = "_atom_site_label"
+    path.write_text(special(5.0, "0.340 0.670 0.25", label, "Mg1"))
+    with pytest.warns(UserWarning, match=r"closer than 0.5 Å.*: those of Mg1;"):
+        assert len(mdapy.io.read(path)) == 3
+    twice = special(5.0, "0.1 0.2 0.25", label, "Mg1", "Mg2 -0.2 -0.1 0.25\n")
+    path.write_text(twice)
+    with pytest.warns(UserWarning, match="nearest 0.000 Å: those of Mg1 and Mg2;"):
+        assert len(mdapy.io.read(path)) == 6
+    path.write_text(twice.replace(label, "_atom_site_type_symbol"))
+    with pytest.warns(UserWarning, match=r"site 1 \(Mg\) and site 2 \(Mg\)"):
+        mdapy.io.read(path)
+
+
+def test_labels_that_may_name_two_elements_warn(tmp_path):
+    path = tmp_path / "s.cif"
+    label = "_atom_site_label"
+    more = "OW1 0.5 0.5 0.5\nCa2 0.7 0.1 0.6\nHO1 0.4 0.1 0.9\n"
+    path.write_text(special(9.0, "0.1 0.2 0.25", label, "CA1", more))
+    match = "2 labels may name two elements; read CA1 as Ca, not C, HO1 as Ho, not H"
+    with pytest.warns(UserWarning, match=match):
+        system = mdapy.io.read(path)
+    assert system["element"].tolist()[::3] == ["Ca", "O", "Ca", "Ho"]
+    # types are never unclear
+    path.write_text(special(9.0, "0.1 0.2 0.25", name="CA2+"))
+    assert mdapy.io.read(path)["element"].tolist() == ["Ca"] * 3
+
+
+def test_deuterium_and_tritium_are_hydrogen_of_their_mass(tmp_path):
+    path = tmp_path / "s.cif"
+    path.write_text(special(9.0, "0.1 0.2 0.25", name="D", more="O2- 0.5 0.5 0.5\n"))
+    system = mdapy.io.read(path)
+    assert system["element"].tolist() == ["H"] * 3 + ["O"] * 3
+    np.testing.assert_allclose(system["mass"], [2.0141] * 3 + [15.999] * 3, atol=1e-3)
+    path.write_text(special(9.0, "0.1 0.2 0.25", name="T"))
+    np.testing.assert_allclose(mdapy.io.read(path)["mass"], 3.016, atol=1e-4)
+    path.write_text(special(9.0, "0.1 0.2 0.25", name="D", more="X 0.5 0.5 0.5\n"))
+    assert "mass" not in mdapy.io.read(path).table.columns  # X has none
+    path.write_text(special(9.0, "0.1 0.2 0.25", "_atom_site_label", "D1"))
+    assert mdapy.io.read(path)["element"].tolist() == ["H"] * 3
+    # T1 is a label of tetrahedral sites
+    path.write_text(special(9.0, "0.1 0.2 0.25", "_atom_site_label", "T1"))
+    with pytest.raises(FileFormatError, match="unknown element 'T1'"):
+        mdapy.io.read(path)

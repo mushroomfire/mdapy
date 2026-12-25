@@ -14,7 +14,7 @@ import polars as pl
 
 from mdapy.core.box import Box
 from mdapy.core.system import System
-from mdapy.elements import ELEMENT_DTYPE, SYMBOLS
+from mdapy.elements import ATOMIC_MASSES, ELEMENT_DTYPE, SYMBOLS
 from mdapy.errors import FileFormatError
 from mdapy.io._files import Source
 from mdapy.io._registry import Format, FramePosition, register
@@ -31,8 +31,16 @@ _GROUPS = (
     "_space_group_name_h-m_alt",
     "_symmetry_space_group_name_h-m",
 )
-#: Distance in Å below which images of a site made by symmetry are one atom.
+#: Distance in Å below which images of a site made by symmetry are one atom, and
+#: that up to which they are where the digits of its coordinates allow it. Atoms
+#: that stay closer than the latter are warned of.
 TOLERANCE = 0.01
+CLOSE = 0.5
+#: Error of a coordinate in units of its last digit: a half where it is rounded,
+#: two thirds for 0.66.
+_DIGIT = 0.7
+#: Masses of the isotopes of hydrogen with symbols of their own, in amu.
+_ISOTOPES = {"D": 2.01410178, "T": 3.01604928}
 
 
 def _lines(source: Source, position: FramePosition) -> Iterator[tuple[int, str]]:
@@ -160,6 +168,16 @@ def _numbers(values, lines, tag: str, name: str) -> np.ndarray:
     return np.array(out)
 
 
+def _digits(words: list[str]) -> np.ndarray:
+    """The unit of the last digit of each number, 0 for whole ones."""
+    units = []
+    for word in words:
+        mantissa, _, exponent = _NUMBER.fullmatch(word)[1].lower().partition("e")
+        decimals = len(mantissa.partition(".")[2])
+        units.append(10.0 ** (int(exponent or 0) - decimals) if decimals else 0.0)
+    return np.array(units)
+
+
 def _cell(a, b, c, alpha, beta, gamma) -> np.ndarray:
     """Lattice vectors of cell parameters: a along x, b in the xy plane."""
     cosines = []
@@ -205,14 +223,82 @@ def _operation(text: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _element(word: str) -> str | None:
-    """The element of a type symbol or label, such as Fe2+, OW1 or Ca2."""
+    """The element of a type symbol or label, such as Fe2+, OW1 or Ca2, or D."""
     letters = re.match(r"[A-Za-z]{1,2}", word)
     if letters is None:
         return None
     pair = letters[0].capitalize()
     if pair in _SYMBOLS:
         return pair
-    return pair[0] if pair[0] in _SYMBOLS else None
+    return pair[0] if pair[0] in _SYMBOLS or pair[0] == "D" else None
+
+
+def _hydrogen(symbols: list[str]) -> tuple[list[str], list[pl.Series]]:
+    """The elements of symbols, D and T as hydrogen, and a column of masses
+    where there are any of them."""
+    if _ISOTOPES.keys().isdisjoint(symbols):
+        return symbols, []
+    elements = ["H" if s in _ISOTOPES else s for s in symbols]
+    masses = [_ISOTOPES.get(s) or ATOMIC_MASSES[SYMBOLS.index(s)] for s in symbols]
+    if min(masses) <= 0:  # of the unknown element X
+        return elements, []
+    return elements, [pl.Series("mass", masses, dtype=pl.Float64)]
+
+
+def _images(
+    fraction: np.ndarray, error: np.ndarray, operations: list, matrix: np.ndarray
+) -> list[np.ndarray]:
+    """The atoms of a site in the cell: its images by the operations, those that
+    the errors of its coordinates may have parted as one atom at their mean."""
+    first: list[np.ndarray] = []  # of each atom, the first image and its rotation,
+    rotations: list[np.ndarray] = []
+    offsets: list[list[np.ndarray]] = []  # and all its images relative to it
+    for rotation, translation in operations:
+        image = rotation @ fraction + translation
+        image -= np.floor(image)
+        if first:
+            offset = image - np.array(first)
+            offset -= np.round(offset)
+            distance = np.linalg.norm(offset @ matrix, axis=1)
+            allowed = np.abs(rotation - np.array(rotations)) @ error + 1e-9
+            one = (distance < TOLERANCE) | (
+                (distance < CLOSE) & (np.abs(offset) <= allowed).all(axis=1)
+            )
+            if one.any():
+                k = int(np.flatnonzero(one)[distance[one].argmin()])
+                offsets[k].append(offset[k])
+                continue
+        first.append(image)
+        rotations.append(rotation)
+        offsets.append([np.zeros(3)])
+    sites = [a + np.mean(o, axis=0) for a, o in zip(first, offsets)]
+    sites = [s - np.floor(s) for s in sites]
+    return [np.where(s < 1.0, s, 0.0) for s in sites]  # a rounding error below 0
+
+
+def _warn_of_close_atoms(
+    system: System, site: np.ndarray, names: list[str], partial: np.ndarray, block: str
+) -> None:
+    """Warns of atoms closer than CLOSE, but between partly occupied sites."""
+    from mdapy.neighbor._neighbor_list import NeighborList
+
+    pairs = NeighborList.build(system, CLOSE)
+    i = np.repeat(np.arange(len(system)), np.diff(pairs.offsets))
+    a, b = site[i], site[pairs.j]
+    count = (a <= b) & ~(partial[a] & partial[b])
+    if count.any():
+        found = dict.fromkeys(zip(a[count].tolist(), b[count].tolist()))
+        some = ", ".join(
+            f"of {names[p]}" if p == q else f"of {names[p]} and {names[q]}"
+            for p, q in list(found)[:5]
+        )
+        warnings.warn(
+            f"data_{block}: atoms lie closer than {CLOSE} Å, the nearest "
+            f"{pairs.distances[count].min():.3f} Å: those {some}; the coordinates may "
+            "have too few digits for the symmetry, or the file lists the atoms of "
+            "the whole cell beside the operations",
+            stacklevel=2,
+        )
 
 
 def _read(source: Source, position: FramePosition) -> System:
@@ -241,14 +327,16 @@ def _read(source: Source, position: FramePosition) -> System:
         )
 
     if "_atom_site_fract_x" in values:
-        fractions = np.stack(
-            [_numbers(values, lines, f"_atom_site_fract_{k}", name) for k in "xyz"], 1
-        )
+        tags = [f"_atom_site_fract_{k}" for k in "xyz"]
+        fractions = np.stack([_numbers(values, lines, t, name) for t in tags], 1)
+        errors = _DIGIT * np.stack([_digits(values[t]) for t in tags], 1)
     elif "_atom_site_cartn_x" in values:
-        cartesian = np.stack(
-            [_numbers(values, lines, f"_atom_site_cartn_{k}", name) for k in "xyz"], 1
-        )
-        fractions = cartesian @ np.linalg.inv(matrix)
+        tags = [f"_atom_site_cartn_{k}" for k in "xyz"]
+        cartesian = np.stack([_numbers(values, lines, t, name) for t in tags], 1)
+        inverse = np.linalg.inv(matrix)
+        fractions = cartesian @ inverse
+        errors = _DIGIT * np.stack([_digits(values[t]) for t in tags], 1)
+        errors = errors @ np.abs(inverse)
     else:
         raise FileFormatError(
             f"data_{block} has no atom sites (_atom_site_fract_x)",
@@ -260,8 +348,11 @@ def _read(source: Source, position: FramePosition) -> System:
     if kind not in values:
         raise FileFormatError(f"data_{block} names no elements", name, position[1] + 1)
     elements = []
+    typed = kind == "_atom_site_type_symbol"
     for word in values[kind]:
-        element = _element(word)
+        # T alone is tritium as a type; labels such as T1 are of other sites
+        tritium = typed and re.fullmatch(r"T(\d?[+-])?", word)
+        element = "T" if tritium else _element(word)
         if element is None:
             raise FileFormatError(f"unknown element {word!r}", name, lines[kind])
         elements.append(element)
@@ -271,15 +362,28 @@ def _read(source: Source, position: FramePosition) -> System:
             name,
             lines[kind],
         )
-    # occupancies are not kept; unknown ones, such as ?, are left alone
-    partial = sum(
-        1
-        for word in values.get("_atom_site_occupancy", ())
-        if (match := _NUMBER.fullmatch(word)) and float(match[1]) < 1 - 1e-6
-    )
-    if partial:
+    unclear = [
+        word
+        for word in dict.fromkeys(() if typed else values[kind])
+        if word[1:2].isupper()
+        and word[:2].capitalize() in _SYMBOLS
+        and (word[0] in _SYMBOLS or word[0] == "D")
+    ]
+    if unclear:
+        some = ", ".join(f"{w} as {_element(w)}, not {w[0]}" for w in unclear[:5])
         warnings.warn(
-            f"data_{block}: {partial} of {len(elements)} sites are partly occupied; "
+            f"data_{block}: the file gives no types (_atom_site_type_symbol), and "
+            f"{len(unclear)} labels may name two elements; read {some}",
+            stacklevel=2,
+        )
+    # occupancies are not kept; unknown ones, such as ?, are left alone
+    partial = np.zeros(len(elements), dtype=bool)
+    for k, word in enumerate(values.get("_atom_site_occupancy", ())[: len(elements)]):
+        match = _NUMBER.fullmatch(word)
+        partial[k] = match is not None and float(match[1]) < 1 - 1e-6
+    if partial.any():
+        warnings.warn(
+            f"data_{block}: {partial.sum()} of {len(elements)} sites are partly occupied; "
             "every atom of them is kept, so atoms may lie on top of each other",
             stacklevel=2,
         )
@@ -301,30 +405,25 @@ def _read(source: Source, position: FramePosition) -> System:
         except ValueError as e:
             raise FileFormatError(str(e), name, lines[tag]) from None
 
-    # every image of each site, those closer than TOLERANCE to one before
-    # left out
-    sites, kinds = [], []
-    for fraction, element in zip(fractions, elements):
-        images = np.array([r @ fraction + t for r, t in operations])
-        images -= np.floor(images)
-        kept: list[np.ndarray] = []
-        for image in images:
-            if kept:
-                offset = np.array(kept) - image
-                offset -= np.round(offset)
-                if (np.linalg.norm(offset @ matrix, axis=1) < TOLERANCE).any():
-                    continue
-            kept.append(image)
-        sites.extend(kept)
-        kinds.extend([element] * len(kept))
-    sites = np.array(sites).reshape(-1, 3)
+    found = [_images(f, e, operations, matrix) for f, e in zip(fractions, errors)]
+    site = np.repeat(
+        np.arange(len(found)), np.array([len(f) for f in found], dtype=int)
+    )
+    kinds, masses = _hydrogen([elements[k] for k in site])
+    sites = np.array([s for f in found for s in f]).reshape(-1, 3)
     table = pl.DataFrame(
         [
             pl.Series("element", kinds, dtype=ELEMENT_DTYPE),
             pl.Series("positions", sites @ matrix, dtype=pl.Array(pl.Float64, 3)),
+            *masses,
         ]
     )
-    return System(table=table, box=Box(matrix), info={"name": block})
+    system = System(table=table, box=Box(matrix), info={"name": block})
+    names = values.get("_atom_site_label", [])
+    if len(names) != len(elements):
+        names = [f"site {k + 1} ({e})" for k, e in enumerate(elements)]
+    _warn_of_close_atoms(system, site, names, partial, block)
+    return system
 
 
 def _scan(source: Source) -> Iterator[FramePosition]:

@@ -76,7 +76,8 @@ resolves.*
 
 `compute(system)` takes the atoms in their box. Along a periodic box vector, an atom
 outside the box counts in the cell into which it folds back. Along the other box vectors,
-atoms outside the box are left out.
+atoms outside the box are left out, except those less than one cell before the origin,
+which count in the first cell.
 
 ## Results
 
@@ -97,17 +98,21 @@ atoms outside the box are left out.
 | `neighbor_rdf` | (bins,) float64 or `None` | | the radial distribution function of the pairs of neighbors, with `direct` |
 
 **Normalization.** The correlation function still contains the radial distribution
-function and the means of the two properties. The plots of OVITO offer three
-normalizations. Each is a line of NumPy with the attributes of the result:
+function and the means of the two properties. Divide by the radial distribution function
+first: `mean = correlation / rdf` is the mean product of the properties of two atoms at
+the distance r. A bin without grid points gives NaN. Two more functions follow from
+`mean`:
 
-- By the radial distribution function: `correlation / rdf`. This is the mean product of
-  the properties of two atoms at the distance r.
-- By the covariance: `(correlation - means.prod()) / (mean_product - means.prod())`.
-- As the difference correlation: `(mean_squares.sum() / 2) - correlation`.
+- the normalized correlation, `(mean - means.prod()) / (mean_product - means.prod())`,
+  which is 0 where there is no correlation;
+- the difference correlation, `mean_squares.sum() / 2 - mean`, which is half the mean
+  square difference of the two properties.
 
-The example above combines the first two. It divides by `rdf` first, so that the result is
-1 where the property is always the same at both places and 0 where there is no
-correlation.
+The plots of OVITO offer the division by the radial distribution function, the division by
+the covariance and the difference correlation.
+
+The example above computes the normalized correlation. For a property with itself, it is 1
+where the property is always the same at both places.
 
 **The names in OVITO.** The arrays correspond to the tables `correlation-real-space`,
 `correlation-real-space-rdf`, `correlation-reciprocal-space`, `correlation-neighbor` and
@@ -138,9 +143,10 @@ The constructor raises `InvalidParameter`
 
 **The grid.** The box is divided into $n_a \times n_b \times n_c$ cells along the box
 vectors, where $n_a$ is the length of $\mathbf a$ divided by the grid spacing, rounded
-down. The values of each property are summed over the atoms of each cell. The cell of an
-atom is its fractional coordinates times $n$, rounded toward zero. An atom less than one
-cell before the origin of the box therefore counts in the first cell.
+down. The values of each property are summed over the atoms of each cell. Along a periodic
+box vector, the atoms are first folded back into the box. The cell of an atom is its
+fractional coordinates times $n$, rounded toward zero. Along the other box vectors, an
+atom less than one cell before the origin of the box therefore counts in the first cell.
 
 Let $\hat P_1$, $\hat P_2$ and $\hat\rho$ be the discrete Fourier transforms of the grids
 of the two properties and of the number of atoms. The correlation functions are

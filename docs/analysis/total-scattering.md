@@ -132,8 +132,8 @@ The constructor raises `InvalidParameter`
 - when the mean weight of the atoms is zero;
 - when a neighbor list is given with the direct method, or does not fit.
 
-`transform` raises `InvalidParameter` when `q_range` is not increasing or reaches outside
-the bins of q.
+`transform` raises `InvalidParameter` when `q_range` is not increasing, or reaches below
+the first or above the last value of `q`.
 
 ## Definition
 

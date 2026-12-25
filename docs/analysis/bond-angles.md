@@ -106,7 +106,8 @@ $\theta_{jik}$ between the vectors from $i$ to $j$ and to $k$. An atom with $n$ 
 therefore has $n(n - 1)/2$ angles.
 
 An angle $\theta$ is counted in the bin $\lfloor \theta / \Delta\theta \rfloor$, where
-$\Delta\theta$ is the width of a bin, 180 degrees divided by `bins`.
+$\Delta\theta$ is the width of a bin, 180 degrees divided by `bins`. An angle of 180°
+counts in the last bin.
 
 ## See also
 

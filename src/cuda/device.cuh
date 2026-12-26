@@ -29,6 +29,18 @@ void check(cudaError_t error, const char* call);
 // Memory of the device; throws OutOfMemory, with what was asked for and what
 // is free, when it has too little. The callers know what would take less.
 void* allocate(std::size_t bytes);
+// Frees memory of allocate, of as many bytes.
+void release(void* data, std::size_t bytes);
+
+// For arrays that only save time, in bytes: what is free on the device, and that
+// but for a part that stays so; both within what is left to this process of its
+// share (share_memory).
+struct FreeMemory {
+    std::size_t free, room;
+};
+FreeMemory free_memory();
+// How often share_memory was called: another number, another run.
+std::int64_t memory_run();
 
 // Device memory of n elements, freed with the buffer.
 template <class T>
@@ -38,7 +50,7 @@ public:
     explicit Buffer(std::size_t n) { resize(n); }
     ~Buffer() {
         if (data_ != nullptr) {
-            cudaFree(data_);
+            release(data_, capacity_ * sizeof(T));
         }
     }
     Buffer(const Buffer&) = delete;
@@ -55,7 +67,7 @@ public:
         const std::size_t more = capacity_ + capacity_ / 16;
         const std::size_t room = std::max(n, more);
         if (data_ != nullptr) {
-            cudaFree(data_);
+            release(data_, capacity_ * sizeof(T));
         }
         data_ = nullptr;
         size_ = capacity_ = 0;
@@ -79,11 +91,11 @@ public:
                 const cudaError_t copied =
                     cudaMemcpy(more, data_, size_ * sizeof(T), cudaMemcpyDeviceToDevice);
                 if (copied != cudaSuccess) {
-                    cudaFree(more);
+                    release(more, room * sizeof(T));
                     MDAPY_CUDA(copied);
                 }
             }
-            cudaFree(data_);
+            release(data_, capacity_ * sizeof(T));
         }
         data_ = more;
         size_ = n;

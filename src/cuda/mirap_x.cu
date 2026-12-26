@@ -11,7 +11,9 @@
 // atoms. The outputs of the maps of the orders, the most of the work, are kept
 // for as many chunks as the free memory holds (Net::plan) and computed again
 // in the reverse for the others; so are the Wigner matrices, for all edges or
-// for none. The results do not depend on what is kept.
+// for none. The results do not depend on what is kept. Where the memory is short
+// all the same, as other processes take it too, less is kept: what a computation
+// cannot do without comes first (Net::necessary).
 //
 // The first layer reads features of degree 0 alone, the others being zero: its
 // edge block has the one map that is left of those (EdgeShape::LI).
@@ -20,11 +22,13 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <limits>
 #include <map>
 #include <memory>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "cuda/mirap_x/blas.h"
@@ -177,9 +181,27 @@ public:
     }
 
     T* inputs(std::int64_t n) override {
-        first_h_.resize(static_cast<std::size_t>(n) * S::C);
+        // another run or system: as much may be kept as at first
+        const std::int64_t run = memory_run();
+        if (run != run_ || 8 * n > 9 * run_atoms_ || 9 * n < 8 * run_atoms_) {
+            run_ = run;
+            run_atoms_ = n;
+            most_kept_ = std::numeric_limits<std::size_t>::max();
+            all_wigner_ = true;
+            yielded_ = false;
+        }
+        necessary([&] { first_h_.resize(static_cast<std::size_t>(n) * S::C); });
         return first_h_.data();
     }
+
+    void release() override {
+        forget();
+        for (Buffer<T>* b : {&o_, &y_, &gy_, &gains_, &ggains_, &gweights_, &ez_, &eh_, &az_, &gez_, &gaz_}) {
+            Buffer<T>().swap(*b);
+        }
+        rooms_ = planned_atoms_ = planned_edges_ = 0;
+    }
+    std::int64_t chunks() const override { return static_cast<std::int64_t>(chunks_.size()); }
 
     void forward(const EquivariantPairs<T>& p, T* out) override {
         const std::int64_t n = p.n;
@@ -282,6 +304,39 @@ private:
         MDAPY_CUDA(cudaMemset(h_.data() + count, 0, bytes(n) - count * sizeof(T)));
     }
 
+    void forget() {
+        Buffer<T>().swap(kept_);
+        Buffer<T>().swap(wigner_);
+    }
+
+    // Makes the room that the computation cannot do without. Where the memory is
+    // short, what is kept to save time goes, and half of it is kept from then on,
+    // nothing after a second time: else each step would keep as much and fail again.
+    template <class F>
+    void necessary(F make) {
+        try {
+            make();
+        } catch (const OutOfMemory&) {
+            const bool turned = keep_wigner_ && wigner_.size() > 0;
+            if (kept_.size() == 0 && !turned) throw;
+            const bool again = std::exchange(yielded_, true);
+            if (again || kept_.size() == 0) all_wigner_ = false;
+            most_kept_ = again ? 0 : kept_.size() / 2;
+            forget();
+            make();
+        }
+    }
+    // Whether there was memory for n numbers in b, whose contents are lost.
+    static bool offered(Buffer<T>& b, std::size_t n) {
+        Buffer<T>().swap(b);
+        try {
+            b.resize(n);
+        } catch (const OutOfMemory&) {
+            return false;
+        }
+        return true;
+    }
+
     // The list of the edges, their radial numbers.
     void edges(const EquivariantPairs<T>& p) {
         const auto n = static_cast<std::size_t>(p.n);
@@ -300,19 +355,26 @@ private:
         edges_ = sum;
         const auto e = static_cast<std::size_t>(sum);
         const int pitch = padded(basis_);
+        if (n > planned_atoms_ || e > planned_edges_) {
+            // more of all else than when the values were given what was free
+            Buffer<T>().swap(kept_);
+            planned_atoms_ = n;
+            planned_edges_ = e + e / 32;
+        }
+        necessary([&] {
+            first_.resize(n + 1);
+            for (Buffer<int>* b : {&i_, &j_, &back_}) b->resize(e);
+            rij_.resize(3 * e);
+            radial_.resize(e * pitch);
+            chi_.resize(e);
+            norm_.resize(n);
+            g_radial_.resize(e * pitch);
+            g_chi_.resize(e);
+            g_norm_.resize(n);
+            tilts_.resize(2 * e);
+            weights_.resize(e * S::W);
+        });
         first_.upload(host_first_.data(), n + 1);
-        i_.resize(e);
-        j_.resize(e);
-        back_.resize(e);
-        rij_.resize(3 * e);
-        radial_.resize(e * pitch);
-        chi_.resize(e);
-        norm_.resize(n);
-        g_radial_.resize(e * pitch);
-        g_chi_.resize(e);
-        g_norm_.resize(n);
-        tilts_.resize(2 * e);
-        weights_.resize(e * S::W);
         view_ = {first_.data(), i_.data(), j_.data(), back_.data(), rij_.data(), radial_.data(),
                  chi_.data(), norm_.data(), g_radial_.data(), g_chi_.data(), g_norm_.data(),
                  tilts_.data(), basis_, pitch, static_cast<T>(cutoff_), static_cast<T>(1.0 / cutoff_)};
@@ -320,16 +382,10 @@ private:
         MDAPY_LAUNCHED();
     }
 
-    // The room of the atoms and of a chunk, and what is kept.
-    void plan(std::int64_t n) {
+    // The room of the atoms and of a chunk; the edges of the largest chunk.
+    std::size_t reserve(std::int64_t n) {
         const auto un = static_cast<std::size_t>(n);
         const std::size_t all = un * kFeatures;
-        if (un > planned_atoms_ || static_cast<std::size_t>(edges_) > planned_edges_) {
-            // more of all else than when the values were given what was free
-            Buffer<T>().swap(kept_);
-            planned_atoms_ = un;
-            planned_edges_ = static_cast<std::size_t>(edges_) + static_cast<std::size_t>(edges_) / 32;
-        }
         h1_.resize(all * layers_.size());
         for (Buffer<T>* b : {&h_, &h2_, &n_, &v_, &a_, &gh_, &ga_, &gn_}) b->resize(all);
         z_.resize(un * ffn_);
@@ -339,18 +395,21 @@ private:
         ggate_.resize(un * S::L * S::C);
         for (Buffer<T>* b : {&part_i_, &part_j_, &g_i_, &g_j_}) b->resize(un * hidden_);
         // the chunks: half as large while the room of one is more than a
-        // quarter of what is free
-        std::size_t free = 0, total = 0;
-        MDAPY_CUDA(cudaMemGetInfo(&free, &total));
+        // quarter of what is free and that of the last computation. This counts
+        // for all the edges it was planned for, not those of its largest chunk, a
+        // few less: where the kept values leave nothing free, the chunks would
+        // else get smaller at every step.
+        const std::size_t free = free_memory().free;
         int limit = chunk_;
         while (limit > kLeastEdges &&
                static_cast<std::size_t>(std::min<std::int64_t>(limit, edges_)) * kChunkNumbers *
-                       sizeof(T) > free / 4 + o_.size() * sizeof(T) * 5 / 2) {
+                       sizeof(T) > free / 4 + rooms_ * kChunkNumbers * sizeof(T)) {
             limit /= 2;
         }
         chunks_ = edge_chunks(host_first_.data(), static_cast<int>(n), limit);
         std::size_t most = 0;
         for (const EdgeChunk& c : chunks_) most = std::max(most, static_cast<std::size_t>(c.edges));
+        rooms_ = 0;  // until all have theirs
         o_.resize(most * S::kRowsIn * S::K);
         y_.resize(most * S::kRowsOut * S::C);
         gy_.resize(most * S::kRowsOut * S::C);
@@ -362,6 +421,14 @@ private:
         az_.resize(most * hidden_);
         gez_.resize(most * hidden_);
         gaz_.resize(most * hidden_);
+        rooms_ = std::min(static_cast<std::size_t>(limit), planned_edges_);
+        return most;
+    }
+
+    // All rooms, and what is kept.
+    void plan(std::int64_t n) {
+        std::size_t most = 0;
+        necessary([&] { most = reserve(n); });
         // the Wigner matrices, then the values of the chunks, layer after
         // layer; a part of the memory stays free
         const std::size_t groups = (static_cast<std::size_t>(edges_) + kGroup - 1) / kGroup;
@@ -371,17 +438,23 @@ private:
         for (std::size_t k = 0; k < layers_.size(); ++k) {
             values += static_cast<std::size_t>(edges_) * row(k);
         }
-        MDAPY_CUDA(cudaMemGetInfo(&free, &total));
-        const std::size_t spare = total / 16;
-        std::size_t room = (free > spare ? free - spare : 0) / sizeof(T);
-        keep_wigner_ = keep_ > 0.0 && (turned <= wigner_.size() || turned + turned / 8 < room);
-        if (keep_wigner_ && turned > wigner_.size()) room -= turned;
-        wigner_.resize(std::max(keep_wigner_ ? turned : one, wigner_.size()));
-        const auto wanted = static_cast<std::size_t>(std::min(keep_, 1.0) * static_cast<double>(values));
+        std::size_t room = free_memory().room / sizeof(T);
+        keep_wigner_ = keep_ > 0.0 && all_wigner_ &&
+                       (turned <= wigner_.size() || turned + turned / 8 < room);
+        if (keep_wigner_ && turned > wigner_.size()) {
+            all_wigner_ = keep_wigner_ = offered(wigner_, turned);
+            if (keep_wigner_) room -= turned;
+        }
+        if (!keep_wigner_) necessary([&] { wigner_.resize(std::max(one, wigner_.size())); });
+        const std::size_t wanted = std::min(
+            static_cast<std::size_t>(std::min(keep_, 1.0) * static_cast<double>(values)), most_kept_);
         if (keep_ > 0.0 && wanted > kept_.size()) {
             // with some more, as the pairs come and go
-            const std::size_t most_now = std::min(wanted + wanted / 32, kept_.size() + room);
-            if (most_now > kept_.size() + kept_.size() / 32) kept_.resize(most_now);
+            const std::size_t most_now = std::min({wanted + wanted / 32, kept_.size() + room, most_kept_});
+            if (most_now > kept_.size() + kept_.size() / 32 && !offered(kept_, most_now)) {
+                // refused though it seemed free: half of it, or none
+                most_kept_ = offered(kept_, most_now / 2) ? most_now / 2 : 0;
+            }
         }
         std::size_t used = 0;
         const std::size_t limit_kept = std::min(wanted, kept_.size());
@@ -566,9 +639,15 @@ private:
     Buffer<T> z_, gz_, hid_, gate_, ggate_, part_i_, part_j_, g_i_, g_j_;
     // a chunk
     Buffer<T> o_, y_, gy_, gains_, ggains_, gweights_, ez_, eh_, az_, gez_, gaz_;
+    std::size_t rooms_ = 0;  // the edges these were planned for
     // kept
     bool keep_wigner_ = true;
     std::size_t planned_atoms_ = 0, planned_edges_ = 0;
+    // of this run: its number and atoms, the most to keep, whether all the Wigner
+    // matrices may be, and whether what was kept had to go once
+    std::int64_t run_ = -1, run_atoms_ = 0;
+    std::size_t most_kept_ = 0;
+    bool all_wigner_ = true, yielded_ = false;
     Buffer<T> wigner_, kept_;
     std::vector<std::vector<std::int64_t>> kept_at_;  // of each layer and chunk, or -1
 };

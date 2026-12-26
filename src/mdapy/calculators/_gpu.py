@@ -170,6 +170,34 @@ def warn_if_shared(comm: Any) -> None:
         return  # the other nodes were started alike
 
 
+def share(comm: Any, calculator: Any) -> None:
+    """Before a run of calculator that the processes of comm share: warns as
+    warn_if_shared, and divides the memory of each GPU evenly among those that
+    compute on it, for what a potential may keep there to save time (MIRAP-X).
+    Every process of comm calls it."""
+    warn_if_shared(comm)
+    part = cuda()
+    on = getattr(calculator, "_on_device", None)
+    if on is not None and on.potential is not None:
+        on.potential.release_kept()  # of an earlier run
+    here = (platform.node(), part.device_properties()["uuid"])
+    comm.Barrier()  # nothing is taken or given back from here to the end
+    memory = part.device_memory()
+    mine = [
+        (free, held)
+        for where, free, held in comm.allgather((here, memory["free"], memory["held"]))
+        if where == here
+    ]
+    part.share_memory(
+        min(free for free, _ in mine), sum(held for _, held in mine), len(mine)
+    )
+
+
+def alone() -> None:
+    """Before a run of this process alone: it has its GPU for itself again."""
+    cuda().share_memory(0, 0, 1)
+
+
 def advised(compute: Callable) -> Callable:
     """A computation of atoms on the device whose MemoryError, when the device
     has too little, says what takes less. The device tells only what was asked

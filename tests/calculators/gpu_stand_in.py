@@ -884,6 +884,9 @@ class Potential:
         )
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True, heat, centers)
 
+    def release_kept(self):
+        pass
+
     def check(self):
         """The processor records no errors to report later."""
 
@@ -977,6 +980,9 @@ class SpinModel:
 
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True)
+
+    def release_kept(self):
+        pass
 
     def check(self):
         pass
@@ -1121,6 +1127,9 @@ class Overlay:
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
         self.__run(atoms, lambda p: p.compute_heat(atoms, neighbors, h, lo, pbc))
 
+    def release_kept(self):
+        pass
+
     def check(self):
         for part in self.parts:
             part.check()
@@ -1209,7 +1218,11 @@ def stand_in(found=True):
             "multiprocessors": 26,
         }
 
+    def device_memory():
+        return {"free": 10 * 2**30, "total": 12 * 2**30, "held": 0, "refused": 0}
+
     return types.SimpleNamespace(
+        device_memory=device_memory, share_memory=lambda free, held, processes: None,
         Atoms=Atoms, Neighbors=Neighbors, Stopping=Stopping, Exchange=Exchange,
         make_eam=make_eam,
         make_overlay=Overlay,

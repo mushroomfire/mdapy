@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 
 from mdapy import units
+from mdapy.calculators import _gpu
 from mdapy.calculators._base import Calculator
 from mdapy.core._together import together
 from mdapy.core.box import Box
@@ -476,6 +477,8 @@ def relaxed(
             shared = _domain.SharedForces(comm, calculator, _SKIN)
         except InvalidParameter:  # one that does not split, as LAMMPS
             shared = None
+    elif getattr(calculator, "_on_device", None) is not None:
+        _gpu.alone()
 
     def evaluate(variables: np.ndarray):
         # the result, the largest force, the stress, the forces on the

@@ -4405,7 +4405,8 @@ corrections. New since 2.4.0a2:</p>
   products of large arrays, seen on Linux, where several Python threads compute them at once. Update
   an older NumPy as well where you use MDAPY 2.3 in several threads.
   <code>mdapy.mlip.novelty</code>, the one function of MDAPY that computed such products from several
-  threads, now computes them one at a time.</li>
+  threads, now computes them one at a time. On ARM processors under Linux, NumPy 2.4.6 still
+  does so, rarely: there, compute large products in your own programs from one thread at a time.</li>
 <li>Fixed: <strong>results that change: LAMMPS dumps with <code>xu yu zu</code> (or <code>xsu ysu zsu</code>) and
   <code>ix iy iz</code>.</strong> The positions held the images already, and the <code>image</code> column counted them a
   second time in <code>unwrap</code>, <code>MeanSquaredDisplacement</code> and every other analysis that follows the

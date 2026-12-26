@@ -12,7 +12,7 @@ license = "MPL-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Yongchao Wu", email = "934313174@qq.com" }]
 dependencies = [
-    "numpy>=2.3.1",
+    "numpy>=2.3.5",
     "polars>=2",
     "matplotlib>=3.10.7",
     "spglib>=2.5",

@@ -20,7 +20,7 @@ python -c "import mdapy; mdapy.show_versions()"
 
 | 包 | 版本 | 用途 |
 |---|---|---|
-| NumPy | 2.3.1 或更新 | 所有结果的数组 |
+| NumPy | 2.3.5 或更新 | 所有结果的数组 |
 | polars | 2 或更新 | `System` 的原子表 |
 | matplotlib | 3.10.7 或更新 | [绘图](../analysis/visualization/plots.md)，以及[图片](../analysis/visualization/rendering.md)的图例 |
 | spglib | 2.5 或更新 | [空间群](../analysis/space-group.md)；减少声子和弹性常数的计算次数；按对称性减少 [DFT](../dft/dft.md) 的 k 点 |
@@ -152,7 +152,7 @@ pip install .
 | C++ 编译器 | C++17：GCC、Clang 或 MSVC | Debian、Ubuntu：`sudo apt install g++`；Fedora、RHEL：`sudo dnf install gcc-c++`；macOS：`xcode-select --install`；Windows：带有“使用 C++ 的桌面开发”的 Visual Studio |
 | CMake | 3.18 或更新 | `pip install cmake`，或系统的软件包 |
 | scikit-build-core、nanobind | 0.10 或更新，2.4 或更新 | `pip` 为构建自动下载 |
-| NumPy、polars | 2.3.1 或更新，2 或更新 | `pip` 与 MDAPY 一起安装 |
+| NumPy、polars | 2.3.5 或更新，2 或更新 | `pip` 与 MDAPY 一起安装 |
 
 不需要 OpenMP 库，也不需要其他第三方代码。
 
@@ -217,4 +217,4 @@ python -c "import polars; print(polars.get_index_type())"   # UInt64
 
 要开发 MDAPY 本身，请用 `pip install -e ".[dev,docs]"` 安装克隆的仓库。[参与贡献](../about/contributing.md#development-setup)说明其中的可选依赖、各种命令，以及测试所对照的程序。
 
-<!-- translated from f716ff9c7f5c -->
+<!-- translated from 179e9572d9f4 -->

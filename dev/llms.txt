@@ -514,7 +514,7 @@ it first. The links below are the Markdown of the pages.
 
 ## About
 
-- [Release notes](https://mushroomfire.github.io/mdapy/dev/about/release-notes.md): The first release candidate of MDAPY 2.4: its features are complete, and what follows before 2.4.0 are corrections, and tests on AMD GPUs and on several GPUs.
+- [Release notes](https://mushroomfire.github.io/mdapy/dev/about/release-notes.md): The first release candidate of MDAPY 2.4.
 - [Compatibility](https://mushroomfire.github.io/mdapy/dev/about/compatibility.md): Since version 2.0.0, stability comes first.
 - [Papers citing MDAPY](https://mushroomfire.github.io/mdapy/dev/about/citations.md): This page lists, by year, the papers that cite the MDAPY paper.
 - [History](https://mushroomfire.github.io/mdapy/dev/about/history.md): The name MDAPY first stood for *Molecular Dynamics Analysis in Python*, because it began as an analysis library.

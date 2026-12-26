@@ -105,7 +105,7 @@ new = [runs[k] for k in active.choose(runs, 60)]  # at most 60 to label
   Frames that you leave out count as new.
 
 `ActiveSet` works with MIRAP models of the sizes S, M, L and XL without magnetic moments, on
-an NVIDIA GPU. It has not been tested on AMD GPUs. For MIRAP-X, use `mirap extrapolation`
+an NVIDIA or AMD GPU. For MIRAP-X, use `mirap extrapolation`
 of the program [mirap](https://mushroomfire.github.io/mirap/). [Active
 learning](active-learning.md#the-choice-of-frames) can use the grade in its rounds.
 

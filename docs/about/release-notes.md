@@ -821,6 +821,8 @@ In structures, files and other programs:
 - Changed: MDAPY takes NumPy 2.3.5 or newer. Versions 2.3.1 to 2.3.4 now and then give wrong
   products of large arrays, seen on Linux, where several Python threads compute them at once. Update
   an older NumPy as well where you use MDAPY 2.3 in several threads.
+  `mdapy.mlip.novelty`, the one function of MDAPY that computed such products from several
+  threads, now computes them one at a time.
 - Fixed: **results that change: LAMMPS dumps with `xu yu zu` (or `xsu ysu zsu`) and
   `ix iy iz`.** The positions held the images already, and the `image` column counted them a
   second time in `unwrap`, `MeanSquaredDisplacement` and every other analysis that follows the

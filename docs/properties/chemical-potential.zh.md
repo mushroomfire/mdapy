@@ -29,10 +29,10 @@ run = dict(
 )
 md.run(2000, **run)  # 达到平衡：晶格和元素排布
 result = chemical_potential_difference(
-    md.iterate(5000, save_every=250, **run), potential, ("Cu", "Au"), 1000.0
+    md.iterate(10000, save_every=250, **run), potential, ("Cu", "Au"), 1000.0
 )
-result.excess, result.error  # -0.800 和 0.003 eV，金减铜
-result.forward, result.backward  # 只由一个方向得到：-0.801 和 -0.801 eV
+result.excess, result.error  # -0.799 和 0.001 eV，金减铜
+result.forward, result.backward  # 只由一个方向得到：-0.799 和 -0.802 eV
 result.effective  # 每个方向约有多少个变化决定平均值
 ```
 
@@ -268,4 +268,4 @@ $$
 !!! quote "请引用"
     改变元素的做法请引用 [Sindzingre 等 (1987)](../reference/references.md#sindzingre1987)，结合两个方向的方法请引用 [Bennett (1976)](../reference/references.md#bennett1976)。
 
-<!-- translated from 3d59514f0ccc -->
+<!-- translated from cb7b6e4eed66 -->

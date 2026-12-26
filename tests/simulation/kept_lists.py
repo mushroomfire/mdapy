@@ -18,13 +18,19 @@ from mdapy.simulation._domain_device import DomainDeviceAtoms
 SKIN = 1.0
 
 
+def product(a, b):
+    """a @ b without the BLAS of NumPy, whose large products are now and then wrong
+    where several threads, here the processes of the stand-in, compute them at once."""
+    return np.einsum("ij,jk->ik", a, b)
+
+
 def found_anew(x, matrix, origin, pbc, cutoff):
     """The pairs closer than cutoff, a search now: (i, j, x_j - x_i)."""
     box = mdapy.Box(matrix, origin=origin, pbc=pbc)
     pairs = NeighborList.build(mdapy.System(x, box), cutoff)
     i = np.repeat(np.arange(len(x)), np.diff(pairs.offsets))
     j = np.asarray(pairs.j)
-    return i, j, x[j] - x[i] + pairs.shifts @ matrix
+    return i, j, x[j] - x[i] + product(pairs.shifts, matrix)
 
 
 def same_pairs(a, b, cutoff, name):
@@ -37,7 +43,7 @@ def same_pairs(a, b, cutoff, name):
     for i, j, d in (a, b):
         near = np.einsum("ij,ij->i", d, d) < (cutoff - 1e-6) ** 2
         i, j, d = i[near], j[near], d[near]
-        order = np.lexsort((d @ direction, j, i))
+        order = np.lexsort((np.einsum("ij,j->i", d, direction), j, i))
         out.append((i[order], j[order], d[order]))
     (ia, ja, da), (ib, jb, db) = out
     assert len(ia) == len(ib), f"{name}: {len(ia)} pairs, and {len(ib)} found anew"
@@ -71,7 +77,7 @@ def check_pairs(atoms, name):
         i, k = np.nonzero(np.arange(indices.shape[1]) < counts[:, None])
         code, j = images[i, k], indices[i, k]
         shift = np.stack([code % 3 - 1, code // 3 % 3 - 1, code // 9 - 1], axis=1)
-        same_pairs((i, j, x[j] - x[i] + shift @ h),
+        same_pairs((i, j, x[j] - x[i] + product(shift, h)),
                    found_anew(x, h, lo, pbc, neighbors.cutoff), neighbors.cutoff,
                    f"{name}, the list")  # fmt: skip
     return int(own.sum())

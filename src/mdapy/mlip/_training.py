@@ -7,6 +7,7 @@
 against the labels of the frames, the spread of a committee of models,
 how far frames lie from others, and frames that look wrong."""
 
+import threading
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -437,11 +438,15 @@ def novelty(points: Any, reference: Any = None) -> np.ndarray:
     ).astype(np.float32)
     found = np.empty(len(x))
     block = max(1, (1 << 22) // max(len(y), 1))
+    # one product at a time, which NumPy itself shares among the processors:
+    # its products from several threads at once are now and then wrong
+    one = threading.Lock()
 
     def nearest(start: int) -> None:
         part = x[start : start + block]
         rows = np.arange(len(part))
-        squared = x32[start : start + block] @ y32.T
+        with one:
+            squared = x32[start : start + block] @ y32.T
         squared *= -2.0
         squared += norms32
         if alone:

@@ -1,9 +1,11 @@
 # Histograms
 
-`Histogram` counts the values of a column of the atoms in bins of equal
-width, as OVITO's histogram: a column, a component such as
-`"velocities.x"` or an expression over the columns, of all atoms or of those
-chosen.
+`Histogram` shows how the values of a property are distributed over the atoms. It counts
+the values of a column in bins of equal width. The column can also be a component, such as
+`"velocities.x"`, or an expression over the columns, and you can restrict the count to
+some of the atoms.
+
+The example counts the velocities of copper atoms at 300 K:
 
 ```python
 import numpy as np
@@ -24,7 +26,8 @@ fast = Histogram("velocities.x", bins=40, range=(-10, 10)).compute(
 )
 ```
 
-The distribution of one component and the Gaussian it follows:
+The next code draws the distribution of one component together with the Gaussian that it
+follows:
 
 ```python
 from mdapy.visualization import plot
@@ -42,9 +45,9 @@ with plot.style():
 
 ![Histogram of a velocity component](images/histogram.png)
 
-*4000 values of $v_x$ in 40 bins, normalized as a density, against the
-Gaussian of variance $k_BT/m$, with $k_B$ the Boltzmann constant, $T$ = 300 K and $m$
-the mass of a copper atom.*
+*4000 values of $v_x$ in 40 bins, normalized as a density. The line is the Gaussian of
+variance $k_BT/m$, where $k_B$ is the Boltzmann constant, $T$ = 300 K, and $m$ is the mass
+of a copper atom.*
 
 ## Parameters
 
@@ -52,36 +55,41 @@ the mass of a copper atom.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `column` | str | | | a column of numbers, a component such as `"positions.z"` or an expression over the columns |
-| `bins` | int32 | 50 | | number of bins of equal width |
-| `range` | (float64, float64) | `None` | that of the column | lowest and highest value of the bins; values outside are not counted. By default from the lowest to the highest finite value, or one unit above a single value |
+| `column` | str | | | a column of numbers, a component such as `"positions.z"`, or an expression over the columns |
+| `bins` | int32 | 50 | | the number of bins of equal width |
+| `range` | (float64, float64) | `None` | that of the column | the lower and upper end of the bins; values outside are not counted. By default the bins reach from the lowest to the highest finite value. If all values are equal, they reach from this value to one unit above it |
 
-`compute(system, *, atoms=None)` counts the atoms given as a boolean mask or
-indices, such as those of [`System.where`](../structures/selecting.md#masks),
-or all. NaN and infinite values are left out and counted apart.
+`compute(system, *, atoms=None)` counts the atoms that you select with a boolean mask or
+indices, such as those of [`System.where`](../structures/selecting.md#masks), or all atoms
+by default. NaN and infinite values are not included in the histogram, and are counted
+separately.
 
 ## Results
 
-A `HistogramResult`:
+`compute` returns a `HistogramResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `center` | (bins,) float64 | bin centers |
-| `edges` | (bins + 1,) float64 | bin edges; the last bin holds its upper edge |
-| `counts` | (bins,) int64 | number of values in each bin |
-| `frequency` | (bins,) float64 | the counts divided by the number of values counted |
+| `center` | (bins,) float64 | the centers of the bins |
+| `edges` | (bins + 1,) float64 | the edges of the bins; the last bin includes its upper edge |
+| `counts` | (bins,) int64 | the number of values in each bin |
+| `frequency` | (bins,) float64 | the counts divided by the total number of values counted |
 | `density` | (bins,) float64 | the frequency divided by the width of a bin |
-| `nonfinite` | int64 | the number of values left out as NaN or infinite |
-| `name` | str | the column |
+| `nonfinite` | int64 | the number of values that are NaN or infinite |
+| `name` | str | the name of the column |
 
 ## Errors
 
-The constructor raises `InvalidParameter` for fewer than one bin or a range
-that does not increase; `compute` raises it for a column of text, a column
-of several components (give one of them) or a wrong mask.
+The constructor raises `InvalidParameter` when there is less than one bin, or when the
+range does not increase. `compute` raises it
+
+- when the column contains text;
+- when the column has several components; choose one of them;
+- when the mask does not fit the system.
 
 ## See also
 
-- [Reductions](reduce.md): one number from a column.
-- [Spatial binning](spatial-binning.md): a column along the box.
-- OVITO [Histogram](https://docs.ovito.org/reference/pipelines/modifiers/histogram.html).
+- [Reductions](reduce.md) computes one number from a column.
+- [Spatial binning](spatial-binning.md) shows how a column varies along the box.
+- OVITO has the same analysis as
+  [Histogram](https://docs.ovito.org/reference/pipelines/modifiers/histogram.html).

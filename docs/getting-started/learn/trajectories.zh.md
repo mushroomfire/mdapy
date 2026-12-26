@@ -1,10 +1,10 @@
 # 7. 纳米颗粒的熔化
 
-第 4 课从文件中读取轨迹（一系列原子体系）。本课生成一条轨迹：加热一个铜纳米颗粒直到熔化，并观察整个过程。分子动力学在 MDAPY 内部用它的铜 EAM 势运行；在笔记本电脑上约半分钟。
+在第 4 课中，你从文件读取了轨迹，即一系列体系。本课由你自己生成一条轨迹：把一个铜纳米颗粒加热到熔化，并观察这个过程。分子动力学在 MDAPY 自身中运行，在笔记本电脑上约需半分钟。
 
 ## 准备 { #set-up }
 
-颗粒放在一个非周期盒子的中央。势函数是 MDAPY 自带的，无需下载任何东西：
+与第 2 课一样，从晶体中切出颗粒，再把它放在一个大的非周期盒子的中央。势函数与第 5 课相同：
 
 ```python
 import numpy as np
@@ -29,7 +29,7 @@ print(len(particle))
 
 ## 加热 { #heat-it }
 
-给原子赋予速度，让它们在 300 K 下平衡，然后在 60 ps 内升温到 1500 K。`save_every=500` 每 500 步保存一次原子：
+先给原子随机的速度，让它们在 300 K 下稳定下来。然后温度在 60 ps 内从 300 K 升到 1500 K。使用 `save_every=500` 时，引擎每 500 步保存一次原子：
 
 ```python
 from mdapy.simulation import MolecularDynamics
@@ -49,11 +49,11 @@ print(len(frames), frames[0])
   info:     timestep = 2500, time = 5
 ```
 
-`frames` 是由普通原子体系组成的元组，因此你学过的一切都适用于其中的每一个。轨迹分析接受整个序列。`thermo` 是沿运行过程记录的温度、能量等的 polars 表。
+`frames` 是由普通体系组成的元组，因此前面各课的一切都可以用在其中的每一个上。`thermo` 是一张 polars 表，包含模拟过程中的温度、能量和其他量。
 
 ## 每帧一个数 { #one-number-per-frame }
 
-`TimeSeries` 每帧给出一个数，这里来自你自己写的函数。针对单帧的函数可以使用前面各课的任何内容：
+`TimeSeries` 为每一帧计算一个数。你可以给它自己的函数，这里的函数返回 fcc 原子的比例。然后 `np.interp` 求出每一帧所在时刻的温度和能量：
 
 ```python
 from mdapy.analysis import TimeSeries
@@ -87,11 +87,11 @@ with plot.style():
 
 ![fcc 原子占比和能量随温度的变化](images/melting.png)
 
-*到约 1200 K 时已没有 fcc 原子，在此过程中能量上升得更快：这就是熔化热。块体铜在 1358 K 熔化。3 nm 的颗粒熔化得更早，因为它有许多结合较弱的表面原子。*
+*fcc 原子的比例和每个原子的能量随温度的变化。到大约 1200 K 时，已经没有 fcc 原子。在此之前能量上升得更快，因为熔化要吸收热量。块体铜在 1358 K 熔化。3 nm 的颗粒熔化得更早，因为它有许多原子在表面上，结合得较弱。*
 
-## 观察一下 { #look-at-it }
+## 看一看 { #look-at-it }
 
-选三帧：开始、中间和结束。按结构着色可以看到表面先熔化，而内部仍保留着晶体：
+画出三帧：开始、中间和结束。按结构着色后可以看到，表面先熔化，而内部仍是晶体：
 
 ```python
 from mdapy.visualization import render
@@ -114,11 +114,11 @@ for name, frame in (("start", frames[0]), ("middle", frames[35]), ("end", frames
 ![中间](images/melt-middle.png){ width="32%" }
 ![结束](images/melt-end.png){ width="32%" }
 
-*切成两半，温度分别约为 300 K、1000 K 和 1500 K。*
+*切成两半的颗粒，温度约为 300 K、1000 K 和 1500 K。fcc 原子为蓝色。*
 
-## 存成文件并读回 { #keep-it-in-a-file-and-read-it-back }
+## 保存到文件，再读回来 { #keep-it-in-a-file-and-read-it-back }
 
-`mdapy.io.write` 接受整个序列，`read_trajectory` 打开文件时不读取帧内容，和第 4 课一样：
+`write` 把所有的帧保存在一个文件中。与第 4 课一样，`read_trajectory` 打开文件时并不读取各帧，所以你可以每十帧取一帧，只读取这些帧：
 
 ```python
 from mdapy.io import read_trajectory, write
@@ -132,7 +132,7 @@ with read_trajectory("melt.xyz") as trajectory:
     print(np.round(again.values, 2))
 ```
 
-不同计算机上的熔化过程略有差异，因此你得到的数字也可能略有不同：
+这些数是每十帧取一帧得到的 fcc 原子比例。不同计算机上的熔化过程略有不同，所以你得到的数也可能不同：
 
 ```text
 61
@@ -141,8 +141,8 @@ with read_trajectory("melt.xyz") as trajectory:
 
 ## 动手试试 { #try-it }
 
-1. 分别在最后 20 帧和最初 20 帧上计算 [Lindemann 指数](../../analysis/lindemann.md)：`LindemannIndex().compute(frames[-20:])`。
-2. 把颗粒做大一些，半径取 25 Å。它会更晚熔化吗？
+1. [Lindemann 指数](../../analysis/lindemann.md)衡量原子之间的距离涨落有多大，在固体中很小，在液体中很大。用 `LindemannIndex().compute(frames[-20:])` 计算最后 20 帧的值，再计算最初 20 帧的值。
+2. 把颗粒加大到半径 25 Å。它的熔化温度更高吗？
 
 ??? note "参考答案"
 
@@ -155,4 +155,4 @@ with read_trajectory("melt.xyz") as trajectory:
 
 下一课：[受载的晶体](load.md)。另见[分子动力学](../../simulation/running.md)、[轨迹](../../structures/trajectory.md)和[时间序列](../../analysis/time-series.md)。
 
-<!-- translated from ad9a9eb096a6 -->
+<!-- translated from c8f51f572125 -->

@@ -1,8 +1,8 @@
 # Random alloys
 
-`random_alloy` gives the atoms of a system elements drawn at random in
-given fractions, with exact counts, for example a high-entropy alloy on a
-crystal.
+`random_alloy` turns a crystal into a random alloy, for example a high-entropy alloy. You
+give the fraction of each element. The number of atoms of each element is then exact, and
+only their places are random.
 
 ```python
 from mdapy.build import build_crystal, random_alloy
@@ -25,8 +25,8 @@ write_png("images/alloys.png", np.hstack([left, right]))
 
 ![Random alloys](images/alloys.png)
 
-*Left: the Cantor alloy CoCrFeMnNi on fcc sites, one fifth of each element.
-Right: Fe-10Cr on bcc sites, chromium in blue.*
+*Left: the Cantor alloy CoCrFeMnNi on fcc sites, with one fifth of each element. Right:
+Fe-10Cr on bcc sites, with chromium in blue.*
 
 ## Parameters
 
@@ -34,18 +34,29 @@ Right: Fe-10Cr on bcc sites, chromium in blue.*
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `system` | `System` | | the sites, such as a crystal from [`build_crystal`](crystals.md) |
-| `fractions` | dict of str to float64 | | the fraction of each element, positive; they are normalized to sum to 1 |
-| `seed` | int64 or `numpy.random.Generator` | `None` | the random order; the same seed gives the same alloy |
+| `system` | `System` | | the sites of the atoms, such as a crystal from [`build_crystal`](crystals.md) |
+| `fractions` | dict of str to float64 | | the fraction of each element, positive. The fractions need not sum to 1, because MDAPY normalizes them |
+| `seed` | int64 or `numpy.random.Generator` | `None` | sets the random order; the same seed gives the same alloy |
 
 ## Results
 
-The system with a new `element` column and everything else unchanged. Each
-element has its fraction of the atoms rounded down, and the atoms left over
-go to the largest remainders, ties to the element named first: 500 atoms in
-three equal fractions are 167, 167 and 166.
+`random_alloy` returns the system with a new `element` column. If the system has masses or
+types, they change with the elements:
+
+- **Masses.** An atom whose element changes gets the `mass` of the new element.
+- **Types.** The `type` column is kept if the alloy only rearranges elements that the
+  system already has, each with one type. Every atom then has the type of its element. If
+  a new element comes in, or an element has several types, the column is removed, and a
+  writer numbers the elements itself.
+
+All other columns, the box and the global values do not change.
+
+The numbers of atoms are rounded so that they add up. Each element first gets its fraction
+of the atoms rounded down. The atoms that are left over go to the elements with the
+largest remainders, and in a tie to the element you named first. For example, 500 atoms in
+three equal fractions become 167, 167 and 166.
 
 ## Errors
 
-`random_alloy` raises `InvalidParameter` without fractions, for an unknown
-element or for a fraction that is not positive.
+`random_alloy` raises `InvalidParameter` when `fractions` is empty, an element is unknown
+or a fraction is not positive.

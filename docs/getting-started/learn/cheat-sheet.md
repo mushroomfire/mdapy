@@ -1,7 +1,8 @@
 # Cheat sheet
 
-The lessons and the most used calls of the other parts on one page. Everything here
-assumes:
+This page collects the calls of the lessons, and the most used calls of the other parts
+from [Compute with DFT](#compute-with-dft) on. Each section links the pages that explain
+more. All of them assume these two imports:
 
 <!-- skip-test -->
 ```python
@@ -9,9 +10,8 @@ import numpy as np
 import mdapy as mp
 ```
 
-and the imports in [the table at the end](#where-each-thing-is-imported-from). The
-sections from [Compute with DFT](#compute-with-dft) on go beyond the lessons; each
-section links the pages that tell more.
+The other names come from the modules in [the table at the
+end](#where-each-thing-is-imported-from).
 
 ## Get a system
 
@@ -23,10 +23,10 @@ section links the pages that tell more.
 | a polycrystal | `build_polycrystal(crystal, mp.Box(100.0), 8, seed=1)` |
 | an alloy | `random_alloy(crystal, {"Cu": 0.5, "Ni": 0.5}, seed=1)` |
 | vacancies | `add_vacancies(crystal, 10, seed=1)` |
-| more copies | `replicate(crystal, (2, 2, 1))` |
-| a crystal in a box along x, y and z | `orthogonal_cell(crystal)` |
+| copies of it side by side | `replicate(crystal, (2, 2, 1))` |
+| the same crystal in a box with right angles | `orthogonal_cell(crystal)` |
 | atoms of my own | `mp.System(positions, mp.Box(20.0), elements="Cu")` |
-| to know what I have | `print(system)` |
+| to see what it contains | `print(system)` |
 
 ## Read it
 
@@ -42,13 +42,13 @@ section links the pages that tell more.
 
 ## Change it
 
-A system never changes: each of these returns a new one.
+A system never changes. Each of these calls returns a new one:
 
 | I want | Write |
 |---|---|
 | a new or changed column | `system.with_columns(charge=values)` |
-| the columns of an analysis | `system.with_columns(result)`, named after it, as `cna_structure` |
-| the columns of two runs of one analysis | `system.with_columns(near=first, far=second)` |
+| the columns of an analysis | `system.with_columns(result)`; their names are fixed, such as `cna_structure` |
+| the same analysis twice, under names of my own | `system.with_columns(near=first, far=second)` |
 | to move atoms | `system.with_columns(positions=new_positions)` |
 | another box | `system.with_box(matrix, scale_positions=True)` |
 | global values | `system.with_info(energy=-3.54)` |
@@ -71,11 +71,11 @@ system = system.with_columns(result)  # per-atom values, as columns
 | I want | Write |
 |---|---|
 | the structure of each atom | `CommonNeighborAnalysis()`, `PolyhedralTemplateMatching()` |
-| their numbers | `result.counts()` |
+| the number of atoms of each structure | `result.counts()` |
 | the number of neighbors | `CoordinationNumber(cutoff=3.0)` |
 | the radial distribution | `RadialDistributionFunction(cutoff=8.0)`, then `result.r`, `result.g` |
 | the dislocations | `DislocationAnalysis("fcc")`, then `result.lines`, `result.density` |
-| them in OVITO | `result.write("lines.ca")`, and `read_dislocations("lines.ca")` back |
+| a file of the dislocations for OVITO | `result.write("lines.ca")`; `read_dislocations("lines.ca")` reads it back |
 | one list for several analyses | `nl = mp.NeighborList.build(system, 5.0)`, then `compute(system, neighbors=nl)` |
 
 ## Compute energies
@@ -84,8 +84,8 @@ system = system.with_columns(result)  # per-atom values, as columns
 |---|---|
 | a potential | `EAM.zhou(["Cu"])` or `EAM("Cu.eam.alloy")` |
 | a machine-learned potential | `MIRAP("mirap-m-omat.txt.xz")`, a universal model, or `MIRAP("mirap.txt")` of your own |
-| the same on the GPU | `EAM.zhou(["Cu"], device="cuda")`, `MIRAP("mirap.txt", device="cuda")` |
-| a calculation of DFT | `DFT(500.0, kspacing=0.2)`, on a GPU |
+| a potential on the GPU | `EAM.zhou(["Cu"], device="cuda")`, `MIRAP("mirap.txt", device="cuda")` |
+| the DFT | `DFT(500.0, kspacing=0.2)`, on a GPU |
 | a potential of LAMMPS | `LAMMPS("pair_style eam/alloy\npair_coeff * * Cu.eam.alloy Cu", elements=["Cu"])` |
 | energy and forces | `potential.compute(system, ("energy", "forces"))` |
 | to relax the atoms | `minimize(system, potential)`, then `result.system` |
@@ -97,7 +97,7 @@ system = system.with_columns(result)  # per-atom values, as columns
 |---|---|
 | to open a file | `with read_trajectory("dump.*.lammpstrj") as trajectory:` |
 | a frame, or some frames | `trajectory[0]`, `trajectory[::10]` |
-| the frames through a function | `trajectory.map(function)` |
+| to apply a function to each frame | `trajectory.map(function)` |
 | one number per frame | `TimeSeries(function).compute(trajectory)` |
 | to write them | `write("out.xyz", trajectory.map(function))` |
 
@@ -111,71 +111,77 @@ system = system.with_columns(result)  # per-atom values, as columns
 | colors by structure | `render(system, "picture.png", color=result)` |
 | what the colors mean | `render(system, "picture.png", color=result, legend=True)` |
 | some atoms only | `render(system, "picture.png", atoms=system["positions.x"] < 20)` |
-| on the graphics card | `render(system, "picture.png", device="gpu")` |
+| a picture traced on the GPU | `render(system, "picture.png", device="gpu")` |
 | a figure | `with plot.style(): fig, ax = plot.figure("single")` |
 | to save a figure | `plot.save(fig, "figure")` |
 
 ## Simulate
 
-Molecular dynamics runs with any calculator: in MDAPY on the processor, on the GPU
-with a potential there, or in LAMMPS with a `LAMMPS` calculator. So do the properties
-that run dynamics, but for the heat flux of `green_kubo` and `hnemd`, which needs
-EAM, a pair potential, MIRAP of at most one message layer, NEP, Stillinger–Weber or
-Tersoff. See
-[Molecular dynamics](../../simulation/running.md),
+Molecular dynamics runs with any calculator. MDAPY runs it on the CPU, or on the GPU if
+the potential is there. With a `LAMMPS` calculator, LAMMPS runs it. The same is true for
+most properties that use molecular dynamics.
+
+Some controls and methods run only in MDAPY, as the line "Runs on" at the top of their
+pages says. The heat flux of `green_kubo` and `hnemd` needs EAM, a pair potential, MIRAP
+with at most one message layer, NEP, Stillinger–Weber or Tersoff. `green_kubo` also runs
+in LAMMPS with a `LAMMPS` calculator, but `hnemd` does not.
+
+See [Molecular dynamics](../../simulation/running.md),
 [Controls](../../simulation/controls.md), [Deformation](../../simulation/deformation.md),
-[Defect energies](../../properties/defect-energies.md),
-[Melting point](../../properties/melting-point.md) and
-[Free energy](../../properties/free-energy.md).
+[Defect energies](../../properties/defect-energies.md), [Melting
+point](../../properties/melting-point.md) and [Free
+energy](../../properties/free-energy.md).
 
 | I want | Write |
 |---|---|
 | molecular dynamics | `with MolecularDynamics(system, potential, timestep=0.002) as md:` |
 | to start it at a temperature | `md.velocities(600, seed=1)` |
 | to run it | `md.run(10000, ensemble="npt", temperature=300, pressure=0.0, save_every=500)` |
-| what it gives | `md.thermo`, `md.frames`, `md.system` |
-| the stress over time | `np.stack(md.thermo["stress"].to_numpy())`, GPa, xx yy zz yz xz xy |
+| its results | `md.thermo`, `md.frames`, `md.system` |
+| the stress over time | `np.stack(md.thermo["stress"].to_numpy())`, in GPa and in the order xx yy zz yz xz xy |
 | to stretch the box, 2 % per ps along x | `md.run(5000, ensemble="npt", temperature=300, pressure=0.0, barostat="aniso", controls=[Deform(xx=0.02)])` |
 | to hold atoms, or move them at a velocity | `controls=[Hold(bottom), Move(top, (0.2, 0.0, 0.0))]`, each group a boolean mask, the velocity in Å/ps |
 | the energy of a vacancy | `vacancy_formation_energy(crystal, potential).energy` |
 | the energy of a self-interstitial | `interstitial_formation_energy(crystal, potential, dumbbell=(1, 0, 0)).energy` |
-| of a surface | `surface_energy(crystal, potential).energy` |
+| the energy of a surface | `surface_energy(crystal, potential).energy` |
 | the melting point | `melting_point(crystal, potential, 1000.0).temperature` |
 | the Hugoniot of a shock | `shock_hugoniot(crystal, (e0, v0, p0), temperatures, runs)` |
 | free energies | `free_energy(crystal, potential, temperatures)` |
 
 ## Properties
 
-Of a relaxed crystal, `relaxed = minimize(crystal, potential, cell="full").system`, and its
-primitive cell, `cell = primitive_cell(relaxed)`. See
-[Elastic constants](../../properties/elastic-constants.md),
-[Phonons](../../properties/phonons.md),
-[Force constants](../../properties/force-constants.md),
-[Quasi-harmonic approximation](../../properties/quasi-harmonic.md) and
-[Thermal conductivity](../../properties/thermal-conductivity.md).
+Compute these for a relaxed crystal,
+`relaxed = minimize(crystal, potential, cell="full").system`, or for its primitive cell,
+`cell = primitive_cell(relaxed)`.
+
+See [Elastic constants](../../properties/elastic-constants.md),
+[Phonons](../../properties/phonons.md), [Force
+constants](../../properties/force-constants.md), [Quasi-harmonic
+approximation](../../properties/quasi-harmonic.md) and [Thermal
+conductivity](../../properties/thermal-conductivity.md).
 
 | I want | Write |
 |---|---|
 | elastic constants | `result = elastic_constants(relaxed, potential)`, then `result.constants` in GPa |
 | the moduli of a polycrystal | `result.bulk_modulus()`, `result.shear_modulus()`, `result.young_modulus()` |
 | a modulus along a direction | `result.young_modulus([1, 1, 1])`, `result.poisson_ratio([1, 0, 0], [0, 1, 0])` |
-| it along every direction | `plot.elastic_surface(result)` |
+| Young's modulus along every direction | `plot.elastic_surface(result)` |
 | elastic constants at a temperature | `md_elastic_constants(relaxed, potential, 300.0)` |
 | phonons | `result = phonons(cell, potential)`, then `result.frequencies([0.5, 0.5, 0.5])` in THz |
-| their bands and density of states | `plot.band_structure(result.band_structure("fcc"))`, `plot.phonon_dos(result.dos(20))` |
-| their free energy | `result.thermal([100, 300, 600])` |
-| force constants of DFT or any calculator | `displaced_supercells(cell, supercell=4)`, their forces, then `force_constants(cell, frames)` |
-| those of phonopy | `read_force_constants("FORCE_CONSTANTS", cell, 4)`, and `constants.write("FORCE_CONSTANTS")` |
-| the thermal expansion | `quasi_harmonic(cell, potential, temperatures)`, then `result.volume` |
+| the bands and the density of states of the phonons | `plot.band_structure(result.band_structure("fcc"))`, `plot.phonon_dos(result.dos(20))` |
+| the free energy of the phonons | `result.thermal([100, 300, 600])` |
+| force constants of DFT or any calculator | `displaced_supercells(cell, supercell=4)`, compute their forces, then `force_constants(cell, frames)` |
+| force constants in the format of phonopy | `read_force_constants("FORCE_CONSTANTS", cell, 4)`, and `constants.write("FORCE_CONSTANTS")` |
+| the thermal expansion | `quasi_harmonic(cell, potential, temperatures)`, then `result.volume`; for copper of `EAM.zhou`, add `volumes=np.linspace(0.97, 1.06, 7)` |
 | the thermal conductivity | `thermal_conductivity(constants, temperatures, mesh=11)`, then `result.kappa` |
-| its third order force constants | `force_constants(cell, frames, cutoff_third=4.5)` of `displaced_supercells(cell, supercell=4, method="random", count=2)` |
-| it from molecular dynamics | `green_kubo(system, potential, 300.0)`, then `result.kappa` |
+| the third-order force constants for it | `force_constants(cell, frames, cutoff_third=4.5)` of `displaced_supercells(cell, supercell=4, method="random", count=2)` |
+| the thermal conductivity from molecular dynamics | `green_kubo(system, potential, 300.0)`, then `result.kappa` |
 
 ## Compute with DFT
 
-On a GPU, with pseudopotentials in `$MDAPY_PSEUDO_DIR`. See
-[A first calculation](../../dft/first.md),
-[The DFT calculator](../../dft/dft.md) and
+The DFT needs a GPU, and pseudopotentials in the folder that `MDAPY_PSEUDO_DIR` names.
+
+See [A first calculation](../../dft/first.md), [The DFT calculator](../../dft/dft.md) and
 [Electronic structure](../../dft/electronic-structure.md).
 
 | I want | Write |
@@ -184,43 +190,42 @@ On a GPU, with pseudopotentials in `$MDAPY_PSEUDO_DIR`. See
 | a magnet | `DFT(600.0, magmoms={"Fe": 2.5})` |
 | energy, forces and virial | `dft.compute(system, ("energy", "forces", "virial"))`, then `dft.last` |
 | the bands of the electrons | `structure = electronic_structure(cell, dft)`, then `plot.electronic_bands(structure.band_structure("fcc"))` |
-| their density of states | `plot.electronic_dos(structure.dos())`, states per eV of the cell |
-| the density on the grid | `structure.density()`, then `.isosurface(0.4)` for `render(..., mesh=...)` |
+| the density of states of the electrons | `plot.electronic_dos(structure.dos())`, states per eV of the cell |
+| the electron density on a grid | `structure.density()`, then `.isosurface(0.4)` for `render(..., mesh=...)` |
 
 ## Fit data
 
-See [Interpolation](../../analysis/fitting/interpolation.md),
-[Curve fitting](../../analysis/fitting/curve-fitting.md) and
-[Equations of state](../../analysis/fitting/equation-of-state.md).
+See [Interpolation](../../analysis/fitting/interpolation.md), [Curve
+fitting](../../analysis/fitting/curve-fitting.md) and [Equations of
+state](../../analysis/fitting/equation-of-state.md).
 
 | I want | Write |
 |---|---|
 | a smooth curve through points | `curve = Spline(x, y)`, then `curve(new_x)`, and its slope `curve(new_x, 1)` |
 | a smooth surface through a grid | `GridSpline(x, y, z)` |
 | a polynomial | `line = fit_polynomial(x, y, 2)`, then `line.coefficients`, `line(new_x)` |
-| one of two variables | `fit_surface(x, y, z, 2)` |
+| a polynomial of two variables | `fit_surface(x, y, z, 2)` |
 | a peak, a decay, an Arrhenius law | `fit = fit_curve(gaussian, x, y)`, then `fit["center"]`, `fit.errors` |
 | a function of my own | `fit_curve(lambda x, a, b: a * np.exp(-x / b), x, y, guess=[1.0, 10.0])`, then `fit.parameters` |
 | an equation of state | `eos = fit_eos(volumes, energies)`, then `eos.v0`, `eos.b0`, `eos.pressure(11.0)` |
 
 ## Training sets
 
-See [Perturbed structures](../../mlip/perturbation.md),
-[Checking frames](../../mlip/checks.md),
-[Errors of a model](../../mlip/errors.md) and
-[Choosing frames](../../mlip/selection.md).
+See [Perturbed structures](../../mlip/perturbation.md), [Checking
+frames](../../mlip/checks.md), [Errors of a model](../../mlip/errors.md) and [Choosing
+frames](../../mlip/selection.md).
 
 | I want | Write |
 |---|---|
 | shaken and strained copies | `frames = perturb(crystal, 50, seed=1)` |
 | to check frames | `check_frames(frames)` |
 | the errors of a model | `p = predict(frames, MIRAP("mirap.txt"))`, then `p.rmse()`, `p.worst(10)` |
-| its parity plot | `plot.parity(p.forces[:, 0], p.forces[:, 1], unit="eV/Å")` |
+| the parity plot of a model | `plot.parity(p.forces[:, 0], p.forces[:, 1], unit="eV/Å")` |
 | the frames most unlike each other | `farthest_point_sampling(structure_descriptors(frames, mirap), 100)` |
 
 ## Where each thing is imported from
 
-| Module | Holds |
+| Module | Contains |
 |---|---|
 | `mdapy` | `System`, `Box`, `Topology`, `NeighborList`, `set_num_threads` |
 | `mdapy.io` | `read`, `write`, `read_trajectory` |

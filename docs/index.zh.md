@@ -18,7 +18,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，搭建结构、模拟�
 
     **[结构](structures/index.md)**
 
-    搭建晶体、合金、缺陷和多晶，读写八种格式的文件，也可以和 ASE、OVITO、pymatgen、freud 互相转换结构。
+    搭建晶体、合金、缺陷和多晶，读取八种格式的文件并写出其中五种，也可以和 ASE、OVITO、pymatgen、freud 互相转换结构。
 
 -   [![硅的价电子密度，集中在相邻原子之间的键上](dft/images/electronic-density.png)](dft/index.md)
 
@@ -187,7 +187,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 - **MLIP 从头做到尾。** 准备训练集、训练模型、检查模型、用它做模拟，都在 MDAPY 里完成。
 - **功能多。** [分析](analysis/index.md)有 50 多种，几乎所有[性质](properties/index.md)都可以用任意计算器来计算。
 - **依赖少。** 只需要 [NumPy](https://numpy.org)、[polars](https://pola.rs)、[matplotlib](https://matplotlib.org)、[spglib](https://spglib.readthedocs.io) 和 [seekpath](https://seekpath.readthedocs.io)。[ASE](https://wiki.fysik.dtu.dk/ase/) 等包可装可不装，MDAPY 里也不附带第三方代码。
-- **经过仔细测试。** 测试覆盖 99 % 以上的代码，在 Linux、macOS 和 Windows 上把每项功能与解析结果和成熟软件对比，并检查改变线程数不会影响结果。
+- **经过仔细测试。** 不需要 GPU 的代码，99 % 以上有测试覆盖。测试在 Linux、macOS 和 Windows 上把每项功能与解析结果和成熟软件对比，并检查改变线程数不会影响结果。
 - **速度快。** 计算量大的部分用 C++ 编写，通过 MDAPY 自己的[并行引擎](structures/parallelism.md)用上 CPU 的所有核。实际能有多快，见[性能测试](performance/index.md)。
 - **容易与其他软件配合。** 结构可以和 [ASE](structures/interop/ase.md)、[OVITO](structures/interop/ovito.md)、[pymatgen](structures/interop/pymatgen.md)、[freud](structures/interop/freud.md) 互相转换。MDAPY 能读写 LAMMPS、VASP 和 GPUMD 的文件，也能用任意 [ASE 计算器](simulation/potentials/ase-calculators.md)或 [LAMMPS](simulation/potentials/lammps.md) 相互作用来计算力。
 - **用法统一。** 看名称就知道代码做什么，每个概念只有一个名称，见[术语表](reference/glossary.md)。`System` 不会被原地修改，几乎所有分析都写成 `compute(system)`，各处使用[同一套单位](reference/units.md)。
@@ -221,4 +221,4 @@ pip install "mdapy[rocm6]"
 
 其他功能需要引用哪些论文，见该功能自己的页面。[引用 MDAPY 的论文](about/citations.md)列出了目前用到它的工作，每个版本的新内容见[发布说明](about/release-notes.md)。
 
-<!-- translated from cd652a96310c -->
+<!-- translated from 42c315509163 -->

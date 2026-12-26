@@ -1,15 +1,15 @@
 # 6. A property of a material
 
-Lesson 5 computed the energy of a vacancy by hand, from two energies. Most properties of
-a material take many more computations, strained boxes or displaced atoms, each relaxed;
-MDAPY does them in one call, a function of a crystal and a calculator. This lesson gets
-the elastic constants and the phonons of copper with the potential of lesson 5, in
-seconds on a laptop.
+In lesson 5 you computed the energy of a vacancy by hand, from two energies. Most
+properties need many more computations, for example with strained boxes or displaced
+atoms. MDAPY does all of them in one function, which takes a crystal and a calculator. In
+this lesson you compute the elastic constants and the phonons of copper with the potential
+of lesson 5. It takes seconds on a laptop.
 
 ## Relax the crystal
 
-A property belongs to the crystal at rest, with no force on its atoms and no stress on
-its box. `minimize` with `cell="full"` relaxes both:
+Start from a relaxed crystal, with no force on its atoms and no stress on its box.
+`minimize` with `cell="full"` relaxes both:
 
 ```python
 from mdapy.build import build_crystal
@@ -28,9 +28,9 @@ lattice parameter 3.6150 Å
 
 ## Elastic constants
 
-`elastic_constants` strains the box a little in each way that differs, relaxes the
-atoms in it and reads the stress. The constants are a 6 × 6 matrix in the order xx,
-yy, zz, yz, xz, xy; a cubic crystal has three of its own:
+`elastic_constants` strains the box a little in each independent way, relaxes the atoms
+and computes the stress. The result is a 6 × 6 matrix in the order xx, yy, zz, yz, xz, xy.
+A cubic crystal has only three independent constants:
 
 ```python
 from mdapy.properties.elastic import elastic_constants
@@ -46,15 +46,16 @@ C11 168.6, C12 121.6, C44 75.4 GPa
 bulk modulus 137.3 GPa
 ```
 
-Copper measures 168, 121 and 75 GPa at room temperature, the values the potential was
-fitted to. The same result gives the moduli along any direction:
-[Elastic constants](../../properties/elastic-constants.md).
+At room temperature the measured values of copper are 168, 121 and 75 GPa. The potential
+was fitted to them. The same result also contains the moduli along any direction, as
+[Elastic constants](../../properties/elastic-constants.md) shows.
 
 ## Phonons
 
-`phonons` displaces each atom of a supercell a little and reads the forces: the force
-constants, from which come the vibrations at any wave vector. The primitive cell of one
-atom is the cheapest to give it:
+Phonons are the vibrations of the crystal. `phonons` displaces the atoms of one cell in a
+supercell a little and computes the forces. From these force constants follow the
+vibrations at any wave vector. The computation is fastest with the primitive cell, which
+has one atom here:
 
 ```python
 from mdapy.properties.phonons import phonons, primitive_cell
@@ -80,17 +81,20 @@ highest frequency 8.39 THz
 
 ![The phonons of copper](images/copper-phonons.png)
 
-*Three branches at each wave vector, two transverse and one longitudinal, which meet
-at Γ, where the crystal moves as a whole. Neutron scattering finds the transverse
-branches at X at 5.1 THz and the top of the longitudinal one at about 7.3 THz: the
-potential, fitted to energies and elastic constants, gets the first and puts the
-longitudinal branch some 15 % high.*
+*Left: the frequencies of the phonons along lines between special wave vectors. Right:
+their density of states. There are three branches, two transverse and one longitudinal,
+and they meet at Γ, where the crystal moves as a whole.*
+
+Neutron scattering finds the transverse branches at X at 5.1 THz and the top of the
+longitudinal branch at about 7.3 THz. The potential was fitted to energies and elastic
+constants, not to phonons. It gives the first value correctly, but its longitudinal branch
+is some 15 % too high.
 
 ## Heat in the vibrations
 
-The phonons give the heat capacity of the crystal, quantum mechanically: each mode
-holds its full k<sub>B</sub> T only when its quantum of energy, hν, is well below
-k<sub>B</sub> T:
+From the phonons, `thermal` computes the heat capacity of the crystal at each temperature.
+In classical physics it is always 3 k<sub>B</sub> per atom. In quantum mechanics a
+vibration of frequency ν contributes fully only when hν is well below k<sub>B</sub> T:
 
 ```python
 import numpy as np
@@ -104,23 +108,23 @@ print(np.round(thermal.heat_capacity / classical, 3))
 [0.241 0.612 0.939 0.984]
 ```
 
-The heat capacity over its classical value 3 k<sub>B</sub> per atom, at 50, 100, 300 and
-600 K: at room temperature copper is nearly classical; at 50 K most of its modes are
-frozen.
+These are the heat capacities at 50, 100, 300 and 600 K, divided by the classical value.
+At room temperature copper is nearly classical. At 50 K most of its vibrations are frozen.
 
 ## Any calculator
 
-The calls take any calculator: a [NEP](../../simulation/potentials/nep.md) model, the
-[DFT](../../dft/index.md) or LAMMPS, in place of `potential`. [Properties](../../properties/index.md)
-lists them all, from defect energies to melting points, and those that run molecular
-dynamics at a temperature.
+These functions work with any calculator in place of `potential`, for example a
+[MIRAP](../../simulation/potentials/mirap.md) or [NEP](../../simulation/potentials/nep.md)
+model, the [DFT](../../dft/index.md) or LAMMPS. [Properties](../../properties/index.md)
+lists all of them, from defect energies to melting points, and says which ones run
+molecular dynamics.
 
 ## Try it
 
-1. Compute the elastic constants with `relax=False`, the atoms kept where the strain
-   puts them. Why does copper not change?
-2. Compute the phonons of aluminium with `EAM.zhou(["Al"])` and a lattice parameter of
-   4.05 Å. Is it softer than copper?
+1. Compute the elastic constants with `relax=False`. The atoms then stay where the strain
+   puts them. Why do the constants of copper not change?
+2. Compute the elastic constants and the phonons of aluminum with `EAM.zhou(["Al"])` and
+   a lattice constant of 4.05 Å. Is it softer than copper?
 
 ??? note "An answer"
 
@@ -129,12 +133,12 @@ dynamics at a temperature.
     print(np.abs(clamped.constants - elastic.constants).max())  # 0: every atom of
     # fcc copper is a center of symmetry, so a strain moves no atom off its place
 
-    aluminium = EAM.zhou(["Al"])
+    aluminum = EAM.zhou(["Al"])
     al = build_crystal("fcc", 4.05, elements="Al")
-    al = minimize(al, aluminium, cell="full", max_stress=1e-4).system
-    c = elastic_constants(al, aluminium).constants
+    al = minimize(al, aluminum, cell="full", max_stress=1e-4).system
+    c = elastic_constants(al, aluminum).constants
     print(f"C11 {c[0, 0]:.1f}, C12 {c[0, 1]:.1f}, C44 {c[3, 3]:.1f} GPa")
-    top = phonons(primitive_cell(al), aluminium).band_structure("fcc").frequencies.max()
+    top = phonons(primitive_cell(al), aluminum).band_structure("fcc").frequencies.max()
     print(f"highest frequency {top:.2f} THz")
     ```
 
@@ -143,10 +147,11 @@ dynamics at a temperature.
     highest frequency 9.09 THz
     ```
 
-    Aluminium is softer, as its constants say, yet it vibrates faster than copper's
-    8.39 THz: a frequency grows as the square root of a stiffness over a mass, and an
-    atom of aluminium weighs 27 u against 63.5 u.
+    Aluminum is softer, as its elastic constants show, but its highest frequency is
+    above the 8.39 THz of copper. A frequency grows with the square root of the stiffness
+    over the mass, and an aluminum atom has a mass of only 27 u, against 63.5 u for
+    copper.
 
-Next: [a nanoparticle melts](trajectories.md). See also
-[Elastic constants](../../properties/elastic-constants.md),
-[Phonons](../../properties/phonons.md) and [Properties](../../properties/index.md).
+Next: [a nanoparticle melts](trajectories.md). See also [Elastic
+constants](../../properties/elastic-constants.md), [Phonons](../../properties/phonons.md)
+and [Properties](../../properties/index.md).

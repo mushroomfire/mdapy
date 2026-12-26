@@ -1,11 +1,15 @@
 # Surfaces and slip systems
 
-A surface or a slip plane is the xy plane of a crystal built with
-[`orientation`](crystals.md#parameters): z along the normal of the plane
-and, for slip, x along the slip direction. A slab of the crystal then has
-two such surfaces, and `stacking_fault_energy` slips the upper half along x.
-The tables below give the orientations of the common surfaces and slip
-systems, each a right-handed triple ($\mathbf z = \mathbf x \times \mathbf y$).
+To study a surface or a slip plane, build a crystal whose z axis is normal to that plane.
+[`orientation`](crystals.md#parameters) of `build_crystal` sets the crystal directions
+along x, y and z. For slip, x is along the slip direction. The tables on this page give
+the orientations for the common surfaces and slip systems. Each is a right-handed triple.
+Except for the pyramidal systems, the three directions are orthogonal
+($\mathbf z = \mathbf x \times \mathbf y$).
+
+The example computes the energy of a surface of copper with `surface_energy`, and the
+energy of slip along x with `stacking_fault_energy`, which moves the upper half of the
+crystal over the lower half:
 
 ```python
 from mdapy.build import build_crystal
@@ -26,12 +30,13 @@ curve = stacking_fault_energy(crystal, copper, [period, 0, 0], points=25)
 curve.energy[8]  # J/m², the intrinsic stacking fault at a third: 1/6 [11-2]
 ```
 
-The box along x is the shortest period of the crystal in that direction, so
-the slip vector of a whole period, from one perfect stacking to the next, is
-the length of the box of one cell, `cell.box.matrix[0, 0]`. Repeat the cell
-across the plane until the surfaces or the faults no longer feel each other,
-about 20 Å; along the plane one period is enough for a flat fault and
-surface.
+**Slip vector.** Along x, `build_crystal` makes the box as long as the shortest period of
+the crystal in that direction. The length of the box of one cell, `cell.box.matrix[0, 0]`,
+is therefore the slip vector that leads from one perfect stacking to the next.
+
+**Size.** Repeat the cell along z until the surfaces or the faults no longer influence
+each other, which takes about 20 Å. In the plane, one period is enough for a flat surface
+or a flat fault.
 
 ## Common surfaces
 
@@ -46,9 +51,10 @@ surface.
 | hcp | basal (0001) | [10-10] | [-12-10] | [0001] |
 | hcp | prismatic (10-10) | [-12-10] | [0001] | [10-10] |
 
-The hexagonal directions are four Miller–Bravais indices. The surface
-energies of copper and iron with the EAM potentials of Zhou et al., and
-each surface seen from above:
+The directions of hexagonal crystals have four Miller–Bravais indices.
+
+The next example computes the surface energies of copper and iron with the EAM potentials
+of Zhou et al. and draws the surfaces of copper from above:
 
 ```python
 import numpy as np
@@ -86,9 +92,9 @@ write_png("images/surfaces.png", np.hstack(pictures))
 
 ![The (100), (110) and (111) surfaces of copper](images/surfaces.png)
 
-*The (100), (110) and (111) surfaces of fcc copper seen from above, each atom
-colored by its height, the top layer yellow: a square, a rectangular and a
-triangular lattice. The closest packed (111) surface has the lowest energy.*
+*The (100), (110) and (111) surfaces of fcc copper seen from above. The atoms are colored
+by height, and the top layer is yellow. It forms a square, a rectangular and a triangular
+lattice. The (111) surface is the most closely packed and has the lowest energy.*
 
 ## Common slip systems
 
@@ -99,7 +105,7 @@ With $a$ and $c$ the lattice constants of the crystal:
 | fcc | {111}<110>, full dislocations | [1-10] | [11-2] | [111] | $a/\sqrt2$ |
 | fcc | {111}<112>, Shockley partials | [11-2] | [-110] | [111] | $a\sqrt6/2$, the partial $a/\sqrt6$ at a third |
 | bcc | {110}<111> | [111] | [11-2] | [-110] | $a\sqrt3/2$ |
-| bcc | {112}<111> | [111] | [1-10] | [11-2] | $a\sqrt3/2$; the two senses differ, one is the twinning sense |
+| bcc | {112}<111> | [111] | [1-10] | [11-2] | $a\sqrt3/2$; slip in the two opposite directions is not equivalent, and one of them is the twinning direction |
 | hcp | basal (0001)<10-10>, partials | [10-10] | [-12-10] | [0001] | $\sqrt3 a$, the partial at a third |
 | hcp | basal (0001)<11-20>, $\langle a\rangle$ | [2-1-10] | [01-10] | [0001] | $a$ |
 | hcp | prismatic {10-10}<11-20>, $\langle a\rangle$ | [-12-10] | [0001] | [10-10] | $a$ |
@@ -109,17 +115,18 @@ With $a$ and $c$ the lattice constants of the crystal:
 | diamond | {111}<110>, shuffle or glide set | [1-10] | [11-2] | [111] | $a/\sqrt2$ |
 | diamond | {111}<112>, glide set | [11-2] | [-110] | [111] | $a\sqrt6/2$ |
 
-The pyramidal planes are not normal to a short lattice vector: their
-third direction, [0001], leans out of the plane, and the box is not
-orthogonal, as a hexagonal crystal allows (see [Crystals](crystals.md#parameters)).
-The fault is still normal to z, as `stacking_fault_energy` needs. The
-prismatic and pyramidal I planes come in pairs, close together and far apart, as in
-diamond below; at the middle of the boxes here the fault falls between two
-planes far apart, where slip is easiest.
+In the pyramidal systems, the box is not orthogonal. The third direction, [0001], is not
+normal to the pyramidal plane, because no short lattice vector is. Hexagonal crystals
+allow such a box (see [Crystals](crystals.md#parameters)). The plane of the fault is still
+normal to z, as `stacking_fault_energy` needs.
 
-The generalized stacking fault energy of each, with the EAM potentials of
-Zhou et al. (magnesium: $a$ = 3.20 Å, $c$ = 5.20 Å, the minimum of its
-energy):
+The spacing of the prismatic and pyramidal I planes alternates between narrow and wide, as
+in diamond below. With the boxes used here, the fault lies in the middle of the box in a
+wide gap, where slip is easiest.
+
+The next example computes the generalized stacking fault energy of these slip systems with
+the EAM potentials of Zhou et al. For magnesium it uses $a$ = 3.20 Å and $c$ = 5.20 Å, the
+minimum of the energy with this potential:
 
 ```python
 from mdapy.visualization import plot
@@ -172,28 +179,30 @@ with plot.style():
 
 ![Generalized stacking fault energies](images/slip-systems.png)
 
-*Top left: in copper the partial path has the intrinsic stacking fault, a local
-minimum at a third, and a lower barrier than the whole <110> vector, which
-is why the dislocations of fcc metals split. Top right: in iron the {112}
-curve is not symmetric about one half: slipping one way, the twinning
-sense, costs less than the other. Bottom left: in magnesium the basal plane
-has its fault at a third of <10-10>, the way of the partials, behind a
-barrier of 60 mJ/m², a third of that of the straight way along
-$\langle a\rangle$; the prismatic plane slips over a single barrier.
-Bottom right: the pyramidal planes, of which only $\langle c+a\rangle$
-strains the crystal along c: $\langle a\rangle$ on pyramidal I over a
-single barrier of 230 mJ/m², $\langle c+a\rangle$ on pyramidal I and II
-over a plateau at about 200 mJ/m² and then higher barriers.*
+*Generalized stacking fault energies along the slip vectors. Top left, copper: the path of
+the partials has a local minimum at a third, the intrinsic stacking fault, and a lower
+barrier than the whole <110> vector. This is why dislocations in fcc metals split. Top
+right, iron: the {112} curve is not symmetric about one half, because slip in the twinning
+direction costs less than slip in the opposite direction. Bottom left, magnesium: on the
+basal plane, the path along <10-10> reaches the stacking fault at a third over a barrier
+of 60 mJ/m², a third of the barrier of the straight path along $\langle a\rangle$. The
+prismatic plane has a single barrier. Bottom right, magnesium: of the slip vectors on the
+pyramidal planes, only $\langle c+a\rangle$ strains the crystal along c. Slip along
+$\langle a\rangle$ on pyramidal I has a single barrier of 230 mJ/m². Slip along
+$\langle c+a\rangle$ on pyramidal I and II first reaches a plateau at about 200 mJ/m² and
+then higher barriers.*
 
 ## Shuffle and glide planes of diamond
 
-The (111) planes of diamond and silicon come in pairs: the gap within a
-pair is a third of the gap between pairs. A fault between two pairs, the
-shuffle set, cuts one bond per atom; one within a pair, the glide set,
-cuts three. `height` puts the fault at a fractional height of the box: the
-middle of a wide or of a narrow gap between the planes of atoms. Silicon
-with the Stillinger–Weber potential, the file of its parameters as in the
-potentials of LAMMPS:
+The spacing of the (111) planes of diamond and silicon alternates: the narrow gaps are a
+third of the wide ones. A fault can therefore lie in two places:
+
+- **Shuffle set.** The fault lies in a wide gap and cuts one bond per atom.
+- **Glide set.** The fault lies in a narrow gap and cuts three bonds per atom.
+
+To choose between them, set `height` of `stacking_fault_energy`, the fractional height of
+the fault in the box, to the middle of a wide or a narrow gap. The example uses silicon
+with the Stillinger–Weber potential and writes its parameter file in the format of LAMMPS:
 
 ```python
 from pathlib import Path
@@ -239,16 +248,18 @@ with plot.style():
 
 ![Shuffle and glide planes of silicon](images/shuffle-glide.png)
 
-*The shuffle set slips along <110> over about 0.9 J/m², the glide set over
-nearly 7 J/m²; along <112> the glide set has its intrinsic stacking fault
-at a third, at no energy with this potential, which has no interaction
-beyond the nearest neighbors. Partial dislocations of silicon move on the
-glide set, whole ones on the shuffle set.*
+*Generalized stacking fault energies of silicon on the shuffle and glide sets. Slip along
+<110> has a barrier of about 0.9 J/m² on the shuffle set and of nearly 7 J/m² on the glide
+set. Along <112>, the glide set has its intrinsic stacking fault at a third. This fault
+costs no energy with this potential, which has no interaction beyond the nearest
+neighbors. In silicon, partial dislocations move on the glide set and perfect dislocations
+on the shuffle set.*
 
 ## See also
 
-- [Crystals](crystals.md) for `orientation`, [Point defects, stacking
-  faults and surfaces](defects.md) for `slip` and `add_vacuum`, and
-  [Defect energies](../../properties/defect-energies.md) for
-  `surface_energy` and `stacking_fault_energy`.
-- [Dislocations](dislocations.md) built on these slip systems.
+- [Crystals](crystals.md) describes `orientation`.
+- [Point defects, stacking faults and surfaces](defects.md) describes `slip` and
+  `add_vacuum`.
+- [Defect energies](../../properties/defect-energies.md) describes `surface_energy` and
+  `stacking_fault_energy`.
+- [Dislocations](dislocations.md) builds dislocations on these slip systems.

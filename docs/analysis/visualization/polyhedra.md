@@ -1,10 +1,12 @@
 # Coordination polyhedra
 
-`CoordinationPolyhedra` builds the convex hull of the neighbors of some
-atoms, as OVITO's coordination polyhedra do: the octahedra of oxygen about
-the titanium of a perovskite, the tetrahedra of a silicate. The polyhedra
-come as one triangle mesh for [`render`](rendering.md), with the volume of
-each.
+Many crystals are easiest to understand as a packing of polyhedra, such as the oxygen
+octahedra around the titanium of a perovskite or the tetrahedra of a silicate. The
+coordination polyhedron of an atom is the convex hull of its neighbors.
+`CoordinationPolyhedra` builds these polyhedra as one triangle mesh, which
+[`render`](rendering.md) draws, and computes the volume of each.
+
+The example builds and draws the TiO₆ octahedra of SrTiO₃:
 
 ```python
 import numpy as np
@@ -38,11 +40,13 @@ render(
 
 ![Octahedra of a perovskite](images/polyhedra.png)
 
-*SrTiO₃ repeated 3 × 3 × 3 times: the TiO₆ octahedra (blue), the oxygen
-(red) at their corners and the strontium (green) between them. The
-octahedra about the atoms on the faces of the box reach out of it, whole.
-`mesh_color` also takes one color per triangle, such as that of the atom
-of each, `colors[octahedra.atoms[octahedra.owners]]`.*
+*SrTiO₃ repeated 3 × 3 × 3 times. The TiO₆ octahedra are blue, with oxygen (red) at their
+corners and strontium (green) between them. Octahedra around atoms on the faces of the box
+are complete and extend out of the box.*
+
+To color each polyhedron on its own, give `mesh_color` one color per triangle. For
+example, `colors[octahedra.atoms[octahedra.owners]]` is the color of the atom in the
+middle of each.
 
 ## Parameters
 
@@ -50,32 +54,33 @@ of each, `colors[octahedra.atoms[octahedra.owners]]`.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cutoff` | float64 | | Å | the neighbors closer than this |
-| `num_neighbors` | int32 | | | the nearest neighbors, this many |
-| `bonds` | bool | `False` | | the atoms bonded to each, by the bonds of the [topology](../../structures/topology.md), as OVITO does |
+| `cutoff` | float64 | | Å | use the neighbors closer than this distance |
+| `num_neighbors` | int32 | | | use this number of nearest neighbors |
+| `bonds` | bool | `False` | | use the atoms bonded to each atom, from the bonds of the [topology](../../structures/topology.md), as OVITO does |
 
-Give exactly one of them. `compute(system, *, atoms=None)` builds the
-polyhedra about the atoms of a boolean mask or of indices, all by default.
-Neighbors are found through the periodic boundaries with the
-[neighbor lists](../../structures/neighbor.md) of MDAPY; each polyhedron
-is built about its atom, whole, even where it reaches out of the box.
-Neighbors in one plane make one face, cut into triangles.
+Give exactly one of them.
+
+`compute(system, *, atoms=None)` builds the polyhedra around the atoms that you select
+with a boolean mask or indices, or around all atoms by default. It finds neighbors across
+the periodic boundaries with the [neighbor lists](../../structures/neighbor.md) of MDAPY.
+Each polyhedron is complete, even if it extends out of the box. Neighbors in one plane
+form one face, which is cut into triangles.
 
 ## Results
 
-A `CoordinationPolyhedraResult`:
+`compute` returns a `CoordinationPolyhedraResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `mesh` | `TriangleMesh` | the triangles of every polyhedron, counterclockwise seen from outside; their vertices are the neighbors next to the atom |
-| `atoms` | (M,) int64 | the atom in the middle of each polyhedron |
-| `owners` | (F,) int64 | the polyhedron of each triangle, an index of `atoms` |
-| `volumes` | (M,) float64 | the volume of each polyhedron in Å³; 0 for fewer than four neighbors or neighbors in a plane |
+| `mesh` | `TriangleMesh` | the triangles of all polyhedra, counterclockwise when seen from outside; the vertices are the periodic images of the neighbors next to the atom |
+| `atoms` | (M,) int64 | the index of the atom in the middle of each polyhedron |
+| `owners` | (F,) int64 | the polyhedron to which each triangle belongs, an index into `atoms` |
+| `volumes` | (M,) float64 | the volume of each polyhedron in Å³; 0 when an atom has fewer than four neighbors, or when they are all in one plane |
 
 ## Errors
 
-`CoordinationPolyhedra` raises `InvalidParameter` unless exactly one of
-`cutoff`, `num_neighbors` and `bonds` is given; `compute` raises
-`InvalidParameter` for atoms that are not a mask or indices of the system
-and as [`NeighborList.build`](../../structures/neighbor.md#building) does,
-and `MissingProperty` with `bonds` for a system without bonds.
+The constructor raises `InvalidParameter` unless you give exactly one of `cutoff`,
+`num_neighbors` and `bonds`. `compute` raises it when `atoms` is not a mask or indices of
+the system, and in the same cases as
+[`NeighborList.build`](../../structures/neighbor.md#building). It raises `MissingProperty`
+when `bonds` is used and the system has no bonds.

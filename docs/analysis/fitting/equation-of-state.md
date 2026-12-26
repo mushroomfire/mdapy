@@ -1,10 +1,11 @@
 # Equations of state
 
-`mdapy.fitting.fit_eos(volumes, energies, *, form="birch_murnaghan")` fits
-an equation of state to energies at volumes: the energy at the minimum, the
-volume there, the bulk modulus and its derivative with respect to the
-pressure, with their standard errors, and the energy and the pressure at any
-volume.
+An equation of state describes how the energy of a crystal depends on its volume. A fit to
+a few computed energies yields the equilibrium volume, the bulk modulus and its derivative
+with respect to the pressure. `mdapy.fitting.fit_eos` does this fit and computes the
+standard errors. The result also returns the energy and the pressure at any volume.
+
+The example fits the energies of copper at eleven lattice constants:
 
 ```python
 import numpy as np
@@ -45,50 +46,59 @@ with plot.style():
 
 ![The energy and the pressure of copper against its volume](images/equation-of-state.png)
 
+*The energies of copper from an EAM potential with the fitted Birch–Murnaghan curve (top),
+and the pressure from the same fit (bottom).*
+
 ## Parameters
+
+`fit_eos(volumes, energies, *, form="birch_murnaghan")`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `volumes` | (n,) float64 | | Å³ | five or more volumes, of a cell or per atom |
-| `energies` | (n,) float64 | | eV | the energies at the volumes, of the same cell or per atom |
+| `energies` | (n,) float64 | | eV | the energies at these volumes, for the same cell or per atom |
 | `form` | str | `"birch_murnaghan"` | | one of `FORMS`: `"birch_murnaghan"` (third order), `"vinet"` or `"murnaghan"` |
 
 ## Results
 
-An `EquationOfState`:
+`fit_eos` returns an `EquationOfState`:
 
 | Attribute or method | Type | Unit | Meaning |
 |---|---|---|---|
-| `form` | str | | the form fitted |
+| `form` | str | | the form that was fitted |
 | `e0` | float64 | eV | the energy at the minimum |
 | `v0` | float64 | Å³ | the volume at the minimum |
-| `b0` | float64 | GPa | the bulk modulus there |
-| `b0_prime` | float64 | | its derivative with respect to the pressure |
+| `b0` | float64 | GPa | the bulk modulus at the minimum |
+| `b0_prime` | float64 | | the derivative of the bulk modulus with respect to the pressure |
 | `covariance` | (4, 4) float64 | | the covariance of `e0`, `v0`, `b0` and `b0_prime`, in their units |
 | `errors` | (4,) float64 | | the standard errors of `e0`, `v0`, `b0` and `b0_prime` |
-| `residuals` | (n,) float64 | eV | the energies less the fit |
+| `residuals` | (n,) float64 | eV | the energies minus the fit |
 | `r_squared` | float64 | | the coefficient of determination |
-| `energy(volume)` | float64 | eV | the energy at volumes |
-| `pressure(volume)` | float64 | GPa | −dE/dV at volumes |
+| `energy(volume)` | float64 | eV | the energy at the given volumes |
+| `pressure(volume)` | float64 | GPa | the pressure −dE/dV at the given volumes |
 
-`EquationOfState(form, parameters, covariance, residuals, r_squared)` makes one
-of given parameters, `e0`, `v0`, `b0` and `b0_prime` in the units above, such as
-those of a publication, for its energy and pressure at any volume.
+You can also create an equation of state from known parameters, for example from a
+publication, with `EquationOfState(form, parameters, covariance, residuals, r_squared)`.
+`parameters` contains `e0`, `v0`, `b0` and `b0_prime` in the units above.
 
 ## Errors
 
+`fit_eos` raises
 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)
-for an unknown form, fewer than five volumes, volumes that are not positive,
-values that are not finite, and energies without a minimum within the
-volumes.
+
+- when the form is unknown;
+- when there are fewer than five volumes, or the numbers of volumes and energies differ;
+- when a volume is not positive;
+- when a value is not finite;
+- when the energies have no minimum within the range of the volumes.
 
 ## Definition
 
-The energy $E$ at a volume $V$, in each of the three forms, has four
-parameters: $E_0$ and $V_0$, the energy and volume at the minimum (`e0` and
-`v0`); $B_0$, the bulk modulus there (`b0`); and $B_0'$, the derivative of the
-bulk modulus with respect to the pressure (`b0_prime`). With
-$\eta = (V_0/V)^{2/3}$ and $x = (V/V_0)^{1/3}$:
+Each of the three forms describes the energy $E$ at a volume $V$ with four parameters.
+$E_0$ and $V_0$ are the energy and the volume at the minimum (`e0` and `v0`), $B_0$ is the
+bulk modulus there (`b0`), and $B_0'$ is the derivative of the bulk modulus with respect
+to the pressure (`b0_prime`). With $\eta = (V_0/V)^{2/3}$ and $x = (V/V_0)^{1/3}$, the
+forms are
 
 $$
 E_\text{BM} = E_0 + \frac{9 V_0 B_0}{16}\left[(\eta - 1)^3 B_0' + (\eta - 1)^2 (6 - 4\eta)\right],
@@ -102,9 +112,8 @@ $$
 E_\text{Murnaghan} = E_0 + \frac{B_0 V}{B_0'}\left[\frac{(V_0/V)^{B_0'}}{B_0' - 1} + 1\right] - \frac{V_0 B_0}{B_0' - 1}.
 $$
 
-The third-order Birch–Murnaghan energy is a cubic in $V^{-2/3}$, whose least
-squares are linear; it also gives the first guess of the other forms, which
-`fit_curve` then fits.
+The third-order Birch–Murnaghan energy is a cubic polynomial in $V^{-2/3}$, so its fit is
+a linear problem. For the other forms, `fit_curve` starts from the parameters of this fit.
 
 !!! quote "Please cite"
     [Birch (1947)](../../reference/references.md#birch1947) for the
@@ -114,6 +123,6 @@ squares are linear; it also gives the first guess of the other forms, which
 
 ## See also
 
-- [Curve fitting](curve-fitting.md).
-- [The quasi-harmonic approximation](../../properties/quasi-harmonic.md), which
-  fits the free energy at each temperature in the same way.
+- [Curve fitting](curve-fitting.md) describes the method of the fit.
+- [The quasi-harmonic approximation](../../properties/quasi-harmonic.md) fits the free
+  energy at each temperature in the same way.

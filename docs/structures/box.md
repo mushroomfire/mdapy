@@ -1,8 +1,8 @@
 # Simulation box
 
-`Box` describes the simulation box: three lattice vectors, the position of
-one corner, and whether each direction is periodic. A box never changes;
-operations that would change it return a new one.
+A `Box` consists of three lattice vectors, the position of one corner, and whether each
+direction is periodic. A box never changes. Operations that would change it return a new
+one.
 
 ```python
 import numpy as np
@@ -22,73 +22,75 @@ box.minimum_image([[9.0, 0.0, 0.0]])  # [[-1, 0, 0]]
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `matrix` | float64, (3,) float64 or (3, 3) float64 | | Å | A number gives a cube; three numbers an orthogonal box; a (3, 3) array a general box whose **rows** are the lattice vectors **a**, **b**, **c**. |
-| `origin` | (3,) float64 | (0, 0, 0) | Å | Position of the corner from which the lattice vectors start. |
-| `pbc` | bool or (3,) bool | `True` | | Periodicity along **a**, **b** and **c**. |
+| `matrix` | float64, (3,) float64 or (3, 3) float64 | | Å | The size and shape of the box. One number makes a cube, and three numbers make an orthogonal box. A (3, 3) array makes a general box; its **rows** are the lattice vectors **a**, **b**, **c**. |
+| `origin` | (3,) float64 | (0, 0, 0) | Å | The corner from which the lattice vectors start. |
+| `pbc` | bool or (3,) bool | `True` | | Whether the box is periodic along **a**, **b** and **c**. |
 
-Other constructors:
+You can also create a box in one of these ways:
 
 | Constructor | Meaning |
 |---|---|
-| `Box.from_lengths_angles(a, b, c, alpha=90, beta=90, gamma=90, origin, pbc)` | Edge lengths in Å and angles in degrees (alpha between **b** and **c**, beta between **a** and **c**, gamma between **a** and **b**). **a** lies along x and **b** in the xy plane. |
-| `Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)` | LAMMPS bounds `(xlo, ylo, zlo)`, `(xhi, yhi, zhi)` and tilt factors `(xy, xz, yz)`. |
-| `Box.enclosing(positions, padding=1.0)` | Non-periodic orthogonal box around a set of positions, for molecules and clusters. |
+| `Box.from_lengths_angles(a, b, c, alpha=90, beta=90, gamma=90, origin, pbc)` | From the edge lengths in Å and the angles in degrees (alpha between **b** and **c**, beta between **a** and **c**, gamma between **a** and **b**). **a** lies along x and **b** in the xy plane. |
+| `Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)` | From the LAMMPS bounds `(xlo, ylo, zlo)`, `(xhi, yhi, zhi)` and the tilt factors `(xy, xz, yz)`. |
+| `Box.enclosing(positions, padding=1.0)` | A non-periodic orthogonal box around a set of positions, for molecules and clusters. |
 
-Lattice vectors that are not finite or are linearly dependent raise
-[`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter).
+`Box` raises
+[`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter) when the
+lattice vectors are not finite, have the wrong shape or are linearly dependent, and when
+`origin` or `pbc` is invalid.
 
 ## Properties
 
 | Name | Type | Unit | Meaning |
 |---|---|---|---|
-| `matrix` | (3, 3) float64 | Å | Lattice vectors, one per row. |
-| `origin` | (3,) float64 | Å | Corner of the box. |
-| `pbc` | (3,) bool | | Periodicity. |
-| `inverse` | (3, 3) float64 | 1/Å | Inverse of `matrix`. |
-| `volume` | float64 | Å³ | Volume. |
-| `lengths` | (3,) float64 | Å | Lengths of **a**, **b**, **c**. |
-| `angles` | (3,) float64 | degree | alpha, beta, gamma. |
-| `thickness` | (3,) float64 | Å | Distance between each pair of opposite faces. |
+| `matrix` | (3, 3) float64 | Å | The lattice vectors, one per row. |
+| `origin` | (3,) float64 | Å | The corner of the box from which the vectors start. |
+| `pbc` | (3,) bool | | Whether each direction is periodic. |
+| `inverse` | (3, 3) float64 | 1/Å | The inverse of `matrix`. |
+| `volume` | float64 | Å³ | The volume. |
+| `lengths` | (3,) float64 | Å | The lengths of **a**, **b**, **c**. |
+| `angles` | (3,) float64 | degree | The angles alpha, beta, gamma. |
+| `thickness` | (3,) float64 | Å | The distance between each pair of opposite faces. |
 | `is_orthogonal` | bool | | Whether the lattice vectors lie along +x, +y, +z. |
 
-The arrays are read-only. Boxes compare equal with `==` when all values are
-identical, and `box.allclose(other)` compares them within a tolerance.
+The arrays are read-only. Two boxes are equal under `==` only when all their values are
+identical. To compare them within a tolerance, use `box.allclose(other)`.
 
 ## Coordinates
 
 | Method | Returns |
 |---|---|
-| `to_fractional(positions)` | Coordinates in units of the lattice vectors, relative to `origin`. |
-| `to_cartesian(fractional)` | Positions in Å. |
-| `wrap(positions)` | `(wrapped, image)`: positions mapped into the box along periodic directions, and integer image flags. |
+| `to_fractional(positions)` | The coordinates in units of the lattice vectors, relative to `origin`. |
+| `to_cartesian(fractional)` | The positions in Å. |
+| `wrap(positions)` | `(wrapped, image)`: the positions moved into the box along periodic directions, and the integer image flags. |
 | `minimum_image(vectors)` | The shortest periodic image of each displacement vector. |
-| `to_lammps()` | The box in LAMMPS restricted triclinic form, with the rotation to apply to positions and other vectors. |
+| `to_lammps()` | The box in the restricted triclinic form of LAMMPS, and the rotation to apply to positions and other vectors. |
 
 ## Conventions
 
-With the lattice vectors as rows of the matrix \(H\), a position
-\(\mathbf r\) has fractional coordinates
-\(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\), where \(\mathbf r_0\) is
-the origin.
+The lattice vectors are the rows of the matrix \(H\). A position \(\mathbf r\) then has
+the fractional coordinates \(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\), where
+\(\mathbf r_0\) is the origin.
 
-**Wrapping** gives image flags \(\mathbf n = \lfloor \mathbf s \rfloor\)
-along periodic directions, so that the wrapped position has
-\(0 \le s_i < 1\) and \(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\).
-Shifting a position by whole lattice vectors and wrapping it back returns
-the original numbers exactly.
+**Wrapping** moves a position into the box along the periodic directions. The image flags
+\(\mathbf n = \lfloor \mathbf s \rfloor\) say in which periodic image of the box the
+position was, and are zero along the other directions. Along the periodic directions, the
+wrapped position has \(0 \le s_i < 1\). The original position is
+\(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\), up to rounding.
 
-**Minimum image** returns the shortest periodic image of each vector for
-every box whose tilt factors are within half of the corresponding edge
-length, the limit LAMMPS uses.
+The **minimum image** of a vector is its shortest periodic image. `minimum_image` finds it
+in a box of any shape, however strongly it is tilted.
 
-**Thickness** is the distance between the two faces not crossed by lattice
-vector \(i\).
+The **thickness** along lattice vector \(i\) is the distance between the two faces that
+the other two vectors span.
 
-**LAMMPS form.** LAMMPS needs **a** along +x, **b** in the xy plane and
-positive diagonal entries: \(H' = \begin{pmatrix} l_x & 0 & 0\\ xy & l_y & 0\\
-xz & yz & l_z \end{pmatrix}\). `to_lammps()` returns \(H'\) and the rotation
-\(Q\) with \(H' = HQ\); every vector \(\mathbf v\), positions and velocities
-included, becomes \(\mathbf v Q\). A box already in this form comes back
-unchanged, with \(Q\) the identity. Left-handed lattice vectors, which LAMMPS
-rejects, are made right-handed by swapping **b** and **c**, which describes
-the same lattice.
+**LAMMPS form.** LAMMPS needs **a** along +x, **b** in the xy plane and positive diagonal
+entries: \(H' = \begin{pmatrix} l_x & 0 & 0\\ xy & l_y & 0\\ xz & yz & l_z
+\end{pmatrix}\). `to_lammps()` rotates the box into this form, \(H' = HQ\). The result has
+the bounds `lo` and `hi`, the tilt factors `tilt` and the matrix \(Q\) as `rotation`.
+Rotate positions, velocities and all other vectors in the same way: \(\mathbf v\) becomes
+\(\mathbf v Q\).
+
+A box that already has this form is not rotated, and \(Q\) is the identity. LAMMPS rejects
+left-handed lattice vectors, so `to_lammps()` first swaps **b** and **c** to make them
+right-handed. They still describe the same lattice.

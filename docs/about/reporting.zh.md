@@ -1,6 +1,6 @@
 # 报告问题
 
-问题和疑问请发到 [issue 跟踪器](https://github.com/mushroomfire/mdapy/issues)。`show_versions` 打印报告中需要说明的安装和机器信息：把它的输出粘贴到 issue 中。
+遇到问题或有疑问时，请发到 [issue 跟踪器](https://github.com/mushroomfire/mdapy/issues)。报告问题时，请把 `show_versions` 的输出粘贴到 issue 中。它说明安装情况和所用的计算机：
 
 ```python
 import mdapy as mp
@@ -38,13 +38,14 @@ nvidia-cufft-cu12    not installed
 nvidia-cusolver-cu12 not installed
 ovito                3.18.0
 pymatgen-core        2026.10.16
+torch                2.11.0
 ```
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `file` | text stream | 标准输出 | 报告打印到哪里。 |
+| `file` | 文本流 | 标准输出 | 报告打印到哪里。 |
 
 ```python
 import mdapy as mp
@@ -53,45 +54,48 @@ with open("report.txt", "w") as report:
     mp.show_versions(file=report)
 ```
 
-## 它给出什么 { #what-it-tells }
+## 各行的含义 { #what-it-tells }
 
 | 行 | 含义 |
 |---|---|
-| Atom indices | 32 位，或为更多原子构建时的 64 位（[64 位原子索引](../getting-started/installation.md#64-bit-atom-indices)）。 |
-| glibc | 所用的 C 库，仅 Linux（[旧版 Linux](../getting-started/installation.md#an-old-linux)）。 |
-| Logical CPUs | 机器的逻辑 CPU 数，以及本进程可用的数目：在集群作业中或 `taskset` 下更少。 |
-| MDAPY threads | MDAPY 当前使用的线程数（[并行](../structures/parallelism.md)）。 |
-| GPU | 追踪图片的 GPU 及方式，或 `none found`（[GPU 上的图片](../getting-started/installation.md#pictures-on-the-gpu)）。 |
-| FFmpeg | 是否可以写出[影片](../analysis/visualization/movies.md)。 |
-| numpy | 版本号，括号中是 numpy 所称的线性代数库。在 conda-forge 上它只显示 `blas`，无论 conda 安装的是哪个库。 |
-| numpy 至 seekpath | MDAPY 依赖的包。 |
-| 其下的包 | 安装时 MDAPY 代码会用到的包，各用于一项功能。 |
+| Atom indices | 32 位；为更多原子构建的版本是 64 位（[64 位原子索引](../getting-started/installation.md#64-bit-atom-indices)）。 |
+| glibc | 所用 C 库的版本，只在 Linux 上显示（[旧版 Linux](../getting-started/installation.md#an-old-linux)）。 |
+| Logical CPUs | 计算机的逻辑 CPU 数，以及这个进程可以使用多少个。在集群的作业中或用 `taskset` 时，可用的可能更少。 |
+| MDAPY threads | MDAPY 现在使用的线程数（[并行](../structures/parallelism.md)）。 |
+| GPU | 绘制图片的 GPU 和绘制方式，没有时为 `none found`（[在 GPU 上绘制图片](../getting-started/installation.md#pictures-on-the-gpu)）。 |
+| GPU part | 包含 MDAPY 的 GPU 部分的包，以及它使用的 GPU；没有安装时为 `none`（[在 GPU 上](../getting-started/installation.md#on-a-gpu)）。 |
+| FFmpeg | MDAPY 能否写出[视频](../analysis/visualization/movies.md)。 |
+| numpy | 版本号，括号中是 numpy 对所用线性代数库的称呼。在 conda-forge 上，无论 conda 安装了哪个库，这里总是 `blas`。 |
+| numpy 到 seekpath | MDAPY 必需的包。 |
+| 再往下的包 | 可选的包，安装以后各用于一项功能。 |
 
-这些包的版本从其已安装文件中读取，因此不导入任何东西，报告耗时不到一秒。
+`show_versions` 从已安装的文件中读取各个包的版本，不导入它们，所以不到一秒就能完成。
 
 ## 选哪种表单 { #which-form }
 
-[新建 issue](https://github.com/mushroomfire/mdapy/issues/new/choose) 从五种表单之一开始；每种表单给 issue 打上自己的标签。按你的情况选择：
+[新建 issue](https://github.com/mushroomfire/mdapy/issues/new/choose) 时，有五种表单可选，每种表单会给 issue 加上对应的标签。请选择合适的一种：
 
-| 表单 | 标签 | 何时 | 例如 |
+| 表单 | 标签 | 什么时候用 | 例如 |
 |---|---|---|---|
-| Bug report | `bug` | MDAPY 给出错误结果、引发不应有的错误，或崩溃 | 某结构类型与 OVITO 的不同；一个其他程序能读而 `mdapy.io.read` 读不了的文件；段错误 |
-| Feature request | `feature request` | MDAPY 尚不能做的事，或它已能做的事的某个选项 | OVITO 有而 MDAPY 缺的分析；一种文件格式；结果中多一列 |
-| Performance | `performance` | 能用，但耗时太长或内存太多 | 百万原子需数分钟的分析；内存耗尽的运行 |
-| Documentation | `documentation` | 页面有错、缺失或不清楚，或示例不能运行 | 一个没有解释的参数；页面上没有其生成代码的图片 |
-| Question | `question` | 如何做某事，或任何不确定归到哪里的问题 | 如何按晶粒计算某性质；哪种分析适合液体 |
+| Bug report | `bug` | MDAPY 的结果错误、不该报错时报错，或者崩溃 | 某个结构类型与 OVITO 不同；其他程序能读的文件，`mdapy.io.read` 读不了；段错误 |
+| Feature request | `feature request` | MDAPY 还不能做的事，或者已有功能缺少的选项 | OVITO 有而 MDAPY 没有的分析；一种文件格式；结果中多加一列 |
+| Performance | `performance` | 能用，但时间太长或占用内存太多 | 对一百万个原子需要几分钟的分析；内存不足的模拟 |
+| Documentation | `documentation` | 某一页有错误、缺失或不清楚，或者示例不能运行 | 没有解释的参数；页面上找不到代码的图片 |
+| Question | `question` | 怎样做某件事，或者任何不确定该放在哪里的问题 | 怎样计算每个晶粒的某个性质；哪种分析适合液体 |
 
-拿不准是 bug 还是提问时，就提问：后来证明是 bug 的提问会打上 bug 标签。先搜索 [issues](https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue)，包括已关闭的：答案可能已经在那里。一个 issue 只写一个问题。
+如果不确定是不是错误，就用提问的表单。以后发现确实是错误时，issue 会加上相应的标签。请先搜索已有的 [issue](https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue)，包括已经关闭的，因为那里可能已经有答案。每个问题写一个 issue。
 
 ## 写什么 { #what-to-write }
 
-bug 表单要求提供可复现问题的信息：
+错误报告的表单会询问重现问题所需的全部信息：
 
-- 发生了什么，你期望什么；
-- 能展示问题、照原样即可运行的最短脚本，若问题允许，用 [`build_crystal`](../reference/api/build.md#mdapy.build.build_crystal) 生成结构，否则附能展示问题的最小文件；
-- 完整的错误信息，即全部 traceback；
+- 发生了什么，你原本期望什么；
+- 能显示问题、可以直接运行的最短脚本。如果可以，请用 [`build_crystal`](../reference/api/build.md#mdapy.build.build_crystal) 生成的结构，否则附上能显示问题的最小文件；
+- 完整的错误信息，包括整个 traceback；
 - `show_versions` 的输出。
 
-功能请求要说明它用来做什么、你会如何调用它、其结果如何检验：当解析结果、成熟软件或定义该方法的论文能够证实时，MDAPY 才接受该功能。性能报告要给出测得的时间或内存、原子数和线程数，以及测量它的脚本。
+功能请求的表单会询问这个功能用来做什么，你希望怎样调用它，以及怎样检验它的结果。如果解析结果、成熟的软件或定义该方法的论文能够验证一个功能，MDAPY 就接受它。
 
-<!-- translated from a0187a861032 -->
+性能问题的表单会询问你测得的时间或内存、原子数和线程数，以及用来测量的脚本。
+
+<!-- translated from 629bd449f6bb -->

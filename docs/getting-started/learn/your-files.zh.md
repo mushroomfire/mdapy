@@ -1,6 +1,6 @@
 # 4. 你自己的文件
 
-现在把学到的内容用到你自己的模拟结果上。常见的任务是：一个文件夹的 LAMMPS dump 文件，对每一帧做分析，结果写入供 OVITO 打开的文件或画成图。本页先生成几个 dump 文件，这样在任何地方都能运行；请替换成你自己的。
+现在可以分析你自己的模拟了。典型的任务从一个装有 LAMMPS dump 文件的文件夹开始。你要分析每一帧，并把结果保存为 OVITO 能打开的文件，或保存为表格。为了让本页在任何地方都能运行，先生成四个小的 dump 文件。如果你有自己的文件，请跳过这一段：
 
 ```python
 import numpy as np
@@ -18,9 +18,9 @@ for step in (0, 1000, 2000, 10000):
     write(f"dump.{step}.lammpstrj", shaken.with_info(timestep=step))
 ```
 
-## 单帧 { #one-frame }
+## 一帧 { #one-frame }
 
-`mdapy.io.read` 根据文件名判断格式。打印读到的内容，就知道有哪些列：
+`read` 读入一个文件，由文件名判断格式。打印这一帧，就能看到它有哪些列：
 
 ```python
 from mdapy.io import read
@@ -36,11 +36,11 @@ System: 4000 atoms (Cu4000)
   info:     timestep = 1000
 ```
 
-如果 dump 文件不含元素名，原子只有类型。可以用 `with_columns` 给它们命名，或者读入一个[提供拓扑的 data 文件](../../structures/trajectory.md#a-topology-for-the-frames)。
+有些 dump 文件只包含原子的类型，不包含元素。这时可以用 `with_columns` 添加元素，或者从 [data 文件](../../structures/trajectory.md#a-topology-for-the-frames)读取元素。
 
-## 所有帧 { #all-the-frames }
+## 所有的帧 { #all-the-frames }
 
-带 `*` 的文件名模式按文件名中数字的顺序读取文件，因此 `dump.10000` 排在 `dump.2000` 之后。把单帧分析写成一个函数，`map` 会在用到某一帧时对它调用该函数：
+`read_trajectory` 把许多文件作为一条轨迹打开。使用 `dump.*.lammpstrj` 这样的模式时，它按文件名中数字的顺序读取文件，因此 `dump.10000` 排在 `dump.2000` 之后。要分析所有的帧，请把一帧的分析写成函数，再交给 `map`：
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -66,20 +66,20 @@ with read_trajectory("dump.*.lammpstrj") as trajectory:
 10000 0.0
 ```
 
-列 `cna_structure` 保存的是分析结果名称表中的索引，1 代表 fcc。无论轨迹多长，内存中同一时刻只有一帧。
+`cna_structure` 列用一个数字表示每种结构，1 表示 fcc。程序打印 fcc 原子的比例，原子偏离得越远，比例越低。`map` 在用到某一帧时才运行你的函数，因此无论轨迹多长，内存中每次只有一帧。
 
 ## 写出结果 { #write-the-result }
 
-用同一个函数配合 `mdapy.io.write`。OVITO 打开该文件时就能看到其中的 `cna_structure` 列：
+`write` 也接受分析后的轨迹。OVITO 可以打开这个文件，并显示 `cna_structure` 列：
 
 ```python
 with read_trajectory("dump.*.lammpstrj") as trajectory:
     write("analyzed.xyz", trajectory.map(analyzed))
 ```
 
-## 结果表格 { #a-table-of-the-results }
+## 结果的表格 { #a-table-of-the-results }
 
-要从每一帧收集一个数值，可以构造一个列表并生成 polars 表，它能写出 CSV 或其他任何格式：
+如果每一帧只需要几个数，请把它们收集到一个列表中。polars 把列表变成表格，并写成 CSV 或其他格式：
 
 ```python
 import polars as pl
@@ -115,16 +115,16 @@ shape: (4, 3)
 
 ## 大体系 { #large-systems }
 
-处理数百万原子时，以下三点很有帮助：
+对于几百万个原子，三件事会有帮助：
 
-- `mdapy.set_num_threads(8)` 设置线程数。MDAPY 默认使用全部线程，在共享的机器上这通常不是你想要的。
-- 需要相同近邻的分析可以共享一个列表，从而省去大部分搜索开销：[共享近邻列表](../../examples/neighbor-lists.md)。
-- `render(..., device="gpu")` 在显卡上绘制，通常快十倍：[渲染](../../analysis/visualization/rendering.md)。
+- **选择线程数。** MDAPY 默认使用所有的线程，在共用的机器上这通常不合适。`mdapy.set_num_threads(8)` 把线程数限制为 8。
+- **共用近邻列表。** 需要相同近邻的几种分析可以使用同一个列表，这样能省去搜索近邻的大部分时间。见[共享近邻列表](../../examples/neighbor-lists.md)。
+- **在 GPU 上绘图。** 在带有光线追踪单元的 GPU 上，`render(..., device="gpu")` 大约快十倍。见[渲染](../../analysis/visualization/rendering.md)。
 
 ## 动手试试 { #try-it }
 
-1. 逐帧只把非 fcc 的原子写入 `defects.xyz`。`frame.filter("...")` 保留满足基于各列的条件的原子。
-2. 只对每隔一个的 dump 文件统计 fcc 原子数。
+1. 逐帧地只把不是 fcc 的原子写入 `defects.xyz`。`frame.filter("...")` 保留满足条件的原子。
+2. 每两个 dump 文件取一个，统计其中的 fcc 原子。
 
 ??? note "参考答案"
 
@@ -143,8 +143,8 @@ shape: (4, 3)
     2000 2000
     ```
 
-## 下一步 { #next }
+## 接下来 { #next }
 
-前面的课程分析结构。接下来的四课用结构做计算：[能量与弛豫](energy.md)、[材料的一个性质](property.md)、[纳米颗粒的熔化](trajectories.md)和[受载的晶体](load.md)。
+到目前为止，你分析的是结构。后面四课用结构进行计算：[能量与弛豫](energy.md)、[材料的一个性质](property.md)、[纳米颗粒的熔化](trajectories.md)和[受载的晶体](load.md)。
 
-<!-- translated from 7dc9d9867a00 -->
+<!-- translated from f5b5a4222867 -->

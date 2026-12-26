@@ -1,9 +1,10 @@
 # Planar faults
 
-`PlanarFaults` finds the planar faults of fcc crystals, stacking faults and
-coherent twin boundaries, from the hcp-like atoms that
-[polyhedral template matching](ptm.md) finds in their {111} planes, and
-estimates their areas, as OVITO's Identify fcc planar faults does.
+`PlanarFaults` finds stacking faults and coherent twin boundaries in fcc crystals and
+estimates their areas. The atoms of these faults have hcp-like surroundings, which
+[polyhedral template matching](ptm.md) recognizes. The way the hcp-like atoms are stacked
+then tells which fault they belong to. OVITO's Identify fcc planar faults works in the
+same way.
 
 ```python
 import numpy as np
@@ -25,8 +26,8 @@ result.areas()["intrinsic stacking fault"]  # 271.6 Å², the area of the box
 faulted = faulted.with_columns(result)  # planar_fault
 ```
 
-An intrinsic and an extrinsic stacking fault and a twin in one crystal, made
-by slipping above chosen (111) planes:
+This example puts an intrinsic stacking fault, an extrinsic stacking fault and a twin into
+one crystal, by slipping the crystal above chosen (111) planes:
 
 ```python
 from mdapy.visualization import render
@@ -54,10 +55,10 @@ render(
 
 ![Planar faults](images/planar-faults.png)
 
-*Seen along x. From the bottom: the intrinsic stacking fault (red, two
-planes), the extrinsic stacking fault (orange, two planes with one fcc plane
-between) and the two coherent twin boundaries (blue) around the twin, whose
-rows of atoms turn the other way.*
+*The three kinds of planar faults, seen along x. From the bottom: the intrinsic stacking
+fault (red, two planes), the extrinsic stacking fault (orange, two planes with one fcc
+plane between them), and the two coherent twin boundaries (blue) on both sides of the
+twin. Inside the twin, the rows of atoms are inclined the other way.*
 
 ## Parameters
 
@@ -65,25 +66,25 @@ rows of atoms turn the other way.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `structures` | iterable of str | `("fcc", "hcp", "bcc")` | | the structures polyhedral template matching looks for, fcc and hcp among them |
-| `rmsd_cutoff` | float64 | 0.1 | | atoms that deviate more from their best template are other; 0 for no cutoff |
-| `extrinsic` | bool | `False` | | also find extrinsic stacking faults, which are otherwise two coherent twin boundaries |
+| `structures` | iterable of str | `("fcc", "hcp", "bcc")` | | the structures that polyhedral template matching looks for; they must include fcc and hcp |
+| `rmsd_cutoff` | float64 | 0.1 | | an atom whose RMSD from its best template is larger is `other`; 0 means no cutoff |
+| `extrinsic` | bool | `False` | | also find extrinsic stacking faults; otherwise they count as two coherent twin boundaries |
 
-`compute(system, *, ptm=None, neighbors=None, progress=None, cancel=None)`
-runs polyhedral template matching, or takes a `PTMResult` of the same
-system already computed with `template_neighbors=True`; `neighbors`,
-`progress` and `cancel` are those of [every analysis](index.md#parameters).
+`compute(system, *, ptm=None, neighbors=None, progress=None, cancel=None)` takes the
+[arguments of every analysis](index.md#parameters). It runs polyhedral template matching
+itself. If you already have a `PTMResult` of the same system, pass it as `ptm`; it must
+have been computed with `template_neighbors=True`.
 
 ## Results
 
-A `PlanarFaultResult`:
+`compute` returns a `PlanarFaultResult`:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
 | `fault` | (N,) int8 | the type of each atom, an index into `names` |
 | `names` | tuple of str | `non-hcp`, `other hcp`, `intrinsic stacking fault`, `coherent twin boundary` and `multilayer stacking fault`, numbered as in OVITO, and `extrinsic stacking fault` |
 | `colors` | tuple of (3,) float64 | the default color of each type |
-| `interatomic_distance` | (N,) float64 | the distance in Å between nearest neighbors of the lattice each atom matched |
+| `interatomic_distance` | (N,) float64 | the distance in Å between nearest neighbors in the lattice that each atom matched |
 | `counts()` | dict of str to int64 | the number of atoms of each type |
 | `areas()` | dict of str to float64 | the area in Å² of the intrinsic stacking faults, the coherent twin boundaries and the extrinsic stacking faults |
 
@@ -91,48 +92,63 @@ The column is `planar_fault`.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for structures without fcc and
-hcp, or a negative RMSD cutoff; `compute` raises it for a `PTMResult` of
-another system or without the neighbors in the order of the templates.
+The constructor raises `InvalidParameter`
+
+- when `structures` does not include fcc and hcp, or contains an unknown name;
+- when `rmsd_cutoff` is negative.
+
+`compute` raises `InvalidParameter`
+
+- when the `PTMResult` has another number of atoms than the system or was computed without
+  `template_neighbors=True`;
+- when the neighbor list does not belong to the system or does not contain the 18 nearest
+  neighbors of every atom.
 
 ## Definition
 
-An hcp-like atom has six neighbors in its basal plane, a {111} plane of the
-fcc crystal, and three above and three below it. Two hcp-like atoms one
-above the other are stacked, their basal planes parallel, unless an atom
-lies in both their basal planes. Each hcp-like atom is first classified by
-its hcp-like neighbors in its basal plane, those stacked above and below
-it, and its fcc neighbors above and below:
+**Neighbors in the stacking.** An hcp-like atom has six neighbors in its basal plane,
+which is a {111} plane of the fcc crystal. It has three more neighbors above and three
+below this plane. Two hcp-like atoms, one above the other, are stacked when their basal
+planes are parallel. This is the case unless some atom lies in both basal planes.
 
-- stacked hcp-like neighbors on one side only: an **intrinsic stacking
-  fault**, two planes of hcp-like atoms;
-- no stacked hcp-like neighbors, at least one hcp-like neighbor in the
-  basal plane and fcc neighbors on both sides: a **coherent twin
-  boundary**, one plane;
-- stacked hcp-like neighbors on both sides: a **multilayer stacking
-  fault**, three planes or more;
-- otherwise **other hcp**, an hcp-like atom of no planar fault.
+**First pass.** MDAPY classifies each hcp-like atom by three kinds of neighbors: the
+hcp-like ones in its basal plane, the stacked ones above and below it, and the fcc ones
+above and below it.
 
-A second pass then goes through the hcp-like atoms in the order of their
-indices, as OVITO does, and changes the types as it goes: a twin-boundary
-or other atom whose hcp-like basal neighbors include stacking-fault atoms
-and no twin-boundary atoms becomes a stacking-fault atom, and the other way
-round; the stacking-fault atoms stacked on a multilayer atom become
-multilayer atoms. Atoms at the edges of faults, next to partial
-dislocations, may thus depend on the order of the atoms.
+- An **intrinsic stacking fault** has stacked hcp-like neighbors on one side only. It
+  consists of two planes of hcp-like atoms.
+- A **coherent twin boundary** has no stacked hcp-like neighbors, at least one hcp-like
+  neighbor in the basal plane, and fcc neighbors on both sides. It is one plane.
+- A **multilayer stacking fault** has stacked hcp-like neighbors on both sides. It
+  consists of three planes or more.
+- Any remaining atom is **other hcp**, an hcp-like atom that belongs to no planar fault.
 
-With `extrinsic`, a last pass makes **extrinsic stacking faults** of the
-twin-boundary atoms next to a single plane of fcc atoms between two planes
-of hcp-like atoms: a twin-boundary atom with an fcc neighbor above or
-below that has at least five hcp-like and five fcc neighbors, as an fcc
-atom with six hcp-like neighbors in the planes above and below it and six
-fcc neighbors in its own plane has. An extrinsic stacking fault, a plane
-inserted into the stacking, is such a twin of two planes. This pass reads
-the types the others left and does not depend on the order of the atoms.
+**Second pass.** MDAPY then goes through the hcp-like atoms again, in the order of their
+indices as OVITO does, and corrects types as it goes:
 
-The area of an atom in a {111} plane is $\tfrac{\sqrt3}{2}d^2$, with $d$
-the interatomic distance; a stacking fault is two planes of atoms, a twin
-boundary one, an extrinsic stacking fault two:
+- A twin-boundary atom or an `other hcp` atom becomes a stacking-fault atom when its
+  hcp-like neighbors in the basal plane include stacking-fault atoms but no twin-boundary
+  atoms.
+- An `other hcp` atom becomes a twin-boundary atom when these neighbors include
+  twin-boundary atoms but no stacking-fault atoms.
+- Stacking-fault atoms among the neighbors above and below a multilayer atom become
+  multilayer atoms.
+
+At the edges of faults, next to partial dislocations, the types may therefore depend on
+the order of the atoms.
+
+**Extrinsic stacking faults.** An extrinsic stacking fault is one additional plane in the
+stacking. It looks like a twin of two planes, with a single plane of fcc atoms between two
+planes of hcp-like atoms. With `extrinsic=True`, a last pass finds the twin-boundary atoms
+next to such a single fcc plane. The fcc atoms of this plane have six hcp-like neighbors
+in the planes above and below and six fcc neighbors in their own plane. A twin-boundary
+atom belongs to an extrinsic fault when it has an fcc neighbor above or below with at
+least five of each. This pass reads the types that the other passes left, so it does not
+depend on the order of the atoms.
+
+**Areas.** In a {111} plane each atom has the area $\tfrac{\sqrt3}{2}d^2$, where $d$ is
+its interatomic distance. An intrinsic stacking fault has two planes of atoms, a twin
+boundary has one, and an extrinsic stacking fault has two:
 
 $$
 A_\mathrm{ISF} = \frac{\sqrt3}{4}\sum_{i \in \mathrm{ISF}} d_i^2, \qquad
@@ -140,11 +156,12 @@ A_\mathrm{TB} = \frac{\sqrt3}{2}\sum_{i \in \mathrm{TB}} d_i^2, \qquad
 A_\mathrm{ESF} = \frac{\sqrt3}{4}\sum_{i \in \mathrm{ESF}} d_i^2 .
 $$
 
-Adjacent faults of different kinds can look alike: a multilayer stacking
-fault may be several stacking faults or twin boundaries on neighboring
-planes.
+**Faults on neighboring planes.** Different faults next to each other can look alike. A
+multilayer stacking fault may, for example, be several stacking faults or twin boundaries
+on neighboring planes.
 
 ## See also
 
-- [Polyhedral template matching](ptm.md), which finds the hcp-like atoms.
-- OVITO [Identify fcc planar faults](https://docs.ovito.org/reference/pipelines/modifiers/identify_fcc_planar_faults.html).
+- [Polyhedral template matching](ptm.md) finds the hcp-like atoms.
+- OVITO has the same analysis as [Identify fcc planar
+  faults](https://docs.ovito.org/reference/pipelines/modifiers/identify_fcc_planar_faults.html).

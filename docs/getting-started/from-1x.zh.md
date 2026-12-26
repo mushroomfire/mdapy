@@ -1,21 +1,21 @@
 # 从 MDAPY 1.x 迁移
 
-MDAPY 2.0 是重新编写的，为 1.x 写的代码不经修改无法运行。本页给出每个常用 1.x 调用在 2.0 中的写法。需要 1.x 的代码仍可从 PyPI 安装它：`pip install "mdapy<2"`（见[兼容性](../about/compatibility.md)）。
+MDAPY 2.0 是重新编写的，1.x 的脚本不经修改不能在它上面运行。本页说明 1.x 的每个常用调用现在怎样写。如果你还有脚本需要旧版本，可以用 `pip install "mdapy<2"` 安装它（见[兼容性](../about/compatibility.md)）。
 
 ## 有哪些变化 { #what-changed }
 
-- **原子体系从不改变。** 每次修改都返回一个新的体系，例如 `system.with_columns(...)` 或 `system.with_box(...)`。1.x 中把列写入 `system.data` 的 `system.cal_*` 方法，现在是分析类：`result = Analysis(parameters).compute(system)`，然后 `system = system.with_columns(result)` 添加结果中的列。
-- **位置是单独一列** `positions`，类型为 (N, 3) float64，`velocities` 和 `forces` 同样如此；1.x 中是 `x`、`y`、`z`、`vx`…… `system.table` 是原子的 polars DataFrame（1.x 中的 `system.data`）。
-- **一切都归属于模块**：`mdapy.io`、`mdapy.build`、`mdapy.transform`、`mdapy.identify`（结构分析）、`mdapy.analysis`、`mdapy.calculators`、`mdapy.simulation`、`mdapy.properties`、`mdapy.mlip`、`mdapy.visualization` 和 `mdapy.interop`。顶层只保留基础部分：`System`、`Box`、`Topology`、`NeighborList` 和线程设置。
-- **近邻列表是对象**，构建一次后交给需要共享它的分析，即 `compute(system, neighbors=nl)`，而不是原子体系的一种状态。
-- **势函数交给使用它的对象**，例如 `minimize(system, potential)`，而不是作为 `system.calc` 附加到体系上。
-- **结果带有命名属性**，图由 [`mdapy.visualization.plot`](../analysis/visualization/plots.md) 绘制，而不是用结果的 `plot()` 方法。
+- **体系从不改变。** 每次修改都返回一个新的体系，例如 `system.with_columns(...)` 或 `system.with_box(...)`。1.x 的 `system.cal_*` 方法把结果写入 `system.data`。它们现在是类，用法是 `result = Analysis(parameters).compute(system)`。要把结果的列加到体系中，请写 `system = system.with_columns(result)`。
+- **位置是一列。** `positions` 是 (N, 3) float64 的一列，`velocities` 和 `forces` 也是。1.x 中则是 `x`、`y`、`z`、`vx` 等。原子的 polars DataFrame 在 1.x 中是 `system.data`，现在是 `system.table`。
+- **所有功能都归入各个模块。** 它们是 `mdapy.io`、`mdapy.build`、`mdapy.transform`、`mdapy.identify`（结构分析）、`mdapy.analysis`、`mdapy.calculators`、`mdapy.simulation`、`mdapy.properties`、`mdapy.mlip`、`mdapy.visualization` 和 `mdapy.interop`。`mdapy` 本身只包含基础部分：`System`、`Box`、`Topology`、`NeighborList` 和线程数。
+- **近邻列表是一个对象**，不再是体系的状态。只需创建一次，再交给共用它的所有分析：`compute(system, neighbors=nl)`。
+- **势函数是一个参数**，例如 `minimize(system, potential)`。它不再作为 `system.calc` 附在体系上。
+- **结果有带名称的属性。** 结果不再有 `plot()` 方法，图改由 [`mdapy.visualization.plot`](../analysis/visualization/plots.md) 绘制。
 
-单位采用 LAMMPS 的 metal 单位制（Å、eV 和 ps），与 1.x 相同；应力和压强以 GPa 为单位（见[单位](../reference/units.md)）。
+单位仍是 Å、eV 和 ps，即 LAMMPS 的 metal 单位。应力和压力的单位是 GPa（见[单位](../reference/units.md)）。
 
-## 同一脚本的两种写法 { #one-script-in-both }
+## 同一个脚本的两种写法 { #one-script-in-both }
 
-MDAPY 1.x：
+在 MDAPY 1.x 中：
 
 <!-- skip-test -->
 ```python
@@ -29,7 +29,7 @@ rdf.plot()
 system.write_dump("copper.dump")
 ```
 
-MDAPY 2.0：
+在 MDAPY 2.0 中：
 
 ```python
 from mdapy.analysis import RadialDistributionFunction
@@ -54,15 +54,15 @@ write("copper.dump", system)
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
-| `mp.System("file.dump")` | `read("file.dump")`，来自 `mdapy.io`；格式由文件名决定，也可指定：`read(path, "lammps-dump")` |
+| `mp.System("file.dump")` | `read("file.dump")`，来自 `mdapy.io`；格式由文件名决定，也可以由你给出：`read(path, "lammps-dump")` |
 | `mp.System(pos=pos, box=10)` | `mp.System(pos, mp.Box(10.0))` |
-| `mp.System(data=df, box=box)` | `mp.System(table=df, box=box)`，表中要有 `positions` 列：`df.with_columns(positions=pl.concat_arr("x", "y", "z"))` |
+| `mp.System(data=df, box=box)` | `mp.System(table=df, box=box)`，表中需要有 `positions` 列：`df.with_columns(positions=pl.concat_arr("x", "y", "z"))` |
 | `mp.System(ase_atom=atoms)`、`mp.System(ovito_atom=data)` | `from_ase(atoms)`、`from_ovito(data)`，来自 `mdapy.interop` |
 | `system.to_ase()`、`system.to_ovito()` | `to_ase(system)`、`to_ovito(system)` |
 | `system.write_dump("a.dump")`、`write_data`、`write_xyz`、`write_poscar`、`write_mp` | `write("a.dump", system)`，格式由文件名决定：`a.data`、`a.xyz`、`POSCAR`、`a.mdapy` |
 | `compress=True`、`mp.compress_file` | 以 `.gz` 结尾的文件名，例如 `write("a.dump.gz", system)` |
 | `write_data(..., element_list=["Cu", "Ni"])` | `write("a.data", system, elements=["Cu", "Ni"])` |
-| `XYZTrajectory(file)`、`Trajectory(file)` | `read_trajectory(file)`，帧在使用时才读取，支持索引或切片 |
+| `XYZTrajectory(file)`、`Trajectory(file)` | `read_trajectory(file)`，用到某一帧时才读取它，可以用索引或切片 |
 | `trajectory.save(file)` | `write(file, frames)` |
 | `system.data` | `system.table` |
 | `system.N` | `len(system)` |
@@ -74,7 +74,7 @@ write("copper.dump", system)
 | `system.update_box(box, scale_pos=True)` | `system.with_box(box, scale_positions=True)` |
 | `system.wrap_pos()` | `wrap(system)`，来自 `mdapy.transform` |
 | `system.replicate(nx, ny, nz)` | `replicate(system, (nx, ny, nz))` |
-| `mp.unwrap_trajectory(trajectory)` | 对每一帧用 `unwrap(frame)`，依据其 `image` 列；轨迹分析自己会追踪原子（`unwrap=True`） |
+| `mp.unwrap_trajectory(trajectory)` | 对每一帧用 `unwrap(frame)`，需要 `image` 列；轨迹的各种分析会自己跟踪原子（`unwrap=True`） |
 | `system.delete_overlap(rc)` | `system.filter(~find_overlapping(system, rc))`，来自 `mdapy.neighbor` |
 
 参见[原子体系](../structures/system.md)、[修改原子体系](../structures/changing.md)和[读写文件](../structures/io.md)。
@@ -86,13 +86,13 @@ write("copper.dump", system)
 | `system.build_neighbor(rc, max_neigh)` | `nl = mp.NeighborList.build(system, rc)`，然后 `compute(system, neighbors=nl)`；[不再有 `max_neigh`](#what-20-does-otherwise) |
 | `system.build_nearest_neighbor(k)` | `mp.NeighborList.build(system, num_neighbors=k)` |
 | `system.build_voronoi_neighbor()` | `mp.NeighborList.build(system, voronoi=True)` |
-| `system.create_bonds(rc)` | `create_bonds(system, rc)`，来自 `mdapy.transform`：化学键存入拓扑 |
+| `system.create_bonds(rc)` | `create_bonds(system, rc)`，来自 `mdapy.transform`；这些键随后在拓扑中 |
 
 参见[近邻列表](../structures/neighbor.md)。
 
 ## 结构分析 { #structure-analyses }
 
-来自 `mdapy.identify`；`system.with_columns(result)` 添加结果列。
+这些类在 `mdapy.identify` 中。`system.with_columns(result)` 添加表中所列的列。
 
 | MDAPY 1.x | MDAPY 2.0 | 列 |
 |---|---|---|
@@ -105,11 +105,11 @@ write("copper.dump", system)
 | `cal_chill_plus(cutoff)` | `ChillPlus(cutoff)` | `chill_plus_structure` |
 | `identify_fcc_planar_faults=True` | `PlanarFaults()` | `planar_fault` |
 
-结构类型沿用 1.x 的编号，即 OVITO 的编号：共近邻分析、Ackland-Jones 以及多面体模板匹配的前五种中，0 为 other，1 为 fcc，2 为 hcp，3 为 bcc，4 为 ico。`result.names` 给出名称，`result.counts()` 给出每类的原子数。
+各结构的编号与 1.x 和 OVITO 相同：0 为 other，1 为 fcc，2 为 hcp，3 为 bcc，4 为 ico。这些编号适用于共近邻分析、Ackland-Jones 和多面体模板匹配的前五种结构。`result.names` 包含各名称，`result.counts()` 返回每种结构的原子数。
 
 ## 其他分析 { #other-analyses }
 
-来自 `mdapy.analysis`。
+这些类在 `mdapy.analysis` 中。
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
@@ -121,7 +121,7 @@ write("copper.dump", system)
 | `cal_chemical_species()` | `ChemicalSpecies()` |
 | `cal_radial_distribution_function(rc, nbin)` | `RadialDistributionFunction(cutoff, bins)`：`result.r`、`result.g`、`result.pair(a, b)` |
 | `cal_structure_factor(k_min, k_max, nbins)` | `StructureFactor(q_max, bins)`：`result.q`、`result.s` |
-| `cal_bond_analysis(rc, nbin)` | 拓扑中化学键的 `BondLengthDistribution()`，`BondAngleDistribution(cutoff, bins)` |
+| `cal_bond_analysis(rc, nbin)` | `BondLengthDistribution()` 用于拓扑中的键，`BondAngleDistribution(cutoff, bins)` |
 | `cal_angular_distribution_function(rc_dict, nbin)` | `BondAngleDistribution(cutoffs=..., bins=...)`，`result.triplet(a, b, c)` |
 | `cal_warren_cowley_parameter(rc)` | `WarrenCowley(cutoff)` |
 | `WignerSeitzAnalysis(ref).compute(current)` | `WignerSeitz(reference).compute(system)` |
@@ -135,7 +135,7 @@ write("copper.dump", system)
 
 ## 构建结构 { #building-structures }
 
-来自 `mdapy.build`。
+这些函数在 `mdapy.build` 中。
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
@@ -156,7 +156,7 @@ write("copper.dump", system)
 | `LammpsPotential(pair_parameter, element_list)` | `LAMMPS(pair, elements)` |
 | `NEP4ASE("nep.txt")` | `to_ase_calculator(NEP("nep.txt"))`，来自 `mdapy.interop` |
 | `system.calc = calc; system.get_energy()`、`get_force()`、`get_virials()` | `calc.compute(system, ("energy", "forces", "virial"))`：`result.energy`、`result.forces`、`result.virial` |
-| `mp.FIRE(system).run(steps, fmax)` | `minimize(system, calc, max_force=fmax, max_steps=steps)`，来自 `mdapy.simulation`；`cell="full"` 同时弛豫盒子 |
+| `mp.FIRE(system).run(steps, fmax)` | `minimize(system, calc, max_force=fmax, max_steps=steps)`，来自 `mdapy.simulation`；`cell="full"` 还会弛豫盒子 |
 | `LammpsRunner(...).run_md(...)` | `with MolecularDynamics(system, potential) as md: md.run(steps, ensemble="nvt", temperature=300)` |
 | `get_sfe_fcc(name, a, calc)` | `stacking_fault_energy(crystal, calc, direction)` |
 | `mp.get_elastic_constant(system, calc)` | `elastic_constants(system, calc)`，来自 `mdapy.properties.elastic`：`result.constants` |
@@ -171,19 +171,19 @@ write("copper.dump", system)
 
 | MDAPY 1.x | MDAPY 2.0 |
 |---|---|
-| `TachyonRender(...).render_system(system, output_figure="a.png")` | `render(system, "a.png")`，来自 `mdapy.visualization`；`device="gpu"` 使用显卡 |
-| `colors=..., radii=...` | `color=`（列名、颜色或结构分析结果），`radius=` |
+| `TachyonRender(...).render_system(system, output_figure="a.png")` | `render(system, "a.png")`，来自 `mdapy.visualization`；`device="gpu"` 在 GPU 上追踪光线 |
+| `colors=..., radii=...` | `color=`（一列、颜色或结构分析的结果），`radius=` |
 | notebook 中的 `View(system)` | `show_image(render(system))` |
 | `mp.set_figure()`、`mp.save_figure(fig, name)` | `with plot.style(): fig, ax = plot.figure()`，`plot.save(fig, name)` |
 | `rdf.plot()` 和其他 `plot()` 方法 | `plot.rdf(rdf)`、`plot.structure_factor`、`plot.msd`、`plot.warren_cowley`、`plot.band_structure` 等 |
 
 参见[渲染](../analysis/visualization/rendering.md)和[绘图](../analysis/visualization/plots.md)。
 
-## 2.0 的不同做法 { #what-20-does-otherwise }
+## 其他变化 { #what-20-does-otherwise }
 
-**不再有 `max_neigh`。** 近邻列表以一个配对列表的形式保存每个原子任意数量的近邻。搜索前无需猜测任何数值，没有原子会因上限设得太低而丢失近邻，稠密区域和气体共享同一个列表，内存占用随实际的配对数变化。所有分析也都是如此，它们同样不需要这样的上限。
+**`max_neigh`** 没有了。近邻列表现在把所有原子对存在一个列表中，因此每个原子可以有任意多个近邻。搜索之前不必再猜测上限，也不会有原子因为上限太低而丢失近邻。内存只取决于原子对的数目，体系中同时有稠密区域和气体时也是如此。各种分析也没有这样的上限。
 
-**`split_xyz`**：逐帧读取轨迹，并把每一帧写入单独的文件：
+**`split_xyz`** 现在是一个简短的循环。它逐帧读取轨迹，并把每一帧写入单独的文件：
 
 ```python
 from mdapy.io import read_trajectory
@@ -194,7 +194,7 @@ with read_trajectory("frames.xyz") as trajectory:
         write(f"frame_{k}.xyz", frame)
 ```
 
-**`average_by_neighbor`**：用近邻列表和几行 NumPy 代码即可实现，这里是每个原子及其近邻的 `csp` 平均值：
+**`average_by_neighbor`** 用近邻列表和几行 NumPy 代码就能实现。下面的例子对每个原子和它的近邻求 `csp` 的平均值：
 
 ```python
 import numpy as np
@@ -206,12 +206,16 @@ total = csp + np.bincount(nl.i, weights=csp[nl.j], minlength=len(system))
 system = system.with_columns(csp_average=total / (nl.counts + 1))
 ```
 
-**notebook 查看器 `View`** 为保持 MDAPY 精简而去掉了：`render` 生成图片，`show_image(render(system))` 在 notebook 中显示它。功能更完整的图形界面应用另行开发。
+**notebook 查看器 `View`** 没有保留，以使 MDAPY 保持精简。在 notebook 中，`show_image(render(system))` 显示体系的图片。功能更完整的图形界面程序另行开发。
 
-**自 2.1 起**：`orthogonal_cell` 是 `mdapy.transform.orthogonal_cell`（见[正交胞](../structures/build/orthogonal-cell.md)），`Spline` 是 `mdapy.fitting.Spline`（见[插值](../analysis/fitting/interpolation.md)），`BondStiffness(system, calculator, ...)` 变为 `mdapy.properties.phonons.bond_stiffness`，它接受任意数量晶体的晶胞和构型（来自任意计算器或 DFT），并返回一个 `BondStiffness`，可给出任意结构的力常数（见[键刚度](../properties/bond-stiffness.md)）。
+**`orthogonal_cell`** 从 2.1 起是 `mdapy.transform.orthogonal_cell`（见[正交胞](../structures/build/orthogonal-cell.md)）。
 
-**`System.set_pka(energy, direction, index, element, factor)`** 现在是 `mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)`，返回一个新的体系；速度单位为 Å/ps，因此 `factor` 已去掉（见[初级离位原子](../simulation/running.md#a-knock-on-atom)）。
+**`Spline`** 从 2.1 起是 `mdapy.fitting.Spline`（见[插值](../analysis/fitting/interpolation.md)）。
 
-**线程**：和 1.x 一样，`MDAPY_NUM_THREADS` 设置线程数，`mp.set_num_threads(n)` 可在运行中修改（见[并行](../structures/parallelism.md)）。
+**`BondStiffness(system, calculator, ...)`** 从 2.1 起是函数 `mdapy.properties.phonons.bond_stiffness`。它接受任意多个晶体的晶胞和帧，可以用任何计算器或 DFT 计算。它返回一个 `BondStiffness`，由此得到任意结构的力常数（见[键刚度](../properties/bond-stiffness.md)）。
 
-<!-- translated from 4109df5db17c -->
+**`System.set_pka(energy, direction, index, element, factor)`** 是 `mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)`，返回一个新的体系。速度的单位是 Å/ps，因此不再需要 `factor`（见[初级离位原子](../simulation/running.md#a-knock-on-atom)）。
+
+**线程：** 环境变量 `MDAPY_NUM_THREADS` 设置线程数，与 1.x 相同。`mp.set_num_threads(n)` 在脚本运行时修改它（见[并行](../structures/parallelism.md)）。
+
+<!-- translated from e79b4520344d -->

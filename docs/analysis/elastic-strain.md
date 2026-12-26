@@ -1,11 +1,13 @@
 # Elastic strain
 
-`ElasticStrain` gives the elastic strain of each atom of a crystal: how
-its nearest neighbors are stretched and sheared from those of the ideal
-crystal of given lattice constants, as OVITO's elastic strain calculation
-does. Unlike the [atomic strain](atomic-strain.md), it needs no reference
-configuration, and it leaves out the slip of dislocations, which moves
-atoms without straining the lattice.
+A crystal under load, or near a defect, has a strained lattice. The elastic strain of an
+atom measures this: it compares the positions of the nearest neighbors with those in the
+ideal crystal of given lattice constants. It needs no reference configuration, unlike the
+[atomic strain](atomic-strain.md). It also leaves out the slip of dislocations, which
+moves atoms without straining the lattice.
+
+In MDAPY it is the class `ElasticStrain`. The example checks the strain of a squeezed
+copper crystal, and then computes the strain field of two dissociated edge dislocations:
 
 ```python
 import numpy as np
@@ -36,11 +38,11 @@ render(dipole, "images/elastic-strain.png", color=strain.volumetric, colormap="c
 
 ![Volumetric elastic strain about two edge dislocations](images/elastic-strain.png)
 
-*The volumetric elastic strain about two edge dislocations of copper of
-opposite sign, seen along their lines, each split into two Shockley
-partials with a stacking fault between them: the crystal is squeezed
-(blue) between their glide planes and stretched (red) beyond them; the
-atoms of the faults and the cores, which are not fcc, have none (white).*
+*The volumetric elastic strain around two edge dislocations of opposite sign in copper,
+seen along their lines. Each is split into two Shockley partials with a stacking fault
+between them. The crystal is compressed (blue) between the two glide planes and stretched
+(red) beyond them. The atoms of the faults and of the cores are not fcc and have no strain
+(white).*
 
 ## Parameters
 
@@ -52,48 +54,56 @@ atoms of the faults and the cores, which are not fcc, have none (white).*
 | `a` | float64 | | Å | the lattice constant of the unstrained crystal: of the cubic cell, or a of the hexagonal cell |
 | `c` | float64 | a √(8/3) | Å | the lattice constant c of the unstrained hexagonal cell; only for hcp and hexagonal diamond |
 
-`compute(system, *, progress=None, cancel=None)` finds the atoms of the
-crystal as the [dislocation analysis](dislocations.md) does, those of its
-stacking faults included, which have the structure of hcp in an fcc crystal
-and of fcc in an hcp one, and likewise for the two diamonds, and their neighbors: the 12 nearest of fcc
-and hcp, the 14 nearest of bcc, and of the diamonds the 4 nearest and
-their 3 nearest each.
+`compute(system, *, progress=None, cancel=None)` takes `progress` and `cancel` as [every
+analysis](index.md#parameters) does. It finds the atoms of the crystal as the [dislocation
+analysis](dislocations.md) does. That analysis also recognizes the atoms of stacking
+faults, which have the hcp structure in an fcc crystal and the fcc structure in an hcp
+crystal. The same holds for the two diamond structures. `structure` names them, but their
+strain is zero, as for every atom outside the crystal.
+
+The strain uses the 12 nearest neighbors in fcc and hcp and the 14 nearest in bcc. In the
+diamond structures it uses the 4 nearest neighbors and the 3 other nearest neighbors of
+each of them.
 
 ## Results
 
-An `ElasticStrainResult`:
+`compute` returns an `ElasticStrainResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `structure` | (N,) int8 | the structure of each atom, an index into `names`; its column `elastic_strain_structure` |
-| `names`, `colors` | tuple of str, tuple of (3,) float64 | other, fcc, hcp, bcc, cubic_diamond, hexagonal_diamond, and their colors, those of [PTM](ptm.md) |
-| `strain_tensor` | (N, 3, 3) float64 | the elastic strain $\varepsilon$ of each atom of the crystal in the spatial frame, zero for the other atoms; its column `elastic_strain` |
-| `volumetric` | (N,) float64 | $\operatorname{tr}\varepsilon / 3$, zero for the atoms not of the crystal; its column `elastic_volumetric_strain` |
+| `structure` | (N,) int8 | the structure of each atom, an index into `names`; written to the column `elastic_strain_structure` |
+| `names`, `colors` | tuple of str, tuple of (3,) float64 | the names other, fcc, hcp, bcc, cubic_diamond and hexagonal_diamond, and their colors, which are those of [PTM](ptm.md) |
+| `strain_tensor` | (N, 3, 3) float64 | the elastic strain $\varepsilon$ of each atom of the crystal in the spatial frame, zero for the other atoms; written to the column `elastic_strain` |
+| `volumetric` | (N,) float64 | $\operatorname{tr}\varepsilon / 3$, zero for atoms that do not belong to the crystal; written to the column `elastic_volumetric_strain` |
 
-Where OVITO joins crystal regions across a stacking fault of a hexagonal
-crystal, it keeps the relation between them in single precision, so its
-strains of those atoms differ from these by up to 1e-7. OVITO can also give the strain in the frame of the lattice and
-the deformation gradient, which depend on which of the equivalent frames
-of the lattice it takes for a crystal region; MDAPY gives the strain in the
-spatial frame only, OVITO's default.
+MDAPY returns the strain in the spatial frame only, which is the default of OVITO. OVITO
+can also compute the strain in the frame of the lattice, and the deformation gradient.
+Both depend on which of the equivalent lattice frames it chooses for a crystal region.
+
+The strains of the two programs agree, except where OVITO joins crystal regions across a
+stacking fault of a hexagonal crystal. It stores the relation between them in single
+precision, so the strains of those atoms differ by up to 1e-7.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for an unknown crystal, a
-lattice constant that is not positive, and `c` for a cubic crystal;
-`compute` raises it for a box so short along a periodic direction that an
-atom meets its own periodic image among its neighbors, which replicating
-the system along that direction mends.
+The constructor raises `InvalidParameter`
+
+- when the crystal is unknown;
+- when a lattice constant is not positive;
+- when `c` is given for a cubic crystal.
+
+`compute` raises it when the box is so short along a periodic direction that an atom has
+its own periodic image among its neighbors. Replicate the system along that direction.
 
 ## Definition
 
-The neighbors of an atom of the crystal are at the vectors
-$\mathbf d_k$, each the nearest periodic image, and are matched to the
-ideal vectors $\mathbf v_k$ of the crystal by the bonds among them, as the
-structure identification orders them. The ideal vectors are those of the
-cubic cell of constant $a$; those of hcp and hexagonal diamond, of the
-cubic crystal with the same nearest neighbors, are stretched along c by
-$(c/a)/\sqrt{8/3}$. The elastic deformation gradient minimizes
+The neighbors of an atom of the crystal are at the vectors $\mathbf d_k$, each to the
+nearest periodic image. The structure identification orders them by the bonds between
+them, which matches each to an ideal vector $\mathbf v_k$ of the crystal.
+
+The ideal vectors are those of the cubic cell of constant $a$. For hcp and hexagonal
+diamond they are those of the cubic crystal with the same nearest neighbor distance,
+stretched along c by $(c/a)/\sqrt{8/3}$. The elastic deformation gradient $F$ minimizes
 $\sum_k |\mathbf d_k - F \mathbf v_k|^2$:
 
 $$
@@ -102,14 +112,15 @@ F = \Big(\sum_k \mathbf d_k \mathbf v_k^T\Big)\Big(\sum_k \mathbf v_k \mathbf v_
 \varepsilon = \tfrac{1}{2}\big(I - F^{-T} F^{-1}\big),
 $$
 
-with $I$ the identity: the Euler–Almansi strain, which does not depend on how the lattice of the
-crystal is turned, nor on which of its equivalent frames the ideal vectors
-are taken in.
+where $I$ is the identity. This is the Euler–Almansi strain. It does not depend on the
+orientation of the crystal, nor on which of its equivalent frames is used for the ideal
+vectors.
 
 ## See also
 
-- OVITO [Elastic strain calculation](https://docs.ovito.org/reference/pipelines/modifiers/elastic_strain.html).
-- [Atomic strain](atomic-strain.md), against a reference configuration.
+- OVITO has the same analysis as [Elastic strain
+  calculation](https://docs.ovito.org/reference/pipelines/modifiers/elastic_strain.html).
+- [Atomic strain](atomic-strain.md) measures the strain against a reference configuration.
 
 !!! quote "Please cite"
     [Stukowski and Arsenlis (2012)](../reference/references.md#stukowski2012elastic).

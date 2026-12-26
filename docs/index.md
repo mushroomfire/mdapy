@@ -26,8 +26,8 @@ CPUs**.
 
     **[Structures](structures/index.md)**
 
-    Build crystals, alloys, defects and polycrystals, read and write eight file
-    formats, or exchange structures with ASE, OVITO, pymatgen and freud.
+    Build crystals, alloys, defects and polycrystals, read eight file formats and write
+    five of them, or exchange structures with ASE, OVITO, pymatgen and freud.
 
 -   [![The valence density of silicon, on the bonds between neighboring atoms](dft/images/electronic-density.png)](dft/index.md)
 
@@ -249,9 +249,9 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
   [matplotlib](https://matplotlib.org), [spglib](https://spglib.readthedocs.io) and
   [seekpath](https://seekpath.readthedocs.io). Packages such as
   [ASE](https://wiki.fysik.dtu.dk/ase/) are optional, and MDAPY carries no third-party code.
-- **Robust.** Tests cover more than 99 % of the code. They compare each feature with
-  analytic results and mature software, on Linux, macOS and Windows, and check that the
-  number of threads does not change a result.
+- **Robust.** Tests cover more than 99 % of the code that runs without a GPU. They compare each
+  feature with analytic results and mature software, on Linux, macOS and Windows, and check
+  that the number of threads does not change a result.
 - **Fast.** The heavy parts are written in C++ and use all the cores of the processor
   through MDAPY's own [parallel engine](structures/parallelism.md). The
   [benchmarks](performance/index.md) show what to expect.

@@ -1,12 +1,16 @@
 # 1. 晶体就是一张表
 
-八节简短的教程讲授 MDAPY 的 Python 用法。每节都可以独立运行，不需要任何输入文件，结尾有可以动手尝试的内容。三个理念贯穿全部教程，本课讲前两个：
+这八节短课教你在 Python 中使用 MDAPY。每一课都能单独运行，不需要输入文件，最后都有可以动手尝试的内容。三个想法贯穿所有课程，本课讲前两个：
 
-1. **原子体系由一张原子表和一个盒子组成。**
-2. **原子体系从不改变。** 每次修改都生成一个新的体系。
-3. **所有分析的用法都一样**（[第 2 课](analyses.md)）。
+1. **体系就是一张原子表加一个盒子。**
+2. **体系从不改变。** 每次修改都生成一个新的体系。
+3. **每种分析的用法都一样**（[第 2 课](analyses.md)）。
 
-## 构建一个结构并打印它 { #build-something-and-print-it }
+你只需要 [MDAPY 本身](../installation.md)。请按顺序运行一课中的各段代码，例如在 notebook 中。这些课把图片保存在 `images` 文件夹中，所以请先在运行 Python 的地方创建这个文件夹。
+
+## 搭建并打印它 { #build-something-and-print-it }
+
+`build_crystal` 由结构、晶格常数（Å）和元素搭建晶体。`repeat` 是沿每个方向的晶胞数：
 
 ```python
 from mdapy.build import build_crystal
@@ -21,11 +25,11 @@ System: 2048 atoms (Cu2048)
   columns:  positions (3), element
 ```
 
-拿到任何原子体系后首先要做的就是打印它：它会告诉你原子、盒子以及现有的列。
+拿到每个新体系，都先打印它。你会看到它有多少个原子，盒子有多大，有哪些列。
 
 ## 按名称读取列 { #read-a-column-by-its-name }
 
-关于原子的一切都是一列，每一列的读取方式相同。得到的是一个 NumPy 数组，每个原子一行：
+原子的所有数据都是列，每一列的读法都相同。你得到一个 NumPy 数组，每个原子一行：
 
 ```python
 crystal["positions"]  # (2048, 3)，单位 Å
@@ -35,9 +39,9 @@ crystal["positions.x**2 + positions.y**2"]  # 基于各列的表达式
 crystal.box.volume  # 单位 Å³
 ```
 
-## 修改它：得到一个新体系 { #change-it-you-get-a-new-system }
+## 修改它：得到新的体系 { #change-it-you-get-a-new-system }
 
-用 `with_columns` 给部分原子换成另一种元素。数组可以是任意每个原子一个值的 NumPy 数组：
+`with_columns` 添加一列或替换一列。值可以是任何 NumPy 数组，每个原子一个值。这里每个原子随机地变成铜或镍：
 
 ```python
 import numpy as np
@@ -53,11 +57,11 @@ System: 2048 atoms (Ni1066 Cu982)
   columns:  positions (3), element
 ```
 
-`crystal` 仍然是纯铜。由于没有任何东西会在你不知情的情况下改变，你可以保留每一步的体系并进行比较。
+`crystal` 本身仍是纯铜。因为体系从不改变，你可以保留每一步的体系，之后再比较它们。
 
 ## 选择原子 { #select-atoms }
 
-`filter` 保留满足条件的原子，条件按你口头描述的方式书写：
+`filter` 保留满足条件的原子。你可以把条件写成字符串，也可以给出某一列必须有的值，或者两者都用：
 
 ```python
 top = alloy.filter("positions.z > 20")
@@ -70,9 +74,9 @@ print(len(top), len(nickel), len(top_nickel))
 512 1066 263
 ```
 
-## 表是一个 polars DataFrame { #the-table-is-a-polars-dataframe }
+## 这张表是 polars DataFrame { #the-table-is-a-polars-dataframe }
 
-其他任何需求，可以用 `system.table`，它是一个 [polars](https://pola.rs) DataFrame：
+其他的事都可以用 `system.table` 来做。它是 [polars](https://pola.rs) 的 DataFrame，可以使用这个包的所有工具。下面这一行统计每种元素的原子数：
 
 ```python
 print(alloy.table.group_by("element").len().sort("element"))
@@ -90,9 +94,9 @@ shape: (2, 2)
 └─────────┴──────┘
 ```
 
-## 查看并保存 { #look-at-it-and-save-it }
+## 查看它，保存它 { #look-at-it-and-save-it }
 
-`render` 绘制原子体系。`atoms` 选择要显示哪些原子，因此用一个 x 较小原子的掩码就可以把晶体切开：
+`render` 画出体系并保存图片。`atoms` 选择要画的原子。这里只画 x 较小的原子，相当于把晶体切开：
 
 ```python
 from mdapy.visualization import render
@@ -109,9 +113,9 @@ render(
 
 ![切开的随机铜镍合金](images/alloy.png)
 
-*fcc 晶格上随机分布的铜和镍，x 小于 15 Å 的那一半。*
+*合金中 x 小于 15 Å 的那一半。铜和镍随机地占据 fcc 晶格的格点。*
 
-`mdapy.io.write` 和 `mdapy.io.read` 支持任何常见格式，由文件名决定：
+`write` 把体系本身保存到文件，`read` 再读入它。格式由文件名决定：
 
 ```python
 from mdapy.io import read, write
@@ -127,8 +131,8 @@ print(len(back))
 
 ## 动手试试 { #try-it }
 
-1. 构建晶格常数为 3.303 Å 的 bcc 钽。
-2. 添加一列 `layer`，其值为 z 除以 3.303 的整数部分，并用 `color="layer"` 和离散色图 `colormap="labels"` 按它给图片着色。
+1. 搭建晶格常数为 3.303 Å 的 bcc 钽。
+2. 添加一列 `layer`，它的值是 z 除以 3.303 的整数部分。然后用 `color="layer"` 按这一列给图片着色，并使用 `colormap="labels"`，它给每个值一种单独的颜色。
 
 ??? note "参考答案"
 
@@ -138,6 +142,6 @@ print(len(back))
     render(layered, "images/layers.png", color="layer", colormap="labels")
     ```
 
-下一课：[向原子提问](analyses.md)。本课对应的参考页面是[原子体系](../../structures/system.md)、[修改原子体系](../../structures/changing.md)、[选择与排序原子](../../structures/selecting.md)和[渲染](../../analysis/visualization/rendering.md)。
+下一课：[向原子提问](analyses.md)。关于本课的更多内容，见[原子体系](../../structures/system.md)、[修改原子体系](../../structures/changing.md)、[选择与排序原子](../../structures/selecting.md)和[渲染](../../analysis/visualization/rendering.md)。
 
-<!-- translated from 1553bd81ee53 -->
+<!-- translated from 82fafb63b449 -->

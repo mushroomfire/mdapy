@@ -1,6 +1,6 @@
 # MDAPY 与 VASP
 
-MDAPY 写出计算所需的 POSCAR，读取其 CONTCAR 和 OUTCAR，把 VASP 作为计算器运行，并把其结果转成机器学习势的训练集。
+MDAPY 可以为 VASP 准备计算，并读取计算的结果。它写出 POSCAR，读取 CONTCAR 和 OUTCAR，把 VASP 作为计算器运行，还能把结果变成机器学习势的训练集。
 
 ```python
 import numpy as np
@@ -9,12 +9,12 @@ from mdapy.io import read, write
 
 slab = add_vacuum(build_crystal("fcc", 3.52, elements="Ni", repeat=(2, 2, 4)), 10.0)
 bottom = slab["positions"][:, 2] < 2.0
-movable = np.repeat(~bottom[:, None], 3, axis=1)  # 底部原子层固定
+movable = np.repeat(~bottom[:, None], 3, axis=1)  # 固定底部的几层原子
 write("POSCAR", slab.with_columns(movable=movable))  # 选择性动力学
 read("POSCAR").table["movable"]  # 读回与写出一致
 ```
 
-运行之后：
+计算结束后，读取弛豫后的结构和各个离子步：
 
 <!-- skip-test -->
 ```python
@@ -37,4 +37,4 @@ steps = read_trajectory("OUTCAR")  # 每个离子步，带能量、力、维里
 
 - [VASP wiki](https://www.vasp.at/wiki/)。
 
-<!-- translated from 34c3705fb398 -->
+<!-- translated from f0c0f72d1bb7 -->

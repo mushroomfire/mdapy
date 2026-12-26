@@ -1,6 +1,8 @@
 # 质心漂移
 
-`remove_drift` 平移轨迹的每一帧，使其原子的质心停留在参考帧中的位置，与 OVITO 的质心修正相同。在对位置做平均或画路径之前，它去掉整个体系的漂移，这种漂移可能来自不守恒动量的恒温器，或飞走的团簇。
+模拟中，有时整个体系都在移动，例如恒温器不保持动量守恒，或者团簇飞走了。这种漂移会干扰位置的平均值，也会干扰原子路径的图片。`remove_drift` 可以消除漂移：它移动每一帧，使原子的质心保持在参考帧中的位置。
+
+下面的例子画出十个原子的路径，它们一起漂移，穿过周期性的盒子。图中有未消除漂移和消除漂移两种情况：
 
 ```python
 import numpy as np
@@ -34,10 +36,10 @@ for name, these in (("drift", frames), ("steady", steady)):
     )
 ```
 
-![带漂移的路径](images/drift.png){ width="49%" }
-![去掉漂移的路径](images/steady.png){ width="49%" }
+![有漂移的路径](images/drift.png){ width="49%" }
+![没有漂移的路径](images/steady.png){ width="49%" }
 
-*十个原子在 200 帧中展开后的路径，沿 z 轴观察，每条路径用其原子的颜色，原子画在路径终点：整个体系向右上方漂移（左），以及质心保持在第一帧的位置（右）。*
+*十个原子在 200 帧中展开后的路径，沿 z 轴观察。每条路径的颜色与它的原子相同，原子画在路径的终点。左：整个体系向右上方漂移。右：质心保持在第一帧中的位置。*
 
 ## 参数 { #parameters }
 
@@ -45,19 +47,35 @@ for name, these in (("drift", frames), ("steady", steady)):
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `frames` | `System` 序列 | | 各帧，如 [`Trajectory`](../structures/trajectory.md)、其切片或列表 |
-| `reference` | int32 | `0` | 保持其质心的那一帧；负数从末尾数起 |
-| `atoms` | 掩码或索引 | 全部 | 第一帧中保持其质心的原子，相当于 OVITO 的“仅选中的原子” |
-| `unwrap` | bool | `True` | 跨越周期边界追踪原子以求质心，否则直接使用给定位置 |
+| `frames` | `System` 的序列 | | 各帧：[`Trajectory`](../structures/trajectory.md)、它的切片或列表 |
+| `reference` | int32 | `0` | 参考帧的索引，质心保持在这一帧中的位置；负的索引从末尾数起 |
+| `atoms` | 掩码或索引 | 全部 | 用哪些原子的质心，在第一帧中选择 |
+| `unwrap` | bool | `True` | `True`：跨过周期边界跟踪原子，再求质心；`False`：直接使用给出的位置 |
 
-质量取第一帧的 `mass` 列，否则取其元素的质量，再否则全部相等，此时得到几何中心。原子按 id 匹配，并像[均方位移](msd.md#parameters)中那样跨周期边界追踪：依据镜像标志，否则依据每一步的最近周期镜像。OVITO 直接使用给定的位置，与 `unwrap=False` 相同；对于卷回盒内的位置（原子越过边界时其质心会跳变），它只有在使用其展开轨迹（unwrap trajectories）修改器之后才给出正确的漂移，此时与 `unwrap=True` 相同。
+**质量。** 质量取自第一帧的 `mass` 列，没有这一列时由元素得到。如果两者都没有，所有质量相等，质心就是几何中心。
+
+**原子的对应和展开。** 与[均方位移](msd.md#parameters)相同。如果位置卷回盒内，那么原子跨过周期边界时，质心会突然跳动。因此，只有位置已经展开时，才使用 `unwrap=False`。
 
 ## 结果 { #results }
 
-返回长度与 `frames` 相同的帧序列，像 [`Trajectory`](../structures/trajectory.md) 一样使用时才读取：用整数索引给出一帧，用切片给出所选各帧，迭代则依次遍历。每一帧的所有原子平移同一个矢量，其他列和盒子不变；平移后原子可能位于盒外，[`wrap`](../structures/build/transform.md) 可把它们放回。它的 `shifts` 是 (T, 3) 的平移量（Å），即质心漂移反号。各帧质心在调用 `remove_drift` 时对各帧遍历一次求出。
+`remove_drift` 返回一个序列，帧数与 `frames` 相同。与 [`Trajectory`](../structures/trajectory.md) 一样，每一帧在用到时才读取，整数索引取出一帧，切片取出多帧。
+
+在每一帧中，所有原子都平移相同的距离。其他列和盒子不变。平移后，有些原子可能在盒子外面，可以用 [`wrap`](../structures/build/transform.md) 把它们放回盒内。
+
+属性 `shifts` 是 (T, 3) 的数组，包含各帧的平移（Å），也就是质心漂移的相反数。调用 `remove_drift` 时，MDAPY 会把所有帧读一遍，算出质心。
 
 ## 错误 { #errors }
 
-当没有帧、参考帧不在各帧之中、给出的原子不是第一帧的掩码或索引、所选原子质量之和为零，或各帧的原子不相同（同[均方位移](msd.md#errors)）时，`remove_drift` 抛出 `InvalidParameter`。
+遇到下面的情况，`remove_drift` 会抛出 `InvalidParameter`：
 
-<!-- translated from 5225e2a951a9 -->
+- 没有帧；
+- `reference` 不是其中的一帧；
+- `atoms` 不是第一帧的掩码或索引；
+- 所选原子的质量之和为零；
+- 各帧的原子不同，与[均方位移](msd.md#errors)的情况一样。
+
+## 另见 { #see-also }
+
+- OVITO 中相同的功能是它的质心修正（center of mass correction）。它直接使用给出的位置，相当于 `unwrap=False`。如果位置卷回盒内，要先使用它的 unwrap trajectories 修改器。
+
+<!-- translated from 019c34ce883f -->

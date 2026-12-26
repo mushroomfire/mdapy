@@ -1,10 +1,15 @@
 # Spatial correlation function
 
-`SpatialCorrelation` gives how a property of the atoms at one place goes
-with a property, the same or another, at a distance r from it: the
-correlation function ⟨P₁(0) P₂(r)⟩, from fast Fourier transforms on a grid
-up to half the box, and on request by a direct sum over the pairs of
-neighbors at short range, as OVITO's spatial correlation function does.
+The spatial correlation function shows how a property of the atoms at one place is related
+to a property at a distance r from it. It answers questions such as: how large are the
+precipitates of an alloy, or over which distance do the velocities of the atoms agree? The
+two properties can be the same, for example the copper content here and there, or
+different ones.
+
+In MDAPY it is the class `SpatialCorrelation`. It computes the function ⟨P₁(0) P₂(r)⟩ of
+two properties P₁ and P₂ on a grid with fast Fourier transforms, up to half the box. A
+grid cannot resolve the shells of neighbors, so you can also ask for a direct sum over the
+pairs of atoms at short distances:
 
 ```python
 import numpy as np
@@ -48,12 +53,12 @@ with plot.style():
 
 ![Correlation of copper in nickel](images/spatial-correlation.png)
 
-*Copper atoms go with copper atoms within the size of the precipitates:
-the correlation of the copper fraction falls from 0.75 at the nearest
-neighbors, which the atoms at the surface of a precipitate share with
-nickel, to none over about 16 Å, their diameter. The grid, whose cells
-are some 3 Å wide, blurs the shortest distances, which the shells of
-neighbors of the direct sum resolve.*
+*The correlation of copper with copper in nickel that contains copper precipitates of 16 Å
+diameter. It is 0.75 for nearest neighbors. It is not 1, because atoms at the surface of a
+precipitate also have nickel neighbors. The correlation falls to 0.05 at 14 Å and to 0.03
+at 17 Å, just beyond the diameter of the precipitates. The cells of the grid are about 3 Å
+wide and blur the shortest distances, which the direct sum over the shells of neighbors
+resolves.*
 
 ## Parameters
 
@@ -64,26 +69,29 @@ neighbors of the direct sum resolve.*
 | `first` | str | | | a column of one value per atom, a component such as `"velocities.x"`, or an expression over the columns |
 | `second` | str | `first` | | the other property; by default the autocorrelation of the first |
 | `grid_spacing` | float64 | 3.0 | Å | the approximate size of the cells of the grid: each box vector is cut into as many cells of at least this length as fit |
-| `window` | bool | `True` | | weight the atoms by a Hann window along the box vectors that are not periodic, which takes away the ringing of the edges of the box |
-| `direct` | bool | `False` | | also sum the correlation over the pairs of neighbors closer than `cutoff` |
+| `window` | bool | `True` | | weight the atoms by a Hann window along the box vectors that are not periodic, which removes the ripples that the edges of the box would cause |
+| `direct` | bool | `False` | | also sum the correlation directly over the pairs of atoms closer than `cutoff` |
 | `cutoff` | float64 | 5.0 | Å | the reach of the direct sum |
 | `bins` | int32 | 50 | | the number of bins of the direct sum |
 
-`compute(system)` takes the atoms in their box; along the periodic box
-vectors atoms outside the box count in the cells they fold back into,
-along the others they are left out.
+`compute(system)` takes the atoms in their box. Along a periodic box vector, an atom
+outside the box counts in the cell into which it folds back, so the functions are the
+same for every periodic image of an atom. Along the other box vectors, atoms outside the
+box are left out. In OVITO an atom outside the box can count in another cell than its
+image inside. Before you compare the two, wrap the atoms with
+[`mdapy.transform.wrap`](../structures/build/transform.md).
 
 ## Results
 
-A `SpatialCorrelationResult`:
+`compute` returns a `SpatialCorrelationResult`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
 | `r` | (bins,) float64 | Å | the centers of the distance bins of the grid, each as wide as half the shortest distance between opposite faces of the box over their number |
-| `correlation` | (bins,) float64 | | the correlation function from the grid |
-| `rdf` | (bins,) float64 | | the radial distribution function of the same grid |
+| `correlation` | (bins,) float64 | | the correlation function from the grid; 0 in a bin without grid points |
+| `rdf` | (bins,) float64 | | the radial distribution function of the same grid; 0 in a bin without grid points |
 | `q` | (wavevectors,) float64 | 1/Å | the centers of the wavevector bins |
-| `reciprocal` | (wavevectors,) float64 | | the correlation function in reciprocal space; of two properties equal to 1, the structure factor |
+| `reciprocal` | (wavevectors,) float64 | | the correlation function in reciprocal space, in the units of the two properties times Å³; for two properties equal to 1, the structure factor divided by the number density |
 | `means` | (2,) float64 | | the mean of each property over the atoms |
 | `mean_squares` | (2,) float64 | | the mean of the square of each property |
 | `mean_product` | float64 | | the mean over the atoms of the product of the two properties |
@@ -91,38 +99,59 @@ A `SpatialCorrelationResult`:
 | `neighbor_correlation` | (bins,) float64 or `None` | | the correlation function summed over the pairs of neighbors, with `direct` |
 | `neighbor_rdf` | (bins,) float64 or `None` | | the radial distribution function of the pairs of neighbors, with `direct` |
 
-These are OVITO's tables `correlation-real-space`,
-`correlation-real-space-rdf`, `correlation-reciprocal-space`,
-`correlation-neighbor` and `correlation-neighbor-rdf`, and its attributes
-`mean1`, `mean2`, `variance1`, `variance2` and `covariance`, which are the
-means, the mean squares and the mean product. OVITO's plots offer three
-normalizations, each a line of NumPy as above: by the radial distribution
-function, `correlation / rdf`; by the covariance,
-`(correlation - means.prod()) / (mean_product - means.prod())`; and the
-difference correlation,
-`(mean_squares.sum() / 2) - correlation`. Atoms whose value is NaN are left
-out of the grid and make the means NaN.
+**Normalization.** The correlation function still contains the radial distribution
+function and the means of the two properties. Divide by the radial distribution function
+first: `mean = correlation / rdf` is the mean product of the properties of two atoms at
+the distance r. A bin without grid points gives NaN. Two more functions follow from
+`mean`:
 
-The functions are the same whichever periodic image of an atom is given. In OVITO an
-atom outside the box may count in another cell than its image inside, so wrap the atoms
-([`mdapy.transform.wrap`](../structures/build/transform.md)) before you compare the two.
+- the normalized correlation, `(mean - means.prod()) / (mean_product - means.prod())`,
+  which is 0 where there is no correlation;
+- the difference correlation, `mean_squares.sum() / 2 - mean`, which is half the mean
+  square difference of the two properties.
+
+The plots of OVITO offer the division by the radial distribution function, the division by
+the covariance and the difference correlation.
+
+The example above computes the normalized correlation. For a property with itself, it is 1
+where the property is always the same at both places.
+
+**The names in OVITO.** The arrays correspond to the tables `correlation-real-space`,
+`correlation-real-space-rdf`, `correlation-reciprocal-space`, `correlation-neighbor` and
+`correlation-neighbor-rdf` of OVITO. The means, the mean squares and the mean product
+correspond to its attributes `mean1`, `mean2`, `variance1`, `variance2` and `covariance`.
+
+**Missing values.** Atoms whose value is NaN are left out of the correlation on the grid,
+but they still count in `rdf`. The means become NaN, and so do the bins of the direct sum
+that contain such an atom.
 
 ## Errors
 
-`SpatialCorrelation` raises `InvalidParameter` for a grid spacing or a
-cutoff that is not positive, and a number of bins that is not a positive
-integer; `compute` raises it for a property that is not one number per
-atom, a system of no atoms, and a grid spacing larger than half the
-shortest distance between opposite faces of the box.
+The constructor raises `InvalidParameter`
+
+- when `grid_spacing` or `cutoff` is not positive;
+- when `bins` is not a positive integer.
+
+`compute` raises `InvalidParameter`
+
+- when the system has no atoms;
+- when a property is not one number per atom;
+- when `grid_spacing` is larger than half the shortest distance between opposite faces of
+  the box;
+- when `grid_spacing` is so small that the grid would have more than 10<sup>12</sup>
+  cells.
 
 ## Definition
 
-Each property is summed over the atoms in the cells of a grid of
-$n_a \times n_b \times n_c$ cells along the box vectors, $n_a$ the length
-of $\mathbf a$ over the grid spacing, rounded down; an atom falls in the
-cell its fractional coordinates times $n$ give, rounded down. With
-$\hat P_1$, $\hat P_2$ and $\hat\rho$ the discrete Fourier transforms of the
-grids of the two properties and of the number of atoms,
+**The grid.** The box is divided into $n_a \times n_b \times n_c$ cells along the box
+vectors, where $n_a$ is the length of $\mathbf a$ divided by the grid spacing, rounded
+down. The values of each property are summed over the atoms of each cell. The cell of an
+atom is its fractional coordinates times $n$, rounded down. Along a periodic box vector,
+an atom outside the box is first folded back into it. Along the other box vectors, it is
+left out.
+
+Let $\hat P_1$, $\hat P_2$ and $\hat\rho$ be the discrete Fourier transforms of the grids
+of the two properties and of the number of atoms. The correlation functions are
 
 $$
 C(\mathbf q) = \frac{V}{N^2}\,\operatorname{Re}\,\hat P_1(\mathbf q)\,\hat P_2^*(\mathbf q),
@@ -130,17 +159,23 @@ C(\mathbf q) = \frac{V}{N^2}\,\operatorname{Re}\,\hat P_1(\mathbf q)\,\hat P_2^*
 C(\mathbf r) = \frac{1}{N^2}\sum_{\mathbf q} \hat P_1(\mathbf q)\,\hat P_2^*(\mathbf q)\,e^{i\mathbf q\cdot\mathbf r},
 $$
 
-where $\mathbf q$ are the wave vectors of the grid, $\mathbf r$ the vectors between
-its points, $V$ the volume of the box, $N$ the number of atoms, $i$ the imaginary
-unit, $^*$ the complex conjugate and $\operatorname{Re}$ the real part. The second,
-with $|\hat\rho|^2$, gives the radial distribution function of the grid. Both are averaged over the grid points in shells of
-$|\mathbf q|$ or $|\mathbf r|$, leaving out the origin. The direct sum adds
-$P_1(i)\,P_2(j)$, the first property of atom $i$ times the second of atom $j$, over
-the ordered pairs closer than the cutoff in bins of
-its distance and divides by $N^2 / V$ times the volume of the shell of each
-bin, as the radial distribution function does.
+Here $\mathbf q$ are the wave vectors of the grid, $\mathbf r$ the vectors between its
+points, $V$ the volume of the box, $N$ the number of atoms, $i$ the imaginary unit, $^*$
+the complex conjugate and $\operatorname{Re}$ the real part. The second formula with
+$|\hat\rho|^2$ gives the radial distribution function of the grid. Both functions are
+averaged over the grid points in shells of $|\mathbf q|$ or $|\mathbf r|$, without the
+origin.
+
+**The direct sum.** MDAPY adds $P_1(i)\,P_2(j)$, the first property of atom $i$ times the
+second property of atom $j$, over the ordered pairs of atoms closer than the cutoff, in
+bins of their distance. It divides each bin by $N^2 / V$ times the volume of its shell, as
+for the radial distribution function.
 
 ## See also
 
-- OVITO [Spatial correlation function](https://docs.ovito.org/reference/pipelines/modifiers/correlation_function.html).
-- [Radial distribution function](rdf.md) and [structure factor](structure-factor.md).
+- The [radial distribution function](rdf.md) and the [structure
+  factor](structure-factor.md) describe the positions of the atoms alone.
+- The [bond-orientational correlation](bond-orientational-correlation.md) compares the
+  orientations of the surroundings of two atoms.
+- OVITO has the same analysis as [Spatial correlation
+  function](https://docs.ovito.org/reference/pipelines/modifiers/correlation_function.html).

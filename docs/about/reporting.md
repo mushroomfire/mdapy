@@ -1,9 +1,8 @@
 # Reporting a problem
 
-Problems and questions go to the
-[issue tracker](https://github.com/mushroomfire/mdapy/issues). `show_versions`
-prints what a report needs to say about the installation and the machine: paste
-its output into the issue.
+Please send problems and questions to the
+[issue tracker](https://github.com/mushroomfire/mdapy/issues). When you report a problem, paste
+the output of `show_versions` into the issue. It describes the installation and the machine:
 
 ```python
 import mdapy as mp
@@ -41,6 +40,7 @@ nvidia-cufft-cu12    not installed
 nvidia-cusolver-cu12 not installed
 ovito                3.18.0
 pymatgen-core        2026.10.16
+torch                2.11.0
 ```
 
 ## Parameters
@@ -60,23 +60,24 @@ with open("report.txt", "w") as report:
 
 | Line | Meaning |
 |---|---|
-| Atom indices | 32 bits, or 64 in a build for more atoms ([64-bit atom indices](../getting-started/installation.md#64-bit-atom-indices)). |
-| glibc | The C library in use, on Linux only ([An old Linux](../getting-started/installation.md#an-old-linux)). |
-| Logical CPUs | Those of the machine, and how many of them this process may use: fewer in a job of a cluster or under `taskset`. |
-| MDAPY threads | How many threads MDAPY is using now ([Parallelism](../structures/parallelism.md)). |
-| GPU | The one that traces pictures and how, or `none found` ([Pictures on the GPU](../getting-started/installation.md#pictures-on-the-gpu)). |
-| FFmpeg | Whether [movies](../analysis/visualization/movies.md) can be written. |
-| numpy | Its version and, in parentheses, the linear algebra library as numpy names it. On conda-forge that is only `blas`, whichever library conda installed. |
-| numpy to seekpath | What MDAPY requires. |
-| The packages below them | What the code of MDAPY uses when they are installed, each for a feature of its own. |
+| Atom indices | 32 bits, or 64 bits in a build for more atoms ([64-bit atom indices](../getting-started/installation.md#64-bit-atom-indices)). |
+| glibc | The version of the C library in use. Only on Linux ([An old Linux](../getting-started/installation.md#an-old-linux)). |
+| Logical CPUs | The number of the machine, and how many of them this process may use. In a job on a cluster or under `taskset` it may use fewer. |
+| MDAPY threads | How many threads MDAPY uses now ([Parallelism](../structures/parallelism.md)). |
+| GPU | The GPU that draws pictures, and how, or `none found` ([Pictures on the GPU](../getting-started/installation.md#pictures-on-the-gpu)). |
+| GPU part | The package with the GPU part of MDAPY and the GPU on which it runs, or `none` when it is not installed ([On a GPU](../getting-started/installation.md#on-a-gpu)). |
+| FFmpeg | Whether MDAPY can write [movies](../analysis/visualization/movies.md). |
+| numpy | Its version and, in parentheses, the linear algebra library under the name that numpy uses. On conda-forge this is always `blas`, whichever library conda installed. |
+| numpy to seekpath | The packages that MDAPY requires. |
+| The packages below them | Optional packages, each used for a feature of its own when it is installed. |
 
-The versions of the packages are read from their installed files, so nothing is
-imported, and the report takes less than a second.
+`show_versions` reads the versions of the packages from their installed files and does not import
+them, so the report takes less than a second.
 
 ## Which form
 
-A [new issue](https://github.com/mushroomfire/mdapy/issues/new/choose) starts from one of
-five forms; each puts its label on the issue. Choose by what you have:
+A [new issue](https://github.com/mushroomfire/mdapy/issues/new/choose) starts from one of five
+forms, and each form gives the issue its label. Choose the one that fits:
 
 | Form | Label | When | For example |
 |---|---|---|---|
@@ -86,22 +87,25 @@ five forms; each puts its label on the issue. Choose by what you have:
 | Documentation | `documentation` | a page is wrong, missing or unclear, or an example does not run | a parameter with no explanation; a picture whose code is not on its page |
 | Question | `question` | how to do something, or anything you are not sure where to put | how to compute a property per grain; which analysis suits a liquid |
 
-When unsure between a bug and a question, ask a question: a question that turns out to be a
-bug gets the label of one. Search the [issues](https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue)
-first, closed ones too: the answer may be there. One problem per issue.
+If you are not sure whether something is a bug, use the question form. If it turns out to be a
+bug, the issue gets that label later. Please search the
+[issues](https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue) first, including the closed
+ones, because the answer may already be there. Write one issue for each problem.
 
 ## What to write
 
-The form for a bug asks for what lets a problem be reproduced:
+The form for a bug asks for everything that is needed to reproduce the problem:
 
 - what happened, and what you expected;
-- the shortest script that shows the problem and runs as it is, with a structure
-  from [`build_crystal`](../reference/api/build.md#mdapy.build.build_crystal) if the problem
-  allows it, or else the smallest file that shows it;
-- the full message of the error, all of the traceback;
+- the shortest script that shows the problem and runs as it is. If possible, use a structure from
+  [`build_crystal`](../reference/api/build.md#mdapy.build.build_crystal), or else attach the
+  smallest file that shows the problem;
+- the full error message with the whole traceback;
 - the output of `show_versions`.
 
-A feature request asks what it is for, how you would call it, and how its results can be
-checked: MDAPY takes a feature when an analytic result, mature software or the paper
-that defines the method confirms it. A report on performance asks for the time or memory
-measured, for how many atoms and threads, and a script that measures it.
+The form for a feature request asks what the feature is for, how you would call it, and how its
+results can be checked. MDAPY accepts a feature when an analytic result, mature software or the
+paper that defines the method can confirm it.
+
+The form for performance asks for the time or memory that you measured, the numbers of atoms and
+threads, and a script that measures it.

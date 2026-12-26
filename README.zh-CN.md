@@ -54,7 +54,7 @@ MDAPY 是做**原子尺度模拟**的 Python 程序包，搭建结构、模拟�
 - **端到端的机器学习势。** MIRAP 是原生支持的：MDAPY 在 GPU 上训练模型，不依赖 PyTorch。训练好的模型可以直接用于自带的分子动力学，在 CPU 或 GPU 上运行；训练集的生成、标注和检查也都能完成。
 - **功能丰富。** 超过 50 种分析；缺陷能量、弹性常数、声子、热导率、自由能、熔点和相图；从 EAM 到 MIRAP 的势函数。每项功能只需一次调用，几乎所有性质计算都可以使用任意计算器。
 - **轻量。** 只依赖 NumPy、polars、matplotlib、spglib 和 seekpath，不携带任何第三方代码。
-- **可靠。** 测试覆盖 99 % 以上的代码，将每项功能与解析结果和成熟软件进行比较，并在 Linux、macOS 和 Windows 上运行。
+- **可靠。** 不需要 GPU 的代码，99 % 以上有测试覆盖；测试将每项功能与解析结果和成熟软件进行比较，并在 Linux、macOS 和 Windows 上运行。
 - **快速。** 计算量大的部分用 C++ 在自带的并行引擎上运行，分子动力学和 DFT 全程在 GPU 上运行（[性能测试](https://mushroomfire.github.io/mdapy/zh/performance/)）。
 - **互操作。** 原子体系可以与 [ASE](https://wiki.fysik.dtu.dk/ase/)、[OVITO](https://www.ovito.org)、[pymatgen](https://pymatgen.org) 和 [freud](https://freud.readthedocs.io) 相互转换；任何 ASE 计算器或 [LAMMPS](https://www.lammps.org) 相互作用都可以作为计算器。
 - **可预期且稳定。** 名称说明代码的功能，`System` 从不原地修改，全程使用同一套单位制。为某个 2.x 版本写的脚本在之后的 2.x 版本里仍能运行，最多需要改一处 import，而且会先给出警告（[兼容性](https://mushroomfire.github.io/mdapy/zh/about/compatibility/)）。
@@ -253,4 +253,4 @@ pytest
 
 Mozilla Public License 2.0，见 [LICENSE](https://github.com/mushroomfire/mdapy/blob/master/LICENSE)：MDAPY 可以用于任何软件，无论开源还是闭源；对其自身文件的修改须在相同许可证下共享。
 
-<!-- translated from f7beaf907025 -->
+<!-- translated from 6bccfe9353f0 -->

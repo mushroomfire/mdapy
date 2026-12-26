@@ -345,7 +345,7 @@ plugins:
             Time series: 时间序列
             Difference between frames: 帧间差值
             Frozen values: 冻结值
-            Smoothed trajectories: 轨迹平滑
+            Smoothed trajectories: 平滑轨迹
             Trajectory lines: 轨迹线
             Spatial binning: 空间分箱
             Histograms: 直方图

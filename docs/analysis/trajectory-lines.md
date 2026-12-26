@@ -1,8 +1,11 @@
 # Trajectory lines
 
-`trajectory_lines` gives the path of each atom over the frames of a
-trajectory, followed through the periodic boundaries, as OVITO's generate
-trajectory lines does; `render(lines=...)` draws the paths.
+A picture of the paths of atoms shows how they move, for example how they diffuse from
+site to site. `trajectory_lines` computes the path of each atom over the frames of a
+trajectory and follows it through the periodic boundaries. `render(lines=...)` draws the
+paths.
+
+The example draws the paths of twelve atoms that wander through a periodic box:
 
 ```python
 import numpy as np
@@ -39,9 +42,9 @@ render(
 
 ![Paths of wandering atoms](images/trajectory-lines.png)
 
-*The paths of twelve atoms over 300 frames, each in the color of its atom, cut at
-the faces of the periodic box and moved in through the opposite faces, and the
-atoms where they end.*
+*The paths of twelve atoms over 300 frames. Each path has the color of its atom, which is
+drawn at the end of the path. At a face of the periodic box a path is cut and continues at
+the opposite face.*
 
 ## Parameters
 
@@ -50,27 +53,34 @@ atoms where they end.*
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `frames` | iterable of `System` | | the frames, such as a [`Trajectory`](../structures/trajectory.md) or a slice of one, read one at a time |
-| `atoms` | mask or indices | all | the atoms of the first frame whose paths are wanted |
-| `unwrap` | bool | `True` | follow the atoms through the periodic boundaries, or take the positions as they are |
+| `atoms` | mask or indices | all | the atoms whose paths are computed, chosen in the first frame |
+| `unwrap` | bool | `True` | `True`: follow the atoms through the periodic boundaries; `False`: take the positions as they are |
 
-The atoms are matched by their ids and unwrapped as for the
-[mean squared displacement](msd.md#parameters): by the image flags, or else
-through the nearest periodic image of each step. OVITO follows the nearest
-image only, so that its lines of atoms that move more than half the box
-between frames differ.
+The atoms are matched and unwrapped as for the [mean squared
+displacement](msd.md#parameters).
 
-`render` draws polylines with `lines`, `line_radius` (Å, 0.1 as OVITO's
-line width of 0.2), `line_color`, one or one for each line, and `wrap_lines`, which cuts the lines at
-the periodic faces of the box and moves the parts outside in through the
-opposite faces; see [Rendering](visualization/rendering.md#parameters).
+**Drawing.** `render` draws polylines with these parameters, which
+[Rendering](visualization/rendering.md#parameters) describes in full:
+
+- `lines` are the paths;
+- `line_radius` is their radius in Å; the default 0.1 corresponds to the line width of 0.2
+  in OVITO;
+- `line_color` is one color, or one for each line;
+- `wrap_lines` cuts the lines at the periodic faces of the box and moves the parts outside
+  to the opposite faces.
 
 ## Results
 
-A (M, T, 3) float64 array: the position of each atom chosen in each frame,
-the atoms in the order of the first frame.
+`trajectory_lines` returns an (M, T, 3) float64 array with the position of each chosen
+atom in each frame. The atoms are in the order of the first frame.
 
 ## Errors
 
-`trajectory_lines` raises `InvalidParameter` as the
-[mean squared displacement](msd.md#errors) does, and for atoms that are not
-a mask or indices of the first frame.
+`trajectory_lines` raises `InvalidParameter` when `atoms` is not a mask or indices of the
+first frame, and in the same cases as the [mean squared displacement](msd.md#errors).
+
+## See also
+
+- OVITO has the same function as its generate trajectory lines modifier. It ignores image
+  flags and always follows the nearest image. If the frames have image flags, its lines
+  therefore differ for atoms that move more than half the box between two frames.

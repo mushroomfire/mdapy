@@ -1,8 +1,12 @@
 # Time series
 
-`TimeSeries` gives a quantity in every frame of a trajectory, as OVITO's
-time series: a column of the atoms reduced to one number in each frame, as
-[`reduce`](reduce.md) does, or anything a function computes from a frame.
+`TimeSeries` computes a quantity in every frame of a trajectory, so that you can plot it
+against the time. The quantity is either a column of the atoms, which is reduced to one
+number per frame as with [`reduce`](reduce.md), or anything that a function computes from
+a frame.
+
+The example heats copper from 300 K to 1200 K and computes the spread of one velocity
+component and the temperature in each frame:
 
 ```python
 import numpy as np
@@ -32,8 +36,6 @@ heated = TimeSeries(temperature).compute(frames)
 heated.timestep, heated.values  # (20,) each
 ```
 
-The temperature of each frame:
-
 ```python
 from mdapy.visualization import plot
 
@@ -47,8 +49,8 @@ with plot.style():
 
 ![The temperature of each frame](images/time-series.png)
 
-*The kinetic temperature of the 2048 atoms follows the ramp from 300 K to
-1200 K, within the spread of a sample of that size.*
+*The kinetic temperature of 2048 atoms in each frame. It follows the ramp from 300 K to
+1200 K, within the statistical scatter of a sample of this size.*
 
 ## Parameters
 
@@ -56,32 +58,33 @@ with plot.style():
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `quantity` | str or callable | | a column of numbers, a component such as `"positions.z"` or an expression over the columns, reduced by `operation` in each frame; or a function of a frame that gives a number, or an array of the same shape in every frame. Positions are those in the frame, not followed through the periodic boundaries |
+| `quantity` | str or callable | | a column of numbers, a component such as `"positions.z"`, or an expression over the columns, which `operation` reduces in each frame; or a function that takes a frame and returns a number, or an array with the same shape in every frame. Positions are taken as they are in the frame and are not followed across periodic boundaries |
 | `operation` | str | `"mean"` | for a column, one of the [operations of `reduce`](reduce.md#parameters) |
 
 `compute(frames)` takes an iterable of systems, such as a
-[`Trajectory`](../structures/trajectory.md) or a slice of one, read one
-at a time; `trajectory[::10]` takes every tenth frame.
+[`Trajectory`](../structures/trajectory.md) or a slice of one, and reads one frame at a
+time. `trajectory[::10]` selects every tenth frame.
 
 ## Results
 
-A `TimeSeriesResult`:
+`compute` returns a `TimeSeriesResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `frame` | (F,) int64 | the place of each frame among those given, from 0 |
-| `values` | (F,) or (F, k) float64 | the quantity in each frame; one column per component or value |
-| `timestep` | (F,) int64 or None | the timestep of each frame, where every frame has one in its information |
-| `name` | str or `None` | the column; None for a function |
+| `frame` | (F,) int64 | the position of each frame in the sequence that you gave, from 0 |
+| `values` | (F,) or (F, k) float64 | the quantity in each frame, with one column per component or value |
+| `timestep` | (F,) int64 or None | the timestep of each frame; `None` unless every frame has one in its information |
+| `name` | str or `None` | the name of the column, or `None` for a function |
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a quantity that is neither a
-column name nor a function, or an unknown operation; `compute` raises it
-without frames, for a function whose result changes its shape, and as
-`reduce` does.
+The constructor raises `InvalidParameter` when `quantity` is neither a name nor a
+function, or when the operation is unknown. `compute` raises it when there are no frames,
+when the result of the function changes its shape, and in the same cases as
+[`reduce`](reduce.md#errors).
 
 ## See also
 
-- [Time averages](time-average.md): the mean over the frames.
-- OVITO [Time series](https://docs.ovito.org/reference/pipelines/modifiers/time_series.html).
+- [Time averages](time-average.md) computes the mean over the frames.
+- OVITO has the same analysis as [Time
+  series](https://docs.ovito.org/reference/pipelines/modifiers/time_series.html).

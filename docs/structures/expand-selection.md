@@ -1,9 +1,9 @@
 # Expanding a selection
 
-`mdapy.neighbor.expand_selection` grows a selection of atoms by their
-neighbors: the atoms within a cutoff of a selected atom, the nearest
-neighbors of each selected atom, or the atoms bonded to one, as many times
-as asked, as OVITO's expand selection modifier does.
+`mdapy.neighbor.expand_selection` adds the neighbors of the selected atoms to a selection,
+like OVITO's expand selection modifier. The neighbors can be the atoms within a cutoff, a
+fixed number of nearest atoms, or the atoms that are bonded to a selected one. You can
+repeat the step to reach neighbors of neighbors.
 
 ```python
 import numpy as np
@@ -18,7 +18,7 @@ nearest = expand_selection(crystal, center, num_neighbors=12)  # the same 13
 upper = expand_selection(crystal, crystal["positions"][:, 2] > 15, cutoff=3.0)  # a mask
 ```
 
-The two shells about an atom in the middle, cut open:
+This cuts the crystal open to show the two shells around an atom in the middle:
 
 ```python
 from mdapy.visualization import render
@@ -49,7 +49,9 @@ render(
 
 ![Two shells about an atom](images/expand-selection.png)
 
-*The lower half of the crystal seen from above, cut through the atom in the middle.*
+*The lower half of the crystal seen from above, cut through the atom in the middle (red).
+Around it are its nearest neighbors (green) and the atoms added in the second step
+(blue).*
 
 ## Parameters
 
@@ -58,36 +60,41 @@ render(
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms and the box |
-| `atoms` | (N,) bool or indices | | | the atoms selected |
+| `atoms` | (N,) bool or indices | | | the atoms to start from |
 | `cutoff` | float64 | | Å | add the atoms closer than this to a selected atom |
-| `num_neighbors` | int32 | | | add the `num_neighbors` nearest neighbors of each selected atom |
-| `bonds` | bool | `False` | | add the atoms bonded to a selected atom, by the bonds of the [topology](topology.md) |
-| `iterations` | int32 | 1 | | how many times the selection grows, each time by the neighbors of every atom selected so far; 0 leaves it as it is |
+| `num_neighbors` | int32 | | | add this many nearest neighbors of each selected atom |
+| `bonds` | bool | `False` | | add the atoms that a bond of the [topology](topology.md) joins to a selected atom |
+| `iterations` | int32 | 1 | | how many times the selection grows. Each time, the neighbors of all atoms selected so far are added. 0 leaves the selection as it is |
 
-Give exactly one of `cutoff`, `num_neighbors` and `bonds`. Neighbors are
-found through the periodic boundaries, with the
-[neighbor lists](neighbor.md) of MDAPY.
+Give exactly one of `cutoff`, `num_neighbors` and `bonds`. With the first two, neighbors
+are also found across periodic boundaries, as in a [neighbor list](neighbor.md).
 
 ## Results
 
-A boolean mask of one value per atom: the atoms selected and those added.
-With `num_neighbors`, an atom joins when it is one of the nearest neighbors
-of a selected atom, not the other way around, as in OVITO. The selection
-stops growing early once a step adds nothing.
+The function returns a boolean mask with one value per atom, true for the original
+selection and the added atoms.
+
+With `num_neighbors`, an atom is added when it is among the nearest neighbors of a
+selected atom. It is not enough that a selected atom is among its own nearest neighbors.
+OVITO does the same.
 
 ## Errors
 
 `expand_selection` raises
-[`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)
-when not exactly one of `cutoff`, `num_neighbors` and `bonds` is given, when
-`iterations` is not an integer or is negative, when `atoms` is not a mask
-or indices of the system, and as
-[`NeighborList.build`](neighbor.md#building) for the cutoff and the number
-of neighbors;
-[`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty) with
-`bonds` when the system has no bonds.
+[`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter) when
+
+- not exactly one of `cutoff`, `num_neighbors` and `bonds` is given;
+- `iterations` is negative or not an integer;
+- `atoms` is not a mask or indices of the system;
+- [`NeighborList.build`](neighbor.md#building) refuses the cutoff or the number of
+  neighbors.
+
+It raises [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)
+when `bonds` is set and the system has no bonds.
 
 ## See also
 
-- OVITO's [expand selection](https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html).
-- [Selecting and ordering atoms](selecting.md).
+- OVITO's [expand
+  selection](https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html)
+  is the corresponding modifier.
+- [Selecting and ordering atoms](selecting.md) describes how to make the first selection.

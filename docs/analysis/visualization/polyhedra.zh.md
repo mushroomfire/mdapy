@@ -1,6 +1,8 @@
 # 配位多面体 { #coordination-polyhedra }
 
-`CoordinationPolyhedra` 构建某些原子的近邻的凸包，与 OVITO 的配位多面体相同：钙钛矿中钛周围氧的八面体、硅酸盐中的四面体。这些多面体作为一个供 [`render`](rendering.md) 使用的三角形网格给出，并带每个的体积。
+许多晶体最容易理解为多面体的堆积，例如钙钛矿中钛周围的氧八面体，或硅酸盐中的四面体。一个原子的配位多面体是它的近邻的凸包。`CoordinationPolyhedra` 把这些多面体构建为一个三角形网格，由 [`render`](rendering.md) 画出，并计算每个多面体的体积。
+
+下面的例子构建并画出 SrTiO₃ 的 TiO₆ 八面体：
 
 ```python
 import numpy as np
@@ -34,7 +36,9 @@ render(
 
 ![钙钛矿的八面体](images/polyhedra.png)
 
-*SrTiO₃ 重复 3 × 3 × 3 次：TiO₆ 八面体（蓝色）、其顶角的氧（红色）以及它们之间的锶（绿色）。位于盒子面上原子周围的八面体完整地伸出盒外。`mesh_color` 也接受每个三角形一种颜色，如各自所属原子的颜色，`colors[octahedra.atoms[octahedra.owners]]`。*
+*重复 3 × 3 × 3 次的 SrTiO₃。TiO₆ 八面体为蓝色，顶点是氧（红色），八面体之间是锶（绿色）。盒子面上的原子周围的八面体是完整的，会伸出盒子。*
+
+要给每个多面体单独着色，请用 `mesh_color` 给出每个三角形的颜色。例如，`colors[octahedra.atoms[octahedra.owners]]` 是每个多面体中心原子的颜色。
 
 ## 参数 { #parameters }
 
@@ -42,25 +46,27 @@ render(
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `cutoff` | float64 | | Å | 比它近的近邻 |
-| `num_neighbors` | int32 | | | 这么多个最近邻 |
-| `bonds` | bool | `False` | | 与每个原子成键的原子，按[拓扑](../../structures/topology.md)中的键，与 OVITO 相同 |
+| `cutoff` | float64 | | Å | 使用距离小于该值的近邻 |
+| `num_neighbors` | int32 | | | 使用这么多个最近邻 |
+| `bonds` | bool | `False` | | 使用与每个原子成键的原子，键取自[拓扑](../../structures/topology.md)，与 OVITO 相同 |
 
-三者恰好给一个。`compute(system, *, atoms=None)` 在布尔掩码或索引指定的原子周围构建多面体，默认全部原子。近邻通过 MDAPY 的[近邻列表](../../structures/neighbor.md)跨周期边界查找；每个多面体都围绕其原子完整构建，即使伸出盒外。处于同一平面的近邻构成一个面，再分割成三角形。
+三者只给出一个。
+
+`compute(system, *, atoms=None)` 在布尔掩码或索引所选的原子周围构建多面体，默认是全部原子。它用 MDAPY 的[近邻列表](../../structures/neighbor.md)跨过周期边界寻找近邻。每个多面体都是完整的，即使它伸出盒子。位于同一平面的近邻构成一个面，这个面再切成三角形。
 
 ## 结果 { #results }
 
-返回 `CoordinationPolyhedraResult`：
+`compute` 返回 `CoordinationPolyhedraResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `mesh` | `TriangleMesh` | 每个多面体的三角形，从外部看为逆时针；其顶点是紧邻该原子的近邻 |
-| `atoms` | (M,) int64 | 每个多面体中心的原子 |
+| `mesh` | `TriangleMesh` | 所有多面体的三角形，从外面看是逆时针方向；顶点是近邻的周期镜像中靠近中心原子的那些 |
+| `atoms` | (M,) int64 | 每个多面体中心原子的索引 |
 | `owners` | (F,) int64 | 每个三角形所属的多面体，是 `atoms` 中的索引 |
-| `volumes` | (M,) float64 | 每个多面体的体积（Å³）；近邻少于四个或共面时为 0 |
+| `volumes` | (M,) float64 | 每个多面体的体积（Å³）；近邻少于四个，或都在同一平面时为 0 |
 
 ## 错误 { #errors }
 
-`cutoff`、`num_neighbors` 和 `bonds` 没有恰好给一个时，`CoordinationPolyhedra` 抛出 `InvalidParameter`；原子不是体系的掩码或索引时，以及 [`NeighborList.build`](../../structures/neighbor.md#building) 拒绝的情况下，`compute` 抛出 `InvalidParameter`；给 `bonds` 但体系没有键时抛出 `MissingProperty`。
+如果 `cutoff`、`num_neighbors` 和 `bonds` 不是只给出一个，构造函数会抛出 `InvalidParameter`。如果 `atoms` 不是体系的掩码或索引，`compute` 会抛出该异常；[`NeighborList.build`](../../structures/neighbor.md#building) 抛出它的情况，在这里也一样。如果使用 `bonds` 而体系没有键，则抛出 `MissingProperty`。
 
-<!-- translated from 6b884cba123e -->
+<!-- translated from f227e1e22f60 -->

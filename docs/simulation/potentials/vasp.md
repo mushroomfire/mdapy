@@ -51,6 +51,11 @@ sequence or as text such as `"2*5.0 2*0.0"`, and are written in the order of the
 `PHON_BORN_CHARGES`, nine. Tags that name atoms by their number, such as `LOCPROJ`, count in the
 order of the POSCAR. A column `magmoms` of the system is not used: give the moments in `MAGMOM`.
 
+In a left-handed box, whose **b** and **c** the POSCAR swaps, the tags that go by the lattice
+vectors follow them: `DIPOL`, `IDIPOL`, `QSPIRAL`, `NGY` and `NGZ`, `NGYF` and `NGZF`, and
+`NKREDY` and `NKREDZ`. Vectors such as `EFOR`, `M_CONSTR` and `SAXIS` are along x, y and z, and
+stay as they are.
+
 The constructor raises `InvalidParameter` for NSW, IBRION or ISIF in the
 INCAR and k-points that are not three positive integers; `compute` raises
 `InvalidParameter` without POTCARs or for an element without its POTCAR, and, where the POSCAR

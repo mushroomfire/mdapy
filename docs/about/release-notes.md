@@ -207,7 +207,8 @@
   line other than a blank one or one that starts with C or K means Direct, as in VASP. The
   velocities that VASP and ASE write were right.
 - Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. **b** and **c** are
-  now swapped, and with them the `kpoints` of the `VASP` calculator.
+  now swapped, and with them the `kpoints` of the `VASP` calculator and the INCAR tags that go by
+  the lattice vectors, such as `IDIPOL` and `NGZ`.
 - Fixed: a CIF file with the Hall symbol of its space group alone, without the operations, was
   read as P1, with too few atoms. It is now refused, as with the other names of the group.
 - Fixed: extended XYZ files with an integer beyond `int64` or a list of uneven lists in `info`

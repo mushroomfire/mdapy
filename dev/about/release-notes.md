@@ -7,6 +7,8 @@
   alloy of fixed composition, from the energy of changing the element of each atom: the slope of the
   free energy of a solution, its short-range order included, for phase diagrams. The result is a
   `ChemicalPotentialDifference`. With EAM, NEP and MIRAP potentials, on the processor and on the GPU.
+- New: `mdapy.mlip.train_mirap` also trains [MIRAP-X](../simulation/potentials/mirap.md#mirap-x),
+  `preset="X"`. Two equal trainings of this size differ a little.
 - New: a [skill for AI assistants](../getting-started/assistants.md) in the package, so that
   they write code for MDAPY 2.x instead of 1.x, and `llms.txt`, the list of the pages of the
   documentation for them.

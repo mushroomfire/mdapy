@@ -1791,6 +1791,14 @@ mirap runs compiled, its fastest way.</p>
 <td>without experts</td>
 </tr>
 <tr>
+<td>a quarter of UNEP-v1</td>
+<td style="text-align: right;">26 300</td>
+<td style="text-align: right;">1 705 560</td>
+<td style="text-align: right;">16</td>
+<td>32 frames</td>
+<td>X, without experts</td>
+</tr>
+<tr>
 <td>MatPES</td>
 <td style="text-align: right;">386 544</td>
 <td style="text-align: right;">3 049 029</td>
@@ -1803,17 +1811,20 @@ mirap runs compiled, its fastest way.</p>
 <p>UNEP-v1 is the training set of <a href="../../reference/references/#song2024">Song et al. (2024)</a>,
 metals and their alloys; MatPES the PBE structures of
 <a href="../../reference/references/#kaplan2025">Kaplan et al. (2025)</a> kept for training, over the
-periodic table. A tenth of the frames is held out; the cutoffs are 6 Å and 5 Å, and the
-other settings those both programs start from.</p>
+periodic table. The quarter, for the size X, was drawn once at random. A tenth of the frames
+is held out, of the quarter 2300; the cutoffs are 6 Å and 5 Å, the learning rate of X is 1e-3,
+and the other settings are those both programs start from.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p>One NVIDIA Tesla V100-PCIE-32GB (driver 580.173.02) and 6 cores of an Intel Xeon Gold 6134,
-S, M and L in one job, XL in another, both programs in each:</p>
+S, M and L in one job, XL in another and X in a third, both programs in each:</p>
 <ul>
-<li>MDAPY 2.4.0a2, branch <code>mirap-train</code>, for XL <code>mirap-train-xl</code>, built with CUDA 12.6.2 and GCC 13.3.0.</li>
+<li>MDAPY 2.4.0a2, branch <code>mirap-train</code>, for XL <code>mirap-train-xl</code> and for X
+  <code>mirap-train-x</code>, built with CUDA 12.6.2 and GCC 13.3.0.</li>
 <li>mirap 1.1.0 with PyTorch 2.14.0 for CUDA 12.6.</li>
 </ul>
 <p>The time of an epoch in seconds: every training frame once, and the errors of all frames;
-and the most memory the arrays of the program held on the GPU.</p>
+and the most memory the arrays of the program held on the GPU; for X, all that the driver
+shows as held on it.</p>
 <table>
 <thead>
 <tr>
@@ -1864,6 +1875,15 @@ and the most memory the arrays of the program held on the GPU.</p>
 <td style="text-align: right;">2.17</td>
 </tr>
 <tr>
+<td>a quarter of UNEP-v1</td>
+<td>X</td>
+<td style="text-align: right;">574.8</td>
+<td style="text-align: right;">307.9</td>
+<td style="text-align: right;">1.87</td>
+<td style="text-align: right;">27.8</td>
+<td style="text-align: right;">13.7</td>
+</tr>
+<tr>
 <td>MatPES</td>
 <td>S</td>
 <td style="text-align: right;">6.2</td>
@@ -1904,13 +1924,14 @@ and the most memory the arrays of the program held on the GPU.</p>
 <ul>
 <li><strong>An epoch</strong> takes mirap 1.4 to 1.9 times as long as MDAPY, and 1.1 times for S on MatPES.</li>
 <li><strong>The memory</strong> mirap holds on the GPU is 1.9 to 4.4 times that of MDAPY.</li>
-<li><strong>The first epoch</strong> of mirap, in which it compiles, takes 141 to 361 s; that of MDAPY
-  takes as long as the others.</li>
+<li><strong>The first epoch</strong> of mirap, in which it compiles, takes 141 to 361 s, and 670 s for X
+  with the compiled code of an earlier run at hand; that of MDAPY takes as long as the others.</li>
 </ul>
 <h2 id="how-it-was-measured">How it was measured<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Five epochs of each training. The time is the one each program writes in its <code>loss.out</code>,
-  the median of the epochs after the first, in which mirap compiles.</li>
+<li>Five epochs of each training, of X two with MDAPY and three with mirap. The time is the
+  one each program writes in its <code>loss.out</code>, the median of the epochs after the first, in which
+  mirap compiles.</li>
 <li>The checkpoint after each epoch is not in that time in either program, nor are the reading
   of the frames before the first epoch and the errors of the final model after the last.</li>
 </ul>

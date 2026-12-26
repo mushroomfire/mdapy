@@ -1790,6 +1790,14 @@
 <td>不含专家</td>
 </tr>
 <tr>
+<td>UNEP-v1 的四分之一</td>
+<td style="text-align: right;">26 300</td>
+<td style="text-align: right;">1 705 560</td>
+<td style="text-align: right;">16</td>
+<td>32 个构型</td>
+<td>X 档，不含专家</td>
+</tr>
+<tr>
 <td>MatPES</td>
 <td style="text-align: right;">386 544</td>
 <td style="text-align: right;">3 049 029</td>
@@ -1799,14 +1807,14 @@
 </tr>
 </tbody>
 </table>
-<p>UNEP-v1 是 <a href="../../reference/references/#song2024">Song et al. (2024)</a> 的训练集，包含金属及其合金；MatPES 是 <a href="../../reference/references/#kaplan2025">Kaplan et al. (2025)</a> 中保留用于训练的 PBE 结构，覆盖整个周期表。十分之一的构型留出；截断半径为 6 Å 和 5 Å，其他设置取两个程序共同的默认值。</p>
+<p>UNEP-v1 是 <a href="../../reference/references/#song2024">Song et al. (2024)</a> 的训练集，包含金属及其合金；MatPES 是 <a href="../../reference/references/#kaplan2025">Kaplan et al. (2025)</a> 中保留用于训练的 PBE 结构，覆盖整个周期表。用于 X 档的四分之一是一次随机抽取的。十分之一的构型留出，其中四分之一的案例留出 2300 个；截断半径为 6 Å 和 5 Å，X 档的学习率为 1e-3，其他设置取两个程序共同的默认值。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）和 Intel Xeon Gold 6134 的 6 个核心；S、M 和 L 在一个作业中，XL 在另一个作业中，每个作业都运行两个程序：</p>
+<p>一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）和 Intel Xeon Gold 6134 的 6 个核心；S、M 和 L 在一个作业中，XL 在另一个作业中，X 在第三个作业中，每个作业都运行两个程序：</p>
 <ul>
-<li>MDAPY 2.4.0a2，分支 <code>mirap-train</code>（XL 用 <code>mirap-train-xl</code>），用 CUDA 12.6.2 和 GCC 13.3.0 构建。</li>
+<li>MDAPY 2.4.0a2，分支 <code>mirap-train</code>（XL 用 <code>mirap-train-xl</code>，X 用 <code>mirap-train-x</code>），用 CUDA 12.6.2 和 GCC 13.3.0 构建。</li>
 <li>mirap 1.1.0，配合面向 CUDA 12.6 的 PyTorch 2.14.0。</li>
 </ul>
-<p>一个 epoch 的时间（秒）：每个训练构型过一遍，并计算全部构型的误差；以及程序数组在 GPU 上占用的最大内存。</p>
+<p>一个 epoch 的时间（秒）：每个训练构型过一遍，并计算全部构型的误差；以及程序数组在 GPU 上占用的最大内存；X 档为驱动显示的全部占用。</p>
 <table>
 <thead>
 <tr>
@@ -1857,6 +1865,15 @@
 <td style="text-align: right;">2.17</td>
 </tr>
 <tr>
+<td>UNEP-v1 的四分之一</td>
+<td>X</td>
+<td style="text-align: right;">574.8</td>
+<td style="text-align: right;">307.9</td>
+<td style="text-align: right;">1.87</td>
+<td style="text-align: right;">27.8</td>
+<td style="text-align: right;">13.7</td>
+</tr>
+<tr>
 <td>MatPES</td>
 <td>S</td>
 <td style="text-align: right;">6.2</td>
@@ -1897,11 +1914,11 @@
 <ul>
 <li><strong>一个 epoch</strong> mirap 用时是 MDAPY 的 1.4 到 1.9 倍，MatPES 上的 S 档为 1.1 倍。</li>
 <li>mirap 在 GPU 上占用的<strong>内存</strong>是 MDAPY 的 1.9 到 4.4 倍。</li>
-<li>mirap 的<strong>第一个 epoch</strong>（它在此期间编译）需 141 到 361 s；MDAPY 的第一个 epoch 与其他 epoch 用时相同。</li>
+<li>mirap 的<strong>第一个 epoch</strong>（它在此期间编译）需 141 到 361 s，X 档在已有先前运行的编译结果时需 670 s；MDAPY 的第一个 epoch 与其他 epoch 用时相同。</li>
 </ul>
 <h2 id="how-it-was-measured">测量方法<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>每个训练运行五个 epoch。时间取各程序写在其 <code>loss.out</code> 中的值，即第一个 epoch（mirap 在其中编译）之后各 epoch 的中位数。</li>
+<li>每个训练运行五个 epoch；X 档用 MDAPY 运行两个，用 mirap 运行三个。时间取各程序写在其 <code>loss.out</code> 中的值，即第一个 epoch（mirap 在其中编译）之后各 epoch 的中位数。</li>
 <li>两个程序中每个 epoch 后写检查点的时间都不计入该时间，第一个 epoch 之前读取构型和最后一个 epoch 之后最终模型的误差计算也不计入。</li>
 </ul>
 <h2 id="running-it">运行<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
@@ -1911,7 +1928,7 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>mdapy<span class="w"> </span>unep-M.toml<span class="w"> </span>unep-M-mdapy
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>mirap<span class="w"> </span>unep-M.toml<span class="w"> </span>unep-M-mirap
 </code></pre></div>
-<!-- translated from 949343797c2d -->
+<!-- translated from 79ed73ffb0bb -->
 
 
 

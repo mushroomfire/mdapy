@@ -2152,7 +2152,7 @@ training.</p>
 <td>str</td>
 <td><code>"M"</code></td>
 <td></td>
-<td>the size of the model, <code>"S"</code>, <code>"M"</code>, <code>"L"</code> or <code>"XL"</code>: from the fastest to the most accurate; <code>"XL"</code> has a message layer</td>
+<td>the size of the model, <code>"S"</code>, <code>"M"</code>, <code>"L"</code>, <code>"XL"</code> or <code>"X"</code>: from the fastest to the most accurate; <code>"XL"</code> has a message layer, <code>"X"</code> is <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>, with equivariant ones</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
@@ -2296,7 +2296,7 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 <td><code>model</code></td>
 <td>str</td>
 <td></td>
-<td>the path of the model file, for <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> and <code>pair_style mirap/kk</code> of LAMMPS</td>
+<td>the path of the model file, for <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> and, but for X, <code>pair_style mirap/kk</code> of LAMMPS</td>
 </tr>
 <tr>
 <td><code>finished</code></td>
@@ -2382,9 +2382,10 @@ cannot be started from: its tables do not hold the parameters.</p>
 <p>A model that you trained with mirap itself is converted by mirap 1.2.0 or newer:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
 </code></pre></div>
-<p>Two kinds of models cannot be started from yet: MIRAP-X, and models in which the repulsion of ZBL takes
-over at short distances (<code>zbl_takeover</code>), such as the released ones of MPtrj and SPICE. Train them
-further with mirap.</p>
+<p>Two kinds of mirap's models cannot be started from yet: MIRAP-X, and models in which the repulsion of
+ZBL takes over at short distances (<code>zbl_takeover</code>), such as the released ones of MPtrj and SPICE. Train
+them further with mirap. A MIRAP-X that <code>train_mirap</code> trained can be started from, by its
+<code>training.npz</code>.</p>
 <ul>
 <li><strong>Energies.</strong> The reference energy of each element is fitted to the frames before the first
   step, since labels of other DFT settings differ mostly by an energy for each element. The log
@@ -2409,7 +2410,9 @@ and no restart.</p>
 <p>The same call goes on from the last checkpoint, written after every epoch, as if it had not been
 stopped: with the same build of MDAPY and the same type of GPU, two trainings of the size S, M, L
 or XL with the same input give the same model to the last bit, stopped or not. On another type
-of GPU, or with another version of MDAPY or CUDA, the models differ a little. So a job of a
+of GPU, or with another version of MDAPY or CUDA, the models differ a little. Two equal
+trainings of X always differ a little: the threads of the GPU add to shared sums in no fixed
+order, and the rounding changes with the order. So a job of a
 cluster that reaches its time limit is submitted again as it is. With <code>max_hours</code> it ends by
 itself before the epoch that would not fit, but for the first of a call. Reading the frames
 counts; the last fit of the energy references and the final errors come after the time and take
@@ -2422,6 +2425,10 @@ them, or another <code>start</code> are an error. <code>max_hours</code> and <co
 model. A training over the periodic table with steps of 30 000 atoms, about 50 neighbors each
 within 6 Å, takes about 1.2 GiB for S, 2.1 GiB for M, 3 GiB for L and 4 GiB for XL. When a step
 does not fit, take a smaller <code>batch_size</code> or <code>batch_atoms</code>.</p>
+<p>X takes far more: 14 GiB for a training on metals with steps of 32 frames, 2000 atoms on
+average. It keeps as many intermediate values as the free memory holds and computes the others
+again, so a smaller GPU trains the same model in more time. The variable of the environment
+<code>MDAPY_MIRAP_KEEP</code>, 0 to 1, lowers the share it keeps, for a GPU that other programs share.</p>
 <p>The frames stay in the memory of the computer, with the vectors to the neighbors within
 <code>cutoff_radial</code> of all their atoms: 16 bytes for each, so about 0.8 GB for a million atoms with
 50 neighbors.</p>
@@ -2429,8 +2436,8 @@ does not fit, take a smaller <code>batch_size</code> or <code>batch_atoms</code>
 <ul>
 <li><strong>Several GPUs</strong>: a training runs on one.</li>
 <li><strong>AMD GPUs</strong>: the training has not been tested on them.</li>
-<li><strong>Other models of mirap</strong>: the size X, several message layers, magnetic models and models with
-  charges.</li>
+<li><strong>Other models of mirap</strong>: several message layers in XL, other channels, degrees or heads of X,
+  magnetic models and models with charges.</li>
 <li><strong>Extrapolation grades</strong>, by which <a href="../active-learning/#training-with-mirap">active learning</a> can choose frames.</li>
 </ul>
 <p><a href="https://mushroomfire.github.io/mirap/">mirap</a> does all of these.</p>

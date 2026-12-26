@@ -367,8 +367,9 @@ labelled frames are kept in the training sets, such as magnetic moments.
 
 With `mirap=`, the command of the program [mirap](https://github.com/mushroomfire/mirap)
 (`pip install pymirap`) or its path in another environment, that program trains. Take it for
-what `train_mirap` [does not have yet](training.md#what-is-not-there-yet), such as the size X,
-for the tuning of a universal model, which the loop leaves to mirap, and for extrapolation grades. `train` is then its input
+what `train_mirap` [does not have yet](training.md#what-is-not-there-yet), such as magnetic
+models, for the tuning of a universal model, which the loop leaves to mirap, and for
+extrapolation grades. `train` is then its input
 file, without `train_xyz`, `epochs`, `resume` and `out_dir`, which the loop writes:
 
 ```toml

@@ -6106,7 +6106,7 @@ at most 4 atoms nor of kinds of fewer than 20 frames. Default 0.1.</p>
             <td>
               <div class="doc-md-description">
                 <p>The size of the model, <code>"S"</code>, <code>"M"</code>, <code>"L"</code> or <code>"XL"</code>, the last with a
-message layer. Default <code>"M"</code>.</p>
+message layer, or <code>"X"</code> for MIRAP-X, with equivariant layers. Default <code>"M"</code>.</p>
               </div>
             </td>
             <td>
@@ -6506,8 +6506,8 @@ training of other frames or settings; if no training can start from
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The path of the file of the model, for <code>mdapy.calculators.MIRAP</code> and the
-<code>pair_style mirap/kk</code> of LAMMPS.</p>
+                <p>The path of the file of the model, for <code>mdapy.calculators.MIRAP</code> and, but
+for MIRAP-X, the <code>pair_style mirap/kk</code> of LAMMPS.</p>
               </div>
             </td>
           </tr>

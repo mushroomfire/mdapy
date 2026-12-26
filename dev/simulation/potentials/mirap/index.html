@@ -2608,8 +2608,8 @@ degree 2, for which the kernels are made, run fastest.</p>
 <p>MIRAP-X adds equivariant message layers to the descriptor of MIRAP: more accurate, and
 much slower. Its models run on the GPU alone, with the same calls. The model files of the released
 ones are in <a href="https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1">version 1.1 of MIRAP_models</a>;
-that of a model of your own is written by <code>mirap export model.pt mirap-x.txt</code>, with mirap 1.2.0 or
-newer:</p>
+that of a model of your own is written by <a href="../../../mlip/training/"><code>train_mirap</code></a> with <code>preset="X"</code>,
+or by <code>mirap export model.pt mirap-x.txt</code>, with mirap 1.2.0 or newer:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>

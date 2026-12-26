@@ -2142,7 +2142,7 @@
 <td>str</td>
 <td><code>"M"</code></td>
 <td></td>
-<td>模型的档位，<code>"S"</code>、<code>"M"</code>、<code>"L"</code> 或 <code>"XL"</code>：从最快到最准确；<code>"XL"</code> 带一个消息层</td>
+<td>模型的档位，<code>"S"</code>、<code>"M"</code>、<code>"L"</code>、<code>"XL"</code> 或 <code>"X"</code>：从最快到最准确；<code>"XL"</code> 带一个消息层，<code>"X"</code> 即 <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>，带等变消息层</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
@@ -2282,7 +2282,7 @@
 <td><code>model</code></td>
 <td>str</td>
 <td></td>
-<td>模型文件的路径，供 <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> 和 LAMMPS 的 <code>pair_style mirap/kk</code> 使用</td>
+<td>模型文件的路径，供 <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> 使用，除 X 档外也供 LAMMPS 的 <code>pair_style mirap/kk</code> 使用</td>
 </tr>
 <tr>
 <td><code>finished</code></td>
@@ -2363,7 +2363,7 @@
 <p>你自己用 mirap 训练的模型，用 mirap 1.2.0 或更新的版本转换：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
 </code></pre></div>
-<p>有两类模型目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（<code>zbl_takeover</code>），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。</p>
+<p>mirap 的模型中有两类目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（<code>zbl_takeover</code>），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。由 <code>train_mirap</code> 训练的 MIRAP-X 可以作为起点，使用它的 <code>training.npz</code>。</p>
 <ul>
 <li><strong>能量。</strong> 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。</li>
 <li><strong>元素。</strong> <code>mirap.txt</code> 只包含训练构型中的元素，因此 <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。<code>elements</code> 可以保留更多元素，并给出警告。<code>training.npz</code> 含有 <code>start</code> 的全部元素，供以后的训练使用。</li>
@@ -2373,16 +2373,17 @@
 </ul>
 <p>对同一文件夹的同样调用会自行继续：<code>start</code> 用于训练的开始，而不是续算。</p>
 <h2 id="going-on-after-a-stop">停止后继续训练<a class="headerlink" href="#going-on-after-a-stop" title="Permanent link">&para;</a></h2>
-<p>同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 档的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。因此，达到时间限制的集群作业原样重新提交即可。设置 <code>max_hours</code> 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 <code>max_hours</code> 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。</p>
+<p>同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 档的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。X 档的两次相同训练总会略有差别：GPU 的各线程以不固定的顺序累加到共享的和中，舍入误差随顺序而变。因此，达到时间限制的集群作业原样重新提交即可。设置 <code>max_hours</code> 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 <code>max_hours</code> 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。</p>
 <p>一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中），或换用另一个 <code>start</code>，都会报错。<code>max_hours</code> 和 <code>log</code> 可以更改。</p>
 <h2 id="memory">内存<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
 <p>GPU 显存占用随一步中的原子数、它们的近邻数和模型的档位增长。在覆盖整个元素周期表的数据上训练，一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 档约需 1.2 GiB，M 档约 2.1 GiB，L 档约 3 GiB，XL 档约 4 GiB。如果一步放不下，请减小 <code>batch_size</code> 或 <code>batch_atoms</code>。</p>
+<p>X 档需要的显存多得多：在金属数据上训练，每步 32 个构型、平均 2000 个原子时约需 14 GiB。它按空闲显存保留尽可能多的中间值，其余重新计算，因此较小的 GPU 用更长的时间训练出同样的模型。环境变量 <code>MDAPY_MIRAP_KEEP</code>（0 到 1）可降低保留的比例，用于与其他程序共享的 GPU。</p>
 <p>构型保存在计算机内存中，连同其所有原子到 <code>cutoff_radial</code> 内各近邻的矢量：每个矢量 16 字节，因此一百万个原子、50 个近邻约需 0.8 GB。</p>
 <h2 id="what-is-not-there-yet">尚未支持的功能<a class="headerlink" href="#what-is-not-there-yet" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>多块 GPU</strong>：一次训练只在一块上运行。</li>
 <li><strong>AMD GPU</strong>：训练尚未在其上测试过。</li>
-<li><strong>mirap 的其他模型</strong>：X 档、多个消息层、磁性模型和带电荷的模型。</li>
+<li><strong>mirap 的其他模型</strong>：XL 档的多个消息层，X 档的其他通道数、阶数或头数，磁性模型和带电荷的模型。</li>
 <li><strong>外推等级</strong>：<a href="../active-learning/#training-with-mirap">主动学习</a>可以用它来挑选构型。</li>
 </ul>
 <p><a href="https://mushroomfire.github.io/mirap/">mirap</a> 支持以上全部功能。</p>
@@ -2397,7 +2398,7 @@
 <p class="admonition-title">请引用</p>
 <p>MIRAP：<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>。</p>
 </div>
-<!-- translated from a25df64334c2 -->
+<!-- translated from 4d6486332e0f -->
 
 
 

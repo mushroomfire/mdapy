@@ -2563,7 +2563,7 @@
 <p>超过该元素 <code>moment_range</code> 的磁矩不会被拒绝，但模型并未学过它：请比较两者，尤其是在磁矩大小自由变化的运行中。对范围为 0 的元素的原子，<code>mforces</code> 是没有任何训练数据支撑的数值；动力学中无磁矩的原子保持原状。</p>
 <p>在<a href="../../spin-lattice/">自旋-晶格动力学</a>中，原子磁矩在模型给出的场中运动，在 CPU 上进行，或用 <code>device="cuda"</code> 全部在 GPU 上进行。磁性模型在单个进程中运行。在 GPU 上，磁矩输入最多 12 个矢量、4 个张量、6 个角度和 8 个几何通道，阶数至多 3；mirap 自身的大小（8、2、4 和 4，阶数至多 2）是内核针对设计的，运行最快。</p>
 <h2 id="mirap-x">MIRAP-X<a class="headerlink" href="#mirap-x" title="Permanent link">&para;</a></h2>
-<p>MIRAP-X 在 MIRAP 描述符上加入等变消息层：更准确，但慢得多。它的模型只能在 GPU 上运行，调用方式相同。已发布模型的模型文件在 <a href="https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1">MIRAP_models 的 1.1 版</a>中；你自己的模型用 mirap 1.2.0 或更新的版本写出模型文件（<code>mirap export model.pt mirap-x.txt</code>）：</p>
+<p>MIRAP-X 在 MIRAP 描述符上加入等变消息层：更准确，但慢得多。它的模型只能在 GPU 上运行，调用方式相同。已发布模型的模型文件在 <a href="https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1">MIRAP_models 的 1.1 版</a>中；你自己的模型的模型文件由 <a href="../../../mlip/training/"><code>train_mirap</code></a> 以 <code>preset="X"</code> 写出，或用 mirap 1.2.0 或更新的版本写出（<code>mirap export model.pt mirap-x.txt</code>）：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
@@ -2614,7 +2614,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#wu2026mirap">Wu et al. (2026)</a>，以及所用模型的论文。</p>
 </div>
-<!-- translated from 98876ba60c1f -->
+<!-- translated from 2d8b93b5f54c -->
 
 
 

@@ -48,7 +48,6 @@ CASES = [
 
 
 @pytest.mark.parametrize("adaptive, options, hold", CASES)
-@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_the_same_runs_as_lammps(potentials, lammps_constants, adaptive, options, hold):  # noqa: F811
     eam, lmp = potentials
     if lmp is None:

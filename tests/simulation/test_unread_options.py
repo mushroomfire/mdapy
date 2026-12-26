@@ -46,10 +46,8 @@ def test_options_that_a_run_does_not_read(crystal, copper, tmp_path):
         'pressure without .*"npt" hold a pressure': {"pressure": 0.0},
         "pressure without effect: nvt": nvt | {"pressure": 0.0},
         "thermostat and seed without": {"thermostat": "langevin", "seed": 3},
-        "thermostat_damping without": {"thermostat_damping": 0.1},
         "barostat without": {"barostat": "tri"},
-        "barostat and barostat_damping without": langevin
-        | {"barostat": "aniso", "barostat_damping": 1.0},
+        "seed and barostat without": nvt | {"barostat": "aniso", "seed": 3},
         "seed without effect: nvt with the nose": nvt | {"seed": 3},
     }  # fmt: skip
     for potential in engines(copper, tmp_path):
@@ -60,7 +58,9 @@ def test_options_that_a_run_does_not_read(crystal, copper, tmp_path):
                     with pytest.warns(UserWarning, match=f"^{message}") as caught:
                         run(2, **options)
                     assert len(caught) == 1 and caught[0].filename == __file__
-            # what is read gives no warning
+            # what is read gives no warning, nor do dampings, which runs of
+            # several ensembles share
+            md.run(2, thermostat_damping=0.1, barostat_damping=1.0)
             md.run(2, **langevin, seed=3, thermostat_damping=0.1)
             md.run(2, ensemble="nph", pressure=0.0, barostat="tri", barostat_damping=1)
             md.run(2, ensemble="nphug", pressure=9.0, thermostat_damping=0.1)

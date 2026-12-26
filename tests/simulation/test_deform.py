@@ -50,7 +50,6 @@ CASES = [
 
 
 @pytest.mark.parametrize("deform, options", CASES)
-@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_the_same_runs_as_lammps(potentials, lammps_constants, deform, options):  # noqa: F811
     eam, lmp = potentials
     if lmp is None:

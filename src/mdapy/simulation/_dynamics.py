@@ -945,25 +945,19 @@ def _warn_of_unread(
     pressure: Any,
     barostat: str,
     thermostat: str,
-    thermostat_damping: Any,
-    barostat_damping: Any,
     seed: Any,
     beads: int,
 ) -> None:
     """Warns of the options that nothing in the run reads."""
-    thermostats, barostats = ("nvt", "npt"), ("npt", "nph", "nphug")
-    held, langevin = ensemble in thermostats, thermostat == "langevin"
+    held, langevin = ensemble in ("nvt", "npt"), thermostat == "langevin"
     unread = {
         "temperature": temperature is not None
         and ensemble in ("nve", "nph")
         and beads == 1,
         "pressure": pressure is not None and ensemble in ("nve", "nvt"),
         "thermostat": langevin and not held,
-        "thermostat_damping": thermostat_damping is not None
-        and not (held or ensemble == "nphug"),
         "seed": seed is not None and not (held and langevin),
         "barostat": barostat != "iso" and ensemble in ("nve", "nvt"),
-        "barostat_damping": barostat_damping is not None and ensemble not in barostats,
     }
     if any(unread.values()):
         names = " and ".join(name for name, is_unread in unread.items() if is_unread)
@@ -1872,8 +1866,6 @@ class MolecularDynamics:
             pressure,
             barostat,
             thermostat,
-            thermostat_damping,
-            barostat_damping,
             seed,
             getattr(self.__engine, "beads", 1),
         )

@@ -133,7 +133,6 @@ RUNS = [
 
 
 @pytest.mark.parametrize("box, options", RUNS)
-@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_the_same_run_as_lammps(potentials, lammps_constants, box, options):
     system = start(potentials, box)
     (a, thermo_a), (b, thermo_b) = both(
@@ -153,7 +152,6 @@ def test_the_same_run_as_lammps(potentials, lammps_constants, box, options):
         {"ensemble": "npt", "temperature": 300, "pressure": 0.0, "barostat": "tri"},
     ],
 )
-@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_with_the_constants_of_mdapy(potentials, options):
     """MDAPY's constants (CODATA 2018) differ from those of LAMMPS by about
     1e-6: so do the runs, in 300 steps."""

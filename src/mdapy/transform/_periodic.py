@@ -70,6 +70,24 @@ def _repeat_topology(
     return Topology(**tables)
 
 
+# how much longer in Å a bond may be by the image flags than by the nearest image
+_LONGER = 1e-6
+
+
+def _flags_join(topology: Topology, unwrapped: np.ndarray, box: Box) -> bool:
+    """Whether the unwrapped positions join the molecules: every bond is as
+    short between them as between the nearest images. Not where the flags do
+    not follow the bonds, such as flags of zero with bonds across a boundary,
+    nor in a chain without ends."""
+    bonds = topology.tables().get("bonds")
+    if bonds is None:
+        return True
+    atoms = bonds["atoms"].to_numpy().reshape(len(bonds), 2)
+    apart = unwrapped[atoms[:, 1]] - unwrapped[atoms[:, 0]]
+    nearest = np.linalg.norm(box.minimum_image(apart), axis=1)
+    return bool((np.linalg.norm(apart, axis=1) <= nearest + _LONGER).all())
+
+
 def replicate(system: System, repeat: int | Sequence[int]) -> System:
     """Copies of the system side by side along the lattice vectors.
 
@@ -89,9 +107,10 @@ def replicate(system: System, repeat: int | Sequence[int]) -> System:
         molecules (those above 0) of each copy are offset by the largest of
         the original. With an ``image`` column, each atom is placed by its
         unwrapped position and its image flags are those of the new box, and
-        topology terms are copied within each copy; without one, the copies
-        are translated, and an atom of a term across a periodic boundary is
-        joined to the nearest image of its first atom in the next copy.
+        topology terms are copied within each copy. Without one, or where the
+        flags make a bond longer than its nearest image, as in a chain without
+        ends, an atom of a term across a periodic boundary is joined to the
+        nearest image of its first atom in the next copy.
         ``energy`` and ``virial`` are left out of the info.
 
     Raises
@@ -113,9 +132,12 @@ def replicate(system: System, repeat: int | Sequence[int]) -> System:
     table = system.table[rows]
     positions = system["positions"][rows] + (cells @ box.matrix)[copy]
     columns = {}
-    if "image" in table.columns:
-        image = table["image"].to_numpy().astype(np.int64)
-        positions, flags = new_box.wrap(positions + image @ box.matrix)
+    unwrapped = system["positions"]
+    imaged = "image" in table.columns
+    if imaged:
+        image = system.table["image"].to_numpy().astype(np.int64)
+        unwrapped = unwrapped + image @ box.matrix
+        positions, flags = new_box.wrap(unwrapped[rows] + (cells @ box.matrix)[copy])
         columns["image"] = flags.astype(np.int32)
     columns["positions"] = positions
     if n:
@@ -131,15 +153,17 @@ def replicate(system: System, repeat: int | Sequence[int]) -> System:
     topology = system.topology
     if topology is not None:
         shifts = None
-        if "image" not in table.columns:
+        if not imaged or not _flags_join(topology, unwrapped, box):
             # the atoms of a term across a boundary, the nearest images of the
             # first: their partners lie in the next copies
             shifts = {}
-            x = system["positions"]
             for kind, df in topology.tables().items():
                 atoms = df["atoms"].to_numpy().reshape(len(df), KINDS[kind])
-                fractional = (x[atoms] - x[atoms[:, :1]]) @ box.inverse
-                step = np.where(box.pbc, np.round(fractional), 0.0)
+                delta = unwrapped[atoms] - unwrapped[atoms[:, :1]]
+                # not the rounded fractional coordinates, which are another
+                # image in a tilted box
+                nearest = box.minimum_image(delta.reshape(-1, 3)).reshape(delta.shape)
+                step = np.round((delta - nearest) @ box.inverse)
                 shifts[kind] = step.astype(np.int64)
         topology = _repeat_topology(topology, n, counts, cells, shifts)
     copied = System(table=table, box=new_box, info=info, topology=topology)

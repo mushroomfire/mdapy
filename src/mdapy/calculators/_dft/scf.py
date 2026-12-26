@@ -59,7 +59,7 @@ def form_factors(cell, pseudos, miller, slopes=False, neutral=True):
     """The form factors of each species on the sphere of the density, (species,
     n), per unit volume of the cell: of V_loc, of rho_core (None without core
     charges) and of the free atom, interpolated from their tables; with slopes
-    also the derivatives by |G| of the first two at a fixed volume, for the
+    also their derivatives by |G| at a fixed volume, in the same order, for the
     stress. The free atom made neutral (radial.neutral_atom), or with neutral
     False that of the file, PP_RHOATOM."""
     volume = abs(np.linalg.det(cell))
@@ -73,11 +73,11 @@ def form_factors(cell, pseudos, miller, slopes=False, neutral=True):
 
     has_core = any(pp.core is not None for pp in pseudos)
     local = each(lambda pp: radial.local_potential(pp, q, volume))
-    atom = each(
-        lambda pp: radial.radial_density(
-            radial.neutral_atom(pp) if neutral else pp.atom, pp, q, volume, False
-        )
-    )
+
+    def free(pp):
+        return radial.neutral_atom(pp) if neutral else pp.atom
+
+    atom = each(lambda pp: radial.radial_density(free(pp), pp, q, volume, False))
     core = None
     if has_core:
         core = each(
@@ -91,7 +91,10 @@ def form_factors(cell, pseudos, miller, slopes=False, neutral=True):
         core_slope = each(
             lambda pp: radial.radial_density_slope(pp.core, pp, q, volume, True), True
         )
-    return local, core, atom, local_slope, core_slope
+    atom_slope = each(
+        lambda pp: radial.radial_density_slope(free(pp), pp, q, volume, False)
+    )
+    return local, core, atom, local_slope, core_slope, atom_slope
 
 
 def phonon_operations(
@@ -333,6 +336,21 @@ def mixed_precision(precision: str) -> bool:
     return not full_double()
 
 
+def bands_by_default(
+    electrons: float, smearing: str, magmoms: np.ndarray | None = None
+) -> int:
+    """The bands of each k-point and spin, or half those of spinors, where none
+    are given: for electrons, with a smearing also for the larger spin of the
+    first moments of collinear spins, and four."""
+    occupied = math.ceil(electrons / 2 - 1e-9)
+    if smearing == "fixed":
+        return occupied + max(4, math.ceil(0.1 * occupied))
+    larger = electrons
+    if magmoms is not None and np.ndim(magmoms) == 1:
+        larger = max(electrons, electrons + abs(float(np.sum(magmoms))))
+    return max(math.ceil(0.6 * electrons), math.ceil(larger / 2 - 1e-9) + 4)
+
+
 def run(
     cell,
     positions,
@@ -407,10 +425,10 @@ def run(
     ultrasoft pseudopotentials) on grid (the FFT grid of the density cutoff
     by default); the bands on smooth_grid, that of 4 cutoff when the density
     takes more, else grid. The forces are in
-    hartree / bohr, with correct_forces QE's correction for the change of the
-    input density with the atoms, their mean taken out and kept as net_force; with stress,
+    hartree / bohr, their mean taken out and kept as net_force; with stress,
     strain_derivative is dE/d epsilon (3, 3) of a homogeneous strain at fixed
-    Miller indices, hartree; basis_cell chooses the plane waves (and the
+    Miller indices, hartree. With correct_forces both are corrected for the
+    change of the potential in the last step, the forces as in QE; basis_cell chooses the plane waves (and the
     sphere of the density), the cell by default, for differences of the energy
     at a fixed basis; state, a State of the module _dft, starts the run
     from the last one kept in it when they fit and keeps this one (its
@@ -520,11 +538,13 @@ def run(
     in the potential of that density. The result holds unconverged, the bands that Davidson left
     above their tolerance at each step, summed over the k-points, and
     top_occupation, the largest occupation of the highest band at the last
-    step (a fraction of a full band): above about 1e-3 the bands are too few.
+    step (a fraction of a full band).
     Converged with electrons in the highest band, the run solves more bands
     once in its last potential and, where they lower the occupied ones, goes
     on from them (not with band groups, spinors or hybrids); the result
-    holds window_repairs, the k-points so taken up, summed over the checks. precision
+    holds window_repairs, the k-points so taken up, summed over the checks, and
+    electrons_above, the electrons of the cell that the bands above would hold
+    at the Fermi level of the run (NaN where they were not solved). precision
     "mixed": the first steps in single precision (complex bands, spinors
     too, and the real ones of gamma), then double precision to the end; the result holds single (1 for
     the steps in single precision); "auto": mixed on GPUs of little double
@@ -585,11 +605,14 @@ def run(
     energy that of the last bands with their own exact exchange."""
     if functional == "hse":  # the hybrid, of the exact exchange of real bands
         arguments = dict(locals())
+        # negative occupations: the matrix of the exchange that is compressed
+        # would lose its sign where a spin holds no other band
         refused = {"ultrasoft or PAW pseudopotentials": any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "constraint": constraint is not None,
                    "adaptive_damping": adaptive_damping, "dielectric": bool(dielectric),
                    "noncollinear spin": magmoms is not None and np.ndim(magmoms) == 2,
-                   "spin_orbit": spin_orbit}  # fmt: skip
+                   "spin_orbit": spin_orbit,
+                   "smearing 'methfessel-paxton'": smearing == "methfessel-paxton"}  # fmt: skip
         if any(refused.values()):
             raise ValueError(
                 "hse takes none of "
@@ -631,11 +654,7 @@ def run(
             magmoms = np.outer(np.asarray(magmoms, dtype=float), [0.0, 0.0, 1.0])
     default_bands = bands is None
     if bands is None:
-        occupied = math.ceil(electrons / 2)
-        if smearing == "fixed":
-            bands = occupied + max(4, math.ceil(0.1 * occupied))
-        else:
-            bands = max(math.ceil(1.2 * electrons / 2), occupied + 4)
+        bands = bands_by_default(electrons, smearing, None if spin_orbit else magmoms)
     spins = 1
     if magmoms is not None:
         magmoms = np.asarray(magmoms, dtype=float)
@@ -727,9 +746,9 @@ def run(
         cell if basis_cell is None else np.ascontiguousarray(basis_cell, dtype=float)
     )
     miller, _, _, _ = _dft.sphere(chooser, [0.0, 0.0, 0.0], density_cutoff, grid)
-    local_s = core_s = None
+    local_s = core_s = atom_s = None
     if stress:
-        local_f, core_f, atom_f, local_s, core_s = form_factors(
+        local_f, core_f, atom_f, local_s, core_s, atom_s = form_factors(
             cell, pseudos, miller, True
         )
     else:
@@ -957,6 +976,7 @@ def run(
             cell, list(grid), cutoff, density_cutoff, tables, angular, dij, radial.DQ,
         positions, kinds, kpoints, weights, local_f, core_f, local_s, core_s,
         atom_f if correct_forces else None,
+        atom_s if correct_forces else None,
         np.ascontiguousarray(density),
         e_ewald, spins, bands, electrons, functional or functional_of(pseudos),
         smearing, sigma, beta, kerker, minimum, magnetic_beta, history, metric_weight,
@@ -1165,9 +1185,11 @@ def _hybrid(arguments: dict) -> dict:
         change = r["exchange_energy"] - r["exchange_ace"]
         r["energy"] = r["energy"] + change
         r["hybrid_steps"] = step
+        r["restarted"] = restarted
         return change
 
     r = run(**dict(arguments, functional="pbe_pw"))
+    restarted = r["restarted"]  # the fields after it all start from the one before
     if not r["converged"]:
         return r
     # every step: some five times fewer steps than fields of a fixed exchange

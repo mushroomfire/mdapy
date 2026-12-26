@@ -5,6 +5,8 @@
 
 """Protein Data Bank files: the atoms of each model, their bonds."""
 
+import warnings
+from collections import Counter
 from collections.abc import Iterator
 
 import numpy as np
@@ -15,7 +17,7 @@ from mdapy.core.system import System
 from mdapy.core.topology import Topology
 from mdapy.elements import ELEMENT_DTYPE, SYMBOLS
 from mdapy.errors import FileFormatError
-from mdapy.io._cif import _cell
+from mdapy.io._cif import _ISOTOPES, _cell, _hydrogen
 from mdapy.io._files import Source
 from mdapy.io._registry import Format, FramePosition, register
 
@@ -34,13 +36,17 @@ def _lines(source: Source, offset: int, line: int) -> Iterator[tuple[int, int, s
 
 
 def _element(text: str, name: str) -> str | None:
-    """The element of the element columns, or else of the atom name, whose
-    first two columns hold the symbol right-justified."""
+    """The element of the element columns, D and T among them, or else of the
+    atom name, whose first two columns hold the symbol right-justified; only
+    names of hydrogen that fill all four columns begin a column earlier."""
     symbol = text.strip().rstrip("+-0123456789").capitalize()
-    if symbol in _SYMBOLS:
+    if symbol in _SYMBOLS or symbol in _ISOTOPES:
         return symbol
     if name[:1] in " 0123456789":
-        return name[1:2].upper() if name[1:2].upper() in _SYMBOLS else None
+        second = name[1:2].upper()
+        return second if second in _SYMBOLS or second == "D" else None
+    if name[0].upper() in "HD" and len(name.split()[0]) == 4:
+        return name[0].upper()
     pair = name[:2].strip().capitalize()
     if pair in _SYMBOLS:
         return pair
@@ -99,15 +105,26 @@ def _bonds(source: Source) -> list[tuple[int, int, int]]:
     return source.cache["pdb bonds"]
 
 
+def _named(atoms: list[str]) -> str:
+    """The first few of the names."""
+    return ", ".join(atoms[:5]) + (", ..." if len(atoms) > 5 else "")
+
+
 def _read(source: Source, position: FramePosition) -> System:
     name = source.name
-    ids, names, residues, numbers, elements, positions = [], [], [], [], [], []
+    # atoms and residues with alternate locations, by chain and residue number;
+    # the atoms and serials of the locations left out
+    located: dict[tuple[str, str], str] = {}
+    residue_of: dict[str, str] = {}
+    others: list[str] = []
+    left_out: set[int] = set()
+    serials, names, residues, numbers, elements, positions = [], [], [], [], [], []
     matrix = _header(source)
     for _, line, text in _lines(source, *position):
         record = text[:6]
         if record.startswith(("ENDMDL", "END")) and record.strip() in ("ENDMDL", "END"):
             break
-        if record == "MODEL " and ids:
+        if record == "MODEL " and serials:
             break  # the next model of a file without ENDMDL
         if record == "CRYST1":
             matrix = _crystal(text, name, line)
@@ -116,14 +133,25 @@ def _read(source: Source, position: FramePosition) -> System:
                 raise FileFormatError(
                     "an atom record ends before its coordinates", name, line
                 )
-            atom = text[12:16]
+            atom, place = text[12:16], text[21:27]
+            serial = text[6:11].strip()
+            location = text[16]
+            if location != " " and (
+                located.setdefault((place, atom), location) != location
+                or residue_of.setdefault(place, text[17:20]) != text[17:20]
+            ):
+                others.append(
+                    " ".join((atom + " " + text[17:27]).split()) + f" {location}"
+                )
+                if serial.isdigit():
+                    left_out.add(int(serial))
+                continue
             element = _element(text[76:78], atom)
             if element is None:
                 raise FileFormatError(
                     f"no element in columns 77-78 or the atom name {atom!r}", name, line
                 )
-            serial = text[6:11].strip()
-            ids.append(int(serial) if serial.isdigit() else len(ids) + 1)
+            serials.append(int(serial) if serial.isdigit() else None)
             names.append(atom.strip())
             residues.append(text[17:20].strip())
             number = text[22:26].strip()
@@ -135,6 +163,25 @@ def _read(source: Source, position: FramePosition) -> System:
                     for a, b in ((30, 38), (38, 46), (46, 54))
                 ]
             )
+    if not serials:
+        raise FileFormatError("no ATOM or HETATM records", name)
+    if others:
+        warnings.warn(
+            f"{name}: {len(others)} alternate locations are left out, and the first of "
+            f"each atom is kept: {_named(others)}",
+            stacklevel=2,
+        )
+    ids = [k if s is None else s for k, s in enumerate(serials, start=1)]
+    repeated = {s for s, count in Counter(ids).items() if count > 1}
+    if repeated:
+        warnings.warn(
+            f"{name}: {len(repeated)} serials repeat, such as "
+            f"{_named([str(s) for s in sorted(repeated)])}: the atoms are numbered from "
+            "1 in their order",
+            stacklevel=2,
+        )
+        ids = list(range(1, len(serials) + 1))
+    elements, masses = _hydrogen(elements)
     table = pl.DataFrame(
         [
             pl.Series("id", ids, dtype=pl.Int64),
@@ -147,13 +194,22 @@ def _read(source: Source, position: FramePosition) -> System:
             pl.Series("atom_name", names, dtype=pl.String),
             pl.Series("residue", residues, dtype=pl.String),
             pl.Series("residue_number", numbers, dtype=pl.Int64),
+            *masses,
         ]
     )
-    if not ids:
-        raise FileFormatError("no ATOM or HETATM records", name)
-    row = {serial: k for k, serial in enumerate(ids)}
-    pairs = []
+    row: dict[int | None, int] = {}
+    twice = set()
+    for k, s in enumerate(serials):
+        if row.setdefault(s, k) != k and s is not None:
+            twice.add(s)
+    twice |= left_out & row.keys()
+    pairs, unclear = [], []
     for a, b, line in _bonds(source):
+        if a in left_out or b in left_out:
+            continue
+        if a in twice or b in twice:
+            unclear.append(f"{a}-{b}")
+            continue
         if a not in row or b not in row:
             raise FileFormatError(
                 f"CONECT bonds atom {b if a in row else a}, which the model lacks",
@@ -161,6 +217,12 @@ def _read(source: Source, position: FramePosition) -> System:
                 line,
             )
         pairs.append((row[a], row[b]))
+    if unclear:
+        warnings.warn(
+            f"{name}: {len(unclear)} bonds of CONECT are left out, as more than one atom "
+            f"has their serials: {_named(unclear)}",
+            stacklevel=2,
+        )
     topology = Topology(bonds=pairs) if pairs else None
     box = None if matrix is None else Box(matrix)
     return System(table=table, box=box, topology=topology)

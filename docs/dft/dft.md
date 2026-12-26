@@ -60,9 +60,9 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `pseudopotentials` | mapping or path | `$MDAPY_PSEUDO_DIR` | | UPF files by element, or a folder with `{element}.upf` or one `{element}_*.upf` of each element |
 | `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points |
 | `kspacing` | float64 | 0.25 | 1/Å | without `kpoints`, the largest spacing of the mesh, 2π included, as VASP's KSPACING |
-| `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
+| `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order; not with `functional="hse"`), `"marzari-vanderbilt"`, or `"fixed"` for insulators |
 | `sigma` | float64 | 0.1 | eV | the width of the smearing |
-| `bands` | int32 | `None` | | bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons |
+| `bands` | int32 | `None` | | bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons, with first `magmoms` of collinear spins at least the larger spin and 4, and more where electrons belong above them (`electrons_above`), as with a wide smearing (not with HSE06) |
 | `symmetry` | bool | `None` | | the symmetry of the crystal, found by [spglib](https://spglib.readthedocs.io): the irreducible k-points alone, the density, the occupations of the projectors, the forces and the stress made symmetric; with vectors of the moments or spin-orbit coupling that of the magnetic group; the default `None` means `True` |
 | `basis_correction` | bool or float64 | `False` | eV per atom | add the Pulay stress to the virial: `True` estimates dE/dln(`encut`) at each computation from two more fields at lower cutoffs, a number gives it ([the Pulay stress](convergence.md#the-pulay-stress)) |
 
@@ -80,7 +80,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it |
+| `tolerance` | float64 | 1e-6 | eV | the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it; forces and virial are corrected for the change left |
 | `max_iterations` | int32 | 100 | | the steps of the self-consistent field before it fails |
 | `mixing` | float64 | None | | the share of the residual of the density taken at each step; None for 0.7 without spin, as Quantum ESPRESSO, and 0.4 with it |
 | `magnetic_mixing` | float64 | 1.0 | | with spin, the share of the residual of the magnetization taken at each step, as VASP's AMIX_MAG |
@@ -130,7 +130,8 @@ The keys of `last`:
 | `davidson` | int32 | | the iterations of the eigensolver, summed over the steps, k-points and spins |
 | `restarted` | bool | | whether it started from the last computation |
 | `fermi` | float64 | eV | the Fermi level |
-| `top_occupation` | float64 | | the largest occupation of the highest band, a fraction of a full band: above about 1e-3 the bands are too few, more with `bands` |
+| `top_occupation` | float64 | | the largest occupation of the highest band at any k-point, a fraction of a full band; `electrons_above` tells whether the bands are too few |
+| `electrons_above` | float64 | | the electrons of the cell that belong in the bands above the highest: they are held below it, and the energy is too high by about `sigma` for each, or some times that; NaN where those bands are not looked for (vectors of the moments, spin-orbit coupling, HSE06, processes that share the plane waves), where a highest band above about 1e-3 may be too low |
 | `net_force` | (3,) float64 | eV/Å | the mean force on the atoms, which the forces given have had taken off |
 | `kpoints` | (3,) int32 | | the mesh of k-points |
 | `grid` | (3,) int32 | | the points of the grid of the density along a, b and c |
@@ -225,7 +226,7 @@ as they were. The [Bader charges](charges.md#bader-charges-of-a-ground-state), t
 
 | Raised by | Error | When |
 |---|---|---|
-| `DFT` | `InvalidParameter` | a cutoff, width, tolerance or mesh that is not positive; an unknown smearing; a folder that does not exist |
+| `DFT` | `InvalidParameter` | a cutoff, width, tolerance or mesh that is not positive; an unknown smearing, or `"methfessel-paxton"` with `functional="hse"`; a folder that does not exist |
 | `compute` | `InvalidParameter` | a box that is not periodic along a, b and c; an element without a pseudopotential; a moment for each atom of the wrong number |
 | | `ValueError` | a Hubbard orbital that is not in the file |
 | | `MissingProperty` | no `element` column |

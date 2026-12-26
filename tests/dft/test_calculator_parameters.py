@@ -61,6 +61,7 @@ def without_gpu_part(monkeypatch):
      ({"magnetic_mixing": 0.0}, "magnetic_mixing must be positive"),
      ({"restart": "first_order"}, "restart must be False, True, 'atomic' or 'second_order'"),
      ({"gpu": -1}, "gpu must be at least 0"),
+     ({"functional": "hse", "smearing": "methfessel-paxton"}, "use 'gaussian', 'fermi-dirac'"),
      ({"comm": object()}, "comm must be a communicator of mpi4py, not <object"),
      ({"basis_correction": "auto"}, "basis_correction must be True, False or a number, not 'auto'"),
      ({"basis_correction": float("nan")}, "basis_correction must be True, False or a number, not nan"),

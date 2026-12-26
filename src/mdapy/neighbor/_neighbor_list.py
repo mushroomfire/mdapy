@@ -335,12 +335,20 @@ class NeighborList:
         ----------
         cutoff : float64
             Cutoff radius in Å, positive and at most the cutoff of this list.
+            For a list of nearest neighbors, also at most the distance to the
+            last neighbor of every atom: beyond it, pairs are missing.
 
         Returns
         -------
         NeighborList
             The pairs closer than cutoff, in their order; this list itself
             when cutoff is its own.
+
+        Raises
+        ------
+        InvalidParameter
+            For a cutoff out of these bounds, and for a list of Voronoi
+            neighbors.
         """
         if self.voronoi:
             raise InvalidParameter("a list of Voronoi neighbors has no pairs to cut")
@@ -348,6 +356,16 @@ class NeighborList:
             raise InvalidParameter(
                 f"cutoff must be positive and at most {self.cutoff}, not {cutoff!r}"
             )
+        if self.num_neighbors is not None:
+            # an atom may have more neighbors just beyond its last one
+            whole = float(self.distances[self.offsets[1:] - 1].min(initial=np.inf))
+            if cutoff > whole:
+                raise InvalidParameter(
+                    f"a list of {self.num_neighbors} nearest neighbors holds every "
+                    f"pair only up to {whole} Å, the smallest distance of an atom to "
+                    f"its last neighbor, not up to {cutoff!r}; build the list with a "
+                    "cutoff"
+                )
         if cutoff == self.cutoff:
             return self  # every pair is closer already
         return self._cut(cutoff, np.array([[cutoff]]))

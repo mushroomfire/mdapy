@@ -159,7 +159,8 @@ two-fold axes about it.*
 of at most 2000 atoms: spglib searches its translations pair by pair, which
 takes minutes for 100,000 atoms where a unit cell takes milliseconds.
 Atoms of different elements are different; without an `element` column,
-atoms of different types; without either, all atoms are alike. Relaxed
+atoms of different types; without either, all atoms are alike. Magnetic
+moments and masses do not count. Relaxed
 crystals keep their symmetry to well below the default tolerance; a
 structure whose atoms have moved more, such as a crystal at a temperature,
 needs a larger one to show the symmetry of its lattice.

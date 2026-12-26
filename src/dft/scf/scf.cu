@@ -401,6 +401,16 @@ void add_packed(const double* packed, int w, double* block) {
         }
 }
 
+// the displacement of an atom from p to q (fractions) in bohr, of the nearest images
+Vec3 displacement(const Vec3& q, const Vec3& p, const Lattice& lattice) {
+    Vec3 r{};
+    for (std::size_t d = 0; d < 3; ++d) {
+        const double f = q[d] - p[d] - std::round(q[d] - p[d]);
+        for (std::size_t c = 0; c < 3; ++c) r[c] += f * lattice.a[d][c];
+    }
+    return r;
+}
+
 bool fits(const ScfState* state, const ScfInput& input, int spins, int bands) {
     if (state == nullptr || !state->valid || state->atoms != input.atoms.size() || state->spins != spins ||
         state->bands != bands || state->gamma != input.gamma || state->rank != input.rank ||
@@ -409,6 +419,13 @@ bool fits(const ScfState* state, const ScfInput& input, int spins, int bands) {
     for (std::size_t k = 0; k < input.kpoints.size(); ++k)
         for (std::size_t d = 0; d < 3; ++d)
             if (std::abs(state->kpoints[k][d] - input.kpoints[k][d]) > 1e-12) return false;
+    // the bonds, the magnetization and the bands of the last run where its
+    // atoms were are no start for atoms that are elsewhere
+    const std::vector<Vec3>& last = state->past.front().positions;
+    for (std::size_t i = 0; i < input.atoms.size(); ++i) {
+        const Vec3 r = displacement(input.atoms[i].position, last[i], input.lattice);
+        if (r[0] * r[0] + r[1] * r[1] + r[2] * r[2] > kFarthestRestart * kFarthestRestart) return false;
+    }
     return true;
 }
 
@@ -434,15 +451,7 @@ std::array<double, 2> extrapolation_coefficients(const std::vector<Vec3>& before
     const std::size_t n = now.size();
     if (before_last.size() != n || last.size() != n || next.size() != n)
         throw std::invalid_argument("the positions of the same atoms");
-    // the displacement from p to q in bohr, of the nearest images
-    auto move = [&](const Vec3& q, const Vec3& p) {
-        Vec3 r{};
-        for (std::size_t d = 0; d < 3; ++d) {
-            const double f = q[d] - p[d] - std::round(q[d] - p[d]);
-            for (std::size_t c = 0; c < 3; ++c) r[c] += f * lattice.a[d][c];
-        }
-        return r;
-    };
+    const auto move = [&](const Vec3& q, const Vec3& p) { return displacement(q, p, lattice); };
     double aa = 0.0, ab = 0.0, bb = 0.0, ac = 0.0, bc = 0.0;
     for (std::size_t i = 0; i < n; ++i) {
         const Vec3 a = move(now[i], last[i]), b = move(last[i], before_last[i]), c = move(next[i], now[i]);
@@ -568,6 +577,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     pot.from_sphere(components.data(), local.data(), 1);
     if (!input.local_slopes.empty()) ions.set_slopes(input.local_slopes, input.core_slopes);
     if (!input.atom_factors.empty()) ions.set_atom_factors(input.atom_factors);
+    if (!input.atom_slopes.empty()) ions.set_atom_slopes(input.atom_slopes);
     if (ions.has_core()) {
         DeviceArray<double> core(points);
         ions.core_components(components.data());
@@ -2036,6 +2046,7 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         for (std::size_t row = 0; row < spins * nk; ++row)
             top = std::max(top, std::abs(occ.f[row * bands + bands - 1]));
         result.top_occupation = top;
+        result.electrons_above = top > 1e-8 ? std::numeric_limits<double>::quiet_NaN() : 0.0;
         // Converged, with electrons in the highest band, the window of bands is
         // checked: its top cuts states at the Fermi level (the seven f states
         // of a lanthanide oxide at the default count, of which 22 bands hold
@@ -2048,10 +2059,15 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // pass with more bands in the potential of this step, the extra ones
         // random, finds such a state; where it lowers the occupied bands, the
         // run goes on from the lowest bands of the pass. Not of band groups,
-        // spinors or hybrids, which keep the window as it is.
-        if (done && top > 1e-8 && window_checks < kWindowChecks && !group.shared() && !nc && !hybrid) {
-            ++window_checks;
-            double repaired = 0.0;
+        // spinors or hybrids, which keep the window as it is. The electrons that
+        // belong in the bands above are counted by the same pass, also when the
+        // checks are used up and at the last step allowed, where the bands stay
+        // as they are.
+        const bool repairs = done && window_checks < kWindowChecks;
+        const bool ends = done || (iteration == options.max_iterations && iteration > 1);
+        if (ends && top > 1e-8 && !group.shared() && !nc && !hybrid) {
+            if (repairs) ++window_checks;
+            double repaired = 0.0, above = 0.0;
             const int extra = std::max(4, (nb + 9) / 10), wide_count = nb + extra;
             std::vector<double> wide_values, wide_limits(static_cast<std::size_t>(wide_count));
             for (std::size_t k = 0; k < nk; ++k) {
@@ -2088,7 +2104,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     double drop = 0.0;
                     for (std::size_t b = 0; b < bands; ++b)
                         drop += std::abs(occ.f[row * bands + b]) * (eigenvalues[row * bands + b] - wide_values[b]);
-                    if (drop > 1e-7) {
+                    // the electrons that belong in the bands above
+                    for (std::size_t b = bands; b < wide_values.size() && options.sigma > 0.0 && !std::isnan(occ.fermi); ++b)
+                        above += weights[row] * f_max *
+                                 std::abs(smeared_occupation(options.smearing, (wide_values[b] - occ.fermi) / options.sigma));
+                    if (repairs && drop > 1e-7) {
                         check_cuda(cudaMemcpy(psi[row].data(), wide.data(), n * bands * sizeof(Complex),
                                               cudaMemcpyDeviceToDevice),
                                    "cudaMemcpy");
@@ -2096,7 +2116,11 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     }
                 }
             }
-            if (input.ranks > 1) sum(&repaired, 1);
+            if (input.ranks > 1) {
+                sum(&repaired, 1);
+                sum(&above, 1);
+            }
+            result.electrons_above = above;
             if (repaired > 0.5) {
                 result.window_repairs += static_cast<int>(std::lround(repaired));
                 done = false;
@@ -2361,6 +2385,10 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
     result.dipole_field = e_out.field;
     result.constraint_moments = e_out.moments;
     result.constraint_fields = e_out.fields;
+    // for the stress: V_out - V_in of the charge and of the moment on the
+    // sphere, and the polarization of each atom for the latter
+    std::vector<std::vector<Complex>> change_g;
+    std::vector<std::vector<double>> polarization;
     if (ions.has_atom_factors()) {
         // dV + p.dB of dV and dB = V_Hxc[rho_out] - V_Hxc[rho_in], of the charge
         // and of the moment (V_up,down = V +- B): each atom's density moves with
@@ -2389,7 +2417,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             pot.to_sphere(field.data(), field_g.data(), 1);
             return field_g.data();
         };
+        const auto keep_change = [&] {  // the last on_sphere
+            if (!ions.has_atom_slopes()) return;
+            change_g.emplace_back(ng);
+            field_g.download(change_g.back().data(), ng);
+        };
         const auto of_charge = ions.correction_forces(on_sphere(a, 0));
+        keep_change();
         for (std::size_t i = 0; i < of_charge.size(); ++i) result.forces[i] += of_charge[i];
         if (axes > 0) {
             const std::size_t atoms = of_charge.size() / 3;
@@ -2404,14 +2438,20 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
             }
             for (std::size_t c = 0; c < axes; ++c) {
                 const auto of_moment = ions.correction_forces(on_sphere(a, c + 1));
-                for (std::size_t i = 0; i < of_moment.size(); ++i)  // |p| <= 1, whatever the density rings
-                    result.forces[i] += p[c * atoms + i / 3] / std::max(1.0, std::sqrt(size[i / 3])) * of_moment[i];
+                keep_change();
+                polarization.emplace_back(atoms);  // |p| <= 1, whatever the density rings
+                for (std::size_t i = 0; i < atoms; ++i)
+                    polarization[c][i] = p[c * atoms + i] / std::max(1.0, std::sqrt(size[i]));
+                for (std::size_t i = 0; i < of_moment.size(); ++i)
+                    result.forces[i] += polarization[c][i / 3] * of_moment[i];
             }
         }
     }
     result.times.forces += clock.lap();
-    // the strain derivative of the energy of Kohn and Sham of the last bands
+    // the strain derivative of the energy of Kohn and Sham of the last bands,
+    // corrected for their potential, that of rho_in (scf.h)
     if (ions.has_slopes()) {
+        const bool corrected = ions.has_atom_slopes() && !change_g.empty();
         const auto& sphere = pot.sphere();
         const double omega = input.lattice.volume, pi = 3.14159265358979323846;
         const int pairs[6][2] = {{0, 0}, {1, 1}, {2, 2}, {1, 2}, {0, 2}, {0, 1}};
@@ -2497,24 +2537,38 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         add_diagonal(e.xc - (e.hxc_density - e.dipole_density - e.constraint_density - 2.0 * e.hartree) - vxc_core);
         const auto gga = pot.gga_strain();
         for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += gga[static_cast<std::size_t>(d)];
+        for (std::size_t c = 0; c < change_g.size() && corrected; ++c) {
+            // the free atoms carried by the strain in V_out - V_in
+            ions.atom_slope_components(components.data(), c > 0 ? polarization[c - 1] : std::vector<double>{});
+            std::vector<Complex> slope(ng);
+            components.download(slope.data(), ng);
+            const auto& dv = change_g[c];
+            add_shells([&](std::size_t g) {
+                return -omega * (dv[g].x * slope[g].x + dv[g].y * slope[g].y) / std::sqrt(g2_of(g));
+            });
+        }
         if (ultrasoft || hubbard) {
-            // the strengths of the energy of Kohn and Sham of rho_out, and the
-            // augmentation moving with the strain in V of rho_out
-            update_strengths(hxc_out);
-            if (hubbard) hubbard_of(becsum, true, nullptr);  // v of the output occupations
-            if (paw) {
-                // the one-center strengths of the output occupations
-                std::vector<std::vector<double>> d(sets);
-                one(becsum, d);
-                symmetric_strengths(d);
-                add_onecenter(d);
+            // the strengths of the projectors and the augmentation moving with
+            // the strain in the potential of the bands, V of rho_in, whose
+            // strengths the forces left; without the correction in V of rho_out
+            const DeviceArray<double>& v_bands = corrected ? hxc : hxc_out;
+            if (!corrected) {
+                update_strengths(hxc_out);
+                if (hubbard) hubbard_of(becsum, true, nullptr);  // v of the output occupations
+                if (paw) {
+                    // the one-center strengths of the output occupations
+                    std::vector<std::vector<double>> d(sets);
+                    one(becsum, d);
+                    symmetric_strengths(d);
+                    add_onecenter(d);
+                }
             }
             if (ultrasoft)
                 for (std::size_t s = 0; s < sets; ++s) {
                     if (nc)
-                        spinor_potential_of(s, hxc_out);
+                        spinor_potential_of(s, v_bands);
                     else
-                        potential_of(s, hxc_out);
+                        potential_of(s, v_bands);
                     auto a = aug.strain(veff_g.data(), becsum[s], share_rank, share_ranks);
                     share_sum(a.data(), a.size());
                     for (int d = 0; d < 6; ++d) st[static_cast<std::size_t>(d)] += a[static_cast<std::size_t>(d)];
@@ -2578,8 +2632,13 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
         // tau of the last bands: that of the last step with a meta-GGA, made
         // now otherwise, a share of the bands on each process of a group
         if (!meta) {  // of spinors that of the charge
+            // the bands are on the smooth grid with two: tau made there, then
+            // on the dense grid through the sphere of the smooth one, as the density
+            const std::size_t points_b = two_grids ? points_s : points;
             tau_out.resize(spins * points);
-            tau_out.zero();
+            DeviceArray<double> tau_s(two_grids ? spins * points_s : 0);
+            DeviceArray<double>& tau = two_grids ? tau_s : tau_out;
+            tau.zero();
             for (std::size_t k = 0; k < nk; ++k) {
                 if (!any_mine(k)) continue;
                 h.set_k(input.kpoints[k]);
@@ -2588,21 +2647,32 @@ ScfResult run(const ScfInput& input, const ScfOptions& options, ScfState* state,
                     const std::size_t row = (s * nk + k) * bands;
                     for (std::size_t b = 0; b < bands; ++b)
                         w[b] = weights[s * nk + k] * f_max * result.occupations[row + b];
-                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau_out.data() + s * points);
+                    h.add_tau(bands_of(s * nk + k), share_count, w.data() + share_first, tau.data() + s * points_b);
                 }
             }
-            if (group.shared()) group.sum(tau_out.data(), spins * points);
+            if (group.shared()) group.sum(tau.data(), spins * points_b);
             if (input.ranks > 1) {
-                std::vector<double> kinetic(spins * points);
-                tau_out.download(kinetic.data(), kinetic.size());
+                std::vector<double> kinetic(spins * points_b);
+                tau.download(kinetic.data(), kinetic.size());
                 sum(kinetic.data(), kinetic.size());
-                tau_out.upload(kinetic.data(), kinetic.size());
+                tau.upload(kinetic.data(), kinetic.size());
             }
-            if (symmetrizer.active()) {
+            if (two_grids || symmetrizer.active()) {
+                const int c = static_cast<int>(spins);
                 DeviceArray<Complex> tau_g(spins * ng);
-                pot.to_sphere(tau_out.data(), tau_g.data(), static_cast<int>(spins));
-                symmetrizer.density(tau_g.data(), static_cast<int>(spins));
-                pot.from_sphere(tau_g.data(), tau_out.data(), static_cast<int>(spins));
+                if (two_grids) {
+                    DeviceArray<Complex> coarse(spins * ng_s);
+                    pot_s->to_sphere(tau_s.data(), coarse.data(), c);
+                    tau_g.zero();
+                    for (std::size_t s = 0; s < spins; ++s)
+                        check_cuda(cudaMemcpy(tau_g.data() + s * ng, coarse.data() + s * ng_s, ng_s * sizeof(Complex),
+                                              cudaMemcpyDeviceToDevice),
+                                   "cudaMemcpy");
+                } else {
+                    pot.to_sphere(tau_out.data(), tau_g.data(), c);
+                }
+                symmetrizer.density(tau_g.data(), c);
+                pot.from_sphere(tau_g.data(), tau_out.data(), c);
             }
         }
         result.kinetic_density.resize(spins * points);

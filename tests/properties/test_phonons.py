@@ -435,8 +435,9 @@ def test_primitive_cells():
         ("perovskite", ("Sr", "Ti", "O"), 5),
     ]:
         crystal = build_crystal(structure, 3.6, elements=elements, repeat=(2, 3, 2))
-        cell = primitive_cell(crystal)
+        cell = primitive_cell(crystal.with_info(energy=-3.0, virial=np.eye(3), run=7))
         assert len(cell) == atoms
+        assert dict(cell.info) == {"run": 7}  # not the energy of the crystal
         assert cell.box.volume == pytest.approx(
             crystal.box.volume * atoms / len(crystal)
         )

@@ -85,11 +85,13 @@ def _type_names(table: pl.DataFrame, types: np.ndarray) -> dict[int, str]:
 
 def _bond_images(system: System, atoms: np.ndarray) -> np.ndarray:
     """The periodic image of the second atom of each bond, as OVITO keeps it:
-    the nearest image of the second atom."""
+    the nearest image of the second atom, in a box of any tilt."""
     box = system.box
-    fractional = box.to_fractional(system["positions"])
-    delta = fractional[atoms[:, 1]] - fractional[atoms[:, 0]]
-    return np.where(box.pbc, -np.round(delta), 0.0).astype(np.int32)
+    positions = system["positions"]
+    delta = positions[atoms[:, 1]] - positions[atoms[:, 0]]
+    # whole numbers of the box vectors, but for rounding
+    moved = (box.minimum_image(delta) - delta) @ box.inverse
+    return np.round(moved).astype(np.int32)
 
 
 def to_ovito(system: System) -> Any:

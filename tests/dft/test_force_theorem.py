@@ -160,6 +160,23 @@ def test_what_the_field_refuses():
         )
 
 
+def test_the_bands_of_the_field(monkeypatch):
+    """Without bands given, twice as many spinors as the field took bands."""
+    dft, es = field()
+    ground = dict(es._ElectronicStructure__fixed, bands=13)
+    seen, real = [], scf.run
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["bands"])
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(scf, "run", spy)
+    default = DFT(CUT * HARTREE, kpoints=(2, 2, 2), sigma=SIGMA * HARTREE, functional="lda_pw",
+                  pseudopotentials={"Fe": espresso.pseudo("pd-fr/Fe-sp_r.upf")}, magmoms=[2.5])  # fmt: skip
+    default._force_theorem(ground, np.array([[0.0, 0.0, 1.0]]), np.array([2, 2, 2]))
+    assert seen == [26]
+
+
 def test_a_band_that_does_not_converge(monkeypatch):
     dft, es = field()
     ground = dict(es._ElectronicStructure__fixed)  # the state of the field

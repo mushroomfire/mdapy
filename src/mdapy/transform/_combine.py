@@ -65,6 +65,11 @@ def _masses_of(table: pl.DataFrame) -> pl.Series:
     return pl.Series("mass", atomic_masses(table["element"].to_list()))
 
 
+def _free(table: pl.DataFrame) -> pl.Series:
+    """A movable column of atoms that move along every direction."""
+    return pl.Series("movable", np.ones((len(table), 3), dtype=bool))
+
+
 def _types_for(table: pl.DataFrame, typed: pl.DataFrame) -> pl.Series:
     """Types for the atoms of a table that has none: that of an element in the
     other where it has one, new ones numbered on otherwise."""
@@ -90,6 +95,41 @@ def _types_for(table: pl.DataFrame, typed: pl.DataFrame) -> pl.Series:
     return pl.Series("type", types).cast(typed.schema["type"])
 
 
+def _elements_of_types(table: pl.DataFrame) -> dict[int, set]:
+    """The elements that each type of a table means, X left out."""
+    found: dict[int, set] = {}
+    for kind, element in table.select("type", "element").unique().iter_rows():
+        found.setdefault(int(kind), set()).update({element} - {"X"})
+    return found
+
+
+def _apart(first: pl.DataFrame, second: pl.DataFrame) -> pl.DataFrame:
+    """The second table, its types renumbered where a number means one element
+    in the first and another in the second: the type of the element in the
+    first where each has one, or a new one numbered on."""
+    if "element" not in first.columns or "element" not in second.columns:
+        return second
+    mine, theirs = _elements_of_types(first), _elements_of_types(second)
+    largest = max((*mine, *theirs), default=0)
+    given = {}
+    for kind in sorted(theirs):
+        for element in sorted(theirs[kind]):
+            if mine.get(kind, set()) <= {element}:
+                continue
+            here = [k for k, found in mine.items() if element in found]
+            there = [k for k, found in theirs.items() if element in found]
+            if len(here) == len(there) == 1:
+                given[kind, element] = here[0]
+            else:
+                largest += 1
+                given[kind, element] = largest
+    if not given:
+        return second
+    pairs = zip(second["type"].to_list(), second["element"].to_list())
+    types = [given.get(pair, pair[0]) for pair in pairs]
+    return second.with_columns(pl.Series("type", types, dtype=second.schema["type"]))
+
+
 def combine(system: System, other: System) -> System:
     """The atoms of other added after those of system, as OVITO's combine
     datasets.
@@ -106,8 +146,12 @@ def combine(system: System, other: System) -> System:
     System
         The atoms of both in the box of system, with the columns of either:
         zeros where one has no column (the element X for ``element``), but
-        masses of the elements for ``mass``, and for ``type`` the type of an
-        element in the other or new types numbered on. Where either has an
+        masses of the elements for ``mass``, True for ``movable``, and for
+        ``type`` the type of an element in the other or new types numbered
+        on, as the atoms of other get where a type means one element in
+        system and another in other. The ``image`` flags of other stay along
+        the vectors that both boxes share and are 0 along the others. Where
+        either has an
         ``id`` column, the atoms of system keep theirs (or are numbered from
         1) and the added atoms are numbered on in their order; molecules of
         other above 0 are offset by the largest molecule of system. The topology terms of both, those
@@ -123,8 +167,9 @@ def combine(system: System, other: System) -> System:
     """
     n, m = len(system), len(other)
     first, second = system.table, other.table
-    # masses and types where only one has them, so that every atom has one
-    for name, fill in (("mass", _masses_of), ("type", None)):
+    # where only one has them, masses and types, so that every atom has one,
+    # and movable, so that the atoms of the other are not held
+    for name, fill in (("mass", _masses_of), ("type", None), ("movable", _free)):
         if (name in first.columns) == (name in second.columns):
             continue
         if name in first.columns:
@@ -133,6 +178,15 @@ def combine(system: System, other: System) -> System:
         else:
             column = fill(first) if fill else _types_for(first, second)
             first = first.with_columns(column)
+    if "type" in first.columns:
+        second = _apart(first, second)
+    if "image" in second.columns:
+        # the flags count vectors of the box of other
+        shared = np.isclose(system.box.matrix, other.box.matrix).all(axis=1)
+        image = np.where(shared, second["image"].to_numpy(), 0)
+        second = second.with_columns(
+            pl.Series("image", image, dtype=second.schema["image"])
+        )
     if "id" in second.columns and "id" not in first.columns:
         first = first.with_columns(pl.Series("id", np.arange(1, n + 1), dtype=pl.Int64))
     if "id" in first.columns:

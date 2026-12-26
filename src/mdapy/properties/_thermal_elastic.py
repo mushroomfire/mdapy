@@ -12,7 +12,7 @@ from itertools import combinations
 import numpy as np
 
 from mdapy import units
-from mdapy.analysis._symmetry import _rotations
+from mdapy.analysis._symmetry import _rotations, _with_moments
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.result import Result
@@ -23,10 +23,11 @@ from mdapy.properties._phonons import (
     _crossing,
     _cutoff_jump,
     _default_supercell,
+    _masses,
     _phonons,
     _supercell_matrix,
 )
-from mdapy.properties._quasi_harmonic import QuasiHarmonicResult
+from mdapy.properties._quasi_harmonic import QuasiHarmonicResult, _near, _with_one_mesh
 from mdapy.simulation._minimize import minimize
 
 # Voigt order xx, yy, zz, yz, xz, xy
@@ -214,26 +215,36 @@ def thermal_elastic_constants(
     volumes = qha.volumes[first:last]  # per atom
     stencil = _stencil(strain)
     keys = {_key(voigt, strain) for voigt in stencil}
-    plans = []  # per cell: its supercell, and each strained cell with its strains
+    # one mesh of k-points for all where the volumes are near each other: the
+    # constants of the cells are fitted over their volumes
+    middle = len(cells) // 2
+    together = _near(volumes / volumes[middle])
+    # per cell: its supercell, the calculator of its strained supercells, and
+    # each strained cell with its strains
+    plans = []
     for cell in cells:
         # the strained cells keep the supercell and the periodic images of
         # the cell, so that their free energies change smoothly with strain
         matrix = supercell
         if matrix is None:
             matrix = _default_supercell(cell.box.matrix, 2 * calculator.cutoff)
+        anchor = cells[middle] if together else cell
+        of_cells, of_supercells = _with_one_mesh(calculator, anchor, matrix)
         # strains related by the rotations that keep the supercell and the
         # mesh of the phonons have the same free energy
         lattices = []
         if method == "quasi-harmonic":
             lattices = [_supercell_matrix(matrix), np.diag(np.broadcast_to(mesh, 3))]
-        rotations = _rotations(cell, symmetry, *lattices)
+        rotations = _rotations(
+            _with_moments(cell, calculator), symmetry, *lattices, masses=_masses(cell)
+        )
         strained, found = [], set()
         for voigt in stencil:
             if _key(voigt, strain) in found:
                 continue
             relaxed = minimize(
                 _deformed(cell, voigt),
-                calculator,
+                of_cells,
                 max_force=max_force,
                 max_steps=max_steps,
             )
@@ -253,11 +264,11 @@ def thermal_elastic_constants(
                     images.append(key)
             found.update(images)
             strained.append((relaxed, images))
-        plans.append((cell, matrix, strained))
+        plans.append((cell, matrix, of_supercells, strained))
     # where a pair of atoms crosses the cutoff the free energy jumps: by
     # nothing for potentials smooth there, enough for others to distort the
     # second derivatives, which are then refused
-    every = [(r.system, matrix) for _, matrix, s in plans for r, _ in s]
+    every = [(r.system, matrix) for _, matrix, _, s in plans for r, _ in s]
     if method == "quasi-harmonic" and (
         crossing := _crossing([c for c, _ in every], calculator.cutoff, displacement)
     ):
@@ -287,14 +298,14 @@ def thermal_elastic_constants(
                 "which the pair keeps one side of it"
             )
     curvatures = []  # per cell: (6, 6, T) in eV/Å³
-    for cell, matrix, strained in plans:
+    for cell, matrix, of_supercells, strained in plans:
         values = {}
         for relaxed, images in strained:
             free = np.full(len(temperatures), relaxed.energy)
             if method == "quasi-harmonic":
                 vibrations = _phonons(
                     relaxed.system,
-                    calculator,
+                    of_supercells,
                     matrix,
                     displacement,
                     symmetry,

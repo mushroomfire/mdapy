@@ -187,7 +187,7 @@ $$
 
 for the center of mass, held fixed, where $k_B$ is the Boltzmann constant, $\hbar$ the
 reduced Planck constant, $\omega_i = \sqrt{k_i/m_i}$ the angular frequency of the
-spring of atom $i$, $m_i$ its mass and $M$ the mass of all the atoms. Half the
+spring of atom $i$, $m_i$ its mass, that of the `mass` column or else of its element, and $M$ the mass of all the atoms. Half the
 difference of the two ways removes the heat lost on the way.
 
 In MDAPY the switchings are runs with a [`Switch`](../simulation/switching.md) to

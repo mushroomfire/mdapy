@@ -481,7 +481,7 @@ class DomainDeviceAtoms(DeviceAtoms):
             return
         noise = self._atoms.draw_noise(c2, kt, self._seed, self._counter)
         total = self._total(np.asarray(noise, dtype=float))
-        self._atoms.keep_noise(c1, np.ascontiguousarray(total * (1.0 / self._count)))
+        self._atoms.keep_noise(c1, np.ascontiguousarray(total[:3] / total[3]))
         self._counter += 1
         if self._free is not None:
             self._atoms.restrict_velocities()

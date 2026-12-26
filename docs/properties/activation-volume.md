@@ -109,7 +109,7 @@ saddle point first, in a cell large enough for the event to be far from its imag
 ## Errors
 
 `activation_volume` raises `InvalidParameter` if a state is not periodic in every
-direction, the two states differ in their atoms or their box, the calculator does not
+direction, the two states differ in the number or the elements of their atoms or in their box, the calculator does not
 compute the energy and the virial, or the elastic constants are not (6, 6) or cannot be
 inverted.
 

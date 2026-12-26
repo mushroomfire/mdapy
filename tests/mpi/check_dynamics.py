@@ -94,8 +94,14 @@ def cases():
     sige = silicon.with_columns(element=list(kinds))
     sw = StillingerWeber(write_sw(files / "SiGe.sw", ("Si", "Ge")))
     tersoff = Tersoff(write_tersoff(files / "SiGe.tersoff", ("Si", "Ge")))
+    matrix = crystal.box.matrix.copy()
+    matrix[1, 0], matrix[2, 1] = 0.15 * matrix[0, 0], -0.15 * matrix[1, 1]
+    slanted = crystal.with_box(mdapy.Box(matrix), scale_positions=True)
     return {
         "nve": (crystal, eam, {}),
+        # atoms on the slanted faces of the box, on which side they are by
+        # rounding, and their ghosts
+        "slanted": (slanted, eam, {}),
         "lj": (crystal, lj, {}),
         "sw": (sige, sw, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
         "tersoff": (sige, tersoff, {"ensemble": "npt", "temperature": 600, "pressure": 0.0}),
@@ -109,8 +115,10 @@ def cases():
             {"ensemble": "npt", "temperature": 300, "pressure": 1.0, "barostat": "tri"},
         ),
         "nph aniso": (crystal, eam, {"ensemble": "nph", "pressure": 1.0, "barostat": "aniso"}),
+        # atoms of two masses, whose noise gives up shares by mass
         "langevin": (
-            crystal,
+            crystal.with_columns(
+                mass=np.where(np.arange(len(crystal)) % 3 == 0, 254.184, 63.546)),
             eam,
             {"ensemble": "nvt", "temperature": 400, "thermostat": "langevin", "seed": 5,
              "keep_momentum": True},

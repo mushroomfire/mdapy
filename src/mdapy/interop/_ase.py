@@ -33,6 +33,22 @@ def _ase():
     return ase, ase.constraints, SinglePointCalculator
 
 
+def _results_of(atoms: Any) -> dict[str, Any]:
+    """The results of the calculator of the atoms that belong to them as they
+    are now, as ASE judges it: none where the atoms have changed since, or the
+    calculator has computed others."""
+    calculator = atoms.calc
+    results = getattr(calculator, "results", None)
+    if not results:
+        return {}
+    if hasattr(calculator, "check_state"):
+        if calculator.check_state(atoms):
+            return {}
+    elif calculator.calculation_required(atoms, list(results)):
+        return {}
+    return {name: value for name, value in results.items() if value is not None}
+
+
 def to_ase(system: System) -> Any:
     """The system as an ``ase.Atoms``.
 
@@ -120,7 +136,9 @@ def from_ase(atoms: Any) -> System:
         become columns of the same name; the cell displacement becomes the
         box origin; ``info`` is copied, and the energy, forces and stress
         of an attached calculator become ``energy``, a ``forces`` column and
-        ``stress`` in GPa.
+        ``stress`` in GPa, where they belong to the atoms as they are now;
+        with forces the energy is the free energy they derive from, where
+        the calculator gives it.
 
     Returns
     -------
@@ -158,19 +176,19 @@ def from_ase(atoms: Any) -> System:
         if name not in _SPECIAL:
             columns[name] = np.array(values, copy=True)
     info = dict(atoms.info)
-    calculator = atoms.calc
-    if calculator is not None:
-        results = calculator.results
-        if "energy" in results:
-            info["energy"] = float(results["energy"])
-        if "forces" in results:
-            columns["forces"] = np.array(results["forces"], copy=True)
-        if "stress" in results:
-            s = np.asarray(results["stress"], dtype=np.float64)
-            if s.shape == (6,):
-                xx, yy, zz, yz, xz, xy = s
-                s = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
-            info["stress"] = s * units.EV_PER_A3_TO_GPA
+    results = _results_of(atoms)
+    # the free energy is the one the forces derive from
+    free = "forces" in results and "free_energy" in results
+    if free or "energy" in results:
+        info["energy"] = float(results["free_energy" if free else "energy"])
+    if "forces" in results:
+        columns["forces"] = np.array(results["forces"], copy=True)
+    if "stress" in results:
+        s = np.asarray(results["stress"], dtype=np.float64)
+        if s.shape == (6,):
+            xx, yy, zz, yz, xz, xy = s
+            s = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
+        info["stress"] = s * units.EV_PER_A3_TO_GPA
     box = _box_of(atoms)
     system = System(atoms.positions.copy(), box, elements=atoms.get_chemical_symbols())
     if columns:

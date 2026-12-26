@@ -11,7 +11,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy import units
-from mdapy.calculators._base import Calculator
+from mdapy.calculators._base import Calculator, for_small_strains
 from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -23,6 +23,9 @@ from mdapy.properties._phonons import (
     _cutoff_jump,
     _default_sheet_supercell,
     _default_supercell,
+    _sheet_supercell,
+    _supercell,
+    _supercell_matrix,
     phonons,
 )
 from mdapy.properties._sheets import _is_sheet
@@ -208,6 +211,33 @@ def _spacing(sizes: np.ndarray, dimensions: int) -> float:
     return float((sizes.max() / sizes.min()) ** (1 / dimensions) - 1) / _INTERVALS
 
 
+#: The largest change of the lengths of a cell over which a grid of cells
+#: takes one mesh of k-points, that of the cell; a wider one takes for each
+#: cell the mesh of the calculator's own rule.
+_SMALL = 0.05
+
+
+def _near(ratios: np.ndarray, sheet: bool = False) -> bool:
+    """Whether cells at ratios of the volume (area) of one are near it."""
+    lengths = ratios ** (1 / 2 if sheet else 1 / 3)
+    return bool((np.abs(lengths - 1) <= _SMALL).all())
+
+
+def _with_one_mesh(
+    calculator: Calculator,
+    cell: System,
+    supercell: int | ArrayLike,
+    sheet: bool = False,
+) -> tuple[Calculator, Calculator]:
+    """The calculators of the cells near cell and of their supercells, each
+    with one mesh of k-points."""
+    matrix = _sheet_supercell(supercell) if sheet else _supercell_matrix(supercell)
+    return (
+        for_small_strains(calculator, cell),
+        for_small_strains(calculator, _supercell(cell, matrix)),
+    )
+
+
 def _scaled(system: System, ratio: float, sheet: bool = False) -> System:
     """The system with its box and positions scaled to ratio times the
     volume; a sheet in its plane, to ratio times the area."""
@@ -268,15 +298,7 @@ def _relaxed_cells(
                 ),
             )
         return
-    default = np.linspace(1.0, 1.04, 9) if sheet else np.linspace(0.97, 1.09, 9)
-    ratios = (
-        default
-        if volumes is None
-        else np.sort(np.asarray(volumes, dtype=float).reshape(-1))
-    )
-    if len(ratios) < 5 or not (ratios > 0).all():
-        raise InvalidParameter(f"{kind}s must be five or more positive ratios")
-    for ratio in ratios:
+    for ratio in volumes:
         # at a fixed volume: relaxed under the pressure of the box scaled to
         # it, scaled back to it, until it keeps its volume
         target = ratio * _size(system, sheet)
@@ -409,6 +431,21 @@ def quasi_harmonic(
     if supercell is None:  # the same supercell at every volume
         default = _default_sheet_supercell if sheet else _default_supercell
         supercell = default(system.box.matrix, 2 * calculator.cutoff)
+    of_supercells = calculator
+    if pressures is None:
+        default = np.linspace(1.0, 1.04, 9) if sheet else np.linspace(0.97, 1.09, 9)
+        volumes = (
+            default
+            if volumes is None
+            else np.sort(np.asarray(volumes, dtype=float).reshape(-1))
+        )
+        if len(volumes) < 5 or not (volumes > 0).all():
+            kind = "area" if sheet else "volume"
+            raise InvalidParameter(f"{kind}s must be five or more positive ratios")
+        if _near(volumes, sheet):
+            calculator, of_supercells = _with_one_mesh(
+                calculator, system, supercell, sheet
+            )
     grid = list(
         _relaxed_cells(
             system,
@@ -459,7 +496,7 @@ def quasi_harmonic(
         try:
             thermal = phonons(
                 relaxed.system,
-                calculator,
+                of_supercells,
                 supercell=supercell,
                 displacement=displacement,
                 symmetry=symmetry,

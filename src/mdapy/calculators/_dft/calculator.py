@@ -7,6 +7,7 @@
 periodic cells from norm-conserving, ultrasoft or PAW pseudopotentials on a
 GPU."""
 
+import copy
 import inspect
 import math
 import os
@@ -85,6 +86,19 @@ _RELAX_STEPS = 40
 _RELAX_STRENGTH = (1.0, 0.01, 8.0)
 _RELAX_TIGHT = 0.05
 
+# more bands than the default count are taken where the electrons that belong
+# above them, which lower the free energy by sigma each or some times that, are
+# worth more than this, eV an atom; those of an atom above which the state may
+# be another; the occupation of the highest band that stands for both where the
+# bands above are not looked for; and the fields with more bands at most
+_BANDS_ENERGY = 1e-6
+_OTHER_STATE = 1e-3
+_FEW_BANDS_WARN = 1e-3
+_BANDS_TRIES = 6
+# the states of free electrons of one spin below an energy E above the bottom
+# of their band in a volume V: _FREE_STATES V E^(3/2), in 1/(Å³ eV^(3/2))
+_FREE_STATES = (2.0 / (HARTREE * BOHR**2)) ** 1.5 / (6.0 * math.pi**2)
+
 # Å, the least vacuum of the dipole correction: the density of a surface
 # reaches a few Å into it, and the jump of the sawtooth must find none
 _LEAST_VACUUM = 5.0
@@ -134,6 +148,35 @@ def _find_pseudopotential(folder: Path, element: str) -> Path:
     return found[0]
 
 
+def _too_few(r, sigma: float, atoms: int) -> tuple[bool, bool]:
+    """Whether more bands would change the energy of the field r of a smearing
+    of sigma eV, and whether by so many electrons that its state may be
+    another: by the electrons that the bands above its highest would hold, or,
+    where they were not looked for, by those in its highest. Of a field that
+    did not converge only so many are a reason for more bands."""
+    above = float(r["electrons_above"])
+    if math.isnan(above):
+        return r["converged"] and float(r["top_occupation"]) > _FEW_BANDS_WARN, False
+    other = above > _OTHER_STATE * atoms
+    return other or (r["converged"] and above * sigma > _BANDS_ENERGY * atoms), other
+
+
+def _more_bands(
+    bands: int, eigenvalues: np.ndarray, fermi: float, volume: float, reach: float
+) -> int:
+    """More bands than those of a field with too much in its highest:
+    eigenvalues (..., bands) and the Fermi level in eV, the volume in Å³. The
+    states of free electrons between the lowest energy of the highest band and
+    reach eV above the Fermi level, were all the bands of the field free, which
+    counts them from above, a tenth more; at least a twentieth of the bands,
+    and two."""
+    states = _FREE_STATES * volume
+    missing = fermi + reach - float(np.min(eigenvalues[..., -1]))
+    depth = (bands / states) ** (2.0 / 3.0)
+    more = states * ((depth + max(missing, 0.0)) ** 1.5 - depth**1.5)
+    return bands + max(math.ceil(1.1 * more), math.ceil(0.05 * bands), 2)
+
+
 def _description(elements, species, mesh, setup) -> str:
     """The line of a computation in the log: its atoms, k-points, bands and
     grid."""
@@ -180,8 +223,8 @@ class DFT(Calculator):
         as VASP's KSPACING. Default 0.25.
     smearing : str, optional
         ``"gaussian"`` (default), ``"fermi-dirac"``, ``"methfessel-paxton"``
-        (first order), ``"marzari-vanderbilt"``, or ``"fixed"`` for
-        insulators.
+        (first order; not with ``"hse"``), ``"marzari-vanderbilt"``, or
+        ``"fixed"`` for insulators.
     sigma : float64, optional
         The width of the smearing in eV. Default 0.1.
     magmoms : mapping or sequence of float64, optional
@@ -252,7 +295,10 @@ class DFT(Calculator):
     bands : int32, optional
         Bands per k-point and spin. Default as Quantum ESPRESSO: four or 10 %
         more than the occupied ones for fixed occupations, else the larger
-        of 1.2 N/2 and N/2 + 4 for N electrons.
+        of 1.2 N/2 and N/2 + 4 for N electrons, with first ``magmoms`` of
+        collinear spins at least the larger spin and 4, and more where
+        electrons belong above them (``last["electrons_above"]``), as with a
+        wide smearing (not with HSE06).
     seed : int32, optional
         Seed of the random first bands. Default 0.
     gpu : int32, optional
@@ -266,8 +312,10 @@ class DFT(Calculator):
         plus the free atoms where they are now. "second_order": that
         difference extrapolated from the last three computations (Arias,
         Payne and Joannopoulos), which saves iterations along a smooth path
-        such as molecular dynamics. Default False: each computation starts
-        cold, as the labels of a training set should.
+        such as molecular dynamics. A computation starts cold when an atom
+        is more than 0.25 Å from where it was in the last one, and starts
+        again cold when it does not converge from it. Default False: each
+        computation starts cold, as the labels of a training set should.
     symmetry : bool, optional
         Use the symmetry of the crystal, found by spglib, to keep the
         irreducible k-points alone and make the density, the forces and the
@@ -390,7 +438,10 @@ class DFT(Calculator):
         iterations of the eigensolver over all steps, k-points and spins),
         ``restarted`` (from the one before), ``fermi`` (eV),
         ``top_occupation`` (the largest occupation of the highest band, a
-        fraction of a full band: above about 1e-3 the bands are too few),
+        fraction of a full band),
+        ``electrons_above`` (the electrons of the cell that the next bands
+        above the highest would hold, NaN where they are not looked for: with
+        vectors of the moments, spin-orbit coupling, HSE06 and band groups),
         ``magnetization`` and ``absolute_magnetization`` (Bohr magnetons, with
         spin), ``magnetic_moments`` ((N,) float64 Bohr magnetons, with spin:
         the magnetization density, spin up minus spin down of the density on
@@ -625,6 +676,12 @@ class DFT(Calculator):
         if kernels not in ("mdapy", "vendor"):
             raise InvalidParameter("kernels must be 'mdapy' or 'vendor'")
         self.kernels = kernels
+        if functional == "hse" and self.smearing == "methfessel-paxton":
+            raise InvalidParameter(
+                'functional="hse" does not take smearing="methfessel-paxton", whose '
+                "occupations fall below zero, which the exact exchange cannot take: "
+                "use 'gaussian', 'fermi-dirac', 'marzari-vanderbilt' or 'fixed'"
+            )
         self.max_iterations = int(max_iterations)
         self.mixing = None if mixing is None else float(mixing)
         self.kerker = float(kerker)
@@ -665,8 +722,11 @@ class DFT(Calculator):
         self.__ground: dict[str, Any] | None = None
         loader.module()  # the GPU part with the DFT and its libraries, loaded
         self.__writer: Any = None
-        self.__calculations = 0
+        self.__calculations = [0]  # shared with the copies for small strains
         self.__state = None
+        # the bands that cells of so many atoms and electrons took, more than
+        # the default count
+        self.__bands: dict[tuple[int, float], int] = {}
         # what a pass at the density of the last computation needs (_fixed_density)
         self.__fixed: dict[str, Any] | None = None
         self.__kinetic = False  # the kinetic energy density of the next computation
@@ -777,6 +837,7 @@ class DFT(Calculator):
             "sigma": self.sigma,
             "magmoms": magmoms,
             "hubbard": {e: [label, u] for e, (label, u) in self.hubbard.items()},
+            "spin_orbit": self.spin_orbit,
             "functional": self.functional or scf.functional_of(pseudos),
             "tolerance": self.tolerance,
             "max_iterations": self.max_iterations,
@@ -867,6 +928,49 @@ class DFT(Calculator):
             for v in b
         )
 
+    def _kpoint_mesh(self, system: System) -> tuple[int, int, int]:
+        """The mesh of k-points of a cell, kpoints or that of kspacing."""
+        return tuple(int(k) for k in self.__mesh(system.box.matrix))
+
+    def _for_small_strains(self, system: System) -> "DFT":
+        """This calculator with ``kpoints``; else a copy with the mesh that
+        ``kspacing`` gives the system, with nothing computed, which writes the
+        log of this one: a mesh that changed between the strained cells would
+        put the difference of the two meshes into their finite differences. A
+        ground state ``start`` that this one has not used yet is also that of
+        the copy, whose first computation takes it or raises."""
+        if self.kpoints is not None:
+            return self
+        self.__log_writer()  # one for both
+        other = copy.copy(self)
+        other.__state = other.__fixed = other.__ground = None
+        other.__bands = {}
+        other.last = {}
+        other.kpoints = self._kpoint_mesh(system)
+        return other
+
+    def _first_moments(self, system: System) -> np.ndarray | None:
+        """The first moments of the atoms of a cell in Bohr magnetons, (N,),
+        or (N, 3) vectors where their direction counts; None without any. Those
+        of a supercell are the moments of its cell where each copy has them."""
+        if self.magmoms is None or "element" not in system.table.columns:
+            return None
+        n = len(system)
+        given = np.asarray(0.0 if isinstance(self.magmoms, Mapping) else self.magmoms)
+        copies = len(given) // n if given.ndim and len(given) % n == 0 else 1
+        elements = [str(e) for e in system.table["element"]] * copies
+        moments = self.__moments(elements)
+        moments = moments.reshape(copies, n, *moments.shape[1:])
+        if (moments != moments[0]).any():
+            raise InvalidParameter(
+                "the copies of the cell have different magmoms: give the cell that "
+                "the magnetic order repeats"
+            )
+        first = moments[0]
+        if self.spin_orbit and first.ndim == 1:
+            first = np.outer(first, (0.0, 0.0, 1.0))
+        return first
+
     def __moments(self, elements: list[str]) -> np.ndarray | None:
         """(N,) moments, or (N, 3) vectors of noncollinear spin (a number among
         vectors along z)."""
@@ -924,7 +1028,7 @@ class DFT(Calculator):
         -----
         UserWarning
             If the moments the computation started with are gone at its end
-            (``last["moments_lost"]``).
+            (``last["moments_lost"]``), or the bands are too few.
 
         Raises
         ------
@@ -1039,6 +1143,14 @@ class DFT(Calculator):
                 )
             options["constraint"] = {"targets": targets, "radii": inner,
                                      "strength": self.constraint_strength / HARTREE}  # fmt: skip
+        # at a smearing more bands than the default count, which knows the first
+        # moments alone, where electrons belong above them; HSE06 keeps its bands
+        grows = (
+            self.bands is None and self.smearing != "fixed" and self.functional != "hse"
+        )
+        electrons = float(sum(pseudos[k].valence for k in kinds))
+        if grows and (len(kinds), electrons) in self.__bands:
+            options["bands"] = self.__bands[(len(kinds), electrons)]
         started = self.__start
         if started is not None:
             ground.check(started, self.start, elements, cell, system["positions"],
@@ -1054,8 +1166,8 @@ class DFT(Calculator):
             # steps instead of 12, PAW Si2 4 instead of 15)
             options["first_tolerance"] = _STARTED_TOLERANCE
             self.__start = None
-        self.__calculations += 1
-        number = self.__calculations
+        self.__calculations[0] += 1
+        number = self.__calculations[0]
         writer = self.__log_writer()
         record: dict[str, Any] = {}
 
@@ -1077,12 +1189,31 @@ class DFT(Calculator):
             writer.step(step, energy * HARTREE, accuracy * HARTREE, magnetization,
                         absolute, fermi * HARTREE, davidson, single, accepted, held)  # fmt: skip
 
+        def field(changes: dict) -> dict:
+            return scf.run(
+                cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE,
+                **dict(options, **changes), on_step=on_step if writer.on else None,
+            )  # fmt: skip
+
+        volume = float(abs(np.linalg.det(cell)))
         began = time.perf_counter()
         try:
             r = scf.run(
                 cell / BOHR, fractional, kinds, pseudos, self.encut / HARTREE, **options,
                 on_start=on_start, on_step=on_step if writer.on else None,
             )  # fmt: skip
+            if not r["converged"] and r["restarted"]:
+                # the state that the atoms were followed in may be none here,
+                # as past the crossing of two spin states: from the free atoms
+                writer.note(
+                    f"not converged in {len(r['energies'])} steps from the last "
+                    "ground state, from the free atoms again"
+                )
+                r = field({})
+            if grows:
+                r = self.__enough_bands(
+                    r, options, field, len(kinds), volume, writer, True
+                )
             constraint_steps = 1
             if "constraint" in options and self.constrain_moments != "penalty":
                 # the multipliers, step by step, until the moments are the targets
@@ -1123,10 +1254,24 @@ class DFT(Calculator):
                     r, options, cell, fractional, kinds, pseudos,
                     on_step if writer.on else None,
                 )  # fmt: skip
+                if grows:
+                    # from the density that the relaxation reached
+                    last = r
+                    r = self.__enough_bands(
+                        r, options, field, len(kinds), volume, writer, False
+                    )
+                    if r is not last:  # a free field now
+                        relaxed["returned"] = "free"
+            if grows and options["bands"] is not None:
+                self.__bands[(len(kinds), electrons)] = options["bands"]
+                if record:
+                    record["arguments"]["bands"] = options["bands"]
         except MemoryError as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
             raise MemoryError(
-                self.__out_of_memory(cell, mesh, kinds, pseudos, moments)
+                self.__out_of_memory(
+                    cell, mesh, kinds, pseudos, moments, options["bands"]
+                )
             ) from error
         except BaseException as error:
             writer.end(f"stopped: {type(error).__name__}: {error}")
@@ -1145,7 +1290,6 @@ class DFT(Calculator):
             )
         # a field that ran away and settled where no density can be: more
         # magnetization in absolute value than there are electrons
-        electrons = float(sum(pseudos[k].valence for k in kinds))
         if (
             moments is not None
             and float(r.get("absolute_magnetization", 0.0)) > electrons
@@ -1215,6 +1359,7 @@ class DFT(Calculator):
             "operations": int(r["operations"]),
             "fermi": float(r["fermi"]) * HARTREE,
             "top_occupation": float(r["top_occupation"]),
+            "electrons_above": float(r["electrons_above"]),
             "net_force": r["net_force"] * HARTREE / BOHR,
             "kpoints": mesh,
             "grid": tuple(r["grid"]),
@@ -1399,6 +1544,21 @@ class DFT(Calculator):
                 "from larger ones or from another pattern of signs (magmoms)",
                 stacklevel=2,
             )
+        if self.smearing != "fixed":
+            above = float(r["electrons_above"])
+            unknown = math.isnan(above)
+            if _too_few(r, self.sigma, len(kinds))[0 if unknown else 1]:
+                warnings.warn(
+                    f"the {int(r['bands'])} bands are too few: "
+                    + (
+                        f"the highest holds {float(r['top_occupation']):.1e} of a full band"
+                        if unknown
+                        else f"{above:.2g} electrons belong above them"
+                    )
+                    + ", and the energy, the moment and the forces may be those of "
+                    "another state. Give more bands",
+                    stacklevel=2,
+                )
         return CalculatorResult(
             energy=energy,
             forces=forces,
@@ -1407,6 +1567,47 @@ class DFT(Calculator):
             info=info,
             per_atom=per_atom,
         )
+
+    def __enough_bands(self, r, options, field, atoms, volume, writer, afresh):
+        """A field with the bands that its electrons take: r, or that of
+        field(changes of the options) with more bands than r where electrons
+        belong above them, whose count goes into options. From the density of
+        the field before where it lacked only a tail, or without afresh; else
+        as at first, from the first moments, as it may be of another state."""
+        spinors = 2 if int(r["spins"]) == 4 else 1  # each holds one electron
+        # how far above the Fermi level, in eV, the occupation falls to 1e-5
+        reach = math.log(1e5)
+        reach = self.sigma * (
+            reach if self.smearing == "fermi-dirac" else math.sqrt(reach)
+        )
+        # those above half the cutoff the plane waves no longer hold
+        most = int(_FREE_STATES * volume * (0.5 * self.encut) ** 1.5)
+        for _ in range(_BANDS_TRIES - 1):
+            short, other = _too_few(r, self.sigma, atoms)
+            if not short:
+                break
+            count = int(r["bands"]) // spinors
+            more = _more_bands(count, np.asarray(r["eigenvalues"]) * HARTREE,
+                               float(r["fermi"]) * HARTREE, volume, reach)  # fmt: skip
+            more = min(max(more, count + max(4, math.ceil(0.1 * count))), most)
+            if more <= count:
+                break
+            options["bands"] = spinors * more
+            again = afresh and (other or not r["converged"])
+            writer.note(
+                f"{float(r['top_occupation']):.1e} of a full band in the highest band, "
+                f"{options['bands']} bands from here"
+                + (", from the start again" if again else "")
+            )
+            if again:
+                if self.restart:  # what the last field left is none
+                    self.__state = None
+                    options["state"] = self.__restart_state()
+                r = field({})
+            else:
+                r = field(dict(start_density=r["density"], start_becsum=r.get("becsum"),
+                               first_tolerance=_STARTED_TOLERANCE))  # fmt: skip
+        return r
 
     def __basis_derivative(self, r, cell, fractional, kinds, pseudos, options) -> float:
         """dE/dln(encut) in eV of the field r: from its free energy and those
@@ -1483,19 +1684,22 @@ class DFT(Calculator):
             columns["hirshfeld_moment"] = moments
         return columns
 
-    def __out_of_memory(self, cell, mesh, kinds, pseudos, moments) -> str:
-        """What the bands of a configuration take on the GPU, and what the
-        device holds besides, for the message of a run that ran out of its
-        memory."""
+    def __out_of_memory(self, cell, mesh, kinds, pseudos, moments, bands) -> str:
+        """What the bands of a configuration, those given or by default, take
+        on the GPU, and what the device holds besides, for the message of a run
+        that ran out of its memory."""
+        from mdapy.calculators._dft import scf
+
         volume = abs(np.linalg.det(cell)) / BOHR**3
         waves = volume * (2 * self.encut / HARTREE) ** 1.5 / (6 * math.pi**2)
         electrons = float(sum(pseudos[k].valence for k in kinds))
-        bands = self.bands or max(
-            math.ceil(0.6 * electrons), math.ceil(electrons / 2) + 4
-        )
         spinors = np.ndim(moments) == 2 or self.spin_orbit
         spins = 1 if moments is None or spinors else 2
-        columns = 2 * bands if spinors else bands
+        columns = bands
+        if columns is None:
+            columns = scf.bands_by_default(
+                electrons, self.smearing, None if spinors else moments
+            ) * (2 if spinors else 1)
         points = int(np.prod(mesh))
         gib = points * spins * columns * waves * 16 / 2**30
         message = (
@@ -2248,7 +2452,7 @@ class DFT(Calculator):
                     ground["cell"], ground["positions"], ground["kinds"], files, self.encut / HARTREE,
                     density_cutoff=ground["density_cutoff"], kgrid=tuple(int(c) for c in counts),
                     smearing=self.smearing, sigma=self.sigma / HARTREE,
-                    bands=None if self.bands is None else 2 * self.bands,
+                    bands=2 * ground["bands"],
                     grid=ground["grid"], smooth_grid=ground["smooth_grid"], max_iterations=1,
                     davidson_iterations=300, seed=self.seed, functional=self.functional,
                     magmoms=np.outer(moments, u), spin_orbit=True, stress=False,

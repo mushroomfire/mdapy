@@ -5,6 +5,7 @@
 
 """VASP POSCAR and CONTCAR files."""
 
+import warnings
 from collections.abc import Iterable, Sequence
 from typing import BinaryIO
 
@@ -70,6 +71,35 @@ def _coordinates(reader: TextReader, count: int, flags: bool) -> list:
                 raise reader.error("selective dynamics flags must be T or F")
             movable[i] = [t == "T" for t in tokens[3:6]]
     return [positions, movable] if flags else [positions]
+
+
+def _directions(flags: np.ndarray, matrix: np.ndarray, reading: bool) -> np.ndarray:
+    """The flags of selective dynamics, which are of the lattice vectors, as those
+    of x, y and z (reading), or the other way round.
+
+    An atom free along some lattice vectors is free along some of x, y and z
+    where both span the same line or plane; other flags stay, with a warning."""
+    along = np.abs(matrix) > 1e-6 * np.abs(matrix).max()  # vector i has axis j
+    found, tilted = flags.copy(), []
+    for pattern in np.unique(flags, axis=0):
+        if reading:
+            other = along[pattern].any(axis=0)
+        else:
+            other = ~along[:, ~pattern].any(axis=1)
+        rows = (flags == pattern).all(axis=1)
+        if other.sum() == pattern.sum():
+            found[rows] = other
+        else:
+            tilted += np.flatnonzero(rows).tolist()
+    if tilted:
+        some = ", ".join(str(k) for k in sorted(tilted)[:5])
+        warnings.warn(
+            f"{len(tilted)} atoms, such as {some}, are free along some directions: "
+            "VASP takes their flags along the lattice vectors, MDAPY along x, y and z, "
+            "which in this box are other directions; the flags are kept as they are",
+            stacklevel=2,
+        )
+    return found
 
 
 def _read(
@@ -140,8 +170,8 @@ def _read(
         "positions": positions,
     }
     if flags:
-        columns["movable"] = arrays[1]
-    velocities = _velocities(reader, sum(counts), matrix)
+        columns["movable"] = _directions(arrays[1], matrix, reading=True)
+    velocities = _velocities(reader, sum(counts))
     if velocities is not None:
         columns["velocities"] = velocities
     table = pl.DataFrame([pl.Series(k, v) for k, v in columns.items()])
@@ -151,15 +181,13 @@ def _read(
         raise reader.error(str(e), position[1] + 3) from None
 
 
-def _velocities(
-    reader: TextReader, count: int, matrix: np.ndarray
-) -> np.ndarray | None:
+def _velocities(reader: TextReader, count: int) -> np.ndarray | None:
     """The velocity block, if present, in Å/ps.
 
     The line after the coordinates gives the coordinates of the velocities:
-    Direct if it starts with D, Cartesian otherwise (VASP leaves it blank,
-    ASE writes Cartesian). A line starting with L begins the lattice
-    velocities and vectors, which are skipped.
+    Cartesian if it is blank, as VASP writes it, or starts with C or K, and
+    Direct otherwise. A line starting with L begins the lattice velocities
+    and vectors, which are skipped.
     """
     if reader.at_end() or count == 0:
         return None
@@ -175,9 +203,16 @@ def _velocities(
     if len(reader.readline().split()) < 3:
         return None  # no velocities, or the predictor-corrector block
     reader.offset, reader.line = offset, line
+    if mode and mode[0] not in "CcKk":
+        warnings.warn(
+            f"{reader.name}: the velocities are left out: they are Direct, in lattice "
+            "vectors per time step, and the file does not hold the time step (POTIM)",
+            stacklevel=2,
+        )
+        return None
     # Velocities are in Å/fs; the shift gives Å/ps exactly.
     (values,) = reader.table(count, [("f", 3, 3)])
-    return values @ matrix if mode[:1] in ("D", "d") else values
+    return values
 
 
 def _write(file: BinaryIO, systems: Iterable[System], *, direct: bool = True) -> None:
@@ -199,18 +234,23 @@ def _write(file: BinaryIO, systems: Iterable[System], *, direct: bool = True) ->
             symbols.replace_strict(rank).to_numpy(), minlength=len(species)
         )
         box = system.box
+        # VASP needs right-handed lattice vectors: exchange b and c of others
+        axes = [0, 2, 1] if np.linalg.det(box.matrix) < 0 else [0, 1, 2]
+        matrix = box.matrix[axes]
         # POSCAR has no box origin: coordinates are relative to it.
         positions = system["positions"][order]
-        coordinates = box.to_fractional(positions) if direct else positions - box.origin
+        coordinates = (
+            box.to_fractional(positions)[:, axes] if direct else positions - box.origin
+        )
         comment = system.info.get("comment", "")
-        if not isinstance(comment, str) or "\n" in comment:
+        if not isinstance(comment, str) or "\n" in comment or "\r" in comment:
             raise InvalidParameter("info['comment'] must be one line of text")
         lines = [comment or "written by MDAPY", "1.0"]
-        lines += [" ".join(repr(float(x)) for x in row) for row in box.matrix]
+        lines += [" ".join(repr(float(x)) for x in row) for row in matrix]
         lines += [" ".join(species), " ".join(str(int(c)) for c in counts)]
         columns: list[tuple] = [("f", coordinates)]
         if "movable" in table.columns:
-            movable = table["movable"].to_numpy()
+            movable = _directions(table["movable"].to_numpy(), matrix, reading=False)
             lines.append("Selective dynamics")
             columns.append(("b", movable[order]))
         lines.append("Direct" if direct else "Cartesian")

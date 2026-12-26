@@ -17,6 +17,7 @@ from mdapy.calculators._base import (
     Calculator,
     CalculatorResult,
     _Part,
+    for_small_strains,
 )
 from mdapy.calculators._mirap import MIRAP
 from mdapy.core.system import System
@@ -115,6 +116,12 @@ class Overlay(Calculator):
                 _gpu.cuda().make_overlay([o.potential for o in on]),
                 max(o.cutoff for o in on),
             )
+
+    def _for_small_strains(self, system: System) -> Calculator:
+        parts = [for_small_strains(p, system) for p in self.calculators]
+        if all(a is b for a, b in zip(parts, self.calculators)):
+            return self
+        return Overlay(parts)
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

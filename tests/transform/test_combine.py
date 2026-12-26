@@ -210,7 +210,7 @@ def test_columns_of_arrays_of_any_shape():
     plain = mdapy.System(np.array([[1.0, 1, 1], [2, 2, 2]]), box, elements="W")
     relaxed = plain.with_columns(
         atomic_virials=np.arange(18.0).reshape(2, 3, 3),
-        movable=np.ones((2, 3), dtype=bool),
+        chosen=np.ones((2, 3), dtype=bool),
     )
     for first, second in (
         (plain, relaxed),
@@ -226,5 +226,54 @@ def test_columns_of_arrays_of_any_shape():
         joined["atomic_virials"][2:], relaxed["atomic_virials"]
     )
     np.testing.assert_array_equal(
-        joined["movable"], [[False] * 3] * 2 + [[True] * 3] * 2
+        joined["chosen"], [[False] * 3] * 2 + [[True] * 3] * 2
     )
+
+
+def test_atoms_without_a_movable_column_move():
+    """Where one system says which atoms are held, those of the other are free,
+    whichever comes first."""
+    held = water(1, 1).with_columns(movable=np.zeros((3, 3), dtype=bool))
+    free = water(2, 1, seed=1)
+    after, before = combine(held, free)["movable"], combine(free, held)["movable"]
+    np.testing.assert_array_equal(after, [[False] * 3] * 3 + [[True] * 3] * 6)
+    np.testing.assert_array_equal(before, [[True] * 3] * 6 + [[False] * 3] * 3)
+    assert "movable" not in combine(free, free).table.columns
+
+
+def test_a_type_means_one_element():
+    """Types that mean two elements are renumbered in the added atoms, the
+    others kept, and a data file keeps every element."""
+
+    def of(elements, types):
+        n = len(elements)
+        return mdapy.System(np.arange(3.0 * n).reshape(n, 3), BOX, elements=elements,
+                            types=types)  # fmt: skip
+
+    def types(first, second):
+        return combine(first, second)["type"][len(first) :].tolist()
+
+    copper = of(["Cu", "Cu"], [1, 1])
+    assert types(copper, of(["Al", "Al"], [1, 1])) == [2, 2]
+    # a type of its own for the element in the first: that one
+    alloy = of(["Cu", "Al"], [1, 2])
+    assert types(alloy, of(["Al", "Cu", "Ni"], [1, 2, 3])) == [2, 1, 3]
+    # two kinds of one element stay two, and what does not collide stays
+    assert types(alloy, of(["Al", "Al", "Ni"], [1, 2, 5])) == [6, 2, 5]
+    twice = of(["Cu", "Al", "Al"], [1, 2, 3])
+    assert types(twice, of(["Al"], [1])) == [4]
+    # the same elements, or atoms of no known element: as they are
+    assert types(alloy, of(["Cu", "Cu"], [1, 3])) == [1, 3]
+    assert types(copper, of(["X", "Al"], [1, 2])) == [1, 2]
+    assert types(copper.drop("element"), of(["Al"], [1])) == [1]
+
+
+def test_images_count_the_boxes_they_came_from():
+    """Flags of the added atoms stay along the vectors both boxes share; their
+    places never change."""
+    first = mdapy.System([[1.0, 1, 1]], mdapy.Box([10.0, 4.0, 4.0]))
+    second = mdapy.System([[1.0, 2, 3], [3, 1, 1]], mdapy.Box(4.0))
+    second = second.with_columns(image=[[2, 0, -1], [2, 1, 0]])
+    both = combine(first, second)
+    np.testing.assert_array_equal(both["positions"][1:], second["positions"])
+    np.testing.assert_array_equal(both["image"], [[0, 0, 0], [0, 0, -1], [0, 1, 0]])

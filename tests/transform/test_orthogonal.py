@@ -202,6 +202,21 @@ def test_bonds_across_the_boundary(imaged):
         np.testing.assert_allclose(found, expected, atol=1e-12)
 
 
+def test_the_smallest_cell_keeps_the_terms_or_refuses():
+    """Molecules of two atoms whole in each primitive cell keep their bonds;
+    chains from cell to cell do not fit in one, and are refused."""
+    cell = System(
+        [[1.0, 1.0, 1.0], [2.0, 1.0, 1.0]], Box([4.0, 5.0, 6.0]), elements=["C", "O"]
+    ).with_topology(Topology(bonds=[[0, 1]]))
+    system = replicate(cell, (2, 1, 1))
+    smallest = orthogonal_cell(system, minimal=True)
+    assert len(smallest) == 2 and len(smallest.topology.bonds) == 1
+    chain = system.with_topology(Topology(bonds=[[0, 1], [2, 3], [1, 2], [3, 0]]))
+    with pytest.raises(InvalidParameter, match="does not keep all bonds"):
+        orthogonal_cell(chain, minimal=True)
+    assert len(orthogonal_cell(chain).topology.bonds) == 4
+
+
 def test_errors():
     slab = System(np.zeros((1, 3)), Box(5.0, pbc=(True, True, False)), elements="Cu")
     with pytest.raises(InvalidParameter, match="periodic in every direction"):

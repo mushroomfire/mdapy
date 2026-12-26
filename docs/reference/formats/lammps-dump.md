@@ -70,7 +70,7 @@ xyz dumps can be read as [extended XYZ](extxyz.md).
 | `q` | `charge` | |
 | `mass` | `mass` | |
 | `x y z`, else `xs ys zs`, else `xu yu zu`, else `xsu ysu zsu` | `positions` | scaled coordinates become Cartesian |
-| `ix iy iz` | `image` | |
+| `ix iy iz` | `image`; beside positions from `xu yu zu` or `xsu ysu zsu` they stay `ix`, `iy`, `iz` | |
 | `vx vy vz` | `velocities` | real: Å/fs to Å/ps, in decimal |
 | `fx fy fz` | `forces` | real: kcal/mol/Å to eV/Å |
 | `name[1]` ... `name[k]` | `name`, an array column | |
@@ -79,6 +79,13 @@ Vectors need all three components. Other columns, including the coordinate
 sets not used for the positions, keep their names and values; they are read
 as `int64` when their name starts with `i_` and as `float64` otherwise. Rows
 keep the order of the file.
+
+Unwrapped coordinates (`xu yu zu`, `xsu ysu zsu`) hold the images already: the
+flags beside them are not to be added again, and so make no `image` column.
+Dumps with `x y z ix iy iz` follow the atoms however far they move between two
+frames; with unwrapped coordinates, analyses such as the
+[mean squared displacement](../../analysis/msd.md#parameters) do so with
+`unwrap=False`.
 
 When writing, `id` (or 1 to N), `type` (from the `type` column, or from the
 elements as for [LAMMPS data](lammps-data.md#types-masses-and-elements)),
@@ -89,7 +96,16 @@ columns as `name[1]` to `name[k]`. Booleans are written as 0 and 1, and
 columns other than those of LAMMPS's own integers come back as `float64`, as
 a dump holds no types; the [MDAPY format](mdapy.md) keeps them. The
 first frame starts with `ITEM: UNITS`; `ITEM: TIME` is written when `info`
-has `time`. Other `info` values are not written.
+has `time`. Other `info` values are not written. A system with the plain
+columns `ix`, `iy` and `iz` gets its positions written as `xu yu zu`, so that
+it is read back the same; beside an `image` column they are left out.
+
+With `triclinic="restricted"` a box in another orientation is turned, and with
+it the positions, velocities and forces, the other vectors that MDAPY knows
+(`magmoms`, `mforces`, `sphere_moment` and `displacement`) and its tensors
+(`atomic_virials`, `born_charges` and `elastic_strain`). Other columns that may
+hold directions, those of 3, 6 or 9 values among them, are written as they are,
+with a warning that names them.
 
 ## See also
 

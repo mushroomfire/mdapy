@@ -481,6 +481,27 @@ def test_the_list_is_built_again_when_the_atoms_moved_enough():
         neighbors.update(atoms, h * 1.2, lo, (True,) * 3)
 
 
+def test_a_build_under_mpi_leaves_the_atoms_where_they_are():
+    """An atom and its ghost must lie on the same side of a face, where the
+    caller, who wrapped the atoms, put them; one process has its atoms
+    wrapped by the build."""
+    system = shaken(3.6, ("Cu",), 6, jitter=0.0)
+    n = len(system)
+    below = np.ascontiguousarray(system["positions"] - 1e-10)
+    h, lo = np.ascontiguousarray(system.box.matrix), np.zeros(3)
+    for owned in (None, 500):
+        atoms = cuda.Atoms(n)
+        atoms.set_species(np.zeros(n, dtype=np.int32))
+        atoms.set_positions(below)
+        if owned is not None:
+            atoms.set_owned(owned)
+        cuda.Neighbors(5.0, 1.0).build(atoms, h, lo, (True,) * 3)
+        if owned is None:
+            assert atoms.positions().min() >= 0.0
+        else:
+            np.testing.assert_array_equal(atoms.positions(), below)
+
+
 MIRAP_FILES = Path(__file__).parents[1] / "calculators" / "mirap_files"
 
 

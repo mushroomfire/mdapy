@@ -901,6 +901,16 @@ def _plan(system: System, atom_style, units, elements, triclinic) -> dict[str, A
     else:
         ids = np.arange(1, n + 1, dtype=np.int64)
     types, named = _atom_types(table, elements)
+    if "type" in table.columns and "element" in table.columns:
+        known = table.filter(pl.col("element") != "X")
+        kinds = known.group_by("type").agg(pl.col("element").unique())
+        for kind, symbols in kinds.sort("type").iter_rows():
+            if len(symbols) > 1:
+                raise InvalidParameter(
+                    f"type {kind} stands for {' and '.join(sorted(symbols))}: a data "
+                    "file has one element for a type; renumber the types, or drop the "
+                    "column with system.drop('type') for types by element"
+                )
     counts = {name: int(lammps.get(f"{name}_types", 0)) for name in _TYPE_NAMES}
     counts["atom"] = max(
         counts["atom"], int(types.max()) if n else 0, max(named, default=0)

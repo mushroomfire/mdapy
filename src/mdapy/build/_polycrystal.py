@@ -21,7 +21,8 @@ from mdapy.neighbor._overlapping import _molecules_of
 # points along the box vector of a gradient, and random places tried for each seed
 _GRID = 4097
 _CANDIDATES = 16
-# what does not follow the atoms of the unit into the grains, or is made anew
+# what does not follow the atoms of the unit into the grains, is made anew, or was
+# computed for the atoms where they were, as in a crystal out of minimize
 _NOT_CARRIED = {
     "positions",
     "element",
@@ -31,6 +32,8 @@ _NOT_CARRIED = {
     "image",
     "molecule",
     "grain",
+    "atomic_energies",
+    "atomic_virials",
 }
 
 
@@ -100,7 +103,9 @@ def _whole_molecules(
     molecule = _molecules_of(unit)
     sizes = np.bincount(molecule)
     leaders = np.unique(molecule, return_index=True)[1]
-    pieces = np.rint(sites[leaders][molecule] - sites)
+    matrix = unit.box.matrix
+    step = (sites - sites[leaders][molecule]) @ matrix
+    pieces = np.rint((unit.box.minimum_image(step) - step) @ unit.box.inverse)
     whole = sites + pieces
     centers = np.zeros((len(sizes), 3))
     np.add.at(centers, molecule, whole)
@@ -153,8 +158,8 @@ def build_polycrystal(
     unit : System
         The crystal of every grain, in a periodic box: a unit cell or any
         periodic arrangement, such as twin lamellae. Its other columns, such as
-        charges, are kept. With a ``molecule`` column, a molecule belongs to the grain
-        that holds its center, the atoms too close are removed by whole molecules, and
+        charges, are kept, but not the forces, energies and virials of a calculator.
+        With a ``molecule`` column, a molecule belongs to the grain that holds its center, the atoms too close are removed by whole molecules, and
         the topology is kept; a molecule must be shorter than half the box of the unit.
     box : Box or array_like
         The box of the polycrystal, periodic in every direction: a Box or
@@ -438,7 +443,7 @@ def twin_lamellae(cell: System, layers: int) -> System:
     cell : System
         A periodic crystal whose third box vector is along z and whose atoms
         lie on equally spaced planes normal to z, such as fcc with z along
-        [111].
+        [111]; without a topology.
     layers : int32
         Number of atomic planes in each lamella, at least 2.
 
@@ -446,19 +451,33 @@ def twin_lamellae(cell: System, layers: int) -> System:
     -------
     System
         Two lamellae, 2 layers planes along z, with the box of cell in x and
-        y; repeated along z, the twin boundaries are equally spaced.
+        y; repeated along z, the twin boundaries are equally spaced. The atoms
+        keep their columns, such as masses, types and charges, but not
+        velocities, ids, molecules, image flags or what a calculator gave.
+
+    Raises
+    ------
+    InvalidParameter
+        For a cell that is not periodic, whose third vector is not along z or
+        first two not in the xy plane, whose atoms are not on equally spaced
+        planes, or that has a topology, and for layers that is not a whole
+        number of at least 2.
     """
     matrix = cell.box.matrix
+    if cell.topology is not None and len(cell.topology):
+        raise InvalidParameter(
+            "twin_lamellae takes a crystal without a topology: its terms would be lost"
+        )
     if not cell.box.pbc.all() or abs(matrix[2, 0]) > 1e-9 or abs(matrix[2, 1]) > 1e-9:
         raise InvalidParameter("cell must be periodic, its third vector along z")
     if abs(matrix[0, 2]) > 1e-9 or abs(matrix[1, 2]) > 1e-9:
         raise InvalidParameter("the first two vectors of cell must lie in the xy plane")
     try:
         count = int(layers)
-    except (TypeError, ValueError):
-        raise InvalidParameter(
-            f"layers must be a whole number, not {layers!r}"
-        ) from None
+    except (TypeError, ValueError, OverflowError):
+        count = None
+    if count is None or count != layers:
+        raise InvalidParameter(f"layers must be a whole number, not {layers!r}")
     if count < 2:
         raise InvalidParameter(f"layers must be at least 2, not {layers!r}")
     layers = count
@@ -472,14 +491,14 @@ def twin_lamellae(cell: System, layers: int) -> System:
             "the atoms of cell must lie on equally spaced planes normal to z"
         )
     names = (
-        cell.table["element"].to_list()
+        cell.table["element"]
         if "element" in cell.table.columns
-        else ["X"] * len(cell)
+        else pl.Series(["X"] * len(cell))
     )
     # enough periods of cell along z for layers + 1 planes from the lowest
     periods = int(np.ceil((layers + 1) / len(planes)))
     points = np.concatenate([(fractional + [0, 0, p]) @ matrix for p in range(periods)])
-    kinds = names * periods
+    site = np.tile(np.arange(len(cell)), periods)
     level = np.round((points[:, 2] - planes[0]) / spacing).astype(int)
     lower = level <= layers
     mirrored = (level >= 1) & (level <= layers - 1)
@@ -487,11 +506,16 @@ def twin_lamellae(cell: System, layers: int) -> System:
     image = points[mirrored].copy()
     image[:, 2] = 2 * top - image[:, 2]
     positions = np.concatenate([points[lower], image])
-    elements = [k for k, keep in zip(kinds, lower) if keep] + [
-        k for k, keep in zip(kinds, mirrored) if keep
-    ]
+    site = np.concatenate([site[lower], site[mirrored]])
     box = Box(
         [matrix[0], matrix[1], [0.0, 0.0, 2 * layers * spacing]], origin=cell.box.origin
     )
     wrapped, _ = box.wrap(positions)
-    return System(wrapped, box, elements=elements)
+    twins = System(wrapped, box, elements=names.gather(site).to_list())
+    return twins.with_columns(
+        **{
+            name: cell.table[name].gather(site)
+            for name in cell.table.columns
+            if name not in _NOT_CARRIED
+        }
+    )

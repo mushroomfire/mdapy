@@ -28,8 +28,8 @@ def nvt(temperature, comm=None, beads=1, steps=20):
     with MolecularDynamics(copper(5), potential, timestep=0.002, beads=beads,
                            comm=comm) as md:  # fmt: skip
         md.velocities(temperature, seed=1)
-        options = {"thermostat": "langevin"} if beads > 1 else {}
-        md.run(steps, ensemble="nvt", temperature=temperature, seed=2, thermo=10,
+        options = {"thermostat": "langevin", "seed": 2} if beads > 1 else {}
+        md.run(steps, ensemble="nvt", temperature=temperature, thermo=10,
                **options)  # fmt: skip
         return md.system, md.thermo
 

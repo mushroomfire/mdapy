@@ -265,3 +265,41 @@ def test_a_molecule_without_a_cell():
     assert np.isfinite(energy) and np.allclose(forces[0], -forces[1])
     with pytest.raises(PropertyNotImplementedError):
         pair.get_stress()
+
+
+def test_the_forces_of_atoms_that_are_held():
+    """movable is no part of a calculator: the full forces, as MDAPY's own."""
+    system = crystal(repeat=1, jitter=0.1)
+    held = system.with_columns(
+        movable=[[False] * 3, [True, False, True], [True] * 3, [True] * 3]
+    )
+    free = from_ase_calculator(EMT()).compute(system, ("forces",)).forces
+    np.testing.assert_array_equal(
+        from_ase_calculator(EMT()).compute(held, ("forces",)).forces, free
+    )
+    assert np.abs(free[0]).min() > 1e-3
+
+
+def test_an_array_that_changes_is_a_change():
+    """ASE compares its own arrays only, not one that a calculator reads."""
+
+    class InAField(Calculator):
+        implemented = frozenset({"energy", "forces"})
+        cutoff = 0.0
+
+        def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+            field, z = system["field"], system["positions"][:, 2]
+            forces = np.zeros((len(system), 3))
+            forces[:, 2] = field
+            return CalculatorResult(energy=float(-field @ z), forces=forces)
+
+    atoms = to_ase(crystal(repeat=1))
+    atoms.calc = to_ase_calculator(InAField())
+    atoms.set_array("field", np.ones(len(atoms)))
+    first = atoms.get_potential_energy()
+    assert atoms.calc.check_state(atoms) == []
+    atoms.set_velocities(np.ones((len(atoms), 3)))  # nothing a potential reads
+    assert atoms.calc.check_state(atoms) == []
+    atoms.arrays["field"][:] = 2.0
+    assert atoms.calc.check_state(atoms) == ["field"]
+    assert atoms.get_potential_energy() == 2 * first != 0

@@ -27,6 +27,15 @@
 // Miller indices of the energy of Kohn and Sham of the last bands and rho_out
 // (Nielsen and Martin): the kinetic, local, projector, Hartree and
 // exchange-correlation terms, with the gradients of GGA and the core charge.
+// The last bands are those of V_in = V[rho_in], not of V_out = V[rho_out], and
+// so not stationary in that energy: as they follow the strain it changes by
+// int (V_out - V_in) d rho / d epsilon more, less what the projectors and the
+// augmentation at fixed bands hold of it. The latter two are therefore taken in
+// V_in, as the forces take them, and d rho / d epsilon as that of free atoms
+// carried by the strain, sum_G (V_out - V_in)(G)* Omega d rho_atoms(G) / d
+// epsilon at fixed Miller indices, with the polarization of the forces for the
+// moments, so that the error left is the product of rho_out - rho_in and of
+// what the free atoms miss of the true change.
 // With PAW, the one-center terms of the atoms come of the input occupations
 // of the projectors, becsum, mixed along with the density: their energy E^1
 // and strengths D^1 - D~^1 in the Hamiltonian, and the energy above takes
@@ -121,9 +130,9 @@ struct ScfInput {
     std::vector<double> local_factors, core_factors;
     // their slopes d/d|G| at a fixed volume, for the stress; empty for none
     std::vector<double> local_slopes, core_slopes;
-    // the form factors of the free atoms, for the correction of the forces;
-    // empty for none
-    std::vector<double> atom_factors;
+    // the form factors of the free atoms, for the correction of the forces,
+    // and their slopes, for that of the stress; empty for none
+    std::vector<double> atom_factors, atom_slopes;
     // the augmentation of each species, none for a norm-conserving one (the
     // stress of ultrasoft species is not computed yet)
     std::vector<SpeciesAugmentation> augmentation;
@@ -325,6 +334,10 @@ struct ScfResult {
     // ones of some k-points, summed over them (the check of the window)
     double top_occupation = 0.0;
     int window_repairs = 0;
+    // the electrons of the cell that the bands above the highest, solved in that
+    // check, would hold at the Fermi level: those that too few bands push below
+    // (NaN where they were not solved)
+    double electrons_above = std::numeric_limits<double>::quiet_NaN();
     double magnetization = 0.0, absolute_magnetization = 0.0;  // int m and int |m|, Bohr magnetons
     std::array<double, 3> moment{};  // noncollinear: int m, Bohr magnetons (magnetization its length)
     std::vector<double> eigenvalues, occupations;  // (spins, k-points, bands)
@@ -381,8 +394,16 @@ struct ScfResult {
 // next run starts from the bands, matched by Miller index, and from the
 // density less the free atoms where they were plus the free atoms where they
 // are, or, with steps = 3, that difference extrapolated to second order from
-// the last three runs (Arias, Payne and Joannopoulos). A state of other k-points, bands, spins or atoms, or of complex bands
-// for real ones (and back), is not taken.
+// the last three runs (Arias, Payne and Joannopoulos). A state of other k-points, bands, spins or atoms, of complex bands
+// for real ones (and back), or with an atom farther than kFarthestRestart from
+// where it is now, is not taken.
+//
+// kFarthestRestart: measured on Si8, Al32 and a vacancy in diamond with spin,
+// atoms displaced at random: up to 0.2 Angstrom a restart gives the field of a
+// cold start in one to four steps fewer; from 0.3 it saves none, and with spin
+// it ends in other solutions, or in the moments reversed.
+inline constexpr double kFarthestRestart = 0.25 / 0.529177210903;  // bohr
+
 struct ScfState {
     ScfState() = default;
     ScfState(const ScfState&) = delete;  // the bands on the GPU move, never copy

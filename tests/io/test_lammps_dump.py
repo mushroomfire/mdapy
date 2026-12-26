@@ -180,7 +180,8 @@ def test_coordinates_in_order_of_preference(tmp_path):
         ),
     )
     assert unwrapped.table["positions"].to_list()[0] == [6.5, 0.0, 1.0]
-    assert unwrapped.table["image"].dtype == pl.Array(pl.Int32, 3)
+    assert unwrapped.table.columns == ["id", "type", "positions", "ix", "iy", "iz"]
+    assert unwrapped["ix"].tolist() == [1, 0]  # held by the positions
 
 
 def test_incomplete_vectors_and_arrays_stay_columns(tmp_path):
@@ -490,7 +491,7 @@ def test_restricted_option_rotates_vectors(tmp_path, left_handed):
     if left_handed:
         matrix = matrix[[0, 2, 1]]
     box = mdapy.Box(matrix, origin=[1.0, -2.0, 0.5])
-    system = rich_system(10, box=box)
+    system = rich_system(10, box=box).drop("c_stress", "tensors")
     back = mdapy.io.read(round_trip(tmp_path, system, triclinic="restricted"))
     m = back.box.matrix
     assert m[0, 1] == m[0, 2] == m[1, 2] == 0
@@ -554,3 +555,110 @@ def test_restricted_option_for_left_handed_boxes_without_images(tmp_path):
         np.linalg.norm(system["positions"][1] - system["positions"][0]),
         rtol=1e-13,
     )
+
+
+@pytest.mark.parametrize("names", ["xu yu zu", "xsu ysu zsu"])
+def test_unwrapped_coordinates_hold_the_images(tmp_path, names):
+    """An atom that moves 2 Å per frame in a box of 5 Å: the image flags beside
+    unwrapped coordinates are no image column, which would count them twice."""
+    x = 0.5 + 2.0 * np.arange(6)
+    scale = 5.0 if "s" in names else 1.0
+    frames = "".join(
+        f"ITEM: TIMESTEP\n{t}\nITEM: NUMBER OF ATOMS\n1\n"
+        "ITEM: BOX BOUNDS pp pp pp\n0 5\n0 5\n0 5\n"
+        f"ITEM: ATOMS id type {names} ix iy iz\n1 1 {v / scale} 0 0 {int(v // 5)} 0 0\n"
+        for t, v in enumerate(x)
+    )
+    (tmp_path / "u.dump").write_text(frames)
+    trajectory = mdapy.io.read_trajectory(tmp_path / "u.dump")
+    # written again they are xu yu zu, so that they are read the same
+    mdapy.io.write(tmp_path / "again.dump", trajectory)
+    assert "type xu yu zu ix iy iz\n" in (tmp_path / "again.dump").read_text()
+    for path in ("u.dump", "again.dump"):
+        frames = mdapy.io.read_trajectory(tmp_path / path)
+        assert "image" not in frames[0].table.columns
+        np.testing.assert_allclose([f["positions"][0, 0] for f in frames], x)
+        assert [f["ix"][0] for f in frames] == [0, 0, 0, 1, 1, 2]
+        for unwrap in (True, False):
+            msd = mdapy.analysis.MeanSquaredDisplacement(unwrap=unwrap).compute(frames)
+            np.testing.assert_allclose(msd.msd, (2.0 * np.arange(6)) ** 2)
+
+
+def test_the_wrapped_coordinates_keep_their_image_flags(tmp_path):
+    columns = "id type x y z xu yu zu ix iy iz"
+    text = orthogonal(columns, "1 1 1 2 3 11 2 3 1 0 0\n2 1 4 5 6 4 5 6 0 0 0")
+    system = read_text(tmp_path, text)
+    assert system["image"].tolist() == [[1, 0, 0], [0, 0, 0]]
+    back = mdapy.io.read(round_trip(tmp_path, system))
+    assert back["image"].tolist() == system["image"].tolist()
+    assert back["positions"].tolist() == system["positions"].tolist()
+
+
+def test_the_image_column_goes_before_plain_flags(tmp_path):
+    """As after dynamics from a dump of xu yu zu ix iy iz: its own flags count."""
+    system = mdapy.System([[6.0, 1, 1]], 5.0).with_columns(ix=[1], iy=[0], iz=[0])
+    wrapped = system.with_columns(positions=[[1.0, 1, 1]], image=[[2, 0, 0]])
+    back = mdapy.io.read(round_trip(tmp_path, wrapped))
+    assert back["image"].tolist() == [[2, 0, 0]]
+    assert "ix" not in back.table.columns
+
+
+@pytest.mark.parametrize("left_handed", [False, True])
+def test_restricted_option_turns_known_vectors_and_tensors(tmp_path, left_handed):
+    rng = np.random.default_rng(2)
+    matrix = np.array([[4.0, 0.3, 0.2], [0.5, 4.2, -0.1], [0.3, 0.4, 3.9]])
+    box = mdapy.Box(matrix[[0, 2, 1]] if left_handed else matrix)
+    n = 5
+    vectors = ("forces", "magmoms", "mforces", "displacement", "sphere_moment")
+    tensors = ("atomic_virials", "born_charges", "elastic_strain")
+    system = mdapy.System(box.to_cartesian(rng.random((n, 3))), box).with_columns(
+        **{name: rng.normal(size=(n, 3)) for name in vectors},
+        **{name: rng.normal(size=(n, 3, 3)) for name in tensors},
+        movable=np.repeat(rng.random((n, 1)) < 0.5, 3, axis=1),
+        ix=np.arange(n),
+        iy=np.arange(n) + 10,
+        iz=np.arange(n) + 20,
+        c_pe=rng.normal(size=n),
+    )
+    back = mdapy.io.read(round_trip(tmp_path, system, triclinic="restricted"))
+    for name in vectors[1:]:
+        np.testing.assert_allclose(
+            (back[name] * back["forces"]).sum(axis=1),
+            (system[name] * system["forces"]).sum(axis=1),
+            atol=1e-13,
+        )
+    for name in tensors:
+        a, b = back[name].reshape(-1, 3, 3), system[name]
+        np.testing.assert_allclose(
+            np.einsum("ni,nij,nj->n", back["forces"], a, back["magmoms"]),
+            np.einsum("ni,nij,nj->n", system["forces"], b, system["magmoms"]),
+            atol=1e-12,
+        )
+    # plain flags are of the lattice vectors, which are exchanged with b and c
+    order = ["ix", "iz", "iy"] if left_handed else ["ix", "iy", "iz"]
+    for new, old in zip(("ix", "iy", "iz"), order):
+        assert back[new].tolist() == system[old].tolist()
+
+
+def test_restricted_option_warns_once_of_columns_it_cannot_turn(tmp_path):
+    box = mdapy.Box([[4.0, 0.3, 0.2], [0.5, 4.2, -0.1], [0.3, 0.4, 3.9]])
+    system = mdapy.System([[1.0, 1, 1], [2, 2, 2]], box).with_columns(
+        movable=[[True, True, False], [True, True, True]],
+        spin=np.ones((2, 3)),
+        c_stress=np.ones((2, 6)),
+        gradient=np.ones((2, 9)),
+        vx=[1.0, 2.0],
+        four=np.ones((2, 4)),
+        magmoms=[1.0, -1.0],
+    )
+    names = r"\['movable', 'spin', 'c_stress', 'gradient', 'vx'\]"
+    with pytest.warns(UserWarning, match=names) as caught:
+        path = round_trip(tmp_path, [system, system], triclinic="restricted")
+    assert len(caught) == 1 and caught[0].filename == __file__
+    assert mdapy.io.read(path)["spin"].tolist() == [[1.0] * 3] * 2
+    round_trip(tmp_path, system, triclinic="general")  # not turned: no warning
+    missing = mdapy.System([[1.0, 1, 1]], box).with_columns(
+        maybe=pl.Series([None], dtype=pl.Array(pl.Float64, 3))
+    )
+    with pytest.raises(InvalidParameter, match="missing values"):
+        round_trip(tmp_path, missing, triclinic="restricted")

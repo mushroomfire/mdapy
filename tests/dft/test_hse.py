@@ -58,7 +58,7 @@ def test_against_pw():
         **dict(options, stress=True),
     )
     pbe = scf.run(cell, positions, [0] * 8, [pp], 10.0, functional="pbe_pw", **options)
-    assert hse["converged"] and hse["hybrid_steps"] == 1
+    assert hse["converged"] and hse["hybrid_steps"] == 1 and not hse["restarted"]
     # fields of a fixed exact exchange, each from the bands of the last, as
     # Quantum ESPRESSO's outer loop: the same ground state
     state = _dft.State()
@@ -173,12 +173,16 @@ def test_oxygen_with_spin_against_pw():
     # the levels of a molecule shift with the mean of the potential, which the
     # two codes take apart alike for both functionals; with exact exchange the
     # occupied ones of the two part by 3e-6 to 4.4e-6 hartree more
-    width = np.asarray(hse["eigenvalues"]).shape[-1]
+    # the bands that both have: their default counts differ with a moment
+    width = min(np.shape(r["eigenvalues"])[-1] for r in (hse, qe_hse))
 
     def shift(r, q):
-        return np.asarray(r["eigenvalues"]) - np.asarray(q["eigenvalues"])[..., :width]
+        ours, theirs = (np.asarray(x["eigenvalues"])[..., :width] for x in (r, q))
+        return ours - theirs
 
     occupied = np.asarray(hse["occupations"]) > 1e-3
+    assert not occupied[..., width:].any()
+    occupied = occupied[..., :width]
     np.testing.assert_allclose(
         shift(hse, qe_hse)[occupied], shift(pbe, qe_pbe)[occupied], atol=1e-5
     )
@@ -343,6 +347,9 @@ def test_what_hse_refuses():
             gamma=True,
             functional="hse",
         )
+    with pytest.raises(ValueError, match="hse takes none of smearing 'methfessel"):
+        scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
+                smearing="methfessel-paxton", sigma=0.01)  # fmt: skip
     with pytest.raises(ValueError, match="hse takes none of adaptive_damping"):
         scf.run(cell, positions, [0] * 8, [pp], 8.0, gamma=True, functional="hse", symmetry=False,
                 adaptive_damping=True)  # fmt: skip

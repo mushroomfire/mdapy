@@ -183,22 +183,31 @@ def _tokens(raw: str) -> list[str]:
     return re.findall(r"[^\s,]+", raw)
 
 
+def _array(value: Any) -> np.ndarray | None:
+    """The array of numbers or booleans that a list holds, None for any other."""
+    try:
+        array = np.asarray(value)
+    except ValueError:  # lists of different lengths
+        return None
+    return array if array.dtype.kind in "biuf" else None
+
+
 def _value(raw: str | None) -> Any:
     """Value of a comment-line entry: number, boolean, array, JSON or text."""
     if raw is None:
         return True
     if raw.startswith("_JSON "):
         value = json.loads(raw[len("_JSON ") :])
-        if isinstance(value, list):
-            array = np.array(value)
-            if array.dtype.kind in "biuf":
-                return array
-        return value
+        array = _array(value) if isinstance(value, list) else None
+        return value if array is None else array
     tokens = _tokens(raw)
     if not tokens:
         return raw
     if all(_INT.match(t) for t in tokens):
-        values = np.array([int(t) for t in tokens], dtype=np.int64)
+        try:
+            values = np.array([int(t) for t in tokens], dtype=np.int64)
+        except OverflowError:
+            values = np.array([float(t) for t in tokens])
     elif all(_FLOAT.match(t) for t in tokens):
         values = np.array([float(t) for t in tokens])
     elif all(t in _BOOLS for t in tokens):
@@ -487,6 +496,10 @@ def _plain(value: Any) -> Any:
     return value
 
 
+def _breaks(text: str) -> bool:
+    return "\n" in text or "\r" in text
+
+
 def _text(key: str, value: Any) -> str:
     """Text of an info value; _value reads it back."""
     if key in ("virial", "stress"):
@@ -507,7 +520,8 @@ def _text(key: str, value: Any) -> str:
     if isinstance(value, (bool, np.bool_)):
         return "T" if value else "F"
     if isinstance(value, (int, np.integer)):
-        return str(int(value))
+        if -(2**63) <= value < 2**63:
+            return str(int(value))
     if isinstance(value, (float, np.floating)):
         return _number(value)
     if isinstance(value, str):
@@ -515,11 +529,12 @@ def _text(key: str, value: Any) -> str:
             parsed = _value(value)
         except ValueError:  # text that starts with "_JSON " but is not JSON
             parsed = None
-        if isinstance(parsed, str) and parsed == value:
+        # a line break would end the comment line; JSON escapes it
+        if isinstance(parsed, str) and parsed == value and not _breaks(value):
             return value
     elif isinstance(value, (np.ndarray, list, tuple)):
-        array = np.asarray(value)
-        if array.ndim == 1 and array.size > 1 and array.dtype.kind in "biuf":
+        array = _array(value)
+        if array is not None and array.ndim == 1 and array.size > 1:
             return " ".join(_text("", v) for v in array.tolist())
     try:
         return "_JSON " + json.dumps(_plain(value))
@@ -547,6 +562,8 @@ def _comment(system: System, properties: str) -> str:
             )
         if not key:
             raise InvalidParameter("info keys cannot be empty in extxyz")
+        if _breaks(key):
+            raise InvalidParameter(f"the info key {key!r} holds a line break")
         parts.append(f"{_quote(key)}={_quote(_text(key, value))}")
     return " ".join(parts)
 

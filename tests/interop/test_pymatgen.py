@@ -27,7 +27,8 @@ def alloy(seed=0, pbc=True):
     )
     return system.with_columns(
         velocities=rng.normal(size=(n, 3)),
-        movable=rng.random((n, 3)) > 0.5,
+        # none, x, x and y, or all: as many lattice vectors span the same
+        movable=np.arange(3) < rng.integers(0, 4, (n, 1)),
         charge=rng.normal(size=n),
     ).with_info(energy=-12.5, config_type="random")
 
@@ -62,6 +63,24 @@ def test_velocities_in_the_units_of_pymatgen():
         structure.site_properties["selective_dynamics"],
         system.table["movable"].to_numpy(),
     )
+
+
+def test_selective_dynamics_is_of_the_lattice_vectors(tmp_path):
+    """The same movable whether MDAPY reads a POSCAR or pymatgen does for it."""
+    box = mdapy.Box([[0.0, 0, 4], [5, 0, 0], [1, 6, 0]])  # a along z
+    movable = [[False, False, True], [True, True, False]]
+    slab = mdapy.System([[0.5, 1, 1], [2, 3, 3]], box, elements="Cu")
+    slab = slab.with_columns(movable=movable)
+    structure = to_pymatgen(slab)
+    flags = np.array(structure.site_properties["selective_dynamics"]).tolist()
+    assert flags == [[True, False, False], [False, True, True]]
+    assert from_pymatgen(structure)["movable"].tolist() == movable
+    mdapy.io.write(tmp_path / "POSCAR", slab)
+    theirs = Structure.from_file(tmp_path / "POSCAR")
+    assert from_pymatgen(theirs)["movable"].tolist() == movable
+    water = Molecule(["H", "H"], [[0, 0, 0], [0.74, 0, 0]])
+    water.add_site_property("selective_dynamics", flags)
+    assert from_pymatgen(water)["movable"].tolist() == flags  # without a lattice
 
 
 def test_pymatgen_writes_what_mdapy_reads(tmp_path):

@@ -59,7 +59,9 @@ assert len(upper_nickel) == len(same)
 
 Without a condition, `filter` keeps every atom. An atom whose value is
 missing, such as a null in a column read from a file, does not meet a
-condition.
+condition. A comparison with NaN is false, as in NumPy, but for `!=`: `v > 2` and
+`v < 2` both leave out the atoms whose `v` is NaN, and `not v < 2` selects them. In a polars
+expression, NaN is larger than every number, so that `pl.col("v") > 2` selects them.
 
 ### Conditions as text
 
@@ -213,7 +215,8 @@ by_element = crystal.sort("element")  # by atomic number: Ni (28) first, then Cu
 ```
 
 Atoms with equal keys keep their order, so sorting is repeatable. Elements
-sort by atomic number, not alphabetically.
+sort by atomic number, not alphabetically. NaN sorts as larger than every
+number: last, or first with `descending=True`.
 
 ## After selecting or reordering
 
@@ -252,6 +255,7 @@ with what went wrong:
 | Cause | Message |
 |---|---|
 | an unknown column | `no column 'charge'; the columns are positions, element, id` |
+| an unknown chemical symbol | `unknown chemical symbol 'Cuu' (symbols are written as 'Cu')` |
 | an array column without a component | `positions has 3 components; write one of positions.0, positions.1, positions.2, positions.x, positions.y, positions.z` |
 | an unknown component | `stress has no component 'xx'; write one of stress.0, …` |
 | text that is not a Python expression | `cannot read the condition 'type >': invalid syntax` |

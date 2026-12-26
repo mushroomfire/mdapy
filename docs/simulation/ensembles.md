@@ -63,13 +63,27 @@ target that rises from 300 K to 900 K, and the box follows it at zero pressure.*
 `thermostat="nose-hoover"`, the default, is a chain of three Nosé–Hoover thermostats:
 deterministic, the same run for the same start. `thermostat="langevin"` adds friction
 and random forces to every atom, as LAMMPS's `fix langevin` with `fix nve` or `fix nph`,
-with the random numbers of `seed`; `keep_momentum=True` makes the random forces sum to
-zero, so that the total momentum is kept, as `fix langevin ... zero yes`: each atom's
-noise less an equal share of their total momentum, with no atoms held or moved. In mixed
-precision on the GPU the forces, of single precision, move the momentum a little
-themselves. `thermostat_damping`, 100 time steps by default, is the time over which
-the thermostat brings the temperature to its target. A
+with the random numbers of `seed`. `thermostat_damping`, 100 time steps by default, is
+the time over which the thermostat brings the temperature to its target. A
 [`Langevin` control](controls.md) is a heat bath on a group of atoms alone.
+
+`keep_momentum=True` makes the random forces sum to zero, so that the total momentum is
+kept, with no atoms held or moved. Each atom gives up a share of their sum by its mass,
+which is the velocity that the noise gives the center of mass: the velocities are then
+those of the equilibrium at a fixed momentum, whatever the masses. In mixed precision on
+the GPU the forces, of single precision, move the momentum a little themselves.
+
+With LAMMPS as the engine this is `fix langevin ... zero yes`, which takes an equal share
+from each atom. For equal masses that is the same; for unequal ones the temperature is
+too high, by the fraction
+
+$$
+\frac{\langle m \rangle \langle 1/m \rangle - 1}{N - 1}
+$$
+
+of the target for $N$ atoms, with the means of the masses $m$ and of their inverses over
+the atoms: 1.8 % for 32 atoms, half of them four times as heavy as the others, and
+0.06 % for 1000.
 
 ### Seeds over several runs
 
@@ -143,7 +157,10 @@ one part in a million. Langevin dynamics adds friction and random forces for
 half a step before and after each step. Every step calls the calculator
 once; a neighbor list with a skin of 1 Å serves several steps while the box
 keeps its shape. The masses are those of the `mass` column, or of the
-elements; LAMMPS takes those of some potential files, such as EAM's.
+elements. LAMMPS takes those of the elements or of the potential's file, such as EAM's, and
+`MolecularDynamics` with a `LAMMPS` calculator raises `InvalidParameter` where the `mass`
+column differs from them by more than 0.5 %; the dynamics of a potential of MDAPY take the
+masses of the column.
 
 ## Errors
 

@@ -25,7 +25,7 @@ last.info["converged"]  # whether the electronic loop reached EDIFF
 | `POTCAR:` lines, each written twice, and `ions per type` | `element`; a type of no ions is allowed |
 | `direct lattice vectors`, the last before the positions of a step | `box.matrix`; periodic in all directions |
 | `POSITION ... TOTAL-FORCE (eV/Angst)` | `positions` (Å) and `forces` (eV/Å) |
-| `Total` of `FORCE on cell =-STRESS` (eV), when VASP computed the stress (ISIF ≥ 1) | `info["virial"]`, (3, 3) |
+| `Total` of `FORCE on cell =-STRESS` (eV), when VASP computed the whole stress (ISIF ≥ 2); with ISIF = 1 only its trace is right, and it is left out with a warning | `info["virial"]`, (3, 3) |
 | `free  energy   TOTEN` | `info["energy"]` (eV), the free energy, of which the forces are the slope |
 | `aborting loop because EDIFF is reached` in the step | `info["converged"]` |
 

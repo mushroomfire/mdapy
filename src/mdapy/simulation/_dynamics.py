@@ -10,6 +10,7 @@ import math
 import os
 import tempfile
 import time
+import warnings
 import weakref
 from collections.abc import Iterator
 from typing import Any
@@ -207,6 +208,10 @@ def _run_seed(seed: int, stream: int, run: int) -> int:
     )
 
 
+# the masses of one element in the tables of different programs differ by less
+_SAME_MASS = 0.005
+
+
 class _Lammps:
     """The state of the dynamics in LAMMPS and its steps."""
 
@@ -309,7 +314,10 @@ create_box {len(potential.elements)} box
                 + " pxx pyy pzz pyz pxz pxy"
                 + "\nthermo_modify norm no"
             )
-            wrapped, _ = box.wrap(system["positions"])
+            # the images go on from those the atoms came with
+            wrapped, self.__image = box.wrap(system["positions"])
+            if "image" in system.table.columns:
+                self.__image = self.__image + system["image"]
             x = wrapped @ self.__rotation - self.__lo
             ids = list(range(1, self.__n + 1))
             v = None
@@ -321,6 +329,8 @@ create_box {len(potential.elements)} box
                 self.__n, ids, types.tolist(), x.ravel().tolist(), v, shrinkexceed=True
             )
             held = int(lmp.get_natoms())
+            # those of the elements, or of the file of the potential
+            taken = np.array(lmp.numpy.extract_atom("mass"), dtype=float).ravel()
         except Exception as error:
             self.close()
             raise InvalidParameter(f"LAMMPS: {error}") from None
@@ -329,6 +339,25 @@ create_box {len(potential.elements)} box
             raise InvalidParameter(
                 f"LAMMPS holds {held} of the {self.__n} atoms of the system"
             )
+        if "mass" in system.table.columns:
+            wanted = system["mass"]
+            taken = taken[-len(potential.elements) :][types - 1]
+            other = np.flatnonzero(np.abs(wanted - taken) > _SAME_MASS * taken)
+            if len(other):
+                self.close()
+                k = other[0]
+                raise InvalidParameter(
+                    f"the mass column gives atom {k}, {SYMBOLS[numbers[k]]}, a mass of "
+                    f"{wanted[k]:g} amu, and LAMMPS moves it with {taken[k]:g} amu: leave "
+                    "the column out, or take a potential of MDAPY, whose own dynamics "
+                    "take the masses of the column"
+                )
+        # an atom that rounding left beside a face LAMMPS takes to the other
+        # without counting it in its flags
+        taken = np.ctypeslib.as_array(lmp.gather_atoms("x", 1, 3)).reshape(-1, 3)
+        h = np.array([[lx, 0, 0], [xy, ly, 0], [xz, yz, lz]])
+        moved = np.round((x - taken) @ np.linalg.inv(h)).astype(np.int64)
+        self.__image = self.__image + (moved[:, [0, 2, 1]] if self.__swapped else moved)
 
     # -- the LAMMPS instance --------------------------------------------
 
@@ -389,6 +418,7 @@ create_box {len(potential.elements)} box
         pbc = self.__pbc
         if self.__swapped:
             matrix, image = matrix[[0, 2, 1]], image[:, [0, 2, 1]]
+        image = image + self.__image
         table = self.__table.with_columns(
             pl.Series(
                 "positions", (x + self.__lo) @ r.T, dtype=pl.Array(pl.Float64, 3)
@@ -907,6 +937,38 @@ create_box {len(potential.elements)} box
         self.__computes.append("mdapy_temp")
         self.__temperature = "mdapy_temp"
         return group, extra
+
+
+def _warn_of_unread(
+    ensemble: str,
+    temperature: Any,
+    pressure: Any,
+    barostat: str,
+    thermostat: str,
+    seed: Any,
+    beads: int,
+) -> None:
+    """Warns of the options that nothing in the run reads."""
+    held, langevin = ensemble in ("nvt", "npt"), thermostat == "langevin"
+    unread = {
+        "temperature": temperature is not None
+        and ensemble in ("nve", "nph")
+        and beads == 1,
+        "pressure": pressure is not None and ensemble in ("nve", "nvt"),
+        "thermostat": langevin and not held,
+        "seed": seed is not None and not (held and langevin),
+        "barostat": barostat != "iso" and ensemble in ("nve", "nvt"),
+    }
+    if any(unread.values()):
+        names = " and ".join(name for name, is_unread in unread.items() if is_unread)
+        text = f"{names} without effect: {ensemble}"
+        text += f" with the {thermostat} thermostat" if held else ""
+        text += " does not read it"
+        if unread["temperature"]:
+            text += '; "nvt" and "npt" hold a temperature'
+        if unread["pressure"]:
+            text += '; "nph" and "npt" hold a pressure'
+        warnings.warn(text, stacklevel=4)
 
 
 class MolecularDynamics:
@@ -1433,7 +1495,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its
@@ -1587,7 +1650,8 @@ class MolecularDynamics:
             run with a seed draws other numbers than the runs before.
         keep_momentum : bool, optional
             With Langevin dynamics, random forces that sum to zero, which keep
-            the total momentum, as LAMMPS's fix langevin zero yes; with no
+            the total momentum: each atom gives up a share of their sum by its
+            mass, in LAMMPS (fix langevin zero yes) an equal share; with no
             atoms held or moved. Default False.
         hugoniot : (float64, float64, float64), optional
             For "nphug" and "msst", the reference state of the Hugoniot: its
@@ -1706,6 +1770,19 @@ class MolecularDynamics:
     ) -> dict[str, Any]:
         """The checked options of a run."""
         checked = _controls.checked(controls, self.__n)
+        for control in checked:
+            # the control itself has compared the bounds it was given
+            if (
+                isinstance(control, _controls.AdaptiveTimestep)
+                and control.min_timestep is not None
+                and control.max_timestep is None
+                and control.min_timestep >= self.timestep
+            ):
+                raise InvalidParameter(
+                    f"min_timestep={control.min_timestep!r} of an AdaptiveTimestep must "
+                    "be less than its longest time step, that of the dynamics, "
+                    f"{self.timestep!r} ps, unless max_timestep is given"
+                )
         if ensemble in ("nvt", "npt", "nphug") and any(
             isinstance(c, _controls.Langevin) for c in checked
         ):
@@ -1783,6 +1860,15 @@ class MolecularDynamics:
                 self.__pbc,
                 checked,
             )
+        _warn_of_unread(
+            ensemble,
+            temperature,
+            pressure,
+            barostat,
+            thermostat,
+            seed,
+            getattr(self.__engine, "beads", 1),
+        )
         if temperatures is not None and ensemble in ("nvt", "npt"):
             if not min(temperatures) > 0:
                 raise InvalidParameter(

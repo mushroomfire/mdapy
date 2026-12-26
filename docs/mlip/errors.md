@@ -107,7 +107,9 @@ A `Predictions`:
 
 `rmse()` gives the root mean square errors over the frames with labels:
 `energy` in eV/atom, `forces` in eV/Å over the force components, `virial`
-in eV/atom over its components. `table()` gives a
+in eV/atom over its six independent components, as GPUMD counts them. A prediction
+that is not a finite number makes the error infinite, and `worst` puts its frame
+first. `table()` gives a
 [polars](https://pola.rs) DataFrame of one row per frame: `frame`,
 `atoms`, `energy` (the label per atom), `energy_error`, `force_rmse`,
 `force_max_error` (of a component) and `virial_rmse`. The energies of two

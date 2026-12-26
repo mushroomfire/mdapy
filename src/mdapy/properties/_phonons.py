@@ -16,7 +16,14 @@ from numpy.typing import ArrayLike
 
 from mdapy import units
 from mdapy._core import neighbor as _search
-from mdapy.analysis._symmetry import _keeping, _Operations, _rotations, _symmetry
+from mdapy.analysis._symmetry import (
+    _different,
+    _keeping,
+    _Operations,
+    _rotations,
+    _symmetry,
+    _with_moments,
+)
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.system import System
@@ -233,6 +240,11 @@ def _kinds(system: System) -> np.ndarray:
     return np.unique(values, axis=0, return_inverse=True)[1].reshape(-1)
 
 
+def _without_moments(system: System) -> System:
+    """The crystal of the atoms, whose lattice names a path of wave vectors."""
+    return system.drop("magmoms") if "magmoms" in system.table.columns else system
+
+
 def _lattice_basis(rows: np.ndarray) -> np.ndarray:
     """A basis of the lattice that the integer rows generate: their Hermite
     normal form, by integer row reduction."""
@@ -292,7 +304,7 @@ def _translations(system: System, tolerance: float) -> tuple[np.ndarray, list]:
     box = system.box
     positions, _ = box.wrap(system["positions"])
     positions = np.ascontiguousarray(positions)
-    kinds = _kinds(system)
+    kinds = _different(system, _kinds(system))
     tree = _search.KdTree(
         positions,
         np.ascontiguousarray(box.matrix),
@@ -318,8 +330,8 @@ def primitive_cell(system: System, *, tolerance: float = 1e-4) -> System:
     system : System
         A crystal in a box periodic in every direction, or a sheet, periodic
         along two vectors in the x-y plane and not along a third along z.
-        Atoms are alike when they have the same element, type and mass, where
-        the system has these columns.
+        Atoms are alike when they have the same element, type, mass and
+        magnetic moment (``magmoms``), where the system has these columns.
     tolerance : float64, optional
         How far, in Å, an atom may be from the image of another under a
         translation of the crystal. Default 1e-4.
@@ -328,7 +340,8 @@ def primitive_cell(system: System, *, tolerance: float = 1e-4) -> System:
     -------
     System
         The atoms of one primitive cell, with all the columns of system, in
-        a box of short lattice vectors of the crystal with the same origin;
+        a box of short lattice vectors of the crystal with the same origin,
+        without the ``energy`` and ``virial`` of the info;
         system itself when its box is already primitive.
 
     Raises
@@ -365,7 +378,9 @@ def primitive_cell(system: System, *, tolerance: float = 1e-4) -> System:
     keep = np.flatnonzero(first == np.arange(len(system)))
     cell = Box(vectors, origin=box.origin)
     wrapped, _ = cell.wrap(system["positions"][keep])
-    return system.gather(keep).with_box(cell).with_columns(positions=wrapped)
+    made = system.gather(keep).with_box(cell).with_columns(positions=wrapped)
+    # those of all the atoms
+    return made.with_info(energy=None, virial=None, entropy_term=None)
 
 
 def _repeat(value: int | ArrayLike, name: str) -> np.ndarray:
@@ -1245,7 +1260,7 @@ class Phonons:
         """
         q, single = self.__wave_vectors(q)
         cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
-        rotations = _rotations(cell, symmetry)
+        rotations = _rotations(cell, symmetry, masses=self.__masses)
         inverse = np.linalg.inv(self.__reciprocal)
         n3 = 3 * len(self.cell)
         out = np.zeros((len(q), n3, 3))
@@ -1421,7 +1436,9 @@ class Phonons:
         elif isinstance(path, str):
             sections = self.__in_plane(
                 _paths.standard_path(
-                    self.cell.box.matrix, primitive_cell(self.cell).box.matrix, path
+                    self.cell.box.matrix,
+                    primitive_cell(_without_moments(self.cell)).box.matrix,
+                    path,
                 )
             )
         else:
@@ -1875,13 +1892,15 @@ def _phonons(
     if "forces" not in calculator.implemented:
         raise InvalidParameter(f"{type(calculator).__name__} does not compute forces")
     masses = _masses(system)
+    # the cell with the moments that the calculator holds
+    cell = _with_moments(system, calculator)
     if supercell is None:
         choose = _default_sheet_supercell if sheet else _default_supercell
         matrix = choose(system.box.matrix, 2 * calculator.cutoff)
     else:
         matrix = _sheet_supercell(supercell) if sheet else _supercell_matrix(supercell)
-    operations = _symmetry(_in_periodic_box(system) if sheet else system, symmetry)
+    operations = _symmetry(_in_periodic_box(cell) if sheet else cell, symmetry)
     constants = _displaced_forces(system, calculator, matrix, displacement, operations)
     return Phonons(
-        system, matrix, _symmetrized(constants, matrix), masses, reference=reference
+        cell, matrix, _symmetrized(constants, matrix), masses, reference=reference
     )

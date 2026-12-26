@@ -139,7 +139,7 @@ A larger `difference` gives a smaller error, as long as the gradient stays linea
 | `positions` | (B,) float64 | Å | the mean position along the axis of the atoms of each slab at the start |
 | `temperatures` | (B,) float64 | K | the mean temperature of the atoms of each slab |
 | `times` | (S,) float64 | ps | the time of each record of the measurement |
-| `hot`, `cold` | (S,) float64 | eV | the heat the hot and the cold bath gave since the baths began, the cold one negative |
+| `hot`, `cold` | (S,) float64 | eV | the heat the hot and the cold bath gave since the measurement began, the cold one negative |
 | `length` | float64 | Å | the length of the box normal to the slabs |
 | `area` | float64 | Å² | the area of the slabs |
 

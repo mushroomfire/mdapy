@@ -2591,7 +2591,7 @@ do not depend on the smoothing; the area of the mesh does.</p>
 <tr>
 <td><code>faces</code></td>
 <td>(F, 2) int64</td>
-<td>the solid and the empty region on the two sides of each triangle of the mesh</td>
+<td>the solid and the empty region on the two sides of each triangle of the mesh; -1 for a flat piece, of atoms in one plane, which has no volume and is not a region</td>
 </tr>
 <tr>
 <td><code>voids</code></td>
@@ -2675,7 +2675,8 @@ across periodic boundaries too:</p>
 <p>The constructor raises <code>InvalidParameter</code> for a <code>radius</code> that is not
 positive and a <code>smoothing</code> that is not an integer of at least 0; <code>compute</code>
 raises it for a periodic box so short that an atom meets its own periodic
-image across a cell of the tessellation (replicate the system first).
+image across a cell of the tessellation (replicate the system first), and for two atoms
+at the same position.
 <code>TriangleMesh</code> raises it for arrays of the wrong shape, vertices that are
 not finite, faces of vertices that do not exist, and shifts without a box.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>

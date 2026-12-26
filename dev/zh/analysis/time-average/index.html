@@ -2506,14 +2506,14 @@
 <td>str or callable</td>
 <td></td>
 <td></td>
-<td>原子的某个数值列，如 <code>"positions"</code> 或 <code>"csp"</code>；<code>"box"</code> 表示晶格矢量；或一帧的函数，返回一个数，或每帧形状相同的数组</td>
+<td>原子的某个数值列，如 <code>"positions"</code> 或 <code>"csp"</code>，某个分量（如 <code>"positions.z"</code>），或对各列的表达式；<code>"box"</code> 表示晶格矢量；或一帧的函数，返回一个数，或每帧形状相同的数组</td>
 </tr>
 <tr>
 <td><code>unwrap</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>对位置：跨周期边界追踪原子，否则按原样平均位置</td>
+<td>对位置、其分量和含位置的表达式：跨周期边界追踪原子，否则按原样平均位置；同时读取 <code>image</code> 列的表达式总是按原样取位置</td>
 </tr>
 </tbody>
 </table>
@@ -2548,7 +2548,7 @@
 </table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>没有帧时 <code>compute</code> 抛出 <code>InvalidParameter</code>；各帧原子不同（同<a href="../msd/#errors">均方位移</a>）、列不是数值，或函数在后面的帧中返回不同形状时也抛出该异常；某帧缺少该列时抛出 <code>MissingProperty</code>。给定的量既不是名称也不是函数时，<code>TimeAverage</code> 抛出 <code>InvalidParameter</code>。</p>
-<!-- translated from 5940f295c402 -->
+<!-- translated from b65383d845ba -->
 
 
 

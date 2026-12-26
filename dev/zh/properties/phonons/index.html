@@ -2103,7 +2103,8 @@ displacement=0.01, symmetry=None)</code> 由超胞中原子位移后受到的力
 </table>
 <p>计算器对晶胞中每个原子在超胞上计算六次力，因此原胞开销最小：fcc 铜的一个原子需 6 次计算，其四原子立方胞需 24 次。利用晶胞对称性时（通过把超胞映射到自身的操作），每组等价原子中只移动一个原子，沿最少的几个轴移动，这些轴在保持该原子不动的操作下的像张满整个空间；并且仅当没有这样的操作能把某轴反向时才另外移动 <span class="arithmatex">\(-\Delta\)</span>：无论立方胞还是原胞，fcc 和 bcc 只需一次计算，hcp 需 2 次，L1<sub>2</sub> 需 3 次；其他位移的力是这些力的像。当对称操作把坐标轴变为坐标轴时（如立方晶体），力常数在舍入误差内相同；当操作把轴旋转 60° 时（如 hcp），两者之差即有限差分的误差，量级为 <span class="arithmatex">\(\Delta^2\)</span>。没有对称性的晶体（如特殊准随机结构）得不到任何好处。默认超胞的构造与晶胞形状无关：对截断半径 5.5 Å，fcc 的原胞给出 4 × 4 × 4 个立方胞的立方体，与立方胞给出的超胞相同。超胞的力常数范围达到其尺寸的一半；默认超胞包含截断半径以内的相互作用，而 EAM 等多体相互作用的作用范围是两倍，因此更大的超胞可能使频率略有变化。</p>
 <p>使用计算器 <a href="../../dft/dft/"><code>DFT</code></a> 时，不需要超胞即可得到相同的力常数，方法是由电子对超胞所重复的各波矢位移的响应得到：<a href="../../dft/dfpt/"><code>ElectronicStructure.phonons</code></a>。</p>
-<p><code>primitive_cell(system, *, tolerance=1e-4)</code> 给出晶体的最小晶胞：一个原胞的原子，处在由晶体的短晶格矢量构成、原点相同的盒子中。元素、类型和质量相同的原子视为同类；<code>tolerance</code> 是一个原子与另一原子的像之间允许的最大距离（Å）。已经是原胞的盒子原样返回。</p>
+<p><strong>磁矩和质量。</strong> 对称操作必须把每个原子变到磁矩相同的原子上，磁矩由体系的 <code>magmoms</code> 列或 <a href="../../dft/dft/"><code>DFT</code></a> 的 <code>magmoms</code> 给出：磁矩逐层反向的立方反铁磁体是四方的。磁矩为矢量，或 <code>DFT</code> 使用 <code>spin_orbit=True</code> 时，只利用磁矩相同的原子之间的平移，因为旋转还必须同时转动磁矩，此时计算时间更长。声子的晶胞以 <code>magmoms</code> 列记录 <code>DFT</code> 的磁矩。同一元素在 <code>mass</code> 列中有不同质量时，力常数的对称性不变，而群速度的对称性要考虑质量。</p>
+<p><code>primitive_cell(system, *, tolerance=1e-4)</code> 给出晶体的最小晶胞：一个原胞的原子，处在由晶体的短晶格矢量构成、原点相同的盒子中。元素、类型、质量和磁矩（<code>magmoms</code>）都相同的原子视为同类；<code>tolerance</code> 是一个原子与另一原子的像之间允许的最大距离（Å）。已经是原胞的盒子原样返回。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>phonons</code> 返回一个 <code>Phonons</code>。波矢以晶胞的倒格矢为单位：<span class="arithmatex">\(\mathbf q = (h, k, l)\)</span> 即 <span class="arithmatex">\(h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3\)</span>，其中 <span class="arithmatex">\(\mathbf b_j\)</span> 是晶胞晶格矢量 <span class="arithmatex">\(\mathbf a_i\)</span> 的倒格矢，<span class="arithmatex">\(\mathbf a_i\cdot\mathbf b_j = 2\pi\delta_{ij}\)</span>，<span class="arithmatex">\(\delta_{ij}\)</span> 在 <span class="arithmatex">\(i = j\)</span> 时为 1，否则为 0。</p>
 <table>
@@ -2423,7 +2424,7 @@ e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j
 \qquad r = \frac{c}{2}(\varepsilon_\parallel - 1),
 \]</div>
 <p>其中 <span class="arithmatex">\(\mathbf G\)</span> 和 <span class="arithmatex">\(\mathbf K\)</span> 在面内，取在包含约 300 个矢量的圆内，<span class="arithmatex">\(\varepsilon_\parallel\)</span> 是高度为 <span class="arithmatex">\(c\)</span> 的周期盒子介电张量的面内分量，<span class="arithmatex">\(r\)</span> 是薄片的屏蔽长度。<strong>K</strong> = 0 项为零，因此 Γ 处没有方向问题。</p>
-<!-- translated from d6ba2b56a904 -->
+<!-- translated from a82e5867c39b -->
 
 
 

@@ -2290,7 +2290,7 @@
 <ul>
 <li>记 <span class="arithmatex">\(n_a\)</span>、<span class="arithmatex">\(n_b\)</span>、<span class="arithmatex">\(n_c\)</span> 为沿各矢量的副本数（<code>repeat</code>），<span class="arithmatex">\(N\)</span> 为原体系原子数，副本 <span class="arithmatex">\((i, j, l)\)</span>（沿 <strong>a</strong> 第 <span class="arithmatex">\(i\)</span> 个、沿 <strong>b</strong> 第 <span class="arithmatex">\(j\)</span> 个、沿 <strong>c</strong> 第 <span class="arithmatex">\(l\)</span> 个，从 0 起）的编号为 <span class="arithmatex">\(k = i + n_a (j + n_b l)\)</span>，因此沿 <strong>a</strong> 的副本变化最快；它的原子是第 <span class="arithmatex">\(kN\)</span> 到 <span class="arithmatex">\(kN + N - 1\)</span> 行，顺序同原体系。</li>
 <li>它的各个 <code>id</code> 是原体系的 id 加上 <span class="arithmatex">\(k\)</span> 乘以最大 <code>id</code>。大于 0 的 <code>molecule</code> 号同样偏移；0（不属于分子）保持为 0。</li>
-<li>副本 <span class="arithmatex">\(k\)</span> 的键、键角、二面角和反常二面角连接副本 <span class="arithmatex">\(k\)</span> 的原子。</li>
+<li>镜像标志使分子保持完整时，副本 <span class="arithmatex">\(k\)</span> 的键、键角、二面角和反常二面角连接副本 <span class="arithmatex">\(k\)</span> 的原子。没有 <code>image</code> 列，或镜像标志使某个键长于其两原子最近镜像的距离时（如卷回后标志为零，或没有端点的链），每一项连接离其第一个原子最近的镜像，它们可能在相邻的副本中。</li>
 <li>有 <code>image</code> 列时，每个原子放在其未卷回位置平移 <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> 处，再卷回新盒子，从而得到新的镜像标志，因此在未卷回位置中完整的分子在每个副本中都完整。没有该列时，原子平移 <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> 而不卷回。</li>
 <li>其他列复制。描述原体系的 <code>energy</code> 和 <code>virial</code> 从 <code>info</code> 中去掉；其余保留。</li>
 </ul>
@@ -2303,7 +2303,7 @@
 <ul>
 <li>LAMMPS 的 <a href="https://docs.lammps.org/replicate.html">replicate</a>。</li>
 </ul>
-<!-- translated from 605931808723 -->
+<!-- translated from 4270d059cd38 -->
 
 
 

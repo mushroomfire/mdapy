@@ -2271,7 +2271,7 @@
 <td>str</td>
 <td><code>"aniso"</code>，液体为 <code>"iso"</code></td>
 <td></td>
-<td>盒子如何变化，同 <a href="../../simulation/running/#running"><code>run</code></a></td>
+<td>盒子如何变化，同 <a href="../../simulation/running/#running"><code>run</code></a>；液体总是以 <code>"iso"</code> 平衡，此项只作用于它在多个温度上的运行</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
@@ -2422,7 +2422,7 @@ F_\mathrm{springs} = \frac{3 k_B T}{N} \sum_i \ln\frac{\hbar\omega_i}{k_B T},
 F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
 \left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
 \]</div>
-<p>后一项为保持固定的质心的贡献，其中 <span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数，<span class="arithmatex">\(\hbar\)</span> 为约化 Planck 常数，<span class="arithmatex">\(\omega_i = \sqrt{k_i/m_i}\)</span> 为原子 <span class="arithmatex">\(i\)</span> 弹簧的角频率，<span class="arithmatex">\(m_i\)</span> 为其质量，<span class="arithmatex">\(M\)</span> 为全部原子的质量。两程之差的一半扣除途中损失的热量。</p>
+<p>后一项为保持固定的质心的贡献，其中 <span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数，<span class="arithmatex">\(\hbar\)</span> 为约化 Planck 常数，<span class="arithmatex">\(\omega_i = \sqrt{k_i/m_i}\)</span> 为原子 <span class="arithmatex">\(i\)</span> 弹簧的角频率，<span class="arithmatex">\(m_i\)</span> 为其质量（取 <code>mass</code> 列，没有时取元素的质量），<span class="arithmatex">\(M\)</span> 为全部原子的质量。两程之差的一半扣除途中损失的热量。</p>
 <p>在 MDAPY 中，切换是带 <a href="../../simulation/switching/"><code>Switch</code></a> 的运行，切换到 <a href="../../simulation/switching/#springs"><code>Springs</code></a> 或 <a href="../../simulation/potentials/pair-potentials/#the-uhlenbeckford-model"><code>UhlenbeckFord</code></a>，固体时 Langevin 控温器保持动量（<code>keep_momentum</code>）；在 LAMMPS 中为 <code>fix ti/spring</code> 和带 <code>ufm</code> 的 <code>pair_style hybrid/scaled</code>，以及带 <code>zero yes</code> 的 <code>fix langevin</code>。</p>
 <p><strong>液体</strong>（体积 <span class="arithmatex">\(V\)</span>）以同样方式切换到原子对距离为 <span class="arithmatex">\(r\)</span> 的 Uhlenbeck-Ford 模型 <span class="arithmatex">\(U_\mathrm{UF} = -p\,k_B T \ln(1 - e^{-r^2/\sigma^2})\)</span>（对原子对求和），强度 <span class="arithmatex">\(p = 50\)</span>，长度 <span class="arithmatex">\(\sigma = 1.5\)</span> Å（<a href="../../reference/references/#paulaleite2016">Paula Leite et al. (2016)</a>）；该模型又从无相互作用（即理想气体）切换而来：</p>
 <div class="arithmatex">\[
@@ -2442,7 +2442,7 @@ F = F_\mathrm{gas} + \frac{1}{N} \int_0^1 \langle U_\mathrm{UF} \rangle_\lambda\
 <p class="admonition-title">请引用</p>
 <p>固体引用 <a href="../../reference/references/#frenkel1984">Frenkel and Ladd (1984)</a> 和 <a href="../../reference/references/#freitas2016">Freitas et al. (2016)</a>；液体引用 <a href="../../reference/references/#paulaleite2016">Paula Leite et al. (2016)</a>。</p>
 </div>
-<!-- translated from c4812cfd1cdf -->
+<!-- translated from e48a2c2805b6 -->
 
 
 

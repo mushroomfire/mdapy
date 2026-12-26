@@ -6032,8 +6032,9 @@ the sign of the dislocation analysis.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For a circle that leaves the crystal, or the box along a periodic
-direction, or meets atoms without a correspondence.</p>
+                <p>For a circle that leaves the crystal or meets atoms without a
+correspondence, and for a box periodic along the line whose vector
+is tilted from it.</p>
               </div>
             </td>
           </tr>
@@ -6229,7 +6230,7 @@ nearest above and below it are taken. Default the middle of the box.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For no plane of atoms on one side of height, atoms wrapped into the
+                <p>For repeated ids, no plane of atoms on one side of height, atoms wrapped into the
 box, or planes between which the disregistry does not grow by about one
 Burgers vector: no dislocation, or two of opposite signs.</p>
               </div>
@@ -7362,7 +7363,8 @@ periodic is empty space.</p>
             <td>
               <div class="doc-md-description">
                 <p>For a periodic box so short that an atom meets its own periodic
-image: replicate the system first.</p>
+image: replicate the system first; and for two atoms at the same
+position.</p>
               </div>
             </td>
           </tr>
@@ -7630,7 +7632,8 @@ its own periodic image, without end.</p>
             <td>
               <div class="doc-md-description">
                 <p>(F, 2) int64 the solid and the empty region on the two sides of
-each triangle of the mesh.</p>
+each triangle of the mesh; -1 for a flat piece, of atoms in one plane,
+which has no volume and is no region.</p>
               </div>
             </td>
           </tr>

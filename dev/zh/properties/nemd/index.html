@@ -2286,7 +2286,7 @@
 <td><code>hot</code>, <code>cold</code></td>
 <td>(S,) float64</td>
 <td>eV</td>
-<td>自加上热浴起，高温热浴和低温热浴给出的热量，低温热浴的为负</td>
+<td>自测量开始起，高温热浴和低温热浴给出的热量，低温热浴的为负</td>
 </tr>
 <tr>
 <td><code>length</code></td>
@@ -2310,7 +2310,7 @@ J = \frac{1}{2A}\,\frac{1}{2}\left(\frac{dQ_\mathrm{hot}}{dt} - \frac{dQ_\mathrm
 <p>其中 <span class="arithmatex">\(A\)</span> 为切片面积，<span class="arithmatex">\(Q_\mathrm{hot}\)</span> 和 <span class="arithmatex">\(Q_\mathrm{cold}\)</span> 为热浴给出的热量，其斜率在测量上拟合得到；热导率为 <span class="arithmatex">\(\kappa = J / |dT/dz|\)</span>，<span class="arithmatex">\(dT/dz\)</span> 是两半中各切片温度斜率的平均，紧邻热浴的切片除外。含 <span class="arithmatex">\(N\)</span> 个原子的切片的温度为 <span class="arithmatex">\(\sum_i m_i v_i^2 / (3 N k_B)\)</span>。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>当盒子沿轴不周期、温度不为正、温差不为正或不小于温度的两倍、轴不是 0、1 或 2、切片数为奇数或小于 10、切片中没有原子、步数或阻尼时间不为正、分块少于两个或每个分块少于两个样本、<code>potential</code> 不是计算器，以及出现 <a href="../../simulation/running/"><code>MolecularDynamics</code></a> 的错误时，<code>nemd</code> 抛出 <code>InvalidParameter</code>；被中止时抛出 <code>Cancelled</code>。</p>
-<!-- translated from 6551ad1122e0 -->
+<!-- translated from 379cfa044675 -->
 
 
 

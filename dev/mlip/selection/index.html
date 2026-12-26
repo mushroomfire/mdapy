@@ -2093,7 +2093,8 @@ the order chosen. <code>principal_components</code> returns a <code>PrincipalCom
 </table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>farthest_point_sampling</code> raises <code>InvalidParameter</code> for points that are not
-(M, D), a count outside 0 to M, a start outside the points, and
+(M, D), a count outside 0 to M or above the number of points that differ from one
+another and from <code>selected</code>, a start outside the points, and
 <code>start=None</code> without <code>selected</code>. <code>principal_components</code> raises it for fewer
 than two points and a <code>count</code> outside 1 to D.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>

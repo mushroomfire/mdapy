@@ -2302,7 +2302,7 @@ every column copied; the crystal itself when its box is already orthogonal.</p>
   its image flags are those of the new box.</li>
 <li>Each bond, angle, dihedral and improper joins the atoms of the copies where
   they lie next to its first atom: by the image flags, or else at the nearest
-  periodic image.</li>
+  periodic image, which is also taken where the flags make a bond longer than it.</li>
 <li><code>energy</code> and <code>virial</code>, which describe the whole original system, are left
   out of the info.</li>
 </ul>

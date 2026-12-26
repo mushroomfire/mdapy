@@ -2463,7 +2463,8 @@ is not made for, and how to run it on several threads or a GPU;
 atoms, and LAMMPS computes the forces, the energy and the virial of each step. It
 gives any pair style of LAMMPS what the LAMMPS engine does not do:</p>
 <ul>
-<li><a href="../pimd/">path integrals</a> (<code>beads</code>) and a <code>movable</code> column;</li>
+<li><a href="../pimd/">path integrals</a> (<code>beads</code>), a <code>movable</code> column, and a <code>mass</code> column of other
+  masses than those of the elements, such as of isotopes;</li>
 <li><a href="../switching/"><code>Switch</code></a> and <a href="../deposition/"><code>Deposit</code></a>;</li>
 <li>a <a href="../two-temperature/"><code>TwoTemperature</code></a> whose heat capacity, conductivity or
   coupling changes with the temperature, that takes the energy of an

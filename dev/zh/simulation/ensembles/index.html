@@ -2523,14 +2523,14 @@ flowchart TB
     R -- "否" --&gt; N(["下一步，从头开始"])
     W --&gt; N</code></pre>
 <p>在 <a href="../gpu/">GPU</a> 上，上图中的各步都在显卡上执行；每一步只复制回恒温器和恒压器所需的几个数。使用<a href="../pimd/">路径积分</a>时，力对每个珠子分别计算。<a href="../controls/#how-they-act">控制项</a>在图中标有其名称的框处起作用。</p>
-<p>MDAPY 以相同的步骤积分 LAMMPS 的 fix <code>nve</code>、<code>nvt</code>、<code>npt</code>、<code>nph</code>、<code>nphug</code> 和 <code>msst</code> 所积分的运动方程：velocity Verlet、三个 Nosé–Hoover 恒温器链，以及对盒子长度和倾斜的 Martyna–Tobias–Klein 恒压器。它的物理常数是 MDAPY 的（CODATA 2018），与 LAMMPS metal 单位的常数相差约百万分之一。Langevin 动力学在每步之前和之后各加半步的摩擦力和随机力。每一步调用一次计算器；带 1 Å skin 的近邻列表可用于多步，恒压器或 <code>Deform</code> 改变盒子时也是如此，直到原子运动和盒子应变合起来可能把不在列表中的原子对带进截断半径。质量取 <code>mass</code> 列或元素的质量；LAMMPS 则取某些势函数文件（例如 EAM 文件）中的质量。</p>
+<p>MDAPY 以相同的步骤积分 LAMMPS 的 fix <code>nve</code>、<code>nvt</code>、<code>npt</code>、<code>nph</code>、<code>nphug</code> 和 <code>msst</code> 所积分的运动方程：velocity Verlet、三个 Nosé–Hoover 恒温器链，以及对盒子长度和倾斜的 Martyna–Tobias–Klein 恒压器。它的物理常数是 MDAPY 的（CODATA 2018），与 LAMMPS metal 单位的常数相差约百万分之一。Langevin 动力学在每步之前和之后各加半步的摩擦力和随机力。每一步调用一次计算器；带 1 Å skin 的近邻列表可用于多步，恒压器或 <code>Deform</code> 改变盒子时也是如此，直到原子运动和盒子应变合起来可能把不在列表中的原子对带进截断半径。质量取 <code>mass</code> 列或元素的质量。LAMMPS 取元素的质量或势函数文件（例如 EAM 文件）中的质量；使用 <code>LAMMPS</code> 计算器时，若 <code>mass</code> 列与之相差超过 0.5 %，<code>MolecularDynamics</code> 抛出 <code>InvalidParameter</code>：MDAPY 自己的动力学（<code>engine="mdapy"</code>）采用该列的质量。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>系综、恒温器和恒压器抛出 <a href="../running/#errors"><code>run</code></a> 中为它们列出的错误。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
 <p>使用 MDAPY 自己的动力学时：恒温器和恒压器引用 <a href="../../reference/references/#martyna1994">Martyna et al. (1994)</a>、<a href="../../reference/references/#shinoda2004">Shinoda et al. (2004)</a> 和 <a href="../../reference/references/#tuckerman2006">Tuckerman et al. (2006)</a>；Langevin 动力学引用 <a href="../../reference/references/#bussi2007">Bussi and Parrinello (2007)</a>。</p>
 </div>
-<!-- translated from 6b1cc950d840 -->
+<!-- translated from 24fc75c5c0c1 -->
 
 
 

@@ -2299,7 +2299,10 @@ copies along <strong>a</strong> to its right, the rows of copies along <strong>b
 <li>Its <code>id</code>s are those of the original plus <span class="arithmatex">\(k\)</span> times the largest <code>id</code>.
   <code>molecule</code> numbers above 0 are offset the same way; 0, no molecule, stays 0.</li>
 <li>Bonds, angles, dihedrals and impropers of copy <span class="arithmatex">\(k\)</span> join the atoms of copy
-  <span class="arithmatex">\(k\)</span>.</li>
+  <span class="arithmatex">\(k\)</span> when image flags keep the molecules whole. Without an <code>image</code> column, or where the flags
+  make a bond longer than the nearest image of its atoms, such as flags of zero after a wrap
+  or a chain without ends, each term joins the images nearest its first atom, which may lie in
+  the next copy.</li>
 <li>With an <code>image</code> column, each atom is placed at its unwrapped position
   moved by <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> and wrapped into the new
   box, which gives its new image flags, so a molecule whole in unwrapped

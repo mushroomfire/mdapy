@@ -2510,14 +2510,14 @@ averaged over 20 frames, all fcc.</em></p>
 <td>str or callable</td>
 <td></td>
 <td></td>
-<td>a column of numbers of the atoms, such as <code>"positions"</code> or <code>"csp"</code>; <code>"box"</code> for the lattice vectors; or a function of a frame that gives a number, or an array of the same shape in every frame</td>
+<td>a column of numbers of the atoms, such as <code>"positions"</code> or <code>"csp"</code>, a component such as <code>"positions.z"</code> or an expression over the columns; <code>"box"</code> for the lattice vectors; or a function of a frame that gives a number, or an array of the same shape in every frame</td>
 </tr>
 <tr>
 <td><code>unwrap</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>for positions: follow the atoms through the periodic boundaries, or average the positions as they are</td>
+<td>for positions, their components and expressions with them: follow the atoms through the periodic boundaries, or average the positions as they are; an expression that also reads the <code>image</code> column always takes them as they are</td>
 </tr>
 </tbody>
 </table>

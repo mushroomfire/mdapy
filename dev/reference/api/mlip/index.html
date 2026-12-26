@@ -4721,6 +4721,30 @@ candidates are chosen far from them as well.</p>
     </table>
 
 
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a <code>count</code> larger than the number of points that differ from one
+another, and from <code>selected</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
     </div>
 
 </div><h2 id="errors-and-uncertainty">Errors and uncertainty<a class="headerlink" href="#errors-and-uncertainty" title="Permanent link">&para;</a></h2>
@@ -5092,7 +5116,8 @@ frame, in eV per atom; NaN where either is missing.</p>
         <p>The errors of each frame: of the energy per atom in eV, the root
 mean square and the largest error of the force components in eV/Å,
 and the root mean square error of the virial per atom in eV over its
-six independent components.</p>
+six independent components. An error is NaN where the frame has no label,
+and infinite where it has one and the prediction is not a finite number.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>
@@ -5156,7 +5181,8 @@ force_rmse, force_max_error, virial_rmse.</p>
               <div class="doc-md-description">
                 <p><code>energy</code> in eV per atom, <code>forces</code> in eV/Å over the force
 components, <code>virial</code> in eV per atom over the six independent
-components, as GPUMD.</p>
+components, as GPUMD. Infinite where a prediction is not a finite
+number, and NaN where no frame has the label.</p>
               </div>
             </td>
           </tr>
@@ -5247,7 +5273,8 @@ force_rmse, force_max_error or virial_rmse. Default force_rmse.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>int64 the frames, the largest error first.</p>
+                <p>int64 the frames, the largest error first: those whose prediction is
+not a finite number, and last those without the label.</p>
               </div>
             </td>
           </tr>
@@ -10407,7 +10434,7 @@ grades. Default None, and 10 with <code>mirap</code>.</p>
             <td>
               <div class="doc-md-description">
                 <p>The errors at which the loop ends: <code>"energy"</code> in eV per atom,
-<code>"forces"</code> in eV/Å, or one of them.</p>
+<code>"forces"</code> in eV/Å, or one of them. It needs two <code>starts</code> or more.</p>
               </div>
             </td>
             <td>

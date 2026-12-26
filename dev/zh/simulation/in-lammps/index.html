@@ -2459,7 +2459,7 @@
 <h2 id="a-lammps-potential-in-mdapys-dynamics">MDAPY 动力学中的 LAMMPS 势函数<a class="headerlink" href="#a-lammps-potential-in-mdapys-dynamics" title="Permanent link">&para;</a></h2>
 <p><code>engine="mdapy"</code> 在 MDAPY 自己的动力学中运行 LAMMPS 计算器：MDAPY 移动原子，LAMMPS 计算每一步的力、能量和维里。它让 LAMMPS 的任何 pair style 得到 LAMMPS 引擎做不到的功能：</p>
 <ul>
-<li><a href="../pimd/">路径积分</a>（<code>beads</code>）和 <code>movable</code> 列；</li>
+<li><a href="../pimd/">路径积分</a>（<code>beads</code>）、<code>movable</code> 列，以及与元素质量不同的 <code>mass</code> 列（例如同位素）；</li>
 <li><a href="../switching/"><code>Switch</code></a> 和 <a href="../deposition/"><code>Deposit</code></a>；</li>
 <li>热容、热导率或耦合随温度变化、接受 <a href="../electronic-stopping/"><code>ElectronicStopping</code></a> 能量、耦合多种质量的原子，或处于<a href="../two-temperature/#in-a-box-with-vacuum">带真空的盒子</a>中的 <a href="../two-temperature/"><code>TwoTemperature</code></a>；</li>
 <li>任意取向盒子中的<a href="../walls/">壁面</a>和沿某些方向<a href="../controls/">固定</a>的原子、任意一侧的运动壁面，以及一次运行中超过 24 个控制项；</li>
@@ -2497,7 +2497,7 @@
 <p>LAMMPS 按它保存原子的顺序写出原子，该顺序在运行中会变化，每个原子带 <code>id</code>，按 <code>system</code> 的顺序从 1 编号。<a href="../../analysis/displacement/"><code>AtomicDisplacement</code></a> 和 <a href="../../analysis/msd/"><code>MeanSquaredDisplacement</code></a> 按它匹配各帧原子，<code>frame.sort("id")</code> 把它们排回 <code>system</code> 的顺序。其位置是 LAMMPS 的位置，对原点处、第一个矢量沿 x、第二个在 xy 平面内的盒子（如 <code>build_crystal</code> 生成的盒子），它们就是 <code>system</code> 的位置，精确到 dump 默认写出的六位数字（<code>format float %.10g</code> 写得更多）。<code>iterate</code> 是更好的选择：它能以任何支持多帧的格式写出，原子顺序和取向与 <code>system</code> 一致，LAMMPS 和 MDAPY 中都可以。dump 适合用 <a href="../../examples/mpi/">MPI</a> 在多个进程上的运行，因为 <code>iterate</code> 会让每个进程接收每一帧的全部原子。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>使用 LAMMPS 计算器的 <code>MolecularDynamics</code> 对没有原子类型的元素、固定了原子的 <code>movable</code> 列和被 LAMMPS 拒绝的命令抛出 <code>InvalidParameter</code>，没有 LAMMPS Python 模块时抛出 <code>ImportError</code>；LAMMPS 引擎做不到的功能抛出 <code>InvalidParameter</code>，并指出做法 <code>engine="mdapy"</code>。在 MDAPY 动力学中，在多个进程上使用 LAMMPS 计算器抛出 <code>InvalidParameter</code>。<code>command</code> 在 MDAPY 中以及对 LAMMPS 拒绝的命令抛出 <code>InvalidParameter</code>；在 MDAPY 中和 <code>close</code> 之后访问 <code>lammps</code> 也抛出该异常。见<a href="../running/#errors">运行</a>。</p>
-<!-- translated from 455f70f9a7fe -->
+<!-- translated from a52beb07c9b1 -->
 
 
 

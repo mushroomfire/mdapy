@@ -6494,9 +6494,10 @@ in a box with the lattice vectors multiplied by <code>repeat</code>. Ids and
 molecules (those above 0) of each copy are offset by the largest of
 the original. With an <code>image</code> column, each atom is placed by its
 unwrapped position and its image flags are those of the new box, and
-topology terms are copied within each copy; without one, the copies
-are translated, and an atom of a term across a periodic boundary is
-joined to the nearest image of its first atom in the next copy.
+topology terms are copied within each copy. Without one, or where the
+flags make a bond longer than its nearest image, as in a chain without
+ends, an atom of a term across a periodic boundary is joined to the
+nearest image of its first atom in the next copy.
 <code>energy</code> and <code>virial</code> are left out of the info.</p>
               </div>
             </td>
@@ -6829,7 +6830,8 @@ molecules (those above 0) of each copy are offset by the largest of
 the original; with an <code>image</code> column, each atom is placed by its
 unwrapped position and its image flags are those of the new box; each
 topology term joins the atoms of the copies where they lie next to its
-first atom. <code>energy</code> and <code>virial</code> are left out of the info.</p>
+first atom, by the flags unless they make a bond longer than its
+nearest image, as <code>replicate</code> does. <code>energy</code> and <code>virial</code> are left out of the info.</p>
               </div>
             </td>
           </tr>

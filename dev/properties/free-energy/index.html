@@ -2290,7 +2290,7 @@ computes on the processor or on the <a href="../../simulation/gpu/">GPU</a>; LAM
 <td>str</td>
 <td><code>"aniso"</code>, <code>"iso"</code> for a liquid</td>
 <td></td>
-<td>how the box changes, as in <a href="../../simulation/running/#running"><code>run</code></a></td>
+<td>how the box changes, as in <a href="../../simulation/running/#running"><code>run</code></a>; a liquid is always equilibrated with <code>"iso"</code>, and this acts on its runs over several temperatures only</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
@@ -2457,7 +2457,7 @@ F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
 \]</div>
 <p>for the center of mass, held fixed, where <span class="arithmatex">\(k_B\)</span> is the Boltzmann constant, <span class="arithmatex">\(\hbar\)</span> the
 reduced Planck constant, <span class="arithmatex">\(\omega_i = \sqrt{k_i/m_i}\)</span> the angular frequency of the
-spring of atom <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(m_i\)</span> its mass and <span class="arithmatex">\(M\)</span> the mass of all the atoms. Half the
+spring of atom <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(m_i\)</span> its mass, that of the <code>mass</code> column or else of its element, and <span class="arithmatex">\(M\)</span> the mass of all the atoms. Half the
 difference of the two ways removes the heat lost on the way.</p>
 <p>In MDAPY the switchings are runs with a <a href="../../simulation/switching/"><code>Switch</code></a> to
 <a href="../../simulation/switching/#springs"><code>Springs</code></a> or to <a href="../../simulation/potentials/pair-potentials/#the-uhlenbeckford-model"><code>UhlenbeckFord</code></a>,

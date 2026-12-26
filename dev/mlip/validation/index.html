@@ -2653,7 +2653,9 @@ the same way.</p>
 <h2 id="known-numbers-and-test-frames">Known numbers and test frames<a class="headerlink" href="#known-numbers-and-test-frames" title="Permanent link">&para;</a></h2>
 <p><code>values</code> holds numbers that take the place of the reference, which is not asked for them;
 <code>test</code>, labelled frames that were never trained on, adds their root mean square errors, of
-all and by <code>config_type</code>:</p>
+all and by <code>config_type</code>, that of the virial over its six independent components as in the
+log of the training. A potential that gives no finite number for one of them has an infinite
+error and fails:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip.checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quantity</span>
@@ -2770,7 +2772,7 @@ them and waits; each job runs the same script and computes its share:</p>
 <td><code>atom_energies</code></td>
 <td>dict</td>
 <td>None</td>
-<td>Energy of each element taken off the labels, in eV.</td>
+<td>Energy of each element taken off the labels, in eV, for every element of <code>test</code>.</td>
 </tr>
 <tr>
 <td><code>references</code></td>

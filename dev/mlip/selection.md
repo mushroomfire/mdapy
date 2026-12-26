@@ -85,7 +85,8 @@ the order chosen. `principal_components` returns a `PrincipalComponents`:
 ## Errors
 
 `farthest_point_sampling` raises `InvalidParameter` for points that are not
-(M, D), a count outside 0 to M, a start outside the points, and
+(M, D), a count outside 0 to M or above the number of points that differ from one
+another and from `selected`, a start outside the points, and
 `start=None` without `selected`. `principal_components` raises it for fewer
 than two points and a `count` outside 1 to D.
 

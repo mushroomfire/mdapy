@@ -2291,7 +2291,7 @@
 <ul>
 <li>每个副本的 id 和大于 0 的分子号加上原体系中的最大值，同 <a href="../transform/"><code>replicate</code></a>。</li>
 <li>有 <code>image</code> 列时，每个原子按其未卷回的位置放置，其镜像标志按新盒子计算。</li>
-<li>每个键、键角、二面角和反常二面角连接这些副本中位于其第一个原子旁边的原子：依据镜像标志，否则取最近的周期镜像。</li>
+<li>每个键、键角、二面角和反常二面角连接这些副本中位于其第一个原子旁边的原子：依据镜像标志，否则取最近的周期镜像；镜像标志使某个键长于最近镜像时也取最近的周期镜像。</li>
 <li>描述整个原体系的 <code>energy</code> 和 <code>virial</code> 从 info 中去掉。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
@@ -2301,7 +2301,7 @@
 <li><a href="../transform/">周期复制与镜像</a>。</li>
 <li>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/option_orthocell.html">orthogonal cell</a>。</li>
 </ul>
-<!-- translated from 1fce6b439555 -->
+<!-- translated from 79de569ee9ce -->
 
 
 

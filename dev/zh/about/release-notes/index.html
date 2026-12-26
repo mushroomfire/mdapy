@@ -3619,8 +3619,78 @@
   keeps them. It refuses a cell with a topology, whose terms it lost.</li>
 <li>Fixed: <code>orthogonal_cell(minimal=True)</code> lost the bonds and other terms between atoms of
   different primitive cells. It now raises <code>InvalidParameter</code> for them.</li>
-<li>Fixed: <code>vineyard_rate</code> took states of other elements or masses, and now raises
-  <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>vineyard_rate</code> took states of other elements or masses, and <code>activation_volume</code>
+  those of other elements. Both now raise <code>InvalidParameter</code>.</li>
+<li>Fixed: <strong>a potential that gives no finite number passed the errors of <code>Validation</code>.</strong> Its
+  frames were left out, as those without labels are, there and in <code>Predictions.rmse</code> and
+  <code>worst</code>. The error is now infinite, the check fails, and <code>worst</code> puts these frames first.</li>
+<li>Fixed: <strong>results that change: <code>TimeAverage</code> of a component of the positions</strong>, such as
+  <code>"positions.z"</code>, or of an expression with them averaged the positions in the box, also with
+  <code>unwrap=True</code>, the default, so that an atom that crossed a boundary had its mean in the
+  middle of the box. They now follow the atoms, as <code>"positions"</code> did.</li>
+<li>Fixed: <strong>results that change: the symmetry of crystals with magnetic moments.</strong>
+  <code>elastic_constants</code>, <code>thermal_elastic_constants</code>, <code>phonons</code>, the force constants and all that
+  comes from them took atoms of one element for alike whatever their moments, in a column
+  <code>magmoms</code> or in <code>DFT(magmoms=...)</code>, so that an antiferromagnet or a ferrimagnet got the
+  constants and the frequencies of too high a symmetry: in a model of fcc iron with layers of
+  opposite moments C33 came out as 135 GPa in place of 100 GPa, and frequencies were off by up
+  to 0.4 THz. <code>primitive_cell</code> merged atoms of different moments. Only operations between equal
+  moments are used now, and of moments that are vectors only translations, which takes longer
+  for a ferromagnet with vector moments. With the default <code>symmetry</code>, look again at
+  results of crystals whose atoms of one element have different moments, or whose moments are
+  vectors with spin-orbit coupling, an anisotropy or a field; <code>symmetry=False</code> was right, and so
+  were the phonons of <code>ElectronicStructure</code>.</li>
+<li>Fixed: <strong>results that change: the group velocities of crystals with isotopes in order.</strong> Where
+  atoms that are equivalent but for their mass have different ones in a <code>mass</code> column,
+  <code>group_velocities</code>, <code>thermal_conductivity</code>, <code>thermal_elastic_constants</code>, the average of
+  <code>phonons_from_frames</code> and the wave vectors that <code>WaveVectors.path(symmetry=True)</code> averages took
+  too high a symmetry. The masses count now. The frequencies were right, and so was a crystal
+  with one mass for each element.</li>
+<li>Fixed: <strong>results that change: <code>replicate</code> and <code>orthogonal_cell</code> of a system whose image flags
+  do not follow its bonds</strong>, such as flags of zero with a bond across the boundary, or a chain
+  without ends: the bond joined two atoms of one copy, which are far apart in the larger box.
+  All terms now join the nearest images, as without an <code>image</code> column.</li>
+<li>Fixed: <code>DifferentialDisplacement</code> and <code>disregistry</code> of a system with repeated ids gave numbers
+  without meaning, and now raise <code>InvalidParameter</code>.</li>
+<li>Fixed: <strong>results that change: the masses of isotopes.</strong> <code>free_energy</code> took the masses of the
+  elements where the dynamics took those of a <code>mass</code> column, an error of 3/2 kT times the
+  logarithm of their ratio; the temperature by which <code>ActiveLearning</code> judges a frame did too.
+  LAMMPS moves the atoms with the masses of the elements or of the potential's file:
+  <code>MolecularDynamics</code> with a <code>LAMMPS</code> calculator, and all that runs on it, now raises
+  <code>InvalidParameter</code> where the <code>mass</code> column differs from these by more than 0.5 %.</li>
+<li>Fixed: <strong>results that change: <code>binary_phase_diagram</code> with two free energies at one
+  composition</strong>, such as two structures of an element, or a compound at an end of a solution,
+  could name the higher one stable, and drew a tie line of no width. Only the lowest counts now.</li>
+<li>Fixed: the check <code>swap</code> of <code>Validation</code> left the magnetic moments, and the types and masses, on
+  the places of the two atoms, which gave a magnetic MIRAP the moments of the other element. They
+  now go with the atoms. Delete the stored numbers of <code>swap</code> of magnetic alloys.</li>
+<li>Fixed: <strong>results that change: <code>AtomicTemperature</code> in a box thinner than twice the cutoff</strong>
+  counted a neighbor once for each of its images, and gave too low a temperature. Each atom
+  now counts once.</li>
+<li>Changed: <code>Validation</code> gives the error of the virial over its six independent components, as
+  <code>Predictions.rmse</code> and the log of <code>train_mirap</code>, no longer over nine; and it raises
+  <code>InvalidParameter</code> where <code>atom_energies</code> lack an element of the test frames, which counted
+  as zero.</li>
+<li>Fixed: <code>plot.phase_diagram</code> did not draw a boundary that moves by more than 0.1 in the
+  fraction from one temperature to the next, nor those of two gaps between the same phases at
+  one temperature. It now follows each of them.</li>
+<li>Fixed: <code>RingStatistics</code> with the bonds of a topology, <code>build_polycrystal</code> with molecules and
+  <code>read_ca</code> took for the nearest image of an atom the one nearest in the fractions of the
+  box, which in a thin tilted box can be another. They now take the nearest.</li>
+<li>Fixed: <code>ActiveLearning</code> took <code>valid_ratio</code> 0 in <code>train</code> for its default, 0.1, and never reached a
+  <code>target</code> with a single structure in <code>starts</code>. Both now raise <code>InvalidParameter</code>.</li>
+<li>Messages: <code>render</code> warns of settings that do nothing with <code>bounces</code>, such as <code>shadows</code> in the
+  style <code>shiny</code>; <code>green_kubo</code> and <code>hnemd</code> name MIRAP among their potentials, of at most one
+  message layer and not MIRAP-X; and <code>NyeTensor.burgers</code> in a tilted box says which vector of
+  the box must be along the line. The heats of <code>nemd</code> count from the start of the measurement,
+  as they did, which the page now says.</li>
+<li>Fixed: <code>farthest_point_sampling</code> returned points twice where fewer differ than were asked
+  for, and now raises <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>SurfaceMesh(regions=True)</code> counted flat pieces, of atoms in one plane, as solid
+  regions of zero volume, and no longer does. A single atom in a periodic box, and two atoms at
+  the same position, raise <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>ShockHugoniot.phases</code> is <code>None</code> without <code>phases</code>, as documented, in place of a tuple of
+  <code>None</code>; and the message of <code>green_kubo</code> about potentials names MIRAP.</li>
 <li>Changed: a missing file of <code>ADP</code>, <code>MEAM</code>, <code>Tersoff</code> or <code>StillingerWeber</code> raises
   <code>FileNotFoundError</code>, as those of the other potentials. The error is an <code>InvalidParameter</code> as
   well, so that scripts that catch this one go on.</li>

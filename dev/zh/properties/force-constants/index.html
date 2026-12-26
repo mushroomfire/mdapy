@@ -2219,7 +2219,7 @@
 </tr>
 </tbody>
 </table>
-<p>超胞带有晶胞的各列，超胞中每个晶胞内按晶胞原子的顺序排列。有限位移就是 <code>phonons</code> 的位移：利用晶体对称性时，fcc 和 bcc 需一个超胞，hcp 需 2 个，L1<sub>2</sub> 需 3 个；不利用对称性时晶胞中每个原子需 6 个。随机图样让每个原子沿各自的方向移动 <code>displacement</code>，其后紧跟位移为负图样的超胞。</p>
+<p>超胞带有晶胞的各列，超胞中每个晶胞内按晶胞原子的顺序排列。有限位移就是 <code>phonons</code> 的位移：利用晶体对称性时，fcc 和 bcc 需一个超胞，hcp 需 2 个，L1<sub>2</sub> 需 3 个；不利用对称性时晶胞中每个原子需 6 个。晶胞带有 <code>magmoms</code> 列时，对称性会考虑计算中的磁矩，同 <a href="../phonons/"><code>phonons</code></a>。随机图样让每个原子沿各自的方向移动 <code>displacement</code>，其后紧跟位移为负图样的超胞。</p>
 <p><code>force_constants</code> 按位置把每个构型的原子与超胞的原子对应起来，因此从文件读回的构型（原子顺序可能不同、并已卷回盒内）给出相同的力常数；每个构型的盒子即超胞的盒子，超胞矩阵由盒子得出。这些构型必须能确定每一个自由力常数：利用 fcc 的对称性时，一个有限位移或一个随机图样即可；没有对称性时，含 n 个原子的晶胞至少需要 3n 个随机图样。少于此数会抛出 <code>InvalidParameter</code>，并说明这些构型能确定多少个自由力常数。</p>
 <p>分子动力学的构型也可用，同 <a href="../thermal-phonons/#from-frames-of-any-dynamics"><code>phonons_from_frames</code></a>：在晶胞取这些构型体积的条件下，拟合出在构型温度下最能给出力的力常数。</p>
 <p><strong>在截断半径以内。</strong> 默认的力常数是带周期边界的超胞的力常数：晶胞原子与超胞原子的每一对，遵从把超胞映射到自身的晶体操作。给 <code>cutoff</code> 时，只保留晶体中相距不超过 <code>cutoff</code> 的原子对，以外为零，并遵从晶体的所有对称操作，即使超胞的对称性较低（如 fcc 的 4 × 4 × 3 个晶胞）。此时每一对都是它在超胞中的最短镜像，这就是截断半径至多为超胞最短矢量一半的原因，声子就是这些原子对的声子。键入的截断半径即使恰为某近邻壳层的距离，也包含整个壳层。</p>
@@ -2399,7 +2399,7 @@ k\gamma} = 0\)</span>。</p>
 <li><a href="../../examples/argon/">固态氩的晶格动力学</a>：从几个位移超胞的力到热导率，用到本页及基于它的所有工具。</li>
 <li>phonopy 文档中的 <a href="https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants"><code>FORCE_CONSTANTS</code> 格式</a>。</li>
 </ul>
-<!-- translated from 2cdf489e2db4 -->
+<!-- translated from c78184dbe0d1 -->
 
 
 

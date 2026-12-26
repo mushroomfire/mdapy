@@ -3084,7 +3084,7 @@ do, in place of linear light: stronger contrast), <code>ao_samples</code>,
 (pixels, at most 100), <code>outline_depth</code> (Å), <code>outline_color</code>, <code>fog</code>, <code>supersample</code>
 (rays per pixel along each axis), <code>samples</code> (rays per subpixel, the first
 through its middle and the others anywhere in it: more for smoother soft
-shadows, depth of field and global illumination), <code>light_size</code> (the
+shadows and global illumination), <code>light_size</code> (the
 angular radius of the key light in radians, 0 for a point, wider for softer
 shadows) and, for global illumination, <code>bounces</code> (0 for none).
 <code>style_settings(style)</code> gives every setting of a style as a dictionary.</p>
@@ -3331,7 +3331,8 @@ add their color and let the ray go on. An outline is drawn on the pixels
 next to a different primitive that lies at least <code>outline_depth</code> closer, or
 next to the background. The rays of a pixel are averaged, over the
 background, into sRGB.</p>
-<p>With <code>bounces</code> above 0, each ray instead follows <code>samples</code> paths, the first
+<p>With <code>bounces</code> above 0, <code>fill</code>, <code>fill_intensity</code>, <code>base_light</code>, <code>flat</code>, <code>toon_levels</code>, the <code>ao_</code>
+and the <code>shadow</code> settings do nothing, and a warning says so where they are given: each ray follows <code>samples</code> paths, the first
 through the center of its part of the pixel and the others anywhere in it.
 At each surface a path adds the light of the key light, sampled over a disk
 <code>light_size</code> wide and blocked by anything in the way, then turns into a

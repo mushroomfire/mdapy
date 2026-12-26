@@ -2095,7 +2095,7 @@ relax=True, max_force=1e-4, max_steps=5000, symmetry=None)</code> 由周期性�
 </tr>
 </tbody>
 </table>
-<p>立方晶体只需 3 个应变而非 12 个：正反两个方向的拉伸和一个剪切。</p>
+<p>立方晶体只需 3 个应变而非 12 个：正反两个方向的拉伸和一个剪切。磁矩会降低对称性，磁矩为矢量时没有可用的对称性，同 <a href="../phonons/"><code>phonons</code></a>。</p>
 <p>用 <a href="../../dft/dft/">DFT</a> 时，每个应变晶胞都沿用所给晶体的 k 点网格，即使 <code>kspacing</code> 会给它另一套网格；<code>VASP</code> 没有这一规则，因此应给它 <code>kpoints</code>。使用 <code>kspacing</code> 时，应变晶胞从原子和 <code>magmoms</code> 出发，而非从计算器的上一个场出发，即使 <code>restart=True</code> 也如此；要从它已达到的磁性状态继续，应给出 <code>kpoints</code> 和 <code>restart=True</code>。金属的弹性常数需要<a href="../../dft/convergence/#elastic-constants-of-a-metal">密的网格</a>。</p>
 <p>在截断半径处不平滑地趋于零的势函数，当有近邻位于截断半径处时，其弹性常数可能依赖于 <code>strain</code>：fcc 金属的 <a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley">Zhou 势函数</a>就是如此。</p>
 <p>仅在 x-y 平面内沿两个矢量周期的盒子，使体系成为<a href="../sheets/">二维薄片</a>，其常数单位为 N/m。</p>
@@ -2227,7 +2227,7 @@ E = \frac{9KG}{3K + G}, \qquad \nu = \frac{3K - 2G}{2(3K + G)}.
 </tbody>
 </table>
 <p>当盒子并非每个方向都周期且不是<a href="../sheets/">二维薄片</a>的盒子、<code>strain</code> 不为正、计算器缺少所需的物理量，或弛豫在 <code>max_steps</code> 内不收敛时，<code>elastic_constants</code> 抛出 <code>InvalidParameter</code>。各方法在下列情况抛出该异常：<code>average</code> 未知；给出方向时还给了 <code>average</code>；一对方向只给了一个；方向形状不同、为零、非有限值，或成对的两个方向不垂直、形状不一致；以及弹性常数不可逆。</p>
-<!-- translated from 1570992b00d6 -->
+<!-- translated from 30cb0af8ad66 -->
 
 
 

@@ -277,7 +277,7 @@ cells in `starts` save the most.
 | `closest` | float64 | 0.5 | | two atoms closer than this fraction of the sum of their covalent radii end a run, as in [`check_frames`](checks.md) |
 | `hottest` | float64 | 10000 | K | atoms hotter than this end a run, by the `velocities` of its frames where they have them |
 | `max_grade` | float64 | `None`; 10 with `mirap` | | a run gives no frames after its first of a higher grade, which needs `mirap`; `None`, only with `random=1`, for a [loop without grades](#without-grades) |
-| `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or one of them, at which the loop ends |
+| `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or one of them, at which the loop ends; it needs two `starts` or more, whose runs tell how certain the errors are |
 | `rounds` | int32 | 10 | | the most rounds |
 | `steps` | int32 | 20000 | | the optimizer steps of each training |
 | `atom_energies` | dict | `None` | eV | an energy of each element that is taken off the labels in the training set; the labels in the folder stay as computed |

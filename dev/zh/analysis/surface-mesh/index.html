@@ -2576,7 +2576,7 @@
 <tr>
 <td><code>faces</code></td>
 <td>(F, 2) int64</td>
-<td>网格每个三角形两侧的固体区域和空区域</td>
+<td>网格每个三角形两侧的固体区域和空区域；由同一平面内原子构成的扁平碎片没有体积，不算区域，记为 -1</td>
 </tr>
 <tr>
 <td><code>voids</code></td>
@@ -2651,7 +2651,7 @@
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">pieces</span><span class="p">,</span> <span class="n">triangle</span> <span class="o">=</span> <span class="n">mesh</span><span class="o">.</span><span class="n">pieces</span><span class="p">()</span>  <span class="c1"># 在盒子内，用于在别处绘制</span>
 </code></pre></div>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>radius</code> 不为正、<code>smoothing</code> 不是不小于 0 的整数时，构造函数抛出 <code>InvalidParameter</code>；周期盒子太短，以致原子在剖分的一个单元中遇到自身周期镜像时，<code>compute</code> 抛出该异常（请先复制体系）。数组形状错误、顶点不是有限值、面引用不存在的顶点，以及给出周期镜像而没有盒子时，<code>TriangleMesh</code> 抛出该异常。</p>
+<p><code>radius</code> 不为正、<code>smoothing</code> 不是不小于 0 的整数时，构造函数抛出 <code>InvalidParameter</code>；周期盒子太短，以致原子在剖分的一个单元中遇到自身周期镜像时，<code>compute</code> 抛出该异常（请先复制体系）；两个原子位于同一位置时也抛出该异常。数组形状错误、顶点不是有限值、面引用不存在的顶点，以及给出周期镜像而没有盒子时，<code>TriangleMesh</code> 抛出该异常。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>原子（含周期镜像）被剖分成其 Delaunay 剖分的四面体：没有原子位于任一四面体四个角点的外接球内部。当该球半径 <span class="arithmatex">\(R\)</span> 小于探针半径 <span class="arithmatex">\(r\)</span>，</p>
 <div class="arithmatex">\[
@@ -2674,7 +2674,7 @@ R &lt; r ,
 <li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/construct_surface_mesh.html">Construct surface mesh</a> 的 alpha-shape 方法。</li>
 <li><a href="../voronoi/">Voronoi 分析</a>用于单个原子周围的空隙，<a href="../clusters/">团簇分析</a>用于原子组。</li>
 </ul>
-<!-- translated from 866040bca273 -->
+<!-- translated from de3c4fb0fad4 -->
 
 
 

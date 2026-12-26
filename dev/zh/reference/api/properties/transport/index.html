@@ -3170,9 +3170,9 @@ temperature, with an <code>element</code> column.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The interaction: in MDAPY, EAM, a pair potential, NEP,
-Stillinger-Weber or Tersoff, whose energies and virials of each atom
-give the heat flux; in LAMMPS, a many-body one must give LAMMPS the
+                <p>The interaction: in MDAPY, EAM, a pair potential, MIRAP of at most one
+message layer (not MIRAP-X), NEP, Stillinger-Weber or Tersoff, whose
+energies and virials of each atom give the heat flux; in LAMMPS, a many-body one must give LAMMPS the
 centroid stress of each atom.</p>
               </div>
             </td>
@@ -3762,8 +3762,8 @@ temperature, with an <code>element</code> column.</p>
             <td>
               <div class="doc-md-description">
                 <p>The interaction, whose virials of each atom give the heat flux: EAM,
-a pair potential, NEP, Stillinger-Weber or Tersoff, on the processor
-or the GPU.</p>
+a pair potential, MIRAP of at most one message layer (not MIRAP-X),
+NEP, Stillinger-Weber or Tersoff, on the processor or the GPU.</p>
               </div>
             </td>
             <td>
@@ -4723,7 +4723,7 @@ each slab at the start, from the start of the box.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(S,) float64 the heat in eV the hot bath gave since the baths began.</p>
+                <p>(S,) float64 the heat in eV the hot bath gave since the measurement began.</p>
               </div>
             </td>
           </tr>

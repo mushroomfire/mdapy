@@ -7433,7 +7433,8 @@ frames.</p>
             <td>
               <div class="doc-md-description">
                 <p>(N,) float64, the index of each atom, averaged over its pairs, the atoms in
-the order of the first frame.</p>
+the order of the first frame. The index of a pair divides by its mean
+distance: it is NaN for two atoms at one position in every frame.</p>
               </div>
             </td>
           </tr>
@@ -7780,7 +7781,8 @@ time averaging modifier.</p>
             <td>
               <div class="doc-md-description">
                 <p>A column of numbers of the atoms, such as <code>"positions"</code> or
-<code>"csp"</code>; <code>"box"</code> for the lattice vectors; or a function of a frame
+<code>"csp"</code>, a component such as <code>"positions.z"</code> or an expression over
+the columns; <code>"box"</code> for the lattice vectors; or a function of a frame
 that gives a number, or an array of the same shape in every frame,
 such as the g(r) of a radial distribution function.</p>
               </div>
@@ -7798,8 +7800,9 @@ such as the g(r) of a radial distribution function.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For positions: follow the atoms through the periodic boundaries
-(True, default), or average the positions as they are.</p>
+                <p>For positions, their components and the expressions that read them
+without the <code>image</code> column: follow the atoms through the periodic
+boundaries (True, default), or take the positions as they are.</p>
               </div>
             </td>
             <td>
@@ -8071,7 +8074,8 @@ a frame.</p>
                 <p>A column of numbers, a component such as <code>"positions.z"</code> or an
 expression over the columns, reduced by <code>operation</code> in each frame;
 or a function of a frame that gives a number, or an array of the
-same shape in every frame.</p>
+same shape in every frame. Positions are those in the frame, not
+followed through the periodic boundaries.</p>
               </div>
             </td>
             <td>

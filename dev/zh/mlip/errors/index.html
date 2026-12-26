@@ -2108,7 +2108,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>rmse()</code> 给出对有标签构型的均方根误差：<code>energy</code> 单位为 eV/atom，<code>forces</code> 对各力分量计算、单位为 eV/Å，<code>virial</code> 对其各分量计算、单位为 eV/atom。<code>table()</code> 给出一个 <a href="https://pola.rs">polars</a> DataFrame，每个构型一行：<code>frame</code>、<code>atoms</code>、<code>energy</code>（每原子的标签值）、<code>energy_error</code>、<code>force_rmse</code>、<code>force_max_error</code>（分量的最大误差）和 <code>virial_rmse</code>。两个势函数的能量，或参考能量不同的 DFT 程序的能量，对每种元素的每个原子相差一个常数；可用来比较它们的是力的误差和能量误差的离散程度。</p>
+<p><code>rmse()</code> 给出对有标签构型的均方根误差：<code>energy</code> 单位为 eV/atom，<code>forces</code> 对各力分量计算、单位为 eV/Å，<code>virial</code> 对其六个独立分量计算（与 MIRAP 的训练和 GPUMD 相同）、单位为 eV/atom。预测值不是有限数时误差为无穷大，<code>worst</code> 把相应的构型排在最前。<code>table()</code> 给出一个 <a href="https://pola.rs">polars</a> DataFrame，每个构型一行：<code>frame</code>、<code>atoms</code>、<code>energy</code>（每原子的标签值）、<code>energy_error</code>、<code>force_rmse</code>、<code>force_max_error</code>（分量的最大误差）和 <code>virial_rmse</code>。两个势函数的能量，或参考能量不同的 DFT 程序的能量，对每种元素的每个原子相差一个常数；可用来比较它们的是力的误差和能量误差的离散程度。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>当没有构型时，<code>predict</code> 抛出 <code>InvalidParameter</code>（模型无法计算某些构型时，抛出的则是模型自身的异常）；<code>read_gpumd</code> 对无法读取的文件、列数不符的文件，以及内容与 XYZ 文件的构型不对应的文件，也抛出该异常；当指定了其他列名时，<code>worst</code> 抛出该异常。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
@@ -2117,7 +2117,7 @@
 <li><a href="../checks/">检查构型</a>：训练前看起来有问题的构型。</li>
 <li><a href="../selection/">挑选构型</a>。</li>
 </ul>
-<!-- translated from 549fd318be12 -->
+<!-- translated from 2479e40583da -->
 
 
 

@@ -2580,7 +2580,7 @@
 <li><code>options</code> 中值为 None 的选项 <code>max_force</code> 或 <code>max_steps</code> 会取 <code>Validation</code> 的相应值。</li>
 </ul>
 <h2 id="known-numbers-and-test-frames">已知数值与测试构型<a class="headerlink" href="#known-numbers-and-test-frames" title="Permanent link">&para;</a></h2>
-<p><code>values</code> 中是代替参考的数值，这些数值不再由参考计算；<code>test</code> 是从未用于训练的带标签构型，给出它后会增加其均方根误差（全部构型的，以及按 <code>config_type</code> 划分的）：</p>
+<p><code>values</code> 中是代替参考的数值，这些数值不再由参考计算；<code>test</code> 是从未用于训练的带标签构型，给出它后会增加其均方根误差（全部构型的，以及按 <code>config_type</code> 划分的），其中维里的误差与训练日志一样按六个独立分量计算。若势函数对其中某个构型给不出有限的数，误差为无穷大，判为不通过：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip.checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quantity</span>
@@ -2684,7 +2684,7 @@
 <td><code>atom_energies</code></td>
 <td>dict</td>
 <td>None</td>
-<td>从标签中扣除的各元素能量，单位 eV。</td>
+<td>从标签中扣除的各元素能量，单位 eV；须包含 <code>test</code> 中的每种元素。</td>
 </tr>
 <tr>
 <td><code>references</code></td>
@@ -2830,7 +2830,7 @@
 </tr>
 </tbody>
 </table>
-<!-- translated from ddf86ec0fd78 -->
+<!-- translated from 3c583038c6b6 -->
 
 
 

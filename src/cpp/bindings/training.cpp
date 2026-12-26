@@ -102,8 +102,10 @@ nb::dict frame_batch(Array<std::int64_t> frames, Array<std::int32_t> species, Ar
     return out;
 }
 
-// The numbers as mirap writes those of a model, "%.10e", with spaces between.
-nb::bytes model_numbers(Array<double> numbers) {
+// The numbers as mirap writes those of a model, "%.10e" or with other digits, with
+// spaces between.
+nb::bytes model_numbers(Array<double> numbers, int digits) {
+    if (digits < 0 || digits > 16) throw std::invalid_argument("digits must be 0 to 16");
     const auto n = static_cast<std::int64_t>(numbers.shape(0));
     const double* x = numbers.data();
     constexpr std::int64_t kPart = 1 << 14;
@@ -117,7 +119,7 @@ nb::bytes model_numbers(Array<double> numbers) {
             for (std::int64_t i = begin; i < end; ++i) {
                 if (i > 0) part += ' ';
                 part.append(buffer,
-                            std::to_chars(buffer, buffer + sizeof(buffer), x[i], std::chars_format::scientific, 10).ptr);
+                            std::to_chars(buffer, buffer + sizeof(buffer), x[i], std::chars_format::scientific, digits).ptr);
             }
         });
         for (const std::string& part : parts) text += part;
@@ -185,8 +187,8 @@ void bind_training(nb::module_& m) {
     m.def("frame_pairs", &frame_pairs, nb::arg("starts"), nb::arg("positions"), nb::arg("matrices"),
           nb::arg("origins"), nb::arg("pbc"), nb::arg("cutoff"), nb::arg("single"),
           nb::arg("progress") = nb::none(), nb::arg("cancel").none() = nullptr);
-    m.def("model_numbers", &model_numbers, nb::arg("numbers"));
     m.def("session_model", &session_model, nb::arg("model"), nb::arg("keep"));
+    m.def("model_numbers", &model_numbers, nb::arg("numbers"), nb::arg("digits") = 10);
     bind_batch<float>(m);
     bind_batch<double>(m);
 }

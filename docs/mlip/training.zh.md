@@ -73,7 +73,7 @@ with plot.style():
 | `train` | `System` 列表或路径 | | | 用于训练的构型 |
 | `valid` | `System` 列表、路径或 float64 | 0.1 | | 每个 epoch 之后用于计算误差的构型，或从 `train` 中为此留出的比例 |
 | `test` | `System` 列表或路径 | `None` | | 用于计算最终模型误差的构型 |
-| `preset` | str | `"M"` | | 模型的档位，`"S"`、`"M"`、`"L"` 或 `"XL"`：从最快到最准确；`"XL"` 带一个消息层 |
+| `preset` | str | `"M"` | | 模型的档位，`"S"`、`"M"`、`"L"`、`"XL"` 或 `"X"`：从最快到最准确；`"XL"` 带一个消息层，`"X"` 即 [MIRAP-X](../simulation/potentials/mirap.md#mirap-x)，带等变消息层 |
 | `elements` | str 序列 | `None` | | 模型的元素；默认为构型中出现的元素。给出 `start` 时，为 `mirap.txt` 保留的元素，[见下文](#starting-from-another-model) |
 | `cutoff_radial` | float64 | 6 | Å | 距离的截断半径 |
 | `cutoff_angular` | float64 | 5 | Å | 角度的截断半径 |
@@ -116,7 +116,7 @@ train_mirap(
 
 | 名称 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `model` | str | | 模型文件的路径，供 [`MIRAP`](../simulation/potentials/mirap.md) 和 LAMMPS 的 `pair_style mirap/kk` 使用 |
+| `model` | str | | 模型文件的路径，供 [`MIRAP`](../simulation/potentials/mirap.md) 使用，除 X 档外也供 LAMMPS 的 `pair_style mirap/kk` 使用 |
 | `finished` | bool | | 因 `max_hours` 而结束时为 `False`：同样的调用会继续训练 |
 | `errors` | dict | 每原子 eV、eV/Å、GPa | 最终模型在 `"train"`、`"valid"` 和 `"test"` 上的误差：`energy_rmse`、`energy_mae`、`forces_rmse`、`forces_mae`、`stress_rmse`、`stress_mae` |
 | `table` | polars.DataFrame | 同 `errors` | 每个 epoch 一行：`epoch`、`lr`、`loss`，以及形如 `train_energy_rmse` 或 `valid_forces_mae` 的误差 |
@@ -155,7 +155,7 @@ train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 mirap export model.pt --training model.npz
 ```
 
-有两类模型目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（`zbl_takeover`），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。
+mirap 的模型中有两类目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（`zbl_takeover`），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。由 `train_mirap` 训练的 MIRAP-X 可以作为起点，使用它的 `training.npz`。
 
 - **能量。** 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。
 - **元素。** `mirap.txt` 只包含训练构型中的元素，因此 [`MIRAP`](../simulation/potentials/mirap.md) 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。`elements` 可以保留更多元素，并给出警告。`training.npz` 含有 `start` 的全部元素，供以后的训练使用。
@@ -167,7 +167,7 @@ mirap export model.pt --training model.npz
 
 ## 停止后继续训练 { #going-on-after-a-stop }
 
-同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 档的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。因此，达到时间限制的集群作业原样重新提交即可。设置 `max_hours` 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 `max_hours` 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。
+同样的调用从最后一个检查点继续，检查点在每个 epoch 之后写出，继续训练时如同没有停止过一样：使用同一个 MDAPY 构建和同一型号的 GPU 时，用同样的输入训练两次 S、M、L 或 XL 档的模型，无论是否中途停止，得到的模型逐位相同。换用另一种 GPU，或换用另一个版本的 MDAPY 或 CUDA，得到的模型会略有差别。X 档的两次相同训练总会略有差别：GPU 的各线程以不固定的顺序累加到共享的和中，舍入误差随顺序而变。因此，达到时间限制的集群作业原样重新提交即可。设置 `max_hours` 后，训练会在容纳不下下一个 epoch 时自行结束，但一次调用中的第一个 epoch 除外。读取构型的时间计算在内；参考能量的最后一次拟合和最终误差的计算则在该时间之后进行，耗时约一个 epoch：请把 `max_hours` 设得比作业的时间限制少两个 epoch 或更多。训练已经结束时，调用会立即返回其结果。
 
 一个文件夹只属于一次训练：换用其他构型或设置（epoch 数也在其中），或换用另一个 `start`，都会报错。`max_hours` 和 `log` 可以更改。
 
@@ -175,13 +175,15 @@ mirap export model.pt --training model.npz
 
 GPU 显存占用随一步中的原子数、它们的近邻数和模型的档位增长。在覆盖整个元素周期表的数据上训练，一步包含 30 000 个原子、每个原子在 6 Å 内约有 50 个近邻时，S 档约需 1.2 GiB，M 档约 2.1 GiB，L 档约 3 GiB，XL 档约 4 GiB。如果一步放不下，请减小 `batch_size` 或 `batch_atoms`。
 
+X 档需要的显存多得多：在金属数据上训练，每步 32 个构型、平均 2000 个原子时约需 14 GiB。它按空闲显存保留尽可能多的中间值，其余重新计算，因此较小的 GPU 用更长的时间训练出同样的模型。环境变量 `MDAPY_MIRAP_KEEP`（0 到 1）可降低保留的比例，用于与其他程序共享的 GPU。
+
 构型保存在计算机内存中，连同其所有原子到 `cutoff_radial` 内各近邻的矢量：每个矢量 16 字节，因此一百万个原子、50 个近邻约需 0.8 GB。
 
 ## 尚未支持的功能 { #what-is-not-there-yet }
 
 - **多块 GPU**：一次训练只在一块上运行。
 - **AMD GPU**：训练尚未在其上测试过。
-- **mirap 的其他模型**：X 档、多个消息层、磁性模型和带电荷的模型。
+- **mirap 的其他模型**：XL 档的多个消息层，X 档的其他通道数、阶数或头数，磁性模型和带电荷的模型。
 - **外推等级**：[主动学习](active-learning.md#training-with-mirap)可以用它来挑选构型。
 
 [mirap](https://mushroomfire.github.io/mirap/) 支持以上全部功能。
@@ -196,4 +198,4 @@ GPU 显存占用随一步中的原子数、它们的近邻数和模型的档位�
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from a25df64334c2 -->
+<!-- translated from 4d6486332e0f -->

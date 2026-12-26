@@ -76,15 +76,15 @@ template <class T>
 struct BlasMaps {
     BlasLibrary& blas;
 
-    void gemm(int transposed, int m, int n, int k, const T* a, int lda, const T* b, int ldb, T* c,
+    void gemm(int ta, int tb, int m, int n, int k, const T* a, int lda, const T* b, int ldb, T* c,
               int ldc, bool add) {
         const T one = 1, beta = add ? T(1) : T(0);
         int status;
         if constexpr (std::is_same_v<T, float>) {
-            status = blas.sgemm(blas.handle, transposed, 0, m, n, k, &one, a, lda, b, ldb, &beta, c,
+            status = blas.sgemm(blas.handle, ta, tb, m, n, k, &one, a, lda, b, ldb, &beta, c,
                                 ldc);
         } else {
-            status = blas.dgemm(blas.handle, transposed, 0, m, n, k, &one, a, lda, b, ldb, &beta, c,
+            status = blas.dgemm(blas.handle, ta, tb, m, n, k, &one, a, lda, b, ldb, &beta, c,
                                 ldc);
         }
         if (blas.failed == 0) blas.failed = status;
@@ -92,13 +92,13 @@ struct BlasMaps {
     void forward(const LinearMap<T>& map, int inputs, std::int64_t columns, const T* x,
                  std::int64_t ldx, T* y, std::int64_t ldy, bool add) {
         if (columns == 0) return;
-        gemm(1, map.out, static_cast<int>(columns), inputs, map.w, map.in, x,
+        gemm(1, 0, map.out, static_cast<int>(columns), inputs, map.w, map.in, x,
              static_cast<int>(ldx), y, static_cast<int>(ldy), add);
     }
     void reverse(const LinearMap<T>& map, int inputs, std::int64_t columns, const T* gy,
                  std::int64_t ldy, T* gx, std::int64_t ldx, bool add) {
         if (columns == 0) return;
-        gemm(0, inputs, static_cast<int>(columns), map.out, map.w, map.in, gy,
+        gemm(0, 0, inputs, static_cast<int>(columns), map.out, map.w, map.in, gy,
              static_cast<int>(ldy), gx, static_cast<int>(ldx), add);
     }
 };

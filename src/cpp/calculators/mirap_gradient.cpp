@@ -78,6 +78,10 @@ struct Processor {
                      c_row, add);
         }
     }
+    template <class Real>
+    std::unique_ptr<EquivariantTraining<Real>> equivariant(const Architecture&, const Layout&) {
+        throw std::invalid_argument("the training of MIRAP-X runs on a GPU alone");
+    }
 };
 
 }  // namespace

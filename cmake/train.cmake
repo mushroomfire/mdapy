@@ -7,7 +7,9 @@
 # _dft and built with it (after dft.cmake): the target mdapy_dft brings the
 # API, CUDA or HIP, its runtime and the loader of cuBLAS (hipBLAS), which the
 # module loads at its first use. It is installed in MDAPY_DFT_PACKAGE.
-set(MDAPY_TRAIN_KERNELS "${CMAKE_CURRENT_SOURCE_DIR}/src/train/gradient.cu")
+set(MDAPY_TRAIN_KERNELS "${CMAKE_CURRENT_SOURCE_DIR}/src/train/gradient.cu"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/src/train/mirap_x.cu"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/memory.cu")
 add_library(mdapy_train STATIC ${MDAPY_TRAIN_KERNELS})
 set_target_properties(mdapy_train PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
 target_include_directories(mdapy_train PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp")
@@ -19,7 +21,7 @@ if(MDAPY_DFT_API STREQUAL "HIP")
 else()
   set_target_properties(mdapy_train PROPERTIES CUDA_VISIBILITY_PRESET hidden)
   target_compile_options(mdapy_train PRIVATE
-    $<$<COMPILE_LANGUAGE:CUDA>:-Wno-deprecated-gpu-targets --default-stream per-thread>)
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr -Wno-deprecated-gpu-targets --default-stream per-thread>)
 endif()
 nanobind_add_module(_train STABLE_ABI NB_STATIC NB_SUPPRESS_WARNINGS NOMINSIZE
   "${CMAKE_CURRENT_SOURCE_DIR}/src/train/bindings.cpp")

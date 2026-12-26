@@ -283,7 +283,7 @@ al/
 
 ## 用 mirap 训练 { #training-with-mirap }
 
-给 `mirap=`（[mirap](https://github.com/mushroomfire/mirap) 程序（`pip install pymirap`）的命令，或它在另一环境中的路径）时，由该程序训练。用它做 `train_mirap` [尚未支持](training.md#what-is-not-there-yet)的事（如 X 档）、微调通用模型（循环把它交给 mirap），以及外推等级。此时 `train` 是它的输入文件，不含 `train_xyz`、`epochs`、`resume` 和 `out_dir`，这些由循环写入：
+给 `mirap=`（[mirap](https://github.com/mushroomfire/mirap) 程序（`pip install pymirap`）的命令，或它在另一环境中的路径）时，由该程序训练。用它做 `train_mirap` [尚未支持](training.md#what-is-not-there-yet)的事（如磁性模型）、微调通用模型（循环把它交给 mirap），以及外推等级。此时 `train` 是它的输入文件，不含 `train_xyz`、`epochs`、`resume` 和 `out_dir`，这些由循环写入：
 
 ```toml
 [model]
@@ -349,4 +349,4 @@ mirap 的外推等级把一个原子的环境写成训练集中一组环境构�
 !!! quote "请引用"
     等级及按它挑选：[Podryabinkin and Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy et al. (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 823eb3680e4b -->
+<!-- translated from 54525b5ebabf -->

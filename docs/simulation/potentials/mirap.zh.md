@@ -69,7 +69,7 @@ result = potential.compute(iron, ("energy", "forces", "mforces"))
 
 ## MIRAP-X { #mirap-x }
 
-MIRAP-X 在 MIRAP 描述符上加入等变消息层：更准确，但慢得多。它的模型只能在 GPU 上运行，调用方式相同。已发布模型的模型文件在 [MIRAP_models 的 1.1 版](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1)中；你自己的模型用 mirap 1.2.0 或更新的版本写出模型文件（`mirap export model.pt mirap-x.txt`）：
+MIRAP-X 在 MIRAP 描述符上加入等变消息层：更准确，但慢得多。它的模型只能在 GPU 上运行，调用方式相同。已发布模型的模型文件在 [MIRAP_models 的 1.1 版](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1)中；你自己的模型的模型文件由 [`train_mirap`](../../mlip/training.md) 以 `preset="X"` 写出，或用 mirap 1.2.0 或更新的版本写出（`mirap export model.pt mirap-x.txt`）：
 
 <!-- skip-test -->
 ```python
@@ -110,4 +110,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu et al. (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 98876ba60c1f -->
+<!-- translated from 2d8b93b5f54c -->

@@ -24,6 +24,7 @@ from mdapy.mlip import predict, train_mirap
 
 from mlip.test_mirap_training import (  # noqa: F401
     CUTOFFS,
+    EQUIVARIANT,
     MESSAGES,
     SMALL,
     compute,
@@ -84,9 +85,9 @@ def first(tmp_path_factory):
     return folder
 
 
-def by_names(folder, path, **header):
-    """A training as mirap export --training writes a model."""
-    arrays = tables(folder)
+def described(arrays):
+    """Of a checkpoint: [model], the tier, the architecture, and the parameters by
+    their names."""
     model = json.loads(str(arrays["state"]))["identity"]["model"]
     tier = training._settings.resolve({}, {}, {"model": {**model, "type_names": None}})[
         2
@@ -95,10 +96,18 @@ def by_names(folder, path, **header):
         tier, len(model["type_names"]), model["cutoff_radial"], model["cutoff_angular"],
         training._settings.zbl_table(model),
     )  # fmt: skip
-    found, at = {"e_ref": arrays["e_ref_final"]}, 0
+    found, at = {}, 0
     for name, shape in _core.testing.mirap_parameters(of):
         found[name] = arrays["parameters"][at : at + math.prod(shape)].reshape(shape)
         at += math.prod(shape)
+    return model, tier, of, found
+
+
+def by_names(folder, path, **header):
+    """A training as mirap export --training writes a model."""
+    arrays = tables(folder)
+    model, _, of, found = described(arrays)
+    found = {"e_ref": arrays["e_ref_final"], **found}
     local = of["features"] - (of["messages"]["features"] if of["messages"] else 0)
     for name, layer in (("q_mean", "mp.m_mean"), ("q_inv_std", "mp.m_inv_std")):
         found[name] = arrays[name][:local]
@@ -172,6 +181,64 @@ def test_from_both_files(compute, first, tmp_path, name):  # noqa: F811
     )
     text = (tmp_path / "a" / "input.toml").read_text(encoding="utf-8")
     assert "# It started from " in text and "lr = 0.0003\n" in text
+
+
+def test_start_of_equivariant_layers(tmp_path, monkeypatch):
+    """A MIRAP-X from another one: its numbers before the first step, bit for bit, its
+    energies, and a file of fewer elements that computes what one of all does."""
+    recorder = Recorder(gpu())
+    monkeypatch.setattr(training, "_backend", lambda: (recorder, False, "a test"))
+    train(
+        tmp_path / "a",
+        with_copper(24),
+        settings={"model": {"xnet": EQUIVARIANT}},
+        epochs=1,
+    )
+    end, seen, fit = tables(tmp_path / "a"), [], training.last_shift
+    recorder.models.clear()
+
+    def keep(of, energies, *args):
+        seen.append(energies.copy())
+        return fit(of, energies, *args)
+
+    monkeypatch.setattr(training, "last_shift", keep)
+    frames = labeled(12, seed=3)
+    given = {"start": tmp_path / "a" / "training.npz", "log": False, "epochs": 1}
+    found = train_mirap(tmp_path / "b", frames, frames[:2], batch_size=7, **given)
+    names = ("parameters", "e_ref_final", "q_mean", "q_inv_std")
+    for name, values in zip(names, recorder.models[0], strict=True):
+        np.testing.assert_array_equal(values, end[name])
+
+    def model(path):
+        return MIRAP(path, device="cuda", precision="double")
+
+    old = model(tmp_path / "a" / "mirap.txt")
+    energies = [old.compute(f, ("energy",)).energy for f in frames]
+    np.testing.assert_allclose(seen[0], energies, rtol=1e-9)
+
+    assert found.finished and found.elements == ("Al", "Ni")
+    arrays = tables(tmp_path / "b")
+    settings, tier, of, p = described(arrays)
+    training._files.write_model(
+        tmp_path / "all.txt", settings["type_names"], tier, of, p,
+        *(arrays[name] for name in names[1:]),
+    )  # fmt: skip
+    some, every = model(found.model), model(tmp_path / "all.txt")
+    for frame in frames[:3]:
+        x, y = (m.compute(frame, ("energy", "forces", "virial")) for m in (some, every))
+        assert x.energy == pytest.approx(y.energy, rel=1e-12)
+        np.testing.assert_allclose(x.forces, y.forces, atol=1e-10)
+        np.testing.assert_allclose(x.virial, y.virial, atol=1e-9)
+    copper = with_copper(1)[0]
+    every.compute(copper, ("energy",))
+    with pytest.raises(mdapy.errors.MdapyError, match="Cu"):
+        some.compute(copper, ("energy",))
+    for options, match in (
+        ({"preset": "S"}, "start has .*, not .*come from start"),
+        ({"settings": {"model": {"xnet": {"layers": 3}}}}, "start has xnet = "),
+    ):
+        with pytest.raises(InvalidParameter, match=match):
+            train_mirap(tmp_path / "c", frames, **given, **options)
 
 
 def test_references_are_fitted(first, tmp_path, monkeypatch, capsys):
@@ -358,7 +425,7 @@ def test_rejects_files(first, tmp_path, monkeypatch):
         {"zbl_takeover": 1.0},
         {"spin": {"l_max": 1}},
         {"charge": {"channels": 8}},
-        {"xnet": {"layers": 2}},
+        {"xnet": {"products": False}},
         {"mp": {**MESSAGES, "layers": [{}, {}]}},
     ):
         by_names(first / "plain", path, model={**model, **change})

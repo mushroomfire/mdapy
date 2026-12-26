@@ -26,6 +26,7 @@ from mdapy.calculators import MIRAP
 from mdapy.errors import CalculationFailed, Cancelled, InvalidParameter
 from mdapy.mlip import MIRAPTraining, _ahead, predict, train_mirap
 from mdapy.mlip import _mirap_data as data
+from mdapy.mlip import _mirap_files as files
 from mdapy.mlip import _mirap_settings as settings
 from mdapy.mlip import _mirap_training as training
 
@@ -51,6 +52,14 @@ MESSAGES = {
     "diag_triples": [[2, 2, 2]],
     "n_basis": 5,
     "hidden": 8,
+}
+# MIRAP-X in the one size of its kernels, with fewer and shorter layers
+EQUIVARIANT = {
+    "l_max": 4,
+    "layers": 2,
+    "radial_hidden": 16,
+    "ffn_mult": 1,
+    "cutoff": 3.1,
 }
 
 
@@ -263,28 +272,42 @@ def test_energy_references(frames):
 
 @pytest.mark.filterwarnings("ignore")  # files that mirap leaves open
 @pytest.mark.parametrize(
-    "batch_atoms, stage2, mp",
+    "batch_atoms, stage2, layers",
     [
         (0, 0.0, None),
         (0, 0.6, None),
         (60, 0.0, None),
         (60, 0.6, None),
-        (0, 0.6, MESSAGES),
-        (60, 0.0, MESSAGES),
+        (0, 0.6, {"mp": MESSAGES}),
+        (60, 0.0, {"mp": MESSAGES}),
+        (0, 0.6, {"xnet": EQUIVARIANT}),
     ],
 )
 def test_training_as_mirap(
-    compute, frames, tmp_path, monkeypatch, batch_atoms, stage2, mp
+    compute, frames, tmp_path, monkeypatch, batch_atoms, stage2, layers
 ):
     """A whole training from the same first parameters: the model, the errors of
     each epoch and those of the end."""
     pytest.importorskip("mirap")
+    if "xnet" in (layers or {}) and compute is _core.testing:
+        pytest.skip("X runs on the GPU alone")
     import mirap.model
+    import mirap.train
     import torch
+    from mirap.export import export_mirap
     from mirap.model import MIRAPConfig, MIRAPModel
     from mirap.train import TrainConfig
     from mirap.train import train as their_train
 
+    def write(final, folder):
+        """The model as a file of X too, where mirap writes another kind."""
+        export_mirap(
+            mirap.train.load_model(final, dtype=torch.float64), f"{folder}/mirap.txt"
+        )
+        return "mirap.txt", []
+
+    if "xnet" in (layers or {}):
+        monkeypatch.setattr(mirap.train, "write_lammps_model", write)
     mdapy.io.write(tmp_path / "train.xyz", in_single_precision(frames))
     # what both read: the file holds fewer digits
     frames = list(mdapy.io.read_trajectory(tmp_path / "train.xyz"))
@@ -314,7 +337,13 @@ def test_training_as_mirap(
     monkeypatch.setattr(MIRAPModel, "__init__", keep)
     their_train(
         MIRAPConfig.from_dict(
-            {"type_names": ["Al", "Ni"], **CUTOFFS, "preset": "S", **SMALL, "mp": mp}
+            {
+                "type_names": ["Al", "Ni"],
+                **CUTOFFS,
+                "preset": "S",
+                **SMALL,
+                **(layers or {}),
+            }
         ),
         TrainConfig(
             train_xyz=str(tmp_path / "train.xyz"),
@@ -346,7 +375,7 @@ def test_training_as_mirap(
         preset="S",
         epochs=epochs,
         batch_atoms=batch_atoms or None,
-        settings={"train": recipe, "model": {"mp": mp}},
+        settings={"train": recipe, "model": dict(layers or {})},
     )
     ours, theirs = tmp_path / "ours", tmp_path / "theirs"
     a = json.loads((ours / "result.json").read_text())
@@ -501,6 +530,59 @@ def test_messages_go_on(compute, frames, tmp_path):
     limit = 0 if compute is _core.testing else 1e-6
     for name, errors in whole.errors.items():
         assert end.errors[name] == pytest.approx(errors, rel=limit, abs=0)
+
+
+@pytest.mark.parametrize(
+    "keys",
+    [
+        {"preset": "X", "xnet": {"cutoff": 3.5}},
+        {"preset": "XL"},
+        {"preset": "S", "zbl_pairs": {"Ni-Al": [0.5, 1.1]}},
+    ],
+)
+def test_input_written_and_read(tmp_path, keys):
+    """The settings of a training, tables within tables too, are an input again."""
+    model = {"type_names": ["Al", "Ni"], **CUTOFFS, **keys}
+    full, table, _ = settings.resolve({}, {}, {"model": model})
+    path = tmp_path / "input.toml"
+    files.write_input(path, {"model": full, "train": table})
+    read = tomllib.loads(path.read_text(encoding="utf-8"))
+    assert settings.resolve({}, {}, read)[:2] == (full, table)
+    mirap = pytest.importorskip("mirap.model")
+    mirap.MIRAPConfig.from_dict(read["model"]).validate()
+
+
+def test_equivariant_model(frames, tmp_path, monkeypatch, capsys):
+    """A MIRAP-X that was stopped and went on: its file computes what the training
+    told of it."""
+    monkeypatch.setattr(training, "_backend", lambda: (gpu(), False, "a test"))
+    given = {
+        "settings": {"model": {"xnet": EQUIVARIANT}},
+        "test": frames[:4],
+        "epochs": 2,
+    }
+    whole = train(tmp_path / "whole", frames, log=True, **given)
+    assert "MIRAP-X: 2 layers of 64 channels to degree 4" in capsys.readouterr().out
+    token = mdapy.CancelToken()
+    with pytest.raises(Cancelled):
+        train(
+            tmp_path / "parts",
+            frames,
+            progress=lambda done, _: token.cancel() if done == 13 else None,
+            cancel=token,
+            **given,
+        )
+    found = train(tmp_path / "parts", frames, **given)
+    for name, errors in whole.errors.items():
+        assert found.errors[name] == pytest.approx(errors, rel=1e-6)
+    with open(found.model, "rb") as file:
+        assert file.readline() == b"mirap 6\n"
+    r = predict(frames[:4], MIRAP(found.model, device="cuda", precision="double"))
+    energy = np.abs(r.energy[:, 1] - r.energy[:, 0]).mean()
+    assert energy == pytest.approx(found.errors["test"]["energy_mae"], rel=1e-6)
+    assert r.rmse()["forces"] == pytest.approx(
+        found.errors["test"]["forces_rmse"], rel=1e-6
+    )
 
 
 def test_goes_on(compute, frames, tmp_path):
@@ -800,6 +882,38 @@ def test_start_values():
     assert (training._start_values(shapes, 1) != flat).any()
 
 
+def test_start_values_of_x():
+    """Which numbers mirap draws, their spread, and which are 0 or 1."""
+    model = {"preset": "X", "type_names": ["Al", "Ni", "Zr"], **CUTOFFS}
+    model["xnet"] = {"cutoff": 3.1}
+    full, _, tier = settings.resolve({}, {}, {"model": model})
+    architecture = training._trainer.architecture(tier, 3, 4.5, 3.8, None)
+    shapes = _core.testing.mirap_parameters(architecture)
+    flat, at, ours = training._start_values(shapes, 0), 0, {}
+    for name, shape in shapes:
+        ours[name] = flat[at : at + np.prod(shape)].reshape(shape)
+        at += np.prod(shape)
+    assert at == len(flat)
+    pytest.importorskip("mirap")
+    from mirap.model import MIRAPConfig, MIRAPModel
+
+    theirs = dict(MIRAPModel(MIRAPConfig.from_dict(full)).named_parameters())
+    for name, value in ours.items():
+        if not name.startswith("xnet."):
+            continue
+        their = theirs[name].detach().numpy()
+        assert value.shape == their.shape
+        if their.size < 1000 or np.ptp(their) == 0:  # too few for their spread
+            assert (np.ptp(value) == 0) == (np.ptp(their) == 0), name
+            if np.ptp(their) == 0:
+                assert value.flat[0] == their.flat[0], name
+        else:
+            assert value.std() == pytest.approx(their.std(), rel=0.1), name
+            assert np.abs(value).max() == pytest.approx(np.abs(their).max(), rel=0.1), (
+                name
+            )
+
+
 def test_zbl_as_mirap():
     pytest.importorskip("mirap")
     from mirap.model import MIRAPConfig, _zbl_tables
@@ -835,6 +949,8 @@ def test_tiers_as_mirap():
     assert list(ours) == list(theirs)
     for keys in (
         *({"preset": tier} for tier in ("S", "M", "L", "XL")),
+        {"preset": "X", "xnet": {"cutoff": 3.1}},
+        {"preset": "S", "xnet": {"cutoff": 3.1, "m_max": 1}},
         {"preset": "XL", "mp": {"n_basis": 6, "hidden": 32}},
         {"preset": "XL", "mp": None},
         {"preset": "S", "mp": MESSAGES},
@@ -887,7 +1003,7 @@ def test_losses_of_other_models():
 @pytest.mark.parametrize(
     "model, table, match",
     [
-        ({"preset": "X"}, {}, "mirap trains the others"),
+        ({"preset": "XXL"}, {}, "mirap trains the others"),
         ({"neurons": [8]}, {}, "needs a preset, or widths"),
         ({"preset": "S", "depth": 3}, {}, r"no keys \['depth'\]"),
         ({"preset": "S", "mp": {"channels": 8}}, {}, "mp.l_max = 0 .* with mirap"),
@@ -907,6 +1023,12 @@ def test_losses_of_other_models():
         ({"preset": "S", "spin": {"l_max": 1}}, {}, "spin = .* train with mirap"),
         ({"preset": "S", "charge": {"channels": 8}}, {}, "charge = .* with mirap"),
         ({"preset": "S", "triples": [[1, 1, 2]]}, {}, "triples = "),
+        ({"preset": "X", "mp": {"l_max": 2}}, {}, "either mp or xnet"),
+        ({"preset": "X", "xnet": 3}, {}, "xnet must be a table"),
+        ({"preset": "X", "xnet": {"depth": 3}}, {}, r"xnet has no keys \['depth'\]"),
+        ({"preset": "X", "xnet": {"products": False}}, {}, "products = False .* mirap"),
+        ({"preset": "X", "xnet": {"layers": 0}}, {}, "xnet.layers must be an integer"),
+        ({"preset": "X", "cutoff_angular": 4.0}, {}, "xnet.cutoff must be .* at most"),
         ({"preset": "S", "widths": [4, 2]}, {}, "widths must hold 3 to 7"),
         ({"preset": "S", "widths": [4, 2, 0, 1]}, {}, "integers from 1"),
         ({"preset": "S", "probe_ranks": [2, 2]}, {}, "probe_ranks must hold"),

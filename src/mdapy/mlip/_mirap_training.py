@@ -69,8 +69,8 @@ class MIRAPTraining(Result):
     Attributes
     ----------
     model : str
-        The path of the file of the model, for ``mdapy.calculators.MIRAP`` and the
-        ``pair_style mirap/kk`` of LAMMPS.
+        The path of the file of the model, for ``mdapy.calculators.MIRAP`` and, but
+        for MIRAP-X, the ``pair_style mirap/kk`` of LAMMPS.
     finished : bool
         Whether the last epoch was reached; False when ``max_hours`` ended the
         training before, and the same call goes on.
@@ -116,10 +116,24 @@ def _start_values(shapes: Any, seed: int) -> np.ndarray:
     numpy's generator."""
     # another stream than that of the order of the batches
     random = np.random.default_rng([seed, 1])
-    values = []
+    values, inputs = [], {n: s[-1] for n, s in shapes if n.endswith(".weight")}
     for name, shape in shapes:
         value = np.zeros(shape)
-        if name.startswith("w_hidden"):  # the experts start equal
+        if name.startswith("xnet."):
+            part = name.removeprefix("xnet.").split(".")
+            if name == "xnet.type_emb":
+                value = random.normal(size=shape)
+            elif part[-1].startswith("xs_"):  # the scales; the weights of products 0
+                value[...] = part[-1] != "xs_prodw"
+            elif len(part) < 3 or part[2] not in ("mix", "ffn2", "vec"):
+                # a layer starts as the identity: what it adds is 0
+                limit = 1 / math.sqrt(
+                    inputs[name.removesuffix("bias") + "weight"]
+                    if name.endswith(".bias")
+                    else shape[-1]
+                )
+                value = random.uniform(-limit, limit, shape)
+        elif name.startswith("w_hidden"):  # the experts start equal
             value[...] = random.normal(size=shape[-2:]) / math.sqrt(shape[-2])
         elif "readout.probe" in name:
             q, r = np.linalg.qr(random.normal(size=shape))
@@ -346,8 +360,9 @@ class _Training:
         # in an order at random, for the first to be a sample
         random = np.random.default_rng(self.train["seed"] + 1)
         lists = self.__lists(frames, random.permutation(np.arange(frames.count)))
-        messages = self.architecture["messages"]
-        local = size - (messages["features"] if messages else 0)
+        messages, x = self.architecture["messages"], self.architecture["equivariant"]
+        # those of the equivariant layers have norms of their own and stay as they are
+        local = size - (messages["features"] if messages else x["channels"] if x else 0)
         self.__scale(slice(0, local), lists)
         if messages:
             atoms = np.cumsum([frames.sizes[chosen].sum() for chosen in lists])
@@ -562,9 +577,14 @@ class _Training:
             f"model   {' '.join(names)} · rc {model['cutoff_radial']:g} / "
             f"{model['cutoff_angular']:g} Å · widths {model['widths']}"
         )
-        experts, mp = model["mole_experts"], model["mp"]
+        experts, mp, x = model["mole_experts"], model["mp"], model["xnet"]
         if mp:
             log(f"        a message layer · widths {mp['widths']}")
+        if x:
+            log(
+                f"        MIRAP-X: {x['layers']} layers of {x['channels']} channels to degree "
+                f"{x['l_max']} · rc {x['cutoff']:g} Å"
+            )
         log(
             f"        fitting net {model['neurons']}"
             f"{f' · MoLE {experts} experts' if experts else ''}"
@@ -827,7 +847,7 @@ def train_mirap(
         Frames for the errors of the final model. Default none.
     preset : str, optional
         The size of the model, ``"S"``, ``"M"``, ``"L"`` or ``"XL"``, the last with a
-        message layer. Default ``"M"``.
+        message layer, or ``"X"`` for MIRAP-X, with equivariant layers. Default ``"M"``.
     elements : sequence of str, optional
         The elements of the model, by default those of the frames by atomic number.
         With ``start``, those of its elements that ``mirap.txt`` has, by default the

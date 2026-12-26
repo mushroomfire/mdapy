@@ -36,6 +36,10 @@
   every step with a barostat or a `Deform`. At constant pressure on two and four V100 (PCIe) a
   step of `MIRAP` of mirap's size XL takes 100 and 54 ms in place of 124 and 66 ms for 256,000
   atoms, and one of `EAM` 9.4 and 5.8 ms in place of 29.6 and 18.2 ms for 2,048,000 atoms.
+- Faster: computations on the processor with few atoms or on a busy machine. A computation no
+  longer waits for threads that have found nothing left to do: with several processes of MDAPY on
+  the same cores, each with as many threads as there are cores, small systems took up to thirty
+  times as long as alone.
 - Faster: molecular dynamics on the processor with a [MIRAP](../simulation/potentials/mirap.md)
   of one message layer, such as the XL models, on one process or several. A step takes about a
   quarter less time, since the virial no longer goes through those of the atoms. `compute`

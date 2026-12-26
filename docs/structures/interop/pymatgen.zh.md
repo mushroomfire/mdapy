@@ -48,6 +48,8 @@ structure.get_space_group_info()  # ('Fm-3m', 225)
 
 字符串列和拓扑不会转换。如果某些位点没有某个位点属性的值，`from_pymatgen` 会略去这个属性，并给出警告。
 
+为供 MDAPY 的[磁性模型](../../simulation/potentials/mirap.md)使用，`from_pymatgen` 给出 `magmoms` 列，(N, 3)，单位为玻尔磁子：取自位点属性 `magmom`，没有它时取自 species 的自旋，没有自旋的 species 为 0；单个数值的磁矩沿 z 方向。含氘或氚时（其元素为 H），`mass` 列保留它们的质量。某些位点没有值的位点属性会被略去，并给出警告。
+
 ## 错误 { #errors }
 
 如果体系没有 `element` 列，`to_pymatgen` 会抛出 [`MissingProperty`](../../reference/api/utilities.md#mdapy.errors.MissingProperty)。如果结构是无序的，也就是说某个位点由几种元素共享，或者只是部分占据，`from_pymatgen` 会抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。

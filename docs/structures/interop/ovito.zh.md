@@ -70,6 +70,8 @@ OVITO 不假定任何单位，所以所有的值都保持 MDAPY 的单位。
 
 如果 `type` 列中的一个编号代表两种元素，`to_ovito` 会抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)，因为 OVITO 的每个类型只有一个名称。这时可以改为转换 `system.drop("type")`，类型就按元素编号。
 
+如果 `type` 中的一个编号代表两种元素，`to_ovito` 抛出 `InvalidParameter`，因为 OVITO 的每个类型只有一个名称。`system.drop("type")` 使类型按元素编号。
+
 ## 另见 { #see-also }
 
 - [OVITO 的 Python 模块](https://docs.ovito.org/python/)。

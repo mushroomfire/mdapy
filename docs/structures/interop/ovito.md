@@ -80,6 +80,9 @@ OVITO does not assume any units, so all values stay in the units of MDAPY.
 number in the column `type` stands for two elements, because a type has only one name in
 OVITO. Convert `system.drop("type")` instead: the elements are then numbered.
 
+`to_ovito` raises `InvalidParameter` if a number in `type` stands for two elements, since OVITO
+has one name for a type. `system.drop("type")` gives types by element.
+
 ## See also
 
 - [OVITO's Python module](https://docs.ovito.org/python/).

@@ -1690,6 +1690,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#234" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.3.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#233" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2176,7 +2204,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixes" class="md-nav__link">
+  <a href="#fixes_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixes
@@ -2805,6 +2833,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#234" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.3.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#233" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3291,7 +3347,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixes" class="md-nav__link">
+  <a href="#fixes_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixes
@@ -4347,6 +4403,9 @@ corrections. New since 2.4.0a2:</p>
   tritium, and warns of a site property that some site lacks, which it left out without a word.</li>
 <li>Messages: a LAMMPS dump of the grid, cfg, yaml or xyz style raises <code>UnsupportedFormat</code> that names
   the style, as one of the local style did.</li>
+<li>Changed: MDAPY takes NumPy 2.3.5 or newer. Versions 2.3.1 to 2.3.4 now and then give wrong
+  products of large arrays, seen on Linux, where several Python threads compute them at once. Update
+  an older NumPy as well where you use MDAPY 2.3 in several threads.</li>
 <li>Fixed: <strong>results that change: LAMMPS dumps with <code>xu yu zu</code> (or <code>xsu ysu zsu</code>) and
   <code>ix iy iz</code>.</strong> The positions held the images already, and the <code>image</code> column counted them a
   second time in <code>unwrap</code>, <code>MeanSquaredDisplacement</code> and every other analysis that follows the
@@ -4878,6 +4937,304 @@ details may still change before 2.4.0.</p>
   <code>vacancy_formation_energy</code> with their results. Import them from
   <code>mdapy.properties.phonons</code>, <code>.elastic</code>, <code>.transport</code>, <code>.thermodynamics</code> and <code>.defects</code>,
   where their warnings pointed. See <a href="../compatibility/">Compatibility</a>.</li>
+</ul>
+<h2 id="234">2.3.4<a class="headerlink" href="#234" title="Permanent link">&para;</a></h2>
+<p>Sixty-two fixes and nothing else, most of them for results that were wrong without an error.
+Results to look at again, the most serious first; the entries below say which change and how to
+tell:</p>
+<ul>
+<li>Forces, energies and virials: molecular dynamics on several GPUs in slanted boxes with atoms
+  held on a face; computations of <code>DFT</code> for ferromagnets with the default number of bands, with
+  <code>restart</code> after an atom moved far, with HSE06 and <code>smearing="methfessel-paxton"</code> or with
+  datasets written by atompaw; <code>VASP</code> with a <code>MAGMOM</code>, <code>M_CONSTR</code> or <code>EFOR</code> of each atom where the
+  elements are not grouped; virials of <code>DFT</code> at the default <code>tolerance</code>, and its elastic constants
+  with <code>kspacing</code>; elastic constants and phonons of crystals whose atoms of one element have
+  different magnetic moments, or moments that are vectors; <code>kinetic_energy_density</code> and <code>elf</code> with
+  ultrasoft pseudopotentials and PAW datasets.</li>
+<li>Training data: virials from OUTCAR files with <code>ISIF = 1</code>; energies, forces and stresses that
+  <code>from_ase</code> took from atoms changed after their calculation; <code>Predictions</code> of a potential that
+  may give no finite number.</li>
+<li>Structures: <code>build_crystal("graphite")</code> with two elements; <code>insert_dislocation</code> where the sign
+  matters; CIF files with coordinates of two or three digits; PDB files without element columns,
+  with alternate locations or with repeated serials; POSCAR files with selective dynamics along
+  some directions or with Direct velocities; <code>combine</code> of systems with types, for LAMMPS data
+  files, or where one part has a <code>movable</code> column; <code>add_vacuum</code> with atoms outside the box;
+  <code>twin_lamellae</code> of cells with masses or charges; <code>replicate</code> with bonds in a tilted box, or, as
+  <code>orthogonal_cell</code>, with image flags that do not follow the bonds; and
+  <code>orthogonal_cell(minimal=True)</code> with bonds.</li>
+<li>Trajectories: mean squared displacements, diffusion coefficients and unwrapped positions from
+  LAMMPS dumps with both <code>xu yu zu</code> and <code>ix iy iz</code>, or over several runs of molecular dynamics
+  joined; velocities, forces and energies of frames read with a <code>topology</code>; vectors and tensors in
+  dumps written with <code>triclinic="restricted"</code>.</li>
+<li>Dynamics and thermodynamics: <code>free_energy</code> and Langevin dynamics with <code>keep_momentum=True</code> of
+  atoms of unequal masses; <code>free_energy</code> of isotopes, and LAMMPS runs with a <code>mass</code> column; group
+  velocities and thermal conductivities of crystals with isotopes in order; <code>binary_phase_diagram</code>
+  with two phases at one composition.</li>
+<li>Analyses: those of a list that <code>NeighborList.within</code> made from a list of nearest neighbors;
+  <code>TimeAverage</code> of components of the positions; <code>AtomicTemperature</code> in small boxes;
+  <code>AtomicDisplacement</code> with repeated ids; <code>SpatialCorrelation</code> of atoms outside the box;
+  selections by columns with NaN.</li>
+</ul>
+<h3 id="fixes">Fixes<a class="headerlink" href="#fixes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Fixed: <strong>wrong forces in molecular dynamics on several GPUs with atoms exactly on a face of a
+  slanted box</strong>, such as a hexagonal cell. Atoms held there, as by <code>Hold</code>, gave wrong forces
+  at every second step, by up to some eV/Å on the atoms around the face: please run such
+  simulations again. Runs that start from a perfect crystal had wrong forces at their first
+  step alone. An atom and its copy on another GPU were wrapped to opposite sides of the box
+  by rounding. Since 2.3.0. Not affected: runs on one GPU or on the processor, also with many
+  processes, straight boxes, runs whose barostat changes the box at every step, and
+  <code>minimize</code>.</li>
+<li>Fixed: <strong>virials of <code>DFT</code> off at the default <code>tolerance</code>.</strong> As the forces before, the virial
+  is now corrected for the change of the potential in the last step, and is within about
+  0.01 GPa of that of the converged field. It was off by 0.02 to 0.16 GPa in iron without
+  moments with the ultrasoft pseudopotential of GBRV, and by some 0.02 to 0.06 GPa in magnetic
+  iron, copper and its alloy with aluminium, where the energy was right to 1e-7 eV. Stresses,
+  pressures, cells relaxed with them and virials as labels of a dataset change by as much.
+  Energies and forces stay the same, and so does the virial of a tightly converged field: at
+  <code>tolerance=1e-8</code> it was off by up to 0.03 GPa in the same iron.</li>
+<li>Fixed: <strong>too few bands for ferromagnets, without a warning.</strong> With a smearing and no <code>bands</code>
+  given, <code>DFT</code> took 1.2 N/2 bands for N electrons, which does not know the moment. For iron
+  with 16 electrons it is 9.6 bands an atom in cells of three atoms or more, while a k-point
+  where the d bands of one spin and an s band all lie below the Fermi level fills 10.
+  Close-packed stacks of four and six atoms at 2.7 μB an atom came out 4 and 10 meV an atom
+  too high and their stress 0.7 and 1.4 GPa off, four atoms of bcc iron at 3.6 μB in another
+  state. The first count now follows the first <code>magmoms</code> too, and more bands are added where
+  electrons belong above them (the new <code>last["electrons_above"]</code>), as with a wide smearing;
+  with <code>bands</code> given, and with HSE06, a warning says when they may be too few. A result of an
+  earlier version may be affected if <code>last["top_occupation"]</code> is above 1e-8, and is not if it
+  is below; whether it is, a run with more <code>bands</code>, or with this version, tells. Energies,
+  forces, virials and moments change where electrons were left out, and by nothing beyond the
+  tolerance elsewhere.</li>
+<li>Fixed: <strong>Langevin dynamics with <code>keep_momentum=True</code> too hot for atoms of unequal masses.</strong> In
+  MDAPY's dynamics each atom gave up an equal share of the momentum of the noise, as in LAMMPS,
+  which leaves the temperature too high by about 1/N for N atoms: 1.8 % for 32 atoms, half of
+  them four times as heavy as the others, 0.06 % for 1000. Each now gives up a share by its
+  mass, which leaves the <a href="../../simulation/ensembles/#thermostats">equilibrium</a>. <code>free_energy</code> of
+  solids of several elements runs such dynamics, and its results change with it. Runs of equal
+  masses are unchanged but for the rounding.</li>
+<li>Fixed: <strong>elastic constants of a <code>DFT</code> with <code>kspacing</code>.</strong> The number of k-points is rounded up
+  for each cell, so that the mesh could change from one strained cell to the next, and the
+  difference of the two meshes went into the results: 8 GPa of C11 of aluminium at 0.12 1/Å.
+  <code>elastic_constants</code>, <code>md_elastic_constants</code>, <code>thermal_elastic_constants</code> and <code>quasi_harmonic</code>
+  now hold the mesh over their <a href="../../dft/convergence/#elastic-constants-of-a-metal">small strains</a>.
+  Results at a <code>kspacing</code> where the mesh changed will differ; with <code>kpoints</code> they stay the same.
+  With <code>kspacing</code>, these functions no longer change <code>last</code> of the calculator, and with
+  <code>restart=True</code> they start from the atoms and <code>magmoms</code>, not from the calculator's last field.</li>
+<li>Fixed: <strong>the symmetry of crystals with magnetic moments.</strong> <code>elastic_constants</code>,
+  <code>thermal_elastic_constants</code>, <code>phonons</code>, the force constants and all that comes from them took
+  atoms of one element for alike whatever their moments, in <code>DFT(magmoms=...)</code> or in a column
+  <code>magmoms</code>, so that an antiferromagnet or a ferrimagnet could get the constants and the
+  frequencies of too high a symmetry, such as C33 = C11 for a cubic crystal with layers of
+  opposite moments. <code>primitive_cell</code> merged atoms of different moments. Only operations between
+  equal moments are used now, and of moments that are vectors, or with <code>spin_orbit=True</code>, only
+  translations, which takes longer. Results of ferromagnets with one moment for each element,
+  given as numbers and without spin-orbit coupling, were right, and so was <code>symmetry=False</code>.</li>
+<li>Fixed: <strong>the group velocities of crystals with isotopes in order.</strong> Where atoms that are
+  equivalent but for their mass have different ones in a <code>mass</code> column, <code>group_velocities</code>,
+  <code>thermal_conductivity</code>, <code>thermal_elastic_constants</code> and the average of <code>phonons_from_frames</code>
+  took too high a symmetry. The masses count now. The frequencies of <code>phonons</code> were right, and so
+  was a crystal with one mass for each element.</li>
+<li>Fixed: <strong>wrong <code>kinetic_energy_density</code> and <code>elf</code> of <code>electronic_structure</code></strong> with ultrasoft
+  pseudopotentials and PAW datasets, and wherever <code>ecutrho</code> is above four times <code>encut</code>: the
+  values of the coarser grid of the bands stood in the array of the grid of the density. Please
+  compute them again. Since 2.3.0. Energies, forces and stresses were not affected.</li>
+<li>Fixed: <strong>HSE06 of <code>DFT</code> with <code>smearing="methfessel-paxton"</code></strong> left the bands of negative
+  occupation out of the exact exchange but not out of the rest of the energy: aluminium came
+  out too low by some 6 meV per atom at a <code>sigma</code> of 0.54 eV and 1.3 meV at 0.27 eV (estimated
+  to first order). The two now raise <code>InvalidParameter</code>: please compute such results again with
+  another smearing. The others, whose occupations are never negative, were not affected. Since
+  2.3.0.</li>
+<li>Fixed: <strong>PAW datasets that atompaw writes in the UPF format</strong> were read only up to the
+  <code>mesh_size</code> of their header, which is smaller than the radial grid of the file, in some files
+  inside the first bohr. The functions are now read whole: energies, forces and virials with
+  such files change, and are to be computed again.</li>
+<li>Fixed: with <strong><code>DFT(restart=True)</code> or <code>"second_order"</code></strong>, a computation of atoms far from
+  those of the last (the next image of a nudged elastic band, the other end of a hop)
+  started from the density, the magnetization and the bands of the old places, however far
+  the atoms had moved. Where a neighbor had hopped into a vacancy of diamond, the moment of
+  the cell came out reversed, −2 instead of 2 μB, at the energy of a cold start. It now
+  starts cold when an atom is more than 0.25 Å from where it was, and a computation that
+  does not converge from the last ground state starts again from the free atoms.
+  <code>last["restarted"]</code> of HSE06 was True on a cold start too.</li>
+<li>Fixed: <strong><code>NeighborList.within</code> of a list of nearest neighbors with pairs missing.</strong> Where an
+  atom has more neighbors within the cutoff than the list holds, the shorter list lacked them,
+  and analyses within a cutoff, such as <code>CoordinationNumber</code>, took it for a complete one. It now
+  raises <code>InvalidParameter</code> beyond the smallest distance of an atom to its last neighbor, up to
+  which the list is complete. Lists built with a cutoff were and are right.</li>
+<li>Fixed: <strong><code>spin_orbit</code> missing in the record of a <code>DFT</code>.</strong> <code>DFT.last["parameters"]</code>, the logs and
+  the labels left it out, so that a <code>DFT</code> made again from the <code>arguments</code> of a computation with
+  spin–orbit coupling was one without it: add <code>spin_orbit=True</code> to those of earlier versions.
+  The computations themselves were right.</li>
+<li>Fixed: <strong><code>build_crystal("graphite", ...)</code> with two elements</strong> put one element in each layer. Both
+  are now in every layer, as in boron nitride, with unlike atoms above each other. Graphite itself
+  was and is right.</li>
+<li>Fixed: <strong>the sign of the dislocation of <code>insert_dislocation</code> for three of the six choices of
+  axes.</strong> With (<code>line</code>, <code>normal</code>) = (x, y), (y, z) or (z, x) the Burgers vector along +<code>line</code>
+  was the opposite of <code>burgers</code>. It is now <code>burgers</code> for every choice, as documented. The
+  default, a line along z and a normal along y, was right, and so were <code>dislocation_cylinder</code>
+  and <code>dislocation_quadrupole</code>. A dislocation of the other sign has the same energy in most
+  crystals, but it moves the other way under a stress: with these axes, look at earlier results
+  again where the sign matters.</li>
+<li>Fixed: <strong><code>replicate</code> of a system with bonds or other terms and without an <code>image</code> column</strong> joined
+  other copies than the nearest where a term crosses the boundary of a tilted box, so that some
+  bonds of the copies were too long. Systems in straight boxes, and those with an <code>image</code>
+  column, were right.</li>
+<li>Fixed: <strong><code>replicate</code> and <code>orthogonal_cell</code> of a system whose image flags do not follow its
+  bonds</strong>, such as flags of zero with a bond across the boundary, or a chain without ends: the
+  bond joined two atoms of one copy, which are far apart in the larger box. All terms now join the
+  nearest images, as without an <code>image</code> column.</li>
+<li>Fixed: <code>primitive_cell</code>, and <code>orthogonal_cell</code> with <code>minimal=True</code>, kept the <code>energy</code> and the
+  <code>virial</code> of the whole crystal in the info of the smaller cell.</li>
+<li>Fixed: <strong><code>orthogonal_cell(minimal=True)</code> lost the bonds and other terms between atoms of
+  different primitive cells.</strong> It now raises <code>InvalidParameter</code> for them; without <code>minimal</code> they
+  are kept.</li>
+<li>Fixed: <strong><code>SpatialCorrelation</code> of atoms outside the box.</strong> An atom less than one cell of the grid
+  below the lower face of the box counted in the first cell. It now counts in the last cell
+  along a periodic direction, so that the functions are the same for every image of the atoms,
+  and is left out along an open one. Atoms inside the box give the results they gave, except
+  that an atom on the edge of two cells is now always in the upper.</li>
+<li>Fixed: <code>SpatialBinning</code> left out an atom a rounding error below the lower face of a periodic
+  box. It now counts in the first bin.</li>
+<li>Fixed: <strong><code>combine</code> of a system with a <code>movable</code> column and one without</strong> held the atoms of the
+  latter in place in minimizations and dynamics. They now move.</li>
+<li>Fixed: <strong><code>add_vacuum</code> with atoms outside the box.</strong> Along a direction that is not periodic it
+  moved them to the other side, which cut the crystal; they now stay. Along a periodic one an
+  atom a rounding error below the boundary went to the other surface, and now stays in its
+  plane; an <code>image</code> column goes with the atoms.</li>
+<li>Fixed: <strong><code>twin_lamellae</code> lost the masses, types, charges and other columns of the cell</strong>, and now
+  keeps them, so that a mass or a charge set by hand has to be looked at in crystals of earlier
+  versions. It refuses a cell with a topology, whose terms it lost, and a number of <code>layers</code>
+  that is not whole, such as 2.5, for which it took 2.</li>
+<li>Fixed: <code>build_polycrystal</code> kept the <code>atomic_energies</code> and <code>atomic_virials</code> that a calculator had
+  computed for the unit, which are not those of the atoms in the grains. They are now left out,
+  as the forces were.</li>
+<li>Fixed: <code>vineyard_rate</code> and <code>activation_volume</code> took two states of other elements, and
+  <code>vineyard_rate</code> of other masses, whose results mean nothing. They now raise
+  <code>InvalidParameter</code>.</li>
+<li>Fixed: <strong>a potential that gives no finite number looked right in <code>Predictions</code>.</strong> <code>rmse</code> left
+  its frames out, as those without labels, and <code>worst</code> put them last. The error is now
+  infinite, and <code>worst</code> puts these frames first.</li>
+<li>Fixed: <strong><code>TimeAverage</code> of a component of the positions</strong>, such as <code>"positions.z"</code>, or of an
+  expression with them averaged the positions in the box, also with <code>unwrap=True</code>, the
+  default, so that an atom that crossed a boundary had its mean in the middle of the box.
+  They now follow the atoms, as <code>"positions"</code> did.</li>
+<li>Fixed: <strong>the masses of isotopes in <code>free_energy</code> and in LAMMPS.</strong> <code>free_energy</code> took the
+  masses of the elements where MDAPY's dynamics took those of a <code>mass</code> column, an error of
+  3/2 kT times the logarithm of their ratio. LAMMPS moves the atoms with the masses of the
+  elements or of the potential's file, without a word: <code>MolecularDynamics</code> with a <code>LAMMPS</code>
+  calculator, and all that runs on it, now raises <code>InvalidParameter</code> where the <code>mass</code> column
+  differs from these by more than 0.5 %.</li>
+<li>Fixed: <strong><code>binary_phase_diagram</code> with two free energies at one composition</strong>, such as two
+  structures of an element, or a compound at an end of a solution, could name the higher one
+  stable, and drew a tie line of no width. Only the lowest counts now.</li>
+<li>Fixed: <code>plot.phase_diagram</code> did not draw a boundary that moves by more than 0.1 in the
+  fraction from one temperature to the next, nor those of two gaps between the same phases at
+  one temperature. It now follows each of them.</li>
+<li>Fixed: <strong><code>AtomicTemperature</code> in a box thinner than twice the cutoff</strong> counted a neighbor once
+  for each of its images, and gave too low a temperature. Each atom now counts once.</li>
+<li>Fixed: <code>RingStatistics</code> with the bonds of a topology, <code>build_polycrystal</code> with molecules and
+  <code>read_ca</code> took for the nearest image of an atom the one nearest in the fractions of the
+  box, which in a thin tilted box can be another. They now take the nearest.</li>
+<li>Fixed: <code>farthest_point_sampling</code> returned points twice where fewer differ than were asked
+  for, and now raises <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>SurfaceMesh(regions=True)</code> counted flat pieces, of atoms in one plane, as solid
+  regions of zero volume, and no longer does. A single atom in a periodic box, and two atoms at
+  the same position, raise <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>AtomicDisplacement</code> with ids that repeat measured atoms from the place of another one. It
+  now raises <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>GrainSegmentation</code> took the <code>PTMResult</code> of another system of as many atoms. It now raises
+  <code>InvalidParameter</code>.</li>
+<li>Fixed: an <code>AdaptiveTimestep</code> whose <code>min_timestep</code> is not below the time step of the dynamics,
+  without a <code>max_timestep</code>, ran at that time step without a word. The run now raises
+  <code>InvalidParameter</code>.</li>
+<li>Fixed: <strong><code>from_ase</code> took results of a calculator that were not those of the atoms</strong>: those from
+  before the atoms moved, or of other atoms that a shared calculator computed last. It now takes
+  them only where they belong to the atoms as they are, as ASE judges. And where the calculator
+  gives forces and a <code>free_energy</code>, this is now the energy, from which the forces derive, as the
+  OUTCAR reader takes it; with a smearing it differs from the <code>energy</code> of ASE's DFT calculators.</li>
+<li>Fixed: <strong>a <code>MAGMOM</code> of each atom in <code>VASP</code> went to other atoms</strong> where the
+  elements of the system are not grouped: the POSCAR holds the atoms of each element together, and
+  the INCAR kept the order of the system. The values now follow their atoms, as do those of
+  <code>M_CONSTR</code>, <code>EFOR</code> and <code>PHON_BORN_CHARGES</code>, given as sequences or as text such as <code>"2*5 2*0"</code>.
+  Earlier magnetic computations of such systems began from other moments.</li>
+<li>Fixed: <strong>the image flags of a run began at 0</strong>, not at those of the starting system, in MDAPY
+  and in LAMMPS. The unwrapped positions of runs joined, each from the <code>system</code> of the last,
+  jumped, and with them mean squared displacements and diffusion coefficients. The flags now go on
+  from run to run and over restarts. In LAMMPS, atoms that began outside the box, or by rounding
+  beside a face, jumped by a box vector in the first step.</li>
+<li>Fixed: <strong><code>from_ase_calculator</code> gave zero forces for atoms that a <code>movable</code>
+  column holds</strong>, and gives the full ones now, as MDAPY's own calculators do. Dynamics and
+  minimizations, which hold the atoms themselves, are the same.</li>
+<li>Fixed: the calculator of <code>to_ase_calculator</code> did not notice another array of the atoms and
+  gave the energy and forces of the one before. This concerns calculators of your own that read
+  such a column; those of MDAPY read none.</li>
+<li>Fixed: <strong><code>combine</code> of two systems with types</strong> left one number for two elements, such as copper
+  and aluminum both of type 1, and a LAMMPS data file then made them one. The added atoms now get
+  the type of their element or a new one, and writing a data file with a type of two elements
+  raises <code>InvalidParameter</code>. The <code>image</code> flags of the added atoms, which count the vectors of
+  their own box, are 0 along those the two boxes do not share.</li>
+<li>Fixed: <strong>a comparison with NaN in a condition</strong> counted NaN as larger than
+  every number, so that <code>where("v &gt; 2")</code> and <code>filter</code> selected its atoms. It is now false, as in
+  NumPy, but for <code>!=</code>; <code>not v &lt; 2</code> selects them.</li>
+<li>Fixed: <code>to_ovito</code> gave some bonds in strongly tilted boxes an image of their second atom that is
+  not the nearest, so that OVITO drew them too long.</li>
+<li>Fixed: a run took options that nothing in it reads without a word, such as
+  <code>md.run(n, temperature=300)</code>, which without an ensemble runs at constant energy. It now warns,
+  naming them.</li>
+<li>Fixed: <code>where(element="Cuu")</code> selected nothing, and now raises <code>InvalidParameter</code>, as the
+  condition <code>"element == 'Cuu'"</code> does.</li>
+<li>Fixed: <strong>LAMMPS dumps with <code>xu yu zu</code> (or <code>xsu ysu zsu</code>) and <code>ix iy iz</code>.</strong> The positions held
+  the images already, and the <code>image</code> column counted them a second time in <code>unwrap</code>,
+  <code>MeanSquaredDisplacement</code> and every other analysis that follows the atoms. The flags now stay
+  plain columns <code>ix</code>, <code>iy</code> and <code>iz</code>. Results of dumps with <code>x y z ix iy iz</code>, or with <code>xu yu zu</code>
+  alone, do not change.</li>
+<li>Fixed: <strong><code>read_trajectory</code> with a <code>topology</code></strong> gave each frame the velocities, forces,
+  energies, virials, moments and the information (energy, stress, time and so on) of the topology
+  where the frame had none. They are now left out. So a dump without <code>vx vy vz</code>, read with a data
+  file that <code>write_data</code> of LAMMPS wrote with velocities, gave temperatures and velocity
+  correlations that mean nothing.</li>
+<li>Fixed: <strong>LAMMPS dumps written with <code>triclinic="restricted"</code></strong> from a box in another
+  orientation kept <code>magmoms</code>, <code>mforces</code>, <code>atomic_virials</code>, <code>born_charges</code> and other vectors and
+  tensors in the old orientation. Those that MDAPY knows are now turned, and a warning names the
+  other columns of 3, 6 or 9 values. Write such dumps again if you use these columns.</li>
+<li>Fixed: <strong>OUTCAR files with <code>ISIF = 1</code>.</strong> VASP computes only the trace of the stress then, and
+  its components are not reliable, but they were read as <code>info["virial"]</code>. They are now left out,
+  with a warning. The virials of training sets made from such files are not to be trusted, nor the
+  pressures of a potential trained on them. Files with <code>ISIF</code> from 2 on were right, and those with
+  0, the default of molecular dynamics, hold no stress.</li>
+<li>Fixed: <strong>CIF files with special positions of two or three digits</strong>, such as 0.333, 0.667, gave
+  several atoms a few hundredths of an Å apart, mostly in large cells. They are now one atom, at
+  the mean of its images. A site of any number of digits on a special position lies on it exactly,
+  which moves it by the error of its digits. Atoms that remain closer than 0.5 Å give a warning.</li>
+<li>Fixed: CIF files without <code>_atom_site_type_symbol</code> warn of labels that may name two elements,
+  such as <code>CA1</code>. The element read is the same as before.</li>
+<li>Fixed: <strong>PDB files.</strong> Without the element columns, hydrogen names of four characters such as
+  <code>HG11</code> and <code>HE21</code> were mercury and helium. Atoms with alternate locations were all read, on top
+  of each other; the first is now kept, with a warning. Serials that repeat gave equal ids, and a
+  <code>CONECT</code> bond to one of them went to the last such atom; the atoms are now numbered from 1 and
+  such bonds left out, with a warning.</li>
+<li>Fixed: CIF and PDB files with deuterium or tritium (<code>D</code>, <code>T</code>) were refused. They are now read,
+  as hydrogen with its mass in the <code>mass</code> column.</li>
+<li>Fixed: <strong>POSCAR files with selective dynamics along some directions.</strong> VASP takes the flags
+  along the lattice vectors, and <code>movable</code> is along x, y and z; reading and writing now convert
+  them, <code>to_pymatgen</code> and <code>from_pymatgen</code> as well, and warn where they cannot. This concerns atoms
+  with both <code>T</code> and <code>F</code> in boxes whose lattice vectors are not along x, y and z in this order.</li>
+<li>Fixed: Direct velocities of a POSCAR were read as lattice vectors per fs, which is right for
+  <code>POTIM = 1</code> only. The time step is not in the file, so they are left out, with a warning. A
+  line other than a blank one or one that starts with C or K means Direct, as in VASP. The
+  velocities that VASP and ASE write were right.</li>
+<li>Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. <strong>b</strong> and <strong>c</strong>
+  are now swapped, and with them the <code>kpoints</code> of the <code>VASP</code> calculator and the INCAR tags that go
+  by the lattice vectors, such as <code>IDIPOL</code> and <code>NGZ</code>.</li>
+<li>Fixed: a CIF file with the Hall symbol of its space group alone, without the operations, was
+  read as P1, with too few atoms. It is now refused, as with the other names of the group.</li>
+<li>Fixed: extended XYZ files with an integer beyond <code>int64</code> or a list of uneven lists in <code>info</code>
+  raised bare errors of NumPy. They are now read and written, and an MDAPY file with such an
+  integer raises <code>InvalidParameter</code>.</li>
+<li>Fixed: text with a line break in <code>info</code> made an extended XYZ file that could not be read. It is
+  now escaped; a key with a line break raises <code>InvalidParameter</code>, as does a carriage return in
+  the comment of a POSCAR.</li>
 </ul>
 <h2 id="233">2.3.3<a class="headerlink" href="#233" title="Permanent link">&para;</a></h2>
 <p>Two fixes and nothing else: <code>MEAM</code> on the GPU, and molecular dynamics on several GPUs in
@@ -6715,7 +7072,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   take 293 MB beyond the system rather than 752 MB, in the same time, and its progress
   counts once from start to end.</li>
 </ul>
-<h3 id="fixes">Fixes<a class="headerlink" href="#fixes" title="Permanent link">&para;</a></h3>
+<h3 id="fixes_1">Fixes<a class="headerlink" href="#fixes_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>melting_point</code> takes a run as the answer only when the mean temperatures of its last two
   stretches of coexistence agree, within <code>tolerance</code> or twice their statistical error, besides

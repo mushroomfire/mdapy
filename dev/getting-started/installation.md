@@ -27,7 +27,7 @@ used, so `import mdapy` stays quick:
 
 | Package | Version | Used for |
 |---|---|---|
-| NumPy | 2.3.1 or newer | the arrays of every result |
+| NumPy | 2.3.5 or newer | the arrays of every result |
 | polars | 2 or newer | the table of the atoms of a `System` |
 | matplotlib | 3.10.7 or newer | the [plots](../analysis/visualization/plots.md) and the legends of [pictures](../analysis/visualization/rendering.md) |
 | spglib | 2.5 or newer | the [space group](../analysis/space-group.md); fewer computations for phonons and elastic constants; the k-points of the [DFT](../dft/dft.md) reduced by symmetry |
@@ -199,7 +199,7 @@ pip install .
 | A C++ compiler | C++17: GCC, Clang or MSVC | Debian, Ubuntu: `sudo apt install g++`; Fedora, RHEL: `sudo dnf install gcc-c++`; macOS: `xcode-select --install`; Windows: Visual Studio with "Desktop development with C++" |
 | CMake | 3.18 or newer | `pip install cmake`, or the package of your system |
 | scikit-build-core, nanobind | 0.10 or newer, 2.4 or newer | `pip` fetches them for the build |
-| NumPy, polars | 2.3.1 or newer, 2 or newer | `pip` installs them with MDAPY |
+| NumPy, polars | 2.3.5 or newer, 2 or newer | `pip` installs them with MDAPY |
 
 No OpenMP library and no other third-party code is needed.
 

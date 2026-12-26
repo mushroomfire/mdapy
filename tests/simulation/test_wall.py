@@ -67,6 +67,7 @@ CASES = [
 
 
 @pytest.mark.parametrize("walls, velocity, options", CASES)
+@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_the_same_runs_as_lammps(
     potentials,  # noqa: F811
     lammps_constants,  # noqa: F811

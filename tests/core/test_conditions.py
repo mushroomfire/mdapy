@@ -200,3 +200,10 @@ def test_an_unknown_symbol_as_a_keyword_is_refused():
     with pytest.raises(InvalidParameter, match="unknown chemical symbol 'Cuu'"):
         atoms().where(element="Cuu")
     assert atoms().where(element="Zn").sum() == 0
+
+
+@pytest.mark.parametrize("condition", ["element + v > 2", "-element > 1"])
+def test_a_comparison_that_has_no_type_is_refused(condition):
+    system = System([[0.0, 0, 0]], Box(5.0), elements="Cu")
+    with pytest.raises(InvalidParameter, match="cannot evaluate"):
+        system.with_columns(v=[1.0]).where(condition)

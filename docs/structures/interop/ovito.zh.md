@@ -57,9 +57,11 @@ system = from_ovito(import_file("run.dump").compute(10))  # 第 10 帧
 
 `from_ovito` 总是给出 `type` 列，当类型名是化学符号时带 `element`，是其他名称时带 `type_label`。其他属性变为以其名称命名的列（小写并以下划线连接），例如 `Selection` 变为 `selection`；字符串属性略去。两个方向上的数值都保持 MDAPY 的单位；OVITO 自身不假定任何单位。
 
+如果 `type` 中的一个编号代表两种元素，`to_ovito` 抛出 `InvalidParameter`，因为 OVITO 的每个类型只有一个名称。`system.drop("type")` 使类型按元素编号。
+
 ## 另见 { #see-also }
 
 - [OVITO 的 Python 模块](https://docs.ovito.org/python/)。
 - [MDAPY、OVITO 与 freud](../../performance/comparison.md)：三者共有的分析的耗时。
 
-<!-- translated from 4a792bd5f8fd -->
+<!-- translated from 1216a164b9b9 -->

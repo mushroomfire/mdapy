@@ -9,6 +9,7 @@ import pytest
 
 import mdapy
 from mdapy.build import build_crystal
+from mdapy.errors import InvalidParameter
 from mdapy.identify import CommonNeighborAnalysis
 from mdapy.interop import from_ovito, to_ovito
 
@@ -257,3 +258,17 @@ def test_tensors_become_components():
     np.testing.assert_array_equal(data.particles["born_charges"], tensors.reshape(4, 9))
     nothing = system.with_columns(born_charges=tensors).filter("positions.x > 99")
     assert to_ovito(nothing).particles["born_charges"].shape == (0, 9)
+
+
+def test_a_type_of_two_elements_is_refused():
+    """OVITO has one name for a type, and the elements were lost."""
+    system = mdapy.System(
+        [[0.0, 0, 0], [1, 0, 0], [2, 0, 0]],
+        mdapy.Box(5.0),
+        elements=["Cu", "Al", "X"],
+        types=[1, 1, 1],
+    )
+    with pytest.raises(InvalidParameter, match="1 stands for Al and Cu: OVITO has one"):
+        to_ovito(system)
+    names = from_ovito(to_ovito(system.drop("type").gather([0, 1])))["element"]
+    assert names.tolist() == ["Cu", "Al"]

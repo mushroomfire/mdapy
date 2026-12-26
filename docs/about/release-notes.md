@@ -265,6 +265,8 @@
   magnetic ASE calculators used in MDAPY again.
 - Fixed: `to_ovito` refused columns of tensors such as `atomic_virials`, and gives them as 9
   components; `where(element="Cuu")` selected nothing, and now raises `InvalidParameter`.
+- Fixed: `to_ovito` lost the elements of a type that stands for two of them, and now raises
+  `InvalidParameter`, as writing a data file does.
 
 ## 2.4.0rc1
 

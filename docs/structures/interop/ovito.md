@@ -63,6 +63,9 @@ Other properties become columns of their names in lowercase with
 underscores, such as `selection` for `Selection`; properties of strings are
 left out. Values keep MDAPY's units both ways; OVITO itself assumes none.
 
+`to_ovito` raises `InvalidParameter` if a number in `type` stands for two elements, since OVITO
+has one name for a type. `system.drop("type")` gives types by element.
+
 ## See also
 
 - [OVITO's Python module](https://docs.ovito.org/python/).

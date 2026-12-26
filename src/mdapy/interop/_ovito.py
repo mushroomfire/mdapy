@@ -16,7 +16,7 @@ from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.core.topology import KINDS, Topology
 from mdapy.elements import SYMBOLS
-from mdapy.io._lammps_data import _atom_types
+from mdapy.io._lammps_data import _atom_types, _check_types
 
 # Columns of a System and the standard particle properties of OVITO that
 # hold the same values.
@@ -115,6 +115,11 @@ def to_ovito(system: System) -> Any:
     -------
     ovito.data.DataCollection
         A new data collection; nothing is shared with the system.
+
+    Raises
+    ------
+    InvalidParameter
+        If a type stands for two elements.
     """
     DataCollection, ParticleType, term_types = _ovito()
     box, table, n = system.box, system.table, len(system)
@@ -126,6 +131,7 @@ def to_ovito(system: System) -> Any:
     particles = data.create_particles(count=n)
     particles.create_property("Position", data=system["positions"])
     if "type" in table.columns or "element" in table.columns:
+        _check_types(table, "OVITO")
         types, named = _atom_types(table, None)
         named = _type_names(table, types) | named
         prop = particles.create_property("Particle Type", data=types.astype(np.int32))

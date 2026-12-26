@@ -199,7 +199,7 @@ CI 有一套精简测试和一套完整测试。
 pip install -e ".[dev]"
 pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
     symfc==1.7.3 dscribe==2.1.2 quests==2026.2.22 pymatgen-core networkx \
-    torch torchnep pymirap==1.1.0 dftd3==1.7.0 dynasor==2.5
+    torch torchnep pymirap==1.2.0 dftd3==1.7.0 dynasor==2.5
 ```
 
 | 包 | 用它测试的内容 |
@@ -305,4 +305,4 @@ MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mda
 - 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
 - 提交信息用简短的英文句子说明改动。
 
-<!-- translated from ce22fd7429f4 -->
+<!-- translated from 1b860278a65c -->

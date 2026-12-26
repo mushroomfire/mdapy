@@ -30,7 +30,7 @@ from mdapy.mlip import _mirap_files as files
 from mdapy.mlip import _mirap_settings as settings
 from mdapy.mlip import _mirap_training as training
 
-from mlip.test_trainer import gpu
+from mlip.test_trainer import gpu, mirap_model
 
 SMALL = {
     "widths": [6, 4, 3],
@@ -552,6 +552,44 @@ def test_input_written_and_read(tmp_path, keys):
     assert settings.resolve({}, {}, read)[:2] == (full, table)
     mirap = pytest.importorskip("mirap.model")
     mirap.MIRAPConfig.from_dict(read["model"]).validate()
+
+
+@pytest.mark.parametrize("tier", ["S", "XL", "X"])
+def test_file_as_mirap(tmp_path, tier):
+    """The file of a model, without a GPU for MIRAP-X too: that of mirap's export
+    of the same parameters."""
+    model, theirs, _ = mirap_model(tier, 3)
+    from mirap.export import export_mirap
+
+    export_mirap(theirs, str(tmp_path / "theirs.txt"))
+    files.write_model(
+        tmp_path / "ours.txt",
+        ["Al", "Ni", "Zr"],
+        training._trainer._TIERS[tier],
+        model.architecture,
+        model.split(model.parameters),
+        *(model.e_ref, model.q_mean, model.q_inv_std),
+    )
+    found, expected = (
+        (tmp_path / name).read_text(encoding="utf-8").splitlines()
+        for name in ("ours.txt", "theirs.txt")
+    )
+    assert len(found) == len(expected)
+    for line, their in zip(found, expected):
+        assert numbers_and_words(line) == pytest.approx(
+            numbers_and_words(their), rel=1e-10, abs=1e-14
+        )
+
+
+def numbers_and_words(line):
+    """The numbers of a line, by their place; a word is the key of its place."""
+    held = {}
+    for place, word in enumerate(line.split()):
+        try:
+            held[place] = float(word)
+        except ValueError:
+            held[f"{place} {word}"] = 0.0
+    return held
 
 
 def test_equivariant_model(frames, tmp_path, monkeypatch, capsys):

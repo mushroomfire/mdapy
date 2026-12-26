@@ -1,12 +1,18 @@
 # Dislocations
 
-`insert_dislocation` displaces the atoms of a system by the elastic field of
-a straight dislocation, isotropic or anisotropic; `edge_dislocation` joins
-two crystals with one period more below a line than above it.
-`dislocation_cylinder` and `dislocation_quadrupole` build the two models of
-atomistic studies of dislocation cores around the common dislocations of
-bcc, fcc and diamond crystals, `DISLOCATIONS`, or your own: a cylinder with
-a fixed outer shell, and a periodic quadrupole.
+MDAPY builds straight dislocations in four ways:
+
+- **`insert_dislocation`** displaces the atoms of any system by the elastic field of a
+  dislocation, in isotropic or anisotropic elasticity.
+- **`edge_dislocation`** joins two crystals along a plane, where the lower one has one
+  period more than the upper one.
+- **`dislocation_cylinder`** builds a cylinder around a dislocation, with a fixed outer
+  shell.
+- **`dislocation_quadrupole`** builds a periodic crystal with two opposite dislocations.
+
+The cylinder and the quadrupole are the two usual models for studying a dislocation core
+with atoms. They take a common dislocation of bcc, fcc or diamond crystals from the table
+`DISLOCATIONS`, or one that you define.
 
 ```python
 import numpy as np
@@ -31,7 +37,7 @@ cell = build_crystal(
 edge = edge_dislocation(cell, (30, 2, 12))
 ```
 
-Relaxed with a potential, the edge dislocation splits:
+When the edge dislocation is relaxed with a potential, it splits into two partials:
 
 ```python
 from mdapy.calculators import EAM
@@ -53,18 +59,19 @@ write_png("images/dislocations.png", np.hstack([along_screw, along_edge]))
 
 ![Dislocations](images/dislocations.png)
 
-*Left: the screw dislocation in iron seen along its line: bcc atoms (amber)
-around the core (white); the faces of the box, where the cut ends, are not bcc
-either. Right: the relaxed edge dislocation in copper seen along its line,
-without the fcc atoms: two Shockley partials (white) around a ribbon of
-stacking fault (red), between the free surfaces at the top and the bottom.*
+*Left: the screw dislocation in iron, seen along its line. The atoms around the core
+(white) are not bcc, the others are (amber). Most atoms at the faces of the box are not
+bcc either, because the displacements do not fit a periodic box. Right: the relaxed edge
+dislocation in copper, seen along its line and without the fcc atoms. Two Shockley
+partials (white) enclose a ribbon of stacking fault (red). The rows at the top and the
+bottom are the free surfaces.*
 
 ## Anisotropic elasticity, cylinders and quadrupoles
 
-With the elastic constants of the crystal, the displacements are those of
-anisotropic elasticity. The models take the elastic constants of the cubic
-cell, here those of the potentials, and relax with the atoms of the shell
-fixed:
+If you give the elastic constants of the crystal, the displacements are those of
+anisotropic elasticity. The two models always need the elastic constants, in the axes of
+the cubic cell. The example computes them with the same potentials that relax the models,
+and the atoms of the shell stay fixed during the relaxation:
 
 ```python
 from mdapy.build import DISLOCATIONS, dislocation_cylinder, dislocation_quadrupole
@@ -125,17 +132,18 @@ write_png("images/dislocation-models.png", np.hstack(pictures))
 
 ![Dislocation models](images/dislocation-models.png)
 
-*Seen along the lines. Left: the relaxed edge dislocation of copper,
-without the fcc atoms: two Shockley partials (white) around the ribbon of
-stacking fault (red), and the free surface of the cylinder. Middle: the
-quadrupole of screw dislocations of iron, relaxed, each core three columns
-of atoms that are not bcc (white). Right: the 30° partial of silicon on the
-glide set of {111} planes, its intrinsic stacking fault in hexagonal
-diamond (orange).*
+*All three are seen along the lines. Left: the relaxed edge dislocation in copper without
+the fcc atoms, with two Shockley partials (white), the ribbon of stacking fault between
+them (red) and the free surface of the cylinder. Middle: the relaxed quadrupole of screw
+dislocations in iron. Each core consists of three columns of atoms that are not bcc
+(white). Right: the 30° partial of silicon as built, on the glide set of the {111} planes.
+Its intrinsic stacking fault is hexagonal diamond (orange).*
 
-`DISLOCATIONS` holds these dislocations, each with x in its glide plane, y
-normal to it and z along its line, and the Burgers vector the
-[dislocation analysis](../../analysis/dislocations.md) finds along +z:
+## Common dislocations
+
+`DISLOCATIONS` contains the dislocations of this table. In each of them, x lies in the
+glide plane, y is normal to it, and z is along the line. The Burgers vector is the one
+that the [dislocation analysis](../../analysis/dislocations.md) finds along +z:
 
 | Name | Burgers vector | x | y | z (line) | Partials |
 |---|---|---|---|---|---|
@@ -151,13 +159,21 @@ normal to it and z along its line, and the Burgers vector the
 | `"diamond 30 partial"` | 1/6[-12-1] | [11-2] | [111] | [1-10] | |
 | `"diamond 90 partial"` | 1/6[-1-12] | [11-2] | [111] | [1-10] | |
 
-The dislocations of diamond lie on the glide set, between the planes of a
-pair; the bcc screw dislocation in its easy core. A `Dislocation(structure,
-orientation, burgers, *, partial=False, core=(0.5, 0.5))` of your own takes
-any cubic structure, orientation and Burgers vector in the glide plane (in
-units of the lattice constant, in the axes of the cubic cell); `core` puts
-the line s rows of atoms along x from a row of the plane below it and t of
-the way to the plane above.
+The dislocations of diamond lie on the glide set, which means between two planes that are
+close together. The bcc screw dislocation is in its easy core.
+
+For another dislocation, define a
+`Dislocation(structure, orientation, burgers, *, partial=False, core=(0.5, 0.5))`:
+
+- `structure` is any cubic structure of [`build_crystal`](crystals.md).
+- `orientation` gives the crystal directions along x, y and z, which must be orthogonal
+  and right-handed.
+- `burgers` is the Burgers vector in units of the lattice constant, in the axes of the
+  cubic cell. It must lie in the glide plane.
+- `partial=True` marks a single Shockley partial, which has a stacking fault on its −x
+  side.
+- `core` is the pair (s, t) that places the line. The line is s rows of atoms along x from
+  a row of the plane below it, and a fraction t of the way to the plane above.
 
 ## Parameters
 
@@ -165,87 +181,112 @@ the way to the plane above.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `burgers` | (3,) float64 | | Å | the Burgers vector the dislocation analysis finds along +`line`, in the plane of cut: its part along `line` is screw, the rest edge |
+| `burgers` | (3,) float64 | | Å | the Burgers vector that the dislocation analysis finds along +`line`. It must lie in the plane of cut. Its part along `line` is the screw part, the rest is the edge part |
 | `line` | int32 or str | `"z"` | | the Cartesian axis along the dislocation line |
 | `normal` | int32 or str | `"y"` | | the Cartesian axis normal to the plane of cut, other than `line` |
-| `center` | (3,) float64 | center of the box | Å | a point of the line |
-| `poisson` | float64 | 1/3 | | Poisson's ratio, for the edge part, in isotropic elasticity |
-| `elastic` | (3,) or (6, 6) float64 | `None` | any | (C11, C12, C44) or the Voigt matrix of the elastic constants, in the axes of the cubic cell: anisotropic elasticity |
-| `orientation` | three directions | the cubic axes | | the crystal directions along x, y and z, with `elastic` |
+| `center` | (3,) float64 | center of the box | Å | a point on the dislocation line |
+| `poisson` | float64 | 1/3 | | Poisson's ratio, used for the edge part in isotropic elasticity |
+| `elastic` | (3,) or (6, 6) float64 | `None` | any | the elastic constants (C11, C12, C44) or their Voigt matrix, in the axes of the cubic cell. If given, the displacements are those of anisotropic elasticity |
+| `orientation` | three directions | the cubic axes | | the crystal directions along x, y and z, used with `elastic` |
 
 `dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `dislocation` | str or `Dislocation` | | | a name of `DISLOCATIONS` or a dislocation of your own |
+| `dislocation` | str or `Dislocation` | | | a name from `DISLOCATIONS` or a `Dislocation` that you define |
 | `a` | float64 | | Å | the lattice constant |
-| `elastic` | (3,) or (6, 6) float64 | | any | (C11, C12, C44) or the Voigt matrix, in the axes of the cubic cell |
+| `elastic` | (3,) or (6, 6) float64 | | any | the elastic constants (C11, C12, C44) or their Voigt matrix, in the axes of the cubic cell |
 | `radius` | float64 | | Å | the radius of the cylinder |
 | `elements` | str or sequence | `"X"` | | as for `build_crystal` |
-| `length` | int32 | 1 | | periods of the crystal along the line |
-| `fixed` | float64 | 6 | Å | the thickness of the outer shell kept still, best at least the cutoff of the potential |
-| `dissociation` | float64 | 0 | Å | the distance between the Shockley partials of an fcc or diamond dislocation, rounded to whole rows of atoms; 0 for a perfect one |
-| `displaced` | bool | `True` | | `False` leaves the same atoms, in the same order, where the perfect crystal has them: the reference of the [analyses of the core](../../analysis/dislocation-cores.md) |
+| `length` | int32 | 1 | | the number of periods of the crystal along the line |
+| `fixed` | float64 | 6 | Å | the thickness of the outer shell whose atoms are fixed. It should be at least the cutoff of the potential |
+| `dissociation` | float64 | 0 | Å | the distance between the two Shockley partials of an fcc or diamond dislocation, rounded to whole rows of atoms. With 0 the dislocation does not split |
+| `displaced` | bool | `True` | | with `False`, the same atoms in the same order stay at their places in the perfect crystal. This is the reference for the [analyses of the core](../../analysis/dislocation-cores.md) |
 
 `dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)`
-takes the same `dislocation`, `a`, `elastic`, `elements`,
-`dissociation` and `displaced` (with `False` its box is not tilted either), and `repeat`, the periods of the oriented crystal along x,
-y and z, at least 2 along x and y; a perfect dislocation, not a partial.
 
-`edge_dislocation(cell, repeat)` takes an orthogonal periodic `cell` whose
-period along x is the Burgers vector, and `repeat` = (nx, ny, nz): nx + 1
-periods along x below the line and nx above, ny along y, nz along z, at
-least 2.
+`repeat` gives the numbers of periods of the oriented crystal along x, y and z, at least 2
+along x and y. The other parameters are those of `dislocation_cylinder`. The dislocation
+must be a perfect one, not a partial. With `displaced=False`, the box is not tilted
+either.
+
+`edge_dislocation(cell, repeat)`
+
+`cell` is an orthogonal periodic cell whose period along x is the Burgers vector. `repeat`
+is (nx, ny, nz): there are nx + 1 periods along x below the line and nx above it, ny
+periods along y, and nz along z, at least 2.
 
 ## Results
 
-`insert_dislocation` returns the same atoms, displaced, in the same box. The
-displacements do not fit a box periodic across the line: the plane of cut
-reaches one face of the box, where the crystal is no longer continuous.
+**`insert_dislocation`** returns the same atoms at their new positions, in the same box.
+The displacements do not fit a box that is periodic across the line, so the crystal is not
+continuous at the faces of such a box. The plane of cut also reaches one of these faces.
 
-`dislocation_cylinder` returns the cylinder along z, the line in the
-middle of x and y, in a box periodic along z only, with a column `movable`
-(N, 3) that is False for the atoms of the fixed shell, which `minimize`
-keeps still. `dislocation_quadrupole` returns a fully periodic
-crystal with a dislocation at a quarter of x and y and the opposite one half
-a box away along both, so that each has four of the other sign around it;
-its box is tilted by the plastic strain of the dipole, and with an edge part
-a slab of atoms between their glide planes is taken away, as the
-definition below tells.
+**`edge_dislocation`** returns the positions and elements of the two crystals. The lower
+one is compressed along x and the upper one is stretched, both to nx + 1/2 periods. The
+box is periodic along x and y but not along z. The line runs along y between the two
+crystals, in the middle of x. The core forms only when the system is relaxed with a
+potential. In fcc metals, the dislocation then splits into two Shockley partials with a
+ribbon of stacking fault between them.
 
-`edge_dislocation` returns the lower crystal compressed and the upper one
-stretched along x to nx + 1/2 periods, in a box periodic along x and y and
-not along z; the line lies between them at the middle of x. Relaxed with a
-potential, the dislocation takes its core; in fcc metals it splits into two
-Shockley partials around a ribbon of stacking fault.
+**`dislocation_cylinder`** returns the cylinder with its axis along z, in a box that is
+periodic only along z. The line is in the middle of x and y; if the dislocation is split,
+the middle lies between the two partials. The column `movable`, (N, 3) bool, is `False`
+for the atoms of the shell, so `minimize` keeps them fixed.
+
+**`dislocation_quadrupole`** returns a fully periodic crystal. One dislocation is at a
+quarter of the box along x and y; if it is split, its partial on the −x side is there. The
+opposite dislocation is half a box away along both. Each dislocation is therefore
+surrounded by four of the opposite sign. The box is tilted by the plastic strain of the
+two dislocations. If the Burgers vector has an edge part, a slab of atoms between the two
+glide planes is removed, as the [definition](#definition) explains.
 
 ## Errors
 
-`insert_dislocation` raises `InvalidParameter` for the same axis as line and
-normal, a Burgers vector out of the plane of cut or not of three
-components, a Poisson's ratio out of (−1, 0.5), elastic constants not of
-(3,) or (6, 6) or not symmetric and positive definite, an orientation not
-of three orthogonal directions, an unknown axis, or an atom on the line;
-`edge_dislocation` for a cell that is not orthogonal and periodic, or a
-`repeat` too small. `Dislocation` raises it for a structure that is not
-cubic, an orientation that is not orthogonal and right-handed, and a
-Burgers vector that is zero or out of the glide plane;
-`dislocation_cylinder` and `dislocation_quadrupole` for an unknown name, a
-radius that is not positive, a negative `fixed` or `dissociation`, a
-`length` that is not a positive integer, a `repeat` below 2 along x or y,
-a partial in a quadrupole, and a dissociation of a partial, of a
-dislocation outside fcc and diamond, off a {111} plane or not made of two
-Shockley partials.
+All of these raise `InvalidParameter`.
+
+`insert_dislocation` raises it when
+
+- `line` and `normal` are the same axis, or an axis is unknown;
+- the Burgers vector does not have three components or does not lie in the plane of cut;
+- Poisson's ratio is not between −1 and 0.5;
+- the elastic constants do not have the shape (3,) or (6, 6), or are not symmetric and
+  positive definite;
+- `orientation` is not three orthogonal directions;
+- an atom lies on the line.
+
+`edge_dislocation` raises it when the cell is not orthogonal and periodic, or a number in
+`repeat` is too small.
+
+`Dislocation` raises it when
+
+- the structure is not cubic;
+- the orientation is not orthogonal and right-handed;
+- the Burgers vector is zero or does not lie in the glide plane.
+
+`dislocation_cylinder` and `dislocation_quadrupole` raise it when
+
+- the name is unknown, the lattice constant is not positive, or the elastic constants are
+  not valid;
+- `radius` is not positive, `fixed` or `dissociation` is negative, or `length` is not a
+  positive integer;
+- `repeat` is not three positive integers, or is below 2 along x or y;
+- the dislocation of a quadrupole is a partial;
+- `dissociation` is given for a dislocation that cannot split. This is the case for a
+  partial, for a structure other than fcc and diamond, for a glide plane other than {111},
+  and for a Burgers vector that is not the sum of two Shockley partials.
 
 ## Definition
 
-The Burgers vector $\mathbf b$ of a dislocation along +`line` is the one
-the [dislocation analysis](../../analysis/dislocations.md) finds, as OVITO's:
-the opposite of that of Hirth and Lothe (FS/RH), whose displacements are
-those of $-\mathbf b$ here. With $x_1$ along the edge part $b_e$ of the
-Burgers vector, $x_2$ along `normal` and $x_3$ along `line`, measured from
-`center`, the screw part $b_s$ displaces the atoms along the line and the
-edge part across it, as in isotropic elasticity:
+**Sign of the Burgers vector.** The Burgers vector $\mathbf b$ of a dislocation along
++`line` is the one that the [dislocation analysis](../../analysis/dislocations.md) finds,
+which is also that of OVITO. It is the opposite of the Burgers vector of Hirth and Lothe
+(FS/RH). Their formulas are therefore used here with $-\mathbf b$.
+
+**Isotropic elasticity.** The coordinates are measured from `center`: $x_2$ along
+`normal`, $x_3$ along `line`, and $x_1$ along the third Cartesian axis. The screw part
+$b_s$ of the Burgers vector, its component along $x_3$, displaces the atoms along the
+line. The edge part $b_e$, its component along $x_1$, displaces them across it:
 
 $$
 u_3 = -\frac{b_s}{2\pi} \operatorname{atan2}(x_2, x_1),
@@ -257,66 +298,75 @@ u_1 = -\frac{b_e}{2\pi}\left[\arctan\frac{x_2}{x_1} + \frac{x_1 x_2}{2(1-\nu)(x_
 u_2 = \frac{b_e}{2\pi}\left[\frac{1-2\nu}{4(1-\nu)} \ln(x_1^2 + x_2^2) + \frac{x_1^2 - x_2^2}{4(1-\nu)(x_1^2+x_2^2)}\right],
 $$
 
-with $u_1$, $u_2$ and $u_3$ the displacements along $x_1$, $x_2$ and $x_3$, and $\nu$
-Poisson's ratio: counterclockwise around the line, the atoms
-along a circuit add up to $\mathbf b$ in the perfect crystal. The cut of the screw part is the half plane
-$x_1 < 0$; that of the edge part the half plane $x_1 > 0$, where the atoms
-below the plane first move by $|b_e|/2$ along $x_1$ and those above it move
-back by $|b_e|/2$ after the displacement, as atomsk does with `-dislocation
-... edge`.
+where $u_1$, $u_2$ and $u_3$ are the displacements along $x_1$, $x_2$ and $x_3$, and $\nu$
+is Poisson's ratio. Take a closed circuit from atom to atom, counterclockwise around the
+line. The same steps in the perfect crystal add up to $\mathbf b$.
 
-In anisotropic elasticity, with $C_{ijkl}$ the elastic constants in the
-axes $x_1$, $x_2$, $x_3$ of the dislocation, the displacements are those of
-Stroh,
+The cut of the screw part is the half plane $x_1 < 0$. The cut of the edge part is the
+half plane $x_1 > 0$. There, for $b_e > 0$, the atoms above the plane move by $|b_e|/2$
+along $+x_1$ before the displacement, and those below it move back by $|b_e|/2$ after it.
+For $b_e < 0$, above and below change places. atomsk does the same with
+`-dislocation ... edge`.
+
+The formulas and the cuts of this section hold when $x_1$, $x_2$ and $x_3$ are in a
+right-handed order, as with the default axes. In a left-handed order, for example with the
+line along z and the normal along x, they are used with the opposite sign of $\mathbf b$.
+The Burgers vector along +`line` is then still $\mathbf b$.
+
+**Anisotropic elasticity.** With the elastic constants $C_{ijkl}$ in the axes $x_1$,
+$x_2$, $x_3$ of the dislocation, the displacements are those of Stroh:
 
 $$
 \mathbf u = -\frac{1}{\pi} \operatorname{Im} \sum_{\alpha=1}^{3}
 \mathbf a_\alpha \ln(x_1 + p_\alpha x_2)\, \mathbf l_\alpha \cdot \mathbf b ,
 $$
 
-where $\mathbf u$ is the displacement, $\operatorname{Im}$ the imaginary part,
-$\alpha = 1, 2, 3$ numbers the roots $p_\alpha$ of positive imaginary part of
+where $\mathbf u$ is the displacement and $\operatorname{Im}$ the imaginary part.
+$\alpha = 1, 2, 3$ numbers the roots $p_\alpha$ with positive imaginary part of
 $\det[Q + p(R + R^\mathsf T) + p^2 T] = 0$, with the $3 \times 3$ matrices
-$Q_{ik} = C_{i1k1}$, $R_{ik} = C_{i1k2}$ and $T_{ik} = C_{i2k2}$, and
+$Q_{ik} = C_{i1k1}$, $R_{ik} = C_{i1k2}$ and $T_{ik} = C_{i2k2}$.
 $(\mathbf a_\alpha, \mathbf l_\alpha)$ are the eigenvectors of the sextic problem of
-Stroh, the displacement and the traction parts of each root, scaled to
-$2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1$. The cut is the half
-plane $x_1 < 0$ for every part; crossing it from below to above, the
-displacement drops by $\mathbf b$. With the line along z and the cut
-normal to y, these are the displacements of atomsk with an elastic tensor
-for $-\mathbf b$.
-When the roots come closer than $10^{-4}$, the crystal is isotropic about
-the line as far as it matters, and the isotropic displacements above take
-their place, with Poisson's ratio of the Voigt average.
+Stroh, the parts of the displacement and of the traction for each root. They are scaled to
+$2\, \mathbf a_\alpha \cdot \mathbf l_\alpha = 1$.
 
-In the models a dislocation splits into Shockley partials $\mathbf b =
-\mathbf b_1 + \mathbf b_2$ on its {111} glide plane, $\mathbf b_2$ on
-the +x side; their cuts make the crystal above the plane between them move
-by $-\mathbf b_2$, which must be an intrinsic stacking fault: the
-projection on the plane of a nearest neighbor above it. Each line sits
-between two planes of atoms and between rows of atoms along x, the
-displacements taken at the positions of the perfect crystal.
+Here the cut is the half plane $x_1 < 0$ for both parts. Across it, from below to above,
+the displacement drops by $\mathbf b$. With the line along z and the cut normal to y,
+these are the displacements that atomsk gives with an elastic tensor for $-\mathbf b$.
 
-In the quadrupole the cut runs from the first dislocation along its glide
-plane to halfway, across the planes between them, and along the glide
-plane of the second to it. Across the planes, an edge part $b_x$ would
-open a gap or crowd the atoms; the second dislocation is taken above or
-below the first so that it crowds them, and the slab of atoms of width
-$|b_x|$ beside the cut is taken away. The displacements of the dipole and
-its images within 10 periods of the box both ways are summed; the sum is
-periodic only up to a linear term, which is set so that the displacements
-change by $\Delta_k$ from one periodic image to the next, the box vectors
-$\mathbf c_k$ ($k = 1, 2$) becoming $\mathbf c_k + \Delta_k$:
+If two roots are closer than $10^{-4}$, the crystal is practically isotropic about the
+line. The isotropic displacements above are then used, with Poisson's ratio of the Voigt
+average.
+
+**Partials.** In the two models, a dislocation splits on its {111} glide plane into
+Shockley partials $\mathbf b = \mathbf b_1 + \mathbf b_2$, with $\mathbf b_2$ on the +x
+side. Between the partials, the crystal above the plane moves by $-\mathbf b_2$. This must
+make an intrinsic stacking fault, so $-\mathbf b_2$ is the projection on the plane of the
+vector to a nearest neighbor above it. Each line lies between two planes of atoms and
+between rows of atoms along x. The displacements are computed at the positions of the
+perfect crystal.
+
+**Quadrupole.** The cut runs from the first dislocation along its glide plane to halfway,
+then across the planes in between, and then along the glide plane of the second
+dislocation to that dislocation. Where the cut crosses the planes, an edge part $b_x$
+would open a gap or push atoms together. The second dislocation is placed above or below
+the first in such a way that atoms are pushed together, and the slab of atoms of width
+$|b_x|$ beside the cut is removed.
+
+The displacements of the two dislocations and of their images within 10 periods of the box
+in both directions are summed. This sum is periodic only up to a linear term. The term is
+set so that the displacements change by $\Delta_k$ from one periodic image to the next,
+and the box vectors $\mathbf c_k$ ($k = 1, 2$) become $\mathbf c_k + \Delta_k$:
 
 $$
 \Delta_k = -\frac{1}{L_x L_y} \sum_{\text{cuts}} \mathbf b_s
 \,(\hat{\mathbf z} \times \mathbf d_s) \cdot \mathbf c_k ,
 $$
 
-with $L_x$ and $L_y$ the lengths of the box along x and y, $\hat{\mathbf z}$ the unit
-vector along the lines, $\mathbf d_s$ each piece of the cut and $\mathbf b_s$ minus the
-Burgers vector of the lines before it: the plastic strain of the dipole,
-which leaves no mean stress in the crystal.
+where $L_x$ and $L_y$ are the lengths of the box along x and y, $\hat{\mathbf z}$ is the
+unit vector along the lines, $\mathbf d_s$ is each piece of the cut, and $\mathbf b_s$ is
+minus the sum of the Burgers vectors of the lines before that piece. $\Delta_k$ is the
+plastic strain of the two dislocations, which leaves no mean stress in linear elasticity.
+The cores of edge dislocations leave a stress that falls with the area of the box.
 
 !!! quote "Please cite"
     [Hirth and Lothe (1982)](../../reference/references.md#hirth1982); with
@@ -325,14 +375,15 @@ which leaves no mean stress in the crystal.
 
 ## See also
 
-- [Dislocation cores](../../analysis/dislocation-cores.md): differential displacements, the
-  Nye tensor and the disregistry of these models.
-- atomsk [`-dislocation`](https://atomsk.univ-lille.fr/doc/en/option_disloc.html),
-  whose isotropic screw and edge dislocations, and dislocations with an
-  elastic tensor along z cut normal to y, `insert_dislocation` gives to
-  rounding for the opposite Burgers vector: atomsk follows Hirth and Lothe.
-- [matscipy](https://github.com/libAtoms/matscipy), whose dislocation module
-  builds the same models.
-- [Surfaces and slip systems](slip-systems.md) for the slip systems of
-  these dislocations, and [Defect energies](../../properties/defect-energies.md)
-  for their stacking faults.
+- [Dislocation cores](../../analysis/dislocation-cores.md) computes the differential
+  displacements, the Nye tensor and the disregistry of these models.
+- [Surfaces and slip systems](slip-systems.md) lists the slip systems of these
+  dislocations.
+- [Defect energies](../../properties/defect-energies.md) computes their stacking fault
+  energies.
+- atomsk [`-dislocation`](https://atomsk.univ-lille.fr/doc/en/option_disloc.html) gives
+  the same positions, to rounding, for the opposite Burgers vector, because atomsk follows
+  Hirth and Lothe. This holds for isotropic screw and edge dislocations, and with an
+  elastic tensor for a line along z and a cut normal to y.
+- [matscipy](https://github.com/libAtoms/matscipy) has a dislocation module that builds
+  the same models.

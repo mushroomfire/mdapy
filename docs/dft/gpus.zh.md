@@ -1,16 +1,16 @@
-# GPU、内存与精度 { #gpus-memory-and-precision }
+# GPU、显存与精度
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
-本页说明多块 GPU 如何分担一个或多个构型，以及一个晶胞占用多少 GPU 显存；[DFT](dft.md) 的参数 `precision` 和 `kernels` 选择运算精度和使用哪一套计算核。
+大多数计算用一块 GPU 就够了。本页说明怎样使用多块 GPU、一个晶胞需要多少显存，以及显存不够时怎么办。本页还介绍 [DFT 计算器](dft.md)的两个参数：`precision` 选择计算精度，`kernels` 选择在 GPU 上使用谁的代码。
 
-## 多 GPU { #many-gpus }
+## 使用多块 GPU { #many-gpus }
 
-GPU 以两种方式为 DFT 服务。多个构型（如训练集的标注）并行运行，每个构型用一块 GPU，或几个构型共用一块。一个对单块 GPU 太大或太慢的构型，通过 `comm` 在多块 GPU 上运行：[一个构型跑在多块 GPU 上](#one-configuration-on-several-gpus)。
+使用多块 GPU 有两种方式。如果有许多构型，例如训练集的标签，就让它们同时计算，每块 GPU 算一个或几个。如果只有一个构型，但一块 GPU 装不下或算得太慢，就用 `comm` 让几块 GPU 共同计算它，见[用多块 GPU 计算一个构型](#one-configuration-on-several-gpus)。
 
-### 多个构型 { #many-configurations }
+### 许多构型 { #many-configurations }
 
-多个构型以各自独立进程的方式分享一台机器上的 GPU，每进程一块，由 `mpirun` 启动：
+用 `mpirun` 为每块 GPU 启动一个进程，每个进程计算自己分到的构型：
 
 <!-- skip-test -->
 ```python
@@ -26,7 +26,7 @@ labelled = [dft.compute(s, ("energy", "forces", "virial")).attach(s) for s in mi
 write(f"train-{rank}.xyz", labelled)
 ```
 
-小晶胞会让 GPU 大部分空闲。它的 k 点会自行在 CPU 线程上并行求解，多个构型则可由一个进程的多个线程共享一块 GPU，每个线程各有自己的计算器：
+小晶胞只用到 GPU 能力的一小部分。MDAPY 已经用 CPU 的多个线程同时求解它的各个 k 点。要进一步用满 GPU，可以在一个进程中用几个线程同时计算几个构型。每个线程需要自己的计算器：
 
 <!-- skip-test -->
 ```python
@@ -48,13 +48,13 @@ with ThreadPoolExecutor(4) as pool:
 write("train.xyz", [s for part in parts for s in part])
 ```
 
-对磁性晶胞，请给计算器 [`rescue=True`](scf.md#rescuing-a-field)，使不收敛的自洽场在报错前换用其他设置再试。
+计算磁性晶胞时，请在计算器中设置 [`rescue=True`](scf.md#rescuing-a-field)。这样，晶胞不收敛时会先换其他设置再试，都不行才抛出错误。
 
-对几十个原子的晶胞，四到八个线程即可占满一块 GPU；几百个原子的晶胞单独就能占满。并行运行的构型占用它们各自[显存](#memory-of-the-gpu)之和。
+晶胞有几十个原子时，四到八个线程就能用满一块 GPU。几百个原子的晶胞单独就能用满。同时计算的构型所需的[显存](#memory-of-the-gpu)要相加。
 
-### 一个构型跑在多块 GPU 上 { #one-configuration-on-several-gpus }
+### 用多块 GPU 计算一个构型 { #one-configuration-on-several-gpus }
 
-k 点很多或带两个自旋的一个构型可以跑在多块 GPU 上：给了 `comm` 后，各进程分担自旋与 k 点的组合对，每块 GPU 保存自己那些组合的能带，每个进程都得到完整结果。当构型的这类组合对数至少与 GPU 数相同时才划算。
+设置 `comm` 后，几个进程共同计算一个构型。它们分担各个 k 点，有自旋时还分担两种自旋：每块 GPU 求解分给自己的那些自旋与 k 点组合的能带，每个进程都得到完整的结果。如果这样的组合数不少于 GPU 数，这种方式就很划算。
 
 <!-- skip-test -->
 ```python
@@ -69,9 +69,16 @@ if MPI.COMM_WORLD.Get_rank() == 0:
     print(result.energy)
 ```
 
-当进程数多于组合对数时（如只取 Γ 点的大晶胞），每个池中的进程组成一个能带组：它们分担能带的平面波，各自持有每条能带和原子投影子的一部分，逐步协同求解。能带组把晶胞的显存分散到各 GPU 上，使单块 GPU 放不下的晶胞可以跑在多块上，对几百个原子的晶胞是划算的；几十个原子的晶胞在多块 GPU 上比在一块上慢。同一台机器上一个组的 GPU 直接互传数据；跨机器的组经由 CPU 传输，收益很小。池优先：8 个进程、2 个组合对时，是 2 个池、每池 4 个进程。非共线自旋和自旋轨道耦合的能带（旋量）同样组成能带组，各进程持有两个分量的自己那部分行。带 `comm` 的 `DFT` 的[电子结构](electronic-structure.md#results)也在进程间分担波矢：能带结构、态密度和介电响应。
+**进程数多于组合数时。** 只用 Γ 点的大晶胞只有一个组合，有自旋时有两个。这时，处理同一个组合的进程组成一个能带组，分担各条能带的平面波：每个进程存储每条能带和投影子的一部分，各进程一步一步地共同求解能带。这样，晶胞所需的显存就分散到组内的各块 GPU 上，一块 GPU 装不下的晶胞也能用几块 GPU 计算。对几百个原子的晶胞，这样做能节省时间；对几十个原子的晶胞，用几块 GPU 反而比用一块慢。
 
-当某个进程失败而其他进程在等它时（如某进程的 GPU 剩余显存太少），它在 30 s 后打印错误并终止整个作业。
+- MDAPY 先把进程分给各个组合，再组成能带组。例如 8 个进程、2 个组合时，分成 2 组，每组 4 个进程。
+- 同一台机器上，组内的 GPU 直接互传数据。跨机器的能带组必须经过 CPU 传输，几乎没有加速。
+- 非共线自旋和自旋轨道耦合的能带也以同样的方式组成能带组。
+- 如果 `DFT` 设置了 `comm`，由它得到的[电子结构](electronic-structure.md#results)也会让各进程分担波矢，见[下文](#the-electronic-structure-on-several-gpus)。
+
+如果一个进程出错而其他进程还在等它，例如它的 GPU 显存不够，它会在 30 s 后打印错误并结束整个作业。
+
+下面的例子用两块 GPU 计算一个大晶胞：
 
 <!-- skip-test -->
 ```python
@@ -86,40 +93,46 @@ dft = DFT(300.0, kpoints=(1, 1, 1), comm=MPI.COMM_WORLD)
 result = dft.compute(si, ("energy", "forces"))
 ```
 
-安装 NVIDIA 的集合通信库 NCCL（与 mpi4py 一样是独立的包）后，
+在 NVIDIA GPU 上，能带组可以通过 NCCL 交换数据，这是 NVIDIA 专门用于 GPU 间通信的库。它与 mpi4py 一样，是需要另外安装的包：
 
 ```bash
 pip install nvidia-nccl-cu12
 ```
 
-能带组的 GPU 通过它传输数据，能带傅里叶变换前后的转置与变换重叠进行。组建立时会查找它；没有它，或组内进程共用一块 GPU 时，MDAPY 自己传输数据，结果相同。Γ 点 512 个硅原子，四块经 CPU 相连的 V100：单 GPU 109.6 s，四块无 NCCL 43.8 s，有 NCCL 38.2 s（为单 GPU 的 2.9 倍速）。
+MDAPY 在组成能带组时会自动查找 NCCL。使用 NCCL 时，能带在傅里叶变换前后的转置可以与变换同时进行，从而节省时间。如果没有安装 NCCL，或者组内有进程共用一块 GPU，MDAPY 就自己交换数据，结果相同。以只用 Γ 点的 512 个硅原子为例，在通过 CPU 相连的 V100 GPU 上，一块 GPU 用时 109.6 s；四块 GPU 不用 NCCL 时为 43.8 s，使用 NCCL 时为 38.2 s，速度是一块 GPU 的 2.9 倍。
 
-## 精度与计算核 { #precision-and-kernels }
+## 精度与计算内核 { #precision-and-kernels }
 
-`precision` 选择自洽场的运算精度：
+`precision` 选择自洽计算的精度：
 
-| `precision` | 运行内容 |
+| `precision` | 怎样计算 |
 |---|---|
 | `"double"`（默认） | 每一步都用双精度 |
-| `"mixed"` | 前几步用单精度，最后用双精度，适合双精度能力弱的 GPU（多数游戏和工作站显卡）；标注即双精度结果，`last["single_steps"]` 统计单精度步数 |
-| `"auto"` | 双精度能力弱的 GPU 用混合精度，V100、A100、H100 和 GH200 用双精度 |
+| `"mixed"` | 前面的步用单精度，最后的步用双精度。适合双精度性能较弱的 GPU，大多数游戏卡和工作站显卡都是如此。结果具有双精度的准确度，`last["single_steps"]` 是单精度的步数 |
+| `"auto"` | 在双精度性能较弱的 GPU 上相当于 `"mixed"`，在 V100、A100、H100 和 GH200 上相当于 `"double"` |
 
-混合精度在峰值时多占 5 到 10 % 的 GPU 显存：刚好只能以双精度放下的晶胞请用 `"double"`。
+混合精度的显存峰值要高 5% 到 10%。如果晶胞用双精度刚刚装得下，就保持 `"double"`。
 
-`kernels` 选择在 GPU 上运行谁的计算核：
+`kernels` 选择由谁的代码在 GPU 上做数值计算：
 
-| `kernels` | 运行内容 |
+| `kernels` | 怎样计算 |
 |---|---|
-| `"mdapy"`（默认） | MDAPY 自己的：快速傅里叶变换、稠密线性代数（矩阵乘积和三角求解）、Hermitian 本征求解器和 Cholesky 分解，DFT 原本要从厂商库取用的只有这些，因此它不加载厂商库。只有给定网格的尺寸不是 2、3、5、7 之积时，才交给厂商的 FFT。同一 GPU 上的同一计算每次运行给出逐位相同的数值 |
-| `"vendor"` | 全部用厂商的 GPU 库：NVIDIA GPU 上为 cuFFT、cuBLAS 和 cuSOLVER，属于额外依赖 `cuda12-vendor`；AMD GPU 上为 hipFFT、hipBLAS 和 hipSOLVER。当 k 点并行求解时，它们不保证每次运行逐位相同 |
+| `"mdapy"`（默认） | DFT 程序通常调用厂商库来做的计算，全部由 MDAPY 自己的代码完成：快速傅里叶变换、矩阵乘法和三角方程求解、厄米本征求解和 Cholesky 分解。厂商的库根本不会加载，除非网格的某个尺寸不是 2、3、5、7 的乘积，这时改用厂商的 FFT。在同一块 GPU 上重复同一个计算，每次结果都逐位相同 |
+| `"vendor"` | 使用厂商的库：NVIDIA GPU 上是 cuFFT、cuBLAS 和 cuSOLVER，由附加依赖 `cuda12-vendor` 安装；AMD GPU 上是 hipFFT、hipBLAS 和 hipSOLVER。同时求解几个 k 点时，这些库不保证每次运行的结果逐位相同 |
 
-两者结果在舍入范围内一致，`last["provenance"]` 记录用的是哪一个。它们的速度见[性能](../performance/dft.md)。
+两者的结果在舍入误差内一致，`last["provenance"]` 记录实际用了哪一种。速度比较见[性能](../performance/dft.md)。
 
-## GPU 显存 { #memory-of-the-gpu }
+## GPU 的显存 { #memory-of-the-gpu }
 
-一个构型在 GPU 上保存每个 k 点和自旋的能带：n 个平面波乘以能带数个复数，每个 16 字节，对体积 Ω bohr³、`encut` 为 E hartree 的晶胞，n 约为 $\Omega\,(2E)^{3/2}/6\pi^2$（只取 Γ 点时为其一半，因为能带是实的）；k 点很多时它们占了大部分显存。此外还有原子的投影子、本征求解器的基（两倍能带数）、傅里叶变换的工作盒子（最多 256 MiB）以及网格上的密度和势。CUDA 上下文再占 0.3 到 0.6 GiB，厂商库（`kernels="vendor"`）在 H100 或 GH200 上每个求解 k 点的主机线程约占 0.4 GiB（V100 上 0.05 GiB）：k 点很多的小晶胞跑八个线程。以下在 GH200 上用厂商库、双精度实测，晶胞按训练集那样做了扰动，因此只有时间反演能约化 k 点：
+k 点很多时，大部分显存用来存放能带。对每个 k 点和自旋，MDAPY 存储的复数个数等于平面波数 n 乘以能带数，每个复数占 16 字节。体积为 Ω bohr³、截断能 `encut` 为 E hartree 的晶胞约有 $\Omega\,(2E)^{3/2}/6\pi^2$ 个平面波；如果 Γ 是唯一的 k 点，能带是实数，平面波数减半。其他需要显存的还有：
 
-| 晶胞 | 截断能、kspacing | k 点 × 自旋 | 能带数 | 使用中 (GiB) | GPU 上 (GiB) |
+- 原子的投影子、本征求解器的基（是正在求解的能带的两倍大）、傅里叶变换的网格（最多 256 MiB），以及网格上的密度和势；
+- CUDA 上下文，0.3 到 0.6 GiB；
+- 设置 `kernels="vendor"` 时，厂商的库。求解 k 点的每个 CPU 线程，在 H100 或 GH200 上约需 0.4 GiB，在 V100 上约需 0.05 GiB。k 点很多的小晶胞使用八个这样的线程。
+
+下表是在 GH200 上的实测值，使用厂商的库和双精度。原子像训练集中那样偏离了平衡位置，所以只有时间反演能减少 k 点：
+
+| 晶胞 | 截断能、kspacing | k 点 × 自旋 | 能带数 | 使用中 (GiB) | GPU 总占用 (GiB) |
 |---|---|---|---:|---:|---:|
 | Al4，fcc | 600 eV，0.15 1/Å | 666 × 1 | 10 | 0.4 | 4.4 |
 | Al32 | 600 eV，0.15 1/Å | 112 × 1 | 58 | 2.4 | 3.5 |
@@ -128,11 +141,15 @@ pip install nvidia-nccl-cu12
 | Fe16，bcc，3 μB | 900 eV，0.2 1/Å | 112 × 2 | 154 | 6.4 | 7.8 |
 | Fe54，bcc，3 μB | 900 eV，0.2 1/Å | 36 × 2 | 519 | 25.0 | 26.8 |
 
-“使用中”是 DFT 数组的峰值，“GPU 上”是设备上的峰值，含上下文和库。混合精度多占 5 到 10 %。并行运行的构型占用各自之和：八个 Al32 同时运行占 19.2 GiB，可放入 32 GB 的 V100，十六个则放不下。一次运行把用到的内存保存在内存池中，结束时把超出其各步用量的部分归还给设备：进程持有的是最近几次运行的内存，而不是它曾经用过的最大值。HIP 的内存池归还释放内存更早，只要它持有的空闲多于使用中的部分。`last["gpu_memory"]` 给出各步结束时的最大值，单位 MiB：DFT 数组的 `in_use` 和其内存池的 `reserved`（整个进程，含各线程的构型），以及 `device`，即 GPU 上使用中的量，也含 CUDA 上下文、库和其他进程。见[实测数据](../performance/dft.md#memory)。
+“使用中”是 DFT 的数组所占显存的峰值，“GPU 总占用”是整块 GPU 的峰值，包括上下文和库。混合精度还要多 5% 到 10%。同时计算几个构型时，所需显存要相加：同时计算八个 Al32 晶胞需要 19.2 GiB，32 GB 的 V100 装得下，十六个就装不下了。
 
-### 能带放在主机上 { #bands-on-the-host }
+计算所用的显存由一个显存池管理。计算结束时，池中超出各步所需的部分会还给 GPU，所以进程占用的是最近几次计算所需的显存，而不是历史上的最大值。在 AMD GPU 上归还得更早：只要空闲的显存多于正在使用的，就会归还。
 
-k 点很多的小晶胞，显存大部分被能带占用，旋量尤甚：其能带长一倍、数目多一倍。给 `bands_on_host=True` 时，每个 k 点和自旋的能带保存在主机内存中（为传输锁页），在求解、累加密度或计算力和应力时复制到 GPU，算完再传回：GPU 一次只保存一个 k 点的能带（每个求解 k 点的主机线程各一个），主机保存全部。
+`last["gpu_memory"]` 是各步结束时测得的最大值，单位 MiB。`in_use` 是 DFT 的数组所占的显存，`reserved` 是显存池的大小，两者都针对整个进程，包括所有线程正在计算的构型。`device` 是 GPU 上占用的全部显存，包括上下文、库和其他进程。更多数据见[实测结果](../performance/dft.md#memory)。
+
+### 把能带放在主机内存中 { #bands-on-the-host }
+
+k 点很多的小晶胞，几乎全部显存都用来存放能带。能带是旋量时更是如此，因为长度和数量都加倍。如果显存放不下，就设置 `bands_on_host=True`。这时所有 k 点和自旋的能带都放在主机内存中，使用可以快速复制的锁页内存。求解某个 k 点，或者用它计算密度、力和应力时，MDAPY 才把这个 k 点的能带复制到 GPU，求解之后再复制回来。这样，每个求解 k 点的 CPU 线程在 GPU 上只存放一个 k 点的能带。
 
 <!-- skip-test -->
 ```python
@@ -142,11 +159,20 @@ dft = DFT(816, kpoints=(10, 10, 10), magmoms=[[0.0, 0.0, 2.5]], spin_orbit=True,
           symmetry=False, functional="lda_pw", pseudopotentials="pd-fr", bands_on_host=True)  # fmt: skip
 ```
 
-结果与能带放在 GPU 上逐位相同。带自旋轨道耦合的铁，30 Ha、10 x 10 x 10 的 k 点网格且无对称性，能带占 459 MiB：在以 PCIe 3 与主机相连的 V100 上，能带在 GPU 上时 GPU 最多占 490 MiB，能带在主机上时为 32 MiB，各步耗时多 2 %（6 x 6 x 6 个 k 点时多 1 %）。一次运行留在主机上的能带供下一次从它们起步的运行使用（`restart`）。杂化泛函（`"hse"`）和能带组（进程多于 k 点与自旋的组合）需要每条能带都在 GPU 上，不接受该选项；响应计算（`dielectric`、微扰理论声子）求解自身的自洽场时，能带放在 GPU 上。
+结果逐位相同。我们用考虑自旋轨道耦合的铁测试了额外的开销：截断能 30 Ha，10 x 10 x 10 的 k 点网格，不用对称性，能带占 459 MiB。使用中的显存从 490 MiB 降到 32 MiB。在用 PCIe 3 与主机相连的 V100 上，每步耗时增加 2%；6 x 6 x 6 的 k 点网格增加 1%。
 
-## 多 GPU 上的电子结构 { #the-electronic-structure-on-several-gpus }
+设置 `restart` 时，能带留在主机内存中，供下一次计算使用。杂化泛函（`"hse"`）和能带组（进程数多于自旋与 k 点的组合数）要求所有能带都在 GPU 上，所以不能与 `bands_on_host` 同时使用。响应计算（`dielectric` 和微扰理论的声子）会自己做一次自洽计算，并把这次的能带留在 GPU 上。
 
-对由 `mpirun` 启动的多进程通信器上的 `DFT`，自洽场像 [DFT](#many-gpus) 那样在所有进程上运行，其后的计算也一样：其他波矢上的能带（`energies`、`band_structure`、`dos`、`projected_dos`、`populations`、`unfold`、`thermal`）在进程间分担，每进程一块 GPU、各解一组波矢；`dielectric` 像自洽场的池那样分担其网格的波矢（和自旋）；`phonons` 和 `electron_phonon` 分担对称性无法相互联系的声子波矢，每个进程在其 GPU 上求出轮到自己的动力学矩阵，因此进程多于这些波矢时没有收益；每个进程都得到完整结果。密度的各种场（`density`、`magnetization`、`kinetic_energy_density`、`elf`、`electrostatic_potential`、`bader`、`work_function`）在每个进程上都计算。
+## 用多块 GPU 计算电子结构 { #the-electronic-structure-on-several-gpus }
+
+如果 `DFT` 带有多个进程的通信器（用 `mpirun` 启动），[电子结构](electronic-structure.md)计算也会用到所有进程。自洽计算的分工见[使用多块 GPU](#many-gpus)。各个方法的分工如下，每个进程都得到完整的结果：
+
+| 方法 | 各进程分担什么 |
+|---|---|
+| `energies`、`band_structure`、`dos`、`projected_dos`、`populations`、`cohp`、`unfold`、`thermal`、`mesh_error` | 波矢：每个进程在自己的 GPU 上求解一部分 |
+| `dielectric` | 网格的波矢和自旋，与自洽计算相同 |
+| `phonons`、`electron_phonon` | 对称性约化后剩下的声子波矢：每个进程计算自己那部分的动力学矩阵。进程数超过这些波矢数时，不会更快 |
+| `density`、`magnetization`、`kinetic_energy_density`、`elf`、`electrostatic_potential`、`bader`、`work_function` | 不分担：每个进程都完整计算 |
 
 <!-- skip-test -->
 ```python
@@ -167,4 +193,4 @@ response = structure.dielectric(10)
 bands = structure.band_structure("auto")  # 每个进程上都相同
 ```
 
-<!-- translated from 20a9e7041191 -->
+<!-- translated from 0104b7a8e727 -->

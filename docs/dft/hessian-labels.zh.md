@@ -1,8 +1,10 @@
 # Hessian 标签 { #hessian-labels }
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#hessian-labels)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#hessian-labels)</p>
 
-训练集的一个构型给出一个能量和每个原子的三个力分量。`DFT(hessian=True)` 再加上能量对原子位置的二阶导数，即所有力的斜率，N 个原子共 9N² 个数，由同一自洽场经[微扰理论](dfpt.md)的响应得到。在共线自旋的磁体中，它还给出原子移动时每个原子磁矩如何变化。用它们训练的势函数能学到声子和弹性常数所来自的曲率。
+训练集的一个构型通常包含一个能量，以及每个原子的三个力分量。`DFT(hessian=True)` 再加上 Hessian，即能量对原子位置的二阶导数。N 个原子有 9N² 个数，它们说明任何一个原子移动时，每个力怎样变化。用它们训练，势函数就能学到能量的曲率，而声子和弹性常数正是由曲率决定的。对共线自旋的磁体，标签还说明原子移动时每个原子的磁矩怎样变化。
+
+这些导数用[微扰理论](dfpt.md)计算，只需要一次自洽计算。下面的例子取一个有应变、原子有位移的铁晶胞，为它计算标签，写入文件，再读回来：
 
 <!-- skip-test -->
 ```python
@@ -26,57 +28,66 @@ response = read.info["moment_response"]  # Bohr 磁子每 Å，每个原子一�
 read.info["dft"]["hessian"]  # 标签是怎样算出来的
 ```
 
-构型无需处于平衡：导数是在它现有位置处的值。每个原子都沿 x、y、z 位移，因此开销随 3N 次响应计算增长，每次都遍历自洽场的能带和波矢；这类标签适用于十个原子左右的晶胞。在一块 Tesla V100 上，例子（两个原子、9 × 9 × 9 个波矢）耗时十分钟；435 eV、2 × 2 × 2 的硅，8 个原子耗时 14 s，16 个原子 131 s，而单独的自洽场只需 1 到 2 s。主机也需要内存：16 个原子为 2.7 GB，32 个原子为 5.8 GB。
+原子不必处于平衡位置，导数就在构型现有的位置处计算。
 
-当 `electron_temperature` 从 k<sub>B</sub>T = 3 eV 起时，能量包含[能带之上的电子](hot-electrons.md#electrons-above-the-bands)的自由气体，而力和 `hessian` 不包含。很热构型的标签只能与其能带一样精确：对照移动后构型的力，40 000 K 下两个铝原子的标签，取默认 `bands` 时偏差 0.004 %，取 60 时小于 0.001 %。
+**计算量。** 计算器让每个原子沿 x、y、z 各位移一次，所以要求解 3N 个响应，每个响应都涉及所有能带和 k 点。因此这种标签适合十个原子左右的晶胞。以下是在一块 Tesla V100 上的耗时：
+
+- 上面的例子有两个原子，9 × 9 × 9 的 k 点，耗时十分钟。
+- 硅的 `encut` 为 435 eV，k 点为 2 × 2 × 2，8 个原子耗时 14 s，16 个原子耗时 131 s。单独的自洽计算只需要 1 到 2 s。
+
+计算还要占用主机内存，16 个原子为 2.7 GB，32 个原子为 5.8 GB。
+
+**热电子。** 当 `electron_temperature` 达到 k<sub>B</sub>T = 3 eV 或更高时，能量包含[能带以上的电子](hot-electrons.md#electrons-above-the-bands)的自由电子气，但力和 `hessian` 不包含。因此，对很热的构型，标签有多精确，取决于能带有多精确。我们取 40 000 K 的两个铝原子，把标签与原子移动后的力作了比较：使用默认的 `bands` 时偏差为 0.004 %，使用 60 条能带时小于 0.001 %。
 
 ## 参数 { #parameters }
 
 | 名称 | `hessian=True` 时的含义 |
 |---|---|
-| `tolerance` | 不用于密度：自洽场继续迭代，直到密度变化小于 1e-12 eV，因为密度误差以一阶进入二阶导数 |
-| `moment_radius` | 有 `magmoms` 时必须给出：磁矩球的外半径，单位 Å。球的边缘是平滑的，从半径的 1/1.2 处起，与 [`constrain_moments`](constraints.md) 相同。球之间不能相交。整个训练集应使用同一个半径 |
+| `tolerance` | 不决定密度收敛到什么程度。自洽迭代一直进行到密度的变化小于 1e-12 eV，因为密度的误差会以一阶影响二阶导数 |
+| `moment_radius` | 设置了 `magmoms` 时必须给出：测量磁矩的球的外半径，单位 Å。球的边缘是平滑的，从半径的 1/1.2 处开始，与 [`constrain_moments`](constraints.md) 相同。球之间不能接触。整个训练集要用同一个半径 |
 
 其他参数与[计算器](dft.md#parameters)的相同。
 
 ## 结果 { #results }
 
-`last` 和结果的 `info` 保存这些标签，扩展 XYZ 和 MDAPY 文件把它们保留到最后一位：
+标签保存在 `last` 和结果的 `info` 中。扩展 XYZ 文件和 MDAPY 文件保留它们的每一位数字：
 
-| `info` 条目 | 类型 | 单位 | 含义 |
+| `info` 中的条目 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `hessian` | (9N²,) float64 | eV/Å² | 矩阵 ∂²E/∂u<sub>Ia</sub>∂u<sub>Jb</sub> 逐行排列，行和列的顺序为 1x, 1y, 1z, 2x, …；对称。在 `last` 中为 (3N, 3N) |
-| `hessian_projected` | bool | | `True`：已扣除所有原子整体平移的部分（[见下文](#shifts-of-all-atoms)） |
-| `moment_response` | (N, 3N) float64 | Bohr 磁子/Å | 有 `magmoms` 时：∂M<sub>I</sub>/∂u<sub>Jb</sub>，即原子 I 磁矩的变化 |
-| `dft` → `hessian` | dict | | 标签的计算方式 |
+| `hessian` | (9N²,) float64 | eV/Å² | 矩阵 ∂²E/∂u<sub>Ia</sub>∂u<sub>Jb</sub>，逐行排列，行和列的顺序为 1x, 1y, 1z, 2x, …。矩阵是对称的。在 `last` 中，它的形状为 (3N, 3N) |
+| `hessian_projected` | bool | | `True`：已经去掉所有原子整体平移带来的部分（[见下文](#shifts-of-all-atoms)） |
+| `moment_response` | (N, 3N) float64 | Bohr 磁子/Å | 设置了 `magmoms` 时：∂M<sub>I</sub>/∂u<sub>Jb</sub>，即原子 J 沿 b 移动时原子 I 的磁矩的变化 |
+| `dft` → `hessian` | dict | | 标签是怎样得到的 |
 
-有自旋时，`magmoms` 列给出的是这些平滑球内的磁矩，`moment_response` 即其变化，`mforces` 为零：磁矩是自由的。字典 `info["dft"]["hessian"]` 包含
+有自旋时，`magmoms` 列是同样这些平滑球内的磁矩，`moment_response` 就是这些磁矩的变化。`mforces` 列为零，因为磁矩是自由的。字典 `info["dft"]["hessian"]` 包含：
 
 | 键 | 单位 | 含义 |
 |---|---|---|
 | `method` | | `"perturbation theory"` |
-| `unit`, `order` | | `"eV/Å²"` 和 `"1x 1y 1z 2x 2y 2z ..."`：`hessian` 的单位，以及其行和列的顺序 |
-| `moments` | | 有 `magmoms` 时：`"relaxed"`，磁矩跟随原子（[见下文](#relaxed-moments)） |
-| `moment_response_of` | | 有 `magmoms` 时：`"magmoms"`，即 `moment_response` 所描述变化的磁矩列；不是 `sphere_moment`，后者的球边缘是锐利的 |
-| `kpoints` | | 电子波矢网格 |
-| `irreducible_displacements` | | 实际求解了响应的位移数，`DFT(hessian=True)` 时为 3N |
-| `asr_residual` | eV/Å² | Φ(Ia, Jb) 对全部原子 J 求和所得值的绝对值，对原子 I 和方向 a、b 取最大；其中 Φ 是响应直接给出的矩阵：投影之前、对称化之前。Ia 是求解了响应的那个位移 |
-| `sym_error` | eV/Å² | Φ 与其转置之差的最大绝对值 |
-| `density_crossing` | eV/Å² | 响应中有多少来自某一自旋密度过零的点；超过 0.05 时计算器发出警告（[分子与表面](dfpt.md#molecules-and-surfaces)） |
-| `moment_mean_residual` | Bohr 磁子/Å | 有 `magmoms` 时：∂M<sub>I</sub>/∂u<sub>Jb</sub> 对 J 的平均值的绝对值，对 I 和 b 取最大；该平均值已被扣除 |
-| `largest_moment_response` | Bohr 磁子/Å | 有 `magmoms` 时：`moment_response` 元素的最大绝对值 |
-| `radius`, `inner_radius` | Å | 有 `magmoms` 时：球的外半径和内半径 |
+| `unit`, `order` | | `"eV/Å²"` 和 `"1x 1y 1z 2x 2y 2z ..."`：`hessian` 的单位，以及它的行和列的顺序 |
+| `moments` | | 设置了 `magmoms` 时：`"relaxed"`，因为磁矩跟随原子变化（[见下文](#relaxed-moments)） |
+| `moment_response_of` | | 设置了 `magmoms` 时：`"magmoms"`，即 `moment_response` 描述的是哪一列的变化。不是 `sphere_moment`，它的球边缘是锐利的 |
+| `kpoints` | | k 点网格 |
+| `irreducible_displacements` | | 求解了多少个位移的响应，`DFT(hessian=True)` 时为 3N |
+| `asr_residual` | eV/Å² | 所有原子一起平移时，力的变化有多大，它本应为零。取 Φ(Ia, Jb) 对所有原子 J 的和，这个值是和的绝对值在所有原子 I 和方向 a、b 中的最大值。这里 Φ 是由响应直接得到的矩阵，还没有投影和对称化，Ia 是求解了响应的位移 |
+| `sym_error` | eV/Å² | Φ 与它的转置之差的最大绝对值 |
+| `density_crossing` | eV/Å² | 响应中有多少来自某种自旋的密度过零的点。超过 0.05 时计算器发出警告（[分子和表面](dfpt.md#molecules-and-surfaces)） |
+| `moment_mean_residual` | Bohr 磁子/Å | 设置了 `magmoms` 时：∂M<sub>I</sub>/∂u<sub>Jb</sub> 对 J 取平均，这个值是平均值的绝对值在所有 I 和 b 中的最大值。这个平均值已经减去 |
+| `largest_moment_response` | Bohr 磁子/Å | 设置了 `magmoms` 时：`moment_response` 各元素绝对值的最大值 |
+| `radius`, `inner_radius` | Å | 设置了 `magmoms` 时：球的外半径和内半径 |
 
 ## 弛豫的磁矩 { #relaxed-moments }
 
-磁体的磁矩是自由的：原子移动时，它们随之变化到能量最低处。`moment_response` 就是这一变化 dM<sub>I</sub>/du<sub>Jb</sub>（Bohr 磁子/Å），`hessian` 给出磁矩弛豫时（而非磁矩固定时）的二阶导数。只以位置为变量的势函数可直接与之比较。以磁矩为变量的势函数必须先消去磁矩才能比较：对能量 E(u, M)，利用条件 ∂E/∂M = 0，有
+磁体的磁矩是自由的。原子移动时，磁矩也随之变化，取能量最低的值。`moment_response` 就是这种变化 dM<sub>I</sub>/du<sub>Jb</sub>，单位为 Bohr 磁子/Å。`hessian` 包含的是磁矩这样弛豫时的二阶导数，而不是磁矩固定时的二阶导数。
+
+只以位置为变量的势函数，可以直接与 `hessian` 比较。如果势函数还以磁矩为变量，就要先消去磁矩。设能量为 E(u, M)，由条件 ∂E/∂M = 0 得到
 
 $$
 \Phi = E_{uu} - E_{uM}\,E_{MM}^{-1}\,E_{Mu}, \qquad
 \frac{\mathrm dM}{\mathrm du} = -E_{MM}^{-1}\,E_{Mu}.
 $$
 
-不求逆矩阵也可由它在 $(u \pm h v,\ M \pm h M' v)$ 处的力得到同样结果，其中 $M' = \mathrm dM/\mathrm du$ 取自标签：两处力的中心差分为 $-\Phi v$。
+也可以不求逆矩阵：计算势函数在 $(u \pm h v,\ M \pm h M' v)$ 处的力，其中 $M' = \mathrm dM/\mathrm du$ 取自标签，它们的中心差分就是 $-\Phi v$。
 
 ## 周期复制的晶体 { #a-crystal-repeated }
 
@@ -94,24 +105,30 @@ io.write("iron-16.xyz", frame)
 
 结果是一个 `System`，即按 [`replicate`](../structures/build/transform.md) 的方式重复的晶胞，带有 DFT 结果的各列和 `info`：`energy`、`virial` 和 `magnetization` 是超胞的值，`hessian`、`hessian_projected` 和 `moment_response` 的含义、单位、顺序和投影都与 `DFT(hessian=True)` 的一致。
 
+两种方法用哪一种，取决于构型：
+
 | 构型 | 使用 |
 |---|---|
-| 晶体重复而成：完美的、有应变的，或晶胞内原子偏离格点的 | `hessian(supercell)` |
-| 其他任何构型：各原子各自位移的、缺陷、液体、分子 | `DFT(hessian=True)` |
+| 晶体重复而成，可以有应变，晶胞内的原子也可以偏离格点 | `hessian(supercell)` |
+| 其他任何构型，例如各原子各自位移的构型、缺陷、液体或分子 | `DFT(hessian=True)` |
 
-`supercell` 为一个或三个重复数。自洽场的网格 `kpoints` 沿每个矢量都必须是 `supercell` 的整数倍：晶胞用 16 × 16 × 16 的网格，相当于它的 2 × 2 × 2 超胞用 8 × 8 × 8 的网格。`info["dft"]["arguments"]` 中的设置是该构型的设置：超胞的这一网格、其全部晶胞的 `bands`，以及 `magmoms`（若是逐个原子给出的，则按超胞的原子重复）。`info["dft"]["hessian"]` 说明标签是怎样得到的：其 `method` 以 "unfolded from the wave vectors of the cell" 结尾，`cell` 记录实际计算的对象，含 `atoms`、`repeats`、`kpoints`、`bands` 和 `magmoms`，`irreducible_displacements` 是所有波矢处求解的位移总数。
+`supercell` 为一个或三个重复数。自洽计算的网格 `kpoints` 沿每个矢量都必须是 `supercell` 的整数倍：晶胞用 16 × 16 × 16 的网格，相当于它的 2 × 2 × 2 超胞用 8 × 8 × 8 的网格。`info["dft"]["arguments"]` 中的设置是这个构型的设置：超胞的这一网格、所有晶胞合计的 `bands`，以及 `magmoms`，如果它是逐个原子给出的，就按超胞的原子重复。
 
-该标签严格具有晶体的对称性。密度网格会略微破坏对称性，正如[下文](#shifts-of-all-atoms)所述的整体平移那样；对同一超胞，`DFT(hessian=True)` 不使用对称性，会保留这一部分：对两个有应变的铁晶胞、用 pslibrary 的 PAW 数据集，`encut` 为 544 eV、`ecutrho` 为其八倍时，两个标签最多相差 0.2 eV/Å²；把 `DFT(hessian=True)` 的标签对晶体的反演取平均后，最多只差 2 × 10⁻⁵ eV/Å²。
+`info["dft"]["hessian"]` 说明标签是怎样得到的。其中 `method` 以 "unfolded from the wave vectors of the cell" 结尾。`cell` 描述实际计算的小晶胞，包含 `atoms`、`repeats`、`kpoints`、`bands` 和 `magmoms`。`irreducible_displacements` 是在所有波矢处求解的位移总数。
+
+这个标签严格具有晶体的对称性。密度网格会略微破坏对称性，与[下文](#shifts-of-all-atoms)所说的整体平移一样。对同一个超胞，`DFT(hessian=True)` 不使用对称性，会保留这一部分。对两个有应变的铁晶胞，使用 pslibrary 的 PAW 数据集，`encut` 为 544 eV，`ecutrho` 为它的八倍，两个标签最多相差 0.2 eV/Å²。把 `DFT(hessian=True)` 的标签对晶体的反演取平均后，两者最多相差 2 × 10⁻⁵ eV/Å²。
 
 ## 所有原子的整体平移 { #shifts-of-all-atoms }
 
-晶体整体移动时能量不变，力场里也只能如此。然而 DFT 的密度处在网格上，原子相对格点移动时能量会略有变化。因此计算器从力中扣除其对原子的平均值，`hessian` 是这些力对保持平均位置不变的移动的导数：
+晶体的所有原子一起移动时，能量不变，力场总是满足这一点。但在 DFT 计算中，密度存放在网格上，原子相对格点移动时，能量会有微小的变化。因此计算器从力中减去对所有原子的平均值。`hessian` 是这样得到的力的导数，对应的移动保持平均位置不变，
 
 $$
 \Phi' = P\,\Phi\,P, \qquad P_{Ia,Jb} = \delta_{ab}\left(\delta_{IJ} - \frac{1}{N}\right),
 $$
 
-并使之对称。其行和列在舍入误差内求和为零，`moment_response` 的行也一样。对两个偏离格点的铁原子，在保持平均位置、均方根为 1 Å 的移动下，移动后构型的力的预测均方根误差为
+并作了对称化。它的行和列之和都为零，只有舍入误差，`moment_response` 各行之和也是这样。
+
+下表用两个偏离格点的铁原子，说明预测原子移动后的力时，Φ' 比 Φ 好多少。表中是均方根误差，对应的移动保持平均位置不变，均方根大小为 1 Å。最后一列是导数本身的大小：
 
 | 铁的赝势 | Φ (eV/Å²) | Φ' (eV/Å²) | 导数本身 (eV/Å²) |
 |---|---|---|---|
@@ -119,7 +136,7 @@ $$
 | PseudoDojo，模守恒 | 0.11 到 0.13 | 0.001 | 9 到 11 |
 | GBRV 1.5，超软 | 0.006 | 0.0002 | 12 到 15 |
 
-`asr_residual` 说明来自网格的部分有多大。它取决于赝势及其网格，这里是同样两个原子用 PBE 的结果：
+`asr_residual` 说明网格带来的部分原来有多大。它与赝势和网格有关，下面是同样两个原子用 PBE 的结果：
 
 | 铁的赝势 | `encut` (eV) | `ecutrho` / `encut` | `asr_residual` (eV/Å²) |
 |---|---|---|---|
@@ -127,9 +144,11 @@ $$
 | PseudoDojo，模守恒 | 544 | 4, 6, 8 | 0.19, 0.03, 0.004 |
 | GBRV 1.5，超软 | 680 | 8, 12, 16 | 0.03, 0.05, 0.04 |
 
-其原因是密度对网格过硬，主要在交换关联的梯度修正中：用 GBRV 的铁时，它在 LDA 下至多为 PBE 下的 1/13。超过 0.5 eV/Å² 时计算器发出警告。提高 `ecutrho` 能使 PAW 数据集（下降缓慢）和模守恒文件的该值降低，但对 GBRV 的则不然，它本来就小；如果这很重要，先尝试提高 `ecutrho`，其次换用模守恒赝势。
+原因是密度变化太陡，网格不足以描述它。影响最大的是交换关联的梯度修正：对 GBRV 的铁，LDA 的 `asr_residual` 至多是 PBE 的 1/13。
 
-投影只去掉整体平移。原子之间的相对移动仍保留网格赋予它们的曲率，力和 `hessian` 中都是如此：两者彼此一致，且都与密网格的结果有偏差。对 pslibrary 的 PAW 数据集、两个偏离格点的原子，`hessian` 减去 `ecutrho` / `encut` = 28 时的值，对各矩阵元取均方根和最大值：
+`asr_residual` 超过 0.5 eV/Å² 时，计算器发出警告。提高 `ecutrho` 可以减小它，对 PAW 数据集减小得慢，对模守恒文件减小得快。对 GBRV 的文件没有效果，不过它的残差本来就很小。如果这个残差对你很重要，先试更高的 `ecutrho`，再试模守恒赝势。
+
+**投影后还剩下什么。** 投影只去掉所有原子的整体平移。原子之间相对移动时，网格仍会改变能量的曲率。力和 `hessian` 含有同样的误差，所以彼此一致，但两者都与更密网格的结果不同。下表用两个偏离格点的原子和 pslibrary 的 PAW 数据集说明这一点，列出 `hessian` 与 `ecutrho` / `encut` 为 28 时的差别，先是各元素的均方根，再是最大值：
 
 | `ecutrho` / `encut` | 铁，`encut` 544 eV (eV/Å²) | NiAl，`encut` 680 eV (eV/Å²) |
 |---|---|---|
@@ -138,13 +157,21 @@ $$
 | 16 | 0.04, 0.12 | 0.04, 0.09 |
 | 20 | 0.02, 0.05 | 0.01, 0.03 |
 
-矩阵元本身的均方根为 2.3 和 3.5 eV/Å²。因此，对这些数据集，默认的 `ecutrho`（`encut` 的八倍）对精确标签来说太低。应按 `asr_residual` 选取：这里当它为 0.1 到 0.2 eV/Å² 时，剩余误差为 0.01 到 0.02。
+矩阵元素本身的均方根为 2.3 eV/Å²（铁）和 3.5 eV/Å²（NiAl）。因此，对这些数据集，默认的 `ecutrho`（`encut` 的八倍）太低，得不到精确的标签。可以按 `asr_residual` 选取 `ecutrho`：在这里，它为 0.1 到 0.2 eV/Å² 时，剩余误差为 0.01 到 0.02 eV/Å²。
 
 ## 错误 { #errors }
 
-- 对响应计算不支持的情况，在自洽场之前指名抛出 `InvalidParameter`：旋量（非共线的 `magmoms`、`spin_orbit`、`spin_spiral`）、r2SCAN、HSE06 和电子温度泛函、DFT+U（`hubbard`）、`constrain_moments`、`relax_moments`、`total_magnetization`、`excitation`、`charge`、`dipole_correction`，以及多进程的 `comm`。
-- 有 `magmoms` 而没有 `moment_radius`，或球相交时，抛出 `InvalidParameter`。
-- `hessian(supercell)` 对同样的设置、对不是正整数的超胞、以及对不是超胞倍数的网格，抛出 `InvalidParameter`。
-- 自洽场或响应不收敛时抛出 `CalculationFailed`。给了 [`rescue=True`](scf.md#rescuing-a-field) 时会先用其他设置尝试自洽场，但它的磁矩不会被弛豫：固定磁矩的场不是基态。
+计算器在自洽计算开始之前抛出 `InvalidParameter`，情况如下：
 
-<!-- translated from 14dd2e56051d -->
+- 使用了响应计算不支持的设置，错误信息会指出是哪一个：旋量（非共线的 `magmoms`、`spin_orbit`、`spin_spiral`）、r2SCAN、HSE06 和依赖电子温度的泛函、DFT+U（`hubbard`）、`constrain_moments`、`relax_moments`、`total_magnetization`、`excitation`、`charge`、`dipole_correction`，以及含多个进程的 `comm`；
+- 设置了 `magmoms` 却没有给出 `moment_radius`，或者球相互接触或重叠。
+
+`hessian(supercell)` 在以下情况抛出 `InvalidParameter`：
+
+- 使用了上述设置，或者球有上述问题；
+- `supercell` 不是正整数，或者 k 点网格不是它的整数倍；
+- 盒子不是在每个方向上都是周期性的。
+
+自洽迭代或响应不收敛时，两者都抛出 `CalculationFailed`。设置 [`rescue=True`](scf.md#rescuing-a-field) 后，计算器会先尝试其他设置，但不使用补救方法 `"moments"`：固定磁矩的计算不会严格停在基态，而二阶导数需要基态。
+
+<!-- translated from 657914816a73 -->

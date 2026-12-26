@@ -1,8 +1,8 @@
 # CHILL+
 
-`ChillPlus` tells hexagonal ice, cubic ice, clathrate hydrates and their
-interfaces from liquid water, by the correlation of the bond order of
-neighboring molecules.
+CHILL+ tells hexagonal ice, cubic ice, clathrate hydrates and their interfaces from liquid
+water. It compares how the bonds of neighboring molecules are oriented. In MDAPY it is the
+class `ChillPlus`. The system must have one atom per molecule, for water the oxygen atom:
 
 ```python
 import numpy as np
@@ -21,8 +21,8 @@ result.counts()  # {'other': 719, 'hexagonal_ice': 698, ...}
 water = water.with_columns(result)  # the column 'chill_plus_structure'
 ```
 
-For water of more than oxygen, `water.filter(element="O")` keeps one atom per
-molecule. Each molecule in the color of its structure:
+If your system also contains the hydrogen atoms, `water.filter(element="O")` keeps only
+the oxygen atoms. This picture shows each molecule in the color of its structure:
 
 ```python
 from mdapy.visualization import render
@@ -41,47 +41,48 @@ render(
 
 ![CHILL+ of ice and disordered water](images/chill-plus.png)
 
-*Hexagonal ice (light blue) under its disordered half (white, other). The
-molecules at the two interfaces, the lower one across the periodic boundary,
-are interfacial ice (violet); a few disordered molecules happen to have the
-bonds of a hydrate (green).*
+*Hexagonal ice (light blue) below, and its disordered half above (white, other). The
+molecules at the two interfaces are interfacial ice (violet). The lower interface lies
+across the periodic boundary. A few disordered molecules happen to have the bonds of a
+hydrate (green).*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cutoff` | float64 | 3.5 | Å | neighbors are the molecules closer than it; 3.5 Å for the oxygen atoms of water |
+| `cutoff` | float64 | 3.5 | Å | the distance up to which two molecules count as neighbors; 3.5 Å suits the oxygen atoms of water |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters); the system holds one
-atom per molecule, for water its oxygen atoms. A given neighbor list must
-reach the cutoff.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, it must reach the
+cutoff.
 
 ## Results
 
-A [`StructureResult`](index.md#results) with the types below.
+`compute` returns a [`StructureResult`](index.md#results). Its types are in the [table
+below](#definition). The column is `chill_plus_structure`.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a cutoff that is not positive;
-`compute` raises it for a neighbor list that does not fit.
+The constructor raises `InvalidParameter` when the cutoff is not positive, and `compute`
+raises it when the neighbor list does not belong to the system or is too short.
 
 ## Definition
 
-Each molecule $i$ gets the bond order $q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf
-r}_{ij})$ over its neighbors $j$, with $\hat{\mathbf r}_{ij}$ the unit vector from $i$ to $j$
-and the spherical harmonics $Y_{3m}$ of degree 3, $m$ from $-3$ to 3; and each bond
-the correlation
+The bond-orientational order parameter of a molecule $i$ is
+$q_{3m}(i) = \sum_j Y_{3m}(\hat{\mathbf r}_{ij})$. The sum runs over its
+neighbors $j$, $\hat{\mathbf r}_{ij}$ is the unit vector from $i$ to $j$, and $Y_{3m}$ are
+the spherical harmonics of degree 3, with $m$ from $-3$ to 3. Each bond has the correlation
 
 $$
 c(i, j) = \frac{\operatorname{Re} \sum_m q_{3m}(i)\, q_{3m}(j)^*}{|q_3(i)|\, |q_3(j)|},
 $$
 
-with $\operatorname{Re}$ the real part, $^*$ the complex conjugate and
+where $\operatorname{Re}$ is the real part, $^*$ the complex conjugate and
 $|q_3(i)| = \big(\sum_m |q_{3m}(i)|^2\big)^{1/2}$.
 
-A bond is staggered when $c < -0.8$ and eclipsed when $-0.35 < c < 0.25$. A
-molecule with four neighbors is, checked from the top of the table down:
+A bond is staggered when $c < -0.8$ and eclipsed when $-0.35 < c < 0.25$. The structure of
+a molecule with exactly four neighbors follows from the numbers of its staggered and
+eclipsed bonds. A molecule with another number of neighbors is `other`.
 
 | Index | Name | Default color | Bonds |
 |---|---|---|---|

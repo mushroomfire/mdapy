@@ -196,7 +196,7 @@
 | HSE06 | Heyd、Scuseria 和 Ernzerhof 的杂化泛函，`DFT(functional="hse")`：短程交换的四分之一取精确值，用 erfc(0.106 r)/r 屏蔽，其余为 PBE。见[HSE06 杂化泛函](../dft/functionals.md#the-hse06-hybrid) |
 | r2SCAN | Furness 等人（2020）的 meta-GGA，`DFT(functional="r2scan")`：密度、其梯度及能带动能密度 τ = ½ Σ f \|∇ψ\|²（每个自旋）的交换和关联；配合模守恒赝势和 PAW 数据集。见[r2SCAN meta-GGA](../dft/functionals.md#the-r2scan-meta-gga) |
 | 磁矩弛豫（relaxation of the moments） | 带自旋 DFT 的 `relax_moments`：近端步骤，用强度自适应的惩罚项将各磁矩保持在前一个场附近的场，直到能量对磁矩的负导数消失，用于在能量几乎相同的磁排布间游走的场。见[DFT](../dft/dft.md) |
-| 补救（rescue） | DFT 的 `rescue=True`：未收敛的自洽场依次用更小的混合、另一种预处理器以及磁矩弛豫重新开始，直到某次收敛到同样的容差。见[补救自洽场](../dft/scf.md#rescuing-a-field) |
+| 补救（rescue） | DFT 的 `rescue=True`：未收敛的自洽场依次用更小的混合、另一种预条件子以及磁矩弛豫重新开始，直到某次收敛到同样的容差。见[补救自洽场](../dft/scf.md#rescuing-a-field) |
 | 旋量（spinor） | 非共线自旋或自旋轨道耦合的能带，含自旋向上和向下分量，容纳一个电子；`ElectronicStructure.spinors`。见[电子结构](../dft/electronic-structure.md) |
 | 磁群（magnetic group） | 带非共线自旋或自旋轨道耦合的 DFT 中：把每个原子的磁矩（轴矢量）变到其映射到的原子磁矩的晶体操作，以及结合时间反演使磁矩反向的操作；`DFT(symmetry=True)` 用它们约化 k 点，并把磁化强度按轴矢量对称化。见[非共线磁性](../dft/noncollinear.md#noncollinear-magnetism) |
 | 磁各向异性、力定理（magnetic anisotropy, force theorem） | 磁体磁化沿一个方向与沿另一方向的能量差，来自自旋轨道耦合；按力定理（`ElectronicStructure.magnetic_anisotropy`），是带自旋轨道耦合的旋量在同一共线场势中、磁化转向各方向时能带自由能之差。见[磁各向异性](../dft/magnetic-anisotropy.md) |
@@ -445,7 +445,7 @@
 | `image` | (3,) int32 | | 周期镜像标志 |
 | `atom_name` | str | | 原子在残基中的名称，如 PDB 文件中的 `CA` |
 | `residue`、`residue_number` | str, int64 | | 原子所在残基的名称和编号，如 PDB 文件中 |
-| `movable` | (3,) bool | | 原子能否沿 x、y、z 移动（VASP 的 selective dynamics） |
+| `movable` | (3,) bool | | 原子能否沿 x、y、z 移动（VASP 的选择性动力学（selective dynamics）） |
 | `cna_structure`、`ptm_structure`、`ackland_jones_structure`、`diamond_structure`、`chill_plus_structure` | int8 | | 识别方法给出的结构类型，以方法命名；类型名称由结果给出 |
 | `grain` | int64 | | `GrainSegmentation` 给出的原子所在晶粒，按尺寸从大到小从 0 编号；-1 表示不属于任何晶粒 |
 | `planar_fault` | int8 | | `PlanarFaults` 给出的 fcc 晶体面缺陷类型：非 hcp、其他 hcp、内禀层错、共格孪晶界、多层层错、外禀层错 |
@@ -490,7 +490,7 @@
 | Dudarev 的 DFT+U：每种元素的赝轨道和 U（eV） | `hubbard`，str 到 (str, float64) 的 dict | `ldau`, `hubbard_u`, `U` |
 | DFT 的自旋轨道耦合，用全相对论赝势的旋量 | `spin_orbit`, bool | `lspinorb`, `LSORBIT`, `soc` |
 | DFT 自旋螺旋的波矢，倒格矢的分数 | `spin_spiral`, (3,) float64 | `LSPIRAL`, `QSPIRAL`, `qss` |
-| DFT 密度混合的预处理器：Kerker 的，或费米能级处局域态密度的 | `preconditioner`, `"kerker"` 或 `"ldos"` | `mixing_mode`, `imix` |
+| DFT 密度混合的预条件子：Kerker 的，或费米能级处局域态密度的 | `preconditioner`, `"kerker"` 或 `"ldos"` | `mixing_mode`, `imix` |
 | DFT 自洽场的运算精度：双精度、先单后双，或由 GPU 决定 | `precision`, `"double"`、`"mixed"` 或 `"auto"` | `fp32`, `single_precision` |
 | DFT 在 GPU 上运行谁的内核：MDAPY 自己的，或全程用厂商的 GPU 库 | `kernels`, `"mdapy"` 或 `"vendor"` | `backend`, `fft`, `library`, `use_cufft` |
 | 最近邻个数 | `num_neighbors` | `k`, `N`, `nnn` |

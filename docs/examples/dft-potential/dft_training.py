@@ -62,7 +62,9 @@ predict = true
 seed = {seed}
 """
 BATCH = 16  # frames in each step
-STEPS = 6000  # steps of the training
+# steps of the training if a tenth of the cells is held out; mirap holds out only 31
+# of the 592, so 6516 steps are run
+STEPS = 6000
 
 
 def pseudopotential() -> Path:

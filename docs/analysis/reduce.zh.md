@@ -1,6 +1,6 @@
 # 归约
 
-`reduce` 由原子某一列的数值得到一个数：均值、总和、极值、中位数、离散程度、非零值的个数，或取最小值、最大值的原子，与 OVITO 的 Reduce property 相同。对轨迹的各帧，[`TimeSeries`](time-series.md) 从每一帧取一个这样的数。
+`reduce` 由原子的一列值计算一个数，例如平均值、总和，或者值最大的原子。要对轨迹的每一帧计算这样的数，请使用 [`TimeSeries`](time-series.md)。
 
 ```python
 import numpy as np
@@ -23,7 +23,7 @@ fastest = reduce(
 reduce(copper, "charge", "std", atoms=copper.where("positions.z > 10"))
 ```
 
-`fastest` 是最快原子在全部原子中的索引，即使 `atoms` 只选了其中一部分也是如此。
+`fastest` 是最快的原子在体系所有原子中的索引。即使用 `atoms` 只选择一部分原子，索引也是对所有原子而言的。
 
 ## 参数 { #parameters }
 
@@ -32,33 +32,38 @@ reduce(copper, "charge", "std", atoms=copper.where("positions.z > 10"))
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
 | `system` | `System` | | 原子 |
-| `column` | str | | 数值列、某个分量（如 `"positions.z"`），或对各列的表达式 |
+| `column` | str | | 一列数值、一个分量（例如 `"positions.z"`）或由各列组成的表达式 |
 | `operation` | str | `"mean"` | `OPERATIONS` 之一，见下表 |
-| `atoms` | (N,) bool or indices | `None` | 要选取原子的布尔掩码或索引，如 [`System.where`](../structures/selecting.md#masks) 给出的那些；默认全部 |
+| `atoms` | (N,) bool 或索引 | `None` | 使用哪些原子，可以是布尔掩码，也可以是索引，例如 [`System.where`](../structures/selecting.md#masks) 的结果；默认使用全部原子 |
 
-| 操作 | 给出 |
+| 操作 | 结果 |
 |---|---|
-| `"mean"` | 均值 |
-| `"sum"` | 总和；没有数值时为 0 |
-| `"min"`, `"max"` | 最小值和最大值 |
-| `"median"` | 中位数，个数为偶数时取中间两个值的均值 |
-| `"variance"`, `"std"` | 样本方差和样本标准差，除以数值个数减一 |
-| `"nonzero"` | 非零值的个数 |
-| `"argmin"`, `"argmax"` | 取最小值和最大值的原子索引，相等时取第一个 |
+| `"mean"` | 平均值 |
+| `"sum"` | 总和；没有值时为 0 |
+| `"min"`、`"max"` | 最小值、最大值 |
+| `"median"` | 中位数；值的个数为偶数时，是中间两个值的平均 |
+| `"variance"`、`"std"` | 样本的方差和标准差，除以值的个数减一 |
+| `"nonzero"` | 不为零的值的个数 |
+| `"argmin"`、`"argmax"` | 值最小的和值最大的原子的索引；有相等的值时，取第一个原子 |
 
-每种操作都排除 NaN 值。没有数值时，均值、极值和中位数为 NaN；少于两个数值时，方差和标准差也为 NaN。
+所有操作都忽略 NaN。如果没有值，平均值、最小值、最大值和中位数都是 NaN。值少于两个时，方差和标准差是 NaN。
 
 ## 结果 { #results }
 
-返回 `float64`；`"nonzero"`、`"argmin"` 和 `"argmax"` 返回 `int64`。对多分量列（如 `"velocities"`），返回每个分量一个值的数组。
+`reduce` 返回 `float64`；对 `"nonzero"`、`"argmin"` 和 `"argmax"` 返回 `int64`。对于有多个分量的列，例如 `"velocities"`，它返回数组，每个分量一个值。
 
 ## 错误 { #errors }
 
-操作未知、列为文本、掩码错误，或对没有数值的数据求 `"argmin"` 或 `"argmax"` 时抛出 `InvalidParameter`。
+遇到下面的情况，`reduce` 会抛出 `InvalidParameter`：
+
+- 操作未知；
+- 这一列是文本；
+- 掩码与体系不符；
+- 使用 `"argmin"` 或 `"argmax"`，但没有值。
 
 ## 另见 { #see-also }
 
-- [直方图](histogram.md)。
-- OVITO [Reduce property](https://docs.ovito.org/reference/pipelines/modifiers/reduce_property.html)。
+- [直方图](histogram.md)给出这些值的分布。
+- OVITO 中相同的功能是 [Reduce property](https://docs.ovito.org/reference/pipelines/modifiers/reduce_property.html)。
 
-<!-- translated from 544b5f48cc9e -->
+<!-- translated from 9ec2914e8e62 -->

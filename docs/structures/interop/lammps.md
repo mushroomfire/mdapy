@@ -1,8 +1,8 @@
 # MDAPY and LAMMPS
 
-MDAPY reads and writes the data and dump files of LAMMPS, and computes
-energies and forces with any interaction of LAMMPS through its Python
-module.
+MDAPY and LAMMPS work together in two ways. MDAPY reads and writes the data and dump files
+of LAMMPS, and it can compute energies and forces with any interaction of LAMMPS through
+the Python module of LAMMPS.
 
 ```python
 from mdapy.build import build_crystal
@@ -13,8 +13,7 @@ write("copper.data", crystal)  # atom_style atomic, Cu as type 1
 read("copper.data").table["element"]  # Cu, from the comment after its mass
 ```
 
-A LAMMPS input then starts from the file, and its dumps come back as a
-trajectory:
+A LAMMPS input can start from this file:
 
 ```text
 units           metal
@@ -23,6 +22,8 @@ pair_style      eam/alloy
 pair_coeff      * * Cu.eam.alloy Cu
 dump            1 all custom 100 dump.lammpstrj id type x y z vx vy vz
 ```
+
+MDAPY then reads the dump as a trajectory:
 
 <!-- skip-test -->
 ```python
@@ -43,8 +44,9 @@ with read_trajectory("dump.lammpstrj", elements=["Cu"]) as frames:
 | potentials in the eam/alloy format | `EAM` reads and writes them | [EAM](../../simulation/potentials/eam.md) |
 | `replicate` | `mdapy.transform.replicate` | [Periodic copies and images](../build/transform.md) |
 
-MDAPY works in LAMMPS metal units; the data and dump files of real units are
-converted when read and written.
+MDAPY uses the metal units of LAMMPS. Data and dump files in real units are converted when
+they are read and written. If a file does not say that it is in real units, pass
+`units="real"`.
 
 ## See also
 

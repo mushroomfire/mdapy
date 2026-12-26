@@ -2,18 +2,13 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
-`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)`
-runs molecular dynamics of a system and gives back the thermodynamic state,
-the atoms along the way and the system at the end. With any calculator of MDAPY,
-such as [EAM](potentials/eam.md), [MIRAP](potentials/mirap.md) or an
-[ASE calculator](potentials/ase-calculators.md), it runs in MDAPY itself, on the
-processor or, for a potential with `device="cuda"`, on an NVIDIA [GPU](gpu.md); with a
-[LAMMPS calculator](potentials/lammps.md) it runs [in LAMMPS](in-lammps.md). The
-two take the same calls and give the same runs, step by step. What only MDAPY's
-dynamics does, a LAMMPS calculator gets with `engine="mdapy"`: see
-[A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
-[A copper cluster melting](../examples/cluster-melting.md) runs it from
-start to end.
+`MolecularDynamics` moves the atoms of a system in time. You give it a structure and a
+[calculator](potentials/calculators.md) for the forces, tell it what temperature and
+pressure to keep, and it returns the thermodynamic state along the way, the atoms at the
+steps you ask for, and the system at the end.
+
+The example below starts a copper crystal at 600 K, lets it settle at 300 K and zero
+pressure (`"npt"`), and then runs it at 300 K in a fixed box (`"nvt"`):
 
 ```python
 from mdapy.build import build_crystal
@@ -32,7 +27,8 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     hot = md.system  # the atoms at the end, with velocities and images
 ```
 
-The thermodynamic state along the two runs:
+`thermo` covers both runs, so one plot shows how the temperature and the lattice parameter
+settle:
 
 ```python
 from mdapy.visualization import plot
@@ -53,14 +49,17 @@ with plot.style():
 
 ![Temperature and lattice parameter in molecular dynamics](images/dynamics.png)
 
-*Copper started at 600 K: half the kinetic energy goes into the potential
-energy at once, and the thermostat holds the rest at 300 K. The barostat
-expands the box from the lattice parameter of 0 K, 3.615 Å, to that of 300 K at zero
-pressure, 3.648 Å; after the dashed line the box is fixed (nvt).*
+*The temperature and the lattice parameter of copper started at 600 K. Half of the kinetic
+energy turns into potential energy at once, and the thermostat then keeps the temperature
+at 300 K. The barostat expands the box from the lattice parameter at 0 K, 3.615 Å, to the
+one at 300 K and zero pressure, 3.648 Å. After the dashed line the box is fixed (nvt).*
 
-The same calls run a calculator that LAMMPS does not have, here a universal
-[MIRAP](potentials/mirap.md) model, or any model with an ASE calculator, with no LAMMPS
-installed:
+For a longer example, see [A copper cluster melting](../examples/cluster-melting.md), which
+goes from the structure to the analysis.
+
+To use another potential, change only the calculator. Here it is a universal
+[MIRAP](potentials/mirap.md) model; any model that has an [ASE
+calculator](potentials/ase-calculators.md) works in the same way:
 
 <!-- skip-test -->
 ```python
@@ -74,53 +73,69 @@ with MolecularDynamics(small, model, timestep=0.002) as md:
     md.run(5000, ensemble="npt", temperature=300, pressure=0.0, save_every=100)
 ```
 
-The same calls run in three places. On the processor, MDAPY suits systems from a few
-atoms to some hundred thousand, and [many processes](processes.md) started by `mpirun`
-share larger ones. With a potential on an NVIDIA or AMD GPU the whole run stays on the
-card, for millions of atoms: see [On the GPU](gpu.md). With a
-[LAMMPS calculator](potentials/lammps.md) it runs [in LAMMPS](in-lammps.md), for its
-potentials and fixes beyond MDAPY's. The [controls](controls.md) hold, move, push, heat,
-deform, indent and shock the atoms in all three.
+## Where it runs
+
+The calculator decides where the simulation runs. The calls stay the same.
+
+- **On the processor**, unless you choose one of the two below. This suits systems from a
+  few atoms to some hundred thousand. For larger ones, start the script with `mpirun` and
+  [many processes](processes.md) share the system.
+- **On the GPU**, with a potential made with `device="cuda"`. The whole simulation then
+  stays on the card and can reach millions of atoms: see [On the GPU](gpu.md).
+- **In LAMMPS**, with a [LAMMPS calculator](potentials/lammps.md). This gives you the
+  potentials and fixes that MDAPY does not have: see [In LAMMPS](in-lammps.md).
+
+MDAPY and LAMMPS agree step by step, except for the random forces of Langevin dynamics,
+which each draws in its own way. A few features exist only in MDAPY's own dynamics. To use
+them with a LAMMPS potential, pass `engine="mdapy"`: MDAPY then moves the atoms and [LAMMPS
+computes the forces](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+
+In all three places, [controls](controls.md) can hold, move, push or heat groups of atoms,
+deform the box, or indent and shock the crystal during a run.
 
 ## Atoms held still
 
-A `movable` column, (N, 3) bool as VASP's selective dynamics, keeps atoms
-still along the directions where it is False, in MDAPY's dynamics only (with a LAMMPS
-calculator, `engine="mdapy"`); the temperature then counts the directions in which the
-atoms move. A barostat moves them with the box, at the same place relative to it.
+To keep some atoms from moving for the whole simulation, give the system a `movable` column.
+It is an (N, 3) bool array, like the selective dynamics of VASP: an atom does not move along
+the directions where its value is False. The temperature then counts only the directions in
+which atoms can move. This works in MDAPY's dynamics only, so a LAMMPS calculator needs
+`engine="mdapy"`. A barostat moves these atoms with the box, so that they keep their place
+relative to it.
 
 ## Open boundaries
 
-Along a box vector that is not periodic, atoms may leave the box, as a free surface
-that expands or a cluster that evaporates; the dynamics keeps them. The box that a run
-gives, in `system` and in the frames, grows to hold them, never smaller than the box
-of `system`, with a room of 1e-4 of the vector, as LAMMPS's boundary `m` grows it; the
-`volume` and the `pressure` of `thermo` are those of that box. Bins that stay where
-they are, whatever the box, are [`SpatialBinning`](../analysis/spatial-binning.md#fixed-bins)'s
-`bounds`.
+When the box is not periodic along one of its vectors, atoms may leave it there, for
+example when a free surface expands or a cluster evaporates. MDAPY keeps these atoms. The
+box you get back, in `system` and in the frames, is enlarged to contain them, with a
+margin of 1e-4 of the box vector, and is never smaller than the box you started with, as
+with the boundary `m` of LAMMPS. The `volume` and `pressure` in `thermo` belong to this
+enlarged box. To average over bins that stay in place whatever the box does, use the
+[`bounds` of `SpatialBinning`](../analysis/spatial-binning.md#fixed-bins).
 
 ## Parameters
 
+`mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)`
+
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the atoms, with an `element` column (or, in MDAPY, a `mass` column), `velocities` in Å/ps when it has them, and a `movable` column (MDAPY only) |
-| `potential` | calculator | | | the interaction: a `LAMMPS` calculator, run in LAMMPS, or any other calculator, run in MDAPY, which needs energies and forces, and the virial for a barostat |
+| `system` | `System` | | | the atoms, with an `element` column (or, in MDAPY, a `mass` column), `velocities` in Å/ps when it has them, and a `movable` column (MDAPY only). In MDAPY the masses are those of the `mass` column if there is one, and otherwise the standard ones of the elements. LAMMPS takes the standard ones, or those of the potential's file, and a run with other masses in the column is refused |
+| `potential` | calculator | | | the calculator of the interaction. It must compute energies and forces, and the virial when a barostat is used |
 | `timestep` | float64 | 0.001 | ps | the time step |
-| `log` | str, path or stream | `None` | | writes the runs to this file, which it overwrites, or to this stream, such as `sys.stdout`: see [Log](records.md#log) |
-| `beads` | int32 | 1 | | the beads of the ring polymer of each atom, for quantum nuclei: see [Path integrals](pimd.md) |
-| `comm` | mpi4py communicator | `None` | | the processes that run this dynamics together; `MPI.COMM_SELF` for a dynamics of its own on each process; by default every process MPI started: see [On many processes](processes.md#a-simulation-on-each-process) |
-| `engine` | str | `None` | | who runs the steps: `"lammps"`, LAMMPS, with a LAMMPS calculator only; `"mdapy"`, MDAPY's own dynamics with any calculator, a LAMMPS one included: see [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics); by default LAMMPS with a LAMMPS calculator, MDAPY with any other |
+| `log` | str, path or stream | `None` | | a file, which is overwritten, or a stream such as `sys.stdout`, to write the [log](records.md#log) of the runs to |
+| `beads` | int32 | 1 | | the number of beads of the ring polymer of each atom, for quantum nuclei: see [Path integrals](pimd.md) |
+| `comm` | mpi4py communicator | `None` | | the processes that share this simulation, by default all that MPI started. With `MPI.COMM_SELF` each process runs a simulation of its own: see [On many processes](processes.md#a-simulation-on-each-process) |
+| `engine` | str | `None` | | the program that moves the atoms. `"mdapy"` works with any calculator, `"lammps"` with a LAMMPS calculator only. By default a LAMMPS calculator runs in LAMMPS and any other in MDAPY |
 
 ## Running
 
 | Method or attribute | Meaning |
 |---|---|
-| `velocities(temperature, *, seed)` | random velocities of a temperature in K, Gaussian, with no total momentum; the same for the same seed and atoms, whatever their positions |
-| `run(steps, ...)` | runs `steps` steps, with the parameters below |
-| `iterate(steps, *, save_every, ...)` | runs as `run` does, with its parameters, giving the atoms every `save_every` steps as the run reaches them and keeping none: see [Frames in files](records.md#frames-in-files) |
-| `command(commands)` | runs any LAMMPS commands, one or several lines (LAMMPS only): see [In LAMMPS](in-lammps.md#lammps-commands) |
+| `velocities(temperature, *, seed)` | gives the atoms random Gaussian velocities at a temperature in K, with no total momentum unless a `movable` column holds atoms. The same seed and atoms get the same velocities, whatever the positions |
+| `run(steps, ...)` | runs `steps` time steps, with the parameters below |
+| `iterate(steps, *, save_every, ...)` | runs like `run`, with the same parameters, and lets you loop over the atoms every `save_every` steps without keeping them in memory: see [Frames in files](records.md#frames-in-files) |
+| `command(commands)` | passes one or several lines of commands to LAMMPS (LAMMPS only): see [In LAMMPS](in-lammps.md#lammps-commands) |
 | `lammps` | the LAMMPS instance itself (LAMMPS only) |
-| `close()` | closes the instance; leaving a `with` block closes it too |
+| `close()` | ends the simulation and frees its resources; leaving the `with` block does it for you |
 
 ```text
 md.run(
@@ -151,35 +166,37 @@ md.run(
 | Parameter of `run` | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `ensemble` | str | `"nve"` | | `"nve"`, `"nvt"`, `"npt"` or `"nph"`, or for a shock `"nphug"` or `"msst"`: see [Ensembles](ensembles.md) |
-| `temperature` | float64 or (float64, float64) | | K | the temperature of the thermostat, or its values at the start and end of the run; for `"nvt"` and `"npt"`, and with beads also `"nve"` |
-| `pressure` | float64 or (float64, float64) | | GPa | the pressure of the barostat, or its values at the start and end; for `"npt"`, `"nph"` and `"nphug"`, which takes one value |
+| `temperature` | float64 or (float64, float64) | | K | the target of the thermostat for `"nvt"` and `"npt"`; two values, for the start and the end of the run, heat or cool the system. With `beads`, `"nve"` takes it too |
+| `pressure` | float64 or (float64, float64) | | GPa | the target of the barostat for `"npt"`, `"nph"` and `"nphug"`; two values, for the start and the end, change it along the run (not for `"nphug"`) |
 | `barostat` | str | `"iso"` | | how the box may change: `"iso"`, `"aniso"`, `"tri"`, `"xy"`, `"x"`, `"y"` or `"z"`: see [Barostats](ensembles.md#barostats) |
-| `thermostat` | str | `"nose-hoover"` | | a chain of Nosé–Hoover thermostats, or `"langevin"` dynamics: see [Thermostats](ensembles.md#thermostats) |
+| `thermostat` | str | `"nose-hoover"` | | `"nose-hoover"`, a chain of thermostats, or `"langevin"`, friction and random forces: see [Thermostats](ensembles.md#thermostats) |
 | `thermostat_damping` | float64 | 100 time steps | ps | the damping time of the thermostat, positive; with beads `math.inf` leaves the centroids free: see [Path integrals](pimd.md#parameters) |
 | `barostat_damping` | float64 | 1000 time steps | ps | the damping time of the barostat, positive |
-| `seed` | int32 | `None` | | seed of the random forces of Langevin dynamics, positive (at most 900000000 in LAMMPS); unpredictable when `None`; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
-| `keep_momentum` | bool | `False` | | with Langevin dynamics, random forces that keep the total momentum: see [Thermostats](ensembles.md#thermostats) |
+| `seed` | int32 | `None` | | seed of the random forces of Langevin dynamics, positive (at most 900000000 in LAMMPS). With `None` every run differs. Several runs with the same seed [continue one random sequence](ensembles.md#seeds-over-several-runs) |
+| `keep_momentum` | bool | `False` | | with Langevin dynamics, make the random forces conserve the total momentum: see [Thermostats](ensembles.md#thermostats) |
 | `hugoniot`, `shock_velocity`, `msst` | | `None` | | for `"nphug"` and `"msst"`: see [Hugoniostat](hugoniostat.md#parameters) and [Multiscale shock technique](msst.md#parameters) |
-| `thermo` | int32 | 100 | | records the thermodynamic state every this many steps, and at the start and the end |
-| `save_every` | int32 | `None` | | keeps the atoms every this many steps, in `frames`; `iterate` gives them instead, and needs it |
-| `controls` | sequence | `None` | | `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`, `Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin`, `SwapAtoms` or `Deposit`: what is done to the atoms, the box, the time step or the potential during the run; see [Groups and controls](controls.md) |
-| `progress` | callable | `None` | | called as `progress(done, total)` with the steps run |
+| `thermo` | int32 | 100 | | the number of steps between two records of the thermodynamic state; the start and the end are always recorded |
+| `save_every` | int32 | `None` | | the number of steps between two copies of the atoms kept in `frames`; `iterate` requires it |
+| `controls` | sequence | `None` | | `Hold`, `Move`, `AddForce`, `Langevin`, `Deform`, `AdaptiveTimestep`, `Switch`, `Wall`, `Indenter`, `ElectronicStopping`, `TwoTemperature`, `SpinLangevin`, `SwapAtoms` or `Deposit`: what acts on the atoms, the box, the time step or the potential during the run: see [Groups and controls](controls.md) |
+| `progress` | callable | `None` | | a function called as `progress(done, total)` with the steps run so far |
 | `cancel` | `CancelToken` | `None` | | stops the run, which raises `Cancelled` |
-| `restart` | str or path | `None` | | writes the whole state of the run to this file every `restart_every` steps and at its end, in MDAPY only: see [Restart](restart.md) |
-| `restart_every` | int32 | 1000 | | the steps between restart files, with `restart` |
+| `restart` | str or path | `None` | | a file to write the whole state of the run to, every `restart_every` steps and at the end, so that it can be continued (MDAPY only): see [Restart](restart.md) |
+| `restart_every` | int32 | 1000 | | the number of steps between two restart files |
 
-A run goes in pieces between the steps at which something is recorded; the
-pieces run as one run would, a temperature or pressure changing from its
-start to its end value across all of them. With Langevin dynamics and a
-barostat, the barostat's mass is that of the temperature at the start.
+A temperature or pressure with two values changes linearly over the whole run, however often
+something is recorded. With Langevin dynamics and a barostat, the mass of the barostat is
+computed from the temperature at the start.
 
 ## Starting velocities
 
-The velocities of `system`, if it has them, are where the dynamics starts;
-`thermal_velocities` gives a system those of a temperature, the same as
-`velocities` gives in MDAPY with the same seed, to all its atoms or to a
-part, the others still: a flyer of copper at 300 K that strikes the rest
-at 1 km/s, 10 Å/ps,
+If `system` has a `velocities` column, the simulation starts from it. `md.velocities`
+replaces it with random velocities for all the atoms. When only some of the atoms should
+move, or you want to add a velocity of your own, make the column yourself with
+`thermal_velocities`: for the same seed it returns the velocities that `md.velocities` sets
+in MDAPY's dynamics.
+
+Here a flyer, the part of a copper crystal at x < 20 Å, is given a temperature of 300 K and
+strikes the resting part at 1 km/s, which is 10 Å/ps:
 
 ```python
 from mdapy.build import build_crystal
@@ -196,22 +213,22 @@ with MolecularDynamics(crystal.with_columns(velocities=v), EAM.zhou(["Cu"])) as 
 
 | Parameter of `thermal_velocities` | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the atoms, with a `mass` or an `element` column; a `movable` column keeps them still along the directions where it is False, and then their total momentum is not removed |
-| `temperature` | float64 | | K | the temperature, not negative |
+| `system` | `System` | | | the atoms, with a `mass` or an `element` column. Where a `movable` column is False the velocity is zero, and the total momentum is then not removed |
+| `temperature` | float64 | | K | the temperature, zero or positive |
 | `seed` | int32 | | | seed of the random numbers, positive |
-| `mask` | (N,) bool | every atom | | the atoms that get velocities, with no total momentum among them; the others get none |
+| `mask` | (N,) bool | every atom | | the atoms that get velocities; their total momentum is zero, and the other atoms stay at rest |
 
-It returns the (N, 3) float64 velocities in Å/ps: Gaussian, scaled so that
-their kinetic energy is that of the temperature over 3n − 3 directions of
-the n atoms of `mask`, or over those a `movable` column frees.
+It returns an (N, 3) float64 array in Å/ps. The velocities are Gaussian and scaled so that
+the kinetic energy corresponds exactly to the temperature. For the n atoms of `mask` this
+counts 3n − 3 directions, or with a `movable` column the directions that it leaves free.
 
 ### A knock-on atom
 
-`set_pka` starts a collision cascade: it gives one atom, the primary
-knock-on atom, a kinetic energy along a direction, by default the atom
-nearest the center of the box, and leaves the velocities of the others as
-they are. A tantalum atom of 5 keV along [1 3 5] in a warm crystal of
-tantalum and tungsten:
+Radiation damage starts when a particle hits an atom of the crystal, the primary knock-on
+atom, which then collides with others in a cascade. `set_pka` prepares this start. It gives
+one atom, by default the one nearest the center of the box, a kinetic energy along a
+direction, and does not touch the velocities of the others. Here a tantalum atom gets 5 keV
+along [1 3 5] in a crystal of tantalum and tungsten at 300 K:
 
 ```python
 import numpy as np
@@ -230,55 +247,54 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 |---|---|---|---|---|
 | `system` | `System` | | | the atoms, with a `mass` or an `element` column |
 | `energy` | float64 | | eV | the kinetic energy of the atom, positive |
-| `direction` | (3,) float64 | | | the direction of its velocity, of any length but zero |
-| `index` | int32 | the atom nearest the center | | the atom |
+| `direction` | (3,) float64 | | | the direction of its velocity; the length does not matter but must not be zero |
+| `index` | int32 | the atom nearest the center | | which atom to choose |
 | `element` | str | any | | without `index`, the atom of this element nearest the center |
 
-The center is that of the box, and the distances to it are taken through
-the periodic directions. It returns the system with a `velocities` column
-in Å/ps, zero for the other atoms if the system had none. The example
-[Radiation damage](../examples/radiation-cascade.md) runs cascades from it.
+It returns the system with a `velocities` column in Å/ps. If the system had no velocities,
+those of the other atoms are zero. Distances to the center of the box are measured through
+the periodic boundaries. The example [Radiation damage](../examples/radiation-cascade.md)
+runs whole cascades.
 
 ## Results
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `system` | `System` | the atoms now, with `velocities` and `image` columns, the box, and `timestep` and `time` in `info`; the images go on from those of the starting system, so that the unwrapped positions are continuous over runs joined; the other columns of `system`, except forces and energies, which would be out of date |
+| `system` | `System` | the atoms and the box as they are now, with `velocities` and `image` columns, and `timestep` and `time` in `info`. The other columns of the starting system are kept, except forces and energies, which would be out of date. The images continue from those of the starting system, so the unwrapped positions stay continuous over several simulations |
 | `thermo` | polars `DataFrame` | the thermodynamic state of all the runs so far, one row per record |
-| `frames` | tuple of `System` | the atoms that `save_every` of `run` kept in all the runs so far, as `system` gives them |
-| `step` | int64 | the time step number |
+| `frames` | tuple of `System` | the atoms kept by `save_every` in all the runs so far, each with the same columns as `system` |
+| `step` | int64 | the number of the current time step |
 
-The columns of `thermo`, and those that ensembles and controls add, are in
-[Records and frames](records.md#columns-of-thermo).
+[Records and frames](records.md#columns-of-thermo) lists the columns of `thermo`, including
+those that some ensembles and controls add.
 
 ## Errors
 
 | Raised by | Error | When |
 |---|---|---|
-| `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; an `engine` other than `"mdapy"` and `"lammps"`, or `"lammps"` without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, or commands LAMMPS rejects |
-| | `MissingProperty` | a system without elements (or, in MDAPY, without masses) |
+| `MolecularDynamics` | `InvalidParameter` | a potential that is not a calculator; a time step that is not positive; a `log` that is neither a path nor a stream, or cannot be written; an `engine` other than `"mdapy"` and `"lammps"`, or `"lammps"` without a LAMMPS calculator; a LAMMPS calculator in MDAPY's dynamics on several processes; in LAMMPS, elements without an atom type, a `movable` column that holds atoms, a `mass` column that differs by more than 0.5 % from the masses in LAMMPS, or commands LAMMPS rejects |
+| | `MissingProperty` | a system without elements; in MDAPY, only a system with neither masses nor elements |
 | | `ImportError` | a LAMMPS calculator without the LAMMPS Python module |
 | `velocities`, `thermal_velocities` | `InvalidParameter` | a negative temperature or a seed that is not positive; for `thermal_velocities`, a mask that is not one bool for each atom |
 | `thermal_velocities` | `MissingProperty` | a system without masses or elements |
 | `set_pka` | `InvalidParameter` | an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both `index` and `element`; an element no atom is |
 | | `MissingProperty` | a system without masses or elements; `element` for a system without elements |
-| `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads |
-| | | a `temperature` with `"nve"` (without beads) or `"nph"`, or a `pressure` with `"nve"` or `"nvt"`, which nothing would hold: `velocities` gives the atoms a temperature at the start |
-| | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms without a temperature |
-| | | a barostat the box cannot take: `"aniso"` or `"tri"` in a box that is not periodic, `"xy"` in one not periodic along its first two vectors, `"x"`, `"y"` or `"z"` in one not periodic along that axis or not in the form of LAMMPS |
-| | | `"nphug"` with two pressures, a temperature, Langevin dynamics, controls, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to another ensemble; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
-| | a warning | another option that the run does not read: a thermostat or a barostat that the ensemble does not have, or a `seed` without the `"langevin"` thermostat |
+| `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads; `keep_momentum=True` without the `"langevin"` thermostat in `"nvt"` or `"npt"`, or with atoms held or moved |
+| | | a `temperature` with `"nve"` (without `beads`) or `"nph"`, or a `pressure` with `"nve"` or `"nvt"`, because these ensembles do not control them. To give the atoms a temperature at the start, use `velocities` |
+| | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms at zero temperature (no velocities) |
+| | | a barostat in a box that is periodic neither in every direction nor along its first two vectors; `"x"`, `"y"` or `"z"` in a box that is not periodic along that axis, or whose first vector is not along x or second not in the xy plane |
+| | | `"nphug"` with two pressures, a temperature, Langevin dynamics or a `Langevin` control, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to an ensemble other than `"nphug"` and `"msst"`; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
+| | a warning | an option that the run does not use: a `thermostat` or `barostat` that the ensemble does not have, or a `seed` without the `"langevin"` thermostat |
 | | `CalculationFailed` | in MDAPY, the energy or the forces stop being finite |
-| `iterate` | `InvalidParameter` | no `save_every`; it checks its options at once and raises the rest of `run`'s errors as its frames are read |
+| `iterate` | `InvalidParameter` | no `save_every`. It checks its options at once and raises the other errors of `run` while you read its frames |
 | `run`, `iterate`, `velocities`, `command` | `InvalidParameter` | called while the frames of an `iterate` are being read |
 | `command` | `InvalidParameter` | in MDAPY; commands LAMMPS rejects |
 | `lammps` | `InvalidParameter` | in MDAPY; after `close` |
 
 !!! quote "Please cite"
-    For MDAPY's own dynamics:
+    For the thermostats and the barostat of MDAPY's own dynamics:
     [Martyna et al. (1994)](../reference/references.md#martyna1994),
     [Shinoda et al. (2004)](../reference/references.md#shinoda2004)
-    and [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)
-    for the thermostats and barostat;
-    [Bussi and Parrinello (2007)](../reference/references.md#bussi2007) for
-    Langevin dynamics.
+    and [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006).
+    For Langevin dynamics:
+    [Bussi and Parrinello (2007)](../reference/references.md#bussi2007).

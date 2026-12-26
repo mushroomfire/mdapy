@@ -1,17 +1,17 @@
 # Polyhedral template matching
 
-`PolyhedralTemplateMatching` gives each atom the crystal structure of its
-neighborhood, the rotation of that crystal, its elastic deformation and the
-chemical ordering of its elements, by matching the polyhedron of its
-nearest neighbors to the templates of nine structures, by the method of
-Larsen, Schmidt and Schiøtz.
+Polyhedral template matching (PTM) recognizes the crystal structure around each atom by
+comparing the atom's nearest neighbors with ideal templates. Use it when you need more
+than the structure: it also computes the orientation of the crystal at each atom, its
+elastic deformation and the chemical ordering of its elements. In MDAPY it is the class
+`PolyhedralTemplateMatching`:
 
 ```python
 import numpy as np
 from mdapy.build import build_crystal
 from mdapy.identify import PolyhedralTemplateMatching
 
-# Cu3Au: an fcc lattice ordered in the L1_2 structure, slightly disordered
+# Cu3Au: an fcc lattice ordered in the L1_2 structure, the atoms slightly displaced at random
 alloy = build_crystal("l1_2", 3.75, elements=("Cu", "Au"), repeat=(4, 4, 4))
 rng = np.random.default_rng(1)
 alloy = alloy.with_columns(
@@ -29,9 +29,9 @@ alloy = alloy.with_columns(result)  # structure, rmsd, orientation and more
 
 ## The structures
 
-PTM knows nine types: `other` and eight structures. The structures to look for
-are chosen with `structures`; by default fcc, hcp and bcc, as in OVITO. Each is
-matched by the polyhedron of the nearest neighbors of an atom:
+PTM recognizes eight structures. An atom that fits none of them is `other`. You choose the
+structures to look for with `structures`; by default they are fcc, hcp and bcc, as in
+OVITO. Each structure has a template of a fixed number of nearest neighbors:
 
 | Structure | Neighbors matched | For example |
 |---|---|---|
@@ -39,13 +39,17 @@ matched by the polyhedron of the nearest neighbors of an atom:
 | `hcp` | 12 | Mg, Ti, Zn, and the stacking faults and twins of fcc |
 | `bcc` | 14, 8 first and 6 second | Fe, W, Mo, and B2 alloys |
 | `ico` | 12 | the centers of icosahedra, in metallic glasses and clusters |
-| `sc` | 6 | α-Po, and rocksalt, whose two elements the structure does not tell apart |
+| `sc` | 6 | α-Po, and rocksalt, whose two elements PTM does not tell apart |
 | `cubic_diamond` | 4 first and 12 second | Si, Ge, diamond, and zincblende |
 | `hexagonal_diamond` | 4 first and 12 second | lonsdaleite, and wurtzite |
 | `graphene` | 3 first and 6 second | graphene, and hexagonal boron nitride |
 
-Each crystal, and a Mackay icosahedron of 309 atoms cut in half, with all eight
-structures looked for:
+Look only for the structures that your system can have. Each additional structure is one
+more template that an atom of another structure or of a defect may match by accident. The
+atoms of liquids, surfaces and grain boundaries are mostly `other`.
+
+This example analyzes seven crystals and a Mackay icosahedron of 309 atoms, and looks for
+all eight structures in each:
 
 ```python
 import itertools
@@ -115,21 +119,21 @@ write_png(
 
 ![The structures of polyhedral template matching](images/ptm-structures.png)
 
-*Top: fcc copper, hcp magnesium, bcc iron and simple cubic polonium. Bottom: cubic
-diamond silicon, hexagonal diamond (lonsdaleite), graphene, and half of a Mackay
-icosahedron: its center is icosahedral, the planes between its twenty tetrahedra hcp,
-the insides of the tetrahedra fcc, and the surface other.*
-
-Look only for the structures the system can have: each structure added is one
-more template that an atom of another structure, or of a defect, may match by
-accident. Atoms of a liquid, of a surface or of a grain boundary are `other`.
+*Eight structures, with each atom in the color of its type. Top: fcc copper, hcp
+magnesium, bcc iron and simple cubic polonium. Bottom: silicon in the cubic diamond
+structure, hexagonal diamond (lonsdaleite), graphene, and half of the Mackay icosahedron.
+The central atom of the icosahedron is icosahedral, the planes between its twenty
+tetrahedra are hcp, the insides of the tetrahedra are fcc, and the surface is other.*
 
 ## The RMSD and its cutoff
 
-Thermal motion moves the neighbors away from the template; the RMSD measures how
-far, after the template is scaled and rotated onto them. An atom whose best RMSD
-is above `rmsd_cutoff` is `other`. With no cutoff, the RMSD of every atom shows
-where the crystal ends and the disorder begins:
+Thermal motion moves the neighbors away from the ideal template. PTM scales and rotates
+the template to fit them as well as possible. The root-mean-square deviation (RMSD) that
+remains measures how distorted the surroundings of the atom are. If the smallest RMSD of
+all templates is above `rmsd_cutoff`, the atom is `other`.
+
+Without a cutoff you can see how the RMSD of all atoms is distributed, and choose a cutoff
+from that:
 
 ```python
 from mdapy.visualization import plot
@@ -152,19 +156,25 @@ with plot.style():
 
 ![The RMSD of shaken copper](images/ptm-rmsd.png)
 
-*Copper with every atom shaken by a normal distribution of 0.05 to 0.4 Å along each
-axis; at room temperature the atoms of copper vibrate by about 0.08 Å along each axis.
-The default cutoff of 0.1 (dashed) keeps a crystal shaken by 0.05 Å and a good part of
-one shaken by 0.1 Å; a crystal shaken by 0.4 Å is no longer one. Raise the cutoff for hot crystals, or use
-0 to classify every atom by its best template.*
+*Histograms of the RMSD in copper crystals whose atoms were displaced at random, by a
+normal distribution with a width of 0.05 to 0.4 Å along each axis. At room temperature,
+copper atoms vibrate by about 0.08 Å along each axis. The default cutoff of 0.1 (dashed)
+keeps nearly all atoms for displacements of 0.05 and 0.1 Å, but only a small part for
+0.2 Å. A crystal with displacements of 0.4 Å is no longer a crystal.*
+
+Raise the cutoff for hot crystals, or set it to 0 to give every atom the structure of its
+best template.
 
 ## Orientations
 
-`orientation` is the rotation of the lattice of each atom from its standard
-orientation, the cubic axes along x, y and z for the cubic structures, as a
-quaternion (x, y, z, w) reduced by the symmetry of the lattice. Atoms of one grain
-have nearly the same; [grain segmentation](grain-segmentation.md) groups them.
-Here the x, y and z of the quaternion color each atom:
+`orientation` is the rotation of the lattice at each atom from its standard orientation.
+For cubic structures, the standard orientation has the cubic axes along x, y and z. The
+rotation is a quaternion (x, y, z, w). Of all equivalent rotations of the lattice, MDAPY
+chooses the one in the fundamental zone of its symmetry.
+
+The atoms of one grain have nearly the same orientation, and [grain
+segmentation](grain-segmentation.md) uses this to find the grains. Here the x, y and z of
+the quaternion set the color of each atom:
 
 ```python
 from mdapy.build import build_polycrystal
@@ -191,30 +201,32 @@ write_png(
 
 ![Structures and orientations](images/ptm.png)
 
-*A copper polycrystal of eight grains. Left: the structure of each atom, fcc inside the
-grains, other at the boundaries, and some hcp where two grains share a plane of
-atoms. Right: the orientation of each atom, one color for each grain.*
+*A copper polycrystal of eight grains. Left: the structure of each atom. The insides of
+the grains are fcc and the boundaries are other, with some hcp where two grains share a
+plane of atoms. Right: the orientation of each atom, which gives each grain its own
+color.*
 
-`interatomic_distance` gives the distance between nearest neighbors of the matched
-lattice of each atom, and, with `deformation_gradient=True`, the elastic
-deformation gradient maps the template, scaled to that distance, onto the
-neighbors: from it the [elastic strain](elastic-strain.md) of each atom follows.
+`interatomic_distance` is the distance between nearest neighbors in the lattice that fits
+the atom best. With `deformation_gradient=True`, PTM also computes the elastic deformation
+gradient. It maps the template, scaled to this distance, onto the actual neighbors. The
+[elastic strain](elastic-strain.md) of each atom follows from it.
 
 ## Chemical ordering
 
-With `ordering=True` and an `element` column, PTM also compares the elements of the
-neighbors with the sublattices of the ordered crystals of each structure:
+With `ordering=True`, PTM also compares the elements of the neighbors with the ordered
+crystals of each structure. The system needs an `element` column for this. PTM tells these
+orderings apart:
 
 | Ordering | Structure | Its atoms |
 |---|---|---|
-| `pure` | any | all neighbors of the element of the atom |
-| `L10` | `fcc` | layers of two elements alternating along a cube axis, as CuAu |
-| `L12_A` | `fcc` | the face centers of L1<sub>2</sub>, as Cu in Cu<sub>3</sub>Au |
-| `L12_B` | `fcc` | the corners of L1<sub>2</sub>, as Au in Cu<sub>3</sub>Au |
-| `B2` | `bcc` | the eight first neighbors of the other element, as CuZn |
-| `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | the four first neighbors of the other element, as GaAs and ZnO |
-| `boron_nitride` | `graphene` | the three first neighbors of the other element, as hexagonal BN |
-| `other` | any | none of these, such as a random alloy |
+| `pure` | any | all neighbors are of the same element as the atom |
+| `L10` | `fcc` | layers of two elements alternate along a cube axis, as in CuAu |
+| `L12_A` | `fcc` | the face centers of L1<sub>2</sub>, such as Cu in Cu<sub>3</sub>Au |
+| `L12_B` | `fcc` | the corners of L1<sub>2</sub>, such as Au in Cu<sub>3</sub>Au |
+| `B2` | `bcc` | the eight first neighbors are of the other element and the six second ones of the atom's own, as in CuZn |
+| `zincblende_wurtzite` | `cubic_diamond`, `hexagonal_diamond` | the four first neighbors are of the other element and the twelve second ones of the atom's own, as in GaAs and ZnO |
+| `boron_nitride` | `graphene` | the three first neighbors are of the other element and the six second ones of the atom's own, as in hexagonal BN |
+| `other` | any | none of these, as for most atoms of a random alloy |
 
 ```python
 ordered = PolyhedralTemplateMatching(
@@ -266,17 +278,19 @@ write_png(
 
 ![Chemical ordering](images/ptm-ordering.png)
 
-*The ordered crystals in the colors of their elements, each titled with the orderings
-found. Top: pure copper, L1<sub>0</sub> CuAu, L1<sub>2</sub> Cu<sub>3</sub>Au with its
-two sublattices, and B2 CuZn. Bottom: zincblende GaAs, wurtzite ZnO, hexagonal boron
-nitride, and Cu<sub>3</sub>Au with 4 of its 64 Au atoms swapped with Cu atoms, in
-the colors of the orderings: the atoms whose neighbors no longer match a sublattice are
-other.*
+*Ordered crystals in the colors of their elements. The title of each picture lists the
+orderings that PTM found. Top: pure copper, L1<sub>0</sub> CuAu, L1<sub>2</sub>
+Cu<sub>3</sub>Au with its two sublattices, and B2 CuZn. Bottom: zincblende GaAs, wurtzite
+ZnO, hexagonal boron nitride, and Cu<sub>3</sub>Au in which 4 of the 64 Au atoms were
+swapped with Cu atoms. The last picture shows the colors of the orderings instead: where
+the neighbors of an atom no longer match a sublattice, the atom is other.*
 
-The ordering of an atom is that of the best template of its structure; an atom of
-`other` structure gets the ordering `other`. In a random solid solution most atoms
-are `other` too, and the share of an ordering is a measure of chemical order next to
-the [Warren–Cowley parameters](warren-cowley.md).
+The ordering belongs to the best template of the atom. An atom that is `other` because its
+RMSD is above the cutoff therefore keeps the ordering of that template. An atom that
+matches no template has the ordering `other`.
+
+The fraction of atoms with an ordering measures the chemical order of an alloy. The
+[Warren–Cowley parameters](warren-cowley.md) are another measure of it.
 
 ## Parameters
 
@@ -285,74 +299,87 @@ the [Warren–Cowley parameters](warren-cowley.md).
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `structures` | iterable of str | `("fcc", "hcp", "bcc")` | | the structures to look for: `fcc`, `hcp`, `bcc`, `ico`, `sc`, `cubic_diamond`, `hexagonal_diamond` and `graphene` |
-| `rmsd_cutoff` | float64 | 0.1 | | atoms that deviate more from their best template are `other`; 0 for no cutoff |
-| `deformation_gradient` | bool | `False` | | compute the elastic deformation gradient of each atom |
-| `ordering` | bool | `False` | | identify the chemical ordering from the `element` column |
-| `template_neighbors` | bool | `False` | | give the neighbors of each atom in the order of its template |
+| `rmsd_cutoff` | float64 | 0.1 | | an atom whose RMSD is larger is `other`; 0 means no cutoff |
+| `deformation_gradient` | bool | `False` | | also compute the elastic deformation gradient of each atom |
+| `ordering` | bool | `False` | | also find the chemical ordering, from the `element` column |
+| `template_neighbors` | bool | `False` | | also return the neighbors of each atom in the order of its template |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must hold the 18 nearest neighbors of every atom. Without one, the neighbors are
-found as they are needed, in less memory; the diamond and graphene structures
-look at the neighbors of neighbors too, which a list of the 18 nearest,
-`NeighborList.build(system, num_neighbors=18)`, gives faster.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, it must contain the 18
+nearest neighbors of every atom.
+
+Without a list, PTM finds the neighbors as it needs them, which takes less memory. For the
+diamond and graphene structures it also looks at the neighbors of the neighbors. If you
+look for these structures, a list from `NeighborList.build(system, num_neighbors=18)`
+makes the analysis faster.
 
 ## Results
 
-A `PTMResult`, a [`StructureResult`](index.md#results) with the types
-`other`, `fcc`, `hcp`, `bcc`, `ico`, `sc`, `cubic_diamond`,
-`hexagonal_diamond` and `graphene`, numbered as in OVITO, and:
+`compute` returns a `PTMResult`. It is a [`StructureResult`](index.md#results) with the
+types `other`, `fcc`, `hcp`, `bcc`, `ico`, `sc`, `cubic_diamond`, `hexagonal_diamond` and
+`graphene`, numbered as in OVITO. It has these further attributes:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
-| `rmsd` | (N,) float64 | | the root-mean-square deviation from the best template, after scaling; 0 where none matches |
-| `interatomic_distance` | (N,) float64 | Å | the distance between nearest neighbors of the matched lattice |
+| `rmsd` | (N,) float64 | | the root-mean-square deviation from the best template, after scaling; 0 where no template matches |
+| `interatomic_distance` | (N,) float64 | Å | the distance between nearest neighbors in the matched lattice |
 | `orientation` | (N, 4) float64 | | the rotation of the lattice from its standard orientation, a quaternion (x, y, z, w) |
-| `deformation_gradient` | (N, 3, 3) float64 or `None` | | the elastic deformation gradient, from the template scaled to the interatomic distance to the neighbors |
+| `deformation_gradient` | (N, 3, 3) float64 or `None` | | the elastic deformation gradient; it maps the template, scaled to the interatomic distance, onto the neighbors |
 | `ordering` | (N,) int8 or `None` | | the chemical ordering, an index into `ordering_names`: `other`, `pure`, `L10`, `L12_A`, `L12_B`, `B2`, `zincblende_wurtzite` and `boron_nitride` |
 | `correspondences` | (N,) uint64 | | the order of the neighbors that matches the template, encoded as OVITO's Correspondences |
-| `template_index` | (N,) int8 | | which of the equivalent templates of the structure matched |
-| `neighbors` | (N, 16) `index_dtype` or `None` | | the neighbors of each atom in the order of the points of its template, -1 beyond its count |
+| `template_index` | (N,) int8 | | which of the equivalent templates of the structure was matched |
+| `neighbors` | (N, 16) `index_dtype` or `None` | | the neighbors of each atom in the order of the points of its template; unused places are -1 |
 
-The columns are `ptm_structure`, `ptm_rmsd`, `ptm_interatomic_distance`,
-`ptm_orientation`, and when computed `ptm_deformation_gradient` (9 values per atom, by
-rows) and `ptm_ordering`. As in OVITO, an atom above the RMSD cutoff is `other` but keeps
-the other results of its best template; an atom that matches no template
-gets zeros.
+The columns are `ptm_structure`, `ptm_rmsd`, `ptm_interatomic_distance` and
+`ptm_orientation`. If you asked for them, there are also `ptm_deformation_gradient`, with
+9 values per atom, row by row, and `ptm_ordering`.
+
+An atom whose RMSD is above the cutoff is `other`, but keeps all other results of its best
+template, as in OVITO. An atom that matches no template gets zeros, and −1 in `neighbors`.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for an unknown structure, no
-structure, or a negative RMSD cutoff; `compute` raises it for a neighbor
-list that does not hold the 18 nearest neighbors, and `MissingProperty` for
-the ordering without an `element` column.
+The constructor raises `InvalidParameter`
+
+- when `structures` is empty or contains an unknown name;
+- when `rmsd_cutoff` is negative.
+
+`compute` raises
+
+- `InvalidParameter` when the neighbor list does not belong to the system or does not
+  contain the 18 nearest neighbors of every atom;
+- `MissingProperty` when you ask for the ordering and the system has no `element` column.
 
 ## Definition
 
-The 18 nearest neighbors of an atom are first ordered by the solid angles
-of the faces of its Voronoi cell, which they share. For fcc, hcp, icosahedral,
-bcc and simple cubic, the first 12, 14 or 6 of them form a convex hull; its
-graph of edges, put in a canonical form, finds the templates of the same
-graph and every way the neighbors can map onto the points of a template.
-For the diamond structures, the 4 nearest neighbors and 3 of each of their
-own neighbors are matched together, and for graphene 3 and 2 of each. For
-every mapping, the neighbors are centered and scaled, and the rotation that
-brings the template closest to them is found by the quaternion method; the
-root-mean-square deviation of that fit, the RMSD, picks the best mapping and
-structure. The interatomic distance comes from the scale of the fit, and the
-deformation gradient is the linear map that brings the scaled template
-closest to the neighbors. The chemical ordering compares the elements of the
-neighbors with the sublattices of the ordered structures on the same
-template.
+**The neighbors.** PTM takes the 18 nearest neighbors of an atom. It sorts them by the
+solid angle of the face that each shares with the atom in the Voronoi construction, the
+largest first.
 
-Neighbors at exactly the same distance, as in a perfect crystal, may come
-in an order other than OVITO's. The structure types are then the same, but
-an atom that matches no structure may report another best template.
+**The mappings.** For fcc, hcp, icosahedral, bcc and simple cubic, the first 12, 14 or 6
+of these neighbors form a convex hull. PTM brings the graph of the edges of this hull into
+a canonical form. It then finds the templates with the same graph, and with them every way
+in which the neighbors can correspond to the points of a template. The diamond structures
+and graphene use only the 13 nearest neighbors of each atom, in the same order of the
+solid angle. For the diamond structures, PTM matches the first 4 of them together with 3
+neighbors of each of these. For graphene, it matches the first 3 and 2 neighbors of each.
+
+**The fit.** For every mapping, PTM centers and scales the neighbors and finds the
+rotation that brings the template closest to them, by the quaternion method. The mapping
+and the structure with the smallest RMSD are chosen. The interatomic distance follows from
+the scale of this fit. The deformation gradient is the linear map that brings the scaled
+template closest to the neighbors. For the chemical ordering, PTM compares the elements of
+the neighbors with the sublattices of the ordered structures on the same template.
+
+**Difference from OVITO.** In a perfect crystal, several neighbors are at exactly the same
+distance, and MDAPY may take them in another order than OVITO. The structure types are the
+same, but an atom that matches no structure may report another best template.
 
 ## See also
 
-- [Common neighbor analysis](cna.md), faster, without orientations.
-- OVITO [Polyhedral template matching](https://docs.ovito.org/reference/pipelines/modifiers/polyhedral_template_matching.html).
+- [Common neighbor analysis](cna.md) is faster, but computes no orientations.
+- OVITO has the same analysis as [Polyhedral template
+  matching](https://docs.ovito.org/reference/pipelines/modifiers/polyhedral_template_matching.html).
 
 !!! quote "Please cite"
     [Larsen, Schmidt and Schiøtz (2016)](../reference/references.md#larsen2016).

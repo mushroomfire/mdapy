@@ -90,6 +90,10 @@
 
 ::: mdapy.analysis.SublatticeOrderResult
 
+::: mdapy.analysis.LATTICES
+
+The crystals that `SublatticeOrder` accepts.
+
 ## Voronoi analysis
 
 ::: mdapy.analysis.VoronoiAnalysis

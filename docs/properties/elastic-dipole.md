@@ -1,10 +1,12 @@
 # Elastic dipoles
 
-`mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)` gives the elastic
-dipole of a point defect, such as a vacancy, an interstitial or a solute: the stress the
-defect leaves in the box of the perfect crystal, times its volume. It is what the defect
-does to the crystal around it: with the elastic constants, its relaxation volume, and
-the energy of its interaction with a strain.
+A point defect strains the crystal around it: a vacancy pulls the neighbors in, and an
+interstitial pushes them apart. The elastic dipole describes this strain field by a single
+tensor. `elastic_dipole` computes it for a vacancy, an interstitial or a solute, from the
+stress that the defect causes in the box of the perfect crystal.
+
+With the elastic dipole you know how the energy of the defect changes when the crystal is
+strained. If you also give the elastic constants, you get the relaxation volume.
 
 ```python
 import numpy as np
@@ -38,8 +40,8 @@ result.dipole  # eV, 44.7 on the diagonal and 15.0 off it
 np.trace(result.relaxation_volume)  # Å³, 23.1
 ```
 
-The dipole converges with the size of the cell as the defect's own region does, here
-with a few hundred sites:
+As soon as the cell contains the strongly distorted region around the defect, the dipole
+hardly depends on the size of the cell. Here a few hundred sites are enough:
 
 ```python
 from mdapy.visualization import plot
@@ -70,25 +72,29 @@ with plot.style():
 
 ![Elastic dipoles of tungsten's defects](images/elastic-dipole.png)
 
-*The elastic dipoles of a [111] dumbbell and of a vacancy in tungsten against the sites
-of the cell, from 54 to 2000: from 432 sites on they move by less than 0.2 %.*
+*The elastic dipoles of a [111] dumbbell and of a vacancy in tungsten against the number of
+sites in the cell, from 54 to 2000. From 432 sites on they change by less than 0.2 %.*
+
+The dipole of the vacancy is negative, because it pulls the crystal in. That of the dumbbell
+is positive. In tungsten it pushes more along its axis than across it.
 
 ## Parameters
 
+`elastic_dipole(perfect, defect, calculator, *, elastic=None, relax=True, max_force=1e-4, max_steps=10000)`
+
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `perfect` | `System` | | the perfect crystal, periodic, best in the box of its relaxed lattice |
+| `perfect` | `System` | | the perfect crystal in a periodic box, best with its relaxed lattice constant |
 | `defect` | `System` | | the crystal with the defect, in the same box |
 | `calculator` | `Calculator` | | computes the energy, the forces and the virial |
-| `elastic` | `ElasticResult` or (6, 6) float64 | `None` | the elastic constants of the perfect crystal in GPa, Voigt order, as [`elastic_constants`](elastic-constants.md) gives them, for the relaxation volume |
-| `relax` | bool | `True` | relax the positions of both crystals in their box; `False` takes them as they are, such as a saddle point of a [path](../simulation/neb.md) |
-| `max_force` | float64 | 1e-4 | convergence of the minimizations in eV/Å |
-| `max_steps` | int32 | 10000 | largest number of steps of each minimization |
+| `elastic` | `ElasticResult` or (6, 6) float64 | `None` | the elastic constants of the perfect crystal in GPa, in Voigt order, from [`elastic_constants`](elastic-constants.md). They are needed for the relaxation volume |
+| `relax` | bool | `True` | whether to relax the atoms of both crystals in their box. Use `False` for a structure that must stay as it is, such as the saddle point of a [path](../simulation/neb.md) |
+| `max_force` | float64 | 1e-4 | the largest force in eV/Å left after a relaxation |
+| `max_steps` | int32 | 10000 | the largest number of steps of each relaxation |
 
-The box stays that of the perfect crystal: the dipole is the stress the defect leaves in
-it. Build the defect with the [structure builder](../structures/build/defects.md), in a cell large
-enough that its own region, where the crystal is far from linear elasticity, is far from
-its images.
+Build the defect with the [structure builder](../structures/build/defects.md). The cell must
+be so large that the strongly distorted region around the defect is far from that of its
+periodic images. The box always stays that of the perfect crystal.
 
 ## Results
 
@@ -97,44 +103,47 @@ its images.
 | Attribute | Type | Meaning |
 |---|---|---|
 | `dipole` | (3, 3) float64 | the elastic dipole in eV, positive for a defect that pushes the crystal apart |
-| `relaxation_volume` | (3, 3) float64 or `None` | with `elastic`, the relaxation volume tensor in Å³; its trace is the relaxation volume |
+| `relaxation_volume` | (3, 3) float64 or `None` | the relaxation volume tensor in Å³, if `elastic` is given. Its trace is the relaxation volume |
 | `system` | `System` | the crystal with the defect, relaxed in the box of the perfect one |
 
-A vacancy pulls the crystal in: its dipole is negative. A dumbbell pushes it apart, more
-along its axis than across in tungsten. The relaxation volume is the change of volume of
-a crystal free of stress around the defect: with that of the atom removed or added, the
-formation volume.
+The relaxation volume is the change of the volume when the crystal around the defect can
+expand or shrink freely. To get the formation volume, add the volume of an atom for a
+vacancy, or subtract it for an interstitial.
 
 ## Errors
 
-`elastic_dipole` raises `InvalidParameter` if a crystal is not periodic in every
-direction, the two boxes differ, the calculator does not compute the energy, the forces
-and the virial, a minimization does not converge, or the elastic constants are not
-(6, 6) or cannot be inverted.
+`elastic_dipole` raises `InvalidParameter` when
+
+- one of the crystals is not periodic in every direction, or their boxes differ;
+- the calculator does not compute the energy, the forces and the virial;
+- a relaxation does not converge within `max_steps`;
+- the elastic constants are not of shape (6, 6), or cannot be inverted.
 
 ## Definition
 
-In the box of the perfect crystal of volume V, the defect leaves a mean stress
-$\bar\sigma_{ij}$, and its elastic dipole is
+In the box of the perfect crystal, of volume V, the defect causes a mean stress
+$\bar\sigma_{ij}$. After subtracting the stress of the perfect crystal, the elastic dipole
+is
 
 $$
-P_{ij} = -V\,\bar\sigma_{ij},
+P_{ij} = -V\,\bar\sigma_{ij}.
 $$
 
-the stress of the perfect crystal subtracted. In linear elasticity it is the first moment
-of the forces the defect exerts on the crystal around it, and the interactions of the
-defect with its images do not change the mean stress, so that it does not depend on the
-size of the cell
-([Varvenne and Clouet 2017](../reference/references.md#varvenne2017)). The energy of
-the defect under a homogeneous strain $\varepsilon$ changes by $-P_{ij}\varepsilon_{ij}$,
-and in a crystal free of stress it strains the box by
+In linear elasticity this is the first moment of the forces that the defect exerts on the
+crystal around it. The interaction of the defect with its periodic images does not change
+the mean stress, so the dipole does not depend on the size of the cell ([Varvenne and Clouet
+2017](../reference/references.md#varvenne2017)).
+
+If the crystal is strained homogeneously by $\varepsilon$, the energy of the defect changes
+by $-P_{ij}\varepsilon_{ij}$. If the crystal is free of stress, the defect strains it, and
+the relaxation volume tensor is
 
 $$
 \Delta V_{ij} = S_{ijkl}\,P_{kl},
 $$
 
-the relaxation volume tensor, $S$ the elastic compliance
-([Clouet et al. 2018](../reference/references.md#clouet2018)).
+where $S$ is the elastic compliance ([Clouet et al.
+2018](../reference/references.md#clouet2018)).
 
 !!! quote "Please cite"
     [Varvenne and Clouet (2017)](../reference/references.md#varvenne2017),

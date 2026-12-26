@@ -1,10 +1,13 @@
 # NEMD 热导率
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](../simulation/gpu.md)（势函数在其上时） · [LAMMPS](../simulation/in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](../simulation/gpu.md)（势函数在 GPU 上时） · [LAMMPS](../simulation/in-lammps.md)</p>
 
-`mdapy.properties.transport.nemd(system, potential, temperature)` 由非平衡分子动力学（NEMD）给出晶体沿某盒子矢量的热导率：一个高温和一个低温 Langevin 热浴驱动热量在两者之间流过晶体，热导率等于热流除以它建立的温度梯度。它在 MDAPY 中运行（CPU 或 [GPU](../simulation/gpu.md)），[LAMMPS 计算器](../simulation/potentials/lammps.md)则在 LAMMPS 中运行；热浴是 [`Langevin`](../simulation/controls.md) 控制。热浴控制的是开始时处于其切片中的原子，各为一组：在液体中这些原子会漂出其切片，热导率就没有意义了。液体应采用 [Green–Kubo](green-kubo.md) 热导率或 `convective=True` 的 [HNEMD](hnemd.md)；在液态氩和液态硅中，NEMD 给出的值是上述方法结果的四倍。
+`nemd` 像实验测量那样计算晶体的热导率（非平衡分子动力学，NEMD）。高温热浴和低温热浴使热量流过两者之间的晶体，热导率等于热流除以由此形成的温度梯度。这种方法适用于任何势函数，还能给出热导率怎样依赖于晶体的长度。
 
-40 K 下的固态氩，盒子长 8.4 nm、宽 4.2 nm，热浴为 45 和 35 K：
+!!! warning "只适用于晶体"
+    热浴作用于开始时位于其薄层中的原子。在液体中，这些原子会扩散离开，结果没有意义。在液态氩和液态硅中，得到的值是正确值的四倍。对液体请使用 [Green–Kubo](green-kubo.md)，或使用 `convective=True` 的 [HNEMD](hnemd.md)。
+
+下面以 40 K 的固态氩为例，盒子长 8.4 nm，宽 4.2 nm，两个热浴的温度为 45 K 和 35 K：
 
 <!-- skip-test -->
 ```python
@@ -30,7 +33,7 @@ result  # NEMD(0.6024 ± 0.018 W/(m K) at 40.0055 K over 84.48 Å)
 result.flux, result.gradient  # eV/(ps Å²) 和 K/Å
 ```
 
-302 500 步（1.2 ns）在 MDAPY 中用 8 个核运行 8 分钟。各切片的温度，以及测量期间热浴交换的热量：
+共 302 500 步，即 1.2 ns，在 8 个核上需要 8 分钟。绘制沿盒子的温度和热浴交换的热量，检查温度是否线性变化、热流是否稳定：
 
 <!-- skip-test -->
 ```python
@@ -56,30 +59,42 @@ with plot.style():
     plot.save(fig, "images/nemd", formats=("png",))
 ```
 
-![低温与高温热浴之间固态氩各切片的温度，以及热浴交换的热量](images/nemd.png)
+![低温热浴与高温热浴之间固态氩各薄层的温度，以及热浴交换的热量](images/nemd.png)
 
-*a：低温热浴位于盒子两端、高温热浴位于中间；两者之间温度线性下降，两侧都是 0.11 K/Å，在热浴处有跳变，因为那里的原子被强制热化。直线是除紧邻热浴的切片外各切片的拟合，其斜率给出梯度；紧邻热浴的切片偏离这些直线 0.1 到 0.3 K，热浴两侧相同。每个点位于其切片原子的平均位置，切片含一到两个原子面，面间距 2.64 Å。b：高温热浴给出的热量与低温热浴取走的热量在整个测量中以同一速率 0.152 eV/ps 增长：经过 200 ps 的 `relaxation` 后，从测量开始即为稳态。热流等于该速率除以两倍的盒子截面，因为热量从高温热浴向两个方向流动。*
+*a：沿盒子各薄层的温度。低温热浴在盒子两端，高温热浴在中间。两者之间温度线性变化，两侧都是 0.11 K/Å。直线是对热浴及其相邻薄层以外的所有薄层的拟合；热浴及其相邻薄层偏离直线 0.1 到 0.3 K。b：测量期间高温热浴放出的热量和低温热浴吸收的热量。两者以相同的恒定速率 0.152 eV/ps 增长，说明经过 200 ps 的 `relaxation` 后，热流已经稳定。*
+
+热量从高温热浴向两个方向流出，因此热流等于该速率除以盒子横截面积的两倍。
+
+## 参数 { #parameters }
+
+`nemd(system, potential, temperature, *, difference=None, axis=2, bins=20, damping=0.1, timestep=0.001, equilibration=10000, relaxation=50000, production=200000, every=100, blocks=5, seed=1, progress=None, cancel=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 晶体，带 `element` 列，处在沿 `axis` 周期、具有该温度下尺寸、沿该轴较长的盒子中 |
-| `potential` | `Calculator` | | | 相互作用：任何计算能量和力的计算器，在 MDAPY 中用 CPU 或 GPU，或在 LAMMPS 中 |
-| `temperature` | float64 | | K | 平均温度 |
-| `difference` | float64 | `temperature` 的五分之一 | K | 两个热浴的温差 |
-| `axis` | int32 | 2 | | 热流所沿的盒子矢量 |
-| `bins` | int32 | 20 | | 跨该矢量的切片数，偶数且至少 10 |
-| `damping` | float64 | 0.1 | ps | 热浴的阻尼时间 |
+| `system` | `System` | | | 晶体，带有 `element` 列，盒子沿 `axis` 周期且较长。盒子保持不变，因此必须采用该温度下的尺寸 |
+| `potential` | `Calculator` | | | 任意能给出能量和力的计算器。动力学在 MDAPY 中运行，可以在 CPU 或 GPU 上；用 [LAMMPS 计算器](../simulation/potentials/lammps.md)时在 LAMMPS 中运行 |
+| `temperature` | float64 | | K | 两个热浴的平均温度 |
+| `difference` | float64 | `temperature` 的五分之一 | K | 高温热浴比低温热浴高多少 |
+| `axis` | int32 | 2 | | 热量沿哪个盒子矢量流动 |
+| `bins` | int32 | 20 | | 沿 `axis` 把盒子分成多少个薄层，为不小于 10 的偶数 |
+| `damping` | float64 | 0.1 | ps | 热浴的阻尼时间，热浴是 [`Langevin`](../simulation/controls.md) 恒温器 |
 | `timestep` | float64 | 0.001 | ps | 时间步长 |
-| `equilibration` | int32 | 10000 | | 首先用 Nosé–Hoover 控温器在目标温度下运行的步数 |
-| `relaxation` | int32 | 50000 | | 测量前加热浴运行以达到稳态的步数 |
-| `production` | int32 | 200000 | | 测量步数 |
-| `every` | int32 | 100 | | 温度和热量采样之间的步数 |
-| `blocks` | int32 | 5 | | 测量中用于估计标准误差的分块数，至少 2 |
+| `equilibration` | int32 | 10000 | | 使整个晶体达到给定温度的步数 |
+| `relaxation` | int32 | 50000 | | 测量之前有热浴的步数，在此期间热流趋于稳定 |
+| `production` | int32 | 200000 | | 测量的步数 |
+| `every` | int32 | 100 | | 每隔多少步记录一次温度和热量 |
+| `blocks` | int32 | 5 | | 为估计误差，把测量分成多少段，至少 2 段 |
 | `seed` | int32 | 1 | | 初始速度和热浴的随机数种子 |
-| `progress` | callable | `None` | | 以 `progress(done, total)`（已运行步数）调用 |
-| `cancel` | `CancelToken` | `None` | | 停止计算，计算抛出 `Cancelled` |
+| `progress` | callable | `None` | | 以 `progress(done, total)` 的形式调用，参数是已运行的步数和总步数 |
+| `cancel` | `CancelToken` | `None` | | 停止计算，并抛出 `Cancelled` |
 
-**盒子尺寸。** 比热浴间距长的声子无法像体相中那样携带热量：NEMD 的热导率随盒子长度增大而趋近体相值。对 40 K、宽 4.2 nm 的固态氩，每个长度在一块 GPU 上运行三次 1 ns，得到
+**薄层。** 沿轴的第一个薄层是低温热浴，中间的薄层是高温热浴，其他所有原子的运动都不加恒温器。每个薄层包含哪些原子在开始时确定，之后不变，热浴和温度的计算都是如此。这样，热浴中的原子振动越过薄层边缘时，不会改变相邻薄层的温度。
+
+**温差。** 只要热浴之间的温度仍然线性变化，`difference` 越大，误差越小。
+
+### 盒子的长度 { #the-length-of-the-box }
+
+自由程超过热浴间距的声子不能走完全程，携带的热量比在大晶体中少，因此热导率随盒子长度增大。对 40 K 的固态氩，盒子宽 4.2 nm，在 GPU 上三次 1 ns 运行的平均值为：
 
 | 长度 | κ (W/(m K)) |
 |---|---|
@@ -88,40 +103,49 @@ with plot.style():
 | 16.9 nm | 0.69 ± 0.02 |
 | 33.8 nm | 0.76 ± 0.02 |
 
-1/κ 对 1/L 的直线在无限长度处达到 0.90 ± 0.03 W/(m K)。8.4 nm 的三次运行散布在 0.566 到 0.597 W/(m K)，上面那次在 CPU 上给出 0.602，与单次运行由分块得到的误差 0.015 到 0.025 W/(m K) 相容。应取不同种子运行的平均，并比较长度递增的盒子。[Green–Kubo 关系](green-kubo.md)和 [HNEMD](hnemd.md) 不需要这样的长度。
+要得到大晶体的值，可以绘制 1/κ 随 1/L 的变化，再把直线外推到 1/L = 0。这里得到 0.90 ± 0.03 W/(m K)。
 
-**切片和热浴。** 无论用于温度还是热浴，每个切片都是开始时处于其中的原子组：组不变，适用于原子停留在其切片中的晶体。沿轴的第一个切片中的原子是低温热浴，中间切片中的原子是高温热浴；其余在恒能量下运行。因此，热浴中振动越过其切片边界的原子不会计入相邻切片的温度；如果按每次采样时原子所在位置划分切片，它会加热或冷却相邻切片，且热浴一侧比另一侧更甚。`difference` 越大误差越小，只要梯度保持线性。
+由各段得到的单次运行的误差（这里为 0.015 到 0.025 W/(m K)）与各次运行之间的离散程度一致。8.4 nm 的三次运行给出 0.566 到 0.597 W/(m K)，上面的示例给出 0.602 W/(m K)。请用不同的种子多次运行并取平均。[Green–Kubo](green-kubo.md) 和 [HNEMD](hnemd.md) 不需要这种外推。
 
 ## 结果 { #results }
 
-`nemd` 返回一个 `NEMD`；所有数组都是只读的。
+`nemd` 返回 `NEMD`。所有数组都只读。
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `temperature` | float64 | K | 测量期间的平均温度 |
+| `temperature` | float64 | K | 测量期间所有原子的平均温度 |
 | `kappa` | float64 | W/(m K) | 沿轴的热导率 |
-| `error` | float64 | W/(m K) | 其标准误差，由测量分块得到 |
-| `flux` | float64 | eV/(ps Å²) | 通过盒子每一半的热流 |
-| `gradient` | float64 | K/Å | 温度梯度，两半的平均 |
-| `positions` | (B,) float64 | Å | 开始时各切片原子沿轴的平均位置 |
-| `temperatures` | (B,) float64 | K | 各切片原子的平均温度 |
-| `times` | (S,) float64 | ps | 测量中各记录的时间 |
-| `hot`, `cold` | (S,) float64 | eV | 自测量开始起，高温热浴和低温热浴给出的热量，低温热浴的为负 |
-| `length` | float64 | Å | 盒子垂直于切片方向的长度 |
-| `area` | float64 | Å² | 切片面积 |
+| `error` | float64 | W/(m K) | 热导率的标准误差，由各段得到 |
+| `flux` | float64 | eV/(ps Å²) | 流过盒子每一半的热流 |
+| `gradient` | float64 | K/Å | 温度梯度，取两半的平均 |
+| `positions` | (B,) float64 | Å | 开始时每个薄层中的原子沿轴的平均位置 |
+| `temperatures` | (B,) float64 | K | 每个薄层中原子的平均温度 |
+| `times` | (S,) float64 | ps | 测量中每次记录的时间，从 0 开始 |
+| `hot`、`cold` | (S,) float64 | eV | 从测量开始起，高温热浴和低温热浴放出的热量。低温热浴的值变为负数 |
+| `length` | float64 | Å | 盒子在垂直于薄层方向上的长度 |
+| `area` | float64 | Å² | 薄层的面积 |
+
+## 错误 { #errors }
+
+以下情况 `nemd` 抛出 `InvalidParameter`：
+
+- 盒子沿该轴不是周期的，或 `axis` 不是 0、1 或 2；
+- 温度不为正，或 `difference` 不在零与温度的两倍之间；
+- `bins` 为奇数或小于 10，或某个薄层没有原子；
+- 某个步数、`damping` 或 `seed` 不为正；
+- `blocks` 小于 2，或每段的记录少于两次；
+- `potential` 不是计算器。
+
+它还会抛出 [`MolecularDynamics`](../simulation/running.md) 的错误；取消计算时抛出 `Cancelled`。
 
 ## 定义 { #definition }
 
-单位时间、单位面积上热浴驱动通过盒子每一半的热量为
+流过盒子每一半的热流为
 
 $$
 J = \frac{1}{2A}\,\frac{1}{2}\left(\frac{dQ_\mathrm{hot}}{dt} - \frac{dQ_\mathrm{cold}}{dt}\right),
 $$
 
-其中 $A$ 为切片面积，$Q_\mathrm{hot}$ 和 $Q_\mathrm{cold}$ 为热浴给出的热量，其斜率在测量上拟合得到；热导率为 $\kappa = J / |dT/dz|$，$dT/dz$ 是两半中各切片温度斜率的平均，紧邻热浴的切片除外。含 $N$ 个原子的切片的温度为 $\sum_i m_i v_i^2 / (3 N k_B)$。
+其中 $A$ 是薄层的面积，$Q_\mathrm{hot}$ 和 $Q_\mathrm{cold}$ 是两个热浴放出的热量，它们的斜率在整个测量期间拟合得到。热导率为 $\kappa = J / |dT/dz|$。梯度 $dT/dz$ 是两半中温度斜率的平均值，不计热浴及其相邻的薄层。含 $N$ 个原子的薄层的温度为 $\sum_i m_i v_i^2 / (3 N k_B)$，其中 $m_i$ 和 $v_i$ 是其中原子的质量和速度，$k_B$ 是 Boltzmann 常数。
 
-## 错误 { #errors }
-
-当盒子沿轴不周期、温度不为正、温差不为正或不小于温度的两倍、轴不是 0、1 或 2、切片数为奇数或小于 10、切片中没有原子、步数或阻尼时间不为正、分块少于两个或每个分块少于两个样本、`potential` 不是计算器，以及出现 [`MolecularDynamics`](../simulation/running.md) 的错误时，`nemd` 抛出 `InvalidParameter`；被中止时抛出 `Cancelled`。
-
-<!-- translated from 379cfa044675 -->
+<!-- translated from 26e217d85b6c -->

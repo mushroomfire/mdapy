@@ -1,10 +1,11 @@
 # Papers citing MDAPY
 
-The papers that cite [the MDAPY paper](https://doi.org/10.1016/j.cpc.2023.108764),
-by year, as we compile them from [OpenAlex](https://openalex.org) and by hand. A paper
-of yours is missing? [Tell us](reporting.md), and we add it.
+This page lists, by year, the papers that cite
+[the MDAPY paper](https://doi.org/10.1016/j.cpc.2023.108764). The list is compiled from
+[OpenAlex](https://openalex.org) and by hand. If one of your papers is missing, please
+[tell us](reporting.md), and we will add it.
 
-53 papers, as of 6 November 2026.
+The list has 53 papers as of 6 November 2026:
 
 | Year | Papers |
 |---|---|

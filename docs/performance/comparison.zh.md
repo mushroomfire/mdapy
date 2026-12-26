@@ -1,28 +1,42 @@
 # MDAPY、OVITO 和 freud
 
-MDAPY 与 [OVITO](https://www.ovito.org) 和 [freud](https://freud.readthedocs.io) 共有的分析，用相同的参数在相同的体系上计算，体系从 4 000 到 200 万原子。只有当某个程序逐个原子地给出与 MDAPY 相同的结果时才对它计时。
+本页比较 MDAPY 与 [OVITO](https://www.ovito.org) 和 [freud](https://freud.readthedocs.io) 共有的分析。所有程序都用相同的参数计算相同的体系，体系有 4 000 到 200 万个原子。只有结果与 MDAPY 逐个原子一致的程序才计时。
 
 ## 结果 { #results }
 
-Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon Gold 6248（40 核，两个 NUMA 节点），191 GB，Linux。Python 3.13，用 GCC 12.3 构建的 MDAPY 2.1.0rc1，pip 安装的 OVITO 3.17.1 和 freud 3.6.1，各用 40 个线程。[读写文件](files.md)和[构建结构](builders.md)在另一个节点上运行，该节点为 Intel Xeon Gold 6148，因此它们的时间不能与本页比较。
+各程序在 Aalto 大学 Triton 集群的一个节点上运行，节点上没有别的作业。它有两颗 Intel Xeon Gold 6248（40 核，两个 NUMA 节点）和 191 GB 内存，系统是 Linux。版本为 Python 3.13，用 GCC 12.3 构建的 MDAPY 2.1.0rc1，以及用 pip 安装的 OVITO 3.17.1 和 freud 3.6.1。每个程序使用 40 个线程。[读写文件](files.md)和[构建结构](builders.md)在另一种节点上运行，它用的是 Intel Xeon Gold 6148，所以不要把它们的时间与本页的比较。
 
-![各案例和规模下 OVITO 与 freud 的时间与 MDAPY 时间之比](images/comparison.png)
+![各个案例和规模下，OVITO 和 freud 的时间与 MDAPY 的时间之比](images/comparison.png)
 
-*MDAPY 快多少倍：每个案例一行，增益最大的在上方；每个规模一个点，原子数越多点越大、颜色越深；右侧数字是最大规模下的加速比。在 1× 左侧时另一个程序更快。*
+*MDAPY 的速度是其他程序的多少倍。每行是一个案例，倍数最大的在最上面。每个点是一种规模，原子越多，点越大，颜色越深。右边的数字是最大规模的倍数。点在 1× 左边时，另一个程序更快。*
 
 ### 结果说明 { #what-they-show }
 
-- **OVITO**：在 200 万原子时，MDAPY 在两者共有的每项分析中都更快。建立近邻列表快 7.5 倍、内存为四分之一，Voronoi 胞快 22 到 24 倍，在 Voronoi 面上计算 Steinhardt 参数快 502 倍（1.3 s 对 11 分钟），查找团簇快 5.7 倍；其他分析用时为对方的 1/3.7 到 1/1.2。从 32 000 原子起，只有原子应变不更快：约 100 000 原子以下 OVITO 更快（4 000 时快 3 倍，32 000 时快 1.3 倍），在 256 000 时 MDAPY 快 1.1 倍，200 万时快 1.2 倍。
-- **freud**：从 256 000 原子起，MDAPY 在每项分析中都更快：近邻列表快 23 到 26 倍、内存为七分之一；12 个最近邻快 6 到 9 倍；Voronoi 胞快 32 到 39 倍；在 Voronoi 面上计算 Steinhardt 参数快 39 到 42 倍；Steinhardt 参数和径向分布函数快 2.9 到 4.7 倍；团簇分析快 2.2 到 2.5 倍。在 32 000 原子时两者的团簇分析持平。
-- **多个分析共用一次近邻搜索**：在 200 万原子时，用同一个列表对铜做六项分析需 0.80 s，而六个案例分别计时合计 1.54 s（256 000 时为 0.11 s 对 0.21 s；单独计时的径向分布函数算到 6 Å 而不是 5 Å）。OVITO 的六项流水线用时约等于各案例之和（2.97 s 对 3.11 s）。
-- **按需给出 Voronoi 面**：200 万个胞的体积和配位数，MDAPY 用 0.99 s 和 205 MB；加上每个面及其邻居、面积和棱，用 1.17 s 和 1.7 GB。
-- **多面体模板匹配**在需要时查找每个原子的近邻：200 万原子时在体系之外占 174 MB，OVITO 为 248 MB。
-- **轨迹**：从 dump 读入 20 帧计算均方位移，大部分时间用于读取，从 32 000 原子起用时为 OVITO 的 1/1.7 到 1/1.6。
-- **4 000 原子**只需几毫秒；此规模下，相对 OVITO，MDAPY 除团簇分析、Wigner–Seitz 占据数和原子应变外在每项分析中都更快，均方位移持平；相对 freud，除团簇分析（0.0056 s 对 0.0009 s）外都更快，12 个最近邻持平。
+- **200 万个原子时与 OVITO 相比**：在共有的每项分析中，MDAPY 都更快。
+    - 建立近邻列表的速度是 7.5 倍，内存只需要 OVITO 的四分之一。
+    - 计算 Voronoi 胞的速度是 22 到 24 倍。
+    - 用 Voronoi 面计算 Steinhardt 参数的速度是 502 倍（1.3 s 对 11 分钟）。
+    - 查找团簇的速度是 5.7 倍。
+    - 其他所有分析的速度是 1.2 到 3.7 倍。
+- **规模较小时与 OVITO 相比**：从 32 000 个原子起，只有原子应变这一项分析，MDAPY 并不总是更快。在这项分析中，4 000 个原子时 OVITO 的速度是 MDAPY 的 3 倍，32 000 个原子时是 1.3 倍。256 000 个原子时，MDAPY 的速度是 OVITO 的 1.1 倍，200 万个原子时是 1.2 倍。
+- **与 freud 相比**：从 256 000 个原子起，MDAPY 在每项分析中都更快。32 000 个原子时，两者的团簇分析一样快。从 256 000 个原子起，MDAPY 的速度是 freud 的若干倍：
+    - 近邻列表：23 到 26 倍，200 万个原子时，内存是 freud 的七分之一；
+    - 12 个最近邻：6 到 9 倍；
+    - Voronoi 胞：32 到 39 倍；
+    - 用 Voronoi 面计算的 Steinhardt 参数：39 到 42 倍；
+    - 用 12 个最近邻计算的 Steinhardt 参数，以及径向分布函数：2.9 到 4.7 倍；
+    - 团簇分析：2.2 到 2.5 倍。
+- **几项分析共用一次近邻搜索**：对铜做六项分析并共用一个近邻列表，200 万个原子时，MDAPY 需要 0.80 s，而六个案例分别计时共需要 1.54 s。256 000 个原子时，分别是 0.11 s 和 0.21 s。（共用列表时，径向分布函数算到 5 Å，单独计算时算到 6 Å。）OVITO 用一条流水线做这六项分析，所用的时间与六个案例之和差不多，分别是 2.97 s 和 3.11 s。
+- **需要时才给出 Voronoi 面**：不要各个面时，MDAPY 计算 200 万个胞的体积和配位数需要 0.99 s 和 205 MB。要给出每个面和它的近邻、面积和棱时，需要 1.17 s 和 1.7 GB。
+- **多面体模板匹配**只在需要时才查找每个原子的近邻。200 万个原子时，除体系以外它占用 174 MB，OVITO 占用 248 MB。
+- **轨迹**：从 dump 文件读取 20 帧并计算均方位移，从 32 000 个原子起，速度是 OVITO 的 1.6 到 1.7 倍。大部分时间用于读取。
+- **4 000 个原子**时，MDAPY 完成单帧的各项分析需要 1 到 15 ms。这时 MDAPY 在大多数分析中也更快。例外是：
+    - 与 OVITO 相比：团簇分析、Wigner–Seitz 占据数和原子应变是 OVITO 更快，均方位移两者一样快；
+    - 与 freud 相比：团簇分析是 freud 更快（0.0009 s 对 0.0056 s），12 个最近邻两者差不多一样快。
 
 ### 时间和内存 { #times-and-memory }
 
-每个规模下的每个案例：三次中最短的时间，以及每次计算在体系之外占用的内存，即进程的峰值常驻内存减去计时之前的峰值。
+每个时间都是三次中最短的。内存是计算本身所需的内存，不包括体系，即进程常驻内存的峰值减去计时之前的峰值。
 
 #### OVITO { #ovito }
 
@@ -161,7 +175,7 @@ Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon 
 | Ackland–Jones 分析 | fcc Cu | `AcklandJonesAnalysis()` | `AcklandJonesModifier()` | |
 | 多面体模板匹配 | fcc Cu | `PolyhedralTemplateMatching()` | `PolyhedralTemplateMatchingModifier()` | |
 | 中心对称参数 | fcc Cu | `CentroSymmetryParameter(12)` | `CentroSymmetryModifier(num_neighbors=12)` | |
-| 金刚石结构 | 金刚石 Si | `DiamondStructure()` | `IdentifyDiamondModifier()` | |
+| 金刚石结构 | 金刚石结构的 Si | `DiamondStructure()` | `IdentifyDiamondModifier()` | |
 | Steinhardt q2–q6，12 个近邻 | fcc Cu | `SteinhardtParameters((2, 3, 4, 5, 6), num_neighbors=12)` | `SteinhardtParametersModifier(neighbor_mode=NearestNeighbors, num_neighbors=12, max_l=6)` | `Steinhardt([2, 3, 4, 5, 6])`，使用 `{"num_neighbors": 12, "exclude_ii": True}` |
 | Steinhardt q2–q6，Voronoi | fcc Cu | `SteinhardtParameters((2, 3, 4, 5, 6), voronoi=True, weighted=True)` | `SteinhardtParametersModifier(neighbor_mode=Voronoi, max_l=6)` | `Voronoi()`，再在其近邻上用 `Steinhardt([2, 3, 4, 5, 6], weighted=True)` |
 | 径向分布函数 | fcc Cu | `RadialDistributionFunction(6.0, bins=200)` | `CoordinationAnalysisModifier(cutoff=6.0, number_of_bins=200)` | `RDF(bins=200, r_max=6.0)` |
@@ -170,34 +184,50 @@ Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon 
 | 带面的 Voronoi 胞 | fcc Cu | `VoronoiAnalysis(faces=True)` | `VoronoiAnalysisModifier(generate_bonds=True)` | `Voronoi()` |
 | 团簇分析，2 Å | 随机点 | `ClusterAnalysis(cutoff=2.0)` | `ClusterAnalysisModifier(cutoff=2.0, sort_by_size=True)` | `Cluster()`，使用 `{"r_max": 2.0}` |
 | Wigner–Seitz 占据数 | fcc Cu，0.5 % 空位 | `WignerSeitz(reference)` | `WignerSeitzAnalysisModifier()` | |
-| 原子应变，3 Å | 应变的 fcc Cu | `AtomicStrain(reference, 3.0)` | `AtomicStrainModifier(cutoff=3.0)` | |
+| 原子应变，3 Å | 有应变的 fcc Cu | `AtomicStrain(reference, 3.0)` | `AtomicStrainModifier(cutoff=3.0)` | |
 | 均方位移，20 帧 | 随机行走的 fcc Cu，从 dump 读入 | `MeanSquaredDisplacement(unwrap=False).compute(read_trajectory(path))` | 对文件各帧用 `DiffusionModifier()` | |
 | 铜的六项分析，一次近邻搜索 | fcc Cu | `NeighborList.build(system, 5.0)` 交给自适应共近邻、Ackland–Jones、中心对称、Steinhardt（12 个近邻）、5 Å 内的径向分布函数和 3 Å 内的键角分析 | 六个修改器组成的一条流水线 | |
 | Steinhardt q2–q6 与 RDF，一次近邻搜索 | fcc Cu | `NeighborList.build(system, 5.0)` 交给两者 | 两个修改器组成的一条流水线 | 两者共用一个 `AABBQuery` |
 
-fcc 铜的原子沿每个轴随机位移 0.1 Å，如同室温下的情形；硅为 0.05 Å。随机点的密度与铜相同，截断半径为 2 Å 时接近逾渗，因此形成各种尺寸的团簇；有近邻距离与 2 Å 相差在 1e-4 Å 以内的点被剔除，使单精度给出相同的键。OVITO 的配位分析在计算径向分布函数的同时还统计每个原子的近邻数。
+fcc 铜的原子沿每个轴随机位移 0.1 Å，与室温时相当；硅的原子随机位移 0.05 Å。随机点的密度与铜相同。截断半径为 2 Å 时，它们接近逾渗，所以会形成各种大小的团簇。如果一个点有近邻的距离与截断半径相差不到 1e-4 Å，就去掉这个点，这样单精度也得到同样的键。OVITO 的配位分析在计算径向分布函数时，还统计每个原子的近邻数。
 
 ## 测量方法 { #how-it-is-measured }
 
-- 每个程序在各自的进程中运行，线程数相同（`MDAPY_NUM_THREADS`、`OVITO_THREAD_COUNT` 和 `freud.parallel.set_num_threads`）。
-- 计时之前，由一个单独的进程用 MDAPY 和另一个程序计算该案例并比较结果。OVITO 与 MDAPY 一样用双精度计算：结构类型、团簇大小、占据数和分箱相同，浮点值相差在 1e-10 以内（Voronoi 面加权的 Steinhardt 参数为 1e-8，其面积来自两次剖分）；近邻列表要求每个原子的近邻数相同、距离之和相同；Voronoi 胞要求体积和面数相同，带面时每个原子上 OVITO 的键数与之相同，但零面积的面除外：在数百万原子的剖分中，这种面一方找得到而另一方找不到（涉及的原子至多为十万分之一，带面时至多为十万分之二）。freud 用单精度计算，在 600 Å 的盒子中把位置舍入约 3e-5 Å：数值在 1e-4 内一致；近邻数和径向分布函数的分箱，差异不超过与截断半径或分箱边界距离小于 1e-4 Å 的原子对数目；12 个最近邻的 Steinhardt 参数与 MDAPY 用 freud 所持位置计算的值在 3e-4 内一致，限第 12 和第 13 近邻相距超过 1e-4 Å 的原子，即几乎全部（freud 的单精度球谐函数除百万分之几的原子外相差 2e-5，这些原子最多 2e-4）；freud 中面积大于 0.01 Å² 的每个 Voronoi 面都是 MDAPY 的一个面，freud 遗漏的远邻面面积都小于 0.02 Å²，因此其 Voronoi 面上的 Steinhardt 参数在 1e-3 内一致。均方位移在 1e-10 内一致。结果不同的程序不予计时。
-- 每个进程先对 500 原子计算该案例，使库的加载和线程启动不计入时间，然后对目标体系计算三次，取最短时间。
-- 时间从调用到得出结果，包含每一次近邻搜索。构建体系以及把它转换为 OVITO 的数据集合或 freud 的盒子和点不计时。OVITO 每次计算一条新的流水线，因此没有任何缓存。
-- 进程内存增长超过 170 GB 或运行超过 15 分钟即停止（200 万原子的 Voronoi 面 Steinhardt 参数为 80 分钟，OVITO 每次需 11 分钟）；若前一规模预测内存会超限，则跳过该规模。
+- 每个程序在自己的进程中运行，线程数相同（`MDAPY_NUM_THREADS`、`OVITO_THREAD_COUNT` 和 `freud.parallel.set_num_threads`）。
+- 计时之前，用一个单独的进程，以 MDAPY 和另一个程序计算这个案例，并比较结果，方法见[下文](#how-the-results-are-compared)。结果不一致的程序不计时。
+- 每个进程先对 500 个原子计算这个案例，这样加载库和启动线程不计入时间。然后对目标体系计算三次，取最短的时间。
+- 时间从调用开始，到得到结果为止，包括所有的近邻搜索。它不包括构建体系，也不包括把体系转换成 OVITO 的数据集合，或 freud 的盒子和点。OVITO 每次都计算一条新的流水线，所以没有缓存的内容。
+- 如果进程使用的内存超过 170 GB，或者运行超过 15 分钟，就停止它。200 万个原子时，用 Voronoi 面计算 Steinhardt 参数的时限是 80 分钟，因为 OVITO 每次计算需要 11 分钟。如果由前一种规模推算出内存会不够，就跳过这种规模。
+
+### 怎样比较结果 { #how-the-results-are-compared }
+
+**OVITO** 与 MDAPY 一样用双精度计算。下面各项必须一致：
+
+- 结构类型、团簇大小、占据数和各分箱中的计数必须相同；
+- 浮点数的差必须在 1e-10 以内，均方位移也是如此。对于用 Voronoi 面加权的 Steinhardt 参数，容差是 1e-8，因为面积来自两个不同的剖分；
+- 在近邻列表中，每个原子的近邻数必须相同，近邻距离之和也必须相同；
+- Voronoi 胞的体积和面数必须相同。计算各个面时，每个原子在 OVITO 中的键数还必须等于在 MDAPY 中的面数。在几百万个原子中，有时一个剖分找到一个面积为零的面，而另一个没有找到。这种情况最多允许每 100 000 个原子中有一个，计算各个面时最多两个。
+
+**freud** 用单精度计算，在 600 Å 的盒子中，位置的舍入误差约为 3e-5 Å。因此容差更大：
+
+- 数值的差必须在 1e-4 以内；
+- 近邻数和径向分布函数各分箱中的计数，差别只能来自这样的原子对：它们的距离与截断半径或分箱的边界相差不到 1e-4 Å；
+- 对于 12 个最近邻的 Steinhardt 参数，用来比较的是 MDAPY 由 freud 舍入后的位置算出的值，差必须在 3e-4 以内。只比较第 12 个和第 13 个近邻的距离相差超过 1e-4 Å 的原子，这几乎是全部原子。freud 的球谐函数用单精度计算，由此产生的差别最大为 2e-5，每一百万个原子中有几个可达 2e-4；
+- freud 中每个大于 0.01 Å² 的 Voronoi 面，在 MDAPY 中也必须有。freud 会漏掉一些较远近邻的面，它们都小于 0.02 Å²，所以它用 Voronoi 面计算的 Steinhardt 参数只一致到 1e-3 以内。
 
 ## 运行 { #running-it }
 
-比较脚本是源码仓库中的 `benchmarks/comparison.py`。它需要 OVITO（`pip install ovito`）、freud（`pip install freud-analysis`），绘图还需要 matplotlib。
+脚本是源码仓库中的 `benchmarks/comparison.py`。它需要 OVITO（`pip install ovito`）和 freud（`pip install freud-analysis`），画图还需要 matplotlib。
 
 ```bash
-python benchmarks/comparison.py run                     # every case
+python benchmarks/comparison.py run                     # 所有案例
 python benchmarks/comparison.py run cna voronoi --sizes 4000 32000 --threads 1
 python benchmarks/comparison.py run --sizes 4000 32000 256000 2048000 \
-    --threads 40 --memory 170 --timeout 900                # as above
-python benchmarks/comparison.py table results.json      # Markdown tables
+    --threads 40 --memory 170 --timeout 900                # 与上面相同
+python benchmarks/comparison.py table results.json      # Markdown 表格
 python benchmarks/comparison.py plot results.json ratio.png
 ```
 
-`run` 把每个案例和规模的一行 JSON 追加到 `results.json`（选项 `--output`）：机器、版本、各程序结果的一致性，以及各自的时间和峰值内存。新案例是 `_cases()` 中的一个 `Case`：如何构建其体系、MDAPY 的调用，以及对每个其他程序的调用和如何将其结果与 MDAPY 的结果比较。
+命令 `run` 把每个案例和规模的一行 JSON 追加到 `results.json`，或追加到用 `--output` 指定的文件。这一行包括机器、版本、各程序的一致程度，以及它们的时间和内存峰值。要增加一个案例，就在 `_cases()` 中加一个 `Case`。它说明怎样构建体系和怎样调用 MDAPY，并对每个其他程序说明怎样调用它，以及怎样把它的结果与 MDAPY 的比较。
 
-<!-- translated from 8d154c05e2b7 -->
+<!-- translated from fb8a9ecdf175 -->

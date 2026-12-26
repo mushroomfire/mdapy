@@ -1,14 +1,12 @@
 # Frozen values
 
-`freeze` gives the atoms of one frame the values a column has in another,
-such as the first of a trajectory, matched by their ids, as OVITO's freeze
-property. It keeps a property of the start, such as where each atom was or
-its structure, at hand in every later frame, to compare with what the atom is
-now.
+`freeze` copies the values of a column from one frame to the atoms of another. In this way
+a later frame can keep a property of the start, such as the place or the structure that
+each atom had, so that you can compare it with the present state. The function matches the
+atoms by their ids.
 
-Copper melts at 2500 K, here in [molecular dynamics](../simulation/running.md) for
-10 ps.
-Where did each atom of the liquid start?
+The example asks where each atom of a melt started. It melts copper at 2500 K with 10 ps
+of [molecular dynamics](../simulation/running.md):
 
 ```python
 import numpy as np
@@ -36,7 +34,8 @@ changed = liquid.where("cna_structure != cna_structure_frozen")
 changed.sum()  # 1728: every atom, the crystal has melted
 ```
 
-The crystal and the liquid, each atom in the color of where it started along x:
+The next code draws the crystal and the liquid. The color of each atom shows where it
+started along x:
 
 ```python
 from mdapy.visualization import render, write_png
@@ -62,10 +61,10 @@ write_png(
 
 ![Atoms colored by where they started](images/freeze.png)
 
-*Left: the crystal, colored from blue to red along x. Right: the liquid after 10 ps,
-each atom still in the color of where it started: the stripes have mixed over some
-ångströms, and atoms that crossed the periodic boundary at the ends of the box carry
-their color to the other side.*
+*Copper before and after melting. Left: the crystal, colored from blue to red along x.
+Right: the liquid after 10 ps, where each atom still has the color of its starting
+position. The colored stripes have mixed over some ångströms. Atoms that crossed the
+periodic boundary at the ends of the box have taken their color to the other side.*
 
 ## Parameters
 
@@ -73,23 +72,25 @@ their color to the other side.*
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `system` | `System` | | the frame that takes the values |
-| `reference` | `System` | | the frame of the values, its atoms matched by the `id` column where both have one, else in the same order |
-| `column` | str | | a column, a component such as `"positions.z"` or an expression over the columns |
-| `name` | str | `None` | the new column; by default the column, its dots as underscores, followed by `_frozen` |
+| `system` | `System` | | the frame that receives the values |
+| `reference` | `System` | | the frame with the values. If both frames have an `id` column, the atoms are matched by the ids; otherwise they must be in the same order |
+| `column` | str | | a column, a component such as `"positions.z"`, or an expression over the columns |
+| `name` | str | `None` | the name of the new column; by default the name of the column with underscores in place of dots, followed by `_frozen` |
 
 ## Results
 
-The system with the values of the reference in the new column; its other
-columns as they are.
+`freeze` returns the system with the values of the reference in the new column. The other
+columns do not change.
 
 ## Errors
 
-`MissingProperty` if an atom of the system is not in the reference;
-`InvalidParameter` for repeated ids in the reference or, without ids, a
-reference of another number of atoms.
+`freeze` raises `MissingProperty` when an atom of the system is not in the reference. It
+raises `InvalidParameter` when the reference has repeated ids, or when there are no ids
+and the reference has another number of atoms.
 
 ## See also
 
-- [Difference between frames](frame-difference.md): the change since the reference.
-- OVITO [Freeze property](https://docs.ovito.org/reference/pipelines/modifiers/freeze_property.html).
+- [Difference between frames](frame-difference.md) computes the change since the
+  reference.
+- OVITO has the same function as [Freeze
+  property](https://docs.ovito.org/reference/pipelines/modifiers/freeze_property.html).

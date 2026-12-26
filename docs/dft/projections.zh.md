@@ -1,8 +1,13 @@
 # 投影态密度
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
-各电子态投影到赝势所带的原子赝轨道上（例如铁的 3s、4s、3p 和 3d），这些赝轨道按 Löwdin 方法正交归一化（超软和 PAW 赝势在其重叠算符下进行），做法同 Quantum ESPRESSO 的 `projwfc.x`。`projected_dos` 给出每个原子、每个赝轨道的态密度（其各 m 分量合在一起），形式同 `dos` 给出的总态密度；`populations` 给出自洽场中每个赝轨道的电子数，有自旋时还给出其磁矩。二者都是 `ElectronicStructure` 的方法，它是 [`electronic_structure(system, dft)`](electronic-structure.md) 的结果，该函数运行一次自洽场；下面的 `structure` 就是这样一个对象。
+通过投影可以知道每个原子轨道对电子态贡献多少。MDAPY 把电子态投影到赝势文件所含的原子赝轨道上，例如铁的 3s、3p、3d 和 4s。有两个方法：
+
+- `projected_dos` 返回每个原子每个赝轨道的态密度，已对轨道的各个 m 求和，形式与 `dos` 返回的总态密度相同；
+- `populations` 返回自洽计算中每个赝轨道上的电子数，考虑自旋时还有磁矩。
+
+两者都是 [`electronic_structure(system, dft)`](electronic-structure.md) 返回的 `ElectronicStructure` 的方法，下文把这个对象称为 `structure`。与 Quantum ESPRESSO 的 `projwfc.x` 一样，赝轨道先用 Löwdin 方法正交归一化，超软和 PAW 赝势还计入重叠算符。
 
 <!-- skip-test -->
 ```python
@@ -34,23 +39,34 @@ with plot.style():
 
 ![铁的投影态密度](images/electronic-projected.png)
 
-*铁磁铁的态密度（灰色），自旋向上在上方、向下在下方，以及其 3d 赝轨道的态密度；该赝轨道几乎包含了费米能级 5 eV 以内的全部态密度：向上自旋态填满，向下自旋态半空，即 3d 的 2.4 μB。*
+*铁磁性铁的总态密度（灰色）和其中 3d 赝轨道的部分（彩色），自旋向上画在轴的上方，自旋向下画在下方。在费米能级上下 5 eV 以内，几乎全部态密度都来自 3d 态。自旋向上的 3d 态已占满，自旋向下的占据一半左右，所以 3d 磁矩为 2.4 μB。*
 
-旋量按自旋向上和自旋向下投影到每个赝轨道上，全相对论赝势的轨道还投影到态 $|l\,j\,m_j\rangle$ 上，做法同 `projwfc.x`：它们的通道在标签中带有 j，如金的 `(0, "5D5/2", 2)` 和 `(0, "5D3/2", 2)`。磁化旋量在标量相对论赝轨道上的磁矩是矢量，(C, 3)；在全相对论赝轨道上则不给出磁矩。
+结果的形式取决于自旋的类型：
+
+- **旋量，使用标量相对论赝势**：分别投影到自旋向上和自旋向下的每个赝轨道上。如果旋量带有磁化强度，磁矩就是矢量，形状为 (C, 3)。
+- **全相对论赝势**：轨道属于确定的总角动量 j。电子态投影到 $|l\,j\,m_j\rangle$ 上，与 `projwfc.x` 相同，通道的名称中含有 j，例如金的 `(0, "5D5/2", 2)` 和 `(0, "5D3/2", 2)`。这时不返回磁矩。
+
+下表中，C 是通道数，S 是自旋数，F 是能量点数，N 是原子数：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `channels` | (int32, str, int32) 的元组 | 每个通道的原子、赝轨道标签（全相对论赝轨道带 j，如 `"5D5/2"`）及其 l |
-| `projected` | (S, C, F) float64 | `ProjectedDOS` 的属性：每个通道的态密度，单位 1/eV |
-| `dos`、`energies`、`fermi`、`mesh` | | `ProjectedDOS` 的属性：同 `ElectronicDOS` |
-| `populations` | (C,) float64 | `OrbitalPopulations` 的属性：每个通道的电子数，两种自旋合计 |
-| `moments` | (C,) 或 (C, 3) float64 或 `None` | `OrbitalPopulations` 的属性：共线自旋时为每个通道的向上电子数减向下电子数；磁化旋量在标量相对论赝轨道上时为每个通道的矢量；μB |
-| `of_atoms()` | (N,) float64 | `OrbitalPopulations` 的方法：每个原子的电子数 |
-| `atoms` | int32 | `OrbitalPopulations` 的属性：原子数 N |
-| `spilling` | float64 | 各态落在赝轨道之外部分的平均值：`ProjectedDOS` 中对所要求的能带求平均，`OrbitalPopulations` 中对占据态求平均 |
+| `channels` | (int32, str, int32) 的元组 | 每个通道的原子、赝轨道名称（全相对论时含 j，例如 `"5D5/2"`）和 l |
+| `projected` | (S, C, F) float64 | 属于 `ProjectedDOS`：每个通道的态密度，单位 1/eV |
+| `dos`、`energies`、`fermi`、`mesh` | | 属于 `ProjectedDOS`：与 `ElectronicDOS` 相同 |
+| `populations` | (C,) float64 | 属于 `OrbitalPopulations`：每个通道的电子数，两种自旋之和 |
+| `moments` | (C,) 或 (C, 3) float64 或 `None` | 属于 `OrbitalPopulations`：每个通道的磁矩，单位 μB。共线自旋时是数值，即自旋向上减自旋向下；有磁化强度的旋量配合标量相对论赝轨道时是矢量；其他情况为 `None` |
+| `of_atoms()` | (N,) float64 | 属于 `OrbitalPopulations`：每个原子的电子数 |
+| `atoms` | int32 | 属于 `OrbitalPopulations`：原子数 N |
+| `spilling` | float64 | 电子态落在赝轨道之外的平均比例；`ProjectedDOS` 对你要求的能带求平均，`OrbitalPopulations` 对占据态求平均 |
 
-`iron.with_columns(populations)` 把每个原子的电子数添加为列 `lowdin_electrons`，有自旋时还把磁矩添加为 `lowdin_moment`。
+`iron.with_columns(populations)` 在体系中加入 `lowdin_electrons` 列，即每个原子的电子数；考虑自旋时，还加入磁矩 `lowdin_moment`。
 
-赝轨道张成原子附近的态；远高于费米能级的态以及原子之间的态会漏出它们之外，因此各通道之和等于总密度减去漏出部分。用四面体方法时，每个通道的态密度按四面体各顶点权重的平均值对每个四面体加权；简并组中的各态均分投影值，否则本征求解器会随机划分它们。利用自洽场的对称性时，每个星中只解一个波矢，再由对称操作把其投影转到被移动的原子上；旋量的自旋会随操作转动，因此旋量的投影在每个波矢处都要求解。
+## 投影没有包含的部分 { #what-the-projections-leave-out }
 
-<!-- translated from bb2e29ec249a -->
+赝轨道描述的是原子附近的态。远高于费米能级的态，以及原子之间的态，有一部分落在赝轨道之外。这一部分称为 spilling，各通道之和等于总态密度减去 spilling。
+
+## 怎样计算 { #how-they-are-computed }
+
+使用四面体方法时，每个四面体以各顶点投影的平均值为权重，得到通道的态密度。一组简并态平均分配它们的投影，否则投影会由本征求解器随机分配。如果计算使用了对称性，每个波矢星只计算一个波矢，再由对称操作把投影变换到相应的原子上。旋量的投影在每个波矢处都要计算，因为自旋会随对称操作转动。
+
+<!-- translated from 146d5b1c2cd4 -->

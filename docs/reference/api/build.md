@@ -4,6 +4,13 @@
 
 ::: mdapy.build.build_crystal
 
+::: mdapy.build.STRUCTURES
+    options:
+      show_attribute_values: false
+
+A mapping from the names of the crystal structures that `build_crystal` accepts to their
+cells and sites. `list(STRUCTURES)` lists the names.
+
 ::: mdapy.build.random_alloy
 
 ::: mdapy.build.sqs_alloy
@@ -27,6 +34,14 @@
 ::: mdapy.build.edge_dislocation
 
 ::: mdapy.build.Dislocation
+
+::: mdapy.build.DISLOCATIONS
+    options:
+      show_attribute_values: false
+
+A mapping from the names of the dislocations of bcc, fcc and diamond crystals, such as
+`"bcc screw"`, to their `Dislocation`. `dislocation_cylinder` and `dislocation_quadrupole`
+accept these names, and `list(DISLOCATIONS)` lists them.
 
 ::: mdapy.build.dislocation_cylinder
 

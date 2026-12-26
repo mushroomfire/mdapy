@@ -1,9 +1,13 @@
 # Chemical species
 
-`ChemicalSpecies` finds the molecules of a system, the groups of atoms
-joined by bonds, and their chemical formulas, from the radii of the
-elements or bond lengths given by hand; and counts the molecules of each
-formula along a trajectory, as the products of reactions form.
+In a reacting system, such as a flame or an explosive under shock, you want to know which
+molecules exist at each moment. This analysis finds the molecules of a system, that is,
+the groups of atoms joined by bonds, and their chemical formulas. Along a trajectory it
+counts the molecules of each formula, which shows the products as they form.
+
+In MDAPY it is the class `ChemicalSpecies`. It decides which atoms are bonded from the
+radii of the elements, or from bond lengths that you give. The example contains two water
+molecules and a carbon dioxide molecule:
 
 ```python
 import numpy as np
@@ -27,7 +31,8 @@ system = system.with_columns(result)  # the column 'molecule', from 1
 vdw = ChemicalSpecies("vdw").compute(system)
 ```
 
-A box of 64 molecules of three kinds, each kind in its own color:
+The next example finds the molecules in a box of 64 molecules of three kinds and draws
+each kind in its own color:
 
 ```python
 from mdapy.visualization import render
@@ -62,8 +67,8 @@ render(gas, "images/species.png", color=np.array([palette[k] for k in kind]),
 
 ![Molecules found in a gas](images/species.png)
 
-*Water in blue, carbon dioxide in orange and methane in green: every atom
-takes the color of the formula of its molecule.*
+*A gas of water (blue), carbon dioxide (orange) and methane (green). The color of an atom
+shows the formula of its molecule.*
 
 ## Parameters
 
@@ -71,67 +76,72 @@ takes the color of the formula of its molecule.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `radii` | str or dict of str to float64 | `"covalent"` | Å | the radius of each element: `"covalent"`, the covalent radii, `"vdw"`, the van der Waals radii, or radii by element such as `{"H": 0.4, "O": 0.7}` |
-| `scale` | float64 | 0.6 with `"vdw"`, else 1 | | factor on the sum of the radii of two atoms |
-| `tolerance` | float64 | 0.45 with `"covalent"`, else 0 | Å | length added to it |
-| `cutoffs` | dict of (str, str) to float64 | `None` | Å | bond lengths for pairs of elements `(a, b)`, in either order, instead of the radii; 0 for pairs never bonded |
+| `radii` | str or dict of str to float64 | `"covalent"` | Å | the radius of each element: `"covalent"` for the covalent radii, `"vdw"` for the van der Waals radii, or your own radii by element, such as `{"H": 0.4, "O": 0.7}` |
+| `scale` | float64 | 0.6 with `"vdw"`, else 1 | | a factor on the sum of the radii of two atoms |
+| `tolerance` | float64 | 0.45 with `"covalent"`, else 0 | Å | a length added to the scaled sum |
+| `cutoffs` | dict of (str, str) to float64 | `None` | Å | bond lengths for pairs of elements `(a, b)`, in either order, used instead of the radii; 0 for pairs that are never bonded |
 
-Two atoms are bonded when they are closer than
-$s(r_i + r_j) + t$, with $r$ their radii, $s$ the scale and $t$ the
-tolerance, or than the cutoff of their pair of elements. Two rules come
-ready:
+Two atoms are bonded when their distance is less than $s(r_i + r_j) + t$, where $r$ are
+their radii, $s$ is the scale and $t$ is the tolerance. If their pair of elements has a
+cutoff, the cutoff is used instead. There are two built-in rules:
 
-- `"covalent"`, the default: the covalent radii plus 0.45 Å, the rule of
-  Jmol and OpenBabel, and of the bonds MDAPY draws in
-  [pictures](visualization/rendering.md);
-- `"vdw"`: 0.6 of the van der Waals radii, without tolerance, and two
-  hydrogen atoms never bonded, the rule of VMD and of OVITO's *Create
-  bonds* in its van der Waals mode. VMD and OVITO have tables of radii of
-  their own, so their bonds can differ from these. A cutoff for
-  `("H", "H")` bonds hydrogen atoms again, as in the H<sub>2</sub>
-  molecule.
+- **`"covalent"`**, the default, uses the covalent radii plus 0.45 Å. Jmol and OpenBabel
+  use the same rule, and so do the bonds that MDAPY draws in
+  [pictures](visualization/rendering.md).
+- **`"vdw"`** uses 0.6 of the van der Waals radii without a tolerance, and never bonds two
+  hydrogen atoms. This is the rule of VMD, and of *Create bonds* of OVITO in its van der
+  Waals mode. VMD and OVITO have their own tables of radii, so their bonds can differ from
+  these. To bond hydrogen atoms again, as in the H<sub>2</sub> molecule, give a cutoff for
+  `("H", "H")`.
 
-Hydrogen bonds and other contacts are left out by both. Radii by element
-default to a scale of 1 and no tolerance: atoms closer than the sum of
-their radii.
+Neither rule includes hydrogen bonds or other contacts. With your own radii the scale is 1
+and the tolerance 0 by default, so atoms closer than the sum of their radii are bonded.
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters); `neighbors` must
-reach the longest bond. `bond_lengths(elements)` gives the bond length of
-each pair of elements.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). The list `neighbors` must reach the longest bond.
+The system needs an `element` column.
 
-`count(frames)` computes each frame and gives a table of the number of
-molecules of each formula in each frame: a `frame` column and a column for
-each formula, the most common first.
+Two other methods help with the choice of bonds and with trajectories:
+
+- `bond_lengths(elements)` returns the bond length of each pair of elements.
+- `count(frames)` analyzes each frame and returns a table with the number of molecules of
+  each formula. The table has a `frame` column and one column for each formula, the most
+  common first.
 
 ## Results
 
-A `SpeciesResult`:
+`compute` returns a `SpeciesResult`:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
-| `molecule` | (N,) int64 | the molecule of each atom, numbered from 1 by decreasing size, ties by their first atom |
+| `molecule` | (N,) int64 | the molecule of each atom; molecules are numbered from 1 by decreasing size, and those of equal size by their first atom |
 | `formulas` | (M,) str | the chemical formula of each molecule |
 | `sizes` | (M,) int64 | the number of atoms of each molecule |
-| `counts()` | polars `DataFrame` | `formula` and `count`, the most common first |
+| `counts()` | polars `DataFrame` | a table with the columns `formula` and `count`, the most common formula first |
 
-The column is `molecule`, the molecule ID of LAMMPS data files. Formulas
-are in Hill order: carbon, then hydrogen, then the other elements
-alphabetically, or all alphabetically without carbon, so that ammonia is
-`H3N` and sodium chloride `ClNa`; isomers have the same formula.
+The column is `molecule`, which is the molecule ID in LAMMPS data files.
+
+The formulas are in Hill order: carbon first, then hydrogen, then the other elements
+alphabetically. Without carbon, all elements are in alphabetical order, so ammonia is
+`H3N` and sodium chloride is `ClNa`. Isomers have the same formula.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for unknown radii, elements or
-pairs, radii that are not positive, a scale that is not positive, a
-negative tolerance or cutoff; `compute` raises `MissingProperty` without an
-`element` column and `InvalidParameter` for an element without a radius,
-such as `"X"`, unless cutoffs cover its pairs.
+The constructor raises `InvalidParameter`
+
+- when `radii` is a string other than `"covalent"` and `"vdw"`;
+- when an element of `radii` or `cutoffs` is unknown;
+- when a radius or the scale is not positive;
+- when the tolerance or a cutoff is negative.
+
+`compute` raises `MissingProperty` when the system has no `element` column. It raises
+`InvalidParameter` when an element has no radius, such as `"X"`, unless cutoffs cover all
+its pairs.
 
 ## Definition
 
-Molecules are the [clusters](clusters.md) of atoms joined by bonds,
-across periodic boundaries too. The covalent radii are those of
-[Cordero et al. (2008)](../reference/references.md#cordero2008), the van der
-Waals radii those of [Alvarez (2013)](../reference/references.md#alvarez2013),
-both in [`mdapy.elements`](../reference/elements.md).
+The molecules are the [clusters](clusters.md) of atoms joined by bonds, also across
+periodic boundaries. The covalent radii are those of [Cordero et al.
+(2008)](../reference/references.md#cordero2008), and the van der Waals radii those of
+[Alvarez (2013)](../reference/references.md#alvarez2013). Both are in
+[`mdapy.elements`](../reference/elements.md).

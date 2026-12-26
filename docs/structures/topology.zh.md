@@ -1,6 +1,6 @@
 # 拓扑
 
-`Topology` 保存分子体系的键、键角、二面角和反常二面角。一个体系有一个拓扑或没有拓扑；拓扑来自 LAMMPS data 文件和其他保存化学键的格式，或在创建体系时给出。
+`Topology` 包含分子体系的键、键角、二面角和反常二面角。读取保存了化学键的文件（例如 LAMMPS data 文件）时会得到它，创建体系时也可以自己给出。没有化学键的体系不需要拓扑。
 
 ```python
 import polars as pl
@@ -18,15 +18,15 @@ len(water.topology)  # 共 3 项
 
 ## 拓扑项 { #terms }
 
-拓扑有四张表：`bonds`、`angles`、`dihedrals` 和 `impropers`，每项分别含 2、3、4 和 4 个原子。每张表可以给为原子索引的 (M, k) 数组（类型全部为 1），或含下列列的 polars DataFrame：
+拓扑有四张表：`bonds`、`angles`、`dihedrals` 和 `impropers`，每一项分别有 2、3、4 和 4 个原子。每张表都可以用一个 (M, k) 的原子索引数组给出，这时所有项的类型都是 1。要指定类型，就给一个 polars DataFrame，包含下面这些列：
 
 | 列 | 类型 | 含义 |
 |---|---|---|
-| `atoms` | (k,) int64 | 原子索引：体系表中的行，从 0 开始。 |
-| `type` | int32 | 项的类型，从 1 开始；未给出时为 1。 |
+| `atoms` | (k,) int64 | 这一项的原子，用体系的表中的行号表示，从 0 开始。 |
+| `type` | int32 | 这一项的类型，从 1 开始。没有这一列时，类型都是 1。 |
 | `type_label` | str，可选 | 类型的名称，例如 `"O-H"`。 |
 
-其他列保留。原子顺序遵循 LAMMPS：键角的中心原子是第二个，二面角的原子沿链排列，反常二面角的顺序含义取决于反常二面角样式。
+还可以加上其他列，MDAPY 会保留它们。原子的顺序和 LAMMPS 一致：键角的第二个原子是中心原子，二面角的原子沿着链排列，反常二面角中四个原子的顺序则取决于 LAMMPS 的 improper style。
 
 ```python
 labelled = mp.Topology(
@@ -40,15 +40,15 @@ labelled.bonds["type_label"].to_list()  # ['O-H', 'O-H']
 
 | 名称 | 含义 |
 |---|---|
-| `bonds`、`angles`、`dihedrals`、`impropers` | 各张表（与原表共享列的副本） |
-| `tables()` | 按类别给出四张表 |
-| `len(topology)` | 各类项的总数 |
-| `max_atom_index()` | 任意项中最大的原子索引，或 -1 |
-| `remap(mapping)` | 原子重新编号后的拓扑：`mapping[old]` 是新索引，-1 表示该原子被删除 |
+| `bonds`、`angles`、`dihedrals`、`impropers` | 四张表中的一张，是共享各列的副本 |
+| `tables()` | 由四张表组成的字典 |
+| `len(topology)` | 各类项加在一起的总数 |
+| `max_atom_index()` | 所有项中最大的原子索引；一项也没有时为 -1 |
+| `remap(mapping)` | 原子重新编号后的拓扑。`mapping[old]` 是原子的新索引，-1 表示去掉这个原子，含有它的项也随之去掉 |
 
 ## 拓扑跟随原子 { #topology-follows-the-atoms }
 
-拓扑按原子在表中的行引用原子，因此随原子一起变化。[`filter`、`gather` 和 `sort`](selecting.md) 对全部原子都保留下来的项重新编号，丢弃失去某个原子的项：
+拓扑用表中的行号来引用原子，所以行变了，拓扑也要跟着变。[`filter`、`gather` 和 `sort`](selecting.md) 会自动完成这件事：原子全部保留下来的项重新编号，其余的项去掉：
 
 ```python
 oxygen = water.filter(element="O")
@@ -57,10 +57,16 @@ reordered = water.gather([2, 1, 0])
 reordered.topology.bonds["atoms"].to_list()  # [[2, 1], [2, 0]]
 ```
 
-和原子体系一样，拓扑从不改变：`remap` 和体系的方法返回新的拓扑。
+和原子体系一样，拓扑本身不会改变。`remap` 返回一个新的拓扑，体系的各种方法返回一个新的体系。
 
 ## 错误 { #errors }
 
-表的形状或类型错误、原子索引为负、某一项中原子重复、有缺失值或类型小于 1 时，`Topology` 抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)；拓扑引用了体系中不存在的原子时，体系抛出该异常。
+遇到下面的情况，`Topology` 会抛出 [`InvalidParameter`](../reference/api/utilities.md#mdapy.errors.InvalidParameter)：
 
-<!-- translated from 060ea5d3ed6b -->
+- 表的形状或类型不对，或者有缺失值；
+- 原子索引为负，或者一项里同一个原子出现了两次；
+- 类型小于 1。
+
+如果拓扑引用了体系里没有的原子，体系会抛出这个异常。
+
+<!-- translated from 10d55917bf80 -->

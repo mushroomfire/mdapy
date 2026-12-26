@@ -1,10 +1,10 @@
 # 2. 向原子提问
 
-这是第三个理念：**所有分析的用法都一样。** 学会一次，就能使用全部分析。本课对一个铜纳米颗粒提出问题：有多少原子在表面上，哪些原子仍处于晶体结构中？
+本课讲第三个想法：**每种分析的用法都一样。** 会用一种，就会用所有的分析。作为例子，你将取一个铜纳米颗粒，找出它有多少原子在表面上，以及哪些原子仍保持晶体的结构。
 
-## 纳米颗粒 { #a-nanoparticle }
+## 一个纳米颗粒 { #a-nanoparticle }
 
-从晶体中切出一个球。新增一列保存到中心的距离，再用 `filter` 保留 18 Å 以内的原子：
+从晶体中切出一个球，就得到颗粒。先添加一列，保存每个原子到中心的距离。然后用 `filter` 保留 18 Å 以内的原子：
 
 ```python
 import numpy as np
@@ -25,11 +25,11 @@ System: 2112 atoms (Cu2112)
   columns:  positions (3), element, distance
 ```
 
-盒子仍然是周期性的，但它比颗粒宽 7 Å，超过下面用到的任何截断半径，因此颗粒不会碰到自己的周期镜像。
+盒子仍然是周期性的，但它比颗粒宽 7 Å。这超过下面使用的所有截断半径，因此颗粒不会接触到自己的周期镜像。
 
-## 使用模式 { #the-pattern }
+## 三个步骤 { #the-three-steps }
 
-统计每个原子的近邻数：
+`CoordinationNumber` 统计每个原子的近邻数，这里是 3 Å 以内的近邻：
 
 ```python
 from mdapy.analysis import CoordinationNumber
@@ -46,7 +46,7 @@ System: 2112 atoms (Cu2112)
   columns:  positions (3), element, distance, coordination, coordination_Cu
 ```
 
-MDAPY 中每种分析都是这三步。参数错误会在第 1 步就报错，此时还没有进行任何计算。新增的列和其他列一样，所以上一课的所有操作对它都适用：
+MDAPY 的每种分析都有这三步。如果某个参数不对，在第 1 步就会报错，这时还没有开始计算。结果现在与其他列一样是一列，所以上一课的一切都可以用在它上面。在 fcc 中，晶体内部的原子有 12 个近邻，所以近邻较少的原子就是表面上的原子：
 
 ```python
 surface = particle.filter("coordination < 12")
@@ -72,7 +72,7 @@ shape: (7, 2)
 └──────────────┴──────┘
 ```
 
-可以按列名用某一列给图片着色：
+`render` 可以按一列给原子着色，只要给出这一列的名称：
 
 ```python
 from mdapy.visualization import render
@@ -92,11 +92,11 @@ render(
 
 ![切成两半的纳米颗粒，按配位数着色](images/coordination.png)
 
-*内部的每个原子有 12 个近邻。表面原子的近邻更少，棱和角处最少。*
+*切成两半的颗粒，按近邻数着色。内部的每个原子都有 12 个近邻。表面的原子较少，棱和角上的最少。*
 
-## 另一个问题，同样的模式 { #another-question-the-same-pattern }
+## 另一个问题，同样的步骤 { #another-question-the-same-steps }
 
-哪些原子处于晶体结构中？共近邻分析考察每个原子的近邻之间如何成键：
+哪些原子仍保持晶体的结构？共近邻分析由每个原子的近邻之间的键来判断：
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -110,7 +110,7 @@ particle = particle.with_columns(structures)
 {'other': 724, 'fcc': 1388, 'hcp': 0, 'bcc': 0, 'ico': 0}
 ```
 
-结构分析的结果还带有自己的颜色，因此可以直接传给 `render`：
+结构分析的结果也可以直接交给 `render`，因为它知道每种结构的颜色：
 
 ```python
 render(
@@ -127,12 +127,12 @@ render(
 
 ![同一个纳米颗粒，按结构着色](images/structures.png)
 
-*蓝色为 fcc 原子，白色为其余原子：即表面，因为共近邻分析需要完整的近邻壳层。*
+*同一半颗粒，按结构着色。fcc 原子为蓝色。表面的原子为白色，因为共近邻分析只能识别近邻齐全的原子。*
 
 ## 动手试试 { #try-it }
 
-1. 把 `CommonNeighborAnalysis()` 换成同样来自 `mdapy.identify` 的 `PolyhedralTemplateMatching()`。它找到的 fcc 原子一样吗？
-2. 把 `CentroSymmetryParameter(12)` 得到的列添加到颗粒上，并按 `"csp"` 着色。
+1. 把 `CommonNeighborAnalysis()` 换成 `PolyhedralTemplateMatching()`，它也在 `mdapy.identify` 中。它找到的 fcc 原子一样多吗？
+2. 把 `CentroSymmetryParameter(12)` 的列加到颗粒上，并按 `"csp"` 给图片着色。
 
 ??? note "参考答案"
 
@@ -144,6 +144,8 @@ render(
     render(centro, "images/csp.png", color="csp")
     ```
 
-下一课：[从数据到图表](figures.md)。全部分析见[分析总览](../../analysis/index.md)。
+    两种方法都找到 1388 个 fcc 原子。
 
-<!-- translated from f77a2ceeb745 -->
+下一课：[从数据到图表](figures.md)。[分析总览](../../analysis/index.md)列出所有的分析。
+
+<!-- translated from 7a068affbf50 -->

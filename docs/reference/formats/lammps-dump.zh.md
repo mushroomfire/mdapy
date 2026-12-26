@@ -1,6 +1,6 @@
 # LAMMPS dump
 
-`lammps-dump` 格式读写 LAMMPS 的 `dump atom` 和 `dump custom` 命令生成的文本 dump 文件，遵循 LAMMPS stable_30Sep2026，帧数不限。扩展名为 `.dump` 或 `.lammpstrj`，或文件名以 `dump.` 开头的文件会被识别。
+MDAPY 读写 LAMMPS 的 `dump atom` 和 `dump custom` 命令产生的文本文件，以 LAMMPS stable_30Sep2026 的写法为准，帧数不限。扩展名为 `.dump` 或 `.lammpstrj`，或者文件名以 `dump.` 开头时，`read` 和 `write` 会自动把文件识别为 `lammps-dump` 格式。
 
 ```python
 import numpy as np
@@ -28,14 +28,14 @@ last.info["timestep"]  # 200
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `units` | str | 来自文件，否则 `"metal"` | `"metal"` 或 `"real"`。读取时覆盖 `ITEM: UNITS`；写出时为文件的单位制。 |
-| `elements` | list of str | | 读取时：按类型顺序给出每个原子类型的元素，用于没有 `element` 列的 dump。写出时：对没有 `type` 列的体系，指定元素作为原子类型的顺序；不给出时按元素在各帧中首次出现的顺序，使一个元素在每一帧保持同一类型。 |
-| `triclinic` | str | `"auto"` | 仅写出：`"auto"`、`"general"` 或 `"restricted"`，与 [LAMMPS data](lammps-data.md#box) 相同。 |
-| `columns` | list of str | 所有列 | 仅写出：除 `id`、`type`、`element`、`type_label` 和原子位置外要写出的列。 |
+| `units` | str | 读取：由文件决定，未注明时为 `"metal"`；写出：`"metal"` | `"metal"` 或 `"real"`。读取时指定文件的单位制，不管 `ITEM: UNITS` 写的是什么。写出时指定要写的单位制。MDAPY 不会记住 dump 是用哪种单位读入的 |
+| `elements` | list of str | | 读取：按原子类型的顺序列出各类型的元素，用于没有 `element` 列的 dump。写出：把元素编为原子类型时的顺序，用于没有 `type` 列的体系。默认按元素在各帧中首次出现的顺序，这样同一元素在每一帧中的类型都相同 |
+| `triclinic` | str | `"auto"` | 仅用于写出：`"auto"`、`"general"` 或 `"restricted"`，与 [LAMMPS data](lammps-data.md#box) 相同。`"restricted"` 会把原子的各种矢量随盒子一起旋转，[见下文](#frames) |
+| `columns` | list of str | 所有列 | 仅用于写出：除 `id`、`type`、`element`、`type_label` 和原子位置以外，还要写出哪些列 |
 
 ## 帧 { #frames }
 
-每一帧包含 LAMMPS 所写的以下条目：
+每一帧由以下条目组成：
 
 | 条目 | 含义 | 在 MDAPY 中 |
 |---|---|---|
@@ -46,7 +46,11 @@ last.info["timestep"]  # 200
 | `ITEM: BOX BOUNDS` | 盒子及其边界标志 | `box` |
 | `ITEM: ATOMS` | 各列的名称 | 各列 |
 
-边界标志 `pp` 表示该方向是周期性的；`f`、`s` 和 `m` 标志则不是。三斜盒子（`xy xz yz`）在 LAMMPS 中写为其包围盒，按 LAMMPS 关于三斜盒子的文档从中还原盒子；一般三斜盒子（`abc origin`）保持其边矢量和原点。写出时使用同样的形式。其他样式的 dump（local、grid、cfg、yaml、xyz）和二进制 dump 引发 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)；xyz dump 可作为[扩展 XYZ](extxyz.md) 读取。
+边界标志为 `pp` 的方向是周期性的，为 `f`、`s` 或 `m` 的方向则不是，MDAPY 把后者写为 `ff`。
+
+对于三斜盒子（`xy xz yz`），LAMMPS 写出的是包围它的长方体的边界，MDAPY 按照 LAMMPS 文档中的方法由此算出盒子本身。一般三斜盒子（`abc origin`）则保持原有的边矢量和原点。MDAPY 写出时，两种盒子也各用 LAMMPS 的相应写法。
+
+使用 `triclinic="restricted"` 时，MDAPY 会旋转取向不同的盒子。原子位置、速度和力随之旋转，MDAPY 认识的其他矢量（`magmoms`、`mforces`、`sphere_moment` 和 `displacement`）和张量（`atomic_virials`、`born_charges` 和 `elastic_strain`）也是如此。其余的列都按原样写出。如果其中有些列可能含有方向，例如每个原子有 3、6 或 9 个值，警告会指出是哪些列。
 
 ## 列 { #columns }
 
@@ -60,18 +64,30 @@ last.info["timestep"]  # 200
 | `q` | `charge` | |
 | `mass` | `mass` | |
 | `x y z`，否则 `xs ys zs`，否则 `xu yu zu`，否则 `xsu ysu zsu` | `positions` | 分数（缩放）坐标转为笛卡尔坐标 |
-| `ix iy iz` | `image`；若原子位置来自 `xu yu zu` 或 `xsu ysu zsu`，则仍为 `ix`、`iy`、`iz` 列 | |
-| `vx vy vz` | `velocities` | real：Å/fs 到 Å/ps，按十进制换算 |
+| `ix iy iz` | `image`，但原子位置取自 `xu yu zu` 或 `xsu ysu zsu` 时除外 | |
+| `vx vy vz` | `velocities` | real：Å/fs 到 Å/ps，只移动小数点，没有舍入误差 |
 | `fx fy fz` | `forces` | real：kcal/mol/Å 到 eV/Å |
 | `name[1]` ... `name[k]` | `name`，数组列 | |
 
-矢量需要三个分量齐全。其他列，包括未用于原子位置的坐标组，保持其名称和值；名称以 `i_` 开头的读为 `int64`，其余读为 `float64`。行保持文件中的顺序。
+只有当文件中三个分量齐全时，MDAPY 才把它们合并为一个矢量列。其他的列都保留原来的名称和数值，没有用作原子位置的坐标也是如此。名称以 `i_` 或 `i2_` 开头的列，以及 `proc` 和 `procp1`，读为 `int64`，其余读为 `float64`。各行保持文件中的顺序。
 
-解折叠坐标（`xu yu zu`、`xsu ysu zsu`）已经包含了镜像，旁边的镜像标志不能再加一次，因此不生成 `image` 列。含 `x y z ix iy iz` 的 dump 无论原子在两帧之间移动多远都能跟踪；对于解折叠坐标，[均方位移](../../analysis/msd.md#parameters)等分析用 `unwrap=False` 做到这一点。
+**解折叠坐标。** `xu yu zu` 和 `xsu ysu zsu` 已经包含了周期镜像，旁边的镜像标志不能再加一次，因此它们保留为普通的列 `ix`、`iy` 和 `iz`。如果 dump 中是 `x y z ix iy iz`，无论原子在两帧之间移动多远，[均方位移](../../analysis/msd.md#parameters)等分析都能跟踪它们。如果是解折叠坐标，设置 `unwrap=False` 后也能做到。
 
-写出时，首先是 `id`（或 1 到 N）、`type`（来自 `type` 列，或按 [LAMMPS data](lammps-data.md#types-masses-and-elements) 的规则由元素得到）、如有的 `element` 和 `typelabel`，以及 `x y z`，接着是存在的 `mol`、`q`、`mass`、`ix iy iz`、`vx vy vz` 和 `fx fy fz`，然后是其余每个数值列（用自身名称），数组列写为 `name[1]` 到 `name[k]`。布尔值写为 0 和 1；除 LAMMPS 自身整数列以外的列读回时为 `float64`，因为 dump 不保存类型；[MDAPY 格式](mdapy.md)可保留类型。第一帧以 `ITEM: UNITS` 开头；当 `info` 有 `time` 时写出 `ITEM: TIME`。`info` 的其他值不写出。若体系带有普通列 `ix`、`iy` 和 `iz`，其原子位置写为 `xu yu zu`，这样读回的结果不变；若同时有 `image` 列，则不写出这三列。
+写出时，各列的顺序如下：
 
-`triclinic="restricted"` 会把其他取向的盒子转过来，同时转动原子位置、速度和力，MDAPY 认识的其他矢量（`magmoms`、`mforces`、`sphere_moment` 和 `displacement`）以及张量（`atomic_virials`、`born_charges` 和 `elastic_strain`）。其他可能含有方向的列，包括有 3、6 或 9 个值的列，按原样写出，并发出警告指明是哪些列。
+1. `id`，没有这一列时为 1 到 N；`type`，取自 `type` 列，或者像 [LAMMPS data](lammps-data.md#types-masses-and-elements) 那样由元素得到；体系中有的 `element` 和 `typelabel`；以及 `x y z`。
+2. 体系中有的 `mol`、`q`、`mass`、`ix iy iz`、`vx vy vz` 和 `fx fy fz`。
+3. 其余的数值列，名称不变；数组列写为 `name[1]` 到 `name[k]`，布尔值写为 0 和 1。
+
+如果体系有普通的列 `ix`、`iy` 和 `iz`，说明原子位置已经包含镜像。这时 MDAPY 把位置写为 `xu yu zu`，而不是 `x y z`，读回的结果就不变。如果体系同时还有 `image` 列，这三列就不写出。
+
+第一帧以 `ITEM: UNITS` 开头。时间步取自 `info["timestep"]`，没有时为 0。只有 `info` 中有 `time` 时，才写出 `ITEM: TIME`。`info` 的其他内容不写出。dump 不保存各列的类型，因此除 `id`、`type`、`mol`、`ix iy iz` 和上面提到的整数列以外，其他数值列读回时都是 `float64`。要保留类型，请使用 [MDAPY 格式](mdapy.md)。
+
+## 错误 { #errors }
+
+- 读取二进制 dump，或者 `local`、`grid`、`cfg`、`yaml` 或 `xyz` 样式的 dump 时，`read` 会抛出 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)，并指出是哪种样式。`xyz` 样式的 dump 就是普通的 XYZ 文件：如果用 `dump_modify element` 写入了化学符号，而不是类型的编号，就可以用 `format="extxyz"` 读取（见[扩展 XYZ](extxyz.md)）。
+- dump 使用 metal 和 real 以外的单位制时，`read` 会抛出 `UnsupportedFormat`。加上 `units="metal"` 就能读取，但数值不作任何换算。
+- 要写出的列是文本，又不是 `element` 或 `type_label` 时，`write` 会抛出 `UnsupportedFormat`。有缺失值，或者列名中有空格时，会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
 
 ## 另见 { #see-also }
 
@@ -81,4 +97,4 @@ last.info["timestep"]  # 200
   <https://docs.lammps.org/read_dump.html>
 - LAMMPS 中的三斜盒子：<https://docs.lammps.org/Howto_triclinic.html>
 
-<!-- translated from f7c2866472c8 -->
+<!-- translated from 8a751320022c -->

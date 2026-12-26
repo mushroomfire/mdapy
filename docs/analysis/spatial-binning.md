@@ -1,9 +1,13 @@
 # Spatial binning
 
-`SpatialBinning` divides the box into bins of equal size along one, two or
-three of its vectors and reduces a property of the atoms in each: its mean,
-sum, sum per volume, minimum or maximum. Profiles across interfaces and
-surfaces, and maps over a plane, are made this way.
+Spatial binning shows how a property varies in space, for example across an interface or
+below a surface. `SpatialBinning` divides the box into bins of equal size along one, two
+or three of its vectors, and reduces a property of the atoms in each bin to one value,
+such as the mean, the sum, the sum per volume, the minimum or the maximum. One vector
+results in a profile, two in a map over a plane, and three in a grid.
+
+The example is a copper crystal whose upper half is disordered like a liquid. It computes
+a profile and a map of the solid-like atoms:
 
 ```python
 import numpy as np
@@ -57,19 +61,23 @@ with plot.style():
 
 ![A profile and a map of solid-like atoms](images/spatial-binning.png)
 
-*Left: the fraction of solid-like atoms falls from 1 to 0 across the
-interface at 22 Å, and rises again at the top, where the crystal below
-the periodic boundary orders the first layer. Right: the mean number of
-solid-like bonds over x and z.*
+*Solid-like atoms in half-disordered copper. Left: their fraction decreases from 1 to 0
+across the interface at 22 Å. It increases again at the top, because the crystal below the
+periodic boundary orders the first layer. Right: the mean number of solid-like bonds over
+x and z.*
 
 ## Moving atoms
 
-The atoms of a shock, a flyer or a flow move with their slab as a whole, and the
-temperature of their velocities as they are counts that motion as heat. The reduction
-`"temperature"` of a column of velocities takes the velocity of the center of mass of
-each bin off first, `"stress"` of a column of the virials of each atom does the same for
-its kinetic part, and `"mass_mean"` gives that velocity itself. Copper at 300 K whose
-upper half moves down at 1 km/s:
+In a shock, a flyer or a flow, the atoms of a slab move together. If you compute a
+temperature from their velocities directly, this common motion counts as heat. Three
+reductions avoid this:
+
+- `"mass_mean"` of a column of velocities is the velocity of the center of mass of each
+  bin.
+- `"temperature"` of a column of velocities first subtracts this velocity.
+- `"stress"` of a column of atomic virials does the same for its kinetic part.
+
+The example is copper at 300 K whose upper half moves down at 1 km/s:
 
 ```python
 import numpy as np
@@ -124,25 +132,28 @@ with plot.style():
 
 ![The velocity and the temperature of the slabs of copper whose upper half moves](images/spatial-binning-moving.png)
 
-*a: the velocity of the center of mass of each slab, zero below and 10 Å/ps down
-above. b: the kinetic energy of the slabs as it is gives the moving half some 2900 K;
-about the center of mass of each slab both halves are at 300 K.*
+*Slabs of copper whose upper half moves. a: The velocity of the center of mass of each
+slab is zero in the lower half, and 10 Å/ps downward in the upper half. b: The total
+kinetic energy of the slabs corresponds to about 2900 K in the moving half. Relative to
+the center of mass of each slab, both halves are at 300 K.*
 
-The virials of each atom come from a calculator, `potential.compute(system,
-("atomic_virials",)).attach(system)`, and the velocities from the system; a slab of
-atoms of several velocities, such as one across a shock front, keeps their spread in
-its temperature.
+The virials of the atoms come from a calculator, with
+`potential.compute(system, ("atomic_virials",)).attach(system)`. The velocities come from
+the system. If the atoms of one slab have several common velocities, as in a slab across a
+shock front, their spread remains in the temperature.
 
 ## Fixed bins
 
-The bins divide the box, so they change with it: along a direction that is not
-periodic, the box of [molecular dynamics](../simulation/running.md#parameters)
-grows with the atoms that leave it, as when a shock reaches a free surface and the
-crystal releases or spalls, and the bins of each frame differ. `bounds` fixes the range
-of each axis instead, in Å from (0, 0, 0) along its
-box vector, the coordinate itself for a box vector along x, y or z, so that the bins of
-every frame are the same, wherever the box is; atoms outside the range are left out.
-Slabs of 4 Å from z = −20 to 120 Å, beyond the copper above, which is 87 Å high:
+By default the bins divide the box, so they change when the box changes. In [molecular
+dynamics](../simulation/running.md#parameters) the box grows along a direction that is not
+periodic when atoms leave it, for example when a shock reaches a free surface and the
+crystal releases or spalls. The bins of each frame then differ.
+
+`bounds` fixes the range of each axis instead, so that every frame has the same bins,
+wherever the box is. The range is in Å from (0, 0, 0) along the box vector. For a box
+vector along x, y or z it is the coordinate itself. Atoms outside the range are not
+included. The example uses slabs of 4 Å from z = −20 to 120 Å, which is more than the
+height of 87 Å of the copper above:
 
 ```python
 fixed = SpatialBinning(
@@ -156,53 +167,72 @@ fixed.counts[:5]  # no atoms below the copper
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `column` | str | | | a column, a component such as `positions.z`, or an expression over the columns, as `system[...]` takes |
-| `bins` | int32 or sequence of int32 | | | the number of bins along each axis, or one number for all |
-| `axes` | int32, str or a sequence of them | `"z"` | | the box vectors binned along, one to three of 0, 1, 2 or x, y, z |
-| `reduction` | str | `"mean"` | | one of `REDUCTIONS`: `"mean"`, `"sum"`, `"density"` (the sum per Å³), `"min"`, `"max"`, `"mass_mean"` (weighted by the masses), `"temperature"` (of the velocities, about the center of mass of each bin) or `"stress"` (of the virials of each atom with the velocities about the center of mass, in GPa, positive under tension) |
-| `bounds` | sequence of (float64, float64) or `None` | `None` | Å | for each axis, the range binned, (lo, hi) along its box vector from (0, 0, 0), or `None` for the box: see [Fixed bins](#fixed-bins) |
+| `column` | str | | | a column, a component such as `positions.z`, or an expression over the columns, as in `system[...]` |
+| `bins` | int32 or sequence of int32 | | | the number of bins along each axis, or one number for all axes |
+| `axes` | int32, str or a sequence of them | `"z"` | | the box vectors along which to divide the box: one to three of 0, 1, 2 or x, y, z |
+| `reduction` | str | `"mean"` | | one of `REDUCTIONS`, listed below |
+| `bounds` | sequence of (float64, float64) or `None` | `None` | Å | the range (lo, hi) of each axis along its box vector from (0, 0, 0), or `None` for the box, as described in [Fixed bins](#fixed-bins) |
 
-`compute(system)` takes the system. Along periodic vectors the atoms are
-wrapped into the box first; along the others, those outside the box are
-left out. With `bounds`, the atoms outside the range of an axis are left out, and the
-volume of a bin, for `"density"` and `"stress"`, is that of the box over the bins times
-the part of each box vector its range covers.
+| Reduction | Value of a bin |
+|---|---|
+| `"mean"`, `"sum"`, `"min"`, `"max"` | the mean, sum, minimum or maximum |
+| `"density"` | the sum per Å³ |
+| `"mass_mean"` | the mean weighted by the masses |
+| `"temperature"` | the temperature of the velocities relative to the center of mass of the bin, in K |
+| `"stress"` | the stress from the virials of the atoms and their velocities relative to the center of mass of the bin, in GPa, positive under tension |
+
+`compute(system)` takes the system. Along periodic vectors the atoms are first wrapped
+into the box. Along the other vectors, atoms outside the box are not included. With
+`bounds`, atoms outside the range of an axis are not included either.
 
 ## Results
 
-A `SpatialBinningResult`:
+`compute` returns a `SpatialBinningResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `values` | (n1[, n2[, n3]]) float64 | the reduced property in each bin, with a last axis for its components when it has several, and two, (3, 3), of a stress; NaN for the mean, minimum or maximum of an empty bin, and for the temperature of a bin of fewer than two atoms |
+| `values` | (n1[, n2[, n3]]) float64 | the reduced property in each bin. A property with several components adds a last axis, and a stress adds two, (3, 3). The mean, minimum and maximum of an empty bin are NaN, and so is the temperature of a bin with fewer than two atoms |
 | `counts` | (n1[, n2[, n3]]) int64 | the number of atoms in each bin |
-| `centers` | tuple of (n,) float64 | for each axis, the centers of its bins in Å along its box vector, from the origin of the box, or with `bounds` from (0, 0, 0) |
+| `centers` | tuple of (n,) float64 | for each axis, the centers of its bins in Å along its box vector, measured from the origin of the box, or with `bounds` from (0, 0, 0) |
 
-The bins are numbered as the axes are given: `values[i, j]` for the bin `i`
-along the first axis and `j` along the second.
+The axes of the arrays are in the order in which you gave them: `values[i, j]` belongs to
+bin `i` along the first axis and bin `j` along the second.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for no axis or more than three,
-an unknown or repeated axis, a number of bins that is not a positive
-integer or not one per axis, an unknown reduction, and `bounds` that are not one
-pair of finite numbers, lo below hi, or `None` for each axis; `compute` raises it
-for a property the system does not have, a temperature of a column that is not (N, 3)
-and a stress of one that is not (N, 3, 3), and `MissingProperty` for the moving
-reductions of a system without masses, a `mass` or an `element` column, and a stress
+The constructor raises `InvalidParameter`
+
+- when there is no axis, or more than three;
+- when an axis is unknown or repeated;
+- when a number of bins is not a positive integer, or the numbers do not match the axes;
+- when the reduction is unknown;
+- when `bounds` does not contain, for each axis, `None` or two finite numbers with lo
+  below hi.
+
+`compute` raises `InvalidParameter`
+
+- when the system does not have the property;
+- when the column for a temperature is not (N, 3);
+- when the column for a stress is not (N, 3, 3).
+
+It raises `MissingProperty` when `"mass_mean"`, `"temperature"` or `"stress"` is used and
+the system has neither a `mass` nor an `element` column, and when `"stress"` is used
 without velocities.
 
 ## Definition
 
-The bin of an atom along a box vector is $\lfloor n s \rfloor$, with $s$
-its fractional coordinate along that vector, from 0 to below 1, and $n$
-the number of bins along it. The density is the sum divided by the volume of
-a bin, $V / (n_1 n_2 n_3)$, with $V$ the volume of the box and $n_1$, $n_2$ and
-$n_3$ the numbers of bins along its three vectors, 1 along a vector not
-binned.
+**Bins.** The bin of an atom along a box vector is $\lfloor n s \rfloor$. Here $s$ is the
+fractional coordinate of the atom along that vector, from 0 to below 1, and $n$ is the
+number of bins along it.
 
-About the center of mass of a bin of $N$ atoms of masses $m_i$ and velocities
-$\mathbf v_i$, whose velocity is $\bar{\mathbf v} = \sum_i m_i \mathbf v_i / \sum_i m_i$,
+**Density.** It is the sum divided by the volume of a bin, $V / (n_1 n_2 n_3)$. Here $V$
+is the volume of the box, and $n_1$, $n_2$ and $n_3$ are the numbers of bins along its
+three vectors, which are 1 along a vector that is not divided. With `bounds`, this volume
+is multiplied by the fraction of each box vector that its range covers.
+
+**Temperature and stress.** A bin has $N$ atoms with masses $m_i$ and velocities
+$\mathbf v_i$. Its center of mass has the velocity
+$\bar{\mathbf v} = \sum_i m_i \mathbf v_i / \sum_i m_i$, and
 
 $$
 T = \frac{\sum_i m_i |\mathbf v_i - \bar{\mathbf v}|^2}{3 (N - 1) k_B}, \qquad
@@ -210,12 +240,14 @@ T = \frac{\sum_i m_i |\mathbf v_i - \bar{\mathbf v}|^2}{3 (N - 1) k_B}, \qquad
 (\mathbf v_i - \bar{\mathbf v}) \otimes (\mathbf v_i - \bar{\mathbf v}) \right],
 $$
 
-with $k_B$ the Boltzmann constant, $\mathsf W_i$ the virial of atom $i$, positive under
-compression, and $V_\mathrm{bin}$ the volume of the bin; $N - 1$, as the velocity of the
-center of mass takes three of the $3N$ directions.
+where $k_B$ is the Boltzmann constant, $\mathsf W_i$ is the virial of atom $i$, positive
+under compression, and $V_\mathrm{bin}$ is the volume of the bin. The temperature contains
+$N - 1$ instead of $N$, because the velocity of the center of mass takes three of the $3N$
+degrees of freedom.
 
 ## See also
 
-- OVITO [Spatial binning](https://docs.ovito.org/reference/pipelines/modifiers/spatial_binning.html),
-  which gives 0 for the mean, minimum and maximum of an empty bin, where
-  `SpatialBinning` gives NaN, as an empty bin has no value.
+- OVITO has the same analysis as [Spatial
+  binning](https://docs.ovito.org/reference/pipelines/modifiers/spatial_binning.html). For
+  the mean, minimum and maximum of an empty bin it returns 0, and `SpatialBinning` returns
+  NaN, because an empty bin has no value.

@@ -1,16 +1,17 @@
 # Figures with MDAPY
 
-`mdapy.visualization.plot` turns the results of MDAPY into figures for papers and
-talks: a style, figures of the width of a journal's column, plots of common results,
-and saving to PDF, SVG and PNG. This page draws its figures with `plot` and the
-axes it returns, and changes their look, from the size of the text to the colors
-of the lines, without importing matplotlib. See [Plots](../analysis/visualization/plots.md)
-for every function.
+`mdapy.visualization.plot` turns the results of MDAPY into figures for papers and talks.
+It provides a style, figures as wide as a column of a journal, plots of common results,
+and saving to PDF, SVG and PNG. This page draws figures with `plot` and with the axes that
+it returns, and changes their look, from the size of the text to the colors of the lines.
+You do not need to import matplotlib for any of it.
+[Plots](../analysis/visualization/plots.md) describes every function.
 
 ## The data
 
-The radial distribution function of copper, its atoms shaken by 0.05, 0.10 and
-0.15 Å from their sites, as by heat:
+The figures show the radial distribution function of copper. The atoms are displaced at
+random from their sites by 0.05, 0.10 and 0.15 Å (the standard deviation along each axis),
+as thermal vibrations would do:
 
 ```python
 import numpy as np
@@ -30,9 +31,9 @@ for shake in shakes:
 
 ## A first figure
 
-`plot.style()` holds the style while the figure is made, `plot.figure` gives a
-figure one column of a journal wide (88 mm) and its axes, and the methods of the
-axes draw on it:
+The style applies to every figure made inside `with plot.style():`. `plot.figure` creates
+a figure that is one journal column wide (88 mm) and returns it with its axes. You then
+draw with the methods of the axes:
 
 ```python
 from mdapy.visualization import plot
@@ -49,18 +50,19 @@ with plot.style():
 
 ![The radial distribution function of copper shaken by three amounts](images/plotting-first.png)
 
-*The style of a journal: text of 7 points, lines of 1 point, no top and right
-lines, and the colors of Okabe and Ito, which readers with color blindness tell
-apart.*
+*The three radial distribution functions in the default style. The text has 7 points and
+the lines have 1 point, there are no lines at the top and the right, and the colors are
+those of Okabe and Ito, which readers with color blindness can tell apart.*
 
-`plot.figure` takes `"single"` (88 mm), `"double"` (180 mm) or a width in mm, and a
-height in mm, by default 3/4 of the width. Each line takes the next color by itself.
+The width of `plot.figure` is `"single"` (88 mm), `"double"` (180 mm) or a number in mm.
+You can also give a height in mm, which is 3/4 of the width by default. Each line
+automatically takes the next color.
 
 ## The look of a figure
 
-The options of `style` change the size of the text, the width of the lines and
-the colors the lines take in turn. For a slide, larger text and thicker lines on
-a wider figure:
+The options of `style` change the size of the text, the width of the lines and the colors
+that the lines take in turn. For example, a slide needs larger text and thicker lines on a
+wider figure:
 
 ```python
 with plot.style(font_size=12, line_width=2.0, colors=["#1b9e77", "#d95f02", "#7570b3"]):
@@ -75,23 +77,24 @@ with plot.style(font_size=12, line_width=2.0, colors=["#1b9e77", "#d95f02", "#75
 
 ![The same figure for a slide, with larger text, thicker lines and other colors](images/plotting-slide.png)
 
-*A figure 160 mm by 90 mm, text of 12 points, lines of 2 points, three colors of
-one's own.*
+*The same data on a figure of 160 mm by 90 mm, with text of 12 points, lines of 2 points
+and three colors of our own.*
 
 | Option | Default | Changes |
 |---|---|---|
-| `font_size` | 7 | the text in points: labels and titles at this size, tick labels and legends at 6/7 of it |
-| `line_width` | 1 | the width of the lines of data in points; the axes keep their thin lines |
+| `font_size` | 7 | the size of the text in points: labels and titles have this size, tick labels and legends 6/7 of it |
+| `line_width` | 1 | the width of the data lines in points; the axes keep their thin lines |
 | `colors` | `plot.COLORS` | the colors that lines and points take in turn: one color, such as `"black"`, or several, as names (`"tab:red"`), hexadecimal (`"#d95f02"`) or shades of gray (`"0.5"`) |
 | `settings` | | any other setting, by matplotlib's name for it |
 
-`plot.COLORS` holds the eight colors of the default, so `colors=plot.COLORS[3:]`
-starts from the fourth.
+`plot.COLORS` contains the eight default colors, so `colors=plot.COLORS[3:]` starts from
+the fourth.
 
 ## Anything else by its name
 
-Every other part of the look has a setting in matplotlib, and `settings` takes them
-by name. Ticks inside on all four sides, a grid and a frame around the legend:
+Every other part of the look has a setting in matplotlib, and `settings` accepts these
+settings by name. The following figure has ticks inside on all four sides, a grid and a
+frame around the legend:
 
 ```python
 with plot.style(
@@ -118,9 +121,10 @@ with plot.style(
 
 ![The figure with ticks inside, a grid and a frame around the legend](images/plotting-settings.png)
 
-*Settings take precedence over the other options of `style`.*
+*The same data with these settings. If a setting and another option of `style` disagree,
+the setting wins.*
 
-Settings that are often changed:
+These settings are changed often:
 
 | Setting | Example | Does |
 |---|---|---|
@@ -134,14 +138,14 @@ Settings that are often changed:
 | `legend.frameon` | `True` | a frame around the legend |
 | `savefig.dpi` | `300` | the resolution of pictures saved with `fig.savefig`; `plot.save` writes PNG at 300 dots per inch |
 
-The [list of matplotlib](https://matplotlib.org/stable/users/explain/customizing.html)
-names them all; an unknown name or value raises `InvalidParameter` with
-matplotlib's message.
+The [matplotlib
+documentation](https://matplotlib.org/stable/users/explain/customizing.html) lists them
+all. An unknown name or value raises `InvalidParameter` with matplotlib's message.
 
 ## One line differently
 
-A style sets every line; the options of one call set one line. The methods of the
-axes set the rest of the figure:
+A style applies to every line. To change one line only, give the options in the call that
+draws it. The methods of the axes change the rest of the figure:
 
 ```python
 fit = rdfs[2]
@@ -163,7 +167,8 @@ with plot.style():
 
 ![One line gray and wide, another dashed, the distances of the shells marked](images/plotting-lines.png)
 
-*The first three shells of fcc, at a/√2, a and a√(3/2).*
+*Two of the functions, one as a wide gray line and one as a dashed line. The dotted lines
+mark the first three neighbor shells of fcc, at a/√2, a and a√(3/2).*
 
 | To change | Call |
 |---|---|
@@ -180,11 +185,11 @@ with plot.style():
 
 ## Several panels
 
-`plot.figure` gives several panels with `nrows` and `ncols`, and the plots of MDAPY
-draw on any of them: here the partial radial distribution functions of a CuNi
-alloy, the structures of the shaken copper by common neighbor analysis, and the
-number of neighbors of the atoms of a nanoparticle against their distance from its
-center.
+`plot.figure` creates several panels with `nrows` and `ncols`, and the plots of MDAPY can
+draw on any of them. This figure has three panels: the partial radial distribution
+functions of a CuNi alloy, the structures that common neighbor analysis finds in the
+shaken copper, and the number of neighbors of each atom in a nanoparticle against its
+distance from the center.
 
 ```python
 from mdapy.analysis import CoordinationNumber
@@ -223,32 +228,33 @@ with plot.style():
 
 ![Three panels: partial radial distribution functions, structure counts and coordination against distance](images/plotting-panels.png)
 
-*a: the partial functions of CuNi. b: the shaken copper is fcc but for the atoms
-shaken most. c: 12 neighbors inside the nanoparticle, fewer at its surface.*
+*a: the partial radial distribution functions of CuNi. b: the structures in the copper
+with displacements of 0.15 Å. Most atoms (83 %) are still recognized as fcc, and the
+others have too distorted surroundings. c: the coordination in the nanoparticle. Atoms
+inside have 12 neighbors, and atoms at the surface have fewer.*
 
-`sharex=True` or `sharey=True` in `plot.figure` gives the panels one axis, and
-`plot.panel_label` a bold letter at the top left of each. Each plot of MDAPY sets its
-labels and returns its axes, so a line of one's own can go on top, as in the
+With `sharex=True` or `sharey=True` in `plot.figure`, the panels share one axis.
+`plot.panel_label` writes a bold letter at the top left of a panel. Each plot of MDAPY
+sets its labels and returns its axes, so you can add your own lines on top, as in the
 other figures.
 
 ## Saving
 
-`plot.save(fig, "figure")` writes `figure.pdf`, `figure.svg` and `figure.png`: PDF
-and SVG keep the text as text, which Illustrator or Inkscape can change, and the
-fonts embedded as TrueType, as journals ask; PNG has 300 dots per inch. `formats`
-chooses some of them, and `fig.savefig("figure.tiff", dpi=600)` writes any other
+`plot.save(fig, "figure")` writes `figure.pdf`, `figure.svg` and `figure.png`. In PDF and
+SVG, the text stays text, so you can edit it in Illustrator or Inkscape, and the fonts are
+embedded as TrueType, as journals ask. PNG has 300 dots per inch. Use `formats` to write
+only some of the three, and `fig.savefig("figure.tiff", dpi=600)` to write any other
 format.
 
-In a notebook a figure shows when its `with plot.style():` ends, as the style
-holds only inside it: make the figure, change it and save it inside the `with`.
+The style is active only inside `with plot.style():`, so create the figure, change it and
+save it there. In a notebook, the figure appears when the `with` block ends.
 
 ## See also
 
 - [Plots](../analysis/visualization/plots.md).
-- [Radial distribution function](../analysis/rdf.md),
-  [Coordination number](../analysis/coordination.md) and
-  [Common neighbor analysis](../analysis/cna.md).
-- [Crystals](../structures/build/crystals.md) and
-  [Random alloys](../structures/build/alloys.md).
+- [Radial distribution function](../analysis/rdf.md), [Coordination
+  number](../analysis/coordination.md) and [Common neighbor analysis](../analysis/cna.md).
+- [Crystals](../structures/build/crystals.md) and [Random
+  alloys](../structures/build/alloys.md).
 
 Back to [the examples](index.md).

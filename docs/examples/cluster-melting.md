@@ -1,16 +1,18 @@
 # A copper cluster melting
 
-[Lesson 7](../getting-started/learn/trajectories.md) melts a nanoparticle and keeps
-its frames in memory. This page does it as a longer run would: it heats a cluster of
-627 copper atoms in vacuum over 120 ps with [`MolecularDynamics`](../simulation/running.md),
-in MDAPY itself with the EAM potential of Zhou et al., writes each frame to a file as
-the run reaches it and reads them back one at a time, and finds the heat of melting in
-the energy.
+This page heats a cluster of 627 copper atoms in vacuum until it melts. The simulation
+runs in MDAPY itself, with [`MolecularDynamics`](../simulation/running.md) and the EAM
+potential of Zhou et al.
+
+[Lesson 7](../getting-started/learn/trajectories.md) also melts a nanoparticle, but keeps
+its frames in memory. Here, each frame is written to a file during the run and read back
+one at a time, as you would do in a longer simulation. The heat of melting then shows in
+the potential energy.
 
 ## A cluster in vacuum
 
-A sphere of radius 12 Å cut from a crystal, in a box of 60 Å that is periodic in no
-direction, relaxed:
+Cut a sphere of radius 12 Å from a crystal, put it into a box of 60 Å that is not periodic
+in any direction, and minimize its energy:
 
 ```python
 import numpy as np
@@ -31,10 +33,10 @@ cluster = minimize(cluster, potential).system  # 627 atoms
 
 ## Heating, the frames written as the run goes
 
-10 ps at 300 K, then from 300 to 1500 K in 120 ps, by Langevin dynamics, which holds
-every atom at the temperature of the thermostat. `iterate` gives the atoms every 2 ps as
-the run reaches them, and [`mdapy.io.write`](../structures/io.md) writes each to the file and
-lets it go, so that no frame stays in memory:
+The cluster is kept at 300 K for 10 ps and then heated from 300 to 1500 K in 120 ps. The
+Langevin thermostat acts on every atom. `iterate` returns the atoms every 2 ps, as soon as
+the run reaches them. [`mdapy.io.write`](../structures/io.md) writes each frame to the
+file and then discards it, so no frame stays in memory:
 
 ```python
 with MolecularDynamics(cluster, potential, timestep=0.002) as md:
@@ -53,17 +55,16 @@ with MolecularDynamics(cluster, potential, timestep=0.002) as md:
     thermo = md.thermo
 ```
 
-The 65000 steps take about 25 s on four threads of an Apple M5. Each frame holds the
-positions, the velocities and the images of the atoms, the box, and the step and the
-time of the frame. A loop over `md.iterate(...)` would instead give each frame to an
-analysis as it comes, without a file; [Frames in
-files](../simulation/records.md#frames-in-files) says more.
+The 65000 steps take about 25 s on four threads of an Apple M5. Each frame contains the
+positions, velocities and image flags of the atoms, the box, and the step and time of the
+frame. If you want to analyze the frames during the run without a file, loop over
+`md.iterate(...)` instead ([Frames in files](../simulation/records.md#frames-in-files)).
 
 ## The energy and the crystal
 
-The potential energy from `thermo`, and the atoms that the
-[common neighbor analysis](../analysis/cna.md) finds in fcc in each frame of
-the file, read back one at a time, against the temperature of the thermostat:
+`thermo` contains the potential energy. For each frame of the file, [common neighbor
+analysis](../analysis/cna.md) counts the fcc atoms. Plot both against the temperature of
+the thermostat:
 
 ```python
 import polars as pl
@@ -96,12 +97,13 @@ with plot.style():
 
 ![Energy and fcc atoms of a melting copper cluster](images/cluster-melting.png)
 
-*About half the atoms of the cluster are at its surface, where the common neighbor
-analysis finds no fcc. From about 600 K on, the crystal inside shrinks, and by 1100 K its
-last atoms are gone: the cluster is liquid. The energy rises faster between about 1000 and
-1200 K than below and above: the heat of melting, spread over that range.*
+*About half of the atoms are at the surface of the cluster, where common neighbor analysis
+does not find fcc. From about 600 K on, the crystal inside shrinks, and by 1100 K no fcc
+atom is left: the cluster is liquid. Between about 1000 and 1200 K, the energy rises
+faster than below and above. This is the heat of melting, spread over that range.*
 
-The cluster cut in half, its atoms colored by their structure, at 300, 900 and 1500 K:
+Draw the cluster cut in half at 300, 900 and 1500 K, with the atoms colored by their
+structure:
 
 ```python
 from mdapy.visualization import render, write_png
@@ -127,15 +129,15 @@ write_png("images/cluster-melting-atoms.png", np.hstack(pictures))
 ![A copper cluster at 300, 900 and 1500 K](images/cluster-melting-atoms.png)
 
 *The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in blue,
-hcp in red, bcc in amber, the others in white. At 900 K part of the crystal remains inside, at 1500 K
-none.*
+hcp in red, bcc in amber, the others in white. At 900 K, a part of the crystal is left
+inside. At 1500 K, none is left.*
 
 ## See also
 
-- [Running molecular dynamics](../simulation/running.md) and
-  [Records and frames](../simulation/records.md).
-- [EAM](../simulation/potentials/eam.md) and
-  [Energy minimization](../simulation/minimize.md).
+- [Running molecular dynamics](../simulation/running.md) and [Records and
+  frames](../simulation/records.md).
+- [EAM](../simulation/potentials/eam.md) and [Energy
+  minimization](../simulation/minimize.md).
 - [Common neighbor analysis](../analysis/cna.md) and
   [Plots](../analysis/visualization/plots.md).
 

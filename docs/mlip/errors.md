@@ -1,14 +1,14 @@
 # Errors of a model
 
-`predict` compares the energies, forces and virials a model predicts with
-the labels of frames, such as those of a training set from DFT: the root
-mean square errors, a table of the errors of each frame and the frames
-that err most, to look at first. Any MDAPY calculator is a model, as a
-[MIRAP](../simulation/potentials/mirap.md) or an [EAM](../simulation/potentials/eam.md), and so is
-any ASE calculator through
-[`from_ase_calculator`](../simulation/potentials/ase-calculators.md). `read_gpumd` reads
-the same from the files GPUMD writes when it trains a NEP model, and
-torchnep when it trains or predicts, without computing anything.
+How well does a model reproduce the energies and forces it should have learned? `predict`
+computes them for a list of frames and compares them with the labels, for example those from
+DFT. You get the root mean square errors over all frames, a table with the errors of each
+frame, and the frames with the largest errors.
+
+The model can be any MDAPY calculator, such as [MIRAP](../simulation/potentials/mirap.md) or
+[EAM](../simulation/potentials/eam.md), or an ASE calculator through
+[`from_ase_calculator`](../simulation/potentials/ase-calculators.md). To keep this example
+quick, an EAM potential computes the labels:
 
 <!-- files: ../examples/crconi -->
 ```python
@@ -60,14 +60,27 @@ with plot.style():
 
 ![Forces of a MIRAP model against labels of an EAM](images/errors.png)
 
-*Left: each force component of the MIRAP model against the label of the
-EAM, over all atoms of the thirty frames. Right: the root mean square
-force error of each frame grows with how far its atoms are shaken, as
-the two potentials part further from the crystal; `worst` picks the
-frames at the right end.*
+*Left: each force component of all atoms in the thirty frames, predicted by MIRAP and as
+labeled by the EAM. Right: root mean square force error of each frame against the size of
+the displacements. The errors are large because this model learned from DFT and not from the
+EAM, and they grow with the displacements, above all where two atoms come very close.
+`worst` picks the frames with the largest errors, here mostly those at the right end.*
 
-The files of a NEP model of GPUMD trained on `train.xyz`, in the folder it
-ran in, or of the predictions of torchnep, whose frames may lie elsewhere:
+Look at the worst frames first. Either the model has not learned such structures, or [the
+labels are wrong](checks.md).
+
+With a NEP model, `predict` works on many frames at the same time, one on each
+[thread](../structures/parallelism.md). With a MIRAP model on the GPU (`device="cuda"`) it
+computes many frames at once there, in the precision of the calculator, and the numbers
+agree with those of `compute` to rounding. In all other cases it takes one frame after the
+other: with other models, with MIRAP on the processor, with magnetic models and MIRAP-X, and
+for frames of more than 512 atoms. The [committee](uncertainty.md) works in the same way.
+
+## Output files of GPUMD and torchnep
+
+GPUMD writes the labels and the predictions to files when it trains a NEP model, and
+torchnep does so when it trains or predicts. `read_gpumd` reads these files and does not
+compute anything:
 
 <!-- skip-test -->
 ```python
@@ -81,56 +94,57 @@ test = read_gpumd("nep_folder", "test")  # with test.xyz
 other = read_gpumd("predicted", xyz="data/all.xyz")
 ```
 
-A NEP model computes many frames at a time, a frame on each of the threads
-of [`set_num_threads`](../structures/parallelism.md), each as it would
-be alone, in `predict` and `committee`. A MIRAP model with `device="cuda"`
-computes many frames at once on the GPU, in the precision of the calculator, and
-the numbers agree with those of `compute` within its rounding. Other models go
-frame by frame, and so do MIRAP on the processor, magnetic models, MIRAP-X, and
-frames of more than 512 atoms.
-
 ## Parameters
 
 | Function | Parameters |
 |---|---|
-| `predict(frames, calculator)` | the frames, their labels the info `energy` and `virial` (eV) and the column `forces` (eV/Å) as extended XYZ training sets hold them; and the model |
-| `read_gpumd(directory, kind="train", *, xyz=None)` | the directory of `energy_train.out`, `force_train.out` and `virial_train.out`, as GPUMD writes them when it trains a NEP model and torchnep when it trains or predicts; `kind="test"` for those of the test set; and the extended XYZ file of the frames, for their numbers of atoms, by default `train.xyz` (or `test.xyz`) in the directory |
-| `Predictions.worst(count, *, by="force_rmse")` | how many frames, and the column of `table()` to rank them by: `energy_error` (by its size), `force_rmse`, `force_max_error` or `virial_rmse` |
+| `predict(frames, calculator)` | `frames`: the frames with their labels, which are the info `energy` and `virial` (eV) and the column `forces` (eV/Å), as in extended XYZ training sets. `calculator`: the model |
+| `read_gpumd(directory, kind="train", *, xyz=None)` | `directory`: the folder with `energy_train.out`, `force_train.out` and `virial_train.out`. `kind`: `"test"` reads the files of the test set instead. `xyz`: the extended XYZ file of the frames, from which MDAPY takes their numbers of atoms, by default `train.xyz` (or `test.xyz`) in the folder |
+| `Predictions.worst(count, *, by="force_rmse")` | `count`: how many frames. `by`: the column of `table()` that ranks them, which is `energy_error` (by its absolute value), `force_rmse`, `force_max_error` or `virial_rmse` |
 
 ## Results
 
-A `Predictions`:
+`predict` and `read_gpumd` return a `Predictions`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
 | `atoms` | (F,) int64 | | the number of atoms of each frame |
-| `energy` | (F, 2) float64 | eV/atom | the label and the prediction of each frame; NaN for a frame without a label |
-| `forces` | (A, 2, 3) float64 | eV/Å | the label and the prediction of the force on each atom of all frames one after the other |
-| `virial` | (F, 2, 3, 3) float64 | eV/atom | the label and the prediction of the virial of each frame, NaN where either is missing, as for a model that does not compute virials |
-| `frame_of_atom` | (A,) int64 | | the frame of each atom of `forces` |
+| `energy` | (F, 2) float64 | eV/atom | the label and the prediction of each frame. The label is NaN if the frame has none |
+| `forces` | (A, 2, 3) float64 | eV/Å | the label and the prediction of the force on each atom, for all frames one after the other. The label is NaN if the frame has none |
+| `virial` | (F, 2, 3, 3) float64 | eV/atom | the label and the prediction of the virial of each frame. Either is NaN where it is missing, for example with a model that does not compute virials |
+| `frame_of_atom` | (A,) int64 | | the number of the frame to which each atom of `forces` belongs |
 
-`rmse()` gives the root mean square errors over the frames with labels:
-`energy` in eV/atom, `forces` in eV/Å over the force components, `virial`
-in eV/atom over its six independent components, as the training of MIRAP and
-GPUMD count them. A prediction that is not a finite number makes the error infinite,
-and `worst` puts its frame first. `table()` gives a
-[polars](https://pola.rs) DataFrame of one row per frame: `frame`,
-`atoms`, `energy` (the label per atom), `energy_error`, `force_rmse`,
-`force_max_error` (of a component) and `virial_rmse`. The energies of two
-potentials, or of DFT codes with other references, differ by a constant
-per atom of each element; the errors of the forces and the spread of the
-energy errors are what compare them.
+Its methods summarize the errors:
+
+- `rmse()` returns a dict with the root mean square errors over all frames with labels:
+  `energy` in eV/atom, `forces` in eV/Å over the force components, and `virial` in eV/atom
+  over its six independent components, as GPUMD and the training of MIRAP count them. If a
+  prediction is not a finite number, the error is infinite.
+- `table()` returns a [polars](https://pola.rs) DataFrame with one row for each frame. Its
+  columns are `frame`, `atoms`, `energy` (the label per atom), `energy_error`, `force_rmse`,
+  `force_max_error` (the largest error of a component) and `virial_rmse`.
+- `worst(count)` returns the numbers of the frames with the largest errors, the largest
+  first. Frames whose prediction is not finite come before all others.
+
+**Energies from different sources.** The energies of two potentials, or of DFT codes with
+other reference energies, differ mainly by a constant for each atom of an element. The mean
+energy error then tells you nothing about the model, and neither does the `energy` of
+`rmse()`, which contains this constant. Compare the errors of the forces, and how much the
+energy errors scatter among frames of the same composition.
 
 ## Errors
 
-`predict` raises `InvalidParameter` for no frames, and what the model
-raises for frames it cannot compute; `read_gpumd` raises it for files it
-cannot read, files of other numbers of columns, and files that do not hold
-the frames of the XYZ file; `worst` raises it for another column.
+- `predict` raises `InvalidParameter` when there are no frames. It passes on the errors of
+  the model for frames that the model cannot compute.
+- `read_gpumd` raises `InvalidParameter` when `kind` is neither `"train"` nor `"test"`, a
+  file cannot be read or has another number of columns, or the files do not belong to the
+  frames of the XYZ file.
+- `worst` raises `InvalidParameter` when `by` is not one of the four columns above.
 
 ## See also
 
-- [Uncertainty and novelty](uncertainty.md): where a model has not seen
-  enough.
-- [Checking frames](checks.md): frames that look wrong before training.
-- [Choosing frames](selection.md).
+- [Uncertainty and novelty](uncertainty.md) finds frames that a model has not learned,
+  without labels.
+- [Validation](validation.md) checks the properties that a model gives, not only its
+  energies and forces.
+- [Choosing frames](selection.md) picks new frames for a training set.

@@ -206,10 +206,10 @@ plugins:
             Electronic stopping: 电子阻止
             Two-temperature model: 双温模型
             Spins and quantum nuclei: 自旋与量子原子核
-            Spin-lattice dynamics: 自旋-晶格动力学
+            Spin-lattice MD: 自旋-晶格 MD
             Path integrals: 路径积分
             Sampling equilibrium: 平衡态采样
-            Monte Carlo of swaps: 原子交换蒙特卡洛
+            Monte Carlo swaps of atoms: 蒙特卡洛交换原子
             Parallel tempering: 副本交换（并行回火）
             DFT: DFT
             A first calculation: 第一个计算
@@ -217,9 +217,9 @@ plugins:
             The DFT calculator: DFT 计算器
             Pseudopotentials and functionals: 赝势与泛函
             Cutoffs, k-points and their errors: 截断能、k 点及其误差
-            When the field does not converge: 自洽场不收敛时
+            When the field does not converge: 自洽迭代不收敛怎么办
             Logs, labels and restarts: 日志、标签与续算
-            GPUs, memory and precision: GPU、内存与精度
+            GPUs, memory and precision: GPU、显存与精度
             Magnetism: 磁性
             Magnetic states and first moments: 磁态与初始磁矩
             Constrained moments: 约束磁矩
@@ -243,7 +243,7 @@ plugins:
             Optical spectra: 光学谱
             Electron-phonon coupling: 电声耦合
             Surfaces and defects: 表面与缺陷
-            Slabs, dipoles and work functions: 平板、偶极与功函数
+            Slabs, dipoles and work functions: 平板模型、偶极与功函数
             Charged cells: 带电晶胞
             Excited states of defects: 缺陷的激发态
             Zero-field splitting: 零场分裂
@@ -345,7 +345,7 @@ plugins:
             Time series: 时间序列
             Difference between frames: 帧间差值
             Frozen values: 冻结值
-            Smoothed trajectories: 轨迹平滑
+            Smoothed trajectories: 平滑轨迹
             Trajectory lines: 轨迹线
             Spatial binning: 空间分箱
             Histograms: 直方图
@@ -399,7 +399,7 @@ plugins:
             Elastic constants of graphene: 石墨烯的弹性常数
             Machine-learned potentials and DFT: 机器学习势与 DFT
             A machine-learned potential for CrCoNi: CrCoNi 的机器学习势
-            Generated training sets for aluminium: 用生成结构构建铝的训练集
+            Generated training sets for aluminum: 用生成结构构建铝的训练集
             A potential from MDAPY's DFT: 用 MDAPY 的 DFT 得到势函数
             Many calculations: 大批量计算
             Screening alloys in many processes: 多进程筛选合金
@@ -728,6 +728,68 @@ nav:
           - MDAPY and LAMMPS: structures/interop/lammps.md
           - MDAPY and VASP: structures/interop/vasp.md
           - MDAPY and GPUMD: structures/interop/gpumd.md
+  - DFT:
+      - dft/index.md
+      - A first calculation: dft/first.md
+      - The calculator:
+          - The DFT calculator: dft/dft.md
+          - Pseudopotentials and functionals: dft/functionals.md
+          - Cutoffs, k-points and their errors: dft/convergence.md
+          - When the field does not converge: dft/scf.md
+          - Logs, labels and restarts: dft/logs.md
+          - GPUs, memory and precision: dft/gpus.md
+      - Magnetism:
+          - Magnetic states and first moments: dft/magnetism.md
+          - Constrained moments: dft/constraints.md
+          - Fixed total moment: dft/fixed-moment.md
+          - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
+          - Spin spirals: dft/spin-spirals.md
+          - Exchange interactions: dft/exchange.md
+          - Dzyaloshinskii–Moriya interaction: dft/dmi.md
+          - Magnetic anisotropy: dft/magnetic-anisotropy.md
+      - Electronic structure:
+          - Electronic structure: dft/electronic-structure.md
+          - Bands and densities of states: dft/bands.md
+          - Projected densities of states: dft/projections.md
+          - Bonds, COHP and COOP: dft/bonding.md
+          - Unfolded bands: dft/unfolding.md
+          - Densities and potentials on the grid: dft/fields.md
+          - Charges and moments of the atoms: dft/charges.md
+      - Phonons and response:
+          - Phonons by perturbation theory: dft/dfpt.md
+          - Hessian labels: dft/hessian-labels.md
+          - Dielectric response: dft/dielectric.md
+          - Optical spectra: dft/dielectric-function.md
+          - Electron-phonon coupling: dft/electron-phonon.md
+      - Surfaces and defects:
+          - Slabs, dipoles and work functions: dft/slabs.md
+          - Charged cells: dft/charged-cells.md
+          - Excited states of defects: dft/excited-states.md
+          - Zero-field splitting: dft/zero-field-splitting.md
+          - Hyperfine tensors: dft/hyperfine.md
+      - Hot electrons and fast atoms:
+          - Hot electrons: dft/hot-electrons.md
+          - Shocks and warm dense matter: dft/warm-dense-matter.md
+          - Electronic stopping from TDDFT: dft/electronic-stopping.md
+      - How it was checked: dft/verification.md
+  - MLIP:
+      - mlip/index.md
+      - Training a model: mlip/training.md
+      - Making structures:
+          - Perturbed structures: mlip/perturbation.md
+          - Generated structures: mlip/generation.md
+      - Labelling and checking:
+          - Training sets from VASP: mlip/vasp.md
+          - Checking frames: mlip/checks.md
+      - Choosing frames:
+          - SOAP descriptors: mlip/soap.md
+          - Coverage of descriptor space: mlip/coverage.md
+          - Farthest point sampling: mlip/selection.md
+      - Measuring a model:
+          - Errors of a model: mlip/errors.md
+          - Uncertainty and novelty: mlip/uncertainty.md
+          - Validation: mlip/validation.md
+      - Active learning: mlip/active-learning.md
   - Simulation:
       - simulation/index.md
       - Potentials:
@@ -779,55 +841,11 @@ nav:
           - Electronic stopping: simulation/electronic-stopping.md
           - Two-temperature model: simulation/two-temperature.md
       - Spins and quantum nuclei:
-          - Spin-lattice dynamics: simulation/spin-lattice.md
+          - Spin-lattice MD: simulation/spin-lattice.md
           - Path integrals: simulation/pimd.md
       - Sampling equilibrium:
-          - Monte Carlo of swaps: simulation/swap-monte-carlo.md
+          - Monte Carlo swaps of atoms: simulation/swap-monte-carlo.md
           - Parallel tempering: simulation/parallel-tempering.md
-  - DFT:
-      - dft/index.md
-      - A first calculation: dft/first.md
-      - The calculator:
-          - The DFT calculator: dft/dft.md
-          - Pseudopotentials and functionals: dft/functionals.md
-          - Cutoffs, k-points and their errors: dft/convergence.md
-          - When the field does not converge: dft/scf.md
-          - Logs, labels and restarts: dft/logs.md
-          - GPUs, memory and precision: dft/gpus.md
-      - Magnetism:
-          - Magnetic states and first moments: dft/magnetism.md
-          - Constrained moments: dft/constraints.md
-          - Fixed total moment: dft/fixed-moment.md
-          - Noncollinear magnetism and spin-orbit coupling: dft/noncollinear.md
-          - Spin spirals: dft/spin-spirals.md
-          - Exchange interactions: dft/exchange.md
-          - Dzyaloshinskii–Moriya interaction: dft/dmi.md
-          - Magnetic anisotropy: dft/magnetic-anisotropy.md
-      - Electronic structure:
-          - Electronic structure: dft/electronic-structure.md
-          - Bands and densities of states: dft/bands.md
-          - Projected densities of states: dft/projections.md
-          - Bonds, COHP and COOP: dft/bonding.md
-          - Unfolded bands: dft/unfolding.md
-          - Densities and potentials on the grid: dft/fields.md
-          - Charges and moments of the atoms: dft/charges.md
-      - Phonons and response:
-          - Phonons by perturbation theory: dft/dfpt.md
-          - Hessian labels: dft/hessian-labels.md
-          - Dielectric response: dft/dielectric.md
-          - Optical spectra: dft/dielectric-function.md
-          - Electron-phonon coupling: dft/electron-phonon.md
-      - Surfaces and defects:
-          - Slabs, dipoles and work functions: dft/slabs.md
-          - Charged cells: dft/charged-cells.md
-          - Excited states of defects: dft/excited-states.md
-          - Zero-field splitting: dft/zero-field-splitting.md
-          - Hyperfine tensors: dft/hyperfine.md
-      - Hot electrons and fast atoms:
-          - Hot electrons: dft/hot-electrons.md
-          - Shocks and warm dense matter: dft/warm-dense-matter.md
-          - Electronic stopping from TDDFT: dft/electronic-stopping.md
-      - How it was checked: dft/verification.md
   - Properties:
       - properties/index.md
       - Defects:
@@ -937,24 +955,6 @@ nav:
           - Interpolation: analysis/fitting/interpolation.md
           - Curve fitting: analysis/fitting/curve-fitting.md
           - Equations of state: analysis/fitting/equation-of-state.md
-  - MLIP:
-      - mlip/index.md
-      - Making structures:
-          - Perturbed structures: mlip/perturbation.md
-          - Generated structures: mlip/generation.md
-      - Labelling and checking:
-          - Training sets from VASP: mlip/vasp.md
-          - Checking frames: mlip/checks.md
-      - Choosing frames:
-          - SOAP descriptors: mlip/soap.md
-          - Coverage of descriptor space: mlip/coverage.md
-          - Farthest point sampling: mlip/selection.md
-      - Training a model: mlip/training.md
-      - Measuring a model:
-          - Errors of a model: mlip/errors.md
-          - Uncertainty and novelty: mlip/uncertainty.md
-          - Validation: mlip/validation.md
-      - Active learning: mlip/active-learning.md
   - Examples:
       - examples/index.md
       - Building structures:
@@ -980,7 +980,7 @@ nav:
           - Elastic constants of graphene: examples/graphene-elastic.md
       - Machine-learned potentials and DFT:
           - A machine-learned potential for CrCoNi: examples/crconi.md
-          - Generated training sets for aluminium: examples/aluminium-training.md
+          - Generated training sets for aluminum: examples/aluminium-training.md
           - A potential from MDAPY's DFT: examples/dft-potential.md
       - Many calculations:
           - Screening alloys in many processes: examples/high-throughput.md

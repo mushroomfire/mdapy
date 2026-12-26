@@ -1,25 +1,25 @@
 # 读写文件
 
-MDAPY、[OVITO](https://www.ovito.org) 和 [ASE](https://wiki.fysik.dtu.dk/ase/) 读写相同体系的 LAMMPS dump、LAMMPS data 文件和扩展 XYZ，包括纯文本和 gzip 压缩，从 4 000 到近 1000 万个原子。只有当某个程序读出 MDAPY 写入的原子位置，或写出 MDAPY 能读回为原体系的文件时，才对它计时。
+本页把 MDAPY 与 [OVITO](https://www.ovito.org) 和 [ASE](https://wiki.fysik.dtu.dk/ase/) 比较。这些程序读写 LAMMPS dump、LAMMPS data 文件和扩展 XYZ，包括不压缩的和 gzip 压缩的，体系有 4 000 到近 1000 万个原子。只有当一个程序读出的位置与 MDAPY 写入的相同，或者 MDAPY 能从它写出的文件中读回同一个体系时，才对它计时。
 
 ## 结果 { #results }
 
-Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon Gold 6148（40 核，两个 NUMA 节点），191 GB，Linux。Python 3.13，用 GCC 12.3 构建的 MDAPY 2.0.0，pip 安装的 OVITO 3.17.1 和 ASE 3.29.0。[分析](comparison.md)在另一个节点上运行，该节点为 Intel Xeon Gold 6248，因此它们的时间不能与本页比较。
+这些程序在 Aalto 大学 Triton 集群的一个节点上运行，节点上没有其他作业：两颗 Intel Xeon Gold 6148（40 核，两个 NUMA 节点），191 GB 内存，Linux。软件版本是 Python 3.13、用 GCC 12.3 构建的 MDAPY 2.0.0，以及用 pip 安装的 OVITO 3.17.1 和 ASE 3.29.0。[分析](comparison.md)一页用的是另一种节点（Intel Xeon Gold 6248），所以不要把那里的时间与这里的比较。
 
-![各案例和规模下 OVITO 与 ASE 的时间与 MDAPY 时间之比](images/files.png)
+![各个案例和规模下 OVITO 和 ASE 的时间与 MDAPY 的时间之比](images/files.png)
 
-*MDAPY 快多少倍：每个案例一行，增益最大的在上方；每个规模一个点，原子数越多点越大、颜色越深；右侧数字是最大规模下的加速比。*
+*MDAPY 的速度是其他程序的多少倍。每一行是一个案例，倍数最大的在最上面。每个点是一种规模，原子越多，点越大、颜色越深。右边的数字是最大规模下的倍数。*
 
 ### 结果说明 { #what-they-show }
 
-- **OVITO**：从 32 000 原子起，MDAPY 读取三种格式快 4.7 到 24 倍，写出快 8.2 到 24 倍。4 000 原子时读取快 1.0 到 1.3 倍，写出快 2.0 到 3.6 倍。
-- **ASE**：从 32 000 原子起，MDAPY 读取快 27 到 308 倍，写出快 43 到 130 倍；4 000 原子时为 4.9 到 12 倍和 9.4 到 13 倍。ASE 读取近 1000 万原子的 data 文件需 45 s 和 18 GB 内存。
-- **Gzip**：MDAPY 用全部线程压缩。从 256 000 原子起，写 gzip 文件比 OVITO 快 14 到 35 倍，比 ASE 快 48 到 185 倍。读取比 OVITO 快 1.1 到 2.0 倍，比 ASE 快 3.8 到 14 倍：这部分时间大多用于解压。
-- **近 1000 万原子**时，MDAPY 读取每种格式需 0.12 到 0.15 s，以全部位数写出需 0.26 到 0.35 s；gzip 时读取 3.2 到 3.7 s，写出 1.8 到 2.0 s。
+- **OVITO**：从 32 000 个原子起，对于三种不压缩的格式，MDAPY 的读取速度是 OVITO 的 4.7 到 24 倍，写出速度是 8.2 到 24 倍。4 000 个原子时，读取是 1.0 到 1.3 倍，写出是 2.0 到 3.6 倍。
+- **ASE**：从 32 000 个原子起，对于不压缩的格式，MDAPY 的读取速度是 ASE 的 27 到 308 倍，写出速度是 43 到 130 倍。4 000 个原子时，读取是 4.9 到 12 倍，写出是 9.4 到 13 倍。读取近 1000 万个原子的 data 文件，ASE 需要 45 s 和 18 GB 内存。
+- **gzip 压缩的文件**：MDAPY 用所有线程压缩。从 256 000 个原子起，它的写出速度是 OVITO 的 14 到 35 倍，是 ASE 的 48 到 185 倍。读取的大部分时间花在解压上，所以差距较小：在所有规模下，MDAPY 的读取速度是 OVITO 的 1.1 到 2.0 倍，是 ASE 的 3.8 到 14.5 倍。
+- **近 1000 万个原子**：对于每种不压缩的格式，MDAPY 读取用 0.12 到 0.15 s，以全部位数写出用 0.26 到 0.35 s。对于 gzip 压缩的文件，读取用 3.2 到 3.7 s，写出用 1.8 到 2.0 s。
 
 ### 时间和内存 { #times-and-memory }
 
-每个规模下的每个案例：三次中最短的时间，以及每次调用在体系之外占用的内存，即进程的峰值常驻内存减去计时之前的峰值。
+每个时间都是三次中最短的。内存是读写本身所需的内存，不包括体系，即进程的峰值常驻内存减去计时开始前的峰值。
 
 #### OVITO { #ovito }
 
@@ -152,31 +152,31 @@ Aalto 大学 Triton 集群的一个节点，运行时独占：两颗 Intel Xeon 
 | 读取扩展 XYZ | `mdapy.io.read(path)` | `import_file(path).compute()` | `ase.io.read(path, format="extxyz")` |
 | 写出扩展 XYZ | `mdapy.io.write(path, system)` | `export_file(data, path, "xyz", columns=[...], precision=17)` | `ase.io.write(path, atoms, format="extxyz")` |
 
-gzip 案例是同样的调用，路径以 `.gz` 结尾。
+gzip 压缩的案例使用同样的调用，只是路径以 `.gz` 结尾。
 
-体系是 fcc 铜，原子沿每个轴随机位移 0.1 Å。dump 包含列 `id type x y z`；data 文件为 atomic 原子样式，含铜的质量；扩展 XYZ 含元素种类和位置。
+体系是 fcc 铜，原子沿每个轴随机偏离 0.1 Å。dump 文件有 `id type x y z` 这几列。data 文件的原子样式（atom style）是 atomic，并写有铜的质量。扩展 XYZ 文件包含元素和位置。
 
-MDAPY 写每个数时使用精确读回所需的位数，至多 17 位。要求 OVITO 写 17 位有效数字。ASE 完整写出 data 文件的位置，扩展 XYZ 的位置写 8 位小数，因此其扩展 XYZ 文件约小三分之一。
+MDAPY 写每个数时，用能够精确读回所需的位数，最多 17 位。OVITO 按要求写 17 位有效数字。ASE 完整地写出 data 文件中的位置，但扩展 XYZ 中的位置只写 8 位小数，所以它的扩展 XYZ 文件大约小三分之一。
 
 ## 测量方法 { #how-it-is-measured }
 
-- 每个程序在各自的进程中运行。MDAPY 和 OVITO 用 40 个线程（`MDAPY_NUM_THREADS`、`OVITO_THREAD_COUNT`）；ASE 用 Python 单线程读写。
-- 计时之前，由一个单独的进程检查各程序。读取：它读出的位置与 MDAPY 读出的相差在 1e-12 Å 内，类型和元素相同。写出：MDAPY 读回该程序写的文件，位置在 1e-12 Å 内（ASE 的扩展 XYZ 为 1e-8 Å），类型和元素相同。结果不同的程序不予计时。
-- 待读文件在计时前由 MDAPY 写出，因此位于操作系统的文件缓存中：时间是读取和解析的时间，不含磁盘。写出是写到节点本地磁盘，以操作系统接收数据为准。
-- MDAPY 读写 LAMMPS data 文件的时间是最后在另一个同类节点上测得的。
-- 每个进程先读写一个 500 原子的体系，使库的加载和线程启动不计入时间，然后对目标体系读写三次，取最短时间。
-- 构建体系，以及为写出而把它转换为 OVITO 的数据集合或 ASE 的 atoms，均不计时。
+- 每个程序在单独的进程中运行。MDAPY 和 OVITO 用 40 个线程（`MDAPY_NUM_THREADS`、`OVITO_THREAD_COUNT`）。ASE 用 Python 读写，只有一个线程。
+- 计时之前，由另一个进程检查每个程序，结果不同的程序不计时。检查读取时，它读出的位置与 MDAPY 读出的必须相差在 1e-12 Å 以内，类型和元素必须相同。检查写出时，MDAPY 读回该程序写的文件，位置必须相差在 1e-12 Å 以内（ASE 的扩展 XYZ 为 1e-8 Å），类型和元素必须相同。
+- 要读取的文件在计时之前由 MDAPY 写好，所以它已经在操作系统的缓存中。因此，测得的是从内存读取和解析的时间，不是磁盘的时间。写出的文件存到节点的本地磁盘，速度取决于操作系统接收数据的快慢。
+- MDAPY 读写 LAMMPS data 文件的时间是最后测量的，用的是另一个同类节点。
+- 每个进程先读写一个 500 个原子的体系，这样加载库和启动线程的时间不计入。然后它读写目标体系三次，取最短的时间。
+- 时间不包括生成体系，也不包括写出前把它转换成 OVITO 的数据集合或 ASE 的 atoms 对象。
 
 ## 运行 { #running-it }
 
-比较脚本是源码仓库中的 `benchmarks/comparison.py`，即其案例中的 `files` 组。它需要 OVITO（`pip install ovito`）和 ASE（`pip install ase`）。
+脚本是源码仓库中的 `benchmarks/comparison.py`，本页的比较是其中的 `files` 组。它需要 OVITO（`pip install ovito`）和 ASE（`pip install ase`）。
 
 ```bash
 python benchmarks/comparison.py run --group files \
     --sizes 4000 32000 256000 2048000 9841500 \
-    --threads 40 --memory 170 --timeout 1800 --output files.json   # as above
+    --threads 40 --memory 170 --timeout 1800 --output files.json   # 与上面相同
 python benchmarks/comparison.py table files.json
 python benchmarks/comparison.py plot files.json files.png
 ```
 
-<!-- translated from f29b921cdab9 -->
+<!-- translated from f37a242b98f5 -->

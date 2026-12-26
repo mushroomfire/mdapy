@@ -1,15 +1,17 @@
 # Two-dimensional materials
 
-Two-dimensional materials such as graphene take the same calls as bulk crystals:
-[elastic constants](elastic-constants.md), [phonons](phonons.md), the
-[quasi-harmonic approximation](quasi-harmonic.md), [elastic constants from
-molecular dynamics](md-elastic.md) and [molecular dynamics](../simulation/running.md).
-This page shows what differs in their results. A box that is periodic along two
-vectors in the x-y plane and not along a third along z makes a system a sheet;
-nothing else changes in the calls. Graphene here takes the
-[NEP model of carbon](../examples/graphene-polycrystal.md#the-boundaries-settle) of
-the graphene polycrystal: download [`nep.txt`](../examples/carbon/nep.txt) into the
-working directory.
+For two-dimensional materials such as graphene, you call the same functions as for bulk
+crystals: [elastic constants](elastic-constants.md), [phonons](phonons.md), the
+[quasi-harmonic approximation](quasi-harmonic.md), [elastic constants from molecular
+dynamics](md-elastic.md) and [molecular dynamics](../simulation/running.md) itself. This
+page shows what is different in their results.
+
+MDAPY treats a system as a sheet when its box is periodic along two vectors in the x-y
+plane, and not along the third, which must lie along z. You need not set anything else. The
+example uses the [NEP model of
+carbon](../examples/graphene-polycrystal.md#the-boundaries-settle) from the graphene
+polycrystal. Download [`nep.txt`](../examples/carbon/nep.txt) into the working directory
+first:
 
 <!-- skip-test -->
 ```python
@@ -35,7 +37,7 @@ dos = result.dos(100)  # the mesh is 100 x 100 x 1
 thermal = result.thermal([100, 300, 1000], mesh=100)  # F, E, S, C_V per atom
 ```
 
-The phonons of graphene, drawn with the same calls as those of a crystal:
+The phonons of graphene are drawn with the same calls as those of a crystal:
 
 <!-- skip-test -->
 ```python
@@ -52,32 +54,56 @@ with plot.style():
 
 ![Phonons of graphene](images/sheets.png)
 
-*Graphene with the NEP model of carbon. The lowest branch near Γ, the
-vibration across the sheet, is quadratic; the two above it are linear.*
+*Phonon bands and density of states of graphene with the NEP model of carbon. Near Γ, the
+lowest branch is quadratic. In this mode the atoms move perpendicular to the sheet. The two
+branches above it are linear.*
 
-The height of the box does not matter and the atoms need no vacuum around
-them: a sheet has no images along z. A calculator that always takes the box as
-periodic, such as [VASP](../simulation/potentials/vasp.md), needs a box high enough that the images of
-the sheet do not meet.
+The height of the box does not matter, and you need no vacuum around the atoms, because a
+sheet has no periodic images along z. Some calculators, such as
+[VASP](../simulation/potentials/vasp.md), always treat the box as periodic. For them, choose
+the box so high that the images of the sheet do not interact.
+
+## With DFT
+
+[`DFT`](../dft/dft.md) takes only boxes that are periodic in every direction, and raises
+`InvalidParameter` for the box of a sheet. The functions on this page can therefore not call
+it. For the phonons you can compute the forces yourself, in a box that is periodic along z
+too, and fit the [force constants](force-constants.md) of the sheet to them. Relax the sheet
+in such a box first. Then give its cell the box of a sheet again, which is `sheet` here:
+
+<!-- skip-test -->
+```python
+from mdapy.calculators import DFT
+from mdapy.properties.phonons import displaced_supercells, force_constants
+
+dft = DFT(500.0, kspacing=0.2)
+frames = []
+for supercell in displaced_supercells(sheet, supercell=5):
+    box = mdapy.Box(supercell.box.matrix, origin=supercell.box.origin)
+    closed = supercell.with_box(box)  # periodic along z too
+    forces = dft.compute(closed, ("forces",)).forces
+    frames.append(closed.with_columns(forces=forces))
+result = force_constants(sheet, frames).phonons()
+```
 
 ## Elastic constants
 
-`elastic_constants` strains the sheet along xx, yy and xy only and returns a
-`SheetElasticResult`, per unit of the area of the sheet, so that no thickness
-has to be chosen. The parameters are those of
-[`elastic_constants`](elastic-constants.md).
+`elastic_constants` strains the sheet along xx, yy and xy only. It has the same
+[parameters](elastic-constants.md) as for a crystal, and returns a `SheetElasticResult`. The
+elastic constants are per area and not per volume, in N/m, so you need not choose a
+thickness.
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
-| `constants` | (3, 3) float64 | elastic constants $C$ in N/m, in the order xx, yy, xy; read-only |
+| `constants` | (3, 3) float64 | the elastic constants $C$ in N/m, in the order xx, yy, xy, read-only |
 | `young_modulus(axis="x")` | float64 | the Young's modulus in N/m along `"x"` or `"y"` |
-| `poisson_ratio(axis="x")` | float64 | the contraction across a stretch along `"x"` or `"y"`, over the stretch |
+| `poisson_ratio(axis="x")` | float64 | the Poisson ratio for a stretch along `"x"` or `"y"`: how much the sheet contracts across it, divided by the stretch |
 | `shear_modulus()` | float64 | the shear modulus in N/m |
-| `area_modulus()` | float64 | the area modulus in N/m: the tension per unit of relative change of the area |
+| `area_modulus()` | float64 | the area modulus in N/m: the tension needed per relative change of the area |
 
-With the compliances $S = C^{-1}$, whose indices 1, 2 and 3 are xx, yy and xy, these
-are the Young's moduli $E_x$ and $E_y$, the Poisson ratios $\nu_x$ and $\nu_y$ of
-stretches along x and y, the shear modulus $G$ and the area modulus $K$:
+The moduli follow from the compliances $S = C^{-1}$, whose indices 1, 2 and 3 are xx, yy and
+xy. $E_x$ and $E_y$ are the Young's moduli, $\nu_x$ and $\nu_y$ the Poisson ratios of
+stretches along x and y, $G$ is the shear modulus and $K$ the area modulus:
 
 $$
 E_x = \frac{1}{S_{11}}, \quad E_y = \frac{1}{S_{22}}, \quad
@@ -87,25 +113,23 @@ $$
 
 ## Phonons
 
-`phonons` takes the parameters and returns the `Phonons` of a crystal, with
-these differences:
+`phonons` returns the same `Phonons` as for a crystal, with these differences:
 
-- `supercell` repeats the cell along its plane only: one integer means both
-  vectors, three integers end in 1, and by default it is the supercell nearest
-  a square at least twice the cutoff of the calculator wide;
-- a `mesh` of one integer in `dos` and `thermal` means the plane, and three
-  integers end in 1. The vibrations across the sheet make the thermal
-  properties converge slowly with the mesh, so a mesh of 100 is a good start;
-- the paths `"auto"` and `"hexagonal"` of `band_structure` keep the sections
-  in the plane: Γ-M-K-Γ for a hexagonal sheet.
+- `supercell` repeats the cell in its plane only. One integer applies to both vectors, and
+  the last of three integers must be 1. The default is a supercell close to a square that is
+  at least twice the cutoff of the calculator wide.
+- One integer as the `mesh` of `dos` and `thermal` applies to the plane, and the last of
+  three integers must be 1. The thermodynamic properties converge slowly with the mesh,
+  because of the vibrations perpendicular to the sheet. A mesh of 100 is a good start.
+- The paths `"auto"` and `"hexagonal"` of `band_structure` contain only the sections in the
+  plane, Γ-M-K-Γ for a hexagonal sheet.
 
-`primitive_cell` takes a sheet and gives the primitive cell of its plane, in a
-box of the same height.
+`primitive_cell` returns the primitive cell in the plane, in a box of the same height.
 
 ## Quasi-harmonic approximation
 
-`quasi_harmonic` computes the phonons of a sheet at several areas, the
-height of its box kept, and returns a `SheetQuasiHarmonicResult`:
+`quasi_harmonic` computes the phonons of a sheet at several areas and keeps the height of
+the box. It returns a `SheetQuasiHarmonicResult`:
 
 <!-- skip-test -->
 ```python
@@ -117,47 +141,46 @@ qha.thermal_expansion  # 1/K: 0, -4.4e-6, -6.3e-6, as the sheet shrinks
 qha.area_modulus  # N/m: 194, 191, 183
 ```
 
-`volumes` gives the areas, as ratios to the area of `sheet`, and
-`pressures` and `pressure` are in the plane, in N/m: a tension is a negative
-pressure. The default areas are 9 from 1 to 1.04, as a sheet compressed in
-its plane bends: its vibrations across the plane, quadratic in the wave
-vector, have imaginary frequencies under any compression the mesh can
-resolve, and `quasi_harmonic` then raises `InvalidParameter`. A sheet that
-shrinks on heating, as graphene, can therefore be followed only while its
-equilibrium area stays above that of the relaxed sheet: with this model up to some
-950 K, its zero-point vibrations stretching it by 0.5 %. A tension, through
-`pressure`, keeps it stretched.
+`volumes` are here the areas, as ratios to the area of `sheet`. `pressures` and `pressure`
+act in the plane and are in N/m. A tension is a negative pressure.
+
+**Areas.** The default is 9 areas from 1 to 1.04 and not below 1, because a sheet that is
+compressed in its plane bends. The vibrations perpendicular to it then have imaginary
+frequencies, and `quasi_harmonic` raises `InvalidParameter`.
+
+This also limits the temperature. Graphene shrinks on heating, and you can follow it only as
+long as its equilibrium area is larger than that of the relaxed sheet. With this model, the
+zero-point vibrations stretch the sheet by 0.5 %, and the limit is about 950 K. With a
+tension, given as a negative `pressure`, you can go higher.
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `temperatures` | (T,) float64 | the temperatures in K |
 | `pressure` | float64 | the pressure in the plane in N/m |
 | `area` | (T,) float64 | the equilibrium area per atom in Å² |
-| `gibbs_energy` | (T,) float64 | the Gibbs energy per atom in eV: static, vibrational and the pressure times the area |
+| `gibbs_energy` | (T,) float64 | the Gibbs energy per atom in eV: the static energy, the free energy of the vibrations, and the pressure times the area |
 | `entropy` | (T,) float64 | the entropy per atom in eV/K |
 | `area_modulus` | (T,) float64 | the isothermal area modulus in N/m |
 | `thermal_expansion` | (T,) float64 | the thermal expansion of the area in 1/K |
 | `heat_capacity` | (T,) float64 | the heat capacity at constant pressure per atom in eV/K |
-| `areas`, `energies` | (A,) float64 | the areas per atom of the phonons in Å² and the static energy at each in eV |
-| `free_energies` | (A, T) float64 | the vibrational free energy per atom at each area and temperature in eV |
+| `areas`, `energies` | (A,) float64 | the areas per atom in Å² at which the phonons were computed, and the static energy per atom at each in eV |
+| `free_energies` | (A, T) float64 | the free energy of the vibrations per atom at each area and temperature in eV |
 | `cells` | tuple of `System` | the relaxed cell at each area |
-| `electronic_free_energies` | (A, T) float64 or `None` | with `electrons`, the free energy per atom of the excited electrons at each area and temperature in eV |
 
-The free energy is fitted, at each temperature $T$, by a cubic polynomial in
-$1/A$, with $A$ the area per atom, the form of the third-order Birch–Murnaghan
-equation in two dimensions. With $G$ the Gibbs energy per atom and $S$ the entropy
-per atom, the area modulus is $K = A\, \partial^2 G / \partial A^2$, the thermal
-expansion of the area $\alpha = (\partial S/\partial A)/K$, and the heat capacity at
-constant pressure in the plane $C_\sigma = C_A + T A K \alpha^2$, with $C_A$ the heat
-capacity at constant area.
+At each temperature $T$, the free energy is fitted by a cubic polynomial in $1/A$, where $A$
+is the area per atom. This is the form of the third-order Birch–Murnaghan equation in two
+dimensions. With the Gibbs energy $G$ and the entropy $S$ per atom, the area modulus is
+$K = A\, \partial^2 G / \partial A^2$ and the thermal expansion of the area
+$\alpha = (\partial S/\partial A)/K$. The heat capacity at constant pressure in the plane is
+$C_\sigma = C_A + T A K \alpha^2$, where $C_A$ is that at constant area.
 
 ## Elastic constants from molecular dynamics
 
-`md_elastic_constants` takes a sheet and returns its `SheetElasticResult` in
-N/m, with the standard errors in `errors`: the mean shape of the sheet under
-`pressure` in its plane, then, by default, the fluctuations of its stress at
-that shape. `pressure` is in GPa over the height of the box, as in molecular
-dynamics below, and the barostats change the sheet in its plane only.
+`md_elastic_constants` returns a `SheetElasticResult` in N/m, with the standard errors in
+`errors`. It first finds the mean shape of the sheet under `pressure`. By default it then
+computes the elastic constants from the fluctuations of the stress at this shape. `pressure`
+is in GPa over the height of the box, as in [molecular dynamics](#molecular-dynamics), and
+the barostats change the sheet in its plane only.
 
 <!-- skip-test -->
 ```python
@@ -171,34 +194,33 @@ hot = md_elastic_constants(
 hot.constants, hot.errors  # (3, 3) N/m
 ```
 
-A sheet takes the fluctuations, as a strain that compresses it wrinkles it:
-the sheet bends out of its plane rather than shorten, and resists less than
-under a stretch. With `method="strain"`, the strains of +1 % and −1 % average
-the two responses. On 16 × 16 cells of graphene at 100 K they give
-C11 298 N/m along x and 247 N/m along y, which the symmetry makes equal,
-against 349 N/m for both from the fluctuations. Near 0 K, where the sheet
-hardly ripples, the strains still hold.
+**Why fluctuations.** Crystals use strains by default, but a sheet that is compressed forms
+wrinkles instead of getting shorter, and resists less than a stretched one.
+`method="strain"` averages over strains of +1 % and −1 % and mixes the two. For 16 × 16
+cells of graphene at 100 K, it gives C11 of 298 N/m along x and 247 N/m along y, although
+the symmetry makes them equal. The fluctuations give 349 N/m for both. Near 0 K, where
+graphene hardly ripples, the strains still work.
 
-The fluctuations need long runs, as the vibrations across the sheet change
-slowly: a million steps of 0.5 fs give errors of 1 to 3 N/m on 512 atoms. The
-constants of a free sheet depend on its size, as its ripples grow with it;
-[Elastic constants of graphene](../examples/graphene-elastic.md) compares
-molecular dynamics with the quasi-harmonic approximation from 100 to 1000 K
-and on sheets of 128 to 2048 atoms.
+**How long to run.** The vibrations perpendicular to the sheet are slow, so the fluctuations
+need long runs. A million steps of 0.5 fs give errors of 1 to 3 N/m for 512 atoms. The
+elastic constants of a free sheet also depend on its size, because larger sheets ripple
+more. [Elastic constants of graphene](../examples/graphene-elastic.md) compares molecular
+dynamics with the quasi-harmonic approximation from 100 to 1000 K, for sheets of 128 to 2048
+atoms.
 
 ## In gigapascals
 
-A sheet has no thickness of its own, so its constants are in N/m. With a thickness
-$h$ chosen by convention, such as the 3.35 Å between the layers of graphite, the
-constants of a material of that thickness are $C[\mathrm{GPa}] = 10\, C[\mathrm{N/m}]
-/ h[\text{Å}]$: 359 N/m is 1072 GPa.
+To compare a sheet with a bulk material, you have to choose a thickness $h$, such as the
+3.35 Å between the layers of graphite. Then
+$C[\mathrm{GPa}] = 10\, C[\mathrm{N/m}] / h[\text{Å}]$. For graphene, 359 N/m become 1072
+GPa.
 
 ## Molecular dynamics
 
-[`MolecularDynamics`](../simulation/running.md) runs a sheet as it is. Its barostats change the
-sheet in its plane and keep the height of the box: alike along its two vectors
-for `"iso"` and `"xy"`, along each for `"aniso"`, and in any way in the plane,
-with the angle between them, for `"tri"`:
+[`MolecularDynamics`](../simulation/running.md) runs a sheet without further settings. The
+barostats change it in its plane and keep the height of the box. `"iso"` and `"xy"` scale
+both directions by the same factor, `"aniso"` scales each on its own, and `"tri"` can also
+change the angle between the two vectors:
 
 <!-- skip-test -->
 ```python
@@ -209,22 +231,22 @@ with MolecularDynamics(sheet, potential) as md:
     md.run(20000, ensemble="npt", temperature=300.0, pressure=0.0, barostat="xy")
 ```
 
-LAMMPS computes the pressure with the volume of the whole box, vacuum included. A tension of
-$\sigma$ in N/m is therefore the pressure $-10\, \sigma / h$ GPa, with the height of the
-box $h$ in Å; at zero pressure the height does not matter.
+The pressure is computed with the volume of the whole box, including the vacuum. For a
+tension of $\sigma$ in N/m, set the pressure to $-10\, \sigma / h$ GPa, where $h$ is the
+height of the box in Å. At zero pressure the height does not matter.
 
 ## Errors
 
-`elastic_constants`, `md_elastic_constants`, `quasi_harmonic`, `phonons` and
-`primitive_cell` raise `InvalidParameter` for a box that is not periodic in every
-direction and is not that of a sheet, and `MolecularDynamics.run` for a barostat
-of such a box.
-`phonons` raises it for a supercell that leaves the plane, `dos` and `thermal`
-for a mesh with more than one wave vector along z. The methods of
-`SheetElasticResult` raise it for an axis other than `"x"` or `"y"` and for
-constants that cannot be inverted.
-
-`quasi_harmonic` raises it at an area where the sheet has imaginary frequencies,
-as when it is compressed, and where its equilibrium area is outside the areas.
-The moduli of `ElasticResult`, for a sheet in a periodic box with vacuum, raise
-`InvalidParameter`, as its constants cannot be inverted.
+- `elastic_constants`, `md_elastic_constants`, `quasi_harmonic`, `phonons` and
+  `primitive_cell` raise `InvalidParameter` when the box is neither periodic in every
+  direction nor that of a sheet. `MolecularDynamics.run` raises it when you use a barostat
+  with such a box.
+- `phonons` raises it when `supercell` repeats the cell out of the plane, and `dos` and
+  `thermal` when `mesh` has more than one wave vector along z.
+- The methods of `SheetElasticResult` raise it when `axis` is not `"x"` or `"y"`, or when
+  the elastic constants cannot be inverted.
+- `quasi_harmonic` raises it when the sheet has imaginary frequencies at one of the areas,
+  or when the equilibrium area is outside the areas.
+- If you give `elastic_constants` a sheet in a box that is periodic along z too, with
+  vacuum, you get the `ElasticResult` of a crystal. Its moduli raise `InvalidParameter`,
+  because its elastic constants cannot be inverted.

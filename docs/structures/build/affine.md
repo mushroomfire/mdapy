@@ -1,8 +1,8 @@
 # Affine transformation
 
-`mdapy.transform.affine` moves, rotates, shears or scales a system: its
-atoms, the vectors they carry and its box, as OVITO's affine transformation
-modifier does.
+With `mdapy.transform.affine` you can move, rotate, shear or scale a system, as with
+OVITO's affine transformation modifier. The transformation applies to the atoms, to their
+vectors such as velocities, and to the box.
 
 ```python
 import numpy as np
@@ -23,7 +23,7 @@ top = crystal["positions"][:, 2] > 10
 moved = affine(crystal, np.eye(3), (0.0, 0.0, 3.0), box=False, atoms=top)
 ```
 
-The crystal, sheared and turned:
+This draws the crystal as it was built, sheared and turned:
 
 ```python
 from mdapy.visualization import render, write_png
@@ -37,8 +37,8 @@ write_png("images/affine.png", np.hstack(pictures))
 
 ![A crystal, sheared and turned](images/affine.png)
 
-*Copper seen along z: as built, sheared by 0.3 in x along y, and turned by
-45° about z; the box follows the atoms.*
+*Copper seen along z. Left: as built. Middle: sheared in x by 0.3 times y. Right: turned
+by 45° about z. The box follows the atoms.*
 
 ## Parameters
 
@@ -47,41 +47,46 @@ write_png("images/affine.png", np.hstack(pictures))
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `system` | `System` | | | the system to transform |
-| `matrix` | (3, 3) float64 | | | the linear part $M$, acting on Cartesian column vectors |
+| `matrix` | (3, 3) float64 | | | the linear part $M$, which is applied to Cartesian column vectors |
 | `translation` | (3,) float64 | zero | Å | the translation $\mathbf t$ |
-| `box` | bool | `True` | | whether the box transforms too |
-| `vectors` | sequence of str | `velocities`, `forces`, `displacement` | | the columns of vectors that turn with $M$, where the system has them |
+| `box` | bool | `True` | | whether the box is transformed too |
+| `vectors` | sequence of str | `velocities`, `forces`, `displacement` | | the columns of vectors that $M$ is applied to. Columns that the system does not have are skipped |
 | `atoms` | (N,) bool or indices | all atoms | | the atoms that move, with their vectors |
 
 ## Results
 
-A new `System`:
+`affine` returns a new `System`:
 
-- each position $\mathbf x$ of the atoms that move becomes
-  $M\mathbf x + \mathbf t$;
-- each vector $\mathbf v$ of the columns in `vectors` becomes $M\mathbf v$,
-  without the translation;
-- with `box`, the lattice vectors become $M\mathbf a$, $M\mathbf b$ and
-  $M\mathbf c$ and the origin $M\mathbf o + \mathbf t$, whichever atoms
-  move, so the fractional coordinates of the atoms that move stay the
-  same and their image flags still count the same lattice vectors;
-- the other columns, the topology and `info` are kept as they are. After a rotation, moments in
-  `magmoms` turn too with `vectors=("velocities", "forces", "displacement", "magmoms")`, but a
-  `stress` or `virial` in `info` and columns of tensors stay in the old axes.
+- The position $\mathbf x$ of each atom that moves becomes $M\mathbf x + \mathbf t$.
+- Each vector $\mathbf v$ of these atoms, in the columns of `vectors`, becomes
+  $M\mathbf v$. The translation does not change it.
+- With `box=True`, the lattice vectors become $M\mathbf a$, $M\mathbf b$ and $M\mathbf c$,
+  and the origin becomes $M\mathbf o + \mathbf t$. This happens even if only some of the
+  atoms move. The atoms that move keep their fractional coordinates, and their image flags
+  stay valid.
+- The other columns, the topology and `info` do not change.
 
-The transformation of a box to a given shape, the atoms keeping their
-fractional coordinates, is `system.with_box(box, scale_positions=True)`.
+After a rotation, magnetic moments in the column `magmoms` turn too if you name it in
+`vectors`, as in `vectors=("velocities", "forces", "displacement", "magmoms")`. A `stress` or
+`virial` in `info` and columns of tensors stay in the old axes.
+
+If you know the new box instead of the matrix, use
+`system.with_box(box, scale_positions=True)`. The atoms then keep their fractional
+coordinates in the box you give.
 
 ## Errors
 
 `affine` raises
-[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter) for
-a matrix that is not (3, 3) of finite numbers, a singular matrix while the
-box transforms, a translation that is not three finite numbers, atoms that
-are not a mask or indices of the system, and a column of `vectors` that does not hold
-three numbers per atom.
+[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter) when
+
+- `matrix` is not (3, 3) or not finite, or it is singular and the box is transformed too;
+- `translation` is not three finite numbers;
+- `atoms` is not a mask or indices of the system;
+- a column of `vectors` does not have three numbers per atom.
 
 ## See also
 
-- OVITO's [affine transformation](https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html).
-- [Periodic copies and images](transform.md).
+- OVITO's [affine
+  transformation](https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html)
+  is the corresponding modifier.
+- [Periodic copies and images](transform.md) moves atoms by whole lattice vectors.

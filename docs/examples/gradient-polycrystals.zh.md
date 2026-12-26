@@ -1,12 +1,14 @@
 # 梯度多晶
 
-梯度多晶中晶粒尺寸沿一个方向变化，就像表面经过变形的金属。[`gradient_seeds`](../structures/build/polycrystals.md#gradient-polycrystals) 根据沿某一盒子矢量给出的一组晶粒尺寸，生成供 [`build_polycrystal`](../structures/build/polycrystals.md) 使用的种子点，因此一个列表就能描述任意的尺寸分布曲线。本页先在铜的柱状晶中构建三种分布（这样晶粒容易看清），再构建一个填满盒子的分布。
+在梯度多晶中，晶粒尺寸沿一个方向变化，就像表面经过变形的金属。给出沿某个盒子矢量的一组晶粒尺寸，[`gradient_seeds`](../structures/build/polycrystals.md#gradient-polycrystals) 就为 [`build_polycrystal`](../structures/build/polycrystals.md) 放置相应的种子点。一个列表可以描述任意的尺寸分布。
+
+本页先在柱状铜多晶中构建三种分布，因为其中的晶粒容易看清，再构建一个三维的梯度多晶。
 
 ## 三种分布 { #three-profiles }
 
-`sizes` 中的每一对数值是沿盒子矢量的位置（以 0 到 1 的分数表示）和该处的晶粒尺寸（单位 Å），两点之间线性变化。单侧梯度用两对数值；三对数值可以给出两侧细晶、中间粗晶的分布，每一侧各有自己的梯度。
+`sizes` 中的每一对数值是沿盒子矢量的位置（0 到 1 的分数）和该处的晶粒尺寸（单位 Å）。在这些位置之间，尺寸线性变化。两对数值描述从一侧开始的梯度。三对数值描述两侧细晶、中间粗晶的分布，两侧的梯度可以不同。
 
-沿 [110] 的柱状晶中，取向只差一个小角度的晶粒对很少，因此几乎每条晶界都能显示出来：
+柱体沿 [110]。绕这个轴，只相差一个小角度的晶粒对很少，因此几乎每条晶界都看得见：
 
 ```python
 import numpy as np
@@ -37,11 +39,11 @@ write_png("images/gradient-polycrystals.png", np.vstack(pictures))
 
 ![三种梯度多晶](images/gradient-polycrystals.png)
 
-*柱状铜多晶，晶粒内的原子为蓝色，晶界原子为白色。上：左侧细晶，向右逐渐变粗。中：两侧细晶，中间粗晶。下：左侧梯度陡，右侧梯度缓，两端的晶粒尺寸不同。*
+*柱状铜多晶：填满晶粒的 fcc 原子为蓝色，晶界原子为白色，少数 hcp 原子为红色。上：晶粒从左到右逐渐变大。中：两侧细晶，中间粗晶。下：左侧梯度陡，右侧梯度缓，两端的晶粒尺寸不同。*
 
 ## 三维情形 { #in-three-dimensions }
 
-不给 `columns` 时，种子点填满整个盒子，晶粒尺寸指与晶粒体积相同的球的直径：
+不使用 `columns` 时，种子点填满整个盒子。这时晶粒尺寸是与晶粒体积相同的球的直径，而在柱状多晶中，它是与晶粒面积相同的圆的直径：
 
 ```python
 copper = build_crystal("fcc", 3.615, elements="Cu")
@@ -64,11 +66,11 @@ render(
 
 ![梯度多晶的晶界](images/gradient-3d.png)
 
-*仅显示晶界原子，z 轴向右：两端晶粒尺寸为 20 Å，晶界密集；中间晶粒尺寸为 50 Å，晶界稀疏。*
+*只显示晶界处的原子，z 向右。两端的晶粒尺寸为 20 Å，晶界密集；中间的晶粒尺寸为 50 Å，晶界稀疏。*
 
 ## 自由表面 { #free-surfaces }
 
-多晶的盒子是周期性的，因此在盒子两端，最前面的晶粒与最后面的晶粒相接：这适合两端尺寸相同的分布；否则会在细晶和粗晶之间形成一条晶界。若要自由表面，就沿梯度方向把盒子打开：
+多晶的盒子是周期性的，因此一端的晶粒与另一端的晶粒相接。如果分布在两端的尺寸相同，这没有影响；否则细晶与粗晶之间会有一条晶界。如果想要的是自由表面，就取消盒子沿梯度方向的周期性：
 
 ```python
 surfaces = graded.with_box(mp.Box(graded.box.matrix, pbc=(True, True, False)))
@@ -81,4 +83,4 @@ surfaces = graded.with_box(mp.Box(graded.box.matrix, pbc=(True, True, False)))
 
 下一篇：[多晶石墨烯](graphene-polycrystal.md)。
 
-<!-- translated from 8989048bc80a -->
+<!-- translated from edbe0da08eb4 -->

@@ -17,9 +17,12 @@ as readers download them. The working directory has an empty folder
 ``images``, where examples save the pictures shown on their page.
 """
 
+import ast
 import builtins
 import importlib
 import inspect
+import pkgutil
+import pydoc
 import re
 import shutil
 import subprocess
@@ -30,6 +33,7 @@ from pathlib import Path
 import conftest
 import pytest
 
+import mdapy
 from mdapy.calculators import _gpu
 from mdapy.errors import InvalidParameter
 
@@ -81,38 +85,55 @@ def test_the_page_for_contributors_names_what_the_tests_need():
         assert f"`{package}`" in page and f"PKG_{package}=on" in page
 
 
+def public_modules() -> list[str]:
+    """The modules of mdapy with no part of their name private."""
+    found = pkgutil.walk_packages(mdapy.__path__, "mdapy.")
+    return ["mdapy", *(m.name for m in found if "._" not in m.name)]
+
+
+def defined_names(module) -> dict[str, bool]:
+    """The public functions, classes and constants that the source of a module
+    defines, and whether each has a docstring; that of a constant follows it."""
+    body = ast.parse(Path(module.__file__).read_text(encoding="utf-8")).body
+    names = {}
+    for node, after in zip(body, [*body[1:], None], strict=True):
+        if isinstance(node, ast.FunctionDef | ast.ClassDef):
+            names[node.name] = ast.get_docstring(node) is not None
+        elif isinstance(node, ast.Assign | ast.AnnAssign):
+            target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+            if isinstance(target, ast.Name) and target.id.isupper():
+                names[target.id] = (
+                    isinstance(after, ast.Expr)
+                    and isinstance(after.value, ast.Constant)
+                    and isinstance(after.value.value, str)
+                )
+    return {name: has for name, has in names.items() if not name.startswith("_")}
+
+
 def test_the_python_api_lists_every_public_name():
-    pages = (DOCS / "reference" / "api").rglob("*.md")
+    # what the pages list: objects by themselves, and modules with all they
+    # define, of which the pages show only what has a docstring
     listed = set()
-    for page in pages:
-        listed |= set(re.findall(r"^::: (\S+)", page.read_text("utf-8"), re.M))
+    for page in (DOCS / "reference" / "api").rglob("*.md"):
+        for path in re.findall(r"^::: (\S+)", page.read_text("utf-8"), re.M):
+            item = pydoc.locate(path)
+            assert item is not None, f"{page.name} lists {path}, which does not exist"
+            listed.add((path.rpartition(".")[2], id(item)))
+            if inspect.ismodule(item):
+                for name, has_docstring in defined_names(item).items():
+                    if has_docstring:
+                        listed.add((name, id(getattr(item, name))))
+    modules = public_modules()
+    assert {"mdapy.io", "mdapy.properties.electronic"} <= set(modules)
     missing = []
-    for name in (
-        "mdapy",
-        "mdapy.io",
-        "mdapy.neighbor",
-        "mdapy.identify",
-        "mdapy.analysis",
-        "mdapy.build",
-        "mdapy.transform",
-        "mdapy.calculators",
-        "mdapy.simulation",
-        "mdapy.simulation.controls",
-        "mdapy.properties.defects",
-        "mdapy.properties.elastic",
-        "mdapy.properties.phonons",
-        "mdapy.properties.transport",
-        "mdapy.properties.thermodynamics",
-        "mdapy.mlip",
-        "mdapy.visualization",
-        "mdapy.interop",
-    ):
-        module = importlib.import_module(name)
-        for item in module.__all__:
-            skipped = item.isupper() or item.startswith("_")
-            skipped = skipped or inspect.ismodule(getattr(module, item))
-            if not skipped and not any(n.endswith(f".{item}") for n in listed):
-                missing.append(f"{name}.{item}")
+    for path in modules:
+        module = importlib.import_module(path)
+        for name in getattr(module, "__all__", defined_names(module)):
+            item = getattr(module, name)
+            if name.startswith("_") or inspect.ismodule(item):
+                continue
+            if (name, id(item)) not in listed:
+                missing.append(f"{path}.{name}")
     assert not missing
 
 

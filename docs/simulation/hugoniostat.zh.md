@@ -1,16 +1,18 @@
 # Hugoniostat
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix nphug`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix nphug`</p>
 
-`run(..., ensemble="nphug")` 把晶体保持在某压强下（沿一个轴，或各轴相同），同时其恒温器把能量驱向某参考态的 Hugoniot 曲线：即定常冲击波在其后方留下的状态，
+定常冲击波经过之后，材料从参考态（能量 $E_0$、体积 $V_0$、压强 $P_0$）变到 Hugoniot 曲线上的一个状态：
 
 $$
 E - E_0 = \tfrac{1}{2}\,(P + P_0)\,(V_0 - V).
 $$
 
-每次运行给出 Hugoniot 曲线上的一个点及其温度，无需冲击波本身：盒子均匀压缩，同 LAMMPS 的 `fix nphug` [(Ravelo et al. 2004)](../reference/references.md#ravelo2004)。[活塞](walls.md)则驱动冲击波本身穿过一个长晶体。
+选定一个压强，`run(..., ensemble="nphug")` 就能找到这样的状态。恒压器让晶体保持在这个压强，可以只沿一个轴，也可以三个轴都控制；恒温器则把能量调到 Hugoniot 曲线上。这就是 LAMMPS 中 `fix nphug` 的方法（[Ravelo 等 2004](../reference/references.md#ravelo2004)）。
 
-300 K、无压强的铜沿 z 压缩到 10–50 GPa，每个压强运行 20 ps：
+每段模拟得到 Hugoniot 曲线上的一个点，以及它的温度。盒子是均匀压缩的，所以模拟里没有冲击波。想在长晶体中模拟冲击波本身，请用[活塞](walls.md)。
+
+下面的例子从 300 K、零压的铜开始，把它沿 z 压缩到 10–50 GPa，每个压强模拟 20 ps：
 
 <!-- skip-test -->
 ```python
@@ -52,7 +54,7 @@ for pressure in (10.0, 20.0, 30.0, 40.0, 50.0):
     )
 ```
 
-每次运行都从同一晶体开始并保持同一条 Hugoniot 曲线，其参考态 `hugoniot` 是 0 GPa 下的状态：热平衡后晶体的能量和体积，以及零压强。速度单位为 Å/ps，10 Å/ps 即 1 km/s：
+每段模拟都从同一个晶体开始，并使用同一个参考态，由 `hugoniot` 传入，即 300 K 时晶体的能量和体积，以及零压强。速度的单位是 Å/ps，10 Å/ps 就是 1 km/s：
 
 <!-- skip-test -->
 ```python
@@ -72,40 +74,57 @@ with plot.style():
     plot.save(fig, "images/hugoniostat", formats=("png",))
 ```
 
-![铜沿 z 的 Hugoniot 曲线上冲击波速度随粒子速度的变化，以及温度随压强的变化](images/hugoniostat.png)
+![铜沿 z 的 Hugoniot 曲线：冲击波速度随粒子速度的变化，以及温度随压强的变化](images/hugoniostat.png)
 
-*a：粒子速度从 0.25 升到 1.07 km/s 时，冲击波速度从 4.6 升到 5.4 km/s；在 0.9 到 1.07 km/s 之间约为 5.18 km/s，即 1 km/s 的[活塞](walls.md)驱动的前沿的速度。b：Hugoniot 曲线上的温度。30 GPa 以内晶体保持弹性，其剪应力（沿 z 的压强减去横向压强之差的一半）增大到 4.5 GPa。40 GPa 时层错使它弛豫到 2.7 GPa，按[共近邻分析](../analysis/cna.md)有 700 个原子为 hcp，Hugoniot 能量中更多变成热：600 K 而不是 450 K。在每个压强下，到 Hugoniot 曲线的距离平均小于 1.5 K。*
+*铜沿 z 压缩时的 Hugoniot 曲线。a：冲击波速度随粒子速度的变化。b：温度随压强的变化。*
+
+**冲击波速度（a）。** 粒子速度从 0.25 升到 1.07 km/s 时，冲击波速度从 4.6 升到 5.4 km/s。在粒子速度为 1 km/s 处，最后两点的连线对应 5.27 km/s。用 1 km/s 的[活塞](walls.md)推动时，波阵面的速度是 5.18 km/s，慢 2 %。
+
+**温度（b）。** 30 GPa 以内，晶体保持弹性。它的剪应力，也就是沿 z 的压强与横向压强之差的一半，增大到 4.5 GPa。40 GPa 时出现层错，按[共近邻分析](../analysis/cna.md)有 700 个 hcp 原子，剪应力弛豫到 2.7 GPa。这时 Hugoniot 曲线上的能量有更多变成了热，温度是 600 K，而不是 450 K。
+
+在每个压强下，到 Hugoniot 曲线的距离平均都小于 1.5 K。
 
 ## 参数 { #parameters }
 
-[`run` 和 `iterate`](running.md#running) 的系综 `"nphug"`，使用它们的下列参数：
+系综 `"nphug"` 使用 [`run` 和 `iterate`](running.md#running) 的下列参数：
 
 | 参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `pressure` | float64 | | GPa | 压强，一个值 |
-| `barostat` | str | `"iso"` | | 压强各轴相同且盒子同步变化（`"iso"`）、各轴分别控制（`"aniso"`）或任意方式（`"tri"`）；或只沿一个轴，即单轴压缩（`"x"`、`"y"` 或 `"z"`），要求盒子第一个矢量沿 x、第二个在 xy 平面内 |
-| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | 参考态：其内能、体积和压强（恒压器只沿一个轴时为沿该轴的值）；`None` 为运行开始时的状态 |
+| `pressure` | float64 | | GPa | 压强，只能是一个值 |
+| `barostat` | str | `"iso"` | | 盒子的哪些长度可以变化。`"iso"`、`"aniso"` 和 `"tri"` 时，各轴的压强相同，盒子分别是各轴同比例变化、各轴独立变化、可以任意变化。`"x"`、`"y"` 或 `"z"` 时，盒子只沿这一个轴压缩，这时第一个矢量必须沿 x，第二个必须在 xy 平面内 |
+| `hugoniot` | (float64, float64, float64) | `None` | eV, Å³, GPa | 参考态的内能、体积和压强。恒压器只沿一个轴作用时，压强指沿这个轴的压强。`None` 表示用模拟开始时的状态 |
 | `thermostat_damping` | float64 | 100 个时间步 | ps | 恒温器的阻尼时间 |
 | `barostat_damping` | float64 | 1000 个时间步 | ps | 恒压器的阻尼时间 |
 
-除常规列外，`thermo` 还记录：
+除了通常的列，`thermo` 还记录：
 
 | 列 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `hugoniot` | float64 | K | 状态离 Hugoniot 曲线多远：所缺能量 ½(P + P₀)(V₀ − V) + E₀ − E 除以 1 K 的动能 N_f k_B |
-| `shock_velocity` | float64 | Å/ps | 到达该状态的定常冲击波速度 √((P − P₀)/(ρ₀ε))，ε = 1 − V/V₀，ρ₀ 为参考态密度；盒子被压缩前为 0 |
-| `particle_velocity` | float64 | Å/ps | 其后物质的速度，即 ε 乘以冲击波速度 |
+| `hugoniot` | float64 | K | 到 Hugoniot 曲线的距离：还缺的能量 ½(P + P₀)(V₀ − V) + E₀ − E 除以 N_f k_B，其中 N_f 是自由度的数目 |
+| `shock_velocity` | float64 | Å/ps | 到达当前状态的定常冲击波的速度 √((P − P₀)/(ρ₀ε))，其中 ε = 1 − V/V₀，ρ₀ 是参考态的密度。V 不小于 V₀ 或 P 低于 P₀ 时为 0 |
+| `particle_velocity` | float64 | Å/ps | 冲击波后面物质的速度，等于 ε 乘以冲击波速度 |
 
-## 如何起作用 { #how-it-acts }
+## 怎样起作用 { #how-it-acts }
 
-- 恒压器是 `"nph"` 的恒压器，保持在一个压强；恒温器是 `"nvt"` 的 Nosé–Hoover 恒温器链。在每一步开始时，其目标温度为当前温度加上到 Hugoniot 曲线的距离，因此能量随盒子压缩沿 Hugoniot 曲线变化。P 为恒压器沿一个轴时该轴的压强，否则为对角元的平均。
-- E 是含原子动能的内能：即 `total_energy`；若计算器的能量是热电子自由能（[带 `electron_temperature` 的 DFT](../dft/warm-dense-matter.md#with-the-hugoniostat)），则再减去其 `entropy_term`，而力和压强仍取自由能的。电子保持给定温度：只有当原子的平均温度等于电子温度时，该状态才在 Hugoniot 曲线上。
-- 恒温器和恒压器的质量是运行开始时温度对应的质量，且保持不变；除非由 `hugoniot` 给出，参考态为开始时的状态。接续另一次运行的运行需要相同的 `hugoniot`。
-- 沿一个轴时盒子保持其他长度：即平面冲击波的压缩。晶体被均匀压缩，没有冲击波前沿；它何处开始流动取决于盒子大小和运行长度，如上面的铜在 30 到 40 GPa 之间。
-- 在 LAMMPS 中它是带 `temp`、恒压器，以及（给 `hugoniot` 时）`fix_modify ... e0 v0 p0` 的 `fix nphug`；运行与 MDAPY 逐步一致。在 [GPU](gpu.md) 上与 CPU 上运行相同。
+- **恒压器和恒温器。** 恒压器与 `"nph"` 的相同，压强只有一个值。恒温器是 `"nvt"` 的 Nosé–Hoover 链。每一步开始时，它的目标温度设为当前温度加上到 Hugoniot 曲线的距离，所以压缩盒子时，能量会一直沿着 Hugoniot 曲线变化。恒压器只沿一个轴作用时，P 是沿这个轴的压强，否则是压强张量对角元的平均值。
+- **能量。** E 是内能，包括原子的动能，所以通常就是 `total_energy`。使用[设了 `electron_temperature` 的 DFT](../dft/warm-dense-matter.md#with-the-hugoniostat) 时，能量是热电子的自由能，MDAPY 会从中减去 `entropy_term`；力和压强仍然是自由能对应的力和压强。电子一直保持你设定的温度，所以只有原子的平均温度与它相等时，这个状态才在 Hugoniot 曲线上。
+- **几段模拟。** 恒温器和恒压器的质量由模拟开始时的温度算出，之后不变。除非传入 `hugoniot`，参考态就是这段模拟开始时的状态。如果要接着上一段模拟继续，请再次传入同样的 `hugoniot`。
+- **只沿一个轴压缩。** 盒子的其他长度不变，与平面冲击波一样。晶体是均匀压缩的，没有波阵面，所以从多大的压强开始流动，与盒子大小和模拟时间有关。对上面的铜，这个压强在 30 到 40 GPa 之间。
+- **在 LAMMPS 中**，这个系综对应设了 `temp` 和恒压器的 `fix nphug`；传入 `hugoniot` 时，还要加上 `fix_modify ... e0 v0 p0`。得到的模拟与 MDAPY 逐步一致。
 
 ## 错误 { #errors }
 
-对下列情况，`run` 和 `iterate` 抛出 `InvalidParameter`：`"nphug"` 没有压强、给了压强的起止值、给了温度、有 Langevin 动力学或 Langevin 控制项、恒压器为 `"xy"`、盒子不在每个方向周期、含没有温度的原子，以及 `hugoniot` 不是体积为正的三个数，或把它用于其他系综。
+使用 `"nphug"` 时，`run` 和 `iterate` 在下面几种情况会抛出 `InvalidParameter`：
 
-<!-- translated from 7169b261fce1 -->
+- 没有设压强，或者给了起止两个值；
+- 给了温度，恒温器是 `"langevin"`，或者用了 `Langevin`、[`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics)、[`TwoTemperature`](two-temperature.md) 或 [`Deposit`](deposition.md)；
+- 恒压器是 `"xy"`，或者盒子不是各方向都周期；
+- 恒压器只沿一个轴作用，而盒子的第一个矢量不沿 x，或第二个不在 xy 平面内；
+- 用 [`Hold` 或 `Move`](controls.md) 固定或移动了原子。`movable` 列则可以使用；
+- 计算器不能计算维里；
+- 开始时原子没有温度，因为恒温器和恒压器的质量要由温度算出；
+- `hugoniot` 不是三个有限的数，或者其中的体积不是正数。
+
+把 `hugoniot` 用在 `"nphug"` 和 `"msst"` 以外的系综上，也会抛出该异常。
+
+<!-- translated from 7704816856e2 -->

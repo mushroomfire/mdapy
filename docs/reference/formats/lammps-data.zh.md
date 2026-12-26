@@ -1,6 +1,6 @@
 # LAMMPS data
 
-`lammps-data` 格式读写 LAMMPS（[Thompson et al. (2022)](../references.md#thompson2022)）的 `read_data` 和 `write_data` 数据文件，遵循 LAMMPS stable_30Sep2026，支持分子动力学的原子样式：`atomic`、`charge`、`bond`、`angle`、`molecular` 和 `full`。扩展名为 `.data` 或 `.lmp`，或文件名以 `data.` 开头的文件会被识别。
+MDAPY 读写 LAMMPS（[Thompson 等 (2022)](../references.md#thompson2022)）的 data 文件，也就是 `read_data` 和 `write_data` 命令所用的文件，以 LAMMPS stable_30Sep2026 的定义为准。支持分子动力学常用的原子样式：`atomic`、`charge`、`bond`、`angle`、`molecular` 和 `full`。扩展名为 `.data` 或 `.lmp`，或者文件名以 `data.` 开头时，`read` 和 `write` 会自动把文件识别为 `lammps-data` 格式。
 
 ```python
 import numpy as np
@@ -18,10 +18,10 @@ same = read("water.data")
 same.table["element"].to_list()  # ['O', 'H', 'H']，来自 Masses 段的注释
 ```
 
-`water.data` 的内容为
+这样得到的 `water.data` 内容如下：
 
 ```text
-LAMMPS data file via MDAPY 2.0.0, timestep = 0, units = metal
+LAMMPS data file via MDAPY 2.4.0, timestep = 0, units = metal
 
 3 atoms
 2 atom types
@@ -59,48 +59,60 @@ Angles
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `atom_style` | str | 来自文件 | 读取时：文件未注明时 Atoms 段的原子样式。写出时：要写出的原子样式。 |
-| `units` | str | 来自文件 | `"metal"` 或 `"real"`。读取时覆盖首行中注明的单位（`units = ...`，由 `write_data` 写出），未注明则为 metal。写出时为要写出的单位，否则用读入该文件时的单位（`info["lammps"]["units"]`），再否则为 metal。 |
-| `elements` | list of str | | 读取时：按类型顺序给出每个原子类型的元素。写出时：对没有 `type` 列的体系，指定元素作为原子类型的顺序。 |
-| `triclinic` | str | `"auto"` | 仅写出：盒子的写法，见[盒子](#box)。 |
+| `atom_style` | str | 由文件决定 | 读取：Atoms 段的原子样式，用于文件没有注明的情况。写出：要写的原子样式 |
+| `units` | str | 由文件决定，否则为 `"metal"` | `"metal"` 或 `"real"`。读取时指定文件的单位制，不管首行写的是什么（`write_data` 会在首行写上 `units = ...`）。写出时指定要写的单位制，默认沿用读入文件时的单位制，即 `info["lammps"]["units"]` |
+| `elements` | list of str | | 读取：按原子类型的顺序列出各类型的元素，必须列全。写出：把元素编为原子类型时的顺序，用于没有 `type` 列的体系 |
+| `triclinic` | str | `"auto"` | 仅用于写出：盒子的写法，见[盒子](#box) |
 
 ## 原子 { #atoms }
 
-每种原子样式有以下各列，它们成为同名的列：
+Atoms 段有哪些列，由原子样式决定。它们成为体系中的同名列，`x y z` 则成为 `positions`：
 
 | 原子样式 | Atoms 行 |
 |---|---|
 | `atomic` | `id type x y z` |
 | `charge` | `id type charge x y z` |
-| `bond`, `angle`, `molecular` | `id molecule type x y z` |
+| `bond`、`angle`、`molecular` | `id molecule type x y z` |
 | `full` | `id molecule type charge x y z` |
 
-每行末尾的三个整数是周期镜像标志，即 `image` 列。原子类型可以是数字，也可以是 `Atom Type Labels` 段的类型标签；`type` 列保存数字，当文件带标签时，`type_label` 保存标签。
+如果每行末尾还有三个整数，它们就是镜像标志，读入后成为 `image` 列。原子类型可以写编号，也可以写 `Atom Type Labels` 段中的标签。`type` 列保存编号，文件带有标签时，`type_label` 列保存标签。
 
-原子样式取自段关键字的注释，如 `Atoms # full`。没有注释时，5 个值的行是 `atomic`（带镜像标志为 8 个），7 个值的行是 `full`（10 个）。6 个值的行同时符合 `charge` 和 `molecular`：若文件头声明了 bonds、angles、dihedrals 或 impropers 则读为 `molecular`，否则需要 `atom_style=`。
+**读取时的样式。** 段名后面的注释注明原子样式，如 `Atoms # full`。没有注释时，MDAPY 根据每行有几个值来判断：5 个值（带镜像标志时 8 个）是 `atomic`，7 个值（带镜像标志时 10 个）是 `full`。6 个或 9 个值既可能是 `charge`，也可能是 `molecular`：如果文件头声明了键、键角、二面角或反常二面角，就当作 `molecular`，否则必须指定 `atom_style=`。
 
-其他原子样式（如 `sphere` 或 `ellipsoid`）以及有限尺寸粒子的段（Ellipsoids、Lines、Triangles、Bodies）引发 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)。
+**写出时的样式。** 首先采用 `atom_style=`，其次采用读入文件时的样式 `info["lammps"]["atom_style"]`。两者都没有时，采用足以容纳体系的最简单的样式：
 
-写出时，样式取 `atom_style=`，否则取读入该文件时的样式（`info["lammps"]["atom_style"]`），否则取能容纳体系的最简样式：有拓扑或 `molecule` 列且有 `charge` 列时为 `full`，只有前者时为 `molecular`，只有后者时为 `charge`，其他情况为 `atomic`。缺少的 `molecule` 列写为分子 ID 0，LAMMPS 读作“不属于任何分子”。ID 取 `id` 列，否则为 1 到 N。
+| 体系中有 | 样式 |
+|---|---|
+| 拓扑或 `molecule` 列，以及 `charge` 列 | `full` |
+| 拓扑或 `molecule` 列 | `molecular` |
+| `charge` 列 | `charge` |
+| 以上都没有 | `atomic` |
+
+没有 `molecule` 列时，分子 ID 写为 0，在 LAMMPS 中表示“不属于任何分子”。原子 ID 取自 `id` 列，没有这一列时为 1 到 N。
 
 ## 类型、质量和元素 { #types-masses-and-elements }
 
-data 文件没有元素信息。读取时，每个原子类型的元素取自下列各项中第一个能为所有含原子的类型命名的一项：
+data 文件中没有专门存放元素的列，因此 MDAPY 从别处查找。下面几项中，哪一项最先能确定所有含原子的类型的元素，就采用哪一项：
 
 1. `elements=` 选项；
-2. Masses 段中每个质量后的注释，如 `1 63.546 # Cu`；
-3. 原子类型标签，当它们是大小写一致的元素符号时；
-4. 质量，每个在 0.01 amu 内恰好匹配一种稳定元素。
+2. Masses 段中质量后面的注释，如 `1 63.546 # Cu`；
+3. 原子类型标签，前提是它们是大小写正确的元素符号；
+4. 质量，前提是每个质量都恰好与一个有标准原子量的元素相符，误差不超过 0.01 amu（[元素](../elements.md#identifying-elements-from-masses)）。
 
-否则体系没有 `element` 列。Masses 段的质量成为 `mass` 列。
+如果都不行，体系就没有 `element` 列。Masses 段的质量成为 `mass` 列。
 
-写出时，原子类型取 `type` 列。没有该列时，每个元素为一个类型，按 `elements=` 的顺序，否则按首次出现的顺序。Masses 段对每个类型取 `mass` 列，否则取从文件读入的质量（`info["lammps"]["masses"]`），否则取元素的标准原子量；原子全为同一元素的类型加注释 `# symbol`。没有原子的类型保留从文件读入的质量和标签。
+写出时，原子类型取自 `type` 列。没有这一列时，每种元素编为一个类型，顺序由 `elements=` 指定，默认按元素首次出现的顺序。既没有类型也没有元素的体系，只有一个类型 1。
+
+Masses 段中每个类型的质量，首先取自 `mass` 列，其次取自读入的文件（`info["lammps"]["masses"]`），最后取元素的标准原子量。如果一个类型的原子都是同一种元素，质量后面会加上注释 `# symbol`。没有原子的类型，保留读入时的质量和标签。如果一个质量都不知道，文件中就没有 Masses 段。
 
 ## 盒子 { #box }
 
-data 文件不带周期性信息：盒子在所有方向周期性。由 `xlo xhi`、`ylo yhi`、`zlo zhi` 和 `xy xz yz` 给出的盒子成为以 (xhi − xlo, 0, 0)、(xy, yhi − ylo, 0)、(xz, yz, zhi − zlo) 为行、原点为 (xlo, ylo, zlo) 的盒子。由 `avec`、`bvec`、`cvec` 和 `abc origin` 给出的一般三斜盒子保持其边矢量和原点不变。缺失的边界为 −0.5 和 0.5，与 LAMMPS 一致。
+data 文件不说明哪些方向是周期性的，因此读入的盒子在所有方向上都是周期性的。
 
-写出时由 `triclinic` 选择形式：
+- 边界 `xlo xhi`、`ylo yhi`、`zlo zhi` 和倾斜因子 `xy xz yz` 给定的盒子，三个边矢量为 (xhi − xlo, 0, 0)、(xy, yhi − ylo, 0) 和 (xz, yz, zhi − zlo)，原点为 (xlo, ylo, zlo)。文件中没有的边界取 −0.5 和 0.5，与 LAMMPS 相同。
+- 用 `avec`、`bvec`、`cvec` 和 `abc origin` 给定的一般三斜盒子，保持原有的边矢量和原点。
+
+写出盒子的形式由选项 `triclinic` 决定：
 
 | `triclinic` | 写出的盒子 |
 |---|---|
@@ -108,24 +120,24 @@ data 文件不带周期性信息：盒子在所有方向周期性。由 `xlo xhi
 | `"general"` | 总是一般形式 `avec bvec cvec abc origin`。 |
 | `"restricted"` | 总是边界和倾斜因子；盒子、原子位置和速度按 [`Box.to_lammps`](../../structures/box.md) 旋转。 |
 
-LAMMPS 要求右手系的边矢量，因此对左手系盒子，交换 **b** 与 **c** 以及第二和第三个镜像标志；晶格和原子位置不变。
+LAMMPS 要求边矢量构成右手系。遇到左手系的盒子，MDAPY 会交换 **b** 和 **c**，同时交换第二个和第三个镜像标志。晶格和原子位置都不变。
 
 ## 拓扑、标签和系数 { #topology-labels-and-coefficients }
 
-Bonds、Angles、Dihedrals 和 Impropers 成为[拓扑](../../structures/topology.md)，原子 ID 转为行号；Bond、Angle、Dihedral 和 Improper Type Labels 段的类型标签成为其各表的 `type_label` 列。键的 ID 不保留：写出的各项从 1 编号。
+Bonds、Angles、Dihedrals 和 Impropers 段成为体系的[拓扑](../../structures/topology.md)，其中用行号而不是 ID 指代原子。它们的类型标签成为各自表中的 `type_label` 列。这些条目的 ID 不保留，写出时从 1 开始重新编号。
 
-其他段和文件头的值保存在 `info["lammps"]` 中并原样写回：
+其余的段和文件头中的数值保存在 `info["lammps"]` 中，写出时原样写回：
 
 | 键 | 内容 |
 |---|---|
-| `atom_style`, `units` | 按读入值 |
-| `atom_types`, `bond_types`, ... | 文件头的类型数 |
+| `atom_style`、`units` | 与读入的文件相同 |
+| `atom_types`、`bond_types`、... | 文件头的类型数 |
 | `masses` | 每个原子类型的质量 |
 | `type_labels` | 按种类（`atom`、`bond`、...）给出的每个类型的标签 |
 | `coeffs` | 每个系数段（`Pair Coeffs`、`PairIJ Coeffs`、`Bond Coeffs`、class2 的各段、...），保存为其样式注释和行 |
 | `extra` | 文件头的 `extra ... per atom` 值 |
 
-首行的时间步成为 `info["timestep"]`。系数不做单位换算，因此在一种单位制下读入的文件不能在另一单位制下写出系数。
+首行中的时间步成为 `info["timestep"]`。
 
 ## 单位 { #units }
 
@@ -134,7 +146,15 @@ Bonds、Angles、Dihedrals 和 Impropers 成为[拓扑](../../structures/topolog
 | `metal` | Å/ps | 与 MDAPY 相同 |
 | `real` | Å/fs，与 Å/ps 相互换算 | 与 MDAPY 相同（g/mol 等于 amu；系数不换算） |
 
-换算通过移动小数点完成，不引入舍入误差。其他单位制引发 `UnsupportedFormat`；`units="metal"` 读取这类文件时数值保持不变。
+换算速度只需移动小数点，因此没有舍入误差。
+
+## 错误 { #errors }
+
+- 文件使用其他原子样式（如 `sphere` 或 `ellipsoid`），或者含有有限尺寸粒子的段（Ellipsoids、Lines、Triangles、Bodies）时，`read` 会抛出 [`UnsupportedFormat`](../api/utilities.md#mdapy.errors.UnsupportedFormat)。
+- 首行注明的单位制不是 metal 或 real 时，`read` 会抛出 `UnsupportedFormat`。加上 `units="metal"` 就能读取，但数值不作任何换算。
+- 文件同时给出边界和边矢量，或者某一行无法读取时，`read` 会抛出 [`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)。
+- 同一类型的原子质量不同，或者只知道一部分类型的质量时，`write` 会抛出 [`InvalidParameter`](../api/utilities.md#mdapy.errors.InvalidParameter)。
+- 体系还带有读入的势函数系数时，不能换用另一种单位制写出，因为 MDAPY 不换算系数。这时 `write` 会抛出 `InvalidParameter`。
 
 ## 另见 { #see-also }
 
@@ -142,4 +162,4 @@ Bonds、Angles、Dihedrals 和 Impropers 成为[拓扑](../../structures/topolog
   <https://docs.lammps.org/read_data.html>、
   <https://docs.lammps.org/write_data.html>
 
-<!-- translated from a88d8dbb409b -->
+<!-- translated from 74d203ad8822 -->

@@ -1,46 +1,53 @@
 # A first calculation
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-This page goes from installing the DFT to the energy, the forces and the bands of
-silicon. Each step takes seconds on one GPU.
+In this lesson you compute the energy, the forces and the bands of silicon, starting from
+the installation. Once everything is installed, each calculation takes seconds on one GPU.
 
 ## Install the GPU part
 
-The DFT is in the GPU part of MDAPY. On an NVIDIA GPU, from the V100 on:
+The DFT comes with the GPU part of MDAPY, and the make of your GPU decides which package you
+install: `mdapy[cuda12]` for NVIDIA, as below, or `mdapy[rocm6]` for an AMD Instinct of the
+MI200 or MI300 series:
 
 ```bash
 pip install "mdapy[cuda12]"
 python -c "import mdapy; mdapy.show_versions()"  # the row "GPU part" names the GPU
 ```
 
-On an AMD GPU of the Instinct MI200 or MI300 series it is `pip install "mdapy[rocm6]"`; other AMD
-GPUs build it from source: see
-[Installation](../getting-started/installation.md#potentials-dynamics-and-dft-on-an-amd-gpu).
+The second command checks that MDAPY finds your GPU, whichever the make.
+[Installation](../getting-started/installation.md#on-a-gpu) lists the GPUs that work and
+says what to do with other AMD GPUs.
 
 ## Get pseudopotentials
 
-The DFT reads pseudopotentials in the UPF format: norm-conserving, ultrasoft or PAW.
-Download a table of them, such as the norm-conserving PBE "standard" table of
-[PseudoDojo](http://www.pseudo-dojo.org) or the
-[SSSP](https://www.materialscloud.org/discover/sssp) library, and unpack it into a folder
-that holds one file per element, named `Si.upf` or `Si_<anything>.upf`. Then name the
-folder once for all scripts:
+A plane-wave calculation needs a pseudopotential for each element, which stands for the
+nucleus and the inner electrons. MDAPY does not bring any. It reads files in the UPF
+format, whether norm-conserving, ultrasoft or PAW. To start, download the norm-conserving
+PBE "standard" table of [PseudoDojo](http://www.pseudo-dojo.org) or the
+[SSSP](https://www.materialscloud.org/discover/sssp) library. Unpack it into a folder with
+one file per element, and tell MDAPY where the folder is. The files need no renaming.
+MDAPY finds a file named `Si.upf`, `Si_<anything>.upf`, `Si.<anything>.upf` or
+`Si-<anything>.upf`, in upper or lower case:
 
 ```bash
 export MDAPY_PSEUDO_DIR=/path/to/pseudopotentials
 ```
 
-or give it to each calculator as `DFT(..., pseudopotentials="/path/to/pseudopotentials")`.
-A mapping such as `{"Si": "Si.upf"}` names the files one by one.
-[Pseudopotentials and functionals](functionals.md) says which files it reads and which
-functional it takes from them.
+You can also give the folder to a single calculator,
+`DFT(..., pseudopotentials="/path/to/pseudopotentials")`, or name the files one by one
+with a mapping such as `{"Si": "Si.upf"}`. [Pseudopotentials and
+functionals](functionals.md) says which kinds of files work, and how the functional
+follows from them.
 
 ## The energy and the forces
 
-A `DFT` takes the cutoff of the plane waves in eV, as VASP's ENCUT, and the spacing of
-the mesh of k-points in 1/Å, as VASP's KSPACING. Silicon is an insulator, so its
-occupations are fixed:
+Two numbers decide the numerical accuracy of the calculation: the cutoff of the plane
+waves in eV (ENCUT in VASP) and the spacing of the k-points in 1/Å (KSPACING in VASP). How
+well the result then describes the real material is a matter of the functional and the
+pseudopotentials. Silicon has a band gap, so its bands are either full or empty, and
+`smearing="fixed"` tells MDAPY to fill them that way:
 
 <!-- skip-test -->
 ```python
@@ -58,24 +65,26 @@ result.stress  # GPa
 dft.last["iterations"], dft.last["kpoints"]  # steps of the field, the mesh
 ```
 
-`compute` gives what every [calculator](../simulation/potentials/calculators.md) gives,
-so the same `dft` relaxes the cell with [`minimize`](../simulation/minimize.md), runs
-[molecular dynamics](../simulation/running.md) or computes
-[elastic constants](../properties/elastic-constants.md). `dft.last` holds the rest of the
-computation: the Fermi level, the moments, the memory of the GPU and every parameter it
-took.
+`dft` is a [calculator](../simulation/potentials/calculators.md) like any other. You can
+pass it to [`minimize`](../simulation/minimize.md) to relax the cell, to [molecular
+dynamics](../simulation/running.md), or to a property such as the [elastic
+constants](../properties/elastic-constants.md). After each calculation, `dft.last`
+contains the details: the Fermi level, the magnetic moments, the GPU memory used and all
+the parameters.
 
 ## The log
 
-`log="silicon.log"` writes each step of the self-consistent field: the free energy, how
-much it changed, the residual of the density and, with spin, the magnetization. A field
-that converges shows the change falling by about a factor of ten every step or two.
-[Logs, labels and restarts](logs.md) shows a log line by line.
+To see whether a calculation goes well, open `silicon.log`. It has one line for each step of
+the self-consistent field, with the free energy, how much the energy changed, the residual
+of the density and, with spin, the magnetization. When the calculation converges, the change
+falls by about a factor of ten every step or two.
+[Logs, labels and restarts](logs.md) explains a log line by line.
 
 ## The bands
 
-The same calculator gives the electronic structure: one more self-consistent field, then
-the bands and the density of states at any wave vectors in its potential.
+Pass the same calculator to `electronic_structure` to get the bands and the density of
+states. It converges the density once more, and can then compute the energies of the
+electrons at any wave vector:
 
 <!-- skip-test -->
 ```python
@@ -86,15 +95,20 @@ bands = structure.band_structure("fcc", bands=8)  # Γ–X–U|K–Γ–L–W–
 dos = structure.dos(14, bands=8)  # states per eV, 14 × 14 × 14 wave vectors
 ```
 
-[Bands and densities of states](bands.md) draws both for this silicon and explains the
-paths and the meshes.
+[Bands and densities of states](bands.md) plots both for silicon and explains how to choose
+the path and the mesh.
 
 ## Where next
 
-- Converge `encut` and `kspacing` for the quantity you need:
-  [Cutoffs, k-points and their errors](convergence.md).
-- A metal needs a smearing, `smearing="marzari-vanderbilt"` and `sigma`, and a magnet
-  first moments, `magmoms`: [The DFT calculator](dft.md) lists every parameter, and
-  [Magnetic states](magnetism.md) how to start a magnet.
-- Labels for a training set: [A potential from DFT](../examples/dft-potential.md).
-- A field that does not converge: [When the field does not converge](scf.md).
+- **Check the accuracy.** The values of `encut` and `kspacing` above are only a start.
+  [Cutoffs, k-points and their errors](convergence.md) shows how to converge them for the
+  quantity you need.
+- **Compute a metal.** Do not use `smearing="fixed"`. The default is a Gaussian smearing
+  of 0.1 eV; `smearing` chooses another, such as `"marzari-vanderbilt"`, and `sigma` its
+  width. [The DFT calculator](dft.md) lists every parameter.
+- **Compute a magnet.** Give the atoms starting moments with `magmoms`, as [Magnetic
+  states](magnetism.md) explains.
+- **Label a training set.** [A potential from DFT](../examples/dft-potential.md) shows the
+  whole way to a trained model.
+- **Fix a calculation that does not converge.** [When the self-consistent field does not
+  converge](scf.md) says what to change.

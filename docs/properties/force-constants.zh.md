@@ -1,6 +1,12 @@
 # 力常数
 
-`mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)` 用超胞中原子位移后受到的力拟合晶体的二阶力常数以及三阶力常数，力可来自任何计算器或 DFT 计算；`displaced_supercells` 构造超胞；`ForceConstants` 给出[声子](phonons.md)，并可按 [phonopy](https://phonopy.github.io/phonopy/) 的 `FORCE_CONSTANTS` 文件与它互通。
+力常数说明一个原子移动时，另一个原子的受力怎样变化。[声子](phonons.md)和[热导率](thermal-conductivity.md)都由力常数得到。如果 MDAPY 可以直接调用计算器，`phonons` 会自动计算力常数。本页的函数把这项工作分成几步，这样可以用任意程序计算力：
+
+1. `displaced_supercells` 生成原子有位移的超胞。
+2. 用计算器或 DFT 程序计算其中原子的受力。
+3. `force_constants` 用这些力拟合力常数。它还能拟合三阶力常数，即最低阶的非谐项。
+
+得到的 `ForceConstants` 可以给出声子，也可以读写 [phonopy](https://phonopy.github.io/phonopy/) 的 `FORCE_CONSTANTS` 文件。
 
 ```python
 from mdapy.build import build_crystal
@@ -27,7 +33,7 @@ constants.parameters, constants.error  # 17 个自由力常数，及其误差
 constants.phonons().frequencies([0.5, 0.5, 0.5])  # X 处的 THz
 ```
 
-给每个原子施加随机位移、每种图样取正负两次，是力带有噪声的 DFT 的常用做法：
+DFT 的力含有一些噪声，通常使所有原子都产生随机位移。每组随机位移用两次，一次向前，一次向后：
 
 ```python
 moved = displaced_supercells(
@@ -39,7 +45,7 @@ frames = [
 constants = force_constants(cell, frames)
 ```
 
-使用 VASP 时，超胞以 POSCAR 文件输出，力从 OUTCAR 文件读回，VASP 按 POSCAR 中的顺序（按元素分组）保存原子：
+使用 VASP 时，把超胞写成 POSCAR 文件，再从 OUTCAR 文件读取力。VASP 按元素对原子分组，可能改变原子的顺序，但 `force_constants` 会找出各原子的对应关系：
 
 <!-- skip-test -->
 ```python
@@ -55,42 +61,54 @@ dft.phonons().band_structure("auto")
 dft.write("FORCE_CONSTANTS")  # 供 phonopy 使用
 ```
 
-| 名称 | 类型 | 默认值 | 单位 | 含义 |
-|---|---|---|---|---|
-| `cell` | `System` | | | 晶体的晶胞（每个方向都周期）或[二维薄片](sheets.md)的晶胞，原子静止（先弛豫） |
-| `frames` | `System` 的序列 | | | 原子发生位移的晶胞超胞，各带以 eV/Å 为单位的 `forces` 列，原子顺序任意 |
-| `cutoff` | float64 或 `None` | `None` | Å | 只拟合相距不超过该值的原子对的力常数，最大为超胞最短矢量的一半减 1e-3 Å；默认为超胞中所有原子对 |
-| `cutoff_third` | float64 或 `None` | `None` | Å | 同时拟合三阶力常数，三个原子两两相距不超过该值，上限相同；默认只到二阶 |
-| `symmetry` | bool 或 `None` | `None` | | 利用晶体的对称操作（由 [spglib](../analysis/space-group.md) 找到）进行拟合：`True` 或 `False`；默认的 `None` 表示 `True` |
+## 参数 { #parameters }
 
-`displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)` 构造超胞：
+`force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `cell` | `System` | | | 晶体的晶胞，同 `force_constants` |
-| `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 晶胞沿其各矢量的重复数，或整数矩阵，其各行乘以晶胞矢量即超胞矢量，同 [`phonons`](phonons.md) |
-| `method` | str | `"finite"` | | `"finite"`：每个超胞中移动一个原子，即 `phonons` 的位移；`"random"`：每个原子沿随机方向移动，每种图样取正负两次 |
-| `displacement` | float64 | 0.01 | Å | 每个移动原子的位移距离 |
-| `count` | int32 | 1 | | 随机图样数，每个给出两个超胞 |
-| `seed` | int64 或 `None` | `None` | | 随机方向的种子；`None` 时每次不同 |
-| `symmetry` | bool 或 `None` | `None` | | 对 `"finite"`，只移动不能由对称性彼此联系的原子，并只沿不能由对称性彼此联系的轴移动，同 `phonons` |
+| `cell` | `System` | | | 弛豫后的晶体晶胞，各方向都周期，或[二维薄片](sheets.md)的晶胞 |
+| `frames` | `System` 的序列 | | | 由该晶胞构成、原子有位移的超胞，带有 `forces` 列，单位 eV/Å。原子的顺序任意 |
+| `cutoff` | float64 或 `None` | `None` | Å | 只拟合距离不超过它的原子对，见[下文](#within-a-cutoff)。默认拟合超胞中的所有原子对 |
+| `cutoff_third` | float64 或 `None` | `None` | Å | 同时拟合[三阶](#third-order)力常数，只计入两两距离都不超过它的三个原子 |
+| `symmetry` | bool 或 `None` | `None` | | 拟合时是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称操作。`None` 等同于 `True` |
 
-超胞带有晶胞的各列，超胞中每个晶胞内按晶胞原子的顺序排列。有限位移就是 `phonons` 的位移：利用晶体对称性时，fcc 和 bcc 需一个超胞，hcp 需 2 个，L1<sub>2</sub> 需 3 个；不利用对称性时晶胞中每个原子需 6 个。晶胞带有 `magmoms` 列时，对称性会考虑计算中的磁矩，同 [`phonons`](phonons.md)。随机图样让每个原子沿各自的方向移动 `displacement`，其后紧跟位移为负图样的超胞。
+`displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)`
 
-`force_constants` 按位置把每个构型的原子与超胞的原子对应起来，因此从文件读回的构型（原子顺序可能不同、并已卷回盒内）给出相同的力常数；每个构型的盒子即超胞的盒子，超胞矩阵由盒子得出。这些构型必须能确定每一个自由力常数：利用 fcc 的对称性时，一个有限位移或一个随机图样即可；没有对称性时，含 n 个原子的晶胞至少需要 3n 个随机图样。少于此数会抛出 `InvalidParameter`，并说明这些构型能确定多少个自由力常数。
+| 名称 | 类型 | 默认值 | 单位 | 含义 |
+|---|---|---|---|---|
+| `cell` | `System` | | | 弛豫后的晶体晶胞，与 `force_constants` 相同 |
+| `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 晶胞沿各矢量重复多少次，或超胞的整数矩阵，与 [`phonons`](phonons.md#parameters) 相同 |
+| `method` | str | `"finite"` | | `"finite"`：每个超胞中只有一个原子有位移，与 `phonons` 相同。`"random"`：每个原子都沿随机方向位移 |
+| `displacement` | float64 | 0.01 | Å | 每个有位移的原子移动多远 |
+| `count` | int32 | 1 | | 随机位移的组数。每组给出两个超胞，位移一个向前，一个向后 |
+| `seed` | int64 或 `None` | `None` | | 随机方向的种子。`None` 时每次都不同 |
+| `symmetry` | bool 或 `None` | `None` | | 用于 `"finite"`：是否与 `phonons` 一样利用晶体的对称性来减少超胞。`None` 等同于 `True` |
 
-分子动力学的构型也可用，同 [`phonons_from_frames`](thermal-phonons.md#from-frames-of-any-dynamics)：在晶胞取这些构型体积的条件下，拟合出在构型温度下最能给出力的力常数。
+### 需要多少个超胞 { #how-many-supercells }
 
-**在截断半径以内。** 默认的力常数是带周期边界的超胞的力常数：晶胞原子与超胞原子的每一对，遵从把超胞映射到自身的晶体操作。给 `cutoff` 时，只保留晶体中相距不超过 `cutoff` 的原子对，以外为零，并遵从晶体的所有对称操作，即使超胞的对称性较低（如 fcc 的 4 × 4 × 3 个晶胞）。此时每一对都是它在超胞中的最短镜像，这就是截断半径至多为超胞最短矢量一半的原因，声子就是这些原子对的声子。键入的截断半径即使恰为某近邻壳层的距离，也包含整个壳层。
+使用 `"finite"` 时，`displaced_supercells` 返回的超胞数刚好够用：fcc 和 bcc 一个，hcp 两个，L1<sub>2</sub> 三个；没有对称性时，晶胞中每个原子六个。如果你的计算有磁矩，请把它们作为 `magmoms` 列加到晶胞上，因为磁矩会降低对称性，与 [`phonons`](phonons.md) 相同。
+
+使用 `"random"` 时，由 `count` 决定。fcc 一组就够了。没有对称性时，n 个原子的晶胞至少需要 3n 组。如果构型太少，不能确定全部力常数，`force_constants` 抛出 `InvalidParameter`，并说明能确定多少个。
+
+也可以使用定容分子动力学的帧。这样得到的力常数最好地描述这些帧所处温度下的力，与 [`phonons_from_frames`](thermal-phonons.md#from-frames-of-any-dynamics) 相同。请传入与这些帧体积相同的晶胞。
+
+### 截断半径以内的拟合 { #within-a-cutoff }
+
+不给 `cutoff` 时，拟合包含周期边界条件下超胞中的每一对原子，利用把超胞变换到自身的对称操作。给出 `cutoff` 时，只包含距离不超过它的原子对，其他原子对的力常数设为零。这时可以利用晶体的全部对称操作，即使超胞的对称操作较少，例如 fcc 的 4 × 4 × 3 个晶胞。这样自由力常数更少：
 
 ```python
 near = force_constants(cell, frames, cutoff=5.0)
 near.cutoff, near.parameters  # 5.0 Å，9 个自由力常数
 ```
 
-截断会丢掉其外原子对的力常数，而 EAM 或 NEP 等多体势函数通过中间原子耦合这些原子对，范围可达其自身截断半径的两倍。对用 `EAM.zhou` 的铜，在 6 × 6 × 6 个原胞的超胞中，截断半径为 2.6 Å 时频率与超胞结果相差最多 0.3 THz，4.6 Å 时 0.11 THz，5.8 Å 时 0.04 THz，7.0 Å 时 0.005 THz。`error` 随截断半径增大而下降，直到非谐力占主导为止，这里从 4.6 Å 起如此，因此应比较两个截断半径下的频率来选择。
+截断半径最大为超胞最短矢量的一半减去 0.001 Å。如果给出的正好是某个近邻壳层的距离，则包含整个壳层。
 
-**三阶。** 给 `cutoff_third` 时，拟合同时包含三个原子两两相距不超过它的三阶力常数，遵从晶体的所有对称操作和三个原子的任意顺序，与二阶一起一次拟合：
+**怎样选择。** 在 EAM 或 NEP 等多体势中，原子通过它们之间的原子相互作用，范围可达势函数截断半径的两倍，较短的 `cutoff` 会丢掉这一部分。以使用 `EAM.zhou` 的铜为例，超胞为 6 × 6 × 6 个原胞。与没有截断的拟合相比，截断半径为 2.6 Å 时频率最多改变 0.3 THz，4.6 Å 时为 0.11 THz，5.8 Å 时为 0.04 THz，7.0 Å 时为 0.005 THz。拟合的 `error` 反映不出这一点，因为截断半径超过某个值（这里是 4.6 Å）后，它主要来自非谐力。应比较两个截断半径下的频率。
+
+### 三阶力常数 { #third-order }
+
+给出 `cutoff_third` 时，三阶力常数与二阶力常数一起拟合：
 
 ```python
 both = force_constants(cell, frames, cutoff_third=3.0)  # 上面的随机图样
@@ -98,35 +116,41 @@ both.third.shape  # (1, 64, 64, 3, 3, 3)
 both.parameters, both.parameters_third  # 17 和 10
 ```
 
-三阶需要所有原子的随机图样：单个原子的有限位移只能给出该原子与自身的力常数，`force_constants` 会拒绝。图样与其相反图样把两个阶次分开：二阶项的力是位移的奇函数，三阶项是偶函数，因此二阶就是单独拟合它的结果。两阶的误差随位移平方下降；0.01 Å 适合无噪声的计算器，约 0.03 Å 适合 DFT 的力。对用上述图样的铜，`error` 从仅二阶的 4 % 降到含最近邻三阶的 0.7 %、5 Å 以内的 0.2 %。三阶力常数的作用范围超过最近邻，因此 `cutoff_third` 应像 `cutoff` 一样做收敛测试。
+拟合三阶力常数需要所有原子都有随机位移的超胞。如果只有一个原子移动，力中只包含对这个原子的三阶导数，`force_constants` 会拒绝这样的构型。请使用 `displaced_supercells` 生成的向前和向后成对的位移。在这两个构型之间，力的二阶部分变号，三阶部分不变号，因此两者互不干扰。
+
+**位移。** 两阶力常数的误差都与位移的平方成正比。计算器没有噪声时用 0.01 Å，DFT 的力用约 0.03 Å。
+
+**截断半径。** 对使用上述随机位移的铜，只有二阶时 `error` 为 4 %，加上最近邻的三阶力常数后降到 0.7 %，加上 5 Å 以内的全部三阶力常数后降到 0.2 %。可见最近邻以外的相互作用也有影响，因此请增大 `cutoff_third`，直到结果不再变化。
 
 ## 结果 { #results }
 
-`force_constants` 返回一个 `ForceConstants`。
+`displaced_supercells` 返回 `System` 的列表，各列与晶胞相同。超胞由晶胞依次排列而成，每个晶胞中原子的顺序与 `cell` 相同。
+
+`force_constants` 返回 `ForceConstants`：
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
 | `cell` | `System` | 晶体的晶胞 |
-| `supercell` | (3, 3) int64 | 超胞矩阵；只读 |
-| `second` | (n, nS, 3, 3) float64 | 晶胞各原子与超胞各原子之间的力常数 $\Phi$（eV/Å²），超胞含 S 个晶胞，各按晶胞原子顺序排列，晶胞本身在最前，同 `Phonons` 的 `force_constants`；只读 |
-| `cutoff` | float64 或 `None` | 拟合的截断半径（Å），其外力常数为零；`None` 表示超胞中所有原子对，或并非拟合结果 |
-| `parameters` | int64 或 `None` | 拟合中对称性和求和规则留下的自由力常数个数；否则为 `None` |
-| `third` | (n, nS, nS, 3, 3, 3) float64 或 `None` | 晶胞各原子与超胞两个原子之间的三阶力常数（eV/Å³），原子排列同 `second`；没有时为 `None`；只读 |
-| `cutoff_third` | float64 或 `None` | 拟合三阶的截断半径（Å）；否则为 `None` |
-| `parameters_third` | int64 或 `None` | 拟合的自由三阶力常数个数；否则为 `None` |
-| `error` | float64 或 `None` | 拟合的力的相对误差；否则为 `None` |
-| `phonons()` | `Phonons` | 这些力常数的[声子](phonons.md#results)，与 `phonons` 给出的相同 |
+| `supercell` | (3, 3) int64 | 超胞的矩阵，只读 |
+| `second` | (n, nS, 3, 3) float64 | 晶胞中每个原子与超胞中每个原子之间的二阶力常数 $\Phi$，单位 eV/Å²，只读。超胞含 S 个晶胞，每个晶胞中原子的顺序与 `cell` 相同，第一个就是晶胞本身，与 `Phonons` 的 `force_constants` 相同 |
+| `cutoff` | float64 或 `None` | 拟合所用的 `cutoff`，单位 Å。拟合了所有原子对，或力常数不是来自拟合时，为 `None` |
+| `parameters` | int64 或 `None` | 考虑对称性和求和规则之后，拟合有多少个自由力常数。不是来自拟合时为 `None` |
+| `third` | (n, nS, nS, 3, 3, 3) float64 或 `None` | 晶胞中每个原子与超胞中两个原子之间的三阶力常数 $\Psi$，单位 eV/Å³，顺序与 `second` 相同，只读。没有时为 `None` |
+| `cutoff_third` | float64 或 `None` | 拟合所用的 `cutoff_third`，单位 Å，或 `None` |
+| `parameters_third` | int64 或 `None` | 拟合有多少个自由的三阶力常数，或 `None` |
+| `error` | float64 或 `None` | 拟合中力的相对误差。不是来自拟合时为 `None` |
+| `phonons()` | `Phonons` | 由二阶力常数得到的[声子](phonons.md#results) |
 | `write(path, *, full=False)` | | 把二阶力常数写成 phonopy 的 `FORCE_CONSTANTS` 文件 |
 
-`error` 是力常数未能包含的那部分力的大小除以力的大小：即非谐项和计算器噪声的部分。用 0.01 Å 的有限位移时它很小。用 0.03 Å 的随机图样时，铜为百分之几。其中大部分是三次项，图样与其相反图样共有它，因此它从力常数中抵消掉，但仍计入误差。
+**怎样理解 `error`。** 它是力常数不能解释的那部分力的大小，除以全部力的大小。不能解释的部分包括非谐力和计算器的噪声。在上面的示例中，一个原子移动 0.01 Å 时它小于 1 %，随机位移为 0.03 Å 时为 4 %。误差为百分之几的二阶拟合仍然可以给出很好的力常数，因为力的三次项在向前和向后的位移中相同，在拟合中抵消，但在误差中不抵消。
 
-用有限位移和计算器的力时，当晶体的对称操作把坐标轴变为坐标轴（如 fcc 和 bcc），`force_constants` 给出与 `phonons` 相同的力常数。否则两者之差即差分误差，量级为位移的平方：0.01 Å 时 hcp 和 L1<sub>2</sub> 为 1e-4 THz。
+**与 `phonons` 比较。** 使用 `"finite"` 的超胞时，在 fcc 和 bcc 等由对称性把 x、y、z 轴互相变换的晶体中，得到的力常数与 `phonons` 相同。在其他晶体中，两者相差有限差分的误差。对 hcp 和 L1<sub>2</sub>，位移为 0.01 Å 时，差别约为 1e-4 THz。
 
-`ForceConstants(cell, supercell, second, third=None)` 由数组（如 `Phonons` 的 `force_constants`）构造力常数，并按晶胞和超胞检查其形状。含 N 个原子的超胞的三阶需要 n N² 27 个数，晶胞含 4 个原子、超胞含 256 个原子时为 57 MB；超过 2 GB 会被拒绝。
+**由数组得到力常数。** `ForceConstants(cell, supercell, second, third=None)` 用已有的数组创建对象，例如 `Phonons` 的 `force_constants`。三阶力常数占用很多内存，例如晶胞有四个原子、超胞有 256 个原子时为 57 MB。MDAPY 拒绝超过 2 GB 的数组。
 
-## phonopy 的 FORCE_CONSTANTS { #phonopys-force_constants }
+## phonopy 的 FORCE_CONSTANTS 文件 { #phonopys-force_constants }
 
-`write` 把力常数写成 phonopy 的 `FORCE_CONSTANTS`，`read_force_constants(path, cell, supercell)` 读取此类文件：
+`write` 把二阶力常数写成 phonopy 可以读取的文件，`read_force_constants(path, cell, supercell)` 读取这样的文件：
 
 ```python
 from mdapy.properties.phonons import read_force_constants
@@ -138,68 +162,58 @@ back.phonons().frequencies([0.5, 0.5, 0.5])
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `path` | str 或 path-like | | | 文件，单位 eV/Å² |
-| `cell` | `System` | | | phonopy 计算的单胞，原子按 phonopy 中的顺序 |
-| `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 超胞：phonopy 超胞矩阵的转置（其各列为超胞矢量）；沿各矢量重复时相同，如 `--dim 4 4 4` |
-| `full` | bool | `False` | | 用于 `write`：写超胞中每个原子的行，而非晶胞原子的行 |
+| `path` | str 或类路径对象 | | | 文件，力常数的单位为 eV/Å² |
+| `cell` | `System` | | | phonopy 计算所用的晶胞，原子的顺序相同 |
+| `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 超胞。如果沿晶胞矢量重复晶胞，例如 `--dim 4 4 4`，就给出同样的数。完整的矩阵必须是 phonopy 矩阵的转置，因为 phonopy 的矩阵以列作为超胞的矢量 |
+| `full` | bool | `False` | | 用于 `write`：是否写出超胞中所有原子的行，而不只是晶胞中原子的行 |
 
-文件第一行是行数和列数。其后是若干四行一组的块，每块对应一对原子（某行的原子和超胞中的原子，行在前）。每块先有一行，以该行原子的编号开头（从 1 计），随后是该对的 3 × 3 力常数（eV/Å²），按行排列。原子顺序为 phonopy 的顺序，MDAPY 对任意超胞矩阵都遵循它：按晶胞中的原子逐个排列，每个原子内按超胞中的晶胞排列，晶胞第一个矢量变化最快。
+**写文件。** 默认情况下，`write` 只写出晶胞中原子的行。当 phonopy 的原胞就是所给的晶胞时，例如使用 `--pa P`，phonopy 可以读取这种紧凑格式。使用 `full=True` 时，无论 phonopy 的原胞是什么，都可以读取。
 
-`write` 写晶胞原子的行，即紧凑形式，当 phonopy 的原胞就是该晶胞（如 `--pa P`）时它能读取。用 `full=True` 时写超胞每个原子的行，phonopy 无论原胞为何都能读取。
+**读文件。** `read_force_constants` 可以读取这两种格式。如果紧凑格式的文件所用的原胞比给出的晶胞小，例如 fcc 立方晶胞的原胞，它也能读取，并由晶体的平移得到缺少的行。力常数的单位必须是 eV/Å²，phonopy 由 VASP 得到的文件就是如此。如果文件来自其他程序，例如单位为 Ry/bohr² 的 Quantum ESPRESSO，请先换算。
 
-`read_force_constants` 读取两种形式。它还能读取 phonopy 原胞小于晶胞时的紧凑文件，例如 fcc 立方胞：文件为晶胞原子省略的行，就是文件中某个原子的行，晶体的某个平移把该原子变到它。与 phonopy 一样，只含一个数的文件头同时作为行数和列数，每块第一行只读第一个数。力常数单位为 eV/Å²，即 phonopy 由 VASP 写出的单位。phonopy 用其他计算器给出的力常数（如 Quantum ESPRESSO 的 Ry/bohr²）须先换算。
+**格式。** 第一行是行数和列数；两者相等时只有一个数。之后每四行为一块，对应一对原子。每块的第一行给出两个原子的编号，从 1 开始；另外三行是 3 × 3 的力常数。读取时，MDAPY 与 phonopy 一样只使用第一个原子的编号，因为第二个原子可由块的顺序得到。原子按 phonopy 的顺序排列：先是晶胞中第一个原子的所有副本，然后是第二个原子的所有副本，依此类推。在各副本之间，晶胞沿第一个矢量变化最快。
 
 ## 错误 { #errors }
 
-`force_constants` 在下列情况抛出 `InvalidParameter`：
+以下情况 `force_constants` 抛出 `InvalidParameter`：
 
-- 盒子既非每个方向都周期也不是二维薄片的盒子；
-- 晶胞没有原子，或没有构型；
-- 某构型的盒子不是晶胞超胞的盒子、没有力、原子与超胞原子并非一一对应，或某原子的元素或类型与超胞中对应原子不同；
-- 构型不能确定每一个自由力常数，例如三阶时只有单原子的有限位移；
-- 截断半径或 `cutoff_third` 不为正，或超过超胞最短矢量一半减 1e-3 Å 这一上限（消息中给出该值）；
-- 超过 2 GB 的三阶力常数；
-- 拟合所需内存超过 2 GB，如晶胞中原子很多、对称性很低的晶体在大超胞中：此时用 [`phonons`](phonons.md) 由有限差分求力常数。
+- 盒子既不是各方向都周期，也不是二维薄片的盒子；
+- 晶胞没有原子，或没有给出构型；
+- 某个构型的盒子不是超胞，或没有力，或其中原子的位置、元素和类型与超胞的原子不匹配；
+- 给出的构型不能确定所有自由力常数；
+- `cutoff` 或 `cutoff_third` 不为正，或超过[上文](#within-a-cutoff)给出的上限。错误信息会说明最大可以是多少；
+- 拟合或三阶力常数需要超过 2 GB 的内存。晶胞的原子很多、对称性很低而超胞很大时会出现这种情况。这时可以使用 [`phonons`](phonons.md)，它不需要拟合。
 
-超胞不是正整数或行列式为正的整数矩阵、方法未知、位移不为正、图样数不是正整数时，`displaced_supercells` 抛出 `InvalidParameter`。
+以下情况 `displaced_supercells` 抛出 `InvalidParameter`：盒子不属于上述类型或没有原子，`supercell` 无效，`method` 未知，`displacement` 不为正，或 `count` 不是正整数。
 
-`ForceConstants` 在下列情况抛出 `InvalidParameter`：
+以下情况 `ForceConstants` 抛出 `InvalidParameter`：盒子或超胞无效，或者数组的形状不对、含有非有限值，或三阶数组超过 2 GB。如果某个原子既没有元素也没有质量，它的 `phonons()` 抛出该异常。
 
-- 盒子既非每个方向都周期也不是二维薄片的盒子；
-- 晶胞没有原子；
-- 超胞不是正整数或行列式为正的整数矩阵；
-- 力常数形状与晶胞和超胞不符，或含非有限值；
-- 超过 2 GB 的三阶力常数。
-
-其 `phonons()` 对既无元素也无质量的原子抛出 `InvalidParameter`。
-
-文件不符合格式，或提及超胞中没有的原子时，`read_force_constants` 抛出 `FileFormatError`。文件的原子数与超胞不同，或某晶胞原子的力常数既不在文件中、也不能由某个平移变到它的原子得到时，抛出 `InvalidParameter`。
+如果文件的格式不对，或其中有超胞所没有的原子，`read_force_constants` 抛出 `FileFormatError`。如果文件的原子数不同，或晶胞中某个原子的力常数缺失，又不能由晶体的平移得到，它抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
-超胞中原子 $i$ 在各原子偏离其格点 $\mathbf u_j$ 时所受的力，是能量展开到二阶（给 `cutoff_third` 时到三阶）所给的力：
+设超胞中的原子偏离各自位置的位移为 $\mathbf u_j$。准确到位移的二阶项，原子 $i$ 的受力为
 
 $$
 F_{i\alpha} = -\sum_{j\beta} \Phi_{i\alpha, j\beta}\, u_{j\beta}
 - \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma} ,
 $$
 
-其中 $i$、$j$、$k$ 为超胞中的原子，$\alpha$、$\beta$、$\gamma$ 为笛卡尔方向 x、y、z，$F_{i\alpha}$ 和 $u_{j\beta}$ 为力和位移的分量，$\Phi$ 为二阶力常数，即能量对位移的二阶导数（`second`），$\Psi$ 为三阶力常数，即三阶导数（`third`）；$\frac12$ 来自能量展开，其中每一对 $j\beta, k\gamma$ 出现两次。
+其中 $i$、$j$ 和 $k$ 是超胞中的原子，$\alpha$、$\beta$ 和 $\gamma$ 是笛卡尔方向 x、y 和 z。$\Phi$ 是能量对位移的二阶导数（`second`），$\Psi$ 是三阶导数（`third`）。只有给出 `cutoff_third` 时才有第二项。
 
-力常数是带周期边界的超胞的力常数，给截断半径时是晶体中相距不超过它的原子对的力常数。它们满足所有严格成立的关系：
+二阶力常数严格满足以下关系：
 
-- 晶体操作 $g = (R, \mathbf t)$（旋转 $R$ 后平移 $\mathbf t$），没有截断时取把超胞映射到自身的操作，有截断时取全部操作：$\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}$，其中 $g i$ 是 $g$ 把原子 $i$ 变到的原子，$\Phi(i, j)$ 是原子 $i$ 和 $j$ 的 $3 \times 3$ 块；
-- 交换两个原子：$\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}$；
-- 求和规则，使整体移动晶体不耗能：$\sum_j \Phi_{i\alpha, j\beta} = 0$。
+- **对称性。** 晶体的一个对称操作 $g = (R, \mathbf t)$，即先转动 $R$ 再平移 $\mathbf t$，把原子 $i$ 变换到原子 $g i$。对两个原子的 $3 \times 3$ 块 $\Phi(i, j)$，有 $\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}$。没有截断半径时，利用的是把超胞变换到自身的操作；有截断半径时，利用的是晶体的所有操作。
+- **交换两个原子。** $\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}$。
+- **求和规则。** $\sum_j \Phi_{i\alpha, j\beta} = 0$，这样平移整个晶体不改变能量。
 
-三阶力常数 $\Psi$（`third`）是晶体中两两相距不超过 `cutoff_third` 的三个原子的力常数，遵从晶体的所有操作，$\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)$，$\otimes$ 为张量积，即 $R$ 同时旋转三个方向，对三个原子的任意顺序一致，并对第三个原子求和为零，$\sum_k \Psi_{i\alpha, j\beta,
-k\gamma} = 0$。
+三阶力常数满足同样的关系，$\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)$，其中 $\otimes$ 是张量积，$R$ 转动三个方向中的每一个。它们与三个原子的顺序无关，并且 $\sum_k \Psi_{i\alpha, j\beta, k\gamma} = 0$。
 
-自由力常数是这些关系留下的独立分量，个数为 `parameters` 和 `parameters_third`。拟合使各构型上 $|\mathbf F - \mathbf F_\text{fit}|^2$ 之和尽可能小，$\mathbf F$ 为构型的力，$\mathbf F_\text{fit}$ 为力常数在其位移处给出的力，`error` 为 $|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|$。各原子的位移是相对超胞中最近原子、经周期边界计算的位移。
+这些关系没有确定的分量就是拟合参数，数目为 `parameters` 和 `parameters_third`。拟合使 $|\mathbf F - \mathbf F_\text{fit}|^2$ 对所有构型之和最小，其中 $\mathbf F$ 是构型中的力，$\mathbf F_\text{fit}$ 是力常数给出的力。`error` 等于 $|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|$。原子的位移从超胞中离它最近的原子算起，考虑周期边界。
 
 ## 另见 { #see-also }
 
-- [固态氩的晶格动力学](../examples/argon.md)：从几个位移超胞的力到热导率，用到本页及基于它的所有工具。
+- [固态氩的晶格动力学](../examples/argon.md)用本页的工具，从几个有位移的超胞中的力一直算到热导率。
 - phonopy 文档中的 [`FORCE_CONSTANTS` 格式](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants)。
 
-<!-- translated from c78184dbe0d1 -->
+<!-- translated from 1591295fdc51 -->

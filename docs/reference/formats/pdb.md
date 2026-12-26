@@ -1,9 +1,8 @@
 # PDB
 
-The format `pdb` reads the files of the Protein Data Bank: the atoms of each
-model, their names and residues, the cell and the bonds of the `CONECT`
-records. Files with extension `.pdb` or `.ent` are recognized. MDAPY reads
-PDB files but does not write them.
+MDAPY reads the files of the Protein Data Bank, but does not write them. It takes from them the
+atoms of each model with their names and residues, the cell, and the bonds of the `CONECT` records.
+`read` recognizes the format `pdb` by the extension `.pdb` or `.ent`.
 
 ```python
 from mdapy.io import read
@@ -46,45 +45,53 @@ render(
 
 ![Ethanol](images/ethanol.png)
 
-*Ethanol read from the PDB text above: carbon (gray), oxygen (red) and
-hydrogen (white).*
+*Ethanol, read from the PDB text above, with carbon in gray, oxygen in red and hydrogen in
+white.*
 
 ## Reading
 
 | Record | Columns | In MDAPY |
 |---|---|---|
 | `CRYST1` | a, b, c in 7–33, α, β, γ in 34–54 | `box.matrix`: a along x, b in the xy plane; periodic in all directions |
-| `ATOM`, `HETATM` | serial 7–11 | `id`; the number of the atom where the serial is not a number; 1 to N, with a warning, where serials repeat |
+| `ATOM`, `HETATM` | serial 7–11 | `id`; the number of the atom where the serial is not a number; 1 to N for all atoms if serials repeat |
 | | atom name 13–16 | `atom_name` |
-| | residue name 18–20, residue number 23–26 | `residue`, `residue_number` |
+| | residue name 18–20, residue number 23–26 | `residue`, `residue_number`, 0 where it is not a number |
 | | x, y, z 31–54 | `positions` |
-| | element 77–78 | `element`; without one, the element of the atom name: its second column when the first is blank or a digit (` CA ` is carbon, `1HB ` hydrogen), hydrogen for a name of four characters that starts with H (`HG11`), else its first two letters if they are an element (`CL1 ` is chlorine), else its first. `D` and `T` are hydrogen, and the file then gives a `mass` column with the masses of the isotopes |
+| | element 77–78 | `element`; without one, the element of the atom name: its second column when the first is blank or a digit (` CA ` is carbon, `1HB ` hydrogen), hydrogen for a name of four characters that starts with H (`HG11`), else its first two letters if they are an element (`CL1 ` is chlorine), else its first. `D` and `T` are hydrogen, and the system then has a column `mass` with the masses of the isotopes |
 | `MODEL`, `ENDMDL` | | one frame per model; a file without `MODEL` is one frame |
 | `CONECT` | serials 7–31 | bonds of the `Topology`, each pair once, by `id` |
 | `END` | | the end of the frame |
 
-The `CRYST1` record before the first atom or model gives the cell of every
-model, unless a model has its own. Without a `CRYST1` record, or with one
-of 1 Å, as some programs write for molecules, the box encloses the atoms
-and is not periodic. Other records, and the chains, occupancies and temperature
-factors of atoms, are left out.
+**The cell.** The `CRYST1` record before the first atom or model applies to every model, unless a
+model has its own. Some programs write a cell of 1 Å × 1 Å × 1 Å for molecules. With such a
+record, or without any, the box encloses the atoms and is not periodic.
 
-Of an atom with alternate locations (column 17) the first in the file is kept,
-and of two residues at one place the first; a warning names the atoms left out,
-whose bonds go with them. Serials repeat in files of more than 99,999 atoms,
-which the five columns cannot hold: a bond to a serial that more than one atom
-has is left out, with a warning.
+**The bonds** come only from `CONECT`. To bond all atoms that are close enough, as OVITO also
+does, use [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules).
 
-The bonds are those of `CONECT` only; OVITO also bonds atoms close enough,
-as [`covalent_bonds`](../../analysis/visualization/rendering.md#molecules) does.
+**Alternate locations.** Column 17 marks an atom that the file gives at several locations. MDAPY
+keeps the first of them in the file. If two residues share one place, it keeps the first residue. A
+warning names the atoms that are left out, and their bonds are left out too.
+
+**Repeated serials.** The five columns of the serial cannot hold numbers above 99,999, so serials
+repeat in larger files. MDAPY then numbers the atoms from 1 and warns you. It leaves out a `CONECT`
+bond to a serial that several atoms have, with a warning, because the file does not say which atom
+is meant.
+
+MDAPY ignores all other records, and the chains, occupancies and temperature factors of the atoms.
 
 ## Errors
 
-[`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError) at the line of
-the fault for: a cell parameter or coordinate that is not a number, an atom
-record that ends before its coordinates, an atom whose element cannot be
-told, a `CONECT` record with a word that is not a serial, and a bond to an
-atom the model lacks.
+When a file cannot be read, `read` raises
+[`FileFormatError`](../api/utilities.md#mdapy.errors.FileFormatError)
+and names the line. This happens in these situations:
+
+- the file has no `ATOM` or `HETATM` record;
+- a parameter of the cell or a coordinate is not a number, or an atom record ends before its
+  coordinates;
+- MDAPY cannot determine the element of an atom;
+- a `CONECT` record contains a word that is not a serial, or names an atom that the model does not
+  have.
 
 ## See also
 

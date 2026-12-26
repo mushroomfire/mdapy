@@ -1,8 +1,8 @@
 # MDAPY and VASP
 
-MDAPY writes the POSCAR of a calculation and reads its CONTCAR and OUTCAR,
-runs VASP as a calculator and turns its results into training sets of
-machine-learned potentials.
+MDAPY prepares VASP calculations and reads their results. It writes the POSCAR, reads the
+CONTCAR and the OUTCAR, runs VASP as a calculator, and turns the results into training
+sets for machine-learned potentials.
 
 ```python
 import numpy as np
@@ -16,7 +16,7 @@ write("POSCAR", slab.with_columns(movable=movable))  # selective dynamics
 read("POSCAR").table["movable"]  # back as written
 ```
 
-After the run:
+After the run, read the relaxed structure and the ionic steps:
 
 <!-- skip-test -->
 ```python

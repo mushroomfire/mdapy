@@ -1,13 +1,17 @@
 # 原子组与控制项
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix setforce`、`move`、`addforce` 和 `langevin`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix setforce`、`move`、`addforce` 和 `langevin`</p>
 
 !!! tip "使用 LAMMPS 势函数时"
-    在 LAMMPS 中，沿某些方向固定原子要求盒子的第一个矢量沿 x、第二个在 xy 平面内，并且一次运行至多 24 个控制项。使用 LAMMPS 计算器时，`MolecularDynamics(..., engine="mdapy")` 在 MDAPY 动力学中运行它们，两个限制都不存在，力由 LAMMPS 计算。见 [MDAPY 动力学中的 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
+    LAMMPS 有两个限制：如果只沿某些方向固定原子，盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内；一段模拟最多用 24 个控制项。给 `MolecularDynamics` 加上 `engine="mdapy"` 就没有这两个限制，这时由 MDAPY 移动原子，LAMMPS 计算力，见[在 MDAPY 自带的分子动力学中使用 LAMMPS 势函数](in-lammps.md#a-lammps-potential-in-mdapys-dynamics)。
 
-[分子动力学](running.md)运行可以固定一些原子、以某速度移动另一些、推动另一些、并把另一些保持在某温度：这就是运行的控制项。每个控制项作用于一个原子组，即体系原子上的 (N,) bool mask，通过 `run` 或 `iterate` 的 `controls` 给出，在该次运行内有效。另一些控制项作用于整个运行：[`Deform`](deformation.md) 使盒子变形，[`AdaptiveTimestep`](adaptive-timestep.md) 设定时间步长，[`Switch`](switching.md) 把势函数过渡为另一个，[`Wall`](walls.md) 或 [`Indenter`](indentation.md) 推开碰到它的原子，[`ElectronicStopping`](electronic-stopping.md) 减慢快原子，[`TwoTemperature`](two-temperature.md) 给电子独立的温度并由它加热和冷却原子，[`SpinLangevin`](spin-lattice.md) 是磁矩的热浴，[`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 用蒙特卡洛让不同元素的原子交换位置，[`Deposit`](deposition.md) 则让原子到达表面。它们都在 MDAPY 中起作用，在 CPU 和 [GPU](gpu.md) 上；除 `Switch`、`SpinLangevin`、`SwapAtoms` 和 `Deposit` 外也都在 LAMMPS 中起作用。它们位于独立的模块中，与 `MolecularDynamics` 并列：`from mdapy.simulation.controls import Hold, Move`。
+很多模拟需要对一部分原子另作处理，例如固定住的壁、拉动样品的夹头，或者保持恒温的一层原子。控制项就是做这些事的。把它们放在 `run` 或 `iterate` 的 `controls` 列表里，只在这一段模拟中起作用。
 
-下面是 300 K 铜在两个壁之间剪切：底壁固定，顶壁以 0.2 Å/ps（20 m/s）沿 x 移动，记录晶体对它的作用力。
+有四个控制项作用在一组原子上，这组原子用一个 (N,) 的 bool 掩码选出，体系中每个原子对应一个值。本页介绍这四个：`Hold` 固定原子，`Move` 让原子以给定速度移动，`AddForce` 给原子加力，`Langevin` 让原子保持在某个温度。其他控制项作用于盒子、时间步长、势函数或所有原子，各有自己的页面，链接在[下表](#controls)中。
+
+控制项从单独的模块导入：`from mdapy.simulation.controls import Hold, Move`。
+
+下面的例子在 300 K 下剪切夹在两个壁之间的铜。底壁固定不动，顶壁沿 x 以 0.2 Å/ps（即 20 m/s）移动，同时记录晶体作用在顶壁上的力：
 
 ```python
 import numpy as np
@@ -37,7 +41,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
     thermo = md.thermo
 ```
 
-`thermo` 记录 `top_force`，即势函数作用在顶壁原子上的力；晶体的应力是反向力除以壁面积，应变是顶壁移动的距离除以两壁间距：
+`thermo` 的 `top_force` 列是势函数作用在顶壁原子上的力。把它反号再除以壁的面积，就是晶体的剪应力；顶壁移动的距离除以两壁的间距，就是应变：
 
 ```python
 from mdapy.visualization import plot
@@ -47,7 +51,7 @@ time = shear["time"].to_numpy() - shear["time"][0]
 area = crystal.box.matrix[0, 0] * crystal.box.matrix[1, 1]
 gap = crystal["positions"][top, 2].mean() - crystal["positions"][bottom, 2].mean()
 strain = 0.2 * time / gap
-stress = -np.stack(shear["top_force"])[:, 0] / area * 160.21766  # eV/Å³ 到 GPa
+stress = -np.stack(shear["top_force"])[:, 0] / area * 160.21766  # eV/Å³ 换算成 GPa
 
 with plot.style():
     fig, ax = plot.figure("single")
@@ -58,54 +62,93 @@ with plot.style():
 
 ![两壁之间铜的剪应力随剪应变的变化](images/controls-shear.png)
 
-*300 K 下铜在 (001) 面上沿 [100] 剪切的剪应力。起初每单位应变上升 68 GPa，接近该势函数 0 K 下的弹性常数 C44 = 75 GPa，300 K 时较软；约 11 GPa 时晶体屈服，应力下降，随着壁继续运动又再次上升。每个点是某一步的力，受原子振动扰动。*
+*300 K 下铜的剪应力随应变的变化，剪切沿 (001) 面上的 [100] 方向。起初，应变每增加 1，应力上升 68 GPa，接近这个势函数在 0 K 时的弹性常数 C44 = 75 GPa；300 K 时 C44 更低一些。约 11 GPa 时晶体屈服，应力下降，随后随着顶壁继续移动又上升。每个点是某一步的力，所以会因原子振动而散布。*
 
 ## 控制项 { #controls }
 
 | 控制项 | 含义 |
 |---|---|
-| `Hold(mask, *, directions="xyz")` | 原子沿体系的轴 `directions`（`"x"`、`"y"`、`"z"` 中任意几个）保持静止：这些方向速度为零且力不起作用，如同 `movable` 列在这些方向为 False |
-| `Move(mask, velocity, *, name=None)` | 原子整体以 `velocity`（(3,) float64，Å/ps，体系坐标轴）运动，不论受力如何；给出 `name` 时，`thermo` 记录 `<name>_force`，即势函数作用在它们上的力 |
-| `AddForce(mask, force)` | 给每个原子加力 `force`（(3,) float64，eV/Å，体系坐标轴）（LAMMPS 的 `fix addforce`） |
-| `Langevin(mask, temperature, *, damping=None, seed=None, name=None)` | 热浴：只对该组原子加摩擦和随机力，同 `run` 的 `"langevin"` 恒温器对每个原子所做的；给出 `name` 时，`thermo` 记录 `<name>_energy`，即自运行开始以来给该组的热量（eV），取走热量时为负 |
-| `Deform(*, xx=0.0, yy=0.0, zz=0.0, yz=0.0, xz=0.0, xy=0.0, kind="engineering")` | 以恒定应变率拉伸、压缩或剪切盒子，原子随之移动：见[变形](deformation.md) |
-| `AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)` | 由最快原子决定时间步长，使任何原子的移动不超过 `max_distance`：见[自适应时间步长](adaptive-timestep.md) |
-| `Switch(target, *, start=0.0, stop=1.0, name=None)` | 沿运行把势函数过渡为另一个，用于热力学积分：见[势函数之间的切换](switching.md) |
-| `Wall(axis="z", *, side="low", position=None, velocity=0.0)` | 反射原子的平面壁，静止或作为活塞运动：见[壁面](walls.md) |
-| `Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)` | 虚拟压头，把原子推出球、圆柱或平面之外的区域，记录作用在它上的力：见[压痕](indentation.md) |
-| `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | 电子对能量高于某值的原子的摩擦，记录它带走的能量：见[电子阻止](electronic-stopping.md) |
-| `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | 位于格子网格上、具有独立温度的电子，它们导热并与原子交换热量：见[双温模型](two-temperature.md) |
-| `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` | `SpinHamiltonian` 磁矩的热浴，在某温度下的阻尼和随机场：见[自旋-晶格动力学](spin-lattice.md) |
-| `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | 每隔若干步的原子交换蒙特卡洛：不同元素的原子交换位置，按能量变化决定是否接受：见[原子交换蒙特卡洛](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
-| `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | 每隔若干步到达表面的原子，离开表面的原子被移除：见[沉积](deposition.md) |
+| `Hold(mask, *, directions="xyz")` | 让原子沿 `directions` 中的轴保持不动，可以是 `"x"`、`"y"`、`"z"` 的任意组合。原子沿这些轴的速度为零，受力也不会动，与 `movable` 列在这些方向设为 False 相同 |
+| `Move(mask, velocity, *, name=None)` | 让这组原子一起以 `velocity` 移动，不管受到什么力。速度是 (3,) float64，单位 Å/ps，坐标轴与体系相同。设了 `name` 时，`thermo` 记录 `<name>_force`，即势函数作用在它们上的力 |
+| `AddForce(mask, force)` | 给每个原子加上力 `force`，(3,) float64，单位 eV/Å，坐标轴与体系相同 |
+| `Langevin(mask, temperature, *, damping=None, seed=None, name=None)` | 热浴：给这组原子加摩擦力和随机力，就像 `run` 的 `"langevin"` 恒温器对所有原子做的那样。设了 `name` 时，`thermo` 记录 `<name>_energy`，即这段模拟开始以来热浴传给这组原子的热量（eV），取走热量时为负 |
+| `Deform(*, xx=0.0, yy=0.0, zz=0.0, yz=0.0, xz=0.0, xy=0.0, kind="engineering")` | 以恒定应变率拉伸、压缩或剪切盒子，原子随盒子一起移动，见[变形](deformation.md) |
+| `AdaptiveTimestep(max_distance, *, min_timestep=None, max_timestep=None, every=1)` | 按最快的原子调整时间步长，使任何原子在一步中移动的距离都不超过 `max_distance`，见[自适应时间步长](adaptive-timestep.md) |
+| `Switch(target, *, start=0.0, stop=1.0, name=None)` | 在模拟过程中把势函数逐渐换成另一个，用于热力学积分，见[势函数之间的切换](switching.md) |
+| `Wall(axis="z", *, side="low", position=None, velocity=0.0)` | 反射原子的平面壁，可以静止，也可以像活塞那样移动，见[壁面](walls.md) |
+| `Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)` | 虚拟压头，把原子推出一个球、一个圆柱或平面另一侧的区域。设了 `name` 时，`thermo` 记录压头受到的力，见[压痕](indentation.md) |
+| `ElectronicStopping(stopping, *, min_energy=10.0, min_neighbors=1, mask=None)` | 用电子的摩擦减慢动能超过某个值的原子，并记录它们损失的能量，见[电子阻止](electronic-stopping.md) |
+| `TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)` | 让电子有自己的温度。电子分布在一套网格上，在格子之间导热，并与原子交换热量，见[双温模型](two-temperature.md) |
+| `SpinLangevin(temperature, damping, *, longitudinal=None, precession=True, seed=None)` | 磁矩的热浴，用于 `SpinHamiltonian` 或磁性模型的磁矩，由阻尼和给定温度下的随机场组成，见[自旋-晶格 MD](spin-lattice.md) |
+| `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)` | 蒙特卡洛交换原子：每隔 `every` 步，让不同元素的原子尝试交换位置，由能量的变化决定是否接受，见[蒙特卡洛交换原子](swap-monte-carlo.md#swaps-in-molecular-dynamics) |
+| `Deposit(elements, *, every, energy, atoms=1, angle=0.0, azimuth=None, position=None, seed=None, name=None)` | 每隔 `every` 步让原子飞向表面，并移除离开表面的原子，见[沉积](deposition.md) |
+
+这些控制项都能用于 MDAPY 自带的分子动力学，在 CPU 和 [GPU](gpu.md) 上都可以。`Switch`、`SpinLangevin`、`SwapAtoms` 和 `Deposit` 不能在 LAMMPS 中使用。
+
+上面四个作用于原子组的控制项，参数如下：
 
 | 参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `mask` | (N,) bool | | | 原子组 |
-| `directions` | str | `"xyz"` | | `Hold` 固定原子的轴 |
+| `directions` | str | `"xyz"` | | `Hold` 沿哪些轴固定原子 |
 | `velocity` | (3,) float64 | | Å/ps | `Move` 移动原子的速度 |
-| `force` | (3,) float64 | | eV/Å | `AddForce` 给每个原子加的力 |
-| `temperature` | float64 或 (float64, float64) | | K | `Langevin` 热浴的温度，或运行开始和结束时的值 |
+| `force` | (3,) float64 | | eV/Å | `AddForce` 加在每个原子上的力 |
+| `temperature` | float64 或 (float64, float64) | | K | `Langevin` 热浴的温度；给两个值时，分别是模拟开始和结束时的温度 |
 | `damping` | float64 | 100 个时间步 | ps | `Langevin` 热浴的阻尼时间 |
-| `seed` | int32 | `None` | | `Langevin` 热浴随机力的种子，须为正；`None` 时不可预测；带种子的运行抽取[同一个序列](ensembles.md#seeds-over-several-runs) |
-| `name` | str | `None` | | 一个单词：`thermo` 的 `<name>_force` 或 `<name>_energy` 列 |
+| `seed` | int32 | `None` | | `Langevin` 热浴的随机力所用的种子，必须是正数。为 `None` 时每次模拟都不同。几段模拟用同一个种子时，会[接着用同一个随机数序列](ensembles.md#seeds-over-several-runs) |
+| `name` | str | `None` | | 一个单词，`thermo` 用它命名 `<name>_force` 或 `<name>_energy` 列 |
 
-## 如何起作用 { #how-they-act }
+## 控制项怎样起作用 { #how-they-act }
 
-[积分器的步骤](ensembles.md#how-mdapy-integrates)图给出每个控制项在一步中起作用的位置。
+每个控制项在一步中的什么位置起作用，可以看[时间步的流程图](ensembles.md#how-mdapy-integrates)。
 
-- `controls` 中控制项的顺序无关紧要。每一步中，原子移动后，[壁面](walls.md)把越过它的原子放回；接着是势函数的力，记录每个命名 `Move` 组上的力，[压头](indentation.md)、[电子阻止](electronic-stopping.md)和 `AddForce` 加上各自的力，最后 `Hold` 和 `Move` 设定其原子的速度。热浴像恒温器一样在每个半步起作用。在 LAMMPS 中，压头和附加力最先定义，因为 LAMMPS 按定义顺序施加 fix。
-- 固定和移动原子的速度在运行开始时设定并保持：积分步和恒温器不改变它们，它们的受力不起作用。
-- 温度（`thermo` 的温度和恒温器保持的温度）只计自由运动的方向，即没有被控制项或 `movable` 列固定或移动的方向；有固定或移动的原子时，总动量不守恒，也不为此扣除任何方向。动能和总能量是全部原子的。
-- `<name>_force` 是势函数的力，不含控制项添加的力，单位 eV/Å，体系坐标轴；在没有该控制项的运行所对应的行中为 null。
-- 附加力对原子做功，但不计入维里：压强和应力由势函数和速度决定。
-- `Langevin` 热浴代替运行的恒温器，配合 `"nve"` 或 `"nph"`：晶体一端的热浴和另一端的冷浴驱动热量通过它，吸收碰撞级联热量的边界使其余部分保持温度。原子能量的变化等于热浴给出的热量，误差为积分器的误差。MDAPY 中每个热浴像 `"langevin"` 恒温器一样在半步上抽取随机力；在 LAMMPS 中它是 `fix langevin`，随机力不同，因此两种运行只在平均值上一致。
-- 使用恒压器时，固定的原子保持相对盒子的位置并随盒子一起移动，`Hold` 固定的和 `movable` 列固定的都是如此。压强是全部原子的，其中的动能部分只计自由运动的方向。在 LAMMPS 中 `Hold` 不能与恒压器并用；`Move` 在两者中都不能，因为盒子会带着壁一起运动。它们都不能与 `Deform` 并用。
-- 在 LAMMPS 中控制项是它的 fix：`Hold` 为带 `velocity set` 的 `setforce`，`Move` 为 `move linear`，`AddForce` 为 `addforce`，系综作用于自由运动的原子，其温度计同样的方向；运行与 MDAPY 逐步一致。只沿某些方向固定的原子在那里要求盒子第一个矢量沿 x、第二个在 xy 平面内，即 LAMMPS 的坐标轴。
-- 在 [GPU](gpu.md) 上控制项像 CPU 上一样在设备上起作用，原子组跟随原子；热浴在那里像 GPU 的 `"langevin"` 恒温器一样抽取随机力，同一种子结果相同，但与 CPU 的不同。
+**固定和移动的原子。** 它们的速度在模拟开始时设好，之后一直不变，力和恒温器都不会改变它们。
+
+**使用恒压器时。** 由 `Hold` 或 `movable` 列固定的原子保持它们相对于盒子的位置，所以盒子变化时会随之移动。压强是所有原子的压强，但其中的动能部分只计入原子能运动的方向。恒压器不能与 `Move` 同时使用，因为盒子变化时会带着壁一起移动；在 LAMMPS 中也不能与 `Hold` 同时使用。`Deform` 与两者都不能同时使用。
+
+**温度。** `thermo` 里的温度，也就是恒温器控制的温度，只计算原子能够运动的方向，不包括被控制项或 `movable` 列固定或移动的方向。这种模拟的总动量不守恒，所以不再为它减去三个方向。`thermo` 里的动能和总能量则包括所有原子。
+
+**记录的力。** `<name>_force` 只是势函数的力，单位 eV/Å，坐标轴与体系相同，不包括其他控制项加上的力。没有用这个控制项的模拟，对应的行是空值（null）。
+
+**附加的力。** `AddForce` 的力对原子做功，但不计入维里，所以 `pressure` 和 `stress` 只包含势函数和速度的贡献。
+
+**热浴。** `Langevin` 控制项代替模拟的恒温器，所以要与 `"nve"` 或 `"nph"` 一起用。例如，在晶体一端放高温热浴、另一端放低温热浴，就能让热量流过晶体；也可以让边界上的一层原子吸收级联碰撞放出的热量。热浴传给原子多少热量，原子的能量就变化多少，只差积分器的误差。
+
+**顺序。** 控制项在列表里的先后没有关系。在每一步中，MDAPY 总按下面的顺序应用它们：
+
+1. 热浴作用半步。[`TwoTemperature`](two-temperature.md) 的原子与电子交换半步的热量。
+2. 原子移动，[壁面](walls.md)把越过它的原子反射回来。[磁矩](spin-lattice.md)也在这个阶段转动，`SpinLangevin` 同时作用在磁矩上。
+3. 势函数计算力，[`Switch`](switching.md) 把它与目标势函数的力混合，然后 MDAPY 记录每个设了名称的 `Move` 原子组受到的力。
+4. [压头](indentation.md)、[电子阻止](electronic-stopping.md)和 `AddForce` 加上各自的力。
+5. `Hold` 和 `Move` 去掉各自原子上的力。
+6. 热浴和 `TwoTemperature` 再作用后半步，然后电子导热。
+
+[`Deposit`](deposition.md) 在这一切之前起作用，`Switch` 的 λ 也在那时设定。`SwapAtoms`、`Deform` 和 `AdaptiveTimestep` 按这个先后在一步结束时起作用。完整的一步见[流程图](ensembles.md#how-mdapy-integrates)。
+
+**在 LAMMPS 中。** `Hold` 变成 `fix setforce` 加 `velocity set`，`Move` 变成 `fix move linear`，`AddForce` 变成 `fix addforce`，`Langevin` 变成 `fix langevin`。系综的 fix 作用于自由运动的原子，计算温度时所用的方向与 MDAPY 相同。LAMMPS 按定义的先后执行 fix，所以 MDAPY 最先定义压头和附加的力。这样得到的模拟与 MDAPY 中的逐步一致，只有使用 `Langevin` 热浴时例外：LAMMPS 产生的随机力不同，两者只在平均值上一致。
+
+**在 GPU 上。** 控制项的作用与 CPU 上相同。`seed` 相同时，`Langevin` 热浴在两边产生的随机数也相同。
 
 ## 错误 { #errors }
 
-在以下情况下 `run` 和 `iterate` 抛出 `InvalidParameter`：控制项不是 `Hold`、`Move`、`AddForce`、`Langevin`、`Deform`、`AdaptiveTimestep`、`Switch`、`Wall`、`Indenter`、`ElectronicStopping`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 或 `Deposit`；原子组的原子数不对；某原子同时被固定和移动、被两个控制项移动、被移动又在热浴中，或在两个热浴中；两个控制项同名；移动原子与恒压器并用（在 LAMMPS 中固定原子也不行）；固定或移动原子与 `Deform` 并用；热浴与 `"nvt"` 或 `"npt"` 的恒温器并用；在 GPU 上超过 31 个原子组（带名称移动的、处于热浴中的，或由带 `mask` 的 `ElectronicStopping` 减速的）；以及在 LAMMPS 中超过 24 个控制项，或在非 LAMMPS 形式的盒子中沿某些方向固定原子。当 mask 不是 (N,) bool、`directions` 不是 x、y、z 中若干个、速度或力不是三个有限数、温度不为正、阻尼时间不为正、种子不是正整数，或名称不是一个单词时，控制项抛出该异常。
+创建控制项时，下面几种情况会抛出 `InvalidParameter`：
 
-<!-- translated from e57bcec2ec84 -->
+- 掩码不是 (N,) bool，或者 `directions` 不是由 x、y、z 组成；
+- 速度或力不是三个有限的数；
+- 温度或阻尼时间不是正数，或者种子不是正整数；
+- 名称不是一个单词。
+
+`run` 和 `iterate` 在下面几种情况会抛出 `InvalidParameter`：
+
+- `controls` 里有的东西不是上面的控制项；
+- 掩码的长度与原子数不符；
+- 同一个原子既固定又移动、由两个控制项移动、处在两个热浴中，或者既移动又处在热浴中；
+- 两个控制项同名；
+- 用 `Move` 移动原子时用了恒压器，在 LAMMPS 中固定原子时用了恒压器，或者固定或移动原子时用了 `Deform`；
+- `Langevin` 热浴与 `"nvt"`、`"npt"` 或 `"nphug"` 一起用，或者 `"msst"` 用了任何控制项；
+- 在 GPU 上，一段模拟用了超过 31 个原子组，`Move`、`Langevin` 的原子组以及 `ElectronicStopping`、`TwoTemperature` 的 `mask` 都计算在内；
+- 在 LAMMPS 中，用了超过 24 个控制项；或者只沿某些方向固定原子，而盒子的第一个矢量不沿 x，或第二个不在 xy 平面内。
+
+其他控制项的错误列在它们各自的页面上。
+
+<!-- translated from 43bcf8f508c1 -->

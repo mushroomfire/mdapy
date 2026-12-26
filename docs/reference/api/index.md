@@ -1,8 +1,9 @@
 # Python API
 
-This reference is generated from the docstrings, which describe parameters, return values
-and units. What each function computes, the formulas, examples and references are on the
-page of each feature, listed in the opening of its part:
+These pages list the functions and classes of MDAPY with their parameters, return values and
+units. They are generated from the docstrings of the code. To learn what a function computes and
+how to use it, read the page of the feature, which contains the examples, the formulas and the
+papers. The first page of each part leads you to it:
 [Structures](../../structures/index.md), [Simulation](../../simulation/index.md),
 [DFT](../../dft/index.md), [Properties](../../properties/index.md),
 [Analysis](../../analysis/index.md) and [MLIP](../../mlip/index.md).
@@ -25,16 +26,17 @@ import mdapy as mp
 
 ## DFT
 
-- [`DFT`](calculators.md#density-functional-theory), the calculator, its parameters and
-  `last`, on the page of the potentials
-- [Electronic structure](properties/electronic.md): `electronic_structure` and its bands,
+- [`DFT`](calculators.md#density-functional-theory): the calculator, its parameters and its
+  results `last`, on the page of the potentials
+- [Electronic structure](properties/electronic.md): `electronic_structure`, with the bands, the
   densities of states and other results
-- [Magnetism](properties/magnetism.md): `exchange` and `spiral_energies`, exchange
-  interactions of a ferromagnet from spin spirals
+- [Magnetism](properties/magnetism.md): `exchange` and `spiral_energies` for the exchange
+  interactions of a ferromagnet from spin spirals, and `spiralization` for its
+  Dzyaloshinskii–Moriya interaction
 
 ## Properties
 
-`mdapy.properties`, a module for each family of properties, by any method:
+`mdapy.properties` has a module for each family of properties, whatever the method:
 
 - [Defects](properties/defects.md): `mdapy.properties.defects`
 - [Elastic constants](properties/elastic.md): `mdapy.properties.elastic`

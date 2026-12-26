@@ -1,8 +1,10 @@
 # 验证
 
-`Validation` 就晶体的性质将势函数与参考进行比较：物相、状态方程、弹性常数、空位、间隙原子、表面、层错和声子，以及在若干温度和压强下的分子动力学，每一项都有容差。测试构型上[力的误差](errors.md)很小，并不说明这些性质是对的。参考可以是任意计算器，通常是生成标签的 [DFT](../dft/dft.md)，也可以是已知数值；参考值只计算一次并保存下来。
+一个势函数在测试构型上的[力误差](errors.md)可以很小，给出的弹性常数或表面能却是错的。`Validation` 直接检查这类性质。它用你的势函数和一个参考分别计算同一种晶体的性质，并对每个数值说明两者之差是否在容差以内。检查的内容包括各相的能量高低、状态方程、弹性常数、空位、间隙原子、表面、层错、声子，以及你选定的温度和压强下的分子动力学。
 
-下面是铜的两个势函数，一个 [EAM](../simulation/potentials/eam.md) 和一个 [Morse](../simulation/potentials/pair-potentials.md) 对势，与一个 [MIRAP](../simulation/potentials/mirap.md) 模型比较；这里用该模型代替 DFT，使示例在几秒内运行完（[`mirap-m-unep16.txt.xz`](../examples/high-throughput/mirap-m-unep16.txt.xz)）：
+参考可以是任意计算器，也可以是你已经知道的数值。通常用生成标签的 [DFT](../dft/dft.md) 作参考。参考的数值只计算一次，MDAPY 会保存下来，所以再测试下一个势函数时，只需花这个势函数自己的计算时间。
+
+下面的例子测试铜的两个势函数，一个 [EAM](../simulation/potentials/eam.md) 势和一个 [Morse](../simulation/potentials/pair-potentials.md) 对势。为了让例子在几秒内算完，这里用一个 [MIRAP](../simulation/potentials/mirap.md) 模型（[`mirap-m-unep16.txt.xz`](../examples/high-throughput/mirap-m-unep16.txt.xz)）代替 DFT 作参考：
 
 <!-- files: ../examples/high-throughput -->
 ```python
@@ -37,6 +39,8 @@ EAM: 9 passed, 13 failed, 2 without a verdict
 no states were given, so these did not run: dynamics, frames
 ```
 
+下面几行画出所有带容差的数值的误差：
+
 ```python
 import numpy as np
 from mdapy.visualization import plot
@@ -60,43 +64,47 @@ with plot.style():
 
 ![铜的一个 EAM 势和一个 Morse 势在 22 项性质上的误差](images/validation.png)
 
-*每个数值的误差与其容差之比；落在灰色带内即通过。Morse 势的空位和表面能量约为参考值的三倍，因为对势看不到剩下的键会变强。*
+*每个数值的误差除以它的容差，落在灰色带内的数值通过。Morse 势给出的空位形成能和表面能约为参考值的三倍。金属中断开一根键后，剩下的键会变强，而对势描述不了这一点。*
 
-同一个脚本会从停止处继续：参考已经给出的结果从文件夹中读取。势函数也可以是一个给出计算器的函数，`{"new": lambda: MIRAP("model.pt")}`。
+如果脚本中途停止，再运行一次即可：已经算出的数值从文件夹中读取，其余的接着计算。势函数也可以写成一个返回计算器的函数，例如 `{"new": lambda: MIRAP("model.pt")}`。
 
-如果参考无法运行（例如在没有 GPU 的机器上的 DFT），把文件夹复制过去，使用其中保存的结果：
+测试势函数的机器上可能运行不了参考，例如没有 GPU 的机器运行不了 DFT。这时把文件夹复制到那台机器上，使用其中保存的数值：
 
 ```python
 stored = Validation(
     "copper", {"fcc": build_crystal("fcc", 3.6, elements="Cu")}, reference="stored"
 )
 again = stored.run({"EAM": EAM.zhou(["Cu"])})
-again.settings["reference"]  # 给出这些数值的计算器，以及每个数值的计算时间
+again.settings["reference"]  # 给出这些数值的计算器，以及每个数值是何时算出的
 ```
 
-此时参考不做任何计算：不在其中的数值没有结论。包含两个计算器的数值，或同一计算器两套设置的数值的文件夹会被拒绝。
+这样 MDAPY 就不再用参考做任何计算，没有保存过的数值也就没有结论。这时文件夹中只能有同一个计算器在同一套设置下的数值。否则 `run` 抛出 `InvalidParameter`，因为它无法知道该用哪些数值。
 
 ## 检查项 { #checks }
 
-默认为 `checks.METALS`，按以下顺序：
+`Validation` 默认按以下顺序运行 `checks.METALS` 中的检查项：
 
 | 检查项 | 数值 | 容差 |
 |---|---|---|
-| `phase_order` | fcc、bcc、hcp 中另外两种相（弛豫后）相对于该晶体的能量 | 无，只看顺序 |
-| `equation_of_state` | 由体积的 ±6 % 得到的 `volume`、`bulk_modulus` | 1 %；5 GPa 或 10 % |
+| `phase_order` | fcc、bcc、hcp 中另外两种相相对于该晶体的能量，各相都经过弛豫 | 只看高低顺序 |
+| `equation_of_state` | `volume` 和 `bulk_modulus`，由 ±6 % 以内的各个体积得到 | 1 %；5 GPa 或 10 % |
 | `compression` | 体积为 90、80、70 和 60 % 时的压强 | 1 GPa 或 5 % |
-| `elastic` | C11、C12、C44；hcp 还包括 C13 和 C33 | 5 GPa 或 10 % |
+| `elastic` | C11、C12 和 C44；hcp 还有 C13 和 C33 | 5 GPa 或 10 % |
 | `vacancy` | 形成能 | 0.1 eV |
-| `interstitial` | 形成能：fcc 的 <100> 哑铃构型和八面体间隙位；bcc 的 <110> 和 <111> 哑铃构型；hcp 中位于两层面之间和基面内的八面体间隙位 | 0.2 eV 或 5 % |
-| `surface` | (100)、(110)、(111)；hcp 为 (0001) 和 (10-10) | 10 % |
-| `stacking_fault` | (111) 或基面上的 `unstable` 和 `intrinsic`；bcc 为 {110} 上沿 <111> 的 `unstable` | 15 mJ/m² 或 15 % |
-| `phonons` | X 和 L、H 和 N，或 Γ、M 和 A 处的最低和最高频率；所有频率中的最低值 `lowest` | 0.2 THz 或 5 % |
-| `dynamics` | 每个状态下：`volume`，以及能量在 10 ps 内的漂移 `drift` | 0.5 %；1 meV/atom |
-| `frames` | 每个状态下：在势函数自身动力学中的 `forces` 和 `energy` 误差；`volume`；`melting_shift` | 15 %；无；0.5 %；50 K |
+| `interstitial` | 形成能。fcc：<100> 哑铃和八面体位。bcc：<110> 和 <111> 哑铃。hcp：基面之间和基面内的八面体位 | 0.2 eV 或 5 % |
+| `surface` | (100)、(110) 和 (111) 的表面能；hcp 为 (0001) 和 (10-10) | 10 % |
+| `stacking_fault` | (111) 或基面上的 `unstable` 和 `intrinsic`；bcc 为 {110} 面上沿 <111> 的 `unstable` | 15 mJ/m² 或 15 % |
+| `phonons` | X 和 L（fcc）、H 和 N（bcc）或 Γ、M 和 A（hcp）处的最低和最高频率；所有频率中的最低值 `lowest` | 0.2 THz 或 5 % |
+| `dynamics` | 每个状态下的 `volume`，以及能量在 10 ps 内的漂移 `drift` | 0.5 %；1 meV/atom |
+| `frames` | 每个状态下，在势函数自己的动力学中 `forces` 和 `energy` 的误差，以及 `volume`、`melting_shift` | 15 %；无；0.5 %；50 K |
 
-有两个限值时取较大者。它们是对一般用途而言“足够好”的判断；请按你的用途调整。`phase_order` 只看顺序：某个相在参考中高于该晶体、在势函数中却低于它（或反过来），并且参考值和误差都超过 1 meV/atom 时，判为不通过（`Check` 的 `sign`）。能量允许偏离多少取决于体系，因此除非你给出容差，例如以 meV/atom 为单位的 `tolerances={"phase_order": 5.0}`，否则没有容差。
+表中给出两个限值时，以较大的为准。这些容差是我们对一般用途的判断，如果你的用途要求不同，请自行修改。
 
-含多种元素或其他结构的晶体，计算全部 21 个弹性常数、沿三个盒子矢量方向的平板，以及声子频率的极值；不适用的检查项会说明这一点。要选择检查项并修改其设置：
+`phase_order` 没有容差，因为这些能量允许有多大误差取决于材料。只有顺序错了，这一项才不通过，也就是某个相在势函数中低于该晶体、在参考中却高于它，或者反过来。不超过 1 meV/atom 的差别在这里忽略不计（`Check` 的 `sign`）。如果还想限制能量的误差，请给出以 meV/atom 为单位的容差，例如 `tolerances={"phase_order": 5.0}`。
+
+对于含多种元素的晶体，或者 fcc、bcc、hcp 和金刚石以外的结构，检查项计算全部 21 个弹性常数、分别沿三个盒子矢量方向切出的三种平板（每种的表面由另外两个盒子矢量张成），以及声子的最低和最高频率。不适用于某个晶体的检查项会在表中说明。
+
+你可以选择检查项并修改它们的设置：
 
 ```python
 from mdapy.mlip import checks
@@ -113,13 +121,13 @@ some = Validation(
 )
 ```
 
-每个检查项的选项见 [API](../reference/api/mlip.md#checks-of-a-validation)。化合物的物相需要给出：`checks.phase_order({"B2": cell})`。
+每个检查项的选项见 [API](../reference/api/mlip.md#checks-of-a-validation)。对于化合物，其他相要由你给出：`checks.phase_order({"B2": cell})`。
 
-用 DFT 时缺陷的开销最大：对约 108 个原子（fcc）、54 到 128 个原子（bcc）和 64 到 96 个原子（hcp）的晶胞做弛豫，空位一次，间隙原子两次。缺陷能量单位为每个缺陷 eV，表面能为 J/m²，层错能为 mJ/m²。若要不计算间隙原子：`checks=[c for c in checks.METALS if c.name != "interstitial"]`。
+用 DFT 作参考时，大部分时间花在缺陷上。每个缺陷都要弛豫一个大晶胞，空位有一个，间隙原子有两个；fcc 约 108 个原子，bcc 为 54 到 128 个，hcp 为 64 到 96 个。如果不想计算间隙原子，写 `checks=[c for c in checks.METALS if c.name != "interstitial"]`。缺陷的能量是每个缺陷的能量，单位 eV，表面能的单位是 J/m²，层错能的单位是 mJ/m²。
 
 ### DFT 参考的 k 点 { #k-points-of-a-dft-reference }
 
-用未收敛的 DFT 来评判势函数，势函数会因为 DFT 的误差而不通过。金属的弹性常数要求最密的网格。以下是 fcc 铝的弹性常数（GPa），PBE、400 eV、Marzari-Vanderbilt 展宽：
+如果 DFT 没有收敛，好的势函数也会因为 DFT 的误差而不通过。在所有检查项中，金属的弹性常数需要最密的 k 点网格。下表是 fcc 铝的弹性常数，单位 GPa，用 PBE、400 eV 的截断能和 Marzari-Vanderbilt 展宽计算：
 
 | `sigma` (eV) | `kspacing` (1/Å) | 立方晶胞的网格 | C11 | C12 | C44 |
 |---|---|---|---|---|---|
@@ -130,15 +138,24 @@ some = Validation(
 | 0.5 | 0.1 | 16 × 16 × 16 | 124 | 57 | 35 |
 | 0.5 | 0.065 | 24 × 24 × 24 | 117 | 60 | 36 |
 
-`DFT` 的默认值（`kspacing=0.25`，0.1 eV 的高斯展宽）给出 C11 = 51，低于 C12 = 89，这样的晶体是无法保持稳定的。在第一次验证之前，应不断减小 `kspacing`，直到 C11、C12 和 C44 的变化小于各自的容差：某一个网格看上去正确可能只是偶然。缺陷的大晶胞不需要这样的网格；可以为 `elastic` 单独建一个使用另一个文件夹的 `Validation`。
+用 `DFT` 的默认值，即 `kspacing=0.25` 和 0.1 eV 的高斯展宽，得到的 C11 = 51 甚至低于 C12 = 89，具有这种弹性常数的真实晶体是不稳定的。所以在第一次验证之前，请逐步减小 `kspacing`，直到 C11、C12 和 C44 的变化都小于各自的容差。要比较几个网格，因为单独一个网格可能碰巧给出好的数值。
 
-如果晶体在参考计算下对小应变不稳定（如此处使用默认值时），其弹性常数不给出结论，并在 `note` 中说明。其他数值仍会比较，如果原因在于网格，它们同样值得怀疑。
+缺陷的大晶胞不需要这么密的网格。为了节省时间，可以在另一个 `Validation` 中用另一个文件夹单独运行 `elastic`。
+
+如果参考认为晶体在小应变下不稳定，就像这里用默认值时那样，弹性常数就没有结论，`note` 会说明原因。其他数值仍然比较。如果原因在于网格，那么这些数值也不可信。
 
 ## 半导体与合金 { #semiconductors-and-alloys }
 
-`checks.SEMICONDUCTORS` 用于硅、锗和其他金刚石结构的元素：`phase_order` 比较六方金刚石、β-锡和简单立方结构，`interstitial` 比较 <110> 分裂间隙、四面体间隙和六角间隙，`vacancy` 还会从近邻两两靠拢的构型出发，当能量更低时采用它。不包括表面和层错：这些晶体的表面会重构，可以用你自己的检查项来处理。所有缺陷都是电中性的，因为势函数不知道电荷。
+`checks.SEMICONDUCTORS` 用于硅、锗和其他金刚石结构的元素：
 
-随机合金没有完美晶体。`checks.ALLOYS` 接受一个代表它的晶胞，例如 [`sqs_alloy`](../structures/build/sqs.md) 生成的晶胞，`formation` 则接受各元素的晶体：
+- `phase_order` 把六方金刚石、β 锡和简单立方与该晶体比较。
+- `compression` 只到体积的 95、90 和 85 %。
+- `interstitial` 计算 <110> 分裂间隙、四面体间隙和六角间隙。
+- `vacancy` 还会从近邻两两靠拢的空位出发计算一次，如果能量更低，就采用这个结构。
+- 不包括表面和层错。这些晶体的表面会重构，你可以用[自己的检查项](#a-check-of-your-own)测试某种重构。
+- 所有缺陷都是电中性的，因为势函数不知道电荷。
+
+随机合金没有完美晶体，所以使用 `checks.ALLOYS` 时要给出一个能代表该合金的晶胞，例如用 [`sqs_alloy`](../structures/build/sqs.md) 生成的晶胞。检查项 `formation` 还需要各元素的晶体：
 
 ```python
 from mdapy.build import sqs_alloy
@@ -162,27 +179,27 @@ alloys.run({"EAM": EAM.zhou(["Cu", "Au"])})
 
 | 检查项 | 数值 | 容差 |
 |---|---|---|
-| `elastic(average=True)` | 对三个轴取平均的 C11、C12、C44；盒子沿立方体的轴 | 5 GPa 或 10 % |
-| `vacancy(sites=10)` | 按各元素所占比例对元素取的平均值 `mean`，以及不同位点间的离散度 `scatter` | 0.1 eV |
-| `swap` | 两个异类近邻交换位置时的能量，取 20 对 | 0.05 eV |
-| `formation` | 化合物或合金的能量减去其组成元素的能量 | 无，只看符号 |
+| `elastic(average=True)` | C11、C12 和 C44，对三个立方轴取平均，这三个轴必须沿盒子矢量方向 | 5 GPa 或 10 % |
+| `vacancy(sites=10)` | `mean`，按各元素的比例加权的平均值；`scatter`，不同位置之间的离散程度 | 0.1 eV |
+| `swap` | 两个不同元素的近邻互换位置时能量的变化，取 20 对 | 0.05 eV |
+| `formation` | 化合物或合金相对于其组成元素的能量 | 只看正负 |
 
-这些数值都不依赖于计算器给出的各元素单个原子的能量。
+不同的计算器可以给同一元素的单个原子规定不同的能量。这些数值与这种选择无关。
 
 ## 更多检查项 { #more-checks }
 
-以下检查项不在任何列表中：
+以下检查项不在任何一个列表中，需要时请自行加入：
 
 | 检查项 | 数值 | 容差 |
 |---|---|---|
-| `vacancy_migration` | fcc、bcc 和 hcp 中一个近邻跳入空位的势垒 | 0.1 eV |
-| `quasi_harmonic` | 各温度下的体积和热膨胀，由[声子](../properties/quasi-harmonic.md)计算 | 0.5 %；15 % |
+| `vacancy_migration` | 近邻原子跳入空位的势垒，适用于 fcc、bcc 和 hcp | 0.1 eV |
+| `quasi_harmonic` | 给定温度下的体积和热膨胀，由[声子](../properties/quasi-harmonic.md)计算 | 0.5 %；15 % |
 | `grain_boundary` | [晶界](../properties/grain-boundary-energy.md)能 | 10 % |
-| `approach` | 把一个原子推向其近邻、直到二者距离的 40 % 所需的能量；`fall` 为途中出现的势能坑 | 0.2 eV 或 10 %；0.01 eV |
-| `hugoniot` | [冲击](../simulation/hugoniostat.md)波后的体积和温度 | 1 %；5 % |
-| `melting_point` | 用固液共存法得到的[熔点](../properties/melting-point.md)，在 GPU 上需一小时 | 50 K |
+| `approach` | 把一个原子推向最近邻，直到间距缩短到原来的 40 %，所需的能量；`fall`，能量在途中下降了多少，应当为零 | 0.2 eV 或 10 %；0.01 eV |
+| `hugoniot` | [冲击](../simulation/hugoniostat.md)后的体积和温度 | 1 %；5 % |
+| `melting_point` | 由晶体与液体共存得到的[熔点](../properties/melting-point.md)，在 GPU 上约需一小时 | 50 K |
 
-最后两项要运行长时间的动力学：它们与 `values` 比较，或在 `reference="compute"` 时与另一个势函数比较，但不与 DFT 比较。
+最后两项所需的分子动力学对 DFT 来说太长。请把它们与 `values` 中的已知数值比较，或者用另一个势函数作参考，并给检查项设置 `reference="compute"`。
 
 ```python
 from mdapy.build import GrainBoundary
@@ -203,7 +220,7 @@ more.run({"EAM": EAM.zhou(["Cu"])})
 
 ## 温度与压强 { #temperature-and-pressure }
 
-`dynamics` 和 `frames` 在 `states` 给出的各状态下运行，每个状态是温度（K）和压强（GPa），第三项指明时则为液体；不给出状态时它们不运行。
+检查项 `dynamics` 和 `frames` 在你用 `states` 给出的温度和压强下运行，单位是 K 和 GPa。第三项写 `"liquid"` 时，计算的是液体而不是晶体。不给出 `states`，这两项就不运行。
 
 <!-- skip-test -->
 ```python
@@ -229,17 +246,21 @@ EAM: 3 passed, 3 failed, 10 without a verdict
   ...
 ```
 
-- **`dynamics`** 不需要参考：它检查势函数能否运行、晶体是否保持原样、平均体积，以及不加恒温器时能量的漂移。当参考很快（例如另一个势函数）时，`checks.dynamics(reference="compute")` 用它运行长度和种子都相同的同样动力学，并比较体积；实验得到的体积放在 `values` 中。
-- **`frames`** 用于无法运行这么长时间的 DFT：它对势函数自身动力学中的十个构型进行计算，每个约 100 个原子。`forces` 是力的均方根误差，以参考力大小的百分比表示；`energy` 是能量误差的标准差。由能量和压强的误差，可以在一阶近似下推出参考在该温度下的体积。DFT 计算次数等于 `count` 乘以状态数再乘以势函数数。
-- **`melting_shift`** 在晶体和其液体处于相同温度和压强时给出：即势函数的熔点减去参考的熔点，由标签使两者自由能相对移动了多少推算。请取接近势函数熔点的温度，熔点可由 [`melting_point`](../properties/melting-point.md) 得到。对铜的一个 EAM，以叠加了弱对势的同一 EAM 代替 DFT 作为参考，108 个原子时给出 −57 ± 6 K，256 个原子（4×4×4，`length=13`）时给出 −64 ± 5 K，每个相取 20 个构型；两者由共存法得到的熔点 1183 ± 2 K 和 1244 ± 1 K 相差 −61 K。
+- **`dynamics`** 不需要参考。它告诉你势函数能不能运行、晶体是否保持原来的结构、平均体积是多少，以及不加恒温器时能量漂移多少。要把体积与实验比较，请把实验值写在 `values` 中。如果参考很快，例如它是另一个势函数，`checks.dynamics(reference="compute")` 会用参考运行同样的动力学，并比较体积。
+- **`frames`** 用于 DFT 参考，因为 DFT 运行不了这么长的动力学。由势函数运行动力学，再用 DFT 计算其中的十个构型，每个约 100 个原子。`forces` 是力的均方根误差，以相对于 DFT 力大小的百分比表示。`energy` 是能量误差的标准差。MDAPY 还根据能量和压强的误差作一阶估计，得到 DFT 在该温度下会有的 `volume`。DFT 计算的次数等于 `count` 乘以状态数，再乘以势函数的个数。
+- **`melting_shift`** 是势函数的熔点减去参考的熔点。如果 `states` 中有温度和压强都相同的晶体和液体，`frames` 就会给出它。换成参考的标签后，两相的自由能会相对移动，MDAPY 由移动的大小估计熔点之差。请选择接近势函数熔点的温度，这个熔点可以用 [`melting_point`](../properties/melting-point.md) 计算。
 
-只有当自由能的二阶项小于每原子 1 meV 时才给出体积和熔点偏移；超出该范围的势函数离参考太远，无法做这种估计，力的误差也会表明这一点。± 后的误差是标准误差：由一次运行的分块得到，对 `frames` 则是每次去掉一个构型得到。用其他种子的运行，离散程度可达其 1.5 倍。
+为了不用 DFT 就检验 `melting_shift`，我们把铜的一个 EAM 势与加上弱对势的同一个 EAM 势作了比较。用共存法得到的熔点分别为 1183 ± 2 K 和 1244 ± 1 K，相差 −61 K。每个相取 20 个构型时，`melting_shift` 在 108 个原子下给出 −57 ± 6 K，在 256 个原子（4×4×4 晶胞，`length=13`）下给出 −64 ± 5 K。
 
-晶体在 5 ps 内从 300 K 升温，再保持 5 ps；液体在两倍温度下保持 5 ps，在 5 ps 内降温，再保持 5 ps。当晶体熔化或发生变化、或液体凝固时，`became` 会指出。
+如果势函数离参考太远，一阶估计就不再成立。因此，只有当自由能的二阶项小于每原子 1 meV 时，MDAPY 才给出参考的体积和熔点偏移。不满足时，从力的误差已经能看出势函数偏离了多少。
 
-## 自定义检查项 { #a-check-of-your-own }
+± 后面的数字是标准误差。`frames` 的标准误差由每次去掉一个构型得到，其余的由运行的分块得到。换一个随机种子重复运行时，结果的离散程度最多可以达到标准误差的 1.5 倍。
 
-检查项是一个以计算器和经它弛豫的晶体为参数的函数，带有名称、单位和容差。它给出一个数值，或按名称排列的数值 dict。内置检查项也是这样构成的。
+在测量之前，晶体用 5 ps 从 300 K 升温，再保持 5 ps。液体先在两倍的温度下保持 5 ps，用 5 ps 降温，再保持 5 ps。如果晶体熔化或发生了变化，或者液体凝固了，`became` 列会说明。
+
+## 自己的检查项 { #a-check-of-your-own }
+
+其他任何性质都可以测试。写一个函数，它接收计算器和晶体，返回一个数值，或一个以名称为键的数值 dict；晶体已经由 `Validation` 用同一个计算器弛豫过。再把这个函数连同名称、单位和容差放进一个 `Check`。内置的检查项也是这样写成的。
 
 ```python
 from mdapy.build import add_vacancies
@@ -249,7 +270,7 @@ from mdapy.simulation import minimize
 from mdapy.transform import replicate
 
 
-def divacancy(calculator, crystal):  # 两个相邻空位的结合能
+def divacancy(calculator, crystal):  # 并排的两个空位的结合能
     bulk = replicate(crystal, (3, 3, 3))
     energy = calculator.compute(bulk, ("energy",)).energy / len(bulk)
 
@@ -269,16 +290,18 @@ own = Validation(
 own.run({"EAM": EAM.zhou(["Cu"])})
 ```
 
-- `Check` 中的 `reference=0.0` 给出该数值应当是多少；`None` 则把该检查项交给 `values`。
-- 带噪声的数值是 `Quantity(value, error)`，`error` 为其标准误差。
-- 当函数给出的数值与以前不同时，请提高 `version`，使保存的参考值重新计算。版本相同而函数改变时会给出警告。
-- 设置 `states=True` 时，函数在每个状态下调用，状态以 `temperature`、`pressure` 和 `phase` 记录在 `crystal.info` 中。这种检查项的 `values` 按状态给出：`{"fcc": {"dynamics": {(300, 0): {"volume": 11.9}}}}`。
-- 设置 `reference="frames"` 时，它给出一个 System 列表而不是数值，由参考计算这些体系：势函数动力学中的平板、晶界或裂纹。该检查项的结果为 `forces` 和 `energy`。
-- `options` 中值为 None 的选项 `max_force` 或 `max_steps` 会取 `Validation` 的相应值。
+`Check` 还有以下功能：
+
+- **精确值。** 设置 `reference=0.0` 时，数值与这个值比较。设置 `reference=None` 时，只与 `values` 比较。
+- **噪声。** 如果数值带有标准误差，请返回 `Quantity(value, error)`，其中包含这个标准误差。
+- **修改过的函数。** 如果函数给出的数值与以前不同，请增大 `version`，使已保存的数值重新计算。如果改了函数而没有改版本，你会得到警告。
+- **温度和压强。** 设置 `states=True` 时，函数对每个状态各调用一次，可以从 `crystal.info` 中得到 `temperature`、`pressure` 和 `phase`。这时 `values` 中的数值要按状态给出：`{"fcc": {"dynamics": {(300, 0): {"volume": 11.9}}}}`。
+- **返回构型而不是数值。** 设置 `reference="frames"` 时，函数返回一个 System 列表，再由参考计算这些构型。它们可以来自势函数对平板、晶界或裂纹的动力学。检查项给出误差 `forces` 和 `energy`。
+- **弛豫。** 如果 `options` 中的 `max_force` 或 `max_steps` 为 None，函数得到的是 `Validation` 的值。
 
 ## 已知数值与测试构型 { #known-numbers-and-test-frames }
 
-`values` 中是代替参考的数值，这些数值不再由参考计算；`test` 是从未用于训练的带标签构型，给出它后会增加其均方根误差（全部构型的，以及按 `config_type` 划分的），其中维里的误差与训练日志一样按六个独立分量计算。若势函数对其中某个构型给不出有限的数，误差为无穷大，判为不通过：
+如果某个数值是已知的，例如来自实验，请写在 `values` 中。它取代参考的数值，参考也就不再计算这一项。你还可以把势函数从未训练过的带标签的构型作为 `test` 传入。表中就会给出它们的均方根误差，包括所有构型合在一起的误差和每种 `config_type` 的误差。维里的误差对六个独立分量统计，与训练日志相同。如果势函数对某个构型给出的数不是有限的，误差就是无穷大，这一项检查不通过：
 
 <!-- skip-test -->
 ```python
@@ -296,11 +319,11 @@ validation = Validation(
 )
 ```
 
-测试构型中有两个会用参考重新计算。如果它们的力与标签相差超过 10 meV/Å，或两者间的能量差与标签相差超过每原子 1 meV，`run` 抛出 `InvalidParameter`：否则两种方法之间的差异会算到势函数头上。如果标签的计算器本来就是另一个（例如 k 点网格更稀的计算器），请把它作为 `label` 给出。
+为了确认标签与参考是一致的，MDAPY 会重新计算其中两个测试构型。如果力与标签之差（均方根）超过 10 meV/Å，或者两个构型之间的能量差与标签相差超过每原子 1 meV，`run` 就抛出 `InvalidParameter`。如果不作这项检查，两种方法之间的差别就会被算到势函数头上。如果标签是有意用另一个计算器生成的，例如 k 点网格更稀的计算器，请把那个计算器作为 `label` 给出。
 
 ## 在集群上运行 { #on-a-cluster }
 
-给出 `slurm` 时，数值以作业的方式计算。脚本在登录节点上运行，提交作业并等待；每个作业运行同一个脚本，计算其中属于自己的部分：
+给出 `slurm` 时，这些数值以作业的方式计算。你在登录节点上启动脚本，由它提交作业并等待作业完成。每个作业运行同一个脚本，计算自己分到的部分：
 
 <!-- skip-test -->
 ```python
@@ -315,62 +338,67 @@ validation = Validation(
 validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 ```
 
-- `explore` 是势函数（它们先计算）的作业脚本，`label` 是参考的作业脚本；`tasks` 是分担各自工作的作业数。脚本中包含一行 `{command}`，与[主动学习](active-learning.md#on-a-cluster)的脚本相同；这里不需要训练的作业脚本。工作单位是一个晶体在一个状态下的一个检查项，或一个带标签构型。
-- 势函数和参考要以函数形式给出：登录节点上的脚本没有 GPU，也不创建其中任何一个。
-- 脚本停止后重新启动，会接着处理已经存在的作业。某个数值的作业三次中途失败时，该数值记为不通过，并附说明。如果脚本停止期间修改了模型文件或检查项，请删除 `folder` 中的 `jobs` 文件夹。
-- 运行结束后，同一个脚本会再次提交作业，因为只有作业才能判断计算器是否仍是原来的；作业会读取已保存的结果。
+- **作业脚本。** `explore` 是势函数的作业脚本，势函数最先计算；`label` 是参考的作业脚本。两者都要有一行 `{command}`，与[主动学习](active-learning.md#on-a-cluster)相同。不需要训练用的脚本。
+- **作业数。** `tasks` 是分担这些工作的作业数。工作按检查项划分，每份是一个晶体在一个状态下的一个检查项，或者一个带标签的构型。
+- **用函数代替计算器。** 请像这里一样，用函数的形式给出势函数和参考。登录节点上的脚本没有 GPU，也不会调用这些函数。
+- **停止。** 如果停止脚本后再启动，它会找到自己的作业并继续。如果这期间改过模型文件或检查项，请先删除 `folder` 中的 `jobs` 文件夹。
+- **失败。** 如果某个数值的作业中途失败了三次，势函数的数值按不通过处理，参考的数值按缺失处理，并附有说明。
+- **再次运行已完成的脚本。** 它会再提交一次作业，因为只有作业才能判断计算器是否还与原来相同。这些作业读取已保存的数值。
 
 ## 参数 { #parameters }
 
 | 参数 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `folder` | str | | 存放日志、表格和全部数值的文件夹。 |
-| `crystals` | System 的 dict | | 按名称排列的晶体，接近各自的晶格常数。 |
-| `reference` | Calculator、callable 或 str | None | 参考：计算器、无参数且返回计算器的函数，或 `"stored"`。 |
-| `label` | Calculator 或 callable | None | 当 `test` 的标签不是由 `reference` 生成时，生成它们的计算器；`frames` 的构型也由它计算。 |
+| `folder` | str | | 存放日志、表格和所有数值的文件夹。 |
+| `crystals` | System 的 dict | | 以名称为键的晶体，晶格常数要接近正确值。 |
+| `reference` | Calculator、callable 或 str | None | 参考：一个计算器、一个返回计算器的无参数函数，或 `"stored"`。 |
+| `label` | Calculator 或 callable | None | 生成 `test` 标签的计算器，与 `reference` 不同时才需要给出。检查项 `frames` 的构型也由它计算。 |
 | `values` | dict | None | 已知数值，`{crystal: {check: {quantity: number}}}`。 |
-| `test` | 路径或 System 列表 | None | 从未用于训练的带标签构型。 |
-| `states` | 元组序列 | () | 温度（K）和压强（GPa），`(300, 0)` 或 `(1000, 0, "liquid")`。 |
-| `checks` | Check 序列 | `METALS` | 检查项，例如 `SEMICONDUCTORS` 或 `ALLOYS`；同名的两项以后者为准。 |
-| `tolerances` | dict | None | `{check: number}` 或 `{check: {quantity: number}}`。 |
-| `atom_energies` | dict | None | 从标签中扣除的各元素能量，单位 eV；须包含 `test` 中的每种元素。 |
-| `references` | str | None | 参考数值的文件夹，用于共享。 |
-| `max_force` | float64 | 0.01 | 所有弛豫的收敛标准，单位 eV/Å。 |
-| `max_stress` | float64 | 0.05 | 晶体的收敛标准，单位 GPa。 |
+| `test` | 路径或 System 列表 | None | 从未用于训练的带标签的构型。 |
+| `states` | 元组的序列 | () | 以 K 为单位的温度和以 GPa 为单位的压强，例如 `(300, 0)` 或 `(1000, 0, "liquid")`。 |
+| `checks` | Check 的序列 | `METALS` | 检查项，例如 `SEMICONDUCTORS` 或 `ALLOYS`。如果有两项同名，使用后一项。 |
+| `tolerances` | dict | None | 你自己的容差，`{check: number}` 或 `{check: {quantity: number}}`。 |
+| `atom_energies` | dict | None | 训练前从标签中减去的每种元素的能量，单位 eV。必须包含 `test` 中的所有元素。 |
+| `references` | str | None | 另一个存放参考数值的文件夹，使几次验证可以共用。 |
+| `max_force` | float64 | 0.01 | 力降到这个值时弛豫停止，单位 eV/Å。 |
+| `max_stress` | float64 | 0.05 | 应力降到这个值时晶体的弛豫停止，单位 GPa。 |
 | `max_steps` | int32 | 500 | 每次弛豫的最大步数。 |
-| `slurm` | Slurm | None | 作业脚本，以集群作业方式计算。 |
+| `slurm` | Slurm | None | 作业脚本，用来在集群上以作业的方式计算这些数值。 |
 
-势函数和参考用相同的限值做弛豫。0.01 eV/Å 的力是 DFT 自洽场所能支持的精度；把它缩小到百分之一，一个铝 EAM 的各项数值变化不到其容差的十分之一。
+势函数和参考用相同的限值弛豫。默认的 0.01 eV/Å 是用 DFT 做弛豫时常用的限值。对一个铝的 EAM 势，把限值缩小到百分之一，各数值的变化不到其容差的十分之一。
 
 ## 结果 { #results }
 
-`run` 给出一个 `ValidationResult`；`table` 中每个势函数、晶体和数值各占一行：
+`run` 返回一个 `ValidationResult`。它的 `table` 中，每个势函数、每个晶体的每个数值各占一行：
 
 | 列 | 类型 | 含义 |
 |---|---|---|
 | `potential`、`check`、`crystal`、`quantity`、`unit` | String | 计算的是什么。 |
-| `state` | String | 温度、压强和相，静态时为 null。 |
-| `level` | Int32 | 0 为测试构型，1 为静态晶体，2 为动力学。 |
+| `state` | String | 温度、压强和相；静止的晶体为 null。 |
+| `level` | Int32 | 0 表示测试构型，1 表示静止的晶体，2 表示动力学。 |
 | `value`、`value_error` | Float64 | 势函数的数值及其标准误差。 |
-| `reference`、`reference_error` | Float64 | 参考的相应值。 |
-| `source` | String | 计算器，或已知数值的来源。 |
-| `error`、`tolerance` | Float64 | 数值减参考值；能通过的最大偏差。 |
-| `passed` | Boolean | 结论，没有结论时为 null。 |
-| `became` | String | 结构变成了什么。 |
-| `note` | String | 检查项不通过或没有结论的原因。 |
-| `seconds` | Float64 | 势函数完成该检查项所用的时间。 |
+| `reference`、`reference_error` | Float64 | 参考的数值及其标准误差。 |
+| `source` | String | 参考数值的来源：计算器，或你给出的来源。 |
+| `error`、`tolerance` | Float64 | 数值减去参考值，以及允许通过的最大误差。 |
+| `passed` | Boolean | 结论；没有结论时为 null。 |
+| `became` | String | 如果结构发生了变化，说明它变成了什么。 |
+| `note` | String | 检查项为什么不通过或没有结论。 |
+| `seconds` | Float64 | 势函数计算这个检查项所用的时间。 |
 
-- 有噪声时，如果误差加两倍标准误差仍在容差之内，数值通过；如果误差减两倍标准误差仍超出容差，则不通过；介于两者之间时没有结论。
-- 结构若变成了另一种结构，就不做比较。`became` 会指明其变化：对称性改变的晶体、在空位或表面处离开原位的原子、改换了位置的间隙原子、有虚频或对小应变不稳定的晶体。如果参考的结构保持不变，该检查项不通过；如果参考的结构也变了，则没有结论。
-- 势函数无法计算某个检查项时，该项记为不通过；参考无法计算时则没有结论。其他检查项照常进行。
-- `result.report(path)` 写出一个 HTML 文件：每个检查项有多少数值通过、误差与容差之比、哪些不通过、哪些没有结论，以及生成全部结果所用的 `result.settings`。
-- 不给总分：权重会决定排名，而权重取决于用途。
+结论是这样得出的：
 
-文件夹中保存 `table.csv`、`log.txt`、`references` 和 `potentials`，其中每个检查项、晶体和状态对应一个文件。只有当晶体、选项、检查项版本和计算器设置都相同时，文件才会被使用；对于 DFT 以外的计算器，还会额外计算一个经扰动的晶体，用于区分设置相同的不同势函数。写了一半就中断的文件会重新生成，多个进程可以共享一个参考文件夹。
+- **噪声。** 如果数值带有标准误差，误差加上两倍标准误差仍在容差以内才算通过。误差减去两倍标准误差仍超出容差，则不通过。介于两者之间时没有结论。
+- **结构发生变化**时不作比较。`became` 说明发生了什么：晶体变成了另一种对称性，或在小应变下不稳定；空位或表面处的原子离开了原来的位置；间隙原子移到了另一个位置；或者有声子频率是虚的。如果用参考计算时结构保持不变，检查项不通过。如果用参考计算时结构也会变化，那么无论势函数的结果如何，都没有结论。
+- **计算失败。** 如果势函数无法完成某个检查项，该项不通过。如果是参考无法完成，则没有结论。其他检查项照常运行。
+- **没有总分。** 要把各检查项加起来，就得给它们分配权重，而合适的权重取决于你用势函数做什么。
+
+要把结果交给别人，可以用 `result.report(path)` 写出一个 HTML 文件。它列出每个检查项有多少数值通过、误差与容差之比、哪些没有通过、哪些没有结论。文件中还有 `result.settings`，即得到这些结果的全部设置。
+
+文件夹中有 `table.csv`、`log.txt` 以及文件夹 `references` 和 `potentials`，后两者中每个检查项、晶体和状态各有一个文件。只有当晶体、检查项的选项和版本、弛豫的限值以及计算器的设置都相同时，MDAPY 才使用已保存的数值。两个势函数可能设置相同而内容不同，所以对 DFT 以外的每个计算器，还会比较一个畸变晶体的能量和力。不完整的文件会重新计算。多个进程可以同时使用同一个参考文件夹。
 
 ## 磁性晶体 { #magnetic-crystals }
 
-铁、钴和镍需要磁矩：没有磁矩时，DFT 会把铁各相的顺序排错。`magmoms` 列保存以 Bohr 磁子为单位的初始磁矩，形状为 (N,) 或 (N, 3)，它随原子进入每个超胞、平板和相，供 `DFT` 使用（替换其自身的 `magmoms`），也供磁性 `MIRAP` 使用：
+对铁、钴和镍，请给出磁矩。没有磁矩时，DFT 会把铁的各相的顺序排错。把以 Bohr 磁子为单位的初始磁矩存入 `magmoms` 列，形状为 (N,) 或 (N, 3)：
 
 <!-- skip-test -->
 ```python
@@ -378,23 +406,31 @@ iron = build_crystal("bcc", 2.83, elements="Fe")
 iron = iron.with_columns(magmoms=[2.3] * len(iron))
 ```
 
-- 其他相以铁磁态起始，磁矩相同。其他磁序的相请通过 `checks.phase_order` 给出；表中不保存参考收敛到的磁矩。
-- 当原子的磁矩不同时（例如反铁磁体），晶体按给出的样子使用：沿其盒子矢量切出平板，在每个原子处制造空位，并且不计算物相、间隙原子和层错。层数为奇数的晶胞此时可能带净磁矩。
-- `VASP` 计算器不读取该列。
+在每个超胞、平板和相中，磁矩都跟随各自的原子。磁性的 `MIRAP` 会使用它们。`DFT` 也会使用，并用它们取代自己的 `magmoms`。`VASP` 计算器不读取这一列。
+
+- `phase_order` 的其他相从铁磁态出发，磁矩大小相同。要比较具有其他磁序的相，请把它们传给 `checks.phase_order`。表中不显示参考最终收敛到什么磁矩。
+- 如果各原子的磁矩不同，例如反铁磁体，MDAPY 就完全按你给出的样子使用这个晶体。平板分别沿它的三个盒子矢量方向切出，空位则对每个原子各计算一次。各相、间隙原子和层错都略去。如果晶胞的层数为奇数，切出的平板可能带有净磁矩。
 
 ## 局限 { #limits }
 
-- **在强压缩下，赝势 DFT 的好坏取决于其芯区。** 在体积的 60 % 时，近邻的芯区可能重叠，半芯电子起作用：请采用芯区硬而小的赝势，或减少压缩点，`checks.compression((0.9, 0.8))`。晶胞形状保持不变，hcp 的 c/a 也一样。
-- 因对称性而静止的晶体即使不稳定也会停留在原处；`phonons` 可以指出这一点。
-- `interstitial` 只用于单质，不带 `sites` 的 `vacancy` 也是如此。
-- 不给出 `states` 时，所有数值都是静态晶体在 0 K 下的值。
-- `dynamics` 和 `frames` 保持盒子的形状：立方晶体和液体只改变体积，其他情况改变三条边长。原子核是经典的，因此低于约 Debye 温度时，体积不是实验值；势函数和参考的偏差相同。
-- 在 20 ps 内，100 个原子的晶体可以远高于其熔点而保持不熔：它保持原样并不说明它是稳定的。`melting_shift` 能说明。
+- **强压缩需要合适的赝势。** 在体积的 60 % 处，相邻原子的芯区可能重叠，半芯电子也会起作用。请使用芯区小而硬的赝势，或用 `checks.compression((0.9, 0.8))` 减小压缩的程度。压缩时晶胞的形状保持不变，hcp 的 c/a 也不变。
+- **不稳定的晶体可能看起来是稳定的。** 静止晶体上的力可以因为对称性而为零，尽管晶体并不稳定。`phonons` 能发现这种情况。
+- **间隙原子只适用于单质**，不带 `sites` 的 `vacancy` 也是如此。
+- **不给出 `states` 时，一切都在 0 K 下**，即针对静止的晶体。
+- **盒子的角度保持不变**，在 `dynamics` 和 `frames` 中都是如此。立方晶体和液体只改变体积，其他晶体改变三条边长。
+- **原子核是经典的。** 因此在大约低于 Debye 温度时，体积与测量值不同，势函数和参考都是这样。
+- **过热。** 100 个原子的晶体在远高于熔点的温度下也可能保持 20 ps 不熔化。它在 `dynamics` 中没有熔化，并不能证明它在那个温度下稳定。要回答这个问题，请用 `melting_shift`。
 
 ## 错误 { #errors }
 
-| 错误 | 抛出时机 |
-|---|---|
-| `InvalidParameter` | 参数有误；检查项给出了数值以外的东西；测试构型的标签不是该计算器给出的；或 `label` 和 `reference` 是 DFT 计算器且除 k 点网格外还有其他差别。 |
+在以下情况抛出 `InvalidParameter`：
 
-<!-- translated from 3c583038c6b6 -->
+- 某个参数无效；
+- 某个检查项返回的不是数值；
+- 计算器得不到与测试构型的标签一致的结果；
+- `label` 和 `reference` 都是 DFT 计算器，而且除 k 点网格外还有别的不同；
+- 使用已保存的参考时，文件夹是空的，或者含有两个计算器的数值。
+
+使用 `slurm` 时，如果某个作业因错误而结束，或者连续三个作业什么也没有做，`run` 抛出 `CalculationFailed`。消息中包含错误内容或输出的末尾。
+
+<!-- translated from e21c6b6a364f -->

@@ -1,9 +1,14 @@
 # Atomic strain
 
-`AtomicStrain` measures the local deformation of each atom between a
-reference configuration and the current one: the von Mises shear and
-volumetric strains and, when asked for, the strain tensor and the
-non-affine displacement $D^2_\text{min}$.
+The atomic strain measures how much the surroundings of each atom are deformed between a
+reference configuration and the current one. It shows where a material yields: slip
+planes, shear bands and the regions around defects stand out by their shear strain. In
+MDAPY it is the class `AtomicStrain`.
+
+It computes the von Mises shear strain and the volumetric strain of each atom. If you ask
+for them, it also computes the strain tensor and the non-affine displacement
+$D^2_\text{min}$, which measures the part of the motion that no uniform deformation
+explains:
 
 ```python
 import numpy as np
@@ -34,7 +39,8 @@ neighbors = mp.NeighborList.build(reference, 3.0)
 strain = AtomicStrain(reference, cutoff=3.0, neighbors=neighbors)
 ```
 
-A rod of copper twisted about its axis shears more the farther from the axis:
+In a copper rod twisted about its axis, the shear strain grows with the distance from the
+axis:
 
 ```python
 from mdapy.build import build_crystal
@@ -60,9 +66,9 @@ render(twisted, "images/atomic-strain.png", atoms=p[:, 1] < 0, color=shear, colo
 
 ![Shear strain in a twisted rod](images/atomic-strain.png)
 
-*The rod cut along its axis: the von Mises shear strain grows from zero on the
-axis (dark) to about 0.03 at the surface (yellow), half the twist of
-0.004 rad/Å times the distance from the axis.*
+*The rod cut open along its axis, colored by the von Mises shear strain. The strain grows
+from zero on the axis (dark) to nearly 0.03 at the surface (yellow). It is half the twist
+of 0.004 rad/Å times the distance from the axis.*
 
 ## Parameters
 
@@ -73,39 +79,45 @@ axis (dark) to about 0.03 at the surface (yellow), half the twist of
 | `affine` | bool | `False` | | measure the current vectors in the reference box, which removes the homogeneous deformation of the box |
 | `strain_tensor` | bool | `False` | | also give the strain tensor of each atom |
 | `d2min` | bool | `False` | | also compute the non-affine squared displacement of each atom |
-| `neighbors` | `NeighborList` | `None` | | neighbors of the reference within at least `cutoff`, used for every configuration; without, `compute` finds them as it goes each time |
+| `neighbors` | `NeighborList` | `None` | | a neighbor list of the reference with at least `cutoff`, used for every configuration; without it, every `compute` searches the neighbors again |
 
-`compute(system, *, progress=None, cancel=None)` takes the current
-configuration: the atoms of the reference, each moved by less than half
-the box. Positions may be wrapped back into the box.
+`compute(system, *, progress=None, cancel=None)` takes the current configuration, with the
+same atoms as the reference. Its positions may be wrapped back into the box, but each atom
+must have moved by less than half the box since the reference.
 
 ## Results
 
-A `StrainResult`:
+`compute` returns a `StrainResult`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
 | `shear` | (N,) float64 | | the von Mises shear strain $\eta_\text{s}$, NaN where the reference neighbors do not span three dimensions; its column `shear_strain` |
-| `volumetric` | (N,) float64 | | the volumetric strain $\operatorname{tr}\eta / 3$; its column `volumetric_strain` |
+| `volumetric` | (N,) float64 | | the volumetric strain $\operatorname{tr}\eta / 3$, NaN for the same atoms; its column `volumetric_strain` |
 | `strain_tensor` | (N, 3, 3) float64 | | the Green–Lagrange strain $\eta$, with `strain_tensor`, else `None` |
 | `d2min` | (N,) float64 | Å² | the non-affine squared displacement $D^2_\text{min}$, with `d2min`, else `None`; its column `d2min` |
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a cutoff that is not positive;
-`compute` raises it for a system with another number of atoms or other
-periodic directions than the reference, or repeated ids;
-[`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty) for an
-atom whose id the reference does not have.
+The constructor raises `InvalidParameter` when `cutoff` is not positive, or when the
+neighbor list does not belong to the reference or is shorter than `cutoff`. `compute`
+raises
+
+- `InvalidParameter` when the system and the reference differ in the number of atoms or in
+  the periodic directions;
+- `InvalidParameter` when the atoms have to be matched by their ids and an id is repeated;
+- [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty) when the
+  id of an atom is not in the reference.
 
 ## Definition
 
-The neighbors of atom $i$ are the atoms closer than the cutoff in the
-reference, periodic images included, at the vectors $\mathbf d^0_j$. Their
-current vectors $\mathbf d_j$ follow from each atom's displacement, taken by
-the nearest periodic image in fractional coordinates, in the current box or,
-with `affine`, in the reference box. The deformation gradient minimizes
-$\sum_j |\mathbf d_j - F \mathbf d^0_j|^2$:
+The neighbors of atom $i$ are the atoms, including periodic images, that are closer to it
+than the cutoff in the reference. There they are at the vectors $\mathbf d^0_j$ from atom
+$i$. Their current vectors $\mathbf d_j$ follow from the displacements of the atoms. Each
+displacement is taken to the nearest periodic image in fractional coordinates, and is
+measured in the current box or, with `affine`, in the reference box.
+
+The deformation gradient $F$ is the matrix that maps the old vectors best onto the new
+ones. It minimizes $\sum_j |\mathbf d_j - F \mathbf d^0_j|^2$:
 
 $$
 F = \Big(\sum_j \mathbf d_j \mathbf d^{0\,T}_j\Big)\Big(\sum_j \mathbf d^0_j \mathbf d^{0\,T}_j\Big)^{-1},
@@ -113,9 +125,9 @@ F = \Big(\sum_j \mathbf d_j \mathbf d^{0\,T}_j\Big)\Big(\sum_j \mathbf d^0_j \ma
 \eta = \tfrac{1}{2}(F^T F - I),
 $$
 
-with $I$ the identity and $\eta$ the Green–Lagrange strain tensor, of components
+Here $I$ is the identity and $\eta$ the Green–Lagrange strain tensor, with the components
 $\eta_{xx}, \eta_{xy}, \dots$ along the axes. The von Mises shear strain $\eta_\text{s}$
-and the nonaffine squared displacement $D^2_\text{min}$ are
+and the non-affine squared displacement $D^2_\text{min}$ are
 
 $$
 \eta_\text{s} = \sqrt{\eta_{xy}^2 + \eta_{xz}^2 + \eta_{yz}^2
@@ -126,7 +138,10 @@ $$
 
 ## See also
 
-- OVITO [Atomic strain](https://docs.ovito.org/reference/pipelines/modifiers/atomic_strain.html).
+- The [elastic strain](elastic-strain.md) measures the strain of the lattice at each atom
+  without a reference configuration.
+- OVITO has the same analysis as [Atomic
+  strain](https://docs.ovito.org/reference/pipelines/modifiers/atomic_strain.html).
 
 !!! quote "Please cite"
     [Shimizu et al. (2007)](../reference/references.md#shimizu2007); for $D^2_\text{min}$, [Falk and Langer (1998)](../reference/references.md#falk1998).

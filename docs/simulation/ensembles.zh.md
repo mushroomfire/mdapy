@@ -1,10 +1,10 @@
 # 系综
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，即 `fix nve`、`nvt`、`npt`、`nph` 和 `langevin`</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)，对应 `fix nve`、`nvt`、`npt`、`nph` 和 `langevin`</p>
 
-[`run`](running.md#running) 的 `ensemble` 指明动力学保持什么不变：能量、温度、压强，或对冲击而言波后的状态。恒温器保持温度，恒压器保持压强；它们的目标值可以在一次运行中变化。
+系综决定模拟中什么保持不变：能量、温度、压强，或者模拟冲击时波阵面后面的状态。它由 [`run`](running.md#running) 的参数 `ensemble` 选定。恒温器控制温度，恒压器控制压强，两者的目标值都可以在模拟过程中变化。
 
-把铜在零压下 20 ps 内从 300 K 加热到 900 K，盒子沿每个轴自由变化：晶格参数随温度增大，即热膨胀。
+下面的例子在零压下用 20 ps 把铜从 300 K 加热到 900 K。盒子沿每个轴的长度都可以变化，所以从晶格常数能看出热膨胀：
 
 ```python
 from mdapy.build import build_crystal
@@ -32,7 +32,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 ```python
 from mdapy.visualization import plot
 
-a = (heating["volume"] / 216) ** (1 / 3)  # 6 x 6 x 6 晶胞的晶格参数
+a = (heating["volume"] / 216) ** (1 / 3)  # 6 x 6 x 6 晶胞的晶格常数
 with plot.style():
     fig, ax = plot.figure("single", 70)
     ax.plot(heating["temperature"], a, ".", markersize=3)
@@ -41,85 +41,101 @@ with plot.style():
     plot.save(fig, "images/ensembles", formats=("png",))
 ```
 
-![零压下加热的铜的晶格参数](images/ensembles.png)
+![零压下加热的铜的晶格常数](images/ensembles.png)
 
-*每个点是运行中的一条记录：原子温度在从 300 K 升到 900 K 的目标值附近散布，盒子在零压下随之变化。*
+*零压下加热时，铜的晶格常数随温度的变化。每个点是模拟中的一条记录。目标温度从 300 K 升到 900 K，原子的温度在它附近涨落。*
 
 | `ensemble` | 保持不变 | LAMMPS |
 |---|---|---|
 | `"nve"` | 能量 | `fix nve` |
-| `"nvt"` | 温度，用恒温器 | `fix nvt`，或 `fix langevin` 加 `fix nve` |
-| `"npt"` | 温度和压强，用恒温器和恒压器 | `fix npt`，或 `fix langevin` 加 `fix nph` |
-| `"nph"` | 压强，仅用恒压器 | `fix nph` |
-| `"nphug"` | 压强，以及能量处于某参考态的 Hugoniot 曲线上：见 [Hugoniostat](hugoniostat.md) | `fix nphug` |
-| `"msst"` | 沿某一轴的应力处于冲击的 Rayleigh 线上：见[多尺度冲击技术](msst.md) | `fix msst` |
+| `"nvt"` | 温度，用恒温器控制 | `fix nvt`，或 `fix nve` 加 `fix langevin` |
+| `"npt"` | 温度和压强，用恒温器和恒压器控制 | `fix npt`，或 `fix nph` 加 `fix langevin` |
+| `"nph"` | 压强，用恒压器控制，没有恒温器 | `fix nph` |
+| `"nphug"` | 压强，以及在某个参考态的 Hugoniot 曲线上与它对应的能量，见 [Hugoniostat](hugoniostat.md) | `fix nphug` |
+| `"msst"` | 沿一个轴的应力，使它落在冲击的 Rayleigh 线上，见[多尺度冲击技术](msst.md) | `fix msst` |
 
 ## 恒温器 { #thermostats }
 
-默认的 `thermostat="nose-hoover"` 是由三个 Nosé–Hoover 恒温器组成的链：确定性的，同样的起点给出同样的运行。`thermostat="langevin"` 给每个原子加摩擦力和随机力，同 LAMMPS 的 `fix langevin` 配 `fix nve` 或 `fix nph`，随机数来自 `seed`。`thermostat_damping`（默认 100 个时间步）是恒温器把温度带到目标值所用的时间。[`Langevin` 控制项](controls.md)则只是一组原子的热浴。
+恒温器有两种：
 
-Nosé–Hoover 链只缩放原子已有的速度。静止在平衡位置附近的晶体，无论目标温度是多少，都会在许多皮秒内停留在 0 K 附近，因此应先用 [`md.velocities`](running.md#parameters) 给原子速度；若十个阻尼时间之后原子仍然是冷的，`run` 会发出警告。Langevin 动力学自己就能加热静止的原子。
+- `thermostat="nose-hoover"` 是默认值，它是由三个 Nosé–Hoover 恒温器组成的链。这种方法是确定性的，从同样的状态开始，得到的模拟就相同。
+- `thermostat="langevin"` 给每个原子加上摩擦力和随机力，相当于 LAMMPS 的 `fix langevin` 加 `fix nve` 或 `fix nph`。随机数由 `seed` 产生。
 
-`keep_momentum=True` 使随机力之和为零，从而在没有固定或移动原子时保持总动量。每个原子按其质量分担总和的一部分，这正是噪声赋予质心的速度：于是无论质量如何，速度都符合固定动量下的平衡分布。在 GPU 混合精度下，单精度的力本身会使动量略有移动。
+Nosé–Hoover 链只能缩放原子已有的速度。如果晶体开始时静止，原子又在平衡位置附近，那么不管目标温度是多少，温度都会在许多皮秒内停留在 0 K 附近。所以要先用 [`md.velocities`](running.md#parameters) 给原子设定速度。如果原子开始时静止，过了 `thermostat_damping` 的十倍时间还是很冷，`run` 会发出警告。Langevin 动力学自己就能加热静止的原子。
 
-以 LAMMPS 为引擎时，这对应 `fix langevin ... zero yes`，它让每个原子承担相等的份额。质量相等时两者相同；质量不等时温度偏高，对 $N$ 个原子，偏高量与目标温度之比为
+`thermostat_damping` 是恒温器把温度调到目标值的时间尺度，默认为 100 个时间步。如果只想加热或冷却一组原子，请用 [`Langevin` 控制项](controls.md)。
+
+Langevin 动力学的随机力加起来不为零，会推着质心到处移动。设 `keep_momentum=True` 后，随机力之和为零，开始时没有总动量的体系（例如刚调用过 `velocities`）就一直没有总动量。这要求体系中没有被固定、也没有按给定速度移动的原子。具体做法是，MDAPY 算出噪声会让质心获得多大的速度，再从每个原子的速度中减去它。这样，不管各个原子的质量是多少，速度都服从零动量下的平衡分布。在 GPU 上用混合精度时，力是单精度的，舍入误差仍会让动量略有变化。
+
+在 LAMMPS 中，这个参数对应 `fix langevin ... zero yes`，它把随机力的总和平均分摊，从每个原子上减去相同的一份。质量都相等时，结果是一样的；质量不等时，温度会偏高，偏高的部分与目标温度之比为
 
 $$
 \frac{\langle m \rangle \langle 1/m \rangle - 1}{N - 1}
 $$
 
-其中的均值是质量 $m$ 及其倒数在原子上的平均：32 个原子且其中一半质量是另一半的四倍时为 1.8 %，1000 个原子时为 0.06 %。
+其中 $N$ 是原子数，两个平均分别是所有原子的质量 $m$ 的平均和质量倒数的平均。如果一半原子的质量是另一半的四倍，32 个原子时偏高 1.8 %，1000 个原子时偏高 0.06 %。
 
-### 多次运行中的种子 { #seeds-over-several-runs }
+### 多段模拟中的种子 { #seeds-over-several-runs }
 
-在 MDAPY 动力学中，一个 `seed` 的随机数是 `MolecularDynamics` 各次运行上的同一个序列：带种子的运行从上一次用该种子的运行停下处继续，因此用同一种子先 `run(300)` 再 `run(700)` 就是 `run(1000)`，一系列短运行的循环，或平衡及其之后的运行，其噪声永不重复，就像 LAMMPS 中一直保持定义的 fix 在脚本的多次运行中延续其随机数。这对 `run` 的 `seed`，以及 `Langevin`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 和 `Deposit` 控制项的种子都成立，在 CPU、GPU 和[多个进程](processes.md)上都成立，并经由[续算文件](restart.md)保持，续算文件记录每个种子用到了哪里。每类噪声各自记录自己的种子，首次出现的种子从它的第一个数开始；同一运行中种子相同的热浴抽取序列中同样的数，各用于自己的原子。不给种子时每次运行抽取新的种子。
+在 MDAPY 自带的分子动力学中，一个 `seed` 对应一个随机数序列，它贯穿同一个 `MolecularDynamics` 的所有模拟。用某个种子开始新的一段模拟时，会从上一段用这个种子的模拟停下的地方接着取随机数。所以用同一个种子先 `run(300)` 再 `run(700)`，与 `run(1000)` 相同；用循环做很多段短模拟，噪声也不会重复。在 LAMMPS 中，如果一个 fix 在脚本的几次 run 之间一直保留，它也是这样。
 
-以 LAMMPS 为引擎时，该序列不会跨运行延续，因为 MDAPY 为每次运行重新定义 fix，但没有哪次运行会再次抽取以前运行抽过的数：用某种子的第一次运行把该种子本身交给 LAMMPS，之后每次用它的运行则交给由该种子、噪声种类和运行序号生成的另一个种子。同样顺序的同样运行给出同样的原子；但在此情况下 `run(300)` 再 `run(700)` 不等于 `run(1000)`。
+`run` 的 `seed` 以及控制项 `Langevin`、`TwoTemperature`、`SpinLangevin`、`SwapAtoms` 和 `Deposit` 的种子都遵守这个规则。不论模拟在 CPU、GPU 还是[多个进程](processes.md)上进行，都是这样。[续算文件](restart.md)也会记下每个种子用到了哪里。具体来说：
+
+- 每类噪声各自记录自己的种子，所以恒温器和 `SwapAtoms` 可以用同一个种子，而不会用到相同的随机数。
+- 第一次用到的种子从它的序列开头取数。
+- 同一段模拟中，两个种子相同的 `Langevin` 热浴会取序列中的同一段，各用于自己的原子。
+- 不设种子时，每段模拟都随机取一个新种子。
+
+在 LAMMPS 中，这个序列不会延续，因为 MDAPY 每段模拟都重新定义 fix。不过，后面的模拟也不会重复前面的随机数：第一段模拟把种子原样交给 LAMMPS，以后每段交给 LAMMPS 的是另一个种子，由原来的种子、噪声的种类和模拟的序号算出。所以，按同样的顺序做同样的模拟，得到的原子状态也相同，但先 `run(300)` 再 `run(700)` 与 `run(1000)` 不同。
 
 ## 恒压器 { #barostats }
 
-`barostat_damping`（默认 1000 个时间步）是恒压器把压强带到目标值所用的时间。`barostat` 指明盒子可以怎样变化：
+`barostat_damping` 是恒压器把压强调到目标值的时间尺度，默认为 1000 个时间步。`barostat` 决定盒子可以怎样变化：
 
 | `barostat` | 盒子 | LAMMPS |
 |---|---|---|
-| `"iso"` | 各方向同样变化 | `iso` |
-| `"aniso"` | 沿各轴变化，要求盒子各方向均为周期 | `aniso` |
-| `"tri"` | 任意变化，要求盒子各方向均为周期 | `tri` |
-| `"xy"` | 沿前两个矢量同样变化，第三个保持不变，要求盒子沿这两个方向周期 | `x`、`y`、`couple xy` |
-| `"x"`、`"y"`、`"z"` | 仅沿该轴变化，其他保持不变，要求盒子沿该轴周期，且第一个矢量沿 x、第二个在 xy 平面内 | `x`、`y` 或 `z` |
+| `"iso"` | 所有长度按同一比例变化 | `iso` |
+| `"aniso"` | 沿每个轴的长度各自变化 | `aniso` |
+| `"tri"` | 长度和角度都各自变化 | `tri` |
+| `"xy"` | 前两个矢量按同一比例变化，第三个矢量不变 | `x`、`y`、`couple xy` |
+| `"x"`、`"y"`、`"z"` | 只有沿这个轴的长度变化。盒子的第一个矢量必须沿 x，第二个必须在 xy 平面内 | `x`、`y` 或 `z` |
 
-[二维薄片](../properties/sheets.md#molecular-dynamics)只在其平面内变化。
+使用恒压器时，盒子要么在三个方向上都是周期的，要么是二维薄片，也就是只沿前两个矢量是周期的。不论选哪种恒压器，[薄片](../properties/sheets.md#molecular-dynamics)都只在自己的平面内变化，而且不能用 `"z"`。系综 `"nphug"` 和 `"msst"` 总是要求盒子在三个方向上都是周期的。
 
-## MDAPY 如何积分 { #how-mdapy-integrates }
+## MDAPY 怎样积分 { #how-mdapy-integrates }
 
-一次运行中的一步，按 MDAPY 执行的顺序（[MSST](msst.md) 有自己的顺序）：
+下图按计算的先后画出一个时间步。[MSST](msst.md) 有自己的积分器。
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TB
     A["<b>步开始</b>：Deposit 移出一些原子并放入另一些，然后重算力 · Switch 的权重"] --> B
-    B["<b>恒温器的前半步</b><br/>Langevin 和热浴：半步的摩擦和噪声<br/>恒压器与原子的 Nosé–Hoover 链；恒压器的速度"] --> C
+    B["<b>恒温器的前半步</b><br/>Langevin 和热浴：半步的摩擦和噪声<br/>TwoTemperature：原子与电子交换半步的热量<br/>恒压器与原子的 Nosé–Hoover 链；恒压器的速度"] --> C
     C["<b>半步踢动</b>：用力把速度更新半步"] --> D
-    D["<b>漂移</b>：位置更新一整步；恒压器下盒子也更新"] --> E
+    D["<b>漂移</b>：位置更新一整步；恒压器下盒子也更新<br/>磁矩在漂移之前、之中或之后转动，SpinLangevin 同时起作用"] --> E
     E["<b>壁面</b>把越过它的原子放回"] --> F
-    F["<b>力</b>：计算器，使用带 1 Å skin 的近邻列表，原子移动过远时重建<br/>随后是 Switch 的混合 · Indenter · ElectronicStopping · AddForce<br/>最后 Hold 和 Move 设定其原子的速度"] --> G
+    F["<b>力</b>：计算器，使用带 1 Å skin 的近邻列表，原子移动过远时重建<br/>随后是 Switch 的混合 · Indenter · ElectronicStopping · AddForce<br/>最后 Hold 和 Move 去掉各自原子上的力"] --> G
     G["<b>半步踢动</b>"] --> H
-    H["<b>恒温器的后半步</b>，顺序相反"] --> I
-    I["<b>步结束</b>：SwapAtoms 交换原子，然后重算力 · Deform 改变盒子 · AdaptiveTimestep 设定下一步长"] --> R{"该记录<br/>了吗？"}
+    H["<b>恒温器的后半步</b>，顺序相反<br/>然后 TwoTemperature 的电子导热"] --> I
+    I["<b>步结束</b>：SwapAtoms 交换原子，然后重算力 · Deform 改变盒子 · AdaptiveTimestep 设定下一步的时间步长"] --> R{"该记录<br/>了吗？"}
     R -- "是" --> W["thermo · 帧 · log · restart"]
     R -- "否" --> N(["下一步，从头开始"])
     W --> N
 ```
 
-在 [GPU](gpu.md) 上，上图中的各步都在显卡上执行；每一步只复制回恒温器和恒压器所需的几个数。使用[路径积分](pimd.md)时，力对每个珠子分别计算。[控制项](controls.md#how-they-act)在图中标有其名称的框处起作用。
+在 [GPU](gpu.md) 上，这些计算全部在显卡上完成，每一步只把恒温器和恒压器需要的几个数传回来。做[路径积分](pimd.md)时，力要对每个珠子分别计算。各个[控制项](controls.md#how-they-act)在图中写有其名称的方框里起作用。
 
-MDAPY 以相同的步骤积分 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`nphug` 和 `msst` 所积分的运动方程：velocity Verlet、三个 Nosé–Hoover 恒温器链，以及对盒子长度和倾斜的 Martyna–Tobias–Klein 恒压器。它的物理常数是 MDAPY 的（CODATA 2018），与 LAMMPS metal 单位的常数相差约百万分之一。Langevin 动力学在每步之前和之后各加半步的摩擦力和随机力。每一步调用一次计算器；带 1 Å skin 的近邻列表可用于多步，恒压器或 `Deform` 改变盒子时也是如此，直到原子运动和盒子应变合起来可能把不在列表中的原子对带进截断半径。质量取 `mass` 列或元素的质量。LAMMPS 取元素的质量或势函数文件（例如 EAM 文件）中的质量；使用 `LAMMPS` 计算器时，若 `mass` 列与之相差超过 0.5 %，`MolecularDynamics` 抛出 `InvalidParameter`：MDAPY 自己的动力学（`engine="mdapy"`）采用该列的质量。
+MDAPY 求解的运动方程与 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`nphug` 和 `msst` 相同，步骤也相同。方法是 velocity Verlet，加上由三个 Nosé–Hoover 恒温器组成的链，以及 Martyna、Tobias 和 Klein 的恒压器，后者作用于盒子的长度和倾斜。Langevin 动力学在每步的开头和结尾各加半步的摩擦力和随机力。
+
+与 LAMMPS 还有两处不同。第一，MDAPY 的物理常数取 CODATA 2018 的值，与 LAMMPS 的 metal 单位相差约百万分之一。第二，MDAPY 的原子质量取自 `mass` 列，没有这一列时按元素取值；LAMMPS 则使用各元素的质量，或者像 EAM 那样使用势函数文件中的质量。如果 `mass` 列与这些质量相差超过 0.5 %，使用 `LAMMPS` 计算器的 `MolecularDynamics` 会抛出 `InvalidParameter`。设 `engine="mdapy"` 时，由 MDAPY 移动原子，使用该列的质量。
+
+MDAPY 在每段模拟开始时计算一次力，之后每步计算一次；如果控制项交换、加入或移除了原子，还要再算一次。如果所有[磁矩](spin-lattice.md#the-motion-and-the-time-step)一起转动，例如使用磁性 MIRAP 模型时，每步还要多调用几次势函数，来计算磁矩感受到的场。近邻列表在截断半径之外多留 1 Å 的 skin，所以一份列表能用很多步，恒压器或 `Deform` 改变盒子时也是如此。一旦原子的运动加上盒子的应变，有可能让列表里没有的原子对进入截断半径，MDAPY 就重建列表。
 
 ## 错误 { #errors }
 
-系综、恒温器和恒压器抛出 [`run`](running.md#errors) 中为它们列出的错误。
+系综、恒温器和恒压器设置有误时抛出的错误，都列在 [`run`](running.md#errors) 的页面上。
 
 !!! quote "请引用"
-    使用 MDAPY 自己的动力学时：恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)；Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
+    使用 MDAPY 自带的分子动力学时，恒温器和恒压器引用 [Martyna 等 (1994)](../reference/references.md#martyna1994)、[Shinoda 等 (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman 等 (2006)](../reference/references.md#tuckerman2006)，Langevin 动力学引用 [Bussi 和 Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from 24fc75c5c0c1 -->
+<!-- translated from 259e45a6f6b0 -->

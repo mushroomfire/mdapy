@@ -1,15 +1,17 @@
 # Electron diffraction
 
-`mdapy.analysis.ElectronDiffraction(zone_axis=(0, 0, 1), voltage=200.0,
-k_max=1.7, thickness=0.01)` gives the selected area electron diffraction (SAED)
-pattern of a periodic system: the scattering of the reciprocal lattice vectors
-of its box that lie on the Ewald sphere of a beam along the zone axis, each atom
-weighted by its scattering factor for electrons. A crystal shows the spots of
-the planes parallel to the beam, a liquid or a glass its rings, and defects,
-twins, strains and new phases their own spots and streaks, as in a transmission
-electron microscope.
+Selected area electron diffraction (SAED) in a transmission electron microscope shows the
+structure of a thin sample along the direction of the beam. A crystal gives a pattern of
+spots, one for each set of lattice planes that are nearly parallel to the beam. A liquid
+or a glass gives rings. Defects, twins, strains and new phases give spots and streaks of
+their own.
 
-Copper at 300 K along [001] and [111], and liquid copper at 2000 K:
+In MDAPY the class `ElectronDiffraction` computes this pattern for a periodic system. It
+takes the reciprocal lattice vectors of the box that lie on the Ewald sphere of the beam,
+and weights each atom by its scattering factor for electrons.
+
+The example computes the patterns of copper at 300 K along [001] and [111], and of liquid
+copper at 2000 K:
 
 ```python
 import numpy as np
@@ -57,68 +59,82 @@ with plot.style():
 
 ![Electron diffraction patterns of copper along two zone axes and of liquid copper](images/electron-diffraction.png)
 
-*Copper at 300 K and 200 kV, the square root of the intensity of each vector as
-the size and brightness of its spot, out to 1/d = 1.7 1/Å. Along [001] the
-spots of the {200} planes lie at 1/d = 0.55 1/Å, those of {220} at 0.78; along
-[111] the {220} spots form the inner hexagon and the {422} spots, at 1.34, the
-outer one. The liquid, ten frames averaged, scatters into a ring whose
-intensity peaks at 0.45 1/Å; divided by the squared scattering factor, which
-falls with K, it peaks at 0.47 1/Å, q = 2.95 1/Å, the first peak of the
-structure factor of the liquid.*
+*The patterns for 200 kV, out to 1/d = 1.7 1/Å. The size and brightness of each spot show
+the square root of the intensity of its vector. Left: copper at 300 K along [001]. The
+spots of the {200} planes lie at 1/d = 0.55 1/Å and those of {220} at 0.78 1/Å. Middle:
+copper along [111]. The {220} spots form the inner hexagon and the {422} spots, at 1.34
+1/Å, the outer one. Right: the liquid, averaged over ten frames, scatters into a ring.*
 
-A beam of 200 kV electrons has a wavelength of 0.0251 Å, so the Ewald sphere,
-of radius 1/λ = 40 1/Å, is almost flat; still it bends away from the plane of
-the spots of a perfect crystal, by λK²/2 = 0.036 1/Å at K = 1.7 1/Å. With the
-default `thickness` of 0.01 1/Å only the spots within about 0.6 1/Å of the
-center lie on the shell; a thicker shell, as 0.08 above, takes in the spots
-farther out, as the finite thickness of a real specimen does.
+The intensity of the ring peaks at 0.45 1/Å. The scattering factor falls with K. If you
+divide the intensity by its square, the peak is at 0.47 1/Å, that is q = 2.95 1/Å, which
+is the first peak of the structure factor of the liquid.
+
+**Choosing the thickness.** Electrons of 200 kV have a wavelength of 0.0251 Å, so the
+Ewald sphere has a radius of 1/λ = 40 1/Å and is almost flat. It still bends away from the
+plane of the spots of a perfect crystal, by λK²/2 = 0.036 1/Å at K = 1.7 1/Å. With the
+default `thickness` of 0.01 1/Å, only the spots within about 0.6 1/Å of the center lie on
+the shell around the sphere. A thicker shell, such as 0.08 1/Å in the example, also
+includes the spots farther out. In a real experiment, the finite thickness of the specimen
+has this effect.
 
 ## Parameters
 
+`ElectronDiffraction(zone_axis=(0, 0, 1), voltage=200.0, k_max=1.7, thickness=0.01)`
+
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `zone_axis` | tuple of float64 | (0, 0, 1) | | Cartesian direction from the sample toward the source; the beam goes the other way |
-| `voltage` | float64 | 200.0 | kV | accelerating voltage of the electrons, which sets their wavelength |
-| `k_max` | float64 | 1.7 | 1/Å | largest length of the vectors, 1/d of the finest spacing d; at most 4, the range of the scattering factors |
-| `thickness` | float64 | 0.01 | 1/Å | thickness of the shell around the Ewald sphere within which a vector counts as on it |
+| `zone_axis` | tuple of float64 | (0, 0, 1) | | the Cartesian direction from the sample toward the source; the beam runs the other way |
+| `voltage` | float64 | 200.0 | kV | the accelerating voltage of the electrons, which sets their wavelength |
+| `k_max` | float64 | 1.7 | 1/Å | the largest length of the vectors, 1/d for the finest spacing d; at most 4, where the scattering factors end |
+| `thickness` | float64 | 0.01 | 1/Å | the thickness of the shell around the Ewald sphere; a vector in this shell counts as on the sphere |
 
-`compute(system, *, progress=None, cancel=None)` needs an `element` column and
-a box periodic in every direction, of any shape. It costs the number of vectors
-on the shell, about $\pi k_\text{max}^2 \times$ `thickness` $\times V$ for a box
-of volume $V$ in Å³, times the number of atoms.
+`compute(system, *, progress=None, cancel=None)` takes `progress` and `cancel` as [every
+analysis](index.md#parameters) does. The system needs an `element` column. The box may
+have any shape, but it must be periodic in every direction.
+
+**Cost.** The time is proportional to the number of atoms times the number of vectors on
+the shell, which is about $\pi k_\text{max}^2 \times$ `thickness` $\times V$ for a box of
+volume $V$ in Å³.
 
 ## Results
 
-An `ElectronDiffractionResult`:
+`compute` returns an `ElectronDiffractionResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `k` | (M, 3) float64 | the vectors on the shell, Cartesian, in 1/Å without the factor 2π, a spot of spacing d at 1/d; the transmitted beam at the origin among them |
-| `hkl` | (M, 3) int32 | indices of each vector on the reciprocal lattice of the box |
-| `intensity` | (M,) float64 | intensity of each vector per atom, in Å² |
-| `plane` | (M, 2) float64 | components of each vector along the two axes of the pattern, in 1/Å |
-| `axes` | (2, 3) float64 | unit vectors of the plane of the pattern: the first box vector not along the zone axis, made perpendicular to it, then the zone axis crossed with it |
-| `zone_axis` | (3,) float64 | unit vector of the zone axis |
-| `wavelength` | float64 | wavelength of the electrons in Å |
+| `k` | (M, 3) float64 | the Cartesian vectors on the shell in 1/Å, without the factor 2π, so that a spot of spacing d is at 1/d; the transmitted beam at the origin is one of them |
+| `hkl` | (M, 3) int32 | the indices of each vector on the reciprocal lattice of the box |
+| `intensity` | (M,) float64 | the intensity of each vector per atom in Å² |
+| `plane` | (M, 2) float64 | the components of each vector along the two axes of the pattern in 1/Å |
+| `axes` | (2, 3) float64 | the unit vectors of the plane of the pattern. The first is the first box vector that is not along the zone axis, made perpendicular to it. The second is the zone axis crossed with the first |
+| `zone_axis` | (3,) float64 | the unit vector of the zone axis |
+| `wavelength` | float64 | the wavelength of the electrons in Å |
 
-The vectors of a box index the spots of a crystal in it: for a box of
-$n_1 \times n_2 \times n_3$ cells, `hkl / (n1, n2, n3)` gives the indices of the
-spots in the cell. [`mdapy.elements`](../reference/api/utilities.md) has the
-scattering factors, `electron_form_factors(elements, q)`.
+`hkl` refers to the box, not to the unit cell of the crystal. For a box of
+$n_1 \times n_2 \times n_3$ cells, `hkl / (n1, n2, n3)` gives the indices of the spots in
+the cell.
+
+[`mdapy.elements`](../reference/api/utilities.md) contains the scattering factors,
+`electron_form_factors(elements, q)`.
 
 ## Errors
 
-`ElectronDiffraction` raises `InvalidParameter` for a zone axis that is not
-three finite numbers or is zero, a voltage or thickness that is not positive,
-and a `k_max` that is not positive or beyond 4 1/Å; `compute` raises
-`MissingProperty` without an `element` column and `InvalidParameter` for a box
-that is not periodic.
+The constructor raises `InvalidParameter`
+
+- when the zone axis is not three finite numbers, or is zero;
+- when `voltage` or `thickness` is not positive;
+- when `k_max` is not positive, or is larger than 4 1/Å.
+
+`compute` raises `MissingProperty` when the system has no `element` column. It raises
+`InvalidParameter` when the box is not periodic in every direction, or when there is no
+scattering factor for an element.
 
 ## Definition
 
-Each vector $\mathbf K = h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$ of the box,
-with integers $h$, $k$, $l$ and $\mathbf b_i$ its reciprocal vectors
-($\mathbf a_i \cdot \mathbf b_j = \delta_{ij}$), lies on the pattern when
+The reciprocal lattice vectors of the box are
+$\mathbf K = h\mathbf b_1 + k\mathbf b_2 + l\mathbf b_3$, where $h$, $k$ and $l$ are
+integers and $\mathbf b_i$ are its reciprocal vectors
+($\mathbf a_i \cdot \mathbf b_j = \delta_{ij}$). A vector belongs to the pattern when
 $|\mathbf K| < k_\text{max}$ and
 
 $$
@@ -126,24 +142,27 @@ $$
 t / 2,
 $$
 
-with $\hat{\mathbf z}$ the zone axis and $t$ the thickness, and scatters
+where $\hat{\mathbf z}$ is the zone axis and $t$ is the thickness. It scatters
 
 $$
 I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
 \mathbf r_j} \Big|^2, \qquad s = \frac{|\mathbf K|}{2} = \frac{\sin\theta}{\lambda},
 $$
 
-the kinematic intensity of a single scattering, with $f_j$ the scattering factor
-of atom $j$ for electrons
-([Peng et al. 1996](../reference/references.md#peng1996)). The wavelength of
-electrons accelerated through a voltage $U$ is the relativistic
-$\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}$. This is the method of
-[Coleman, Spearot and Capolungo (2013)](../reference/references.md#coleman2013); LAMMPS's
-`compute saed` takes the same vectors of an orthogonal box, with half the
-thickness as its `dR_Ewald`, and the same scattering factors, and the two agree
-to round-off.
+where $f_j$ is the scattering factor of atom $j$ for electrons ([Peng et al.
+1996](../reference/references.md#peng1996)). This is the kinematic intensity, in which
+each electron is scattered only once. The wavelength of electrons accelerated through a
+voltage $U$ is the relativistic $\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}$.
+
+The method is that of [Coleman, Spearot and Capolungo
+(2013)](../reference/references.md#coleman2013). `compute saed` of LAMMPS uses the same
+scattering factors and, for an orthogonal box, the same vectors, with half the thickness
+as its `dR_Ewald`. The two agree to round-off.
 
 !!! quote "Please cite"
-    [Peng et al. (1996)](../reference/references.md#peng1996) for the scattering
-    factors and [Coleman, Spearot and Capolungo (2013)](../reference/references.md#coleman2013)
-    for the method.
+    [Peng et al. (1996)](../reference/references.md#peng1996) for the scattering factors and [Coleman, Spearot and Capolungo (2013)](../reference/references.md#coleman2013) for the method.
+
+## See also
+
+- [Powder diffraction](powder-diffraction.md) computes the pattern of a powder for X-rays
+  or neutrons.

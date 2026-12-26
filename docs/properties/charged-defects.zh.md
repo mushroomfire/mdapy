@@ -1,8 +1,14 @@
 # 带电缺陷
 
-`finite_size_correction` 修正带电点缺陷能量的晶胞尺寸效应，`defect_formation_energy` 给出它随费米能级变化的形成能，`charge_transition_levels` 给出一个电荷态让位于另一个电荷态的能级。它们接受 [DFT](../dft/charged-cells.md) 或任何其他程序的能量和势；金属中的空位不需要这些（见[缺陷能量](defect-energies.md)）。
+下面的函数由含带电点缺陷的晶胞的能量，得到形成能和电荷跃迁能级：
 
-多一个电子的金刚石空位，取 64 个位置的立方晶胞。DFT 给出完美晶体和含缺陷晶胞的能量及其各原子处的静电势，两者设置相同。修正需要这些量和介电常数，后者为 5.79，由原胞用 12 × 12 × 12 个波矢经 [`dielectric`](../dft/dielectric.md) 得到：
+- `finite_size_correction` 修正晶胞有限尺寸对带电缺陷能量的影响。
+- `defect_formation_energy` 给出形成能随费米能级的变化。
+- `charge_transition_levels` 求出缺陷的稳定电荷在哪些费米能级处改变。
+
+能量和电势可以来自 MDAPY 的 [DFT](../dft/charged-cells.md)，也可以来自任何其他程序。金属中的空位不需要这种修正，见[缺陷能量](defect-energies.md)。
+
+示例是金刚石中多一个电子的空位，使用 64 个格位的立方晶胞。DFT 对完美晶体和含缺陷的晶胞用相同的设置计算能量和各原子处的静电势：
 
 <!-- skip-test -->
 ```python
@@ -33,7 +39,7 @@ quartet = dict(magmoms=np.where(near, 0.75, 0.0), total_magnetization=3)
 ground("vacancy-1", vacancy, charge=-1, **quartet)
 ```
 
-用这些文件 [`crystal.xyz`](charged-defects/crystal.xyz) 和 [`vacancy-1.xyz`](charged-defects/vacancy-1.xyz)，在任何计算机上：
+其余部分可以在任何计算机上由它写出的两个文件 [`crystal.xyz`](charged-defects/crystal.xyz) 和 [`vacancy-1.xyz`](charged-defects/vacancy-1.xyz) 运行。修正还需要介电常数。这里它为 5.79，由 [`dielectric`](../dft/dielectric.md) 对原胞用 12 × 12 × 12 个 k 点得到：
 
 <!-- files: charged-defects -->
 ```python
@@ -55,11 +61,11 @@ with plot.style():
     plot.save(fig, "images/charged-defects-potential", formats=("png",))
 ```
 
-![金刚石负电荷空位周围的势](images/charged-defects-potential.png){ width="60%" }
+![金刚石中负电空位周围各原子处的势随到空位距离的变化](images/charged-defects-potential.png){ width="60%" }
 
-*空位周围各原子处电子的势能减去完美晶体中的值；点电荷在介电介质中的同一量；以及两者之差。虚线以外，该差值在其平均值（实线）附近散布，该平均值使两个晶胞对齐。*
+*空位周围各原子处电子的势能减去完美晶体中的值（蓝色），介电介质中点电荷的相应值（橙色），以及两者之差（绿色）。在虚线以外，差值围绕其平均值（黑线）波动。这个平均值就是两个晶胞的势相互错开的量。*
 
-其他电荷态 [`vacancy+1.xyz`](charged-defects/vacancy+1.xyz)、[`vacancy+0.xyz`](charged-defects/vacancy+0.xyz) 和 [`vacancy-2.xyz`](charged-defects/vacancy-2.xyz) 的得到方式相同，各自在其电荷和自旋下弛豫。有了所有电荷态的能量和修正、晶体的价带顶和带隙，以及被取走原子的化学势（即金刚石的化学势）：
+其他电荷态来自文件 [`vacancy+1.xyz`](charged-defects/vacancy+1.xyz)、[`vacancy+0.xyz`](charged-defects/vacancy+0.xyz) 和 [`vacancy-2.xyz`](charged-defects/vacancy-2.xyz)，每个都在自己的电荷和自旋下弛豫。计算形成能还需要晶体的价带顶和带隙，以及被移走原子的化学势，这里取金刚石的化学势：
 
 ```python
 from mdapy.properties.defects import charge_transition_levels, defect_formation_energy
@@ -88,70 +94,78 @@ with plot.style():
     plot.save(fig, "images/charged-defects-levels", formats=("png",))
 ```
 
-![金刚石空位的形成能](images/charged-defects-levels.png){ width="60%" }
+![金刚石中空位的形成能随费米能级的变化](images/charged-defects-levels.png){ width="60%" }
 
-*金刚石空位各电荷态的形成能随费米能级的变化，从 PBE 的价带到导带：随费米能级升高，依次为 V⁺、V⁰、V⁻ 和 V²⁻。*
+*金刚石中各电荷态空位的形成能，费米能级从 PBE 的价带顶到导带底。随着费米能级升高，稳定的电荷态从 V⁺ 依次变为 V⁰、V⁻ 和 V²⁻。*
 
-这个示例不是收敛的结果：原子只用 Γ 点弛豫，在 2 × 2 × 2 下还残留高达 0.6 eV/Å 的力；V⁰ 是有两个未配对电子的态；没有未配对电子的态单独弛豫后，在 PBE 中高 0.23 eV。
+这些数值没有收敛。原子只用 Γ 点弛豫，换用 2 × 2 × 2 个 k 点时仍有最大 0.6 eV/Å 的力。V⁰ 按两个未配对电子计算。没有未配对电子并单独弛豫时，它在 PBE 中的能量高 0.23 eV。
 
 ## 需要给出什么 { #what-to-give }
 
-**介电常数。** 一个数或 (3, 3) 张量。在原子发生弛豫的缺陷周围，离子和电子一样屏蔽电荷：应取静态张量，即 [`dielectric`](../dft/dielectric.md) 给出的电子部分加上离子部分。在金刚石和硅中，原子没有 Born 有效电荷，离子部分为零；在氧化物和氮化物中，离子部分可能更大。当原子固定在完美晶体的位置上时只有电子起屏蔽作用：只取电子部分，例如得到或失去一个电荷的中性缺陷的垂直跃迁。从带电态出发的垂直跃迁受两者屏蔽：原有电荷由离子和电子屏蔽，电荷的变化由电子屏蔽，需要专门的修正（[Gake et al. 2020](../reference/references.md#gake2020)），这里没有提供。
+**介电常数**是一个数或 (3, 3) 张量。应该用哪一个，取决于原子能否弛豫：
 
-**势。** 两个晶胞中各原子处电子的静电势能（eV），不含交换关联，由同一程序和设置得到。`electrostatic_potential().at(positions)` 用 0.5 Å 的 Gauss 函数在各原子周围对 DFT 的静电势取平均，任何类型的赝势均可。给出正电荷势的程序需要取相反符号。
+- 在原子已弛豫的缺陷周围，离子和电子都屏蔽电荷。请使用静态张量，即两部分之和。[`dielectric`](../dft/dielectric.md) 给出电子的部分。在金刚石和硅中，原子没有 Born 有效电荷，离子的部分为零。在氧化物和氮化物中，离子的部分可能更大。
+- 原子固定在完美晶体的格位上时，只有电子屏蔽，请只用电子的部分。中性缺陷得到或失去一个电荷的垂直跃迁也是如此。
+- 从带电态出发的垂直跃迁由两者共同屏蔽：原有的电荷由离子和电子屏蔽，电荷的变化只由电子屏蔽。它需要专门的修正（[Gake 等 2020](../reference/references.md#gake2020)），MDAPY 没有这种修正。
 
-**价带顶。** 与上述势处于同一能量基准。能带整条占满时，完美晶体的 `fermi` 是其 k 点网格上的最高占据能级，只有当网格包含价带顶的波矢时它才是价带顶：对金刚石和大多数半导体是 Γ，DFT 的每个网格都包含它。否则应沿路径取能带 `bands = structure.band_structure("auto")`，晶胞中有 n 个电子且无自旋时取 `bands.energies[0, :, n // 2 - 1].max() + bands.fermi`。价带顶的误差乘以电荷后进入形成能。当截断能恰好略高于某一平面波壳层的能量时，沿路径的能带有其自身的小误差：该壳层会在相邻 k 点之间移出基组；在 700 eV 下，金刚石沿路径的最大值比 Γ 高 6 meV，在 720 eV 下它就是 Γ 本身。
+**势**是每个原子处电子的静电势能，单位 eV，不含交换和关联。两个晶胞要用同一程序和相同设置计算。在 MDAPY 中，`electrostatic_potential().at(positions)` 用 0.5 Å 的高斯函数对每个原子周围的势取平均，适用于任何类型的赝势。如果其他程序给出的是正电荷的势，请改变符号。
 
-**能量。** 按计算所得，晶胞、截断能、k 点和泛函相同。化学势处于同一能量基准，例如某元素晶体的每原子能量。
+**价带顶**必须与这些势使用同一能量标度。所有能带都全满或全空时，完美晶体的 `fermi` 是其 k 点网格上的最高占据能级。只有网格包含价带顶所在的 k 点时，它才是价带顶。对金刚石和大多数半导体，这个 k 点是 Γ，DFT 的每个网格都包含它。否则，请沿路径计算能带，`bands = structure.band_structure("auto")`。晶胞中有 n 个电子且不计自旋时，价带顶为 `bands.energies[0, :, n // 2 - 1].max() + bands.fermi`。价带顶的误差乘以电荷后进入形成能。
+
+如果截断能刚好高于某一壳层平面波的能量，沿路径的能带会有自己的小误差，因为从一个 k 点到下一个 k 点时，这个壳层会从基组中消失。在 700 eV 的金刚石中，沿路径的最高点比 Γ 处高 6 meV。在 720 eV 时，最高点就在 Γ。
+
+**能量**就是计算得到的能量，所用的晶胞、截断能、k 点和泛函都相同。化学势也要用同一标度，例如某元素晶体中每个原子的能量。
 
 ## 参数 { #parameters }
 
 | 函数 | 参数 |
 |---|---|
-| `finite_size_correction(perfect, defect, charge, epsilon, perfect_potential, defect_potential, *, position=None)` | 完美晶体和含缺陷晶胞，为同一盒子中带 `element` 的 `System`；以 e 为单位的电荷 `charge`，移走电子时为正；介电常数或张量；两个晶胞中各原子处电子的势能（eV）；缺陷位置 `position`（Å），默认为所找到的空位、间隙原子和异种元素原子的中心 |
-| `defect_formation_energy(perfect, defect, perfect_energy, defect_energy, chemical_potentials, *, vbm=None, correction=None)` | 两个晶胞，用于统计原子数；它们的能量（eV）；交换的各元素化学势（eV）组成的 dict；价带顶（eV）；`FiniteSizeResult`，其中保存电荷，中性缺陷不给 |
-| `charge_transition_levels(states, gap)` | 各电荷的 `DefectFormationResult`，同一电荷可有多个，如其各自旋态，取其中最低者；带隙（eV） |
-| `band_filling(eigenvalues, occupations, weights, vbm, cbm, *, shift=0.0)` | 含缺陷晶胞的能带，即[基态文件](../dft/logs.md#the-ground-state-in-a-file)所保存的数据；完美晶体的带边（eV）；`FiniteSizeResult` 的 `shift` |
+| `finite_size_correction(perfect, defect, charge, epsilon, perfect_potential, defect_potential, *, position=None)` | `perfect` 和 `defect` 是完美晶体和含缺陷的晶胞，为盒子相同、带有 `element` 列的 `System`。`charge` 以 e 为单位，移走电子时为正。`epsilon` 是介电常数或介电张量。两个势是每个原子处电子的势能，单位 eV。`position` 是缺陷的位置，单位 Å，默认为找到的空位、间隙原子和外来原子的中心 |
+| `defect_formation_energy(perfect, defect, perfect_energy, defect_energy, chemical_potentials, *, vbm=None, correction=None)` | `perfect` 和 `defect` 是两个晶胞，函数统计其中的原子。它们的能量单位为 eV。`chemical_potentials` 是字典，给出每种增加或移走的元素的化学势，单位 eV。`vbm` 是价带顶，单位 eV。`correction` 是 `FiniteSizeResult`，其中也包含电荷。对中性缺陷不必给出 |
+| `charge_transition_levels(states, gap)` | `states` 是所有电荷的 `DefectFormationResult`。同一电荷有几个态（例如自旋不同）时，取能量最低的一个。`gap` 是带隙，单位 eV |
+| `band_filling(eigenvalues, occupations, weights, vbm, cbm, *, shift=0.0)` | 前三个是含缺陷晶胞的能带数据，与[基态文件](../dft/logs.md#the-ground-state-in-a-file)中保存的相同。`vbm` 和 `cbm` 是完美晶体的价带顶和导带底，单位 eV。`shift` 是 `FiniteSizeResult` 的同名属性 |
 
 ## 结果 { #results }
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | **`FiniteSizeResult`** | | |
-| `energy` | float64 | 修正值（eV），`point_charge + alignment` |
-| `point_charge`, `alignment` | float64 | 它的两部分（eV） |
-| `shift` | float64 | 晶体的能带在缺陷晶胞中高出多少（eV）；对齐项等于电荷乘以它 |
-| `scatter` | float64 | 远离缺陷的原子上该差值的标准差（eV） |
-| `localization` | float64 | 晶胞所呈现出的点电荷势的比例（[见下文](#when-it-holds)） |
-| `charge`, `epsilon`, `position`, `radius` | | 电荷、(3, 3) 张量、缺陷位置，以及半径（Å），超出它的原子位置算作远处 |
-| `atoms`, `sites` | (M,) int64 | 保持在晶体格点上的原子，以及对应的格点 |
-| `distance`, `difference`, `model`, `far` | (M,) float64，`far` 为 bool | 其中每个原子：到缺陷的距离（Å）、势减去晶体的势、点电荷的势（eV），以及是否为远处 |
+| `energy` | float64 | 修正量 `point_charge + alignment`，单位 eV，应加到晶胞的能量上 |
+| `point_charge`、`alignment` | float64 | 修正量的两部分，单位 eV |
+| `shift` | float64 | 含缺陷的晶胞中，晶体的能带升高了多少，单位 eV。对齐项等于电荷乘以这个量 |
+| `scatter` | float64 | 远离缺陷的原子处差值的标准差，单位 eV |
+| `localization` | float64 | 晶胞在多大程度上显示出点电荷的势，见[下文](#when-it-holds) |
+| `charge`、`epsilon`、`position`、`radius` | | 电荷、(3, 3) 张量、缺陷的位置，以及一个距离，单位 Å：原子的格位超过这个距离就算作远离缺陷 |
+| `atoms`、`sites` | (M,) int64 | 仍占据晶体格位的原子，以及这些格位 |
+| `distance`、`difference`、`model`、`far` | (M,) float64，`far` 为 bool | 对其中每个原子：到缺陷的距离，单位 Å；该处的势减去晶体中的势，单位 eV；该处点电荷的势，单位 eV；以及是否远离缺陷 |
 | **`DefectFormationResult`** | | |
-| `energy`, `at(fermi)` | float64 | 费米能级在价带顶时的形成能（eV），以及在其上方 `fermi` eV 时的形成能 |
-| `defect`, `perfect`, `chemical`, `reference`, `point_charge`, `alignment` | float64 | 它的各部分（eV）：`defect - perfect + chemical + reference + point_charge + alignment` |
-| `charge`, `added` | | 电荷，以及各元素增加（+）或移除（−）的原子数 |
+| `energy`、`at(fermi)` | float64 | 费米能级位于价带顶时的形成能，以及位于价带顶以上 `fermi` eV 时的形成能，单位 eV |
+| `defect`、`perfect`、`chemical`、`reference`、`point_charge`、`alignment` | float64 | 形成能的各部分，单位 eV：`defect - perfect + chemical + reference + point_charge + alignment` |
+| `charge`、`added` | | 电荷，以及每种元素增加（+）或移走（−）了多少原子 |
 | **`TransitionLevelsResult`** | | |
-| `charges`, `energies`, `states` | (Q,) | 各电荷、其在价带顶处的最低形成能，以及所给状态中哪一个具有该能量 |
-| `levels`, `level(q1, q2)` | (Q, Q) float64 | 两个电荷之间的能级，以价带顶以上的 eV 计 |
-| `stable`, `transitions` | (T + 1,)、(T,) float64 | 费米能级升高时在带隙中稳定的电荷，以及它们之间的能级 |
-| `energy(fermi)` | float64 | `fermi` 处的最低形成能 |
+| `charges`、`energies`、`states` | (Q,) | 每个电荷、费米能级位于价带顶时该电荷的最低形成能，以及具有该形成能的态的序号 |
+| `levels`、`level(q1, q2)` | (Q, Q) float64 | 两个电荷之间的跃迁能级，单位 eV，从价带顶算起 |
+| `stable`、`transitions` | (T + 1,)、(T,) float64 | 费米能级在带隙中升高时依次稳定的电荷，以及电荷改变处的能级 |
+| `energy(fermi)` | float64 | 费米能级在价带顶以上 `fermi` eV 时的最低形成能 |
 | **`BandFillingResult`** | | |
-| `electrons`, `holes` | float64 | 晶胞中位于导带底以上的电子数和价带顶以下的空穴数 |
-
-## 用于训练集 { #for-a-training-set }
-
-势函数最好用计算所得的能量训练：修正属于晶胞，而不属于其原子位置，力也不需要修正。每个构型可以保存各部分，在比较形成能时再加上：`point_charge`，同一晶胞中同一电荷的每个构型都相同；`alignment`，连同 `scatter`；以及同一晶胞中完美晶体的价带顶，它与电荷相乘后计入。它们是普通的数，因此 `System.info` 或文件的注释行可以保存它们。
+| `electrons`、`holes` | float64 | 晶胞中高于导带底的电子数和低于价带顶的空穴数。带隙内 0.1 eV 以内的态也计入 |
 
 ## 何时成立 { #when-it-holds }
 
-电荷必须限制在晶胞之内，且其周围晶体的响应须符合其介电张量。有两个数可以说明：
+这种修正假设电荷留在缺陷附近，并且周围的晶体像具有给定介电张量的介质一样响应。有两个数可以说明这是否成立。
 
-- `scatter` 是远处的势减去点电荷的势和平均值之后剩下的部分。对齐项的确定精度约为电荷乘以它再除以远处原子数的平方根，此外还受这些原子的选取所带来的变化影响。
-- `localization` 是在 `radius` 一半以外的原子上，势相对于点电荷势的斜率：晶胞能容纳的电荷接近 1，遍布整个晶胞的电荷为 0。宽度为半径一半的 Gauss 电荷给出约 0.5，其修正后能量的误差小于 q²/(εR) 的 2 %；宽度为半径 0.8 倍的给出 0.07，该值低于 0.1 时修正会发出警告。在小晶胞中，中性缺陷的势会按电荷的符号叠加到该斜率上：上面 64 个位置的空位作为 V⁻ 给出 0.72，作为 V⁺ 给出 0.20。两者的势减去 V⁰ 的势后彼此镜像对称，相差在 0.02 eV 以内：两者都容纳得下其电荷。
+**`scatter`** 是远离缺陷处的势减去点电荷的势和平均值以后剩下的部分。对齐项的不确定度约为电荷乘以 `scatter`，再除以远处原子数的平方根。远处原子的选取还会增加不确定度。
 
-剩余误差取决于晶胞和 k 点（见[验证](../dft/verification.md#charged-defects)）。在金刚石中，未弛豫且带一个电荷时，64 和 216 个位置的修正能量在各自的 k 点收敛后，对 V⁻ 相差 0.001 eV 以内，对 N⁺ 相差 0.02 eV 以内。把 0.02 eV 视为 64 个位置时的精度：对 V⁻，这一大小的误差部分抵消。只用 Γ 点时，V⁻ 在 64 个位置中偏差 0.6 eV，在 216 个位置中偏差 0.08 eV。应先使较小晶胞的 k 点收敛，然后再比较不同晶胞。部分占据的能级在小晶胞中是一条能带，其电子在其中获得的能量与电荷无关：中性空位在同样两个晶胞之间变化 0.10 eV，而修正并不触及这一部分。
+**`localization`** 是在 `radius` 的一半以外的原子处，势对点电荷势的斜率。电荷留在缺陷处时它接近 1，电荷分散到整个晶胞时它为 0。低于 0.1 时函数发出警告。下面两个例子说明这些数值的含义：
 
-导带中的电子或价带中的空穴不是缺陷的电荷，这类修正都无法把它的能量变成局域态的能量。`band_filling` 统计它们（带边按 `shift` 移动）并发出警告；能带填充（[Lany and Zunger 2008](../reference/references.md#lany2008)）不做修正：
+- 宽度为 `radius` 一半的高斯电荷给出约 0.5，修正后能量的误差小于 q²/(εR) 的 2 %，其中 R 是 `radius`。宽度为 `radius` 的 0.8 倍时，斜率为 0.07。
+- 在小晶胞中，中性缺陷的势也对斜率有贡献，符号随电荷而变。上面的空位在 V⁻ 时为 0.72，在 V⁺ 时为 0.20。减去 V⁰ 的势以后，V⁺ 和 V⁻ 的势在 0.02 eV 以内互为镜像，因此两者的电荷都留在缺陷处。
+
+**晶胞和 k 点。** 修正后的能量仍然依赖于两者（[验证](../dft/verification.md#charged-defects)）。对原子未弛豫、带一个电荷的金刚石，每个晶胞的 k 点都收敛后，64 个和 216 个格位的能量对 V⁻ 相差不超过 0.001 eV，对 N⁺ 相差不超过 0.02 eV。较小的差别部分来自误差相互抵消，因此请把 0.02 eV 当作 64 个格位的精度。只用 Γ 点时，V⁻ 的能量在 64 个格位时误差为 0.6 eV，在 216 个格位时为 0.08 eV。请先使较小晶胞的 k 点收敛，再比较不同的晶胞。
+
+**部分占据的能级。** 在小晶胞中，这样的能级会形成能带，其中的电子因此能量降低。这与电荷无关，修正不能消除它。由于这个原因，中性空位的能量在上述两个晶胞之间相差 0.10 eV。
+
+**能带中的载流子。** 导带中的电子或价带中的空穴不属于缺陷。这类修正都不能把它的能量变成局域态的能量。`band_filling` 统计这样的载流子，其中能带边按 `shift` 移动，超过 0.01 时发出警告。它不修正能带填充对能量的影响（[Lany 和 Zunger 2008](../reference/references.md#lany2008)）：
 
 <!-- skip-test -->
 ```python
@@ -165,11 +179,28 @@ filling = band_filling(
 filling.electrons, filling.holes  # 0.0 和 0.0：V⁻ 的能级位于带隙中
 ```
 
-该修正针对各个方向都是晶体的体系。真空中的平板模型、纳米线或分子会被拒绝，因为其电荷周围的介质不是单一的电介质。在张量远非各向同性的晶体中，紧凑的电荷在介质中并不呈球形，部分误差会保留：在用 Gauss 电荷、介电常数为 3.2 到 7.5 的测试中，1.1 eV 中误差 0.02 eV。带电晶胞的应力不做修正（见[带电晶胞](../dft/charged-cells.md#forces-and-stress)）。
+**平板模型和各向异性晶体。** 这种修正适用于充满盒子的晶体。真空中的平板、线和分子会被拒绝，因为这时电荷周围不是均匀介质。在强各向异性的晶体中，会残留一部分误差。用高斯电荷和 3.2 到 7.5 的介电常数检验时，1.1 eV 中残留 0.02 eV。
+
+**应力。** 带电晶胞的应力没有修正，见[带电晶胞](../dft/charged-cells.md#forces-and-stress)。
+
+## 用于训练集 { #for-a-training-set }
+
+请用计算得到的原始能量训练势函数。计算得到的力是这些能量的导数，而不是修正后能量的导数。修正的两部分性质不同。同一晶胞、同一电荷的所有构型，`point_charge` 都相同。`alignment` 取决于缺陷及其电荷，对上面的 V⁺ 为 −0.52 eV，对 V⁻ 为 +0.26 eV，并且原子移动时会略有变化。
+
+为了以后比较形成能，请随每个构型保存 `point_charge`、`alignment` 及其 `scatter`，以及同一晶胞中完美晶体的价带顶。它们都是普通的数，可以保存在 `System.info` 或文件的注释行中。
 
 ## 错误 { #errors }
 
-`finite_size_correction` 在下列情况抛出 `InvalidParameter`：两个晶胞盒子不同或晶体不同；晶体不是周期性的，或有 6 Å 厚的无原子层；张量不对称或小于 1；势的个数不对；`radius` 以外没有原子；以及未给出位置且无法找到位置：只移动原子的缺陷（如俘获电荷），或多处格点不同。`defect_formation_energy` 在缺少某个交换元素的化学势、或带电荷而未给 `vbm` 时抛出该异常；`charge_transition_levels` 在没有状态、各状态的原子不同、或带隙不为正时抛出它。晶胞没有 `element` 时抛出 `MissingProperty`。
+以下情况 `finite_size_correction` 抛出 `InvalidParameter`：
+
+- 两个晶胞的盒子不同，或不是同一种晶体；
+- 晶体不是各方向都周期，或有厚度超过 6 Å 的空层；
+- 介电张量不对称，或有小于 1 的本征值；
+- 某个势不是每个原子一个有限值；
+- 没有原子位于 `radius` 以外；
+- 没有给出 `position`，也无法找到它。缺陷只使原子移动（例如被俘获的电荷），或两个晶胞在几个相距较远的地方都不同时，会出现这种情况。
+
+增加或移走的元素缺少化学势，或带电缺陷没有 `vbm`，或某个能量不是有限值时，`defect_formation_energy` 抛出该异常。没有态，或各个态的原子不同，或带隙不为正时，`charge_transition_levels` 抛出该异常。数组的形状不匹配，或 `cbm` 不高于 `vbm` 时，`band_filling` 抛出该异常。晶胞没有 `element` 列时抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 
@@ -180,9 +211,9 @@ E_f = E_\text{defect} - E_\text{perfect} - \sum_i n_i \mu_i
 + q\,(E_\text{VBM} + E_F) + E_\text{corr},
 $$
 
-$n_i$ 为增加的元素 $i$ 的原子数，$\mu_i$ 为其化学势，$E_F$ 为价带顶以上的费米能级。两个电荷在 $\varepsilon(q/q') = [E_f(q) - E_f(q')]/(q' - q)$ 处同样稳定，其中能量取 $E_F = 0$ 时的值。
+其中 $n_i$ 是增加的元素 $i$ 的原子数，$\mu_i$ 是其化学势，$E_F$ 是从价带顶算起的费米能级。两个电荷 $q$ 和 $q'$ 在能级 $\varepsilon(q/q') = [E_f(q) - E_f(q')]/(q' - q)$ 处同样稳定，其中两个能量都取 $E_F = 0$ 时的值。
 
-该修正是 [Kumagai and Oba (2014)](../reference/references.md#kumagai2014) 的方法，他们把 [Freysoldt et al. (2009)](../reference/references.md#freysoldt2009) 的方法推广到张量和原子处的势。设 $v(\mathbf r)$ 为单位点电荷（每个体积为 $\Omega$ 的晶胞中一个）在介电张量 $\epsilon$ 的介质中的势，带有使其呈电中性的背景电荷，平均值为零，
+修正 $E_\text{corr}$ 采用 [Kumagai 和 Oba (2014)](../reference/references.md#kumagai2014) 的方法。他们把 [Freysoldt 等 (2009)](../reference/references.md#freysoldt2009) 的方法推广到介电张量和原子处的势。它使用单位点电荷的势 $v(\mathbf r)$：在介电张量为 $\epsilon$ 的介质中，每个体积为 $\Omega$ 的晶胞有一个单位点电荷，均匀背景使晶胞呈中性，$v$ 的平均值为零。在高斯单位制中，它为
 
 $$
 v(\mathbf r) = \sum_{\mathbf R} \frac{\operatorname{erfc}(\gamma s_{\mathbf R})}
@@ -190,22 +221,28 @@ v(\mathbf r) = \sum_{\mathbf R} \frac{\operatorname{erfc}(\gamma s_{\mathbf R})}
 + \frac{4\pi}{\Omega} \sum_{\mathbf G \neq 0}
 \frac{e^{-\mathbf G \epsilon \mathbf G / 4\gamma^2}}{\mathbf G \epsilon \mathbf G}\,
 e^{i \mathbf G \cdot \mathbf r} - \frac{\pi}{\Omega \gamma^2},
-\qquad s_{\mathbf R}^2 = (\mathbf r + \mathbf R)\, \epsilon^{-1} (\mathbf r + \mathbf R),
+\qquad s_{\mathbf R}^2 = (\mathbf r + \mathbf R)\, \epsilon^{-1} (\mathbf r + \mathbf R).
 $$
 
-对任意 $\gamma$ 成立，$v_M$ 为同一量在某个电荷处去掉其自身项后的值，则两部分为
+求和遍及晶格矢量 $\mathbf R$ 和倒格矢 $\mathbf G$，结果不依赖于 $\gamma$。设 $v_M$ 是点电荷处的同一个势，但不含该点电荷自身的贡献，则修正为
 
 $$
 E_\text{corr} = -\tfrac12 q^2 v_M + q\, \big\langle U_\text{defect}(\mathbf r_i)
 - U_\text{perfect}(\mathbf r_i) + q\, v(\mathbf r_i) \big\rangle_\text{far},
 $$
 
-$U$ 为电子的势能，$-q v$ 是点电荷产生的电子势能。在边长为 $L$ 的立方体和各向同性介质中，第一部分为 $\alpha q^2 / (2 \epsilon L)$，$\alpha = 2.8373$。第二部分包含点电荷以外的内容：势在晶胞上的平均值为零，因此缺陷附近的短程部分会使其余部分整体移动，而背景电荷与之相互作用。远离缺陷的原子是指与盒子 Wigner–Seitz 胞相切的球之外的原子，该球的半径 `radius` 为两个镜像间最短矢量的一半；按原子的格点位置判定，这样弛豫和其他电荷态保留相同的原子，位于球面上的格点不算在内。
+其中 $U$ 是电子的势能，$-q v$ 是其中来自点电荷的部分。
 
-带电晶胞的能量、价带顶和势都随势的零点移动，只有上述总和不变：缺陷晶胞的势加上常数 $c$，其能量改变 $-qc$，对齐项改变 $+qc$。
+**第一部分**是点电荷及其背景的能量。对边长为 $L$ 的立方体和各向同性介质，它等于 $\alpha q^2 / (2 \epsilon L)$，其中 $\alpha = 2.8373$。
+
+**第二部分**计入缺陷与点电荷的差别。势在晶胞中的平均值总是零，因此缺陷附近的短程部分会使其他各处的势移动，而背景与这个移动相互作用。
+
+**远处的原子**是格位在某个球以外的原子。这个球以缺陷为中心，是盒子的 Wigner–Seitz 胞所能容纳的最大的球，半径为两个镜像之间最短距离的一半。因为是由格位而不是由原子的位置决定，弛豫或改变电荷都不会改变计入哪些原子。格位恰好在球面上的不算远处的原子。
+
+**势的零点**在周期性晶胞中是任意的。带电晶胞的能量、价带顶和势都依赖于它，但上面的总和不依赖于它。给含缺陷晶胞的势加上常数 $c$，它的能量改变 $-qc$，对齐项改变 $+qc$。
 
 !!! quote "请引用"
 
-    修正引用 [Kumagai and Oba (2014)](../reference/references.md#kumagai2014) 和 [Freysoldt et al. (2009)](../reference/references.md#freysoldt2009)；[Komsa et al. (2012)](../reference/references.md#komsa2012) 和 [Freysoldt et al. (2011)](../reference/references.md#freysoldt2011) 对这类方案作了说明和比较。
+    修正请引用 [Kumagai 和 Oba (2014)](../reference/references.md#kumagai2014) 和 [Freysoldt 等 (2009)](../reference/references.md#freysoldt2009)。[Komsa 等 (2012)](../reference/references.md#komsa2012) 和 [Freysoldt 等 (2011)](../reference/references.md#freysoldt2011) 解释并比较了这类方法。
 
-<!-- translated from 48b43a011c7a -->
+<!-- translated from b167816e669c -->

@@ -1,11 +1,13 @@
 # Self Van Hove function
 
-`SelfVanHove` gives how far the atoms of a trajectory go in given times: the distribution of
-their displacements, where the [mean squared displacement](msd.md) is only its mean. It tells atoms
-that all diffuse a little from a few that jump while the others stay, as in a supercooled liquid or a
-glass, and the non-Gaussian parameter puts a number on the difference.
+The self Van Hove function is the distribution of the distances that atoms move in a given
+time. The [mean squared displacement](msd.md) is only one average over this distribution.
+The full distribution also shows whether all atoms diffuse a little, or whether a few jump
+while the others stay in place, as in a supercooled liquid or a glass. The non-Gaussian
+parameter measures this difference with one number.
 
-Liquid argon at 90 K, near its melting point:
+In MDAPY it is the class `SelfVanHove`. The example analyzes liquid argon at 90 K, near
+its melting point:
 
 ```python
 import numpy as np
@@ -52,10 +54,12 @@ with plot.style():
 
 ![The distribution of the displacements of the atoms of liquid argon after three times, and the non-Gaussian parameter against time](images/van-hove.png)
 
-*a: After 2 ps more atoms than in a Gaussian motion of the same mean squared displacement
-(dashed) are still near their start, and more have gone far. b: The non-Gaussian parameter is 0 while
-the atoms fly freely, highest at about 2 ps, when some have left the cage of their neighbors and others
-have not, and falls again as all of them diffuse.*
+*Displacements in liquid argon. a: The distribution after three times. The dashed lines
+show Gaussian motion with the same mean squared displacement. Compared with it, after 2 ps
+more atoms are still near their start, and more atoms have moved far. b: The non-Gaussian
+parameter is 0 while the atoms fly freely. It is highest at about 2 ps, when some atoms
+have left the cage of their neighbors and others have not, and it falls again as all of
+them diffuse.*
 
 ## Parameters
 
@@ -63,49 +67,58 @@ have not, and falls again as all of them diffuse.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `times` | float64 or (T,) float64 | | ps | the times, each taken to the nearest multiple of the time between frames; those that fall on the same one count once |
-| `r_max` | float64 | `10.0` | Å | the largest displacement of the bins |
+| `times` | float64 or (T,) float64 | | ps | the times after which the displacements are measured. Each is rounded to the nearest multiple of the time between frames, and times that round to the same multiple count once |
+| `r_max` | float64 | `10.0` | Å | the upper end of the bins of the displacement |
 | `bins` | int32 | `200` | | the number of bins |
-| `unwrap` | bool | `True` | | follow the atoms through the periodic boundaries, as for the [mean squared displacement](msd.md#parameters), or take the positions as they are, already unwrapped |
+| `unwrap` | bool | `True` | | `True`: follow the atoms through the periodic boundaries, as for the [mean squared displacement](msd.md#parameters); `False`: take the positions as they are, already unwrapped |
 
-`compute(*runs, atoms=None, interval=None, progress=None, cancel=None)` takes the frames of a run or of
-several, some of the atoms, and the time between frames, as
-[`VelocityAutocorrelation`](velocity-autocorrelation.md#parameters) does. The box may change. Every
-frame is a time origin. A run must be longer than the longest time; ten times that gives a tail
-worth reading.
+`compute(*runs, atoms=None, interval=None, progress=None, cancel=None)` takes the frames
+of one run or of several, a selection of the atoms, and the time between frames, as
+[`VelocityAutocorrelation`](velocity-autocorrelation.md#parameters) does. The box may
+change during the run.
 
-The positions of as many frames as the longest time holds are kept: 0.24 GB for 10,000 atoms and
-1000 frames. For more, take some atoms with `atoms`, or the frames of the long times further apart.
-Ten thousand atoms take about 0.25 ms for each time and frame.
+**Length of a run.** Every frame is a time origin. A run must be longer than the longest
+time. With ten times that length the tail of the distribution becomes reliable.
+
+**Memory and time.** MDAPY keeps the positions of all frames within the longest time,
+which is 0.24 GB for 10,000 atoms and 1000 frames. To use less, select some atoms with
+`atoms`, or analyze the long times with frames further apart. For 10,000 atoms the
+computation takes about 0.25 ms for each time and frame.
+
+**Drift.** A drift of the whole system counts as a displacement. Conserve the momentum in
+the run, as in the example, or remove the drift with [`remove_drift`](drift.md).
 
 ## Results
 
-A `SelfVanHoveResult`, for T times and B bins:
+`compute` returns a `SelfVanHoveResult`, here for T times and B bins:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
-| `times` | (T,) float64 | ps | the times, the shortest first, multiples of that between frames |
-| `r` | (B,) float64 | Å | the middles of the bins |
-| `density` | (T, B) float64 | 1/Å | the distribution of the displacements, 4πr² G<sub>s</sub>(r, t); its integral is the fraction of the atoms that went less than `r_max` |
-| `msd` | (T,) float64 | Å² | the mean squared displacement, of any length |
+| `times` | (T,) float64 | ps | the times in increasing order, as multiples of the time between frames |
+| `r` | (B,) float64 | Å | the centers of the bins |
+| `density` | (T, B) float64 | 1/Å | the distribution of the displacements, 4πr² G<sub>s</sub>(r, t); its integral is the fraction of the atoms that moved less than `r_max` |
+| `msd` | (T,) float64 | Å² | the mean squared displacement, which includes displacements beyond `r_max` |
 | `non_gaussian` | (T,) float64 | | the non-Gaussian parameter α₂; NaN where no atom moved |
-| `partial_density`, `partial_msd`, `partial_non_gaussian` | dict | | those of the atoms of each element |
-| `num_frames` | int32 | | the frames read |
-
-A drift of the whole system counts as a displacement: keep the momentum in the run, as above, or
-take the drift out with [`remove_drift`](drift.md).
+| `partial_density`, `partial_msd`, `partial_non_gaussian` | dict | | the same quantities for the atoms of each element |
+| `num_frames` | int32 | | the number of frames read |
 
 ## Errors
 
-| Raised | When |
-|---|---|
-| `InvalidParameter` | a time, `r_max` or `bins` is not positive; a time is shorter than half that between frames; a run is not longer than the longest time; there are no frames or atoms; the frames have no time and no `interval` is given, or are not equally apart; the runs have other atoms |
-| `Cancelled` | the calculation was cancelled |
+The constructor raises `InvalidParameter` when a time, `r_max` or `bins` is not positive.
+`compute` raises it
+
+- when there are no frames, or `atoms` selects no atom;
+- when a time is shorter than half the time between frames;
+- when a run is not longer than the longest time;
+- when the frames have no time and you give no `interval`;
+- when the frames are not equally spaced in time;
+- when the atoms of the runs differ.
 
 ## Definition
 
-The self part of the function of [Van Hove (1954)](../reference/references.md#vanhove1954) and the
-non-Gaussian parameter of [Rahman (1964)](../reference/references.md#rahman1964) are
+The self part of the function of [Van Hove (1954)](../reference/references.md#vanhove1954)
+and the non-Gaussian parameter of [Rahman (1964)](../reference/references.md#rahman1964)
+are
 
 $$
 G_s(\mathbf r, t) = \frac 1N \Big\langle \sum_j \delta\big(\mathbf r - \mathbf r_j(t_0 + t) + \mathbf r_j(t_0)\big) \Big\rangle ,
@@ -113,13 +126,15 @@ G_s(\mathbf r, t) = \frac 1N \Big\langle \sum_j \delta\big(\mathbf r - \mathbf r
 \alpha_2(t) = \frac{3 \langle r^4 \rangle}{5 \langle r^2 \rangle^2} - 1 .
 $$
 
-For atoms that move freely, for a harmonic crystal whose sites are all alike and of cubic symmetry, and for isotropic
-diffusion over long times
-$G_s$ is a Gaussian and α₂ is 0. When a fraction c of the atoms jumps by one distance and the others
-stay, α₂ = 3 / (5c) − 1. The Fourier transform of $G_s$ is the self intermediate scattering function,
-`incoherent_f` of the [dynamic structure factor](dynamic-structure-factor.md).
+$G_s$ is a Gaussian, and α₂ is 0, in three cases: for atoms that move freely, for a
+harmonic crystal whose sites are all alike and have cubic symmetry, and for isotropic
+diffusion over long times. When a fraction c of the atoms jumps by one distance and the
+others stay, α₂ = 3 / (5c) − 1. The Fourier transform of $G_s$ is the self intermediate
+scattering function, which is `incoherent_f` of the [dynamic structure
+factor](dynamic-structure-factor.md).
 
 ## See also
 
-- [Mean squared displacement](msd.md): the mean, at every time.
-- [Dynamic structure factor](dynamic-structure-factor.md): the same at wave vectors, and of pairs of atoms.
+- [Mean squared displacement](msd.md) computes the mean at every time.
+- [Dynamic structure factor](dynamic-structure-factor.md) describes the same motion at
+  wave vectors, and that of pairs of atoms.

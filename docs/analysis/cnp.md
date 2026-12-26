@@ -1,8 +1,8 @@
 # Common neighbor parameter
 
-`CommonNeighborParameter` measures how symmetrically the common neighbors of
-each atom and its neighbors are arranged: zero in perfect fcc, bcc and
-diamond, large at defects and surfaces, defined for any structure.
+The common neighbor parameter (CNP) measures how symmetrically the common neighbors of an
+atom and each of its neighbors are arranged. It is zero in perfect fcc, bcc and diamond,
+and large at defects and surfaces. In MDAPY it is the class `CommonNeighborParameter`:
 
 ```python
 import numpy as np
@@ -19,7 +19,8 @@ result.cnp.max()  # Å^2, at the neighbors of the vacancy
 system = system.with_columns(result)  # the column 'cnp'
 ```
 
-In a polycrystal, cut in half to show the boundaries inside:
+This example colors a polycrystal by the parameter. The crystal is cut in half to show the
+boundaries inside:
 
 ```python
 from mdapy.build import build_crystal, build_polycrystal
@@ -35,44 +36,51 @@ render(grains, "images/cnp.png", atoms=grains["positions"][:, 0] < 25, color=cnp
 
 ![Common neighbor parameter of a polycrystal](images/cnp.png)
 
-*Zero inside the grains (dark blue), up to 20 Å² and more at the boundaries.*
+*Half of a copper polycrystal of five grains, colored by the common neighbor parameter. It
+is zero inside the grains (dark blue) and reaches 20 Å² and more at the boundaries.*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cutoff` | float64 | | Å | neighbors and common neighbors are closer than it |
+| `cutoff` | float64 | | Å | the distance up to which two atoms count as neighbors |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must reach the cutoff.
+Place the cutoff between two shells of neighbors, as for [common neighbor
+analysis](cna.md#parameters).
+
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, it must reach the
+cutoff.
 
 ## Results
 
-A `CommonNeighborParameterResult`:
+`compute` returns a `CommonNeighborParameterResult`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
-| `cnp` | (N,) float64 | Å² | the parameter of each atom, NaN for an atom without neighbors; also its column `cnp` |
+| `cnp` | (N,) float64 | Å² | the parameter of each atom, also the column `cnp`; NaN for an atom without neighbors |
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a cutoff that is not positive;
-`compute` raises it for a neighbor list that does not fit.
+The constructor raises `InvalidParameter` when the cutoff is not positive, and `compute`
+raises it when the neighbor list does not belong to the system or is too short.
 
 ## Definition
 
-For an atom $i$ with $N_i$ neighbors $j$, the common neighbors $k$ of $i$
-and $j$ are the atoms closer than the cutoff to both. With $\mathbf r_{ik} =
-\mathbf x_i - \mathbf x_k$,
+The atom $i$ has $N_i$ neighbors $j$ within the cutoff. The common neighbors $k$ of $i$
+and $j$ are the atoms that are closer than the cutoff to both. With
+$\mathbf r_{ik} = \mathbf x_i - \mathbf x_k$, the parameter is
 
 $$
 Q_i = \frac{1}{N_i} \sum_{j} \Bigl| \sum_{k} (\mathbf r_{ik} + \mathbf r_{jk}) \Bigr|^2 .
 $$
 
-It is zero in perfect fcc, bcc and diamond, and $2a^2/3$ in ideal hcp of
-lattice constant $a$ with the cutoff between its first and second shells. Unlike the [centro-symmetry parameter](csp.md) it needs a cutoff
-rather than a number of neighbors.
+It is zero in perfect fcc, bcc and diamond. In ideal hcp with the lattice constant $a$, it
+is $2a^2/3$ when the cutoff lies between the first and the second shell.
+
+## See also
+
+- The [centro-symmetry parameter](csp.md) needs a number of neighbors instead of a cutoff.
 
 !!! quote "Please cite"
     [Tsuzuki et al. (2007)](../reference/references.md#tsuzuki2007).

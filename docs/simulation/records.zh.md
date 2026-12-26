@@ -1,41 +1,45 @@
 # 记录与帧
 
-<p class="runs-on" markdown>**运行位置** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
+<p class="runs-on" markdown>**运行环境** CPU · [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
-[分子动力学](running.md)的运行边进行边给出：`thermo` 中的热力学状态、显示进度的日志，以及原子：在 `frames` 中，或由 `iterate` 逐个给出，写入文件或直接送入分析。
+一次[分子动力学](running.md)模拟会留下三类结果：
+
+- 温度、压强等热力学状态，存成一张表，放在 `thermo` 里；
+- 日志，一个文本文件，用来查看模拟的进度；
+- 原子的位置和速度，可以保存在内存里（`frames`），也可以用 `iterate` 逐帧读取，边模拟边写文件或分析。
 
 ## `thermo` 的列 { #columns-of-thermo }
 
-`thermo` 是迄今全部运行的 polars `DataFrame`，每次运行中每 `thermo` 步一行，开始和结束时各一行。
+`thermo` 是 polars 的 `DataFrame`，包含到目前为止的所有模拟。每段模拟开始时记一行，之后每 `thermo` 步记一行，结束时再记一行。如果一段模拟紧接着上一段开始，交接的那一步只有一行。只属于某个系综或控制项的列，在其他模拟的行里是空值（null）。
 
 | `thermo` 的列 | 类型 | 单位 | 含义 |
 |---|---|---|---|
 | `step` | int64 | | 时间步序号 |
 | `time` | float64 | ps | 时间 |
-| `temperature` | float64 | K | 温度，由 3N − 3 个方向（或 `movable` 列放开的方向）的动能得到 |
+| `temperature` | float64 | K | 温度，由 3N − 3 个方向的动能算出；如果 `movable` 列或控制项固定或移动了原子，就只算仍能自由运动的方向 |
 | `potential_energy`、`kinetic_energy`、`total_energy` | float64 | eV | 全部原子的能量 |
-| `internal_energy` | float64 | eV | 电子处于某温度时，即[带 `electron_temperature` 的 DFT](../dft/warm-dense-matter.md#free-energy-and-internal-energy)：包含电子自由能的 `total_energy` 减去其 −TS |
-| `pressure` | float64 | GPa | 压强；在 MDAPY 中使用不给维里的计算器时为 NaN |
+| `internal_energy` | float64 | eV | 用于电子有温度的情况，例如[设了 `electron_temperature` 的 DFT](../dft/warm-dense-matter.md#free-energy-and-internal-energy)。这时 `total_energy` 包含电子的自由能，而这一列是 `total_energy` 去掉电子的熵项 −TS |
+| `pressure` | float64 | GPa | 压强。在 MDAPY 中，如果计算器不计算维里，则为 NaN |
 | `volume` | float64 | Å³ | 盒子体积 |
-| `stress` | (6,) float64 | GPa | 按 Voigt 顺序 xx、yy、zz、yz、xz、xy 的应力，拉伸时为正，坐标轴与 `system` 相同 |
-| `hugoniot` | float64 | K | `"nphug"` 时：状态离 Hugoniot 曲线有多远，即它缺少的能量除以 1 K 的动能：见 [Hugoniostat](hugoniostat.md) |
-| `shock_velocity`、`particle_velocity` | float64 | Å/ps | `"nphug"` 时：到达该状态的定常冲击波速度及其波后物质的速度；`"msst"` 时给出后者 |
-| `rayleigh`、`lagrangian_position`、`msst_energy` | float64 | GPa、Å、eV | `"msst"` 时：见[多尺度冲击技术](msst.md#parameters) |
-| `<name>_force` | (3,) float64 | eV/Å | 命名的 [`Move`](controls.md) 时，势函数作用在其原子上的力；命名的 [`Indenter`](indentation.md#parameters) 时，原子作用在压头上的力 |
-| `<name>_energy` | float64 | eV | 命名的 [`Langevin`](controls.md) 时，自运行开始以来它给其原子组的热量，取走热量时为负；命名的 `Indenter` 时为其能量 |
-| `primitive_kinetic_energy`、`spring_energy`、`ring_polymer_energy` | float64 | eV | 有 `beads` 时：见[路径积分](pimd.md#results)，其能量、温度和压强为量子估计量 |
-| `electronic_loss` | float64 | eV | 有 [`ElectronicStopping`](electronic-stopping.md) 时，自运行开始以来原子传给电子的能量 |
-| `electron_temperature`、`electron_energy` | float64 | K、eV | 有 [`TwoTemperature`](two-temperature.md#results) 时，含电子的各格子上电子的平均温度，以及电子能量 |
-| `magnetization`、`mean_moment`、`magnetic_energy`、`spin_temperature` | (3,) float64、float64、float64、float64 | μ<sub>B</sub>、μ<sub>B</sub>、eV、K | 有[运动的磁矩](spin-lattice.md#results)时：原子的平均磁矩、磁矩大小的平均值、磁矩的能量及其温度 |
-| `<name>_attempted`、`<name>_accepted` | int64 | | 命名的 [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 时，自运行开始以来尝试和接受的交换次数；其 `<name>_energy` 是交换增加的势能 |
-| `<name>_sweeps` | float64 | | 带 `max_distance` 的命名 `SwapAtoms` 时，自运行开始以来每对[近邻](swap-monte-carlo.md#swaps-of-neighbors)平均被尝试的次数 |
-| `atoms`、`<name>_arrived`、`<name>_left` | int64 | | 有 [`Deposit`](deposition.md#results) 时，原子数；命名的控制项给出自运行开始以来到达和移出的原子数；其 `<name>_energy` 是两者增加的能量 |
-| `<name>_lambda` | float64 | | 命名的 [`Switch`](switching.md) 时，λ |
-| `<name>_difference` | float64 | eV | 命名的 `Switch` 时，目标势的能量减去原势的能量 |
+| `stress` | (6,) float64 | GPa | 应力，按 Voigt 顺序 xx、yy、zz、yz、xz、xy 排列，拉伸时为正，坐标轴与 `system` 相同 |
+| `hugoniot` | float64 | K | 用于 `"nphug"` 和 `"msst"`：当前状态离 Hugoniot 曲线有多远，即它还缺的能量除以 N_f k_B，其中 N_f 是自由度的数目。见 [Hugoniostat](hugoniostat.md) |
+| `shock_velocity`、`particle_velocity` | float64 | Å/ps | 用于 `"nphug"`：到达当前状态的定常冲击波的速度，以及波后物质的速度。`"msst"` 只记录后者 |
+| `rayleigh`、`lagrangian_position`、`msst_energy` | float64 | GPa、Å、eV | 用于 `"msst"`，见[多尺度冲击技术](msst.md#parameters) |
+| `<name>_force` | (3,) float64 | eV/Å | [`Move`](controls.md) 设了名称时，是势函数作用在这组原子上的力；[`Indenter`](indentation.md#parameters) 设了名称时，是原子作用在压头上的力 |
+| `<name>_energy` | float64 | eV | [`Langevin`](controls.md) 设了名称时，是这段模拟开始以来热浴传给这组原子的热量，取走热量时为负；`Indenter` 设了名称时，是压头的能量 |
+| `primitive_kinetic_energy`、`spring_energy`、`ring_polymer_energy` | float64 | eV | 设了 `beads` 时才有。这时能量、温度和压强都由量子估计量算出，见[路径积分](pimd.md#results) |
+| `electronic_loss` | float64 | eV | 使用 [`ElectronicStopping`](electronic-stopping.md) 时，这段模拟开始以来原子传给电子的能量 |
+| `electron_temperature`、`electron_energy` | float64 | K、eV | 使用 [`TwoTemperature`](two-temperature.md#results) 时，电子的平均温度（对含有电子的格子取平均）和电子的能量 |
+| `magnetization`、`mean_moment`、`magnetic_energy`、`spin_temperature` | (3,) float64、float64、float64、float64 | μ<sub>B</sub>、μ<sub>B</sub>、eV、K | [磁矩参与运动](spin-lattice.md#results)时：原子的平均磁矩（矢量）、磁矩大小的平均值、磁矩的能量和磁矩的温度 |
+| `<name>_attempted`、`<name>_accepted` | int64 | | [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics) 设了名称时，这段模拟开始以来尝试和接受的交换次数。它的 `<name>_energy` 是这些交换增加的势能 |
+| `<name>_sweeps` | float64 | | `SwapAtoms` 设了名称和 `max_distance` 时，这段模拟开始以来每对[近邻](swap-monte-carlo.md#swaps-of-neighbors)平均尝试过多少次 |
+| `atoms`、`<name>_arrived`、`<name>_left` | int64 | | 使用 [`Deposit`](deposition.md#results) 时的原子数。如果设了名称，还记录这段模拟开始以来到达和移除的原子数；它的 `<name>_energy` 是两者合起来增加的能量 |
+| `<name>_lambda` | float64 | | [`Switch`](switching.md) 设了名称时，λ 的值 |
+| `<name>_difference` | float64 | eV | `Switch` 设了名称时，目标势函数的能量减去原势函数的能量 |
 
 ## 日志 { #log }
 
-给出 `log` 时，动力学边运行边写出它在做什么，使长时间运行能显示进度，例如在终端用 `tail -f md.log`：
+想随时了解长时间模拟的进度，就给 `MolecularDynamics` 设 `log`。日志每写一行都立即存入文件，所以可以在终端用 `tail -f md.log` 查看：
 
 ```python
 from mdapy.build import build_crystal
@@ -67,11 +71,24 @@ with MolecularDynamics(crystal, copper, timestep=0.002, log="md.log") as md:
 # run 1: 200 steps in 0.06 s; 3340.2 steps/s, 1.67 million atom-steps/s, 577.2 ns/day
 ```
 
-每次运行写出其设置、每 `thermo` 步一行（即 `thermo` 记录的行，带 `wall`，即自运行开始的秒数）以及速度；提前停止（被取消或失败）的运行会说明停在哪里。引擎是 CPU 上的 MDAPY 及其线程数，GPU 上的 MDAPY 及其显存、计算能力、多处理器数和精度，或 LAMMPS 及其进程数和命令行参数；机器一行是 CPU、其逻辑核数、本进程可用的核数和内存，名称同 `mdapy.show_versions()`，MPI 下为主进程的信息。[能量最小化](minimize.md)和[弹性带](neb.md)也在表头写出机器，势函数在 GPU 上时还写出该 GPU。非数字行的行首为 `#`，因此 `numpy.loadtxt("md.log")` 把每次运行的行读作一张表。MPI 下只有主进程写日志。`MolecularDynamics` 的每次运行和 `iterate` 写入同一日志，`close` 关闭它。自带日志的计算器（例如 [DFT](../dft/logs.md#in-molecular-dynamics)）写到另一个文件：两者用同一文件会抛出 `InvalidParameter`，因为它们的行格式不同。
+日志开头说明这次模拟的情况：
 
-## 写入文件的帧 { #frames-in-files }
+- `engine` 是移动原子的程序。它可能是 CPU 上的 MDAPY，后面写线程数；也可能是 GPU 上的 MDAPY，后面写显存、计算能力（compute capability）、多处理器数和精度；还可能是 LAMMPS，后面写进程数和命令行参数。
+- `machine` 依次是 CPU 型号、逻辑 CPU 数、本进程可用的逻辑 CPU 数和内存，与 `mdapy.show_versions()` 显示的相同。使用 MPI 时，写的是主进程所在的机器。
 
-`save_every` 保存的帧随 `MolecularDynamics` 或其 `frames` 的存在而留在内存中，每帧每个原子约 60 字节：一百帧、一百万个原子需要 6 GB。`iterate` 同 `run` 一样运行，但运行到哪一帧就给出哪一帧，一帧也不保留，因此 [`mdapy.io.write`](../structures/io.md) 可以在运行进行时把它们逐个写入文件，[`read_trajectory`](../structures/trajectory.md) 再逐个读回：
+接下来，每段模拟先写自己的设置，再每 `thermo` 步写一行 `thermo` 的主要列，结束时写运行速度。最后一列 `wall` 是这段模拟开始以来的秒数。如果模拟被取消或出错，日志会写明停在哪一步。
+
+凡不是数据的行都以 `#` 开头，所以 `numpy.loadtxt("md.log")` 能把所有模拟的数据读成一张表。同一个 `MolecularDynamics` 的 `run` 和 `iterate` 都写进同一个日志，直到调用 `close` 才关闭。使用 MPI 时，只有主进程写日志。
+
+有的计算器也能写日志，例如 [DFT](../dft/logs.md#in-molecular-dynamics)。请给它另设一个文件：两种日志的列不同，如果用了同一个文件，MDAPY 会抛出 `InvalidParameter`。
+
+[能量最小化](minimize.md)和[微动弹性带](neb.md)也能写日志，开头同样写明机器，以及势函数所用的 GPU。
+
+## 把帧写入文件 { #frames-in-files }
+
+用 `save_every` 保存的帧一直留在内存里，直到 `MolecularDynamics` 和它的 `frames` 都不再使用。每帧每个原子约占 60 字节，所以一百万个原子的一百帧需要 6 GB。
+
+体系很大或模拟很长时，请改用 `iterate`。它和 `run` 一样进行模拟，但每到要保存的一步就把这一帧交给你，自己不保留。这样，模拟还在进行，[`mdapy.io.write`](../structures/io.md) 就能把各帧逐个写入文件；[`read_trajectory`](../structures/trajectory.md) 也能逐帧读回来：
 
 <!-- skip-test -->
 ```python
@@ -90,7 +107,7 @@ with read_trajectory("frames.xyz") as trajectory:
         print(frame.info["time"], cna.compute(frame).counts()["fcc"])
 ```
 
-也可以不经文件，边来边分析：
+也可以不写文件，直接分析每一帧：
 
 <!-- skip-test -->
 ```python
@@ -100,12 +117,23 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
         print(frame.info["time"], cna.compute(frame).counts()["fcc"])
 ```
 
-每一帧都是一个 `System`，形式与 `system` 给出的相同：原子按 `system` 中的顺序排列，带全精度的速度、镜像和其他列、盒子，以及 `info` 中的步数和时间，LAMMPS 和 MDAPY 中都一样。运行随帧的读取而推进（从第一帧起），读取停止处运行就停止，例如用 `break` 跳出循环时，已运行的步数保留；读取帧期间，该动力学不接受其他 `run`、`iterate`、`velocities` 或 `command`。和 `save_every` 一样，若上一次运行没有给出开始时的原子，它会给出开始时的原子，使相继运行的帧首尾相接、各出现一次。
+每一帧都是一个 `System`，与 `md.system` 的形式相同：包含盒子，原子按初始体系的顺序排列，速度、镜像标志和其他列都是全精度。`info` 里有步数和时间。在 LAMMPS 和 MDAPY 中都是这样。
 
-[在 LAMMPS 中](in-lammps.md#frames-from-a-dump)，LAMMPS 的 `dump` 也能写出帧。
+只有在你读取帧的时候，模拟才往前走：
+
+- 读第一帧时模拟才开始，停止读取时模拟就停下，例如在 `for` 循环里用 `break`。已经走过的步数会保留。如果把迭代器存进了变量，请调用它的 `close()` 来结束这段模拟。
+- 在此之前，同一个 `MolecularDynamics` 不接受新的 `run`、`iterate`、`velocities` 或 `command`。
+
+和 `run` 的 `save_every` 一样，`iterate` 也会返回开始时的原子，除非上一段模拟已经返回过。所以把连续几段模拟的帧接在一起，每一步只出现一次。
+
+使用 LAMMPS 计算器时，也可以让 LAMMPS 用 [`dump`](in-lammps.md#frames-from-a-dump) 写出各帧。
 
 ## 错误 { #errors }
 
-当 `log` 既不是路径也不是流，或无法写入时，抛出 `InvalidParameter`；`iterate` 抛出 `run` 会抛出的异常，选项方面的立即抛出，其余在读取帧时抛出，没有 `save_every` 时抛出 `InvalidParameter`；读取 `iterate` 的帧期间，`run`、`iterate`、`velocities` 和 `command` 抛出 `InvalidParameter`。见[运行](running.md#errors)。
+- `log` 既不是路径也不是流，或者文件无法写入时，抛出 `InvalidParameter`。
+- `iterate` 没有设 `save_every` 时，抛出 `InvalidParameter`。它在调用时就检查各个参数，`run` 的其他错误则在读取帧的过程中抛出。
+- 还在读取 `iterate` 的帧时，调用 `run`、`iterate`、`velocities` 或 `command` 会抛出 `InvalidParameter`。
 
-<!-- translated from 9b654edbfd85 -->
+`run` 的错误见[运行分子动力学](running.md#errors)。
+
+<!-- translated from af4c05685228 -->

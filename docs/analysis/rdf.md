@@ -1,7 +1,10 @@
 # Radial distribution function
 
-`RadialDistributionFunction` gives the radial distribution function g(r) of
-a system and its partial functions for each pair of elements.
+The radial distribution function g(r) tells how many atoms are at the distance r from an
+atom, compared with atoms spread evenly at the same density. Its peaks are the shells of
+neighbors, and their positions, heights and widths tell crystals, glasses and liquids
+apart. In MDAPY it is the class `RadialDistributionFunction`, which also computes the
+partial functions of each pair of elements:
 
 ```python
 import numpy as np
@@ -18,8 +21,9 @@ rdf.pair("Cu", "Ni")  # a partial function
 rdf.coordination[-1]  # mean number of neighbors closer than 8 Å
 ```
 
-Plotted with [`mdapy.visualization.plot`](visualization/plots.md), for a
-larger alloy whose atoms are shaken by 0.12 Å as at a finite temperature:
+The next example is a larger alloy, whose atoms are displaced at random by 0.12 Å along
+each axis (standard deviation), as if they vibrated. The figure is drawn with
+[`mdapy.visualization.plot`](visualization/plots.md):
 
 ```python
 from mdapy.build import build_crystal, random_alloy
@@ -39,9 +43,9 @@ with plot.style():
 
 ![Partial radial distribution functions](images/rdf.png)
 
-*The three partial functions of the random alloy agree: Cu and Ni share the
-sites at random. The peaks are the neighbor shells of fcc at
-a/√2, a, a√(3/2), a√2 and beyond.*
+*The three partial functions of the random alloy. They nearly coincide, because Cu and Ni
+share the sites at random. The first peaks are the neighbor shells of fcc at the distances
+a/√2, a, a√(3/2) and a√2, with the lattice constant a = 3.6 Å.*
 
 ## Parameters
 
@@ -50,14 +54,13 @@ a/√2, a, a√(3/2), a√2 and beyond.*
 | `cutoff` | float64 | | Å | largest distance; it may exceed half the box, periodic images count |
 | `bins` | int32 | 200 | | number of bins of equal width from 0 to `cutoff` |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must reach `cutoff`; without one, the pairs are counted as they are found,
-never stored. Partial functions need an `element` column.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, its cutoff must be at
+least `cutoff`. The partial functions need an `element` column.
 
 ## Results
 
-A `RadialDistributionResult`:
+`compute` returns a `RadialDistributionResult`:
 
 | Attribute or method | Type | Meaning |
 |---|---|---|
@@ -70,16 +73,16 @@ A `RadialDistributionResult`:
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a `cutoff` that is not
-positive or fewer than one bin; `compute` raises it for a neighbor list that
-does not fit, and `pair` for a pair of elements without a function.
+The constructor raises `InvalidParameter` when `cutoff` is not positive or `bins` is
+smaller than 1. `compute` raises it when the neighbor list does not fit. `pair` raises it
+when the result has no function for the two elements.
 
 ## Definition
 
-With $n_k$ the number of ordered pairs $(i, j)$, $j$ any atom or periodic
-image other than $i$ itself, at a distance in bin $k$ from $r_k$ to
-$r_{k+1}$, and $n^{ab}_k$ those with $i$ of element $a$ and $j$ of element
-$b$,
+The bin $k$ holds the distances from $r_k$ to $r_{k+1}$. Let $n_k$ be the number of
+ordered pairs $(i, j)$ with a distance in this bin, where $j$ is any atom or periodic
+image other than $i$ itself. Let $n^{ab}_k$ be the number of those pairs in which $i$ is
+of element $a$ and $j$ of element $b$. Then
 
 $$
 g(r_k) = \frac{V}{N^2}\, \frac{n_k}{\tfrac{4}{3}\pi\,(r_{k+1}^3 - r_k^3)},
@@ -87,18 +90,25 @@ g(r_k) = \frac{V}{N^2}\, \frac{n_k}{\tfrac{4}{3}\pi\,(r_{k+1}^3 - r_k^3)},
 g_{ab}(r_k) = \frac{V}{N_a N_b}\, \frac{n^{ab}_k}{\tfrac{4}{3}\pi\,(r_{k+1}^3 - r_k^3)},
 $$
 
-with $V$ the volume of the box, $N$ the number of atoms and $N_a$ that of
-element $a$; a pair at distance $r$ is in bin $\lfloor r / \Delta r \rfloor$, with
-$\Delta r = r_{k+1} - r_k$ the width of a bin, `cutoff` over `bins`.
-The partial functions add up as $g = \sum_{a,b} x_a x_b\, g_{ab}$ with the
-fractions $x_a = N_a / N$. The volume is that of the box also along
-directions that are not periodic, where $g$ does not tend to 1.
+where $V$ is the volume of the box, $N$ the number of atoms and $N_a$ the number of atoms
+of element $a$. All bins have the width $\Delta r = r_{k+1} - r_k$, which is `cutoff`
+divided by `bins`, and a pair at the distance $r$ is in the bin
+$\lfloor r / \Delta r \rfloor$.
 
-This is the normalization of OVITO. LAMMPS `compute rdf` divides by
-$N(N - 1)$ instead of $N^2$, and by $N_a(N_a - 1)$ for like pairs, so its
-values are larger by about $N / (N - 1)$.
+The partial functions add up to the total one, $g = \sum_{a,b} x_a x_b\, g_{ab}$, with the
+fractions $x_a = N_a / N$.
+
+**Boxes that are not periodic.** $V$ is always the volume of the box. In a box with a
+direction that is not periodic, atoms near the boundary have fewer neighbors, and $g$ does
+not tend to 1 at large distances.
+
+**Other programs.** OVITO normalizes in the same way. LAMMPS `compute rdf` divides by
+$N(N - 1)$ instead of $N^2$, and by $N_a(N_a - 1)$ for pairs of the same element. Its
+values are therefore larger by a factor of $N / (N - 1)$, or $N_a / (N_a - 1)$ for these
+pairs.
 
 ## See also
 
-- OVITO [Coordination analysis](https://docs.ovito.org/reference/pipelines/modifiers/coordination_analysis.html).
-- LAMMPS [`compute rdf`](https://docs.lammps.org/compute_rdf.html).
+- OVITO has the same function in its [Coordination
+  analysis](https://docs.ovito.org/reference/pipelines/modifiers/coordination_analysis.html).
+- LAMMPS has it as [`compute rdf`](https://docs.lammps.org/compute_rdf.html).

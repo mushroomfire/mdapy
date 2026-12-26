@@ -1,9 +1,12 @@
 # Atomic temperature
 
-`AtomicTemperature` gives each atom the temperature of the group formed by
-the atom and its neighbors, from their velocities relative to the group's
-center of mass; it shows hot spots, for example around a collision cascade
-or a moving crack.
+A simulation box can be hot in one place and cold in another, for example around a
+collision cascade or a moving crack. The atomic temperature shows such hot spots. For each
+atom, it is the temperature of the group formed by the atom and its neighbors, from their
+velocities relative to the center of mass of the group.
+
+In MDAPY it is the class `AtomicTemperature`. The example computes it for a copper crystal
+at 300 K:
 
 ```python
 import numpy as np
@@ -24,8 +27,8 @@ result.temperature.mean()  # about 300 K
 system = system.with_columns(result)  # the column 'temperature'
 ```
 
-A thermal spike: atoms near the middle of a larger crystal move as if at
-2300 K, the others at 300 K:
+The next example is a thermal spike. The atoms near the middle of a larger crystal have
+velocities of about 2300 K, and the others of 300 K:
 
 ```python
 from mdapy.build import build_crystal
@@ -45,51 +48,54 @@ render(spike, "images/temperature.png", atoms=x[:, 1] < 0, color=local, colormap
 
 ![Atomic temperature of a thermal spike](images/temperature.png)
 
-*The crystal cut through the middle: the temperature averaged over the
-neighbors within 5 Å, from 300 K (blue) to about 2000 K in the core (red).*
+*A crystal with a thermal spike, cut through the middle. The color is the temperature over
+the neighbors within 5 Å, from 300 K (blue) to about 2000 K in the core (red).*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cutoff` | float64 | | Å | the neighbors closer than it form the group of an atom |
+| `cutoff` | float64 | | Å | neighbors closer than this distance belong to the group of an atom |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must reach `cutoff`; without one, the neighbors are found and used at once,
-never stored. The system needs the `velocities` in Å/ps and the `mass`
-column in amu, else an `element` column for the standard atomic weights.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). A neighbor list that you pass must reach `cutoff`.
+
+The system needs `velocities` in Å/ps. The masses come from the `mass` column in amu.
+Without this column, MDAPY uses the standard atomic weights of the elements in the
+`element` column.
 
 ## Results
 
-A `TemperatureResult`:
+`compute` returns a `TemperatureResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `temperature` | (N,) float64 | the temperature in K of each atom and its neighbors; NaN for an atom without neighbors; its column `temperature` |
+| `temperature` | (N,) float64 | the temperature in K of each atom and its neighbors, NaN for an atom without neighbors; written to the column `temperature` |
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a cutoff that is not positive;
-`compute` raises it for a neighbor list that does not fit, and
-`MissingProperty` without `velocities` or without both `mass` and `element`.
+The constructor raises `InvalidParameter` when the cutoff is not positive. `compute`
+raises it when the neighbor list does not fit. It raises `MissingProperty` when the system
+has no `velocities`, or neither a `mass` nor an `element` column.
 
 ## Definition
 
-For the group $G_i$ of atom $i$ and its neighbors closer than the cutoff,
-$n_i$ atoms with masses $m_j$ and velocities $\mathbf v_j$, the temperature of atom $i$
-is $T_i$, with $k_B$ the Boltzmann constant and $\bar{\mathbf v}_i$ the velocity of the
-center of mass of the group,
+The group $G_i$ of atom $i$ consists of the atom and its neighbors within the cutoff. It
+has $n_i$ atoms with masses $m_j$ and velocities $\mathbf v_j$. The temperature $T_i$ of
+atom $i$ is
 
 $$
 T_i = \frac{1}{3(n_i - 1)\, k_B} \sum_{j \in G_i} m_j
 \lvert \mathbf v_j - \bar{\mathbf v}_i \rvert^2 ,
 \qquad
-\bar{\mathbf v}_i = \frac{\sum_{j \in G_i} m_j \mathbf v_j}{\sum_{j \in G_i} m_j} .
+\bar{\mathbf v}_i = \frac{\sum_{j \in G_i} m_j \mathbf v_j}{\sum_{j \in G_i} m_j} ,
 $$
 
-Removing the motion of the center of mass takes three of the $3 n_i$
-degrees of freedom, so that a group in equilibrium at a temperature $T$ has
-$T_i = T$ on average and a uniform drift of the atoms changes nothing.
-Periodic images of the atom itself are not counted, and an atom of which several images
-lie within the cutoff, in a small box, counts once.
+where $k_B$ is the Boltzmann constant and $\bar{\mathbf v}_i$ is the velocity of the
+center of mass of the group.
+
+Subtracting the motion of the center of mass removes three of the $3 n_i$ degrees of
+freedom. A group in equilibrium at a temperature $T$ therefore has $T_i = T$ on average,
+and a uniform drift of the atoms changes nothing. In a small periodic box, a neighbor
+within the cutoff through several images is counted once, and the images of the atom
+itself are not counted.

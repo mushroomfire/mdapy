@@ -1,10 +1,10 @@
 # 用 MDAPY 绘制图表
 
-`mdapy.visualization.plot` 把 MDAPY 的结果变成论文和报告用的图：一套样式、期刊栏宽的图幅、常见结果的绘图，以及保存为 PDF、SVG 和 PNG。本页用 `plot` 及它返回的坐标轴作图，并改变外观（从文字大小到线条颜色），全程不导入 matplotlib。全部函数见[绘图](../analysis/visualization/plots.md)。
+`mdapy.visualization.plot` 把 MDAPY 的结果画成论文和报告用的图。它提供一套样式、与期刊栏宽相同的图幅、常见结果的绘图，并能保存为 PDF、SVG 和 PNG。本页用 `plot` 和它返回的坐标轴作图，并改变图的外观，从文字大小到线条颜色。这些都不需要导入 matplotlib。[绘图](../analysis/visualization/plots.md)一页介绍了每个函数。
 
 ## 数据 { #the-data }
 
-铜的径向分布函数，原子偏离格点 0.05、0.10 和 0.15 Å（如同热运动所致）：
+图中画的是铜的径向分布函数。原子随机偏离格点，沿每个坐标轴位移的标准差为 0.05、0.10 和 0.15 Å，就像热振动造成的那样：
 
 ```python
 import numpy as np
@@ -24,7 +24,7 @@ for shake in shakes:
 
 ## 第一张图 { #a-first-figure }
 
-`plot.style()` 在作图期间保持样式，`plot.figure` 给出宽度为期刊单栏（88 mm）的图及其坐标轴，坐标轴的方法在图上绘制：
+样式对 `with plot.style():` 内创建的每张图都有效。`plot.figure` 创建一张宽度为期刊单栏（88 mm）的图，并返回图和坐标轴。然后用坐标轴的方法绘制：
 
 ```python
 from mdapy.visualization import plot
@@ -39,15 +39,15 @@ with plot.style():
     plot.save(fig, "images/plotting-first", formats=("png",))
 ```
 
-![原子位移三种幅度的铜的径向分布函数](images/plotting-first.png)
+![铜的径向分布函数，原子的随机位移有三种幅度](images/plotting-first.png)
 
-*期刊样式：7 磅文字、1 磅线宽、无上边框和右边框线，颜色采用色盲读者也能区分的 Okabe 与 Ito 配色。*
+*默认样式下的三条径向分布函数。文字为 7 磅，线宽为 1 磅，上边和右边没有边框线，颜色采用 Okabe 和 Ito 的配色，色盲读者也能区分。*
 
-`plot.figure` 接受 `"single"`（88 mm）、`"double"`（180 mm）或以 mm 为单位的宽度，以及以 mm 为单位的高度（默认为宽度的 3/4）。每条线自动取下一种颜色。
+`plot.figure` 的宽度可以是 `"single"`（88 mm）、`"double"`（180 mm）或以 mm 为单位的数值。也可以给出以 mm 为单位的高度，默认为宽度的 3/4。每条线自动使用下一种颜色。
 
 ## 图的外观 { #the-look-of-a-figure }
 
-`style` 的选项可以改变文字大小、线宽以及线条依次使用的颜色。做幻灯片时，在更宽的图上用更大的文字和更粗的线：
+`style` 的选项可以改变文字大小、线宽，以及线条依次使用的颜色。例如，幻灯片需要在更宽的图上使用更大的文字和更粗的线：
 
 ```python
 with plot.style(font_size=12, line_width=2.0, colors=["#1b9e77", "#d95f02", "#7570b3"]):
@@ -62,7 +62,7 @@ with plot.style(font_size=12, line_width=2.0, colors=["#1b9e77", "#d95f02", "#75
 
 ![用于幻灯片的同一张图，文字更大、线更粗、颜色不同](images/plotting-slide.png)
 
-*160 mm × 90 mm 的图，文字 12 磅，线宽 2 磅，三种自定义颜色。*
+*同样的数据画在 160 mm × 90 mm 的图上，文字为 12 磅，线宽为 2 磅，使用三种自选颜色。*
 
 | 选项 | 默认值 | 改变什么 |
 |---|---|---|
@@ -71,11 +71,11 @@ with plot.style(font_size=12, line_width=2.0, colors=["#1b9e77", "#d95f02", "#75
 | `colors` | `plot.COLORS` | 线和点依次使用的颜色：一种颜色，如 `"black"`，或多种，可用名称（`"tab:red"`）、十六进制（`"#d95f02"`）或灰度（`"0.5"`） |
 | `settings` | | 任何其他设置，用 matplotlib 中的名称 |
 
-`plot.COLORS` 包含默认的八种颜色，因此 `colors=plot.COLORS[3:]` 从第四种开始。
+`plot.COLORS` 包含八种默认颜色，因此 `colors=plot.COLORS[3:]` 从第四种开始。
 
 ## 按名称设置其他内容 { #anything-else-by-its-name }
 
-外观的其他每个部分在 matplotlib 中都有对应设置，`settings` 按名称接受它们。例如四边刻度朝内、网格以及图例边框：
+外观的其他每个部分在 matplotlib 中都有对应的设置，`settings` 按名称接受这些设置。下面的图四边都有朝内的刻度，并有网格和图例边框：
 
 ```python
 with plot.style(
@@ -102,9 +102,9 @@ with plot.style(
 
 ![刻度朝内、带网格和图例边框的图](images/plotting-settings.png)
 
-*这些设置的优先级高于 `style` 的其他选项。*
+*同样的数据，使用这些设置。如果某个设置与 `style` 的其他选项冲突，以该设置为准。*
 
-常改的设置：
+下面这些设置经常需要改变：
 
 | 设置 | 示例 | 作用 |
 |---|---|---|
@@ -118,11 +118,11 @@ with plot.style(
 | `legend.frameon` | `True` | 图例边框 |
 | `savefig.dpi` | `300` | 用 `fig.savefig` 保存图片的分辨率；`plot.save` 以每英寸 300 点写 PNG |
 
-[matplotlib 的清单](https://matplotlib.org/stable/users/explain/customizing.html)列出了全部设置；未知的名称或值会抛出 `InvalidParameter`，并附 matplotlib 的错误信息。
+[matplotlib 文档](https://matplotlib.org/stable/users/explain/customizing.html)列出了全部设置。未知的名称或值会抛出 `InvalidParameter`，并附上 matplotlib 的错误信息。
 
 ## 让某一条线不同 { #one-line-differently }
 
-样式作用于每条线；单次调用的选项只作用于一条线。坐标轴的方法用来设置图的其余部分：
+样式作用于每条线。如果只改变一条线，就在绘制它的调用中给出选项。坐标轴的方法可以改变图的其余部分：
 
 ```python
 fit = rdfs[2]
@@ -144,7 +144,7 @@ with plot.style():
 
 ![一条灰色粗线、另一条虚线，并标出各壳层距离](images/plotting-lines.png)
 
-*fcc 的前三个壳层，位于 a/√2、a 和 a√(3/2)。*
+*其中两条函数，一条画成灰色粗线，一条画成虚线。点状线标出 fcc 的前三个近邻壳层，位于 a/√2、a 和 a√(3/2)。*
 
 | 要改变 | 调用 |
 |---|---|
@@ -161,7 +161,7 @@ with plot.style():
 
 ## 多个子图 { #several-panels }
 
-`plot.figure` 用 `nrows` 和 `ncols` 给出多个子图，MDAPY 的绘图函数可以画在其中任意一个上：这里依次是 CuNi 合金的偏径向分布函数、位移后的铜按共近邻分析得到的结构，以及纳米颗粒中原子的近邻数随到中心距离的变化。
+`plot.figure` 用 `nrows` 和 `ncols` 创建多个子图，MDAPY 的绘图函数可以画在其中任意一个上。这张图有三个子图：CuNi 合金的偏径向分布函数，共近邻分析在有随机位移的铜中找到的结构，以及纳米颗粒中每个原子的近邻数随它到中心距离的变化。
 
 ```python
 from mdapy.analysis import CoordinationNumber
@@ -200,15 +200,15 @@ with plot.style():
 
 ![三个子图：偏径向分布函数、结构计数和配位数随距离的变化](images/plotting-panels.png)
 
-*a：CuNi 的偏分布函数。b：位移后的铜除位移最大的原子外均为 fcc。c：纳米颗粒内部有 12 个近邻，表面处较少。*
+*a：CuNi 的偏径向分布函数。b：位移为 0.15 Å 的铜中的结构。大多数原子（83 %）仍被识别为 fcc，其余原子的周围环境畸变过大。c：纳米颗粒中的配位数。内部原子有 12 个近邻，表面原子的近邻较少。*
 
-`plot.figure` 中的 `sharex=True` 或 `sharey=True` 使各子图共用一个坐标轴，`plot.panel_label` 在每个子图左上方加一个粗体字母。MDAPY 的每个绘图函数都设置好标签并返回坐标轴，因此可以像其他图一样再叠加自己的线。
+在 `plot.figure` 中使用 `sharex=True` 或 `sharey=True`，各子图就共用一个坐标轴。`plot.panel_label` 在子图的左上方写一个粗体字母。MDAPY 的每个绘图函数都会设置标签并返回坐标轴，因此可以像其他图那样再叠加自己的线。
 
 ## 保存 { #saving }
 
-`plot.save(fig, "figure")` 写出 `figure.pdf`、`figure.svg` 和 `figure.png`：PDF 和 SVG 把文字保留为文字（可用 Illustrator 或 Inkscape 修改），字体按期刊要求以 TrueType 嵌入；PNG 为每英寸 300 点。`formats` 从中选择几种，`fig.savefig("figure.tiff", dpi=600)` 可写任何其他格式。
+`plot.save(fig, "figure")` 写出 `figure.pdf`、`figure.svg` 和 `figure.png`。PDF 和 SVG 中的文字仍是文字，可以在 Illustrator 或 Inkscape 中编辑，字体按期刊的要求以 TrueType 嵌入。PNG 为每英寸 300 点。用 `formats` 可以只写出三种中的几种，用 `fig.savefig("figure.tiff", dpi=600)` 可以写出任何其他格式。
 
-在 notebook 中，图在其 `with plot.style():` 结束时显示，因为样式只在其内部有效：作图、修改和保存都在 `with` 内完成。
+样式只在 `with plot.style():` 内有效，因此创建、修改和保存图都要在其中完成。在 notebook 中，图在 `with` 块结束时显示。
 
 ## 另见 { #see-also }
 
@@ -218,4 +218,4 @@ with plot.style():
 
 返回[示例](index.md)。
 
-<!-- translated from 23c6cb74bd21 -->
+<!-- translated from a2878b6c5525 -->

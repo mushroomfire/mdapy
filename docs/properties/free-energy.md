@@ -2,14 +2,14 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](../simulation/gpu.md) with a potential there · [LAMMPS](../simulation/in-lammps.md)</p>
 
-`mdapy.properties.thermodynamics.free_energy(system, potential, temperatures)` gives the free
-energy of a solid or a liquid per atom from [molecular dynamics](../simulation/running.md), in
-MDAPY, or in LAMMPS for a [LAMMPS calculator](../simulation/potentials/lammps.md): at one temperature by
-switching to a system whose free energy is known, and from there to other
-temperatures by the enthalpy along a run.
+`free_energy` computes the free energy per atom of a solid or a liquid from [molecular
+dynamics](../simulation/running.md). At one temperature it changes the interaction gradually
+into that of a system whose free energy is known. From there it follows the free energy to
+other temperatures. The temperature at which the free energies of two phases are equal is
+where they coexist, for example the melting point.
 
-Solid argon at 40 K and zero pressure, with MDAPY's
-[Lennard-Jones](../simulation/potentials/pair-potentials.md) potential:
+The example is solid argon at 40 K and zero pressure, with the
+[Lennard-Jones](../simulation/potentials/pair-potentials.md) potential of MDAPY:
 
 ```python
 from mdapy.build import build_crystal
@@ -30,11 +30,13 @@ solid = free_energy(
 solid.free_energy, solid.dissipation  # about -0.0743 eV and 6e-5 eV per atom
 ```
 
-LAMMPS gives the same crystal −0.07428 eV per atom, and MDAPY −0.07430, the means
-of three seeds each, with standard errors of 1e-5 eV.
+For the same crystal LAMMPS gives −0.07428 eV per atom and MDAPY −0.07430. Both are means of
+three seeds, with standard errors of 1e-5 eV.
 
-The melting point of copper from the crossing of the free energies of its solid and
-its liquid, of 5324 atoms each, with the EAM potential of Mishin et al. on a
+## The melting point of copper
+
+The free energies of solid and liquid copper cross at the melting point. This example uses
+5324 atoms for each phase and the EAM potential of Mishin et al. on a
 [GPU](../simulation/gpu.md):
 
 <!-- skip-test -->
@@ -64,7 +66,7 @@ melting = solid.crossing(liquid)
 melting.temperature, melting.latent_heat  # 1327 K, 0.124 eV per atom
 ```
 
-The two phases of copper meet at its melting point:
+Plot the difference between the two free energies:
 
 <!-- skip-test -->
 ```python
@@ -81,161 +83,176 @@ with plot.style():
     plot.save(fig, "images/free-energy", formats=("png",))
 ```
 
-![Free energy of solid and liquid copper](images/free-energy.png)
+![Difference between the free energies of liquid and solid copper against temperature, crossing zero at 1327 K](images/free-energy.png)
 
-*Copper with the EAM potential of Mishin et al., 5324 atoms, in 29 minutes on one V100:
-the liquid has the lower free energy above 1327 K, as in LAMMPS, 1328 K. A
-millielectronvolt per atom is 11 K here.*
+*Free energy of the liquid minus that of the solid, for copper with the EAM potential of
+Mishin et al. Above 1327 K the liquid has the lower free energy. LAMMPS gives 1328 K. An
+error of 1 meV per atom shifts the crossing by 11 K. The calculation took 29 minutes on one
+V100.*
 
-These are the free energies of exactly these atoms in their periodic box, so they depend
-a little on the number of atoms, and so does where the phases meet: the same copper gives
-1331 K with 2048 atoms and 1326 K with 16384, and the
-[two-phase method](melting-point.md) with 16000 atoms agrees with the latter.
+The free energies are those of exactly these atoms in their periodic box. They depend a
+little on the number of atoms, and so does the temperature at which the phases meet. The
+same copper gives 1331 K with 2048 atoms and 1326 K with 16384. The [two-phase
+method](melting-point.md) with 16000 atoms agrees with the latter.
+
+## Before you start
 
 !!! warning "A smooth potential"
-    The potential must be continuous at its cutoff, as those fitted for metals
-    are; a Lennard-Jones potential needs `pair_modify shift yes`. A jump of the
-    energy at the cutoff is in the energies the integrals read, but not in the
-    forces that move the atoms, and it gave an error of 1.6 meV per atom at 60 K in
-    a crystal of argon.
+    The energy must go to zero continuously at the cutoff, as it does in potentials that
+    were fitted for metals. A Lennard-Jones potential needs `shift=True`, or
+    `pair_modify shift yes` in LAMMPS. Otherwise the energies that are integrated jump at
+    the cutoff, while the forces that move the atoms know nothing of the jump. In a crystal
+    of argon at 60 K this gave an error of 1.6 meV per atom.
 
-The atoms are classical, as in molecular dynamics: the free energy has no
-zero-point energy, and well below the Debye temperature the
-[quasi-harmonic approximation](quasi-harmonic.md) is better. In MDAPY the potential
-computes on the processor or on the [GPU](../simulation/gpu.md); LAMMPS needs its packages
-`EXTRA-FIX`, for solids, and `EXTRA-PAIR`, for liquids.
+**Classical atoms.** The atoms move classically, so the free energy has no zero-point
+energy. Well below the Debye temperature the [quasi-harmonic
+approximation](quasi-harmonic.md) is better.
+
+**The order of the temperatures.** Start a solid at the lowest temperature, where the
+crystal is stable, and go up. Start a liquid at the highest temperature and go down. A
+crystal that is heated too far melts, and a liquid that is cooled too far freezes.
+`free_energy` recognizes this from the enthalpy, repeats the scan over a shorter range, and
+leaves out the temperatures beyond it with a warning. In scans of 200 ps, crystals of
+copper, aluminum and nickel kept their structure up to about 1.2 times their melting point.
+
+**In LAMMPS.** With a [LAMMPS calculator](../simulation/potentials/lammps.md) the dynamics
+run in LAMMPS. It needs the package `EXTRA-FIX` for solids and `EXTRA-PAIR` for liquids.
+
+## Parameters
+
+`free_energy(system, potential, temperatures, *, phase="solid", pressure=0.0, timestep=0.001, equilibration=10.0, switching=50.0, scan=100.0, repeats=1, mixing=False, melt_temperature=None, barostat=None, seed=1, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the atoms, with an `element` column, in a box periodic in every direction: for a solid at their places in the crystal (relax them first), for a liquid anywhere, as it is melted first |
-| `potential` | `Calculator` | | | the interaction: any calculator of energies, forces and virials, on the processor or the GPU; in LAMMPS, a liquid needs one pair style, not a hybrid |
-| `temperatures` | float64 or (T,) float64 | | K | the free energy is calculated at the first and followed from there to the others, which lie on one side of it, in order |
+| `system` | `System` | | | the atoms, with an `element` column, in a box that is periodic in every direction. For a solid they are at their places in the crystal, so relax them first. For a liquid they can be anywhere, because the system is melted first. In MDAPY the masses are those of the `mass` column if there is one, and otherwise the standard ones of the elements. LAMMPS takes the standard ones, or those of the potential's file, and a run with other masses in the column is refused |
+| `potential` | `Calculator` | | | any calculator of energies, forces and virials, on the processor or the GPU. A liquid in LAMMPS needs a single pair style, not a hybrid |
+| `temperatures` | float64 or (T,) float64 | | K | the free energy is computed at the first temperature and followed from there to the others. They must go up or down in order |
 | `phase` | str | `"solid"` | | `"solid"` or `"liquid"` |
-| `pressure` | float64 or `None` | 0 | GPa | the pressure, for the Gibbs energy; `None` for the Helmholtz energy in the box of `system` |
+| `pressure` | float64 or `None` | 0 | GPa | the pressure, which gives the Gibbs energy. `None` keeps the box of `system` and gives the Helmholtz energy |
 | `timestep` | float64 | 0.001 | ps | the time step |
-| `equilibration` | float64 | 10 | ps | the time of each equilibration |
-| `switching` | float64 | 50 | ps | the time of each switching between two interactions |
-| `scan` | float64 | 100 | ps | the time of each run between the first and the last temperature |
-| `repeats` | int32 | 1 | | independent calculations at the first temperature, for `error` |
-| `mixing` | bool | `False` | | add the ideal entropy of mixing of a random solid solution, whose atoms do not exchange places in the dynamics; a liquid has it by itself |
-| `melt_temperature` | float64 | twice the first temperature | K | the temperature at which a liquid is melted |
-| `barostat` | str | `"aniso"`, `"iso"` for a liquid | | how the box changes, as in [`run`](../simulation/running.md#running); a liquid is always equilibrated with `"iso"`, and this acts on its runs over several temperatures only |
-| `seed` | int32 | 1 | | the seed of the random numbers |
-| `progress` | callable | `None` | | called as `progress(done, total)` with the steps run |
-| `cancel` | `CancelToken` | `None` | | stops the calculation, which raises `Cancelled` |
-
-Solids start from the first temperature low, near where the crystal is stable, and
-go up; liquids start high and come down. A crystal heated too far melts, and a
-liquid cooled too far freezes: when the enthalpy of a scan shows this, the scan is
-run again short of there, and the temperatures beyond are left out with a warning.
-In a scan of 200 ps a crystal kept its structure up to about 1.2 times its melting
-point, for copper, aluminum and nickel.
+| `equilibration` | float64 | 10 | ps | the duration of each equilibration |
+| `switching` | float64 | 50 | ps | the duration of each change from one interaction to another |
+| `scan` | float64 | 100 | ps | the duration of the run from the first temperature to the last, and of the run back |
+| `repeats` | int32 | 1 | | how many independent calculations are made at the first temperature, two or more for an `error` |
+| `mixing` | bool | `False` | | adds the ideal entropy of mixing of a random solid solution, because the atoms of a solid do not exchange places in the dynamics. A liquid has this entropy already, and `True` is refused for it |
+| `melt_temperature` | float64 | twice the first temperature | K | the temperature at which the liquid is melted |
+| `barostat` | str | `"aniso"`, `"iso"` for a liquid | | how the box may change, as in [`run`](../simulation/running.md#running). A liquid is always equilibrated with `"iso"`, so for a liquid this acts only on the runs over several temperatures |
+| `seed` | int32 | 1 | | the seed of the random numbers, positive |
+| `progress` | callable | `None` | | is called as `progress(done, total)` with the numbers of steps |
+| `cancel` | `CancelToken` | `None` | | stops the calculation, which then raises `Cancelled` |
 
 ## Results
 
-`free_energy` returns a `FreeEnergyResult`, all per atom; arrays are read-only.
+`free_energy` returns a `FreeEnergyResult`. All quantities are per atom, and arrays are
+read-only.
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
 | `temperatures` | (T,) float64 | K | the temperatures |
-| `pressure` | float64 or `None` | GPa | the pressure |
+| `pressure` | float64 or `None` | GPa | the pressure, `None` at constant volume |
 | `free_energy` | (T,) float64 | eV | the Gibbs energy, or the Helmholtz energy at constant volume |
-| `enthalpy` | (T,) float64 | eV | the enthalpy, or the energy at constant volume, smoothed |
-| `entropy` | (T,) float64 | eV/K | the entropy, $(H - G)/T$; classical, so negative at low temperatures |
-| `volume` | (T,) float64 | Å³ | the volume |
+| `enthalpy` | (T,) float64 | eV | the enthalpy, or the energy at constant volume. Along a scan it is smoothed |
+| `entropy` | (T,) float64 | eV/K | the entropy, $(H - G)/T$. It is that of classical atoms, and so becomes negative at low temperatures |
+| `volume` | (T,) float64 | Å³ | the volume, smoothed along a scan as well |
 | `phase` | str | | `"solid"` or `"liquid"` |
-| `error` | float64 or `None` | eV | the standard error at the first temperature from the `repeats`; `None` for one |
-| `dissipation` | (T,) float64 | eV | half the difference of the work there and back: near zero when the switching and the scan are slow enough and the phase stays as it is |
-| `system` | `System` | | the atoms in the box of the first temperature |
+| `error` | float64 or `None` | eV | the standard error at the first temperature from the `repeats`, `None` with a single one |
+| `dissipation` | (T,) float64 | eV | half the difference between the work on the way there and on the way back. It is close to zero when the switching and the scan are slow enough and the phase stays the same |
+| `system` | `System` | | the atoms in the mean box at the first temperature |
 
-`crossing(other)` gives where this phase and another at the same pressure have the
-same free energy, as a `PhaseCoexistence`:
+`solid.crossing(liquid)` finds where two phases at the same pressure have the same free
+energy. It returns a `PhaseCoexistence`, whose changes are those from the first phase to the
+second:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
 | `temperature` | float64 | K | the temperature |
-| `latent_heat` | float64 | eV | the change of enthalpy to the other phase |
-| `entropy` | float64 | eV/K | the change of entropy |
-| `volume` | float64 | Å³ | the change of volume |
+| `latent_heat` | float64 | eV | the change of the enthalpy |
+| `entropy` | float64 | eV/K | the change of the entropy |
+| `volume` | float64 | Å³ | the change of the volume |
+
+## Errors
+
+`free_energy` raises `InvalidParameter` when
+
+- an option is invalid, or the temperatures do not go in one direction;
+- the box is not periodic in every direction;
+- `potential` is not a calculator, or is a hybrid pair style for a liquid in LAMMPS;
+- the atoms of a liquid do not move away from their neighbors, so that it is not liquid;
+- the phase still changes after three shorter scans;
+- the dynamics fail.
+
+It raises `MissingProperty` for a system without an `element` column, and `Cancelled` when
+it is cancelled. `crossing` raises `InvalidParameter` when the pressures differ, the
+temperatures do not overlap, or the free energies do not cross in the range that both cover.
 
 ## Definition
 
-**A solid** at volume $V$ is switched to independent harmonic springs of spring
-constants $k_i$ at the places of its atoms, chosen to give each element the mean
-square displacement it has in the crystal, and back
-([Frenkel and Ladd (1984)](../reference/references.md#frenkel1984);
-[Freitas et al. (2016)](../reference/references.md#freitas2016)):
+**A solid** at volume $V$ is gradually changed into independent harmonic springs that hold
+the atoms at their places, and back ([Frenkel and Ladd
+(1984)](../reference/references.md#frenkel1984); [Freitas et al.
+(2016)](../reference/references.md#freitas2016)). The spring constants $k_i$ are chosen so
+that each element has the mean square displacement that it has in the crystal. The free
+energy per atom of the $N$ atoms at temperature $T$ is
 
 $$
 F = F_\mathrm{springs} + F_\mathrm{cm} + \frac{1}{2N}
 \left[ \int_0^1 (U - U_\mathrm{springs})\, d\lambda
-- \int_1^0 (U - U_\mathrm{springs})\, d\lambda \right],
+- \int_1^0 (U - U_\mathrm{springs})\, d\lambda \right].
 $$
 
-the free energy $F$ per atom of the $N$ atoms at temperature $T$, where $U$ is the
-potential energy of the crystal and $U_\mathrm{springs}$ that of the springs, and
-the coupling $\lambda$ goes from 0 to 1 and back with the forces $(1-\lambda)$ of the
-crystal and $\lambda$ of the springs; the integrals are over the runs there and back.
-The springs and the center of mass give
+Here $U$ is the potential energy of the crystal and $U_\mathrm{springs}$ that of the
+springs. The coupling $\lambda$ goes from 0 to 1 in the first run and back in the second.
+The atoms move under the forces of the crystal times $1-\lambda$ and those of the springs
+times $\lambda$. The heat that is lost on the way has the same sign in both runs, so it
+cancels in their mean when the switching is slow. The other two terms are the free energy of
+the springs and a correction, because the center of mass is held fixed:
 
 $$
 F_\mathrm{springs} = \frac{3 k_B T}{N} \sum_i \ln\frac{\hbar\omega_i}{k_B T},
 \qquad
 F_\mathrm{cm} = \frac{k_B T}{N} \ln\left[ \frac{N}{V}
-\left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right]
+\left( 2\pi \sum_i \frac{m_i^2}{M^2} \frac{k_B T}{k_i} \right)^{3/2} \right],
 $$
 
-for the center of mass, held fixed, where $k_B$ is the Boltzmann constant, $\hbar$ the
-reduced Planck constant, $\omega_i = \sqrt{k_i/m_i}$ the angular frequency of the
-spring of atom $i$, $m_i$ its mass, that of the `mass` column or else of its element, and $M$ the mass of all the atoms. Half the
-difference of the two ways removes the heat lost on the way.
+where $k_B$ is the Boltzmann constant, $\hbar$ the reduced Planck constant, $m_i$ the mass
+of atom $i$, $\omega_i = \sqrt{k_i/m_i}$ the angular frequency of its spring, and $M$ the
+mass of all atoms.
 
-In MDAPY the switchings are runs with a [`Switch`](../simulation/switching.md) to
-[`Springs`](../simulation/switching.md#springs) or to [`UhlenbeckFord`](../simulation/potentials/pair-potentials.md#the-uhlenbeckford-model),
-and for a solid the Langevin thermostat keeps the momentum, `keep_momentum`; in LAMMPS
-they are `fix ti/spring` and `pair_style hybrid/scaled` with `ufm`, and `fix langevin`
-with `zero yes`.
-
-**A liquid** at volume $V$ is switched in the same way to the Uhlenbeck-Ford model
-of pairs of atoms at the distance $r$, $U_\mathrm{UF} = -p\,k_B T \ln(1 - e^{-r^2/\sigma^2})$
-summed over the pairs, with the strength $p = 50$ and the length $\sigma = 1.5$ Å ([Paula Leite et al. (2016)](../reference/references.md#paulaleite2016)),
-which is switched in turn from nothing, the ideal gas:
+**A liquid** at volume $V$ is changed in the same way into the Uhlenbeck–Ford model ([Paula
+Leite et al. (2016)](../reference/references.md#paulaleite2016)). In this model each pair of
+atoms at a distance $r$ has the energy $-p\,k_B T \ln(1 - e^{-r^2/\sigma^2})$, here with the
+strength $p = 50$ and the length $\sigma = 1.5$ Å. Their sum is $U_\mathrm{UF}$. The model
+in turn is switched off to an ideal gas and on again, in runs four times as long as
+`switching`:
 
 $$
 F = F_\mathrm{gas} + \frac{1}{N} \int_0^1 \langle U_\mathrm{UF} \rangle_\lambda\, d\lambda
 + \frac{1}{N} \int_0^1 \langle U - U_\mathrm{UF} \rangle_\lambda\, d\lambda,
 $$
 
-with $F_\mathrm{gas}$ the free energy per atom of the ideal gas of the same atoms at
-the same volume and temperature, and $\langle \cdot \rangle_\lambda$ the mean over the
-run at the coupling $\lambda$.
+where $F_\mathrm{gas}$ is the free energy per atom of an ideal gas of the same atoms at the
+same volume and temperature, and $\langle \cdot \rangle_\lambda$ is the mean at the coupling
+$\lambda$.
 
-**Between temperatures** the Gibbs energy $G$ per atom follows the enthalpy $H$ per
-atom along runs with the temperature changing there and back, of which the mean is
-taken:
+**The pressure.** The Gibbs energy at pressure $P$ is $G = F + PV$, where $V$ is the mean
+volume per atom at the first temperature and $P$.
+
+**Other temperatures.** The temperature then changes slowly from the first value $T_0$ to
+the last and back. The mean enthalpy $H$ per atom of the two runs gives the Gibbs energy at
+every temperature in between:
 
 $$
-\frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT',
+\frac{G(T)}{T} = \frac{G(T_0)}{T_0} - \int_{T_0}^{T} \frac{H(T')}{T'^2}\, dT'.
 $$
 
-from the first temperature $T_0$, at which the switching gives $G$, with $T'$ the
-temperature along the run.
-
-The Gibbs energy at pressure $P$ is $G = F + PV$, with $V$ the mean volume at the
-first temperature and $P$.
-
-## Errors
-
-`free_energy` raises `InvalidParameter` for invalid options, a box not periodic in
-every direction, a hybrid pair style for a liquid, a liquid whose atoms do not move
-from their neighbors, a phase that changes in every scan, a `potential` that is not a
-calculator, or if the dynamics fail;
-`MissingProperty` for a system without an `element` column; `Cancelled` when
-cancelled. `crossing` raises `InvalidParameter` for other pressures, temperatures
-that do not overlap, or free energies that do not cross between them.
+In MDAPY the switching runs use a [`Switch`](../simulation/switching.md) to
+[`Springs`](../simulation/switching.md#springs) or to
+[`UhlenbeckFord`](../simulation/potentials/pair-potentials.md#the-uhlenbeckford-model). For
+a solid the Langevin thermostat conserves the momentum with `keep_momentum`. In LAMMPS they
+are `fix ti/spring`, and `pair_style hybrid/scaled` with `ufm`, and the thermostat of a
+solid is `fix langevin` with `zero yes`.
 
 !!! quote "Please cite"
-    [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) and
-    [Freitas et al. (2016)](../reference/references.md#freitas2016) for solids;
-    [Paula Leite et al. (2016)](../reference/references.md#paulaleite2016) for
-    liquids.
+    [Frenkel and Ladd (1984)](../reference/references.md#frenkel1984) and [Freitas et al.
+    (2016)](../reference/references.md#freitas2016) for solids, and [Paula Leite et al.
+    (2016)](../reference/references.md#paulaleite2016) for liquids.

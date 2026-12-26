@@ -1,17 +1,18 @@
 # Gamma surfaces
 
-The [stacking fault energy](../properties/defect-energies.md) follows one slip
-direction. The gamma surface gives the energy of every slip vector in the plane, as a map:
-its valleys show how a dislocation dissociates and which paths slip takes. This page
-computes it for copper on {111} and for tungsten on {110}, with the EAM potentials of Zhou
-et al.
+The [stacking fault energy](../properties/defect-energies.md) is computed along one slip
+direction. The gamma surface is a map of this energy for every slip vector in the plane.
+Its valleys show how a dislocation dissociates and which paths slip takes. This page
+computes the gamma surface of copper on {111} and of tungsten on {110}, with the EAM
+potentials of Zhou et al.
 
 ## The crystals
 
-Each crystal has z normal to the plane and x and y along two directions of it, so the box
-repeats the map along x and y. Free surfaces along z let the fault expand along its normal:
-in a box periodic along z whose height stays fixed, the crystal is squeezed by the fault,
-and the energy falls slowly with the number of layers.
+In each crystal, z is normal to the slip plane, and x and y are along two directions of
+the plane. The map then repeats with the box along x and y. The crystals have free
+surfaces along z, so that they can expand at the fault. In a box that is periodic along z
+and keeps its height, the fault would squeeze the rest of the crystal, and the energy
+would converge only slowly with the number of layers.
 
 ```python
 import numpy as np
@@ -34,9 +35,9 @@ tungsten = slab("bcc", 3.165, "W", [(1, -1, 0), (0, 0, 1), (1, 1, 0)])
 ## The map
 
 [`gamma_surface`](../properties/defect-energies.md) moves the upper half of the crystal by
-each slip vector over one period of the box, relaxes the atoms along the normal of the plane
-only, as `stacking_fault_energy` does, and gives the energy above that of the crystal without
-slip, per area of the plane:
+each slip vector over one period of the box. As in `stacking_fault_energy`, the atoms
+relax only along the normal of the plane. The result is the energy above that of the
+crystal without slip, per area of the plane:
 
 ```python
 from mdapy.properties.defects import gamma_surface
@@ -90,24 +91,28 @@ with plot.style():
 
 ![Gamma surfaces of copper and tungsten](images/gamma-surface.png)
 
-*Left: copper on {111}. The deep valleys are the lattice vectors, and between them lie the
-shallow minima of the intrinsic stacking fault at a/6 <11-2>, so a dislocation splits into
-two partials. Right: tungsten on {110}. Along the Burgers vector a/2 <111> the energy rises
-to one maximum at its middle, with no minimum on the way: no stable stacking fault, and no
-splitting.*
+*The gamma surfaces of copper on {111} (left) and of tungsten on {110} (right). The white
+points mark the intrinsic stacking fault, and the dashed line is the Burgers vector a/2
+<111>.*
 
-Moving by a lattice vector brings the crystal back onto itself, so the energy is zero there,
-and the map has the symmetry of the plane: on {111} the two sites of the fault have the same
-energy, and each map is its own mirror image.
+In copper, the energy is zero at the lattice vectors. Between them are the shallow minima
+of the intrinsic stacking fault, at a/6 <11-2>. A dislocation can therefore split into two
+partials. In tungsten, the energy along the Burgers vector a/2 <111> rises to a single
+maximum in the middle, with no minimum on the way. There is no stable stacking fault, and
+the dislocation does not split.
+
+A shift by a lattice vector brings the crystal back onto itself, so the energy is zero
+there. The map also has the symmetry of the plane: on {111}, the two sites of the fault in
+the cell have the same energy, and each map is its own mirror image.
 
 ## See also
 
-- [Peierls–Nabarro model](../properties/peierls-nabarro.md), which makes dislocation cores
-  of these maps.
-- [Defect energies](../properties/defect-energies.md) and
-  [Point defects, stacking faults and surfaces](../structures/build/defects.md).
-- [EAM](../simulation/potentials/eam.md) and
-  [Energy minimization](../simulation/minimize.md).
+- [Peierls–Nabarro model](../properties/peierls-nabarro.md), which computes dislocation
+  cores from these maps.
+- [Defect energies](../properties/defect-energies.md) and [Point defects, stacking faults
+  and surfaces](../structures/build/defects.md).
+- [EAM](../simulation/potentials/eam.md) and [Energy
+  minimization](../simulation/minimize.md).
 - [Plots](../analysis/visualization/plots.md).
 
 Next: [Peierls stress of a screw dislocation in iron](peierls-stress.md).

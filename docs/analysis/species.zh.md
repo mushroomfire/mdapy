@@ -1,6 +1,8 @@
 # 化学物种
 
-`ChemicalSpecies` 根据元素半径或手动给定的键长找出体系中的分子（由化学键连接的原子组）及其化学式；并统计轨迹中每种化学式的分子数随帧的变化，例如反应产物的生成。
+在发生反应的体系中，例如火焰或受冲击的炸药，常常要知道每一时刻有哪些分子。这个分析找出体系中的分子，即由化学键连接的原子组，以及它们的化学式。对于一条轨迹，它统计每种化学式的分子数，从中可以看到产物的生成。
+
+在 MDAPY 中它是 `ChemicalSpecies` 类。它根据元素的半径或你给出的键长判断哪些原子成键。下面的例子有两个水分子和一个二氧化碳分子：
 
 ```python
 import numpy as np
@@ -24,7 +26,7 @@ system = system.with_columns(result)  # 列 'molecule'，从 1 开始
 vdw = ChemicalSpecies("vdw").compute(system)
 ```
 
-一个含三类共 64 个分子的盒子，每类分子用一种颜色：
+下面的例子在一个有三种共 64 个分子的盒子中找出分子，每种分子用一种颜色画出：
 
 ```python
 from mdapy.visualization import render
@@ -57,9 +59,9 @@ render(gas, "images/species.png", color=np.array([palette[k] for k in kind]),
        representation="ball_and_stick", width=800, height=700, legend=palette)  # fmt: skip
 ```
 
-![气体中找到的分子](images/species.png)
+![在气体中找到的分子](images/species.png)
 
-*水为蓝色，二氧化碳为橙色，甲烷为绿色：每个原子取其分子化学式的颜色。*
+*由水（蓝色）、二氧化碳（橙色）和甲烷（绿色）组成的气体。原子的颜色表示它所在分子的化学式。*
 
 ## 参数 { #parameters }
 
@@ -67,41 +69,53 @@ render(gas, "images/species.png", color=np.array([palette[k] for k in kind]),
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `radii` | str or dict of str to float64 | `"covalent"` | Å | 每种元素的半径：`"covalent"` 为共价半径，`"vdw"` 为范德华半径，或按元素给出，如 `{"H": 0.4, "O": 0.7}` |
-| `scale` | float64 | `"vdw"` 时 0.6，否则 1 | | 两个原子半径之和的系数 |
-| `tolerance` | float64 | `"covalent"` 时 0.45，否则 0 | Å | 加到其上的长度 |
-| `cutoffs` | dict of (str, str) to float64 | `None` | Å | 代替半径，按元素对 `(a, b)`（顺序任意）给出键长上限；0 表示该元素对不成键 |
+| `radii` | str，或由 str 到 float64 的字典 | `"covalent"` | Å | 每种元素的半径：`"covalent"` 是共价半径，`"vdw"` 是范德华半径，也可以按元素给出自己的半径，例如 `{"H": 0.4, "O": 0.7}` |
+| `scale` | float64 | `"vdw"` 时为 0.6，否则为 1 | | 乘在两个原子半径之和上的系数 |
+| `tolerance` | float64 | `"covalent"` 时为 0.45，否则为 0 | Å | 加在乘以系数后的半径之和上的长度 |
+| `cutoffs` | 由 (str, str) 到 float64 的字典 | `None` | Å | 各元素对 `(a, b)` 的键长，两个元素的顺序任意，用来代替半径；0 表示这对元素从不成键 |
 
-当两个原子的距离小于 $s(r_i + r_j) + t$（$r$ 为各自半径，$s$ 为系数，$t$ 为容差），或小于其元素对的截断半径时成键。现成的规则有两种：
+两个原子的距离小于 $s(r_i + r_j) + t$ 时成键，其中 $r$ 是它们的半径，$s$ 是系数，$t$ 是容差。如果这对元素给出了截断半径，就改用截断半径。内置的规则有两种：
 
-- `"covalent"`（默认）：共价半径加 0.45 Å，即 Jmol 和 OpenBabel 的规则，也是 MDAPY 在[图片](visualization/rendering.md)中绘制化学键的规则；
-- `"vdw"`：范德华半径的 0.6 倍，无容差，且两个氢原子从不成键，即 VMD 的规则，以及 OVITO 的 *Create bonds* 在范德华模式下的规则。VMD 和 OVITO 有各自的半径表，因此它们的键可能与这里不同。为 `("H", "H")` 给出截断半径则氢原子之间重新可以成键，如 H<sub>2</sub> 分子。
+- **`"covalent"`** 是默认规则，使用共价半径之和加 0.45 Å。Jmol 和 OpenBabel 使用同样的规则，MDAPY 在[图片](visualization/rendering.md)中画的键也是如此。
+- **`"vdw"`** 使用范德华半径之和的 0.6 倍，没有容差，并且两个氢原子之间从不成键。这是 VMD 的规则，也是 OVITO 的 *Create bonds* 在范德华模式下的规则。VMD 和 OVITO 有各自的半径表，所以它们的键可能与这里不同。要使氢原子之间能够成键，例如在 H<sub>2</sub> 分子中，请给出 `("H", "H")` 的截断半径。
 
-两种规则都不计氢键和其他接触。按元素给出半径时，默认系数为 1、无容差：距离小于半径之和的原子成键。
+两种规则都不包括氢键和其他接触。使用自己的半径时，默认的系数为 1、容差为 0，所以距离小于半径之和的原子成键。
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` 接收[所有分析](index.md#parameters)都有的参数；`neighbors` 必须达到最长的键。`bond_lengths(elements)` 给出每对元素的键长上限。
+`compute(system, *, neighbors=None, progress=None, cancel=None)` 的参数与[其他分析](index.md#parameters)相同。`neighbors` 必须达到最长的键长。体系需要有 `element` 列。
 
-`count(frames)` 计算每一帧，给出每帧中每种化学式分子数的表：一个 `frame` 列和每种化学式一列，最常见的排在前面。
+另有两个方法，用于选择成键条件和处理轨迹：
+
+- `bond_lengths(elements)` 返回每对元素的键长。
+- `count(frames)` 分析每一帧，返回一个表，给出每种化学式的分子数。表中有 `frame` 列，每种化学式各占一列，最多的排在前面。
 
 ## 结果 { #results }
 
-返回 `SpeciesResult`：
+`compute` 返回 `SpeciesResult`：
 
 | 属性或方法 | 类型 | 含义 |
 |---|---|---|
-| `molecule` | (N,) int64 | 每个原子所在的分子，按原子数从大到小从 1 编号，相同时按其第一个原子 |
+| `molecule` | (N,) int64 | 每个原子所在的分子；分子从 1 开始编号，由大到小排列，大小相同时按第一个原子排列 |
 | `formulas` | (M,) str | 每个分子的化学式 |
 | `sizes` | (M,) int64 | 每个分子的原子数 |
-| `counts()` | polars `DataFrame` | `formula` 和 `count`，最常见的排在前面 |
+| `counts()` | polars `DataFrame` | 有 `formula` 和 `count` 两列的表，最多的化学式排在前面 |
 
-对应的列为 `molecule`，即 LAMMPS data 文件的分子 ID。化学式按 Hill 顺序：先碳，再氢，然后其他元素按字母顺序；没有碳时全部按字母顺序，因此氨写作 `H3N`，氯化钠写作 `ClNa`；异构体化学式相同。
+写入的列是 `molecule`，也就是 LAMMPS 的 data 文件中的分子 ID。
+
+化学式按 Hill 顺序书写：先写碳，再写氢，然后按字母顺序写其他元素。没有碳时，所有元素按字母顺序排列，所以氨是 `H3N`，氯化钠是 `ClNa`。同分异构体的化学式相同。
 
 ## 错误 { #errors }
 
-半径、元素或元素对未知，半径不为正，系数不为正，容差或截断半径为负时，构造函数抛出 `InvalidParameter`；没有 `element` 列时 `compute` 抛出 `MissingProperty`，遇到没有半径的元素（如 `"X"`）且截断半径未覆盖其元素对时抛出 `InvalidParameter`。
+遇到下面的情况，构造函数会抛出 `InvalidParameter`：
+
+- `radii` 是 `"covalent"` 和 `"vdw"` 以外的字符串；
+- `radii` 或 `cutoffs` 中有未知的元素；
+- 某个半径或系数不是正数；
+- 容差或某个截断半径是负数。
+
+如果体系没有 `element` 列，`compute` 会抛出 `MissingProperty`。如果某种元素没有半径，例如 `"X"`，它会抛出 `InvalidParameter`，除非已经给出这种元素参与的所有元素对的截断半径。
 
 ## 定义 { #definition }
 
-分子是由化学键连接的原子[团簇](clusters.md)，也包括跨周期边界的连接。共价半径取自 [Cordero et al. (2008)](../reference/references.md#cordero2008)，范德华半径取自 [Alvarez (2013)](../reference/references.md#alvarez2013)，两者都在 [`mdapy.elements`](../reference/elements.md) 中。
+分子是由键连接的原子组成的[团簇](clusters.md)，连接也可以跨过周期边界。共价半径取自 [Cordero 等 (2008)](../reference/references.md#cordero2008)，范德华半径取自 [Alvarez (2013)](../reference/references.md#alvarez2013)。两者都在 [`mdapy.elements`](../reference/elements.md) 中。
 
-<!-- translated from f261da2387dd -->
+<!-- translated from 6c60fd368d7c -->

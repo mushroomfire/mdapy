@@ -1,8 +1,10 @@
 # Diamond structure
 
-`DiamondStructure` tells cubic diamond from hexagonal diamond (lonsdaleite)
-in silicon, germanium, carbon and other tetrahedrally bonded crystals, where
-common neighbor analysis of the four nearest neighbors says nothing.
+The diamond structure analysis tells cubic diamond from hexagonal diamond (lonsdaleite) in
+silicon, germanium, carbon and other tetrahedrally bonded crystals. [Common neighbor
+analysis](cna.md) cannot do this, because the four nearest neighbors of an atom form the
+same tetrahedron in both structures. The two differ only in their second neighbors, which
+this analysis looks at. In MDAPY it is the class `DiamondStructure`:
 
 ```python
 import mdapy as mp
@@ -16,7 +18,7 @@ result = DiamondStructure().compute(system)
 result.counts()["cubic_diamond"]  # 216
 ```
 
-In a polycrystal of silicon:
+This example analyzes a polycrystal of silicon:
 
 ```python
 from mdapy.build import build_crystal, build_polycrystal
@@ -33,21 +35,23 @@ render(
 
 ![Diamond structure analysis of a silicon polycrystal](images/diamond.png)
 
-*Six grains of silicon as built: cubic diamond in teal, its first and
-second neighbors in two lighter tones. An atom is cubic diamond only if its
-second neighbors are in order too; the atoms of the boundaries next to the
-grains are their neighbors, the others white.*
+*Six grains of silicon, not yet relaxed. Cubic diamond is teal, and its first and second
+neighbors have two lighter tones. An atom is cubic diamond only if its second neighbors
+are in order too. The boundary atoms next to a grain therefore count as first or second
+neighbors, and the rest of the boundary is other (white).*
 
 ## Parameters
 
 `DiamondStructure()` has no parameters.
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must hold the 4 nearest neighbors of every atom.
+
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, it must contain the 4
+nearest neighbors of every atom.
 
 ## Results
 
-A [`StructureResult`](index.md#results) with the types
+`compute` returns a [`StructureResult`](index.md#results) with these types, numbered as in
+OVITO:
 
 | Index | Name | Default color |
 |---|---|---|
@@ -59,29 +63,36 @@ A [`StructureResult`](index.md#results) with the types
 | 5 | `hexagonal_diamond_first_neighbor` | light orange |
 | 6 | `hexagonal_diamond_second_neighbor` | pale orange |
 
-The types and their numbers are those of OVITO.
+The column is `diamond_structure`.
 
 ## Errors
 
-`compute` raises `InvalidParameter` for a neighbor list that does not hold
-the 4 nearest neighbors, or a system without periodic directions of fewer
-than 5 atoms.
+`compute` raises `InvalidParameter`
+
+- when the neighbor list does not belong to the system or does not contain the 4 nearest
+  neighbors of every atom;
+- when the system has no periodic direction and fewer than 5 atoms.
 
 ## Definition
 
-The first neighbors of an atom are its 4 nearest. Each of them has 4 nearest
-neighbors of its own, one of which must be the atom itself; otherwise the
-atom is `other`. The other three of each give the 12 second neighbors of the
-atom, which form an fcc shell in cubic diamond and an hcp shell in hexagonal
-diamond. Common neighbor analysis of these 12, with the cutoff
-$\frac{1+\sqrt 2}{2}$ times their mean distance, decides: fcc is
-`cubic_diamond` and hcp `hexagonal_diamond`. Then, atom by atom in the
-order of the system, an atom that is still `other` and among the 4 nearest
-of a diamond atom becomes its first neighbor (of cubic or hexagonal
-diamond, as that atom); after all first neighbors, an atom that is still
-`other` and among the 4 nearest of a first neighbor becomes a second
-neighbor of the same kind. The first atom in order to reach an atom
-decides its kind.
+The first neighbors of an atom are its 4 nearest. Each of them has 4 nearest neighbors of
+its own. One of these must be the atom itself, otherwise the atom is `other`. The
+remaining three of each first neighbor are the 12 second neighbors of the atom. They form
+an fcc shell in cubic diamond and an hcp shell in hexagonal diamond.
+
+Common neighbor analysis of these 12 atoms decides the structure, with a cutoff of
+$\frac{1+\sqrt 2}{2}$ times their mean distance. If they are fcc, the atom is
+`cubic_diamond`. If they are hcp, it is `hexagonal_diamond`.
+
+Two more passes mark the surroundings of the diamond atoms:
+
+1. An atom that is still `other` and is one of the 4 nearest neighbors of a diamond atom
+   becomes a first neighbor, cubic or hexagonal like that atom.
+2. An atom that is still `other` and is one of the 4 nearest neighbors of a first neighbor
+   becomes a second neighbor of the same kind.
+
+Both passes go through the atoms in the order of the system. If an atom can be reached
+from cubic and from hexagonal diamond, the first atom that reaches it decides.
 
 !!! quote "Please cite"
     [Maras et al. (2016)](../reference/references.md#maras2016).

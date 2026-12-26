@@ -3,21 +3,25 @@
 <p class="runs-on" markdown>**Runs on** the processor, the beads on [many processes](processes.md) · the forces on the [GPU](gpu.md) · not in LAMMPS</p>
 
 !!! tip "With a LAMMPS potential"
-    The LAMMPS engine has no path integrals.
-    `MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")` runs them in
-    MDAPY's dynamics, with LAMMPS computing the forces of each bead, on one process. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+    To run path integrals with a LAMMPS potential, use
+    `MolecularDynamics(system, LAMMPS(...), beads=P, engine="mdapy")` on one process. MDAPY
+    then runs the dynamics and LAMMPS computes the forces on each bead. See
+    [A LAMMPS potential in MDAPY's
+    dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 
-`MolecularDynamics(system, potential, beads=P)` treats the nuclei as quantum
-particles: path-integral molecular dynamics, in which each atom is a ring polymer of
-`P` beads joined by springs, and each bead feels the whole potential. Light atoms
-(hydrogen, lithium, helium) and any atom well below its Debye temperature are quantum:
-they keep a zero-point energy and spread over a larger region than classical atoms,
-which changes structures, heat capacities, thermal expansion and the diffusion of
-hydrogen. As the number of beads grows, the averages become those of the quantum
-nuclei.
+Classical molecular dynamics is inaccurate for light atoms such as hydrogen, lithium and
+helium, and for any atom far below its Debye temperature. Such nuclei keep a zero-point
+energy and spread over a larger region than classical atoms. This changes structures, heat
+capacities, thermal expansion and the diffusion of hydrogen.
 
-Hydrogen atoms tied by springs of $\hbar\omega = 0.2$ eV at 300 K, harmonic
-oscillators whose quantum energies are known, for 2 to 16 beads:
+To treat the nuclei as quantum particles, use path-integral molecular dynamics with
+`MolecularDynamics(system, potential, beads=P)`. Each atom becomes a ring polymer, a ring of
+`P` beads that are joined by springs. Each bead feels the whole potential. As the number of
+beads grows, the averages approach those of the quantum nuclei.
+
+In this example, hydrogen atoms are tied to their sites by springs of $\hbar\omega = 0.2$ eV
+at 300 K. They are harmonic oscillators, whose quantum energy is known, so the result can be
+checked. The simulation runs with 2, 4, 8 and 16 beads:
 
 ```python
 import math
@@ -55,8 +59,8 @@ for beads in (2, 4, 8, 16):
         spreads[beads] = np.concatenate(spread)
 ```
 
-The kinetic energy of each atom against the number of beads, and where the beads of
-16 are:
+Plot the kinetic energy per atom against the number of beads, and the positions of the beads
+for the run with 16:
 
 ```python
 from mdapy.visualization import plot
@@ -102,39 +106,49 @@ with plot.style():
 
 ![The kinetic energy of hydrogen on springs against the number of beads, and the distribution of the beads about the sites](images/pimd.png)
 
-*a: The kinetic energy of each atom, from the centroid virial, against the number of
-beads, on the exact energies of the finite ring polymer; with more beads it nears the
-quantum 0.150 eV of $\frac{3}{4}\hbar\omega \coth(\beta\hbar\omega/2)$, nearly four
-times the classical $\frac{3}{2} k_B T$, 0.039 eV. b: The beads of 16 spread about the
-sites as the quantum oscillator does, twice as far as a classical one at 300 K: the
-zero-point motion.*
+*a: Kinetic energy per atom, computed with the centroid virial, against the number of beads.
+The solid line is the exact result for a ring polymer with that many beads. b: Distribution
+of the 16 beads about the sites, compared with a quantum and a classical oscillator.*
+
+**Kinetic energy (a).** The simulated energies lie on the exact line. With more beads they
+approach the quantum value of 0.150 eV, which is
+$\frac{3}{4}\hbar\omega \coth(\beta\hbar\omega/2)$. This is nearly four times the classical
+value $\frac{3}{2} k_B T$ of 0.039 eV.
+
+**Spread (b).** The beads follow the quantum distribution, which is twice as wide as the
+classical one at 300 K. This is the zero-point motion.
 
 ## Parameters
 
-`beads` of `MolecularDynamics`, an int32 of 1 or more; 1, the default, is classical.
-The runs take the options of [Running](running.md), with these:
+`beads` of `MolecularDynamics` is an int32 of 1 or more. The default 1 is classical
+dynamics. `run` and `iterate` accept the parameters of [Running](running.md). With beads,
+some of them have a special meaning:
 
 | Option | Meaning with beads |
 |---|---|
-| `ensemble` | `"nvt"`, sampling the quantum canonical ensemble, `"npt"`, the quantum isothermal-isobaric one, or `"nve"`, ring-polymer molecular dynamics (RPMD) |
-| `temperature` | one temperature, also of `"nve"`: it sets the springs of the ring polymers |
-| `thermostat` | with `"nvt"` and `"npt"`, `"langevin"`: the path-integral Langevin thermostat PILE_L |
-| `thermostat_damping` | the damping time of the centroids in ps, the other modes damped critically; `math.inf` leaves the centroids free, thermostatted RPMD (TRPMD) |
-| `pressure` | with `"npt"`, one pressure in GPa |
-| `barostat` | with `"npt"`, `"iso"`: the box keeps its shape, its lengths scaled together |
-| `barostat_damping` | the time of the barostat in ps, which sets its mass; 1000 time steps by default |
-| `seed` | of the random forces of the thermostat and the barostat; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
+| `ensemble` | `"nvt"` samples the quantum canonical ensemble and `"npt"` the quantum isothermal-isobaric ensemble. `"nve"` is ring-polymer molecular dynamics (RPMD) |
+| `temperature` | one temperature. `"nve"` needs it too, because it sets the springs of the ring polymers |
+| `thermostat` | for `"nvt"` and `"npt"` you must set `"langevin"`, which is the path-integral Langevin thermostat PILE_L here |
+| `thermostat_damping` | the damping time of the centroids in ps. The other modes are damped critically. With `math.inf` the centroids are not damped, see [Dynamics of the centroids](#dynamics-of-the-centroids) |
+| `pressure` | for `"npt"`, one pressure in GPa |
+| `barostat` | for `"npt"`, `"iso"`: the box keeps its shape and all its lengths scale together |
+| `barostat_damping` | the time of the barostat in ps, which sets its mass. The default is 1000 time steps |
+| `seed` | seed of the random forces of the thermostat and the barostat. Several runs with the same seed continue [one sequence](ensembles.md#seeds-over-several-runs) |
 
-`md.beads` gives the atoms at each bead, a tuple of `P` systems with the bead in
-`info["bead"]`; `md.system`, the frames of `iterate` and `save_every` and the system
-of a restart are the centroids, the mean place and velocity of the beads of each atom.
+**How many beads?** The number needed grows as $\hbar \omega_\text{max} / k_B T$, where
+$\omega_\text{max}$ is the highest frequency of the vibrations. Water at 300 K needs about 32.
+Quantum effects matter when the temperature is well below $\hbar\omega / k_B$.
+
+**Which atoms do you get?** `md.beads` is a tuple of `P` systems, one for each bead, with
+the number of the bead in `info["bead"]`. `md.system`, the frames of `iterate` and
+`save_every`, and the system of a restart contain the centroids, which are the mean position
+and velocity of the beads of each atom.
 
 ## At a pressure
 
-With `ensemble="npt"` the box follows the pressure of the quantum nuclei, which their
-zero-point motion raises: neon at 20 K and zero pressure, its crystal of 4.46 Å, 8
-beads, beside LAMMPS's `fix pimd/langevin` with `ensemble npt barostat BZP iso 0.0
-taup 1.0`:
+With `ensemble="npt"` the box adjusts to the pressure of the quantum nuclei, which is higher
+than the classical one because of the zero-point motion. The example is neon at 20 K and
+zero pressure, with 8 beads and a crystal that starts at 4.46 Å:
 
 <!-- skip-test -->
 ```python
@@ -151,6 +165,9 @@ with MolecularDynamics(neon, lj, timestep=0.002, beads=8) as md:
     thermo = md.thermo.filter(md.thermo["step"] > 2000)
 ```
 
+This table compares the run with `fix pimd/langevin` of LAMMPS, with the settings
+`ensemble npt barostat BZP iso 0.0 taup 1.0`:
+
 | Mean over the last 10 000 steps | MDAPY | LAMMPS |
 |---|---:|---:|
 | volume (Å³) | 5763 ± 7 | 5759 ± 7 |
@@ -158,19 +175,20 @@ with MolecularDynamics(neon, lj, timestep=0.002, beads=8) as md:
 | kinetic energy, centroid virial (eV) | 0.9913 ± 0.0010 | 0.9929 ± 0.0009 |
 | pressure, centroid virial (GPa) | −0.0002 ± 0.0003 | 0.0001 ± 0.0003 |
 
-*Neon of 256 atoms, the standard errors from 20 blocks. The crystal is 1.5 % larger
-than its box of 4.46 Å at the start, and its kinetic energy is 1.5 times the
-classical 0.66 eV: the zero-point motion of light atoms.*
+*Neon with 256 atoms. The standard errors come from 20 blocks.*
 
-The example [Isotopes of lithium hydride](../examples/lih-isotopes.md) runs five
-isotopic compositions of LiH this way, with 40 beads, and finds the dependence of the
-lattice parameter on the masses that experiments measure.
+The volume of the crystal ends 1.5 % above that of the starting box. The kinetic energy is
+1.5 times the classical 0.66 eV because of the zero-point motion.
+
+For a larger example see [Isotopes of lithium hydride](../examples/lih-isotopes.md). It runs
+five isotopic compositions of LiH with 40 beads and reproduces how the measured lattice
+parameter depends on the masses.
 
 ## On many processes
 
-Under `mpirun` the beads are shared among the processes, each computing the forces of
-its own beads, `P` processes for `P` beads at most; every process then takes the same
-steps, and the run is that of one process. The atoms of a bead are not split further:
+Under `mpirun` the processes share the beads, and each computes the forces on its own beads.
+You can use up to `P` processes for `P` beads. The atoms of one bead are not split further.
+Every process takes the same steps, and the run is the same as on one process:
 
 ```bash
 MDAPY_NUM_THREADS=1 mpirun -np 8 python pimd.py  # 8 beads, one each
@@ -182,14 +200,14 @@ MDAPY_NUM_THREADS=1 mpirun -np 8 python pimd.py  # 8 beads, one each
 
 | Column | Unit | Meaning |
 |---|---|---|
-| `potential_energy` | eV | the mean over the beads of the potential energy |
-| `kinetic_energy` | eV | the kinetic energy of the nuclei, the centroid-virial estimator |
-| `total_energy` | eV | their sum |
-| `primitive_kinetic_energy` | eV | the kinetic energy of the primitive estimator, the same on average and noisier |
-| `pressure`, `stress` | GPa | of the centroid virial |
-| `temperature` | K | of the velocities of the beads, which the thermostat keeps at `temperature` |
-| `spring_energy` | eV | the energy of the springs of all the ring polymers |
-| `ring_polymer_energy` | eV | the energy of the ring polymers, beads, potential and springs, which `"nve"` keeps |
+| `potential_energy` | eV | the potential energy, averaged over the beads |
+| `kinetic_energy` | eV | the kinetic energy of the nuclei from the centroid-virial estimator |
+| `total_energy` | eV | the sum of the two |
+| `primitive_kinetic_energy` | eV | the kinetic energy from the primitive estimator, which has the same average but more noise |
+| `pressure`, `stress` | GPa | from the centroid virial |
+| `temperature` | K | from the velocities of the beads. The thermostat keeps it at the `temperature` of the run |
+| `spring_energy` | eV | the energy of the springs of all ring polymers |
+| `ring_polymer_energy` | eV | the kinetic energy of the beads plus their potential energy and the energy of the springs, which `"nve"` conserves |
 
 ## Definition
 
@@ -201,59 +219,83 @@ H_P = \sum_{k=1}^{P} \left[ \sum_i \frac{|\mathbf{p}_i^{(k)}|^2}{2 m_i} + V(\mat
 \qquad \omega_P = \frac{P k_B T}{\hbar},
 $$
 
-at the temperature $P T$, the beads of each atom in a ring, $k = P + 1$ the first
-([Ceriotti et al. (2010)](../reference/references.md#ceriotti2010)). Each step is
-BAOAB in the normal modes of the free ring polymer: half a kick of the forces of the
-potential, half a step of the free ring polymer, exactly, the thermostat, the other
-half of the free ring polymer, the forces, and the other half kick. PILE_L damps the
-centroid of each atom in `thermostat_damping` and each other mode, of frequency
-$\omega_k = 2 \omega_P \sin(\pi k / P)$, critically, in $1 / 2\omega_k$.
+at the temperature $P T$ ([Ceriotti et al.
+(2010)](../reference/references.md#ceriotti2010)). The beads of an atom form a ring, so bead
+$P + 1$ is the first bead again.
 
-A damping of `math.inf` gives the centroids no friction and no noise: they move by the
-forces alone, as in RPMD, while the other modes keep the temperature. This is
-thermostatted RPMD, for dynamics such as diffusion and vibrational spectra, in which
-the thermostat damps the spurious vibrations of the ring polymers but not the motion
-of the atoms themselves:
-
-<!-- skip-test -->
-```python
-import math
-
-md.run(10_000, ensemble="nvt", temperature=300, thermostat_damping=math.inf)
-```
-
-At a pressure, the isotropic barostat of Bussi, Zykova-Timan and Parrinello
-([2009](../reference/references.md#bussi2009)) acts on the centroids, as in
-LAMMPS's `fix pimd/langevin` with `barostat BZP` and in i-PI: its rate $\dot\epsilon$,
-of mass $W = 3 N \tau^2 P k_B T$ with $\tau$ the `barostat_damping`, is pushed by
-$3 [P V (p_\text{cv} - p) + P k_B T] / W$, with $p_\text{cv}$ the pressure of the
-centroid virial and $p$ the one set, in the half steps of the forces, and damped with
-noise as the centroids in the step of the thermostat. In the half steps of the free
-ring polymer the centroids and the box grow by $e^{\dot\epsilon h}$ about the middle
-of the box, and the velocities of the centroids shrink by $e^{-\dot\epsilon h}$,
-exactly; the other modes do not feel the barostat.
-
-The kinetic
-energy of the centroid virial is
+**The kinetic energy** of the centroid virial is
 
 $$
 K = \frac{3 N k_B T}{2} - \frac{1}{2P} \sum_{k, i} \left( \mathbf{q}_i^{(k)} - \mathbf{q}_i^{c} \right) \cdot \mathbf{F}_i^{(k)},
 $$
 
-with $\mathbf{q}^c$ the centroid of each atom and $\mathbf{F}^{(k)}$ the forces on
-bead $k$. A system is quantum at a temperature well below $\hbar\omega / k_B$ of its
-vibrations; the beads needed grow as $\hbar \omega_\text{max} / k_B T$, some 32 for
-water at 300 K.
+where $\mathbf{q}^c$ is the centroid of each atom and $\mathbf{F}^{(k)}$ are the forces on
+bead $k$.
+
+**One step** follows the BAOAB scheme in the normal modes of the free ring polymer:
+
+1. half a kick with the forces of the potential;
+2. half a step of the free ring polymer, which is solved exactly;
+3. the thermostat;
+4. the other half step of the free ring polymer;
+5. the new forces, and the other half kick.
+
+**The thermostat** PILE_L damps the centroid of each atom with the time
+`thermostat_damping`. Every other mode has the frequency
+$\omega_k = 2 \omega_P \sin(\pi k / P)$ and is damped critically, with the time
+$1 / 2\omega_k$.
+
+### Dynamics of the centroids
+
+To study dynamics, such as diffusion and vibrational spectra, the thermostat should not
+disturb the motion of the atoms. With a damping of `math.inf` the centroids feel neither
+friction nor noise. They move by the forces alone, as in RPMD, while the other modes stay at
+their temperature. This method is called thermostatted RPMD (TRPMD). Its thermostat damps
+the artificial vibrations of the ring polymers, but not the motion of the atoms themselves:
+
+<!-- skip-test -->
+```python
+import math
+
+md.run(10_000, ensemble="nvt", thermostat="langevin", temperature=300,
+       thermostat_damping=math.inf)  # fmt: skip
+```
+
+### The barostat
+
+The isotropic barostat of Bussi, Zykova-Timan and Parrinello
+([2009](../reference/references.md#bussi2009)) acts on the centroids, as in i-PI and in
+`fix pimd/langevin` of LAMMPS with `barostat BZP`. The box grows at the rate $\dot\epsilon$,
+which has the mass $W = 3 N \tau^2 P k_B T$, where $\tau$ is the `barostat_damping`:
+
+- In the half steps of the forces, $\dot\epsilon$ changes at the rate
+  $3 [P V (p_\text{cv} - p) + P k_B T] / W$. Here $p_\text{cv}$ is the pressure of the
+  centroid virial and $p$ the pressure you set.
+- In the step of the thermostat, $\dot\epsilon$ is damped with noise in the same way as the
+  centroids.
+- In the half steps $h$ of the free ring polymer, the centroids and the box grow by
+  $e^{\dot\epsilon h}$ about the middle of the box. The velocities of the centroids shrink
+  by $e^{-\dot\epsilon h}$. Both are solved exactly. The other modes do not feel the
+  barostat.
 
 ## Errors
 
-`MolecularDynamics` raises `InvalidParameter` for `beads` that is not a positive
-integer, with a `LAMMPS` calculator or a `movable` column. A run raises it
-for an ensemble other than `"nvt"`, `"npt"` and `"nve"`, a thermostat other than
-`"langevin"` with `"nvt"` or `"npt"`, no temperature or two, and controls; with `"npt"`,
-for a barostat other than `"iso"`, two pressures, a box that is not periodic in every
-direction, and a calculator without the virial. A run without beads raises it for a
-`thermostat_damping` of `math.inf`, and every run for one that is not positive.
+`MolecularDynamics` raises `InvalidParameter` when `beads` is not a positive integer. With
+more than one bead it also raises it for a system with a `movable` column that holds atoms,
+for a potential with magnetic moments, and for a `LAMMPS` calculator without
+`engine="mdapy"`.
+
+With beads, `run` and `iterate` raise `InvalidParameter` when
+
+- the ensemble is not `"nvt"`, `"npt"` or `"nve"`, or `"nvt"` or `"npt"` has a thermostat
+  other than `"langevin"`;
+- no temperature is given, or two different ones;
+- there are any `controls`;
+- `"npt"` has a barostat other than `"iso"`, two different pressures, a box that is not
+  periodic in every direction, or a calculator that does not compute the virial.
+
+`thermostat_damping` must be positive in every run, and `math.inf` is allowed only with
+beads.
 
 !!! quote "Please cite"
     [Ceriotti et al. (2010)](../reference/references.md#ceriotti2010); at a

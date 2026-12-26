@@ -1,6 +1,6 @@
 # 扰动结构
 
-`perturb` 生成体系的副本，并随机地位移原子、对盒子施加应变：这是训练集的第一批构型，围绕一个晶体或任何其他结构，待用 DFT 计算。
+训练集通常从与研究对象相近的结构开始。`perturb` 把晶体或其他任何结构复制若干份，给每一份的原子加上随机位移，并让盒子发生应变。然后就可以计算这些副本的能量和力，通常用 [DFT](../dft/dft.md)。
 
 ```python
 from mdapy.build import build_crystal
@@ -15,7 +15,7 @@ write("perturbed.xyz", copies)
 small = perturb(crystal, 5, displacement=0.05, strain=0.0, style="const", seed=2)
 ```
 
-三种方式在不施加应变时的位移长度：
+`style` 决定位移的长短。下面的脚本比较三种方式，不施加应变：
 
 ```python
 import numpy as np
@@ -36,25 +36,27 @@ with plot.style():
 
 ![三种方式的位移](images/perturbation.png)
 
-*`displacement=0.1`：均方根长度为 0.1 Å 的高斯位移，有超出该值的拖尾；在半径 0.1 Å 的球内均匀分布的位移，大多靠近球面；以及长度全部恰好为 0.1 Å 的位移。*
+*`displacement=0.1` 时位移的长度。`normal` 的位移长度的均方根为 0.1 Å，约五分之二超过这个值。`uniform` 的位移均匀分布在半径 0.1 Å 的球内，大多靠近球面。`const` 的位移全都恰好长 0.1 Å。*
 
 ## 参数 { #parameters }
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 被扰动的结构 |
+| `system` | `System` | | | 要复制的结构 |
 | `count` | int32 | | | 副本数 |
-| `displacement` | float64 | 0.05 | Å | 每个原子位移的大小 |
+| `displacement` | float64 | 0.05 | Å | 每个原子位移的大小，具体含义见 `style` |
 | `strain` | float64 | 0.03 | | 盒子应变的最大分量 |
-| `style` | str | `"normal"` | | `"normal"`：高斯分布，`displacement` 为均方根长度；`"uniform"`：在半径为 `displacement` 的球内均匀分布；`"const"`：长度恰好为 `displacement`，方向随机 |
+| `style` | str | `"normal"` | | `"normal"`：高斯分布的位移，长度的均方根为 `displacement`。`"uniform"`：在半径为 `displacement` 的球内均匀分布。`"const"`：长度恰好为 `displacement`，方向随机 |
 | `seed` | int64 或 `numpy.random.Generator` | `None` | | 随机数种子 |
 
 ## 结果 { #results }
 
-包含 `count` 个体系的列表。每个盒子按 $\mathbf{F} = \mathbf{I} + (\mathbf{e} + \mathbf{e}^\mathsf{T})/2$ 变形，$\mathbf{e}$ 的各分量在 ±`strain` 内均匀分布；原子随盒子移动，然后再施加位移。副本保留 `info` 中的每一列和每个值，但 `forces`、`velocities`、`energy`、`virial` 和 `stress` 除外，它们属于扰动之前的体系。
+`perturb` 返回由 `count` 个体系组成的列表。每个盒子按 $\mathbf{F} = \mathbf{I} + (\mathbf{e} + \mathbf{e}^\mathsf{T})/2$ 变形，其中 $\mathbf{e}$ 的各分量在 −`strain` 到 +`strain` 之间均匀抽取。原子先随盒子一起变形，再加上位移。
+
+副本保留所有的列和 `info` 中所有的值，只有 `forces`、`velocities`、`energy`、`virial` 和 `stress` 除外，因为它们在扰动后不再有效。
 
 ## 错误 { #errors }
 
-当副本数为负数或非整数、位移或应变为负，或方式未知时，`perturb` 抛出 `InvalidParameter`。
+`count` 为负或不是整数、`displacement` 或 `strain` 为负，或者 `style` 未知时，`perturb` 抛出 `InvalidParameter`。
 
-<!-- translated from de126351cf7b -->
+<!-- translated from 9f98dc077539 -->

@@ -1,8 +1,8 @@
 # Combining systems
 
-`combine` adds the atoms of one system to those of another, as OVITO's
-combine datasets does: a solvent around a solute, an adsorbate on a slab,
-a projectile above a target.
+`combine` adds the atoms of one system to those of another, like OVITO's combine datasets
+modifier. You can use it to put a solvent around a solute, an adsorbate on a slab or a
+projectile above a target.
 
 ```python
 import numpy as np
@@ -30,8 +30,7 @@ render(
 
 ![A gold cluster above a copper slab](images/combine.png)
 
-*Thirty-two gold atoms of a cube of fcc gold added above a copper slab,
-in the box of the slab.*
+*A cube of fcc gold with 32 atoms, added above a copper slab in the box of the slab.*
 
 ## Parameters
 
@@ -39,11 +38,11 @@ in the box of the slab.*
 
 | Name | Type | Meaning |
 |---|---|---|
-| `system` | `System` | the atoms and the box that are kept |
-| `other` | `System` | the atoms added after them, at their positions; its box is not used |
+| `system` | `System` | the first system; its box is used for the result |
+| `other` | `System` | the system whose atoms are added at their positions; its box is not used |
 
-To combine the frames of two trajectories, combine them frame by frame,
-as OVITO does with a trajectory as its second source:
+To combine two trajectories, combine them frame by frame. OVITO does the same when its
+second source is a trajectory:
 
 <!-- skip-test -->
 ```python
@@ -57,28 +56,28 @@ frames = [
 
 ## Results
 
-A `System` with the atoms of `system`, then those of `other`, in the box
-of `system`:
+`combine` returns a `System` in the box of `system`. It has the atoms of `system` first
+and then those of `other`:
 
 | What | How it is combined |
 |---|---|
-| columns | those of either, `system`'s first; where one has no column, zeros: 0, false, an empty text, the element X, and missing values for other types such as lists; integers in one and floats in the other become floats |
-| `mass` | where one has masses and the other not, those of the elements of the other |
-| `movable` | where one has it and the other not, true for the atoms of the other: they move |
-| `type` | where one has types and the other not, each atom of the other the type of its element in the one, or a new type numbered on for an element the one does not have; where both have types and a number means one element in `system` and another in `other`, the atoms of `other` with it get the type of their element in `system`, or a new one |
-| `image` | the flags of `other` count the vectors of its box: they stay along those that both boxes share and are 0 along the others; the positions stay as given, not unwrapped |
-| `id` | where either has ids, the atoms of `system` keep theirs, or are numbered from 1 without, and the added atoms are numbered on from the largest, in their order, whatever their own ids |
-| `molecule` | the molecules of `other` above 0 offset by the largest of `system`; 0, no molecule, stays 0 |
-| topology | the bonds, angles, dihedrals and impropers of both, those of `other` moved to its atoms; types as they are |
-| info | that of `system`, without `energy` and `virial`, which no longer describe the atoms |
+| columns | The result has the columns of both systems, those of `system` first. Where one system lacks a column, its atoms get a zero: 0, false, an empty text or the element X, and a missing value for other types such as lists. Only `movable` is filled with true, so atoms of a system without this column are movable. If a column has integers in one system and floats in the other, it becomes float |
+| `mass` | If only one system has masses, the atoms of the other get the masses of their elements |
+| `type` | If only one system has types, each atom of the other gets the type that its element has there. An element that is not there, or has several types there, gets a new type after the largest. If both have types and a number means different elements in the two, the atoms of `other` with this number get the type of their element in `system`, or a new one |
+| `id` | If either system has ids, the atoms of `system` keep theirs, or are numbered from 1 if they have none. The added atoms are numbered on from the largest, in their order, whatever ids they had |
+| `molecule` | The molecules of `other` are offset by the largest number of `system`. 0, which means no molecule, stays 0 |
+| `image` | The flags of `other` count the vectors of its own box. They are kept along the vectors that both boxes share and set to 0 along the others. The positions stay as given and are not unwrapped |
+| topology | The result has the bonds, angles, dihedrals and impropers of both, with the types unchanged. The terms of `other` still join the same atoms |
+| info | The values of `system` are kept, except for `energy`, `virial` and `entropy_term`, which no longer describe the atoms |
 
-OVITO offsets molecule 0 as well, so that atoms of `other` in no molecule
-join a molecule of `system`; it matches particle types by name, as the
-elements here are. It fills missing masses with 0 and, without ids in
-`system`, gives its atoms id 0.
+OVITO matches particle types by their names, as MDAPY does by the elements. It does three
+things differently. It also offsets molecule 0, so atoms of `other` that belong to no
+molecule join a molecule of `system`. It fills missing masses with 0. And if `system` has
+no ids, it gives its atoms the id 0.
 
 ## Errors
 
-`combine` raises `InvalidParameter` for a column whose types in the two
-cannot be joined, such as text in one and numbers in the other, and for masses
-in one where the other has neither masses nor elements.
+`combine` raises `InvalidParameter` when
+
+- a column has types in the two systems that cannot be joined, such as text and numbers;
+- only one system has masses, and the other lacks the elements to take them from.

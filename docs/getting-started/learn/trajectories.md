@@ -1,13 +1,14 @@
 # 7. A nanoparticle melts
 
-Lesson 4 read a trajectory, a sequence of systems, from files. This lesson makes
-one: it heats a copper nanoparticle until it melts and watches it happen. The molecular dynamics runs in MDAPY itself, with its
-EAM potential of copper; about half a minute on a laptop.
+In lesson 4 you read a trajectory, a sequence of systems, from files. In this lesson you
+make one yourself: you heat a copper nanoparticle until it melts, and follow how that
+happens. The molecular dynamics runs in MDAPY itself and takes about half a minute on a
+laptop.
 
 ## Set up
 
-The particle sits in the middle of a box that is not periodic. The potential
-is MDAPY's own, so there is nothing to download:
+The particle is cut out of a crystal, as in lesson 2, and placed in the middle of a large
+box that is not periodic. The potential is the one of lesson 5:
 
 ```python
 import numpy as np
@@ -32,8 +33,9 @@ print(len(particle))
 
 ## Heat it
 
-Give the atoms velocities, let them settle at 300 K, then raise the temperature
-to 1500 K over 60 ps. `save_every=500` keeps the atoms every 500 steps:
+First the atoms get random velocities and settle at 300 K. Then the temperature rises from
+300 to 1500 K over 60 ps. With `save_every=500` the engine keeps the atoms every 500
+steps:
 
 ```python
 from mdapy.simulation import MolecularDynamics
@@ -53,14 +55,15 @@ print(len(frames), frames[0])
   info:     timestep = 2500, time = 5
 ```
 
-`frames` is a tuple of ordinary systems, so all you learned applies to each. A
-trajectory analysis takes the whole sequence. `thermo` is a polars table of the
-temperature, the energies and so on along the run.
+`frames` is a tuple of ordinary systems, so you can use everything from the last lessons
+on each of them. `thermo` is a polars table with the temperature, the energies and other
+quantities during the run.
 
 ## One number per frame
 
-`TimeSeries` gives one number per frame, here from a function of your own. A
-function of a frame can use anything from the last lessons:
+`TimeSeries` computes one number for each frame. You can give it your own function, here
+one that returns the share of the fcc atoms. `np.interp` then finds the temperature and
+the energy at the time of each frame:
 
 ```python
 from mdapy.analysis import TimeSeries
@@ -94,14 +97,15 @@ with plot.style():
 
 ![The share of fcc atoms and the energy against temperature](images/melting.png)
 
-*By about 1200 K no fcc atoms remain, and on the way there the energy rises
-faster: the heat of melting. Bulk copper melts at 1358 K. A particle of 3 nm
-melts sooner, as its many surface atoms are bound less strongly.*
+*The share of fcc atoms and the energy per atom against the temperature. By about 1200 K
+no fcc atoms are left. On the way there the energy rises faster, because melting takes
+heat. Bulk copper melts at 1358 K. A particle of 3 nm melts earlier, because many of its
+atoms are at the surface and bound less strongly.*
 
 ## Look at it
 
-Pick three frames: the start, the middle and the end. Coloring by structure shows
-the surface melting first, while a crystal remains inside:
+Draw three frames: the start, the middle and the end. Colored by structure, they show that
+the surface melts first, while the inside is still a crystal:
 
 ```python
 from mdapy.visualization import render
@@ -124,12 +128,12 @@ for name, frame in (("start", frames[0]), ("middle", frames[35]), ("end", frames
 ![Middle](images/melt-middle.png){ width="32%" }
 ![End](images/melt-end.png){ width="32%" }
 
-*Cut in half, at about 300 K, 1000 K and 1500 K.*
+*The particle cut in half, at about 300 K, 1000 K and 1500 K. The fcc atoms are blue.*
 
 ## Keep it in a file, and read it back
 
-`mdapy.io.write` takes the whole sequence, and `read_trajectory` opens it without
-reading the frames, as in lesson 4:
+`write` saves all the frames in one file. `read_trajectory` opens the file without reading
+the frames, as in lesson 4, so you can take every tenth frame and read only those:
 
 ```python
 from mdapy.io import read_trajectory, write
@@ -143,7 +147,8 @@ with read_trajectory("melt.xyz") as trajectory:
     print(np.round(again.values, 2))
 ```
 
-The melting differs a little from one computer to another, so your numbers may too:
+The numbers are the share of fcc atoms in every tenth frame. The melting differs a little
+from one computer to another, so yours may differ too:
 
 ```text
 61
@@ -152,9 +157,11 @@ The melting differs a little from one computer to another, so your numbers may t
 
 ## Try it
 
-1. Compute the [Lindemann index](../../analysis/lindemann.md) over the last 20
-   frames and over the first 20: `LindemannIndex().compute(frames[-20:])`.
-2. Make the particle larger, with a radius of 25 Å. Does it melt later?
+1. The [Lindemann index](../../analysis/lindemann.md) measures how much the distances
+   between the atoms fluctuate, which is little in a solid and much in a liquid. Compute
+   it for the last 20 frames with `LindemannIndex().compute(frames[-20:])`, and also for
+   the first 20.
+2. Make the particle larger, with a radius of 25 Å. Does it melt at a higher temperature?
 
 ??? note "An answer"
 
@@ -165,7 +172,6 @@ The melting differs a little from one computer to another, so your numbers may t
     print(LindemannIndex().compute(frames[-20:]).index)  # liquid: about 0.13
     ```
 
-Next: [a crystal under load](load.md). See also
-[Molecular dynamics](../../simulation/running.md),
-[Trajectories](../../structures/trajectory.md) and
+Next: [a crystal under load](load.md). See also [Molecular
+dynamics](../../simulation/running.md), [Trajectories](../../structures/trajectory.md) and
 [Time series](../../analysis/time-series.md).

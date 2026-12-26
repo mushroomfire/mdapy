@@ -1,8 +1,7 @@
 # References
 
-The papers that MDAPY follows or that its pages cite, each listed once; the
-pages link here. A feature built on published work ends its page with the
-papers to cite when it is used.
+This page lists the papers whose methods MDAPY uses or that its pages cite. When you use a
+feature that is built on published work, please cite the papers named at the end of its page.
 
 ## Citing MDAPY
 

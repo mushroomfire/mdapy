@@ -1,6 +1,6 @@
 # 元素
 
-`mdapy.elements` 保存 MDAPY 中处处使用的化学符号、标准原子量和半径。原子量取自 IUPAC（[Meija et al. (2016)](references.md#meija2016)）；没有稳定同位素的元素取其寿命最长同位素的质量。共价半径取自 [Cordero et al. (2008)](references.md#cordero2008)，其中碳取 sp³，锰、铁和钴取低自旋；范德华半径取自 [Alvarez (2013)](references.md#alvarez2013)。
+模块 `mdapy.elements` 包含各元素的化学符号、标准原子量、半径和散射数据，MDAPY 的所有功能都使用这些数据。你可以在自己的脚本中查询它们，也可以由质量找出对应的元素。
 
 ```python
 from mdapy import elements
@@ -14,18 +14,32 @@ elements.element_from_mass(26.98)  # 'Al'
 
 | 名称 | 含义 |
 |---|---|
-| `SYMBOLS` | 118 个化学符号，以原子序数为索引。索引 0 是 `"X"`，即未知元素。 |
-| `ATOMIC_MASSES` | 以 amu 表示的标准原子量，以原子序数为索引。只读。 |
-| `ELEMENT_DTYPE` | `element` 列的 polars 类型。 |
-| `atomic_numbers(symbols)` | 化学符号的原子序数。 |
-| `atomic_masses(elements)` | 符号或原子序数的原子量。 |
-| `COVALENT_RADII`, `VDW_RADII` | 以 Å 表示的共价半径和范德华半径，以原子序数为索引；没有数据处为 NaN。只读。 |
-| `covalent_radii(elements)`, `vdw_radii(elements)` | 符号或原子序数的半径；没有半径的元素引发 `InvalidParameter`。 |
-| `element_from_mass(mass, *, tolerance=0.01, candidates=None)` | 原子量与给定质量匹配的元素。 |
+| `SYMBOLS` | 118 个化学符号，以原子序数为索引。索引 0 是 `"X"`，表示未知元素 |
+| `ATOMIC_MASSES` | 标准原子量，单位 amu，以原子序数为索引。`"X"` 的值为 0。只读 |
+| `COVALENT_RADII`、`VDW_RADII` | 共价半径和范德华半径，单位 Å，以原子序数为索引，没有数据的元素为 NaN。只读 |
+| `ELEMENT_DTYPE` | `element` 列的 polars 类型 |
+| `atomic_numbers(symbols)` | 化学符号对应的原子序数 |
+| `atomic_masses(elements)` | 化学符号或原子序数对应的原子量，单位 amu |
+| `covalent_radii(elements)`、`vdw_radii(elements)` | 化学符号或原子序数对应的半径，单位 Å |
+| `element_from_mass(mass, *, tolerance=0.01, candidates=None)` | 原子量与给定质量（amu）相符的元素 |
+| `xray_form_factors(elements, q)` | H 到 Cf 的 X 射线形状因子，单位为电子数，散射矢量 `q` 从 0 到 75.40 1/Å |
+| `electron_form_factors(elements, q)` | H 到 Cf 的电子形状因子，单位 Å，`q` 从 0 到 25.13 1/Å |
+| `neutron_scattering_lengths(elements, mass_numbers=None)` | 天然元素或同位素的中子相干散射长度，单位 fm |
+
+化学符号区分大小写：`"Cu"` 是铜，`"CU"` 则会抛出 [`InvalidParameter`](api/utilities.md#mdapy.errors.InvalidParameter)。如果某个元素没有所需的数据，例如 `"X"` 的质量或表中没有的半径，这些函数也会抛出同样的错误。
+
+这些数据的来源如下：
+
+- **原子量：** IUPAC（[Meija 等 (2016)](references.md#meija2016)）。没有标准原子量的元素，取寿命最长的同位素的质量。
+- **共价半径：** [Cordero 等 (2008)](references.md#cordero2008)，其中碳取 sp³ 的值，锰、铁和钴取低自旋的值。
+- **范德华半径：** [Alvarez (2013)](references.md#alvarez2013)。
+- **X 射线形状因子：** [Waasmaier 和 Kirfel (1995)](references.md#waasmaier1995)。
+- **电子形状因子：** [Peng 等 (1996)](references.md#peng1996)。
+- **中子散射长度：** [Rauch 和 Waschkowski (2003)](references.md#rauch2003)。
 
 ## `element` 列 { #the-element-column }
 
-每个原子的化学符号以 polars 类型 `ELEMENT_DTYPE` 存储，它是按原子序数排列的 `SYMBOLS` 的枚举类型。每个原子占一个字节，建列时检查符号，每个值的底层整数就是其原子序数：
+体系把原子的化学符号存放在 `element` 列中，这一列的 polars 类型是 `ELEMENT_DTYPE`，也就是把 `SYMBOLS` 按原子序数排列的枚举类型。每个原子只占一个字节，不存在的符号无法写入，而每个值对应的整数就是原子序数：
 
 ```python
 import polars as pl
@@ -36,8 +50,8 @@ s.to_physical()  # [29, 28]
 
 ## 由质量识别元素 { #identifying-elements-from-masses }
 
-有些文件（如 LAMMPS data 文件）给出质量而没有化学符号。`element_from_mass` 返回原子量与该质量相差在 `tolerance`（默认 0.01 amu）以内的元素；当没有元素或有多个元素匹配时引发 [`InvalidParameter`](api/utilities.md#mdapy.errors.InvalidParameter)。
+有些文件（如 LAMMPS data 文件）只有质量，没有化学符号。`element_from_mass` 返回原子量与该质量相差不超过 `tolerance`（默认 0.01 amu）的元素。如果没有元素符合，或者不止一个元素符合，就会抛出 [`InvalidParameter`](api/utilities.md#mdapy.errors.InvalidParameter)。
 
-默认只考虑有标准原子量的元素：至少有一种稳定同位素者，即 H 到 Bi（Tc 和 Pm 除外），以及 Th、Pa 和 U。它们之中任意两个的原子量之差都大于 0.02 amu，因此匹配是唯一的。其他放射性元素必须列在 `candidates` 中，因为它们的原子量可能与另一元素几乎相等：²⁰⁹Po 与 Bi 相差 0.002 amu，²⁴⁷Cm 与 ²⁴⁷Bk 相差 0.00004 amu。
+默认只考虑有标准原子量的元素，即 H 到 Bi（Tc 和 Pm 除外）以及 Th、Pa 和 U。其中任意两个元素的原子量至少相差 0.13 amu，因此结果是唯一的。其他放射性元素必须在 `candidates` 中列出，因为它们的质量可能与另一元素几乎相等，例如 ²⁰⁹Po 与 Bi 只差 0.002 amu，²⁴⁷Cm 与 ²⁴⁷Bk 只差 0.00004 amu。
 
-<!-- translated from de6860e6ce09 -->
+<!-- translated from 98a0a8493dba -->

@@ -2,17 +2,16 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) with a potential there · any calculator</p>
 
-`mdapy.simulation.dimer(system, calculator, *, mode=None, seed=0, separation=0.01,
-max_force=0.01, max_steps=1000, max_step=0.1, timestep=0.001, turns=4, callback=None,
-log=None, log_every=10)` finds a saddle point of the energy near a configuration with
-the dimer method of [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999),
-from the forces alone. Unlike the [nudged elastic band](neb.md), it needs no final
-state: started near a minimum, it climbs out of it along the direction in which the
-energy rises most gently, and finds the saddle point of a way out that is not known
-beforehand. Its saddle point and the minimum give the rate of the event with
-[`vineyard_rate`](transition-rates.md).
+To find the saddle point of an event, the [nudged elastic band](neb.md) needs the state
+before and the state after it. Often you do not know where the event leads. `dimer` needs
+only the initial state. It starts near a minimum, climbs out of it along the direction in
+which the energy rises most gently, and stops at a saddle point. It uses the dimer method of
+[Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999), which works with
+the forces alone. From the saddle point and the minimum,
+[`vineyard_rate`](transition-rates.md) computes the rate of the event.
 
-A vacancy in copper, with one of its neighbors pushed a little toward the empty site:
+The example is a vacancy in copper. One of its neighbors is pushed a little toward the empty
+site, and the search starts from there:
 
 ```python
 import numpy as np
@@ -55,63 +54,20 @@ with plot.style():
 
 ![The energy along the search of the dimer](images/dimer.png)
 
-*The energy along the search, from the pushed neighbor to the saddle point where it
-squeezes between the four atoms that neighbor both its site and the empty one:
-0.551 eV with Zhou's EAM, the barrier of the [nudged elastic band](neb.md) of the same
-hop. The dimer first steps up along itself, where the energy curves upward, then climbs
-along it and relaxes across it.*
+*Energy above the minimum during the search. It ends at 0.551 eV, the barrier of the jump.*
 
-| Name | Type | Default | Unit | Meaning |
-|---|---|---|---|---|
-| `system` | `System` | | | the configuration to start from, usually a minimum with some atoms displaced; a `mass` or an `element` column; a `movable` column, (N, 3) bool, keeps each atom still along the directions where it is False |
-| `calculator` | `Calculator` | | | computes energies and forces |
-| `mode` | (N, 3) float64 | `None` | | the direction of the dimer to start from, of any length; the displacement that led away from the minimum is a good one; by default a random direction of `seed` |
-| `seed` | int32 | 0 | | seed of the random direction to start from |
-| `separation` | float64 | 0.01 | Å | distance between the middle of the dimer and its far image |
-| `max_force` | float64 | 0.01 | eV/Å | converged when no force on an atom exceeds it and the curvature along the dimer is negative |
-| `max_steps` | int32 | 1000 | | largest number of steps |
-| `max_step` | float64 | 0.1 | Å | an atom goes at most this far along x, y or z in one step; where the curvature is positive, each step goes this far |
-| `timestep` | float64 | 0.001 | ps | first time step of the FIRE dynamics |
-| `turns` | int32 | 4 | | largest number of turns of the dimer at each step, each computing the forces once more |
-| `callback` | callable | `None` | | called after each step as `callback(step, system, energy, curvature, max_force)`, with the middle of the dimer as a `System`; returning True stops it |
-| `log` | str, path or stream | `None` | | writes the search to this file, which it overwrites, or to this stream, as the [log of molecular dynamics](records.md#log) does: a heading, then `step`, `max_force` (eV/Å), `energy` (eV), `curvature` (eV/Å²), `turns` and `wall` (s) every `log_every` steps and at the last, and how it ended |
-| `log_every` | int32 | 10 | | writes a row to the log every this many steps |
+In the first steps the energy still curves upward along the dimer, so the dimer goes
+straight up. After that it climbs along its own direction and relaxes in all others. At the
+saddle point, the atom squeezes between the four atoms that are neighbors of both its own
+site and the empty one. The [nudged elastic band](neb.md) finds the same barrier of 0.551 eV
+for this jump with Zhou's EAM.
 
-It returns a `DimerResult`:
+## Finding several events
 
-| Attribute | Type | Meaning |
-|---|---|---|
-| `system` | `System` | the last configuration, on the saddle point when converged, with the `forces` of the calculator as a column and its `energy` in `info` |
-| `energy` | float64 | its energy in eV |
-| `mode` | (N, 3) float64 | the direction of the dimer, of unit length: the direction of lowest curvature of the energy, along which the saddle point is a maximum |
-| `curvature` | float64 | curvature of the energy along `mode`, in eV/Å²; negative at a saddle point |
-| `converged` | bool | whether no force on an atom exceeds `max_force` and the curvature is negative |
-| `steps` | int32 | number of steps taken |
-| `max_force` | float64 | largest force on an atom, in eV/Å |
-| `computations` | int32 | number of energies and forces computed: of the middle and the far image of the dimer, and at the saddle point of both images |
-
-## The dimer
-
-The dimer is two images a `separation` apart: its middle, where the atoms are, and a
-far image along its direction. From the forces on both, it turns toward the direction
-in which the energy curves most gently upward, or most steeply downward, which is
-the direction of lowest curvature: at each turn one more computation of the far
-image, at a trial angle, and the curvature fitted as a function of the angle
-([Heyden et al. 2005](../reference/references.md#heyden2005)), each turn conjugate to
-those before it. Then the middle steps. Where the curvature along the dimer is
-positive, still in the well of a minimum, it steps up along the dimer by `max_step`.
-Where it is negative, past the inflection, it moves by FIRE on the force with its part
-along the dimer reversed: up along the dimer and down in every other direction, to a
-point where no force acts, a maximum along the dimer and a minimum across it. At that
-saddle point the dimer turns once more with a near image computed too, so that its
-direction and curvature are those of the saddle point to the second order in the
-separation.
-
-The dimer finds the saddle point nearest its start, along its first direction. Started
-along the displacement that leads away from the minimum, as the hop above, it finds the
-saddle point of that event. Started from random pushes of the atoms near a defect, each
-search finds a way out, which is how the events of a state whose neighbors are not
-known are found, and what [`find_events`](kinetic-monte-carlo.md) does by itself:
+The dimer usually finds the saddle point closest to its start and to its first direction. If
+you know which event you want, start along the displacement that leads to it, as in the
+example above. If you do not, start from random pushes of the atoms near a defect. Each
+search then finds one way out of the state:
 
 ```python
 # the twelve atoms around the empty site, each pushed at random
@@ -128,25 +84,99 @@ for seed in range(4):
 # atom 31: 0.551 eV
 ```
 
-Each push led to a hop of a neighbor into the vacancy, three different neighbors among
-the four searches. Several searches can find the same saddle point; a saddle point
-whose `energy`, positions and `mode` match one found before is the same event.
+Every search found a jump of a neighbor into the vacancy, and the four searches found three
+different neighbors. Several searches can lead to the same saddle point. Two results
+describe the same event when their `energy`, positions and `mode` agree.
+[`find_events`](kinetic-monte-carlo.md) runs such searches and compares their results for
+you.
 
-A smaller `separation` gives the curvature and the direction more accurately, with an
-error that falls as its square, until the rounding of the forces takes over. Each step
-costs one computation of the middle and one more for each turn, at most `turns`; the
-search above computed 461 times in 109 steps. Atoms held with `movable`, as those far
-from a defect in a large cell, take no part in the dimer and stay where they are.
+## Parameters
 
-`dimer` raises `InvalidParameter` for a non-positive `separation`, `max_force`,
-`max_step` or `timestep`, a negative `max_steps`, a `turns` or `log_every` that is not a
-positive integer, a `mode` of another shape, not finite or with no part along the
-directions the atoms may move, a calculator that does not compute energies and forces,
-or a `log` that cannot be written;
-[`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty) for a
-system with neither masses nor elements; and
-[`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) when
-an energy or a force is not finite.
+`mdapy.simulation.dimer(system, calculator, *, mode=None, seed=0, separation=0.01, max_force=0.01, max_steps=1000, max_step=0.1, timestep=0.001, turns=4, callback=None, log=None, log_every=10)`
+
+| Name | Type | Default | Unit | Meaning |
+|---|---|---|---|---|
+| `system` | `System` | | | the starting configuration, usually a minimum with some atoms displaced, with a `mass` or an `element` column. To keep atoms still along some directions, for example far from a defect in a large cell, add a `movable` column, (N, 3) bool, that is False there |
+| `calculator` | `Calculator` | | | computes the energy and the forces |
+| `mode` | (N, 3) float64 | `None` | | the starting direction of the dimer, of any length. The displacement that led away from the minimum is a good choice. `None` means a random direction |
+| `seed` | int32 | 0 | | seed of the random starting direction |
+| `separation` | float64 | 0.01 | Å | the distance between the middle of the dimer and its far image. The error of the direction and the curvature at the saddle point falls with its square, until the rounding of the forces dominates |
+| `max_force` | float64 | 0.01 | eV/Å | the search has converged when the force on every atom is smaller than this and the curvature along the dimer is negative |
+| `max_steps` | int32 | 1000 | | largest number of steps |
+| `max_step` | float64 | 0.1 | Å | the largest distance that an atom moves along x, y or z in one step. While the curvature is positive, every step is this long |
+| `timestep` | float64 | 0.001 | ps | the first time step of FIRE |
+| `turns` | int32 | 4 | | the largest number of turns of the dimer in one step. Each turn computes the forces once more |
+| `callback` | callable | `None` | | a function called after each step as `callback(step, system, energy, curvature, max_force)`, where `system` is the middle of the dimer. If it returns True the search stops |
+| `log` | str, path or stream | `None` | | a file, which is overwritten, or a stream to write a log to, in the format of the [log of molecular dynamics](records.md#log). See [The log](#the-log) |
+| `log_every` | int32 | 10 | | number of steps between two rows of the log |
+
+### The log
+
+The log starts with a heading and ends with a line that says how the search ended. Every
+`log_every` steps, and at the last step, it has a row with `step`, `max_force` (eV/Å),
+`energy` (eV), `curvature` (eV/Å²), `turns` and `wall` (s).
+
+## Results
+
+`dimer` returns a `DimerResult`:
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `system` | `System` | the last configuration, which is the saddle point if the search converged, with the `forces` of the calculator as a column and its `energy` in `info` |
+| `energy` | float64 | the energy of this configuration in eV |
+| `mode` | (N, 3) float64 | the direction of the dimer, of unit length. Along it the curvature of the energy is lowest, and at the saddle point the energy is at a maximum along it |
+| `curvature` | float64 | the curvature of the energy along `mode` in eV/Å², negative at a saddle point |
+| `converged` | bool | whether the force on every atom is below `max_force` and the curvature is negative |
+| `steps` | int32 | number of steps taken |
+| `max_force` | float64 | largest force on an atom, in eV/Å |
+| `computations` | int32 | how many times the energy and the forces were computed, for all images of the dimer |
+
+## The dimer
+
+The dimer consists of two images. One is its middle, where the atoms are. The other is the
+far image, which is a `separation` away along the direction of the dimer. Each step has two
+parts.
+
+**Turning.** From the forces on both images, the dimer turns toward the direction of lowest
+curvature. This is the direction in which the energy curves upward most gently, or downward
+most steeply. Each turn computes the far image once more at a trial angle and fits the
+curvature as a function of the angle ([Heyden et al.
+2005](../reference/references.md#heyden2005)). It is conjugate to the turns before it.
+
+**Moving.** What happens next depends on the curvature along the dimer:
+
+- If it is positive, the atoms are still in the well of the minimum. The dimer moves up
+  along its direction by `max_step`.
+- If it is negative, the dimer moves by FIRE, with the part of the force along the dimer
+  reversed. It goes up along the dimer and down in every other direction, until no force
+  acts any more. This point is a maximum along the dimer and a minimum across it, which is
+  the saddle point.
+
+After the search has converged, the dimer turns up to 20 times more, now with a near image
+on its other side computed too. The direction and the curvature at the saddle point are
+therefore accurate to second order in the `separation`.
+
+**Cost.** Each step computes the forces at the middle, at the far image, and once for each
+turn. The final turns after convergence compute two images each. The search of the first
+example needed about 460 computations in 109 steps.
+
+## Errors
+
+`dimer` raises `InvalidParameter` when
+
+- `separation`, `max_force`, `max_step` or `timestep` is not positive, or `max_steps` is
+  negative;
+- `turns` or `log_every` is not a positive integer;
+- `mode` has the wrong shape, is not finite, or has no part along the directions in which
+  the atoms may move;
+- the calculator does not compute energies and forces;
+- the log cannot be written.
+
+It raises [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)
+when the system has neither masses nor elements, and
+[`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) when an
+energy or a force is not finite.
 
 !!! quote "Please cite"
-    [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999), and for the turns [Heyden et al. (2005)](../reference/references.md#heyden2005).
+    [Henkelman and Jónsson (1999)](../reference/references.md#henkelman1999), and for the
+    turns [Heyden et al. (2005)](../reference/references.md#heyden2005).

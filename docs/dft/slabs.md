@@ -1,50 +1,61 @@
 # Slabs, dipoles and work functions
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md)</p>
 
-A slab is a cell with vacuum along one of its vectors. The [DFT](dft.md) corrects the field of the dipole across the vacuum, and its electronic structure gives the work functions of the two surfaces.
+To compute a surface, use a slab: a cell with vacuum along one of its vectors. This page
+explains the correction that a slab with two different surfaces needs, and how to compute
+the work function of each surface.
 
 ## Slabs and the dipole correction
 
 A slab whose two surfaces differ, such as one with molecules adsorbed on one side, carries
-a dipole across the vacuum. Its periodic images then put a false field in the vacuum and
-across the slab. With `dipole_correction` along the cell vector across the vacuum, a
-sawtooth potential cancels that field
-([Neugebauer and Scheffler 1992](../reference/references.md#neugebauer1992),
-[Bengtsson 1999](../reference/references.md#bengtsson1999)), as Quantum ESPRESSO's
-`dipfield` does:
+a dipole. Its periodic images then create an artificial electric field in the vacuum and
+across the slab. Set `dipole_correction` to the cell vector that crosses the vacuum, and
+the [DFT](dft.md) calculator cancels this field with a sawtooth potential ([Neugebauer and
+Scheffler 1992](../reference/references.md#neugebauer1992), [Bengtsson
+1999](../reference/references.md#bengtsson1999)), as `dipfield` does in Quantum ESPRESSO:
 
 <!-- skip-test -->
 ```python
 from mdapy.calculators import DFT
 
-# slab: a System periodic along x and y, with vacuum along z
+# slab: a System periodic along all three vectors, with vacuum along z
 
 dft = DFT(500.0, kpoints=(8, 8, 1), dipole_correction="z")
 result = dft.compute(slab, ("energy", "forces", "virial"))
 dft.last["dipole"]  # e·Å, across the vacuum
 ```
 
-The sawtooth rises with a slope that cancels the field everywhere but in a narrow region in
-the middle of the widest gap between the atoms along that vector, where it falls back:
-a tenth of the cell, or a third of the gap when that is less. The gap must be at least
-5 Å, so that the density of the surfaces does not reach the jump. Each density of the
-self-consistent field has its own dipole and its own sawtooth, as the Hartree potential
-does. The energy holds that of the correcting field, 2πp²/Ω for a dipole p in a cell of
-volume Ω; the forces hold its push on the ions; the virial holds the change of that
-energy with the strain, where Quantum ESPRESSO gives no stress with the correction. The potential is then flat on
-both sides of the slab, and the work functions of its two surfaces
-([`work_function`](#work-functions)) differ by the step of
-the dipole layer. A slab alike on both sides has no dipole, and the correction changes
-nothing.
+With the correction, the potential is flat on both sides of the slab, and the
+[work functions](#work-functions) of the two surfaces differ by the step of the dipole
+layer. A slab with two identical surfaces has no dipole, and the correction changes nothing.
+
+**Leave at least 5 Å of vacuum.** The sawtooth rises with the slope that cancels the
+field, and falls back in a narrow region in the middle of the widest gap between the atoms
+along the vector. This region is a tenth of the cell wide, or a third of the gap if that
+is less. The density of the surfaces must not reach it, so the calculator raises
+`InvalidParameter` for a gap below 5 Å.
+
+**Energy, forces and stress.** The dipole and its sawtooth are updated with the density in
+each step of the self-consistent calculation, like the Hartree potential. The energy
+includes the energy of the correcting field, 2πp²/Ω for a dipole p in a cell of volume Ω.
+The forces include the force of the field on the ions. The virial includes the change of
+the field energy with the strain, whereas Quantum ESPRESSO computes no stress with the
+correction.
+
+A [charged cell](charged-cells.md) cannot have a dipole correction.
 
 ## Work functions
 
-The work function of a surface is the energy from the Fermi level up
-to the vacuum level, the electrostatic potential energy of an electron in the vacuum far
-from it. A slab whose two surfaces differ needs the calculator's
-[dipole correction](#slabs-and-the-dipole-correction), across its
-vacuum; the potential is then flat on both sides of the slab, at two vacuum levels:
+The work function is the energy that an electron needs to leave the crystal through a
+surface. It is the difference between the vacuum level, the electrostatic potential energy
+of an electron in the vacuum far from the surface, and the Fermi level.
+
+`work_function` is a method of an [`ElectronicStructure`](electronic-structure.md). It
+returns two values, first for the upper surface of the slab, which faces the vacuum along
+the box vector, then for the lower one. If the two surfaces differ, compute the slab with
+the [dipole correction](#slabs-and-the-dipole-correction). The potential is then flat on
+both sides of the slab, with one vacuum level on each side:
 
 <!-- skip-test -->
 ```python
@@ -85,16 +96,21 @@ with plot.style():
 
 ![Electrostatic potential across a slab](images/electronic-work-function.png)
 
-*The electrostatic potential energy of an electron averaged over the planes of four
-layers of aluminium (111) with oxygen on top, from the Fermi level. With the dipole
-correction the vacuum is flat on both sides of the jump of the sawtooth, at 4.68 eV above
-the oxygen and 4.04 eV below the clean side. Without it a false field slopes across the
-vacuum, and its middle gives 4.33 eV for both.*
+*Electrostatic potential energy of an electron, averaged over planes and relative to the
+Fermi level, for four layers of aluminum (111) with oxygen on top. With the dipole
+correction, the potential in the vacuum is flat on both sides of the jump, at 4.68 eV on
+the oxygen side and 4.04 eV on the clean side. Without the correction, an artificial field
+tilts the potential, and the middle of the vacuum gives 4.33 eV for both surfaces.*
 
-`work_function` gives the work function of the upper surface of the slab in the cell,
-which faces the vacuum along the box vector, and of the lower one. With the dipole
-correction the vacuum levels are the planar averages next to the jump of its sawtooth,
-on either side of it, and `axis` is that of the correction. Without it, `axis` (z by
-default) is the box vector across the vacuum, and the vacuum level is the planar average
-in the middle of the widest gap between the atoms, the same for both surfaces: right for
-a slab alike on both sides, whose potential is flat there.
+Where the vacuum levels are read depends on the correction:
+
+- **With the dipole correction**, they are the planar averages of the potential directly
+  before and after the jump of the sawtooth. The `axis` is the one of the correction, and
+  another `axis` raises `InvalidParameter`.
+- **Without it**, `axis` (z by default) is the box vector across the vacuum. The vacuum
+  level is the planar average in the middle of the widest gap between the atoms, the same
+  for both surfaces. This is right for a slab with two identical surfaces, whose potential
+  is flat there.
+
+A cell with a charge has no level in the vacuum, so `work_function` raises
+`InvalidParameter`.

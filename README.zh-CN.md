@@ -33,7 +33,7 @@
   <a href="#-引用-mdapy">引用</a>
 </p>
 
-MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以构建结构；用**经典势函数、机器学习势或自带的平面波 DFT** 计算结构的能量和力；在 GPU 上**训练机器学习势（MIRAP）**；在 **CPU 以及 NVIDIA 和 AMD GPU 上运行分子动力学**；计算**材料性质**；并对结果进行**分析和绘图**。**它只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。**
+MDAPY 是做**原子尺度模拟**的 Python 程序包，搭建结构、模拟、分析和画图可以在一个脚本里完成。它原生支持**平面波密度泛函理论（DFT）**，原生支持**机器学习势（MLIP）[MIRAP](https://mushroomfire.github.io/mdapy/zh/simulation/potentials/mirap/)**，从准备训练集、训练模型一直到用它做模拟，还有自己的**分子动力学（MD）引擎**。计算支持 **GPU 和多核 CPU 加速**。MDAPY 只依赖 NumPy、polars、matplotlib、spglib 和 seekpath。
 
 <table>
 <tr>
@@ -51,13 +51,13 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 
 - **一体化。** 从第一个结构，到模拟和分析，再到最后一张图片，只用同一个 `System` 和同一套计算器接口。
 - **自带分子动力学和 DFT。** 两者都是在 MDAPY 中编写的，而不是对其他程序的封装：分子动力学可以在 CPU、NVIDIA 和 AMD GPU 以及多个进程上运行；平面波 DFT 全程在 NVIDIA 和 AMD GPU 上运行，支持磁性、自旋轨道耦合和杂化泛函。
-- **端到端的机器学习势。** MIRAP 是原生支持的：MDAPY 不依赖 PyTorch，在 GPU 上训练模型，在自带的分子动力学中于 CPU 和 GPU 上运行模型，并生成、标注和检查训练集。
+- **端到端的机器学习势。** MIRAP 是原生支持的：MDAPY 在 GPU 上训练模型，不依赖 PyTorch。训练好的模型可以直接用于自带的分子动力学，在 CPU 或 GPU 上运行；训练集的生成、标注和检查也都能完成。
 - **功能丰富。** 超过 50 种分析；缺陷能量、弹性常数、声子、热导率、自由能、熔点和相图；从 EAM 到 MIRAP 的势函数。每项功能只需一次调用，几乎所有性质计算都可以使用任意计算器。
 - **轻量。** 只依赖 NumPy、polars、matplotlib、spglib 和 seekpath，不携带任何第三方代码。
-- **可靠。** 测试覆盖 99 % 以上的代码，将每项功能与解析结果和成熟软件进行比较，并在 Linux、macOS 和 Windows 上运行。
+- **可靠。** 不需要 GPU 的代码，99 % 以上有测试覆盖；测试将每项功能与解析结果和成熟软件进行比较，并在 Linux、macOS 和 Windows 上运行。
 - **快速。** 计算量大的部分用 C++ 在自带的并行引擎上运行，分子动力学和 DFT 全程在 GPU 上运行（[性能测试](https://mushroomfire.github.io/mdapy/zh/performance/)）。
 - **互操作。** 原子体系可以与 [ASE](https://wiki.fysik.dtu.dk/ase/)、[OVITO](https://www.ovito.org)、[pymatgen](https://pymatgen.org) 和 [freud](https://freud.readthedocs.io) 相互转换；任何 ASE 计算器或 [LAMMPS](https://www.lammps.org) 相互作用都可以作为计算器。
-- **可预期且稳定。** 名称说明代码的功能，`System` 从不原地修改，全程使用同一套单位制，3.0 之前不会删除任何功能（[兼容性](https://mushroomfire.github.io/mdapy/zh/about/compatibility/)）。
+- **可预期且稳定。** 名称说明代码的功能，`System` 从不原地修改，全程使用同一套单位制。为某个 2.x 版本写的脚本在之后的 2.x 版本里仍能运行，最多需要改一处 import，而且会先给出警告（[兼容性](https://mushroomfire.github.io/mdapy/zh/about/compatibility/)）。
 
 ## 🧭 各部分如何配合
 
@@ -68,7 +68,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 <tr><td><b>构建</b></td><td>💎&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/structures/"><b>结构</b></a></td><td>晶体、合金、特殊准随机结构、缺陷、位错和多晶；八种文件格式；与 ASE、OVITO、pymatgen 和 freud 共享原子体系</td></tr>
 <tr><td rowspan="3"><b>能量和力</b></td><td>⚙️&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/simulation/potentials/calculators/"><b>势函数</b></a></td><td>机器学习势 MIRAP 和 NEP；EAM、MEAM、ADP、Tersoff、Stillinger–Weber、对势、DFT-D3；LAMMPS、<a href="https://www.vasp.at">VASP</a> 和 ASE 计算器</td></tr>
 <tr><td>⚛️&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/dft/"><b>DFT</b></a></td><td>NVIDIA 和 AMD GPU 上的平面波计算：模守恒、超软和 PAW 赝势，共线和非共线磁性，自旋轨道耦合，DFT+U，r²SCAN 和 HSE06；能带、态密度、电荷、功函数、磁各向异性和声子</td></tr>
-<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/mlip/"><b>MLIP</b></a></td><td>用你自己的数据在 NVIDIA GPU 上训练 MIRAP，或使用通用模型；训练集：结构的生成、DFT 标注、检查和挑选；主动学习；模型的误差、不确定度和验证</td></tr>
+<tr><td>🧠&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/mlip/"><b>MLIP</b></a></td><td>用你自己的数据在 NVIDIA 或 AMD GPU 上训练 MIRAP，或使用通用模型；训练集：结构的生成、DFT 标注、检查和挑选；主动学习；模型的误差、不确定度和验证</td></tr>
 <tr><td><b>模拟</b></td><td>🚀&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/simulation/"><b>模拟</b></a></td><td>能量最小化；自带的分子动力学，可在 CPU、NVIDIA 和 AMD GPU 以及多个进程上运行；变形、压痕、冲击、辐照损伤和路径积分；最小能量路径</td></tr>
 <tr><td rowspan="2"><b>结果</b></td><td>📐&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/properties/"><b>性质</b></a></td><td>缺陷能量、弹性常数、声子、热导率、自由能、熔点和相图，几乎全部支持任意计算器</td></tr>
 <tr><td>🔬&nbsp;<a href="https://mushroomfire.github.io/mdapy/zh/analysis/"><b>分析</b></a></td><td>超过 50 种分析：结构、局域有序、散射、缺陷和动力学，也适用于任意文件；在 CPU 或 GPU 上光线追踪绘制的图片，以及视频和图表</td></tr>
@@ -76,7 +76,7 @@ MDAPY 是一个**原子尺度模拟的一体化 Python 工具包**。它可以�
 
 ## 🚀 分子动力学
 
-MDAPY 用自带的引擎运行分子动力学，可以在 CPU 上、全程在 NVIDIA 或 AMD GPU 上，或借助 MPI 在多个进程上运行；同样的调用也可以在 LAMMPS 中运行。它面向材料和机器学习势，功能服务于力学和热学模拟：NVE、NVT、NPT 和 NPH 系综，固定、移动或推动原子组，变形、压痕和冲击，用 Green–Kubo、HNEMD 和 NEMD 计算热导率，自由能和熔点。带键和键角的分子力场不是它的目标。
+MDAPY 用自带的引擎运行分子动力学，可以在 CPU 上、全程在 NVIDIA 或 AMD GPU 上，或借助 MPI 在多个进程上运行。用 LAMMPS 的势函数时，大多数调用也可以在 LAMMPS 中运行。这个引擎面向材料和机器学习势，功能服务于力学和热学模拟：NVE、NVT、NPT 和 NPH 系综，固定、移动或推动原子组，变形、压痕和冲击，用 Green–Kubo、HNEMD 和 NEMD 计算热导率，自由能和熔点。带键和键角的分子力场不是它的目标。
 
 ```python
 from mdapy.build import build_crystal
@@ -97,11 +97,11 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 [MIRAP](https://mushroomfire.github.io/mdapy/zh/simulation/potentials/mirap/) 是 MDAPY 主要的机器学习势，MDAPY 从训练到模拟都原生支持它，不需要 PyTorch，也不需要其他程序：
 
-- **训练。** [`train_mirap`](https://mushroomfire.github.io/mdapy/zh/mlip/training/) 按照 [mirap](https://github.com/mushroomfire/mirap) 的训练方案，全程在 NVIDIA GPU 上用你自己的构型训练模型（[耗时](https://mushroomfire.github.io/mdapy/zh/performance/mirap-training/)）。
-- **分子动力学。** 模型可以在 CPU 或 GPU 上运行，也可以在[多块 GPU](https://mushroomfire.github.io/mdapy/zh/simulation/processes/) 上运行，并驱动使合金有序化的[原子交换蒙特卡洛](https://mushroomfire.github.io/mdapy/zh/simulation/swap-monte-carlo/)、磁体的[自旋-晶格动力学](https://mushroomfire.github.io/mdapy/zh/simulation/spin-lattice/)以及[性质](https://mushroomfire.github.io/mdapy/zh/properties/)计算。
+- **训练。** [`train_mirap`](https://mushroomfire.github.io/mdapy/zh/mlip/training/) 按照 [mirap](https://github.com/mushroomfire/mirap) 的训练方案，全程在 NVIDIA 或 AMD GPU 上用你自己的构型训练模型（[耗时](https://mushroomfire.github.io/mdapy/zh/performance/mirap-training/)）。
+- **分子动力学。** 模型可以在 CPU 或 GPU 上运行，也可以在[多块 GPU](https://mushroomfire.github.io/mdapy/zh/simulation/processes/) 上运行（MIRAP-X 模型只能在 GPU 上运行），还可以用来计算各种[性质](https://mushroomfire.github.io/mdapy/zh/properties/)。S、M、L 三种大小的模型还可以做[原子交换蒙特卡洛](https://mushroomfire.github.io/mdapy/zh/simulation/swap-monte-carlo/)，得到合金的化学有序；磁性模型可以做磁性材料的[自旋-晶格动力学](https://mushroomfire.github.io/mdapy/zh/simulation/spin-lattice/)。
 - **配套功能。** [MLIP](https://mushroomfire.github.io/mdapy/zh/mlip/) 部分负责生成、标注和挑选训练集，自动运行整个循环（[主动学习](https://mushroomfire.github.io/mdapy/zh/mlip/active-learning/)），并将模型与参考值对照检查（[验证](https://mushroomfire.github.io/mdapy/zh/mlip/validation/)）。
 
-覆盖 89 种元素（H 到 Bi 以及 Ac 到 Pu）的通用模型，从最快到最精确共五种规模，[可以直接使用](https://github.com/mushroomfire/MIRAP_models)。
+覆盖 89 种元素（H 到 Bi 以及 Ac 到 Pu）的通用模型，从最快到最精确共五种大小，[可以直接使用](https://github.com/mushroomfire/MIRAP_models)。
 
 ```python
 from mdapy.build import build_crystal
@@ -123,7 +123,7 @@ with MolecularDynamics(crystal, mirap, timestep=0.002) as md:
 
 ## ⚛️ 密度泛函理论
 
-MDAPY 的平面波 DFT 在 GPU 上运行，和其他计算器一样使用：它可以标注训练集、弛豫晶胞、运行分子动力学和计算声子，其自洽场给出电子结构。在相同输入下，它的结果与 [Quantum ESPRESSO](https://www.quantum-espresso.org) 逐项一致（[验证](https://mushroomfire.github.io/mdapy/zh/dft/verification/)）。
+MDAPY 的平面波 DFT 在 GPU 上运行，和其他计算器一样使用：它可以标注训练集、弛豫晶胞、运行分子动力学和计算声子，其自洽场给出电子结构。凡是 [Quantum ESPRESSO](https://www.quantum-espresso.org) 也能计算的，输入相同时两者的结果一致；其他功能用别的方法检验（[验证](https://mushroomfire.github.io/mdapy/zh/dft/verification/)）。
 
 ```python
 from mdapy.build import build_crystal
@@ -239,10 +239,18 @@ pytest
 > for molecular dynamics simulations*, Computer Physics Communications **290**, 108764
 > (2023). [doi:10.1016/j.cpc.2023.108764](https://doi.org/10.1016/j.cpc.2023.108764)
 
+如果用到了 MIRAP 模型，请同时引用：
+
+> Y. Wu, X. Chang, T. Mäkinen, A. Esfandiarpour, T. Ala-Nissila and M. Alava, *Co-designing
+> interatomic potentials with molecular dynamics shifts the accuracy–speed Pareto
+> frontier*, [arXiv:2612.16718](https://arxiv.org/abs/2612.16718) (2026).
+
+其他功能需要引用哪些论文，见文档中该功能的页面。
+
 [引用 MDAPY 的论文](https://mushroomfire.github.io/mdapy/zh/about/citations/)按年份列出了这些论文。
 
 ## 📄 许可证
 
 Mozilla Public License 2.0，见 [LICENSE](https://github.com/mushroomfire/mdapy/blob/master/LICENSE)：MDAPY 可以用于任何软件，无论开源还是闭源；对其自身文件的修改须在相同许可证下共享。
 
-<!-- translated from 6d72a3afe3a5 -->
+<!-- translated from 6bccfe9353f0 -->

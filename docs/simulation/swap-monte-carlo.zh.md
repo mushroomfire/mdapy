@@ -1,12 +1,12 @@
-# 原子交换蒙特卡洛
+# 蒙特卡洛交换原子
 
-<p class="runs-on" markdown>**运行位置** CPU 和 [GPU](gpu.md)，配 [EAM](potentials/eam.md)、[NEP](potentials/nep.md) 或 [MIRAP](potentials/mirap.md) 势函数</p>
+<p class="runs-on" markdown>**运行环境** CPU 和 [GPU](gpu.md)，使用 [EAM](potentials/eam.md)、[NEP](potentials/nep.md) 或 [MIRAP](potentials/mirap.md) 势函数</p>
 
-`mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps,
-pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None,
-progress=None, cancel=None)` 使合金中元素的排布在某温度下达到平衡：不同元素的原子交换位置，每次交换按能量变化接受或拒绝，即 [Metropolis et al. (1953)](../reference/references.md#metropolis1953) 的规则。组分恒定，每个位置保持原处。在晶体中扩散做同样的工作，但所需时间远超分子动力学；这里只有平衡排布有意义，达到平衡的过程不对应任何时间演化。
+合金中哪些元素彼此相邻，取决于温度。晶体里的原子通过扩散达到这种排布，需要的时间远远超出分子动力学（MD）的范围。`swap_monte_carlo` 改用蒙特卡洛（MC）交换来求它：两个不同元素的原子互换位置，再按 [Metropolis 等 (1953)](../reference/references.md#metropolis1953) 的规则，由能量的变化决定接受还是拒绝这次交换。
 
-铜、金原子数之比为 3:1 的无序合金，700 K：
+组分保持不变，原子的位置也不变，变的只是各个位置上的元素。只有达到平衡以后的排布才有意义，达到平衡的过程并不代表真实的时间演化。
+
+下面的例子从铜金原子数之比为 3:1 的随机合金开始，让它在 700 K 达到平衡：
 
 ```python
 import numpy as np
@@ -26,7 +26,7 @@ result.acceptance  # 0.18
 result.records["energy"]  # 从 -7567.6 eV 降到约 -7607 eV，然后涨落
 ```
 
-第二近邻壳层的 Warren–Cowley 参数在有序晶体中为 1（金的次近邻全是金），在无序合金中为 0。逐步加热有序晶体、冷却无序合金，可见有序在何处丧失：
+合金有序吗？可以看第二近邻壳层的 Warren–Cowley 参数。在有序晶体中，金原子的第二近邻全是金，这个参数为 1；在随机合金中，它为 0。要知道有序在什么温度消失，可以把有序的晶体逐步加热，再用同样的方式冷却随机合金：
 
 ```python
 order = WarrenCowley(num_neighbors=(12, 6))
@@ -59,16 +59,20 @@ with plot.style():
 
 ![加热和冷却时 Cu3Au 的有序度](images/swap-monte-carlo.png)
 
-*刚性晶格上 2048 个原子的 Cu<sub>3</sub>Au 的有序度，加热和冷却，每个温度 200 000 次交换。*
+*刚性晶格上 2048 个原子的 Cu<sub>3</sub>Au，在加热和冷却时第二近邻壳层的 Warren–Cowley 参数，每个温度抽取 200 000 次交换。*
 
-500 K 以上两条路径一致：即平衡。以下则不一致：冷却时有序畴在不同亚晶格上形成，仍被接受的交换很少，运行太短。从两侧出发是检查运行是否足够长的最简单方法。相变温度是该势函数在既不膨胀也不振动的晶格上的温度，不是对合金的预测。
+500 K 以上，两条曲线一致，说明合金在那里达到了平衡。500 K 以下，两条曲线不同。冷却时，有序畴在不同的子晶格上形成，能被接受的交换又很少，所以模拟的长度不够。从两端各做一次，是检查模拟是否够长的最简单的办法。
+
+这里得到的转变温度，属于这个势函数，而且晶格既不膨胀也不振动。它不是对真实合金的预测。
 
 !!! warning "抽取的交换与尝试的交换"
-    `swaps` 是**抽取**的交换数。大体系中同时抽取许多，与同批中先前交换重叠的被丢弃而不计算其能量：约剩一半，本合金 6912 原子中为 0.62，131 072 原子中为 0.53；小体系（如本例）全部保留。`attempted` 给出计算了能量的交换数，这才是与其他程序尝试数比较的量。
+    `swaps` 是**抽取**的交换次数。体系很大时，MDAPY 一次抽取一批交换，其中与同批里更早的交换重叠的会被丢弃，不计算能量。留下的约有一半：这个合金有 6912 个原子时是 0.62，有 131 072 个原子时是 0.53。在这里这样的小体系中，抽取的交换全部留下。`attempted` 是计算过能量变化的交换次数，与其他程序的尝试次数比较时，请用这个数。
 
 ## 近邻交换 { #swaps-of-neighbors }
 
-给 `max_distance` 时只有比它近的原子交换位置。平衡相同；到达它的路径不同：原子不再跨盒子跳跃，因此组分局部守恒并以扩散方式移动，如层混合或析出物长大。1500 K 下固定位置上铜中的金层：
+设了 `max_distance` 时，只有距离小于它的原子才交换位置。平衡态相同，达到平衡的过程却不同。原子不再跨过整个盒子，所以组分在局部守恒，只通过扩散改变，例如多层膜混合或析出相长大的时候。
+
+下面的例子跟踪铜里的一层金，原子的位置固定，温度是 1500 K：
 
 ```python
 crystal = build_crystal("fcc", 3.75, repeat=(6, 6, 24))
@@ -84,7 +88,7 @@ short.sweeps, longer.sweeps  # 0.88 和 4.4：每对近邻被尝试的次数
 
 
 def gold(system):
-    # 每个晶格常数厚薄层中的金比例
+    # 每个薄层（厚一个晶格常数）中金的比例
     slab = (z / 3.75 + 1e-6).astype(int)
     return np.bincount(slab, system["element"] == "Au") / np.bincount(slab)
 
@@ -103,18 +107,20 @@ with plot.style():
     plot.save(fig, "images/swap-neighbors", formats=("png",))
 ```
 
-![铜中金层通过近邻交换铺开](images/swap-neighbors.png)
+![铜中的金层通过近邻交换铺开](images/swap-neighbors.png)
 
-*近邻交换时金从其层铺开，任意距离原子交换时金立刻遍布各处。*
+*沿 z 的金原子分数，包括开始时和三段模拟之后。近邻交换时，金从原来的层向外铺开；任意距离的原子都能交换时，金立刻遍布各处。*
 
-- `max_distance` 应处于第一和第二近邻壳层之间，其距离取决于晶体；没有默认值。至多为势函数截断半径。
-- 每对比 `max_distance` 近的位置抽到的机会相同，与其原子无关。因此元素对按它们作为近邻的频率尝试，而非均等。无可交换的对（两个同元素原子，或不在 `pairs` 中的对）会被抽到但不计入 `attempted`。在稀合金中几乎每次抽取都如此，1 % 某元素时 100 次中 98 次：只关心平衡时，让任意距离的原子交换。
-- 按 `sweeps` 比较运行，而不是按抽取的交换数：前者是未被丢弃的抽取（无可交换者也计入）除以原子对总数。一个 sweep 不是以秒计的时间。真实合金主要靠空位扩散，要越过势垒，而交换并不考虑这些势垒。
-- LAMMPS 的 `fix neighbor/swap` 先抽一个原子再抽它的一个近邻（带权重），对的选择方式不同，因此给出其他平均值。
+- **怎样选 `max_distance`。** 把它设在第一和第二近邻壳层之间。这两个距离取决于晶体，所以没有默认值。它不能超过势函数的截断半径。
+- **抽取什么。** 距离小于 `max_distance` 的每一对位置，不管上面是什么原子，被抽到的机会都相同。所以一对元素被尝试的机会，取决于它们有多少次互为近邻，而不是每对元素机会相等。如果这一对位置没有可交换的，也就是两个原子属于同一种元素，或者这两种元素不在 `pairs` 里，它就只算抽取，不计入 `attempted`。在稀合金中，抽取的几乎都是这样的位置对，某种元素占 1 % 时，100 次里有 98 次。如果只需要平衡态，请改为交换任意距离的原子。
+- **比较不同的模拟。** 请按 `sweeps` 比较，不要按抽取的交换次数。`sweeps` 是没有被丢弃的抽取次数，包括没有可交换的那些，再除以位置对的数目。一个 sweep 并不对应若干秒的时间：真实合金主要靠空位扩散，要越过势垒，而这里的交换不考虑这些。
+- **与 LAMMPS 比较。** LAMMPS 的 `fix neighbor/swap` 先抽一个原子，再按权重抽它的一个近邻。这样选出的原子对不同，所以平均值也不同。
 
 ## 分子动力学中的交换 { #swaps-in-molecular-dynamics }
 
-`SwapAtoms` 是[分子动力学](running.md)运行的一个[控制项](controls.md)，每隔若干步做同样的交换。两次之间原子运动、在新近邻周围弛豫、振动，盒子膨胀：元素与位置一起达到平衡（[Sadigh et al. 2012](../reference/references.md#sadigh2012) 这样结合两者）。同一合金，600 K、零压，分别从无序和有序排布出发：
+`SwapAtoms` 是一个[控制项](controls.md)，它在[分子动力学](running.md)中每隔一定步数做一轮同样的交换。两轮之间，原子在新的近邻中弛豫和振动，如果用了恒压器，盒子也会膨胀，所以元素的排布和原子的位置一起达到平衡。[Sadigh 等 (2012)](../reference/references.md#sadigh2012) 就是这样把 MC 和 MD 结合起来的。
+
+下面让同一个合金在 600 K 和零压下运行，一次从随机排布开始，一次从有序排布开始：
 
 ```python
 from mdapy.simulation import MolecularDynamics
@@ -133,31 +139,30 @@ for start in (random, ordered):
         md.thermo["swaps_accepted"]  # 每条记录处已接受的次数
 ```
 
-不做交换时，4 ps 动力学使两者保持原样。这种运行的构型还能给出两种元素的[化学势差](../properties/chemical-potential.md)，进而得到合金的自由能。
+如果没有交换，4 ps 的动力学之后，两种排布都与原来一样。由这种模拟的构型，还可以计算两种元素的[化学势差](../properties/chemical-potential.md)，进而得到合金的自由能。
 
-`SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None,
-seed=None, name=None)`：
+`SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)`：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `every` | int32 | | | 两次交换间的步数，交换在步末进行 |
-| `swaps` | int64 | | | 每次抽取的交换数，向上取整到整批 |
-| `temperature` | float64 或 (float64, float64) | `None` | K | 交换温度，或运行开始和结束时的值；默认取 `"nvt"` 或 `"npt"` 恒温器的温度（含其升降温）；`"nve"` 和 `"nph"` 需给出 |
-| `pairs` | (str, str) 序列 | `None` | | 交换位置的元素对，同下 |
-| `mask` | (N,) bool | `None` | | 原子可交换的位置；默认全部 |
-| `max_distance` | float64 | `None` | Å | 只有在交换时刻比它近的原子交换位置：[近邻交换](#swaps-of-neighbors) |
-| `seed` | int32 | `None` | | 抽取的种子，须为正；`None` 时不可预测；带种子的运行抽取[同一个序列](ensembles.md#seeds-over-several-runs) |
-| `name` | str | `None` | | 给名称时 `thermo` 记录 `<name>_attempted` 和 `<name>_accepted`（int64，运行开始以来尝试和接受的交换数）以及 `<name>_energy`（float64，eV，它们加入的势能）；给 `max_distance` 时还有 `<name>_sweeps` (float64) |
+| `every` | int32 | | | 两轮交换之间的步数，交换在一步结束时进行 |
+| `swaps` | int64 | | | 每轮抽取的交换次数，向上取到整批 |
+| `temperature` | float64 或 (float64, float64) | `None` | K | 交换用的温度，或者它在模拟开始和结束时的值。默认是 `"nvt"` 或 `"npt"` 的恒温器温度，升温或降温时也随之变化；`"nve"` 和 `"nph"` 必须设定它 |
+| `pairs` | (str, str) 序列 | `None` | | 哪些元素对交换位置，与下文的相同 |
+| `mask` | (N,) bool | `None` | | 哪些位置上的原子可以交换，默认全部 |
+| `max_distance` | float64 | `None` | Å | 只有距离小于它的原子才交换位置，距离按进行交换时的位置计算，见[近邻交换](#swaps-of-neighbors) |
+| `seed` | int32 | `None` | | 抽取用的随机数种子，必须为正；`None` 表示每次不同。几段模拟用同一个种子时，会延续[同一个随机数序列](ensembles.md#seeds-over-several-runs) |
+| `name` | str | `None` | | 设了名称时，`thermo` 记录 `<name>_attempted` 和 `<name>_accepted`（int64，这段模拟开始以来尝试和接受的交换次数），以及 `<name>_energy`（float64，eV，这些交换增加的势能）；设了 `max_distance` 时还有 `<name>_sweeps`（float64） |
 
-- 两个原子带着质量和速度一起走，因此动能和动量不变，力重新计算：有交换的步多一次计算。
-- 体系的一行是一个位置而非一个原子：其 `element`、`type` 和 `mass` 在帧间改变。按行跟踪原子的随时间分析（如各元素的扩散或速度关联）需要无交换运行的帧。
-- `"nve"` 或 `"nph"` 下交换与原子交换热量：它们是恒温器，能量不再恒定。交换所维持的温度略低于其设定温度，误差随时间步长平方下降。在质量 64 和 16、900 K 的 32 原子测试中，3 fs 时为 16 K、2 fs 时 8 K、1 fs 时 2 K；0.5 fs 时在 0.3 K 统计误差内看不到。请用恒温器，或取常用时间步长的一半或更小；振动更快的轻原子和强键需要更小的步长。
-- 交换温度与恒温器温度不同时没有平衡。
-- 它们在 MDAPY 动力学中单进程运行；不在 LAMMPS 中（其自有 `fix atom/swap` 由 `md.command` 定义），也不与 `beads`、磁矩、`"nphug"`、`"msst"`、`Switch`、`ElectronicStopping` 或 `TwoTemperature` 并用。固定、移动或沿某方向不自由的原子必须在 `mask` 之外。
+- **一轮交换的开销。** 两个原子交换时带着各自的质量和速度，所以动能和动量不变。之后要重新计算力，所以有交换的步要多算一次。
+- **一行是一个位置，不是一个原子。** 体系中一行的 `element`、`type` 和 `mass` 会在各帧之间改变。如果一种分析要按行跟踪原子随时间的变化，例如每种元素的扩散或速度自关联，请使用没有交换的模拟的帧。
+- **交换用的温度。** 如果它与恒温器的温度不同，体系就不会达到平衡。
+- **没有恒温器时。** 使用 `"nve"` 或 `"nph"` 时，交换与原子之间有热量流动，相当于一个恒温器，能量不再守恒。这时原子的温度会稳定在比交换用的温度略低的地方，误差与时间步长的平方成正比。用 32 个质量为 64 和 16 的原子在 900 K 测试，时间步长为 3 fs 时误差是 16 K，2 fs 时是 8 K，1 fs 时是 2 K；0.5 fs 时，在 0.3 K 的统计误差内看不到偏差。请使用恒温器，或者把时间步长减到平常的一半以下。原子越轻、键越硬，振动越快，时间步长就要越短。
+- **不能与什么一起使用。** `SwapAtoms` 需要 MDAPY 在单个进程中做动力学。它不能与 `beads`、磁矩、`"nphug"`、`"msst"`、`Switch`、`ElectronicStopping`、`TwoTemperature` 或 [`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场一起使用。与 [`Deposit`](deposition.md) 一起使用时，必须设 `max_distance`。固定的、被移动的，以及在某个方向上不能自由运动的原子，必须在 `mask` 之外。在 LAMMPS 中，可以用 `md.command` 定义它自己的 `fix atom/swap`。
 
 ## 使用 NEP 势函数 { #with-a-nep-potential }
 
-[`NEP`](potentials/nep.md) 可代替 EAM 势函数：
+要使用 [`NEP`](potentials/nep.md)，把它传到 EAM 势函数的位置就行：
 
 <!-- skip-test -->
 ```python
@@ -172,13 +177,13 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=200_000)
 swaps = SwapAtoms(every=100, swaps=2000, temperature=700.0)
 ```
 
-一次交换比 EAM 昂贵得多：55 296 个 CrCoNi 原子（截断半径 6 和 4 Å，80 个神经元）中，Xeon Gold 6230 单线程每秒尝试 1100 次、20 线程 17 000 次，而镍钴 EAM 势函数为 120 000 和 370 000。在那台机器上，计算一次全部原子的能量和力约相当于 2500 到 3000 次尝试，因此每次交换都算总能量会慢数千倍。
+用 NEP 时，一次交换的开销比 EAM 大得多。对 55 296 个原子的 CrCoNi（截断半径 6 和 4 Å，80 个神经元），Xeon Gold 6230 用一个线程每秒尝试 1100 次交换，用 20 个线程每秒 17 000 次。换成镍钴的 EAM 势函数，则分别是 120 000 次和 370 000 次。算一次全部原子的能量和力，所用的时间相当于约 2500 到 3000 次尝试。如果每次交换都计算总能量，就会慢几千倍。
 
-在分子动力学中，每轮交换除交换本身外，还要重新计算为每个原子保存的量并再算一次力：单线程约等于 N 个原子中 N/14 到 N/8 次尝试、20 线程 N/12（55 296 到 442 368 原子）。每轮至少尝试约 N/10 次交换，即 `swaps` 约 N/5，宁可少做几轮。
+在分子动力学中，一轮交换除了交换本身，还有固定的开销：MDAPY 要准备为每个原子保存的数值，还要再算一次力。原子数为 N 时，这部分时间用一个线程相当于 N/14 到 N/8 次尝试，用 20 个线程相当于 N/12 次，从 55 296 到 442 368 个原子都是如此。所以每轮至少要尝试约 N/10 次交换，也就是把 `swaps` 设为 N/5 左右，同时减少交换的轮数。
 
 ## 使用 MIRAP 势函数 { #with-a-mirap-potential }
 
-没有消息层的 [`MIRAP`](potentials/mirap.md) 模型（mirap 的 S、M、L 之一）以同样方式给出：
+没有消息层的 [`MIRAP`](potentials/mirap.md) 模型用法相同。在 mirap 的各种尺寸中，S、M 和 L 就是这样的模型：
 
 <!-- skip-test -->
 ```python
@@ -188,19 +193,21 @@ potential = MIRAP("mirap-m-matpes-r2scan.txt.xz")
 result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 ```
 
-32 000 个 CrCoNi 原子中，Xeon Gold 6248 单线程每秒尝试：S 档 630 次，M 180 次，L 60 次；全部 40 核（此处最优数目）为 11 000、3900 和 1500。4000 个原子中能同时尝试的相距足够远的交换很少，20 线程上为 4800、1700 和 690，增加线程只对 L 有用，提速四分之一。计算一次全部原子的能量和力，在 32 000 原子中约相当于 500 到 700 次尝试，在 4000 原子中相当于 35 到 90 次。
+对 32 000 个原子的 CrCoNi，Xeon Gold 6248 用一个线程时，每秒尝试的交换次数在尺寸 S 下是 630，M 是 180，L 是 60。用全部 40 个核时，分别是 11 000、3900 和 1500，这是该体系最快的情况。只有 4000 个原子时，相距足够远、能同时尝试的交换很少，用 20 个线程时是 4800、1700 和 690，再增加线程只对 L 有用，能快四分之一。算一次全部原子的能量和力，所用的时间在 32 000 个原子时相当于约 500 到 700 次尝试，在 4000 个原子时相当于 35 到 90 次。
 
-带消息层的模型（如 XL 尺寸）被拒绝：通过它们一次交换会影响两倍远的原子。[磁性模型](potentials/mirap.md#magnetic-models)同样被拒绝。模型的[组分专家](potentials/mirap.md#the-model-of-a-system)按整个盒子混合，盒子组分在交换中保持不变。
+有消息层的模型，例如尺寸 XL，不能使用，因为通过这些层，一次交换会影响到两倍远的原子。[磁性模型](potentials/mirap.md#magnetic-models)也不能使用。如果模型有[成分专家](potentials/mirap.md#the-model-of-a-system)，它们按整个盒子的成分混合，而交换不改变这个成分。
 
 ## 在 GPU 上 { #on-the-gpu }
 
-GPU 上的势函数（如 `EAM.zhou(["Cu", "Au"], device="cuda")` 或 `NEP("nep.txt", device="cuda")`）在那里做 `swap_monte_carlo` 和 `SwapAtoms` 的交换。它们总以双精度计算，即使势函数为混合精度（其动力学保持混合精度）：同一 `seed` 下交换与 CPU 相同（能量变化舍入除外），GPU 上的运行在宽度超过势函数截断半径两倍的盒子中可逐位复现。
+势函数在 GPU 上时，例如 `EAM.zhou(["Cu", "Au"], device="cuda")` 或 `NEP("nep.txt", device="cuda")`，`swap_monte_carlo` 和 `SwapAtoms` 都在 GPU 上做交换，而且总是用双精度计算。如果势函数使用混合精度，也只有动力学部分以混合精度运行。
 
-EAM 从约一万原子起划算。NVIDIA V100 在 6912 原子中每秒尝试 12 万次交换，相当于最多 20 线程的 Xeon Gold 6248；55 296 原子中 80 万次，四倍；442 368 原子中 370 万次，六倍。分子动力学中每轮交换除交换本身外约耗时四到七步：应一次做很多交换，而非频繁做少量交换。
+`seed` 相同时，GPU 上的交换与 CPU 上的相同，只有能量变化的舍入误差起作用时例外。如果盒子的宽度超过势函数截断半径的两倍，在 GPU 上重复同一段模拟，结果逐位相同。
 
-NEP 从约一千原子起划算。上述 CrCoNi 中 V100 在 6912 原子中每秒尝试 21 000 次，是最多 20 线程 Xeon Gold 6230 的四倍；55 296 原子中 120 000 次，七倍；442 368 原子中 290 000 次，十六倍。一轮除交换外耗时约 7 到 10 步，即 N 个原子中 N/40 到 N/13 次尝试：上面 `swaps` 约 N/5 在此同样合适。一百万原子在 `swap_monte_carlo` 中占 GPU 显存 3.9 GB，混合精度分子动力学带交换 9.4 GB、不带 6.6 GB。
+**EAM。** 原子数达到一万左右时，用 GPU 才划算。NVIDIA V100 在 6912 个原子中每秒尝试 12 万次交换，与最多用 20 个线程的 Xeon Gold 6248 相当。在 55 296 个原子中是 80 万次，是 Xeon 的四倍；在 442 368 个原子中是 370 万次，是六倍。在分子动力学中，一轮交换除交换本身外，还需要大约四到七步的时间。所以应当一次做很多交换，而不是频繁地做少量交换。
 
-MIRAP 也从约一千原子起划算。随机 CrCoNi 中，V100 对比 20 线程的 Xeon Gold 6248（每秒尝试的交换数）：
+**NEP。** 原子数达到几千时，用 GPU 就划算。对上面的 CrCoNi，V100 在 6912 个原子中每秒尝试 21 000 次交换，是最多用 20 个线程的 Xeon Gold 6230 的四倍。在 55 296 个原子中是 120 000 次，是七倍；在 442 368 个原子中是 290 000 次，是十六倍。一轮交换除交换本身外，还需要 7 到 10 步的时间，原子数为 N 时相当于 N/40 到 N/13 次尝试，所以这里把 `swaps` 设为 N/5 左右也合适。对一百万个原子，`swap_monte_carlo` 需要 3.9 GB 显存。使用混合精度的分子动力学，有交换时需要 9.4 GB，没有交换时需要 6.6 GB。
+
+**MIRAP。** 同样是原子数达到几千时，用 GPU 就划算。下表比较 V100 和用 20 个线程的 Xeon Gold 6248，数字是在随机的 CrCoNi 中每秒尝试的交换次数：
 
 | 原子数 | S, GPU | S, CPU | M, GPU | M, CPU | L, GPU | L, CPU |
 |---|---|---|---|---|---|---|
@@ -208,64 +215,74 @@ MIRAP 也从约一千原子起划算。随机 CrCoNi 中，V100 对比 20 线程
 | 55 296 | 54 000 | 9 600 | 26 000 | 3 100 | 12 000 | 990 |
 | 442 368 | 120 000 | 8 300 | 41 000 | 2 300 | 17 000 | 570 |
 
-一轮除交换外耗时约 4 到 7 步。一百万原子在 `swap_monte_carlo` 中占 GPU 显存：S 为 2.5 GB、M 为 4.6 GB、L 为 6.1 GB；混合精度分子动力学用 S 时占 8.9 GB，交换在此之上再占 2.0 GB。势函数的首次交换会重新读取模型，S 需 0.6 s、L 需 2.4 s。
+一轮交换除交换本身外，还需要 4 到 7 步的时间。对一百万个原子，`swap_monte_carlo` 用 S 时需要 2.5 GB 显存，用 M 时 4.6 GB，用 L 时 6.1 GB。使用混合精度的分子动力学，用 S 时需要 8.9 GB，交换再增加 2.0 GB。势函数第一次做交换时，MDAPY 会重新读取模型，S 需要 0.6 s，L 需要 2.4 s。
 
 ## 参数 { #parameters }
 
-`swap_monte_carlo` 的：
+`swap_monte_carlo(system, calculator, *, temperature, swaps, pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None, progress=None, cancel=None)`：
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `system` | `System` | | | 原子，须有 `element` 列 |
-| `calculator` | `EAM`、`NEP` 或 `MIRAP` | | | 势函数；`device="cuda"` 时[在 GPU 上](#on-the-gpu)做交换 |
-| `temperature` | float64 | | K | 温度，须为正 |
-| `swaps` | int64 | | | 抽取的交换数，向上取整到整批 |
-| `pairs` | (str, str) 序列 | `None` | | 交换位置的元素对，如 `[("Cu", "Au")]`，无论原子数多少各对抽取机会相同；默认为可移动原子中每两种元素 |
-| `mask` | (N,) bool | `None` | | 可移动的原子；默认全部 |
-| `max_distance` | float64 | `None` | Å | 只有比它近的原子交换位置：[近邻交换](#swaps-of-neighbors) |
-| `record_every` | int64 | `None` | | 每抽取这么多次交换记录一次能量，向上取整到整批；默认等于可移动原子数 |
-| `seed` | int64 | 0 | | 抽取的种子：同一种子、同样的交换，与线程数无关 |
-| `log` | str、路径或流 | `None` | | 把每条记录写入该文件（覆盖）或该流 |
-| `progress` | callable | `None` | | 以 `progress(done, total)`（已抽取的交换数）调用 |
-| `cancel` | `CancelToken` | `None` | | 停止运行，运行抛出 `Cancelled` |
+| `system` | `System` | | | 原子，必须有 `element` 列 |
+| `calculator` | `EAM`、`NEP` 或 `MIRAP` | | | 势函数；设了 `device="cuda"` 时，[在 GPU 上](#on-the-gpu)做交换 |
+| `temperature` | float64 | | K | 温度，必须为正 |
+| `swaps` | int64 | | | 抽取的交换次数，向上取到整批 |
+| `pairs` | (str, str) 序列 | `None` | | 哪些元素对交换位置，例如 `[("Cu", "Au")]`。无论各有多少原子，每对元素被抽到的机会都相同。默认是可移动原子中任意两种元素组成的所有元素对 |
+| `mask` | (N,) bool | `None` | | 哪些原子可以移动，默认全部 |
+| `max_distance` | float64 | `None` | Å | 只有距离小于它的原子才交换位置，见[近邻交换](#swaps-of-neighbors) |
+| `record_every` | int64 | `None` | | 每抽取多少次交换记录一次能量，向上取到整批；默认是可移动的原子数 |
+| `seed` | int64 | 0 | | 抽取用的随机数种子，不能为负。种子相同时，无论用多少线程，交换都相同 |
+| `log` | str、路径或流 | `None` | | 每条记录写入这个文件或流，已有的文件会被覆盖 |
+| `progress` | callable | `None` | | 调用方式是 `progress(done, total)`，两个参数都是抽取的交换次数 |
+| `cancel` | `CancelToken` | `None` | | 用来取消计算，取消后抛出 `Cancelled` |
 
 ## 结果 { #results }
 
-一个 `SwapMonteCarloResult`：
+`swap_monte_carlo` 返回一个 `SwapMonteCarloResult`：
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `system` | `System` | 最后一次交换后的原子，`info` 中带 `energy` |
-| `records` | `polars.DataFrame` | 起始，然后每抽取 `record_every` 次一行：`drawn`、`attempted` 和 `accepted`（int64，至此的交换数）以及 `energy`（float64，eV）；给 `max_distance` 时还有 `sweeps` (float64) |
-| `drawn` | int64 | 抽取的交换数 |
-| `attempted` | int64 | 计算了能量变化的交换数 |
-| `accepted` | int64 | 接受的交换数 |
-| `acceptance` | float64 | `accepted` 除以 `attempted`，无尝试时为 NaN |
-| `sweeps` | float64 或 `None` | 给 `max_distance` 时，每对近邻平均被尝试的次数 |
+| `system` | `System` | 最后一次交换后的原子，`info` 中有 `energy` |
+| `records` | `polars.DataFrame` | 第一行是开始时的状态，之后每抽取 `record_every` 次交换一行：`drawn`、`attempted` 和 `accepted`（int64，到这时为止的交换次数），以及 `energy`（float64，eV）；设了 `max_distance` 时还有 `sweeps`（float64） |
+| `drawn` | int64 | 抽取的交换次数 |
+| `attempted` | int64 | 计算过能量变化的交换次数 |
+| `accepted` | int64 | 接受的交换次数 |
+| `acceptance` | float64 | `accepted` 除以 `attempted`，没有尝试时为 NaN |
+| `sweeps` | float64 或 `None` | 设了 `max_distance` 时，每对近邻平均被尝试的次数 |
 
-`system` 的一行是一个位置：其位置和其他列保持，而 `element` 以及体系原有时的 `type`、`mass` 和 `velocities` 是现在在那里的原子的。给定体系的力、能量和逐原子维里被丢弃。
+`system` 的一行是一个位置。这个位置的坐标和其他列保持不变，而 `element`，以及体系中有的 `type`、`mass` 和 `velocities`，属于现在位于那里的原子。原体系中每个原子的力、能量和维里会被去掉。
 
-只有能量不再漂移后，对 `records` 的平均才属于平衡：请略去之前的行。
+只有能量不再漂移时，对 `records` 取的平均才代表平衡态，请去掉在此之前的行。
 
 ## 错误 { #errors }
 
-对超出范围的选项、EAM、NEP 和 MIRAP 以外的势函数、带消息层或磁性的 MIRAP 模型、平均原子 EAM、势函数的 `Overlay`、可移动原子中少于两种元素、含有某种在这些原子中不存在的元素的元素对、超过势函数截断半径的 `max_distance`，或没有两个原子比它近，抛出 `InvalidParameter`；体系没有元素时抛出 `MissingProperty`；能量不是有限数时抛出 `CalculationFailed`；取消时抛出 `Cancelled`。`SwapAtoms` 对超出范围的选项抛出 `InvalidParameter`，遇到不能与它并用的内容时，`run` 和 `iterate` 抛出该异常。
+`swap_monte_carlo` 在下面几种情况会抛出 `InvalidParameter`：
+
+- 参数超出允许的范围；
+- 势函数不是 EAM、NEP 或 MIRAP，例如是 `Overlay`；
+- EAM 是平均原子势，或者 MIRAP 模型有消息层或是磁性模型；
+- 可移动的原子中不到两种元素，或者没有 `pairs` 中某种元素的原子；
+- `max_distance` 大于势函数的截断半径，或者没有两个可移动的原子距离小于它。
+
+体系没有元素时，它抛出 `MissingProperty`；能量不是有限的数时，抛出 `CalculationFailed`；计算被取消时，抛出 `Cancelled`。
+
+参数超出允许的范围时，`SwapAtoms` 会抛出 `InvalidParameter`。使用上面那些势函数，或者 [`SwapAtoms` 不能一起使用的功能](#swaps-in-molecular-dynamics)时，`run` 和 `iterate` 会抛出该异常。
 
 ## 方法 { #the-method }
 
-**一次交换。** 抽取一个元素对，再各抽一个原子。交换以概率 $\min(1, \exp(-\Delta E / k_\mathrm{B} T))$ 接受，否则撤销，从而以恒定组分下的 Boltzmann 概率到达各排布。[Kawasaki (1966)](../reference/references.md#kawasaki1966) 为研究动力学而在恒定磁化强度下交换晶格上的自旋；这里两原子可在任意距离，只关心平衡。只有两原子截断半径内的原子能量改变，因此一次尝试在任何大小体系中开销相同。
+**一次交换。** MDAPY 先抽一对元素，再从每种元素中抽一个原子，以概率 $\min(1, \exp(-\Delta E / k_\mathrm{B} T))$ 接受这次交换，否则撤销它。时间足够长时，每种排布出现的概率就是组分恒定时的 Boltzmann 概率。[Kawasaki (1966)](../reference/references.md#kawasaki1966) 在磁化强度恒定的条件下交换晶格上的自旋，用来研究它的动力学。这里的两个原子可以相距任意远，也只关心平衡态。只有在这两个原子截断半径以内的原子，能量才会改变，所以无论体系多大，一次尝试的开销都相同。
 
-**同时多个交换。** 一批中每个交换占用其两个原子及截断半径内的全部近邻。占用了同批中此前交换已占用原子的交换被丢弃。其他交换的能量变化精确可加，因此每个可在任意线程上独立接受或拒绝。一次抽取的数目只取决于原子及其近邻的数目，无论从一批执行之前还是之后的构型出发，被丢弃的交换都相同：每批保持细致平衡，分布与逐个交换一致。
+**同时做很多交换。** 一批中的每次交换，都占用它的两个原子和它们截断半径内的全部近邻。如果一次交换要占用的原子已经被更早的交换占用，它就被丢弃。余下的交换，能量变化可以精确相加，所以每一次都可以在任意线程上单独决定接受还是拒绝。一次抽取多少交换，只取决于原子数和它们的近邻数。从一批交换之后的状态出发，被丢弃的交换与从之前的状态出发时相同。因此每一批都满足细致平衡，得到的分布与逐个交换时一样。
 
-**NEP。** 原子能量取决于其元素及近邻元素，因此交换改变的原子能量与 EAM 相同：两个原子及其模型最大截断半径内的近邻。构成每个原子描述符的近邻求和及其神经元输入被保存：交换周围只重新计算与其两个原子相关的对，而非其近邻的全部对。
+**使用 NEP 时。** 一个原子的能量取决于它自己的元素和近邻的元素。所以一次交换会改变能量的原子与 EAM 相同，即两个原子和它们在模型最大截断半径内的近邻。MDAPY 为每个原子保存组成描述符的近邻求和，以及神经元的输入。交换时，在周围只计算包含这两个原子之一的原子对，不用计算近邻的所有原子对。
 
-**MIRAP。** 对无消息层的模型同样成立。每个原子保存其矩及其归一化量、第一层神经元输入和能量。交换的两个原子重新计算，周围原子则按与这两个原子的对计算变化。在角度截断半径之外看到两者的原子保持其角向矩，只有少数描述符改变：仅就这些修正其神经元。网络耗时最多，因此线程分担每次交换的原子。
+**使用 MIRAP 时。** 对没有消息层的模型，上面的做法同样成立。MDAPY 为每个原子保存矩和它们的归一化因子、第一层神经元的输入，以及能量。交换的两个原子重新计算；对周围的原子，只计算它们与这两个原子组成的原子对带来的变化。如果一个原子到这两个原子的距离都超过角向截断半径，它的角向矩就不变，描述符只改变少数几个，所以只针对这几个修正神经元。神经网络占用大部分时间，因此由各线程分担每次交换涉及的原子。
 
-**近邻交换。** 比 `max_distance` 近的位置对一次列出，均等地抽取其中一个。每次抽取占用其原子及近邻，无可交换的也占：因此哪些交换被丢弃只取决于抽取和位置，不取决于元素，平衡成立。
+**近邻交换。** MDAPY 先把距离小于 `max_distance` 的位置对全部列出，再以相等的概率从中抽取。每次抽取都占用它的原子和近邻，没有可交换的也一样。这样，哪些交换被丢弃只取决于抽取的结果和位置，与元素无关，所以满足细致平衡。
 
-**哪些保持固定。** 原子不在新近邻周围弛豫。因此尺寸差异很大的元素之间的交换比允许弛豫时更少发生，有序与偏析也有所不同。分子动力学中的 `SwapAtoms` 让它们弛豫；[`minimize`](minimize.md) 在运行结束时弛豫它们。
+**什么保持不变。** 在 `swap_monte_carlo` 中，原子不会在新的近邻中弛豫。因此尺寸相差很大的元素，交换的次数比能弛豫时少，有序和偏析也会不同。`SwapAtoms` 让原子在两轮交换之间弛豫，[`minimize`](minimize.md) 则可以在模拟结束后让它们弛豫。
 
 !!! quote "请引用"
-    [Metropolis et al. (1953)](../reference/references.md#metropolis1953)；分子动力学中的交换还引用 [Sadigh et al. (2012)](../reference/references.md#sadigh2012)。
+    [Metropolis 等 (1953)](../reference/references.md#metropolis1953)；在分子动力学中做交换时，还有 [Sadigh 等 (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from 750c81e24642 -->
+<!-- translated from dfb85966a995 -->

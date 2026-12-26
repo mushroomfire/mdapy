@@ -1,12 +1,12 @@
 # Sharing neighbor lists
 
-Every analysis finds the neighbors it needs by itself. When several
-analyses of one system need the same neighbors, a [neighbor
-list](../structures/neighbor.md) built once and given to each with `neighbors=` saves
-the searches. This page shows when that pays, and when it does not.
+Every analysis finds the neighbors it needs by itself. When several analyses of one system
+need the same neighbors, you can save the repeated searches. Build one [neighbor
+list](../structures/neighbor.md) and pass it to each analysis with `neighbors=`. This page
+shows when that pays off and when it does not.
 
-The system is a crystal of 108 000 copper atoms, displaced at random as at
-room temperature:
+The system is a crystal of 108 000 copper atoms. Random displacements of the atoms stand
+for the vibrations at room temperature:
 
 ```python
 import time
@@ -30,12 +30,14 @@ def timed(work):
 
 ## One list for a metal
 
-The analyses of the structure of a metal look at its neighbors within some
-5 Å: the nearest 12 to 18 of each atom, or those within a cutoff. One list
-within 5 Å serves them all. An analysis of the nearest neighbors puts the
-nearest pairs of each atom first in the list, once, and reads them there;
-one within a cutoff reads the pairs closer than its own. Neither copies the
-list, and every result is the one the analysis gives alone.
+The structure analyses of a metal look at neighbors within about 5 Å. Some use the nearest
+12 to 18 neighbors of each atom, others use all neighbors within a cutoff. One list with a
+cutoff of 5 Å serves them all.
+
+An analysis of the nearest neighbors sorts the list once, so that the nearest pairs of
+each atom come first, and reads them there. An analysis with a cutoff reads only the pairs
+that are closer than its own cutoff. Neither copies the list, and every result is the same
+as without the list.
 
 ```python
 from mdapy.analysis import (
@@ -78,22 +80,22 @@ for one, other in zip(alone, shared):
 print(f"{before:.0f} ms alone, {after:.0f} ms with one list")
 ```
 
-Without a list, each analysis finds the neighbors it needs as it goes,
-without storing the pairs; with one, the search is done once and the
-analyses only read it. The list must hold the neighbors each analysis
-needs: an analysis of the 18 nearest refuses a list in which an atom has
-fewer pairs.
+Without a list, each analysis searches for its neighbors while it computes and does not
+store the pairs. With a list, the search is done once and the analyses only read the
+result. The list must contain all the neighbors that an analysis needs. For example, an
+analysis of the 18 nearest neighbors refuses a list in which an atom has fewer than 18
+pairs.
 
-Building the list costs about as much as the search of one analysis, as it
-stores every pair, and putting the nearest first a third of that. One list
-pays for many analyses, as here; for two or three, finding the neighbors as
-they go is about as fast.
+Building the list costs about as much as the search of one analysis, because it stores
+every pair. Sorting the nearest pairs to the front costs about a third of that. One list
+therefore pays off for many analyses, as here. For two or three analyses, it is about as
+fast to let each one search by itself.
 
 ## Voronoi neighbors
 
-A Voronoi tessellation costs far more than a search within a cutoff, so
-analyses of Voronoi neighbors gain most from sharing one list. Here three
-kinds of Steinhardt parameters over the faces of the cells:
+A Voronoi tessellation costs far more than a search within a cutoff, so analyses of
+Voronoi neighbors gain the most from a shared list. This example computes three kinds of
+Steinhardt parameters from the faces of the Voronoi cells:
 
 ```python
 voronoi = [
@@ -113,8 +115,9 @@ _, after = timed(shared_voronoi)
 print(f"{before:.0f} ms alone, {after:.0f} ms with one list")
 ```
 
-On a node of two Intel Xeon Gold 6248 (40 cores) with 40 threads, each list
-built and sorted inside the timing, the best of three:
+The following times were measured on a node with two Intel Xeon Gold 6248 processors (40
+cores) and 40 threads. Each is the best of three runs, and the time with one list includes
+building and sorting the list:
 
 | Analyses | Atoms | Each alone | One list for all |
 |---|---:|---:|---:|
@@ -123,21 +126,22 @@ built and sorted inside the timing, the best of three:
 | the same without polyhedral template matching | 4 000 000 | 4.16 s | 2.16 s |
 | three on Voronoi neighbors | 108 000 | 501 ms | 182 ms |
 
-At 4 000 000 atoms, building the list takes 0.47 s and putting the 14
-nearest of each atom first 0.15 s; then the centro-symmetry parameter takes
-0.08 s instead of 0.51 s alone, and the radial distribution function 0.06 s
-instead of 0.34 s. Polyhedral template matching spends most of its time
-matching templates, which a list does not shorten.
+For 4 000 000 atoms, building the list takes 0.47 s, and sorting the 14 nearest neighbors
+of each atom to the front takes 0.15 s. After that, the centro-symmetry parameter takes
+0.08 s instead of 0.51 s, and the radial distribution function takes 0.06 s instead of
+0.34 s. Polyhedral template matching spends most of its time on matching the templates,
+which a list does not shorten.
 
-A list within a cutoff is also the way to your own sums over pairs, with
-NumPy, as in [Neighbor lists](../structures/neighbor.md#methods).
+With a neighbor list, you can also compute your own sums over pairs in NumPy. [Neighbor
+lists](../structures/neighbor.md#methods) shows how.
 
 ## One list, the same atoms
 
-A list serves every system with the positions and the box it was built for:
-the system itself, one with more columns, or one read again from the same
-file. Moved atoms or another box need a new list; analyses refuse the old
-one. `nl.fits(system)` tells which.
+A list is valid for every system that has the positions and the box the list was built
+for. This can be the system itself, a copy with more columns, or a system read again from
+the same file. If the atoms have moved or the box has changed, you need a new list, and
+the analyses refuse the old one. To check whether a list is valid for a system, call
+`nl.fits(system)`:
 
 ```python
 from mdapy.errors import InvalidParameter
@@ -156,17 +160,16 @@ except InvalidParameter as error:
     print(error)  # the neighbor list was built for other positions or another box
 ```
 
-[Energy minimization](../simulation/minimize.md) keeps its own list
-between steps, with a margin beyond the cutoff of the calculator, and
-searches again only when an atom has moved far enough to need it.
+[Energy minimization](../simulation/minimize.md) keeps its own list between steps. This
+list reaches a little beyond the cutoff of the calculator, so the minimizer searches again
+only when an atom has moved far enough to need it.
 
 ## See also
 
-- [Neighbor lists](../structures/neighbor.md) and
-  [Energy minimization](../simulation/minimize.md).
-- [Common neighbor analysis](../analysis/cna.md),
-  [Radial distribution function](../analysis/rdf.md) and
-  [Coordination number](../analysis/coordination.md).
+- [Neighbor lists](../structures/neighbor.md) and [Energy
+  minimization](../simulation/minimize.md).
+- [Common neighbor analysis](../analysis/cna.md), [Radial distribution
+  function](../analysis/rdf.md) and [Coordination number](../analysis/coordination.md).
 - [Steinhardt parameters](../analysis/steinhardt.md).
 
 Next: [LAMMPS on many processes with MPI](mpi.md).

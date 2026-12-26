@@ -1,9 +1,11 @@
 # Pressure-temperature diagrams
 
-`mdapy.properties.thermodynamics.pressure_temperature_diagram(phases)` gives the phase diagram of one
-element against pressure and temperature, from the [free energies](free-energy.md) of its
-phases at each pressure: at each temperature the phase with the lowest free energy is the
-stable one, and where this changes is a boundary.
+`pressure_temperature_diagram` shows which phase of an element is stable at each pressure
+and temperature. You give it the [free energies](free-energy.md) of the phases at several
+pressures. At each temperature the phase with the lowest free energy is the stable one, and
+where this phase changes there is a boundary.
+
+The example is the melting line of copper from 0 to 20 GPa:
 
 <!-- skip-test -->
 ```python
@@ -54,69 +56,86 @@ with plot.style():
     plot.save(fig, "images/pressure-temperature", formats=("png",))
 ```
 
-![The melting line of copper](images/pressure-temperature.png)
+![Melting temperature of copper against pressure, rising from 1326 K at 0 GPa to 2040 K at 20 GPa](images/pressure-temperature.png)
 
-*The melting line of copper with the EAM potential of Mishin et al., 16384 atoms, computed
-with the same potential in LAMMPS: 1326 K at
-0 GPa, 1526 K at 5 GPa, 1709 K at 10 GPa and 2040 K at 20 GPa, with slopes of 43, 38, 35 and
-31 K/GPa. The [two-phase method](melting-point.md) gives 1326, 1525, 1708 and 2035 K at
-these pressures, with 16456 atoms.*
+*Melting line of copper with the EAM potential of Mishin et al. and 16384 atoms. The melting
+point is 1326 K at 0 GPa, 1526 K at 5 GPa, 1709 K at 10 GPa and 2040 K at 20 GPa, and the
+slopes there are 43, 38, 35 and 31 K/GPa. These free energies were computed with the same
+potential in LAMMPS. The [two-phase method](melting-point.md) with 16456 atoms gives 1326,
+1525, 1708 and 2035 K.*
+
+## Parameters
+
+`pressure_temperature_diagram(phases, *, points=1001)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `phases` | mapping | | | for each name of a phase, its free energies, one per pressure, each a `FreeEnergyResult` of a run at that pressure |
-| `points` | int32 | 1001 |  | the temperatures of the diagram, from the lowest of the free energies to the highest |
+| `phases` | mapping | | | the name of each phase, with a list of its free energies. Each is a `FreeEnergyResult` at one pressure |
+| `points` | int32 | 1001 |  | the number of temperatures of the diagram, from the lowest temperature of the free energies to the highest |
 
-Choose the temperatures of each pressure around its boundary. A crystal heated far above
-its melting point melts during the scan, and [`free_energy`](free-energy.md) leaves those
-temperatures out with a warning. A boundary is found along the temperature at each
-pressure, so one whose pressure hardly changes with temperature, as between two solids,
-needs pressures close together. One run of a liquid has an error of about 0.25 meV/atom at 2048 atoms, which
-is about 3 K here, so `repeats` matters more than a long scan.
+**The temperatures.** At each pressure, choose temperatures around the boundary. A crystal
+that is heated far above its melting point melts during the scan, and
+[`free_energy`](free-energy.md) leaves those temperatures out with a warning. A free energy
+is used only within its own temperatures. Where only one phase has a free energy, the
+diagram shows that phase. A boundary needs the free energies of both phases on either side
+of it.
+
+**The pressures.** The boundary is searched along the temperature at each pressure. Some
+boundaries, such as those between two solids, lie at nearly the same pressure at all
+temperatures. For these the pressures must be close together.
+
+**The accuracy.** For a liquid of 2048 atoms a single run has an error of about 0.25 meV per
+atom, which is about 3 K here. Several `repeats` therefore help more than a long scan.
 
 ## Results
 
-It returns a `PressureTemperatureDiagram`; arrays are read-only.
+`pressure_temperature_diagram` returns a `PressureTemperatureDiagram`. All arrays are
+read-only.
 
 | Attribute or method | Type | Unit | Meaning |
 |---|---|---|---|
 | `phases` | tuple of str | | the names of the phases |
 | `pressures` | (P,) float64 | GPa | the pressures |
 | `temperatures` | (T,) float64 | K | the temperatures |
-| `stable` | (P, T) int64 |  | the index in `phases` of the phase with the lowest free energy of those known there, or -1 where none is |
-| `boundaries` | tuple of `PhaseBoundary` | | each pair of phases in equilibrium |
-| `phase_at(pressure, temperature)` | str or `None` | | the stable phase at the nearest pressure and temperature of the diagram |
+| `stable` | (P, T) int64 |  | the index in `phases` of the stable phase, or -1 where no free energy is known |
+| `boundaries` | tuple of `PhaseBoundary` | | the boundary of each pair of phases |
+| `phase_at(pressure, temperature)` | str or `None` | | the stable phase at the nearest pressure and temperature of the diagram, `None` where no free energy is known |
 
-A `PhaseBoundary`:
+A `PhaseBoundary` has these attributes:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
-| `first`, `second` | str | | the phases, the first stable below the temperature of the boundary and the second above it |
+| `first`, `second` | str | | the phase that is stable below the temperature of the boundary, and the one above it |
 | `pressures` | (B,) float64 | GPa | the pressures |
 | `temperatures` | (B,) float64 | K | the temperature of the boundary at each pressure |
-| `latent_heat` | (B,) float64 | eV per atom | the change of enthalpy from the first to the second |
-| `volume` | (B,) float64 | Å³ per atom | the change of volume from the first to the second |
-| `slope` | (B,) float64 | K/GPa | $\mathrm{d}T/\mathrm{d}P$ by the Clausius-Clapeyron relation |
+| `latent_heat` | (B,) float64 | eV per atom | the change of the enthalpy from the first phase to the second |
+| `volume` | (B,) float64 | Å³ per atom | the change of the volume from the first phase to the second |
+| `slope` | (B,) float64 | K/GPa | the slope $\mathrm{d}T/\mathrm{d}P$ of the boundary, from the Clausius–Clapeyron relation |
+
+`plot.pressure_temperature(result, *, ax=None, labels=True)` draws the boundaries and writes
+the name of each phase where it is stable.
+
+## Errors
+
+`pressure_temperature_diagram` raises `InvalidParameter` when
+
+- there are fewer than two phases, or none of them has a free energy;
+- `points` is below 2;
+- a free energy has no pressure, because it was computed at constant volume;
+- one phase has two free energies at the same pressure.
 
 ## Definition
 
-At each pressure the stable phase has the lowest Gibbs free energy $G(T, P)$, and two
-phases coexist where theirs are equal. Along such a boundary
+At each pressure $P$ and temperature $T$ the stable phase has the lowest Gibbs energy
+$G(T, P)$. Two phases coexist where their Gibbs energies are equal. The slope of this
+boundary follows the Clausius–Clapeyron relation,
 
 $$
 \frac{\mathrm{d}T}{\mathrm{d}P} = \frac{T \Delta V}{\Delta H},
 $$
 
-the Clausius-Clapeyron relation, with $\Delta V$ and $\Delta H$ the changes of the volume
-and the enthalpy from one phase to the other.
-
-`plot.pressure_temperature(result, *, ax=None, labels=True)` draws the boundaries, with the
-names of the phases where each is stable.
-
-## Errors
-
-`pressure_temperature_diagram` raises `InvalidParameter` for fewer than two phases, too few
-points, a free energy without a pressure, or two free energies of one phase at one pressure.
+where $\Delta V$ and $\Delta H$ are the changes of the volume and the enthalpy from one
+phase to the other.
 
 !!! quote "Please cite"
     [Freitas et al. (2016)](../reference/references.md#freitas2016) for the free energies.

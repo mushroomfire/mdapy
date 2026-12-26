@@ -1,10 +1,15 @@
 # Curve fitting
 
-`mdapy.fitting` fits curves to values by least squares: `fit_polynomial` a
-polynomial of one variable, `fit_surface` one of two, and `fit_curve` any
-function with parameters, such as the decay of a correlation, the peak of a
-distribution or a law of temperature. Each gives the parameters with their
-standard errors and covariance, and the residuals.
+You often need the parameters of a curve that describes your data, such as the decay time
+of a correlation, the width of a peak, or an activation energy. `mdapy.fitting` finds them
+by least squares. It returns the parameters with their standard errors and covariance, and
+the residuals. There are three functions:
+
+- `fit_polynomial` fits a polynomial of one variable.
+- `fit_surface` fits a polynomial of two variables.
+- `fit_curve` fits any function with parameters.
+
+The example fits a Gaussian to the first peak of a radial distribution function:
 
 ```python
 import numpy as np
@@ -44,10 +49,13 @@ with plot.style():
 
 ![A Gaussian fitted to the first peak of the radial distribution function](images/curve-fitting.png)
 
-*The radial distribution function of shaken copper and the Gaussian fitted
-to its first peak.*
+*The radial distribution function of copper with random displacements of 0.1 Å, and the
+Gaussian fitted to its first peak.*
 
 ## Polynomials and surfaces
+
+Polynomials need no first guess. The example fits the volume of a crystal against the
+temperature, and then a surface to values at random points:
 
 ```python
 from mdapy.fitting import fit_polynomial, fit_surface
@@ -76,24 +84,25 @@ surface.powers  # (6, 2): the powers (i, j) of the terms
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `x`, `y` | (n,) float64 | | the points; for `fit_surface` their two coordinates, and `z` the values |
-| `degree` | int32 | | the degree, or the total degree of the terms of a surface, with fewer coefficients than points |
-| `sigma` | (n,) float64 | `None` | the standard deviations of the values, which weigh them by 1/σ; all equal by default |
-| `absolute_sigma` | bool | `False` | take σ as the true standard deviations for the errors; otherwise scale the errors so that the residuals have unit variance |
+| `x`, `y` | (n,) float64 | | for `fit_polynomial`, the points and the values; for `fit_surface`, the two coordinates of the points, where `z` contains the values |
+| `degree` | int32 | | the degree, or for a surface the total degree of its terms. There must not be more coefficients than points |
+| `sigma` | (n,) float64 | `None` | the standard deviations σ of the values; the fit divides each residual by its σ. By default all values count equally |
+| `absolute_sigma` | bool | `False` | `True`: use σ as the true standard deviations in the errors; `False`: scale the errors so that the residuals have unit variance |
 
 `fit_curve(model, x, y, guess=None, *, sigma=None, absolute_sigma=False, max_steps=500, tolerance=1e-12)`:
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `model` | `Model` or callable | | one of `MODELS`, a `Model`, or a function `f(x, *parameters)` |
-| `x` | array | | the points, as the function takes them: (n,) float64, or any array for a function of several variables |
+| `model` | `Model` or callable | | one of `MODELS`, your own `Model`, or a function `f(x, *parameters)` |
+| `x` | array | | the points as the function takes them: (n,) float64, or any array for a function of several variables |
 | `y` | (n,) float64 | | the values |
-| `guess` | (p,) float64 | `None` | a first guess of the parameters; by default that of the model, which a plain function must be given |
+| `guess` | (p,) float64 | `None` | a first guess of the parameters. The models have their own guess; a plain function needs one from you |
 | `sigma`, `absolute_sigma` | | | as above |
-| `max_steps` | int32 | 500 | the most steps |
-| `tolerance` | float64 | 1e-12 | the fit has converged when a step changes the sum of squares by less than this fraction of it |
+| `max_steps` | int32 | 500 | the maximum number of steps |
+| `tolerance` | float64 | 1e-12 | the fit has converged when a step changes the sum of squares by less than this fraction |
 
-The models, with x along the curve and their parameters in the order of the function:
+These are the models, with x along the curve and the parameters in the order of the
+function:
 
 | Model | Function | Parameters |
 |---|---|---|
@@ -104,57 +113,65 @@ The models, with x along the curve and their parameters in the order of the func
 | `arrhenius` | A e<sup>−E/k<sub>B</sub>T</sup>, with x the temperature T in K, E in eV and k<sub>B</sub> the Boltzmann constant | `prefactor`, `energy` |
 | `power_law` | A x<sup>b</sup> | `prefactor`, `exponent` |
 
-`Model(name, function, parameters, guess=None)` makes a model of a function:
-`parameters` names them in the order the function takes them, and
-`guess(x, y)`, if given, guesses them from the data.
+`Model(name, function, parameters, guess=None)` makes a model from your own function.
+`parameters` contains the names of the parameters, in the order in which the function
+takes them. The optional `guess(x, y)` is a function that guesses the parameters from the
+data.
 
 ## Results
 
+The functions return a `PolynomialFit`, a `SurfaceFit` and a `CurveFit`:
+
 | Attribute or method | Type | Meaning |
 |---|---|---|
-| `coefficients` | (k,) float64 | of `PolynomialFit`, of 1, x, x², ...; of `SurfaceFit`, of the terms in `powers` |
-| `powers` | (k, 2) int64 | of `SurfaceFit`, the powers (i, j) of each term x<sup>i</sup> y<sup>j</sup> |
-| `parameters` | (p,) float64 | of `CurveFit`, the fitted parameters, also by name: `fit["width"]` |
-| `model` | `Model` | of `CurveFit`, the function and the names of its parameters |
-| `errors` | float64 | the standard errors, NaN where as many values as parameters leave none to estimate them |
+| `coefficients` | (k,) float64 | `PolynomialFit`: the coefficients of 1, x, x², ...; `SurfaceFit`: those of the terms in `powers` |
+| `powers` | (k, 2) int64 | `SurfaceFit`: the powers (i, j) of each term x<sup>i</sup> y<sup>j</sup> |
+| `parameters` | (p,) float64 | `CurveFit`: the fitted parameters, which you can also read by name, as in `fit["width"]` |
+| `model` | `Model` | `CurveFit`: the function and the names of its parameters |
+| `errors` | float64 | the standard errors; NaN when there are as many parameters as values, because nothing is left to estimate them |
 | `covariance` | float64 | the covariance of the coefficients or parameters |
-| `residuals` | (n,) float64 | the values less the fit |
-| `r_squared` | float64 | the coefficient of determination, 1 for a perfect fit |
-| `steps` | int32 | of `CurveFit`, the steps the fit took |
-| `fit(x)` | float64 | the fitted curve at points; `fit(x, derivative)` of a `PolynomialFit` and `fit(x, y, dx=, dy=)` of a `SurfaceFit` give derivatives too |
+| `residuals` | (n,) float64 | the values minus the fit |
+| `r_squared` | float64 | the coefficient of determination, which is 1 for a perfect fit |
+| `steps` | int32 | `CurveFit`: the number of steps of the fit |
+| `fit(x)` | float64 | the fitted curve at the points x; for derivatives use `fit(x, derivative)` of a `PolynomialFit` and `fit(x, y, dx=, dy=)` of a `SurfaceFit` |
 
+You can also create a polynomial or a surface from known coefficients, to compute its
+values and derivatives at any point, with
 `PolynomialFit(coefficients, covariance, residuals, r_squared)` and
-`SurfaceFit(powers, coefficients, covariance, residuals, r_squared)` make a
-polynomial or a surface of given coefficients, with its values and derivatives
-at any point.
+`SurfaceFit(powers, coefficients, covariance, residuals, r_squared)`.
 
 ## Errors
 
+The functions raise
 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)
-for values that are not finite or of other shapes, a degree out of range, a
-σ that is not positive, a plain function without a guess, a guess of
-another length, a function that is not finite at the guess, and a fit that
-does not converge within `max_steps`.
+
+- when values are not finite or have the wrong shape;
+- when the degree is out of range;
+- when a σ is not positive;
+- when a plain function has no guess, or a guess has the wrong length;
+- when the function is not finite at the guess;
+- when the fit does not converge within `max_steps`.
 
 ## Definition
 
-The fit minimizes the sum of squares of the weighted residuals,
+The fit minimizes the sum of the squares of the weighted residuals,
 
 $$
 \chi^2 = \sum_{i=1}^{n} \frac{\left(y_i - f(x_i; \mathbf p)\right)^2}{\sigma_i^2},
 $$
 
-over the $n$ points $x_i$ with values $y_i$, where $f$ is the polynomial,
-surface or function with its $p$ parameters $\mathbf p$, and $\sigma_i$ the
-uncertainty of $y_i$ (`sigma`, 1 by default). Polynomials and surfaces are
-linear in their coefficients and are solved at once; `fit_curve` takes steps
-of the Levenberg–Marquardt method from the guess. The covariance of the
-parameters is $(J^\mathsf{T} W J)^{-1}$, with $J$ the $n \times p$ matrix of the
-derivatives of $f(x_i; \mathbf p)$ with respect to the parameters and $W$ the
-diagonal matrix of the weights $1/\sigma_i^2$, multiplied by the variance of
-the residuals, $\chi^2/(n - p)$, unless `absolute_sigma`.
+over the $n$ points $x_i$ with values $y_i$. Here $f$ is the polynomial, surface or
+function with its $p$ parameters $\mathbf p$, and $\sigma_i$ is the uncertainty of $y_i$,
+which is `sigma`, or 1 by default. Polynomials and surfaces are linear in their
+coefficients and need no iteration. `fit_curve` uses the Levenberg–Marquardt method and
+starts from the guess.
+
+The covariance of the parameters is $(J^\mathsf{T} W J)^{-1}$. Here $J$ is the
+$n \times p$ matrix of the derivatives of $f(x_i; \mathbf p)$ with respect to the
+parameters, and $W$ is the diagonal matrix of the weights $1/\sigma_i^2$. Without
+`absolute_sigma` it is multiplied by the variance of the residuals, $\chi^2/(n - p)$.
 
 ## See also
 
-- [Interpolation](interpolation.md), through every value.
-- [Equations of state](equation-of-state.md), fitted to energies at volumes.
+- [Interpolation](interpolation.md) draws a curve through every value.
+- [Equations of state](equation-of-state.md) are fitted to energies at several volumes.

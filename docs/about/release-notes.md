@@ -85,10 +85,10 @@ In structures, files and other programs:
 - New: `mdapy.mlip.ActiveLearning`, [active learning](../mlip/active-learning.md) of MIRAP
   potentials: rounds of labels, training by `train_mirap`, molecular dynamics, and the next
   frames from its runs, at random. No other program is needed; with `mirap=` the program mirap
-  trains, and its extrapolation grade can choose the frames. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
+  trains. In one process, or as jobs of a cluster with `mdapy.mlip.Slurm`; the same script goes
   on where it was stopped.
-- New: `mdapy.mlip.train_mirap` [trains MIRAP models](../mlip/training.md) of the sizes S, M, L and XL on an NVIDIA GPU
-  without PyTorch, with the recipe of mirap, and returns a `MIRAPTraining`; the same call
+- New: `mdapy.mlip.train_mirap` [trains MIRAP models](../mlip/training.md) of the sizes S, M, L
+  and XL on the GPU without PyTorch, with the recipe of mirap, and returns a `MIRAPTraining`; the same call
   goes on where it was stopped, and equal trainings of these sizes on the same type of GPU give the
   same model to the last bit. Checked against mirap: gradients, optimizer steps and a
   whole training from the same first parameters.

@@ -263,6 +263,9 @@ def write_model(
         zbl = zbl[np.ix_(rows, rows)].reshape(-1, 4)
         screening = np.tile(_UNIVERSAL, (types * types, 1))
         lines.append(b"zbl " + numbers(np.hstack([zbl, screening])))
+    if architecture["takeover"]:
+        windows = np.reshape(architecture["takeover"], (len(elements),) * 2 + (2,))
+        lines.append(b"takeover " + numbers(windows[np.ix_(rows, rows)]))
     lines.append(b"end\n")
     with open_output(path) as file:
         file.write(b"\n".join(lines))

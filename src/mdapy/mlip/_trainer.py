@@ -269,6 +269,7 @@ def architecture(
     cutoff_radial: float,
     cutoff_angular: float,
     zbl: np.ndarray | None = None,
+    takeover: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """A tier of mirap for the kernels of the training.
 
@@ -284,6 +285,9 @@ def architecture(
         Of each pair of elements (types, types, 4) the constants of its ZBL term:
         k_e Z_a Z_b in eV Å, the inverse of the screening length in 1/Å, and the
         inner and outer radius in Å. Default none.
+    takeover : np.ndarray, optional
+        Of each pair of elements (types, types, 2) the inner and the outer end in Å
+        of the window in which ZBL takes over. Default none.
 
     Returns
     -------
@@ -319,6 +323,7 @@ def architecture(
         "rc_radial": float(cutoff_radial),
         "rc_angular": float(cutoff_angular),
         "zbl": [] if zbl is None else np.asarray(zbl, dtype=float).ravel().tolist(),
+        "takeover": [] if takeover is None else np.ravel(takeover).tolist(),
         "features": features,
         "local": local,
         "messages": messages,

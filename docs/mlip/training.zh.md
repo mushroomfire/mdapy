@@ -120,6 +120,27 @@ train_mirap(
 
 有些键只影响 mirap 怎样运行，例如 `compile` 和 `device`，MDAPY 会忽略它们。如果 MDAPY 不支持某个键的取值，就会报错，并指出是哪个键。所有键的解释见 [mirap 的文档](https://mushroomfire.github.io/mirap/)。
 
+### 短距离 { #short-distances }
+
+原子间距比训练构型里的还短时，网络只能外推，加上 ZBL 排斥势也不例外。如果模型在短距离处不准，首先应该加入含有这种距离的构型。数据没法再扩充时，可以让 ZBL 在短距离处接管：
+
+<!-- skip-test -->
+```python
+train_mirap("run", frames, preset="M", settings={"model": {"zbl_takeover": "auto"}})
+```
+
+这样，每对元素都有一个距离窗口。距离小于窗口时，无论真实距离是多少，网络看到的都是同一个固定值，只有 ZBL 还随距离变化。这个选项默认关闭。
+
+| `"model"` 的键 | 取值 |
+|---|---|
+| `zbl_takeover` | `"auto"`：从训练构型得到窗口。每个窗口的终点取在这样的位置：比它更近的该元素对不到 10 对，但不小于共价半径之和的 0.3 倍。`[x_in, x_out]`：所有元素共用一个窗口，以共价半径之和为单位。`False`：关闭。这个选项需要 `zbl`，所有预设档位都有 |
+| `zbl_takeover_pairs` | 单独给某些元素对指定窗口，单位是 Å，例如 `{"H-O": [0.6, 0.7]}`，代替上面的窗口 |
+| `zbl_takeover_cap` | 与 `"auto"` 一起使用：成键元素之间窗口终点的上限，以共价半径之和为单位。默认值在不超过 20 种元素时为 1.0，元素更多时为 0.6 |
+
+窗口会写进日志和 `input.toml`，日志还会统计有多少训练原子对的距离小于窗口终点。对这些原子对，网络无法修正 ZBL，ZBL 与标签的差别就会干扰模型的其他部分。所以，如果你自己给出的窗口里有 10 对或更多原子对，日志会给出警告。这时请把窗口移到更短的距离，或者改用 `"auto"`。
+
+MIRAP-X 还不支持接管，`zbl_takeover` 与 `preset="X"` 一起使用会报错。
+
 ## 结果 { #results }
 
 `train_mirap` 返回一个 `MIRAPTraining`：
@@ -165,7 +186,9 @@ train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 mirap export model.pt --training model.npz
 ```
 
-mirap 的有些模型目前只能用 mirap 微调：一是它的 MIRAP-X 模型，二是在短距离处改用 ZBL 排斥势（`zbl_takeover`）的模型，例如已发布的 MPtrj 和 SPICE 模型。由 `train_mirap` 训练的 MIRAP-X 模型可以在这里微调，从它的 `training.npz` 开始。
+带有 [ZBL 接管](#short-distances)的模型也可以作为起点，例如已发布的 MPtrj 和 SPICE 模型。转换这类模型需要比 1.2.0 更新的 mirap。模型会保留自己的窗口，这些窗口不能更改；原来没有窗口的模型，也不能在这里加上。
+
+mirap 自己的 MIRAP-X 模型目前仍要用 mirap 微调。由 `train_mirap` 训练的 MIRAP-X 模型可以在这里微调，从它的 `training.npz` 开始。
 
 微调能不能成功，关键在下面几点：
 
@@ -209,7 +232,7 @@ X 需要的显存多得多。在金属上的一次训练，每步 32 个构型�
 下面这些功能 [mirap](https://mushroomfire.github.io/mirap/) 都有，MDAPY 还没有：
 
 - 用多块 GPU 训练；
-- 训练其他模型，包括有多个消息层的 XL 模型，通道数、阶数或注意力头数不同的 X 模型，磁性模型、带电荷的模型，以及用 `zbl_takeover` 的模型；
+- 训练其他模型，包括有多个消息层的 XL 模型，通道数、阶数或注意力头数不同的 X 模型，磁性模型、带电荷的模型，以及使用 `zbl_takeover` 的 X 模型；
 - 外推等级，它是[主动学习](active-learning.md#training-with-mirap)挑选构型的方法之一。
 
 ## 错误 { #errors }
@@ -228,4 +251,4 @@ X 需要的显存多得多。在金属上的一次训练，每步 32 个构型�
 !!! quote "请引用"
     MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 6f02fbd27656 -->
+<!-- translated from 7be641b2ce65 -->

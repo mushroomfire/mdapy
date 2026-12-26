@@ -147,6 +147,34 @@ MDAPY ignores keys that only affect how mirap runs, such as `compile` or `device
 cannot follow the value of a key, it raises an error that names the key. All keys are
 explained in [mirap's documentation](https://mushroomfire.github.io/mirap/).
 
+### Short distances
+
+A network can only extrapolate to distances shorter than those in its training frames, even with
+the ZBL repulsion added to it. If your model is wrong there, first add frames that contain such
+distances. Where the data cannot be extended, let ZBL take over:
+
+<!-- skip-test -->
+```python
+train_mirap("run", frames, preset="M", settings={"model": {"zbl_takeover": "auto"}})
+```
+
+Each pair of elements then has a window of distances. Below it, the network sees one fixed
+distance whatever the true one is, so that only ZBL still changes. The option is off by default.
+
+| Key of `"model"` | Value |
+|---|---|
+| `zbl_takeover` | `"auto"` takes the windows from the training frames. Each ends where fewer than 10 pairs of its elements are closer, but not below 0.3 times the sum of their covalent radii. `[x_in, x_out]` is one window for all elements, in units of that sum. `False` turns the takeover off. The option needs `zbl`, which all presets have |
+| `zbl_takeover_pairs` | windows in Å for single pairs of elements, such as `{"H-O": [0.6, 0.7]}`, in place of the ones above |
+| `zbl_takeover_cap` | with `"auto"`, the largest end of a window between elements that bond, in units of the sum of the covalent radii. The default is 1.0 for up to 20 elements and 0.6 for more |
+
+The windows are written to the log and to `input.toml`, and the log counts the training pairs
+closer than the end of their window. The network cannot correct ZBL for those pairs, and the
+difference between ZBL and their labels then disturbs the rest of the model. The log therefore warns
+if one of your own windows contains 10 or more pairs. In that case, move the window to shorter
+distances or use `"auto"`.
+
+MIRAP-X does not support the takeover yet, so `zbl_takeover` with `preset="X"` is an error.
+
 ## Results
 
 `train_mirap` returns a `MIRAPTraining`:
@@ -201,10 +229,12 @@ you trained a model with mirap itself, convert it with mirap 1.2.0 or newer:
 mirap export model.pt --training model.npz
 ```
 
-Some models of mirap have to be fine-tuned with mirap for now. These are its MIRAP-X models,
-and models in which the ZBL repulsion takes over at short distances (`zbl_takeover`), such
-as the released ones of MPtrj and SPICE. A MIRAP-X model that `train_mirap` trained can be
-fine-tuned here, from its `training.npz`.
+You can also start from a model with a [ZBL takeover](#short-distances), such as the released
+ones of MPtrj and SPICE. Converting such a model needs a mirap newer than 1.2.0. The model keeps its
+windows. They cannot be changed, and a model without them cannot be given any.
+
+mirap's own MIRAP-X models still have to be fine-tuned with mirap. A MIRAP-X model that
+`train_mirap` trained can be fine-tuned here, from its `training.npz`.
 
 A few points decide whether fine-tuning works:
 
@@ -286,7 +316,7 @@ yet:
 
 - training on several GPUs;
 - other models: several message layers in XL, other numbers of channels, degrees or heads in
-  X, magnetic models, models with charges, and models with `zbl_takeover`;
+  X, magnetic models, models with charges, and X with `zbl_takeover`;
 - extrapolation grades, one of the ways in which [active
   learning](active-learning.md#training-with-mirap) can choose frames.
 

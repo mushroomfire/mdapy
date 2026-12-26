@@ -59,10 +59,11 @@ relaxed = minimize(system, vasp, max_force=0.01).system
 
 - `InvalidParameter`：不知道 POTCAR 在哪个文件夹，或者找不到某个元素的 POTCAR；
 - `InvalidParameter`：POSCAR 中原子的顺序与体系不同，而某个每个原子都有值的标签中，值的个数不对，或者有不是数的文本；
+- `InvalidParameter`：盒子是左手系，而 `DIPOL` 或 `QSPIRAL` 不是三个数，或者 `IDIPOL` 不是数；
 - `MissingProperty`：体系没有 `element` 列；
 - [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)：VASP 出错停止，或者电子步没有收敛。错误信息包含 VASP 最后打印的几行。
 
 !!! quote "请引用"
     [Kresse 和 Furthmüller (1996)](../../reference/references.md#kresse1996)。
 
-<!-- translated from 7109f2f01d92 -->
+<!-- translated from 565378eaf383 -->

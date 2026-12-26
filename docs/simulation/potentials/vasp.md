@@ -83,6 +83,8 @@ are along x, y and z, and stay as they are.
   an element;
 - `InvalidParameter` when the POSCAR has the atoms in another order than the system, and a
   tag with values for each atom has the wrong number of values or text that is not numbers;
+- `InvalidParameter` when the box is left-handed, and `DIPOL` or `QSPIRAL` is not three numbers
+  or `IDIPOL` is not a number;
 - `MissingProperty` when the system has no `element` column;
 - [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
   when VASP stops with an error or its electronic steps do not converge. The error contains

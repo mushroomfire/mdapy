@@ -1,16 +1,16 @@
 # 金属玻璃薄膜
 
-金属玻璃薄膜是让合金蒸气在冷表面上沉积制成的。本页用 [`Deposit`](../simulation/deposition.md) 在铜上生长一层 Zr<sub>47</sub>Cu<sub>46</sub>Al<sub>7</sub> 薄膜，检查它是否是玻璃，并与同一合金的熔体淬火样品比较。
+合金的蒸气落在冷的表面上，就形成金属玻璃薄膜。本页用 [`Deposit`](../simulation/deposition.md) 在铜上生长一层 Zr<sub>47</sub>Cu<sub>46</sub>Al<sub>7</sub> 薄膜，并检查它是否为玻璃。然后把薄膜与由熔体淬火得到的同一合金比较。
 
 ## 势函数 { #the-potential }
 
-[Cheng et al. (2009)](../reference/references.md#cheng2009) 的势函数是针对这一合金拟合的。从[作者的页面](https://sites.google.com/site/eampotentials/table/zrcual)下载 `ZrCuAl.lammps.eam`。它适用于来自蒸气的原子，但不适用于高能原子：相距小于约 1.9 Å 的两个原子可能相互吸引。
+[Cheng 等 (2009)](../reference/references.md#cheng2009) 的势函数是针对这种合金拟合的。请从[作者的页面](https://sites.google.com/site/eampotentials/table/zrcual)下载 `ZrCuAl.lammps.eam`。它可以用于来自蒸气的原子，但不能用于高能原子，因为相距小于约 1.9 Å 的两个原子可能相互吸引。
 
-[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley) 也包含这些元素，但没有针对它们的合金拟合：用它时，铝不留在薄膜内，而是浮到表面。
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley) 也有这些元素，但没有针对它们的合金拟合。使用它时，铝不留在薄膜中，而是浮在薄膜表面。
 
 ## 生长薄膜 { #growing-the-film }
 
-以 1400 K 蒸发的 8000 个原子逐个落到铜晶体上，铜晶体下部几层保持在 300 K。之后薄膜通过铜基底冷却：
+以 1400 K 蒸发的 8000 个原子逐个落到铜晶体上。晶体的最底层固定，它上面的两层保持在 300 K。最后留出 400 ps，让薄膜通过铜冷却：
 
 <!-- skip-test -->
 ```python
@@ -26,7 +26,7 @@ from mdapy.simulation.controls import Deposit, Hold, Langevin
 potential = EAM("ZrCuAl.lammps.eam", device="cuda")
 copper = build_crystal("fcc", 3.639, elements="Cu", repeat=(16, 16, 3))  # 3072 个原子
 matrix = copper.box.matrix.copy()
-matrix[2, 2] = 80.0  # Å，原子从上表面到达
+matrix[2, 2] = 80.0  # Å，原子从盒子的顶面进入
 copper = copper.with_box(mdapy.Box(matrix, pbc=(True, True, False)))
 z = copper["positions"][:, 2]
 
@@ -53,11 +53,11 @@ with MolecularDynamics(copper, potential, timestep=0.002) as md:
 mdapy.io.write("film.xyz", film)
 ```
 
-在 NVIDIA V100 上需要 11 分钟；去掉 `device="cuda"` 则在 CPU 上运行。薄膜生长速率为 1.6 m/s，远快于任何实验。`every` 小得多时，运行会以 `CalculationFailed` 停止：仍停留在投放平面附近的慢原子，使下一个原子没有位置可放。
+在 NVIDIA V100 上需要 11 分钟。要在 CPU 上运行，请去掉 `device="cuda"`。薄膜的生长速率为 1.6 m/s，远快于任何实验。如果把 `every` 取得小很多，运行会以 `CalculationFailed` 停止，因为慢原子还停留在投放平面附近，下一个原子没有位置可放。
 
 ## 同一合金的淬火样品 { #the-same-alloy-quenched }
 
-在同一 GPU 上需 19 分钟：
+在同一块 GPU 上需要 19 分钟：
 
 <!-- skip-test -->
 ```python
@@ -76,7 +76,7 @@ with MolecularDynamics(alloy, potential, timestep=0.002) as md:
 
 ## 是玻璃吗？ { #is-it-a-glass }
 
-考察薄膜中介于与铜混合区和表面之间的部分。玻璃中，[多面体模板匹配](../analysis/ptm.md)找不到晶体，[Voronoi 胞](../analysis/voronoi.md)显示铜原子处于二十面体中，指数为 ⟨0, 0, 12, 0⟩：
+考察薄膜中介于铜混合区与表面之间的部分。在玻璃中，[多面体模板匹配](../analysis/ptm.md)找不到晶体。[Voronoi 胞](../analysis/voronoi.md)显示哪些铜原子是二十面体的中心，其指数为 ⟨0, 0, 12, 0⟩：
 
 <!-- skip-test -->
 ```python
@@ -100,11 +100,11 @@ for system, part in ((film, inside), (quenched, np.ones(len(quenched), dtype=boo
 | | 薄膜 | 淬火样品 |
 |---|---|---|
 | 处于晶体中的原子 | 0 % | 0.01 % |
-| 处于二十面体中的铜原子 | 7.4 % | 7.3 % |
-| 原子体积 | 17.53 Å³ | 17.49 Å³ |
+| 位于二十面体中的铜原子 | 7.4 % | 7.3 % |
+| 每个原子的体积 | 17.53 Å³ | 17.49 Å³ |
 | 铝 | 7.0 % | 7.0 % |
 
-薄膜是玻璃，并且按这些指标与淬火样品相同。
+薄膜是玻璃，从这些数值看，它与淬火样品相同。
 
 <!-- skip-test -->
 ```python
@@ -129,14 +129,16 @@ with plot.style():
 
 ![铜晶体上的薄膜及其沿高度的成分](images/glass-film.png)
 
-*左：铜晶体上的薄膜，锆为青色，铜为橙色，铝为浅蓝灰色。右：以 3 Å 为一层统计的各元素。*
+*左：铜晶体上的薄膜，锆为青色，铜为橙色，铝为浅蓝灰色。右：每 3 Å 厚的薄层中各元素的分数。*
 
-铜与薄膜在几层原子范围内互混；在此之上，薄膜的成分与蒸气一致。
+铜与薄膜在几个原子层内互相混合。在这几层之上，薄膜的成分与蒸气相同。
 
 ## 用于你自己的薄膜 { #in-your-own-film }
 
-- 将某个势函数用于合金之前，先把其若干化合物的形成能与已发表的数值进行比较。
-- 薄膜与淬火玻璃应在同一温度下比较：薄膜在生长时比热浴更热。
-- 二十面体略多一些，可能是晶体：见[藏在玻璃中的晶体](crystal-in-glass.md)。
+- 把势函数用于合金之前，请先把几种化合物的形成能与已发表的值比较。
+- 请在相同的温度下比较薄膜和淬火玻璃。薄膜生长时，温度高于热浴。
+- 如果二十面体稍多一些，它们可能属于晶体，见[藏在玻璃中的晶体](crystal-in-glass.md)。
 
-<!-- translated from d2c99874ec91 -->
+下一篇：[藏在玻璃中的晶体](crystal-in-glass.md)。
+
+<!-- translated from 0b8e8d4d976d -->

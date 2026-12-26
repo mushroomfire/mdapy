@@ -1,16 +1,21 @@
 # Peierls stress of a screw dislocation in iron
 
-The stress that moves a dislocation at 0 K, from atoms: a cylinder with a 1/2⟨111⟩ screw
-dislocation is sheared in small steps, relaxed after each, until its core leaves its place.
-Nothing but the potential enters, unlike the
-[Peierls–Nabarro model](../properties/peierls-nabarro.md), which does not hold for this core:
-it does not spread in one plane.
+The Peierls stress is the stress that moves a dislocation at 0 K. This page computes it
+for a 1/2⟨111⟩ screw dislocation in iron directly from the atoms. A cylinder that contains
+the dislocation is sheared in small steps and relaxed after each step, until the core of
+the dislocation leaves its place.
+
+The potential is the only input. The [Peierls–Nabarro
+model](../properties/peierls-nabarro.md) is a simpler way to a Peierls stress, but it is
+not valid for this core, which does not spread in a single plane.
 
 ## The dislocation
 
-The model of [Dislocations](../structures/build/dislocations.md), with a shell of atoms held
-at its elastic field, relaxed with the EAM potential of Zhou et al. The atoms are moved a
-little at random before, or a core of high symmetry would stay as built:
+The cylinder is the model described in
+[Dislocations](../structures/build/dislocations.md). A shell of atoms at its surface is
+held at the elastic field of the dislocation, and the other atoms are relaxed with the EAM
+potential of Zhou et al. Before the relaxation, these atoms are moved slightly at random.
+Without this, a core of high symmetry could stay as it was built:
 
 ```python
 import numpy as np
@@ -29,8 +34,9 @@ core = core.with_columns(positions=core["positions"] + kick)
 core = minimize(core, iron, max_force=1e-3).system
 ```
 
-Its core is where three columns of atoms are a third of the Burgers vector apart, the
-largest [differential displacements](../analysis/dislocation-cores.md):
+To find the core, look for the three neighboring columns of atoms that are shifted against
+each other by a third of the Burgers vector. They have the largest [differential
+displacements](../analysis/dislocation-cores.md):
 
 ```python
 burgers = [0, 0, -a * np.sqrt(3) / 2]
@@ -46,10 +52,11 @@ def center(system):
 
 ## The stress
 
-A shear stress $\sigma_{yz}$ pushes the screw dislocation along x. The strain it takes comes from the
-elastic constants in the axes of the model; a crystal turned like this one couples it to
-other shears, which are strained too, so that the stress is this one alone. Every atom, those of
-the shell as well, is displaced by it, and the movable ones relax:
+A shear stress $\sigma_{yz}$ pushes the screw dislocation along x. The elastic constants,
+computed in the axes of the model, give the strain that produces this stress. In a crystal
+with this orientation, the shear is coupled to other shears. These are strained too, so
+that $\sigma_{yz}$ is the only stress. In each step, all atoms are displaced by this
+strain, including those of the shell, and then the movable atoms relax:
 
 ```python
 axes = DISLOCATIONS["bcc screw"].orientation
@@ -86,32 +93,36 @@ with plot.style():
 
 ![A screw dislocation of iron under stress](images/peierls-stress.png)
 
-*Left: the distance of the core from its place against the stress. Right: the
+*Left: the distance of the core from its first place against the shear stress. Right: the
 differential displacements of the core without stress.*
 
-The core does not move at all up to 0.9 GPa, and leaves its place at 1.0 GPa: the Peierls stress of
-this potential for this direction of shear, to the step of 0.1 GPa. It stops part of the way
-to the next place and goes on at 1.2 GPa, farther with each increase, as the shell pulls it back
-the more. It does not go along x, where the stress pushes hardest, but aslant.
+The core does not move at all up to 0.9 GPa and leaves its place at 1.0 GPa. This is the
+Peierls stress of this potential for this direction of shear, with the step of 0.1 GPa as
+its uncertainty. The core first stops part of the way to the next place. It moves on only
+at 1.2 GPa and again at 1.4 GPa. Each further step needs more stress, because the shell
+pulls the core back more strongly the farther it goes. The stress pushes the core along x,
+but it moves at an angle to x.
 
 ## How sure the number is
 
-- **The step.** The stress lies between the last at which the core stays and the first at which it
-  does not; smaller steps narrow it.
-- **The size.** The shell is held at the field of a dislocation at the center, and pulls a core that
-  moves back. At a radius of 50 Å the core left its place at the same stress.
-- **The direction.** Screw dislocations of bcc metals do not follow the resolved shear stress alone:
-  another plane of shear, or stresses that do no work on the dislocation, can change it.
-- **The potential.** The core and its Peierls stress differ much from one potential to another; compare
-  the core with that of density functional theory first.
+- **The step.** The Peierls stress lies between the last stress at which the core stays
+  and the first at which it does not. Smaller steps bring the two closer together.
+- **The size.** The shell is held at the field of a dislocation in the center, and pulls a
+  core that has moved back. With a radius of 50 Å, the core left its place at the same
+  stress.
+- **The direction.** The motion of screw dislocations in bcc metals does not depend on the
+  resolved shear stress alone. Another plane of shear can change the Peierls stress, and
+  so can stresses that do no work on the dislocation.
+- **The potential.** The core and its Peierls stress differ greatly between potentials.
+  First compare the core with that from DFT.
 
 ## See also
 
 - [Dislocation cores](../analysis/dislocation-cores.md) and
   [Dislocations](../structures/build/dislocations.md).
-- [Peierls–Nabarro model](../properties/peierls-nabarro.md), for cores that spread in their
-  glide plane.
-- [Energy minimization](../simulation/minimize.md) and
-  [Elastic constants](../properties/elastic-constants.md).
+- [Peierls–Nabarro model](../properties/peierls-nabarro.md), for cores that spread in
+  their glide plane.
+- [Energy minimization](../simulation/minimize.md) and [Elastic
+  constants](../properties/elastic-constants.md).
 
 Next: [Elastic anisotropy of copper and titanium](elastic-anisotropy.md).

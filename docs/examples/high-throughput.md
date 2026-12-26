@@ -1,35 +1,33 @@
 # Screening alloys in many processes
 
-Some questions need no large system, but many small ones: hundreds of
-alloys, each relaxed by itself. Working this way is called high-throughput
-computing. A program makes the structures and computes them all, nobody looks
-at each one, every result goes into a table, and the costly calculations are
-spent only on the few candidates that pass a cheap test first.
+Some questions do not need one large system but many small ones, for example hundreds of
+alloys that are each relaxed separately. This way of working is called high-throughput
+computing. A program builds the structures, computes them all and writes every result into
+a table, so nobody has to look at each structure. A cheap test comes first, and only the
+few candidates that pass it get the expensive calculations.
 
-This page screens the binary alloys of seven fcc metals: it relaxes 189 random
-alloys, compares their energies with the pure metals, and computes elastic
-constants of the five with the lowest energy of mixing.
+This page screens the binary alloys of seven fcc metals. It relaxes 189 random alloys,
+compares their energies with those of the pure metals, and computes the elastic constants
+of the five alloys with the lowest energy of mixing.
 
 !!! note "Cite the model and the data"
 
     The MIRAP models for 16 metals and their alloys were trained with
-    [mirap](https://github.com/mushroomfire/mirap) on the data of
-    [Song et al. (2024)](../reference/references.md#song2024). Cite that paper and
-    MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks,
-    when you use them.
+    [mirap](https://github.com/mushroomfire/mirap) on the data of [Song et al.
+    (2024)](../reference/references.md#song2024). When you use them, cite that paper and
+    MIRAP, as [mirap's README](https://github.com/mushroomfire/mirap#citation) asks.
 
 <!-- files: high-throughput -->
 
-Download the model [`mirap-s-unep16.txt.xz`](high-throughput/mirap-s-unep16.txt.xz),
-the fastest of the MIRAP models of the 16 metals, from the releases of
-[MIRAP_models](https://github.com/mushroomfire/MIRAP_models), into the working
-directory.
+Download the model [`mirap-s-unep16.txt.xz`](high-throughput/mirap-s-unep16.txt.xz) into
+the working directory. It is the fastest of the MIRAP models for the 16 metals and comes
+from the releases of [MIRAP_models](https://github.com/mushroomfire/MIRAP_models).
 
 ## The script
 
-Save this as `screen.py` and run it with `python screen.py`. Each structure is
-one job, each process computes one job at a time on one core, and each result
-is one row of `results.csv`:
+Save this script as `screen.py` and run it with `python screen.py`. Each structure is one
+job, and each process computes one job at a time on one core. Each result becomes one row
+of `results.csv`:
 
 <!-- script: screen.py -->
 ```python
@@ -115,24 +113,25 @@ if __name__ == "__main__":
             file.flush()
 ```
 
-The 196 relaxations take about 20 s on the ten cores of an Apple M5. Three things
-in it matter more than they seem to:
+The 196 relaxations (189 alloys and 7 pure metals) take about 20 s on the ten cores of an
+Apple M5. Three details of the script matter more than they seem to:
 
-- **A failed job gives a row, not an end.** A structure that MDAPY refuses or
-  that does not converge writes its reason in `error`, and the others go on.
-- **Each row is written as soon as it is ready.** Run the script again after
-  it was stopped, by a time limit or by a crash, and it computes only what is
-  missing. A job that kills its process, which no error of MDAPY does, ends the
-  run with `BrokenProcessPool`, and would do so again until it is taken out.
-- **The jobs are small.** A job holds four numbers and strings, not a system,
-  so little has to travel between processes. Systems can be
-  [pickled](../structures/changing.md#other-processes) when a job has to carry one.
+- **A failed job writes a row and does not stop the run.** If MDAPY refuses a structure,
+  or if a relaxation does not converge, the reason goes into the column `error` and the
+  other jobs continue.
+- **Each row is written as soon as it is ready.** If a time limit or a crash stops the
+  script, run it again, and it computes only what is missing. One case needs your help: a
+  job that kills its process, which no error of MDAPY does, ends the run with
+  `BrokenProcessPool`. It would do so again each time until you take this job out.
+- **The jobs are small.** A job consists of four numbers and strings and contains no
+  system, so little data has to travel between processes. If a job has to carry a system,
+  the system can be [pickled](../structures/changing.md#other-processes).
 
 ## One thread in each process
 
-MDAPY uses all the CPUs by default, and every process would start as many
-threads: ten processes on ten cores make a hundred threads, which take the
-cores from each other. For 100 relaxations of 108 atoms with this model:
+By default, MDAPY uses all the CPUs, and every process would start that many threads. Ten
+processes on ten cores would then have a hundred threads, which compete for the cores. The
+table shows the times for 100 relaxations of 108 atoms with this model:
 
 | Processes | Threads of MDAPY | Threads of polars | Apple M5, 10 cores | Intel i5-12600K, 16 threads |
 |---|---|---|---|---|
@@ -142,56 +141,59 @@ cores from each other. For 100 relaxations of 108 atoms with this model:
 | 10 | 1 | all | 10.9 s | 9.8 s |
 | 10 | 1 | 1 | 10.9 s | 9.5 s |
 
-The energies are the same in every row and on both machines, down to the
-5 decimals compared. Without a limit the ten processes are no faster than a
-single thread, and four to six times slower than they could be. The
-threads of MDAPY do the harm: after each piece of work they keep checking for more for a moment,
-[as they should in one process](../structures/parallelism.md#working-with-pytorch-and-lammps),
-and in many processes they check while others wait for the core. Those of polars
-cost no time here, as they sleep in such small jobs, but they are still threads:
-limit them too, because a cluster may count them.
+The energies agree in every row and on both machines to the 5 decimals that were compared.
+Without a limit on the threads, ten processes take about as long as one process with a
+single thread, and 4.5 to 6 times as long as ten processes with one thread each.
 
-On the i5, one process with all 16 threads was hardly faster than one thread:
-another program kept one of its logical CPUs busy throughout. Measured again beside
-it, the same process took 17.3 s with 12 threads and 69.1 s with all 16. Threads that
-wait for each other lose most when one of them shares its core, so leave a CPU free, or
-set `MDAPY_NUM_THREADS`, where other programs run.
+The threads of MDAPY cause the delay. After each piece of work, they keep checking for
+more work for a moment. This is [the right behavior in one
+process](../structures/parallelism.md#working-with-pytorch-and-lammps), but with many
+processes they check while other threads wait for the core. The threads of polars cost no
+time here, because they sleep in such small jobs. They still count as threads, so limit
+them too, because a cluster may count them.
 
-Other libraries in a job have their own settings: `OPENBLAS_NUM_THREADS` and
-`OMP_NUM_THREADS` for NumPy's linear algebra and `torch.set_num_threads(1)` for a
-PyTorch model, called at the start of the job.
+On the i5, one process with all 16 threads was hardly faster than one thread, because
+another program kept one of the logical CPUs busy the whole time. In a second measurement
+next to that program, the same process took 17.3 s with 12 threads and 69.1 s with all 16.
+Threads that wait for each other lose the most when one of them has to share its core.
+When other programs are running, leave a CPU free or set `MDAPY_NUM_THREADS`.
 
-Set the environment at the very top of the script, as above: polars reads
-its variable only when it is first imported, and MDAPY reads its own at import.
+Other libraries in a job have their own settings. For the linear algebra of NumPy, these
+are `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS`. For a PyTorch model, call
+`torch.set_num_threads(1)` at the start of the job.
 
-Use one process for each logical CPU, as the script does, also where they share
-a core: on the i5, 200 relaxations ran 7.5 times faster in 10 processes than in
-one, and 8 times faster in 16. A process holds about 100 MB here.
+Set the environment variables at the very top of the script, as above, because polars
+reads its variable only when it is first imported, and MDAPY also reads its own at import.
+
+Use one process for each logical CPU, as the script does, even if two logical CPUs share a
+core. On the i5, 200 relaxations ran at 7.5 times the speed of one process in 10
+processes, and at 8 times in 16. Each process needs about 100 MB here.
 
 ## Start the processes with spawn
 
-On Linux before Python 3.14, a `ProcessPoolExecutor` starts its processes with
-fork unless told otherwise. This is a limit of polars: a forked process inherits
-the state of its threads, but not the threads, so once the parent has used them, as
-`build_crystal` does, a worker that needs them waits forever, without a message.
-MDAPY warns in every forked process. `spawn` starts
-each process afresh, on every system, and costs an import of a fraction of a
-second. Each process then imports the script itself, so everything that runs the
-jobs goes under `if __name__ == "__main__":`, and what every process needs, like
-the model, stays at the top. See [Parallelism](../structures/parallelism.md#many-processes).
+On Linux before Python 3.14, a `ProcessPoolExecutor` starts its processes with fork unless
+you choose another method. This does not work with polars. A forked process inherits the
+state of polars' threads but not the threads themselves. Once the parent has used them, as
+`build_crystal` does, a worker that needs them waits forever without a message. MDAPY
+warns in every forked process.
+
+`spawn` starts each process afresh on every system. This costs one import, a fraction of a
+second. Each new process imports the script itself, so put everything that starts the jobs
+under `if __name__ == "__main__":`, and leave what every process needs, such as the model,
+at the top. See [Parallelism](../structures/parallelism.md#many-processes).
 
 ## When many processes pay
 
-Processes pay for small systems, because each job is too short for threads to
-share it well. For larger ones the difference shrinks: 10 relaxations of 4000
-atoms took 37.3 s in ten processes and 40.7 s in one process with all its threads
-on the M5, and 42.1 s and 46.2 s on the i5. From some thousands of atoms on, one
-process using all its threads is nearly as fast and much simpler.
+Many processes pay off for small systems, because one such job is too short for threads to
+share it well. For larger systems, the difference shrinks. On the M5, 10 relaxations of
+4000 atoms took 37.3 s in ten processes and 40.7 s in one process with all its threads. On
+the i5, they took 42.1 s and 46.2 s. From some thousands of atoms on, one process with all
+its threads is nearly as fast and much simpler.
 
 ## Reading the results
 
-The table is an ordinary file. The energy of mixing compares an alloy with the
-pure metals, and the three seeds tell how much the random arrangement matters:
+The table is an ordinary CSV file. The energy of mixing compares an alloy with its pure
+metals, and the three seeds show how much the random arrangement matters:
 
 ```python
 import polars as pl
@@ -232,10 +234,11 @@ shape: (5, 6)
 └─────┴─────┴──────┴────────┴────────┴─────────┘
 ```
 
-The energies are in meV per atom, the lattice constants in Å. These are random
-alloys on fcc sites, not the ordered compounds such elements form: a large
-negative energy tells that they bind strongly, not which phase appears. The alloys
-of equal parts show the whole screen in one figure:
+The energies are in meV per atom, the lattice constants in Å. These are random alloys on
+fcc sites, not the ordered compounds that such elements form. A large negative energy
+shows that the elements bind strongly, but it does not say which phase appears.
+
+This figure compares all 21 alloys with equal parts of both elements:
 
 ```python
 from mdapy.visualization import plot
@@ -255,14 +258,14 @@ with plot.style():
 
 ![The energy of mixing of 21 alloys](images/high_throughput.png)
 
-*The energy of mixing of the fcc alloys of equal parts, each the mean of three
-random arrangements of 108 atoms.*
+*The energy of mixing of the fcc alloys with equal parts. Each value is the mean over
+three random arrangements of 108 atoms.*
 
 ## The costly step for the few
 
-The first step cost a fraction of a second for each alloy, so it could look at
-all of them. Elastic constants cost more and answer a narrower question, so
-only the five best get them. These are few enough to run one after another in
+The first step took a fraction of a second for each alloy, so it could cover all of them.
+Elastic constants cost more, and they matter only for the promising alloys, so the script
+computes them for the five best. Five alloys are few enough to run one after another in
 this process, on all its threads:
 
 ```python
@@ -305,7 +308,7 @@ shape: (5, 5)
 └─────┴─────┴──────┴───────┴───────┘
 ```
 
-The moduli are in GPa, and side by side they separate the candidates:
+The moduli are in GPa. Drawn side by side, they show how the candidates differ:
 
 ```python
 moduli = pl.DataFrame(rows)
@@ -331,15 +334,15 @@ with plot.style():
 
 ![The moduli of the five candidates](images/high_throughput_elastic.png)
 
-*The bulk and shear moduli of the five alloys with the lowest energy of mixing, in the order
-of the table: each a random arrangement of 108 atoms, relaxed.*
+*The bulk and shear moduli of the five alloys with the lowest energy of mixing, in the
+order of the table. Each alloy is one relaxed random arrangement of 108 atoms.*
 
-A real screen goes on like this, step by step: each one costs more than the last and looks
-at fewer candidates, and the last of them may be a first-principles calculation.
+A real screening goes on in this way. Each step costs more than the one before and covers
+fewer candidates, and the last step may be a first-principles calculation.
 
 ## On a cluster
 
-A job asks for the cores, and the script reads their number:
+The job script asks for the cores, and `screen.py` reads their number:
 
 ```bash
 #!/bin/bash
@@ -348,17 +351,17 @@ A job asks for the cores, and the script reads their number:
 python screen.py
 ```
 
-A job that hits its time limit loses nothing but the structures in progress:
-submit it again and it goes on from `results.csv`. For work beyond one node, or
-for a record of how each number was made, workflow managers such as
-[AiiDA](https://www.aiida.net) and [jobflow](https://github.com/materialsproject/jobflow)
-run functions like `relax` as their jobs.
+A job that reaches its time limit loses only the structures that were in progress. Submit
+it again, and it continues from `results.csv`. If you need more than one node, or a record
+of how each number was computed, use a workflow manager such as
+[AiiDA](https://www.aiida.net) or [jobflow](https://github.com/materialsproject/jobflow),
+which can run functions like `relax` as jobs.
 
 ## See also
 
 - [Parallelism](../structures/parallelism.md).
-- [Random alloys](../structures/build/alloys.md) and
-  [Energy minimization](../simulation/minimize.md).
+- [Random alloys](../structures/build/alloys.md) and [Energy
+  minimization](../simulation/minimize.md).
 - [Elastic constants](../properties/elastic-constants.md) and
   [MIRAP](../simulation/potentials/mirap.md).
 

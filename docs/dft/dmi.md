@@ -1,14 +1,16 @@
 # Dzyaloshinskii–Moriya interaction
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#dzyaloshinskiimoriya-interaction)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#dzyaloshinskiimoriya-interaction)</p>
 
-In a ferromagnet without inversion symmetry, spin-orbit coupling favours one sense of
-rotation of the moments over the other: the Dzyaloshinskii–Moriya interaction
+In a ferromagnet without inversion symmetry, spin-orbit coupling makes the moments prefer to
+rotate in one sense rather than the other. This is the Dzyaloshinskii–Moriya interaction
 ([Dzyaloshinsky 1958](../reference/references.md#dzyaloshinsky1958),
-[Moriya 1960](../reference/references.md#moriya1960)). It makes the long helices and the
-skyrmions of the B20 crystals and of thin films. `spiralization` gives it for slowly
-varying moments, from flat [spin spirals](spin-spirals.md) of small wave vector and the
-first order of the spin-orbit coupling on them
+[Moriya 1960](../reference/references.md#moriya1960)). It creates the long helices and the
+skyrmions in crystals of the B20 structure and in thin films.
+
+`spiralization` computes the strength of this interaction for moments that vary slowly in
+space. It runs flat [spin spirals](spin-spirals.md) with small wave vectors and adds the
+spin-orbit coupling to them in first order
 ([Heide et al. 2009](../reference/references.md#heide2009)):
 
 <!-- skip-test -->
@@ -39,38 +41,49 @@ print(result.error)  # of the fit, meV Å per cell
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `system` | System | | the cell, with any number of magnetic atoms |
-| `calculator` | DFT | | the calculator of the ferromagnet, with `magmoms`, without `spin_spiral` and `spin_orbit`; fully relativistic norm-conserving pseudopotentials |
-| `mesh` | int32 or (3,) int32 | the k-points of the calculator | the k-points of the spin-orbit coupling along each reciprocal lattice vector, in one pass at the density of each spiral |
-| `log` | str, path or stream | None | one flushed line per spiral, the ferromagnet first: its wave vector, energy, moment, steps and first order |
+| `system` | System | | the cell. It may contain any number of magnetic atoms |
+| `calculator` | DFT | | the calculator of the ferromagnet. It needs `magmoms` and fully relativistic norm-conserving pseudopotentials, but no `spin_spiral` or `spin_orbit` |
+| `mesh` | int32 or (3,) int32 | the k-points of the calculator | the k-points for the spin-orbit coupling along each reciprocal lattice vector. MDAPY solves the bands on them once, at the density of each spiral |
+| `log` | str, path or stream | None | a file or stream that gets a line as soon as each spiral is finished, the ferromagnet first, with the wave vector, the energy, the moment, the number of steps and the first-order energy |
 
-The function chooses the spirals. They run along as few reciprocal lattice vectors as the
-symmetry of the crystal needs for the whole tensor: one in a cubic crystal or in a film of
-threefold or fourfold symmetry. Of equal ones it takes the vector with the most
-k-points. Along a vector with N k-points the wave vectors are 2/N, 4/N and 6/N of it, so N sets how
-small q is; it is at least 12. An elongated mesh, as in the example, gives a small q
-with few k-points.
+## The spirals
 
-**q**/2 is then a k-point. The two spins of a spiral lie at **k** − **q**/2 and
-**k** + **q**/2. Unless those are one set of points, their sums differ even in a crystal
-without moments, by an amount linear in q that looks like the interaction. For that it is enough
-that **q** is a k-point; with **q**/2 one, the set is also the mesh of the ferromagnet, so
-that the energies of the spirals compare with its energy.
+`spiralization` chooses the spirals itself. They run along as few reciprocal lattice vectors
+as the symmetry of the crystal allows for the whole tensor. In a cubic crystal, or in a film
+with threefold or fourfold symmetry, one vector is enough. If several vectors are equally
+suitable, it takes the one with the most k-points.
 
-Three numbers need convergence, and `error` holds none of them:
+Along a vector with N k-points, the three wave vectors **q** are 2/N, 4/N and 6/N of the
+reciprocal lattice vector. N therefore decides how small **q** is, and it must be at least
+12. An elongated mesh, as in the example, reaches a small **q** with few k-points.
 
-- **The k-points of the spin-orbit coupling**, `mesh`. This is the slowest one in a metal.
-  `mesh` is a multiple of the k-points of the calculator along the spirals and free along the
-  other vectors. A pass costs a few steps of a field, so that a dense mesh costs little.
-- **The k-points of the field**, `kpoints` of the calculator. The interaction is of first
-  order in what the field lacks, unlike the energy, so its error stays however dense
-  `mesh` is. Compare two field meshes at one `mesh`.
-- **The smearing and the tolerance.** Take 1e-8 eV for the tolerance. With a wide smearing
-  give more `bands`: a highest band that still holds electrons may be one of a pair of spins,
-  whose other half is left out. A warning comes above 1e-4 of a full band.
+With these wave vectors, **q**/2 is always a k-point. This matters because the two spins
+of a spiral lie at **k** − **q**/2 and **k** + **q**/2. If the two sets of points were
+different, their sums would differ even in a crystal without moments, by an amount linear
+in **q** that looks like the interaction. For the sets to agree, it would be enough that
+**q** is a k-point. With **q**/2 as a k-point, they are also the mesh of the ferromagnet,
+so the energies of the spirals can be compared with its energy.
 
-`spirals` gives the first order on both meshes, `dmi_x` and `field_x`, which shows at once
-how far the k-points are from converged.
+## Convergence
+
+Converge three things. `error` in the result contains none of them.
+
+- **The k-points of the spin-orbit coupling,** `mesh`. In a metal, this converges most
+  slowly. Along the spirals, `mesh` must be a multiple of the k-points of the calculator;
+  along the other vectors you can choose it freely. This step costs only as much as a few
+  steps of a self-consistent calculation, so a dense mesh is cheap.
+- **The k-points of the self-consistent calculation,** `kpoints` of the calculator. An
+  error of the density changes the interaction in first order, unlike the energy. The
+  error therefore remains, however dense `mesh` is. Compare two values of `kpoints` at the
+  same `mesh`.
+- **The smearing and the tolerance.** Use a tolerance of 1e-8 eV. With a wide smearing,
+  raise `bands`: if the highest band still contains electrons, it may be one of a pair of
+  bands of opposite spin whose other half is missing. MDAPY warns when this band has more
+  than 1e-4 of the electrons of a full band.
+
+The table `spirals` shows at once how far the k-points are from convergence, because it
+lists the first-order energy on both meshes: `dmi_x` on `mesh` and `field_x` on the
+k-points of the calculator.
 
 ## Results
 
@@ -78,63 +91,81 @@ how far the k-points are from converged.
 
 | Name | Type | Unit | Meaning |
 |---|---|---|---|
-| `tensor` | (3, 3) float64 | meV Å per cell | D: a spiral of small **q** whose moments turn about the unit vector **n** has the energy **n** · D **q** per cell |
-| `density` | (3, 3) float64 | mJ/m² | D over the volume of the cell |
-| `error` | float64 | meV Å per cell | the error of the fit in q |
-| `stiffness` | (3, 3) float64 or None | meV Å² per cell | S of the energy **q** · S **q** of flat spirals without spin-orbit coupling; None where the directions of the spirals do not determine it |
-| `spirals` | polars.DataFrame | | one row per spiral: `q1`, `q2`, `q3` (fractions), `qx`, `qy`, `qz` (1/Å), `energy` (meV per cell, without spin-orbit coupling, against the ferromagnet), `dmi_x`, `dmi_y`, `dmi_z` (meV per cell, the first order for moments that turn about x, y, z), `field_x`, `field_y`, `field_z` (the same on the k-points of the field), `moment` (Bohr magneton, the largest of the spheres) and `iterations` |
-| `mesh` | (3,) int32 | | the k-points of the spin-orbit coupling |
-| `field_mesh` | (3,) int32 | | those of the fields |
+| `tensor` | (3, 3) float64 | meV Å per cell | D. A spiral of small **q** whose moments turn about the unit vector **n** has the energy **n** · D **q** per cell |
+| `density` | (3, 3) float64 | mJ/m² | D divided by the volume of the cell |
+| `error` | float64 | meV Å per cell | the error of the fit in q (see below) |
+| `stiffness` | (3, 3) float64 or None | meV Å² per cell | S, the exchange stiffness. A flat spiral without spin-orbit coupling has the energy **q** · S **q**. None if the directions of the spirals do not determine it |
+| `spirals` | polars.DataFrame | | one row per spiral: `q1`, `q2`, `q3` (fractions), `qx`, `qy`, `qz` (1/Å), `energy` (meV per cell, relative to the ferromagnet, without spin-orbit coupling), `dmi_x`, `dmi_y`, `dmi_z` (meV per cell, the first-order energy of the spin-orbit coupling for moments that turn about x, y, z), `field_x`, `field_y`, `field_z` (the same on the k-points of the self-consistent calculation), `moment` (Bohr magneton, the largest moment in the sphere of an atom) and `iterations` |
+| `mesh` | (3,) int32 | | the k-points for the spin-orbit coupling |
+| `field_mesh` | (3,) int32 | | the k-points of the self-consistent calculations |
 
-The rows of the tensors are the axis **n**, the columns the direction of **q**. The
-moments turn counterclockwise about **n** as **r** advances along **q**. The tensor has the
-symmetry of the crystal: D times the unit matrix in a B20 crystal, D<sub>xy</sub> =
-−D<sub>yx</sub> alone in a film of symmetry 3m or 4mm with its normal along z. The mirror image of
-a crystal has the opposite sign.
+**The tensor.** The rows of `tensor` and `density` are the directions of the axis **n**, the
+columns the directions of **q**. The moments turn counterclockwise about **n** as **r**
+advances along **q**. The tensor has the symmetry of the crystal. In a B20 crystal it is D
+times the unit matrix. In a film of symmetry 3m or 4mm with its normal along z, only
+D<sub>xy</sub> = −D<sub>yx</sub> is not zero. The mirror image of a crystal has the opposite
+sign.
 
-**The fit.** The first order A(q) of the three spirals is fitted by D q + c q³ + e q⁵, which goes
-through all three. `error` is the largest change of D to the fits of D q + c q³ to the
-first two spirals and to all three, or what the symmetric tensor misses of the energies if
-that is more. How large the cubic term is depends on the material and on the range of q: in
-[FeGe](verification.md#fege) it is 2 % of D q at the first spiral, 0.11 1/Å, and about 15 % at the third, 0.34 1/Å.
-Only several q show it, which is why there are three spirals. When `error` is not small
-against D, take more k-points along the spirals.
+**The fit.** MDAPY fits D q + c q³ + e q⁵ to the first-order energies A(q) of the three
+spirals, and the fit passes through all three points. To estimate its error, MDAPY also
+fits D q + c q³, once to the first two spirals and once to all three. `error` is the
+largest change of D between the fits. If the tensor with the symmetry of the crystal
+deviates more than this from the slopes of the spirals, `error` is this deviation.
 
-The wave vector of least energy is −D/2S in a B20 crystal, and the pitch of its helix
-4πS/|D|. Do not take it for a prediction: for FeGe, calculations of this kind give
-[1000 to 1560 Å](verification.md#fege), and 700 Å is measured.
+How large the cubic term is depends on the material and on the range of q, and only
+several q can show it. This is why there are three spirals. In
+[FeGe](verification.md#fege), the cubic term is 2 % of D q at the first spiral (0.11 1/Å)
+and about 15 % at the third (0.34 1/Å). If `error` is not small compared with D, use more
+k-points along the spirals.
 
-`spiral_energies(system, calculator, q, spin_orbit=True)` is the step below: beside the
-energies its `SpiralEnergies` holds `dmi`, (Q, 3) float64, the first order for moments
-that turn about x, y and z in meV per magnetic atom, and `dmi_atoms`, (Q, N, 3) float64, the part
-of the spin-orbit coupling of each atom. **q**/2 of every spiral must be a k-point.
+**The helix.** In a B20 crystal, the energy is lowest at the wave vector −D/2S, and the
+helix has the pitch 4πS/|D|. Do not take this as a prediction. For FeGe, calculations of
+this kind result in [1000 to 1560 Å](verification.md#fege), while the measured pitch is
+700 Å.
+
+**Energies of single spirals.** `spiral_energies(system, calculator, q, spin_orbit=True)`
+computes spirals that you choose; **q**/2 of each must be a k-point. Besides the energies,
+the `SpiralEnergies` that it returns contains two arrays in meV per magnetic atom: `dmi`,
+(Q, 3) float64, the first-order energy for moments that turn about x, y and z, and
+`dmi_atoms`, (Q, N, 3) float64, the contribution from the spin-orbit coupling of each
+atom.
 
 ## Errors
 
-`spiralization` raises `InvalidParameter` when the symmetry of the crystal leaves no such
-interaction, as with inversion, when the k-points along the spirals are fewer than 12, and when
-`mesh` is not a multiple of them there. `spiral_energies` with `spin_orbit` raises it for a **q**
-whose half is not a k-point. Both raise it without a fully relativistic pseudopotential,
-and for what [spirals](exchange.md#errors) do not take: ultrasoft and PAW pseudopotentials,
-DFT+U, `"r2scan"`, `"hse"`, mixed precision and constrained moments. A band of the pass that does
-not converge raises `CalculationFailed`.
+`spiralization` raises `InvalidParameter` when:
+
+- the symmetry of the crystal forbids the interaction, for example inversion symmetry;
+- there are fewer than 12 k-points along the spirals;
+- `mesh` is not a multiple of the k-points along the spirals.
+
+`spiral_energies` with `spin_orbit=True` raises it when **q**/2 is not a k-point.
+
+`spiralization`, and `spiral_energies` with `spin_orbit=True`, also raise it when no
+pseudopotential is fully relativistic. Both functions raise it for everything that [spin
+spirals](exchange.md#errors) do not support: ultrasoft and PAW pseudopotentials, a
+calculator with `spin_orbit`, DFT+U, `"r2scan"`, `"hse"`, mixed precision, constrained
+moments, `total_magnetization` and `relax_moments`.
+
+They raise `CalculationFailed` when a spiral does not converge, or when a band does not
+converge on the k-points for the spin-orbit coupling.
 
 ## Definition
 
-A fully relativistic norm-conserving pseudopotential is, exactly, a part alike on both
-spins and the spin-orbit coupling. For each l, with the projectors of j = l ± 1/2,
+A fully relativistic norm-conserving pseudopotential can be split exactly into a part that
+is the same for both spins and the spin-orbit coupling. In terms of the parts $V_{l\pm}$
+with j = l ± 1/2,
 
 $$
 V = \sum_l \frac{(l+1) V_{l+} + l V_{l-}}{2l+1}
   + \sum_l \frac{2}{2l+1} \left( V_{l+} - V_{l-} \right) \mathbf L \cdot \mathbf S .
 $$
 
-The self-consistent field of the spiral takes the first part. (The calculator without
-`spin_orbit` takes one averaged projector for each pair instead, close to it but not equal.)
-Of the second part only L<sub>n</sub>S<sub>n</sub>, along the axis of the moments, has a
-first order: the others turn with the spiral and cancel over the crystal. By the theorem
-of Hellmann and Feynman the free energy changes by its expectation value in the bands
-without it,
+The self-consistent calculation of the spiral uses the first sum. (Without `spin_orbit`,
+the calculator otherwise averages each pair of projectors into one, which is close to this
+sum but not equal to it.) Of the second sum, only L<sub>n</sub>S<sub>n</sub>, along the
+axis of the moments, contributes in first order. The other components turn with the spiral
+and cancel over the crystal. By the Hellmann–Feynman theorem, the free energy changes by
+the expectation value of this term in the bands without it:
 
 $$
 E(\mathbf n, \mathbf q) = \mathbf n \cdot \mathbf A(\mathbf q), \qquad
@@ -142,21 +173,25 @@ A_a(\mathbf q) = \sum_{\mathbf k b} f_{\mathbf k b}
 \langle \psi_{\mathbf k b} | \textstyle\sum_l \frac{2}{2l+1} (V_{l+} - V_{l-}) L_a S_z | \psi_{\mathbf k b} \rangle ,
 $$
 
-with S<sub>z</sub> along the axis in the frame of the spins. One field thus gives the energy for every axis **n**.
-The phases between the magnetic atoms of a cell are those that the field of the spiral
-finds, not held at **q** · **x**. **A** is odd in **q**, and D is its slope at zero. For a slowly
-varying unit magnetization **e**(**r**) the energy density is
+where S<sub>z</sub> is along the axis in the frame of the spins. One self-consistent
+calculation is therefore enough for every axis **n**. The phases between the magnetic
+atoms of a cell come from the self-consistent calculation of the spiral; they are not
+fixed at **q** · **x**.
+
+**A** is odd in **q**, and D is its slope at zero. For a unit magnetization **e**(**r**)
+that varies slowly, the energy density is
 
 $$
 w = \sum_{aj} \frac{D_{aj}}{V} \left( \mathbf e \times \partial_j \mathbf e \right)_a ,
 $$
 
-in a B20 crystal −(D/V) **e** · (∇ × **e**): the D of the usual w = D **e** · (∇ × **e**) has the
-opposite sign. A negative D favours the right-handed helix.
+which in a B20 crystal is −(D/V) **e** · (∇ × **e**). D here thus has the opposite sign of
+the D in the common form w = D **e** · (∇ × **e**). A negative D favors the right-handed
+helix.
 
-**This is a first-order method.** It holds where the spin-orbit coupling is weak against
-the exchange splitting. In a test crystal of iron and platinum it is
-[7 to 18 % larger](verification.md#the-supercell-with-the-whole-coupling) than a supercell
-with the whole coupling; for FeGe the difference is not measured. Not computed are the
-second order, the interactions D<sub>ij</sub> between pairs of atoms, and the tilt of the
-moments of the sublattices out of the plane of the spiral.
+**This is a first-order method.** It is valid when the spin-orbit coupling is weak
+compared with the exchange splitting. In a test crystal of iron and platinum, the result
+is [7 to 18 % larger](verification.md#the-supercell-with-the-whole-coupling) than in a
+supercell with the full coupling. For FeGe, this difference is not known. MDAPY does not
+compute the second order, the interactions D<sub>ij</sub> between pairs of atoms, or the
+tilt of the moments of the sublattices out of the plane of the spiral.

@@ -1,27 +1,33 @@
 # Radiation damage in tungsten and MoNbTaVW
 
-A neutron that hits a crystal knocks an atom out of its place, the primary knock-on
-atom (PKA). Below some tens of eV the atom falls back; above the threshold displacement
-energy it leaves a vacancy and an interstitial behind, a Frenkel pair. At kiloelectronvolts
-it knocks others out in turn, a cascade that melts a small region for a few picoseconds
-and leaves a few of its defects as it cools. Tungsten is the armour of fusion reactors;
-the equiatomic MoNbTaVW alloy, a high-entropy alloy of the same bcc lattice, is a
-candidate that may stand radiation better.
+When a neutron hits a crystal, it knocks an atom out of its place. This atom is called the
+primary knock-on atom (PKA). If its energy is below some tens of eV, it falls back. If the
+energy is above the threshold displacement energy, the atom leaves a vacancy and an
+interstitial behind, which together are a Frenkel pair. At kiloelectronvolts, the PKA
+knocks out other atoms in turn. This cascade melts a small region for a few picoseconds,
+and a few of its defects remain when the region cools.
 
-This page follows [Liu et al. (2025)](../reference/references.md#liu2025) with their
-machine-learned potential: the threshold displacement energies of the five pure metals
-and of each element in the alloy over all directions, their Figures 3 and 4, and the
-Frenkel pairs that cascades of 1 to 50 keV leave in tungsten and of 1 to 30 keV in the
-alloy, against the NRT and arc-dpa models.
+Tungsten is the armor of fusion reactors. The equiatomic MoNbTaVW alloy, a high-entropy
+alloy with the same bcc lattice, is a candidate that may withstand radiation better.
+
+This page follows [Liu et al. (2025)](../reference/references.md#liu2025) and uses their
+machine-learned potential. It computes two things:
+
+- the threshold displacement energies over all directions, for the five pure metals and
+  for each element in the alloy, as in their Figures 3 and 4;
+- the Frenkel pairs that remain after cascades of 1 to 50 keV in tungsten and of 1 to 30
+  keV in the alloy, compared with the NRT and arc-dpa models.
 
 !!! note "The model"
-    Liu et al. trained a NEP model of Mo, Nb, Ta, V and W on DFT, with a ZBL repulsion at
-    short range for the close collisions of cascades. It is published under the AGPL-3.0 in
-    [GPUMD-Wizard](https://github.com/Jonsnow-willow/GPUMD-Wizard), from where the
-    scripts here download it; MDAPY does not ship it. The molecular dynamics run in
-    MDAPY with the NEP on a [GPU](../simulation/gpu.md), `device="cuda"`.
+    Liu et al. trained a NEP model of Mo, Nb, Ta, V and W on DFT data. It includes a ZBL
+    repulsion at short range for the close collisions of cascades. The model is published
+    under the AGPL-3.0 in [GPUMD-Wizard](https://github.com/Jonsnow-willow/GPUMD-Wizard).
+    MDAPY does not ship it, so the scripts on this page download it from there. MDAPY runs
+    the MD with this model on a [GPU](../simulation/gpu.md), with `device="cuda"`.
 
 ## The crystal at 300 K
+
+Every run starts from a crystal that has been relaxed at 300 K and zero pressure:
 
 <!-- skip-test -->
 ```python
@@ -59,9 +65,10 @@ warm, a = relaxed((12, 13, 14))  # 4368 atoms
 ## The knock-on atom
 
 [`set_pka`](../simulation/running.md#a-knock-on-atom) gives one atom a kinetic energy
-along a direction: the atom of an `index`, or else the atom nearest the center of the
-box, of an `element` if one is given. The thresholds below take their PKA at random among
-the atoms of an element near the center, which a few lines pick:
+along a direction. You can choose the atom by its `index`. Otherwise, `set_pka` takes the
+atom nearest to the center of the box, or the nearest one of an `element` if you name one.
+The calculation of the thresholds needs a random PKA among the atoms of one element near
+the center, and this function lists them:
 
 <!-- skip-test -->
 ```python
@@ -77,25 +84,26 @@ def central(system, element, count=400):
 
 ## Threshold displacement energies
 
-The threshold displacement energy E_d of a direction is the least energy of a PKA along
-it that leaves a stable Frenkel pair. It changes much with the direction: along the
-close-packed rows a PKA pushes its neighbor on and a chain of replacements carries the
-interstitial away from the vacancy, while other directions have to break through a wall
-of atoms. The protocol of Liu et al.:
+The threshold displacement energy E_d of a direction is the lowest energy at which a PKA
+moving in this direction leaves a stable Frenkel pair. It depends strongly on the
+direction. Along the close-packed rows, the PKA pushes its neighbor on, and a chain of
+replacements carries the interstitial away from the vacancy. In other directions, the PKA
+has to break through a wall of atoms. The protocol of Liu et al. is as follows:
 
-- the crystal above, 12 × 13 × 14 bcc cells, at 300 K;
-- a PKA among the atoms nearest the center, in the alloy of the element studied, along a
-  random direction;
-- 6 ps at constant energy, the atoms within a lattice constant of the faces of the box
-  kept at 300 K by a [`Langevin`](../simulation/controls.md) bath, the time
-  step [adapting](../simulation/adaptive-timestep.md) to the fastest atom, no
-  electronic stopping;
-- a pair is stable when the [Wigner–Seitz analysis](../analysis/wigner-seitz.md)
-  against the perfect crystal still finds a vacancy at the end; E_d is 1 eV below the
-  least energy that leaves one.
+- The crystal is the one above, with 12 × 13 × 14 bcc cells at 300 K.
+- The PKA is one of the atoms nearest to the center and moves in a random direction. In
+  the alloy, it is an atom of the element studied.
+- Each run lasts 6 ps. The only thermostat is a [`Langevin`](../simulation/controls.md)
+  bath, which keeps the atoms within one lattice constant of the faces of the box at 300 K.
+  The time step [adapts](../simulation/adaptive-timestep.md) to the fastest atom, and there
+  is no electronic stopping.
+- A pair is stable when the [Wigner–Seitz analysis](../analysis/wigner-seitz.md) against
+  the perfect crystal still finds a vacancy at the end. E_d is 1 eV below the lowest
+  energy that leaves one.
 
-Liu et al. raise the energy in steps of 2 eV. To save runs, the energy here climbs from
-20 eV in steps of 10 eV, and the last step is searched again in steps of 2 eV:
+Liu et al. raise the energy in steps of 2 eV. To save runs, the search on this page starts
+at 20 eV and climbs in steps of 10 eV. It then searches the last step again in steps of 2
+eV:
 
 <!-- skip-test -->
 ```python
@@ -138,15 +146,16 @@ def threshold(atom, direction, seed):
     return energy - 1.0
 ```
 
-A run of 6 ps of 4368 atoms takes about 20 s on a V100; a direction takes 10 to 40 runs.
-The 2000 directions of this page took 18098 runs, 47 GPU-hours with eight runs sharing
-each GPU.
+A run of 6 ps with 4368 atoms takes about 20 s on a V100, and one direction needs 1 to
+about 35 runs, 9 on average. The 2000 directions on this page needed 18098 runs, which
+took 47 GPU-hours with eight runs sharing each GPU.
 
 ### The pure metals
 
-The maps, from the directions and thresholds that `tde.py` keeps: each direction and its
-47 images under the cubic point group, projected stereographically, interpolated
-linearly between them and cut to the standard triangle:
+The script `tde.py` stores the directions and their thresholds, and the following code
+draws maps of them. It takes each direction with its 47 images under the cubic point
+group, projects them stereographically, interpolates linearly between them, and cuts the
+map to the standard triangle:
 
 <!-- skip-test -->
 ```python
@@ -225,13 +234,14 @@ with plot.style():
 
 ![The threshold displacement energies of Mo, Nb, Ta, V and W over the standard triangle of directions, and their distributions](images/radiation-tde-metals.png)
 
-*Figure 3 of Liu et al.: E_d of each direction computed, reduced to the standard
-triangle [001]–[101]–[111] by the symmetry of the cubic crystal and drawn in
-stereographic projection, interpolated linearly between the directions (white dots); f,
-the distributions.*
+*The threshold displacement energies of the pure metals, as in Figure 3 of Liu et al. a–e:
+E_d over the standard triangle [001]–[101]–[111], in stereographic projection. The
+symmetry of the cubic crystal brings each computed direction (white dots) into this
+triangle, and the colors are interpolated linearly between them. f: the distributions of
+E_d.*
 
-The thresholds of each metal, the mean with its standard error, against the means of
-Table 2 of Liu et al.:
+The table lists the thresholds of each metal. The mean is given with its standard error,
+and the last column is the mean in Table 2 of Liu et al.:
 
 | PKA | Directions | Mean E_d (eV) | Median | Least | Most | Liu et al. |
 |---|---:|---:|---:|---:|---:|---:|
@@ -241,30 +251,31 @@ Table 2 of Liu et al.:
 | V | 200 | 52 ± 2 | 51 | 19 | 141 | 54 |
 | W | 200 | 119 ± 4 | 110 | 39 | 251 | 109 |
 
-- **The order** is that of Liu et al.: tungsten and molybdenum hold their atoms the
-  hardest, vanadium the least. The means of niobium, tantalum and vanadium are theirs
-  within the error; those of tungsten and molybdenum lie 10 and 7 eV above, about two
-  standard errors.
-- **The maps** have the pattern of the bcc metals: the lowest thresholds near ⟨100⟩ and
-  ⟨111⟩, the rows of atoms along which a chain of replacements carries the interstitial
-  away from its vacancy, the highest inside the triangle towards ⟨110⟩, where the PKA
-  meets a wall of neighbors. Tungsten and molybdenum have the widest such region,
-  vanadium hardly any.
-- **The search** is the reason for the higher means of tungsten and molybdenum: at 300 K
-  each run is a draw, and near the threshold a pair stays in some runs and not in
-  others. Climbing by 2 eV from the start tries every energy below the threshold; the
-  steps of 10 eV here skip most of them, and the chance to catch a pair below it. The
-  metals whose thresholds are the highest and the most spread lose the most.
+- **The order** of the metals is that of Liu et al.: the thresholds are highest in
+  tungsten and molybdenum and lowest in vanadium. The means of niobium, tantalum and
+  vanadium agree with theirs within the error. Those of tungsten and molybdenum are 10 and
+  7 eV higher, about two standard errors.
+- **The maps** show the pattern of the bcc metals. The thresholds are lowest near ⟨100⟩
+  and ⟨111⟩, the rows of atoms along which a chain of replacements carries the
+  interstitial away from its vacancy. They are highest in the middle of the triangle,
+  between these directions and ⟨110⟩, where the PKA meets a wall of neighbors. This region
+  is widest in tungsten and molybdenum and hardly present in vanadium.
+- **The search** explains why the means of tungsten and molybdenum are higher. At 300 K
+  each run is a matter of chance, and near the threshold a pair remains in some runs and
+  not in others. If the energy climbs by 2 eV from the start, every energy below the
+  threshold is tried. The steps of 10 eV skip most of these energies, and with them the
+  chance that a pair remains at one of them. This raises the result most for the metals
+  whose thresholds are highest and most spread out.
 
 ### The alloy
 
 ![The threshold displacement energies of each element as the PKA in MoNbTaVW, and their distributions](images/radiation-tde-hea.png)
 
-*Figure 4 of Liu et al.: E_d of the PKAs of each element in the random equiatomic
-alloy.*
+*The threshold displacement energies of PKAs of each element in the random equiatomic
+alloy, as in Figure 4 of Liu et al.*
 
-The thresholds of the PKAs of each element in the alloy, against the values Liu et al.
-give in their text:
+The table lists the thresholds of the PKAs of each element in the alloy, with the values
+that Liu et al. give in their text:
 
 | PKA | Directions | Mean E_d (eV) | Median | Least | Most | Liu et al. |
 |---|---:|---:|---:|---:|---:|---:|
@@ -274,34 +285,43 @@ give in their text:
 | V | 200 | 65 ± 2 | 59 | 19 | 161 | 58 |
 | W | 200 | 44 ± 2 | 39 | 19 | 183 | 45 |
 
-- **Every element but vanadium** is displaced more easily in the alloy than in its own
-  metal: tungsten at 44 eV against 119, tantalum at 43 against 77. Over the five, 52 eV,
-  against 51 eV in Table 2 of Liu et al.
-- **The maps lose the pattern** of the pure metals: the random neighbors break the rows
-  that carry replacements in a crystal of one element, and the walls with them, so that
-  the thresholds are low and alike in every direction.
-- **Vanadium**, the lightest of the five, is the exception, 65 eV against 52 in vanadium
-  and 58 in Liu et al.: it passes less of its energy to heavier neighbors.
-- 7 % of the directions of the alloy show 19 eV: the search starts at 20 eV, so 19
-  stands for a threshold of 20 eV or less, and the means are a little high for it.
+- **Every element except vanadium** is displaced more easily in the alloy than in its own
+  metal: the threshold is 44 eV instead of 119 eV for tungsten, and 43 eV instead of 77 eV
+  for tantalum. The mean over the five elements is 52 eV, and Table 2 of Liu et al. gives
+  51 eV.
+- **The maps lose the pattern** of the pure metals. The random neighbors break the rows
+  that carry the replacements in a crystal of one element, and also the walls. The
+  thresholds are therefore low and similar in every direction.
+- **Vanadium**, the lightest of the five, is the exception. Its threshold is 65 eV in the
+  alloy and 52 eV in pure vanadium, and Liu et al. find 58 eV in the alloy. A vanadium
+  atom passes less of its energy on to heavier neighbors.
+- **The lowest value**, 19 eV, occurs for 7 % of the directions of the alloy. Because the
+  search starts at 20 eV, 19 stands for any threshold of 20 eV or less, so the means are
+  slightly too high.
 
 ## Cascades
 
-The protocol of Liu et al., for 1, 2, 5, 10, 20 and 30 keV, and 50 keV in tungsten:
+The cascades follow the protocol of Liu et al., with energies of 1, 2, 5, 10, 20 and 30
+keV, and also 50 keV in tungsten:
 
-- 50 × 50 × 50 bcc cells, 250 000 atoms, 16 nm wide, up to 10 keV, and 100 × 100 × 100,
-  2 000 000 atoms, 32 nm wide, from 20 keV on, relaxed for 10 ps at 300 K and zero
-  pressure; the alloy relaxed once for each size, its runs differing by their PKA;
-- a PKA near the center along a ⟨135⟩ direction, its order and signs varied from run to
-  run, away from the open channels of the lattice; in the alloy each element in turn;
-- 50 ps at constant energy, the atoms within 3 lattice constants of the faces at 300 K;
-- electronic stopping as a friction on the atoms above 10 eV, of Lindhard and Scharff
-  ([1961](../reference/references.md#lindhard1961)) for each element in the alloy by
-  Bragg's rule ([electronic stopping](../simulation/electronic-stopping.md));
-- an adaptive time step of at most 0.015 Å and 1 fs;
-- the Frenkel pairs by Wigner–Seitz every picosecond, and at the end the clusters of
-  defects: vacancies within 1.2 a of each other (between the second and third
-  neighbors), interstitials within 1.55 a (between the third and fourth).
+- Up to 10 keV, the crystal has 50 × 50 × 50 bcc cells, which are 250 000 atoms, and is 16
+  nm wide. From 20 keV on, it has 100 × 100 × 100 cells, which are 2 000 000 atoms, and is
+  32 nm wide. It is relaxed for 10 ps at 300 K and zero pressure. The alloy is relaxed
+  once for each size, and its runs differ by their PKA.
+- The PKA starts near the center along a ⟨135⟩ direction, away from the open channels of
+  the lattice. The order and the signs of the indices change from run to run. In the
+  alloy, each element is the PKA in turn.
+- Each run lasts 50 ps. Only the atoms within 3 lattice constants of the faces have a
+  thermostat, which keeps them at 300 K.
+- Electronic stopping acts as a friction on the atoms above 10 eV. It follows Lindhard and
+  Scharff ([1961](../reference/references.md#lindhard1961)), with Bragg's rule for each
+  element in the alloy (see [electronic stopping](../simulation/electronic-stopping.md)).
+- The time step adapts, so that no atom moves more than 0.015 Å in a step, and is at most
+  1 fs.
+- A Wigner–Seitz analysis counts the Frenkel pairs every picosecond. At the end, the
+  defects are grouped into clusters. Two vacancies belong to the same cluster when they
+  are within 1.2 a of each other, which lies between the second and third neighbors. For
+  interstitials the distance is 1.55 a, between the third and fourth neighbors.
 
 <!-- skip-test -->
 ```python
@@ -355,25 +375,29 @@ with MolecularDynamics(shot, gpu, timestep=0.001) as md:
     damage = 5000.0 - md.thermo["electronic_loss"][-1]  # the damage energy, eV
 ```
 
-A cascade of 5 keV takes about 19 minutes on one GPU, the relaxation of the crystal
-included; one of 50 keV in 2 million atoms about 7 hours.
+A cascade of 5 keV takes about 19 minutes on one GPU, including the relaxation of the
+crystal. One of 50 keV in 2 million atoms takes about 7 hours.
 
 ### The Frenkel pairs against the energy
 
-The NRT model ([Norgett, Robinson and Torrens 1975](../reference/references.md#norgett1975))
-counts 0.8 T_d / (2 E_d) pairs for a damage energy T_d, the energy of the PKA less what
-the electrons take. Most of the atoms a cascade knocks out fall back as it cools, and the
-arc-dpa model of [Nordlund et al. (2018)](../reference/references.md#nordlund2018) scales
-it by ξ = (1 − c) (2 E_d / 0.8)^−b T_d^b + c: for tungsten E_d = 70 eV, b = −0.56 and
-c = 0.12 of Nordlund et al.; for the alloy b = −0.73 and c = 0.21 of Liu et al., with
-E_d = 51 eV, the mean threshold displacement energy of the alloy in their Table 2. The
-paper does not say which E_d its fit takes; with this one the model follows their
-cascades from 5 keV on, while the effective threshold of 108 eV that they also give for
-alloys puts it a factor of two below them.
+The NRT model ([Norgett, Robinson and Torrens
+1975](../reference/references.md#norgett1975)) predicts 0.8 T_d / (2 E_d) pairs for a
+damage energy T_d, which is the energy of the PKA without the part that goes to the
+electrons. Most of the atoms that a cascade knocks out fall back as it cools. The arc-dpa
+model of [Nordlund et al. (2018)](../reference/references.md#nordlund2018) therefore
+multiplies the NRT number by ξ = (1 − c) (2 E_d / 0.8)^−b T_d^b + c.
 
-The figure, from the runs of `cascade.py` gathered by energy into `rows`, one for each
-material and energy with the energy of the PKA, the mean damage energy and the mean
-Frenkel pairs with their standard error:
+For tungsten, the parameters are those of Nordlund et al.: E_d = 70 eV, b = −0.56 and c =
+0.12. For the alloy, b = −0.73 and c = 0.21 come from Liu et al. Their paper does not say
+which E_d belongs to this fit. This page uses 51 eV, the mean threshold displacement
+energy of the alloy in their Table 2, because the model then follows their cascades from 5
+keV on. Liu et al. also give an effective threshold of 108 eV for alloys, but with it the
+model lies a factor of two below their cascades.
+
+The script `cascade.py` stores the result of each run. For the figure, the runs are
+gathered into `rows`, with one row for each material and energy. A row contains the energy
+of the PKA, the mean damage energy, and the mean number of Frenkel pairs with its standard
+error:
 
 <!-- skip-test -->
 ```python
@@ -450,13 +474,15 @@ with plot.style():
 
 ![The Frenkel pairs left by the cascades against the energy of the PKA and against the damage energy](images/radiation-cascades.png)
 
-*a: the Frenkel pairs left after 50 ps, the mean and its standard error over the runs,
-against the energy of the PKA, with the power laws Liu et al. fitted to their cascades of
-1 to 150 keV. b: against the damage energy, with the NRT and arc-dpa models.*
+*The Frenkel pairs that remain after 50 ps, as the mean over the runs with its standard
+error. a: against the energy of the PKA, with the power laws that Liu et al. fitted to
+their cascades of 1 to 150 keV. b: against the damage energy, with the NRT and arc-dpa
+models.*
 
-The runs of each energy, their mean damage energy, the Frenkel pairs left after 50 ps
-(the mean and its standard error), the most at the peak of the cascade, and the shares
-of the vacancies and of the interstitials in clusters of two or more:
+The table lists, for each energy, the number of runs, their mean damage energy, and the
+Frenkel pairs after 50 ps with their standard error. It also lists the largest number of
+pairs at the peak of the cascade, and the share of the vacancies and of the interstitials
+that are in clusters of two or more:
 
 | Material | E_PKA (keV) | Runs | T_d (keV) | Frenkel pairs | Peak | Vacancies in clusters | Interstitials in clusters |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -475,54 +501,57 @@ of the vacancies and of the interstitials in clusters of two or more:
 | W | 50 | 6 | 33.25 | 29.8 ± 1.9 | 5842 | 11 % | 70 % |
 
 - **Tungsten** follows the two parts of the power law of Liu et al. within two standard
-  errors from 5 keV on, and reaches its steeper part at 50 keV: 29.8 pairs against its
-  31.5, from 18.7 at 30 keV. At 1 and 2 keV it keeps fewer, 1.6 and 2.2 against 2.1 and
-  3.2. arc-dpa, whose parameters Nordlund et al. fitted to other potentials, lies 3 to
-  18 % above from 5 keV on and 40 to 50 % above at 1 and 2 keV. Of the hundreds to
-  thousands of pairs at the peak (135 at 5 keV, 5800 at 50 keV), all but 5 to 30
-  recombine as the cascade cools.
-- **The alloy** keeps more Frenkel pairs than tungsten at every energy, 1.7 to 2.6 times
-  as many, as Liu et al. find over 1 to 150 keV; its peak is two to five times that of
-  tungsten. From 5 keV on the pairs lie within about two standard errors of Liu et al.'s
-  power law (31.6 ± 2.1 against 27.9 at 20 keV, 38.0 ± 5.7 against 40.9 at 30 keV); at
-  1 and 2 keV there are 4.1 and 5.0 where their law, a fit from 1 to 150 keV, gives 1.7
-  and 3.2: near the threshold, where the alloy's thresholds, half those of tungsten,
-  count most.
-- **The defects** cluster differently: in tungsten 55 to 70 % of the interstitials sit in
-  clusters from 5 keV on, and 10 to 17 % of the vacancies; in the alloy 22 to 45 % of the
-  vacancies and 10 to 25 % of the interstitials. Liu et al. find the same: fewer
-  clustered interstitials in the alloy, under a quarter, and more clustered vacancies.
-- The damage energies, from the stopping of Lindhard and Scharff, are 0.78, 3.6 and
-  7.1 keV at 1, 5 and 10 keV in tungsten (Liu et al., from SRIM: 0.77, 3.9 and 7.7) and 0.79, 3.7 and
-  7.4 keV in the alloy (0.84, 4.2 and 8.4).
+  errors from 5 keV on. At 50 keV it has reached the steeper part, with 29.8 pairs where
+  the law gives 31.5, after 18.7 pairs at 30 keV. At 1 and 2 keV fewer pairs remain than
+  in the law, 1.6 and 2.2 instead of 2.1 and 3.2. The arc-dpa model, whose parameters
+  Nordlund et al. fitted to other potentials, is 3 to 18 % higher from 5 keV on, and 40 to
+  50 % higher at 1 and 2 keV. At the peak there are hundreds to thousands of pairs (135 at
+  5 keV, 5800 at 50 keV), and all but 5 to 30 of them recombine as the cascade cools.
+- **The alloy** retains more Frenkel pairs than tungsten at every energy, 1.7 to 2.6 times
+  as many. Liu et al. find the same over 1 to 150 keV. The peak in the alloy is two to
+  five times that in tungsten. From 5 keV on, the number of pairs is within about two
+  standard errors of the power law of Liu et al. (31.6 ± 2.1 against 27.9 at 20 keV, 38.0
+  ± 5.7 against 40.9 at 30 keV). At 1 and 2 keV, 4.1 and 5.0 pairs remain, while the law,
+  a fit from 1 to 150 keV, gives 1.7 and 3.2. At these low energies the thresholds matter
+  most, and those of the alloy are half those of tungsten.
+- **The defects** cluster differently in the two materials. In tungsten, 54 to 70 % of the
+  interstitials and 10 to 17 % of the vacancies are in clusters from 5 keV on. In the
+  alloy, it is 13 to 25 % of the interstitials and 36 to 45 % of the vacancies. Liu et al.
+  also find fewer clustered interstitials in the alloy, under a quarter, and more
+  clustered vacancies.
+- **The damage energies** follow from the stopping of Lindhard and Scharff. At 1, 5 and 10
+  keV they are 0.78, 3.6 and 7.1 keV in tungsten, where Liu et al. obtain 0.77, 3.9 and
+  7.7 keV from SRIM. In the alloy they are 0.79, 3.7 and 7.4 keV, compared with 0.84, 4.2
+  and 8.4 keV.
 
 ## Running it
 
-The four scripts that made this page run the protocols above on one GPU each:
+Four scripts produced the results on this page. The first two run the protocols above,
+each on one GPU:
 
-- [`tde.py`](radiation/tde.py) `MATERIAL ELEMENT COUNT SEED out.json`, the threshold
-  displacement energies of `COUNT` random directions;
-- [`cascade.py`](radiation/cascade.py) `MATERIAL ENERGY RUN out.json [SIZE] [PS]`, one
-  cascade in SIZE × SIZE × SIZE cells (50 by default) for PS picoseconds (50);
+- [`tde.py`](radiation/tde.py) `MATERIAL ELEMENT COUNT SEED out.json` computes the
+  threshold displacement energies of `COUNT` random directions.
+- [`cascade.py`](radiation/cascade.py) `MATERIAL ENERGY RUN out.json [SIZE] [PS]` runs one
+  cascade in SIZE × SIZE × SIZE cells (50 by default) for PS picoseconds (50 by default).
 - [`tde_figures.py`](radiation/tde_figures.py) and
-  [`cascade_figures.py`](radiation/cascade_figures.py), the figures and the tables from
-  their results.
+  [`cascade_figures.py`](radiation/cascade_figures.py) make the figures and the tables
+  from their results.
 
-The thresholds of this page took about 47 GPU-hours, the 148 cascades about 245: 20 to
-40 minutes each up to 10 keV, 6 to 8 hours each from 20 keV on, on V100, A100, H100 and
-H200 GPUs of the Triton cluster of Aalto University.
+The thresholds took about 47 GPU-hours and the 148 cascades about 245 GPU-hours. A cascade
+took 20 to 40 minutes up to 10 keV, and 6 to 8 hours from 20 keV on. The runs used V100,
+A100, H100 and H200 GPUs of the Triton cluster of Aalto University.
 
 ## See also
 
 - [Wigner–Seitz analysis](../analysis/wigner-seitz.md) and
   [clusters](../analysis/clusters.md).
-- [Molecular dynamics](../simulation/running.md),
-  [adaptive time step](../simulation/adaptive-timestep.md),
-  [groups and controls](../simulation/controls.md) and
-  [on the GPU](../simulation/gpu.md).
+- [Molecular dynamics](../simulation/running.md), [adaptive time
+  step](../simulation/adaptive-timestep.md), [groups and
+  controls](../simulation/controls.md) and [on the GPU](../simulation/gpu.md).
 
 !!! quote "Please cite"
-    The potential and the protocols: [Liu et al. (2025)](../reference/references.md#liu2025);
-    arc-dpa: [Nordlund et al. (2018)](../reference/references.md#nordlund2018).
+    The potential and the protocols: [Liu et al.
+    (2025)](../reference/references.md#liu2025); arc-dpa: [Nordlund et al.
+    (2018)](../reference/references.md#nordlund2018).
 
 Next: [Isotopes of lithium hydride](lih-isotopes.md).

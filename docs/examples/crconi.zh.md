@@ -1,22 +1,33 @@
 # CrCoNi 的机器学习势
 
-机器学习势要对照它学习过的第一性原理计算和实验测量来检验。本页取一个 CrCoNi 合金的 [MIRAP](../simulation/potentials/mirap.md) 模型（由 [mirap](https://github.com/mushroomfire/mirap) 在 [Wu et al. (2026)](../reference/references.md#wu2026) 的 DFT 训练集上训练），计算 bcc Cr、hcp Co 和 fcc Ni 的声子色散，叠画在同一论文的 DFT 色散（VASP 和 phonopy）之上，并计算 CrCoNi 合金 0 到 1000 K 的弹性常数，与实测值比较。函数本身见[声子](../properties/phonons.md)、[准谐近似](../properties/quasi-harmonic.md)和[有限温度弹性常数](../properties/thermal-elastic.md)。
+使用机器学习势之前，请把它与训练它所用的第一性原理计算比较，也与实验测量比较。本页对一个 CrCoNi 合金的 [MIRAP](../simulation/potentials/mirap.md) 模型做这样的比较。该模型由 [mirap](https://github.com/mushroomfire/mirap) 在 [Wu 等 (2026)](../reference/references.md#wu2026) 的 DFT 训练集上训练。
+
+本页计算两种性质：
+
+- bcc Cr、hcp Co 和 fcc Ni 的声子色散，与同一论文的 DFT 色散（VASP 和 phonopy）比较；
+- CrCoNi 合金从 0 到 1000 K 的弹性常数，与实验测量比较。
+
+函数本身见[声子](../properties/phonons.md)、[准谐近似](../properties/quasi-harmonic.md)和[有限温度下的弹性常数](../properties/thermal-elastic.md)。
 
 !!! note "请引用模型和数据"
 
-    训练集和 DFT 色散来自 [Wu et al. (2026)](../reference/references.md#wu2026)；模型是按 mirap 的教程 `mirap train examples/crconi/input.toml` 在该训练集上训练的。使用时请引用该论文和 MIRAP 的论文 [Wu et al. (2026)](../reference/references.md#wu2026mirap)。
+    训练集和 DFT 色散来自 [Wu 等 (2026)](../reference/references.md#wu2026)。模型是按 mirap 的教程，用 `mirap train examples/crconi/input.toml` 在该训练集上训练的。使用时，请引用该论文和 MIRAP 的论文 [Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
 <!-- files: crconi -->
 
-下载模型 [`mirap.txt.xz`](crconi/mirap.txt.xz)（其训练数据在 [NEP-CrCoNi 仓库](https://github.com/mushroomfire/NEP-CrCoNi)中）和 DFT 色散 [`Cr.band.dat`](crconi/Cr.band.dat)、[`Co.band.dat`](crconi/Co.band.dat)、[`Ni.band.dat`](crconi/Ni.band.dat)，以及 [`SQS.xyz`](crconi/SQS.xyz)（含 108 个原子的等原子比 CrCoNi 特殊准随机结构）到工作目录。
+把下列文件下载到工作目录：
 
-本页在一块 GPU 上运行。在一块 NVIDIA GH200 和 32 个核心上共用 5 小时：准谐近似 21 分钟，应变法分子动力学 85 分钟，应力涨落法 3.2 小时。
+- 模型 [`mirap.txt.xz`](crconi/mirap.txt.xz)，其训练数据在 [NEP-CrCoNi 仓库](https://github.com/mushroomfire/NEP-CrCoNi)中；
+- DFT 色散 [`Cr.band.dat`](crconi/Cr.band.dat)、[`Co.band.dat`](crconi/Co.band.dat) 和 [`Ni.band.dat`](crconi/Ni.band.dat)；
+- [`SQS.xyz`](crconi/SQS.xyz)，等原子比 CrCoNi 的特殊准随机结构（SQS），含 108 个原子。
+
+本页需要一块 GPU。在 NVIDIA GH200 和 32 个核心上共用 5 小时：准谐近似 21 分钟，施加应变的 MD 85 分钟，应力涨落 3.2 小时。
 
 ## Cr、Co 和 Ni 的声子 { #phonons-of-cr-co-and-ni }
 
 ### 晶体 { #the-crystals }
 
-用该模型在零压强下弛豫每种金属的惯用晶胞，再化为原胞：
+首先用模型在零压强下弛豫每种金属的惯用晶胞，再化为原胞：
 
 ```python
 import numpy as np
@@ -52,7 +63,7 @@ Ni [3.5165 3.5165 3.5165]
 
 ### 声子 { #phonons }
 
-力常数由超胞中原子的位移得到，默认超胞是边长至少为模型截断半径两倍、最接近立方的那个：
+`phonons` 由超胞中原子的位移计算力常数。默认情况下，它在宽度至少为模型截断半径两倍的超胞中，取最接近立方的一个：
 
 ```python
 results = {element: phonons(cell, mirap) for element, cell in primitive.items()}
@@ -68,7 +79,7 @@ Ni Phonons(1 atom, supercell of 256 cells)
 
 ### 沿 DFT 计算的路径 { #along-the-paths-of-the-dft-calculations }
 
-DFT 色散沿下面的路径。其特殊点以惯用晶胞倒易矢量为单位给出；用一个矩阵把它们换到原胞的倒易矢量上。Ni 的 DFT 路径从 U 到 K（布里渊区中两个等价点）单独作为一段；这里路径在 U 处断开，从 K 重新开始。
+下面是 DFT 色散所用的路径。其中的特殊点以惯用晶胞的倒格矢为单位给出，由一个矩阵换算为以原胞的倒格矢为单位。Ni 的 DFT 路径中有单独一段从 U 到 K 的线，尽管这两点在布里渊区中是等价的。这里的路径在 U 处中断，再从 K 开始。
 
 ```python
 paths = {
@@ -91,7 +102,7 @@ for element, path in paths.items():
 
 ### 与 DFT 比较 { #against-dft }
 
-`read_band_structure` 读取 phonopy 的 band.dat 文件。两者中两个特殊点之间的每一段都有 101 个波矢，因此频率可以逐点比较；DFT 的各段拉伸到与模型的各段对齐，因为两者的晶格常数略有差别。
+`read_band_structure` 读取 phonopy 的 `band.dat` 文件。在两组数据中，两个特殊点之间的每段线都有 101 个波矢，因此可以逐点比较频率。模型的晶格常数与 DFT 略有不同，因此代码把 DFT 的各段线伸缩到模型相应线段的长度。
 
 ```python
 from mdapy.properties.phonons import read_band_structure
@@ -145,9 +156,11 @@ with plot.style():
 
 ![bcc Cr、hcp Co 和 fcc Ni 的声子色散：MIRAP 模型与 DFT 比较](images/crconi-phonons.png)
 
+*三种金属的声子色散，来自 MIRAP 模型（实线）和 DFT（虚线）。*
+
 ### 超胞收敛了吗？ { #converged-with-the-supercell }
 
-超胞以外的力常数被忽略。在 6 × 6 × 6 个惯用晶胞的超胞中检验 Ni 的色散，超胞以原胞的矩阵给出：
+计算中略去了超出超胞范围的力常数。为了看出它们的影响有多大，在 6 × 6 × 6 个惯用晶胞的超胞中再次计算 Ni 的色散，超胞用以原胞为单位的整数矩阵给出：
 
 ```python
 matrix = 6 * conventional["Ni"].box.matrix @ np.linalg.inv(primitive["Ni"].box.matrix)
@@ -161,13 +174,13 @@ print(larger, f"{change:.3f} THz")
 Phonons(1 atom, supercell of 864 cells) 0.024 THz
 ```
 
-默认超胞已收敛到百分之几 THz，远小于与 DFT 的差别，后者是模型本身的误差。
+使用默认超胞时，频率已收敛到百分之几 THz。这远小于与 DFT 的差别，因此那些差别来自模型本身。
 
 ## CrCoNi 的弹性常数 { #elastic-constants-of-crconi }
 
 ### 0 K { #at-0-k }
 
-在零压强下弛豫特殊准随机结构，并由小应变下的应力计算弹性常数，每个应变下原子都弛豫。该晶胞平均而言是立方的；把常数在三个等价方向上取平均：
+在零压强下弛豫特殊准随机结构，并由小应变下的应力计算它的弹性常数，每个应变下原子都弛豫。这种合金平均而言是立方的，因此每个常数取三个等价方向的平均：
 
 ```python
 from mdapy.io import read
@@ -198,7 +211,11 @@ C11 286.7, C12 173.7, C44 144.5 GPa
 
 ### 从 0 到 1000 K { #from-0-to-1000-k }
 
-[准谐近似](../properties/quasi-harmonic.md)由振动自由能给出各温度下晶体的体积，[`thermal_elastic_constants`](../properties/thermal-elastic.md) 由静态能量和振动自由能对应变的二阶导数给出该体积处的弹性常数。这个宽 10.6 Å 的结构本身就当作超胞，以便计算量可以接受。晶体的第六近邻正好位于模型的截断半径 6 Å 处，在不同体积之间会有这样的原子对跨过它；MIRAP 的函数在那里连同一阶导数一起为零，但二阶导数不为零，因此当有原子对跨过时自由能有小的跳变。在默认体积范围（晶胞的 0.97 到 1.09 倍）内，跳变为自由能在该范围八分之一内变化的 3 %，超过 `quasi_harmonic` 接受的 2 %（[跨过截断半径](../properties/quasi-harmonic.md#crossing-the-cutoff)）；在 0.96 到 1.11 的体积范围内则在限度之内。0.95 到 1.13 的体积给出的热膨胀在 0.01 % 以内相同。
+[准谐近似](../properties/quasi-harmonic.md)由晶体振动的自由能求出晶体在每个温度下的体积。然后 [`thermal_elastic_constants`](../properties/thermal-elastic.md) 计算该体积下的弹性常数。它们是静态能量和振动自由能对应变的二阶导数。结构宽 10.6 Å，为了使计算量可以接受，用它自身作为超胞。
+
+这里需要注意体积的范围。晶体的第六近邻位于模型的截断半径 6 Å 附近，体积改变时，其中一些原子对会越过截断半径。在截断半径处，MIRAP 的函数及其一阶导数为零，但二阶导数不为零。因此，在原子对越过的地方，自由能会有小的跳变。
+
+[`quasi_harmonic` 把这个跳变](../properties/quasi-harmonic.md#crossing-the-cutoff)与静态能量在体积范围的八分之一上的变化（它的二阶差分）比较，最多接受 2 %。默认体积为晶胞体积的 0.97 到 1.09 倍，此时跳变为 3 %。取 0.96 到 1.11 倍时，跳变在限度以内，因此代码使用这个范围。取 0.95 到 1.13 倍的体积，得到的热膨胀相同，差别在 0.01 % 以内。
 
 <!-- skip-test -->
 ```python
@@ -220,11 +237,13 @@ print(
 0.55% larger than the static cell
 ```
 
-在 0 K，两种方法在同一结构上相差 1.4 到 2.7 %：原子的零点振动使晶体膨胀 0.55 %，从而使其软化，而 `elastic_constants` 的应变作用在静态晶体上。
+0 K 的结果比 `elastic_constants` 对同一结构给出的结果低 1.4 到 2.7 %。原因是原子的零点振动。它使体积膨胀 0.55 %，并使晶体变软，而 `elastic_constants` 是对静态晶体施加应变。
 
 ### 由分子动力学 { #from-molecular-dynamics }
 
-准谐近似只通过体积计入非谐振动。[`md_elastic_constants`](../properties/md-elastic.md) 由小应变下分子动力学的平均应力计入全部非谐振动。这里 MDAPY 用该模型在 [GPU](../simulation/gpu.md) 上运行，取结构的 4 × 4 × 4 个拷贝（6912 个原子），12 个应变每个运行 120 ps；每个温度在 GH200 上约需 11 分钟（V100 上 22 分钟）：
+在准谐近似中，频率依赖于晶胞的体积和形状，但在给定的晶胞中振动是简谐的。分子动力学则包含全部的非谐性。[`md_elastic_constants`](../properties/md-elastic.md) 由小应变下 MD 的平均应力计算弹性常数。
+
+这里 MDAPY 在 [GPU](../simulation/gpu.md) 上运行该模型，体系为该结构的 4 × 4 × 4 个副本，共 6912 个原子，在 12 个应变下各运行 120 ps。每个温度在 GH200 上约需 11 分钟（在 V100 上为 22 分钟）：
 
 <!-- skip-test -->
 ```python
@@ -250,7 +269,7 @@ for t, result in zip(hot[::3], md[::3]):
 900 K: C11 215.5, C12 144.2, C44 107.6 GPa
 ```
 
-用 `method="fluctuation"` 时，晶体在每个温度下、在其平均盒子处再运行一次，常数由[应力涨落](../properties/md-elastic.md#from-the-fluctuations-of-the-stress)得到：先在零压强下运行 1 ns 得到平均盒子，再在该盒子下运行 1 ns，每个温度在 GH200 上约需 24 分钟：
+使用 `method="fluctuation"` 时，弹性常数改由[应力的涨落](../properties/md-elastic.md#from-the-fluctuations-of-the-stress)得到，不需要应变。在每个温度下，晶体先在零压强下运行 1 ns，得到平均盒子，然后在这个盒子中运行 1 ns。在 GH200 上，每个温度约需 24 分钟：
 
 <!-- skip-test -->
 ```python
@@ -271,9 +290,9 @@ for t, result in zip(hot[::3], fluctuating[::3]):
 900 K: C11 215.6, C12 143.9, C44 107.7 GPa
 ```
 
-在 300、600 和 900 K，两种方法最多相差 0.3 GPa：同一晶体的应变法和涨落法给出相同的常数。
+在 300、600 和 900 K 下，两种方法的差别在 0.3 GPa 以内。
 
-与准谐近似的等温弹性常数比较：
+下图把两者与准谐近似的等温弹性常数比较：
 
 <!-- skip-test -->
 ```python
@@ -302,13 +321,17 @@ with plot.style():
 
 ![CrCoNi 的等温弹性常数：准谐近似与分子动力学](images/crconi-md.png)
 
-*MIRAP 模型的 CrCoNi 等温弹性常数：线来自准谐近似，点来自分子动力学，实心点为应变法（带标准误差，小于点的大小），空心方块为涨落法。300 K 时分子动力学比准谐近似在 C11 上高 2.5 GPa，在 C12 和 C44 上高 1 GPa。更高温度时，分子动力学的常数软化得更慢：600 K 时 C11 为 239.2 对 235.3 GPa，C12 为 154.2 对 151.1 GPa，C44 为 120.5 对 119.3 GPa：只通过体积计入非谐振动的准谐近似使晶体软化得更快。*
+*用 MIRAP 模型得到的 CrCoNi 的等温弹性常数。线来自准谐近似，实心点来自施加应变的 MD（标准误差小于点的大小），空心方块来自 MD 中的涨落。*
 
-分子动力学把原子当作经典粒子，准谐近似按量子力学处理，包含其零点振动；300 K 起两者对这些常数的差别很小，在此以下应当使用准谐近似的常数。
+在 300 K，MD 的值高于准谐近似，C11 高 2.5 GPa，C12 和 C44 高 1 GPa。温度升高时，MD 的 C11 和 C12 下降得较慢，因此差别增大。在 600 K，MD 的 C11 为 239.2 GPa，准谐近似为 235.3 GPa；C12 分别为 154.2 和 151.1 GPa。C44 仍然接近，分别为 120.5 和 119.3 GPa。
+
+MD 把原子当作经典粒子。准谐近似是量子力学的，包含零点振动。从 300 K 起，这个区别对弹性常数的影响很小。低于 300 K 时，请使用准谐近似的弹性常数。
 
 ### 与实验测量比较 { #against-measurements }
 
-共振超声测得的弹性模量是绝热的（过程太快，热量来不及流动）；取绝热常数及其 Voigt–Reuss–Hill 平均，与 [Laplanche et al. (2018)](../reference/references.md#laplanche2018) 对 CrCoNi 测量值的拟合比较。分子动力学给出等温常数；绝热常数与之相差应变释放的热量，这里取同一温度下准谐近似的值。立方晶体中这一差值在 C11 和 C12 上相同，在 C44 上为零，因此它不改变剪切模量，只提高体积模量：
+[Laplanche 等 (2018)](../reference/references.md#laplanche2018) 用共振超声测量了 CrCoNi 的弹性模量，并把它们拟合为温度的函数。超声振动太快，热量来不及流动，因此这些模量是绝热的。所以必须用模型的绝热弹性常数来比较，并用 Voigt–Reuss–Hill 方法对多晶的取向求平均。
+
+MD 给出的是等温弹性常数。绝热弹性常数与它的差别来自应变释放的热量，代码从同一温度下的准谐近似取得这个修正。在立方晶体中，C11 和 C12 的修正相同，C44 的修正为零。因此它使体积模量增大，而剪切模量不变：
 
 <!-- skip-test -->
 ```python
@@ -371,16 +394,18 @@ shear modulus (GPa): quasi-harmonic, MD by strains, by fluctuations, measured
   900 K: 69.3, 69.1, 69.3, 69.6
 ```
 
-![CrCoNi 的杨氏模量和剪切模量随温度的变化：准谐近似以及应变法和涨落法分子动力学下的 MIRAP 模型，与实验测量比较](images/crconi-moduli.png)
+![CrCoNi 的杨氏模量和剪切模量随温度的变化。MIRAP 模型采用准谐近似，以及应变法和涨落法的分子动力学，并与实验测量比较](images/crconi-moduli.png)
 
-准谐近似和分子动力学给出几乎相同的模量，在 300、600 和 900 K 相差不超过 2.6 GPa，应变法与涨落法相差不超过 0.5 GPa。剪切模量与实验相差不超过 0.9 GPa；杨氏模量随温度升高偏离实验，900 K 时偏离 2 到 2.5 %。
+*多晶 CrCoNi 的杨氏模量和剪切模量随温度的变化，来自 MIRAP 模型的三种方法和对实验测量的拟合（叉号）。*
+
+在 300、600 和 900 K 下，准谐近似与 MD 的差别在 3.0 GPa 以内，两种 MD 方法的差别在 0.5 GPa 以内。剪切模量与实验测量的差别在 0.9 GPa 以内。杨氏模量的偏差随温度升高而增大，在 900 K 时偏高 2 到 2.5 %。
 
 ## 另见 { #see-also }
 
-- [弹性常数](../properties/elastic-constants.md)、[由分子动力学计算弹性常数](../properties/md-elastic.md)和[有限温度弹性常数](../properties/thermal-elastic.md)。
+- [弹性常数](../properties/elastic-constants.md)、[由分子动力学计算弹性常数](../properties/md-elastic.md)和[有限温度下的弹性常数](../properties/thermal-elastic.md)。
 - [声子](../properties/phonons.md)和[准谐近似](../properties/quasi-harmonic.md)。
 - [MIRAP](../simulation/potentials/mirap.md) 和[在 GPU 上](../simulation/gpu.md)。
 
 下一篇：[用生成结构构建铝的训练集](aluminium-training.md)。
 
-<!-- translated from 36c324229ad8 -->
+<!-- translated from 3883166d4e1c -->

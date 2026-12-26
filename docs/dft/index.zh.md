@@ -60,9 +60,9 @@ hide:
 - **[DFT 计算器](dft.md)** 计算晶胞的能量、力和维里，用于弛豫、分子动力学和训练集。`DFT(encut, ...).compute`
 - **[赝势与泛函](functionals.md)** 可以读取哪些赝势文件，LDA、PBE、PBEsol、r2SCAN、HSE06 和 DFT+U 怎么选。`pseudopotentials`、`functional`、`hubbard`
 - **[截断能、k 点及其误差](convergence.md)** 要达到所需的精度，截断能和 k 点要取多大，以及怎样修正 Pulay 应力。`encut`、`kspacing`、`basis_correction`、`mesh_error`
-- **[自洽场不收敛时](scf.md)** 先改哪个参数，不行再试什么。`preconditioner`、`mixing`、`rescue`
+- **[自洽迭代不收敛怎么办](scf.md)** 先改哪个参数，不行再试什么。`preconditioner`、`mixing`、`rescue`
 - **[日志、标签与续算](logs.md)** 通过日志文件了解计算进展，从以前算好的基态接着算。`log`、`save`、`start`
-- **[GPU、内存与精度](gpus.md)** 用多块 GPU 分担一个或多个晶胞，让大晶胞放得进显存。`comm`、`precision`
+- **[GPU、显存与精度](gpus.md)** 用多块 GPU 分担一个或多个晶胞，让大晶胞放得进显存。`comm`、`precision`
 
 </div>
 
@@ -111,7 +111,7 @@ hide:
 
 <div class="features" markdown>
 
-- **[平板、偶极与功函数](slabs.md)** 修正真空层中的电场，得到每个表面的功函数。`dipole_correction`、`work_function`
+- **[平板模型、偶极与功函数](slabs.md)** 修正真空层中的电场，得到每个表面的功函数。`dipole_correction`、`work_function`
 - **[带电晶胞](charged-cells.md)** 增加或减少电子，计算处于某个电荷态的缺陷。`charge`
 - **[缺陷的激发态](excited-states.md)** 把一个电子移到另一个能级，计算吸收、发射和零声子线。`excitation`
 - **[零场分裂](zero-field-splitting.md)** 对自旋为 1 或更大的缺陷，由电子之间的磁偶极相互作用计算 D 和 E。`zero_field_splitting`
@@ -152,7 +152,7 @@ flowchart TB
     R --> L["<b>result</b> · <b>last</b> · log · save"]
 ```
 
-如果迭代不收敛，[自洽场不收敛时](scf.md)会告诉你先改其中哪些参数。给出 `comm` 后，多块 GPU 分担一个晶胞的 k 点和自旋；GPU 的数量超过 k 点与自旋的组合数时，能带也会分给多块 GPU 计算，见[多 GPU](gpus.md#many-gpus)。
+如果迭代不收敛，[自洽迭代不收敛怎么办](scf.md)会告诉你先改其中哪些参数。设置 `comm` 后，多块 GPU 分担一个晶胞的 k 点和自旋；GPU 的数量超过 k 点与自旋的组合数时，能带也会分给多块 GPU 计算，见[多 GPU](gpus.md#many-gpus)。
 
 ## 需要什么，有哪些限制 { #what-it-needs-and-its-limits }
 
@@ -167,4 +167,4 @@ flowchart TB
 
 DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于[能量最小化](../simulation/minimize.md)、[分子动力学](../simulation/running.md)、[性质计算](../properties/index.md)和[训练集](../mlip/index.md)。电子结构的结果有两种：表格和数组可以直接[画图](../analysis/visualization/plots.md)，`VolumetricField` 网格数据可以画成[等值面](../analysis/isosurface.md)，也可以写入文件。[从 DFT 得到势函数](../examples/dft-potential.md)这个例子从准备结构、标注开始，一直做到训练出势函数。
 
-<!-- translated from fb190eb3db8f -->
+<!-- translated from ec6f85cdb2c2 -->

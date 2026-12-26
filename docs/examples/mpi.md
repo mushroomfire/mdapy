@@ -1,24 +1,26 @@
 # LAMMPS on many processes with MPI
 
-LAMMPS runs a large system on many processes with MPI: each owns a part of the
-box and its atoms. A script that drives LAMMPS through MDAPY runs this way too.
-`mpirun` starts the same script in every process, and every LAMMPS call made
-through MDAPY, the [LAMMPS calculator](../simulation/potentials/lammps.md) and
-[`MolecularDynamics`](../simulation/running.md), runs on all of
-them together: LAMMPS splits the atoms among the processes, and the results
-come back whole to each. One script then builds a structure and runs it, and
-LAMMPS writes the frames as it goes; a second script analyses them afterwards,
-with every core.
+LAMMPS can run a large system on many processes with MPI. Each process owns a part of the
+box and the atoms in it. A script that uses LAMMPS through MDAPY can run in the same way.
+`mpirun` starts the same script in every process, and all processes make every LAMMPS call
+together. This holds for the [LAMMPS calculator](../simulation/potentials/lammps.md) and
+for [`MolecularDynamics`](../simulation/running.md). LAMMPS splits the atoms among the
+processes, and every process gets the complete results back.
 
-MDAPY's own dynamics runs on many processes too, with MDAPY's potentials: see
-[On many processes](../simulation/processes.md). This page heats a copper
-crystal with a void on many processes in LAMMPS, and finds how much of it stays fcc.
+This page heats a copper crystal with a void on many processes in LAMMPS and finds how
+much of it stays fcc. One script builds the structure and runs it, and LAMMPS writes the
+frames during the run. A second script analyzes the frames afterwards on all cores.
+
+MDAPY's own dynamics also runs on many processes, with MDAPY's potentials. See [On many
+processes](../simulation/processes.md).
 
 ## What it needs
 
-LAMMPS built with MPI as a shared library, its Python module installed in the
-Python that runs MDAPY, and [mpi4py](https://mpi4py.readthedocs.io), built
-with the same MPI:
+You need three things:
+
+- LAMMPS, built with MPI as a shared library;
+- its Python module, installed in the Python that runs MDAPY;
+- [mpi4py](https://mpi4py.readthedocs.io), built with the same MPI.
 
 ```bash
 cmake -S lammps/cmake -B build -D BUILD_MPI=yes -D BUILD_SHARED_LIBS=yes -D PKG_MANYBODY=yes
@@ -27,17 +29,16 @@ cmake --build build --target install-python  # into the Python that runs MDAPY
 pip install mpi4py
 ```
 
-A LAMMPS from pip or conda may have been built without MPI: then every
-process runs a LAMMPS of its own, each with the whole system.
-`lammps().has_mpi_support` tells. The
-[LAMMPS manual](https://docs.lammps.org/Python_install.html) has the other
-ways to build it.
+A LAMMPS from pip or conda may have been built without MPI. In that case, every process
+runs its own LAMMPS with the whole system. To find out, check `lammps().has_mpi_support`.
+The [LAMMPS manual](https://docs.lammps.org/Python_install.html) describes other ways to
+build it.
 
 ## Building and running
 
-Save this as `void.py`, with the potential
+Save this script as `void.py`. Put the potential
 [`Cu_mishin1.eam.alloy`](https://github.com/lammps/lammps/blob/develop/potentials/Cu_mishin1.eam.alloy)
-of LAMMPS in the same folder:
+of LAMMPS into the same folder:
 
 <!-- skip-test -->
 ```python
@@ -83,39 +84,39 @@ if main:
     thermo.select(columns).write_csv("thermo.csv")
 ```
 
-The script has three parts, by where they run:
+The script has three parts, which run in different places:
 
-1. **Building, on the main process.** The other processes wait at
-   `comm.bcast`, which gives them the system of the main process: a `System`
-   travels between processes as any Python object does.
-2. **LAMMPS, on every process.** Each process makes the calculator and the
-   `MolecularDynamics`, and makes the same calls in the same order: each is one
-   step of one LAMMPS that spans the processes. The dump writes a frame every
-   1000 steps, from step 0, with its time: the main process takes the atoms of
-   one process at a time and writes them, and no frame stays in memory.
-3. **The thermodynamic state, from the main process.** Every process holds
-   the same `thermo`; the main process alone writes it.
+1. **The main process builds the system.** The other processes wait at `comm.bcast`, which
+   sends them the system of the main process. A `System` can be sent between processes
+   like any other Python object.
+2. **Every process runs LAMMPS.** Each process creates the calculator and the
+   `MolecularDynamics` and makes the same calls in the same order, because together they
+   drive one LAMMPS that spans all processes. The dump writes a frame with its time every
+   1000 steps, starting from step 0. For each frame, the main process receives the atoms
+   of one process at a time and writes them, so no frame stays in memory.
+3. **The main process writes the thermodynamic data.** Every process has the same
+   `thermo`, so only the main process writes it.
 
-Run it on 8 processes with
+Run the script on 8 processes with
 
 ```bash
 MDAPY_NUM_THREADS=1 mpirun -np 8 python void.py
 ```
 
-On a cluster with Slurm, `srun` starts the processes, with the plugin of
-MPI that the cluster names, often PMIx:
+On a cluster with Slurm, `srun` starts the processes. Name the MPI plugin of your cluster,
+which is often PMIx:
 
 ```bash
 MDAPY_NUM_THREADS=1 srun -n 16 --mpi=pmix python void.py
 ```
 
-It writes the frames `void.0.lammpstrj` to `void.5000.lammpstrj`, 21 MB in
-all, and `thermo.csv`.
+The script writes the frames `void.0.lammpstrj` to `void.5000.lammpstrj`, 21 MB in all,
+and `thermo.csv`.
 
-## Analysing
+## Analyzing { #analysing }
 
-Save this as `analyse.py` in the same folder, and run it with
-`python analyse.py`, one process with every core:
+Save this script as `analyse.py` in the same folder. Run it with `python analyse.py`, as
+one process that uses all cores:
 
 <!-- skip-test -->
 ```python
@@ -145,7 +146,7 @@ render(
 )
 ```
 
-For the frames of 16 processes it prints
+For the frames of 16 processes, it prints
 
 ```text
   0.0 ps: 99.8% fcc
@@ -156,96 +157,96 @@ For the frames of 16 processes it prints
  10.0 ps: 85.7% fcc
 ```
 
-and draws the slice of the last frame:
+and draws a slice of the last frame:
 
 ![A slice through the void in copper at 900 K, colored by structure](images/mpi.png)
 
-*The void, 8 Å in radius, after 10 ps at 900 K: most atoms stay fcc, and
-the vibrations make the rest, scattered through the crystal, "other".*
+*A slice through the void, which has a radius of 8 Å, after 10 ps at 900 K. Most atoms are
+still fcc. The others are scattered through the crystal and are classified as "other"
+because of the thermal vibrations.*
 
-The atoms of a dump come in the order LAMMPS holds them, each with its `id`,
-which counting structures does not need;
-[Frames in files](../simulation/records.md#frames-in-files) says
-how they match the atoms of the system.
+LAMMPS writes the atoms of a dump in the order in which it stores them, each with its
+`id`. The order does not matter for counting structures. [Frames in
+files](../simulation/records.md#frames-in-files) explains how to match the atoms of a dump
+to those of the system.
 
 ## How long it takes
 
-On a node of the Triton cluster of Aalto University (Intel Xeon Gold 6248,
-shared with other jobs), LAMMPS stable_30Sep2026 built with Open MPI 4.1.6,
-`void.py`:
+The following times are for `void.py` on a node of the Triton cluster of Aalto University
+(Intel Xeon Gold 6248, shared with other jobs), with LAMMPS stable_30Sep2026 built with
+Open MPI 4.1.6:
 
 | Processes | Time | Faster by |
 |---:|---:|---:|
 | 1 | 952 s | |
 | 4 | 283 s | 3.4 |
-| 16 | 87 s | 11.0 |
+| 16 | 87 s | 10.9 |
 
-and `analyse.py` with 16 threads, 5 to 8 s with the picture. The parts of fcc
-atoms are the same on every number of processes.
+With 16 threads, `analyse.py` takes 5 to 8 s, including the picture. The fractions of fcc
+atoms are the same for every number of processes.
 
 ## Why two scripts
 
-Building, running and analysing could be one script under `mpirun`, the
-analysis on the main process after the run. With more atoms, more frames or a
-longer analysis, that costs memory and cores:
+You could build, run and analyze in one script under `mpirun`, with the analysis on the
+main process after the run. With more atoms, more frames or a longer analysis, this costs
+memory and leaves cores idle:
 
-- **Frames kept in memory fill every process.** The frames of `save_every`
-  come whole to every process, as LAMMPS gathers the atoms of all the
-  processes into each, and stay to the end of the script: about 60 bytes per
-  atom and frame, on each process. A hundred frames of a million atoms would
-  take 6 GB on each, 100 GB on 16 processes. On 4 processes, 40 frames of
-  108 000 atoms kept by `save_every` took 280 MB more on each process;
-  written by the dump, less than 25 MB, whatever their number.
-- **The other processes would wait.** Every process started by `mpirun` is
-  held to the end of the script, and only LAMMPS uses them all: an analysis
-  on the main process, such as a dislocation analysis of every frame, leaves
-  the rest idle. In a script of its own it takes every core as threads of
-  MDAPY, or one frame per process as in
-  [Screening alloys in many processes](high-throughput.md). A large structure,
-  such as a polycrystal, is likewise better built in a script of its own and
-  written as a LAMMPS data file, which `void.py` then reads with
-  `mdapy.io.read` on the main process.
-- **Every process holds the whole system.** `comm.bcast` sends it to each, and
-  MDAPY gives LAMMPS all the atoms from each process, of which each keeps its
-  own. For tens of millions of atoms, run LAMMPS on an input of its own, which
-  reads a data file in pieces on the main process, each process keeping the
-  atoms of each piece that are its own.
+- **Frames kept in memory fill every process.** With `save_every`, LAMMPS gathers the
+  atoms of all processes into each process, so every process keeps every complete frame
+  until the script ends. This takes about 60 bytes per atom and frame on each process. A
+  hundred frames of a million atoms would take 6 GB on each process, or about 100 GB on 16
+  processes. In a test on 4 processes, keeping 40 frames of 108 000 atoms with
+  `save_every` took 280 MB more on each process. Writing them with the dump took less than
+  25 MB, whatever the number of frames.
+- **The other processes would wait.** All processes that `mpirun` starts stay until the
+  end of the script, but only LAMMPS uses them all. During an analysis on the main
+  process, such as a dislocation analysis of every frame, the others are idle. In its own
+  script, the analysis can use all cores, either with the threads of MDAPY or with one
+  frame per process as in [Screening alloys in many processes](high-throughput.md). For
+  the same reason, build a large structure, such as a polycrystal, in its own script and
+  write it as a LAMMPS data file. `void.py` can then read it with `mdapy.io.read` on the
+  main process.
+- **Every process holds the whole system.** `comm.bcast` sends it to each process. Each
+  process then passes all the atoms to LAMMPS, which keeps only those of its own part. For
+  tens of millions of atoms, run LAMMPS with its own input script instead. It reads a data
+  file in pieces on the main process, and each process keeps only its own atoms of each
+  piece.
 
 ## What to keep in mind
 
-- **Every line runs on every process** unless it is under `if main`: building
-  and analysing there would be repeated on each process, each with the whole
-  system, for the same result.
-- **Every LAMMPS call runs on every process**, never under `if main`: the
-  calculator's `compute`, `MolecularDynamics` and its `run` and `command`, and
-  what calls them, such as `minimize` with the LAMMPS calculator. A call made
-  by one process alone waits forever for the others.
-- **The processes need the same inputs.** Send them what the main process
-  made with `comm.bcast`, and give every random choice a seed.
-- **Files and messages come from the main process**; otherwise every process
-  writes the same file at once.
-- **`MDAPY_NUM_THREADS=1`** under `mpirun`: the processes already take the
-  cores, and threads of MDAPY in each would compete for them. The analysis,
-  in a script of its own, takes every core as threads.
-- **The trajectory depends on the number of processes**, by rounding: the
-  processes sum the forces in another order, and molecular dynamics makes the
-  difference grow, as in LAMMPS alone. Averages, such as the temperature or
-  the part of fcc atoms, agree.
-- **`minimize` gains less.** It moves the atoms in MDAPY, which takes every
-  force on every process at each step: on 8 processes, 1.6 times faster for
-  108 000 atoms against 7.2 times for molecular dynamics. For large systems,
-  the minimizer of LAMMPS runs on the processes alone:
+- **Every line runs on every process** unless it is under `if main`. Building and
+  analyzing outside of it would be repeated on each process, each with the whole system,
+  for the same result.
+- **Every LAMMPS call must run on every process**, so never put one under `if main`. This
+  holds for `compute` of the calculator, for `MolecularDynamics` with its `run` and
+  `command`, and for everything that calls them, such as `minimize` with the LAMMPS
+  calculator. A call that only one process makes waits forever for the others.
+- **The processes need the same inputs.** Use `comm.bcast` to send them what the main
+  process has made, and give a seed to every random choice.
+- **Write files and messages on the main process only.** Otherwise, every process writes
+  the same file at the same time.
+- **Set `MDAPY_NUM_THREADS=1` under `mpirun`.** The processes already use all cores, and
+  MDAPY threads in each of them would compete for the cores. The analysis has its own
+  script, where it can use every core as threads.
+- **The trajectory depends on the number of processes** because of rounding. The processes
+  add the forces in another order, and in molecular dynamics this small difference grows,
+  as it does in LAMMPS alone. Averages, such as the temperature or the fraction of fcc
+  atoms, agree.
+- **`minimize` gains less.** It moves the atoms in MDAPY, which needs all the forces on
+  every process at each step. With 108 000 atoms, 8 processes were 1.6 times as fast as
+  one, but 7.2 times as fast in molecular dynamics. For large systems, use the minimizer
+  of LAMMPS, which runs on the processes alone:
   `md.command("minimize 0 1e-6 1000 10000")`.
-- **A small system gains little** from many processes, as each holds few
-  atoms. One process with the threads of LAMMPS, such as
-  `cmdargs=["-k", "on", "t", "8", "-sf", "kk"]` with Kokkos, does as well.
+- **A small system gains little** from many processes, because each process holds only a
+  few atoms. One process with the threads of LAMMPS is as fast, for example with Kokkos:
+  `cmdargs=["-k", "on", "t", "8", "-sf", "kk"]`.
 
 ## See also
 
-- [The LAMMPS calculator](../simulation/potentials/lammps.md) and
-  [On many processes](../simulation/processes.md).
-- [Running molecular dynamics](../simulation/running.md) and
-  [Records and frames](../simulation/records.md).
+- [The LAMMPS calculator](../simulation/potentials/lammps.md) and [On many
+  processes](../simulation/processes.md).
+- [Running molecular dynamics](../simulation/running.md) and [Records and
+  frames](../simulation/records.md).
 - [Common neighbor analysis](../analysis/cna.md).
 
 Next, in Pictures and figures: [A movie that flies through a crystal](movie.md).

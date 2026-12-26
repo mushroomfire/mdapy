@@ -217,9 +217,9 @@ plugins:
             The DFT calculator: DFT 计算器
             Pseudopotentials and functionals: 赝势与泛函
             Cutoffs, k-points and their errors: 截断能、k 点及其误差
-            When the field does not converge: 自洽场不收敛时
+            When the field does not converge: 自洽迭代不收敛怎么办
             Logs, labels and restarts: 日志、标签与续算
-            GPUs, memory and precision: GPU、内存与精度
+            GPUs, memory and precision: GPU、显存与精度
             Magnetism: 磁性
             Magnetic states and first moments: 磁态与初始磁矩
             Constrained moments: 约束磁矩
@@ -243,7 +243,7 @@ plugins:
             Optical spectra: 光学谱
             Electron-phonon coupling: 电声耦合
             Surfaces and defects: 表面与缺陷
-            Slabs, dipoles and work functions: 平板、偶极与功函数
+            Slabs, dipoles and work functions: 平板模型、偶极与功函数
             Charged cells: 带电晶胞
             Excited states of defects: 缺陷的激发态
             Zero-field splitting: 零场分裂
@@ -399,7 +399,7 @@ plugins:
             Elastic constants of graphene: 石墨烯的弹性常数
             Machine-learned potentials and DFT: 机器学习势与 DFT
             A machine-learned potential for CrCoNi: CrCoNi 的机器学习势
-            Generated training sets for aluminium: 用生成结构构建铝的训练集
+            Generated training sets for aluminum: 用生成结构构建铝的训练集
             A potential from MDAPY's DFT: 用 MDAPY 的 DFT 得到势函数
             Many calculations: 大批量计算
             Screening alloys in many processes: 多进程筛选合金
@@ -980,7 +980,7 @@ nav:
           - Elastic constants of graphene: examples/graphene-elastic.md
       - Machine-learned potentials and DFT:
           - A machine-learned potential for CrCoNi: examples/crconi.md
-          - Generated training sets for aluminium: examples/aluminium-training.md
+          - Generated training sets for aluminum: examples/aluminium-training.md
           - A potential from MDAPY's DFT: examples/dft-potential.md
       - Many calculations:
           - Screening alloys in many processes: examples/high-throughput.md

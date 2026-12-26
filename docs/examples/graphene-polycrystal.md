@@ -1,16 +1,16 @@
 # A polycrystal of graphene
 
-Two-dimensional grains are a columnar polycrystal one layer thick. This page builds four
-grains of graphene with [`build_polycrystal`](../structures/build/polycrystals.md), lets the
-atoms at the boundaries settle with a potential, and finds the boundaries from the rings of
-the sheet.
+A polycrystal of a two-dimensional material is a columnar polycrystal one layer thick.
+This page builds four grains of graphene with
+[`build_polycrystal`](../structures/build/polycrystals.md) and relaxes the atoms at the
+boundaries with a potential. The rings of the sheet then show where the boundaries are.
 
 ## The grains
 
-The unit needs an orthogonal box, such as graphene with x and y along two directions of the
-plane and vacuum along z. The box of the polycrystal is no longer than the unit along z, so
-every grain spans it and turns about it. A `min_distance` of 1.2 Å removes atoms much closer
-than a bond across the boundaries:
+The unit needs an orthogonal box. For graphene, x and y lie along two directions in the
+plane, and there is vacuum along z. The box of the polycrystal is no longer than the unit
+along z, so every grain spans it and turns only about z. With a `min_distance` of 1.2 Å,
+atoms of neighboring grains that are much closer than a bond are removed:
 
 ```python
 import numpy as np
@@ -30,26 +30,28 @@ flakes = build_polycrystal(
 flakes.box.lengths  # 80, 80 and 10 Å
 ```
 
-A unit with two kinds of atoms, such as boron nitride with `elements=["B", "N"]`, goes the
-same way.
+You can do the same with a unit of two kinds of atoms, such as boron nitride with
+`elements=["B", "N"]`.
 
 ## The boundaries settle
 
-Minimizing and a short run at 300 K bond the atoms at the boundaries where they can reach
-each other, here with a [NEP](../simulation/potentials/nep.md) model of carbon trained with
-TorchNEP on the GAP-2017 data. The box follows the sheet with `barostat="xy"`.
+Next, minimize the energy and run a short simulation at 300 K, so that atoms at the
+boundaries form bonds where they can reach each other. The potential is a
+[NEP](../simulation/potentials/nep.md) model of carbon, trained with TorchNEP on the
+GAP-2017 data. With `barostat="xy"`, the box follows the sheet in its plane.
 
 !!! note "Cite the model and the data"
 
-    The model comes from [Wu et al. (2026), TorchNEP](../reference/references.md#wu2026torchnep),
-    trained on the data of [Deringer and Csányi (2017)](../reference/references.md#deringer2017).
-    Cite both when you use it.
+    The model comes from [Wu et al. (2026),
+    TorchNEP](../reference/references.md#wu2026torchnep), trained on the data of [Deringer
+    and Csányi (2017)](../reference/references.md#deringer2017). Cite both when you use
+    it.
 
 <!-- files: carbon -->
 
-Download the model [`nep.txt`](carbon/nep.txt) (a copy of `carbon/nep_torchnep.txt` of the
-[TorchNEP models](https://github.com/mushroomfire/TorchNEP_models)) into the working
-directory:
+Download the model [`nep.txt`](carbon/nep.txt) into the working directory. It is a copy of
+`carbon/nep_torchnep.txt` of the [TorchNEP
+models](https://github.com/mushroomfire/TorchNEP_models).
 
 ```python
 from mdapy.calculators import NEP
@@ -65,9 +67,9 @@ with MolecularDynamics(minimized, carbon, timestep=0.0005) as md:
 
 ## The rings show the boundaries
 
-[Ring statistics](../analysis/rings.md) finds hexagons inside the grains and other
-rings along their boundaries. A ring larger than `max_size`, here 20, is not found and stays
-white:
+[Ring statistics](../analysis/rings.md) finds hexagons inside the grains and other rings
+along the boundaries. It searches for rings of up to `max_size` atoms, here 20. Larger
+rings are not found and would stay white in the picture:
 
 ```python
 from mdapy.analysis import RingStatistics
@@ -114,16 +116,18 @@ write_png("images/graphene-polycrystal.png", np.hstack([by_grain, by_ring]))
 ![Grains of graphene](images/graphene-polycrystal.png)
 
 *Four grains of graphene, turned about the normal of the sheet, after 3 ps at 300 K. Left:
-the grains stay whole. Right: the rings up to 20 atoms, those of 10 or more in one color.
-Pentagons, heptagons and rings of four to nine atoms form where the boundaries closed; with
-this potential they closed whole, leaving no larger ring.*
+the atoms by grain. The grains stay whole. Right: the rings, by their number of atoms;
+rings of 10 or more would share one color. Along the boundaries, there are pentagons,
+heptagons and other rings of four to nine atoms. With this potential, the boundaries
+closed completely and left no larger ring.*
 
-The elastic constants and phonons of a perfect sheet are on [Sheets](../properties/sheets.md).
+For the elastic constants and phonons of a perfect sheet, see
+[Sheets](../properties/sheets.md).
 
 ## See also
 
-- [Polycrystals and twins](../structures/build/polycrystals.md) and
-  [Graphene on grain boundaries](../structures/build/graphene.md).
+- [Polycrystals and twins](../structures/build/polycrystals.md) and [Graphene on grain
+  boundaries](../structures/build/graphene.md).
 - [NEP](../simulation/potentials/nep.md), [Energy minimization](../simulation/minimize.md)
   and [Running molecular dynamics](../simulation/running.md).
 - [Ring statistics](../analysis/rings.md) and

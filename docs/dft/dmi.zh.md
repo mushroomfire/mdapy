@@ -1,8 +1,10 @@
 # Dzyaloshinskii–Moriya 相互作用
 
-<p class="runs-on" markdown>**运行于** NVIDIA GPU，或配合 ROCm 的 AMD GPU · [验证方法](verification.md#dzyaloshinskiimoriya-interaction)</p>
+<p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md#dzyaloshinskiimoriya-interaction)</p>
 
-在没有反演对称性的铁磁体中，自旋轨道耦合使磁矩偏好某一种旋转方向胜过另一种：这就是 Dzyaloshinskii–Moriya 相互作用（[Dzyaloshinsky 1958](../reference/references.md#dzyaloshinsky1958)，[Moriya 1960](../reference/references.md#moriya1960)）。它使 B20 晶体和薄膜出现长周期螺旋和斯格明子。`spiralization` 针对缓慢变化的磁矩给出它，方法是用小波矢平面[自旋螺旋](spin-spirals.md)及其上自旋轨道耦合的一阶项（[Heide et al. 2009](../reference/references.md#heide2009)）：
+在没有反演对称性的铁磁体中，自旋轨道耦合使磁矩更倾向于朝某一个方向旋转，而不是相反的方向。这就是 Dzyaloshinskii–Moriya 相互作用（[Dzyaloshinsky 1958](../reference/references.md#dzyaloshinsky1958)，[Moriya 1960](../reference/references.md#moriya1960)）。B20 结构的晶体和薄膜中的长周期螺旋和斯格明子就由它产生。
+
+`spiralization` 计算磁矩在空间中缓慢变化时这种相互作用的强度。它计算波矢很小的平面[自旋螺旋](spin-spirals.md)，再以一阶微扰加上自旋轨道耦合（[Heide 等 2009](../reference/references.md#heide2009)）：
 
 <!-- skip-test -->
 ```python
@@ -32,59 +34,77 @@ print(result.error)  # 拟合误差，每晶胞 meV Å
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `system` | System | | 晶胞，可含任意多个磁性原子 |
-| `calculator` | DFT | | 铁磁体的计算器，带 `magmoms`，不带 `spin_spiral` 和 `spin_orbit`；全相对论模守恒赝势 |
-| `mesh` | int32 或 (3,) int32 | 计算器的 k 点 | 沿每个倒格矢用于自旋轨道耦合的 k 点，在每个螺旋的密度下单遍计算 |
-| `log` | str、路径或流 | None | 每个螺旋一行并即时写出，铁磁体在先：波矢、能量、磁矩、步数和一阶项 |
+| `system` | System | | 晶胞，可以包含任意多个磁性原子 |
+| `calculator` | DFT | | 铁磁体的计算器。它需要 `magmoms` 和全相对论模守恒赝势，但不能设置 `spin_spiral` 或 `spin_orbit` |
+| `mesh` | int32 或 (3,) int32 | 计算器的 k 点 | 计算自旋轨道耦合所用的 k 点，即沿各倒格矢的数目。MDAPY 用每个螺旋的密度，在这些 k 点上求解一次能带 |
+| `log` | str、路径或流 | None | 文件或流，每算完一个螺旋就立即写入一行，铁磁体排在最前。内容为波矢、能量、磁矩、步数和一阶能量 |
 
-函数自行选择螺旋。螺旋沿晶体对称性确定整个张量所需的最少几个倒格矢方向：立方晶体或三重、四重对称的薄膜中只需一个。在等价的方向中取 k 点最多的矢量。沿含 N 个 k 点的矢量，波矢取其 2/N、4/N 和 6/N，因此 N 决定 q 有多小；N 至少为 12。像示例中那样拉长的网格用较少的 k 点就能得到小 q。
+## 螺旋的选取 { #the-spirals }
 
-**q**/2 因此是一个 k 点。螺旋的两种自旋位于 **k** − **q**/2 和 **k** + **q**/2。除非它们是同一组点，否则即使在没有磁矩的晶体中，两者的求和也不同，相差一个与 q 成线性的量，看起来像这个相互作用。要使两者成为同一组点，只要 **q** 是 k 点即可；**q**/2 是 k 点时，这组点还与铁磁体的网格相同，使螺旋的能量可与铁磁体的能量比较。
+`spiralization` 自己选取螺旋。它们沿尽可能少的几个倒格矢，只要结合晶体的对称性足以确定整个张量。在立方晶体以及具有三重或四重对称性的薄膜中，一个矢量就够了。如果几个矢量同样合适，就选 k 点最多的那个。
 
-有三项需要收敛，而 `error` 不包含其中任何一项：
+沿一个有 N 个 k 点的矢量，三个波矢 **q** 分别是该倒格矢的 2/N、4/N 和 6/N。因此 N 决定 **q** 能有多小，它至少为 12。像例子中那样拉长的网格，用不多的 k 点就能得到小的 **q**。
 
-- **自旋轨道耦合的 k 点** `mesh`。在金属中这是收敛最慢的一项。`mesh` 沿螺旋方向是计算器 k 点的整数倍，沿其他矢量可任意取。一遍计算的代价相当于自洽场的几步，因此密网格开销很小。
-- **自洽场的 k 点**，即计算器的 `kpoints`。与能量不同，相互作用对自洽场缺失部分是一阶的，因此无论 `mesh` 多密，它的误差都保留。应在同一 `mesh` 下比较两个自洽场网格。
-- **展宽和容差。** 容差取 1e-8 eV。使用宽展宽时应增加 `bands`：仍含电子的最高能带可能是一对自旋态中的一个，另一个就被漏掉了。超过满带的 1e-4 时给出警告。
+这样选取时，**q**/2 总是一个 k 点。这一点很重要，因为螺旋的两种自旋分别位于 **k** − **q**/2 和 **k** + **q**/2。如果这两组点不相同，那么即使晶体没有磁矩，两组点上的求和也不同，差值与 **q** 成正比，看起来就像这种相互作用。要让两组点相同，只需 **q** 是一个 k 点。而当 **q**/2 是 k 点时，它们还与铁磁体的网格相同，因此螺旋的能量可以与铁磁体的能量相比较。
 
-`spirals` 给出两种网格上的一阶项 `dmi_x` 和 `field_x`，由此立刻看出 k 点离收敛还有多远。
+## 收敛 { #convergence }
+
+有三项需要收敛。结果中的 `error` 不包含其中任何一项。
+
+- **自旋轨道耦合的 k 点，** 即 `mesh`。在金属中，这一项收敛得最慢。在螺旋的方向上，`mesh` 必须是计算器 k 点数的整数倍；在其他方向上可以任意选取。这一步的耗时只相当于自洽计算的几步，所以很密的网格代价也不大。
+- **自洽计算的 k 点，** 即计算器的 `kpoints`。密度的误差对能量没有一阶影响，但对这种相互作用有。所以无论 `mesh` 多密，这个误差都会保留。应在相同的 `mesh` 下比较两种 `kpoints`。
+- **展宽和容差。** 容差取 1e-8 eV。展宽较大时应增大 `bands`：如果最高的能带仍有电子，它可能属于一对自旋相反的能带，而另一条没有被计算。当这条能带中的电子超过满带的 1e-4 时，MDAPY 会发出警告。
+
+从 `spirals` 表可以直接看出 k 点离收敛还有多远，因为它列出两套网格上的一阶能量：`dmi_x` 对应 `mesh`，`field_x` 对应计算器的 k 点。
 
 ## 结果 { #results }
 
-`spiralization` 返回一个 `Spiralization`，其数组是只读的：
+`spiralization` 返回 `Spiralization`，其中的数组都是只读的：
 
 | 名称 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `tensor` | (3, 3) float64 | 每晶胞 meV Å | D：磁矩绕单位矢量 **n** 旋转、波矢 **q** 很小的螺旋，每晶胞能量为 **n** · D **q** |
+| `tensor` | (3, 3) float64 | 每晶胞 meV Å | D。若螺旋的 **q** 很小，磁矩绕单位矢量 **n** 旋转，则每晶胞的能量为 **n** · D **q** |
 | `density` | (3, 3) float64 | mJ/m² | D 除以晶胞体积 |
-| `error` | float64 | 每晶胞 meV Å | 对 q 拟合的误差 |
-| `stiffness` | (3, 3) float64 或 None | 每晶胞 meV Å² | 无自旋轨道耦合的平面螺旋能量 **q** · S **q** 中的 S；当螺旋方向不足以确定它时为 None |
-| `spirals` | polars.DataFrame | | 每个螺旋一行：`q1`、`q2`、`q3`（分数），`qx`、`qy`、`qz`（1/Å），`energy`（每晶胞 meV，不含自旋轨道耦合，相对铁磁体），`dmi_x`、`dmi_y`、`dmi_z`（每晶胞 meV，磁矩绕 x、y、z 旋转的一阶项），`field_x`、`field_y`、`field_z`（自洽场 k 点上的同一量），`moment`（Bohr 磁子，各球磁矩中最大者）和 `iterations` |
-| `mesh` | (3,) int32 | | 自旋轨道耦合的 k 点 |
-| `field_mesh` | (3,) int32 | | 自洽场的 k 点 |
+| `error` | float64 | 每晶胞 meV Å | 对 q 拟合的误差（见下文） |
+| `stiffness` | (3, 3) float64 或 None | 每晶胞 meV Å² | S，即交换刚度。没有自旋轨道耦合时，平面螺旋的能量为 **q** · S **q**。螺旋的方向不足以确定它时为 None |
+| `spirals` | polars.DataFrame | | 每个螺旋一行：`q1`、`q2`、`q3`（分数坐标），`qx`、`qy`、`qz`（1/Å），`energy`（每晶胞 meV，相对于铁磁体，不含自旋轨道耦合），`dmi_x`、`dmi_y`、`dmi_z`（每晶胞 meV，磁矩绕 x、y、z 旋转时自旋轨道耦合的一阶能量），`field_x`、`field_y`、`field_z`（同一个量，但在自洽计算的 k 点上），`moment`（Bohr 磁子，各原子球内磁矩的最大值）和 `iterations` |
+| `mesh` | (3,) int32 | | 计算自旋轨道耦合的 k 点 |
+| `field_mesh` | (3,) int32 | | 自洽计算的 k 点 |
 
-张量的行是轴 **n**，列是 **q** 的方向。沿 **q** 方向随 **r** 前进，磁矩绕 **n** 逆时针旋转。张量具有晶体的对称性：B20 晶体中为 D 乘单位矩阵；对称性 3m 或 4mm、法线沿 z 的薄膜中只有 D<sub>xy</sub> = −D<sub>yx</sub>。晶体的镜像给出相反的符号。
+**张量。** `tensor` 和 `density` 的行对应转轴 **n** 的方向，列对应 **q** 的方向。当 **r** 沿 **q** 前进时，磁矩绕 **n** 逆时针旋转。张量具有晶体的对称性。在 B20 晶体中，它等于 D 乘以单位矩阵。对法线沿 z、对称性为 3m 或 4mm 的薄膜，只有 D<sub>xy</sub> = −D<sub>yx</sub> 不为零。对晶体的镜像，张量的符号相反。
 
-**拟合。** 三个螺旋的一阶项 A(q) 用 D q + c q³ + e q⁵ 拟合，恰好通过三点。`error` 是 D 与两种 D q + c q³ 拟合（分别取前两个螺旋和全部三个）结果的最大差别；若对称张量对能量的偏差更大，则取该偏差。三次项有多大取决于材料和 q 的范围：在 [FeGe](verification.md#fege) 中，它在第一个螺旋（0.11 1/Å）处是 D q 的 2 %，在第三个（0.34 1/Å）处约 15 %。只有多个 q 才能显现出它，因此用三个螺旋。当 `error` 相对 D 不小时，应沿螺旋方向增加 k 点。
+**拟合。** MDAPY 用 D q + c q³ + e q⁵ 拟合三个螺旋的一阶能量 A(q)，拟合曲线经过全部三个点。为估计误差，还用 D q + c q³ 拟合两次，一次只用前两个螺旋，一次用全部三个。`error` 是这些拟合之间 D 的最大变化。如果具有晶体对称性的张量与螺旋斜率的偏差比这更大，`error` 就取这个偏差。
 
-B20 晶体中能量最低的波矢为 −D/2S，螺旋的螺距为 4πS/|D|。不要把它当作预言：对 FeGe，这类计算给出 [1000 到 1560 Å](verification.md#fege)，而实测为 700 Å。
+三次项有多大取决于材料和 q 的范围，而且只有用多个 q 才能看出来，所以要计算三个螺旋。在 [FeGe](verification.md#fege) 中，第一个螺旋（0.11 1/Å）处的三次项是 D q 的 2 %，第三个螺旋（0.34 1/Å）处约为 15 %。如果 `error` 与 D 相比不算小，应增加螺旋方向上的 k 点。
 
-`spiral_energies(system, calculator, q, spin_orbit=True)` 是其下一层：除能量外，它的 `SpiralEnergies` 还包含 `dmi`（(Q, 3) float64，磁矩绕 x、y、z 旋转的一阶项，meV 每磁性原子）和 `dmi_atoms`（(Q, N, 3) float64，每个原子的自旋轨道耦合部分）。每个螺旋的 **q**/2 必须是 k 点。
+**螺距。** 在 B20 晶体中，波矢为 −D/2S 时能量最低，螺旋的螺距为 4πS/|D|。不要把它当作预测值。对 FeGe，这类计算得到 [1000 到 1560 Å](verification.md#fege)，而实验测得的螺距是 700 Å。
+
+**单个螺旋的能量。** `spiral_energies(system, calculator, q, spin_orbit=True)` 计算你指定的螺旋，每个螺旋的 **q**/2 必须是 k 点。它返回的 `SpiralEnergies` 除能量外还有两个数组，单位都是每个磁性原子 meV：`dmi`，(Q, 3) float64，磁矩绕 x、y、z 旋转时的一阶能量；`dmi_atoms`，(Q, N, 3) float64，每个原子的自旋轨道耦合的贡献。
 
 ## 错误 { #errors }
 
-当晶体对称性不允许这种相互作用（如有反演）、沿螺旋方向的 k 点少于 12、`mesh` 在这些方向上不是该 k 点数的整数倍时，`spiralization` 抛出 `InvalidParameter`。带 `spin_orbit` 的 `spiral_energies` 在 **q** 的一半不是 k 点时抛出它。两者在没有全相对论赝势时，以及遇到[螺旋](exchange.md#errors)不支持的设置（超软和 PAW 赝势、DFT+U、`"r2scan"`、`"hse"`、混合精度和约束磁矩）时都抛出它。单遍计算中某条能带不收敛时抛出 `CalculationFailed`。
+以下情况 `spiralization` 抛出 `InvalidParameter`：
+
+- 晶体的对称性不允许这种相互作用，例如有反演对称性；
+- 螺旋方向上的 k 点少于 12 个；
+- `mesh` 不是螺旋方向上 k 点数的整数倍。
+
+`spin_orbit=True` 时，如果 **q**/2 不是 k 点，`spiral_energies` 抛出该异常。
+
+如果没有任何全相对论赝势，`spiralization` 以及 `spin_orbit=True` 时的 `spiral_energies` 也会抛出该异常。对[自旋螺旋](exchange.md#errors)不支持的各种设置，两个函数都会抛出该异常：超软赝势和 PAW 赝势、计算器设置了 `spin_orbit`、DFT+U、`"r2scan"`、`"hse"`、混合精度、约束磁矩、`total_magnetization` 和 `relax_moments`。
+
+如果有螺旋不收敛，或者有能带在计算自旋轨道耦合的 k 点上不收敛，则抛出 `CalculationFailed`。
 
 ## 定义 { #definition }
 
-全相对论模守恒赝势精确地等于对两种自旋相同的部分加自旋轨道耦合。对每个 l，用 j = l ± 1/2 的投影子，
+全相对论模守恒赝势可以严格地分成两部分：一部分对两种自旋相同，另一部分是自旋轨道耦合。用 j = l ± 1/2 的分量 $V_{l\pm}$ 表示，即
 
 $$
 V = \sum_l \frac{(l+1) V_{l+} + l V_{l-}}{2l+1}
   + \sum_l \frac{2}{2l+1} \left( V_{l+} - V_{l-} \right) \mathbf L \cdot \mathbf S .
 $$
 
-螺旋的自洽场取第一部分。（不带 `spin_orbit` 的计算器则对每对取一个平均投影子，与之接近但不相等。）第二部分中只有沿磁矩轴的 L<sub>n</sub>S<sub>n</sub> 有一阶贡献：其余分量随螺旋旋转，在晶体上抵消。由 Hellmann–Feynman 定理，自由能的改变等于第二部分在不含它时的能带中的期望值：
+螺旋的自洽计算使用第一个求和。（在其他不设置 `spin_orbit` 的计算中，计算器把每对投影子平均成一个，这与第一个求和接近，但不相等。）在第二个求和中，只有沿磁矩转轴的 L<sub>n</sub>S<sub>n</sub> 有一阶贡献。其他分量随螺旋旋转，在整个晶体中相互抵消。由 Hellmann–Feynman 定理，自由能的变化等于这一项在不含它的能带中的期望值：
 
 $$
 E(\mathbf n, \mathbf q) = \mathbf n \cdot \mathbf A(\mathbf q), \qquad
@@ -92,14 +112,16 @@ A_a(\mathbf q) = \sum_{\mathbf k b} f_{\mathbf k b}
 \langle \psi_{\mathbf k b} | \textstyle\sum_l \frac{2}{2l+1} (V_{l+} - V_{l-}) L_a S_z | \psi_{\mathbf k b} \rangle ,
 $$
 
-其中 S<sub>z</sub> 在自旋坐标架中沿该轴。因此一次自洽场就给出所有轴 **n** 的能量。晶胞中磁性原子间的相位由螺旋的自洽场决定，而不是固定为 **q** · **x**。**A** 是 **q** 的奇函数，D 是它在零点的斜率。对缓慢变化的单位磁化强度 **e**(**r**)，能量密度为
+其中 S<sub>z</sub> 沿自旋坐标系中的转轴方向。因此，一次自洽计算就足以得到所有转轴 **n** 的结果。晶胞中各磁性原子之间的相位由螺旋的自洽计算得到，并不固定为 **q** · **x**。
+
+**A** 是 **q** 的奇函数，D 是它在零点的斜率。对缓慢变化的单位磁化强度 **e**(**r**)，能量密度为
 
 $$
 w = \sum_{aj} \frac{D_{aj}}{V} \left( \mathbf e \times \partial_j \mathbf e \right)_a ,
 $$
 
-在 B20 晶体中为 −(D/V) **e** · (∇ × **e**)：通常写法 w = D **e** · (∇ × **e**) 中的 D 符号相反。负的 D 偏好右手螺旋。
+在 B20 晶体中，它等于 −(D/V) **e** · (∇ × **e**)。因此，这里的 D 与常见形式 w = D **e** · (∇ × **e**) 中的 D 符号相反。D 为负时，右手螺旋的能量更低。
 
-**这是一阶方法。** 它在自旋轨道耦合相对交换劈裂很弱时成立。在铁和铂的一个测试晶体中，它比带完整耦合的超胞[大 7 到 18 %](verification.md#the-supercell-with-the-whole-coupling)；FeGe 的差别没有测过。不计算二阶项、原子对之间的相互作用 D<sub>ij</sub>，以及子格磁矩偏离螺旋平面的倾斜。
+**这是一阶方法。** 只有自旋轨道耦合比交换劈裂弱得多时，它才成立。在一个铁铂测试晶体中，它的结果比包含完整耦合的超胞[大 7 到 18 %](verification.md#the-supercell-with-the-whole-coupling)。对 FeGe，这个差别有多大还不知道。MDAPY 不计算二阶项、原子对之间的相互作用 D<sub>ij</sub>，也不计算亚晶格磁矩偏离螺旋平面的倾斜。
 
-<!-- translated from dd848f9e7acc -->
+<!-- translated from 6d5a5b91207a -->

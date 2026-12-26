@@ -266,8 +266,10 @@ public:
     int size() const { return static_cast<int>(threads_.size()); }
 
     // Runs the job on the calling thread and as many workers as it has
-    // chunks beyond one, and returns once each of them has left the job. The
-    // calling thread polls the monitor between its chunks and while it waits.
+    // chunks beyond one, and returns once each of them that began has left the
+    // job. Once no chunk is left the others are not waited for: on a busy
+    // machine it can take milliseconds until they get a core. The calling
+    // thread polls the monitor between its chunks and while it waits.
     void run(Job& job, MonitorClock& clock) {
         const auto helpers = static_cast<int>(std::min<std::int64_t>(size(), job.nchunks - 1));
         // the calling thread is the last party
@@ -277,9 +279,12 @@ public:
         state_.store((generation << kHelperBits) | static_cast<std::uint64_t>(helpers));
         wake(helpers);
         job.run_chunks(helpers, [&] { clock.poll(job); });
+        // the workers before `first` have left the job or can no longer begin
+        int first = 0;
         const auto finished = [&] {
-            for (int i = 0; i < helpers; ++i) {
-                if (sleepers_[static_cast<std::size_t>(i)].finished.load() != generation) {
+            for (; first < helpers; ++first) {
+                Sleeper& s = sleepers_[static_cast<std::size_t>(first)];
+                if (!s.claim(generation) && s.finished.load() != generation) {
                     return false;
                 }
             }
@@ -309,6 +314,22 @@ private:
         std::atomic<bool> asleep{false};
         // the last generation the worker has left, which only it writes
         alignas(64) std::atomic<std::uint64_t> finished{0};
+        // the last generation that the worker has begun or that the calling
+        // thread has withdrawn from it
+        std::atomic<std::uint64_t> claimed{0};
+
+        // Takes the generation for the worker, which then begins it, or for
+        // the calling thread, which then need not wait: true for the first of
+        // the two, and false for a worker that comes after later generations.
+        bool claim(std::uint64_t generation) {
+            std::uint64_t last = claimed.load();
+            while (last < generation) {
+                if (claimed.compare_exchange_weak(last, generation)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     };
 
     // Wakes the first count workers where they sleep.
@@ -351,7 +372,7 @@ private:
             }
             const std::uint64_t state = state_.load();
             seen = state >> kHelperBits;
-            if (static_cast<std::uint64_t>(index) < (state & kHelpers)) {
+            if (static_cast<std::uint64_t>(index) < (state & kHelpers) && sleeper.claim(seen)) {
                 job_.load(std::memory_order_relaxed)->run_chunks(index, [] {});
                 sleeper.finished.store(seen);
                 if (caller_waiting_.load()) {

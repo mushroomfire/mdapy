@@ -51,15 +51,17 @@ system = from_ovito(import_file("run.dump").compute(10))  # 第 10 帧
 | `ptm_rmsd`、`ptm_interatomic_distance`、`ptm_orientation` | `RMSD`、`Interatomic Distance`、`Orientation` |
 | `shear_strain`、`volumetric_strain`、`d2min` | `Shear Strain`、`Volumetric Strain`、`Nonaffine Squared Displacement` |
 | `voronoi_volume` | `Atomic Volume` |
-| 其他数值列 | 同名属性；`movable` 为 0 和 1 |
+| 其他数值列 | 同名属性；`movable` 为 0 和 1；张量（例如 `atomic_virials`）按行展开为 9 个分量 |
 | 拓扑 | 键、键角、二面角和反常二面角，带各自的类型和 type label；每个键记录其第二个原子离第一个最近的周期镜像 |
 | `info` | 全局属性 |
 
 `from_ovito` 总是给出 `type` 列，当类型名是化学符号时带 `element`，是其他名称时带 `type_label`。其他属性变为以其名称命名的列（小写并以下划线连接），例如 `Selection` 变为 `selection`；字符串属性略去。两个方向上的数值都保持 MDAPY 的单位；OVITO 自身不假定任何单位。
+
+如果 `type` 中的一个编号代表两种元素，`to_ovito` 抛出 `InvalidParameter`，因为 OVITO 的每个类型只有一个名称。`system.drop("type")` 使类型按元素编号。
 
 ## 另见 { #see-also }
 
 - [OVITO 的 Python 模块](https://docs.ovito.org/python/)。
 - [MDAPY、OVITO 与 freud](../../performance/comparison.md)：三者共有的分析的耗时。
 
-<!-- translated from 9a703251dbb1 -->
+<!-- translated from 1216a164b9b9 -->

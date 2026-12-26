@@ -21,6 +21,76 @@ from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 _SINGLE_POINT = {"NSW": 0, "IBRION": -1, "ISIF": 2}
 
 
+# INCAR tags with values for each atom, in the order of the POSCAR, and how many
+# https://www.vasp.at/wiki/index.php/Category:INCAR_tag
+_PER_ATOM = {
+    "MAGMOM": (1, 3),
+    "M_CONSTR": (3,),
+    "EFOR": (3,),
+    "PHON_BORN_CHARGES": (9,),
+}
+
+
+# INCAR tags that go by the lattice vectors: three numbers, or one of b and
+# one of c. EFOR, M_CONSTR, SAXIS and EFIELD_PEAD are along x, y and z
+_THREE_VECTORS = ("DIPOL", "QSPIRAL")
+_OF_B_AND_C = (("NGY", "NGZ"), ("NGYF", "NGZF"), ("NKREDY", "NKREDZ"))
+
+
+def _numbers(tag: str, value: Any, why: str) -> list[str]:
+    """The numbers of a tag, also from text with 2*1.0 for 1.0 1.0."""
+    values: list[str] = []
+    for word in _incar_value(value).split():
+        times, star, number = word.rpartition("*")
+        try:
+            float(number)
+            values += [number] * (int(times) if star else 1)
+        except ValueError:
+            raise InvalidParameter(
+                f"{tag} must be numbers, {why}, not {value!r}"
+            ) from None
+    return values
+
+
+def _in_order(tag: str, value: Any, order: np.ndarray) -> Any:
+    """The values of a tag of each atom in the order of the POSCAR."""
+    values = _numbers(
+        tag,
+        value,
+        "to follow the atoms into the POSCAR, which holds those of each element "
+        "together",
+    )
+    if len(values) not in [k * len(order) for k in _PER_ATOM[tag]]:
+        raise InvalidParameter(
+            f"{tag} has {len(values)} values for {len(order)} atoms: it needs "
+            + " or ".join(str(k) for k in _PER_ATOM[tag])
+            + " for each"
+        )
+    return np.reshape(values, (len(order), -1))[order]
+
+
+def _with_b_and_c_swapped(tags: dict[str, Any]) -> dict[str, Any]:
+    """The tags for a POSCAR whose b and c are the c and b of the system."""
+    tags = dict(tags)
+    why = "to follow the lattice vectors of a left-handed box into the POSCAR"
+    for tag in _THREE_VECTORS:
+        if tag in tags:
+            values = _numbers(tag, tags[tag], why)
+            if len(values) != 3:
+                raise InvalidParameter(f"{tag} needs 3 values, not {len(values)}")
+            tags[tag] = [values[0], values[2], values[1]]
+    if "IDIPOL" in tags:  # 1, 2 or 3: along a, b or c; 4: all
+        direction = _numbers("IDIPOL", tags["IDIPOL"], why)
+        tags["IDIPOL"] = [{"2": "3", "3": "2"}.get(v, v) for v in direction]
+    for b, c in _OF_B_AND_C:
+        of_b, of_c = tags.pop(b, None), tags.pop(c, None)
+        if of_c is not None:
+            tags[b] = of_c
+        if of_b is not None:
+            tags[c] = of_b
+    return tags
+
+
 def _incar_value(value: Any) -> str:
     if isinstance(value, bool):
         return ".TRUE." if value else ".FALSE."
@@ -39,7 +109,9 @@ class VASP(Calculator):
     incar : mapping, optional
         INCAR tags, such as ``{"ENCUT": 520, "EDIFF": 1e-6, "ISMEAR": 1,
         "SIGMA": 0.1}``. NSW, IBRION and ISIF are set for a single point
-        with the stress and may not be given.
+        with the stress and may not be given. Tags with values for each atom,
+        MAGMOM, M_CONSTR, EFOR and PHON_BORN_CHARGES, take them in the order
+        of the atoms of the system.
     kpoints : sequence of int32, optional
         A Gamma-centered mesh of k-points, three numbers. Default none: VASP
         then takes KSPACING from the INCAR.
@@ -155,11 +227,13 @@ class VASP(Calculator):
         here = self.directory
         here.mkdir(parents=True, exist_ok=True)
         write(here / "POSCAR", system.gather(order), format="poscar")
-        self.__write_incar(here / "INCAR")
+        # the POSCAR of a left-handed box has b and c swapped
+        swapped = np.linalg.det(system.box.matrix) < 0
+        self.__write_incar(here / "INCAR", order, swapped)
         if self.kpoints is not None:
             a, b, c = self.kpoints
-            if np.linalg.det(system.box.matrix) < 0:
-                b, c = c, b  # as the lattice vectors in the POSCAR
+            if swapped:
+                b, c = c, b
             mesh = f"{a} {b} {c}"
             (here / "KPOINTS").write_text(f"MDAPY\n0\nGamma\n{mesh}\n0 0 0\n")
         else:
@@ -194,8 +268,13 @@ class VASP(Calculator):
             volume=system.box.volume,
         )
 
-    def __write_incar(self, path: Path) -> None:
+    def __write_incar(self, path: Path, order: np.ndarray, swapped: bool) -> None:
         tags = {**self.incar, **_SINGLE_POINT}
+        if swapped:
+            tags = _with_b_and_c_swapped(tags)
+        if (np.diff(order) < 0).any():  # the POSCAR has the atoms in another order
+            for tag in _PER_ATOM.keys() & tags.keys():
+                tags[tag] = _in_order(tag, tags[tag], order)
         path.write_text(
             "".join(f"{tag} = {_incar_value(value)}\n" for tag, value in tags.items())
         )

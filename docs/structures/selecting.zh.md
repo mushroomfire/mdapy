@@ -50,7 +50,7 @@ same = crystal.filter("positions.z > 10 and element == 'Ni'")
 assert len(upper_nickel) == len(same)
 ```
 
-不给条件时，`filter` 保留所有原子。值缺失的原子（例如从文件读入的某列中的空值）不满足条件。
+不给条件时，`filter` 保留所有原子。值缺失的原子（例如从文件读入的某列中的空值）不满足条件。与 NumPy 一样，除 `!=` 外，与 NaN 的比较都为假：`v > 2` 和 `v < 2` 都不选 `v` 为 NaN 的原子，而 `not v < 2` 会选中它们。在 polars 表达式中，NaN 大于任何数，因此 `pl.col("v") > 2` 会选中它们。
 
 ### 文本形式的条件 { #conditions-as-text }
 
@@ -174,7 +174,7 @@ layers = crystal.sort("positions.z", "positions.x", descending=[True, False])
 by_element = crystal.sort("element")  # 按原子序数：先是 Ni (28)，然后是 Cu (29)
 ```
 
-键相等的原子保持原有顺序，因此排序结果可重复。元素按原子序数排序，而不是按字母顺序。
+键相等的原子保持原有顺序，因此排序结果可重复。元素按原子序数排序，而不是按字母顺序。NaN 视为大于任何数：排在最后，`descending=True` 时排在最前。
 
 ## 选择或重排之后 { #after-selecting-or-reordering }
 
@@ -205,6 +205,7 @@ nl.fits(crystal.sort("id"))  # False：原子顺序不同
 | 原因 | 信息 |
 |---|---|
 | 未知的列 | `no column 'charge'; the columns are positions, element, id` |
+| 未知的化学符号 | `unknown chemical symbol 'Cuu' (symbols are written as 'Cu')` |
 | 数组列未指定分量 | `positions has 3 components; write one of positions.0, positions.1, positions.2, positions.x, positions.y, positions.z` |
 | 未知的分量 | `stress has no component 'xx'; write one of stress.0, …` |
 | 不是 Python 表达式的文本 | `cannot read the condition 'type >': invalid syntax` |
@@ -214,4 +215,4 @@ nl.fits(crystal.sort("id"))  # False：原子顺序不同
 | 索引超出范围、重复或不是整数 | `atom index out of range for 864 atoms`, `atom indices must not repeat` |
 | `sort` 没有给键 | `give a column to sort by` |
 
-<!-- translated from c32a84ce01b7 -->
+<!-- translated from a19dd99f5bbf -->

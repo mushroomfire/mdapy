@@ -40,7 +40,7 @@ def test_a_single_point_as_vasp_would_give_it(tmp_path):
     system = alloy()
     folder = potcars(tmp_path / "potpaw_PBE", "Cu", "Ni_pv")
     vasp = VASP(
-        {"encut": 400, "ediff": 1e-6, "lreal": False, "magmom": [1.0, 2.0]},
+        {"encut": 400, "ediff": 1e-6, "lreal": False, "magmom": "32*1.5"},
         kpoints=(3, 3, 3),
         potcars=folder,
         setups={"Ni": "Ni_pv"},
@@ -59,7 +59,7 @@ def test_a_single_point_as_vasp_would_give_it(tmp_path):
         "ENCUT = 400",
         "EDIFF = 1e-06",
         "LREAL = .FALSE.",
-        "MAGMOM = 1.0 2.0",
+        "MAGMOM = " + " ".join(["1.5"] * 32),  # of each atom, in the POSCAR's order
         "NSW = 0",
         "IBRION = -1",
         "ISIF = 2",
@@ -173,6 +173,108 @@ def test_invalid_parameters():
         VASP(kpoints=(3.0, 3.0, 3.0))
     with pytest.raises(InvalidParameter, match="at least 1"):
         VASP(kpoints=(3, 0, 3))
+
+
+@pytest.mark.parametrize(
+    "tag, given, written",
+    [
+        ("MAGMOM", [5, -1, 4, -2], "5 4 -1 -2"),
+        ("magmom", "2*5.0 2*-1", "5.0 -1 5.0 -1"),
+        ("MAGMOM", ["2*5", 4, -2], "5 4 5 -2"),
+        ("MAGMOM", np.arange(12).reshape(4, 3), "0 1 2 6 7 8 3 4 5 9 10 11"),
+        ("M_CONSTR", "3*0 1 2 3 6*1.5", "0 0 0 1.5 1.5 1.5 1 2 3 1.5 1.5 1.5"),
+        ("EFOR", list(range(12)), "0 1 2 6 7 8 3 4 5 9 10 11"),
+    ],
+)
+def test_values_of_each_atom_follow_the_atoms(tmp_path, tag, given, written):
+    """The POSCAR holds the atoms of an element together: the moments too."""
+    folder = potcars(tmp_path / "pp", "Fe", "Ni")
+    system = mdapy.System(
+        [[0, 0, 0], [1.8, 1.8, 0], [3.6, 0, 0], [5.4, 1.8, 0]],
+        mdapy.Box([7.2, 3.6, 3.6]),
+        elements=["Fe", "Ni", "Fe", "Ni"],
+    )
+
+    def incar(system, value):
+        vasp = VASP({tag: value}, potcars=folder, directory=tmp_path, command="false")
+        with pytest.raises(CalculationFailed):  # the files are what counts here
+            vasp.compute(system)
+        return (tmp_path / "INCAR").read_text().splitlines()[0]
+
+    assert incar(system, given) == f"{tag.upper()} = {written}"
+    # in the order of the POSCAR already: as given
+    grouped = system.gather([0, 2, 1, 3])
+    assert incar(grouped, "4*1 # all") == f"{tag.upper()} = 4*1 # all"
+    vasp = VASP({tag: "4*1 # all"}, potcars=folder, directory=tmp_path)
+    with pytest.raises(InvalidParameter, match="must be numbers"):
+        vasp.compute(system)
+    vasp = VASP({tag: [1, 2, 3]}, potcars=folder, directory=tmp_path)
+    with pytest.raises(InvalidParameter, match="has 3 values for 4 atoms"):
+        vasp.compute(system)
+
+
+def test_tags_of_atoms_and_of_vectors_in_a_left_handed_box(tmp_path):
+    """b and c are swapped in the POSCAR: values along x, y and z only follow
+    their atoms, those along the lattice vectors follow the vectors."""
+    folder = potcars(tmp_path / "pp", "Fe", "Ni")
+    system = mdapy.System(
+        [[0, 0, 0], [1, 2, 3], [2, 1, 5]],
+        mdapy.Box([[0, 4, 0], [5, 0, 0], [0, 0, 6]]),
+        elements=["Fe", "Ni", "Fe"],
+    )
+    vectors = np.arange(9.0).reshape(3, 3)
+
+    def run(system, **tags):
+        vasp = VASP(tags, potcars=folder, directory=tmp_path, command="false")
+        with pytest.raises(CalculationFailed):  # the files are what counts here
+            vasp.compute(system)
+        lines = (tmp_path / "INCAR").read_text().splitlines()
+        return mdapy.io.read(tmp_path / "POSCAR"), dict(x.split(" = ") for x in lines)
+
+    tags = {
+        "EFOR": vectors,
+        "M_CONSTR": vectors,
+        "MAGMOM": [1, 2, 3],
+        "SAXIS": [0, 1, 2],
+        "DIPOL": "2*0.1 0.3",
+        "QSPIRAL": [0, 0.25, 0.5],
+        "IDIPOL": 3,
+        "NGY": 40,
+        "NGZ": 48,
+        "NKREDZ": 2,
+    }
+    written, incar = run(system, **tags)
+    order = [0, 2, 1]
+    np.testing.assert_allclose(
+        written.box.matrix, system.box.matrix[[0, 2, 1]], atol=1e-12
+    )
+    # the same places in space, so that vectors along x, y and z stay as they are
+    np.testing.assert_allclose(
+        written["positions"], system["positions"][order], atol=1e-12
+    )
+    for tag in ("EFOR", "M_CONSTR"):
+        values = np.array(incar[tag].split(), dtype=float).reshape(3, 3)
+        np.testing.assert_array_equal(values, vectors[order])
+    assert incar["MAGMOM"] == "1 3 2"
+    assert incar["SAXIS"] == "0 1 2"
+    assert incar["DIPOL"] == "0.1 0.3 0.1"
+    assert incar["QSPIRAL"] == "0 0.5 0.25"
+    assert incar["IDIPOL"] == "2"
+    assert (incar["NGY"], incar["NGZ"]) == ("48", "40")
+    assert incar["NKREDY"] == "2" and "NKREDZ" not in incar
+    assert run(system, IDIPOL=4)[1]["IDIPOL"] == "4"
+    # nothing changes in a right-handed box
+    right = system.with_box(mdapy.Box([4, 5, 6]))
+    incar = run(right, IDIPOL=3, QSPIRAL=[0, 0.25, 0.5], NGY=40)[1]
+    assert (incar["IDIPOL"], incar["QSPIRAL"], incar["NGY"]) == (
+        "3",
+        "0 0.25 0.5",
+        "40",
+    )
+    for wrong, message in (([0, 1], "needs 3 values"), ("a b c", "must be numbers")):
+        vasp = VASP({"DIPOL": wrong}, potcars=folder, directory=tmp_path)
+        with pytest.raises(InvalidParameter, match=message):
+            vasp.compute(system)
 
 
 def test_the_mesh_follows_the_lattice_vectors_of_a_left_handed_box(tmp_path):

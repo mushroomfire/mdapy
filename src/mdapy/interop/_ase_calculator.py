@@ -24,6 +24,9 @@ _NEEDS = {
     "stress": "virial",
     "stresses": "atomic_virials",
 }
+# Arrays of ase.Atoms that ASE compares itself, or no MDAPY calculator reads.
+_COMPARED = {"positions", "numbers", "initial_charges", "initial_magmoms"}
+_UNREAD = {"momenta", "masses", "tags"}
 
 
 def _voigt(tensors: np.ndarray) -> np.ndarray:
@@ -71,6 +74,20 @@ def to_ase_calculator(calculator: Calculator) -> Any:
         def __init__(self) -> None:
             super().__init__()
             self.mdapy = calculator
+
+        def check_state(self, atoms, tol=1e-15):
+            """What changed since the last calculation: for ASE only the
+            positions, elements, cell, charges and initial moments, here also
+            the other arrays, which an MDAPY calculator may read, such as
+            magmoms."""
+            changes = super().check_state(atoms, tol=tol)
+            if self.atoms is None:
+                return changes
+            before, now = self.atoms.arrays, atoms.arrays
+            for name in sorted((before.keys() | now.keys()) - _COMPARED - _UNREAD):
+                if not np.array_equal(before.get(name), now.get(name)):
+                    changes.append(name)
+            return changes
 
         def calculate(
             self, atoms=None, properties=("energy",), system_changes=all_changes
@@ -167,7 +184,11 @@ class _FromASE(Calculator):
                 atoms.get_potential_energies(), dtype=np.float64
             )
         if "forces" in wanted:
-            values["forces"] = np.array(atoms.get_forces(), dtype=np.float64)
+            values["forces"] = np.array(
+                # of every atom, also those that movable holds
+                atoms.get_forces(apply_constraint=False),
+                dtype=np.float64,
+            )
         volume = system.box.volume
         if "virial" in wanted:
             values["virial"] = -atoms.get_stress(voigt=False) * volume

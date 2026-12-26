@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1315,6 +1315,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1337,14 +1402,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1392,6 +1457,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1410,14 +1479,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1560,75 +1629,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2041,12 +2041,13 @@
 
 
 <h1 id="7-a-nanoparticle-melts">7. A nanoparticle melts<a class="headerlink" href="#7-a-nanoparticle-melts" title="Permanent link">&para;</a></h1>
-<p>Lesson 4 read a trajectory, a sequence of systems, from files. This lesson makes
-one: it heats a copper nanoparticle until it melts and watches it happen. The molecular dynamics runs in MDAPY itself, with its
-EAM potential of copper; about half a minute on a laptop.</p>
+<p>In lesson 4 you read a trajectory, a sequence of systems, from files. In this lesson you
+make one yourself: you heat a copper nanoparticle until it melts, and follow how that
+happens. The molecular dynamics runs in MDAPY itself and takes about half a minute on a
+laptop.</p>
 <h2 id="set-up">Set up<a class="headerlink" href="#set-up" title="Permanent link">&para;</a></h2>
-<p>The particle sits in the middle of a box that is not periodic. The potential
-is MDAPY's own, so there is nothing to download:</p>
+<p>The particle is cut out of a crystal, as in lesson 2, and placed in the middle of a large
+box that is not periodic. The potential is the one of lesson 5:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2065,8 +2066,9 @@ is MDAPY's own, so there is nothing to download:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>1436
 </code></pre></div>
 <h2 id="heat-it">Heat it<a class="headerlink" href="#heat-it" title="Permanent link">&para;</a></h2>
-<p>Give the atoms velocities, let them settle at 300 K, then raise the temperature
-to 1500 K over 60 ps. <code>save_every=500</code> keeps the atoms every 500 steps:</p>
+<p>First the atoms get random velocities and settle at 300 K. Then the temperature rises from
+300 to 1500 K over 60 ps. With <code>save_every=500</code> the engine keeps the atoms every 500
+steps:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">particle</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2081,12 +2083,13 @@ to 1500 K over 60 ps. <code>save_every=500</code> keeps the atoms every 500 step
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  columns:  element, positions (3), velocities (3), image (3)
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  info:     timestep = 2500, time = 5
 </code></pre></div>
-<p><code>frames</code> is a tuple of ordinary systems, so all you learned applies to each. A
-trajectory analysis takes the whole sequence. <code>thermo</code> is a polars table of the
-temperature, the energies and so on along the run.</p>
+<p><code>frames</code> is a tuple of ordinary systems, so you can use everything from the last lessons
+on each of them. <code>thermo</code> is a polars table with the temperature, the energies and other
+quantities during the run.</p>
 <h2 id="one-number-per-frame">One number per frame<a class="headerlink" href="#one-number-per-frame" title="Permanent link">&para;</a></h2>
-<p><code>TimeSeries</code> gives one number per frame, here from a function of your own. A
-function of a frame can use anything from the last lessons:</p>
+<p><code>TimeSeries</code> computes one number for each frame. You can give it your own function, here
+one that returns the share of the fcc atoms. <code>np.interp</code> then finds the temperature and
+the energy at the time of each frame:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2113,12 +2116,13 @@ function of a frame can use anything from the last lessons:</p>
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/melting"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="The share of fcc atoms and the energy against temperature" src="../images/melting.png" /></p>
-<p><em>By about 1200 K no fcc atoms remain, and on the way there the energy rises
-faster: the heat of melting. Bulk copper melts at 1358 K. A particle of 3 nm
-melts sooner, as its many surface atoms are bound less strongly.</em></p>
+<p><em>The share of fcc atoms and the energy per atom against the temperature. By about 1200 K
+no fcc atoms are left. On the way there the energy rises faster, because melting takes
+heat. Bulk copper melts at 1358 K. A particle of 3 nm melts earlier, because many of its
+atoms are at the surface and bound less strongly.</em></p>
 <h2 id="look-at-it">Look at it<a class="headerlink" href="#look-at-it" title="Permanent link">&para;</a></h2>
-<p>Pick three frames: the start, the middle and the end. Coloring by structure shows
-the surface melting first, while a crystal remains inside:</p>
+<p>Draw three frames: the start, the middle and the end. Colored by structure, they show that
+the surface melts first, while the inside is still a crystal:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"start"</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="mi">35</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"end"</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])):</span>
@@ -2137,10 +2141,10 @@ the surface melting first, while a crystal remains inside:</p>
 <p><img alt="Start" src="../images/melt-start.png" width="32%" />
 <img alt="Middle" src="../images/melt-middle.png" width="32%" />
 <img alt="End" src="../images/melt-end.png" width="32%" /></p>
-<p><em>Cut in half, at about 300 K, 1000 K and 1500 K.</em></p>
+<p><em>The particle cut in half, at about 300 K, 1000 K and 1500 K. The fcc atoms are blue.</em></p>
 <h2 id="keep-it-in-a-file-and-read-it-back">Keep it in a file, and read it back<a class="headerlink" href="#keep-it-in-a-file-and-read-it-back" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.io.write</code> takes the whole sequence, and <code>read_trajectory</code> opens it without
-reading the frames, as in lesson 4:</p>
+<p><code>write</code> saves all the frames in one file. <code>read_trajectory</code> opens the file without reading
+the frames, as in lesson 4, so you can take every tenth frame and read only those:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"melt.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
@@ -2151,15 +2155,18 @@ reading the frames, as in lesson 4:</p>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">again</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">fcc_fraction</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">every_tenth</span><span class="p">)</span>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">again</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 </code></pre></div>
-<p>The melting differs a little from one computer to another, so your numbers may too:</p>
+<p>The numbers are the share of fcc atoms in every tenth frame. The melting differs a little
+from one computer to another, so yours may differ too:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>61
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[0.61 0.6  0.49 0.26 0.06 0.   0.  ]
 </code></pre></div>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Compute the <a href="../../../analysis/lindemann/">Lindemann index</a> over the last 20
-   frames and over the first 20: <code>LindemannIndex().compute(frames[-20:])</code>.</li>
-<li>Make the particle larger, with a radius of 25 Å. Does it melt later?</li>
+<li>The <a href="../../../analysis/lindemann/">Lindemann index</a> measures how much the distances
+   between the atoms fluctuate, which is little in a solid and much in a liquid. Compute
+   it for the last 20 frames with <code>LindemannIndex().compute(frames[-20:])</code>, and also for
+   the first 20.</li>
+<li>Make the particle larger, with a radius of 25 Å. Does it melt at a higher temperature?</li>
 </ol>
 <details class="note">
 <summary>An answer</summary>
@@ -2169,9 +2176,8 @@ reading the frames, as in lesson 4:</p>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">LindemannIndex</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">20</span><span class="p">:])</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>  <span class="c1"># liquid: about 0.13</span>
 </code></pre></div>
 </details>
-<p>Next: <a href="../load/">a crystal under load</a>. See also
-<a href="../../../simulation/running/">Molecular dynamics</a>,
-<a href="../../../structures/trajectory/">Trajectories</a> and
+<p>Next: <a href="../load/">a crystal under load</a>. See also <a href="../../../simulation/running/">Molecular
+dynamics</a>, <a href="../../../structures/trajectory/">Trajectories</a> and
 <a href="../../../analysis/time-series/">Time series</a>.</p>
 
 

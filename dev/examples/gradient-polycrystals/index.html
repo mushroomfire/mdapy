@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2118,19 +2118,20 @@
 
 
 <h1 id="a-gradient-polycrystal">A gradient polycrystal<a class="headerlink" href="#a-gradient-polycrystal" title="Permanent link">&para;</a></h1>
-<p>In a gradient polycrystal the grain size changes along one direction, as in a metal whose
-surface was deformed. <a href="../../structures/build/polycrystals/#gradient-polycrystals"><code>gradient_seeds</code></a>
-gives seeds for <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> from a list of
-grain sizes along a box vector, so one list holds any profile. This page builds three
-profiles in columns of copper, where the grains are easy to see, and then one that fills a
-box.</p>
+<p>In a gradient polycrystal, the grain size changes along one direction, as in a metal whose
+surface was deformed. You list the grain sizes along a box vector, and
+<a href="../../structures/build/polycrystals/#gradient-polycrystals"><code>gradient_seeds</code></a> places the
+seeds for <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> accordingly. One list
+can describe any profile.</p>
+<p>This page first builds three profiles in columnar copper, where the grains are easy to
+see, and then one that fills a three-dimensional box.</p>
 <h2 id="three-profiles">Three profiles<a class="headerlink" href="#three-profiles" title="Permanent link">&para;</a></h2>
-<p>Each pair of <code>sizes</code> is a position along the box vector, as a fraction from 0 to 1, and the
-grain size there in Å, linear between them. A gradient from one side takes two pairs; three
-pairs give fine grains on both sides and coarse ones in the middle, with a gradient of its
-own on each side.</p>
-<p>Columns along [110] have few pairs of grains that differ by a small angle, so nearly every
-boundary shows:</p>
+<p>Each pair in <code>sizes</code> is a position along the box vector, as a fraction from 0 to 1, and
+the grain size there in Å. Between these positions, the size changes linearly. Two pairs
+describe a gradient from one side. Three pairs describe fine grains on both sides and
+coarse ones in the middle, and each side can have its own gradient.</p>
+<p>The columns run along [110]. About this axis, few pairs of grains differ by only a small
+angle, so you can see nearly every boundary:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span><span class="p">,</span> <span class="n">gradient_seeds</span>
@@ -2157,13 +2158,14 @@ boundary shows:</p>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/gradient-polycrystals.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="Three gradient polycrystals" src="../images/gradient-polycrystals.png" /></p>
-<p><em>Columnar copper, the atoms of the grains blue and those of the boundaries white. Top:
-fine grains on the left growing to the right. Middle: fine grains on both sides and coarse
-ones in the middle. Bottom: a steep gradient on the left and a gentle one on the right,
-with grains of different sizes at the two ends.</em></p>
+<p><em>Columnar copper: fcc atoms, which fill the grains, in blue, the atoms of the boundaries
+in white, and a few hcp atoms in red. Top: the grains grow from the left to the right.
+Middle: fine grains on both sides and coarse ones in the middle. Bottom: a steep gradient
+on the left and a gentle one on the right, with different grain sizes at the two ends.</em></p>
 <h2 id="in-three-dimensions">In three dimensions<a class="headerlink" href="#in-three-dimensions" title="Permanent link">&para;</a></h2>
-<p>Without <code>columns</code> the seeds fill the box, and a grain size is the diameter of the sphere of
-the same volume:</p>
+<p>Without <code>columns</code>, the seeds fill the whole box. The grain size is then the diameter of a
+sphere with the volume of the grain, whereas in columns it is the diameter of a circle
+with the same area:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mf">240.0</span><span class="p">])</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">seeds</span> <span class="o">=</span> <span class="n">gradient_seeds</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)],</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -2182,12 +2184,13 @@ the same volume:</p>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="The boundaries of a gradient polycrystal" src="../images/gradient-3d.png" /></p>
-<p><em>The atoms of the grain boundaries alone, z to the right: dense at both ends, where the
-grains are of 20 Å, and sparse in the middle, where they are of 50 Å.</em></p>
+<p><em>Only the atoms at the grain boundaries, with z to the right. The boundaries are dense at
+both ends, where the grain size is 20 Å, and sparse in the middle, where it is 50 Å.</em></p>
 <h2 id="free-surfaces">Free surfaces<a class="headerlink" href="#free-surfaces" title="Permanent link">&para;</a></h2>
-<p>The box of a polycrystal is periodic, so across its ends the first grains meet the last:
-that suits a profile with the same size at both ends, and otherwise makes a boundary
-between fine and coarse grains. For free surfaces, open the box along the gradient:</p>
+<p>The box of a polycrystal is periodic, so the grains at one end meet those at the other
+end. If the profile has the same size at both ends, this does no harm. Otherwise there is
+a boundary between fine and coarse grains. To get free surfaces instead, open the box
+along the gradient:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">surfaces</span> <span class="o">=</span> <span class="n">graded</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="n">graded</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">,</span> <span class="n">pbc</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)))</span>
 </code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>

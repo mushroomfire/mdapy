@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1281,6 +1281,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1484,6 +1495,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1506,14 +1582,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1561,6 +1637,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1579,14 +1659,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1729,75 +1809,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2135,6 +2146,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2167,9 +2189,9 @@
 
 <!-- needs: ovito -->
 <h1 id="ovito">OVITO<a class="headerlink" href="#ovito" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_ovito</code> and <code>from_ovito</code> convert a <code>System</code> to an OVITO
-data collection and back, so that a system goes through the modifiers of an
-OVITO pipeline and their results come back as columns.</p>
+<p><code>to_ovito</code> turns a <code>System</code> into a data collection of OVITO, and <code>from_ovito</code> turns a data
+collection into a <code>System</code>. Both are in <code>mdapy.interop</code>. With them you can send a system
+through the modifiers of an OVITO pipeline and get the results back as columns.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ovito.modifiers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysisModifier</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ovito.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">StaticSource</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2182,13 +2204,13 @@ OVITO pipeline and their results come back as columns.</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">analyzed</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"structure"</span><span class="p">]</span>  <span class="c1"># 1, fcc, for every atom</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">analyzed</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"CommonNeighborAnalysis.counts.FCC"</span><span class="p">]</span>  <span class="c1"># 500</span>
 </code></pre></div>
-<p>Any file OVITO reads becomes a System the same way:</p>
+<p>In the same way, MDAPY can use any file that OVITO reads:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ovito.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_file</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">system</span> <span class="o">=</span> <span class="n">from_ovito</span><span class="p">(</span><span class="n">import_file</span><span class="p">(</span><span class="s2">"run.dump"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># frame 10</span>
 </code></pre></div>
-<p>Both need OVITO (<code>pip install ovito</code>).</p>
+<p>Both functions need OVITO, which <code>pip install ovito</code> installs.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2211,6 +2233,7 @@ OVITO pipeline and their results come back as columns.</p>
 </tr>
 </tbody>
 </table>
+<p>The result is a new object, and changing it does not change the original.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2222,7 +2245,7 @@ OVITO pipeline and their results come back as columns.</p>
 <tbody>
 <tr>
 <td><code>box</code></td>
-<td>simulation cell, its vectors as columns and the origin as the fourth</td>
+<td>simulation cell, with the box vectors as columns and the origin as the fourth column</td>
 </tr>
 <tr>
 <td><code>box.pbc</code></td>
@@ -2234,7 +2257,7 @@ OVITO pipeline and their results come back as columns.</p>
 </tr>
 <tr>
 <td><code>type</code>, <code>element</code>, <code>type_label</code></td>
-<td><code>Particle Type</code>: the <code>type</code> column, or types numbered from 1 by first appearance of the elements; elements, or type labels, are the names of the types</td>
+<td><code>Particle Type</code>. The types are those of the <code>type</code> column. Without this column, the elements are numbered from 1 in the order in which they appear. The names of the types are the elements or the type labels</td>
 </tr>
 <tr>
 <td><code>velocities</code>, <code>forces</code>, <code>mass</code>, <code>charge</code></td>
@@ -2249,8 +2272,8 @@ OVITO pipeline and their results come back as columns.</p>
 <td><code>Potential Energy</code></td>
 </tr>
 <tr>
-<td>the one column of structure types, such as <code>cna_structure</code>; several keep their names</td>
-<td><code>Structure Type</code></td>
+<td>a column of structure types, such as <code>cna_structure</code></td>
+<td><code>Structure Type</code>, if the system has only one such column. Several keep their own names</td>
 </tr>
 <tr>
 <td><code>csp</code>, <code>coordination</code>, <code>cluster</code></td>
@@ -2270,11 +2293,11 @@ OVITO pipeline and their results come back as columns.</p>
 </tr>
 <tr>
 <td>other numeric columns</td>
-<td>properties of the same name; <code>movable</code> as 0 and 1; tensors, such as <code>atomic_virials</code>, as 9 components by rows</td>
+<td>properties of the same name; <code>True</code> and <code>False</code>, as in <code>movable</code>, become 1 and 0, and tensors such as <code>atomic_virials</code> become 9 components, row by row</td>
 </tr>
 <tr>
 <td>topology</td>
-<td>bonds, angles, dihedrals and impropers, with their types and type labels; each bond with the periodic image of its second atom that is nearest to the first</td>
+<td>bonds, angles, dihedrals and impropers, with their types and type labels. Each bond stores which periodic image of its second atom is nearest to the first</td>
 </tr>
 <tr>
 <td><code>info</code></td>
@@ -2282,13 +2305,24 @@ OVITO pipeline and their results come back as columns.</p>
 </tr>
 </tbody>
 </table>
-<p><code>from_ovito</code> always gives a <code>type</code> column, with <code>element</code> where the type
-names are chemical symbols and <code>type_label</code> where they are other names.
-Other properties become columns of their names in lowercase with
-underscores, such as <code>selection</code> for <code>Selection</code>; properties of strings are
-left out. Values keep MDAPY's units both ways; OVITO itself assumes none.</p>
-<p><code>to_ovito</code> raises <code>InvalidParameter</code> if a number in <code>type</code> stands for two elements, since OVITO
-has one name for a type. <code>system.drop("type")</code> gives types by element.</p>
+<p><code>from_ovito</code> reads this table from right to left, with these additions:</p>
+<ul>
+<li><strong>Types.</strong> Particle types become the <code>type</code> column. If the name of every type is a
+  chemical symbol, they also give the <code>element</code> column. If the types have other names, the
+  names become <code>type_label</code>.</li>
+<li><strong>Structure types.</strong> <code>Structure Type</code> always becomes the column <code>structure</code>, whatever
+  the column was called before.</li>
+<li><strong>Other properties.</strong> They become columns named in lowercase with underscores, such as
+  <code>selection</code> for <code>Selection</code>. Properties made of strings are left out.</li>
+<li><strong>No cell.</strong> Particles without a simulation cell get a box that encloses them and is not
+  periodic.</li>
+</ul>
+<p>OVITO does not assume any units, so all values stay in the units of MDAPY.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>to_ovito</code> raises
+<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when a
+number in the column <code>type</code> stands for two elements, because a type has only one name in
+OVITO. Convert <code>system.drop("type")</code> instead: the elements are then numbered.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://docs.ovito.org/python/">OVITO's Python module</a>.</li>

@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2118,15 +2118,15 @@
 
 
 <h1 id="a-polycrystal-of-graphene">A polycrystal of graphene<a class="headerlink" href="#a-polycrystal-of-graphene" title="Permanent link">&para;</a></h1>
-<p>Two-dimensional grains are a columnar polycrystal one layer thick. This page builds four
-grains of graphene with <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a>, lets the
-atoms at the boundaries settle with a potential, and finds the boundaries from the rings of
-the sheet.</p>
+<p>A polycrystal of a two-dimensional material is a columnar polycrystal one layer thick.
+This page builds four grains of graphene with
+<a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> and relaxes the atoms at the
+boundaries with a potential. The rings of the sheet then show where the boundaries are.</p>
 <h2 id="the-grains">The grains<a class="headerlink" href="#the-grains" title="Permanent link">&para;</a></h2>
-<p>The unit needs an orthogonal box, such as graphene with x and y along two directions of the
-plane and vacuum along z. The box of the polycrystal is no longer than the unit along z, so
-every grain spans it and turns about it. A <code>min_distance</code> of 1.2 Å removes atoms much closer
-than a bond across the boundaries:</p>
+<p>The unit needs an orthogonal box. For graphene, x and y lie along two directions in the
+plane, and there is vacuum along z. The box of the polycrystal is no longer than the unit
+along z, so every grain spans it and turns only about z. With a <code>min_distance</code> of 1.2 Å,
+atoms of neighboring grains that are much closer than a bond are removed:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2143,23 +2143,25 @@ than a bond across the boundaries:</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">flakes</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># 80, 80 and 10 Å</span>
 </code></pre></div>
-<p>A unit with two kinds of atoms, such as boron nitride with <code>elements=["B", "N"]</code>, goes the
-same way.</p>
+<p>You can do the same with a unit of two kinds of atoms, such as boron nitride with
+<code>elements=["B", "N"]</code>.</p>
 <h2 id="the-boundaries-settle">The boundaries settle<a class="headerlink" href="#the-boundaries-settle" title="Permanent link">&para;</a></h2>
-<p>Minimizing and a short run at 300 K bond the atoms at the boundaries where they can reach
-each other, here with a <a href="../../simulation/potentials/nep/">NEP</a> model of carbon trained with
-TorchNEP on the GAP-2017 data. The box follows the sheet with <code>barostat="xy"</code>.</p>
+<p>Next, minimize the energy and run a short simulation at 300 K, so that atoms at the
+boundaries form bonds where they can reach each other. The potential is a
+<a href="../../simulation/potentials/nep/">NEP</a> model of carbon, trained with TorchNEP on the
+GAP-2017 data. With <code>barostat="xy"</code>, the box follows the sheet in its plane.</p>
 <div class="admonition note">
 <p class="admonition-title">Cite the model and the data</p>
-<p>The model comes from <a href="../../reference/references/#wu2026torchnep">Wu et al. (2026), TorchNEP</a>,
-trained on the data of <a href="../../reference/references/#deringer2017">Deringer and Csányi (2017)</a>.
-Cite both when you use it.</p>
+<p>The model comes from <a href="../../reference/references/#wu2026torchnep">Wu et al. (2026),
+TorchNEP</a>, trained on the data of <a href="../../reference/references/#deringer2017">Deringer
+and Csányi (2017)</a>. Cite both when you use
+it.</p>
 </div>
 <!-- files: carbon -->
 
-<p>Download the model <a href="../carbon/nep.txt"><code>nep.txt</code></a> (a copy of <code>carbon/nep_torchnep.txt</code> of the
-<a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP models</a>) into the working
-directory:</p>
+<p>Download the model <a href="../carbon/nep.txt"><code>nep.txt</code></a> into the working directory. It is a copy of
+<code>carbon/nep_torchnep.txt</code> of the <a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP
+models</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span><span class="p">,</span> <span class="n">minimize</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2171,9 +2173,9 @@ directory:</p>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">settled</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
 <h2 id="the-rings-show-the-boundaries">The rings show the boundaries<a class="headerlink" href="#the-rings-show-the-boundaries" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/rings/">Ring statistics</a> finds hexagons inside the grains and other
-rings along their boundaries. A ring larger than <code>max_size</code>, here 20, is not found and stays
-white:</p>
+<p><a href="../../analysis/rings/">Ring statistics</a> finds hexagons inside the grains and other rings
+along the boundaries. It searches for rings of up to <code>max_size</code> atoms, here 20. Larger
+rings are not found and would stay white in the picture:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RingStatistics</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -2216,14 +2218,16 @@ white:</p>
 </code></pre></div>
 <p><img alt="Grains of graphene" src="../images/graphene-polycrystal.png" /></p>
 <p><em>Four grains of graphene, turned about the normal of the sheet, after 3 ps at 300 K. Left:
-the grains stay whole. Right: the rings up to 20 atoms, those of 10 or more in one color.
-Pentagons, heptagons and rings of four to nine atoms form where the boundaries closed; with
-this potential they closed whole, leaving no larger ring.</em></p>
-<p>The elastic constants and phonons of a perfect sheet are on <a href="../../properties/sheets/">Sheets</a>.</p>
+the atoms by grain. The grains stay whole. Right: the rings, by their number of atoms;
+rings of 10 or more would share one color. Along the boundaries, there are pentagons,
+heptagons and other rings of four to nine atoms. With this potential, the boundaries
+closed completely and left no larger ring.</em></p>
+<p>For the elastic constants and phonons of a perfect sheet, see
+<a href="../../properties/sheets/">Sheets</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a> and
-  <a href="../../structures/build/graphene/">Graphene on grain boundaries</a>.</li>
+<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a> and <a href="../../structures/build/graphene/">Graphene on grain
+  boundaries</a>.</li>
 <li><a href="../../simulation/potentials/nep/">NEP</a>, <a href="../../simulation/minimize/">Energy minimization</a>
   and <a href="../../simulation/running/">Running molecular dynamics</a>.</li>
 <li><a href="../../analysis/rings/">Ring statistics</a> and

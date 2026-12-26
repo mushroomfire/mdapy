@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1381,6 +1381,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1403,14 +1468,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1458,6 +1523,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1476,14 +1545,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1626,75 +1695,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2173,15 +2173,15 @@
 
 
 <h1 id="cheat-sheet">Cheat sheet<a class="headerlink" href="#cheat-sheet" title="Permanent link">&para;</a></h1>
-<p>The lessons and the most used calls of the other parts on one page. Everything here
-assumes:</p>
+<p>This page collects the calls of the lessons, and the most used calls of the other parts
+from <a href="#compute-with-dft">Compute with DFT</a> on. Each section links the pages that explain
+more. All of them assume these two imports:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 </code></pre></div>
-<p>and the imports in <a href="#where-each-thing-is-imported-from">the table at the end</a>. The
-sections from <a href="#compute-with-dft">Compute with DFT</a> on go beyond the lessons; each
-section links the pages that tell more.</p>
+<p>The other names come from the modules in <a href="#where-each-thing-is-imported-from">the table at the
+end</a>.</p>
 <h2 id="get-a-system">Get a system<a class="headerlink" href="#get-a-system" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2216,11 +2216,11 @@ section links the pages that tell more.</p>
 <td><code>add_vacancies(crystal, 10, seed=1)</code></td>
 </tr>
 <tr>
-<td>more copies</td>
+<td>copies of it side by side</td>
 <td><code>replicate(crystal, (2, 2, 1))</code></td>
 </tr>
 <tr>
-<td>a crystal in a box along x, y and z</td>
+<td>the same crystal in a box with right angles</td>
 <td><code>orthogonal_cell(crystal)</code></td>
 </tr>
 <tr>
@@ -2228,7 +2228,7 @@ section links the pages that tell more.</p>
 <td><code>mp.System(positions, mp.Box(20.0), elements="Cu")</code></td>
 </tr>
 <tr>
-<td>to know what I have</td>
+<td>to see what it contains</td>
 <td><code>print(system)</code></td>
 </tr>
 </tbody>
@@ -2273,7 +2273,7 @@ section links the pages that tell more.</p>
 </tbody>
 </table>
 <h2 id="change-it">Change it<a class="headerlink" href="#change-it" title="Permanent link">&para;</a></h2>
-<p>A system never changes: each of these returns a new one.</p>
+<p>A system never changes. Each of these calls returns a new one:</p>
 <table>
 <thead>
 <tr>
@@ -2288,10 +2288,10 @@ section links the pages that tell more.</p>
 </tr>
 <tr>
 <td>the columns of an analysis</td>
-<td><code>system.with_columns(result)</code>, named after it, as <code>cna_structure</code></td>
+<td><code>system.with_columns(result)</code>; their names are fixed, such as <code>cna_structure</code></td>
 </tr>
 <tr>
-<td>the columns of two runs of one analysis</td>
+<td>the same analysis twice, under names of my own</td>
 <td><code>system.with_columns(near=first, far=second)</code></td>
 </tr>
 <tr>
@@ -2344,7 +2344,7 @@ section links the pages that tell more.</p>
 <td><code>CommonNeighborAnalysis()</code>, <code>PolyhedralTemplateMatching()</code></td>
 </tr>
 <tr>
-<td>their numbers</td>
+<td>the number of atoms of each structure</td>
 <td><code>result.counts()</code></td>
 </tr>
 <tr>
@@ -2360,8 +2360,8 @@ section links the pages that tell more.</p>
 <td><code>DislocationAnalysis("fcc")</code>, then <code>result.lines</code>, <code>result.density</code></td>
 </tr>
 <tr>
-<td>them in OVITO</td>
-<td><code>result.write("lines.ca")</code>, and <code>read_dislocations("lines.ca")</code> back</td>
+<td>a file of the dislocations for OVITO</td>
+<td><code>result.write("lines.ca")</code>; <code>read_dislocations("lines.ca")</code> reads it back</td>
 </tr>
 <tr>
 <td>one list for several analyses</td>
@@ -2387,11 +2387,11 @@ section links the pages that tell more.</p>
 <td><code>MIRAP("mirap-m-omat.txt.xz")</code>, a universal model, or <code>MIRAP("mirap.txt")</code> of your own</td>
 </tr>
 <tr>
-<td>the same on the GPU</td>
+<td>a potential on the GPU</td>
 <td><code>EAM.zhou(["Cu"], device="cuda")</code>, <code>MIRAP("mirap.txt", device="cuda")</code></td>
 </tr>
 <tr>
-<td>a calculation of DFT</td>
+<td>the DFT</td>
 <td><code>DFT(500.0, kspacing=0.2)</code>, on a GPU</td>
 </tr>
 <tr>
@@ -2430,7 +2430,7 @@ section links the pages that tell more.</p>
 <td><code>trajectory[0]</code>, <code>trajectory[::10]</code></td>
 </tr>
 <tr>
-<td>the frames through a function</td>
+<td>to apply a function to each frame</td>
 <td><code>trajectory.map(function)</code></td>
 </tr>
 <tr>
@@ -2477,7 +2477,7 @@ section links the pages that tell more.</p>
 <td><code>render(system, "picture.png", atoms=system["positions.x"] &lt; 20)</code></td>
 </tr>
 <tr>
-<td>on the graphics card</td>
+<td>a picture traced on the GPU</td>
 <td><code>render(system, "picture.png", device="gpu")</code></td>
 </tr>
 <tr>
@@ -2491,16 +2491,18 @@ section links the pages that tell more.</p>
 </tbody>
 </table>
 <h2 id="simulate">Simulate<a class="headerlink" href="#simulate" title="Permanent link">&para;</a></h2>
-<p>Molecular dynamics runs with any calculator: in MDAPY on the processor, on the GPU
-with a potential there, or in LAMMPS with a <code>LAMMPS</code> calculator. So do the properties
-that run dynamics, but for the heat flux of <code>green_kubo</code> and <code>hnemd</code>, which needs
-EAM, a pair potential, MIRAP of at most one message layer, NEP, Stillinger–Weber or
-Tersoff. See
-<a href="../../../simulation/running/">Molecular dynamics</a>,
+<p>Molecular dynamics runs with any calculator. MDAPY runs it on the CPU, or on the GPU if
+the potential is there. With a <code>LAMMPS</code> calculator, LAMMPS runs it. The same is true for
+most properties that use molecular dynamics.</p>
+<p>Some controls and methods run only in MDAPY, as the line "Runs on" at the top of their
+pages says. The heat flux of <code>green_kubo</code> and <code>hnemd</code> needs EAM, a pair potential, MIRAP
+with at most one message layer, NEP, Stillinger–Weber or Tersoff. <code>green_kubo</code> also runs
+in LAMMPS with a <code>LAMMPS</code> calculator, but <code>hnemd</code> does not.</p>
+<p>See <a href="../../../simulation/running/">Molecular dynamics</a>,
 <a href="../../../simulation/controls/">Controls</a>, <a href="../../../simulation/deformation/">Deformation</a>,
-<a href="../../../properties/defect-energies/">Defect energies</a>,
-<a href="../../../properties/melting-point/">Melting point</a> and
-<a href="../../../properties/free-energy/">Free energy</a>.</p>
+<a href="../../../properties/defect-energies/">Defect energies</a>, <a href="../../../properties/melting-point/">Melting
+point</a> and <a href="../../../properties/free-energy/">Free
+energy</a>.</p>
 <table>
 <thead>
 <tr>
@@ -2522,12 +2524,12 @@ Tersoff. See
 <td><code>md.run(10000, ensemble="npt", temperature=300, pressure=0.0, save_every=500)</code></td>
 </tr>
 <tr>
-<td>what it gives</td>
+<td>its results</td>
 <td><code>md.thermo</code>, <code>md.frames</code>, <code>md.system</code></td>
 </tr>
 <tr>
 <td>the stress over time</td>
-<td><code>np.stack(md.thermo["stress"].to_numpy())</code>, GPa, xx yy zz yz xz xy</td>
+<td><code>np.stack(md.thermo["stress"].to_numpy())</code>, in GPa and in the order xx yy zz yz xz xy</td>
 </tr>
 <tr>
 <td>to stretch the box, 2 % per ps along x</td>
@@ -2546,7 +2548,7 @@ Tersoff. See
 <td><code>interstitial_formation_energy(crystal, potential, dumbbell=(1, 0, 0)).energy</code></td>
 </tr>
 <tr>
-<td>of a surface</td>
+<td>the energy of a surface</td>
 <td><code>surface_energy(crystal, potential).energy</code></td>
 </tr>
 <tr>
@@ -2564,13 +2566,14 @@ Tersoff. See
 </tbody>
 </table>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
-<p>Of a relaxed crystal, <code>relaxed = minimize(crystal, potential, cell="full").system</code>, and its
-primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
-<a href="../../../properties/elastic-constants/">Elastic constants</a>,
-<a href="../../../properties/phonons/">Phonons</a>,
-<a href="../../../properties/force-constants/">Force constants</a>,
-<a href="../../../properties/quasi-harmonic/">Quasi-harmonic approximation</a> and
-<a href="../../../properties/thermal-conductivity/">Thermal conductivity</a>.</p>
+<p>Compute these for a relaxed crystal,
+<code>relaxed = minimize(crystal, potential, cell="full").system</code>, or for its primitive cell,
+<code>cell = primitive_cell(relaxed)</code>.</p>
+<p>See <a href="../../../properties/elastic-constants/">Elastic constants</a>,
+<a href="../../../properties/phonons/">Phonons</a>, <a href="../../../properties/force-constants/">Force
+constants</a>, <a href="../../../properties/quasi-harmonic/">Quasi-harmonic
+approximation</a> and <a href="../../../properties/thermal-conductivity/">Thermal
+conductivity</a>.</p>
 <table>
 <thead>
 <tr>
@@ -2592,7 +2595,7 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 <td><code>result.young_modulus([1, 1, 1])</code>, <code>result.poisson_ratio([1, 0, 0], [0, 1, 0])</code></td>
 </tr>
 <tr>
-<td>it along every direction</td>
+<td>Young's modulus along every direction</td>
 <td><code>plot.elastic_surface(result)</code></td>
 </tr>
 <tr>
@@ -2604,43 +2607,42 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 <td><code>result = phonons(cell, potential)</code>, then <code>result.frequencies([0.5, 0.5, 0.5])</code> in THz</td>
 </tr>
 <tr>
-<td>their bands and density of states</td>
+<td>the bands and the density of states of the phonons</td>
 <td><code>plot.band_structure(result.band_structure("fcc"))</code>, <code>plot.phonon_dos(result.dos(20))</code></td>
 </tr>
 <tr>
-<td>their free energy</td>
+<td>the free energy of the phonons</td>
 <td><code>result.thermal([100, 300, 600])</code></td>
 </tr>
 <tr>
 <td>force constants of DFT or any calculator</td>
-<td><code>displaced_supercells(cell, supercell=4)</code>, their forces, then <code>force_constants(cell, frames)</code></td>
+<td><code>displaced_supercells(cell, supercell=4)</code>, compute their forces, then <code>force_constants(cell, frames)</code></td>
 </tr>
 <tr>
-<td>those of phonopy</td>
+<td>force constants in the format of phonopy</td>
 <td><code>read_force_constants("FORCE_CONSTANTS", cell, 4)</code>, and <code>constants.write("FORCE_CONSTANTS")</code></td>
 </tr>
 <tr>
 <td>the thermal expansion</td>
-<td><code>quasi_harmonic(cell, potential, temperatures)</code>, then <code>result.volume</code></td>
+<td><code>quasi_harmonic(cell, potential, temperatures)</code>, then <code>result.volume</code>; for copper of <code>EAM.zhou</code>, add <code>volumes=np.linspace(0.97, 1.06, 7)</code></td>
 </tr>
 <tr>
 <td>the thermal conductivity</td>
 <td><code>thermal_conductivity(constants, temperatures, mesh=11)</code>, then <code>result.kappa</code></td>
 </tr>
 <tr>
-<td>its third order force constants</td>
+<td>the third-order force constants for it</td>
 <td><code>force_constants(cell, frames, cutoff_third=4.5)</code> of <code>displaced_supercells(cell, supercell=4, method="random", count=2)</code></td>
 </tr>
 <tr>
-<td>it from molecular dynamics</td>
+<td>the thermal conductivity from molecular dynamics</td>
 <td><code>green_kubo(system, potential, 300.0)</code>, then <code>result.kappa</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="compute-with-dft">Compute with DFT<a class="headerlink" href="#compute-with-dft" title="Permanent link">&para;</a></h2>
-<p>On a GPU, with pseudopotentials in <code>$MDAPY_PSEUDO_DIR</code>. See
-<a href="../../../dft/first/">A first calculation</a>,
-<a href="../../../dft/dft/">The DFT calculator</a> and
+<p>The DFT needs a GPU, and pseudopotentials in the folder that <code>MDAPY_PSEUDO_DIR</code> names.</p>
+<p>See <a href="../../../dft/first/">A first calculation</a>, <a href="../../../dft/dft/">The DFT calculator</a> and
 <a href="../../../dft/electronic-structure/">Electronic structure</a>.</p>
 <table>
 <thead>
@@ -2667,19 +2669,19 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 <td><code>structure = electronic_structure(cell, dft)</code>, then <code>plot.electronic_bands(structure.band_structure("fcc"))</code></td>
 </tr>
 <tr>
-<td>their density of states</td>
+<td>the density of states of the electrons</td>
 <td><code>plot.electronic_dos(structure.dos())</code>, states per eV of the cell</td>
 </tr>
 <tr>
-<td>the density on the grid</td>
+<td>the electron density on a grid</td>
 <td><code>structure.density()</code>, then <code>.isosurface(0.4)</code> for <code>render(..., mesh=...)</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="fit-data">Fit data<a class="headerlink" href="#fit-data" title="Permanent link">&para;</a></h2>
-<p>See <a href="../../../analysis/fitting/interpolation/">Interpolation</a>,
-<a href="../../../analysis/fitting/curve-fitting/">Curve fitting</a> and
-<a href="../../../analysis/fitting/equation-of-state/">Equations of state</a>.</p>
+<p>See <a href="../../../analysis/fitting/interpolation/">Interpolation</a>, <a href="../../../analysis/fitting/curve-fitting/">Curve
+fitting</a> and <a href="../../../analysis/fitting/equation-of-state/">Equations of
+state</a>.</p>
 <table>
 <thead>
 <tr>
@@ -2701,7 +2703,7 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 <td><code>line = fit_polynomial(x, y, 2)</code>, then <code>line.coefficients</code>, <code>line(new_x)</code></td>
 </tr>
 <tr>
-<td>one of two variables</td>
+<td>a polynomial of two variables</td>
 <td><code>fit_surface(x, y, z, 2)</code></td>
 </tr>
 <tr>
@@ -2719,10 +2721,9 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 </tbody>
 </table>
 <h2 id="training-sets">Training sets<a class="headerlink" href="#training-sets" title="Permanent link">&para;</a></h2>
-<p>See <a href="../../../mlip/perturbation/">Perturbed structures</a>,
-<a href="../../../mlip/checks/">Checking frames</a>,
-<a href="../../../mlip/errors/">Errors of a model</a> and
-<a href="../../../mlip/selection/">Choosing frames</a>.</p>
+<p>See <a href="../../../mlip/perturbation/">Perturbed structures</a>, <a href="../../../mlip/checks/">Checking
+frames</a>, <a href="../../../mlip/errors/">Errors of a model</a> and <a href="../../../mlip/selection/">Choosing
+frames</a>.</p>
 <table>
 <thead>
 <tr>
@@ -2744,7 +2745,7 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 <td><code>p = predict(frames, MIRAP("mirap.txt"))</code>, then <code>p.rmse()</code>, <code>p.worst(10)</code></td>
 </tr>
 <tr>
-<td>its parity plot</td>
+<td>the parity plot of a model</td>
 <td><code>plot.parity(p.forces[:, 0], p.forces[:, 1], unit="eV/Å")</code></td>
 </tr>
 <tr>
@@ -2758,7 +2759,7 @@ primitive cell, <code>cell = primitive_cell(relaxed)</code>. See
 <thead>
 <tr>
 <th>Module</th>
-<th>Holds</th>
+<th>Contains</th>
 </tr>
 </thead>
 <tbody>

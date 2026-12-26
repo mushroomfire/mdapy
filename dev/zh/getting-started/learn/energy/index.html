@@ -358,13 +358,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -380,13 +380,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -431,28 +453,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1021,7 +1021,7 @@
   <a href="#take-out-one-atom" class="md-nav__link">
     <span class="md-ellipsis">
       
-        拿掉一个原子
+        取走一个原子
       
     </span>
   </a>
@@ -1032,7 +1032,7 @@
   <a href="#relax-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        弛豫它
+        让它弛豫
       
     </span>
   </a>
@@ -1306,6 +1306,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1328,14 +1393,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1383,6 +1448,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1401,14 +1470,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1551,75 +1620,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1949,7 +1949,7 @@
   <a href="#take-out-one-atom" class="md-nav__link">
     <span class="md-ellipsis">
       
-        拿掉一个原子
+        取走一个原子
       
     </span>
   </a>
@@ -1960,7 +1960,7 @@
   <a href="#relax-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        弛豫它
+        让它弛豫
       
     </span>
   </a>
@@ -2021,9 +2021,9 @@
 
 
 <h1 id="5">5. 能量与弛豫<a class="headerlink" href="#5" title="Permanent link">&para;</a></h1>
-<p>到目前为止，原子一直待在放置它们的地方。有了原子间势函数，原子就有能量和力，可以弛豫。本课用几行代码计算一个真实的数值：在铜中形成一个空位所需的能量。</p>
+<p>到目前为止，原子一直待在你放置它们的地方。有了原子间势函数，就可以计算它们的能量和受到的力，并让它们弛豫。本课用几行代码由此算出一个真实的量：在铜中形成一个空位所需的能量。</p>
 <h2 id="a-potential">势函数<a class="headerlink" href="#a-potential" title="Permanent link">&para;</a></h2>
-<p>计算器接受一个原子体系，计算你要求的量。<code>EAM.zhou</code> 生成 Zhou 等人的嵌入原子势，无需下载任何文件：</p>
+<p>势函数是一种<em>计算器</em>：你给它一个体系，并说明要计算什么。<code>EAM.zhou</code> 生成 Zhou 等人的嵌入原子势，因此不需要文件：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2038,17 +2038,17 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>-3.540 eV per atom
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>largest force 8.3e-15 eV/Å
 </code></pre></div>
-<p>完美晶体中没有力，因为每个原子受到各个方向的拉力都相同。</p>
-<h2 id="take-out-one-atom">拿掉一个原子<a class="headerlink" href="#take-out-one-atom" title="Permanent link">&para;</a></h2>
-<p><code>gather</code> 按索引挑选原子，因此取除第一个以外的所有索引就移除了一个原子。空位周围的原子现在受到力的作用：</p>
+<p>在完美晶体中力为零，因为原子的近邻从各个方向同样地拉它。</p>
+<h2 id="take-out-one-atom">取走一个原子<a class="headerlink" href="#take-out-one-atom" title="Permanent link">&para;</a></h2>
+<p><code>gather</code> 按索引选取原子。这里它取除第一个以外的所有索引，也就去掉了一个原子。空位周围的原子现在受到力的作用：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">vacancy</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)))</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">forces</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">vacancy</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"largest force </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">forces</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV/Å"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>largest force 0.251 eV/Å
 </code></pre></div>
-<h2 id="relax-it">弛豫它<a class="headerlink" href="#relax-it" title="Permanent link">&para;</a></h2>
-<p><code>minimize</code> 移动原子直到力消失。它返回弛豫后的体系、能量以及是否收敛：</p>
+<h2 id="relax-it">让它弛豫<a class="headerlink" href="#relax-it" title="Permanent link">&para;</a></h2>
+<p><code>minimize</code> 移动原子，直到力几乎为零。结果包含弛豫后的体系和它的能量，并说明弛豫是否收敛：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">vacancy</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
@@ -2059,16 +2059,16 @@
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>largest force 0.00080 eV/Å
 </code></pre></div>
 <h2 id="the-energy-of-a-vacancy">空位的能量<a class="headerlink" href="#the-energy-of-a-vacancy" title="Permanent link">&para;</a></h2>
-<p>形成一个空位相当于把一个原子从晶体内部移到表面，所以它的代价是弛豫后体系的能量减去完美晶体中 N − 1 个原子的能量：</p>
+<p>形成空位时，一个原子从晶体内部移到表面，因此晶体的原子一个也不少。所以形成能等于弛豫后体系的能量，减去它的 N − 1 个原子在完美晶体中的能量：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">perfect</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">formation</span> <span class="o">=</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">perfect</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">formation</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>1.273 eV
 </code></pre></div>
-<p>实验值约为 1.28 eV。这样大小的体系已经收敛，见<a href="../../../examples/defect-energies/">缺陷能量教程</a>。</p>
+<p>实验值约为 1.28 eV。对这个结果来说，体系已经足够大，见<a href="../../../examples/defect-energies/">缺陷能量教程</a>。</p>
 <h2 id="energy-per-atom">每个原子的能量<a class="headerlink" href="#energy-per-atom" title="Permanent link">&para;</a></h2>
-<p>弛豫后的体系带有新列，任何计算逐原子数值的操作都是如此。这里比较纳米颗粒中每个原子的能量与晶体中的能量：</p>
+<p>弛豫后的体系还有一些新的列，其中 <code>atomic_energies</code> 是每个原子的能量。下面的例子弛豫一个纳米颗粒，并显示每个原子的能量比在晶体中高出多少：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">large</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2098,11 +2098,11 @@
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  info:     energy = -3099.06, virial (3, 3), stress (3, 3)
 </code></pre></div>
 <p><img alt="按原子过剩能量着色的纳米颗粒" src="../../../../getting-started/learn/images/excess.png" /></p>
-<p><em>表面原子结合得较弱，角上最弱。这就是小颗粒在低于块体熔点的温度下熔化的原因，见第 7 课。</em></p>
+<p><em>切成两半的纳米颗粒，按原子的过剩能量着色。表面的原子结合得较弱，角上的最弱。因此，小颗粒的熔化温度比块体低，第 7 课会看到这一点。</em></p>
 <h2 id="try-it">动手试试<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>在更小的晶体 <code>repeat=(3, 3, 3)</code> 中计算形成能。与 1.273 eV 相差多少？</li>
-<li>使用 <code>minimize(vacancy, potential, cell="full")</code>，它同时弛豫盒子。有什么变化？</li>
+<li>在更小的晶体 <code>repeat=(3, 3, 3)</code> 中计算形成能。它与 1.273 eV 相差多少？</li>
+<li>用 <code>minimize(vacancy, potential, cell="full")</code> 再次弛豫带空位的晶体，这时盒子也一起弛豫。有什么变化？</li>
 </ol>
 <details class="note">
 <summary>参考答案</summary>
@@ -2110,9 +2110,10 @@
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">hole</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">small</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">small</span><span class="p">))),</span> <span class="n">potential</span><span class="p">)</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">hole</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">small</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">perfect</span><span class="p">)</span>  <span class="c1"># 1.279 eV：多了 6 meV</span>
 </code></pre></div>
+<p>使用 <code>cell="full"</code> 时，盒子缩小 0.06 %，形成能降低 2 meV，为 1.271 eV。</p>
 </details>
 <p>下一课：<a href="../property/">材料的一个性质</a>。另见<a href="../../../simulation/potentials/calculators/">计算器</a>、<a href="../../../simulation/minimize/">能量最小化</a>和<a href="../../../properties/defect-energies/">缺陷能量</a>。</p>
-<!-- translated from 81db71131b8c -->
+<!-- translated from f012b5e7d633 -->
 
 
 

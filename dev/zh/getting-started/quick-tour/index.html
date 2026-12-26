@@ -358,13 +358,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -380,13 +380,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -431,28 +453,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -953,7 +953,7 @@
   <a href="#where-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        下一步
+        接下来
       
     </span>
   </a>
@@ -1210,6 +1210,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1232,14 +1297,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1287,6 +1352,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1305,14 +1374,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1455,75 +1524,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1941,7 +1941,7 @@
   <a href="#where-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        下一步
+        接下来
       
     </span>
   </a>
@@ -1969,9 +1969,9 @@
 
 
 <h1 id="_1">快速导览<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本页构建一个小的铜晶体，写出并读入它，查找近邻，用势函数计算能量，弛豫它，用它运行分子动力学，并绘制一个多晶。每个代码块按顺序原样运行即可。如果想一步一步地学习，请从<a href="../learn/table/">教程</a>开始。</p>
+<p>本页用一小块铜晶体展示 MDAPY 的主要部分：先搭建它，计算它的能量，弛豫它，加热它，最后画一个多晶。每段代码都使用前面各段的变量，所以请按顺序运行，例如在 notebook 中。除了使用 DFT 的那一段需要 GPU，其他各段都在 CPU 上运行。如果你更想一步一步地学，请从<a href="../learn/table/">教程</a>开始。</p>
 <h2 id="a-system">原子体系<a class="headerlink" href="#a-system" title="Permanent link">&para;</a></h2>
-<p><code>System</code> 包含原子（一张按列组织的表）和模拟盒子。</p>
+<p>MDAPY 中的一切都围绕 <code>System</code> 进行。它包含模拟盒子和一张原子表，每个原子一行，每个量一列：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -1982,20 +1982,23 @@
 </code></pre></div>
 <p>参见<a href="../../structures/system/">原子体系</a>、<a href="../../structures/topology/">拓扑</a>和<a href="../../structures/box/">模拟盒子</a>。</p>
 <h2 id="files">文件<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
+<p><code>write</code> 保存体系，<code>read</code> 再把它读入。格式由文件名决定：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"copper.xyz"</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"copper.xyz"</span><span class="p">)</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">back</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 0.0</span>
 </code></pre></div>
-<p>参见<a href="../../structures/io/">读写文件</a>；整条轨迹见<a href="../../structures/trajectory/">轨迹</a>。</p>
+<p>参见<a href="../../structures/io/">读写文件</a>；有很多帧的文件见<a href="../../structures/trajectory/">轨迹</a>。</p>
 <h2 id="neighbors">近邻<a class="headerlink" href="#neighbors" title="Permanent link">&para;</a></h2>
+<p>近邻列表包含距离小于截断半径的所有原子对，这里的截断半径是 3 Å。大多数分析会自己创建近邻列表，你也可以直接使用它：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">nl</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># fcc 中每个原子有 12 个近邻</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">nl</span><span class="o">.</span><span class="n">distances</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>  <span class="c1"># a / sqrt(2)</span>
 </code></pre></div>
 <p>参见<a href="../../structures/neighbor/">近邻列表</a>。</p>
 <h2 id="energy-and-forces">能量和力<a class="headerlink" href="#energy-and-forces" title="Permanent link">&para;</a></h2>
+<p>计算器计算体系的能量和原子受到的力。这里用的是 MDAPY 自带的铜的嵌入原子势：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
@@ -2005,7 +2008,7 @@
 </code></pre></div>
 <p>参见<a href="../../simulation/potentials/calculators/">计算器</a>和 <a href="../../simulation/potentials/eam/">EAM</a>。</p>
 <h2 id="relaxation">弛豫<a class="headerlink" href="#relaxation" title="Permanent link">&para;</a></h2>
-<p>先让原子随机偏移，然后让位置和盒子弛豫到最近的能量极小值。</p>
+<p><code>minimize</code> 把原子移到最近的能量极小值处。为了让它有事可做，先让原子随机偏离原位。使用 <code>cell="full"</code> 时，盒子也一起弛豫：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -2018,7 +2021,7 @@
 </code></pre></div>
 <p>参见<a href="../../simulation/minimize/">能量最小化</a>。</p>
 <h2 id="a-property">一个性质<a class="headerlink" href="#a-property" title="Permanent link">&para;</a></h2>
-<p>性质计算接受一个结构和一个计算器，每项一次调用。铜的弹性常数：</p>
+<p>大多数性质都是一个函数，它接受结构和计算器。下面是铜的弹性常数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
@@ -2027,7 +2030,7 @@
 </code></pre></div>
 <p>参见<a href="../../properties/">性质</a>和<a href="../../properties/elastic-constants/">弹性常数</a>。</p>
 <h2 id="molecular-dynamics">分子动力学<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
-<p>MDAPY 自带的引擎把弛豫后的晶体在零压下加热到 300 K；使用 <code>EAM.zhou(["Cu"], device="cuda")</code>，同样的运行就在 NVIDIA GPU 上进行。</p>
+<p>接下来，MDAPY 自己的引擎把弛豫后的晶体在零压下加热到 300 K。如果装有 <a href="../installation/#on-a-gpu">MDAPY 的 GPU 部分</a>，并用 <code>EAM.zhou(["Cu"], device="cuda")</code> 创建势函数，同一个脚本就在 GPU 上运行：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2038,7 +2041,7 @@
 </code></pre></div>
 <p>参见<a href="../../simulation/">分子动力学</a>。</p>
 <h2 id="electrons">电子<a class="headerlink" href="#electrons" title="Permanent link">&para;</a></h2>
-<p>在 GPU 上，平面波 DFT 从电子出发计算同一种晶体，这里用它的原胞；作为计算器，它可以用在上面势函数能用的任何地方。</p>
+<p>平面波 DFT 从电子出发计算同一种晶体。它与上面的势函数一样是计算器，所以也可以交给 <code>minimize</code> 或 <code>elastic_constants</code>。这一段需要其他各段不需要的两样东西：<a href="../installation/#on-a-gpu">MDAPY 的 GPU 部分</a>，以及铜的赝势，放在 <code>MDAPY_PSEUDO_DIR</code> 指定的文件夹中。<a href="../../dft/first/">第一个计算</a>说明从哪里得到它。为了节省时间，先把晶体约化为它的原胞：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
@@ -2049,9 +2052,8 @@
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># eV</span>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>
 </code></pre></div>
-<p>参见<a href="../../dft/first/">第一个计算</a>。</p>
 <h2 id="analysis-and-pictures">分析与图片<a class="headerlink" href="#analysis-and-pictures" title="Permanent link">&para;</a></h2>
-<p>构建一个多晶，用共近邻分析找出它的晶界，再用光线追踪器绘制：</p>
+<p>最后一段搭建一个多晶，用共近邻分析找出它的晶界，再用光线追踪画出它。图片放在 <code>images</code> 文件夹中，所以请先在运行 Python 的地方创建这个文件夹（<code>mkdir images</code>）：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2072,18 +2074,18 @@
 <a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="切成两半的多晶" src="../../../getting-started/images/quick-tour.png" /></p>
-<p><em>由六个晶粒组成的铜，切去一半：fcc 原子为蓝色，晶界为白色。</em></p>
+<p><em>六个铜晶粒，切去一半。fcc 结构的原子为蓝色，晶界的原子为白色。</em></p>
 <p>参见<a href="../../structures/build/polycrystals/">构建结构</a>、<a href="../../analysis/cna/">共近邻分析</a>和<a href="../../analysis/visualization/rendering/">渲染</a>。</p>
-<h2 id="where-next">下一步<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
+<h2 id="where-next">接下来<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>循序渐进地学习：</strong> 八课<a href="../learn/table/">教程</a>，从第一个晶体到受载的晶体。</li>
-<li><strong>分析你的轨迹</strong>（来自 LAMMPS、VASP 或其他程序）：<a href="../../analysis/">分析</a>。</li>
-<li><strong>运行模拟</strong>（加载、冲击或级联碰撞）：<a href="../../simulation/">模拟</a>。</li>
-<li><strong>计算材料性质</strong>：<a href="../../properties/">性质</a>。</li>
+<li><strong>一步一步地学：</strong> 八课<a href="../learn/table/">教程</a>，从第一个晶体到受载的晶体。</li>
 <li><strong>在 GPU 上计算电子</strong>：<a href="../../dft/">密度泛函理论</a>。</li>
-<li><strong>构建机器学习势的训练集</strong>：<a href="../../mlip/">MLIP</a>。</li>
+<li><strong>构建训练集</strong>，并训练机器学习势：<a href="../../mlip/">MLIP</a>。</li>
+<li><strong>运行模拟</strong>，包括加载、冲击和级联碰撞：<a href="../../simulation/">模拟</a>。</li>
+<li><strong>计算材料的性质</strong>：<a href="../../properties/">性质</a>。</li>
+<li><strong>分析你的轨迹</strong>，它们可以来自 LAMMPS、VASP 或其他程序：<a href="../../analysis/">分析</a>。</li>
 </ul>
-<!-- translated from e8e4c8546cc1 -->
+<!-- translated from cd402ab8489a -->
 
 
 

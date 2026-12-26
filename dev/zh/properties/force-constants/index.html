@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -950,7 +1019,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -972,14 +1041,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1155,10 +1224,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" checked>
         
           
-          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
             
   
   
@@ -1176,8 +1245,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_6_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1282,6 +1351,56 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-many-supercells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        需要多少个超胞
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#within-a-cutoff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        截断半径以内的拟合
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#third-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三阶力常数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1296,7 +1415,7 @@
   <a href="#phonopys-force_constants" class="md-nav__link">
     <span class="md-ellipsis">
       
-        phonopy 的 FORCE_CONSTANTS
+        phonopy 的 FORCE_CONSTANTS 文件
       
     </span>
   </a>
@@ -1664,75 +1783,6 @@
   
   
   
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
     <a href="../../examples/" class="md-nav__link">
       
   
@@ -1987,6 +2037,56 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-many-supercells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        需要多少个超胞
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#within-a-cutoff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        截断半径以内的拟合
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#third-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三阶力常数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2001,7 +2101,7 @@
   <a href="#phonopys-force_constants" class="md-nav__link">
     <span class="md-ellipsis">
       
-        phonopy 的 FORCE_CONSTANTS
+        phonopy 的 FORCE_CONSTANTS 文件
       
     </span>
   </a>
@@ -2062,7 +2162,13 @@
 
 
 <h1 id="_1">力常数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)</code> 用超胞中原子位移后受到的力拟合晶体的二阶力常数以及三阶力常数，力可来自任何计算器或 DFT 计算；<code>displaced_supercells</code> 构造超胞；<code>ForceConstants</code> 给出<a href="../phonons/">声子</a>，并可按 <a href="https://phonopy.github.io/phonopy/">phonopy</a> 的 <code>FORCE_CONSTANTS</code> 文件与它互通。</p>
+<p>力常数说明一个原子移动时，另一个原子的受力怎样变化。<a href="../phonons/">声子</a>和<a href="../thermal-conductivity/">热导率</a>都由力常数得到。如果 MDAPY 可以直接调用计算器，<code>phonons</code> 会自动计算力常数。本页的函数把这项工作分成几步，这样可以用任意程序计算力：</p>
+<ol>
+<li><code>displaced_supercells</code> 生成原子有位移的超胞。</li>
+<li>用计算器或 DFT 程序计算其中原子的受力。</li>
+<li><code>force_constants</code> 用这些力拟合力常数。它还能拟合三阶力常数，即最低阶的非谐项。</li>
+</ol>
+<p>得到的 <code>ForceConstants</code> 可以给出声子，也可以读写 <a href="https://phonopy.github.io/phonopy/">phonopy</a> 的 <code>FORCE_CONSTANTS</code> 文件。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -2086,7 +2192,7 @@
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">constants</span><span class="o">.</span><span class="n">parameters</span><span class="p">,</span> <span class="n">constants</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># 17 个自由力常数，及其误差</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">constants</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># X 处的 THz</span>
 </code></pre></div>
-<p>给每个原子施加随机位移、每种图样取正负两次，是力带有噪声的 DFT 的常用做法：</p>
+<p>DFT 的力含有一些噪声，通常使所有原子都产生随机位移。每组随机位移用两次，一次向前，一次向后：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
@@ -2095,7 +2201,7 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">]</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
 </code></pre></div>
-<p>使用 VASP 时，超胞以 POSCAR 文件输出，力从 OUTCAR 文件读回，VASP 按 POSCAR 中的顺序（按元素分组）保存原子：</p>
+<p>使用 VASP 时，把超胞写成 POSCAR 文件，再从 OUTCAR 文件读取力。VASP 按元素对原子分组，可能改变原子的顺序，但 <code>force_constants</code> 会找出各原子的对应关系：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2108,6 +2214,8 @@
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">dft</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># 供 phonopy 使用</span>
 </code></pre></div>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2124,39 +2232,39 @@
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>晶体的晶胞（每个方向都周期）或<a href="../sheets/">二维薄片</a>的晶胞，原子静止（先弛豫）</td>
+<td>弛豫后的晶体晶胞，各方向都周期，或<a href="../sheets/">二维薄片</a>的晶胞</td>
 </tr>
 <tr>
 <td><code>frames</code></td>
 <td><code>System</code> 的序列</td>
 <td></td>
 <td></td>
-<td>原子发生位移的晶胞超胞，各带以 eV/Å 为单位的 <code>forces</code> 列，原子顺序任意</td>
+<td>由该晶胞构成、原子有位移的超胞，带有 <code>forces</code> 列，单位 eV/Å。原子的顺序任意</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64 或 <code>None</code></td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>只拟合相距不超过该值的原子对的力常数，最大为超胞最短矢量的一半减 1e-3 Å；默认为超胞中所有原子对</td>
+<td>只拟合距离不超过它的原子对，见<a href="#within-a-cutoff">下文</a>。默认拟合超胞中的所有原子对</td>
 </tr>
 <tr>
 <td><code>cutoff_third</code></td>
 <td>float64 或 <code>None</code></td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>同时拟合三阶力常数，三个原子两两相距不超过该值，上限相同；默认只到二阶</td>
+<td>同时拟合<a href="#third-order">三阶</a>力常数，只计入两两距离都不超过它的三个原子</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
 <td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>利用晶体的对称操作（由 <a href="../../analysis/space-group/">spglib</a> 找到）进行拟合：<code>True</code> 或 <code>False</code>；默认的 <code>None</code> 表示 <code>True</code></td>
+<td>拟合时是否利用由 <a href="../../analysis/space-group/">spglib</a> 找到的晶体对称操作。<code>None</code> 等同于 <code>True</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)</code> 构造超胞：</p>
+<p><code>displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2173,68 +2281,75 @@
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>晶体的晶胞，同 <code>force_constants</code></td>
+<td>弛豫后的晶体晶胞，与 <code>force_constants</code> 相同</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
 <td>int32、(3,) int32 或 (3, 3) int32</td>
 <td></td>
 <td></td>
-<td>晶胞沿其各矢量的重复数，或整数矩阵，其各行乘以晶胞矢量即超胞矢量，同 <a href="../phonons/"><code>phonons</code></a></td>
+<td>晶胞沿各矢量重复多少次，或超胞的整数矩阵，与 <a href="../phonons/#parameters"><code>phonons</code></a> 相同</td>
 </tr>
 <tr>
 <td><code>method</code></td>
 <td>str</td>
 <td><code>"finite"</code></td>
 <td></td>
-<td><code>"finite"</code>：每个超胞中移动一个原子，即 <code>phonons</code> 的位移；<code>"random"</code>：每个原子沿随机方向移动，每种图样取正负两次</td>
+<td><code>"finite"</code>：每个超胞中只有一个原子有位移，与 <code>phonons</code> 相同。<code>"random"</code>：每个原子都沿随机方向位移</td>
 </tr>
 <tr>
 <td><code>displacement</code></td>
 <td>float64</td>
 <td>0.01</td>
 <td>Å</td>
-<td>每个移动原子的位移距离</td>
+<td>每个有位移的原子移动多远</td>
 </tr>
 <tr>
 <td><code>count</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>随机图样数，每个给出两个超胞</td>
+<td>随机位移的组数。每组给出两个超胞，位移一个向前，一个向后</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int64 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>随机方向的种子；<code>None</code> 时每次不同</td>
+<td>随机方向的种子。<code>None</code> 时每次都不同</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
 <td>bool 或 <code>None</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>对 <code>"finite"</code>，只移动不能由对称性彼此联系的原子，并只沿不能由对称性彼此联系的轴移动，同 <code>phonons</code></td>
+<td>用于 <code>"finite"</code>：是否与 <code>phonons</code> 一样利用晶体的对称性来减少超胞。<code>None</code> 等同于 <code>True</code></td>
 </tr>
 </tbody>
 </table>
-<p>超胞带有晶胞的各列，超胞中每个晶胞内按晶胞原子的顺序排列。有限位移就是 <code>phonons</code> 的位移：利用晶体对称性时，fcc 和 bcc 需一个超胞，hcp 需 2 个，L1<sub>2</sub> 需 3 个；不利用对称性时晶胞中每个原子需 6 个。晶胞带有 <code>magmoms</code> 列时，对称性会考虑计算中的磁矩，同 <a href="../phonons/"><code>phonons</code></a>。随机图样让每个原子沿各自的方向移动 <code>displacement</code>，其后紧跟位移为负图样的超胞。</p>
-<p><code>force_constants</code> 按位置把每个构型的原子与超胞的原子对应起来，因此从文件读回的构型（原子顺序可能不同、并已卷回盒内）给出相同的力常数；每个构型的盒子即超胞的盒子，超胞矩阵由盒子得出。这些构型必须能确定每一个自由力常数：利用 fcc 的对称性时，一个有限位移或一个随机图样即可；没有对称性时，含 n 个原子的晶胞至少需要 3n 个随机图样。少于此数会抛出 <code>InvalidParameter</code>，并说明这些构型能确定多少个自由力常数。</p>
-<p>分子动力学的构型也可用，同 <a href="../thermal-phonons/#from-frames-of-any-dynamics"><code>phonons_from_frames</code></a>：在晶胞取这些构型体积的条件下，拟合出在构型温度下最能给出力的力常数。</p>
-<p><strong>在截断半径以内。</strong> 默认的力常数是带周期边界的超胞的力常数：晶胞原子与超胞原子的每一对，遵从把超胞映射到自身的晶体操作。给 <code>cutoff</code> 时，只保留晶体中相距不超过 <code>cutoff</code> 的原子对，以外为零，并遵从晶体的所有对称操作，即使超胞的对称性较低（如 fcc 的 4 × 4 × 3 个晶胞）。此时每一对都是它在超胞中的最短镜像，这就是截断半径至多为超胞最短矢量一半的原因，声子就是这些原子对的声子。键入的截断半径即使恰为某近邻壳层的距离，也包含整个壳层。</p>
+<h3 id="how-many-supercells">需要多少个超胞<a class="headerlink" href="#how-many-supercells" title="Permanent link">&para;</a></h3>
+<p>使用 <code>"finite"</code> 时，<code>displaced_supercells</code> 返回的超胞数刚好够用：fcc 和 bcc 一个，hcp 两个，L1<sub>2</sub> 三个；没有对称性时，晶胞中每个原子六个。如果你的计算有磁矩，请把它们作为 <code>magmoms</code> 列加到晶胞上，因为磁矩会降低对称性，与 <a href="../phonons/"><code>phonons</code></a> 相同。</p>
+<p>使用 <code>"random"</code> 时，由 <code>count</code> 决定。fcc 一组就够了。没有对称性时，n 个原子的晶胞至少需要 3n 组。如果构型太少，不能确定全部力常数，<code>force_constants</code> 抛出 <code>InvalidParameter</code>，并说明能确定多少个。</p>
+<p>也可以使用定容分子动力学的帧。这样得到的力常数最好地描述这些帧所处温度下的力，与 <a href="../thermal-phonons/#from-frames-of-any-dynamics"><code>phonons_from_frames</code></a> 相同。请传入与这些帧体积相同的晶胞。</p>
+<h3 id="within-a-cutoff">截断半径以内的拟合<a class="headerlink" href="#within-a-cutoff" title="Permanent link">&para;</a></h3>
+<p>不给 <code>cutoff</code> 时，拟合包含周期边界条件下超胞中的每一对原子，利用把超胞变换到自身的对称操作。给出 <code>cutoff</code> 时，只包含距离不超过它的原子对，其他原子对的力常数设为零。这时可以利用晶体的全部对称操作，即使超胞的对称操作较少，例如 fcc 的 4 × 4 × 3 个晶胞。这样自由力常数更少：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">near</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">near</span><span class="o">.</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">near</span><span class="o">.</span><span class="n">parameters</span>  <span class="c1"># 5.0 Å，9 个自由力常数</span>
 </code></pre></div>
-<p>截断会丢掉其外原子对的力常数，而 EAM 或 NEP 等多体势函数通过中间原子耦合这些原子对，范围可达其自身截断半径的两倍。对用 <code>EAM.zhou</code> 的铜，在 6 × 6 × 6 个原胞的超胞中，截断半径为 2.6 Å 时频率与超胞结果相差最多 0.3 THz，4.6 Å 时 0.11 THz，5.8 Å 时 0.04 THz，7.0 Å 时 0.005 THz。<code>error</code> 随截断半径增大而下降，直到非谐力占主导为止，这里从 4.6 Å 起如此，因此应比较两个截断半径下的频率来选择。</p>
-<p><strong>三阶。</strong> 给 <code>cutoff_third</code> 时，拟合同时包含三个原子两两相距不超过它的三阶力常数，遵从晶体的所有对称操作和三个原子的任意顺序，与二阶一起一次拟合：</p>
+<p>截断半径最大为超胞最短矢量的一半减去 0.001 Å。如果给出的正好是某个近邻壳层的距离，则包含整个壳层。</p>
+<p><strong>怎样选择。</strong> 在 EAM 或 NEP 等多体势中，原子通过它们之间的原子相互作用，范围可达势函数截断半径的两倍，较短的 <code>cutoff</code> 会丢掉这一部分。以使用 <code>EAM.zhou</code> 的铜为例，超胞为 6 × 6 × 6 个原胞。与没有截断的拟合相比，截断半径为 2.6 Å 时频率最多改变 0.3 THz，4.6 Å 时为 0.11 THz，5.8 Å 时为 0.04 THz，7.0 Å 时为 0.005 THz。拟合的 <code>error</code> 反映不出这一点，因为截断半径超过某个值（这里是 4.6 Å）后，它主要来自非谐力。应比较两个截断半径下的频率。</p>
+<h3 id="third-order">三阶力常数<a class="headerlink" href="#third-order" title="Permanent link">&para;</a></h3>
+<p>给出 <code>cutoff_third</code> 时，三阶力常数与二阶力常数一起拟合：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">both</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># 上面的随机图样</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">both</span><span class="o">.</span><span class="n">third</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (1, 64, 64, 3, 3, 3)</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">both</span><span class="o">.</span><span class="n">parameters</span><span class="p">,</span> <span class="n">both</span><span class="o">.</span><span class="n">parameters_third</span>  <span class="c1"># 17 和 10</span>
 </code></pre></div>
-<p>三阶需要所有原子的随机图样：单个原子的有限位移只能给出该原子与自身的力常数，<code>force_constants</code> 会拒绝。图样与其相反图样把两个阶次分开：二阶项的力是位移的奇函数，三阶项是偶函数，因此二阶就是单独拟合它的结果。两阶的误差随位移平方下降；0.01 Å 适合无噪声的计算器，约 0.03 Å 适合 DFT 的力。对用上述图样的铜，<code>error</code> 从仅二阶的 4 % 降到含最近邻三阶的 0.7 %、5 Å 以内的 0.2 %。三阶力常数的作用范围超过最近邻，因此 <code>cutoff_third</code> 应像 <code>cutoff</code> 一样做收敛测试。</p>
+<p>拟合三阶力常数需要所有原子都有随机位移的超胞。如果只有一个原子移动，力中只包含对这个原子的三阶导数，<code>force_constants</code> 会拒绝这样的构型。请使用 <code>displaced_supercells</code> 生成的向前和向后成对的位移。在这两个构型之间，力的二阶部分变号，三阶部分不变号，因此两者互不干扰。</p>
+<p><strong>位移。</strong> 两阶力常数的误差都与位移的平方成正比。计算器没有噪声时用 0.01 Å，DFT 的力用约 0.03 Å。</p>
+<p><strong>截断半径。</strong> 对使用上述随机位移的铜，只有二阶时 <code>error</code> 为 4 %，加上最近邻的三阶力常数后降到 0.7 %，加上 5 Å 以内的全部三阶力常数后降到 0.2 %。可见最近邻以外的相互作用也有影响，因此请增大 <code>cutoff_third</code>，直到结果不再变化。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>force_constants</code> 返回一个 <code>ForceConstants</code>。</p>
+<p><code>displaced_supercells</code> 返回 <code>System</code> 的列表，各列与晶胞相同。超胞由晶胞依次排列而成，每个晶胞中原子的顺序与 <code>cell</code> 相同。</p>
+<p><code>force_constants</code> 返回 <code>ForceConstants</code>：</p>
 <table>
 <thead>
 <tr>
@@ -2252,47 +2367,47 @@
 <tr>
 <td><code>supercell</code></td>
 <td>(3, 3) int64</td>
-<td>超胞矩阵；只读</td>
+<td>超胞的矩阵，只读</td>
 </tr>
 <tr>
 <td><code>second</code></td>
 <td>(n, nS, 3, 3) float64</td>
-<td>晶胞各原子与超胞各原子之间的力常数 <span class="arithmatex">\(\Phi\)</span>（eV/Å²），超胞含 S 个晶胞，各按晶胞原子顺序排列，晶胞本身在最前，同 <code>Phonons</code> 的 <code>force_constants</code>；只读</td>
+<td>晶胞中每个原子与超胞中每个原子之间的二阶力常数 <span class="arithmatex">\(\Phi\)</span>，单位 eV/Å²，只读。超胞含 S 个晶胞，每个晶胞中原子的顺序与 <code>cell</code> 相同，第一个就是晶胞本身，与 <code>Phonons</code> 的 <code>force_constants</code> 相同</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64 或 <code>None</code></td>
-<td>拟合的截断半径（Å），其外力常数为零；<code>None</code> 表示超胞中所有原子对，或并非拟合结果</td>
+<td>拟合所用的 <code>cutoff</code>，单位 Å。拟合了所有原子对，或力常数不是来自拟合时，为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>parameters</code></td>
 <td>int64 或 <code>None</code></td>
-<td>拟合中对称性和求和规则留下的自由力常数个数；否则为 <code>None</code></td>
+<td>考虑对称性和求和规则之后，拟合有多少个自由力常数。不是来自拟合时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>third</code></td>
 <td>(n, nS, nS, 3, 3, 3) float64 或 <code>None</code></td>
-<td>晶胞各原子与超胞两个原子之间的三阶力常数（eV/Å³），原子排列同 <code>second</code>；没有时为 <code>None</code>；只读</td>
+<td>晶胞中每个原子与超胞中两个原子之间的三阶力常数 <span class="arithmatex">\(\Psi\)</span>，单位 eV/Å³，顺序与 <code>second</code> 相同，只读。没有时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>cutoff_third</code></td>
 <td>float64 或 <code>None</code></td>
-<td>拟合三阶的截断半径（Å）；否则为 <code>None</code></td>
+<td>拟合所用的 <code>cutoff_third</code>，单位 Å，或 <code>None</code></td>
 </tr>
 <tr>
 <td><code>parameters_third</code></td>
 <td>int64 或 <code>None</code></td>
-<td>拟合的自由三阶力常数个数；否则为 <code>None</code></td>
+<td>拟合有多少个自由的三阶力常数，或 <code>None</code></td>
 </tr>
 <tr>
 <td><code>error</code></td>
 <td>float64 或 <code>None</code></td>
-<td>拟合的力的相对误差；否则为 <code>None</code></td>
+<td>拟合中力的相对误差。不是来自拟合时为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>phonons()</code></td>
 <td><code>Phonons</code></td>
-<td>这些力常数的<a href="../phonons/#results">声子</a>，与 <code>phonons</code> 给出的相同</td>
+<td>由二阶力常数得到的<a href="../phonons/#results">声子</a></td>
 </tr>
 <tr>
 <td><code>write(path, *, full=False)</code></td>
@@ -2301,11 +2416,11 @@
 </tr>
 </tbody>
 </table>
-<p><code>error</code> 是力常数未能包含的那部分力的大小除以力的大小：即非谐项和计算器噪声的部分。用 0.01 Å 的有限位移时它很小。用 0.03 Å 的随机图样时，铜为百分之几。其中大部分是三次项，图样与其相反图样共有它，因此它从力常数中抵消掉，但仍计入误差。</p>
-<p>用有限位移和计算器的力时，当晶体的对称操作把坐标轴变为坐标轴（如 fcc 和 bcc），<code>force_constants</code> 给出与 <code>phonons</code> 相同的力常数。否则两者之差即差分误差，量级为位移的平方：0.01 Å 时 hcp 和 L1<sub>2</sub> 为 1e-4 THz。</p>
-<p><code>ForceConstants(cell, supercell, second, third=None)</code> 由数组（如 <code>Phonons</code> 的 <code>force_constants</code>）构造力常数，并按晶胞和超胞检查其形状。含 N 个原子的超胞的三阶需要 n N² 27 个数，晶胞含 4 个原子、超胞含 256 个原子时为 57 MB；超过 2 GB 会被拒绝。</p>
-<h2 id="phonopys-force_constants">phonopy 的 FORCE_CONSTANTS<a class="headerlink" href="#phonopys-force_constants" title="Permanent link">&para;</a></h2>
-<p><code>write</code> 把力常数写成 phonopy 的 <code>FORCE_CONSTANTS</code>，<code>read_force_constants(path, cell, supercell)</code> 读取此类文件：</p>
+<p><strong>怎样理解 <code>error</code>。</strong> 它是力常数不能解释的那部分力的大小，除以全部力的大小。不能解释的部分包括非谐力和计算器的噪声。在上面的示例中，一个原子移动 0.01 Å 时它小于 1 %，随机位移为 0.03 Å 时为 4 %。误差为百分之几的二阶拟合仍然可以给出很好的力常数，因为力的三次项在向前和向后的位移中相同，在拟合中抵消，但在误差中不抵消。</p>
+<p><strong>与 <code>phonons</code> 比较。</strong> 使用 <code>"finite"</code> 的超胞时，在 fcc 和 bcc 等由对称性把 x、y、z 轴互相变换的晶体中，得到的力常数与 <code>phonons</code> 相同。在其他晶体中，两者相差有限差分的误差。对 hcp 和 L1<sub>2</sub>，位移为 0.01 Å 时，差别约为 1e-4 THz。</p>
+<p><strong>由数组得到力常数。</strong> <code>ForceConstants(cell, supercell, second, third=None)</code> 用已有的数组创建对象，例如 <code>Phonons</code> 的 <code>force_constants</code>。三阶力常数占用很多内存，例如晶胞有四个原子、超胞有 256 个原子时为 57 MB。MDAPY 拒绝超过 2 GB 的数组。</p>
+<h2 id="phonopys-force_constants">phonopy 的 FORCE_CONSTANTS 文件<a class="headerlink" href="#phonopys-force_constants" title="Permanent link">&para;</a></h2>
+<p><code>write</code> 把二阶力常数写成 phonopy 可以读取的文件，<code>read_force_constants(path, cell, supercell)</code> 读取这样的文件：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_force_constants</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">constants</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># phonopy 读取它</span>
@@ -2325,81 +2440,71 @@
 <tbody>
 <tr>
 <td><code>path</code></td>
-<td>str 或 path-like</td>
+<td>str 或类路径对象</td>
 <td></td>
 <td></td>
-<td>文件，单位 eV/Å²</td>
+<td>文件，力常数的单位为 eV/Å²</td>
 </tr>
 <tr>
 <td><code>cell</code></td>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>phonopy 计算的单胞，原子按 phonopy 中的顺序</td>
+<td>phonopy 计算所用的晶胞，原子的顺序相同</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
 <td>int32、(3,) int32 或 (3, 3) int32</td>
 <td></td>
 <td></td>
-<td>超胞：phonopy 超胞矩阵的转置（其各列为超胞矢量）；沿各矢量重复时相同，如 <code>--dim 4 4 4</code></td>
+<td>超胞。如果沿晶胞矢量重复晶胞，例如 <code>--dim 4 4 4</code>，就给出同样的数。完整的矩阵必须是 phonopy 矩阵的转置，因为 phonopy 的矩阵以列作为超胞的矢量</td>
 </tr>
 <tr>
 <td><code>full</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>用于 <code>write</code>：写超胞中每个原子的行，而非晶胞原子的行</td>
+<td>用于 <code>write</code>：是否写出超胞中所有原子的行，而不只是晶胞中原子的行</td>
 </tr>
 </tbody>
 </table>
-<p>文件第一行是行数和列数。其后是若干四行一组的块，每块对应一对原子（某行的原子和超胞中的原子，行在前）。每块先有一行，以该行原子的编号开头（从 1 计），随后是该对的 3 × 3 力常数（eV/Å²），按行排列。原子顺序为 phonopy 的顺序，MDAPY 对任意超胞矩阵都遵循它：按晶胞中的原子逐个排列，每个原子内按超胞中的晶胞排列，晶胞第一个矢量变化最快。</p>
-<p><code>write</code> 写晶胞原子的行，即紧凑形式，当 phonopy 的原胞就是该晶胞（如 <code>--pa P</code>）时它能读取。用 <code>full=True</code> 时写超胞每个原子的行，phonopy 无论原胞为何都能读取。</p>
-<p><code>read_force_constants</code> 读取两种形式。它还能读取 phonopy 原胞小于晶胞时的紧凑文件，例如 fcc 立方胞：文件为晶胞原子省略的行，就是文件中某个原子的行，晶体的某个平移把该原子变到它。与 phonopy 一样，只含一个数的文件头同时作为行数和列数，每块第一行只读第一个数。力常数单位为 eV/Å²，即 phonopy 由 VASP 写出的单位。phonopy 用其他计算器给出的力常数（如 Quantum ESPRESSO 的 Ry/bohr²）须先换算。</p>
+<p><strong>写文件。</strong> 默认情况下，<code>write</code> 只写出晶胞中原子的行。当 phonopy 的原胞就是所给的晶胞时，例如使用 <code>--pa P</code>，phonopy 可以读取这种紧凑格式。使用 <code>full=True</code> 时，无论 phonopy 的原胞是什么，都可以读取。</p>
+<p><strong>读文件。</strong> <code>read_force_constants</code> 可以读取这两种格式。如果紧凑格式的文件所用的原胞比给出的晶胞小，例如 fcc 立方晶胞的原胞，它也能读取，并由晶体的平移得到缺少的行。力常数的单位必须是 eV/Å²，phonopy 由 VASP 得到的文件就是如此。如果文件来自其他程序，例如单位为 Ry/bohr² 的 Quantum ESPRESSO，请先换算。</p>
+<p><strong>格式。</strong> 第一行是行数和列数；两者相等时只有一个数。之后每四行为一块，对应一对原子。每块的第一行给出两个原子的编号，从 1 开始；另外三行是 3 × 3 的力常数。读取时，MDAPY 与 phonopy 一样只使用第一个原子的编号，因为第二个原子可由块的顺序得到。原子按 phonopy 的顺序排列：先是晶胞中第一个原子的所有副本，然后是第二个原子的所有副本，依此类推。在各副本之间，晶胞沿第一个矢量变化最快。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>force_constants</code> 在下列情况抛出 <code>InvalidParameter</code>：</p>
+<p>以下情况 <code>force_constants</code> 抛出 <code>InvalidParameter</code>：</p>
 <ul>
-<li>盒子既非每个方向都周期也不是二维薄片的盒子；</li>
-<li>晶胞没有原子，或没有构型；</li>
-<li>某构型的盒子不是晶胞超胞的盒子、没有力、原子与超胞原子并非一一对应，或某原子的元素或类型与超胞中对应原子不同；</li>
-<li>构型不能确定每一个自由力常数，例如三阶时只有单原子的有限位移；</li>
-<li>截断半径或 <code>cutoff_third</code> 不为正，或超过超胞最短矢量一半减 1e-3 Å 这一上限（消息中给出该值）；</li>
-<li>超过 2 GB 的三阶力常数；</li>
-<li>拟合所需内存超过 2 GB，如晶胞中原子很多、对称性很低的晶体在大超胞中：此时用 <a href="../phonons/"><code>phonons</code></a> 由有限差分求力常数。</li>
+<li>盒子既不是各方向都周期，也不是二维薄片的盒子；</li>
+<li>晶胞没有原子，或没有给出构型；</li>
+<li>某个构型的盒子不是超胞，或没有力，或其中原子的位置、元素和类型与超胞的原子不匹配；</li>
+<li>给出的构型不能确定所有自由力常数；</li>
+<li><code>cutoff</code> 或 <code>cutoff_third</code> 不为正，或超过<a href="#within-a-cutoff">上文</a>给出的上限。错误信息会说明最大可以是多少；</li>
+<li>拟合或三阶力常数需要超过 2 GB 的内存。晶胞的原子很多、对称性很低而超胞很大时会出现这种情况。这时可以使用 <a href="../phonons/"><code>phonons</code></a>，它不需要拟合。</li>
 </ul>
-<p>超胞不是正整数或行列式为正的整数矩阵、方法未知、位移不为正、图样数不是正整数时，<code>displaced_supercells</code> 抛出 <code>InvalidParameter</code>。</p>
-<p><code>ForceConstants</code> 在下列情况抛出 <code>InvalidParameter</code>：</p>
-<ul>
-<li>盒子既非每个方向都周期也不是二维薄片的盒子；</li>
-<li>晶胞没有原子；</li>
-<li>超胞不是正整数或行列式为正的整数矩阵；</li>
-<li>力常数形状与晶胞和超胞不符，或含非有限值；</li>
-<li>超过 2 GB 的三阶力常数。</li>
-</ul>
-<p>其 <code>phonons()</code> 对既无元素也无质量的原子抛出 <code>InvalidParameter</code>。</p>
-<p>文件不符合格式，或提及超胞中没有的原子时，<code>read_force_constants</code> 抛出 <code>FileFormatError</code>。文件的原子数与超胞不同，或某晶胞原子的力常数既不在文件中、也不能由某个平移变到它的原子得到时，抛出 <code>InvalidParameter</code>。</p>
+<p>以下情况 <code>displaced_supercells</code> 抛出 <code>InvalidParameter</code>：盒子不属于上述类型或没有原子，<code>supercell</code> 无效，<code>method</code> 未知，<code>displacement</code> 不为正，或 <code>count</code> 不是正整数。</p>
+<p>以下情况 <code>ForceConstants</code> 抛出 <code>InvalidParameter</code>：盒子或超胞无效，或者数组的形状不对、含有非有限值，或三阶数组超过 2 GB。如果某个原子既没有元素也没有质量，它的 <code>phonons()</code> 抛出该异常。</p>
+<p>如果文件的格式不对，或其中有超胞所没有的原子，<code>read_force_constants</code> 抛出 <code>FileFormatError</code>。如果文件的原子数不同，或晶胞中某个原子的力常数缺失，又不能由晶体的平移得到，它抛出 <code>InvalidParameter</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>超胞中原子 <span class="arithmatex">\(i\)</span> 在各原子偏离其格点 <span class="arithmatex">\(\mathbf u_j\)</span> 时所受的力，是能量展开到二阶（给 <code>cutoff_third</code> 时到三阶）所给的力：</p>
+<p>设超胞中的原子偏离各自位置的位移为 <span class="arithmatex">\(\mathbf u_j\)</span>。准确到位移的二阶项，原子 <span class="arithmatex">\(i\)</span> 的受力为</p>
 <div class="arithmatex">\[
 F_{i\alpha} = -\sum_{j\beta} \Phi_{i\alpha, j\beta}\, u_{j\beta}
 - \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma} ,
 \]</div>
-<p>其中 <span class="arithmatex">\(i\)</span>、<span class="arithmatex">\(j\)</span>、<span class="arithmatex">\(k\)</span> 为超胞中的原子，<span class="arithmatex">\(\alpha\)</span>、<span class="arithmatex">\(\beta\)</span>、<span class="arithmatex">\(\gamma\)</span> 为笛卡尔方向 x、y、z，<span class="arithmatex">\(F_{i\alpha}\)</span> 和 <span class="arithmatex">\(u_{j\beta}\)</span> 为力和位移的分量，<span class="arithmatex">\(\Phi\)</span> 为二阶力常数，即能量对位移的二阶导数（<code>second</code>），<span class="arithmatex">\(\Psi\)</span> 为三阶力常数，即三阶导数（<code>third</code>）；<span class="arithmatex">\(\frac12\)</span> 来自能量展开，其中每一对 <span class="arithmatex">\(j\beta, k\gamma\)</span> 出现两次。</p>
-<p>力常数是带周期边界的超胞的力常数，给截断半径时是晶体中相距不超过它的原子对的力常数。它们满足所有严格成立的关系：</p>
+<p>其中 <span class="arithmatex">\(i\)</span>、<span class="arithmatex">\(j\)</span> 和 <span class="arithmatex">\(k\)</span> 是超胞中的原子，<span class="arithmatex">\(\alpha\)</span>、<span class="arithmatex">\(\beta\)</span> 和 <span class="arithmatex">\(\gamma\)</span> 是笛卡尔方向 x、y 和 z。<span class="arithmatex">\(\Phi\)</span> 是能量对位移的二阶导数（<code>second</code>），<span class="arithmatex">\(\Psi\)</span> 是三阶导数（<code>third</code>）。只有给出 <code>cutoff_third</code> 时才有第二项。</p>
+<p>二阶力常数严格满足以下关系：</p>
 <ul>
-<li>晶体操作 <span class="arithmatex">\(g = (R, \mathbf t)\)</span>（旋转 <span class="arithmatex">\(R\)</span> 后平移 <span class="arithmatex">\(\mathbf t\)</span>），没有截断时取把超胞映射到自身的操作，有截断时取全部操作：<span class="arithmatex">\(\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}\)</span>，其中 <span class="arithmatex">\(g i\)</span> 是 <span class="arithmatex">\(g\)</span> 把原子 <span class="arithmatex">\(i\)</span> 变到的原子，<span class="arithmatex">\(\Phi(i, j)\)</span> 是原子 <span class="arithmatex">\(i\)</span> 和 <span class="arithmatex">\(j\)</span> 的 <span class="arithmatex">\(3 \times 3\)</span> 块；</li>
-<li>交换两个原子：<span class="arithmatex">\(\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}\)</span>；</li>
-<li>求和规则，使整体移动晶体不耗能：<span class="arithmatex">\(\sum_j \Phi_{i\alpha, j\beta} = 0\)</span>。</li>
+<li><strong>对称性。</strong> 晶体的一个对称操作 <span class="arithmatex">\(g = (R, \mathbf t)\)</span>，即先转动 <span class="arithmatex">\(R\)</span> 再平移 <span class="arithmatex">\(\mathbf t\)</span>，把原子 <span class="arithmatex">\(i\)</span> 变换到原子 <span class="arithmatex">\(g i\)</span>。对两个原子的 <span class="arithmatex">\(3 \times 3\)</span> 块 <span class="arithmatex">\(\Phi(i, j)\)</span>，有 <span class="arithmatex">\(\Phi(g i, g j) = R\, \Phi(i, j)\, R^{\mathsf T}\)</span>。没有截断半径时，利用的是把超胞变换到自身的操作；有截断半径时，利用的是晶体的所有操作。</li>
+<li><strong>交换两个原子。</strong> <span class="arithmatex">\(\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}\)</span>。</li>
+<li><strong>求和规则。</strong> <span class="arithmatex">\(\sum_j \Phi_{i\alpha, j\beta} = 0\)</span>，这样平移整个晶体不改变能量。</li>
 </ul>
-<p>三阶力常数 <span class="arithmatex">\(\Psi\)</span>（<code>third</code>）是晶体中两两相距不超过 <code>cutoff_third</code> 的三个原子的力常数，遵从晶体的所有操作，<span class="arithmatex">\(\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)\)</span>，<span class="arithmatex">\(\otimes\)</span> 为张量积，即 <span class="arithmatex">\(R\)</span> 同时旋转三个方向，对三个原子的任意顺序一致，并对第三个原子求和为零，<span class="arithmatex">\(\sum_k \Psi_{i\alpha, j\beta,
-k\gamma} = 0\)</span>。</p>
-<p>自由力常数是这些关系留下的独立分量，个数为 <code>parameters</code> 和 <code>parameters_third</code>。拟合使各构型上 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}|^2\)</span> 之和尽可能小，<span class="arithmatex">\(\mathbf F\)</span> 为构型的力，<span class="arithmatex">\(\mathbf F_\text{fit}\)</span> 为力常数在其位移处给出的力，<code>error</code> 为 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|\)</span>。各原子的位移是相对超胞中最近原子、经周期边界计算的位移。</p>
+<p>三阶力常数满足同样的关系，<span class="arithmatex">\(\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)\)</span>，其中 <span class="arithmatex">\(\otimes\)</span> 是张量积，<span class="arithmatex">\(R\)</span> 转动三个方向中的每一个。它们与三个原子的顺序无关，并且 <span class="arithmatex">\(\sum_k \Psi_{i\alpha, j\beta, k\gamma} = 0\)</span>。</p>
+<p>这些关系没有确定的分量就是拟合参数，数目为 <code>parameters</code> 和 <code>parameters_third</code>。拟合使 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}|^2\)</span> 对所有构型之和最小，其中 <span class="arithmatex">\(\mathbf F\)</span> 是构型中的力，<span class="arithmatex">\(\mathbf F_\text{fit}\)</span> 是力常数给出的力。<code>error</code> 等于 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|\)</span>。原子的位移从超胞中离它最近的原子算起，考虑周期边界。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../examples/argon/">固态氩的晶格动力学</a>：从几个位移超胞的力到热导率，用到本页及基于它的所有工具。</li>
+<li><a href="../../examples/argon/">固态氩的晶格动力学</a>用本页的工具，从几个有位移的超胞中的力一直算到热导率。</li>
 <li>phonopy 文档中的 <a href="https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants"><code>FORCE_CONSTANTS</code> 格式</a>。</li>
 </ul>
-<!-- translated from c78184dbe0d1 -->
+<!-- translated from 1591295fdc51 -->
 
 
 

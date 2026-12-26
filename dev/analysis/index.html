@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../simulation/" class="md-tabs__link">
+        <a href="../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../dft/" class="md-tabs__link">
+        <a href="../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../simulation/" class="md-nav__link">
+    <a href="../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../dft/" class="md-nav__link">
+    <a href="../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1025,7 +1094,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -1047,14 +1116,14 @@
             </a>
             
               
-              <label class="md-nav__link md-nav__link--active" for="__nav_7" id="__nav_7_label" tabindex="">
+              <label class="md-nav__link md-nav__link--active" for="__nav_8" id="__nav_8_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_7">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1730,75 +1799,6 @@
   
   
   
-    <a href="../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
     <a href="../examples/" class="md-nav__link">
       
   
@@ -2226,24 +2226,25 @@
 
 
 <h1 id="analysis">Analysis<a class="headerlink" href="#analysis" title="Permanent link">&para;</a></h1>
-<p>This part answers questions about structures and trajectories, wherever they come from:
-MDAPY's own runs, LAMMPS dumps, VASP outputs or any other file MDAPY reads. An analysis
-gives a value for each atom, such as its crystal structure or its strain, or one for the
-whole system, such as a radial distribution function.</p>
-<p><strong>Start here:</strong> lesson <a href="../getting-started/learn/analyses/">2. Asking the atoms questions</a>,
-then <a href="cna/">Common neighbor analysis</a> and the <a href="rdf/">radial distribution function</a>.
-Every analysis is <a href="#how-an-analysis-is-used">used the same way</a>.</p>
+<p>An analysis answers a question about a structure or a trajectory. The atoms can come from
+anywhere: a run of MDAPY, a LAMMPS dump, a VASP output or any other file that MDAPY reads.
+Some analyses compute a value for each atom, such as its crystal structure or its strain.
+Others compute one result for the whole system, such as a radial distribution function.</p>
+<p><strong>Start here:</strong> Lesson <a href="../getting-started/learn/analyses/">2. Asking the atoms
+questions</a> introduces the analyses. Then read
+<a href="cna/">Common neighbor analysis</a> and the <a href="rdf/">radial distribution function</a>. Nearly
+all analyses are <a href="#how-an-analysis-is-used">used in the same way</a>.</p>
 <div class="grid cards overview">
 <ul>
 <li>
 <p><a href="#structure-identification"><img alt="A copper polycrystal: fcc grains in blue, and the atoms of their boundaries alone" src="images/cna.png" /></a></p>
 <p><strong><a href="#structure-identification">Structure identification</a></strong></p>
-<p>Which crystal is around each atom? Where are the grains, twins and faults?</p>
+<p>Which crystal structure surrounds each atom? Where are the grains, twins and faults?</p>
 </li>
 <li>
 <p><a href="#neighbors-and-their-shapes"><img alt="The Voronoi cells of an fcc atom, of a bcc atom and of atoms packed at random" src="images/voronoi.png" /></a></p>
 <p><strong><a href="#neighbors-and-their-shapes">Neighbors and their shapes</a></strong></p>
-<p>How far, how many, at which angles? Which cells and rings do they form?</p>
+<p>How many neighbors does an atom have, how far away and at which angles? Which cells and rings do they form?</p>
 </li>
 <li>
 <p><a href="#order-and-disorder"><img alt="Domains of the two variants of an ordered alloy, in red and blue" src="images/sublattice-order.png" /></a></p>
@@ -2266,44 +2267,44 @@ Every analysis is <a href="#how-an-analysis-is-used">used the same way</a>.</p>
 <p>Which atoms belong together? Where is the surface, and which molecules are there?</p>
 </li>
 <li>
-<p><a href="#dynamics"><img alt="The dynamic structure factor of aluminium, bright along its phonon bands" src="images/dynamic-structure-factor.png" /></a></p>
+<p><a href="#dynamics"><img alt="The dynamic structure factor of aluminum, bright along its phonon bands" src="images/dynamic-structure-factor.png" /></a></p>
 <p><strong><a href="#dynamics">Dynamics</a></strong></p>
 <p>How do the atoms diffuse and vibrate, and when does a solid melt?</p>
 </li>
 <li>
 <p><a href="#trajectories-and-statistics"><img alt="The paths of atoms through a periodic box" src="images/trajectory-lines.png" /></a></p>
 <p><strong><a href="#trajectories-and-statistics">Trajectories and statistics</a></strong></p>
-<p>Averages and series over the frames, profiles along the box, histograms.</p>
+<p>Average over the frames, follow a value in time, draw profiles along the box and histograms.</p>
 </li>
 <li>
 <p><a href="#pictures-figures-and-fits"><img alt="Strontium titanate with the octahedra of oxygen around titanium" src="visualization/images/polyhedra.png" /></a></p>
 <p><strong><a href="#pictures-figures-and-fits">Pictures, figures and fits</a></strong></p>
-<p>Ray-traced pictures and movies, plots, splines, fitted curves.</p>
+<p>Render pictures and movies, plot results, interpolate, and fit curves.</p>
 </li>
 </ul>
 </div>
 <h2 id="structure-identification">Structure identification<a class="headerlink" href="#structure-identification" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="cna/">Common neighbor analysis</a></strong> fcc, hcp, bcc or icosahedral: the default for
-  metals.</li>
-<li><strong><a href="ptm/">Polyhedral template matching</a></strong> Nine structures, with the orientation, the
-  strain and the chemical order of each atom.</li>
-<li><strong><a href="ackland-jones/">Ackland–Jones analysis</a></strong> fcc, hcp, bcc or icosahedral, from the
-  angles between bonds.</li>
-<li><strong><a href="csp/">Centro-symmetry parameter</a></strong> How far the neighbors of each atom are from
-  opposite pairs: zero in perfect fcc and bcc.</li>
-<li><strong><a href="cnp/">Common neighbor parameter</a></strong> Zero in perfect fcc, bcc and diamond, large at
-  defects and surfaces; for any structure.</li>
-<li><strong><a href="diamond/">Diamond structure</a></strong> Cubic or hexagonal diamond, in silicon, germanium
-  and carbon.</li>
-<li><strong><a href="chill-plus/">CHILL+</a></strong> Hexagonal or cubic ice, clathrates, their interfaces, or
-  liquid water.</li>
-<li><strong><a href="planar-faults/">Planar faults</a></strong> Stacking faults and coherent twin boundaries of
-  fcc, with their areas.</li>
-<li><strong><a href="grain-segmentation/">Grain segmentation</a></strong> The grains of a polycrystal, their sizes
-  and orientations.</li>
-<li><strong><a href="space-group/">Space group</a></strong> The space group of a crystal and its symmetry
+<li><strong><a href="cna/">Common neighbor analysis</a></strong> Tells fcc, hcp, bcc and icosahedral atoms apart.
+  It is the default for metals.</li>
+<li><strong><a href="ptm/">Polyhedral template matching</a></strong> Recognizes eight structures. It also computes
+  the orientation, the elastic deformation and the chemical order of each atom.</li>
+<li><strong><a href="ackland-jones/">Ackland–Jones analysis</a></strong> Tells fcc, hcp, bcc and icosahedral atoms
+  apart by the angles between bonds.</li>
+<li><strong><a href="csp/">Centro-symmetry parameter</a></strong> Measures how far the neighbors of each atom are
+  from opposite pairs. It is zero in perfect fcc and bcc.</li>
+<li><strong><a href="cnp/">Common neighbor parameter</a></strong> Shows defects and surfaces, where it is large.
+  It is zero in perfect fcc, bcc and diamond, and defined for any structure.</li>
+<li><strong><a href="diamond/">Diamond structure</a></strong> Tells cubic from hexagonal diamond in silicon,
+  germanium and carbon.</li>
+<li><strong><a href="chill-plus/">CHILL+</a></strong> Tells hexagonal ice, cubic ice, clathrate hydrates and their
+  interfaces from liquid water.</li>
+<li><strong><a href="planar-faults/">Planar faults</a></strong> Finds the stacking faults and coherent twin
+  boundaries of fcc crystals and their areas.</li>
+<li><strong><a href="grain-segmentation/">Grain segmentation</a></strong> Finds the grains of a polycrystal, their
+  sizes and their orientations.</li>
+<li><strong><a href="space-group/">Space group</a></strong> Finds the space group of a crystal and its symmetry
   operations.</li>
 </ul>
 </div>
@@ -2323,7 +2324,7 @@ Every analysis is <a href="#how-an-analysis-is-used">used the same way</a>.</p>
 <td><a href="cna/">CNA</a></td>
 <td>fcc, hcp, bcc, icosahedral, other</td>
 <td></td>
-<td>metals: the default, and the fastest</td>
+<td>metals; the default, and the fastest of the first three</td>
 </tr>
 <tr>
 <td><a href="ptm/">PTM</a></td>
@@ -2335,7 +2336,7 @@ Every analysis is <a href="#how-an-analysis-is-used">used the same way</a>.</p>
 <td><a href="ackland-jones/">Ackland–Jones</a></td>
 <td>fcc, hcp, bcc, icosahedral, other</td>
 <td></td>
-<td>crystals whose neighbors are too spread for CNA</td>
+<td>comparing with work that used it</td>
 </tr>
 <tr>
 <td><a href="csp/">centro-symmetry</a></td>
@@ -2367,136 +2368,147 @@ Every analysis is <a href="#how-an-analysis-is-used">used the same way</a>.</p>
 <h2 id="neighbors-and-their-shapes">Neighbors and their shapes<a class="headerlink" href="#neighbors-and-their-shapes" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="rdf/">Radial distribution function</a></strong> g(r), in total and for each pair of elements.</li>
-<li><strong><a href="coordination/">Coordination number</a></strong> The neighbors of each atom within a cutoff,
-  in total and by element.</li>
-<li><strong><a href="bond-angles/">Bond angle distribution</a></strong> The angles between bonds, for each triplet
-  of elements.</li>
-<li><strong><a href="bond-lengths/">Bond length distribution</a></strong> The lengths of the bonds of a topology,
-  for each pair of elements.</li>
-<li><strong><a href="voronoi/">Voronoi analysis</a></strong> The cell of each atom: its volume, its faces and its
-  index.</li>
-<li><strong><a href="voronoi-connections/">Connected clusters</a></strong> How the icosahedra of a glass, or other
-  clusters, are connected: by a vertex, an edge, a face, or through each other.</li>
-<li><strong><a href="rings/">Ring statistics</a></strong> The rings of a network, such as silica, carbon or ice.</li>
+<li><strong><a href="rdf/">Radial distribution function</a></strong> Computes g(r), in total and for each pair of
+  elements.</li>
+<li><strong><a href="coordination/">Coordination number</a></strong> Counts the neighbors of each atom within a
+  cutoff, in total and by element.</li>
+<li><strong><a href="bond-angles/">Bond angle distribution</a></strong> Counts the angles between bonds for each
+  triplet of elements.</li>
+<li><strong><a href="bond-lengths/">Bond length distribution</a></strong> Counts the lengths of the bonds of a
+  topology for each pair of elements.</li>
+<li><strong><a href="voronoi/">Voronoi analysis</a></strong> Builds the cell of each atom and computes its volume,
+  its faces and its index.</li>
+<li><strong><a href="voronoi-connections/">Connected clusters</a></strong> Shows how the icosahedra or other
+  clusters of a glass are connected: by a vertex, an edge, a face, or through each other.</li>
+<li><strong><a href="rings/">Ring statistics</a></strong> Counts the rings of a network, such as silica, carbon or
+  ice.</li>
 </ul>
 </div>
 <h2 id="order-and-disorder">Order and disorder<a class="headerlink" href="#order-and-disorder" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="steinhardt/">Steinhardt parameters</a></strong> Bond-orientational order, and solid-like
-  atoms told from liquid-like ones.</li>
-<li><strong><a href="entropy/">Entropy fingerprint</a></strong> The order around each atom, without a reference
-  structure.</li>
-<li><strong><a href="spatial-correlation/">Spatial correlation function</a></strong> How a property at one place
-  goes with one at a distance.</li>
-<li><strong><a href="bond-orientational-correlation/">Bond-orientational correlation</a></strong> How far
+<li><strong><a href="steinhardt/">Steinhardt parameters</a></strong> Measure the bond-orientational order and tell
+  solid-like from liquid-like atoms.</li>
+<li><strong><a href="entropy/">Entropy fingerprint</a></strong> Measures the order around each atom without a
+  reference structure.</li>
+<li><strong><a href="spatial-correlation/">Spatial correlation function</a></strong> Shows how a property at one
+  place is related to a property at a distance.</li>
+<li><strong><a href="bond-orientational-correlation/">Bond-orientational correlation</a></strong> Shows how far
   crystalline order reaches.</li>
-<li><strong><a href="warren-cowley/">Warren–Cowley parameters</a></strong> The chemical short-range order of an
-  alloy.</li>
-<li><strong><a href="sublattice-order/">Sublattice order</a></strong> The long-range B2 order of a bcc crystal.</li>
+<li><strong><a href="warren-cowley/">Warren–Cowley parameters</a></strong> Measure the chemical short-range order
+  of an alloy.</li>
+<li><strong><a href="sublattice-order/">Sublattice order</a></strong> Measures the long-range B2 order of a bcc
+  crystal.</li>
 </ul>
 </div>
 <h2 id="scattering-and-diffraction">Scattering and diffraction<a class="headerlink" href="#scattering-and-diffraction" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="structure-factor/">Structure factor</a></strong> S(q), in total and for each pair of
+<li><strong><a href="structure-factor/">Structure factor</a></strong> Computes S(q), in total and for each pair of
   elements.</li>
-<li><strong><a href="total-scattering/">Total scattering</a></strong> S(q) and G(r) as an X-ray or neutron
-  experiment gives them.</li>
-<li><strong><a href="diffuse-scattering/">Diffuse scattering</a></strong> The intensity between and around the
-  Bragg peaks.</li>
-<li><strong><a href="powder-diffraction/">Powder diffraction</a></strong> The X-ray or neutron powder pattern.</li>
-<li><strong><a href="electron-diffraction/">Electron diffraction</a></strong> The selected area pattern along a
-  zone axis.</li>
+<li><strong><a href="total-scattering/">Total scattering</a></strong> Computes S(q) and G(r) as an X-ray or
+  neutron experiment measures them.</li>
+<li><strong><a href="diffuse-scattering/">Diffuse scattering</a></strong> Computes the intensity between and
+  around the Bragg peaks.</li>
+<li><strong><a href="powder-diffraction/">Powder diffraction</a></strong> Computes the X-ray or neutron powder
+  pattern.</li>
+<li><strong><a href="electron-diffraction/">Electron diffraction</a></strong> Computes the selected area pattern
+  along a zone axis.</li>
 </ul>
 </div>
 <h2 id="defects-and-deformation">Defects and deformation<a class="headerlink" href="#defects-and-deformation" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="dislocations/">Dislocation analysis</a></strong> Dislocation lines, their Burgers vectors and
-  junctions.</li>
-<li><strong><a href="dislocation-cores/">Dislocation cores</a></strong> Differential displacements, the Nye tensor
-  and the disregistry of a core.</li>
-<li><strong><a href="wigner-seitz/">Wigner–Seitz analysis</a></strong> Vacancies and interstitials against a
-  reference lattice.</li>
-<li><strong><a href="displacement/">Atomic displacement</a></strong> How far each atom moved from a reference.</li>
-<li><strong><a href="atomic-strain/">Atomic strain</a></strong> The shear and volumetric strain of each atom
-  against a reference.</li>
-<li><strong><a href="elastic-strain/">Elastic strain</a></strong> The strain of the lattice at each atom, without
-  a reference configuration.</li>
+<li><strong><a href="dislocations/">Dislocation analysis</a></strong> Finds dislocation lines, their Burgers
+  vectors and their junctions.</li>
+<li><strong><a href="dislocation-cores/">Dislocation cores</a></strong> Computes the differential displacements,
+  the Nye tensor and the disregistry of a core.</li>
+<li><strong><a href="wigner-seitz/">Wigner–Seitz analysis</a></strong> Finds vacancies and interstitials by
+  comparing with a reference lattice.</li>
+<li><strong><a href="displacement/">Atomic displacement</a></strong> Computes how far each atom moved from a
+  reference.</li>
+<li><strong><a href="atomic-strain/">Atomic strain</a></strong> Computes the shear and volumetric strain of each
+  atom relative to a reference.</li>
+<li><strong><a href="elastic-strain/">Elastic strain</a></strong> Computes the strain of the lattice at each atom
+  without a reference configuration.</li>
 </ul>
 </div>
 <h2 id="clusters-surfaces-and-molecules">Clusters, surfaces and molecules<a class="headerlink" href="#clusters-surfaces-and-molecules" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="clusters/">Cluster analysis</a></strong> The groups of atoms joined by bonds.</li>
-<li><strong><a href="surface-mesh/">Surface mesh</a></strong> The surface of a solid, its volume and its pores.</li>
-<li><strong><a href="isosurface/">Isosurfaces and voxels</a></strong> The surface where a field on a grid crosses
-  a level.</li>
-<li><strong><a href="species/">Chemical species</a></strong> The molecules of a system and their formulas.</li>
+<li><strong><a href="clusters/">Cluster analysis</a></strong> Finds the groups of atoms that are joined by bonds.</li>
+<li><strong><a href="surface-mesh/">Surface mesh</a></strong> Builds the surface of a solid and measures its
+  volume and its pores.</li>
+<li><strong><a href="isosurface/">Isosurfaces and voxels</a></strong> Find the surface where a field on a grid
+  crosses a level.</li>
+<li><strong><a href="species/">Chemical species</a></strong> Finds the molecules of a system and their formulas.</li>
 </ul>
 </div>
 <h2 id="dynamics">Dynamics<a class="headerlink" href="#dynamics" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="msd/">Mean squared displacement</a></strong> How far the atoms wander, and the diffusion
-  coefficient.</li>
-<li><strong><a href="van-hove/">Self Van Hove function</a></strong> Whether all atoms move alike, or some jump
-  while others stay.</li>
-<li><strong><a href="lindemann/">Lindemann index</a></strong> A criterion of melting for clusters and
-  nanoparticles.</li>
-<li><strong><a href="atomic-vibrations/">Atomic vibrations</a></strong> How far each atom vibrates about its
-  place.</li>
-<li><strong><a href="velocity-autocorrelation/">Velocity autocorrelation</a></strong> The vibrational density of
-  states, and diffusion.</li>
-<li><strong><a href="dynamic-structure-factor/">Dynamic structure factor</a></strong> What neutrons and X-rays
-  measure: phonons at a temperature, sound and relaxation in liquids and glasses.</li>
-<li><strong><a href="spin-structure-factor/">Spin structure factor</a></strong> The spin waves of moving moments.</li>
-<li><strong><a href="temperature/">Atomic temperature</a></strong> How hot the surroundings of each atom are.</li>
-<li><strong><a href="drift/">Center-of-mass drift</a></strong> The drift of the whole system, taken away.</li>
+<li><strong><a href="msd/">Mean squared displacement</a></strong> Shows how far the atoms move over time and gives
+  the diffusion coefficient.</li>
+<li><strong><a href="van-hove/">Self Van Hove function</a></strong> Shows whether all atoms move alike, or some
+  jump while others stay.</li>
+<li><strong><a href="lindemann/">Lindemann index</a></strong> Tells whether a cluster or a nanoparticle has
+  melted.</li>
+<li><strong><a href="atomic-vibrations/">Atomic vibrations</a></strong> Computes how far each atom vibrates about
+  its mean position.</li>
+<li><strong><a href="velocity-autocorrelation/">Velocity autocorrelation</a></strong> Gives the vibrational
+  density of states and the diffusion coefficient.</li>
+<li><strong><a href="dynamic-structure-factor/">Dynamic structure factor</a></strong> Computes what neutrons and
+  X-rays measure: phonons at a temperature, and sound and relaxation in liquids and
+  glasses.</li>
+<li><strong><a href="spin-structure-factor/">Spin structure factor</a></strong> Shows the spin waves of moving
+  moments.</li>
+<li><strong><a href="temperature/">Atomic temperature</a></strong> Computes the temperature of the surroundings of
+  each atom.</li>
+<li><strong><a href="drift/">Center-of-mass drift</a></strong> Removes the drift of the whole system.</li>
 </ul>
 </div>
 <h2 id="trajectories-and-statistics">Trajectories and statistics<a class="headerlink" href="#trajectories-and-statistics" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="time-average/">Time averages</a></strong> The mean of any quantity over the frames.</li>
-<li><strong><a href="time-series/">Time series</a></strong> One number from each frame.</li>
-<li><strong><a href="frame-difference/">Difference between frames</a></strong> The change of a value of each atom
-  since a reference frame.</li>
-<li><strong><a href="freeze/">Frozen values</a></strong> The values of one frame carried to the others.</li>
-<li><strong><a href="smooth-trajectory/">Smoothed trajectories</a></strong> The vibrations averaged out, the slow
-  motion kept.</li>
-<li><strong><a href="trajectory-lines/">Trajectory lines</a></strong> The path of each atom, to draw.</li>
-<li><strong><a href="spatial-binning/">Spatial binning</a></strong> Profiles along the box, and maps over a plane.</li>
-<li><strong><a href="histogram/">Histograms</a></strong> How the values of the atoms are spread.</li>
-<li><strong><a href="reduce/">Reductions</a></strong> A mean, a sum, an extreme or another number of a column.</li>
+<li><strong><a href="time-average/">Time averages</a></strong> Compute the mean of any quantity over the frames.</li>
+<li><strong><a href="time-series/">Time series</a></strong> Collect one number from each frame.</li>
+<li><strong><a href="frame-difference/">Difference between frames</a></strong> Computes how a value of each atom
+  has changed since a reference frame.</li>
+<li><strong><a href="freeze/">Frozen values</a></strong> Carry the values of one frame to the other frames.</li>
+<li><strong><a href="smooth-trajectory/">Smoothed trajectories</a></strong> Average out the vibrations and keep
+  the slow motion.</li>
+<li><strong><a href="trajectory-lines/">Trajectory lines</a></strong> Follow the path of each atom, ready to draw.</li>
+<li><strong><a href="spatial-binning/">Spatial binning</a></strong> Computes profiles along the box and maps over
+  a plane.</li>
+<li><strong><a href="histogram/">Histograms</a></strong> Show how the values of the atoms are distributed.</li>
+<li><strong><a href="reduce/">Reductions</a></strong> Turn a column into one number, such as its mean, sum or
+  maximum.</li>
 </ul>
 </div>
 <h2 id="pictures-figures-and-fits">Pictures, figures and fits<a class="headerlink" href="#pictures-figures-and-fits" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="visualization/rendering/">Rendering</a></strong> Ray-traced pictures of atoms, bonds,
+<li><strong><a href="visualization/rendering/">Rendering</a></strong> Draws ray-traced pictures of atoms, bonds,
   surfaces and dislocations.</li>
-<li><strong><a href="visualization/colors/">Coloring atoms</a></strong> By the values of a column, by type, or one
-  color for chosen atoms.</li>
-<li><strong><a href="visualization/polyhedra/">Coordination polyhedra</a></strong> The octahedra and tetrahedra
-  around chosen atoms.</li>
-<li><strong><a href="visualization/movies/">Movies</a></strong> Pictures written as a movie, with FFmpeg.</li>
-<li><strong><a href="visualization/plots/">Plots</a></strong> Figures of the results of MDAPY, as journals print
-  them.</li>
-<li><strong><a href="fitting/interpolation/">Interpolation</a></strong> Splines through values on a line or a
+<li><strong><a href="visualization/colors/">Coloring atoms</a></strong> Colors atoms by the values of a column or
+  by type, or gives chosen atoms one color.</li>
+<li><strong><a href="visualization/polyhedra/">Coordination polyhedra</a></strong> Draws the octahedra and
+  tetrahedra around chosen atoms.</li>
+<li><strong><a href="visualization/movies/">Movies</a></strong> Writes a series of pictures as a movie, with
+  FFmpeg.</li>
+<li><strong><a href="visualization/plots/">Plots</a></strong> Draws figures of results in the style of journals.</li>
+<li><strong><a href="fitting/interpolation/">Interpolation</a></strong> Puts splines through values on a line or a
   grid.</li>
-<li><strong><a href="fitting/curve-fitting/">Curve fitting</a></strong> Polynomials, surfaces and any function, by
-  least squares.</li>
-<li><strong><a href="fitting/equation-of-state/">Equations of state</a></strong> Volume, energy and bulk modulus
-  from energies at volumes.</li>
+<li><strong><a href="fitting/curve-fitting/">Curve fitting</a></strong> Fits polynomials, surfaces and any other
+  function by least squares.</li>
+<li><strong><a href="fitting/equation-of-state/">Equations of state</a></strong> Computes the equilibrium volume,
+  the energy and the bulk modulus from energies at several volumes.</li>
 </ul>
 </div>
 <h2 id="how-an-analysis-is-used">How an analysis is used<a class="headerlink" href="#how-an-analysis-is-used" title="Permanent link">&para;</a></h2>
-<p>Every analysis in MDAPY is used the same way: a class named after what it
-computes takes the parameters, and its <code>compute</code> method takes a system and
-returns a result.</p>
+<p>Nearly every analysis in MDAPY is a class named after what it computes. You give the
+parameters when you create it, and then call its <code>compute</code> method with a system. The
+method returns a result:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialDistributionFunction</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2511,11 +2523,13 @@ returns a result.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">)</span>  <span class="c1"># one search for several analyses</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">rdf</span> <span class="o">=</span> <span class="n">RadialDistributionFunction</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="n">nl</span><span class="p">)</span>
 </code></pre></div>
-<p>Structure identification is in <code>mdapy.identify</code>; every other analysis, the
-space group among them, is in <code>mdapy.analysis</code>.</p>
+<p>Structure identification is in <code>mdapy.identify</code>. All other analyses, including the space
+group, are in <code>mdapy.analysis</code>. A few of them are functions that you call directly, such
+as <code>isosurface</code> and <code>reduce</code>.</p>
 <h3 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h3>
-<p>The constructor of an analysis takes its parameters and checks them, so a
-wrong value fails before any computation. <code>compute</code> takes:</p>
+<p>You give the parameters of an analysis to its constructor, which checks them at once. A
+wrong value therefore fails before any computation starts.</p>
+<p>The arguments of <code>compute</code> are the same for most analyses:</p>
 <table>
 <thead>
 <tr>
@@ -2530,40 +2544,44 @@ wrong value fails before any computation. <code>compute</code> takes:</p>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the atoms, with the columns the analysis needs, such as <code>element</code> or <code>velocities</code></td>
+<td>the atoms, with the columns that the analysis needs, such as <code>element</code> or <code>velocities</code></td>
 </tr>
 <tr>
 <td><code>neighbors</code></td>
 <td><code>NeighborList</code></td>
 <td><code>None</code></td>
-<td>a neighbor list of this system to use instead of a new search, for analyses that take one</td>
+<td>a neighbor list of this system, used instead of a new search</td>
 </tr>
 <tr>
 <td><code>progress</code>, <code>cancel</code></td>
 <td></td>
 <td><code>None</code></td>
-<td>progress reports and cancellation, as described in <a href="../structures/parallelism/#progress-and-cancellation">Parallelism</a></td>
+<td>report the progress and stop the computation, as described in <a href="../structures/parallelism/#progress-and-cancellation">Parallelism</a></td>
 </tr>
 </tbody>
 </table>
-<p>Analyses of a trajectory, such as the mean squared displacement and the
-Lindemann index, take a sequence of systems, <code>frames</code>, instead of <code>system</code>. The
-Voronoi analysis and the connected clusters take no neighbor list: they search as
-far as each cell needs.</p>
-<p>A neighbor list passed as <code>neighbors</code> must fit the system: the one it was
-built for, or any with the same positions in the same box. An analysis of the neighbors within a cutoff needs a list with at
-least that cutoff. An analysis of the k nearest neighbors of each atom takes
-either a list of nearest neighbors or a list within a cutoff, with at least
-k neighbors for every atom. The results are those of the analysis's own
-search: for nearest neighbors exactly, for a cutoff up to the order in which
-values are summed.</p>
-<p>Without <code>neighbors</code>, most analyses within a cutoff count each atom's
-neighbors as the search finds them, without storing the pairs, which keeps
-the memory small for large systems. Pass a list when several analyses need
-the same neighbors.</p>
+<p>All of them except <code>system</code> are keyword-only. Not every analysis accepts all of them: the
+Voronoi analysis, for example, has no <code>neighbors</code>, because it searches as far as each cell
+needs, and quick analyses have no <code>progress</code> and <code>cancel</code>. Analyses of a trajectory, such
+as the mean squared displacement and the Lindemann index, take a sequence of systems,
+<code>frames</code>, instead of <code>system</code>. The page of each analysis shows its arguments.</p>
+<p><strong>When to pass a neighbor list.</strong> Pass one when several analyses need the same neighbors,
+so that MDAPY searches only once. Without it, most analyses within a cutoff count the
+neighbors of each atom as the search finds them and do not store the pairs. This keeps the
+memory small for large systems.</p>
+<p><strong>Which list fits.</strong> The list must belong to the system: it was built for this system, or
+for one with the same positions in the same box. It must also contain enough neighbors:</p>
+<ul>
+<li>An analysis of the neighbors within a cutoff needs a list with at least that cutoff.</li>
+<li>An analysis of the k nearest neighbors needs at least k neighbors for every atom. It
+  accepts a list of nearest neighbors or a list within a cutoff.</li>
+</ul>
+<p>The results are the same as with the analysis's own search. For nearest neighbors they are
+exactly equal. For a cutoff they are equal up to rounding, because the values may be
+summed in another order.</p>
 <h3 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h3>
-<p>A result is an immutable object whose arrays are read-only; all derive from
-<code>mdapy.core.Result</code>.</p>
+<p>A result is an immutable object: you cannot change its attributes, and its arrays are
+read-only. All results derive from <code>mdapy.core.Result</code> and have one method in common:</p>
 <table>
 <thead>
 <tr>
@@ -2574,13 +2592,13 @@ the same neighbors.</p>
 <tbody>
 <tr>
 <td><code>columns()</code></td>
-<td>the per-atom values by column name; empty for results of a whole system, such as a radial distribution function</td>
+<td>the values of the atoms by column name; empty when the result describes the whole system, as a radial distribution function does</td>
 </tr>
 </tbody>
 </table>
-<p><code>system.with_columns(result)</code> adds these columns to a system, for example
-to write them to a file.</p>
-<p>Structure identification returns a <code>StructureResult</code>:</p>
+<p><code>system.with_columns(result)</code> returns the system with these columns added, for example to
+write them to a file.</p>
+<p>The analyses that sort atoms into structures return a <code>StructureResult</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2593,7 +2611,7 @@ to write them to a file.</p>
 <tr>
 <td><code>structure</code></td>
 <td>(N,) int8</td>
-<td>the type of each atom, an index into <code>names</code>; its column is named after the method, as <code>cna_structure</code></td>
+<td>the type of each atom, an index into <code>names</code>; its column is named after the method, such as <code>cna_structure</code></td>
 </tr>
 <tr>
 <td><code>names</code></td>
@@ -2615,11 +2633,14 @@ to write them to a file.</p>
 <h3 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h3>
 <p>The constructors raise
 <a href="../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> for
-invalid parameters. <code>compute</code> raises <code>InvalidParameter</code> for a neighbor list
-that does not fit, as above;
-<a href="../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> when
-the system lacks a column the analysis needs; and
-<a href="../reference/api/utilities/#mdapy.errors.Cancelled"><code>Cancelled</code></a> when cancelled.</p>
+invalid parameters. <code>compute</code> raises:</p>
+<ul>
+<li><code>InvalidParameter</code> when the neighbor list does not fit, as described above;</li>
+<li><a href="../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> when the
+  system lacks a column that the analysis needs;</li>
+<li><a href="../reference/api/utilities/#mdapy.errors.Cancelled"><code>Cancelled</code></a> when you cancel the
+  computation.</li>
+</ul>
 
 
 

@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1261,6 +1261,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1531,6 +1542,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1553,14 +1629,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1608,6 +1684,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1626,14 +1706,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1776,75 +1856,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2160,6 +2171,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2202,15 +2224,14 @@
 
 
 <h1 id="_1">晶界上的石墨烯<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0,
-clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code> 在 <a href="../polycrystals/"><code>build_polycrystal</code></a> 生成的多晶的晶界上放置石墨烯：在两个晶粒之间的每个面上，或其中一部分面上，放一层或多层。</p>
+<p><code>add_graphene</code> 在多晶的晶界上放置石墨烯，多晶由 <a href="../polycrystals/"><code>build_polycrystal</code></a> 构建。它用一层或多层石墨烯覆盖晶粒之间的面，可以覆盖所有的面，也可以只覆盖一部分。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_graphene</span><span class="p">,</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">),</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">composite</span> <span class="o">=</span> <span class="n">add_graphene</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">coverage</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">composite</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>  <span class="c1"># Cu 和 C</span>
 </code></pre></div>
-<p>每个晶界一层、两层，以及在一半晶界面积上一层，各自通过 10 Å 厚的切片观察，原子按<a href="../../../analysis/ptm/">多面体模板匹配</a>着色（它能识别石墨烯）：</p>
+<p>下一个例子比较三种情况：每个晶界上一层，每个晶界上两层，以及一半的晶界面积上一层。它画出 10 Å 厚的切片，并用<a href="../../../analysis/ptm/">多面体模板匹配</a>给原子着色，这种方法也能识别石墨烯：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyhedralTemplateMatching</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
@@ -2235,7 +2256,9 @@ clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code> 在 <a href="../polycr
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/graphene.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="铜多晶晶界上的石墨烯" src="../../../../structures/build/images/graphene.png" /></p>
-<p><em>带石墨烯的六晶粒铜多晶：每个晶界一层（左）、两层（中），以及一半晶界面积上一层（右）。晶粒内部的铜为 fcc，碳为石墨烯；与碳相邻的铜是“其他”类型，因为为腾出空间移除了它的一些近邻，直到弛豫使间隙闭合。</em></p>
+<p><em>含有六个晶粒的铜多晶的切片，晶界上有石墨烯：每个晶界上一层（左），两层（中），以及一半的晶界面积上一层（右）。晶粒内部的铜是 fcc，碳是石墨烯，但各片石墨烯边缘的碳显示为“其他”。紧挨着碳的铜也显示为“其他”，因为它们的一些近邻已被删除，好腾出空间。弛豫后，这道间隙就会合上。</em></p>
+<h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0, clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2252,58 +2275,68 @@ clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code> 在 <a href="../polycr
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td><code>build_polycrystal</code> 生成的多晶，带 <code>info["seeds"]</code> 和 <code>grain</code> 列</td>
+<td><code>build_polycrystal</code> 构建的多晶，带有 <code>info["seeds"]</code> 和 <code>grain</code> 列</td>
 </tr>
 <tr>
 <td><code>layers</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>每个面上的石墨烯层数，AB 堆垛并以该面为中心</td>
+<td>每个面上的石墨烯层数；各层按 AB 堆垛，以这个面为中心</td>
 </tr>
 <tr>
 <td><code>coverage</code></td>
 <td>float64</td>
 <td>1</td>
 <td></td>
-<td>晶界面积被覆盖的比例，0 到 1</td>
+<td>要覆盖的晶界面积的比例，从 0 到 1</td>
 </tr>
 <tr>
 <td><code>clearance</code></td>
 <td>float64</td>
 <td>3.0</td>
 <td>Å</td>
-<td>距碳原子小于此值的多晶原子被移除，约为石墨烯到铜的距离</td>
+<td>多晶中与某个碳原子的距离小于这个值的原子会被删除；默认值大约是石墨烯与铜之间的距离</td>
 </tr>
 <tr>
 <td><code>bond</code></td>
 <td>float64</td>
 <td>1.42</td>
 <td>Å</td>
-<td>石墨烯的碳–碳键长</td>
+<td>碳–碳键的长度</td>
 </tr>
 <tr>
 <td><code>spacing</code></td>
 <td>float64</td>
 <td>3.35</td>
 <td>Å</td>
-<td>石墨烯层间距</td>
+<td>石墨烯层之间的距离</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int64 或 <code>numpy.random.Generator</code></td>
 <td></td>
 <td></td>
-<td>所选面和石墨烯取向的种子</td>
+<td>随机种子，用于选择面和石墨烯的取向</td>
 </tr>
 </tbody>
 </table>
-<p>两个晶粒之间的每个面（即它们的 Voronoi 胞的公共面）用一片平的石墨烯覆盖一次，石墨烯绕该面法向随机旋转、在面内随机平移，并裁剪到该面的范围；两个面相交处，偏离本面的层在两个面的角平分面处终止，使两个面上的层在那里相接。<code>coverage</code> 小于 1 时，按随机顺序整面覆盖，直到达到该比例的晶界面积。在面相交处，后放面上距先放面碳原子小于 0.85 倍键长的碳原子被略去：各片以边缘相接，不跨片成键。</p>
+<p>这里的面是指两个晶粒的 Voronoi 胞的公共面。每个面上放一片平的石墨烯，它在面内的取向和平移都是随机的，并裁剪成这个面的形状。</p>
+<ul>
+<li><strong>覆盖率。</strong> 按随机顺序整面整面地覆盖，直到达到 <code>coverage</code> 给出的比例。因此，实际覆盖的面积可能比要求的大一些。</li>
+<li><strong>边缘处的多层石墨烯。</strong> 在两个面相交的地方，不在面正中的层到两个面之间的平分面为止。两个面上的层在那里相接，不会互相穿过。</li>
+<li><strong>接缝。</strong> 在几个面相交的地方，各片石墨烯之间不成键。如果不同面上的两个碳原子相距不到 0.85 倍键长，就去掉其中一个。</li>
+</ul>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>先是剩下的多晶原子，然后是碳原子，它们的 <code>grain</code> 为 −1；盒子和 <code>info</code> 取自多晶。碳原子按 <a href="../combine/"><code>combine</code></a> 的填充方式获得多晶的其他列：碳的质量、自己的类型、接着编号的 id，其他处为零。没有覆盖任何面时，返回多晶本身。</p>
+<p>结果中先是多晶剩下的原子，然后是碳原子，碳原子的 <code>grain</code> 是 −1。盒子、拓扑和 <code>info</code> 与多晶的相同。</p>
+<p>碳原子也有多晶的其他列，填法与 <a href="../combine/"><code>combine</code></a> 相同：质量是碳的质量，类型是单独的一种，id 从最大的编号往后接着编，其余的列填零。</p>
+<p>如果没有覆盖任何面，<code>add_graphene</code> 返回多晶本身。<code>coverage=0</code> 时，或者多晶只有一个晶粒时，就是这样。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>体系没有 <code>info["seeds"]</code> 或 <code>grain</code> 列时，<code>add_graphene</code> 抛出 <code>MissingProperty</code>；层数少于一层、覆盖度超出 0 到 1、长度不为正时抛出 <code>InvalidParameter</code>。</p>
-<!-- translated from 92a266d38915 -->
+<ul>
+<li><code>MissingProperty</code>：体系没有 <code>info["seeds"]</code>，或者没有 <code>grain</code> 列。</li>
+<li><code>InvalidParameter</code>：<code>layers</code> 小于一，<code>coverage</code> 不在 0 到 1 之间，或者某个长度不为正。</li>
+</ul>
+<!-- translated from 59cea2596105 -->
 
 
 

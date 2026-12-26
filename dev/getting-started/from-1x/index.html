@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -891,7 +891,7 @@
   <a href="#one-script-in-both" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One script in both
+        The same script in both versions
       
     </span>
   </a>
@@ -979,7 +979,7 @@
   <a href="#what-20-does-otherwise" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What 2.0 does otherwise
+        Other changes
       
     </span>
   </a>
@@ -1208,6 +1208,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1230,14 +1295,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1285,6 +1350,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1303,14 +1372,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1453,75 +1522,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1851,7 +1851,7 @@
   <a href="#one-script-in-both" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One script in both
+        The same script in both versions
       
     </span>
   </a>
@@ -1939,7 +1939,7 @@
   <a href="#what-20-does-otherwise" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What 2.0 does otherwise
+        Other changes
       
     </span>
   </a>
@@ -1967,35 +1967,36 @@
 
 
 <h1 id="from-mdapy-1x">From MDAPY 1.x<a class="headerlink" href="#from-mdapy-1x" title="Permanent link">&para;</a></h1>
-<p>MDAPY 2.0 is written anew, and code written for 1.x does not run with it unchanged. This
-page gives the 2.0 way of each common 1.x call. MDAPY 1.x stays on PyPI for code that
-needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compatibility/">Compatibility</a>).</p>
+<p>MDAPY 2.0 is written anew, and scripts for 1.x do not run with it unchanged. This page
+shows how to write each common call of 1.x now. If you have scripts that still need the
+old version, <code>pip install "mdapy&lt;2"</code> installs it (see
+<a href="../../about/compatibility/">Compatibility</a>).</p>
 <h2 id="what-changed">What changed<a class="headerlink" href="#what-changed" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>A system never changes.</strong> Each change returns a new system, such as
-  <code>system.with_columns(...)</code> or <code>system.with_box(...)</code>. The 1.x <code>system.cal_*</code> methods,
-  which wrote columns into <code>system.data</code>, are now analysis classes:
-  <code>result = Analysis(parameters).compute(system)</code>, then
-  <code>system = system.with_columns(result)</code> adds the result's columns.</li>
-<li><strong>Positions are one column</strong>, <code>positions</code>, of (N, 3) float64, and so are <code>velocities</code>
-  and <code>forces</code>; 1.x had <code>x</code>, <code>y</code>, <code>z</code>, <code>vx</code>, ... <code>system.table</code> is the polars DataFrame
-  of the atoms (1.x <code>system.data</code>).</li>
-<li><strong>Everything has a module</strong>: <code>mdapy.io</code>, <code>mdapy.build</code>, <code>mdapy.transform</code>,
+<li><strong>A system never changes.</strong> Every change returns a new system, for example
+  <code>system.with_columns(...)</code> or <code>system.with_box(...)</code>. The methods <code>system.cal_*</code> of 1.x
+  wrote their results into <code>system.data</code>. They are now classes, used as
+  <code>result = Analysis(parameters).compute(system)</code>. To add the columns of the result to the
+  system, write <code>system = system.with_columns(result)</code>.</li>
+<li><strong>Positions are one column.</strong> <code>positions</code> is an (N, 3) float64 column, and so are
+  <code>velocities</code> and <code>forces</code>. In 1.x there were <code>x</code>, <code>y</code>, <code>z</code>, <code>vx</code> and so on. The polars
+  DataFrame of the atoms, <code>system.data</code> in 1.x, is now <code>system.table</code>.</li>
+<li><strong>Everything has a module.</strong> These are <code>mdapy.io</code>, <code>mdapy.build</code>, <code>mdapy.transform</code>,
   <code>mdapy.identify</code> (structure analyses), <code>mdapy.analysis</code>, <code>mdapy.calculators</code>,
-  <code>mdapy.simulation</code>, <code>mdapy.properties</code>, <code>mdapy.mlip</code>, <code>mdapy.visualization</code>
-  and <code>mdapy.interop</code>. The top level holds only the foundations: <code>System</code>, <code>Box</code>,
-  <code>Topology</code>, <code>NeighborList</code> and the threads.</li>
-<li><strong>Neighbor lists are objects</strong>, built once and given to the analyses that share them,
-  <code>compute(system, neighbors=nl)</code>, not a state of the system.</li>
-<li><strong>Potentials are given to what uses them</strong>, as <code>minimize(system, potential)</code>, not
-  attached as <code>system.calc</code>.</li>
-<li><strong>Results have named attributes</strong>, and figures are drawn by
-  <a href="../../analysis/visualization/plots/"><code>mdapy.visualization.plot</code></a>, not by <code>plot()</code>
-  methods of the results.</li>
+  <code>mdapy.simulation</code>, <code>mdapy.properties</code>, <code>mdapy.mlip</code>, <code>mdapy.visualization</code> and
+  <code>mdapy.interop</code>. <code>mdapy</code> itself contains only the foundations: <code>System</code>, <code>Box</code>,
+  <code>Topology</code>, <code>NeighborList</code> and the number of threads.</li>
+<li><strong>A neighbor list is an object</strong>, no longer a state of the system. You build it once and
+  give it to all analyses that share it: <code>compute(system, neighbors=nl)</code>.</li>
+<li><strong>A potential is an argument</strong>, as in <code>minimize(system, potential)</code>. It is no longer
+  attached to the system as <code>system.calc</code>.</li>
+<li><strong>Results have named attributes.</strong> The <code>plot()</code> methods of the results are gone, and
+  <a href="../../analysis/visualization/plots/"><code>mdapy.visualization.plot</code></a> draws the figures
+  instead.</li>
 </ul>
-<p>The units are LAMMPS's metal units, Å, eV and ps, as in 1.x; stress and pressure are in GPa
-(see <a href="../../reference/units/">Units</a>).</p>
-<h2 id="one-script-in-both">One script in both<a class="headerlink" href="#one-script-in-both" title="Permanent link">&para;</a></h2>
+<p>The units are still Å, eV and ps, the metal units of LAMMPS. Stress and pressure are in
+GPa (see <a href="../../reference/units/">Units</a>).</p>
+<h2 id="one-script-in-both">The same script in both versions<a class="headerlink" href="#one-script-in-both" title="Permanent link">&para;</a></h2>
 <p>In MDAPY 1.x:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2036,7 +2037,7 @@ needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compat
 <tbody>
 <tr>
 <td><code>mp.System("file.dump")</code></td>
-<td><code>read("file.dump")</code>, from <code>mdapy.io</code>; the format from the name, or given: <code>read(path, "lammps-dump")</code></td>
+<td><code>read("file.dump")</code>, from <code>mdapy.io</code>; the name tells the format, or you give it: <code>read(path, "lammps-dump")</code></td>
 </tr>
 <tr>
 <td><code>mp.System(pos=pos, box=10)</code></td>
@@ -2044,7 +2045,7 @@ needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compat
 </tr>
 <tr>
 <td><code>mp.System(data=df, box=box)</code></td>
-<td><code>mp.System(table=df, box=box)</code>, the table with a <code>positions</code> column: <code>df.with_columns(positions=pl.concat_arr("x", "y", "z"))</code></td>
+<td><code>mp.System(table=df, box=box)</code>, where the table needs a <code>positions</code> column: <code>df.with_columns(positions=pl.concat_arr("x", "y", "z"))</code></td>
 </tr>
 <tr>
 <td><code>mp.System(ase_atom=atoms)</code>, <code>mp.System(ovito_atom=data)</code></td>
@@ -2056,7 +2057,7 @@ needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compat
 </tr>
 <tr>
 <td><code>system.write_dump("a.dump")</code>, <code>write_data</code>, <code>write_xyz</code>, <code>write_poscar</code>, <code>write_mp</code></td>
-<td><code>write("a.dump", system)</code>, the format from the name: <code>a.data</code>, <code>a.xyz</code>, <code>POSCAR</code>, <code>a.mdapy</code></td>
+<td><code>write("a.dump", system)</code>; the name tells the format: <code>a.data</code>, <code>a.xyz</code>, <code>POSCAR</code>, <code>a.mdapy</code></td>
 </tr>
 <tr>
 <td><code>compress=True</code>, <code>mp.compress_file</code></td>
@@ -2068,7 +2069,7 @@ needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compat
 </tr>
 <tr>
 <td><code>XYZTrajectory(file)</code>, <code>Trajectory(file)</code></td>
-<td><code>read_trajectory(file)</code>, frames read when used, by index or slice</td>
+<td><code>read_trajectory(file)</code>, which reads a frame when you use it, by index or slice</td>
 </tr>
 <tr>
 <td><code>trajectory.save(file)</code></td>
@@ -2116,7 +2117,7 @@ needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compat
 </tr>
 <tr>
 <td><code>mp.unwrap_trajectory(trajectory)</code></td>
-<td><code>unwrap(frame)</code> of each frame, by its <code>image</code> column; analyses of trajectories follow the atoms themselves (<code>unwrap=True</code>)</td>
+<td><code>unwrap(frame)</code> for each frame, which needs the column <code>image</code>; the analyses of trajectories follow the atoms by themselves (<code>unwrap=True</code>)</td>
 </tr>
 <tr>
 <td><code>system.delete_overlap(rc)</code></td>
@@ -2149,13 +2150,14 @@ needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compat
 </tr>
 <tr>
 <td><code>system.create_bonds(rc)</code></td>
-<td><code>create_bonds(system, rc)</code>, from <code>mdapy.transform</code>: the bonds in the topology</td>
+<td><code>create_bonds(system, rc)</code>, from <code>mdapy.transform</code>; the bonds are then in the topology</td>
 </tr>
 </tbody>
 </table>
 <p>See <a href="../../structures/neighbor/">Neighbor lists</a>.</p>
 <h2 id="structure-analyses">Structure analyses<a class="headerlink" href="#structure-analyses" title="Permanent link">&para;</a></h2>
-<p>From <code>mdapy.identify</code>; <code>system.with_columns(result)</code> adds the columns.</p>
+<p>These classes are in <code>mdapy.identify</code>. <code>system.with_columns(result)</code> adds the columns
+named in the table.</p>
 <table>
 <thead>
 <tr>
@@ -2207,12 +2209,12 @@ needs it, <code>pip install "mdapy&lt;2"</code> (see <a href="../../about/compat
 </tr>
 </tbody>
 </table>
-<p>The structures keep the numbers of 1.x, which are those of OVITO: 0 other, 1 fcc, 2 hcp,
-3 bcc, 4 ico for the common neighbor analysis, Ackland-Jones and the first five of
-polyhedral template matching. <code>result.names</code> gives the names, <code>result.counts()</code> the
-number of atoms of each.</p>
+<p>The numbers of the structures are the same as in 1.x and in OVITO: 0 other, 1 fcc, 2 hcp,
+3 bcc and 4 ico. They hold for the common neighbor analysis, Ackland-Jones and the first
+five structures of polyhedral template matching. <code>result.names</code> contains the names, and
+<code>result.counts()</code> returns the number of atoms of each structure.</p>
 <h2 id="other-analyses">Other analyses<a class="headerlink" href="#other-analyses" title="Permanent link">&para;</a></h2>
-<p>From <code>mdapy.analysis</code>.</p>
+<p>These classes are in <code>mdapy.analysis</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2293,7 +2295,7 @@ number of atoms of each.</p>
 </table>
 <p>See <a href="../../analysis/">the analyses</a>.</p>
 <h2 id="building-structures">Building structures<a class="headerlink" href="#building-structures" title="Permanent link">&para;</a></h2>
-<p>From <code>mdapy.build</code>.</p>
+<p>These functions are in <code>mdapy.build</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2396,8 +2398,8 @@ number of atoms of each.</p>
 </tbody>
 </table>
 <p>See <a href="../../simulation/potentials/calculators/">Calculators</a>,
-<a href="../../simulation/minimize/">Minimization</a> and
-<a href="../../simulation/running/">Molecular dynamics</a>.</p>
+<a href="../../simulation/minimize/">Minimization</a> and <a href="../../simulation/running/">Molecular
+dynamics</a>.</p>
 <h2 id="pictures-and-figures">Pictures and figures<a class="headerlink" href="#pictures-and-figures" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2409,7 +2411,7 @@ number of atoms of each.</p>
 <tbody>
 <tr>
 <td><code>TachyonRender(...).render_system(system, output_figure="a.png")</code></td>
-<td><code>render(system, "a.png")</code>, from <code>mdapy.visualization</code>; <code>device="gpu"</code> on the graphics card</td>
+<td><code>render(system, "a.png")</code>, from <code>mdapy.visualization</code>; <code>device="gpu"</code> traces it on the GPU</td>
 </tr>
 <tr>
 <td><code>colors=..., radii=...</code></td>
@@ -2431,13 +2433,14 @@ number of atoms of each.</p>
 </table>
 <p>See <a href="../../analysis/visualization/rendering/">Rendering</a> and
 <a href="../../analysis/visualization/plots/">Plots</a>.</p>
-<h2 id="what-20-does-otherwise">What 2.0 does otherwise<a class="headerlink" href="#what-20-does-otherwise" title="Permanent link">&para;</a></h2>
-<p><strong>No <code>max_neigh</code>.</strong> A neighbor list holds any number of neighbors for each atom, as one
-list of pairs. Nothing has to be guessed before the search, no atom loses neighbors to a
-limit set too low, a dense region and a gas share one list, and the memory follows the
-pairs there are. The same holds for every analysis, which takes no such limit either.</p>
-<p><strong><code>split_xyz</code></strong>: a trajectory is read frame by frame, and each frame written to a file of
-its own:</p>
+<h2 id="what-20-does-otherwise">Other changes<a class="headerlink" href="#what-20-does-otherwise" title="Permanent link">&para;</a></h2>
+<p><strong><code>max_neigh</code></strong> is gone. A neighbor list now stores all pairs in one list, so each atom
+can have any number of neighbors. You no longer have to guess a limit before the search,
+and no atom loses neighbors because the limit was too low. The memory depends only on the
+number of pairs, also when a dense region and a gas are in the same system. The analyses
+have no such limit either.</p>
+<p><strong><code>split_xyz</code></strong> is a short loop now. It reads a trajectory frame by frame and writes each
+frame to its own file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"frames.xyz"</span><span class="p">,</span> <span class="p">[</span><span class="n">system</span><span class="p">,</span> <span class="n">system</span><span class="p">])</span>  <span class="c1"># two frames in one file</span>
@@ -2445,8 +2448,8 @@ its own:</p>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">trajectory</span><span class="p">):</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"frame_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
 </code></pre></div>
-<p><strong><code>average_by_neighbor</code></strong>: a neighbor list gives it in a few lines of NumPy, here the
-mean of <code>csp</code> over each atom and its neighbors:</p>
+<p><strong><code>average_by_neighbor</code></strong> takes a few lines of NumPy with a neighbor list. This example
+averages <code>csp</code> over each atom and its neighbors:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2455,22 +2458,24 @@ mean of <code>csp</code> over each atom and its neighbors:</p>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">total</span> <span class="o">=</span> <span class="n">csp</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">csp</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">))</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">csp_average</span><span class="o">=</span><span class="n">total</span> <span class="o">/</span> <span class="p">(</span><span class="n">nl</span><span class="o">.</span><span class="n">counts</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
-<p><strong>The notebook viewer <code>View</code></strong> is left out to keep MDAPY lean: <code>render</code> makes the
-picture and <code>show_image(render(system))</code> shows it in a notebook. A graphical
-application with fuller features is developed separately.</p>
-<p><strong>Since 2.1</strong>: <code>orthogonal_cell</code> is <code>mdapy.transform.orthogonal_cell</code> (see
-<a href="../../structures/build/orthogonal-cell/">Orthogonal cells</a>), <code>Spline</code> is
-<code>mdapy.fitting.Spline</code> (see <a href="../../analysis/fitting/interpolation/">Interpolation</a>),
-and <code>BondStiffness(system, calculator, ...)</code> is <code>mdapy.properties.phonons.bond_stiffness</code>,
-which takes the cells and frames of any number of crystals, from any calculator or from
-DFT, and returns a <code>BondStiffness</code> that gives the force constants of any structure (see
-<a href="../../properties/bond-stiffness/">Bond stiffness</a>).</p>
+<p><strong>The notebook viewer <code>View</code></strong> was left out to keep MDAPY lean. In a notebook,
+<code>show_image(render(system))</code> shows a picture of the system. A graphical application with
+fuller features is developed separately.</p>
+<p><strong><code>orthogonal_cell</code></strong> is <code>mdapy.transform.orthogonal_cell</code> since 2.1 (see <a href="../../structures/build/orthogonal-cell/">Orthogonal
+cells</a>).</p>
+<p><strong><code>Spline</code></strong> is <code>mdapy.fitting.Spline</code> since 2.1 (see
+<a href="../../analysis/fitting/interpolation/">Interpolation</a>).</p>
+<p><strong><code>BondStiffness(system, calculator, ...)</code></strong> is the function
+<code>mdapy.properties.phonons.bond_stiffness</code> since 2.1. It accepts the cells and frames of
+any number of crystals, computed with any calculator or with DFT. It returns a
+<code>BondStiffness</code>, which gives the force constants of any structure (see <a href="../../properties/bond-stiffness/">Bond
+stiffness</a>).</p>
 <p><strong><code>System.set_pka(energy, direction, index, element, factor)</code></strong> is
 <code>mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)</code>, which
-returns a new system; the velocities are in Å/ps, so <code>factor</code> is gone (see
-<a href="../../simulation/running/#a-knock-on-atom">A knock-on atom</a>).</p>
-<p><strong>Threads</strong>: <code>MDAPY_NUM_THREADS</code> sets the number of threads as in 1.x, and
-<code>mp.set_num_threads(n)</code> changes it while running (see
+returns a new system. The velocities are in Å/ps, so <code>factor</code> is no longer needed (see <a href="../../simulation/running/#a-knock-on-atom">A
+knock-on atom</a>).</p>
+<p><strong>Threads:</strong> the environment variable <code>MDAPY_NUM_THREADS</code> sets the number of threads, as
+in 1.x. <code>mp.set_num_threads(n)</code> changes it while a script runs (see
 <a href="../../structures/parallelism/">Parallelism</a>).</p>
 
 

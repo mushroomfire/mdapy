@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1126,6 +1126,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        replicate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrap-and-unwrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wrap 和 unwrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1525,6 +1553,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1547,14 +1640,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1602,6 +1695,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1620,14 +1717,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1770,75 +1867,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2173,6 +2201,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        replicate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrap-and-unwrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wrap 和 unwrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2218,7 +2274,7 @@
 
 
 <h1 id="_1">周期复制与镜像<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.replicate</code> 沿周期方向把体系的副本并排放置，做法同 LAMMPS 的 <code>replicate</code>；<code>wrap</code> 把原子移入盒子，<code>unwrap</code> 把它们放到未卷回的位置。</p>
+<p><code>mdapy.transform</code> 中有三个函数处理周期盒子。<code>replicate</code> 沿周期方向重复一个体系，和 LAMMPS 的 <code>replicate</code> 一样。<code>wrap</code> 把盒外的原子移回盒内。<code>unwrap</code> 正好相反：假如原子从来没有卷回过，它会在哪里，就把它放到哪里。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span><span class="p">,</span> <span class="n">unwrap</span><span class="p">,</span> <span class="n">wrap</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2231,7 +2287,7 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">inside</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 分数坐标在 [0, 1) 内，镜像标志已更新</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">unwrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># 第二个原子位于 x = -0.1，镜像标志为零</span>
 </code></pre></div>
-<p>副本先沿 <strong>a</strong> 编号。一个含两个原子的石墨烯晶胞复制 4 × 3 次，每个副本按编号着色：</p>
+<p><code>replicate</code> 先沿 <strong>a</strong> 给副本编号。为了说明这一点，下面把只有两个原子的石墨烯晶胞重复 4 × 3 次，并按编号给每个副本着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2252,7 +2308,7 @@
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="石墨烯晶胞的副本" src="../../../../structures/build/images/replicate.png" /></p>
-<p><em>从上方看，每个副本一种颜色：副本 0 在原点，沿 <strong>a</strong> 的后续副本在其右侧，沿 <strong>b</strong> 的副本行在上方。</em></p>
+<p><em>从上方看石墨烯片，每个副本一种颜色。副本 0 在原点，接下来的副本沿 <strong>a</strong> 依次排在它的右侧，后面几行沿 <strong>b</strong> 排在上方。</em></p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2268,7 +2324,7 @@
 <td><code>replicate(system, repeat)</code></td>
 <td><code>repeat</code></td>
 <td>int32 或 (3,) int32</td>
-<td>沿 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的副本数，至少为 1；只能在周期方向大于 1</td>
+<td>沿 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的副本数，至少为 1。只有沿周期方向才能大于 1</td>
 </tr>
 <tr>
 <td><code>wrap(system)</code></td>
@@ -2284,26 +2340,28 @@
 </tr>
 </tbody>
 </table>
-<p>每个函数返回一个新的 <code>System</code>。</p>
+<p>每个函数都返回一个新的 <code>System</code>。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>replicate</code> 给出位于晶格矢量为 <span class="arithmatex">\(n_a\mathbf a\)</span>、<span class="arithmatex">\(n_b\mathbf b\)</span>、<span class="arithmatex">\(n_c\mathbf c\)</span>、原点不变的盒子中的副本：</p>
+<h3 id="replicate">replicate<a class="headerlink" href="#replicate" title="Permanent link">&para;</a></h3>
+<p>新盒子的晶格矢量是 <span class="arithmatex">\(n_a\mathbf a\)</span>、<span class="arithmatex">\(n_b\mathbf b\)</span> 和 <span class="arithmatex">\(n_c\mathbf c\)</span>，原点不变，其中 <span class="arithmatex">\(n_a\)</span>、<span class="arithmatex">\(n_b\)</span> 和 <span class="arithmatex">\(n_c\)</span> 是各方向的副本数（<code>repeat</code>）。</p>
 <ul>
-<li>记 <span class="arithmatex">\(n_a\)</span>、<span class="arithmatex">\(n_b\)</span>、<span class="arithmatex">\(n_c\)</span> 为沿各矢量的副本数（<code>repeat</code>），<span class="arithmatex">\(N\)</span> 为原体系原子数，副本 <span class="arithmatex">\((i, j, l)\)</span>（沿 <strong>a</strong> 第 <span class="arithmatex">\(i\)</span> 个、沿 <strong>b</strong> 第 <span class="arithmatex">\(j\)</span> 个、沿 <strong>c</strong> 第 <span class="arithmatex">\(l\)</span> 个，从 0 起）的编号为 <span class="arithmatex">\(k = i + n_a (j + n_b l)\)</span>，因此沿 <strong>a</strong> 的副本变化最快；它的原子是第 <span class="arithmatex">\(kN\)</span> 到 <span class="arithmatex">\(kN + N - 1\)</span> 行，顺序同原体系。</li>
-<li>它的各个 <code>id</code> 是原体系的 id 加上 <span class="arithmatex">\(k\)</span> 乘以最大 <code>id</code>。大于 0 的 <code>molecule</code> 号同样偏移；0（不属于分子）保持为 0。</li>
-<li>镜像标志使分子保持完整时，副本 <span class="arithmatex">\(k\)</span> 的键、键角、二面角和反常二面角连接副本 <span class="arithmatex">\(k\)</span> 的原子。没有 <code>image</code> 列，或镜像标志使某个键长于其两原子最近镜像的距离时（如卷回后标志为零，或没有端点的链），每一项连接离其第一个原子最近的镜像，它们可能在相邻的副本中。</li>
-<li>有 <code>image</code> 列时，每个原子放在其未卷回位置平移 <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> 处，再卷回新盒子，从而得到新的镜像标志，因此在未卷回位置中完整的分子在每个副本中都完整。没有该列时，原子平移 <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> 而不卷回。</li>
-<li>其他列复制。描述原体系的 <code>energy</code> 和 <code>virial</code> 从 <code>info</code> 中去掉；其余保留。</li>
+<li><strong>原子的顺序。</strong> 设原体系有 <span class="arithmatex">\(N\)</span> 个原子。沿 <strong>a</strong> 第 <span class="arithmatex">\(i\)</span> 个、沿 <strong>b</strong> 第 <span class="arithmatex">\(j\)</span> 个、沿 <strong>c</strong> 第 <span class="arithmatex">\(l\)</span> 个的副本（都从 0 数起），编号是 <span class="arithmatex">\(k = i + n_a (j + n_b l)\)</span>。它的原子是第 <span class="arithmatex">\(kN\)</span> 行到第 <span class="arithmatex">\(kN + N - 1\)</span> 行，顺序和原体系一样。</li>
+<li><strong>位置。</strong> 副本中的原子平移 <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span>。没有 <code>image</code> 列时，不再卷回盒内。有这一列时，MDAPY 从未卷回的位置出发，把平移后的原子卷回新盒子，并设置新的镜像标志。所以，只要一个分子按未卷回的位置是完整的，它在每个副本里也是完整的。</li>
+<li><strong>id 和分子。</strong> 副本 <span class="arithmatex">\(k\)</span> 中原子的 <code>id</code>，等于原来的值加上 <span class="arithmatex">\(k\)</span> 乘以最大的 <code>id</code>。大于 0 的 <code>molecule</code> 编号也这样改变；0 表示不属于任何分子，保持为 0。</li>
+<li><strong>拓扑。</strong> 如果镜像标志能使分子保持完整，副本 <span class="arithmatex">\(k\)</span> 的键、键角、二面角和反常二面角连接的都是副本 <span class="arithmatex">\(k\)</span> 的原子。有两种情况不是这样：一是没有 <code>image</code> 列；二是按标志算出的键比取最近的镜像时更长，例如原子卷回后标志为零，或者链没有端点。这时，一项中的每个原子都取离该项第一个原子最近的那个位置，它可能在相邻的副本中。</li>
+<li><strong>其他内容。</strong> 其他列直接复制。<code>info</code> 会保留，但 <code>energy</code>、<code>virial</code> 和 <code>entropy_term</code> 除外，因为它们描述的是整个原体系。</li>
 </ul>
-<p><code>wrap</code> 把每个原子平移整数个晶格矢量，使其沿周期方向的分数坐标位于 <span class="arithmatex">\([0, 1)\)</span> 内；<code>image</code> 列按同样的矢量改变，因此未卷回位置保持原处。</p>
-<p><code>unwrap</code> 把每个原子放到其未卷回位置，即位置加上镜像标志乘以晶格矢量，并把镜像标志置零。</p>
-<p>两者都不改变拓扑。</p>
+<h3 id="wrap-and-unwrap">wrap 和 unwrap<a class="headerlink" href="#wrap-and-unwrap" title="Permanent link">&para;</a></h3>
+<p><code>wrap</code> 把每个原子平移整数个晶格矢量，使它沿周期方向的分数坐标落在 <span class="arithmatex">\([0, 1)\)</span> 内。如果有 <code>image</code> 列，也会一起更新，所以未卷回的位置不变。</p>
+<p><code>unwrap</code> 在每个位置上加上镜像标志与晶格矢量的乘积，再把镜像标志清零。</p>
+<p>这两个函数都不改变拓扑。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>repeat</code> 不是一个或三个正整数，或在非周期方向大于 1 时，<code>replicate</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。没有 <code>image</code> 列时，<code>unwrap</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
+<p>如果 <code>repeat</code> 不是一个或三个正整数，或者沿非周期方向大于 1，<code>replicate</code> 会抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。如果没有 <code>image</code> 列，<code>unwrap</code> 会抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS 的 <a href="https://docs.lammps.org/replicate.html">replicate</a>。</li>
+<li>LAMMPS 的 <a href="https://docs.lammps.org/replicate.html">replicate</a> 在 LAMMPS 脚本里做同样的事。</li>
 </ul>
-<!-- translated from 4270d059cd38 -->
+<!-- translated from 49768abc556b -->
 
 
 

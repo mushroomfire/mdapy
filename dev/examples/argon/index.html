@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2192,23 +2192,26 @@
 <!-- needs: lammps -->
 
 <h1 id="lattice-dynamics-of-solid-argon">Lattice dynamics of solid argon<a class="headerlink" href="#lattice-dynamics-of-solid-argon" title="Permanent link">&para;</a></h1>
-<p>Solid argon is the crystal of the textbooks of lattice dynamics: atoms of one kind on an
-fcc lattice, held together by the Lennard-Jones potential, light and soft enough that
-their vibrations are large and strongly anharmonic. This page follows it from the forces
-on a few displaced atoms to its thermal conductivity, with every tool of MDAPY for force
-constants: the harmonic force constants and the phonons, the files of phonopy, the
-thermal displacements and the Grüneisen parameters, springs along the bonds, the third
-order force constants and the thermal conductivity of the phonons, and the conductivity
-of molecular dynamics by the Green–Kubo relation. See
-<a href="../../properties/force-constants/">Force constants</a>,
-<a href="../../properties/phonons/">Phonons</a>,
-<a href="../../properties/bond-stiffness/">Bond stiffness</a>,
-<a href="../../properties/thermal-conductivity/">Thermal conductivity</a> and
-<a href="../../properties/green-kubo/">Green–Kubo conductivity</a> for the functions
-themselves.</p>
+<p>Solid argon is the textbook crystal of lattice dynamics. It has one kind of atom on an fcc
+lattice, held together by the Lennard-Jones potential. The atoms are light and the crystal
+is soft, so the vibrations are large and strongly anharmonic. This page uses all the tools
+of MDAPY for force constants on it, in this order:</p>
+<ol>
+<li>the harmonic force constants and the phonons, with a file for phonopy;</li>
+<li>the thermal displacements and the Grüneisen parameters;</li>
+<li>the springs along the bonds;</li>
+<li>the third-order force constants and the thermal conductivity of the phonons;</li>
+<li>the thermal conductivity from MD, with the Green–Kubo relation.</li>
+</ol>
+<p>The functions themselves are described in <a href="../../properties/force-constants/">Force
+constants</a>, <a href="../../properties/phonons/">Phonons</a>, <a href="../../properties/bond-stiffness/">Bond
+stiffness</a>, <a href="../../properties/thermal-conductivity/">Thermal
+conductivity</a> and <a href="../../properties/green-kubo/">Green–Kubo
+conductivity</a>.</p>
 <h2 id="the-crystal">The crystal<a class="headerlink" href="#the-crystal" title="Permanent link">&para;</a></h2>
-<p>The Lennard-Jones potential of argon, ε = 10.4 meV and σ = 3.405 Å, cut at 8.5 Å, in
-LAMMPS; the cubic cell relaxed at zero pressure, and its primitive cell of one atom:</p>
+<p>LAMMPS computes the Lennard-Jones potential of argon, with ε = 10.4 meV, σ = 3.405 Å and a
+cutoff of 8.5 Å. The following code relaxes the cubic cell at zero pressure and takes its
+primitive cell of one atom:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAMMPS</span>
@@ -2237,9 +2240,10 @@ LAMMPS; the cubic cell relaxed at zero pressure, and its primitive cell of one a
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">argon</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
 </code></pre></div>
 <h2 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
-<p>The force constants of the harmonic crystal come from the forces on one atom displaced
-in a supercell of 5 × 5 × 5 primitive cells, wider than twice the cutoff: with the
-symmetry of fcc, one supercell holds every free force constant.</p>
+<p>The harmonic force constants follow from the forces that appear when one atom is displaced
+in a supercell. The supercell has 5 × 5 × 5 primitive cells, so that an atom is more than
+twice the cutoff away from its own images. With the symmetry of fcc, a single supercell is
+enough for all the free force constants.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># one supercell</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">harmonic</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">with_forces</span><span class="p">(</span><span class="n">moved</span><span class="p">))</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">harmonic</span><span class="o">.</span><span class="n">parameters</span>  <span class="c1"># 26 free force constants</span>
@@ -2260,17 +2264,18 @@ symmetry of fcc, one supercell holds every free force constant.</p>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/argon-phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Phonons of argon" src="../images/argon-phonons.png" /></p>
-<p><em>The phonons of solid argon of the Lennard-Jones potential, up to 2 THz.</em></p>
+<p><em>The phonon bands of solid argon and their density of states, with the Lennard-Jones
+potential. The frequencies reach 2 THz.</em></p>
 <h2 id="how-the-atoms-move">How the atoms move<a class="headerlink" href="#how-the-atoms-move" title="Permanent link">&para;</a></h2>
-<p>The atoms of argon move far even at rest, by their zero point motion, and their mean
-square displacement grows with the temperature; the Debye–Waller factor is
+<p>The atoms of argon move a long way even at 0 K, because of their zero-point motion, and
+their mean square displacement ⟨u²⟩ grows with the temperature. The Debye–Waller factor is
 B = 8π² ⟨u²⟩:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">phonons</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">displacement</span> <span class="o">=</span> <span class="n">u</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 0.0109, 0.0139, 0.0216, 0.0395 Å²</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">debye_waller</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">displacement</span>  <span class="c1"># 0.86, 1.10, 1.70, 3.12 Å²</span>
 </code></pre></div>
-<p>The mode Grüneisen parameters, from the phonons at volumes 1 % smaller and larger, tell
-how much the vibrations soften as the crystal expands:</p>
+<p>The mode Grüneisen parameters tell you how much each vibration softens when the crystal
+expands. They follow from the phonons at a volume 1 % smaller and one 1 % larger:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">volume</span><span class="p">):</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="sd">"""The cell scaled to a fraction of its volume."""</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
@@ -2290,15 +2295,16 @@ how much the vibrations soften as the crystal expands:</p>
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">above</span> <span class="o">=</span> <span class="n">frequencies</span> <span class="o">&gt;</span> <span class="mf">0.2</span>
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">gamma</span><span class="p">[</span><span class="n">above</span><span class="p">])</span>  <span class="c1"># 3.0</span>
 </code></pre></div>
-<p>The parameters lie between 2.7 and 3.4 for the modes above 0.2 THz. The acoustic modes
-nearest Γ, of the lowest frequencies, change little in absolute terms, and the
-differences of the force constants of supercells of one size at three volumes are too
-coarse for them; they are left out here.</p>
+<p>For the modes above 0.2 THz, the parameters lie between 2.7 and 3.4. The acoustic modes
+nearest to Γ, which have the lowest frequencies, are left out. Their frequencies change
+little in absolute terms, and the differences between the force constants at the three
+volumes are too coarse to resolve this change.</p>
 <h2 id="springs-along-the-bonds">Springs along the bonds<a class="headerlink" href="#springs-along-the-bonds" title="Permanent link">&para;</a></h2>
-<p>A pair potential is a set of springs: along a bond of length r its stiffness is the
-second derivative φ″(r), across it the first over the length, φ′(r)/r. Fitting springs
-to the forces of the crystal at three sizes, one polynomial for each of the five shells
-of neighbors within the cutoff, gives them back:</p>
+<p>A pair potential acts like a set of springs. For a bond of length r, the stiffness along
+the bond is the second derivative φ″(r), and the stiffness across it is the first
+derivative divided by the length, φ′(r)/r. <code>bond_stiffness</code> recovers these springs from
+forces alone. Here it fits them to the forces in the crystal at three sizes, with one
+polynomial for each of the five shells of neighbors within the cutoff:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">for</span> <span class="n">volume</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.97</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.03</span><span class="p">):</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
@@ -2325,14 +2331,17 @@ of neighbors within the cutoff, gives them back:</p>
 <a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/argon-springs"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Springs of argon" src="../images/argon-springs.png" /></p>
-<p><em>The springs between nearest neighbors fitted to the forces, over the bond lengths of
-the three sizes, on the derivatives of the Lennard-Jones potential: they agree to a few
-parts in a thousand, the error of the anharmonic forces and of a parabola over the
-lengths.</em></p>
+<p><em>The stiffness of the bond between nearest neighbors, along the bond (left) and across it
+(right), over the bond lengths of the three sizes. The blue lines are fitted to the
+forces, and the gray ones are the derivatives of the Lennard-Jones potential.</em></p>
+<p>The two agree to a few parts in a thousand. The difference comes from the anharmonic part
+of the forces, and from describing the stiffness by a parabola over these lengths.</p>
 <h2 id="thermal-conductivity">Thermal conductivity<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
-<p>Three-phonon scattering limits how far the phonons carry heat. Random displacements of
-every atom by 0.03 Å, a pattern and its opposite, give the third order force constants
-with the second; within 6.5 Å they cover the first three shells of neighbors:</p>
+<p>Scattering between three phonons limits the heat that the phonons carry. It needs the
+third-order force constants. They are fitted together with the second-order ones, to
+supercells in which every atom is displaced at random by 0.03 Å. The four supercells are
+two such patterns, each with its opposite. With a cutoff of 6.5 Å, the third-order force
+constants cover the first three shells of neighbors:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="p">)</span>
@@ -2343,8 +2352,8 @@ with the second; within 6.5 Å they cover the first three shells of neighbors:</
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">rta</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">anharmonic</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">rta</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1.47, 1.04, 0.82, 0.57, 0.43 W/(m K)</span>
 </code></pre></div>
-<p>Molecular dynamics holds every order of anharmonicity, in a box of 256 atoms with the
-same lattice constant, 400 ps at constant energy at each temperature:</p>
+<p>MD includes every order of anharmonicity. It runs in a box of 256 atoms with the same
+lattice constant, for 400 ps at constant energy at each temperature:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">md</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">green_kubo</span><span class="p">(</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>        <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ar"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span>
@@ -2376,20 +2385,26 @@ same lattice constant, 400 ps at constant energy at each temperature:</p>
 <a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/argon-conductivity"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Thermal conductivity of argon" src="../images/argon-conductivity.png" /></p>
-<p><em>The thermal conductivity of solid argon from the phonons with three-phonon scattering
-and from molecular dynamics: both fall as 1/T. The phonons carry somewhat more: they
-leave out the scattering of four phonons and more, which grows with the temperature;
-their occupations are those of quantum oscillators, where the atoms of molecular
-dynamics are classical; and a box of 256 atoms has no phonons longer than itself.</em></p>
-<p>The two calculations answer different questions and check each other: the phonons give
-the conductivity mode by mode, its frequencies, velocities and lifetimes, and need only
-a few static forces, which DFT can give; molecular dynamics holds the whole
-anharmonicity of the potential at the price of long runs and of statistics, as the
+<p><em>The thermal conductivity of solid argon, from phonons with three-phonon scattering (line)
+and from MD with the Green–Kubo relation (squares with standard errors).</em></p>
+<p>Both results fall roughly as 1/T. The phonons give a somewhat larger conductivity, and
+there are three differences between the methods:</p>
+<ul>
+<li>The phonon calculation leaves out the scattering of four and more phonons, which grows
+  with the temperature.</li>
+<li>The occupations of the phonons are those of quantum oscillators, while the atoms in MD
+  are classical.</li>
+<li>A box of 256 atoms contains no phonons with wavelengths longer than the box.</li>
+</ul>
+<p>The two calculations answer different questions, and each checks the other. The phonons
+give the conductivity mode by mode, with the frequencies, velocities and lifetimes. They
+need only a few static forces, which DFT can compute. MD includes the full anharmonicity
+of the potential, but it needs long runs, and its result has a statistical error, as the
 error bars show.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://phonopy.github.io/phonopy/">phonopy</a> reads the <code>FORCE_CONSTANTS</code> written above,
-  with the primitive cell as its unit cell.</li>
+<li><a href="https://phonopy.github.io/phonopy/">phonopy</a>, which reads the <code>FORCE_CONSTANTS</code> written
+  above, with the primitive cell as its unit cell.</li>
 </ul>
 <p>Next: <a href="../graphene-elastic/">Elastic constants of graphene</a>.</p>
 

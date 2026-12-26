@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1475,6 +1475,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1497,14 +1562,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1552,6 +1617,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1570,14 +1639,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1720,75 +1789,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2146,18 +2146,18 @@
 
 
 <h1 id="mdapy-vasp">MDAPY 与 VASP<a class="headerlink" href="#mdapy-vasp" title="Permanent link">&para;</a></h1>
-<p>MDAPY 写出计算所需的 POSCAR，读取其 CONTCAR 和 OUTCAR，把 VASP 作为计算器运行，并把其结果转成机器学习势的训练集。</p>
+<p>MDAPY 可以为 VASP 准备计算，并读取计算的结果。它写出 POSCAR，读取 CONTCAR 和 OUTCAR，把 VASP 作为计算器运行，还能把结果变成机器学习势的训练集。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_vacuum</span><span class="p">,</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">add_vacuum</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.52</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span> <span class="mf">10.0</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">bottom</span> <span class="o">=</span> <span class="n">slab</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">2.0</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">movable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="o">~</span><span class="n">bottom</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="mi">3</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 底部原子层固定</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">write</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">,</span> <span class="n">slab</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">movable</span><span class="o">=</span><span class="n">movable</span><span class="p">))</span>  <span class="c1"># selective dynamics</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">movable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="o">~</span><span class="n">bottom</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="mi">3</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 固定底部的几层原子</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">write</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">,</span> <span class="n">slab</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">movable</span><span class="o">=</span><span class="n">movable</span><span class="p">))</span>  <span class="c1"># 选择性动力学</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">read</span><span class="p">(</span><span class="s2">"POSCAR"</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"movable"</span><span class="p">]</span>  <span class="c1"># 读回与写出一致</span>
 </code></pre></div>
-<p>运行之后：</p>
+<p>计算结束后，读取弛豫后的结构和各个离子步：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2175,7 +2175,7 @@
 </thead>
 <tbody>
 <tr>
-<td>POSCAR、CONTCAR：selective dynamics、速度</td>
+<td>POSCAR、CONTCAR：选择性动力学（selective dynamics）、速度</td>
 <td><code>mdapy.io.read</code>、<code>mdapy.io.write</code>；<code>movable</code> 和 <code>velocities</code> 列</td>
 <td><a href="../../../reference/formats/poscar/">VASP POSCAR</a></td>
 </tr>
@@ -2200,7 +2200,7 @@
 <ul>
 <li><a href="https://www.vasp.at/wiki/">VASP wiki</a>。</li>
 </ul>
-<!-- translated from 34c3705fb398 -->
+<!-- translated from f0c0f72d1bb7 -->
 
 
 

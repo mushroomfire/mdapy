@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1525,6 +1525,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1547,14 +1612,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1602,6 +1667,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1620,14 +1689,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1770,75 +1839,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2218,7 +2218,7 @@
 
 
 <h1 id="_1">扩展选区<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.neighbor.expand_selection</code> 按近邻扩大所选的原子集合：加入距某个选中原子在截断半径内的原子、每个选中原子的最近邻，或与某个选中原子成键的原子，可按要求重复若干次，做法与 OVITO 的 expand selection 修改器相同。</p>
+<p><code>mdapy.neighbor.expand_selection</code> 把所选原子的近邻也选进来，和 OVITO 的 expand selection 修改器一样。近邻可以是截断半径以内的原子，可以是固定个数的最近原子，也可以是和所选原子成键的原子。这一步可以重复，从而选到近邻的近邻。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">expand_selection</span>
@@ -2230,7 +2230,7 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">center</span><span class="p">,</span> <span class="n">num_neighbors</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>  <span class="c1"># 同样的 13 个</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">expand_selection</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>  <span class="c1"># 掩码</span>
 </code></pre></div>
-<p>中间一个原子周围的两个壳层，剖开显示：</p>
+<p>下面把晶体剖开，显示中间一个原子周围的两个壳层：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">shell</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>  <span class="c1"># 0：其他原子</span>
@@ -2257,7 +2257,7 @@
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="一个原子周围的两个壳层" src="../../../structures/images/expand-selection.png" /></p>
-<p><em>从上方看晶体的下半部分，在中间原子处剖开。</em></p>
+<p><em>晶体的下半部分，从上方看，剖面通过中间的原子（红色）。它周围是最近邻（绿色）和第二步加入的原子（蓝色）。</em></p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>expand_selection(system, atoms, *, cutoff=None, num_neighbors=None, bonds=False, iterations=1)</code></p>
 <table>
@@ -2283,49 +2283,57 @@
 <td>(N,) bool 或索引</td>
 <td></td>
 <td></td>
-<td>选中的原子</td>
+<td>从哪些原子开始</td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>加入距某个选中原子小于此距离的原子</td>
+<td>如果一个原子与某个所选原子的距离小于这个值，就加入它</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>加入每个选中原子的 <code>num_neighbors</code> 个最近邻</td>
+<td>每个所选原子加入这么多个最近邻</td>
 </tr>
 <tr>
 <td><code>bonds</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>按<a href="../topology/">拓扑</a>中的键，加入与某个选中原子成键的原子</td>
+<td>加入通过<a href="../topology/">拓扑</a>中的键与所选原子相连的原子</td>
 </tr>
 <tr>
 <td><code>iterations</code></td>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>选区扩大的次数，每次加入当前所有选中原子的近邻；0 表示保持不变</td>
+<td>选区扩大多少次。每次都加入目前所有选中原子的近邻。为 0 时，选区不变</td>
 </tr>
 </tbody>
 </table>
-<p><code>cutoff</code>、<code>num_neighbors</code> 和 <code>bonds</code> 三者恰好给一个。近邻跨周期边界查找，使用 MDAPY 的<a href="../neighbor/">近邻列表</a>。</p>
+<p><code>cutoff</code>、<code>num_neighbors</code> 和 <code>bonds</code> 必须给一个，而且只能给一个。用前两个时，也会跨过周期边界寻找近邻，和<a href="../neighbor/">近邻列表</a>一样。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>每个原子一个值的布尔掩码：原来选中的原子和加入的原子。用 <code>num_neighbors</code> 时，一个原子当它是某个选中原子的最近邻之一时加入，反过来则不算，与 OVITO 相同。某一步没有加入任何原子时，选区即提前停止扩大。</p>
+<p>这个函数返回一个布尔掩码，每个原子一个值，原来选中的和新加入的原子都为真。</p>
+<p>使用 <code>num_neighbors</code> 时，一个原子必须是某个所选原子的最近邻之一，才会加入。如果只是某个所选原子是它的最近邻之一，它不会加入。OVITO 也是这样。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>当 <code>cutoff</code>、<code>num_neighbors</code> 和 <code>bonds</code> 没有恰好给一个，<code>iterations</code> 不是整数或为负，<code>atoms</code> 不是该体系的掩码或索引，以及截断半径和近邻数不符合 <a href="../neighbor/#building"><code>NeighborList.build</code></a> 的要求时，<code>expand_selection</code> 抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>；给 <code>bonds</code> 而体系没有键时抛出 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
+<p>遇到下面的情况，<code>expand_selection</code> 会抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：</p>
+<ul>
+<li><code>cutoff</code>、<code>num_neighbors</code> 和 <code>bonds</code> 不是正好给了一个；</li>
+<li><code>iterations</code> 为负，或者不是整数；</li>
+<li><code>atoms</code> 不是这个体系的掩码或原子索引；</li>
+<li><a href="../neighbor/#building"><code>NeighborList.build</code></a> 不接受给定的截断半径或近邻数。</li>
+</ul>
+<p>如果设置了 <code>bonds</code> 而体系没有化学键，会抛出 <a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO 的 <a href="https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html">expand selection</a>。</li>
-<li><a href="../selecting/">选择与排序原子</a>。</li>
+<li>OVITO 对应的修改器是 <a href="https://www.ovito.org/manual/reference/pipelines/modifiers/expand_selection.html">expand selection</a>。</li>
+<li><a href="../selecting/">选择与排序原子</a>介绍怎样作最初的选择。</li>
 </ul>
-<!-- translated from 5bd36ad2c619 -->
+<!-- translated from be07cffb4527 -->
 
 
 

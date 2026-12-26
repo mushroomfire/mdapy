@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1497,6 +1497,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1519,14 +1584,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1574,6 +1639,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1592,14 +1661,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1742,75 +1811,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2191,7 +2191,7 @@
 
 <!-- needs: pymatgen.core -->
 <h1 id="pymatgen">pymatgen<a class="headerlink" href="#pymatgen" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_pymatgen</code> 和 <code>from_pymatgen</code> 在 <code>System</code> 与 pymatgen <code>Structure</code> 之间相互转换，用于 pymatgen 的对称性分析、结构匹配和材料数据库。</p>
+<p><code>to_pymatgen</code> 把 <code>System</code> 转换成 pymatgen 的 <code>Structure</code>，<code>from_pymatgen</code> 把 <code>Structure</code> 或 <code>Molecule</code> 转换成 <code>System</code>。两者都在 <code>mdapy.interop</code> 中。这样就可以使用 pymatgen 的对称性分析、结构匹配和材料数据库。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pymatgen.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lattice</span><span class="p">,</span> <span class="n">Structure</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_pymatgen</span><span class="p">,</span> <span class="n">to_pymatgen</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2202,7 +2202,7 @@
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">to_pymatgen</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span><span class="o">.</span><span class="n">get_space_group_info</span><span class="p">()</span>  <span class="c1"># ('Fm-3m', 225)</span>
 </code></pre></div>
-<p>两者都需要 pymatgen（<code>pip install pymatgen</code>，只需结构时用 <code>pymatgen-core</code>）。</p>
+<p>两个函数都需要 pymatgen，可以用 <code>pip install pymatgen</code> 安装。如果只处理结构，较小的 <code>pymatgen-core</code> 包就够了。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2225,6 +2225,7 @@
 </tr>
 </tbody>
 </table>
+<p>结果是新的对象，修改它不会改变原来的对象。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2236,43 +2237,46 @@
 <tbody>
 <tr>
 <td><code>box.matrix</code>、<code>box.pbc</code></td>
-<td>lattice 及其周期性</td>
+<td>晶格和它的周期性</td>
 </tr>
 <tr>
 <td><code>positions</code></td>
-<td>笛卡尔坐标，自盒子原点起</td>
+<td>笛卡尔坐标，从盒子的原点量起</td>
 </tr>
 <tr>
 <td><code>element</code></td>
-<td>species</td>
+<td>物种（species）；<code>from_pymatgen</code> 保留元素，丢掉氧化态</td>
 </tr>
 <tr>
-<td><code>velocities</code> (Å/ps)</td>
-<td>位点属性 <code>velocities</code>（Å/fs，同 POSCAR 文件）</td>
+<td><code>velocities</code>（Å/ps）</td>
+<td>位点属性 <code>velocities</code>（Å/fs，与 POSCAR 文件相同）</td>
 </tr>
 <tr>
 <td><code>movable</code></td>
-<td>位点属性 <code>selective_dynamics</code>，与 <a href="../../../reference/formats/poscar/#reading">POSCAR 文件</a>一样沿晶格矢量</td>
+<td>位点属性 <code>selective_dynamics</code>，它沿晶格矢量计，和 <a href="../../../reference/formats/poscar/#reading">POSCAR 文件</a>一样</td>
 </tr>
 <tr>
 <td>其他数值列</td>
-<td>同名位点属性</td>
+<td>同名的位点属性</td>
 </tr>
 <tr>
 <td><code>info</code></td>
-<td>properties</td>
+<td>结构的属性（properties）</td>
 </tr>
 </tbody>
 </table>
-<p>pymatgen 的晶格没有原点：<code>to_pymatgen</code> 把各原子坐标减去原点，<code>from_pymatgen</code> 给出位于原点的盒子。<code>Molecule</code> 得到一个包围它的非周期盒子。字符串列和拓扑不转换。</p>
-<p>为供 MDAPY 的<a href="../../../simulation/potentials/mirap/">磁性模型</a>使用，<code>from_pymatgen</code> 给出 <code>magmoms</code> 列，(N, 3)，单位为玻尔磁子：取自位点属性 <code>magmom</code>，没有它时取自 species 的自旋，没有自旋的 species 为 0；单个数值的磁矩沿 z 方向。含氘或氚时（其元素为 H），<code>mass</code> 列保留它们的质量。某些位点没有值的位点属性会被略去，并给出警告。</p>
+<p><strong>原点。</strong> pymatgen 的晶格没有原点。因此，<code>to_pymatgen</code> 平移所有原子，使盒子的原点移到零点；<code>from_pymatgen</code> 返回的盒子，原点就在零点。</p>
+<p><strong>分子。</strong> <code>Molecule</code> 会得到一个包围它的非周期性盒子。</p>
+<p><strong>磁矩。</strong> <code>from_pymatgen</code> 给出 <code>magmoms</code> 列，形状为 (N, 3)，以玻尔磁子为单位，供 MDAPY 的<a href="../../../simulation/potentials/mirap/">磁性模型</a>读取。它取位点属性 <code>magmom</code>，没有时取物种的自旋，没有自旋的物种为 0。只有一个数的磁矩沿 z 方向。</p>
+<p><strong>同位素。</strong> 氘和氚变成元素 H，它们的质量保留在 <code>mass</code> 列中。</p>
+<p>字符串列和拓扑不会转换。如果某些位点没有某个位点属性的值，<code>from_pymatgen</code> 会略去这个属性，并给出警告。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>没有 <code>element</code> 列时，<code>to_pymatgen</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>；对含多于一种元素的无序位点，<code>from_pymatgen</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<p>如果体系没有 <code>element</code> 列，<code>to_pymatgen</code> 会抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。如果结构是无序的，也就是说某个位点由几种元素共享，或者只是部分占据，<code>from_pymatgen</code> 会抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>pymatgen 的 <a href="https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure">Structure</a>。</li>
 </ul>
-<!-- translated from de7d8960f01c -->
+<!-- translated from 990256c0cd1a -->
 
 
 

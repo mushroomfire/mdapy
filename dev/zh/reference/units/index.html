@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1035,75 +1104,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1573,6 +1573,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        环境变量
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1886,6 +1897,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        环境变量
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1907,7 +1929,7 @@
 
 
 <h1 id="_1">单位与约定<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>MDAPY 处处使用同一套单位制：输入、输出、MDAPY 写出的文件和存储的属性。读取器在读入时从文件自身的单位换算过来，写出器在写出时再换算回去。</p>
+<p>MDAPY 处处使用同一套单位：函数的参数和结果、体系的各列，以及用 MDAPY 自己的格式写出的文件都是如此。读取其他程序的文件时，MDAPY 把数值从该文件的单位换算过来，写出时再换算回去。</p>
 <h2 id="units">单位<a class="headerlink" href="#units" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1958,18 +1980,50 @@
 <td>eV</td>
 </tr>
 <tr>
+<td>热容、熵</td>
+<td>eV/K</td>
+</tr>
+<tr>
+<td>力常数</td>
+<td>eV/Å²</td>
+</tr>
+<tr>
+<td>表面能、界面能、层错能</td>
+<td>J/m²；图中的层错能用 mJ/m²</td>
+</tr>
+<tr>
 <td>二维材料的弹性模量</td>
 <td>N/m</td>
+</tr>
+<tr>
+<td>热导率</td>
+<td>W/(m K)</td>
+</tr>
+<tr>
+<td>扩散系数</td>
+<td>Å²/ps</td>
+</tr>
+<tr>
+<td>波矢</td>
+<td>1/Å（声子和能带路径：以倒格矢为单位）</td>
 </tr>
 <tr>
 <td>振动频率</td>
 <td>THz</td>
 </tr>
+<tr>
+<td>磁矩</td>
+<td>Bohr 磁子，μB</td>
+</tr>
+<tr>
+<td>磁矩所受的力</td>
+<td>eV/μB</td>
+</tr>
 </tbody>
 </table>
-<p>除应力和压强外（LAMMPS 以 bar 给出），这些与 LAMMPS 的 <code>metal</code> 单位制一致。GPUMD 使用 fs 和 Å/fs，其文件在读写时进行换算。</p>
+<p>在 LAMMPS 的 <code>metal</code> 单位制中，长度、能量、时间、质量、温度、电荷、速度和力的单位与上表相同，应力和压强则不同，LAMMPS 用的是 bar。GPUMD 使用 fs 和 Å/fs，MDAPY 读写它的文件时会自动换算。</p>
 <h2 id="types">类型<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
-<p>表格和 Python API 给出精确的类型，每一页都一致：</p>
+<p>参数表和结果表都写明确切的类型，同一个名称在每一页的含义都相同：</p>
 <table>
 <thead>
 <tr>
@@ -1992,7 +2046,7 @@
 </tr>
 <tr>
 <td><code>mdapy.index_dtype</code></td>
-<td>原子索引：<code>int32</code>；用<a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>构建的 MDAPY 中为 <code>int64</code></td>
+<td>原子索引：<code>int32</code>；用 <a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>构建的 MDAPY 中为 <code>int64</code></td>
 </tr>
 <tr>
 <td>indices</td>
@@ -2000,25 +2054,84 @@
 </tr>
 </tbody>
 </table>
-<p>作为参数时，Python 的 <code>float</code> 是 <code>float64</code>，Python 的 <code>int</code> 代表能容纳它的 <code>int32</code> 或 <code>int64</code>，其他数值类型的列表和数组会被转换。图片用 <code>float32</code> 计算，因此其选项以 <code>float32</code> 给出。</p>
+<p>你不需要自己把参数转换成这些类型。Python 的 <code>float</code> 就是 <code>float64</code>，Python 的 <code>int</code> 会按参数的需要当作 <code>int32</code> 或 <code>int64</code>，其他数值类型的列表和数组由 MDAPY 转换。图片用 <code>float32</code> 计算，绘图选项也是这个类型。</p>
 <h2 id="sign-conventions">符号约定<a class="headerlink" href="#sign-conventions" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>应力</strong>拉伸为正：
+<li><strong>应力</strong>以拉伸为正：
   <span class="arithmatex">\(\sigma_{\alpha\beta} = \frac{1}{V}\frac{\partial E}{\partial \varepsilon_{\alpha\beta}}\)</span>。</li>
-<li><strong>压强</strong>为 <span class="arithmatex">\(p = -\frac{1}{3}\operatorname{tr}\sigma\)</span>，压缩为正。</li>
-<li><strong>维里</strong>为 <span class="arithmatex">\(W = -V\sigma\)</span>，单位 eV，压缩为正（GPUMD 约定）。</li>
-<li>对称张量的 <strong>Voigt 顺序</strong>为 xx, yy, zz, yz, xz, xy。</li>
-<li><strong>Burgers 矢量</strong>采用 OVITO 位错分析的约定：沿位错线的方向，取完美晶体中绕该线的逆时针回路各步之和，与 Hirth 和 Lothe 的约定（FS/RH）相反。结构构建器按同一约定引入位错。</li>
+<li><strong>压强</strong>为 <span class="arithmatex">\(p = -\frac{1}{3}\operatorname{tr}\sigma\)</span>，因此以压缩为正。</li>
+<li><strong>维里</strong>为 <span class="arithmatex">\(W = -V\sigma\)</span>，单位 eV，以压缩为正，与 GPUMD 相同。</li>
+<li><strong>Voigt 顺序。</strong> 对称张量的六个分量依次为 xx、yy、zz、yz、xz、xy。</li>
+<li><strong>Burgers 矢量</strong>与 OVITO 的位错分析一致。让位错线指向自己，绕它逆时针走一个回路，再把回路的每一步在完美晶体中加起来，得到的就是 Burgers 矢量。它与 Hirth 和 Lothe 的定义（FS/RH）方向相反。用 MDAPY 构建位错时，也采用同样的约定。</li>
 </ul>
 <h2 id="conversion-factors">换算因子<a class="headerlink" href="#conversion-factors" title="Permanent link">&para;</a></h2>
-<p>MDAPY 中所有换算都使用 <a href="../api/utilities/#mdapy.units"><code>mdapy.units</code></a> 中的常数。名为 <code>A_TO_B</code> 的因子乘以单位 A 的值即得单位 B 的值：</p>
+<p>MDAPY 的所有换算都使用 <a href="../api/utilities/#mdapy.units"><code>mdapy.units</code></a> 中的常数，你也可以使用它们。要把数值从单位 A 换算到单位 B，就乘以名为 <code>A_TO_B</code> 的因子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">stress_ev_per_a3</span> <span class="o">=</span> <span class="mf">0.01</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">stress_gpa</span> <span class="o">=</span> <span class="n">stress_ev_per_a3</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">EV_PER_A3_TO_GPA</span>  <span class="c1"># 1.602 GPa</span>
 </code></pre></div>
-<p>定义常数取 2019 年 SI 的精确值（元电荷、Boltzmann、Planck 和 Avogadro 常数）；原子质量常数取 CODATA 2022 值。</p>
-<!-- translated from bb612b7f846f -->
+<p>元电荷、Boltzmann 常数、Planck 常数和 Avogadro 常数取 2019 年 SI 的精确值，原子质量常数和 Bohr 磁子取 CODATA 2022 的值。</p>
+<h2 id="environment-variables">环境变量<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
+<p>有些设置取决于所用的机器，而不是某个脚本，例如赝势放在哪个文件夹。这类设置可以用环境变量一次设好。MDAPY 读取下面这些变量：</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MDAPY_NUM_THREADS</code></td>
+<td>进程可用的逻辑 CPU 数</td>
+<td>线程数，必须是正整数，在导入 MDAPY 时读取（<a href="../../structures/parallelism/#choosing-the-number-of-threads">并行</a>）</td>
+</tr>
+<tr>
+<td><code>MDAPY_PSEUDO_DIR</code></td>
+<td></td>
+<td><code>DFT</code> 所用赝势的文件夹（<a href="../../dft/first/#get-pseudopotentials">第一个计算</a>）</td>
+</tr>
+<tr>
+<td><code>VASP_PP_PATH</code></td>
+<td></td>
+<td>POTCAR 所在的文件夹，或包含 <code>potpaw_PBE</code> 的文件夹（<a href="../../simulation/potentials/vasp/#parameters">VASP 计算器</a>）</td>
+</tr>
+<tr>
+<td><code>MDAPY_VASP_COMMAND</code>、<code>ASE_VASP_COMMAND</code></td>
+<td><code>vasp_std</code></td>
+<td>运行 VASP 的命令。两个变量都设置时，使用前一个（<a href="../../simulation/potentials/vasp/#parameters">VASP 计算器</a>）</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_KEEP</code></td>
+<td><code>1</code></td>
+<td>MIRAP-X 在显存中保留多大比例的中间结果，取 0 到 1（<a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>）</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_BLAS</code></td>
+<td><code>1</code></td>
+<td>设为 <code>0</code> 时，MIRAP-X 不用 cuBLAS，改用 MDAPY 自己的矩阵乘法（<a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>）</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_TF32</code></td>
+<td><code>0</code></td>
+<td>设为 <code>1</code> 时，cuBLAS 用 TF32 格式计算这些乘法，更快但精度较低（<a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>）</td>
+</tr>
+<tr>
+<td><code>MDAPY_GPU_AWARE_MPI</code></td>
+<td>由 MDAPY 询问 Open MPI</td>
+<td>MPI 库能直接发送显存中的数据时设为 <code>1</code>，不能时设为 <code>0</code>（<a href="../../simulation/processes/#sending-from-gpu-to-gpu">在多个进程上</a>）</td>
+</tr>
+<tr>
+<td><code>MDAPY_GPU_RAY_TRACING</code></td>
+<td></td>
+<td>设为 <code>0</code> 时，在 Linux 和 Windows 上绘图不使用 GPU 的光线追踪单元（<a href="../../analysis/visualization/rendering/#on-the-gpu">渲染</a>）</td>
+</tr>
+</tbody>
+</table>
+<p>在 AMD GPU 上使用 <code>DFT(..., kernels="vendor")</code> 时，MDAPY 依次在 <code>LD_LIBRARY_PATH</code>、<code>$ROCM_PATH/lib</code> 和 <code>/opt/rocm/lib</code> 中查找 ROCm 的库。在 Windows 上使用 NVIDIA GPU 时，MDAPY 先在 <code>mdapy[cuda12-vendor]</code> 安装的包中查找，再在 <code>%CUDA_PATH%\bin</code> 中查找。<code>CUDA_PATH</code> 由 CUDA 工具包的安装程序设置。</p>
+<!-- translated from f20a6e4bf263 -->
 
 
 

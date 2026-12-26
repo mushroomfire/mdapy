@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1035,75 +1104,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1828,6 +1828,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1976,6 +1987,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1997,7 +2019,8 @@
 
 
 <h1 id="mdapy">MDAPY 文件<a class="headerlink" href="#mdapy" title="Permanent link">&para;</a></h1>
-<p><code>mdapy</code> 格式（扩展名 <code>.mdapy</code>）原样存储内存中的一个或多个体系：每一列及其类型、盒子、信息和拓扑。它是由 <a href="https://parquet.apache.org">Parquet</a> 表组成的 ZIP 归档，因此不借助 MDAPY，用任何 Parquet 读取器也能读出其内容。</p>
+<p>MDAPY 自己的格式把一个或多个体系按内存中的样子原样保存，包括每一列及其类型、盒子、<code>info</code> 和拓扑。文本格式会丢失一部分类型，因此如果以后还要接着使用这些数据，就适合用这种格式。扩展名为 <code>.mdapy</code> 时，<code>read</code> 和 <code>write</code> 会自动把文件识别为 <code>mdapy</code> 格式。</p>
+<p>文件是由 <a href="https://parquet.apache.org">Parquet</a> 表组成的 ZIP 归档，因此不用 MDAPY，用任何能读取 Parquet 的程序也能打开。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2024,23 +2047,23 @@
 <tbody>
 <tr>
 <td><code>manifest.json</code></td>
-<td><code>format</code>（<code>"mdapy"</code>）、<code>version</code>（1）、写出它的 MDAPY 版本、时间、帧数和单位。</td>
+<td><code>format</code>（<code>"mdapy"</code>）、<code>version</code>（1）、写出文件的 MDAPY 版本、时间、帧数、单位，以及说明其他成员内容的 <code>members</code></td>
 </tr>
 <tr>
 <td><code>frames.parquet</code></td>
-<td>每帧一行：<code>frame</code>、<code>atoms</code>（原子数）、<code>member</code>（其原子表）、<code>topology</code>（其拓扑，或 null）、<code>box_matrix</code>、<code>box_origin</code>、<code>box_pbc</code>、<code>info</code>（全部信息，JSON），以及带类型的列 <code>info.&lt;key&gt;</code>。</td>
+<td>每帧一行：<code>frame</code>、<code>atoms</code>（原子数）、<code>member</code>（该帧的原子表）、<code>topology</code>（该帧的拓扑，或 null）、<code>box_matrix</code>、<code>box_origin</code>、<code>box_pbc</code>、<code>info</code>（全部内容，JSON 格式），以及各个 <code>info.&lt;key&gt;</code> 列</td>
 </tr>
 <tr>
 <td><code>atoms/00000000.parquet</code>, ...</td>
-<td>每一帧的表。其 Parquet 元数据还保存该帧的盒子、信息和拓扑。</td>
+<td>每一帧的原子表。它的 Parquet 元数据中还有该帧的盒子、<code>info</code> 和拓扑</td>
 </tr>
 <tr>
 <td><code>topology/00000000/bonds.parquet</code>, ...</td>
-<td>拓扑的键、键角、二面角和反常二面角；共用同一拓扑的连续帧只写一次。</td>
+<td>拓扑的键、键角、二面角和反常二面角。连续几帧共用同一拓扑时，只写一次</td>
 </tr>
 </tbody>
 </table>
-<p>带类型的列 <code>info.&lt;key&gt;</code> 重复存放每一帧都以同一简单类型拥有的信息：数字、布尔值或文本，或同一形状的数值数组。这样无需读取原子即可读出整条轨迹的某个量：</p>
+<p>如果每一帧的 <code>info</code> 中都有同一个键，而且它的值是数字、布尔值、文本或形状相同的数值数组，<code>frames.parquet</code> 中就另有一列 <code>info.&lt;key&gt;</code>。这样不必读取原子，就能得到整条轨迹的某个量：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
@@ -2049,17 +2072,18 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">frames_table</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">"frames.parquet"</span><span class="p">)))</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">frames_table</span><span class="p">[</span><span class="s2">"info.energy"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># [-3.5, -3.6, -3.7]</span>
 </code></pre></div>
-<p>成员在归档中不再另行压缩；Parquet 表用 zstd 压缩。成员的日期是固定的，因此写出相同的体系得到相同的成员。</p>
+<p>Parquet 表用 zstd 压缩，归档不再重复压缩。各成员的日期是固定的，因此相同的体系总是得到相同的表。只有 <code>manifest.json</code> 不同，因为其中有写出的时间。</p>
 <h2 id="what-is-kept">保留哪些内容<a class="headerlink" href="#what-is-kept" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>列：</strong>每一列及其类型，包括元素类型、任意形状的数组、各种位宽的整数和实数（如 <code>int8</code> 和 <code>float32</code>）以及文本。</li>
-<li><strong>信息：</strong>数字、布尔值、文本、<code>None</code>、保留类型和形状的 NumPy 数组（包括 0 维和空数组）、嵌套的映射和序列，以及 NaN 和无穷大。NumPy 标量变为 Python 数字。其他值引发 <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</li>
-<li><strong>盒子</strong>和<strong>拓扑</strong>，包括其各表的类型标签和附加列。</li>
+<li><strong>列：</strong> 每一列及其类型，包括元素类型、文本、任意形状的数组，以及各种位宽的整数和实数，如 <code>int8</code> 和 <code>float32</code>。</li>
+<li><strong><code>info</code>：</strong> 数字（包括 NaN 和无穷大）、布尔值、文本、<code>None</code>、由数字、布尔值或文本组成的 NumPy 数组及其类型和形状，以及嵌套的映射和序列。NumPy 标量会变成 Python 的数字。遇到其他类型的值，或者超出 <code>int64</code> 的整数，<code>write</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</li>
+<li><strong>盒子</strong>和<strong>拓扑</strong>，包括拓扑各表的类型标签和附加列。</li>
 </ul>
 <h2 id="files-that-were-not-closed">未关闭的文件<a class="headerlink" href="#files-that-were-not-closed" title="Permanent link">&para;</a></h2>
-<p>归档在写出结束时才完成。如果写出程序提前中止（例如模拟被终止），归档中就没有目录、<code>frames.parquet</code> 和 manifest。此时 MDAPY 按顺序读取完整的原子成员，并从其元数据中取每帧的盒子、信息和拓扑，因此每个完整写出的帧都能读出。这适用于未压缩的文件。</p>
-<p>由版本号 <code>version</code> 更高的新版 MDAPY 写出的文件引发 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>。</p>
-<!-- translated from 111a15decb23 -->
+<p>写出结束时，归档才算完成。如果程序提前中止，例如模拟被终止，归档中就没有末尾的文件目录，也没有 <code>frames.parquet</code> 和 <code>manifest.json</code>。这样的文件仍然可以读取：MDAPY 按顺序取出完整的原子表，再从元数据中得到每帧的盒子、<code>info</code> 和拓扑，因此凡是完整写出的帧都能读出。但如果整个文件又经过压缩（如 <code>.gz</code>），就无法这样读取。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>如果文件由更新的 MDAPY 写出，而且 <code>version</code> 更高，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>。</p>
+<!-- translated from cf936c263bda -->
 
 
 

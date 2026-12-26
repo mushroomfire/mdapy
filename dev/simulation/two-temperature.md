@@ -1,26 +1,29 @@
 # Two-temperature model
 
-<p class="runs-on" markdown>**Runs on** the processor, on many processes · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix ttm`, with a heat capacity, a conductivity and a coupling that do not change with the temperature, atoms of one mass and atoms in every cell</p>
+<p class="runs-on" markdown>**Runs on** the processor, on many processes · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix ttm`, with [limits](#in-lammps)</p>
 
 !!! tip "With a LAMMPS potential"
-    LAMMPS's `fix ttm` takes a heat capacity, a conductivity and a
-    coupling that do not change with the temperature, atoms of one mass and a box with
-    atoms in every cell of the grid, and no energy of an `ElectronicStopping`. For the rest, a LAMMPS calculator runs in MDAPY's dynamics
-    with `MolecularDynamics(..., engine="mdapy")`, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+    `fix ttm` of LAMMPS covers only [a part of what follows](#in-lammps). For the rest, use
+    `MolecularDynamics(..., engine="mdapy")` with your LAMMPS calculator. MDAPY then runs
+    the
+    dynamics and LAMMPS computes the forces. See
+    [A LAMMPS potential in MDAPY's
+    dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 
-`TwoTemperature`, a [control](controls.md) of a run of
-[molecular dynamics](running.md), gives the electrons of a metal a temperature of their
-own on a grid of cells over the box. The electrons of each cell conduct heat to the
-cells beside them and exchange it with the atoms in the cell, which they heat when they
-are hotter and cool when they are colder. A pulse of a laser shorter than a picosecond
-heats the electrons first and the atoms after them, and the electrons of a cascade of
-radiation damage take the energy of the fast atoms by
-[electronic stopping](electronic-stopping.md), carry it away and give part of it back:
-the potential alone describes neither.
+A laser pulse shorter than a picosecond first heats the electrons of a metal, and the
+electrons then heat the atoms. In a cascade of radiation damage, the electrons receive the
+energy that fast atoms lose by [electronic stopping](electronic-stopping.md), carry it away
+and return a part of it to the atoms. A potential alone describes neither of these.
 
-A nickel bar whose electrons are at 3000 K in a slab across its middle and at 300 K
-elsewhere, as a short pulse leaves them, with the heat capacity γT and the conductivity
-of the electrons of nickel, both changing with their temperature:
+To include the electrons, use `TwoTemperature`. This [control](controls.md) of [molecular
+dynamics](running.md) gives the electrons a temperature of their own on a grid of cells over
+the box. The electrons conduct heat between neighboring cells and exchange heat with the
+atoms in their cell. They heat the atoms where they are hotter and cool them where they are
+colder.
+
+The example is a nickel bar just after a short pulse. The electrons are at 3000 K in a slab
+across the middle of the bar and at 300 K elsewhere. Their heat capacity γT and their
+conductivity are those of nickel, and both change with the electron temperature:
 
 ```python
 import numpy as np
@@ -60,10 +63,10 @@ with MolecularDynamics(warm, nickel, timestep=0.001) as md:
     thermo = md.thermo
 ```
 
-Each run after the first takes up the grid of the electrons where the run before it
-left them, so that `md.electron_temperatures` gives the grid at each time. `thermo`
-records the energy of the electrons, `electron_energy`, beside the total energy of the
-atoms:
+Each run after the first continues with the electron temperatures that the previous run
+left. `md.electron_temperatures` therefore contains the grid at the end of each run.
+`thermo` records the energy of the electrons as `electron_energy`, next to the total energy
+of the atoms:
 
 ```python
 from mdapy.visualization import plot
@@ -91,16 +94,21 @@ with plot.style():
 
 ![The temperature of the electrons along a nickel bar at times after a hot slab, and the energy the electrons lost and the atoms gained over time](images/two-temperature.png)
 
-*a: The temperature of the electrons of each cell: those of the slab conduct their heat
-along the bar within a tenth of a picosecond, and then cool together. b: The atoms take
-the heat over picoseconds, 122 eV in 3 ps, as much as the electrons lose.*
+*a: Electron temperature in each cell along the bar, at five times. b: Energy gained by the
+electrons and by the atoms.*
+
+**Conduction (a).** The electrons of the slab spread their heat along the bar within a tenth
+of a picosecond. After that, the electrons cool down together.
+
+**Exchange with the atoms (b).** The atoms take up the heat much more slowly, over
+picoseconds. In 3 ps they gain 122 eV, as much as the electrons lose.
 
 ## In a box with vacuum
 
-Only the cells with atoms hold electrons, so that a film, a wire, a particle or a target
-that a laser ablates may stand in a box with vacuum. A nickel film 11 nm thick, whose
-electrons a pulse has heated from its left face, in a box twice as long, with the metal
-of the example above:
+A film, a wire, a particle or a target that a laser ablates can stand in a box with vacuum,
+because only cells with atoms have electrons. This example uses a nickel film 11 nm thick in
+a box twice as long, with the electron properties from above. A pulse has just heated the
+electrons from the left face:
 
 ```python
 film = build_crystal("fcc", 3.52, elements="Ni", repeat=(4, 4, 30))  # 1 920 atoms
@@ -154,148 +162,208 @@ with plot.style():
 
 ![The temperature of the electrons across a nickel film in vacuum at times after a pulse has heated one face, and the energy of the electrons, of the atoms and of both over time](images/two-temperature-film.png)
 
-*a: The temperature of the electrons of the cells that hold them: the heat spreads to
-the far face within 0.2 ps and stops there, the vacuum taking none. The hot film
-expands, and by 3 ps a cell more on each side holds electrons, 17 for the 15 of the
-start. b: The electrons give the atoms 342 eV in 3 ps; the two together keep their energy
-to 0.1 eV, the error of the time step.*
+*a: Electron temperature in the cells that have electrons, at four times. b: Energy gained
+by the electrons, by the atoms and by both together.*
 
-- A cell holds electrons while it has a tenth at least of the atoms of a cell of the
-  material, and one at least, the rule of
-  [Ivanov and Zhigilei (2003)](../reference/references.md#ivanov2003). All the atoms
-  count, those that `mask` leaves out too: the electrons of a layer that is held or
-  thermostatted go on conducting.
-- No heat crosses a face to a cell without electrons, and the atoms in such a cell,
-  a vapour, feel no friction and no random force of electrons.
-- After each step the cells are counted again. One that gains its electrons shares the
-  energy of the nearest cells that hold them: a cell beside one other takes half of its
-  energy, and one between two a third of each. One that loses its electrons gives their
-  energy in equal parts to the nearest cells that hold them. The atoms and the electrons
-  together keep their energy through every change; a layer that flies through the grid
-  takes its electrons along.
-- The rate of the coupling is that of the density of the material, which is `density`
-  or, without it, that of the atoms in the cells they fill at the start. Runs that go on
-  from the grid of the last (`temperature=None`) in the same box, and restart files, keep
-  it, wherever the atoms went. It is exact for surfaces on the faces of cells, and lower by up to a
-  cell in the length of the film for surfaces inside them: give `density`, 0.0917 1/Å³
-  for nickel, for a film of a few cells, a porous target or atoms that have already
-  spread at the start.
-- `md.electron_temperatures` is NaN in the cells without electrons, and
-  `electron_temperature` is the mean over the others.
-- A cell has the heat capacity and the conductivity of a full cell however many atoms it
-  holds from a tenth on. When a surface moves into a new cell, the electrons of its last
-  cell spread over two, their temperature falls there until conduction evens it out,
-  and the film gains the heat capacity of a cell of electrons. Take several cells across
-  a film, with tens of atoms or more in each: small cells whose faces lie on planes of
-  atoms gain and lose their electrons by the vibrations alone.
-- With a LAMMPS calculator it needs `MolecularDynamics(..., engine="mdapy")`: `fix ttm`
-  gives every cell electrons, and the LAMMPS engine refuses a run whose cells do not all
-  hold them at the start. In a run that starts with every cell filled, `fix ttm` keeps
-  the electrons of cells that empty later.
+**Conduction (a).** The heat reaches the far face within 0.2 ps and stays in the film,
+because the vacuum does not conduct. The hot film also expands. After 3 ps, one more cell on
+each side has electrons, 17 instead of 15.
+
+**Exchange with the atoms (b).** The electrons transfer 342 eV to the atoms in 3 ps. The sum
+of both energies stays constant to 0.1 eV, which is the error of the time step.
+
+### Which cells have electrons
+
+A cell has electrons while it contains at least one atom and at least a tenth of the atoms
+of a full cell of the material. This is the rule of [Ivanov and Zhigilei
+(2003)](../reference/references.md#ivanov2003). All atoms count, also those outside the
+`mask`, so the electrons of a layer that is held or in a heat bath still conduct.
+
+No heat flows into a cell without electrons. The atoms in such a cell, for example a vapor,
+feel no friction and no random force from electrons. `md.electron_temperatures` is NaN
+there, and `electron_temperature` is the mean over the other cells.
+
+MDAPY counts the atoms again after each step. A layer that flies through the grid takes its
+electrons with it, and the total energy of atoms and electrons is conserved when cells gain
+or lose electrons:
+
+- A cell that gains electrons receives a share of the energy of the nearest cells that have
+  them. Next to a single such cell it takes half of that cell's energy, and between two it
+  takes a third from each.
+- A cell that loses its electrons passes their energy on to the nearest cells that have
+  electrons, in equal parts.
+
+### How to choose the cells
+
+Use several cells across a film, with tens of atoms or more in each. Two effects make small
+cells inaccurate:
+
+- A cell has the heat capacity and conductivity of a full cell as soon as it contains a
+  tenth of the atoms. When a surface moves into a new cell, the electrons of the last cell
+  spread over two cells. Their temperature drops there until conduction evens it out, and
+  the film gains the electronic heat capacity of one cell.
+- When the faces of small cells lie on planes of atoms, the vibrations of the atoms alone
+  make cells gain and lose their electrons.
+
+### When to give the density
+
+The rate at which electrons and atoms exchange heat depends on the density of the material.
+Without `density`, MDAPY takes the density of the atoms in the cells that they fill at the
+start. This is exact when the surfaces lie on the faces of cells. When they lie inside
+cells, MDAPY takes the film for thicker than it is, by up to almost two cells. The density
+then comes out too low and the exchange too fast. Therefore give `density` for a film of
+only a few cells, for a porous target and for atoms that have already spread at the start.
+For nickel it is 0.0917 1/Å³.
+
+Runs that continue with the electrons of the previous run (`temperature=None`) in the same
+box keep its density, wherever the atoms have gone. Restart files store it as well.
 
 ## Parameters
 
-`TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None,
-density=None, mask=None, seed=None)`, given to `run` or `iterate` by `controls`, one in a run, with the
-ensemble `"nve"`.
+`TwoTemperature(cells, heat_capacity, conductivity, coupling, *, temperature=None, density=None, mask=None, seed=None)`
+is passed to `run` or `iterate` as `controls`, one in a run, with the ensemble `"nve"`. The
+box must be orthogonal and periodic in every direction, and its volume must not change.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cells` | (3,) int32 | | | `(nx, ny, nz)`, the cells of the grid along x, y and z, each the box divided evenly |
-| `heat_capacity` | float64 or tuple | | J/(m³ K) | the heat capacity of the electrons per volume, positive; or `(temperatures, values)`, a table of two or more positive ascending temperatures in K and the heat capacity at each, linear in between and the value of the nearest end beyond |
-| `conductivity` | float64 or tuple | | W/(m K) | the thermal conductivity of the electrons, 0 or more; or a table as `heat_capacity` |
-| `coupling` | float64 or tuple | | W/(m³ K) | the coupling of the electrons and the atoms, G, positive; or a table of it with the temperature of the electrons, as `heat_capacity` |
-| `temperature` | float64 or (nx, ny, nz) float64 | `None` | K | the temperature of the electrons at the start, of every cell or of each; `None`, the grid the last run with a `TwoTemperature` left, of the same cells; the values of cells without atoms are not used |
-| `density` | float64 | `None` | 1/Å³ | the atoms of the material per volume, positive, those that `mask` leaves out too; `None`, that of the atoms in the cells they fill at the start, or of the last run where its grid goes on in the same box |
-| `mask` | (N,) bool | `None` | | the atoms coupled to the electrons; `None`, every atom |
-| `seed` | int32 | `None` | | the seed of the noise of the coupling, positive; `None`, a random one; the runs with a seed draw [one sequence](ensembles.md#seeds-over-several-runs) |
+| `cells` | (3,) int32 | | | `(nx, ny, nz)`, the number of cells along x, y and z. They divide the box evenly |
+| `heat_capacity` | float64 or tuple | | J/(m³ K) | the heat capacity of the electrons per volume, positive, or a table of it, see below |
+| `conductivity` | float64 or tuple | | W/(m K) | the thermal conductivity of the electrons, 0 or more, or a table of it |
+| `coupling` | float64 or tuple | | W/(m³ K) | the coupling G between electrons and atoms, positive, or a table of it |
+| `temperature` | float64 or (nx, ny, nz) float64 | `None` | K | the temperature of the electrons at the start, one value or one for each cell. Values of cells without electrons are ignored. `None` continues with the grid that the last run with a `TwoTemperature` left, which must have the same cells |
+| `density` | float64 | `None` | 1/Å³ | the number of atoms of the material per volume, positive, including the atoms outside the `mask`. For `None` see [When to give the density](#when-to-give-the-density) |
+| `mask` | (N,) bool | `None` | | the atoms that exchange heat with the electrons. `None` means every atom |
+| `seed` | int32 | `None` | | seed of the random forces, positive. `None` means a random seed. Several runs with the same seed continue [one sequence](ensembles.md#seeds-over-several-runs) |
+
+**Tables.** The three properties of the electrons can depend on the electron temperature.
+Give a tuple `(temperatures, values)` then, with two or more temperatures in K, positive and
+ascending. MDAPY interpolates linearly between them and uses the first or last value outside
+their range.
+
+**Where to get the values.** For many metals $C_e = \gamma T_e$ and
+$\kappa_e = \kappa_0 T_e / T$ are good approximations, as in the example. Tables cover a
+wider range of temperatures. The coupling $G$ changes when the electrons are hot enough to
+excite the d bands ([Lin et al. (2008b)](../reference/references.md#lin2008b)). You can also
+compute the values from first principles. [`hot_electrons`](../dft/hot-electrons.md)
+computes the heat capacity and the coupling of a crystal against the temperature, and its
+`table` returns them in these units. [`electron_phonon`](../dft/electron-phonon.md) computes
+the coupling of a metal.
 
 ## Results
 
 | Column of `thermo` | Type | Unit | Meaning |
 |---|---|---|---|
-| `electron_temperature` | float64 | K | the mean temperature of the electrons over the cells that hold them |
-| `electron_energy` | float64 | eV | the energy of the electrons of all the cells |
+| `electron_temperature` | float64 | K | the mean temperature of the electrons over the cells that have them |
+| `electron_energy` | float64 | eV | the energy of all the electrons |
 
-Both are null in runs without a `TwoTemperature`. `md.electron_temperatures`, (nx, ny,
-nz) float64 in K, is the grid at the end of the last run with one, NaN in the cells
-without electrons, `None` before; a restart file keeps it.
+Both are null in runs without a `TwoTemperature`. `md.electron_temperatures`, (nx, ny, nz)
+float64 in K, is the grid at the end of the last run with a `TwoTemperature`. It is NaN in
+cells without electrons, and `None` before the first such run. A restart file stores it.
 
 ## How it acts
 
-- The electrons of a cell hold the energy $u = \int_0^{T_e} C_e(T)\, dT$ per volume,
-  and their temperature $T_e$ follows from $u$.
-- They conduct heat by $\partial u / \partial t = \nabla \cdot (\kappa_e \nabla T_e)$,
-  in finite differences between the cells beside each other, the conductivity between
-  two cells the mean of theirs, periodic along every direction, and none across a face to
-  a cell without electrons. As LAMMPS's `fix ttm`,
-  a step of the dynamics takes as many steps of conduction as keep them stable.
-- Each coupled atom in a cell feels the friction and the random force of a Langevin
-  bath at the temperature of the electrons of its cell, at the rate
-  $\Gamma = G / (3 n k_B)$, $n$ the coupled atoms per volume at the start, in the
-  part of the material that holds them:
-  on average the atoms of a cell gain $G\, (T_e - T)$ per volume, $T$ their
-  temperature. Half the bath acts at the start of a step and half at its end; the
-  energy the atoms gain the electrons of the cell lose, exactly, so that the atoms and
-  the electrons together keep their energy.
-- With a table of the coupling, the atoms of a cell relax at the rate of
-  $G(T_e)$ of the temperature of its electrons at the start of the step, in both halves
-  of the step. A table whose values are all the same acts as the number.
-- With a `mask` of a region, as all but a layer that a `Langevin` bath holds at its
-  temperature, $n$ is the density of the material, and the coupled atoms relax as in a
-  box that is all coupled. With a `mask` of one element of an alloy, $n$ is the density of
-  that element: its atoms alone exchange the heat $G\, (T_e - T)$ of the volume, and
-  relax the faster the fewer they are. A region is told from a dilute element by the cells
-  without coupled atoms that would have five or more: a `mask` of a region needs cells of
-  more atoms than that.
-- With an [`ElectronicStopping`](electronic-stopping.md) in the same run, the energy
-  each atom loses to the stopping goes to the electrons of its cell.
-- The heat capacity and the conductivity of the electrons of a metal are often
-  $C_e = \gamma T_e$ and $\kappa_e = \kappa_0 T_e / T$, as in the example; tables of
-  both with their temperature give them over a wider range, and a table of the coupling
-  the change of $G$ where the electrons are hot enough to excite the d bands
-  ([Lin et al. (2008b)](../reference/references.md#lin2008b)).
-  [`hot_electrons`](../dft/hot-electrons.md) computes the tables of the heat capacity
-  and of the coupling of a crystal with the DFT calculator, and its `table` gives them
-  in these units; [`electron_phonon`](../dft/electron-phonon.md) computes the coupling
-  of a metal from first principles.
-- The box must be orthogonal and periodic in every direction, and its volume fixed:
-  only the ensemble `"nve"`, without a `Deform`.
-- On the [GPU](gpu.md) it acts on the device, which sums the energies of each cell in
-  fixed point, so that its runs repeat; with the same seed they are those of the
-  processor, to the rounding. On [many processes](processes.md) each process couples
-  its own atoms, and the runs are those of one process, to the rounding of the forces.
-- In LAMMPS it is `fix ttm`, whose grid steps as MDAPY's. Its random force is uniform
-  rather than Gaussian and acts on the forces rather than on the velocities, so that its
-  runs are MDAPY's on average rather than step by step. `fix ttm` takes one friction for
-  every atom, so that it couples atoms of one mass only, and neither tables nor an
-  `ElectronicStopping` in the same run. It writes the grid at the last step of the run,
-  so that a run stopped before it leaves `md.electron_temperatures` `None`.
+**Energy of the electrons.** The electrons of a cell have the energy
+$u = \int_0^{T_e} C_e(T)\, dT$ per volume. MDAPY follows $u$ and computes the temperature
+$T_e$ from it.
+
+**Conduction.** The energy changes by
+$\partial u / \partial t = \nabla \cdot (\kappa_e \nabla T_e)$. MDAPY solves this with
+finite differences between neighboring cells, across the periodic boundaries too, with the
+mean conductivity of the two cells. It splits a time step of the dynamics into as many steps
+of conduction as are needed to keep them stable, like `fix ttm` of LAMMPS.
+
+**Exchange with the atoms.** Each coupled atom feels the friction and the random force of a
+Langevin bath at the electron temperature of its cell. The rate is
+
+$$
+\Gamma = \frac{G}{3 n k_B},
+$$
+
+where $n$ is the number of coupled atoms per volume at the start, in the part of the
+material that contains them. On average, the atoms of a cell then gain the heat
+$G\, (T_e - T)$ per volume and time, where $T$ is their own temperature. Half of the bath
+acts at the start of a step and half at its end. The electrons of the cell lose exactly the
+energy that the atoms gain, so the total energy is conserved. With a table of the coupling,
+both halves of a step use $G(T_e)$ at the electron temperature at the start of the step.
+
+**With a `mask`.** The mask can select a region or an element, and $n$ follows from what it
+selects:
+
+- A region, for example everything except a layer that a `Langevin` bath keeps at its
+  temperature. Then $n$ is the density of the material, and the coupled atoms exchange heat
+  at the same rate as in a fully coupled box.
+- One element of an alloy. Then $n$ is the density of that element. Its atoms alone exchange
+  the heat $G\, (T_e - T)$ of the whole volume, so they relax faster the fewer they are.
+
+MDAPY finds the region cell by cell. A cell counts as outside when it contains fewer than a
+tenth of the coupled atoms expected there. This only works where at least five are expected,
+because with fewer a cell may lack them by chance. When the mask selects a region, use cells
+with more atoms than that.
+
+**With electronic stopping.** When an [`ElectronicStopping`](electronic-stopping.md) acts in
+the same run, the energy that each atom loses goes to the electrons of its cell.
+
+**On a GPU and on many processes.** On the [GPU](gpu.md) the energies of each cell are
+summed in fixed point, so a run repeats exactly. With the same seed, the runs agree with
+those on the processor up to rounding. On [many processes](processes.md) each process treats
+its own atoms, and the runs agree with those of one process up to the rounding of the
+forces.
+
+### In LAMMPS
+
+With a LAMMPS calculator, MDAPY uses `fix ttm`, which treats the grid in the same steps as
+MDAPY. Its random force is uniform instead of Gaussian and acts on the forces instead of the
+velocities. The runs therefore agree with those of MDAPY on average, but not step by step.
+`fix ttm` also has limits:
+
+- The heat capacity, the conductivity and the coupling must be numbers, not tables.
+- All coupled atoms must have the same mass, because `fix ttm` uses one friction for all of
+  them.
+- Every cell must contain enough atoms for electrons at the start, because `fix ttm` gives
+  electrons to every cell. Cells that empty later keep their electrons.
+- An `ElectronicStopping` cannot act in the same run.
+- `fix ttm` writes the grid only at the last step. If a run stops earlier,
+  `md.electron_temperatures` is `None`.
+
+The LAMMPS engine refuses a run that violates one of the first four. Use
+`MolecularDynamics(..., engine="mdapy")` for these.
 
 ## Errors
 
-`TwoTemperature` raises `InvalidParameter` for `cells` that are not three positive
-whole numbers, a `heat_capacity` or a `coupling` that is not positive, a negative
-`conductivity`, a table that does not have two or more positive ascending temperatures
-and as many values, positive for the heat capacity and the coupling, a `temperature` that is not positive or not of the shape of
-`cells`, a `density` that is not a positive number, a `mask` that is not a bool mask and a `seed` that is not a positive whole
-number.
+`TwoTemperature` raises `InvalidParameter` when
 
-A run raises `InvalidParameter` for a second `TwoTemperature`, an ensemble other than
-`"nve"`, a `Deform`, a box that is not orthogonal or not periodic in every direction,
-no coupled atoms, no cell with the atoms to hold electrons, as with a `density` far above
-that of the atoms, a coupled atom in a `Langevin` bath or moved by a `Move`, a `mask` of
-another number of atoms, and no `temperature` when no run before it left a grid of the
-same cells. It raises `CalculationFailed` when the electrons of a cell lose all their
-energy, as in cells so small that their electrons hold less heat than the random force
-of the coupling moves in a step, when the atoms leave every cell with fewer than a
-tenth of those of the material, and when the conduction would need more than a million
-steps in a time step.
+- `cells` are not three positive whole numbers;
+- `heat_capacity` or `coupling` is not positive, or `conductivity` is negative. The same
+  holds for the values of their tables;
+- a table does not have two or more temperatures, positive and ascending, and as many
+  values;
+- `temperature` is not positive, or does not have the shape of `cells`;
+- `density` is not a positive number, `mask` is not a bool mask, or `seed` is not a positive
+  whole number.
+
+`run` and `iterate` raise `InvalidParameter` when
+
+- the ensemble is not `"nve"`, or the box is not orthogonal and periodic in every direction;
+- a run has two `TwoTemperature`, or one together with a [`Deform`](deformation.md), a
+  [`Deposit`](deposition.md) or a
+  [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics);
+- a coupled atom is in a `Langevin` bath or moved by a `Move`;
+- `mask` has another number of atoms than the system, or selects none;
+- no cell has enough atoms for electrons, for example because `density` is far above that of
+  the atoms;
+- `temperature` is `None` and no earlier run left a grid with the same cells.
+
+They raise `CalculationFailed` when
+
+- the electrons of a cell lose all their energy. This happens when the cells are so small
+  that their electrons contain less heat than the random force moves in one step;
+- the atoms have spread so far that no cell has enough of them for electrons;
+- the conduction would need more than a million steps within one time step.
 
 ## See also
 
 - [`fix ttm`](https://docs.lammps.org/fix_ttm.html) of LAMMPS
-- [Duffy and Rutherford (2007)](../reference/references.md#duffy2007), the model in
-  cascades of radiation damage
-- [Ivanov and Zhigilei (2003)](../reference/references.md#ivanov2003), the model with
-  the atoms of a metal heated by a laser
+- [Duffy and Rutherford (2007)](../reference/references.md#duffy2007), the model in cascades
+  of radiation damage
+- [Ivanov and Zhigilei (2003)](../reference/references.md#ivanov2003), the model for a metal
+  heated by a laser

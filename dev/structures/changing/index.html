@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1489,6 +1489,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1511,14 +1576,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1566,6 +1631,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1584,14 +1653,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1734,75 +1803,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2232,10 +2232,9 @@
 
 
 <h1 id="changing-a-system">Changing a system<a class="headerlink" href="#changing-a-system" title="Permanent link">&para;</a></h1>
-<p>A system never changes. To change something, make a new system with one of
-the methods below; the old one stays as it was. This page shows the methods,
-then what a new system shares with the old one and what it copies, and why
-nothing can change a system in place.</p>
+<p>A system never changes. To change something, you make a new system with one of the methods
+below, and the old one stays as it was. This page describes the methods, then what the new
+system shares with the old one, and finally why nothing can change a system in place.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
@@ -2253,21 +2252,21 @@ nothing can change a system in place.</p>
 <thead>
 <tr>
 <th>Method</th>
-<th>Makes a system with</th>
+<th>The new system has</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>with_columns(*exprs, **named)</code></td>
-<td>columns added or replaced, the positions too: polars expressions or Series, NumPy arrays, one value for all atoms, or the results of analyses</td>
+<td>added or replaced columns, the positions included. Give polars expressions or Series, NumPy arrays, one value for all atoms, or the results of analyses</td>
 </tr>
 <tr>
 <td><code>with_box(box, *, scale_positions=False)</code></td>
-<td>another box, or other lattice vectors with the same origin and periodicity; with <code>scale_positions=True</code> the atoms keep their fractional coordinates and deform with the box</td>
+<td>another box. If you give only lattice vectors, the origin and the periodicity stay the same. With <code>scale_positions=True</code> the atoms keep their fractional coordinates and so deform with the box</td>
 </tr>
 <tr>
 <td><code>with_info(values, /, **updates)</code></td>
-<td>other global information: <code>values</code> replaces all of it, <code>{}</code> clears it; then <code>updates</code> adds or replaces entries, and <code>None</code> removes one</td>
+<td>other global values. <code>values</code> replaces all of them, and <code>{}</code> clears them. After that, <code>updates</code> adds or replaces single entries, and <code>None</code> removes one</td>
 </tr>
 <tr>
 <td><code>with_topology(topology)</code></td>
@@ -2275,36 +2274,36 @@ nothing can change a system in place.</p>
 </tr>
 <tr>
 <td><code>with_table(table)</code></td>
-<td>another table of the same atoms in the same order, for operations of polars on the whole table</td>
+<td>another table of the same atoms in the same order</td>
 </tr>
 <tr>
 <td><code>select(*columns)</code>, <code>drop(*columns)</code>, <code>rename(names)</code></td>
-<td>only some columns, in a given order; without some columns; columns renamed</td>
+<td>with <code>select</code> only the named columns, in that order; with <code>drop</code> all columns except the named ones; with <code>rename</code> new column names</td>
 </tr>
 <tr>
 <td><code>filter</code>, <code>gather</code>, <code>sort</code></td>
-<td>some of the atoms, or all in another order; see <a href="../selecting/">Selecting and ordering atoms</a></td>
+<td>some of the atoms, or all of them in another order (<a href="../selecting/">Selecting and ordering atoms</a>)</td>
 </tr>
 </tbody>
 </table>
-<p>The names and the meaning of <code>with_columns</code>, <code>select</code>, <code>drop</code>, <code>rename</code>,
-<code>filter</code> and <code>sort</code> are those of polars: the first four work on columns,
-the last two on rows, that is atoms.</p>
-<p><code>with_columns</code> takes polars expressions too, computed on the table:</p>
+<p><code>with_columns</code>, <code>select</code>, <code>drop</code>, <code>rename</code>, <code>filter</code> and <code>sort</code> have the names and the
+meaning they have in polars. The first four work on columns, the last two on rows, which
+here are atoms.</p>
+<p><code>with_columns</code> also takes polars expressions, which are computed from the table:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">doubled</span> <span class="o">=</span> <span class="n">charged</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"charge"</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"positions"</span><span class="p">)</span><span class="o">.</span><span class="n">arr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
 </code></pre></div>
-<p>and the result of an analysis, whose per-atom values it adds as columns:</p>
+<p>It takes the result of an analysis too, and adds its per-atom values as columns:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">with_structure</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">with_structure</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"cna_structure"</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span>  <span class="c1"># Int8</span>
 </code></pre></div>
-<p>The columns of a result are named by its method and options, such as <code>cna_structure</code>,
-<code>ptm_rmsd</code> or <code>q6_average_voronoi</code>, so that several analyses stay side by side. Runs of one
-analysis with different numbers, such as two cutoffs, take names of yours, which become
-prefixes:</p>
+<p>The columns of a result are named after the method and its options, for example
+<code>cna_structure</code>, <code>ptm_rmsd</code> or <code>q6_average_voronoi</code>, so the results of several analyses
+fit side by side. If you run one analysis twice with different numbers, such as two
+cutoffs, give each result a name of your own. The name becomes a prefix:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordinationNumber</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyhedralTemplateMatching</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2314,14 +2313,14 @@ prefixes:</p>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">near</span><span class="o">=</span><span class="n">CoordinationNumber</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">far</span><span class="o">=</span><span class="n">CoordinationNumber</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">),</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">several</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># ..., cna_structure, ptm_structure, near_coordination, far_coordination</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">several</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># ..., cna_structure, ..., ptm_structure, ..., near_coordination, far_coordination</span>
 </code></pre></div>
-<p>A result without values per atom, such as a radial distribution function, adds no column and
-warns: its values are its attributes.</p>
-<p>Two values for one column in one call are an error. A later call replaces the column, as
-when the same analysis runs again on a new frame.</p>
-<p><code>with_table</code> is for operations of polars on the whole table that have no method of their
-own, such as a join with values kept elsewhere:</p>
+<p>A result without values per atom, such as a radial distribution function, adds no column,
+and MDAPY warns you. Its values are its attributes.</p>
+<p>If one call gives two values for the same column, it raises an error. A later call
+replaces the column, for example when you run the same analysis again on a new frame.</p>
+<p>Use <code>with_table</code> for operations of polars on the whole table that have no method of their
+own, such as a join with values you keep elsewhere:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">numbered</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">measured</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"stress"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]})</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">joined</span> <span class="o">=</span> <span class="n">numbered</span><span class="o">.</span><span class="n">with_table</span><span class="p">(</span>
@@ -2329,43 +2328,43 @@ own, such as a join with values kept elsewhere:</p>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">)</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">joined</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">][:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># 0.5, 1.5 and NaN for the atoms not measured</span>
 </code></pre></div>
-<p>It cannot tell whether the atoms of the new table are in the same order: the topology refers
-to atoms by their row, so to reorder atoms use <code>sort</code> or <code>gather</code>, which renumber the
-topology, and to remove some use <code>filter</code>.</p>
+<p><code>with_table</code> cannot tell whether the atoms of the new table are still in the same order.
+The topology refers to atoms by their row, so use <code>sort</code> or <code>gather</code> to reorder atoms and
+<code>filter</code> to remove some. These methods renumber the topology.</p>
 <h3 id="columns">Columns<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h3>
-<p><code>select</code> keeps the columns given, in that order, and computes those given
-as polars expressions; <code>drop</code> removes columns; <code>rename</code> gives columns new
-names. The positions are always kept: leaving them out, dropping them or
-renaming them raises an error.</p>
+<p><code>select</code> keeps the columns you name, in that order, and computes those you give as polars
+expressions. <code>drop</code> removes columns, and <code>rename</code> gives them new names. A system always
+needs its positions, so leaving them out, dropping them or renaming them raises an error.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">analysed</span> <span class="o">=</span> <span class="n">with_structure</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">charge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">csp</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">written</span> <span class="o">=</span> <span class="n">analysed</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"element"</span><span class="p">,</span> <span class="s2">"positions"</span><span class="p">,</span> <span class="s2">"cna_structure"</span><span class="p">)</span>  <span class="c1"># for a file</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">lean</span> <span class="o">=</span> <span class="n">analysed</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"csp"</span><span class="p">,</span> <span class="s2">"charge"</span><span class="p">)</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">standard</span> <span class="o">=</span> <span class="n">analysed</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"charge"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="s2">"q"</span><span class="p">:</span> <span class="s2">"charge"</span><span class="p">})</span>
 </code></pre></div>
-<p>A column renamed to a standard name, such as <code>charge</code> or <code>type</code>, is checked
-as one: <code>type</code> must hold whole numbers from 1.</p>
+<p>A column that gets a standard name, such as <code>charge</code> or <code>type</code>, is checked like any
+<a href="../system/#columns">standard column</a>. For example, <code>type</code> must contain whole numbers
+from 1.</p>
 <h3 id="global-information">Global information<a class="headerlink" href="#global-information" title="Permanent link">&para;</a></h3>
-<p><code>with_info</code> adds, replaces or removes entries, or, given a mapping, replaces
-all of them:</p>
+<p><code>with_info</code> adds, replaces or removes single entries. If you give it a mapping, it
+replaces all of them:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">energy</span><span class="o">=-</span><span class="mf">3.60</span><span class="p">)</span>  <span class="c1"># energy replaced, label kept</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># label removed</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">({})</span>  <span class="c1"># nothing left</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">labelled</span><span class="o">.</span><span class="n">with_info</span><span class="p">({</span><span class="s2">"source"</span><span class="p">:</span> <span class="s2">"relaxed"</span><span class="p">},</span> <span class="n">step</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># source and step only</span>
 </code></pre></div>
-<p><code>filter</code>, <code>gather</code> and <code>sort</code> keep the global information as it is. After
-<code>filter</code> some of it may no longer hold, the energy of the whole system for
-example; clear or replace it when it does not:</p>
+<p><code>filter</code>, <code>gather</code> and <code>sort</code> keep the global values as they are. After <code>filter</code> some of
+them may no longer be right, for example the energy of the whole system. Clear or replace
+them in that case:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">labelled</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"positions.z &gt; 18"</span><span class="p">)</span><span class="o">.</span><span class="n">with_info</span><span class="p">({})</span>
 </code></pre></div>
 <h2 id="what-is-shared-and-what-is-copied">What is shared and what is copied<a class="headerlink" href="#what-is-shared-and-what-is-copied" title="Permanent link">&para;</a></h2>
-<p>The data of a system lives in its columns. A new system is a new table
-whose columns are those of the old system, except the ones that change:</p>
+<p>The data of a system is in its columns. A new system has a new table, but only the changed
+columns are new:</p>
 <ul>
-<li>columns that do not change are <strong>shared</strong>: both systems point to the same
-  memory, and no data is copied;</li>
-<li>columns that change are <strong>new</strong>: only they take new memory;</li>
-<li>arrays given to a system, by its constructor or by these methods, are
-  <strong>copied</strong> once, so changing them afterwards does not change the system.</li>
+<li>Columns that do not change are <strong>shared</strong>. Both systems refer to the same memory, and no
+  data is copied.</li>
+<li>Columns that change are <strong>new</strong>, and only they need new memory.</li>
+<li>NumPy arrays that you give to a system, in the constructor or in these methods, are
+  <strong>copied</strong> once. Changing them afterwards does not change the system.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">charged</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># True: shared</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">],</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span>  <span class="c1"># False: new positions</span>
@@ -2382,7 +2381,7 @@ whose columns are those of the old system, except the ones that change:</p>
 <tbody>
 <tr>
 <td><code>with_info</code>, <code>with_topology</code>, <code>with_box</code>, <code>select</code>, <code>drop</code>, <code>rename</code></td>
-<td>none, but for columns <code>select</code> computes</td>
+<td>none, except for columns that <code>select</code> computes</td>
 </tr>
 <tr>
 <td><code>with_box(box, scale_positions=True)</code></td>
@@ -2394,7 +2393,7 @@ whose columns are those of the old system, except the ones that change:</p>
 </tr>
 <tr>
 <td><code>filter</code>, <code>gather</code>, <code>sort</code></td>
-<td>the rows kept, of every column, since they are no longer a block of the old table</td>
+<td>every column, for the atoms that are kept</td>
 </tr>
 <tr>
 <td><code>system.table</code>, <code>system["positions"]</code></td>
@@ -2402,9 +2401,9 @@ whose columns are those of the old system, except the ones that change:</p>
 </tr>
 </tbody>
 </table>
-<p>So frames made by moving the atoms of one system hold one copy of the
-elements, the types and every other column that does not change, and a copy
-of the positions per frame:</p>
+<p>If you make many frames by moving the atoms of one system, all frames together therefore
+need only one copy of the elements, the types and every other column that does not change.
+Only the positions take memory in each frame:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">x</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span>
@@ -2412,66 +2411,66 @@ of the positions per frame:</p>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">]</span>
 </code></pre></div>
-<p>When a new system is made, MDAPY checks only the columns that change: a new
-box or new global values cost no work on the table, new positions are
-checked to be finite, and a new <code>type</code> column to be at least 1. A new table
-given to <code>with_table</code> is checked whole.</p>
+<p>MDAPY also checks only what changes. A new box or new global values need no work on the
+table, while new positions must be finite and a new <code>type</code> column must be at least 1.
+<code>with_table</code> checks the whole new table.</p>
 <h2 id="what-del-does">What del does<a class="headerlink" href="#what-del-does" title="Permanent link">&para;</a></h2>
-<p><code>del system</code> removes a name, not data. A column stays in memory as long as
-any system, or any array read from one, uses it, and is freed with the last
-of them. Systems made from another do not depend on it: each holds its own
-references to the columns it shares.</p>
+<p><code>del system</code> removes a name, not the data. A column stays in memory as long as any system,
+or any array read from one, still uses it. It does not matter which system came first:
+each of them refers to the shared columns directly.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">crystal2</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">charged2</span> <span class="o">=</span> <span class="n">crystal2</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">charge</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># shares the positions</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">del</span> <span class="n">crystal2</span>
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">len</span><span class="p">(</span><span class="n">charged2</span><span class="p">)</span>  <span class="c1"># 4000: charged2 is whole, the positions are still in use</span>
 </code></pre></div>
-<p>The memory of a column is freed when nothing uses it any more: deleting a
-system frees the columns only it had, and none that a system made from it,
-or one it was made from, still shares. A <a href="../neighbor/">neighbor list</a> keeps
-the system it was built for, and an array from <code>system["name"]</code> keeps the
-column it views.</p>
+<p>Deleting a system therefore frees only the columns that no other system shares. Two things
+can keep data in memory longer than you expect: a <a href="../neighbor/">neighbor list</a> keeps the
+system it was built for, and an array from <code>system["name"]</code> keeps the column it was read
+from.</p>
 <h2 id="shallow-or-deep-copies">Shallow or deep copies<a class="headerlink" href="#shallow-or-deep-copies" title="Permanent link">&para;</a></h2>
-<p>A new system is a shallow copy of the old one in memory, since it points to
-the same columns; but it behaves as a deep copy, since neither system can
-change those columns. Changing a system always means making a new one, so
-what is shared is never written to.</p>
-<p>There is therefore no copy method. <code>copy.copy</code> and <code>copy.deepcopy</code> return the
-system itself, as they do for a Python tuple, instead of spending memory on a
-copy that could never differ:</p>
+<p>In memory, a new system is a shallow copy of the old one, because it refers to the same
+columns. It behaves like a deep copy, because neither system can change these columns.</p>
+<p>There is therefore no copy method. <code>copy.copy</code> and <code>copy.deepcopy</code> return the system
+itself, as they do for a Python tuple of numbers, because a copy could never differ from
+it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="ow">is</span> <span class="n">crystal</span>  <span class="c1"># True</span>
 </code></pre></div>
-<p>To change values with NumPy, copy the array, change the copy and make a new
-system from it:</p>
+<p>To change values with NumPy, copy the array, change the copy and make a new system from
+it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">x</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>  <span class="c1"># a writable copy</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">0.1</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">shifted</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">x</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="other-processes">Other processes<a class="headerlink" href="#other-processes" title="Permanent link">&para;</a></h2>
-<p>Systems, boxes, topologies and triangle meshes pickle, so they go to other
-processes, such as the workers of a <code>ProcessPoolExecutor</code>, and come back as
-unchangeable as they left:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">fcc_atoms</span><span class="p">(</span><span class="n">system</span><span class="p">):</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="k">return</span> <span class="nb">int</span><span class="p">((</span><span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span><span class="o">.</span><span class="n">structure</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"melt.dump"</span><span class="p">))</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">()</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">fcc_atoms</span><span class="p">,</span> <span class="n">frames</span><span class="p">)))</span>
+<p>You can pickle systems, boxes, topologies and triangle meshes. They can therefore be sent
+to other processes, such as the workers of a <code>ProcessPoolExecutor</code>, and back, and they
+remain unchangeable:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">fcc_atoms</span><span class="p">(</span><span class="n">system</span><span class="p">):</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="k">return</span> <span class="nb">int</span><span class="p">((</span><span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span><span class="o">.</span><span class="n">structure</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"melt.dump"</span><span class="p">))</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>    <span class="n">context</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="s2">"spawn"</span><span class="p">)</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">mp_context</span><span class="o">=</span><span class="n">context</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>        <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">fcc_atoms</span><span class="p">,</span> <span class="n">frames</span><span class="p">)))</span>
 </code></pre></div>
-<p>Pickle is no file format, though: a pickle of one version of MDAPY may not
+<p><a href="../parallelism/#many-processes">Many processes</a> explains why the processes start with
+<code>spawn</code>.</p>
+<p>Do not use pickle as a file format, because a pickle from one version of MDAPY may not
 load in another. Save systems with <a href="../io/"><code>mdapy.io.write</code></a>.</p>
 <h2 id="why-nothing-changes-a-system-in-place">Why nothing changes a system in place<a class="headerlink" href="#why-nothing-changes-a-system-in-place" title="Permanent link">&para;</a></h2>
-<p>Every way into a system gives something that cannot change it:</p>
+<p>Whatever you read from a system cannot change it:</p>
 <ul>
-<li><code>system["name"]</code> gives read-only NumPy arrays; those of columns and
-  components are views of the table, which cannot be made writable:</li>
+<li><code>system["name"]</code> returns a read-only NumPy array. For columns and components of numbers
+  this is a view of the table, and it cannot be made writable:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
@@ -2479,34 +2478,34 @@ load in another. Save systems with <a href="../io/"><code>mdapy.io.write</code><
 <a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># assignment destination is read-only</span>
 </code></pre></div>
 <ul>
-<li><code>table</code> is a copy that shares the columns. polars columns are copy on
-  write: changing a value of a column, or adding, replacing or removing
-  columns of the copy, makes new memory for the copy only.</li>
+<li><code>table</code> is a copy that shares the columns. In polars, columns are copied on write: when
+  you change a value, or add, replace or remove a column, only your copy changes.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">table</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">table</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">table</span><span class="o">.</span><span class="n">insert_column</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"tag"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))))</span>
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="s2">"tag"</span> <span class="ow">in</span> <span class="n">crystal</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span>  <span class="c1"># False</span>
 </code></pre></div>
 <ul>
-<li><code>info</code> is a read-only mapping of read-only copies of the values given; the
-  <code>Box</code> and the <code>Topology</code> cannot change either.</li>
-<li>A system takes no new attributes and lets none be replaced:</li>
+<li><code>info</code> is a read-only mapping, and the arrays, lists and mappings in it are read-only
+  copies. The <code>Box</code> and the <code>Topology</code> cannot change either.</li>
+<li>You cannot add an attribute to a system or replace one:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="n">crystal</span><span class="o">.</span><span class="n">positions_backup</span> <span class="o">=</span> <span class="kc">None</span>
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
 <a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># a System cannot be changed; ...</span>
 </code></pre></div>
-<p>The internals of a system have names that start with two underscores and are
-not part of its interface: code that reaches them on purpose knows what it
-does, and nothing in MDAPY relies on it.</p>
-<p>This is what lets MDAPY share without copying. A <a href="../neighbor/">neighbor list</a>
-built for a system serves every system with the same positions and box, such
-as one that only has more columns; an analysis given a reference
-configuration, such as <a href="../../analysis/atomic-strain/">atomic strain</a>, keeps
-it for every configuration it compares; systems can be read from several
-threads at once. None of this would hold if a system could change after it
-was made.</p>
+<p>The internal attributes of a system have names that start with two underscores. They are
+not part of its interface.</p>
+<p>Because a system cannot change, MDAPY can share data without copying it:</p>
+<ul>
+<li>A <a href="../neighbor/">neighbor list</a> works for every system with the same positions and box,
+  for example one that only has more columns.</li>
+<li>An analysis with a reference configuration, such as <a href="../../analysis/atomic-strain/">atomic
+  strain</a>, keeps the reference and uses it for every
+  configuration you compare.</li>
+<li>Several threads can read a system at the same time.</li>
+</ul>
 
 
 

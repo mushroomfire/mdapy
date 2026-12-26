@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1495,6 +1495,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1517,14 +1582,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1572,6 +1637,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1590,14 +1659,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1740,75 +1809,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2188,9 +2188,9 @@
 
 
 <h1 id="ase">ASE<a class="headerlink" href="#ase" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_ase</code> and <code>from_ase</code> convert a <code>System</code> to an <code>ase.Atoms</code>
-and back, with velocities, charges, constraints and the results of a
-calculation.</p>
+<p><code>to_ase</code> turns a <code>System</code> into an <code>ase.Atoms</code>, and <code>from_ase</code> turns an <code>ase.Atoms</code> into a
+<code>System</code>. Both are in <code>mdapy.interop</code>. Velocities, charges, constraints and the results of
+a calculation are converted along with the atoms.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ase.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">bulk</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ase.constraints</span><span class="w"> </span><span class="kn">import</span> <span class="n">FixAtoms</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_ase</span><span class="p">,</span> <span class="n">to_ase</span>
@@ -2202,8 +2202,9 @@ calculation.</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">back</span> <span class="o">=</span> <span class="n">to_ase</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">back</span><span class="o">.</span><span class="n">constraints</span>  <span class="c1"># [FixAtoms(indices=[0, 1])]</span>
 </code></pre></div>
-<p>Both need ASE (<code>pip install "mdapy[ase]"</code>). Calculators go between ASE and
-MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE calculators</a>.</p>
+<p>Both functions need ASE, which <code>pip install "mdapy[ase]"</code> installs. Calculators can also
+be used across the two packages, as <a href="../../../simulation/potentials/ase-calculators/">ASE
+calculators</a> describes.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2226,7 +2227,7 @@ MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE cal
 </tr>
 </tbody>
 </table>
-<p>The result shares no memory with its source.</p>
+<p>The result is a new object, and changing it does not change the original.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2254,23 +2255,23 @@ MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE cal
 </tr>
 <tr>
 <td><code>mass</code></td>
-<td>masses, when set on the atoms</td>
+<td>masses; <code>from_ase</code> takes them only if they are set on the atoms</td>
 </tr>
 <tr>
 <td><code>velocities</code> (Å/ps)</td>
-<td>momenta, in ASE's unit of time, Å·(amu/eV)<sup>1/2</sup></td>
+<td>momenta, with time in the unit of ASE, Å·(amu/eV)<sup>1/2</sup></td>
 </tr>
 <tr>
 <td><code>charge</code></td>
 <td>initial charges</td>
 </tr>
 <tr>
-<td><code>movable</code></td>
-<td><code>FixAtoms</code> for atoms that cannot move, <code>FixCartesian</code> for atoms fixed along some axes</td>
+<td><code>magmoms</code> (μB)</td>
+<td>an array of the same name, and the initial magnetic moments: one number for each atom if all moments are along z, vectors otherwise</td>
 </tr>
 <tr>
-<td><code>magmoms</code> (μB)</td>
-<td>an array of that name, and the initial moments: numbers where all lie along z, vectors otherwise</td>
+<td><code>movable</code></td>
+<td><code>FixAtoms</code> for atoms that cannot move at all, <code>FixCartesian</code> for atoms that are fixed along some axes</td>
 </tr>
 <tr>
 <td>other numeric columns</td>
@@ -2286,20 +2287,32 @@ MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE cal
 </tr>
 </tbody>
 </table>
-<p><code>from_ase</code> takes the results of a calculator only where they belong to the atoms as they
-are now, as ASE itself judges: not after the atoms were moved, nor those of other atoms
-that a shared calculator computed last. Compute them again, for example with
-<code>atoms.get_forces()</code>, before the conversion. Where the calculator gives forces and a
-<code>free_energy</code>, this is the <code>energy</code>, since the forces derive from it.</p>
-<p>For the <a href="../../../simulation/potentials/mirap/">magnetic models</a> of MDAPY <code>from_ase</code> gives a column
-<code>magmoms</code>, (N, 3) in Bohr magnetons: the moments of the calculator, else the array <code>magmoms</code> of the
-atoms if they have one, else the initial moments, numbers along z.</p>
-<p>Columns of strings, such as <code>type_label</code>, are not converted. ASE gives the
-stress in eV/Å³ in the order xx, yy, zz, yz, xz, xy; MDAPY keeps it as a
-(3, 3) array in GPa. Both are positive under tension.</p>
+<p><strong>Stress.</strong> ASE gives the stress in eV/Å³, in the order xx, yy, zz, yz, xz, xy. MDAPY
+keeps it as a (3, 3) array in GPa. Both are positive under tension. If a system has both
+<code>stress</code> and <code>virial</code>, <code>to_ase</code> uses <code>stress</code>. <code>from_ase</code> always returns <code>stress</code>, never
+<code>virial</code>.</p>
+<p><strong>Results of a calculator.</strong> <code>from_ase</code> takes the energy, forces and stress of a calculator
+only if they belong to the atoms as they are now, as ASE itself judges. It leaves them out if
+the atoms have moved since, or if a calculator that several <code>Atoms</code> share has computed others
+last. Compute them again before converting, for example with <code>atoms.get_forces()</code>. If the
+calculator gives forces and a <code>free_energy</code>, this becomes the <code>energy</code>, because the forces are
+its derivatives.</p>
+<p><strong>Magnetic moments.</strong> <code>from_ase</code> gives the column <code>magmoms</code>, (N, 3) in Bohr magnetons, which
+the <a href="../../../simulation/potentials/mirap/">magnetic models</a> of MDAPY read. It takes the moments
+of the calculator, or else the array <code>magmoms</code> of the atoms, or else their initial moments. A
+moment that is a single number is along z.</p>
+<p><strong>Atoms without a cell.</strong> <code>from_ase</code> puts atoms without a cell in a box that encloses them
+and is not periodic. If only some cell vectors are zero, for example the one across a
+slab, the box gets a vector there that spans the atoms with 1 Å to spare on each side.</p>
+<p>Columns of strings, such as <code>type_label</code>, and the topology are not converted.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>from_ase</code> raises <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for constraints other than <code>FixAtoms</code> and <code>FixCartesian</code>.</p>
+<p><code>from_ase</code> raises
+<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when</p>
+<ul>
+<li>the atoms have constraints other than <code>FixAtoms</code> and <code>FixCartesian</code>;</li>
+<li>the atoms are periodic along a cell vector of zero length;</li>
+<li>one cell vector is zero and the other two are parallel.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The <a href="https://wiki.fysik.dtu.dk/ase/ase/atoms.html">ase.Atoms</a> object.</li>

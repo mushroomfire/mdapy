@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2120,9 +2120,9 @@
 
 
 <h1 id="_1">多晶石墨烯<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>二维晶粒就是只有一层原子厚的柱状多晶。本页用 <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> 构建四个石墨烯晶粒，用势函数让晶界处的原子松弛到位，并根据薄片中的环找出晶界。</p>
+<p>二维材料的多晶就是只有一层厚的柱状多晶。本页用 <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> 构建四个石墨烯晶粒，并用势函数弛豫晶界处的原子。随后，薄片中的环显示出晶界的位置。</p>
 <h2 id="the-grains">晶粒<a class="headerlink" href="#the-grains" title="Permanent link">&para;</a></h2>
-<p>结构单元需要正交盒子，例如 x 和 y 沿面内两个方向、z 方向留真空的石墨烯。多晶的盒子在 z 方向不比结构单元长，因此每个晶粒都在该方向贯穿盒子，并绕 z 轴旋转。<code>min_distance</code> 取 1.2 Å，删除晶界两侧距离远小于键长的原子：</p>
+<p>结构单元需要正交的盒子。对石墨烯，x 和 y 沿面内的两个方向，z 方向是真空。多晶的盒子沿 z 不比结构单元长，因此每个晶粒都沿 z 贯穿盒子，并且只绕 z 旋转。<code>min_distance</code> 取 1.2 Å 时，相邻晶粒之间距离远小于键长的原子会被删除：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2139,16 +2139,16 @@
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">flakes</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># 80、80 和 10 Å</span>
 </code></pre></div>
-<p>含两种原子的结构单元，例如 <code>elements=["B", "N"]</code> 的氮化硼，做法相同。</p>
+<p>含两种原子的结构单元做法相同，例如使用 <code>elements=["B", "N"]</code> 的氮化硼。</p>
 <h2 id="the-boundaries-settle">晶界弛豫<a class="headerlink" href="#the-boundaries-settle" title="Permanent link">&para;</a></h2>
-<p>能量最小化加上 300 K 下的一段短时间运行，使晶界处彼此够得着的原子成键；这里用的是用 TorchNEP 在 GAP-2017 数据上训练的碳 <a href="../../simulation/potentials/nep/">NEP</a> 模型。<code>barostat="xy"</code> 使盒子随薄片调整。</p>
+<p>接下来做能量最小化，并在 300 K 下做一段短时间的 MD，使晶界处距离足够近的原子成键。势函数是碳的 <a href="../../simulation/potentials/nep/">NEP</a> 模型，用 TorchNEP 在 GAP-2017 数据上训练。使用 <code>barostat="xy"</code> 时，盒子在面内随薄片变化。</p>
 <div class="admonition note">
 <p class="admonition-title">请引用模型和数据</p>
-<p>模型来自 <a href="../../reference/references/#wu2026torchnep">Wu et al. (2026), TorchNEP</a>，在 <a href="../../reference/references/#deringer2017">Deringer and Csányi (2017)</a> 的数据上训练。使用时请引用两者。</p>
+<p>模型来自 <a href="../../reference/references/#wu2026torchnep">Wu 等 (2026), TorchNEP</a>，在 <a href="../../reference/references/#deringer2017">Deringer 和 Csányi (2017)</a> 的数据上训练。使用这个模型时，请引用这两篇论文。</p>
 </div>
 <!-- files: carbon -->
 
-<p>下载模型 <a href="../../../examples/carbon/nep.txt"><code>nep.txt</code></a>（即 <a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP 模型库</a>中 <code>carbon/nep_torchnep.txt</code> 的副本）到工作目录：</p>
+<p>把模型 <a href="../../../examples/carbon/nep.txt"><code>nep.txt</code></a> 下载到工作目录。它是 <a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP 模型库</a>中 <code>carbon/nep_torchnep.txt</code> 的副本。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span><span class="p">,</span> <span class="n">minimize</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2160,7 +2160,7 @@
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">settled</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
 <h2 id="the-rings-show-the-boundaries">由环看出晶界<a class="headerlink" href="#the-rings-show-the-boundaries" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/rings/">环统计</a>在晶粒内部找到六元环，沿晶界找到其他环。大于 <code>max_size</code>（这里为 20）的环不会被找出，保持白色：</p>
+<p><a href="../../analysis/rings/">环统计</a>在晶粒内部找到六元环，沿晶界找到其他环。它查找不超过 <code>max_size</code> 个原子的环，这里为 20。更大的环不会被找到，在图中会是白色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RingStatistics</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -2202,7 +2202,7 @@
 <a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/graphene-polycrystal.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">by_grain</span><span class="p">,</span> <span class="n">by_ring</span><span class="p">]))</span>
 </code></pre></div>
 <p><img alt="石墨烯晶粒" src="../../../examples/images/graphene-polycrystal.png" /></p>
-<p><em>四个绕薄片法线旋转的石墨烯晶粒，300 K 下运行 3 ps 之后。左：晶粒保持完整。右：20 个原子以内的环，10 个及以上原子的环用同一种颜色。晶界闭合处形成五元环、七元环以及四到九个原子的环；用这一势函数，晶界完全闭合，没有留下更大的环。</em></p>
+<p><em>四个绕薄片法线旋转的石墨烯晶粒，在 300 K 下运行 3 ps 之后。左：原子按晶粒着色，晶粒保持完整。右：环按原子数着色，10 个及以上原子的环会共用一种颜色。沿晶界有五元环、七元环，以及其他四到九个原子的环。使用这个势函数时，晶界完全闭合，没有留下更大的环。</em></p>
 <p>完美薄片的弹性常数和声子见<a href="../../properties/sheets/">二维材料</a>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2211,7 +2211,7 @@
 <li><a href="../../analysis/rings/">环统计</a>和<a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
 <p>下一篇：<a href="../molecular-polycrystal/">分子多晶</a>。</p>
-<!-- translated from aaec091d8ec0 -->
+<!-- translated from ee5730874965 -->
 
 
 

@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1478,6 +1478,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1500,14 +1565,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1555,6 +1620,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1573,14 +1642,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1723,75 +1792,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2210,11 +2210,10 @@
 
 
 <h1 id="systems">Systems<a class="headerlink" href="#systems" title="Permanent link">&para;</a></h1>
-<p>A <code>System</code> is one atomic configuration: a table with one row per atom, a
-<a href="../box/">simulation box</a>, global information such as the energy, and for
-molecules an optional <a href="../topology/">topology</a> of bonds, angles, dihedrals
-and impropers. Every analysis, builder, reader and calculator of MDAPY takes
-and returns systems.</p>
+<p>A <code>System</code> is one configuration of atoms. It consists of a table with one row per atom, a
+<a href="../box/">simulation box</a> and global values such as the energy. For molecules it can also
+have a <a href="../topology/">topology</a> of bonds, angles, dihedrals and impropers. All analyses,
+builders, readers and calculators of MDAPY work with systems.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2233,10 +2232,9 @@ and returns systems.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">water</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>  <span class="c1"># (3, 3) NumPy array of the positions, read-only</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">water</span><span class="o">.</span><span class="n">table</span>  <span class="c1"># the per-atom table, a polars DataFrame</span>
 </code></pre></div>
-<p>A system never changes. Methods such as <code>with_columns</code>, <code>filter</code> and <code>sort</code>
-return a new system and leave the old one as it is; see
-<a href="../changing/">Changing a system</a> and
-<a href="../selecting/">Selecting and ordering atoms</a>.</p>
+<p>A system never changes. Methods such as <code>with_columns</code>, <code>filter</code> and <code>sort</code> return a new
+system and leave the old one as it is. <a href="../changing/">Changing a system</a> and <a href="../selecting/">Selecting and
+ordering atoms</a> describe them.</p>
 <h2 id="creating-a-system">Creating a system<a class="headerlink" href="#creating-a-system" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2254,53 +2252,53 @@ return a new system and leave the old one as it is; see
 <td>(N, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>Positions. Give either <code>positions</code> or <code>table</code>.</td>
+<td>The positions. Give either <code>positions</code> or <code>table</code>, not both.</td>
 </tr>
 <tr>
 <td><code>box</code></td>
 <td><code>Box</code> or lattice vectors</td>
 <td>non-periodic box around the atoms</td>
 <td>Å</td>
-<td>Simulation box; a number or three numbers give an orthogonal periodic box.</td>
+<td>The simulation box. One number or three numbers make an orthogonal periodic box.</td>
 </tr>
 <tr>
 <td><code>table</code></td>
 <td>polars DataFrame</td>
 <td></td>
 <td></td>
-<td>Per-atom table with a <code>positions</code> column of 3 numbers per atom.</td>
+<td>The per-atom table, with a <code>positions</code> column of 3 numbers per atom.</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>str or N str</td>
 <td></td>
 <td></td>
-<td>Chemical symbols; one symbol applies to all atoms.</td>
+<td>The chemical symbols. A single symbol applies to all atoms.</td>
 </tr>
 <tr>
 <td><code>types</code></td>
 <td>int32 or (N,) int32</td>
 <td></td>
 <td></td>
-<td>Atom types, from 1; one value applies to all atoms.</td>
+<td>The atom types, from 1. A single value applies to all atoms.</td>
 </tr>
 <tr>
 <td><code>info</code></td>
 <td>mapping</td>
 <td><code>{}</code></td>
 <td></td>
-<td>Global information, for example <code>energy</code> (eV), <code>virial</code> (eV), <code>timestep</code>.</td>
+<td>Global values, for example <code>energy</code> (eV), <code>virial</code> (eV), <code>timestep</code>.</td>
 </tr>
 <tr>
 <td><code>topology</code></td>
 <td><code>Topology</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>Bonds, angles, dihedrals and impropers, see <a href="../topology/">Topology</a>.</td>
+<td>Bonds, angles, dihedrals and impropers (<a href="../topology/">Topology</a>).</td>
 </tr>
 </tbody>
 </table>
-<p>From positions, as above, or from a table that already holds the columns:</p>
+<p>You can start from positions, as above, or from a table that already has the columns:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">table</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="p">{</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="s2">"positions"</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
@@ -2312,15 +2310,15 @@ return a new system and leave the old one as it is; see
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">pair</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="n">table</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">3.6</span><span class="p">))</span>
 </code></pre></div>
-<p>Most systems come from files with <a href="../io/"><code>mdapy.io.read</code></a> or from the
-<a href="../build/crystals/">structure builders</a>, which return them the same way.</p>
-<p>The arrays given to a system are copied, so changing them afterwards does
-not change the system. A box that is not given encloses the atoms and is not
-periodic.</p>
+<p>Most systems, however, come from files with <a href="../io/"><code>mdapy.io.read</code></a> or from the
+<a href="../build/crystals/">structure builders</a>.</p>
+<p>MDAPY copies the arrays you give it, so changing them afterwards does not change the
+system. If you give no box, the system gets a non-periodic box that encloses the atoms,
+with 1 Å between the outermost atoms and its faces.</p>
 <h2 id="columns">Columns<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h2>
-<p>The table holds one row per atom and any number of columns. Columns with a
-standard name have a fixed type. They are converted to it whenever they are set, when a
-system is made and by <code>with_columns</code> and <code>with_table</code>, so the rest of MDAPY can rely on it:</p>
+<p>The table has one row per atom and any number of columns. The columns below have a
+standard name and a fixed type. Whenever you set one of them, in the constructor or with
+<code>with_columns</code> or <code>with_table</code>, MDAPY converts it to this type:</p>
 <table>
 <thead>
 <tr>
@@ -2335,19 +2333,19 @@ system is made and by <code>with_columns</code> and <code>with_table</code>, so 
 <td><code>positions</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>positions, required</td>
+<td>position, required</td>
 </tr>
 <tr>
 <td><code>velocities</code></td>
 <td>(3,) float64</td>
 <td>Å/ps</td>
-<td>velocities</td>
+<td>velocity</td>
 </tr>
 <tr>
 <td><code>forces</code></td>
 <td>(3,) float64</td>
 <td>eV/Å</td>
-<td>forces</td>
+<td>force</td>
 </tr>
 <tr>
 <td><code>element</code></td>
@@ -2399,17 +2397,23 @@ system is made and by <code>with_columns</code> and <code>with_table</code>, so 
 </tr>
 </tbody>
 </table>
-<p>A conversion that would change a value raises an error. Small <code>int64</code> image flags become
-<code>int32</code>, and <code>1.0</code> becomes type 1, but <code>1.5</code> as a type, <code>2**40</code> as an image flag, or <code>2</code> in
-<code>movable</code> do not fit, and neither does the wrong number of values per atom. Standard
-columns must not have missing values, positions, velocities, forces, masses and charges
-must be finite, masses positive and types at least 1. Every other column is kept as
-it is: numbers, booleans, text, and arrays of numbers such as the
-<code>ptm_orientation</code> of <a href="../../analysis/ptm/">polyhedral template matching</a>. The
-<a href="../../reference/glossary/#per-atom-properties">Glossary</a> lists the columns
-that MDAPY itself writes.</p>
-<p>The <code>element</code> column holds chemical symbols; underneath they are atomic
-numbers, so elements compare as text and sort by atomic number:</p>
+<p>A conversion that would change a value raises an error. For example, small <code>int64</code> image
+flags become <code>int32</code>, and a type of <code>1.0</code> becomes 1. A type of <code>1.5</code>, an image flag of
+<code>2**40</code> or a <code>2</code> in <code>movable</code> is refused, and so is a wrong number of values per atom. In
+addition, standard columns must satisfy these conditions:</p>
+<ul>
+<li>no value is missing;</li>
+<li>positions, velocities, forces, masses and charges are finite;</li>
+<li>masses are positive;</li>
+<li>types are at least 1.</li>
+</ul>
+<p>MDAPY stores every other column as you give it: numbers, booleans, text, or arrays of
+numbers such as the <code>ptm_orientation</code> of <a href="../../analysis/ptm/">polyhedral template
+matching</a>. The
+<a href="../../reference/glossary/#per-atom-properties">Glossary</a> lists the columns that MDAPY
+itself writes.</p>
+<p>The <code>element</code> column shows chemical symbols but stores atomic numbers. You therefore
+compare elements as text, while sorting follows the atomic number:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">water</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># ['O', 'H', 'H']</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">water</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_physical</span><span class="p">()</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># [8, 1, 1]</span>
 </code></pre></div>
@@ -2424,7 +2428,7 @@ numbers, so elements compare as text and sort by atomic number:</p>
 <tbody>
 <tr>
 <td><code>system["name"]</code></td>
-<td>The values of a column, a component or an expression, one per atom, as a read-only NumPy array; <code>system["positions"]</code> are the (N, 3) positions in Å, without a copy.</td>
+<td>The values of a column, a component or an expression, one per atom, as a read-only NumPy array. <code>system["positions"]</code> returns the (N, 3) positions in Å without copying them.</td>
 </tr>
 <tr>
 <td><code>table</code></td>
@@ -2436,7 +2440,7 @@ numbers, so elements compare as text and sort by atomic number:</p>
 </tr>
 <tr>
 <td><code>info</code></td>
-<td>Global information, a read-only mapping.</td>
+<td>The global values, a read-only mapping.</td>
 </tr>
 <tr>
 <td><code>topology</code></td>
@@ -2449,10 +2453,9 @@ numbers, so elements compare as text and sort by atomic number:</p>
 </tbody>
 </table>
 <h3 id="values-by-name">Values by name<a class="headerlink" href="#values-by-name" title="Permanent link">&para;</a></h3>
-<p><code>system["name"]</code> gives the values of each atom as a NumPy array. The name
-is a column, a component of an array column written <code>column.component</code>, or
-an expression over the columns, written as in the
-<a href="../selecting/#conditions-as-text">conditions of <code>filter</code></a>:</p>
+<p><code>system["name"]</code> returns one value per atom as a NumPy array. The name can be a column,
+one component of an array column (written <code>column.component</code>) or an expression over the
+columns, written like the <a href="../selecting/#conditions-as-text">conditions of <code>filter</code></a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
@@ -2471,7 +2474,7 @@ an expression over the columns, written as in the
 <tr>
 <th>Name</th>
 <th>Example</th>
-<th>Gives</th>
+<th>Returns</th>
 </tr>
 </thead>
 <tbody>
@@ -2492,50 +2495,55 @@ an expression over the columns, written as in the
 </tr>
 </tbody>
 </table>
-<p>Components are named as in conditions: <code>x</code>, <code>y</code>, <code>z</code> for 3 values, <code>x</code>, <code>y</code>,
-<code>z</code>, <code>w</code> for 4, <code>xx</code> to <code>zz</code> by rows for 9, and the index from 0 for any
-number. A column or a component is read where it is, without a copy, for
-numbers without missing values; an expression is computed. The arrays are
-read-only, so they cannot change the system.</p>
-<p>Every column is read this way, the positions too: a system has no
-attribute for a column, so that each is read and changed the same way, by
-<code>system["name"]</code> and <a href="../changing/"><code>with_columns</code></a>. A system is indexed only
-by names: atoms are chosen with <a href="../selecting/"><code>filter</code>, <code>gather</code> and <code>sort</code></a>,
-and a system is not a sequence of atoms to loop over.</p>
+<p>Components have the same names as in conditions. For arrays of 3 values they are <code>x</code>, <code>y</code>
+and <code>z</code>, for 4 values <code>x</code>, <code>y</code>, <code>z</code> and <code>w</code>, and for 9 values <code>xx</code> to <code>zz</code>, row by row.
+The index, counted from 0, works for any number of values.</p>
+<p>Reading a column or a component of numbers without missing values makes no copy, while an
+expression has to be computed. The arrays are read-only, so you cannot change the system
+through them.</p>
+<p>All columns are read in this way, including the positions, and changed with
+<a href="../changing/"><code>with_columns</code></a>: there is no attribute such as <code>system.positions</code>. The name
+in <code>system["name"]</code> always means a column, never an atom. To choose atoms, use <a href="../selecting/"><code>filter</code>,
+<code>gather</code> or <code>sort</code></a>; you cannot loop over a system as over a list of atoms.</p>
 <h3 id="the-table">The table<a class="headerlink" href="#the-table" title="Permanent link">&para;</a></h3>
-<p>Everything else is read from the table, a polars DataFrame on which every
-polars operation works, for example counts and averages by element:</p>
+<p>For everything else, use the table. It is a polars DataFrame, so every polars operation
+works on it, for example counts and averages by element:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">alloy</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"element"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">len</span><span class="p">(),</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"charge"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">alloy</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">arr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># the largest z, as polars writes it</span>
 </code></pre></div>
-<p>The table is a copy of the system's own: changing it does not change the
-system. To make a changed system, see <a href="../changing/">Changing a system</a>.</p>
+<p><code>system.table</code> is a copy, so changing it does not change the system. To make a changed
+system, see <a href="../changing/">Changing a system</a>.</p>
 <h2 id="printing-a-system">Printing a system<a class="headerlink" href="#printing-a-system" title="Permanent link">&para;</a></h2>
-<p><code>print(system)</code> gives a summary of a few lines:</p>
+<p><code>print(system)</code> shows a summary of a few lines:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>System: 108 atoms (Cu81 Ni27)
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  box:      10.8 × 10.8 × 10.8 Å, orthogonal, periodic x y z
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  columns:  positions (3), element, charge
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  info:     energy = -3.54, timestep = 1000
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  topology: 2 bonds, 1 angle
 </code></pre></div>
+<p>The summary contains</p>
 <ul>
 <li>the number of atoms and the elements, the most frequent first;</li>
-<li>the box: its lengths for an orthogonal box, with its origin when that is
-  not zero, or for a triclinic box the lengths of <strong>a</strong>, <strong>b</strong>, <strong>c</strong> and the
-  angles between them; and its periodic directions;</li>
-<li>the columns, with the number of components of array columns in
-  parentheses;</li>
-<li>the global information, if any: numbers and short text with their values,
-  arrays with their shape;</li>
-<li>the topology, if any: the number of terms of each kind.</li>
+<li>the box and its periodic directions. For an orthogonal box you see the three lengths,
+  and the origin if it is not zero. For a triclinic box you see the lengths of <strong>a</strong>,
+  <strong>b</strong> and <strong>c</strong> and the angles between them;</li>
+<li>the columns, with the number of components of array columns in parentheses;</li>
+<li>the global values, if any: numbers and short text as they are, arrays by their shape;</li>
+<li>the topology, if any, as the number of terms of each kind.</li>
 </ul>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>The constructor raises
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> for
-inconsistent input: neither or both of <code>positions</code> and <code>table</code>, positions not
-of shape (N, 3) or not finite, unknown chemical symbols, types below 1,
-missing values in standard columns, values that do not fit the type of a
-standard column, or topology indices beyond the number of atoms.</p>
+<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> in these
+cases:</p>
+<ul>
+<li>neither <code>positions</code> nor <code>table</code> is given, or both are;</li>
+<li><code>elements</code> or <code>types</code> is given, but the table already has that column;</li>
+<li>the positions are not of shape (N, 3) or not finite;</li>
+<li>a column has the wrong number of values;</li>
+<li>a chemical symbol is unknown, or a type is below 1;</li>
+<li>a standard column has missing values, or values that do not fit its type;</li>
+<li>the topology refers to atoms beyond the number of atoms.</li>
+</ul>
 
 
 

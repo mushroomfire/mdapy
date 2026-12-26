@@ -1,23 +1,25 @@
 # Elastic constants of graphene
 
-A sheet of graphene is stiff in its plane and soft across it. Its vibrations
-across the plane, whose frequency is quadratic in the wave vector, ripple it at
-any temperature, and the ripples soften it in its plane. This page computes the
-elastic constants of graphene with a [NEP](../simulation/potentials/nep.md) model of
-carbon trained with TorchNEP on the GAP-2017 data, that of the
-[graphene polycrystal](graphene-polycrystal.md): static, from the quasi-harmonic
-approximation, and from molecular dynamics from 100 to 1000 K. It then shows how
-they depend on the size of the sheet. See
-[Sheets](../properties/sheets.md),
-[Quasi-harmonic approximation](../properties/quasi-harmonic.md) and
-[Elastic constants from molecular dynamics](../properties/md-elastic.md)
-for the functions themselves.
+A sheet of graphene is stiff in its plane and soft across it. At any temperature,
+vibrations across the plane, whose frequency is quadratic in the wave vector, ripple the
+sheet, and the ripples make it softer in its plane.
+
+This page computes the elastic constants of graphene in three ways: for the static sheet,
+in the quasi-harmonic approximation, and with MD from 100 to 1000 K. It then shows how
+they depend on the size of the sheet. The potential is a
+[NEP](../simulation/potentials/nep.md) model of carbon, trained with TorchNEP on the
+GAP-2017 data. The [graphene polycrystal](graphene-polycrystal.md) uses the same model.
+
+The functions themselves are described in [Sheets](../properties/sheets.md),
+[Quasi-harmonic approximation](../properties/quasi-harmonic.md) and [Elastic constants
+from molecular dynamics](../properties/md-elastic.md).
 
 !!! note "Cite the model and the data"
 
-    The model comes from [Wu et al. (2026), TorchNEP](../reference/references.md#wu2026torchnep),
-    trained on the data of [Deringer and Csányi (2017)](../reference/references.md#deringer2017).
-    Cite both when you use it.
+    The model comes from [Wu et al. (2026),
+    TorchNEP](../reference/references.md#wu2026torchnep), and was trained on the data of
+    [Deringer and Csányi (2017)](../reference/references.md#deringer2017). Cite both when
+    you use it.
 
 Download the model [`nep.txt`](carbon/nep.txt) into the working directory.
 
@@ -53,14 +55,14 @@ C11 359.2, C12 51.2, C66 154.0 N/m
 area modulus 205.2 N/m
 ```
 
-The area modulus is the tension per unit of relative change of the area:
-$(C_{11} + C_{12})/2$ for a hexagonal sheet.
+The area modulus is the tension per relative change of the area. For a hexagonal sheet, it
+is $(C_{11} + C_{12})/2$.
 
 ## The quasi-harmonic approximation
 
-[`quasi_harmonic`](../properties/quasi-harmonic.md) finds the area
-of the sheet at each temperature from the free energy of its vibrations, and
-the area modulus there. It takes a second:
+[`quasi_harmonic`](../properties/quasi-harmonic.md) finds the area of the sheet at each
+temperature from the free energy of its vibrations, and computes the area modulus at this
+area. This takes a second:
 
 <!-- skip-test -->
 ```python
@@ -80,23 +82,23 @@ for t, area, modulus in zip(temperatures[::8], qha.area[::8], qha.area_modulus[:
 800 K: area 2.5827 Å² per atom, area modulus 154.5 N/m
 ```
 
-The vibrations at zero point stretch the sheet by 0.5 % from its static area,
-2.581 Å² per atom, which softens it to 194 N/m at 0 K. On heating, the
-vibrations across the sheet shrink it and soften it. Near 950 K its area
-reaches the static one, under which these vibrations have imaginary
-frequencies, and the approximation ends there, as
-[Sheets](../properties/sheets.md#quasi-harmonic-approximation)
-explains.
+The static sheet has an area of 2.581 Å² per atom. The zero-point vibrations stretch it by
+0.5 %, which lowers its modulus to 194 N/m at 0 K. When the sheet is heated, the
+vibrations across it make it shrink and soften. Near 950 K its area falls to the static
+one. In a sheet smaller than that, these vibrations have imaginary frequencies, so the
+approximation ends there, as
+[Sheets](../properties/sheets.md#quasi-harmonic-approximation) explains.
 
 ## From molecular dynamics
 
-[`md_elastic_constants`](../properties/md-elastic.md) takes all the
-anharmonic vibrations. For a sheet it uses by default the fluctuations of the
-stress at the mean area of the sheet. Here it runs on 16 × 16 cells, 512 atoms,
-with a time step of 0.5 fs: 500 ps at zero pressure for the mean area, then
-500 ps at that area for the fluctuations, at each temperature. The model runs on a
-[GPU](../simulation/gpu.md) in double precision, as the Born term takes
-differences of the virial under strains of 10⁻⁵:
+[`md_elastic_constants`](../properties/md-elastic.md) includes all the anharmonic
+vibrations. For a sheet, its default method uses the fluctuations of the stress at the
+mean area of the sheet. In this example, the sheet has 16 × 16 cells, which are 512 atoms,
+and the time step is 0.5 fs. At each temperature, the first 500 ps at zero pressure give
+the mean area, and 500 ps at that area give the fluctuations.
+
+The model runs on a [GPU](../simulation/gpu.md) in double precision. This is needed for
+the Born term, which is computed from differences of the virial under strains of 10⁻⁵:
 
 <!-- skip-test -->
 ```python
@@ -129,42 +131,47 @@ for t, result in zip(hot, md):
 1000 K: C11 298.4, C12 26.0, C66 134.2 N/m area modulus 162.2 N/m
 ```
 
-Each temperature took about an hour on one V100. The standard errors are 1 to
-3 N/m for C11, 0.6 to 2 N/m for C12 and 0.2 to 1.2 N/m for C66: the vibrations
-across the sheet change slowly, and the fluctuations need long runs.
+Each temperature took about an hour on one V100. The standard errors are 1 to 3 N/m for
+C11, 0.6 to 2 N/m for C12 and 0.2 to 1.2 N/m for C66. Long runs are needed because the
+vibrations across the sheet change slowly.
 
 ## Why not strains
 
-`method="strain"` takes the mean stress under strains of +1 % and −1 %. A
-strain that compresses a sheet wrinkles it: the sheet bends out of its plane
-rather than shorten, and resists less than under a stretch. On the same 512
-atoms at 100 K, 1 % of stretch along x raises the tension by 3.4 N/m, and 1 %
-of compression lowers it by 2.4 N/m. The heights of the atoms spread by 0.10 Å
-under the stretch, 0.13 Å at rest and 0.48 Å under the compression. The strains
-average the two responses: at 100 K they give C11 298 N/m along x and 247 N/m
-along y, which the symmetry of graphene makes equal, against 349 N/m for both
-from the fluctuations. `md_elastic_constants` therefore takes the fluctuations
-for a sheet unless `method="strain"` is given.
+`method="strain"` uses the mean stress under strains of +1 % and −1 %. For a sheet, this
+gives wrong constants, because a compressed sheet wrinkles. It bends out of its plane
+instead of becoming shorter, and so it resists less than when it is stretched.
+
+The same 512 atoms at 100 K show this. A stretch of 1 % along x raises the tension by 3.4
+N/m, but a compression of 1 % lowers it by only 2.4 N/m. The heights of the atoms spread
+by 0.10 Å under the stretch, by 0.13 Å without strain, and by 0.48 Å under the
+compression. The method averages the two responses. At 100 K, it gives a C11 of 298 N/m
+along x and 247 N/m along y, although the two are equal by the symmetry of graphene. The
+fluctuations give 349 N/m for both. This is why `md_elastic_constants` uses the
+fluctuations for a sheet, unless you set `method="strain"`.
 
 ## Molecular dynamics and the quasi-harmonic approximation
 
-On 16 × 16 cells the two agree within 5 % from 100 to 800 K, in the figure below,
-when the approximation takes a mesh of as many cells as the sheet: molecular dynamics
-is the stiffer below some 250 K, as its atoms are classical, without the vibrations at
-zero point that soften the sheet in the approximation, and the softer above, as it
-takes the anharmonic vibrations that the approximation leaves out.
+For a fair comparison, both methods must include the same vibrations. Therefore, give the
+approximation a `mesh` with as many cells as the sheet in MD. With 16 × 16 cells, the two
+then agree within 5 % from 100 to 800 K, as the figure below shows. The remaining
+difference has two causes:
 
-These grow with the size of the sheet. The vibrations across the sheet are soft:
-their frequency falls as the square of the wave vector, so the longest of them, as
-long as the sheet, move the most, and they ripple the sheet. Stretching a rippled
-sheet first flattens its ripples, which costs little. The sheet is therefore softer
-in its plane than a flat one, and the more so the larger it is, as longer ripples fit
-in it. The quasi-harmonic approximation takes the vibrations as harmonic at each
-area: it sees that they stiffen as the sheet is stretched, which softens the sheet as
-it heats, but not that ripples of different wavelengths change one another.
-Molecular dynamics takes both. To compare them on the same vibrations, give the
-approximation a `mesh` of as many cells as the sheet of molecular dynamics, here at
-300 K:
+- Below about 250 K, MD gives the stiffer sheet. Its atoms are classical, so it lacks the
+  zero-point vibrations that soften the sheet in the approximation.
+- Above this temperature, MD gives the softer sheet, because it includes the anharmonic
+  vibrations that the approximation leaves out.
+
+The effect of the anharmonic vibrations grows with the size of the sheet. The frequency of
+the vibrations across the sheet falls as the square of the wave vector. The longest
+vibrations, which are as long as the sheet, therefore have the largest amplitude, and they
+ripple the sheet. When a rippled sheet is stretched, its ripples flatten first, which
+costs little energy. The sheet is therefore softer in its plane than a flat one. A larger
+sheet has room for longer ripples and is softer still.
+
+The quasi-harmonic approximation treats the vibrations as harmonic at each area. It
+includes that they stiffen when the sheet is stretched, which softens the sheet on
+heating. It does not include that ripples of different wavelengths affect each other. MD
+includes both. The next code compares the two at 300 K for four sizes:
 
 <!-- skip-test -->
 ```python
@@ -188,13 +195,15 @@ by_mesh = [
 | 24 × 24 | 1152 | 167.6 ± 2.1 N/m | 184.8 N/m |
 | 32 × 32 | 2048 | 158.6 ± 4.8 N/m | 184.0 N/m |
 
-On 8 × 8 cells molecular dynamics is 3 % the stiffer, and 4 % at 100 K, 201.4 ± 0.1
-N/m against 193.5 N/m: the vibrations at zero point of the approximation. On larger
-sheets molecular dynamics goes on softening, by 19 % from 8 × 8 to 32 × 32 cells,
-while the approximation levels off, at 183 N/m for a mesh of 100. A crystal has no
-such vibrations, and there the two agree within 5 % up to 1000 K, as for
-[CrCoNi](crconi.md#from-molecular-dynamics). The constants of a free sheet from
-molecular dynamics are those of its size.
+With 8 × 8 cells, the modulus from MD is 3 % higher than in the approximation. At 100 K it
+is 4 % higher, 201.4 ± 0.1 N/m against 193.5 N/m. This is the effect of the zero-point
+vibrations, which only the approximation includes. In MD, the modulus continues to fall
+for larger sheets, by 19 % from 8 × 8 to 32 × 32 cells. In the approximation, it levels
+off, at 183 N/m for a mesh of 100. The constants that MD gives for a free sheet therefore
+belong to the size of that sheet.
+
+A bulk crystal has no such soft vibrations, and the two methods agree within 5 % up to
+1000 K, for example for [CrCoNi](crconi.md#from-molecular-dynamics).
 
 <!-- skip-test -->
 ```python
@@ -241,34 +250,34 @@ with plot.style():
 
 ![The area modulus of graphene against the temperature and the size of the sheet](images/graphene-elastic.png)
 
-*The area modulus of graphene with the NEP model. Left, against the temperature:
-the lines are the quasi-harmonic approximation, on a mesh of 100 cells and on one
-of 16, as many as the sheet of molecular dynamics; the points are molecular
-dynamics on 16 × 16 cells, by the fluctuations of the stress, with their
-standard errors, and, in gray, by strains, which the wrinkling of the
-compressed sheet makes too soft. Right, at 300 K against the size of the sheet:
-the two agree on the smaller sheets and part as it grows.*
+*The area modulus of graphene with the NEP model. Left: against the temperature. The lines
+are the quasi-harmonic approximation, with a mesh of 100 cells and with one of 16, as many
+as in the sheet in MD. The green points are MD with 16 × 16 cells, from the fluctuations
+of the stress, with their standard errors. The gray crosses are MD with strains, whose
+values are too low because the compressed sheet wrinkles. Right: at 300 K against the size
+of the sheet. The two methods agree for the smaller sheets and differ more and more as the
+sheet grows.*
 
 ## What to keep in mind
 
-- **Molecular dynamics is classical.** The quasi-harmonic approximation
-  includes the vibrations at zero point, which stretch the sheet and soften it
-  by 5 % at 0 K. Below some 250 K molecular dynamics is therefore the stiffer.
-- **The quasi-harmonic approximation ends near 950 K** for this model, where the
-  sheet shrinks to its static area. A tension, through `pressure`, keeps it
+- **Molecular dynamics is classical.** The quasi-harmonic approximation includes the
+  zero-point vibrations, which stretch the sheet and soften it by 5 % at 0 K. Below about
+  250 K, MD therefore gives the stiffer sheet.
+- **The quasi-harmonic approximation ends near 950 K** for this model, where the sheet
+  shrinks to its static area. A tension, which you set with `pressure`, keeps the sheet
   stretched.
-- **Fluctuations need long runs on a sheet.** A million steps of 0.5 fs give
-  errors of 1 to 3 N/m on 512 atoms, and the errors grow with the size of the
-  sheet.
-- **The size is part of the result.** Give the number of cells with the
-  constants of a free sheet.
+- **Fluctuations need long runs for a sheet.** A million steps of 0.5 fs give errors of 1
+  to 3 N/m for 512 atoms, and the errors grow with the size of the sheet.
+- **The size is part of the result.** When you report the constants of a free sheet, also
+  give the number of cells.
 
 ## See also
 
-- [Two-dimensional materials](../properties/sheets.md) and
-  [Elastic constants](../properties/elastic-constants.md).
+- [Two-dimensional materials](../properties/sheets.md) and [Elastic
+  constants](../properties/elastic-constants.md).
 - [Elastic constants from molecular dynamics](../properties/md-elastic.md) and
   [Quasi-harmonic approximation](../properties/quasi-harmonic.md).
 - [NEP](../simulation/potentials/nep.md) and [On the GPU](../simulation/gpu.md).
 
-Next, in Machine-learned potentials and DFT: [A machine-learned potential for CrCoNi](crconi.md).
+Next, in Machine-learned potentials and DFT: [A machine-learned potential for
+CrCoNi](crconi.md).

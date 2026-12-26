@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1540,6 +1540,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1562,14 +1627,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1617,6 +1682,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1635,14 +1704,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1785,75 +1854,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2222,9 +2222,9 @@
 
 
 <h1 id="random-alloys">Random alloys<a class="headerlink" href="#random-alloys" title="Permanent link">&para;</a></h1>
-<p><code>random_alloy</code> gives the atoms of a system elements drawn at random in
-given fractions, with exact counts, for example a high-entropy alloy on a
-crystal.</p>
+<p><code>random_alloy</code> turns a crystal into a random alloy, for example a high-entropy alloy. You
+give the fraction of each element. The number of atoms of each element is then exact, and
+only their places are random.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">sites</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2241,8 +2241,8 @@ crystal.</p>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/alloys.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">]))</span>
 </code></pre></div>
 <p><img alt="Random alloys" src="../images/alloys.png" /></p>
-<p><em>Left: the Cantor alloy CoCrFeMnNi on fcc sites, one fifth of each element.
-Right: Fe-10Cr on bcc sites, chromium in blue.</em></p>
+<p><em>Left: the Cantor alloy CoCrFeMnNi on fcc sites, with one fifth of each element. Right:
+Fe-10Cr on bcc sites, with chromium in blue.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>random_alloy(system, fractions, *, seed=None)</code></p>
 <table>
@@ -2259,30 +2259,40 @@ Right: Fe-10Cr on bcc sites, chromium in blue.</em></p>
 <td><code>system</code></td>
 <td><code>System</code></td>
 <td></td>
-<td>the sites, such as a crystal from <a href="../crystals/"><code>build_crystal</code></a></td>
+<td>the sites of the atoms, such as a crystal from <a href="../crystals/"><code>build_crystal</code></a></td>
 </tr>
 <tr>
 <td><code>fractions</code></td>
 <td>dict of str to float64</td>
 <td></td>
-<td>the fraction of each element, positive; they are normalized to sum to 1</td>
+<td>the fraction of each element, positive. The fractions need not sum to 1, because MDAPY normalizes them</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int64 or <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
-<td>the random order; the same seed gives the same alloy</td>
+<td>sets the random order; the same seed gives the same alloy</td>
 </tr>
 </tbody>
 </table>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The system with a new <code>element</code> column and everything else unchanged. Each
-element has its fraction of the atoms rounded down, and the atoms left over
-go to the largest remainders, ties to the element named first: 500 atoms in
-three equal fractions are 167, 167 and 166.</p>
+<p><code>random_alloy</code> returns the system with a new <code>element</code> column. If the system has masses or
+types, they change with the elements:</p>
+<ul>
+<li><strong>Masses.</strong> An atom whose element changes gets the <code>mass</code> of the new element.</li>
+<li><strong>Types.</strong> The <code>type</code> column is kept if the alloy only rearranges elements that the
+  system already has, each with one type. Every atom then has the type of its element. If
+  a new element comes in, or an element has several types, the column is removed, and a
+  writer numbers the elements itself.</li>
+</ul>
+<p>All other columns, the box and the global values do not change.</p>
+<p>The numbers of atoms are rounded so that they add up. Each element first gets its fraction
+of the atoms rounded down. The atoms that are left over go to the elements with the
+largest remainders, and in a tie to the element you named first. For example, 500 atoms in
+three equal fractions become 167, 167 and 166.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>random_alloy</code> raises <code>InvalidParameter</code> without fractions, for an unknown
-element or for a fraction that is not positive.</p>
+<p><code>random_alloy</code> raises <code>InvalidParameter</code> when <code>fractions</code> is empty, an element is unknown
+or a fraction is not positive.</p>
 
 
 

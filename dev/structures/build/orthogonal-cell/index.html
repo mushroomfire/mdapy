@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1523,6 +1523,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1545,14 +1610,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1600,6 +1665,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1618,14 +1687,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1768,75 +1837,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2216,11 +2216,11 @@
 
 
 <h1 id="orthogonal-cells">Orthogonal cells<a class="headerlink" href="#orthogonal-cells" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.orthogonal_cell</code> puts a crystal in a box whose lattice
-vectors lie along x, y and z, as atomsk's orthogonal cell does: along each
-axis, the shortest combination of the lattice vectors of the box that lies
-along it. The hexagonal cell of a metal, with 120° between <strong>a</strong> and <strong>b</strong>,
-becomes a rectangular one for programs and methods that need it.</p>
+<p>Some programs and methods need a box with right angles. <code>mdapy.transform.orthogonal_cell</code>
+finds such a box for a crystal, with its vectors along x, y and z. For example, the
+hexagonal cell of a metal, with 120° between <strong>a</strong> and <strong>b</strong>, becomes a rectangular one.
+Along each axis the function takes the shortest combination of the lattice vectors of the
+box that lies along it, as atomsk's orthogonal cell does.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">orthogonal_cell</span><span class="p">,</span> <span class="n">replicate</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2233,7 +2233,7 @@ becomes a rectangular one for programs and methods that need it.</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">len</span><span class="p">(</span><span class="n">orthogonal_cell</span><span class="p">(</span><span class="n">many</span><span class="p">))</span>  <span class="c1"># 16: the box of 2 × 2 cells gives 2a and 2a √3</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">orthogonal_cell</span><span class="p">(</span><span class="n">many</span><span class="p">,</span> <span class="n">minimal</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>  <span class="c1"># 4: from the primitive cell</span>
 </code></pre></div>
-<p>The hexagonal cell and the orthogonal one, each repeated 3 × 3 times:</p>
+<p>This draws the hexagonal and the orthogonal cell, each repeated 3 × 3 times:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2244,8 +2244,8 @@ becomes a rectangular one for programs and methods that need it.</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/orthogonal-cell.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="A hexagonal and an orthogonal cell of magnesium" src="../images/orthogonal-cell.png" /></p>
-<p><em>Magnesium seen along z: 3 × 3 hexagonal cells of two atoms, and 3 × 3
-orthogonal cells of four.</em></p>
+<p><em>Magnesium seen along z. Left: 3 × 3 hexagonal cells of two atoms. Right: 3 × 3 orthogonal
+cells of four atoms.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2270,14 +2270,14 @@ orthogonal cells of four.</em></p>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>start from the <a href="../../../properties/phonons/">primitive cell</a> of the crystal, which gives the smallest orthogonal cell; otherwise from the box, as atomsk does, so that a box of several periods gives a cell of as many</td>
+<td>whether to start from the <a href="../../../properties/phonons/">primitive cell</a> of the crystal, which gives the smallest orthogonal cell. By default the function starts from the box, as atomsk does, so a box of several periods gives a larger cell</td>
 </tr>
 <tr>
 <td><code>max_search</code></td>
 <td>int32</td>
 <td>20</td>
 <td></td>
-<td>the largest multiple of each lattice vector in the combinations searched</td>
+<td>the largest multiple of each lattice vector in the combinations that are tried</td>
 </tr>
 <tr>
 <td><code>tolerance</code></td>
@@ -2288,35 +2288,45 @@ orthogonal cells of four.</em></p>
 </tr>
 </tbody>
 </table>
-<p>A crystal needs a lattice vector along each of x, y and z to have an
-orthogonal cell: one built along its axes has them, one turned by an
-arbitrary angle does not.</p>
+<p>Not every crystal has an orthogonal cell in the x, y and z directions: it needs a lattice
+vector along each of them. A crystal built along its axes has these vectors, but one that
+was turned by an arbitrary angle does not.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <code>System</code> in a box of lengths along x, y and z with the origin of the
-original box: the copies of the atoms at the points of the lattice inside it,
-every column copied; the crystal itself when its box is already orthogonal.</p>
+<p>The function returns a <code>System</code> whose box has its three vectors along x, y and z and the
+origin of the original box. It is filled with copies of the original atoms, or of those of
+the primitive cell with <code>minimal</code>, and every column is copied. If the box it starts from
+is already orthogonal along x, y and z, that system is returned as it is: the original
+crystal, or its primitive cell with <code>minimal</code>.</p>
 <ul>
-<li>Ids, and molecules above 0, of each copy are offset by the largest of the
-  original, as in <a href="../transform/"><code>replicate</code></a>.</li>
-<li>With an <code>image</code> column, each atom is placed by its unwrapped position, and
-  its image flags are those of the new box.</li>
-<li>Each bond, angle, dihedral and improper joins the atoms of the copies where
-  they lie next to its first atom: by the image flags, or else at the nearest
-  periodic image, which is also taken where the flags make a bond longer than it.</li>
-<li><code>energy</code> and <code>virial</code>, which describe the whole original system, are left
-  out of the info.</li>
+<li><strong>Ids and molecules.</strong> The <code>id</code>s of each copy, and its <code>molecule</code> numbers above 0, are
+  offset by the largest one of the original, as in <a href="../transform/#results"><code>replicate</code></a>.</li>
+<li><strong>Image flags.</strong> With an <code>image</code> column, the atoms are placed by their unwrapped
+  positions and get the image flags of the new box.</li>
+<li><strong>Topology.</strong> Each bond, angle, dihedral and improper joins atoms that lie next to each
+  other. The image flags say which they are. Without an <code>image</code> column, or where the flags
+  make a bond longer than the nearest periodic image would, each atom of a term is taken at
+  the image nearest to its first atom, as in <a href="../transform/#replicate"><code>replicate</code></a>. The
+  primitive cell of <code>minimal</code> cannot hold terms that join
+  atoms of different primitive cells, and the function then raises an error. Without
+  <code>minimal</code> they are kept.</li>
+<li><strong>Global values.</strong> <code>info</code> is kept, except for <code>energy</code>, <code>virial</code> and <code>entropy_term</code>,
+  which describe the original system as a whole.</li>
 </ul>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for a box not periodic in every direction, a <code>max_search</code> that is not a
-positive integer, a <code>tolerance</code> that is not positive, and a crystal with no
-combination of lattice vectors along an axis within <code>max_search</code>. With <code>minimal</code> also for
-bonds or other terms of the topology that join atoms of different primitive cells, as the
-primitive cell cannot hold them; without <code>minimal</code> they are kept.</p>
+<p><code>orthogonal_cell</code> raises
+<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when</p>
+<ul>
+<li>the box is not periodic in every direction;</li>
+<li>no combination of lattice vectors within <code>max_search</code> lies along one of the axes;</li>
+<li><code>max_search</code> is not a positive integer, or <code>tolerance</code> is not positive;</li>
+<li><code>minimal</code> is used and a bond or another term of the topology joins atoms of different
+  primitive cells.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../transform/">Periodic copies and images</a>.</li>
-<li>atomsk's <a href="https://atomsk.univ-lille.fr/doc/en/option_orthocell.html">orthogonal cell</a>.</li>
+<li><a href="../transform/">Periodic copies and images</a> repeats a box along its own vectors.</li>
+<li>atomsk has the same <a href="https://atomsk.univ-lille.fr/doc/en/option_orthocell.html">orthogonal
+  cell</a>.</li>
 </ul>
 
 

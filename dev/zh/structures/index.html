@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../simulation/" class="md-tabs__link">
+        <a href="../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../dft/" class="md-tabs__link">
+        <a href="../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1202,6 +1202,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1224,14 +1289,14 @@
   
   
   
-    <a href="../simulation/" class="md-nav__link">
+    <a href="../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1279,6 +1344,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1297,14 +1366,14 @@
   
   
   
-    <a href="../dft/" class="md-nav__link">
+    <a href="../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1447,75 +1516,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1913,7 +1913,7 @@
   <a href="#what-comes-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        输出结果
+        有了原子体系之后
       
     </span>
   </a>
@@ -1943,91 +1943,91 @@
 
 
 <h1 id="_1">结构<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>这一部分讲的是其他各部分所使用的对象：<code>System</code>，即单个原子构型。它是一张每个原子一行的表、一个<a href="box/">模拟盒子</a>和几个全局值（如能量）。原子体系来自文件、MDAPY 的构建器或其他程序，然后送往计算器、模拟和分析。</p>
-<p><strong>从这里开始：</strong><a href="system/">原子体系</a>和<a href="io/">读写文件</a>；教程第 <a href="../getting-started/learn/table/">1</a> 和 <a href="../getting-started/learn/your-files/">4</a> 课循序渐进地讲解这两部分。</p>
+<p>在 MDAPY 里，几乎做任何事都从 <code>System</code> 开始。它就是一个原子构型：一张表，每个原子一行，再加上<a href="box/">模拟盒子</a>和能量等几个全局值。它可以从文件读入，可以用 MDAPY 搭建，也可以从别的程序转换过来，然后交给计算器、模拟或分析使用。</p>
+<p><strong>从这里开始：</strong> 先看<a href="system/">原子体系</a>和<a href="io/">读写文件</a>。想一步一步地学，可以看教程第 <a href="../getting-started/learn/table/">1</a> 课和第 <a href="../getting-started/learn/your-files/">4</a> 课。</p>
 <div class="grid cards overview">
 <ul>
 <li>
 <p><a href="#the-system"><img alt="从晶体中选出的原子：每隔三个原子取一个、一个圆柱、一个球和一个平板" src="../../structures/images/selecting.png" /></a></p>
 <p><strong><a href="#the-system">原子体系</a></strong></p>
-<p>原子、盒子和化学键在同一个对象中；选择和修改原子。</p>
+<p>原子、盒子和化学键都放在一个对象里，可以选出其中一部分原子来修改。</p>
 </li>
 <li>
-<p><a href="#files-and-trajectories"><img alt="300、900 和 1500 K 下半个铜团簇，按结构着色" src="../../examples/images/cluster-melting-atoms.png" /></a></p>
+<p><a href="#files-and-trajectories"><img alt="300、900 和 1500 K 下的半个铜团簇，按结构着色" src="../../examples/images/cluster-melting-atoms.png" /></a></p>
 <p><strong><a href="#files-and-trajectories">文件与轨迹</a></strong></p>
-<p>LAMMPS、VASP、XYZ、CIF 和 PDB 文件，以及逐帧读取的长轨迹。</p>
+<p>读取 LAMMPS、VASP、XYZ、CIF 和 PDB 文件，写出其中大部分格式，逐帧处理很长的轨迹。</p>
 </li>
 <li>
 <p><a href="#building"><img alt="三个多晶：晶粒、单独显示的晶界，以及从上方看的柱状晶粒" src="../../structures/build/images/polycrystals.png" /></a></p>
 <p><strong><a href="#building">构建</a></strong></p>
-<p>晶体、合金、缺陷、位错、多晶和晶界。</p>
+<p>搭建晶体、合金、缺陷、位错、多晶和晶界。</p>
 </li>
 <li>
-<p><a href="#transforming"><img alt="铜平板上方的金团簇，两个体系合并在一个盒子中" src="../../structures/build/images/combine.png" /></a></p>
+<p><a href="#transforming"><img alt="铜平板模型上方的金团簇，两个体系合并在一个盒子中" src="../../structures/build/images/combine.png" /></a></p>
 <p><strong><a href="#transforming">变换</a></strong></p>
-<p>复制、旋转、施加应变、切割和合并体系；创建化学键。</p>
+<p>复制、旋转、切割、合并体系，给它施加应变，或者在原子之间创建化学键。</p>
 </li>
 <li>
 <p><a href="#neighbors-and-threads"><img alt="三斜盒子中红色的原子及其橙色的十二个最近邻" src="../../structures/images/neighbor.png" /></a></p>
 <p><strong><a href="#neighbors-and-threads">近邻与线程</a></strong></p>
-<p>每个原子的近邻，以及 MDAPY 的线程。</p>
+<p>寻找每个原子的近邻，设定 MDAPY 使用多少个线程。</p>
 </li>
 <li>
 <p><a href="#with-other-programs"><img alt="穿过铜中孔洞的切片，在 LAMMPS 中运行、由 MDAPY 绘制" src="../../examples/images/mpi.png" /></a></p>
 <p><strong><a href="#with-other-programs">与其他程序协作</a></strong></p>
-<p>与 ASE、OVITO、pymatgen 和 freud 相互转换原子体系；LAMMPS、VASP、GPUMD 的文件。</p>
+<p>与 ASE、OVITO、pymatgen、freud 互相转换原子体系，使用 LAMMPS、VASP 和 GPUMD 的文件。</p>
 </li>
 </ul>
 </div>
 <h2 id="the-system">原子体系<a class="headerlink" href="#the-system" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="system/">原子体系</a></strong> 位置、元素和任意其他列，每个原子一行，附带盒子和全局值。<code>System</code></li>
-<li><strong><a href="box/">模拟盒子</a></strong> 任意形状的三个矢量，每个方向可以是周期或非周期。<code>Box</code></li>
-<li><strong><a href="selecting/">选择与排序原子</a></strong> 按列上的任意条件。<code>filter</code>、<code>where</code>、<code>sort</code></li>
-<li><strong><a href="changing/">修改原子体系</a></strong> 在新体系中添加、修改或删除列和值。<code>with_columns</code>、<code>with_info</code></li>
-<li><strong><a href="topology/">拓扑</a></strong> 分子的键、键角、二面角和反常二面角。<code>Topology</code></li>
+<li><strong><a href="system/">原子体系</a></strong> 保存位置、元素和其他任意列，每个原子一行，还有盒子和全局值。<code>System</code></li>
+<li><strong><a href="box/">模拟盒子</a></strong> 用三个矢量描述盒子，形状任意，每个方向可以是周期的，也可以不是。<code>Box</code></li>
+<li><strong><a href="selecting/">选择与排序原子</a></strong> 用列上的任意条件挑选原子，或者给原子排序。<code>filter</code>、<code>where</code>、<code>sort</code></li>
+<li><strong><a href="changing/">修改原子体系</a></strong> 添加、修改或删除列和全局值，得到一个新体系。<code>with_columns</code>、<code>with_info</code></li>
+<li><strong><a href="topology/">拓扑</a></strong> 描述分子的键、键角、二面角和反常二面角。<code>Topology</code></li>
 </ul>
 </div>
 <h2 id="files-and-trajectories">文件与轨迹<a class="headerlink" href="#files-and-trajectories" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="io/">读写文件</a></strong> 根据文件名判断格式，也支持压缩文件。<code>read</code>、<code>write</code></li>
-<li><strong><a href="trajectory/">轨迹</a></strong> 帧在使用时才读取，长文件不必全部装入内存。<code>read_trajectory</code></li>
+<li><strong><a href="io/">读写文件</a></strong> 根据文件名判断格式，压缩文件也可以直接读写。<code>read</code>、<code>write</code></li>
+<li><strong><a href="trajectory/">轨迹</a></strong> 用到哪一帧才读哪一帧，所以文件再长也不必全部装进内存。<code>read_trajectory</code></li>
 </ul>
 </div>
 <h2 id="building">构建<a class="headerlink" href="#building" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="build/crystals/">晶体</a></strong> 单质或有序化合物，沿任意方向。<code>build_crystal</code></li>
-<li><strong><a href="build/alloys/">随机合金</a></strong> 元素按精确的数目随机放置。<code>random_alloy</code></li>
-<li><strong><a href="build/sqs/">特殊准随机结构</a></strong> 近邻对与随机合金一致的小晶胞。<code>sqs_alloy</code></li>
-<li><strong><a href="build/defects/">点缺陷、层错与表面</a></strong> 空位、间隙原子、置换、滑移和真空层。<code>add_vacancies</code>、<code>slip</code>、<code>add_vacuum</code></li>
-<li><strong><a href="build/slip-systems/">表面与滑移系</a></strong> 常见表面与滑移系的取向，以表格给出。</li>
-<li><strong><a href="build/dislocations/">位错</a></strong> 晶体中或圆柱中的单个位错，或周期性四极子。<code>insert_dislocation</code>、<code>dislocation_quadrupole</code></li>
-<li><strong><a href="build/polycrystals/">多晶与孪晶</a></strong> 填满周期盒子的晶粒，以及孪晶片层。<code>build_polycrystal</code>、<code>twin_lamellae</code></li>
-<li><strong><a href="build/grain-boundaries/">晶界</a></strong> 立方和六方晶体的重合位置晶界，可列出和构建。<code>coincidence_boundaries</code>、<code>build_bicrystal</code></li>
-<li><strong><a href="build/graphene/">晶界上的石墨烯</a></strong> 沿多晶晶界的石墨烯片。<code>add_graphene</code></li>
+<li><strong><a href="build/crystals/">晶体</a></strong> 搭建单质或有序化合物，晶体可以取任意取向。<code>build_crystal</code></li>
+<li><strong><a href="build/alloys/">随机合金</a></strong> 按精确的原子数随机放置各种元素。<code>random_alloy</code></li>
+<li><strong><a href="build/sqs/">特殊准随机结构</a></strong> 寻找一个小晶胞，让其中近邻原子对的分布和随机合金一样。<code>sqs_alloy</code></li>
+<li><strong><a href="build/defects/">点缺陷、层错与表面</a></strong> 加入空位、间隙原子和置换原子，让半个晶体滑移，或者加真空层。<code>add_vacancies</code>、<code>slip</code>、<code>add_vacuum</code></li>
+<li><strong><a href="build/slip-systems/">表面与滑移系</a></strong> 查表就能知道，要得到常见的表面和滑移系，晶体该怎样取向。</li>
+<li><strong><a href="build/dislocations/">位错</a></strong> 在晶体或圆柱里插入一根位错，或者搭建周期性的位错四极子。<code>insert_dislocation</code>、<code>dislocation_quadrupole</code></li>
+<li><strong><a href="build/polycrystals/">多晶与孪晶</a></strong> 用晶粒填满周期盒子，或者搭建孪晶片层。<code>build_polycrystal</code>、<code>twin_lamellae</code></li>
+<li><strong><a href="build/grain-boundaries/">晶界</a></strong> 列出立方和六方晶体的重合位置晶界，并把它们搭建出来。<code>coincidence_boundaries</code>、<code>build_bicrystal</code></li>
+<li><strong><a href="build/graphene/">晶界上的石墨烯</a></strong> 沿多晶的晶界铺上石墨烯片。<code>add_graphene</code></li>
 </ul>
 </div>
 <h2 id="transforming">变换<a class="headerlink" href="#transforming" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="build/transform/">周期复制与镜像</a></strong> 复制盒子，把原子卷回盒内，或追踪它们离开盒子。<code>replicate</code>、<code>wrap</code>、<code>unwrap</code></li>
-<li><strong><a href="build/orthogonal-cell/">正交胞</a></strong> 为同一晶体构造直角盒子。<code>orthogonal_cell</code></li>
-<li><strong><a href="build/affine/">仿射变换</a></strong> 平移、旋转、剪切或缩放。<code>affine</code></li>
-<li><strong><a href="build/slice/">切片</a></strong> 保留平面一侧，或平面附近的薄层。<code>slice</code></li>
-<li><strong><a href="build/combine/">合并原子体系</a></strong> 把一个体系的原子加到另一个体系中。<code>combine</code></li>
-<li><strong><a href="build/bonds/">创建化学键</a></strong> 在邻近原子之间，按截断半径或共价半径。<code>create_bonds</code></li>
-<li><strong><a href="expand-selection/">扩展选区</a></strong> 按所选原子的近邻或成键原子扩展。<code>expand_selection</code></li>
-<li><strong><a href="overlapping/">重叠原子</a></strong> 结构拼接处发生冲突的原子，用于删除它们。<code>find_overlapping</code></li>
+<li><strong><a href="build/transform/">周期复制与镜像</a></strong> 复制盒子，把原子卷回盒内，或者还原原子穿过盒子边界的运动。<code>replicate</code>、<code>wrap</code>、<code>unwrap</code></li>
+<li><strong><a href="build/orthogonal-cell/">正交胞</a></strong> 把同一个晶体改用直角盒子来描述。<code>orthogonal_cell</code></li>
+<li><strong><a href="build/affine/">仿射变换</a></strong> 平移、旋转、剪切或缩放体系。<code>affine</code></li>
+<li><strong><a href="build/slice/">切片</a></strong> 保留平面某一侧的原子，或者平面附近一层的原子。<code>slice</code></li>
+<li><strong><a href="build/combine/">合并原子体系</a></strong> 把一个体系的原子加到另一个体系里。<code>combine</code></li>
+<li><strong><a href="build/bonds/">创建化学键</a></strong> 按截断半径或共价半径，在相距很近的原子之间成键。<code>create_bonds</code></li>
+<li><strong><a href="expand-selection/">扩展选区</a></strong> 把所选原子的近邻，或者和它们成键的原子，也选进来。<code>expand_selection</code></li>
+<li><strong><a href="overlapping/">重叠原子</a></strong> 找出两个结构拼接处靠得太近的原子，以便删除。<code>find_overlapping</code></li>
 </ul>
 </div>
 <h2 id="neighbors-and-threads">近邻与线程<a class="headerlink" href="#neighbors-and-threads" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="neighbor/">近邻列表</a></strong> 截断半径内的近邻、最近的 k 个，或按 Voronoi 胞确定的近邻。<code>NeighborList</code></li>
-<li><strong><a href="parallelism/">并行</a></strong> 线程数、进度报告和中止计算。<code>set_num_threads</code></li>
+<li><strong><a href="neighbor/">近邻列表</a></strong> 寻找截断半径以内的近邻、最近的 k 个近邻，或者 Voronoi 胞共面的近邻。<code>NeighborList</code></li>
+<li><strong><a href="parallelism/">并行</a></strong> 设定线程数，查看计算进度，取消计算。<code>set_num_threads</code></li>
 </ul>
 </div>
 <h2 id="with-other-programs">与其他程序协作<a class="headerlink" href="#with-other-programs" title="Permanent link">&para;</a></h2>
@@ -2036,27 +2036,27 @@
 <li><strong><a href="interop/ase/">ASE</a></strong> <code>to_ase</code>、<code>from_ase</code></li>
 <li><strong><a href="interop/ovito/">OVITO</a></strong> <code>to_ovito</code>、<code>from_ovito</code></li>
 <li><strong><a href="interop/pymatgen/">pymatgen</a></strong> <code>to_pymatgen</code>、<code>from_pymatgen</code></li>
-<li><strong><a href="interop/freud/">freud</a></strong> 盒子和点。<code>to_freud</code>、<code>from_freud</code></li>
-<li><strong><a href="interop/lammps/">MDAPY 与 LAMMPS</a></strong> data 和 dump 文件，以及从 Python 运行 LAMMPS。</li>
-<li><strong><a href="interop/vasp/">MDAPY 与 VASP</a></strong> POSCAR 和 OUTCAR 文件，以及把 VASP 作为计算器运行。</li>
-<li><strong><a href="interop/gpumd/">MDAPY 与 GPUMD</a></strong> 扩展 XYZ 文件、NEP 模型和训练集。</li>
+<li><strong><a href="interop/freud/">freud</a></strong> 互相转换盒子和原子位置。<code>to_freud</code>、<code>from_freud</code></li>
+<li><strong><a href="interop/lammps/">MDAPY 与 LAMMPS</a></strong> 读写 data 和 dump 文件，从 Python 运行 LAMMPS。</li>
+<li><strong><a href="interop/vasp/">MDAPY 与 VASP</a></strong> 读写 POSCAR 文件，读取 OUTCAR 文件，把 VASP 当作计算器使用。</li>
+<li><strong><a href="interop/gpumd/">MDAPY 与 GPUMD</a></strong> 共用扩展 XYZ 文件、NEP 模型和训练集。</li>
 </ul>
 </div>
 <h2 id="where-systems-come-from-and-where-they-go">原子体系的来源与去向<a class="headerlink" href="#where-systems-come-from-and-where-they-go" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
 flowchart LR
     F["&lt;b&gt;文件&lt;/b&gt;&lt;br/&gt;LAMMPS · VASP · XYZ · CIF · PDB"] -- read --&gt; S
-    B["&lt;b&gt;构建器&lt;/b&gt;&lt;br/&gt;晶体 · 合金 · 缺陷&lt;br/&gt;位错 · 多晶"] --&gt; S
+    B["&lt;b&gt;结构构建函数&lt;/b&gt;&lt;br/&gt;晶体 · 合金 · 缺陷&lt;br/&gt;位错 · 多晶"] --&gt; S
     O["&lt;b&gt;其他程序&lt;/b&gt;&lt;br/&gt;ASE · OVITO · pymatgen · freud"] -- from_… --&gt; S
     S["&lt;b&gt;System&lt;/b&gt;&lt;br/&gt;原子表、盒子、info"]
     S -- "filter · slice · replicate&lt;br/&gt;affine · combine" --&gt; S
     S --&gt; C["计算器&lt;br/&gt;与模拟"]
     S --&gt; A["分析&lt;br/&gt;与图片"]
-    S -- write --&gt; F</code></pre>
-<p>原子体系从不改变：每个操作都返回一个新体系。它的表是一个 <a href="https://pola.rs">polars</a> DataFrame，各列是 NumPy 数组，因此任何 NumPy 或 polars 代码都能用在上面。</p>
-<h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
-<p>原子体系可以送到<a href="../simulation/potentials/calculators/">计算器</a>求能量和力，送到<a href="../simulation/minimize/">能量最小化</a>和<a href="../simulation/">分子动力学</a>，送到 <a href="../dft/">DFT</a>，送到<a href="../analysis/">分析</a>和<a href="../analysis/visualization/rendering/">图片</a>，也可以写回供其他程序读取的文件。</p>
-<!-- translated from 2c1c037eac0d -->
+    S -- write --&gt; W["&lt;b&gt;文件&lt;/b&gt;&lt;br/&gt;LAMMPS · POSCAR · XYZ · MDAPY"]</code></pre>
+<p>原子体系本身不会改变，每次操作都返回一个新的体系。它的表是一个 <a href="https://pola.rs">polars</a> DataFrame，各列是 NumPy 数组，所以 NumPy 和 polars 的代码都可以直接用。</p>
+<h2 id="what-comes-out">有了原子体系之后<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
+<p>把体系交给<a href="../simulation/potentials/calculators/">计算器</a>或 <a href="../dft/">DFT</a>，可以计算它的能量和力；从它出发，可以做<a href="../simulation/minimize/">能量最小化</a>或<a href="../simulation/">分子动力学</a>模拟。还可以<a href="../analysis/">分析</a>它，画出它的<a href="../analysis/visualization/rendering/">图片</a>，或者写成其他程序能读的文件。</p>
+<!-- translated from 95d46982f394 -->
 
 
 

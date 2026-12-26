@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1751,10 +1751,9 @@
 
 
 <h1 id="reporting-a-problem">Reporting a problem<a class="headerlink" href="#reporting-a-problem" title="Permanent link">&para;</a></h1>
-<p>Problems and questions go to the
-<a href="https://github.com/mushroomfire/mdapy/issues">issue tracker</a>. <code>show_versions</code>
-prints what a report needs to say about the installation and the machine: paste
-its output into the issue.</p>
+<p>Please send problems and questions to the
+<a href="https://github.com/mushroomfire/mdapy/issues">issue tracker</a>. When you report a problem, paste
+the output of <code>show_versions</code> into the issue. It describes the installation and the machine:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">mp</span><span class="o">.</span><span class="n">show_versions</span><span class="p">()</span>
@@ -1788,6 +1787,7 @@ its output into the issue.</p>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>nvidia-cusolver-cu12 not installed
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>ovito                3.18.0
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>pymatgen-core        2026.10.16
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>torch                2.11.0
 </code></pre></div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
@@ -1824,47 +1824,51 @@ its output into the issue.</p>
 <tbody>
 <tr>
 <td>Atom indices</td>
-<td>32 bits, or 64 in a build for more atoms (<a href="../../getting-started/installation/#64-bit-atom-indices">64-bit atom indices</a>).</td>
+<td>32 bits, or 64 bits in a build for more atoms (<a href="../../getting-started/installation/#64-bit-atom-indices">64-bit atom indices</a>).</td>
 </tr>
 <tr>
 <td>glibc</td>
-<td>The C library in use, on Linux only (<a href="../../getting-started/installation/#an-old-linux">An old Linux</a>).</td>
+<td>The version of the C library in use. Only on Linux (<a href="../../getting-started/installation/#an-old-linux">An old Linux</a>).</td>
 </tr>
 <tr>
 <td>Logical CPUs</td>
-<td>Those of the machine, and how many of them this process may use: fewer in a job of a cluster or under <code>taskset</code>.</td>
+<td>The number of the machine, and how many of them this process may use. In a job on a cluster or under <code>taskset</code> it may use fewer.</td>
 </tr>
 <tr>
 <td>MDAPY threads</td>
-<td>How many threads MDAPY is using now (<a href="../../structures/parallelism/">Parallelism</a>).</td>
+<td>How many threads MDAPY uses now (<a href="../../structures/parallelism/">Parallelism</a>).</td>
 </tr>
 <tr>
 <td>GPU</td>
-<td>The one that traces pictures and how, or <code>none found</code> (<a href="../../getting-started/installation/#pictures-on-the-gpu">Pictures on the GPU</a>).</td>
+<td>The GPU that draws pictures, and how, or <code>none found</code> (<a href="../../getting-started/installation/#pictures-on-the-gpu">Pictures on the GPU</a>).</td>
+</tr>
+<tr>
+<td>GPU part</td>
+<td>The package with the GPU part of MDAPY and the GPU on which it runs, or <code>none</code> when it is not installed (<a href="../../getting-started/installation/#on-a-gpu">On a GPU</a>).</td>
 </tr>
 <tr>
 <td>FFmpeg</td>
-<td>Whether <a href="../../analysis/visualization/movies/">movies</a> can be written.</td>
+<td>Whether MDAPY can write <a href="../../analysis/visualization/movies/">movies</a>.</td>
 </tr>
 <tr>
 <td>numpy</td>
-<td>Its version and, in parentheses, the linear algebra library as numpy names it. On conda-forge that is only <code>blas</code>, whichever library conda installed.</td>
+<td>Its version and, in parentheses, the linear algebra library under the name that numpy uses. On conda-forge this is always <code>blas</code>, whichever library conda installed.</td>
 </tr>
 <tr>
 <td>numpy to seekpath</td>
-<td>What MDAPY requires.</td>
+<td>The packages that MDAPY requires.</td>
 </tr>
 <tr>
 <td>The packages below them</td>
-<td>What the code of MDAPY uses when they are installed, each for a feature of its own.</td>
+<td>Optional packages, each used for a feature of its own when it is installed.</td>
 </tr>
 </tbody>
 </table>
-<p>The versions of the packages are read from their installed files, so nothing is
-imported, and the report takes less than a second.</p>
+<p><code>show_versions</code> reads the versions of the packages from their installed files and does not import
+them, so the report takes less than a second.</p>
 <h2 id="which-form">Which form<a class="headerlink" href="#which-form" title="Permanent link">&para;</a></h2>
-<p>A <a href="https://github.com/mushroomfire/mdapy/issues/new/choose">new issue</a> starts from one of
-five forms; each puts its label on the issue. Choose by what you have:</p>
+<p>A <a href="https://github.com/mushroomfire/mdapy/issues/new/choose">new issue</a> starts from one of five
+forms, and each form gives the issue its label. Choose the one that fits:</p>
 <table>
 <thead>
 <tr>
@@ -1907,23 +1911,25 @@ five forms; each puts its label on the issue. Choose by what you have:</p>
 </tr>
 </tbody>
 </table>
-<p>When unsure between a bug and a question, ask a question: a question that turns out to be a
-bug gets the label of one. Search the <a href="https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue">issues</a>
-first, closed ones too: the answer may be there. One problem per issue.</p>
+<p>If you are not sure whether something is a bug, use the question form. If it turns out to be a
+bug, the issue gets that label later. Please search the
+<a href="https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue">issues</a> first, including the closed
+ones, because the answer may already be there. Write one issue for each problem.</p>
 <h2 id="what-to-write">What to write<a class="headerlink" href="#what-to-write" title="Permanent link">&para;</a></h2>
-<p>The form for a bug asks for what lets a problem be reproduced:</p>
+<p>The form for a bug asks for everything that is needed to reproduce the problem:</p>
 <ul>
 <li>what happened, and what you expected;</li>
-<li>the shortest script that shows the problem and runs as it is, with a structure
-  from <a href="../../reference/api/build/#mdapy.build.build_crystal"><code>build_crystal</code></a> if the problem
-  allows it, or else the smallest file that shows it;</li>
-<li>the full message of the error, all of the traceback;</li>
+<li>the shortest script that shows the problem and runs as it is. If possible, use a structure from
+  <a href="../../reference/api/build/#mdapy.build.build_crystal"><code>build_crystal</code></a>, or else attach the
+  smallest file that shows the problem;</li>
+<li>the full error message with the whole traceback;</li>
 <li>the output of <code>show_versions</code>.</li>
 </ul>
-<p>A feature request asks what it is for, how you would call it, and how its results can be
-checked: MDAPY takes a feature when an analytic result, mature software or the paper
-that defines the method confirms it. A report on performance asks for the time or memory
-measured, for how many atoms and threads, and a script that measures it.</p>
+<p>The form for a feature request asks what the feature is for, how you would call it, and how its
+results can be checked. MDAPY accepts a feature when an analytic result, mature software or the
+paper that defines the method can confirm it.</p>
+<p>The form for performance asks for the time or memory that you measured, the numbers of atoms and
+threads, and a script that measures it.</p>
 
 
 

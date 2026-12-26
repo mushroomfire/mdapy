@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2017,9 +2017,9 @@
 
 
 <h1 id="vasp-poscar">VASP POSCAR<a class="headerlink" href="#vasp-poscar" title="Permanent link">&para;</a></h1>
-<p>The format <code>poscar</code> reads and writes the POSCAR and CONTCAR files of VASP,
-one structure per file. Files named <code>POSCAR*</code> or <code>CONTCAR*</code>, or with
-extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
+<p>MDAPY reads and writes the POSCAR and CONTCAR files of VASP, which contain one structure each.
+<code>read</code> and <code>write</code> recognize the format <code>poscar</code> by a file name that starts with <code>POSCAR</code> or
+<code>CONTCAR</code>, or by the extension <code>.vasp</code> or <code>.poscar</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2059,13 +2059,13 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>Reading only: the elements of the species, for files without a line of element symbols (VASP 4).</td>
+<td>Reading only: the elements in the order of the file, for a file without a line of element symbols (VASP 4)</td>
 </tr>
 <tr>
 <td><code>direct</code></td>
 <td>bool</td>
 <td><code>True</code></td>
-<td>Writing only: write fractional (Direct) coordinates; <code>False</code> writes Cartesian coordinates.</td>
+<td>Writing only: <code>True</code> writes fractional coordinates (Direct), <code>False</code> Cartesian ones</td>
 </tr>
 </tbody>
 </table>
@@ -2086,8 +2086,8 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 </tr>
 <tr>
 <td>2</td>
-<td>scaling factor: one number, a negative number giving the cell volume in Å<sup>3</sup>, or three numbers scaling x, y and z</td>
-<td>applied to the box and Cartesian coordinates</td>
+<td>the scaling factor: one number, a negative number whose absolute value is the volume of the cell in Å<sup>3</sup>, or three numbers that scale x, y and z</td>
+<td>applied to the box and to Cartesian coordinates</td>
 </tr>
 <tr>
 <td>3–5</td>
@@ -2096,7 +2096,7 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 </tr>
 <tr>
 <td>6</td>
-<td>element symbols; POTCAR labels such as <code>Na_pv</code> or <code>Na_pv/6a2f546d</code> name the element before <code>_</code></td>
+<td>the element symbols. In the label of a POTCAR, such as <code>Na_pv</code> or <code>Na_pv/6a2f546d</code>, the part before <code>_</code> or <code>/</code> is the element</td>
 <td><code>element</code></td>
 </tr>
 <tr>
@@ -2121,39 +2121,38 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 </tr>
 </tbody>
 </table>
-<p>Words after the coordinates and flags, such as site labels, and text after
-<code>!</code> are ignored. A VASP 4 file, which has no line of element symbols, needs
-<code>elements=</code>.</p>
-<p>The flags of selective dynamics are of the directions of the lattice vectors,
-also with Cartesian coordinates, while <code>movable</code> is of x, y and z. MDAPY
-converts them: an atom free along <strong>c</strong> only, with <strong>c</strong> along z, is free along
-z. Where the free lattice vectors of an atom do not span the same line or plane
-as some of x, y and z, its flags are kept as they are, with a warning that names
-such atoms; atoms free or held as a whole are never concerned.</p>
-<p>A CONTCAR may continue with velocities: a line that VASP leaves blank and ASE
-writes as <code>Cartesian</code>, followed by one line per atom in Å/fs, which become
-<code>velocities</code> in Å/ps. As in VASP, the line stands for Cartesian velocities if it
-is blank or starts with C or K, and for <code>Direct</code> ones otherwise. Direct
-velocities are in lattice vectors per time step, and the time step (<code>POTIM</code>) is
-not in the file: they are left out, with a warning. VASP itself never writes
-them. The lattice velocities and vectors
-of a variable-cell run (a line starting with L) and the predictor-corrector
-block of molecular dynamics are skipped.</p>
+<p>MDAPY ignores words after the coordinates and flags, such as site labels, and any text after
+<code>!</code>. A file of VASP 4 has no line of element symbols, so you must give <code>elements=</code>.</p>
+<p><strong>Selective dynamics.</strong> VASP takes the three flags of an atom along the lattice vectors, also when
+the coordinates are Cartesian, whereas <code>movable</code> is along x, y and z. MDAPY converts them. For
+example, an atom that is free only along <strong>c</strong> becomes free along z if <strong>c</strong> is along z. This is
+not possible when the free lattice vectors of an atom do not span the same line or plane as some of
+x, y and z. MDAPY then keeps the flags of the atom as they are, and a warning names such atoms.
+Atoms with three equal flags need no conversion.</p>
+<p><strong>Velocities.</strong> A CONTCAR may also contain velocities. The line after the coordinates says in which
+coordinates they are. As in VASP, they are Cartesian if the line is blank or starts with C or K,
+and Direct otherwise. VASP leaves the line blank, and ASE writes <code>Cartesian</code>. One line per atom
+follows, in Å/fs, and MDAPY converts the values to <code>velocities</code> in Å/ps. Direct velocities are in
+lattice vectors per time step. The file does not contain the time step (<code>POTIM</code>), so MDAPY leaves
+them out and warns you. VASP itself never writes them. MDAPY also skips the lattice velocities and
+vectors of a run with a variable cell, which begin with a line that starts with L, and the
+predictor-corrector block of molecular dynamics.</p>
 <h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
-<p>VASP needs the atoms of each element together. Atoms are grouped by element
-in the order of first appearance, keeping their order within an element, so
-a system whose elements are already grouped keeps its order. A POSCAR has no
-box origin: coordinates are written relative to the origin of the box, and
-the box read back has its origin at zero. VASP stops at left-handed lattice
-vectors, so for such a box <strong>b</strong> and <strong>c</strong> are swapped, as in LAMMPS files; the
-lattice and the positions are unchanged. Fractional coordinates are
-computed from the Cartesian positions, so they can differ from round numbers
-in the last digit, as in the example above. The comment line is
-<code>info["comment"]</code> or "written by MDAPY". The scaling factor is 1. With a
-<code>movable</code> column (three booleans per atom) the file has selective dynamics,
-with the flags along the lattice vectors as in reading,
-and with <code>velocities</code> a velocity block in Å/fs after a blank line, as VASP
-writes it.</p>
+<p><strong>Order of the atoms.</strong> VASP needs the atoms of one element together. MDAPY therefore groups the
+atoms by element, in the order in which the elements first appear, and keeps the order within an
+element. The atoms of a system that is already grouped keep their order.</p>
+<p><strong>Coordinates.</strong> A POSCAR cannot store the origin of a box, so MDAPY writes the coordinates
+relative to it, and the box that you read back has its origin at zero. MDAPY computes fractional
+coordinates from the Cartesian positions. They can therefore differ from a round number in the
+last digit, as in the example above.</p>
+<p><strong>Left-handed boxes.</strong> VASP stops when the lattice vectors are left-handed. For such a box, MDAPY
+swaps <strong>b</strong> and <strong>c</strong> in the file. The lattice and the positions of the atoms stay the same.</p>
+<p><strong>Other lines.</strong> The comment is <code>info["comment"]</code>, or "written by MDAPY" without one, and the
+scaling factor is 1. If the system has the column <code>movable</code>, three booleans per atom, the file has
+selective dynamics, with the flags converted to the lattice vectors as in reading. If it has
+<code>velocities</code>, they follow in Å/fs after a blank line, as VASP writes them.</p>
+<p>The system needs an <code>element</code> column and at least one atom, and the comment must be a single
+line. Otherwise <code>write</code> raises an error.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>POSCAR in the VASP wiki: <a href="https://www.vasp.at/wiki/index.php/POSCAR">https://www.vasp.at/wiki/index.php/POSCAR</a></li>

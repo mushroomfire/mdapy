@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2220,8 +2220,9 @@
 
 
 <h1 id="mdapy-lammps">从 MDAPY 运行 LAMMPS<a class="headerlink" href="#mdapy-lammps" title="Permanent link">&para;</a></h1>
-<p><a href="../../simulation/running/"><code>MolecularDynamics</code></a> 从 Python 在 LAMMPS 中运行分子动力学：原子来自一个 <code>System</code>，由 LAMMPS 移动它们，MDAPY 沿途保存热力学状态和原子，供它的分析直接读取。本页加热铜直到熔化，并在两个温度下拉伸它，然后说明这一接口不适用于什么，以及如何用 Kokkos 在多个线程或 GPU 上运行 LAMMPS。</p>
-<p>需要 LAMMPS 的 Python 模块，且编译时包含势函数所需的样式，见 <a href="https://docs.lammps.org/Python_install.html">LAMMPS 文档</a>。势函数是一个 <a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>：可以是 LAMMPS 在 metal 单位下计算的任何相互作用。这里用 Zhou 等人的铜 EAM 势，MDAPY 把它写成供 LAMMPS 读取的文件：</p>
+<p>如果你的势函数是 LAMMPS 的，<a href="../../simulation/running/"><code>MolecularDynamics</code></a> 可以从 Python 在 LAMMPS 中运行 MD。原子来自一个 <code>System</code>，由 LAMMPS 移动它们。MDAPY 在运行过程中记录热力学状态和原子，其形式可供它的分析直接使用。</p>
+<p>本页加热铜直到熔化，然后在两个温度下拉伸它。最后说明这个接口不适用于什么，以及如何用 Kokkos 在多个线程或 GPU 上运行 LAMMPS。</p>
+<p>需要 LAMMPS 的 Python 模块，编译时要包含势函数所用的 style，方法见 <a href="https://docs.lammps.org/Python_install.html">LAMMPS 文档</a>。势函数是一个 <a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>，可以是 LAMMPS 在 metal 单位制下计算的任何相互作用。本页使用 Zhou 等人的铜 EAM 势函数，MDAPY 把它写成供 LAMMPS 读取的文件：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2235,7 +2236,7 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 </code></pre></div>
 <h2 id="heating-until-it-melts">加热直到熔化<a class="headerlink" href="#heating-until-it-melts" title="Permanent link">&para;</a></h2>
-<p>先在 300 K、零压强下运行 10 ps，然后在 100 ps 内从 300 K 加热到 2200 K，每 5 ps 保存一次原子。864 个原子的 55000 步约需半分钟：</p>
+<p>先在 300 K 和零压强下运行 10 ps，然后在 100 ps 内把晶体从 300 K 加热到 2200 K，每 5 ps 记录一次原子。864 个原子的 55000 步约需半分钟：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -2250,7 +2251,7 @@
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="p">)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">thermo</span><span class="p">,</span> <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">,</span> <span class="n">md</span><span class="o">.</span><span class="n">frames</span>
 </code></pre></div>
-<p><code>thermo</code> 是每 500 步状态的 polars 表；<code>frames</code> 是每 2500 步的原子，每个都是一个 <code>System</code>。用 <a href="../../analysis/steinhardt/">q6 键</a>衡量的原子有序性可以区分固体和液体：</p>
+<p><code>thermo</code> 是 polars 表，包含每 500 步的状态。<code>frames</code> 是列表，包含每 2500 步的原子，每个都是一个 <code>System</code>。要区分固体和液体，可以利用原子的有序程度，它由 <a href="../../analysis/steinhardt/">q6 键</a>得到：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SteinhardtParameters</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2280,10 +2281,10 @@
 <a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/md-melting"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="从 300 K 加热到 2200 K 的铜的势能、体积和固体分数" src="../../../examples/images/md-melting.png" /></p>
-<p><em>a、b：能量和体积随温度稳定上升，在晶体熔化处发生突变。c：按 q6 键判断处于固态环境中的原子。</em></p>
-<p>晶体在约 1550 K 熔化。没有表面作为起点时，晶体要远高于熔点才熔化，而以 19 K/ps 加热时它也没有多少时间这样做；固液共存的温度才是熔点，<a href="../../properties/melting-point/"><code>melting_point</code></a> 由同时含有两相的盒子求出它。</p>
+<p><em>从 300 K 加热到 2200 K 的铜。a、b：势能和体积随温度平稳上升，在晶体熔化处突变。c：处于固态环境中的原子的分数，由原子的 q6 键判断。</em></p>
+<p>晶体在约 1550 K 熔化，但这不是它的熔点。没有表面的晶体缺少熔化开始的地方，要远高于熔点才会熔化。以 19 K/ps 加热，留给它熔化的时间也很少。熔点是固体与液体共存的温度，<a href="../../properties/melting-point/"><code>melting_point</code></a> 用同时包含两相的盒子求出它。</p>
 <h2 id="stretching-at-constant-temperature">恒温拉伸<a class="headerlink" href="#stretching-at-constant-temperature" title="Permanent link">&para;</a></h2>
-<p>在 <code>run</code> 的 <code>controls</code> 中加入 <a href="../../simulation/deformation/"><code>Deform</code></a>，在盒子于零压强下弛豫之后，沿 x 以每 ps 0.1 % 的速率拉伸到 10 %，温度分别为 1 K 和 300 K；在 LAMMPS 中它就是 <code>fix deform</code>：</p>
+<p>要在运行过程中拉伸盒子，请把 <a href="../../simulation/deformation/"><code>Deform</code></a> 传给 <code>run</code> 的 <code>controls</code>，LAMMPS 这时使用它的 <code>fix deform</code>。盒子先在零压强下弛豫，然后沿 x 以每 ps 0.1 % 的速率拉伸到应变 10 %。在 1 K 和 300 K 下各做一次：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Deform</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2311,7 +2312,7 @@
 <a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="n">stress</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">stretched</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
 <a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="n">curves</span><span class="p">[</span><span class="n">temperature</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">volume</span> <span class="o">/</span> <span class="n">volume</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">stress</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
-<p>同样的应变但不加热：应变晶体的应力，由势函数直接给出。</p>
+<p>作为比较，下面的代码在原子不运动的情况下计算晶体在同样应变下的应力，并绘制曲线：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
@@ -2332,9 +2333,10 @@
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/md-stretch"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p><img alt="铜沿 x 拉伸时的应力-应变曲线：1 K、300 K，以及无动力学的 0 K" src="../../../examples/images/md-stretch.png" /></p>
-<p><em>1 K 时，运行结果跟随静态晶体的应力直到约 7 % 应变，此后晶体失稳，应力不再上升；保持完美的静态晶体则继续上升。300 K 时晶体更软。曲线从一开始就弯曲：该势函数的铜在零应变时刚度为 168.5 GPa，随拉伸而下降。</em></p>
-<p>盒子在 y 和 z 方向的尺寸保持不变，因此这是单轴应变。要得到单轴应力（y 和 z 在零压强下自由），在 <code>Deform</code> 旁边加上 <code>ensemble="npt"</code>、<code>pressure=0.0</code> 和 <code>barostat="aniso"</code>，即可使它们保持零应力。</p>
+<p><img alt="铜沿 x 拉伸时应力随应变的变化：1 K、300 K，以及无动力学的 0 K" src="../../../examples/images/md-stretch.png" /></p>
+<p><em>铜沿 x 拉伸时的应力，来自 1 K 和 300 K 的 MD（线）以及静态晶体（点）。</em></p>
+<p>在 1 K 时，MD 的应力与静态晶体一致，直到约 7 % 的应变。晶体在那里失稳：应力下降，之后只缓慢上升。静态晶体不会失稳，因为它的原子始终位于完美的点阵上，因此应力继续上升。在 300 K 时，晶体在失稳之前更软。曲线从一开始就弯曲，因为铜的刚度随拉伸下降。对这个势函数，零应变时的刚度为 168.5 GPa。</p>
+<p>盒子沿 y 和 z 的尺寸不变，因此这是单轴应变。要得到单轴应力，y 和 z 必须能自由变化。请把 <code>Deform</code> 与 <code>ensemble="npt"</code>、<code>pressure=0.0</code> 和 <code>barostat="aniso"</code> 结合使用，使沿 y 和 z 的应力保持为零。</p>
 <h2 id="what-it-does">能做什么<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2350,19 +2352,19 @@
 </tr>
 <tr>
 <td>加热、冷却、压缩</td>
-<td>给一对数值，<code>temperature=(300, 2200)</code> 或 <code>pressure=(0, 10)</code>，在运行过程中从第一个值变到第二个值</td>
+<td>给出一对数值，即 <code>temperature=(300, 2200)</code> 或 <code>pressure=(0, 10)</code>，运行过程中从第一个值变到第二个值</td>
 </tr>
 <tr>
 <td>让盒子改变形状</td>
-<td><code>barostat="aniso"</code> 沿各轴，<code>"tri"</code> 任意变化，<code>"xy"</code> 在<a href="../../properties/sheets/">二维薄片</a>平面内</td>
+<td><code>barostat="aniso"</code> 沿各轴，<code>"tri"</code> 任意变化，<code>"xy"</code> 在<a href="../../properties/sheets/">二维薄片</a>的平面内</td>
 </tr>
 <tr>
-<td>保留原子供分析</td>
-<td><code>save_every=</code> 给出 <code>frames</code>，每个是一个 <code>System</code>，可用于 MDAPY 的任何分析；<code>md.iterate(steps, save_every=...)</code> 随运行逐个给出，用于写文件或分析，不保留任何帧</td>
+<td>记录原子供分析</td>
+<td><code>save_every=</code> 填充 <code>frames</code>，每一帧是一个 <code>System</code>，可用于 MDAPY 的任何分析；<code>md.iterate(steps, save_every=...)</code> 在运行过程中逐帧给出，供写文件或分析，不保存任何帧</td>
 </tr>
 <tr>
 <td>从结束处继续</td>
-<td><code>md.system</code> 保存原子（含速度和镜像标志），可用于 <a href="../../simulation/minimize/"><code>minimize</code></a>、分析或写文件</td>
+<td><code>md.system</code> 包含原子及其速度和镜像标志，可用于 <a href="../../simulation/minimize/"><code>minimize</code></a>、分析或写文件</td>
 </tr>
 <tr>
 <td>固定、移动、推动或加热原子组，使盒子变形</td>
@@ -2370,15 +2372,15 @@
 </tr>
 <tr>
 <td>添加 LAMMPS 的 fix 或 compute</td>
-<td>在 <code>run</code> 之前用 <code>md.command(...)</code>，之后 <code>unfix</code></td>
+<td>在 <code>run</code> 之前用 <code>md.command(...)</code>，之后用 <code>unfix</code></td>
 </tr>
 <tr>
-<td>读取 LAMMPS 保存的内容</td>
+<td>从 LAMMPS 读取数据</td>
 <td><code>md.lammps</code>，即 LAMMPS 实例，例如 <code>md.lammps.get_thermo("pe")</code> 或 <code>extract_compute</code></td>
 </tr>
 </tbody>
 </table>
-<p>MDAPY 的若干函数以这种方式运行分子动力学：<a href="../../properties/md-elastic/">弹性常数</a>、<a href="../../properties/free-energy/">自由能</a>、<a href="../../properties/melting-point/">熔点</a>、<a href="../../properties/pressure-temperature/">压强-温度相图</a>和<a href="../../properties/stacking-fault-temperature/">有限温度层错</a>；<a href="../../properties/thermal-phonons/">有限温度声子</a>在 MDAPY 中运行其分子动力学，对 LAMMPS 计算器则在 LAMMPS 中运行。</p>
+<p>有几种性质计算在给出 LAMMPS 计算器时，也在 LAMMPS 中运行 MD：<a href="../../properties/md-elastic/">弹性常数</a>、<a href="../../properties/free-energy/">自由能</a>、<a href="../../properties/melting-point/">熔点</a>、<a href="../../properties/pressure-temperature/">压强–温度相图</a>、<a href="../../properties/stacking-fault-temperature/">有限温度下的层错</a>和<a href="../../properties/thermal-phonons/">有限温度下的声子</a>。</p>
 <h2 id="what-it-is-not-made-for">不适用的情形<a class="headerlink" href="#what-it-is-not-made-for" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2392,32 +2394,28 @@
 <tr>
 <td>电荷、键和分子：带电荷平衡的 ReaxFF、水、聚合物</td>
 <td>LAMMPS 按 <code>atom_style atomic</code> 保存原子：位置、速度和类型</td>
-<td>使用 LAMMPS 输入脚本；用 <a href="../../structures/trajectory/"><code>mdapy.io.read_trajectory</code></a> 读它的 dump 文件</td>
+<td>使用 LAMMPS 输入脚本，用 <a href="../../structures/trajectory/"><code>mdapy.io.read_trajectory</code></a> 读取它的 dump 文件</td>
 </tr>
 <tr>
-<td>metal 以外的单位</td>
-<td>MDAPY 的单位就是 metal 单位：Å、eV、ps</td>
-<td>用适用于 metal 单位的势函数</td>
+<td>metal 以外的单位制</td>
+<td>MDAPY 使用 metal 单位制：Å、eV、ps</td>
+<td>使用 metal 单位制的势函数</td>
 </tr>
 <tr>
-<td>多节点的 MPI</td>
-<td>MDAPY 在自己的进程中运行 LAMMPS</td>
-<td>用 Kokkos 使用单节点的线程或一块 GPU（见下）；需要更多时，用 <code>mpirun</code> 运行输入脚本，再用 MDAPY 处理其 dump 文件</td>
-</tr>
-<tr>
-<td>自定义积分器，如剪切流的 <code>fix nvt/sllod</code></td>
-<td>每次 <code>run</code> 都会添加它自己的恒温器或恒压器，第二个会使原子移动两次</td>
-<td>改用 LAMMPS 的 fix 和 <code>md.command("run 10000")</code>：<code>thermo</code> 和 <code>frames</code> 只记录 <code>run</code>，之后由 <code>md.system</code> 读取原子</td>
+<td>自己选用的积分器，例如用于剪切流的 <code>fix nvt/sllod</code></td>
+<td>每次 <code>run</code> 都会添加自己的恒温器或恒压器，再加一个会使原子移动两次</td>
+<td>使用 fix 和 <code>md.command("run 10000")</code>；<code>thermo</code> 和 <code>frames</code> 只记录 <code>run</code>，但之后 <code>md.system</code> 会读取原子</td>
 </tr>
 <tr>
 <td>在 <code>frames</code> 中保存大体系的许多帧</td>
 <td><code>frames</code> 留在内存中</td>
-<td><code>mdapy.io.write(path, md.iterate(...))</code>，随运行写入（<a href="../../simulation/records/#frames-in-files">写入文件的帧</a>），或 <code>md.command("dump ...")</code>；用 <code>mdapy.io.read_trajectory</code> 读取</td>
+<td><code>mdapy.io.write(path, md.iterate(...))</code>，在运行过程中写入（<a href="../../simulation/records/#frames-in-files">写入文件的帧</a>），或 <code>md.command("dump ...")</code>；用 <code>mdapy.io.read_trajectory</code> 读取</td>
 </tr>
 </tbody>
 </table>
+<p>可以在许多进程或节点上运行。请用 <code>mpirun</code> 启动同一个脚本，见<a href="../mpi/">用 MPI 在多个进程上运行 LAMMPS</a>。</p>
 <h2 id="several-threads-and-gpus-with-kokkos">用 Kokkos 使用多线程和 GPU<a class="headerlink" href="#several-threads-and-gpus-with-kokkos" title="Permanent link">&para;</a></h2>
-<p>用 <a href="https://docs.lammps.org/Speed_kokkos.html">KOKKOS 包</a>编译的 LAMMPS 可在 CPU 的多个线程或 GPU 上运行它的样式。用计算器的 <code>cmdargs</code> 打开；<code>-sf kk</code> 采用每个样式的 Kokkos 版本，这里是 <code>eam/alloy/kk</code>：</p>
+<p>如果 LAMMPS 编译时包含 <a href="https://docs.lammps.org/Speed_kokkos.html">KOKKOS 包</a>，就可以在 CPU 的多个线程或 GPU 上运行它的 style。用计算器的 <code>cmdargs</code> 打开这项功能。参数 <code>-sf kk</code> 选用每个 style 的 Kokkos 版本，这里是 <code>eam/alloy/kk</code>：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">threads</span> <span class="o">=</span> <span class="n">LAMMPS</span><span class="p">(</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="s2">"pair_style eam/alloy</span><span class="se">\n</span><span class="s2">pair_coeff * * Cu_zhou.eam.alloy Cu"</span><span class="p">,</span>
@@ -2428,25 +2426,26 @@
 <table>
 <thead>
 <tr>
-<th>运行位置</th>
+<th>在哪里运行</th>
 <th><code>cmdargs</code></th>
-<th>LAMMPS 编译要求</th>
+<th>LAMMPS 编译时包含</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>4 个线程</td>
 <td><code>["-k", "on", "t", "4", "-sf", "kk"]</code></td>
-<td>带 Threads 或 OpenMP 后端的 KOKKOS</td>
+<td>KOKKOS，使用 Threads 或 OpenMP 后端</td>
 </tr>
 <tr>
 <td>1 块 GPU</td>
 <td><code>["-k", "on", "g", "1", "-sf", "kk", "-pk", "kokkos", "newton", "on", "neigh", "half"]</code></td>
-<td>带 CUDA、HIP 或 SYCL 的 KOKKOS</td>
+<td>KOKKOS，使用 CUDA、HIP 或 SYCL</td>
 </tr>
 </tbody>
 </table>
-<p>其余保持不变：<code>MolecularDynamics(crystal, threads)</code>，除舍入误差外结果相同。没有 Kokkos 版本的样式照旧在单线程上运行；LAMMPS 在日志中说明哪个样式在哪里运行，在 <code>cmdargs</code> 中加 <code>"-log", "md.log"</code> 可保留日志：<code>KOKKOS mode ... is enabled</code> 和 <code>pair eam/alloy/kk</code>。Kokkos 在一个进程中只启动一次，因此第一个带 Kokkos 的实例的设置对其他实例同样有效，MDAPY 在 Python 退出时关闭它。<a href="../crconi/#from-molecular-dynamics">CrCoNi 示例</a>就是这样用 <code>pair_style nep/kk</code> 在 GPU 上运行分子动力学的。</p>
+<p>其余都不变：调用 <code>MolecularDynamics(crystal, threads)</code>，除舍入误差外结果一致。没有 Kokkos 版本的 style 照旧在一个线程上运行。要查看哪个 style 在哪里运行，请在 <code>cmdargs</code> 中加入 <code>"-log", "md.log"</code> 以保留 LAMMPS 的日志，并在其中查找 <code>KOKKOS mode ... is enabled</code> 和 <code>pair eam/alloy/kk</code>。</p>
+<p>Kokkos 在一个进程中只启动一次。因此，第一个使用 Kokkos 的实例的设置，对之后的所有实例都有效。MDAPY 在 Python 退出时关闭 Kokkos。<a href="../crconi/#from-molecular-dynamics">CrCoNi 示例</a>就以这种方式，用 <code>pair_style nep/kk</code> 在 GPU 上运行 MD。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../simulation/potentials/lammps/">LAMMPS 计算器</a>和<a href="../../simulation/running/">运行分子动力学</a>。</li>
@@ -2454,7 +2453,7 @@
 <li><a href="../../simulation/records/">记录与帧</a>和 <a href="../../analysis/steinhardt/">Steinhardt 参数</a>。</li>
 </ul>
 <p>下一篇（性质部分）：<a href="../defect-energies/">铜的缺陷能量</a>。</p>
-<!-- translated from 02facbf9740c -->
+<!-- translated from f5bcf1a16bde -->
 
 
 

@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1551,6 +1551,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1573,14 +1638,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1628,6 +1693,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1646,14 +1715,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1796,75 +1865,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2244,10 +2244,13 @@
 
 
 <h1 id="point-defects-stacking-faults-and-surfaces">Point defects, stacking faults and surfaces<a class="headerlink" href="#point-defects-stacking-faults-and-surfaces" title="Permanent link">&para;</a></h1>
-<p><code>add_vacancies</code>, <code>add_interstitials</code> and <code>substitute</code> make point defects;
-<code>slip</code> moves the atoms above a plane, for a stacking fault; <code>add_vacuum</code>
-opens a box for a slab with two surfaces: the configurations of vacancy,
-stacking fault and surface energies.</p>
+<p>To calculate the energy of a vacancy, a stacking fault or a surface, you compare a crystal
+that contains it with a perfect one. These functions build the crystals with the defects:</p>
+<ul>
+<li><code>add_vacancies</code>, <code>add_interstitials</code> and <code>substitute</code> create point defects.</li>
+<li><code>slip</code> moves the atoms above a plane, which creates a stacking fault.</li>
+<li><code>add_vacuum</code> makes the box longer, so that a crystal becomes a slab with two surfaces.</li>
+</ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">add_interstitials</span><span class="p">,</span>
@@ -2276,7 +2279,8 @@ stacking fault and surface energies.</p>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">fault</span> <span class="o">=</span> <span class="n">slip</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">add_vacuum</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">)</span>  <span class="c1"># two (111) surfaces</span>
 </code></pre></div>
-<p>Seen by their structure:</p>
+<p>This draws three of these structures, colored by <a href="../../../analysis/cna/">common neighbor
+analysis</a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2309,69 +2313,81 @@ stacking fault and surface energies.</p>
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/defects.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="Point and planar defects" src="../images/defects.png" /></p>
-<p><em>Left: six vacancies in copper, shown by the twelve neighbors each one leaves
-without fcc order; the other atoms are hidden. Middle: the intrinsic stacking
-fault, two (111) planes of hcp order (red) in fcc (blue), seen along y.
-Right: the slab, with its (111) surfaces (white) facing the vacuum.</em></p>
+<p><em>Left: six vacancies in copper. Only the twelve neighbors of each vacancy are drawn, which
+are no longer fcc. Middle: the intrinsic stacking fault seen along y, with two (111)
+planes of hcp (red) in fcc (blue). Right: the slab, whose (111) surfaces (white) face the
+vacuum.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Function</th>
-<th>Parameters</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>add_vacancies(system, count=None, *, atoms=None, seed=None)</code></td>
-<td><code>count</code> atoms removed at random, or the <code>atoms</code> given as indices or a boolean mask</td>
+<td>removes <code>count</code> atoms at random, or the given <code>atoms</code> (indices or a boolean mask)</td>
 </tr>
 <tr>
 <td><code>substitute(system, element, count=None, *, atoms=None, seed=None)</code></td>
-<td><code>count</code> atoms at random, or the <code>atoms</code> given, become <code>element</code></td>
+<td>changes <code>count</code> atoms at random, or the given <code>atoms</code>, to <code>element</code></td>
 </tr>
 <tr>
 <td><code>add_interstitials(system, element, count=None, *, positions=None, min_distance=1.0, seed=None, attempts=1000)</code></td>
-<td>atoms of <code>element</code> at the (M, 3) <code>positions</code> in Å, or <code>count</code> atoms at random positions, each at least <code>min_distance</code> Å from every atom; <code>attempts</code> random positions are tried for each</td>
+<td>adds atoms of <code>element</code>, either at the (M, 3) <code>positions</code> in Å or <code>count</code> atoms at random positions. A random position is at least <code>min_distance</code> Å from every other atom, and up to <code>attempts</code> positions are tried for each atom</td>
 </tr>
 <tr>
 <td><code>slip(system, displacement, *, height=None, axis=2)</code></td>
-<td>the atoms above the plane at the fractional coordinate <code>height</code> (default 0.5) of the box vector <code>axis</code> move by <code>displacement</code> (Å, along the plane)</td>
+<td>moves the atoms above a plane by <code>displacement</code>, a vector in Å in that plane. The plane is at the fractional coordinate <code>height</code> (default 0.5) along the box vector <code>axis</code> and contains the other two box vectors</td>
 </tr>
 <tr>
 <td><code>add_vacuum(system, thickness, *, axis=2)</code></td>
-<td>the box vector <code>axis</code> grows by <code>thickness</code> Å</td>
+<td>makes the box vector <code>axis</code> longer by <code>thickness</code> Å</td>
 </tr>
 </tbody>
 </table>
 <p><code>axis</code> is 0, 1, 2 or <code>"x"</code>, <code>"y"</code>, <code>"z"</code>. <code>seed</code> is an integer or a
-<code>numpy.random.Generator</code>; the same seed gives the same choice.</p>
+<code>numpy.random.Generator</code>, and the same seed gives the same choice.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>Each returns a new <a href="../../system/"><code>System</code></a>:</p>
+<p>Each function returns a new <a href="../../system/"><code>System</code></a>:</p>
 <ul>
-<li><code>add_vacancies</code> keeps the other atoms in their order.</li>
-<li><code>substitute</code> keeps every atom; a system without elements gets <code>"X"</code>.</li>
-<li><code>add_interstitials</code> puts the new atoms after the others; their other
-  columns are those of the first atom, except <code>id</code>, which continues from the
-  largest.</li>
-<li><code>slip</code> moves the atoms; along a periodic axis the box vector moves with
-  them, so that the box holds a single plane of slip, and not a second one
-  where the box repeats.</li>
-<li><code>add_vacuum</code> keeps the periodicity. Along a periodic axis it moves the atoms by whole
-  box vectors into the box, an <code>image</code> column with them, so that the slab has two surfaces
-  facing a vacuum of <code>thickness</code>; along another axis no atom moves.</li>
+<li><code>add_vacancies</code> keeps the remaining atoms in their order.</li>
+<li><code>substitute</code> keeps the order of all atoms. If the system has no elements, the other
+  atoms get <code>"X"</code>. Masses and types follow the elements as in
+  <a href="../alloys/#results"><code>random_alloy</code></a>.</li>
+<li><code>add_interstitials</code> puts the new atoms after the others. They get the <code>mass</code> of their
+  element, and their <code>id</code>s continue from the largest. If the element already has exactly
+  one <code>type</code> in the system, they get that type; otherwise the <code>type</code> column is removed. In
+  other columns of numbers they get 0, so they have no charge or velocity, and they are
+  <code>movable</code>. In columns of text they get the value of the first atom.</li>
+<li><code>slip</code> keeps the order of the atoms. If the axis is periodic, the box vector moves with
+  the atoms. The crystal then slips on one plane only, and not on a second one where the
+  box repeats.</li>
+<li><code>add_vacuum</code> keeps the periodicity. Along a periodic axis it first moves every atom into
+  the box, together with its <code>image</code> if the system has that column. The slab then has two
+  surfaces at the boundary of the box, which face each other across the vacuum. Along the
+  box vector, their outermost layers are <code>thickness</code> plus one layer spacing apart. If a
+  layer lies on the boundary, atoms that are slightly below it, as in a relaxed or hot
+  crystal, move to the other surface, so shift such a crystal first. Along an axis that is
+  not periodic, no atom moves, and the surfaces need not be at the boundary.</li>
 </ul>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>They raise <code>InvalidParameter</code> for an unknown element, both or neither of a
-count and atoms (or positions), a count out of range, repeated or invalid
-indices, a mask of the wrong length, no place for an interstitial after
-<code>attempts</code> tries, a displacement out of the plane, an unknown axis, or a
-negative thickness or distance.</p>
+<p>The functions raise <code>InvalidParameter</code> when</p>
+<ul>
+<li>an element or an axis is unknown;</li>
+<li>you give both or neither of <code>count</code> and <code>atoms</code>, or of <code>count</code> and <code>positions</code>;</li>
+<li><code>count</code> is out of range, an index is repeated or out of range, or a mask has the wrong
+  length;</li>
+<li>no place for an interstitial is found after <code>attempts</code> tries;</li>
+<li>the displacement of <code>slip</code> does not lie in the plane;</li>
+<li><code>thickness</code> or <code>min_distance</code> is negative.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../slip-systems/">Surfaces and slip systems</a>: the orientations of the
-  common surfaces and slip systems, their energies and the shuffle and
-  glide planes of diamond.</li>
+<li><a href="../slip-systems/">Surfaces and slip systems</a> lists the orientations of the common
+  surfaces and slip systems, their energies, and the shuffle and glide planes of diamond.</li>
 </ul>
 
 

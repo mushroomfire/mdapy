@@ -1,5 +1,11 @@
 # Tersoff
 
+The Tersoff potential describes covalent materials such as silicon, carbon and their
+compounds. The strength of a bond depends on its surroundings: the more other neighbors an
+atom has, the weaker each of its bonds. `Tersoff(path, elements=None)` reads a potential
+file of `pair_style tersoff` of LAMMPS in metal units and computes the same results as
+LAMMPS:
+
 ```python
 from pathlib import Path
 
@@ -15,7 +21,7 @@ potential = Tersoff("Si.tersoff")
 potential.elements, potential.cutoff
 ```
 
-The phonons of silicon with the potential, its crystal relaxed:
+As an example, relax a silicon crystal and compute its phonons:
 
 ```python
 from mdapy.build import build_crystal
@@ -40,35 +46,38 @@ with plot.style():
 
 ![Phonon dispersion of silicon with the Tersoff potential](images/tersoff.png)
 
-*Silicon of the Tersoff potential: the diamond crystal relaxes to 5.432 Å, and
-its optical phonons reach 16 THz at Γ, above the measured 15.5 THz.*
+*Phonon dispersion of silicon with the Tersoff potential.*
 
-`Tersoff(path, elements=None)` reads a potential file of `pair_style tersoff`
-of LAMMPS, in metal units, and computes it as LAMMPS does. The energy is a sum
-over the bonds, each the repulsion of its two atoms and their attraction
-weakened by the bond order, which falls with the number of the other
-neighbors of the atom and with their angles:
+The crystal relaxes to a lattice parameter of 5.432 Å. The optical phonons reach 16 THz at
+Γ, a little more than the measured 15.5 THz.
+
+## The energy
+
+The energy is a sum over the bonds:
 
 $$
 E = \frac{1}{2} \sum_i \sum_{j \neq i} f_C(r_{ij}) \left[ f_R(r_{ij}) + b_{ij} f_A(r_{ij}) \right],
 \qquad
 b_{ij} = \left( 1 + \beta^n \zeta_{ij}^n \right)^{-1/2n},
 \qquad
-\zeta_{ij} = \sum_{k \neq i, j} f_C(r_{ik}) g(\theta_{ijk}) e^{\lambda_3^m (r_{ij} - r_{ik})^m}
+\zeta_{ij} = \sum_{k \neq i, j} f_C(r_{ik}) g(\theta_{ijk}) e^{\lambda_3^m (r_{ij} - r_{ik})^m}.
 $$
 
-with $f_R = A e^{-\lambda_1 r}$, $f_A = -B e^{-\lambda_2 r}$,
-$g(\theta) = \gamma \left[ 1 + c^2/d^2 - c^2/(d^2 + (\cos\theta - \cos\theta_0)^2) \right]$
-and the cutoff $f_C$ falling from 1 to 0 between R − D and R + D.
+Each bond has a repulsion $f_R = A e^{-\lambda_1 r}$ and an attraction
+$f_A = -B e^{-\lambda_2 r}$. The bond order $b_{ij}$ weakens the attraction. It decreases
+with the number of the other neighbors $k$ of atom $i$, and it depends on their angles
+through
+$g(\theta) = \gamma \left[ 1 + c^2/d^2 - c^2/(d^2 + (\cos\theta - \cos\theta_0)^2) \right]$.
+The cutoff function $f_C$ decreases from 1 to 0 between R − D and R + D.
 
 ## Parameters
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `path` | str or path-like | a `.tersoff` file: for each triplet of elements i, j, k, the 14 numbers m, γ, λ3, c, d, cos θ0, n, β, λ2, B, R, D, λ1, A, over one or more lines |
-| `elements` | sequence of str, or mapping | the elements to use, as the names after the file in `pair_coeff` of LAMMPS; every triplet of them needs an entry. A mapping takes the element of the atoms to a label of the file, as `{"Si": "Si(D)", "C": "C"}` for the labels of `SiCGe.tersoff`. Default every element of the file |
-| `device` | str | `"cpu"`, or `"cuda"` to compute on an NVIDIA GPU: see [On the GPU](../gpu.md) |
-| `precision` | str or `None` | on the GPU `"mixed"` (by default) or `"double"`; the processor computes in double precision only |
+| `path` | str or path-like | a `.tersoff` file. It contains for each triplet of elements i, j, k the 14 numbers m, γ, λ3, c, d, cos θ0, n, β, λ2, B, R, D, λ1, A, on one or more lines |
+| `elements` | sequence of str, or mapping | the elements to use, as the names after the file in `pair_coeff` of LAMMPS. The file must have an entry for every triplet of them. If the file has labels that are not elements, pass a mapping from the element of the atoms to the label, such as `{"Si": "Si(D)", "C": "C"}` for `SiCGe.tersoff`. By default all elements of the file are used |
+| `device` | str | `"cpu"` (the default) or `"cuda"` for the [GPU](../gpu.md) |
+| `precision` | str or `None` | `"mixed"` (the default on the GPU) or `"double"`. The processor always computes in double precision |
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -76,39 +85,45 @@ and the cutoff $f_C$ falling from 1 to 0 between R − D and R + D.
 | `elements` | tuple of str | the elements of the potential |
 | `cutoff` | float64 | the largest R + D in Å |
 
-The two-body numbers of a bond i–j, n, β, λ2, B, R, D, λ1 and A, are those
-of the entry i j j; the three-body ones of k in ζ<sub>ij</sub>, m, γ, λ3,
-c, d, cos θ0, R and D, those of the entry i j k. The energy and the virial of
-the repulsion and of the attraction at a fixed bond order are shared equally
-between the two atoms of the bond, and the virial of each angle among its
-three atoms, as LAMMPS shares them. For the heat flux of the
-[Green–Kubo](../../properties/green-kubo.md) and [HNEMD](../../properties/hnemd.md)
-conductivities, which these shares would get wrong, each bond's energy stays whole with
-its centre atom and the virial of each atom is that of the derivatives of the others'
-energies by its position ([Fan et al. (2015)](../../reference/references.md#fan2015));
-their sums are the same.
+**Which entry is used.** The numbers that belong to a bond i–j, which are n, β, λ2, B, R, D,
+λ1 and A, come from the entry i j j. The numbers for a third atom k in ζ<sub>ij</sub>, which
+are m, γ, λ3, c, d, cos θ0, R and D, come from the entry i j k.
 
-**Entries that disagree.** The repulsion of a pair i–j is in the entries
-i j j and j i i. LAMMPS takes one of them by the numbering of the atoms, so
-that its results depend on it when they differ, as in `SiC_1989.tersoff` and
-`SiC_1994.tersoff` of LAMMPS by up to 1e-3 eV/Å. MDAPY takes their mean,
-whatever the numbering; when they agree, as in most files, the results are
-those of LAMMPS.
+**Entries that disagree.** The repulsion of a pair i–j is in the file twice, in the entries
+i j j and j i i. In most files the two agree, and the results are then those of LAMMPS. In
+some they differ, such as `SiC_1989.tersoff` and `SiC_1994.tersoff` of LAMMPS. LAMMPS then
+uses one of them, depending on the numbering of the atoms, which changes the forces in these
+files by up to 1e-3 eV/Å. MDAPY uses the mean of both, so its results do not depend on the
+numbering.
 
-The styles `tersoff/mod`, `tersoff/mod/c` and `tersoff/zbl`, whose files have
-more numbers, and the `shift` keyword of LAMMPS are not part of `Tersoff`.
+**Values of single atoms.** As in LAMMPS, the repulsion of a bond and its attraction at a
+fixed bond order are divided equally between the two atoms, both for the energy and for the
+virial. The virial of each angle is divided among its three atoms. The heat flux of
+[Green–Kubo](../../properties/green-kubo.md) and [HNEMD](../../properties/hnemd.md) would be
+wrong with these values. For it, MDAPY assigns the whole energy of a bond to its central
+atom, and each atom has the virial that follows from the derivatives of the energies of the
+other atoms with respect to its position ([Fan et al.
+(2015)](../../reference/references.md#fan2015)). The totals are the same.
+
+**Not available.** `Tersoff` does not support the styles `tersoff/mod`, `tersoff/mod/c` and
+`tersoff/zbl`, whose files contain more numbers, or the `shift` keyword of LAMMPS.
 
 ## Errors
 
-`Tersoff` raises `InvalidParameter` for a file that cannot be read
-(for a missing one the error is a `FileNotFoundError` too), is in
-other units than metal, or whose values are not entries of 17; an entry with
-a word for a number, numbers that are not finite, an m other than 1 or 3, a
-negative parameter or D greater than R; two entries of one triplet; a missing
-triplet of the elements used; elements that are not in the file, named twice,
-or labels that are not elements and are not mapped; and atoms of an element
-it has no entries for.
+`Tersoff` raises `InvalidParameter` for:
+
+- a file that cannot be read, that is in other units than metal, or whose values do not form
+  entries of 17. For a missing file, the error is also a `FileNotFoundError`;
+- an entry with a word instead of a number, a number that is not finite, an m other than 1
+  or 3, a negative parameter other than γ, λ3 and cos θ0, or D larger than R;
+- two entries for the same triplet, or a missing triplet of the elements that you use;
+- an element that is not in the file or that you name twice;
+- a label that is not an element, without a mapping.
+
+`compute` raises `InvalidParameter` for an atom of an element that has no entries, and
+`MissingProperty` when the system has no `element` column.
 
 !!! quote "Please cite"
     [Tersoff (1988)](../../reference/references.md#tersoff1988) and
-    [Tersoff (1989)](../../reference/references.md#tersoff1989), and the paper of the parameters.
+    [Tersoff (1989)](../../reference/references.md#tersoff1989), and the paper of the
+    parameters.

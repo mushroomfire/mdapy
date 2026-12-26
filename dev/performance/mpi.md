@@ -1,69 +1,86 @@
 # Molecular dynamics on many processes
 
-MDAPY and LAMMPS run the same molecular dynamics at constant energy, split among 4 to 40
-processes of one thread each with MPI, with six potentials of the [GPU
-benchmarks](gpu.md): copper with the EAM of Zhou et al. and with a Morse potential at 600
-K, nickel with ADP at 600 K, argon with Lennard-Jones at 60 K, and silicon with
-Stillinger–Weber and Tersoff at 1000 K, each at about 250 000 and 2 million atoms,
-Lennard-Jones at half as many: MDAPY's own dynamics [on many processes](../simulation/processes.md), and LAMMPS through MDAPY's
-[LAMMPS calculator](../simulation/potentials/lammps.md). Both read the same files: the
-`eam/alloy` file written by `EAM.zhou(["Cu"]).write(path)`, and the `Ni.adp`, `Si.sw` and
-`Si.tersoff` of LAMMPS. MDAPY runs the first 50 steps, of 2 fs for copper and nickel, 5 fs
-for argon and 1 fs for silicon; both codes start from its atoms and velocities, so that
-both build the neighbor list of moving atoms, not of the perfect crystal, and are timed
-over the next 100; `benchmarks/processes.py` runs them.
+This page compares MDAPY's own molecular dynamics
+[on many processes](../simulation/processes.md) with that of LAMMPS, which MDAPY runs through
+its [LAMMPS calculator](../simulation/potentials/lammps.md). Both run the same dynamics at
+constant energy on 4 to 40 MPI processes of one thread each. The potentials are six of those
+in the [GPU benchmarks](gpu.md):
+
+| System | Potential | Temperature | Time step | Atoms |
+|---|---|---:|---:|---|
+| copper | EAM of Zhou et al.; Morse | 600 K | 2 fs | 256 000 and 2 048 000 |
+| nickel | ADP | 600 K | 2 fs | 256 000 and 2 048 000 |
+| silicon | Stillinger–Weber; Tersoff | 1000 K | 1 fs | 262 144 and 2 097 152 |
+| argon | Lennard-Jones | 60 K | 5 fs | 131 072 and 1 048 576 |
+
+Both codes read the same files: the `eam/alloy` file written by
+`EAM.zhou(["Cu"]).write(path)`, and `Ni.adp`, `Si.sw` and `Si.tersoff` of LAMMPS.
+
+MDAPY runs the first 50 steps. Both codes then start from the atoms and velocities of that
+state and are timed over the next 100 steps. In this way both build the neighbor list of
+moving atoms and not of the perfect crystal. The script is `benchmarks/processes.py` in the
+source repository.
 
 ## Results
 
-A node of the Triton cluster of Aalto University with two Intel Xeon Gold 6230, 40 cores,
-OpenMPI 4.1.6 and GCC 12.3.0, the processes started by `srun --mpi=pmix`, on 24 December
-2026. MDAPY 2.4 in development, built with `pip install .`, with its skin of 1 Å; LAMMPS
-stable_30Sep2026 with MPI and the MANYBODY package, `newton on`, once with the same skin of
-1 Å and once with its default of 2 Å. Each time is the best of three runs, taken in three
-rounds over all the rows on that one node.
+The runs were made on 24 December 2026 on one node of the Triton cluster of Aalto University
+with two Intel Xeon Gold 6230 (40 cores), OpenMPI 4.1.6 and GCC 12.3.0. The processes were
+started by `srun --mpi=pmix`.
 
-The times are those of the steps alone. Both codes set up a run before its first step,
-MDAPY with the forces, LAMMPS with its neighbor list and the forces; a run of no steps is
-timed on its own and taken off, 1 to 2 % of the 100 steps of MDAPY and 2 to 6 % of those of
-LAMMPS. The ratios below are those of the faster of the two times of LAMMPS.
+- MDAPY 2.4 in development was built with `pip install .` and used its skin of 1 Å.
+- LAMMPS stable_30Sep2026 was built with MPI and the MANYBODY package and ran with
+  `newton on`. It ran once with the same skin of 1 Å and once with its default of 2 Å.
+
+Each time is the best of three runs. The runs were made in three rounds, each over all the
+rows of the table.
+
+The times contain the steps only. Before its first step, each code sets up the run: MDAPY
+computes the forces, and LAMMPS builds its neighbor list and computes the forces. A run of no
+steps measures this setup, and its time is subtracted. The setup is 1 to 2 % of the 100 steps
+for MDAPY and 2 to 6 % for LAMMPS.
+
+All ratios below are the time of a step of LAMMPS divided by that of MDAPY, where LAMMPS
+counts with the faster of its two skins.
 
 ![The speed of MDAPY over that of LAMMPS on 4 to 40 processes, for six potentials](images/mpi.png)
 
-*The speed of MDAPY over that of LAMMPS, the shorter time of a step of LAMMPS over that
-of MDAPY: above 1 MDAPY is the faster. Lennard-Jones has half as many atoms.*
+*The speed of MDAPY relative to that of LAMMPS. Above 1, MDAPY is faster. The systems with
+Lennard-Jones have half as many atoms as the others.*
 
 ### What they show
 
-- MDAPY is the faster with five of the six potentials in every row: 1.19 to 1.35 times the
-  speed of LAMMPS with EAM, 1.20 to 1.33 with Morse, 1.16 to 1.25 with ADP, 1.05 to 1.17
+- **Five of the six potentials**: MDAPY is faster in every row. It runs at 1.19 to 1.35 times
+  the speed of LAMMPS with EAM, 1.20 to 1.33 with Morse, 1.16 to 1.25 with ADP, 1.05 to 1.17
   with Tersoff and 1.03 to 1.14 with Stillinger–Weber.
-- With Lennard-Jones LAMMPS is the faster where a process has few atoms: with 131 072 atoms
-  MDAPY runs at 0.97 of its speed on 16 processes and at 0.91 on 40. With 1 048 576 atoms
-  the two are equal on 40 processes, and in the other rows MDAPY is 1.05 to 1.07 times as
-  fast.
-- The OPT package of LAMMPS, not in the table, is faster than MDAPY for Lennard-Jones in every
-  row: on a node with two Xeon Gold 6248, MDAPY runs at 0.73 to 0.85 of its speed.
-- The loop time LAMMPS prints itself, compared for the smaller systems of two potentials with
-  the skin of 1 Å, is up to 9 % shorter than the time here. Against it MDAPY runs at 1.17 to
-  1.29 times the speed with EAM, and at 1.02, 0.88 and 0.90 with Lennard-Jones on 4, 16 and
-  40 processes.
-- On nodes with two Xeon Gold 6248, the two codes on different nodes and the setup of MDAPY
-  left in its times, the ratios are 1.13 to 1.30 with EAM, 1.15 to 1.31 with Morse, 1.13 to
-  1.23 with ADP, 1.02 to 1.11 with Tersoff, 0.99 to 1.12 with Stillinger–Weber and 0.77 to
-  1.10 with Lennard-Jones, the lowest of each on 40 processes.
-- Lennard-Jones gains the most from the smaller skin in LAMMPS; ADP is faster there with
-  2 Å.
-- Earlier versions of this page showed MDAPY at 0.66 to 1.12 times the speed of LAMMPS, before
-  its pair potentials, EAM and ADP were made faster: see the [release
+- **Lennard-Jones**: LAMMPS is faster when each process has few atoms. With 131 072 atoms
+  MDAPY runs at 0.97 times the speed of LAMMPS on 16 processes and at 0.91 on 40. With
+  1 048 576 atoms the two are equally fast on 40 processes. In the other rows MDAPY is 1.05
+  to 1.07 times as fast.
+- **The OPT package of LAMMPS** is not in the table. For Lennard-Jones it is faster than MDAPY
+  in every row: on a node with two Xeon Gold 6248, MDAPY runs at 0.73 to 0.85 times its speed.
+- **The loop time that LAMMPS prints** is up to 9 % shorter than the time measured here. The
+  two were compared for the smaller systems of EAM and Lennard-Jones with the skin of 1 Å.
+  Relative to the loop time, MDAPY runs at 1.17 to 1.29 times the speed of LAMMPS with EAM. With
+  Lennard-Jones it runs at 1.02, 0.88 and 0.90 times the speed on 4, 16 and 40 processes.
+- **Another kind of node**, with two Xeon Gold 6248, gives similar ratios: 1.13 to 1.30 with
+  EAM, 1.15 to 1.31 with Morse, 1.13 to 1.23 with ADP, 1.02 to 1.11 with Tersoff, 0.99 to 1.12
+  with Stillinger–Weber and 0.77 to 1.10 with Lennard-Jones. The lowest of each is on 40
+  processes. In these runs the two codes were on different nodes, and the times of MDAPY include
+  its setup.
+- **The skin**: in LAMMPS, Lennard-Jones gains the most from the smaller skin, while ADP is
+  faster with 2 Å.
+- **Earlier versions of this page** showed MDAPY at 0.66 to 1.12 times the speed of LAMMPS.
+  Since then its pair potentials, EAM and ADP have become faster; see the [release
   notes](../about/release-notes.md).
-- Each process of one thread computes each pair of atoms and each term of three bodies
-  once, as LAMMPS does with `newton on`, the pairs across the faces of its brick shared
-  half and half with the processes beside it.
+
+In MDAPY, a process of one thread computes each pair of atoms and each three-body term once,
+as LAMMPS does with `newton on`. Two neighboring processes share the pairs across the face
+between their bricks half and half.
 
 ### Times
 
-The time of a step in ms, without the setup of the run, the best of three runs; \* where
-the three differ by more than 5 %.
+The table lists the time of a step in ms without the setup of the run, the best of three
+runs. An asterisk (\*) marks times whose three runs differ by more than 5 %.
 
 | Potential | Atoms | Processes | MDAPY, 1 Å | LAMMPS, 1 Å | LAMMPS, 2 Å | faster LAMMPS / MDAPY |
 |---|---:|---:|---:|---:|---:|---:|

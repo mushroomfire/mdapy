@@ -16,7 +16,7 @@
         <link rel="prev" href="../vasp/">
       
       
-        <link rel="next" href="../../../simulation/">
+        <link rel="next" href="../../../dft/">
       
       
         
@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1475,6 +1475,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1497,14 +1562,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1552,6 +1617,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1570,14 +1639,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1720,75 +1789,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2146,7 +2146,7 @@
 
 
 <h1 id="mdapy-gpumd">MDAPY 与 GPUMD<a class="headerlink" href="#mdapy-gpumd" title="Permanent link">&para;</a></h1>
-<p>MDAPY 写出 GPUMD 起始用的 <code>model.xyz</code>，读取 GPUMD 写出的扩展 XYZ 文件，用 GPUMD 训练的 NEP 势函数做计算，并构建其训练集。</p>
+<p>MDAPY 可以写出 GPUMD 模拟起始用的 <code>model.xyz</code>，也可以读取 GPUMD 写出的扩展 XYZ 文件。它还能用 GPUMD 训练的 NEP 势函数做计算，并为这些势函数构建训练集。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
@@ -2161,7 +2161,7 @@
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">write</span><span class="p">(</span><span class="s2">"model.xyz"</span><span class="p">,</span> <span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Properties=species:S:1:pos:R:3:vel:R:3:group:I:1，速度单位 Å/fs</span>
 </code></pre></div>
-<p>运行之后：</p>
+<p>模拟结束后，读取轨迹，并用同一个势函数做计算：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
@@ -2183,7 +2183,7 @@
 <tbody>
 <tr>
 <td><code>model.xyz</code>：<code>species</code>、<code>pos</code>、<code>mass</code>、<code>charge</code>、<code>vel</code>（Å/fs）、<code>group</code></td>
-<td>用 <code>mdapy.io.write</code> 写扩展 XYZ：<code>element</code>、<code>positions</code>、<code>mass</code>、<code>charge</code>、<code>velocities</code>（Å/ps）、<code>group</code></td>
+<td>用 <code>mdapy.io.write</code> 写出扩展 XYZ：<code>element</code>、<code>positions</code>、<code>mass</code>、<code>charge</code>、<code>velocities</code>（Å/ps）、<code>group</code></td>
 <td><a href="../../../reference/formats/extxyz/">扩展 XYZ</a></td>
 </tr>
 <tr>
@@ -2198,17 +2198,21 @@
 </tr>
 <tr>
 <td>训练集</td>
-<td>OUTCAR 转扩展 XYZ、挑选构型、扰动结构</td>
+<td>把 OUTCAR 转成扩展 XYZ、挑选构型、生成扰动结构</td>
 <td><a href="../../../mlip/vasp/">由 VASP 得到训练集</a></td>
 </tr>
 </tbody>
 </table>
-<p>GPUMD 需要至少两个原子和一个 <code>Lattice</code>，后者 MDAPY 总是写出。整数的 <code>group</code> 列，或对 k 种分组方式每个原子 k 个整数的列，写为 <code>group:I:k</code>。GPUMD 没有盒子原点的概念，忽略 MDAPY 为带原点盒子写出的 <code>Origin</code>。</p>
+<ul>
+<li><strong>GPUMD 的要求。</strong> GPUMD 至少需要两个原子和一个 <code>Lattice</code>。MDAPY 总是写出 <code>Lattice</code>。</li>
+<li><strong>分组。</strong> 每个原子一个整数的 <code>group</code> 列就是一种分组方式。如果有 k 种分组方式，就给每个原子 k 个整数，写出时为 <code>group:I:k</code>。</li>
+<li><strong>原点。</strong> GPUMD 的盒子没有原点。如果盒子的原点不是零，MDAPY 会写出 <code>Origin</code>，而 GPUMD 忽略它。</li>
+</ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://gpumd.org/">GPUMD 文档</a>。</li>
 </ul>
-<!-- translated from 108c8256ef45 -->
+<!-- translated from ee16848f35bf -->
 
 
 
@@ -2261,13 +2265,13 @@
         
         
           
-          <a href="../../../simulation/" class="md-footer__link md-footer__link--next" aria-label="下一页: 模拟">
+          <a href="../../../dft/" class="md-footer__link md-footer__link--next" aria-label="下一页: 密度泛函理论">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                模拟
+                密度泛函理论
               </div>
             </div>
             <div class="md-footer__button md-icon">

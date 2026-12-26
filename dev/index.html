@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="simulation/" class="md-tabs__link">
+        <a href="dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="dft/" class="md-tabs__link">
+        <a href="mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -698,10 +698,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#molecular-dynamics" class="md-nav__link">
+  <a href="#density-functional-theory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Molecular dynamics
+        Density functional theory
       
     </span>
   </a>
@@ -720,10 +720,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#density-functional-theory" class="md-nav__link">
+  <a href="#molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Density functional theory
+        Molecular dynamics
       
     </span>
   </a>
@@ -932,6 +932,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -954,14 +1019,14 @@
   
   
   
-    <a href="simulation/" class="md-nav__link">
+    <a href="mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1009,6 +1074,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1027,14 +1096,14 @@
   
   
   
-    <a href="dft/" class="md-nav__link">
+    <a href="simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1177,75 +1246,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1596,10 +1596,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#molecular-dynamics" class="md-nav__link">
+  <a href="#density-functional-theory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Molecular dynamics
+        Density functional theory
       
     </span>
   </a>
@@ -1618,10 +1618,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#density-functional-theory" class="md-nav__link">
+  <a href="#molecular-dynamics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Density functional theory
+        Molecular dynamics
       
     </span>
   </a>
@@ -1684,17 +1684,17 @@
 
 
 <h1 class="logo" id="_1"><img alt="MDAPY" src="assets/mdapy-logo.png#only-light" width="420" /> <img alt="MDAPY" src="assets/mdapy-logo-dark.png#only-dark" width="420" /><a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>MDAPY is an <strong>all-in-one Python toolkit for atomistic simulation</strong>. It builds
-structures, computes their energies and forces with <strong>classical potentials,
-machine-learned potentials or its own plane-wave DFT</strong>, <strong>trains
-machine-learned potentials (<a href="simulation/potentials/mirap/">MIRAP</a>)</strong> on the GPU, runs
-<strong>molecular dynamics on processors and GPUs</strong>, computes the <strong>properties of materials</strong>, and <strong>analyzes and
-draws</strong> the results. <strong>It requires only NumPy, polars, matplotlib, spglib and
-seekpath.</strong></p>
+<p>MDAPY is a Python package for <strong>atomistic simulation</strong>: you can build a structure, simulate
+it, analyze the result and draw it in one script. It has its own <strong>plane-wave density
+functional theory (DFT)</strong>, its own <strong>molecular dynamics (MD) engine</strong>, and native support
+for the <strong>machine-learned potential (MLIP) <a href="simulation/potentials/mirap/">MIRAP</a></strong>, from
+the training set to the simulation. Calculations are accelerated on <strong>GPUs and multi-core
+CPUs</strong>.</p>
 <div class="admonition note">
 <p class="admonition-title">MDAPY 2.0 is a complete rewrite</p>
-<p>It is not compatible with MDAPY 1.x. <a href="getting-started/from-1x/">From MDAPY 1.x</a>
-gives the 2.0 way of each common call; the code of 1.x stays on the branch
+<p>Scripts written for MDAPY 1.x have to be adapted. <a href="getting-started/from-1x/">From MDAPY 1.x</a>
+shows how to write each common call now. Until then, <code>pip install "mdapy&lt;2"</code> installs
+the old version, whose code is on the branch
 <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a>.</p>
 </div>
 <h2 id="the-parts">The parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
@@ -1703,48 +1703,48 @@ gives the 2.0 way of each common call; the code of 1.x stays on the branch
 <li>
 <p><a href="structures/"><img alt="Three polycrystals: the grains, their boundaries alone, and columnar grains from above" src="structures/build/images/polycrystals.png" /></a></p>
 <p><strong><a href="structures/">Structures</a></strong></p>
-<p>The <code>System</code>, a table of atoms in a box. Crystals, alloys, defects, dislocations and
-polycrystals; eight file formats; systems shared with ASE, OVITO, pymatgen and freud.</p>
-</li>
-<li>
-<p><a href="simulation/"><img alt="A copper crystal in gray and the atoms that arrived on it" src="simulation/images/deposition.png" /></a></p>
-<p><strong><a href="simulation/">Simulation</a></strong></p>
-<p>Potentials from EAM to MIRAP, and any LAMMPS or ASE calculator; minimization, energy
-paths and Monte Carlo; molecular dynamics on processors and GPUs, with loading, shock,
-films, radiation, spins and path integrals.</p>
+<p>Build crystals, alloys, defects and polycrystals, read eight file formats and write
+five of them, or exchange structures with ASE, OVITO, pymatgen and freud.</p>
 </li>
 <li>
 <p><a href="dft/"><img alt="The valence density of silicon, on the bonds between neighboring atoms" src="dft/images/electronic-density.png" /></a></p>
 <p><strong><a href="dft/">DFT</a></strong></p>
-<p>Plane-wave density functional theory on NVIDIA and AMD GPUs: labels and relaxations,
-magnetism with spin–orbit coupling, bands, bonds and charges, phonons, and defects.</p>
-</li>
-<li>
-<p><a href="properties/"><img alt="The phonon bands of copper beside their density of states" src="properties/images/phonons.png" /></a></p>
-<p><strong><a href="properties/">Properties</a></strong></p>
-<p>Defect energies, elastic constants, phonons, thermal conductivity, free energies,
-melting points and phase diagrams, each one call, nearly all with any calculator.</p>
-</li>
-<li>
-<p><a href="analysis/"><img alt="A copper polycrystal: fcc grains in blue, and the atoms of their boundaries alone" src="analysis/images/cna.png" /></a></p>
-<p><strong><a href="analysis/">Analysis</a></strong></p>
-<p>More than 50 analyses of structure, order, scattering, defects and dynamics;
-ray-traced pictures, movies, plots and fits.</p>
+<p>Compute a material from its electrons with plane waves: energies and forces, magnetism
+with spin–orbit coupling, bands, bonds and charges, phonons, and defects.</p>
 </li>
 <li>
 <p><a href="mlip/"><img alt="Candidate frames on a map of their descriptors, the chosen ones far from the training set" src="mlip/images/selection.png" /></a></p>
 <p><strong><a href="mlip/">MLIP</a></strong></p>
-<p>Machine-learned potentials: <a href="simulation/potentials/mirap/">MIRAP</a> trained on the GPU;
-training sets made, labelled, checked and chosen; the errors, the uncertainty and the
-validation of a model; active learning.</p>
+<p>Make a training set, train or fine-tune a <a href="simulation/potentials/mirap/">MIRAP</a> model
+on it, and find out how far the model can be trusted.</p>
+</li>
+<li>
+<p><a href="simulation/"><img alt="A copper crystal in gray and the atoms that arrived on it" src="simulation/images/deposition.png" /></a></p>
+<p><strong><a href="simulation/">Simulation</a></strong></p>
+<p>Relax structures, find energy barriers and run MD or Monte Carlo, with a potential of
+MDAPY or any LAMMPS or ASE calculator. Deform a crystal, shock it,
+irradiate it or grow a film.</p>
+</li>
+<li>
+<p><a href="properties/"><img alt="The phonon bands of copper beside their density of states" src="properties/images/phonons.png" /></a></p>
+<p><strong><a href="properties/">Properties</a></strong></p>
+<p>Get defect energies, elastic constants, phonons, thermal conductivities, free
+energies, melting points and phase diagrams, each with one call.</p>
+</li>
+<li>
+<p><a href="analysis/"><img alt="A copper polycrystal: fcc grains in blue, and the atoms of their boundaries alone" src="analysis/images/cna.png" /></a></p>
+<p><strong><a href="analysis/">Analysis</a></strong></p>
+<p>More than 50 analyses cover structure, order, scattering, defects and dynamics. Show
+their results in ray-traced pictures, movies and plots.</p>
 </li>
 </ul>
 </div>
 <h2 id="how-they-fit-together">How they fit together<a class="headerlink" href="#how-they-fit-together" title="Permanent link">&para;</a></h2>
-<p>A simulation takes a <code>System</code> and a calculator of its energies and forces, a potential or
-the DFT; properties and analyses come out of it. MLIP joins the two kinds of calculator:
-the DFT labels training sets, and a potential trained on them, a
-<a href="simulation/potentials/mirap/">MIRAP</a> model above all, comes back as a calculator.</p>
+<p>Every calculation starts from two things: a <code>System</code>, which holds the atoms and their box,
+and a calculator, which gives their energy and forces. The calculator can be a potential or
+the DFT, and the rest of the script stays the same. The two also work together: the DFT
+labels a training set with energies and forces, and the potential trained on it is again a
+calculator.</p>
 <div class="mdapy-map">
 <div class="map-layer">
 <p><span class="map-tag">Build</span></p>
@@ -1762,7 +1762,7 @@ the DFT labels training sets, and a potential trained on them, a
 <div class="map-down">↓ a calculator</div>
 <div class="map-layer">
 <p><span class="map-tag">Simulate</span></p>
-<p><a class="map-box map-core" href="simulation/"><img alt="🚀" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f680.svg" title=":rocket:" /> <strong>Simulation</strong><small>minimization · molecular dynamics · NEB, on processors and GPUs</small></a></p>
+<p><a class="map-box map-core" href="simulation/"><img alt="🚀" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f680.svg" title=":rocket:" /> <strong>Simulation</strong><small>minimization · molecular dynamics · NEB</small></a></p>
 </div>
 <div class="map-down">↓ frames</div>
 <div class="map-layer">
@@ -1773,64 +1773,62 @@ the DFT labels training sets, and a potential trained on them, a
 </div>
 <h2 id="where-to-start">Where to start<a class="headerlink" href="#where-to-start" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>New to MDAPY</strong>: the <a href="getting-started/quick-tour/">quick tour</a>, then the
-  <a href="getting-started/learn/table/">lessons</a>, eight short pages from a first crystal to a
-  crystal under load.</li>
-<li><strong>Analyzing structures and trajectories</strong> from LAMMPS, VASP or elsewhere: lessons
+<li><strong>If you are new to MDAPY</strong>, take the <a href="getting-started/quick-tour/">quick tour</a>, then
+  the <a href="getting-started/learn/table/">lessons</a>: eight short pages that go from a first
+  crystal to a crystal under load.</li>
+<li><strong>If you have trajectories to analyze</strong>, from LAMMPS, VASP or elsewhere, read lessons
   <a href="getting-started/learn/table/">1</a> to <a href="getting-started/learn/your-files/">4</a>,
   then <a href="analysis/">Analysis</a>.</li>
-<li><strong>Running simulations</strong>: lessons <a href="getting-started/learn/energy/">5</a> to
+<li><strong>If you want to run simulations</strong>, read lessons <a href="getting-started/learn/energy/">5</a> to
   <a href="getting-started/learn/load/">8</a>, then <a href="simulation/">Simulation</a> and
   <a href="properties/">Properties</a>.</li>
-<li><strong>DFT</strong>, for training sets, relaxations or electronic structure:
-  <a href="dft/">DFT</a>.</li>
-<li><strong>Machine-learned potentials</strong>: <a href="simulation/potentials/mirap/">MIRAP</a>,
-  <a href="mlip/training/">training a model</a>, <a href="mlip/">MLIP</a> and the <a href="examples/crconi/">examples</a>.</li>
+<li><strong>If you need DFT</strong>, for training sets, relaxations or electronic structure, start with
+  <a href="dft/first/">A first calculation</a>.</li>
+<li><strong>If you want an MLIP</strong>, download a ready-made <a href="simulation/potentials/mirap/">MIRAP</a>
+  model, <a href="mlip/training/#starting-from-another-model">fine-tune it</a> on your material, or
+  <a href="mlip/training/">train one from scratch</a>. The example of <a href="examples/crconi/">CrCoNi</a>
+  shows a model at work.</li>
 </ul>
-<h2 id="molecular-dynamics">Molecular dynamics<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
-<p>MDAPY runs molecular dynamics with its own engine, on the processor, entirely on an NVIDIA
-or AMD <a href="simulation/gpu/">GPU</a>, or <a href="simulation/processes/">over many processes</a>; the
-same calls run <a href="simulation/in-lammps/">in LAMMPS</a> too. It is made for materials and
-machine-learned potentials, and its features serve mechanical and thermal simulations:
-<a href="simulation/ensembles/">ensembles</a>, <a href="simulation/controls/">groups and controls</a>,
-<a href="simulation/deformation/">deformation</a>, <a href="simulation/indentation/">indentation</a>,
-<a href="simulation/shock/">shock</a>, thermal conductivity by
-<a href="properties/green-kubo/">Green–Kubo</a>, <a href="properties/hnemd/">HNEMD</a> and
-<a href="properties/nemd/">NEMD</a>, <a href="properties/free-energy/">free energies</a> and
-<a href="properties/melting-point/">melting points</a>. Molecular force fields, with bonds and
-angles, are not its aim.</p>
+<h2 id="density-functional-theory">Density functional theory<a class="headerlink" href="#density-functional-theory" title="Permanent link">&para;</a></h2>
+<p>When no potential describes your material, or you need its electrons, MDAPY has its own
+<a href="dft/">plane-wave DFT</a>, which needs a GPU. It is a calculator like any potential, so
+you can relax a cell with it, run MD, compute phonons or label a training
+set. With the same calculator you can also compute bands and other parts of the <a href="dft/electronic-structure/">electronic
+structure</a>. Where an established plane-wave code computes the
+same thing, the results agree on the same input; the other features are checked in other
+ways (<a href="dft/verification/">Verification</a>).</p>
+<!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Deform</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>  <span class="c1"># EAM.zhou(["Cu"], device="cuda") runs on the GPU</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">Deform</span><span class="p">(</span><span class="n">xx</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)])</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">stress</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">]</span>  <span class="c1"># the stress as copper is stretched along x</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>  <span class="c1"># eV, 1/Å</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># states per eV, 14 × 14 × 14 wave vectors</span>
 </code></pre></div>
 <h2 id="machine-learned-potentials">Machine-learned potentials<a class="headerlink" href="#machine-learned-potentials" title="Permanent link">&para;</a></h2>
-<p><a href="simulation/potentials/mirap/">MIRAP</a> is MDAPY's main machine-learned potential, and
-MDAPY supports it natively, from the training to the simulation, without PyTorch and
-without another program:</p>
+<p>MDAPY's main MLIP is <a href="simulation/potentials/mirap/">MIRAP</a>. MDAPY both trains and runs it,
+without PyTorch or any other program. There are three ways to get a model:</p>
 <ul>
-<li><strong>Training.</strong> <a href="mlip/training/"><code>train_mirap</code></a> trains a model on your own frames,
-  entirely on an NVIDIA GPU, with the recipe of
-  <a href="https://github.com/mushroomfire/mirap">mirap</a> (<a href="performance/mirap-training/">times</a>).</li>
-<li><strong>Molecular dynamics.</strong> A model runs on the processor or the GPU, on <a href="simulation/processes/">several
-  GPUs</a> too, and drives the <a href="simulation/swap-monte-carlo/">Monte Carlo of
-  swaps</a> that orders an alloy, the <a href="simulation/spin-lattice/">spin-lattice
-  dynamics</a> of a magnet and the
-  calculations of <a href="properties/">properties</a>.</li>
-<li><strong>Around them.</strong> The <a href="mlip/">MLIP</a> part makes, labels and chooses the training
-  sets, runs the whole loop by itself (<a href="mlip/active-learning/">active learning</a>) and
-  checks a model against its reference (<a href="mlip/validation/">validation</a>).</li>
+<li><strong>Use a ready-made one.</strong> The <a href="https://github.com/mushroomfire/MIRAP_models">universal
+  models</a> cover 89 elements, H to Bi and Ac to
+  Pu, in five sizes from the fastest to the most accurate.</li>
+<li><strong><a href="mlip/training/#starting-from-another-model">Fine-tune</a> one</strong> on your own data, when
+  you have few structures or a universal model is not accurate enough for your material.</li>
+<li><strong><a href="mlip/training/">Train</a> one from scratch</strong> on your own data.</li>
 </ul>
-<p>Universal models of 89 elements, H to Bi and Ac to Pu, in five sizes from the fastest to
-the most accurate, are <a href="https://github.com/mushroomfire/MIRAP_models">ready to use</a>.</p>
+<p>The last two are both done by <code>train_mirap</code>, on an NVIDIA or AMD GPU
+(<a href="performance/mirap-training/">how long it takes</a>). <a href="mlip/active-learning/">Active
+learning</a> can then extend the training set by itself, and
+<a href="mlip/validation/">validation</a> checks the model against its reference.</p>
+<p>The model works like any other potential in MD and in the calculation of
+<a href="properties/">properties</a>. Models of the sizes S, M and L also run <a href="simulation/swap-monte-carlo/">Monte Carlo (MC)
+swaps of atoms</a>, which find the chemical order of an alloy, and
+magnetic models run <a href="simulation/spin-lattice/">spin-lattice MD</a>.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
@@ -1848,63 +1846,66 @@ the most accurate, are <a href="https://github.com/mushroomfire/MIRAP_models">re
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">volume</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">]</span>  <span class="c1"># the volume of the crystal at 300 K</span>
 </code></pre></div>
-<h2 id="density-functional-theory">Density functional theory<a class="headerlink" href="#density-functional-theory" title="Permanent link">&para;</a></h2>
-<p>MDAPY's <a href="dft/">plane-wave DFT</a> runs on a GPU and is a calculator like any other:
-it labels training sets, relaxes cells, runs molecular dynamics and computes phonons, and
-its self-consistent field gives the <a href="dft/electronic-structure/">electronic structure</a>.
-Its results are those of Quantum ESPRESSO on the same input, feature by feature
-(<a href="dft/verification/">Verification</a>).</p>
-<!-- skip-test -->
+<h2 id="molecular-dynamics">Molecular dynamics<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
+<p>MDAPY has its own MD engine. The same script runs on the processor, on
+<a href="simulation/gpu/">a GPU</a> or <a href="simulation/processes/">on many processes</a>, and with a
+LAMMPS potential it can run <a href="simulation/in-lammps/">in LAMMPS</a>.</p>
+<p>The engine is written for materials, not for molecular force fields with bonds and angles.
+During a run you can choose the <a href="simulation/ensembles/">ensemble</a>, <a href="simulation/controls/">hold, push or heat
+groups of atoms</a>, <a href="simulation/deformation/">deform</a> or
+<a href="simulation/indentation/">indent</a> the crystal, or send a <a href="simulation/shock/">shock</a>
+through it. Other functions run the MD for you and return a property: the thermal
+conductivity by <a href="properties/green-kubo/">Green–Kubo</a>, <a href="properties/hnemd/">HNEMD</a> or
+<a href="properties/nemd/">NEMD</a>, a <a href="properties/free-energy/">free energy</a> or a <a href="properties/melting-point/">melting
+point</a>.</p>
+<p>This script brings copper to 300 K, then stretches it along x:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Deform</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">))</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>  <span class="c1"># eV, 1/Å</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># Γ–X–U|K–Γ–L–W–X</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">dos</span> <span class="o">=</span> <span class="n">structure</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># states per eV, 14 × 14 × 14 wave vectors</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>  <span class="c1"># EAM.zhou(["Cu"], device="cuda") runs on the GPU</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">copper</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"npt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="p">[</span><span class="n">Deform</span><span class="p">(</span><span class="n">xx</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)])</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">stress</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">]</span>  <span class="c1"># the stress as copper is stretched along x</span>
 </code></pre></div>
 <h2 id="why-mdapy">Why MDAPY<a class="headerlink" href="#why-mdapy" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>All in one.</strong> From the first structure through the simulation and the analysis to the
-  last picture, with one <code>System</code> and one calculator interface.</li>
-<li><strong>Its own molecular dynamics and DFT.</strong> Both are written in MDAPY, not wrapped from
-  other programs: <a href="simulation/">molecular dynamics</a> runs on the processor, on
-  NVIDIA and AMD GPUs and over many processes, and the <a href="dft/">plane-wave DFT</a> runs
-  whole on NVIDIA and AMD GPUs, with magnetism, spin–orbit coupling and hybrid
-  functionals.</li>
-<li><strong>Machine-learned potentials from end to end.</strong> <a href="simulation/potentials/mirap/">MIRAP</a> is
-  native: MDAPY <a href="mlip/training/">trains</a> a model on the GPU, without PyTorch, runs it in
-  its own molecular dynamics on processors and GPUs, and makes, labels and checks the
-  <a href="mlip/">training sets</a>.</li>
-<li><strong>Rich.</strong> More than 50 <a href="analysis/">analyses</a>; defect energies, elastic
-  constants, phonons, thermal conductivity, free energies, melting points and phase
-  diagrams (<a href="properties/">Properties</a>); potentials from EAM to MIRAP. Each is one
-  call, and nearly every property runs with any calculator.</li>
+<li><strong>All in one.</strong> You can go from the first structure to the last picture in one script,
+  with one <code>System</code> and one kind of calculator.</li>
+<li><strong>Its own DFT and MD.</strong> Both are written in MDAPY, not wrapped from other programs. The
+  MD can run entirely on the GPU, and the DFT always does; it includes
+  magnetism, spin–orbit coupling and hybrid functionals.</li>
+<li><strong>MLIPs from end to end.</strong> You can make the training set, train the
+  model, check it and simulate with it, all in MDAPY.</li>
+<li><strong>Rich.</strong> There are more than 50 <a href="analysis/">analyses</a>, and nearly every
+  <a href="properties/">property</a> works with any calculator.</li>
 <li><strong>Light.</strong> It requires only <a href="https://numpy.org">NumPy</a>, <a href="https://pola.rs">polars</a>,
   <a href="https://matplotlib.org">matplotlib</a>, <a href="https://spglib.readthedocs.io">spglib</a> and
-  <a href="https://seekpath.readthedocs.io">seekpath</a>; packages such as
-  <a href="https://wiki.fysik.dtu.dk/ase/">ASE</a> are optional, and it carries no third-party code.</li>
-<li><strong>Robust.</strong> Tests cover more than 99 % of the code and compare each feature with analytic
-  results and mature software, on Linux, macOS and Windows; results are the same for any
-  number of threads.</li>
-<li><strong>Fast.</strong> The heavy parts run in C++ on a <a href="structures/parallelism/">parallel engine</a>
-  of its own, and molecular dynamics and the DFT run whole on the GPU
-  (<a href="performance/">benchmarks</a>).</li>
-<li><strong>Interoperable.</strong> Systems go to and from <a href="structures/interop/ase/">ASE</a>,
+  <a href="https://seekpath.readthedocs.io">seekpath</a>. Packages such as
+  <a href="https://wiki.fysik.dtu.dk/ase/">ASE</a> are optional, and MDAPY carries no third-party code.</li>
+<li><strong>Robust.</strong> Tests cover more than 99 % of the code that runs without a GPU. They compare each
+  feature with analytic results and mature software, on Linux, macOS and Windows, and check
+  that the number of threads does not change a result.</li>
+<li><strong>Fast.</strong> The heavy parts are written in C++ and use all the cores of the processor
+  through MDAPY's own <a href="structures/parallelism/">parallel engine</a>. The
+  <a href="performance/">benchmarks</a> show what to expect.</li>
+<li><strong>Interoperable.</strong> Structures go to and from <a href="structures/interop/ase/">ASE</a>,
   <a href="structures/interop/ovito/">OVITO</a>, <a href="structures/interop/pymatgen/">pymatgen</a> and
-  <a href="structures/interop/freud/">freud</a>; the files of LAMMPS, VASP and GPUMD are read and
-  written; any <a href="simulation/potentials/ase-calculators/">ASE calculator</a> or
-  <a href="simulation/potentials/lammps/">LAMMPS</a> interaction is a calculator.</li>
-<li><strong>Predictable.</strong> Names say what the code does, a <code>System</code> never changes in place, every
-  analysis has the form <code>compute(system)</code>, each concept has one name
-  (<a href="reference/glossary/">Glossary</a>), and one unit system runs through everything
-  (<a href="reference/units/">Units and conventions</a>).</li>
-<li><strong>Stable.</strong> Nothing is taken away before 3.0, and a result changes only to fix a bug,
-  named in the release notes (<a href="about/compatibility/">Compatibility</a>).</li>
+  <a href="structures/interop/freud/">freud</a>. MDAPY reads and writes the files of LAMMPS, VASP and
+  GPUMD, and can take its forces from any <a href="simulation/potentials/ase-calculators/">ASE
+  calculator</a> or
+  <a href="simulation/potentials/lammps/">LAMMPS</a> interaction.</li>
+<li><strong>Predictable.</strong> Names say what the code does, and each concept has one name
+  (<a href="reference/glossary/">Glossary</a>). A <code>System</code> never changes in place, nearly every
+  analysis is called as <code>compute(system)</code>, and <a href="reference/units/">one set of units</a> is
+  used everywhere.</li>
+<li><strong>Stable.</strong> A script written for one 2.x release keeps working in the later ones. At most
+  an import has to change, after a warning, and a result changes only when it was wrong
+  (<a href="about/compatibility/">Compatibility</a>).</li>
 </ul>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
@@ -1913,15 +1914,25 @@ Its results are those of Quantum ESPRESSO on the same input, feature by feature
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># the GPU part for AMD GPUs (ROCm 6): Linux x86-64, Instinct MI200 and MI300 series</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[rocm6]"</span>
 </code></pre></div>
-<p><a href="getting-started/installation/">Installation</a> describes the other ways to install it,
-how to build the GPU part for other AMD GPUs and the optional packages. Code written for
-1.x keeps working with <code>pip install "mdapy&lt;2"</code>.</p>
+<p>The first line is enough for everything that runs on the processor.
+<a href="getting-started/installation/">Installation</a> covers optional packages, other GPUs and
+building from source.</p>
 <h2 id="citing-mdapy">Citing MDAPY<a class="headerlink" href="#citing-mdapy" title="Permanent link">&para;</a></h2>
-<p>If MDAPY contributes to a publication, please cite
-<a href="reference/references/#wu2023">Wu and Shao (2023)</a>, and the papers that
-the pages of the features you use ask to cite.
-<a href="about/citations/">Papers citing MDAPY</a> lists, by year, the papers that cite it;
-the <a href="about/release-notes/">release notes</a> say what each release contains.</p>
+<p>If MDAPY contributes to a publication, please cite:</p>
+<blockquote>
+<p>Yong-Chao Wu and Jian-Li Shao, <em>mdapy: A flexible and efficient analysis software for
+molecular dynamics simulations</em>, Computer Physics Communications <strong>290</strong>, 108764 (2023).
+<a href="https://doi.org/10.1016/j.cpc.2023.108764">doi:10.1016/j.cpc.2023.108764</a></p>
+</blockquote>
+<p>If you use a MIRAP model, please also cite:</p>
+<blockquote>
+<p>Y. Wu, X. Chang, T. Mäkinen, A. Esfandiarpour, T. Ala-Nissila and M. Alava, <em>Co-designing
+interatomic potentials with molecular dynamics shifts the accuracy–speed Pareto
+frontier</em>, <a href="https://arxiv.org/abs/2612.16718">arXiv:2612.16718</a> (2026).</p>
+</blockquote>
+<p>For other features, the page of each feature names the papers to cite. <a href="about/citations/">Papers citing
+MDAPY</a> lists the work that has used it so far, and the <a href="about/release-notes/">release
+notes</a> say what is new in each release.</p>
 
 
 

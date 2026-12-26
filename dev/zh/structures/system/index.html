@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1480,6 +1480,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1502,14 +1567,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1557,6 +1622,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1575,14 +1644,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1725,75 +1794,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2212,7 +2212,7 @@
 
 
 <h1 id="_1">原子体系<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>System</code> 是一个原子构型：一张每个原子一行的表、一个<a href="../box/">模拟盒子</a>、能量等全局信息，对分子还有由键、键角、二面角和反常二面角组成的可选<a href="../topology/">拓扑</a>。MDAPY 的每个分析、构建器、读取器和计算器都接收并返回原子体系。</p>
+<p>一个 <code>System</code> 就是一个原子构型。它包括一张每个原子一行的表、一个<a href="../box/">模拟盒子</a>，以及能量等全局值。对于分子，还可以带上由键、键角、二面角和反常二面角组成的<a href="../topology/">拓扑</a>。MDAPY 的分析、结构构建、文件读取和计算器，用的都是原子体系。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2231,7 +2231,7 @@
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">water</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>  <span class="c1"># 位置的 (3, 3) NumPy 数组，只读</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">water</span><span class="o">.</span><span class="n">table</span>  <span class="c1"># 逐原子表，一个 polars DataFrame</span>
 </code></pre></div>
-<p>原子体系从不改变。<code>with_columns</code>、<code>filter</code> 和 <code>sort</code> 等方法返回一个新体系，旧体系保持原样；见<a href="../changing/">修改原子体系</a>和<a href="../selecting/">选择与排序原子</a>。</p>
+<p>原子体系本身不会改变。<code>with_columns</code>、<code>filter</code>、<code>sort</code> 等方法都返回一个新体系，原来的保持不变，详见<a href="../changing/">修改原子体系</a>和<a href="../selecting/">选择与排序原子</a>。</p>
 <h2 id="creating-a-system">创建原子体系<a class="headerlink" href="#creating-a-system" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2249,53 +2249,53 @@
 <td>(N, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>位置。<code>positions</code> 和 <code>table</code> 二者给其一。</td>
+<td>原子位置。<code>positions</code> 和 <code>table</code> 只能给一个。</td>
 </tr>
 <tr>
 <td><code>box</code></td>
 <td><code>Box</code> 或晶格矢量</td>
 <td>包围原子的非周期盒子</td>
 <td>Å</td>
-<td>模拟盒子；一个数或三个数给出正交的周期盒子。</td>
+<td>模拟盒子。只写一个数或三个数时，得到正交的周期盒子。</td>
 </tr>
 <tr>
 <td><code>table</code></td>
 <td>polars DataFrame</td>
 <td></td>
 <td></td>
-<td>逐原子表，含 <code>positions</code> 列，每个原子 3 个数。</td>
+<td>每个原子一行的表，要有 <code>positions</code> 列，每个原子 3 个数。</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>str 或 N 个 str</td>
 <td></td>
 <td></td>
-<td>化学符号；只给一个符号时用于所有原子。</td>
+<td>化学符号。只写一个时，所有原子都用它。</td>
 </tr>
 <tr>
 <td><code>types</code></td>
 <td>int32 或 (N,) int32</td>
 <td></td>
 <td></td>
-<td>原子类型，从 1 开始；只给一个值时用于所有原子。</td>
+<td>原子类型，从 1 开始。只写一个值时，所有原子都用它。</td>
 </tr>
 <tr>
 <td><code>info</code></td>
 <td>mapping</td>
 <td><code>{}</code></td>
 <td></td>
-<td>全局信息，例如 <code>energy</code> (eV)、<code>virial</code> (eV)、<code>timestep</code>。</td>
+<td>全局值，例如 <code>energy</code> (eV)、<code>virial</code> (eV)、<code>timestep</code>。</td>
 </tr>
 <tr>
 <td><code>topology</code></td>
 <td><code>Topology</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>键、键角、二面角和反常二面角，见<a href="../topology/">拓扑</a>。</td>
+<td>键、键角、二面角和反常二面角（<a href="../topology/">拓扑</a>）。</td>
 </tr>
 </tbody>
 </table>
-<p>可以像上面那样从位置创建，也可以从已经含有这些列的表创建：</p>
+<p>可以像上面那样给出原子位置，也可以给出一张已经有这些列的表：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">table</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="p">{</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="s2">"positions"</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
@@ -2307,10 +2307,10 @@
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">pair</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="n">table</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">3.6</span><span class="p">))</span>
 </code></pre></div>
-<p>大多数原子体系用 <a href="../io/"><code>mdapy.io.read</code></a> 从文件读入，或来自<a href="../build/crystals/">结构构建器</a>，它们以同样的方式返回体系。</p>
-<p>传给原子体系的数组会被复制，因此之后再改这些数组不会改变体系。未给出的盒子包围所有原子，并且是非周期的。</p>
+<p>不过更常见的做法，是用 <a href="../io/"><code>mdapy.io.read</code></a> 从文件读入，或者用<a href="../build/crystals/">结构构建函数</a>来搭建。</p>
+<p>MDAPY 会复制传入的数组，之后再改这些数组，不会影响体系。如果不给盒子，体系会得到一个包住所有原子的非周期盒子，最外侧的原子到盒子的面有 1 Å 的距离。</p>
 <h2 id="columns">列<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h2>
-<p>表中每个原子一行，列数任意。具有标准名称的列有固定的类型。每当设置这些列时（创建体系时，以及通过 <code>with_columns</code> 和 <code>with_table</code>），它们都会转换为该类型，因此 MDAPY 的其余部分可以依赖这一点：</p>
+<p>表里每个原子一行，列数不限。下面这些列有标准名称，类型是固定的。不管是创建体系，还是用 <code>with_columns</code> 或 <code>with_table</code> 设置这些列，MDAPY 都会把它们转换成表中的类型：</p>
 <table>
 <thead>
 <tr>
@@ -2325,7 +2325,7 @@
 <td><code>positions</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>位置，必需</td>
+<td>位置，必须有</td>
 </tr>
 <tr>
 <td><code>velocities</code></td>
@@ -2389,8 +2389,15 @@
 </tr>
 </tbody>
 </table>
-<p>会改变数值的转换将报错。数值较小的 <code>int64</code> 镜像标志会变为 <code>int32</code>，<code>1.0</code> 会变为类型 1，但 <code>1.5</code> 作为类型、<code>2**40</code> 作为镜像标志、<code>movable</code> 中的 <code>2</code> 都不合适，每个原子的值的个数不对也不行。标准列不得有缺失值，位置、速度、力、质量和电荷必须是有限值，质量须为正，类型至少为 1。其他列一律原样保留：数值、布尔值、文本和数值数组，例如<a href="../../analysis/ptm/">多面体模板匹配</a>的 <code>ptm_orientation</code>。<a href="../../reference/glossary/#per-atom-properties">术语表</a>列出了 MDAPY 自己写入的列。</p>
-<p><code>element</code> 列保存化学符号；其底层是原子序数，因此元素按文本比较，按原子序数排序：</p>
+<p>如果转换会改变数值，就会报错。例如，数值不大的 <code>int64</code> 镜像标志可以转成 <code>int32</code>，类型 <code>1.0</code> 可以转成 1；而类型写成 <code>1.5</code>，镜像标志写成 <code>2**40</code>，或者 <code>movable</code> 里出现 <code>2</code>，都会被拒绝，每个原子的数值个数不对也一样。此外，标准列还要满足这些条件：</p>
+<ul>
+<li>不能有缺失值；</li>
+<li>位置、速度、力、质量和电荷必须是有限值；</li>
+<li>质量必须为正；</li>
+<li>类型至少为 1。</li>
+</ul>
+<p>其他列按你给的原样保存，可以是数值、布尔值、文本，也可以是数值数组，例如<a href="../../analysis/ptm/">多面体模板匹配</a>的 <code>ptm_orientation</code>。MDAPY 自己会写入哪些列，见<a href="../../reference/glossary/#per-atom-properties">术语表</a>。</p>
+<p><code>element</code> 列显示的是化学符号，实际存的是原子序数。所以比较元素时用文本，排序时则按原子序数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">water</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># ['O', 'H', 'H']</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">water</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_physical</span><span class="p">()</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># [8, 1, 1]</span>
 </code></pre></div>
@@ -2405,11 +2412,11 @@
 <tbody>
 <tr>
 <td><code>system["name"]</code></td>
-<td>某一列、某一分量或某个表达式的值，每个原子一个，为只读的 NumPy 数组；<code>system["positions"]</code> 是以 Å 为单位的 (N, 3) 位置，不做复制。</td>
+<td>一列、一个分量或一个表达式的值，每个原子一个，是只读的 NumPy 数组。<code>system["positions"]</code> 返回 (N, 3) 的位置，单位 Å，不复制数据。</td>
 </tr>
 <tr>
 <td><code>table</code></td>
-<td>逐原子表，一个 polars DataFrame。</td>
+<td>每个原子一行的表，是 polars DataFrame。</td>
 </tr>
 <tr>
 <td><code>box</code></td>
@@ -2417,7 +2424,7 @@
 </tr>
 <tr>
 <td><code>info</code></td>
-<td>全局信息，只读的映射。</td>
+<td>全局值，只读的映射。</td>
 </tr>
 <tr>
 <td><code>topology</code></td>
@@ -2430,7 +2437,7 @@
 </tbody>
 </table>
 <h3 id="values-by-name">按名称取值<a class="headerlink" href="#values-by-name" title="Permanent link">&para;</a></h3>
-<p><code>system["name"]</code> 以 NumPy 数组给出每个原子的值。名称可以是一列、写作 <code>column.component</code> 的数组列分量，或基于各列的表达式，写法与 <a href="../selecting/#conditions-as-text"><code>filter</code> 的条件</a>相同：</p>
+<p><code>system["name"]</code> 返回一个 NumPy 数组，每个原子一个值。名称可以是一列，可以是数组列的一个分量（写成 <code>column.component</code>），也可以是由各列组成的表达式，写法和 <a href="../selecting/#conditions-as-text"><code>filter</code> 的条件</a>一样：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">alloy</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
@@ -2449,7 +2456,7 @@
 <tr>
 <th>名称</th>
 <th>示例</th>
-<th>给出</th>
+<th>返回</th>
 </tr>
 </thead>
 <tbody>
@@ -2470,32 +2477,43 @@
 </tr>
 </tbody>
 </table>
-<p>分量的命名与条件中相同：3 个值时为 <code>x</code>、<code>y</code>、<code>z</code>，4 个值时为 <code>x</code>、<code>y</code>、<code>z</code>、<code>w</code>，9 个值时按行为 <code>xx</code> 到 <code>zz</code>，任意个数时用从 0 开始的索引。对没有缺失值的数值，列或分量直接在原处读取，不做复制；表达式则需要计算。这些数组是只读的，因此不能通过它们改变体系。</p>
-<p>每一列都这样读取，位置也不例外：原子体系没有与某一列对应的属性，因此每一列都用同样的方式读取和修改，即通过 <code>system["name"]</code> 和 <a href="../changing/"><code>with_columns</code></a>。原子体系只能用名称索引：原子用 <a href="../selecting/"><code>filter</code>、<code>gather</code> 和 <code>sort</code></a> 来选取，而且体系不是可以循环遍历的原子序列。</p>
+<p>分量的名称也和条件里一样。每个原子有 3 个值时是 <code>x</code>、<code>y</code>、<code>z</code>，有 4 个值时是 <code>x</code>、<code>y</code>、<code>z</code>、<code>w</code>，有 9 个值时按行依次是 <code>xx</code> 到 <code>zz</code>。不管有几个值，都可以用从 0 开始的索引。</p>
+<p>读取没有缺失值的数值列或它的分量时，不复制数据；表达式则要先计算。返回的数组是只读的，不能通过它们修改体系。</p>
+<p>包括位置在内，所有列都用这种方式读取，用 <a href="../changing/"><code>with_columns</code></a> 修改，没有 <code>system.positions</code> 这样的属性。<code>system["name"]</code> 里的名称指的总是列，不是原子。要挑选原子，用 <a href="../selecting/"><code>filter</code>、<code>gather</code> 或 <code>sort</code></a>；原子体系也不能像原子列表那样循环遍历。</p>
 <h3 id="the-table">表<a class="headerlink" href="#the-table" title="Permanent link">&para;</a></h3>
-<p>其他内容都从表中读取。它是一个 polars DataFrame，polars 的所有操作都适用，例如按元素计数和求平均：</p>
+<p>其他需要都可以通过这张表来完成。它是 polars DataFrame，polars 的所有操作都能用，例如按元素计数、求平均：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">alloy</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"element"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">len</span><span class="p">(),</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"charge"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">alloy</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">arr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 最大的 z，按 polars 的写法</span>
 </code></pre></div>
-<p>这个表是体系自身那张表的副本：修改它不会改变体系。要得到修改后的体系，见<a href="../changing/">修改原子体系</a>。</p>
+<p><code>system.table</code> 是一份副本，改动它不会影响体系。要得到修改后的体系，见<a href="../changing/">修改原子体系</a>。</p>
 <h2 id="printing-a-system">打印原子体系<a class="headerlink" href="#printing-a-system" title="Permanent link">&para;</a></h2>
-<p><code>print(system)</code> 给出几行摘要：</p>
+<p><code>print(system)</code> 用几行文字概括一个体系：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>System: 108 atoms (Cu81 Ni27)
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  box:      10.8 × 10.8 × 10.8 Å, orthogonal, periodic x y z
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  columns:  positions (3), element, charge
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  info:     energy = -3.54, timestep = 1000
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  topology: 2 bonds, 1 angle
 </code></pre></div>
+<p>其中包括：</p>
 <ul>
-<li>原子数和元素，数目最多的元素排在最前；</li>
-<li>盒子：正交盒子给出各边长，原点不为零时给出原点；三斜盒子给出 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的长度和它们之间的夹角；以及周期方向；</li>
-<li>各列，数组列在括号中注明分量数；</li>
-<li>全局信息（如有）：数值和短文本给出其值，数组给出其形状；</li>
-<li>拓扑（如有）：每类项的数目。</li>
+<li>原子数和各种元素，数目最多的排在最前；</li>
+<li>盒子和它的周期方向。正交盒子显示三条边长，原点不为零时也显示原点；三斜盒子显示 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的长度和它们之间的夹角；</li>
+<li>各列的名称，数组列在括号里注明有几个分量；</li>
+<li>全局值（如果有）：数值和短文本直接显示，数组只显示形状；</li>
+<li>拓扑（如果有）：每一类各有多少项。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>输入不一致时，构造函数抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：<code>positions</code> 和 <code>table</code> 都未给出或同时给出，位置的形状不是 (N, 3) 或含非有限值，未知的化学符号，类型小于 1，标准列中有缺失值，值不适合标准列的类型，或拓扑索引超出原子数。</p>
-<!-- translated from 8108f621ebeb -->
+<p>遇到下面几种情况，构造函数会抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：</p>
+<ul>
+<li><code>positions</code> 和 <code>table</code> 都没有给，或者都给了；</li>
+<li>给了 <code>elements</code> 或 <code>types</code>，而表里已经有这一列；</li>
+<li>位置的形状不是 (N, 3)，或者有的数值不是有限数；</li>
+<li>某一列的数值个数不对；</li>
+<li>化学符号不认识，或者类型小于 1；</li>
+<li>标准列里有缺失值，或者有不符合其类型的值；</li>
+<li>拓扑里的原子索引超出了原子数。</li>
+</ul>
+<!-- translated from b131627ef4e2 -->
 
 
 

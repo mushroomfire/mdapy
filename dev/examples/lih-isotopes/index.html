@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2152,35 +2152,38 @@
 
 
 <h1 id="isotopes-of-lithium-hydride">Isotopes of lithium hydride<a class="headerlink" href="#isotopes-of-lithium-hydride" title="Permanent link">&para;</a></h1>
-<p>Light nuclei are quantum particles: even at absolute zero they move about their sites,
-and this zero-point motion pushes the atoms of a crystal apart. The lighter the
-isotope, the more it moves, and the larger the crystal. In lithium hydride, of the
-lightest atoms, the lattice parameter measured at room temperature over five isotopic
-compositions follows a = A μ^−1/2 + B, μ the reduced mass of the lithium and hydrogen
-atoms in atomic mass units, with A ≈ 0.054 Å
-(<a href="../../reference/references/#anderson1970">Anderson et al. 1970</a>): 0.02 Å from ⁶LiH to
-⁷LiT. Classical molecular
-dynamics, whose atoms are points, cannot see it: the masses of the atoms do not enter
-the equilibrium of a classical crystal. <a href="../../simulation/pimd/">Path integrals</a>
-can.</p>
+<p>Light nuclei are quantum particles. Even at absolute zero they move about their sites, and
+this zero-point motion makes the crystal expand. The lighter the isotope, the more it
+moves, and the larger the crystal is.</p>
+<p>Lithium hydride consists of very light atoms, so the effect is large. <a href="../../reference/references/#anderson1970">Anderson et al.
+(1970)</a> measured the lattice parameter of five
+isotopic compositions at room temperature. It follows a = A μ^−1/2 + B with A ≈ 0.054 Å
+u^1/2, where μ is the reduced mass of the lithium and the hydrogen atom in atomic mass
+units. From ⁶LiH to ⁷LiT, the lattice parameter changes by 0.02 Å.</p>
+<p>Classical molecular dynamics cannot reproduce this, because the equilibrium of a classical
+crystal does not depend on the masses of its atoms. <a href="../../simulation/pimd/">Path
+integrals</a> can.</p>
 <p>This page repeats the study of <a href="../../reference/references/#ying2025">Ying et al. (2025)</a>
-in MDAPY: the five compositions ⁶LiH, ⁷LiH, ⁶LiD, ⁷LiD and ⁷LiT at 298.15 K and zero
-pressure, with 40 beads, and classically.</p>
+in MDAPY. It computes the five compositions ⁶LiH, ⁷LiH, ⁶LiD, ⁷LiD and ⁷LiT at 298.15 K
+and zero pressure, with 40 beads and also classically.</p>
 <div class="admonition note">
 <p class="admonition-title">The model</p>
-<p>A NEP model of LiH trained by <a href="https://github.com/mushroomfire/torchnep">torchnep</a>
-(<a href="../../reference/references/#wu2026torchnep">Wu et al. 2026</a>) on the training set of
-Ying et al., labelled by DFT with the LDA, from the
-<a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP models</a>; the page
-downloads it. The LDA makes the lattice of LiH about 1.5 % smaller than measured,
-which leaves its isotope effect alone.</p>
+<p>The potential is a NEP model of LiH, trained by
+<a href="https://github.com/mushroomfire/torchnep">torchnep</a> (<a href="../../reference/references/#wu2026torchnep">Wu et al.
+2026</a>) on the training set of Ying et al.,
+whose labels come from DFT with the LDA. The script downloads it from the <a href="https://github.com/mushroomfire/TorchNEP_models">TorchNEP
+models</a>. With the LDA, the lattice of
+LiH is about 1.5 % smaller than measured, but the isotope effect
+comes out within 10 % of the measured one.</p>
 </div>
 <h2 id="one-composition">One composition<a class="headerlink" href="#one-composition" title="Permanent link">&para;</a></h2>
-<p>The rock-salt crystal of 6 × 6 × 6 cubic cells, 1728 atoms, gets the masses of its
-isotopes in a <code>mass</code> column; <code>beads=40</code> makes each atom a ring polymer of 40 beads.
-Langevin thermostats on the normal modes of the rings (PILE) and the isotropic barostat
-of Bussi, Zykova-Timan and Parrinello on their centroids hold 298.15 K and zero
-pressure for 50 ps, of which the last 25 give the lattice parameter:</p>
+<p>The rock-salt crystal has 6 × 6 × 6 cubic cells, that is 1728 atoms. A <code>mass</code> column
+contains the masses of the isotopes, and <code>beads=40</code> turns each atom into a ring polymer of
+40 beads.</p>
+<p>Langevin thermostats on the normal modes of the rings (PILE) keep the crystal at 298.15 K.
+The isotropic barostat of Bussi, Zykova-Timan and Parrinello, which acts on the centroids
+of the rings, keeps it at zero pressure. The run takes 50 ps, and the lattice parameter is
+the mean over the last 25 ps:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2218,7 +2221,7 @@ pressure for 50 ps, of which the last 25 give the lattice parameter:</p>
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">lattice</span><span class="p">(</span><span class="s2">"7Li"</span><span class="p">,</span> <span class="s2">"1H"</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
 </code></pre></div>
-<p>A run of 40 beads takes about four hours on a V100 GPU, a classical one four minutes.</p>
+<p>A run with 40 beads takes about four hours on a V100 GPU, a classical one four minutes.</p>
 <h2 id="the-isotope-effect">The isotope effect<a class="headerlink" href="#the-isotope-effect" title="Permanent link">&para;</a></h2>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2250,8 +2253,9 @@ pressure for 50 ps, of which the last 25 give the lattice parameter:</p>
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/lih-isotopes"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
-<p>The lattice parameter, the mean over the last 25 ps and its standard error, and the
-kinetic energy of the nuclei by the centroid-virial estimator:</p>
+<p>The table lists the lattice parameter, which is the mean over the last 25 ps with its
+standard error, and the kinetic energy of the nuclei from the centroid-virial estimator,
+the column <code>kinetic_energy</code> of <code>thermo</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2301,30 +2305,32 @@ kinetic energy of the nuclei by the centroid-virial estimator:</p>
 </tbody>
 </table>
 <p><img alt="The lattice parameter of the five compositions of LiH against the inverse root of their reduced mass, with path integrals and classically" src="../images/lih-isotopes.png" /></p>
-<p><em>The lattice parameter of the five compositions at 298.15 K and zero pressure. Classical
-nuclei give 3.9835 Å for all five; with path integrals, the lighter the nuclei the
-larger the crystal, on a straight line in μ^−1/2.</em></p>
+<p><em>The lattice parameter of the five compositions at 298.15 K and zero pressure. With
+classical nuclei, it is 3.9835 Å for all five. With path integrals, the crystal is larger
+the lighter the nuclei are, and the points lie on a straight line in μ^−1/2.</em></p>
 <ul>
-<li><strong>The slope</strong> A = 0.0495 ± 0.0004 Å, against 0.051 of Ying et al., with 8000 atoms and
-  their own NEP of the same data, and 0.054 measured by Anderson et al.</li>
-<li><strong>The zero-point expansion</strong>, the difference from the classical crystal, is 0.019 Å
-  for ⁷LiT and 0.039 Å for ⁶LiH, 0.5 to 1 %. The kinetic energy of the nuclei, 52 to
-  66 meV per atom, is 1.4 to 1.7 times the classical 3/2 k_B T = 38.5 meV.</li>
-<li><strong>The lattice parameter</strong> itself, 4.021 Å for ⁷LiH, is 1.5 % below the measured
-  4.08 Å: the LDA of the training set, as Ying et al. note; the slope agrees with the
-  measured one all the same.</li>
+<li><strong>The slope</strong> A is 0.0495 ± 0.0004 Å u^1/2. Ying et al. obtained 0.051 Å u^1/2, with
+  8000 atoms and their own NEP model of the same data, and Anderson et al. measured 0.054
+  Å u^1/2.</li>
+<li><strong>The zero-point expansion</strong> is the difference from the classical crystal. It is 0.019 Å
+  for ⁷LiT and 0.039 Å for ⁶LiH, that is 0.5 to 1 %. The kinetic energy of the nuclei is
+  52 to 66 meV per atom, which is 1.4 to 1.7 times the classical 3/2 k_B T = 38.5 meV.</li>
+<li><strong>The lattice parameter</strong> itself is 4.021 Å for ⁷LiH, 1.5 % below the measured 4.08 Å.
+  The cause is the LDA of the training set, as Ying et al. note. The slope is still
+  within 10 % of the measured one.</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/pimd/">Path integrals</a>, their thermostats, barostat and
+<li><a href="../../simulation/pimd/">Path integrals</a>, with their thermostats, barostat and
   estimators.</li>
 <li><a href="../../simulation/gpu/">Molecular dynamics on the GPU</a>.</li>
 </ul>
 <div class="admonition quote">
 <p class="admonition-title">Please cite</p>
-<p>The study and its training set: <a href="../../reference/references/#ying2025">Ying et al. (2025)</a>;
-the model: <a href="../../reference/references/#wu2026torchnep">Wu et al. (2026)</a>; the
-measurements: <a href="../../reference/references/#anderson1970">Anderson et al. (1970)</a>.</p>
+<p>The study and its training set: <a href="../../reference/references/#ying2025">Ying et al.
+(2025)</a>; the model: <a href="../../reference/references/#wu2026torchnep">Wu et al.
+(2026)</a>; the measurements: <a href="../../reference/references/#anderson1970">Anderson et al.
+(1970)</a>.</p>
 </div>
 <p>Next: <a href="../shock/">Shock and spall in copper</a>.</p>
 

@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2218,17 +2218,18 @@
 
 
 <h1 id="running-lammps-from-mdapy">Running LAMMPS from MDAPY<a class="headerlink" href="#running-lammps-from-mdapy" title="Permanent link">&para;</a></h1>
-<p><a href="../../simulation/running/"><code>MolecularDynamics</code></a> runs molecular dynamics in
-LAMMPS from Python: the atoms come from a <code>System</code>, LAMMPS moves them, and MDAPY
-keeps the thermodynamic state and the atoms along the way, which its analyses read
-as they are. This page heats copper until it melts and stretches it at two
-temperatures, then says what the interface is not made for, and how to run LAMMPS
-on several threads or a GPU with Kokkos.</p>
-<p>It needs the Python module of LAMMPS, built with the styles of the potential, as the
+<p>If your potential is one of LAMMPS, <a href="../../simulation/running/"><code>MolecularDynamics</code></a> runs
+the MD in LAMMPS, from Python. The atoms come from a <code>System</code>, and LAMMPS moves them.
+MDAPY records the thermodynamic state and the atoms during the run, in a form that its
+analyses can use directly.</p>
+<p>This page heats copper until it melts, and then stretches it at two temperatures. At the
+end, it explains what this interface is not made for, and how to run LAMMPS on several
+threads or on a GPU with Kokkos.</p>
+<p>You need the Python module of LAMMPS, built with the styles of your potential, as the
 <a href="https://docs.lammps.org/Python_install.html">LAMMPS documentation</a> describes. The
-potential is a <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a>: any
-interaction that LAMMPS computes in metal units. Here, the EAM potential of Zhou et
-al. for copper, which MDAPY writes as a file for LAMMPS:</p>
+potential is a <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a>, which can be any
+interaction that LAMMPS computes in metal units. This page uses the EAM potential of Zhou
+et al. for copper, which MDAPY writes to a file for LAMMPS:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2242,8 +2243,9 @@ al. for copper, which MDAPY writes as a file for LAMMPS:</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 </code></pre></div>
 <h2 id="heating-until-it-melts">Heating until it melts<a class="headerlink" href="#heating-until-it-melts" title="Permanent link">&para;</a></h2>
-<p>Start at 300 K and zero pressure for 10 ps, then heat from 300 to 2200 K in 100 ps,
-keeping the atoms every 5 ps. The 55000 steps of 864 atoms take about half a minute:</p>
+<p>The run starts with 10 ps at 300 K and zero pressure. It then heats the crystal from 300
+to 2200 K in 100 ps and records the atoms every 5 ps. The 55000 steps with 864 atoms take
+about half a minute:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -2258,10 +2260,9 @@ keeping the atoms every 5 ps. The 55000 steps of 864 atoms take about half a min
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="p">)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">thermo</span><span class="p">,</span> <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span><span class="p">,</span> <span class="n">md</span><span class="o">.</span><span class="n">frames</span>
 </code></pre></div>
-<p><code>thermo</code> is a polars table of the state every 500 steps; <code>frames</code> are the atoms
-every 2500 steps, each a <code>System</code>. The order of the atoms by the
-<a href="../../analysis/steinhardt/">bonds of q6</a> tells the solid
-from the liquid:</p>
+<p><code>thermo</code> is a polars table with the state at every 500 steps. <code>frames</code> is a list with the
+atoms at every 2500 steps, each as a <code>System</code>. To tell the solid from the liquid, use the
+order of the atoms, which follows from the <a href="../../analysis/steinhardt/">bonds of q6</a>:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SteinhardtParameters</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2291,17 +2292,19 @@ from the liquid:</p>
 <a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/md-melting"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Potential energy, volume and solid fraction of copper heated from 300 to 2200 K" src="../images/md-melting.png" /></p>
-<p><em>a, b: the energy and the volume rise steadily with temperature, and jump where the
-crystal melts. c: the atoms in solid surroundings, by their bonds of q6.</em></p>
-<p>The crystal melts at about 1550 K. Without a surface to start from, a crystal melts only
-well above its melting point, and heated at 19 K/ps it has little time to do so; the
-temperature at which the solid and the liquid coexist is the melting point, which
-<a href="../../properties/melting-point/"><code>melting_point</code></a> finds from a box that
-holds both.</p>
+<p><em>Copper heated from 300 to 2200 K. a, b: the potential energy and the volume rise steadily
+with the temperature and jump where the crystal melts. c: the fraction of atoms in solid
+surroundings, found from their bonds of q6.</em></p>
+<p>The crystal melts at about 1550 K, which is not its melting point. A crystal without a
+surface, where melting could start, melts only well above its melting point. Heating at 19
+K/ps also leaves it little time to melt. The melting point is the temperature at which the
+solid and the liquid coexist, and <a href="../../properties/melting-point/"><code>melting_point</code></a> finds
+it with a box that contains both.</p>
 <h2 id="stretching-at-constant-temperature">Stretching at constant temperature<a class="headerlink" href="#stretching-at-constant-temperature" title="Permanent link">&para;</a></h2>
-<p>A <a href="../../simulation/deformation/"><code>Deform</code></a> among the <code>controls</code> of <code>run</code>
-stretches the box along x by 0.1 % per ps, to 10 %, at 1 K and at 300 K, after the box
-has relaxed at zero pressure; in LAMMPS it is <code>fix deform</code>:</p>
+<p>To stretch the box during a run, pass a <a href="../../simulation/deformation/"><code>Deform</code></a> in the
+<code>controls</code> of <code>run</code>. LAMMPS then uses its <code>fix deform</code>. The box first relaxes at zero
+pressure and is then stretched along x by 0.1 % per ps, up to 10 %. This is done at 1 K
+and at 300 K:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation.controls</span><span class="w"> </span><span class="kn">import</span> <span class="n">Deform</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -2329,8 +2332,8 @@ has relaxed at zero pressure; in LAMMPS it is <code>fix deform</code>:</p>
 <a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="n">stress</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">stretched</span><span class="p">[</span><span class="s2">"stress"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
 <a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="n">curves</span><span class="p">[</span><span class="n">temperature</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">volume</span> <span class="o">/</span> <span class="n">volume</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">stress</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
-<p>The same strains without heat: the stress of the strained crystal, as the potential
-gives it.</p>
+<p>For comparison, the next code computes the stress of the crystal at the same strains
+without any motion of the atoms, and draws the curves:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
@@ -2352,14 +2355,17 @@ gives it.</p>
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/md-stretch"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Stress against strain of copper stretched along x at 1 K and 300 K, and at 0 K without dynamics" src="../images/md-stretch.png" /></p>
-<p><em>At 1 K the run follows the stress of the static crystal up to some 7 % strain, where
-the crystal gives way and its stress stops rising; the static crystal, held perfect,
-goes on. At 300 K the crystal is softer. The curves bend from the start: the
-stiffness of copper, 168.5 GPa at zero strain for this potential, falls as it is
-stretched.</em></p>
-<p>The box keeps its size along y and z, so this is uniaxial strain. For a uniaxial
-stress, with y and z free under zero pressure, <code>ensemble="npt"</code> with <code>pressure=0.0</code> and
-<code>barostat="aniso"</code> beside the <code>Deform</code> holds them at zero stress.</p>
+<p><em>The stress of copper stretched along x, from MD at 1 K and 300 K (lines) and from the
+static crystal (points).</em></p>
+<p>At 1 K, the stress in the MD follows that of the static crystal up to a strain of about 7
+%. There the crystal gives way: its stress drops and then rises only slowly. The static
+crystal cannot give way, because its atoms stay on the perfect lattice, so its stress
+continues to rise. At 300 K the crystal is softer until it gives way. The curves bend from
+the start, because the stiffness of copper falls as it is stretched. For this potential,
+it is 168.5 GPa at zero strain.</p>
+<p>The box keeps its size along y and z, so this is a uniaxial strain. For a uniaxial stress,
+y and z have to be free. Combine the <code>Deform</code> with <code>ensemble="npt"</code>, <code>pressure=0.0</code> and
+<code>barostat="aniso"</code>, which keep the stress along y and z at zero.</p>
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2375,42 +2381,40 @@ stress, with y and z free under zero pressure, <code>ensemble="npt"</code> with 
 </tr>
 <tr>
 <td>Heat, cool, compress</td>
-<td>a pair, <code>temperature=(300, 2200)</code> or <code>pressure=(0, 10)</code>, changes from the first value to the second along the run</td>
+<td>with a pair, <code>temperature=(300, 2200)</code> or <code>pressure=(0, 10)</code>, the value changes from the first to the second during the run</td>
 </tr>
 <tr>
 <td>Let the box change shape</td>
 <td><code>barostat="aniso"</code> along each axis, <code>"tri"</code> in any way, <code>"xy"</code> in the plane of a <a href="../../properties/sheets/">sheet</a></td>
 </tr>
 <tr>
-<td>Keep the atoms for analysis</td>
-<td><code>save_every=</code> gives <code>frames</code>, each a <code>System</code> for any analysis of MDAPY; <code>md.iterate(steps, save_every=...)</code> gives them one at a time as the run goes, for a file or an analysis, keeping none</td>
+<td>Record the atoms for an analysis</td>
+<td><code>save_every=</code> fills <code>frames</code>, each frame a <code>System</code> for any analysis of MDAPY; <code>md.iterate(steps, save_every=...)</code> gives you the frames one at a time during the run, for a file or an analysis, and stores none</td>
 </tr>
 <tr>
-<td>Go on from the end</td>
-<td><code>md.system</code> holds the atoms, with velocities and images, for <a href="../../simulation/minimize/"><code>minimize</code></a>, an analysis or a file</td>
+<td>Continue from the end</td>
+<td><code>md.system</code> contains the atoms, with velocities and images, for <a href="../../simulation/minimize/"><code>minimize</code></a>, an analysis or a file</td>
 </tr>
 <tr>
 <td>Hold, move, push or heat groups of atoms, deform the box</td>
-<td><code>controls=</code> of <code>run</code>: <code>Hold</code>, <code>Move</code>, <code>AddForce</code>, <code>Langevin</code> and <code>Deform</code>, which become the fixes of LAMMPS (<a href="../../simulation/controls/">Groups and controls</a>)</td>
+<td><code>controls=</code> of <code>run</code>: <code>Hold</code>, <code>Move</code>, <code>AddForce</code>, <code>Langevin</code> and <code>Deform</code>, which become fixes of LAMMPS (<a href="../../simulation/controls/">Groups and controls</a>)</td>
 </tr>
 <tr>
 <td>Add a fix or a compute of LAMMPS</td>
-<td><code>md.command(...)</code> before <code>run</code>, and <code>unfix</code> after</td>
+<td><code>md.command(...)</code> before <code>run</code>, and <code>unfix</code> after it</td>
 </tr>
 <tr>
-<td>Read what LAMMPS holds</td>
-<td><code>md.lammps</code>, the LAMMPS instance, such as <code>md.lammps.get_thermo("pe")</code> or <code>extract_compute</code></td>
+<td>Read data from LAMMPS</td>
+<td><code>md.lammps</code>, the LAMMPS instance, for example <code>md.lammps.get_thermo("pe")</code> or <code>extract_compute</code></td>
 </tr>
 </tbody>
 </table>
-<p>Several functions of MDAPY run their molecular dynamics this way:
-<a href="../../properties/md-elastic/">elastic constants</a>,
-<a href="../../properties/free-energy/">free energies</a>,
-<a href="../../properties/melting-point/">melting points</a>,
-<a href="../../properties/pressure-temperature/">pressure–temperature diagrams</a> and
-<a href="../../properties/stacking-fault-temperature/">stacking faults at a temperature</a>;
-<a href="../../properties/thermal-phonons/">phonons at a temperature</a> run theirs in
-MDAPY, or in LAMMPS for a LAMMPS calculator.</p>
+<p>Several calculations of properties also run their MD in LAMMPS when you give them a LAMMPS
+calculator: <a href="../../properties/md-elastic/">elastic constants</a>, <a href="../../properties/free-energy/">free
+energies</a>, <a href="../../properties/melting-point/">melting points</a>,
+<a href="../../properties/pressure-temperature/">pressure–temperature diagrams</a>, <a href="../../properties/stacking-fault-temperature/">stacking faults
+at a temperature</a> and <a href="../../properties/thermal-phonons/">phonons at a
+temperature</a>.</p>
 <h2 id="what-it-is-not-made-for">What it is not made for<a class="headerlink" href="#what-it-is-not-made-for" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2423,36 +2427,33 @@ MDAPY, or in LAMMPS for a LAMMPS calculator.</p>
 <tbody>
 <tr>
 <td>Charges, bonds and molecules: ReaxFF with charge equilibration, water, polymers</td>
-<td>LAMMPS holds the atoms as <code>atom_style atomic</code>: positions, velocities and types</td>
+<td>LAMMPS stores the atoms as <code>atom_style atomic</code>: positions, velocities and types</td>
 <td>an input script of LAMMPS; read its dump files with <a href="../../structures/trajectory/"><code>mdapy.io.read_trajectory</code></a></td>
 </tr>
 <tr>
 <td>Units other than metal</td>
-<td>the units of MDAPY are those of metal: Å, eV, ps</td>
+<td>MDAPY uses the metal units: Å, eV, ps</td>
 <td>a potential for metal units</td>
 </tr>
 <tr>
-<td>Many nodes, with MPI</td>
-<td>MDAPY runs LAMMPS in its own process</td>
-<td>Kokkos on the threads of one node or a GPU (below); for more, <code>mpirun</code> with an input script, and MDAPY on its dump files</td>
-</tr>
-<tr>
-<td>An integrator of one's own, such as <code>fix nvt/sllod</code> for a shear flow</td>
+<td>An integrator of your own, such as <code>fix nvt/sllod</code> for a shear flow</td>
 <td>each <code>run</code> adds its thermostat or barostat, and a second one would move the atoms twice</td>
-<td>the fixes and <code>md.command("run 10000")</code>: <code>thermo</code> and <code>frames</code> record only <code>run</code>, and <code>md.system</code> reads the atoms after</td>
+<td>the fixes and <code>md.command("run 10000")</code>; <code>thermo</code> and <code>frames</code> record only <code>run</code>, but <code>md.system</code> reads the atoms afterwards</td>
 </tr>
 <tr>
 <td>Many frames of a large system in <code>frames</code></td>
 <td><code>frames</code> stay in memory</td>
-<td><code>mdapy.io.write(path, md.iterate(...))</code>, which writes them as the run goes (<a href="../../simulation/records/#frames-in-files">Frames in files</a>), or <code>md.command("dump ...")</code>; read with <code>mdapy.io.read_trajectory</code></td>
+<td><code>mdapy.io.write(path, md.iterate(...))</code>, which writes them during the run (<a href="../../simulation/records/#frames-in-files">Frames in files</a>), or <code>md.command("dump ...")</code>; read them with <code>mdapy.io.read_trajectory</code></td>
 </tr>
 </tbody>
 </table>
+<p>A run on many processes or nodes is possible. Start the same script with <code>mpirun</code>, as
+<a href="../mpi/">LAMMPS on many processes with MPI</a> shows.</p>
 <h2 id="several-threads-and-gpus-with-kokkos">Several threads and GPUs with Kokkos<a class="headerlink" href="#several-threads-and-gpus-with-kokkos" title="Permanent link">&para;</a></h2>
-<p>LAMMPS built with the <a href="https://docs.lammps.org/Speed_kokkos.html">KOKKOS package</a>
-runs its styles on the threads of a processor or on a GPU. The <code>cmdargs</code> of the
-calculator switch it on; <code>-sf kk</code> takes the Kokkos version of each style, here
-<code>eam/alloy/kk</code>:</p>
+<p>If LAMMPS was built with the <a href="https://docs.lammps.org/Speed_kokkos.html">KOKKOS package</a>,
+it can run its styles on several threads of the CPU or on a GPU. You switch this on with
+the <code>cmdargs</code> of the calculator. The argument <code>-sf kk</code> selects the Kokkos version of each
+style, here <code>eam/alloy/kk</code>:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">threads</span> <span class="o">=</span> <span class="n">LAMMPS</span><span class="p">(</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="s2">"pair_style eam/alloy</span><span class="se">\n</span><span class="s2">pair_coeff * * Cu_zhou.eam.alloy Cu"</span><span class="p">,</span>
@@ -2481,22 +2482,22 @@ calculator switch it on; <code>-sf kk</code> takes the Kokkos version of each st
 </tr>
 </tbody>
 </table>
-<p>The rest stays as it was: <code>MolecularDynamics(crystal, threads)</code>, and the same results
-but for rounding. A style without a Kokkos version runs as before, on one thread;
-LAMMPS says which runs where in its log, which <code>"-log", "md.log"</code> in <code>cmdargs</code> keeps:
-<code>KOKKOS mode ... is enabled</code> and <code>pair eam/alloy/kk</code>. Kokkos starts once in a
-process, so the settings of the first instance with Kokkos hold for the others, and
-MDAPY shuts it down when Python exits. The
-<a href="../crconi/#from-molecular-dynamics">example of CrCoNi</a> runs its molecular dynamics
-on a GPU in this way, with <code>pair_style nep/kk</code>.</p>
+<p>Everything else stays the same: you call <code>MolecularDynamics(crystal, threads)</code>, and the
+results agree except for rounding. A style without a Kokkos version runs as before, on one
+thread. To see which style runs where, keep the log of LAMMPS by adding <code>"-log", "md.log"</code>
+to <code>cmdargs</code>, and look for <code>KOKKOS mode ... is enabled</code> and <code>pair eam/alloy/kk</code>.</p>
+<p>Kokkos starts only once in a process. The settings of the first instance with Kokkos
+therefore also apply to all later ones. MDAPY shuts Kokkos down when Python exits. The
+<a href="../crconi/#from-molecular-dynamics">example of CrCoNi</a> runs its MD on a GPU in this way,
+with <code>pair_style nep/kk</code>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/potentials/lammps/">The LAMMPS calculator</a> and
-  <a href="../../simulation/running/">Running molecular dynamics</a>.</li>
+<li><a href="../../simulation/potentials/lammps/">The LAMMPS calculator</a> and <a href="../../simulation/running/">Running molecular
+  dynamics</a>.</li>
 <li><a href="../../simulation/controls/">Groups and controls</a> and
   <a href="../../simulation/deformation/">Deformation</a>.</li>
-<li><a href="../../simulation/records/">Records and frames</a> and
-  <a href="../../analysis/steinhardt/">Steinhardt parameters</a>.</li>
+<li><a href="../../simulation/records/">Records and frames</a> and <a href="../../analysis/steinhardt/">Steinhardt
+  parameters</a>.</li>
 </ul>
 <p>Next, in Properties: <a href="../defect-energies/">Defect energies of copper</a>.</p>
 

@@ -2,14 +2,15 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix indent`</p>
 
-`Indenter`, a [control](controls.md) of a run of [molecular dynamics](running.md), is a
-virtual indenter, as LAMMPS's `fix indent`: a sphere, a cylinder or the region beyond a
-plane that pushes the atoms inside it out with a force $K d^2$, $d$ how far inside.
-Moved at a constant velocity into a crystal, it indents it; the force of the atoms on
-it is the load.
+To press a tip into a crystal and record the load, use `Indenter`. This
+[control](controls.md) of [molecular dynamics](running.md) is a virtual indenter like
+`fix indent` of LAMMPS: a sphere, a cylinder or the region beyond a plane. It pushes out the
+atoms inside it with a force $K d^2$, where $d$ is how far an atom is inside. When the
+indenter moves into a crystal at a constant velocity, the force of the atoms on it is the
+load.
 
-A sphere of 4 nm pressed into a film of copper 36 nm thick at 50 m/s, on a
-[GPU](gpu.md):
+The example presses a sphere with a radius of 4 nm into a copper film 36 nm thick at 50 m/s,
+on a [GPU](gpu.md):
 
 <!-- skip-test -->
 ```python
@@ -46,9 +47,9 @@ with MolecularDynamics(warm, copper, timestep=0.002) as md:
     thermo, deepest = md.thermo, md.system
 ```
 
-The load against the depth below the surface, which the indenter reaches after 4 ps,
-with the curve of Hertz for an elastic contact fitted to the first 5 Å,
-$P = \tfrac{4}{3} E^* R^{1/2} h^{3/2}$:
+The indenter reaches the surface after 4 ps. Plot the load against the depth below the
+surface, together with the curve of Hertz for an elastic contact,
+$P = \tfrac{4}{3} E^* R^{1/2} h^{3/2}$, fitted to the first 5 Å:
 
 <!-- skip-test -->
 ```python
@@ -77,14 +78,17 @@ with plot.style():
 
 ![The load on a sphere of 4 nm pressed into copper against its depth, with the curve of Hertz](images/indentation-load.png)
 
-*The load follows the elastic contact of Hertz, with a reduced modulus of 84 GPa, to
-about 8 Å; then the crystal yields under the indenter, and the load grows more slowly,
-falling back by 20 to 30 nN at times as dislocations nucleate and glide away, to 310 nN
-at 20 Å. The run took 8 minutes on one V100.*
+*Load on the sphere against its depth, with the fitted curve of Hertz. To about 8 Å the load
+follows the elastic contact, with a reduced modulus of 84 GPa. Then the crystal yields under
+the indenter and the load grows more slowly, to 310 nN at 20 Å. At times it falls by 20 to
+30 nN, when dislocations nucleate and glide away.*
 
-The film at the deepest: the atoms that are not fcc by the
-[common neighbor analysis](../analysis/cna.md), but those of its top surface, and the
-dislocation lines of the [dislocation analysis](../analysis/dislocations.md):
+The run took 8 minutes on one V100.
+
+Two pictures show the film at the largest depth. The first contains the atoms that are not
+fcc by the [common neighbor analysis](../analysis/cna.md), without those of the top surface.
+The second contains the dislocation lines from the [dislocation
+analysis](../analysis/dislocations.md):
 
 <!-- skip-test -->
 ```python
@@ -134,62 +138,74 @@ write_png("images/indentation-defects.png", np.hstack(pictures))
 
 ![The stacking faults and the dislocation lines under a sphere pressed 2 nm into copper](images/indentation-defects.png)
 
-*Left, under the dent, the atoms of the contact in white, stacking faults on the four
-{111} planes, two layers of hcp atoms each, run out from the indenter, bounded by partial
-dislocations: some 9300 hcp atoms at 20 Å. Loops of them have glided away along ⟨110⟩,
-the deepest halfway through the film, whose lower half stays fcc. The atoms scattered
-through the film are taken out of fcc for a moment by the vibrations at 300 K. Right, the
-dislocation lines in the colors of the families of their Burgers vectors: 481 nm of lines,
-426 nm of them Shockley partials (amber) at the edges of the faults, with stair-rods
-(magenta) and Hirth locks (green) where faults on two {111} planes meet, which close the
-loops that glide away.*
+*Left: the atoms that are not fcc under the indenter at a depth of 20 Å. Right: the
+dislocation lines, in the colors of the families of their Burgers vectors.*
+
+**Stacking faults (left).** The atoms of the contact are white. Stacking faults, each two
+layers of hcp atoms, extend from the indenter on the four {111} planes and are bounded by
+partial dislocations. There are about 9300 hcp atoms. Loops of these faults have glided away
+along ⟨110⟩, the deepest one halfway through the film. The lower half of the film stays fcc.
+The atoms scattered through the film are classified as not fcc only for a moment, because of
+the vibrations at 300 K.
+
+**Dislocations (right).** The lines have a total length of 481 nm. Of these, 426 nm are
+Shockley partials (amber) at the edges of the faults. Stair-rods (magenta) and Hirth locks
+(green) lie where faults on two {111} planes meet. They close the loops that glide away.
 
 ## Parameters
 
-`Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None,
-side=None, stiffness=10.0, velocity=None, name=None)`, given to `run` or `iterate` by
-`controls`.
+`Indenter(shape="sphere", *, center=None, radius=None, axis=None, position=None, side=None, stiffness=10.0, velocity=None, name=None)`
+is passed to `run` or `iterate` as `controls`.
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `shape` | str | `"sphere"` | | `"sphere"`, `"cylinder"` along `axis`, or `"plane"` across `axis` |
 | `center` | (3,) float64 | | Å | the center of the sphere, or a point on the axis of the cylinder, at the start of the run |
-| `radius` | float64 | | Å | the radius of the sphere or of the cylinder, not negative |
-| `axis` | str | `None` | | `"x"`, `"y"` or `"z"`: the axis of the cylinder, or that across the plane |
+| `radius` | float64 | | Å | the radius of the sphere or of the cylinder, 0 or larger |
+| `axis` | str | `None` | | `"x"`, `"y"` or `"z"`: the axis of the cylinder, or the axis normal to the plane. A sphere has none |
 | `position` | float64 | | Å | the coordinate of the plane along its axis at the start of the run |
-| `side` | str | `"out"` for a sphere or a cylinder | | `"out"` pushes the atoms out of it, `"in"` keeps them inside it; for a plane `"low"` or `"high"`, the side it fills |
-| `stiffness` | float64 | 10.0 | eV/Å³ | $K$, not negative |
+| `side` | str | `"out"` for a sphere or a cylinder | | for a sphere or a cylinder, `"out"` pushes the atoms out of it and `"in"` keeps them inside it. For a plane, `"low"` or `"high"` is the side that it fills; there is no default |
+| `stiffness` | float64 | 10.0 | eV/Å³ | the constant $K$, 0 or larger |
 | `velocity` | (3,) float64, or float64 for a plane | `None`, still | Å/ps | the velocity of the center, or of the plane along its axis |
-| `name` | str | `None` | | records `<name>_force`, (3,) float64 in eV/Å, the force of the atoms on the indenter, and `<name>_energy` in eV |
+| `name` | str | `None` | | with a name, `thermo` records `<name>_force`, the force of the atoms on the indenter ((3,) float64, eV/Å), and `<name>_energy` (eV) |
 
 ## How it acts
 
-- After the forces of the potential, each atom at a distance $r$ from the center of a
-  sphere, or from the axis of a cylinder, with $r < R$, feels $K (R - r)^2$ out along
-  $r$, and the indenter as much back; its energy is $K (R - r)^3 / 3$. With `side="in"`
-  an atom outside, $r > R$, feels $K (r - R)^2$ back in. An atom past a plane by $d$
-  feels $K d^2$ back across it.
-- The distances are those of the nearest periodic image, as LAMMPS takes them. The
-  energy of the indenter is not part of the potential energy, and its forces not part
-  of the stress.
-- A moving indenter starts where it is given at the start of the run; a run that goes
-  on from another needs the position it reached. Held atoms stay held, their forces of
-  the indenter removed with the others.
-- A rigid indenter of atoms, such as a tip cut from diamond, is a group that a
-  [`Move`](controls.md) moves; the force on it is recorded with the name of the `Move`.
-- In LAMMPS it is `fix indent` with `units box`, a moving coordinate an equal-style
-  variable of the steps of the run; the runs are those of MDAPY, step by step. On the
-  [GPU](gpu.md) the indenters act on the device as on the processor.
+- **Force.** MDAPY adds the forces of the indenter after those of the potential. An atom at
+  a distance $r < R$ from the center of a sphere, or from the axis of a cylinder, is pushed
+  outward along $r$ with the force $K (R - r)^2$. The opposite force acts on the indenter.
+  The energy is $K (R - r)^3 / 3$. With `side="in"` an atom outside, at $r > R$, is pushed
+  back in with $K (r - R)^2$. An atom that is past a plane by $d$ is pushed back across it
+  with $K d^2$.
+- **Periodic images.** The distances are those to the nearest periodic image, as in LAMMPS.
+- **What is recorded.** The energy of the indenter is not part of the potential energy, and
+  its forces are not part of the stress.
+- **Several runs.** A moving indenter starts each run at the place that you give. If a run
+  continues another one, give the position that the indenter had reached.
+- **Held atoms** stay held: the forces of the indenter on them are removed like all others.
+- **An indenter made of atoms**, such as a rigid tip cut from diamond, is a group of atoms
+  that a [`Move`](controls.md) moves. The force on it is recorded with the name of the
+  `Move`.
+- **In LAMMPS** the indenter is `fix indent` with `units box`, and a moving coordinate is an
+  equal-style variable of the steps of the run. These runs agree with those of MDAPY step by
+  step.
 
 ## Errors
 
 `Indenter` raises `InvalidParameter` for a shape other than `"sphere"`, `"cylinder"` or
-`"plane"`, a stiffness or radius that is negative, and the parameters of one shape given
-to another or missing: a sphere or a cylinder without a center or a radius, with a
-position, or with a side other than `"out"` or `"in"`; a cylinder or a plane without an
-axis; a plane without a finite position, without a side `"low"` or `"high"`, with a
-center or a radius, or with a velocity that is not one number. `run` and `iterate` raise
-it for two controls of one name, an indenter with a [`Deform`](deformation.md), a moving
-one with an [`AdaptiveTimestep`](adaptive-timestep.md), a box whose first vector is not
-along x or whose second is not in the xy plane, and a plane across an axis along which
-the box is periodic.
+`"plane"`, for a negative stiffness or radius, and when a parameter is missing or belongs to
+another shape:
+
+| Shape | Needs | Refuses |
+|---|---|---|
+| sphere | a center and a radius | an axis, a position, or a side other than `"out"` or `"in"` |
+| cylinder | a center, a radius and an axis | a position, or a side other than `"out"` or `"in"` |
+| plane | an axis, a finite position, and a side `"low"` or `"high"` | a center, a radius, or a velocity that is not one number |
+
+`run` and `iterate` raise it when
+
+- two controls have the same name;
+- an indenter runs with a [`Deform`](deformation.md), or a moving one with an
+  [`AdaptiveTimestep`](adaptive-timestep.md);
+- the first vector of the box is not along x, or the second is not in the xy plane;
+- the box is periodic along the axis of a plane.

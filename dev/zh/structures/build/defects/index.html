@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1553,6 +1553,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1575,14 +1640,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1630,6 +1695,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1648,14 +1717,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1798,75 +1867,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2246,7 +2246,12 @@
 
 
 <h1 id="_1">点缺陷、层错与表面<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>add_vacancies</code>、<code>add_interstitials</code> 和 <code>substitute</code> 制造点缺陷；<code>slip</code> 移动某平面以上的原子，用于层错；<code>add_vacuum</code> 撑大盒子加入真空，得到带两个表面的平板：即计算空位形成能、层错能和表面能所需的构型。</p>
+<p>要计算空位、层错或表面的能量，就要把含有它的晶体和完美晶体作比较。下面这些函数用来搭建有缺陷的晶体：</p>
+<ul>
+<li><code>add_vacancies</code>、<code>add_interstitials</code> 和 <code>substitute</code> 产生点缺陷。</li>
+<li><code>slip</code> 移动某个平面以上的原子，从而产生层错。</li>
+<li><code>add_vacuum</code> 把盒子加长，让晶体变成有两个表面的平板模型。</li>
+</ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">add_interstitials</span><span class="p">,</span>
@@ -2264,7 +2269,7 @@
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">hydrogen</span> <span class="o">=</span> <span class="n">add_interstitials</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">nickel</span> <span class="o">=</span> <span class="n">substitute</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 本征层错：在 (111) 面上滑移 1/6 [11-2]</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 内禀层错：在 (111) 面上滑移 1/6 [11-2]</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="s2">"fcc"</span><span class="p">,</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">a</span><span class="p">,</span>
@@ -2275,7 +2280,7 @@
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">fault</span> <span class="o">=</span> <span class="n">slip</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">slab</span> <span class="o">=</span> <span class="n">add_vacuum</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">)</span>  <span class="c1"># 两个 (111) 表面</span>
 </code></pre></div>
-<p>按结构类型显示：</p>
+<p>下面画出其中三种结构，按<a href="../../../analysis/cna/">共近邻分析</a>着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2308,55 +2313,63 @@
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/defects.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="点缺陷和面缺陷" src="../../../../structures/build/images/defects.png" /></p>
-<p><em>左：铜中的六个空位，由每个空位周围失去 fcc 序的十二个近邻显示，其他原子隐藏。中：本征层错，fcc（蓝色）中两个 hcp 序的 (111) 面（红色），沿 y 方向看。右：平板，(111) 表面（白色）面向真空。</em></p>
+<p><em>左：铜中的六个空位。只画出每个空位的十二个近邻，它们不再是 fcc。中：沿 y 方向看到的内禀层错，fcc（蓝色）中有两个 hcp 的 (111) 面（红色）。右：平板模型，它的 (111) 表面（白色）朝向真空。</em></p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>函数</th>
-<th>参数</th>
+<th>作用</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>add_vacancies(system, count=None, *, atoms=None, seed=None)</code></td>
-<td>随机移除 <code>count</code> 个原子，或移除以索引或布尔掩码给出的 <code>atoms</code></td>
+<td>随机去掉 <code>count</code> 个原子，或者去掉指定的 <code>atoms</code>（索引或布尔掩码）</td>
 </tr>
 <tr>
 <td><code>substitute(system, element, count=None, *, atoms=None, seed=None)</code></td>
-<td>随机的 <code>count</code> 个原子或给出的 <code>atoms</code> 变为 <code>element</code></td>
+<td>把随机的 <code>count</code> 个原子，或者指定的 <code>atoms</code>，换成 <code>element</code></td>
 </tr>
 <tr>
 <td><code>add_interstitials(system, element, count=None, *, positions=None, min_distance=1.0, seed=None, attempts=1000)</code></td>
-<td>在 (M, 3) 的 <code>positions</code>（单位 Å）处放置 <code>element</code> 原子，或在随机位置放置 <code>count</code> 个原子，每个距任意原子至少 <code>min_distance</code> Å；每个原子尝试 <code>attempts</code> 个随机位置</td>
+<td>加入 <code>element</code> 原子，可以放在 (M, 3) 的 <code>positions</code> 处（单位 Å），也可以在随机位置放 <code>count</code> 个。随机位置离其他任何原子都至少有 <code>min_distance</code> Å，每个原子最多尝试 <code>attempts</code> 个位置</td>
 </tr>
 <tr>
 <td><code>slip(system, displacement, *, height=None, axis=2)</code></td>
-<td>盒子矢量 <code>axis</code> 的分数坐标 <code>height</code>（默认 0.5）处平面以上的原子移动 <code>displacement</code>（Å，沿该平面）</td>
+<td>把一个平面以上的原子移动 <code>displacement</code>，它是平面内的一个矢量，单位 Å。这个平面位于盒子矢量 <code>axis</code> 的分数坐标 <code>height</code>（默认 0.5）处，另外两个盒子矢量在平面内</td>
 </tr>
 <tr>
 <td><code>add_vacuum(system, thickness, *, axis=2)</code></td>
-<td>盒子矢量 <code>axis</code> 加长 <code>thickness</code> Å</td>
+<td>把盒子矢量 <code>axis</code> 加长 <code>thickness</code> Å</td>
 </tr>
 </tbody>
 </table>
-<p><code>axis</code> 为 0、1、2 或 <code>"x"</code>、<code>"y"</code>、<code>"z"</code>。<code>seed</code> 是整数或 <code>numpy.random.Generator</code>；同一种子给出同样的选择。</p>
+<p><code>axis</code> 可以是 0、1、2 或 <code>"x"</code>、<code>"y"</code>、<code>"z"</code>。<code>seed</code> 是整数或 <code>numpy.random.Generator</code>，种子相同，选择也相同。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>每个函数返回一个新的 <a href="../../system/"><code>System</code></a>：</p>
+<p>每个函数都返回一个新的 <a href="../../system/"><code>System</code></a>：</p>
 <ul>
-<li><code>add_vacancies</code> 保持其余原子的顺序。</li>
-<li><code>substitute</code> 保留每个原子；没有元素的体系得到 <code>"X"</code>。</li>
-<li><code>add_interstitials</code> 把新原子放在其他原子之后；它们的其他列取自第一个原子，但 <code>id</code> 从最大值接着编号。</li>
-<li><code>slip</code> 移动原子；若该轴是周期的，盒子矢量随原子一起移动，使盒子中只有一个滑移面，而不会在盒子重复处出现第二个。</li>
-<li><code>add_vacuum</code> 保持周期性。轴为周期时，它按整个盒子矢量把原子移入盒内，<code>image</code> 列随之更新，得到的平板有两个面向厚度为 <code>thickness</code> 的真空的表面；轴非周期时，原子都不移动。</li>
+<li><code>add_vacancies</code> 不改变其余原子的顺序。</li>
+<li><code>substitute</code> 不改变任何原子的顺序。如果体系没有元素，其他原子的元素是 <code>"X"</code>。质量和类型跟着元素改变，和 <a href="../alloys/#results"><code>random_alloy</code></a> 一样。</li>
+<li><code>add_interstitials</code> 把新原子放在其他原子后面。它们的 <code>mass</code> 是自己元素的质量，<code>id</code> 从最大的往后编号。如果这种元素在体系里正好只有一个 <code>type</code>，新原子就用这个类型，否则去掉 <code>type</code> 列。其他数值列都填 0，所以它们没有电荷和速度，但它们是 <code>movable</code> 的。文本列则取第一个原子的值。</li>
+<li><code>slip</code> 不改变原子的顺序。如果这个轴是周期的，盒子矢量会随原子一起移动。这样，晶体只在一个平面上滑移，不会在盒子重复的地方出现第二个滑移面。</li>
+<li><code>add_vacuum</code> 不改变周期性。如果这个轴是周期的，它先把所有原子移进盒内；体系有 <code>image</code> 列时，这一列也随之更新。这样得到的平板模型有两个表面，都在盒子的边界上，隔着真空相对。两个表面的最外层沿盒子矢量方向的距离，是 <code>thickness</code> 再加上一个层间距。如果有一层原子正好在边界上，其中略低于边界的原子会移到另一个表面上去，弛豫过的晶体或高温下的晶体就会这样，所以要先平移晶体。如果这个轴不是周期的，原子都留在原处，表面也就不一定在盒子的边界上。</li>
 </ul>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>元素未知、个数与原子（或位置）同时给出或都未给、个数超出范围、索引重复或无效、掩码长度错误、尝试 <code>attempts</code> 次后仍放不下间隙原子、位移离开该平面、轴未知，或厚度、距离为负时，它们抛出 <code>InvalidParameter</code>。</p>
+<p>遇到下面的情况，这些函数会抛出 <code>InvalidParameter</code>：</p>
+<ul>
+<li>不认识的元素或轴；</li>
+<li><code>count</code> 和 <code>atoms</code>，或者 <code>count</code> 和 <code>positions</code>，两个都给了，或者一个也没有给；</li>
+<li><code>count</code> 超出范围，索引重复或超出范围，或者掩码的长度不对；</li>
+<li>尝试 <code>attempts</code> 次后，仍然找不到放间隙原子的位置；</li>
+<li><code>slip</code> 的位移不在平面内；</li>
+<li><code>thickness</code> 或 <code>min_distance</code> 为负。</li>
+</ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../slip-systems/">表面与滑移系</a>：常见表面和滑移系的取向、它们的能量，以及金刚石的 shuffle 面和 glide 面。</li>
+<li><a href="../slip-systems/">表面与滑移系</a>列出了常见表面和滑移系的取向、它们的能量，以及金刚石的 shuffle 面和 glide 面。</li>
 </ul>
-<!-- translated from 49773172098b -->
+<!-- translated from 3e61cb320447 -->
 
 
 

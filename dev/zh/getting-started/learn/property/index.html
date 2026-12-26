@@ -358,13 +358,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -380,13 +380,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -431,28 +453,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1306,6 +1306,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1328,14 +1393,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1383,6 +1448,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1401,14 +1470,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1551,75 +1620,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2021,9 +2021,9 @@
 
 
 <h1 id="6">6. 材料的一个性质<a class="headerlink" href="#6" title="Permanent link">&para;</a></h1>
-<p>第 5 课用两个能量手动算出了空位的能量。大多数材料性质需要多得多的计算（应变的盒子或位移的原子，每个都要弛豫）；MDAPY 用一次调用完成，它是以晶体和计算器为参数的函数。本课用第 5 课的势函数计算铜的弹性常数和声子，在笔记本电脑上只需几秒。</p>
+<p>在第 5 课中，你由两个能量自己算出了空位的能量。大多数性质需要多得多的计算，例如用应变后的盒子或移动后的原子。MDAPY 用一个函数完成所有这些计算，它接受晶体和计算器。本课用第 5 课的势函数计算铜的弹性常数和声子，在笔记本电脑上只需几秒。</p>
 <h2 id="relax-the-crystal">弛豫晶体<a class="headerlink" href="#relax-the-crystal" title="Permanent link">&para;</a></h2>
-<p>性质属于静止状态的晶体：原子上没有力，盒子没有应力。设置 <code>cell="full"</code> 的 <code>minimize</code> 同时弛豫两者：</p>
+<p>从弛豫后的晶体出发，这时原子不受力，盒子没有应力。使用 <code>cell="full"</code> 的 <code>minimize</code> 使两者都弛豫：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2036,7 +2036,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lattice parameter 3.6150 Å
 </code></pre></div>
 <h2 id="elastic-constants">弹性常数<a class="headerlink" href="#elastic-constants" title="Permanent link">&para;</a></h2>
-<p><code>elastic_constants</code> 以每种不同的方式让盒子发生微小应变，弛豫其中的原子并读取应力。弹性常数是一个 6 × 6 矩阵，顺序为 xx、yy、zz、yz、xz、xy；立方晶体有三个独立常数：</p>
+<p><code>elastic_constants</code> 使盒子以每种独立的方式发生微小应变，弛豫原子并计算应力。结果是一个 6 × 6 的矩阵，顺序为 xx、yy、zz、yz、xz、xy。立方晶体只有三个独立的常数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">elastic</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
@@ -2047,9 +2047,9 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>C11 168.6, C12 121.6, C44 75.4 GPa
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>bulk modulus 137.3 GPa
 </code></pre></div>
-<p>铜在室温下的实测值为 168、121 和 75 GPa，也就是该势函数的拟合目标值。同一结果还给出沿任意方向的模量：见<a href="../../../properties/elastic-constants/">弹性常数</a>。</p>
+<p>铜在室温下的测量值为 168、121 和 75 GPa，这个势函数就是对它们拟合的。同一个结果还包含沿任意方向的模量，见<a href="../../../properties/elastic-constants/">弹性常数</a>。</p>
 <h2 id="phonons">声子<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
-<p><code>phonons</code> 让超胞中的每个原子发生微小位移并读取力，得到力常数，由它可得任意波矢处的振动。把单原子的原胞交给它最省计算：</p>
+<p>声子是晶体的振动。<code>phonons</code> 使超胞中一个晶胞的原子发生微小的位移，并计算力。由此得到力常数，再由力常数得到任意波矢处的振动。用原胞计算最快，这里的原胞只有一个原子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2069,9 +2069,10 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>highest frequency 8.39 THz
 </code></pre></div>
 <p><img alt="铜的声子" src="../../../../getting-started/learn/images/copper-phonons.png" /></p>
-<p><em>每个波矢有三支，两支横向、一支纵向，它们在 Γ 点汇合，此时晶体整体运动。中子散射测得 X 点横向支为 5.1 THz，纵向支的最高点约为 7.3 THz：由能量和弹性常数拟合出的势函数准确给出了前者，但纵向支偏高约 15 %。</em></p>
+<p><em>左：沿特殊波矢之间的连线，声子的频率。右：它们的态密度。共有三支，两支横波，一支纵波，它们在 Γ 处相交，那里晶体作整体运动。</em></p>
+<p>中子散射测得 X 处横波支为 5.1 THz，纵波支的最高点约为 7.3 THz。这个势函数是对能量和弹性常数拟合的，没有对声子拟合。它正确地给出第一个值，但纵波支约高 15 %。</p>
 <h2 id="heat-in-the-vibrations">振动中的热<a class="headerlink" href="#heat-in-the-vibrations" title="Permanent link">&para;</a></h2>
-<p>声子给出晶体的热容，并且是量子力学意义上的：只有当能量量子 hν 远小于 k<sub>B</sub> T 时，每个模式才承载完整的 k<sub>B</sub> T：</p>
+<p><code>thermal</code> 由声子计算晶体在每个温度下的热容。在经典物理中，它总是每个原子 3 k<sub>B</sub>。在量子力学中，只有当 hν 远小于 k<sub>B</sub> T 时，频率为 ν 的振动才有完整的贡献：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">thermal</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">thermal</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">])</span>
@@ -2080,13 +2081,13 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[0.241 0.612 0.939 0.984]
 </code></pre></div>
-<p>这是 50、100、300 和 600 K 时热容与每原子经典值 3 k<sub>B</sub> 之比：室温下铜接近经典极限；50 K 时大部分模式被冻结。</p>
+<p>这些是 50、100、300 和 600 K 时的热容除以经典值的结果。在室温下，铜接近经典情形。在 50 K 时，它的大部分振动被冻结。</p>
 <h2 id="any-calculator">任意计算器<a class="headerlink" href="#any-calculator" title="Permanent link">&para;</a></h2>
-<p>这些调用接受任意计算器：可以用 <a href="../../../simulation/potentials/nep/">NEP</a> 模型、<a href="../../../dft/">DFT</a> 或 LAMMPS 代替 <code>potential</code>。<a href="../../../properties/">性质</a>列出全部性质计算，从缺陷能量到熔点，以及在有限温度下运行分子动力学的那些。</p>
+<p>这些函数可以用任意计算器代替 <code>potential</code>，例如 <a href="../../../simulation/potentials/mirap/">MIRAP</a> 或 <a href="../../../simulation/potentials/nep/">NEP</a> 模型、<a href="../../../dft/">DFT</a> 或 LAMMPS。<a href="../../../properties/">性质</a>列出所有这些函数，从缺陷能量到熔点，并说明哪些要运行分子动力学。</p>
 <h2 id="try-it">动手试试<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>用 <code>relax=False</code> 计算弹性常数，即原子保持在应变把它们放到的位置。为什么铜的结果不变？</li>
-<li>用 <code>EAM.zhou(["Al"])</code> 和晶格参数 4.05 Å 计算铝的声子。它比铜软吗？</li>
+<li>用 <code>relax=False</code> 计算弹性常数。这时原子留在应变把它们带到的位置。为什么铜的弹性常数不变？</li>
+<li>用 <code>EAM.zhou(["Al"])</code> 和晶格常数 4.05 Å 计算铝的弹性常数和声子。它比铜软吗？</li>
 </ol>
 <details class="note">
 <summary>参考答案</summary>
@@ -2094,21 +2095,21 @@
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">clamped</span><span class="o">.</span><span class="n">constants</span> <span class="o">-</span> <span class="n">elastic</span><span class="o">.</span><span class="n">constants</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>  <span class="c1"># 0：fcc 铜的每个原子</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># 都是对称中心，因此应变不会让任何原子偏离其位置</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">])</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">aluminum</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">])</span>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">al</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">al</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminium</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">c</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminium</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">al</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminum</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">c</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminum</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"C11 </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, C12 </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, C44 </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GPa"</span><span class="p">)</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">top</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive_cell</span><span class="p">(</span><span class="n">al</span><span class="p">),</span> <span class="n">aluminium</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">top</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive_cell</span><span class="p">(</span><span class="n">al</span><span class="p">),</span> <span class="n">aluminum</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
 <a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"highest frequency </span><span class="si">{</span><span class="n">top</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> THz"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>C11 105.5, C12 59.8, C44 27.8 GPa
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>highest frequency 9.09 THz
 </code></pre></div>
-<p>铝更软，正如它的弹性常数所示，但它的振动比铜的 8.39 THz 更快：频率按刚度与质量之比的平方根增长，而一个铝原子重 27 u，铜原子重 63.5 u。</p>
+<p>从弹性常数看，铝更软，但它的最高频率却高于铜的 8.39 THz。频率与刚度除以质量的平方根成正比，而一个铝原子的质量只有 27 u，铜原子为 63.5 u。</p>
 </details>
 <p>下一课：<a href="../trajectories/">纳米颗粒的熔化</a>。另见<a href="../../../properties/elastic-constants/">弹性常数</a>、<a href="../../../properties/phonons/">声子</a>和<a href="../../../properties/">性质</a>。</p>
-<!-- translated from 58100fda76de -->
+<!-- translated from 98aba5028f14 -->
 
 
 

@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2174,15 +2174,16 @@
 
 
 <h1 id="a-copper-cluster-melting">A copper cluster melting<a class="headerlink" href="#a-copper-cluster-melting" title="Permanent link">&para;</a></h1>
-<p><a href="../../getting-started/learn/trajectories/">Lesson 7</a> melts a nanoparticle and keeps
-its frames in memory. This page does it as a longer run would: it heats a cluster of
-627 copper atoms in vacuum over 120 ps with <a href="../../simulation/running/"><code>MolecularDynamics</code></a>,
-in MDAPY itself with the EAM potential of Zhou et al., writes each frame to a file as
-the run reaches it and reads them back one at a time, and finds the heat of melting in
-the energy.</p>
+<p>This page heats a cluster of 627 copper atoms in vacuum until it melts. The simulation
+runs in MDAPY itself, with <a href="../../simulation/running/"><code>MolecularDynamics</code></a> and the EAM
+potential of Zhou et al.</p>
+<p><a href="../../getting-started/learn/trajectories/">Lesson 7</a> also melts a nanoparticle, but keeps
+its frames in memory. Here, each frame is written to a file during the run and read back
+one at a time, as you would do in a longer simulation. The heat of melting then shows in
+the potential energy.</p>
 <h2 id="a-cluster-in-vacuum">A cluster in vacuum<a class="headerlink" href="#a-cluster-in-vacuum" title="Permanent link">&para;</a></h2>
-<p>A sphere of radius 12 Å cut from a crystal, in a box of 60 Å that is periodic in no
-direction, relaxed:</p>
+<p>Cut a sphere of radius 12 Å from a crystal, put it into a box of 60 Å that is not periodic
+in any direction, and minimize its energy:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2199,10 +2200,10 @@ direction, relaxed:</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">cluster</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">cluster</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># 627 atoms</span>
 </code></pre></div>
 <h2 id="heating-the-frames-written-as-the-run-goes">Heating, the frames written as the run goes<a class="headerlink" href="#heating-the-frames-written-as-the-run-goes" title="Permanent link">&para;</a></h2>
-<p>10 ps at 300 K, then from 300 to 1500 K in 120 ps, by Langevin dynamics, which holds
-every atom at the temperature of the thermostat. <code>iterate</code> gives the atoms every 2 ps as
-the run reaches them, and <a href="../../structures/io/"><code>mdapy.io.write</code></a> writes each to the file and
-lets it go, so that no frame stays in memory:</p>
+<p>The cluster is kept at 300 K for 10 ps and then heated from 300 to 1500 K in 120 ps. The
+Langevin thermostat acts on every atom. <code>iterate</code> returns the atoms every 2 ps, as soon as
+the run reaches them. <a href="../../structures/io/"><code>mdapy.io.write</code></a> writes each frame to the
+file and then discards it, so no frame stays in memory:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">cluster</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">thermostat</span><span class="o">=</span><span class="s2">"langevin"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -2218,15 +2219,14 @@ lets it go, so that no frame stays in memory:</p>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">mp</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"heating.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>  <span class="c1"># 61 frames</span>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">thermo</span>
 </code></pre></div>
-<p>The 65000 steps take about 25 s on four threads of an Apple M5. Each frame holds the
-positions, the velocities and the images of the atoms, the box, and the step and the
-time of the frame. A loop over <code>md.iterate(...)</code> would instead give each frame to an
-analysis as it comes, without a file; <a href="../../simulation/records/#frames-in-files">Frames in
-files</a> says more.</p>
+<p>The 65000 steps take about 25 s on four threads of an Apple M5. Each frame contains the
+positions, velocities and image flags of the atoms, the box, and the step and time of the
+frame. If you want to analyze the frames during the run without a file, loop over
+<code>md.iterate(...)</code> instead (<a href="../../simulation/records/#frames-in-files">Frames in files</a>).</p>
 <h2 id="the-energy-and-the-crystal">The energy and the crystal<a class="headerlink" href="#the-energy-and-the-crystal" title="Permanent link">&para;</a></h2>
-<p>The potential energy from <code>thermo</code>, and the atoms that the
-<a href="../../analysis/cna/">common neighbor analysis</a> finds in fcc in each frame of
-the file, read back one at a time, against the temperature of the thermostat:</p>
+<p><code>thermo</code> contains the potential energy. For each frame of the file, <a href="../../analysis/cna/">common neighbor
+analysis</a> counts the fcc atoms. Plot both against the temperature of
+the thermostat:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
@@ -2255,11 +2255,12 @@ the file, read back one at a time, against the temperature of the thermostat:</p
 <a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/cluster-melting"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Energy and fcc atoms of a melting copper cluster" src="../images/cluster-melting.png" /></p>
-<p><em>About half the atoms of the cluster are at its surface, where the common neighbor
-analysis finds no fcc. From about 600 K on, the crystal inside shrinks, and by 1100 K its
-last atoms are gone: the cluster is liquid. The energy rises faster between about 1000 and
-1200 K than below and above: the heat of melting, spread over that range.</em></p>
-<p>The cluster cut in half, its atoms colored by their structure, at 300, 900 and 1500 K:</p>
+<p><em>About half of the atoms are at the surface of the cluster, where common neighbor analysis
+does not find fcc. From about 600 K on, the crystal inside shrinks, and by 1100 K no fcc
+atom is left: the cluster is liquid. Between about 1000 and 1200 K, the energy rises
+faster than below and above. This is the heat of melting, spread over that range.</em></p>
+<p>Draw the cluster cut in half at 300, 900 and 1500 K, with the atoms colored by their
+structure:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"heating.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">trajectory</span><span class="p">:</span>
@@ -2281,14 +2282,14 @@ last atoms are gone: the cluster is liquid. The energy rises faster between abou
 </code></pre></div>
 <p><img alt="A copper cluster at 300, 900 and 1500 K" src="../images/cluster-melting-atoms.png" /></p>
 <p><em>The lower half of the cluster seen from above at 300, 900 and 1500 K: fcc atoms in blue,
-hcp in red, bcc in amber, the others in white. At 900 K part of the crystal remains inside, at 1500 K
-none.</em></p>
+hcp in red, bcc in amber, the others in white. At 900 K, a part of the crystal is left
+inside. At 1500 K, none is left.</em></p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/running/">Running molecular dynamics</a> and
-  <a href="../../simulation/records/">Records and frames</a>.</li>
-<li><a href="../../simulation/potentials/eam/">EAM</a> and
-  <a href="../../simulation/minimize/">Energy minimization</a>.</li>
+<li><a href="../../simulation/running/">Running molecular dynamics</a> and <a href="../../simulation/records/">Records and
+  frames</a>.</li>
+<li><a href="../../simulation/potentials/eam/">EAM</a> and <a href="../../simulation/minimize/">Energy
+  minimization</a>.</li>
 <li><a href="../../analysis/cna/">Common neighbor analysis</a> and
   <a href="../../analysis/visualization/plots/">Plots</a>.</li>
 </ul>

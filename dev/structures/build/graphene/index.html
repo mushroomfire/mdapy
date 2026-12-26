@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1259,6 +1259,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1529,6 +1540,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1551,14 +1627,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1606,6 +1682,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1624,14 +1704,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1774,75 +1854,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2158,6 +2169,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2200,20 +2222,19 @@
 
 
 <h1 id="graphene-on-grain-boundaries">Graphene on grain boundaries<a class="headerlink" href="#graphene-on-grain-boundaries" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0,
-clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code> puts graphene on the
-grain boundaries of a polycrystal from
-<a href="../polycrystals/"><code>build_polycrystal</code></a>: one or more layers on each face
-between two grains, or on a fraction of them.</p>
+<p><code>add_graphene</code> puts graphene on the grain boundaries of a polycrystal made by
+<a href="../polycrystals/"><code>build_polycrystal</code></a>. It covers the faces between the grains with one or
+more layers, on all faces or on a part of them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_graphene</span><span class="p">,</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">),</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">composite</span> <span class="o">=</span> <span class="n">add_graphene</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">coverage</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">composite</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>  <span class="c1"># Cu and C</span>
 </code></pre></div>
-<p>One layer on every boundary, two layers, and one layer on half the area of
-the boundaries, each seen through a slice 10 Å thick, the atoms colored by
-<a href="../../../analysis/ptm/">polyhedral template matching</a>, which knows graphene:</p>
+<p>The next example compares three cases: one layer on every boundary, two layers on every
+boundary, and one layer on half the area of the boundaries. It draws a slice 10 Å thick
+and colors the atoms by <a href="../../../analysis/ptm/">polyhedral template matching</a>, which also
+recognizes graphene:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolyhedralTemplateMatching</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
@@ -2238,11 +2259,14 @@ the boundaries, each seen through a slice 10 Å thick, the atoms colored by
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/graphene.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="Graphene on the boundaries of a copper polycrystal" src="../images/graphene.png" /></p>
-<p><em>A copper polycrystal of six grains with graphene: one layer on every
-boundary (left), two layers (middle), and one layer on half the area of
-the boundaries (right). The copper inside the grains is fcc, the carbon
-graphene; the copper next to the carbon is other, as some of its
-neighbors were removed to make room, until a relaxation closes the gap.</em></p>
+<p><em>Slices through a copper polycrystal of six grains with graphene on its boundaries: one
+layer on every boundary (left), two layers (middle), and one layer on half the area of the
+boundaries (right). The copper inside the grains is fcc and the carbon is graphene, except
+at the edges of the pieces, where it is shown as other. The copper next to the carbon is
+shown as other, because some of its neighbors were removed to make room. A relaxation
+closes this gap.</em></p>
+<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p><code>mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0, clearance=3.0, bond=1.42, spacing=3.35, seed=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2266,28 +2290,28 @@ neighbors were removed to make room, until a relaxation closes the gap.</em></p>
 <td>int32</td>
 <td>1</td>
 <td></td>
-<td>the number of graphene layers on each face, AB stacked and centered on it</td>
+<td>the number of graphene layers on each face; they are AB stacked and centered on the face</td>
 </tr>
 <tr>
 <td><code>coverage</code></td>
 <td>float64</td>
 <td>1</td>
 <td></td>
-<td>the fraction of the area of the boundaries covered, from 0 to 1</td>
+<td>the fraction of the boundary area to cover, from 0 to 1</td>
 </tr>
 <tr>
 <td><code>clearance</code></td>
 <td>float64</td>
 <td>3.0</td>
 <td>Å</td>
-<td>atoms of the polycrystal closer than this to a carbon atom are removed, about the distance of graphene from copper</td>
+<td>atoms of the polycrystal closer than this to a carbon atom are removed; the default is about the distance between graphene and copper</td>
 </tr>
 <tr>
 <td><code>bond</code></td>
 <td>float64</td>
 <td>1.42</td>
 <td>Å</td>
-<td>the carbon–carbon bond of graphene</td>
+<td>the length of the carbon–carbon bond</td>
 </tr>
 <tr>
 <td><code>spacing</code></td>
@@ -2301,29 +2325,36 @@ neighbors were removed to make room, until a relaxation closes the gap.</em></p>
 <td>int64 or <code>numpy.random.Generator</code></td>
 <td></td>
 <td></td>
-<td>seed of the faces chosen and of the orientations of the graphene</td>
+<td>random seed for the choice of the faces and for the orientations of the graphene</td>
 </tr>
 </tbody>
 </table>
-<p>Each face between two grains, the face of their Voronoi cells, is covered
-once by a flat piece of graphene, rotated at random about the normal of
-the face, shifted at random within it, and cut to the face; where two
-faces meet, a layer off the middle ends where the planes halfway between
-them cross, so that the layers of the two faces meet there. With
-<code>coverage</code> below 1, whole faces are covered in a random order until that
-fraction of the boundary area is. Where faces meet, the carbon atoms of a
-later face closer than 0.85 bond lengths to those of an earlier one are
-left out: the pieces join with their edges, without bonds made across.</p>
+<p>A face is the common face of the Voronoi cells of two grains. It gets one flat piece of
+graphene, which has a random orientation in the plane and a random shift, and is cut to
+the shape of the face.</p>
+<ul>
+<li><strong>Coverage.</strong> Whole faces are covered in random order until the fraction <code>coverage</code> is
+  reached. The covered area can therefore be somewhat larger than requested.</li>
+<li><strong>Several layers at an edge.</strong> Where two faces meet, a layer that lies off the middle of
+  its face ends at the plane halfway between the two faces. The layers of the two faces
+  meet there and do not pass through each other.</li>
+<li><strong>Joints.</strong> Where faces meet, the pieces are not bonded to each other. If two carbon
+  atoms of different faces are closer than 0.85 bond lengths, one of them is left out.</li>
+</ul>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The atoms of the polycrystal left, then the carbon atoms, whose <code>grain</code> is
-−1; the box and <code>info</code> of the polycrystal. The carbon atoms get the other
-columns of the polycrystal as <a href="../combine/"><code>combine</code></a> fills them:
-the mass of carbon, a type of their own, ids numbered on, zeros elsewhere. With
-no face covered, the polycrystal itself.</p>
+<p>The result contains the remaining atoms of the polycrystal, followed by the carbon atoms,
+whose <code>grain</code> is −1. The box, the topology and <code>info</code> are those of the polycrystal.</p>
+<p>The carbon atoms get the other columns of the polycrystal in the way
+<a href="../combine/"><code>combine</code></a> fills them: the mass of carbon, a type of their own, ids that
+continue from the largest one, and zeros elsewhere.</p>
+<p>If no face is covered, <code>add_graphene</code> returns the polycrystal itself. This happens for
+<code>coverage=0</code> and for a polycrystal of one grain.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>add_graphene</code> raises <code>MissingProperty</code> for a system without
-<code>info["seeds"]</code> or a <code>grain</code> column, and <code>InvalidParameter</code> for fewer than
-one layer, a coverage outside 0 to 1, and lengths that are not positive.</p>
+<ul>
+<li><code>MissingProperty</code>: the system has no <code>info["seeds"]</code> or no <code>grain</code> column.</li>
+<li><code>InvalidParameter</code>: <code>layers</code> is below one, <code>coverage</code> is outside 0 to 1, or a length is
+  not positive.</li>
+</ul>
 
 
 

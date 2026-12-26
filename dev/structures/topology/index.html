@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1428,6 +1428,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1450,14 +1515,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1505,6 +1570,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1523,14 +1592,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1673,75 +1742,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2110,9 +2110,9 @@
 
 
 <h1 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h1>
-<p>A <code>Topology</code> holds the bonds, angles, dihedrals and impropers of a molecular
-system. A system has one or none; it comes from LAMMPS data files and other
-formats that store bonds, or is given when a system is made.</p>
+<p>A <code>Topology</code> contains the bonds, angles, dihedrals and impropers of a molecular system.
+You get one when you read a file that stores bonds, such as a LAMMPS data file, or you
+give one when you make a system. A system without bonds needs none.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2126,9 +2126,9 @@ formats that store bonds, or is given when a system is made.</p>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">water</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 3 terms in all</span>
 </code></pre></div>
 <h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
-<p>A topology has four tables, <code>bonds</code>, <code>angles</code>, <code>dihedrals</code> and <code>impropers</code>,
-with 2, 3, 4 and 4 atoms per term. Each is given as an (M, k) array of atom
-indices, all of type 1, or as a polars DataFrame with the columns:</p>
+<p>A topology has four tables, <code>bonds</code>, <code>angles</code>, <code>dihedrals</code> and <code>impropers</code>, with 2, 3, 4
+and 4 atoms per term. You can give each one as an (M, k) array of atom indices; all terms
+then have type 1. To set the types, give a polars DataFrame with these columns:</p>
 <table>
 <thead>
 <tr>
@@ -2141,23 +2141,23 @@ indices, all of type 1, or as a polars DataFrame with the columns:</p>
 <tr>
 <td><code>atoms</code></td>
 <td>(k,) int64</td>
-<td>Atom indices: rows of the system's table, from 0.</td>
+<td>The atoms of the term, as rows of the system's table, from 0.</td>
 </tr>
 <tr>
 <td><code>type</code></td>
 <td>int32</td>
-<td>Type of the term, from 1; 1 when not given.</td>
+<td>The type of the term, from 1. Without this column, every type is 1.</td>
 </tr>
 <tr>
 <td><code>type_label</code></td>
 <td>str, optional</td>
-<td>Name of the type, for example <code>"O-H"</code>.</td>
+<td>The name of the type, for example <code>"O-H"</code>.</td>
 </tr>
 </tbody>
 </table>
-<p>Other columns are kept. Atom order follows LAMMPS: the central atom of an
-angle is the second one, dihedral atoms follow the chain, and the meaning of
-the improper order depends on the improper style.</p>
+<p>You can add further columns, and MDAPY keeps them. The order of the atoms follows LAMMPS:
+the second atom of an angle is the central one, the atoms of a dihedral follow the chain,
+and the order in an improper depends on the improper style of LAMMPS.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">labelled</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Topology</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">bonds</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="p">{</span><span class="s2">"atoms"</span><span class="p">:</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="s2">"type"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"type_label"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"O-H"</span><span class="p">,</span> <span class="s2">"O-H"</span><span class="p">]}</span>
@@ -2176,43 +2176,46 @@ the improper order depends on the improper style.</p>
 <tbody>
 <tr>
 <td><code>bonds</code>, <code>angles</code>, <code>dihedrals</code>, <code>impropers</code></td>
-<td>each table, a copy that shares its columns</td>
+<td>one of the tables, as a copy that shares its columns</td>
 </tr>
 <tr>
 <td><code>tables()</code></td>
-<td>the four tables by kind</td>
+<td>a dictionary of the four tables</td>
 </tr>
 <tr>
 <td><code>len(topology)</code></td>
-<td>the number of terms of every kind</td>
+<td>the total number of terms of all kinds</td>
 </tr>
 <tr>
 <td><code>max_atom_index()</code></td>
-<td>the largest atom index of any term, or -1</td>
+<td>the largest atom index in any term, or -1 if there are no terms</td>
 </tr>
 <tr>
 <td><code>remap(mapping)</code></td>
-<td>a topology with atoms renumbered: <code>mapping[old]</code> is the new index, or -1 for an atom removed</td>
+<td>a topology with the atoms renumbered. <code>mapping[old]</code> is the new index of an atom, or -1 if the atom is removed; its terms are then dropped</td>
 </tr>
 </tbody>
 </table>
 <h2 id="topology-follows-the-atoms">Topology follows the atoms<a class="headerlink" href="#topology-follows-the-atoms" title="Permanent link">&para;</a></h2>
-<p>A topology refers to atoms by their row in the table, so it changes with
-them. <a href="../selecting/"><code>filter</code>, <code>gather</code> and <code>sort</code></a> renumber the terms whose
-atoms are all kept, and drop the terms that lose an atom:</p>
+<p>A topology refers to atoms by their row in the table, so it has to change when the rows
+change. <a href="../selecting/"><code>filter</code>, <code>gather</code> and <code>sort</code></a> do this for you. They renumber the
+terms whose atoms are all kept and drop the others:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">oxygen</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="s2">"O"</span><span class="p">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">len</span><span class="p">(</span><span class="n">oxygen</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 0: both bonds and the angle lost a hydrogen</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">reordered</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">gather</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">reordered</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span><span class="p">[</span><span class="s2">"atoms"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># [[2, 1], [2, 0]]</span>
 </code></pre></div>
-<p>Like a system, a topology never changes: <code>remap</code> and the methods of systems
-return new ones.</p>
+<p>Like a system, a topology never changes. <code>remap</code> returns a new
+topology, and the methods of a system return a new system.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>Topology</code> raises
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> for
-a table of the wrong shape or types, negative atom indices, a term that
-repeats an atom, missing values, or a type below 1; a system raises it for a
-topology that refers to atoms it does not have.</p>
+<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when</p>
+<ul>
+<li>a table has the wrong shape or type, or missing values;</li>
+<li>an atom index is negative, or a term contains the same atom twice;</li>
+<li>a type is below 1.</li>
+</ul>
+<p>A system raises it when the topology refers to an atom that the system does not have.</p>
 
 
 

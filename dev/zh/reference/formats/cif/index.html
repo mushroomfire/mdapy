@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1035,75 +1104,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1997,7 +1997,7 @@
 
 
 <h1 id="cif">CIF<a class="headerlink" href="#cif" title="Permanent link">&para;</a></h1>
-<p><code>cif</code> 格式读取晶体学信息文件（Crystallographic Information File），即每个数据块的晶体：不对称单元中的原子位点经对称操作扩展到整个晶胞。扩展名为 <code>.cif</code> 的文件会被识别。MDAPY 读取 CIF 文件但不写出。</p>
+<p>MDAPY 读取晶体学信息文件（Crystallographic Information File，CIF），但不写出。CIF 只列出不对称单元中的原子位点和对称操作，MDAPY 用这些操作得到晶胞中的所有原子。扩展名为 <code>.cif</code> 时，<code>read</code> 会自动把文件识别为 <code>cif</code> 格式。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2042,7 +2042,7 @@
 <a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="金红石" src="../../../../reference/formats/images/rutile.png" /></p>
-<p><em>由上面的 CIF 读入并重复 3 × 3 × 4 次的金红石：钛（蓝灰色）位于氧（红色）八面体中。</em></p>
+<p><em>金红石，由上面的 CIF 读入，并重复 3 × 3 × 4 次。钛（蓝灰色）位于氧（红色）八面体的中心。</em></p>
 <h2 id="reading">读取<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2057,16 +2057,16 @@
 <td>每个数据块一帧；<code>info["name"]</code></td>
 </tr>
 <tr>
-<td><code>_cell_length_a</code>, <code>_b</code>, <code>_c</code>, <code>_cell_angle_alpha</code>, <code>_beta</code>, <code>_gamma</code></td>
+<td><code>_cell_length_a</code>、<code>_b</code>、<code>_c</code>、<code>_cell_angle_alpha</code>、<code>_beta</code>、<code>_gamma</code></td>
 <td><code>box.matrix</code>：a 沿 x，b 在 xy 平面内；各方向周期性；缺省角度为 90°</td>
 </tr>
 <tr>
-<td><code>_atom_site_fract_x</code>, <code>_y</code>, <code>_z</code>，或 <code>_atom_site_Cartn_x</code>, <code>_y</code>, <code>_z</code></td>
+<td><code>_atom_site_fract_x</code>、<code>_y</code>、<code>_z</code>，或 <code>_atom_site_Cartn_x</code>、<code>_y</code>、<code>_z</code></td>
 <td>位点的 <code>positions</code></td>
 </tr>
 <tr>
 <td><code>_atom_site_type_symbol</code>，否则 <code>_atom_site_label</code></td>
-<td><code>element</code>：电荷和数字之前的字母，如 <code>Fe2+</code> 的 <code>Fe</code> 或 <code>OW1</code> 的 <code>O</code>；<code>D</code> 以及作为类型符号的 <code>T</code> 读为氢，此时另有 <code>mass</code> 列给出同位素的质量</td>
+<td><code>element</code>：电荷和数字之前的字母，如 <code>Fe2+</code> 的 <code>Fe</code> 或 <code>OW1</code> 的 <code>O</code>。<code>D</code> 以及作为类型符号的 <code>T</code> 读为氢</td>
 </tr>
 <tr>
 <td><code>_space_group_symop_operation_xyz</code> 或 <code>_symmetry_equiv_pos_as_xyz</code></td>
@@ -2074,17 +2074,26 @@
 </tr>
 </tbody>
 </table>
-<p>每个位点经每个操作映射到晶胞内，分数坐标在 [0, 1)；特殊位置上的位点，其重合的像合为一个原子，取它们的平均位置：相距小于 0.01 Å 的像，以及相距不超过 0.5 Å 且差别不超出坐标末位数字所允许范围的像，例如 0.333, 0.667 绕位于 1/3, 2/3 的三次轴得到的三个像。若仍有原子相距小于 0.5 Å，则发出警告指明其位点：可能是坐标的位数太少，也可能是文件在对称操作之外又列出了整个晶胞的原子。原子按位点的顺序排列，同一位点的原子按操作的顺序排列。没有对称操作时按原样采用位点，除非文件指明了 P1 以外的空间群。</p>
-<p>数字可带标准不确定度，如 <code>4.5937(2)</code>。标签名比较时不区分大小写，带点的 CIF 2 名称（如 <code>_cell.length_a</code>）按带 <code>_</code> 的名称读取。值可用 <code>'</code> 或 <code>"</code> 引起，或在以 <code>;</code> 开头的两行之间跨行；<code>#</code> 开始注释。其他条目读入后丢弃。占有率不保留：由不同原子部分占据的位点给出重叠的原子，读取时会发出警告。</p>
-<p>没有类型符号时，像 <code>CA1</code> 这样的大写标签可能是钙，也可能是名为 A1 的碳原子。它按两个字母的元素（钙）读取，并发出警告指明这些标签。</p>
+<p><strong>原子。</strong> MDAPY 对每个位点施加每个对称操作，再把得到的像移入晶胞，使分数坐标落在 [0, 1) 内。原子按位点的顺序排列，同一位点的原子按操作的顺序排列。文件中没有对称操作时，直接采用列出的位点，但前提是文件没有用符号、编号或 Hall 符号指明空间群，或者空间群是 P1。</p>
+<p><strong>特殊位置。</strong> 位点处于特殊位置时，几个对称操作会把它移到同一处。MDAPY 把这些像合为一个原子，放在它们的平均位置。距离小于 0.01 Å 的像总是视为同一个原子。如果文件中坐标的位数很少，这些像可能离得更远，例如坐标为 0.333、0.667 的位点绕 1/3、2/3 处的三次轴得到的三个像。因此，相距不超过 0.5 Å 的像，只要差别没有超出坐标末位数字允许的范围，也会合并。如果合并后仍有原子相距小于 0.5 Å，<code>read</code> 会发出警告，并指出是哪些位点。这时可能是坐标的位数太少，也可能是文件除了对称操作，还列出了整个晶胞的原子。</p>
+<p><strong>氘和氚。</strong> 如果文件中有 <code>D</code> 或 <code>T</code>，体系还会有 <code>mass</code> 列，其中这些原子的质量是同位素的质量。</p>
+<p><strong>没有类型符号的标签。</strong> 如果文件没有类型符号，<code>CA1</code> 这样的大写标签可能指钙，也可能指名为 A1 的碳原子。MDAPY 把它读为两个字母的元素，这里是钙，并在警告中列出这类标签。</p>
+<p><strong>占有率。</strong> MDAPY 不保留占有率。如果不同的原子部分占据同一个位点，它们在体系中就会重叠，<code>read</code> 会对此发出警告。</p>
+<p><strong>语法。</strong> 数字可以带有标准不确定度，如 <code>4.5937(2)</code>。标签名不区分大小写，CIF 2 中带点的名称（如 <code>_cell.length_a</code>）与带 <code>_</code> 的名称相同。值可以用 <code>'</code> 或 <code>"</code> 括起来，也可以写成多行，放在两个以 <code>;</code> 开头的行之间。<code>#</code> 之后是注释。上表没有列出的条目，MDAPY 都会忽略。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>以下情况在出错行引发 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>：引号或文本字段未闭合、循环的值填不满其行、标签没有值、单词位置错误、文件没有数据块、数据块没有晶胞长度、晶胞体积为零、无法读取的数字、没有原子位点或元素、未知元素、只给出空间群名称（包括只有 Hall 符号）而没有其操作，以及不是 x、y、z 三个表达式的对称操作。</p>
+<p>文件无法读取时，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>，并指出是哪一行。具体有下面几种情况：</p>
+<ul>
+<li><strong>语法：</strong> 引号或文本字段没有结束，循环中的值填不满各行，标签没有值，或者某个词出现在不该出现的地方。</li>
+<li><strong>晶胞：</strong> 文件没有数据块，数据块没有晶胞长度，晶胞体积为零，或者数字无法读取。</li>
+<li><strong>位点：</strong> 没有原子位点或元素，两者的数目不同，或者元素未知。</li>
+<li><strong>对称性：</strong> 文件指明了 P1 以外的空间群，却没有列出对称操作，或者某个操作不是由 x、y、z 的三个表达式组成。</li>
+</ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../structures/io/">读写文件</a></li>
 <li>IUCr 的 <a href="https://www.iucr.org/resources/cif">CIF 字典</a>。</li>
 </ul>
-<!-- translated from c7f618f56022 -->
+<!-- translated from 620004113319 -->
 
 
 

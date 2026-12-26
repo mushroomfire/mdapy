@@ -358,13 +358,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -380,13 +380,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -431,28 +453,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -893,7 +893,7 @@
   <a href="#one-script-in-both" class="md-nav__link">
     <span class="md-ellipsis">
       
-        同一脚本的两种写法
+        同一个脚本的两种写法
       
     </span>
   </a>
@@ -981,7 +981,7 @@
   <a href="#what-20-does-otherwise" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.0 的不同做法
+        其他变化
       
     </span>
   </a>
@@ -1210,6 +1210,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1232,14 +1297,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1287,6 +1352,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1305,14 +1374,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1455,75 +1524,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1853,7 +1853,7 @@
   <a href="#one-script-in-both" class="md-nav__link">
     <span class="md-ellipsis">
       
-        同一脚本的两种写法
+        同一个脚本的两种写法
       
     </span>
   </a>
@@ -1941,7 +1941,7 @@
   <a href="#what-20-does-otherwise" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.0 的不同做法
+        其他变化
       
     </span>
   </a>
@@ -1969,19 +1969,19 @@
 
 
 <h1 id="mdapy-1x">从 MDAPY 1.x 迁移<a class="headerlink" href="#mdapy-1x" title="Permanent link">&para;</a></h1>
-<p>MDAPY 2.0 是重新编写的，为 1.x 写的代码不经修改无法运行。本页给出每个常用 1.x 调用在 2.0 中的写法。需要 1.x 的代码仍可从 PyPI 安装它：<code>pip install "mdapy&lt;2"</code>（见<a href="../../about/compatibility/">兼容性</a>）。</p>
+<p>MDAPY 2.0 是重新编写的，1.x 的脚本不经修改不能在它上面运行。本页说明 1.x 的每个常用调用现在怎样写。如果你还有脚本需要旧版本，可以用 <code>pip install "mdapy&lt;2"</code> 安装它（见<a href="../../about/compatibility/">兼容性</a>）。</p>
 <h2 id="what-changed">有哪些变化<a class="headerlink" href="#what-changed" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>原子体系从不改变。</strong> 每次修改都返回一个新的体系，例如 <code>system.with_columns(...)</code> 或 <code>system.with_box(...)</code>。1.x 中把列写入 <code>system.data</code> 的 <code>system.cal_*</code> 方法，现在是分析类：<code>result = Analysis(parameters).compute(system)</code>，然后 <code>system = system.with_columns(result)</code> 添加结果中的列。</li>
-<li><strong>位置是单独一列</strong> <code>positions</code>，类型为 (N, 3) float64，<code>velocities</code> 和 <code>forces</code> 同样如此；1.x 中是 <code>x</code>、<code>y</code>、<code>z</code>、<code>vx</code>…… <code>system.table</code> 是原子的 polars DataFrame（1.x 中的 <code>system.data</code>）。</li>
-<li><strong>一切都归属于模块</strong>：<code>mdapy.io</code>、<code>mdapy.build</code>、<code>mdapy.transform</code>、<code>mdapy.identify</code>（结构分析）、<code>mdapy.analysis</code>、<code>mdapy.calculators</code>、<code>mdapy.simulation</code>、<code>mdapy.properties</code>、<code>mdapy.mlip</code>、<code>mdapy.visualization</code> 和 <code>mdapy.interop</code>。顶层只保留基础部分：<code>System</code>、<code>Box</code>、<code>Topology</code>、<code>NeighborList</code> 和线程设置。</li>
-<li><strong>近邻列表是对象</strong>，构建一次后交给需要共享它的分析，即 <code>compute(system, neighbors=nl)</code>，而不是原子体系的一种状态。</li>
-<li><strong>势函数交给使用它的对象</strong>，例如 <code>minimize(system, potential)</code>，而不是作为 <code>system.calc</code> 附加到体系上。</li>
-<li><strong>结果带有命名属性</strong>，图由 <a href="../../analysis/visualization/plots/"><code>mdapy.visualization.plot</code></a> 绘制，而不是用结果的 <code>plot()</code> 方法。</li>
+<li><strong>体系从不改变。</strong> 每次修改都返回一个新的体系，例如 <code>system.with_columns(...)</code> 或 <code>system.with_box(...)</code>。1.x 的 <code>system.cal_*</code> 方法把结果写入 <code>system.data</code>。它们现在是类，用法是 <code>result = Analysis(parameters).compute(system)</code>。要把结果的列加到体系中，请写 <code>system = system.with_columns(result)</code>。</li>
+<li><strong>位置是一列。</strong> <code>positions</code> 是 (N, 3) float64 的一列，<code>velocities</code> 和 <code>forces</code> 也是。1.x 中则是 <code>x</code>、<code>y</code>、<code>z</code>、<code>vx</code> 等。原子的 polars DataFrame 在 1.x 中是 <code>system.data</code>，现在是 <code>system.table</code>。</li>
+<li><strong>所有功能都归入各个模块。</strong> 它们是 <code>mdapy.io</code>、<code>mdapy.build</code>、<code>mdapy.transform</code>、<code>mdapy.identify</code>（结构分析）、<code>mdapy.analysis</code>、<code>mdapy.calculators</code>、<code>mdapy.simulation</code>、<code>mdapy.properties</code>、<code>mdapy.mlip</code>、<code>mdapy.visualization</code> 和 <code>mdapy.interop</code>。<code>mdapy</code> 本身只包含基础部分：<code>System</code>、<code>Box</code>、<code>Topology</code>、<code>NeighborList</code> 和线程数。</li>
+<li><strong>近邻列表是一个对象</strong>，不再是体系的状态。只需创建一次，再交给共用它的所有分析：<code>compute(system, neighbors=nl)</code>。</li>
+<li><strong>势函数是一个参数</strong>，例如 <code>minimize(system, potential)</code>。它不再作为 <code>system.calc</code> 附在体系上。</li>
+<li><strong>结果有带名称的属性。</strong> 结果不再有 <code>plot()</code> 方法，图改由 <a href="../../analysis/visualization/plots/"><code>mdapy.visualization.plot</code></a> 绘制。</li>
 </ul>
-<p>单位采用 LAMMPS 的 metal 单位制（Å、eV 和 ps），与 1.x 相同；应力和压强以 GPa 为单位（见<a href="../../reference/units/">单位</a>）。</p>
-<h2 id="one-script-in-both">同一脚本的两种写法<a class="headerlink" href="#one-script-in-both" title="Permanent link">&para;</a></h2>
-<p>MDAPY 1.x：</p>
+<p>单位仍是 Å、eV 和 ps，即 LAMMPS 的 metal 单位。应力和压力的单位是 GPa（见<a href="../../reference/units/">单位</a>）。</p>
+<h2 id="one-script-in-both">同一个脚本的两种写法<a class="headerlink" href="#one-script-in-both" title="Permanent link">&para;</a></h2>
+<p>在 MDAPY 1.x 中：</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -1992,7 +1992,7 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">rdf</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">system</span><span class="o">.</span><span class="n">write_dump</span><span class="p">(</span><span class="s2">"copper.dump"</span><span class="p">)</span>
 </code></pre></div>
-<p>MDAPY 2.0：</p>
+<p>在 MDAPY 2.0 中：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialDistributionFunction</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CentroSymmetryParameter</span><span class="p">,</span> <span class="n">CommonNeighborAnalysis</span>
@@ -2021,7 +2021,7 @@
 <tbody>
 <tr>
 <td><code>mp.System("file.dump")</code></td>
-<td><code>read("file.dump")</code>，来自 <code>mdapy.io</code>；格式由文件名决定，也可指定：<code>read(path, "lammps-dump")</code></td>
+<td><code>read("file.dump")</code>，来自 <code>mdapy.io</code>；格式由文件名决定，也可以由你给出：<code>read(path, "lammps-dump")</code></td>
 </tr>
 <tr>
 <td><code>mp.System(pos=pos, box=10)</code></td>
@@ -2029,7 +2029,7 @@
 </tr>
 <tr>
 <td><code>mp.System(data=df, box=box)</code></td>
-<td><code>mp.System(table=df, box=box)</code>，表中要有 <code>positions</code> 列：<code>df.with_columns(positions=pl.concat_arr("x", "y", "z"))</code></td>
+<td><code>mp.System(table=df, box=box)</code>，表中需要有 <code>positions</code> 列：<code>df.with_columns(positions=pl.concat_arr("x", "y", "z"))</code></td>
 </tr>
 <tr>
 <td><code>mp.System(ase_atom=atoms)</code>、<code>mp.System(ovito_atom=data)</code></td>
@@ -2053,7 +2053,7 @@
 </tr>
 <tr>
 <td><code>XYZTrajectory(file)</code>、<code>Trajectory(file)</code></td>
-<td><code>read_trajectory(file)</code>，帧在使用时才读取，支持索引或切片</td>
+<td><code>read_trajectory(file)</code>，用到某一帧时才读取它，可以用索引或切片</td>
 </tr>
 <tr>
 <td><code>trajectory.save(file)</code></td>
@@ -2101,7 +2101,7 @@
 </tr>
 <tr>
 <td><code>mp.unwrap_trajectory(trajectory)</code></td>
-<td>对每一帧用 <code>unwrap(frame)</code>，依据其 <code>image</code> 列；轨迹分析自己会追踪原子（<code>unwrap=True</code>）</td>
+<td>对每一帧用 <code>unwrap(frame)</code>，需要 <code>image</code> 列；轨迹的各种分析会自己跟踪原子（<code>unwrap=True</code>）</td>
 </tr>
 <tr>
 <td><code>system.delete_overlap(rc)</code></td>
@@ -2133,13 +2133,13 @@
 </tr>
 <tr>
 <td><code>system.create_bonds(rc)</code></td>
-<td><code>create_bonds(system, rc)</code>，来自 <code>mdapy.transform</code>：化学键存入拓扑</td>
+<td><code>create_bonds(system, rc)</code>，来自 <code>mdapy.transform</code>；这些键随后在拓扑中</td>
 </tr>
 </tbody>
 </table>
 <p>参见<a href="../../structures/neighbor/">近邻列表</a>。</p>
 <h2 id="structure-analyses">结构分析<a class="headerlink" href="#structure-analyses" title="Permanent link">&para;</a></h2>
-<p>来自 <code>mdapy.identify</code>；<code>system.with_columns(result)</code> 添加结果列。</p>
+<p>这些类在 <code>mdapy.identify</code> 中。<code>system.with_columns(result)</code> 添加表中所列的列。</p>
 <table>
 <thead>
 <tr>
@@ -2191,9 +2191,9 @@
 </tr>
 </tbody>
 </table>
-<p>结构类型沿用 1.x 的编号，即 OVITO 的编号：共近邻分析、Ackland-Jones 以及多面体模板匹配的前五种中，0 为 other，1 为 fcc，2 为 hcp，3 为 bcc，4 为 ico。<code>result.names</code> 给出名称，<code>result.counts()</code> 给出每类的原子数。</p>
+<p>各结构的编号与 1.x 和 OVITO 相同：0 为 other，1 为 fcc，2 为 hcp，3 为 bcc，4 为 ico。这些编号适用于共近邻分析、Ackland-Jones 和多面体模板匹配的前五种结构。<code>result.names</code> 包含各名称，<code>result.counts()</code> 返回每种结构的原子数。</p>
 <h2 id="other-analyses">其他分析<a class="headerlink" href="#other-analyses" title="Permanent link">&para;</a></h2>
-<p>来自 <code>mdapy.analysis</code>。</p>
+<p>这些类在 <code>mdapy.analysis</code> 中。</p>
 <table>
 <thead>
 <tr>
@@ -2236,7 +2236,7 @@
 </tr>
 <tr>
 <td><code>cal_bond_analysis(rc, nbin)</code></td>
-<td>拓扑中化学键的 <code>BondLengthDistribution()</code>，<code>BondAngleDistribution(cutoff, bins)</code></td>
+<td><code>BondLengthDistribution()</code> 用于拓扑中的键，<code>BondAngleDistribution(cutoff, bins)</code></td>
 </tr>
 <tr>
 <td><code>cal_angular_distribution_function(rc_dict, nbin)</code></td>
@@ -2274,7 +2274,7 @@
 </table>
 <p>参见<a href="../../analysis/">各种分析</a>。</p>
 <h2 id="building-structures">构建结构<a class="headerlink" href="#building-structures" title="Permanent link">&para;</a></h2>
-<p>来自 <code>mdapy.build</code>。</p>
+<p>这些函数在 <code>mdapy.build</code> 中。</p>
 <table>
 <thead>
 <tr>
@@ -2344,7 +2344,7 @@
 </tr>
 <tr>
 <td><code>mp.FIRE(system).run(steps, fmax)</code></td>
-<td><code>minimize(system, calc, max_force=fmax, max_steps=steps)</code>，来自 <code>mdapy.simulation</code>；<code>cell="full"</code> 同时弛豫盒子</td>
+<td><code>minimize(system, calc, max_force=fmax, max_steps=steps)</code>，来自 <code>mdapy.simulation</code>；<code>cell="full"</code> 还会弛豫盒子</td>
 </tr>
 <tr>
 <td><code>LammpsRunner(...).run_md(...)</code></td>
@@ -2388,11 +2388,11 @@
 <tbody>
 <tr>
 <td><code>TachyonRender(...).render_system(system, output_figure="a.png")</code></td>
-<td><code>render(system, "a.png")</code>，来自 <code>mdapy.visualization</code>；<code>device="gpu"</code> 使用显卡</td>
+<td><code>render(system, "a.png")</code>，来自 <code>mdapy.visualization</code>；<code>device="gpu"</code> 在 GPU 上追踪光线</td>
 </tr>
 <tr>
 <td><code>colors=..., radii=...</code></td>
-<td><code>color=</code>（列名、颜色或结构分析结果），<code>radius=</code></td>
+<td><code>color=</code>（一列、颜色或结构分析的结果），<code>radius=</code></td>
 </tr>
 <tr>
 <td>notebook 中的 <code>View(system)</code></td>
@@ -2409,9 +2409,9 @@
 </tbody>
 </table>
 <p>参见<a href="../../analysis/visualization/rendering/">渲染</a>和<a href="../../analysis/visualization/plots/">绘图</a>。</p>
-<h2 id="what-20-does-otherwise">2.0 的不同做法<a class="headerlink" href="#what-20-does-otherwise" title="Permanent link">&para;</a></h2>
-<p><strong>不再有 <code>max_neigh</code>。</strong> 近邻列表以一个配对列表的形式保存每个原子任意数量的近邻。搜索前无需猜测任何数值，没有原子会因上限设得太低而丢失近邻，稠密区域和气体共享同一个列表，内存占用随实际的配对数变化。所有分析也都是如此，它们同样不需要这样的上限。</p>
-<p><strong><code>split_xyz</code></strong>：逐帧读取轨迹，并把每一帧写入单独的文件：</p>
+<h2 id="what-20-does-otherwise">其他变化<a class="headerlink" href="#what-20-does-otherwise" title="Permanent link">&para;</a></h2>
+<p><strong><code>max_neigh</code></strong> 没有了。近邻列表现在把所有原子对存在一个列表中，因此每个原子可以有任意多个近邻。搜索之前不必再猜测上限，也不会有原子因为上限太低而丢失近邻。内存只取决于原子对的数目，体系中同时有稠密区域和气体时也是如此。各种分析也没有这样的上限。</p>
+<p><strong><code>split_xyz</code></strong> 现在是一个简短的循环。它逐帧读取轨迹，并把每一帧写入单独的文件：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"frames.xyz"</span><span class="p">,</span> <span class="p">[</span><span class="n">system</span><span class="p">,</span> <span class="n">system</span><span class="p">])</span>  <span class="c1"># 一个文件中的两帧</span>
@@ -2419,7 +2419,7 @@
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">trajectory</span><span class="p">):</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"frame_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
 </code></pre></div>
-<p><strong><code>average_by_neighbor</code></strong>：用近邻列表和几行 NumPy 代码即可实现，这里是每个原子及其近邻的 <code>csp</code> 平均值：</p>
+<p><strong><code>average_by_neighbor</code></strong> 用近邻列表和几行 NumPy 代码就能实现。下面的例子对每个原子和它的近邻求 <code>csp</code> 的平均值：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2428,11 +2428,13 @@
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">total</span> <span class="o">=</span> <span class="n">csp</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">csp</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">))</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">csp_average</span><span class="o">=</span><span class="n">total</span> <span class="o">/</span> <span class="p">(</span><span class="n">nl</span><span class="o">.</span><span class="n">counts</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
-<p><strong>notebook 查看器 <code>View</code></strong> 为保持 MDAPY 精简而去掉了：<code>render</code> 生成图片，<code>show_image(render(system))</code> 在 notebook 中显示它。功能更完整的图形界面应用另行开发。</p>
-<p><strong>自 2.1 起</strong>：<code>orthogonal_cell</code> 是 <code>mdapy.transform.orthogonal_cell</code>（见<a href="../../structures/build/orthogonal-cell/">正交胞</a>），<code>Spline</code> 是 <code>mdapy.fitting.Spline</code>（见<a href="../../analysis/fitting/interpolation/">插值</a>），<code>BondStiffness(system, calculator, ...)</code> 变为 <code>mdapy.properties.phonons.bond_stiffness</code>，它接受任意数量晶体的晶胞和构型（来自任意计算器或 DFT），并返回一个 <code>BondStiffness</code>，可给出任意结构的力常数（见<a href="../../properties/bond-stiffness/">键刚度</a>）。</p>
-<p><strong><code>System.set_pka(energy, direction, index, element, factor)</code></strong> 现在是 <code>mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)</code>，返回一个新的体系；速度单位为 Å/ps，因此 <code>factor</code> 已去掉（见<a href="../../simulation/running/#a-knock-on-atom">初级离位原子</a>）。</p>
-<p><strong>线程</strong>：和 1.x 一样，<code>MDAPY_NUM_THREADS</code> 设置线程数，<code>mp.set_num_threads(n)</code> 可在运行中修改（见<a href="../../structures/parallelism/">并行</a>）。</p>
-<!-- translated from 4109df5db17c -->
+<p><strong>notebook 查看器 <code>View</code></strong> 没有保留，以使 MDAPY 保持精简。在 notebook 中，<code>show_image(render(system))</code> 显示体系的图片。功能更完整的图形界面程序另行开发。</p>
+<p><strong><code>orthogonal_cell</code></strong> 从 2.1 起是 <code>mdapy.transform.orthogonal_cell</code>（见<a href="../../structures/build/orthogonal-cell/">正交胞</a>）。</p>
+<p><strong><code>Spline</code></strong> 从 2.1 起是 <code>mdapy.fitting.Spline</code>（见<a href="../../analysis/fitting/interpolation/">插值</a>）。</p>
+<p><strong><code>BondStiffness(system, calculator, ...)</code></strong> 从 2.1 起是函数 <code>mdapy.properties.phonons.bond_stiffness</code>。它接受任意多个晶体的晶胞和帧，可以用任何计算器或 DFT 计算。它返回一个 <code>BondStiffness</code>，由此得到任意结构的力常数（见<a href="../../properties/bond-stiffness/">键刚度</a>）。</p>
+<p><strong><code>System.set_pka(energy, direction, index, element, factor)</code></strong> 是 <code>mdapy.simulation.set_pka(system, energy, direction, index=..., element=...)</code>，返回一个新的体系。速度的单位是 Å/ps，因此不再需要 <code>factor</code>（见<a href="../../simulation/running/#a-knock-on-atom">初级离位原子</a>）。</p>
+<p><strong>线程：</strong> 环境变量 <code>MDAPY_NUM_THREADS</code> 设置线程数，与 1.x 相同。<code>mp.set_num_threads(n)</code> 在脚本运行时修改它（见<a href="../../structures/parallelism/">并行</a>）。</p>
+<!-- translated from e79b4520344d -->
 
 
 

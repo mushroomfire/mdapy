@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/examples/">
       
       
-        <link rel="prev" href="../mlip/active-learning/">
+        <link rel="prev" href="../analysis/fitting/equation-of-state/">
       
       
         <link rel="next" href="two-phase-polycrystal/">
@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../simulation/" class="md-tabs__link">
+        <a href="../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../dft/" class="md-tabs__link">
+        <a href="../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../simulation/" class="md-nav__link">
+    <a href="../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../dft/" class="md-nav__link">
+    <a href="../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1899,36 +1899,37 @@
 
 
 <h1 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h1>
-<p>Whole studies from the first structure to the last figure, each a page that runs as shown.
-Below each title: what it shows and what it needs to run, "laptop" for a minute or two on
-a laptop, which the tests of the documentation run.</p>
+<p>Each example is a complete study, from the first structure to the last figure, and you can
+run its code as shown. Below each title, you find what the example shows and what it needs.
+Those marked <em>laptop</em> take a minute or two on a laptop, and the tests of the documentation
+run them.</p>
 <h2 id="building-structures">Building structures<a class="headerlink" href="#building-structures" title="Permanent link">&para;</a></h2>
 <div class="grid cards">
 <ul>
 <li>
 <p><a href="two-phase-polycrystal/"><img alt="A polycrystal of fcc and bcc grains" loading="lazy" src="images/composite.png" /></a></p>
 <p><strong><a href="two-phase-polycrystal/">A polycrystal of fcc and bcc grains</a></strong></p>
-<p>Grains of two phases from two polycrystals with the same seeds. <em>laptop</em></p>
+<p>Take the grains of two phases from two polycrystals with the same seeds. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="columnar-polycrystal/"><img alt="Columnar grains on a hexagonal pattern" loading="lazy" src="images/columns.png" /></a></p>
 <p><strong><a href="columnar-polycrystal/">Columnar grains on a hexagonal pattern</a></strong></p>
-<p>Grains that span one axis, with planar boundaries. <em>laptop</em></p>
+<p>Every grain spans one axis, and the boundaries are planes. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="gradient-polycrystals/"><img alt="A gradient polycrystal" loading="lazy" src="images/gradient-polycrystals.png" /></a></p>
 <p><strong><a href="gradient-polycrystals/">A gradient polycrystal</a></strong></p>
-<p>Grains whose size changes along one direction. <em>laptop</em></p>
+<p>The size of the grains changes along one direction. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="graphene-polycrystal/"><img alt="A polycrystal of graphene" loading="lazy" src="images/graphene-polycrystal.png" /></a></p>
 <p><strong><a href="graphene-polycrystal/">A polycrystal of graphene</a></strong></p>
-<p>Four grains of graphene, their boundaries relaxed with NEP. <em>laptop</em></p>
+<p>Build four grains of graphene and relax their boundaries with NEP. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="molecular-polycrystal/"><img alt="A molecular polycrystal" loading="lazy" src="images/molecular-polycrystal.png" /></a></p>
 <p><strong><a href="molecular-polycrystal/">A molecular polycrystal</a></strong></p>
-<p>Grains of a molecular crystal that keep each molecule whole. <em>laptop</em></p>
+<p>Build grains of ice without cutting a molecule. <em>laptop</em></p>
 </li>
 </ul>
 </div>
@@ -1938,39 +1939,40 @@ a laptop, which the tests of the documentation run.</p>
 <li>
 <p><a href="cluster-melting/"><img alt="A copper cluster melting" loading="lazy" src="images/cluster-melting.png" /></a></p>
 <p><strong><a href="cluster-melting/">A copper cluster melting</a></strong></p>
-<p>MDAPY's own dynamics heats a nanoparticle through its melting point, writes its
-frames to a file as it runs and finds the heat of melting. <em>laptop</em></p>
+<p>Heat a nanoparticle through its melting point, write the frames to a file during the
+run, and see the heat of melting in the energy. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="radiation-cascade/"><img alt="Radiation damage in tungsten and MoNbTaVW" loading="lazy" src="images/radiation-tde-metals.png" /></a></p>
 <p><strong><a href="radiation-cascade/">Radiation damage in tungsten and MoNbTaVW</a></strong></p>
-<p>Threshold displacement energies and cascades with electronic stopping. <em>GPU, 47 GPU-hours</em></p>
+<p>Compute threshold displacement energies and cascades with electronic stopping. <em>GPU, about 290 GPU-hours</em></p>
 </li>
 <li>
 <p><a href="lih-isotopes/"><img alt="Isotopes of lithium hydride" loading="lazy" src="images/lih-isotopes.png" /></a></p>
 <p><strong><a href="lih-isotopes/">Isotopes of lithium hydride</a></strong></p>
-<p>Path integrals: the zero-point expansion of five isotopic compositions of LiH. <em>GPU, hours</em></p>
+<p>Compute the zero-point expansion of five isotopic compositions of LiH with path
+integrals. <em>GPU, hours</em></p>
 </li>
 <li>
 <p><a href="shock/"><img alt="Shock and spall in copper" loading="lazy" src="images/shock-spall-wave.png" /></a></p>
 <p><strong><a href="shock/">Shock and spall in copper</a></strong></p>
-<p>A piston drives a shock; the reflected wave spalls the crystal. <em>GPU, minutes</em></p>
+<p>A piston drives a shock through a crystal, and two release waves tear it apart where they meet. <em>GPU, minutes</em></p>
 </li>
 <li>
 <p><a href="glass-film/"><img alt="A metallic glass film" loading="lazy" src="images/glass-film.png" /></a></p>
 <p><strong><a href="glass-film/">A metallic glass film</a></strong></p>
-<p>Zr-Cu-Al deposited on copper from its vapour, and compared with the quenched glass.
+<p>Deposit Zr-Cu-Al on copper from its vapour and compare it with the quenched glass.
 <em>GPU, 30 minutes</em></p>
 </li>
 <li>
 <p><a href="crystal-in-glass/"><img alt="A crystal hidden in a glass" loading="lazy" src="images/crystal-in-glass.png" /></a></p>
 <p><strong><a href="crystal-in-glass/">A crystal hidden in a glass</a></strong></p>
-<p>A Laves crystal in a Cu-Zr glass, found by its neighborhoods. <em>laptop</em></p>
+<p>Find a Laves crystal in a Cu-Zr glass by the neighborhoods of its atoms. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="molecular-dynamics/"><img alt="Running LAMMPS from MDAPY" loading="lazy" src="images/md-melting.png" /></a></p>
 <p><strong><a href="molecular-dynamics/">Running LAMMPS from MDAPY</a></strong></p>
-<p>The same calls run in LAMMPS with a LAMMPS calculator. <em>LAMMPS</em></p>
+<p>Use the calls of MDAPY with a LAMMPS calculator, and the simulation runs in LAMMPS. <em>LAMMPS</em></p>
 </li>
 </ul>
 </div>
@@ -1980,32 +1982,34 @@ frames to a file as it runs and finds the heat of melting. <em>laptop</em></p>
 <li>
 <p><a href="defect-energies/"><img alt="Defect energies of copper" loading="lazy" src="images/gsfe.png" /></a></p>
 <p><strong><a href="defect-energies/">Defect energies of copper</a></strong></p>
-<p>Vacancies, surfaces and stacking faults: the first check of a potential. <em>laptop</em></p>
+<p>Compute the energies of vacancies, surfaces and stacking faults, the first check of a
+potential. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="gamma-surface/"><img alt="Gamma surfaces of copper and tungsten" loading="lazy" src="images/gamma-surface.png" /></a></p>
 <p><strong><a href="gamma-surface/">Gamma surfaces of copper and tungsten</a></strong></p>
-<p>The energy of every slip vector in a plane, as a map. <em>laptop</em></p>
+<p>Map the energy of every slip vector in a plane. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="peierls-stress/"><img alt="Peierls stress of a screw dislocation in iron" loading="lazy" src="images/peierls-stress.png" /></a></p>
 <p><strong><a href="peierls-stress/">Peierls stress of a screw dislocation in iron</a></strong></p>
-<p>A dislocation sheared until its core leaves its place. <em>laptop</em></p>
+<p>Shear a crystal until the core of its dislocation moves. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="elastic-anisotropy/"><img alt="Elastic anisotropy of copper and titanium" loading="lazy" src="images/elastic-young-sections.png" /></a></p>
 <p><strong><a href="elastic-anisotropy/">Elastic anisotropy of copper and titanium</a></strong></p>
-<p>Elastic constants turned into Young's moduli along every direction. <em>laptop</em></p>
+<p>Compute Young's modulus along every direction from the elastic constants. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="argon/"><img alt="Lattice dynamics of solid argon" loading="lazy" src="images/argon-phonons.png" /></a></p>
 <p><strong><a href="argon/">Lattice dynamics of solid argon</a></strong></p>
-<p>From force constants and phonons to the thermal conductivity of the textbook crystal. <em>LAMMPS</em></p>
+<p>Compute force constants, phonons and the thermal conductivity of a textbook crystal.
+<em>LAMMPS</em></p>
 </li>
 <li>
 <p><a href="graphene-elastic/"><img alt="Elastic constants of graphene" loading="lazy" src="images/graphene-elastic.png" /></a></p>
 <p><strong><a href="graphene-elastic/">Elastic constants of graphene</a></strong></p>
-<p>A sheet stiff in its plane and soft across it. <em>a long run</em></p>
+<p>The sheet is stiff in its plane and soft across it. <em>a long run</em></p>
 </li>
 </ul>
 </div>
@@ -2015,17 +2019,19 @@ frames to a file as it runs and finds the heat of melting. <em>laptop</em></p>
 <li>
 <p><a href="crconi/"><img alt="A machine-learned potential for CrCoNi" loading="lazy" src="images/crconi-phonons.png" /></a></p>
 <p><strong><a href="crconi/">A machine-learned potential for CrCoNi</a></strong></p>
-<p>A model checked against its DFT labels and against measurements. <em>GPU, hours</em></p>
+<p>Check a model against its DFT labels and against measurements. <em>GPU, hours</em></p>
 </li>
 <li>
-<p><a href="aluminium-training/"><img alt="Generated training sets for aluminium" loading="lazy" src="images/aluminium-learning.png" /></a></p>
-<p><strong><a href="aluminium-training/">Generated training sets for aluminium</a></strong></p>
-<p>Generated structures against perturbed crystals as training sets, a MIRAP teacher and its students. <em>GPU, mirap, hours</em></p>
+<p><a href="aluminium-training/"><img alt="Generated training sets for aluminum" loading="lazy" src="images/aluminium-learning.png" /></a></p>
+<p><strong><a href="aluminium-training/">Generated training sets for aluminum</a></strong></p>
+<p>Compare generated structures with perturbed crystals as training sets, with a MIRAP
+teacher and its students. <em>GPU, mirap, hours</em></p>
 </li>
 <li>
 <p><a href="dft-potential/"><img alt="A potential from MDAPY's DFT" loading="lazy" src="images/dft-potential.png" /></a></p>
 <p><strong><a href="dft-potential/">A potential from MDAPY's DFT</a></strong></p>
-<p>Structures, DFT labels on GPUs, a MIRAP model and its properties. <em>GPUs, mirap</em></p>
+<p>Generate structures, label them with DFT, train a MIRAP model and compute its
+properties. <em>GPUs, mirap</em></p>
 </li>
 </ul>
 </div>
@@ -2035,16 +2041,16 @@ frames to a file as it runs and finds the heat of melting. <em>laptop</em></p>
 <li>
 <p><a href="high-throughput/"><img alt="Screening alloys in many processes" loading="lazy" src="images/high_throughput.png" /></a></p>
 <p><strong><a href="high-throughput/">Screening alloys in many processes</a></strong></p>
-<p>Hundreds of small alloys, each relaxed in a process of its own. <em>laptop</em></p>
+<p>Relax hundreds of small alloys in many processes. <em>laptop</em></p>
 </li>
 <li>
 <p><strong><a href="neighbor-lists/">Sharing neighbor lists</a></strong></p>
-<p>One neighbor search for several analyses of one system. <em>laptop</em></p>
+<p>Use one neighbor search for several analyses of a system. <em>laptop</em></p>
 </li>
 <li>
 <p><a href="mpi/"><img alt="LAMMPS on many processes with MPI" loading="lazy" src="images/mpi.png" /></a></p>
 <p><strong><a href="mpi/">LAMMPS on many processes with MPI</a></strong></p>
-<p>A script that drives LAMMPS runs on many processes. <em>MPI, LAMMPS</em></p>
+<p>Drive LAMMPS on many processes from one script. <em>MPI, LAMMPS</em></p>
 </li>
 </ul>
 </div>
@@ -2054,12 +2060,12 @@ frames to a file as it runs and finds the heat of melting. <em>laptop</em></p>
 <li>
 <p><a href="movie/"><img alt="A movie that flies through a crystal" loading="lazy" src="images/movie_frames.png" /></a></p>
 <p><strong><a href="movie/">A movie that flies through a crystal</a></strong></p>
-<p>A camera that moves from picture to picture. <em>FFmpeg</em></p>
+<p>Move the camera from picture to picture. <em>FFmpeg</em></p>
 </li>
 <li>
 <p><a href="plotting/"><img alt="Figures with MDAPY" loading="lazy" src="images/plotting-first.png" /></a></p>
 <p><strong><a href="plotting/">Figures with MDAPY</a></strong></p>
-<p>Styles, column widths and plots of common results. <em>laptop</em></p>
+<p>Choose styles and column widths, and plot common results. <em>laptop</em></p>
 </li>
 </ul>
 </div>
@@ -2098,7 +2104,7 @@ frames to a file as it runs and finds the heat of melting. <em>laptop</em></p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../mlip/active-learning/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Active learning">
+          <a href="../analysis/fitting/equation-of-state/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Equations of state">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2108,7 +2114,7 @@ frames to a file as it runs and finds the heat of melting. <em>laptop</em></p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Active learning
+                Equations of state
               </div>
             </div>
           </a>

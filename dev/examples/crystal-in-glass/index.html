@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2196,21 +2196,26 @@
 
 
 <h1 id="a-crystal-hidden-in-a-glass">A crystal hidden in a glass<a class="headerlink" href="#a-crystal-hidden-in-a-glass" title="Permanent link">&para;</a></h1>
-<p>Glasses of copper and zirconium are full of icosahedra, and so are the crystals that they
-may turn into: the Laves phases, whose smaller atoms all sit in icosahedra
-(<a href="../../reference/references/#ryltsev2018">Ryltsev et al. (2018)</a> saw them grow in models of
-Cu-Zr-Al glasses held hot for long). A glass that has begun to crystallize so shows
-more icosahedra, just as a better relaxed glass does, and the usual tests for crystals see
-nothing. This page hides a small Laves crystal in a glass and finds it again with
-<a href="../../analysis/voronoi/">Voronoi cells</a>, <a href="../../analysis/clusters/">clusters</a> and the
-<a href="../../analysis/bond-orientational-correlation/">bond-orientational correlation</a>.</p>
+<p>Glasses of copper and zirconium are full of icosahedra. So are the Laves phases, the
+crystals that these glasses may turn into, because all of their smaller atoms are centers
+of icosahedra. <a href="../../reference/references/#ryltsev2018">Ryltsev et al. (2018)</a> saw them
+grow in long simulations of supercooled Cu-Zr and Cu-Zr-Al melts.</p>
+<p>A glass that has begun to crystallize therefore has more icosahedra, but so does a better
+relaxed glass, and the usual tests for crystals find nothing. This page hides a small
+Laves crystal in a glass and finds it again with <a href="../../analysis/voronoi/">Voronoi cells</a>,
+<a href="../../analysis/clusters/">clusters</a> and the <a href="../../analysis/bond-orientational-correlation/">bond-orientational
+correlation</a>.</p>
 <h2 id="two-glasses">Two glasses<a class="headerlink" href="#two-glasses" title="Permanent link">&para;</a></h2>
-<p>The Laves phase C15 of Cu<sub>2</sub>Zr, 4 × 4 × 4 cells. All of its atoms are scrambled,
-melted at 2500 K and quenched in 10 ps for the first glass. For the second, a sphere of
-radius 9 Å in the middle is kept still until the rest is a glass around it; then the energy of
-both is minimized with every atom free. The potential,
-<a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a>,
-is not fitted to this alloy and stands here for the use of the functions:</p>
+<p>Both glasses start from the Laves phase C15 of Cu<sub>2</sub>Zr with 4 × 4 × 4 cells:</p>
+<ul>
+<li>For the first glass, all atoms are displaced at random, melted at 2500 K and quenched in
+  10 ps.</li>
+<li>For the second, a sphere of radius 9 Å in the middle is held still while the rest turns
+  into a glass around it.</li>
+</ul>
+<p>At the end, the energy of both is minimized with every atom free to move. The potential,
+<a href="../../simulation/potentials/eam/#potentials-of-zhou-johnson-and-wadley"><code>EAM.zhou</code></a>, is
+not fitted to this alloy. Here it only serves to show how the functions are used:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2257,14 +2262,19 @@ is not fitted to this alloy and stands here for the use of the functions:</p>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">solid</span> <span class="o">=</span> <span class="n">SteinhardtParameters</span><span class="p">((</span><span class="mi">6</span><span class="p">,),</span> <span class="n">voronoi</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">solid</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">system</span><span class="p">)</span><span class="o">.</span><span class="n">solid</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">solid</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>  <span class="c1"># atoms with solid-like bonds: about none in both</span>
 </code></pre></div>
-<p>Neither knows the structure: polyhedral template matching has no template of it, and in a
-Laves phase the bonds of neighbors are turned against each other, so that none is solid-like.</p>
+<p>Neither test recognizes the structure. Polyhedral template matching has no template for
+it. In a Laves phase, the bonds of neighboring atoms are turned against each other, so no
+bond counts as solid-like.</p>
 <h2 id="the-neighborhood-of-a-laves-phase">The neighborhood of a Laves phase<a class="headerlink" href="#the-neighborhood-of-a-laves-phase" title="Permanent link">&para;</a></h2>
-<p>In a Laves phase the neighborhoods are known. Each smaller atom is the center of an
-icosahedron, Voronoi index ⟨0, 0, 12, 0⟩, with 6 others and 6 larger atoms as neighbors; each
-larger atom has 16 neighbors, index ⟨0, 0, 12, 4⟩, 12 smaller and 4 larger ones. An atom for
-which all this holds has the right neighbors in the right places two shells deep, which
-chance hardly gives:</p>
+<p>In a Laves phase, the neighborhood of every atom is known:</p>
+<ul>
+<li>Each smaller atom is the center of an icosahedron, with the Voronoi index ⟨0, 0, 12, 0⟩.
+  Its neighbors are 6 smaller and 6 larger atoms.</li>
+<li>Each larger atom has 16 neighbors, 12 smaller and 4 larger ones, and the index ⟨0, 0,
+  12, 4⟩.</li>
+</ul>
+<p>If all of this holds for an atom and for its neighbors, the order around it is right over
+two shells. This hardly ever happens by chance:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClusterAnalysis</span><span class="p">,</span> <span class="n">VoronoiAnalysis</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -2289,9 +2299,11 @@ chance hardly gives:</p>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">crystals</span><span class="o">.</span><span class="n">sizes</span>  <span class="c1"># one crystal</span>
 <a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">nucleus</span><span class="p">[</span><span class="n">found</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>  <span class="c1"># all of it where it was hidden</span>
 </code></pre></div>
-<p>The test finds the inside of the crystal: atoms at its surface have neighbors of the glass. With
-their neighbors they are about 200 atoms, a better estimate of the 235 that were hidden. The box is periodic, so that
-every face has an atom across it; with open sides leave out the faces with <code>cells.j</code> −1.</p>
+<p>The test finds the inside of the crystal, because atoms at its surface have neighbors in
+the glass. Together with their neighbors, the atoms found are about 200, which is a better
+estimate of the 235 that were hidden. The box is periodic, so there is an atom across
+every face of a Voronoi cell. If your box has open sides, leave out the faces for which
+<code>cells.j</code> is −1.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">look</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.6</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.45</span><span class="p">),</span> <span class="n">box</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -2307,8 +2319,8 @@ every face has an atom across it; with open sides leave out the faces with <code
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="A glass cut open, and the crystal found in it" src="../images/crystal-in-glass.png" /></p>
-<p><em>Left: the glass that hides the crystal, cut through the middle, copper and zirconium in the
-colors of the elements. Right: the atoms found.</em></p>
+<p><em>Left: the glass that hides the crystal, cut through the middle, with copper and zirconium
+in the colors of the elements. Right: the atoms found.</em></p>
 <h2 id="how-far-the-order-reaches">How far the order reaches<a class="headerlink" href="#how-far-the-order-reaches" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">BondOrientationalCorrelation</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
@@ -2328,24 +2340,28 @@ colors of the elements. Right: the atoms found.</em></p>
 <a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/crystal-in-glass-order"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Correlation of the bond orientations of both glasses" src="../images/crystal-in-glass-order.png" /></p>
-<p><em>Correlation of the bond orientations of pairs at the distance r. The gray lines are the
-distances between equal places of the Laves crystal, a√(n/2).</em></p>
-<p>In the glass the correlation fades within three shells. The hidden crystal, 15 % of the atoms,
-adds peaks at the distances of its lattice, out to 11 Å. The peaks need no
-knowledge of the phase, but they are an average over all atoms: a smaller crystal, or
-one in a larger glass, disappears in them, while the neighborhoods still find it.</p>
+<p><em>The correlation of the bond orientations of pairs of atoms at the distance r. The gray
+lines mark the distances between equal places of the Laves crystal, a√(n/2).</em></p>
+<p>In the glass, the correlation fades within three shells. The hidden crystal contains 15 %
+of the atoms and adds peaks at the distances of its lattice, out to 11 Å. To see these
+peaks, you do not need to know the phase. But the correlation is an average over all
+atoms, so a smaller crystal, or the same crystal in a larger glass, no longer shows in it.
+The neighborhoods still find it.</p>
 <h2 id="in-your-own-glass">In your own glass<a class="headerlink" href="#in-your-own-glass" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Look for crystals first when glasses of different history are compared: more icosahedra
-  may mean a better relaxed glass or the start of a crystal, and <code>laves_atoms</code> tells which.</li>
-<li>Not one such atom does not prove that there is no crystal: another phase has other
-  neighborhoods. B2, the crystal CuZr, is found by
-  <a href="../../analysis/ptm/">polyhedral template matching</a>.</li>
-<li>The three Laves phases, C14, C15 and C36, have the same neighborhoods; this test does not
-  tell them apart.</li>
-<li>How the icosahedra of a glass are connected: <a href="../../analysis/voronoi-connections/">connected clusters</a>.
-  How firmly its atoms are held: <a href="../../analysis/atomic-vibrations/">atomic vibrations</a>.</li>
+<li>When you compare glasses with different histories, look for crystals first. More
+  icosahedra can mean a better relaxed glass or the start of a crystal, and <code>laves_atoms</code>
+  tells you which.</li>
+<li>If <code>laves_atoms</code> finds no atom, there may still be a crystal, because other phases have
+  other neighborhoods. <a href="../../analysis/ptm/">Polyhedral template matching</a> finds B2, the
+  crystal of CuZr.</li>
+<li>The three Laves phases, C14, C15 and C36, have the same neighborhoods, so this test
+  cannot tell them apart.</li>
+<li>To see how the icosahedra of a glass are connected, use <a href="../../analysis/voronoi-connections/">connected
+  clusters</a>. To see how firmly its atoms are held, use
+  <a href="../../analysis/atomic-vibrations/">atomic vibrations</a>.</li>
 </ul>
+<p>Next: <a href="../molecular-dynamics/">Running LAMMPS from MDAPY</a>.</p>
 
 
 

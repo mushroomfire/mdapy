@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2142,7 +2142,8 @@
 
 
 <h1 id="fcc-bcc">fcc 与 bcc 晶粒组成的多晶<a class="headerlink" href="#fcc-bcc" title="Permanent link">&para;</a></h1>
-<p><code>build_polycrystal</code> 用同一种晶体填充每个晶粒。要得到两相晶粒，可用相同的种子点和取向构建两次多晶，每种晶体一次：两者的晶粒完全相同，每个晶粒可以从任一个中选取。本页构建由铜（fcc）和钽（bcc）晶粒组成的纳米复合材料，删除两相相接处距离过近的原子，并用共近邻分析检查每个晶粒。</p>
+<p>本页构建由铜（fcc）和钽（bcc）晶粒组成的纳米复合材料，再删除两相相接处距离过近的原子，并用共近邻分析检查每个晶粒。</p>
+<p><code>build_polycrystal</code> 用同一种晶体填充每个晶粒。要得到两种相的晶粒，请用相同的种子点和取向构建两次多晶，每种晶体一次。这样两个多晶的晶粒相同，每个晶粒可以取自其中任意一个。</p>
 <h2 id="the-same-grains-twice">同样的晶粒构建两次<a class="headerlink" href="#the-same-grains-twice" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
@@ -2159,7 +2160,7 @@
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">tantalum</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
 </code></pre></div>
-<p>两者都带有 <code>grain</code> 列，编号与种子点一致。从铜多晶中取 0 到 3 号晶粒，其余晶粒取自钽多晶，然后合并两张表：</p>
+<p>两个多晶都有 <code>grain</code> 列，按种子点的顺序编号。从铜多晶中取 0 到 3 号晶粒，从钽多晶中取其余晶粒，然后合并两张表：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">in_copper</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">table</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="p">[</span>
@@ -2170,7 +2171,7 @@
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">composite</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="n">table</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="n">fcc</span><span class="o">.</span><span class="n">box</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="atoms-too-close">距离过近的原子<a class="headerlink" href="#atoms-too-close" title="Permanent link">&para;</a></h2>
-<p>在同一个多晶内部，<code>build_polycrystal</code> 已经删除了相邻晶粒间距离过近的原子。在铜晶粒与钽晶粒相接处，两种晶体是分别构建的，因此两者的原子可能重叠。像 <code>build_polycrystal</code> 那样，用 <a href="../../structures/overlapping/"><code>find_overlapping</code></a> 删除尽可能少的原子，使任意两个原子的距离不小于铜最近邻距离的 0.7 倍：</p>
+<p>在每个多晶内部，<code>build_polycrystal</code> 已经删除了相邻晶粒之间距离过近的原子。但两种晶体是分别构建的，因此在铜晶粒与钽晶粒相接处，原子可能重叠。<a href="../../structures/overlapping/"><code>find_overlapping</code></a> 选出尽可能少的待删除原子，使剩下的任意两个原子的距离都不小于给定值。这里与 <code>build_polycrystal</code> 一样，取铜最近邻距离的 0.7 倍：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_overlapping</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">too_close</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">composite</span><span class="p">,</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="mf">3.615</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
@@ -2178,7 +2179,7 @@
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">too_close</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">composite</span><span class="p">)</span>  <span class="c1"># 删除 672 个原子，剩 66 678 个</span>
 </code></pre></div>
 <h2 id="the-structure-of-each-grain">每个晶粒的结构<a class="headerlink" href="#the-structure-of-each-grain" title="Permanent link">&para;</a></h2>
-<p>共近邻分析能区分 fcc 和 bcc。将结果作为一列附加到体系上，再用 polars 统计每个晶粒中各结构的数目：</p>
+<p>共近邻分析能区分 fcc 和 bcc。把分析结果作为一列加到体系中，再用 polars 统计每个晶粒中的各种结构：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">composite</span><span class="p">)</span>
@@ -2194,9 +2195,9 @@
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">)</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
 </code></pre></div>
-<p>铜晶粒中 fcc 约占 70 %，钽晶粒中 bcc 约占 70 %；其余是晶界处的原子，它们的近邻与两种结构都不匹配。</p>
+<p>铜晶粒中约 70 % 的原子是 fcc，钽晶粒中约 70 % 的原子是 bcc。其余是晶界处的原子，它们的近邻与两种结构都不符。</p>
 <h2 id="a-picture">图像<a class="headerlink" href="#a-picture" title="Permanent link">&para;</a></h2>
-<p>按结构给原子着色，并把盒子切掉一半以查看内部：</p>
+<p>按结构给原子着色，只画盒子的一半，以便看到内部：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">front</span> <span class="o">=</span> <span class="n">composite</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">50.0</span>
@@ -2232,7 +2233,7 @@
 </tr>
 </tbody>
 </table>
-<p>做模拟之前，应使用针对这两种元素构造的势函数弛豫该复合材料（见<a href="../../simulation/minimize/">能量最小化</a>）：两相之间的界面会发生重排，重排程度强烈依赖于势函数。</p>
+<p>在模拟中使用这个复合材料之前，请用适用于这两种元素的势函数弛豫它（见<a href="../../simulation/minimize/">能量最小化</a>）。这时两相之间的界面会发生重排，重排的程度强烈依赖于势函数。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>和<a href="../../structures/overlapping/">重叠原子</a>。</li>
@@ -2240,7 +2241,7 @@
 <li><a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
 <p>下一篇：<a href="../columnar-polycrystal/">六边形排布的柱状晶粒</a>。</p>
-<!-- translated from dbe614f5afb4 -->
+<!-- translated from bd8f77b49beb -->
 
 
 

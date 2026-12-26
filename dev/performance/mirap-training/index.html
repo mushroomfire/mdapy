@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1766,10 +1766,10 @@
 
 
 <h1 id="training-a-potential">Training a potential<a class="headerlink" href="#training-a-potential" title="Permanent link">&para;</a></h1>
-<p><a href="../../mlip/training/"><code>train_mirap</code></a> and the <code>mirap train</code> of
-<a href="https://github.com/mushroomfire/mirap">mirap</a>, a PyTorch program, train the same
-<a href="../../simulation/potentials/mirap/">MIRAP</a> models from the same input file on the same GPU.
-mirap runs compiled, its fastest way.</p>
+<p>This page compares <a href="../../mlip/training/"><code>train_mirap</code></a> of MDAPY with the command
+<code>mirap train</code> of <a href="https://github.com/mushroomfire/mirap">mirap</a>, a PyTorch program. Both
+train the same <a href="../../simulation/potentials/mirap/">MIRAP</a> models from the same input file on
+the same GPU. mirap runs with its models compiled, which is its fastest mode.</p>
 <table>
 <thead>
 <tr>
@@ -1808,23 +1808,26 @@ mirap runs compiled, its fastest way.</p>
 </tr>
 </tbody>
 </table>
-<p>UNEP-v1 is the training set of <a href="../../reference/references/#song2024">Song et al. (2024)</a>,
-metals and their alloys; MatPES the PBE structures of
-<a href="../../reference/references/#kaplan2025">Kaplan et al. (2025)</a> kept for training, over the
-periodic table. The quarter, for the size X, was drawn once at random. A tenth of the frames
-is held out, of the quarter 2300; the cutoffs are 6 Å and 5 Å, the learning rate of X is 1e-3,
-and the other settings are those both programs start from.</p>
+<p>UNEP-v1 is the training set of <a href="../../reference/references/#song2024">Song et al. (2024)</a> for
+metals and their alloys. MatPES is the set of r²SCAN calculations, version 2025.2, of
+<a href="../../reference/references/#kaplan2025">Kaplan et al. (2025)</a>, with 89 elements from all over
+the periodic table. About a tenth of the frames is held out for validation, and the cutoffs
+are 6 Å and 5 Å. The size X is trained on a quarter of UNEP-v1, drawn once at random, of which
+2300 frames are held out, with a learning rate of 1e-3. All other settings are the defaults that
+the two programs share.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>One NVIDIA Tesla V100-PCIE-32GB (driver 580.173.02) and 6 cores of an Intel Xeon Gold 6134,
-S, M and L in one job, XL in another and X in a third, both programs in each:</p>
+<p>The trainings ran on one NVIDIA Tesla V100-PCIE-32GB (driver 580.173.02) with 6 cores of an
+Intel Xeon Gold 6134. The sizes S, M and L ran in one job, XL in another and X in a third, with
+both programs in each job:</p>
 <ul>
-<li>MDAPY 2.4.0a2, branch <code>mirap-train</code>, for XL <code>mirap-train-xl</code> and for X
-  <code>mirap-train-x</code>, built with CUDA 12.6.2 and GCC 13.3.0.</li>
+<li>MDAPY 2.4.0a2, built with CUDA 12.6.2 and GCC 13.3.0 from the branch <code>mirap-train</code>, for
+  XL from <code>mirap-train-xl</code> and for X from <code>mirap-train-x</code>.</li>
 <li>mirap 1.1.0 with PyTorch 2.14.0 for CUDA 12.6.</li>
 </ul>
-<p>The time of an epoch in seconds: every training frame once, and the errors of all frames;
-and the most memory the arrays of the program held on the GPU; for X, all that the driver
-shows as held on it.</p>
+<p>The table lists the time of an epoch in seconds. In an epoch the program trains on every
+training frame once and computes the errors of all frames. The memory is the most that the
+arrays of the program used on the GPU. For X it is all the memory in use on the GPU, as the
+driver shows it.</p>
 <table>
 <thead>
 <tr>
@@ -1922,22 +1925,25 @@ shows as held on it.</p>
 </tbody>
 </table>
 <ul>
-<li><strong>An epoch</strong> takes mirap 1.4 to 1.9 times as long as MDAPY, and 1.1 times for S on MatPES.</li>
-<li><strong>The memory</strong> mirap holds on the GPU is 1.9 to 4.4 times that of MDAPY.</li>
-<li><strong>The first epoch</strong> of mirap, in which it compiles, takes 141 to 361 s, and 670 s for X
-  with the compiled code of an earlier run at hand; that of MDAPY takes as long as the others.</li>
+<li><strong>An epoch</strong> takes mirap 1.4 to 1.9 times as long as MDAPY, except for S on MatPES, where it
+  takes 1.1 times as long.</li>
+<li><strong>The GPU memory</strong> that mirap uses is 1.9 to 4.4 times that of MDAPY.</li>
+<li><strong>The first epoch</strong> of mirap takes 141 to 361 s, because mirap compiles the model in it. For X it
+  takes 670 s, although the compiled code of an earlier run was at hand. The first epoch of MDAPY
+  takes as long as the others.</li>
 </ul>
 <h2 id="how-it-was-measured">How it was measured<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Five epochs of each training, of X two with MDAPY and three with mirap. The time is the
-  one each program writes in its <code>loss.out</code>, the median of the epochs after the first, in which
-  mirap compiles.</li>
-<li>The checkpoint after each epoch is not in that time in either program, nor are the reading
-  of the frames before the first epoch and the errors of the final model after the last.</li>
+<li>Each training ran for five epochs, but that of X for two with MDAPY and three with mirap.
+  The time is the one that each program writes to its <code>loss.out</code>. The table gives the median
+  of the epochs after the first, so the time that mirap needs for compiling does not count.</li>
+<li>For both programs, this time does not include reading the frames before the first epoch,
+  writing the checkpoint after each epoch, or computing the errors of the final model after
+  the last.</li>
 </ul>
 <h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
-<p>The comparison is <code>benchmarks/mirap_training.py</code> in the source repository. It writes the
-input that both programs read, and runs one of them:</p>
+<p>The script is <code>benchmarks/mirap_training.py</code> in the source repository. It writes the input
+that both programs read, and runs one of them:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>input<span class="w"> </span>unep.xyz<span class="w"> </span>M<span class="w"> </span>unep-M.toml<span class="w"> </span><span class="nv">batch_size</span><span class="o">=</span><span class="m">128</span><span class="w"> </span><span class="nv">mole_experts</span><span class="o">=</span><span class="nb">false</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>input<span class="w"> </span>matpes.xyz<span class="w"> </span>M<span class="w"> </span>matpes-M.toml<span class="w"> </span><span class="nv">batch_atoms</span><span class="o">=</span><span class="m">30000</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>mdapy<span class="w"> </span>unep-M.toml<span class="w"> </span>unep-M-mdapy

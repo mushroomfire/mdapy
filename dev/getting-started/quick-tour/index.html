@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1208,6 +1208,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1230,14 +1295,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1285,6 +1350,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1303,14 +1372,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1453,75 +1522,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1967,12 +1967,14 @@
 
 
 <h1 id="quick-tour">Quick tour<a class="headerlink" href="#quick-tour" title="Permanent link">&para;</a></h1>
-<p>This page builds a small copper crystal, writes and reads it, finds its
-neighbors, computes its energy with a potential, relaxes it, runs molecular dynamics
-with it, and draws a polycrystal. Every block runs as shown, in order. To learn step by step instead,
-start with <a href="../learn/table/">the lessons</a>.</p>
+<p>This page shows the main parts of MDAPY on one small copper crystal: you build it, compute
+its energy, relax it, heat it, and finally draw a polycrystal. Each block uses the
+variables of the blocks before it, so run them in order, for example in a notebook. All of
+them run on the CPU, except the one with the DFT, which needs a GPU. If you prefer to
+learn step by step, start with <a href="../learn/table/">the lessons</a>.</p>
 <h2 id="a-system">A system<a class="headerlink" href="#a-system" title="Permanent link">&para;</a></h2>
-<p>A <code>System</code> holds the atoms, as a table of columns, and the simulation box.</p>
+<p>Everything in MDAPY works on a <code>System</code>. It contains the simulation box and a table of the
+atoms, with one row for each atom and one column for each quantity:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -1981,23 +1983,29 @@ start with <a href="../learn/table/">the lessons</a>.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">system</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">),</span> <span class="n">system</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span>  <span class="c1"># 108 atoms, Å^3</span>
 </code></pre></div>
-<p>See <a href="../../structures/system/">Systems</a>, <a href="../../structures/topology/">Topology</a> and <a href="../../structures/box/">Simulation box</a>.</p>
+<p>See <a href="../../structures/system/">Systems</a>, <a href="../../structures/topology/">Topology</a> and
+<a href="../../structures/box/">Simulation box</a>.</p>
 <h2 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
+<p><code>write</code> saves a system and <code>read</code> loads it again. The name of the file tells the format:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"copper.xyz"</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"copper.xyz"</span><span class="p">)</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">back</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">system</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 0.0</span>
 </code></pre></div>
-<p>See <a href="../../structures/io/">Reading and writing files</a> and, for a whole trajectory,
-<a href="../../structures/trajectory/">Trajectories</a>.</p>
+<p>See <a href="../../structures/io/">Reading and writing files</a>, and
+<a href="../../structures/trajectory/">Trajectories</a> for files with many frames.</p>
 <h2 id="neighbors">Neighbors<a class="headerlink" href="#neighbors" title="Permanent link">&para;</a></h2>
+<p>A neighbor list contains all pairs of atoms closer than a cutoff, here 3 Å. Most analyses
+build one by themselves, but you can also use it directly:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">nl</span><span class="o">.</span><span class="n">counts</span>  <span class="c1"># 12 neighbors for every atom of fcc</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">nl</span><span class="o">.</span><span class="n">distances</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>  <span class="c1"># a / sqrt(2)</span>
 </code></pre></div>
 <p>See <a href="../../structures/neighbor/">Neighbor lists</a>.</p>
 <h2 id="energy-and-forces">Energy and forces<a class="headerlink" href="#energy-and-forces" title="Permanent link">&para;</a></h2>
+<p>A calculator computes the energy of a system and the forces on its atoms. Here it is an
+embedded-atom potential for copper that comes with MDAPY:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">])</span>
@@ -2005,10 +2013,11 @@ start with <a href="../learn/table/">the lessons</a>.</p>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># eV per atom</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">result</span><span class="o">.</span><span class="n">stress</span>  <span class="c1"># (3, 3) GPa</span>
 </code></pre></div>
-<p>See <a href="../../simulation/potentials/calculators/">Calculators</a> and <a href="../../simulation/potentials/eam/">EAM</a>.</p>
+<p>See <a href="../../simulation/potentials/calculators/">Calculators</a> and
+<a href="../../simulation/potentials/eam/">EAM</a>.</p>
 <h2 id="relaxation">Relaxation<a class="headerlink" href="#relaxation" title="Permanent link">&para;</a></h2>
-<p>The atoms are displaced at random, then the positions and the box relax to
-the nearest minimum of the energy.</p>
+<p><code>minimize</code> moves the atoms to the nearest minimum of the energy. To give it something to
+do, the atoms are first displaced at random. With <code>cell="full"</code> the box relaxes too:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -2021,19 +2030,20 @@ the nearest minimum of the energy.</p>
 </code></pre></div>
 <p>See <a href="../../simulation/minimize/">Energy minimization</a>.</p>
 <h2 id="a-property">A property<a class="headerlink" href="#a-property" title="Permanent link">&para;</a></h2>
-<p>Properties take a structure and a calculator, one call each. The elastic constants of
-copper:</p>
+<p>Most properties are one function that takes a structure and a calculator. These are the
+elastic constants of copper:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">constants</span><span class="o">.</span><span class="n">constants</span><span class="p">[:</span><span class="mi">4</span><span class="p">,</span> <span class="p">:</span><span class="mi">4</span><span class="p">]</span>  <span class="c1"># GPa: C11 169, C12 122, C44 75</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">constants</span><span class="o">.</span><span class="n">bulk_modulus</span><span class="p">()</span>  <span class="c1"># GPa</span>
 </code></pre></div>
-<p>See <a href="../../properties/">Properties</a> and
-<a href="../../properties/elastic-constants/">Elastic constants</a>.</p>
+<p>See <a href="../../properties/">Properties</a> and <a href="../../properties/elastic-constants/">Elastic
+constants</a>.</p>
 <h2 id="molecular-dynamics">Molecular dynamics<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
-<p>MDAPY's own engine heats the relaxed crystal to 300 K at zero pressure; with
-<code>EAM.zhou(["Cu"], device="cuda")</code> the same run goes on an NVIDIA GPU.</p>
+<p>Next, MDAPY's own engine heats the relaxed crystal to 300 K at zero pressure. The same
+script runs on a GPU if you create the potential with <code>EAM.zhou(["Cu"], device="cuda")</code>
+and have <a href="../installation/#on-a-gpu">the GPU part of MDAPY</a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">relaxed</span><span class="o">.</span><span class="n">system</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2044,8 +2054,12 @@ copper:</p>
 </code></pre></div>
 <p>See <a href="../../simulation/">Molecular dynamics</a>.</p>
 <h2 id="electrons">Electrons<a class="headerlink" href="#electrons" title="Permanent link">&para;</a></h2>
-<p>On a GPU, the plane-wave DFT computes the same crystal from its electrons, here in its
-primitive cell; as a calculator it goes wherever the potential above went.</p>
+<p>The plane-wave DFT computes the same crystal from its electrons. It is a calculator like
+the potential above, so you can also give it to <code>minimize</code> or <code>elastic_constants</code>. This
+block needs two things that the others do not: <a href="../installation/#on-a-gpu">the GPU part of
+MDAPY</a>, and a pseudopotential for copper in the folder that
+<code>MDAPY_PSEUDO_DIR</code> names. <a href="../../dft/first/">A first calculation</a> explains where to get it.
+To save time, the crystal is first reduced to its primitive cell:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
@@ -2056,10 +2070,10 @@ primitive cell; as a calculator it goes wherever the potential above went.</p>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span><span class="o">.</span><span class="n">energy</span>  <span class="c1"># eV</span>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span>
 </code></pre></div>
-<p>See <a href="../../dft/first/">A first calculation</a>.</p>
 <h2 id="analysis-and-pictures">Analysis and pictures<a class="headerlink" href="#analysis-and-pictures" title="Permanent link">&para;</a></h2>
-<p>A polycrystal, its grain boundaries found by common neighbor analysis and
-drawn by the ray tracer:</p>
+<p>The last block builds a polycrystal, finds its grain boundaries by common neighbor
+analysis, and draws it with the ray tracer. The picture goes into the folder <code>images</code>, so
+make this folder first, where you run Python (<code>mkdir images</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2080,20 +2094,21 @@ drawn by the ray tracer:</p>
 <a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="A polycrystal cut in half" src="../images/quick-tour.png" /></p>
-<p><em>Six grains of copper cut in half: fcc atoms blue, grain boundaries white.</em></p>
+<p><em>Six grains of copper, cut in half. Atoms in the fcc structure are blue, and those of the
+grain boundaries are white.</em></p>
 <p>See <a href="../../structures/build/polycrystals/">Building structures</a>, <a href="../../analysis/cna/">Common neighbor
 analysis</a> and <a href="../../analysis/visualization/rendering/">Rendering</a>.</p>
 <h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Learn step by step:</strong> the eight <a href="../learn/table/">lessons</a>, from a first crystal to a
-  crystal under load.</li>
-<li><strong>Analyze your trajectories</strong> from LAMMPS, VASP or elsewhere:
-  <a href="../../analysis/">Analysis</a>.</li>
-<li><strong>Run simulations</strong> under load, in shocks or cascades:
-  <a href="../../simulation/">Simulation</a>.</li>
-<li><strong>Compute properties</strong> of a material: <a href="../../properties/">Properties</a>.</li>
+<li><strong>Learn step by step:</strong> the eight <a href="../learn/table/">lessons</a> lead from a first crystal to
+  a crystal under load.</li>
 <li><strong>Compute electrons</strong> on a GPU: <a href="../../dft/">Density functional theory</a>.</li>
-<li><strong>Build training sets</strong> for machine-learned potentials: <a href="../../mlip/">MLIP</a>.</li>
+<li><strong>Build training sets</strong> and train machine-learned potentials: <a href="../../mlip/">MLIP</a>.</li>
+<li><strong>Run simulations</strong> under load, in shocks or in collision cascades:
+  <a href="../../simulation/">Simulation</a>.</li>
+<li><strong>Compute the properties</strong> of a material: <a href="../../properties/">Properties</a>.</li>
+<li><strong>Analyze your trajectories</strong> from LAMMPS, VASP or other programs:
+  <a href="../../analysis/">Analysis</a>.</li>
 </ul>
 
 

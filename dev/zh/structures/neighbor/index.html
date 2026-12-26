@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1368,6 +1368,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1390,14 +1455,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1445,6 +1510,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1463,14 +1532,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1613,75 +1682,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2072,7 +2072,8 @@
 
 
 <h1 id="_1">近邻列表<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>NeighborList</code> 保存任意盒子中的原子对（包括周期镜像）：距离小于截断半径的每一对、每个原子的最近邻，或 Voronoi 胞共享一个面的原子。分析和计算器通过关键字 <code>neighbors=</code> 接受一个近邻列表，因此列表可以构建一次后共享：它适用于位置相同、盒子相同的任何体系，无论其他列是什么。</p>
+<p><code>NeighborList</code> 包含一个体系中所有的近邻原子对，周期镜像也算在内。什么样的原子算近邻，可以自己选：截断半径以内的所有原子，固定个数的最近原子，或者 Voronoi 胞共面的原子。</p>
+<p>分析和计算器会自己寻找近邻。如果有几个计算要用同样的近邻，可以只构建一次列表，再用关键字 <code>neighbors=</code> 传给它们。只要位置和盒子都相同，一个列表就适用，其他列是什么都没有关系。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2117,55 +2118,55 @@
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>构建距离小于它的每一对，须为正</td>
+<td>寻找距离小于这个值的所有原子对，必须为正</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>构建每个原子的 <code>num_neighbors</code> 个最近邻，须为正</td>
+<td>每个原子找这么多个最近邻，必须为正</td>
 </tr>
 <tr>
 <td><code>voronoi</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>构建每个原子的 <a href="#voronoi-neighbors">Voronoi 近邻</a></td>
+<td>寻找每个原子的 <a href="#voronoi-neighbors">Voronoi 近邻</a></td>
 </tr>
 <tr>
 <td><code>face_threshold</code>, <code>relative_face_threshold</code>, <code>edge_threshold</code></td>
 <td>float64</td>
 <td>0</td>
 <td>Å², , Å</td>
-<td>与 <code>voronoi</code> 一起使用，决定哪些面计入，同 <a href="../../analysis/voronoi/#parameters">Voronoi 分析</a></td>
+<td>与 <code>voronoi</code> 一起使用，忽略小的面和短的边，和 <a href="../../analysis/voronoi/#parameters">Voronoi 分析</a>一样</td>
 </tr>
 <tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
 <td></td>
-<td>以 <code>progress(done, total)</code> 调用，见<a href="../parallelism/#progress-and-cancellation">并行</a></td>
+<td>以 <code>progress(done, total)</code> 的形式调用（见<a href="../parallelism/#progress-and-cancellation">并行</a>）</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><code>CancelToken</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>中止搜索</td>
+<td>取消搜索</td>
 </tr>
 </tbody>
 </table>
-<p><code>cutoff</code>、<code>num_neighbors</code> 和 <code>voronoi</code> 三者恰好给一个。</p>
-<p>任何盒子都可以：三斜的、左手系的、只在某些方向周期的，以及比截断半径或比到最远近邻的距离更薄的盒子。此时一个原子会看到同一近邻的多个镜像，以及它自身的镜像，每个都单独成对；小周期晶胞中的单个原子也有完整的列表。</p>
-<p>在下列情况下，<code>build</code> 抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：</p>
+<p><code>cutoff</code>、<code>num_neighbors</code> 和 <code>voronoi</code> 必须给一个，而且只能给一个。</p>
+<p>任何盒子都可以用：三斜的，左手系的，只在某些方向周期的，或者比截断半径还薄的。在很薄的盒子里，一个原子会遇到同一个近邻的好几个镜像，还会遇到自己的镜像，每个镜像都单独算一对。所以，即使小的周期晶胞里只有一个原子，它的近邻也是齐全的。</p>
+<p>遇到下面的情况，<code>build</code> 会抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：</p>
 <ul>
-<li><code>cutoff</code>、<code>num_neighbors</code> 和 <code>voronoi</code> 没有恰好给一个，或 <code>cutoff</code>、<code>num_neighbors</code> 不是正数（<code>num_neighbors</code> 须为整数）；</li>
-<li>某个阈值为负，<code>relative_face_threshold</code> 为 1 或更大，或未用 <code>voronoi</code> 却给了阈值；</li>
-<li>用 <code>voronoi</code> 时两个原子处在同一位置；</li>
-<li>没有周期方向的体系原子数不超过 <code>num_neighbors</code>；</li>
-<li>某一对相距超过 127 个盒子，这来自远在盒子之外的位置，例如长时间扩散后未卷回的坐标；先用 <a href="../box/"><code>Box.wrap</code></a> 把它们卷回盒内；</li>
-<li>原子只占它们所跨空间的极小一部分，使搜索耗时过长，例如一百万个原子分成若干团、各团在每个方向上相距超过一微米，或集中为一团处于宽度超过一微米的周期盒子中。应单独分析每一团，或使用更小的盒子。</li>
+<li><code>cutoff</code>、<code>num_neighbors</code> 和 <code>voronoi</code> 一个也没有给，或者给了不止一个；<code>cutoff</code> 或 <code>num_neighbors</code> 不是正数。<code>num_neighbors</code> 还必须是整数。</li>
+<li>某个阈值为负，<code>relative_face_threshold</code> 大于或等于 1，或者没有用 <code>voronoi</code> 却给了阈值。</li>
+<li>使用 <code>voronoi</code> 时，有两个原子位置相同。</li>
+<li>体系没有周期方向，而且原子数不超过 <code>num_neighbors</code>。</li>
+<li>某一对原子相隔超过 127 个盒子。原子位置远在盒子之外时会这样，例如长时间扩散后没有卷回的坐标。先用 <a href="../build/transform/"><code>wrap</code></a> 把它们卷回盒内。</li>
+<li>原子只占据了所跨空间的极小一部分，搜索会花太长时间。例如，一百万个原子分成两团，沿 x、y、z 三个方向同时相距超过一微米；或者集中成一团，放在宽度超过一微米的周期盒子里。如果这样分成十几团，搜索可以运行，但可能要花几分钟。这时应当单独分析每一团，或者改用更小的盒子。</li>
 </ul>
 <h2 id="contents">内容<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
 <table>
@@ -2180,63 +2181,71 @@
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>构建该列表时所用的体系</td>
+<td>构建列表时所用的体系</td>
 </tr>
 <tr>
 <td><code>offsets</code></td>
 <td>(N + 1,) int64</td>
-<td>原子 <code>i</code> 的原子对为 <code>offsets[i]:offsets[i + 1]</code></td>
+<td>原子 <code>i</code> 的原子对是 <code>offsets[i]:offsets[i + 1]</code></td>
 </tr>
 <tr>
 <td><code>j</code></td>
 <td>(P,) <code>mdapy.index_dtype</code></td>
-<td>每对中的第二个原子</td>
+<td>每一对的第二个原子</td>
 </tr>
 <tr>
 <td><code>shifts</code></td>
 <td>(P, 3) int8</td>
-<td><code>j</code> 的周期镜像：沿非周期方向为零</td>
+<td><code>j</code> 的周期镜像，沿非周期方向为零</td>
 </tr>
 <tr>
 <td><code>distances</code></td>
 <td>(P,) float64</td>
-<td>距离（Å）</td>
+<td>每一对的距离，单位 Å</td>
 </tr>
 <tr>
 <td><code>areas</code></td>
 <td>(P,) float64 或 <code>None</code></td>
-<td>在 Voronoi 近邻列表中为每对所共享面的面积（Å²）；否则为 <code>None</code></td>
+<td>在 Voronoi 近邻列表中，是每一对共用的面的面积，单位 Å²；在其他列表中为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>cutoff</code></td>
 <td>float64</td>
-<td>每一对的距离都小于它（Å）；对最近邻和 Voronoi 近邻，是最大距离并略微放大</td>
+<td>一个以 Å 为单位的距离，每一对的距离都小于它。对最近邻和 Voronoi 近邻，它是最大距离再略微放大</td>
 </tr>
 <tr>
 <td><code>num_neighbors</code></td>
 <td>int32 或 <code>None</code></td>
-<td>最近邻列表中每个原子的对数，否则为 <code>None</code></td>
+<td>在最近邻列表中，是每个原子有多少个原子对；在其他列表中为 <code>None</code></td>
 </tr>
 <tr>
 <td><code>voronoi</code></td>
 <td>bool</td>
-<td>列表是否保存 Voronoi 近邻</td>
+<td>是不是 Voronoi 近邻列表</td>
 </tr>
 </tbody>
 </table>
-<p>这些数组是只读的。<code>mdapy.index_dtype</code> 是 int32，在以 <a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>构建的 MDAPY 中为 int64。列表只保存这些数组，int32 索引时每对 15 字节；<code>i</code> 和 <code>vectors</code>（见下）在访问时计算，不保存。从原子 <code>i</code> 到原子 <code>j</code> 的镜像的矢量为</p>
+<p>这些数组都是只读的。<code>mdapy.index_dtype</code> 是 int32；如果 MDAPY 是用 <a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>构建的，则是 int64。使用 int32 索引时，<code>j</code>、<code>shifts</code> 和 <code>distances</code> 每对共占 15 字节，<code>areas</code> 每对再占 8 字节。<code>i</code> 和 <code>vectors</code> 是<a href="#methods">属性</a>，每次读取时才计算，不会保存下来。</p>
+<p>从原子 <code>i</code> 到原子 <code>j</code> 的镜像的矢量是</p>
 <div class="arithmatex">\[
 \mathbf{r}_{ij} = \mathbf{x}_j - \mathbf{x}_i + \mathbf{n}_{ij} \mathbf{H},
 \]</div>
-<p>其中 <span class="arithmatex">\(\mathbf{n}_{ij}\)</span> 是 <code>shifts</code>，<span class="arithmatex">\(\mathbf{H}\)</span> 是以晶格矢量为行的盒子矩阵；位置按存储值取用，无论是否在盒内。两种列表用同样的方式计算距离，因此同一对原子在两种列表中的距离逐位相同。</p>
-<p>在截断半径列表中，每一对都按两个方向各出现一次。一个原子的各对按取决于位置、盒子和截断半径的顺序排列，与线程数无关，直到某个分析把最近的排到前面（见下文）。在最近邻列表中，每个原子有 <code>num_neighbors</code> 对，由近到远；距离相同的对先按 <code>j</code>、再按镜像排序，因此完美晶体中等距的近邻有确定的顺序。在这种列表中，<code>j</code> 可能在 <code>i</code> 的最近邻中，而 <code>i</code> 不在 <code>j</code> 的最近邻中。</p>
+<p>其中 <span class="arithmatex">\(\mathbf{n}_{ij}\)</span> 是 <code>shifts</code>，<span class="arithmatex">\(\mathbf{H}\)</span> 是盒子矩阵，它的每一行是一个晶格矢量。原子位置按保存的数值使用，不管是不是在盒内。各种列表计算距离的方法相同，所以同一对原子在每种列表里的距离完全一样。</p>
+<p><strong>在按截断半径构建的列表中</strong>，每一对都按两个方向各出现一次。一个原子的各对怎样排列，取决于位置、盒子和截断半径，和线程数无关。之后某个分析可能会<a href="#lists-given-to-analyses">把最近的几对排到前面</a>。</p>
+<p><strong>在最近邻列表中</strong>，每个原子有 <code>num_neighbors</code> 对，由近到远排列。距离相同的对先按 <code>j</code>、再按镜像排序，所以在完美晶体中，等距的近邻也有确定的顺序。一对原子可能只按一个方向出现：<code>j</code> 可以是 <code>i</code> 的最近邻之一，而 <code>i</code> 不是 <code>j</code> 的最近邻之一。</p>
 <h2 id="voronoi-neighbors">Voronoi 近邻<a class="headerlink" href="#voronoi-neighbors" title="Permanent link">&para;</a></h2>
-<p><code>voronoi=True</code> 时，一个原子的近邻是其 <a href="../../analysis/voronoi/">Voronoi 胞</a>各面对面的原子（包括周期镜像），每个计入的面对应一对，面的面积在 <code>areas</code> 中。在非周期方向封闭盒子的壁面不算近邻。一个面是否计入，对它两侧的两个原子分别判定：给 <code>relative_face_threshold</code>（它取决于每个胞的表面积）时，一对原子可能只出现在其中一个原子的列表中；不给时每一对都按两个方向出现，面积相同。一个原子各对的顺序只取决于位置和盒子。</p>
-<p>Voronoi 近邻列表可交给接受它的分析，例如 <code>voronoi=True</code> 的 <a href="../../analysis/steinhardt/">Steinhardt 参数</a>；基于截断半径内近邻或最近邻的分析拒绝它，因为它两者都不包含。</p>
+<p>使用 <code>voronoi=True</code> 时，如果两个原子的 <a href="../../analysis/voronoi/">Voronoi 胞</a>有共用的面，它们就是近邻，周期镜像也算在内。每个计入的面对应一对原子，<code>areas</code> 是这个面的面积。沿非周期方向，Voronoi 胞到盒子的壁面为止，这些壁面不算近邻。</p>
+<p>哪些面要计入，由几个阈值决定，而且对每个胞单独判断。<code>relative_face_threshold</code> 和胞的表面积有关，所以用了它之后，一对原子可能只出现在其中一个原子的列表里。不用它时，每一对都按两个方向各出现一次，面积相同。一个原子的各对怎样排列，只取决于位置和盒子。</p>
+<p>Voronoi 近邻列表可以传给使用这种近邻的分析，例如 <code>voronoi=True</code> 的 <a href="../../analysis/steinhardt/">Steinhardt 参数</a>。需要截断半径以内的近邻，或者需要最近邻的分析，不接受它。</p>
 <h2 id="lists-given-to-analyses">交给分析的列表<a class="headerlink" href="#lists-given-to-analyses" title="Permanent link">&para;</a></h2>
-<p>用 <code>neighbors=</code> 传给分析的列表在原处读取，不做复制。基于截断半径内近邻的分析接受截断半径相同或更长的列表，略去比它自身截断半径更远的对。</p>
-<p>基于每个原子 k 个最近邻的分析接受每个原子至少有 k 对的列表。对截断半径列表，第一个这类分析会在列表本身中把每个原子最近的 k 对排到前面，顺序同最近邻列表：每个原子的对不变，只是顺序改变，<code>j</code>、<code>shifts</code> 和 <code>distances</code> 一起改变。列表记住已排好的个数，因此之后需要同样多或更少近邻的分析直接使用，需要更多的分析再多排几个。此时，对一个原子各对求浮点数之和（例如截断半径内的 Steinhardt 参数），其末几位可能与同一列表此前的结果不同。最近邻列表本来就是这个顺序。应在分析之后而不是之前读取列表的数组。</p>
-<p>同一时间只有一个内核读取列表，排序时则没有任何内核读取它，因此在多个线程中运行的分析可以共享一个列表。</p>
+<p>用 <code>neighbors=</code> 传入的列表，分析会直接读取，不做复制。列表里要有什么，取决于分析的种类：</p>
+<ul>
+<li>使用截断半径以内近邻的分析，要求列表的截断半径不小于分析所用的截断半径。更远的原子对会略去。</li>
+<li>使用 k 个最近邻的分析，要求列表中每个原子至少有 k 对。最近邻列表和按截断半径构建的列表都可以。</li>
+</ul>
+<p>在第二种情况下，按截断半径构建的列表会发生变化：分析把每个原子最近的 k 对排到前面，顺序和最近邻列表一样。每个原子仍然是原来那些对，<code>j</code>、<code>shifts</code> 和 <code>distances</code> 的顺序一起改变。列表会记住已经排好了多少对，所以之后的分析只有在需要更多近邻时，才会再次排序。</p>
+<p>这有两个后果。第一，要在分析之后读取列表的数组，不要在分析之前读取。第二，对一个原子的各对求和时，例如计算截断半径以内的 Steinhardt 参数，排序前后结果的最后几位可能不同，因为相加的顺序变了。</p>
+<p>几个线程里的分析可以共用一个列表，因为同一时刻只有一个分析在读取它或给它排序。</p>
 <h2 id="methods">方法<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2248,35 +2257,35 @@
 <tbody>
 <tr>
 <td><code>counts</code></td>
-<td>每个原子的对数，(N,) int64</td>
+<td>(N,) int64，每个原子有多少个原子对</td>
 </tr>
 <tr>
 <td><code>i</code></td>
-<td>每对的第一个原子，(P,) <code>mdapy.index_dtype</code>，每次访问时由 <code>offsets</code> 生成的新数组</td>
+<td>(P,) <code>mdapy.index_dtype</code>，每一对的第一个原子，每次访问都生成新数组</td>
 </tr>
 <tr>
 <td><code>vectors</code></td>
-<td>矢量 <span class="arithmatex">\(\mathbf{r}_{ij}\)</span>（Å），(P, 3) float64，每次访问时由位置和 <code>shifts</code> 计算的新数组</td>
+<td>(P, 3) float64，矢量 <span class="arithmatex">\(\mathbf{r}_{ij}\)</span>，单位 Å，每次访问都生成新数组</td>
 </tr>
 <tr>
 <td><code>within(cutoff)</code></td>
-<td>距离小于某个更小截断半径的对，保持原顺序，不重新搜索；对它自身的截断半径返回列表本身。对最近邻列表，它返回截断半径内的列表，但截断半径不能超过各原子到自己最后一个近邻的距离中最小的那个；再大就会缺少原子对，因此抛出 <code>InvalidParameter</code>。Voronoi 近邻列表不支持此操作。</td>
+<td>这个列表中距离小于某个更小截断半径的原子对，顺序不变，也不重新搜索。对按截断半径构建的列表，如果给的就是它自己的截断半径，返回列表本身；给的截断半径更大，就抛出 <code>InvalidParameter</code>。对最近邻列表，先看每个原子到它最后一个近邻的距离，截断半径不能超过其中最小的一个，否则会缺少原子对，也抛出这个异常；得到的是按截断半径构建的列表。Voronoi 近邻列表总是抛出这个异常。</td>
 </tr>
 <tr>
 <td><code>sorted()</code></td>
-<td>同样的对，每个原子的按距离排序，距离相同的按原子、再按镜像排序，同最近邻列表；Voronoi 近邻列表保留其面积</td>
+<td>由同样的原子对组成的列表，每个原子的各对按最近邻列表的顺序排列。Voronoi 近邻列表会保留面积</td>
 </tr>
 <tr>
 <td><code>fits(system)</code></td>
-<td>列表是否适用于某体系：构建它时所用的体系，或位置相同且盒子相同的任何体系</td>
+<td>列表是否适用于某个体系，也就是这个体系的位置和盒子是否都与列表的相同</td>
 </tr>
 <tr>
 <td><code>len(nl)</code></td>
-<td>对数 P</td>
+<td>原子对的数目 P</td>
 </tr>
 </tbody>
 </table>
-<p>这些数组可直接用于 NumPy，例如对每个原子的近邻求和，或查看某个原子的各对：</p>
+<p>这些数组可以直接用 NumPy 处理。例如，可以对每个原子的近邻求和，或者查看某一个原子的各对：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">nl</span><span class="o">.</span><span class="n">distances</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">per_atom</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">system</span><span class="p">))</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2286,7 +2295,7 @@
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">nl</span><span class="o">.</span><span class="n">sorted</span><span class="p">()</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">nearest</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">j</span><span class="p">[</span><span class="n">ordered</span><span class="o">.</span><span class="n">offsets</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">nl</span><span class="o">.</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]]</span>  <span class="c1"># 每个原子最近的近邻</span>
 </code></pre></div>
-<p>原子 5 的 12 个最近邻，其中一些跨过倾斜盒子的周期边界：</p>
+<p>下图显示原子 5 的 12 个最近邻，其中有几个在倾斜盒子的周期边界另一侧：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">near</span> <span class="o">=</span> <span class="n">twelve</span><span class="o">.</span><span class="n">j</span><span class="p">[</span><span class="n">twelve</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="p">:</span> <span class="n">twelve</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="mi">6</span><span class="p">]]</span>
@@ -2311,8 +2320,8 @@
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="一个原子的近邻" src="../../../structures/images/neighbor.png" /></p>
-<p><em>三斜盒子的 200 个原子中，原子 5（红色）及其 12 个最近邻（橙色）。靠近对面的橙色原子是跨过周期边界的近邻：它的镜像（图中未画出）就在原子 5 旁边。</em></p>
-<!-- translated from 21956e22a6f0 -->
+<p><em>三斜盒子里有 200 个原子，图中标出了原子 5（红色）和它的 12 个最近邻（橙色）。靠近盒子其他面的橙色原子，是隔着周期边界的近邻：它们各有一个周期镜像紧挨着原子 5，图中没有画出。</em></p>
+<!-- translated from 2236e3d7b69a -->
 
 
 

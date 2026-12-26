@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1670,6 +1670,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2008,6 +2019,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2039,11 +2061,12 @@
 
 
 <h1 id="extended-xyz">Extended XYZ<a class="headerlink" href="#extended-xyz" title="Permanent link">&para;</a></h1>
-<p>The format <code>extxyz</code> (extensions <code>.xyz</code> and <code>.extxyz</code>) stores one or more
-frames, each with per-atom columns, a lattice and global values such as the
-energy. MDAPY reads and writes the conventions of ASE
+<p>A file in the extended XYZ format contains one or more frames, each with columns per atom, a
+lattice and values of the whole frame such as the energy. It is the usual format of training
+sets. MDAPY reads and writes the conventions of ASE
 (<a href="../../references/#larsen2017">Larsen et al. (2017)</a>) and GPUMD
-(<a href="../../references/#fan2022">Fan et al. (2022)</a>).</p>
+(<a href="../../references/#fan2022">Fan et al. (2022)</a>). <code>read</code> and <code>write</code> recognize the format
+<code>extxyz</code> by the extension <code>.xyz</code> or <code>.extxyz</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2064,10 +2087,9 @@ energy. MDAPY reads and writes the conventions of ASE
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Cu 0 0 0 0 0 0
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Cu 1.8 1.8 0 0 0 0
 </code></pre></div>
-<p>Each frame is a line with the number of atoms, a comment line of
-<code>key=value</code> pairs, and one line per atom whose columns are described by the
-<code>Properties</code> key. Frames follow each other directly; blank lines may only end
-the file.</p>
+<p>A frame begins with a line for the number of atoms and a comment line of <code>key=value</code> pairs.
+Then there is one line per atom, and the key <code>Properties</code> describes its columns. The next frame
+follows directly, and blank lines are allowed only at the end of the file.</p>
 <h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <p>Reading has no options. Writing has one:</p>
 <table>
@@ -2084,14 +2106,15 @@ the file.</p>
 <td><code>columns</code></td>
 <td>list of str</td>
 <td>all columns</td>
-<td>Per-atom columns to write. <code>element</code> and <code>positions</code> are always written, first.</td>
+<td>the columns to write. MDAPY always writes <code>element</code> and <code>positions</code>, and writes them first</td>
 </tr>
 </tbody>
 </table>
 <h2 id="per-atom-columns">Per-atom columns<a class="headerlink" href="#per-atom-columns" title="Permanent link">&para;</a></h2>
-<p><code>Properties</code> lists each column as <code>name:type:width</code>, with type <code>R</code> (real),
-<code>I</code> (integer), <code>L</code> (logical, <code>T</code> or <code>F</code>) or <code>S</code> (string). Some names become
-MDAPY columns:</p>
+<p><code>Properties</code> describes each column as <code>name:type:width</code>. The type is <code>R</code> (real), <code>I</code> (integer),
+<code>L</code> (logical, <code>T</code> or <code>F</code>) or <code>S</code> (text). MDAPY knows the following names. If such a property has
+another type or width than in this table, <code>read</code> raises
+<a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>.</p>
 <table>
 <thead>
 <tr>
@@ -2166,23 +2189,25 @@ MDAPY columns:</p>
 <td><code>mforces</code></td>
 <td>The force on each moment, −∂E/∂<strong>m</strong>, in eV per Bohr magneton.</td>
 </tr>
+<tr>
+<td><code>sphere_moment:R:1</code>, <code>sphere_moment:R:3</code></td>
+<td><code>sphere_moment</code></td>
+<td>The moments within a sphere around each atom, in Bohr magnetons (<a href="../../../dft/dft/#the-results-in-the-system">DFT</a>).</td>
+</tr>
 </tbody>
 </table>
-<p>When several properties give the same column, a property named as the column
-gives it, such as <code>forces</code> beside <code>force</code>; otherwise the first one does, such as
-<code>vel</code> before <code>momenta</code>; the others keep their own names. Any other
-property becomes a column of the same name: a <code>float64</code>, <code>int64</code>, boolean or
-string column, or for a width above 1 an array column. Without <code>Properties</code>,
-a frame has <code>species:S:1:pos:R:3</code>, as plain XYZ files do.</p>
-<p>When writing, <code>element</code> is written as <code>species</code>, <code>positions</code> as <code>pos</code>,
-<code>velocities</code> as <code>vel</code> in Å/fs, and <code>atomic_energies</code> as <code>energies</code>. Other
-columns keep their names; nested array columns are flattened row by row.
-The file holds numbers and text without their widths, so integer columns of
-any width come back as <code>int64</code>, <code>float32</code> as <code>float64</code>, and nested arrays
-other than <code>atomic_virials</code> and <code>born_charges</code> as their flat components; the
-<a href="../mdapy/">MDAPY format</a> keeps every type and shape.
-Columns of other types, missing values, and strings that are empty or
-contain blanks cannot be written.</p>
+<p>Sometimes two properties belong to the same column of MDAPY, such as <code>force</code> and <code>forces</code>. The
+one that has the name of the column then becomes the column. If neither has it, as with <code>vel</code>
+and <code>momenta</code>, the first in the file does. The other keeps its own name.</p>
+<p>Any other property becomes a column of its own name with the type <code>float64</code>, <code>int64</code>, boolean or
+text, and an array column when the width is above 1. A frame without <code>Properties</code> has the columns
+<code>species:S:1:pos:R:3</code>, like a plain XYZ file.</p>
+<p>When MDAPY writes a file, <code>element</code> becomes <code>species</code>, <code>positions</code> becomes <code>pos</code>, <code>velocities</code>
+becomes <code>vel</code> in Å/fs, and <code>atomic_energies</code> becomes <code>energies</code>. The other columns keep their
+names. An array column with more than one dimension per atom is written flat, row by row.</p>
+<p>The file does not store the widths of numbers. Integers therefore come back as <code>int64</code> and
+<code>float32</code> as <code>float64</code>, and nested arrays come back flat, except <code>atomic_virials</code> and
+<code>born_charges</code>. Use the <a href="../mdapy/">MDAPY format</a> to keep every type and shape.</p>
 <h2 id="the-comment-line">The comment line<a class="headerlink" href="#the-comment-line" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2200,7 +2225,7 @@ contain blanks cannot be written.</p>
 </tr>
 <tr>
 <td><code>pbc</code></td>
-<td><code>T</code> or <code>F</code> for each direction; with a <code>Lattice</code>, the default is <code>T T T</code></td>
+<td><code>T</code> or <code>F</code> for each direction, or one for all; with a <code>Lattice</code>, the default is <code>T T T</code></td>
 <td><code>box.pbc</code></td>
 </tr>
 <tr>
@@ -2230,39 +2255,57 @@ contain blanks cannot be written.</p>
 </tr>
 </tbody>
 </table>
-<p>These keys are recognized in any letter case, as GPUMD writes them in lower
-case. A frame without <code>Lattice</code> gets a non-periodic box around its atoms
-(see <a href="../../../structures/box/">Simulation box</a>), and may then not have <code>pbc</code> true or
-an <code>Origin</code>. A <code>Lattice</code> of zeros with <code>pbc</code> false counts as no <code>Lattice</code>.</p>
-<p>Every other key becomes an entry of <code>info</code>, keeping its case. Its value is
-read as an <code>int64</code>, a <code>float64</code>, a boolean (<code>T</code>, <code>F</code>, <code>True</code>, <code>False</code>, <code>true</code>,
-<code>false</code>, <code>TRUE</code>, <code>FALSE</code>), an array of one of these (separated by blanks or
-commas), JSON after the prefix <code>_JSON</code>, or else text. A key without a value
-is <code>True</code>. Values with blanks are quoted with <code>""</code>, <code>''</code>, <code>{}</code> or <code>[]</code>, and a
-backslash makes the next character literal.</p>
-<p>A comment line without <code>=</code> holds no <code>key=value</code> pair: it is the free comment of a
-plain XYZ file, such as <code>water, relaxed with PBE</code>, kept whole as <code>info["comment"]</code>,
-and its words are not keys. Writing puts it back as <code>comment="..."</code>.</p>
-<p>When writing, numbers, booleans, text and 1-dimensional arrays are written
-as such. Other values (arrays of other shapes, mappings, <code>None</code>, integers beyond
-<code>int64</code>, text with a line break, and text that would read back as a number) are written as <code>_JSON</code> so that they read back
-unchanged. <code>info</code> cannot use the keys <code>Lattice</code>, <code>pbc</code>, <code>Origin</code> and
-<code>Properties</code>, in any case, nor keys with a line break.</p>
+<p>MDAPY recognizes these keys in upper and lower case, because GPUMD writes them in lower case. A
+frame without <code>Lattice</code> gets a box around its atoms that is not periodic (see
+<a href="../../../structures/box/">Simulation box</a>). It must not have an <code>Origin</code> or a <code>pbc</code> that is true. A
+<code>Lattice</code> of zeros with <code>pbc</code> false counts as no <code>Lattice</code>.</p>
+<p><strong>Other keys</strong> become entries of <code>info</code> and keep their case. MDAPY reads a value as the first of
+these that fits:</p>
+<ul>
+<li>an <code>int64</code>, a <code>float64</code> or a boolean (<code>T</code>, <code>F</code>, <code>True</code>, <code>False</code>, <code>true</code>, <code>false</code>, <code>TRUE</code>,
+  <code>FALSE</code>);</li>
+<li>an array of one of these types, separated by blanks or commas;</li>
+<li>JSON after the prefix <code>_JSON</code>;</li>
+<li>text.</li>
+</ul>
+<p>A key without a value is <code>True</code>. A value that contains blanks is quoted with <code>""</code>, <code>''</code>, <code>{}</code> or
+<code>[]</code>, and a backslash makes the next character literal.</p>
+<p><strong>A free comment.</strong> Plain XYZ files often have a comment without any <code>=</code>, such as
+<code>water, relaxed with PBE</code>. MDAPY keeps it whole as <code>info["comment"]</code> and writes it back as
+<code>comment="..."</code>.</p>
+<p><strong>Writing <code>info</code>.</strong> MDAPY writes numbers, booleans, text and one-dimensional arrays of several
+numbers directly. For everything else it uses <code>_JSON</code>: arrays of another shape, mappings, <code>None</code>,
+integers beyond <code>int64</code>, text with a line break, and text that would otherwise come back as a
+number. The values stay the same, but a list of numbers comes back as a NumPy array, and any other
+list as a tuple.</p>
 <h2 id="other-programs">Other programs<a class="headerlink" href="#other-programs" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>ASE</strong> stores momenta rather than velocities; MDAPY reads them and writes
-  <code>vel</code>, which ASE keeps as an array named <code>vel</code>. ASE reads a <code>charge</code>
-  property as charges computed by a calculator.</li>
-<li><strong>OVITO</strong> writes velocities as <code>velo</code>, in the units it was given them, and
-  reads MDAPY's <code>vel</code> as a property of that name. MDAPY keeps <code>velo</code> as a
-  column of that name, since its units are not in the file; for velocities
-  that came from LAMMPS in metal units, <code>system.with_columns(velocities=system["velo"])</code>
-  takes them in Å/ps.</li>
-<li><strong>GPUMD</strong> training files (<code>train.xyz</code>) give <code>energy</code>, <code>virial</code> in eV or
-  <code>stress</code> in eV/Å<sup>3</sup> with the sign above, and <code>force</code> per atom.
-  GPUMD's <code>dump_exyz</code> writes its pressure tensor under the key <code>stress</code>; it is
-  positive under compression, the opposite sign. MDAPY reads the value as
-  written, so check the sign of <code>stress</code> from such files.</li>
+<li><strong>ASE</strong> stores momenta instead of velocities, and MDAPY converts them when it reads a file.
+  MDAPY writes <code>vel</code>, which ASE keeps as an array of that name. ASE takes a property <code>charge</code> for
+  charges that a calculator computed.</li>
+<li><strong>OVITO</strong> writes velocities as <code>velo</code>, in the units in which it received them, and reads the
+  <code>vel</code> of MDAPY as a property of that name. MDAPY keeps <code>velo</code> as a column of that name, because
+  the file does not say its units. If the velocities came from LAMMPS in metal units, they are
+  in Å/ps, and <code>system.with_columns(velocities=system["velo"])</code> makes them the velocities of the
+  system.</li>
+<li><strong>GPUMD</strong> training files (<code>train.xyz</code>) contain <code>energy</code>, the force on each atom as <code>force</code>, and
+  either <code>virial</code> in eV or <code>stress</code> in eV/Å<sup>3</sup> with the sign of the table above.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">The stress of <code>dump_exyz</code> and <code>dump_xyz</code></p>
+<p>The commands <code>dump_exyz</code> and <code>dump_xyz</code> of GPUMD write the pressure tensor under the key
+<code>stress</code>, positive under compression. This is the opposite sign, and MDAPY reads the value as
+it is written. Change the sign yourself for such files.</p>
+</div>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<ul>
+<li>When the system has no <code>element</code> column, <code>write</code> raises
+  <a href="../../api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>.</li>
+<li>When a column has a type that the format does not know, a missing value, or text that is empty
+  or contains a blank, <code>write</code> raises an error that names the column.</li>
+<li>When <code>info</code> contains the key <code>Lattice</code>, <code>pbc</code>, <code>Origin</code> or <code>Properties</code> in any case, or
+  <code>energy</code>, <code>virial</code> or <code>stress</code> with capital letters, or a key with a line break, <code>write</code> raises
+  <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>.</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>

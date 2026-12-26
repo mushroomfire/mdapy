@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/examples/">
       
       
-        <link rel="prev" href="../mlip/active-learning/">
+        <link rel="prev" href="../analysis/fitting/equation-of-state/">
       
       
         <link rel="next" href="two-phase-polycrystal/">
@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../simulation/" class="md-tabs__link">
+        <a href="../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../dft/" class="md-tabs__link">
+        <a href="../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../simulation/" class="md-nav__link">
+    <a href="../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../dft/" class="md-nav__link">
+    <a href="../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1901,19 +1901,19 @@
 
 
 <h1 id="_1">示例<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>从第一个结构到最后一张图的完整研究，每个是一页，按原样即可运行。每个标题下方说明它展示什么、运行需要什么；“笔记本电脑”表示在笔记本电脑上运行一两分钟，这些示例由文档测试运行。</p>
+<p>每个示例都是一项完整的研究，从第一个结构到最后一张图，代码按原样即可运行。每个标题下方说明这个示例展示什么、需要什么。标有<em>笔记本电脑</em>的示例在笔记本电脑上需要一两分钟，文档的测试会运行它们。</p>
 <h2 id="building-structures">构建结构<a class="headerlink" href="#building-structures" title="Permanent link">&para;</a></h2>
 <div class="grid cards">
 <ul>
 <li>
 <p><a href="two-phase-polycrystal/"><img alt="fcc 与 bcc 晶粒组成的多晶" loading="lazy" src="../../examples/images/composite.png" /></a></p>
 <p><strong><a href="two-phase-polycrystal/">fcc 与 bcc 晶粒组成的多晶</a></strong></p>
-<p>用种子点相同的两个多晶组合出两相晶粒。<em>笔记本电脑</em></p>
+<p>从种子点相同的两个多晶中，分别取出两种相的晶粒。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="columnar-polycrystal/"><img alt="六边形排布的柱状晶粒" loading="lazy" src="../../examples/images/columns.png" /></a></p>
 <p><strong><a href="columnar-polycrystal/">六边形排布的柱状晶粒</a></strong></p>
-<p>沿一个轴贯穿、晶界为平面的晶粒。<em>笔记本电脑</em></p>
+<p>每个晶粒都沿一个轴贯穿盒子，晶界是平面。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="gradient-polycrystals/"><img alt="梯度多晶" loading="lazy" src="../../examples/images/gradient-polycrystals.png" /></a></p>
@@ -1923,12 +1923,12 @@
 <li>
 <p><a href="graphene-polycrystal/"><img alt="多晶石墨烯" loading="lazy" src="../../examples/images/graphene-polycrystal.png" /></a></p>
 <p><strong><a href="graphene-polycrystal/">多晶石墨烯</a></strong></p>
-<p>四个石墨烯晶粒，用 NEP 弛豫它们的晶界。<em>笔记本电脑</em></p>
+<p>构建四个石墨烯晶粒，并用 NEP 弛豫晶界。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="molecular-polycrystal/"><img alt="分子多晶" loading="lazy" src="../../examples/images/molecular-polycrystal.png" /></a></p>
 <p><strong><a href="molecular-polycrystal/">分子多晶</a></strong></p>
-<p>分子晶体的晶粒，保持每个分子完整。<em>笔记本电脑</em></p>
+<p>构建冰的晶粒，不切断任何分子。<em>笔记本电脑</em></p>
 </li>
 </ul>
 </div>
@@ -1938,37 +1938,37 @@
 <li>
 <p><a href="cluster-melting/"><img alt="铜团簇的熔化" loading="lazy" src="../../examples/images/cluster-melting.png" /></a></p>
 <p><strong><a href="cluster-melting/">铜团簇的熔化</a></strong></p>
-<p>MDAPY 自带的动力学把纳米颗粒加热到熔点以上，运行时把帧写入文件，并求出熔化热。<em>笔记本电脑</em></p>
+<p>把纳米颗粒加热到熔点以上，运行时把各帧写入文件，并从能量中看出熔化热。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="radiation-cascade/"><img alt="钨与 MoNbTaVW 的辐照损伤" loading="lazy" src="../../examples/images/radiation-tde-metals.png" /></a></p>
 <p><strong><a href="radiation-cascade/">钨与 MoNbTaVW 的辐照损伤</a></strong></p>
-<p>阈值离位能和带电子阻止的级联碰撞。<em>GPU，47 GPU 小时</em></p>
+<p>计算阈值离位能，以及考虑电子阻止的级联碰撞。<em>GPU，约 290 GPU 小时</em></p>
 </li>
 <li>
 <p><a href="lih-isotopes/"><img alt="氢化锂的同位素" loading="lazy" src="../../examples/images/lih-isotopes.png" /></a></p>
 <p><strong><a href="lih-isotopes/">氢化锂的同位素</a></strong></p>
-<p>路径积分：LiH 五种同位素组成的零点膨胀。<em>GPU，数小时</em></p>
+<p>用路径积分计算 LiH 五种同位素组成的零点膨胀。<em>GPU，数小时</em></p>
 </li>
 <li>
 <p><a href="shock/"><img alt="铜中的冲击与层裂" loading="lazy" src="../../examples/images/shock-spall-wave.png" /></a></p>
 <p><strong><a href="shock/">铜中的冲击与层裂</a></strong></p>
-<p>活塞驱动冲击波；反射波使晶体层裂。<em>GPU，数分钟</em></p>
+<p>活塞驱动冲击波穿过晶体，两道卸载波在相遇处把晶体拉开。<em>GPU，数分钟</em></p>
 </li>
 <li>
 <p><a href="glass-film/"><img alt="金属玻璃薄膜" loading="lazy" src="../../examples/images/glass-film.png" /></a></p>
 <p><strong><a href="glass-film/">金属玻璃薄膜</a></strong></p>
-<p>从蒸气把 Zr-Cu-Al 沉积到铜上，并与淬火玻璃比较。<em>GPU，30 分钟</em></p>
+<p>把 Zr-Cu-Al 从蒸气沉积到铜上，并与淬火玻璃比较。<em>GPU，30 分钟</em></p>
 </li>
 <li>
 <p><a href="crystal-in-glass/"><img alt="藏在玻璃中的晶体" loading="lazy" src="../../examples/images/crystal-in-glass.png" /></a></p>
 <p><strong><a href="crystal-in-glass/">藏在玻璃中的晶体</a></strong></p>
-<p>Cu-Zr 玻璃中的 Laves 晶体，通过局域环境找出。<em>笔记本电脑</em></p>
+<p>根据原子的局域环境，在 Cu-Zr 玻璃中找出 Laves 晶体。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="molecular-dynamics/"><img alt="从 MDAPY 运行 LAMMPS" loading="lazy" src="../../examples/images/md-melting.png" /></a></p>
 <p><strong><a href="molecular-dynamics/">从 MDAPY 运行 LAMMPS</a></strong></p>
-<p>同样的调用配合 LAMMPS 计算器在 LAMMPS 中运行。<em>LAMMPS</em></p>
+<p>用 LAMMPS 计算器调用 MDAPY 的函数，模拟就在 LAMMPS 中运行。<em>LAMMPS</em></p>
 </li>
 </ul>
 </div>
@@ -1978,32 +1978,32 @@
 <li>
 <p><a href="defect-energies/"><img alt="铜的缺陷能量" loading="lazy" src="../../examples/images/gsfe.png" /></a></p>
 <p><strong><a href="defect-energies/">铜的缺陷能量</a></strong></p>
-<p>空位、表面和层错：检验势函数的第一步。<em>笔记本电脑</em></p>
+<p>计算空位、表面和层错的能量，这是检验势函数的第一步。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="gamma-surface/"><img alt="铜和钨的 γ 面" loading="lazy" src="../../examples/images/gamma-surface.png" /></a></p>
 <p><strong><a href="gamma-surface/">铜和钨的 γ 面</a></strong></p>
-<p>面内所有滑移矢量的能量图。<em>笔记本电脑</em></p>
+<p>绘制面内每个滑移矢量的能量。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="peierls-stress/"><img alt="铁中螺位错的 Peierls 应力" loading="lazy" src="../../examples/images/peierls-stress.png" /></a></p>
 <p><strong><a href="peierls-stress/">铁中螺位错的 Peierls 应力</a></strong></p>
-<p>对位错施加剪切直到位错芯离开原位置。<em>笔记本电脑</em></p>
+<p>剪切晶体，直到其中的位错芯移动。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="elastic-anisotropy/"><img alt="铜和钛的弹性各向异性" loading="lazy" src="../../examples/images/elastic-young-sections.png" /></a></p>
 <p><strong><a href="elastic-anisotropy/">铜和钛的弹性各向异性</a></strong></p>
-<p>由弹性常数得到沿各方向的杨氏模量。<em>笔记本电脑</em></p>
+<p>由弹性常数计算沿每个方向的杨氏模量。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="argon/"><img alt="固态氩的晶格动力学" loading="lazy" src="../../examples/images/argon-phonons.png" /></a></p>
 <p><strong><a href="argon/">固态氩的晶格动力学</a></strong></p>
-<p>从力常数和声子到这种教科书晶体的热导率。<em>LAMMPS</em></p>
+<p>计算氩这种经典晶体的力常数、声子和热导率。<em>LAMMPS</em></p>
 </li>
 <li>
 <p><a href="graphene-elastic/"><img alt="石墨烯的弹性常数" loading="lazy" src="../../examples/images/graphene-elastic.png" /></a></p>
 <p><strong><a href="graphene-elastic/">石墨烯的弹性常数</a></strong></p>
-<p>面内刚硬、面外柔软的薄片。<em>长时间运行</em></p>
+<p>这种薄片在面内刚度大，垂直于薄片则很柔软。<em>长时间运行</em></p>
 </li>
 </ul>
 </div>
@@ -2013,17 +2013,17 @@
 <li>
 <p><a href="crconi/"><img alt="CrCoNi 的机器学习势" loading="lazy" src="../../examples/images/crconi-phonons.png" /></a></p>
 <p><strong><a href="crconi/">CrCoNi 的机器学习势</a></strong></p>
-<p>对照其 DFT 标签和实验测量检验模型。<em>GPU，数小时</em></p>
+<p>用 DFT 标签和实验测量值检验模型。<em>GPU，数小时</em></p>
 </li>
 <li>
 <p><a href="aluminium-training/"><img alt="用生成结构构建铝的训练集" loading="lazy" src="../../examples/images/aluminium-learning.png" /></a></p>
 <p><strong><a href="aluminium-training/">用生成结构构建铝的训练集</a></strong></p>
-<p>生成结构与扰动晶体作为训练集的对比，一个 MIRAP 教师模型及其学生模型。<em>GPU、mirap，数小时</em></p>
+<p>用一个 MIRAP 教师模型及其学生模型，比较以生成结构和以扰动晶体作训练集的效果。<em>GPU、mirap，数小时</em></p>
 </li>
 <li>
 <p><a href="dft-potential/"><img alt="用 MDAPY 的 DFT 得到势函数" loading="lazy" src="../../examples/images/dft-potential.png" /></a></p>
 <p><strong><a href="dft-potential/">用 MDAPY 的 DFT 得到势函数</a></strong></p>
-<p>结构、GPU 上的 DFT 标签、一个 MIRAP 模型及其性质。<em>多 GPU、mirap</em></p>
+<p>生成结构，用 DFT 标注，训练 MIRAP 模型并计算它的性质。<em>多 GPU、mirap</em></p>
 </li>
 </ul>
 </div>
@@ -2033,16 +2033,16 @@
 <li>
 <p><a href="high-throughput/"><img alt="多进程筛选合金" loading="lazy" src="../../examples/images/high_throughput.png" /></a></p>
 <p><strong><a href="high-throughput/">多进程筛选合金</a></strong></p>
-<p>数百个小合金，每个在自己的进程中弛豫。<em>笔记本电脑</em></p>
+<p>用多个进程弛豫数百个小的合金体系。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><strong><a href="neighbor-lists/">共享近邻列表</a></strong></p>
-<p>一次近邻搜索供同一体系的多个分析使用。<em>笔记本电脑</em></p>
+<p>一次近邻搜索供同一体系的几种分析使用。<em>笔记本电脑</em></p>
 </li>
 <li>
 <p><a href="mpi/"><img alt="用 MPI 在多个进程上运行 LAMMPS" loading="lazy" src="../../examples/images/mpi.png" /></a></p>
 <p><strong><a href="mpi/">用 MPI 在多个进程上运行 LAMMPS</a></strong></p>
-<p>一个脚本在多个进程上驱动 LAMMPS 运行。<em>MPI、LAMMPS</em></p>
+<p>用一个脚本驱动 LAMMPS 在多个进程上运行。<em>MPI、LAMMPS</em></p>
 </li>
 </ul>
 </div>
@@ -2052,16 +2052,16 @@
 <li>
 <p><a href="movie/"><img alt="穿越晶体的视频" loading="lazy" src="../../examples/images/movie_frames.png" /></a></p>
 <p><strong><a href="movie/">穿越晶体的视频</a></strong></p>
-<p>在一张张图片之间移动的相机。<em>FFmpeg</em></p>
+<p>让相机在图片之间移动。<em>FFmpeg</em></p>
 </li>
 <li>
 <p><a href="plotting/"><img alt="用 MDAPY 绘制图表" loading="lazy" src="../../examples/images/plotting-first.png" /></a></p>
 <p><strong><a href="plotting/">用 MDAPY 绘制图表</a></strong></p>
-<p>样式、栏宽和常见结果的绘图。<em>笔记本电脑</em></p>
+<p>选择样式和栏宽，并绘制常见的结果。<em>笔记本电脑</em></p>
 </li>
 </ul>
 </div>
-<!-- translated from 6a584d3c88d6 -->
+<!-- translated from bbcc2db099b1 -->
 
 
 
@@ -2097,7 +2097,7 @@
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../mlip/active-learning/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 主动学习">
+          <a href="../analysis/fitting/equation-of-state/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 状态方程">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2107,7 +2107,7 @@
                 上一页
               </span>
               <div class="md-ellipsis">
-                主动学习
+                状态方程
               </div>
             </div>
           </a>

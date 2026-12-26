@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1304,6 +1304,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1326,14 +1391,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1381,6 +1446,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1399,14 +1468,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1549,75 +1618,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2019,12 +2019,12 @@
 
 
 <h1 id="5-energies-and-relaxation">5. Energies and relaxation<a class="headerlink" href="#5-energies-and-relaxation" title="Permanent link">&para;</a></h1>
-<p>So far the atoms stayed where they were put. With an interatomic potential they
-have an energy and forces, and can relax. This lesson computes a real number, the
-energy it takes to form a vacancy in copper, in a few lines.</p>
+<p>So far the atoms stayed where you put them. With an interatomic potential you can compute
+their energy and the forces on them, and let them relax. This lesson uses that to compute
+a real quantity in a few lines: the energy needed to form a vacancy in copper.</p>
 <h2 id="a-potential">A potential<a class="headerlink" href="#a-potential" title="Permanent link">&para;</a></h2>
-<p>A calculator takes a system and computes what you ask of it. <code>EAM.zhou</code> makes
-the embedded atom potential of Zhou et al., with no file to download:</p>
+<p>A potential is a <em>calculator</em>: you give it a system and say what to compute. <code>EAM.zhou</code>
+makes the embedded-atom potential of Zhou et al., so you need no file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2039,10 +2039,11 @@ the embedded atom potential of Zhou et al., with no file to download:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>-3.540 eV per atom
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>largest force 8.3e-15 eV/Å
 </code></pre></div>
-<p>A perfect crystal has no forces, as every atom is pulled alike from all sides.</p>
+<p>In a perfect crystal the forces are zero, because the neighbors of an atom pull it equally
+in all directions.</p>
 <h2 id="take-out-one-atom">Take out one atom<a class="headerlink" href="#take-out-one-atom" title="Permanent link">&para;</a></h2>
-<p><code>gather</code> picks atoms by index, so all the indices but the first remove one atom.
-The atoms around the hole now feel a force:</p>
+<p><code>gather</code> picks atoms by their index. Here it takes every index except the first, which
+removes one atom. The atoms around the hole now feel a force:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">vacancy</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)))</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">forces</span> <span class="o">=</span> <span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">vacancy</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"largest force </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">forces</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV/Å"</span><span class="p">)</span>
@@ -2050,8 +2051,8 @@ The atoms around the hole now feel a force:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>largest force 0.251 eV/Å
 </code></pre></div>
 <h2 id="relax-it">Relax it<a class="headerlink" href="#relax-it" title="Permanent link">&para;</a></h2>
-<p><code>minimize</code> moves the atoms until the forces vanish. It returns the relaxed
-system, its energy, and whether it converged:</p>
+<p><code>minimize</code> moves the atoms until the forces are almost zero. The result contains the
+relaxed system and its energy, and says whether the relaxation converged:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">vacancy</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
@@ -2062,21 +2063,21 @@ system, its energy, and whether it converged:</p>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>largest force 0.00080 eV/Å
 </code></pre></div>
 <h2 id="the-energy-of-a-vacancy">The energy of a vacancy<a class="headerlink" href="#the-energy-of-a-vacancy" title="Permanent link">&para;</a></h2>
-<p>Forming a vacancy moves one atom from inside the crystal to its surface, so it
-costs the energy of the relaxed system less that of N − 1 atoms of the perfect
-crystal:</p>
+<p>When a vacancy forms, one atom moves from inside the crystal to its surface, so the
+crystal keeps all its atoms. The formation energy is therefore the energy of the relaxed
+system minus the energy that its N − 1 atoms would have in the perfect crystal:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">perfect</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">formation</span> <span class="o">=</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">perfect</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">formation</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> eV"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>1.273 eV
 </code></pre></div>
-<p>Experiments give about 1.28 eV. A system this size has converged, as the
+<p>Experiments give about 1.28 eV. The system is large enough for this result, as the
 <a href="../../../examples/defect-energies/">tutorial on defect energies</a> shows.</p>
 <h2 id="energy-per-atom">Energy per atom<a class="headerlink" href="#energy-per-atom" title="Permanent link">&para;</a></h2>
-<p>The relaxed system has new columns, as anything that computes per-atom values
-does. Here is the energy of each atom against that of the crystal, in a
-nanoparticle:</p>
+<p>The relaxed system also has new columns, among them <code>atomic_energies</code>, the energy of each
+atom. This example relaxes a nanoparticle and shows how much higher the energy of each
+atom is than in the crystal:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">large</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2106,14 +2107,15 @@ nanoparticle:</p>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  info:     energy = -3099.06, virial (3, 3), stress (3, 3)
 </code></pre></div>
 <p><img alt="A nanoparticle colored by the excess energy of its atoms" src="../images/excess.png" /></p>
-<p><em>The atoms of the surface are bound less strongly, most of all at the corners.
-This is why a small particle melts below the bulk, as lesson 7 shows.</em></p>
+<p><em>The nanoparticle cut in half, colored by the excess energy of its atoms. The atoms at the
+surface are bound less strongly, most of all those at the corners. This is why a small
+particle melts at a lower temperature than the bulk, as lesson 7 shows.</em></p>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Compute the formation energy in a smaller crystal, <code>repeat=(3, 3, 3)</code>. How
-   far is it from 1.273 eV?</li>
-<li>Use <code>minimize(vacancy, potential, cell="full")</code>, which also relaxes the box.
-   What changes?</li>
+<li>Compute the formation energy in a smaller crystal, <code>repeat=(3, 3, 3)</code>. How far is it
+   from 1.273 eV?</li>
+<li>Relax the crystal with the vacancy again with
+   <code>minimize(vacancy, potential, cell="full")</code>, which also relaxes the box. What changes?</li>
 </ol>
 <details class="note">
 <summary>An answer</summary>
@@ -2121,11 +2123,13 @@ This is why a small particle melts below the bulk, as lesson 7 shows.</em></p>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">hole</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">small</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">small</span><span class="p">))),</span> <span class="n">potential</span><span class="p">)</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">hole</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">small</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">perfect</span><span class="p">)</span>  <span class="c1"># 1.279 eV: 6 meV more</span>
 </code></pre></div>
+<p>With <code>cell="full"</code> the box shrinks by 0.06 %, and the formation energy falls by
+2 meV to 1.271 eV.</p>
 </details>
 <p>Next: <a href="../property/">a property of a material</a>. See also
-<a href="../../../simulation/potentials/calculators/">Calculators</a>,
-<a href="../../../simulation/minimize/">Energy minimization</a> and
-<a href="../../../properties/defect-energies/">Defect energies</a>.</p>
+<a href="../../../simulation/potentials/calculators/">Calculators</a>, <a href="../../../simulation/minimize/">Energy
+minimization</a> and <a href="../../../properties/defect-energies/">Defect
+energies</a>.</p>
 
 
 

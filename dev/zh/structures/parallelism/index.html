@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1207,7 +1207,7 @@
   <a href="#progress-and-cancellation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        进度和中止
+        进度和取消
       
     </span>
   </a>
@@ -1379,6 +1379,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1401,14 +1466,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1456,6 +1521,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1474,14 +1543,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1624,75 +1693,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2022,7 +2022,7 @@
   <a href="#progress-and-cancellation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        进度和中止
+        进度和取消
       
     </span>
   </a>
@@ -2094,7 +2094,7 @@
 
 
 <h1 id="_1">并行<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>MDAPY 在它自己的线程池上运行其编译内核。本页说明如何选择线程数、如何跟踪和中止长时间计算，以及 MDAPY 与 PyTorch、LAMMPS 共处时的表现。</p>
+<p>MDAPY 的编译代码用多个线程运行，默认的线程数就是本进程可以使用的逻辑 CPU 数。本页介绍怎样选择线程数，怎样查看长时间计算的进度、怎样取消它，以及同时运行 PyTorch、LAMMPS 或许多进程时要注意什么。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">mp</span><span class="o">.</span><span class="n">get_num_threads</span><span class="p">()</span>  <span class="c1"># 默认值：本进程可用的逻辑 CPU 数</span>
@@ -2124,26 +2124,26 @@
 <td><code>num_threads(n)</code></td>
 <td>上下文管理器</td>
 <td></td>
-<td>在 <code>with</code> 代码块内使用 <code>n</code> 个线程，然后恢复原值。</td>
+<td>在 <code>with</code> 代码块内使用 <code>n</code> 个线程，之后恢复原来的线程数。</td>
 </tr>
 <tr>
 <td><code>get_num_threads()</code></td>
 <td>函数</td>
 <td></td>
-<td>当前线程数。</td>
+<td>当前的线程数。</td>
 </tr>
 <tr>
 <td><code>MDAPY_NUM_THREADS</code></td>
 <td>环境变量</td>
 <td>本进程可用的逻辑 CPU 数</td>
-<td>初始线程数，在导入 MDAPY 时读取一次。</td>
+<td>开始时的线程数，只在导入 MDAPY 时读取一次。</td>
 </tr>
 </tbody>
 </table>
-<p><code>n</code> 必须是正整数；其他值抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。无效的 <code>MDAPY_NUM_THREADS</code> 会使 <code>import mdapy</code> 以同样的错误失败，而不是悄悄退回默认值。</p>
-<p>该设置对整个进程有效，而不只对调用它的 Python 线程有效。</p>
-<h2 id="progress-and-cancellation">进度和中止<a class="headerlink" href="#progress-and-cancellation" title="Permanent link">&para;</a></h2>
-<p>可能耗时很长的计算（例如 <a href="../neighbor/"><code>NeighborList.build</code></a>）接受两个仅限关键字的参数。</p>
+<p><code>n</code> 必须是正整数，否则 MDAPY 会抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。如果 <code>MDAPY_NUM_THREADS</code> 的值无效，<code>import mdapy</code> 会以同样的错误失败，而不会悄悄改用默认值。</p>
+<p>这个设置对整个进程有效，不只是对调用函数的那个 Python 线程。</p>
+<h2 id="progress-and-cancellation">进度和取消<a class="headerlink" href="#progress-and-cancellation" title="Permanent link">&para;</a></h2>
+<p>有些计算可能要花很长时间，例如 <a href="../neighbor/"><code>NeighborList.build</code></a>。它们接受两个只能用关键字传入的参数：</p>
 <table>
 <thead>
 <tr>
@@ -2158,18 +2158,18 @@
 <td><code>progress</code></td>
 <td>callable 或 <code>None</code></td>
 <td><code>None</code></td>
-<td>以 <code>progress(done, total)</code> 调用，传入已完成和全部的工作项数。</td>
+<td>以 <code>progress(done, total)</code> 的形式调用，两个参数是已完成的工作项数和总项数。</td>
 </tr>
 <tr>
 <td><code>cancel</code></td>
 <td><a href="../../reference/api/utilities/#mdapy.CancelToken"><code>CancelToken</code></a> 或 <code>None</code></td>
 <td><code>None</code></td>
-<td>一旦调用 <code>token.cancel()</code> 就中止计算。</td>
+<td>调用 <code>token.cancel()</code> 之后，计算就会取消。</td>
 </tr>
 </tbody>
 </table>
-<p><code>progress</code> 在发起计算的线程上调用（该线程也分担一部分工作），在它的各段工作之间调用，至多每 50 ms 一次，计算结束时再以 <code>done == total</code> 调用一次。<code>done</code> 从不减小。如果 <code>progress</code> 抛出异常，计算停止，该异常传给调用者。</p>
-<p>被中止的计算抛出 <a href="../../reference/api/utilities/#mdapy.errors.Cancelled"><code>Cancelled</code></a>。任何线程都可以取消该令牌，包括在 <code>progress</code> 内部，并可在 <code>token.reset()</code> 之后重复使用。</p>
+<p>MDAPY 最多每 50 ms 调用一次 <code>progress</code>，结束时再以 <code>done == total</code> 调用一次。<code>done</code> 不会变小。调用来自发起计算的那个线程，它自己也承担一部分工作，中间抽空调用 <code>progress</code>。如果 <code>progress</code> 抛出异常，计算就会停止，并把这个异常传出来。</p>
+<p>计算被取消时，会抛出 <a href="../../reference/api/utilities/#mdapy.errors.Cancelled"><code>Cancelled</code></a>。可以在任何线程里取消，在 <code>progress</code> 里也可以。调用 <code>token.reset()</code> 之后可以再次使用。</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># some_analysis：任意分析；report：函数 report(done, total)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">token</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">CancelToken</span><span class="p">()</span>
@@ -2179,25 +2179,26 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">except</span> <span class="n">mp</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">Cancelled</span><span class="p">:</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="o">...</span>
 </code></pre></div>
-<p>按 Ctrl-C 会照常停止正在运行的内核并抛出 <code>KeyboardInterrupt</code>。</p>
+<p>按 Ctrl-C 也会取消正在运行的计算，并照常抛出 <code>KeyboardInterrupt</code>。</p>
 <h2 id="reproducible-results">可复现的结果<a class="headerlink" href="#reproducible-results" title="Permanent link">&para;</a></h2>
-<p>结果与线程数无关：用 1 个或 64 个线程做同一计算，得到逐位相同的数值。</p>
+<p>结果和线程数无关。同一个计算，无论用 1 个还是 64 个线程，得到的数值每一位都相同。</p>
 <h2 id="working-with-pytorch-and-lammps">与 PyTorch 和 LAMMPS 共用<a class="headerlink" href="#working-with-pytorch-and-lammps" title="Permanent link">&para;</a></h2>
-<p>MDAPY 不使用 OpenMP，也不加载任何 OpenMP 运行时。一个进程中出现两份 OpenMP 运行时（例如 MDAPY 的和 PyTorch 的）是 macOS 上 <code>OMP: Error #15</code> 这类崩溃的常见原因；MDAPY 不会引起这种情况，因此不需要 <code>KMP_DUPLICATE_LIB_OK</code> 之类的变通办法。</p>
-<p>其他库保留各自的线程设置：</p>
+<p>MDAPY 不使用 OpenMP，也不加载 OpenMP 运行时。一个进程里有两份 OpenMP 运行时，是程序崩溃的常见原因，例如 macOS 上的 <code>OMP: Error #15</code>。MDAPY 不会在 PyTorch 等库的运行时之外再加一份，所以不需要 <code>KMP_DUPLICATE_LIB_OK</code> 之类的变通办法。</p>
+<p>其他库的线程数要分别设置：</p>
 <ul>
-<li>PyTorch：<code>torch.set_num_threads</code>，CPU 上的 <a href="../../simulation/potentials/torch/"><code>Torch</code></a> 计算器会把它设为 MDAPY 的线程数。</li>
-<li>NumPy (BLAS)：环境变量 <code>OMP_NUM_THREADS</code> 或 <code>OPENBLAS_NUM_THREADS</code>。</li>
-<li>polars：环境变量 <code>POLARS_MAX_THREADS</code>，必须在首次导入 polars 之前设置。</li>
+<li>PyTorch 用 <code>torch.set_num_threads</code>。在 CPU 上运行的 <a href="../../simulation/potentials/torch/"><code>Torch</code></a> 计算器会把它设成 MDAPY 的线程数。</li>
+<li>NumPy (BLAS) 读取环境变量 <code>OMP_NUM_THREADS</code> 或 <code>OPENBLAS_NUM_THREADS</code>。</li>
+<li>polars 读取环境变量 <code>POLARS_MAX_THREADS</code>，要在第一次导入 polars 之前设好。</li>
 </ul>
-<p>当几个库同时计算时，应使总线程数接近 CPU 核数。每段并行工作之后，MDAPY 的空闲线程会继续查看有无新任务 0.2 ms 再休眠，使同一计算的各步可以紧接着进行而无需唤醒它们。</p>
+<p>几个库同时计算时，线程总数应当接近 CPU 核数。MDAPY 的空闲线程也会短暂占用 CPU 核：每完成一段并行工作，它们会先花 0.2 ms 查看有没有新的工作，然后才休眠。这样，计算的下一步就不必重新唤醒它们。</p>
 <h2 id="calling-mdapy-from-several-threads">从多个线程调用 MDAPY<a class="headerlink" href="#calling-mdapy-from-several-threads" title="Permanent link">&para;</a></h2>
-<p>编译内核会释放 Python 全局解释器锁（GIL），因此 MDAPY 计算时，其他 Python 线程（例如图形界面的事件循环）仍继续运行。</p>
-<p>线程池一次服务一个计算。如果第二个 Python 线程在线程池忙时发起计算，该计算在它自己的线程上运行，而不是等待。结果相同，只是没有并行加速。</p>
+<p>编译代码运行时会释放 Python 的全局解释器锁（GIL）。所以 MDAPY 计算时，其他 Python 线程可以继续运行，例如图形界面的事件循环。</p>
+<p>MDAPY 的线程一次只处理一个计算。如果这时另一个 Python 线程也发起计算，它不会等待，而是只用这个 Python 线程自己来算。结果相同，只是没有并行加速。</p>
 <h2 id="many-processes">多个进程<a class="headerlink" href="#many-processes" title="Permanent link">&para;</a></h2>
-<p>每个进程都会启动与 CPU 数一样多的线程，因此当多个进程同时计算时，应给每个进程一个线程：十个不设限的进程比十个各用一个线程的进程慢六到七倍。见<a href="../../examples/high-throughput/">多进程筛选合金</a>。</p>
-<p>用 <code>spawn</code> 启动进程（如 <code>multiprocessing.get_context("spawn")</code> 所给），绝不要用 <code>fork</code>。MDAPY 自己的线程池可以与 <code>fork</code> 一起工作，被 fork 出的子进程在首次使用时创建自己的线程池，但 polars 有一个限制：一旦父进程用过它的线程（MDAPY 的函数就会用到），需要这些线程的 fork 子进程就会挂起而没有任何提示。Python 3.14 之前 Linux 默认使用 <code>fork</code>，因此在那里要显式要求 <code>spawn</code>。MDAPY 在每个由 fork 产生的进程中给出 <code>RuntimeWarning</code>。</p>
-<!-- translated from c12b608a0b0b -->
+<p>每个进程都会启动和 CPU 数一样多的线程。许多进程同时计算时，应当让每个进程只用一个线程。我们实测，十个不加限制的进程所用的时间，是十个各用一个线程的进程的 4.5 到 6 倍（见<a href="../../examples/high-throughput/#one-thread-in-each-process">多进程筛选合金</a>）。</p>
+<p>启动进程要用 <code>spawn</code>，例如 <code>multiprocessing.get_context("spawn")</code>，绝不要用 <code>fork</code>。原因在 polars：MDAPY 的函数会用到 polars 的线程，父进程一旦用过它们，之后 fork 出来的子进程只要需要这些线程，就会一直卡住，没有任何提示。MDAPY 自己的线程在 <code>fork</code> 之后可以正常工作。</p>
+<p>在 Python 3.14 之前，Linux 默认使用 <code>fork</code>，所以要明确指定 <code>spawn</code>。在 fork 出来的进程里，MDAPY 会发出 <code>RuntimeWarning</code>。</p>
+<!-- translated from d90efbfdeafe -->
 
 
 

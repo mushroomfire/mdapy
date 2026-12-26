@@ -1,8 +1,10 @@
 # Centro-symmetry parameter
 
-`CentroSymmetryParameter` measures how far the neighbors of each atom are
-from coming in opposite pairs: zero in perfect fcc and bcc, large at
-surfaces, dislocation cores and stacking faults.
+The centro-symmetry parameter measures how far the neighbors of an atom are from forming
+opposite pairs. In perfect fcc and bcc crystals every neighbor has another one opposite to
+it, and the parameter is zero. It is large at surfaces, dislocation cores and stacking
+faults, so it is a quick way to make these defects visible. In MDAPY it is the class
+`CentroSymmetryParameter`:
 
 ```python
 import numpy as np
@@ -18,8 +20,8 @@ result.csp.max()  # Å^2, at the neighbors of the vacancy
 system = system.with_columns(result)  # the column 'csp'
 ```
 
-Around a dislocation, the stacking fault and the partial dislocations stand
-out:
+This example shows the stacking fault and the two partial dislocations of a relaxed edge
+dislocation:
 
 ```python
 from mdapy.build import build_crystal, edge_dislocation
@@ -45,50 +47,55 @@ write_png(
 
 ![Centrosymmetry around a dissociated dislocation](images/csp.png)
 
-*A relaxed edge dislocation in copper seen from above its glide plane, the
-atoms with a parameter above 0.5 Å²: the stacking fault (yellow, about
-5.7 Å²) between the cores of the two Shockley partials (purple, about
-1.7 Å²).*
+*A relaxed edge dislocation in copper, seen from above its glide plane. Only atoms with a
+parameter above 0.5 Å² are drawn. The stacking fault (yellow, 4.6 to 6.5 Å²) lies between
+the cores of the two Shockley partials (purple, below 2 Å²).*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `num_neighbors` | int32 | 12 | | number $N$ of nearest neighbors, even: 12 for fcc, 8 for bcc |
+| `num_neighbors` | int32 | 12 | | the number $N$ of nearest neighbors, an even number: 12 for fcc, 8 for bcc |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must hold the `num_neighbors` nearest neighbors of every atom.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, it must contain the
+`num_neighbors` nearest neighbors of every atom.
 
 ## Results
 
-A `CentroSymmetryResult`:
+`compute` returns a `CentroSymmetryResult`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
-| `csp` | (N,) float64 | Å² | the parameter of each atom; also its column `csp` |
+| `csp` | (N,) float64 | Å² | the parameter of each atom, also the column `csp` |
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a `num_neighbors` that is odd
-or below 2; `compute` raises it for a neighbor list that does not hold the
-`num_neighbors` nearest neighbors, or a system without periodic directions
-with no more atoms than `num_neighbors`.
+The constructor raises `InvalidParameter` when `num_neighbors` is odd or smaller than 2.
+`compute` raises it
+
+- when the neighbor list does not belong to the system or does not contain the
+  `num_neighbors` nearest neighbors of every atom;
+- when the system has no periodic direction and no more atoms than `num_neighbors`.
 
 ## Definition
 
-Of the $N$ nearest neighbors of an atom, at $\mathbf r_1, \dots, \mathbf r_N$
-from it, every pair $(a, b)$ gives $|\mathbf r_a + \mathbf r_b|^2$, which is
-zero for opposite neighbors. The parameter is the sum of the $N/2$ smallest
-of these values. It is zero in perfect fcc and bcc and $a^2$ for the twelve
-neighbors of ideal hcp of lattice constant $a$.
+The $N$ nearest neighbors of an atom are at $\mathbf r_1, \dots, \mathbf r_N$ relative to
+it. For every pair $(a, b)$ of them, MDAPY computes $|\mathbf r_a + \mathbf r_b|^2$, which
+is zero for two opposite neighbors. The parameter is the sum of the $N/2$ smallest of
+these values.
 
-The sum of the smallest values is the definition of LAMMPS `compute
-centro/atom`; it can use one neighbor in two pairs.
+It is zero in perfect fcc and bcc. In ideal hcp with the lattice constant $a$, it is $a^2$
+for the twelve nearest neighbors.
+
+LAMMPS defines `compute centro/atom` in the same way. With this definition, one neighbor
+can be part of two pairs.
 
 ## See also
 
-- LAMMPS [`compute centro/atom`](https://docs.lammps.org/compute_centro_atom.html).
+- LAMMPS has the same analysis as
+  [`compute centro/atom`](https://docs.lammps.org/compute_centro_atom.html).
+- The [common neighbor parameter](cnp.md) needs a cutoff instead of a number of neighbors.
 
 !!! quote "Please cite"
     [Kelchner et al. (1998)](../reference/references.md#kelchner1998).

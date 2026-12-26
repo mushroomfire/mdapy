@@ -3,17 +3,19 @@
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md) as `fix wall/reflect`, and `fix wall/piston` for a wall moving up from below along z</p>
 
 !!! tip "With a LAMMPS potential"
-    LAMMPS's walls need a box whose first vector is along x and
-    second in the xy plane, and LAMMPS moves a wall only up from the low side of z. With a
-    LAMMPS calculator, `MolecularDynamics(..., engine="mdapy")` runs any wall in MDAPY's
-    dynamics, LAMMPS computing the forces. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+    The walls of LAMMPS need a box whose first vector is along x and second in the xy
+    plane, and LAMMPS moves a wall only up from the low side of z. For any other wall, use
+    `MolecularDynamics(..., engine="mdapy")` with your LAMMPS calculator. MDAPY then runs
+    the dynamics and LAMMPS computes the forces. See [A LAMMPS potential in MDAPY's
+    dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 
-`Wall`, a [control](controls.md) of a run of [molecular dynamics](running.md), is a
-flat wall across an axis that reflects the atoms that reach it. A still wall is a
-momentum mirror that a moving crystal hits; a moving wall is a piston that drives a
-shock wave into the crystal before it.
+`Wall` is a [control](controls.md) of [molecular dynamics](running.md) that puts a flat wall
+across an axis and reflects the atoms that reach it. A moving wall acts as a piston, which
+drives a shock wave into the crystal in front of it. A still wall acts as a momentum mirror
+for a crystal that moves against it.
 
-Copper at 300 K, open along z, pushed from below by a piston at 1 km/s for 3 ps:
+In this example a piston pushes copper from below at 1 km/s for 3 ps. The copper is at 300 K
+and has free surfaces along z:
 
 ```python
 import numpy as np
@@ -47,7 +49,8 @@ with MolecularDynamics(warm, copper, timestep=0.001) as md:
 centers = profile.compute(warm).centers[0]
 ```
 
-The front of the shock is the highest slab that moves faster than half the piston:
+To find the front of the shock, take the highest slab that moves faster than half the piston
+velocity:
 
 ```python
 from mdapy.visualization import plot
@@ -76,57 +79,59 @@ with plot.style():
 
 ![The velocity of copper along z behind a piston at 1, 2 and 3 ps, and the position of the shock front over time](images/walls.png)
 
-*a: The mean velocity along z of the atoms in each slab. Behind the front the copper
-moves with the piston at 10 Å/ps; ahead of it the copper is at rest. Below the piston
-the slabs are empty. b: The piston reaches the crystal after 0.1 ps; from 0.5 ps the
-front moves at a constant 51.8 Å/ps, 5.18 km/s, five times as fast as the piston.*
+*a: Mean velocity along z of the atoms in each slab, at three times. Behind the front the
+copper moves with the piston at 10 Å/ps, and ahead of it the copper is at rest. The slabs
+below the piston are empty. b: Position of the shock front over time. The piston reaches the
+crystal after 0.1 ps. From 0.5 ps on, the front moves at a constant 51.8 Å/ps, or 5.18 km/s,
+five times as fast as the piston.*
 
 ## Parameters
 
-`Wall(axis="z", *, side="low", position=None, velocity=0.0)`, given to `run` or
-`iterate` by `controls`.
+`Wall(axis="z", *, side="low", position=None, velocity=0.0)` is passed to `run` or `iterate`
+as `controls`.
 
 | Parameter | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `axis` | str | `"z"` | | `"x"`, `"y"` or `"z"`, the axis of the system the wall is across |
-| `side` | str | `"low"` | | `"low"` keeps the atoms above the wall, `"high"` below it |
-| `position` | float64 | `None` | Å | the coordinate of the wall along the axis at the start of the run; `None`, the face of the box on that side |
-| `velocity` | float64 | 0.0 | Å/ps | the velocity of the wall along the axis, positive up the axis; 0, a still wall |
+| `axis` | str | `"z"` | | `"x"`, `"y"` or `"z"`, the axis of the system that the wall is normal to |
+| `side` | str | `"low"` | | `"low"` keeps the atoms above the wall, `"high"` keeps them below it |
+| `position` | float64 | `None` | Å | the coordinate of the wall along the axis at the start of the run; with `None`, the face of the box on that side |
+| `velocity` | float64 | 0.0 | Å/ps | the velocity of the wall along the axis, positive in the direction of the axis; 0 for a still wall |
 
 ## How it acts
 
-- In each step, after the atoms move and before their forces are computed, an atom
-  that has passed a wall is put back by as far as it passed, and its velocity across
-  the wall becomes $2u - v$, where $u$ is the velocity of the wall and $v$ that of
-  the atom. Its velocity along the wall does not change. A still wall turns the
-  velocity across it.
-- A moving wall starts at its position at the start of the run and moves at its
-  velocity. Each run starts again from `position`, or from the face of the box, so a
-  piston that goes on in another run needs the position it reached.
-- A wall acts on every atom. A run takes at most one wall on each side of an axis,
-  for instance a floor and a ceiling across z.
-- The periodic vectors of the box must be normal to the axis. Atoms leave the box
-  across an open face as they would without the wall, as when a shock reaches a free
-  surface and the crystal releases or spalls, and the box grows to hold them, as
-  along any vector that is not periodic ([Running](running.md#parameters)). For
-  profiles on the same bins in every frame, give
-  [`SpatialBinning`](../analysis/spatial-binning.md#fixed-bins) `bounds` that reach
-  beyond the atoms.
-- A crystal given a velocity $-u$ towards a still wall is the same as a crystal at
-  rest hit by a piston at $u$, seen from the piston. This is the momentum mirror.
-- In LAMMPS a still wall is `fix wall/reflect` and a moving one `fix wall/piston`,
-  both with `units box`. LAMMPS moves a wall only on the low side of z and up z, and
-  during the run it shrink-wraps the low side of z, as `fix wall/piston` needs. The
-  runs are those of MDAPY, step by step. On the [GPU](gpu.md) the walls act on the
-  device as on the processor.
+- **Reflection.** In each step the atoms move first, then the walls act, then the forces are
+  computed. An atom that has passed a wall is put back by the distance it had passed. Its
+  velocity $v$ across the wall becomes $2u - v$, where $u$ is the velocity of the wall, so a
+  still wall reverses it. The velocity along the wall does not change.
+- **Several runs.** A moving wall starts each run from `position`, or from the face of the
+  box. If a run continues another one, give the position that the piston had reached.
+- **Atoms and number of walls.** A wall acts on every atom. A run accepts at most one wall
+  on each side of an axis, for example a floor and a ceiling across z.
+- **The box.** The periodic vectors of the box must be normal to the axis of the wall. Atoms
+  may still leave the box through an open face, for example when a shock reaches a free
+  surface and the crystal releases or spalls. The box then grows to contain them, as along
+  any vector that is not periodic ([Running](running.md#parameters)). For profiles with the
+  same bins in every frame, give
+  [`SpatialBinning`](../analysis/spatial-binning.md#fixed-bins) `bounds` that reach beyond
+  the atoms.
+- **Momentum mirror.** When you give a crystal a velocity $-u$ towards a still wall, the
+  shock is the same as when a piston at $u$ hits the crystal at rest, only seen from the
+  piston.
+- **In LAMMPS** a still wall is `fix wall/reflect` and a moving one `fix wall/piston`, both
+  with `units box`. During a run with a piston, LAMMPS shrink-wraps the low side of z,
+  because `fix wall/piston` needs it. The runs agree with those of MDAPY step by step.
 
 ## Errors
 
-`Wall` raises `InvalidParameter` for an `axis` other than `"x"`, `"y"` or `"z"`, a
-`side` other than `"low"` or `"high"`, and a `position` or `velocity` that is not a
-finite number. `run` and `iterate` raise it for two walls on the same side of an
-axis, a box with a periodic vector that is not normal to the axis of a wall, a wall
-with a [`Deform`](deformation.md), and a moving wall with an
-[`AdaptiveTimestep`](adaptive-timestep.md). In LAMMPS they raise it for a box whose
-first vector is not along x or whose second is not in the xy plane, and for a moving
-wall other than one on the low side of z moving up z.
+`Wall` raises `InvalidParameter` for an `axis` other than `"x"`, `"y"` or `"z"`, a `side`
+other than `"low"` or `"high"`, and a `position` or `velocity` that is not a finite number.
+
+`run` and `iterate` raise it when
+
+- two walls are on the same side of an axis;
+- a periodic vector of the box is not normal to the axis of a wall;
+- a wall runs with a [`Deform`](deformation.md), a moving wall with an
+  [`AdaptiveTimestep`](adaptive-timestep.md), or a wall on the high side of z with a
+  [`Deposit`](deposition.md);
+- in LAMMPS, the first vector of the box is not along x or the second is not in the xy
+  plane, or a moving wall is not on the low side of z or does not move up.

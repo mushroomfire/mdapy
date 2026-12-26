@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1571,6 +1571,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment variables
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1884,6 +1895,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment variables
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1905,9 +1927,10 @@
 
 
 <h1 id="units-and-conventions">Units and conventions<a class="headerlink" href="#units-and-conventions" title="Permanent link">&para;</a></h1>
-<p>MDAPY uses one unit system everywhere: in inputs, outputs, files written by
-MDAPY, and stored properties. Readers convert from a file's own units when
-reading, and writers convert back when writing.</p>
+<p>MDAPY uses one system of units everywhere: for arguments, results, the columns of a system
+and the files that MDAPY writes in its own format. When it reads a file of another program,
+it converts the values from the units of that file, and it converts them back when it writes
+one.</p>
 <h2 id="units">Units<a class="headerlink" href="#units" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1958,20 +1981,53 @@ reading, and writers convert back when writing.</p>
 <td>eV</td>
 </tr>
 <tr>
+<td>heat capacity, entropy</td>
+<td>eV/K</td>
+</tr>
+<tr>
+<td>force constants</td>
+<td>eV/Å²</td>
+</tr>
+<tr>
+<td>surface, interface and stacking-fault energies</td>
+<td>J/m²; stacking-fault energies in plots mJ/m²</td>
+</tr>
+<tr>
 <td>elastic moduli of 2D materials</td>
 <td>N/m</td>
+</tr>
+<tr>
+<td>thermal conductivity</td>
+<td>W/(m K)</td>
+</tr>
+<tr>
+<td>diffusion coefficient</td>
+<td>Å²/ps</td>
+</tr>
+<tr>
+<td>wave vector</td>
+<td>1/Å (phonons and band paths: in units of the reciprocal lattice vectors)</td>
 </tr>
 <tr>
 <td>frequency of vibrations</td>
 <td>THz</td>
 </tr>
+<tr>
+<td>magnetic moment</td>
+<td>Bohr magneton, μB</td>
+</tr>
+<tr>
+<td>force on a magnetic moment</td>
+<td>eV/μB</td>
+</tr>
 </tbody>
 </table>
-<p>These match LAMMPS <code>metal</code> units except stress and pressure, which LAMMPS
-reports in bar. Files from GPUMD, which uses fs and Å/fs, are converted on
-reading and writing.</p>
+<p>The <code>metal</code> units of LAMMPS are the same for length, energy, time, mass, temperature, charge,
+velocity and force. Stress and pressure differ, because LAMMPS uses bar. GPUMD uses fs and
+Å/fs, and MDAPY converts its files when it reads and writes them.</p>
 <h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
-<p>The tables and the Python API give exact types, the same on every page:</p>
+<p>The tables of parameters and results name exact types, and a name means the same on every
+page:</p>
 <table>
 <thead>
 <tr>
@@ -2002,35 +2058,100 @@ reading and writing.</p>
 </tr>
 </tbody>
 </table>
-<p>As an argument, a Python <code>float</code> is a <code>float64</code>, a Python <code>int</code> stands for an <code>int32</code> or
-<code>int64</code> that holds it, and lists and arrays of other numeric types are converted. Pictures
-are computed in <code>float32</code>, so their options are given as <code>float32</code>.</p>
+<p>You need not convert your arguments to these types. A Python <code>float</code> is a <code>float64</code>, a Python
+<code>int</code> stands for the <code>int32</code> or <code>int64</code> that the parameter needs, and MDAPY converts lists and
+arrays of other numeric types. MDAPY computes pictures in <code>float32</code>, so their options have
+this type.</p>
 <h2 id="sign-conventions">Sign conventions<a class="headerlink" href="#sign-conventions" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Stress</strong> is positive under tension:
   <span class="arithmatex">\(\sigma_{\alpha\beta} = \frac{1}{V}\frac{\partial E}{\partial \varepsilon_{\alpha\beta}}\)</span>.</li>
-<li><strong>Pressure</strong> is <span class="arithmatex">\(p = -\frac{1}{3}\operatorname{tr}\sigma\)</span>, positive under
+<li><strong>Pressure</strong> is <span class="arithmatex">\(p = -\frac{1}{3}\operatorname{tr}\sigma\)</span>, so it is positive under
   compression.</li>
-<li><strong>Virial</strong> is <span class="arithmatex">\(W = -V\sigma\)</span>, in eV, positive under compression (the GPUMD
-  convention).</li>
-<li><strong>Voigt order</strong> of symmetric tensors is xx, yy, zz, yz, xz, xy.</li>
-<li><strong>Burgers vectors</strong> are those of OVITO's dislocation analysis: along the
-  sense of the line, the sum of the steps of a counterclockwise circuit
-  around it in the perfect crystal, the opposite of Hirth and Lothe's
-  (FS/RH). The structure builder puts dislocations in by the same.</li>
+<li><strong>The virial</strong> is <span class="arithmatex">\(W = -V\sigma\)</span> in eV, positive under compression, as in GPUMD.</li>
+<li><strong>Voigt order.</strong> The six components of a symmetric tensor are in the order xx, yy, zz, yz,
+  xz, xy.</li>
+<li><strong>Burgers vectors</strong> follow the dislocation analysis of OVITO. Draw a counterclockwise
+  circuit around the line, seen with the line pointing towards you, and add up its steps in
+  the perfect crystal: the sum is the Burgers vector. It is the opposite of the one that
+  Hirth and Lothe define (FS/RH). The structure builder uses the same convention when it
+  inserts a dislocation.</li>
 </ul>
 <h2 id="conversion-factors">Conversion factors<a class="headerlink" href="#conversion-factors" title="Permanent link">&para;</a></h2>
-<p>All conversions in MDAPY use the constants in
-<a href="../api/utilities/#mdapy.units"><code>mdapy.units</code></a>. A factor named <code>A_TO_B</code> converts a value
-in unit A to unit B by multiplication:</p>
+<p>All conversions in MDAPY use the constants of
+<a href="../api/utilities/#mdapy.units"><code>mdapy.units</code></a>, and you can use them too. To convert a value
+from unit A to unit B, multiply it by the factor named <code>A_TO_B</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">stress_ev_per_a3</span> <span class="o">=</span> <span class="mf">0.01</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">stress_gpa</span> <span class="o">=</span> <span class="n">stress_ev_per_a3</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">EV_PER_A3_TO_GPA</span>  <span class="c1"># 1.602 GPa</span>
 </code></pre></div>
-<p>The defining constants are the exact 2019 SI values (elementary charge,
-Boltzmann, Planck and Avogadro constants); the atomic mass constant is the
-CODATA 2022 value.</p>
+<p>The elementary charge and the constants of Boltzmann, Planck and Avogadro have their exact
+values of the SI of 2019. The atomic mass constant and the Bohr magneton have the values of
+CODATA 2022.</p>
+<h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
+<p>A few settings belong to the machine rather than to a script, such as the folder of the
+pseudopotentials. You can set them once as environment variables. MDAPY reads these:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MDAPY_NUM_THREADS</code></td>
+<td>the logical CPUs that the process may use</td>
+<td>the number of threads, a positive integer, read when MDAPY is imported (<a href="../../structures/parallelism/#choosing-the-number-of-threads">Parallelism</a>)</td>
+</tr>
+<tr>
+<td><code>MDAPY_PSEUDO_DIR</code></td>
+<td></td>
+<td>the folder of the pseudopotentials for <code>DFT</code> (<a href="../../dft/first/#get-pseudopotentials">A first calculation</a>)</td>
+</tr>
+<tr>
+<td><code>VASP_PP_PATH</code></td>
+<td></td>
+<td>the folder of the POTCARs, or the one that contains <code>potpaw_PBE</code> (<a href="../../simulation/potentials/vasp/#parameters">VASP calculator</a>)</td>
+</tr>
+<tr>
+<td><code>MDAPY_VASP_COMMAND</code>, <code>ASE_VASP_COMMAND</code></td>
+<td><code>vasp_std</code></td>
+<td>the command that runs VASP. MDAPY uses the first of the two that is set (<a href="../../simulation/potentials/vasp/#parameters">VASP calculator</a>)</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_KEEP</code></td>
+<td><code>1</code></td>
+<td>the share of the intermediate values that MIRAP-X keeps in the memory of the GPU, from 0 to 1 (<a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>)</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_BLAS</code></td>
+<td><code>1</code></td>
+<td><code>0</code> makes MIRAP-X use MDAPY's own matrix products instead of cuBLAS (<a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>)</td>
+</tr>
+<tr>
+<td><code>MDAPY_MIRAP_TF32</code></td>
+<td><code>0</code></td>
+<td><code>1</code> lets cuBLAS compute these products in the TF32 format, faster but less exact (<a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>)</td>
+</tr>
+<tr>
+<td><code>MDAPY_GPU_AWARE_MPI</code></td>
+<td>MDAPY asks Open MPI</td>
+<td><code>1</code> if the MPI library can send the memory of a GPU directly, <code>0</code> if not (<a href="../../simulation/processes/#sending-from-gpu-to-gpu">On many processes</a>)</td>
+</tr>
+<tr>
+<td><code>MDAPY_GPU_RAY_TRACING</code></td>
+<td></td>
+<td><code>0</code> draws pictures without the ray tracing units of the GPU, on Linux and Windows (<a href="../../analysis/visualization/rendering/#on-the-gpu">Rendering</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>For <code>DFT(..., kernels="vendor")</code> on an AMD GPU, MDAPY looks for the libraries of ROCm in
+<code>LD_LIBRARY_PATH</code>, then in <code>$ROCM_PATH/lib</code> and in <code>/opt/rocm/lib</code>. On an NVIDIA GPU under
+Windows, it looks in the packages of <code>mdapy[cuda12-vendor]</code> and then in <code>%CUDA_PATH%\bin</code>. The
+installer of the CUDA toolkit sets <code>CUDA_PATH</code>.</p>
 
 
 

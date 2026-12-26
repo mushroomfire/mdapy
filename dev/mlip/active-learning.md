@@ -1,15 +1,22 @@
 # Active learning
 
-`ActiveLearning` improves a [MIRAP](../simulation/potentials/mirap.md) potential in rounds:
-it labels frames, trains a model with [`train_mirap`](training.md) on an NVIDIA GPU, runs
-molecular dynamics with that model, and labels frames of these runs next. It takes a script
-of functions that would be written anyway, in this process or as jobs of a cluster, and goes
-on where it was stopped. No other program is needed; that of [mirap](#training-with-mirap)
-can train in its place. For a set that is made once, without a model, see
-[Generated structures](generation.md); to choose from frames that are there, see
-[Choosing frames](selection.md).
+A potential is reliable only for structures like those it was trained on, and before the
+first simulation you rarely know which ones will occur. `ActiveLearning` lets the potential
+find them itself. In each round it trains a [MIRAP](../simulation/potentials/mirap.md)
+model, runs molecular dynamics with it, and computes the labels of some frames from these
+runs, usually with DFT. The next round trains on these frames too.
 
-A potential for aluminium, with the labels of MDAPY's [DFT](../dft/dft.md):
+You write a few functions, such as one that runs the dynamics, and `ActiveLearning` does the
+rest, on your own computer or as jobs of a cluster. If the script stops, start it again and
+it continues. The training uses [`train_mirap`](training.md) on an NVIDIA or AMD GPU, so you
+need no other program. If you prefer, the program [mirap](#training-with-mirap) can train
+instead.
+
+Two other pages may fit better. [Generated structures](generation.md) describes how to make
+a training set at once, without a model. [Choosing frames](selection.md) describes how to
+select from frames that you already have.
+
+The example makes a potential for aluminum, with labels from MDAPY's [DFT](../dft/dft.md):
 
 <!-- skip-test -->
 ```python
@@ -53,11 +60,13 @@ print(loop.table)  # the errors of each round
 potential = MIRAP(loop.model())  # the last model
 ```
 
-`train` holds the [`settings`](training.md#an-input-file-of-mirap) of `train_mirap`: a dict of
-the tables `"model"` and `"train"`, or a TOML file with them, such as the input of a `mirap train`.
-Without it the loop trains the size M with the defaults. Set `mole_experts` to `False` for one
-element or a few: every size of MIRAP otherwise has 8 experts for different compositions.
-Everything else that `train_mirap` takes goes there too:
+`train` contains the [`settings`](training.md#an-input-file-of-mirap) of `train_mirap`. You
+can give a dict with the tables `"model"` and `"train"`, or a TOML file with these tables,
+such as an input file of `mirap train`. Without `train`, the loop trains the size M with the
+default settings. For one element or a few, set `mole_experts` to `False`. Otherwise every
+size of MIRAP has 8 experts, which are meant for many different compositions.
+
+All other settings of `train_mirap` go there too:
 
 <!-- skip-test -->
 ```python
@@ -72,44 +81,57 @@ train = {
 }
 ```
 
-The training set and the number of epochs are the loop's. A tenth of the frames is held out for
-the validation errors unless `valid_ratio` or `valid_xyz` says otherwise.
+The loop itself sets the training frames and the number of epochs. With `train_mirap` it
+sets a tenth of the frames aside for the validation errors, unless you give another
+`valid_ratio`, between 0 and 1, or a `valid_xyz`.
 
 ## What a round does
 
-1. **Label.** `label` gives a calculator, which computes energy, forces and virial of each new
-   frame. A label that fails, such as a field that does not converge, is left out and counted;
-   for magnetic cells give the calculator [`rescue=True`](../dft/scf.md#rescuing-a-field).
-2. **Train.** A new model on all labelled frames, for the same number of optimizer `steps`
-   in each round: `epochs` follows from the frames that are not held out.
-3. **Explore.** `explore` runs from each of `starts`. A run ends early, and is counted as
-   broken, when two atoms come closer than `closest` allows, when the atoms are hotter than
-   `hottest`, when the volume per atom leaves half to twice that of its start, or when MDAPY
-   raises an error, as for a force that is not
-   finite. Its frames before that are kept. They are looked at as they are saved: what goes
-   wrong between two saved frames is seen at the second. Raise `hottest` for shocked or
-   laser-heated matter. To end a run for another reason, let
-   `explore` return.
-4. **Choose.** Up to `labels` of these frames are drawn at random. With
-   [mirap](#training-with-mirap) a share of them can be chosen by their extrapolation grade.
-5. **Measure.** The chosen frames are labelled, and the errors of the model on them, which it
-   was not trained on, go into the [table](#the-table). They join the training set of
-   the next round.
+1. **Label.** The calculator from `label` computes the energy, forces and virial of each new
+   frame. If this fails, for example because a DFT calculation does not converge, the frame
+   is left out and counted. For magnetic cells, give the calculator
+   [`rescue=True`](../dft/scf.md#rescuing-a-field).
+2. **Train.** A new model is trained on all labeled frames. Every round uses the same
+   number of optimizer `steps`, and MDAPY computes the number of epochs from it.
+3. **Explore.** `explore` runs once from each structure in `starts`, with the new model.
+4. **Choose.** Up to `labels` frames of these runs are drawn at random. With
+   [mirap](#training-with-mirap), a part of them can be chosen by their extrapolation grade
+   instead.
+5. **Measure.** The chosen frames are labeled. The model has not been trained on them, so
+   its errors on them show how good it is, and they go into the [table](#the-table). In the
+   next round these frames belong to the training set.
 
-The loop ends when the errors on the random frames plus their standard error are within
-`target` in two rounds in a row, in which no run was broken; when
-no frame is new; or after `rounds`. It says which. Run again with a larger `rounds` or another
-`target`, the same script goes on.
+**When a run is broken.** A poor model can drive the atoms into impossible states. A run
+ends early, and is counted as broken, when
 
-The first frames matter: a model trained on a handful can hold the atoms in a wrong state for a
-whole run, at a usual distance and temperature, and such frames would be labelled. Give
-`initial` some hundred frames that cover the volumes and the disorder of the runs, and look at
-`chosen.csv` and at the largest forces of the new labels after the first round.
+- two atoms come closer than `closest` allows;
+- the atoms are hotter than `hottest`, which you should raise for shocked or laser-heated
+  matter;
+- the volume per atom falls below half or rises above twice that of the start;
+- MDAPY raises an error, for example because a force is not finite.
+
+The frames before that point are kept. MDAPY checks only the saved frames, so it notices a
+problem at the next one that is saved. If a run should end for another reason, let `explore`
+return.
+
+**When the loop ends.** The loop ends after `rounds`, or earlier when it reaches the
+`target`. For this, the errors on the random frames plus their standard errors must be
+within `target` in two rounds in a row, and no run of these rounds may be broken. A `target`
+needs at least two structures in `starts`, because the standard error compares the runs with
+each other. You can give the same structure twice, as each run has its own seed. With
+`random=0` it also ends when it finds no new frame. The log says why the loop ended. To
+continue, run the same script with a larger `rounds` or another `target`.
+
+**Choose the first frames with care.** A model trained on a handful of frames can hold the
+atoms in a wrong state for a whole run, although their distances and temperature look
+normal. The loop would then label such frames. So let `initial` return a few hundred frames
+that cover the volumes and the disorder of the runs. After the first round, look at
+`chosen.csv` and at the largest forces of the new labels.
 
 ## On a cluster
 
-With `slurm=` each step becomes jobs, and the process of the script only submits them and
-waits. A test set, energies of free atoms and a target:
+With `slurm` each step runs as jobs, and your script only submits them and waits. This
+example also uses a test set, the energies of free atoms and a target:
 
 <!-- skip-test -->
 ```python
@@ -143,8 +165,8 @@ loop.run()
 print(loop.table)
 ```
 
-`gpu.sh` is a job script as you write it for your cluster, with the line
-`{command}` where the work goes. The runs, the labels and the training may have a script each:
+`gpu.sh` is a job script as you would write it for your cluster, with a line `{command}` in
+the place of the work. The runs, the labels and the training can each have their own script:
 
 ```bash
 #!/bin/bash
@@ -155,34 +177,36 @@ source /path/to/envs/mdapy/bin/activate
 {command}
 ```
 
-Start the script where `sbatch` works, in the folder of its files, and leave it running, such
-as in `tmux`, or in a long job on a processor. It asks `squeue` every `poll` seconds
-and needs neither a GPU nor much of a processor, but for the errors of a round, which it
-computes itself. It may be killed at any time and started again.
+Start the Python script in the folder of its files, on a machine where `sbatch` works. Keep
+it running, for example in `tmux` or in a long job without a GPU. Every `poll` seconds it
+asks `squeue` about its jobs. It needs no GPU and little processor time, except when it
+computes the errors of a round. You can stop it at any time and start it again.
 
-- **Every job runs this script again**, up to `run()`, which does the part of the job and
-  ends the process there. What stands above `run()` is executed in every job: keep long
-  calculations inside `initial` and `test`, which run once. What follows `run()`, as
-  `print(loop.table)`, is not reached in a job.
-- `tasks` jobs share the labels, or the runs, of a round as one array. A result is kept as
-  soon as it is there, so a job at its time limit loses only what it was at. What a job left
-  undone, through a time limit, a node or preemption, goes into the next one.
-- A training is one job with one GPU. It goes on from its checkpoint, written after every epoch,
-  in the next job, so its time limit may be shorter than the training, but not than an epoch.
-- Choose the time limit of the jobs well above the time of one run and of one label: either
-  starts from its beginning in the next job, is [given up](#errors) after three, and a run
-  gives none of its frames before it ends.
-- The loop looks only at jobs whose names it made, `mdapy-` with a number of its folder, and
-  cancels none. To stop a loop, end the process and cancel its jobs with `scancel`.
-- Where a process may not live for days, call `loop.step()` in place of `run()`, from a
-  short job or `cron`: it takes in what the jobs have done, submits the next and returns.
+- **Every job runs this script again**, up to `run()`. There it does its part and ends. All
+  lines before `run()` are therefore executed in every job, so put long calculations into
+  `initial` and `test`, which are called only once. Lines after `run()`, such as
+  `print(loop.table)`, are not reached in a job.
+- **Number of jobs.** `tasks` jobs share the labels of a round, and likewise the runs, as
+  one job array. Each result is stored as soon as it is ready. If a job ends early, because
+  of its time limit, a failed node or a preemption, the next job does what is left.
+- **Time limit of the training.** A training is one job with one GPU. It writes a checkpoint
+  after every epoch, and the next job continues from there. The time limit may therefore be
+  shorter than the training, but not shorter than an epoch.
+- **Time limit of runs and labels.** Set it well above the time of one run and of one label.
+  If either is interrupted, the next job starts it from the beginning, and after three
+  attempts it is [given up](#errors). An interrupted run gives no frames.
+- **Stopping the loop.** End the script and cancel its jobs with `scancel`. The loop never
+  cancels a job itself. Its jobs have names that begin with `mdapy-` and a number for the
+  folder, and it does not touch any others.
+- **If no process may run for days**, call `loop.step()` instead of `run()`, from a short
+  job or from `cron`. It takes in the finished results, submits the next jobs and returns.
 
-### The rounds of aluminium
+### The rounds of aluminum { #the-rounds-of-aluminium }
 
-This script, but for the training, which was that of [mirap](#training-with-mirap) with
-`max_grade=10`, reached its target after three rounds, in 10 hours with the waiting for the queue.
-It was killed twice on the way and started again, the second time with `labels=20`, to spend less
-on the last round:
+We ran this script with [mirap](#training-with-mirap) for the training and `max_grade=10`.
+It reached the target after three rounds, in 10 hours including the time in the queue. We
+stopped it twice on the way and started it again, the second time with `labels=20` to spend
+less on the last round:
 
 | Round | Training frames | New labels | Energy, random (meV per atom) | Forces, random (eV/Å) | Forces, 1500 K (eV/Å) |
 |---:|---:|---:|---:|---:|---:|
@@ -190,10 +214,11 @@ on the last round:
 | 1 | 410 | 60 | 0.7 ± 0.1 | 0.020 ± 0.006 | 0.042 |
 | 2 | 470 | 20 | 0.5 ± 0.1 | 0.027 ± 0.008 | 0.038 |
 
-No label failed, and no run was broken or went beyond `max_grade`. The first 60 labels more
-than halve the errors; the next 60 change little. The error of all random frames even rises in the last round,
-though that of no run does by more than 3 %: 9 of its 20 frames happen to come from the
-liquid at 1500 K, where the forces are largest, against 8 of 60 in the round before.
+No label failed, no run was broken, and none went beyond `max_grade`. The first 60 new
+labels more than halve the errors, and the next 60 change little. In the last round the
+force error of all random frames even rises. This comes from the draw. By chance, 9 of its
+20 frames come from the liquid at 1500 K, where the forces are largest. In the round before
+it was only 8 of 60. The error of no single run rises by more than 3 %.
 
 The picture is made from the files of the loop:
 
@@ -228,14 +253,15 @@ with plot.style():
 
 ![Force errors of the three rounds against the temperature of the run and against the grade](images/active-learning.png)
 
-*Left: the force error of each model on the random frames of its own runs. Right: the same
-frames one by one. In round 0 the frames of the liquid lie above grade 1 and have the largest
-errors; once such frames are in the training set, all lie below 1, and there the
+*Left: the force error of each model on the random frames of its own runs, for each
+temperature. Right: the force error of the same frames, one by one, against their
+extrapolation grade. In round 0 the frames of the liquid have grades above 1 and the largest
+errors. Once such frames are in the training set, all grades are below 1, and there the
 grade says little about the error.*
 
-**The test set did not get better**, and shows what the loop does not learn. The errors of its
-38 cells of fcc and of its 50 generated cells, 43 of them dense and 7 with vacuum around them
-(energy in meV per atom, forces in eV/Å):
+**The errors on the test set did not improve.** This shows what the loop does not learn. The
+test set has 38 cells of fcc and 50 generated cells, of which 43 are dense and 7 have vacuum
+around them. Each entry gives the energy error in meV per atom and the force error in eV/Å:
 
 | Round | fcc cells | Dense generated cells | With vacuum |
 |---:|---:|---:|---:|
@@ -243,21 +269,26 @@ grade says little about the error.*
 | 1 | 1.1, 0.007 | 28, 0.22 | 160, 0.50 |
 | 2 | 1.3, 0.007 | 29, 0.22 | 183, 0.57 |
 
-The generated cells are of any packing, with 8.3 to 33.2 Å³ per atom, and with vacuum
-they are slabs or clusters; the energy error of the last column is mostly that of one cluster of three atoms. Runs
-at zero pressure from fcc never visit such states, so no round adds frames like them. This
-model is one for fcc aluminium and its liquid near zero pressure; for shocks, surfaces or other phases,
-let runs start there as well.
+The generated cells have any packing, with 8.3 to 33.2 Å³ per atom. Those with vacuum are
+slabs or clusters, and most of their energy error comes from a single cluster of three
+atoms. Runs that start from fcc at zero pressure never reach such states, so no round adds
+frames like them. This model is therefore good for fcc aluminum and its liquid near zero
+pressure. If you need shocks, surfaces or other phases, let some runs start there.
 
-**Longer training did not help either.** The last model trained again on the same frames, with twice
-the steps: 0.7 meV per atom and 0.030 eV/Å on the 20 random frames instead of 0.5 and
-0.027, and 58 meV per atom and 0.127 eV/Å on the whole test set instead of 55 and 0.133. One
-training of each does not tell such differences from chance, but 20,000 steps are enough here.
+**Longer training did not help either.** We trained the last model again on the same frames
+with twice the number of steps. On the 20 random frames the errors were 0.7 meV per atom and
+0.030 eV/Å, instead of 0.5 and 0.027. On the whole test set they were 58 meV per atom and
+0.127 eV/Å, instead of 55 and 0.133. With one training of each kind, such small differences
+can be chance, but 20,000 steps are enough here.
 
-The jobs of the loop took 19.0 GPU-hours on V100 GPUs: 3.9 for the 438 labels of the first frames and the test
-set, of 2 to 32 atoms, 13.9 for the 140 labels of 108 atoms, 0.8 for the three trainings,
-and 0.3 for the twelve runs, the grades and the start. As the labels cost nearly everything, small
-cells in `starts` save the most.
+**The labels cost the most.** The jobs took 19.0 GPU-hours on V100 GPUs:
+
+- 13.9 hours for the 140 labels of 108 atoms;
+- 3.9 hours for the 438 labels of the first frames and the test set, with 2 to 32 atoms;
+- 0.8 hours for the three trainings;
+- 0.3 hours for the twelve runs, the grades and the start.
+
+So you save most with small cells in `starts`.
 
 ## Parameters
 
@@ -265,78 +296,91 @@ cells in `starts` save the most.
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `folder` | str or path | | | the folder of the loop, made if it is not there |
-| `initial` | function | | | gives the frames of the first training; called once |
-| `starts` | sequence of `System` | | | the structures the runs start from, one run each in every round; what `explore` needs to know, such as a temperature, is in their `info` |
-| `explore` | function | | | `explore(model, start)` gives the frames of a run, normally as a generator; `model` is the path of the model file, and the `info` of `start` also holds `round`, `run` and `seed`, a positive number that no other run has |
-| `label` | function | | | gives the calculator of the labels; a function because a DFT cannot be made where there is no GPU |
-| `train` | dict, str or path | `None` | | the `settings` of [`train_mirap`](training.md#an-input-file-of-mirap), without `train_xyz` and `epochs`; by default those of its own. With `mirap` its [input file](#training-with-mirap) |
-| `test` | function | `None` | | gives frames that are labelled but never trained on; called once |
-| `labels` | int32 | 60 | | the most frames to label in a round |
-| `random` | float64 | 1 | | the share of them drawn at random; the others are [chosen by their grade](#the-choice-of-frames), which needs `mirap` |
-| `closest` | float64 | 0.5 | | two atoms closer than this fraction of the sum of their covalent radii end a run, as in [`check_frames`](checks.md) |
-| `hottest` | float64 | 10000 | K | atoms hotter than this end a run, by the `velocities` of its frames where they have them |
-| `max_grade` | float64 | `None`; 10 with `mirap` | | a run gives no frames after its first of a higher grade, which needs `mirap`; `None`, only with `random=1`, for a [loop without grades](#without-grades) |
-| `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or one of them, at which the loop ends; it needs two `starts` or more, whose runs tell how certain the errors are |
-| `rounds` | int32 | 10 | | the most rounds |
-| `steps` | int32 | 20000 | | the optimizer steps of each training |
-| `atom_energies` | dict | `None` | eV | an energy of each element that is taken off the labels in the training set; the labels in the folder stay as computed |
-| `weight` | function | `None` | | `weight(frame)` gives the weight of a labelled frame in the training, up to 100; 1 for each by default |
-| `mirap` | str | `None` | | the command mirap, such as its path in another environment, to [train with it](#training-with-mirap) |
-| `slurm` | `Slurm` | `None` | | the job scripts; without it everything runs in this process, one after the other |
+| `folder` | str or path | | | the folder of the loop; it is created if needed |
+| `initial` | function | | | returns the frames of the first training; called once |
+| `starts` | sequence of `System` | | | the structures from which the runs start, one run each in every round. Put what `explore` needs to know, such as a temperature, into their `info` |
+| `explore` | function | | | `explore(model, start)` gives the frames of a run, normally as a generator. `model` is the path of the model file. The `info` of `start` also contains `round`, `run` and `seed`, a positive number that is different for every run |
+| `label` | function | | | returns the calculator of the labels. It is a function because a DFT calculator cannot be made on a machine without a GPU |
+| `train` | dict, str or path | `None` | | the `settings` of [`train_mirap`](training.md#an-input-file-of-mirap), without `train_xyz` and `epochs`; by default the defaults of `train_mirap`. With `mirap`, its [input file](#training-with-mirap) |
+| `test` | function | `None` | | returns frames that are labeled but never used for training; called once |
+| `labels` | int32 | 60 | | the largest number of frames to label in a round |
+| `random` | float64 | 1 | | the share of these frames that is drawn at random. The others are [chosen by their grade](#the-choice-of-frames), which needs `mirap` |
+| `closest` | float64 | 0.5 | | a run ends when two atoms are closer than this fraction of the sum of their covalent radii, as in [`check_frames`](checks.md) |
+| `hottest` | float64 | 10000 | K | a run ends when its atoms are hotter than this. The temperature comes from the `velocities` of the frames, if they have them |
+| `max_grade` | float64 | `None`; 10 with `mirap` | | the frames of a run after the first with a higher grade are not used. This needs `mirap`. `None` gives a [loop without grades](#without-grades) and is possible only with `random=1` |
+| `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or of one of them, at which the loop ends. It needs at least two `starts` |
+| `rounds` | int32 | 10 | | the largest number of rounds |
+| `steps` | int32 | 20000 | | the number of optimizer steps of each training |
+| `atom_energies` | dict | `None` | eV | an energy for each element, which is subtracted from the labels in the training set. The labels in the folder stay as computed |
+| `weight` | function | `None` | | `weight(frame)` returns the weight of a labeled frame in the training, above 0 and up to 100; by default every weight is 1 |
+| `mirap` | str | `None` | | the command mirap, for example its path in another environment, to [train with it](#training-with-mirap) |
+| `slurm` | `Slurm` | `None` | | the job scripts. Without them everything runs in this process, one step after the other |
 
 `Slurm(*, ...)`:
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `explore` | str or path | `"gpu.sh"` | | the job script of the runs, and of `initial` and `test` |
-| `label` | str or path | `"gpu.sh"` | | the job script of the labels |
-| `train` | str or path | `"gpu.sh"` | | the job script of the training, and of the grades |
-| `tasks` | int32 or dict | 1 | | how many jobs share the runs or labels of a round, or a dict of it for `"explore"` and `"label"` |
+| `explore` | str or path | `"gpu.sh"` | | the job script for the runs, and for `initial` and `test` |
+| `label` | str or path | `"gpu.sh"` | | the job script for the labels |
+| `train` | str or path | `"gpu.sh"` | | the job script for the training and the grades |
+| `tasks` | int32 or dict | 1 | | the number of jobs that share the runs or the labels of a round, or a dict with a number for `"explore"` and for `"label"` |
 | `poll` | float64 | 300 | s | the time between two looks at the queue |
 
 ## Results
 
+An `ActiveLearning` has these methods and attributes:
+
 | Name | Type | Meaning |
 |---|---|---|
-| `run()` | | runs the loop to its end, or goes on with it |
-| `step()` | bool | does the next step; whether the loop has ended |
-| `table` | polars.DataFrame | the rounds that have ended, [below](#the-table) |
-| `rounds_done` | int32 | how many they are |
-| `model(round=-1)` | str | the model file of a round, by default the last trained |
-| `frames(round=None)` | list of `System` | the labelled frames without those of `test`: all, or those the model of a round was trained on; `kind` in their `info` is `"initial"`, `"random"` or `"grade"` |
+| `run()` | | runs the loop to its end, or continues it |
+| `step()` | bool | does the next step, and returns whether the loop has ended |
+| `table` | polars.DataFrame | a row for each finished round, [see below](#the-table) |
+| `rounds_done` | int32 | the number of finished rounds |
+| `model(round=-1)` | str | the path of the model of a round, by default the last trained one |
+| `frames(round=None)` | list of `System` | the labeled frames without those of `test`: all of them, or those that the model of a round was trained on. `kind` in their `info` is `"initial"`, `"random"` or `"grade"` |
 
-What a property makes of the rounds needs no more than a loop over them, such as
+To see how a property changes from round to round, compute it with each model, for example
 `[vacancy_formation_energy(box, MIRAP(loop.model(k))) for k in range(loop.rounds_done)]`.
 
 ### The table
 
 | Column | Unit | Meaning |
 |---|---|---|
-| `round` | | the round, from 0 |
-| `frames`, `atoms` | | of the training set |
+| `round` | | the round, counted from 0 |
+| `frames`, `atoms` | | the size of the training set |
 | `random_energy`, `random_forces` | eV per atom, eV/Å | root mean square errors on the random frames |
 | `random_energy_error`, `random_forces_error` | eV per atom, eV/Å | their standard errors |
-| `chosen_energy`, `chosen_forces` | eV per atom, eV/Å | the errors on the frames chosen by grade, with `random` below 1 |
+| `chosen_energy`, `chosen_forces` | eV per atom, eV/Å | the errors on the frames chosen by their grade, if `random` is below 1 |
 | `test_energy`, `test_forces` | eV per atom, eV/Å | the errors on the frames of `test` |
-| `rank` | | the rank correlation of the grade and the force error of the new frames |
-| `runs`, `broken` | | the runs, and those that ended early |
-| `beyond` | | the runs that went above `max_grade` |
-| `cut` | | the share of all saved frames that came after such a frame, from which nothing is chosen |
-| `labels`, `failed` | | the new frames with labels, and those whose label failed |
+| `rank` | | the rank correlation between the grade and the force error of the new frames |
+| `runs`, `broken` | | the number of runs, and how many of them ended early |
+| `beyond` | | the number of runs that went above `max_grade` |
+| `cut` | | the share of all saved frames that came after such a frame and are not used |
+| `labels`, `failed` | | the number of new frames with labels, and of those whose label failed |
 
-The **random** frames measure the model: they are a fair sample of the runs up to where
-these were cut, not of whole runs. While `beyond` and `broken` are not zero, the errors say
-nothing about what came after. The start of a run is not among them. The **chosen** frames were
-taken because the model was unsure of them, so their errors are larger. As the frames of
-one run resemble each other, the standard error counts runs, not frames; with few runs it is
-too small, by about a tenth with 15 and a quarter with 5.
+**Which errors to look at.** The errors on the random frames measure the model, because
+these frames are a fair sample of the runs. If runs were broken or went beyond `max_grade`,
+they are a sample only of the parts before that, and the errors say nothing about what came
+later. The start of a run is not among the frames. Frames chosen by grade have larger
+errors, because they were chosen where the model was unsure.
 
-These errors hold for the states that `explore` visits and for no others. Signs that a
-loop learns the wrong thing are random errors no smaller than the chosen ones, a `rank` near
-zero, and errors on the test set that stand still while the random ones fall. The last word
-is that of properties computed with the same DFT, as in
-[A potential from MDAPY's DFT](../examples/dft-potential.md).
+**How certain they are.** The frames of one run resemble each other, so for the standard
+error a whole run counts as one sample. With few runs it is too small, by about a tenth with
+15 runs and by a quarter with 5.
+
+**What they do not tell.** The errors hold only for the states that `explore` visits. The
+following can be signs that the loop learns the wrong thing:
+
+- the errors on the random frames are not smaller than those on the frames chosen by grade;
+- `rank` is close to zero;
+- the errors on the test set stay the same while the random ones fall.
+
+A test set can also contain frames far from everything that `explore` visits. These do not
+improve even in a good loop, as in the [example above](#the-rounds-of-aluminium).
+
+The final test is always a comparison of properties with the same DFT, as in [A potential
+from MDAPY's DFT](../examples/dft-potential.md). [Validation](validation.md) can do it for
+you.
 
 ### The folder
 
@@ -356,21 +400,31 @@ al/
   round-001/ ...
 ```
 
-A file that is there is whole and is not computed again; to repeat something, delete its
-file and those that followed from it. `starts`, `explore`, `labels`, `random`, `max_grade`, `target`,
-`rounds` and `train` may be changed between two starts of the script and hold from the
-next step on; a training that has written its first checkpoint keeps its settings, unless you delete its folder
-`train`. The calculator, `atom_energies` and what trains, `train_mirap` or mirap, may not. All columns and `info` of the
-labelled frames are kept in the training sets, such as magnetic moments.
+If a file is there, it is complete and will not be computed again. To repeat a step, delete
+its file and all files that were made from it.
+
+You can change `starts`, `explore`, `labels`, `random`, `max_grade`, `target`, `rounds` and
+`train` between two starts of the script. The changes take effect from the next step on. A
+training that has already written a checkpoint keeps its settings, unless you delete its
+folder `train`. You cannot change the calculator, `atom_energies`, or whether `train_mirap`
+or mirap trains.
+
+The training sets keep all columns and all `info` of the labeled frames, such as magnetic
+moments.
 
 ## Training with mirap
 
-With `mirap=`, the command of the program [mirap](https://github.com/mushroomfire/mirap)
-(`pip install pymirap`) or its path in another environment, that program trains. Take it for
-what `train_mirap` [does not have yet](training.md#what-is-not-there-yet), such as magnetic
-models, for the tuning of a universal model, which the loop leaves to mirap, and for
-extrapolation grades. `train` is then its input
-file, without `train_xyz`, `epochs`, `resume` and `out_dir`, which the loop writes:
+The program [mirap](https://github.com/mushroomfire/mirap) (`pip install pymirap`) can do
+the training instead of `train_mirap`. You need it for three things:
+
+- models that `train_mirap` [cannot train yet](training.md#what-is-not-there-yet), such as
+  magnetic models;
+- fine-tuning a universal model, which the loop can do only with mirap;
+- choosing frames by their extrapolation grade.
+
+Pass its command as `mirap`, or its path if it is in another environment. `train` is then an
+input file of mirap, without `train_xyz`, `epochs`, `resume` and `out_dir`, which the loop
+sets:
 
 ```toml
 [model]
@@ -403,35 +457,44 @@ loop = ActiveLearning(
 )
 ```
 
-`mirap.sh` is a job script that activates the environment of mirap, which need not have MDAPY.
-Any other key of mirap passes through. To tune a universal model rather than train a new
-one, give `init_from = "mirap-m-omat.pt"` in `[train]` and no table `[model]`: each round
-then starts from that model.
+`mirap.sh` is a job script that activates the environment of mirap, where MDAPY does not
+have to be installed. The input file can contain any other key of mirap. To fine-tune a
+universal model, write `init_from = "mirap-m-omat.pt"` into `[train]` and leave out the
+table `[model]`. Every round then starts from that model.
 
-After the runs, mirap grades their frames, in a job of its own. A run gives frames up to and
-including its first above `max_grade`, by default 10: beyond it the model may drive the atoms to
-states that no real material visits. The share `random` of the `labels` is drawn from these
-frames whatever their grade; the others are taken from the highest grade down, each only if it is
-still new after those taken before it. When fewer are new, fewer are labelled. A `target`
-then also asks that no run went beyond `max_grade`.
+After the runs, mirap computes the grades of their frames in a job of its own. Beyond a
+certain grade the model may drive the atoms into states that no real material reaches. The
+loop therefore uses the frames of a run only up to the first one above `max_grade`, which is
+10 by default, and includes this one.
+
+From these frames the loop draws the share `random` of the `labels`, whatever their grade.
+It fills the rest with the frames of the highest grades, and skips a frame if one chosen
+before makes it no longer new. A round can therefore have fewer than `labels` new frames.
+With grades, the loop reaches its `target` only if no run went beyond `max_grade`.
 
 ## The choice of frames
 
-mirap's extrapolation grade writes the environment of an atom in the basis of a set of
-environments of the training set, chosen to span the largest volume, separately for each
-element: up to 1 it lies among them, above 1 outside, and infinite for an element without training atoms
-([Podryabinkin and Shapeev, 2017](../reference/references.md#podryabinkin2017);
-[Lysogorskiy et al., 2023](../reference/references.md#lysogorskiy2023)). The grade of a frame is
-that of its worst atom. It tells new environments; it does not tell a wrong energy of a
-known one. Its scale depends on the model and its training, so that no `max_grade` fits all:
-`loop.log` lists the errors of each round by grade, and `chosen.csv` those of each frame.
-Raise the limit when the frames just above it still have small errors, and lower it when
-frames below it are far off.
+The extrapolation grade tells how new the environment of an atom is to the model. For each
+element, mirap selects a set of environments from the training set that spans as large a
+volume as possible. An environment with a grade up to 1 lies among them, and one above 1
+lies outside. For an element without training atoms the grade is infinite. The method is
+described by [Podryabinkin and Shapeev, 2017](../reference/references.md#podryabinkin2017)
+and [Lysogorskiy et al., 2023](../reference/references.md#lysogorskiy2023).
 
-**Random or by grade.** With `random=0.25` three quarters of the frames are chosen by their
-grade. It did not make a better model than frames drawn at random where we compared them:
-liquids and glasses of Al-Zr-Cu with labels of an [EAM potential](../simulation/potentials/eam.md),
-five rounds of up to 40 labels, five loops of each kind that share the first model, tier S, errors on 300 other cells:
+The grade of a frame is the highest grade among its atoms. It detects new environments, but
+it cannot detect a wrong energy of a known one.
+
+**The right `max_grade`** depends on the model and its training. To find it, look at the
+errors by grade in `loop.log`, and at those of each frame in `chosen.csv`. Raise the limit
+if the frames just above it still have small errors, and lower it if frames below it have
+large ones.
+
+**Random or by grade?** We compared both for liquids and glasses of Al-Zr-Cu, with labels
+from an [EAM potential](../simulation/potentials/eam.md). With `random=0.25`, three quarters
+of the frames are chosen by their grade. For each choice we ran five loops with models of
+the size S and five rounds of up to 40 labels. Each loop had a first model of its own, and
+both choices used the same five first models. These are the errors on 300 other cells, with
+the standard error over the five loops:
 
 | Frames | Forces (eV/Å) | Energy (meV per atom) |
 |---|---:|---:|
@@ -439,35 +502,53 @@ five rounds of up to 40 labels, five loops of each kind that share the first mod
 | at random | 0.0242 ± 0.0005 | 8.1 ± 1.7 |
 | three quarters by grade | 0.0242 ± 0.0004 | 8.4 ± 2.0 |
 
-So all are drawn at random by default, which also measures the errors on more frames. But the
-energy surface of an EAM potential is much simpler than that of DFT, so this comparison may not
-show what a better choice gives with DFT labels.
+The choice by grade did not give a better model. The default is therefore to draw all frames
+at random, which also gives more frames to measure the errors on. The energy surface of an
+EAM potential is much simpler than that of DFT, so with DFT labels the choice by grade may
+still have an advantage that this comparison does not show.
 
 ### Without grades
 
-Without `mirap`, or with `max_grade=None`, there are no grades and no job for them: the frames to label are drawn from all
-frames of the runs, which only `closest`, `hottest`, the volume and errors end early. `rank`, `beyond` and `cut`
-are then empty in the table, the log lists no errors by grade, and `target` asks only that no
-run was broken. The limit of the grade protects when the first model is weak: in a loop for aluminium that
-began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å, and one
-of these runs went on to twice its volume.
+Without `mirap`, or with `max_grade=None`, no grades are computed. The frames to label are
+then drawn from all frames of the runs. Only `closest`, `hottest`, the volume and errors can
+end a run early, and to reach the `target` it is enough that no run was broken. In the
+table, `rank`, `beyond` and `cut` are empty, and the log does not list errors by grade.
+
+The limit of the grade helps when the first model is weak. In a loop for aluminum that
+began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å,
+and one of these runs went on to twice its volume.
 
 ## Errors
 
-- `InvalidParameter`: a parameter that is not valid, a job script without `{command}`, a
-  key in `train` that is the loop's or that `train_mirap` does not have, `max_grade` or `random` below 1 without
-  `mirap`, no GPU for the training, a calculator or `atom_energies` other than those of the first labels, a loop
-  that began with the other of `train_mirap` and mirap, or another process at work in the folder.
-- `CalculationFailed`: more than a fifth of the labels of a round failed, no run gave a frame,
-  the training ended with an error, or three jobs in a row did nothing. The message holds the error or the end of
-  the output. After the cause is mended, the same script goes on.
-- `MemoryError`: a step of the training does not fit in the memory of the GPU, in this process; from a
-  job it comes as `CalculationFailed` with the same message. Give a smaller `batch_size` or `batch_atoms` in `train`,
-  and delete the folder `train` of the round if it holds `training.npz`.
+`InvalidParameter` is raised when
 
-A label, or a run, that was started three times and never ended is given up, as one
-that takes its process down. A preemption is not counted when Slurm queues the same job
-again, as `#SBATCH --requeue` asks for; it is counted when the job is cancelled for it.
+- a parameter is not valid, or a job script has no `{command}`;
+- `train` contains a key that the loop sets, or one that `train_mirap` does not have;
+- `max_grade`, or `random` below 1, is given without `mirap`;
+- there is no GPU for the training;
+- the calculator or `atom_energies` are not those of the first labels;
+- the loop began with mirap and should continue with `train_mirap`, or the other way round;
+- another process is working in the folder.
+
+`CalculationFailed` is raised when
+
+- more than a fifth of the labels of a round failed, and at least three;
+- no run gave a frame;
+- the training ended with an error;
+- three jobs in a row did nothing.
+
+Its message contains the error or the end of the output. Remove the cause and start the same
+script again, and it continues.
+
+`MemoryError` is raised when a training step does not fit into the GPU memory. If the
+training runs as a job, you get `CalculationFailed` with the same message. Give a smaller
+`batch_size` or `batch_atoms` in `train`. If the folder `train` of the round already
+contains `training.npz`, delete this folder.
+
+If a label or a run was started three times and never finished, the loop gives it up,
+because it probably crashes the process that computes it. A preemption does not count as an
+attempt if Slurm puts the same job back into the queue, which `#SBATCH --requeue` asks for.
+It does count if Slurm cancels the job.
 
 !!! quote "Please cite"
     The grade and the choice by it:

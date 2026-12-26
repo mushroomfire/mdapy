@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2148,9 +2148,9 @@
 
 
 <h1 id="_1">γ 面<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><a href="../../properties/defect-energies/">层错能</a>只考察一个滑移方向。γ 面（gamma surface，广义层错能面）则以图的形式给出面内每一个滑移矢量的能量：图中的谷显示位错如何分解，以及滑移沿哪些路径进行。本页用 Zhou 等人的 EAM 势，计算铜 {111} 面和钨 {110} 面的 γ 面。</p>
+<p><a href="../../properties/defect-energies/">层错能</a>沿一个滑移方向计算。γ 面（gamma surface，广义层错能面）则是面内每个滑移矢量的能量图。图中的谷显示位错怎样分解，以及滑移沿哪些路径进行。本页用 Zhou 等人的 EAM 势函数，计算铜在 {111} 面上和钨在 {110} 面上的 γ 面。</p>
 <h2 id="the-crystals">晶体<a class="headerlink" href="#the-crystals" title="Permanent link">&para;</a></h2>
-<p>每个晶体的 z 轴垂直于该面，x 和 y 沿面内的两个方向，因此盒子沿 x 和 y 方向重复整张图。z 方向的自由表面使层错能够沿面法线膨胀：如果盒子在 z 方向是周期性的且高度保持固定，晶体会受到层错的挤压，能量随层数缓慢下降。</p>
+<p>在每个晶体中，z 垂直于滑移面，x 和 y 沿面内的两个方向，因此能量图沿 x 和 y 随盒子重复。晶体沿 z 有自由表面，因此可以在层错处膨胀。如果盒子沿 z 周期且高度不变，层错会挤压晶体的其余部分，能量随层数只缓慢收敛。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2168,7 +2168,7 @@
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">tungsten</span> <span class="o">=</span> <span class="n">slab</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">3.165</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">,</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
 </code></pre></div>
 <h2 id="the-map">能量图<a class="headerlink" href="#the-map" title="Permanent link">&para;</a></h2>
-<p><a href="../../properties/defect-energies/"><code>gamma_surface</code></a> 在盒子的一个周期内，将晶体的上半部分按每个滑移矢量移动；与 <code>stacking_fault_energy</code> 一样，只沿该面的法线方向弛豫原子；给出的是单位面积上相对于无滑移晶体高出的能量：</p>
+<p><a href="../../properties/defect-energies/"><code>gamma_surface</code></a> 让晶体的上半部分依次按一个盒子周期内的各个滑移矢量平移。与 <code>stacking_fault_energy</code> 一样，原子只沿该面的法线弛豫。结果是单位面积上高出无滑移晶体的能量：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="n">gamma_surface</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">gamma_surface</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">]),</span> <span class="p">(</span><span class="mi">36</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
@@ -2215,17 +2215,18 @@
 <a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="p">)</span>  <span class="c1"># b 中点处为 1.73；3.57 J/m²，原子正对原子</span>
 </code></pre></div>
 <p><img alt="铜和钨的 γ 面" src="../../../examples/images/gamma-surface.png" /></p>
-<p><em>左：铜的 {111} 面。深谷是点阵矢量，深谷之间是位于 a/6 &lt;11-2&gt; 处内禀层错的浅极小值，因此位错分解为两个不全位错。右：钨的 {110} 面。沿 Burgers 矢量 a/2 &lt;111&gt;，能量升高到位于其中点的唯一极大值，途中没有极小值：没有稳定层错，位错也不分解。</em></p>
-<p>移动一个点阵矢量后晶体回到与自身重合的状态，因此该处能量为零；能量图具有该面的对称性：{111} 面上层错的两个位置能量相同，并且每张图都与自身的镜像相同。</p>
+<p><em>铜在 {111} 面上（左）和钨在 {110} 面上（右）的 γ 面。白点标出内禀层错，虚线是 Burgers 矢量 a/2 &lt;111&gt;。</em></p>
+<p>在铜中，能量在点阵矢量处为零。它们之间是内禀层错的浅极小值，位于 a/6 &lt;11-2&gt;。因此位错可以分解为两个不全位错。在钨中，沿 Burgers 矢量 a/2 &lt;111&gt;，能量升到位于中点的唯一极大值，途中没有极小值。因此钨没有稳定的层错，位错也不分解。</p>
+<p>移动一个点阵矢量后，晶体与自身重合，因此那里的能量为零。能量图还具有该面的对称性：在 {111} 面上，晶胞中层错的两个位置能量相同，而且每张图都与自身的镜像相同。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro 模型</a>，由这类能量图得到位错芯。</li>
+<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro 模型</a>，由这些能量图计算位错芯。</li>
 <li><a href="../../properties/defect-energies/">缺陷能量</a>和<a href="../../structures/build/defects/">点缺陷、层错与表面</a>。</li>
 <li><a href="../../simulation/potentials/eam/">EAM</a> 和<a href="../../simulation/minimize/">能量最小化</a>。</li>
 <li><a href="../../analysis/visualization/plots/">绘图</a>。</li>
 </ul>
 <p>下一篇：<a href="../peierls-stress/">铁中螺位错的 Peierls 应力</a>。</p>
-<!-- translated from 55a4f8a8d834 -->
+<!-- translated from 43049a69320f -->
 
 
 

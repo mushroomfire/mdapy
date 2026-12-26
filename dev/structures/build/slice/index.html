@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1551,6 +1551,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1573,14 +1638,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1628,6 +1693,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1646,14 +1715,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1796,75 +1865,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2272,11 +2272,11 @@
 
 
 <h1 id="slices">Slices<a class="headerlink" href="#slices" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.slice</code> keeps the atoms on one side of a plane, or those in a
-slab about it, as the Slice modifier of OVITO: a cut through a polycrystal,
-half of a cylinder, a thin layer to draw. The plane is any: its normal is
-any vector, or Miller indices in the vectors of the box. <code>slice_mask</code> gives
-the same choice as a mask, without a new system.</p>
+<p><code>mdapy.transform.slice</code> cuts a system along a plane. It keeps the atoms on one side of the
+plane, or those in a slab around it, like the Slice modifier of OVITO. Use it to look
+inside a polycrystal, to halve a cylinder or to draw a thin layer. You can give the normal
+of the plane as a vector, or give the Miller indices of the plane in the vectors of the
+box.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="nb">slice</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2293,8 +2293,9 @@ the same choice as a mask, without a new system.</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">also</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">miller</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">len</span><span class="p">(</span><span class="n">slab</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">same</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">also</span><span class="p">)</span>  <span class="c1"># 886 atoms each</span>
 </code></pre></div>
-<p>A mask instead of a new system, to count, draw or combine, and a plane
-that acts on some atoms only:</p>
+<p><code>slice_mask</code> makes the same choice but returns a mask, which you can count, draw or
+combine with others. With <code>atoms</code>, the plane acts on some of the atoms only and all others
+stay:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">slice_mask</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">kept</span> <span class="o">=</span> <span class="n">slice_mask</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">)</span>  <span class="c1"># (N,) bool: the atoms slice keeps</span>
@@ -2302,7 +2303,7 @@ that acts on some atoms only:</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Cu"</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">lower_copper</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">copper</span><span class="p">)</span>  <span class="c1"># the others all stay</span>
 </code></pre></div>
-<p>A slab through a polycrystal, its atoms colored by their structure:</p>
+<p>This example cuts a slab out of a polycrystal and colors its atoms by their structure:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">atom_colors</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
@@ -2317,10 +2318,10 @@ that acts on some atoms only:</p>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="A slab through a polycrystal" src="../images/slice.png" /></p>
-<p><em>A slab 6 Å thick through the middle of a copper polycrystal seen from
-above: the grains in the blue of fcc, the grain boundaries white. The structures
-come from the whole polycrystal, kept as a column of colors; found in the
-slab alone, its two faces would not be fcc.</em></p>
+<p><em>A slab 6 Å thick through the middle of a copper polycrystal, seen from above. The fcc
+grains are blue and the grain boundaries white. The structures were found in the whole
+polycrystal and kept as a column of colors. In the slab alone, the atoms at its two faces
+would not count as fcc.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>slice(system, normal, distance=0.0, *, width=0.0, invert=False, miller=False, through=None, atoms=None)</code>,
 and <code>slice_mask</code> with the same arguments</p>
@@ -2340,72 +2341,70 @@ and <code>slice_mask</code> with the same arguments</p>
 <td>(3,) float64 or str</td>
 <td></td>
 <td></td>
-<td>the normal of the plane in Cartesian coordinates, of any length, or an axis <code>"x"</code>, <code>"y"</code>, <code>"z"</code>; with <code>miller</code>, the Miller indices <span class="arithmatex">\(hkl\)</span> of the plane in the vectors of the box, not necessarily whole</td>
+<td>the normal of the plane in Cartesian coordinates, of any length, or an axis <code>"x"</code>, <code>"y"</code>, <code>"z"</code>. With <code>miller</code>, the Miller indices <span class="arithmatex">\(hkl\)</span> of the plane in the vectors of the box; they need not be whole numbers</td>
 </tr>
 <tr>
 <td><code>distance</code></td>
 <td>float64</td>
 <td>0</td>
 <td>Å, or <span class="arithmatex">\(d_{hkl}\)</span></td>
-<td>the plane holds the points <span class="arithmatex">\(\mathbf x\)</span> with <span class="arithmatex">\(\hat{\mathbf n} \cdot \mathbf x\)</span> = <code>distance</code>; with <code>miller</code>, it lies <code>distance</code> interplanar spacings <span class="arithmatex">\(d_{hkl}\)</span> of the box from the origin of the box</td>
+<td>where the plane is: it consists of the points <span class="arithmatex">\(\mathbf x\)</span> with <span class="arithmatex">\(\hat{\mathbf n} \cdot \mathbf x\)</span> = <code>distance</code>. With <code>miller</code>, the distance from the origin of the box in interplanar spacings <span class="arithmatex">\(d_{hkl}\)</span> of the box</td>
 </tr>
 <tr>
 <td><code>width</code></td>
 <td>float64</td>
 <td>0</td>
 <td>Å</td>
-<td>keep the atoms closer to the plane than <code>width / 2</code> instead; 0 keeps those on the side the normal points away from</td>
+<td>the thickness of the slab to keep: the atoms at most <code>width / 2</code> from the plane. With 0, the atoms on the side that the normal points away from are kept</td>
 </tr>
 <tr>
 <td><code>invert</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>keep the other atoms</td>
+<td>whether to keep the other atoms instead</td>
 </tr>
 <tr>
 <td><code>miller</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td><code>normal</code> holds Miller indices</td>
+<td>whether <code>normal</code> is given as Miller indices</td>
 </tr>
 <tr>
 <td><code>through</code></td>
 <td>(3,) float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>a point the plane passes through, instead of <code>distance</code></td>
+<td>a point on the plane, instead of <code>distance</code></td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>mask or indices</td>
 <td>all</td>
 <td></td>
-<td>the atoms the plane acts on; the others are kept</td>
+<td>the atoms that the plane acts on; all others are kept</td>
 </tr>
 </tbody>
 </table>
-<p>The atoms are taken where they are, inside the box or not; their periodic
-images do not count.</p>
+<p>The positions are used as they are, inside the box or not. Periodic images do not count.</p>
 <h3 id="miller-indices">Miller indices<a class="headerlink" href="#miller-indices" title="Permanent link">&para;</a></h3>
-<p>With <code>miller=True</code> the three numbers are the Miller indices <span class="arithmatex">\((hkl)\)</span> of a
-plane in the vectors <span class="arithmatex">\(\mathbf a\)</span>, <span class="arithmatex">\(\mathbf b\)</span>, <span class="arithmatex">\(\mathbf c\)</span> of the box, and
-<code>distance</code> picks one of the parallel planes: the plane holds the points
-whose fractional coordinates <span class="arithmatex">\(\mathbf f\)</span> in the box satisfy</p>
+<p>With <code>miller=True</code> the three numbers are the Miller indices <span class="arithmatex">\((hkl)\)</span> of a plane in the
+vectors <span class="arithmatex">\(\mathbf a\)</span>, <span class="arithmatex">\(\mathbf b\)</span>, <span class="arithmatex">\(\mathbf c\)</span> of the box, and <code>distance</code> chooses one of
+the parallel planes. The plane consists of the points whose fractional coordinates
+<span class="arithmatex">\(\mathbf f\)</span> in the box satisfy</p>
 <div class="arithmatex">\[
 h f_1 + k f_2 + l f_3 = \text{distance} .
 \]</div>
-<p><code>(0, 0, 1)</code> at 0.5 cuts the box halfway along <span class="arithmatex">\(\mathbf c\)</span>, and <code>(1, 1, 1)</code>
-at 1.5 passes through its middle, whatever the shape of the box: the
-distance counts interplanar spacings <span class="arithmatex">\(d_{hkl}\)</span> of the box from its origin,
-and <span class="arithmatex">\((h + k + l) / 2\)</span> is the middle.</p>
-<p>In a box of orthogonal vectors of equal length the plane <span class="arithmatex">\((hkl)\)</span> is normal
-to the Cartesian vector <span class="arithmatex">\((h, k, l)\)</span>, and both ways give the same plane. In
-any other box they do not: in the hexagonal box of an hcp crystal,
-<span class="arithmatex">\(\mathbf b\)</span> at 120° to <span class="arithmatex">\(\mathbf a\)</span>, the plane <span class="arithmatex">\((100)\)</span> of the box, a
-prismatic plane of the crystal, runs along <span class="arithmatex">\(\mathbf b\)</span>, while the Cartesian
-normal <span class="arithmatex">\((1, 0, 0)\)</span> cuts across it:</p>
+<p>For example, <code>(0, 0, 1)</code> at 0.5 cuts the box halfway along <span class="arithmatex">\(\mathbf c\)</span>. The middle of a
+box of any shape is at the distance <span class="arithmatex">\((h + k + l) / 2\)</span>, so <code>(1, 1, 1)</code> at 1.5 passes
+through it.</p>
+<p>If the box is a cube along x, y and z, the plane <span class="arithmatex">\((hkl)\)</span> is normal to the Cartesian vector
+<span class="arithmatex">\((h, k, l)\)</span>, so the plane has the same direction with and without <code>miller</code>. In other boxes
+the two directions generally differ. Take the hexagonal box of an hcp crystal, with
+<span class="arithmatex">\(\mathbf b\)</span> at 120° to <span class="arithmatex">\(\mathbf a\)</span>. The plane <span class="arithmatex">\((100)\)</span> of the box is a prismatic plane of
+the crystal and runs along <span class="arithmatex">\(\mathbf b\)</span>. The plane with the Cartesian normal <span class="arithmatex">\((1, 0, 0)\)</span>
+cuts across <span class="arithmatex">\(\mathbf b\)</span>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2420,51 +2419,54 @@ normal <span class="arithmatex">\((1, 0, 0)\)</span> cuts across it:</p>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/slice_miller.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="The plane (100) of a hexagonal box and the plane normal to x" src="../images/slice_miller.png" /></p>
-<p><em>Magnesium in its hexagonal box, seen from above. Left: the plane <span class="arithmatex">\((100)\)</span>
-of the box halfway along <span class="arithmatex">\(\mathbf a\)</span> keeps half of the box, cut along
-<span class="arithmatex">\(\mathbf b\)</span>. Right: the Cartesian normal <span class="arithmatex">\((1, 0, 0)\)</span> through the middle
-cuts across <span class="arithmatex">\(\mathbf b\)</span>.</em></p>
-<p>The indices and the spacing are those of the box, as in OVITO, not those
-of the crystal. They point along the crystal's directions when the box is
-whole unit cells along its vectors, as <code>build_crystal</code> makes it, but
-<span class="arithmatex">\(d_{hkl}\)</span> is then <span class="arithmatex">\(n\)</span> times the crystal's for <span class="arithmatex">\(n\)</span> cells: in the copper box
-of the first example, <span class="arithmatex">\(d_{111}\)</span> = 20.9 Å, ten times the 2.09 Å between its
-(111) layers of atoms. A crystal turned by <code>orientation</code> has other box
-vectors: cut it by a Cartesian normal.</p>
+<p><em>Magnesium in its hexagonal box, seen from above. Left: the plane <span class="arithmatex">\((100)\)</span> of the box,
+halfway along <span class="arithmatex">\(\mathbf a\)</span>, leaves half of the box, cut along <span class="arithmatex">\(\mathbf b\)</span>. Right: the plane
+through the middle with the Cartesian normal <span class="arithmatex">\((1, 0, 0)\)</span> cuts across <span class="arithmatex">\(\mathbf b\)</span>.</em></p>
+<p>As in OVITO, the indices and the spacing refer to the box, not to the crystal. When the
+box consists of whole unit cells along its vectors, as <code>build_crystal</code> makes it without
+<code>orientation</code>, the indices are also those of the crystal. The spacing is still different:
+with <span class="arithmatex">\(n\)</span> cells along each vector, <span class="arithmatex">\(d_{hkl}\)</span> of the box is <span class="arithmatex">\(n\)</span> times that of the crystal.
+In the copper box of the first example <span class="arithmatex">\(d_{111}\)</span> is 20.9 Å, ten times the 2.09 Å between
+the (111) layers of atoms.</p>
+<p>A crystal built with <code>orientation</code> has other box vectors, so cut it by a Cartesian normal.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>slice</code> returns a new system of the atoms kept, in their order, with all
-their columns, in the same box; <code>slice_mask</code> the (N,) bool mask of those
-atoms, which <code>system.filter(mask)</code> turns into the same system. The atoms
-outside the mask are those OVITO's Slice selects in its select mode.</p>
+<p><code>slice</code> returns a new system with the atoms that are kept, in their order, with all their
+columns and in the same box. <code>slice_mask</code> returns the (N,) bool mask of these atoms, and
+<code>system.filter(mask)</code> gives the same system. The select mode of OVITO's Slice does the
+opposite: it selects the atoms that are not in this mask.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>slice</code> and <code>slice_mask</code> raise <code>InvalidParameter</code> for a normal that is
-zero, not of three numbers or an unknown axis, Miller indices given as an
-axis, a negative width, a point not of three numbers, both a distance and a
-point, and atoms that are not a mask or indices of the system.</p>
+<p><code>slice</code> and <code>slice_mask</code> raise <code>InvalidParameter</code> when</p>
+<ul>
+<li><code>normal</code> is zero, not three numbers or an unknown axis, or is an axis although <code>miller</code>
+  is set;</li>
+<li><code>width</code> is negative;</li>
+<li><code>through</code> is not three numbers, or both <code>distance</code> and <code>through</code> are given;</li>
+<li><code>atoms</code> is not a mask or indices of the system.</li>
+</ul>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>An atom at <span class="arithmatex">\(\mathbf x\)</span> lies at the signed distance</p>
+<p>The signed distance of an atom at <span class="arithmatex">\(\mathbf x\)</span> from the plane is</p>
 <div class="arithmatex">\[
 s = \hat{\mathbf n} \cdot \mathbf x - d
 \]</div>
-<p>from the plane, <span class="arithmatex">\(\hat{\mathbf n}\)</span> the unit normal and <span class="arithmatex">\(d\)</span> the distance;
-with Miller indices <span class="arithmatex">\(hkl\)</span> in the box of origin <span class="arithmatex">\(\mathbf o\)</span> and fractional
-coordinates <span class="arithmatex">\(\mathbf f\)</span>, <span class="arithmatex">\(\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* +
-l\,\mathbf c^*\)</span> of the reciprocal vectors of the box,</p>
+<p>where <span class="arithmatex">\(\hat{\mathbf n}\)</span> is the unit normal and <span class="arithmatex">\(d\)</span> is <code>distance</code>. For Miller indices, let
+<span class="arithmatex">\(\mathbf o\)</span> be the origin of the box, <span class="arithmatex">\(\mathbf f\)</span> the fractional coordinates of the atom
+and <span class="arithmatex">\(\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* + l\,\mathbf c^*\)</span>, with the reciprocal
+vectors of the box. The distance is then</p>
 <div class="arithmatex">\[
 s = (\mathbf g \cdot (\mathbf x - \mathbf o) - d)\, d_{hkl}
 = (hkl \cdot \mathbf f - d)\, d_{hkl},
-\qquad d_{hkl} = 1 / |\mathbf g| ;
+\qquad d_{hkl} = 1 / |\mathbf g| .
 \]</div>
-<p>through a point <span class="arithmatex">\(\mathbf p\)</span>, <span class="arithmatex">\(s = \hat{\mathbf n} \cdot (\mathbf x -
-\mathbf p)\)</span>, or <span class="arithmatex">\(\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}\)</span>. The
-atoms with <span class="arithmatex">\(s \le 0\)</span> are kept, or with <span class="arithmatex">\(|s| \le w/2\)</span> for a width <span class="arithmatex">\(w &gt; 0\)</span>.</p>
+<p>For a plane through a point <span class="arithmatex">\(\mathbf p\)</span> it is
+<span class="arithmatex">\(s = \hat{\mathbf n} \cdot (\mathbf x - \mathbf p)\)</span>, or
+<span class="arithmatex">\(\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}\)</span> with Miller indices. The atoms with
+<span class="arithmatex">\(s \le 0\)</span> are kept, or those with <span class="arithmatex">\(|s| \le w/2\)</span> if the width <span class="arithmatex">\(w\)</span> is above 0.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/slice.html">Slice</a>,
-  also with Miller indices, a select mode (<code>slice_mask</code> here) and the
-  selected atoms only (<code>atoms</code> here).</li>
-<li><a href="../../selecting/">Selecting atoms</a> with conditions such as
-  <code>"positions.z &lt; 18"</code>.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/slice.html">Slice</a> also
+  offers Miller indices. Its select mode selects the atoms for which <code>slice_mask</code> is
+  false, and its option to act on selected atoms only corresponds to <code>atoms</code>.</li>
+<li><a href="../../selecting/">Selecting atoms</a> uses conditions such as <code>"positions.z &lt; 18"</code>.</li>
 </ul>
 
 

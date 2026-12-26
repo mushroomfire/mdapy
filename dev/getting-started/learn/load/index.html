@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1293,6 +1293,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1315,14 +1380,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1370,6 +1435,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1388,14 +1457,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1538,75 +1607,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1997,15 +1997,19 @@
 
 
 <h1 id="8-a-crystal-under-load">8. A crystal under load<a class="headerlink" href="#8-a-crystal-under-load" title="Permanent link">&para;</a></h1>
-<p>Lesson 6 held a crystal at rest, lesson 7 heated a particle. Simulations of materials
-more often load it: stretch, compress, shear, indent or shock it, and look at what gives
-way. This lesson stretches copper until it yields, then finds the defects that let it;
-half a minute on a laptop.</p>
+<p>In lesson 6 the crystal was at rest, and in lesson 7 you heated a particle. Most
+simulations of materials put a load on them: they stretch, compress, shear, indent or
+shock a crystal, and look at what breaks first. In this lesson you stretch copper until it
+yields, and then find the defects behind it. The simulation takes half a minute on a
+laptop.</p>
 <h2 id="pull-it">Pull it<a class="headerlink" href="#pull-it" title="Permanent link">&para;</a></h2>
-<p><code>orientation</code> turns the crystal so that x runs along its [111] direction. The crystal
-settles at 300 K with no stress. Then <code>Deform</code> stretches the box along x by 2 % of its
-length every ps, while the barostat keeps y and z free of stress, as the sides of a bar
-in a tensile test:</p>
+<p>The simulation is a tensile test:</p>
+<ol>
+<li><code>orientation</code> turns the crystal, so that its [111] direction is along x.</li>
+<li>The crystal settles at 300 K without stress.</li>
+<li><code>Deform</code> stretches the box along x by 2 % of its length every ps. Meanwhile the
+   barostat keeps y and z free of stress, like the sides of a bar in a real test.</li>
+</ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2045,10 +2049,10 @@ in a tensile test:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>largest stress 8.3 GPa at a strain of 0.084
 </code></pre></div>
-<p>A rate of 2 % per ps, 2 × 10¹⁰ per second, is some thirteen orders of magnitude faster
-than a tensile test in a laboratory: molecular dynamics reaches nanoseconds at most.
-And a perfect crystal holds far more stress than a real one, whose defects give way
-first.</p>
+<p>The stretching rate of 2 % per ps is 2 × 10¹⁰ per second, some thirteen orders of
+magnitude faster than in a laboratory, because molecular dynamics usually reaches only
+nanoseconds. The stress is also far higher than a real crystal can bear. A real crystal
+has defects, and they give way first.</p>
 <h2 id="the-curve">The curve<a class="headerlink" href="#the-curve" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2060,14 +2064,17 @@ first.</p>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/tension"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Stress against strain of copper stretched along x" src="../images/tension.png" /></p>
-<p><em>The stress rises with the strain, more slowly as the crystal softens, until at 8.4 %
-it falls from 8.3 to under 3 GPa within 2 % more: the crystal yields.</em></p>
-<p>The first slope, about 130 GPa, is below the 191 GPa that the elastic constants of
-<a href="../property/">lesson 6</a> give along [111]. Those hold at 0 K and for small strains; this
+<p><em>The stress along x against the strain. The curve becomes flatter as the crystal softens.
+At a strain of 8.4 % the crystal yields, and the stress falls from 8.3 to under 3 GPa
+within 2 % more strain.</em></p>
+<p>At the start the slope of the curve is about 130 GPa. The elastic constants of <a href="../property/">lesson
+6</a> give 191 GPa along [111], but they hold at 0 K and for small strains. This
 crystal is at 300 K, and it softens as it stretches.</p>
 <h2 id="what-gave-way">What gave way<a class="headerlink" href="#what-gave-way" title="Permanent link">&para;</a></h2>
-<p>Common neighbor analysis tells the atoms still in an fcc crystal from those in an hcp
-stacking, the planes a partial dislocation leaves behind as it glides:</p>
+<p>When a crystal yields, dislocations glide through it. In fcc copper a dislocation is split
+into two partial dislocations. The first leaves a stacking fault behind, where the atoms
+have the hcp structure, and the second removes it again. In this crystal many faults
+remain, and common neighbor analysis finds their atoms:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2091,28 +2098,31 @@ stacking, the planes a partial dislocation leaves behind as it glides:</p>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>after {'other': 725, 'fcc': 952, 'hcp': 802, 'bcc': 41}
 </code></pre></div>
 <p><img alt="The atoms of copper that are not fcc after it yields" src="../images/tension-faults.png" /></p>
-<p><em>With the fcc atoms hidden: planes of hcp atoms, stacking faults, cross the crystal on
-{111} planes inclined to the pull, edged by atoms that fit no crystal: the cores of the
-partial dislocations that left the faults behind, and the disorder where faults cross.</em></p>
+<p><em>The atoms that are not fcc at the end of the run. The planes of hcp atoms are stacking
+faults. They lie on {111} planes at an angle to the pulling direction. Most of the other
+atoms belong to no crystal structure. They are the cores of the partial dislocations at
+the edges of the faults, and the disorder where faults cross.</em></p>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Pull at 1 % per ps, with 6000 steps to reach the same strain. Does the crystal
-   yield at a smaller stress?</li>
-<li>Find the dislocations themselves with
-   <a href="../../../analysis/dislocations/"><code>DislocationAnalysis</code></a> on the last frame.</li>
-<li>Pull the crystal at 10 K: <code>md.velocities(20, seed=1)</code> and <code>temperature=10</code> in both
-   runs. Does it hold more? Is its first slope nearer the 191 GPa of lesson 6?</li>
+<li>Pull at 1 % per ps, with 6000 steps to reach the same strain. Does the crystal yield at
+   a smaller stress?</li>
+<li>Find the dislocations in the last frame with
+   <a href="../../../analysis/dislocations/"><code>DislocationAnalysis</code></a>.</li>
+<li>Pull the crystal at 10 K, with <code>md.velocities(20, seed=1)</code> and <code>temperature=10</code> in both
+   runs. Does it bear more stress? Is the slope at the start nearer to the 191 GPa of
+   lesson 6?</li>
 </ol>
 <details class="note">
 <summary>An answer</summary>
 <ol>
-<li>Yes, a little: over three seeds each, 7.7 to 7.9 GPa at 1 % per ps against 8.3
-   to 8.5 GPa at 2 %. Given more time, the thermal motion of the atoms starts the
-   first dislocation at a lower stress. One run of each would not tell, as the seeds
-   alone differ by 0.2 GPa.</li>
+<li>Yes, a little. Runs with three seeds each give 7.7 to 7.9 GPa at 1 % per ps, and
+   8.3 to 8.5 GPa at 2 %. With more time, the thermal motion of the atoms starts the
+   first dislocation at a lower stress. One run at each rate is not enough to see
+   this, because the seeds alone change the result by 0.2 GPa.</li>
 <li>
-<p>Shockley partials, 1/6⟨112⟩, edge the faults; stair-rod dislocations, 1/6⟨110⟩
-   and a few 1/6⟨310⟩, lie where two faults on different {111} planes meet:</p>
+<p>Shockley partials, 1/6⟨112⟩, are at the edges of the faults. Stair-rod
+   dislocations, 1/6⟨110⟩ and a few 1/6⟨310⟩, are where two faults on different
+   {111} planes meet:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DislocationAnalysis</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">dislocations</span> <span class="o">=</span> <span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">after</span><span class="p">)</span>
@@ -2122,25 +2132,26 @@ partial dislocations that left the faults behind, and the disorder where faults 
 </code></pre></div>
 </li>
 <li>
-<p>It holds 11.8 GPa, until about 10 % strain, and its first slope is 159 GPa. The
-   rest of the way to 191 GPa is the softening as it stretches.</p>
+<p>It bears 11.8 GPa and yields at a strain of about 10 %. The slope at the start is
+   about 160 GPa. It does not reach 191 GPa, because the crystal softens as it stretches.</p>
 </li>
 </ol>
 </details>
 <h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
-<p>You have now seen the shape of MDAPY. The <a href="../cheat-sheet/">cheat sheet</a> sums it up.
-Each tab of this site is a part of the book, and each part opens with a page that maps
-it:</p>
+<p>You now know the main ideas of MDAPY, and the <a href="../cheat-sheet/">cheat sheet</a> sums them up.
+Each part of this documentation begins with an overview:</p>
 <ul>
-<li><a href="../../../structures/">Structures</a>: systems, files, builders and other programs.</li>
-<li><a href="../../../simulation/">Simulation</a>: minimization, molecular dynamics and paths.</li>
-<li><a href="../../../dft/">DFT</a>: the electrons, on a GPU.</li>
-<li><a href="../../../properties/">Properties</a>: elastic constants, phonons, heat and
-  free energies.</li>
-<li><a href="../../../analysis/">Analysis</a>: which analysis answers which question.</li>
+<li><a href="../../../structures/">Structures</a>: systems, files, building structures, and
+  exchange with other programs.</li>
+<li><a href="../../../dft/">DFT</a>: calculations from the electrons, on a GPU.</li>
 <li><a href="../../../mlip/">MLIP</a>: training sets and the models trained on them.</li>
+<li><a href="../../../simulation/">Simulation</a>: minimization, molecular dynamics and energy
+  barriers.</li>
+<li><a href="../../../properties/">Properties</a>: elastic constants, phonons, heat and free
+  energies.</li>
+<li><a href="../../../analysis/">Analysis</a>: which analysis answers which question.</li>
 </ul>
-<p>The <a href="../../../examples/">examples</a> work through whole studies.</p>
+<p>The <a href="../../../examples/">examples</a> are complete studies, worked through step by step.</p>
 
 
 

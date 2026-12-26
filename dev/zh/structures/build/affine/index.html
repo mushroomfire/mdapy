@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1525,6 +1525,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1547,14 +1612,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1602,6 +1667,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1620,14 +1689,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1770,75 +1839,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2218,7 +2218,7 @@
 
 
 <h1 id="_1">仿射变换<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.affine</code> 平移、旋转、剪切或缩放一个体系：它的原子、原子携带的矢量和它的盒子，做法与 OVITO 的 affine transformation 修改器相同。</p>
+<p>用 <code>mdapy.transform.affine</code> 可以平移、旋转、剪切或缩放一个体系，和 OVITO 的 affine transformation 修改器一样。变换作用于原子、它们的速度等矢量，以及盒子。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">affine</span>
@@ -2236,7 +2236,7 @@
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">top</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">10</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">affine</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span> <span class="n">box</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">atoms</span><span class="o">=</span><span class="n">top</span><span class="p">)</span>
 </code></pre></div>
-<p>剪切后和旋转后的晶体：</p>
+<p>下面画出原来的晶体，以及剪切和旋转之后的样子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span>
@@ -2246,7 +2246,7 @@
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/affine.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="剪切和旋转后的晶体" src="../../../../structures/build/images/affine.png" /></p>
-<p><em>沿 z 方向看到的铜：构建时的状态、x 方向沿 y 剪切 0.3，以及绕 z 轴旋转 45°；盒子跟随原子。</em></p>
+<p><em>沿 z 方向看到的铜。左：原来的晶体。中：沿 x 方向剪切，位移为 y 的 0.3 倍。右：绕 z 轴旋转 45°。盒子跟着原子一起变。</em></p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>affine(system, matrix, translation=(0, 0, 0), *, box=True, vectors=("velocities", "forces", "displacement"), atoms=None)</code></p>
 <table>
@@ -2272,7 +2272,7 @@
 <td>(3, 3) float64</td>
 <td></td>
 <td></td>
-<td>线性部分 <span class="arithmatex">\(M\)</span>，作用于笛卡尔列矢量</td>
+<td>线性部分 <span class="arithmatex">\(M\)</span>，作用在笛卡尔列矢量上</td>
 </tr>
 <tr>
 <td><code>translation</code></td>
@@ -2286,41 +2286,48 @@
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>盒子是否也变换</td>
+<td>盒子是否一起变换</td>
 </tr>
 <tr>
 <td><code>vectors</code></td>
 <td>str 序列</td>
 <td><code>velocities</code>, <code>forces</code>, <code>displacement</code></td>
 <td></td>
-<td>随 <span class="arithmatex">\(M\)</span> 一起旋转的矢量列（体系中存在时）</td>
+<td>要用 <span class="arithmatex">\(M\)</span> 变换的矢量列。体系里没有的列会跳过</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>(N,) bool 或索引</td>
 <td>所有原子</td>
 <td></td>
-<td>移动的原子，连同其矢量</td>
+<td>要移动的原子，它们的矢量也一起变换</td>
 </tr>
 </tbody>
 </table>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>一个新的 <code>System</code>：</p>
+<p><code>affine</code> 返回一个新的 <code>System</code>：</p>
 <ul>
-<li>移动原子的每个位置 <span class="arithmatex">\(\mathbf x\)</span> 变为 <span class="arithmatex">\(M\mathbf x + \mathbf t\)</span>；</li>
-<li><code>vectors</code> 中各列的每个矢量 <span class="arithmatex">\(\mathbf v\)</span> 变为 <span class="arithmatex">\(M\mathbf v\)</span>，不加平移；</li>
-<li>给 <code>box</code> 时，无论哪些原子移动，晶格矢量都变为 <span class="arithmatex">\(M\mathbf a\)</span>、<span class="arithmatex">\(M\mathbf b\)</span> 和 <span class="arithmatex">\(M\mathbf c\)</span>，原点变为 <span class="arithmatex">\(M\mathbf o + \mathbf t\)</span>，因此移动原子的分数坐标保持不变，它们的镜像标志仍按同样的晶格矢量计数；</li>
-<li>其他列、拓扑和 <code>info</code> 原样保留。旋转之后，给出 <code>vectors=("velocities", "forces", "displacement", "magmoms")</code> 时 <code>magmoms</code> 中的磁矩也随之转动，但 <code>info</code> 中的 <code>stress</code> 或 <code>virial</code> 以及张量列仍在原来的坐标轴中。</li>
+<li>每个要移动的原子，位置 <span class="arithmatex">\(\mathbf x\)</span> 变成 <span class="arithmatex">\(M\mathbf x + \mathbf t\)</span>。</li>
+<li>对这些原子，<code>vectors</code> 各列中的每个矢量 <span class="arithmatex">\(\mathbf v\)</span> 变成 <span class="arithmatex">\(M\mathbf v\)</span>，不受平移影响。</li>
+<li><code>box=True</code> 时，晶格矢量变成 <span class="arithmatex">\(M\mathbf a\)</span>、<span class="arithmatex">\(M\mathbf b\)</span> 和 <span class="arithmatex">\(M\mathbf c\)</span>，原点变成 <span class="arithmatex">\(M\mathbf o + \mathbf t\)</span>。即使只移动一部分原子，盒子也会这样变。移动的原子分数坐标不变，镜像标志仍然有效。</li>
+<li>其他列、拓扑和 <code>info</code> 不变。</li>
 </ul>
-<p>要把盒子变换为给定形状而原子保持分数坐标，用 <code>system.with_box(box, scale_positions=True)</code>。</p>
+<p>旋转之后，如果在 <code>vectors</code> 中写上 <code>magmoms</code> 列，例如 <code>vectors=("velocities", "forces", "displacement", "magmoms")</code>，其中的磁矩也会一起转动。<code>info</code> 中的 <code>stress</code> 或 <code>virial</code> 以及张量列仍然沿用旧的坐标轴。</p>
+<p>如果知道的是新盒子而不是变换矩阵，用 <code>system.with_box(box, scale_positions=True)</code>。这样，原子在给定的盒子里保持原来的分数坐标。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>当矩阵不是 (3, 3) 的有限数、盒子一起变换时矩阵奇异、平移不是三个有限数、移动的原子不是该体系的掩码或索引，以及 <code>vectors</code> 中某列并非每个原子三个数时，<code>affine</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<p>遇到下面的情况，<code>affine</code> 会抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：</p>
+<ul>
+<li><code>matrix</code> 不是 (3, 3)，或者有的数值不是有限数；盒子要一起变换，而矩阵是奇异的；</li>
+<li><code>translation</code> 不是三个有限的数；</li>
+<li><code>atoms</code> 不是这个体系的掩码或原子索引；</li>
+<li><code>vectors</code> 中的某一列不是每个原子三个数。</li>
+</ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO 的 <a href="https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html">affine transformation</a>。</li>
-<li><a href="../transform/">周期复制与镜像</a>。</li>
+<li>OVITO 对应的修改器是 <a href="https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html">affine transformation</a>。</li>
+<li><a href="../transform/">周期复制与镜像</a>把原子平移整数个晶格矢量。</li>
 </ul>
-<!-- translated from 6092672cdba3 -->
+<!-- translated from e58f00ceacc6 -->
 
 
 

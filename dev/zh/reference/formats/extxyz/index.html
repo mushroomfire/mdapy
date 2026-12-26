@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1035,75 +1104,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1672,6 +1672,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2010,6 +2021,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2041,7 +2063,7 @@
 
 
 <h1 id="xyz">扩展 XYZ<a class="headerlink" href="#xyz" title="Permanent link">&para;</a></h1>
-<p><code>extxyz</code> 格式（扩展名 <code>.xyz</code> 和 <code>.extxyz</code>）存储一帧或多帧，每帧带有逐原子的列、晶格和能量等全局值。MDAPY 读写 ASE（<a href="../../references/#larsen2017">Larsen et al. (2017)</a>）和 GPUMD（<a href="../../references/#fan2022">Fan et al. (2022)</a>）的约定。</p>
+<p>扩展 XYZ 格式的文件包含一帧或多帧，每帧有逐原子的各列、晶格，以及能量等属于整帧的数值。训练集通常采用这种格式。MDAPY 按照 ASE（<a href="../../references/#larsen2017">Larsen 等 (2017)</a>）和 GPUMD（<a href="../../references/#fan2022">Fan 等 (2022)</a>）的约定读写。扩展名为 <code>.xyz</code> 或 <code>.extxyz</code> 时，<code>read</code> 和 <code>write</code> 会自动把文件识别为 <code>extxyz</code> 格式。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2062,7 +2084,7 @@
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Cu 0 0 0 0 0 0
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Cu 1.8 1.8 0 0 0 0
 </code></pre></div>
-<p>每一帧由一行原子数、一行 <code>key=value</code> 对组成的注释行，以及每个原子一行组成，各列由 <code>Properties</code> 键描述。帧与帧直接相接；空行只能出现在文件末尾。</p>
+<p>每一帧的第一行是原子数，第二行是由 <code>key=value</code> 对组成的注释行，随后每个原子占一行，各列的含义由注释行中的 <code>Properties</code> 说明。下一帧紧接在后面，只有文件末尾才允许有空行。</p>
 <h2 id="options">选项<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <p>读取没有选项。写出有一个：</p>
 <table>
@@ -2079,12 +2101,12 @@
 <td><code>columns</code></td>
 <td>list of str</td>
 <td>所有列</td>
-<td>要写出的逐原子列。<code>element</code> 和 <code>positions</code> 总是写出，且排在最前。</td>
+<td>要写出的列。<code>element</code> 和 <code>positions</code> 总会写出，而且排在最前面</td>
 </tr>
 </tbody>
 </table>
 <h2 id="per-atom-columns">逐原子列<a class="headerlink" href="#per-atom-columns" title="Permanent link">&para;</a></h2>
-<p><code>Properties</code> 把每一列列为 <code>name:type:width</code>，type 为 <code>R</code>（实数）、<code>I</code>（整数）、<code>L</code>（逻辑值，<code>T</code> 或 <code>F</code>）或 <code>S</code>（字符串）。某些名称成为 MDAPY 的列：</p>
+<p><code>Properties</code> 用 <code>name:type:width</code> 描述每一列，其中 type 为 <code>R</code>（实数）、<code>I</code>（整数）、<code>L</code>（逻辑值，<code>T</code> 或 <code>F</code>）或 <code>S</code>（文本）。MDAPY 认识下面这些名称。如果某个属性的类型或宽度与表中不同，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。</p>
 <table>
 <thead>
 <tr>
@@ -2097,7 +2119,7 @@
 <tr>
 <td><code>species:S:1</code></td>
 <td><code>element</code></td>
-<td>符号首字母大写，故 <code>CU</code> 变为 <code>Cu</code>。</td>
+<td>元素符号改为首字母大写，例如 <code>CU</code> 变为 <code>Cu</code>。</td>
 </tr>
 <tr>
 <td><code>Z:I:1</code></td>
@@ -2120,22 +2142,22 @@
 <td>ASE 动量除以质量（取自 <code>mass</code>，否则用标准原子量），从 amu·Å 每 ASE 时间单位（Å·(amu/eV)<sup>1/2</sup> ≈ 10.18 fs）换算到 Å/ps。</td>
 </tr>
 <tr>
-<td><code>force:R:3</code>, <code>forces:R:3</code></td>
+<td><code>force:R:3</code>、<code>forces:R:3</code></td>
 <td><code>forces</code></td>
 <td></td>
 </tr>
 <tr>
-<td><code>mass:R:1</code>, <code>masses:R:1</code></td>
+<td><code>mass:R:1</code>、<code>masses:R:1</code></td>
 <td><code>mass</code></td>
 <td></td>
 </tr>
 <tr>
-<td><code>charge:R:1</code>, <code>initial_charges:R:1</code></td>
+<td><code>charge:R:1</code>、<code>initial_charges:R:1</code></td>
 <td><code>charge</code></td>
 <td></td>
 </tr>
 <tr>
-<td><code>energies:R:1</code>, <code>energy_atom:R:1</code></td>
+<td><code>energies:R:1</code>、<code>energy_atom:R:1</code></td>
 <td><code>atomic_energies</code></td>
 <td></td>
 </tr>
@@ -2150,19 +2172,26 @@
 <td>3×3，逐行。</td>
 </tr>
 <tr>
-<td><code>magmoms:R:1</code>, <code>magmoms:R:3</code></td>
+<td><code>magmoms:R:1</code>、<code>magmoms:R:3</code></td>
 <td><code>magmoms</code></td>
 <td>以 Bohr 磁子为单位的磁矩：沿 z 的数值，或矢量。</td>
 </tr>
 <tr>
-<td><code>mforces:R:1</code>, <code>mforces:R:3</code></td>
+<td><code>mforces:R:1</code>、<code>mforces:R:3</code></td>
 <td><code>mforces</code></td>
-<td>每个磁矩所受的力 −∂E/∂<strong>m</strong>，单位 eV 每 Bohr 磁子。</td>
+<td>每个磁矩所受的力 −∂E/∂<strong>m</strong>，单位为 eV 每 Bohr 磁子。</td>
+</tr>
+<tr>
+<td><code>sphere_moment:R:1</code>、<code>sphere_moment:R:3</code></td>
+<td><code>sphere_moment</code></td>
+<td>每个原子周围球内的磁矩，单位为 Bohr 磁子（<a href="../../../dft/dft/#the-results-in-the-system">DFT</a>）。</td>
 </tr>
 </tbody>
 </table>
-<p>当多个属性给出同一列时，与列同名的属性优先，如 <code>forces</code> 优于 <code>force</code>；否则第一个给出该列，如 <code>vel</code> 在 <code>momenta</code> 之前；其余保留各自名称。任何其他属性成为同名的列：<code>float64</code>、<code>int64</code>、布尔或字符串列，宽度大于 1 时为数组列。没有 <code>Properties</code> 时，一帧为 <code>species:S:1:pos:R:3</code>，与普通 XYZ 文件相同。</p>
-<p>写出时，<code>element</code> 写为 <code>species</code>，<code>positions</code> 写为 <code>pos</code>，<code>velocities</code> 写为以 Å/fs 表示的 <code>vel</code>，<code>atomic_energies</code> 写为 <code>energies</code>。其他列保留名称；嵌套数组列逐行展平。文件只保存数字和文本而不保存位宽，因此任意位宽的整数列读回为 <code>int64</code>，<code>float32</code> 为 <code>float64</code>，除 <code>atomic_virials</code> 和 <code>born_charges</code> 以外的嵌套数组读回为展平的分量；<a href="../mdapy/">MDAPY 格式</a>保留每种类型和形状。其他类型的列、缺失值，以及空字符串或含空格的字符串无法写出。</p>
+<p>有时两个属性对应 MDAPY 的同一列，例如 <code>force</code> 和 <code>forces</code>。这时，与该列同名的属性成为这一列。如果都不同名，例如 <code>vel</code> 和 <code>momenta</code>，则采用文件中排在前面的那个。另一个属性保留自己的名称。</p>
+<p>其他属性都成为同名的列，类型为 <code>float64</code>、<code>int64</code>、布尔或文本，宽度大于 1 时为数组列。没有 <code>Properties</code> 的帧，按 <code>species:S:1:pos:R:3</code> 读取，与普通的 XYZ 文件相同。</p>
+<p>写出时，<code>element</code> 写为 <code>species</code>，<code>positions</code> 写为 <code>pos</code>，<code>velocities</code> 写为 <code>vel</code>，单位 Å/fs，<code>atomic_energies</code> 写为 <code>energies</code>。其他列的名称不变。如果每个原子的数组不止一维，就逐行展平后写出。</p>
+<p>文件不保存数值的位宽，因此整数读回时都是 <code>int64</code>，<code>float32</code> 变为 <code>float64</code>。多维数组读回时是展平的，只有 <code>atomic_virials</code> 和 <code>born_charges</code> 例外。要保留所有的类型和形状，请使用 <a href="../mdapy/">MDAPY 格式</a>。</p>
 <h2 id="the-comment-line">注释行<a class="headerlink" href="#the-comment-line" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2180,7 +2209,7 @@
 </tr>
 <tr>
 <td><code>pbc</code></td>
-<td>每个方向的 <code>T</code> 或 <code>F</code>；有 <code>Lattice</code> 时默认为 <code>T T T</code></td>
+<td>每个方向各一个 <code>T</code> 或 <code>F</code>，也可以只写一个，表示所有方向；有 <code>Lattice</code> 时默认为 <code>T T T</code></td>
 <td><code>box.pbc</code></td>
 </tr>
 <tr>
@@ -2210,21 +2239,38 @@
 </tr>
 </tbody>
 </table>
-<p>这些键不区分大小写，因为 GPUMD 用小写书写。没有 <code>Lattice</code> 的帧得到一个包围其原子的非周期盒子（见<a href="../../../structures/box/">模拟盒子</a>），此时不能有为真的 <code>pbc</code> 或 <code>Origin</code>。全零的 <code>Lattice</code> 配假的 <code>pbc</code> 视为没有 <code>Lattice</code>。</p>
-<p>其他每个键成为 <code>info</code> 的一个条目，保留其大小写。其值读为 <code>int64</code>、<code>float64</code>、布尔值（<code>T</code>、<code>F</code>、<code>True</code>、<code>False</code>、<code>true</code>、<code>false</code>、<code>TRUE</code>、<code>FALSE</code>）、上述类型之一的数组（以空格或逗号分隔）、<code>_JSON</code> 前缀之后的 JSON，否则为文本。没有值的键为 <code>True</code>。含空格的值用 <code>""</code>、<code>''</code>、<code>{}</code> 或 <code>[]</code> 引起，反斜杠使下一个字符按字面处理。</p>
-<p>不含 <code>=</code> 的注释行没有 <code>key=value</code> 对：它是普通 XYZ 文件的自由注释，如 <code>water, relaxed with PBE</code>，整体保存为 <code>info["comment"]</code>，其中的单词不作为键。写出时按 <code>comment="..."</code> 写回。</p>
-<p>写出时，数字、布尔值、文本和一维数组按原样写出。其他值（其他形状的数组、映射、<code>None</code>、超出 <code>int64</code> 的整数、含换行的文本，以及读回时会变成数字的文本）写为 <code>_JSON</code>，以便原样读回。<code>info</code> 不能使用键 <code>Lattice</code>、<code>pbc</code>、<code>Origin</code> 和 <code>Properties</code>（大小写不论），键中也不能有换行。</p>
+<p>这些键不区分大小写，因为 GPUMD 把它们写成小写。没有 <code>Lattice</code> 的帧，盒子由 MDAPY 按原子的范围确定，而且没有周期性（见<a href="../../../structures/box/">模拟盒子</a>）。这时不能有 <code>Origin</code>，<code>pbc</code> 也不能为真。如果 <code>Lattice</code> 全为零，而且 <code>pbc</code> 为假，就当作没有 <code>Lattice</code>。</p>
+<p><strong>其他的键</strong>成为 <code>info</code> 的条目，大小写不变。它们的值按下面的顺序尝试，采用第一个符合的类型：</p>
+<ul>
+<li><code>int64</code>、<code>float64</code> 或布尔值（<code>T</code>、<code>F</code>、<code>True</code>、<code>False</code>、<code>true</code>、<code>false</code>、<code>TRUE</code>、<code>FALSE</code>）；</li>
+<li>由上述某种类型的值组成的数组，以空格或逗号分隔；</li>
+<li>前缀 <code>_JSON</code> 之后的 JSON；</li>
+<li>文本。</li>
+</ul>
+<p>没有值的键为 <code>True</code>。值中有空格时，要用 <code>""</code>、<code>''</code>、<code>{}</code> 或 <code>[]</code> 括起来。反斜杠表示后一个字符按原样读取。</p>
+<p><strong>自由注释。</strong> 普通 XYZ 文件的注释行往往没有 <code>=</code>，例如 <code>water, relaxed with PBE</code>。MDAPY 把它整行保存为 <code>info["comment"]</code>，写出时写为 <code>comment="..."</code>。</p>
+<p><strong>写出 <code>info</code>。</strong> 数字、布尔值、文本，以及含有多个数字的一维数组直接写出。其他内容写为 <code>_JSON</code>，包括其他形状的数组、映射、<code>None</code>、超出 <code>int64</code> 的整数、含有换行的文本，以及读回时会变成数字的文本。数值不会改变，但数字列表读回时是 NumPy 数组，其他列表读回时是元组。</p>
 <h2 id="other-programs">其他程序<a class="headerlink" href="#other-programs" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>ASE</strong> 存储动量而非速度；MDAPY 读取它们并写出 <code>vel</code>，ASE 将其保存为名为 <code>vel</code> 的数组。ASE 把 <code>charge</code> 属性读作由计算器计算的电荷。</li>
-<li><strong>OVITO</strong> 把速度写为 <code>velo</code>，单位为给它时的单位，并把 MDAPY 的 <code>vel</code> 读作同名属性。MDAPY 把 <code>velo</code> 保存为同名列，因为其单位不在文件中；对于来自 metal 单位 LAMMPS 的速度，<code>system.with_columns(velocities=system["velo"])</code> 即按 Å/ps 采用。</li>
-<li><strong>GPUMD</strong> 训练文件（<code>train.xyz</code>）给出 <code>energy</code>、eV 单位的 <code>virial</code> 或符号如上的 eV/Å<sup>3</sup> 单位 <code>stress</code>，以及逐原子的 <code>force</code>。GPUMD 的 <code>dump_exyz</code> 把其压强张量写在键 <code>stress</code> 下；它压缩为正，符号相反。MDAPY 按原样读取该值，因此请检查这类文件中 <code>stress</code> 的符号。</li>
+<li><strong>ASE</strong> 保存动量而不是速度，MDAPY 读取时会换算成速度。MDAPY 写出的是 <code>vel</code>，ASE 把它保存为同名的数组。ASE 会把属性 <code>charge</code> 当作计算器算出的电荷。</li>
+<li><strong>OVITO</strong> 把速度写为 <code>velo</code>，单位与它得到速度时相同，并把 MDAPY 的 <code>vel</code> 读为同名的属性。文件中没有说明 <code>velo</code> 的单位，因此 MDAPY 只把它保存为同名的列。如果这些速度来自使用 metal 单位的 LAMMPS，单位就是 Å/ps，可以用 <code>system.with_columns(velocities=system["velo"])</code> 把它们设为体系的速度。</li>
+<li><strong>GPUMD</strong> 的训练文件（<code>train.xyz</code>）包含 <code>energy</code>、每个原子的力 <code>force</code>，以及 <code>virial</code>（eV）或 <code>stress</code>（eV/Å<sup>3</sup>，符号与上表相同）。</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title"><code>dump_exyz</code> 和 <code>dump_xyz</code> 的应力</p>
+<p>GPUMD 的 <code>dump_exyz</code> 和 <code>dump_xyz</code> 命令把压强张量写在 <code>stress</code> 键下，以压缩为正，与上表的符号相反。MDAPY 按文件中的数值读取，因此对这类文件，你需要自己改变符号。</p>
+</div>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<ul>
+<li>体系没有 <code>element</code> 列时，<code>write</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>。</li>
+<li>某一列的类型不受支持、有缺失值，或者其中的文本为空或含有空格时，<code>write</code> 会抛出错误，并指出是哪一列。</li>
+<li><code>info</code> 中有键 <code>Lattice</code>、<code>pbc</code>、<code>Origin</code> 或 <code>Properties</code>（不论大小写），或者 <code>energy</code>、<code>virial</code>、<code>stress</code> 中含有大写字母，或者键中有换行时，<code>write</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</li>
 </ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>扩展 XYZ 规范，libAtoms：<a href="https://github.com/libAtoms/extxyz">https://github.com/libAtoms/extxyz</a></li>
 </ul>
-<!-- translated from 9a91fb24f7a7 -->
+<!-- translated from 6cfa373592f3 -->
 
 
 

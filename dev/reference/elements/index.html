@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1883,13 +1883,9 @@
 
 
 <h1 id="elements">Elements<a class="headerlink" href="#elements" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.elements</code> holds the chemical symbols, standard atomic weights and
-radii used everywhere in MDAPY. The atomic weights are those of IUPAC
-(<a href="../references/#meija2016">Meija et al. (2016)</a>); for an element without stable
-isotopes, the mass of its longest-lived isotope. The covalent radii are
-those of <a href="../references/#cordero2008">Cordero et al. (2008)</a>, with sp³
-carbon and low-spin manganese, iron and cobalt; the van der Waals radii
-those of <a href="../references/#alvarez2013">Alvarez (2013)</a>.</p>
+<p>The module <code>mdapy.elements</code> contains the chemical symbols, the standard atomic weights, the
+radii and the scattering data of the elements, which all of MDAPY uses. You can look them up
+for your own scripts, or find the element that belongs to a mass.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">elements</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">elements</span><span class="o">.</span><span class="n">atomic_numbers</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">])</span>  <span class="c1"># array([29, 28])</span>
@@ -1907,60 +1903,85 @@ those of <a href="../references/#alvarez2013">Alvarez (2013)</a>.</p>
 <tbody>
 <tr>
 <td><code>SYMBOLS</code></td>
-<td>The 118 chemical symbols, indexed by atomic number. Index 0 is <code>"X"</code>, an unknown element.</td>
+<td>the 118 chemical symbols, indexed by atomic number. Index 0 is <code>"X"</code>, an unknown element</td>
 </tr>
 <tr>
 <td><code>ATOMIC_MASSES</code></td>
-<td>Standard atomic weights in amu, indexed by atomic number. Read-only.</td>
-</tr>
-<tr>
-<td><code>ELEMENT_DTYPE</code></td>
-<td>The polars type of the <code>element</code> column.</td>
-</tr>
-<tr>
-<td><code>atomic_numbers(symbols)</code></td>
-<td>Atomic numbers of chemical symbols.</td>
-</tr>
-<tr>
-<td><code>atomic_masses(elements)</code></td>
-<td>Atomic weights of symbols or atomic numbers.</td>
+<td>the standard atomic weights in amu, indexed by atomic number. The value for <code>"X"</code> is 0. Read-only</td>
 </tr>
 <tr>
 <td><code>COVALENT_RADII</code>, <code>VDW_RADII</code></td>
-<td>Covalent and van der Waals radii in Å, indexed by atomic number; NaN where there is none. Read-only.</td>
+<td>the covalent and van der Waals radii in Å, indexed by atomic number, NaN for an element without one. Read-only</td>
+</tr>
+<tr>
+<td><code>ELEMENT_DTYPE</code></td>
+<td>the polars type of the <code>element</code> column</td>
+</tr>
+<tr>
+<td><code>atomic_numbers(symbols)</code></td>
+<td>the atomic numbers of chemical symbols</td>
+</tr>
+<tr>
+<td><code>atomic_masses(elements)</code></td>
+<td>the atomic weights in amu of symbols or atomic numbers</td>
 </tr>
 <tr>
 <td><code>covalent_radii(elements)</code>, <code>vdw_radii(elements)</code></td>
-<td>The radii of symbols or atomic numbers; <code>InvalidParameter</code> for an element without one.</td>
+<td>the radii in Å of symbols or atomic numbers</td>
 </tr>
 <tr>
 <td><code>element_from_mass(mass, *, tolerance=0.01, candidates=None)</code></td>
-<td>The element whose atomic weight matches a mass.</td>
+<td>the element whose atomic weight matches a mass in amu</td>
+</tr>
+<tr>
+<td><code>xray_form_factors(elements, q)</code></td>
+<td>the X-ray form factors of H to Cf in electrons, for scattering vectors <code>q</code> from 0 to 75.40 1/Å</td>
+</tr>
+<tr>
+<td><code>electron_form_factors(elements, q)</code></td>
+<td>the electron form factors of H to Cf in Å, for <code>q</code> from 0 to 25.13 1/Å</td>
+</tr>
+<tr>
+<td><code>neutron_scattering_lengths(elements, mass_numbers=None)</code></td>
+<td>the coherent neutron scattering lengths in fm, of the natural elements or of isotopes</td>
 </tr>
 </tbody>
 </table>
+<p>The symbols are case-sensitive: <code>"Cu"</code> is copper, and <code>"CU"</code> raises
+<a href="../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>. The functions raise the
+same error for an element without a value, such as the mass of <code>"X"</code> or a radius that the
+tables lack.</p>
+<p>The data come from these sources:</p>
+<ul>
+<li><strong>Atomic weights:</strong> IUPAC (<a href="../references/#meija2016">Meija et al. (2016)</a>). An element
+  without a standard atomic weight has the mass of its longest-lived isotope.</li>
+<li><strong>Covalent radii:</strong> <a href="../references/#cordero2008">Cordero et al. (2008)</a>, with the values for
+  sp³ carbon and for low-spin manganese, iron and cobalt.</li>
+<li><strong>Van der Waals radii:</strong> <a href="../references/#alvarez2013">Alvarez (2013)</a>.</li>
+<li><strong>X-ray form factors:</strong> <a href="../references/#waasmaier1995">Waasmaier and Kirfel (1995)</a>.</li>
+<li><strong>Electron form factors:</strong> <a href="../references/#peng1996">Peng et al. (1996)</a>.</li>
+<li><strong>Neutron scattering lengths:</strong> <a href="../references/#rauch2003">Rauch and Waschkowski (2003)</a>.</li>
+</ul>
 <h2 id="the-element-column">The <code>element</code> column<a class="headerlink" href="#the-element-column" title="Permanent link">&para;</a></h2>
-<p>Per-atom chemical symbols are stored with the polars type <code>ELEMENT_DTYPE</code>, an
-enumeration of <code>SYMBOLS</code> in order of atomic number. Each atom takes one byte,
-symbols are checked when the column is created, and the underlying integer
-of each value is its atomic number:</p>
+<p>A system stores the chemical symbols of its atoms in the column <code>element</code>, whose polars type
+is <code>ELEMENT_DTYPE</code>. This type is an enumeration of <code>SYMBOLS</code> in the order of the atomic
+numbers. It needs one byte per atom, it refuses a symbol that does not exist, and the integer
+behind each value is the atomic number:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">s</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">elements</span><span class="o">.</span><span class="n">ELEMENT_DTYPE</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">s</span><span class="o">.</span><span class="n">to_physical</span><span class="p">()</span>  <span class="c1"># [29, 28]</span>
 </code></pre></div>
 <h2 id="identifying-elements-from-masses">Identifying elements from masses<a class="headerlink" href="#identifying-elements-from-masses" title="Permanent link">&para;</a></h2>
-<p>Some files, such as LAMMPS data files, give masses but no chemical symbols.
-<code>element_from_mass</code> returns the element whose atomic weight lies within
-<code>tolerance</code> (0.01 amu by default) of the mass, and raises
-<a href="../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when no element or
-more than one element matches.</p>
-<p>By default only elements with a standard atomic weight are considered: those
-with at least one stable isotope, H to Bi except Tc and Pm, and Th, Pa and U.
-No two of them have atomic weights within 0.02 amu of each other, so the match
-is unique. Other radioactive elements must be listed in
-<code>candidates</code>, because their atomic weights can be almost equal to another
-element's: ²⁰⁹Po and Bi differ by 0.002 amu, ²⁴⁷Cm and ²⁴⁷Bk by 0.00004 amu.</p>
+<p>Some files, such as LAMMPS data files, contain masses but no chemical symbols.
+<code>element_from_mass</code> finds the element whose atomic weight differs from the mass by at most
+<code>tolerance</code>, 0.01 amu by default. When no element matches, or more than one, it raises
+<a href="../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>.</p>
+<p>By default it considers only the elements with a standard atomic weight: H to Bi except Tc and
+Pm, and Th, Pa and U. The atomic weights of any two of them differ by 0.13 amu or more, so
+the match is unique. The other radioactive elements must be listed in <code>candidates</code>, because
+their masses can be almost equal to that of another element. For example, ²⁰⁹Po and Bi differ by
+0.002 amu, and ²⁴⁷Cm and ²⁴⁷Bk by 0.00004 amu.</p>
 
 
 

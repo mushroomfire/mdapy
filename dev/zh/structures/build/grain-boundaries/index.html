@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1586,6 +1586,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1608,14 +1673,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1663,6 +1728,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1681,14 +1750,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1831,75 +1900,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2312,7 +2312,12 @@
 
 
 <h1 id="_1">晶界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>build_bicrystal</code> 把立方或六方晶体的两个晶粒放进周期盒子，之间是选定的晶界；<code>coincidence_boundaries</code> 列出立方晶体中绕某个轴、两晶粒晶格部分重合的晶界，<code>TwinBoundary</code> 指定六方晶体的孪晶界。<a href="../../../properties/grain-boundary-energy/">晶界能</a>寻找晶界能量最低的结构。</p>
+<p><code>build_bicrystal</code> 在周期性盒子里放入立方或六方晶体的两个晶粒，两者之间是选定的晶界。晶界有两种选法：</p>
+<ul>
+<li><strong>立方晶体。</strong> <code>GrainBoundary</code> 描述两个晶粒有一部分格点重合的晶界。<code>coincidence_boundaries</code> 列出某个旋转轴的这类晶界。</li>
+<li><strong>六方晶体。</strong> <code>TwinBoundary</code> 用晶面描述孪晶界。</li>
+</ul>
+<p>原子按两块完美晶体的位置放置。要找能量最低的结构，见<a href="../../../properties/grain-boundary-energy/">晶界能</a>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">GrainBoundary</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">build_bicrystal</span><span class="p">,</span>
@@ -2332,9 +2337,9 @@
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">tilt</span> <span class="o">=</span> <span class="n">GrainBoundary</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">5</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">bicrystal</span> <span class="o">=</span> <span class="n">build_bicrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">bicrystal</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span>  <span class="c1"># 0 或 1，即每个原子所属的晶粒</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">bicrystal</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span>  <span class="c1"># 0 或 1，每个原子所属的晶粒</span>
 </code></pre></div>
-<p>晶界垂直于 z。左图沿晶界轴观察，右图是在扭转晶界处相接的两层原子面，沿 z 观察：</p>
+<p>晶界垂直于 z。下一个例子从侧面沿旋转轴画出这个倾转晶界，再构建一个扭转晶界，画出在那里相接的两层原子面，沿 z 方向看：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2350,9 +2355,9 @@
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/grain-boundaries.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">from_the_side</span><span class="p">,</span> <span class="n">from_above</span><span class="p">]))</span>
 </code></pre></div>
 <p><img alt="一个倾转晶界和一个扭转晶界" src="../../../../structures/build/images/grain-boundaries.png" /></p>
-<p><em>左：铜的对称倾转晶界 Σ5 (310)，构建后弛豫之前，沿 [001] 观察。右：在扭转晶界 Σ5 (001) 处相接的两层原子面。</em></p>
+<p><em>左：铜的对称倾转晶界 Σ5 (310)，刚构建好，还没有弛豫，沿 [001] 方向看。右：在扭转晶界 Σ5 (001) 处相接的两层原子面。</em></p>
 <h2 id="twins-of-hexagonal-crystals">六方晶体的孪晶<a class="headerlink" href="#twins-of-hexagonal-crystals" title="Permanent link">&para;</a></h2>
-<p>在镁、钛或锆这样的六方晶体中，<code>TwinBoundary</code> 只由其晶面 (hkil) 给出：两个晶粒在该面内互为镜像。</p>
+<p>在镁、钛、锆这样的六方晶体中，<code>TwinBoundary</code> 只需要给出晶面 (hkil)：两个晶粒关于这个面互为镜像。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwinBoundary</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">magnesium</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">3.209</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">5.211</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Mg"</span><span class="p">)</span>
@@ -2375,10 +2380,11 @@
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="镁的四种孪晶" src="../../../../structures/build/images/twin-boundaries.png" /></p>
-<p><em>镁的孪晶界 {10-12}、{11-21}、{10-11} 和 {11-22}，构建后的状态，沿两个晶粒共有的方向观察。</em></p>
-<p>该面可以是任意面，但晶体本身关于其镜像对称的面除外：(0001)、{10-10} 和 {11-20}。无论 c/a 比值如何，它都与两个晶粒匹配，因此两者都不产生应变。l = 0 时晶界是绕 [0001] 的对称倾转晶界，如 (2, 1, -3, 0)。晶体需要有反演中心，纤锌矿没有。不支持六方晶体的扭转晶界和非对称晶界，也不支持晶面指数为无理数的孪晶。</p>
+<p><em>刚构建好的镁的孪晶界 {10-12}、{11-21}、{10-11} 和 {11-22}，沿两个晶粒共有的方向看。</em></p>
+<p><code>TwinBoundary</code> 接受晶面的四个指数。除了 (0001)、{10-10} 和 {11-20}，任何晶面都可以；晶体关于这三种面本来就是自己的镜像。不论 c/a 是多少，这个面都与两个晶粒匹配，所以两个晶粒都没有应变。如果 l = 0，晶界就是绕 [0001] 的对称倾转晶界，例如 (2, 1, -3, 0)。</p>
+<p>晶体必须有反演中心，而纤锌矿没有。六方晶体的扭转晶界和非对称晶界不支持，晶面指数为无理数的孪晶也不支持。</p>
 <h2 id="which-boundary-of-a-cubic-crystal">立方晶体的哪种晶界<a class="headerlink" href="#which-boundary-of-a-cubic-crystal" title="Permanent link">&para;</a></h2>
-<p><code>GrainBoundary</code> 由从一个晶粒到另一个晶粒的旋转和晶界面给出：</p>
+<p><code>GrainBoundary</code> 由从一个晶粒到另一个晶粒的旋转和晶界所在的面给出：</p>
 <table>
 <thead>
 <tr>
@@ -2395,32 +2401,33 @@
 <td>3 个 int32</td>
 <td></td>
 <td></td>
-<td>旋转轴 [hkl]，两个晶粒中相同</td>
+<td>旋转轴 [hkl]，在两个晶粒中相同</td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
 <td>int32</td>
 <td></td>
 <td></td>
-<td>每 <code>sigma</code> 个格点中有一个同时属于两个晶粒；奇数，从 3 起</td>
+<td>每 <code>sigma</code> 个格点中有一个同时属于两个晶粒；是奇数，最小为 3</td>
 </tr>
 <tr>
 <td><code>plane</code></td>
 <td>3 个 int32</td>
 <td></td>
 <td></td>
-<td>晶界面 (hkl)，在第一个晶粒的坐标轴下</td>
+<td>晶界面 (hkl)，以第一个晶粒的坐标轴为准</td>
 </tr>
 <tr>
 <td><code>angle</code></td>
 <td>float64</td>
 <td>见下</td>
 <td>度</td>
-<td>旋转角，精度 0.01</td>
+<td>旋转的角度，精确到 0.01</td>
 </tr>
 </tbody>
 </table>
-<p>同一个轴和 <code>sigma</code> 可以有几个角度。不给 <code>angle</code> 时，若晶界面允许，取对称晶界，否则取角度最小者。它还有</p>
+<p>同一个轴和同一个 <code>sigma</code> 可能对应几个角度。如果不给 <code>angle</code>，MDAPY 取使晶界对称的角度。如果这个面不可能有对称的晶界，就取最小的角度。</p>
+<p><code>GrainBoundary</code> 还有这些属性：</p>
 <table>
 <thead>
 <tr>
@@ -2433,21 +2440,21 @@
 <tr>
 <td><code>other_plane</code></td>
 <td>3 个 int32</td>
-<td>在第二个晶粒坐标轴下的晶界面</td>
+<td>以第二个晶粒的坐标轴表示的晶界面</td>
 </tr>
 <tr>
 <td><code>kind</code></td>
 <td>str</td>
-<td>轴在晶界面内时为 <code>"symmetric tilt"</code> 或 <code>"asymmetric tilt"</code>，轴垂直于晶界面时为 <code>"twist"</code>，否则为 <code>"mixed"</code></td>
+<td>轴在晶界面内时是 <code>"symmetric tilt"</code> 或 <code>"asymmetric tilt"</code>，轴垂直于晶界面时是 <code>"twist"</code>，其余是 <code>"mixed"</code></td>
 </tr>
 <tr>
 <td><code>rotation</code></td>
 <td>(3, 3) float64</td>
-<td>第二个晶粒的方向 v 在第一个晶粒坐标轴下为 <code>rotation @ v</code></td>
+<td>第二个晶粒的方向 v，用第一个晶粒的坐标轴表示就是 <code>rotation @ v</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>coincidence_boundaries(axis, *, max_sigma=30)</code> 以元组给出某个轴的对称倾转晶界和扭转晶界，按 <code>sigma</code> 排序，立方对称性使之等价的每一组只给一个。列表中不含非对称和混合晶界；用晶界面给出它们，如 <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>。</p>
+<p><code>coincidence_boundaries(axis, *, max_sigma=30)</code> 返回一个元组，包含绕某个轴的对称倾转晶界和扭转晶界，按 <code>sigma</code> 排序。如果几个晶界因立方对称性而等价，列表中只有其中一个。非对称晶界和混合晶界不在列表中。要构建这样的晶界，就给出它的面，例如 <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>build_bicrystal(crystal, boundary, *, thickness=30.0, repeat=(1, 1), translation=(0, 0), removed=0)</code></p>
 <table>
@@ -2466,7 +2473,7 @@
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>含任意原子的晶胞：立方晶胞，其矢量沿 x、y、z（fcc、bcc、金刚石、岩盐、有序合金），对 <code>TwinBoundary</code> 则为 <code>build_crystal</code> 生成的六方晶胞，a 沿 x、c 沿 z</td>
+<td>周期性晶胞，其中可以有任意原子。对于 <code>GrainBoundary</code>，它是立方晶胞，矢量沿 x、y 和 z，例如 fcc、bcc、金刚石、岩盐结构或有序合金。对于 <code>TwinBoundary</code>，它是六方晶胞，与 <code>build_crystal</code> 构建的一样，a 沿 x，c 沿 z</td>
 </tr>
 <tr>
 <td><code>boundary</code></td>
@@ -2501,29 +2508,50 @@
 <td>int32</td>
 <td><code>0</code></td>
 <td></td>
-<td>每个晶界处删除的原子数：每次把最近的两个原子合成一个，放在两者中间</td>
+<td>每个晶界处要删除的原子数。每次把最近的两个原子换成它们中点处的一个原子</td>
 </tr>
 </tbody>
 </table>
-<p>晶体的其他列（如电荷）保留，这些列不同的原子算作不同的种类。<code>minimize</code> 留在原子上的力、能量和维里不保留。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>原子带有 <code>grain</code> 列，从 z = 0 起为 0，其上方为 1。前两个盒子矢量是晶界的最短周期，第一个沿 x；对倾转晶界，它沿旋转轴。</p>
-<p>周期盒子中含两个晶界。晶体有反演中心时，对任意 <code>translation</code> 两者都相同：第三个盒子矢量为此倾斜。没有反演中心时（如闪锌矿），两者不同：它们以不同的原子结束。构建后晶界处的原子常常非常接近，因此在做任何其他事情之前应先用 <code>minimize(system, calculator, cell="c")</code> 弛豫。</p>
+<p>原子带有 <code>grain</code> 列。第一个晶粒从 z = 0 开始，值为 0；它上方的第二个晶粒，值为 1。</p>
+<p><strong>盒子。</strong> 前两个盒子矢量是晶界的最短周期乘以 <code>repeat</code>。第一个矢量沿 x。在倾转晶界中，如果沿旋转轴的周期是最短的两个周期之一，第一个矢量就沿旋转轴，[001] 和 [110] 就是这样。</p>
+<p><strong>第二个晶界。</strong> 盒子是周期性的，所以含有两个晶界。如果晶体有反演中心，那么不论 <code>translation</code> 是多少，两个晶界都等价；为此，第三个盒子矢量是倾斜的。如果没有反演中心，例如闪锌矿，两个晶界一般不同。有些晶界甚至是这样：一个晶界处相接的是同一种元素的原子，另一个晶界处相接的则是另一种元素的原子。</p>
+<p><strong>其他列。</strong> 双晶保留晶体的元素、质量、类型、电荷等列。这些列不同的原子算作不同种类的原子。它不保留 <code>id</code>、<code>molecule</code>、<code>image</code> 和速度，也不保留 <code>minimize</code> 留在原子上的力、能量和维里。</p>
+<p><strong>弛豫。</strong> 刚构建好的晶界处，原子常常靠得很近。在计算其他量之前，先用 <code>minimize(system, calculator, cell="c")</code> 弛豫晶界。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>下列情况抛出 <code>InvalidParameter</code>：<code>sigma</code> 为偶数或小于 3；绕该轴的任何旋转都得不到该值；不属于该晶界的 <code>angle</code>；轴或晶界面不是三个整数或为零；孪晶面不是四个指数或 h + k + i 不为零；晶体本身关于其镜像对称的孪晶面；给 <code>TwinBoundary</code> 的晶体没有反演中心；晶体不是该晶界所需的周期立方或六方晶胞；厚度不为正；以及对含几种原子或没有反演中心的晶体给 <code>removed</code>，或晶粒太薄无法删除。</p>
+<p>遇到下面的情况，这些函数和类会抛出 <code>InvalidParameter</code>。</p>
+<p>对于 <code>GrainBoundary</code>：</p>
+<ul>
+<li><code>sigma</code> 是偶数或小于 3，或者绕这个轴没有哪个旋转具有这个 <code>sigma</code>；</li>
+<li><code>angle</code> 不是这个 <code>sigma</code> 的任何一个角度；</li>
+<li>轴或面不是三个整数，或者为零。</li>
+</ul>
+<p>对于 <code>TwinBoundary</code>：</p>
+<ul>
+<li>面不是四个整数，或者 h + k + i 不为零；</li>
+<li>晶体关于这个面是自己的镜像。</li>
+</ul>
+<p>对于 <code>build_bicrystal</code>：</p>
+<ul>
+<li>晶体不是这种晶界所需的周期性立方或六方晶胞；</li>
+<li>晶体没有反演中心，而晶界是 <code>TwinBoundary</code>；</li>
+<li><code>thickness</code> 不为正，<code>repeat</code> 不是两个正整数，或者 <code>translation</code> 不是两个数；</li>
+<li><code>removed</code> 为负，或者大到晶界附近一个原子也不剩；</li>
+<li><code>removed</code> 用于含有几种原子的晶体、没有反演中心的晶体，或者太薄的晶粒。</li>
+</ul>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>绕轴 <span class="arithmatex">\(\mathbf u\)</span>（无公因子的整数）旋转 <span class="arithmatex">\(\theta\)</span>，当</p>
+<p>绕轴 <span class="arithmatex">\(\mathbf u\)</span> 旋转 <span class="arithmatex">\(\theta\)</span>，轴的三个整数没有公因子。满足下式时，立方晶格有一部分与自身重合：</p>
 <div class="arithmatex">\[
 \tan\frac{\theta}{2} = \frac{n}{m}\,|\mathbf u|
 \]</div>
-<p>（<span class="arithmatex">\(m\)</span>、<span class="arithmatex">\(n\)</span> 为整数）时，立方晶格部分地与自身重合。重合的格点构成重合位置点阵，<span class="arithmatex">\(\Sigma\)</span>（即 <span class="arithmatex">\(m^2 + n^2 |\mathbf u|^2\)</span> 的奇数部分）是其晶胞与晶体晶胞的体积比（<a href="../../../reference/references/#ranganathan1966">Ranganathan 1966</a>）。</p>
-<p>在六方晶体中，第二个晶粒是第一个晶粒绕晶界面法向旋转 180° 得到的。由于晶体有反演中心，它就是第一个晶粒在该面中的镜像，无论 c/a 比值如何，面内每个晶格矢量都是两个晶粒共有的。</p>
+<p>其中整数 <span class="arithmatex">\(m\)</span> 和 <span class="arithmatex">\(n\)</span> 没有公因子。两个晶粒共有的格点构成重合位置点阵。它的晶胞与晶体的晶胞之比是 <span class="arithmatex">\(\Sigma\)</span>，即 <span class="arithmatex">\(m^2 + n^2 |\mathbf u|^2\)</span> 的奇数部分（<a href="../../../reference/references/#ranganathan1966">Ranganathan 1966</a>）。</p>
+<p>在六方晶体中，第二个晶粒由第一个晶粒绕晶面法向旋转 180° 得到。因为晶体有反演中心，转过的晶粒就是第一个晶粒关于这个面的镜像。因此，不论 c/a 是多少，面内的每个晶格矢量都同时属于两个晶粒。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../properties/grain-boundary-energy/">晶界能</a>。</li>
-<li><a href="../polycrystals/">多晶与孪晶</a>，用于任意取向的晶粒。</li>
+<li><a href="../../../properties/grain-boundary-energy/">晶界能</a>寻找能量最低的结构。</li>
+<li><a href="../polycrystals/">多晶与孪晶</a>构建任意取向的晶粒。</li>
 </ul>
-<!-- translated from a4032c9fcc80 -->
+<!-- translated from 94afcd177d35 -->
 
 
 

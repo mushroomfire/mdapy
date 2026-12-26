@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1035,75 +1104,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1717,6 +1717,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1988,6 +1999,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2019,7 +2041,7 @@
 
 
 <h1 id="lammps-dump">LAMMPS dump<a class="headerlink" href="#lammps-dump" title="Permanent link">&para;</a></h1>
-<p><code>lammps-dump</code> 格式读写 LAMMPS 的 <code>dump atom</code> 和 <code>dump custom</code> 命令生成的文本 dump 文件，遵循 LAMMPS stable_30Sep2026，帧数不限。扩展名为 <code>.dump</code> 或 <code>.lammpstrj</code>，或文件名以 <code>dump.</code> 开头的文件会被识别。</p>
+<p>MDAPY 读写 LAMMPS 的 <code>dump atom</code> 和 <code>dump custom</code> 命令产生的文本文件，以 LAMMPS stable_30Sep2026 的写法为准，帧数不限。扩展名为 <code>.dump</code> 或 <code>.lammpstrj</code>，或者文件名以 <code>dump.</code> 开头时，<code>read</code> 和 <code>write</code> 会自动把文件识别为 <code>lammps-dump</code> 格式。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2054,31 +2076,31 @@
 <tr>
 <td><code>units</code></td>
 <td>str</td>
-<td>来自文件，否则 <code>"metal"</code></td>
-<td><code>"metal"</code> 或 <code>"real"</code>。读取时覆盖 <code>ITEM: UNITS</code>；写出时为文件的单位制。</td>
+<td>读取：由文件决定，未注明时为 <code>"metal"</code>；写出：<code>"metal"</code></td>
+<td><code>"metal"</code> 或 <code>"real"</code>。读取时指定文件的单位制，不管 <code>ITEM: UNITS</code> 写的是什么。写出时指定要写的单位制。MDAPY 不会记住 dump 是用哪种单位读入的</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>读取时：按类型顺序给出每个原子类型的元素，用于没有 <code>element</code> 列的 dump。写出时：对没有 <code>type</code> 列的体系，指定元素作为原子类型的顺序；不给出时按元素在各帧中首次出现的顺序，使一个元素在每一帧保持同一类型。</td>
+<td>读取：按原子类型的顺序列出各类型的元素，用于没有 <code>element</code> 列的 dump。写出：把元素编为原子类型时的顺序，用于没有 <code>type</code> 列的体系。默认按元素在各帧中首次出现的顺序，这样同一元素在每一帧中的类型都相同</td>
 </tr>
 <tr>
 <td><code>triclinic</code></td>
 <td>str</td>
 <td><code>"auto"</code></td>
-<td>仅写出：<code>"auto"</code>、<code>"general"</code> 或 <code>"restricted"</code>，与 <a href="../lammps-data/#box">LAMMPS data</a> 相同。</td>
+<td>仅用于写出：<code>"auto"</code>、<code>"general"</code> 或 <code>"restricted"</code>，与 <a href="../lammps-data/#box">LAMMPS data</a> 相同。<code>"restricted"</code> 会把原子的各种矢量随盒子一起旋转，<a href="#frames">见下文</a></td>
 </tr>
 <tr>
 <td><code>columns</code></td>
 <td>list of str</td>
 <td>所有列</td>
-<td>仅写出：除 <code>id</code>、<code>type</code>、<code>element</code>、<code>type_label</code> 和原子位置外要写出的列。</td>
+<td>仅用于写出：除 <code>id</code>、<code>type</code>、<code>element</code>、<code>type_label</code> 和原子位置以外，还要写出哪些列</td>
 </tr>
 </tbody>
 </table>
 <h2 id="frames">帧<a class="headerlink" href="#frames" title="Permanent link">&para;</a></h2>
-<p>每一帧包含 LAMMPS 所写的以下条目：</p>
+<p>每一帧由以下条目组成：</p>
 <table>
 <thead>
 <tr>
@@ -2120,7 +2142,9 @@
 </tr>
 </tbody>
 </table>
-<p>边界标志 <code>pp</code> 表示该方向是周期性的；<code>f</code>、<code>s</code> 和 <code>m</code> 标志则不是。三斜盒子（<code>xy xz yz</code>）在 LAMMPS 中写为其包围盒，按 LAMMPS 关于三斜盒子的文档从中还原盒子；一般三斜盒子（<code>abc origin</code>）保持其边矢量和原点。写出时使用同样的形式。其他样式的 dump（local、grid、cfg、yaml、xyz）和二进制 dump 引发 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>；xyz dump 可作为<a href="../extxyz/">扩展 XYZ</a> 读取。</p>
+<p>边界标志为 <code>pp</code> 的方向是周期性的，为 <code>f</code>、<code>s</code> 或 <code>m</code> 的方向则不是，MDAPY 把后者写为 <code>ff</code>。</p>
+<p>对于三斜盒子（<code>xy xz yz</code>），LAMMPS 写出的是包围它的长方体的边界，MDAPY 按照 LAMMPS 文档中的方法由此算出盒子本身。一般三斜盒子（<code>abc origin</code>）则保持原有的边矢量和原点。MDAPY 写出时，两种盒子也各用 LAMMPS 的相应写法。</p>
+<p>使用 <code>triclinic="restricted"</code> 时，MDAPY 会旋转取向不同的盒子。原子位置、速度和力随之旋转，MDAPY 认识的其他矢量（<code>magmoms</code>、<code>mforces</code>、<code>sphere_moment</code> 和 <code>displacement</code>）和张量（<code>atomic_virials</code>、<code>born_charges</code> 和 <code>elastic_strain</code>）也是如此。其余的列都按原样写出。如果其中有些列可能含有方向，例如每个原子有 3、6 或 9 个值，警告会指出是哪些列。</p>
 <h2 id="columns">列<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2173,13 +2197,13 @@
 </tr>
 <tr>
 <td><code>ix iy iz</code></td>
-<td><code>image</code>；若原子位置来自 <code>xu yu zu</code> 或 <code>xsu ysu zsu</code>，则仍为 <code>ix</code>、<code>iy</code>、<code>iz</code> 列</td>
+<td><code>image</code>，但原子位置取自 <code>xu yu zu</code> 或 <code>xsu ysu zsu</code> 时除外</td>
 <td></td>
 </tr>
 <tr>
 <td><code>vx vy vz</code></td>
 <td><code>velocities</code></td>
-<td>real：Å/fs 到 Å/ps，按十进制换算</td>
+<td>real：Å/fs 到 Å/ps，只移动小数点，没有舍入误差</td>
 </tr>
 <tr>
 <td><code>fx fy fz</code></td>
@@ -2193,10 +2217,22 @@
 </tr>
 </tbody>
 </table>
-<p>矢量需要三个分量齐全。其他列，包括未用于原子位置的坐标组，保持其名称和值；名称以 <code>i_</code> 开头的读为 <code>int64</code>，其余读为 <code>float64</code>。行保持文件中的顺序。</p>
-<p>解折叠坐标（<code>xu yu zu</code>、<code>xsu ysu zsu</code>）已经包含了镜像，旁边的镜像标志不能再加一次，因此不生成 <code>image</code> 列。含 <code>x y z ix iy iz</code> 的 dump 无论原子在两帧之间移动多远都能跟踪；对于解折叠坐标，<a href="../../../analysis/msd/#parameters">均方位移</a>等分析用 <code>unwrap=False</code> 做到这一点。</p>
-<p>写出时，首先是 <code>id</code>（或 1 到 N）、<code>type</code>（来自 <code>type</code> 列，或按 <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a> 的规则由元素得到）、如有的 <code>element</code> 和 <code>typelabel</code>，以及 <code>x y z</code>，接着是存在的 <code>mol</code>、<code>q</code>、<code>mass</code>、<code>ix iy iz</code>、<code>vx vy vz</code> 和 <code>fx fy fz</code>，然后是其余每个数值列（用自身名称），数组列写为 <code>name[1]</code> 到 <code>name[k]</code>。布尔值写为 0 和 1；除 LAMMPS 自身整数列以外的列读回时为 <code>float64</code>，因为 dump 不保存类型；<a href="../mdapy/">MDAPY 格式</a>可保留类型。第一帧以 <code>ITEM: UNITS</code> 开头；当 <code>info</code> 有 <code>time</code> 时写出 <code>ITEM: TIME</code>。<code>info</code> 的其他值不写出。若体系带有普通列 <code>ix</code>、<code>iy</code> 和 <code>iz</code>，其原子位置写为 <code>xu yu zu</code>，这样读回的结果不变；若同时有 <code>image</code> 列，则不写出这三列。</p>
-<p><code>triclinic="restricted"</code> 会把其他取向的盒子转过来，同时转动原子位置、速度和力，MDAPY 认识的其他矢量（<code>magmoms</code>、<code>mforces</code>、<code>sphere_moment</code> 和 <code>displacement</code>）以及张量（<code>atomic_virials</code>、<code>born_charges</code> 和 <code>elastic_strain</code>）。其他可能含有方向的列，包括有 3、6 或 9 个值的列，按原样写出，并发出警告指明是哪些列。</p>
+<p>只有当文件中三个分量齐全时，MDAPY 才把它们合并为一个矢量列。其他的列都保留原来的名称和数值，没有用作原子位置的坐标也是如此。名称以 <code>i_</code> 或 <code>i2_</code> 开头的列，以及 <code>proc</code> 和 <code>procp1</code>，读为 <code>int64</code>，其余读为 <code>float64</code>。各行保持文件中的顺序。</p>
+<p><strong>解折叠坐标。</strong> <code>xu yu zu</code> 和 <code>xsu ysu zsu</code> 已经包含了周期镜像，旁边的镜像标志不能再加一次，因此它们保留为普通的列 <code>ix</code>、<code>iy</code> 和 <code>iz</code>。如果 dump 中是 <code>x y z ix iy iz</code>，无论原子在两帧之间移动多远，<a href="../../../analysis/msd/#parameters">均方位移</a>等分析都能跟踪它们。如果是解折叠坐标，设置 <code>unwrap=False</code> 后也能做到。</p>
+<p>写出时，各列的顺序如下：</p>
+<ol>
+<li><code>id</code>，没有这一列时为 1 到 N；<code>type</code>，取自 <code>type</code> 列，或者像 <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a> 那样由元素得到；体系中有的 <code>element</code> 和 <code>typelabel</code>；以及 <code>x y z</code>。</li>
+<li>体系中有的 <code>mol</code>、<code>q</code>、<code>mass</code>、<code>ix iy iz</code>、<code>vx vy vz</code> 和 <code>fx fy fz</code>。</li>
+<li>其余的数值列，名称不变；数组列写为 <code>name[1]</code> 到 <code>name[k]</code>，布尔值写为 0 和 1。</li>
+</ol>
+<p>如果体系有普通的列 <code>ix</code>、<code>iy</code> 和 <code>iz</code>，说明原子位置已经包含镜像。这时 MDAPY 把位置写为 <code>xu yu zu</code>，而不是 <code>x y z</code>，读回的结果就不变。如果体系同时还有 <code>image</code> 列，这三列就不写出。</p>
+<p>第一帧以 <code>ITEM: UNITS</code> 开头。时间步取自 <code>info["timestep"]</code>，没有时为 0。只有 <code>info</code> 中有 <code>time</code> 时，才写出 <code>ITEM: TIME</code>。<code>info</code> 的其他内容不写出。dump 不保存各列的类型，因此除 <code>id</code>、<code>type</code>、<code>mol</code>、<code>ix iy iz</code> 和上面提到的整数列以外，其他数值列读回时都是 <code>float64</code>。要保留类型，请使用 <a href="../mdapy/">MDAPY 格式</a>。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<ul>
+<li>读取二进制 dump，或者 <code>local</code>、<code>grid</code>、<code>cfg</code>、<code>yaml</code> 或 <code>xyz</code> 样式的 dump 时，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>，并指出是哪种样式。<code>xyz</code> 样式的 dump 就是普通的 XYZ 文件：如果用 <code>dump_modify element</code> 写入了化学符号，而不是类型的编号，就可以用 <code>format="extxyz"</code> 读取（见<a href="../extxyz/">扩展 XYZ</a>）。</li>
+<li>dump 使用 metal 和 real 以外的单位制时，<code>read</code> 会抛出 <code>UnsupportedFormat</code>。加上 <code>units="metal"</code> 就能读取，但数值不作任何换算。</li>
+<li>要写出的列是文本，又不是 <code>element</code> 或 <code>type_label</code> 时，<code>write</code> 会抛出 <code>UnsupportedFormat</code>。有缺失值，或者列名中有空格时，会抛出 <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</li>
+</ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>LAMMPS 关于 <code>dump</code>、<code>dump_modify</code> 和 <code>read_dump</code> 的文档：
@@ -2205,7 +2241,7 @@
   <a href="https://docs.lammps.org/read_dump.html">https://docs.lammps.org/read_dump.html</a></li>
 <li>LAMMPS 中的三斜盒子：<a href="https://docs.lammps.org/Howto_triclinic.html">https://docs.lammps.org/Howto_triclinic.html</a></li>
 </ul>
-<!-- translated from f7c2866472c8 -->
+<!-- translated from 8a751320022c -->
 
 
 

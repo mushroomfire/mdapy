@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1035,75 +1104,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1722,6 +1722,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2054,6 +2065,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2085,7 +2107,7 @@
 
 
 <h1 id="lammps-data">LAMMPS data<a class="headerlink" href="#lammps-data" title="Permanent link">&para;</a></h1>
-<p><code>lammps-data</code> 格式读写 LAMMPS（<a href="../../references/#thompson2022">Thompson et al. (2022)</a>）的 <code>read_data</code> 和 <code>write_data</code> 数据文件，遵循 LAMMPS stable_30Sep2026，支持分子动力学的原子样式：<code>atomic</code>、<code>charge</code>、<code>bond</code>、<code>angle</code>、<code>molecular</code> 和 <code>full</code>。扩展名为 <code>.data</code> 或 <code>.lmp</code>，或文件名以 <code>data.</code> 开头的文件会被识别。</p>
+<p>MDAPY 读写 LAMMPS（<a href="../../references/#thompson2022">Thompson 等 (2022)</a>）的 data 文件，也就是 <code>read_data</code> 和 <code>write_data</code> 命令所用的文件，以 LAMMPS stable_30Sep2026 的定义为准。支持分子动力学常用的原子样式：<code>atomic</code>、<code>charge</code>、<code>bond</code>、<code>angle</code>、<code>molecular</code> 和 <code>full</code>。扩展名为 <code>.data</code> 或 <code>.lmp</code>，或者文件名以 <code>data.</code> 开头时，<code>read</code> 和 <code>write</code> 会自动把文件识别为 <code>lammps-data</code> 格式。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2100,8 +2122,8 @@
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">same</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"water.data"</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">same</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># ['O', 'H', 'H']，来自 Masses 段的注释</span>
 </code></pre></div>
-<p><code>water.data</code> 的内容为</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>LAMMPS data file via MDAPY 2.0.0, timestep = 0, units = metal
+<p>这样得到的 <code>water.data</code> 内容如下：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>LAMMPS data file via MDAPY 2.4.0, timestep = 0, units = metal
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>3 atoms
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>2 atom types
@@ -2148,31 +2170,31 @@
 <tr>
 <td><code>atom_style</code></td>
 <td>str</td>
-<td>来自文件</td>
-<td>读取时：文件未注明时 Atoms 段的原子样式。写出时：要写出的原子样式。</td>
+<td>由文件决定</td>
+<td>读取：Atoms 段的原子样式，用于文件没有注明的情况。写出：要写的原子样式</td>
 </tr>
 <tr>
 <td><code>units</code></td>
 <td>str</td>
-<td>来自文件</td>
-<td><code>"metal"</code> 或 <code>"real"</code>。读取时覆盖首行中注明的单位（<code>units = ...</code>，由 <code>write_data</code> 写出），未注明则为 metal。写出时为要写出的单位，否则用读入该文件时的单位（<code>info["lammps"]["units"]</code>），再否则为 metal。</td>
+<td>由文件决定，否则为 <code>"metal"</code></td>
+<td><code>"metal"</code> 或 <code>"real"</code>。读取时指定文件的单位制，不管首行写的是什么（<code>write_data</code> 会在首行写上 <code>units = ...</code>）。写出时指定要写的单位制，默认沿用读入文件时的单位制，即 <code>info["lammps"]["units"]</code></td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>读取时：按类型顺序给出每个原子类型的元素。写出时：对没有 <code>type</code> 列的体系，指定元素作为原子类型的顺序。</td>
+<td>读取：按原子类型的顺序列出各类型的元素，必须列全。写出：把元素编为原子类型时的顺序，用于没有 <code>type</code> 列的体系</td>
 </tr>
 <tr>
 <td><code>triclinic</code></td>
 <td>str</td>
 <td><code>"auto"</code></td>
-<td>仅写出：盒子的写法，见<a href="#box">盒子</a>。</td>
+<td>仅用于写出：盒子的写法，见<a href="#box">盒子</a></td>
 </tr>
 </tbody>
 </table>
 <h2 id="atoms">原子<a class="headerlink" href="#atoms" title="Permanent link">&para;</a></h2>
-<p>每种原子样式有以下各列，它们成为同名的列：</p>
+<p>Atoms 段有哪些列，由原子样式决定。它们成为体系中的同名列，<code>x y z</code> 则成为 <code>positions</code>：</p>
 <table>
 <thead>
 <tr>
@@ -2190,7 +2212,7 @@
 <td><code>id type charge x y z</code></td>
 </tr>
 <tr>
-<td><code>bond</code>, <code>angle</code>, <code>molecular</code></td>
+<td><code>bond</code>、<code>angle</code>、<code>molecular</code></td>
 <td><code>id molecule type x y z</code></td>
 </tr>
 <tr>
@@ -2199,23 +2221,54 @@
 </tr>
 </tbody>
 </table>
-<p>每行末尾的三个整数是周期镜像标志，即 <code>image</code> 列。原子类型可以是数字，也可以是 <code>Atom Type Labels</code> 段的类型标签；<code>type</code> 列保存数字，当文件带标签时，<code>type_label</code> 保存标签。</p>
-<p>原子样式取自段关键字的注释，如 <code>Atoms # full</code>。没有注释时，5 个值的行是 <code>atomic</code>（带镜像标志为 8 个），7 个值的行是 <code>full</code>（10 个）。6 个值的行同时符合 <code>charge</code> 和 <code>molecular</code>：若文件头声明了 bonds、angles、dihedrals 或 impropers 则读为 <code>molecular</code>，否则需要 <code>atom_style=</code>。</p>
-<p>其他原子样式（如 <code>sphere</code> 或 <code>ellipsoid</code>）以及有限尺寸粒子的段（Ellipsoids、Lines、Triangles、Bodies）引发 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>。</p>
-<p>写出时，样式取 <code>atom_style=</code>，否则取读入该文件时的样式（<code>info["lammps"]["atom_style"]</code>），否则取能容纳体系的最简样式：有拓扑或 <code>molecule</code> 列且有 <code>charge</code> 列时为 <code>full</code>，只有前者时为 <code>molecular</code>，只有后者时为 <code>charge</code>，其他情况为 <code>atomic</code>。缺少的 <code>molecule</code> 列写为分子 ID 0，LAMMPS 读作“不属于任何分子”。ID 取 <code>id</code> 列，否则为 1 到 N。</p>
+<p>如果每行末尾还有三个整数，它们就是镜像标志，读入后成为 <code>image</code> 列。原子类型可以写编号，也可以写 <code>Atom Type Labels</code> 段中的标签。<code>type</code> 列保存编号，文件带有标签时，<code>type_label</code> 列保存标签。</p>
+<p><strong>读取时的样式。</strong> 段名后面的注释注明原子样式，如 <code>Atoms # full</code>。没有注释时，MDAPY 根据每行有几个值来判断：5 个值（带镜像标志时 8 个）是 <code>atomic</code>，7 个值（带镜像标志时 10 个）是 <code>full</code>。6 个或 9 个值既可能是 <code>charge</code>，也可能是 <code>molecular</code>：如果文件头声明了键、键角、二面角或反常二面角，就当作 <code>molecular</code>，否则必须指定 <code>atom_style=</code>。</p>
+<p><strong>写出时的样式。</strong> 首先采用 <code>atom_style=</code>，其次采用读入文件时的样式 <code>info["lammps"]["atom_style"]</code>。两者都没有时，采用足以容纳体系的最简单的样式：</p>
+<table>
+<thead>
+<tr>
+<th>体系中有</th>
+<th>样式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拓扑或 <code>molecule</code> 列，以及 <code>charge</code> 列</td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td>拓扑或 <code>molecule</code> 列</td>
+<td><code>molecular</code></td>
+</tr>
+<tr>
+<td><code>charge</code> 列</td>
+<td><code>charge</code></td>
+</tr>
+<tr>
+<td>以上都没有</td>
+<td><code>atomic</code></td>
+</tr>
+</tbody>
+</table>
+<p>没有 <code>molecule</code> 列时，分子 ID 写为 0，在 LAMMPS 中表示“不属于任何分子”。原子 ID 取自 <code>id</code> 列，没有这一列时为 1 到 N。</p>
 <h2 id="types-masses-and-elements">类型、质量和元素<a class="headerlink" href="#types-masses-and-elements" title="Permanent link">&para;</a></h2>
-<p>data 文件没有元素信息。读取时，每个原子类型的元素取自下列各项中第一个能为所有含原子的类型命名的一项：</p>
+<p>data 文件中没有专门存放元素的列，因此 MDAPY 从别处查找。下面几项中，哪一项最先能确定所有含原子的类型的元素，就采用哪一项：</p>
 <ol>
 <li><code>elements=</code> 选项；</li>
-<li>Masses 段中每个质量后的注释，如 <code>1 63.546 # Cu</code>；</li>
-<li>原子类型标签，当它们是大小写一致的元素符号时；</li>
-<li>质量，每个在 0.01 amu 内恰好匹配一种稳定元素。</li>
+<li>Masses 段中质量后面的注释，如 <code>1 63.546 # Cu</code>；</li>
+<li>原子类型标签，前提是它们是大小写正确的元素符号；</li>
+<li>质量，前提是每个质量都恰好与一个有标准原子量的元素相符，误差不超过 0.01 amu（<a href="../../elements/#identifying-elements-from-masses">元素</a>）。</li>
 </ol>
-<p>否则体系没有 <code>element</code> 列。Masses 段的质量成为 <code>mass</code> 列。</p>
-<p>写出时，原子类型取 <code>type</code> 列。没有该列时，每个元素为一个类型，按 <code>elements=</code> 的顺序，否则按首次出现的顺序。Masses 段对每个类型取 <code>mass</code> 列，否则取从文件读入的质量（<code>info["lammps"]["masses"]</code>），否则取元素的标准原子量；原子全为同一元素的类型加注释 <code># symbol</code>。没有原子的类型保留从文件读入的质量和标签。</p>
+<p>如果都不行，体系就没有 <code>element</code> 列。Masses 段的质量成为 <code>mass</code> 列。</p>
+<p>写出时，原子类型取自 <code>type</code> 列。没有这一列时，每种元素编为一个类型，顺序由 <code>elements=</code> 指定，默认按元素首次出现的顺序。既没有类型也没有元素的体系，只有一个类型 1。</p>
+<p>Masses 段中每个类型的质量，首先取自 <code>mass</code> 列，其次取自读入的文件（<code>info["lammps"]["masses"]</code>），最后取元素的标准原子量。如果一个类型的原子都是同一种元素，质量后面会加上注释 <code># symbol</code>。没有原子的类型，保留读入时的质量和标签。如果一个质量都不知道，文件中就没有 Masses 段。</p>
 <h2 id="box">盒子<a class="headerlink" href="#box" title="Permanent link">&para;</a></h2>
-<p>data 文件不带周期性信息：盒子在所有方向周期性。由 <code>xlo xhi</code>、<code>ylo yhi</code>、<code>zlo zhi</code> 和 <code>xy xz yz</code> 给出的盒子成为以 (xhi − xlo, 0, 0)、(xy, yhi − ylo, 0)、(xz, yz, zhi − zlo) 为行、原点为 (xlo, ylo, zlo) 的盒子。由 <code>avec</code>、<code>bvec</code>、<code>cvec</code> 和 <code>abc origin</code> 给出的一般三斜盒子保持其边矢量和原点不变。缺失的边界为 −0.5 和 0.5，与 LAMMPS 一致。</p>
-<p>写出时由 <code>triclinic</code> 选择形式：</p>
+<p>data 文件不说明哪些方向是周期性的，因此读入的盒子在所有方向上都是周期性的。</p>
+<ul>
+<li>边界 <code>xlo xhi</code>、<code>ylo yhi</code>、<code>zlo zhi</code> 和倾斜因子 <code>xy xz yz</code> 给定的盒子，三个边矢量为 (xhi − xlo, 0, 0)、(xy, yhi − ylo, 0) 和 (xz, yz, zhi − zlo)，原点为 (xlo, ylo, zlo)。文件中没有的边界取 −0.5 和 0.5，与 LAMMPS 相同。</li>
+<li>用 <code>avec</code>、<code>bvec</code>、<code>cvec</code> 和 <code>abc origin</code> 给定的一般三斜盒子，保持原有的边矢量和原点。</li>
+</ul>
+<p>写出盒子的形式由选项 <code>triclinic</code> 决定：</p>
 <table>
 <thead>
 <tr>
@@ -2238,10 +2291,10 @@
 </tr>
 </tbody>
 </table>
-<p>LAMMPS 要求右手系的边矢量，因此对左手系盒子，交换 <strong>b</strong> 与 <strong>c</strong> 以及第二和第三个镜像标志；晶格和原子位置不变。</p>
+<p>LAMMPS 要求边矢量构成右手系。遇到左手系的盒子，MDAPY 会交换 <strong>b</strong> 和 <strong>c</strong>，同时交换第二个和第三个镜像标志。晶格和原子位置都不变。</p>
 <h2 id="topology-labels-and-coefficients">拓扑、标签和系数<a class="headerlink" href="#topology-labels-and-coefficients" title="Permanent link">&para;</a></h2>
-<p>Bonds、Angles、Dihedrals 和 Impropers 成为<a href="../../../structures/topology/">拓扑</a>，原子 ID 转为行号；Bond、Angle、Dihedral 和 Improper Type Labels 段的类型标签成为其各表的 <code>type_label</code> 列。键的 ID 不保留：写出的各项从 1 编号。</p>
-<p>其他段和文件头的值保存在 <code>info["lammps"]</code> 中并原样写回：</p>
+<p>Bonds、Angles、Dihedrals 和 Impropers 段成为体系的<a href="../../../structures/topology/">拓扑</a>，其中用行号而不是 ID 指代原子。它们的类型标签成为各自表中的 <code>type_label</code> 列。这些条目的 ID 不保留，写出时从 1 开始重新编号。</p>
+<p>其余的段和文件头中的数值保存在 <code>info["lammps"]</code> 中，写出时原样写回：</p>
 <table>
 <thead>
 <tr>
@@ -2251,11 +2304,11 @@
 </thead>
 <tbody>
 <tr>
-<td><code>atom_style</code>, <code>units</code></td>
-<td>按读入值</td>
+<td><code>atom_style</code>、<code>units</code></td>
+<td>与读入的文件相同</td>
 </tr>
 <tr>
-<td><code>atom_types</code>, <code>bond_types</code>, ...</td>
+<td><code>atom_types</code>、<code>bond_types</code>、...</td>
 <td>文件头的类型数</td>
 </tr>
 <tr>
@@ -2276,7 +2329,7 @@
 </tr>
 </tbody>
 </table>
-<p>首行的时间步成为 <code>info["timestep"]</code>。系数不做单位换算，因此在一种单位制下读入的文件不能在另一单位制下写出系数。</p>
+<p>首行中的时间步成为 <code>info["timestep"]</code>。</p>
 <h2 id="units">单位<a class="headerlink" href="#units" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2299,14 +2352,22 @@
 </tr>
 </tbody>
 </table>
-<p>换算通过移动小数点完成，不引入舍入误差。其他单位制引发 <code>UnsupportedFormat</code>；<code>units="metal"</code> 读取这类文件时数值保持不变。</p>
+<p>换算速度只需移动小数点，因此没有舍入误差。</p>
+<h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<ul>
+<li>文件使用其他原子样式（如 <code>sphere</code> 或 <code>ellipsoid</code>），或者含有有限尺寸粒子的段（Ellipsoids、Lines、Triangles、Bodies）时，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>。</li>
+<li>首行注明的单位制不是 metal 或 real 时，<code>read</code> 会抛出 <code>UnsupportedFormat</code>。加上 <code>units="metal"</code> 就能读取，但数值不作任何换算。</li>
+<li>文件同时给出边界和边矢量，或者某一行无法读取时，<code>read</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>。</li>
+<li>同一类型的原子质量不同，或者只知道一部分类型的质量时，<code>write</code> 会抛出 <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</li>
+<li>体系还带有读入的势函数系数时，不能换用另一种单位制写出，因为 MDAPY 不换算系数。这时 <code>write</code> 会抛出 <code>InvalidParameter</code>。</li>
+</ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>LAMMPS 关于 <code>read_data</code> 和 <code>write_data</code> 的文档：
   <a href="https://docs.lammps.org/read_data.html">https://docs.lammps.org/read_data.html</a>、
   <a href="https://docs.lammps.org/write_data.html">https://docs.lammps.org/write_data.html</a></li>
 </ul>
-<!-- translated from a88d8dbb409b -->
+<!-- translated from 74d203ad8822 -->
 
 
 

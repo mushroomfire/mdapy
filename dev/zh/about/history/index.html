@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1620,7 +1620,7 @@
 
 
 <h1 id="_1">历史<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>MDAPY 这个名称最初代表 <em>Molecular Dynamics Analysis in Python</em>（用 Python 做分子动力学分析），即它起步时的分析库；此后它发展成覆盖整个原子模拟流程的工具包。它被写过三次。</p>
+<p>MDAPY 这个名称最初代表 <em>Molecular Dynamics Analysis in Python</em>（用 Python 做分子动力学分析），因为它起初是一个分析库。后来它发展成了覆盖整个原子模拟的工具包。它前后写过三次：</p>
 <table>
 <thead>
 <tr>
@@ -1634,33 +1634,33 @@
 <tr>
 <td>0.x</td>
 <td>2022–2025</td>
-<td>Python，内核用 <a href="https://github.com/taichi-dev/taichi">Taichi</a></td>
-<td>分支 <a href="https://github.com/mushroomfire/mdapy/tree/mdapy_old"><code>mdapy_old</code></a>，最后版本 0.11.5</td>
+<td>Python，计算内核用 <a href="https://github.com/taichi-dev/taichi">Taichi</a></td>
+<td>分支 <a href="https://github.com/mushroomfire/mdapy/tree/mdapy_old"><code>mdapy_old</code></a>，最后一个版本 0.11.5</td>
 </tr>
 <tr>
 <td>1.x</td>
 <td>2025–2026</td>
-<td>所有内核用 C++ 重写，仅依赖 NumPy 和 polars</td>
-<td>分支 <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a>，最后版本 1.0.10，<a href="https://mdapy.readthedocs.io">文档</a></td>
+<td>所有计算内核用 C++ 重写，仅依赖 NumPy 和 polars</td>
+<td>分支 <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a>，最后一个版本 1.0.10，<a href="https://mdapy.readthedocs.io">文档</a></td>
 </tr>
 <tr>
 <td>2.x</td>
 <td>2026–</td>
-<td>从头再次重写，原因见下</td>
+<td>再次从头重写，原因见下</td>
 <td>分支 <a href="https://github.com/mushroomfire/mdapy"><code>master</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>Taichi 不再更新，这也限制了 0.x 可运行的 Python 版本。1.x 的重写是为了易于更新和维护，它只需要 NumPy 和 polars，不再需要 SciPy 和 Taichi。</p>
-<p>2.x 更进一步：更易维护、更稳定、更一致，没有外部代码而更轻量，功能多得多，组织更清晰。具体而言：</p>
+<p>Taichi 已经不再更新，这也限制了 0.x 能用的 Python 版本。因此 1.x 重新写过，目的是便于更新和维护。它只需要 NumPy 和 polars，不再需要 SciPy 和 Taichi。</p>
+<p>2.x 又从头写了一次。它的功能多得多，组织更清晰，也更容易维护。与 1.x 的主要区别是：</p>
 <ul>
-<li><strong>OpenMP。</strong>1.x 的 <a href="https://www.openmp.org">OpenMP</a> 运行时可能与其他包的运行时冲突。2.x 运行自己的线程池，因此能与 <a href="https://pytorch.org">PyTorch</a> 和 <a href="https://www.lammps.org">LAMMPS</a> 共处一个进程。</li>
-<li><strong>第三方代码。</strong>1.x 携带十份第三方代码，需要构建并维持其可用。2.x 一份也没有。</li>
-<li><strong>API。</strong>1.x 中分析是改变体系的方法。2.x 中 <code>System</code> 从不改变，每个分析都是形式统一的类。</li>
-<li><strong>测试。</strong>测试覆盖超过 99 % 的代码，并将每项功能与解析结果和成熟软件比较，使 2.x 更稳定。</li>
-<li><strong>大量小计算。</strong>可以为每个进程限制线程数，因此并排运行的数千个小计算不会争抢核心。</li>
+<li><strong>不用 OpenMP。</strong> 1.x 的 <a href="https://www.openmp.org">OpenMP</a> 运行时可能与其他包的冲突。2.x 有自己的线程池，因此可以与 <a href="https://pytorch.org">PyTorch</a> 和 <a href="https://www.lammps.org">LAMMPS</a> 在同一个进程中运行。</li>
+<li><strong>没有第三方代码。</strong> 1.x 包含来自约十个其他项目的代码，必须一直维护它们，使它们能用。2.x 不含第三方代码。</li>
+<li><strong>统一的 API。</strong> 在 1.x 中，分析是会改变体系的方法。在 2.x 中，<code>System</code> 从不改变，所有分析都是类，用法相同。</li>
+<li><strong>测试更多。</strong> 不需要 GPU 的代码，99 % 以上有测试覆盖。测试把每项功能与解析结果和成熟的软件比较。</li>
+<li><strong>同时做许多小计算。</strong> 你可以限制每个进程的线程数，这样几千个小计算可以并排运行，而不争抢 CPU 核。</li>
 </ul>
-<!-- translated from e72c2b9cfe6c -->
+<!-- translated from c0df30844e5c -->
 
 
 

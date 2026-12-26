@@ -358,13 +358,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -380,13 +380,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -431,28 +453,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1116,7 +1116,7 @@
   <a href="#what-gave-way" class="md-nav__link">
     <span class="md-ellipsis">
       
-        是什么让它屈服
+        屈服时发生了什么
       
     </span>
   </a>
@@ -1138,7 +1138,7 @@
   <a href="#where-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        下一步
+        接下来
       
     </span>
   </a>
@@ -1295,6 +1295,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1317,14 +1382,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1372,6 +1437,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1390,14 +1459,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1540,75 +1609,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1949,7 +1949,7 @@
   <a href="#what-gave-way" class="md-nav__link">
     <span class="md-ellipsis">
       
-        是什么让它屈服
+        屈服时发生了什么
       
     </span>
   </a>
@@ -1971,7 +1971,7 @@
   <a href="#where-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        下一步
+        接下来
       
     </span>
   </a>
@@ -1999,9 +1999,14 @@
 
 
 <h1 id="8">8. 受载的晶体<a class="headerlink" href="#8" title="Permanent link">&para;</a></h1>
-<p>第 6 课让晶体保持静止，第 7 课加热了一个颗粒。材料模拟中更常见的是给材料加载：拉伸、压缩、剪切、压入或冲击，再看是什么发生了破坏。本课拉伸铜直到它屈服，然后找出让它屈服的缺陷；在笔记本电脑上约半分钟。</p>
+<p>在第 6 课中晶体是静止的，在第 7 课中你加热了一个颗粒。大多数材料模拟都对材料加载：拉伸、压缩、剪切、压入或冲击晶体，看什么最先被破坏。本课把铜拉伸到屈服，然后找出其中的缺陷。模拟在笔记本电脑上需要半分钟。</p>
 <h2 id="pull-it">拉伸<a class="headerlink" href="#pull-it" title="Permanent link">&para;</a></h2>
-<p><code>orientation</code> 旋转晶体，使 x 方向沿它的 [111] 方向。晶体在 300 K、零应力下达到平衡。然后 <code>Deform</code> 让盒子沿 x 方向每 ps 伸长其长度的 2 %，同时恒压器保持 y 和 z 方向无应力，就像拉伸试验中棒材的侧面：</p>
+<p>这个模拟是一次拉伸试验：</p>
+<ol>
+<li><code>orientation</code> 旋转晶体，使它的 [111] 方向沿 x。</li>
+<li>晶体在 300 K、无应力的条件下稳定下来。</li>
+<li><code>Deform</code> 使盒子沿 x 每 ps 伸长其长度的 2 %。与此同时，恒压器使 y 和 z 方向保持无应力，就像真实试验中试棒的侧面。</li>
+</ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2041,7 +2046,7 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>largest stress 8.3 GPa at a strain of 0.084
 </code></pre></div>
-<p>每 ps 2 %（即每秒 2 × 10¹⁰）的应变速率，比实验室的拉伸试验快约十三个数量级：分子动力学最多只能到纳秒量级。而且完美晶体能承受的应力远高于实际晶体，实际晶体的缺陷会先让它屈服。</p>
+<p>每 ps 2 % 的拉伸速率相当于每秒 2 × 10¹⁰，比实验室中快约十三个数量级，因为分子动力学通常只能达到纳秒。应力也远高于真实晶体所能承受的。真实晶体有缺陷，它们最先屈服。</p>
 <h2 id="the-curve">应力-应变曲线<a class="headerlink" href="#the-curve" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -2053,10 +2058,10 @@
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/tension"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="沿 x 方向拉伸的铜的应力-应变曲线" src="../../../../getting-started/learn/images/tension.png" /></p>
-<p><em>应力随应变上升，随着晶体软化而越升越慢，直到应变达到 8.4 % 时，应力在随后 2 % 的应变内从 8.3 GPa 降到 3 GPa 以下：晶体屈服了。</em></p>
-<p>起始斜率约 130 GPa，低于<a href="../property/">第 6 课</a>的弹性常数给出的沿 [111] 的 191 GPa。后者是 0 K、小应变下的值；本课的晶体处于 300 K，而且随拉伸而软化。</p>
-<h2 id="what-gave-way">是什么让它屈服<a class="headerlink" href="#what-gave-way" title="Permanent link">&para;</a></h2>
-<p>共近邻分析能区分仍处于 fcc 晶体中的原子和处于 hcp 堆垛中的原子，后者是不全位错滑移后留下的原子面：</p>
+<p><em>沿 x 的应力随应变的变化。晶体逐渐软化，曲线随之变平。应变为 8.4 % 时晶体屈服，在此后 2 % 的应变内，应力从 8.3 GPa 降到 3 GPa 以下。</em></p>
+<p>开始时曲线的斜率约为 130 GPa。由<a href="../property/">第 6 课</a>的弹性常数得到沿 [111] 的值为 191 GPa，但它适用于 0 K 和小应变。这个晶体处于 300 K，并且在拉伸时软化。</p>
+<h2 id="what-gave-way">屈服时发生了什么<a class="headerlink" href="#what-gave-way" title="Permanent link">&para;</a></h2>
+<p>晶体屈服时，位错在其中滑移。在 fcc 铜中，一个位错分解为两个不全位错。第一个留下层错，层错处的原子具有 hcp 结构；第二个又把层错消除。这个晶体中留下了许多层错，共近邻分析可以找出其中的原子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2080,19 +2085,19 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>after {'other': 725, 'fcc': 952, 'hcp': 802, 'bcc': 41}
 </code></pre></div>
 <p><img alt="屈服后铜中非 fcc 的原子" src="../../../../getting-started/learn/images/tension-faults.png" /></p>
-<p><em>隐藏 fcc 原子后：hcp 原子面（即层错）沿与拉伸方向倾斜的 {111} 面穿过晶体，边缘是不属于任何晶体结构的原子：留下层错的不全位错的位错芯，以及层错相交处的无序区。</em></p>
+<p><em>模拟结束时不是 fcc 的原子。由 hcp 原子组成的平面是层错。它们位于 {111} 面上，与拉伸方向成一定角度。其他原子大多不属于任何晶体结构。它们是层错边缘的不全位错的位错芯，以及层错相交处的无序区。</em></p>
 <h2 id="try-it">动手试试<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>以每 ps 1 % 拉伸，用 6000 步达到相同的应变。晶体会在更小的应力下屈服吗？</li>
-<li>在最后一帧上用 <a href="../../../analysis/dislocations/"><code>DislocationAnalysis</code></a> 找出位错本身。</li>
-<li>在 10 K 下拉伸晶体：两次运行都用 <code>md.velocities(20, seed=1)</code> 和 <code>temperature=10</code>。它能承受更大的应力吗？起始斜率是否更接近第 6 课的 191 GPa？</li>
+<li>以每 ps 1 % 拉伸，用 6000 步达到同样的应变。晶体屈服时的应力更小吗？</li>
+<li>用 <a href="../../../analysis/dislocations/"><code>DislocationAnalysis</code></a> 找出最后一帧中的位错。</li>
+<li>在 10 K 下拉伸晶体，两次运行都用 <code>md.velocities(20, seed=1)</code> 和 <code>temperature=10</code>。它能承受更大的应力吗？开始时的斜率更接近第 6 课的 191 GPa 吗？</li>
 </ol>
 <details class="note">
 <summary>参考答案</summary>
 <ol>
-<li>会，略小一些：各取三个随机种子，每 ps 1 % 时为 7.7 至 7.9 GPa，每 ps 2 % 时为 8.3 至 8.5 GPa。时间越长，原子的热运动会在更低的应力下启动第一个位错。各做一次运行看不出这一点，因为仅随机种子不同就会相差 0.2 GPa。</li>
+<li>是的，稍小一些。每种速率用三个种子各运行一次，每 ps 1 % 时为 7.7 到 7.9 GPa，2 % 时为 8.3 到 8.5 GPa。时间越长，原子的热运动就能在越低的应力下启动第一个位错。每种速率只运行一次看不出这一点，因为仅仅换一个种子，结果就会相差 0.2 GPa。</li>
 <li>
-<p>Shockley 不全位错 1/6⟨112⟩ 围在层错边缘；压杆位错 1/6⟨110⟩ 和少量 1/6⟨310⟩ 位于两个不同 {111} 面上的层错相交处：</p>
+<p>Shockley 不全位错 1/6⟨112⟩ 位于层错的边缘。压杆位错 1/6⟨110⟩ 和少量 1/6⟨310⟩ 位于不同 {111} 面上的两个层错相交的地方：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DislocationAnalysis</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">dislocations</span> <span class="o">=</span> <span class="n">DislocationAnalysis</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">after</span><span class="p">)</span>
@@ -2102,22 +2107,22 @@
 </code></pre></div>
 </li>
 <li>
-<p>它能承受 11.8 GPa，直到应变约 10 %，起始斜率为 159 GPa。与 191 GPa 的其余差距来自拉伸过程中的软化。</p>
+<p>它能承受 11.8 GPa，在应变约 10 % 时屈服。开始时的斜率约为 160 GPa。它达不到 191 GPa，因为晶体在拉伸时软化。</p>
 </li>
 </ol>
 </details>
-<h2 id="where-next">下一步<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
-<p>你已经看到了 MDAPY 的全貌。<a href="../cheat-sheet/">速查表</a>做了总结。本站的每个标签页是这本书的一个部分，每部分开头都有一页总览：</p>
+<h2 id="where-next">接下来<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
+<p>你现在了解了 MDAPY 的主要思想，<a href="../cheat-sheet/">速查表</a>对它们作了总结。本文档的每个部分都从一页总览开始：</p>
 <ul>
-<li><a href="../../../structures/">结构</a>：原子体系、文件、构建器和其他程序。</li>
-<li><a href="../../../simulation/">模拟</a>：能量最小化、分子动力学和路径。</li>
-<li><a href="../../../dft/">DFT</a>：GPU 上的电子。</li>
+<li><a href="../../../structures/">结构</a>：体系、文件、构建结构，以及与其他程序交换数据。</li>
+<li><a href="../../../dft/">DFT</a>：在 GPU 上从电子出发的计算。</li>
+<li><a href="../../../mlip/">MLIP</a>：训练集，以及用它们训练的模型。</li>
+<li><a href="../../../simulation/">模拟</a>：能量最小化、分子动力学和能垒。</li>
 <li><a href="../../../properties/">性质</a>：弹性常数、声子、热和自由能。</li>
 <li><a href="../../../analysis/">分析</a>：哪种分析回答哪个问题。</li>
-<li><a href="../../../mlip/">MLIP</a>：训练集和在其上训练的模型。</li>
 </ul>
-<p><a href="../../../examples/">示例</a>完整演示了若干研究案例。</p>
-<!-- translated from acaeab82f093 -->
+<p><a href="../../../examples/">示例</a>是完整的研究，一步一步地讲解。</p>
+<!-- translated from 4125a16c9eda -->
 
 
 

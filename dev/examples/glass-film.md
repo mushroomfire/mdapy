@@ -1,26 +1,27 @@
 # A metallic glass film
 
-Metallic glass films are made by letting the vapour of an alloy settle on a cold surface.
-This page grows one of Zr<sub>47</sub>Cu<sub>46</sub>Al<sub>7</sub> on copper with
-[`Deposit`](../simulation/deposition.md), checks that it is a glass, and compares it with
-the same alloy quenched from the melt.
+A film of metallic glass forms when the vapour of an alloy settles on a cold surface. This
+page grows a film of Zr<sub>47</sub>Cu<sub>46</sub>Al<sub>7</sub> on copper with
+[`Deposit`](../simulation/deposition.md) and checks that it is a glass. It then compares
+the film with the same alloy quenched from the melt.
 
 ## The potential
 
 The potential of [Cheng et al. (2009)](../reference/references.md#cheng2009) is fitted to
-this alloy. Download `ZrCuAl.lammps.eam` from
-[its authors' page](https://sites.google.com/site/eampotentials/table/zrcual). It suits
-atoms from a vapour, but not energetic ones: two atoms closer than about 1.9 Å may attract
-each other.
+this alloy. Download `ZrCuAl.lammps.eam` from [its authors'
+page](https://sites.google.com/site/eampotentials/table/zrcual). You can use it for atoms
+from a vapour, but not for energetic atoms, because two atoms closer than about 1.9 Å may
+attract each other.
 
-[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley) has these
-elements too, but is not fitted to their alloys: with it the aluminium does not stay in
-the film but floats on its surface.
+[`EAM.zhou`](../simulation/potentials/eam.md#potentials-of-zhou-johnson-and-wadley) has
+these elements too, but it is not fitted to their alloys. With it, the aluminum does not
+stay in the film and floats on its surface.
 
 ## Growing the film
 
-8000 atoms evaporated at 1400 K land one by one on a copper crystal, whose lower
-layers are kept at 300 K. The film is then left to cool through the copper:
+8000 atoms, evaporated at 1400 K, land one by one on a copper crystal. The lowest layer of
+the crystal is held, and the two layers above it are kept at 300 K. At the end, the film
+has 400 ps to cool through the copper:
 
 <!-- skip-test -->
 ```python
@@ -63,14 +64,14 @@ with MolecularDynamics(copper, potential, timestep=0.002) as md:
 mdapy.io.write("film.xyz", film)
 ```
 
-This takes 11 minutes on an NVIDIA V100; leave out `device="cuda"` to run it on the
-processor. The film grows by 1.6 m/s, far faster than in any experiment. With a much smaller
-`every` the run stops with `CalculationFailed`: slow atoms still close to the plane leave
-no place for the next one.
+This takes 11 minutes on an NVIDIA V100. To run it on the CPU, leave out `device="cuda"`.
+The film grows by 1.6 m/s, far faster than in any experiment. If you make `every` much
+smaller, the run stops with `CalculationFailed`, because slow atoms are still close to the
+plane and there is no place for the next one.
 
 ## The same alloy quenched
 
-19 minutes on the same GPU:
+This takes 19 minutes on the same GPU:
 
 <!-- skip-test -->
 ```python
@@ -89,10 +90,10 @@ with MolecularDynamics(alloy, potential, timestep=0.002) as md:
 
 ## Is it a glass?
 
-The film is examined between the zone mixed with copper and the surface. In a glass,
-[polyhedral template matching](../analysis/ptm.md) finds no crystal, and
-[Voronoi cells](../analysis/voronoi.md) find copper atoms in icosahedra, index
-⟨0, 0, 12, 0⟩:
+Examine the part of the film between the zone mixed with copper and the surface. In a
+glass, [polyhedral template matching](../analysis/ptm.md) finds no crystal. [Voronoi
+cells](../analysis/voronoi.md) show which copper atoms are the center of an icosahedron,
+with the index ⟨0, 0, 12, 0⟩:
 
 <!-- skip-test -->
 ```python
@@ -118,9 +119,9 @@ for system, part in ((film, inside), (quenched, np.ones(len(quenched), dtype=boo
 | Atoms in a crystal | 0 % | 0.01 % |
 | Copper atoms in icosahedra | 7.4 % | 7.3 % |
 | Volume of an atom | 17.53 Å³ | 17.49 Å³ |
-| Aluminium | 7.0 % | 7.0 % |
+| Aluminum | 7.0 % | 7.0 % |
 
-The film is a glass, and by these numbers the same as the quenched one.
+The film is a glass, and by these numbers it is the same as the quenched one.
 
 <!-- skip-test -->
 ```python
@@ -145,16 +146,19 @@ with plot.style():
 
 ![The film on its copper crystal, and its composition along the height](images/glass-film.png)
 
-*Left: the film, zirconium in teal, copper in orange, aluminium in light blue-gray, on the copper crystal.
-Right: the elements in slabs of 3 Å.*
+*Left: the film on the copper crystal, with zirconium in teal, copper in orange and
+aluminum in light blue-gray. Right: the fraction of each element in slabs of 3 Å.*
 
-Copper and film mix over a few layers; above them the film has the composition of the
+Copper and film mix over a few layers. Above them, the film has the composition of the
 vapour.
 
 ## In your own film
 
-- Before using a potential for an alloy, compare the formation energies of some of its
+- Before you use a potential for an alloy, compare the formation energies of some of its
   compounds with published ones.
-- Compare films and quenched glasses at the same temperature: while it grows, the film is
+- Compare films and quenched glasses at the same temperature. While a film grows, it is
   hotter than the bath.
-- A few icosahedra more may be a crystal: [A crystal hidden in a glass](crystal-in-glass.md).
+- If you find a few more icosahedra, they may belong to a crystal. See [A crystal hidden
+  in a glass](crystal-in-glass.md).
+
+Next: [A crystal hidden in a glass](crystal-in-glass.md).

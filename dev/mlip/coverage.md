@@ -1,11 +1,14 @@
 # Coverage of descriptor space
 
-A training set covers some of the environments its atoms can have, and a
-model is reliable only among them. `entropy` measures how much of
-descriptor space a set of environments covers, and `information_gain` what
-new structures add to it: the methods of QUESTS, which need no labels and do
-not depend on the model. `QUESTS` gives the descriptor they were made for:
-the distances of each atom to its nearest neighbors and between them.
+A model is reliable only for atomic environments like those in its training set. Two numbers
+tell you how much a set covers, and you can compute them before you have labels or a model:
+
+- `entropy` measures how varied the environments of a set are.
+- `information_gain` measures how new the environments of other structures are to the set.
+
+Both come from the QUESTS method. `QUESTS` computes the descriptor that the method was made
+for, from the distances of each atom to its nearest neighbors and the distances between
+these neighbors.
 
 ```python
 import numpy as np
@@ -59,55 +62,56 @@ with plot.style():
 
 ![Entropy of three training sets and information gain of new structures](images/coverage.png)
 
-*Three training sets of aluminium, each of 40 frames of 72 to 128 atoms.
-Left: the entropy of the first frames of each set. Fcc shaken by 0.05 Å
-levels off near 1.4 nats, as each frame repeats the environments of the
-others; shaken by 0.2 Å, near 4.7; with bcc and hcp, it reaches 5.3. Right:
-what bcc shaken by 0.1 Å adds to each set. To the sets of fcc, every atom is
-new (above zero, the further the newer); to the set with bcc, none is.*
+*Three training sets of aluminum, each of 40 frames with 72 to 128 atoms. Left: entropy of
+the first frames of each set. With fcc shaken by 0.05 Å it levels off near 1.4 nats, because
+each new frame repeats the environments of the others. With fcc shaken by 0.2 Å it reaches
+about 4.7, and with bcc and hcp added 5.3. Right: information gain of the atoms of new
+frames, bcc shaken by 0.1 Å, for each set. A value above zero means that the environment is
+new to the set. This is so for every atom with the two fcc sets, and for none with the set
+that contains bcc.*
 
 ## Definition
 
-For an atom i, its k = `num_neighbors` nearest neighbors j closer than the
-cutoff r<sub>c</sub>, nearest first, give the two parts of the descriptor:
+**Descriptor.** Take the k = `num_neighbors` nearest neighbors j of atom i that are closer
+than the cutoff r<sub>c</sub>, nearest first. They give the two parts of the descriptor:
 
 $$
 x^{(1)}_j = \frac{w(r_{ij})}{r_{ij}},
 \qquad
 x^{(2)}_s = \frac{1}{k} \sum_j \left[ \frac{\sqrt{w(r_{ij}) w(r_{il})}}{r_{jl}} \right]_{(s)},
 \qquad
-w(r) = \left( 1 - \frac{r^2}{r_c^2} \right)^2
+w(r) = \left( 1 - \frac{r^2}{r_c^2} \right)^2.
 $$
 
-where [·]<sub>(s)</sub> is the s-th largest over the other neighbors l of j,
-for s = 1 … k − 1. A neighbor the atom lacks within the cutoff gives zeros.
-The descriptor has 2k − 1 values and does not depend on the elements.
+Here [·]<sub>(s)</sub> is the s-th largest value over the other neighbors l of i, for s = 1
+… k − 1. If an atom has fewer than k neighbors within the cutoff, the missing ones give
+zeros. The descriptor has 2k − 1 values and does not depend on the elements.
 
-The entropy of N points x<sub>i</sub>, such as the descriptors of all atoms
-of a training set, and the information gain of a point y relative to them
-are those of a Gaussian density of bandwidth h about each point:
+**Entropy and information gain.** Take N points x<sub>i</sub>, such as the descriptors of
+all atoms of a training set, and put a Gaussian of bandwidth h on each. The entropy H of the
+set and the information gain δH of another point y are
 
 $$
 H = -\frac{1}{N} \sum_{i=1}^{N} \ln \left[ \frac{1}{N} \sum_{j=1}^{N} e^{-|x_i - x_j|^2 / 2h^2} \right],
 \qquad
-\delta H(y) = -\ln \sum_{j=1}^{N} e^{-|y - x_j|^2 / 2h^2}
+\delta H(y) = -\ln \sum_{j=1}^{N} e^{-|y - x_j|^2 / 2h^2}.
 $$
 
-H is zero when all points are the same and ln N when no two are close. It
-grows while new points fill new regions and levels off where they fall
-among the earlier ones; it may fall a little, since points added among
-others raise the density there. δH is negative for a point among the
-reference points and positive away from them, growing with the square of
-its distance from the nearest. QUESTS found that the errors of a model grow
-with the δH of the environments of a structure relative to its training
-set: δH > 0 marks where a model extrapolates. The fraction of the atoms of a
-set whose δH relative to another set is at most zero is the overlap of
-QUESTS.
+**How to read H.** It is zero when all points are the same, and ln N when no two of them are
+close. It grows while new points fill new regions, and levels off when they fall among the
+earlier ones. It can also fall a little, because points added among others raise the density
+there.
 
-The bandwidth 0.015 Å⁻¹ is that QUESTS chose for its descriptor with a
-cutoff of 5 Å and 32 neighbors. Points of other descriptors, such as
-[SOAP](soap.md), need a bandwidth of their own, in their units. Entropies
-and gains compare only for one descriptor and one bandwidth.
+**How to read δH.** It is negative for a point among the points of the set. Away from them
+it is positive and grows with the square of the distance to the nearest one. The authors of
+QUESTS found that the errors of a model grow with the δH of the environments relative to its
+training set, so δH > 0 shows where a model extrapolates. The fraction of the atoms with δH
+≤ 0 is what QUESTS calls the overlap of two sets.
+
+**Bandwidth.** QUESTS chose 0.015 Å⁻¹ for its descriptor with a cutoff of 5 Å and 32
+neighbors. Other descriptors, such as [SOAP](soap.md), have other units and need a bandwidth
+of their own. You can compare entropies and gains only when they were computed with the same
+descriptor and the same bandwidth.
 
 ## Parameters
 
@@ -118,22 +122,23 @@ and gains compare only for one descriptor and one bandwidth.
 | `cutoff` | float64 | 5.0 | Å | the cutoff r<sub>c</sub>, above zero |
 | `num_neighbors` | int32 | 32 | | the number k of nearest neighbors, at least 1 |
 
-`descriptors(system, *, neighbors=None, progress=None, cancel=None)` takes
-a system, and optionally a [neighbor list](../structures/neighbor.md)
-reaching `cutoff`. `dimension` is the number of values per atom,
-2 `num_neighbors` − 1.
+`descriptors(system, *, neighbors=None, progress=None, cancel=None)` computes the
+descriptors of a system. You can pass a [neighbor list](../structures/neighbor.md) that you
+already have, if it extends at least to `cutoff`. The property `dimension` is the number of
+values per atom, 2 `num_neighbors` − 1.
 
 `entropy(points, bandwidth=0.015, *, progress=None, cancel=None)` and
 `information_gain(points, reference, bandwidth=0.015, *, progress=None, cancel=None)`:
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `points` | (N, D) float64 | | the points, such as the descriptors of the atoms of a training set, or of new structures for `information_gain` |
-| `reference` | (K, D) float64 | | the points to measure from, such as the descriptors of the atoms of a training set |
+| `points` | (N, D) float64 | | the points. For `entropy` these are, for example, the descriptors of the atoms of a training set, and for `information_gain` those of new structures |
+| `reference` | (K, D) float64 | | the points to compare with, such as the descriptors of the atoms of a training set |
 | `bandwidth` | float64 | 0.015 | the width h of the Gaussians, in the units of the points |
 
-Both compare every point with every reference point, N² or NK distances, on
-`get_num_threads()` threads.
+The time grows with N² for `entropy` and with NK for `information_gain`, because every point
+is compared with every reference point. The work is shared by
+[threads](../structures/parallelism.md).
 
 ## Results
 
@@ -143,38 +148,38 @@ Both compare every point with every reference point, N² or NK distances, on
 | `entropy(points)` | float64 | nats | the entropy H of the points |
 | `information_gain(points, reference)` | (N,) float64 | nats | δH of each point relative to the reference |
 
-The values are those of the [QUESTS package](https://github.com/dskoda/quests)
-of its authors, but for these differences:
+The values are those of the [QUESTS package](https://github.com/dskoda/quests) of the
+authors, with these differences:
 
-- `information_gain` is taken from the nearest reference point, so that it
-  stays finite far from all of them, where QUESTS gives infinity as each
-  Gaussian falls below the smallest double.
-- Where the k-th and the next neighbor of an atom are at the same distance,
-  as in a perfect crystal, the second part depends on which of them is
-  taken: MDAPY takes them by atom and then periodic image, QUESTS in the
-  order of its search, so that the two may differ there. Shaken atoms, as in
-  training sets, have no such ties.
-- For a box periodic along some directions only, MDAPY counts the periodic
-  images along those; QUESTS takes a box that is not periodic along every
-  direction as free.
-- QUESTS rounds the fractional coordinates of the atoms to 12 digits.
+- **Far from all reference points**, `information_gain` of MDAPY stays finite. QUESTS gives
+  infinity when all Gaussians are smaller than the smallest double.
+- **Neighbors at the same distance.** In a perfect crystal the k-th neighbor and the next
+  one can be equally far, and the second part of the descriptor depends on which of them is
+  taken. MDAPY goes by the number of the atom and then by the periodic image, and QUESTS by
+  the order of its search, so the values can differ. If the atoms are displaced at random,
+  this does not happen.
+- **Boxes that are periodic along some directions only.** MDAPY counts the periodic images
+  along these directions. QUESTS treats such a box as not periodic at all.
+- **Rounding.** QUESTS rounds the fractional coordinates of the atoms to 12 digits, and
+  MDAPY does not.
 
 ## Errors
 
-`QUESTS` raises `InvalidParameter` for a cutoff that is not above zero and
-finite, or a `num_neighbors` that is not an integer of at least 1;
-`descriptors` raises it for a neighbor list built for other positions or
-reaching less than `cutoff`. `entropy` and `information_gain` raise it for
-points that are not (N, D) with at least one point, values that are not
-finite, points and reference of different D, and a bandwidth that is not
-above zero.
+- `QUESTS` raises `InvalidParameter` when `cutoff` is not a finite number above zero, or
+  `num_neighbors` is not an integer of at least 1.
+- `descriptors` raises `InvalidParameter` when the neighbor list was built for other
+  positions or does not extend to `cutoff`.
+- `entropy` and `information_gain` raise `InvalidParameter` when an array is not (N, D) with
+  at least one point, contains values that are not finite, or has another D than the other
+  array. They also raise it when `bandwidth` is not above zero.
 
 !!! quote "Please cite"
     [Schwalbe-Koda et al. (2025)](../reference/references.md#schwalbe-koda2025)
 
 ## See also
 
-- [Uncertainty and novelty](uncertainty.md): the distance of a frame from a
-  training set, and the spread of a committee of models.
-- [Choosing frames](selection.md).
-- [Perturbed structures](perturbation.md).
+- [Uncertainty and novelty](uncertainty.md) measures the distance of a frame from a training
+  set, and how much several models disagree about it.
+- [Choosing frames](selection.md) picks the frames that differ most from a set.
+- [Generated structures](generation.md) and [Perturbed structures](perturbation.md) make
+  structures that a set lacks.

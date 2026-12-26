@@ -1,10 +1,8 @@
 # Reductions
 
-`reduce` gives one number from the values of a column of the atoms: their
-mean, sum, extremes, median, spread, the number of those not zero or the
-atom of the lowest or highest, as OVITO's reduce property. Over the frames
-of a trajectory, [`TimeSeries`](time-series.md) takes one such number from
-each frame.
+`reduce` computes one number from the values of a column of the atoms, such as their mean,
+their sum, or the atom with the highest value. To compute such a number in every frame of
+a trajectory, use [`TimeSeries`](time-series.md).
 
 ```python
 import numpy as np
@@ -27,8 +25,8 @@ fastest = reduce(
 reduce(copper, "charge", "std", atoms=copper.where("positions.z > 10"))
 ```
 
-`fastest` is the index of the fastest atom among all atoms, also when
-`atoms` chooses some of them.
+`fastest` is the index of the fastest atom among all atoms of the system. The index also
+refers to all atoms when `atoms` selects only some of them.
 
 ## Parameters
 
@@ -37,36 +35,40 @@ reduce(copper, "charge", "std", atoms=copper.where("positions.z > 10"))
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `system` | `System` | | the atoms |
-| `column` | str | | a column of numbers, a component such as `"positions.z"` or an expression over the columns |
-| `operation` | str | `"mean"` | one of `OPERATIONS`, below |
-| `atoms` | (N,) bool or indices | `None` | a boolean mask or indices of the atoms to take, such as those of [`System.where`](../structures/selecting.md#masks); all by default |
+| `column` | str | | a column of numbers, a component such as `"positions.z"`, or an expression over the columns |
+| `operation` | str | `"mean"` | one of `OPERATIONS`, listed below |
+| `atoms` | (N,) bool or indices | `None` | the atoms to use, as a boolean mask or indices, such as those of [`System.where`](../structures/selecting.md#masks); all by default |
 
-| Operation | Gives |
+| Operation | Result |
 |---|---|
 | `"mean"` | the mean |
-| `"sum"` | the sum; 0 of no values |
-| `"min"`, `"max"` | the lowest and highest value |
-| `"median"` | the median, the mean of the two middle values for an even number |
-| `"variance"`, `"std"` | the variance and standard deviation of a sample, divided by the number of values minus one |
-| `"nonzero"` | the number of values not zero |
-| `"argmin"`, `"argmax"` | the index of the atom of the lowest and highest value, the first of equal ones |
+| `"sum"` | the sum, which is 0 when there are no values |
+| `"min"`, `"max"` | the lowest and the highest value |
+| `"median"` | the median; for an even number of values, the mean of the two middle ones |
+| `"variance"`, `"std"` | the variance and the standard deviation of a sample, which divide by the number of values minus one |
+| `"nonzero"` | the number of values that are not zero |
+| `"argmin"`, `"argmax"` | the index of the atom with the lowest and with the highest value; among equal values, that of the first atom |
 
-NaN values are left out of every operation. The mean, extremes and median of
-no values are NaN, and so are the variance and standard deviation of fewer
-than two.
+All operations ignore NaN values. If there are no values, the mean, the extremes and the
+median are NaN. The variance and the standard deviation are NaN for fewer than two values.
 
 ## Results
 
-A `float64`, or an `int64` for `"nonzero"`, `"argmin"` and `"argmax"`; for a column
-of several components, such as `"velocities"`, an array of one per
-component.
+`reduce` returns a `float64`, or an `int64` for `"nonzero"`, `"argmin"` and `"argmax"`.
+For a column with several components, such as `"velocities"`, it returns an array with one
+value per component.
 
 ## Errors
 
-`InvalidParameter` for an unknown operation, a column of text, a wrong mask,
-or `"argmin"` or `"argmax"` of no values.
+`reduce` raises `InvalidParameter`
+
+- when the operation is unknown;
+- when the column contains text;
+- when the mask does not fit the system;
+- when `"argmin"` or `"argmax"` is used and there are no values.
 
 ## See also
 
-- [Histograms](histogram.md).
-- OVITO [Reduce property](https://docs.ovito.org/reference/pipelines/modifiers/reduce_property.html).
+- [Histograms](histogram.md) shows the distribution of the values.
+- OVITO has the same function as [Reduce
+  property](https://docs.ovito.org/reference/pipelines/modifiers/reduce_property.html).

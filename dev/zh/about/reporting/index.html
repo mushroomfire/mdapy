@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1589,7 +1589,7 @@
   <a href="#what-it-tells" class="md-nav__link">
     <span class="md-ellipsis">
       
-        它给出什么
+        各行的含义
       
     </span>
   </a>
@@ -1703,7 +1703,7 @@
   <a href="#what-it-tells" class="md-nav__link">
     <span class="md-ellipsis">
       
-        它给出什么
+        各行的含义
       
     </span>
   </a>
@@ -1753,7 +1753,7 @@
 
 
 <h1 id="_1">报告问题<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>问题和疑问请发到 <a href="https://github.com/mushroomfire/mdapy/issues">issue 跟踪器</a>。<code>show_versions</code> 打印报告中需要说明的安装和机器信息：把它的输出粘贴到 issue 中。</p>
+<p>遇到问题或有疑问时，请发到 <a href="https://github.com/mushroomfire/mdapy/issues">issue 跟踪器</a>。报告问题时，请把 <code>show_versions</code> 的输出粘贴到 issue 中。它说明安装情况和所用的计算机：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">mp</span><span class="o">.</span><span class="n">show_versions</span><span class="p">()</span>
@@ -1787,6 +1787,7 @@
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>nvidia-cusolver-cu12 not installed
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>ovito                3.18.0
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>pymatgen-core        2026.10.16
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>torch                2.11.0
 </code></pre></div>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
@@ -1801,7 +1802,7 @@
 <tbody>
 <tr>
 <td><code>file</code></td>
-<td>text stream</td>
+<td>文本流</td>
 <td>标准输出</td>
 <td>报告打印到哪里。</td>
 </tr>
@@ -1812,7 +1813,7 @@
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"report.txt"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">report</span><span class="p">:</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">mp</span><span class="o">.</span><span class="n">show_versions</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">report</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="what-it-tells">它给出什么<a class="headerlink" href="#what-it-tells" title="Permanent link">&para;</a></h2>
+<h2 id="what-it-tells">各行的含义<a class="headerlink" href="#what-it-tells" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1823,51 +1824,55 @@
 <tbody>
 <tr>
 <td>Atom indices</td>
-<td>32 位，或为更多原子构建时的 64 位（<a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>）。</td>
+<td>32 位；为更多原子构建的版本是 64 位（<a href="../../getting-started/installation/#64-bit-atom-indices">64 位原子索引</a>）。</td>
 </tr>
 <tr>
 <td>glibc</td>
-<td>所用的 C 库，仅 Linux（<a href="../../getting-started/installation/#an-old-linux">旧版 Linux</a>）。</td>
+<td>所用 C 库的版本，只在 Linux 上显示（<a href="../../getting-started/installation/#an-old-linux">旧版 Linux</a>）。</td>
 </tr>
 <tr>
 <td>Logical CPUs</td>
-<td>机器的逻辑 CPU 数，以及本进程可用的数目：在集群作业中或 <code>taskset</code> 下更少。</td>
+<td>计算机的逻辑 CPU 数，以及这个进程可以使用多少个。在集群的作业中或用 <code>taskset</code> 时，可用的可能更少。</td>
 </tr>
 <tr>
 <td>MDAPY threads</td>
-<td>MDAPY 当前使用的线程数（<a href="../../structures/parallelism/">并行</a>）。</td>
+<td>MDAPY 现在使用的线程数（<a href="../../structures/parallelism/">并行</a>）。</td>
 </tr>
 <tr>
 <td>GPU</td>
-<td>追踪图片的 GPU 及方式，或 <code>none found</code>（<a href="../../getting-started/installation/#pictures-on-the-gpu">GPU 上的图片</a>）。</td>
+<td>绘制图片的 GPU 和绘制方式，没有时为 <code>none found</code>（<a href="../../getting-started/installation/#pictures-on-the-gpu">在 GPU 上绘制图片</a>）。</td>
+</tr>
+<tr>
+<td>GPU part</td>
+<td>包含 MDAPY 的 GPU 部分的包，以及它使用的 GPU；没有安装时为 <code>none</code>（<a href="../../getting-started/installation/#on-a-gpu">在 GPU 上</a>）。</td>
 </tr>
 <tr>
 <td>FFmpeg</td>
-<td>是否可以写出<a href="../../analysis/visualization/movies/">影片</a>。</td>
+<td>MDAPY 能否写出<a href="../../analysis/visualization/movies/">视频</a>。</td>
 </tr>
 <tr>
 <td>numpy</td>
-<td>版本号，括号中是 numpy 所称的线性代数库。在 conda-forge 上它只显示 <code>blas</code>，无论 conda 安装的是哪个库。</td>
+<td>版本号，括号中是 numpy 对所用线性代数库的称呼。在 conda-forge 上，无论 conda 安装了哪个库，这里总是 <code>blas</code>。</td>
 </tr>
 <tr>
-<td>numpy 至 seekpath</td>
-<td>MDAPY 依赖的包。</td>
+<td>numpy 到 seekpath</td>
+<td>MDAPY 必需的包。</td>
 </tr>
 <tr>
-<td>其下的包</td>
-<td>安装时 MDAPY 代码会用到的包，各用于一项功能。</td>
+<td>再往下的包</td>
+<td>可选的包，安装以后各用于一项功能。</td>
 </tr>
 </tbody>
 </table>
-<p>这些包的版本从其已安装文件中读取，因此不导入任何东西，报告耗时不到一秒。</p>
+<p><code>show_versions</code> 从已安装的文件中读取各个包的版本，不导入它们，所以不到一秒就能完成。</p>
 <h2 id="which-form">选哪种表单<a class="headerlink" href="#which-form" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/mushroomfire/mdapy/issues/new/choose">新建 issue</a> 从五种表单之一开始；每种表单给 issue 打上自己的标签。按你的情况选择：</p>
+<p><a href="https://github.com/mushroomfire/mdapy/issues/new/choose">新建 issue</a> 时，有五种表单可选，每种表单会给 issue 加上对应的标签。请选择合适的一种：</p>
 <table>
 <thead>
 <tr>
 <th>表单</th>
 <th>标签</th>
-<th>何时</th>
+<th>什么时候用</th>
 <th>例如</th>
 </tr>
 </thead>
@@ -1875,46 +1880,47 @@
 <tr>
 <td>Bug report</td>
 <td><code>bug</code></td>
-<td>MDAPY 给出错误结果、引发不应有的错误，或崩溃</td>
-<td>某结构类型与 OVITO 的不同；一个其他程序能读而 <code>mdapy.io.read</code> 读不了的文件；段错误</td>
+<td>MDAPY 的结果错误、不该报错时报错，或者崩溃</td>
+<td>某个结构类型与 OVITO 不同；其他程序能读的文件，<code>mdapy.io.read</code> 读不了；段错误</td>
 </tr>
 <tr>
 <td>Feature request</td>
 <td><code>feature request</code></td>
-<td>MDAPY 尚不能做的事，或它已能做的事的某个选项</td>
-<td>OVITO 有而 MDAPY 缺的分析；一种文件格式；结果中多一列</td>
+<td>MDAPY 还不能做的事，或者已有功能缺少的选项</td>
+<td>OVITO 有而 MDAPY 没有的分析；一种文件格式；结果中多加一列</td>
 </tr>
 <tr>
 <td>Performance</td>
 <td><code>performance</code></td>
-<td>能用，但耗时太长或内存太多</td>
-<td>百万原子需数分钟的分析；内存耗尽的运行</td>
+<td>能用，但时间太长或占用内存太多</td>
+<td>对一百万个原子需要几分钟的分析；内存不足的模拟</td>
 </tr>
 <tr>
 <td>Documentation</td>
 <td><code>documentation</code></td>
-<td>页面有错、缺失或不清楚，或示例不能运行</td>
-<td>一个没有解释的参数；页面上没有其生成代码的图片</td>
+<td>某一页有错误、缺失或不清楚，或者示例不能运行</td>
+<td>没有解释的参数；页面上找不到代码的图片</td>
 </tr>
 <tr>
 <td>Question</td>
 <td><code>question</code></td>
-<td>如何做某事，或任何不确定归到哪里的问题</td>
-<td>如何按晶粒计算某性质；哪种分析适合液体</td>
+<td>怎样做某件事，或者任何不确定该放在哪里的问题</td>
+<td>怎样计算每个晶粒的某个性质；哪种分析适合液体</td>
 </tr>
 </tbody>
 </table>
-<p>拿不准是 bug 还是提问时，就提问：后来证明是 bug 的提问会打上 bug 标签。先搜索 <a href="https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue">issues</a>，包括已关闭的：答案可能已经在那里。一个 issue 只写一个问题。</p>
+<p>如果不确定是不是错误，就用提问的表单。以后发现确实是错误时，issue 会加上相应的标签。请先搜索已有的 <a href="https://github.com/mushroomfire/mdapy/issues?q=is%3Aissue">issue</a>，包括已经关闭的，因为那里可能已经有答案。每个问题写一个 issue。</p>
 <h2 id="what-to-write">写什么<a class="headerlink" href="#what-to-write" title="Permanent link">&para;</a></h2>
-<p>bug 表单要求提供可复现问题的信息：</p>
+<p>错误报告的表单会询问重现问题所需的全部信息：</p>
 <ul>
-<li>发生了什么，你期望什么；</li>
-<li>能展示问题、照原样即可运行的最短脚本，若问题允许，用 <a href="../../reference/api/build/#mdapy.build.build_crystal"><code>build_crystal</code></a> 生成结构，否则附能展示问题的最小文件；</li>
-<li>完整的错误信息，即全部 traceback；</li>
+<li>发生了什么，你原本期望什么；</li>
+<li>能显示问题、可以直接运行的最短脚本。如果可以，请用 <a href="../../reference/api/build/#mdapy.build.build_crystal"><code>build_crystal</code></a> 生成的结构，否则附上能显示问题的最小文件；</li>
+<li>完整的错误信息，包括整个 traceback；</li>
 <li><code>show_versions</code> 的输出。</li>
 </ul>
-<p>功能请求要说明它用来做什么、你会如何调用它、其结果如何检验：当解析结果、成熟软件或定义该方法的论文能够证实时，MDAPY 才接受该功能。性能报告要给出测得的时间或内存、原子数和线程数，以及测量它的脚本。</p>
-<!-- translated from a0187a861032 -->
+<p>功能请求的表单会询问这个功能用来做什么，你希望怎样调用它，以及怎样检验它的结果。如果解析结果、成熟的软件或定义该方法的论文能够验证一个功能，MDAPY 就接受它。</p>
+<p>性能问题的表单会询问你测得的时间或内存、原子数和线程数，以及用来测量的脚本。</p>
+<!-- translated from 629bd449f6bb -->
 
 
 

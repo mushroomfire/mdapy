@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1516,7 +1516,7 @@
   <a href="#when-something-has-to-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        当某些内容必须改变时
+        必须改变时
       
     </span>
   </a>
@@ -1725,7 +1725,7 @@
   <a href="#when-something-has-to-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        当某些内容必须改变时
+        必须改变时
       
     </span>
   </a>
@@ -1775,57 +1775,57 @@
 
 
 <h1 id="_1">兼容性<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>从 2.0.0 起，稳定性优先：为某个 MDAPY 2.x 版本写的代码所使用的内容，在以后每个 2.x 版本中保持不变，且结果相同。最多只是名称所在的导入模块改变，而且旧导入方式在被移除前会警告两个次版本。</p>
+<p>从 2.0.0 版起，稳定性放在首位。为某个 2.x 版本的 MDAPY 写的代码，在以后的每个 2.x 版本中都能继续运行，结果也相同。唯一可能改变的是从哪个模块导入某个名称。这种情况下，旧的导入方式还能用两个次版本，同时发出警告。</p>
 <h2 id="versions">版本号<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
-<p>版本号遵循<a href="https://semver.org">语义化版本</a>，即 主版本.次版本.补丁：</p>
+<p>版本号遵循<a href="https://semver.org">语义化版本</a>，形式为“主版本.次版本.补丁”：</p>
 <table>
 <thead>
 <tr>
 <th>发布类型</th>
-<th>内容</th>
+<th>可能包含的内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>补丁版，如 2.0.1</td>
-<td>bug 修复和文档</td>
+<td>补丁版，例如 2.0.1</td>
+<td>错误修复和文档</td>
 </tr>
 <tr>
-<td>次版本，如 2.1.0</td>
-<td>新功能，已有内容保持原样；名称可能移到另一个模块</td>
+<td>次版本，例如 2.1.0</td>
+<td>新功能，已有的功能保持原样；某个名称可能移到另一个模块</td>
 </tr>
 <tr>
-<td>主版本，如 3.0.0</td>
-<td>唯一可以删除或改变已有内容的版本</td>
+<td>主版本，例如 3.0.0</td>
+<td>还可能删除或改变已有的内容</td>
 </tr>
 </tbody>
 </table>
-<p>预发布版（如 2.0.0b1 或 2.0.0rc1）不作任何承诺，<code>pip</code> 只在带 <code>--pre</code> 时安装它们。</p>
+<p>2.0.0b1 或 2.0.0rc1 这样的预发布版不作任何承诺。只有加上 <code>--pre</code> 时，<code>pip</code> 才会安装它们。</p>
 <h2 id="what-stays">保持不变的内容<a class="headerlink" href="#what-stays" title="Permanent link">&para;</a></h2>
-<p>在 2.x 内，以下内容保持原样：</p>
+<p>在 2.x 内，下面的内容保持不变：</p>
 <ul>
-<li><a href="../../reference/api/">Python API</a> 的每个名称：函数、类、它们的方法及其结果的属性，但名称可能移到另一个模块（见下文）。以下划线开头的名称不属于 API；</li>
-<li>每个名称的参数，及参数的名称、顺序和默认值；</li>
+<li><a href="../../reference/api/">Python API</a> 中的每个名称：函数、类、类的方法，以及结果的属性。名称可能移到另一个模块（<a href="#when-something-has-to-change">见下文</a>）。以下划线开头的名称不属于 API；</li>
+<li>每个函数和类的参数，包括名称、顺序和默认值；</li>
 <li>结果的类型、形状和<a href="../../reference/units/">单位</a>；</li>
-<li>各分析添加到体系的列名；</li>
-<li>MDAPY 写出的文件：之后每个 2.x 版本都能读取。</li>
+<li>各个分析添加到体系中的列名；</li>
+<li>MDAPY 写出的文件：以后的每个 2.x 版本都能读取。</li>
 </ul>
-<p>新参数带有保持原有行为的默认值并按名称给出，新结果加在旧结果旁，绝不取代它们。结果对象（如 <code>RadialDistributionResult</code>）由 MDAPY 创建：其属性属于 API，其构造函数不属于，使以后的版本可以向其中添加内容。</p>
-<p>图片的外观不在此列：结构的颜色和默认的绘图风格可能在次版本中改变，如 2.3 中那样，版本说明会说明。脚本给出的 <code>style</code> 和颜色仍按以前的方式绘制。</p>
-<p>有一个测试保证 MDAPY 做到这一点：它将 API 与各版本的 API 比较，当名称从其模块及所有其他模块中消失、参数改变，或出现版本说明未提及的新增或移动时失败。</p>
-<h2 id="when-something-has-to-change">当某些内容必须改变时<a class="headerlink" href="#when-something-has-to-change" title="Permanent link">&para;</a></h2>
+<p>增加新功能时，已有的代码不受影响。新参数的默认值保持原来的行为，并且只能用参数名传入。新结果加在旧结果旁边，从不取代旧结果。<code>RadialDistributionResult</code> 这样的结果对象由 MDAPY 自己创建。因此，只有它们的属性属于 API，构造函数不属于，这样以后的版本可以增加属性。</p>
+<p>图片的外观是个例外：结构的颜色和默认的图片样式可能在次版本中改变，例如 2.3 就改过，版本说明会写明这一点。如果脚本设置了 <code>style</code> 和颜色，画出来的图和以前一样。</p>
+<p>有一个测试检查这些承诺。它把当前的 API 与上一个发布版的比较。遇到下面的情况，测试失败：某个名称从它的模块和所有其他模块中消失，某个参数改变，或者版本说明没有写出某个新增或移动的名称。</p>
+<h2 id="when-something-has-to-change">必须改变时<a class="headerlink" href="#when-something-has-to-change" title="Permanent link">&para;</a></h2>
 <ul>
-<li>被替换的名称在 3.0 之前继续可用。从替换它的版本起，使用它会发出 <code>DeprecationWarning</code>，指出应改用什么。</li>
-<li>为使各模块容纳同类内容而移到另一模块的名称，保持其参数和结果：只有导入方式改变。旧导入方式在移动它的次版本及下一个次版本中继续可用，并发出指明新名称的 <code>DeprecationWarning</code>，在移动两个次版本之后移除：2.2 中移到 <code>mdapy.properties</code> 的名称在 2.2 和 2.3 中可在旧位置找到，2.4 中不再可以。版本说明列出每一次移动。</li>
-<li>结果只在它原本错误时才改变。版本说明列出修复改变的每一个结果。</li>
+<li><strong>名称被替换。</strong> 旧名称在 3.0 之前一直可用。从替换它的版本起，使用它会发出 <code>DeprecationWarning</code>，说明应该改用什么。</li>
+<li><strong>名称移到另一个模块</strong>，使相关的名称放在一起。它的参数和结果不变，只有导入方式改变。在移动它的次版本和下一个次版本中，旧的导入方式仍然可用，同时发出 <code>DeprecationWarning</code>，说明名称现在的位置。移动之后的第二个次版本去掉旧的导入方式。例如，有些名称在 2.2 中移到了 <code>mdapy.properties</code>，它们旧的导入方式在 2.2 和 2.3 中可用，在 2.4 中不可用。版本说明列出每一次移动。</li>
+<li><strong>结果原来是错的。</strong> 只有这时结果才会改变。版本说明列出修复所改变的每一个结果。</li>
 </ul>
 <h2 id="python-and-the-packages-mdapy-requires">Python 和 MDAPY 依赖的包<a class="headerlink" href="#python-and-the-packages-mdapy-requires" title="Permanent link">&para;</a></h2>
-<p>一个 Python 版本自其发布起至少三年内，各 MDAPY 版本都支持它。Python 和 MDAPY 所需包（NumPy、polars、matplotlib、spglib 和 seekpath）的最低版本只在次版本中提高，版本说明会说明。每项改动都用它接受的最低和最新版本测试，并且每周用 NumPy 和 polars 即将发布的版本测试（见<a href="../contributing/#tests">参与贡献</a>）。</p>
+<p>每个 Python 版本发布以后，MDAPY 至少支持它三年。Python 和所需的包（NumPy、polars、matplotlib、spglib 和 seekpath）的最低版本只会在次版本中提高，版本说明会写明。测试使用所支持的最低版本和最新版本，每周还会用 NumPy 和 polars 即将发布的版本测试一次（详见<a href="../contributing/#tests">参与贡献</a>）。</p>
 <h2 id="mdapy-1x">MDAPY 1.x<a class="headerlink" href="#mdapy-1x" title="Permanent link">&para;</a></h2>
-<p>MDAPY 1.x 不再开发。其代码保留在分支 <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a>，发布版保留在 PyPI：</p>
+<p>MDAPY 1.x 不再开发。它的代码保留在分支 <a href="https://github.com/mushroomfire/mdapy/tree/1.x"><code>1.x</code></a> 上，已发布的版本保留在 PyPI 上：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy&lt;2"</span>
 </code></pre></div>
-<!-- translated from 81f3d187cfc9 -->
+<!-- translated from 39d8dd7828f0 -->
 
 
 

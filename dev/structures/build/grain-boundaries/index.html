@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1584,6 +1584,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1606,14 +1671,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1661,6 +1726,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1679,14 +1748,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1829,75 +1898,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2310,10 +2310,16 @@
 
 
 <h1 id="grain-boundaries">Grain boundaries<a class="headerlink" href="#grain-boundaries" title="Permanent link">&para;</a></h1>
-<p><code>build_bicrystal</code> puts two grains of a cubic or a hexagonal crystal in a periodic box, with a chosen
-boundary between them; <code>coincidence_boundaries</code> lists the boundaries of cubic crystals about an axis
-at which the lattices of the two grains coincide in part, and <code>TwinBoundary</code> names those of hexagonal ones. <a href="../../../properties/grain-boundary-energy/">Grain boundary energy</a>
-finds the structure of lowest energy of a boundary.</p>
+<p><code>build_bicrystal</code> builds a periodic box with two grains of a cubic or hexagonal crystal
+and a chosen boundary between them. There are two ways to choose the boundary:</p>
+<ul>
+<li><strong>Cubic crystals.</strong> <code>GrainBoundary</code> describes a boundary at which part of the lattice
+  sites of the two grains coincide. <code>coincidence_boundaries</code> lists such boundaries for a
+  rotation axis.</li>
+<li><strong>Hexagonal crystals.</strong> <code>TwinBoundary</code> describes a twin boundary by its plane.</li>
+</ul>
+<p>The atoms are placed as in two perfect crystals. To find the structure of lowest energy,
+see <a href="../../../properties/grain-boundary-energy/">Grain boundary energy</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">GrainBoundary</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">build_bicrystal</span><span class="p">,</span>
@@ -2335,8 +2341,9 @@ finds the structure of lowest energy of a boundary.</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">bicrystal</span> <span class="o">=</span> <span class="n">build_bicrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">bicrystal</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span>  <span class="c1"># 0 or 1, the grain of each atom</span>
 </code></pre></div>
-<p>The boundary is normal to z. Seen along its axis, beside the two planes of atoms that meet at
-a twist boundary, seen along z:</p>
+<p>The boundary is normal to z. The next example draws this tilt boundary from the side,
+along its rotation axis. It also builds a twist boundary and draws the two planes of atoms
+that meet there, seen along z:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2381,12 +2388,16 @@ alone, (hkil): the grains are mirror images of each other in it.</p>
 <p><img alt="The four twins of magnesium" src="../images/twin-boundaries.png" /></p>
 <p><em>The twin boundaries {10-12}, {11-21}, {10-11} and {11-22} of magnesium as built, seen along the
 direction that both grains share.</em></p>
-<p>The plane is any but those in which the crystal is its own mirror image: (0001), {10-10} and {11-20}. It
-fits both grains whatever the ratio c/a, so neither is strained. With l = 0 the boundary is a symmetric tilt
-boundary about [0001], such as (2, 1, -3, 0). The crystal needs an inversion center, which wurtzite has not. Twist and asymmetric boundaries of hexagonal
-crystals are not supported, nor are twins whose plane has irrational indices.</p>
+<p>A <code>TwinBoundary</code> takes the four indices of its plane. All planes are possible except
+(0001), {10-10} and {11-20}, in which the crystal is its own mirror image. The plane fits
+both grains at any ratio c/a, so neither grain is strained. If l = 0, the boundary is a
+symmetric tilt boundary about [0001], for example (2, 1, -3, 0).</p>
+<p>The crystal needs an inversion center, which wurtzite does not have. Twist boundaries and
+asymmetric boundaries of hexagonal crystals are not supported, and neither are twins whose
+plane has irrational indices.</p>
 <h2 id="which-boundary-of-a-cubic-crystal">Which boundary of a cubic crystal<a class="headerlink" href="#which-boundary-of-a-cubic-crystal" title="Permanent link">&para;</a></h2>
-<p>A <code>GrainBoundary</code> is given by the rotation from one grain to the other and by the plane:</p>
+<p>A <code>GrainBoundary</code> is given by the rotation from one grain to the other and by the plane of
+the boundary:</p>
 <table>
 <thead>
 <tr>
@@ -2428,8 +2439,10 @@ crystals are not supported, nor are twins whose plane has irrational indices.</p
 </tr>
 </tbody>
 </table>
-<p>An axis and a <code>sigma</code> can have several angles. Without <code>angle</code>, the boundary is the symmetric one,
-if the plane allows it, and else that of the smallest angle. It also has</p>
+<p>One axis and one <code>sigma</code> can allow several angles. If you do not give <code>angle</code>, MDAPY takes
+the angle that makes the boundary symmetric. If the plane allows no symmetric boundary, it
+takes the smallest angle.</p>
+<p>A <code>GrainBoundary</code> also has these attributes:</p>
 <table>
 <thead>
 <tr>
@@ -2456,10 +2469,11 @@ if the plane allows it, and else that of the smallest angle. It also has</p>
 </tr>
 </tbody>
 </table>
-<p><code>coincidence_boundaries(axis, *, max_sigma=30)</code> gives the symmetric tilt boundaries and the
-twist boundaries of an axis as a tuple, by <code>sigma</code>, one of each set that the symmetry of the
-cube makes alike. Asymmetric and mixed boundaries are not in the list; give them by their plane,
-such as <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>.</p>
+<p><code>coincidence_boundaries(axis, *, max_sigma=30)</code> returns a tuple with the symmetric tilt
+boundaries and the twist boundaries about an axis, ordered by <code>sigma</code>. If the symmetry of
+the cube makes several boundaries equivalent, the list contains one of them. Asymmetric
+and mixed boundaries are not listed. To build one, give its plane, for example
+<code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>build_bicrystal(crystal, boundary, *, thickness=30.0, repeat=(1, 1), translation=(0, 0), removed=0)</code></p>
 <table>
@@ -2478,7 +2492,7 @@ such as <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the cell with any atoms in it: a cubic one, its vectors along x, y and z (fcc, bcc, diamond, rock salt, an ordered alloy), or for a <code>TwinBoundary</code> a hexagonal one as <code>build_crystal</code> makes it, a along x and c along z</td>
+<td>the periodic unit cell, with any atoms in it. For a <code>GrainBoundary</code> it is cubic, with its vectors along x, y and z, for example fcc, bcc, diamond, rock salt or an ordered alloy. For a <code>TwinBoundary</code> it is hexagonal, as <code>build_crystal</code> makes it, with a along x and c along z</td>
 </tr>
 <tr>
 <td><code>boundary</code></td>
@@ -2492,14 +2506,14 @@ such as <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>.</p>
 <td>float64</td>
 <td><code>30.0</code></td>
 <td>Å</td>
-<td>the thickness of each grain, to a whole number of lattice planes</td>
+<td>the thickness of each grain, rounded to a whole number of lattice planes</td>
 </tr>
 <tr>
 <td><code>repeat</code></td>
 <td>2 int32</td>
 <td><code>(1, 1)</code></td>
 <td></td>
-<td>periods of the boundary along the first two box vectors</td>
+<td>the number of periods of the boundary along the first two box vectors</td>
 </tr>
 <tr>
 <td><code>translation</code></td>
@@ -2513,42 +2527,70 @@ such as <code>GrainBoundary((0, 0, 1), 5, (1, 0, 0))</code>.</p>
 <td>int32</td>
 <td><code>0</code></td>
 <td></td>
-<td>atoms removed at each boundary: each time the closest two become one, halfway between them</td>
+<td>the number of atoms to remove at each boundary. Each time, the two closest atoms are replaced by one halfway between them</td>
 </tr>
 </tbody>
 </table>
-<p>The other columns of the crystal, such as charges, are kept, and atoms that differ in them count
-as different kinds. Forces, energies and virials, which <code>minimize</code> leaves on the atoms, are not.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The atoms have a <code>grain</code> column, 0 from z = 0 and 1 above it. The first two box vectors are the
-shortest period of the boundary, the first along x; for a tilt boundary it is along the axis.</p>
-<p>A periodic box holds two boundaries. With an inversion center in the crystal they are alike, for any
-<code>translation</code>: the third box vector leans for this. Without one, as in zinc blende,
-the two differ: they end in different atoms. Atoms are often very close at a boundary as built, so
-relax it, with <code>minimize(system, calculator, cell="c")</code>, before anything else.</p>
+<p>The atoms have a <code>grain</code> column. It is 0 for the first grain, which starts at z = 0, and 1
+for the second grain above it.</p>
+<p><strong>Box.</strong> The first two box vectors span the shortest period of the boundary, times
+<code>repeat</code>. The first is along x. In a tilt boundary it is along the rotation axis if the
+period along the axis is one of the two shortest, as for [001] and [110].</p>
+<p><strong>The second boundary.</strong> Because the box is periodic, it contains two boundaries. If the
+crystal has an inversion center, the two are equivalent for any <code>translation</code>; the third
+box vector is tilted to make them so. Without an inversion center, as in zinc blende, the
+two boundaries are in general different. At some of them, one boundary even joins like
+atoms of one element and the other those of the other element.</p>
+<p><strong>Other columns.</strong> The bicrystal keeps the element, mass, type, charge and similar columns
+of the crystal. Atoms that differ in them count as different kinds of atoms. It does not
+keep <code>id</code>, <code>molecule</code>, <code>image</code>, the velocities, or the forces, energies and virials that
+<code>minimize</code> leaves on the atoms.</p>
+<p><strong>Relaxation.</strong> Atoms are often very close to each other at a boundary as built. Relax the
+boundary first, with <code>minimize(system, calculator, cell="c")</code>, before you compute anything
+else.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>They raise <code>InvalidParameter</code> for a <code>sigma</code> that is even or below 3, one that no rotation about
-the axis has, an <code>angle</code> that is none of its own, an axis or a plane that is not three integers or
-is zero, a twin plane without four indices or with h + k + i not zero, one in which the crystal is its
-own mirror image, a crystal without an inversion center for a <code>TwinBoundary</code>, a crystal that is not the periodic cubic or hexagonal cell the boundary needs, a thickness that is not
-positive, and <code>removed</code> for a crystal with several kinds of atoms or without an inversion center, or
-in grains too thin for it.</p>
+<p>These functions and classes raise <code>InvalidParameter</code> in the following cases.</p>
+<p>For a <code>GrainBoundary</code>:</p>
+<ul>
+<li><code>sigma</code> is even or below 3, or no rotation about the axis has this <code>sigma</code>;</li>
+<li><code>angle</code> is not one of the angles of this <code>sigma</code>;</li>
+<li>the axis or the plane is not three integers, or is zero.</li>
+</ul>
+<p>For a <code>TwinBoundary</code>:</p>
+<ul>
+<li>the plane is not four integers, or h + k + i is not zero;</li>
+<li>the crystal is its own mirror image in the plane.</li>
+</ul>
+<p>For <code>build_bicrystal</code>:</p>
+<ul>
+<li>the crystal is not the periodic cubic or hexagonal cell that the boundary needs;</li>
+<li>the crystal has no inversion center, but the boundary is a <code>TwinBoundary</code>;</li>
+<li><code>thickness</code> is not positive, <code>repeat</code> is not two positive integers, or <code>translation</code> is
+  not two numbers;</li>
+<li><code>removed</code> is negative, or so large that no atoms are left near the boundaries;</li>
+<li><code>removed</code> is used for a crystal with several kinds of atoms, for a crystal without an
+  inversion center, or for grains that are too thin.</li>
+</ul>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
-<p>A rotation by <span class="arithmatex">\(\theta\)</span> about the axis <span class="arithmatex">\(\mathbf u\)</span> (integers without a common divisor) brings a
-cubic lattice in part onto itself when</p>
+<p>Take a rotation by <span class="arithmatex">\(\theta\)</span> about the axis <span class="arithmatex">\(\mathbf u\)</span>, whose three integers have no
+common divisor. It brings part of a cubic lattice onto itself when</p>
 <div class="arithmatex">\[
 \tan\frac{\theta}{2} = \frac{n}{m}\,|\mathbf u|
 \]</div>
-<p>with integers <span class="arithmatex">\(m\)</span> and <span class="arithmatex">\(n\)</span>. The sites in common form the coincidence site lattice, and
-<span class="arithmatex">\(\Sigma\)</span>, the odd part of <span class="arithmatex">\(m^2 + n^2 |\mathbf u|^2\)</span>, is the ratio of its cell to that of the
-crystal (<a href="../../../reference/references/#ranganathan1966">Ranganathan 1966</a>).</p>
-<p>In a hexagonal crystal the second grain is the first turned by 180° about the normal of the plane. As the
-crystal has inversion centers, this is its mirror image in the plane, and every lattice vector in the
-plane is one of both grains, whatever the ratio c/a.</p>
+<p>where the integers <span class="arithmatex">\(m\)</span> and <span class="arithmatex">\(n\)</span> have no common divisor. The sites in common form the
+coincidence site lattice. The ratio of its cell to the cell of the crystal is <span class="arithmatex">\(\Sigma\)</span>,
+the odd part of <span class="arithmatex">\(m^2 + n^2 |\mathbf u|^2\)</span> (<a href="../../../reference/references/#ranganathan1966">Ranganathan
+1966</a>).</p>
+<p>In a hexagonal crystal, the second grain is the first one turned by 180° about the normal
+of the plane. Because the crystal has an inversion center, the turned grain is the mirror
+image of the first in the plane. Every lattice vector in the plane therefore belongs to
+both grains, at any ratio c/a.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../properties/grain-boundary-energy/">Grain boundary energy</a>.</li>
-<li><a href="../polycrystals/">Polycrystals and twins</a>, for grains of any orientation.</li>
+<li><a href="../../../properties/grain-boundary-energy/">Grain boundary energy</a> finds the structure
+  of lowest energy.</li>
+<li><a href="../polycrystals/">Polycrystals and twins</a> builds grains of any orientation.</li>
 </ul>
 
 

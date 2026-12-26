@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1124,6 +1124,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        replicate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrap-and-unwrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wrap and unwrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1523,6 +1551,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1545,14 +1638,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1600,6 +1693,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1618,14 +1715,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1768,75 +1865,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2171,6 +2199,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        replicate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrap-and-unwrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wrap and unwrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2216,9 +2272,10 @@
 
 
 <h1 id="periodic-copies-and-images">Periodic copies and images<a class="headerlink" href="#periodic-copies-and-images" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.transform.replicate</code> places copies of a system side by side along its
-periodic directions, as LAMMPS <code>replicate</code> does; <code>wrap</code> moves atoms into the
-box and <code>unwrap</code> puts them at their unwrapped positions.</p>
+<p>Three functions of <code>mdapy.transform</code> deal with the periodic box. <code>replicate</code> repeats a
+system along its periodic directions, as LAMMPS <code>replicate</code> does. <code>wrap</code> moves atoms that
+are outside the box back into it, and <code>unwrap</code> does the reverse: it puts atoms where they
+would be if they had never been wrapped.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span><span class="p">,</span> <span class="n">unwrap</span><span class="p">,</span> <span class="n">wrap</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2231,8 +2288,8 @@ box and <code>unwrap</code> puts them at their unwrapped positions.</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">inside</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># fractional coordinates in [0, 1), image flags updated</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">unwrap</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>  <span class="c1"># the second atom at x = -0.1, image flags zero</span>
 </code></pre></div>
-<p>The copies are numbered along <strong>a</strong> first. A cell of graphene, two atoms,
-replicated 4 × 3 times, each copy colored by its number:</p>
+<p><code>replicate</code> numbers the copies along <strong>a</strong> first. To show this, the next example repeats a
+cell of graphene with two atoms 4 × 3 times and colors each copy by its number:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
@@ -2253,8 +2310,8 @@ replicated 4 × 3 times, each copy colored by its number:</p>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="Copies of a graphene cell" src="../images/replicate.png" /></p>
-<p><em>Seen from above, with one color for each copy: copy 0 at the origin, the next
-copies along <strong>a</strong> to its right, the rows of copies along <strong>b</strong> above.</em></p>
+<p><em>The sheet seen from above, with one color for each copy. Copy 0 is at the origin, the
+next copies follow to its right along <strong>a</strong>, and the next rows lie above along <strong>b</strong>.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2270,7 +2327,7 @@ copies along <strong>a</strong> to its right, the rows of copies along <strong>b
 <td><code>replicate(system, repeat)</code></td>
 <td><code>repeat</code></td>
 <td>int32 or (3,) int32</td>
-<td>copies along <strong>a</strong>, <strong>b</strong> and <strong>c</strong>, at least 1; above 1 only along periodic directions</td>
+<td>the number of copies along <strong>a</strong>, <strong>b</strong> and <strong>c</strong>, at least 1. It can be above 1 only along periodic directions</td>
 </tr>
 <tr>
 <td><code>wrap(system)</code></td>
@@ -2286,47 +2343,51 @@ copies along <strong>a</strong> to its right, the rows of copies along <strong>b
 </tr>
 </tbody>
 </table>
-<p>Each returns a new <code>System</code>.</p>
+<p>Each function returns a new <code>System</code>.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>replicate</code> gives the copies in a box with lattice vectors
-<span class="arithmatex">\(n_a\mathbf a\)</span>, <span class="arithmatex">\(n_b\mathbf b\)</span> and <span class="arithmatex">\(n_c\mathbf c\)</span> and the same origin:</p>
+<h3 id="replicate">replicate<a class="headerlink" href="#replicate" title="Permanent link">&para;</a></h3>
+<p>The new box has the lattice vectors <span class="arithmatex">\(n_a\mathbf a\)</span>, <span class="arithmatex">\(n_b\mathbf b\)</span> and <span class="arithmatex">\(n_c\mathbf c\)</span> and
+the same origin, where <span class="arithmatex">\(n_a\)</span>, <span class="arithmatex">\(n_b\)</span> and <span class="arithmatex">\(n_c\)</span> are the numbers of copies (<code>repeat</code>).</p>
 <ul>
-<li>With <span class="arithmatex">\(n_a\)</span>, <span class="arithmatex">\(n_b\)</span> and <span class="arithmatex">\(n_c\)</span> the copies along each vector (<code>repeat</code>) and <span class="arithmatex">\(N\)</span> the atoms
-  of the original, copy <span class="arithmatex">\((i, j, l)\)</span>, the <span class="arithmatex">\(i\)</span>-th along <strong>a</strong>, <span class="arithmatex">\(j\)</span>-th along <strong>b</strong> and <span class="arithmatex">\(l\)</span>-th
-  along <strong>c</strong> from 0, is number <span class="arithmatex">\(k = i + n_a (j + n_b l)\)</span>, so the copy along
-  <strong>a</strong> changes fastest; its atoms are rows <span class="arithmatex">\(kN\)</span> to <span class="arithmatex">\(kN + N - 1\)</span>, in the
-  order of the original.</li>
-<li>Its <code>id</code>s are those of the original plus <span class="arithmatex">\(k\)</span> times the largest <code>id</code>.
-  <code>molecule</code> numbers above 0 are offset the same way; 0, no molecule, stays 0.</li>
-<li>Bonds, angles, dihedrals and impropers of copy <span class="arithmatex">\(k\)</span> join the atoms of copy
-  <span class="arithmatex">\(k\)</span> when image flags keep the molecules whole. Without an <code>image</code> column, or where the flags
-  make a bond longer than the nearest image of its atoms, such as flags of zero after a wrap
-  or a chain without ends, each term joins the images nearest its first atom, which may lie in
-  the next copy.</li>
-<li>With an <code>image</code> column, each atom is placed at its unwrapped position
-  moved by <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> and wrapped into the new
-  box, which gives its new image flags, so a molecule whole in unwrapped
-  positions is whole in every copy. Without one, the atoms are moved by
-  <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span> and not wrapped.</li>
-<li>Other columns are copied. <code>energy</code> and <code>virial</code>, which describe the
-  original system, are left out of <code>info</code>; the rest is kept.</li>
+<li><strong>Order of the atoms.</strong> Let <span class="arithmatex">\(N\)</span> be the number of atoms in the original. The copy that is
+  the <span class="arithmatex">\(i\)</span>-th along <strong>a</strong>, the <span class="arithmatex">\(j\)</span>-th along <strong>b</strong> and the <span class="arithmatex">\(l\)</span>-th along <strong>c</strong>, counted from
+  0, has the number <span class="arithmatex">\(k = i + n_a (j + n_b l)\)</span>. Its atoms are the rows <span class="arithmatex">\(kN\)</span> to
+  <span class="arithmatex">\(kN + N - 1\)</span>, in the order of the original.</li>
+<li><strong>Positions.</strong> The atoms of a copy are moved by <span class="arithmatex">\(i\mathbf a + j\mathbf b + l\mathbf c\)</span>.
+  Without an <code>image</code> column they are not wrapped. With one, MDAPY starts from the
+  unwrapped positions, wraps the moved atoms into the new box and sets their new image
+  flags. A molecule whose unwrapped positions are in one piece is therefore in one piece
+  in every copy.</li>
+<li><strong>Ids and molecules.</strong> The <code>id</code> of an atom in copy <span class="arithmatex">\(k\)</span> is that of the original plus <span class="arithmatex">\(k\)</span>
+  times the largest <code>id</code>. <code>molecule</code> numbers above 0 change in the same way, and 0, which
+  means no molecule, stays 0.</li>
+<li><strong>Topology.</strong> If the image flags keep the molecules whole, the bonds, angles, dihedrals
+  and impropers of copy <span class="arithmatex">\(k\)</span> join atoms of copy <span class="arithmatex">\(k\)</span>. In two cases they do not: without an
+  <code>image</code> column, and where the flags make a bond longer than the nearest image of its
+  atoms would, as flags of zero do after the atoms were wrapped, or in a chain without
+  ends. Each atom of a term is then taken where it is nearest to the first atom of the
+  term, which may be in the neighboring copy.</li>
+<li><strong>Everything else.</strong> Other columns are copied. <code>info</code> is kept, except for <code>energy</code>,
+  <code>virial</code> and <code>entropy_term</code>, which describe the original system as a whole.</li>
 </ul>
-<p><code>wrap</code> moves each atom by whole lattice vectors so that its fractional
-coordinates along the periodic directions lie in <span class="arithmatex">\([0, 1)\)</span>; an <code>image</code> column
-changes by the same vectors, so the unwrapped positions stay where they were.</p>
-<p><code>unwrap</code> puts each atom at its unwrapped position, its position plus its
-image flags times the lattice vectors, and sets the image flags to zero.</p>
-<p>Neither changes the topology.</p>
+<h3 id="wrap-and-unwrap">wrap and unwrap<a class="headerlink" href="#wrap-and-unwrap" title="Permanent link">&para;</a></h3>
+<p><code>wrap</code> moves each atom by whole lattice vectors, so that its fractional coordinates along
+the periodic directions are in <span class="arithmatex">\([0, 1)\)</span>. If there is an <code>image</code> column, it is updated, so
+the unwrapped positions stay the same.</p>
+<p><code>unwrap</code> adds the image flags times the lattice vectors to each position and sets the
+image flags to zero.</p>
+<p>Neither of them changes the topology.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>replicate</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-when <code>repeat</code> is not one or three positive integers, or is above 1 along a
-direction that is not periodic. <code>unwrap</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>
-without an <code>image</code> column.</p>
+<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when
+<code>repeat</code> is not one or three positive integers, or when it is above 1 along a direction
+that is not periodic. <code>unwrap</code> raises
+<a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> when
+there is no <code>image</code> column.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>LAMMPS <a href="https://docs.lammps.org/replicate.html">replicate</a>.</li>
+<li>LAMMPS <a href="https://docs.lammps.org/replicate.html">replicate</a> does the same in a LAMMPS
+  script.</li>
 </ul>
 
 

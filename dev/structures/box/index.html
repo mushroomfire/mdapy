@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1439,6 +1439,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1461,14 +1526,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1516,6 +1581,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1534,14 +1603,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1684,75 +1753,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2132,9 +2132,9 @@
 
 
 <h1 id="simulation-box">Simulation box<a class="headerlink" href="#simulation-box" title="Permanent link">&para;</a></h1>
-<p><code>Box</code> describes the simulation box: three lattice vectors, the position of
-one corner, and whether each direction is periodic. A box never changes;
-operations that would change it return a new one.</p>
+<p>A <code>Box</code> consists of three lattice vectors, the position of one corner, and whether each
+direction is periodic. A box never changes. Operations that would change it return a new
+one.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Box</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2164,25 +2164,25 @@ operations that would change it return a new one.</p>
 <td>float64, (3,) float64 or (3, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>A number gives a cube; three numbers an orthogonal box; a (3, 3) array a general box whose <strong>rows</strong> are the lattice vectors <strong>a</strong>, <strong>b</strong>, <strong>c</strong>.</td>
+<td>The size and shape of the box. One number makes a cube, and three numbers make an orthogonal box. A (3, 3) array makes a general box; its <strong>rows</strong> are the lattice vectors <strong>a</strong>, <strong>b</strong>, <strong>c</strong>.</td>
 </tr>
 <tr>
 <td><code>origin</code></td>
 <td>(3,) float64</td>
 <td>(0, 0, 0)</td>
 <td>Å</td>
-<td>Position of the corner from which the lattice vectors start.</td>
+<td>The corner from which the lattice vectors start.</td>
 </tr>
 <tr>
 <td><code>pbc</code></td>
 <td>bool or (3,) bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>Periodicity along <strong>a</strong>, <strong>b</strong> and <strong>c</strong>.</td>
+<td>Whether the box is periodic along <strong>a</strong>, <strong>b</strong> and <strong>c</strong>.</td>
 </tr>
 </tbody>
 </table>
-<p>Other constructors:</p>
+<p>You can also create a box in one of these ways:</p>
 <table>
 <thead>
 <tr>
@@ -2193,20 +2193,22 @@ operations that would change it return a new one.</p>
 <tbody>
 <tr>
 <td><code>Box.from_lengths_angles(a, b, c, alpha=90, beta=90, gamma=90, origin, pbc)</code></td>
-<td>Edge lengths in Å and angles in degrees (alpha between <strong>b</strong> and <strong>c</strong>, beta between <strong>a</strong> and <strong>c</strong>, gamma between <strong>a</strong> and <strong>b</strong>). <strong>a</strong> lies along x and <strong>b</strong> in the xy plane.</td>
+<td>From the edge lengths in Å and the angles in degrees (alpha between <strong>b</strong> and <strong>c</strong>, beta between <strong>a</strong> and <strong>c</strong>, gamma between <strong>a</strong> and <strong>b</strong>). <strong>a</strong> lies along x and <strong>b</strong> in the xy plane.</td>
 </tr>
 <tr>
 <td><code>Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)</code></td>
-<td>LAMMPS bounds <code>(xlo, ylo, zlo)</code>, <code>(xhi, yhi, zhi)</code> and tilt factors <code>(xy, xz, yz)</code>.</td>
+<td>From the LAMMPS bounds <code>(xlo, ylo, zlo)</code>, <code>(xhi, yhi, zhi)</code> and the tilt factors <code>(xy, xz, yz)</code>.</td>
 </tr>
 <tr>
 <td><code>Box.enclosing(positions, padding=1.0)</code></td>
-<td>Non-periodic orthogonal box around a set of positions, for molecules and clusters.</td>
+<td>A non-periodic orthogonal box around a set of positions, for molecules and clusters.</td>
 </tr>
 </tbody>
 </table>
-<p>Lattice vectors that are not finite or are linearly dependent raise
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>.</p>
+<p><code>Box</code> raises
+<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when the
+lattice vectors are not finite, have the wrong shape or are linearly dependent, and when
+<code>origin</code> or <code>pbc</code> is invalid.</p>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2222,49 +2224,49 @@ operations that would change it return a new one.</p>
 <td><code>matrix</code></td>
 <td>(3, 3) float64</td>
 <td>Å</td>
-<td>Lattice vectors, one per row.</td>
+<td>The lattice vectors, one per row.</td>
 </tr>
 <tr>
 <td><code>origin</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>Corner of the box.</td>
+<td>The corner of the box from which the vectors start.</td>
 </tr>
 <tr>
 <td><code>pbc</code></td>
 <td>(3,) bool</td>
 <td></td>
-<td>Periodicity.</td>
+<td>Whether each direction is periodic.</td>
 </tr>
 <tr>
 <td><code>inverse</code></td>
 <td>(3, 3) float64</td>
 <td>1/Å</td>
-<td>Inverse of <code>matrix</code>.</td>
+<td>The inverse of <code>matrix</code>.</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
 <td>float64</td>
 <td>Å³</td>
-<td>Volume.</td>
+<td>The volume.</td>
 </tr>
 <tr>
 <td><code>lengths</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>Lengths of <strong>a</strong>, <strong>b</strong>, <strong>c</strong>.</td>
+<td>The lengths of <strong>a</strong>, <strong>b</strong>, <strong>c</strong>.</td>
 </tr>
 <tr>
 <td><code>angles</code></td>
 <td>(3,) float64</td>
 <td>degree</td>
-<td>alpha, beta, gamma.</td>
+<td>The angles alpha, beta, gamma.</td>
 </tr>
 <tr>
 <td><code>thickness</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>Distance between each pair of opposite faces.</td>
+<td>The distance between each pair of opposite faces.</td>
 </tr>
 <tr>
 <td><code>is_orthogonal</code></td>
@@ -2274,8 +2276,8 @@ operations that would change it return a new one.</p>
 </tr>
 </tbody>
 </table>
-<p>The arrays are read-only. Boxes compare equal with <code>==</code> when all values are
-identical, and <code>box.allclose(other)</code> compares them within a tolerance.</p>
+<p>The arrays are read-only. Two boxes are equal under <code>==</code> only when all their values are
+identical. To compare them within a tolerance, use <code>box.allclose(other)</code>.</p>
 <h2 id="coordinates">Coordinates<a class="headerlink" href="#coordinates" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2287,15 +2289,15 @@ identical, and <code>box.allclose(other)</code> compares them within a tolerance
 <tbody>
 <tr>
 <td><code>to_fractional(positions)</code></td>
-<td>Coordinates in units of the lattice vectors, relative to <code>origin</code>.</td>
+<td>The coordinates in units of the lattice vectors, relative to <code>origin</code>.</td>
 </tr>
 <tr>
 <td><code>to_cartesian(fractional)</code></td>
-<td>Positions in Å.</td>
+<td>The positions in Å.</td>
 </tr>
 <tr>
 <td><code>wrap(positions)</code></td>
-<td><code>(wrapped, image)</code>: positions mapped into the box along periodic directions, and integer image flags.</td>
+<td><code>(wrapped, image)</code>: the positions moved into the box along periodic directions, and the integer image flags.</td>
 </tr>
 <tr>
 <td><code>minimum_image(vectors)</code></td>
@@ -2303,33 +2305,32 @@ identical, and <code>box.allclose(other)</code> compares them within a tolerance
 </tr>
 <tr>
 <td><code>to_lammps()</code></td>
-<td>The box in LAMMPS restricted triclinic form, with the rotation to apply to positions and other vectors.</td>
+<td>The box in the restricted triclinic form of LAMMPS, and the rotation to apply to positions and other vectors.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
-<p>With the lattice vectors as rows of the matrix <span class="arithmatex">\(H\)</span>, a position
-<span class="arithmatex">\(\mathbf r\)</span> has fractional coordinates
-<span class="arithmatex">\(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\)</span>, where <span class="arithmatex">\(\mathbf r_0\)</span> is
-the origin.</p>
-<p><strong>Wrapping</strong> gives image flags <span class="arithmatex">\(\mathbf n = \lfloor \mathbf s \rfloor\)</span>
-along periodic directions, so that the wrapped position has
-<span class="arithmatex">\(0 \le s_i &lt; 1\)</span> and <span class="arithmatex">\(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)</span>.
-Shifting a position by whole lattice vectors and wrapping it back returns
-the original numbers exactly.</p>
-<p><strong>Minimum image</strong> returns the shortest periodic image of each vector for
-every box whose tilt factors are within half of the corresponding edge
-length, the limit LAMMPS uses.</p>
-<p><strong>Thickness</strong> is the distance between the two faces not crossed by lattice
-vector <span class="arithmatex">\(i\)</span>.</p>
-<p><strong>LAMMPS form.</strong> LAMMPS needs <strong>a</strong> along +x, <strong>b</strong> in the xy plane and
-positive diagonal entries: <span class="arithmatex">\(H' = \begin{pmatrix} l_x &amp; 0 &amp; 0\\ xy &amp; l_y &amp; 0\\
-xz &amp; yz &amp; l_z \end{pmatrix}\)</span>. <code>to_lammps()</code> returns <span class="arithmatex">\(H'\)</span> and the rotation
-<span class="arithmatex">\(Q\)</span> with <span class="arithmatex">\(H' = HQ\)</span>; every vector <span class="arithmatex">\(\mathbf v\)</span>, positions and velocities
-included, becomes <span class="arithmatex">\(\mathbf v Q\)</span>. A box already in this form comes back
-unchanged, with <span class="arithmatex">\(Q\)</span> the identity. Left-handed lattice vectors, which LAMMPS
-rejects, are made right-handed by swapping <strong>b</strong> and <strong>c</strong>, which describes
-the same lattice.</p>
+<p>The lattice vectors are the rows of the matrix <span class="arithmatex">\(H\)</span>. A position <span class="arithmatex">\(\mathbf r\)</span> then has
+the fractional coordinates <span class="arithmatex">\(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\)</span>, where
+<span class="arithmatex">\(\mathbf r_0\)</span> is the origin.</p>
+<p><strong>Wrapping</strong> moves a position into the box along the periodic directions. The image flags
+<span class="arithmatex">\(\mathbf n = \lfloor \mathbf s \rfloor\)</span> say in which periodic image of the box the
+position was, and are zero along the other directions. Along the periodic directions, the
+wrapped position has <span class="arithmatex">\(0 \le s_i &lt; 1\)</span>. The original position is
+<span class="arithmatex">\(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)</span>, up to rounding.</p>
+<p>The <strong>minimum image</strong> of a vector is its shortest periodic image. <code>minimum_image</code> finds it
+in a box of any shape, however strongly it is tilted.</p>
+<p>The <strong>thickness</strong> along lattice vector <span class="arithmatex">\(i\)</span> is the distance between the two faces that
+the other two vectors span.</p>
+<p><strong>LAMMPS form.</strong> LAMMPS needs <strong>a</strong> along +x, <strong>b</strong> in the xy plane and positive diagonal
+entries: <span class="arithmatex">\(H' = \begin{pmatrix} l_x &amp; 0 &amp; 0\\ xy &amp; l_y &amp; 0\\ xz &amp; yz &amp; l_z
+\end{pmatrix}\)</span>. <code>to_lammps()</code> rotates the box into this form, <span class="arithmatex">\(H' = HQ\)</span>. The result has
+the bounds <code>lo</code> and <code>hi</code>, the tilt factors <code>tilt</code> and the matrix <span class="arithmatex">\(Q\)</span> as <code>rotation</code>.
+Rotate positions, velocities and all other vectors in the same way: <span class="arithmatex">\(\mathbf v\)</span> becomes
+<span class="arithmatex">\(\mathbf v Q\)</span>.</p>
+<p>A box that already has this form is not rotated, and <span class="arithmatex">\(Q\)</span> is the identity. LAMMPS rejects
+left-handed lattice vectors, so <code>to_lammps()</code> first swaps <strong>b</strong> and <strong>c</strong> to make them
+right-handed. They still describe the same lattice.</p>
 
 
 

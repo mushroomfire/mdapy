@@ -3,17 +3,17 @@
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · not [LAMMPS](in-lammps.md), which writes its own with `write_restart`</p>
 
 !!! tip "With a LAMMPS potential"
-    The LAMMPS engine writes LAMMPS's own restart files, with
-    `md.command("write_restart file")`. A LAMMPS calculator in MDAPY's dynamics,
-    `MolecularDynamics(..., engine="mdapy")`, writes these, and
-    `MolecularDynamics.load(path, LAMMPS(...))` goes on from them. See [A LAMMPS potential in MDAPY's dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
+    When LAMMPS moves the atoms, write its own restart files with
+    `md.command("write_restart file")`. When MDAPY moves them,
+    `MolecularDynamics(..., engine="mdapy")`, the restart files of this page work with a
+    LAMMPS calculator too, and `MolecularDynamics.load(path, LAMMPS(...))` reads them. See
+    [A LAMMPS potential in MDAPY's
+    dynamics](in-lammps.md#a-lammps-potential-in-mdapys-dynamics).
 
-A long run that a crash, a time limit or a power cut stops goes on from its
-last restart file: `run(..., restart="md.restart", restart_every=N)` writes the
-whole state of the dynamics every N steps and at the end of the run, and
-`MolecularDynamics.load` reads it back, with the potential given again.
-`resume` then finishes the run that stopped, with its settings, its controls and
-its ramps, and the script goes on with what came after.
+A crash, a time limit or a power cut can stop a long run. With a restart file you continue
+from the last saved step instead of from the beginning.
+`run(..., restart="md.restart", restart_every=N)` writes the whole state of the dynamics
+every N steps and at the end of the run:
 
 <!-- skip-test -->
 ```python
@@ -31,7 +31,10 @@ with MolecularDynamics(crystal, potential, timestep=0.002, log="md.log") as md:
     )
 ```
 
-After a crash:
+After a crash, `MolecularDynamics.load` reads the file. It needs the potential again,
+because the file does not contain it. `resume` then finishes the interrupted run with its
+settings, controls and temperature ramps, and after that you can go on with the rest of your
+script:
 
 <!-- skip-test -->
 ```python
@@ -41,49 +44,64 @@ md.resume()  # the rest of the run, as if it had not stopped
 md.close()
 ```
 
-The run finished from the file is the run that did not stop, to the rounding of
-the forces: their neighbor lists are built again, and sum in another order.
-Between runs, `md.save("md.restart")` writes the state; a run's own file at its
-end is such a file too, from which the next run of the script starts.
+The resumed run is the same as one that never stopped, apart from rounding. MDAPY builds the
+neighbor lists anew, so the forces are summed in another order.
+
+You can also write the state between two runs, with `md.save("md.restart")`. The file that a
+run writes at its end is of this kind as well. After loading such a file there is nothing to
+resume, and you start the next run of your script.
 
 ## Parameters
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `restart` | str or path | `None` | of `run` and `iterate`: the file, replaced each time once the new one is whole, so that a crash while writing leaves the last |
-| `restart_every` | int32 | 1000 | steps between files, with `restart` |
+| `restart` | str or path | `None` | of `run` and `iterate`: the file. MDAPY replaces it only when the new one is complete, so a crash during writing leaves the previous file intact |
+| `restart_every` | int32 | 1000 | the number of steps between two files, with `restart` |
 
 `MolecularDynamics.load(path, potential, *, others=(), log=None, comm=None)` reads a file:
-`potential` is that of the dynamics, of the same kind; `others` the other
-potentials its runs use, those of a [`Switch`](switching.md), in the order they
-first came; `log` a log to go on with, added to; `comm` the processes that run it,
-as for [`MolecularDynamics`](running.md). `resume(*, progress=None,
-cancel=None)` finishes the run the file stopped in.
 
-## What a file holds
+- `potential` is the potential of the dynamics. MDAPY checks only that it is of the same
+  kind, such as an `EAM`, so make sure to give the same model.
+- `others` are the other potentials that the runs use, such as the target of a
+  [`Switch`](switching.md), in the order in which they first appeared.
+- `log` is a log to continue. New lines are added at its end.
+- `comm` are the processes that run the dynamics, as for [`MolecularDynamics`](running.md).
+  Their number may differ from before.
 
-The atoms with every column, the box, the time step, the step and the time; the
-thermodynamic state recorded so far; the variables of the thermostats and
-barostats, of [MSST](msst.md) and the [Hugoniostat](hugoniostat.md); the state of
-every [control](controls.md), the deformation, walls, indenters, baths and the
-adaptive time step; the settings of the run it stopped in and the steps it ran.
-The random forces of Langevin dynamics go on as they would have: each atom draws
-its noise from the seed, its index and the number of draws made, on the processor
-and the GPU alike, and the file keeps how far each seed that was given has come, so
-that later runs with it [go on in its sequence](ensembles.md#seeds-over-several-runs).
+`resume(*, progress=None, cancel=None)` finishes the run during which the file was written.
 
-It holds no potential, which `load` takes again, and no frames: those that
-`save_every` keeps stay in memory; [`iterate`](records.md#frames-in-files) writes
-them to a file as the run goes, which a crash leaves as far as it got. A file is
-read only by the version of MDAPY that wrote it, as LAMMPS's own; `load` reads
-MDAPY's objects, NumPy arrays and polars tables only, and refuses a file that
-holds anything else.
+## What a file contains { #what-a-file-holds }
+
+A restart file contains everything the dynamics needs, except the potential:
+
+- the atoms with all their columns, the box, the time step, and the current step and time;
+- the rows of `thermo` recorded so far;
+- the variables of the thermostats and barostats, of [MSST](msst.md) and of the
+  [Hugoniostat](hugoniostat.md);
+- the state of every [control](controls.md), such as the deformation, walls, indenters, heat
+  baths and the adaptive time step;
+- the settings of the interrupted run and the number of steps it had done;
+- how far each `seed` has come.
+
+Because of the last item, the random forces of Langevin dynamics continue as if the run had
+not stopped. MDAPY computes the noise of each atom from the seed, the index of the atom and
+the number of draws so far, on the processor and the GPU alike. Later runs with the same
+seed [continue its sequence](ensembles.md#seeds-over-several-runs) too.
+
+The file does not contain the frames that `save_every` keeps in memory, so they are lost in
+a crash. To keep them, write them to a file during the run with
+[`iterate`](records.md#frames-in-files). After a crash that file ends at the last frame
+written.
+
+Only the version of MDAPY that wrote a file can read it. For safety, `load` accepts only
+objects of MDAPY, NumPy arrays and polars tables, and refuses a file that contains anything
+else.
 
 ## Errors
 
-`run` and `iterate` raise `InvalidParameter` for `restart_every` without
-`restart`, or not a positive integer, a `restart` that is not a path, a file
-that cannot be written, and a LAMMPS calculator. `load` raises it for a file
-that is not a restart file of this version of MDAPY, a potential of another
-kind than the file's, or too few `others`; `resume` when no run stopped in the
-file.
+| Raised by | `InvalidParameter` when |
+|---|---|
+| `run`, `iterate` | `restart_every` is given without `restart`, or is not a positive integer; `restart` is not a path; the file cannot be written; the dynamics runs in LAMMPS |
+| `save` | the file cannot be written; the dynamics runs in LAMMPS; the frames of an `iterate` are being read |
+| `load` | the file cannot be read, or is not a restart file of this version of MDAPY; the potential is of another kind than the one of the file; `others` has too few potentials |
+| `resume` | the file was written between two runs, so there is no run to finish |

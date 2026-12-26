@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2146,15 +2146,19 @@
 
 
 <h1 id="peierls-stress-of-a-screw-dislocation-in-iron">Peierls stress of a screw dislocation in iron<a class="headerlink" href="#peierls-stress-of-a-screw-dislocation-in-iron" title="Permanent link">&para;</a></h1>
-<p>The stress that moves a dislocation at 0 K, from atoms: a cylinder with a 1/2⟨111⟩ screw
-dislocation is sheared in small steps, relaxed after each, until its core leaves its place.
-Nothing but the potential enters, unlike the
-<a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, which does not hold for this core:
-it does not spread in one plane.</p>
+<p>The Peierls stress is the stress that moves a dislocation at 0 K. This page computes it
+for a 1/2⟨111⟩ screw dislocation in iron directly from the atoms. A cylinder that contains
+the dislocation is sheared in small steps and relaxed after each step, until the core of
+the dislocation leaves its place.</p>
+<p>The potential is the only input. The <a href="../../properties/peierls-nabarro/">Peierls–Nabarro
+model</a> is a simpler way to a Peierls stress, but it is
+not valid for this core, which does not spread in a single plane.</p>
 <h2 id="the-dislocation">The dislocation<a class="headerlink" href="#the-dislocation" title="Permanent link">&para;</a></h2>
-<p>The model of <a href="../../structures/build/dislocations/">Dislocations</a>, with a shell of atoms held
-at its elastic field, relaxed with the EAM potential of Zhou et al. The atoms are moved a
-little at random before, or a core of high symmetry would stay as built:</p>
+<p>The cylinder is the model described in
+<a href="../../structures/build/dislocations/">Dislocations</a>. A shell of atoms at its surface is
+held at the elastic field of the dislocation, and the other atoms are relaxed with the EAM
+potential of Zhou et al. Before the relaxation, these atoms are moved slightly at random.
+Without this, a core of high symmetry could stay as it was built:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DifferentialDisplacement</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">DISLOCATIONS</span><span class="p">,</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">dislocation_cylinder</span>
@@ -2170,8 +2174,9 @@ little at random before, or a core of high symmetry would stay as built:</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">core</span> <span class="o">=</span> <span class="n">core</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">positions</span><span class="o">=</span><span class="n">core</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">+</span> <span class="n">kick</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">core</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">iron</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
 </code></pre></div>
-<p>Its core is where three columns of atoms are a third of the Burgers vector apart, the
-largest <a href="../../analysis/dislocation-cores/">differential displacements</a>:</p>
+<p>To find the core, look for the three neighboring columns of atoms that are shifted against
+each other by a third of the Burgers vector. They have the largest <a href="../../analysis/dislocation-cores/">differential
+displacements</a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">burgers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">]</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">displacements</span> <span class="o">=</span> <span class="n">DifferentialDisplacement</span><span class="p">(</span><span class="n">perfect</span><span class="p">,</span> <span class="n">burgers</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">1.2</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2183,10 +2188,11 @@ largest <a href="../../analysis/dislocation-cores/">differential displacements</
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="k">return</span> <span class="p">((</span><span class="n">pairs</span><span class="o">.</span><span class="n">start</span> <span class="o">+</span> <span class="n">pairs</span><span class="o">.</span><span class="n">end</span><span class="p">)[</span><span class="n">largest</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="the-stress">The stress<a class="headerlink" href="#the-stress" title="Permanent link">&para;</a></h2>
-<p>A shear stress <span class="arithmatex">\(\sigma_{yz}\)</span> pushes the screw dislocation along x. The strain it takes comes from the
-elastic constants in the axes of the model; a crystal turned like this one couples it to
-other shears, which are strained too, so that the stress is this one alone. Every atom, those of
-the shell as well, is displaced by it, and the movable ones relax:</p>
+<p>A shear stress <span class="arithmatex">\(\sigma_{yz}\)</span> pushes the screw dislocation along x. The elastic constants,
+computed in the axes of the model, give the strain that produces this stress. In a crystal
+with this orientation, the shear is coupled to other shears. These are strained too, so
+that <span class="arithmatex">\(\sigma_{yz}\)</span> is the only stress. In each step, all atoms are displaced by this
+strain, including those of the shell, and then the movable atoms relax:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">axes</span> <span class="o">=</span> <span class="n">DISLOCATIONS</span><span class="p">[</span><span class="s2">"bcc screw"</span><span class="p">]</span><span class="o">.</span><span class="n">orientation</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Fe"</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">constants</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">iron</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>  <span class="c1"># GPa, xx yy zz yz xz xy</span>
@@ -2217,31 +2223,35 @@ the shell as well, is displaced by it, and the movable ones relax:</p>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/peierls-stress"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="A screw dislocation of iron under stress" src="../images/peierls-stress.png" /></p>
-<p><em>Left: the distance of the core from its place against the stress. Right: the
+<p><em>Left: the distance of the core from its first place against the shear stress. Right: the
 differential displacements of the core without stress.</em></p>
-<p>The core does not move at all up to 0.9 GPa, and leaves its place at 1.0 GPa: the Peierls stress of
-this potential for this direction of shear, to the step of 0.1 GPa. It stops part of the way
-to the next place and goes on at 1.2 GPa, farther with each increase, as the shell pulls it back
-the more. It does not go along x, where the stress pushes hardest, but aslant.</p>
+<p>The core does not move at all up to 0.9 GPa and leaves its place at 1.0 GPa. This is the
+Peierls stress of this potential for this direction of shear, with the step of 0.1 GPa as
+its uncertainty. The core first stops part of the way to the next place. It moves on only
+at 1.2 GPa and again at 1.4 GPa. Each further step needs more stress, because the shell
+pulls the core back more strongly the farther it goes. The stress pushes the core along x,
+but it moves at an angle to x.</p>
 <h2 id="how-sure-the-number-is">How sure the number is<a class="headerlink" href="#how-sure-the-number-is" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>The step.</strong> The stress lies between the last at which the core stays and the first at which it
-  does not; smaller steps narrow it.</li>
-<li><strong>The size.</strong> The shell is held at the field of a dislocation at the center, and pulls a core that
-  moves back. At a radius of 50 Å the core left its place at the same stress.</li>
-<li><strong>The direction.</strong> Screw dislocations of bcc metals do not follow the resolved shear stress alone:
-  another plane of shear, or stresses that do no work on the dislocation, can change it.</li>
-<li><strong>The potential.</strong> The core and its Peierls stress differ much from one potential to another; compare
-  the core with that of density functional theory first.</li>
+<li><strong>The step.</strong> The Peierls stress lies between the last stress at which the core stays
+  and the first at which it does not. Smaller steps bring the two closer together.</li>
+<li><strong>The size.</strong> The shell is held at the field of a dislocation in the center, and pulls a
+  core that has moved back. With a radius of 50 Å, the core left its place at the same
+  stress.</li>
+<li><strong>The direction.</strong> The motion of screw dislocations in bcc metals does not depend on the
+  resolved shear stress alone. Another plane of shear can change the Peierls stress, and
+  so can stresses that do no work on the dislocation.</li>
+<li><strong>The potential.</strong> The core and its Peierls stress differ greatly between potentials.
+  First compare the core with that from DFT.</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../analysis/dislocation-cores/">Dislocation cores</a> and
   <a href="../../structures/build/dislocations/">Dislocations</a>.</li>
-<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, for cores that spread in their
-  glide plane.</li>
-<li><a href="../../simulation/minimize/">Energy minimization</a> and
-  <a href="../../properties/elastic-constants/">Elastic constants</a>.</li>
+<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, for cores that spread in
+  their glide plane.</li>
+<li><a href="../../simulation/minimize/">Energy minimization</a> and <a href="../../properties/elastic-constants/">Elastic
+  constants</a>.</li>
 </ul>
 <p>Next: <a href="../elastic-anisotropy/">Elastic anisotropy of copper and titanium</a>.</p>
 

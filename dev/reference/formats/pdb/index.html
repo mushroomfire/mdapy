@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1995,10 +1995,9 @@
 
 
 <h1 id="pdb">PDB<a class="headerlink" href="#pdb" title="Permanent link">&para;</a></h1>
-<p>The format <code>pdb</code> reads the files of the Protein Data Bank: the atoms of each
-model, their names and residues, the cell and the bonds of the <code>CONECT</code>
-records. Files with extension <code>.pdb</code> or <code>.ent</code> are recognized. MDAPY reads
-PDB files but does not write them.</p>
+<p>MDAPY reads the files of the Protein Data Bank, but does not write them. It takes from them the
+atoms of each model with their names and residues, the cell, and the bonds of the <code>CONECT</code> records.
+<code>read</code> recognizes the format <code>pdb</code> by the extension <code>.pdb</code> or <code>.ent</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2037,8 +2036,8 @@ PDB files but does not write them.</p>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="Ethanol" src="../images/ethanol.png" /></p>
-<p><em>Ethanol read from the PDB text above: carbon (gray), oxygen (red) and
-hydrogen (white).</em></p>
+<p><em>Ethanol, read from the PDB text above, with carbon in gray, oxygen in red and hydrogen in
+white.</em></p>
 <h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2057,7 +2056,7 @@ hydrogen (white).</em></p>
 <tr>
 <td><code>ATOM</code>, <code>HETATM</code></td>
 <td>serial 7–11</td>
-<td><code>id</code>; the number of the atom where the serial is not a number; 1 to N, with a warning, where serials repeat</td>
+<td><code>id</code>; the number of the atom where the serial is not a number; 1 to N for all atoms if serials repeat</td>
 </tr>
 <tr>
 <td></td>
@@ -2067,7 +2066,7 @@ hydrogen (white).</em></p>
 <tr>
 <td></td>
 <td>residue name 18–20, residue number 23–26</td>
-<td><code>residue</code>, <code>residue_number</code></td>
+<td><code>residue</code>, <code>residue_number</code>, 0 where it is not a number</td>
 </tr>
 <tr>
 <td></td>
@@ -2077,7 +2076,7 @@ hydrogen (white).</em></p>
 <tr>
 <td></td>
 <td>element 77–78</td>
-<td><code>element</code>; without one, the element of the atom name: its second column when the first is blank or a digit (<code>CA</code> is carbon, <code>1HB</code> hydrogen), hydrogen for a name of four characters that starts with H (<code>HG11</code>), else its first two letters if they are an element (<code>CL1</code> is chlorine), else its first. <code>D</code> and <code>T</code> are hydrogen, and the file then gives a <code>mass</code> column with the masses of the isotopes</td>
+<td><code>element</code>; without one, the element of the atom name: its second column when the first is blank or a digit (<code>CA</code> is carbon, <code>1HB</code> hydrogen), hydrogen for a name of four characters that starts with H (<code>HG11</code>), else its first two letters if they are an element (<code>CL1</code> is chlorine), else its first. <code>D</code> and <code>T</code> are hydrogen, and the system then has a column <code>mass</code> with the masses of the isotopes</td>
 </tr>
 <tr>
 <td><code>MODEL</code>, <code>ENDMDL</code></td>
@@ -2096,24 +2095,31 @@ hydrogen (white).</em></p>
 </tr>
 </tbody>
 </table>
-<p>The <code>CRYST1</code> record before the first atom or model gives the cell of every
-model, unless a model has its own. Without a <code>CRYST1</code> record, or with one
-of 1 Å, as some programs write for molecules, the box encloses the atoms
-and is not periodic. Other records, and the chains, occupancies and temperature
-factors of atoms, are left out.</p>
-<p>Of an atom with alternate locations (column 17) the first in the file is kept,
-and of two residues at one place the first; a warning names the atoms left out,
-whose bonds go with them. Serials repeat in files of more than 99,999 atoms,
-which the five columns cannot hold: a bond to a serial that more than one atom
-has is left out, with a warning.</p>
-<p>The bonds are those of <code>CONECT</code> only; OVITO also bonds atoms close enough,
-as <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> does.</p>
+<p><strong>The cell.</strong> The <code>CRYST1</code> record before the first atom or model applies to every model, unless a
+model has its own. Some programs write a cell of 1 Å × 1 Å × 1 Å for molecules. With such a
+record, or without any, the box encloses the atoms and is not periodic.</p>
+<p><strong>The bonds</strong> come only from <code>CONECT</code>. To bond all atoms that are close enough, as OVITO also
+does, use <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a>.</p>
+<p><strong>Alternate locations.</strong> Column 17 marks an atom that the file gives at several locations. MDAPY
+keeps the first of them in the file. If two residues share one place, it keeps the first residue. A
+warning names the atoms that are left out, and their bonds are left out too.</p>
+<p><strong>Repeated serials.</strong> The five columns of the serial cannot hold numbers above 99,999, so serials
+repeat in larger files. MDAPY then numbers the atoms from 1 and warns you. It leaves out a <code>CONECT</code>
+bond to a serial that several atoms have, with a warning, because the file does not say which atom
+is meant.</p>
+<p>MDAPY ignores all other records, and the chains, occupancies and temperature factors of the atoms.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> at the line of
-the fault for: a cell parameter or coordinate that is not a number, an atom
-record that ends before its coordinates, an atom whose element cannot be
-told, a <code>CONECT</code> record with a word that is not a serial, and a bond to an
-atom the model lacks.</p>
+<p>When a file cannot be read, <code>read</code> raises
+<a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>
+and names the line. This happens in these situations:</p>
+<ul>
+<li>the file has no <code>ATOM</code> or <code>HETATM</code> record;</li>
+<li>a parameter of the cell or a coordinate is not a number, or an atom record ends before its
+  coordinates;</li>
+<li>MDAPY cannot determine the element of an atom;</li>
+<li>a <code>CONECT</code> record contains a word that is not a serial, or names an atom that the model does not
+  have.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../structures/io/">Reading and writing files</a></li>

@@ -1,9 +1,11 @@
 # Grain boundary energy
 
-`grain_boundary_energy` finds the structure of a [grain boundary](../structures/build/grain-boundaries.md)
-of a cubic or a hexagonal crystal and its energy. The two grains can slide along each other and the boundary
-can hold more or fewer atoms, and each choice relaxes to a structure of its own; the function tries
-many, relaxes each with the calculator, and keeps the lowest.
+The orientation of two grains and the plane between them do not yet determine a [grain
+boundary](../structures/build/grain-boundaries.md). The grains can still slide along each
+other, and the boundary can contain more or fewer atoms. Each choice relaxes to another
+structure with another energy. `grain_boundary_energy` tries many of them for a cubic or a
+hexagonal crystal, relaxes each with the calculator, and returns the structure of lowest
+energy.
 
 ```python
 from mdapy.build import GrainBoundary, build_crystal
@@ -20,7 +22,7 @@ result.excess_volume  # Å, about 0.41
 result.system  # the relaxed structure
 ```
 
-The starts relax to very different energies, so one relaxation from the grains as they are cut is not enough:
+You cannot skip the search, because the starts relax to very different energies:
 
 ```python
 import numpy as np
@@ -28,8 +30,8 @@ import numpy as np
 np.sort(result.energies)[[0, -1]]  # J/m², the lowest and the highest of the starts
 ```
 
-The atoms at the boundary, by their
-[centro-symmetry parameter](../analysis/csp.md):
+This draws the relaxed boundary, with the atoms colored by their [centro-symmetry
+parameter](../analysis/csp.md):
 
 ```python
 from mdapy.identify import CentroSymmetryParameter
@@ -49,13 +51,13 @@ write_png(
 
 ![The relaxed boundary](images/grain-boundary-energy.png)
 
-*The relaxed boundary Σ5 (310) of copper seen along [001], a row of kites; the atoms away
-from it have the parameter zero of the perfect crystal.*
+*The relaxed boundary Σ5 (310) of copper, seen along [001]. The atoms at the boundary form a
+row of kites. Away from it the parameter is zero, as in the perfect crystal.*
 
 ## The crystal first
 
-The crystal must have the lattice constant of the calculator: strained, it would add the energy of
-the strain to that of the boundary. Relax the cell first:
+The crystal must have the lattice constant of the calculator. Otherwise it is strained, and
+the energy of the strain is added to that of the boundary. Relax the cell first:
 
 ```python
 from mdapy.simulation import minimize
@@ -63,10 +65,12 @@ from mdapy.simulation import minimize
 crystal = minimize(crystal, copper, cell="isotropic", max_stress=1e-4).system
 ```
 
-For a hexagonal crystal use `cell="axes"`, which relaxes c/a too. A stress of the crystal above
-0.1 GPa gives a warning.
+For a hexagonal crystal use `cell="axes"`, which also relaxes c/a. MDAPY warns you if a
+stress of the crystal is above 0.1 GPa.
 
 ## Twins of hexagonal crystals
+
+For a twin boundary, pass a `TwinBoundary` with the twin plane:
 
 ```python
 from mdapy.build import TwinBoundary
@@ -86,88 +90,109 @@ twin.energy  # J/m², about 0.106
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `crystal` | `System` | | | the cubic or hexagonal cell, as for [`build_bicrystal`](../structures/build/grain-boundaries.md#parameters), with an inversion center |
+| `crystal` | `System` | | | the cubic or hexagonal cell, as for [`build_bicrystal`](../structures/build/grain-boundaries.md#parameters). It must have an inversion center |
 | `boundary` | `GrainBoundary` or `TwinBoundary` | | | the [boundary](../structures/build/grain-boundaries.md) |
-| `calculator` | `Calculator` | | | any [calculator](../simulation/potentials/calculators.md) with energies, forces and the virial |
-| `spacing` | float64 | `0.7` | Å | the largest distance between the translations tried |
-| `repeat` | 2 int32 | `(1, 1)` | | periods of the boundary in the cell |
+| `calculator` | `Calculator` | | | any [calculator](../simulation/potentials/calculators.md) that gives energies, forces and the virial |
+| `spacing` | float64 | `0.7` | Å | the largest distance between two shifts of the grains that are tried |
+| `repeat` | 2 int32 | `(1, 1)` | | the number of periods of the boundary in the cell, along both directions |
 | `thickness` | float64 | `30.0` | Å | the thickness of each grain in the search |
-| `max_force` | float64 | `1e-3` | eV/Å | the convergence of the last minimizations |
-| `max_steps` | int32 | `10000` | | the largest number of steps of each minimization |
+| `max_force` | float64 | `1e-3` | eV/Å | the largest force left after the final relaxations |
+| `max_steps` | int32 | `10000` | | the largest number of steps of each relaxation |
 
-The starts are the translations of the second grain on a grid over the period of the boundary,
-without those that symmetry makes alike; every way to cut the crystal between two of its
-planes; and, for one kind of atoms, 0 to a whole lattice plane of atoms
-removed, after which the boundaries repeat. Each start relaxes with
-[`minimize(cell="c")`](../simulation/minimize.md), in which the grains come apart and slide
-while the plane keeps the lattice of the crystal. The lowest relax again with grains of twice the
-thickness, to `max_force`, and the least of these is the result.
+### How it searches
 
-The number of starts grows with the period of the boundary, `repeat` and the atoms of a plane.
-The energies of six boundaries of copper, iron and tungsten were the same to 0.1 mJ/m² with
-a `spacing` of 0.7 and 0.35 Å. Covalent crystals need a finer grid, as few starts reach the
-structures without broken bonds: Σ5 (310) of silicon with the potential of Tersoff (1988) gives
-1.09, 0.654 and 0.632 J/m² at 1.0, 0.7 and 0.35 Å. Lower the `spacing` until the energy stays.
+The starts differ in three ways:
+
+- **The shift.** The second grain is shifted along the boundary. The shifts form a grid over
+  the period of the boundary, and those that are equivalent by symmetry are left out.
+- **The cut.** If the crystal can be cut between different planes, all cuts are tried.
+- **The number of atoms.** In a crystal of one kind of atoms, atoms at the boundary are
+  removed one by one. The first start removes just enough that no two atoms are closer than
+  half the nearest distance of the crystal. The last one removes a whole lattice plane more,
+  after which the same boundaries come again.
+
+Each start is relaxed with [`minimize(cell="c")`](../simulation/minimize.md). The grains can
+then move apart and slide, while the lattice in the plane of the boundary stays that of the
+crystal. The boundaries of lowest energy are relaxed again to `max_force`, with grains twice
+as thick. The lowest of these energies is the result.
+
+### How fine the search must be
+
+The number of starts grows with the period of the boundary, with `repeat` and with the
+number of atoms in a plane. For six boundaries of copper, iron and tungsten, a `spacing` of
+0.7 Å and one of 0.35 Å gave the same energies to 0.1 mJ/m².
+
+Covalent crystals need a finer grid, because only few starts reach the structures without
+broken bonds. For Σ5 (310) of silicon with the potential of Tersoff (1988), the search gives
+1.09, 0.654 and 0.632 J/m² at 1.0, 0.7 and 0.35 Å. Reduce `spacing` until the energy no
+longer changes.
 
 ## Results
 
-A `GrainBoundaryResult`:
+The function returns a `GrainBoundaryResult`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
-| `energy` | float64 | J/m² | the least energy found per area, with grains of twice `thickness` |
-| `energy_ev` | float64 | eV/Å² | the same |
-| `excess_volume` | float64 | Å | the volume the boundary adds, per area |
-| `translation` | (2,) float64 | Å | the shift of the second grain in the relaxed structure, to a period; where the search began is in `translations` |
-| `removed` | int32 | | atoms removed at the boundary |
-| `fraction` | float64 | | the same as a fraction of a lattice plane, from 0 to 1 |
+| `energy` | float64 | J/m² | the lowest energy found per area, with grains of twice `thickness` |
+| `energy_ev` | float64 | eV/Å² | the same energy in other units |
+| `excess_volume` | float64 | Å | the volume that the boundary adds, per area |
+| `translation` | (2,) float64 | Å | the shift of the second grain in the relaxed structure, within one period. The shift with which its search began is in `translations` |
+| `removed` | int32 | | the number of atoms removed at the boundary |
+| `fraction` | float64 | | the same number as a fraction of a lattice plane, from 0 to 1, without whole planes |
 | `area` | float64 | Å² | the area of the boundary |
-| `converged` | bool | | whether twice the thickness changes the energy by less than 5 mJ/m² or 1 % |
-| `thickness_change` | float64 | J/m² | that change |
-| `system` | `System` | | the relaxed structure, with the `grain` column and two like boundaries |
-| `translations` | (C, 2) float64 | Å | the shift with which each start began |
+| `converged` | bool | | whether the energy changes by less than 5 mJ/m², or less than 1 %, when the grains become twice as thick |
+| `thickness_change` | float64 | J/m² | this change: the energy with the thicker grains minus that with `thickness` |
+| `system` | `System` | | the relaxed structure with the `grain` column. It contains two equivalent boundaries |
+| `translations` | (C, 2) float64 | Å | the shift of each start before the relaxation |
 | `removals` | (C,) int64 | | the atoms removed in each start |
-| `energies` | (C,) float64 | J/m² | the energy to which each start relaxed; NaN where it failed |
-| `excess_volumes` | (C,) float64 | Å | the excess volume of each start, relaxed |
+| `energies` | (C,) float64 | J/m² | the energy of each start after the relaxation; NaN if it failed |
+| `excess_volumes` | (C,) float64 | Å | the excess volume of each start after the relaxation |
 
-With `converged` false there is a warning: raise `thickness`.
+If `converged` is `False`, you also get a warning. Use a larger `thickness` then.
 
 ## Limits
 
-- The energy is the least of the structures tried, so an upper bound of the true one. For copper,
-  Frolov et al. found with simulations at high temperature the split kites of Σ5 (310) and
-  (210), at 0.911 and 0.936 J/m²: that of (210) is lower than the kites found here, and this
-  search does not find it.
-- Some boundaries rebuild over several periods, which a cell of one period cannot hold. With
-  `repeat` the cell is larger, and a part of a plane of atoms can be removed; the starts with
-  whole planes still repeat with the period, and so do the structures they relax to.
-- In thin grains the two boundaries of the box can lower each other's energy, or move, meet and leave
-  the perfect crystal or one slab, as those of the twin {10-12} of magnesium do in grains of 15 Å.
-  `energies` then holds values that are too low, down to zero. The result does not: a structure
-  in which a boundary has swept over the center of a grain is not taken.
-- The temperature is 0 K.
-- The potentials of `EAM.zhou` end near the fifth shell of fcc without going to zero, so the energies carry steps
-  of some 0.1 mJ/m².
+- **The true energy may be lower.** The search returns the lowest structure that it tried,
+  so its energy is an upper bound. For Σ5 (310) and (210) of copper, Frolov et al. found
+  split kites in simulations at high temperature, with 0.911 and 0.936 J/m². For (210) this
+  is lower than the kites found here, and this search does not find them.
+- **Some boundaries rebuild over several periods**, and a cell of one period cannot contain
+  such a structure. With a larger `repeat` it can, and a part of a lattice plane can be
+  removed. However, all starts from which only whole planes are removed still repeat with
+  the period, and so do the structures to which they relax.
+- **Thin grains** can give wrong energies in `energies`, down to zero. The box contains two
+  boundaries, which can attract each other, move and meet, and then leave a perfect crystal
+  or a single slab. The twin {10-12} of magnesium does this in grains of 15 Å. The final
+  result is not affected, because MDAPY rejects a structure in which a boundary has moved
+  over the center of a grain.
+- **The temperature is 0 K.**
+- **The potentials of `EAM.zhou`** end near the fifth shell of fcc without going to zero, so
+  their energies have steps of about 0.1 mJ/m².
 
 ## Compounds
 
-A compound needs an inversion center, as in rock salt, CsCl and L1<sub>2</sub>; without one, as in
-zinc blende, the two boundaries of the box differ and only the mean of their energies is
-defined. No atoms are removed, and only the cuts that keep the composition are tried: a boundary
-with other atoms than the crystal has an energy that depends on their chemical potentials.
+A compound needs an inversion center, as rock salt, CsCl and L1<sub>2</sub> have. Zinc
+blende has none. The two boundaries in the box would then be different, and only the mean of
+their energies would be defined.
+
+For a compound no atoms are removed, and only cuts that keep the composition are tried. The
+energy of a boundary with another composition would depend on the chemical potentials of the
+elements.
 
 ## Checks
 
-Copper with the potential of [Mishin et al. 2001](../reference/references.md#mishin2001), against
-the kites of [Frolov et al. 2013](../reference/references.md#frolov2013):
+We compared copper, with the potential of [Mishin et al.
+2001](../reference/references.md#mishin2001), with the kites of [Frolov et al.
+2013](../reference/references.md#frolov2013):
 
 | Boundary | Energy (J/m²) | Published | Excess volume (Å) | Published |
 |---|---|---|---|---|
 | Σ5 (310) | 0.9048 | 0.9047 | 0.316 | 0.316 |
 | Σ5 (210) | 0.9511 | 0.951 | 0.322 | 0.322 |
 
-The twins of zirconium with the potential of Mendelev and Ackland (2007), a = 3.234 Å and c/a = 1.598,
-against [MacKain et al. 2017](../reference/references.md#mackain2017):
+The twins of zirconium use the potential of Mendelev and Ackland (2007), with a = 3.234 Å
+and c/a = 1.598. The published values are from [MacKain et al.
+2017](../reference/references.md#mackain2017):
 
 | Twin | Energy (J/m²) | Published |
 |---|---|---|
@@ -176,34 +201,40 @@ against [MacKain et al. 2017](../reference/references.md#mackain2017):
 | {10-12} | 0.265 | 0.264 |
 | {11-21} | 0.144 | 0.144 |
 
-Σ5 (310) of silicon with the potential of Tersoff (1988) gives 0.632 J/m² with a `spacing` of
-0.35 Å, where Lazebnykh and Mysovsky ([arXiv:1308.3802](https://arxiv.org/abs/1308.3802)) give
-0.63. For Σ3 (211) and Σ29 (520) they give 0.69 and 0.77 J/m², and the search in the cell of one period
-0.96 and 1.02 at 0.7 Å: it does not find their structures.
+For silicon with the potential of Tersoff (1988), the published values are from Lazebnykh
+and Mysovsky ([arXiv:1308.3802](https://arxiv.org/abs/1308.3802)). For Σ5 (310) they give
+0.63 J/m², and the search gives 0.632 J/m² with a `spacing` of 0.35 Å. For Σ3 (211) and Σ29
+(520) the search does not find their structures: they give 0.69 and 0.77 J/m², and the
+search in the cell of one period gives 0.96 and 1.02 J/m² with a `spacing` of 0.7 Å.
 
-From the same start and with the same potential, LAMMPS (`fix box/relax` along z, xz and yz) relaxes
-boundaries of copper and silicon and the four twins in an hcp crystal to the same energies as MDAPY, to 10<sup>-5</sup> J/m² or better. The coherent twin has the energy of
-[`twin_lamellae`](../structures/build/polycrystals.md) relaxed.
+We also relaxed the same starts with the same potentials in LAMMPS (`fix box/relax` along z,
+xz and yz), for boundaries of copper and silicon and for the four twins in an hcp crystal.
+The energies agree with those of MDAPY to 10<sup>-5</sup> J/m² or better. The coherent twin
+has the same energy as [`twin_lamellae`](../structures/build/polycrystals.md) after a
+relaxation.
 
 ## Errors
 
-It raises `InvalidParameter` for a crystal that is not the cell the boundary needs or has no inversion center, for
-a compound whose composition no cut keeps, and for a `spacing`, `thickness` or `max_force`
-that is not positive; `CalculationFailed` when no start relaxes, such as with too few `max_steps`, or when the two
-boundaries met in all of them.
+`InvalidParameter` is raised when
+
+- the crystal is not the cell that the boundary needs, or has no inversion center;
+- no cut keeps the composition of a compound;
+- `spacing`, `thickness` or `max_force` is not positive.
+
+`CalculationFailed` is raised when no start relaxes, for example because `max_steps` is too
+small, or when the two boundaries met in all of them.
 
 ## Definition
 
-With $E$ and $V$ the energy and the volume of the relaxed box of $N$ atoms and two boundaries of
-area $A$, and $e$ and $v$ the energy and the volume per atom of the crystal,
+The relaxed box has the energy $E$, the volume $V$ and $N$ atoms, and contains two
+boundaries of area $A$. The crystal has the energy $e$ and the volume $v$ per atom. The
+energy and the excess volume of the boundary are
 
 $$
-\gamma = \frac{E - N e}{2A}, \qquad [V] = \frac{V - N v}{2A}
+\gamma = \frac{E - N e}{2A}, \qquad [V] = \frac{V - N v}{2A}.
 $$
-
-are the energy and the excess volume of the boundary.
 
 ## See also
 
-- [Grain boundaries](../structures/build/grain-boundaries.md), to build them.
-- [Defect energies](defect-energies.md), for surfaces and stacking faults.
+- [Grain boundaries](../structures/build/grain-boundaries.md) describes how to build them.
+- [Defect energies](defect-energies.md) covers surfaces and stacking faults.

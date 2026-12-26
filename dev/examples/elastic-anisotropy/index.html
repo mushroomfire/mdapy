@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2234,28 +2234,31 @@
 
 
 <h1 id="elastic-anisotropy-of-copper-and-titanium">Elastic anisotropy of copper and titanium<a class="headerlink" href="#elastic-anisotropy-of-copper-and-titanium" title="Permanent link">&para;</a></h1>
-<p>Elastic constants hold everything about how a crystal answers a small load, but a
-6 × 6 matrix is hard to read. This page turns the constants of copper and of titanium
-into the numbers and pictures that answer the usual questions: how stiff is the crystal
-along a direction, what does a polycrystal of it do, which shear does a dislocation
-feel, and does a stretch make it wider somewhere. See
-<a href="../../properties/elastic-constants/">Elastic constants</a> for the functions
-themselves and their definitions, and <a href="../../analysis/visualization/plots/">Plots</a> for
-the figures.</p>
+<p>The elastic constants describe completely how a crystal responds to a small load, but a 6
+× 6 matrix is hard to read. This page turns the constants of copper and titanium into
+numbers and pictures that answer four common questions:</p>
+<ul>
+<li>How stiff is the crystal along a given direction?</li>
+<li>How stiff is a polycrystal of it?</li>
+<li>Which shear modulus does a dislocation feel?</li>
+<li>Does the crystal become wider in some direction when it is stretched?</li>
+</ul>
+<p>The functions and their definitions are described in <a href="../../properties/elastic-constants/">Elastic
+constants</a>, and the figures in
+<a href="../../analysis/visualization/plots/">Plots</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Cite the model and the data</p>
 <p>The MIRAP models for 16 metals and their alloys were trained with
-<a href="https://github.com/mushroomfire/mirap">mirap</a> on the data of
-<a href="../../reference/references/#song2024">Song et al. (2024)</a>. Cite that paper and
-MIRAP, as <a href="https://github.com/mushroomfire/mirap#citation">mirap's README</a> asks,
-when you use them.</p>
+<a href="https://github.com/mushroomfire/mirap">mirap</a> on the data of <a href="../../reference/references/#song2024">Song et al.
+(2024)</a>. When you use them, cite that paper and
+MIRAP, as <a href="https://github.com/mushroomfire/mirap#citation">mirap's README</a> asks.</p>
 </div>
 <!-- files: high-throughput -->
 
-<p>Download the model <a href="../high-throughput/mirap-m-unep16.txt.xz"><code>mirap-m-unep16.txt.xz</code></a>,
-from the releases of <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>, into
-the working directory; <a href="../high-throughput/">Screening alloys in many processes</a> takes
-the faster model of the same data.</p>
+<p>Download the model <a href="../high-throughput/mirap-m-unep16.txt.xz"><code>mirap-m-unep16.txt.xz</code></a> into
+the working directory. It comes from the releases of
+<a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a>. A faster model trained on
+the same data is used in <a href="../high-throughput/">Screening alloys in many processes</a>.</p>
 <h2 id="the-constants-of-copper">The constants of copper<a class="headerlink" href="#the-constants-of-copper" title="Permanent link">&para;</a></h2>
 <p>Relax the cubic crystal at zero stress, then compute its constants:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2290,15 +2293,17 @@ the faster model of the same data.</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Zener ratio 3.02
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>universal anisotropy 1.62
 </code></pre></div>
-<p>A cubic crystal has three independent constants, <span class="arithmatex">\(C_{11}\)</span>, <span class="arithmatex">\(C_{12}\)</span> and <span class="arithmatex">\(C_{44}\)</span>, the
-entries of the matrix above in Voigt order (xx, yy, zz, yz, xz, xy). Its Zener ratio
-<span class="arithmatex">\(2C_{44}/(C_{11} - C_{12})\)</span> is 1 when it is isotropic; copper's, above 3, is far from it. The universal
-anisotropy index measures the same for any crystal: zero when isotropic, 1.62 here.</p>
+<p>The rows and columns of the matrix are in the Voigt order (xx, yy, zz, yz, xz, xy). A
+cubic crystal has three independent constants, <span class="arithmatex">\(C_{11}\)</span>, <span class="arithmatex">\(C_{12}\)</span> and <span class="arithmatex">\(C_{44}\)</span>. Two
+numbers measure its anisotropy. The Zener ratio <span class="arithmatex">\(2C_{44}/(C_{11} - C_{12})\)</span> is 1 for an
+isotropic crystal. For copper it is above 3, so copper is far from isotropic. The
+universal anisotropy index is defined for any crystal and is zero for an isotropic one.
+For copper it is 1.62.</p>
 <h2 id="a-polycrystal">A polycrystal<a class="headerlink" href="#a-polycrystal" title="Permanent link">&para;</a></h2>
-<p>A polycrystal of grains in every orientation is isotropic: one bulk and one shear
-modulus describe it, and from them its Young's modulus and Poisson ratio. Its moduli
-lie between the Voigt bound, with the same strain in every grain, and the Reuss bound,
-with the same stress; the Hill average, their mean, is the usual estimate:</p>
+<p>A polycrystal with grains in every orientation is isotropic. A bulk modulus and a shear
+modulus describe it, and its Young's modulus and Poisson ratio follow from them. These
+moduli lie between two bounds. The Voigt bound assumes the same strain in every grain, and
+the Reuss bound the same stress. The usual estimate is their mean, the Hill average:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">for</span> <span class="n">average</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"voigt"</span><span class="p">,</span> <span class="s2">"reuss"</span><span class="p">,</span> <span class="s2">"hill"</span><span class="p">):</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nb">print</span><span class="p">(</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">average</span><span class="si">:</span><span class="s2">5s</span><span class="si">}</span><span class="s2">  K </span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">bulk_modulus</span><span class="p">(</span><span class="n">average</span><span class="p">)</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> GPa"</span>
@@ -2311,11 +2316,11 @@ with the same stress; the Hill average, their mean, is the usual estimate:</p>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>reuss  K 138.2 GPa  G 44.0 GPa  E 119.2 GPa  nu 0.356
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>hill   K 138.2 GPa  G 51.1 GPa  E 136.4 GPa  nu 0.335
 </code></pre></div>
-<p>The bulk modulus has no spread: a cubic crystal shrinks alike in every direction under
-pressure. The shear modulus spreads by almost a third between the bounds, as
-copper's anisotropy lies in shear.</p>
+<p>The two bounds of the bulk modulus are equal, because a cubic crystal shrinks equally in
+every direction under pressure. The bounds of the shear modulus differ by almost a third,
+because copper is anisotropic in shear.</p>
 <h2 id="stiff-and-soft-directions">Stiff and soft directions<a class="headerlink" href="#stiff-and-soft-directions" title="Permanent link">&para;</a></h2>
-<p>The Young's modulus of a single crystal depends on the direction it is pulled along:</p>
+<p>The Young's modulus of a single crystal depends on the direction in which it is pulled:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">for</span> <span class="n">direction</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]):</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">direction</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">young_modulus</span><span class="p">(</span><span class="n">direction</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GPa"</span><span class="p">)</span>
 </code></pre></div>
@@ -2323,10 +2328,10 @@ copper's anisotropy lies in shear.</p>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>[1, 1, 0] 140.5 GPa
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>[1, 1, 1] 199.9 GPa
 </code></pre></div>
-<p>Copper is almost three times stiffer along ⟨111⟩ than along ⟨100⟩, and the
-polycrystal, at 136 GPa, lies in between. The modulus along every direction is a
-surface, drawn on <a href="../../properties/elastic-constants/#along-directions">Elastic constants</a>;
-its sections in three planes are easier to read:</p>
+<p>Copper is almost three times stiffer along ⟨111⟩ than along ⟨100⟩, and the polycrystal,
+with 136 GPa, lies in between. The modulus over all directions is a surface, which is
+drawn in <a href="../../properties/elastic-constants/#along-directions">Elastic constants</a>.
+Sections of this surface in three planes are easier to read:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
@@ -2338,13 +2343,14 @@ its sections in three planes are easier to read:</p>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"images/elastic-young-sections.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="The Young's modulus of copper in the (001), (110) and (111) planes" src="../images/elastic-young-sections.png" /></p>
-<p><em>The Young's modulus of copper along the directions of three planes, as far from the
-center as its value. a: the cube face, softest along the cube axes. b: the (110) plane,
-through ⟨100⟩, ⟨110⟩ and the stiffest ⟨111⟩. c: the (111) plane, where it is the same in
-every direction, as for every cubic crystal.</em></p>
+<p><em>The Young's modulus of copper for the directions in three planes. The distance of the
+curve from the center is the modulus in that direction. a: the (001) plane, where the
+modulus is smallest along the cube axes. b: the (110) plane, which contains ⟨100⟩, ⟨110⟩
+and the stiffest direction ⟨111⟩. c: the (111) plane, where the modulus is the same in
+every direction, as in every cubic crystal.</em></p>
 <h2 id="shear-on-the-slip-planes">Shear on the slip planes<a class="headerlink" href="#shear-on-the-slip-planes" title="Permanent link">&para;</a></h2>
-<p>A shear modulus takes two directions: the normal of the plane sheared and the direction
-of the shear. Dislocations in copper glide on {111} planes along ⟨110⟩:</p>
+<p>A shear modulus depends on two directions, the normal of the sheared plane and the
+direction of the shear. In copper, dislocations glide on {111} planes along ⟨110⟩:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">slip</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">shear_modulus</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">cube</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">shear_modulus</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">soft</span> <span class="o">=</span> <span class="n">copper</span><span class="o">.</span><span class="n">shear_modulus</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
@@ -2352,11 +2358,13 @@ of the shear. Dislocations in copper glide on {111} planes along ⟨110⟩:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{111}&lt;110&gt; 33.9  {100}&lt;010&gt; 79.4  {110}&lt;1-10&gt; 26.3 GPa
 </code></pre></div>
-<p>The shear of the cube faces is <span class="arithmatex">\(C_{44}\)</span>, that of {110} along ⟨1-10⟩ is <span class="arithmatex">\((C_{11} -
-C_{12})/2\)</span>, and the slip systems, at 33.9 GPa, are much softer than the polycrystal's
-51.1 GPa. On a (111) plane the modulus is the same along every direction of the shear.
-Across each direction <span class="arithmatex">\(\mathbf n\)</span>, the shear modulus ranges between a smallest and a
-largest value over the directions of the shear; <code>elastic_surface</code> draws either:</p>
+<p>The modulus for shear on the cube faces is <span class="arithmatex">\(C_{44}\)</span>, and that for shear on {110} along
+⟨1-10⟩ is <span class="arithmatex">\((C_{11} - C_{12})/2\)</span>. The modulus of the slip systems is 33.9 GPa, much smaller
+than the 51.1 GPa of the polycrystal. On a (111) plane, it is the same for every direction
+of shear.</p>
+<p>On most other planes, the shear modulus lies between a smallest and a largest value,
+depending on the direction of shear. <code>elastic_surface</code> draws either of them for every
+normal <span class="arithmatex">\(\mathbf n\)</span> of the plane:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>        <span class="s2">"double"</span><span class="p">,</span> <span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"projection"</span><span class="p">:</span> <span class="s2">"3d"</span><span class="p">}</span>
@@ -2368,13 +2376,14 @@ largest value over the directions of the shear; <code>elastic_surface</code> dra
 <a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"images/elastic-shear.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="The smallest and the largest shear modulus of copper" src="../images/elastic-shear.png" /></p>
-<p><em>The shear modulus of copper on the plane normal to each direction: a, the smallest over
-the directions of the shear, b, the largest. Both are <span class="arithmatex">\(C_{44}\)</span> across ⟨100⟩, and they meet
-across ⟨111⟩, where the shear is the same in every direction.</em></p>
+<p><em>The shear modulus of copper on the plane normal to each direction. a: the smallest over
+the directions of shear. b: the largest. For planes normal to ⟨100⟩, both are <span class="arithmatex">\(C_{44}\)</span>.
+For planes normal to ⟨111⟩, they are also equal, because the modulus is the same in every
+direction of shear.</em></p>
 <h2 id="a-stretch-that-makes-copper-wider">A stretch that makes copper wider<a class="headerlink" href="#a-stretch-that-makes-copper-wider" title="Permanent link">&para;</a></h2>
-<p>The Poisson ratio also takes two directions: that of the stretch and that of the
-contraction across it. Stretched along [110], copper narrows strongly along [001], and
-grows along [1-10]:</p>
+<p>The Poisson ratio also depends on two directions, that of the stretch and that of the
+contraction across it. When copper is stretched along [110], it contracts strongly along
+[001] and expands along [1-10]:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">poisson_ratio</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">poisson_ratio</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copper</span><span class="o">.</span><span class="n">poisson_ratio</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -2383,11 +2392,11 @@ grows along [1-10]:</p>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>-0.115
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>0.410
 </code></pre></div>
-<p>A negative Poisson ratio along some direction is common among cubic metals
-(<a href="../../reference/references/#baughman1998">Baughman et al. (1998)</a>). Stretched along a
-cube axis, copper narrows by 0.410 in every direction across it. Drawn for the
-stretches in the cube face, the smallest ratio turns negative around ⟨110⟩, where its
-curve is dashed:</p>
+<p>A negative Poisson ratio in some direction is common among cubic metals (<a href="../../reference/references/#baughman1998">Baughman et al.
+(1998)</a>). When copper is stretched along a cube
+axis, the ratio is 0.410 in every direction across it. The next figure shows the largest
+and the smallest ratio for all stretches in the cube face. The smallest ratio is negative
+around ⟨110⟩, where its curve is dashed:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">()</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">elastic_section</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="s2">"poisson_ratio"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">extreme</span><span class="o">=</span><span class="s2">"max"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"largest"</span><span class="p">)</span>
@@ -2398,12 +2407,12 @@ curve is dashed:</p>
 <a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"images/elastic-poisson.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="The largest and the smallest Poisson ratio of copper for stretches in the cube face" src="../images/elastic-poisson.png" /></p>
-<p><em>For each direction of stretch in the (001) plane, the largest and the smallest Poisson
-ratio over the directions across it, as far from the center as their size; dashed where
-negative.</em></p>
+<p><em>The largest and the smallest Poisson ratio of copper over the directions across the
+stretch, for each direction of stretch in the (001) plane. The distance of the curve from
+the center is the size of the ratio. The curve is dashed where the ratio is negative.</em></p>
 <h2 id="titanium">Titanium<a class="headerlink" href="#titanium" title="Permanent link">&para;</a></h2>
-<p>Hexagonal titanium has five independent constants. In the box that <code>build_crystal</code>
-makes, its c axis lies along z:</p>
+<p>Hexagonal titanium has five independent constants. In the box that <code>build_crystal</code> makes,
+its c axis is along z:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">relaxed</span><span class="p">(</span><span class="s2">"hcp"</span><span class="p">,</span> <span class="mf">2.94</span><span class="p">,</span> <span class="s2">"Ti"</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">c</span><span class="o">=</span><span class="mf">4.65</span><span class="p">)</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">titanium</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">mirap</span><span class="p">)</span>
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">titanium</span><span class="o">.</span><span class="n">constants</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
@@ -2419,10 +2428,10 @@ makes, its c axis lies along z:</p>
 <a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>[121.2 121.2 160.8]
 <a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>[0.00313 0.00283]
 </code></pre></div>
-<p><span class="arithmatex">\(C_{66}\)</span> is <span class="arithmatex">\((C_{11} - C_{12})/2\)</span>, and in the basal plane every direction is alike: the
-Young's modulus is 121.2 GPa along x and along y, and along any direction between them.
-Along the c axis it is 160.8 GPa, and under pressure the crystal shrinks some 10 % less
-along c than across it. A plane through the c axis shows both:</p>
+<p><span class="arithmatex">\(C_{66}\)</span> is <span class="arithmatex">\((C_{11} - C_{12})/2\)</span>, and all directions in the basal plane are equivalent.
+The Young's modulus is 121.2 GPa along x, along y, and along any direction between them.
+Along the c axis it is 160.8 GPa. Under pressure, the crystal shrinks about 10 % less
+along c than across it. A plane that contains the c axis shows both:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">elastic_section</span><span class="p">(</span><span class="n">titanium</span><span class="p">,</span> <span class="n">normal</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">)</span>
@@ -2432,12 +2441,13 @@ along c than across it. A plane through the c axis shows both:</p>
 <a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"images/elastic-titanium.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="The Young's modulus and the linear compressibility of titanium in a plane through its c axis" src="../images/elastic-titanium.png" /></p>
-<p><em>Titanium along the directions of the x-z plane, its c axis upward: a, the Young's
-modulus; b, the linear compressibility.</em></p>
+<p><em>Titanium in the directions of the x-z plane, with the c axis upward. a: the Young's
+modulus. b: the linear compressibility.</em></p>
 <h2 id="a-crystal-in-other-axes">A crystal in other axes<a class="headerlink" href="#a-crystal-in-other-axes" title="Permanent link">&para;</a></h2>
-<p>The constants, and every direction given to these functions, are in the axes of the
-box. Build copper with [1-10], [11-2] and [111] along x, y and z, and its constants
-change, as they are those of the turned crystal, but nothing physical does:</p>
+<p>The constants, and every direction that you give to these functions, refer to the axes of
+the box. The following code builds copper with [1-10], [11-2] and [111] along x, y and z.
+Its matrix of constants changes, because the crystal is turned, but its physical
+properties do not:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">turned</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="n">relaxed</span><span class="p">(</span>
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>        <span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.63</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">orientation</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
@@ -2457,13 +2467,14 @@ change, as they are those of the turned crystal, but nothing physical does:</p>
 <a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>199.9 GPa along z
 <a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>universal anisotropy 1.62
 </code></pre></div>
-<p>Along z, now [111], the Young's modulus is that of ⟨111⟩ above, and the anisotropy
-index, which belongs to the crystal and not to its axes, is the same.</p>
+<p>The z axis is now along [111], and the Young's modulus along it is the one found for ⟨111⟩
+above. The anisotropy index is also the same, because it is a property of the crystal and
+does not depend on the axes.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../properties/elastic-constants/">Elastic constants</a>.</li>
-<li><a href="../../simulation/potentials/mirap/">MIRAP</a> and
-  <a href="../../simulation/minimize/">Energy minimization</a>.</li>
+<li><a href="../../simulation/potentials/mirap/">MIRAP</a> and <a href="../../simulation/minimize/">Energy
+  minimization</a>.</li>
 <li><a href="../../analysis/visualization/plots/">Plots</a>.</li>
 </ul>
 <p>Next: <a href="../argon/">Lattice dynamics of solid argon</a>.</p>

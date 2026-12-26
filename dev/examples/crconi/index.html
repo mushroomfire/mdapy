@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1695,7 +1695,7 @@
   <span class="md-ellipsis">
     
   
-    Generated training sets for aluminium
+    Generated training sets for aluminum
   
 
     
@@ -2262,42 +2262,46 @@
 
 
 <h1 id="a-machine-learned-potential-for-crconi">A machine-learned potential for CrCoNi<a class="headerlink" href="#a-machine-learned-potential-for-crconi" title="Permanent link">&para;</a></h1>
-<p>A machine-learned potential is checked against the first-principles
-calculations it learned from, and against measurements. This page takes a
-<a href="../../simulation/potentials/mirap/">MIRAP</a> model for CrCoNi alloys, trained by
-<a href="https://github.com/mushroomfire/mirap">mirap</a> on the DFT training set of
-<a href="../../reference/references/#wu2026">Wu et al. (2026)</a>, and computes the
-phonon dispersions of bcc Cr, hcp Co and fcc Ni, drawn over the DFT
-dispersions (VASP and phonopy) of the same paper, and the elastic constants
-of the CrCoNi alloy from 0 to 1000 K, against measured ones. See
-<a href="../../properties/phonons/">Phonons</a>,
-<a href="../../properties/quasi-harmonic/">Quasi-harmonic approximation</a> and
-<a href="../../properties/thermal-elastic/">Elastic constants at finite temperature</a>
-for the functions themselves.</p>
+<p>Before you use a machine-learned potential, compare it with the first-principles
+calculations it was trained on, and with measurements. This page does so for a
+<a href="../../simulation/potentials/mirap/">MIRAP</a> model of CrCoNi alloys. The model was trained
+by <a href="https://github.com/mushroomfire/mirap">mirap</a> on the DFT training set of <a href="../../reference/references/#wu2026">Wu et al.
+(2026)</a>.</p>
+<p>The page computes two properties:</p>
+<ul>
+<li>the phonon dispersions of bcc Cr, hcp Co and fcc Ni, compared with the DFT dispersions
+  (VASP and phonopy) of the same paper;</li>
+<li>the elastic constants of the CrCoNi alloy from 0 to 1000 K, compared with measurements.</li>
+</ul>
+<p>The functions themselves are described in <a href="../../properties/phonons/">Phonons</a>,
+<a href="../../properties/quasi-harmonic/">Quasi-harmonic approximation</a> and <a href="../../properties/thermal-elastic/">Elastic constants at
+finite temperature</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Cite the model and the data</p>
-<p>The training set and the DFT dispersions come from
-<a href="../../reference/references/#wu2026">Wu et al. (2026)</a>; the model was trained
-on that set by mirap's tutorial, <code>mirap train examples/crconi/input.toml</code>.
-Cite that paper and that of MIRAP,
-<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>, when you use them.</p>
+<p>The training set and the DFT dispersions come from <a href="../../reference/references/#wu2026">Wu et al.
+(2026)</a>. The model was trained on that set with the
+tutorial of mirap, <code>mirap train examples/crconi/input.toml</code>. When you use them, cite
+that paper and the paper of MIRAP, <a href="../../reference/references/#wu2026mirap">Wu et al.
+(2026)</a>.</p>
 </div>
 <!-- files: crconi -->
 
-<p>Download the model <a href="mirap.txt.xz"><code>mirap.txt.xz</code></a> (its training data are in
-the <a href="https://github.com/mushroomfire/NEP-CrCoNi">NEP-CrCoNi repository</a>) and the DFT
-dispersions
-<a href="Cr.band.dat"><code>Cr.band.dat</code></a>, <a href="Co.band.dat"><code>Co.band.dat</code></a> and
-<a href="Ni.band.dat"><code>Ni.band.dat</code></a>, and <a href="SQS.xyz"><code>SQS.xyz</code></a>, a
-special quasirandom structure of equiatomic CrCoNi with 108 atoms, into the
-working directory.</p>
-<p>The page runs on one GPU. It took 5 hours on an NVIDIA GH200 and 32 cores: 21 minutes
-for the quasi-harmonic approximation, 85 for molecular dynamics under strains and 3.2
-hours for the fluctuations of the stress.</p>
+<p>Download these files into the working directory:</p>
+<ul>
+<li>the model <a href="mirap.txt.xz"><code>mirap.txt.xz</code></a>, whose training data are in the
+  <a href="https://github.com/mushroomfire/NEP-CrCoNi">NEP-CrCoNi repository</a>;</li>
+<li>the DFT dispersions <a href="Cr.band.dat"><code>Cr.band.dat</code></a>,
+  <a href="Co.band.dat"><code>Co.band.dat</code></a> and <a href="Ni.band.dat"><code>Ni.band.dat</code></a>;</li>
+<li><a href="SQS.xyz"><code>SQS.xyz</code></a>, a special quasirandom structure (SQS) of equiatomic CrCoNi
+  with 108 atoms.</li>
+</ul>
+<p>The page needs one GPU. On an NVIDIA GH200 with 32 cores, it took 5 hours: 21 minutes for
+the quasi-harmonic approximation, 85 minutes for the MD under strains and 3.2 hours for
+the fluctuations of the stress.</p>
 <h2 id="phonons-of-cr-co-and-ni">Phonons of Cr, Co and Ni<a class="headerlink" href="#phonons-of-cr-co-and-ni" title="Permanent link">&para;</a></h2>
 <h3 id="the-crystals">The crystals<a class="headerlink" href="#the-crystals" title="Permanent link">&para;</a></h3>
-<p>Relax the conventional cell of each metal at zero pressure with the model,
-and reduce it to its primitive cell:</p>
+<p>First, relax the conventional cell of each metal at zero pressure with the model, and
+reduce it to its primitive cell:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
@@ -2327,9 +2331,9 @@ and reduce it to its primitive cell:</p>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Ni [3.5165 3.5165 3.5165]
 </code></pre></div>
 <h3 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h3>
-<p>The force constants come from displacements of the atoms in a supercell,
-by default the most nearly cubic one at least twice the cutoff of the
-model across:</p>
+<p><code>phonons</code> computes the force constants from displacements of the atoms in a supercell. By
+default, it takes the most nearly cubic supercell that is at least twice as wide as the
+cutoff of the model:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">results</span> <span class="o">=</span> <span class="p">{</span><span class="n">element</span><span class="p">:</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">mirap</span><span class="p">)</span> <span class="k">for</span> <span class="n">element</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">primitive</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">for</span> <span class="n">element</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
@@ -2339,11 +2343,11 @@ model across:</p>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Ni Phonons(1 atom, supercell of 256 cells)
 </code></pre></div>
 <h3 id="along-the-paths-of-the-dft-calculations">Along the paths of the DFT calculations<a class="headerlink" href="#along-the-paths-of-the-dft-calculations" title="Permanent link">&para;</a></h3>
-<p>The DFT dispersions follow the paths below. Their special points are given
-in units of the reciprocal vectors of the conventional cells; a matrix takes
-them to those of the primitive cells. The DFT path of Ni goes from U to K,
-two equivalent points of the Brillouin zone, as a line of its own; here the
-path breaks at U and starts again at K.</p>
+<p>The following paths are those of the DFT dispersions. Their special points are given in
+units of the reciprocal vectors of the conventional cells, and a matrix converts them to
+those of the primitive cells. The DFT path of Ni contains a separate line from U to K,
+although these two points of the Brillouin zone are equivalent. Here the path stops at U
+and starts again at K.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">paths</span> <span class="o">=</span> <span class="p">{</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="s2">"Cr"</span><span class="p">:</span> <span class="p">[[(</span><span class="s2">"N"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"Γ"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"H"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>            <span class="p">(</span><span class="s2">"P"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"Γ"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])]],</span>
@@ -2362,10 +2366,10 @@ path breaks at U and starts again at K.</p>
 <a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">bands</span><span class="p">[</span><span class="n">element</span><span class="p">]</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">element</span><span class="p">]</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">sections</span><span class="p">[</span><span class="n">element</span><span class="p">],</span> <span class="n">points</span><span class="o">=</span><span class="mi">101</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="against-dft">Against DFT<a class="headerlink" href="#against-dft" title="Permanent link">&para;</a></h3>
-<p><code>read_band_structure</code> reads the band.dat files of phonopy. Each line
-between two special points has 101 wave vectors in both, so the
-frequencies compare point by point; the DFT lines are stretched onto the
-lines of the model, whose lattice constants differ a little.</p>
+<p><code>read_band_structure</code> reads the <code>band.dat</code> files of phonopy. In both data sets, each line
+between two special points has 101 wave vectors, so the frequencies can be compared point
+by point. The lattice constants of the model differ a little from those of DFT, so the
+code stretches the DFT lines to the length of the model's lines.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_band_structure</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">dft</span> <span class="o">=</span> <span class="p">{</span><span class="n">element</span><span class="p">:</span> <span class="n">read_band_structure</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">element</span><span class="si">}</span><span class="s2">.band.dat"</span><span class="p">)</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">}</span>
@@ -2411,10 +2415,12 @@ lines of the model, whose lattice constants differ a little.</p>
 <a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/crconi-phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Phonon dispersions of bcc Cr, hcp Co and fcc Ni: the MIRAP model against DFT" src="../images/crconi-phonons.png" /></p>
+<p><em>The phonon dispersions of the three metals from the MIRAP model (solid) and from DFT
+(dashed).</em></p>
 <h3 id="converged-with-the-supercell">Converged with the supercell?<a class="headerlink" href="#converged-with-the-supercell" title="Permanent link">&para;</a></h3>
-<p>Force constants beyond the supercell are left out. Check the dispersion of
-Ni in a supercell of 6 × 6 × 6 conventional cells, given as a matrix of
-primitive cells:</p>
+<p>The calculation leaves out the force constants that reach beyond the supercell. To see how
+much this matters, compute the dispersion of Ni again in a supercell of 6 × 6 × 6
+conventional cells, given as an integer matrix in units of the primitive cell:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">matrix</span> <span class="o">=</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">conventional</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">]</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">primitive</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">]</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">)</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">],</span> <span class="n">mirap</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">again</span> <span class="o">=</span> <span class="n">larger</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">sections</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">],</span> <span class="n">points</span><span class="o">=</span><span class="mi">101</span><span class="p">)</span>
@@ -2423,14 +2429,15 @@ primitive cells:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Phonons(1 atom, supercell of 864 cells) 0.024 THz
 </code></pre></div>
-<p>The default supercell is converged to some hundredths of a THz, well below
-the differences from DFT, which are the model's own.</p>
+<p>With the default supercell, the frequencies are converged to a few hundredths of a THz.
+This is well below the differences from DFT, so those differences come from the model
+itself.</p>
 <h2 id="elastic-constants-of-crconi">Elastic constants of CrCoNi<a class="headerlink" href="#elastic-constants-of-crconi" title="Permanent link">&para;</a></h2>
 <h3 id="at-0-k">At 0 K<a class="headerlink" href="#at-0-k" title="Permanent link">&para;</a></h3>
-<p>Relax the special quasirandom structure at zero pressure, and compute its
-elastic constants from the stress under small strains, the atoms relaxed
-under each. The cell is cubic on average; average the constants over the
-three equivalent directions:</p>
+<p>Relax the special quasirandom structure at zero pressure and compute its elastic constants
+from the stress under small strains, with the atoms relaxed under each strain. The alloy
+is cubic on average, so take the mean of each constant over the three equivalent
+directions:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElasticResult</span><span class="p">,</span> <span class="n">elastic_constants</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
@@ -2455,22 +2462,21 @@ three equivalent directions:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>C11 286.7, C12 173.7, C44 144.5 GPa
 </code></pre></div>
 <h3 id="from-0-to-1000-k">From 0 to 1000 K<a class="headerlink" href="#from-0-to-1000-k" title="Permanent link">&para;</a></h3>
-<p>The <a href="../../properties/quasi-harmonic/">quasi-harmonic approximation</a>
-gives the volume of the crystal at each temperature from the free energy
-of its vibrations, and
-<a href="../../properties/thermal-elastic/"><code>thermal_elastic_constants</code></a> the
-elastic constants there, from the second derivatives of the static energy
-and of the free energy of the vibrations under strain. The structure, 10.6 Å
-across, is taken as its own supercell to keep this affordable. The sixth
-neighbours of the crystal lie at the cutoff of the model, 6 Å, and pairs of
-them cross it between the volumes; the functions of MIRAP vanish there with
-their first derivatives but not their second, so the free energy jumps a
-little where a pair crosses. Over the default volumes, 0.97 to 1.09 of the
-cell, the jump is 3 % of the change of the free energy over an eighth of their
-range, more than the 2 % that <code>quasi_harmonic</code> accepts
-(<a href="../../properties/quasi-harmonic/#crossing-the-cutoff">Crossing the cutoff</a>);
-over volumes from 0.96 to 1.11 it is within it. Volumes from 0.95 to 1.13
-give the same thermal expansion to 0.01 %.</p>
+<p>The <a href="../../properties/quasi-harmonic/">quasi-harmonic approximation</a> finds the volume of
+the crystal at each temperature from the free energy of its vibrations.
+<a href="../../properties/thermal-elastic/"><code>thermal_elastic_constants</code></a> then computes the elastic
+constants at that volume. They are the second derivatives of the static energy and of the
+free energy of the vibrations with respect to strain. The structure is 10.6 Å wide, and it
+serves as its own supercell to keep the calculation affordable.</p>
+<p>The range of volumes needs some care here. The sixth neighbors in the crystal lie near the
+cutoff of the model, 6 Å, and some pairs of them cross it from one volume to another. At
+the cutoff, the functions of MIRAP and their first derivatives vanish, but their second
+derivatives do not. The free energy therefore jumps a little where a pair crosses.</p>
+<p><a href="../../properties/quasi-harmonic/#crossing-the-cutoff"><code>quasi_harmonic</code> compares this jump</a>
+with the change of the static energy (its second difference) over an eighth of the range
+of volumes, and accepts up to 2 %. With the default volumes, 0.97 to 1.09 times that of
+the cell, the jump is 3 %. With 0.96 to 1.11, it is within the limit, so the code uses
+this range. Volumes from 0.95 to 1.13 give the same thermal expansion to 0.01 %.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">thermal_elastic_constants</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.thermodynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">quasi_harmonic</span>
@@ -2487,16 +2493,16 @@ give the same thermal expansion to 0.01 %.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>0 K: C11 278.9, C12 171.2, C44 140.7 GPa
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>0.55% larger than the static cell
 </code></pre></div>
-<p>At 0 K the two methods differ by 1.4 to 2.7 % on the same structure: the
-vibrations of the atoms at zero point expand the crystal by 0.55 %, which
-softens it, while the strains of <code>elastic_constants</code> act on the static
-crystal.</p>
+<p>The results at 0 K are 1.4 to 2.7 % lower than those of <code>elastic_constants</code> for the same
+structure. The reason is the zero-point vibration of the atoms. It expands the volume by
+0.55 % and softens the crystal, while <code>elastic_constants</code> strains the static crystal.</p>
 <h3 id="from-molecular-dynamics">From molecular dynamics<a class="headerlink" href="#from-molecular-dynamics" title="Permanent link">&para;</a></h3>
-<p>The quasi-harmonic approximation takes the anharmonic vibrations in only through the
-volume. <a href="../../properties/md-elastic/"><code>md_elastic_constants</code></a> takes them all,
-from the mean stress of molecular dynamics under small strains. Here MDAPY runs it with
-the model on a <a href="../../simulation/gpu/">GPU</a>, in 4 × 4 × 4 copies of the structure, 6912
-atoms, for 120 ps under each of the 12 strains; each temperature takes
+<p>In the quasi-harmonic approximation, the frequencies depend on the volume and the shape of
+the cell, but in a given cell the vibrations are harmonic. Molecular dynamics includes all
+of the anharmonicity. <a href="../../properties/md-elastic/"><code>md_elastic_constants</code></a> computes the
+elastic constants from the mean stress of MD runs under small strains.</p>
+<p>Here MDAPY runs the model on a <a href="../../simulation/gpu/">GPU</a> with 4 × 4 × 4 copies of the
+structure, 6912 atoms, for 120 ps under each of the 12 strains. Each temperature takes
 about 11 minutes on a GH200 (22 on a V100):</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">md_elastic_constants</span>
@@ -2518,11 +2524,11 @@ about 11 minutes on a GH200 (22 on a V100):</p>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>600 K: C11 239.2, C12 154.2, C44 120.5 GPa
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>900 K: C11 215.5, C12 144.2, C44 107.6 GPa
 </code></pre></div>
-<p>With <code>method="fluctuation"</code>, the crystal runs once more at each temperature, at
-its mean box, and the constants come from the
-<a href="../../properties/md-elastic/#from-the-fluctuations-of-the-stress">fluctuations of the stress</a>:
-1 ns at zero pressure for the mean box, then 1 ns at that box, about
-24 minutes on a GH200 at each temperature:</p>
+<p>With <code>method="fluctuation"</code>, the constants come from the <a href="../../properties/md-elastic/#from-the-fluctuations-of-the-stress">fluctuations of the
+stress</a> instead, and no
+strains are needed. At each temperature, the crystal first runs for 1 ns at zero pressure
+to find its mean box and then for 1 ns in that box. This takes about 24 minutes per
+temperature on a GH200:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">fluctuating</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="n">md_elastic_constants</span><span class="p">(</span>
@@ -2538,9 +2544,9 @@ its mean box, and the constants come from the
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>600 K: C11 239.2, C12 154.0, C44 120.6 GPa
 <a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>900 K: C11 215.6, C12 143.9, C44 107.7 GPa
 </code></pre></div>
-<p>At 300, 600 and 900 K the two methods differ by at most 0.3 GPa: the strains and
-the fluctuations of the same crystal give the same constants.</p>
-<p>Against the isothermal constants of the quasi-harmonic approximation:</p>
+<p>At 300, 600 and 900 K, the two methods agree within 0.3 GPa.</p>
+<p>The next figure compares both with the isothermal constants of the quasi-harmonic
+approximation:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">quasi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">cubic</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">thermal</span><span class="o">.</span><span class="n">isothermal</span><span class="p">])</span>
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="n">dynamic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">cubic</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">constants</span><span class="p">)</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">md</span><span class="p">])</span>
@@ -2565,27 +2571,27 @@ the fluctuations of the same crystal give the same constants.</p>
 <a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/crconi-md"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="Isothermal elastic constants of CrCoNi: quasi-harmonic against molecular dynamics" src="../images/crconi-md.png" /></p>
-<p><em>The isothermal constants of CrCoNi with the MIRAP model: lines from the quasi-harmonic
-approximation, points from molecular dynamics, by strains (filled, with their standard
-errors, smaller than the points) and by fluctuations (open squares). At 300 K
-molecular dynamics lies above the quasi-harmonic approximation by 2.5 GPa in C11 and
-1 GPa in C12 and C44. Above, the constants of molecular dynamics soften more slowly: at
-600 K C11 is 239.2 against 235.3 GPa, C12 154.2 against 151.1 GPa and C44 120.5 against
-119.3 GPa: the quasi-harmonic approximation, which takes the anharmonic vibrations in
-only through the volume, softens the crystal faster.</em></p>
-<p>Molecular dynamics treats the atoms as classical, the quasi-harmonic approximation
-quantum mechanically, with their zero-point vibrations; from 300 K on the difference is
-small for the constants, and below it the quasi-harmonic constants are the ones to use.</p>
+<p><em>The isothermal elastic constants of CrCoNi with the MIRAP model. Lines are from the
+quasi-harmonic approximation, filled points from MD under strains (their standard errors
+are smaller than the points), and open squares from the fluctuations in MD.</em></p>
+<p>At 300 K, the values from MD are higher than those of the quasi-harmonic approximation, by
+2.5 GPa for C11 and by 1 GPa for C12 and C44. When the temperature rises, C11 and C12
+decrease more slowly in MD, so the difference grows. At 600 K, C11 is 239.2 GPa in MD
+against 235.3 GPa, and C12 is 154.2 against 151.1 GPa. C44 stays close, at 120.5 against
+119.3 GPa.</p>
+<p>MD treats the atoms as classical particles. The quasi-harmonic approximation is quantum
+mechanical and includes the zero-point vibrations. From 300 K on, this difference has
+little effect on the constants. Below 300 K, use the quasi-harmonic constants.</p>
 <h3 id="against-measurements">Against measurements<a class="headerlink" href="#against-measurements" title="Permanent link">&para;</a></h3>
-<p>Measurements of the elastic moduli by resonant ultrasound are adiabatic,
-too fast for heat to flow; take the adiabatic constants and their
-Voigt–Reuss–Hill averages, and compare them with the fits of
-<a href="../../reference/references/#laplanche2018">Laplanche et al. (2018)</a> to
-their measurements of CrCoNi. Molecular dynamics gives isothermal constants;
-the adiabatic ones differ by the heat that a strain releases, taken here from
-the quasi-harmonic approximation at the same temperature. In a cubic crystal
-the difference is the same in C11 and C12 and none in C44, so it leaves the
-shear modulus as it is and raises the bulk modulus alone:</p>
+<p><a href="../../reference/references/#laplanche2018">Laplanche et al. (2018)</a> measured the elastic
+moduli of CrCoNi by resonant ultrasound and fitted them as functions of temperature.
+Ultrasound is too fast for heat to flow, so these moduli are adiabatic. The model must
+therefore be compared through its adiabatic constants, averaged over the orientations of a
+polycrystal by the Voigt–Reuss–Hill method.</p>
+<p>MD gives isothermal constants. The adiabatic ones differ by the effect of the heat that a
+strain releases, which the code takes from the quasi-harmonic approximation at the same
+temperature. In a cubic crystal, this correction is the same for C11 and C12 and zero for
+C44. It therefore raises the bulk modulus and leaves the shear modulus unchanged:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">moduli</span><span class="p">(</span><span class="n">constants</span><span class="p">):</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">    </span><span class="sd">"""Young's and shear moduli of a polycrystal, Hill averages, of each (6, 6)</span>
@@ -2644,22 +2650,22 @@ shear modulus as it is and raises the bulk modulus alone:</p>
 <a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>  900 K: 69.3, 69.1, 69.3, 69.6
 </code></pre></div>
 <p><img alt="Young's and shear moduli of CrCoNi against temperature: the MIRAP model in the quasi-harmonic approximation and in molecular dynamics, by strains and by fluctuations, against measurements" src="../images/crconi-moduli.png" /></p>
-<p>The quasi-harmonic approximation and molecular dynamics give nearly the same
-moduli, within 2.6 GPa at 300, 600 and 900 K, and the strains and the
-fluctuations within 0.5 GPa. The shear modulus follows the measurements to
-0.9 GPa; Young's modulus departs from them as the temperature rises, by 2 to
-2.5 % at 900 K.</p>
+<p><em>Young's modulus and the shear modulus of polycrystalline CrCoNi against temperature, from
+the MIRAP model by the three methods and from the fits to the measurements (crosses).</em></p>
+<p>At 300, 600 and 900 K, the quasi-harmonic approximation and MD agree within 3.0 GPa, and
+the two MD methods within 0.5 GPa. The shear modulus agrees with the measurements within
+0.9 GPa. Young's modulus deviates more as the temperature rises, and is 2 to 2.5 % too
+high at 900 K.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../properties/elastic-constants/">Elastic constants</a>,
-  <a href="../../properties/md-elastic/">Elastic constants from molecular dynamics</a> and
-  <a href="../../properties/thermal-elastic/">Elastic constants at finite temperature</a>.</li>
-<li><a href="../../properties/phonons/">Phonons</a> and
-  <a href="../../properties/quasi-harmonic/">Quasi-harmonic approximation</a>.</li>
-<li><a href="../../simulation/potentials/mirap/">MIRAP</a> and
-  <a href="../../simulation/gpu/">On the GPU</a>.</li>
+<li><a href="../../properties/elastic-constants/">Elastic constants</a>, <a href="../../properties/md-elastic/">Elastic constants from
+  molecular dynamics</a> and <a href="../../properties/thermal-elastic/">Elastic constants at finite
+  temperature</a>.</li>
+<li><a href="../../properties/phonons/">Phonons</a> and <a href="../../properties/quasi-harmonic/">Quasi-harmonic
+  approximation</a>.</li>
+<li><a href="../../simulation/potentials/mirap/">MIRAP</a> and <a href="../../simulation/gpu/">On the GPU</a>.</li>
 </ul>
-<p>Next: <a href="../aluminium-training/">Generated training sets for aluminium</a>.</p>
+<p>Next: <a href="../aluminium-training/">Generated training sets for aluminum</a>.</p>
 
 
 
@@ -2712,13 +2718,13 @@ fluctuations within 0.5 GPa. The shear modulus follows the measurements to
         
         
           
-          <a href="../aluminium-training/" class="md-footer__link md-footer__link--next" aria-label="Next: Generated training sets for aluminium">
+          <a href="../aluminium-training/" class="md-footer__link md-footer__link--next" aria-label="Next: Generated training sets for aluminum">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Generated training sets for aluminium
+                Generated training sets for aluminum
               </div>
             </div>
             <div class="md-footer__button md-icon">

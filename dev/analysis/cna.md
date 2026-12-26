@@ -1,7 +1,9 @@
 # Common neighbor analysis
 
-`CommonNeighborAnalysis` gives each atom the crystal structure of its
-neighborhood: fcc, hcp, bcc, icosahedral or other.
+Common neighbor analysis (CNA) tells you which crystal structure surrounds each atom: fcc,
+hcp, bcc, icosahedral, or none of these ("other"). It is the usual first step to find
+grains, grain boundaries, stacking faults and other defects in a metal. In MDAPY it is the
+class `CommonNeighborAnalysis`, and in most cases it needs no parameter:
 
 ```python
 import numpy as np
@@ -20,7 +22,8 @@ system = system.with_columns(result)  # the column cna_structure
 fixed = CommonNeighborAnalysis(cutoff=0.854 * a).compute(system)  # conventional
 ```
 
-In a polycrystal the atoms that are not fcc mark the grain boundaries:
+In a polycrystal, the atoms that are not fcc show where the grain boundaries are. This
+example draws all atoms, and beside them only those that are not fcc:
 
 ```python
 from mdapy.build import build_crystal, build_polycrystal
@@ -39,24 +42,32 @@ write_png("images/cna.png", np.hstack([whole, boundaries]))
 
 ![Common neighbor analysis of a polycrystal](images/cna.png)
 
-*A copper polycrystal of six grains as built, colored by structure: fcc blue,
-other white. Right: the same without the fcc atoms, which leaves the network
-of grain boundaries.*
+*A copper polycrystal of six grains, not yet relaxed. Left: all atoms, with fcc in blue and
+other in white. Right: the same without the fcc atoms, so that only the network of grain
+boundaries is left.*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `cutoff` | float64 | `None` | Å | cutoff of the neighbors and of the bonds between them; without it, each atom has its own cutoff (adaptive analysis) |
+| `cutoff` | float64 | `None` | Å | the distance up to which two atoms count as neighbors. Without it, each atom gets a cutoff of its own (adaptive analysis) |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the
-arguments of [every analysis](index.md#parameters). A given neighbor list
-must reach the cutoff or, without a cutoff, hold the 14 nearest neighbors of
-every atom.
+Leave `cutoff` out unless you want to compare with a program that uses a fixed one. The
+adaptive analysis also works for strained or hot crystals and for any lattice constant. If
+you do give a cutoff, place it between two shells of neighbors, for a lattice constant $a$
+at
+
+- $0.854\,a$ for fcc, between the first and the second shell;
+- $1.207\,a$ for bcc, between the second and the third shell.
+
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). If you pass a neighbor list, it must reach the cutoff
+or, without a cutoff, contain the 14 nearest neighbors of every atom.
 
 ## Results
 
-A [`StructureResult`](index.md#results) with the types
+`compute` returns a [`StructureResult`](index.md#results). Its `structure` holds one of
+these numbers for each atom:
 
 | Index | Name | Default color |
 |---|---|---|
@@ -68,51 +79,61 @@ A [`StructureResult`](index.md#results) with the types
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a cutoff that is not positive;
-`compute` raises it for a neighbor list that does not fit.
+The constructor raises `InvalidParameter` when the cutoff is not positive, and `compute`
+raises it when the neighbor list does not belong to the system or is too short.
 
 ## Definition
 
-Each bond from an atom to one of its neighbors gets a signature of three
-numbers: the number of neighbors the two atoms have in common, the number of
-bonds among those common neighbors, and the number of bonds in the largest
-connected group those bonds form. An atom with 12 neighbors is fcc when all 12
-signatures are (4, 2, 1), hcp when six are (4, 2, 1) and six (4, 2, 2), and
-icosahedral when all are (5, 5, 5). An atom with 14 neighbors is bcc when
-eight signatures are (6, 6, 6) and six (4, 4, 4). Any other atom is `other`.
+The analysis looks at how the neighbors of an atom are bonded to each other. Two atoms are
+bonded when they are closer than the cutoff. Each bond from the atom to one of its neighbors
+gets a signature of three numbers:
 
-Without `cutoff`, the analysis is adaptive: each atom has its own cutoff from
-its nearest neighbors, so strained or hot crystals of any lattice constant
-need no parameter. For fcc, hcp and icosahedral order it takes the 12
-nearest neighbors $r_1 \le \dots \le r_{12}$ and the cutoff
+1. how many neighbors the two atoms have in common;
+2. how many bonds there are among these common neighbors;
+3. how many bonds are in the largest group of these bonds that are connected.
+
+The signatures of all bonds of the atom decide its structure:
+
+| Structure | Neighbors | Signatures |
+|---|---:|---|
+| fcc | 12 | 12 × (4, 2, 1) |
+| hcp | 12 | 6 × (4, 2, 1) and 6 × (4, 2, 2) |
+| icosahedral | 12 | 12 × (5, 5, 5) |
+| bcc | 14 | 8 × (6, 6, 6) and 6 × (4, 4, 4) |
+
+Any other atom is `other`.
+
+**With `cutoff`**, the conventional analysis, the neighbors are all atoms closer than the
+cutoff. There must be exactly 12 or 14 of them, or the atom is `other`.
+
+**Without `cutoff`**, the adaptive analysis, each atom gets a cutoff from the distances to
+its nearest neighbors. MDAPY first tests for fcc, hcp and icosahedral order. It takes the
+12 nearest neighbors, at the distances $r_1 \le \dots \le r_{12}$, and the cutoff
 
 $$
 r_c = \frac{1 + \sqrt 2}{2}\, \frac{1}{12} \sum_{j=1}^{12} r_j ,
 $$
 
-halfway between the first and second shells of fcc; neighbors and bonds
-between them count when they are no longer than $r_c$. When that does not
-give fcc, hcp or icosahedral, it takes the 14 nearest neighbors for bcc and
+which lies halfway between the first and the second shell of fcc. If the atom has none of
+these structures, MDAPY tests for bcc with the 14 nearest neighbors, which are the first two
+shells of bcc, and the cutoff
 
 $$
-r_c = \frac{1 + \sqrt 2}{2}\, \frac{1}{14}
+r_c = 1.207\, \frac{1}{14}
 \Big(\frac{2}{\sqrt 3} \sum_{j=1}^{8} r_j + \sum_{j=9}^{14} r_j\Big).
 $$
 
-With `cutoff`, the conventional analysis, the neighbors of an atom are those
-closer than the cutoff, and an atom must have exactly 12 or 14 of them; the
-same cutoff decides the bonds between neighbors. For a lattice constant $a$,
-a cutoff between the first and second shells of fcc is $0.854\,a$; for bcc,
-whose 14 neighbors are its first two shells, a cutoff between the second and
-third is $1.207\,a$.
+The factor of 1.207 is $(1 + \sqrt 2)/2$ rounded, as in OVITO. In both tests, two of the
+12 or 14 neighbors are bonded when they are no farther apart than $r_c$. The distance of
+the neighbors from the atom itself is not tested.
 
-In a system without periodic directions and fewer than 15 atoms, the
-neighbors of each atom are all the others.
+A small cluster, with fewer than 15 atoms and no periodic direction, does not have 14
+neighbors for each atom. The adaptive analysis then uses all the other atoms.
 
 ## See also
 
-- LAMMPS [`compute cna/atom`](https://docs.lammps.org/compute_cna_atom.html),
-  the conventional analysis.
+- LAMMPS [`compute cna/atom`](https://docs.lammps.org/compute_cna_atom.html)
+  is the conventional analysis.
 
 !!! quote "Please cite"
-    [Honeycutt and Andersen (1987)](../reference/references.md#honeycutt1987) and [Faken and Jónsson (1994)](../reference/references.md#faken1994); for the adaptive analysis, also [Stukowski (2012)](../reference/references.md#stukowski2012).
+    [Honeycutt and Andersen (1987)](../reference/references.md#honeycutt1987) and [Faken and Jónsson (1994)](../reference/references.md#faken1994). For the adaptive analysis, cite also [Stukowski (2012)](../reference/references.md#stukowski2012).

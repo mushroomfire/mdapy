@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1045,6 +1045,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#orientation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        取向
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1553,6 +1570,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1575,14 +1657,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1630,6 +1712,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1648,14 +1734,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1798,75 +1884,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2190,6 +2207,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="参数">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#orientation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        取向
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2246,7 +2280,7 @@
 
 
 <h1 id="_1">晶体<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>build_crystal</code> 在周期盒子中生成完美晶体，可以是单质，也可以在若干子晶格上有序排列，晶向任意。</p>
+<p><code>build_crystal</code> 在周期盒子里搭建完美晶体。晶体可以只有一种元素，也可以在不同的亚晶格上放不同的元素，还可以选择让哪些晶向沿着盒子的方向。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2268,7 +2302,7 @@
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">)</span>
 </code></pre></div>
-<p>其中八种结构，用<a href="../../../analysis/visualization/rendering/">渲染器</a>画出：</p>
+<p>下面用<a href="../../../analysis/visualization/rendering/">渲染器</a>画出其中八种结构：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">element_radii</span><span class="p">,</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2299,7 +2333,7 @@
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="八种晶体结构" src="../../../../structures/build/images/crystals.png" /></p>
-<p><em>上：fcc 铜、bcc 铁、hcp 镁和金刚石硅。下：岩盐 NaCl、钙钛矿 SrTiO<sub>3</sub>、纤锌矿 ZnO 和石墨。球的半径为显示半径的四分之三，以便看到内部的原子。</em></p>
+<p><em>上排：fcc 铜、bcc 铁、hcp 镁和金刚石结构的硅。下排：岩盐结构的 NaCl、钙钛矿 SrTiO<sub>3</sub>、纤锌矿结构的 ZnO 和石墨。球的半径取显示半径的四分之三，这样也能看到里面的原子。</em></p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2317,7 +2351,7 @@
 <td>str</td>
 <td></td>
 <td></td>
-<td>下列结构之一</td>
+<td>下面列出的一种结构</td>
 </tr>
 <tr>
 <td><code>a</code></td>
@@ -2331,38 +2365,39 @@
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>六方结构的晶格常数 <span class="arithmatex">\(c\)</span>；默认为理想值 <span class="arithmatex">\(\sqrt{8/3}\,a\)</span>，石墨和石墨烯必须给出</td>
+<td>六方结构的晶格常数 <span class="arithmatex">\(c\)</span>，默认取理想值 <span class="arithmatex">\(\sqrt{8/3}\,a\)</span>。石墨和石墨烯没有默认值，必须给出</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>str 或 str 序列</td>
 <td><code>"X"</code></td>
 <td></td>
-<td>所有原子的元素，或按表中顺序给每个子晶格一个元素</td>
+<td>所有原子共用的元素，或者按下表中的顺序，每个亚晶格一种元素</td>
 </tr>
 <tr>
 <td><code>orientation</code></td>
 <td>三个方向</td>
 <td><code>None</code></td>
 <td></td>
-<td>沿三个盒子矢量的晶向；默认取表中的晶胞</td>
+<td>沿三个盒子矢量的晶向。默认用下表中的晶胞作为盒子</td>
 </tr>
 <tr>
 <td><code>repeat</code></td>
 <td>int32 或 (3,) int32</td>
 <td>(1, 1, 1)</td>
 <td></td>
-<td>沿每个盒子矢量的周期数，或三个方向共用一个数</td>
+<td>沿每个盒子矢量的周期数；只给一个数时，三个方向都用它</td>
 </tr>
 </tbody>
 </table>
+<p>可以使用下面这些结构。如果只给一种元素，它会占据所有亚晶格：</p>
 <table>
 <thead>
 <tr>
 <th>结构</th>
 <th>晶胞</th>
 <th>原子数</th>
-<th>子晶格</th>
+<th>亚晶格</th>
 </tr>
 </thead>
 <tbody>
@@ -2448,7 +2483,7 @@
 <td><code>"graphite"</code></td>
 <td>六方</td>
 <td>4</td>
-<td>每层的两个位置：给两种元素时类似六方 BN</td>
+<td>每层的两个位置：给两种元素时类似六方 BN，层间正对的原子是不同元素</td>
 </tr>
 <tr>
 <td><code>"graphene"</code></td>
@@ -2458,24 +2493,33 @@
 </tr>
 </tbody>
 </table>
-<p>立方晶胞的晶格矢量为 <span class="arithmatex">\(a\,\mathbf x\)</span>、<span class="arithmatex">\(a\,\mathbf y\)</span> 和 <span class="arithmatex">\(a\,\mathbf z\)</span>；六方晶胞为 <span class="arithmatex">\(\mathbf a_1 = a\,\mathbf x\)</span>、<span class="arithmatex">\(\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)\)</span> 和 <span class="arithmatex">\(\mathbf c = c\,\mathbf z\)</span>，是非正交盒子。只给一种元素时它填满所有子晶格。</p>
-<p><code>orientation</code> 中的方向在立方晶胞中是三个整数 <span class="arithmatex">\([hkl]\)</span>，在六方晶胞中是 <span class="arithmatex">\([uvw]\)</span>，或满足 <span class="arithmatex">\(h + k + i = 0\)</span> 的四个整数 <span class="arithmatex">\([hkil]\)</span>，其中 <span class="arithmatex">\([hkil]\)</span> 为 <span class="arithmatex">\([uvw] = [2h + k,\; h + 2k,\; l]\)</span>。每个方向都约化为互质整数。</p>
+<p>立方晶胞的晶格矢量是 <span class="arithmatex">\(a\,\mathbf x\)</span>、<span class="arithmatex">\(a\,\mathbf y\)</span> 和 <span class="arithmatex">\(a\,\mathbf z\)</span>。六方晶胞的晶格矢量是 <span class="arithmatex">\(\mathbf a_1 = a\,\mathbf x\)</span>、<span class="arithmatex">\(\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)\)</span> 和 <span class="arithmatex">\(\mathbf c = c\,\mathbf z\)</span>，所以它的盒子不是正交的。</p>
+<h3 id="orientation">取向<a class="headerlink" href="#orientation" title="Permanent link">&para;</a></h3>
+<p><code>orientation</code> 中的方向，在立方晶体里是三个整数 <span class="arithmatex">\([hkl]\)</span>；在六方晶体里是三个整数 <span class="arithmatex">\([uvw]\)</span>，或者满足 <span class="arithmatex">\(h + k + i = 0\)</span> 的四个整数 <span class="arithmatex">\([hkil]\)</span>，其中 <span class="arithmatex">\([hkil]\)</span> 表示 <span class="arithmatex">\([uvw] = [2h + k,\; h + 2k,\; l]\)</span>。MDAPY 会约去每个方向的公因数，所以 <span class="arithmatex">\([220]\)</span> 和 <span class="arithmatex">\([110]\)</span> 是一样的。</p>
 <ul>
-<li>在立方晶体中三个方向必须两两正交，盒子是正交的，第一个方向沿 x，第二个沿 y，第三个沿 z。一组左手系的方向给出晶体的镜像，它是同一个晶体。</li>
-<li>在六方晶体中三个方向只需线性无关：第一个沿 x，第二个在 xy 平面内，只有方向两两正交时盒子才正交。</li>
+<li><strong>立方晶体。</strong> 三个方向必须互相垂直。盒子也是正交的，第一个方向沿 x，第二个沿 y，第三个沿 z。如果三个方向构成左手系，得到的是晶体的镜像，而它和原来是同一个晶体。</li>
+<li><strong>六方晶体。</strong> 三个方向只要线性无关就可以。第一个沿 x，第二个在 xy 平面内。只有三个方向互相垂直时，盒子才是正交的。</li>
 </ul>
-<p>沿每个方向，盒子取把每个原子映射到同种元素原子上的最短晶格平移，例如单质 fcc 中的 <span class="arithmatex">\(\tfrac12[110]\)</span> 和单质 bcc 中的 <span class="arithmatex">\(\tfrac12[111]\)</span>，但在 CsCl 中为 <span class="arithmatex">\([111]\)</span>。原子按 z、然后 y、然后 x 排序：逐面排列，面内逐行排列，即使舍入使同一面或同一行原子的坐标末几位有差异，也仍视为同一面或同一行。</p>
+<p>沿每个方向，盒子的长度都是最短的平移周期，也就是能让每个原子都移到同种元素原子上的最短平移。例如，在单一元素的 fcc 和 bcc 晶体里，它分别是 <span class="arithmatex">\(\tfrac12[110]\)</span> 和 <span class="arithmatex">\(\tfrac12[111]\)</span>。在 CsCl 里则是整个 <span class="arithmatex">\([111]\)</span>，因为只移动一半会把 Cs 移到 Cl 上。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>带 <code>element</code> 列的 <a href="../../system/"><code>System</code></a>，盒子在每个方向都是周期的。</p>
+<p><code>build_crystal</code> 返回一个带 <code>element</code> 列的 <a href="../../system/"><code>System</code></a>，盒子在每个方向都是周期的。原子先按 z、再按 y、最后按 x 排序，也就是一个面接一个面、一行接一行。舍入误差不会打乱这个顺序：即使坐标的最后几位不同，同一个面或同一行的原子也能识别出来。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>当结构未知、晶格常数不为正、给立方结构设了 <code>c</code>、石墨或石墨烯没有给出 <code>c</code>、元素个数与结构不符或元素未知、方向不是三个整数方向、为零、在立方晶体中不正交或在六方晶体中线性相关、或 <span class="arithmatex">\(h + k + i \ne 0\)</span>，以及 <code>repeat</code> 不是三个正整数时，<code>build_crystal</code> 抛出 <code>InvalidParameter</code>。</p>
+<p>遇到下面的情况，<code>build_crystal</code> 会抛出 <code>InvalidParameter</code>：</p>
+<ul>
+<li>结构或元素不认识，或者元素的个数不适合这种结构；</li>
+<li>晶格常数不是正数，给立方结构设置了 <code>c</code>，或者石墨、石墨烯没有给出 <code>c</code>；</li>
+<li><code>orientation</code> 不是三个由整数组成的方向，或者其中有零矢量；</li>
+<li>立方晶体的三个方向不互相垂直，或者六方晶体的三个方向线性相关；</li>
+<li>用四个整数表示的六方晶向，<span class="arithmatex">\(h + k + i \ne 0\)</span>；</li>
+<li><code>repeat</code> 不是一个或三个正整数。</li>
+</ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/mode_create.html"><code>--create</code></a> 生成同样的晶体。对两种元素的 bcc，它把 <span class="arithmatex">\(h\)</span>、<span class="arithmatex">\(k\)</span>、<span class="arithmatex">\(l\)</span> 为奇数的 <span class="arithmatex">\(\tfrac12[hkl]\)</span> 当作周期，这并不保持元素；<code>build_crystal</code> 在此给出与 <code>"cscl"</code> 相同的 CsCl。</li>
-<li>LAMMPS 带 <code>orient</code> 的 <a href="https://docs.lammps.org/lattice.html"><code>lattice</code></a>。</li>
-<li><a href="../slip-systems/">表面与滑移系</a>：常见表面和滑移面的取向。</li>
+<li>atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/mode_create.html"><code>--create</code></a> 可以搭建同样的晶体。只有一种情况两者不同：有两种元素的 bcc，方向 <span class="arithmatex">\([hkl]\)</span> 的 <span class="arithmatex">\(h\)</span>、<span class="arithmatex">\(k\)</span>、<span class="arithmatex">\(l\)</span> 都是奇数。这时 atomsk 把 <span class="arithmatex">\(\tfrac12[hkl]\)</span> 当作周期，会把一种元素移到另一种元素上；<code>build_crystal</code> 则保持 CsCl 的有序排列，和 <code>"cscl"</code> 一样。</li>
+<li>LAMMPS 的 <a href="https://docs.lammps.org/lattice.html"><code>lattice</code></a> 加上 <code>orient</code>，可以在 LAMMPS 脚本里做同样的事。</li>
+<li><a href="../slip-systems/">表面与滑移系</a>列出了常见表面和滑移面的取向。</li>
 </ul>
-<!-- translated from d7320cef7a94 -->
+<!-- translated from 905fe429bed5 -->
 
 
 

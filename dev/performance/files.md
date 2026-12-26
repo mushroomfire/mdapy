@@ -1,46 +1,46 @@
 # Reading and writing files
 
-MDAPY, [OVITO](https://www.ovito.org) and [ASE](https://wiki.fysik.dtu.dk/ase/)
-read and write LAMMPS dumps, LAMMPS data files and extended XYZ of the same
-systems, plain and gzipped, from 4 000 to nearly 10 million atoms. A program is timed only where it
-reads the positions that MDAPY wrote, or writes a file that MDAPY reads back
-as the system.
+This page compares MDAPY with [OVITO](https://www.ovito.org) and
+[ASE](https://wiki.fysik.dtu.dk/ase/). The programs read and write LAMMPS dumps, LAMMPS data
+files and extended XYZ, plain and gzipped, with 4 000 to nearly 10 million atoms. A program is
+timed only if it reads the same positions that MDAPY wrote, or writes a file from which MDAPY
+reads back the same system.
 
 ## Results
 
-A node of the Triton cluster of Aalto University, alone for the run: two
-Intel Xeon Gold 6148 (40 cores, two NUMA nodes), 191 GB, Linux. Python 3.13,
-MDAPY 2.0.0 built with GCC 12.3, OVITO 3.17.1 and ASE 3.29.0
-from pip. The [analyses](comparison.md) ran on another node, with Intel Xeon Gold
-6248, so their times do not compare with these.
+The programs ran on a node of the Triton cluster of Aalto University with no other job on it:
+two Intel Xeon Gold 6148 (40 cores, two NUMA nodes), 191 GB of memory, Linux. The versions are
+Python 3.13, MDAPY 2.0.0 built with GCC 12.3, and OVITO 3.17.1 and ASE 3.29.0 from pip. The
+[analyses](comparison.md) ran on another kind of node, with Intel Xeon Gold 6248, so do not
+compare their times with these.
 
 ![Time of OVITO and of ASE over the time of MDAPY for each case and size](images/files.png)
 
-*How many times faster MDAPY is: a row for each case, the largest gain on
-top, and a point for each size, larger and darker for more atoms; the number
-on the right is the speed-up at the largest size.*
+*How many times faster MDAPY is. Each row is a case, with the largest gain on top. Each point
+is a size, larger and darker for more atoms. The number on the right is the speed-up at the
+largest size.*
 
 ### What they show
 
-- **OVITO**: from 32 000 atoms on, MDAPY reads the three formats 4.7 to
-  24 times faster and writes them 8.2 to 24 times faster. At 4 000 atoms
-  MDAPY reads 1.0 to 1.3 times faster and writes 2.0 to 3.6 times faster.
-- **ASE**: from 32 000 atoms on, MDAPY reads 27 to 308 times faster and writes
-  43 to 130 times faster; at 4 000 atoms, 4.9 to 12 and 9.4 to 13 times. ASE
-  reads a data file of nearly 10 million atoms in 45 s and 18 GB of memory.
-- **Gzip**: MDAPY compresses on all threads. From 256 000 atoms on it writes
-  gzipped files 14 to 35 times faster than OVITO and 48 to 185 times faster
-  than ASE. It reads them 1.1 to 2.0 times faster than OVITO and 3.8 to 14 times
-  faster than ASE: most of that time is decompressing.
-- **Nearly 10 million atoms** take MDAPY 0.12 to 0.15 s to read in each format,
-  and 0.26 to 0.35 s to write with every digit; gzipped, 3.2 to 3.7 s to read and
-  1.8 to 2.0 s to write.
+- **OVITO**: from 32 000 atoms on, MDAPY reads the three plain formats 4.7 to 24 times faster
+  and writes them 8.2 to 24 times faster. At 4 000 atoms it reads 1.0 to 1.3 times faster and
+  writes 2.0 to 3.6 times faster.
+- **ASE**: from 32 000 atoms on, MDAPY reads the plain formats 27 to 308 times faster and
+  writes them 43 to 130 times faster. At 4 000 atoms it reads 4.9 to 12 times faster and
+  writes 9.4 to 13 times faster. For a data file of nearly 10 million atoms, ASE needs 45 s
+  and 18 GB of memory.
+- **Gzipped files**: MDAPY compresses on all threads. From 256 000 atoms on, it writes them 14
+  to 35 times faster than OVITO and 48 to 185 times faster than ASE. Most of the time of
+  reading is spent on decompressing, so the gain is smaller there: at all sizes, MDAPY reads 1.1
+  to 2.0 times faster than OVITO and 3.8 to 14.5 times faster than ASE.
+- **Nearly 10 million atoms**: MDAPY reads each plain format in 0.12 to 0.15 s and writes it
+  with every digit in 0.26 to 0.35 s. For gzipped files, reading takes 3.2 to 3.7 s and
+  writing 1.8 to 2.0 s.
 
 ### Times and memory
 
-Every case at every size: the shortest of three times, and the memory each
-call took beyond the system, the peak resident memory of the process minus
-its peak before the timings.
+Each time is the shortest of three. The memory is what the call needed beyond the system: the
+peak resident memory of the process minus its peak before the timings.
 
 #### OVITO
 
@@ -173,46 +173,42 @@ its peak before the timings.
 | Read extended XYZ | `mdapy.io.read(path)` | `import_file(path).compute()` | `ase.io.read(path, format="extxyz")` |
 | Write extended XYZ | `mdapy.io.write(path, system)` | `export_file(data, path, "xyz", columns=[...], precision=17)` | `ase.io.write(path, atoms, format="extxyz")` |
 
-The gzipped cases are the same calls with a path that ends in `.gz`.
+The gzipped cases use the same calls with a path that ends in `.gz`.
 
-The system is fcc copper with its atoms displaced at random by 0.1 Å along
-each axis. The dump holds the columns `id type x y z`; the data file the
-atom style atomic, with the mass of copper; extended XYZ the species and the
-positions.
+The system is fcc copper with atoms displaced at random by 0.1 Å along each axis. The dump has
+the columns `id type x y z`. The data file has the atom style atomic and the mass of copper.
+The extended XYZ file contains the species and the positions.
 
-MDAPY writes every number with as many digits as it takes to read it back
-exactly, at most 17. OVITO is asked for 17 significant digits. ASE writes
-the positions of a data file in full and those of extended XYZ with 8
-decimals, so its extended XYZ is about a third smaller.
+MDAPY writes every number with as many digits as are needed to read it back exactly, at most
+17. OVITO is asked for 17 significant digits. ASE writes the positions of a data file in full,
+but those of extended XYZ with 8 decimals only, so its extended XYZ file is about a third
+smaller.
 
 ## How it is measured
 
-- Each program runs in a process of its own. MDAPY and OVITO have 40
-  threads (`MDAPY_NUM_THREADS`, `OVITO_THREAD_COUNT`); ASE reads and writes
-  in Python on one.
-- Before the timings, a separate process checks each program. Reading: the
-  positions it reads are those MDAPY reads within 1e-12 Å, and the types and
-  elements are the same. Writing: MDAPY reads back the file the program
-  wrote, and finds the positions within 1e-12 Å (1e-8 Å for the extended
-  XYZ of ASE) and the same types and elements. A program that differs is
-  not timed.
-- The file to read is written by MDAPY before the timings, so it is in the
-  file cache of the operating system: the times are those of reading and
-  parsing, not of the disk. Writing goes to the local disk of the node as
-  the operating system takes it.
-- The times of MDAPY for LAMMPS data files were measured last, on another
-  node of the same kind.
-- Each process first reads or writes a system of 500 atoms, so that loading
-  libraries and starting threads are not timed, then three times the
-  system; the shortest time counts.
-- Making the system, and converting it into OVITO's data collection or
-  ASE's atoms for writing, are not timed.
+- Each program runs in a process of its own. MDAPY and OVITO have 40 threads
+  (`MDAPY_NUM_THREADS`, `OVITO_THREAD_COUNT`). ASE reads and writes in Python on one thread.
+- Before the timings, a separate process checks each program, and a program that differs is
+  not timed. For reading, its positions must agree with those that MDAPY reads within 1e-12 Å,
+  and the types and elements must be the same. For writing, MDAPY reads back the file of the
+  program and must find the positions within 1e-12 Å (1e-8 Å for the extended XYZ of ASE) and
+  the same types and elements.
+- MDAPY writes the file to read before the timings, so the file is in the cache of the
+  operating system. The times are therefore those of reading from memory and parsing, not of
+  the disk. Written files go to the local disk of the node as fast as the operating system
+  accepts them.
+- The times of MDAPY for LAMMPS data files were measured last, on another node of the same
+  kind.
+- Each process first reads or writes a system of 500 atoms, so that loading libraries and
+  starting threads is not timed. It then reads or writes the system three times, and the
+  shortest time counts.
+- The times do not include making the system or converting it into OVITO's data collection or
+  ASE's atoms for writing.
 
 ## Running it
 
-The comparison is `benchmarks/comparison.py` in the source repository, the
-group `files` of its cases. It needs OVITO (`pip install ovito`) and ASE
-(`pip install ase`).
+The script is `benchmarks/comparison.py` in the source repository, and this comparison is its
+group `files`. It needs OVITO (`pip install ovito`) and ASE (`pip install ase`).
 
 ```bash
 python benchmarks/comparison.py run --group files \

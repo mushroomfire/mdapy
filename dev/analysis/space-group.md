@@ -1,11 +1,11 @@
 # Space group
 
 `SpaceGroup` finds the space group of a crystal with
-[spglib](https://spglib.readthedocs.io): its number and symbol, its
-symmetry operations, and the atoms they make equivalent. The same
-operations let [phonons](../properties/phonons.md) and
-[elastic constants](../properties/elastic-constants.md) skip the
-displacements and strains that symmetry relates to others.
+[spglib](https://spglib.readthedocs.io). The result contains the number and the symbol of
+the group, its symmetry operations, and which atoms are equivalent by symmetry. MDAPY uses
+the same operations to save work: [phonons](../properties/phonons.md) and [elastic
+constants](../properties/elastic-constants.md) skip the displacements and strains that
+symmetry relates to others.
 
 ```python
 from mdapy.analysis import SpaceGroup
@@ -20,12 +20,14 @@ result.equivalent  # the Au corner on its own, the three Cu face centers togethe
 
 ## The point group
 
-The rotations of the operations, without their translations, form the point group of
-the crystal: the rotations about axes, mirrors, the inversion and their products that
-turn the crystal into one that looks the same in every direction. A rotation of order $n$ turns by
-$360°/n$, and its trace is $1 + 2\cos(360°/n)$; a mirror has the determinant $-1$ and
-the trace 1. Each axis and the normal of each mirror is the eigenvector of the
-eigenvalue 1 or $-1$:
+The point group of the crystal consists of the rotational parts of the operations, without
+their translations: rotations about axes, mirrors, the inversion and their products. After
+such an operation, the crystal looks the same in every direction as before.
+
+You can find the axes and mirrors from the matrices. A rotation of order $n$ turns by
+$360°/n$, and its trace is $1 + 2\cos(360°/n)$. A mirror has the determinant $-1$ and the
+trace 1. The axis of a rotation is the eigenvector with the eigenvalue 1, and the normal
+of a mirror is the eigenvector with the eigenvalue $-1$:
 
 ```python
 import numpy as np
@@ -60,7 +62,7 @@ sorted(axes.values())  # 6 two-fold, 4 three-fold and 3 four-fold axes
 len(mirrors)  # 9 mirrors: the point group m-3m
 ```
 
-The axes drawn through an Au atom of the crystal, in its middle:
+This example draws the axes through an Au atom in the middle of the crystal:
 
 ```python
 from mdapy.transform import replicate
@@ -87,15 +89,15 @@ render(
 
 ![The rotation axes of Cu3Au](images/space-group-axes.png)
 
-*Cu<sub>3</sub>Au, 2 × 2 × 2 cubic cells: the three four-fold axes along the edges of
-the cube, the four three-fold axes along its diagonals and the six two-fold axes along
-the diagonals of its faces.*
+*The rotation axes of Cu<sub>3</sub>Au, in a crystal of 2 × 2 × 2 cubic cells. The three
+four-fold axes run along the edges of the cube, the four three-fold axes along its
+diagonals, and the six two-fold axes along the diagonals of its faces.*
 
-The usual picture of a point group is its stereogram: each axis and each mirror cut
-with a sphere about the crystal, and the upper half of the sphere projected onto its
-equator from its south pole. A mirror becomes a line or an arc, an axis a point in the
-symbol of its order. That of Cu<sub>3</sub>Au, and that of hcp magnesium, whose
-operations include the screw axis 6<sub>3</sub>:
+The usual picture of a point group is its stereogram. A sphere about the crystal cuts each
+axis and each mirror, and the upper half of the sphere is projected from the south pole
+onto the equator. A mirror becomes a line or an arc. An axis becomes a point, drawn with
+the symbol of its order. This example draws the stereograms of Cu<sub>3</sub>Au and of hcp
+magnesium, whose operations include the screw axis 6<sub>3</sub>:
 
 ```python
 from mdapy.visualization import plot
@@ -143,31 +145,34 @@ with plot.style():
 
 ![Stereograms of the point groups m-3m and 6/mmm](images/space-group.png)
 
-*Left: m-3m, the point group of Cu<sub>3</sub>Au and of every cubic metal, 48
-operations: nine mirrors, three normal to the edges of the cube, one of them the
-equator, and six normal to the diagonals of its faces. Right: 6/mmm, that of hcp, 24
-operations: a six-fold axis along c, the equator a mirror, and six mirrors and six
-two-fold axes about it.*
+*Stereograms of two point groups. Left: m-3m with 48 operations, the point group of
+Cu<sub>3</sub>Au and of the fcc and bcc metals. It has nine mirrors: three normal to the
+edges of the cube, one of which is the equator, and six normal to the diagonals of its
+faces. Right: 6/mmm with 24 operations, the point group of hcp. It has a six-fold axis
+along c, a mirror at the equator, and six mirrors and six two-fold axes about the six-fold
+axis.*
 
 ## Parameters
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `tolerance` | float64 | 1e-5 | Å | atoms closer than it count as images of each other |
+| `tolerance` | float64 | 1e-5 | Å | two atoms closer than this count as images of each other |
 
-`compute(system)` takes the cell of a crystal, periodic in every direction,
-of at most 2000 atoms: spglib searches its translations pair by pair, which
-takes minutes for 100,000 atoms where a unit cell takes milliseconds.
-Atoms of different elements are different; without an `element` column,
-atoms of different types; without either, all atoms are alike. Magnetic
-moments and masses do not count. Relaxed
-crystals keep their symmetry to well below the default tolerance; a
-structure whose atoms have moved more, such as a crystal at a temperature,
-needs a larger one to show the symmetry of its lattice.
+`compute(system)` takes the cell of a crystal, which must be periodic in every direction
+and have at most 2000 atoms. Give it a small cell: spglib compares the atoms pair by pair,
+which takes milliseconds for a unit cell but would take minutes for 100,000 atoms.
+
+Atoms of different elements count as different. Without an `element` column, atoms of
+different types do. Without either, all atoms are alike. Magnetic moments and masses are
+not taken into account.
+
+The default tolerance suits relaxed crystals, which keep their symmetry to well below it.
+If the atoms have moved more, as in a crystal at a temperature, you need a larger
+tolerance to find the symmetry of the lattice.
 
 ## Results
 
-A `SpaceGroupResult`:
+`compute` returns a `SpaceGroupResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -175,21 +180,24 @@ A `SpaceGroupResult`:
 | `symbol` | str | its Hermann–Mauguin symbol, such as `"Fm-3m"` |
 | `rotations` | (K, 3, 3) float64 | the rotations of the K symmetry operations, on Cartesian column vectors |
 | `translations` | (K, 3) float64 | their translations in Å: operation k moves the point **r** to `rotations[k] @ r + translations[k]` |
-| `equivalent` | (N,) int64 | the first atom that symmetry makes each atom equivalent to |
+| `equivalent` | (N,) int64 | for each atom, the first atom that is equivalent to it by symmetry |
 
-The operations of a supercell include the translations of its lattice that
-are not translations of the supercell: a cubic cell of fcc has 192, four
+A supercell has more operations than its primitive cell, because the translations of the
+lattice inside it count too. The cubic cell of fcc, for example, has 192 operations, four
 times the 48 of its primitive cell.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for a tolerance that is not
-positive; `compute` raises it for a box that is not periodic and a system
-without atoms or of more than 2000.
+The constructor raises `InvalidParameter` when the tolerance is not positive. `compute`
+raises it
+
+- when the box is not periodic in every direction;
+- when the system has no atoms or more than 2000;
+- when spglib finds no symmetry, for example because atoms overlap.
 
 ## Definition
 
-The space group is the group of the rotations, reflections and translations
-that map the crystal onto itself, each atom onto an atom of its kind.
-spglib ([Togo et al. 2024](../reference/references.md#togo2024)) finds it
-from the lattice and the positions, within the tolerance.
+The space group contains all rotations, reflections and translations that map the crystal
+onto itself, each atom onto an atom of the same kind. spglib ([Togo et al.
+2024](../reference/references.md#togo2024)) finds it from the lattice and the positions,
+within the tolerance.

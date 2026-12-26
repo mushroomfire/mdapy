@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1523,6 +1523,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1545,14 +1610,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1600,6 +1665,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1618,14 +1687,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1768,75 +1837,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2216,10 +2216,11 @@
 
 
 <h1 id="overlapping-atoms">Overlapping atoms<a class="headerlink" href="#overlapping-atoms" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.neighbor.find_overlapping</code> selects the atoms closer than a distance to another atom,
-which are the atoms that clash where structures are put together. By default it selects what
-to delete: as few atoms as it can, so that no pair that close is left. With <code>keep_one=False</code>
-it selects every atom that overlaps another, to see where they are.</p>
+<p>When you put two structures together, some atoms end up too close to each other.
+<code>mdapy.neighbor.find_overlapping</code> finds them. By default it selects the atoms to delete:
+as few as it can, so that no two of the remaining atoms are closer than the distance you
+give. With <code>keep_one=False</code> it selects every atom that is too close to another one, which
+shows you where the structures overlap.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_overlapping</span>
@@ -2237,7 +2238,7 @@ it selects every atom that overlaps another, to see where they are.</p>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">every</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">merged</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">keep_one</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># 36, of both</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">cleaned</span> <span class="o">=</span> <span class="n">merged</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">too_close</span><span class="p">)</span>  <span class="c1"># no two atoms closer than 2 Å</span>
 </code></pre></div>
-<p>The atoms of the grain that <code>find_overlapping</code> selects:</p>
+<p>This draws the atoms of the grain that <code>find_overlapping</code> selects:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">assign_color</span><span class="p">,</span> <span class="n">render</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">grain_atoms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">merged</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">merged</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">grain</span><span class="p">)</span>
@@ -2247,9 +2248,8 @@ it selects every atom that overlaps another, to see where they are.</p>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">render</span><span class="p">(</span><span class="n">shown</span><span class="p">,</span> <span class="s2">"images/overlapping.png"</span><span class="p">,</span> <span class="n">view</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="A turned grain in a crystal, its atoms too close to the crystal in red" src="../images/overlapping.png" /></p>
-<p><em>Copper seen along z: the crystal (blue), the grain turned by 25° in it
-(orange), and the atoms of the grain closer than 2 Å to an atom of the
-crystal (red).</em></p>
+<p><em>Copper seen along z: the crystal (blue), a grain turned by 25° inside it (orange), and
+the atoms of the grain that are closer than 2 Å to an atom of the crystal (red).</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>find_overlapping(system, distance, *, keep_one=True, molecules=False, atoms=None)</code></p>
 <table>
@@ -2275,54 +2275,69 @@ crystal (red).</em></p>
 <td>float64</td>
 <td></td>
 <td>Å</td>
-<td>two atoms closer than this overlap</td>
+<td>two atoms overlap when they are closer than this</td>
 </tr>
 <tr>
 <td><code>keep_one</code></td>
 <td>bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>select only what to delete, as below; <code>False</code> selects every atom that overlaps another</td>
+<td>whether to select only the atoms to delete (<a href="#results">Results</a>). With <code>False</code>, every atom that overlaps another is selected</td>
 </tr>
 <tr>
 <td><code>molecules</code></td>
 <td>bool</td>
 <td><code>False</code></td>
 <td></td>
-<td>treat the molecules of the <code>molecule</code> column as wholes: atoms of one molecule do not overlap each other, and those of a molecule are selected together; an atom of molecule 0 counts alone</td>
+<td>whether to keep molecules whole. The atoms of one molecule, given by the <code>molecule</code> column, then do not overlap each other and are selected together. An atom with molecule 0 is treated on its own</td>
 </tr>
 <tr>
 <td><code>atoms</code></td>
 <td>(N,) bool or indices</td>
 <td>all</td>
 <td></td>
-<td>the atoms considered; the others neither overlap nor are selected</td>
+<td>the atoms to look at; all others are ignored and never selected</td>
 </tr>
 </tbody>
 </table>
-<p>Distances are measured through the periodic boundaries, with the
-<a href="../neighbor/">neighbor lists</a> of MDAPY; atoms on top of each other overlap.</p>
-<p>To delete as few as possible, the atoms that overlap the fewest others are kept first, the
-lower index before the higher, and each atom kept deletes those it overlaps. Of three atoms in
-a row where only neighbors overlap, the middle one goes; of an atom that overlaps four others
-that do not overlap each other, that atom goes. An atom that overlaps its own periodic image
-goes too. The very fewest is too hard to find for many atoms, and this rule comes close to it.</p>
+<p>Distances are measured across periodic boundaries too, as in a <a href="../neighbor/">neighbor
+list</a>. Two atoms at the same position also overlap.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A boolean mask of one value per atom. With <code>keep_one</code>, deleting the atoms
-selected leaves no pair closer than <code>distance</code>, and of each group of atoms
-that all overlap one another, as the copies of an atom, one is kept: that of
-the lowest index. Along a chain of atoms each closer than <code>distance</code> to the
-next only, every second atom is selected and the two ends are kept. OVITO keeps an atom of each
-group picked at random, so the atoms it selects can differ from these, their
-number in each group not.</p>
+<p>The function returns a boolean mask with one value per atom.</p>
+<p><strong>With <code>keep_one=True</code></strong>, no pair closer than <code>distance</code> is left after you delete the
+selected atoms. Finding the very smallest number of atoms to delete takes too long for
+large systems, so MDAPY uses a simple rule that comes close to it. It goes through the
+atoms that overlap others, starting with those that have the fewest overlaps, and among
+equals with the lowest index. Each atom that is still there is kept, and the atoms it
+overlaps are deleted. An atom that overlaps its own periodic image is always deleted,
+unless <code>molecules</code> is set.</p>
+<p>Some examples:</p>
+<ul>
+<li>In a group of atoms that all overlap each other, such as several copies of one atom, the
+  one with the lowest index is kept.</li>
+<li>If three atoms are in a row and only neighbors overlap, the middle one is deleted.</li>
+<li>If one atom overlaps four others that do not overlap each other, only that one is
+  deleted.</li>
+<li>In a longer chain where only neighbors overlap, half of the atoms are deleted if they
+  are numbered along the chain, and up to two thirds otherwise.</li>
+</ul>
+<p>In a group of atoms that all overlap each other, OVITO keeps a random atom. It can
+therefore select other atoms than MDAPY, but the same number of them. OVITO also never
+counts an atom as overlapping its own periodic image.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-when <code>atoms</code> is not a mask or indices of the system, and as
-<a href="../neighbor/#building"><code>NeighborList.build</code></a> for the distance.</p>
+<p><code>find_overlapping</code> raises
+<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when
+<code>atoms</code> is not a mask or indices of the system, or when
+<a href="../neighbor/#building"><code>NeighborList.build</code></a> refuses the distance. It raises
+<a href="../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> when
+<code>molecules</code> is set and the system has no <code>molecule</code> column.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OVITO's <a href="https://docs.ovito.org/reference/pipelines/modifiers/find_overlapping_particles.html">find overlapping particles</a>.</li>
-<li><a href="../expand-selection/">Expanding a selection</a>, <a href="../selecting/#masks">selecting atoms</a>.</li>
+<li>OVITO's <a href="https://docs.ovito.org/reference/pipelines/modifiers/find_overlapping_particles.html">find overlapping
+  particles</a>
+  is the corresponding modifier.</li>
+<li><a href="../expand-selection/">Expanding a selection</a> adds the neighbors of selected atoms, and
+  <a href="../selecting/#masks">masks</a> can be combined.</li>
 </ul>
 
 

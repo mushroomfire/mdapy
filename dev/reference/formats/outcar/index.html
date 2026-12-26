@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1995,11 +1995,10 @@
 
 
 <h1 id="vasp-outcar">VASP OUTCAR<a class="headerlink" href="#vasp-outcar" title="Permanent link">&para;</a></h1>
-<p>The format <code>outcar</code> reads the OUTCAR files of VASP, one frame per ionic
-step of a single point, a relaxation or molecular dynamics, with the
-forces, the energy and the virial of each. Files named <code>OUTCAR*</code>, or with
-extension <code>.outcar</code>, are recognized. MDAPY reads OUTCAR files but does not
-write them.</p>
+<p>MDAPY reads the OUTCAR files of VASP, but does not write them. Whether the file comes from a
+single point, a relaxation or molecular dynamics, each ionic step becomes a frame with its
+forces, its energy and its virial. <code>read</code> recognizes the format <code>outcar</code> by a file name that starts
+with <code>OUTCAR</code>, or by the extension <code>.outcar</code>.</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">read_trajectory</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2032,12 +2031,12 @@ write them.</p>
 <td><code>positions</code> (Å) and <code>forces</code> (eV/Å)</td>
 </tr>
 <tr>
-<td><code>Total</code> of <code>FORCE on cell =-STRESS</code> (eV), when VASP computed the whole stress (ISIF ≥ 2); with ISIF = 1 only its trace is right, and it is left out with a warning</td>
+<td><code>Total</code> of <code>FORCE on cell =-STRESS</code> (eV), when VASP computed the stress tensor (ISIF ≥ 2)</td>
 <td><code>info["virial"]</code>, (3, 3)</td>
 </tr>
 <tr>
 <td><code>free  energy   TOTEN</code></td>
-<td><code>info["energy"]</code> (eV), the free energy, of which the forces are the slope</td>
+<td><code>info["energy"]</code> (eV), the free energy; the forces are its negative gradient</td>
 </tr>
 <tr>
 <td><code>aborting loop because EDIFF is reached</code> in the step</td>
@@ -2045,26 +2044,32 @@ write them.</p>
 </tr>
 </tbody>
 </table>
-<p>Every ionic step is read, whether its electronic loop converged or not,
-so that a single point that did not converge still gives its atoms;
-<code>info["converged"]</code> tells which steps reached EDIFF, and a training set
-keeps those (see <a href="../../../mlip/vasp/">Training sets from VASP</a>).</p>
-<p>A step ends at its line <code>FREE ENERGIE OF THE ION-ELECTRON SYSTEM</code>; the
-lines of the machine-learned force field of VASP 6, which start with <code>ML</code>,
-are not steps. A step cut short at the end of the file is left out.
-Numbers that VASP writes without a space between them, as
-<code>-10293.69148-10013.02274</code>, are read apart.</p>
-<p>The stress in GPa is <code>-virial / volume</code> (see
-<a href="../../units/">Units and conventions</a>), the same as that of ASE, which takes
-it from the line in kB. ASE's <code>get_potential_energy()</code> gives the energy
-extrapolated to zero smearing, and <code>get_potential_energy(force_consistent=True)</code>
-the free energy TOTEN that MDAPY reads.</p>
+<p>MDAPY reads every ionic step, also one whose electronic loop did not converge. You therefore
+still get the atoms of a single point that failed. <code>info["converged"]</code> tells you which steps
+reached EDIFF, and a training set should keep only those (see
+<a href="../../../mlip/vasp/">Training sets from VASP</a>).</p>
+<p>A step ends at its line <code>FREE ENERGIE OF THE ION-ELECTRON SYSTEM</code>. MDAPY does not count the lines
+of the machine-learned force field of VASP 6, which start with <code>ML</code>, and leaves out a step that is
+cut short at the end of the file. When VASP writes two numbers without a space between them, as in
+<code>-10293.69148-10013.02274</code>, MDAPY separates them.</p>
+<p><strong>The stress.</strong> To get the stress in GPa, compute <code>-virial / volume * units.EV_PER_A3_TO_GPA</code> with
+<a href="../../units/#conversion-factors"><code>mdapy.units</code></a>. It is the stress that ASE takes from the line in
+kB. With ISIF = 1, VASP computes only the trace of the stress, and the components in the file are
+not reliable. MDAPY then leaves out <code>virial</code> and warns you. If the file does not state ISIF, MDAPY
+reads <code>virial</code> and warns you that it could not check this.</p>
+<p><strong>The energy.</strong> VASP writes two energies. MDAPY reads the free energy TOTEN, the one that belongs
+to the forces. In ASE this is <code>get_potential_energy(force_consistent=True)</code>, whereas
+<code>get_potential_energy()</code> returns the energy extrapolated to zero smearing.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> at the line of
-the fault for: no line of ions per type before the first step, one that
-cannot be read, POTCAR lines that do not match the ions per type, an
-unknown element, a step without lattice vectors, positions and forces or
-free energy, and a line with fewer numbers than it should have.</p>
+<p>When a file cannot be read, <code>read</code> raises
+<a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>
+and names the line. This happens in these situations:</p>
+<ul>
+<li>before the first step, there is no line of ions per type, or MDAPY cannot read it;</li>
+<li>the POTCAR lines do not match the ions per type, or name an unknown element;</li>
+<li>a step lacks its lattice vectors, its positions and forces, or its free energy;</li>
+<li>a step has fewer atoms than the ions per type say, or a line has too few numbers.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../mlip/vasp/">Training sets from VASP</a></li>

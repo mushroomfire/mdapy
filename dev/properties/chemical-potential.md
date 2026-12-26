@@ -1,17 +1,20 @@
 # Chemical potential differences
 
-<p class="runs-on" markdown>**Runs on** the processor and on the [GPU](../simulation/gpu.md), with an [EAM](../simulation/potentials/eam.md), a [NEP](../simulation/potentials/nep.md) or a [MIRAP](../simulation/potentials/mirap.md) potential</p>
+<p class="runs-on" markdown>**Runs on** the processor and the [GPU](../simulation/gpu.md), with an [EAM](../simulation/potentials/eam.md), a [NEP](../simulation/potentials/nep.md) or a [MIRAP](../simulation/potentials/mirap.md) potential</p>
 
-`mdapy.properties.thermodynamics.chemical_potential_difference(frames, calculator,
-elements, temperature, *, blocks=10)` gives the chemical potential of one element minus that of
-another in an alloy of fixed composition. In configurations in equilibrium every atom of
-either element is tried as the other: the change of the energy is computed and nothing is
-changed. The difference is the slope of the free energy against the composition. Integrated from a
-composition of known [free energy](free-energy.md) it gives that of a solution, its
-short-range order included, for a [phase diagram](phase-diagram.md).
+To place an alloy in a [phase diagram](phase-diagram.md) you need its free energy, with the
+effect of short-range order. `chemical_potential_difference` computes how this free energy
+changes with the composition: the chemical potential of one element minus that of another, in
+an alloy of fixed composition. When you integrate this slope from a composition whose [free
+energy](free-energy.md) is known, you obtain the free energy of the solution.
 
-A crystal of three copper atoms to one of gold at 1000 K, its elements arranged by
-[swaps](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics) during the dynamics:
+The function reads configurations of the alloy in equilibrium. In each of them it tries every
+atom of either element as the other one and computes the change of the energy. The
+configurations themselves stay as they are.
+
+The example is a crystal with three copper atoms for each gold atom at 1000 K. During the
+molecular dynamics (MD), [Monte Carlo swaps of
+atoms](../simulation/swap-monte-carlo.md#swaps-in-molecular-dynamics) arrange the elements:
 
 ```python
 from mdapy.build import build_crystal, random_alloy
@@ -41,8 +44,9 @@ result.forward, result.backward  # from each way alone: -0.801 and -0.801 eV
 result.effective  # about how many changes of each way carry the average
 ```
 
-The changes of the energy both ways. The two curves cross where a change costs as much
-free energy as energy, which is the difference sought but for the masses:
+Plot the changes of the energy in both directions. The two curves cross where the change of the
+energy equals the change of the free energy. This is the difference you look for, except for a
+term from the masses:
 
 ```python
 import numpy as np
@@ -70,19 +74,22 @@ with plot.style():
     plot.save(fig, "images/chemical-potential", formats=("png",))
 ```
 
-![Histograms of the changes of the energy both ways](images/chemical-potential.png)
+![Histograms of the changes of the energy in both directions](images/chemical-potential.png)
 
-*Changes of the energy in 20 configurations of 864 atoms of Cu-25Au at 1000 K. The dashed
-line is `excess` without the term of the masses.*
+*Changes of the energy in 21 configurations of 864 atoms of Cu-25Au at 1000 K. The dashed line,
+which is `excess` without the term from the masses, passes through the point where the curves
+cross.*
 
 ## The free energy of a solution
 
-The free energy per atom at a fraction $x$ is that at a start $x_0$, the integral of
-`excess`, and the ideal mixing, which `excess` leaves out. A polynomial through `excess`
-at some compositions is enough for a disordered solution. Copper and zinc, an fcc and a bcc
-solution, with the public NEP89 model
-([Liang et al. (2026)](../reference/references.md#liang2026)). This takes hours on a GPU and is
-not run with the documentation:
+The free energy per atom at a fraction $x$ has three parts: the free energy at a starting
+fraction $x_0$, the integral of `excess` from $x_0$ to $x$, and the change of the ideal mixing
+term, which `excess` leaves out. For a disordered solution, compute `excess` at some compositions
+and fit a polynomial to it.
+
+This example computes the fcc and the bcc solution of copper and zinc with the public NEP89 model
+([Liang et al. (2026)](../reference/references.md#liang2026)). It takes hours on a GPU and is not
+run with the documentation:
 
 <!-- skip-test -->
 ```python
@@ -180,93 +187,107 @@ diagram = binary_phase_diagram(
 [t for t in diagram.tie_lines if {t.first, t.second} == {"alpha", "beta"}]
 ```
 
-What to check in such a calculation:
+Check these points in such a calculation:
 
-- `forward` and `backward` agree within their errors at every composition, and more swaps or a
-  longer run do not move `excess`.
-- The crystal is the one meant to the end of each run: bcc copper-zinc is stable only at high
-  temperature, and a small or a stiff box can hide that.
-- An ordered phase starts from a temperature at which it is fully ordered, as `free_energy`
-  knows nothing of swaps. Its enthalpy is the same on heating and on cooling, and the
-  temperatures are close where the order is lost.
-- While a phase is ordered, `excess` changes steeply near its ideal composition: take compositions
-  close to each other there, and no polynomial of low degree.
-- `mixing=True` of `free_energy` is for a random alloy. It is not added to the integral, nor to
-  a start that heating has disordered.
+- `forward` and `backward` agree within their errors at every composition, and `excess` stays the
+  same with more swaps or a longer run.
+- The crystal keeps its structure to the end of each run. For example, bcc copper-zinc is stable
+  only at high temperature, and a box that is small or cannot change its shape can hide this.
+- An ordered phase starts at a temperature where it is fully ordered, because `free_energy` does
+  not include swaps. Its enthalpy is the same on heating and on cooling, and the temperatures are
+  close together where the order disappears.
+- In an ordered phase `excess` changes steeply near the ideal composition. Choose compositions close
+  to each other there, and do not fit a polynomial of low degree.
+- `mixing=True` of `free_energy` is for a random alloy. Do not add its entropy to the integral, or to
+  a starting point that became disordered on heating.
 
 ## Parameters
 
+`chemical_potential_difference(frames, calculator, elements, temperature, *, blocks=10)`
+
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `frames` | iterable of `System` | | | configurations in equilibrium at the temperature, of one composition: from `MolecularDynamics.iterate`, a stored trajectory, or [`swap_monte_carlo`](../simulation/swap-monte-carlo.md) |
-| `calculator` | `EAM`, `NEP` or `MIRAP` | | | the potential of the configurations; it computes the changes in double precision |
-| `elements` | 2 str | | | A and B: the result is of B minus A; one of them may have no atoms |
-| `temperature` | float64 | | K | the temperature of the configurations |
-| `blocks` | int32 | 10 | | blocks of frames that follow each other for the errors, at most one a frame |
+| `frames` | iterable of `System` | | | configurations of one composition, in equilibrium at the temperature. They can come from `MolecularDynamics.iterate`, from a stored trajectory or from [`swap_monte_carlo`](../simulation/swap-monte-carlo.md), and are read one after the other |
+| `calculator` | `EAM`, `NEP` or `MIRAP` | | | the potential that produced the configurations. The changes of the energy are computed in double precision |
+| `elements` | 2 str | | | the elements A and B. The result is the chemical potential of B minus that of A. One of them may have no atoms |
+| `temperature` | float64 | | K | the temperature of the configurations, positive |
+| `blocks` | int32 | 10 | | the number of blocks of consecutive frames from which the errors are estimated, at least 2. With fewer frames than blocks, each frame is a block |
 
-Atoms of other elements may be there and stay as they are. Frames of a run at constant
-pressure give the slope of the Gibbs energy, those at constant volume that of the Helmholtz
-energy.
+The system may contain other elements, whose atoms stay as they are. Frames from a run at constant
+pressure give the slope of the Gibbs energy, and frames from a run at constant volume give the
+slope of the Helmholtz energy.
 
 ## Results
 
-`chemical_potential_difference` returns a `ChemicalPotentialDifference`; arrays are read-only.
+`chemical_potential_difference` returns a `ChemicalPotentialDifference`, whose arrays are
+read-only. F is the number of frames, and A and B are the numbers of atoms of the two elements.
 
-| Attribute | Type | Meaning |
-|---|---|---|
-| `elements` | tuple of str | A and B |
-| `temperature` | float64 | the temperature in K |
-| `fraction` | float64 | the number of B atoms over that of A and B atoms |
-| `excess` | float64 | the difference without the term of ideal mixing, eV, from the changes both ways |
-| `error` | float64 | its standard error, eV; NaN from a single frame |
-| `forward`, `backward` | float64 or None | the same from the changes of A into B alone, and of B into A alone; None without atoms of that element |
-| `forward_error`, `backward_error` | float64 or None | their standard errors, eV |
-| `effective` | tuple of float64 | about how many changes of each way carry its average |
-| `forward_changes` | (F, A) float64 | the change of the energy in eV when each A atom becomes B, in each frame |
-| `backward_changes` | (F, B) float64 | the same of each B atom that becomes A |
+| Attribute | Type | Unit | Meaning |
+|---|---|---|---|
+| `elements` | tuple of str | | the elements A and B |
+| `temperature` | float64 | K | the temperature |
+| `fraction` | float64 | | the number of B atoms divided by the number of A and B atoms |
+| `excess` | float64 | eV | the difference without the term of ideal mixing, from the changes in both directions |
+| `error` | float64 | eV | the standard error of `excess`, NaN for a single frame |
+| `forward`, `backward` | float64 or `None` | eV | the same difference only from the changes of A into B, and only from those of B into A. `None` when there are no atoms to change |
+| `forward_error`, `backward_error` | float64 or `None` | eV | the standard errors of `forward` and `backward` |
+| `effective` | tuple of 2 float64 | | about how many changes in each direction determine the average, 0 when there are none |
+| `forward_changes` | (F, A) float64 | eV | the change of the energy when each A atom becomes B, in each frame |
+| `backward_changes` | (F, B) float64 | eV | the change of the energy when each B atom becomes A, in each frame |
 
-In a mixture of $x$ B atoms the whole difference is `excess` plus
-$k_\mathrm{B} T \ln(x / (1 - x))$. It includes the difference of the energies of the free
-atoms of the potential, which cancels between the phases of one potential.
+For a mixture with the fraction $x$ of B atoms, the complete difference is `excess` plus
+$k_\mathrm{B} T \ln(x / (1 - x))$, where $k_\mathrm{B}$ is the Boltzmann constant and $T$ the
+temperature. It contains the energy difference between free atoms of the two elements in the
+potential. This part cancels when you compare phases computed with the same potential.
 
 ## When it is not converged
 
-The average is carried by the few changes of lowest energy. With a spread
-$\sigma$ of the changes it takes some $e^{(\sigma / k_\mathrm{B} T)^2}$ independent ones to
-see them: a spread of up to about 2.5 $k_\mathrm{B} T$ is no trouble, one of 4 is out of reach.
-Elements of very different size, dense liquids and low temperatures have a large spread.
+The few changes of lowest energy determine the average. If the changes have a spread $\sigma$, it
+takes about $e^{(\sigma / k_\mathrm{B} T)^2}$ independent changes to find them. A spread of up to
+about 2.5 $k_\mathrm{B} T$ works well, but one of 4 $k_\mathrm{B} T$ is out of reach. The spread
+is large for elements of very different size, in dense liquids and at low temperatures.
+
 The function warns when
 
-- fewer than about 100 changes carry the average of one way, or
-- the two ways differ by more than three times their error, by more than 1 meV and by more
-  than ten $k_\mathrm{B} T$ over the number of atoms.
+- fewer than about 100 changes determine the average of one direction, or
+- the two directions differ by more than three times their error, and also by more than 1 meV and
+  more than $10\, k_\mathrm{B} T$ divided by the number of A and B atoms.
 
-A pure crystal has one way only: compare it with a composition close to it. `error` comes from the
-configurations given and knows nothing of an arrangement that is not in equilibrium.
+In a pure crystal there is only one direction, so compare the result with that of a composition close
+to it. The `error` describes only the configurations you give. It cannot show that the arrangement of
+the elements has not reached equilibrium.
 
 ## Cost
 
-One frame costs about as much as a swap for every two atoms: with NEP and MIRAP, several to
-some tens of steps of molecular dynamics. Frames that follow each other closely say little
-new, so one in 500 to 1000 steps is enough and adds little to the run.
+One frame takes about as long as one swap for every two atoms. With NEP and MIRAP this is the time of
+several to some tens of MD steps. Frames that are close in time are nearly the same, so one frame in
+500 to 1000 steps is enough and adds little to the time of the run.
 
 ## Errors
 
-`InvalidParameter` for a potential other than EAM, NEP and MIRAP, a MIRAP model with message
-layers, magnetic or with composition experts, an average-atom EAM, elements that are not two
-different ones, that the potential does not hold or of which there is no atom at all, no frames,
-frames of different compositions, a single `System` in place of a list, or an invalid temperature or
-`blocks`; `MissingProperty` if a frame has no elements; `CalculationFailed` if a change of
-the energy is not finite.
+`chemical_potential_difference` raises `InvalidParameter` when
 
-A MIRAP model with composition experts mixes its networks by the composition of the whole
-system, so that one atom changes the energy of all. For this method train with
-`mole_experts` false.
+- the potential is not an EAM, a NEP or a MIRAP potential;
+- the EAM is an average-atom potential, or the MIRAP model is magnetic or has message layers or
+  composition experts;
+- `elements` are not two different elements, the potential does not contain one of them, or the
+  system has no atom of either;
+- there are no frames, or their compositions differ;
+- `frames` is a single `System` instead of a list;
+- `temperature` or `blocks` is invalid.
+
+It raises `MissingProperty` when a frame has no `element` column, and `CalculationFailed` when a
+change of the energy is not finite, for example because atoms overlap.
+
+A MIRAP model with composition experts mixes its networks by the composition of the whole system. One
+changed atom then changes the energy of all atoms. To use such a model here, train it with
+`mole_experts` set to `False`.
 
 ## The method
 
-With $\Delta U$ the change of the potential energy when one of the $N_A$ atoms of A becomes B,
-at fixed positions, the free energy changes by
+One of the $N_A$ atoms of element A becomes B while all positions stay fixed, and the potential
+energy changes by $\Delta U$. With $N_B$ atoms of B before the change and the atomic masses $m_A$
+and $m_B$, the free energy $F$ changes by
 
 $$
 F(N_A - 1, N_B + 1) - F(N_A, N_B) = -k_\mathrm{B} T \left[ \ln \frac{N_A}{N_B + 1}
@@ -274,13 +295,16 @@ F(N_A - 1, N_B + 1) - F(N_A, N_B) = -k_\mathrm{B} T \left[ \ln \frac{N_A}{N_B + 
 + \ln \left\langle e^{-\Delta U / k_\mathrm{B} T} \right\rangle \right],
 $$
 
-exactly for any number of atoms, and so does the Gibbs energy at constant pressure, as neither the
-volume nor the number of atoms changes. The first term is the ideal mixing; the other two are
-`forward`. The second comes from the momenta, with the masses of the elements, as in
-`free_energy`. `backward` is the same for an atom of B that becomes A, with the sign reversed.
+where $\langle \cdot \rangle$ is the mean over the A atoms and the configurations. This is exact for
+any number of atoms. It also holds for the Gibbs energy at constant pressure, because neither the
+volume nor the number of atoms changes. The first term is the ideal mixing, and the other two
+together are `forward`. The second term comes from the momenta. It uses the standard masses of the
+elements, even when the system has a `mass` column. `backward` is computed in the same way from the B
+atoms that become A, with the sign reversed.
 
-`excess` joins both by the acceptance ratio of
-[Bennett (1976)](../reference/references.md#bennett1976): the $\Delta$ at which
+`excess` combines both directions with the acceptance ratio method of [Bennett
+(1976)](../reference/references.md#bennett1976). It is the sum of the term from the masses and the
+$\Delta$ that satisfies
 
 $$
 \sum_{A \to B} f\!\left( \ln \frac{n_A}{n_B} + \frac{\Delta U - \Delta}{k_\mathrm{B} T} \right)
@@ -288,16 +312,18 @@ $$
 \qquad f(y) = \frac{1}{1 + e^{y}},
 $$
 
-with $n_A$ and $n_B$ changes of each way. It weighs most the changes that both ways reach, and
-needs no tail of either. Both ways start from one composition where the ratio asks for two that
-are one atom apart, which leaves an error of the order of the slope of `excess` over the number of atoms.
+where $n_A$ and $n_B$ are the numbers of changes in the two directions. The method gives the most
+weight to the changes that both directions reach, so it does not depend on the rare changes at the
+end of either distribution. It assumes two compositions that differ by one atom, but here both
+directions start from the same composition. This leaves an error of about the slope of `excess`
+against the fraction, divided by the number of atoms.
 
-The errors leave out one block of frames after the other. The trials are those of
-[Sindzingre et al. (1987)](../reference/references.md#sindzingre1987), and
-[Trinkle (2025)](../reference/references.md#trinkle2025) computed a phase diagram of three elements
-with them.
+The errors are estimated by leaving out one block of frames after the other. The trial changes of
+element follow [Sindzingre et al. (1987)](../reference/references.md#sindzingre1987). [Trinkle
+(2025)](../reference/references.md#trinkle2025) used them to compute a phase diagram of three
+elements.
 
 !!! quote "Please cite"
     [Sindzingre et al. (1987)](../reference/references.md#sindzingre1987) for the changes of
-    element, and [Bennett (1976)](../reference/references.md#bennett1976) for the average
-    of both ways.
+    element, and [Bennett (1976)](../reference/references.md#bennett1976) for combining both
+    directions.

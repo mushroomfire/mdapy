@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2142,9 +2142,9 @@
 
 
 <h1 id="_1">分子多晶<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>分子晶体在晶界处不能把分子切断。当结构单元带有 <code>molecule</code> 列时，<a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> 会保持每个分子完整：分子属于包含其中心的晶粒；对相距过近的分子，则整个分子地删除。本页构建一个冰的多晶并加以检查。</p>
+<p>在分子组成的多晶中，晶界不能切断分子。如果结构单元有 <code>molecule</code> 列，<a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> 就保持每个分子完整。分子属于包含其中心的晶粒；分子彼此过近时，删除的是整个分子。本页构建并检查一个冰的多晶。</p>
 <h2 id="the-unit">结构单元<a class="headerlink" href="#the-unit" title="Permanent link">&para;</a></h2>
-<p>MDAPY 没有分子晶体的构建器，因此结构单元来自文件或几行代码。这里用的是立方冰：氧原子位于金刚石点阵上，每个氧沿其四个键中的两个各带一个氢原子，使每个键上恰有一个氢。<code>molecule</code> 列指明哪些原子属于同一分子，拓扑（topology）中保存它们的键和键角：</p>
+<p>MDAPY 没有构建分子晶体的函数，因此结构单元来自文件或几行代码。这里用的是立方冰。氧原子构成金刚石点阵，每个氧原子沿它四个键中的两个各有一个氢原子，使每个键上有一个氢原子。<code>molecule</code> 列说明哪些原子属于同一个分子，拓扑（topology）包含分子的键和键角：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2170,21 +2170,21 @@
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">)</span>
 </code></pre></div>
-<p>不含分子信息的文件可由 <a href="../../analysis/species/"><code>ChemicalSpecies</code></a> 得到分子：<code>unit.with_columns(ChemicalSpecies().compute(unit))</code>。</p>
+<p>如果从文件中读取的晶体没有 <code>molecule</code> 列，可以用 <a href="../../analysis/species/"><code>ChemicalSpecies</code></a> 找出分子：<code>unit.with_columns(ChemicalSpecies().compute(unit))</code>。</p>
 <h2 id="the-polycrystal">多晶<a class="headerlink" href="#the-polycrystal" title="Permanent link">&para;</a></h2>
-<p>调用方式与原子体系相同。不同分子的两个原子之间距离不会小于 <code>min_distance</code>。其默认值是结构单元中分子间最近距离的 0.7 倍，这里为 1.25 Å。取 1.78 Å（略小于晶体中氢键的 1.79 Å）时，任何两个分子都不会近到处于化学键的作用范围内：</p>
+<p>调用方式与原子组成的晶体相同。属于不同分子的任意两个原子，距离都不小于 <code>min_distance</code>。它的默认值是结构单元中分子间最近距离的 0.7 倍，这里为 1.25 Å。示例设为 1.78 Å，略小于晶体中氢键的 1.79 Å，这样任意两个分子都不会近到足以形成化学键：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">ice</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">100.0</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.78</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">ice</span><span class="p">[</span><span class="s2">"molecule"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span>  <span class="c1"># 29805 个分子，89415 个原子</span>
 </code></pre></div>
 <h2 id="are-the-molecules-whole">分子是否完整？<a class="headerlink" href="#are-the-molecules-whole" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/species/"><code>ChemicalSpecies</code></a> 仅根据原子间距离找出分子，不使用 <code>molecule</code> 列：</p>
+<p><a href="../../analysis/species/"><code>ChemicalSpecies</code></a> 只根据距离找出分子，不使用 <code>molecule</code> 列：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChemicalSpecies</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">ChemicalSpecies</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># H2O 29805 个，没有别的</span>
 </code></pre></div>
-<p>键和键角随分子一起保留，<code>image</code> 列说明如何把被盒子边界卷回的分子拼合起来，因此 <code>mdapy.io.write("ice.data", ice)</code> 即可生成 LAMMPS 的 data 文件。</p>
+<p>拓扑包含留下来的分子的键和键角。有些分子在盒子的面上被切开，<code>image</code> 列说明怎样把它们重新拼合。因此，<code>mdapy.io.write("ice.data", ice)</code> 写出的是完整的 LAMMPS data 文件。</p>
 <h2 id="which-ice">是哪种冰？<a class="headerlink" href="#which-ice" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/chill-plus/">CHILL+</a> 只考察氧原子：晶粒内部是立方冰，晶界处是其他结构。</p>
+<p><a href="../../analysis/chill-plus/">CHILL+</a> 只需要氧原子。它在晶粒内部找到立方冰，在晶界处找到其他结构。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChillPlus</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2222,7 +2222,7 @@
 </code></pre></div>
 <p><img alt="冰的多晶" src="../../../examples/images/molecular-polycrystal.png" /></p>
 <p><em>左：盒子下半部分的氧原子，按 CHILL+ 识别出的结构着色。右：由完整分子组成的薄层，按晶粒着色，并画出拓扑中的键。</em></p>
-<p>晶界处的氢键不遵循冰的成键规则，因此在计算任何依赖它们的量之前，应先用水的势函数弛豫该多晶。</p>
+<p>晶界处的氢键不遵循冰规则（ice rules）。如果要计算任何依赖氢键的量，请先用水的势函数弛豫这个多晶。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>。</li>
@@ -2230,7 +2230,7 @@
 <li><a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
 <p>下一篇（分子动力学部分）：<a href="../cluster-melting/">铜团簇的熔化</a>。</p>
-<!-- translated from 8d1de23d86da -->
+<!-- translated from ad12332b1e0b -->
 
 
 

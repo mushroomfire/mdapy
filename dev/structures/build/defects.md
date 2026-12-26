@@ -1,9 +1,11 @@
 # Point defects, stacking faults and surfaces
 
-`add_vacancies`, `add_interstitials` and `substitute` make point defects;
-`slip` moves the atoms above a plane, for a stacking fault; `add_vacuum`
-opens a box for a slab with two surfaces: the configurations of vacancy,
-stacking fault and surface energies.
+To calculate the energy of a vacancy, a stacking fault or a surface, you compare a crystal
+that contains it with a perfect one. These functions build the crystals with the defects:
+
+- `add_vacancies`, `add_interstitials` and `substitute` create point defects.
+- `slip` moves the atoms above a plane, which creates a stacking fault.
+- `add_vacuum` makes the box longer, so that a crystal becomes a slab with two surfaces.
 
 ```python
 import numpy as np
@@ -35,7 +37,8 @@ fault = slip(layers, [a / np.sqrt(6), 0, 0])
 slab = add_vacuum(layers, 15.0)  # two (111) surfaces
 ```
 
-Seen by their structure:
+This draws three of these structures, colored by [common neighbor
+analysis](../../analysis/cna.md):
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -72,50 +75,61 @@ write_png("images/defects.png", np.hstack(pictures))
 
 ![Point and planar defects](images/defects.png)
 
-*Left: six vacancies in copper, shown by the twelve neighbors each one leaves
-without fcc order; the other atoms are hidden. Middle: the intrinsic stacking
-fault, two (111) planes of hcp order (red) in fcc (blue), seen along y.
-Right: the slab, with its (111) surfaces (white) facing the vacuum.*
+*Left: six vacancies in copper. Only the twelve neighbors of each vacancy are drawn, which
+are no longer fcc. Middle: the intrinsic stacking fault seen along y, with two (111)
+planes of hcp (red) in fcc (blue). Right: the slab, whose (111) surfaces (white) face the
+vacuum.*
 
 ## Parameters
 
-| Function | Parameters |
+| Function | What it does |
 |---|---|
-| `add_vacancies(system, count=None, *, atoms=None, seed=None)` | `count` atoms removed at random, or the `atoms` given as indices or a boolean mask |
-| `substitute(system, element, count=None, *, atoms=None, seed=None)` | `count` atoms at random, or the `atoms` given, become `element` |
-| `add_interstitials(system, element, count=None, *, positions=None, min_distance=1.0, seed=None, attempts=1000)` | atoms of `element` at the (M, 3) `positions` in Å, or `count` atoms at random positions, each at least `min_distance` Å from every atom; `attempts` random positions are tried for each |
-| `slip(system, displacement, *, height=None, axis=2)` | the atoms above the plane at the fractional coordinate `height` (default 0.5) of the box vector `axis` move by `displacement` (Å, along the plane) |
-| `add_vacuum(system, thickness, *, axis=2)` | the box vector `axis` grows by `thickness` Å |
+| `add_vacancies(system, count=None, *, atoms=None, seed=None)` | removes `count` atoms at random, or the given `atoms` (indices or a boolean mask) |
+| `substitute(system, element, count=None, *, atoms=None, seed=None)` | changes `count` atoms at random, or the given `atoms`, to `element` |
+| `add_interstitials(system, element, count=None, *, positions=None, min_distance=1.0, seed=None, attempts=1000)` | adds atoms of `element`, either at the (M, 3) `positions` in Å or `count` atoms at random positions. A random position is at least `min_distance` Å from every other atom, and up to `attempts` positions are tried for each atom |
+| `slip(system, displacement, *, height=None, axis=2)` | moves the atoms above a plane by `displacement`, a vector in Å in that plane. The plane is at the fractional coordinate `height` (default 0.5) along the box vector `axis` and contains the other two box vectors |
+| `add_vacuum(system, thickness, *, axis=2)` | makes the box vector `axis` longer by `thickness` Å |
 
 `axis` is 0, 1, 2 or `"x"`, `"y"`, `"z"`. `seed` is an integer or a
-`numpy.random.Generator`; the same seed gives the same choice.
+`numpy.random.Generator`, and the same seed gives the same choice.
 
 ## Results
 
-Each returns a new [`System`](../system.md):
+Each function returns a new [`System`](../system.md):
 
-- `add_vacancies` keeps the other atoms in their order.
-- `substitute` keeps every atom; a system without elements gets `"X"`.
-- `add_interstitials` puts the new atoms after the others; their other
-  columns are those of the first atom, except `id`, which continues from the
-  largest.
-- `slip` moves the atoms; along a periodic axis the box vector moves with
-  them, so that the box holds a single plane of slip, and not a second one
-  where the box repeats.
-- `add_vacuum` keeps the periodicity. Along a periodic axis it moves the atoms by whole
-  box vectors into the box, an `image` column with them, so that the slab has two surfaces
-  facing a vacuum of `thickness`; along another axis no atom moves.
+- `add_vacancies` keeps the remaining atoms in their order.
+- `substitute` keeps the order of all atoms. If the system has no elements, the other
+  atoms get `"X"`. Masses and types follow the elements as in
+  [`random_alloy`](alloys.md#results).
+- `add_interstitials` puts the new atoms after the others. They get the `mass` of their
+  element, and their `id`s continue from the largest. If the element already has exactly
+  one `type` in the system, they get that type; otherwise the `type` column is removed. In
+  other columns of numbers they get 0, so they have no charge or velocity, and they are
+  `movable`. In columns of text they get the value of the first atom.
+- `slip` keeps the order of the atoms. If the axis is periodic, the box vector moves with
+  the atoms. The crystal then slips on one plane only, and not on a second one where the
+  box repeats.
+- `add_vacuum` keeps the periodicity. Along a periodic axis it first moves every atom into
+  the box, together with its `image` if the system has that column. The slab then has two
+  surfaces at the boundary of the box, which face each other across the vacuum. Along the
+  box vector, their outermost layers are `thickness` plus one layer spacing apart. If a
+  layer lies on the boundary, atoms that are slightly below it, as in a relaxed or hot
+  crystal, move to the other surface, so shift such a crystal first. Along an axis that is
+  not periodic, no atom moves, and the surfaces need not be at the boundary.
 
 ## Errors
 
-They raise `InvalidParameter` for an unknown element, both or neither of a
-count and atoms (or positions), a count out of range, repeated or invalid
-indices, a mask of the wrong length, no place for an interstitial after
-`attempts` tries, a displacement out of the plane, an unknown axis, or a
-negative thickness or distance.
+The functions raise `InvalidParameter` when
+
+- an element or an axis is unknown;
+- you give both or neither of `count` and `atoms`, or of `count` and `positions`;
+- `count` is out of range, an index is repeated or out of range, or a mask has the wrong
+  length;
+- no place for an interstitial is found after `attempts` tries;
+- the displacement of `slip` does not lie in the plane;
+- `thickness` or `min_distance` is negative.
 
 ## See also
 
-- [Surfaces and slip systems](slip-systems.md): the orientations of the
-  common surfaces and slip systems, their energies and the shuffle and
-  glide planes of diamond.
+- [Surfaces and slip systems](slip-systems.md) lists the orientations of the common
+  surfaces and slip systems, their energies, and the shuffle and glide planes of diamond.

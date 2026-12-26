@@ -350,13 +350,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -372,13 +372,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -423,28 +445,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -784,6 +784,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -806,14 +871,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -861,6 +926,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -879,14 +948,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1029,75 +1098,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1993,64 +1993,68 @@
 
 
 <h1 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h1>
-<p>MDAPY 2.0 grows one feature at a time. This page lists the rules every
-change follows.</p>
+<p>Contributions are welcome. MDAPY 2.x grows one feature at a time, and every change follows the
+rules on this page.</p>
 <h2 id="issues-and-pull-requests">Issues and pull requests<a class="headerlink" href="#issues-and-pull-requests" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open an <a href="https://github.com/mushroomfire/mdapy/issues/new/choose">issue</a> first and agree
-   on the change there. A small fix, such as a typo, needs none. An issue is a bug report, a
-   feature request, a report on performance or on the documentation, or a question, and each
-   has its label: <code>bug</code>, <code>feature request</code>, <code>performance</code>, <code>documentation</code> or <code>question</code>.</li>
-<li>Open a pull request against <code>master</code> and fill in its template: the issue it closes, how
-   the results were checked and the checklist.</li>
-<li>A pull request is merged when CI passes on every platform (<a href="#what-ci-runs">What CI runs</a>)
-   and it meets the rules of this page.</li>
+<li>Open an <a href="https://github.com/mushroomfire/mdapy/issues/new/choose">issue</a> first and agree on
+   the change there. Only a small fix, such as a typo, does not need one. The form that you
+   choose gives the issue its label: <code>bug</code>, <code>feature request</code>, <code>performance</code>, <code>documentation</code> or
+   <code>question</code>.</li>
+<li>Open a pull request against <code>master</code> and fill in its template: the issue it closes, how you
+   checked the results, and the checklist.</li>
+<li>The pull request is merged when CI passes on every platform (<a href="#what-ci-runs">What CI runs</a>)
+   and the change meets the rules of this page.</li>
 </ol>
-<p>By submitting a pull request you agree that your contribution is licensed under the
-<a href="https://github.com/mushroomfire/mdapy/blob/master/LICENSE">Mozilla Public License 2.0</a>, the
-license of MDAPY, and you confirm that you have the right to contribute it.</p>
+<p>By submitting a pull request you agree that your contribution is licensed under the <a href="https://github.com/mushroomfire/mdapy/blob/master/LICENSE">Mozilla
+Public License 2.0</a>, the license of
+MDAPY, and you confirm that you have the right to contribute it.</p>
 <h2 id="when-a-feature-is-done">When a feature is done<a class="headerlink" href="#when-a-feature-is-done" title="Permanent link">&para;</a></h2>
 <p>A feature is merged only when it has all of the following:</p>
 <ol>
 <li>the implementation;</li>
-<li>tests that establish its correctness (see below), meeting the coverage
+<li><a href="#tests">tests</a> that show that its results are correct and that reach the coverage
    thresholds;</li>
-<li>its own page, placed by the documentation layout and following the page
-   template below;</li>
-<li>entries in the <a href="../../reference/glossary/">Glossary</a> for any new names.</li>
+<li>its own page, placed according to the <a href="#documentation-layout">layout of the documentation</a>
+   and written according to the <a href="#feature-pages">template of feature pages</a>;</li>
+<li>entries in the <a href="../../reference/glossary/">Glossary</a> for any new terms.</li>
 </ol>
-<p>If you change what the <a href="../../getting-started/assistants/">skill for AI assistants</a> says,
-change <code>src/mdapy/.agents/skills/mdapy</code> as well; <code>tests/test_skill.py</code> checks it.</p>
-<p>The maintainers write the <a href="../release-notes/">release notes</a> when they merge it.</p>
+<p>If your change affects what the <a href="../../getting-started/assistants/">skill for AI assistants</a>
+says, update <code>src/mdapy/.agents/skills/mdapy</code> as well. <code>tests/test_skill.py</code> checks it.</p>
+<p>If your change adds a public name, such as a function or a parameter, also name it under
+"Unreleased" in the <a href="../release-notes/">release notes</a>. One line is enough, and <code>tests/api</code> checks
+that it is there. The maintainers write the rest when they merge the feature.</p>
 <h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
-<p>A release is a tag <code>v</code> and its version on master, such as <code>v2.0.0</code>; CI builds the
-wheels, tests each of them and uploads them to PyPI. Releases follow the promises of
-<a href="../compatibility/">Compatibility</a>: a change to the public API waits for 3.0, and a
-replaced name keeps working and warns until then.</p>
-<p><code>tests/api</code> holds the API of the last release, a name to a line with its kind and
-parameters, and <code>tests/api/test_api.py</code> compares the code with it: a name gone or a
-parameter changed fails, and so does an addition the release notes do not name above
-the heading of that release. Each release writes its own, such as
-<code>python tests/api/test_api.py 2.1.0</code>, which gives <code>tests/api/2.1.0.txt</code>; the newest is
-the one compared.</p>
-<p>The documentation has versions. Readers see <code>latest</code> by default, the newest release, so
-that it describes the version <code>pip</code> installs. Each release also keeps its minor version,
-such as 2.0, which its patch releases update, and <code>dev</code> follows master, so that the
-documentation of the next release can be read as it grows. A menu at the top switches
-between them, and a banner says when a page is not of the latest release. The workflow
-<code>docs</code> writes them with <a href="https://github.com/jimporter/mike">mike</a> to the branch
-<code>gh-pages</code>, which nothing else writes, and publishes that branch; a path without a
-version goes to the same page of <code>latest</code>. A correction for the latest release is
-published at once by running the workflow on its tag by hand.</p>
+<p>A release is a tag on master that consists of <code>v</code> and the version, such as <code>v2.0.0</code>. CI then
+builds the wheels, tests each of them and uploads them to PyPI. Releases keep the promises of
+<a href="../compatibility/">Compatibility</a>: a change that breaks the public API waits for 3.0, and a name
+that is replaced keeps working with a warning until then.</p>
+<p><code>tests/api</code> contains the API of each release, one name per line with its kind and parameters.
+<code>tests/api/test_api.py</code> compares the code with the newest of these files. The test fails when a
+name is gone, when a parameter has changed, or when the release notes above the heading of that
+release do not name an addition. For each release, the maintainers write a new file. For
+example, <code>python tests/api/test_api.py 2.1.0</code> writes <code>tests/api/2.1.0.txt</code>.</p>
+<p>The documentation exists in several versions, and a menu at the top switches between them:</p>
+<ul>
+<li><code>latest</code> is the newest release and the default, so readers see the documentation of the
+  version that <code>pip</code> installs.</li>
+<li>Each minor version, such as 2.0, is kept, and its patch releases update it.</li>
+<li><code>dev</code> follows master and shows the documentation of the next release as it grows.</li>
+</ul>
+<p>A banner tells the reader when a page does not belong to the latest release. A path without a
+version leads to the same page of <code>latest</code>.</p>
+<p>The workflow <code>docs</code> writes the versions with <a href="https://github.com/jimporter/mike">mike</a> to the
+branch <code>gh-pages</code> and publishes that branch. Nothing else writes to it. To publish a correction
+for the latest release at once, run the workflow by hand on the tag of the release.</p>
 <h2 id="documentation-layout">Documentation layout<a class="headerlink" href="#documentation-layout" title="Permanent link">&para;</a></h2>
-<p>The documentation is written as a book. Its tabs are its parts, and the directories of
-<code>docs/</code> follow them:</p>
+<p>The documentation is organized like a book. Each tab is a part of it, and the directories of
+<code>docs/</code> follow the tabs:</p>
 <table>
 <thead>
 <tr>
 <th>Tab</th>
 <th>Directory</th>
-<th>Holds</th>
+<th>Contents</th>
 </tr>
 </thead>
 <tbody>
@@ -2065,14 +2069,19 @@ published at once by running the workflow on its tag by hand.</p>
 <td>systems, the box, selecting atoms, files and trajectories, the builders in <code>build/</code>, neighbor lists and threads, and other programs in <code>interop/</code></td>
 </tr>
 <tr>
-<td>Simulation</td>
-<td><code>simulation/</code></td>
-<td>the potentials in <code>potentials/</code>, minimization, paths and rates, molecular dynamics and its controls, Monte Carlo</td>
-</tr>
-<tr>
 <td>DFT</td>
 <td><code>dft/</code></td>
 <td>the plane-wave DFT: the calculator, magnetism, the electronic structure, phonons and response, surfaces and defects, hot electrons and fast atoms, and how it was checked</td>
+</tr>
+<tr>
+<td>MLIP</td>
+<td><code>mlip/</code></td>
+<td>training sets, training, and the measures of models</td>
+</tr>
+<tr>
+<td>Simulation</td>
+<td><code>simulation/</code></td>
+<td>the potentials in <code>potentials/</code>, minimization, paths and rates, molecular dynamics and its controls, Monte Carlo</td>
 </tr>
 <tr>
 <td>Properties</td>
@@ -2085,14 +2094,9 @@ published at once by running the workflow on its tag by hand.</p>
 <td>the analyses, pictures in <code>visualization/</code>, figures and fits in <code>fitting/</code></td>
 </tr>
 <tr>
-<td>MLIP</td>
-<td><code>mlip/</code></td>
-<td>training sets and the measures of models</td>
-</tr>
-<tr>
 <td>Examples</td>
 <td><code>examples/</code></td>
-<td>whole calculations from start to end, each a page of its own</td>
+<td>whole calculations from start to end, each on a page of its own</td>
 </tr>
 <tr>
 <td>Performance</td>
@@ -2111,103 +2115,104 @@ published at once by running the workflow on its tag by hand.</p>
 </tr>
 </tbody>
 </table>
-<p>Each part opens with a page, its <code>index.md</code>, built the same way from Structures to MLIP, so
-that a reader sees at a glance what the part can do:</p>
+<p>Each part has an opening page, its <code>index.md</code>. From Structures to Analysis, these pages are
+built in the same way, so that a reader sees at a glance what the part can do:</p>
 <ol>
-<li>what the part lets a reader do, in two or three sentences, and what it does not do;</li>
-<li><strong>Start here</strong>: the two or three pages everyone needs;</li>
-<li>a card for each chapter of the navigation (<code>&lt;div class="grid cards overview" markdown&gt;</code>):
-   a picture that is clear when small, the name and one short line; two small chapters may
+<li>two or three sentences on what the reader can do with this part, and what it does not do;</li>
+<li><strong>Start here</strong>: the two or three pages that everyone needs;</li>
+<li>a card for each chapter of the navigation (<code>&lt;div class="grid cards overview" markdown&gt;</code>),
+   with a picture that is clear when small, the name and one short line. Two small chapters may
    share a card;</li>
-<li>for each chapter, under its name, a list of its pages (<code>&lt;div class="features" markdown&gt;</code>),
-   one line each: the linked name, what the page does in a dozen words, no more than the
-   page itself says, and the calls; in Simulation also where it runs;</li>
-<li>a flowchart where the part has a process, as a <code>mermaid</code> block in ink and grays
-   (a run of molecular dynamics, the self-consistent field, the loop of a training
-   set), and the needs and limits of the part, if it has any;</li>
-<li><strong>What comes out</strong>: what the part gives and which part takes it next.</li>
+<li>for each chapter, under its name, a list of its pages (<code>&lt;div class="features" markdown&gt;</code>).
+   Each page has one line with the linked name, the calls, and what the page does in about a
+   dozen words. The line does not promise more than the page itself. In Simulation it also says
+   where the feature runs;</li>
+<li>if the part has a process, such as a run of molecular dynamics, the self-consistent field or
+   the loop of a training set, a flowchart of it as a <code>mermaid</code> block in ink and grays;</li>
+<li>if the part has requirements and limits, a section about them;</li>
+<li><strong>What comes out</strong>: the results of the part, and which part uses them next.</li>
 </ol>
-<p>The pictures are those of the feature pages; those of one opening weigh less than 1.2 MB
-together. <code>tests/test_docs.py</code> checks that every page of a part is linked from its
-opening. The examples open with a gallery of cards, one for each.</p>
-<p>A chapter with alternatives has a chooser, a table of the alternatives (what each takes,
-gives and costs) and a line "use it for ..." for each, as
-<a href="../../simulation/shock/">Shock compression</a> does; on an opening it is folded
+<p>The pictures are those of the feature pages. All pictures of one opening page together are
+smaller than 1.2 MB. <code>tests/test_docs.py</code> checks that the opening page links every page of its
+part. The opening page of the examples is a gallery with a card for each example.</p>
+<p>A chapter with alternatives has a chooser. This is a table of the alternatives, with what each
+of them needs, returns and costs, and a line "use it for ..." for each. <a href="../../simulation/shock/">Shock
+compression</a> is an example. On an opening page the chooser is folded
 (<code>??? note "Which ... to use"</code>).</p>
-<p>Each feature has its own page, named after it (<code>eam.md</code>, <code>minimize.md</code>), in the chapter
-of its part that fits it; closely tied classes, such as an analysis and its result,
-share the page. A class with many tasks, such as <code>DFT</code> or <code>ElectronicStructure</code>, spans
-several pages, one per task, with its full parameter table on one of them. A new page
-is added to the navigation in <code>mkdocs.yml</code> and, as one line, to the list of its chapter on
-its part's opening.</p>
-<p>Every page of molecular dynamics, and of a property that runs dynamics, starts, under
-the title, with the line that says where it runs:
-<code>&lt;p class="runs-on" markdown&gt;**Runs on** ...&lt;/p&gt;</code>. A page that moves leaves its old
-path in the <code>redirects</code> of <code>mkdocs.yml</code>, so that links to it keep working.</p>
+<p>Each feature has a page of its own, named after it (<code>eam.md</code>, <code>minimize.md</code>), in the chapter
+where it fits. Classes that belong closely together, such as an analysis and its result, share a
+page. A class with many tasks, such as <code>DFT</code> or <code>ElectronicStructure</code>, has several pages, one
+for each task, and one of them contains the full table of parameters. When you add a page, also
+add it to the navigation in <code>mkdocs.yml</code>, and add a line for it to its chapter on the opening
+page of the part.</p>
+<p>Every page about molecular dynamics, or about a property that needs a run of molecular dynamics,
+says under the title where the feature runs: <code>&lt;p class="runs-on" markdown&gt;**Runs on** ...&lt;/p&gt;</code>.</p>
+<p>When a page moves, add its old path to the <code>redirects</code> of <code>mkdocs.yml</code>, so that links to it keep
+working.</p>
 <h2 id="english-and-chinese">English and Chinese<a class="headerlink" href="#english-and-chinese" title="Permanent link">&para;</a></h2>
-<p>The documentation and the README are in English and in Chinese. The English is written
-first; <code>page.zh.md</code> beside <code>page.md</code> is its Chinese, and <code>README.zh-CN.md</code> that of the
-README. A page without a Chinese one is shown in English on the Chinese site. A change of
-a page that has one is made in both.</p>
+<p>The documentation and the README are in English and in Chinese. The English is written first.
+The Chinese of <code>page.md</code> is <code>page.zh.md</code> beside it, and that of the README is <code>README.zh-CN.md</code>.
+If a page has no Chinese version, the Chinese site shows the English one. When you change a page
+that has a Chinese version, change both.</p>
 <ul>
-<li>The Chinese says what the English says, no more and no less, in the words of the
+<li>The Chinese says what the English says, no more and no less, with the terms of the
   <a href="../../reference/glossary/">Glossary</a>. Names of the API, units and numbers stay as they are.</li>
-<li>Code, formulas, links and pictures are those of the English; comments in the code and the
-  words of diagrams are translated.</li>
-<li>Each heading keeps the anchor of the English one, so that links work in both:
-  <code>## 参数 { #parameters }</code>.</li>
-<li><code>python tests/test_docs_chinese.py docs/mlip/training.md</code> marks the Chinese page as up to
-  date with the English. Until then the test fails for a page whose English has changed.</li>
+<li>Code, formulas, links and pictures are the same as in the English page. Comments in the code
+  and the words in diagrams are translated.</li>
+<li>Each heading keeps the anchor of the English one, so that links work in both languages: <code>## 参数
+  { #parameters }</code>.</li>
+<li><code>python tests/test_docs_chinese.py docs/mlip/training.md</code> marks the Chinese page as up to date
+  with the English one. As long as you have not done this after a change of the English, the
+  test fails.</li>
 <li>The titles of the navigation are translated in <code>nav_translations</code> of <code>mkdocs.yml</code>.</li>
-<li>The release notes, and the docstrings the Python API is made of, are in English only.</li>
+<li>The release notes are in English only, and so are the docstrings from which the Python API is
+  generated.</li>
 </ul>
-<p>If you do not write Chinese, say so in the pull request: the maintainers add it.</p>
+<p>If you do not write Chinese, say so in the pull request, and the maintainers will add it.</p>
 <h2 id="feature-pages">Feature pages<a class="headerlink" href="#feature-pages" title="Permanent link">&para;</a></h2>
-<p>Each feature has a hand-written page that tells how to use it, with these
-sections, in this order:</p>
+<p>Each feature has a hand-written page that explains how to use it. The page has these sections in
+this order, and leaves out those that do not apply:</p>
 <ol>
-<li><strong>Title and one sentence</strong> saying what the feature does, and a second, when it has
-   neighbors, saying when to use it rather than them.</li>
-<li><strong>Minimal example</strong> that runs as shown. <code>tests/test_docs.py</code> runs every
-   Python block of every page, in order, with shared variables. A block that
-   is only an illustration is preceded by the line <code>&lt;!-- skip-test --&gt;</code>; it
-   still defines or imports what it uses, or names it in a comment such as
-   <code># slab: a System of a metal slab</code>, which a test checks. A
-   page whose examples need an optional package starts with a line such as
-   <code>&lt;!-- needs: ovito --&gt;</code>; its examples are skipped where the package is
-   not installed. Examples import the package as <code>import mdapy as mp</code> and write
-   <code>mdapy.io.read</code>, <code>mp.System</code>; the text names the functions in full, as
-   <code>mdapy.io.read</code>. Where a result can be seen, a short example after it draws
-   it with MDAPY's renderer or plots it with <code>mdapy.visualization.plot</code>
-   into <code>images/name.png</code>; the tests run it in a folder with an empty
-   <code>images</code>. The picture, made by running the page's examples and kept
-   next to the page as a PNG of 256 colors, follows the block with a
-   caption in italics that says what it shows.</li>
+<li><strong>Title and one sentence</strong> that says what the feature does. If there are similar features, a
+   second sentence says when to use this one instead of them.</li>
+<li><strong>Minimal example</strong> that runs as shown.<ul>
+<li><code>tests/test_docs.py</code> runs every Python block of every page in order, with shared
+  variables.</li>
+<li>A block that is only an illustration is preceded by the line <code>&lt;!-- skip-test --&gt;</code>. It
+  still defines or imports what it uses, or names it in a comment such as <code># slab: a System
+  of a metal slab</code>. A test checks this.</li>
+<li>A page whose examples need an optional package starts with a line such as
+  <code>&lt;!-- needs: ovito --&gt;</code>. Its examples are skipped when the package is not installed.</li>
+<li>Examples import the package as <code>import mdapy as mp</code> and write <code>mdapy.io.read</code>,
+  <code>mp.System</code>. The text uses the full names, such as <code>mdapy.io.read</code>.</li>
+<li>When a result can be shown, a short example after it draws the result with the renderer of
+  MDAPY or plots it with <code>mdapy.visualization.plot</code> into <code>images/name.png</code>. The tests run
+  the example in a folder with an empty <code>images</code>. The picture on the page comes from running
+  this example. It is kept next to the page as a PNG of 256 colors and follows the block,
+  with a caption in italics that says what it shows.</li>
+</ul>
+</li>
 <li><strong>Parameters</strong>, as a table: <code>| Name | Type | Default | Unit | Meaning |</code>.</li>
-<li><strong>Results</strong>: the attributes and every public method, as tables, with the
-   conventions needed to read them.</li>
+<li><strong>Results</strong>: tables of the attributes and of every public method, with the conventions that a
+   reader needs to understand them.</li>
 <li><strong>Errors</strong>: when the documented exceptions are raised.</li>
-<li><strong>Definition</strong>, where a result needs it to be read: what is computed, with formulas.
-   Every analysis has one.</li>
-<li><strong>Please cite</strong>: for a feature built on published work, a box
-   (<code>!!! quote "Please cite"</code>) at the end of the page, linking the
-   papers to cite when the feature is used.</li>
+<li><strong>Definition</strong>: what is computed, with formulas, when the reader needs this to understand the
+   result. Every analysis has this section.</li>
+<li><strong>Please cite</strong>: for a feature that is based on published work, a box (<code>!!! quote "Please
+   cite"</code>) at the end of the page. It links the papers to cite when the feature is used.</li>
 </ol>
-<p>Papers are listed once, on the <a href="../../reference/references/">References</a>
-page, each with an anchor such as <code>#zhou2004</code>; pages cite them as links,
-for example <code>[Zhou et al. (2004)](../reference/references.md#zhou2004)</code>,
-and never repeat them. Web pages a feature follows, such as the
-specification of a file format or the LAMMPS documentation of a command, are
-plain links on the feature's page, in a <strong>See also</strong> section.</p>
-<p>Pages do not describe how a feature is implemented, how it is tested or how
-fast it is: the tests are the record of correctness, and timings belong on
-a separate benchmark page. Sections that do not apply are left out.</p>
+<p>Papers are listed only once, on the <a href="../../reference/references/">References</a> page, each with an
+anchor such as <code>#zhou2004</code>. Other pages do not repeat the entry but link it, for example <code>[Zhou
+et al. (2004)](../reference/references.md#zhou2004)</code>. Web pages that a feature follows, such as
+the specification of a file format or the LAMMPS documentation of a command, are plain links in
+a <strong>See also</strong> section of the feature page.</p>
+<p>Feature pages do not describe how a feature is implemented, how it is tested or how fast it is.
+The tests are the record of correctness, and timings belong on a benchmark page.</p>
 <h2 id="docstrings">Docstrings<a class="headerlink" href="#docstrings" title="Permanent link">&para;</a></h2>
-<p>Docstrings use the numpy style and describe inputs and outputs only: meaning,
-type, shape and unit of each parameter and return value, and the exceptions
-raised. They contain no formulas and no explanation of the method; that
-belongs on the feature page. The <a href="../../reference/api/">Python API</a> page is
-generated from them.</p>
+<p>Docstrings use the numpy style and describe only inputs and outputs: the meaning, type, shape
+and unit of each parameter and return value, and the exceptions raised. Formulas and
+explanations of the method belong on the feature page. The <a href="../../reference/api/">Python
+API</a> pages are generated from the docstrings.</p>
 <h2 id="development-setup">Development setup<a class="headerlink" href="#development-setup" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2230,8 +2235,8 @@ generated from them.</p>
 </tr>
 </tbody>
 </table>
-<p>An editable install rebuilds nothing on import; rerun the install after
-changing C++ code.</p>
+<p>An editable install does not rebuild the C++ code when you import MDAPY. After changing C++
+code, run the install command again.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev,docs]"</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pytest<span class="w">                      </span><span class="c1"># run the test suite</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pytest<span class="w"> </span>--cov<span class="w">                </span><span class="c1"># with coverage (fails below 90 % in total)</span>
@@ -2240,79 +2245,94 @@ changing C++ code.</p>
 </code></pre></div>
 <h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Correctness comes from sources independent of the code under test:<ul>
+<li>Correct results come from sources that do not depend on the code under test:<ul>
 <li>analytic results, such as known values for perfect lattices;</li>
-<li>physical invariances: rotation, translation, permutation of atoms,
-  replication of the cell, choice of equivalent cells;</li>
-<li>brute-force reference implementations in plain NumPy, used on small
-  systems;</li>
+<li>physical invariances: rotation, translation, permutation of atoms, replication of the
+  cell, and the choice of equivalent cells;</li>
+<li>brute-force reference implementations in plain NumPy for small systems;</li>
 <li>finite differences for forces and virials;</li>
 <li>round trips and hand-written examples for file formats.</li>
 </ul>
 </li>
-<li>Where LAMMPS, OVITO, freud or atomsk implements the same method, the
-  tests compare with it, run live at the reference versions, LAMMPS
-  stable_30Sep2026, OVITO 3.18.0, freud 3.6.1 and atomsk Beta 0.13.1; freud
-  computes in single precision, so its values agree to about 1e-6. They
-  are skipped where these are not installed. Results are never compared
-  against stored snapshots of other software.</li>
-<li>Parallel code is tested for identical results across thread counts.</li>
-<li>Error paths are tested: invalid input raises the documented exception.</li>
-<li>Comparisons state their tolerance and why, and failure messages show the
-  size of the discrepancy.</li>
-<li>Tests run from any working directory and locate their data through
-  fixtures.</li>
+<li>Where LAMMPS, OVITO, freud or Atomsk implements the same method, the tests run it and compare
+  the results. The reference versions are LAMMPS stable_30Sep2026, OVITO 3.18.0, freud 3.6.1 and
+  Atomsk Beta 0.13.1. freud computes in single precision, so its values agree to about 1e-6. The
+  tests are skipped when these programs are not installed. Results are never compared with
+  stored output of other software.</li>
+<li>Parallel code is tested for identical results with different numbers of threads.</li>
+<li>Errors are tested too: invalid input must raise the documented exception.</li>
+<li>Comparisons state their tolerance and the reason for it, and failure messages show the size of
+  the difference.</li>
+<li>Tests run from any working directory and find their data through fixtures.</li>
 </ul>
 <p>Coverage thresholds:</p>
 <ul>
 <li><strong>Total:</strong> at least 90 %, enforced by <code>pytest --cov</code>.</li>
-<li><strong>Per file:</strong> at least 95 %, checked in CI from the JSON coverage report.
-  The compute path of the DFT, <code>src/mdapy/calculators/_dft/calculator.py</code> and
-  <code>scf.py</code>, runs only in the GPU part on a GPU, which CI lacks: its coverage
-  is measured on a machine with one, <code>pytest --cov tests/dft</code>, and CI leaves
-  these two files out of the rule.</li>
+<li><strong>Each file:</strong> at least 95 %, checked in CI from the JSON coverage report. Three files are
+  exempt, because their code runs only in the GPU part on a GPU, which CI does not have:
+  <code>src/mdapy/calculators/_dft/calculator.py</code>, <code>src/mdapy/calculators/_dft/scf.py</code> and
+  <code>src/mdapy/properties/_electronic.py</code>. Their coverage is measured on a machine with a GPU by
+  <code>pytest --cov tests/dft tests/properties</code>.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pytest<span class="w"> </span>--cov<span class="w"> </span>--cov-report<span class="o">=</span>term
 </code></pre></div>
-<p>The environment variable <code>MDAPY_SOFTWARE_GPU</code> lets pictures on the GPU use a driver that runs
-on the processor, which they never do otherwise. CI has no GPU on Linux and Windows, so it
-runs the tests of pictures once more this way there, for the code and the shaders of Vulkan
-and Direct3D 12. A real GPU remains the only check of its drivers and ray tracing units.</p>
-<p>CI tests the packages MDAPY requires at both ends: one job with Python 3.11 and the
-lowest versions <code>pyproject.toml</code> accepts, the others with the newest. NumPy and polars
-are what MDAPY stands on: every week the tests also run with their newest releases and
-with what comes next, the nightly wheels of NumPy and the pre-releases of polars, so
-that a change of theirs that breaks MDAPY, or warns of one, shows before it reaches
-users. A new lower bound in <code>pyproject.toml</code> is the version the lowest job installs.</p>
-<p>Files from elsewhere are often damaged. <code>tests/io/test_damaged_files.py</code> damages a
-sample of every format at random, from a fixed seed, and requires an error of MDAPY for
-each, never another exception. Below it, <code>tests/fuzz/</code> holds two
-<a href="https://llvm.org/docs/LibFuzzer.html">libFuzzer</a> targets of the C++ kernels of text
-files: any text is read or refused without a fault, numbers agree with <code>strtod</code> bit for
-bit and come back unchanged when written, and so do tables. CI runs each for a minute;
-the command to build them is at the top of each file, and a longer run by hand is
-worthwhile after a change to <code>src/cpp/io/text.cpp</code>.</p>
+<p>By default, pictures on the GPU never use a driver that runs on the processor. The environment
+variable <code>MDAPY_SOFTWARE_GPU</code> allows it. CI has no GPU on Linux and Windows, so its whole matrix
+uses this variable to run the tests of pictures once more there. This tests the code and the
+shaders of Vulkan and Direct3D 12. The drivers and ray tracing units of real GPUs can only be
+tested on a real GPU.</p>
+<p>CI tests both ends of the supported versions of the required packages. One job uses Python 3.11
+and the lowest versions that <code>pyproject.toml</code> accepts, and the others use the newest. If you
+raise a lower bound in <code>pyproject.toml</code>, this job installs the new version.</p>
+<p>MDAPY depends most on NumPy and polars. Therefore the tests also run every week with their
+newest releases, and with the nightly wheels of NumPy and the pre-releases of polars. In this
+way a change that breaks MDAPY, or warns about something it uses, is found before it reaches
+users.</p>
+<p>Files from other sources are often damaged. <code>tests/io/test_damaged_files.py</code> damages a sample of
+every format at random, from a fixed seed, and requires that MDAPY raises one of its own errors
+each time and never another exception.</p>
+<p><code>tests/fuzz/</code> contains two <a href="https://llvm.org/docs/LibFuzzer.html">libFuzzer</a> targets for the C++
+kernels of text files. They check that any text is either read or refused without a fault, that
+numbers agree with <code>strtod</code> bit for bit, and that numbers and tables come back unchanged after
+writing. CI runs each target for a minute. After a change to <code>src/cpp/io/text.cpp</code>, please run
+them longer by hand. The command to build a target is at the top of its file.</p>
 <h3 id="what-ci-runs">What CI runs<a class="headerlink" href="#what-ci-runs" title="Permanent link">&para;</a></h3>
-<p>CI runs one of two sets. Pull requests from branches of the repository and pushes to
-master run the short set: ruff; the tests with coverage on Linux x86-64 with Python 3.13,
-in four parts of about the same time side by side, whose data one job then combines and
-checks; the tests on macOS with Python 3.13 but the examples of the documentation, which
-the parts run; the runs under MPI; the builds of the GPU parts; ThreadSanitizer and the
-fuzzers. A part takes whole test files and the examples one by one, by the seconds of
-each in <code>tests/durations.json</code> (<code>MDAPY_TEST_PART=k/n</code> runs part k of n, as in
-<code>tests/parts.py</code>, which also refreshes the table from a junit report of a whole run; a
-new file counts 10 s until then). Pull requests from forks, changes of the build
-(<code>CMakeLists.txt</code>, <code>cmake/</code>, <code>pyproject.toml</code>, <code>cuda12/</code>, <code>rocm6/</code>) or of the workflows,
-pull requests labelled <code>full-ci</code>, runs by hand and every night on master run the whole
-matrix besides: Python 3.11 with the lowest versions, 3.14 and 3.15, Linux on ARM,
-Windows, 64-bit indices, AddressSanitizer and the wheels of the GPU part for Windows. A
-release builds and tests its wheels on every platform.</p>
+<p>CI has a short set and a whole matrix.</p>
+<p><strong>The short set</strong> runs for pull requests from branches of the repository and for pushes to
+master:</p>
+<ul>
+<li>ruff;</li>
+<li>the tests with coverage on Linux x86-64 with Python 3.13. They are split into four parts that
+  run side by side, and one job then combines and checks their coverage;</li>
+<li>the tests on macOS with Python 3.13, without the examples of the documentation, which run in
+  the four parts;</li>
+<li>the runs under MPI;</li>
+<li>the builds of the GPU parts;</li>
+<li>ThreadSanitizer and the fuzzers.</li>
+</ul>
+<p><strong>The whole matrix</strong> adds Python 3.11 with the lowest versions, Python 3.14 and 3.15, Linux on
+ARM, Windows, 64-bit indices, AddressSanitizer, and the wheels of the GPU part for Windows. It
+runs in these cases:</p>
+<ul>
+<li>pull requests from forks;</li>
+<li>changes of the build (<code>CMakeLists.txt</code>, <code>cmake/</code>, <code>pyproject.toml</code>, <code>cuda12/</code>, <code>rocm6/</code>) or of
+  the workflows;</li>
+<li>pull requests with the label <code>full-ci</code>;</li>
+<li>every night on master, and when it is started by hand.</li>
+</ul>
+<p>A change that touches only the documentation runs neither of them. For it, CI runs ruff, the
+tests of the documentation, which include its examples, and the build of the site.</p>
+<p>A release builds and tests its wheels on every platform.</p>
+<p>The four parts of the coverage tests take about the same time. <code>tests/parts.py</code> divides the test
+files and, one by one, the examples among them, using the seconds of each in
+<code>tests/durations.json</code>. A new file counts as 10 s until this table is refreshed, which
+<code>tests/parts.py</code> does from the junit report of a whole run. <code>MDAPY_TEST_PART=k/n</code> runs part k of
+n.</p>
 <h3 id="what-a-complete-run-needs">What a complete run needs<a class="headerlink" href="#what-a-complete-run-needs" title="Permanent link">&para;</a></h3>
-<p><code>pip install -e ".[dev]"</code> gives everything a plain <code>pytest</code> needs: MDAPY with
-the packages it requires, the test tools and <a href="https://ase-lib.org">ASE</a>. A test
-that needs more is skipped where it is missing, so a plain run passes on any
-machine; <code>pytest -rs</code> lists the skipped tests and why. A complete run needs the
-following.</p>
+<p><code>pip install -e ".[dev]"</code> installs everything that a plain <code>pytest</code> needs: MDAPY with its
+required packages, the test tools and <a href="https://ase-lib.org">ASE</a>. A test that needs more is
+skipped when that is missing, so a plain run passes on any machine. <code>pytest -rs</code> lists the
+skipped tests and the reasons. For a complete run, install the following:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">ovito</span><span class="o">==</span><span class="m">3</span>.18.0<span class="w"> </span>freud-analysis<span class="o">==</span><span class="m">3</span>.6.1<span class="w"> </span><span class="nv">phonopy</span><span class="o">==</span><span class="m">4</span>.8.6<span class="w"> </span><span class="nv">phono3py</span><span class="o">==</span><span class="m">4</span>.8.2<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nv">symfc</span><span class="o">==</span><span class="m">1</span>.7.3<span class="w"> </span><span class="nv">dscribe</span><span class="o">==</span><span class="m">2</span>.1.2<span class="w"> </span><span class="nv">quests</span><span class="o">==</span><span class="m">2026</span>.2.22<span class="w"> </span>pymatgen-core<span class="w"> </span>networkx<span class="w"> </span><span class="se">\</span>
@@ -2380,8 +2400,8 @@ following.</p>
 </tr>
 </tbody>
 </table>
-<p><a href="https://www.lammps.org">LAMMPS</a> stable_30Sep2026 is built from source, with
-its Python module installed from the wheel that the build leaves:</p>
+<p>Build <a href="https://www.lammps.org">LAMMPS</a> stable_30Sep2026 from source, and install its Python
+module from the wheel that the build creates:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>--branch<span class="w"> </span>stable_30Sep2026<span class="w"> </span>https://github.com/lammps/lammps.git
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>lammps/cmake<span class="w"> </span>-B<span class="w"> </span>lammps-build<span class="w"> </span>-D<span class="w"> </span><span class="nv">CMAKE_BUILD_TYPE</span><span class="o">=</span>Release<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>-D<span class="w"> </span><span class="nv">BUILD_SHARED_LIBS</span><span class="o">=</span>on<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_MPI</span><span class="o">=</span>no<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_OMP</span><span class="o">=</span>no<span class="w"> </span><span class="se">\</span>
@@ -2452,7 +2472,7 @@ its Python module installed from the wheel that the build leaves:</p>
 </tr>
 </tbody>
 </table>
-<p>The rest are programs and conditions of the machine:</p>
+<p>The remaining tests need other programs or a particular machine:</p>
 <table>
 <thead>
 <tr>
@@ -2521,63 +2541,64 @@ its Python module installed from the wheel that the build leaves:</p>
 </table>
 <h2 id="compiled-code">Compiled code<a class="headerlink" href="#compiled-code" title="Permanent link">&para;</a></h2>
 <ul>
-<li>C++17. All compiled code goes into the single extension module
-  <code>mdapy._core</code>; each area registers a submodule from <code>src/cpp/bindings/</code>.</li>
-<li>Kernels never create threads or use OpenMP. They call
-  <code>mdapy::parallel_for</code> or <code>mdapy::parallel_reduce</code>.</li>
-<li>Kernels that are called from Python run through
-  <code>mdapy::bindings::run_released</code>, which releases the GIL and supports
-  <code>progress</code> and <code>cancel</code>.</li>
-<li>Code compiles without warnings with <code>-Wall -Wextra -Wpedantic -Wshadow</code>; CI
-  builds with warnings as errors and also runs the tests under
-  AddressSanitizer and UndefinedBehaviorSanitizer. Long runs for the statistics of a
-  result, marked <code>long_dynamics</code>, are left out there: short tests must reach the same
-  kernels.</li>
-<li><code>tests/cpp/thread_checks.cpp</code> checks the thread pool and the parallel
-  kernels without Python; CI runs it under ThreadSanitizer. New parallel
-  kernels get a check there.</li>
+<li>MDAPY uses C++17. All compiled code goes into the single extension module <code>mdapy._core</code>, and
+  each area registers a submodule from <code>src/cpp/bindings/</code>. The <a href="#the-gpu-part">GPU part</a> is a
+  package of its own.</li>
+<li>Kernels never create threads or use OpenMP. They call <code>mdapy::parallel_for</code> or
+  <code>mdapy::parallel_reduce</code>.</li>
+<li>Kernels that are called from Python run through <code>mdapy::bindings::run_released</code>, which
+  releases the GIL and supports <code>progress</code> and <code>cancel</code>.</li>
+<li>The code compiles without warnings with <code>-Wall -Wextra -Wpedantic -Wshadow</code>. CI treats
+  warnings as errors, except on Windows.</li>
+<li>CI also runs the tests under AddressSanitizer and UndefinedBehaviorSanitizer. Long runs that
+  are needed for the statistics of a result are marked <code>long_dynamics</code> and left out there, so
+  short tests must reach the same kernels.</li>
+<li><code>tests/cpp/thread_checks.cpp</code> checks the thread pool and the parallel kernels without Python,
+  and CI runs it under ThreadSanitizer. Add a check there for each new parallel kernel.</li>
 </ul>
 <h3 id="the-gpu-part">The GPU part<a class="headerlink" href="#the-gpu-part" title="Permanent link">&para;</a></h3>
-<p>The GPU part is a package of its own, built from the same sources: <code>mdapy-cuda12</code>
-from <code>cuda12/</code> with the CUDA toolkit, and <code>mdapy-rocm6</code> from <code>rocm6/</code> with ROCm 6. Each
-holds two modules, <code>_cuda</code> (or <code>_hip</code>) for the potentials and molecular dynamics, and
-<code>_dft</code> for the plane-wave DFT. For tests, one architecture builds faster than the list
-of the package's <code>pyproject.toml</code>:</p>
+<p>The GPU part is a package of its own, built from the same sources: <code>mdapy-cuda12</code> from <code>cuda12/</code>
+with the CUDA toolkit, and <code>mdapy-rocm6</code> from <code>rocm6/</code> with ROCm 6. Each package contains two
+modules: <code>_cuda</code> (or <code>_hip</code>) for the potentials and molecular dynamics, and <code>_dft</code> for the
+plane-wave DFT. For tests, build for one GPU architecture only, which is faster than building
+for the whole list in the <code>pyproject.toml</code> of the package:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span>./cuda12<span class="w"> </span>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES<span class="o">=</span><span class="m">86</span><span class="w"> </span>-Ccmake.define.MDAPY_WERROR<span class="o">=</span>ON
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>pip<span class="w"> </span>install<span class="w"> </span>nvidia-cublas-cu12<span class="w"> </span>nvidia-cufft-cu12<span class="w"> </span>nvidia-cusolver-cu12<span class="w">   </span><span class="c1"># what _dft loads for kernels="vendor"</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>pip<span class="w"> </span>install<span class="w"> </span>./rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a<span class="w"> </span>-Ccmake.define.MDAPY_WERROR<span class="o">=</span>ON
 </code></pre></div>
+<p><strong>Building <code>_dft</code></strong> needs headers and library names (sonames). With CUDA these come from the
+development files of cuBLAS, cuFFT, cuSOLVER, cuSPARSE and nvJitLink in the toolkit
+(<code>libcublas-dev-12-9</code> and the like), and with ROCm from hipBLAS, hipFFT and hipSOLVER. Both
+packages build the DFT by default. <code>-Ccmake.define.MDAPY_DFT=OFF</code> leaves it out, so that the
+rest builds faster.</p>
+<p><strong>Libraries at run time:</strong></p>
 <ul>
-<li>Building <code>_dft</code> needs the development files of cuBLAS, cuFFT, cuSOLVER, cuSPARSE and
-  nvJitLink of the toolkit (<code>libcublas-dev-12-9</code> and the like), for their headers and
-  sonames, or hipBLAS, hipFFT and hipSOLVER of ROCm. <code>-Ccmake.define.MDAPY_DFT=OFF</code> leaves the DFT out, for a quicker
-  build of the rest; the two packages build it by default.</li>
-<li><code>_cuda</code> links the CUDA runtime statically and no other library of CUDA, so that
-  molecular dynamics needs only the driver. <code>_dft</code> links the CUDA runtime statically
-  too, and no other library: <code>src/dft/core/vendor.h</code> loads cuBLAS, cuFFT and cuSOLVER,
-  with cuBLASLt, cuSPARSE and nvJitLink, when <code>kernels="vendor"</code> first asks for them,
-  from the folders <code>nvidia/&lt;library&gt;/lib</code> that NVIDIA's packages install beside it, else
-  as the system finds them. The wheels hold none of them.</li>
-<li>With ROCm both modules link the HIP runtime of the machine, and <code>_dft</code> loads hipBLAS,
-  hipFFT and hipSOLVER in the same way as cuBLAS, cuFFT and cuSOLVER, from the folders of
-  <code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code> or <code>/opt/rocm/lib</code>.</li>
-<li><code>-Ccmake.define.MDAPY_DFT=ON</code> beside <code>MDAPY_CUDA=ON</code> or <code>MDAPY_HIP=ON</code> builds the DFT
-  into MDAPY itself, <code>mdapy._dft</code>.</li>
-<li>MDAPY finds <code>_dft</code> in the GPU part that its calculators use
-  (<code>src/mdapy/calculators/_dft/loader.py</code>, on <code>_gpu.py</code>), and the tests of the DFT take it
-  from there (<code>tests/dft/gpu.py</code>), skipped without it.</li>
+<li>With CUDA, both modules link the CUDA runtime statically and no other library of CUDA.
+  Molecular dynamics therefore needs only the driver. When <code>kernels="vendor"</code> is first used,
+  <code>src/dft/core/vendor.h</code> loads cuBLAS, cuFFT and cuSOLVER with cuBLASLt, cuSPARSE and
+  nvJitLink. It looks first in the folders <code>nvidia/&lt;library&gt;/lib</code>, where NVIDIA's packages
+  install them, then where the system finds them, and last in the folder of the CUDA toolkit.
+  The wheels do not contain these libraries.</li>
+<li>With ROCm, both modules link the HIP runtime of the machine. <code>_dft</code> loads hipBLAS, hipFFT and
+  hipSOLVER in the same way, from the folders of <code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code> or
+  <code>/opt/rocm/lib</code>.</li>
 </ul>
+<p><strong>The DFT inside MDAPY itself:</strong> <code>-Ccmake.define.MDAPY_DFT=ON</code> together with <code>MDAPY_CUDA=ON</code> or
+<code>MDAPY_HIP=ON</code> builds it as <code>mdapy._dft</code>.</p>
+<p>MDAPY takes <code>_dft</code> from the same GPU part that its calculators use
+(<code>src/mdapy/calculators/_dft/loader.py</code>, based on <code>_gpu.py</code>). The tests of the DFT load it in
+the same way (<code>tests/dft/gpu.py</code>) and are skipped without it.</p>
 <h2 id="style">Style<a class="headerlink" href="#style" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>ruff check .</code> and <code>ruff format --check .</code> pass.</li>
-<li>Names private to a class start with two underscores, <code>self.__table</code>, so
-  that they cannot be reached by accident from outside. Names that other
-  modules of MDAPY use, and methods that subclasses override, start with one
-  underscore: they are internal to MDAPY, not to the class. Private
-  functions and constants of a module start with one underscore.</li>
-<li>Immutable objects (<code>System</code>, <code>Box</code>, <code>Topology</code>) refuse new attributes and
-  return themselves from <code>copy.copy</code> and <code>copy.deepcopy</code>.</li>
-<li>Commit messages are short English sentences describing the change.</li>
+<li><code>ruff check .</code> and <code>ruff format --check .</code> must pass.</li>
+<li>Names that are private to a class start with two underscores, such as <code>self.__table</code>, so that
+  nobody can reach them from outside by accident. Names that other modules of MDAPY use, and
+  methods that subclasses override, start with one underscore. They are internal to MDAPY, but
+  not to the class. Private functions and constants of a module start with one underscore as
+  well.</li>
+<li>Immutable objects (<code>System</code>, <code>Box</code>, <code>Topology</code>) refuse new attributes and return themselves
+  from <code>copy.copy</code> and <code>copy.deepcopy</code>.</li>
+<li>Commit messages are short English sentences that describe the change.</li>
 </ul>
 
 

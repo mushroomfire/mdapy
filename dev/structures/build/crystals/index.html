@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1043,6 +1043,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#orientation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Orientation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1551,6 +1568,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1573,14 +1655,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1628,6 +1710,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1646,14 +1732,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1796,75 +1882,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2188,6 +2205,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#orientation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Orientation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2244,8 +2278,9 @@
 
 
 <h1 id="crystals">Crystals<a class="headerlink" href="#crystals" title="Permanent link">&para;</a></h1>
-<p><code>build_crystal</code> makes a perfect crystal in a periodic box, of one element
-or ordered on several sublattices, along any crystal directions.</p>
+<p><code>build_crystal</code> builds a perfect crystal in a periodic box. The crystal can consist of one
+element or have different elements on its sublattices, and you can choose which crystal
+directions lie along the box.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">copper</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
@@ -2267,7 +2302,8 @@ or ordered on several sublattices, along any crystal directions.</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">)</span>
 </code></pre></div>
-<p>Eight of the structures, drawn with the <a href="../../../analysis/visualization/rendering/">renderer</a>:</p>
+<p>This draws eight of the structures with the
+<a href="../../../analysis/visualization/rendering/">renderer</a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">element_radii</span><span class="p">,</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2298,9 +2334,9 @@ or ordered on several sublattices, along any crystal directions.</p>
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="Eight crystal structures" src="../images/crystals.png" /></p>
-<p><em>Top: fcc copper, bcc iron, hcp magnesium and diamond silicon. Bottom: rocksalt
-NaCl, perovskite SrTiO<sub>3</sub>, wurtzite ZnO and graphite. The spheres are
-three quarters of the display radii, so that the inner atoms show.</em></p>
+<p><em>Top: fcc copper, bcc iron, hcp magnesium and diamond silicon. Bottom: rocksalt NaCl,
+perovskite SrTiO<sub>3</sub>, wurtzite ZnO and graphite. The spheres have three quarters
+of the display radii, so that you can also see the inner atoms.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2332,7 +2368,7 @@ three quarters of the display radii, so that the inner atoms show.</em></p>
 <td>float64</td>
 <td><code>None</code></td>
 <td>Å</td>
-<td>the lattice constant <span class="arithmatex">\(c\)</span> of a hexagonal structure; by default the ideal <span class="arithmatex">\(\sqrt{8/3}\,a\)</span>, and needed for graphite and graphene</td>
+<td>the lattice constant <span class="arithmatex">\(c\)</span> of a hexagonal structure. The default is the ideal value <span class="arithmatex">\(\sqrt{8/3}\,a\)</span>; graphite and graphene have no default, so you must give it</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
@@ -2346,7 +2382,7 @@ three quarters of the display radii, so that the inner atoms show.</em></p>
 <td>three directions</td>
 <td><code>None</code></td>
 <td></td>
-<td>the crystal directions along the three box vectors; by default the cell of the table</td>
+<td>the crystal directions along the three box vectors. By default the box is the cell listed below</td>
 </tr>
 <tr>
 <td><code>repeat</code></td>
@@ -2357,6 +2393,7 @@ three quarters of the display radii, so that the inner atoms show.</em></p>
 </tr>
 </tbody>
 </table>
+<p>These structures are available. If you give a single element, it fills every sublattice:</p>
 <table>
 <thead>
 <tr>
@@ -2449,7 +2486,7 @@ three quarters of the display radii, so that the inner atoms show.</em></p>
 <td><code>"graphite"</code></td>
 <td>hexagonal</td>
 <td>4</td>
-<td>the two sites of each layer: with two elements like hexagonal BN</td>
+<td>the two sites of each layer: with two elements like hexagonal BN, unlike atoms above each other</td>
 </tr>
 <tr>
 <td><code>"graphene"</code></td>
@@ -2459,51 +2496,56 @@ three quarters of the display radii, so that the inner atoms show.</em></p>
 </tr>
 </tbody>
 </table>
-<p>The cubic cell has the lattice vectors <span class="arithmatex">\(a\,\mathbf x\)</span>, <span class="arithmatex">\(a\,\mathbf y\)</span> and
-<span class="arithmatex">\(a\,\mathbf z\)</span>; the hexagonal cell <span class="arithmatex">\(\mathbf a_1 = a\,\mathbf x\)</span>,
+<p>The cubic cell has the lattice vectors <span class="arithmatex">\(a\,\mathbf x\)</span>, <span class="arithmatex">\(a\,\mathbf y\)</span> and <span class="arithmatex">\(a\,\mathbf z\)</span>.
+The hexagonal cell has <span class="arithmatex">\(\mathbf a_1 = a\,\mathbf x\)</span>,
 <span class="arithmatex">\(\mathbf a_2 = a(-\tfrac12\,\mathbf x + \tfrac{\sqrt3}{2}\,\mathbf y)\)</span> and
-<span class="arithmatex">\(\mathbf c = c\,\mathbf z\)</span>, a box that is not orthogonal. A single element
-fills every sublattice.</p>
-<p>A direction of <code>orientation</code> is three integers <span class="arithmatex">\([hkl]\)</span> in the cubic cell, or
-<span class="arithmatex">\([uvw]\)</span> or four integers <span class="arithmatex">\([hkil]\)</span>, with <span class="arithmatex">\(h + k + i = 0\)</span>, in the hexagonal
-cell, where <span class="arithmatex">\([hkil]\)</span> is <span class="arithmatex">\([uvw] = [2h + k,\; h + 2k,\; l]\)</span>. Each is reduced
-to coprime integers.</p>
+<span class="arithmatex">\(\mathbf c = c\,\mathbf z\)</span>, so its box is not orthogonal.</p>
+<h3 id="orientation">Orientation<a class="headerlink" href="#orientation" title="Permanent link">&para;</a></h3>
+<p>In a cubic crystal, a direction of <code>orientation</code> is three integers <span class="arithmatex">\([hkl]\)</span>. In a hexagonal
+crystal it is three integers <span class="arithmatex">\([uvw]\)</span> or four integers <span class="arithmatex">\([hkil]\)</span> with <span class="arithmatex">\(h + k + i = 0\)</span>, and
+<span class="arithmatex">\([hkil]\)</span> means <span class="arithmatex">\([uvw] = [2h + k,\; h + 2k,\; l]\)</span>. MDAPY divides each direction by its
+common factors, so <span class="arithmatex">\([220]\)</span> is the same as <span class="arithmatex">\([110]\)</span>.</p>
 <ul>
-<li>In a cubic crystal the three directions must be orthogonal, and the box is
-  orthogonal with the first direction along x, the second along y and the
-  third along z. A left-handed set of directions gives the mirror image of
-  the crystal, which is the same crystal.</li>
-<li>In a hexagonal crystal the directions need only be linearly independent:
-  the first lies along x, the second in the xy plane, and the box is
-  orthogonal only for orthogonal directions.</li>
+<li><strong>Cubic crystals.</strong> The three directions must be orthogonal. The box is orthogonal too,
+  with the first direction along x, the second along y and the third along z. If the
+  directions are left-handed, you get the mirror image of the crystal, which is the same
+  crystal.</li>
+<li><strong>Hexagonal crystals.</strong> The directions only have to be linearly independent. The first
+  lies along x and the second in the xy plane. The box is orthogonal only if the
+  directions are.</li>
 </ul>
-<p>Along each direction the box takes the shortest lattice translation that
-maps every atom onto an atom of the same element, for example
-<span class="arithmatex">\(\tfrac12[110]\)</span> in fcc and <span class="arithmatex">\(\tfrac12[111]\)</span> in bcc of one element, but
-<span class="arithmatex">\([111]\)</span> in CsCl. The atoms are ordered by z, then y, then x: plane by
-plane, and within a plane row by row, with the atoms of one plane or row
-taken as such even where rounding makes their coordinates differ in the
-last digits.</p>
+<p>Along each direction, the length of the box is the shortest translation that moves every
+atom onto an atom of the same element. In fcc and bcc crystals of one element this is, for
+example, <span class="arithmatex">\(\tfrac12[110]\)</span> and <span class="arithmatex">\(\tfrac12[111]\)</span>. In CsCl it is the whole <span class="arithmatex">\([111]\)</span>, because
+half of it would move Cs onto Cl.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>A <a href="../../system/"><code>System</code></a> with an <code>element</code> column, in a
-box periodic in every direction.</p>
+<p><code>build_crystal</code> returns a <a href="../../system/"><code>System</code></a> with an <code>element</code> column, in a box that
+is periodic in every direction. The atoms are ordered by z, then y, then x, that is, plane
+by plane and row by row. Rounding does not disturb this order: atoms of one plane or row
+are recognized even if their coordinates differ in the last digits.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>build_crystal</code> raises <code>InvalidParameter</code> for an unknown structure, a
-lattice constant that is not positive, a <code>c</code> for a cubic structure,
-graphite or graphene without a <code>c</code>, a number of elements that the structure
-does not take or an unknown element, directions that are not three
-directions of integers, zero, not orthogonal in a cubic or linearly
-dependent in a hexagonal crystal, or with <span class="arithmatex">\(h + k + i \ne 0\)</span>, and a <code>repeat</code>
-that is not three positive integers.</p>
+<p><code>build_crystal</code> raises <code>InvalidParameter</code> when</p>
+<ul>
+<li>the structure or an element is unknown, or the structure does not take this number of
+  elements;</li>
+<li>a lattice constant is not positive, <code>c</code> is given for a cubic structure, or <code>c</code> is
+  missing for graphite or graphene;</li>
+<li><code>orientation</code> is not three directions of integers, or one of them is zero;</li>
+<li>the directions are not orthogonal in a cubic crystal, or are linearly dependent in a
+  hexagonal one;</li>
+<li>a hexagonal direction of four integers has <span class="arithmatex">\(h + k + i \ne 0\)</span>;</li>
+<li><code>repeat</code> is not a positive integer or three of them.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/mode_create.html"><code>--create</code></a>,
-  which makes the same crystals. For bcc of two elements it takes
-  <span class="arithmatex">\(\tfrac12[hkl]\)</span> with <span class="arithmatex">\(h\)</span>, <span class="arithmatex">\(k\)</span> and <span class="arithmatex">\(l\)</span> odd as a period, which does not
-  keep the elements; <code>build_crystal</code> gives CsCl there as with <code>"cscl"</code>.</li>
-<li>LAMMPS <a href="https://docs.lammps.org/lattice.html"><code>lattice</code></a> with <code>orient</code>.</li>
-<li><a href="../slip-systems/">Surfaces and slip systems</a>: the orientations of the
-  common surfaces and slip planes.</li>
+<li>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/mode_create.html"><code>--create</code></a> builds the
+  same crystals. The two differ for bcc with two elements along <span class="arithmatex">\([hkl]\)</span> with <span class="arithmatex">\(h\)</span>, <span class="arithmatex">\(k\)</span> and
+  <span class="arithmatex">\(l\)</span> all odd: atomsk takes <span class="arithmatex">\(\tfrac12[hkl]\)</span> as the period, which puts one element onto the
+  other, while <code>build_crystal</code> keeps the CsCl order, as with <code>"cscl"</code>.</li>
+<li>LAMMPS <a href="https://docs.lammps.org/lattice.html"><code>lattice</code></a> with <code>orient</code> does the same in
+  a LAMMPS script.</li>
+<li><a href="../slip-systems/">Surfaces and slip systems</a> lists the orientations of the common
+  surfaces and slip planes.</li>
 </ul>
 
 

@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1584,6 +1584,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1606,14 +1671,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1661,6 +1726,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1679,14 +1748,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1829,75 +1898,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2310,9 +2310,10 @@
 
 
 <h1 id="polycrystals-and-twins">Polycrystals and twins<a class="headerlink" href="#polycrystals-and-twins" title="Permanent link">&para;</a></h1>
-<p><code>build_polycrystal</code> fills a periodic box with grains, each the crystal of a
-unit cell, rotated, filling the Voronoi cell of its seed; <code>twin_lamellae</code>
-makes a crystal of twin lamellae, which as the unit gives twinned grains.</p>
+<p><code>build_polycrystal</code> fills a periodic box with grains. Each grain has a seed, a point in
+the box, and fills the Voronoi cell of this seed with the crystal of a unit cell, turned
+to its own orientation. <code>twin_lamellae</code> builds a crystal of twin lamellae. If you use it
+as the unit, you get twinned grains.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span><span class="p">,</span> <span class="n">rotations_about</span><span class="p">,</span> <span class="n">twin_lamellae</span>
@@ -2327,7 +2328,7 @@ makes a crystal of twin lamellae, which as the unit gives twinned grains.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">twinned</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">twin_lamellae</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">80.0</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># columnar grains along [111] on a hexagonal pattern, every neighbor turned by 20°</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># columnar grains along [111] on a hexagonal pattern, neighbors turned by 20° or 40°</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">d</span> <span class="o">=</span> <span class="mf">40.0</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">places</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">seeds</span> <span class="o">=</span> <span class="p">[[(</span><span class="n">i</span> <span class="o">+</span> <span class="n">k</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">places</span><span class="p">]</span>
@@ -2335,7 +2336,8 @@ makes a crystal of twin lamellae, which as the unit gives twinned grains.</p>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mi">3</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">])</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">columns</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">layers</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">turns</span><span class="p">)</span>
 </code></pre></div>
-<p>Colored by grain, by structure and seen along the columns:</p>
+<p>This draws the three polycrystals, colored by grain, by structure, and by grain seen along
+the columns:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">replicate</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
@@ -2359,14 +2361,15 @@ makes a crystal of twin lamellae, which as the unit gives twinned grains.</p>
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/polycrystals.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">by_grain</span><span class="p">,</span> <span class="n">twins</span><span class="p">,</span> <span class="n">from_above</span><span class="p">]))</span>
 </code></pre></div>
 <p><img alt="Polycrystals" src="../images/polycrystals.png" /></p>
-<p><em>Left: the eight grains. Middle: the twinned grains without their fcc atoms,
-which leaves the grain boundaries (white) and the twin boundaries (red, hcp
-by <a href="../../../analysis/cna/">common neighbor analysis</a>). Right: the columnar
-grains seen from above, repeated twice along y to show the hexagonal pattern.</em></p>
+<p><em>Left: the eight grains. Middle: the twinned grains without their fcc atoms. What remains
+are the grain boundaries (white) and the twin boundaries (red), which <a href="../../../analysis/cna/">common neighbor
+analysis</a> identifies as hcp. Right: the columnar grains seen from
+above, repeated twice along y to show the hexagonal pattern.</em></p>
 <h2 id="two-dimensional-grains">Two-dimensional grains<a class="headerlink" href="#two-dimensional-grains" title="Permanent link">&para;</a></h2>
-<p>A sheet is a columnar polycrystal one layer thick. The unit needs an orthogonal box, such as
-graphene with x and y along two directions of the plane and vacuum along z, and the box of
-the polycrystal no longer than the unit along z:</p>
+<p>A two-dimensional sheet is a <a href="#parameters">columnar polycrystal</a> that is one layer thick.
+The unit needs an orthogonal box, for example graphene with x and y along two directions
+in the plane and vacuum along z. Make the box of the polycrystal no longer than the unit
+along z:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">sheet</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="s2">"graphene"</span><span class="p">,</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="mf">2.46</span><span class="p">,</span>
@@ -2379,18 +2382,20 @@ the polycrystal no longer than the unit along z:</p>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">flakes</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># 120, 120 and 10 Å</span>
 </code></pre></div>
-<p><a href="../../../examples/graphene-polycrystal/">A polycrystal of graphene</a> settles the boundaries
+<p><a href="../../../examples/graphene-polycrystal/">A polycrystal of graphene</a> relaxes the boundaries
 with a potential and shows their rings.</p>
 <h2 id="molecules">Molecules<a class="headerlink" href="#molecules" title="Permanent link">&para;</a></h2>
-<p>With a <code>molecule</code> column in the unit, the molecules stay whole: a molecule belongs to the grain
-that holds its center, the atoms too close are removed by whole molecules, and the bonds and
-angles of the topology are kept. <a href="../../../examples/molecular-polycrystal/">A molecular polycrystal</a>
-builds a polycrystal of ice this way.</p>
+<p>If the unit has a <code>molecule</code> column, the molecules stay whole. A molecule belongs to the
+grain that contains its center, and where molecules come too close, whole molecules are
+removed. The bonds and angles of the topology are kept. Each molecule must be shorter than
+half the box of the unit. <a href="../../../examples/molecular-polycrystal/">A molecular
+polycrystal</a> builds a polycrystal of ice in this
+way.</p>
 <h2 id="gradient-polycrystals">Gradient polycrystals<a class="headerlink" href="#gradient-polycrystals" title="Permanent link">&para;</a></h2>
-<p>In a gradient polycrystal the grain size changes along one direction, as in a metal
-whose surface was deformed: <code>gradient_seeds</code> gives seeds that make it. <code>sizes</code> lists
-positions along the box vector, as fractions from 0 to 1, with the grain size at each,
-linear between them, so one list holds any profile:</p>
+<p>In a gradient polycrystal the grain size changes along one direction, as in a metal whose
+surface was deformed. <code>gradient_seeds</code> returns seeds for such a polycrystal. In <code>sizes</code>
+you list positions along a box vector, as fractions from 0 to 1, and the grain size at
+each. The size is linear in between, so you can describe any profile:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">gradient_seeds</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mf">240.0</span><span class="p">])</span>
@@ -2398,8 +2403,8 @@ linear between them, so one list holds any profile:</p>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">graded</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">graded</span><span class="p">)</span>  <span class="c1"># 103 grains, 122207 atoms</span>
 </code></pre></div>
-<p><a href="../../../examples/gradient-polycrystals/">A gradient polycrystal</a> builds gradients from one
-side, from both sides and with two different slopes.</p>
+<p><a href="../../../examples/gradient-polycrystals/">A gradient polycrystal</a> builds gradients from
+one side, from both sides and with two different slopes.</p>
 <p><img alt="Three gradient polycrystals" src="../../../examples/images/gradient-polycrystals.png" /></p>
 <table>
 <thead>
@@ -2424,7 +2429,7 @@ side, from both sides and with two different slopes.</p>
 <td>(K, 2) float64</td>
 <td></td>
 <td>—, Å</td>
-<td>the positions along the box vector, from 0 to 1 in increasing order, and the grain size at each</td>
+<td>the positions along the box vector, from 0 to 1 in increasing order, and the grain size at each. The grain size is the diameter of the sphere of the same volume</td>
 </tr>
 <tr>
 <td><code>axis</code></td>
@@ -2438,24 +2443,28 @@ side, from both sides and with two different slopes.</p>
 <td>int32 or str</td>
 <td><code>None</code></td>
 <td></td>
-<td>the box vector of the columns of a columnar polycrystal: the seeds lie in one plane and a grain size is the diameter of the circle of the same area</td>
+<td>for a columnar polycrystal, the box vector of the columns. The seeds then lie in one plane, and a grain size is the diameter of the circle of the same area</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int64 or <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>the random seeds</td>
+<td>sets the random positions of the grain seeds</td>
 </tr>
 </tbody>
 </table>
-<p><code>gradient_seeds</code> returns (G, 3) <code>float64</code> positions in Å, for <code>build_polycrystal</code>. The
-number of grains is the number the sizes ask for. Along the box vector each seed takes
-its own equal share of them, so every slab has the grains its sizes ask for; across it,
-each seed takes the place farthest from the others of 16 at random, so the grains are
-close to even. It raises <code>InvalidParameter</code> for <code>sizes</code> that are not pairs, positions
-that do not increase from 0 to 1, grain sizes that are not positive, or a gradient along
-the columns.</p>
+<p><code>gradient_seeds</code> returns the (G, 3) <code>float64</code> positions of the seeds in Å, for
+<code>build_polycrystal</code>. The number of grains follows from the sizes. Along the box vector,
+the seeds are spread so that every slab has as many grains as its sizes ask for. Across
+it, 16 random places are tried for each seed, and the one farthest from the other seeds is
+taken, relative to the grain sizes. The grains at one height therefore have nearly even
+sizes, within about 10 % of the diameter asked for.</p>
+<p>The box is periodic along the gradient too. If the sizes at 0 and 1 differ, the first and
+the last grains meet across this boundary, and their sizes lie in between.</p>
+<p><code>gradient_seeds</code> raises <code>InvalidParameter</code> when <code>sizes</code> is not a list of pairs, the
+positions do not increase from 0 to 1, a grain size is not positive, or the gradient is
+along the columns.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>build_polycrystal(unit, box, grains, *, orientations=None, min_distance=None, seed=None)</code></p>
 <table>
@@ -2474,91 +2483,101 @@ the columns.</p>
 <td><code>System</code></td>
 <td></td>
 <td></td>
-<td>the crystal of every grain in a periodic box: a unit cell or any periodic arrangement; its other columns, such as charges, are kept, but not the forces, energies and virials of a calculator</td>
+<td>the crystal of every grain, in a periodic box: a unit cell or any other periodic arrangement. Its other columns, such as charges, are kept, except ids, velocities and the forces, energies and virials of a calculator</td>
 </tr>
 <tr>
 <td><code>box</code></td>
 <td><code>Box</code> or (3, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>the box of the polycrystal, periodic in every direction</td>
+<td>the box of the polycrystal, periodic in every direction, or its lattice vectors</td>
 </tr>
 <tr>
 <td><code>grains</code></td>
 <td>int32 or (G, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>the number of grains with seeds at random, or the positions of the seeds</td>
+<td>the number of grains, whose seeds are then placed at random, or the positions of the seeds</td>
 </tr>
 <tr>
 <td><code>orientations</code></td>
 <td>(G, 3, 3) float64</td>
 <td>random</td>
 <td></td>
-<td>the rotation of each grain, from the axes of <code>unit</code> to those of the box</td>
+<td>the matrix that rotates <code>unit</code> into each grain</td>
 </tr>
 <tr>
 <td><code>min_distance</code></td>
 <td>float64</td>
 <td>0.7 × nearest distance of <code>unit</code></td>
 <td>Å</td>
-<td>no two atoms stay closer than this, with as few removed as possible, as in <a href="../../overlapping/"><code>find_overlapping</code></a></td>
+<td>the smallest distance between two atoms. Atoms that are closer are removed, as few as possible, as in <a href="../../overlapping/"><code>find_overlapping</code></a>. In a molecular unit, the default counts distances between different molecules only</td>
 </tr>
 <tr>
 <td><code>seed</code></td>
 <td>int64 or <code>numpy.random.Generator</code></td>
 <td><code>None</code></td>
 <td></td>
-<td>the random seeds and orientations</td>
+<td>sets the random positions of the grain seeds and the random orientations</td>
 </tr>
 </tbody>
 </table>
-<p>Along an axis where the box is no longer than the box of <code>unit</code>, the
-polycrystal is columnar: the seeds lie in one plane, every grain spans the
-axis, the box takes the length of <code>unit</code> along it, and the grains turn about
-it only. Both boxes must then be orthogonal. <code>random_rotations(count,
-*, seed=None)</code> gives rotations uniformly over all orientations.</p>
-<p><code>rotations_about(axis, angles)</code> gives the rotations about one axis by angles in
-degrees, for the grains of a columnar polycrystal.</p>
-<p><code>twin_lamellae(cell, layers)</code> takes a periodic crystal whose third box
-vector is along z and whose atoms lie on equally spaced planes normal to z,
-such as fcc with z along [111], and the number of planes of each lamella,
-at least 2.</p>
+<p><strong>Columnar polycrystals.</strong> If the box is no longer than the box of <code>unit</code> along one axis,
+the polycrystal is columnar. Its seeds lie in one plane, every grain extends along the
+whole axis, and the grains are turned about this axis only. The box takes the length of
+<code>unit</code> along the axis. Both boxes must be orthogonal.</p>
+<p><strong>Rotations.</strong> <code>random_rotations(count, *, seed=None)</code> returns rotations that are uniform
+over all orientations. <code>rotations_about(axis, angles)</code> returns rotations about one axis by
+angles in degrees, for the grains of a columnar polycrystal.</p>
+<p><strong>Twins.</strong> <code>twin_lamellae(cell, layers)</code> needs a periodic crystal with its third box
+vector along z and its atoms on equally spaced planes normal to z, such as fcc with z
+along [111]. <code>layers</code> is the number of planes in each lamella, at least 2.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>build_polycrystal</code> returns the atoms with a <code>grain</code> column, numbered as the
-seeds, wrapped into the box, and the (G, 3) positions of the seeds in
-<code>info["seeds"]</code>, from which <a href="../graphene/"><code>add_graphene</code></a> finds the grain
-boundaries. The first atom of <code>unit</code> sits on the seed of each grain. Grains that meet their own periodic image meet a copy shifted
-by a box vector, generally not a lattice vector of the rotated crystal, so a
-boundary forms there too.</p>
-<p><code>twin_lamellae</code> returns two lamellae, 2 × <code>layers</code> planes, in the box of
-<code>cell</code> along x and y; every lamella is the mirror image of the next across
-the plane between them, which is a coherent twin boundary of fcc, and the
-box repeats them along z. The atoms keep their columns, such as masses, types and
-charges, but not velocities, ids, molecules, image flags or what a calculator gave.</p>
+<p><code>build_polycrystal</code> returns the atoms, wrapped into the box, with a <code>grain</code> column that
+numbers the grains in the order of the seeds. <code>info["seeds"]</code> contains the (G, 3)
+positions of the seeds, which <a href="../graphene/"><code>add_graphene</code></a> uses to find the grain
+boundaries. In each grain, the first atom of <code>unit</code> is at the seed. In a molecular
+polycrystal the molecules are numbered from 1, and an <code>image</code> column tells how to put
+together the molecules that the box cuts.</p>
+<p>The other columns are copied as they are. Vectors in them, such as magnetic moments, are
+not turned with the grain. The <code>info</code> of <code>unit</code> is not kept.</p>
+<p>A grain can be so large that it touches its own periodic image. The image is shifted by a
+box vector, which is generally not a lattice vector of the turned crystal, so there is a
+boundary there too.</p>
+<p><code>twin_lamellae</code> returns two lamellae, which are 2 × <code>layers</code> planes, in a box with the x
+and y vectors of <code>cell</code>. Each lamella is the mirror image of the next across the plane
+between them. In fcc this plane is a coherent twin boundary. The periodic box repeats the
+lamellae along z. The atoms keep the columns of <code>cell</code>, such as masses, types and charges,
+except velocities, ids, molecules, image flags and the results of a calculator.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>build_polycrystal</code> raises <code>InvalidParameter</code> for a unit or box that is not
-periodic, a number of grains below one, seeds not of shape (G, 3),
-orientations of another shape or not rotations, rotations of a columnar
-polycrystal not about its axis, a box no longer than the unit along two
-axes, a box that is not orthogonal when columnar, a negative minimum
-distance, a unit with a topology and no <code>molecule</code> column, or terms of a topology across
-molecules. <code>twin_lamellae</code> raises it for a cell that is not periodic, whose
-third vector is not along z or first two not in the xy plane, whose atoms
-are not on equally spaced planes, or that has a topology, and for <code>layers</code> that is not a
-whole number of at least two.</p>
+<p><code>build_polycrystal</code> raises <code>InvalidParameter</code> when</p>
+<ul>
+<li>the unit or the box is not periodic in every direction, or the unit has no atoms;</li>
+<li>the number of grains is below one, or the seeds do not have the shape (G, 3);</li>
+<li>the orientations have the wrong shape or are not rotations;</li>
+<li><code>min_distance</code> is negative;</li>
+<li>the box is no longer than the unit along two axes;</li>
+<li>in a columnar polycrystal, a box is not orthogonal or a rotation is not about the axis;</li>
+<li>the unit has a topology but no <code>molecule</code> column, or a term of the topology joins two
+  molecules.</li>
+</ul>
+<p><code>twin_lamellae</code> raises it when</p>
+<ul>
+<li>the cell is not periodic, its third vector is not along z, or its first two are not in
+  the xy plane;</li>
+<li>the atoms are not on equally spaced planes;</li>
+<li>the cell has a topology;</li>
+<li><code>layers</code> is not a whole number of at least two.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../grain-boundaries/">Grain boundaries</a>, one boundary at a time.</li>
-<li><a href="../graphene/">Graphene on grain boundaries</a>.</li>
-<li>
-<p><a href="../../../examples/gradient-polycrystals/">A gradient polycrystal</a>,
-  <a href="../../../examples/graphene-polycrystal/">a polycrystal of graphene</a> and
-  <a href="../../../examples/molecular-polycrystal/">a molecular polycrystal</a>.</p>
-</li>
-<li>
-<p>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html"><code>--polycrystal</code></a>.</p>
-</li>
+<li><a href="../grain-boundaries/">Grain boundaries</a> builds one boundary at a time.</li>
+<li><a href="../graphene/">Graphene on grain boundaries</a> puts graphene into a polycrystal.</li>
+<li>The examples build <a href="../../../examples/gradient-polycrystals/">a gradient polycrystal</a>, <a href="../../../examples/graphene-polycrystal/">a
+  polycrystal of graphene</a> and <a href="../../../examples/molecular-polycrystal/">a molecular
+  polycrystal</a>.</li>
+<li>atomsk <a href="https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html"><code>--polycrystal</code></a>
+  builds Voronoi polycrystals too, but by default keeps atoms that are too close.</li>
 </ul>
 
 

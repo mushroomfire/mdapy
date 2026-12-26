@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2101,20 +2101,23 @@
 
 <h1 id="a-movie-that-flies-through-a-crystal">A movie that flies through a crystal<a class="headerlink" href="#a-movie-that-flies-through-a-crystal" title="Permanent link">&para;</a></h1>
 <p>A picture from <a href="../../analysis/visualization/rendering/"><code>render</code></a> is a NumPy array, and
-everything about it may change from one picture to the next. A movie is therefore a
-loop. This one tells a polycrystal of nanotwinned copper in order: the plain metal, its
-grains, a slice through them, the structure of each atom. Then a plane sweeps the fcc
-atoms away, the camera flies in and along the channel between two twin planes, comes
-out at the side, and turns around what is left while the crystal comes back.</p>
+everything in it may change from one picture to the next. You can therefore make a movie
+with a loop.</p>
+<p>The movie on this page shows a polycrystal of nanotwinned copper step by step. It starts
+with the plain metal and then shows its grains, a slice through them and the structure of
+each atom. Next, a plane sweeps the fcc atoms away. The camera flies in, along the channel
+between two twin planes, and out at the side. At the end, it turns around the remaining
+atoms while the crystal comes back.</p>
 <video controls loop muted playsinline preload="metadata" style="width: 100%">
   <source src="../images/movie.mp4" type="video/mp4">
 </video>
 
-<p><em>From the middle on: fcc atoms in blue, twin planes (hcp) in red and grain boundaries
-in white, from <a href="../../analysis/cna/">common neighbor analysis</a>.</em></p>
+<p><em>The whole movie. From about 6 seconds on, the colors show the structure found by <a href="../../analysis/cna/">common
+neighbor analysis</a>: fcc atoms are blue, twin planes (hcp) are red and
+grain boundaries are white. In the last second the atoms take the color of copper again.</em></p>
 <h2 id="the-crystal">The crystal<a class="headerlink" href="#the-crystal" title="Permanent link">&para;</a></h2>
-<p>Six grains of twin lamellae, six planes thick, in a box of 100 Å, and the structure
-of each atom:</p>
+<p>The crystal has six grains in a box of 100 Å. Each grain consists of twin lamellae that
+are six atomic planes thick. The code builds it and finds the structure of each atom:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span><span class="p">,</span> <span class="n">twin_lamellae</span>
@@ -2129,16 +2132,17 @@ of each atom:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>82140
 </code></pre></div>
-<p>Keep the system small for the size of the movie, so that each atom covers many
-pixels: here about 15, seen from outside. Atoms of a few pixels are not only blurred.
-Through a perspective camera the rows of atoms at different depths interfere with
-each other, and large rings of light and dark sweep over the crystal as the camera
-turns.</p>
+<p>Keep the system small for the size of the movie, so that each atom covers many pixels.
+Here an atom is about 15 pixels wide when seen from outside. Atoms of only a few pixels
+look blurred, and they cause a second problem. With a perspective camera, the rows of
+atoms at different depths interfere with each other, and large rings of light and dark
+sweep over the crystal as the camera turns.</p>
 <h2 id="the-channel">The channel<a class="headerlink" href="#the-channel" title="Permanent link">&para;</a></h2>
-<p>The camera flies between two twin planes. The twin atom nearest the middle of the box
-tells the grain and the plane: of the atoms around it the direction of least spread
-is the normal, and of the atoms of the plane the direction of most spread is the way
-with the longest flight. The next plane is six atomic planes further.</p>
+<p>The camera flies between two twin planes. The code starts from the twin atom nearest to
+the middle of the box, which determines the grain and the plane. The normal of the plane
+is the direction in which the atoms around this one spread the least. The flight goes
+along the direction in which the atoms of the plane spread the most, because this is the
+longest way. The next twin plane lies six atomic planes away.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">positions</span> <span class="o">=</span> <span class="n">grains</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">structures</span><span class="o">.</span><span class="n">structure</span> <span class="o">==</span> <span class="mi">1</span>
@@ -2163,12 +2167,13 @@ with the longest flight. The next plane is six atomic planes further.</p>
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">reach</span> <span class="o">=</span> <span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="n">plane</span><span class="p">]</span> <span class="o">-</span> <span class="n">plane_center</span><span class="p">)</span> <span class="o">@</span> <span class="n">ahead</span>
 </code></pre></div>
 <h2 id="the-path-of-the-camera">The path of the camera<a class="headerlink" href="#the-path-of-the-camera" title="Permanent link">&para;</a></h2>
-<p>The camera is a table: at each time where it is, what it looks at, which way is up
-and how wide it sees. It widens on the way in, to 78°, and narrows on the way out.
-<code>spline</code> draws a smooth curve through the table. In the first seconds the camera
-circles slowly until it faces the channel, so that the way in is nearly straight.
-After the flight it goes nearly all the way around, back to where the movie started,
-so that the movie loops without a seam.</p>
+<p>The camera follows a table. Each row gives a time, the position of the camera, the point
+it looks at, the direction that is up in the picture, and the angle of view. The angle
+widens to 78° on the way in and narrows on the way out. <code>spline</code> draws a smooth curve
+through the table.</p>
+<p>In the first seconds, the camera circles slowly until it faces the channel, so that the
+way in is nearly straight. After the flight, it goes nearly all the way around, back to
+where the movie started, so the movie loops without a visible jump.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">SECONDS</span> <span class="o">=</span> <span class="mf">21.5</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">ORBIT</span> <span class="o">=</span> <span class="mf">16.5</span>  <span class="c1"># the seconds when the last turn starts</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">UP</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
@@ -2255,29 +2260,33 @@ so that the movie loops without a seam.</p>
 <a id="__codelineno-3-84" name="__codelineno-3-84" href="#__codelineno-3-84"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">spline</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">TABLE</span><span class="p">],</span> <span class="n">seconds</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]</span>
 </code></pre></div>
 <h2 id="one-frame">One frame<a class="headerlink" href="#one-frame" title="Permanent link">&para;</a></h2>
-<p>Everything that changes goes into a function of the number of the frame:</p>
+<p>A function of the frame number contains everything that changes:</p>
 <ul>
-<li><code>colors</code> go from those of the elements to one color for each grain, then to those of
-  the structures, and back to the elements at the end. Colors are plain arrays from
-  <a href="../../analysis/visualization/colors/"><code>atom_colors</code></a>, so that one fades into the other;</li>
-<li><code>sliced</code> holds the atoms in front of a plane that comes in and goes back. Its normal is
-  55° from the camera, not toward it: seen from the side, with the box still around
-  them, the atoms are plainly cut, while a cut facing the camera only looks like another
-  face of the crystal;</li>
-<li><code>gone</code> holds the fcc atoms behind a plane that sweeps through and later back;</li>
-<li>atoms the camera comes near shrink with <code>radius</code> until they vanish, so that none
-  fills the picture and then is suddenly gone;</li>
-<li><code>focus</code> and <code>span</code> place the eye, as far back from the focus as shows the span there
-  at this angle of view, here 20 Å;</li>
-<li>the edges of the box go while the camera is near them, where they would be thick
-  bars.</li>
+<li><code>colors</code> starts with the colors of the elements, changes to one color for each grain,
+  then to the colors of the structures, and back to the elements at the end. Colors are
+  plain arrays from <a href="../../analysis/visualization/colors/"><code>atom_colors</code></a>, so one can fade
+  into the other.</li>
+<li><code>sliced</code> marks the atoms in front of a plane that comes in and goes back. The normal of
+  this plane points 55° away from the camera. Seen from the side, with the box still
+  around them, the atoms are clearly cut. A cut that faces the camera would look like
+  another face of the crystal.</li>
+<li><code>gone</code> marks the fcc atoms behind a plane that sweeps through the crystal and later
+  back.</li>
+<li><code>radius</code> shrinks the atoms that come near the camera until they vanish. Otherwise, an
+  atom would fill the picture and then suddenly disappear.</li>
+<li><code>focus</code> and <code>span</code> set the position of the camera. The focus is a point 20 Å in front of
+  the camera, and the span is the height of the view at that distance.</li>
+<li><code>box</code> hides the edges of the box while the camera is near them, because they would look
+  like thick bars.</li>
 </ul>
-<p>Inside, the light is the hard part. The <code>bright</code> style shades an atom by how much of the sky it
-sees, and from a channel between planes it sees none: with <code>ao_distance</code> at its default,
-without limit, everything inside is black. Near the atoms the shading therefore shrinks
-to the atoms next to each one, and the shadows go. Do this slowly, here over 5 seconds on
-either side of the flight, with the distance on a logarithmic scale, as it acts unevenly:
-in less than a second the crystal visibly lights up on the way in.</p>
+<p>Inside the crystal, the light is the difficult part. The <code>bright</code> style shades an atom by
+how much of the sky it sees, and an atom in a channel between two planes sees none. By
+default, <code>ao_distance</code> has no limit, so everything inside would be black. While the camera
+is near the atoms, the code therefore reduces <code>ao_distance</code>, so that only the closest
+atoms shade each other, and turns off the shadows.</p>
+<p>Make this change slowly. Here it takes 5 seconds on either side of the flight. The
+distance changes on a logarithmic scale, because its effect is uneven. If the change takes
+less than a second, you can see the crystal light up on the way in.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">atom_colors</span><span class="p">,</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">atom_radii</span><span class="p">,</span>
@@ -2343,40 +2352,43 @@ in less than a second the crystal visibly lights up on the way in.</p>
 <a id="__codelineno-4-63" name="__codelineno-4-63" href="#__codelineno-4-63"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/movie_frames.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="Four frames of the movie" src="../images/movie_frames.png" /></p>
-<p><em>The grains, the slice, the channel and the last turn: the frames 75, 120, 345 and 500. Try
-a few frames like this, small, before the whole movie, and look at them in order. Every
-twentieth frame takes seconds.</em></p>
+<p><em>The frames 75, 120, 345 and 500 show the grains, the slice, the channel and the last
+turn.</em></p>
+<p>Before you make the whole movie, draw some small frames like these and look at them in
+order. Drawing every twentieth frame takes seconds.</p>
 <h2 id="the-whole-movie">The whole movie<a class="headerlink" href="#the-whole-movie" title="Permanent link">&para;</a></h2>
 <p><a href="../../analysis/visualization/movies/"><code>write_movie</code></a> takes the pictures one by one from a
-generator and gives them to <a href="https://ffmpeg.org">FFmpeg</a>, which must be installed:</p>
+generator and passes them to <a href="https://ffmpeg.org">FFmpeg</a>, which must be installed:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_movie</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">pictures</span> <span class="o">=</span> <span class="p">(</span><span class="n">frame</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1080</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">1080</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">FRAMES</span><span class="p">))</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">write_movie</span><span class="p">(</span><span class="s2">"movie.mp4"</span><span class="p">,</span> <span class="n">pictures</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </code></pre></div>
-<p><code>device="auto"</code> draws them on the GPU when there is one, which matters here: the 645
-frames take about 3 minutes on an NVIDIA RTX A2000, and about 34 minutes on the
-processor, an Intel Core i5-12600K.</p>
-<p>To work on the story, draw <code>style="fast"</code> instead and leave out the two settings of
-the shading: the whole movie then takes about a minute.</p>
+<p>With <code>device="auto"</code>, MDAPY draws the pictures on the GPU when there is one. This matters
+here, because the 645 frames take about 3 minutes on an NVIDIA RTX A2000 and about 34
+minutes on the CPU, an Intel Core i5-12600K.</p>
+<p>While you work on the story, draw with <code>style="fast"</code> instead and leave out the two
+shading settings, <code>ao_distance</code> and <code>shadow_strength</code>. The whole movie then takes about a
+minute.</p>
 <h2 id="other-movies">Other movies<a class="headerlink" href="#other-movies" title="Permanent link">&para;</a></h2>
-<p>The same loop makes other movies with a line or two:</p>
+<p>With a few changed lines, the same loop makes other movies:</p>
 <ul>
-<li>a trajectory: read <code>frames = mdapy.io.read_trajectory("run.dump")</code> and draw <code>frames[k]</code>
-  in each picture, so that the camera moves while the atoms do;</li>
-<li>another look: a <a href="../../analysis/visualization/rendering/">style or its settings</a>, such as
-  <code>style="shiny"</code> or <code>fog</code> for depth;</li>
-<li>another subject: any <code>color</code> and <code>atoms</code>, such as the
+<li><strong>A trajectory.</strong> Read it with <code>frames = mdapy.io.read_trajectory("run.dump")</code> and draw
+  <code>frames[k]</code> in each picture, so that the camera moves while the atoms do.</li>
+<li><strong>Another look.</strong> Use another <a href="../../analysis/visualization/rendering/">style or its
+  settings</a>, such as <code>style="shiny"</code>, or <code>fog</code> to
+  show depth.</li>
+<li><strong>Another subject.</strong> Give any <code>color</code> and <code>atoms</code>, or draw the
   <a href="../../analysis/dislocations/">dislocations</a> of a system with <code>dislocations=</code>.</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../analysis/visualization/movies/">Movies</a>,
-  <a href="../../analysis/visualization/rendering/">Rendering</a> and
-  <a href="../../analysis/visualization/colors/">Coloring atoms</a>.</li>
-<li><a href="../../analysis/cna/">Common neighbor analysis</a> and
-  <a href="../../analysis/dislocations/">Dislocation analysis</a>.</li>
+  <a href="../../analysis/visualization/rendering/">Rendering</a> and <a href="../../analysis/visualization/colors/">Coloring
+  atoms</a>.</li>
+<li><a href="../../analysis/cna/">Common neighbor analysis</a> and <a href="../../analysis/dislocations/">Dislocation
+  analysis</a>.</li>
 <li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a>.</li>
 </ul>
 <p>Next: <a href="../plotting/">Figures with MDAPY</a>.</p>

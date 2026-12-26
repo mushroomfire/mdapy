@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1670,7 +1670,7 @@
   <a href="#analysing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Analysing
+        Analyzing
       
     </span>
   </a>
@@ -2056,7 +2056,7 @@
   <a href="#analysing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Analysing
+        Analyzing
       
     </span>
   </a>
@@ -2128,36 +2128,37 @@
 
 
 <h1 id="lammps-on-many-processes-with-mpi">LAMMPS on many processes with MPI<a class="headerlink" href="#lammps-on-many-processes-with-mpi" title="Permanent link">&para;</a></h1>
-<p>LAMMPS runs a large system on many processes with MPI: each owns a part of the
-box and its atoms. A script that drives LAMMPS through MDAPY runs this way too.
-<code>mpirun</code> starts the same script in every process, and every LAMMPS call made
-through MDAPY, the <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a> and
-<a href="../../simulation/running/"><code>MolecularDynamics</code></a>, runs on all of
-them together: LAMMPS splits the atoms among the processes, and the results
-come back whole to each. One script then builds a structure and runs it, and
-LAMMPS writes the frames as it goes; a second script analyses them afterwards,
-with every core.</p>
-<p>MDAPY's own dynamics runs on many processes too, with MDAPY's potentials: see
-<a href="../../simulation/processes/">On many processes</a>. This page heats a copper
-crystal with a void on many processes in LAMMPS, and finds how much of it stays fcc.</p>
+<p>LAMMPS can run a large system on many processes with MPI. Each process owns a part of the
+box and the atoms in it. A script that uses LAMMPS through MDAPY can run in the same way.
+<code>mpirun</code> starts the same script in every process, and all processes make every LAMMPS call
+together. This holds for the <a href="../../simulation/potentials/lammps/">LAMMPS calculator</a> and
+for <a href="../../simulation/running/"><code>MolecularDynamics</code></a>. LAMMPS splits the atoms among the
+processes, and every process gets the complete results back.</p>
+<p>This page heats a copper crystal with a void on many processes in LAMMPS and finds how
+much of it stays fcc. One script builds the structure and runs it, and LAMMPS writes the
+frames during the run. A second script analyzes the frames afterwards on all cores.</p>
+<p>MDAPY's own dynamics also runs on many processes, with MDAPY's potentials. See <a href="../../simulation/processes/">On many
+processes</a>.</p>
 <h2 id="what-it-needs">What it needs<a class="headerlink" href="#what-it-needs" title="Permanent link">&para;</a></h2>
-<p>LAMMPS built with MPI as a shared library, its Python module installed in the
-Python that runs MDAPY, and <a href="https://mpi4py.readthedocs.io">mpi4py</a>, built
-with the same MPI:</p>
+<p>You need three things:</p>
+<ul>
+<li>LAMMPS, built with MPI as a shared library;</li>
+<li>its Python module, installed in the Python that runs MDAPY;</li>
+<li><a href="https://mpi4py.readthedocs.io">mpi4py</a>, built with the same MPI.</li>
+</ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cmake<span class="w"> </span>-S<span class="w"> </span>lammps/cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_MPI</span><span class="o">=</span>yes<span class="w"> </span>-D<span class="w"> </span><span class="nv">BUILD_SHARED_LIBS</span><span class="o">=</span>yes<span class="w"> </span>-D<span class="w"> </span><span class="nv">PKG_MANYBODY</span><span class="o">=</span>yes
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--target<span class="w"> </span>install-python<span class="w">  </span><span class="c1"># into the Python that runs MDAPY</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pip<span class="w"> </span>install<span class="w"> </span>mpi4py
 </code></pre></div>
-<p>A LAMMPS from pip or conda may have been built without MPI: then every
-process runs a LAMMPS of its own, each with the whole system.
-<code>lammps().has_mpi_support</code> tells. The
-<a href="https://docs.lammps.org/Python_install.html">LAMMPS manual</a> has the other
-ways to build it.</p>
+<p>A LAMMPS from pip or conda may have been built without MPI. In that case, every process
+runs its own LAMMPS with the whole system. To find out, check <code>lammps().has_mpi_support</code>.
+The <a href="https://docs.lammps.org/Python_install.html">LAMMPS manual</a> describes other ways to
+build it.</p>
 <h2 id="building-and-running">Building and running<a class="headerlink" href="#building-and-running" title="Permanent link">&para;</a></h2>
-<p>Save this as <code>void.py</code>, with the potential
+<p>Save this script as <code>void.py</code>. Put the potential
 <a href="https://github.com/lammps/lammps/blob/develop/potentials/Cu_mishin1.eam.alloy"><code>Cu_mishin1.eam.alloy</code></a>
-of LAMMPS in the same folder:</p>
+of LAMMPS into the same folder:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>  <span class="c1"># first, so that MPI starts before LAMMPS</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -2200,31 +2201,31 @@ of LAMMPS in the same folder:</p>
 <a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">,</span> <span class="s2">"potential_energy"</span><span class="p">,</span> <span class="s2">"pressure"</span><span class="p">,</span> <span class="s2">"volume"</span><span class="p">]</span>
 <a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>    <span class="n">thermo</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">write_csv</span><span class="p">(</span><span class="s2">"thermo.csv"</span><span class="p">)</span>
 </code></pre></div>
-<p>The script has three parts, by where they run:</p>
+<p>The script has three parts, which run in different places:</p>
 <ol>
-<li><strong>Building, on the main process.</strong> The other processes wait at
-   <code>comm.bcast</code>, which gives them the system of the main process: a <code>System</code>
-   travels between processes as any Python object does.</li>
-<li><strong>LAMMPS, on every process.</strong> Each process makes the calculator and the
-   <code>MolecularDynamics</code>, and makes the same calls in the same order: each is one
-   step of one LAMMPS that spans the processes. The dump writes a frame every
-   1000 steps, from step 0, with its time: the main process takes the atoms of
-   one process at a time and writes them, and no frame stays in memory.</li>
-<li><strong>The thermodynamic state, from the main process.</strong> Every process holds
-   the same <code>thermo</code>; the main process alone writes it.</li>
+<li><strong>The main process builds the system.</strong> The other processes wait at <code>comm.bcast</code>, which
+   sends them the system of the main process. A <code>System</code> can be sent between processes
+   like any other Python object.</li>
+<li><strong>Every process runs LAMMPS.</strong> Each process creates the calculator and the
+   <code>MolecularDynamics</code> and makes the same calls in the same order, because together they
+   drive one LAMMPS that spans all processes. The dump writes a frame with its time every
+   1000 steps, starting from step 0. For each frame, the main process receives the atoms
+   of one process at a time and writes them, so no frame stays in memory.</li>
+<li><strong>The main process writes the thermodynamic data.</strong> Every process has the same
+   <code>thermo</code>, so only the main process writes it.</li>
 </ol>
-<p>Run it on 8 processes with</p>
+<p>Run the script on 8 processes with</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">8</span><span class="w"> </span>python<span class="w"> </span>void.py
 </code></pre></div>
-<p>On a cluster with Slurm, <code>srun</code> starts the processes, with the plugin of
-MPI that the cluster names, often PMIx:</p>
+<p>On a cluster with Slurm, <code>srun</code> starts the processes. Name the MPI plugin of your cluster,
+which is often PMIx:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">MDAPY_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>srun<span class="w"> </span>-n<span class="w"> </span><span class="m">16</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span>python<span class="w"> </span>void.py
 </code></pre></div>
-<p>It writes the frames <code>void.0.lammpstrj</code> to <code>void.5000.lammpstrj</code>, 21 MB in
-all, and <code>thermo.csv</code>.</p>
-<h2 id="analysing">Analysing<a class="headerlink" href="#analysing" title="Permanent link">&para;</a></h2>
-<p>Save this as <code>analyse.py</code> in the same folder, and run it with
-<code>python analyse.py</code>, one process with every core:</p>
+<p>The script writes the frames <code>void.0.lammpstrj</code> to <code>void.5000.lammpstrj</code>, 21 MB in all,
+and <code>thermo.csv</code>.</p>
+<h2 id="analysing">Analyzing<a class="headerlink" href="#analysing" title="Permanent link">&para;</a></h2>
+<p>Save this script as <code>analyse.py</code> in the same folder. Run it with <code>python analyse.py</code>, as
+one process that uses all cores:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
@@ -2251,7 +2252,7 @@ all, and <code>thermo.csv</code>.</p>
 <a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="n">height</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span>
 <a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="p">)</span>
 </code></pre></div>
-<p>For the frames of 16 processes it prints</p>
+<p>For the frames of 16 processes, it prints</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>  0.0 ps: 99.8% fcc
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  2.0 ps: 85.7% fcc
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  4.0 ps: 85.9% fcc
@@ -2259,18 +2260,19 @@ all, and <code>thermo.csv</code>.</p>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  8.0 ps: 85.9% fcc
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a> 10.0 ps: 85.7% fcc
 </code></pre></div>
-<p>and draws the slice of the last frame:</p>
+<p>and draws a slice of the last frame:</p>
 <p><img alt="A slice through the void in copper at 900 K, colored by structure" src="../images/mpi.png" /></p>
-<p><em>The void, 8 Å in radius, after 10 ps at 900 K: most atoms stay fcc, and
-the vibrations make the rest, scattered through the crystal, "other".</em></p>
-<p>The atoms of a dump come in the order LAMMPS holds them, each with its <code>id</code>,
-which counting structures does not need;
-<a href="../../simulation/records/#frames-in-files">Frames in files</a> says
-how they match the atoms of the system.</p>
+<p><em>A slice through the void, which has a radius of 8 Å, after 10 ps at 900 K. Most atoms are
+still fcc. The others are scattered through the crystal and are classified as "other"
+because of the thermal vibrations.</em></p>
+<p>LAMMPS writes the atoms of a dump in the order in which it stores them, each with its
+<code>id</code>. The order does not matter for counting structures. <a href="../../simulation/records/#frames-in-files">Frames in
+files</a> explains how to match the atoms of a dump
+to those of the system.</p>
 <h2 id="how-long-it-takes">How long it takes<a class="headerlink" href="#how-long-it-takes" title="Permanent link">&para;</a></h2>
-<p>On a node of the Triton cluster of Aalto University (Intel Xeon Gold 6248,
-shared with other jobs), LAMMPS stable_30Sep2026 built with Open MPI 4.1.6,
-<code>void.py</code>:</p>
+<p>The following times are for <code>void.py</code> on a node of the Triton cluster of Aalto University
+(Intel Xeon Gold 6248, shared with other jobs), with LAMMPS stable_30Sep2026 built with
+Open MPI 4.1.6:</p>
 <table>
 <thead>
 <tr>
@@ -2293,74 +2295,73 @@ shared with other jobs), LAMMPS stable_30Sep2026 built with Open MPI 4.1.6,
 <tr>
 <td style="text-align: right;">16</td>
 <td style="text-align: right;">87 s</td>
-<td style="text-align: right;">11.0</td>
+<td style="text-align: right;">10.9</td>
 </tr>
 </tbody>
 </table>
-<p>and <code>analyse.py</code> with 16 threads, 5 to 8 s with the picture. The parts of fcc
-atoms are the same on every number of processes.</p>
+<p>With 16 threads, <code>analyse.py</code> takes 5 to 8 s, including the picture. The fractions of fcc
+atoms are the same for every number of processes.</p>
 <h2 id="why-two-scripts">Why two scripts<a class="headerlink" href="#why-two-scripts" title="Permanent link">&para;</a></h2>
-<p>Building, running and analysing could be one script under <code>mpirun</code>, the
-analysis on the main process after the run. With more atoms, more frames or a
-longer analysis, that costs memory and cores:</p>
+<p>You could build, run and analyze in one script under <code>mpirun</code>, with the analysis on the
+main process after the run. With more atoms, more frames or a longer analysis, this costs
+memory and leaves cores idle:</p>
 <ul>
-<li><strong>Frames kept in memory fill every process.</strong> The frames of <code>save_every</code>
-  come whole to every process, as LAMMPS gathers the atoms of all the
-  processes into each, and stay to the end of the script: about 60 bytes per
-  atom and frame, on each process. A hundred frames of a million atoms would
-  take 6 GB on each, 100 GB on 16 processes. On 4 processes, 40 frames of
-  108 000 atoms kept by <code>save_every</code> took 280 MB more on each process;
-  written by the dump, less than 25 MB, whatever their number.</li>
-<li><strong>The other processes would wait.</strong> Every process started by <code>mpirun</code> is
-  held to the end of the script, and only LAMMPS uses them all: an analysis
-  on the main process, such as a dislocation analysis of every frame, leaves
-  the rest idle. In a script of its own it takes every core as threads of
-  MDAPY, or one frame per process as in
-  <a href="../high-throughput/">Screening alloys in many processes</a>. A large structure,
-  such as a polycrystal, is likewise better built in a script of its own and
-  written as a LAMMPS data file, which <code>void.py</code> then reads with
-  <code>mdapy.io.read</code> on the main process.</li>
-<li><strong>Every process holds the whole system.</strong> <code>comm.bcast</code> sends it to each, and
-  MDAPY gives LAMMPS all the atoms from each process, of which each keeps its
-  own. For tens of millions of atoms, run LAMMPS on an input of its own, which
-  reads a data file in pieces on the main process, each process keeping the
-  atoms of each piece that are its own.</li>
+<li><strong>Frames kept in memory fill every process.</strong> With <code>save_every</code>, LAMMPS gathers the
+  atoms of all processes into each process, so every process keeps every complete frame
+  until the script ends. This takes about 60 bytes per atom and frame on each process. A
+  hundred frames of a million atoms would take 6 GB on each process, or about 100 GB on 16
+  processes. In a test on 4 processes, keeping 40 frames of 108 000 atoms with
+  <code>save_every</code> took 280 MB more on each process. Writing them with the dump took less than
+  25 MB, whatever the number of frames.</li>
+<li><strong>The other processes would wait.</strong> All processes that <code>mpirun</code> starts stay until the
+  end of the script, but only LAMMPS uses them all. During an analysis on the main
+  process, such as a dislocation analysis of every frame, the others are idle. In its own
+  script, the analysis can use all cores, either with the threads of MDAPY or with one
+  frame per process as in <a href="../high-throughput/">Screening alloys in many processes</a>. For
+  the same reason, build a large structure, such as a polycrystal, in its own script and
+  write it as a LAMMPS data file. <code>void.py</code> can then read it with <code>mdapy.io.read</code> on the
+  main process.</li>
+<li><strong>Every process holds the whole system.</strong> <code>comm.bcast</code> sends it to each process. Each
+  process then passes all the atoms to LAMMPS, which keeps only those of its own part. For
+  tens of millions of atoms, run LAMMPS with its own input script instead. It reads a data
+  file in pieces on the main process, and each process keeps only its own atoms of each
+  piece.</li>
 </ul>
 <h2 id="what-to-keep-in-mind">What to keep in mind<a class="headerlink" href="#what-to-keep-in-mind" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Every line runs on every process</strong> unless it is under <code>if main</code>: building
-  and analysing there would be repeated on each process, each with the whole
-  system, for the same result.</li>
-<li><strong>Every LAMMPS call runs on every process</strong>, never under <code>if main</code>: the
-  calculator's <code>compute</code>, <code>MolecularDynamics</code> and its <code>run</code> and <code>command</code>, and
-  what calls them, such as <code>minimize</code> with the LAMMPS calculator. A call made
-  by one process alone waits forever for the others.</li>
-<li><strong>The processes need the same inputs.</strong> Send them what the main process
-  made with <code>comm.bcast</code>, and give every random choice a seed.</li>
-<li><strong>Files and messages come from the main process</strong>; otherwise every process
-  writes the same file at once.</li>
-<li><strong><code>MDAPY_NUM_THREADS=1</code></strong> under <code>mpirun</code>: the processes already take the
-  cores, and threads of MDAPY in each would compete for them. The analysis,
-  in a script of its own, takes every core as threads.</li>
-<li><strong>The trajectory depends on the number of processes</strong>, by rounding: the
-  processes sum the forces in another order, and molecular dynamics makes the
-  difference grow, as in LAMMPS alone. Averages, such as the temperature or
-  the part of fcc atoms, agree.</li>
-<li><strong><code>minimize</code> gains less.</strong> It moves the atoms in MDAPY, which takes every
-  force on every process at each step: on 8 processes, 1.6 times faster for
-  108 000 atoms against 7.2 times for molecular dynamics. For large systems,
-  the minimizer of LAMMPS runs on the processes alone:
+<li><strong>Every line runs on every process</strong> unless it is under <code>if main</code>. Building and
+  analyzing outside of it would be repeated on each process, each with the whole system,
+  for the same result.</li>
+<li><strong>Every LAMMPS call must run on every process</strong>, so never put one under <code>if main</code>. This
+  holds for <code>compute</code> of the calculator, for <code>MolecularDynamics</code> with its <code>run</code> and
+  <code>command</code>, and for everything that calls them, such as <code>minimize</code> with the LAMMPS
+  calculator. A call that only one process makes waits forever for the others.</li>
+<li><strong>The processes need the same inputs.</strong> Use <code>comm.bcast</code> to send them what the main
+  process has made, and give a seed to every random choice.</li>
+<li><strong>Write files and messages on the main process only.</strong> Otherwise, every process writes
+  the same file at the same time.</li>
+<li><strong>Set <code>MDAPY_NUM_THREADS=1</code> under <code>mpirun</code>.</strong> The processes already use all cores, and
+  MDAPY threads in each of them would compete for the cores. The analysis has its own
+  script, where it can use every core as threads.</li>
+<li><strong>The trajectory depends on the number of processes</strong> because of rounding. The processes
+  add the forces in another order, and in molecular dynamics this small difference grows,
+  as it does in LAMMPS alone. Averages, such as the temperature or the fraction of fcc
+  atoms, agree.</li>
+<li><strong><code>minimize</code> gains less.</strong> It moves the atoms in MDAPY, which needs all the forces on
+  every process at each step. With 108 000 atoms, 8 processes were 1.6 times as fast as
+  one, but 7.2 times as fast in molecular dynamics. For large systems, use the minimizer
+  of LAMMPS, which runs on the processes alone:
   <code>md.command("minimize 0 1e-6 1000 10000")</code>.</li>
-<li><strong>A small system gains little</strong> from many processes, as each holds few
-  atoms. One process with the threads of LAMMPS, such as
-  <code>cmdargs=["-k", "on", "t", "8", "-sf", "kk"]</code> with Kokkos, does as well.</li>
+<li><strong>A small system gains little</strong> from many processes, because each process holds only a
+  few atoms. One process with the threads of LAMMPS is as fast, for example with Kokkos:
+  <code>cmdargs=["-k", "on", "t", "8", "-sf", "kk"]</code>.</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../simulation/potentials/lammps/">The LAMMPS calculator</a> and
-  <a href="../../simulation/processes/">On many processes</a>.</li>
-<li><a href="../../simulation/running/">Running molecular dynamics</a> and
-  <a href="../../simulation/records/">Records and frames</a>.</li>
+<li><a href="../../simulation/potentials/lammps/">The LAMMPS calculator</a> and <a href="../../simulation/processes/">On many
+  processes</a>.</li>
+<li><a href="../../simulation/running/">Running molecular dynamics</a> and <a href="../../simulation/records/">Records and
+  frames</a>.</li>
 <li><a href="../../analysis/cna/">Common neighbor analysis</a>.</li>
 </ul>
 <p>Next, in Pictures and figures: <a href="../movie/">A movie that flies through a crystal</a>.</p>

@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../simulation/" class="md-tabs__link">
+        <a href="../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../dft/" class="md-tabs__link">
+        <a href="../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1200,6 +1200,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1222,14 +1287,14 @@
   
   
   
-    <a href="../simulation/" class="md-nav__link">
+    <a href="../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1277,6 +1342,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1295,14 +1364,14 @@
   
   
   
-    <a href="../dft/" class="md-nav__link">
+    <a href="../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1445,75 +1514,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1911,7 +1911,7 @@
   <a href="#what-comes-out" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What comes out
+        What you can do with a system
       
     </span>
   </a>
@@ -1941,91 +1941,94 @@
 
 
 <h1 id="structures">Structures<a class="headerlink" href="#structures" title="Permanent link">&para;</a></h1>
-<p>This part is about the object every other part takes: a <code>System</code>, one configuration of
-atoms. It is a table with one row per atom, a <a href="box/">simulation box</a> and a few global
-values such as the energy. Systems come from files, from the builders of MDAPY or from
-other programs, and go on to the calculators, the simulations and the analyses.</p>
-<p><strong>Start here:</strong> <a href="system/">Systems</a> and <a href="io/">Reading and writing files</a>; lessons
+<p>Almost everything in MDAPY starts from a <code>System</code>, one configuration of atoms. It is a
+table with one row per atom, together with a <a href="box/">simulation box</a> and a few global
+values such as the energy. You read a system from a file, build it with MDAPY or take it
+from another program, and then pass it on to a calculator, a simulation or an analysis.</p>
+<p><strong>Start here:</strong> read <a href="system/">Systems</a> and <a href="io/">Reading and writing files</a>. Lessons
 <a href="../getting-started/learn/table/">1</a> and <a href="../getting-started/learn/your-files/">4</a>
-teach both step by step.</p>
+teach the same step by step.</p>
 <div class="grid cards overview">
 <ul>
 <li>
 <p><a href="#the-system"><img alt="Atoms selected from a crystal: every fourth atom, a cylinder, a sphere and a slab" src="images/selecting.png" /></a></p>
 <p><strong><a href="#the-system">The system</a></strong></p>
-<p>Atoms, box and bonds in one object; atoms selected and changed.</p>
+<p>Keep atoms, box and bonds in one object, select some of the atoms and change them.</p>
 </li>
 <li>
 <p><a href="#files-and-trajectories"><img alt="Half of a copper cluster at 300, 900 and 1500 K, colored by structure" src="../examples/images/cluster-melting-atoms.png" /></a></p>
 <p><strong><a href="#files-and-trajectories">Files and trajectories</a></strong></p>
-<p>LAMMPS, VASP, XYZ, CIF and PDB files, and long trajectories frame by frame.</p>
+<p>Read LAMMPS, VASP, XYZ, CIF and PDB files, write most of these formats, and go through
+a long trajectory frame by frame.</p>
 </li>
 <li>
 <p><a href="#building"><img alt="Three polycrystals: the grains, their boundaries alone, and columnar grains from above" src="build/images/polycrystals.png" /></a></p>
 <p><strong><a href="#building">Building</a></strong></p>
-<p>Crystals, alloys, defects, dislocations, polycrystals and grain boundaries.</p>
+<p>Build crystals, alloys, defects, dislocations, polycrystals and grain boundaries.</p>
 </li>
 <li>
 <p><a href="#transforming"><img alt="A gold cluster above a copper slab, two systems combined in one box" src="build/images/combine.png" /></a></p>
 <p><strong><a href="#transforming">Transforming</a></strong></p>
-<p>Repeat, rotate, strain, cut and join systems; make bonds.</p>
+<p>Repeat, rotate, strain, cut and join systems, or create bonds between their atoms.</p>
 </li>
 <li>
 <p><a href="#neighbors-and-threads"><img alt="An atom in red and its twelve nearest neighbors in orange, in a triclinic box" src="images/neighbor.png" /></a></p>
 <p><strong><a href="#neighbors-and-threads">Neighbors and threads</a></strong></p>
-<p>The neighbors of each atom, and the threads of MDAPY.</p>
+<p>Find the neighbors of each atom, and choose how many threads MDAPY uses.</p>
 </li>
 <li>
 <p><a href="#with-other-programs"><img alt="A slice through a void in copper, run in LAMMPS and drawn by MDAPY" src="../examples/images/mpi.png" /></a></p>
 <p><strong><a href="#with-other-programs">With other programs</a></strong></p>
-<p>Systems to and from ASE, OVITO, pymatgen and freud; files of LAMMPS, VASP, GPUMD.</p>
+<p>Exchange systems with ASE, OVITO, pymatgen and freud, and work with the files of
+LAMMPS, VASP and GPUMD.</p>
 </li>
 </ul>
 </div>
 <h2 id="the-system">The system<a class="headerlink" href="#the-system" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="system/">Systems</a></strong> Positions, elements and any other column, one row per atom,
-  with a box and global values. <code>System</code></li>
-<li><strong><a href="box/">Simulation box</a></strong> Three vectors of any shape, periodic or not along each.
-  <code>Box</code></li>
-<li><strong><a href="selecting/">Selecting and ordering atoms</a></strong> By any condition on the columns.
-  <code>filter</code>, <code>where</code>, <code>sort</code></li>
-<li><strong><a href="changing/">Changing a system</a></strong> Columns and values added, changed or removed, in a
-  new system. <code>with_columns</code>, <code>with_info</code></li>
-<li><strong><a href="topology/">Topology</a></strong> The bonds, angles, dihedrals and impropers of molecules.
-  <code>Topology</code></li>
+<li><strong><a href="system/">Systems</a></strong> Store positions, elements and any other column, one row per
+  atom, with a box and global values. <code>System</code></li>
+<li><strong><a href="box/">Simulation box</a></strong> Describe the box by three vectors of any shape, each
+  direction periodic or not. <code>Box</code></li>
+<li><strong><a href="selecting/">Selecting and ordering atoms</a></strong> Choose atoms by any condition on the
+  columns, or sort them. <code>filter</code>, <code>where</code>, <code>sort</code></li>
+<li><strong><a href="changing/">Changing a system</a></strong> Add, change or remove columns and global values,
+  and get a new system. <code>with_columns</code>, <code>with_info</code></li>
+<li><strong><a href="topology/">Topology</a></strong> Describe the bonds, angles, dihedrals and impropers of
+  molecules. <code>Topology</code></li>
 </ul>
 </div>
 <h2 id="files-and-trajectories">Files and trajectories<a class="headerlink" href="#files-and-trajectories" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="io/">Reading and writing files</a></strong> The format found from the name, compressed files
-  too. <code>read</code>, <code>write</code></li>
-<li><strong><a href="trajectory/">Trajectories</a></strong> Frames read when they are used, so that a long file
-  need not fit in memory. <code>read_trajectory</code></li>
+<li><strong><a href="io/">Reading and writing files</a></strong> MDAPY recognizes the format from the file name,
+  and compressed files work too. <code>read</code>, <code>write</code></li>
+<li><strong><a href="trajectory/">Trajectories</a></strong> Each frame is read only when you use it, so a long
+  file does not have to fit in memory. <code>read_trajectory</code></li>
 </ul>
 </div>
 <h2 id="building">Building<a class="headerlink" href="#building" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="build/crystals/">Crystals</a></strong> Of one element or ordered compounds, along any
-  directions. <code>build_crystal</code></li>
-<li><strong><a href="build/alloys/">Random alloys</a></strong> Elements placed at random, in exact numbers.
+<li><strong><a href="build/crystals/">Crystals</a></strong> Build elements and ordered compounds, with the crystal
+  turned along any directions. <code>build_crystal</code></li>
+<li><strong><a href="build/alloys/">Random alloys</a></strong> Place the elements at random, in exact numbers.
   <code>random_alloy</code></li>
-<li><strong><a href="build/sqs/">Special quasirandom structures</a></strong> Small cells whose near pairs are
-  those of a random alloy. <code>sqs_alloy</code></li>
-<li><strong><a href="build/defects/">Point defects, stacking faults and surfaces</a></strong> Vacancies,
-  interstitials, substitutions, slip and vacuum. <code>add_vacancies</code>, <code>slip</code>, <code>add_vacuum</code></li>
-<li><strong><a href="build/slip-systems/">Surfaces and slip systems</a></strong> The orientations of the common
-  ones, in tables.</li>
-<li><strong><a href="build/dislocations/">Dislocations</a></strong> One in a crystal, in a cylinder, or a periodic
-  quadrupole. <code>insert_dislocation</code>, <code>dislocation_quadrupole</code></li>
-<li><strong><a href="build/polycrystals/">Polycrystals and twins</a></strong> Grains that fill a periodic box, and
-  twin lamellae. <code>build_polycrystal</code>, <code>twin_lamellae</code></li>
-<li><strong><a href="build/grain-boundaries/">Grain boundaries</a></strong> Coincidence boundaries of cubic and
-  hexagonal crystals, listed and built. <code>coincidence_boundaries</code>, <code>build_bicrystal</code></li>
-<li><strong><a href="build/graphene/">Graphene on grain boundaries</a></strong> Sheets of graphene along the
+<li><strong><a href="build/sqs/">Special quasirandom structures</a></strong> Find a small cell whose near pairs
+  are distributed as in a random alloy. <code>sqs_alloy</code></li>
+<li><strong><a href="build/defects/">Point defects, stacking faults and surfaces</a></strong> Add vacancies,
+  interstitials and substitutional atoms, slip half of a crystal, or add vacuum.
+  <code>add_vacancies</code>, <code>slip</code>, <code>add_vacuum</code></li>
+<li><strong><a href="build/slip-systems/">Surfaces and slip systems</a></strong> Look up how to orient a crystal
+  for the common surfaces and slip systems.</li>
+<li><strong><a href="build/dislocations/">Dislocations</a></strong> Insert one dislocation in a crystal or a
+  cylinder, or build a periodic quadrupole. <code>insert_dislocation</code>, <code>dislocation_quadrupole</code></li>
+<li><strong><a href="build/polycrystals/">Polycrystals and twins</a></strong> Fill a periodic box with grains, or
+  build twin lamellae. <code>build_polycrystal</code>, <code>twin_lamellae</code></li>
+<li><strong><a href="build/grain-boundaries/">Grain boundaries</a></strong> List the coincidence boundaries of
+  cubic and hexagonal crystals and build them. <code>coincidence_boundaries</code>, <code>build_bicrystal</code></li>
+<li><strong><a href="build/graphene/">Graphene on grain boundaries</a></strong> Put sheets of graphene along the
   boundaries of a polycrystal. <code>add_graphene</code></li>
 </ul>
 </div>
@@ -2033,28 +2036,30 @@ teach both step by step.</p>
 <div class="features">
 <ul>
 <li><strong><a href="build/transform/">Periodic copies and images</a></strong> Repeat the box, wrap atoms into it,
-  or follow them out of it. <code>replicate</code>, <code>wrap</code>, <code>unwrap</code></li>
-<li><strong><a href="build/orthogonal-cell/">Orthogonal cells</a></strong> A box of right angles for the same
-  crystal. <code>orthogonal_cell</code></li>
-<li><strong><a href="build/affine/">Affine transformation</a></strong> Move, rotate, shear or scale. <code>affine</code></li>
-<li><strong><a href="build/slice/">Slices</a></strong> Keep one side of a plane, or a slab about it. <code>slice</code></li>
+  or follow atoms that cross its faces. <code>replicate</code>, <code>wrap</code>, <code>unwrap</code></li>
+<li><strong><a href="build/orthogonal-cell/">Orthogonal cells</a></strong> Describe the same crystal by a box with
+  right angles. <code>orthogonal_cell</code></li>
+<li><strong><a href="build/affine/">Affine transformation</a></strong> Move, rotate, shear or scale a system.
+  <code>affine</code></li>
+<li><strong><a href="build/slice/">Slices</a></strong> Keep the atoms on one side of a plane, or those in a slab
+  around it. <code>slice</code></li>
 <li><strong><a href="build/combine/">Combining systems</a></strong> Add the atoms of one system to another.
   <code>combine</code></li>
-<li><strong><a href="build/bonds/">Creating bonds</a></strong> Between near atoms, by a cutoff or by covalent
-  radii. <code>create_bonds</code></li>
-<li><strong><a href="expand-selection/">Expanding a selection</a></strong> By the neighbors or the bonded atoms of
-  those selected. <code>expand_selection</code></li>
-<li><strong><a href="overlapping/">Overlapping atoms</a></strong> Atoms that clash where structures meet, to
-  delete them. <code>find_overlapping</code></li>
+<li><strong><a href="build/bonds/">Creating bonds</a></strong> Bond atoms that are close to each other, by a
+  cutoff or by covalent radii. <code>create_bonds</code></li>
+<li><strong><a href="expand-selection/">Expanding a selection</a></strong> Add the neighbors of the selected
+  atoms, or the atoms bonded to them. <code>expand_selection</code></li>
+<li><strong><a href="overlapping/">Overlapping atoms</a></strong> Find the atoms that are too close where two
+  structures meet, so that you can delete them. <code>find_overlapping</code></li>
 </ul>
 </div>
 <h2 id="neighbors-and-threads">Neighbors and threads<a class="headerlink" href="#neighbors-and-threads" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="neighbor/">Neighbor lists</a></strong> Within a cutoff, the nearest k, or the neighbors by
-  Voronoi cells. <code>NeighborList</code></li>
-<li><strong><a href="parallelism/">Parallelism</a></strong> The number of threads, progress reports, and stopping a
-  computation. <code>set_num_threads</code></li>
+<li><strong><a href="neighbor/">Neighbor lists</a></strong> Find the neighbors within a cutoff, the k nearest
+  ones, or those that share a face of the Voronoi cells. <code>NeighborList</code></li>
+<li><strong><a href="parallelism/">Parallelism</a></strong> Set the number of threads, follow the progress of a
+  computation, or stop it. <code>set_num_threads</code></li>
 </ul>
 </div>
 <h2 id="with-other-programs">With other programs<a class="headerlink" href="#with-other-programs" title="Permanent link">&para;</a></h2>
@@ -2063,13 +2068,14 @@ teach both step by step.</p>
 <li><strong><a href="interop/ase/">ASE</a></strong> <code>to_ase</code>, <code>from_ase</code></li>
 <li><strong><a href="interop/ovito/">OVITO</a></strong> <code>to_ovito</code>, <code>from_ovito</code></li>
 <li><strong><a href="interop/pymatgen/">pymatgen</a></strong> <code>to_pymatgen</code>, <code>from_pymatgen</code></li>
-<li><strong><a href="interop/freud/">freud</a></strong> Box and points. <code>to_freud</code>, <code>from_freud</code></li>
-<li><strong><a href="interop/lammps/">MDAPY and LAMMPS</a></strong> Data and dump files, and LAMMPS run from
-  Python.</li>
-<li><strong><a href="interop/vasp/">MDAPY and VASP</a></strong> POSCAR and OUTCAR files, and VASP run as a
-  calculator.</li>
-<li><strong><a href="interop/gpumd/">MDAPY and GPUMD</a></strong> Extended XYZ files, NEP models and training
-  sets.</li>
+<li><strong><a href="interop/freud/">freud</a></strong> Exchange the box and the positions. <code>to_freud</code>,
+  <code>from_freud</code></li>
+<li><strong><a href="interop/lammps/">MDAPY and LAMMPS</a></strong> Read and write data and dump files, and run
+  LAMMPS from Python.</li>
+<li><strong><a href="interop/vasp/">MDAPY and VASP</a></strong> Read and write POSCAR files, read OUTCAR files,
+  and run VASP as a calculator.</li>
+<li><strong><a href="interop/gpumd/">MDAPY and GPUMD</a></strong> Share extended XYZ files, NEP models and
+  training sets.</li>
 </ul>
 </div>
 <h2 id="where-systems-come-from-and-where-they-go">Where systems come from and where they go<a class="headerlink" href="#where-systems-come-from-and-where-they-go" title="Permanent link">&para;</a></h2>
@@ -2082,16 +2088,17 @@ flowchart LR
     S -- "filter · slice · replicate&lt;br/&gt;affine · combine" --&gt; S
     S --&gt; C["calculators&lt;br/&gt;and simulations"]
     S --&gt; A["analyses&lt;br/&gt;and pictures"]
-    S -- write --&gt; F</code></pre>
+    S -- write --&gt; W["&lt;b&gt;files&lt;/b&gt;&lt;br/&gt;LAMMPS · POSCAR · XYZ · MDAPY"]</code></pre>
 <p>A system never changes: every operation returns a new one. Its table is a
 <a href="https://pola.rs">polars</a> DataFrame and its columns are NumPy arrays, so any NumPy or
 polars code works on it.</p>
-<h2 id="what-comes-out">What comes out<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
-<p>A system goes to a <a href="../simulation/potentials/calculators/">calculator</a> for its energy
-and forces, to <a href="../simulation/minimize/">minimization</a> and
-<a href="../simulation/">molecular dynamics</a>, to the <a href="../dft/">DFT</a>, to the
-<a href="../analysis/">analyses</a> and <a href="../analysis/visualization/rendering/">pictures</a>,
-and back to files that other programs read.</p>
+<h2 id="what-comes-out">What you can do with a system<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
+<p>Give the system to a <a href="../simulation/potentials/calculators/">calculator</a> or the
+<a href="../dft/">DFT</a> to get its energy and forces, or start a
+<a href="../simulation/minimize/">minimization</a> or <a href="../simulation/">molecular dynamics</a>
+from it. You can also <a href="../analysis/">analyze</a> it, draw
+<a href="../analysis/visualization/rendering/">pictures</a> of it, or write it to a file that other
+programs read.</p>
 
 
 

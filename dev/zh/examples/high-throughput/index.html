@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1649,7 +1649,7 @@
   <a href="#the-costly-step-for-the-few" class="md-nav__link">
     <span class="md-ellipsis">
       
-        对少数候选做昂贵的一步
+        只对少数候选做代价高的计算
       
     </span>
   </a>
@@ -2102,7 +2102,7 @@
   <a href="#the-costly-step-for-the-few" class="md-nav__link">
     <span class="md-ellipsis">
       
-        对少数候选做昂贵的一步
+        只对少数候选做代价高的计算
       
     </span>
   </a>
@@ -2152,17 +2152,17 @@
 
 
 <h1 id="_1">多进程筛选合金<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>有些问题不需要大体系，而是需要许多小体系：几百种合金，每种各自弛豫。这种做法叫高通量计算。程序生成结构并全部计算，没有人逐个查看，每个结果都进入一张表，昂贵的计算只花在先通过廉价检验的少数候选上。</p>
-<p>本页筛选七种 fcc 金属的二元合金：弛豫 189 种随机合金，把它们的能量与纯金属比较，再计算混合能最低的五种合金的弹性常数。</p>
+<p>有些问题需要的不是一个大体系，而是许多小体系，例如几百种合金，每种单独弛豫。这种工作方式叫做高通量计算。程序构建结构，计算全部结构，并把每个结果写入一张表，因此不必有人逐个查看结构。先做廉价的检验，只有通过检验的少数候选才进行昂贵的计算。</p>
+<p>本页筛选七种 fcc 金属的二元合金。它弛豫 189 个随机合金，把它们的能量与纯金属的能量比较，并计算混合能最低的五种合金的弹性常数。</p>
 <div class="admonition note">
 <p class="admonition-title">请引用模型和数据</p>
-<p>16 种金属及其合金的 MIRAP 模型是用 <a href="https://github.com/mushroomfire/mirap">mirap</a> 在 <a href="../../reference/references/#song2024">Song et al. (2024)</a> 的数据上训练的。使用时请按 <a href="https://github.com/mushroomfire/mirap#citation">mirap 的 README</a> 的要求引用该论文和 MIRAP。</p>
+<p>16 种金属及其合金的 MIRAP 模型是用 <a href="https://github.com/mushroomfire/mirap">mirap</a> 在 <a href="../../reference/references/#song2024">Song 等 (2024)</a> 的数据上训练的。使用时，请引用该论文，并按 <a href="https://github.com/mushroomfire/mirap#citation">mirap 的 README</a> 的要求引用 MIRAP。</p>
 </div>
 <!-- files: high-throughput -->
 
-<p>从 <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a> 的 releases 下载 16 种金属的 MIRAP 模型中最快的 <a href="../../../examples/high-throughput/mirap-s-unep16.txt.xz"><code>mirap-s-unep16.txt.xz</code></a> 到工作目录。</p>
+<p>把模型 <a href="../../../examples/high-throughput/mirap-s-unep16.txt.xz"><code>mirap-s-unep16.txt.xz</code></a> 下载到工作目录。它是 16 种金属的 MIRAP 模型中最快的一个，来自 <a href="https://github.com/mushroomfire/MIRAP_models">MIRAP_models</a> 的发布页面。</p>
 <h2 id="the-script">脚本<a class="headerlink" href="#the-script" title="Permanent link">&para;</a></h2>
-<p>将下面的内容保存为 <code>screen.py</code>，用 <code>python screen.py</code> 运行。每个结构是一个任务，每个进程每次用一个核心计算一个任务，每个结果是 <code>results.csv</code> 中的一行：</p>
+<p>将下面的脚本保存为 <code>screen.py</code>，用 <code>python screen.py</code> 运行。每个结构是一个任务，每个进程每次在一个核心上计算一个任务。每个结果成为 <code>results.csv</code> 中的一行：</p>
 <!-- script: screen.py -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2245,14 +2245,14 @@
 <a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a>            <span class="n">table</span><span class="o">.</span><span class="n">writerow</span><span class="p">(</span><span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">())</span>
 <a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a>            <span class="n">file</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
 </code></pre></div>
-<p>196 次弛豫在 Apple M5 的十个核心上约需 20 s。脚本中有三点比看上去重要：</p>
+<p>196 次弛豫（189 个合金和 7 种纯金属）在 Apple M5 的十个核心上约需 20 s。脚本中有三个细节比看上去更重要：</p>
 <ul>
-<li><strong>失败的任务得到一行，而不是终止。</strong> MDAPY 拒绝的结构或不收敛的结构在 <code>error</code> 中写下原因，其他任务继续。</li>
-<li><strong>每一行一就绪就写出。</strong> 被时间限制或崩溃中断后重新运行脚本，它只计算缺少的部分。会杀死进程的任务（MDAPY 的任何错误都不会如此）会使运行以 <code>BrokenProcessPool</code> 结束，而且在把它剔除之前每次都会如此。</li>
-<li><strong>任务很小。</strong> 一个任务保存四个数字和字符串，而不是一个体系，因此进程间传递的内容很少。当任务需要携带体系时，体系可以<a href="../../structures/changing/#other-processes">被 pickle 序列化</a>。</li>
+<li><strong>失败的任务写出一行，不会中止运行。</strong> 如果 MDAPY 拒绝某个结构，或者弛豫不收敛，原因就写入 <code>error</code> 列，其他任务继续。</li>
+<li><strong>每一行一得到就写出。</strong> 如果脚本因时间限制或崩溃而停止，再运行一次，它只计算缺少的部分。只有一种情况需要自己处理：如果某个任务使它的进程被杀死（MDAPY 的错误都不会这样），运行就以 <code>BrokenProcessPool</code> 结束。在剔除这个任务之前，每次运行都会如此。</li>
+<li><strong>任务很小。</strong> 一个任务由四个数字和字符串组成，不包含体系，因此进程之间只需传递很少的数据。如果任务必须携带体系，体系可以<a href="../../structures/changing/#other-processes">用 pickle 序列化</a>。</li>
 </ul>
 <h2 id="one-thread-in-each-process">每个进程一个线程<a class="headerlink" href="#one-thread-in-each-process" title="Permanent link">&para;</a></h2>
-<p>MDAPY 默认使用全部 CPU，每个进程都会启动同样多的线程：十个核心上的十个进程就有一百个线程，彼此争抢核心。用这个模型对 108 个原子做 100 次弛豫：</p>
+<p>MDAPY 默认使用全部 CPU，每个进程都会启动同样多的线程。这样，十个核心上的十个进程就有一百个线程，它们争抢核心。下表是用这个模型做 100 次 108 个原子的弛豫所用的时间：</p>
 <table>
 <thead>
 <tr>
@@ -2301,17 +2301,19 @@
 </tr>
 </tbody>
 </table>
-<p>各行、两台机器上的能量相同，比较到 5 位小数一致。不加限制时，十个进程并不比单线程快，比它本可达到的速度慢四到六倍。造成损害的是 MDAPY 的线程：每做完一块工作后，它们会继续查找新工作片刻，<a href="../../structures/parallelism/#working-with-pytorch-and-lammps">在单进程中本该如此</a>，但在多进程中，它们查找的时候别的线程在等核心。这里 polars 的线程不耗费时间，因为在这样小的任务里它们处于休眠，但它们仍然是线程：也要加以限制，因为集群可能会把它们计数。</p>
-<p>在 i5 上，一个进程用全部 16 线程几乎不比单线程快：另一个程序始终占着它的一个逻辑 CPU。在该程序运行的同时重新测量，同一进程用 12 线程需 17.3 s，用全部 16 线程需 69.1 s。相互等待的线程在其中一个与别的程序共享核心时损失最大，因此在有其他程序运行的地方，要空出一个 CPU，或设置 <code>MDAPY_NUM_THREADS</code>。</p>
-<p>任务中的其他库有各自的设置：NumPy 线性代数用 <code>OPENBLAS_NUM_THREADS</code> 和 <code>OMP_NUM_THREADS</code>，PyTorch 模型用在任务开始时调用的 <code>torch.set_num_threads(1)</code>。</p>
-<p>像上面那样，在脚本最开头设置环境变量：polars 只在首次导入时读取它的变量，MDAPY 在导入时读取它自己的变量。</p>
-<p>像脚本那样，每个逻辑 CPU 用一个进程，即使它们共享物理核心：在 i5 上，200 次弛豫在 10 个进程中比 1 个进程快 7.5 倍，在 16 个进程中快 8 倍。这里一个进程约占 100 MB。</p>
+<p>在比较的 5 位小数内，各行和两台机器上的能量都一致。不限制线程数时，十个进程所用的时间与只有一个线程的单个进程差不多，是十个单线程进程所用时间的 4.5 到 6 倍。</p>
+<p>延误来自 MDAPY 的线程。每完成一块工作后，它们会继续查看一小会儿是否有新的工作。<a href="../../structures/parallelism/#working-with-pytorch-and-lammps">在单个进程中这样做是对的</a>，但在多个进程中，它们查看时，别的线程正在等待核心。polars 的线程在这里不耗费时间，因为在这样小的任务中它们处于休眠。但它们仍然算作线程，集群可能会统计它们，所以也要限制。</p>
+<p>在 i5 上，使用全部 16 个线程的单个进程几乎不比单线程快，因为另一个程序一直占用着一个逻辑 CPU。在该程序同时运行的情况下再次测量，同一个进程用 12 个线程需要 17.3 s，用全部 16 个线程需要 69.1 s。对于相互等待的线程，其中一个不得不与别的程序共用核心时，损失最大。有其他程序运行时，请留出一个 CPU，或设置 <code>MDAPY_NUM_THREADS</code>。</p>
+<p>任务中的其他库有各自的设置。对 NumPy 的线性代数，是 <code>OPENBLAS_NUM_THREADS</code> 和 <code>OMP_NUM_THREADS</code>。对 PyTorch 模型，请在任务开始时调用 <code>torch.set_num_threads(1)</code>。</p>
+<p>像上面那样，在脚本的最前面设置环境变量，因为 polars 只在第一次导入时读取它的变量，MDAPY 也在导入时读取自己的变量。</p>
+<p>像脚本中那样，每个逻辑 CPU 使用一个进程，即使两个逻辑 CPU 共用一个核心也是如此。在 i5 上，做 200 次弛豫时，10 个进程的速度是一个进程的 7.5 倍，16 个进程是 8 倍。这里每个进程约需 100 MB 内存。</p>
 <h2 id="start-the-processes-with-spawn">用 spawn 启动进程<a class="headerlink" href="#start-the-processes-with-spawn" title="Permanent link">&para;</a></h2>
-<p>在 Python 3.14 之前的 Linux 上，除非另行指定，<code>ProcessPoolExecutor</code> 用 fork 启动进程。这是 polars 的限制：fork 出的进程继承线程的状态，但不继承线程本身，因此一旦父进程用过这些线程（例如 <code>build_crystal</code> 就会用），需要它们的工作进程会永远等待，且没有任何提示。MDAPY 在每个 fork 出的进程中给出警告。<code>spawn</code> 在任何系统上都全新启动每个进程，代价是不到一秒的导入时间。此时每个进程会自己导入脚本，因此运行任务的所有代码放在 <code>if __name__ == "__main__":</code> 之下，而每个进程需要的内容（如模型）留在顶层。见<a href="../../structures/parallelism/#many-processes">并行</a>。</p>
+<p>在 Python 3.14 之前的 Linux 上，如果不选择其他方式，<code>ProcessPoolExecutor</code> 用 fork 启动进程。这种方式不能与 polars 一起使用。fork 得到的进程继承了 polars 线程的状态，但没有继承线程本身。一旦父进程用过这些线程（<code>build_crystal</code> 就会用到），需要它们的工作进程就会永远等待，而且没有任何提示。MDAPY 在每个 fork 得到的进程中给出警告。</p>
+<p><code>spawn</code> 在每种系统上都从头启动每个进程，代价是一次导入，不到一秒。每个新进程都会导入脚本本身，因此启动任务的内容都要放在 <code>if __name__ == "__main__":</code> 之下，而每个进程都需要的内容（例如模型）留在脚本开头。见<a href="../../structures/parallelism/#many-processes">并行</a>。</p>
 <h2 id="when-many-processes-pay">多进程何时划算<a class="headerlink" href="#when-many-processes-pay" title="Permanent link">&para;</a></h2>
-<p>多进程适合小体系，因为每个任务太短，线程难以很好地分担。对较大的体系差别缩小：4000 个原子的 10 次弛豫，在 M5 上十个进程用 37.3 s，单进程用全部线程用 40.7 s；在 i5 上分别为 42.1 s 和 46.2 s。从几千个原子起，一个进程用全部线程几乎一样快，而且简单得多。</p>
+<p>对小体系，多进程是划算的，因为单个任务太短，线程难以很好地分担。体系越大，差别越小。在 M5 上，10 次 4000 个原子的弛豫用十个进程需要 37.3 s，用一个使用全部线程的进程需要 40.7 s。在 i5 上，分别需要 42.1 s 和 46.2 s。从几千个原子起，使用全部线程的单个进程几乎一样快，而且简单得多。</p>
 <h2 id="reading-the-results">读取结果<a class="headerlink" href="#reading-the-results" title="Permanent link">&para;</a></h2>
-<p>这张表是普通文件。混合能是把合金与纯金属作比较，三个种子则反映随机排布的影响有多大：</p>
+<p>结果表是普通的 CSV 文件。混合能把合金与组成它的纯金属比较，三个种子显示随机排布的影响有多大：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">results</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"results.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span><span class="o">.</span><span class="n">is_null</span><span class="p">())</span>
@@ -2347,7 +2349,8 @@
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>│ Pt  ┆ Al  ┆ 0.25 ┆ -473.6 ┆ 4.4    ┆ 3.962   │
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>└─────┴─────┴──────┴────────┴────────┴─────────┘
 </code></pre></div>
-<p>能量单位为 meV/原子，晶格常数单位为 Å。这些是 fcc 格点上的随机合金，不是这些元素会形成的有序化合物：很大的负能量说明它们结合很强，但并不说明会出现哪种相。等比例合金的结果用一张图就能展示整个筛选：</p>
+<p>能量的单位是 meV/atom，晶格常数的单位是 Å。这些是 fcc 格点上的随机合金，而不是这些元素形成的有序化合物。很大的负能量表明元素之间结合很强，但不能说明会出现哪种相。</p>
+<p>下图比较了两种元素各占一半的全部 21 种合金：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">equal</span> <span class="o">=</span> <span class="n">alloys</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"mixing"</span><span class="p">,</span> <span class="n">descending</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -2363,9 +2366,9 @@
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/high_throughput"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="21 种合金的混合能" src="../../../examples/images/high_throughput.png" /></p>
-<p><em>等比例 fcc 合金的混合能，每个是 108 个原子的三种随机排布的平均值。</em></p>
-<h2 id="the-costly-step-for-the-few">对少数候选做昂贵的一步<a class="headerlink" href="#the-costly-step-for-the-few" title="Permanent link">&para;</a></h2>
-<p>第一步每种合金只花不到一秒，因此可以考察全部合金。弹性常数代价更高，回答的问题更窄，因此只有最好的五种计算它。它们足够少，可以在本进程中用全部线程依次运行：</p>
+<p><em>两种元素各占一半的 fcc 合金的混合能。每个值是 108 个原子的三种随机排布的平均。</em></p>
+<h2 id="the-costly-step-for-the-few">只对少数候选做代价高的计算<a class="headerlink" href="#the-costly-step-for-the-few" title="Permanent link">&para;</a></h2>
+<p>第一步对每个合金只用不到一秒，因此可以覆盖全部合金。弹性常数的计算更昂贵，而且只对有希望的合金有意义，因此脚本只对最好的五种计算。五种合金很少，可以在这个进程中用它的全部线程逐个计算：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">random_alloy</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
@@ -2402,7 +2405,7 @@
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>│ Pt  ┆ Al  ┆ 0.25 ┆ 105.3 ┆ 33.7  │
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>└─────┴─────┴──────┴───────┴───────┘
 </code></pre></div>
-<p>模量单位为 GPa，并排比较即可区分各个候选：</p>
+<p>模量的单位是 GPa。把它们并排画出，可以看出各候选之间的差别：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">moduli</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="s2">$_</span><span class="se">{{</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">g</span><span class="se">}}</span><span class="si">}</span><span class="s2">$</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2">$_</span><span class="se">{{</span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="si">:</span><span class="s2">g</span><span class="se">}}</span><span class="si">}</span><span class="s2">$"</span>
@@ -2424,16 +2427,16 @@
 <a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/high_throughput_elastic"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="五个候选的模量" src="../../../examples/images/high_throughput_elastic.png" /></p>
-<p><em>混合能最低的五种合金的体积模量和剪切模量，按上表顺序排列：每个是弛豫后的 108 个原子的一种随机排布。</em></p>
-<p>真正的筛选就这样一步步进行下去：每一步比上一步代价更高，考察的候选更少，最后一步可能是第一性原理计算。</p>
+<p><em>混合能最低的五种合金的体积模量和剪切模量，顺序与表中相同。每种合金是 108 个原子的一种随机排布，已弛豫。</em></p>
+<p>真正的筛选就这样继续下去。每一步都比前一步昂贵，覆盖的候选也更少，最后一步可能是第一性原理计算。</p>
 <h2 id="on-a-cluster">在集群上<a class="headerlink" href="#on-a-cluster" title="Permanent link">&para;</a></h2>
-<p>作业申请若干核心，脚本读取其数目：</p>
+<p>作业脚本申请核心，<code>screen.py</code> 读取核心的数目：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="ch">#!/bin/bash</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1">#SBATCH --cpus-per-task=32</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1">#SBATCH --time=01:00:00</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>python<span class="w"> </span>screen.py
 </code></pre></div>
-<p>达到时间限制的作业只丢失正在处理的结构：重新提交，它从 <code>results.csv</code> 处继续。超出单节点的工作，或需要记录每个数值是如何得到的，可以用 <a href="https://www.aiida.net">AiiDA</a> 和 <a href="https://github.com/materialsproject/jobflow">jobflow</a> 这类工作流管理器把 <code>relax</code> 这样的函数作为它们的任务来运行。</p>
+<p>达到时间限制的作业只损失正在计算的结构。再次提交后，它从 <code>results.csv</code> 继续。如果需要不止一个节点，或者需要记录每个数值是怎样算出来的，请使用 <a href="https://www.aiida.net">AiiDA</a> 或 <a href="https://github.com/materialsproject/jobflow">jobflow</a> 等工作流管理器，它们可以把 <code>relax</code> 这样的函数作为作业运行。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../structures/parallelism/">并行</a>。</li>
@@ -2441,7 +2444,7 @@
 <li><a href="../../properties/elastic-constants/">弹性常数</a>和 <a href="../../simulation/potentials/mirap/">MIRAP</a>。</li>
 </ul>
 <p>下一篇：<a href="../neighbor-lists/">共享近邻列表</a>。</p>
-<!-- translated from dc607a02e6a7 -->
+<!-- translated from 424f861a6837 -->
 
 
 

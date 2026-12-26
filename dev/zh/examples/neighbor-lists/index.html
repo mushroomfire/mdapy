@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2064,8 +2064,8 @@
 
 
 <h1 id="_1">共享近邻列表<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>每个分析都会自行找出它需要的近邻。当同一体系的多个分析需要相同的近邻时，只构建一次<a href="../../structures/neighbor/">近邻列表</a>并用 <code>neighbors=</code> 传给每个分析，就能省去重复搜索。本页说明什么时候这样做划算，什么时候不划算。</p>
-<p>体系是含 108 000 个铜原子的晶体，原子做随机位移，幅度相当于室温下的情形：</p>
+<p>每个分析都会自行搜索它需要的近邻。如果对同一体系做几个分析，而它们需要相同的近邻，就可以省去重复的搜索：只构建一个<a href="../../structures/neighbor/">近邻列表</a>，用 <code>neighbors=</code> 传给每个分析。本页说明这样做什么时候划算，什么时候不划算。</p>
+<p>体系是含 108 000 个铜原子的晶体。原子的随机位移代表室温下的振动：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2085,7 +2085,8 @@
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="mi">1000</span> <span class="o">*</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="one-list-for-a-metal">金属用一个列表<a class="headerlink" href="#one-list-for-a-metal" title="Permanent link">&para;</a></h2>
-<p>金属结构的各种分析考察的是约 5 Å 以内的近邻：每个原子最近的 12 到 18 个近邻，或某一截断半径以内的近邻。一个 5 Å 以内的列表就能满足全部分析。按最近邻做的分析会先把每个原子最近的原子对排到列表前面（只排一次），再从那里读取；按截断半径做的分析读取比其截断半径近的原子对。两类分析都不复制列表，每个结果与单独做该分析时相同。</p>
+<p>金属的结构分析考察约 5 Å 以内的近邻。有的用每个原子最近的 12 到 18 个近邻，有的用某一截断半径以内的全部近邻。一个截断半径为 5 Å 的列表就能满足所有这些分析。</p>
+<p>按最近邻做的分析会把列表排序一次，使每个原子最近的原子对排在前面，然后从那里读取。带截断半径的分析只读取比自己的截断半径更近的原子对。两类分析都不复制列表，每个结果都与不用列表时相同。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">BondAngleDistribution</span><span class="p">,</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">CoordinationNumber</span><span class="p">,</span>
@@ -2125,10 +2126,10 @@
 <a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>            <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">vars</span><span class="p">(</span><span class="n">other</span><span class="p">)[</span><span class="n">name</span><span class="p">])</span>  <span class="c1"># 结果相同</span>
 <a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">before</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms alone, </span><span class="si">{</span><span class="n">after</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms with one list"</span><span class="p">)</span>
 </code></pre></div>
-<p>不用列表时，每个分析边计算边寻找所需近邻，不存储原子对；用列表时，搜索只做一次，各分析只需读取。列表必须包含每个分析所需的近邻：如果某个原子在列表中的原子对不足，按最近 18 个近邻做的分析会拒绝该列表。</p>
-<p>构建列表的代价大约相当于一个分析的搜索，因为它要存储每一个原子对；把最近邻排到前面的代价是它的三分之一。像这里这样，一个列表供许多分析使用是划算的；如果只有两三个分析，边计算边找近邻差不多一样快。</p>
+<p>不用列表时，每个分析边计算边搜索近邻，不存储原子对。用列表时，搜索只做一次，各分析只读取结果。列表必须包含分析所需的全部近邻。例如，如果列表中某个原子的原子对少于 18 个，用最近 18 个近邻的分析就会拒绝这个列表。</p>
+<p>构建列表的代价与一个分析的搜索差不多，因为它要存储每一个原子对。把最近的原子对排到前面，代价约为它的三分之一。因此像这里这样做许多分析时，一个列表是划算的。只做两三个分析时，让每个分析自行搜索差不多一样快。</p>
 <h2 id="voronoi-neighbors">Voronoi 近邻<a class="headerlink" href="#voronoi-neighbors" title="Permanent link">&para;</a></h2>
-<p>Voronoi 剖分的代价远高于截断半径内的搜索，因此基于 Voronoi 近邻的分析从共享列表中获益最大。这里对晶胞各个面计算三种 Steinhardt 参数：</p>
+<p>Voronoi 剖分的代价远高于截断半径内的搜索，因此使用 Voronoi 近邻的分析从共享列表中获益最大。这个例子由 Voronoi 胞的面计算三种 Steinhardt 参数：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">voronoi</span> <span class="o">=</span> <span class="p">[</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">SteinhardtParameters</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">voronoi</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">SteinhardtParameters</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">voronoi</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">weighted</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
@@ -2145,7 +2146,7 @@
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">_</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="n">shared_voronoi</span><span class="p">)</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">before</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms alone, </span><span class="si">{</span><span class="n">after</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ms with one list"</span><span class="p">)</span>
 </code></pre></div>
-<p>在两颗 Intel Xeon Gold 6248（共 40 核）的节点上用 40 线程运行，计时包含每个列表的构建和排序，取三次中最好的一次：</p>
+<p>下表的时间是在一个有两颗 Intel Xeon Gold 6248 处理器（共 40 核）的节点上用 40 个线程测得的。每个时间都是三次运行中最短的一次，共用一个列表的时间包括构建列表和排序：</p>
 <table>
 <thead>
 <tr>
@@ -2182,10 +2183,10 @@
 </tr>
 </tbody>
 </table>
-<p>4 000 000 个原子时，构建列表需 0.47 s，把每个原子最近的 14 个近邻排到前面需 0.15 s；之后中心对称参数只需 0.08 s，单独计算需 0.51 s；径向分布函数只需 0.06 s，单独计算需 0.34 s。多面体模板匹配的大部分时间花在匹配模板上，列表缩短不了这部分。</p>
-<p>带截断半径的列表也是用 NumPy 自行对原子对求和的途径，见<a href="../../structures/neighbor/#methods">近邻列表</a>。</p>
+<p>对 4 000 000 个原子，构建列表需要 0.47 s，把每个原子最近的 14 个近邻排到前面需要 0.15 s。之后，中心对称参数用时从 0.51 s 降到 0.08 s，径向分布函数用时从 0.34 s 降到 0.06 s。多面体模板匹配的大部分时间花在匹配模板上，列表不能缩短这部分时间。</p>
+<p>有了近邻列表，也可以在 NumPy 中自行计算对原子对的求和，方法见<a href="../../structures/neighbor/#methods">近邻列表</a>。</p>
 <h2 id="one-list-the-same-atoms">一个列表对应同一批原子<a class="headerlink" href="#one-list-the-same-atoms" title="Permanent link">&para;</a></h2>
-<p>一个列表可用于任何具有其构建时所用位置和盒子的体系：该体系本身、增加了数据列的体系，或从同一文件重新读入的体系。原子移动了或盒子变了就需要新的列表；分析会拒绝旧列表。<code>nl.fits(system)</code> 可判断是否适用。</p>
+<p>一个体系只要具有构建列表时的原子位置和盒子，列表就对它有效。它可以是原体系本身、增加了列的副本，也可以是从同一文件重新读入的体系。如果原子移动了，或者盒子变了，就需要新的列表，分析会拒绝旧列表。要检查列表对某个体系是否有效，调用 <code>nl.fits(system)</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidParameter</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">)</span>
@@ -2199,9 +2200,9 @@
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">shifted</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="n">nl</span><span class="p">)</span>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">except</span> <span class="n">InvalidParameter</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># 近邻列表是针对其他位置或其他盒子构建的</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># the neighbor list was built for other positions or another box</span>
 </code></pre></div>
-<p><a href="../../simulation/minimize/">能量最小化</a>在各步之间保留自己的列表，在计算器的截断半径之外留有余量，只有当某个原子移动得足够远、需要重新搜索时才重新搜索。</p>
+<p><a href="../../simulation/minimize/">能量最小化</a>在各步之间保留自己的列表。这个列表的范围略超出计算器的截断半径，因此只有当某个原子移动得足够远、需要重新搜索时，才会重新搜索。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../structures/neighbor/">近邻列表</a>和<a href="../../simulation/minimize/">能量最小化</a>。</li>
@@ -2209,7 +2210,7 @@
 <li><a href="../../analysis/steinhardt/">Steinhardt 参数</a>。</li>
 </ul>
 <p>下一篇：<a href="../mpi/">用 MPI 在多个进程上运行 LAMMPS</a>。</p>
-<!-- translated from e815d931facc -->
+<!-- translated from 5a2278ea6471 -->
 
 
 

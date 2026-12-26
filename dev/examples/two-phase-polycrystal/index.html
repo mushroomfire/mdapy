@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2140,13 +2140,13 @@
 
 
 <h1 id="a-polycrystal-of-fcc-and-bcc-grains">A polycrystal of fcc and bcc grains<a class="headerlink" href="#a-polycrystal-of-fcc-and-bcc-grains" title="Permanent link">&para;</a></h1>
-<p><code>build_polycrystal</code> fills every grain with the same crystal. For grains of
-two phases, build the polycrystal twice with the same seeds and
-orientations, once from each crystal: both then have the same grains, and
-each grain can be taken from either. This page builds a nanocomposite of
-copper (fcc) and tantalum (bcc) grains, removes the atoms that come too
-close where the phases meet, and checks each grain with common neighbor
-analysis.</p>
+<p>This page builds a nanocomposite of copper (fcc) and tantalum (bcc) grains. It then
+removes the atoms that are too close where the phases meet, and checks each grain with
+common neighbor analysis.</p>
+<p><code>build_polycrystal</code> fills every grain with the same crystal. To get grains of two phases,
+build the polycrystal twice with the same seeds and orientations, once from each crystal.
+Both polycrystals then have the same grains, and you can take each grain from either of
+them.</p>
 <h2 id="the-same-grains-twice">The same grains twice<a class="headerlink" href="#the-same-grains-twice" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
@@ -2163,9 +2163,9 @@ analysis.</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">tantalum</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
 </code></pre></div>
-<p>Both have a <code>grain</code> column, numbered as the seeds. Take grains 0 to 3
-from the copper polycrystal and the others from the tantalum one, and join
-the two tables:</p>
+<p>Both polycrystals have a <code>grain</code> column, numbered in the order of the seeds. Take grains 0
+to 3 from the copper polycrystal and the others from the tantalum one, and join the two
+tables:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">in_copper</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">table</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="p">[</span>
@@ -2176,12 +2176,12 @@ the two tables:</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">composite</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">System</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="n">table</span><span class="p">,</span> <span class="n">box</span><span class="o">=</span><span class="n">fcc</span><span class="o">.</span><span class="n">box</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="atoms-too-close">Atoms too close<a class="headerlink" href="#atoms-too-close" title="Permanent link">&para;</a></h2>
-<p>Inside one polycrystal, <code>build_polycrystal</code> already removed the atoms of
-neighboring grains that came too close. Where a copper grain meets a
-tantalum grain the two crystals were built separately, so atoms of the two
-can overlap. Remove as few as possible, so that no two stay closer than 0.7 times the
-nearest distance of copper, with <a href="../../structures/overlapping/"><code>find_overlapping</code></a>, as
-<code>build_polycrystal</code> does:</p>
+<p>Within each polycrystal, <code>build_polycrystal</code> has already removed atoms of neighboring
+grains that were too close. The two crystals, however, were built separately, so atoms can
+overlap where a copper grain meets a tantalum grain.
+<a href="../../structures/overlapping/"><code>find_overlapping</code></a> selects as few atoms as possible to
+remove, so that no two atoms stay closer than a given distance. Here this distance is 0.7
+times the nearest distance of copper, as in <code>build_polycrystal</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.neighbor</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_overlapping</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">too_close</span> <span class="o">=</span> <span class="n">find_overlapping</span><span class="p">(</span><span class="n">composite</span><span class="p">,</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="mf">3.615</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
@@ -2189,8 +2189,8 @@ nearest distance of copper, with <a href="../../structures/overlapping/"><code>f
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">too_close</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">composite</span><span class="p">)</span>  <span class="c1"># 672 atoms removed, 66 678 left</span>
 </code></pre></div>
 <h2 id="the-structure-of-each-grain">The structure of each grain<a class="headerlink" href="#the-structure-of-each-grain" title="Permanent link">&para;</a></h2>
-<p>Common neighbor analysis tells fcc from bcc. Attach the result as a column
-and count the structures in each grain with polars:</p>
+<p>Common neighbor analysis distinguishes fcc from bcc. Add its result as a column and count
+the structures in each grain with polars:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">cna</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">composite</span><span class="p">)</span>
@@ -2206,11 +2206,11 @@ and count the structures in each grain with polars:</p>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">)</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
 </code></pre></div>
-<p>The copper grains come out about 70 % fcc and the tantalum grains about
-70 % bcc; the rest are atoms at the boundaries, whose neighbors fit
-neither structure.</p>
+<p>About 70 % of the atoms in the copper grains are fcc, and about 70 % of those in the
+tantalum grains are bcc. The rest are atoms at the boundaries, whose neighbors fit neither
+structure.</p>
 <h2 id="a-picture">A picture<a class="headerlink" href="#a-picture" title="Permanent link">&para;</a></h2>
-<p>Color the atoms by structure and cut the box in half to see inside:</p>
+<p>Color the atoms by structure, and draw only half of the box to see inside:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">front</span> <span class="o">=</span> <span class="n">composite</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">50.0</span>
@@ -2246,16 +2246,15 @@ neither structure.</p>
 </tr>
 </tbody>
 </table>
-<p>Before a simulation, relax the composite with a potential made for both
-elements (see <a href="../../simulation/minimize/">Energy minimization</a>): the
-boundaries between the phases rearrange, and how much depends strongly on
-the potential.</p>
+<p>Before you use the composite in a simulation, relax it with a potential made for both
+elements (<a href="../../simulation/minimize/">Energy minimization</a>). The boundaries between the
+phases then rearrange, and how much they do depends strongly on the potential.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a> and
-  <a href="../../structures/overlapping/">Overlapping atoms</a>.</li>
-<li><a href="../../simulation/minimize/">Energy minimization</a> and
-  <a href="../../analysis/cna/">Common neighbor analysis</a>.</li>
+<li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a> and <a href="../../structures/overlapping/">Overlapping
+  atoms</a>.</li>
+<li><a href="../../simulation/minimize/">Energy minimization</a> and <a href="../../analysis/cna/">Common neighbor
+  analysis</a>.</li>
 <li><a href="../../analysis/visualization/rendering/">Rendering</a>.</li>
 </ul>
 <p>Next: <a href="../columnar-polycrystal/">Columnar grains on a hexagonal pattern</a>.</p>

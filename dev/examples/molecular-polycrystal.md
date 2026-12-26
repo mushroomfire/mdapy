@@ -1,16 +1,19 @@
 # A molecular polycrystal
 
-A crystal of molecules must not be cut at its grain boundaries. With a `molecule` column in
-its unit, [`build_polycrystal`](../structures/build/polycrystals.md) keeps each molecule whole:
-a molecule belongs to the grain that holds its center, and of molecules too close to each
-other whole ones are removed. This page builds a polycrystal of ice and checks it.
+In a polycrystal of molecules, the grain boundaries must not cut through a molecule. If
+the unit has a `molecule` column,
+[`build_polycrystal`](../structures/build/polycrystals.md) keeps each molecule whole. A
+molecule belongs to the grain that contains its center, and where molecules are too close
+to each other, whole molecules are removed. This page builds a polycrystal of ice and
+checks it.
 
 ## The unit
 
-MDAPY has no builder for molecular crystals, so the unit comes from a file or from a few lines
-of code. Here it is cubic ice: the oxygen atoms on a diamond lattice, each with two hydrogen
-atoms along two of its four bonds, so that each bond holds one hydrogen. The `molecule` column
-says which atoms belong together, and the topology holds their bonds and angles:
+MDAPY has no function that builds molecular crystals, so the unit comes from a file or
+from a few lines of code. Here it is cubic ice. The oxygen atoms form a diamond lattice,
+and each has two hydrogen atoms along two of its four bonds, so that there is one hydrogen
+atom on each bond. The `molecule` column says which atoms belong together, and the
+topology contains their bonds and angles:
 
 ```python
 import numpy as np
@@ -39,15 +42,17 @@ unit = (
 )
 ```
 
-A file without molecules gets them from [`ChemicalSpecies`](../analysis/species.md):
+If you read a crystal from a file without a `molecule` column,
+[`ChemicalSpecies`](../analysis/species.md) can find the molecules:
 `unit.with_columns(ChemicalSpecies().compute(unit))`.
 
 ## The polycrystal
 
-The call is the same as for atoms. No two atoms of different molecules stay closer than
-`min_distance`. Its default is 0.7 times the nearest distance between molecules in the unit,
-here 1.25 Å. At 1.78 Å, just under the 1.79 Å of a hydrogen bond in the crystal, no two
-molecules are left within the reach of a chemical bond:
+You call the function as for a crystal of atoms. No two atoms of different molecules stay
+closer than `min_distance`. By default, it is 0.7 times the nearest distance between
+molecules in the unit, here 1.25 Å. The example sets 1.78 Å, just below the 1.79 Å of a
+hydrogen bond in the crystal, so that no two molecules are close enough for a chemical
+bond:
 
 ```python
 ice = build_polycrystal(unit, mp.Box(100.0), 8, min_distance=1.78, seed=3)
@@ -56,8 +61,8 @@ ice["molecule"].max(), len(ice)  # 29805 molecules, 89415 atoms
 
 ## Are the molecules whole?
 
-[`ChemicalSpecies`](../analysis/species.md) finds the molecules from the distances
-alone, without the `molecule` column:
+[`ChemicalSpecies`](../analysis/species.md) finds the molecules from the distances alone
+and does not use the `molecule` column:
 
 ```python
 from mdapy.analysis import ChemicalSpecies
@@ -65,13 +70,14 @@ from mdapy.analysis import ChemicalSpecies
 ChemicalSpecies().compute(ice).counts()  # H2O 29805, and nothing else
 ```
 
-The bonds and the angles follow the molecules, and the `image` column tells how to put together
-those that the box wraps, so `mdapy.io.write("ice.data", ice)` makes a data file for LAMMPS.
+The topology contains the bonds and angles of the molecules that are left. The box cuts
+some molecules at its faces, and the `image` column tells how to put them together again.
+`mdapy.io.write("ice.data", ice)` therefore writes a complete data file for LAMMPS.
 
 ## Which ice?
 
-[CHILL+](../analysis/chill-plus.md) looks at the oxygen atoms alone: cubic ice inside
-the grains, and other structures at the boundaries.
+[CHILL+](../analysis/chill-plus.md) needs only the oxygen atoms. It finds cubic ice inside
+the grains and other structures at the boundaries.
 
 ```python
 from mdapy.identify import ChillPlus
@@ -114,11 +120,12 @@ write_png("images/molecular-polycrystal.png", np.hstack([structures, molecules])
 
 ![A polycrystal of ice](images/molecular-polycrystal.png)
 
-*Left: the oxygen atoms of the lower half of the box, by the structure CHILL+ finds. Right: a
-slab of whole molecules, by grain, with the bonds of the topology.*
+*Left: the oxygen atoms of the lower half of the box, colored by the structure that CHILL+
+finds. Right: a slab of whole molecules, colored by grain, with the bonds of the
+topology.*
 
-At the boundaries the hydrogen bonds do not follow the rules of ice, so relax the polycrystal
-with a potential for water before computing anything that depends on them.
+At the boundaries, the hydrogen bonds do not follow the rules of ice. If you compute
+anything that depends on them, first relax the polycrystal with a potential for water.
 
 ## See also
 

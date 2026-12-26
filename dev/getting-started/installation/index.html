@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -824,7 +824,18 @@
   <a href="#the-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The core
+        Install MDAPY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-else-you-may-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What else you may need
       
     </span>
   </a>
@@ -844,17 +855,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pictures-on-the-gpu" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pictures on the GPU
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#potentials-dynamics-and-dft-on-an-nvidia-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -866,10 +866,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
+  <a href="#potentials-dynamics-and-dft-on-an-amd-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NVIDIA's libraries for the DFT
+        Potentials, dynamics and DFT on an AMD GPU
       
     </span>
   </a>
@@ -877,10 +877,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#potentials-dynamics-and-dft-on-an-amd-gpu" class="md-nav__link">
+  <a href="#pictures-on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Potentials, dynamics and DFT on an AMD GPU
+        Pictures on the GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NVIDIA's libraries for the DFT
       
     </span>
   </a>
@@ -931,6 +942,17 @@
     <span class="md-ellipsis">
       
         What a build needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-gpu-part-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The GPU part from source
       
     </span>
   </a>
@@ -1253,6 +1275,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1275,14 +1362,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1330,6 +1417,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1348,14 +1439,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1498,75 +1589,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1885,7 +1907,18 @@
   <a href="#the-core" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The core
+        Install MDAPY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-else-you-may-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What else you may need
       
     </span>
   </a>
@@ -1905,17 +1938,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pictures-on-the-gpu" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pictures on the GPU
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#potentials-dynamics-and-dft-on-an-nvidia-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1927,10 +1949,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
+  <a href="#potentials-dynamics-and-dft-on-an-amd-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NVIDIA's libraries for the DFT
+        Potentials, dynamics and DFT on an AMD GPU
       
     </span>
   </a>
@@ -1938,10 +1960,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#potentials-dynamics-and-dft-on-an-amd-gpu" class="md-nav__link">
+  <a href="#pictures-on-the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Potentials, dynamics and DFT on an AMD GPU
+        Pictures on the GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NVIDIA's libraries for the DFT
       
     </span>
   </a>
@@ -1992,6 +2025,17 @@
     <span class="md-ellipsis">
       
         What a build needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-gpu-part-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The GPU part from source
       
     </span>
   </a>
@@ -2057,60 +2101,28 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<p>MDAPY needs Python 3.11 or newer, and on macOS, macOS 14 or newer. What else it needs
-depends on what it is used for, from the core alone to every feature on a GPU:</p>
-<table>
-<thead>
-<tr>
-<th>Level</th>
-<th>What</th>
-<th>Install</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Core</td>
-<td>NumPy, polars, matplotlib, spglib and seekpath: every feature on the processor</td>
-<td><code>pip install mdapy</code></td>
-</tr>
-<tr>
-<td>On a GPU</td>
-<td>the GPU part of MDAPY, with the DFT; NVIDIA's libraries only to compare the DFT with them</td>
-<td><code>pip install "mdapy[cuda12]"</code>, <code>pip install "mdapy[cuda12-vendor]"</code>, on AMD GPUs <code>pip install "mdapy[rocm6]"</code></td>
-</tr>
-<tr>
-<td>Exchange with other programs</td>
-<td>ASE, OVITO, freud, pymatgen, LAMMPS, which their users have</td>
-<td>as needed</td>
-</tr>
-<tr>
-<td>Special tools</td>
-<td>FFmpeg for movies, mpi4py for several processes</td>
-<td>as needed</td>
-</tr>
-<tr>
-<td>Building</td>
-<td>a C++ compiler and CMake; the CUDA toolkit or ROCm for the GPU part</td>
-<td>only when building from source</td>
-</tr>
-</tbody>
-</table>
-<h2 id="the-core">The core<a class="headerlink" href="#the-core" title="Permanent link">&para;</a></h2>
+<p>MDAPY needs Python 3.11 or newer. On a Mac it also needs macOS 14 or newer. One command
+installs everything that runs on the CPU. For the calculations on a GPU you install one
+more package, described <a href="#on-a-gpu">below</a>.</p>
+<h2 id="the-core">Install MDAPY<a class="headerlink" href="#the-core" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
 </code></pre></div>
-<p>PyPI holds built packages for Linux on x86-64 and on ARM, macOS on Apple silicon and
-Windows on x86-64, so nothing has to be compiled. Elsewhere, <code>pip</code> builds MDAPY from its
-source archive, which needs <a href="#what-a-build-needs">the tools below</a>. These systems are the
-ones officially supported. On others, such as macOS on an Intel processor, MDAPY built
-from source should work as well, but no package is built for them and no test runs on
-them.</p>
-<p>pip installs with MDAPY the five packages it requires:</p>
+<p>To check the installation, print what MDAPY finds on your machine:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span>
+</code></pre></div>
+<p>Nothing has to be compiled on the systems that MDAPY supports officially: Linux on x86-64
+and ARM, macOS on Apple silicon, and Windows on x86-64. On other systems, <code>pip</code> builds
+MDAPY from its source archive, which needs <a href="#what-a-build-needs">a compiler and CMake</a>.
+MDAPY should also work there, for example on a Mac with an Intel processor, but it is not
+tested on them.</p>
+<p><code>pip</code> also installs the five packages that MDAPY requires. Each is loaded when it is first
+used, so <code>import mdapy</code> stays quick:</p>
 <table>
 <thead>
 <tr>
 <th>Package</th>
 <th>Version</th>
-<th>For</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
@@ -2132,7 +2144,7 @@ them.</p>
 <tr>
 <td>spglib</td>
 <td>2.5 or newer</td>
-<td>the <a href="../../analysis/space-group/">space group</a>; phonons and elastic constants from fewer computations; the k-points of the <a href="../../dft/dft/">DFT</a> reduced by symmetry</td>
+<td>the <a href="../../analysis/space-group/">space group</a>; fewer computations for phonons and elastic constants; the k-points of the <a href="../../dft/dft/">DFT</a> reduced by symmetry</td>
 </tr>
 <tr>
 <td>seekpath</td>
@@ -2141,116 +2153,132 @@ them.</p>
 </tr>
 </tbody>
 </table>
-<p>Each is loaded when it is first used, so <code>import mdapy</code> stays quick.</p>
-<h2 id="on-a-gpu">On a GPU<a class="headerlink" href="#on-a-gpu" title="Permanent link">&para;</a></h2>
-<h3 id="pictures-on-the-gpu">Pictures on the GPU<a class="headerlink" href="#pictures-on-the-gpu" title="Permanent link">&para;</a></h3>
-<p><a href="../../analysis/visualization/rendering/#on-the-gpu">Pictures</a> are traced on the GPU
-with Metal on macOS and Direct3D 12 on Windows, in every build, and with Vulkan
-on Linux when the build finds Vulkan's headers: install them before MDAPY, as
-<code>libvulkan-dev</code> on Debian and Ubuntu or <code>vulkan-headers</code> on Fedora and RHEL. MDAPY opens the
-Vulkan loader, <code>libvulkan.so.1</code>, only for a picture on the GPU; the loader
-and the driver come with the graphics drivers. Without the headers, or
-without a GPU, pictures are traced on the processor.</p>
-<h3 id="potentials-dynamics-and-dft-on-an-nvidia-gpu">Potentials, dynamics and DFT on an NVIDIA GPU<a class="headerlink" href="#potentials-dynamics-and-dft-on-an-nvidia-gpu" title="Permanent link">&para;</a></h3>
-<p><a href="../../simulation/gpu/">Potentials and molecular dynamics on the GPU</a> and the
-<a href="../../dft/dft/">plane-wave DFT</a> need the GPU part of MDAPY. On an NVIDIA GPU it is the
-package <code>mdapy-cuda12</code>, which pip installs with MDAPY at its version:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># the row "GPU part" names it and the GPU</span>
-</code></pre></div>
-<p>It is built with CUDA 12 for Windows on x86-64 and Linux on x86-64 and ARM (aarch64, as
-the GH200). It runs on NVIDIA GPUs from the V100 on (compute capability 7.0: V100, T4,
-A100, the RTX 20, 30, 40 and 50 series, L40, H100, GH200, B200) with a driver that
-supports CUDA 12. The CUDA runtime is linked into it, so the machine needs no CUDA
-toolkit. The DFT computes with MDAPY's own kernels; NVIDIA's libraries are needed only
-to compare with them, see <a href="#nvidias-libraries-for-the-dft">below</a>.</p>
-<p>Where there is no such package, such as on Jetson boards, MDAPY is built from its
-source with the CUDA toolkit (tested with CUDA 12.6, 12.9 and 13.5), which puts the GPU
-part in MDAPY itself, as the module <code>mdapy._cuda</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_CUDA<span class="o">=</span>ON
-</code></pre></div>
-<p>It is compiled for the GPU of the machine; <code>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"</code>
-compiles it for others, such as those of a cluster. A GPU part built into MDAPY is
-used before an installed <code>mdapy-cuda12</code>. <code>-Ccmake.define.MDAPY_DFT=ON</code> builds the DFT
-into MDAPY too, as <code>mdapy._dft</code>, with the headers of cuBLAS, cuFFT and cuSOLVER of the
-toolkit; <code>kernels="vendor"</code> then loads those libraries from NVIDIA's packages
-(<code>pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12</code>) or from the
-system, at its first use.</p>
-<h3 id="nvidias-libraries-for-the-dft">NVIDIA's libraries for the DFT<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
-<p>The <a href="../../dft/dft/">plane-wave DFT</a> in the GPU part, the package
-<code>mdapy-cuda12</code>, computes with MDAPY's own kernels. With <code>DFT(kernels="vendor")</code> it takes
-NVIDIA's cuBLAS, cuFFT and cuSOLVER instead, libraries of CUDA 12 that the package does not
-hold, to compare the two, or for the FFT of a grid given whose sizes are not products of
-2, 3, 5 and 7. The extra <code>cuda12-vendor</code> installs them with the GPU part:</p>
+<h2 id="what-else-you-may-need">What else you may need<a class="headerlink" href="#what-else-you-may-need" title="Permanent link">&para;</a></h2>
+<p>Most users need nothing more. The rest depends on what you want to do:</p>
 <table>
 <thead>
 <tr>
-<th>Extra</th>
-<th>Installs</th>
-<th>For</th>
+<th>You want to</th>
+<th>Install</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>cuda12-vendor</code></td>
-<td><code>mdapy-cuda12</code>, as the extra <code>cuda12</code> does, with <code>nvidia-cublas-cu12</code>, <code>nvidia-cufft-cu12</code> and <code>nvidia-cusolver-cu12</code>, and the packages they depend on, as <code>nvidia-cusparse-cu12</code> and <code>nvidia-nvjitlink-cu12</code> of cuSOLVER</td>
-<td><code>DFT(kernels="vendor")</code> on an NVIDIA GPU, on Windows x86-64 and Linux x86-64 and ARM</td>
+<td>run potentials, molecular dynamics or the DFT on an NVIDIA GPU</td>
+<td><a href="#on-a-gpu"><code>pip install "mdapy[cuda12]"</code></a></td>
+</tr>
+<tr>
+<td>run them on an AMD GPU</td>
+<td><a href="#potentials-dynamics-and-dft-on-an-amd-gpu"><code>pip install "mdapy[rocm6]"</code></a></td>
+</tr>
+<tr>
+<td>exchange structures with ASE, freud, pymatgen or OVITO, or use the potentials of LAMMPS</td>
+<td><a href="#exchange-with-other-programs">the other program</a></td>
+</tr>
+<tr>
+<td>use a model written in PyTorch as a potential</td>
+<td><a href="../../simulation/potentials/torch/"><code>pip install "mdapy[torch]"</code></a></td>
+</tr>
+<tr>
+<td>make movies, or run on many processes</td>
+<td><a href="#special-tools">FFmpeg or mpi4py</a></td>
+</tr>
+<tr>
+<td>build MDAPY from source</td>
+<td><a href="#what-a-build-needs">a C++ compiler and CMake</a>, and for the GPU part the CUDA toolkit or ROCm</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
+<h2 id="on-a-gpu">On a GPU<a class="headerlink" href="#on-a-gpu" title="Permanent link">&para;</a></h2>
+<p>Potentials, molecular dynamics and the DFT run on NVIDIA and AMD GPUs. On a Mac,
+potentials and dynamics run on the CPU, and the DFT cannot be used. Pictures can be traced
+on the GPU of all three systems, macOS, Windows and Linux.</p>
+<h3 id="potentials-dynamics-and-dft-on-an-nvidia-gpu">Potentials, dynamics and DFT on an NVIDIA GPU<a class="headerlink" href="#potentials-dynamics-and-dft-on-an-nvidia-gpu" title="Permanent link">&para;</a></h3>
+<p><a href="../../simulation/gpu/">Potentials and molecular dynamics on the GPU</a> and the <a href="../../dft/dft/">plane-wave
+DFT</a> need the GPU part of MDAPY. For NVIDIA GPUs it is a package of its
+own, <code>mdapy-cuda12</code>, which <code>pip</code> installs together with MDAPY, both of the same version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12]"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># the row "GPU part" names it and the GPU</span>
 </code></pre></div>
-<p>These are NVIDIA's own packages on PyPI, the libraries of CUDA as NVIDIA publishes
-them, which a build of PyTorch for CUDA 12 installs too: beside it the DFT needs nothing
-more.
-They are large, about 1.6 GB to download and 2.3 GB installed.
-Only <code>DFT(kernels="vendor")</code> needs them; the DFT with MDAPY's kernels, the default, and
-the potentials and molecular dynamics on the GPU run without them. The GPU part loads
-them when they are first asked for, from the folder <code>nvidia</code> of the environment where
-pip puts them, else as the system finds them (<code>LD_LIBRARY_PATH</code>, the folders of the
-system). Without them, <code>DFT(kernels="vendor")</code> raises an error that names the command
-above.</p>
+<p>You need:</p>
+<ul>
+<li>a GPU from the V100 on (compute capability 7.0), such as a V100, T4, A100, L40, H100,
+  GH200 or B200, or a card of the RTX 20, 30, 40 and 50 series;</li>
+<li>a driver that supports CUDA 12;</li>
+<li>Windows on x86-64, or Linux on x86-64 or ARM (aarch64, as on the GH200).</li>
+</ul>
+<p>You do not need the CUDA toolkit, because the package contains the CUDA runtime. On other
+machines, such as Jetson boards, build the GPU part <a href="#the-gpu-part-from-source">from
+source</a>.</p>
 <h3 id="potentials-dynamics-and-dft-on-an-amd-gpu">Potentials, dynamics and DFT on an AMD GPU<a class="headerlink" href="#potentials-dynamics-and-dft-on-an-amd-gpu" title="Permanent link">&para;</a></h3>
-<p>On an AMD GPU the same kernels run through HIP of <a href="https://rocm.docs.amd.com">ROCm</a> 6,
-in the package <code>mdapy-rocm6</code>, which pip installs with MDAPY at its version:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[rocm6]"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># the row "GPU part" names it and the GPU</span>
+<p>On an AMD GPU the same calculations run through HIP, a part of
+<a href="https://rocm.docs.amd.com">ROCm</a> 6. The GPU part is then the package <code>mdapy-rocm6</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[rocm6]"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; mdapy.show_versions()"</span><span class="w">  </span><span class="c1"># the row "GPU part" names it and the GPU</span>
 </code></pre></div>
-<p>It is built for Linux on x86-64 and the Instinct MI200 and MI300 series (gfx90a and
-gfx942), and holds the potentials, the molecular dynamics and the plane-wave DFT. It
-takes the HIP runtime of the ROCm 6 on the machine, as <code>module load rocm</code> gives it on a
-cluster. Unlike on NVIDIA GPUs, <code>DFT(kernels="vendor")</code> needs no extra: it loads
-hipBLAS, hipFFT and hipSOLVER of that same ROCm when first asked for, from
-<code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code> or <code>/opt/rocm/lib</code>.</p>
-<p>For other GPUs, or from a changed source, the package is built on the machine in a
-clone of MDAPY's repository, for the GPUs that <code>CMAKE_HIP_ARCHITECTURES</code> names (here the
-Instinct MI200 series):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+<p>You need:</p>
+<ul>
+<li>a GPU of the Instinct MI200 or MI300 series (gfx90a and gfx942);</li>
+<li>Linux on x86-64;</li>
+<li>ROCm 6 on the machine, whose HIP runtime the package uses. On a cluster,
+  <code>module load rocm</code> usually provides it.</li>
+</ul>
+<p>For other GPUs, build the GPU part <a href="#the-gpu-part-from-source">from source</a>. In your
+scripts the device is still called <code>"cuda"</code>: <code>device="cuda"</code> means the GPU, whoever made
+it. MDAPY is tested on the Instinct MI250X with ROCm 6.3.4.</p>
+<h3 id="pictures-on-the-gpu">Pictures on the GPU<a class="headerlink" href="#pictures-on-the-gpu" title="Permanent link">&para;</a></h3>
+<p><a href="../../analysis/visualization/rendering/#on-the-gpu">Pictures</a> can also be traced on the
+GPU, and this does not need the packages above:</p>
+<ul>
+<li><strong>macOS and Windows:</strong> it works in every installation, through Metal on macOS and
+  Direct3D 12 on Windows.</li>
+<li><strong>Linux:</strong> the built packages use Vulkan. When you build MDAPY yourself, install
+  Vulkan's headers first: the package is <code>libvulkan-dev</code> on Debian and Ubuntu, and
+  <code>vulkan-headers</code> on Fedora and RHEL. The Vulkan loader, <code>libvulkan.so.1</code>, and the driver
+  come with the graphics drivers, and MDAPY opens the loader only when you ask for a
+  picture on the GPU.</li>
+</ul>
+<p>Without a GPU, or in a build without the headers on Linux, pictures are traced on the CPU.</p>
+<h3 id="nvidias-libraries-for-the-dft">NVIDIA's libraries for the DFT<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
+<p>You can skip this section unless you want <code>DFT(kernels="vendor")</code>. By default the DFT
+computes with MDAPY's own kernels and needs no other library. With <code>kernels="vendor"</code> it
+uses the libraries cuBLAS, cuFFT and cuSOLVER of CUDA 12 instead. There are two reasons to
+do so: to compare the two, or to compute on an FFT grid that you give yourself and whose
+sizes are not products of 2, 3, 5 and 7. <code>mdapy-cuda12</code> does not contain these libraries.
+The extra <code>cuda12-vendor</code> installs them together with it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
 </code></pre></div>
-<p>The build needs CMake 3.21 or newer, the clang of ROCm (<code>HIPCXX</code>), hipCUB, rocPRIM and
-rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. The device keeps its
-name: <code>device="cuda"</code> is the GPU, whoever made it. It is tested on the Instinct MI250X
-with ROCm 6.3.4.</p>
-<p>Instead of a package of its own, the GPU part can be built into MDAPY itself,
-<code>-Ccmake.define.MDAPY_HIP=ON</code>, with <code>-Ccmake.define.MDAPY_DFT=ON</code> for the DFT:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_HIP<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.MDAPY_DFT<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
-</code></pre></div>
+<ul>
+<li><strong>What it installs:</strong> <code>mdapy-cuda12</code>, then <code>nvidia-cublas-cu12</code>, <code>nvidia-cufft-cu12</code> and
+  <code>nvidia-cusolver-cu12</code>, and the packages that they depend on, such as
+  <code>nvidia-cusparse-cu12</code> and <code>nvidia-nvjitlink-cu12</code> for cuSOLVER. It works on Windows
+  x86-64 and on Linux x86-64 and ARM.</li>
+<li><strong>Size:</strong> the libraries are large, about 1.6 GB to download and 2.3 GB installed. They
+  are NVIDIA's own packages on PyPI. A PyTorch built for CUDA 12 installs the same ones,
+  and beside it the DFT needs nothing more.</li>
+<li><strong>Where MDAPY looks for them:</strong> first in the folder <code>nvidia</code> of the Python environment,
+  where <code>pip</code> puts them, then where the system finds libraries (<code>LD_LIBRARY_PATH</code> and the
+  system folders). They are loaded when they are first asked for. If they are missing,
+  <code>DFT(kernels="vendor")</code> raises an error that names the command above.</li>
+</ul>
+<p>On an AMD GPU, <code>kernels="vendor"</code> needs no extra. It loads hipBLAS, hipFFT and hipSOLVER
+from the ROCm of the machine, which it looks for in <code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code>
+and <code>/opt/rocm/lib</code>.</p>
 <h2 id="exchange-with-other-programs">Exchange with other programs<a class="headerlink" href="#exchange-with-other-programs" title="Permanent link">&para;</a></h2>
-<p>Exchanging data with other programs needs them, and whoever exchanges has them:</p>
+<p>To exchange data with another program, you need that program too:</p>
 <table>
 <thead>
 <tr>
 <th>Package</th>
 <th>Install</th>
-<th>For</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>ASE</td>
 <td><code>pip install "mdapy[ase]"</code></td>
-<td><a href="../../structures/interop/ase/"><code>to_ase</code>, <code>from_ase</code></a>, and <a href="../../simulation/potentials/ase-calculators/">calculators</a> between ASE and MDAPY</td>
+<td><a href="../../structures/interop/ase/"><code>to_ase</code>, <code>from_ase</code></a>, and <a href="../../simulation/potentials/ase-calculators/">calculators</a> shared between ASE and MDAPY</td>
 </tr>
 <tr>
 <td>freud</td>
@@ -2274,16 +2302,17 @@ with ROCm 6.3.4.</p>
 </tr>
 </tbody>
 </table>
-<p>Extras combine, as <code>pip install "mdapy[ase,pymatgen]"</code>. OVITO's package from PyPI warns in a
-conda environment, where conda's own is preferred, so it is not an extra; nor is LAMMPS,
-whose Python module comes with a build of LAMMPS with the packages of styles each user
-needs.</p>
+<p>You can combine several extras in one command, such as
+<code>pip install "mdapy[ase,pymatgen]"</code>. Two of the programs are not extras. OVITO warns when
+its PyPI package is used in a conda environment, where conda's own package is preferred.
+LAMMPS has to be built with the packages of styles that you need, and its Python module
+comes with that build.</p>
 <h2 id="special-tools">Special tools<a class="headerlink" href="#special-tools" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>For</th>
+<th>Used for</th>
 <th>Without it</th>
 </tr>
 </thead>
@@ -2291,32 +2320,33 @@ needs.</p>
 <tr>
 <td><a href="https://ffmpeg.org">FFmpeg</a>, the program</td>
 <td><a href="../../analysis/visualization/movies/">movies</a> made from pictures</td>
-<td>pictures alone</td>
+<td>you get the pictures, but no movie</td>
 </tr>
 <tr>
 <td><a href="https://mpi4py.readthedocs.io">mpi4py</a>, with the MPI of the machine</td>
-<td>molecular dynamics on many processes, the DFT on several GPUs</td>
-<td>everything in one process</td>
+<td>molecular dynamics on many processes, and the DFT on several GPUs</td>
+<td>everything runs in one process</td>
 </tr>
 </tbody>
 </table>
-<p>mpi4py is not an extra: on a cluster it has to be built with the cluster's own MPI, which
-knows its network.</p>
+<p>mpi4py is not an extra either, because on a cluster it has to be built with the cluster's
+own MPI, which knows the network.</p>
 <h2 id="building-from-source">Building from source<a class="headerlink" href="#building-from-source" title="Permanent link">&para;</a></h2>
-<p>Build the source archive on PyPI, instead of taking a built package:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>mdapy
+<p>You need this section only for a system without built packages, for special options, or
+for the newest code. This command builds the source archive from PyPI instead of taking
+the built package:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>mdapy
 </code></pre></div>
-<p>or a source archive you have downloaded, <code>pip install mdapy-*.tar.gz</code>. For the newest code,
-directly from git:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"git+https://github.com/mushroomfire/mdapy.git"</span>
+<p>If you have downloaded a source archive, run <code>pip install mdapy-*.tar.gz</code>. The newest code
+comes directly from git:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"git+https://github.com/mushroomfire/mdapy.git"</span>
 </code></pre></div>
-<p>or from a clone, which also has the tests and the documentation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">cd</span><span class="w"> </span>mdapy
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>pip<span class="w"> </span>install<span class="w"> </span>.
+<p>You can also clone the repository, which contains the tests and the documentation too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">cd</span><span class="w"> </span>mdapy
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>pip<span class="w"> </span>install<span class="w"> </span>.
 </code></pre></div>
 <h3 id="what-a-build-needs">What a build needs<a class="headerlink" href="#what-a-build-needs" title="Permanent link">&para;</a></h3>
-<p>Installing from a source archive or from git compiles MDAPY, which needs:</p>
 <table>
 <thead>
 <tr>
@@ -2349,37 +2379,65 @@ directly from git:</p>
 </tbody>
 </table>
 <p>No OpenMP library and no other third-party code is needed.</p>
+<h3 id="the-gpu-part-from-source">The GPU part from source<a class="headerlink" href="#the-gpu-part-from-source" title="Permanent link">&para;</a></h3>
+<p><strong>For an NVIDIA GPU</strong>, the build needs the CUDA toolkit (tested with CUDA 12.6, 12.9 and
+13.5). The GPU part then becomes a module of MDAPY itself, <code>mdapy._cuda</code>, and is used even
+if <code>mdapy-cuda12</code> is installed too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_CUDA<span class="o">=</span>ON
+</code></pre></div>
+<ul>
+<li>The GPU part is compiled for the GPU of the machine. For other GPUs, such as those of a
+  cluster, add for example <code>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"</code>.</li>
+<li>The DFT is built only if you also add <code>-Ccmake.define.MDAPY_DFT=ON</code>. It becomes the
+  module <code>mdapy._dft</code>, and its build needs the headers of cuBLAS, cuFFT and cuSOLVER from
+  the toolkit.</li>
+<li><code>DFT(kernels="vendor")</code> loads these three libraries when it is first used, in the CUDA
+  version of the build. It takes them from NVIDIA's packages if they are installed, then
+  from the system, and then from the toolkit of the build. For CUDA 12 the packages are
+  <code>pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12</code>.</li>
+</ul>
+<p><strong>For an AMD GPU</strong>, the package <code>mdapy-rocm6</code> is built from a clone of the repository.
+<code>CMAKE_HIP_ARCHITECTURES</code> names the GPUs, here the Instinct MI200 series:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pip<span class="w"> </span>install<span class="w"> </span>./mdapy/rocm6<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+</code></pre></div>
+<p>The build needs CMake 3.21 or newer, the clang of ROCm (<code>HIPCXX</code>), hipCUB, rocPRIM and
+rocThrust, and the headers of hipBLAS, hipFFT and hipSOLVER. Alternatively, the GPU part
+can be built into MDAPY itself with <code>MDAPY_HIP</code>, and the DFT with <code>MDAPY_DFT</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy<span class="w"> </span>--no-binary<span class="w"> </span>mdapy<span class="w"> </span>-Ccmake.define.MDAPY_HIP<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.MDAPY_DFT<span class="o">=</span>ON<span class="w"> </span>-Ccmake.define.CMAKE_HIP_ARCHITECTURES<span class="o">=</span>gfx90a
+</code></pre></div>
 <h3 id="an-old-linux">An old Linux<a class="headerlink" href="#an-old-linux" title="Permanent link">&para;</a></h3>
-<p>The built packages on PyPI need glibc 2.27 or newer, about as those of NumPy do: Ubuntu 18.04,
-RHEL 8 or newer. <code>mdapy.show_versions()</code> or <code>ldd --version</code> tells which glibc a machine has.</p>
-<p>On an older system <code>pip</code> finds no built package that fits, and builds MDAPY and NumPy from their
-source archives, which takes <a href="#what-a-build-needs">the tools above</a>. A message such as
-<code>GLIBC_2.27 not found</code> means a package built for a newer system. On a cluster, a newer compiler
-usually comes from a module, such as <code>module load gcc</code>. In a <a href="https://conda-forge.org">conda</a>
-environment, get a compiler and NumPy that run on the old system first, and <code>pip</code> then builds
-MDAPY alone:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>compilers<span class="w"> </span>numpy<span class="w"> </span>polars<span class="w"> </span>matplotlib<span class="w"> </span>spglib<span class="w"> </span>seekpath
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
+<p>The built packages need glibc 2.27 or newer, like those of NumPy, so they run on Ubuntu
+18.04, RHEL 8 and anything newer. <code>mdapy.show_versions()</code> or <code>ldd --version</code> prints the
+glibc of your machine. The message <code>GLIBC_2.27 not found</code> means that a package was built
+for a newer system than yours.</p>
+<p>On an older system, <code>pip</code> finds no built package that fits. It then builds MDAPY and NumPy
+from their source archives, which needs <a href="#what-a-build-needs">the tools above</a>. On a
+cluster, a newer compiler usually comes from a module, such as <code>module load gcc</code>. In a
+<a href="https://conda-forge.org">conda</a> environment it is easier to install a compiler and the
+required packages first, so that <code>pip</code> builds only MDAPY:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>compilers<span class="w"> </span>numpy<span class="w"> </span>polars<span class="w"> </span>matplotlib<span class="w"> </span>spglib<span class="w"> </span>seekpath
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>pip<span class="w"> </span>install<span class="w"> </span>mdapy
 </code></pre></div>
 <h3 id="64-bit-atom-indices">64-bit atom indices<a class="headerlink" href="#64-bit-atom-indices" title="Permanent link">&para;</a></h3>
-<p>Atom indices in results such as neighbor lists are 32-bit integers, enough
-for 2,147,483,647 atoms and half the memory of 64-bit ones. For larger
-systems, build MDAPY with 64-bit indices:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pip<span class="w"> </span>install<span class="w"> </span>.<span class="w"> </span>-Ccmake.define.MDAPY_INDEX64<span class="o">=</span>ON
+<p>Atom indices, for example in neighbor lists, are 32-bit integers. They are enough for
+2,147,483,647 atoms and need half the memory of 64-bit ones. For a larger system, build
+MDAPY with 64-bit indices, in a clone of the repository:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pip<span class="w"> </span>install<span class="w"> </span>.<span class="w"> </span>-Ccmake.define.MDAPY_INDEX64<span class="o">=</span>ON
 </code></pre></div>
-<p><code>mdapy.index_dtype</code> tells which build is installed:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; print(mdapy.index_dtype)"</span><span class="w">   </span><span class="c1"># int64</span>
+<p><code>mdapy.index_dtype</code> tells which kind is installed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mdapy; print(mdapy.index_dtype)"</span><span class="w">   </span><span class="c1"># int64</span>
 </code></pre></div>
-<p>The table of a <code>System</code> holds a row per atom, and the default runtime of
-polars at most 4,294,967,295 rows. Beyond that, install the 64-bit runtime
-of polars too, which polars then takes by itself:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"polars[rt64]"</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import polars; print(polars.get_index_type())"</span><span class="w">   </span><span class="c1"># UInt64</span>
+<p>The table of a <code>System</code> has one row for each atom, and polars allows at most 4,294,967,295
+rows by default. For more atoms, install the 64-bit runtime of polars too, which polars
+then uses by itself:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"polars[rt64]"</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import polars; print(polars.get_index_type())"</span><span class="w">   </span><span class="c1"># UInt64</span>
 </code></pre></div>
 <h2 id="for-development">For development<a class="headerlink" href="#for-development" title="Permanent link">&para;</a></h2>
-<p>Contributors install the source with <code>pip install -e ".[dev,docs]"</code>: the extras, the
-commands and the programs the tests compare with are in
-<a href="../../about/contributing/#development-setup">Contributing</a>.</p>
+<p>To work on MDAPY itself, install a clone with <code>pip install -e ".[dev,docs]"</code>.
+<a href="../../about/contributing/#development-setup">Contributing</a> explains the extras, the
+commands, and the programs that the tests compare with.</p>
 
 
 

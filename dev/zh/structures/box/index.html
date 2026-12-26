@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1441,6 +1441,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1463,14 +1528,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1518,6 +1583,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1536,14 +1605,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1686,75 +1755,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2134,7 +2134,7 @@
 
 
 <h1 id="_1">模拟盒子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>Box</code> 描述模拟盒子：三个晶格矢量、一个角点的位置，以及每个方向是否周期。盒子从不改变；会改变它的操作返回一个新盒子。</p>
+<p>一个 <code>Box</code> 包括三个晶格矢量、一个角点的位置，以及每个方向是不是周期的。盒子本身不会改变，凡是要改变它的操作，都返回一个新盒子。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Box</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2164,25 +2164,25 @@
 <td>float64、(3,) float64 或 (3, 3) float64</td>
 <td></td>
 <td>Å</td>
-<td>一个数给出立方体；三个数给出正交盒子；(3, 3) 数组给出一般盒子，其各<strong>行</strong>是晶格矢量 <strong>a</strong>、<strong>b</strong>、<strong>c</strong>。</td>
+<td>盒子的大小和形状。一个数表示立方体，三个数表示正交盒子。(3, 3) 数组可以表示任意形状的盒子，每一<strong>行</strong>是一个晶格矢量，依次为 <strong>a</strong>、<strong>b</strong>、<strong>c</strong>。</td>
 </tr>
 <tr>
 <td><code>origin</code></td>
 <td>(3,) float64</td>
 <td>(0, 0, 0)</td>
 <td>Å</td>
-<td>晶格矢量出发处的角点位置。</td>
+<td>三个晶格矢量的起点，也就是盒子的一个角。</td>
 </tr>
 <tr>
 <td><code>pbc</code></td>
 <td>bool 或 (3,) bool</td>
 <td><code>True</code></td>
 <td></td>
-<td>沿 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 的周期性。</td>
+<td>沿 <strong>a</strong>、<strong>b</strong>、<strong>c</strong> 是否周期。</td>
 </tr>
 </tbody>
 </table>
-<p>其他构造方法：</p>
+<p>还可以用下面的方式创建盒子：</p>
 <table>
 <thead>
 <tr>
@@ -2193,19 +2193,19 @@
 <tbody>
 <tr>
 <td><code>Box.from_lengths_angles(a, b, c, alpha=90, beta=90, gamma=90, origin, pbc)</code></td>
-<td>以 Å 为单位的边长和以度为单位的夹角（alpha 在 <strong>b</strong> 与 <strong>c</strong> 之间，beta 在 <strong>a</strong> 与 <strong>c</strong> 之间，gamma 在 <strong>a</strong> 与 <strong>b</strong> 之间）。<strong>a</strong> 沿 x 轴，<strong>b</strong> 在 xy 平面内。</td>
+<td>由边长（Å）和夹角（度）创建（alpha 在 <strong>b</strong> 与 <strong>c</strong> 之间，beta 在 <strong>a</strong> 与 <strong>c</strong> 之间，gamma 在 <strong>a</strong> 与 <strong>b</strong> 之间）。** a** 沿 x 轴，<strong>b</strong> 在 xy 平面内。</td>
 </tr>
 <tr>
 <td><code>Box.from_lammps(lo, hi, tilt=(0, 0, 0), pbc)</code></td>
-<td>LAMMPS 的边界 <code>(xlo, ylo, zlo)</code>、<code>(xhi, yhi, zhi)</code> 和倾斜因子 <code>(xy, xz, yz)</code>。</td>
+<td>由 LAMMPS 的边界 <code>(xlo, ylo, zlo)</code>、<code>(xhi, yhi, zhi)</code> 和倾斜因子 <code>(xy, xz, yz)</code> 创建。</td>
 </tr>
 <tr>
 <td><code>Box.enclosing(positions, padding=1.0)</code></td>
-<td>包围一组位置的非周期正交盒子，用于分子和团簇。</td>
+<td>包住一组原子的非周期正交盒子，用于分子和团簇。</td>
 </tr>
 </tbody>
 </table>
-<p>晶格矢量含非有限值或线性相关时抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
+<p>如果晶格矢量中有的数值不是有限数、形状不对或线性相关，或者 <code>origin</code>、<code>pbc</code> 无效，<code>Box</code> 会抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
 <h2 id="properties">属性<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2227,19 +2227,19 @@
 <td><code>origin</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>盒子的角点。</td>
+<td>盒子的角点，即三个矢量的起点。</td>
 </tr>
 <tr>
 <td><code>pbc</code></td>
 <td>(3,) bool</td>
 <td></td>
-<td>周期性。</td>
+<td>每个方向是否周期。</td>
 </tr>
 <tr>
 <td><code>inverse</code></td>
 <td>(3, 3) float64</td>
 <td>1/Å</td>
-<td><code>matrix</code> 的逆。</td>
+<td><code>matrix</code> 的逆矩阵。</td>
 </tr>
 <tr>
 <td><code>volume</code></td>
@@ -2257,13 +2257,13 @@
 <td><code>angles</code></td>
 <td>(3,) float64</td>
 <td>度</td>
-<td>alpha、beta、gamma。</td>
+<td>夹角 alpha、beta、gamma。</td>
 </tr>
 <tr>
 <td><code>thickness</code></td>
 <td>(3,) float64</td>
 <td>Å</td>
-<td>每对相对面之间的距离。</td>
+<td>每一对相对的面之间的距离。</td>
 </tr>
 <tr>
 <td><code>is_orthogonal</code></td>
@@ -2273,7 +2273,7 @@
 </tr>
 </tbody>
 </table>
-<p>这些数组是只读的。当所有值完全相同时，两个盒子用 <code>==</code> 比较相等；<code>box.allclose(other)</code> 在容差范围内比较两个盒子。</p>
+<p>这些数组都是只读的。用 <code>==</code> 比较两个盒子时，所有数值完全相同才算相等。要在一定容差内比较，用 <code>box.allclose(other)</code>。</p>
 <h2 id="coordinates">坐标<a class="headerlink" href="#coordinates" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2285,15 +2285,15 @@
 <tbody>
 <tr>
 <td><code>to_fractional(positions)</code></td>
-<td>以晶格矢量为单位、相对于 <code>origin</code> 的坐标。</td>
+<td>分数坐标：以晶格矢量为单位，从 <code>origin</code> 算起。</td>
 </tr>
 <tr>
 <td><code>to_cartesian(fractional)</code></td>
-<td>以 Å 为单位的位置。</td>
+<td>位置，单位 Å。</td>
 </tr>
 <tr>
 <td><code>wrap(positions)</code></td>
-<td><code>(wrapped, image)</code>：沿周期方向映射进盒子的位置，以及整数镜像标志。</td>
+<td><code>(wrapped, image)</code>：沿周期方向卷回盒内的位置，以及整数的镜像标志。</td>
 </tr>
 <tr>
 <td><code>minimum_image(vectors)</code></td>
@@ -2301,18 +2301,18 @@
 </tr>
 <tr>
 <td><code>to_lammps()</code></td>
-<td>LAMMPS 受限三斜形式的盒子，以及需要施加于位置和其他矢量的旋转。</td>
+<td>LAMMPS 要求的受限三斜形式的盒子，以及位置和其他矢量需要做的旋转。</td>
 </tr>
 </tbody>
 </table>
 <h2 id="conventions">约定<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
-<p>以晶格矢量为矩阵 <span class="arithmatex">\(H\)</span> 的行时，位置 <span class="arithmatex">\(\mathbf r\)</span> 的分数坐标为 <span class="arithmatex">\(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\)</span>，其中 <span class="arithmatex">\(\mathbf r_0\)</span> 是原点。</p>
-<p><strong>卷回盒内</strong>（wrapping）给出沿周期方向的镜像标志 <span class="arithmatex">\(\mathbf n = \lfloor \mathbf s \rfloor\)</span>，使卷回后的位置满足 <span class="arithmatex">\(0 \le s_i &lt; 1\)</span> 且 <span class="arithmatex">\(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)</span>。把一个位置平移整数个晶格矢量再卷回，得到与原来完全相同的数值。</p>
-<p><strong>最小镜像</strong>（minimum image）对倾斜因子不超过相应边长一半的任何盒子返回每个矢量的最短周期镜像，这也是 LAMMPS 采用的限制。</p>
-<p><strong>厚度</strong>（thickness）是不被晶格矢量 <span class="arithmatex">\(i\)</span> 穿过的两个面之间的距离。</p>
-<p><strong>LAMMPS 形式。</strong> LAMMPS 要求 <strong>a</strong> 沿 +x 方向、<strong>b</strong> 在 xy 平面内，且对角元为正：<span class="arithmatex">\(H' = \begin{pmatrix} l_x &amp; 0 &amp; 0\\ xy &amp; l_y &amp; 0\\
-xz &amp; yz &amp; l_z \end{pmatrix}\)</span>。<code>to_lammps()</code> 返回 <span class="arithmatex">\(H'\)</span> 以及满足 <span class="arithmatex">\(H' = HQ\)</span> 的旋转 <span class="arithmatex">\(Q\)</span>；每个矢量 <span class="arithmatex">\(\mathbf v\)</span>（包括位置和速度）变为 <span class="arithmatex">\(\mathbf v Q\)</span>。已经是这种形式的盒子原样返回，<span class="arithmatex">\(Q\)</span> 为单位矩阵。LAMMPS 不接受左手系的晶格矢量，这类矢量会通过交换 <strong>b</strong> 和 <strong>c</strong> 变为右手系，描述的仍是同一晶格。</p>
-<!-- translated from 3d0d37e112f8 -->
+<p>把晶格矢量作为矩阵 <span class="arithmatex">\(H\)</span> 的各行，位置 <span class="arithmatex">\(\mathbf r\)</span> 的分数坐标就是 <span class="arithmatex">\(\mathbf s = (\mathbf r - \mathbf r_0) H^{-1}\)</span>，其中 <span class="arithmatex">\(\mathbf r_0\)</span> 是原点。</p>
+<p><strong>卷回盒内</strong>（wrapping）就是沿周期方向把一个位置移进盒子。镜像标志 <span class="arithmatex">\(\mathbf n = \lfloor \mathbf s \rfloor\)</span> 说明这个位置原来在盒子的哪个周期镜像里，沿其他方向为零。卷回后的位置沿周期方向满足 <span class="arithmatex">\(0 \le s_i &lt; 1\)</span>，原来的位置是 <span class="arithmatex">\(\mathbf r = \mathbf r_\text{wrapped} + \mathbf n H\)</span>，只差舍入误差。</p>
+<p>一个矢量的<strong>最小镜像</strong>（minimum image）是它最短的周期镜像。盒子无论什么形状，倾斜得多厉害，<code>minimum_image</code> 都能找到它。</p>
+<p>晶格矢量 <span class="arithmatex">\(i\)</span> 方向的<strong>厚度</strong>（thickness），是另外两个矢量所张成的那两个面之间的距离。</p>
+<p><strong>LAMMPS 形式。</strong> LAMMPS 要求 <strong>a</strong> 沿 +x 方向，<strong>b</strong> 在 xy 平面内，对角元为正：<span class="arithmatex">\(H' = \begin{pmatrix} l_x &amp; 0 &amp; 0\\ xy &amp; l_y &amp; 0\\ xz &amp; yz &amp; l_z \end{pmatrix}\)</span>。<code>to_lammps()</code> 把盒子旋转成这种形式，<span class="arithmatex">\(H' = HQ\)</span>。结果包括边界 <code>lo</code> 和 <code>hi</code>、倾斜因子 <code>tilt</code>，以及矩阵 <span class="arithmatex">\(Q\)</span>，即 <code>rotation</code>。位置、速度和其他所有矢量也要同样旋转：<span class="arithmatex">\(\mathbf v\)</span> 变成 <span class="arithmatex">\(\mathbf v Q\)</span>。</p>
+<p>如果盒子已经是这种形式，就不再旋转，<span class="arithmatex">\(Q\)</span> 是单位矩阵。LAMMPS 不接受左手系的晶格矢量，所以遇到这种盒子，<code>to_lammps()</code> 会先交换 <strong>b</strong> 和 <strong>c</strong>，把它们变成右手系，描述的仍然是同一个晶格。</p>
+<!-- translated from cac98b54b5ed -->
 
 
 

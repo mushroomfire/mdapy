@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1495,6 +1495,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1517,14 +1582,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1572,6 +1637,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1590,14 +1659,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1740,75 +1809,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2189,9 +2189,10 @@
 
 <!-- needs: pymatgen.core -->
 <h1 id="pymatgen">pymatgen<a class="headerlink" href="#pymatgen" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_pymatgen</code> and <code>from_pymatgen</code> convert a <code>System</code> to a
-pymatgen <code>Structure</code> and back, for the symmetry analysis, structure
-matching and materials databases of pymatgen.</p>
+<p><code>to_pymatgen</code> turns a <code>System</code> into a pymatgen <code>Structure</code>, and <code>from_pymatgen</code> turns a
+<code>Structure</code> or a <code>Molecule</code> into a <code>System</code>. Both are in <code>mdapy.interop</code>. They give you
+access to the symmetry analysis, the structure matching and the materials databases of
+pymatgen.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pymatgen.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lattice</span><span class="p">,</span> <span class="n">Structure</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_pymatgen</span><span class="p">,</span> <span class="n">to_pymatgen</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2202,8 +2203,8 @@ matching and materials databases of pymatgen.</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">to_pymatgen</span><span class="p">(</span><span class="n">system</span><span class="p">)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">structure</span><span class="o">.</span><span class="n">get_space_group_info</span><span class="p">()</span>  <span class="c1"># ('Fm-3m', 225)</span>
 </code></pre></div>
-<p>Both need pymatgen (<code>pip install pymatgen</code>, or <code>pymatgen-core</code> for the
-structures alone).</p>
+<p>Both functions need pymatgen, which <code>pip install pymatgen</code> installs. The smaller package
+<code>pymatgen-core</code> is enough for the structures alone.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2226,6 +2227,7 @@ structures alone).</p>
 </tr>
 </tbody>
 </table>
+<p>The result is a new object, and changing it does not change the original.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2245,7 +2247,7 @@ structures alone).</p>
 </tr>
 <tr>
 <td><code>element</code></td>
-<td>species</td>
+<td>species; <code>from_pymatgen</code> keeps the element and drops the oxidation state</td>
 </tr>
 <tr>
 <td><code>velocities</code> (Å/ps)</td>
@@ -2253,7 +2255,7 @@ structures alone).</p>
 </tr>
 <tr>
 <td><code>movable</code></td>
-<td>site property <code>selective_dynamics</code>, along the lattice vectors as in <a href="../../../reference/formats/poscar/#reading">POSCAR files</a></td>
+<td>site property <code>selective_dynamics</code>, which counts along the lattice vectors, as in <a href="../../../reference/formats/poscar/#reading">POSCAR files</a></td>
 </tr>
 <tr>
 <td>other numeric columns</td>
@@ -2265,21 +2267,25 @@ structures alone).</p>
 </tr>
 </tbody>
 </table>
-<p>pymatgen has no origin of the lattice: <code>to_pymatgen</code> moves the atoms by
-minus the origin, and <code>from_pymatgen</code> gives a box at the origin. A
-<code>Molecule</code> gets a box that encloses it, not periodic. Columns of strings
-and the topology are not converted.</p>
-<p>For the <a href="../../../simulation/potentials/mirap/">magnetic models</a> of MDAPY <code>from_pymatgen</code> gives a
-column <code>magmoms</code>, (N, 3) in Bohr magnetons, from the site property <code>magmom</code>, or without it from the
-spins of the species, with 0 for a species without one; numbers are along z. With deuterium or
-tritium, whose element is H, a column <code>mass</code> keeps the masses. A site property that some site has
-no value of is left out with a warning.</p>
+<p><strong>Origin.</strong> A lattice of pymatgen has no origin. <code>to_pymatgen</code> therefore shifts the atoms
+so that the origin of the box moves to zero, and <code>from_pymatgen</code> returns a box with its
+origin at zero.</p>
+<p><strong>Molecules.</strong> A <code>Molecule</code> gets a box that encloses it and is not periodic.</p>
+<p><strong>Magnetic moments.</strong> <code>from_pymatgen</code> gives the column <code>magmoms</code>, (N, 3) in Bohr magnetons,
+which the <a href="../../../simulation/potentials/mirap/">magnetic models</a> of MDAPY read. It takes the
+site property <code>magmom</code>, or without it the spins of the species, where a species without a spin
+gets 0. A moment that is a single number is along z.</p>
+<p><strong>Isotopes.</strong> Deuterium and tritium become the element H, and a column <code>mass</code> keeps their
+masses.</p>
+<p>Columns of strings and the topology are not converted. If some sites have no value of a site
+property, <code>from_pymatgen</code> leaves the property out and warns.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>to_pymatgen</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>
-without an <code>element</code> column; <code>from_pymatgen</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for a disordered site, with more than one element.</p>
+<a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a> if the
+system has no <code>element</code> column. <code>from_pymatgen</code> raises
+<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> if
+the structure is disordered, which means that a site is shared by several elements or is
+only partly occupied.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>pymatgen <a href="https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure">Structure</a>.</li>

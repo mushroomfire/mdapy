@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1035,75 +1104,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2054,9 +2054,10 @@
 
 
 <h1 id="python-api">Python API<a class="headerlink" href="#python-api" title="Permanent link">&para;</a></h1>
-<p>This reference is generated from the docstrings, which describe parameters, return values
-and units. What each function computes, the formulas, examples and references are on the
-page of each feature, listed in the opening of its part:
+<p>These pages list the functions and classes of MDAPY with their parameters, return values and
+units. They are generated from the docstrings of the code. To learn what a function computes and
+how to use it, read the page of the feature, which contains the examples, the formulas and the
+papers. The first page of each part leads you to it:
 <a href="../../structures/">Structures</a>, <a href="../../simulation/">Simulation</a>,
 <a href="../../dft/">DFT</a>, <a href="../../properties/">Properties</a>,
 <a href="../../analysis/">Analysis</a> and <a href="../../mlip/">MLIP</a>.</p>
@@ -2076,15 +2077,16 @@ page of each feature, listed in the opening of its part:
 </ul>
 <h2 id="dft">DFT<a class="headerlink" href="#dft" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="calculators/#density-functional-theory"><code>DFT</code></a>, the calculator, its parameters and
-  <code>last</code>, on the page of the potentials</li>
-<li><a href="properties/electronic/">Electronic structure</a>: <code>electronic_structure</code> and its bands,
+<li><a href="calculators/#density-functional-theory"><code>DFT</code></a>: the calculator, its parameters and its
+  results <code>last</code>, on the page of the potentials</li>
+<li><a href="properties/electronic/">Electronic structure</a>: <code>electronic_structure</code>, with the bands, the
   densities of states and other results</li>
-<li><a href="properties/magnetism/">Magnetism</a>: <code>exchange</code> and <code>spiral_energies</code>, exchange
-  interactions of a ferromagnet from spin spirals</li>
+<li><a href="properties/magnetism/">Magnetism</a>: <code>exchange</code> and <code>spiral_energies</code> for the exchange
+  interactions of a ferromagnet from spin spirals, and <code>spiralization</code> for its
+  Dzyaloshinskii–Moriya interaction</li>
 </ul>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.properties</code>, a module for each family of properties, by any method:</p>
+<p><code>mdapy.properties</code> has a module for each family of properties, whatever the method:</p>
 <ul>
 <li><a href="properties/defects/">Defects</a>: <code>mdapy.properties.defects</code></li>
 <li><a href="properties/elastic/">Elastic constants</a>: <code>mdapy.properties.elastic</code></li>

@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1430,6 +1430,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1452,14 +1517,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1507,6 +1572,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1525,14 +1594,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1675,75 +1744,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2112,7 +2112,7 @@
 
 
 <h1 id="_1">拓扑<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>Topology</code> 保存分子体系的键、键角、二面角和反常二面角。一个体系有一个拓扑或没有拓扑；拓扑来自 LAMMPS data 文件和其他保存化学键的格式，或在创建体系时给出。</p>
+<p><code>Topology</code> 包含分子体系的键、键角、二面角和反常二面角。读取保存了化学键的文件（例如 LAMMPS data 文件）时会得到它，创建体系时也可以自己给出。没有化学键的体系不需要拓扑。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2126,7 +2126,7 @@
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">water</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 共 3 项</span>
 </code></pre></div>
 <h2 id="terms">拓扑项<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
-<p>拓扑有四张表：<code>bonds</code>、<code>angles</code>、<code>dihedrals</code> 和 <code>impropers</code>，每项分别含 2、3、4 和 4 个原子。每张表可以给为原子索引的 (M, k) 数组（类型全部为 1），或含下列列的 polars DataFrame：</p>
+<p>拓扑有四张表：<code>bonds</code>、<code>angles</code>、<code>dihedrals</code> 和 <code>impropers</code>，每一项分别有 2、3、4 和 4 个原子。每张表都可以用一个 (M, k) 的原子索引数组给出，这时所有项的类型都是 1。要指定类型，就给一个 polars DataFrame，包含下面这些列：</p>
 <table>
 <thead>
 <tr>
@@ -2139,12 +2139,12 @@
 <tr>
 <td><code>atoms</code></td>
 <td>(k,) int64</td>
-<td>原子索引：体系表中的行，从 0 开始。</td>
+<td>这一项的原子，用体系的表中的行号表示，从 0 开始。</td>
 </tr>
 <tr>
 <td><code>type</code></td>
 <td>int32</td>
-<td>项的类型，从 1 开始；未给出时为 1。</td>
+<td>这一项的类型，从 1 开始。没有这一列时，类型都是 1。</td>
 </tr>
 <tr>
 <td><code>type_label</code></td>
@@ -2153,7 +2153,7 @@
 </tr>
 </tbody>
 </table>
-<p>其他列保留。原子顺序遵循 LAMMPS：键角的中心原子是第二个，二面角的原子沿链排列，反常二面角的顺序含义取决于反常二面角样式。</p>
+<p>还可以加上其他列，MDAPY 会保留它们。原子的顺序和 LAMMPS 一致：键角的第二个原子是中心原子，二面角的原子沿着链排列，反常二面角中四个原子的顺序则取决于 LAMMPS 的 improper style。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">labelled</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Topology</span><span class="p">(</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">bonds</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="p">{</span><span class="s2">"atoms"</span><span class="p">:</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="s2">"type"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"type_label"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"O-H"</span><span class="p">,</span> <span class="s2">"O-H"</span><span class="p">]}</span>
@@ -2172,37 +2172,43 @@
 <tbody>
 <tr>
 <td><code>bonds</code>、<code>angles</code>、<code>dihedrals</code>、<code>impropers</code></td>
-<td>各张表（与原表共享列的副本）</td>
+<td>四张表中的一张，是共享各列的副本</td>
 </tr>
 <tr>
 <td><code>tables()</code></td>
-<td>按类别给出四张表</td>
+<td>由四张表组成的字典</td>
 </tr>
 <tr>
 <td><code>len(topology)</code></td>
-<td>各类项的总数</td>
+<td>各类项加在一起的总数</td>
 </tr>
 <tr>
 <td><code>max_atom_index()</code></td>
-<td>任意项中最大的原子索引，或 -1</td>
+<td>所有项中最大的原子索引；一项也没有时为 -1</td>
 </tr>
 <tr>
 <td><code>remap(mapping)</code></td>
-<td>原子重新编号后的拓扑：<code>mapping[old]</code> 是新索引，-1 表示该原子被删除</td>
+<td>原子重新编号后的拓扑。<code>mapping[old]</code> 是原子的新索引，-1 表示去掉这个原子，含有它的项也随之去掉</td>
 </tr>
 </tbody>
 </table>
 <h2 id="topology-follows-the-atoms">拓扑跟随原子<a class="headerlink" href="#topology-follows-the-atoms" title="Permanent link">&para;</a></h2>
-<p>拓扑按原子在表中的行引用原子，因此随原子一起变化。<a href="../selecting/"><code>filter</code>、<code>gather</code> 和 <code>sort</code></a> 对全部原子都保留下来的项重新编号，丢弃失去某个原子的项：</p>
+<p>拓扑用表中的行号来引用原子，所以行变了，拓扑也要跟着变。<a href="../selecting/"><code>filter</code>、<code>gather</code> 和 <code>sort</code></a> 会自动完成这件事：原子全部保留下来的项重新编号，其余的项去掉：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">oxygen</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="s2">"O"</span><span class="p">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">len</span><span class="p">(</span><span class="n">oxygen</span><span class="o">.</span><span class="n">topology</span><span class="p">)</span>  <span class="c1"># 0：两个键和键角都失去了氢原子</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">reordered</span> <span class="o">=</span> <span class="n">water</span><span class="o">.</span><span class="n">gather</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">reordered</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span><span class="p">[</span><span class="s2">"atoms"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># [[2, 1], [2, 0]]</span>
 </code></pre></div>
-<p>和原子体系一样，拓扑从不改变：<code>remap</code> 和体系的方法返回新的拓扑。</p>
+<p>和原子体系一样，拓扑本身不会改变。<code>remap</code> 返回一个新的拓扑，体系的各种方法返回一个新的体系。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>表的形状或类型错误、原子索引为负、某一项中原子重复、有缺失值或类型小于 1 时，<code>Topology</code> 抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>；拓扑引用了体系中不存在的原子时，体系抛出该异常。</p>
-<!-- translated from 060ea5d3ed6b -->
+<p>遇到下面的情况，<code>Topology</code> 会抛出 <a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>：</p>
+<ul>
+<li>表的形状或类型不对，或者有缺失值；</li>
+<li>原子索引为负，或者一项里同一个原子出现了两次；</li>
+<li>类型小于 1。</li>
+</ul>
+<p>如果拓扑引用了体系里没有的原子，体系会抛出这个异常。</p>
+<!-- translated from 10d55917bf80 -->
 
 
 

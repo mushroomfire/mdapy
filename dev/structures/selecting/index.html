@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1489,6 +1489,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1511,14 +1576,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1566,6 +1631,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1584,14 +1653,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1734,75 +1803,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2232,8 +2232,8 @@
 
 
 <h1 id="selecting-and-ordering-atoms">Selecting and ordering atoms<a class="headerlink" href="#selecting-and-ordering-atoms" title="Permanent link">&para;</a></h1>
-<p>Three methods make a system of some of the atoms of another, or of all of
-them in another order:</p>
+<p>To work with some of the atoms of a system, or with all of them in another order, make a
+new system with one of these methods:</p>
 <table>
 <thead>
 <tr>
@@ -2250,7 +2250,7 @@ them in another order:</p>
 </tr>
 <tr>
 <td><code>gather(atoms)</code></td>
-<td>the atoms of the given indices</td>
+<td>the atoms of the given rows, counted from 0</td>
 <td>as given</td>
 </tr>
 <tr>
@@ -2260,9 +2260,9 @@ them in another order:</p>
 </tr>
 </tbody>
 </table>
-<p>The names and their meaning are those of polars: <code>filter</code> keeps rows by a
-condition, <code>gather</code> takes rows by index, <code>sort</code> orders them. <code>where</code> gives
-the atoms of the conditions of <code>filter</code> as a <a href="#masks">mask</a>.</p>
+<p><code>filter</code>, <code>gather</code> and <code>sort</code> have the names and the meaning they have in polars. A fourth
+method, <code>where</code>, takes the same conditions as <code>filter</code> and returns a <a href="#masks">mask</a> of the
+atoms instead of a new system.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
@@ -2280,13 +2280,12 @@ the atoms of the conditions of <code>filter</code> as a <a href="#masks">mask</a
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">first_ten</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">by_id</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span>
 </code></pre></div>
-<p>Each returns a new system with the same box and global information; the
-system it was made from does not change. Bonds, angles and other
-<a href="../topology/">topology</a> terms follow their atoms: they are renumbered, and a
-term loses its place when one of its atoms is left out.</p>
+<p>The new system has the same box and the same global values, and the original does not
+change. Bonds, angles and other <a href="../topology/">topology</a> terms follow their atoms: MDAPY
+renumbers them, and drops a term when one of its atoms is left out.</p>
 <h2 id="filter">filter<a class="headerlink" href="#filter" title="Permanent link">&para;</a></h2>
-<p><code>filter</code> keeps the atoms that meet every condition given, in their order.
-A condition is one of:</p>
+<p><code>filter</code> keeps the atoms that meet every condition, in their order. You can write a
+condition in four ways:</p>
 <table>
 <thead>
 <tr>
@@ -2296,7 +2295,7 @@ A condition is one of:</p>
 </thead>
 <tbody>
 <tr>
-<td>a condition written as a Python expression over the columns</td>
+<td>text: a Python expression over the columns</td>
 <td><code>"positions.z &gt; 10 and element == 'Cu'"</code></td>
 </tr>
 <tr>
@@ -2313,34 +2312,32 @@ A condition is one of:</p>
 </tr>
 </tbody>
 </table>
-<p>Several conditions must all hold:</p>
+<p>If you give several conditions, an atom must meet all of them:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">upper_nickel</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"positions.z &gt; 10"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">same</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"positions.z &gt; 10 and element == 'Ni'"</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">upper_nickel</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">same</span><span class="p">)</span>
 </code></pre></div>
-<p>Without a condition, <code>filter</code> keeps every atom. An atom whose value is
-missing, such as a null in a column read from a file, does not meet a
-condition. A comparison with NaN is false, as in NumPy, but for <code>!=</code>: <code>v &gt; 2</code> and
-<code>v &lt; 2</code> both leave out the atoms whose <code>v</code> is NaN, and <code>not v &lt; 2</code> selects them. In a polars
-expression, NaN is larger than every number, so that <code>pl.col("v") &gt; 2</code> selects them.</p>
+<p>Without any condition, <code>filter</code> keeps every atom. A missing value, such as a null in a
+column read from a file, does not meet a condition, so atoms with missing values are left
+out.</p>
+<p>A comparison with NaN is false, as in NumPy, except for <code>!=</code>. Both <code>v &gt; 2</code> and <code>v &lt; 2</code> therefore
+leave out the atoms whose <code>v</code> is NaN, while <code>not v &lt; 2</code> selects them. In a polars expression NaN
+is larger than every number, so <code>pl.col("v") &gt; 2</code> selects these atoms.</p>
 <h3 id="conditions-as-text">Conditions as text<a class="headerlink" href="#conditions-as-text" title="Permanent link">&para;</a></h3>
-<p>A condition written as text is a Python expression in which the names are
-columns. It is read with Python's own parser and turned into a polars
-expression, so it is as fast as polars, and nothing in it is run as Python
-code.</p>
-<p>Text is needed because a condition such as <code>positions.z &gt; 10</code> cannot be
-written directly in Python: Python would compute <code>"z" &gt; 10</code> before MDAPY
-sees it.</p>
-<p><strong>Columns</strong> are written by their names, <code>charge</code>, <code>type</code>, <code>element</code>.
-A name that is not a Python name, such as one with a space, a bracket or a
-leading digit, goes in backticks (the key left of 1), as in pandas:
-<code>`Shear Strain` &gt; 0.1</code>. This is rarely needed: the columns of MDAPY are
-Python names, columns from OVITO become names in lowercase with
-underscores, and LAMMPS columns such as <code>c_stress[1]</code> … <code>c_stress[6]</code> become
-one array column <code>c_stress</code>. Outside an expression no backticks are needed:
-<code>system["Shear Strain"]</code> reads the column as it is.</p>
-<p><strong>Components</strong> of array columns are written <code>column.component</code>, by name or
-by index from 0:</p>
+<p>In a condition written as text, the names are columns. MDAPY reads the text with Python's
+own parser and turns it into a polars expression. It is therefore as fast as polars, and
+nothing in it is run as Python code.</p>
+<p>The condition has to be text because Python cannot pass on <code>positions.z &gt; 10</code> itself: it
+would compute the comparison before MDAPY sees it.</p>
+<p><strong>Columns</strong> are written by their names, such as <code>charge</code>, <code>type</code> or <code>element</code>. If a name
+is not a valid Python name, because it contains a space or a bracket or starts with a
+digit, put it in backticks (the key left of 1), as in pandas: <code>`Shear Strain` &gt; 0.1</code>.</p>
+<p>You rarely need this. The columns of MDAPY have Python names, columns from OVITO get names
+in lowercase with underscores, and LAMMPS columns such as <code>c_stress[1]</code> … <code>c_stress[6]</code>
+become one array column <code>c_stress</code>. Only conditions need the backticks:
+<code>system["Shear Strain"]</code> and <code>sort("Shear Strain")</code> take the plain name.</p>
+<p><strong>Components</strong> of array columns are written <code>column.component</code>. You can use the name of
+the component or its index, counted from 0:</p>
 <table>
 <thead>
 <tr>
@@ -2372,13 +2369,12 @@ by index from 0:</p>
 </tr>
 </tbody>
 </table>
-<p>Columns of 6 components have no names, only indices: their order depends on
-where they come from (LAMMPS writes per-atom stresses as xx, yy, zz, xy, xz,
-yz; the Voigt order is xx, yy, zz, yz, xz, xy). MDAPY itself keeps
-per-atom tensors as 9 components.</p>
-<p><strong>Values</strong>: numbers, <code>True</code> and <code>False</code>, and text in quotes, <code>'Cu'</code> or
-<code>"Cu"</code>. Elements compare as their symbols.</p>
-<p><strong>Operators and functions</strong>:</p>
+<p>Columns of 6 components have indices but no names, because their order depends on where
+they come from. LAMMPS writes per-atom stresses as xx, yy, zz, xy, xz, yz, while the Voigt
+order is xx, yy, zz, yz, xz, xy. MDAPY itself stores per-atom tensors as 9 components.</p>
+<p><strong>Values</strong> are numbers, <code>True</code> and <code>False</code>, or text in quotes, as in <code>'Cu'</code> or <code>"Cu"</code>. An
+element is compared by its symbol.</p>
+<p><strong>Operators and functions</strong> are these:</p>
 <table>
 <thead>
 <tr>
@@ -2415,12 +2411,12 @@ per-atom tensors as 9 components.</p>
 </tr>
 </tbody>
 </table>
-<p><code>&amp;</code>, <code>|</code> and <code>~</code> also mean and, or and not, as in pandas, but they bind
-tighter than comparisons, so each comparison needs parentheses:
+<p>You can also write <code>&amp;</code>, <code>|</code> and <code>~</code> for and, or and not, as in pandas. They bind more
+tightly than comparisons, so put each comparison in parentheses:
 <code>(type == 1) | (charge &gt; 0)</code>.</p>
-<p>The same expressions give values: <code>system["positions.x**2 + positions.y**2"]</code>
-is the value of each atom, see
-<a href="../system/#values-by-name">Values by name</a>.</p>
+<p>The same expressions also return values. For example,
+<code>system["positions.x**2 + positions.y**2"]</code> computes this number for each atom (<a href="../system/#values-by-name">Values by
+name</a>).</p>
 <p>More examples:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">sphere</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="s2">"sqrt((positions.x - 10.8)**2 + (positions.y - 10.8)**2 + (positions.z - 10.8)**2) &lt; 6"</span>
@@ -2431,7 +2427,7 @@ is the value of each atom, see
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"velocities.x**2 + velocities.y**2 + velocities.z**2 &gt; 4"</span><span class="p">)</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">corners</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"floor(positions.x / 3.615) % 2 == 0"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">)</span>
 </code></pre></div>
-<p>Four of these selections, each in the box of the whole crystal:</p>
+<p>This draws four of the selections, each in the box of the whole crystal:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">size</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"width"</span><span class="p">:</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">:</span> <span class="mi">400</span><span class="p">}</span>
@@ -2439,25 +2435,24 @@ is the value of each atom, see
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/selecting.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span><span class="n">pictures</span><span class="p">))</span>
 </code></pre></div>
 <p><img alt="Selections" src="../images/selecting.png" /></p>
-<p><em>From the left: the nickel atoms, every fourth atom of the crystal; the
-cylinder <code>core</code> of radius 5 Å along z; the <code>sphere</code> of radius 6 Å; the
-<code>slab</code> between z = 4 and 8 Å.</em></p>
+<p><em>From left to right: the nickel atoms, which are every fourth atom of the crystal; the
+cylinder <code>core</code> of radius 5 Å along z; the <code>sphere</code> of radius 6 Å; and the <code>slab</code> between
+z = 4 and 8 Å.</em></p>
 <h3 id="masks-and-polars-expressions">Masks and polars expressions<a class="headerlink" href="#masks-and-polars-expressions" title="Permanent link">&para;</a></h3>
-<p>A boolean mask computed with NumPy serves when a condition needs more than
-one atom at a time, such as distances to other atoms:</p>
+<p>Use a boolean mask from NumPy when a condition depends on more than one atom at a time,
+such as a distance to the center of all atoms:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">center</span> <span class="o">=</span> <span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">-</span> <span class="n">center</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">middle</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">distance</span> <span class="o">&lt;</span> <span class="mf">5.0</span><span class="p">)</span>
 </code></pre></div>
-<p>A polars expression reaches everything polars does, for example the
-components of a vector with <code>arr.get</code>:</p>
+<p>With a polars expression you can use everything polars offers, for example <code>arr.get</code> to
+read one component of a vector:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">upper</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"positions"</span><span class="p">)</span><span class="o">.</span><span class="n">arr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="masks">Masks<a class="headerlink" href="#masks" title="Permanent link">&para;</a></h2>
-<p><code>where</code> takes the same conditions as <code>filter</code> and gives the atoms that meet
-them as a boolean mask, without making a new system. A mask is how analyses,
-<code>render</code> and <code>reduce</code> take some of the atoms (their <code>atoms</code> argument), and
-masks combine with <code>&amp;</code>, <code>|</code> and <code>~</code>:</p>
+<p><code>where</code> takes the same conditions as <code>filter</code>. It returns a boolean mask of the atoms that
+meet them, without making a new system. Analyses, <code>render</code> and <code>reduce</code> accept such a mask
+as their <code>atoms</code> argument, and you can combine masks with <code>&amp;</code>, <code>|</code> and <code>~</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">nickel_mask</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">)</span>  <span class="c1"># (N,) bool</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">upper_mask</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="s2">"positions.z &gt; 10"</span><span class="p">)</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">both</span> <span class="o">=</span> <span class="n">nickel_mask</span> <span class="o">&amp;</span> <span class="n">upper_mask</span>
@@ -2466,17 +2461,18 @@ masks combine with <code>&amp;</code>, <code>|</code> and <code>~</code>:</p>
 </code></pre></div>
 <p><code>where()</code> without conditions is true for every atom.</p>
 <h2 id="gather">gather<a class="headerlink" href="#gather" title="Permanent link">&para;</a></h2>
-<p><code>gather</code> takes the atoms of the given indices, in that order. Indices count
-from 0; negative ones count from the end; each atom may be given once.</p>
+<p><code>gather</code> returns the atoms with the given indices, in that order. The index of an atom is
+its row in the table, counted from 0, and has nothing to do with the column <code>id</code>.
+Negative indices count from the end. Each atom may appear only once.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">last</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">gather</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">))</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">shuffled</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">shuffled</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">order</span><span class="p">))</span>  <span class="c1"># the original order again</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">assert</span> <span class="n">back</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">table</span><span class="p">)</span>
 </code></pre></div>
-<p>A boolean mask belongs to <code>filter</code>, which <code>gather</code> reminds when given one.</p>
+<p><code>gather</code> does not accept a boolean mask; use <code>filter</code> for that.</p>
 <h2 id="sort">sort<a class="headerlink" href="#sort" title="Permanent link">&para;</a></h2>
-<p><code>sort</code> orders all atoms by the values of columns:</p>
+<p><code>sort</code> orders all atoms by the values of one or more columns:</p>
 <table>
 <thead>
 <tr>
@@ -2491,13 +2487,13 @@ from 0; negative ones count from the end; each atom may be given once.</p>
 <td><code>*by</code></td>
 <td>column names, <code>column.component</code>, or polars expressions</td>
 <td></td>
-<td>the keys: atoms equal in the first are ordered by the second, and so on</td>
+<td>what to sort by. Atoms that are equal in the first key are ordered by the second, and so on</td>
 </tr>
 <tr>
 <td><code>descending</code></td>
 <td>bool or one bool per key</td>
 <td><code>False</code></td>
-<td>sort from the largest</td>
+<td>whether to sort from the largest value</td>
 </tr>
 </tbody>
 </table>
@@ -2506,33 +2502,33 @@ from 0; negative ones count from the end; each atom may be given once.</p>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"positions.z"</span><span class="p">,</span> <span class="s2">"positions.x"</span><span class="p">,</span> <span class="n">descending</span><span class="o">=</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">by_element</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"element"</span><span class="p">)</span>  <span class="c1"># by atomic number: Ni (28) first, then Cu (29)</span>
 </code></pre></div>
-<p>Atoms with equal keys keep their order, so sorting is repeatable. Elements
-sort by atomic number, not alphabetically. NaN sorts as larger than every
-number: last, or first with <code>descending=True</code>.</p>
+<p>Atoms that are equal in all keys keep their order, so sorting again gives the same result.
+Elements are sorted by atomic number, not alphabetically. NaN counts as larger than every
+number: it comes last, or first with <code>descending=True</code>.</p>
 <h2 id="after-selecting-or-reordering">After selecting or reordering<a class="headerlink" href="#after-selecting-or-reordering" title="Permanent link">&para;</a></h2>
-<p>A per-atom result of an analysis, and a <a href="../neighbor/">neighbor list</a>, hold
-one entry per atom in the order of the system they were computed for.</p>
-<p>Attach a result with <code>with_columns</code> before selecting or reordering, and it
-follows its atoms:</p>
+<p>The per-atom results of an analysis have one value per atom, in the order of the system
+they were computed for. A <a href="../neighbor/">neighbor list</a> follows the same order. Both no
+longer match once you select or reorder atoms.</p>
+<p>Add a result to the system with <code>with_columns</code> before you select or reorder, and its
+values stay with their atoms:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">structure</span> <span class="o">=</span> <span class="n">CommonNeighborAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">labelled</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">structure</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">labelled</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"cna_structure"</span><span class="p">]</span>  <span class="c1"># in the new order</span>
 </code></pre></div>
-<p>A neighbor list fits only the atoms it was built for. After <code>filter</code>,
-<code>gather</code> or <code>sort</code>, <code>nl.fits(new)</code> is false and an analysis given that list
-raises <code>InvalidParameter</code>; build a new list for the new system. Analyses
-that are not given a list find the neighbors themselves and are not
-affected.</p>
+<p>A neighbor list fits only the atoms it was built for. When <code>filter</code>, <code>gather</code> or <code>sort</code>
+has changed the atoms or their order, <code>nl.fits(new)</code> is false, and an analysis raises
+<code>InvalidParameter</code> if you pass it that list. Build a new list for the new system, or pass
+none: the analysis then finds the neighbors itself.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">)</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">nl</span><span class="o">.</span><span class="n">fits</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>  <span class="c1"># True</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">nl</span><span class="o">.</span><span class="n">fits</span><span class="p">(</span><span class="n">crystal</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"id"</span><span class="p">))</span>  <span class="c1"># False: the atoms are in another order</span>
 </code></pre></div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>The three methods raise
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-with what went wrong:</p>
+<p>The methods raise
+<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>, and the
+message says what is wrong:</p>
 <table>
 <thead>
 <tr>

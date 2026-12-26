@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1523,6 +1523,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1545,14 +1610,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1600,6 +1665,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1618,14 +1687,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1768,75 +1837,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2216,12 +2216,11 @@
 
 
 <h1 id="creating-bonds">Creating bonds<a class="headerlink" href="#creating-bonds" title="Permanent link">&para;</a></h1>
-<p><code>create_bonds</code> puts bonds between near atoms into the topology of a system,
-as OVITO's create bonds: between the atoms closer than a cutoff, or
-covalent bonds from the radii of their elements. The bonds of a topology
-are what the <a href="../../../analysis/bond-lengths/">bond length distribution</a>
-measures, what a LAMMPS data file writes, and what <code>render(...,
-bonds="topology")</code> draws.</p>
+<p><code>create_bonds</code> creates bonds between atoms that are close to each other and stores them in
+the topology of the system, like OVITO's create bonds modifier. You can give a cutoff, or
+let MDAPY find the covalent bonds from the radii of the elements. The <a href="../../../analysis/bond-lengths/">bond length
+distribution</a> then measures these bonds, a LAMMPS data
+file stores them, and <code>render(..., bonds="topology")</code> draws them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2241,7 +2240,7 @@ bonds="topology")</code> draws.</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">ethanol</span> <span class="o">=</span> <span class="n">create_bonds</span><span class="p">(</span><span class="n">ethanol</span><span class="p">,</span> <span class="s2">"covalent"</span><span class="p">)</span>  <span class="c1"># 8 bonds</span>
 </code></pre></div>
-<p>The bonds of the topology drawn:</p>
+<p>This draws the bonds of both systems:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write_png</span><span class="p">(</span>
@@ -2258,8 +2257,8 @@ bonds="topology")</code> draws.</p>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
 <p><img alt="Bonds of silicon and of ethanol" src="../images/bonds.png" /></p>
-<p><em>Left: silicon bonded within 2.6 Å, the bonds across the periodic
-boundaries drawn up to the box. Right: the covalent bonds of ethanol.</em></p>
+<p><em>Left: silicon with bonds up to 2.6 Å. Bonds across the periodic boundaries are drawn up
+to the box. Right: the covalent bonds of ethanol.</em></p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>create_bonds(system, cutoff)</code></p>
 <table>
@@ -2282,21 +2281,25 @@ boundaries drawn up to the box. Right: the covalent bonds of ethanol.</em></p>
 <td><code>cutoff</code></td>
 <td>float64 or <code>"covalent"</code></td>
 <td>Å</td>
-<td>bonds between atoms closer than this, also across periodic boundaries; or <code>"covalent"</code>, between atoms closer than the sum of their covalent radii and 0.45 Å, as <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> finds them</td>
+<td>atoms closer than this distance are bonded, also across periodic boundaries. With <code>"covalent"</code>, atoms are bonded if they are closer than the sum of their covalent radii plus 0.45 Å, as in <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a></td>
 </tr>
 </tbody>
 </table>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>The system with these bonds in its topology, each pair once with the first
-atom before the second; bonds it had are replaced, and its angles, dihedrals
-and impropers kept.</p>
+<p><code>create_bonds</code> returns the system with the new bonds in its topology. Bonds it already had
+are replaced, while its angles, dihedrals and impropers are kept.</p>
+<p>Each pair of atoms appears once, with the lower index first. This is also true in a small
+box, where several periodic images of the same pair can be close. An atom is never bonded
+to its own image.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>InvalidParameter</code> for a cutoff that is neither positive nor <code>"covalent"</code>;
-covalent bonds need an <code>element</code> column.</p>
+<p><code>create_bonds</code> raises <code>InvalidParameter</code> when <code>cutoff</code> is neither positive nor
+<code>"covalent"</code>, or when covalent bonds are asked for and the system has no <code>element</code> column.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../topology/">Topology</a>.</li>
-<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html">Create bonds</a>.</li>
+<li><a href="../../topology/">Topology</a> describes how bonds are stored.</li>
+<li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html">Create
+  bonds</a> is the
+  corresponding modifier.</li>
 </ul>
 
 

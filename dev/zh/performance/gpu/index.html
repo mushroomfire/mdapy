@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2112,19 +2112,23 @@
 
 
 <h1 id="gpu">GPU 上的分子动力学<a class="headerlink" href="#gpu" title="Permanent link">&para;</a></h1>
-<p>MDAPY 与 LAMMPS 在一块 NVIDIA GPU 上运行同样的等能分子动力学，对象是 MDAPY 在 <a href="../../simulation/gpu/">GPU</a> 上具备、且 LAMMPS 的 KOKKOS 包也具备的每种势函数：EAM、Lennard-Jones、Morse、ADP、Stillinger–Weber、Tersoff 和 MEAM，从 16 000 到 200 万原子，混合精度和双精度。</p>
+<p>本页把 MDAPY 与 LAMMPS 的 KOKKOS 包比较。两者在一块 NVIDIA GPU 上做同样的能量守恒的分子动力学，分别用混合精度和双精度，体系有 16 000 到 200 万个原子。所用的七种势函数是两个程序都能在 <a href="../../simulation/gpu/">GPU</a> 上运行的：EAM、Lennard-Jones、Morse、ADP、Stillinger–Weber、Tersoff 和 MEAM。本页最后是<a href="#on-several-gpus-of-a-node">多块 GPU</a> 上的模拟，其中还有 NEP 和 MIRAP。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>Aalto 大学 Triton 集群的一个节点：一块 NVIDIA Tesla V100-PCIE-32GB（Volta，驱动 580.173.02）和一颗 Intel Xeon Gold 6134，MEAM 用另一个同类节点。CUDA 12.6.2 和 GCC 13.3.0；开发中的 MDAPY 2.4，用 <code>-Ccmake.define.MDAPY_CUDA=ON -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70</code> 构建；带 KOKKOS、为该 GPU（<code>Kokkos_ARCH_VOLTA70</code>）构建的 LAMMPS stable_30Sep2026，构建两次：一次用 <code>KOKKOS_PREC=mixed</code>，一次用双精度。</p>
-<p><img alt="一块 V100 上 MDAPY 与 LAMMPS KOKKOS 每秒原子步数随原子数的变化" src="../../../performance/images/gpu.png" /></p>
-<p><em>各自每秒运行的原子步数：越高越快。实线为混合精度，虚线为双精度；KOKKOS 取每个规模下两种近邻列表中较快者。</em></p>
+<p>模拟使用 Aalto 大学 Triton 集群的一个节点，它有一块 NVIDIA Tesla V100-PCIE-32GB（Volta，驱动 580.173.02）和一颗 Intel Xeon Gold 6134。MEAM 在另一个同类节点上运行。两个程序都用 CUDA 12.6.2 和 GCC 13.3.0 构建：</p>
+<ul>
+<li>开发中的 MDAPY 2.4，构建选项为 <code>-Ccmake.define.MDAPY_CUDA=ON -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70</code>。</li>
+<li>LAMMPS stable_30Sep2026，带有为这种 GPU 构建的 KOKKOS（<code>Kokkos_ARCH_VOLTA70</code>），一次用 <code>KOKKOS_PREC=mixed</code> 构建，一次用双精度构建。</li>
+</ul>
+<p><img alt="一块 V100 上 MDAPY 和 LAMMPS KOKKOS 每秒的原子步数随原子数的变化" src="../../../performance/images/gpu.png" /></p>
+<p><em>每秒的原子步数（原子数乘以步数），越高越快。实线是混合精度，虚线是双精度。对于 KOKKOS，每种规模都取它的近邻列表中较快的一种。</em></p>
 <h3 id="what-they-show">结果说明<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>混合精度</strong>：MDAPY 在 EAM 上快 1.25 到 1.48 倍，Lennard-Jones 1.09 到 1.39 倍，Morse 1.08 到 1.20 倍，ADP 2.26 到 3.02 倍，MEAM 3.33 到 3.44 倍。对 Stillinger–Weber 和 Tersoff，262 144 原子以内快 1.09 到 1.14 倍，更大体系为 0.98 到 1.04 倍。</li>
-<li><strong>双精度</strong>：MDAPY 在 ADP 上快 2.27 到 2.64 倍，MEAM 3.25 到 3.33 倍，EAM 1.06 到 1.29 倍，Morse 1.01 到 1.14 倍。Lennard-Jones 在最小体系上快 1.22 倍，其他体系为 0.97 到 1.04 倍。Stillinger–Weber 和 Tersoff 则是 KOKKOS 更快：32 768 原子时 MDAPY 为其速度的 0.97 到 0.99，从 262 144 原子起为 0.76 到 0.85。</li>
-<li>MDAPY 的多体势按固定顺序由各原子对的导数求和得到每个原子的力，因此一次运行可逐位复现；KOKKOS 则用原子操作按线程到达的先后累加。</li>
+<li><strong>混合精度</strong>：对于五种势函数，MDAPY 在所有规模下都更快。它的速度是 KOKKOS 的若干倍：EAM 为 1.25 到 1.48 倍，Lennard-Jones 为 1.09 到 1.39 倍，Morse 为 1.08 到 1.20 倍，ADP 为 2.26 到 3.02 倍，MEAM 为 3.33 到 3.44 倍。对于 Stillinger–Weber 和 Tersoff，262 144 个原子以内为 1.09 到 1.14 倍，更大的体系为 0.98 到 1.04 倍。</li>
+<li><strong>双精度</strong>：对于四种势函数，MDAPY 在所有规模下都更快：ADP 为 2.27 到 2.64 倍，MEAM 为 3.25 到 3.33 倍，EAM 为 1.06 到 1.29 倍，Morse 为 1.01 到 1.14 倍。对于 Lennard-Jones，最小的体系为 1.22 倍，其他体系为 0.97 到 1.04 倍。对于 Stillinger–Weber 和 Tersoff，KOKKOS 更快：32 768 个原子时，MDAPY 的速度是 KOKKOS 的 0.97 到 0.99，从 262 144 个原子起是 0.76 到 0.85。</li>
+<li><strong>可以重复的模拟</strong>：对于多体势，MDAPY 按固定的顺序，由各原子对的导数求和得到每个原子受的力，所以重复同一次模拟，结果逐位相同。KOKKOS 用原子操作（atomic operation）累加力，顺序取决于各线程到达的先后。</li>
 </ul>
 <h3 id="times">时间<a class="headerlink" href="#times" title="Permanent link">&para;</a></h3>
-<p>每步时间（ms）；KOKKOS 取两种近邻列表中较快者。</p>
+<p>各表列出每一步的时间（ms）。对于 KOKKOS，这是用较快的一种近邻列表的时间。</p>
 <h4 id="cu-eam-of-zhou-et-al">Cu，Zhou 等人的 EAM<a class="headerlink" href="#cu-eam-of-zhou-et-al" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
@@ -2421,21 +2425,23 @@
 </table>
 <h2 id="how-it-was-measured">测量方法<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>MDAPY 构建晶体，按某一温度赋予速度，等能运行 50 步。MDAPY 和 LAMMPS 都从这些原子和速度开始，对其后的 300 步计时，使两者都为运动中的原子（而不是完美晶体）建立近邻列表，并以相同的频率重建。两者 skin 都为 1 Å，每步检查列表。体系为：600 K、步长 2 fs 的 fcc 铜（EAM、Morse 和 MEAM），600 K、2 fs 的 fcc 镍（ADP），1000 K、1 fs 的金刚石硅（Stillinger–Weber 和 Tersoff），60 K、5 fs 的 fcc 氩（Lennard-Jones）。</li>
-<li>势函数：铜的 Zhou 等人 EAM，由 MDAPY 写出；Lennard-Jones，ε = 0.0104 eV、σ = 3.40 Å，在 8.5 Å 处截断；Morse，D0 = 0.3429 eV、α = 1.3588 Å⁻¹、r0 = 2.866 Å，在 6.5 Å 处截断；以及 LAMMPS 势函数文件夹中的文件 <code>Ni.adp</code>、<code>Si.sw</code>、<code>Si.tersoff</code> 和 <code>library.meam</code> 配 <code>Cu.meam</code>。</li>
-<li>LAMMPS 报告其循环时间。MDAPY 的时间是 <code>run</code> 的时间，其中还包括计算力并记录开始和结束时的状态。</li>
-<li>KOKKOS 分别用完整近邻列表加关闭牛顿第三定律（其 GPU 默认值）和半列表加开启该定律运行，取较快者。其 Stillinger–Weber、Tersoff 和 MEAM 需要开启该定律，因此只用半列表。</li>
+<li><strong>体系</strong>：EAM、Morse 和 MEAM 用 600 K 的 fcc 铜，时间步长 2 fs；ADP 用 600 K 的 fcc 镍，2 fs；Stillinger–Weber 和 Tersoff 用 1000 K 的金刚石结构硅，1 fs；Lennard-Jones 用 60 K 的 fcc 氩，5 fs。</li>
+<li><strong>势函数</strong>：铜的 EAM 来自 Zhou 等人，由 MDAPY 写出；Lennard-Jones 的 ε = 0.0104 eV，σ = 3.40 Å，在 8.5 Å 处截断；Morse 的 D0 = 0.3429 eV，α = 1.3588 Å⁻¹，r0 = 2.866 Å，在 6.5 Å 处截断；其余来自 LAMMPS 的势函数文件夹，即 <code>Ni.adp</code>、<code>Si.sw</code>、<code>Si.tersoff</code>，以及 <code>library.meam</code> 和 <code>Cu.meam</code>。</li>
+<li><strong>起始状态</strong>：MDAPY 构建晶体，按温度给原子赋予速度，再在能量守恒的条件下模拟 50 步。两个程序都从这个状态出发，对随后的 300 步计时。这样，两者都为运动中的原子而不是完美晶体建立近邻列表，重建的次数也相同。两者的 skin 都是 1 Å，每一步都检查列表。</li>
+<li><strong>时间</strong>：LAMMPS 的时间是它自己报告的循环时间（loop time，即主循环所用的时间）。MDAPY 的时间是 <code>run</code> 的时间，其中还包括开始时计算一次力，以及结束时记录一次状态。</li>
+<li><strong>KOKKOS 的近邻列表</strong>：它用两种设置运行，取较快的一种。一种用全近邻列表（full），不使用牛顿第三定律，这是它在 GPU 上的默认设置；另一种用半近邻列表（half），使用该定律。它的 Stillinger–Weber、Tersoff 和 MEAM 必须使用该定律，所以只用半近邻列表运行。</li>
 </ul>
 <h2 id="running-it">运行<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
-<p>比较脚本是源码仓库中的 <code>benchmarks/gpu.py</code>。它运行环境变量指定的 LAMMPS 可执行文件，略去未给出的；<code>LAMMPS_POTENTIALS</code> 是 LAMMPS 的势函数文件夹。</p>
+<p>脚本是源码仓库中的 <code>benchmarks/gpu.py</code>。下面的环境变量指定 LAMMPS 的可执行文件，没有指定的就跳过。<code>LAMMPS_POTENTIALS</code> 是 LAMMPS 的势函数文件夹。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">LMP_KOKKOS_MIXED</span><span class="o">=</span>/path/to/kokkos-mixed/lmp<span class="w"> </span><span class="nv">LMP_KOKKOS_DOUBLE</span><span class="o">=</span>/path/to/kokkos/lmp<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="nv">LAMMPS_POTENTIALS</span><span class="o">=</span>/path/to/lammps/potentials<span class="w"> </span>python<span class="w"> </span>benchmarks/gpu.py<span class="w"> </span>run<span class="w"> </span>--output<span class="w"> </span>gpu.json
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>benchmarks/gpu.py<span class="w"> </span>table<span class="w"> </span>gpu.json
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>python<span class="w"> </span>benchmarks/gpu.py<span class="w"> </span>plot<span class="w"> </span>gpu.json<span class="w"> </span>gpu.png
 </code></pre></div>
 <h2 id="on-several-gpus-of-a-node">一个节点上的多块 GPU<a class="headerlink" href="#on-several-gpus-of-a-node" title="Permanent link">&para;</a></h2>
-<p>MDAPY 自身的<a href="../../simulation/processes/#with-a-gpu-each">多进程</a>动力学，每块 GPU 一个 MPI 进程，对比带 KOKKOS 和 MPI 的 LAMMPS，在一个节点的 1、2 和 4 块 GPU 上，混合精度，针对上述案例中最大的体系。</p>
-<p>Aalto 大学 Triton 集群的一个节点，有四块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02），两颗 CPU 各经 PCIe 挂两块，没有 NVLink。开发中的 MDAPY 2.4（配 mpi4py）和 LAMMPS stable_30Sep2026 在带 CUDA 构建的 OpenMPI 5.0.3 上运行，使 GPU 内存直接交给 MPI，与 KOKKOS 的默认行为相同。进程由 <code>srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none</code> 启动，在本页的节点上它给每个进程分配各自的 GPU，但<a href="../../simulation/processes/#a-gpu-for-each-process">并非在每个节点上都如此</a>：<a href="#running-it">下面</a>的命令则可以做到。</p>
+<p>这里 MDAPY 自带的分子动力学在<a href="../../simulation/processes/#with-a-gpu-each">多个进程</a>上运行，每块 GPU 一个 MPI 进程，与使用 KOKKOS 和 MPI 的 LAMMPS 比较。模拟用混合精度，在一个节点的 1、2 和 4 块 GPU 上运行，体系取上面各案例中最大的，EAM 还有一个更大的。这次比较不包括 ADP 和 MEAM。</p>
+<p>所用的节点属于 Aalto 大学的 Triton 集群，有四块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）。它的两颗处理器各通过 PCIe 连接两块，没有 NVLink。开发中的 MDAPY 2.4（使用 mpi4py）和 LAMMPS stable_30Sep2026 使用带 CUDA 构建的 OpenMPI 5.0.3。这样的 MPI 可以直接读取显存，MDAPY 利用了这一点，KOKKOS 默认也是如此。</p>
+<p>进程由 <code>srun --mpi=pmix --gpus-per-task=1 --gpu-bind=none</code> 启动。在这里所用的节点上，每个进程由此得到自己的 GPU，但<a href="../../simulation/processes/#a-gpu-for-each-process">并非每个节点都是这样</a>。请改用<a href="#running-it_1">本页末尾</a>的命令。</p>
 <table>
 <thead>
 <tr>
@@ -2514,12 +2520,14 @@
 </table>
 <h3 id="what-they-show_1">结果说明<a class="headerlink" href="#what-they-show_1" title="Permanent link">&para;</a></h3>
 <ul>
-<li>在 4 块 GPU 上，MDAPY 的速度在 EAM 上是 KOKKOS 的 1.18 到 1.27 倍，Morse 1.00，Lennard-Jones 0.97，Stillinger–Weber 0.95，Tersoff 0.92；2 块 GPU 上依次为 1.25 到 1.31、1.06、1.06、0.95 和 0.94。</li>
-<li>不能直接传输 GPU 内存的 MPI 经主机中转：设 <code>MDAPY_GPU_AWARE_MPI=0</code> 时，4 块 GPU 计算 2 048 000 原子的 EAM 每步需 5.32 ms，Lennard-Jones 1.83 ms，Tersoff 3.64 ms。</li>
-<li>NEP（仅 MDAPY）：Song et al. (2024) 的 UNEP-v1 模型计算 600 K 的 fcc 铜，混合精度下，864 000 原子在 1、2 和 4 块 GPU 上每步 26.1、15.1 和 8.9 ms，256 000 原子为 8.1、5.0 和 3.0 ms。</li>
+<li><strong>4 块 GPU</strong>：MDAPY 的速度与 KOKKOS 之比，EAM 为 1.18 到 1.27，Morse 为 1.00，Lennard-Jones 为 0.97，Stillinger–Weber 为 0.95，Tersoff 为 0.92。</li>
+<li><strong>2 块 GPU</strong>：EAM 为 1.25 到 1.31，Morse 为 1.06，Lennard-Jones 为 1.06，Stillinger–Weber 为 0.95，Tersoff 为 0.94。</li>
+<li><strong>MPI 不支持 CUDA 时</strong>，数据要经过主机内存，因此更慢。设置 <code>MDAPY_GPU_AWARE_MPI=0</code> 会强制这样做。这时，对于 2 048 000 个原子的 EAM，4 块 GPU 每步需要 5.32 ms，Lennard-Jones 需要 1.83 ms，Tersoff 需要 3.64 ms。</li>
+<li><strong>NEP</strong> 只在 MDAPY 中测量，使用 <a href="../../reference/references/#song2024">Song 等 (2024)</a> 的 UNEP-v1 模型，混合精度，体系是 600 K 的 fcc 铜。在 1、2 和 4 块 GPU 上，864 000 个原子每步需要 26.1、15.1 和 8.9 ms，256 000 个原子需要 8.1、5.0 和 3.0 ms。</li>
 </ul>
 <h3 id="mirap">MIRAP<a class="headerlink" href="#mirap" title="Permanent link">&para;</a></h3>
-<p>mirap 的 S、M 和 L 档（不含消息传递层，在 OMat24 上训练），计算混合精度下的 fcc Cr50Co30Ni20，使用一个节点的四块 V100-PCIE-32GB，开发中的 MDAPY 2.4：每步毫秒数，括号中为效率，即单块 GPU 的时间除以多块的时间与块数之积；当每块 GPU 的原子数与单块情形相同时，则直接除以多块的时间。</p>
+<p>这些模拟显示 MDAPY 使用 <a href="../../simulation/potentials/mirap/">MIRAP</a> 时，速度怎样随 GPU 数增加。模型的大小是 mirap 的 S、M 和 L，没有消息层，在 OMat24 上训练。体系是 fcc Cr50Co30Ni20，用混合精度，在一个节点的四块 V100-PCIE-32GB 上用开发中的 MDAPY 2.4 运行。</p>
+<p>表中列出每步的毫秒数，括号中是并行效率。体系大小固定时，效率等于一块 GPU 的时间除以 GPU 数与多块 GPU 时间的乘积。每块 GPU 的原子数固定时，效率等于一块 GPU 的时间除以多块 GPU 的时间。</p>
 <table>
 <thead>
 <tr>
@@ -2553,14 +2561,14 @@
 <td style="text-align: right;">82.2 (97 %)</td>
 </tr>
 <tr>
-<td>1,000,188 每块 GPU</td>
+<td>每块 GPU 1,000,188 个</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">62.2 (96 %)</td>
 <td style="text-align: right;">145.7 (98 %)</td>
 <td style="text-align: right;">323.4 (98 %)</td>
 </tr>
 <tr>
-<td>1,000,188 每块 GPU</td>
+<td>每块 GPU 1,000,188 个</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">64.8 (92 %)</td>
 <td style="text-align: right;">150.3 (95 %)</td>
@@ -2589,7 +2597,7 @@
 </tr>
 </tbody>
 </table>
-<p>XL 档含一个消息传递层，在相同数据上训练，计算同一合金，同样使用一个节点的四块 V100-PCIE-32GB，运行在带 CUDA 构建的 OpenMPI 4.1.6 上。等压时每步计算维里：</p>
+<p>下一个表是 XL 模型的结果，它有一个消息层，训练数据相同。合金也相同，同样在一个节点的四块 V100-PCIE-32GB 上运行，使用带 CUDA 构建的 OpenMPI 4.1.6。等压时，每一步还要计算维里：</p>
 <table>
 <thead>
 <tr>
@@ -2637,38 +2645,42 @@
 <td style="text-align: right;">203.7 (94 %)</td>
 </tr>
 <tr>
-<td>500,000 每块 GPU</td>
+<td>每块 GPU 500,000 个</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">379.2</td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>500,000 每块 GPU</td>
+<td>每块 GPU 500,000 个</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">386.3 (98 %)</td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
-<td>500,000 每块 GPU</td>
+<td>每块 GPU 500,000 个</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">398.9 (95 %)</td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>
 </table>
-<p>MIRAP 的每个案例只运行一次；256,000 原子的等压案例运行两次，表中为平均值。</p>
-<p>XL 需要大量内存。混合精度下，一块 32 GB 的 V100 在等容和等压时都可容纳该合金 1,000,188 个原子，四块在等容时可容纳 3,456,000 个，即每块 864,000 个。这是尝试过的最大规模，已占用 31 GiB，余量很小。这些运行有 220 步，因为重建近邻列表时内存会增长。</p>
+<p>MIRAP 的每个案例运行一次，只有 256 000 个原子的等压案例运行两次，表中是平均值。</p>
+<p>XL 需要很多显存。用混合精度时，一块 32 GB 的 V100 可以容纳 1 000 188 个这种合金的原子，等容和等压都可以。四块在等容时可以容纳 3 456 000 个原子，每块 864 000 个。这些是试过的最大规模，已经用了 31 GiB，剩余的显存很少。这些模拟有 220 步，因为重建近邻列表时，占用的显存会增加。</p>
 <h3 id="how-it-was-measured_1">测量方法<a class="headerlink" href="#how-it-was-measured_1" title="Permanent link">&para;</a></h3>
-<p>上述各表的运行为等能、skin 1 Å：MDAPY 在一块 GPU 上运行 50 步，两个程序都从其原子开始并对 300 步计时。KOKKOS 对 EAM、Lennard-Jones 和 Morse 用完整近邻列表并关闭牛顿第三定律，对需要开启该定律的 Stillinger–Weber 和 Tersoff 用半列表并开启。NEP 从 600 K 起以 2 fs 步长运行 30 步，随后另一次运行从这些原子出发，对接下来的 100 步计时。MIRAP 在 600 K 恒温下、步长 1 fs 运行，先 20 步再计时 100 步（256 000 原子为 200 步）；XL 计时 50 步，但 256 000 原子以及单块 GPU 上的 1 000 188 原子为 100 步，等压时压强为 0 GPa。</p>
+<ul>
+<li><strong>与 KOKKOS 的比较</strong>在能量守恒的条件下进行，skin 为 1 Å。MDAPY 先在一块 GPU 上模拟 50 步，两个程序都从这个状态出发，对 300 步计时。对于 EAM、Lennard-Jones 和 Morse，KOKKOS 用全近邻列表，不使用牛顿第三定律；Stillinger–Weber 和 Tersoff 需要该定律，所以使用它，并用半近邻列表。</li>
+<li><strong>NEP</strong> 从 600 K 开始，以 2 fs 的时间步长模拟 30 步。然后从得到的状态出发，对随后的 100 步计时。</li>
+<li><strong>MIRAP</strong> 在 600 K 的恒定温度下模拟，时间步长 1 fs。先模拟 20 步，然后计时。S、M 和 L 计时 100 步，256 000 个原子时计时 200 步。XL 计时 50 步，256 000 个原子时以及一块 GPU 上 1 000 188 个原子时计时 100 步。等压模拟的压强为 0 GPa。</li>
+</ul>
 <h3 id="running-it_1">运行<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
-<p>源码仓库中的 <code>benchmarks/gpus.py</code> 运行 <code>benchmarks/gpu.py</code> 的一个案例：<code>start</code> 把两个程序起始的原子和 LAMMPS 的输入写入一个放有势函数文件的文件夹，<code>mdapy</code> 则在启动它的进程上对 MDAPY 计时：</p>
+<p>脚本是源码仓库中的 <code>benchmarks/gpus.py</code>，它运行 <code>benchmarks/gpu.py</code> 的一个案例。命令 <code>start</code> 把两个程序共同的起始原子和 LAMMPS 的输入写入一个文件夹，势函数的文件也放在这个文件夹中。命令 <code>mdapy</code> 在你启动的那些进程上给 MDAPY 计时：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>start<span class="w"> </span>eam<span class="w"> </span><span class="m">80</span><span class="w"> </span>potentials
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>python<span class="w"> </span>benchmarks/gpus.py<span class="w"> </span>mdapy<span class="w"> </span>eam<span class="w"> </span>mixed<span class="w"> </span>potentials
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.run
 </code></pre></div>
-<!-- translated from 7b33de1dbf70 -->
+<!-- translated from 58f3207b26bb -->
 
 
 

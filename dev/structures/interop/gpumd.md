@@ -1,8 +1,8 @@
 # MDAPY and GPUMD
 
-MDAPY writes the `model.xyz` that GPUMD starts from, reads the extended XYZ
-files GPUMD writes, computes with the NEP potentials GPUMD trains, and builds
-their training sets.
+MDAPY writes the `model.xyz` that a GPUMD simulation starts from and reads the extended
+XYZ files that GPUMD writes. It also computes with the NEP potentials trained in GPUMD and
+builds the training sets for them.
 
 ```python
 import numpy as np
@@ -20,7 +20,7 @@ write("model.xyz", crystal)
 # Properties=species:S:1:pos:R:3:vel:R:3:group:I:1, velocities in Å/fs
 ```
 
-Then, after the run:
+After the run, read the trajectory and compute with the same potential:
 
 <!-- skip-test -->
 ```python
@@ -42,10 +42,12 @@ potential.compute(last, ("energy", "forces", "virial"))
 | NEP potentials, `nep.txt` | the calculator `NEP` | [NEP](../../simulation/potentials/nep.md) |
 | training sets | OUTCARs to extended XYZ, choosing frames, perturbed structures | [Training sets from VASP](../../mlip/vasp.md) |
 
-GPUMD needs at least two atoms and a `Lattice`, which MDAPY always writes.
-A `group` column of integers, or of k integers per atom for k grouping
-methods, is written as `group:I:k`. GPUMD has no origin of the box and
-ignores the `Origin` that MDAPY writes for a box with one.
+- **What GPUMD requires.** GPUMD needs at least two atoms and a `Lattice`. MDAPY always
+  writes the `Lattice`.
+- **Groups.** A column `group` with one integer per atom is one grouping method. For k
+  grouping methods, give k integers per atom, which are written as `group:I:k`.
+- **Origin.** GPUMD has no origin of the box. It ignores the `Origin` that MDAPY writes if
+  the origin of the box is not zero.
 
 ## See also
 

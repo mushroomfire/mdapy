@@ -16,7 +16,7 @@
         <link rel="prev" href="../vasp/">
       
       
-        <link rel="next" href="../../../simulation/">
+        <link rel="next" href="../../../dft/">
       
       
         
@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1473,6 +1473,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1495,14 +1560,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1550,6 +1615,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1568,14 +1637,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1718,75 +1787,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2144,9 +2144,9 @@
 
 
 <h1 id="mdapy-and-gpumd">MDAPY and GPUMD<a class="headerlink" href="#mdapy-and-gpumd" title="Permanent link">&para;</a></h1>
-<p>MDAPY writes the <code>model.xyz</code> that GPUMD starts from, reads the extended XYZ
-files GPUMD writes, computes with the NEP potentials GPUMD trains, and builds
-their training sets.</p>
+<p>MDAPY writes the <code>model.xyz</code> that a GPUMD simulation starts from and reads the extended
+XYZ files that GPUMD writes. It also computes with the NEP potentials trained in GPUMD and
+builds the training sets for them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write</span>
@@ -2161,7 +2161,7 @@ their training sets.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">write</span><span class="p">(</span><span class="s2">"model.xyz"</span><span class="p">,</span> <span class="n">crystal</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Properties=species:S:1:pos:R:3:vel:R:3:group:I:1, velocities in Å/fs</span>
 </code></pre></div>
-<p>Then, after the run:</p>
+<p>After the run, read the trajectory and compute with the same potential:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">NEP</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
@@ -2203,10 +2203,14 @@ their training sets.</p>
 </tr>
 </tbody>
 </table>
-<p>GPUMD needs at least two atoms and a <code>Lattice</code>, which MDAPY always writes.
-A <code>group</code> column of integers, or of k integers per atom for k grouping
-methods, is written as <code>group:I:k</code>. GPUMD has no origin of the box and
-ignores the <code>Origin</code> that MDAPY writes for a box with one.</p>
+<ul>
+<li><strong>What GPUMD requires.</strong> GPUMD needs at least two atoms and a <code>Lattice</code>. MDAPY always
+  writes the <code>Lattice</code>.</li>
+<li><strong>Groups.</strong> A column <code>group</code> with one integer per atom is one grouping method. For k
+  grouping methods, give k integers per atom, which are written as <code>group:I:k</code>.</li>
+<li><strong>Origin.</strong> GPUMD has no origin of the box. It ignores the <code>Origin</code> that MDAPY writes if
+  the origin of the box is not zero.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://gpumd.org/">GPUMD documentation</a>.</li>
@@ -2263,13 +2267,13 @@ ignores the <code>Origin</code> that MDAPY writes for a box with one.</p>
         
         
           
-          <a href="../../../simulation/" class="md-footer__link md-footer__link--next" aria-label="Next: Simulation">
+          <a href="../../../dft/" class="md-footer__link md-footer__link--next" aria-label="Next: Density functional theory">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Simulation
+                Density functional theory
               </div>
             </div>
             <div class="md-footer__button md-icon">

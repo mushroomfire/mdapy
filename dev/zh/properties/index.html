@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/">
       
       
-        <link rel="prev" href="../dft/verification/">
+        <link rel="prev" href="../simulation/parallel-tempering/">
       
       
         <link rel="next" href="defect-energies/">
@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../simulation/" class="md-tabs__link">
+        <a href="../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../dft/" class="md-tabs__link">
+        <a href="../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -790,6 +790,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -812,14 +877,14 @@
   
   
   
-    <a href="../simulation/" class="md-nav__link">
+    <a href="../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -867,6 +932,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -885,14 +954,14 @@
   
   
   
-    <a href="../dft/" class="md-nav__link">
+    <a href="../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -952,7 +1021,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -974,14 +1043,14 @@
             </a>
             
               
-              <label class="md-nav__link md-nav__link--active" for="__nav_6" id="__nav_6_label" tabindex="">
+              <label class="md-nav__link md-nav__link--active" for="__nav_7" id="__nav_7_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1442,75 +1511,6 @@
   
   
   
-    <a href="../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
     <a href="../examples/" class="md-nav__link">
       
   
@@ -1855,59 +1855,59 @@
 
 
 <h1 id="_1">性质<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>这一部分计算材料的性质，每项只需一次调用。性质是以结构和计算器为参数的函数，几乎所有性质都接受任意计算器：MDAPY 的势函数、机器学习模型、<a href="../dft/">DFT</a> 或 LAMMPS。</p>
-<p>有些性质来自静态计算：0 K 或准谐近似下的弛豫和位移原子上的力。下文标有 <em>MD</em> 的另一些自己运行<a href="../simulation/">分子动力学</a>，包含某温度下的全部非谐效应；各自的页面说明它们在哪里运行。</p>
-<p><strong>从这里开始：</strong><a href="elastic-constants/">弹性常数</a>和<a href="phonons/">声子</a>，这是最常用的两项。能带、交换和磁各向异性等电子性质在 <a href="../dft/">DFT</a> 部分。</p>
+<p>这一部分计算材料的性质：刚度多大，怎样振动和导热，产生一个缺陷要多少能量，在什么温度熔化。每项性质对应一个函数，多数函数的输入是一个结构和一个<a href="../simulation/potentials/calculators/">计算器</a>。请先弛豫晶体；函数还需要的其他输入见各自的页面。几乎每个函数都能使用任意计算器：MDAPY 的势函数、机器学习模型、<a href="../dft/">DFT</a> 或 LAMMPS。</p>
+<p>多数性质是静态计算的，由弛豫后的结构和原子位移后的受力得到，对应 0 K，或准谐近似下的某一温度。下文标有 <em>MD</em> 的函数会自己运行<a href="../simulation/">分子动力学</a>，耗时更长，但包含全部非谐效应。</p>
+<p><strong>从这里开始：</strong> <a href="elastic-constants/">弹性常数</a>和<a href="phonons/">声子</a>是最常用的两项性质。能带、交换和磁各向异性等电子性质在 <a href="../dft/">DFT</a> 部分。</p>
 <div class="grid cards overview">
 <ul>
 <li>
-<p><a href="#defects"><img alt="铜的一个晶界，一排风筝状结构单元，按中心对称参数着色" src="../../properties/images/grain-boundary-energy.png" /></a></p>
+<p><a href="#defects"><img alt="铜的一个晶界，一排风筝形结构，按中心对称参数着色" src="../../properties/images/grain-boundary-energy.png" /></a></p>
 <p><strong><a href="#defects">缺陷</a></strong></p>
-<p>空位、表面、层错、晶界、带电缺陷。</p>
+<p>计算空位、表面、层错和晶界的能量，也包括带电缺陷。</p>
 </li>
 <li>
 <p><a href="#elasticity"><img alt="铜和钛沿各方向的杨氏模量" src="../../properties/images/elastic-surfaces.png" /></a></p>
 <p><strong><a href="#elasticity">弹性</a></strong></p>
-<p>静止和有限温度下晶体与薄片的弹性常数。</p>
+<p>计算晶体和二维薄片在静止时或某一温度下的弹性常数。</p>
 </li>
 <li>
 <p><a href="#phonons"><img alt="铜的声子谱和旁边的态密度" src="../../properties/images/phonons.png" /></a></p>
 <p><strong><a href="#phonons">声子</a></strong></p>
-<p>声子谱、态密度、力常数、随温度的软化。</p>
+<p>计算声子谱、态密度和力常数，以及它们随温度的变化。</p>
 </li>
 <li>
-<p><a href="#thermal-conductivity"><img alt="铜的热导率随温度的变化及其声子寿命" src="../../properties/images/thermal-conductivity.png" /></a></p>
+<p><a href="#thermal-conductivity"><img alt="铜的热导率随温度的变化，以及其声子的寿命" src="../../properties/images/thermal-conductivity.png" /></a></p>
 <p><strong><a href="#thermal-conductivity">热导率</a></strong></p>
-<p>由声子计算，或用分子动力学的三种方法。</p>
+<p>由声子或用分子动力学计算材料的导热能力。</p>
 </li>
 <li>
 <p><a href="#thermodynamics"><img alt="铜镍相图，固相与液相之间的透镜形区域" src="../../properties/images/phase-diagram.png" /></a></p>
 <p><strong><a href="#thermodynamics">热力学</a></strong></p>
-<p>热膨胀、自由能、熔点、相图、冲击。</p>
+<p>计算热膨胀、自由能、熔点和相图。</p>
 </li>
 </ul>
 </div>
 <h2 id="defects">缺陷<a class="headerlink" href="#defects" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="defect-energies/">缺陷能量</a></strong> 空位、表面、层错以及面内各种滑移的能量。<code>vacancy_formation_energy</code>、<code>interstitial_formation_energy</code>、<code>surface_energy</code>、<code>gamma_surface</code></li>
-<li><strong><a href="peierls-nabarro/">Peierls–Nabarro 模型</a></strong> 由滑移能量得到位错芯：其宽度，以及使其运动所需应力的数量级。<code>peierls_nabarro</code></li>
-<li><strong><a href="grain-boundary-energy/">晶界能</a></strong> 在立方和六方晶体中尝试多种结构，取能量最低者。<code>grain_boundary_energy</code></li>
-<li><strong><a href="charged-defects/">带电缺陷</a></strong> 经晶胞尺寸修正的形成能和跃迁能级。<code>finite_size_correction</code>、<code>defect_formation_energy</code>、<code>charge_transition_levels</code></li>
-<li><strong><a href="luminescence/">缺陷发光</a></strong> 光学跃迁的 Huang–Rhys 因子，以及其发光和吸收带。<code>huang_rhys</code>、<code>configuration_coordinate</code></li>
-<li><strong><a href="elastic-dipole/">弹性偶极子</a></strong> 点缺陷在周围晶体中留下的应力，以及它的弛豫体积。<code>elastic_dipole</code></li>
-<li><strong><a href="activation-volume/">激活体积</a></strong> 应力如何改变某事件的势垒。<code>activation_volume</code></li>
+<li><strong><a href="defect-energies/">缺陷能量</a></strong> 空位、间隙原子、表面或层错的能量，以及某个面内任意滑移的能量。<code>vacancy_formation_energy</code>、<code>interstitial_formation_energy</code>、<code>surface_energy</code>、<code>stacking_fault_energy</code>、<code>gamma_surface</code></li>
+<li><strong><a href="peierls-nabarro/">Peierls–Nabarro 模型</a></strong> 位错芯有多宽，大约多大的应力能使位错运动。<code>peierls_nabarro</code></li>
+<li><strong><a href="grain-boundary-energy/">晶界能</a></strong> 尝试一个晶界的多种结构，找出能量最低的一种。<code>grain_boundary_energy</code></li>
+<li><strong><a href="charged-defects/">带电缺陷</a></strong> 半导体和绝缘体中缺陷的形成能和跃迁能级，经晶胞尺寸修正。<code>finite_size_correction</code>、<code>defect_formation_energy</code>、<code>charge_transition_levels</code></li>
+<li><strong><a href="luminescence/">缺陷发光</a></strong> 缺陷发射和吸收的光，及其 Huang–Rhys 因子。<code>huang_rhys</code>、<code>configuration_coordinate</code></li>
+<li><strong><a href="elastic-dipole/">弹性偶极子</a></strong> 点缺陷怎样使周围的晶体变形，以及它的弛豫体积。<code>elastic_dipole</code></li>
+<li><strong><a href="activation-volume/">激活体积</a></strong> 应力怎样改变一个事件的势垒。<code>activation_volume</code></li>
 <li><strong><a href="stacking-fault-temperature/">有限温度下的层错</a></strong> 层错的自由能。<code>stacking_fault_free_energy</code> · <em>MD</em></li>
-<li><strong><a href="../simulation/transition-rates/">由过渡态理论计算速率</a></strong> 见模拟部分：某事件（如空位跳跃）发生得多频繁。<code>vineyard_rate</code></li>
+<li><strong><a href="../simulation/transition-rates/">由过渡态理论计算速率</a></strong> 在“模拟”部分：一个事件（例如空位的跳跃）多久发生一次。<code>vineyard_rate</code></li>
 </ul>
 </div>
 <h2 id="elasticity">弹性<a class="headerlink" href="#elasticity" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="elastic-constants/">弹性常数</a></strong> 0 K 下的弹性常数，含模量和沿各方向的刚度。<code>elastic_constants</code></li>
-<li><strong><a href="thermal-elastic/">有限温度下的弹性常数</a></strong> 准谐近似。<code>thermal_elastic_constants</code></li>
+<li><strong><a href="elastic-constants/">弹性常数</a></strong> 0 K 的弹性常数，以及各种模量和沿任意方向的刚度。<code>elastic_constants</code></li>
+<li><strong><a href="thermal-elastic/">有限温度下的弹性常数</a></strong> 采用准谐近似。<code>thermal_elastic_constants</code></li>
 <li><strong><a href="md-elastic/">由分子动力学计算弹性常数</a></strong> 包含全部非谐效应，并给出标准误差。<code>md_elastic_constants</code> · <em>MD</em></li>
-<li><strong><a href="sheets/">二维材料</a></strong> 石墨烯这类薄片有何不同。<code>young_modulus</code></li>
+<li><strong><a href="sheets/">二维材料</a></strong> 计算石墨烯这样的二维薄片时有哪些不同。<code>young_modulus</code></li>
 </ul>
 </div>
 <details class="note">
@@ -1915,9 +1915,9 @@
 <table>
 <thead>
 <tr>
-<th>调用</th>
+<th>函数</th>
 <th>温度</th>
-<th>包含</th>
+<th>包含什么</th>
 <th>代价</th>
 <th>适用场合</th>
 </tr>
@@ -1928,52 +1928,52 @@
 <td>0 K</td>
 <td>弛豫后的晶体</td>
 <td>几次弛豫</td>
-<td>初步数值，任意计算器，包括 DFT</td>
+<td>初步估计，任意计算器都可以，包括 DFT</td>
 </tr>
 <tr>
 <td><code>thermal_elastic_constants</code></td>
-<td>任意温度，准谐</td>
+<td>任意，准谐近似</td>
 <td>热膨胀和简谐振动</td>
-<td>多个应变下的声子</td>
+<td>几个应变下的声子</td>
 <td>远低于熔点的晶体</td>
 </tr>
 <tr>
 <td><code>md_elastic_constants</code></td>
-<td>单一温度，MD</td>
+<td>一个温度，在 MD 中</td>
 <td>全部非谐效应，带标准误差</td>
 <td>小应变下的长时间运行</td>
-<td>高温、合金，以及检验其他方法</td>
+<td>高温、合金，以及检验另外两种方法</td>
 </tr>
 </tbody>
 </table>
-<p>低温下三者一致。接近熔点时，准谐弹性常数缺少分子动力学所包含的非谐软化。</p>
+<p>低温下三者一致。接近熔点时，准谐近似的弹性常数偏高，因为它不包含非谐软化。</p>
 </details>
 <h2 id="phonons">声子<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="phonons/">声子</a></strong> 简谐声子谱、态密度和热力学量。<code>phonons</code></li>
-<li><strong><a href="force-constants/">力常数</a></strong> 由力拟合的二阶和三阶力常数。<code>force_constants</code></li>
-<li><strong><a href="bond-stiffness/">键刚度</a></strong> 沿化学键的弹簧，可给出元素任意排布的声子。<code>bond_stiffness</code></li>
-<li><strong><a href="thermal-phonons/">有限温度下的声子</a></strong> 由运动中的原子得到。<code>thermal_phonons</code> · <em>MD</em></li>
+<li><strong><a href="phonons/">声子</a></strong> 简谐声子谱、态密度和热力学性质。<code>phonons</code></li>
+<li><strong><a href="force-constants/">力常数</a></strong> 由原子受力拟合的二阶和三阶力常数。<code>force_constants</code></li>
+<li><strong><a href="bond-stiffness/">键刚度</a></strong> 每种键的刚度，由此可得元素任意排布时的声子。<code>bond_stiffness</code></li>
+<li><strong><a href="thermal-phonons/">有限温度下的声子</a></strong> 由分子动力学中原子的运动得到。<code>thermal_phonons</code> · <em>MD</em></li>
 </ul>
 </div>
 <h2 id="thermal-conductivity">热导率<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="thermal-conductivity/">由声子计算</a></strong> 弛豫时间近似，含三声子散射。<code>thermal_conductivity</code></li>
-<li><strong><a href="green-kubo/">Green–Kubo</a></strong> 由热流涨落计算，适用于晶体或液体。<code>green_kubo</code> · <em>MD</em></li>
-<li><strong><a href="hnemd/">HNEMD</a></strong> 晶体在小驱动场下。<code>hnemd</code> · <em>MD</em></li>
-<li><strong><a href="nemd/">NEMD</a></strong> 晶体置于冷热两个热浴之间。<code>nemd</code> · <em>MD</em></li>
+<li><strong><a href="thermal-conductivity/">由声子计算</a></strong> 由三声子散射计算，采用弛豫时间近似。<code>thermal_conductivity</code></li>
+<li><strong><a href="green-kubo/">Green–Kubo</a></strong> 由晶体或液体中热流的涨落计算。<code>green_kubo</code> · <em>MD</em></li>
+<li><strong><a href="hnemd/">HNEMD</a></strong> 由晶体在小驱动场下的热流计算。<code>hnemd</code> · <em>MD</em></li>
+<li><strong><a href="nemd/">NEMD</a></strong> 由高温热浴与低温热浴之间流过的热量计算。<code>nemd</code> · <em>MD</em></li>
 </ul>
 </div>
-<p><code>green_kubo</code> 和 <code>hnemd</code> 的热流需要能给出每个原子应力的势函数：EAM、对势、NEP、最多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff（<code>green_kubo</code> 也可用 LAMMPS）。</p>
+<p><code>green_kubo</code> 和 <code>hnemd</code> 需要能给出每个原子应力的势函数，即 EAM、对势、NEP、Stillinger–Weber、Tersoff 和最多一个消息层的 MIRAP 模型。<code>green_kubo</code> 还可以使用 LAMMPS。</p>
 <details class="note">
 <summary>该用哪种热导率方法</summary>
 <table>
 <thead>
 <tr>
-<th>调用</th>
-<th>包含</th>
+<th>函数</th>
+<th>包含什么</th>
 <th>代价</th>
 <th>计算器</th>
 <th>适用场合</th>
@@ -1982,52 +1982,53 @@
 <tbody>
 <tr>
 <td><code>thermal_conductivity</code></td>
-<td>简谐声子的三声子散射，弛豫时间近似</td>
-<td>两阶力常数，无需动力学</td>
-<td>任意，通过其力常数</td>
-<td>低温和中温下的晶体，按模式分解；量子占据数</td>
+<td>三个简谐声子之间的散射，采用弛豫时间近似</td>
+<td>二阶和三阶力常数，不需要动力学</td>
+<td>任意</td>
+<td>低温和中等温度下的晶体，以及每个声子的贡献</td>
 </tr>
 <tr>
 <td><code>green_kubo</code></td>
-<td>平衡态下的各阶非谐性</td>
-<td>长时间运行和多个随机种子，积分收敛缓慢</td>
-<td>EAM、对势、NEP、最多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff；LAMMPS</td>
+<td>平衡态下各阶非谐性</td>
+<td>用许多随机数种子长时间运行，因为积分收敛很慢</td>
+<td>上面列出的势函数，以及 LAMMPS</td>
 <td>晶体和液体</td>
 </tr>
 <tr>
 <td><code>hnemd</code></td>
-<td>各阶非谐性，场足够小以保持线性</td>
-<td>每个方向一次运行，比 Green–Kubo 快</td>
-<td>EAM、对势、NEP、最多一个消息层的 MIRAP、Stillinger–Weber 或 Tersoff</td>
+<td>各阶非谐性，驱动场小到响应为线性</td>
+<td>每个方向运行一次，比 Green–Kubo 快</td>
+<td>上面列出的势函数</td>
 <td>晶体</td>
 </tr>
 <tr>
 <td><code>nemd</code></td>
-<td>各阶非谐性，跨有限长度</td>
-<td>两个热浴之间的长盒子；其热导率随长度增大</td>
+<td>各阶非谐性，长度有限</td>
+<td>两个热浴之间的长盒子。热导率随其长度增大</td>
 <td>任意</td>
-<td>纳米结构和界面，长度依赖的热导率</td>
+<td>纳米结构和界面，以及热导率对长度的依赖</td>
 </tr>
 </tbody>
 </table>
-<p>三种动力学方法都把原子当作经典粒子。在德拜温度以下，声子占据数是量子的，弛豫时间近似的热导率包含这一点，动力学方法则不包含。</p>
+<p>三种分子动力学方法都把原子当作经典粒子。低于德拜温度时，声子服从量子统计，只有 <code>thermal_conductivity</code> 包含这一点。</p>
 </details>
 <h2 id="thermodynamics">热力学<a class="headerlink" href="#thermodynamics" title="Permanent link">&para;</a></h2>
 <div class="features">
 <ul>
-<li><strong><a href="quasi-harmonic/">准谐近似</a></strong> 热膨胀、体模量、热容和 Gibbs 能。<code>quasi_harmonic</code></li>
-<li><strong><a href="free-energy/">自由能</a></strong> 经典原子固体或液体的自由能。<code>free_energy</code> · <em>MD</em></li>
-<li><strong><a href="chemical-potential/">化学势差</a></strong> 合金中两种元素的化学势差，用于计算包含短程有序的固溶体自由能。<code>chemical_potential_difference</code> · <em>MD</em></li>
-<li><strong><a href="melting-point/">熔点</a></strong> 用一个盒子中的两相共存确定。<code>melting_point</code> · <em>MD</em></li>
-<li><strong><a href="shock-hugoniot/">冲击的 Hugoniot 曲线</a></strong> 由已完成的定容分子动力学运行得到。<code>shock_hugoniot</code></li>
-<li><strong><a href="phase-diagram/">二元相图</a></strong> 由自由能随成分的变化得到。<code>binary_phase_diagram</code></li>
+<li><strong><a href="quasi-harmonic/">准谐近似</a></strong> 热膨胀、体积模量、热容和 Gibbs 能。<code>quasi_harmonic</code></li>
+<li><strong><a href="free-energy/">自由能</a></strong> 由经典原子构成的固体或液体的自由能。<code>free_energy</code> · <em>MD</em></li>
+<li><strong><a href="chemical-potential/">化学势差</a></strong> 合金中两种元素的化学势之差，用来得到包含短程有序的固溶体的自由能。<code>chemical_potential_difference</code> · <em>MD</em></li>
+<li><strong><a href="melting-point/">熔点</a></strong> 由同时含有晶体及其液体的盒子得到。<code>melting_point</code> · <em>MD</em></li>
+<li><strong><a href="shock-hugoniot/">冲击的 Hugoniot 曲线</a></strong> 由已经完成的定容分子动力学运行得到。<code>shock_hugoniot</code></li>
+<li><strong><a href="phase-diagram/">二元相图</a></strong> 由几种成分下的自由能得到。<code>binary_phase_diagram</code></li>
 <li><strong><a href="pressure-temperature/">压强–温度相图</a></strong> 单一元素的相图，由各相的自由能得到。<code>pressure_temperature_diagram</code></li>
 </ul>
 </div>
-<p>热力学各项层层相依：先得到所需温度和压强下的自由能，再由它们得到相图。熔点则独立得到。</p>
+<p>计算相图时，先计算所需温度和压强下的自由能，再把它们传给相图函数。熔点的计算不需要自由能，因此可以用来检验自由能。</p>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
-<p>这些调用位于 <code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code> 中，按给出的结果命名。每个返回一个带数组和 polars 表的结果对象，可直接用于<a href="../analysis/visualization/plots/">绘图</a>和<a href="../analysis/fitting/curve-fitting/">拟合</a>。下列示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from 29f7056e2f6e -->
+<p>这些函数在五个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
+<p>下面的示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
+<!-- translated from 0ae7b7d16b4c -->
 
 
 
@@ -2070,7 +2071,7 @@
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../dft/verification/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 验证方法">
+          <a href="../simulation/parallel-tempering/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 副本交换（并行回火）">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2080,7 +2081,7 @@
                 上一页
               </span>
               <div class="md-ellipsis">
-                验证方法
+                副本交换（并行回火）
               </div>
             </div>
           </a>

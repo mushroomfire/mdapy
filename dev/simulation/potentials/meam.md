@@ -1,5 +1,10 @@
 # MEAM
 
+The modified embedded atom method (MEAM) extends the [embedded atom method](eam.md) with
+electron densities that depend on the angles between the bonds.
+`MEAM(library, elements, parameters=None)` reads the library file and the parameter file of
+`pair_style meam` of LAMMPS and computes the same results as LAMMPS:
+
 ```python
 from pathlib import Path
 
@@ -17,8 +22,9 @@ potential = MEAM("library.meam", ["Cu"])
 potential.elements, potential.rc, potential.cutoff
 ```
 
-The energy of copper in its reference crystal, fcc, against the lattice
-parameter, and the Rose function of the library:
+The parameters of an element are made so that the energy of its reference crystal follows a
+given curve, the Rose function. For copper this crystal is fcc. The example computes the
+energy for different lattice parameters and compares it with this function:
 
 ```python
 import numpy as np
@@ -45,18 +51,17 @@ with plot.style():
 
 ![The energy of fcc copper with MEAM and its Rose function](images/meam.png)
 
-*Copper of nearest neighbors in its reference crystal, its second neighbors
-screened: MEAM gives the Rose energy of the library at every lattice
-parameter, its minimum the cohesive energy 3.54 eV at 3.62 Å.*
+*Energy per atom of fcc copper against the lattice parameter: the Rose function of the
+library in gray and MEAM in blue.*
 
-`MEAM(library, elements, parameters=None)` reads a library file and a
-parameter file of `pair_style meam` of LAMMPS and computes the potential as
-LAMMPS does, with the screening of each pair by its neighbors, the reference
-structures and the options of the parameter file. The energy of an atom is
-its embedding in the background density made of the partial densities of
-its neighbors, of orders 0 to 3, and half the pair function of each of its
-neighbors, screened (see [Baskes (1992)](../../reference/references.md#baskes1992)
-and, for the second neighbors, [Lee and Baskes (2000)](../../reference/references.md#lee2000)):
+The two curves agree at every lattice parameter. The minimum is at the lattice parameter
+3.62 Å and the cohesive energy 3.54 eV of the library. In this model only the nearest
+neighbors interact, because they screen the second neighbors.
+
+## The energy
+
+The energy of an atom consists of its embedding energy in the background density
+$\bar\rho_i$ and half the pair energy with each neighbor:
 
 $$
 E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} S_{ij} \phi(r_{ij}),
@@ -66,15 +71,21 @@ E_i = F(\bar\rho_i) + \frac{1}{2} \sum_{j} S_{ij} \phi(r_{ij}),
 \Gamma_i = \sum_{l=1}^{3} t_i^{(l)} \left( \frac{\rho_i^{(l)}}{\rho_i^{(0)}} \right)^2 .
 $$
 
+The background density is made of the partial densities $\rho_i^{(0)}$ to $\rho_i^{(3)}$ of
+the neighbors. The factor $S_{ij}$ is the screening: other atoms close to the line between
+$i$ and $j$ weaken the interaction of the pair or remove it. The method is described in
+[Baskes (1992)](../../reference/references.md#baskes1992), and with second neighbors in [Lee
+and Baskes (2000)](../../reference/references.md#lee2000).
+
 ## Parameters
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `library` | str or path-like | the library file: for each element its lattice, coordination, atomic number, mass, α, β0 to β3, lattice constant, cohesive energy, A, t0 to t3, ρ0 and the form of G (ibar), over one or more lines |
-| `elements` | sequence of str, or mapping | the entries of the library to use, in the order the indices of the parameter file number them, as the names after the files in `pair_coeff` of LAMMPS. An entry named by an element, as `'Cu'`, is that element; another, as `'AlS'`, the element of its atomic number. A mapping takes the element of the atoms to an entry, as `{"Al": "AlS"}` |
-| `parameters` | str, path-like or `None` | the parameter file, lines of `keyword(indices) = value`; `None` for none, as `NULL` in LAMMPS |
-| `device` | str | `"cpu"`, or `"cuda"` to compute on an NVIDIA GPU: see [On the GPU](../gpu.md) |
-| `precision` | str or `None` | on the GPU `"mixed"` (by default) or `"double"`; the processor computes in double precision only |
+| `library` | str or path-like | the library file. It contains for each element the lattice, coordination, atomic number, mass, α, β0 to β3, lattice constant, cohesive energy, A, t0 to t3, ρ0 and the form of G (ibar), on one or more lines |
+| `elements` | sequence of str, or mapping | the entries of the library to use, as the names after the files in `pair_coeff` of LAMMPS. The indices in the parameter file refer to this order. An entry with the name of an element, such as `'Cu'`, is used for that element, and any other entry, such as `'AlS'`, for the element of its atomic number. To choose yourself, pass a mapping from the element of the atoms to the entry, such as `{"Al": "AlS"}` |
+| `parameters` | str, path-like or `None` | the parameter file, with lines of the form `keyword(indices) = value`. `None` means no file, as `NULL` in LAMMPS |
+| `device` | str | `"cpu"` (the default) or `"cuda"` for the [GPU](../gpu.md) |
+| `precision` | str or `None` | `"mixed"` (the default on the GPU) or `"double"`. The processor always computes in double precision |
 
 | Attribute | Type | Meaning |
 |---|---|---|
@@ -83,40 +94,52 @@ $$
 | `elements` | tuple of str | the elements of the atoms, in the order of the entries |
 | `masses` | (E,) float64 | the masses of the entries in amu |
 | `rc` | float64 | the cutoff of the pairs in Å |
-| `cutoff` | float64 | the radius in Å of the neighbors needed: rc, or more where an atom farther away screens a pair, up to rc C<sub>max</sub> / (2 (C<sub>max</sub> − 1)<sup>1/2</sup>) for C<sub>max</sub> above 2 |
+| `cutoff` | float64 | the radius in Å within which the neighbors are needed. It is rc, or larger if an atom farther away can screen a pair, up to rc C<sub>max</sub> / (2 (C<sub>max</sub> − 1)<sup>1/2</sup>) for C<sub>max</sub> above 2 |
 
-The keywords of the parameter file are those of LAMMPS: `Ec`, `alpha`,
-`rho0`, `delta`, `lattce`, `attrac`, `repuls`, `nn2`, `Cmin`, `Cmax`, `rc`,
-`delr`, `augt1`, `gsmooth_factor`, `re`, `ialloy`, `mixture_ref_t`,
-`erose_form`, `zbl`, `emb_lin_neg` and `bkgd_dyn`, with their defaults and
-the defaults of the alloys of LAMMPS. The reference structures are fcc, bcc,
-hcp, dia, dim and sc for an element, and also b1, b2 and l12 for a pair; the
-forms of G those of ibar 0, 1, 3, 4 and −5.
+The parameter file can contain these keywords of LAMMPS: `Ec`, `alpha`, `rho0`, `delta`,
+`lattce`, `attrac`, `repuls`, `nn2`, `Cmin`, `Cmax`, `rc`, `delr`, `augt1`,
+`gsmooth_factor`, `re`, `ialloy`, `mixture_ref_t`, `erose_form`, `zbl`, `emb_lin_neg` and
+`bkgd_dyn`. Their default values, also those for alloys, are the same as in LAMMPS.
 
-The energy of a pair and its virial are shared equally between its two
-atoms, and the part of the screening by an atom among the three; the virial
-of an atom is symmetric, as in LAMMPS. A potential whose screening reaches
-beyond rc, with C<sub>max</sub> above 2, needs neighbors up to `cutoff`;
-LAMMPS finds them only within its skin, so its results agree with these when
-rc plus the skin reaches `cutoff`.
+The reference structure of an element can be fcc, bcc, hcp, dia, dim or sc. For a pair of
+elements it can also be b1, b2 or l12. The form of G can be ibar 0, 1, 3, 4 or −5.
 
-The reference structures c11, ch4, dia3, lin, zig and tri, the `theta`
-keyword, the multi-state MEAM of `pair_style meam/ms` and the spline styles
-`meam/spline` and `meam/sw/spline` are not part of `MEAM`.
+**Values of single atoms.** The energy and the virial of a pair are divided equally between
+its two atoms. The part that comes from the screening by a third atom is divided among the
+three. As in LAMMPS, the virial of an atom is symmetric.
+
+**Screening beyond rc.** With C<sub>max</sub> above 2, atoms farther away than rc can screen
+a pair. MDAPY searches for neighbors up to `cutoff`, so it always finds them. LAMMPS finds
+them only if they are within rc plus its skin. Its results therefore agree with those of
+MDAPY only when rc plus the skin is at least `cutoff`.
+
+**Not available.** `MEAM` does not support the reference structures c11, ch4, dia3, lin, zig
+and tri, the `theta` keyword, the multi-state MEAM of `pair_style meam/ms`, or the spline
+styles `meam/spline` and `meam/sw/spline`.
 
 ## Errors
 
-`MEAM` raises `InvalidParameter` for files that cannot be read
-(for a missing one the error is a `FileNotFoundError` too); entries
-named twice, missing from the library, or two of one element without a
-mapping; an entry of an unknown lattice, a word for a number, t0 other than
-1, ρ0 not positive, or a coordination that is not that of its lattice; an
-unknown keyword of the parameter file, too few or out of range indices, a
-value that is not a number, an unknown lattice; the reference structures and
-keywords above that are not part of it; ibar other than 0, 1, 3, 4 and −5;
-`ialloy`, `erose_form` or `mixture_ref_t` out of their range; and atoms of an
-element it has no entry for.
+`MEAM` raises `InvalidParameter` for a file that cannot be read. For a missing file, this
+error is also a `FileNotFoundError`. The same error is raised for these problems in the library:
+
+- an entry that is missing or that you name twice;
+- two entries of the same element without a mapping;
+- an unknown lattice, or a coordination that does not belong to the lattice;
+- a word instead of a number, a t0 other than 1, or a ρ0 that is not positive;
+- an ibar other than 0, 1, 3, 4 and −5.
+
+In the parameter file it refuses:
+
+- an unknown keyword, or one that is not available;
+- too few indices, or indices out of range;
+- a value that is not a number, or a ρ0 that is not positive;
+- a lattice that is unknown or not available;
+- `ialloy`, `erose_form` or `mixture_ref_t` out of their range.
+
+`compute` raises `InvalidParameter` for an atom of an element that has no entry, and
+`MissingProperty` when the system has no `element` column.
 
 !!! quote "Please cite"
     [Baskes (1992)](../../reference/references.md#baskes1992); for second neighbors,
-    [Lee and Baskes (2000)](../../reference/references.md#lee2000); and the paper of the parameters.
+    [Lee and Baskes (2000)](../../reference/references.md#lee2000); and the paper of the
+    parameters.

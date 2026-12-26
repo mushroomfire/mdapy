@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1304,6 +1304,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1326,14 +1391,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1381,6 +1446,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1399,14 +1468,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1549,75 +1618,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2019,14 +2019,14 @@
 
 
 <h1 id="6-a-property-of-a-material">6. A property of a material<a class="headerlink" href="#6-a-property-of-a-material" title="Permanent link">&para;</a></h1>
-<p>Lesson 5 computed the energy of a vacancy by hand, from two energies. Most properties of
-a material take many more computations, strained boxes or displaced atoms, each relaxed;
-MDAPY does them in one call, a function of a crystal and a calculator. This lesson gets
-the elastic constants and the phonons of copper with the potential of lesson 5, in
-seconds on a laptop.</p>
+<p>In lesson 5 you computed the energy of a vacancy by hand, from two energies. Most
+properties need many more computations, for example with strained boxes or displaced
+atoms. MDAPY does all of them in one function, which takes a crystal and a calculator. In
+this lesson you compute the elastic constants and the phonons of copper with the potential
+of lesson 5. It takes seconds on a laptop.</p>
 <h2 id="relax-the-crystal">Relax the crystal<a class="headerlink" href="#relax-the-crystal" title="Permanent link">&para;</a></h2>
-<p>A property belongs to the crystal at rest, with no force on its atoms and no stress on
-its box. <code>minimize</code> with <code>cell="full"</code> relaxes both:</p>
+<p>Start from a relaxed crystal, with no force on its atoms and no stress on its box.
+<code>minimize</code> with <code>cell="full"</code> relaxes both:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
@@ -2039,9 +2039,9 @@ its box. <code>minimize</code> with <code>cell="full"</code> relaxes both:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lattice parameter 3.6150 Å
 </code></pre></div>
 <h2 id="elastic-constants">Elastic constants<a class="headerlink" href="#elastic-constants" title="Permanent link">&para;</a></h2>
-<p><code>elastic_constants</code> strains the box a little in each way that differs, relaxes the
-atoms in it and reads the stress. The constants are a 6 × 6 matrix in the order xx,
-yy, zz, yz, xz, xy; a cubic crystal has three of its own:</p>
+<p><code>elastic_constants</code> strains the box a little in each independent way, relaxes the atoms
+and computes the stress. The result is a 6 × 6 matrix in the order xx, yy, zz, yz, xz, xy.
+A cubic crystal has only three independent constants:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.elastic</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic_constants</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">elastic</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">potential</span><span class="p">)</span>
@@ -2052,13 +2052,14 @@ yy, zz, yz, xz, xy; a cubic crystal has three of its own:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>C11 168.6, C12 121.6, C44 75.4 GPa
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>bulk modulus 137.3 GPa
 </code></pre></div>
-<p>Copper measures 168, 121 and 75 GPa at room temperature, the values the potential was
-fitted to. The same result gives the moduli along any direction:
-<a href="../../../properties/elastic-constants/">Elastic constants</a>.</p>
+<p>At room temperature the measured values of copper are 168, 121 and 75 GPa. The potential
+was fitted to them. The same result also contains the moduli along any direction, as
+<a href="../../../properties/elastic-constants/">Elastic constants</a> shows.</p>
 <h2 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
-<p><code>phonons</code> displaces each atom of a supercell a little and reads the forces: the force
-constants, from which come the vibrations at any wave vector. The primitive cell of one
-atom is the cheapest to give it:</p>
+<p>Phonons are the vibrations of the crystal. <code>phonons</code> displaces the atoms of one cell in a
+supercell a little and computes the forces. From these force constants follow the
+vibrations at any wave vector. The computation is fastest with the primitive cell, which
+has one atom here:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2078,15 +2079,17 @@ atom is the cheapest to give it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>highest frequency 8.39 THz
 </code></pre></div>
 <p><img alt="The phonons of copper" src="../images/copper-phonons.png" /></p>
-<p><em>Three branches at each wave vector, two transverse and one longitudinal, which meet
-at Γ, where the crystal moves as a whole. Neutron scattering finds the transverse
-branches at X at 5.1 THz and the top of the longitudinal one at about 7.3 THz: the
-potential, fitted to energies and elastic constants, gets the first and puts the
-longitudinal branch some 15 % high.</em></p>
+<p><em>Left: the frequencies of the phonons along lines between special wave vectors. Right:
+their density of states. There are three branches, two transverse and one longitudinal,
+and they meet at Γ, where the crystal moves as a whole.</em></p>
+<p>Neutron scattering finds the transverse branches at X at 5.1 THz and the top of the
+longitudinal branch at about 7.3 THz. The potential was fitted to energies and elastic
+constants, not to phonons. It gives the first value correctly, but its longitudinal branch
+is some 15 % too high.</p>
 <h2 id="heat-in-the-vibrations">Heat in the vibrations<a class="headerlink" href="#heat-in-the-vibrations" title="Permanent link">&para;</a></h2>
-<p>The phonons give the heat capacity of the crystal, quantum mechanically: each mode
-holds its full k<sub>B</sub> T only when its quantum of energy, hν, is well below
-k<sub>B</sub> T:</p>
+<p>From the phonons, <code>thermal</code> computes the heat capacity of the crystal at each temperature.
+In classical physics it is always 3 k<sub>B</sub> per atom. In quantum mechanics a
+vibration of frequency ν contributes fully only when hν is well below k<sub>B</sub> T:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">thermal</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">thermal</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">])</span>
@@ -2095,20 +2098,20 @@ k<sub>B</sub> T:</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[0.241 0.612 0.939 0.984]
 </code></pre></div>
-<p>The heat capacity over its classical value 3 k<sub>B</sub> per atom, at 50, 100, 300 and
-600 K: at room temperature copper is nearly classical; at 50 K most of its modes are
-frozen.</p>
+<p>These are the heat capacities at 50, 100, 300 and 600 K, divided by the classical value.
+At room temperature copper is nearly classical. At 50 K most of its vibrations are frozen.</p>
 <h2 id="any-calculator">Any calculator<a class="headerlink" href="#any-calculator" title="Permanent link">&para;</a></h2>
-<p>The calls take any calculator: a <a href="../../../simulation/potentials/nep/">NEP</a> model, the
-<a href="../../../dft/">DFT</a> or LAMMPS, in place of <code>potential</code>. <a href="../../../properties/">Properties</a>
-lists them all, from defect energies to melting points, and those that run molecular
-dynamics at a temperature.</p>
+<p>These functions work with any calculator in place of <code>potential</code>, for example a
+<a href="../../../simulation/potentials/mirap/">MIRAP</a> or <a href="../../../simulation/potentials/nep/">NEP</a>
+model, the <a href="../../../dft/">DFT</a> or LAMMPS. <a href="../../../properties/">Properties</a>
+lists all of them, from defect energies to melting points, and says which ones run
+molecular dynamics.</p>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Compute the elastic constants with <code>relax=False</code>, the atoms kept where the strain
-   puts them. Why does copper not change?</li>
-<li>Compute the phonons of aluminium with <code>EAM.zhou(["Al"])</code> and a lattice parameter of
-   4.05 Å. Is it softer than copper?</li>
+<li>Compute the elastic constants with <code>relax=False</code>. The atoms then stay where the strain
+   puts them. Why do the constants of copper not change?</li>
+<li>Compute the elastic constants and the phonons of aluminum with <code>EAM.zhou(["Al"])</code> and
+   a lattice constant of 4.05 Å. Is it softer than copper?</li>
 </ol>
 <details class="note">
 <summary>An answer</summary>
@@ -2116,24 +2119,25 @@ dynamics at a temperature.</p>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">clamped</span><span class="o">.</span><span class="n">constants</span> <span class="o">-</span> <span class="n">elastic</span><span class="o">.</span><span class="n">constants</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>  <span class="c1"># 0: every atom of</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># fcc copper is a center of symmetry, so a strain moves no atom off its place</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">aluminium</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">])</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">aluminum</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Al"</span><span class="p">])</span>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">al</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">al</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminium</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">c</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminium</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">al</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminum</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">c</span> <span class="o">=</span> <span class="n">elastic_constants</span><span class="p">(</span><span class="n">al</span><span class="p">,</span> <span class="n">aluminum</span><span class="p">)</span><span class="o">.</span><span class="n">constants</span>
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"C11 </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, C12 </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, C44 </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GPa"</span><span class="p">)</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">top</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive_cell</span><span class="p">(</span><span class="n">al</span><span class="p">),</span> <span class="n">aluminium</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">top</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">primitive_cell</span><span class="p">(</span><span class="n">al</span><span class="p">),</span> <span class="n">aluminum</span><span class="p">)</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">)</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
 <a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"highest frequency </span><span class="si">{</span><span class="n">top</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> THz"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>C11 105.5, C12 59.8, C44 27.8 GPa
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>highest frequency 9.09 THz
 </code></pre></div>
-<p>Aluminium is softer, as its constants say, yet it vibrates faster than copper's
-8.39 THz: a frequency grows as the square root of a stiffness over a mass, and an
-atom of aluminium weighs 27 u against 63.5 u.</p>
+<p>Aluminum is softer, as its elastic constants show, but its highest frequency is
+above the 8.39 THz of copper. A frequency grows with the square root of the stiffness
+over the mass, and an aluminum atom has a mass of only 27 u, against 63.5 u for
+copper.</p>
 </details>
-<p>Next: <a href="../trajectories/">a nanoparticle melts</a>. See also
-<a href="../../../properties/elastic-constants/">Elastic constants</a>,
-<a href="../../../properties/phonons/">Phonons</a> and <a href="../../../properties/">Properties</a>.</p>
+<p>Next: <a href="../trajectories/">a nanoparticle melts</a>. See also <a href="../../../properties/elastic-constants/">Elastic
+constants</a>, <a href="../../../properties/phonons/">Phonons</a>
+and <a href="../../../properties/">Properties</a>.</p>
 
 
 

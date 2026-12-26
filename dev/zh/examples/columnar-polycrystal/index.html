@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2186,9 +2186,10 @@
 
 
 <h1 id="_1">六边形排布的柱状晶粒<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>柱状多晶中的晶粒都沿盒子的某一个轴贯穿整个盒子，因此晶界是平行于该轴的平面：这是一种准二维多晶，很薄，模拟起来很快。将种子点放在三角点阵上，晶粒就是正六边形。本页构建这样一个柱轴沿 [111] 的铜多晶，旋转各晶粒使每条晶界都是大角晶界，然后进行弛豫。</p>
+<p>在柱状多晶中，每个晶粒都沿一个轴贯穿盒子，晶界是平行于该轴的平面。这样的多晶几乎是二维的，因此可以很薄，模拟起来很快。如果种子点位于三角点阵上，晶粒就是正六边形。</p>
+<p>本页构建柱轴沿 [111] 的铜柱状多晶，旋转各晶粒，使每条晶界都是大角晶界，然后弛豫原子。</p>
 <h2 id="the-unit-along-the-columns">沿柱轴的结构单元<a class="headerlink" href="#the-unit-along-the-columns" title="Permanent link">&para;</a></h2>
-<p>柱体沿 z 方向，因此结构单元的 z 轴沿 [111]；绕 [111] 旋转 120° 后，fcc 看起来没有变化，旋转 60° 则得到它的孪晶。</p>
+<p>柱体沿 z 方向，因此结构单元的 [111] 方向沿 z。绕 [111] 旋转 120° 后 fcc 不变，旋转 60° 则得到它的孪晶。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2200,7 +2201,7 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">unit</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 6.26 Å，三个 (111) 面</span>
 </code></pre></div>
 <h2 id="seeds-on-a-triangular-lattice">三角点阵上的种子点<a class="headerlink" href="#seeds-on-a-triangular-lattice" title="Permanent link">&para;</a></h2>
-<p>一个 <span class="arithmatex">\(d \times d\sqrt{3}\)</span> 的矩形包含间距为 <span class="arithmatex">\(d\)</span> 的三角点阵的两个格点。将它重复 3 × 2 次，得到十二个宽 40 Å 的晶粒：</p>
+<p><span class="arithmatex">\(d \times d\sqrt{3}\)</span> 的矩形包含间距为 <span class="arithmatex">\(d\)</span> 的三角点阵的两个格点。把它重复 3 × 2 次，得到十二个宽 40 Å 的晶粒：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">d</span> <span class="o">=</span> <span class="mf">40.0</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">pair</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="n">d</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
@@ -2214,7 +2215,8 @@
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span>  <span class="c1"># 12</span>
 </code></pre></div>
 <h2 id="turns-about-the-column-axis">绕柱轴旋转<a class="headerlink" href="#turns-about-the-column-axis" title="Permanent link">&para;</a></h2>
-<p>每个晶粒绕 z 轴旋转各自的角度。绕 [111] 旋转 120° 后 fcc 看起来没有变化，所以两个晶粒的取向最多相差 60°，此时二者互为孪晶；相差小于约 15° 时，晶界是一排分立的位错，弛豫几乎可以把它们消除。三角点阵的格点可以分成三类，使相邻格点总不同类：三类的角度取 0°、20° 和 40°，每个晶粒再各自加上一点角度，这样每条晶界都是大角晶界。</p>
+<p>每个晶粒绕 z 旋转各自的角度。由于 fcc 旋转 120° 后看起来不变，两个晶粒最多相差 60°，相差 60° 时互为孪晶。如果相差小于约 15°，晶界就只是一排分立的位错。</p>
+<p>三角点阵的格点可以分成三类，使任意两个相邻格点都不同类。给这三类分别取角度 0°、20° 和 40°，再给每个晶粒加上一个小的随机角度，这样每条晶界都是大角晶界。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">rotations_about</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">family</span> <span class="o">=</span> <span class="p">[</span>
@@ -2224,13 +2226,13 @@
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">angles</span> <span class="o">=</span> <span class="mf">20.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">family</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">))</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">rotations</span> <span class="o">=</span> <span class="n">rotations_about</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">angles</span><span class="p">)</span>
 </code></pre></div>
-<p>盒子在 z 方向不比结构单元长，因此得到的是柱状多晶：盒子在该方向取结构单元的长度，每个晶粒都贯穿盒子。</p>
+<p>盒子沿 z 不比结构单元长，因此得到的是柱状多晶。<code>build_polycrystal</code> 把盒子沿 z 的长度设为结构单元的长度，每个晶粒都贯穿它。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">box</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">([</span><span class="n">cells</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">cells</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">])</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">columns</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">box</span><span class="p">,</span> <span class="n">seeds</span><span class="p">,</span> <span class="n">orientations</span><span class="o">=</span><span class="n">rotations</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">),</span> <span class="n">columns</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 8531 个原子，6.26 Å</span>
 </code></pre></div>
 <h2 id="relax">弛豫<a class="headerlink" href="#relax" title="Permanent link">&para;</a></h2>
-<p>用 Zhou 等人的铜 EAM 势弛豫原子位置：</p>
+<p>用 Zhou 等人的铜 EAM 势函数弛豫原子位置：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2239,7 +2241,7 @@
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">result</span><span class="o">.</span><span class="n">converged</span>  <span class="c1"># True</span>
 </code></pre></div>
 <h2 id="every-boundary-is-of-high-angle">每条晶界都是大角晶界<a class="headerlink" href="#every-boundary-is-of-high-angle" title="Permanent link">&para;</a></h2>
-<p>一个晶粒中的原子在另一个晶粒中有近邻时，这两个晶粒即相接。它们的取向差是两者旋转角之差对 [111] 轴的 120° 取模：</p>
+<p>如果一个晶粒中的某个原子在另一个晶粒中有近邻，这两个晶粒就相接。它们的取向差是两者角度之差；由于 [111] 轴的对称性，相差 120° 的整数倍视为相同：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">grain</span> <span class="o">=</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"grain"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">nl</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">NeighborList</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">relaxed</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">)</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">across</span> <span class="o">=</span> <span class="n">grain</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">grain</span><span class="p">[</span><span class="n">nl</span><span class="o">.</span><span class="n">j</span><span class="p">]</span>
@@ -2251,7 +2253,7 @@
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">misorientation</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">misorientation</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># 17.2 度和 42.6 度</span>
 </code></pre></div>
 <h2 id="a-picture">图像<a class="headerlink" href="#a-picture" title="Permanent link">&para;</a></h2>
-<p>沿柱体方向俯视，分别按结构和按晶粒着色：</p>
+<p>沿柱体方向观察，原子分别按结构和按晶粒着色：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
@@ -2280,7 +2282,7 @@
 <table>
 <thead>
 <tr>
-<th>按结构：fcc 为蓝色，其他为白色</th>
+<th>按结构：fcc 为蓝色，hcp 为红色，bcc 为琥珀色，其他为白色</th>
 <th>按晶粒</th>
 </tr>
 </thead>
@@ -2291,7 +2293,7 @@
 </tr>
 </tbody>
 </table>
-<p>弛豫之后每条晶界都保留下来，呈一条连续的白色原子线。</p>
+<p>弛豫之后，所有晶界都仍然存在，其中大多数是连续的白色原子线。线上的缺口是晶体连续的地方，大多出现在只相差约 20° 的晶粒之间。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../structures/build/polycrystals/">多晶与孪晶</a>和<a href="../../simulation/minimize/">能量最小化</a>。</li>
@@ -2299,7 +2301,7 @@
 <li><a href="../../analysis/cna/">共近邻分析</a>和<a href="../../analysis/visualization/rendering/">渲染</a>。</li>
 </ul>
 <p>下一篇：<a href="../gradient-polycrystals/">梯度多晶</a>。</p>
-<!-- translated from 3791bb9df8b8 -->
+<!-- translated from dc3e1070046d -->
 
 
 

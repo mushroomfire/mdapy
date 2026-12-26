@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1768,7 +1768,7 @@
 
 
 <h1 id="_1">训练势函数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><a href="../../mlip/training/"><code>train_mirap</code></a> 与 <a href="https://github.com/mushroomfire/mirap">mirap</a>（一个 PyTorch 程序）的 <code>mirap train</code>，在同一块 GPU 上从同一个输入文件训练相同的 <a href="../../simulation/potentials/mirap/">MIRAP</a> 模型。mirap 以编译方式运行，这是它最快的方式。</p>
+<p>本页比较 MDAPY 的 <a href="../../mlip/training/"><code>train_mirap</code></a> 和 <a href="https://github.com/mushroomfire/mirap">mirap</a> 的命令 <code>mirap train</code>，后者是一个 PyTorch 程序。两者在同一块 GPU 上，用同一个输入文件训练同样的 <a href="../../simulation/potentials/mirap/">MIRAP</a> 模型。mirap 在运行时先编译模型，这是它最快的方式。</p>
 <table>
 <thead>
 <tr>
@@ -1787,7 +1787,7 @@
 <td style="text-align: right;">6 886 241</td>
 <td style="text-align: right;">16</td>
 <td>128 个构型</td>
-<td>不含专家</td>
+<td>不使用成分专家</td>
 </tr>
 <tr>
 <td>UNEP-v1 的四分之一</td>
@@ -1795,7 +1795,7 @@
 <td style="text-align: right;">1 705 560</td>
 <td style="text-align: right;">16</td>
 <td>32 个构型</td>
-<td>X 档，不含专家</td>
+<td>X，不使用成分专家</td>
 </tr>
 <tr>
 <td>MatPES</td>
@@ -1803,18 +1803,18 @@
 <td style="text-align: right;">3 049 029</td>
 <td style="text-align: right;">89</td>
 <td>约 30 000 个原子</td>
-<td>含 8 个专家</td>
+<td>有 8 组成分专家</td>
 </tr>
 </tbody>
 </table>
-<p>UNEP-v1 是 <a href="../../reference/references/#song2024">Song et al. (2024)</a> 的训练集，包含金属及其合金；MatPES 是 <a href="../../reference/references/#kaplan2025">Kaplan et al. (2025)</a> 中保留用于训练的 PBE 结构，覆盖整个周期表。用于 X 档的四分之一是一次随机抽取的。十分之一的构型留出，其中四分之一的案例留出 2300 个；截断半径为 6 Å 和 5 Å，X 档的学习率为 1e-3，其他设置取两个程序共同的默认值。</p>
+<p>UNEP-v1 是 <a href="../../reference/references/#song2024">Song 等 (2024)</a> 的金属及其合金的训练集。MatPES 是 <a href="../../reference/references/#kaplan2025">Kaplan 等 (2025)</a> 的 r²SCAN 计算的数据集，版本 2025.2，有 89 种元素，遍布整个周期表。约十分之一的构型留出来用于验证，截断半径是 6 Å 和 5 Å。X 档用 UNEP-v1 的四分之一训练，这四分之一是一次随机抽取的，其中留出 2300 个构型，学习率为 1e-3。其他设置都是两个程序共同的默认值。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）和 Intel Xeon Gold 6134 的 6 个核心；S、M 和 L 在一个作业中，XL 在另一个作业中，X 在第三个作业中，每个作业都运行两个程序：</p>
+<p>训练在一块 NVIDIA Tesla V100-PCIE-32GB（驱动 580.173.02）上运行，使用一颗 Intel Xeon Gold 6134 的 6 个核。S、M 和 L 三档在一个作业中运行，XL 在另一个作业中运行，X 在第三个作业中运行，每个作业都运行两个程序：</p>
 <ul>
-<li>MDAPY 2.4.0a2，分支 <code>mirap-train</code>（XL 用 <code>mirap-train-xl</code>，X 用 <code>mirap-train-x</code>），用 CUDA 12.6.2 和 GCC 13.3.0 构建。</li>
-<li>mirap 1.1.0，配合面向 CUDA 12.6 的 PyTorch 2.14.0。</li>
+<li>MDAPY 2.4.0a2，用 CUDA 12.6.2 和 GCC 13.3.0 从分支 <code>mirap-train</code> 构建，XL 则从 <code>mirap-train-xl</code> 构建，X 从 <code>mirap-train-x</code> 构建。</li>
+<li>mirap 1.1.0，使用面向 CUDA 12.6 的 PyTorch 2.14.0。</li>
 </ul>
-<p>一个 epoch 的时间（秒）：每个训练构型过一遍，并计算全部构型的误差；以及程序数组在 GPU 上占用的最大内存；X 档为驱动显示的全部占用。</p>
+<p>表中列出一个 epoch 的时间，单位是秒。在一个 epoch 中，程序用每个训练构型训练一次，并计算所有构型的误差。显存是程序的数组在 GPU 上占用的最大值。X 档的数值则是驱动程序显示的 GPU 上占用的全部显存。</p>
 <table>
 <thead>
 <tr>
@@ -1912,23 +1912,23 @@
 </tbody>
 </table>
 <ul>
-<li><strong>一个 epoch</strong> mirap 用时是 MDAPY 的 1.4 到 1.9 倍，MatPES 上的 S 档为 1.1 倍。</li>
-<li>mirap 在 GPU 上占用的<strong>内存</strong>是 MDAPY 的 1.9 到 4.4 倍。</li>
-<li>mirap 的<strong>第一个 epoch</strong>（它在此期间编译）需 141 到 361 s，X 档在已有先前运行的编译结果时需 670 s；MDAPY 的第一个 epoch 与其他 epoch 用时相同。</li>
+<li><strong>一个 epoch</strong>：mirap 所用的时间是 MDAPY 的 1.4 到 1.9 倍，只有 MatPES 上的 S 是 1.1 倍。</li>
+<li><strong>显存</strong>：mirap 占用的显存是 MDAPY 的 1.9 到 4.4 倍。</li>
+<li><strong>第一个 epoch</strong>：mirap 需要 141 到 361 s，因为它在这时编译模型。X 档需要 670 s，尽管当时已有先前运行编译好的代码。MDAPY 的第一个 epoch 与其他 epoch 一样快。</li>
 </ul>
 <h2 id="how-it-was-measured">测量方法<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
 <ul>
-<li>每个训练运行五个 epoch；X 档用 MDAPY 运行两个，用 mirap 运行三个。时间取各程序写在其 <code>loss.out</code> 中的值，即第一个 epoch（mirap 在其中编译）之后各 epoch 的中位数。</li>
-<li>两个程序中每个 epoch 后写检查点的时间都不计入该时间，第一个 epoch 之前读取构型和最后一个 epoch 之后最终模型的误差计算也不计入。</li>
+<li>每次训练运行五个 epoch，只有 X 档用 MDAPY 运行两个，用 mirap 运行三个。时间取自各程序写出的 <code>loss.out</code>。表中是第一个 epoch 之后各 epoch 的中位数，所以 mirap 编译所用的时间不计入。</li>
+<li>对两个程序，这个时间都不包括：第一个 epoch 之前读取构型，每个 epoch 之后写检查点，以及最后一个 epoch 之后计算最终模型的误差。</li>
 </ul>
 <h2 id="running-it">运行<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
-<p>比较脚本是源码仓库中的 <code>benchmarks/mirap_training.py</code>。它写出两个程序读取的输入文件，并运行其中之一：</p>
+<p>脚本是源码仓库中的 <code>benchmarks/mirap_training.py</code>。它写出两个程序都读取的输入文件，并运行其中一个程序：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>input<span class="w"> </span>unep.xyz<span class="w"> </span>M<span class="w"> </span>unep-M.toml<span class="w"> </span><span class="nv">batch_size</span><span class="o">=</span><span class="m">128</span><span class="w"> </span><span class="nv">mole_experts</span><span class="o">=</span><span class="nb">false</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>input<span class="w"> </span>matpes.xyz<span class="w"> </span>M<span class="w"> </span>matpes-M.toml<span class="w"> </span><span class="nv">batch_atoms</span><span class="o">=</span><span class="m">30000</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>mdapy<span class="w"> </span>unep-M.toml<span class="w"> </span>unep-M-mdapy
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>python<span class="w"> </span>benchmarks/mirap_training.py<span class="w"> </span>mirap<span class="w"> </span>unep-M.toml<span class="w"> </span>unep-M-mirap
 </code></pre></div>
-<!-- translated from 79ed73ffb0bb -->
+<!-- translated from 150e22ccffec -->
 
 
 

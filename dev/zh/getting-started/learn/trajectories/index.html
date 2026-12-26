@@ -358,13 +358,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -380,13 +380,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -431,28 +453,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1110,7 +1110,7 @@
   <a href="#look-at-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        观察一下
+        看一看
       
     </span>
   </a>
@@ -1121,7 +1121,7 @@
   <a href="#keep-it-in-a-file-and-read-it-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        存成文件并读回
+        保存到文件，再读回来
       
     </span>
   </a>
@@ -1317,6 +1317,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1339,14 +1404,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1394,6 +1459,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1412,14 +1481,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1562,75 +1631,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1993,7 +1993,7 @@
   <a href="#look-at-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        观察一下
+        看一看
       
     </span>
   </a>
@@ -2004,7 +2004,7 @@
   <a href="#keep-it-in-a-file-and-read-it-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        存成文件并读回
+        保存到文件，再读回来
       
     </span>
   </a>
@@ -2043,9 +2043,9 @@
 
 
 <h1 id="7">7. 纳米颗粒的熔化<a class="headerlink" href="#7" title="Permanent link">&para;</a></h1>
-<p>第 4 课从文件中读取轨迹（一系列原子体系）。本课生成一条轨迹：加热一个铜纳米颗粒直到熔化，并观察整个过程。分子动力学在 MDAPY 内部用它的铜 EAM 势运行；在笔记本电脑上约半分钟。</p>
+<p>在第 4 课中，你从文件读取了轨迹，即一系列体系。本课由你自己生成一条轨迹：把一个铜纳米颗粒加热到熔化，并观察这个过程。分子动力学在 MDAPY 自身中运行，在笔记本电脑上约需半分钟。</p>
 <h2 id="set-up">准备<a class="headerlink" href="#set-up" title="Permanent link">&para;</a></h2>
-<p>颗粒放在一个非周期盒子的中央。势函数是 MDAPY 自带的，无需下载任何东西：</p>
+<p>与第 2 课一样，从晶体中切出颗粒，再把它放在一个大的非周期盒子的中央。势函数与第 5 课相同：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2064,7 +2064,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>1436
 </code></pre></div>
 <h2 id="heat-it">加热<a class="headerlink" href="#heat-it" title="Permanent link">&para;</a></h2>
-<p>给原子赋予速度，让它们在 300 K 下平衡，然后在 60 ps 内升温到 1500 K。<code>save_every=500</code> 每 500 步保存一次原子：</p>
+<p>先给原子随机的速度，让它们在 300 K 下稳定下来。然后温度在 60 ps 内从 300 K 升到 1500 K。使用 <code>save_every=500</code> 时，引擎每 500 步保存一次原子：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">particle</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
@@ -2079,9 +2079,9 @@
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  columns:  element, positions (3), velocities (3), image (3)
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  info:     timestep = 2500, time = 5
 </code></pre></div>
-<p><code>frames</code> 是由普通原子体系组成的元组，因此你学过的一切都适用于其中的每一个。轨迹分析接受整个序列。<code>thermo</code> 是沿运行过程记录的温度、能量等的 polars 表。</p>
+<p><code>frames</code> 是由普通体系组成的元组，因此前面各课的一切都可以用在其中的每一个上。<code>thermo</code> 是一张 polars 表，包含模拟过程中的温度、能量和其他量。</p>
 <h2 id="one-number-per-frame">每帧一个数<a class="headerlink" href="#one-number-per-frame" title="Permanent link">&para;</a></h2>
-<p><code>TimeSeries</code> 每帧给出一个数，这里来自你自己写的函数。针对单帧的函数可以使用前面各课的任何内容：</p>
+<p><code>TimeSeries</code> 为每一帧计算一个数。你可以给它自己的函数，这里的函数返回 fcc 原子的比例。然后 <code>np.interp</code> 求出每一帧所在时刻的温度和能量：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonNeighborAnalysis</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2108,9 +2108,9 @@
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/melting"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="fcc 原子占比和能量随温度的变化" src="../../../../getting-started/learn/images/melting.png" /></p>
-<p><em>到约 1200 K 时已没有 fcc 原子，在此过程中能量上升得更快：这就是熔化热。块体铜在 1358 K 熔化。3 nm 的颗粒熔化得更早，因为它有许多结合较弱的表面原子。</em></p>
-<h2 id="look-at-it">观察一下<a class="headerlink" href="#look-at-it" title="Permanent link">&para;</a></h2>
-<p>选三帧：开始、中间和结束。按结构着色可以看到表面先熔化，而内部仍保留着晶体：</p>
+<p><em>fcc 原子的比例和每个原子的能量随温度的变化。到大约 1200 K 时，已经没有 fcc 原子。在此之前能量上升得更快，因为熔化要吸收热量。块体铜在 1358 K 熔化。3 nm 的颗粒熔化得更早，因为它有许多原子在表面上，结合得较弱。</em></p>
+<h2 id="look-at-it">看一看<a class="headerlink" href="#look-at-it" title="Permanent link">&para;</a></h2>
+<p>画出三帧：开始、中间和结束。按结构着色后可以看到，表面先熔化，而内部仍是晶体：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frame</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"start"</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"middle"</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="mi">35</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"end"</span><span class="p">,</span> <span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])):</span>
@@ -2129,9 +2129,9 @@
 <p><img alt="开始" src="../../../../getting-started/learn/images/melt-start.png" width="32%" />
 <img alt="中间" src="../../../../getting-started/learn/images/melt-middle.png" width="32%" />
 <img alt="结束" src="../../../../getting-started/learn/images/melt-end.png" width="32%" /></p>
-<p><em>切成两半，温度分别约为 300 K、1000 K 和 1500 K。</em></p>
-<h2 id="keep-it-in-a-file-and-read-it-back">存成文件并读回<a class="headerlink" href="#keep-it-in-a-file-and-read-it-back" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.io.write</code> 接受整个序列，<code>read_trajectory</code> 打开文件时不读取帧内容，和第 4 课一样：</p>
+<p><em>切成两半的颗粒，温度约为 300 K、1000 K 和 1500 K。fcc 原子为蓝色。</em></p>
+<h2 id="keep-it-in-a-file-and-read-it-back">保存到文件，再读回来<a class="headerlink" href="#keep-it-in-a-file-and-read-it-back" title="Permanent link">&para;</a></h2>
+<p><code>write</code> 把所有的帧保存在一个文件中。与第 4 课一样，<code>read_trajectory</code> 打开文件时并不读取各帧，所以你可以每十帧取一帧，只读取这些帧：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"melt.xyz"</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
@@ -2142,14 +2142,14 @@
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">again</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="p">(</span><span class="n">fcc_fraction</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">every_tenth</span><span class="p">)</span>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">again</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 </code></pre></div>
-<p>不同计算机上的熔化过程略有差异，因此你得到的数字也可能略有不同：</p>
+<p>这些数是每十帧取一帧得到的 fcc 原子比例。不同计算机上的熔化过程略有不同，所以你得到的数也可能不同：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>61
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[0.61 0.6  0.49 0.26 0.06 0.   0.  ]
 </code></pre></div>
 <h2 id="try-it">动手试试<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
-<li>分别在最后 20 帧和最初 20 帧上计算 <a href="../../../analysis/lindemann/">Lindemann 指数</a>：<code>LindemannIndex().compute(frames[-20:])</code>。</li>
-<li>把颗粒做大一些，半径取 25 Å。它会更晚熔化吗？</li>
+<li><a href="../../../analysis/lindemann/">Lindemann 指数</a>衡量原子之间的距离涨落有多大，在固体中很小，在液体中很大。用 <code>LindemannIndex().compute(frames[-20:])</code> 计算最后 20 帧的值，再计算最初 20 帧的值。</li>
+<li>把颗粒加大到半径 25 Å。它的熔化温度更高吗？</li>
 </ol>
 <details class="note">
 <summary>参考答案</summary>
@@ -2160,7 +2160,7 @@
 </code></pre></div>
 </details>
 <p>下一课：<a href="../load/">受载的晶体</a>。另见<a href="../../../simulation/running/">分子动力学</a>、<a href="../../../structures/trajectory/">轨迹</a>和<a href="../../../analysis/time-series/">时间序列</a>。</p>
-<!-- translated from ad9a9eb096a6 -->
+<!-- translated from c8f51f572125 -->
 
 
 

@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2140,15 +2140,18 @@
 
 
 <h1 id="a-molecular-polycrystal">A molecular polycrystal<a class="headerlink" href="#a-molecular-polycrystal" title="Permanent link">&para;</a></h1>
-<p>A crystal of molecules must not be cut at its grain boundaries. With a <code>molecule</code> column in
-its unit, <a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> keeps each molecule whole:
-a molecule belongs to the grain that holds its center, and of molecules too close to each
-other whole ones are removed. This page builds a polycrystal of ice and checks it.</p>
+<p>In a polycrystal of molecules, the grain boundaries must not cut through a molecule. If
+the unit has a <code>molecule</code> column,
+<a href="../../structures/build/polycrystals/"><code>build_polycrystal</code></a> keeps each molecule whole. A
+molecule belongs to the grain that contains its center, and where molecules are too close
+to each other, whole molecules are removed. This page builds a polycrystal of ice and
+checks it.</p>
 <h2 id="the-unit">The unit<a class="headerlink" href="#the-unit" title="Permanent link">&para;</a></h2>
-<p>MDAPY has no builder for molecular crystals, so the unit comes from a file or from a few lines
-of code. Here it is cubic ice: the oxygen atoms on a diamond lattice, each with two hydrogen
-atoms along two of its four bonds, so that each bond holds one hydrogen. The <code>molecule</code> column
-says which atoms belong together, and the topology holds their bonds and angles:</p>
+<p>MDAPY has no function that builds molecular crystals, so the unit comes from a file or
+from a few lines of code. Here it is cubic ice. The oxygen atoms form a diamond lattice,
+and each has two hydrogen atoms along two of its four bonds, so that there is one hydrogen
+atom on each bond. The <code>molecule</code> column says which atoms belong together, and the
+topology contains their bonds and angles:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span><span class="p">,</span> <span class="n">build_polycrystal</span>
@@ -2174,28 +2177,31 @@ says which atoms belong together, and the topology holds their bonds and angles:
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="p">)</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">)</span>
 </code></pre></div>
-<p>A file without molecules gets them from <a href="../../analysis/species/"><code>ChemicalSpecies</code></a>:
+<p>If you read a crystal from a file without a <code>molecule</code> column,
+<a href="../../analysis/species/"><code>ChemicalSpecies</code></a> can find the molecules:
 <code>unit.with_columns(ChemicalSpecies().compute(unit))</code>.</p>
 <h2 id="the-polycrystal">The polycrystal<a class="headerlink" href="#the-polycrystal" title="Permanent link">&para;</a></h2>
-<p>The call is the same as for atoms. No two atoms of different molecules stay closer than
-<code>min_distance</code>. Its default is 0.7 times the nearest distance between molecules in the unit,
-here 1.25 Å. At 1.78 Å, just under the 1.79 Å of a hydrogen bond in the crystal, no two
-molecules are left within the reach of a chemical bond:</p>
+<p>You call the function as for a crystal of atoms. No two atoms of different molecules stay
+closer than <code>min_distance</code>. By default, it is 0.7 times the nearest distance between
+molecules in the unit, here 1.25 Å. The example sets 1.78 Å, just below the 1.79 Å of a
+hydrogen bond in the crystal, so that no two molecules are close enough for a chemical
+bond:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">ice</span> <span class="o">=</span> <span class="n">build_polycrystal</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">mp</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span><span class="mf">100.0</span><span class="p">),</span> <span class="mi">8</span><span class="p">,</span> <span class="n">min_distance</span><span class="o">=</span><span class="mf">1.78</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">ice</span><span class="p">[</span><span class="s2">"molecule"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span>  <span class="c1"># 29805 molecules, 89415 atoms</span>
 </code></pre></div>
 <h2 id="are-the-molecules-whole">Are the molecules whole?<a class="headerlink" href="#are-the-molecules-whole" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/species/"><code>ChemicalSpecies</code></a> finds the molecules from the distances
-alone, without the <code>molecule</code> column:</p>
+<p><a href="../../analysis/species/"><code>ChemicalSpecies</code></a> finds the molecules from the distances alone
+and does not use the <code>molecule</code> column:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChemicalSpecies</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">ChemicalSpecies</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">ice</span><span class="p">)</span><span class="o">.</span><span class="n">counts</span><span class="p">()</span>  <span class="c1"># H2O 29805, and nothing else</span>
 </code></pre></div>
-<p>The bonds and the angles follow the molecules, and the <code>image</code> column tells how to put together
-those that the box wraps, so <code>mdapy.io.write("ice.data", ice)</code> makes a data file for LAMMPS.</p>
+<p>The topology contains the bonds and angles of the molecules that are left. The box cuts
+some molecules at its faces, and the <code>image</code> column tells how to put them together again.
+<code>mdapy.io.write("ice.data", ice)</code> therefore writes a complete data file for LAMMPS.</p>
 <h2 id="which-ice">Which ice?<a class="headerlink" href="#which-ice" title="Permanent link">&para;</a></h2>
-<p><a href="../../analysis/chill-plus/">CHILL+</a> looks at the oxygen atoms alone: cubic ice inside
-the grains, and other structures at the boundaries.</p>
+<p><a href="../../analysis/chill-plus/">CHILL+</a> needs only the oxygen atoms. It finds cubic ice inside
+the grains and other structures at the boundaries.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.identify</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChillPlus</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2232,10 +2238,11 @@ the grains, and other structures at the boundaries.</p>
 <a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">write_png</span><span class="p">(</span><span class="s2">"images/molecular-polycrystal.png"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">structures</span><span class="p">,</span> <span class="n">molecules</span><span class="p">]))</span>
 </code></pre></div>
 <p><img alt="A polycrystal of ice" src="../images/molecular-polycrystal.png" /></p>
-<p><em>Left: the oxygen atoms of the lower half of the box, by the structure CHILL+ finds. Right: a
-slab of whole molecules, by grain, with the bonds of the topology.</em></p>
-<p>At the boundaries the hydrogen bonds do not follow the rules of ice, so relax the polycrystal
-with a potential for water before computing anything that depends on them.</p>
+<p><em>Left: the oxygen atoms of the lower half of the box, colored by the structure that CHILL+
+finds. Right: a slab of whole molecules, colored by grain, with the bonds of the
+topology.</em></p>
+<p>At the boundaries, the hydrogen bonds do not follow the rules of ice. If you compute
+anything that depends on them, first relax the polycrystal with a potential for water.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../structures/build/polycrystals/">Polycrystals and twins</a>.</li>

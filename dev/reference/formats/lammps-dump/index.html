@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1715,6 +1715,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1986,6 +1997,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2017,10 +2039,10 @@
 
 
 <h1 id="lammps-dump">LAMMPS dump<a class="headerlink" href="#lammps-dump" title="Permanent link">&para;</a></h1>
-<p>The format <code>lammps-dump</code> reads and writes the text dump files of the LAMMPS
-<code>dump atom</code> and <code>dump custom</code> commands, following LAMMPS stable_30Sep2026,
-with any number of frames. Files with extension <code>.dump</code> or <code>.lammpstrj</code>, or
-names starting with <code>dump.</code>, are recognized.</p>
+<p>MDAPY reads and writes the text files of the LAMMPS commands <code>dump atom</code> and <code>dump custom</code>,
+as LAMMPS stable_30Sep2026 writes them, with any number of frames. <code>read</code> and <code>write</code>
+recognize the format <code>lammps-dump</code> by the extension <code>.dump</code> or <code>.lammpstrj</code>, or by a name that
+starts with <code>dump.</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2055,31 +2077,31 @@ names starting with <code>dump.</code>, are recognized.</p>
 <tr>
 <td><code>units</code></td>
 <td>str</td>
-<td>from the file, else <code>"metal"</code></td>
-<td><code>"metal"</code> or <code>"real"</code>. Reading: overrides <code>ITEM: UNITS</code>. Writing: the units of the file.</td>
+<td>reading: from the file, else <code>"metal"</code>; writing: <code>"metal"</code></td>
+<td><code>"metal"</code> or <code>"real"</code>. Reading: the units of the file, whatever its <code>ITEM: UNITS</code> says. Writing: the units to write. MDAPY does not remember the units in which a dump was read</td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>Reading: the element of each atom type, in type order, for dumps without an <code>element</code> column. Writing: the order of the elements as atom types, for a system without a <code>type</code> column; without it, the order in which the elements first appear over the frames, so that an element keeps its type in every frame.</td>
+<td>Reading: the element of each atom type, in the order of the types, for a dump without an <code>element</code> column. Writing: the order in which the elements become atom types, for a system without a <code>type</code> column. By default this is the order in which they first appear in the frames, so that an element keeps its type in every frame</td>
 </tr>
 <tr>
 <td><code>triclinic</code></td>
 <td>str</td>
 <td><code>"auto"</code></td>
-<td>Writing only: <code>"auto"</code>, <code>"general"</code> or <code>"restricted"</code>, as for <a href="../lammps-data/#box">LAMMPS data</a>.</td>
+<td>Writing only: <code>"auto"</code>, <code>"general"</code> or <code>"restricted"</code>, as for <a href="../lammps-data/#box">LAMMPS data</a>. <code>"restricted"</code> rotates the vectors of the atoms with the box, <a href="#frames">see below</a></td>
 </tr>
 <tr>
 <td><code>columns</code></td>
 <td>list of str</td>
 <td>all columns</td>
-<td>Writing only: the columns to write besides <code>id</code>, <code>type</code>, <code>element</code>, <code>type_label</code> and the positions.</td>
+<td>Writing only: the columns to write besides <code>id</code>, <code>type</code>, <code>element</code>, <code>type_label</code> and the positions</td>
 </tr>
 </tbody>
 </table>
 <h2 id="frames">Frames<a class="headerlink" href="#frames" title="Permanent link">&para;</a></h2>
-<p>Each frame has these items, as LAMMPS writes them:</p>
+<p>A frame consists of these items:</p>
 <table>
 <thead>
 <tr>
@@ -2121,14 +2143,18 @@ names starting with <code>dump.</code>, are recognized.</p>
 </tr>
 </tbody>
 </table>
-<p>A boundary flag <code>pp</code> makes a direction periodic; <code>f</code>, <code>s</code> and <code>m</code> flags do
-not. A triclinic box (<code>xy xz yz</code>) is written by LAMMPS as its bounding box,
-from which the box is recovered as described in the LAMMPS documentation of
-triclinic boxes; a general triclinic box (<code>abc origin</code>) keeps its edge
-vectors and origin. The same forms are written. Dumps of other styles (local,
-grid, cfg, yaml, xyz) and binary dumps raise
-<a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>;
-xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
+<p>A direction is periodic when its boundary flag is <code>pp</code>. With <code>f</code>, <code>s</code> or <code>m</code> it is not, and
+MDAPY writes <code>ff</code> for it.</p>
+<p>For a triclinic box (<code>xy xz yz</code>), LAMMPS writes the bounds of the box that encloses it, and
+MDAPY computes the box itself from them, as the documentation of LAMMPS describes. A general
+triclinic box (<code>abc origin</code>) keeps its edge vectors and origin. MDAPY writes each form as
+LAMMPS does.</p>
+<p>With <code>triclinic="restricted"</code>, MDAPY rotates a box that has another orientation. The positions,
+velocities and forces rotate with it, and so do the other vectors that MDAPY knows (<code>magmoms</code>,
+<code>mforces</code>, <code>sphere_moment</code> and <code>displacement</code>) and its tensors (<code>atomic_virials</code>, <code>born_charges</code>
+and <code>elastic_strain</code>). MDAPY writes every other column as it is. If some of these columns may
+contain directions, for example because they have 3, 6 or 9 values per atom, a warning names
+them.</p>
 <h2 id="columns">Columns<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2181,13 +2207,13 @@ xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
 </tr>
 <tr>
 <td><code>ix iy iz</code></td>
-<td><code>image</code>; beside positions from <code>xu yu zu</code> or <code>xsu ysu zsu</code> they stay <code>ix</code>, <code>iy</code>, <code>iz</code></td>
+<td><code>image</code>, but not beside positions from <code>xu yu zu</code> or <code>xsu ysu zsu</code></td>
 <td></td>
 </tr>
 <tr>
 <td><code>vx vy vz</code></td>
 <td><code>velocities</code></td>
-<td>real: Å/fs to Å/ps, in decimal</td>
+<td>real: Å/fs to Å/ps, by moving the decimal point, without rounding</td>
 </tr>
 <tr>
 <td><code>fx fy fz</code></td>
@@ -2201,34 +2227,45 @@ xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
 </tr>
 </tbody>
 </table>
-<p>Vectors need all three components. Other columns, including the coordinate
-sets not used for the positions, keep their names and values; they are read
-as <code>int64</code> when their name starts with <code>i_</code> and as <code>float64</code> otherwise. Rows
-keep the order of the file.</p>
-<p>Unwrapped coordinates (<code>xu yu zu</code>, <code>xsu ysu zsu</code>) hold the images already: the
-flags beside them are not to be added again, and so make no <code>image</code> column.
-Dumps with <code>x y z ix iy iz</code> follow the atoms however far they move between two
-frames; with unwrapped coordinates, analyses such as the
-<a href="../../../analysis/msd/#parameters">mean squared displacement</a> do so with
-<code>unwrap=False</code>.</p>
-<p>When writing, <code>id</code> (or 1 to N), <code>type</code> (from the <code>type</code> column, or from the
-elements as for <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a>),
-<code>element</code> and <code>typelabel</code> if present, and <code>x y z</code> come first, followed by
-<code>mol</code>, <code>q</code>, <code>mass</code>, <code>ix iy iz</code>, <code>vx vy vz</code> and <code>fx fy fz</code> for the columns
-that exist, and then every other numeric column under its own name, array
-columns as <code>name[1]</code> to <code>name[k]</code>. Booleans are written as 0 and 1, and
-columns other than those of LAMMPS's own integers come back as <code>float64</code>, as
-a dump holds no types; the <a href="../mdapy/">MDAPY format</a> keeps them. The
-first frame starts with <code>ITEM: UNITS</code>; <code>ITEM: TIME</code> is written when <code>info</code>
-has <code>time</code>. Other <code>info</code> values are not written. A system with the plain
-columns <code>ix</code>, <code>iy</code> and <code>iz</code> gets its positions written as <code>xu yu zu</code>, so that
-it is read back the same; beside an <code>image</code> column they are left out.</p>
-<p>With <code>triclinic="restricted"</code> a box in another orientation is turned, and with
-it the positions, velocities and forces, the other vectors that MDAPY knows
-(<code>magmoms</code>, <code>mforces</code>, <code>sphere_moment</code> and <code>displacement</code>) and its tensors
-(<code>atomic_virials</code>, <code>born_charges</code> and <code>elastic_strain</code>). Other columns that may
-hold directions, those of 3, 6 or 9 values among them, are written as they are,
-with a warning that names them.</p>
+<p>MDAPY makes a vector column only when all three components are in the file. Every other
+column keeps its name and values, also a set of coordinates that is not used for the
+positions. Names that start with <code>i_</code> or <code>i2_</code>, and <code>proc</code> and <code>procp1</code>, become <code>int64</code>, and
+all others <code>float64</code>. The rows keep the order of the file.</p>
+<p><strong>Unwrapped coordinates.</strong> The coordinates <code>xu yu zu</code> and <code>xsu ysu zsu</code> already include the
+periodic images. The flags beside them must not be added again, so they stay plain columns <code>ix</code>,
+<code>iy</code> and <code>iz</code>. From a dump with <code>x y z ix iy iz</code>, an analysis such as the
+<a href="../../../analysis/msd/#parameters">mean squared displacement</a> follows the atoms however far they
+move between two frames. With unwrapped coordinates, it does so if you set <code>unwrap=False</code>.</p>
+<p>MDAPY writes the columns in this order:</p>
+<ol>
+<li><code>id</code>, or 1 to N without one; <code>type</code>, from the <code>type</code> column or from the elements as for
+   <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a>; <code>element</code> and <code>typelabel</code> if the
+   system has them; and <code>x y z</code>.</li>
+<li><code>mol</code>, <code>q</code>, <code>mass</code>, <code>ix iy iz</code>, <code>vx vy vz</code> and <code>fx fy fz</code>, as far as the columns exist.</li>
+<li>Every other numeric column under its own name, and an array column as <code>name[1]</code> to
+   <code>name[k]</code>. Booleans become 0 and 1.</li>
+</ol>
+<p>If a system has the plain columns <code>ix</code>, <code>iy</code> and <code>iz</code>, its positions include the images. MDAPY
+then writes them as <code>xu yu zu</code> instead of <code>x y z</code>, so that the file reads back the same. If the
+system also has an <code>image</code> column, MDAPY leaves the three plain columns out.</p>
+<p>The first frame starts with <code>ITEM: UNITS</code>. The time step is <code>info["timestep"]</code>, or 0 without
+one, and <code>ITEM: TIME</code> appears when <code>info</code> has <code>time</code>. Other values of <code>info</code> are not written.
+A dump does not store the types of its columns, so every numeric column comes back as
+<code>float64</code>, except <code>id</code>, <code>type</code>, <code>mol</code>, <code>ix iy iz</code> and the integers named above. Use the
+<a href="../mdapy/">MDAPY format</a> to keep the types.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<ul>
+<li>When you read a binary dump or a dump of the style <code>local</code>, <code>grid</code>, <code>cfg</code>, <code>yaml</code> or <code>xyz</code>,
+  <code>read</code> raises <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a> and names
+  the style. A dump of the style <code>xyz</code> is a plain XYZ file: it can be read with <code>format="extxyz"</code>
+  if <code>dump_modify element</code> wrote chemical symbols into it instead of the numbers of the types (see
+  <a href="../extxyz/">extended XYZ</a>).</li>
+<li>When the dump is in other units than metal or real, <code>read</code> raises <code>UnsupportedFormat</code>. With
+  <code>units="metal"</code> it reads such a dump and leaves the numbers as they are.</li>
+<li>When you write a column of text other than <code>element</code> and <code>type_label</code>, <code>write</code> raises
+  <code>UnsupportedFormat</code>. When a value is missing, or the name of a column contains a blank, it
+  raises <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>LAMMPS documentation of <code>dump</code>, <code>dump_modify</code> and <code>read_dump</code>:

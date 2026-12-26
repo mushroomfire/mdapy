@@ -1,12 +1,13 @@
 # Uncertainty and novelty
 
-A model is unsure where it has not been trained. Two measures find such
-frames without labels, to choose the ones worth a DFT calculation:
-`committee` gives how much the predictions of several models differ, such
-as MIRAP models trained with other seeds, or models of other kinds; and
-`novelty` how far a frame lies from all frames of the training set in the
-space of descriptors, such as [SOAP](soap.md). Neither depends on the
-kind of model.
+A model gives you energies and forces for any structure, also for those far from everything
+it has learned. Two measures find such frames without labels, so that you can choose the
+ones worth a DFT calculation:
+
+- `committee` computes how much several models disagree about a frame. They can be MIRAP
+  models that were trained with different seeds, or models of different kinds.
+- `novelty` computes how far a frame is from all frames of the training set. The distance is
+  measured between descriptors, such as [SOAP](soap.md).
 
 <!-- files: ../examples/crconi -->
 ```python
@@ -54,45 +55,50 @@ with plot.style():
 
 ![Novelty and committee spread of candidate frames](images/uncertainty.png)
 
-*Thirty candidate frames of CrCoNi against a training set of the alloy
-shaken by 0.02 to 0.08 Å, with a committee of two models, a MIRAP and an
-EAM. Frames like the training set lie close to it, and the models agree
-on them; frames shaken more lie farther, and the models differ the more
-the farther they lie; frames with vacancies lie far from it, yet the
-models agree on them. Each measure finds frames the other misses.*
+*Thirty candidate frames of CrCoNi. The training set is the alloy with atoms displaced by
+0.02 to 0.08 Å, and the committee consists of a MIRAP and an EAM potential. For frames like
+those of the training set, both measures are small. For frames with larger displacements,
+both are larger. Frames with vacancies are far from the training set, although the two
+models agree about them.*
 
-With the descriptors of the training set and of the candidates,
-[farthest point sampling](selection.md) then chooses among the frames far
-from it.
+As the frames with vacancies show, one measure can miss what the other finds, so use both
+when you can. To choose among the frames that are far from the training set, use [farthest
+point sampling](selection.md).
 
 ## Parameters
 
 | Function | Parameters |
 |---|---|
-| `committee(frames, calculators)` | the frames, and two or more models, any MDAPY calculators |
-| `novelty(points, reference=None)` | (M, D) points, such as the descriptors of frames, and (K, D) points to measure from, such as those of a training set; without them, each point is measured from the other points, and repeated frames are those at zero; computed on `get_num_threads()` threads |
+| `committee(frames, calculators)` | `frames`: the frames. `calculators`: two or more models, which can be any MDAPY calculators |
+| `novelty(points, reference=None)` | `points`: (M, D) points, such as the descriptors of frames. `reference`: (K, D) points to measure from, such as the descriptors of a training set. Without `reference`, each point is measured from the other points, and repeated frames have the distance zero |
+
+`novelty` shares its work among [threads](../structures/parallelism.md). `committee` works
+on many frames at the same time with NEP models and with MIRAP models on the GPU, and on one
+after the other with the rest, as [`predict`](errors.md) does.
 
 ## Results
 
-`committee` gives a `CommitteeResult`:
+`committee` returns a `CommitteeResult`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
 | `atoms` | (F,) int64 | | the number of atoms of each frame |
 | `energy` | (F,) float64 | eV/atom | the standard deviation of the energy per atom over the models |
-| `forces` | (A,) float64 | eV/Å | of each atom of all frames one after the other, the root mean square over the models of the distance of its force from their mean force |
-| `max_force` | (F,) float64 | eV/Å | the largest of `forces` in each frame, the model deviation of DP-GEN |
+| `forces` | (A,) float64 | eV/Å | for each atom of all frames, one frame after the other: how far the forces of the models are from their mean force, as a root mean square over the models |
+| `max_force` | (F,) float64 | eV/Å | the largest value of `forces` in each frame, which DP-GEN calls the model deviation |
 
-`novelty` gives a (M,) float64 array: the Euclidean distance of each point
-from the nearest point of the reference.
+`novelty` returns a (M,) float64 array, the Euclidean distance of each point from the
+nearest point of `reference`.
 
 ## Errors
 
-`committee` raises `InvalidParameter` for fewer than two models or no
-frames; `novelty` raises it for arrays that are not (M, D) and (K, D) of
-one D, and for no point to measure from.
+- `committee` raises `InvalidParameter` when there are fewer than two models or no frames.
+- `novelty` raises `InvalidParameter` when the arrays are not (M, D) and (K, D) with the
+  same D, or when there is no other point to measure from.
 
 ## See also
 
-- [Errors of a model](errors.md), where labels exist.
-- [Choosing frames](selection.md).
+- [Errors of a model](errors.md) compares a model with labels, if you have them.
+- [Coverage of descriptor space](coverage.md) measures how new each atom of a frame is, and
+  not the frame as a whole.
+- [Active learning](active-learning.md) chooses, labels and trains in rounds.

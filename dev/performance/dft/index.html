@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1900,12 +1900,12 @@
 
 
 <h1 id="plane-wave-dft">Plane-wave DFT<a class="headerlink" href="#plane-wave-dft" title="Permanent link">&para;</a></h1>
-<p>MDAPY's <a href="../../dft/dft/">plane-wave DFT</a> and Quantum ESPRESSO's
-<code>pw.x</code> compute the same four configurations to their ground state, with the forces and
-the stress: MDAPY on one GPU, <code>pw.x</code> on the same GPUs and on a whole node of processors.
-Both take the same cells, pseudopotentials, cutoffs, meshes of k-points, smearing,
-numbers of bands, first magnetic moments and functional, the PBE of Quantum ESPRESSO
-(<code>"pbe_pw"</code>).</p>
+<p>This page compares MDAPY's <a href="../../dft/dft/">plane-wave DFT</a> with <code>pw.x</code> of Quantum ESPRESSO.
+Both compute the ground state, the forces and the stress of the same four cells. MDAPY runs on
+one GPU, and <code>pw.x</code> on the same GPUs and on a whole node of processors. Later sections give the
+times of MDAPY <a href="#on-several-gpus">on several GPUs</a> and the <a href="#memory">GPU memory</a> that it needs.</p>
+<p>Both codes use the same cells, pseudopotentials, cutoffs, k-point meshes, smearing, numbers of
+bands, starting moments and functional, which is the PBE of Quantum ESPRESSO (<code>"pbe_pw"</code>).</p>
 <table>
 <thead>
 <tr>
@@ -1962,28 +1962,30 @@ numbers of bands, first magnetic moments and functional, the PBE of Quantum ESPR
 </tr>
 </tbody>
 </table>
-<p>The cutoffs are the "normal" hints of PseudoDojo and the suggested minimum of the
-pslibrary file; the numbers of bands are MDAPY's defaults, given to <code>pw.x</code> too.</p>
+<p>The cutoffs are the "normal" hints of PseudoDojo and the suggested minimum of the pslibrary
+file. The numbers of bands are the defaults of MDAPY, and <code>pw.x</code> is given the same numbers.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>Nodes of the Triton cluster of Aalto University: an NVIDIA A100-SXM4-80GB, an NVIDIA H100
-80GB HBM3 and an NVIDIA GH200 144G HBM3e (a Grace processor, aarch64), and two AMD EPYC
-7713 of 64 cores each.</p>
+<p>The runs used nodes of the Triton cluster of Aalto University: an NVIDIA A100-SXM4-80GB, an
+NVIDIA H100 80GB HBM3, an NVIDIA GH200 144G HBM3e (with a Grace processor, aarch64), and a node
+with two AMD EPYC 7713 of 64 cores each.</p>
 <ul>
-<li>MDAPY: branch <code>dft</code>, built with CUDA 12.6.2 and GCC 13.3.0 (CUDA 12.9 and GCC 14 of
-  conda-forge on the GH200).</li>
-<li>Quantum ESPRESSO 7.6 on the GPUs, built for this comparison with the NVIDIA HPC SDK
-  23.9: CUDA Fortran and OpenACC, cuFFT, cuBLAS and cuSOLVER, one MPI process on one GPU.</li>
-<li>Quantum ESPRESSO 7.2 of the cluster on the processors (OpenBLAS, FFTW and ScaLAPACK),
-  128 MPI processes, as many pools of k-points as k-points.</li>
+<li>MDAPY, from the branch <code>dft</code> of November 2026, was built with CUDA 12.6.2 and GCC 13.3.0, and on the GH200 with
+  CUDA 12.9 and GCC 14 of conda-forge.</li>
+<li>Quantum ESPRESSO 7.6 ran on the GPUs, with one MPI process on one GPU. It was built for this
+  comparison with the NVIDIA HPC SDK 23.9 (CUDA Fortran and OpenACC, cuFFT, cuBLAS and
+  cuSOLVER).</li>
+<li>Quantum ESPRESSO 7.2 ran on the processors with 128 MPI processes and one pool for each
+  k-point. It is the build of the cluster, with OpenBLAS, FFTW and ScaLAPACK.</li>
 </ul>
 <p><img alt="The time of MDAPY and Quantum ESPRESSO to the ground state, the forces and the stress of the four cases" src="../images/dft.png" /></p>
-<p><em>The time of a whole run, from the start to the forces and the stress: lower is faster.
-Si216 runs at Γ alone, where both codes use real wavefunctions. Quantum ESPRESSO's
-Fe54 mixes with its local Thomas–Fermi screening, the only one of its mixings that
-converged.</em></p>
+<p><em>The time of a whole run, from the start to the forces and the stress: lower is faster. Si216
+has the Γ point only, where both codes use real wavefunctions. For Fe54, Quantum ESPRESSO uses
+its local Thomas–Fermi screening, the only one of the mixings tried that converged.</em></p>
 <h3 id="times">Times<a class="headerlink" href="#times" title="Permanent link">&para;</a></h3>
-<p>The time of a run in seconds, its steps of the self-consistent field, the time of a
-step, and the free energy against that of MDAPY on the H100.</p>
+<p>The runs were made in November 2026. Since then the defaults of the mixing with spin have
+changed, so Fe54 may now need another number of steps.</p>
+<p>The table lists the time of a run in seconds, the number of self-consistent steps, the time of a
+step, and the difference of the free energy from that of MDAPY on the H100.</p>
 <table>
 <thead>
 <tr>
@@ -2208,36 +2210,72 @@ step, and the free energy against that of MDAPY on the H100.</p>
 </table>
 <h3 id="what-they-show">What they show<a class="headerlink" href="#what-they-show" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>On the same GPU</strong> MDAPY reaches the ground state 1.3 to 2.1 times as fast as
-  Quantum ESPRESSO 7.6 with the faster of its mixings tried here: 1.8 times for Si64 on the
-  A100 and on the H100, 1.6 and 1.3 for Si216, 1.4 and 1.7 for W54, 1.5 and 2.1 for Fe54.
-  With the default mixing of <code>pw.x</code>, which the figure shows for W54, it is 3.5 and 4.4 times there.</li>
-<li><strong>A step</strong> of <code>pw.x</code> takes 0.9 to 1.3 times as long as one of MDAPY for silicon and
-  tungsten, 1.5 to 2.1 times as long for the PAW iron with spin.</li>
-<li><strong>Fewer steps</strong>: MDAPY mixes the densities by Pulay's method in the metric of Kresse
-  and Furthmüller with Kerker's preconditioner, and converges W54 in 10 steps where
-  <code>pw.x</code> takes 34 with its defaults and 12 with <code>mixing_mode = 'local-TF'</code> and
-  <code>mixing_beta = 0.3</code>, Si64 in 9 against 13, Si216 in 12 against 18. For
-  Fe54 both take 31 steps, <code>pw.x</code> once given its local Thomas–Fermi screening: its plain
-  mixing of 0.7 diverges and that of 0.3 is not converged after 100 steps.</li>
-<li><strong>Against a node of processors</strong>, 128 cores running Quantum ESPRESSO 7.2, one A100
-  runs MDAPY 3.4 to 11 times as fast, one H100 6 to 22 times.</li>
-<li>The GH200 runs MDAPY 1.1 to 1.3 times as fast as the H100, the H100 1.4 to 1.9 times as
-  fast as the A100.</li>
-<li><strong>The energies</strong> agree with Quantum ESPRESSO 7.6 to 1e-3 meV per atom for silicon,
-  also where both take real wavefunctions at Γ, and for tungsten. For iron they differ by
-  0.11 meV per atom: Quantum ESPRESSO's PBE with spin takes the γ of its correlation as
-  0.031091 where PBE has (1 − ln 2)/π², which moves its energy by 4e-6 Ha per atom of
-  iron; the <a href="../../dft/verification/#the-calculator-against-quantum-espresso">comparisons of the tests</a> take that difference
-  into account and then agree to 1e-7 Ha. Quantum ESPRESSO 7.2 differs from 7.6 by
-  another 0.1 meV per atom for this PAW iron. With <code>"pbe"</code>, the constants of libxc,
-  MDAPY's energies would move by 0.01 to 0.25 meV per atom.</li>
+<li>
+<p><strong>On the same GPU</strong>, MDAPY reaches the ground state 1.3 to 2.1 times as fast as Quantum
+  ESPRESSO 7.6. This compares with the faster of the mixings of <code>pw.x</code> tried here:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align: right;">A100</th>
+<th style="text-align: right;">H100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Si64</td>
+<td style="text-align: right;">1.8</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr>
+<td>Si216</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">1.3</td>
+</tr>
+<tr>
+<td>W54</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">1.7</td>
+</tr>
+<tr>
+<td>Fe54</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">2.1</td>
+</tr>
+</tbody>
+</table>
+<p>For W54 the figure shows <code>pw.x</code> with its default mixing, where MDAPY is 3.5 times as fast on
+the A100 and 4.4 times on the H100.
+- <strong>A single step</strong> of <code>pw.x</code> with its default mixing takes 0.9 to 1.3 times as long as one of
+  MDAPY for silicon and tungsten. For W54 with <code>local-TF</code> it takes 1.1 times as long on the A100
+  and 1.4 times on the H100, and for the PAW iron with spin 1.5 and 2.1 times.
+- <strong>The number of steps</strong> is smaller in MDAPY for three of the four cases. MDAPY needs 9 steps for
+  Si64 and <code>pw.x</code> 13, and for Si216 12 and 18. For W54 MDAPY needs 10 steps, and <code>pw.x</code> 34 with its
+  defaults or 12 with <code>mixing_mode = 'local-TF'</code> and <code>mixing_beta = 0.3</code>. For Fe54 both need 31
+  steps on the GPU, but <code>pw.x</code> only with its local Thomas–Fermi screening: its default mixing
+  (<code>'plain'</code>, without a screening) diverges with a factor of 0.7, and with 0.3 it has not converged
+  after 100 steps. MDAPY mixes the densities by Pulay's method in the metric of Kresse and
+  Furthmüller, with Kerker's preconditioner.
+- <strong>Against a node of processors</strong>, where 128 cores run Quantum ESPRESSO 7.2, MDAPY is 3.4 to 11
+  times as fast on one A100, and 6 to 22 times on one H100.
+- <strong>Between the GPUs</strong>, MDAPY runs 1.4 to 1.9 times as fast on the H100 as on the A100, and 1.1
+  to 1.3 times as fast on the GH200 as on the H100.
+- <strong>The energies</strong> agree with Quantum ESPRESSO 7.6 to 1e-3 meV per atom for silicon and
+  tungsten, also at Γ, where both use real wavefunctions. For iron they differ by 0.11 meV per
+  atom. The reason is a constant in the correlation of PBE with spin: Quantum ESPRESSO uses
+  0.031091 for γ, where PBE has (1 − ln 2)/π². This moves its energy by 4e-6 Ha per atom of
+  iron. The <a href="../../dft/verification/#the-calculator-against-quantum-espresso">tests</a> take this
+  difference into account, and the two codes then agree to 1e-7 Ha.
+- <strong>Other versions and constants</strong>: for this PAW iron, Quantum ESPRESSO 7.2 differs from 7.6 by
+  another 0.1 meV per atom. With <code>"pbe"</code>, which uses the constants of libxc, the energies of
+  MDAPY would move by 0.01 to 0.25 meV per atom.</p>
+</li>
 </ul>
 <h2 id="on-several-gpus">On several GPUs<a class="headerlink" href="#on-several-gpus" title="Permanent link">&para;</a></h2>
-<p>With <code>comm</code>, the processes of one configuration share its pairs of spin and k-point,
-one GPU each (<a href="../../dft/gpus/#many-gpus">Many GPUs</a>). On a node of four
-NVIDIA Tesla V100-PCIE-32GB, the processes started by the <code>mpiexec</code> of MPICH 5.0.2 from
-PyPI:</p>
+<p>With the parameter <code>comm</code>, several processes compute one configuration, each on a GPU of its own
+(<a href="../../dft/gpus/#many-gpus">Many GPUs</a>). They share the pairs of spin and k-point. These times
+are from a node of four NVIDIA Tesla V100-PCIE-32GB, where the processes were started by the
+<code>mpiexec</code> of MPICH 5.0.2 from PyPI:</p>
 <table>
 <thead>
 <tr>
@@ -2268,15 +2306,17 @@ PyPI:</p>
 </tr>
 </tbody>
 </table>
-<p>The energies are the same to the last digit printed, 1e-6 eV. What the processes do not
-share, the density on the grid, the mixing and, for PAW, the one-center terms of every
-atom, every process does in full; it takes the rest of the time.</p>
+<p>The energies are the same to the last digit printed, 1e-6 eV. The speed-up is below the number
+of GPUs because every process does some of the work in full: the density on the grid, the mixing
+and, for PAW, the one-center terms of every atom.</p>
 <h3 id="band-groups">Band groups<a class="headerlink" href="#band-groups" title="Permanent link">&para;</a></h3>
-<p>A cell at Γ has a single pair: its processes form a band group and share the plane waves
-of its bands. Silicon in the diamond structure, every atom moved by a normal draw of
-0.02 Å, PseudoDojo 0.4 norm-conserving at 300 eV, the energy and the forces from the
-free atoms; the memory is the most the arrays of the run held on the GPU of the first
-process. On the node of four NVIDIA Tesla V100-PCIE-32GB, Open MPI 5.0.3:</p>
+<p>At Γ, a cell without spin has a single pair of spin and k-point, so its processes form a band group
+and share the plane waves of its bands. The tables below are for silicon in the diamond structure,
+with every atom moved at random along each axis, with a standard deviation of 0.02 Å, and the
+norm-conserving pseudopotential of PseudoDojo 0.4 at 300 eV. Each run computes the energy and the
+forces, starting from the density of the free atoms. The memory is the most that the arrays of the
+run used on the GPU of the first process.</p>
+<p>On the node of four NVIDIA Tesla V100-PCIE-32GB, with Open MPI 5.0.3:</p>
 <table>
 <thead>
 <tr>
@@ -2304,7 +2344,7 @@ process. On the node of four NVIDIA Tesla V100-PCIE-32GB, Open MPI 5.0.3:</p>
 </tr>
 </tbody>
 </table>
-<p>On the two NVIDIA GH200 144G HBM3e of a Grace node, Open MPI of conda-forge:</p>
+<p>On the two NVIDIA GH200 144G HBM3e of a Grace node, with Open MPI of conda-forge:</p>
 <table>
 <thead>
 <tr>
@@ -2335,21 +2375,28 @@ process. On the node of four NVIDIA Tesla V100-PCIE-32GB, Open MPI 5.0.3:</p>
 </tr>
 </tbody>
 </table>
-<p>The energies are the same to the last digit printed. The GPUs pass the data of the
-group to each other directly; through the processors instead, two V100 take 68.9 s and
-four 56.0 s for 512 atoms, and two GH200 139.3 s for 1000. The small eigenproblems of the
-eigensolver, which the first process solves for all, the density on the grid and the
-mixing are not shared: 216 atoms gain little from a second GPU.</p>
+<p>The energies are the same to the last digit printed.</p>
+<p>In these runs the GPUs pass the data of the group to each other directly. When the data goes
+through the processors instead, two V100 take 68.9 s and four take 56.0 s for 512 atoms, and two
+GH200 take 139.3 s for 1000 atoms.</p>
+<p>A second GPU helps little for 216 atoms, because some of the work is not shared: the density on
+the grid, the mixing, and the small eigenproblems of the eigensolver, which the first process
+solves for all.</p>
 <h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
-<p>What the DFT holds on the GPU, for cells of a training set: fcc aluminium at 600 eV and
-a kspacing of 0.15 1/Å, bcc iron with spin (3 μB per atom) at 900 eV and 0.2 1/Å,
-Marzari–Vanderbilt smearing of 0.25 eV, PseudoDojo 0.4 norm-conserving
-pseudopotentials, every cell perturbed (each atom displaced by 0.05 Å, the box strained
-by up to 1 %) so that time reversal alone reduces its k-points. "In use" is the peak of
-the arrays of the DFT, the high-water mark of its memory pool; "on the GPU" the peak of
-the memory in use on the device, polled every 0.2 s, with the CUDA context and the
-libraries. On the GH200, with the libraries of the vendor (<code>kernels="vendor"</code>), the second
-of three cells in a row on one calculator:</p>
+<p>This section shows how much GPU memory the DFT needs for cells like those of a training set:</p>
+<ul>
+<li>fcc aluminum at 600 eV and a kspacing of 0.15 1/Å;</li>
+<li>bcc iron with spin (3 μB per atom) at 900 eV and a kspacing of 0.2 1/Å.</li>
+</ul>
+<p>Both use Marzari–Vanderbilt smearing of 0.25 eV and the norm-conserving pseudopotentials of
+PseudoDojo 0.4. In every cell each atom is displaced by 0.05 Å and the box is strained by up to
+1 %, so that only time reversal reduces the k-points.</p>
+<p>The table has two measures of memory. "In use" is the peak of the arrays of the DFT, which is
+the high-water mark of its memory pool. "On the GPU" is the peak of all memory in use on the
+device, including the CUDA context and the libraries, polled every 0.2 s.</p>
+<p>The first table was measured on the GH200 with the libraries of the vendor
+(<code>kernels="vendor"</code>). Each row is the second of three cells computed one after another with one
+calculator, except Fe54, which is the only cell of its process:</p>
 <table>
 <thead>
 <tr>
@@ -2437,8 +2484,8 @@ of three cells in a row on one calculator:</p>
 </tr>
 </tbody>
 </table>
-<p>Fe54 is the first and only cell of its process. Side by side, from threads of one
-process, each with a calculator of its own:</p>
+<p>The next table is for several cells at the same time, from threads of one process. Each thread
+has a calculator of its own:</p>
 <table>
 <thead>
 <tr>
@@ -2494,51 +2541,55 @@ process, each with a calculator of its own:</p>
 </tbody>
 </table>
 <ul>
-<li><strong>The bands</strong> of every k-point and spin take most of the memory of a cell of many
-  k-points: about 6.2 GiB of the 10.3 of Al108, 21 of the 25 of Fe54. Al108 at Γ, one
-  k-point of real bands on half the plane waves, holds a quarter of Al108 on its mesh.</li>
-<li><strong>The libraries of the vendor</strong> and the CUDA context hold the rest of what is on the
-  GPU: the context about 0.55 GiB on the GH200 (0.3 on the V100), and for each host
-  thread that solves k-points a handle of cuSOLVER (0.28 GiB on the GH200, 0.04 on the
-  V100) and two of cuBLAS (0.06 GiB each, 0.008 on the V100). Al4 runs eight, and holds
-  3.4 GiB of libraries for 0.4 GiB of arrays.</li>
-<li><strong>Mixed precision</strong> holds 5 to 10 % more than double.</li>
-<li><strong>Side by side</strong>, the cells hold the sum of theirs. Eight Al32 fit a V100 of 32 GB;
-  sixteen need 38 GiB of arrays, and eight of them ran out of memory. Sixteen Al4 hold
-  6.2 GiB of arrays and 13.8 GiB on a V100.</li>
-<li><strong>After a run</strong> the pool keeps what its steps used and gives the rest back to the
-  device: after eight Al32 at once it keeps 2.4 GiB, and an Al108 at Γ that follows in
-  the same process holds 3.5 GiB on the GPU.</li>
-<li><strong>Fe54</strong> at a kspacing of 0.2 1/Å holds 25 GiB, more than a GPU of 12 GB has, however
-  the memory is managed: 21 GiB are its bands, 72 pairs of k-point and spin of 519 bands.
-  With MDAPY's kernels, on a mesh of 2 × 2 × 2 (8 k-points) it holds 8.6 GiB of arrays,
-  9.4 GiB in its pool, and runs on an RTX A2000 of 12 GB; the perfect crystal, whose
-  symmetry leaves 10 of the k-points of 0.2 1/Å, holds 9.8 GiB, 10.5 GiB in its pool.</li>
+<li><strong>The bands</strong> of every k-point and spin take most of the memory of a cell with many k-points:
+  about 6.2 GiB of the 10.3 of Al108, and 21 of the 25 of Fe54. At Γ, Al108 has one k-point and
+  real bands on half the plane waves, and needs a quarter of the memory of Al108 on its mesh.</li>
+<li><strong>The CUDA context and the libraries of the vendor</strong> take the rest of the memory on the GPU.
+  The context takes about 0.55 GiB on the GH200 and 0.3 GiB on the V100. Each host thread that
+  solves k-points also needs one handle of cuSOLVER (0.28 GiB on the GH200, 0.04 on the V100) and
+  two of cuBLAS (0.06 GiB each on the GH200, 0.008 on the V100). Al4 uses eight such threads, so
+  it needs 3.4 GiB for libraries and only 0.4 GiB for arrays.</li>
+<li><strong>Mixed precision</strong> needs 5 to 10 % more memory than double precision.</li>
+<li><strong>Several cells at once</strong> need the sum of their memory. Eight Al32 fit on a V100 of 32 GB.
+  Sixteen need 38 GiB of arrays, and eight of them ran out of memory. Sixteen Al4 need 6.2 GiB
+  of arrays and 13.8 GiB on a V100.</li>
+<li><strong>After a run</strong>, the pool keeps the memory that its steps used and returns the rest to the
+  device. After eight Al32 at once it keeps 2.4 GiB, and when an Al108 at Γ follows in the same
+  process, 3.5 GiB are in use on the GPU.</li>
+<li><strong>Fe54</strong> at a kspacing of 0.2 1/Å needs 25 GiB, of which 21 GiB are its bands: 72 pairs of
+  k-point and spin with 519 bands each. This is more than a GPU of 12 GB has, however the memory
+  is managed. Two smaller calculations of Fe54 fit on such a GPU, an RTX A2000, with MDAPY's own
+  kernels. On a mesh of 2 × 2 × 2 (8 k-points) it needs 8.6 GiB of arrays, 9.4 GiB in its pool.
+  The perfect crystal, whose symmetry reduces the k-points of 0.2 1/Å to 10, needs 9.8 GiB of
+  arrays, 10.5 GiB in its pool.</li>
 </ul>
 <h2 id="how-it-was-measured">How it was measured<a class="headerlink" href="#how-it-was-measured" title="Permanent link">&para;</a></h2>
+<p>This section is about the comparison with Quantum ESPRESSO.</p>
 <ul>
-<li>The cells are perfect crystals, 2 × 2 × 2 and 3 × 3 × 3 cubic cells of silicon
-  (a = 5.431 Å), 3 × 3 × 3 of bcc tungsten (3.17 Å) and of bcc iron (2.83 Å), every
-  fractional coordinate moved by a normal draw of 0.003 (seed 0), so that neither code
-  finds a symmetry beyond time reversal.</li>
-<li>MDAPY stops when the energy changes by less than 1e-6 eV and the Hartree energy of the
-  change of the density is below 1e-7 Ha; <code>pw.x</code> when its estimated error of the energy
-  is below 1e-8 Ry.</li>
-<li>MDAPY mixes with its defaults: 0.7 of the residual, Kerker's preconditioner of
-  1.5 1/Å, 1.6 of the residual of the magnetization. <code>pw.x</code> mixes with 0.7 of the residual,
-  its default, and for Fe54 0.3 with <code>mixing_mode = 'local-TF'</code>.</li>
-<li>Si216: <code>pw.x</code> with <code>K_POINTS gamma</code>, its real wavefunctions; with complex ones it took
-  39.7 s on the A100, 23.0 s on the H100 and 240 s on the processors. MDAPY's bands are
-  real at Γ by default.</li>
-<li>The time of MDAPY is that of the whole call of the self-consistent field, from the
-  pseudopotentials read to the forces and the stress; that of <code>pw.x</code>, its wall time.</li>
-<li>Quantum ESPRESSO runs 7.6 on the GPUs and 7.2 on the processors: its GPU build needs
-  the NVIDIA HPC SDK and was made for this comparison, while 7.2 is the build of the
+<li><strong>Cells</strong>: perfect crystals of 2 × 2 × 2 and 3 × 3 × 3 cubic cells of silicon (a = 5.431 Å), and
+  3 × 3 × 3 cells of bcc tungsten (3.17 Å) and bcc iron (2.83 Å). Every fractional coordinate is
+  moved at random, with a standard deviation of 0.003 (seed 0), so that neither code finds a
+  symmetry beyond time reversal.</li>
+<li><strong>Convergence</strong>: MDAPY stops when the energy changes by less than 1e-6 eV and the Hartree
+  energy of the change of the density is below 1e-7 Ha. <code>pw.x</code> stops when its estimated error of
+  the energy is below 1e-8 Ry.</li>
+<li><strong>Mixing</strong>: MDAPY uses the defaults that it had at the time: 0.7 of the residual, Kerker's
+  preconditioner of 1.5 1/Å, and 1.6 of the residual of the magnetization. Without spin the
+  <a href="../../dft/dft/#parameters">defaults</a> are the same today. With spin they are now 0.4 of the
+  residual of the density and 1.0 of that of the magnetization. <code>pw.x</code> uses its default, 0.7 of
+  the residual, and for Fe54 0.3 with <code>mixing_mode = 'local-TF'</code>.</li>
+<li><strong>Si216</strong>: <code>pw.x</code> runs with <code>K_POINTS gamma</code>, which selects its real wavefunctions. With complex
+  ones it took 39.7 s on the A100, 23.0 s on the H100 and 240 s on the processors. The bands of
+  MDAPY are real at Γ by default.</li>
+<li><strong>Time</strong>: for MDAPY it is the time of the whole self-consistent calculation, from reading the
+  pseudopotentials to the forces and the stress. For <code>pw.x</code> it is the wall time.</li>
+<li><strong>Versions of Quantum ESPRESSO</strong>: 7.6 runs on the GPUs and 7.2 on the processors. The GPU build
+  needs the NVIDIA HPC SDK and was made for this comparison, while 7.2 is the build of the
   cluster, tuned for its processors.</li>
 </ul>
 <h2 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
-<p>The comparison is <code>benchmarks/dft_performance.py</code> in the source repository. It downloads
-the pseudopotentials, writes the inputs of <code>pw.x</code>, runs MDAPY, reads the outputs of
+<p>The script of the comparison is <code>benchmarks/dft_performance.py</code> in the source repository. It
+downloads the pseudopotentials, writes the inputs of <code>pw.x</code>, runs MDAPY, reads the outputs of
 <code>pw.x</code> and draws the figure:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>benchmarks/dft_performance.py<span class="w"> </span>prepare<span class="w"> </span>perf
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>benchmarks/dft_performance.py<span class="w"> </span>mdapy<span class="w"> </span>perf<span class="w"> </span>Fe54<span class="w"> </span>a100<span class="w">      </span><span class="c1"># one case on the GPU</span>
@@ -2547,15 +2598,15 @@ the pseudopotentials, writes the inputs of <code>pw.x</code>, runs MDAPY, reads 
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python<span class="w"> </span>benchmarks/dft_performance.py<span class="w"> </span>report<span class="w"> </span>perf
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>python<span class="w"> </span>benchmarks/dft_performance.py<span class="w"> </span>figure<span class="w"> </span>perf<span class="w"> </span>dft.png<span class="w"> </span><span class="s2">"qe-a100=QE, A100"</span><span class="w"> </span><span class="s2">"a100=MDAPY, A100"</span>
 </code></pre></div>
-<p>On several GPUs, one process each:</p>
+<p>To run MDAPY on several GPUs, start one process for each:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mpiexec<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>python<span class="w"> </span>benchmarks/dft_performance.py<span class="w"> </span>mdapy<span class="w"> </span>perf<span class="w"> </span>Fe54<span class="w"> </span>v100-x4<span class="w"> </span>--mpi
 </code></pre></div>
-<p>The band groups are <code>benchmarks/dft_band_groups.py</code>, a cell of 8 atoms times the cube of
-its first argument, one line of JSON a run:</p>
+<p>The band groups are measured by <code>benchmarks/dft_band_groups.py</code>. Its first argument is the number
+of cubic cells of 8 atoms along each side, and each run prints one line of JSON:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">2</span><span class="w"> </span>python<span class="w"> </span>benchmarks/dft_band_groups.py<span class="w"> </span><span class="m">4</span><span class="w"> </span>pseudo<span class="w">  </span><span class="c1"># Si512 on two GPUs</span>
 </code></pre></div>
-<p>The memory is <code>benchmarks/dft_memory.py</code>, with the PseudoDojo files <code>Al.upf</code> and
-<code>Fe.upf</code> in a folder:</p>
+<p>The memory is measured by <code>benchmarks/dft_memory.py</code>. It needs a folder with the PseudoDojo files
+<code>Al.upf</code> and <code>Fe.upf</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>alone<span class="w"> </span>Al4,Al32,Al108_gamma,Al108,Fe16<span class="w"> </span><span class="m">3</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>together<span class="w"> </span>Al32<span class="w"> </span><span class="m">8</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python<span class="w"> </span>benchmarks/dft_memory.py<span class="w"> </span>pseudo<span class="w"> </span>memory.jsonl<span class="w"> </span>after<span class="w"> </span>Al32<span class="w"> </span><span class="m">8</span><span class="w"> </span>Al108_gamma

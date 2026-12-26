@@ -1,14 +1,17 @@
 # Overlaid potentials
 
-<p class="runs-on" markdown>**Runs on** the processor, on many processes · the [GPU](../gpu.md) · LAMMPS has it as `pair_style hybrid/overlay`</p>
+<p class="runs-on" markdown>**Runs on** the processor, on many processes too for [most sums](#how-it-acts), and on the [GPU](../gpu.md) · LAMMPS has it as `pair_style hybrid/overlay`</p>
 
-`Overlay(calculators)` adds calculators together: its energy, forces and virials are
-the sums of theirs, as LAMMPS's `pair_style hybrid/overlay`. Its usual use is a
-[ZBL](pair-potentials.md#the-zbl-repulsion) repulsion on a potential fitted to the
-solid, which gives the close collisions of a cascade of radiation damage.
+`Overlay(calculators)` adds several calculators. Its energy, forces and virials are the sums
+of theirs, as with `pair_style hybrid/overlay` in LAMMPS.
 
-Two copper atoms brought together, with the EAM of Zhou et al. alone and with a ZBL
-switched off between 1 and 2 Å added:
+You need this most often for cascades of radiation damage. In a cascade, atoms come much
+closer to each other than in a solid, where most potentials are not fitted. The [ZBL
+repulsion](pair-potentials.md#the-zbl-repulsion) describes the repulsion of nuclei at short
+distances, so you add it to the potential of the solid.
+
+The example brings two copper atoms together, once with the EAM of Zhou et al. alone and
+once with a ZBL that is switched off between 1 and 2 Å:
 
 ```python
 import numpy as np
@@ -43,15 +46,18 @@ with plot.style():
 
 ![The energy of two copper atoms against their distance, of the EAM of Zhou et al. alone and with a ZBL repulsion added](images/overlay.png)
 
-*The energy of the pair, on a scale logarithmic above 1 eV and linear below. The EAM
-of Zhou et al. is fitted near the distances of the crystal: closer, its repulsion
-bends at 0.5 Å and reaches 0.64 keV at 0.2 Å. With the ZBL added the pair rises to
-15 keV there, the repulsion of two copper nuclei. In the gray band the ZBL is switched
-off, and from 2 Å on the two are the same.*
+*Energy of two copper atoms against their distance, with the EAM alone and with the ZBL
+added. The scale is logarithmic above 1 eV and linear below. The ZBL is switched off across
+the gray band.*
 
-In a [molecular dynamics](../running.md) of a cascade it is the potential,
-with an [`ElectronicStopping`](../electronic-stopping.md) among the
-controls:
+The EAM is fitted for distances near those in the crystal. At shorter distances its
+repulsion is much too weak: the curve bends at 0.5 Å and reaches only 0.64 keV at 0.2 Å.
+With the ZBL the energy there is 15 keV, as expected for two copper nuclei. From 2 Å on both
+curves are the same, so the properties of the crystal do not change.
+
+You can use the sum like any other potential. For a cascade in [molecular
+dynamics](../running.md), combine it with an
+[`ElectronicStopping`](../electronic-stopping.md):
 
 <!-- skip-test -->
 ```python
@@ -67,44 +73,56 @@ with MolecularDynamics(crystal, overlay, timestep=0.0005) as md:
 
 | Name | Type | Meaning |
 |---|---|---|
-| `calculators` | sequence of Calculator | two or more calculators, all on the processor or all on the GPU |
+| `calculators` | sequence of Calculator | two or more calculators, either all on the processor or all on the GPU |
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `calculators` | tuple of Calculator | the calculators, in their order |
 | `cutoff` | float64 | the largest of their cutoffs, in Å |
-| `elements` | tuple of str or `None` | the elements that at least one of them has, in the order they first come; `None` when one takes any element |
-| `implemented` | frozenset of str | the properties every one of them computes |
+| `elements` | tuple of str or `None` | the elements of all calculators together, in the order in which they first appear; `None` if one of them accepts any element |
+| `implemented` | frozenset of str | the properties that every calculator computes, and `mforces` if at least one of them is magnetic |
 | `device` | str | the device of the calculators |
 
 ## How it acts
 
-- `compute` asks each calculator in turn for the same properties and adds what they
-  give: the energies, the forces and the virials, total and of each atom. A property
-  one of them leaves out, the sum leaves out.
-- One neighbor list serves all, with the largest cutoff; MDAPY's potentials pass over
-  the pairs beyond their own cutoff, and other calculators get the pairs within
-  theirs.
-- On the [GPU](../gpu.md) the calculators must be MDAPY's potentials with
-  `device="cuda"` and the same elements in the same order: they compute in turn on
-  the device, with one neighbor list of the largest of their cutoffs; [D3](d3.md)
-  finds its pairs itself and leaves the list to the others.
-- On [many processes](../processes.md), MDAPY's potentials of the same
-  elements in the same order split as each of them splits, with ghosts within the
-  largest cutoff; others are computed whole on each process, its atoms and their
-  ghosts, with ghosts within twice the cutoff of a many-body potential.
-- In [LAMMPS](lammps.md) it is `pair_style hybrid/overlay`, which a `LAMMPS`
-  calculator gives; the energies, forces and virials of an `Overlay` of `EAM` and `ZBL`
-  are those of `hybrid/overlay eam/alloy zbl`, atom by atom, and so are the runs of a
-  cascade, step by step.
+`compute` calls the calculators one after another and adds the results: the energies, the
+forces and the virials, both the totals and the values of each atom. If one calculator does
+not compute a property, the sum does not have it either. The field on magnetic moments,
+`mforces`, is different. It is the sum over the calculators that compute it.
+
+**Neighbors.** All calculators share one neighbor list with the largest of their cutoffs.
+The potentials of MDAPY skip the pairs beyond their own cutoff, and other calculators
+receive only the pairs within theirs.
+
+**On the GPU.** The calculators must be potentials of MDAPY with `device="cuda"`, and they
+must have the same elements in the same order. A [`SpinHamiltonian`](../spin-lattice.md) has
+no elements and can be added to any of them. [D3](d3.md) needs `elements=` with the same
+elements in the same order. It finds its pairs itself, so its cutoff does not make the
+neighbor list longer. [MIRAP](mirap.md) cannot be part of a sum on the GPU.
+
+**On many processes.** If all calculators are potentials of MDAPY with the same elements in
+the same order, each is [split](../processes.md) as it would be alone, with ghosts within
+the largest cutoff. Otherwise each process computes its atoms and their ghosts as a whole.
+For a many-body potential the ghosts then reach twice the cutoff. Molecular dynamics with a
+sum that contains [D3](d3.md), a `SpinHamiltonian`, `Springs`, or a calculator that is
+neither a potential of MDAPY nor a [`Torch`](torch.md) model runs on one process only.
+
+**In LAMMPS.** To use a sum in LAMMPS, write `pair_style hybrid/overlay` in a
+[`LAMMPS`](lammps.md) calculator. An `Overlay` of `EAM` and `ZBL` has the same energies,
+forces and virials as `hybrid/overlay eam/alloy zbl` for every atom, and a cascade is the
+same step by step.
 
 ## Errors
 
-`Overlay` raises `InvalidParameter` for fewer than two calculators, something that is
-not a calculator, calculators on different devices, and on the GPU a calculator
-without a potential there or elements in another order. `compute` raises it for a
-property one of them does not compute, and for atoms of an element one of them does not
-have.
+`Overlay` raises `InvalidParameter` for:
+
+- fewer than two calculators, or something that is not a calculator;
+- calculators on different devices;
+- on the GPU, a `MIRAP`, a calculator that is not a potential of MDAPY, or potentials with
+  different elements or another order of them.
+
+`compute` raises `InvalidParameter` for a property that the sum does not have, and for an
+atom of an element that one of the calculators does not have.
 
 ## See also
 

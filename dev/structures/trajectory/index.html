@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1366,6 +1366,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1388,14 +1453,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1443,6 +1508,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1461,14 +1530,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1611,75 +1680,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2070,9 +2070,9 @@
 
 
 <h1 id="trajectories">Trajectories<a class="headerlink" href="#trajectories" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.io.read_trajectory</code> opens the frames of a file without reading them. A
-frame is read when it is used, so a long trajectory never has to fit in
-memory, and iterating over it starts at once.</p>
+<p><code>mdapy.io.read_trajectory</code> opens a file with many frames without reading them. Each frame
+is read only when you use it, so a long trajectory never has to fit in memory, and a loop
+over it starts at once.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span><span class="p">,</span> <span class="n">write</span>
@@ -2093,11 +2093,12 @@ memory, and iterating over it starts at once.</p>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">write</span><span class="p">(</span><span class="s2">"every_tenth.mdapy"</span><span class="p">,</span> <span class="n">every_tenth</span><span class="p">)</span>  <span class="c1"># writes the selected frames</span>
 </code></pre></div>
 <h2 id="use">Use<a class="headerlink" href="#use" title="Permanent link">&para;</a></h2>
-<p><code>mdapy.io.read_trajectory(path, format=None, *, topology=None, **options)</code>
-takes the same arguments as <a href="../io/#reading"><code>mdapy.io.read</code></a>, without
-<code>frame</code>; the options of the format apply to every frame. <code>path</code> may also
-name <a href="#several-files">several files</a>, and <code>topology</code> a system whose atoms
-the frames <a href="#a-topology-for-the-frames">move</a>. It returns a <code>Trajectory</code>:</p>
+<p><code>mdapy.io.read_trajectory(path, format=None, *, topology=None, **options)</code> takes the same
+arguments as <a href="../io/#reading"><code>mdapy.io.read</code></a>, except <code>frame</code>. The options of the format
+apply to every frame. There are two additions: <code>path</code> can name <a href="#several-files">several
+files</a>, and <code>topology</code> is a system that supplies <a href="#a-topology-for-the-frames">the bonds and other
+columns</a> that the frames lack.</p>
+<p>The function returns a <code>Trajectory</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2108,15 +2109,15 @@ the frames <a href="#a-topology-for-the-frames">move</a>. It returns a <code>Tra
 <tbody>
 <tr>
 <td><code>trajectory[i]</code></td>
-<td>the frame <code>i</code>, read from the file; negative indices count from the end</td>
+<td>frame <code>i</code>, read from the file. Negative indices count from the end</td>
 </tr>
 <tr>
 <td><code>trajectory[a:b:c]</code></td>
-<td>a <code>Trajectory</code> of the selected frames, sharing the open file</td>
+<td>a <code>Trajectory</code> of the selected frames, which shares the open file</td>
 </tr>
 <tr>
 <td><code>trajectory.file_of(i)</code></td>
-<td>the path of the file that holds frame <code>i</code>, without reading the frame</td>
+<td>the path of the file that contains frame <code>i</code>; the frame is not read</td>
 </tr>
 <tr>
 <td><code>for frame in trajectory</code></td>
@@ -2128,44 +2129,42 @@ the frames <a href="#a-topology-for-the-frames">move</a>. It returns a <code>Tra
 </tr>
 <tr>
 <td><code>trajectory.path</code>, <code>trajectory.format</code></td>
-<td>the file, or the pattern or first file of several, and the format of the first file</td>
+<td>the file name and its format. For several files, <code>path</code> is the pattern or the first file, and <code>format</code> is the format of the first file</td>
 </tr>
 <tr>
 <td><code>trajectory.close()</code>, <code>with ...</code></td>
-<td>releases the files</td>
+<td>close the files</td>
 </tr>
 <tr>
 <td><code>trajectory.map(function)</code></td>
-<td>the frames through a function, <a href="#frames-through-a-function">below</a></td>
+<td>the frames after a function was applied to each (<a href="#frames-through-a-function">below</a>)</td>
 </tr>
 </tbody>
 </table>
-<p>Any format works; a format that holds one frame gives a trajectory of one
-frame. A trajectory is an iterable of systems, so <code>mdapy.io.write</code> writes it, or
-a slice of it, to any format that holds several frames.</p>
+<p>You can open any format that MDAPY reads. A format with a single frame gives a trajectory
+of one frame. A trajectory is an iterable of systems, so you can pass it, or a slice of
+it, to <code>mdapy.io.write</code> for any format with several frames.</p>
 <h2 id="reading-frames">Reading frames<a class="headerlink" href="#reading-frames" title="Permanent link">&para;</a></h2>
-<p>A frame is read when it is used, and opening a trajectory reads nothing
-else: iteration starts at once even for a file of many gigabytes. <code>len</code>,
-negative indices and slices read through the whole file once, without
-keeping its atoms.</p>
-<p>A compressed file is decompressed into memory when the trajectory is opened;
-an uncompressed one is not. The file is released by <code>close()</code>, at the end of
-a <code>with</code> block, or once no trajectory of it is used any more.</p>
-<p>If the file ends in the middle of a frame, the frames before it are read
-normally and the incomplete frame raises
-<a href="../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a> when it
-is reached.</p>
+<p>MDAPY finds the frames of a file only as far as you use them. This is why a loop starts at
+once even for a file of many gigabytes. <code>len</code>, negative indices and slices need to know
+the number of frames. The first of them goes through the whole file once, but does not
+keep the atoms in memory.</p>
+<p>A compressed file is decompressed into memory when it is opened; an uncompressed file is
+not loaded. The file stays open until you call <code>close()</code>, until a <code>with</code> block ends, or
+until no trajectory uses it any more.</p>
+<p>If the file ends in the middle of a frame, the frames before it are read normally. MDAPY
+raises <a href="../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>
+when it reaches the incomplete frame.</p>
 <h2 id="frames-through-a-function">Frames through a function<a class="headerlink" href="#frames-through-a-function" title="Permanent link">&para;</a></h2>
-<p><code>trajectory.map(function)</code> gives the frames through a function of a frame,
-such as a pipeline of analyses that adds their columns, each computed when it
-is used. It is a sequence as the trajectory is: indices, slices (mapped as
-well), <code>len</code> and iteration, which reads the frames one after the other; its
-<code>map</code> adds another function. The analyses of trajectories, such as
-<a href="../../analysis/time-average/"><code>TimeAverage</code></a> or
-<a href="../../analysis/time-series/"><code>TimeSeries</code></a>, and
-<a href="../../analysis/drift/"><code>remove_drift</code></a> or
-<a href="../../analysis/smooth-trajectory/"><code>smooth_trajectory</code></a> take it as they take
-the trajectory.</p>
+<p>To do the same work on every frame, for example to run some analyses and add their
+columns, write a function that takes a frame and returns the new one.
+<code>trajectory.map(function)</code> then returns the changed frames, and computes each one only
+when you use it.</p>
+<p>You use the result like a trajectory, with indices, slices, <code>len</code> and loops, and you can
+call <code>map</code> on it again to add another function. Everything that takes a trajectory also
+takes it, such as <a href="../../analysis/time-average/"><code>TimeAverage</code></a>,
+<a href="../../analysis/time-series/"><code>TimeSeries</code></a>, <a href="../../analysis/drift/"><code>remove_drift</code></a> and
+<a href="../../analysis/smooth-trajectory/"><code>smooth_trajectory</code></a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2180,24 +2179,25 @@ the trajectory.</p>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">analyzed</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># the last frame, with its height when it is read</span>
 </code></pre></div>
 <h2 id="several-files">Several files<a class="headerlink" href="#several-files" title="Permanent link">&para;</a></h2>
-<p>A pattern with <code>*</code> stands for the files it matches, in the order of the
-numbers in their names, so that <code>dump.10.lammpstrj</code> follows
-<code>dump.9.lammpstrj</code>; a list gives the files in its order. The frames of each
-file follow those of the file before, and files of one frame and of many
-mix:</p>
+<p>If a trajectory is spread over several files, give a pattern with <code>*</code> or a list. A pattern
+stands for all files that match it, in the order of the numbers in their names, so
+<code>dump.10.lammpstrj</code> follows <code>dump.9.lammpstrj</code>. A list keeps its own order. The frames of
+each file follow those of the file before, and files with one frame can be mixed with
+files with many:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"part.</span><span class="si">{</span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50</span><span class="si">}</span><span class="s2">.xyz"</span><span class="p">,</span> <span class="p">[</span><span class="n">system</span><span class="o">.</span><span class="n">with_info</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">k</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">parts</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"part.*.xyz"</span><span class="p">)</span>  <span class="c1"># part.0, part.50, part.100: 6 frames</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">chosen</span> <span class="o">=</span> <span class="n">read_trajectory</span><span class="p">([</span><span class="s2">"part.100.xyz"</span><span class="p">,</span> <span class="s2">"part.0.xyz"</span><span class="p">])</span>  <span class="c1"># 4 frames</span>
 </code></pre></div>
-<p>Each file has the format of its name, so formats mix, or that of the first
-file when a name tells nothing; <code>format=</code> gives one format to all. At most two
-files are open at a time, so a pattern may match thousands of files.</p>
+<p>MDAPY finds the format of each file from its name, so different formats can be mixed too.
+If a name does not tell the format, the file is read like the first one. With <code>format=</code>
+you set one format for all files. At most two files are open at a time, so a pattern may
+match thousands of files.</p>
 <h2 id="a-topology-for-the-frames">A topology for the frames<a class="headerlink" href="#a-topology-for-the-frames" title="Permanent link">&para;</a></h2>
-<p>LAMMPS dumps hold positions, data files the bonds, angles, charges and
-molecules. With <code>topology</code>, each frame takes the atoms of a system, such as
-one read from a data file, with all of these:</p>
+<p>LAMMPS dumps often contain little more than the positions, while the bonds, angles,
+charges and molecules are in the data file. Read the data file as a system and pass it as
+<code>topology</code>. Each frame then has the bonds and columns of that system:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">oxygens</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="mi">12</span> <span class="o">+</span> <span class="mi">1</span>
@@ -2227,33 +2227,38 @@ one read from a data file, with all of these:</p>
 <a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">frame</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">bonds</span>  <span class="c1"># the eight bonds of the data file</span>
 <a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">frame</span><span class="p">[</span><span class="s2">"charge"</span><span class="p">]</span>  <span class="c1"># its charges, in its order</span>
 </code></pre></div>
-<p>Each frame, much as OVITO's load trajectory makes it:</p>
+<p>A frame read in this way is made as follows, much as OVITO's load trajectory modifier does
+it:</p>
 <ul>
-<li>has the atoms of the topology in their order, matched by id, with the
-  columns of the frame and those of the topology the frame lacks;</li>
-<li>takes nothing of the topology that belongs to one configuration:
-  velocities, forces, energies and virials of the atoms, moments, charges
-  from a DFT, displacements and image flags, and in the information the
-  energy, virial, stress, time and time step. Columns that MDAPY does not
-  know, such as your own, and the results of analyses stay as the topology
-  has them;</li>
-<li>leaves out the atoms a frame lacks, with their bonds, angles, dihedrals
-  and impropers, the others renumbered; frames with every atom share the
-  <code>Topology</code> object of the system;</li>
-<li>has the box of the frame, periodic along the directions its file tells
-  (LAMMPS dumps, extended XYZ and MDAPY files), or along those of the
-  topology for files periodic by convention, such as POSCAR; and the
-  information of both, that of the frame first.</li>
+<li><strong>Atoms.</strong> The atoms have the order of the topology system and are matched by id. Atoms
+  that are missing from a frame are left out together with their bonds, angles, dihedrals
+  and impropers, and the others are renumbered. Frames with all atoms share the <code>Topology</code>
+  object of the system.</li>
+<li><strong>Columns.</strong> The frame has its own columns, and those of the topology system that it
+  lacks, such as types, charges and columns of your own. What belongs to one configuration
+  only is not taken from the topology system: the velocities, forces, energies and virials of
+  the atoms, their magnetic moments, charges computed by DFT, displacements and image flags.</li>
+<li><strong>Box.</strong> The box is that of the frame. LAMMPS dumps, extended XYZ and MDAPY files record
+  along which directions it is periodic, and this is used. Other formats, such as POSCAR,
+  are periodic by convention, so the periodicity comes from the topology system.</li>
+<li><strong>Global values.</strong> The frame has the values of both. Where both have an entry, that of
+  the frame is used. The energy, virial, stress and other DFT results, the time and the time
+  step of the topology system are left out, since they belong to its own configuration.</li>
 </ul>
-<p>A LAMMPS data file cannot tell the boundaries of the simulation, while its
-dumps do: a slab read with its dumps stays a slab. OVITO keeps the
-periodicity of the topology.</p>
-<p>Without ids, a frame must have as many atoms as the topology, taken in
-order, and the ids of the topology, if any, must be 1 to N in order.
-Reading a frame raises
-<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when
-it has atoms the topology lacks (OVITO adds them), when ids repeat, or when
-without ids the numbers of atoms differ.</p>
+<p>The periodicity comes from the dump because a LAMMPS data file cannot record the
+boundaries of the simulation. A slab that is read with its dumps therefore stays a slab.
+OVITO instead keeps the periodicity of the topology.</p>
+<p>If the frames have no ids, each frame must have the same number of atoms as the topology
+system, in the same order. If the topology system has ids, they must be 1 to N in order.</p>
+<p>Reading a frame raises
+<a href="../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a> when</p>
+<ul>
+<li>the frame has atoms that the topology system lacks (OVITO adds them);</li>
+<li>ids repeat, in the frame or in the topology system;</li>
+<li>the frame has ids and the topology system has none;</li>
+<li>the frame has no ids, and the numbers of atoms differ or the ids of the topology system
+  are not 1 to N in order.</li>
+</ul>
 
 
 

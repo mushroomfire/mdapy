@@ -1,9 +1,11 @@
 # Activation volumes
 
-`mdapy.properties.defects.activation_volume(initial, saddle, calculator)` gives how a
-stress changes the barrier of a thermally activated event, such as the jump of a
-vacancy: the change of the [elastic dipole](elastic-dipole.md) from the initial state to
-the saddle point, and with the elastic constants the activation volume tensor.
+A stress can make it easier or harder for a vacancy to jump, or for any other thermally
+activated event to happen. `activation_volume` tells you by how much. From the initial state
+and the saddle point of the event it computes how the [elastic dipole](elastic-dipole.md)
+changes on the way. With the elastic constants it also gives the activation volume tensor.
+
+The example computes it for the jump of a vacancy in tungsten:
 
 ```python
 import numpy as np
@@ -46,9 +48,9 @@ result.dipole  # eV, 0.15 on the diagonal and -2.77 off it
 np.trace(result.volume)  # Å³, 0.08, the activation volume
 ```
 
-A stress σ lowers the barrier by $\sigma_{ij}\,\Delta V_{ij}$: under a shear stress in the
-plane xy, the barriers of bands found again in boxes strained by it follow the line of
-the activation volume:
+A stress σ lowers the barrier by $\sigma_{ij}\,\Delta V_{ij}$. To test this, the next lines
+strain the box by a shear stress in the plane xy, find the band again, and compare its
+barrier with the prediction:
 
 ```python
 from mdapy import units
@@ -78,23 +80,24 @@ with plot.style():
 
 ![The barrier of a vacancy's jump under a stress](images/activation-volume.png)
 
-*The change of the barrier of a vacancy's jump along [111] in tungsten under a shear
-stress σ_xy, from bands found again in boxes strained by it, and the line of the
-activation volume, −2σ_xy ΔV_xy with ΔV_xy = −1.38 Å³. The line is the slope at zero
-stress; at 1 GPa the barriers bend from it by a few percent, the next order in the
-stress.*
+*How the barrier of a vacancy's jump along [111] in tungsten changes with a shear stress
+σ_xy. The points are from bands that were found again in strained boxes. The line is the
+prediction −2σ_xy ΔV_xy with ΔV_xy = −1.38 Å³. It is exact for small stresses. At 1 GPa the
+barriers deviate from it by a few percent.*
 
 ## Parameters
 
+`activation_volume(initial, saddle, calculator, *, elastic=None)`
+
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `initial` | `System` | | the initial state, a minimum of the energy, periodic |
-| `saddle` | `System` | | the saddle point, the same atoms in the same box, such as the image of highest energy of [`neb`](../simulation/neb.md) with the climbing image |
+| `initial` | `System` | | the initial state, a minimum of the energy, in a periodic box |
+| `saddle` | `System` | | the saddle point with the same atoms in the same box, for example the highest image of a [`neb`](../simulation/neb.md) with the climbing image |
 | `calculator` | `Calculator` | | computes the energy and the virial |
-| `elastic` | `ElasticResult` or (6, 6) float64 | `None` | the elastic constants of the crystal in GPa, Voigt order, as [`elastic_constants`](elastic-constants.md) gives them, for the activation volume tensor |
+| `elastic` | `ElasticResult` or (6, 6) float64 | `None` | the elastic constants of the crystal in GPa, in Voigt order, from [`elastic_constants`](elastic-constants.md). They are needed for the activation volume tensor |
 
-The two states are taken as they are, in their box: relax the initial state and find the
-saddle point first, in a cell large enough for the event to be far from its images.
+The function does not relax anything. Relax the initial state and find the saddle point
+first, in a cell so large that the event does not feel its periodic images.
 
 ## Results
 
@@ -102,37 +105,38 @@ saddle point first, in a cell large enough for the event to be far from its imag
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `barrier` | float64 | the energy of the saddle point less that of the initial state, eV |
-| `dipole` | (3, 3) float64 | the elastic dipole of the saddle point less that of the initial state, eV; a strain ε of the box lowers the barrier by $\Delta P_{ij}\varepsilon_{ij}$ |
-| `volume` | (3, 3) float64 or `None` | with `elastic`, the activation volume tensor in Å³; a stress σ lowers the barrier by $\sigma_{ij}\Delta V_{ij}$; its trace is the activation volume |
+| `barrier` | float64 | the energy of the saddle point minus that of the initial state, in eV |
+| `dipole` | (3, 3) float64 | the elastic dipole of the saddle point minus that of the initial state, in eV. A strain ε of the box lowers the barrier by $\Delta P_{ij}\varepsilon_{ij}$ |
+| `volume` | (3, 3) float64 or `None` | the activation volume tensor in Å³, if `elastic` is given. A stress σ lowers the barrier by $\sigma_{ij}\Delta V_{ij}$. The trace is the activation volume |
 
 ## Errors
 
-`activation_volume` raises `InvalidParameter` if a state is not periodic in every
-direction, the two states differ in the number or the elements of their atoms or in their box, the calculator does not
-compute the energy and the virial, or the elastic constants are not (6, 6) or cannot be
-inverted.
+`activation_volume` raises `InvalidParameter` when
+
+- one of the states is not periodic in every direction;
+- the two states differ in the number or the elements of their atoms, or in their box;
+- the calculator does not compute the energy and the virial;
+- the elastic constants are not of shape (6, 6), or cannot be inverted.
 
 ## Definition
 
-The energy of a configuration under a homogeneous strain ε of its box changes by
-$-P_{ij}\varepsilon_{ij}$, P its elastic dipole, so that the barrier of an event changes
-by
+If the box is strained homogeneously by ε, the energy of a configuration changes by
+$-P_{ij}\varepsilon_{ij}$, where P is its elastic dipole. The barrier of an event therefore
+changes by
 
 $$
 \Delta E^*(\varepsilon) - \Delta E^*(0) = -\Delta P_{ij}\,\varepsilon_{ij},
-\qquad \Delta P = P^\text{saddle} - P^\text{initial},
+\qquad \Delta P = P^\text{saddle} - P^\text{initial}.
 $$
 
-and under a stress σ, with the compliance S,
+Under a stress σ, with the compliance S, the corresponding quantity is the activation volume
+tensor ([Varvenne and Clouet 2017](../reference/references.md#varvenne2017))
 
 $$
-\Delta V_{ij} = S_{ijkl}\,\Delta P_{kl} = -\frac{\partial \Delta G^*}{\partial \sigma_{ij}},
+\Delta V_{ij} = S_{ijkl}\,\Delta P_{kl} = -\frac{\partial \Delta G^*}{\partial \sigma_{ij}}.
 $$
 
-the activation volume tensor
-([Varvenne and Clouet 2017](../reference/references.md#varvenne2017)). Both states are
-in the same box, so that the stress of the perfect crystal drops out of ΔP.
+Both states are in the same box, so the stress of the perfect crystal cancels in ΔP.
 
 !!! quote "Please cite"
     [Varvenne and Clouet (2017)](../reference/references.md#varvenne2017).

@@ -1,36 +1,42 @@
 # Isotopes of lithium hydride
 
-Light nuclei are quantum particles: even at absolute zero they move about their sites,
-and this zero-point motion pushes the atoms of a crystal apart. The lighter the
-isotope, the more it moves, and the larger the crystal. In lithium hydride, of the
-lightest atoms, the lattice parameter measured at room temperature over five isotopic
-compositions follows a = A μ^−1/2 + B, μ the reduced mass of the lithium and hydrogen
-atoms in atomic mass units, with A ≈ 0.054 Å
-([Anderson et al. 1970](../reference/references.md#anderson1970)): 0.02 Å from ⁶LiH to
-⁷LiT. Classical molecular
-dynamics, whose atoms are points, cannot see it: the masses of the atoms do not enter
-the equilibrium of a classical crystal. [Path integrals](../simulation/pimd.md)
-can.
+Light nuclei are quantum particles. Even at absolute zero they move about their sites, and
+this zero-point motion makes the crystal expand. The lighter the isotope, the more it
+moves, and the larger the crystal is.
+
+Lithium hydride consists of very light atoms, so the effect is large. [Anderson et al.
+(1970)](../reference/references.md#anderson1970) measured the lattice parameter of five
+isotopic compositions at room temperature. It follows a = A μ^−1/2 + B with A ≈ 0.054 Å
+u^1/2, where μ is the reduced mass of the lithium and the hydrogen atom in atomic mass
+units. From ⁶LiH to ⁷LiT, the lattice parameter changes by 0.02 Å.
+
+Classical molecular dynamics cannot reproduce this, because the equilibrium of a classical
+crystal does not depend on the masses of its atoms. [Path
+integrals](../simulation/pimd.md) can.
 
 This page repeats the study of [Ying et al. (2025)](../reference/references.md#ying2025)
-in MDAPY: the five compositions ⁶LiH, ⁷LiH, ⁶LiD, ⁷LiD and ⁷LiT at 298.15 K and zero
-pressure, with 40 beads, and classically.
+in MDAPY. It computes the five compositions ⁶LiH, ⁷LiH, ⁶LiD, ⁷LiD and ⁷LiT at 298.15 K
+and zero pressure, with 40 beads and also classically.
 
 !!! note "The model"
-    A NEP model of LiH trained by [torchnep](https://github.com/mushroomfire/torchnep)
-    ([Wu et al. 2026](../reference/references.md#wu2026torchnep)) on the training set of
-    Ying et al., labelled by DFT with the LDA, from the
-    [TorchNEP models](https://github.com/mushroomfire/TorchNEP_models); the page
-    downloads it. The LDA makes the lattice of LiH about 1.5 % smaller than measured,
-    which leaves its isotope effect alone.
+    The potential is a NEP model of LiH, trained by
+    [torchnep](https://github.com/mushroomfire/torchnep) ([Wu et al.
+    2026](../reference/references.md#wu2026torchnep)) on the training set of Ying et al.,
+    whose labels come from DFT with the LDA. The script downloads it from the [TorchNEP
+    models](https://github.com/mushroomfire/TorchNEP_models). With the LDA, the lattice of
+    LiH is about 1.5 % smaller than measured, but the isotope effect
+    comes out within 10 % of the measured one.
 
 ## One composition
 
-The rock-salt crystal of 6 × 6 × 6 cubic cells, 1728 atoms, gets the masses of its
-isotopes in a `mass` column; `beads=40` makes each atom a ring polymer of 40 beads.
-Langevin thermostats on the normal modes of the rings (PILE) and the isotropic barostat
-of Bussi, Zykova-Timan and Parrinello on their centroids hold 298.15 K and zero
-pressure for 50 ps, of which the last 25 give the lattice parameter:
+The rock-salt crystal has 6 × 6 × 6 cubic cells, that is 1728 atoms. A `mass` column
+contains the masses of the isotopes, and `beads=40` turns each atom into a ring polymer of
+40 beads.
+
+Langevin thermostats on the normal modes of the rings (PILE) keep the crystal at 298.15 K.
+The isotropic barostat of Bussi, Zykova-Timan and Parrinello, which acts on the centroids
+of the rings, keeps it at zero pressure. The run takes 50 ps, and the lattice parameter is
+the mean over the last 25 ps:
 
 <!-- skip-test -->
 ```python
@@ -71,7 +77,7 @@ def lattice(lithium, hydrogen, beads, seed=1):
 lattice("7Li", "1H", 40)
 ```
 
-A run of 40 beads takes about four hours on a V100 GPU, a classical one four minutes.
+A run with 40 beads takes about four hours on a V100 GPU, a classical one four minutes.
 
 ## The isotope effect
 
@@ -107,8 +113,9 @@ with plot.style():
     plot.save(fig, "images/lih-isotopes", formats=("png",))
 ```
 
-The lattice parameter, the mean over the last 25 ps and its standard error, and the
-kinetic energy of the nuclei by the centroid-virial estimator:
+The table lists the lattice parameter, which is the mean over the last 25 ps with its
+standard error, and the kinetic energy of the nuclei from the centroid-virial estimator,
+the column `kinetic_energy` of `thermo`:
 
 | Composition | μ (u) | a, 40 beads (Å) | a, classical (Å) | Kinetic energy per atom, 40 beads (meV) |
 |---|---:|---:|---:|---:|
@@ -120,28 +127,30 @@ kinetic energy of the nuclei by the centroid-virial estimator:
 
 ![The lattice parameter of the five compositions of LiH against the inverse root of their reduced mass, with path integrals and classically](images/lih-isotopes.png)
 
-*The lattice parameter of the five compositions at 298.15 K and zero pressure. Classical
-nuclei give 3.9835 Å for all five; with path integrals, the lighter the nuclei the
-larger the crystal, on a straight line in μ^−1/2.*
+*The lattice parameter of the five compositions at 298.15 K and zero pressure. With
+classical nuclei, it is 3.9835 Å for all five. With path integrals, the crystal is larger
+the lighter the nuclei are, and the points lie on a straight line in μ^−1/2.*
 
-- **The slope** A = 0.0495 ± 0.0004 Å, against 0.051 of Ying et al., with 8000 atoms and
-  their own NEP of the same data, and 0.054 measured by Anderson et al.
-- **The zero-point expansion**, the difference from the classical crystal, is 0.019 Å
-  for ⁷LiT and 0.039 Å for ⁶LiH, 0.5 to 1 %. The kinetic energy of the nuclei, 52 to
-  66 meV per atom, is 1.4 to 1.7 times the classical 3/2 k_B T = 38.5 meV.
-- **The lattice parameter** itself, 4.021 Å for ⁷LiH, is 1.5 % below the measured
-  4.08 Å: the LDA of the training set, as Ying et al. note; the slope agrees with the
-  measured one all the same.
+- **The slope** A is 0.0495 ± 0.0004 Å u^1/2. Ying et al. obtained 0.051 Å u^1/2, with
+  8000 atoms and their own NEP model of the same data, and Anderson et al. measured 0.054
+  Å u^1/2.
+- **The zero-point expansion** is the difference from the classical crystal. It is 0.019 Å
+  for ⁷LiT and 0.039 Å for ⁶LiH, that is 0.5 to 1 %. The kinetic energy of the nuclei is
+  52 to 66 meV per atom, which is 1.4 to 1.7 times the classical 3/2 k_B T = 38.5 meV.
+- **The lattice parameter** itself is 4.021 Å for ⁷LiH, 1.5 % below the measured 4.08 Å.
+  The cause is the LDA of the training set, as Ying et al. note. The slope is still
+  within 10 % of the measured one.
 
 ## See also
 
-- [Path integrals](../simulation/pimd.md), their thermostats, barostat and
+- [Path integrals](../simulation/pimd.md), with their thermostats, barostat and
   estimators.
 - [Molecular dynamics on the GPU](../simulation/gpu.md).
 
 !!! quote "Please cite"
-    The study and its training set: [Ying et al. (2025)](../reference/references.md#ying2025);
-    the model: [Wu et al. (2026)](../reference/references.md#wu2026torchnep); the
-    measurements: [Anderson et al. (1970)](../reference/references.md#anderson1970).
+    The study and its training set: [Ying et al.
+    (2025)](../reference/references.md#ying2025); the model: [Wu et al.
+    (2026)](../reference/references.md#wu2026torchnep); the measurements: [Anderson et al.
+    (1970)](../reference/references.md#anderson1970).
 
 Next: [Shock and spall in copper](shock.md).

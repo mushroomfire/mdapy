@@ -1,10 +1,13 @@
 # Isosurfaces and voxels
 
-`isosurface` gives the surface where a field on a grid over the box, such
-as a property of the atoms binned along the three box vectors, crosses a
-level: the boundary of the regions of high density, of one element, of
-large strain. `voxel_faces` shows the grid itself, as colors of its cells
-on the faces of the box.
+An isosurface is the surface on which a field has a given value, the level. It shows the
+shape of a region that no single atom shows, such as a region of high density, of one
+element, or of large strain. The field is given on a grid over the box, for example as a
+property of the atoms averaged in bins along the three box vectors.
+
+In MDAPY the function `isosurface` computes the surface. The function `voxel_faces` shows
+the grid itself, as colored cells on the faces of the box. The example finds copper
+precipitates in nickel from the local copper fraction:
 
 ```python
 import numpy as np
@@ -38,11 +41,10 @@ render(alloy, "images/voxels.png", atoms=[], mesh=faces,
 ![Surfaces of copper precipitates](images/isosurface.png){ width="49%" }
 ![The copper fraction on the faces of the box](images/voxels.png){ width="49%" }
 
-*Left: the surface where the copper fraction is one half, which wraps the
-precipitates, cut at the faces of the box where it crosses them and
-moved in through the opposite faces. Right:
-the copper fraction of the cells at the faces of the box, from none
-(purple) to all (yellow), where the precipitates are cut by them.*
+*Left: the surface where the copper fraction is one half, which encloses the precipitates.
+Where it crosses a face of the box, it is cut there and continues at the opposite face.
+Right: the copper fraction of the cells at the faces of the box, from pure nickel (purple)
+to pure copper (yellow), where the faces cut the precipitates.*
 
 ## Parameters
 
@@ -51,52 +53,52 @@ the copper fraction of the cells at the faces of the box, from none
 | Name | Type | Unit | Meaning |
 |---|---|---|---|
 | `values` | (na, nb, nc) float64 | | the field at the centers of the cells of a grid that divides the box into na, nb and nc cells along a, b and c, such as `SpatialBinning(..., axes=(0, 1, 2)).compute(system).values` |
-| `box` | `Box` | | the box the grid divides |
-| `level` | float64 | as the field | the value on the surface |
+| `box` | `Box` | | the box that the grid divides |
+| `level` | float64 | as the field | the value of the field on the surface |
 
-The values must be finite: the mean of a property in a bin without atoms
-is NaN, and `np.nan_to_num` or a sum or density instead of the mean
-mends that.
+The values must be finite. The mean of a property in a bin without atoms is NaN. Replace
+it with `np.nan_to_num`, or use a sum or a density instead of the mean.
 
 ## Results
 
-`isosurface` gives a [`TriangleMesh`](surface-mesh.md#results),
-the triangles of the surface, whose normals point toward lower values,
-from inside the regions above the level to outside; it crosses the
-periodic boundaries of the box, and ends at the outermost cell centers
-along the box vectors that are not periodic. Its `area` is the area in Å².
-Where the field does not cross the level, the mesh is empty.
+`isosurface` returns a [`TriangleMesh`](surface-mesh.md#results) with the triangles of the
+surface. The normals point toward lower values, out of the regions above the level. The
+surface continues across the periodic boundaries of the box. Along box vectors that are
+not periodic, it ends at the outermost cell centers. The attribute `area` is the area in
+Å². When the field does not cross the level, the mesh is empty.
 
-`voxel_faces` gives a `TriangleMesh` of the six faces of the box, two
-triangles for each cell at each face, and the value of the cell of each
-triangle; `colormap(values, name, value_range)` makes them colors, and
-`render(mesh=..., mesh_color=...)` draws them, as OVITO shows a voxel
-grid.
+`voxel_faces` returns two objects: a `TriangleMesh` of the six faces of the box, with two
+triangles for each cell at each face, and the value of the cell of each triangle.
+`colormap(values, name, value_range)` converts the values to colors, and
+`render(mesh=..., mesh_color=...)` draws the faces as OVITO shows a voxel grid.
 
 ## Errors
 
-Both raise `InvalidParameter` for values that are not a three-dimensional
-grid of finite numbers, and `isosurface` for a level that is not finite.
+Both functions raise `InvalidParameter` when the values are not a three-dimensional grid
+of finite numbers. `isosurface` also raises it when the level is not finite.
 
 ## Definition
 
-The samples of the field are at the centers of the cells; between each
-eight neighboring samples, along the periodic box vectors also across the
-boundary, lies a cube of the dual grid. Each cube is cut into six
-tetrahedra that share its diagonal from corner (0, 0, 0) to (1, 1, 1),
-which neighboring cubes cut alike, so that their faces meet. A sample
-above the level is inside. In each tetrahedron whose corners are some
-inside and some not, the surface crosses each edge between an inside and
-an outside corner where the field, linear along the edge, equals the
-level: one triangle where one corner is on its own side, two where two
-are inside. Neighboring tetrahedra share the crossings on their common
-edges, so that the surface is one piece without gaps, closed where the
-regions above the level do not reach a box face that is not periodic.
-Unlike marching cubes, the tetrahedra leave no case ambiguous.
+The method is that of marching tetrahedra:
+
+1. **The dual grid.** The values of the field are at the centers of the cells. Eight
+   neighboring centers are the corners of a cube of the dual grid. Along the periodic box
+   vectors there are also cubes across the boundary.
+2. **The tetrahedra.** Each cube is cut into six tetrahedra that share its diagonal from
+   corner (0, 0, 0) to (1, 1, 1). Neighboring cubes are cut in the same way, so their
+   faces match.
+3. **The crossings.** A corner is inside when its value is above the level. In a
+   tetrahedron with corners on both sides, the surface crosses each edge between an inside
+   and an outside corner at the point where the field, linear along the edge, equals the
+   level. This makes one triangle when one corner is alone on its side, and two triangles
+   when two corners are inside.
+
+Neighboring tetrahedra share the crossings on their common edges, so the surface has no
+gaps. It is closed unless a region above the level reaches a box face that is not
+periodic. Tetrahedra have no ambiguous cases, unlike the cubes of marching cubes.
 
 ## See also
 
-- [Spatial binning](spatial-binning.md), which gives the grids.
-- [Surface mesh](surface-mesh.md), the surface of the solid of the atoms
-  themselves.
-- [Rendering](visualization/rendering.md#parameters).
+- [Spatial binning](spatial-binning.md) computes the grids.
+- [Surface mesh](surface-mesh.md) finds the surface of the solid that the atoms form.
+- [Rendering](visualization/rendering.md#parameters) describes how to draw a mesh.

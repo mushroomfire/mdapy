@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../simulation/" class="md-tabs__link">
+        <a href="../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../dft/" class="md-tabs__link">
+        <a href="../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../../simulation/" class="md-nav__link">
+    <a href="../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../../dft/" class="md-nav__link">
+    <a href="../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2146,16 +2146,17 @@
 
 
 <h1 id="gamma-surfaces">Gamma surfaces<a class="headerlink" href="#gamma-surfaces" title="Permanent link">&para;</a></h1>
-<p>The <a href="../../properties/defect-energies/">stacking fault energy</a> follows one slip
-direction. The gamma surface gives the energy of every slip vector in the plane, as a map:
-its valleys show how a dislocation dissociates and which paths slip takes. This page
-computes it for copper on {111} and for tungsten on {110}, with the EAM potentials of Zhou
-et al.</p>
+<p>The <a href="../../properties/defect-energies/">stacking fault energy</a> is computed along one slip
+direction. The gamma surface is a map of this energy for every slip vector in the plane.
+Its valleys show how a dislocation dissociates and which paths slip takes. This page
+computes the gamma surface of copper on {111} and of tungsten on {110}, with the EAM
+potentials of Zhou et al.</p>
 <h2 id="the-crystals">The crystals<a class="headerlink" href="#the-crystals" title="Permanent link">&para;</a></h2>
-<p>Each crystal has z normal to the plane and x and y along two directions of it, so the box
-repeats the map along x and y. Free surfaces along z let the fault expand along its normal:
-in a box periodic along z whose height stays fixed, the crystal is squeezed by the fault,
-and the energy falls slowly with the number of layers.</p>
+<p>In each crystal, z is normal to the slip plane, and x and y are along two directions of
+the plane. The map then repeats with the box along x and y. The crystals have free
+surfaces along z, so that they can expand at the fault. In a box that is periodic along z
+and keeps its height, the fault would squeeze the rest of the crystal, and the energy
+would converge only slowly with the number of layers.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2174,9 +2175,9 @@ and the energy falls slowly with the number of layers.</p>
 </code></pre></div>
 <h2 id="the-map">The map<a class="headerlink" href="#the-map" title="Permanent link">&para;</a></h2>
 <p><a href="../../properties/defect-energies/"><code>gamma_surface</code></a> moves the upper half of the crystal by
-each slip vector over one period of the box, relaxes the atoms along the normal of the plane
-only, as <code>stacking_fault_energy</code> does, and gives the energy above that of the crystal without
-slip, per area of the plane:</p>
+each slip vector over one period of the box. As in <code>stacking_fault_energy</code>, the atoms
+relax only along the normal of the plane. The result is the energy above that of the
+crystal without slip, per area of the plane:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.defects</span><span class="w"> </span><span class="kn">import</span> <span class="n">gamma_surface</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">fcc</span> <span class="o">=</span> <span class="n">gamma_surface</span><span class="p">(</span><span class="n">copper</span><span class="p">,</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">]),</span> <span class="p">(</span><span class="mi">36</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
@@ -2223,22 +2224,25 @@ slip, per area of the plane:</p>
 <a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="p">)</span>  <span class="c1"># 1.73 at the middle of b; 3.57 J/m², atoms over atoms</span>
 </code></pre></div>
 <p><img alt="Gamma surfaces of copper and tungsten" src="../images/gamma-surface.png" /></p>
-<p><em>Left: copper on {111}. The deep valleys are the lattice vectors, and between them lie the
-shallow minima of the intrinsic stacking fault at a/6 &lt;11-2&gt;, so a dislocation splits into
-two partials. Right: tungsten on {110}. Along the Burgers vector a/2 &lt;111&gt; the energy rises
-to one maximum at its middle, with no minimum on the way: no stable stacking fault, and no
-splitting.</em></p>
-<p>Moving by a lattice vector brings the crystal back onto itself, so the energy is zero there,
-and the map has the symmetry of the plane: on {111} the two sites of the fault have the same
-energy, and each map is its own mirror image.</p>
+<p><em>The gamma surfaces of copper on {111} (left) and of tungsten on {110} (right). The white
+points mark the intrinsic stacking fault, and the dashed line is the Burgers vector a/2
+&lt;111&gt;.</em></p>
+<p>In copper, the energy is zero at the lattice vectors. Between them are the shallow minima
+of the intrinsic stacking fault, at a/6 &lt;11-2&gt;. A dislocation can therefore split into two
+partials. In tungsten, the energy along the Burgers vector a/2 &lt;111&gt; rises to a single
+maximum in the middle, with no minimum on the way. There is no stable stacking fault, and
+the dislocation does not split.</p>
+<p>A shift by a lattice vector brings the crystal back onto itself, so the energy is zero
+there. The map also has the symmetry of the plane: on {111}, the two sites of the fault in
+the cell have the same energy, and each map is its own mirror image.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, which makes dislocation cores
-  of these maps.</li>
-<li><a href="../../properties/defect-energies/">Defect energies</a> and
-  <a href="../../structures/build/defects/">Point defects, stacking faults and surfaces</a>.</li>
-<li><a href="../../simulation/potentials/eam/">EAM</a> and
-  <a href="../../simulation/minimize/">Energy minimization</a>.</li>
+<li><a href="../../properties/peierls-nabarro/">Peierls–Nabarro model</a>, which computes dislocation
+  cores from these maps.</li>
+<li><a href="../../properties/defect-energies/">Defect energies</a> and <a href="../../structures/build/defects/">Point defects, stacking faults
+  and surfaces</a>.</li>
+<li><a href="../../simulation/potentials/eam/">EAM</a> and <a href="../../simulation/minimize/">Energy
+  minimization</a>.</li>
 <li><a href="../../analysis/visualization/plots/">Plots</a>.</li>
 </ul>
 <p>Next: <a href="../peierls-stress/">Peierls stress of a screw dislocation in iron</a>.</p>

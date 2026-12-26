@@ -1,10 +1,10 @@
 # Slices
 
-`mdapy.transform.slice` keeps the atoms on one side of a plane, or those in a
-slab about it, as the Slice modifier of OVITO: a cut through a polycrystal,
-half of a cylinder, a thin layer to draw. The plane is any: its normal is
-any vector, or Miller indices in the vectors of the box. `slice_mask` gives
-the same choice as a mask, without a new system.
+`mdapy.transform.slice` cuts a system along a plane. It keeps the atoms on one side of the
+plane, or those in a slab around it, like the Slice modifier of OVITO. Use it to look
+inside a polycrystal, to halve a cylinder or to draw a thin layer. You can give the normal
+of the plane as a vector, or give the Miller indices of the plane in the vectors of the
+box.
 
 ```python
 from mdapy.build import build_crystal, build_polycrystal
@@ -24,8 +24,9 @@ also = slice(crystal, (1, 1, 1), 1.5, width=6.0, miller=True)
 len(slab), len(same), len(also)  # 886 atoms each
 ```
 
-A mask instead of a new system, to count, draw or combine, and a plane
-that acts on some atoms only:
+`slice_mask` makes the same choice but returns a mask, which you can count, draw or
+combine with others. With `atoms`, the plane acts on some of the atoms only and all others
+stay:
 
 ```python
 from mdapy.transform import slice_mask
@@ -36,7 +37,7 @@ copper = crystal["element"] == "Cu"
 lower_copper = slice(crystal, "z", 18.0, atoms=copper)  # the others all stay
 ```
 
-A slab through a polycrystal, its atoms colored by their structure:
+This example cuts a slab out of a polycrystal and colors its atoms by their structure:
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -55,10 +56,10 @@ render(
 
 ![A slab through a polycrystal](images/slice.png)
 
-*A slab 6 Å thick through the middle of a copper polycrystal seen from
-above: the grains in the blue of fcc, the grain boundaries white. The structures
-come from the whole polycrystal, kept as a column of colors; found in the
-slab alone, its two faces would not be fcc.*
+*A slab 6 Å thick through the middle of a copper polycrystal, seen from above. The fcc
+grains are blue and the grain boundaries white. The structures were found in the whole
+polycrystal and kept as a column of colors. In the slab alone, the atoms at its two faces
+would not count as fcc.*
 
 ## Parameters
 
@@ -67,39 +68,37 @@ and `slice_mask` with the same arguments
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `normal` | (3,) float64 or str | | | the normal of the plane in Cartesian coordinates, of any length, or an axis `"x"`, `"y"`, `"z"`; with `miller`, the Miller indices $hkl$ of the plane in the vectors of the box, not necessarily whole |
-| `distance` | float64 | 0 | Å, or $d_{hkl}$ | the plane holds the points $\mathbf x$ with $\hat{\mathbf n} \cdot \mathbf x$ = `distance`; with `miller`, it lies `distance` interplanar spacings $d_{hkl}$ of the box from the origin of the box |
-| `width` | float64 | 0 | Å | keep the atoms closer to the plane than `width / 2` instead; 0 keeps those on the side the normal points away from |
-| `invert` | bool | `False` | | keep the other atoms |
-| `miller` | bool | `False` | | `normal` holds Miller indices |
-| `through` | (3,) float64 | `None` | Å | a point the plane passes through, instead of `distance` |
-| `atoms` | mask or indices | all | | the atoms the plane acts on; the others are kept |
+| `normal` | (3,) float64 or str | | | the normal of the plane in Cartesian coordinates, of any length, or an axis `"x"`, `"y"`, `"z"`. With `miller`, the Miller indices $hkl$ of the plane in the vectors of the box; they need not be whole numbers |
+| `distance` | float64 | 0 | Å, or $d_{hkl}$ | where the plane is: it consists of the points $\mathbf x$ with $\hat{\mathbf n} \cdot \mathbf x$ = `distance`. With `miller`, the distance from the origin of the box in interplanar spacings $d_{hkl}$ of the box |
+| `width` | float64 | 0 | Å | the thickness of the slab to keep: the atoms at most `width / 2` from the plane. With 0, the atoms on the side that the normal points away from are kept |
+| `invert` | bool | `False` | | whether to keep the other atoms instead |
+| `miller` | bool | `False` | | whether `normal` is given as Miller indices |
+| `through` | (3,) float64 | `None` | Å | a point on the plane, instead of `distance` |
+| `atoms` | mask or indices | all | | the atoms that the plane acts on; all others are kept |
 
-The atoms are taken where they are, inside the box or not; their periodic
-images do not count.
+The positions are used as they are, inside the box or not. Periodic images do not count.
 
 ### Miller indices
 
-With `miller=True` the three numbers are the Miller indices $(hkl)$ of a
-plane in the vectors $\mathbf a$, $\mathbf b$, $\mathbf c$ of the box, and
-`distance` picks one of the parallel planes: the plane holds the points
-whose fractional coordinates $\mathbf f$ in the box satisfy
+With `miller=True` the three numbers are the Miller indices $(hkl)$ of a plane in the
+vectors $\mathbf a$, $\mathbf b$, $\mathbf c$ of the box, and `distance` chooses one of
+the parallel planes. The plane consists of the points whose fractional coordinates
+$\mathbf f$ in the box satisfy
 
 $$
 h f_1 + k f_2 + l f_3 = \text{distance} .
 $$
 
-`(0, 0, 1)` at 0.5 cuts the box halfway along $\mathbf c$, and `(1, 1, 1)`
-at 1.5 passes through its middle, whatever the shape of the box: the
-distance counts interplanar spacings $d_{hkl}$ of the box from its origin,
-and $(h + k + l) / 2$ is the middle.
+For example, `(0, 0, 1)` at 0.5 cuts the box halfway along $\mathbf c$. The middle of a
+box of any shape is at the distance $(h + k + l) / 2$, so `(1, 1, 1)` at 1.5 passes
+through it.
 
-In a box of orthogonal vectors of equal length the plane $(hkl)$ is normal
-to the Cartesian vector $(h, k, l)$, and both ways give the same plane. In
-any other box they do not: in the hexagonal box of an hcp crystal,
-$\mathbf b$ at 120° to $\mathbf a$, the plane $(100)$ of the box, a
-prismatic plane of the crystal, runs along $\mathbf b$, while the Cartesian
-normal $(1, 0, 0)$ cuts across it:
+If the box is a cube along x, y and z, the plane $(hkl)$ is normal to the Cartesian vector
+$(h, k, l)$, so the plane has the same direction with and without `miller`. In other boxes
+the two directions generally differ. Take the hexagonal box of an hcp crystal, with
+$\mathbf b$ at 120° to $\mathbf a$. The plane $(100)$ of the box is a prismatic plane of
+the crystal and runs along $\mathbf b$. The plane with the Cartesian normal $(1, 0, 0)$
+cuts across $\mathbf b$:
 
 ```python
 import numpy as np
@@ -118,60 +117,63 @@ write_png("images/slice_miller.png", np.hstack(pictures))
 
 ![The plane (100) of a hexagonal box and the plane normal to x](images/slice_miller.png)
 
-*Magnesium in its hexagonal box, seen from above. Left: the plane $(100)$
-of the box halfway along $\mathbf a$ keeps half of the box, cut along
-$\mathbf b$. Right: the Cartesian normal $(1, 0, 0)$ through the middle
-cuts across $\mathbf b$.*
+*Magnesium in its hexagonal box, seen from above. Left: the plane $(100)$ of the box,
+halfway along $\mathbf a$, leaves half of the box, cut along $\mathbf b$. Right: the plane
+through the middle with the Cartesian normal $(1, 0, 0)$ cuts across $\mathbf b$.*
 
-The indices and the spacing are those of the box, as in OVITO, not those
-of the crystal. They point along the crystal's directions when the box is
-whole unit cells along its vectors, as `build_crystal` makes it, but
-$d_{hkl}$ is then $n$ times the crystal's for $n$ cells: in the copper box
-of the first example, $d_{111}$ = 20.9 Å, ten times the 2.09 Å between its
-(111) layers of atoms. A crystal turned by `orientation` has other box
-vectors: cut it by a Cartesian normal.
+As in OVITO, the indices and the spacing refer to the box, not to the crystal. When the
+box consists of whole unit cells along its vectors, as `build_crystal` makes it without
+`orientation`, the indices are also those of the crystal. The spacing is still different:
+with $n$ cells along each vector, $d_{hkl}$ of the box is $n$ times that of the crystal.
+In the copper box of the first example $d_{111}$ is 20.9 Å, ten times the 2.09 Å between
+the (111) layers of atoms.
+
+A crystal built with `orientation` has other box vectors, so cut it by a Cartesian normal.
 
 ## Results
 
-`slice` returns a new system of the atoms kept, in their order, with all
-their columns, in the same box; `slice_mask` the (N,) bool mask of those
-atoms, which `system.filter(mask)` turns into the same system. The atoms
-outside the mask are those OVITO's Slice selects in its select mode.
+`slice` returns a new system with the atoms that are kept, in their order, with all their
+columns and in the same box. `slice_mask` returns the (N,) bool mask of these atoms, and
+`system.filter(mask)` gives the same system. The select mode of OVITO's Slice does the
+opposite: it selects the atoms that are not in this mask.
 
 ## Errors
 
-`slice` and `slice_mask` raise `InvalidParameter` for a normal that is
-zero, not of three numbers or an unknown axis, Miller indices given as an
-axis, a negative width, a point not of three numbers, both a distance and a
-point, and atoms that are not a mask or indices of the system.
+`slice` and `slice_mask` raise `InvalidParameter` when
+
+- `normal` is zero, not three numbers or an unknown axis, or is an axis although `miller`
+  is set;
+- `width` is negative;
+- `through` is not three numbers, or both `distance` and `through` are given;
+- `atoms` is not a mask or indices of the system.
 
 ## Definition
 
-An atom at $\mathbf x$ lies at the signed distance
+The signed distance of an atom at $\mathbf x$ from the plane is
 
 $$
 s = \hat{\mathbf n} \cdot \mathbf x - d
 $$
 
-from the plane, $\hat{\mathbf n}$ the unit normal and $d$ the distance;
-with Miller indices $hkl$ in the box of origin $\mathbf o$ and fractional
-coordinates $\mathbf f$, $\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* +
-l\,\mathbf c^*$ of the reciprocal vectors of the box,
+where $\hat{\mathbf n}$ is the unit normal and $d$ is `distance`. For Miller indices, let
+$\mathbf o$ be the origin of the box, $\mathbf f$ the fractional coordinates of the atom
+and $\mathbf g = h\,\mathbf a^* + k\,\mathbf b^* + l\,\mathbf c^*$, with the reciprocal
+vectors of the box. The distance is then
 
 $$
 s = (\mathbf g \cdot (\mathbf x - \mathbf o) - d)\, d_{hkl}
 = (hkl \cdot \mathbf f - d)\, d_{hkl},
-\qquad d_{hkl} = 1 / |\mathbf g| ;
+\qquad d_{hkl} = 1 / |\mathbf g| .
 $$
 
-through a point $\mathbf p$, $s = \hat{\mathbf n} \cdot (\mathbf x -
-\mathbf p)$, or $\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}$. The
-atoms with $s \le 0$ are kept, or with $|s| \le w/2$ for a width $w > 0$.
+For a plane through a point $\mathbf p$ it is
+$s = \hat{\mathbf n} \cdot (\mathbf x - \mathbf p)$, or
+$\mathbf g \cdot (\mathbf x - \mathbf p)\, d_{hkl}$ with Miller indices. The atoms with
+$s \le 0$ are kept, or those with $|s| \le w/2$ if the width $w$ is above 0.
 
 ## See also
 
-- OVITO [Slice](https://docs.ovito.org/reference/pipelines/modifiers/slice.html),
-  also with Miller indices, a select mode (`slice_mask` here) and the
-  selected atoms only (`atoms` here).
-- [Selecting atoms](../selecting.md) with conditions such as
-  `"positions.z < 18"`.
+- OVITO [Slice](https://docs.ovito.org/reference/pipelines/modifiers/slice.html) also
+  offers Miller indices. Its select mode selects the atoms for which `slice_mask` is
+  false, and its option to act on selected atoms only corresponds to `atoms`.
+- [Selecting atoms](../selecting.md) uses conditions such as `"positions.z < 18"`.

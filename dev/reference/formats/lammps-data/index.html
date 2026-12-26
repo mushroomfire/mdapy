@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -788,6 +788,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -810,14 +875,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -865,6 +930,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -883,14 +952,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1033,75 +1102,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1720,6 +1720,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2052,6 +2063,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2083,11 +2105,12 @@
 
 
 <h1 id="lammps-data">LAMMPS data<a class="headerlink" href="#lammps-data" title="Permanent link">&para;</a></h1>
-<p>The format <code>lammps-data</code> reads and writes the data files of LAMMPS
-(<a href="../../references/#thompson2022">Thompson et al. (2022)</a>) <code>read_data</code> and <code>write_data</code>, following LAMMPS stable_30Sep2026, for the
-atom styles of molecular dynamics: <code>atomic</code>, <code>charge</code>, <code>bond</code>, <code>angle</code>,
-<code>molecular</code> and <code>full</code>. Files with extension <code>.data</code> or <code>.lmp</code>, or names
-starting with <code>data.</code>, are recognized.</p>
+<p>MDAPY reads and writes the data files of LAMMPS
+(<a href="../../references/#thompson2022">Thompson et al. (2022)</a>), which its commands <code>read_data</code> and
+<code>write_data</code> use, as LAMMPS stable_30Sep2026 defines them. It supports the atom styles of
+molecular dynamics: <code>atomic</code>, <code>charge</code>, <code>bond</code>, <code>angle</code>, <code>molecular</code> and <code>full</code>. <code>read</code> and
+<code>write</code> recognize the format <code>lammps-data</code> by the extension <code>.data</code> or <code>.lmp</code>, or by a name
+that starts with <code>data.</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
@@ -2102,8 +2125,8 @@ starting with <code>data.</code>, are recognized.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">same</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"water.data"</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">same</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>  <span class="c1"># ['O', 'H', 'H'], from the Masses comments</span>
 </code></pre></div>
-<p><code>water.data</code> is</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>LAMMPS data file via MDAPY 2.0.0, timestep = 0, units = metal
+<p>The file <code>water.data</code> then contains</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>LAMMPS data file via MDAPY 2.4.0, timestep = 0, units = metal
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>3 atoms
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>2 atom types
@@ -2151,31 +2174,31 @@ starting with <code>data.</code>, are recognized.</p>
 <td><code>atom_style</code></td>
 <td>str</td>
 <td>from the file</td>
-<td>Reading: atom style of the Atoms section, when the file does not name it. Writing: the atom style to write.</td>
+<td>Reading: the atom style of the Atoms section, when the file does not name it. Writing: the atom style to write</td>
 </tr>
 <tr>
 <td><code>units</code></td>
 <td>str</td>
-<td>from the file</td>
-<td><code>"metal"</code> or <code>"real"</code>. Reading: overrides the units named in the first line (<code>units = ...</code>, written by <code>write_data</code>), metal if it names none. Writing: the units to write, otherwise those the file was read in (<code>info["lammps"]["units"]</code>), otherwise metal.</td>
+<td>from the file, else <code>"metal"</code></td>
+<td><code>"metal"</code> or <code>"real"</code>. Reading: the units of the file, whatever its first line says (<code>write_data</code> writes <code>units = ...</code> there). Writing: the units to write. By default they are those in which the file was read, <code>info["lammps"]["units"]</code></td>
 </tr>
 <tr>
 <td><code>elements</code></td>
 <td>list of str</td>
 <td></td>
-<td>Reading: the element of each atom type, in type order. Writing: the order of the elements as atom types, for a system without a <code>type</code> column.</td>
+<td>Reading: the element of each atom type, in the order of the types; it must name all of them. Writing: the order in which the elements become atom types, for a system without a <code>type</code> column</td>
 </tr>
 <tr>
 <td><code>triclinic</code></td>
 <td>str</td>
 <td><code>"auto"</code></td>
-<td>Writing only: how to write the box, see <a href="#box">Box</a>.</td>
+<td>Writing only: how to write the box, see <a href="#box">Box</a></td>
 </tr>
 </tbody>
 </table>
 <h2 id="atoms">Atoms<a class="headerlink" href="#atoms" title="Permanent link">&para;</a></h2>
-<p>Each atom style has these columns, which become the columns of the same
-name:</p>
+<p>The atom style determines the columns of the Atoms section. They become the columns of the
+same name, and <code>x y z</code> become <code>positions</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2202,50 +2225,76 @@ name:</p>
 </tr>
 </tbody>
 </table>
-<p>Three integers at the end of every line are the image flags, the <code>image</code>
-column. The atom type may be a number or a type label of the
-<code>Atom Type Labels</code> section; the <code>type</code> column holds the number and, when the
-file has labels, <code>type_label</code> holds the label.</p>
-<p>The atom style is taken from the comment of the section keyword, as in
-<code>Atoms # full</code>. Without it, lines of 5 values are <code>atomic</code> (8 with image
-flags) and lines of 7 values <code>full</code> (10). Lines of 6 values fit both <code>charge</code>
-and <code>molecular</code>: they are read as <code>molecular</code> if the header declares bonds,
-angles, dihedrals or impropers, and otherwise need <code>atom_style=</code>.</p>
-<p>Other atom styles, such as <code>sphere</code> or <code>ellipsoid</code>, and the sections of
-finite-size particles (Ellipsoids, Lines, Triangles, Bodies) raise
-<a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>.</p>
-<p>When writing, the style is <code>atom_style=</code>, otherwise the style the file was
-read with (<code>info["lammps"]["atom_style"]</code>), otherwise the simplest style that
-holds the system: <code>full</code> with a topology or <code>molecule</code> column and a <code>charge</code>
-column, <code>molecular</code> with only the first, <code>charge</code> with only the second, and
-<code>atomic</code> otherwise. A missing <code>molecule</code> column is written as molecule ID 0,
-which LAMMPS reads as "not in a molecule". IDs are the <code>id</code> column, or 1 to N.</p>
+<p>If every line has three more integers at its end, these are the image flags, and they become
+the column <code>image</code>. A line may name the atom type by its number or by a label of the section
+<code>Atom Type Labels</code>. The column <code>type</code> contains the number, and <code>type_label</code> the label when the
+file has labels.</p>
+<p><strong>Reading the style.</strong> The comment after the keyword of the section names the atom style, as
+in <code>Atoms # full</code>. Without this comment, MDAPY counts the values of a line. With 5 values, or 8
+with image flags, the style is <code>atomic</code>, and with 7 or 10 it is <code>full</code>. Lines of 6 or 9 values
+fit both <code>charge</code> and <code>molecular</code>. MDAPY then takes <code>molecular</code> if the header declares bonds,
+angles, dihedrals or impropers, and otherwise you must give <code>atom_style=</code>.</p>
+<p><strong>Writing the style.</strong> MDAPY writes the style <code>atom_style=</code>, or the style of the file from
+which the system was read, <code>info["lammps"]["atom_style"]</code>. For any other system it takes the
+simplest style that is sufficient:</p>
+<table>
+<thead>
+<tr>
+<th>The system has</th>
+<th>Style</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a topology or a <code>molecule</code> column, and a <code>charge</code> column</td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td>a topology or a <code>molecule</code> column</td>
+<td><code>molecular</code></td>
+</tr>
+<tr>
+<td>a <code>charge</code> column</td>
+<td><code>charge</code></td>
+</tr>
+<tr>
+<td>none of these</td>
+<td><code>atomic</code></td>
+</tr>
+</tbody>
+</table>
+<p>Without a <code>molecule</code> column, the molecule ID is 0, which means "not in a molecule" in LAMMPS.
+The atom IDs are the <code>id</code> column, or 1 to N.</p>
 <h2 id="types-masses-and-elements">Types, masses and elements<a class="headerlink" href="#types-masses-and-elements" title="Permanent link">&para;</a></h2>
-<p>Data files have no elements. When reading, every atom type gets an element
-from the first of these that names one for every type that has atoms:</p>
+<p>A data file has no column of elements, so MDAPY looks for them in other places. It uses the
+first of these that names an element for every type that has atoms:</p>
 <ol>
-<li>the <code>elements=</code> option;</li>
+<li>the option <code>elements=</code>;</li>
 <li>the comment after each mass in the Masses section, as in <code>1 63.546 # Cu</code>;</li>
-<li>the atom type labels, when they are element symbols, with the same case;</li>
-<li>the masses, each matching exactly one stable element within 0.01 amu.</li>
+<li>the atom type labels, when they are element symbols in the right case;</li>
+<li>the masses, when each matches exactly one element with a standard atomic weight within
+   0.01 amu (<a href="../../elements/#identifying-elements-from-masses">Elements</a>).</li>
 </ol>
-<p>Otherwise the system has no <code>element</code> column. The masses of the Masses
-section become the <code>mass</code> column.</p>
-<p>When writing, atom types are the <code>type</code> column. Without it, each element is a
-type, in the order of <code>elements=</code> or else in the order of first appearance.
-The Masses section takes, for each type, the <code>mass</code> column, otherwise the
-masses read from a file (<code>info["lammps"]["masses"]</code>), otherwise the standard
-atomic weight of the element; a type whose atoms are all one element gets
-the comment <code># symbol</code>. Types without atoms keep the masses and labels read
-from the file.</p>
+<p>If none does, the system has no <code>element</code> column. The masses of the Masses section become the
+column <code>mass</code>.</p>
+<p>When MDAPY writes a file, the atom types are the <code>type</code> column. Without one, each element
+becomes a type, in the order of <code>elements=</code> or, by default, in the order in which the elements
+first appear. A system with neither types nor elements has the single type 1.</p>
+<p>For the Masses section, MDAPY takes the mass of each type from the column <code>mass</code>, else from the
+file that was read (<code>info["lammps"]["masses"]</code>), else from the standard atomic weight of the
+element. A type whose atoms are all of one element gets the comment <code># symbol</code>. A type without
+atoms keeps the mass and the label that were read. If MDAPY knows no mass at all, the file has
+no Masses section.</p>
 <h2 id="box">Box<a class="headerlink" href="#box" title="Permanent link">&para;</a></h2>
-<p>A data file has no periodicity: the box is periodic in all directions.
-A box given by <code>xlo xhi</code>, <code>ylo yhi</code>, <code>zlo zhi</code> and <code>xy xz yz</code> becomes a box
-with rows (xhi − xlo, 0, 0), (xy, yhi − ylo, 0), (xz, yz, zhi − zlo) and
-origin (xlo, ylo, zlo). A general triclinic box, given by <code>avec</code>, <code>bvec</code>,
-<code>cvec</code> and <code>abc origin</code>, keeps its edge vectors and origin unchanged.
-Missing bounds are −0.5 and 0.5, as in LAMMPS.</p>
-<p>When writing, <code>triclinic</code> selects the form:</p>
+<p>A data file does not say which directions are periodic, so the box is periodic in all of them.</p>
+<ul>
+<li>The bounds <code>xlo xhi</code>, <code>ylo yhi</code>, <code>zlo zhi</code> and the tilt factors <code>xy xz yz</code> become a box with
+  the rows (xhi − xlo, 0, 0), (xy, yhi − ylo, 0) and (xz, yz, zhi − zlo) and the origin (xlo,
+  ylo, zlo). Bounds that are missing are −0.5 and 0.5, as in LAMMPS.</li>
+<li>A general triclinic box, <code>avec</code>, <code>bvec</code>, <code>cvec</code> and <code>abc origin</code>, keeps its edge vectors and
+  its origin.</li>
+</ul>
+<p>The option <code>triclinic</code> determines how MDAPY writes a box:</p>
 <table>
 <thead>
 <tr>
@@ -2268,16 +2317,16 @@ Missing bounds are −0.5 and 0.5, as in LAMMPS.</p>
 </tr>
 </tbody>
 </table>
-<p>LAMMPS needs right-handed edge vectors, so for a left-handed box <strong>b</strong> and
-<strong>c</strong>, and the second and third image flags, are swapped; the lattice and
-the positions are unchanged.</p>
+<p>LAMMPS needs right-handed edge vectors. For a left-handed box MDAPY therefore swaps <strong>b</strong> and
+<strong>c</strong>, together with the second and the third image flag. The lattice and the positions stay
+the same.</p>
 <h2 id="topology-labels-and-coefficients">Topology, labels and coefficients<a class="headerlink" href="#topology-labels-and-coefficients" title="Permanent link">&para;</a></h2>
-<p>Bonds, Angles, Dihedrals and Impropers become the <a href="../../../structures/topology/">topology</a>,
-with atom IDs turned into rows; type labels of the Bond, Angle, Dihedral and
-Improper Type Labels sections become <code>type_label</code> columns of its tables.
-Bond IDs are not kept: written terms are numbered from 1.</p>
-<p>The other sections and header values are kept in <code>info["lammps"]</code> and are
-written back unchanged:</p>
+<p>The sections Bonds, Angles, Dihedrals and Impropers become the
+<a href="../../../structures/topology/">topology</a> of the system, which refers to atoms by row instead of
+by ID. The type labels of these terms become the column <code>type_label</code> of their tables. MDAPY
+does not keep the IDs of the terms and numbers them from 1 when it writes them.</p>
+<p><code>info["lammps"]</code> keeps the other sections and the values of the header, and MDAPY writes them
+back unchanged:</p>
 <table>
 <thead>
 <tr>
@@ -2312,9 +2361,7 @@ written back unchanged:</p>
 </tr>
 </tbody>
 </table>
-<p>The timestep of the first line becomes <code>info["timestep"]</code>. Coefficients are
-not converted between units, so a file read in one unit system cannot be
-written with coefficients in the other.</p>
+<p>The time step in the first line becomes <code>info["timestep"]</code>.</p>
 <h2 id="units">Units<a class="headerlink" href="#units" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2337,9 +2384,23 @@ written with coefficients in the other.</p>
 </tr>
 </tbody>
 </table>
-<p>The conversion moves the decimal point, so it adds no rounding. Other unit
-systems raise <code>UnsupportedFormat</code>; <code>units="metal"</code> reads such a file with
-its numbers unchanged.</p>
+<p>To convert the velocities, MDAPY only moves the decimal point, so there is no rounding.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<ul>
+<li>When the file has another atom style, such as <code>sphere</code> or <code>ellipsoid</code>, or a section of
+  finite-size particles (Ellipsoids, Lines, Triangles, Bodies), <code>read</code> raises
+  <a href="../../api/utilities/#mdapy.errors.UnsupportedFormat"><code>UnsupportedFormat</code></a>.</li>
+<li>When the first line names other units than metal or real, <code>read</code> raises <code>UnsupportedFormat</code>.
+  With <code>units="metal"</code> it reads such a file and leaves the numbers as they are.</li>
+<li>When a file gives both bounds and edge vectors, or a line cannot be read, <code>read</code> raises
+  <a href="../../api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>.</li>
+<li>When the atoms of one type have different masses, or MDAPY knows the masses of some types but
+  not of all, <code>write</code> raises
+  <a href="../../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>.</li>
+<li>When the system still has coefficients from the file that was read, you cannot write it in
+  the other units, because MDAPY does not convert coefficients. <code>write</code> raises
+  <code>InvalidParameter</code>.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>LAMMPS documentation of <code>read_data</code> and <code>write_data</code>:

@@ -352,13 +352,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../simulation/" class="md-tabs__link">
+        <a href="../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -374,13 +374,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../dft/" class="md-tabs__link">
+        <a href="../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -425,28 +447,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -786,6 +786,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -808,14 +873,14 @@
   
   
   
-    <a href="../simulation/" class="md-nav__link">
+    <a href="../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -863,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -881,14 +950,14 @@
   
   
   
-    <a href="../dft/" class="md-nav__link">
+    <a href="../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1031,75 +1100,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -1645,10 +1645,10 @@
 
 
 <h1 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h1>
-<p>How fast MDAPY is beside the programs that do the same work. Every comparison ran on
-nodes of the Triton cluster of Aalto University, and each page gives the machine, the
-versions, every time it measured and the script that measures them. A program is timed
-only where it gives the result of MDAPY.</p>
+<p>These pages compare the speed of MDAPY with that of other programs that do the same work.
+All measurements ran on nodes of the Triton cluster of Aalto University. Each page names
+the machine and the versions, lists the times, and gives the script that measured them, so
+that you can repeat the comparison on your own machine.</p>
 <table>
 <thead>
 <tr>
@@ -1661,7 +1661,7 @@ only where it gives the result of MDAPY.</p>
 <tbody>
 <tr>
 <td><a href="comparison/">Analyses</a></td>
-<td>the analyses MDAPY shares with OVITO and freud</td>
+<td>the analyses that MDAPY shares with OVITO and freud</td>
 <td>4 000 to 2 million atoms</td>
 <td>two Intel Xeon Gold 6248, 40 cores</td>
 </tr>
@@ -1679,9 +1679,9 @@ only where it gives the result of MDAPY.</p>
 </tr>
 <tr>
 <td><a href="gpu/">Molecular dynamics on the GPU</a></td>
-<td>seven potentials, with the KOKKOS package of LAMMPS</td>
-<td>16 000 to 2 million atoms</td>
-<td>one NVIDIA V100, and several GPUs of a node</td>
+<td>seven potentials, with the KOKKOS package of LAMMPS; MIRAP and NEP on several GPUs, in MDAPY alone</td>
+<td>16 000 to 8.4 million atoms</td>
+<td>one to four NVIDIA V100 of a node</td>
 </tr>
 <tr>
 <td><a href="mpi/">Molecular dynamics on many processes</a></td>
@@ -1691,20 +1691,23 @@ only where it gives the result of MDAPY.</p>
 </tr>
 <tr>
 <td><a href="dft/">Plane-wave DFT</a></td>
-<td>four cells to their ground state, with the forces and the stress, with Quantum ESPRESSO</td>
-<td>54 to 216 atoms</td>
-<td>NVIDIA A100, H100 and GH200; two AMD EPYC 7713</td>
+<td>the ground state, forces and stress of four cells, with Quantum ESPRESSO; MDAPY alone on several GPUs, and its memory</td>
+<td>54 to 216 atoms; up to 1000 on several GPUs</td>
+<td>NVIDIA A100, H100, GH200 and V100; two AMD EPYC 7713</td>
 </tr>
 <tr>
 <td><a href="mirap-training/">Training a potential</a></td>
-<td>an epoch of three sizes of MIRAP on two training sets, with mirap</td>
+<td>an epoch of four sizes of MIRAP on two training sets, with mirap</td>
 <td>105 000 and 387 000 frames</td>
 <td>one NVIDIA V100</td>
 </tr>
 </tbody>
 </table>
-<p>The times belong to those machines: the analyses ran on another kind of node than the
-files and the builders, so their times do not compare with those.</p>
+<p>The machines differ from page to page, so compare the times within a page only. For
+example, the analyses ran on another kind of node than the files and the builders.</p>
+<p>On the pages about analyses, files and builders, a program is timed only after a check that
+its result agrees with that of MDAPY. The DFT page lists the energies of both codes beside
+their times.</p>
 
 
 

@@ -1,19 +1,21 @@
 # Electronic stopping from TDDFT
 
-<p class="runs-on" markdown>**Runs on** an NVIDIA GPU, or an AMD GPU with ROCm · [How it was checked](verification.md#electronic-stopping)</p>
+<p class="runs-on" markdown>**Runs on** a [GPU](../getting-started/installation.md#on-a-gpu) · [How it was checked](verification.md#electronic-stopping)</p>
 
 !!! warning "Experimental"
-    New in this version and checked on hydrogen in aluminium and in lithium fluoride;
-    its interface may still change.
+    This feature is new and has been checked on hydrogen in aluminum and in lithium fluoride.
+    Its interface may still change.
 
-A fast atom loses energy to the electrons it passes. `electronic_stopping` computes how
-much, from the electrons themselves: it takes one atom, the projectile, through a
-crystal at a constant velocity, lets the electrons follow in real time by
-time-dependent density functional theory, and gives the energy they gain per length of
-the path, the electronic stopping power. Its table goes straight into
-[`ElectronicStopping`](../simulation/electronic-stopping.md), the friction of the
-electrons in molecular dynamics. A proton in aluminium, along the middle of a [100]
-channel:
+A fast atom loses energy to the electrons it passes. How much it loses per length of its
+path is the electronic stopping power, and `electronic_stopping` computes it from first
+principles. It moves one atom, the projectile, through a crystal at a constant velocity.
+The electrons follow in real time according to time-dependent density functional theory
+(TDDFT), and the function measures the energy they gain.
+
+The resulting table can be passed directly to
+[`ElectronicStopping`](../simulation/electronic-stopping.md), the control that adds the
+friction of the electrons to a molecular dynamics simulation. The example computes the
+stopping power for a proton in aluminum, along the middle of a [100] channel:
 
 <!-- skip-test -->
 ```python
@@ -55,10 +57,11 @@ with plot.style():
     plot.save(fig, "images/stopping-power-aluminium", formats=("png",))
 ```
 
-![The force on a proton along its path through aluminium at three energies, and its stopping power](images/stopping-power-aluminium.png)
+![The force on a proton along its path through aluminum at three energies, and its stopping power](images/stopping-power-aluminium.png)
 
-*Left: the force that holds the proton back, which rises and falls as it passes the
-planes of atoms. Right: the stopping power, the mean of that force. PBE; the seven energies take 18 minutes on a GH200.*
+*Left: the force that slows the proton down. It rises and falls as the proton passes the
+planes of atoms. Right: the stopping power, which is the mean of this force. PBE; the seven
+energies take 18 minutes on a GH200.*
 
 ## Parameters
 
@@ -70,25 +73,25 @@ electronic_stopping(system, dft, energies, direction, *, projectile=-1, distance
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `system` | `System` | | | the crystal and the projectile where its path starts, periodic along a, b and c, with an `element` column |
+| `system` | `System` | | | the crystal, with the projectile at the start of its path. It must be periodic along a, b and c and have an `element` column |
 | `dft` | `DFT` | | | the calculator of the ground state |
 | `energies` | (E,) float64 | | eV | the kinetic energies of the projectile, positive and ascending |
 | `direction` | (3,) float64 | | | the direction of its velocity, of any length |
-| `projectile` | int32 | -1 | | the index of the projectile among the atoms; -1, the last |
+| `projectile` | int32 | -1 | | the index of the projectile among the atoms; -1 means the last atom |
 | `distance` | float64 | 20.0 | Å | the length of its path |
-| `skip` | float64 | 4.0 | Å | the length at the start of the path that the averages leave out |
+| `skip` | float64 | 4.0 | Å | the length at the start of the path that is left out of the averages |
 | `step` | float64 | 0.05 | Å | the largest step of the path |
-| `timestep` | float64 | 5e-6 | ps | the largest time step; it is the one that counts below 10 000 Å/ps, for hydrogen 5 keV |
-| `corrections` | int32 | 0 | | how often each step is taken again from the potential at its own end |
-| `restart` | str or os.PathLike | `None` | | a folder that keeps the ground state and the state of the run |
-| `log` | str, os.PathLike or stream | `None` | | a line of every step |
+| `timestep` | float64 | 5e-6 | ps | the largest time step. It limits the step below a speed of 10 000 Å/ps, which is 5 keV for hydrogen; above it, `step` does |
+| `corrections` | int32 | 0 | | how many times each step is repeated with the potential found at its end |
+| `restart` | str or os.PathLike | `None` | | a folder in which the ground state and the state of the run are saved, to [continue later](#long-runs) |
+| `log` | str, os.PathLike or stream | `None` | | where to write a line for every step |
 
-The mass that turns an energy into a velocity is that of the element of the
-projectile, or of a `mass` column.
+To convert an energy into a velocity, MDAPY uses the mass in the `mass` column or, without
+one, the mass of the element of the projectile.
 
 ## Results
 
-`StoppingPower` holds:
+`electronic_stopping` returns a `StoppingPower`:
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
@@ -98,115 +101,150 @@ projectile, or of a `mass` column.
 | `velocities` | (E,) float64 | Å/ps | the speed at each energy |
 | `stopping` | (E,) float64 | eV/Å | the stopping power, from the energy gained |
 | `force_stopping` | (E,) float64 | eV/Å | the same from the force on the projectile |
-| `skip` | float64 | Å | the start of the path that the averages leave out |
-| `paths` | tuple of (T,) float64 | Å | for each energy, the length of the path at each step |
-| `gains` | tuple of (T,) float64 | eV | the energy gained since the start |
-| `forces` | tuple of (T,) float64 | eV/Å | the force on the projectile against its velocity |
+| `skip` | float64 | Å | the length at the start of the path that is left out of the averages |
+| `paths` | tuple of (T,) float64 | Å | for each energy, the distance traveled at each step |
+| `gains` | tuple of (T,) float64 | eV | for each energy, the energy gained since the start, at each step |
+| `forces` | tuple of (T,) float64 | eV/Å | for each energy, the force on the projectile against its velocity, at each step |
 
-`table()` gives `(energies, stopping)` as `ElectronicStopping` takes them for the
-element of the projectile. Below the first energy of a table `ElectronicStopping` has
-no friction, so the table should start low enough; in a metal the stopping power is
-proportional to the speed there. `averaged(skip, distance=None)` averages the same runs
-over another part of their paths.
+`table()` returns `(energies, stopping)` in the form that `ElectronicStopping` expects for
+the element of the projectile. `ElectronicStopping` accepts no negative stopping power.
+Averaging can leave one in an insulator below its threshold, and the table then contains 0
+instead.
+
+Choose the range of energies for the simulation:
+
+- **Begin at a low enough energy.** Below the first energy of the table,
+  `ElectronicStopping` has no friction, and also none below its own `min_energy` (10 eV by
+  default). In a metal, the stopping power at low energy is proportional to the speed.
+- **End at a high enough energy.** An atom faster than the last energy stops the simulation.
+
+`averaged(skip, distance=None)` averages the same runs over another part of their paths.
 
 ## How it is computed
 
-- The atoms of the crystal stay where they are and the projectile keeps its velocity,
-  so that the stopping power is that of the electrons at one velocity, without the
-  recoil of the atoms.
-- The bands start from the ground state with the projectile at rest at its first place, and follow
-  $$i \frac{\partial \psi}{\partial t} = H[n(t), \mathbf{R}(t)]\, \psi ,$$
-  with the occupations of the ground state and the exchange and correlation of the
-  density at each time (the adiabatic approximation of
-  [Runge and Gross 1984](../reference/references.md#runge1984)). A moving atom leaves
-  neither the symmetry of the crystal nor that of **k** and −**k**, so the whole mesh
-  of wave vectors is carried.
-- A step is the exponential of the Hamiltonian at its midpoint
-  ([Castro et al. 2004](../reference/references.md#castro2004)), summed in Chebyshev
-  polynomials ([Tal-Ezer and Kosloff 1984](../reference/references.md#talezer1984)) to
-  1e-10; the potential there is extrapolated from the last three steps. The error
-  falls with the square of the step.
-- The projectors of the moving atom's pseudopotential carry the phase
-  exp(i**v**·**r**) of its motion
-  ([Stengel et al. 2026](../reference/references.md#stengel2026)). Without it an atom
-  and the electrons that move with it would not be the atom at rest. For hydrogen it
-  changes the stopping power by 0.1 % at 6 keV, 0.3 % at 25 keV and 1.4 % at 100 keV.
-- `gains` is the total energy of the electrons in the field of the atoms at each step,
-  less that at the start. `forces` is minus the derivative of that energy by the place of
-  the projectile with the bands and the velocity held (the force of Hellmann and
-  Feynman: the local pseudopotential, the projectors with their phase, the core charge
-  and the other ions), taken against the velocity. Only the moving atom makes the
-  Hamiltonian depend on time, so the integral of `forces` along the path, the work of
-  whatever holds the projectile at its velocity, is the energy gained. The two are
-  computed independently, and what the steps leave between them falls with the square of
-  the step: 0.1 to 0.2 % between `stopping` and `force_stopping` with the default
-  `step`, 0.01 % with 0.0125 Å.
-- Both are averaged from `skip` to the end of the path under a window sin², which takes
-  out the rise and fall over the planes of atoms without knowing their period, once the
-  path holds two or more of them.
+**The motion.** The atoms of the crystal stay in place and the projectile keeps its
+velocity. The result is therefore the stopping power of the electrons at one velocity,
+without the recoil of the atoms.
+
+**The electrons.** The bands start from the ground state with the projectile at rest at its
+starting point. They then follow
+
+$$
+i \frac{\partial \psi}{\partial t} = H[n(t), \mathbf{R}(t)]\, \psi ,
+$$
+
+with the occupations of the ground state. The exchange-correlation potential at each time
+is that of the density at this time (the adiabatic approximation, [Runge and Gross
+1984](../reference/references.md#runge1984)). A moving atom breaks the symmetry of the
+crystal and also the symmetry between **k** and −**k**, so all wave vectors of the mesh
+are computed.
+
+**The steps.** Each step applies the exponential of the Hamiltonian at the midpoint of the
+step ([Castro et al. 2004](../reference/references.md#castro2004)). The exponential is
+summed in Chebyshev polynomials ([Tal-Ezer and Kosloff
+1984](../reference/references.md#talezer1984)) to 1e-10, and the potential at the midpoint
+is extrapolated from the last three steps. The error falls with the square of the step.
+
+**The moving projectors.** The projectors of the moving atom's pseudopotential have the
+phase exp(i**v**·**r**) of its motion ([Stengel et al.
+2026](../reference/references.md#stengel2026)). Without this phase, an atom that moves
+together with its electrons would behave differently from an atom at rest. For hydrogen,
+the phase changes the stopping power by 0.1 % at 6 keV, 0.3 % at 25 keV and 1.4 % at 100
+keV.
+
+**Energy and force.** The stopping power is computed in two independent ways:
+
+- `gains` is the total energy of the electrons in the field of the atoms at each step, minus
+  its value at the start.
+- The force on the projectile is minus the derivative of this energy with respect to its
+  position, at fixed bands and velocity (the Hellmann–Feynman force). It includes the local
+  pseudopotential, the projectors with their phase, the core charge and the other ions.
+  `forces` is its component against the velocity.
+
+Only the moving atom makes the Hamiltonian depend on time. The energy gained must
+therefore equal the work of the force that keeps the projectile at its velocity, which is
+the integral of `forces` along the path. The difference between the two comes from the
+finite step and falls with its square: `stopping` and `force_stopping` differ by 0.1 to
+0.2 % with the default `step` and by 0.01 % with 0.0125 Å.
+
+**The average.** Both are averaged from `skip` to the end of the path with a sin² window. If
+the path crosses two or more planes of atoms, this removes the rise and fall between the
+planes, whatever their distance.
 
 ## What to converge
 
-| What | How it shows | What to do |
+| What | How you see it | What to do |
 |---|---|---|
-| the start: the electrons need the first few Å to settle around the moving atom | `averaged(6.0)` differs from `averaged(4.0)` beyond the rise and fall that a longer path removes | a larger `skip` |
-| the length of the path | the same | a longer `distance`, in a cell longer along it |
-| the size of the cell across the path: the projectile meets its own wake, and long plasmons do not fit | a wider cell gives another value, first at high speed | a wider cell |
-| the levels of the cell, too far apart for a slow projectile | the stopping power falls below the line S ∝ v | more k-points, a larger cell |
-| the steps | `stopping` and `force_stopping` part | a smaller `step`; at low speed a smaller `timestep` |
+| the start of the path: the electrons need a few Å to adjust to the moving atom | `averaged(4.0, 14.0)` differs from `averaged(6.0, 16.0)`, two windows of the same length | a larger `skip`, or a longer path |
+| the length of the path | `averaged(4.0, 12.0)` differs from `averaged(4.0)` | a larger `distance`, in a cell that is longer along the path |
+| the width of the cell across the path: the projectile meets its own wake, and long plasmons do not fit into the cell | a wider cell changes the result, at high speed first | a wider cell |
+| the energy levels of the cell, which are too far apart for a slow projectile | the stopping power falls below the line S ∝ v | more k-points, a larger cell |
+| the steps | `stopping` and `force_stopping` differ | a smaller `step`; at low speed a smaller `timestep` |
 
-The path must not come back to where it was: through the periodic cell the projectile
-would run into the electrons it has disturbed. `electronic_stopping` warns when a path
-comes within 1 Å of its own line again. In the example the cell is 16.2 Å long and the path 16 Å.
+**The path must not return to its own line.** Otherwise the projectile meets electrons
+that it has already disturbed, because the cell is periodic. `electronic_stopping` warns
+when a path comes within 1 Å of its earlier line. In the example, the cell is 16.2 Å long
+and the path 16 Å.
 
-What a crystal gives depends on the line. In the middle of a channel the projectile
-meets no cores; a table for atoms going in all directions is the average over lines
-that pass the atoms closely too, run one by one. There the core electrons matter as
-well: with the 3 electrons per atom that the pseudopotential of aluminium has here, the
-stopping power of hydrogen off the channels is too small above about 50 keV
-([Schleife et al. 2015](../reference/references.md#schleife2015)).
+**The result depends on the line through the crystal.** In the middle of a channel, the
+projectile does not meet any cores. If you need a table for atoms that move in all
+directions, average over several lines, including some that pass close to the atoms, and
+compute each line separately. Close to the atoms, the core electrons matter too. With the
+3 electrons per atom in the pseudopotential of aluminum used here, the stopping power of
+hydrogen away from the channels is too small above about 50 keV ([Schleife et al.
+2015](../reference/references.md#schleife2015)).
 
-## What it does not do
+## What it works with { #what-it-does-not-do }
 
-It takes norm-conserving pseudopotentials with LDA, PBE or PBEsol, without spin or with
-collinear moments, on one GPU for each call. Ultrasoft and PAW pseudopotentials,
-r2SCAN, HSE06, DFT+U, spin-orbit coupling, charged cells, `excitation`, `relax_moments`,
-`rescue`, constrained moments and several GPUs are refused.
-The atoms do not move by the forces, and the functional has no memory of the density at earlier
-times, whose friction the adiabatic approximation leaves out at low speed.
+`electronic_stopping` works with norm-conserving pseudopotentials and LDA, PBE or PBEsol,
+without spin or with collinear moments, on one GPU for each call. It raises
+`InvalidParameter` for:
+
+- ultrasoft and PAW pseudopotentials, r2SCAN, HSE06 and DFT+U;
+- spin-orbit coupling, noncollinear moments, spin spirals, `total_magnetization`,
+  `constrain_moments` and `relax_moments`;
+- `charge`, `dipole_correction`, `excitation`, `electron_temperature` and `rescue`;
+- an `ecutrho` above four times `encut`;
+- several GPUs (`comm`).
+
+Two effects are missing. The atoms do not move under the forces. And the functional does not
+remember the density at earlier times, so the friction that this memory would cause at low
+speed is left out (a consequence of the adiabatic approximation).
 
 ## Long runs
 
-Hydrogen in 256 atoms of aluminium takes 3.6 s a step on a GH200, 20 minutes for an
-energy. With
-`restart` the folder keeps the ground state and, every five minutes, the
-bands of the run, and the same call goes on from there after a job ends; energies
-that are done are read back, and new ones can be added. A folder of another system,
-calculator or path is refused. The energies of a list are independent: jobs side by
-side, each with its own folder, share them out.
+Hydrogen in 256 atoms of aluminum takes 3.6 s per step on a GH200, or 20 minutes for one
+energy. Set `restart` for such runs. The folder then contains the ground state and, updated
+every five minutes, the bands of the run. If a job ends, repeat the same call to continue.
+Energies that are already done are read from the folder, and you can add new ones. A folder
+from another system, calculator or path raises an error.
 
-`log` gets a line of each step as it is done, which `numpy.loadtxt` reads: the energy
-of the projectile, the step, the time in fs, the path in Å, the energy gained and the work of the force
-in eV, the force in eV/Å, the largest error of the norm of a band, and
-the seconds since the start.
+The energies in a list do not depend on each other. You can therefore divide them among
+several jobs that run at the same time, each with its own folder.
+
+`log` gets a line as soon as each step is finished, and `numpy.loadtxt` can read it. The
+columns are the energy of the projectile, the step, the time in fs, the path in Å, the
+energy gained and the work of the force in eV, the force in eV/Å, the largest error of the
+norm of a band, and the seconds since the start.
 
 ## Errors
 
 | Error | When |
 |---|---|
-| `InvalidParameter` | `dft` is not `DFT`, or has what the propagation lacks; energies that are not positive and ascending; a `direction` that is not a vector; a `projectile` that is not an atom; `distance`, `step` or `timestep` that is not positive; a `skip` that leaves fewer than 8 steps; `corrections` below 0; a `restart` of another run |
+| `InvalidParameter` | `dft` is not a `DFT`, or uses something [listed above](#what-it-does-not-do); the energies are not positive and ascending; `direction` is not a vector; `projectile` is not an atom; `distance`, `step` or `timestep` is not positive; `skip` leaves fewer than 8 steps; `corrections` is below 0; the `restart` folder belongs to another run |
 | `MissingProperty` | the system has no `element` column |
-| `CalculationFailed` | the self-consistent field does not converge, or the bands lose their norm |
-| `MemoryError` | the GPU has too little memory: 256 atoms of aluminium take 26 GB |
+| `CalculationFailed` | the self-consistent calculation does not converge, or the bands lose their norm |
+| `MemoryError` | the GPU has too little memory. 256 atoms of aluminum need 26 GB |
 
 ## See also
 
-- [`ElectronicStopping`](../simulation/electronic-stopping.md), the friction in
+- [`ElectronicStopping`](../simulation/electronic-stopping.md) applies the friction in
   molecular dynamics, and the [two-temperature model](../simulation/two-temperature.md)
-  that the energy can go to
-- [Hot electrons](hot-electrons.md), the tables of that model
-- [SRIM](http://www.srim.org), the stopping of ions in matter from measurements
+  can receive the energy.
+- [Hot electrons](hot-electrons.md) computes the tables for the two-temperature model.
+- [SRIM](http://www.srim.org) computes the stopping of ions in matter from measurements.
 
-If you use it, cite [Schleife et al. (2015)](../reference/references.md#schleife2015),
-who compared the method with measurements for hydrogen and helium in aluminium, and
-the papers of the steps above.
+If you use this function, please cite
+[Schleife et al. (2015)](../reference/references.md#schleife2015), who compared the method
+with measurements for hydrogen and helium in aluminum, and the papers named in
+[How it is computed](#how-it-is-computed).

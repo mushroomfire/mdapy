@@ -8,468 +8,465 @@ it first. The links below are the Markdown of the pages.
 
 ## MDAPY
 
-- [Home](https://mushroomfire.github.io/mdapy/dev/index.md): MDAPY is an all-in-one Python toolkit for atomistic simulation.
+- [Home](https://mushroomfire.github.io/mdapy/dev/index.md): MDAPY is a Python package for atomistic simulation: you can build a structure, simulate it, analyze the result and draw it in one script.
 
 ## Getting started: First steps
 
-- [Installation](https://mushroomfire.github.io/mdapy/dev/getting-started/installation.md): MDAPY needs Python 3.11 or newer, and on macOS, macOS 14 or newer.
-- [Quick tour](https://mushroomfire.github.io/mdapy/dev/getting-started/quick-tour.md): This page builds a small copper crystal, writes and reads it, finds its neighbors, computes its energy with a potential, relaxes it, runs molecular dynamics ...
-- [From MDAPY 1.x](https://mushroomfire.github.io/mdapy/dev/getting-started/from-1x.md): MDAPY 2.0 is written anew, and code written for 1.x does not run with it unchanged.
+- [Installation](https://mushroomfire.github.io/mdapy/dev/getting-started/installation.md): MDAPY needs Python 3.11 or newer.
+- [Quick tour](https://mushroomfire.github.io/mdapy/dev/getting-started/quick-tour.md): This page shows the main parts of MDAPY on one small copper crystal: you build it, compute its energy, relax it, heat it, and finally draw a polycrystal.
+- [From MDAPY 1.x](https://mushroomfire.github.io/mdapy/dev/getting-started/from-1x.md): MDAPY 2.0 is written anew, and scripts for 1.x do not run with it unchanged.
 - [Using AI assistants](https://mushroomfire.github.io/mdapy/dev/getting-started/assistants.md): Assistants that write code, such as Claude Code, Codex, Cursor and GitHub Copilot, often write for MDAPY 1.x, whose functions no longer exist.
 
 ## Getting started: Learn MDAPY
 
-- [1. A crystal is a table](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/table.md): Eight short lessons teach the Python side of MDAPY.
-- [2. Asking the atoms questions](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/analyses.md): Here is the third idea: every analysis is used the same way.
-- [3. From numbers to figures](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/figures.md): Some analyses give one value per atom, as in the last lesson.
-- [4. Your own files](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/your-files.md): Now use what you learned on your own simulations.
-- [5. Energies and relaxation](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/energy.md): So far the atoms stayed where they were put.
-- [6. A property of a material](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/property.md): Lesson 5 computed the energy of a vacancy by hand, from two energies.
-- [7. A nanoparticle melts](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/trajectories.md): Lesson 4 read a trajectory, a sequence of systems, from files.
-- [8. A crystal under load](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/load.md): Lesson 6 held a crystal at rest, lesson 7 heated a particle.
-- [Cheat sheet](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/cheat-sheet.md): The lessons and the most used calls of the other parts on one page.
+- [1. A crystal is a table](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/table.md): These eight short lessons teach you to use MDAPY from Python.
+- [2. Asking the atoms questions](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/analyses.md): This lesson teaches the third idea: every analysis is used the same way.
+- [3. From numbers to figures](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/figures.md): The analyses of the last lesson gave one value for each atom.
+- [4. Your own files](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/your-files.md): Now you can analyze your own simulations.
+- [5. Energies and relaxation](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/energy.md): So far the atoms stayed where you put them.
+- [6. A property of a material](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/property.md): In lesson 5 you computed the energy of a vacancy by hand, from two energies.
+- [7. A nanoparticle melts](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/trajectories.md): In lesson 4 you read a trajectory, a sequence of systems, from files.
+- [8. A crystal under load](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/load.md): In lesson 6 the crystal was at rest, and in lesson 7 you heated a particle.
+- [Cheat sheet](https://mushroomfire.github.io/mdapy/dev/getting-started/learn/cheat-sheet.md): This page collects the calls of the lessons, and the most used calls of the other parts from Compute with DFT on.
 
 ## Structures
 
-- [Structures](https://mushroomfire.github.io/mdapy/dev/structures/index.md): This part is about the object every other part takes: a `System`, one configuration of atoms.
+- [Structures](https://mushroomfire.github.io/mdapy/dev/structures/index.md): Almost everything in MDAPY starts from a `System`, one configuration of atoms.
 
 ## Structures: The system
 
-- [Systems](https://mushroomfire.github.io/mdapy/dev/structures/system.md): A `System` is one atomic configuration: a table with one row per atom, a simulation box, global information such as the energy, and for molecules an ...
-- [Simulation box](https://mushroomfire.github.io/mdapy/dev/structures/box.md): `Box` describes the simulation box: three lattice vectors, the position of one corner, and whether each direction is periodic.
-- [Selecting and ordering atoms](https://mushroomfire.github.io/mdapy/dev/structures/selecting.md): Three methods make a system of some of the atoms of another, or of all of them in another order:
+- [Systems](https://mushroomfire.github.io/mdapy/dev/structures/system.md): A `System` is one configuration of atoms.
+- [Simulation box](https://mushroomfire.github.io/mdapy/dev/structures/box.md): A `Box` consists of three lattice vectors, the position of one corner, and whether each direction is periodic.
+- [Selecting and ordering atoms](https://mushroomfire.github.io/mdapy/dev/structures/selecting.md): To work with some of the atoms of a system, or with all of them in another order, make a new system with one of these methods:
 - [Changing a system](https://mushroomfire.github.io/mdapy/dev/structures/changing.md): A system never changes.
-- [Topology](https://mushroomfire.github.io/mdapy/dev/structures/topology.md): A `Topology` holds the bonds, angles, dihedrals and impropers of a molecular system.
+- [Topology](https://mushroomfire.github.io/mdapy/dev/structures/topology.md): A `Topology` contains the bonds, angles, dihedrals and impropers of a molecular system.
 
 ## Structures: Files and trajectories
 
-- [Reading and writing files](https://mushroomfire.github.io/mdapy/dev/structures/io.md): `mdapy.io.read` reads one frame of a file into a `System`, and `mdapy.io.write` writes one or more systems to a file.
-- [Trajectories](https://mushroomfire.github.io/mdapy/dev/structures/trajectory.md): `mdapy.io.read_trajectory` opens the frames of a file without reading them.
+- [Reading and writing files](https://mushroomfire.github.io/mdapy/dev/structures/io.md): `mdapy.io.read` reads one frame of a file and returns a `System`.
+- [Trajectories](https://mushroomfire.github.io/mdapy/dev/structures/trajectory.md): `mdapy.io.read_trajectory` opens a file with many frames without reading them.
 
 ## Structures: Building
 
-- [Crystals](https://mushroomfire.github.io/mdapy/dev/structures/build/crystals.md): `build_crystal` makes a perfect crystal in a periodic box, of one element or ordered on several sublattices, along any crystal directions.
-- [Random alloys](https://mushroomfire.github.io/mdapy/dev/structures/build/alloys.md): `random_alloy` gives the atoms of a system elements drawn at random in given fractions, with exact counts, for example a high-entropy alloy on a crystal.
-- [Special quasirandom structures](https://mushroomfire.github.io/mdapy/dev/structures/build/sqs.md): `sqs_alloy` places elements in given fractions on the sites of a perfect lattice so that the pairs of the nearest shells of neighbors are those of a random ...
-- [Point defects, stacking faults and surfaces](https://mushroomfire.github.io/mdapy/dev/structures/build/defects.md): `add_vacancies`, `add_interstitials` and `substitute` make point defects; `slip` moves the atoms above a plane, for a stacking fault; `add_vacuum` opens a ...
-- [Surfaces and slip systems](https://mushroomfire.github.io/mdapy/dev/structures/build/slip-systems.md): A surface or a slip plane is the xy plane of a crystal built with `orientation`: z along the normal of the plane and, for slip, x along the slip direction.
-- [Dislocations](https://mushroomfire.github.io/mdapy/dev/structures/build/dislocations.md): `insert_dislocation` displaces the atoms of a system by the elastic field of a straight dislocation, isotropic or anisotropic; `edge_dislocation` joins two ...
-- [Polycrystals and twins](https://mushroomfire.github.io/mdapy/dev/structures/build/polycrystals.md): `build_polycrystal` fills a periodic box with grains, each the crystal of a unit cell, rotated, filling the Voronoi cell of its seed; `twin_lamellae` makes ...
-- [Grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/grain-boundaries.md): `build_bicrystal` puts two grains of a cubic or a hexagonal crystal in a periodic box, with a chosen boundary between them; `coincidence_boundaries` lists ...
-- [Graphene on grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/graphene.md): `mdapy.build.add_graphene(polycrystal, *, layers=1, coverage=1.0, clearance=3.0, bond=1.42, spacing=3.35, seed=None)` puts graphene on the grain boundaries ...
+- [Crystals](https://mushroomfire.github.io/mdapy/dev/structures/build/crystals.md): `build_crystal` builds a perfect crystal in a periodic box.
+- [Random alloys](https://mushroomfire.github.io/mdapy/dev/structures/build/alloys.md): `random_alloy` turns a crystal into a random alloy, for example a high-entropy alloy.
+- [Special quasirandom structures](https://mushroomfire.github.io/mdapy/dev/structures/build/sqs.md): In a small cell, a random alloy is never really random: by chance some pairs of elements are more frequent than others.
+- [Point defects, stacking faults and surfaces](https://mushroomfire.github.io/mdapy/dev/structures/build/defects.md): To calculate the energy of a vacancy, a stacking fault or a surface, you compare a crystal that contains it with a perfect one.
+- [Surfaces and slip systems](https://mushroomfire.github.io/mdapy/dev/structures/build/slip-systems.md): To study a surface or a slip plane, build a crystal whose z axis is normal to that plane.
+- [Dislocations](https://mushroomfire.github.io/mdapy/dev/structures/build/dislocations.md): MDAPY builds straight dislocations in four ways:
+- [Polycrystals and twins](https://mushroomfire.github.io/mdapy/dev/structures/build/polycrystals.md): `build_polycrystal` fills a periodic box with grains.
+- [Grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/grain-boundaries.md): `build_bicrystal` builds a periodic box with two grains of a cubic or hexagonal crystal and a chosen boundary between them.
+- [Graphene on grain boundaries](https://mushroomfire.github.io/mdapy/dev/structures/build/graphene.md): `add_graphene` puts graphene on the grain boundaries of a polycrystal made by `build_polycrystal`.
 
 ## Structures: Transforming
 
-- [Periodic copies and images](https://mushroomfire.github.io/mdapy/dev/structures/build/transform.md): `mdapy.transform.replicate` places copies of a system side by side along its periodic directions, as LAMMPS `replicate` does; `wrap` moves atoms into the ...
-- [Orthogonal cells](https://mushroomfire.github.io/mdapy/dev/structures/build/orthogonal-cell.md): `mdapy.transform.orthogonal_cell` puts a crystal in a box whose lattice vectors lie along x, y and z, as atomsk's orthogonal cell does: along each axis, the ...
-- [Affine transformation](https://mushroomfire.github.io/mdapy/dev/structures/build/affine.md): `mdapy.transform.affine` moves, rotates, shears or scales a system: its atoms, the vectors they carry and its box, as OVITO's affine transformation modifier ...
-- [Slices](https://mushroomfire.github.io/mdapy/dev/structures/build/slice.md): `mdapy.transform.slice` keeps the atoms on one side of a plane, or those in a slab about it, as the Slice modifier of OVITO: a cut through a polycrystal, ...
-- [Combining systems](https://mushroomfire.github.io/mdapy/dev/structures/build/combine.md): `combine` adds the atoms of one system to those of another, as OVITO's combine datasets does: a solvent around a solute, an adsorbate on a slab, a ...
-- [Creating bonds](https://mushroomfire.github.io/mdapy/dev/structures/build/bonds.md): `create_bonds` puts bonds between near atoms into the topology of a system, as OVITO's create bonds: between the atoms closer than a cutoff, or covalent ...
-- [Expanding a selection](https://mushroomfire.github.io/mdapy/dev/structures/expand-selection.md): `mdapy.neighbor.expand_selection` grows a selection of atoms by their neighbors: the atoms within a cutoff of a selected atom, the nearest neighbors of each ...
-- [Overlapping atoms](https://mushroomfire.github.io/mdapy/dev/structures/overlapping.md): `mdapy.neighbor.find_overlapping` selects the atoms closer than a distance to another atom, which are the atoms that clash where structures are put together.
+- [Periodic copies and images](https://mushroomfire.github.io/mdapy/dev/structures/build/transform.md): Three functions of `mdapy.transform` deal with the periodic box.
+- [Orthogonal cells](https://mushroomfire.github.io/mdapy/dev/structures/build/orthogonal-cell.md): Some programs and methods need a box with right angles.
+- [Affine transformation](https://mushroomfire.github.io/mdapy/dev/structures/build/affine.md): With `mdapy.transform.affine` you can move, rotate, shear or scale a system, as with OVITO's affine transformation modifier.
+- [Slices](https://mushroomfire.github.io/mdapy/dev/structures/build/slice.md): `mdapy.transform.slice` cuts a system along a plane.
+- [Combining systems](https://mushroomfire.github.io/mdapy/dev/structures/build/combine.md): `combine` adds the atoms of one system to those of another, like OVITO's combine datasets modifier.
+- [Creating bonds](https://mushroomfire.github.io/mdapy/dev/structures/build/bonds.md): `create_bonds` creates bonds between atoms that are close to each other and stores them in the topology of the system, like OVITO's create bonds modifier.
+- [Expanding a selection](https://mushroomfire.github.io/mdapy/dev/structures/expand-selection.md): `mdapy.neighbor.expand_selection` adds the neighbors of the selected atoms to a selection, like OVITO's expand selection modifier.
+- [Overlapping atoms](https://mushroomfire.github.io/mdapy/dev/structures/overlapping.md): When you put two structures together, some atoms end up too close to each other.
 
 ## Structures: Neighbors and threads
 
-- [Neighbor lists](https://mushroomfire.github.io/mdapy/dev/structures/neighbor.md): A `NeighborList` holds pairs of atoms, including periodic images, in any box: every pair closer than a cutoff, the nearest neighbors of each atom, or the ...
-- [Parallelism](https://mushroomfire.github.io/mdapy/dev/structures/parallelism.md): MDAPY runs its compiled kernels on a thread pool of its own.
+- [Neighbor lists](https://mushroomfire.github.io/mdapy/dev/structures/neighbor.md): A `NeighborList` contains pairs of neighboring atoms, periodic images included.
+- [Parallelism](https://mushroomfire.github.io/mdapy/dev/structures/parallelism.md): MDAPY runs its compiled code on several threads, by default on as many as there are logical CPUs that the process may use.
 
 ## Structures: With other programs
 
-- [ASE](https://mushroomfire.github.io/mdapy/dev/structures/interop/ase.md): `mdapy.interop.to_ase` and `from_ase` convert a `System` to an `ase.Atoms` and back, with velocities, charges, constraints and the results of a calculation.
-- [OVITO](https://mushroomfire.github.io/mdapy/dev/structures/interop/ovito.md): `mdapy.interop.to_ovito` and `from_ovito` convert a `System` to an OVITO data collection and back, so that a system goes through the modifiers of an OVITO ...
-- [pymatgen](https://mushroomfire.github.io/mdapy/dev/structures/interop/pymatgen.md): `mdapy.interop.to_pymatgen` and `from_pymatgen` convert a `System` to a pymatgen `Structure` and back, for the symmetry analysis, structure matching and ...
-- [freud](https://mushroomfire.github.io/mdapy/dev/structures/interop/freud.md): `mdapy.interop.to_freud` gives the box and the points that the analyses of freud take, and `from_freud` makes a `System` of them.
-- [MDAPY and LAMMPS](https://mushroomfire.github.io/mdapy/dev/structures/interop/lammps.md): MDAPY reads and writes the data and dump files of LAMMPS, and computes energies and forces with any interaction of LAMMPS through its Python module.
-- [MDAPY and VASP](https://mushroomfire.github.io/mdapy/dev/structures/interop/vasp.md): MDAPY writes the POSCAR of a calculation and reads its CONTCAR and OUTCAR, runs VASP as a calculator and turns its results into training sets of machine- ...
-- [MDAPY and GPUMD](https://mushroomfire.github.io/mdapy/dev/structures/interop/gpumd.md): MDAPY writes the `model.xyz` that GPUMD starts from, reads the extended XYZ files GPUMD writes, computes with the NEP potentials GPUMD trains, and builds ...
-
-## Simulation
-
-- [Simulation](https://mushroomfire.github.io/mdapy/dev/simulation/index.md): This part moves atoms: it relaxes them, follows them in time at a temperature and a pressure, under load, in a shock or in a cascade, and finds the paths ...
-
-## Simulation: Potentials
-
-- [Calculators](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/calculators.md): A calculator computes the energy, the forces and the virial of a system.
-- [EAM](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/eam.md): The energy per atom of fcc copper and nickel against the lattice parameter, from the potential:
-- [MEAM](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/meam.md): from mdapy.calculators import MEAM
-- [ADP](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/adp.md): potential = ADP("Ni.adp") potential.elements, potential.cutoff ```
-- [Tersoff](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/tersoff.md): from mdapy.calculators import Tersoff
-- [Stillinger–Weber](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/stillinger-weber.md): from mdapy.calculators import StillingerWeber
-- [Pair potentials and ZBL](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/pair-potentials.md): The energy of two atoms against their distance, of both potentials:
-- [Overlaid potentials](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/overlay.md): `Overlay(calculators)` adds calculators together: its energy, forces and virials are the sums of theirs, as LAMMPS's `pair_style hybrid/overlay`.
-- [DFT-D3 dispersion](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/d3.md): `D3(functional="pbe", damping="bj")` is the dispersion correction DFT-D3 of Grimme et al. (2010), computed as s-dftd3 computes it.
-
-## Simulation: Machine-learned and other calculators
-
-- [MIRAP](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/mirap.md): `MIRAP(path)` reads a model of mirap, the Moment-Invariant Radial–Angular Potential, from the model file that mirap writes (its first line is `mirap 4`, ...
-- [NEP](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/nep.md): `NEP(path)` reads a neuroevolution potential of version 4 in the `nep.txt` format of GPUMD, without (`nep4`) or with (`nep4_zbl`) a ZBL repulsion, and ...
-- [Models of PyTorch](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/torch.md): `Torch(model)` computes the energies, forces and virials of a machine-learned potential written in PyTorch: a model compiled ahead of time by AOTInductor ...
-- [The LAMMPS calculator](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/lammps.md): calculator = LAMMPS( "pair_style eam/alloy\npair_coeff * * CuNi.eam.alloy Cu Ni", elements=["Cu", "Ni"], ) calculator.compute(system, ("energy", "forces", ...
-- [The VASP calculator](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/vasp.md): vasp = VASP( {"ENCUT": 520, "EDIFF": 1e-6, "ISMEAR": 1, "SIGMA": 0.1, "NCORE": 8}, kpoints=(4, 4, 4), setups={"Ni": "Ni_pv"}, command="srun vasp_std", # as ...
-- [ASE calculators](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/ase-calculators.md): `mdapy.interop.to_ase_calculator` makes any MDAPY calculator, such as `EAM` or `MIRAP`, an ASE calculator, for the optimizers, filters and molecular ...
-- [Writing a calculator](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/writing.md): A calculator of your own works with everything in MDAPY that takes one: it subclasses `mdapy.calculators.Calculator`, sets `cutoff`, `elements` and ...
-
-## Simulation: Relaxation, paths and rates
-
-- [Energy minimization](https://mushroomfire.github.io/mdapy/dev/simulation/minimize.md): `mdapy.simulation.minimize(system, calculator, *, max_force=1e-3, max_steps=1000, max_step=0.1, timestep=0.001, cell=None, pressure=0.0, max_stress=1e-2, ...
-- [Minimum energy paths](https://mushroomfire.github.io/mdapy/dev/simulation/neb.md): `mdapy.simulation.neb(initial, final, calculator, *, images=5, climb=True, spring=1.0, interpolation="linear", max_force=0.01, max_steps=1000, max_step=0.1, ...
-- [Saddle points from one state](https://mushroomfire.github.io/mdapy/dev/simulation/dimer.md): `mdapy.simulation.dimer(system, calculator, *, mode=None, seed=0, separation=0.01, max_force=0.01, max_steps=1000, max_step=0.1, timestep=0.001, turns=4, ...
-- [Rates from transition state theory](https://mushroomfire.github.io/mdapy/dev/simulation/transition-rates.md): `mdapy.properties.transport.vineyard_rate(initial, saddle, calculator)` gives the rate of a thermally activated event, such as the jump of a vacancy or of a ...
-- [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): `mdapy.simulation.find_events(system, calculator, *, temperature, confidence=0.99, centers=None, radius=4.0, magnitude=0.1, window=20.0, max_barrier=20.0, ...
-
-## Simulation: Running molecular dynamics
-
-- [Running molecular dynamics](https://mushroomfire.github.io/mdapy/dev/simulation/running.md): `mdapy.simulation.MolecularDynamics(system, potential, *, timestep=0.001, log=None, beads=1, comm=None, engine=None)` runs molecular dynamics of a system ...
-- [Ensembles](https://mushroomfire.github.io/mdapy/dev/simulation/ensembles.md): `ensemble` of `run` says what the dynamics keeps: the energy, the temperature, the pressure, or for a shock the states behind it.
-- [Records and frames](https://mushroomfire.github.io/mdapy/dev/simulation/records.md): A run of molecular dynamics gives back, as it goes, the thermodynamic state in `thermo`, a log that shows its progress, and the atoms: in `frames`, or one ...
-- [Restart files](https://mushroomfire.github.io/mdapy/dev/simulation/restart.md): A long run that a crash, a time limit or a power cut stops goes on from its last restart file: `run(..., restart="md.restart", restart_every=N)` writes the ...
-
-## Simulation: Where it runs
-
-- [On the GPU](https://mushroomfire.github.io/mdapy/dev/simulation/gpu.md): The potentials of MDAPY compute on an NVIDIA GPU with CUDA, or on an AMD GPU with ROCm, and molecular dynamics with them runs there whole, for systems of ...
-- [On many processes](https://mushroomfire.github.io/mdapy/dev/simulation/processes.md): A script of molecular dynamics started with `mpirun` runs on all its processes together: each process owns the atoms in a brick of the box and keeps copies ...
-- [In LAMMPS](https://mushroomfire.github.io/mdapy/dev/simulation/in-lammps.md): With a LAMMPS calculator the same calls run in LAMMPS: its fixes `nve`, `nvt`, `npt`, `nph`, `nphug` and `msst`, and the controls as its fixes, with any of ...
-
-## Simulation: Acting on a run
-
-- [Groups and controls](https://mushroomfire.github.io/mdapy/dev/simulation/controls.md): A run of molecular dynamics can hold some atoms still, move others at a velocity, push others and keep others at a temperature: the controls of the run.
-- [Adaptive time step](https://mushroomfire.github.io/mdapy/dev/simulation/adaptive-timestep.md): `AdaptiveTimestep`, a control of a run of molecular dynamics, sets the time step by the fastest atom: no atom moves more than a given distance in a step.
-- [Switching between potentials](https://mushroomfire.github.io/mdapy/dev/simulation/switching.md): `Switch`, a control of a run of molecular dynamics in MDAPY, turns the potential of the run into another along the run: the forces are those of $(1-\lambda) ...
-
-## Simulation: Loading and shock
-
-- [Deformation](https://mushroomfire.github.io/mdapy/dev/simulation/deformation.md): `Deform`, a control of a run of molecular dynamics, stretches, compresses or shears the box at constant rates, the atoms carried with it: the loading of a ...
-- [Indentation](https://mushroomfire.github.io/mdapy/dev/simulation/indentation.md): `Indenter`, a control of a run of molecular dynamics, is a virtual indenter, as LAMMPS's `fix indent`: a sphere, a cylinder or the region beyond a plane ...
-- [Choosing a shock method](https://mushroomfire.github.io/mdapy/dev/simulation/shock.md): A shock wave takes matter from rest to a state of higher pressure, density and temperature in a front a few atomic planes thick.
-- [Walls](https://mushroomfire.github.io/mdapy/dev/simulation/walls.md): `Wall`, a control of a run of molecular dynamics, is a flat wall across an axis that reflects the atoms that reach it.
-- [Hugoniostat](https://mushroomfire.github.io/mdapy/dev/simulation/hugoniostat.md): `run(..., ensemble="nphug")` holds a crystal at a pressure, along one axis or alike along every axis, while its thermostat drives the energy to the Hugoniot ...
-- [Multiscale shock technique](https://mushroomfire.github.io/mdapy/dev/simulation/msst.md): `run(..., ensemble="msst")` compresses a periodic box along one axis as a steady shock wave of a given velocity compresses the matter it passes, as LAMMPS's ...
-
-## Simulation: Films and radiation
-
-- [Deposition](https://mushroomfire.github.io/mdapy/dev/simulation/deposition.md): `Deposit`, a control of a run of molecular dynamics, lets atoms arrive at a surface: for films that grow from a vapour or from sputtered atoms, for ...
-- [Electronic stopping](https://mushroomfire.github.io/mdapy/dev/simulation/electronic-stopping.md): `ElectronicStopping`, a control of a run of molecular dynamics, slows the fast atoms by the friction of the electrons.
-- [Two-temperature model](https://mushroomfire.github.io/mdapy/dev/simulation/two-temperature.md): `TwoTemperature`, a control of a run of molecular dynamics, gives the electrons of a metal a temperature of their own on a grid of cells over the box.
-
-## Simulation: Spins and quantum nuclei
-
-- [Spin-lattice dynamics](https://mushroomfire.github.io/mdapy/dev/simulation/spin-lattice.md): With a potential that gives the fields of magnetic moments, molecular dynamics moves the moments of the atoms together with the atoms.
-- [Path integrals](https://mushroomfire.github.io/mdapy/dev/simulation/pimd.md): `MolecularDynamics(system, potential, beads=P)` treats the nuclei as quantum particles: path-integral molecular dynamics, in which each atom is a ring ...
-
-## Simulation: Sampling equilibrium
-
-- [Monte Carlo of swaps](https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo.md): `mdapy.simulation.swap_monte_carlo(system, calculator, *, temperature, swaps, pairs=None, mask=None, max_distance=None, record_every=None, seed=0, log=None, ...
-- [Parallel tempering](https://mushroomfire.github.io/mdapy/dev/simulation/parallel-tempering.md): A cluster, a small alloy or a defect may have several states with high barriers between them.
+- [ASE](https://mushroomfire.github.io/mdapy/dev/structures/interop/ase.md): `to_ase` turns a `System` into an `ase.Atoms`, and `from_ase` turns an `ase.Atoms` into a `System`.
+- [OVITO](https://mushroomfire.github.io/mdapy/dev/structures/interop/ovito.md): `to_ovito` turns a `System` into a data collection of OVITO, and `from_ovito` turns a data collection into a `System`.
+- [pymatgen](https://mushroomfire.github.io/mdapy/dev/structures/interop/pymatgen.md): `to_pymatgen` turns a `System` into a pymatgen `Structure`, and `from_pymatgen` turns a `Structure` or a `Molecule` into a `System`.
+- [freud](https://mushroomfire.github.io/mdapy/dev/structures/interop/freud.md): `to_freud` turns a `System` into the box and the points that the analyses of freud take, and `from_freud` turns a box and points of freud into a `System`.
+- [MDAPY and LAMMPS](https://mushroomfire.github.io/mdapy/dev/structures/interop/lammps.md): MDAPY and LAMMPS work together in two ways.
+- [MDAPY and VASP](https://mushroomfire.github.io/mdapy/dev/structures/interop/vasp.md): MDAPY prepares VASP calculations and reads their results.
+- [MDAPY and GPUMD](https://mushroomfire.github.io/mdapy/dev/structures/interop/gpumd.md): MDAPY writes the `model.xyz` that a GPUMD simulation starts from and reads the extended XYZ files that GPUMD writes.
 
 ## DFT
 
-- [Density functional theory](https://mushroomfire.github.io/mdapy/dev/dft/index.md): This part computes the electrons, by plane-wave density functional theory.
-- [A first calculation](https://mushroomfire.github.io/mdapy/dev/dft/first.md): This page goes from installing the DFT to the energy, the forces and the bands of silicon.
+- [Density functional theory](https://mushroomfire.github.io/mdapy/dev/dft/index.md): Density functional theory computes a material from its electrons, without a fitted potential.
+- [A first calculation](https://mushroomfire.github.io/mdapy/dev/dft/first.md): In this lesson you compute the energy, the forces and the bands of silicon, starting from the installation.
 
 ## DFT: The calculator
 
-- [The DFT calculator](https://mushroomfire.github.io/mdapy/dev/dft/dft.md): `DFT` computes the energy, the forces and the virial of a periodic cell by Kohn–Sham density functional theory in plane waves, on a GPU.
-- [Pseudopotentials and functionals](https://mushroomfire.github.io/mdapy/dev/dft/functionals.md): The DFT calculator reads its pseudopotentials from UPF files, takes the functional of exchange and correlation from them unless `functional` names another, ...
-- [Cutoffs, k-points and their errors](https://mushroomfire.github.io/mdapy/dev/dft/convergence.md): A result of the DFT depends on the cutoff of the plane waves `encut`, the mesh of k-points (`kspacing` or `kpoints`) and, in a metal, the smearing `sigma`.
-- [When the field does not converge](https://mushroomfire.github.io/mdapy/dev/dft/scf.md): A self-consistent field that has not converged after `max_iterations` steps raises `CalculationFailed` with its last energies.
-- [Logs, labels and restarts](https://mushroomfire.github.io/mdapy/dev/dft/logs.md): Each computation of the DFT can write its steps to a log, keeps every parameter it took with its result, and can save its ground state for the next one to ...
-- [GPUs, memory and precision](https://mushroomfire.github.io/mdapy/dev/dft/gpus.md): This page says how several GPUs share one configuration or many, and how much memory of the GPU a cell takes; the parameters `precision` and `kernels` of ...
+- [The DFT calculator](https://mushroomfire.github.io/mdapy/dev/dft/dft.md): `DFT` computes the energy, the forces and the virial of a periodic cell on a GPU, by Kohn–Sham density functional theory in plane waves.
+- [Pseudopotentials and functionals](https://mushroomfire.github.io/mdapy/dev/dft/functionals.md): Two choices decide how well a DFT calculation can describe a material: the pseudopotentials, which stand for the nuclei and the inner electrons, and the ...
+- [Cutoffs, k-points and their errors](https://mushroomfire.github.io/mdapy/dev/dft/convergence.md): The numerical accuracy of a DFT result depends on the cutoff of the plane waves (`encut`), the mesh of k-points (`kspacing` or `kpoints`) and, in a metal, ...
+- [When the field does not converge](https://mushroomfire.github.io/mdapy/dev/dft/scf.md): If a self-consistent field has not converged after `max_iterations` steps, MDAPY raises `CalculationFailed`, and the message contains the last energies.
+- [Logs, labels and restarts](https://mushroomfire.github.io/mdapy/dev/dft/logs.md): The DFT leaves three kinds of record.
+- [GPUs, memory and precision](https://mushroomfire.github.io/mdapy/dev/dft/gpus.md): A single GPU is enough for most calculations.
 
 ## DFT: Magnetism
 
-- [Magnetic states and first moments](https://mushroomfire.github.io/mdapy/dev/dft/magnetism.md): The DFT computes magnets with spin, from the moments the atoms start with.
-- [Constrained moments](https://mushroomfire.github.io/mdapy/dev/dft/constraints.md): With `constrain_moments`, the moment of each atom is held at its value in `magmoms`.
-- [Fixed total moment](https://mushroomfire.github.io/mdapy/dev/dft/fixed-moment.md): With `total_magnetization`, the magnetic moment of the cell is held at a value M, in Bohr magnetons.
-- [Noncollinear magnetism and spin-orbit coupling](https://mushroomfire.github.io/mdapy/dev/dft/noncollinear.md): Moments given as vectors make the spins noncollinear, and `spin_orbit=True` couples the spin of the electrons to their motion; both make the bands spinors.
-- [Spin spirals](https://mushroomfire.github.io/mdapy/dev/dft/spin-spirals.md): `spin_spiral` turns the moments of the crystal by 2π q · R about z from the cell at the origin to the cell at R: a flat spiral where the moments lie in the ...
-- [Exchange interactions](https://mushroomfire.github.io/mdapy/dev/dft/exchange.md): `exchange` turns the moments of a ferromagnet into flat spin spirals on a mesh of wave vectors through Γ.
-- [Dzyaloshinskii–Moriya interaction](https://mushroomfire.github.io/mdapy/dev/dft/dmi.md): In a ferromagnet without inversion symmetry, spin-orbit coupling favours one sense of rotation of the moments over the other: the Dzyaloshinskii–Moriya ...
-- [Magnetic anisotropy](https://mushroomfire.github.io/mdapy/dev/dft/magnetic-anisotropy.md): `ElectronicStructure.magnetic_anisotropy(directions)` gives the energy of magnetic anisotropy by the force theorem: how the energy of a magnet changes as ...
+- [Magnetic states and first moments](https://mushroomfire.github.io/mdapy/dev/dft/magnetism.md): To compute a magnetic material, give the atoms starting moments.
+- [Constrained moments](https://mushroomfire.github.io/mdapy/dev/dft/constraints.md): A self-consistent calculation finds the magnetic moments of the ground state.
+- [Fixed total moment](https://mushroomfire.github.io/mdapy/dev/dft/fixed-moment.md): With `total_magnetization`, you hold the magnetic moment of the cell at a value M, in Bohr magnetons, and compute the energy, the forces and the virial at ...
+- [Noncollinear magnetism and spin-orbit coupling](https://mushroomfire.github.io/mdapy/dev/dft/noncollinear.md): With collinear spins, every moment points up or down along one axis.
+- [Spin spirals](https://mushroomfire.github.io/mdapy/dev/dft/spin-spirals.md): In a spin spiral, the magnetic moments turn from cell to cell by an angle that is proportional to the distance.
+- [Exchange interactions](https://mushroomfire.github.io/mdapy/dev/dft/exchange.md): `exchange` computes the exchange interactions J of a ferromagnet, which a spin-lattice model or a Monte Carlo simulation of the magnet takes as input.
+- [Dzyaloshinskii–Moriya interaction](https://mushroomfire.github.io/mdapy/dev/dft/dmi.md): In a ferromagnet without inversion symmetry, spin-orbit coupling makes the moments prefer to rotate in one sense rather than the other.
+- [Magnetic anisotropy](https://mushroomfire.github.io/mdapy/dev/dft/magnetic-anisotropy.md): The energy of a magnet depends on the direction of its magnetization in the crystal.
 
 ## DFT: Electronic structure
 
-- [Electronic structure](https://mushroomfire.github.io/mdapy/dev/dft/electronic-structure.md): `mdapy.properties.electronic.electronic_structure(system, calculator)` runs the self-consistent field of a crystal once with the calculator `DFT`, and then ...
-- [Bands and densities of states](https://mushroomfire.github.io/mdapy/dev/dft/bands.md): `energies` gives the bands of a crystal at any wave vector, `band_structure` along a path through its Brillouin zone and `dos` its density of states, all ...
-- [Projected densities of states](https://mushroomfire.github.io/mdapy/dev/dft/projections.md): The states project on the pseudo-orbitals of the atoms that the pseudopotentials hold (3s, 4s, 3p and 3d of iron, for one), made orthonormal as Löwdin did, ...
-- [Bonds, COHP and COOP](https://mushroomfire.github.io/mdapy/dev/dft/bonding.md): The crystal orbital Hamilton population (COHP) of a pair of atoms shares the energy of each state out to the bonds: negative where the state bonds the two ...
-- [Unfolded bands](https://mushroomfire.github.io/mdapy/dev/dft/unfolding.md): The bands of a supercell, of an alloy or a crystal with a defect, fold into its small Brillouin zone.
-- [Densities and potentials on the grid](https://mushroomfire.github.io/mdapy/dev/dft/fields.md): `density`, `magnetization`, `electrostatic_potential`, `kinetic_energy_density` and `elf` give the fields of the self-consistent field on its grid, each a ...
-- [Charges and moments of the atoms](https://mushroomfire.github.io/mdapy/dev/dft/charges.md): The density of a cell can be shared among its atoms in three ways: by Hirshfeld's weights and by Bader's surfaces, in each computation of the DFT or after ...
+- [Electronic structure](https://mushroomfire.github.io/mdapy/dev/dft/electronic-structure.md): Once a self-consistent field has converged, the energies of the electrons follow at any wave vector, and with them the band structure, the density of states ...
+- [Bands and densities of states](https://mushroomfire.github.io/mdapy/dev/dft/bands.md): Bands show which energies the electrons of a crystal can have at each wave vector, and the density of states counts how many states there are at each energy.
+- [Projected densities of states](https://mushroomfire.github.io/mdapy/dev/dft/projections.md): Projections tell you how much each atomic orbital contributes to the electronic states.
+- [Bonds, COHP and COOP](https://mushroomfire.github.io/mdapy/dev/dft/bonding.md): How strongly are two atoms bonded, and which electronic states bond them?
+- [Unfolded bands](https://mushroomfire.github.io/mdapy/dev/dft/unfolding.md): To compute an alloy or a crystal with a defect, you need a supercell.
+- [Densities and potentials on the grid](https://mushroomfire.github.io/mdapy/dev/dft/fields.md): A self-consistent calculation gives the density of the electrons and their potential at every point of a grid.
+- [Charges and moments of the atoms](https://mushroomfire.github.io/mdapy/dev/dft/charges.md): To assign a charge and a magnetic moment to each atom, the electron density of the cell has to be divided among the atoms.
 
 ## DFT: Phonons and response
 
-- [Phonons by perturbation theory](https://mushroomfire.github.io/mdapy/dev/dft/dfpt.md): `phonons` gives the harmonic phonons of the crystal without a supercell: the response of the bands of the self-consistent field to a displacement of the ...
-- [Hessian labels](https://mushroomfire.github.io/mdapy/dev/dft/hessian-labels.md): A frame of a training set gives one energy and three forces for each atom.
-- [Dielectric response](https://mushroomfire.github.io/mdapy/dev/dft/dielectric.md): `dielectric` gives the high-frequency dielectric tensor of an insulator, ε∞, that of the electrons with the ions held fixed, and the Born effective charge ...
-- [Optical spectra](https://mushroomfire.github.io/mdapy/dev/dft/dielectric-function.md): `dielectric_function` gives the dielectric tensor ε(ω) of a crystal at the frequencies of light, and from it the refractive index, the reflectivity, the ...
-- [Electron-phonon coupling](https://mushroomfire.github.io/mdapy/dev/dft/electron-phonon.md): The electrons of a metal scatter off its phonons, and so hot electrons heat the atoms.
+- [Phonons by perturbation theory](https://mushroomfire.github.io/mdapy/dev/dft/dfpt.md): `phonons` computes the harmonic phonons of a crystal without building a supercell.
+- [Hessian labels](https://mushroomfire.github.io/mdapy/dev/dft/hessian-labels.md): A frame of a training set usually contains one energy and three force components for each atom.
+- [Dielectric response](https://mushroomfire.github.io/mdapy/dev/dft/dielectric.md): An electric field shifts the electrons of an insulator and pulls on its ions.
+- [Optical spectra](https://mushroomfire.github.io/mdapy/dev/dft/dielectric-function.md): How does a crystal absorb, reflect and refract light?
+- [Electron-phonon coupling](https://mushroomfire.github.io/mdapy/dev/dft/electron-phonon.md): In a metal, electrons scatter off the vibrations of the atoms, the phonons.
 
 ## DFT: Surfaces and defects
 
-- [Slabs, dipoles and work functions](https://mushroomfire.github.io/mdapy/dev/dft/slabs.md): A slab is a cell with vacuum along one of its vectors.
-- [Charged cells](https://mushroomfire.github.io/mdapy/dev/dft/charged-cells.md): A point defect of a semiconductor or an insulator holds electrons it took from the crystal or gave to it: the vacancy of diamond is found neutral and with ...
-- [Excited states of defects](https://mushroomfire.github.io/mdapy/dev/dft/excited-states.md): A colour centre absorbs and emits light by moving an electron between two of its levels in the gap.
-- [Zero-field splitting](https://mushroomfire.github.io/mdapy/dev/dft/zero-field-splitting.md): The levels of a spin of 1 or more split without any magnetic field: the triplet of the negative nitrogen-vacancy centre of diamond by 2.87 GHz, the ...
-- [Hyperfine tensors](https://mushroomfire.github.io/mdapy/dev/dft/hyperfine.md): The spin of the unpaired electrons of a defect or a radical acts on the magnetic moments of the nuclei around it and splits the lines of its magnetic ...
+- [Slabs, dipoles and work functions](https://mushroomfire.github.io/mdapy/dev/dft/slabs.md): To compute a surface, use a slab: a cell with vacuum along one of its vectors.
+- [Charged cells](https://mushroomfire.github.io/mdapy/dev/dft/charged-cells.md): A point defect in a semiconductor or an insulator can capture electrons from the crystal or give electrons to it.
+- [Excited states of defects](https://mushroomfire.github.io/mdapy/dev/dft/excited-states.md): A color center is a defect that absorbs and emits light: an electron moves between two of its levels in the band gap.
+- [Zero-field splitting](https://mushroomfire.github.io/mdapy/dev/dft/zero-field-splitting.md): The levels of a spin of 1 or more split even without a magnetic field.
+- [Hyperfine tensors](https://mushroomfire.github.io/mdapy/dev/dft/hyperfine.md): The unpaired electrons of a defect or a radical have a spin, and this spin acts on the magnetic moments of the nuclei around it.
 
 ## DFT: Hot electrons and fast atoms
 
 - [Hot electrons](https://mushroomfire.github.io/mdapy/dev/dft/hot-electrons.md): A femtosecond laser pulse, or a fast ion, heats the electrons of a metal to tens of thousands of kelvin while its atoms are still cold.
-- [Shocks and warm dense matter](https://mushroomfire.github.io/mdapy/dev/dft/warm-dense-matter.md): Matter behind a strong shock, or deep in a planet, is as dense as several times that at rest, and so hot that its electrons are excited with its atoms.
+- [Shocks and warm dense matter](https://mushroomfire.github.io/mdapy/dev/dft/warm-dense-matter.md): Behind a strong shock, or deep inside a planet, matter can be several times as dense as at rest.
 - [Electronic stopping from TDDFT](https://mushroomfire.github.io/mdapy/dev/dft/electronic-stopping.md): A fast atom loses energy to the electrons it passes.
 
 ## DFT
 
 - [How it was checked](https://mushroomfire.github.io/mdapy/dev/dft/verification.md): A density functional code is only as useful as it is right.
 
-## Properties
-
-- [Properties](https://mushroomfire.github.io/mdapy/dev/properties/index.md): This part computes the properties of a material, each in one call.
-
-## Properties: Defects
-
-- [Defect energies](https://mushroomfire.github.io/mdapy/dev/properties/defect-energies.md): `vacancy_formation_energy`, `interstitial_formation_energy`, `surface_energy`, `stacking_fault_energy` and `gamma_surface` relax the configurations of the ...
-- [Peierls–Nabarro model](https://mushroomfire.github.io/mdapy/dev/properties/peierls-nabarro.md): `peierls_nabarro` gives the core of a straight dislocation that spreads over its glide plane, from two inputs that small calculations give: the energy of ...
-- [Grain boundary energy](https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-energy.md): `grain_boundary_energy` finds the structure of a grain boundary of a cubic or a hexagonal crystal and its energy.
-- [Charged defects](https://mushroomfire.github.io/mdapy/dev/properties/charged-defects.md): `finite_size_correction` corrects the energy of a charged point defect for the size of its cell, `defect_formation_energy` gives its formation energy ...
-- [Luminescence of defects](https://mushroomfire.github.io/mdapy/dev/properties/luminescence.md): `huang_rhys` gives the phonons that an optical transition of a point defect makes, and from them its luminescence and absorption bands with the zero-phonon ...
-- [Elastic dipoles](https://mushroomfire.github.io/mdapy/dev/properties/elastic-dipole.md): `mdapy.properties.defects.elastic_dipole(perfect, defect, calculator)` gives the elastic dipole of a point defect, such as a vacancy, an interstitial or a ...
-- [Activation volumes](https://mushroomfire.github.io/mdapy/dev/properties/activation-volume.md): `mdapy.properties.defects.activation_volume(initial, saddle, calculator)` gives how a stress changes the barrier of a thermally activated event, such as the ...
-- [Stacking faults at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/stacking-fault-temperature.md): `mdapy.properties.defects.stacking_fault_free_energy(crystal, potential, direction, temperatures)` gives the free energy of a stacking fault per area at ...
-
-## Properties: Elasticity
-
-- [Elastic constants](https://mushroomfire.github.io/mdapy/dev/properties/elastic-constants.md): `mdapy.properties.elastic.elastic_constants(system, calculator, *, strain=1e-3, relax=True, max_force=1e-4, max_steps=5000, symmetry=None)` gives the ...
-- [Elastic constants at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-elastic.md): `mdapy.properties.elastic.thermal_elastic_constants(qha, calculator, *, method="quasi-harmonic", strain=5e-3, supercell=None, mesh=20, displacement=0.01, ...
-- [Elastic constants from molecular dynamics](https://mushroomfire.github.io/mdapy/dev/properties/md-elastic.md): `mdapy.properties.elastic.md_elastic_constants(system, potential, temperature, *, pressure=0.0, strain=0.01, timestep=0.001, equilibration=10000, ...
-- [Two-dimensional materials](https://mushroomfire.github.io/mdapy/dev/properties/sheets.md): Two-dimensional materials such as graphene take the same calls as bulk crystals: elastic constants, phonons, the quasi-harmonic approximation, elastic ...
-
-## Properties: Phonons
-
-- [Phonons](https://mushroomfire.github.io/mdapy/dev/properties/phonons.md): `mdapy.properties.phonons.phonons(system, calculator, *, supercell=None, displacement=0.01, symmetry=None)` gives the harmonic vibrations of a crystal from ...
-- [Force constants](https://mushroomfire.github.io/mdapy/dev/properties/force-constants.md): `mdapy.properties.phonons.force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)` fits the second order force constants of a ...
-- [Bond stiffness](https://mushroomfire.github.io/mdapy/dev/properties/bond-stiffness.md): `mdapy.properties.phonons.bond_stiffness(data, *, cutoff, degree=1)` fits springs along and across the bonds of crystals, whose stiffnesses are polynomials ...
-- [Phonons at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-phonons.md): `mdapy.properties.phonons.thermal_phonons(cell, potential, temperature)` gives the phonons of a crystal at a temperature from molecular dynamics: the force ...
-
-## Properties: Thermal conductivity
-
-- [From phonons](https://mushroomfire.github.io/mdapy/dev/properties/thermal-conductivity.md): `mdapy.properties.transport.thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)` gives the lattice ...
-- [Green–Kubo](https://mushroomfire.github.io/mdapy/dev/properties/green-kubo.md): `mdapy.properties.transport.green_kubo(system, potential, temperature, ...)` gives the thermal conductivity of a crystal or a liquid from the fluctuations ...
-- [HNEMD](https://mushroomfire.github.io/mdapy/dev/properties/hnemd.md): `mdapy.properties.transport.hnemd(system, potential, temperature, *, field)` gives the thermal conductivity of a crystal by homogeneous nonequilibrium ...
-- [NEMD](https://mushroomfire.github.io/mdapy/dev/properties/nemd.md): `mdapy.properties.transport.nemd(system, potential, temperature)` gives the thermal conductivity of a crystal along a box vector by nonequilibrium molecular ...
-
-## Properties: Thermodynamics
-
-- [Quasi-harmonic approximation](https://mushroomfire.github.io/mdapy/dev/properties/quasi-harmonic.md): `mdapy.properties.thermodynamics.quasi_harmonic(system, calculator, temperatures, *, volumes=None, pressures=None, pressure=0.0, supercell=None, mesh=20, ...
-- [Free energy](https://mushroomfire.github.io/mdapy/dev/properties/free-energy.md): `mdapy.properties.thermodynamics.free_energy(system, potential, temperatures)` gives the free energy of a solid or a liquid per atom from molecular ...
-- [Chemical potential differences](https://mushroomfire.github.io/mdapy/dev/properties/chemical-potential.md): `mdapy.properties.thermodynamics.chemical_potential_difference(frames, calculator, elements, temperature, *, blocks=10)` gives the chemical potential of one ...
-- [Melting point](https://mushroomfire.github.io/mdapy/dev/properties/melting-point.md): `mdapy.properties.thermodynamics.melting_point(crystal, potential, temperature)` gives the melting point of a crystal from a first guess, by the two-phase ...
-- [Hugoniot of a shock](https://mushroomfire.github.io/mdapy/dev/properties/shock-hugoniot.md): A steady shock leaves behind it matter whose internal energy E, volume V and pressure P satisfy, with E₀, V₀ and P₀ before it,
-- [Phase diagrams of two elements](https://mushroomfire.github.io/mdapy/dev/properties/phase-diagram.md): `mdapy.properties.thermodynamics.binary_phase_diagram(phases, temperatures)` gives the phase diagram of two elements from the free energies of their phases: ...
-- [Pressure-temperature diagrams](https://mushroomfire.github.io/mdapy/dev/properties/pressure-temperature.md): `mdapy.properties.thermodynamics.pressure_temperature_diagram(phases)` gives the phase diagram of one element against pressure and temperature, from the ...
-
-## Analysis
-
-- [Analysis](https://mushroomfire.github.io/mdapy/dev/analysis/index.md): This part answers questions about structures and trajectories, wherever they come from: MDAPY's own runs, LAMMPS dumps, VASP outputs or any other file MDAPY ...
-
-## Analysis: Structure identification
-
-- [Common neighbor analysis](https://mushroomfire.github.io/mdapy/dev/analysis/cna.md): `CommonNeighborAnalysis` gives each atom the crystal structure of its neighborhood: fcc, hcp, bcc, icosahedral or other.
-- [Polyhedral template matching](https://mushroomfire.github.io/mdapy/dev/analysis/ptm.md): `PolyhedralTemplateMatching` gives each atom the crystal structure of its neighborhood, the rotation of that crystal, its elastic deformation and the ...
-- [Ackland–Jones analysis](https://mushroomfire.github.io/mdapy/dev/analysis/ackland-jones.md): `AcklandJonesAnalysis` gives each atom the crystal structure of its neighborhood, fcc, hcp, bcc, icosahedral or other, from the distribution of the angles ...
-- [Centro-symmetry parameter](https://mushroomfire.github.io/mdapy/dev/analysis/csp.md): `CentroSymmetryParameter` measures how far the neighbors of each atom are from coming in opposite pairs: zero in perfect fcc and bcc, large at surfaces, ...
-- [Common neighbor parameter](https://mushroomfire.github.io/mdapy/dev/analysis/cnp.md): `CommonNeighborParameter` measures how symmetrically the common neighbors of each atom and its neighbors are arranged: zero in perfect fcc, bcc and diamond, ...
-- [Diamond structure](https://mushroomfire.github.io/mdapy/dev/analysis/diamond.md): `DiamondStructure` tells cubic diamond from hexagonal diamond (lonsdaleite) in silicon, germanium, carbon and other tetrahedrally bonded crystals, where ...
-- [CHILL+](https://mushroomfire.github.io/mdapy/dev/analysis/chill-plus.md): `ChillPlus` tells hexagonal ice, cubic ice, clathrate hydrates and their interfaces from liquid water, by the correlation of the bond order of neighboring ...
-- [Planar faults](https://mushroomfire.github.io/mdapy/dev/analysis/planar-faults.md): `PlanarFaults` finds the planar faults of fcc crystals, stacking faults and coherent twin boundaries, from the hcp-like atoms that polyhedral template ...
-- [Grain segmentation](https://mushroomfire.github.io/mdapy/dev/analysis/grain-segmentation.md): `GrainSegmentation` finds the grains of a polycrystal: groups of crystalline atoms whose lattices have nearly the same orientation, from the orientations ...
-- [Space group](https://mushroomfire.github.io/mdapy/dev/analysis/space-group.md): `SpaceGroup` finds the space group of a crystal with spglib: its number and symbol, its symmetry operations, and the atoms they make equivalent.
-
-## Analysis: Neighbors and their shapes
-
-- [Radial distribution function](https://mushroomfire.github.io/mdapy/dev/analysis/rdf.md): `RadialDistributionFunction` gives the radial distribution function g(r) of a system and its partial functions for each pair of elements.
-- [Coordination number](https://mushroomfire.github.io/mdapy/dev/analysis/coordination.md): `CoordinationNumber` counts the neighbors of each atom, in total and by element, within one cutoff or a cutoff for each pair of elements.
-- [Bond angle distribution](https://mushroomfire.github.io/mdapy/dev/analysis/bond-angles.md): `BondAngleDistribution` counts the angles between the bonds of each atom, in total and for each triplet of elements.
-- [Bond length distribution](https://mushroomfire.github.io/mdapy/dev/analysis/bond-lengths.md): `BondLengthDistribution` counts the lengths of the bonds of a topology, in total and for each pair of elements, as OVITO's bond length distribution.
-- [Voronoi analysis](https://mushroomfire.github.io/mdapy/dev/analysis/voronoi.md): `VoronoiAnalysis` divides space into the Voronoi cells of the atoms, the regions closer to one atom than to any other, and gives the volume and the ...
-- [Connected clusters](https://mushroomfire.github.io/mdapy/dev/analysis/voronoi-connections.md): `VoronoiConnections` finds how the clusters around chosen atoms, such as the icosahedra of a metallic glass, are connected: by a vertex, an edge or a face ...
-- [Ring statistics](https://mushroomfire.github.io/mdapy/dev/analysis/rings.md): `RingStatistics` finds the rings of a network of bonds, as in silica, amorphous silicon, carbon or ice: closed paths of bonds through distinct atoms in ...
-
-## Analysis: Order and disorder
-
-- [Steinhardt parameters](https://mushroomfire.github.io/mdapy/dev/analysis/steinhardt.md): `SteinhardtParameters` gives the bond-orientational order parameters $q_l$ of each atom, which tell crystals, liquids and glasses apart, plain or averaged ...
-- [Entropy fingerprint](https://mushroomfire.github.io/mdapy/dev/analysis/entropy.md): `EntropyFingerprint` gives the pair entropy fingerprint of each atom, a measure of local order that needs no reference structure: low (more negative) in ...
-- [Spatial correlation function](https://mushroomfire.github.io/mdapy/dev/analysis/spatial-correlation.md): `SpatialCorrelation` gives how a property of the atoms at one place goes with a property, the same or another, at a distance r from it: the correlation ...
-- [Bond-orientational correlation](https://mushroomfire.github.io/mdapy/dev/analysis/bond-orientational-correlation.md): `BondOrientationalCorrelation` gives how the environments of two atoms are turned against each other, by the distance between the atoms: 1 for environments ...
-- [Warren–Cowley parameters](https://mushroomfire.github.io/mdapy/dev/analysis/warren-cowley.md): `WarrenCowley` measures the chemical short-range order of an alloy: whether the neighbors of each element are richer or poorer in another element than the ...
-- [Sublattice order](https://mushroomfire.github.io/mdapy/dev/analysis/sublattice-order.md): `SublatticeOrder` measures the long-range chemical order of a bcc crystal on its two simple-cubic sublattices, the corners and the centers of the cubic ...
-
-## Analysis: Scattering and diffraction
-
-- [Structure factor](https://mushroomfire.github.io/mdapy/dev/analysis/structure-factor.md): `StructureFactor` gives the static structure factor S(q) of a periodic system and its partial factors for each pair of elements, by the exact sum over wave ...
-- [Total scattering](https://mushroomfire.github.io/mdapy/dev/analysis/total-scattering.md): `mdapy.analysis.TotalScattering(radiation, q_max, bins=200, *, r_max=10.0, r_bins=500, method="direct", cutoff=None, weights=None)` gives what an X-ray or a ...
-- [Diffuse scattering](https://mushroomfire.github.io/mdapy/dev/analysis/diffuse-scattering.md): `mdapy.analysis.DiffuseScattering(a, radiation=None, *, weights=None, center=(0, 0, 0), half_width=0.5, subtract_mean=True, laue=False, symmetrize=None, ...
-- [Powder diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/powder-diffraction.md): `mdapy.analysis.PowderDiffraction(wavelength=1.5406, two_theta=(10, 90), bins=1600, *, radiation="xray", debye_waller=None, broadening=None, weights=None, ...
-- [Electron diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/electron-diffraction.md): `mdapy.analysis.ElectronDiffraction(zone_axis=(0, 0, 1), voltage=200.0, k_max=1.7, thickness=0.01)` gives the selected area electron diffraction (SAED) ...
-
-## Analysis: Defects and deformation
-
-- [Dislocation analysis](https://mushroomfire.github.io/mdapy/dev/analysis/dislocations.md): `DislocationAnalysis` finds the dislocations of a crystal, by the dislocation extraction algorithm (DXA) of OVITO: lines through the cores, the Burgers ...
-- [Dislocation cores](https://mushroomfire.github.io/mdapy/dev/analysis/dislocation-cores.md): `DifferentialDisplacement`, `NyeTensor` and `disregistry` show the core of a straight dislocation: how the columns of atoms around it moved against each ...
-- [Wigner–Seitz analysis](https://mushroomfire.github.io/mdapy/dev/analysis/wigner-seitz.md): `WignerSeitz` finds vacancies and interstitials: each atom belongs to the Wigner–Seitz cell of its nearest site of a reference lattice, and the occupancy of ...
-- [Atomic displacement](https://mushroomfire.github.io/mdapy/dev/analysis/displacement.md): `AtomicDisplacement` gives the displacement of each atom from its position in a reference configuration, the atoms matched by their ids, across the periodic ...
-- [Atomic strain](https://mushroomfire.github.io/mdapy/dev/analysis/atomic-strain.md): `AtomicStrain` measures the local deformation of each atom between a reference configuration and the current one: the von Mises shear and volumetric strains ...
-- [Elastic strain](https://mushroomfire.github.io/mdapy/dev/analysis/elastic-strain.md): `ElasticStrain` gives the elastic strain of each atom of a crystal: how its nearest neighbors are stretched and sheared from those of the ideal crystal of ...
-
-## Analysis: Clusters, surfaces and molecules
-
-- [Cluster analysis](https://mushroomfire.github.io/mdapy/dev/analysis/clusters.md): `ClusterAnalysis` finds the groups of atoms joined by bonds, also across periodic boundaries, and, when asked for, the positions that keep each group ...
-- [Surface mesh](https://mushroomfire.github.io/mdapy/dev/analysis/surface-mesh.md): `SurfaceMesh` finds the surface of the solid the atoms make: the outside of a particle, the two faces of a slab, the walls of the voids and pores in a crystal.
-- [Isosurfaces and voxels](https://mushroomfire.github.io/mdapy/dev/analysis/isosurface.md): `isosurface` gives the surface where a field on a grid over the box, such as a property of the atoms binned along the three box vectors, crosses a level: ...
-- [Chemical species](https://mushroomfire.github.io/mdapy/dev/analysis/species.md): `ChemicalSpecies` finds the molecules of a system, the groups of atoms joined by bonds, and their chemical formulas, from the radii of the elements or bond ...
-
-## Analysis: Dynamics
-
-- [Mean squared displacement](https://mushroomfire.github.io/mdapy/dev/analysis/msd.md): `MeanSquaredDisplacement` gives the mean squared displacement of the atoms of a trajectory against the lag between frames, from which the diffusion ...
-- [Self Van Hove function](https://mushroomfire.github.io/mdapy/dev/analysis/van-hove.md): `SelfVanHove` gives how far the atoms of a trajectory go in given times: the distribution of their displacements, where the mean squared displacement is ...
-- [Lindemann index](https://mushroomfire.github.io/mdapy/dev/analysis/lindemann.md): `LindemannIndex` measures how much the distances between atoms fluctuate over a trajectory, relative to their mean; it rises sharply at melting, which makes ...
-- [Atomic vibrations](https://mushroomfire.github.io/mdapy/dev/analysis/atomic-vibrations.md): `AtomicVibrations` gives the mean square displacement of each atom about its own mean position, over a run in which the atoms stay in place.
-- [Velocity autocorrelation](https://mushroomfire.github.io/mdapy/dev/analysis/velocity-autocorrelation.md): `VelocityAutocorrelation` follows how the velocities of the atoms of a trajectory lose their memory.
-- [Dynamic structure factor](https://mushroomfire.github.io/mdapy/dev/analysis/dynamic-structure-factor.md): `DynamicStructureFactor` gives how the density of the atoms of a trajectory moves at the wave vectors of its box: the intermediate scattering functions in ...
-- [Spin structure factor](https://mushroomfire.github.io/mdapy/dev/analysis/spin-structure-factor.md): `SpinStructureFactor` gives how the magnetic moments of a trajectory move at the wave vectors of its box: the dynamic structure factor S(q, ν) of the ...
-- [Atomic temperature](https://mushroomfire.github.io/mdapy/dev/analysis/temperature.md): `AtomicTemperature` gives each atom the temperature of the group formed by the atom and its neighbors, from their velocities relative to the group's center ...
-- [Center-of-mass drift](https://mushroomfire.github.io/mdapy/dev/analysis/drift.md): `remove_drift` moves each frame of a trajectory so that the center of mass of its atoms stays where it is in a reference frame, as OVITO's center of mass ...
-
-## Analysis: Trajectories and statistics
-
-- [Time averages](https://mushroomfire.github.io/mdapy/dev/analysis/time-average.md): `TimeAverage` gives the mean of a quantity over the frames of a trajectory: a column of the atoms, such as their positions, the box, or anything a function ...
-- [Time series](https://mushroomfire.github.io/mdapy/dev/analysis/time-series.md): `TimeSeries` gives a quantity in every frame of a trajectory, as OVITO's time series: a column of the atoms reduced to one number in each frame, as `reduce` ...
-- [Difference between frames](https://mushroomfire.github.io/mdapy/dev/analysis/frame-difference.md): `FrameDifference` gives the change of a column of each atom from a reference frame, such as the first of a trajectory, the atoms matched by their ids, as ...
-- [Frozen values](https://mushroomfire.github.io/mdapy/dev/analysis/freeze.md): `freeze` gives the atoms of one frame the values a column has in another, such as the first of a trajectory, matched by their ids, as OVITO's freeze property.
-- [Smoothed trajectories](https://mushroomfire.github.io/mdapy/dev/analysis/smooth-trajectory.md): `smooth_trajectory` averages the positions of each frame over a window of frames about it, the atoms followed through the periodic boundaries, as OVITO's ...
-- [Trajectory lines](https://mushroomfire.github.io/mdapy/dev/analysis/trajectory-lines.md): `trajectory_lines` gives the path of each atom over the frames of a trajectory, followed through the periodic boundaries, as OVITO's generate trajectory ...
-- [Spatial binning](https://mushroomfire.github.io/mdapy/dev/analysis/spatial-binning.md): `SpatialBinning` divides the box into bins of equal size along one, two or three of its vectors and reduces a property of the atoms in each: its mean, sum, ...
-- [Histograms](https://mushroomfire.github.io/mdapy/dev/analysis/histogram.md): `Histogram` counts the values of a column of the atoms in bins of equal width, as OVITO's histogram: a column, a component such as `"velocities.x"` or an ...
-- [Reductions](https://mushroomfire.github.io/mdapy/dev/analysis/reduce.md): `reduce` gives one number from the values of a column of the atoms: their mean, sum, extremes, median, spread, the number of those not zero or the atom of ...
-
-## Analysis: Pictures, figures and fits
-
-- [Rendering](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/rendering.md): `mdapy.visualization.render` draws a system by ray tracing: atoms as spheres, optionally bonds, the box, Voronoi cells, surfaces, dislocations and arrows of ...
-- [Coloring atoms](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/colors.md): Three functions color the atoms of a system and keep the colors in its `color` column, which `render` draws by default and the next coloring starts from:
-- [Coordination polyhedra](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/polyhedra.md): `CoordinationPolyhedra` builds the convex hull of the neighbors of some atoms, as OVITO's coordination polyhedra do: the octahedra of oxygen about the ...
-- [Movies](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/movies.md): `mdapy.visualization.write_movie` writes pictures as a movie with FFmpeg, which must be on the `PATH`: `conda install ffmpeg`, `brew install ffmpeg` or `apt ...
-- [Plots](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/plots.md): `mdapy.visualization.plot` sets matplotlib up for the figures of journals and plots the results of MDAPY: parity plots of energies and forces, radial ...
-- [Interpolation](https://mushroomfire.github.io/mdapy/dev/analysis/fitting/interpolation.md): `mdapy.fitting.Spline` draws a cubic spline through values at points on a line, and `GridSpline` one through values on a rectangular grid: a curve or a ...
-- [Curve fitting](https://mushroomfire.github.io/mdapy/dev/analysis/fitting/curve-fitting.md): `mdapy.fitting` fits curves to values by least squares: `fit_polynomial` a polynomial of one variable, `fit_surface` one of two, and `fit_curve` any ...
-- [Equations of state](https://mushroomfire.github.io/mdapy/dev/analysis/fitting/equation-of-state.md): `mdapy.fitting.fit_eos(volumes, energies, *, form="birch_murnaghan")` fits an equation of state to energies at volumes: the energy at the minimum, the ...
-
 ## MLIP
 
-- [Machine-learned potentials](https://mushroomfire.github.io/mdapy/dev/mlip/index.md): This part builds the training sets of machine-learned interatomic potentials and measures the models trained on them.
+- [Machine-learned potentials](https://mushroomfire.github.io/mdapy/dev/mlip/index.md): A machine-learned interatomic potential (MLIP) learns energies and forces from quantum-mechanical calculations.
+- [Training a model](https://mushroomfire.github.io/mdapy/dev/mlip/training.md): If you have structures with known energies and forces, usually from DFT, `train_mirap` turns them into a MIRAP potential.
 
 ## MLIP: Making structures
 
-- [Perturbed structures](https://mushroomfire.github.io/mdapy/dev/mlip/perturbation.md): `perturb` makes copies of a system with its atoms displaced and its box strained at random: the first frames of a training set, to be computed by DFT, ...
-- [Generated structures](https://mushroomfire.github.io/mdapy/dev/mlip/generation.md): `generate_structures` makes the structures of a training set without a model or a calculation: small periodic cells of random shape, size and composition, ...
+- [Perturbed structures](https://mushroomfire.github.io/mdapy/dev/mlip/perturbation.md): A training set usually starts from structures close to the ones you care about.
+- [Generated structures](https://mushroomfire.github.io/mdapy/dev/mlip/generation.md): A model can only be trusted near the structures it was trained on.
 
 ## MLIP: Labelling and checking
 
-- [Training sets from VASP](https://mushroomfire.github.io/mdapy/dev/mlip/vasp.md): The ionic steps of VASP calculations, read from their OUTCAR files with their energies, forces and virials, become the extended XYZ training set of MIRAP, ...
-- [Checking frames](https://mushroomfire.github.io/mdapy/dev/mlip/checks.md): A training set gathered from many calculations often holds a few frames that would spoil a model: atoms that overlap, as after a wrong wrap or a failed ...
+- [Training sets from VASP](https://mushroomfire.github.io/mdapy/dev/mlip/vasp.md): If you have finished VASP calculations, you can turn their ionic steps into a training set for MIRAP, NEP and other machine-learned potentials.
+- [Checking frames](https://mushroomfire.github.io/mdapy/dev/mlip/checks.md): A few bad frames can spoil a model, and a training set that was collected from many calculations often has some.
 
 ## MLIP: Choosing frames
 
-- [SOAP descriptors](https://mushroomfire.github.io/mdapy/dev/mlip/soap.md): `SOAP` gives the smooth overlap of atomic positions of each atom: a vector that describes its neighborhood, the same for rotated, moved or reordered copies ...
-- [Coverage of descriptor space](https://mushroomfire.github.io/mdapy/dev/mlip/coverage.md): A training set covers some of the environments its atoms can have, and a model is reliable only among them.
-- [Farthest point sampling](https://mushroomfire.github.io/mdapy/dev/mlip/selection.md): A training set grows best with frames unlike those it has.
-
-## MLIP
-
-- [Training a model](https://mushroomfire.github.io/mdapy/dev/mlip/training.md): `train_mirap` trains a MIRAP potential on frames with energies, forces and virials, on one NVIDIA GPU and without PyTorch.
+- [SOAP descriptors](https://mushroomfire.github.io/mdapy/dev/mlip/soap.md): To compare atomic environments, you need numbers that describe them.
+- [Coverage of descriptor space](https://mushroomfire.github.io/mdapy/dev/mlip/coverage.md): A model is reliable only for atomic environments like those in its training set.
+- [Farthest point sampling](https://mushroomfire.github.io/mdapy/dev/mlip/selection.md): Molecular dynamics quickly gives thousands of frames, but most of them look alike, and labeling each one with DFT is expensive.
 
 ## MLIP: Measuring a model
 
-- [Errors of a model](https://mushroomfire.github.io/mdapy/dev/mlip/errors.md): `predict` compares the energies, forces and virials a model predicts with the labels of frames, such as those of a training set from DFT: the root mean ...
-- [Uncertainty and novelty](https://mushroomfire.github.io/mdapy/dev/mlip/uncertainty.md): A model is unsure where it has not been trained.
-- [Validation](https://mushroomfire.github.io/mdapy/dev/mlip/validation.md): `Validation` compares potentials with a reference in the properties of crystals: phases, equation of state, elastic constants, vacancy, interstitials, ...
+- [Errors of a model](https://mushroomfire.github.io/mdapy/dev/mlip/errors.md): How well does a model reproduce the energies and forces it should have learned?
+- [Uncertainty and novelty](https://mushroomfire.github.io/mdapy/dev/mlip/uncertainty.md): A model gives you energies and forces for any structure, also for those far from everything it has learned.
+- [Validation](https://mushroomfire.github.io/mdapy/dev/mlip/validation.md): A potential can have a low force error on test frames and still give a wrong elastic constant or a wrong surface energy.
 
 ## MLIP
 
-- [Active learning](https://mushroomfire.github.io/mdapy/dev/mlip/active-learning.md): `ActiveLearning` improves a MIRAP potential in rounds: it labels frames, trains a model with `train_mirap` on an NVIDIA GPU, runs molecular dynamics with ...
+- [Active learning](https://mushroomfire.github.io/mdapy/dev/mlip/active-learning.md): A potential is reliable only for structures like those it was trained on, and before the first simulation you rarely know which ones will occur.
+
+## Simulation
+
+- [Simulation](https://mushroomfire.github.io/mdapy/dev/simulation/index.md): Here you set atoms in motion.
+
+## Simulation: Potentials
+
+- [Calculators](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/calculators.md): A calculator computes the energy, the forces and the virial of a system.
+- [EAM](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/eam.md): The embedded atom method (EAM) is a fast potential for metals and alloys.
+- [MEAM](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/meam.md): The modified embedded atom method (MEAM) extends the embedded atom method with electron densities that depend on the angles between the bonds.
+- [ADP](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/adp.md): The angular-dependent potential (ADP) extends the embedded atom method with terms that depend on the angles between the bonds.
+- [Tersoff](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/tersoff.md): The Tersoff potential describes covalent materials such as silicon, carbon and their compounds.
+- [Stillinger–Weber](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/stillinger-weber.md): The Stillinger–Weber potential was made for silicon and is used for other materials with tetrahedral bonds too.
+- [Pair potentials and ZBL](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/pair-potentials.md): In a pair potential the energy of two atoms depends only on their distance and their elements.
+- [Overlaid potentials](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/overlay.md): `Overlay(calculators)` adds several calculators.
+- [DFT-D3 dispersion](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/d3.md): Density functionals such as PBE miss the attraction between fluctuating dipoles, which holds the layers of graphite and molecular crystals together.
+
+## Simulation: Machine-learned and other calculators
+
+- [MIRAP](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/mirap.md): MIRAP, the Moment-Invariant Radial–Angular Potential, is the main machine-learned potential of MDAPY.
+- [NEP](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/nep.md): `NEP(path)` computes a neuroevolution potential, the machine-learned potential of the program GPUMD.
+- [Models of PyTorch](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/torch.md): `Torch(model)` lets you use a machine-learned potential that is written in PyTorch, with energies, forces and virials like any other calculator.
+- [The LAMMPS calculator](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/lammps.md): `LAMMPS` makes any interaction of LAMMPS a calculator of MDAPY.
+- [The VASP calculator](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/vasp.md): `VASP` starts VASP for every configuration that MDAPY asks for, so that you can use DFT with VASP in `minimize`, elastic constants or defect energies like ...
+- [ASE calculators](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/ase-calculators.md): ASE has its own interface for calculators, and MDAPY can translate in both directions.
+- [Writing a calculator](https://mushroomfire.github.io/mdapy/dev/simulation/potentials/writing.md): If you have a model that MDAPY does not know, write a small class around it.
+
+## Simulation: Relaxation, paths and rates
+
+- [Energy minimization](https://mushroomfire.github.io/mdapy/dev/simulation/minimize.md): Before a simulation or a calculation of a property you often want the atoms at rest in the nearest energy minimum.
+- [Minimum energy paths](https://mushroomfire.github.io/mdapy/dev/simulation/neb.md): How high is the barrier when a vacancy jumps, or when one crystal structure turns into another?
+- [Saddle points from one state](https://mushroomfire.github.io/mdapy/dev/simulation/dimer.md): To find the saddle point of an event, the nudged elastic band needs the state before and the state after it.
+- [Rates from transition state theory](https://mushroomfire.github.io/mdapy/dev/simulation/transition-rates.md): How often does a vacancy or a solute atom jump at a given temperature?
+- [Kinetic Monte Carlo](https://mushroomfire.github.io/mdapy/dev/simulation/kinetic-monte-carlo.md): Molecular dynamics reaches nanoseconds.
+
+## Simulation: Running molecular dynamics
+
+- [Running molecular dynamics](https://mushroomfire.github.io/mdapy/dev/simulation/running.md): `MolecularDynamics` moves the atoms of a system in time.
+- [Ensembles](https://mushroomfire.github.io/mdapy/dev/simulation/ensembles.md): The ensemble is what a simulation keeps constant: the energy, the temperature, the pressure, or, for a shock, the state behind the shock front.
+- [Records and frames](https://mushroomfire.github.io/mdapy/dev/simulation/records.md): A run of molecular dynamics produces three kinds of results:
+- [Restart files](https://mushroomfire.github.io/mdapy/dev/simulation/restart.md): A crash, a time limit or a power cut can stop a long run.
+
+## Simulation: Where it runs
+
+- [On the GPU](https://mushroomfire.github.io/mdapy/dev/simulation/gpu.md): A GPU makes molecular dynamics fast enough for systems of hundreds of thousands to millions of atoms.
+- [On many processes](https://mushroomfire.github.io/mdapy/dev/simulation/processes.md): When a system is too large or too slow for one process, many processes can share it, on one machine or on several nodes of a cluster.
+- [In LAMMPS](https://mushroomfire.github.io/mdapy/dev/simulation/in-lammps.md): With a LAMMPS calculator the simulation runs in LAMMPS, while your script keeps the same calls of `MolecularDynamics`.
+
+## Simulation: Acting on a run
+
+- [Groups and controls](https://mushroomfire.github.io/mdapy/dev/simulation/controls.md): Many simulations treat some atoms differently from the rest, for example a wall that is held still, a grip that pulls, or a layer that is kept at a temperature.
+- [Adaptive time step](https://mushroomfire.github.io/mdapy/dev/simulation/adaptive-timestep.md): An atom in a collision cascade starts with hundreds of electronvolts and slows down within a fraction of a picosecond.
+- [Switching between potentials](https://mushroomfire.github.io/mdapy/dev/simulation/switching.md): The free energy of a system is not an average over a simulation, but the difference between the free energies of two potentials can be computed by changing ...
+
+## Simulation: Loading and shock
+
+- [Deformation](https://mushroomfire.github.io/mdapy/dev/simulation/deformation.md): To simulate a tensile, a compression or a shear test, use `Deform`.
+- [Indentation](https://mushroomfire.github.io/mdapy/dev/simulation/indentation.md): To press a tip into a crystal and record the load, use `Indenter`.
+- [Choosing a shock method](https://mushroomfire.github.io/mdapy/dev/simulation/shock.md): Behind a shock wave a material has a higher pressure, density and temperature than before it.
+- [Walls](https://mushroomfire.github.io/mdapy/dev/simulation/walls.md): `Wall` is a control of molecular dynamics that puts a flat wall across an axis and reflects the atoms that reach it.
+- [Hugoniostat](https://mushroomfire.github.io/mdapy/dev/simulation/hugoniostat.md): A steady shock wave takes a material from a reference state (energy $E_0$, volume $V_0$, pressure $P_0$) to a state on its Hugoniot:
+- [Multiscale shock technique](https://mushroomfire.github.io/mdapy/dev/simulation/msst.md): To follow in time what happens to a material behind a shock front, without simulating the front itself, use `run(..., ensemble="msst")`.
+
+## Simulation: Films and radiation
+
+- [Deposition](https://mushroomfire.github.io/mdapy/dev/simulation/deposition.md): To grow a film from a vapor or from sputtered atoms, or to simulate sputtering and implantation, let atoms arrive at a surface with `Deposit`.
+- [Electronic stopping](https://mushroomfire.github.io/mdapy/dev/simulation/electronic-stopping.md): An atom of a few hundred eV or more loses energy to the electrons it passes through.
+- [Two-temperature model](https://mushroomfire.github.io/mdapy/dev/simulation/two-temperature.md): A laser pulse shorter than a picosecond first heats the electrons of a metal, and the electrons then heat the atoms.
+
+## Simulation: Spins and quantum nuclei
+
+- [Spin-lattice MD](https://mushroomfire.github.io/mdapy/dev/simulation/spin-lattice.md): In a magnetic metal the moments of the atoms and the vibrations of the lattice influence each other.
+- [Path integrals](https://mushroomfire.github.io/mdapy/dev/simulation/pimd.md): Classical molecular dynamics is inaccurate for light atoms such as hydrogen, lithium and helium, and for any atom far below its Debye temperature.
+
+## Simulation: Sampling equilibrium
+
+- [Monte Carlo swaps of atoms](https://mushroomfire.github.io/mdapy/dev/simulation/swap-monte-carlo.md): Which elements sit next to each other in an alloy depends on the temperature.
+- [Parallel tempering](https://mushroomfire.github.io/mdapy/dev/simulation/parallel-tempering.md): A cluster, a small alloy or a defect may have several states with high barriers between them.
+
+## Properties
+
+- [Properties](https://mushroomfire.github.io/mdapy/dev/properties/index.md): Here you compute the properties of a material: how stiff it is, how it vibrates and conducts heat, what a defect costs, where it melts.
+
+## Properties: Defects
+
+- [Defect energies](https://mushroomfire.github.io/mdapy/dev/properties/defect-energies.md): These functions compute what a defect costs: a vacancy, an interstitial, a surface, a stacking fault, or any slip in a plane.
+- [Peierls–Nabarro model](https://mushroomfire.github.io/mdapy/dev/properties/peierls-nabarro.md): How wide is the core of a dislocation, and how easily does it move?
+- [Grain boundary energy](https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-energy.md): The orientation of two grains and the plane between them do not yet determine a grain boundary.
+- [Charged defects](https://mushroomfire.github.io/mdapy/dev/properties/charged-defects.md): These functions turn the energies of cells with a charged point defect into formation energies and transition levels:
+- [Luminescence of defects](https://mushroomfire.github.io/mdapy/dev/properties/luminescence.md): When a point defect emits or absorbs light, the atoms around it move to new positions, and part of the energy goes into phonons.
+- [Elastic dipoles](https://mushroomfire.github.io/mdapy/dev/properties/elastic-dipole.md): A point defect strains the crystal around it: a vacancy pulls the neighbors in, and an interstitial pushes them apart.
+- [Activation volumes](https://mushroomfire.github.io/mdapy/dev/properties/activation-volume.md): A stress can make it easier or harder for a vacancy to jump, or for any other thermally activated event to happen.
+- [Stacking faults at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/stacking-fault-temperature.md): The energy of a stacking fault decides how far the partials of a dislocation split, and it changes with temperature.
+
+## Properties: Elasticity
+
+- [Elastic constants](https://mushroomfire.github.io/mdapy/dev/properties/elastic-constants.md): The elastic constants tell how much stress a crystal builds up when you strain it.
+- [Elastic constants at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-elastic.md): Crystals become softer when they are heated.
+- [Elastic constants from molecular dynamics](https://mushroomfire.github.io/mdapy/dev/properties/md-elastic.md): `md_elastic_constants` computes the isothermal elastic constants of a crystal at a temperature, with standard errors.
+- [Two-dimensional materials](https://mushroomfire.github.io/mdapy/dev/properties/sheets.md): For two-dimensional materials such as graphene, you call the same functions as for bulk crystals: elastic constants, phonons, the quasi-harmonic ...
+
+## Properties: Phonons
+
+- [Phonons](https://mushroomfire.github.io/mdapy/dev/properties/phonons.md): The atoms of a crystal vibrate around their places, and the vibrations travel through it as waves, the phonons.
+- [Force constants](https://mushroomfire.github.io/mdapy/dev/properties/force-constants.md): Force constants tell how the force on one atom changes when another atom moves.
+- [Bond stiffness](https://mushroomfire.github.io/mdapy/dev/properties/bond-stiffness.md): `bond_stiffness` describes the vibrations of an alloy by springs along and across its bonds.
+- [Phonons at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-phonons.md): In a hot crystal, the atoms move so far from their places that their vibrations are no longer harmonic, and the crystal has expanded.
+
+## Properties: Thermal conductivity
+
+- [From phonons](https://mushroomfire.github.io/mdapy/dev/properties/thermal-conductivity.md): In a crystal, phonons carry heat until they scatter with other phonons.
+- [Green–Kubo](https://mushroomfire.github.io/mdapy/dev/properties/green-kubo.md): Even in equilibrium, heat flows back and forth in a material at random.
+- [HNEMD](https://mushroomfire.github.io/mdapy/dev/properties/hnemd.md): `hnemd` computes the thermal conductivity by homogeneous nonequilibrium molecular dynamics (Fan et al. (2019)).
+- [NEMD](https://mushroomfire.github.io/mdapy/dev/properties/nemd.md): `nemd` computes the thermal conductivity of a crystal in the way one would measure it (nonequilibrium molecular dynamics, NEMD).
+
+## Properties: Thermodynamics
+
+- [Quasi-harmonic approximation](https://mushroomfire.github.io/mdapy/dev/properties/quasi-harmonic.md): How much does a crystal expand on heating, and how do its bulk modulus and heat capacity change?
+- [Free energy](https://mushroomfire.github.io/mdapy/dev/properties/free-energy.md): `free_energy` computes the free energy per atom of a solid or a liquid from molecular dynamics.
+- [Chemical potential differences](https://mushroomfire.github.io/mdapy/dev/properties/chemical-potential.md): To place an alloy in a phase diagram you need its free energy, with the effect of short-range order.
+- [Melting point](https://mushroomfire.github.io/mdapy/dev/properties/melting-point.md): `melting_point` computes the melting point of a crystal with the two-phase method.
+- [Hugoniot of a shock](https://mushroomfire.github.io/mdapy/dev/properties/shock-hugoniot.md): `shock_hugoniot` finds the states that a shock can produce in a material: the pressure, the temperature and the velocities of the shock at each density.
+- [Phase diagrams of two elements](https://mushroomfire.github.io/mdapy/dev/properties/phase-diagram.md): `binary_phase_diagram` shows which phases of an alloy of two elements are stable at each composition and temperature.
+- [Pressure-temperature diagrams](https://mushroomfire.github.io/mdapy/dev/properties/pressure-temperature.md): `pressure_temperature_diagram` shows which phase of an element is stable at each pressure and temperature.
+
+## Analysis
+
+- [Analysis](https://mushroomfire.github.io/mdapy/dev/analysis/index.md): An analysis answers a question about a structure or a trajectory.
+
+## Analysis: Structure identification
+
+- [Common neighbor analysis](https://mushroomfire.github.io/mdapy/dev/analysis/cna.md): Common neighbor analysis (CNA) tells you which crystal structure surrounds each atom: fcc, hcp, bcc, icosahedral, or none of these ("other").
+- [Polyhedral template matching](https://mushroomfire.github.io/mdapy/dev/analysis/ptm.md): Polyhedral template matching (PTM) recognizes the crystal structure around each atom by comparing the atom's nearest neighbors with ideal templates.
+- [Ackland–Jones analysis](https://mushroomfire.github.io/mdapy/dev/analysis/ackland-jones.md): The Ackland–Jones analysis recognizes the crystal structure around each atom from the angles between the bonds to its neighbors.
+- [Centro-symmetry parameter](https://mushroomfire.github.io/mdapy/dev/analysis/csp.md): The centro-symmetry parameter measures how far the neighbors of an atom are from forming opposite pairs.
+- [Common neighbor parameter](https://mushroomfire.github.io/mdapy/dev/analysis/cnp.md): The common neighbor parameter (CNP) measures how symmetrically the common neighbors of an atom and each of its neighbors are arranged.
+- [Diamond structure](https://mushroomfire.github.io/mdapy/dev/analysis/diamond.md): The diamond structure analysis tells cubic diamond from hexagonal diamond (lonsdaleite) in silicon, germanium, carbon and other tetrahedrally bonded crystals.
+- [CHILL+](https://mushroomfire.github.io/mdapy/dev/analysis/chill-plus.md): CHILL+ tells hexagonal ice, cubic ice, clathrate hydrates and their interfaces from liquid water.
+- [Planar faults](https://mushroomfire.github.io/mdapy/dev/analysis/planar-faults.md): `PlanarFaults` finds stacking faults and coherent twin boundaries in fcc crystals and estimates their areas.
+- [Grain segmentation](https://mushroomfire.github.io/mdapy/dev/analysis/grain-segmentation.md): `GrainSegmentation` finds the grains of a polycrystal.
+- [Space group](https://mushroomfire.github.io/mdapy/dev/analysis/space-group.md): `SpaceGroup` finds the space group of a crystal with spglib.
+
+## Analysis: Neighbors and their shapes
+
+- [Radial distribution function](https://mushroomfire.github.io/mdapy/dev/analysis/rdf.md): The radial distribution function g(r) tells how many atoms are at the distance r from an atom, compared with atoms spread evenly at the same density.
+- [Coordination number](https://mushroomfire.github.io/mdapy/dev/analysis/coordination.md): The coordination number of an atom is the number of its neighbors within a cutoff.
+- [Bond angle distribution](https://mushroomfire.github.io/mdapy/dev/analysis/bond-angles.md): The bond angle distribution shows which angles the bonds of an atom make with each other.
+- [Bond length distribution](https://mushroomfire.github.io/mdapy/dev/analysis/bond-lengths.md): The bond length distribution shows how long the bonds of a system are and how much their lengths vary.
+- [Voronoi analysis](https://mushroomfire.github.io/mdapy/dev/analysis/voronoi.md): The Voronoi cell of an atom is the region of space that is closer to this atom than to any other.
+- [Connected clusters](https://mushroomfire.github.io/mdapy/dev/analysis/voronoi-connections.md): In many metallic glasses, some atoms are the centers of icosahedra: an atom with twelve neighbors, seen in its Voronoi cell as twelve faces with five edges ...
+- [Ring statistics](https://mushroomfire.github.io/mdapy/dev/analysis/rings.md): In a network of bonds, such as silica, amorphous silicon, carbon or ice, the atoms form rings: closed paths that lead from bond to bond back to the first atom.
+
+## Analysis: Order and disorder
+
+- [Steinhardt parameters](https://mushroomfire.github.io/mdapy/dev/analysis/steinhardt.md): The Steinhardt parameters $q_l$ describe how the bonds of an atom to its neighbors are arranged in space.
+- [Entropy fingerprint](https://mushroomfire.github.io/mdapy/dev/analysis/entropy.md): The entropy fingerprint measures how ordered the surroundings of each atom are.
+- [Spatial correlation function](https://mushroomfire.github.io/mdapy/dev/analysis/spatial-correlation.md): The spatial correlation function shows how a property of the atoms at one place is related to a property at a distance r from it.
+- [Bond-orientational correlation](https://mushroomfire.github.io/mdapy/dev/analysis/bond-orientational-correlation.md): The bond-orientational correlation shows how far crystalline order reaches.
+- [Warren–Cowley parameters](https://mushroomfire.github.io/mdapy/dev/analysis/warren-cowley.md): The Warren–Cowley parameters measure the chemical short-range order of an alloy.
+- [Sublattice order](https://mushroomfire.github.io/mdapy/dev/analysis/sublattice-order.md): A bcc crystal consists of two simple cubic sublattices: the corners and the centers of its cubic cells.
+
+## Analysis: Scattering and diffraction
+
+- [Structure factor](https://mushroomfire.github.io/mdapy/dev/analysis/structure-factor.md): The static structure factor S(q) describes how a structure scatters X-rays, neutrons or electrons at the wave number q.
+- [Total scattering](https://mushroomfire.github.io/mdapy/dev/analysis/total-scattering.md): A total scattering experiment with X-rays or neutrons measures the structure factor S(q) of a glass, a liquid or a disordered crystal, and derives the pair ...
+- [Diffuse scattering](https://mushroomfire.github.io/mdapy/dev/analysis/diffuse-scattering.md): Between and around its Bragg peaks a crystal also scatters, more weakly, wherever it departs from a perfect lattice.
+- [Powder diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/powder-diffraction.md): A powder diffraction experiment measures the intensity that a sample of many small crystals scatters at each angle 2θ.
+- [Electron diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/electron-diffraction.md): Selected area electron diffraction (SAED) in a transmission electron microscope shows the structure of a thin sample along the direction of the beam.
+
+## Analysis: Defects and deformation
+
+- [Dislocation analysis](https://mushroomfire.github.io/mdapy/dev/analysis/dislocations.md): The dislocation analysis finds the dislocations of a crystal as lines.
+- [Dislocation cores](https://mushroomfire.github.io/mdapy/dev/analysis/dislocation-cores.md): This page describes three ways to look at the core of a straight dislocation:
+- [Wigner–Seitz analysis](https://mushroomfire.github.io/mdapy/dev/analysis/wigner-seitz.md): Radiation and plastic deformation leave vacancies, sites that have lost their atom, and interstitials, atoms without a site of their own.
+- [Atomic displacement](https://mushroomfire.github.io/mdapy/dev/analysis/displacement.md): The atomic displacement tells how far and in which direction each atom has moved from its position in a reference configuration, such as the first frame of ...
+- [Atomic strain](https://mushroomfire.github.io/mdapy/dev/analysis/atomic-strain.md): The atomic strain measures how much the surroundings of each atom are deformed between a reference configuration and the current one.
+- [Elastic strain](https://mushroomfire.github.io/mdapy/dev/analysis/elastic-strain.md): A crystal under load, or near a defect, has a strained lattice.
+
+## Analysis: Clusters, surfaces and molecules
+
+- [Cluster analysis](https://mushroomfire.github.io/mdapy/dev/analysis/clusters.md): Cluster analysis finds the groups of atoms that are joined by bonds, for example nanoparticles, droplets, precipitates or molecules.
+- [Surface mesh](https://mushroomfire.github.io/mdapy/dev/analysis/surface-mesh.md): Atoms are points, but many questions are about the solid that they form: the area of a particle, the volume of a void, the porosity of a foam.
+- [Isosurfaces and voxels](https://mushroomfire.github.io/mdapy/dev/analysis/isosurface.md): An isosurface is the surface on which a field has a given value, the level.
+- [Chemical species](https://mushroomfire.github.io/mdapy/dev/analysis/species.md): In a reacting system, such as a flame or an explosive under shock, you want to know which molecules exist at each moment.
+
+## Analysis: Dynamics
+
+- [Mean squared displacement](https://mushroomfire.github.io/mdapy/dev/analysis/msd.md): The mean squared displacement (MSD) tells how far the atoms of a trajectory move in a given time.
+- [Self Van Hove function](https://mushroomfire.github.io/mdapy/dev/analysis/van-hove.md): The self Van Hove function is the distribution of the distances that atoms move in a given time.
+- [Lindemann index](https://mushroomfire.github.io/mdapy/dev/analysis/lindemann.md): The Lindemann index tells whether a cluster or a nanoparticle has melted.
+- [Atomic vibrations](https://mushroomfire.github.io/mdapy/dev/analysis/atomic-vibrations.md): Atoms in a solid vibrate around their mean positions, some more than others.
+- [Velocity autocorrelation](https://mushroomfire.github.io/mdapy/dev/analysis/velocity-autocorrelation.md): The velocity autocorrelation function measures how long the atoms of a simulation remember their velocities.
+- [Dynamic structure factor](https://mushroomfire.github.io/mdapy/dev/analysis/dynamic-structure-factor.md): Neutron and X-ray scattering experiments measure the dynamic structure factor S(q, ν): how strongly the density of the atoms fluctuates at a wave vector q ...
+- [Spin structure factor](https://mushroomfire.github.io/mdapy/dev/analysis/spin-structure-factor.md): Neutrons also scatter from the magnetic moments of a crystal.
+- [Atomic temperature](https://mushroomfire.github.io/mdapy/dev/analysis/temperature.md): A simulation box can be hot in one place and cold in another, for example around a collision cascade or a moving crack.
+- [Center-of-mass drift](https://mushroomfire.github.io/mdapy/dev/analysis/drift.md): Sometimes a whole system moves during a simulation, for example because the thermostat does not conserve the momentum, or because a cluster flies away.
+
+## Analysis: Trajectories and statistics
+
+- [Time averages](https://mushroomfire.github.io/mdapy/dev/analysis/time-average.md): In a hot crystal the thermal vibrations hide the structure.
+- [Time series](https://mushroomfire.github.io/mdapy/dev/analysis/time-series.md): `TimeSeries` computes a quantity in every frame of a trajectory, so that you can plot it against the time.
+- [Difference between frames](https://mushroomfire.github.io/mdapy/dev/analysis/frame-difference.md): `FrameDifference` computes how much a column of each atom has changed since a reference frame, such as the first frame of a trajectory.
+- [Frozen values](https://mushroomfire.github.io/mdapy/dev/analysis/freeze.md): `freeze` copies the values of a column from one frame to the atoms of another.
+- [Smoothed trajectories](https://mushroomfire.github.io/mdapy/dev/analysis/smooth-trajectory.md): In a movie of a hot system the atoms vibrate so fast that slower motion is hard to see.
+- [Trajectory lines](https://mushroomfire.github.io/mdapy/dev/analysis/trajectory-lines.md): A picture of the paths of atoms shows how they move, for example how they diffuse from site to site.
+- [Spatial binning](https://mushroomfire.github.io/mdapy/dev/analysis/spatial-binning.md): Spatial binning shows how a property varies in space, for example across an interface or below a surface.
+- [Histograms](https://mushroomfire.github.io/mdapy/dev/analysis/histogram.md): `Histogram` shows how the values of a property are distributed over the atoms.
+- [Reductions](https://mushroomfire.github.io/mdapy/dev/analysis/reduce.md): `reduce` computes one number from the values of a column of the atoms, such as their mean, their sum, or the atom with the highest value.
+
+## Analysis: Pictures, figures and fits
+
+- [Rendering](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/rendering.md): A picture of a structure should show its atoms clearly, in colors that carry a meaning, and be good enough for a paper.
+- [Coloring atoms](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/colors.md): Colors show a property of the atoms in a picture.
+- [Coordination polyhedra](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/polyhedra.md): Many crystals are easiest to understand as a packing of polyhedra, such as the oxygen octahedra around the titanium of a perovskite or the tetrahedra of a ...
+- [Movies](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/movies.md): `mdapy.visualization.write_movie` writes a sequence of pictures as a movie, for example the frames of a trajectory.
+- [Plots](https://mushroomfire.github.io/mdapy/dev/analysis/visualization/plots.md): `mdapy.visualization.plot` helps you make figures for papers with matplotlib.
+- [Interpolation](https://mushroomfire.github.io/mdapy/dev/analysis/fitting/interpolation.md): Interpolation computes values between the points at which you know a quantity, for example the energy between the lattice constants of a few DFT calculations.
+- [Curve fitting](https://mushroomfire.github.io/mdapy/dev/analysis/fitting/curve-fitting.md): You often need the parameters of a curve that describes your data, such as the decay time of a correlation, the width of a peak, or an activation energy.
+- [Equations of state](https://mushroomfire.github.io/mdapy/dev/analysis/fitting/equation-of-state.md): An equation of state describes how the energy of a crystal depends on its volume.
 
 ## Examples
 
-- [Examples](https://mushroomfire.github.io/mdapy/dev/examples/index.md): Whole studies from the first structure to the last figure, each a page that runs as shown.
+- [Examples](https://mushroomfire.github.io/mdapy/dev/examples/index.md): Each example is a complete study, from the first structure to the last figure, and you can run its code as shown.
 
 ## Examples: Building structures
 
-- [A polycrystal of fcc and bcc grains](https://mushroomfire.github.io/mdapy/dev/examples/two-phase-polycrystal.md): `build_polycrystal` fills every grain with the same crystal.
-- [Columnar grains on a hexagonal pattern](https://mushroomfire.github.io/mdapy/dev/examples/columnar-polycrystal.md): A columnar polycrystal has grains that all span one axis of the box, so its boundaries are planes parallel to that axis: a quasi two-dimensional ...
-- [A gradient polycrystal](https://mushroomfire.github.io/mdapy/dev/examples/gradient-polycrystals.md): In a gradient polycrystal the grain size changes along one direction, as in a metal whose surface was deformed.
-- [A polycrystal of graphene](https://mushroomfire.github.io/mdapy/dev/examples/graphene-polycrystal.md): Two-dimensional grains are a columnar polycrystal one layer thick.
-- [A molecular polycrystal](https://mushroomfire.github.io/mdapy/dev/examples/molecular-polycrystal.md): A crystal of molecules must not be cut at its grain boundaries.
+- [A polycrystal of fcc and bcc grains](https://mushroomfire.github.io/mdapy/dev/examples/two-phase-polycrystal.md): This page builds a nanocomposite of copper (fcc) and tantalum (bcc) grains.
+- [Columnar grains on a hexagonal pattern](https://mushroomfire.github.io/mdapy/dev/examples/columnar-polycrystal.md): In a columnar polycrystal, every grain spans the box along one axis, and the boundaries are planes parallel to this axis.
+- [A gradient polycrystal](https://mushroomfire.github.io/mdapy/dev/examples/gradient-polycrystals.md): In a gradient polycrystal, the grain size changes along one direction, as in a metal whose surface was deformed.
+- [A polycrystal of graphene](https://mushroomfire.github.io/mdapy/dev/examples/graphene-polycrystal.md): A polycrystal of a two-dimensional material is a columnar polycrystal one layer thick.
+- [A molecular polycrystal](https://mushroomfire.github.io/mdapy/dev/examples/molecular-polycrystal.md): In a polycrystal of molecules, the grain boundaries must not cut through a molecule.
 
 ## Examples: Molecular dynamics
 
-- [A copper cluster melting](https://mushroomfire.github.io/mdapy/dev/examples/cluster-melting.md): Lesson 7 melts a nanoparticle and keeps its frames in memory.
-- [Radiation damage in tungsten and MoNbTaVW](https://mushroomfire.github.io/mdapy/dev/examples/radiation-cascade.md): A neutron that hits a crystal knocks an atom out of its place, the primary knock-on atom (PKA).
-- [Isotopes of lithium hydride](https://mushroomfire.github.io/mdapy/dev/examples/lih-isotopes.md): Light nuclei are quantum particles: even at absolute zero they move about their sites, and this zero-point motion pushes the atoms of a crystal apart.
-- [Shock and spall in copper](https://mushroomfire.github.io/mdapy/dev/examples/shock.md): A piston driven into a crystal sends a shock wave ahead of it: a front, a few atomic planes thick, that takes the matter from rest to the velocity of the ...
-- [A metallic glass film](https://mushroomfire.github.io/mdapy/dev/examples/glass-film.md): Metallic glass films are made by letting the vapour of an alloy settle on a cold surface.
-- [A crystal hidden in a glass](https://mushroomfire.github.io/mdapy/dev/examples/crystal-in-glass.md): Glasses of copper and zirconium are full of icosahedra, and so are the crystals that they may turn into: the Laves phases, whose smaller atoms all sit in ...
-- [Running LAMMPS from MDAPY](https://mushroomfire.github.io/mdapy/dev/examples/molecular-dynamics.md): `MolecularDynamics` runs molecular dynamics in LAMMPS from Python: the atoms come from a `System`, LAMMPS moves them, and MDAPY keeps the thermodynamic ...
+- [A copper cluster melting](https://mushroomfire.github.io/mdapy/dev/examples/cluster-melting.md): This page heats a cluster of 627 copper atoms in vacuum until it melts.
+- [Radiation damage in tungsten and MoNbTaVW](https://mushroomfire.github.io/mdapy/dev/examples/radiation-cascade.md): When a neutron hits a crystal, it knocks an atom out of its place.
+- [Isotopes of lithium hydride](https://mushroomfire.github.io/mdapy/dev/examples/lih-isotopes.md): Light nuclei are quantum particles.
+- [Shock and spall in copper](https://mushroomfire.github.io/mdapy/dev/examples/shock.md): When a piston is driven into a crystal, a shock wave runs ahead of it.
+- [A metallic glass film](https://mushroomfire.github.io/mdapy/dev/examples/glass-film.md): A film of metallic glass forms when the vapour of an alloy settles on a cold surface.
+- [A crystal hidden in a glass](https://mushroomfire.github.io/mdapy/dev/examples/crystal-in-glass.md): Glasses of copper and zirconium are full of icosahedra.
+- [Running LAMMPS from MDAPY](https://mushroomfire.github.io/mdapy/dev/examples/molecular-dynamics.md): If your potential is one of LAMMPS, `MolecularDynamics` runs the MD in LAMMPS, from Python.
 
 ## Examples: Properties
 
-- [Defect energies of copper](https://mushroomfire.github.io/mdapy/dev/examples/defect-energies.md): The energies of vacancies, surfaces and stacking faults are the first check of a potential for a metal.
-- [Gamma surfaces of copper and tungsten](https://mushroomfire.github.io/mdapy/dev/examples/gamma-surface.md): The stacking fault energy follows one slip direction.
-- [Peierls stress of a screw dislocation in iron](https://mushroomfire.github.io/mdapy/dev/examples/peierls-stress.md): The stress that moves a dislocation at 0 K, from atoms: a cylinder with a 1/2⟨111⟩ screw dislocation is sheared in small steps, relaxed after each, until ...
-- [Elastic anisotropy of copper and titanium](https://mushroomfire.github.io/mdapy/dev/examples/elastic-anisotropy.md): Elastic constants hold everything about how a crystal answers a small load, but a 6 × 6 matrix is hard to read.
-- [Lattice dynamics of solid argon](https://mushroomfire.github.io/mdapy/dev/examples/argon.md): Solid argon is the crystal of the textbooks of lattice dynamics: atoms of one kind on an fcc lattice, held together by the Lennard-Jones potential, light ...
+- [Defect energies of copper](https://mushroomfire.github.io/mdapy/dev/examples/defect-energies.md): A good first check of a potential for a metal is to compute the energies of vacancies, surfaces and stacking faults.
+- [Gamma surfaces of copper and tungsten](https://mushroomfire.github.io/mdapy/dev/examples/gamma-surface.md): The stacking fault energy is computed along one slip direction.
+- [Peierls stress of a screw dislocation in iron](https://mushroomfire.github.io/mdapy/dev/examples/peierls-stress.md): The Peierls stress is the stress that moves a dislocation at 0 K.
+- [Elastic anisotropy of copper and titanium](https://mushroomfire.github.io/mdapy/dev/examples/elastic-anisotropy.md): The elastic constants describe completely how a crystal responds to a small load, but a 6 × 6 matrix is hard to read.
+- [Lattice dynamics of solid argon](https://mushroomfire.github.io/mdapy/dev/examples/argon.md): Solid argon is the textbook crystal of lattice dynamics.
 - [Elastic constants of graphene](https://mushroomfire.github.io/mdapy/dev/examples/graphene-elastic.md): A sheet of graphene is stiff in its plane and soft across it.
 
 ## Examples: Machine-learned potentials and DFT
 
-- [A machine-learned potential for CrCoNi](https://mushroomfire.github.io/mdapy/dev/examples/crconi.md): A machine-learned potential is checked against the first-principles calculations it learned from, and against measurements.
-- [Generated training sets for aluminium](https://mushroomfire.github.io/mdapy/dev/examples/aluminium-training.md): How well does a machine-learned potential learn from generated structures, against the usual training sets of perturbed crystals and molecular dynamics, and ...
-- [A potential from MDAPY's DFT](https://mushroomfire.github.io/mdapy/dev/examples/dft-potential.md): A machine-learned potential is as good as its labels.
+- [A machine-learned potential for CrCoNi](https://mushroomfire.github.io/mdapy/dev/examples/crconi.md): Before you use a machine-learned potential, compare it with the first-principles calculations it was trained on, and with measurements.
+- [Generated training sets for aluminum](https://mushroomfire.github.io/mdapy/dev/examples/aluminium-training.md): Generated structures are an alternative to the usual training sets of perturbed crystals and molecular dynamics.
+- [A potential from MDAPY's DFT](https://mushroomfire.github.io/mdapy/dev/examples/dft-potential.md): A machine-learned potential can only be as good as its labels, the energies, forces and virials it is trained on.
 
 ## Examples: Many calculations
 
-- [Screening alloys in many processes](https://mushroomfire.github.io/mdapy/dev/examples/high-throughput.md): Some questions need no large system, but many small ones: hundreds of alloys, each relaxed by itself.
+- [Screening alloys in many processes](https://mushroomfire.github.io/mdapy/dev/examples/high-throughput.md): Some questions do not need one large system but many small ones, for example hundreds of alloys that are each relaxed separately.
 - [Sharing neighbor lists](https://mushroomfire.github.io/mdapy/dev/examples/neighbor-lists.md): Every analysis finds the neighbors it needs by itself.
-- [LAMMPS on many processes with MPI](https://mushroomfire.github.io/mdapy/dev/examples/mpi.md): LAMMPS runs a large system on many processes with MPI: each owns a part of the box and its atoms.
+- [LAMMPS on many processes with MPI](https://mushroomfire.github.io/mdapy/dev/examples/mpi.md): LAMMPS can run a large system on many processes with MPI.
 
 ## Examples: Pictures and figures
 
-- [A movie that flies through a crystal](https://mushroomfire.github.io/mdapy/dev/examples/movie.md): A picture from `render` is a NumPy array, and everything about it may change from one picture to the next.
-- [Figures with MDAPY](https://mushroomfire.github.io/mdapy/dev/examples/plotting.md): `mdapy.visualization.plot` turns the results of MDAPY into figures for papers and talks: a style, figures of the width of a journal's column, plots of ...
+- [A movie that flies through a crystal](https://mushroomfire.github.io/mdapy/dev/examples/movie.md): A picture from `render` is a NumPy array, and everything in it may change from one picture to the next.
+- [Figures with MDAPY](https://mushroomfire.github.io/mdapy/dev/examples/plotting.md): `mdapy.visualization.plot` turns the results of MDAPY into figures for papers and talks.
 
 ## Performance
 
-- [Performance](https://mushroomfire.github.io/mdapy/dev/performance/index.md): How fast MDAPY is beside the programs that do the same work.
-- [Analyses](https://mushroomfire.github.io/mdapy/dev/performance/comparison.md): The analyses that MDAPY shares with OVITO and freud, computed on the same systems with the same parameters, from 4 000 to 2 million atoms.
-- [Reading and writing files](https://mushroomfire.github.io/mdapy/dev/performance/files.md): MDAPY, OVITO and ASE read and write LAMMPS dumps, LAMMPS data files and extended XYZ of the same systems, plain and gzipped, from 4 000 to nearly 10 million ...
-- [Building structures](https://mushroomfire.github.io/mdapy/dev/performance/builders.md): MDAPY and Atomsk build fcc copper as a single crystal and as a polycrystal of 20 grains, and write it as a LAMMPS data file, from 4 000 to nearly 10 million ...
-- [Molecular dynamics on the GPU](https://mushroomfire.github.io/mdapy/dev/performance/gpu.md): MDAPY and LAMMPS run the same molecular dynamics at constant energy on one NVIDIA GPU, for each potential that MDAPY has on the GPU and the KOKKOS package ...
-- [Molecular dynamics on many processes](https://mushroomfire.github.io/mdapy/dev/performance/mpi.md): MDAPY and LAMMPS run the same molecular dynamics at constant energy, split among 4 to 40 processes of one thread each with MPI, with six potentials of the ...
-- [Plane-wave DFT](https://mushroomfire.github.io/mdapy/dev/performance/dft.md): MDAPY's plane-wave DFT and Quantum ESPRESSO's `pw.x` compute the same four configurations to their ground state, with the forces and the stress: MDAPY on ...
-- [Training a potential](https://mushroomfire.github.io/mdapy/dev/performance/mirap-training.md): `train_mirap` and the `mirap train` of mirap, a PyTorch program, train the same MIRAP models from the same input file on the same GPU. mirap runs compiled, ...
+- [Performance](https://mushroomfire.github.io/mdapy/dev/performance/index.md): These pages compare the speed of MDAPY with that of other programs that do the same work.
+- [Analyses](https://mushroomfire.github.io/mdapy/dev/performance/comparison.md): This page compares the analyses that MDAPY shares with OVITO and freud.
+- [Reading and writing files](https://mushroomfire.github.io/mdapy/dev/performance/files.md): This page compares MDAPY with OVITO and ASE.
+- [Building structures](https://mushroomfire.github.io/mdapy/dev/performance/builders.md): This page compares MDAPY with Atomsk.
+- [Molecular dynamics on the GPU](https://mushroomfire.github.io/mdapy/dev/performance/gpu.md): This page compares MDAPY with the KOKKOS package of LAMMPS.
+- [Molecular dynamics on many processes](https://mushroomfire.github.io/mdapy/dev/performance/mpi.md): This page compares MDAPY's own molecular dynamics on many processes with that of LAMMPS, which MDAPY runs through its LAMMPS calculator.
+- [Plane-wave DFT](https://mushroomfire.github.io/mdapy/dev/performance/dft.md): This page compares MDAPY's plane-wave DFT with `pw.x` of Quantum ESPRESSO.
+- [Training a potential](https://mushroomfire.github.io/mdapy/dev/performance/mirap-training.md): This page compares `train_mirap` of MDAPY with the command `mirap train` of mirap, a PyTorch program.
 
 ## Reference: Python API
 
-- [Overview](https://mushroomfire.github.io/mdapy/dev/reference/api/index.md): This reference is generated from the docstrings, which describe parameters, return values and units.
+- [Overview](https://mushroomfire.github.io/mdapy/dev/reference/api/index.md): These pages list the functions and classes of MDAPY with their parameters, return values and units.
 
 ## Reference: Python API: Structures
 
 - [Structures and files](https://mushroomfire.github.io/mdapy/dev/reference/api/structures/)
-- [Structure builder](https://mushroomfire.github.io/mdapy/dev/reference/api/build/)
+- [Structure builder](https://mushroomfire.github.io/mdapy/dev/reference/api/build/): A mapping from the names of the crystal structures that `build_crystal` accepts to their cells and sites.
 - [Interoperability](https://mushroomfire.github.io/mdapy/dev/reference/api/interop/)
 
 ## Reference: Python API
 
-- [Potentials](https://mushroomfire.github.io/mdapy/dev/reference/api/calculators/)
+- [Potentials](https://mushroomfire.github.io/mdapy/dev/reference/api/calculators/): The quantities that a calculator can be asked for.
 - [Simulation](https://mushroomfire.github.io/mdapy/dev/reference/api/simulation/): `from mdapy.simulation import ...`
 
 ## Reference: Python API: Properties
@@ -485,41 +482,41 @@ it first. The links below are the Markdown of the pages.
 ## Reference: Python API: Analysis
 
 - [Structure identification](https://mushroomfire.github.io/mdapy/dev/reference/api/identification/)
-- [Local order](https://mushroomfire.github.io/mdapy/dev/reference/api/local-order/)
+- [Local order](https://mushroomfire.github.io/mdapy/dev/reference/api/local-order/): The crystals that `SublatticeOrder` accepts.
 - [Defects and deformation](https://mushroomfire.github.io/mdapy/dev/reference/api/defects/)
 - [Dynamics and trajectories](https://mushroomfire.github.io/mdapy/dev/reference/api/dynamics/)
-- [Binning and statistics](https://mushroomfire.github.io/mdapy/dev/reference/api/statistics/)
-- [Visualization](https://mushroomfire.github.io/mdapy/dev/reference/api/visualization/)
+- [Binning and statistics](https://mushroomfire.github.io/mdapy/dev/reference/api/statistics/): What `SpatialBinning` can compute from the atoms of a bin.
+- [Visualization](https://mushroomfire.github.io/mdapy/dev/reference/api/visualization/): A mapping from the names of the styles of `render`, `"fast"`, `"matte"`, `"bright"`, `"shiny"` and `"flat"`, to their lights, shadows and outlines.
 - [Fitting](https://mushroomfire.github.io/mdapy/dev/reference/api/fitting/)
 
 ## Reference: Python API
 
 - [MLIP](https://mushroomfire.github.io/mdapy/dev/reference/api/mlip/)
-- [Threads, errors, elements and units](https://mushroomfire.github.io/mdapy/dev/reference/api/utilities/)
+- [Threads, errors, elements and units](https://mushroomfire.github.io/mdapy/dev/reference/api/utilities/): A tuple of the chemical symbols, in which the index is the atomic number, up to 118.
 
 ## Reference: Conventions
 
-- [Units and conventions](https://mushroomfire.github.io/mdapy/dev/reference/units.md): MDAPY uses one unit system everywhere: in inputs, outputs, files written by MDAPY, and stored properties.
-- [Elements](https://mushroomfire.github.io/mdapy/dev/reference/elements.md): `mdapy.elements` holds the chemical symbols, standard atomic weights and radii used everywhere in MDAPY.
+- [Units and conventions](https://mushroomfire.github.io/mdapy/dev/reference/units.md): MDAPY uses one system of units everywhere: for arguments, results, the columns of a system and the files that MDAPY writes in its own format.
+- [Elements](https://mushroomfire.github.io/mdapy/dev/reference/elements.md): The module `mdapy.elements` contains the chemical symbols, the standard atomic weights, the radii and the scattering data of the elements, which all of ...
 - [Glossary](https://mushroomfire.github.io/mdapy/dev/reference/glossary.md): These are the names MDAPY uses.
-- [References](https://mushroomfire.github.io/mdapy/dev/reference/references.md): The papers that MDAPY follows or that its pages cite, each listed once; the pages link here.
+- [References](https://mushroomfire.github.io/mdapy/dev/reference/references.md): This page lists the papers whose methods MDAPY uses or that its pages cite.
 
 ## Reference: File formats
 
-- [CIF](https://mushroomfire.github.io/mdapy/dev/reference/formats/cif.md): The format `cif` reads Crystallographic Information Files, the crystal of each data block: the atom sites of the asymmetric unit expanded by the symmetry ...
-- [Extended XYZ](https://mushroomfire.github.io/mdapy/dev/reference/formats/extxyz.md): The format `extxyz` (extensions `.xyz` and `.extxyz`) stores one or more frames, each with per-atom columns, a lattice and global values such as the energy.
-- [LAMMPS data](https://mushroomfire.github.io/mdapy/dev/reference/formats/lammps-data.md): The format `lammps-data` reads and writes the data files of LAMMPS (Thompson et al. (2022)) `read_data` and `write_data`, following LAMMPS stable_30Sep2026, ...
-- [LAMMPS dump](https://mushroomfire.github.io/mdapy/dev/reference/formats/lammps-dump.md): The format `lammps-dump` reads and writes the text dump files of the LAMMPS `dump atom` and `dump custom` commands, following LAMMPS stable_30Sep2026, with ...
-- [PDB](https://mushroomfire.github.io/mdapy/dev/reference/formats/pdb.md): The format `pdb` reads the files of the Protein Data Bank: the atoms of each model, their names and residues, the cell and the bonds of the `CONECT` records.
-- [VASP OUTCAR](https://mushroomfire.github.io/mdapy/dev/reference/formats/outcar.md): The format `outcar` reads the OUTCAR files of VASP, one frame per ionic step of a single point, a relaxation or molecular dynamics, with the forces, the ...
-- [VASP POSCAR](https://mushroomfire.github.io/mdapy/dev/reference/formats/poscar.md): The format `poscar` reads and writes the POSCAR and CONTCAR files of VASP, one structure per file.
-- [MDAPY files](https://mushroomfire.github.io/mdapy/dev/reference/formats/mdapy.md): The format `mdapy` (extension `.mdapy`) stores one or more systems exactly as they are in memory: every column with its type, the box, the information and ...
+- [CIF](https://mushroomfire.github.io/mdapy/dev/reference/formats/cif.md): MDAPY reads Crystallographic Information Files, but does not write them.
+- [Extended XYZ](https://mushroomfire.github.io/mdapy/dev/reference/formats/extxyz.md): A file in the extended XYZ format contains one or more frames, each with columns per atom, a lattice and values of the whole frame such as the energy.
+- [LAMMPS data](https://mushroomfire.github.io/mdapy/dev/reference/formats/lammps-data.md): MDAPY reads and writes the data files of LAMMPS (Thompson et al. (2022)), which its commands `read_data` and `write_data` use, as LAMMPS stable_30Sep2026 ...
+- [LAMMPS dump](https://mushroomfire.github.io/mdapy/dev/reference/formats/lammps-dump.md): MDAPY reads and writes the text files of the LAMMPS commands `dump atom` and `dump custom`, as LAMMPS stable_30Sep2026 writes them, with any number of frames.
+- [PDB](https://mushroomfire.github.io/mdapy/dev/reference/formats/pdb.md): MDAPY reads the files of the Protein Data Bank, but does not write them.
+- [VASP OUTCAR](https://mushroomfire.github.io/mdapy/dev/reference/formats/outcar.md): MDAPY reads the OUTCAR files of VASP, but does not write them.
+- [VASP POSCAR](https://mushroomfire.github.io/mdapy/dev/reference/formats/poscar.md): MDAPY reads and writes the POSCAR and CONTCAR files of VASP, which contain one structure each.
+- [MDAPY files](https://mushroomfire.github.io/mdapy/dev/reference/formats/mdapy.md): The format of MDAPY stores one or more systems exactly as they are in memory: every column with its type, the box, `info` and the topology.
 
 ## About
 
 - [Release notes](https://mushroomfire.github.io/mdapy/dev/about/release-notes.md): The first release candidate of MDAPY 2.4: its features are complete, and what follows before 2.4.0 are corrections, and tests on AMD GPUs and on several GPUs.
-- [Compatibility](https://mushroomfire.github.io/mdapy/dev/about/compatibility.md): From 2.0.0 on, stability comes first: what code written for one MDAPY 2.x release uses stays, with the same results, in every later 2.x release.
-- [Papers citing MDAPY](https://mushroomfire.github.io/mdapy/dev/about/citations.md): The papers that cite the MDAPY paper, by year, as we compile them from OpenAlex and by hand.
-- [History](https://mushroomfire.github.io/mdapy/dev/about/history.md): The name MDAPY first stood for *Molecular Dynamics Analysis in Python*, the analysis library it began as; it has since grown into a toolkit for the whole of ...
-- [Reporting a problem](https://mushroomfire.github.io/mdapy/dev/about/reporting.md): Problems and questions go to the issue tracker.
-- [Contributing](https://mushroomfire.github.io/mdapy/dev/about/contributing.md): MDAPY 2.0 grows one feature at a time.
+- [Compatibility](https://mushroomfire.github.io/mdapy/dev/about/compatibility.md): Since version 2.0.0, stability comes first.
+- [Papers citing MDAPY](https://mushroomfire.github.io/mdapy/dev/about/citations.md): This page lists, by year, the papers that cite the MDAPY paper.
+- [History](https://mushroomfire.github.io/mdapy/dev/about/history.md): The name MDAPY first stood for *Molecular Dynamics Analysis in Python*, because it began as an analysis library.
+- [Reporting a problem](https://mushroomfire.github.io/mdapy/dev/about/reporting.md): Please send problems and questions to the issue tracker.
+- [Contributing](https://mushroomfire.github.io/mdapy/dev/about/contributing.md): Contributions are welcome.

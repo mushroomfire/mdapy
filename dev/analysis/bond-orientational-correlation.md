@@ -1,12 +1,16 @@
 # Bond-orientational correlation
 
-`BondOrientationalCorrelation` gives how the environments of two atoms are turned
-against each other, by the distance between the atoms: 1 for environments alike and
-turned alike, as in one crystal, 0 where they know nothing of each other. It shows how far
-crystalline order reaches in a polycrystal, or whether there is any in a glass or a
-liquid, which the [Steinhardt parameters](steinhardt.md) of single atoms do not tell.
-For the correlation of a property that is a number, use the
-[spatial correlation function](spatial-correlation.md).
+The bond-orientational correlation shows how far crystalline order reaches. It compares
+the directions of the bonds around two atoms as a function of the distance between the
+atoms. It is 1 when their surroundings are alike and turned alike, as in one crystal, and
+0 when they are not related. The [Steinhardt parameters](steinhardt.md) of single atoms do
+not tell this, because they do not depend on the orientation.
+
+Use it to measure how far the order reaches in a polycrystal, or whether there is any in a
+glass or a liquid. For the correlation of a property that is a number, use the [spatial
+correlation function](spatial-correlation.md).
+
+In MDAPY it is the class `BondOrientationalCorrelation`:
 
 ```python
 import numpy as np
@@ -45,10 +49,11 @@ with plot.style():
 
 ![Correlation of the bond orientations in polycrystals](images/bond-orientational-correlation.png)
 
-*Copper in a box of 70 Å, in 8 grains and in 64, some 35 and 18 Å wide. The correlation
-falls as two atoms are less often in one grain: with 64 grains to nothing at about 20 Å,
-with 8 beyond 30 Å. The dips are bins between the shells of neighbors of the crystal, which
-hold mostly pairs with an atom at a grain boundary.*
+*The correlation in copper polycrystals in a box of 70 Å, with 8 grains about 35 Å wide
+and with 64 grains about 18 Å wide. It falls with the distance, because two atoms far
+apart are less often in the same grain. With 64 grains it reaches zero at about 20 Å. With
+8 grains it is still about 0.1 at 30 Å. The dips are at distances at which a perfect
+crystal has few neighbors or none, so that in most pairs an atom is at a grain boundary.*
 
 ## Parameters
 
@@ -56,62 +61,72 @@ hold mostly pairs with an atom at a grain boundary.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `parameters` | `SteinhardtParameters` | degree 6, `voronoi=True, weighted=True` | | the degrees, and which neighbors of an atom make its environment: see [Steinhardt parameters](steinhardt.md#parameters); without `average` and `solid` |
-| `cutoff` | float64 | 15 | Å | the largest distance between two atoms; it may exceed the box |
-| `bins` | int32 | 75 | | the number of bins of equal width |
+| `parameters` | `SteinhardtParameters` | degree 6, `voronoi=True, weighted=True` | | the degrees and the neighbors that define the surroundings of an atom, as described for the [Steinhardt parameters](steinhardt.md#parameters); without `average` and `solid` |
+| `cutoff` | float64 | 15 | Å | the largest distance between two atoms; it may be larger than the box |
+| `bins` | int32 | 75 | | the number of bins of equal width from 0 to `cutoff` |
 
-`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the arguments
-of [every analysis](index.md#parameters). `neighbors` are those of the environments, as
-`SteinhardtParameters` takes them; the pairs up to `cutoff` are found and summed at once,
-never stored.
+`compute(system, *, neighbors=None, progress=None, cancel=None)` takes the [arguments of
+every analysis](index.md#parameters). A neighbor list that you pass is used only for the
+surroundings of the atoms, and it must fit the `SteinhardtParameters`. MDAPY always
+searches the pairs of atoms up to `cutoff` itself and does not store them.
 
-The neighbors by Voronoi faces suit a glass or a liquid, where no distance or number tells
-neighbors from others; for a close-packed crystal the 12 nearest are as good, and faster.
+**Which neighbors.** In a glass or a liquid, no distance and no number separates the
+neighbors from the other atoms. The default, the neighbors across the faces of the Voronoi
+cell, suits them. In a close-packed crystal the 12 nearest neighbors serve as well and are
+faster.
 
 ## Results
 
-A `BondOrientationalCorrelationResult`:
+`compute` returns a `BondOrientationalCorrelationResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
 | `r` | (bins,) float64 | the centers of the bins in Å |
 | `edges` | (bins + 1,) float64 | their edges in Å |
-| `correlation` | (degrees, bins) float64 | the correlation $G_l(r)$ of each degree; NaN in a bin without pairs, and for a degree that vanishes for every atom, as odd ones in fcc |
+| `correlation` | (degrees, bins) float64 | the correlation $G_l(r)$ of each degree; NaN in a bin without pairs, and for a degree that is zero for every atom, such as the odd degrees in fcc |
 | `pairs` | (bins,) int64 | the number of pairs of atoms in each bin, each counted once |
 | `degrees` | tuple of int32 | the degree of each row; `result[6]` is the row of degree 6 |
 
-**Noise.** Between environments turned at random, $G_l$ scatters about 0 by about
-$1/\sqrt{(2l+1)\,n}$ with $n$ pairs in a bin, more where neighboring atoms move together.
+**Noise.** When the surroundings are turned at random, $G_l$ scatters around 0 by about
+$1/\sqrt{(2l+1)\,n}$, where $n$ is the number of pairs in a bin. The scatter is larger
+where neighboring atoms move together.
 
-**No length is given.** A correlation length would depend on where the fit starts and on what
-curve is fitted, in a glass by a factor of two or more; quote one only with both.
+**No correlation length.** The result contains no correlation length. Such a length
+depends on the curve that is fitted and on the distance at which the fit starts, in a
+glass by a factor of two or more. If you publish one, state both.
 
 ## Errors
 
-The constructor raises `InvalidParameter` for `parameters` that are not
-`SteinhardtParameters` or that have `average` or `solid`, and for a `cutoff` or `bins`
-that is not positive; `compute` raises it for a neighbor list that does not fit, and
-`result[l]` raises `KeyError` for a degree that was not computed.
+The constructor raises `InvalidParameter`
+
+- when `parameters` is not a `SteinhardtParameters`, or uses `average` or `solid`;
+- when `cutoff` is not a positive finite number;
+- when `bins` is not a positive integer.
+
+`compute` raises it when the neighbor list does not fit. `result[l]` raises `KeyError`
+when the degree $l$ was not computed.
 
 ## Definition
 
-With $q_{lm}(i)$ the spherical harmonics of the bonds of atom $i$, averaged over its
-neighbors as for the [Steinhardt parameters](steinhardt.md#definition),
+Let $q_{lm}(i)$ be the spherical harmonics of the bonds of atom $i$, averaged over its
+neighbors as for the [Steinhardt parameters](steinhardt.md#definition). The correlation is
 
 $$
 G_l(r) = \frac{\left\langle \sum_{m=-l}^{l} q_{lm}(i)\, q_{lm}(j)^* \right\rangle_{r_{ij} \in \text{bin}}}
 {\left\langle \sum_{m=-l}^{l} \lvert q_{lm}(i) \rvert^2 \right\rangle_i} ,
 $$
 
-the mean above over the pairs of atoms, periodic images included, whose distance falls in the
-bin, and the mean below over all the atoms. The sum over $m$ does not change when the whole
-system is turned. $G_l$ can exceed 1 at a distance that only atoms of large $q_l$ have, and is
-negative where the environments are turned against each other.
+The mean in the numerator is over the pairs of atoms, including periodic images, whose
+distance $r_{ij}$ falls into the bin. The mean in the denominator is over all atoms.
+
+The sum over $m$ does not change when the whole system is rotated. $G_l$ can be larger
+than 1 at a distance at which only atoms with a large $q_l$ have neighbors. It is negative
+where the surroundings of the two atoms are turned against each other.
 
 This is the function of [Leocmach and Tanaka
-(2012)](../reference/references.md#leocmach2012), normalized by its value at $r = 0$; they
-average the harmonics of each atom with those of its neighbors first, and note that the
-plain ones, used here, give similar results.
+(2012)](../reference/references.md#leocmach2012), normalized by its value at $r = 0$. They
+first average the harmonics of each atom with those of its neighbors. MDAPY uses the
+harmonics without this average, which according to them gives similar results.
 
 !!! quote "Please cite"
     [Steinhardt et al. (1983)](../reference/references.md#steinhardt1983) and
@@ -119,6 +134,7 @@ plain ones, used here, give similar results.
 
 ## See also
 
-- [Steinhardt parameters](steinhardt.md), with the solid-like bonds between neighbors.
-- freud [`CorrelationFunction`](https://freud.readthedocs.io/en/latest/modules/density.html#freud.density.CorrelationFunction),
-  one component at a time.
+- The [Steinhardt parameters](steinhardt.md) also count the solid-like bonds between
+  neighbors.
+- freud computes one component at a time with
+  [`CorrelationFunction`](https://freud.readthedocs.io/en/latest/modules/density.html#freud.density.CorrelationFunction).

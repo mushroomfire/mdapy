@@ -354,13 +354,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -376,13 +376,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -427,28 +449,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1495,6 +1495,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1517,14 +1582,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1572,6 +1637,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1590,14 +1659,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1740,75 +1809,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2189,8 +2189,9 @@
 
 <!-- needs: freud -->
 <h1 id="freud">freud<a class="headerlink" href="#freud" title="Permanent link">&para;</a></h1>
-<p><code>mdapy.interop.to_freud</code> gives the box and the points that the analyses of
-freud take, and <code>from_freud</code> makes a <code>System</code> of them.</p>
+<p><code>to_freud</code> turns a <code>System</code> into the box and the points that the analyses of freud take,
+and <code>from_freud</code> turns a box and points of freud into a <code>System</code>. Both are in
+<code>mdapy.interop</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">freud</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_freud</span><span class="p">,</span> <span class="n">to_freud</span>
@@ -2203,7 +2204,7 @@ freud take, and <code>from_freud</code> makes a <code>System</code> of them.</p>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">q6</span><span class="o">.</span><span class="n">particle_order</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 0.575, the q6 of fcc</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">back</span> <span class="o">=</span> <span class="n">from_freud</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">points</span><span class="p">)</span>
 </code></pre></div>
-<p>Both need freud (<code>pip install freud-analysis</code>).</p>
+<p>Both functions need freud, which <code>pip install freud-analysis</code> installs.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2227,34 +2228,38 @@ freud take, and <code>from_freud</code> makes a <code>System</code> of them.</p>
 </tbody>
 </table>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>freud keeps a box with its first vector along x and its second in the xy
-plane, centered on the origin, and points in single precision.
-<code>to_freud</code> gives that box, of the same shape as the box of the system, and
-the atoms in it: their fractional coordinates are the same, moved into the
-box. The box and the atoms of a system in another orientation are turned
-together, so distances and angles do not change.</p>
-<p><code>from_freud</code> gives a box with freud's vectors, its origin at the corner of
-the box centered on the origin, and the periodicity of the freud box.</p>
+<p>freud centers its boxes on the origin, puts the first box vector along x and the second in
+the xy plane, and stores points in single precision.</p>
+<p><code>to_freud</code> returns a box in this orientation with the same shape as the box of the system.
+The atoms are moved into the box and keep their fractional coordinates. If the box of the
+system has another orientation, box and atoms are turned together, so distances and angles
+do not change.</p>
+<p><code>from_freud</code> returns a system with the box vectors and the periodicity of the freud box.
+The origin of its box is the corner of the freud box, so the points keep their
+coordinates. The system contains positions only, because freud does not know the elements
+or other columns.</p>
 <div class="admonition warning">
 <p class="admonition-title">freud with OVITO or LAMMPS in one process</p>
-<p>freud, OVITO and the VORONOI package of LAMMPS each hold the Voronoi
-library voro++. With freud 3.6.1 and OVITO 3.18.0 in one process, the
-Voronoi tessellation of whichever was imported second crashes or never
-ends; with freud and LAMMPS, <code>compute voronoi/atom</code> of LAMMPS crashes. Run
-them in separate processes, or, of freud and OVITO, import the one whose
-Voronoi tessellation you need first.</p>
+<p>freud, OVITO and the VORONOI package of LAMMPS each contain their own copy of the
+Voronoi library voro++, and the copies disturb each other within one process. With
+freud 3.6.1 and OVITO 3.18.0, the Voronoi tessellation of the package imported second
+crashes or never ends. With freud and LAMMPS, <code>compute voronoi/atom</code> of LAMMPS
+crashes. Run them in separate processes. With freud and OVITO, it also helps to import
+first the package whose Voronoi tessellation you need.</p>
 </div>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p><code>to_freud</code> raises
-<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
-for a box not periodic in every direction, as freud finds neighbors only in
-such boxes, and for a left-handed box; <code>from_freud</code> raises it for a
-two-dimensional box.</p>
+<p>Both functions raise
+<a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>:</p>
+<ul>
+<li><code>to_freud</code> for a box that is not periodic in every direction, because freud finds
+  neighbors only in periodic boxes, and for a left-handed box;</li>
+<li><code>from_freud</code> for a two-dimensional box.</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>freud <a href="https://freud.readthedocs.io/en/latest/modules/box.html">boxes</a>.</li>
-<li><a href="../../../performance/comparison/">MDAPY, OVITO and freud</a>: timings of the
-  analyses they share.</li>
+<li><a href="../../../performance/comparison/">MDAPY, OVITO and freud</a> compares the speed of the
+  analyses that they share.</li>
 </ul>
 
 

@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  Simulation
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   Analysis
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1315,6 +1315,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1337,14 +1402,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    Simulation
+    MLIP
   
 
     
@@ -1392,6 +1457,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1410,14 +1479,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    Simulation
   
 
     
@@ -1560,75 +1629,6 @@
     
   
     Analysis
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2041,15 +2041,20 @@
 
 
 <h1 id="1-a-crystal-is-a-table">1. A crystal is a table<a class="headerlink" href="#1-a-crystal-is-a-table" title="Permanent link">&para;</a></h1>
-<p>Eight short lessons teach the Python side of MDAPY. Each runs on its own, needs
-no input files, and ends with something to try. Three ideas carry you through
-all of them, and this lesson teaches the first two:</p>
+<p>These eight short lessons teach you to use MDAPY from Python. Each one runs on its own,
+needs no input files, and ends with something to try. Three ideas come back in all of
+them, and this lesson teaches the first two:</p>
 <ol>
 <li><strong>A system is a table of atoms and a box.</strong></li>
 <li><strong>A system never changes.</strong> Every change makes a new one.</li>
 <li><strong>Every analysis is used the same way</strong> (<a href="../analyses/">lesson 2</a>).</li>
 </ol>
+<p>You need only <a href="../../installation/">MDAPY itself</a>. Run the blocks of a lesson in order, for
+example in a notebook. The lessons save their pictures in a folder <code>images</code>, so make this
+folder first, where you run Python.</p>
 <h2 id="build-something-and-print-it">Build something and print it<a class="headerlink" href="#build-something-and-print-it" title="Permanent link">&para;</a></h2>
+<p><code>build_crystal</code> makes a crystal from its structure, its lattice constant in Å and its
+element. <code>repeat</code> is the number of cells along each direction:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.615</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
@@ -2059,11 +2064,11 @@ all of them, and this lesson teaches the first two:</p>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  box:      28.92 × 28.92 × 28.92 Å, orthogonal, periodic x y z
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  columns:  positions (3), element
 </code></pre></div>
-<p>This is the first thing to do with any system: printing it tells you the
-atoms, the box and the columns you have.</p>
+<p>Print every new system first. You see how many atoms it has, how large its box is, and
+which columns there are.</p>
 <h2 id="read-a-column-by-its-name">Read a column by its name<a class="headerlink" href="#read-a-column-by-its-name" title="Permanent link">&para;</a></h2>
-<p>Everything about the atoms is a column, and every column is read the same
-way. You get a NumPy array, one row per atom:</p>
+<p>All data of the atoms are columns, and you read every column in the same way. You get a
+NumPy array with one row for each atom:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span>  <span class="c1"># (2048, 3), in Å</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">crystal</span><span class="p">[</span><span class="s2">"positions.z"</span><span class="p">]</span>  <span class="c1"># one component, (2048,)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">crystal</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span>  <span class="c1"># ['Cu', 'Cu', ...]</span>
@@ -2071,8 +2076,8 @@ way. You get a NumPy array, one row per atom:</p>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">crystal</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">volume</span>  <span class="c1"># in Å³</span>
 </code></pre></div>
 <h2 id="change-it-you-get-a-new-system">Change it: you get a new system<a class="headerlink" href="#change-it-you-get-a-new-system" title="Permanent link">&para;</a></h2>
-<p>Give some atoms another element with <code>with_columns</code>. The arrays can be any
-NumPy array with one value per atom:</p>
+<p><code>with_columns</code> adds a column or replaces one. The values can be any NumPy array with one
+value for each atom. Here each atom becomes copper or nickel at random:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -2083,10 +2088,11 @@ NumPy array with one value per atom:</p>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  box:      28.92 × 28.92 × 28.92 Å, orthogonal, periodic x y z
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  columns:  positions (3), element
 </code></pre></div>
-<p><code>crystal</code> is still pure copper. Since nothing changes behind your back, you
-can keep the systems of every step and compare them.</p>
+<p><code>crystal</code> itself is still pure copper. Because a system never changes, you can keep the
+systems of every step and compare them later.</p>
 <h2 id="select-atoms">Select atoms<a class="headerlink" href="#select-atoms" title="Permanent link">&para;</a></h2>
-<p><code>filter</code> keeps the atoms that meet a condition, written as you would say it:</p>
+<p><code>filter</code> keeps the atoms that meet a condition. You can write the condition as text, give
+the value that a column must have, or do both:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">top</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"positions.z &gt; 20"</span><span class="p">)</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">nickel</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">element</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">)</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">top_nickel</span> <span class="o">=</span> <span class="n">alloy</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"positions.z &gt; 20"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">)</span>
@@ -2095,7 +2101,8 @@ can keep the systems of every step and compare them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>512 1066 263
 </code></pre></div>
 <h2 id="the-table-is-a-polars-dataframe">The table is a polars DataFrame<a class="headerlink" href="#the-table-is-a-polars-dataframe" title="Permanent link">&para;</a></h2>
-<p>For anything else, <code>system.table</code> is a <a href="https://pola.rs">polars</a> DataFrame:</p>
+<p>For everything else there is <code>system.table</code>, a <a href="https://pola.rs">polars</a> DataFrame with
+all the tools of that package. This line counts the atoms of each element:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">alloy</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"element"</span><span class="p">)</span><span class="o">.</span><span class="n">len</span><span class="p">()</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"element"</span><span class="p">))</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>shape: (2, 2)
@@ -2109,8 +2116,8 @@ can keep the systems of every step and compare them.</p>
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>└─────────┴──────┘
 </code></pre></div>
 <h2 id="look-at-it-and-save-it">Look at it, and save it<a class="headerlink" href="#look-at-it-and-save-it" title="Permanent link">&para;</a></h2>
-<p><code>render</code> draws a system. <code>atoms</code> chooses which atoms to show, so a mask of the
-atoms with small x cuts the crystal open:</p>
+<p><code>render</code> draws a system and saves the picture. <code>atoms</code> selects the atoms to draw. Here
+only those with a small x are drawn, which cuts the crystal open:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">render</span><span class="p">(</span>
@@ -2123,9 +2130,10 @@ atoms with small x cuts the crystal open:</p>
 <a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="p">)</span>
 </code></pre></div>
 <p><img alt="A random copper-nickel alloy, cut open" src="../images/alloy.png" /></p>
-<p><em>Copper and nickel at random on an fcc lattice, the half with x below 15 Å.</em></p>
-<p><code>mdapy.io.write</code> and <code>mdapy.io.read</code> take any common format, chosen by the name of the
-file:</p>
+<p><em>The half of the alloy with x below 15 Å. Copper and nickel sit at random on the sites of
+the fcc lattice.</em></p>
+<p><code>write</code> saves the system itself in a file, and <code>read</code> loads it again. The name of the file
+tells the format:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read</span><span class="p">,</span> <span class="n">write</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">write</span><span class="p">(</span><span class="s2">"alloy.xyz"</span><span class="p">,</span> <span class="n">alloy</span><span class="p">)</span>
@@ -2137,8 +2145,9 @@ file:</p>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Build bcc tantalum with a lattice constant of 3.303 Å.</li>
-<li>Add a column <code>layer</code> with the integer part of z divided by 3.303, and color
-   the picture by it with <code>color="layer"</code> and the discrete <code>colormap="labels"</code>.</li>
+<li>Add a column <code>layer</code> with the integer part of z divided by 3.303. Then color the
+   picture by this column with <code>color="layer"</code>, and use <code>colormap="labels"</code>, which has a
+   separate color for each value.</li>
 </ol>
 <details class="note">
 <summary>An answer</summary>
@@ -2147,8 +2156,8 @@ file:</p>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">render</span><span class="p">(</span><span class="n">layered</span><span class="p">,</span> <span class="s2">"images/layers.png"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"layer"</span><span class="p">,</span> <span class="n">colormap</span><span class="o">=</span><span class="s2">"labels"</span><span class="p">)</span>
 </code></pre></div>
 </details>
-<p>Next: <a href="../analyses/">asking the atoms questions</a>. The reference pages for this
-lesson are <a href="../../../structures/system/">Systems</a>, <a href="../../../structures/changing/">Changing a system</a>,
+<p>Next: <a href="../analyses/">asking the atoms questions</a>. To read more about this lesson, see
+<a href="../../../structures/system/">Systems</a>, <a href="../../../structures/changing/">Changing a system</a>,
 <a href="../../../structures/selecting/">Selecting and ordering atoms</a> and
 <a href="../../../analysis/visualization/rendering/">Rendering</a>.</p>
 

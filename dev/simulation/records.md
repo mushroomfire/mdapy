@@ -2,44 +2,49 @@
 
 <p class="runs-on" markdown>**Runs on** the processor · the [GPU](gpu.md) · [LAMMPS](in-lammps.md)</p>
 
-A run of [molecular dynamics](running.md) gives back, as it goes, the thermodynamic
-state in `thermo`, a log that shows its progress, and the atoms: in `frames`, or one at
-a time from `iterate`, to a file or straight into an analysis.
+A run of [molecular dynamics](running.md) produces three kinds of results:
+
+- the thermodynamic state, such as the temperature and the pressure, as a table in `thermo`;
+- a log, a text file in which you can watch the progress of the run;
+- the atoms, either kept in memory in `frames` or returned one frame at a time by `iterate`,
+  so that you can write them to a file or analyze them at once.
 
 ## Columns of `thermo`
 
-`thermo` is a polars `DataFrame` of all the runs so far, one row every `thermo` steps
-of each run, and at its start and end.
+`thermo` is a polars `DataFrame` of all the runs so far. It has a row for the start of each
+run, one for every `thermo` steps and one for the end. When a run starts where the last one
+ended, that step has only one row. Columns that belong to one ensemble or control are null
+in the rows of the other runs.
 
 | Column of `thermo` | Type | Unit | Meaning |
 |---|---|---|---|
 | `step` | int64 | | time step number |
 | `time` | float64 | ps | time |
-| `temperature` | float64 | K | temperature, from the kinetic energy of 3N − 3 directions, or of those the `movable` column frees |
+| `temperature` | float64 | K | temperature, from the kinetic energy of 3N − 3 directions or, when a `movable` column or a control holds or moves atoms, of the directions that stay free |
 | `potential_energy`, `kinetic_energy`, `total_energy` | float64 | eV | energies of all the atoms |
-| `internal_energy` | float64 | eV | with electrons at a temperature, a [DFT with an `electron_temperature`](../dft/warm-dense-matter.md#free-energy-and-internal-energy): `total_energy`, which holds their free energy, less their −TS |
-| `pressure` | float64 | GPa | pressure; NaN in MDAPY with a calculator without virials |
+| `internal_energy` | float64 | eV | for electrons at a temperature, such as a [DFT with an `electron_temperature`](../dft/warm-dense-matter.md#free-energy-and-internal-energy). `total_energy` then contains the free energy of the electrons; this column is `total_energy` without their entropy term −TS |
+| `pressure` | float64 | GPa | pressure; NaN in MDAPY when the calculator does not compute the virial |
 | `volume` | float64 | Å³ | volume of the box |
 | `stress` | (6,) float64 | GPa | stress in Voigt order xx, yy, zz, yz, xz, xy, positive under tension, in the axes of `system` |
-| `hugoniot` | float64 | K | with `"nphug"`: how far the state is from the Hugoniot, the energy it lacks over the kinetic energy of 1 K: see [Hugoniostat](hugoniostat.md) |
-| `shock_velocity`, `particle_velocity` | float64 | Å/ps | with `"nphug"`: the velocities of a steady shock to this state and of the matter behind it; with `"msst"`, the second |
-| `rayleigh`, `lagrangian_position`, `msst_energy` | float64 | GPa, Å, eV | with `"msst"`: see [Multiscale shock technique](msst.md#parameters) |
-| `<name>_force` | (3,) float64 | eV/Å | with a named [`Move`](controls.md), the force of the potential on its atoms; with a named [`Indenter`](indentation.md#parameters), the force of the atoms on it |
-| `<name>_energy` | float64 | eV | with a named [`Langevin`](controls.md), the heat it gave its group since the run began, negative when it took heat away; with a named `Indenter`, its energy |
-| `primitive_kinetic_energy`, `spring_energy`, `ring_polymer_energy` | float64 | eV | with `beads`: see [Path integrals](pimd.md#results), whose energies, temperature and pressure are those of the quantum estimators |
-| `electronic_loss` | float64 | eV | with an [`ElectronicStopping`](electronic-stopping.md), the energy the atoms gave the electrons since the run began |
-| `electron_temperature`, `electron_energy` | float64 | K, eV | with a [`TwoTemperature`](two-temperature.md#results), the mean temperature of the electrons over the cells that hold them and their energy |
-| `magnetization`, `mean_moment`, `magnetic_energy`, `spin_temperature` | (3,) float64, float64, float64, float64 | μ<sub>B</sub>, μ<sub>B</sub>, eV, K | with [magnetic moments that move](spin-lattice.md#results), the mean moment of the atoms, the mean size of the moments, the energy of the moments and their temperature |
-| `<name>_attempted`, `<name>_accepted` | int64 | | with a named [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), the swaps attempted and accepted since the run began; its `<name>_energy` is the potential energy they added |
-| `<name>_sweeps` | float64 | | with a named `SwapAtoms` that has a `max_distance`, how often each [pair of neighbors](swap-monte-carlo.md#swaps-of-neighbors) was tried in the mean since the run began |
-| `atoms`, `<name>_arrived`, `<name>_left` | int64 | | with a [`Deposit`](deposition.md#results), the number of atoms; of a named one, those that arrived and those taken out since the run began; its `<name>_energy` is the energy both added |
-| `<name>_lambda` | float64 | | with a named [`Switch`](switching.md), λ |
-| `<name>_difference` | float64 | eV | with a named `Switch`, the energy of the target less that of the potential |
+| `hugoniot` | float64 | K | with `"nphug"` and `"msst"`: the distance of the state from the Hugoniot, which is the energy it lacks divided by N_f k_B, where N_f is the number of degrees of freedom. See [Hugoniostat](hugoniostat.md) |
+| `shock_velocity`, `particle_velocity` | float64 | Å/ps | with `"nphug"`: the velocity of a steady shock that leads to this state, and the velocity of the matter behind it. `"msst"` records only the second |
+| `rayleigh`, `lagrangian_position`, `msst_energy` | float64 | GPa, Å, eV | with `"msst"`. See [Multiscale shock technique](msst.md#parameters) |
+| `<name>_force` | (3,) float64 | eV/Å | with a named [`Move`](controls.md), the force of the potential on its atoms. With a named [`Indenter`](indentation.md#parameters), the force of the atoms on the indenter |
+| `<name>_energy` | float64 | eV | with a named [`Langevin`](controls.md), the heat it has given its group since the run began, negative when it took heat away. With a named `Indenter`, the energy of the indenter |
+| `primitive_kinetic_energy`, `spring_energy`, `ring_polymer_energy` | float64 | eV | with `beads`. The energies, the temperature and the pressure are then those of the quantum estimators. See [Path integrals](pimd.md#results) |
+| `electronic_loss` | float64 | eV | with an [`ElectronicStopping`](electronic-stopping.md), the energy that the atoms have given to the electrons since the run began |
+| `electron_temperature`, `electron_energy` | float64 | K, eV | with a [`TwoTemperature`](two-temperature.md#results), the mean temperature of the electrons over the cells that contain them, and their energy |
+| `magnetization`, `mean_moment`, `magnetic_energy`, `spin_temperature` | (3,) float64, float64, float64, float64 | μ<sub>B</sub>, μ<sub>B</sub>, eV, K | with [moving magnetic moments](spin-lattice.md#results): the mean moment vector of the atoms, the mean size of the moments, the energy of the moments and their temperature |
+| `<name>_attempted`, `<name>_accepted` | int64 | | with a named [`SwapAtoms`](swap-monte-carlo.md#swaps-in-molecular-dynamics), the numbers of swaps attempted and accepted since the run began. Its `<name>_energy` is the potential energy that the swaps added |
+| `<name>_sweeps` | float64 | | with a named `SwapAtoms` that has a `max_distance`, how often each [pair of neighbors](swap-monte-carlo.md#swaps-of-neighbors) has been tried on average since the run began |
+| `atoms`, `<name>_arrived`, `<name>_left` | int64 | | with a [`Deposit`](deposition.md#results), the number of atoms. With a named one, also the numbers of atoms that have arrived and that have been removed since the run began; its `<name>_energy` is the energy that both added |
+| `<name>_lambda` | float64 | | with a named [`Switch`](switching.md), the value of λ |
+| `<name>_difference` | float64 | eV | with a named `Switch`, the energy of the target minus the energy of the potential |
 
 ## Log
 
-With `log`, the dynamics writes what it does as it goes, so that a long run
-shows its progress, `tail -f md.log` in a terminal:
+To follow a long run, give `MolecularDynamics` a `log`. It writes each line at once, so you
+can watch the file in a terminal with `tail -f md.log`:
 
 ```python
 from mdapy.build import build_crystal
@@ -71,33 +76,42 @@ with MolecularDynamics(crystal, copper, timestep=0.002, log="md.log") as md:
 # run 1: 200 steps in 0.06 s; 3340.2 steps/s, 1.67 million atom-steps/s, 577.2 ns/day
 ```
 
-Each run writes its settings, a row every `thermo` steps, the row
-`thermo` records, with `wall`, the seconds since the run began, and its
-speed; a run that stops early, cancelled or failed, says where it stopped.
-The engine is MDAPY on the processor with its threads, MDAPY on a GPU with
-its memory, compute capability, multiprocessors and precision, or LAMMPS with
-its processes and command-line arguments; the machine is the processor, its
-logical CPUs, those this process may use, and the memory, as
-`mdapy.show_versions()` names them, of the main process under MPI. The
-[minimization](minimize.md) and the [band](neb.md) write the machine, and the
-GPU of a potential there, in their heading too.
-Lines that are not rows of numbers start with `#`, so that
-`numpy.loadtxt("md.log")` reads the rows of every run as one table. Under
-MPI the main process alone writes. Every run and `iterate` of the
-`MolecularDynamics` writes to the same log, which `close` closes. A calculator
-with a log of its own, as the [DFT](../dft/logs.md#in-molecular-dynamics), writes
-it to another file: the same file for both raises `InvalidParameter`, their rows being
-different.
+At the top the log describes the simulation:
+
+- `engine` is what moves the atoms. This is MDAPY on the processor with its number of
+  threads, MDAPY on a GPU with the memory, compute capability, multiprocessors and
+  precision, or LAMMPS with its number of processes and its command-line arguments.
+- `machine` is the processor, its number of logical CPUs, how many of them this process may
+  use, and the memory, as `mdapy.show_versions()` reports them. Under MPI it is the machine
+  of the main process.
+
+Each run then writes its settings, the main columns of `thermo` every `thermo` steps, and at
+the end its speed. The last column, `wall`, is the time in seconds since the run began. If a
+run is cancelled or fails, the log says at which step it stopped.
+
+Every line that is not a row of numbers starts with `#`, so `numpy.loadtxt("md.log")` reads
+the rows of all the runs as one table. All calls of `run` and `iterate` of one
+`MolecularDynamics` write to the same log, and `close` closes it. Under MPI only the main
+process writes.
+
+A calculator can have a log of its own, for example the
+[DFT](../dft/logs.md#in-molecular-dynamics). Give it another file. MDAPY raises
+`InvalidParameter` when both logs are the same file, because their rows have different
+columns.
+
+[Energy minimization](minimize.md) and the [nudged elastic band](neb.md) also write a log,
+with the machine and the GPU of the potential at the top.
 
 ## Frames in files
 
-The frames that `save_every` keeps stay in memory as long as the
-`MolecularDynamics` or its `frames` do, about 60 bytes per atom each: a
-hundred frames of a million atoms take 6 GB. `iterate` runs as `run` does
-but gives each frame as the run reaches it and keeps none, so that
-[`mdapy.io.write`](../structures/io.md) writes them to a file one at a
-time while the run goes on, and
-[`read_trajectory`](../structures/trajectory.md) reads them back one at a time:
+The frames that `save_every` keeps stay in memory as long as the `MolecularDynamics` or its
+`frames` exist. Each takes about 60 bytes per atom, so a hundred frames of a million atoms
+need 6 GB.
+
+For large systems or long runs use `iterate` instead. It runs like `run`, but returns each
+frame when the run reaches it and keeps none. [`mdapy.io.write`](../structures/io.md) can
+therefore write the frames to a file one at a time while the simulation continues, and
+[`read_trajectory`](../structures/trajectory.md) reads them back in the same way:
 
 <!-- skip-test -->
 ```python
@@ -116,7 +130,7 @@ with read_trajectory("frames.xyz") as trajectory:
         print(frame.info["time"], cna.compute(frame).counts()["fcc"])
 ```
 
-or analyzes them as they come, without a file:
+You can also analyze the frames as they come, without a file:
 
 <!-- skip-test -->
 ```python
@@ -126,23 +140,32 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
         print(frame.info["time"], cna.compute(frame).counts()["fcc"])
 ```
 
-Each frame is a `System` as `system` gives it: the atoms in the order of
-`system`, with their velocities, images and other columns, in full
-precision, the box, and the step and the time in `info`, in LAMMPS and in
-MDAPY alike. The run goes on as the frames are read, from the first, and
-stops where their reading stops, such as at a `break` out of the loop, with
-the steps run so far kept; while they are being read, the dynamics takes no
-other `run`, `iterate`, `velocities` or `command`. As `save_every` does, it
-gives the atoms at the start unless the run before gave them there, so that
-the frames of runs one after the other follow each other once each.
+Each frame is a `System` like `md.system`. It has the box, the atoms in the order of the
+starting system, and their velocities, images and other columns in full precision. `info`
+contains the step and the time. This is the same in LAMMPS and in MDAPY.
 
-[In LAMMPS](in-lammps.md#frames-from-a-dump), a `dump` of LAMMPS writes the frames
-too.
+The simulation advances only while you read the frames:
+
+- It starts when you read the first frame, and it stops when you stop reading, for example
+  with `break` in a `for` loop. The steps up to there are kept. If you have stored the
+  iterator in a variable, call its `close()` to end the run.
+- Until then, the same `MolecularDynamics` refuses another `run`, `iterate`, `velocities` or
+  `command`.
+
+Like `save_every` of `run`, `iterate` also returns the atoms at the start, unless the run
+before already returned them. The frames of several runs in a row therefore contain each
+step only once.
+
+With a LAMMPS calculator you can also let LAMMPS write the frames, with a
+[`dump`](in-lammps.md#frames-from-a-dump).
 
 ## Errors
 
-`log` raises `InvalidParameter` when it is neither a path nor a stream, or cannot be
-written; `iterate` raises what `run` raises, for its options at once and for the rest as
-its frames are read, and `InvalidParameter` without `save_every`; `run`, `iterate`,
-`velocities` and `command` raise `InvalidParameter` while the frames of an `iterate` are
-being read. See [Running](running.md#errors).
+- `log` raises `InvalidParameter` when it is neither a path nor a stream, or when the file
+  cannot be written.
+- `iterate` raises `InvalidParameter` without `save_every`. It checks its options when you
+  call it, and raises the other errors of `run` while you read the frames.
+- `run`, `iterate`, `velocities` and `command` raise `InvalidParameter` while the frames of
+  an `iterate` are being read.
+
+[Running](running.md#errors) lists the errors of `run`.

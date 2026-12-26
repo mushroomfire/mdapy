@@ -1,9 +1,9 @@
 # Reading and writing files
 
-`mdapy.io.read` reads one frame of a file into a [`System`](system.md), and
-`mdapy.io.write` writes one or more systems to a file. To go through the frames
-of a file one at a time, see [Trajectories](trajectory.md). The format is found from
-the file name, and compressed files are handled transparently.
+`mdapy.io.read` reads one frame of a file and returns a [`System`](system.md).
+`mdapy.io.write` writes one or more systems to a file. MDAPY finds the format from the
+file name, and compressed files need no extra step. To go through all the frames of a
+file, use [`read_trajectory`](trajectory.md).
 
 ```python
 import mdapy as mp
@@ -30,19 +30,18 @@ formats()  # the formats mdapy can read and write
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `path` | str or path | | The file. |
-| `format` | str | from the name | Format name; see [Formats](#formats). |
-| `frame` | int32 | `0` | Frame to read from a file that holds several; negative values count from the end. |
-| `**options` | | | Options of the format, listed on its page. |
+| `path` | str or path | | The file to read. |
+| `format` | str | from the name | The name of the [format](#formats). |
+| `frame` | int32 | `0` | The frame to read when the file has several. Negative values count from the end. |
+| `**options` | | | Options of the format, listed on the page of the format. |
 
-It returns a `System`. Compressed files are recognized from their first
-bytes, whatever their name: gzip, bzip2, xz, and zstd with Python 3.14 or
-newer.
+`read` returns a `System`. It recognizes compressed files by their first bytes, whatever
+their name: gzip, bzip2, xz, and zstd with Python 3.14 or newer.
 
-Reading frame `k` skips the frames before it without reading their atoms;
-`frame=-1` goes through the whole file. Of an uncompressed file only the
-parts that are read are loaded; a compressed file is decompressed into
-memory first.
+To read frame `k`, MDAPY skips the frames before it without reading their atoms. A
+negative `frame`, such as `frame=-1`, needs a pass through the whole file. An uncompressed
+file is not loaded into memory as a whole, but a compressed file is first decompressed
+into memory.
 
 ## Writing
 
@@ -50,24 +49,24 @@ memory first.
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `path` | str or path | | The file; it is replaced if it exists. |
-| `systems` | `System` or iterable of `System` | | One system, or several for a format that holds several frames. |
-| `format` | str | from the name | Format name. |
-| `**options` | | | Options of the format, listed on its page. |
+| `path` | str or path | | The file to write. An existing file is replaced. |
+| `systems` | `System` or iterable of `System` | | One system, or several if the format allows several frames. |
+| `format` | str | from the name | The name of the [format](#formats). |
+| `**options` | | | Options of the format, listed on the page of the format. |
 
-An iterator of systems, such as a generator, is written one system at a
-time, so a long trajectory need not fit in memory. If writing fails, the
-incomplete file is removed.
+If you pass an iterator, such as a generator, to a format with several frames, `write`
+takes one system at a time, so a long trajectory does not have to fit in memory. The file
+gets its name only once it is complete. If writing fails, the incomplete file is removed
+and an older file of that name stays as it was.
 
 ## Compressed files
 
-A name ending in `.gz`, `.bz2`, `.xz` or `.zst` compresses the file, and
-reading needs nothing more.
+To write a compressed file, end its name in `.gz`, `.bz2`, `.xz` or `.zst`.
 
-Use `.gz`. MDAPY compresses it on all threads, and other programs that read
-compressed files read it. The others compress on one thread, so they take
-much longer, for a file not much smaller. See
-[Reading and writing files](../performance/files.md) for the times of gzip.
+We recommend `.gz`. MDAPY compresses it on all threads, and most other programs that read
+compressed files can read it. The other three are compressed on one thread, so they take
+much longer, and the file is not much smaller. [Reading and writing
+files](../performance/files.md) lists the times for gzip.
 
 ## Formats
 
@@ -82,22 +81,36 @@ much longer, for a file not much smaller. See
 | `poscar` | `.vasp`, `.poscar`, names `POSCAR*`, `CONTCAR*` | yes | yes | one | [VASP POSCAR](../reference/formats/poscar.md) |
 | `mdapy` | `.mdapy` | yes | yes | several | [MDAPY files](../reference/formats/mdapy.md) |
 
-`mdapy.io.detect_format(path)` returns the format of a file name. It ignores a
-compression suffix and compares the extension without regard to case; name
-patterns such as `data.*` count only when no extension matches. It
-raises [`UnsupportedFormat`](../reference/api/utilities.md#mdapy.errors.UnsupportedFormat)
-when no format, or more than one, fits the name; pass `format=` in that case.
-`mdapy.io.formats()` returns this table as a polars DataFrame.
+`mdapy.io.detect_format(path)` returns the format that belongs to a file name. It ignores
+a compression suffix, and capital letters in the extension make no difference. Name
+patterns such as `data.*` count only when no extension matches. If no format fits the
+name, or more than one, it raises
+[`UnsupportedFormat`](../reference/api/utilities.md#mdapy.errors.UnsupportedFormat). In
+that case, pass `format=` to `read` or `write`.
+
+`mdapy.io.formats()` returns the formats, their extensions and what MDAPY can do with them
+as a polars DataFrame.
 
 ## Numbers in text files
 
-- **Reading** gives the double closest to the decimal number in the file,
-  exactly as Python's `float()` does. A decimal point is always `.`, even if
-  the program has set a locale that uses a comma, as GUI toolkits do.
-- **Writing** uses the shortest text that reads back to the same double, so
-  a file written by MDAPY reads back to exactly the same numbers.
-- **Unit conversions by a power of ten**, such as velocities in Å/fs in a
-  file and Å/ps in MDAPY, add no rounding and also round-trip exactly.
+MDAPY avoids rounding when it reads and writes numbers as text:
+
+- **Reading** returns the double closest to the decimal number in the file, exactly as
+  Python's `float()` does. The decimal point is always `.`, even if the program has set a
+  locale that uses a comma, as GUI toolkits do.
+- **Writing** uses the shortest text that reads back to the same double.
+- **Unit conversions by a power of ten** add no rounding and are exact in both directions.
+  An example is a velocity in Å/fs in a file and in Å/ps in MDAPY.
+
+Numbers that a file stores as they are in the system therefore read back exactly the same.
+Two formats store some of them in another form:
+
+- A [POSCAR](../reference/formats/poscar.md) contains fractional coordinates by default, so
+  the positions can change in their last digits. It also has no origin of the box. If the
+  origin is not zero, it is lost, and the positions move with the box.
+- A [LAMMPS dump](../reference/formats/lammps-dump.md) contains the outer bounds of a tilted
+  box. The box vectors and the origin are calculated from them and can change in their last
+  digits.
 
 ## Errors
 

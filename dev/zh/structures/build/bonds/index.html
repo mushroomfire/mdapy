@@ -356,13 +356,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../simulation/" class="md-tabs__link">
+        <a href="../../../dft/" class="md-tabs__link">
           
   
   
     
   
-  模拟
+  DFT
 
         </a>
       </li>
@@ -378,13 +378,35 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../dft/" class="md-tabs__link">
+        <a href="../../../mlip/" class="md-tabs__link">
           
   
   
     
   
-  DFT
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  模拟
 
         </a>
       </li>
@@ -429,28 +451,6 @@
     
   
   分析
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../../mlip/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  MLIP
 
         </a>
       </li>
@@ -1525,6 +1525,71 @@
       
         
       
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dft/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1547,14 +1612,14 @@
   
   
   
-    <a href="../../../simulation/" class="md-nav__link">
+    <a href="../../../mlip/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    模拟
+    MLIP
   
 
     
@@ -1602,6 +1667,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1620,14 +1689,14 @@
   
   
   
-    <a href="../../../dft/" class="md-nav__link">
+    <a href="../../../simulation/" class="md-nav__link">
       
   
   
   <span class="md-ellipsis">
     
   
-    DFT
+    模拟
   
 
     
@@ -1770,75 +1839,6 @@
     
   
     分析
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="../../../mlip/" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    MLIP
   
 
     
@@ -2218,7 +2218,7 @@
 
 
 <h1 id="_1">创建化学键<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p><code>create_bonds</code> 在相邻原子之间创建化学键并写入体系的拓扑，做法同 OVITO 的 create bonds：在距离小于截断半径的原子之间，或根据元素半径创建共价键。拓扑中的键是<a href="../../../analysis/bond-lengths/">键长分布</a>所统计的对象、LAMMPS data 文件写出的内容，以及 <code>render(..., bonds="topology")</code> 所画的键。</p>
+<p><code>create_bonds</code> 在相距很近的原子之间创建化学键，并保存到体系的拓扑里，和 OVITO 的 create bonds 修改器一样。可以给一个截断半径，也可以让 MDAPY 根据元素的半径找出共价键。之后，<a href="../../../analysis/bond-lengths/">键长分布</a>统计的就是这些键，LAMMPS data 文件会保存它们，<code>render(..., bonds="topology")</code> 会把它们画出来。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">mdapy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2238,7 +2238,7 @@
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">ethanol</span> <span class="o">=</span> <span class="n">create_bonds</span><span class="p">(</span><span class="n">ethanol</span><span class="p">,</span> <span class="s2">"covalent"</span><span class="p">)</span>  <span class="c1"># 8 个键</span>
 </code></pre></div>
-<p>画出拓扑中的键：</p>
+<p>下面画出这两个体系的化学键：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">render</span><span class="p">,</span> <span class="n">write_png</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">write_png</span><span class="p">(</span>
@@ -2255,7 +2255,7 @@
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">)</span>  <span class="c1"># fmt: skip</span>
 </code></pre></div>
 <p><img alt="硅和乙醇的化学键" src="../../../../structures/build/images/bonds.png" /></p>
-<p><em>左：2.6 Å 以内成键的硅，跨周期边界的键画到盒子边界为止。右：乙醇的共价键。</em></p>
+<p><em>左：硅，键长不超过 2.6 Å。跨过周期边界的键只画到盒子边上。右：乙醇的共价键。</em></p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>create_bonds(system, cutoff)</code></p>
 <table>
@@ -2278,20 +2278,21 @@
 <td><code>cutoff</code></td>
 <td>float64 或 <code>"covalent"</code></td>
 <td>Å</td>
-<td>在距离小于它的原子之间成键，也跨周期边界；或为 <code>"covalent"</code>，在距离小于两者共价半径之和加 0.45 Å 的原子之间成键，与 <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> 查找的方式相同</td>
+<td>距离小于这个值的原子成键，跨过周期边界的也算。用 <code>"covalent"</code> 时，如果两个原子的距离小于它们的共价半径之和再加 0.45 Å，它们就成键，和 <a href="../../../analysis/visualization/rendering/#molecules"><code>covalent_bonds</code></a> 一样</td>
 </tr>
 </tbody>
 </table>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>拓扑中带有这些键的体系，每对只列一次，且第一个原子在第二个之前；原有的键被替换，键角、二面角和反常二面角保留。</p>
+<p><code>create_bonds</code> 返回拓扑中带有新化学键的体系。原有的键会被替换，键角、二面角和反常二面角则保留。</p>
+<p>每一对原子只出现一次，索引较小的在前。在很小的盒子里，同一对原子可能有好几个周期镜像都很近，这时也只算一次。原子不会和自己的镜像成键。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>截断半径既不为正也不是 <code>"covalent"</code> 时抛出 <code>InvalidParameter</code>；共价键需要 <code>element</code> 列。</p>
+<p>如果 <code>cutoff</code> 既不是正数，也不是 <code>"covalent"</code>，或者要找共价键而体系没有 <code>element</code> 列，<code>create_bonds</code> 会抛出 <code>InvalidParameter</code>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../topology/">拓扑</a>。</li>
-<li>OVITO 的 <a href="https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html">Create bonds</a>。</li>
+<li><a href="../../topology/">拓扑</a>说明化学键是怎样保存的。</li>
+<li>OVITO 对应的修改器是 <a href="https://docs.ovito.org/reference/pipelines/modifiers/create_bonds.html">Create bonds</a>。</li>
 </ul>
-<!-- translated from 20028fcbc954 -->
+<!-- translated from 5676abc3675c -->
 
 
 

@@ -1,12 +1,13 @@
 # A polycrystal of fcc and bcc grains
 
-`build_polycrystal` fills every grain with the same crystal. For grains of
-two phases, build the polycrystal twice with the same seeds and
-orientations, once from each crystal: both then have the same grains, and
-each grain can be taken from either. This page builds a nanocomposite of
-copper (fcc) and tantalum (bcc) grains, removes the atoms that come too
-close where the phases meet, and checks each grain with common neighbor
-analysis.
+This page builds a nanocomposite of copper (fcc) and tantalum (bcc) grains. It then
+removes the atoms that are too close where the phases meet, and checks each grain with
+common neighbor analysis.
+
+`build_polycrystal` fills every grain with the same crystal. To get grains of two phases,
+build the polycrystal twice with the same seeds and orientations, once from each crystal.
+Both polycrystals then have the same grains, and you can take each grain from either of
+them.
 
 ## The same grains twice
 
@@ -27,9 +28,9 @@ fcc = build_polycrystal(copper, box, seeds, orientations=rotations)
 bcc = build_polycrystal(tantalum, box, seeds, orientations=rotations)
 ```
 
-Both have a `grain` column, numbered as the seeds. Take grains 0 to 3
-from the copper polycrystal and the others from the tantalum one, and join
-the two tables:
+Both polycrystals have a `grain` column, numbered in the order of the seeds. Take grains 0
+to 3 from the copper polycrystal and the others from the tantalum one, and join the two
+tables:
 
 ```python
 in_copper = [0, 1, 2, 3]
@@ -44,12 +45,12 @@ composite = mp.System(table=table, box=fcc.box)
 
 ## Atoms too close
 
-Inside one polycrystal, `build_polycrystal` already removed the atoms of
-neighboring grains that came too close. Where a copper grain meets a
-tantalum grain the two crystals were built separately, so atoms of the two
-can overlap. Remove as few as possible, so that no two stay closer than 0.7 times the
-nearest distance of copper, with [`find_overlapping`](../structures/overlapping.md), as
-`build_polycrystal` does:
+Within each polycrystal, `build_polycrystal` has already removed atoms of neighboring
+grains that were too close. The two crystals, however, were built separately, so atoms can
+overlap where a copper grain meets a tantalum grain.
+[`find_overlapping`](../structures/overlapping.md) selects as few atoms as possible to
+remove, so that no two atoms stay closer than a given distance. Here this distance is 0.7
+times the nearest distance of copper, as in `build_polycrystal`:
 
 ```python
 from mdapy.neighbor import find_overlapping
@@ -61,8 +62,8 @@ too_close.sum(), len(composite)  # 672 atoms removed, 66 678 left
 
 ## The structure of each grain
 
-Common neighbor analysis tells fcc from bcc. Attach the result as a column
-and count the structures in each grain with polars:
+Common neighbor analysis distinguishes fcc from bcc. Add its result as a column and count
+the structures in each grain with polars:
 
 ```python
 from mdapy.identify import CommonNeighborAnalysis
@@ -81,13 +82,13 @@ counts = (
 print(counts)
 ```
 
-The copper grains come out about 70 % fcc and the tantalum grains about
-70 % bcc; the rest are atoms at the boundaries, whose neighbors fit
-neither structure.
+About 70 % of the atoms in the copper grains are fcc, and about 70 % of those in the
+tantalum grains are bcc. The rest are atoms at the boundaries, whose neighbors fit neither
+structure.
 
 ## A picture
 
-Color the atoms by structure and cut the box in half to see inside:
+Color the atoms by structure, and draw only half of the box to see inside:
 
 ```python
 from mdapy.visualization import render
@@ -116,17 +117,16 @@ render(
 |---|---|
 | ![Grains colored by structure](images/composite.png) | ![Grains colored by element](images/composite-elements.png) |
 
-Before a simulation, relax the composite with a potential made for both
-elements (see [Energy minimization](../simulation/minimize.md)): the
-boundaries between the phases rearrange, and how much depends strongly on
-the potential.
+Before you use the composite in a simulation, relax it with a potential made for both
+elements ([Energy minimization](../simulation/minimize.md)). The boundaries between the
+phases then rearrange, and how much they do depends strongly on the potential.
 
 ## See also
 
-- [Polycrystals and twins](../structures/build/polycrystals.md) and
-  [Overlapping atoms](../structures/overlapping.md).
-- [Energy minimization](../simulation/minimize.md) and
-  [Common neighbor analysis](../analysis/cna.md).
+- [Polycrystals and twins](../structures/build/polycrystals.md) and [Overlapping
+  atoms](../structures/overlapping.md).
+- [Energy minimization](../simulation/minimize.md) and [Common neighbor
+  analysis](../analysis/cna.md).
 - [Rendering](../analysis/visualization/rendering.md).
 
 Next: [Columnar grains on a hexagonal pattern](columnar-polycrystal.md).

@@ -2,24 +2,19 @@
 
 <p class="runs-on" markdown>**Runs on** the processor, on [many processes](#on-many-processes) · the [GPU](gpu.md) with a potential there · any calculator, each image a calculation of its own</p>
 
-`mdapy.simulation.neb(initial, final, calculator, *, images=5, climb=True,
-spring=1.0, interpolation="linear", max_force=0.01, max_steps=1000,
-max_step=0.1, timestep=0.001, cell=None, pressure=0.0, max_stress=1e-2, callback=None,
-log=None, log_every=10, comm=None)` finds
-the minimum energy path between two states with the nudged elastic band
-([Jónsson et al. (1998)](../reference/references.md#jonsson1998)): a chain
-of images between them, each pulled down across the path by the forces of the
-potential and kept apart along it by springs, with the tangent of
-[Henkelman and Jónsson (2000)](../reference/references.md#henkelman2000b).
-The image of highest energy climbs to the saddle point
-([Henkelman et al. (2000)](../reference/references.md#henkelman2000a)), and
-the barrier is its energy above the initial state. The band relaxes by
-[FIRE 2.0](minimize.md), the minimization of LAMMPS, and reaches the band of
-LAMMPS's `neb` with `fix neb` and `min_style fire`. With `cell`, the box of
-each image changes too, and the band finds the path of least enthalpy at a
-pressure, as of a phase transition: [Changing boxes](#changing-boxes).
+How high is the barrier when a vacancy jumps, or when one crystal structure turns into
+another? If you know the state before and the state after the event, `neb` finds the minimum
+energy path between them, and with it the barrier. If you only know the state before, use
+the [dimer method](dimer.md).
 
-A vacancy in copper hops to a neighboring site:
+The method is the nudged elastic band ([Jónsson et al.
+(1998)](../reference/references.md#jonsson1998)). It places a chain of configurations, the
+*images*, between the two states and relaxes all of them together until they lie on the
+path. The image of highest energy climbs to the saddle point ([Henkelman et al.
+(2000)](../reference/references.md#henkelman2000a)). The barrier is its energy minus the
+energy of the initial state.
+
+In this example, a vacancy in copper jumps to a neighboring site:
 
 ```python
 import numpy as np
@@ -57,105 +52,138 @@ with plot.style():
 
 ![The band of a vacancy hop in copper](images/neb.png)
 
-*The five images between the two states and the energy between them. The
-middle image climbed to the saddle point, where the hopping atom squeezes
-between the four atoms that neighbor both its old and its new site: 0.551 eV
-with Zhou's EAM.*
+*Energy along the path. The points are the two states and the five images between them, and
+the line is the energy between the images.*
+
+The middle image has climbed to the saddle point. There the jumping atom squeezes between
+the four atoms that are neighbors of both its old and its new site. The barrier is 0.551 eV
+with Zhou's EAM.
+
+## Before you start
+
+- **Relax both states** with [`minimize`](minimize.md) and the same calculator. They must be
+  minima of the energy.
+- **Keep the atoms in the same order** in both states.
+- **Start near the path you are looking for.** The band finds the path closest to its start.
+  If two paths connect the states, pass your own starting images as `images`.
+- **Use `interpolation="idpp"` when atoms rotate**, as in a molecule or a group on a
+  surface. By default the band starts on the straight line between the states, which would
+  bring such atoms too close to each other. With `"idpp"`, the starting images are first
+  relaxed on the image dependent pair potential of [Smidstrup et al.
+  (2014)](../reference/references.md#smidstrup2014). It keeps the distance of each pair of
+  atoms within 6 Å near the value interpolated between the two states.
+
+## Parameters
+
+`mdapy.simulation.neb(initial, final, calculator, *, images=5, climb=True, spring=1.0, interpolation="linear", max_force=0.01, max_steps=1000, max_step=0.1, timestep=0.001, cell=None, pressure=0.0, max_stress=1e-2, callback=None, log=None, log_every=10, comm=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `initial`, `final` | `System` | | | the two states, each a minimum of the energy (relaxed with [`minimize`](minimize.md)), with the same atoms in the same order and the same box, and a `mass` or an `element` column; a `movable` column of the initial state, (N, 3) bool, keeps each atom still where it is False; with `cell`, minima of the enthalpy, each in a box of its own, [below](#changing-boxes) |
-| `calculator` | `Calculator` or sequence of `Calculator` | | | computes energies and forces, and with `cell` the virial; or one for each image, which then compute at the same time, below |
-| `images` | int32 or sequence of `System` | 5 | | number of images between the states, or the images to start from, such as those of an earlier band |
+| `initial`, `final` | `System` | | | the two states, relaxed, with the same atoms in the same order and the same box, and with a `mass` or an `element` column. To keep atoms still along some directions, add a `movable` column, (N, 3) bool, to the initial state that is False there. With `cell`, each state has its own box, see [Changing boxes](#changing-boxes) |
+| `calculator` | `Calculator` or sequence of `Calculator` | | | computes the energies and the forces, and with `cell` the virial. With one calculator for each image, the images are computed at the same time, see [Calculators](#calculators) |
+| `images` | int32 or sequence of `System` | 5 | | the number of images between the states, or the images to start from, for example from an earlier band |
 | `climb` | bool | True | | whether the image of highest energy climbs to the saddle point |
-| `spring` | float64 | 1.0 | eV/Å² | constant of the springs between images (the `Kspring` of LAMMPS's `fix neb`) |
-| `interpolation` | str | `"linear"` | | how the images start: `"linear"`, on the straight line between the states, each atom by its shortest periodic displacement; `"idpp"`, relaxed from it on the image dependent pair potential |
-| `max_force` | float64 | 0.01 | eV/Å | converged when no force of the band on an atom of an image exceeds it |
+| `spring` | float64 | 1.0 | eV/Å² | the constant of the springs between the images (`Kspring` in `fix neb` of LAMMPS) |
+| `interpolation` | str | `"linear"` | | how the starting images are made: `"linear"` or `"idpp"`, see [above](#before-you-start). Each atom takes the shortest way through the periodic boundaries |
+| `max_force` | float64 | 0.01 | eV/Å | the band has converged when the force of the band on every atom of the images is smaller than this |
 | `max_steps` | int32 | 1000 | | largest number of steps |
-| `max_step` | float64 | 0.1 | Å | an atom goes at most this far along x, y or z in one step |
-| `timestep` | float64 | 0.001 | ps | first time step of the FIRE dynamics of the band |
-| `cell` | str | `None` | | how the box of each image may change along its periodic directions, as for [`minimize`](minimize.md): `None`, not at all; `"isotropic"`, by one scale factor; `"axes"`, along each Cartesian axis; `"full"`, by any strain without rotation |
-| `pressure` | float64 | 0.0 | GPa | the pressure on the boxes with `cell`: the energies of the band are the enthalpies |
-| `max_stress` | float64 | 1e-2 | GPa | with `cell`, converged when also no component of the stress of the band on the box of an image exceeds it |
-| `callback` | callable | `None` | | called after each step as `callback(step, images, energies, max_force)`, with the band as a tuple of `System`; returning True stops it |
-| `log` | str, path or stream | `None` | | writes the relaxation of the band to this file, which it overwrites, or to this stream, as the [log of molecular dynamics](records.md#log) does: a heading, then `step`, `max_force` (eV/Å), `barrier` (eV), `highest` (the image of highest energy), `max_stress` (GPa, with `cell`) and `wall` (s) every `log_every` steps and at the last, and how it ended |
-| `log_every` | int32 | 10 | | writes a row to the log every this many steps |
-| `comm` | mpi4py communicator | `None` | | the processes that share the images; `MPI.COMM_SELF` for a band of its own on each process, or with a LAMMPS calculator on several processes; by default every process MPI started: see [On many processes](processes.md#a-simulation-on-each-process) |
+| `max_step` | float64 | 0.1 | Å | the largest distance that an atom moves along x, y or z in one step |
+| `timestep` | float64 | 0.001 | ps | the first time step of FIRE |
+| `cell` | str | `None` | | how the box of each image may change along its periodic directions, as in [`minimize`](minimize.md#relaxing-the-box): `None` (not at all), `"isotropic"` (by one factor), `"axes"` (by a factor along each Cartesian axis) or `"full"` (by any strain without rotation) |
+| `pressure` | float64 | 0.0 | GPa | the pressure on the boxes, with `cell`. The energies of the band are then enthalpies |
+| `max_stress` | float64 | 1e-2 | GPa | with `cell`, every component of the stress of the band on the boxes must also be smaller than this |
+| `callback` | callable | `None` | | a function called after each step as `callback(step, images, energies, max_force)`, where `images` is the band as a tuple of `System`. If it returns True the band stops |
+| `log` | str, path or stream | `None` | | a file, which is overwritten, or a stream to write a log to, in the format of the [log of molecular dynamics](records.md#log). See [The log](#the-log) |
+| `log_every` | int32 | 10 | | number of steps between two rows of the log |
+| `comm` | mpi4py communicator | `None` | | the processes that share the images, by default all that MPI started. With `MPI.COMM_SELF` each process computes a band of its own. You also need it for a LAMMPS calculator that runs on several processes. See [On many processes](processes.md#a-simulation-on-each-process) |
 
-It returns an `NEBResult`:
+### The log
+
+The log starts with a heading and ends with a line that says how the band ended. Every
+`log_every` steps, and at the last step, it has a row with `step`, `max_force` (eV/Å),
+`barrier` (eV), `highest` (the image of highest energy), `max_stress` (GPa, with `cell`) and
+`wall` (s).
+
+## Results
+
+`neb` returns an `NEBResult`:
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `images` | tuple of `System` | the band, the two states first and last, each with the `forces` of the calculator as a column and its `energy` in `info`; with `cell`, each in its own box, with its `virial` in `info` |
-| `energies` | (M,) float64 | energy of each image in eV; with `cell`, the enthalpy |
-| `distances` | (M,) float64 | distance of each image from the first along the band in Å, the lengths of the steps between images over all atoms added up, unless atoms are held without the mean step of the atoms of each image (see [The band](#the-band)); with `cell`, the strain of the box counts as three atoms more |
-| `barrier` | float64 | highest energy of the band less that of the initial state, in eV |
-| `highest` | int32 | index of the image of highest energy; with `climb`, on the saddle point |
-| `converged` | bool | whether no force of the band exceeds `max_force`, and with `cell` no stress `max_stress` |
+| `images` | tuple of `System` | the band, including the two states at its ends. Each image has the `forces` of the calculator as a column and its `energy` in `info`. With `cell`, each has its own box and its `virial` in `info` |
+| `energies` | (M,) float64 | the energy of each image in eV, or the enthalpy with `cell` |
+| `distances` | (M,) float64 | the distance of each image from the first one along the band in Å. This is the sum of the lengths of the steps between images, over all atoms. See also [Shifts of whole images](#shifts-of-whole-images) and [Changing boxes](#changing-boxes) |
+| `barrier` | float64 | the highest energy of the band minus the energy of the initial state, in eV |
+| `highest` | int32 | the index of the image of highest energy, which is at the saddle point with `climb` |
+| `converged` | bool | whether the largest force of the band is below `max_force` and, with `cell`, the largest stress below `max_stress` |
 | `steps` | int32 | number of steps taken |
-| `max_force` | float64 | largest force of the band on an atom of an image, in eV/Å |
-| `max_stress` | float64 or None | largest component of the stress of the band on the box of an image, in GPa; `None` without `cell` |
+| `max_force` | float64 | the largest force of the band on an atom of an image, in eV/Å |
+| `max_stress` | float64 or None | the largest component of the stress of the band on the box of an image, in GPa. `None` without `cell` |
 
-`profile(points=200)` gives the energy along the band between the images, a
-cubic between each two through their energies with the slopes the forces give
-along the band, as `(distances, energies)`. The barrier back is
+`profile(points=200)` returns the energy between the images as `(distances, energies)`.
+Between two neighboring images it is a cubic that passes through both energies, with the
+slopes that follow from the forces along the band. For the barrier of the reverse event, use
 `band.energies.max() - band.energies[-1]`.
 
 ## The band
 
-Each image between the two states feels the forces of the potential across
-the band, their part along its tangent taken away, and the springs along it,
-whose force is the constant times the step to the next image less the step from
-the previous: the images slide down to the path and stay apart along it. The
-tangent points to the neighbor of higher energy, and mixes the two by their
-energies at a maximum or a minimum, so that the band neither kinks nor
-bunches. The climbing image feels no springs and the force of the potential
-along the band reversed: it goes up along the band and down across it, to the
-saddle point, where every force vanishes. Without `climb` the highest image
-sits below the saddle, between images, and `profile` comes closer to it.
+**Forces.** Each image feels the forces of the potential across the band only, because their
+part along the band is removed. Along the band, it feels the springs to its two neighbors.
+The force of the springs is their constant times the difference between the distances to the
+next and to the previous image. The images therefore slide down to the path and stay evenly
+spaced along it.
 
-A shift of all the atoms of an image together changes neither its energy nor
-its forces, yet the springs would count it as a step: images given shifted, or
-a final state shifted as a whole, would pull the band off its path, and forces
-that do not sum to zero, as rounding leaves them, would carry the images away.
-Unless atoms are held, the band measures its steps, its tangents and its
-`distances` without the mean step of the atoms of each image, and takes the
-mean force on them out of the forces of the band, as
-[Melander et al. (2015)](../reference/references.md#melander2015) take out
-translations. A calculator that ties atoms to places, as `Springs` does, alone
-or in an `Overlay`, keeps the shifts. Any other is taken to depend only on
-where the atoms are relative to each other: for interactions that tie atoms to
-places otherwise, as a LAMMPS calculator with `fix spring/self`, a wall or an
-electric field, an ASE calculator with an external field, or a calculator of
-one's own, hold an atom (`movable`) to keep the shifts counted.
+**Direction of the band.** The tangent at an image points to its neighbor of higher energy
+([Henkelman and Jónsson (2000)](../reference/references.md#henkelman2000b)). At a maximum or
+a minimum of the energy it is a mixture of both directions, weighted by the energies. This
+keeps the band free of kinks.
 
-The band starts on the straight line between the states. Where atoms turn,
-as a molecule or a group on a surface does, the straight line brings them too
-close; `interpolation="idpp"` first relaxes it on the image dependent pair
-potential of [Smidstrup et al. (2014)](../reference/references.md#smidstrup2014),
-which keeps the distance of each pair of atoms within 6 Å near that
-interpolated between the two states. The band finds the path nearest its
-start: where two paths lead from one state to the other, start it near the
-one sought, or give the images to start from.
+**Climbing image.** The image of highest energy feels no springs, and the force along the
+band acts on it with the opposite sign. It therefore moves up along the band and down across
+it until it reaches the saddle point, where all forces vanish. With `climb=False` the
+highest image stays somewhat below the saddle point. `profile` then gives a better estimate
+of the barrier.
 
-The states must be minima of the same calculator: relax them with
-[`minimize`](minimize.md) first. The images then move by the FIRE dynamics of
-LAMMPS, all together as one system, with the masses of the atoms. LAMMPS runs
-the band first without a climbing image, then climbs with the image highest at
-that moment; MDAPY climbs from the start with whichever image is highest, as
-ASE does, and reaches the same saddle.
+**Relaxation.** All images move together as one system, by the FIRE 2.0 dynamics of
+[`minimize`](minimize.md) and with the masses of the atoms. This is also how LAMMPS relaxes
+a band with `neb`, `fix neb` and `min_style fire`. There is one difference: LAMMPS first
+relaxes the band without a climbing image and then lets the image climb that is highest at
+that moment. In MDAPY, as in ASE, the image that is currently highest climbs from the start.
+Both reach the same saddle point.
+
+### Shifts of whole images
+
+When all atoms of an image move together, neither its energy nor its forces change, but the
+springs would count this shift as a distance. A final state that is shifted as a whole would
+then pull the band off its path. Small rounding errors in the sum of the forces would also
+carry the images away.
+
+MDAPY therefore removes these shifts, as proposed by [Melander et al.
+(2015)](../reference/references.md#melander2015). It subtracts the mean displacement of the
+atoms from the steps between images, the tangents and `distances`, and the mean force from
+the forces of the band.
+
+It does not do so in two cases, in which the place of the atoms matters:
+
+- some atoms are held by a `movable` column;
+- the calculator is `Springs`, which ties atoms to places, alone or in an `Overlay`.
+
+MDAPY cannot see other interactions that tie atoms to places. Examples are a LAMMPS
+calculator with `fix spring/self`, a wall or an electric field, an ASE calculator with an
+external field, or your own calculator. In such a case, hold one atom with `movable`, and
+the shifts count again.
 
 ## Changing boxes
 
-With `cell`, the box of each image changes along the band as well as its
-atoms: the path of a phase transition, at a `pressure`, with the generalized
-solid-state band of
-[Sheppard et al. (2012)](../reference/references.md#sheppard2012). The
-energies of the band are the enthalpies, the energy plus the pressure times
-the volume, and the image of highest enthalpy climbs to the saddle point,
-where no force acts on its atoms and the stress on its box is the pressure.
-The path of Bain takes bcc to fcc by stretching the two atoms of a cube along
-one axis to c/a = √2; in tungsten both are minima, at 0 and at 10 GPa:
+In a phase transition the box changes together with the atoms. With `cell`, `neb` finds such
+paths at a given `pressure`, using the generalized solid-state band of [Sheppard et al.
+(2012)](../reference/references.md#sheppard2012). The energies of the band are then
+enthalpies, the energy plus the pressure times the volume. At the saddle point, no force
+acts on the atoms, and the stress of the box balances the pressure.
+
+The example is the Bain path, which turns bcc into fcc. The cube of bcc with its two atoms
+is stretched along one axis until c/a = √2. In tungsten with this potential, both structures
+are minima at 0 and at 10 GPa:
 
 ```python
 import numpy as np
@@ -200,38 +228,43 @@ with plot.style():
 
 ![The path of Bain in tungsten at two pressures](images/neb_bain.png)
 
-*The enthalpy along the path of Bain from bcc (left) to fcc (right) in
-tungsten with Zhou's EAM. The pressure raises the saddle point, from 0.190 to
-0.254 eV per atom, and moves it toward fcc, from c/a = 1.233 to 1.295: the
-highest of the least enthalpies over the box at each c/a, to 1e-9 eV.*
+*Enthalpy along the Bain path from bcc (left) to fcc (right) in tungsten with Zhou's EAM, at
+0 and 10 GPa.*
 
-Two atoms keep the band tetragonal. In a larger box, the tetragonal crystal
-between bcc and fcc may be unstable to shuffles of its atoms; in tungsten with
-Zhou's EAM it is from about c/a = 1.2 on. A band started on the tetragonal
-path in such a box stays on it only while nothing breaks its symmetry. Any
-break, such as the rounding of single precision on a GPU, lets the atoms
-shuffle, and the band finds a lower path through a lower saddle point.
+The pressure raises the saddle point from 0.190 to 0.254 eV per atom and moves it toward
+fcc, from c/a = 1.233 to 1.295. To check the result, the enthalpy was minimized over the box
+at fixed c/a. The maximum of this curve agrees with the saddle point to 1e-9 eV.
 
-The variables of an image are those of [`minimize`](minimize.md) with `cell`:
-the positions of the atoms in the box of the initial state and the strain of
-that box into its own, which counts as three atoms of the mean mass, scaled so
-that a step of the strain is about as long as a step of an atom (the
-"Jacobian" of Sheppard et al.). The springs, the tangent and the climbing image
-act on all of them alike. The final state may be in a box turned against that
-of the initial state: its rotation is taken away, and the final image of the
-result is in the orientation of the initial state. Its box must be one that a
-strain the mode allows makes of the initial box, as fcc is of bcc along the
-axes here. Without `cell`, the band is that of a fixed box, to the last bit.
+!!! warning "Larger boxes may find another path"
+    With two atoms, the crystal stays tetragonal along the whole band. In a larger box, the
+    atoms can also shuffle against each other. In tungsten with Zhou's EAM, the tetragonal
+    crystal is unstable to such shuffles from about c/a = 1.2 on. A band that starts on the
+    tetragonal path stays there only as long as nothing breaks its symmetry. The rounding of
+    single precision on a GPU is enough to break it. The band then finds a lower path with a
+    lower saddle point.
+
+**Conditions for the states.** Each state must be a minimum of the enthalpy, so relax it
+with `minimize` and the same `cell` and `pressure`. The box of the final state must follow
+from the initial one by a strain that `cell` allows, as fcc follows from bcc along the axes
+here. The final box may also be rotated. MDAPY removes this rotation, so the final image of
+the result has the orientation of the initial state.
+
+**The variables of an image** are the same as in `minimize` with `cell`: the positions of
+the atoms in the box of the initial state, and the strain from that box to the box of the
+image. The strain counts as three more atoms with the mean mass. It is scaled so that a step
+of the strain is about as long as a step of an atom (the "Jacobian" of Sheppard et al.). The
+springs, the tangent, the climbing image and `distances` treat all these variables alike.
 
 ## Calculators
 
-With one calculator the images compute one after another, each with every
-thread of MDAPY's potentials or on the GPU: the fastest for MDAPY's own
-potentials, where a step of the band costs about as much as computing each
-image once. With one calculator for each image, they compute at the same time,
-each in a thread of its own: for calculators that each run on their own, such
-as [VASP](potentials/vasp.md), each in a directory of its own, in a job that
-has the processors for all of them:
+**One calculator for all images** is the fastest choice for the potentials of MDAPY. The
+images are computed one after another, each on all threads or on the GPU. A step of the band
+takes about as long as computing each image once.
+
+**One calculator for each image** makes sense for programs that run on their own, such as
+[VASP](potentials/vasp.md). The images are then computed at the same time, each in its own
+thread. Give each calculator a directory of its own, and request enough processors for all
+of them:
 
 <!-- skip-test -->
 ```python
@@ -246,35 +279,48 @@ calculators = [
 band = neb(initial, final, calculators, images=5, max_force=0.05)
 ```
 
-The band of a machine-learned potential is a good start for one of DFT: give
-its images, `images=band.images[1:-1]`, to start the band of VASP near its end.
+A band of a machine-learned potential is a good start for a DFT band. Pass its images as
+`images=band.images[1:-1]`, and the VASP band starts close to its final path.
 
 ## On many processes
 
-Started by `mpirun` or `srun`, as [molecular dynamics](processes.md) is, the processes
-share the images: each computes its own whole, image k on process k modulo their
-number, and every process holds the whole band at each step and gets the whole result.
-The path is that of one process, to the last bit. The main process writes the log; a
-`callback` that asks to stop on one process stops them all. With one calculator for
-each image, each process computes its images with theirs.
+When you start the script with `mpirun` or `srun`, as for [molecular
+dynamics](processes.md), the processes share the images. Image k is computed on process k
+modulo the number of processes. Every process has the whole band at each step and returns
+the whole result, which is the same as on one process, to the last bit. The main process
+writes the log. If the `callback` of one process asks to stop, all stop. With one calculator
+for each image, each process uses the calculators of its own images:
 
 <!-- skip-test -->
 ```bash
 MDAPY_NUM_THREADS=1 mpirun -np 5 python band.py  # one image on each process
 ```
 
-`neb` raises `InvalidParameter` for states with other atoms, elements or
-boxes, or with `cell` other periodic directions or a box that no strain of
-the mode makes of the initial one, images that do not fit them, a number of
-images below 1, an unknown `interpolation` or `cell`, a non-positive
-`spring`, `max_force`, `max_step`, `timestep`, `log_every` or, with `cell`,
-`max_stress`, a negative `max_steps`, calculators that do not compute
-energies and forces (and virials with `cell`) or are not one for each image,
-or a `log` that cannot be written;
-[`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)
-for states with neither masses nor elements; and
-[`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed)
-when an energy or a force is not finite.
+## Errors
+
+`neb` raises `InvalidParameter` when
+
+- the states differ in their atoms, their elements or their box. With `cell` the boxes may
+  differ, but not their periodic directions, and the final box must follow from the initial
+  one by a strain that `cell` allows;
+- the starting images do not fit the states, or the number of images is below 1;
+- `interpolation` or `cell` is unknown;
+- `spring`, `max_force`, `max_step`, `timestep`, `log_every` or, with `cell`, `max_stress`
+  is not positive, or `max_steps` is negative;
+- the calculators do not compute energies and forces, and with `cell` virials, or there is
+  not exactly one for each image;
+- the log cannot be written;
+- the processes of one band hold different states or parameters, or they share the images
+  while a LAMMPS calculator runs on several processes too.
+
+It raises [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)
+when the states have neither masses nor elements, and
+[`CalculationFailed`](../reference/api/utilities.md#mdapy.errors.CalculationFailed) when an
+energy or a force is not finite.
 
 !!! quote "Please cite"
-    [Henkelman et al. (2000)](../reference/references.md#henkelman2000a), [Henkelman and Jónsson (2000)](../reference/references.md#henkelman2000b), with `interpolation="idpp"` [Smidstrup et al. (2014)](../reference/references.md#smidstrup2014), with `cell` [Sheppard et al. (2012)](../reference/references.md#sheppard2012), and for the shifts of whole images [Melander et al. (2015)](../reference/references.md#melander2015).
+    [Henkelman et al. (2000)](../reference/references.md#henkelman2000a), [Henkelman and
+    Jónsson (2000)](../reference/references.md#henkelman2000b), with `interpolation="idpp"`
+    [Smidstrup et al. (2014)](../reference/references.md#smidstrup2014), with `cell`
+    [Sheppard et al. (2012)](../reference/references.md#sheppard2012), and for the shifts of
+    whole images [Melander et al. (2015)](../reference/references.md#melander2015).

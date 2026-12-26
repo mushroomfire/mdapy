@@ -3614,10 +3614,10 @@ corrections. New since 2.4.0a2:</p>
 <li>New: <code>mdapy.mlip.ActiveLearning</code>, <a href="../../mlip/active-learning/">active learning</a> of MIRAP
   potentials: rounds of labels, training by <code>train_mirap</code>, molecular dynamics, and the next
   frames from its runs, at random. No other program is needed; with <code>mirap=</code> the program mirap
-  trains, and its extrapolation grade can choose the frames. In one process, or as jobs of a cluster with <code>mdapy.mlip.Slurm</code>; the same script goes
+  trains. In one process, or as jobs of a cluster with <code>mdapy.mlip.Slurm</code>; the same script goes
   on where it was stopped.</li>
-<li>New: <code>mdapy.mlip.train_mirap</code> <a href="../../mlip/training/">trains MIRAP models</a> of the sizes S, M, L and XL on an NVIDIA GPU
-  without PyTorch, with the recipe of mirap, and returns a <code>MIRAPTraining</code>; the same call
+<li>New: <code>mdapy.mlip.train_mirap</code> <a href="../../mlip/training/">trains MIRAP models</a> of the sizes S, M, L
+  and XL on the GPU without PyTorch, with the recipe of mirap, and returns a <code>MIRAPTraining</code>; the same call
   goes on where it was stopped, and equal trainings of these sizes on the same type of GPU give the
   same model to the last bit. Checked against mirap: gradients, optimizer steps and a
   whole training from the same first parameters.

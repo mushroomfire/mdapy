@@ -38,13 +38,19 @@ template <class Real>
 class EquivariantNet {
 public:
     virtual ~EquivariantNet() = default;
+    // The message layers. forward and backward are done in parts, 0 .. layers() of
+    // each, one after the other with the same arguments; between two of them the
+    // neighbors' part of a layer is due (cuda/mirap_x/layers.cuh).
+    virtual int layers() const = 0;
     // Room for the features h^0 of n atoms, (n, C), which forward reads.
-    virtual Real* inputs(std::int64_t n) = 0;
-    // The features (C, pitch) of the atoms for the fitting net.
-    virtual void forward(const EquivariantPairs<Real>& p, Real* out) = 0;
-    // From dE / d out, after forward: dE / d h^0, (C, pitch), and the
-    // derivatives by the vectors of the pairs.
-    virtual void backward(const EquivariantPairs<Real>& p, const Real* out_bar, Real* bar) = 0;
+    virtual Real* inputs(std::int64_t n, std::int64_t pitch) = 0;
+    // The features (C, pitch) of the atoms for the fitting net, after the last part.
+    // Part 0 makes the room of all parts, of backward too, after inputs: none of the
+    // others allocates.
+    virtual void forward(int part, const EquivariantPairs<Real>& p, Real* out) = 0;
+    // From dE / d out, after forward: after the last part dE / d h^0, (C, pitch),
+    // at the address returned, and the derivatives by the vectors of the pairs.
+    virtual const Real* backward(int part, const EquivariantPairs<Real>& p, const Real* out_bar) = 0;
     // Gives back what is kept to save time and the rooms of the chunks, whose size
     // the next forward chooses anew.
     virtual void release() = 0;

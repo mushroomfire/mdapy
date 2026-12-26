@@ -22,6 +22,11 @@
 // second are the numbers of the first. Its outputs of the maps, and in the reverse
 // those of their transposes, are computed once where they are kept.
 //
+// Both passes are cut where a layer reads the normalized features n of the neighbors:
+// forward into parts, each of which ends with those of the next layer, backward into
+// parts that end with dE / dn of one. There, and only there, an atom needs numbers of
+// others.
+//
 // The first layer reads features of degree 0 alone, the others being zero: its
 // edge block has the one map that is left of those (EdgeShape::LI).
 
@@ -488,14 +493,22 @@ public:
 
     // After plan.
     void forward(std::int64_t n, const std::int32_t* species, OutputPlace place, Out<T> out) {
+        const std::size_t layers = w_->layers.size();
+        for (std::size_t part = 0; part <= layers; ++part) forward(part, n, species, place, out);
+    }
+
+    // One of its parts, 0 .. layers, one after the other: the messages of the layer
+    // before and what follows them, then the normalized features that layer `part`
+    // reads, or after the last layer the output.
+    void forward(std::size_t part, std::int64_t n, const std::int32_t* species, OutputPlace place,
+                 Out<T> out) {
         const Weights& w = *w_;
-        species_ = species;
-        if (keep_wigner_) wigner(0, edges_);
-        for (std::size_t k = 0; k < w.layers.size(); ++k) {
+        if (part == 0) {
+            species_ = species;
+            if (keep_wigner_) wigner(0, edges_);
+        } else {
+            const std::size_t k = part - 1;
             const LayerWeights<S, R>& y = w.layers[k];
-            features_before(k, n);
-            node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), y.pre, n_.data());
-            MDAPY_LAUNCHED();
             const Out<T> a = sums(k, n);
             messages(n, k, false);
             const Out<T> h1 = features(k, n);
@@ -507,7 +520,12 @@ public:
             node_bias<S, T><<<atoms(n), S::C>>>(n, y.mix_b, h1);
             MDAPY_LAUNCHED();
         }
-        update(w.layers.size() - 1, n);
+        features_before(part, n);
+        if (part < w.layers.size()) {
+            node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), w.layers[part].pre, n_.data());
+            MDAPY_LAUNCHED();
+            return;
+        }
         node_output<S, T><<<atoms(n), S::C>>>(n, place, h_.data(), w.out, out);
         MDAPY_LAUNCHED();
         checked();
@@ -518,48 +536,65 @@ public:
     // derivatives by the edges into those of their view, or with Jets those by the
     // parameters added to bar.
     Out<T> backward(std::int64_t n, OutputPlace place, In<T> out_bar, const Weights* bar = nullptr) {
+        const std::size_t layers = w_->layers.size();
+        for (std::size_t part = 0; part <= layers; ++part) backward(part, n, place, out_bar, bar);
+        return gh_.data();
+    }
+
+    // One of its parts, 0 .. layers, one after the other: from dE / d out, or from
+    // dE / dn of the layer of the part before, to dE / dn of the layer before that,
+    // or after the first layer to dE / d h^0, the address returned.
+    Out<T> backward(std::size_t part, std::int64_t n, OutputPlace place, In<T> out_bar,
+                    const Weights* bar = nullptr) {
         const Weights& w = *w_;
-        if constexpr (!kJets) {
-            g_radial_.zero();
-            g_chi_.zero();
-            g_norm_.zero();
-            tilts_.zero();
-        }
-        node_output_reverse<S, T><<<atoms(n), S::C>>>(n, place, h_.data(), w.out, out_bar, gh_.data(),
-                                                      scale_bar_.data());
-        MDAPY_LAUNCHED();
-        if constexpr (kJets) atom_sums(n, kScales, scale_bar_.data(), bar->out);
-        // h2_, v_, gate_, z_ and hid_ are those of the last layer
-        for (std::size_t k = w.layers.size(); k-- > 0;) {
-            const LayerWeights<S, R>& y = w.layers[k];
-            update_reverse(k, n, bar);
-            if constexpr (kJets) {
-                const LayerWeights<S, R>& to = bar->layers[k];
-                for (int l = 0; l <= S::L; ++l) {
-                    const std::int64_t at = S::node(n, 0, l, 0);
-                    maps.gradient(S::C, S::C, n * (2 * l + 1), sums(k, n) + at, S::C, gh_.data() + at,
-                                  S::C, out_of(to.mix[l].w), to.mix[l].in);
-                }
-                atom_sums(n, S::C, gh_.data().d, to.mix_b);
+        const std::size_t layers = w.layers.size();
+        if (part == 0) {
+            if constexpr (!kJets) {
+                g_radial_.zero();
+                g_chi_.zero();
+                g_norm_.zero();
+                tilts_.zero();
             }
-            for (int l = 0; l <= S::L; ++l) {
-                const std::int64_t at = S::node(n, 0, l, 0);
-                maps.reverse(y.mix[l], S::C, n * (2 * l + 1), gh_.data() + at, S::C, ga_.data() + at,
-                             S::C, false);
-            }
-            features_before(k, n);
-            node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), y.pre, n_.data());
+            node_output_reverse<S, T><<<atoms(n), S::C>>>(n, place, h_.data(), w.out, out_bar,
+                                                          gh_.data(), scale_bar_.data());
             MDAPY_LAUNCHED();
-            messages(n, k, true, bar);
-            node_normalize_reverse<S, T><<<atoms(n), S::C>>>(n, h_.data(), y.pre, gn_.data(),
+            if constexpr (kJets) atom_sums(n, kScales, scale_bar_.data(), bar->out);
+            // h2_, v_, gate_, z_ and hid_ are those of the last layer
+        } else {
+            const std::size_t k = layers - part;
+            node_normalize_reverse<S, T><<<atoms(n), S::C>>>(n, h_.data(), w.layers[k].pre, gn_.data(),
                                                              gh_.data(), scale_bar_.data());
             MDAPY_LAUNCHED();
             if constexpr (kJets) atom_sums(n, kScales, scale_bar_.data(), bar->layers[k].pre);
             // gh_ = dE / d (the features before layer k) from here on
         }
-        checked();
-        kept->transposed = !kJets;
-        if constexpr (kJets) kept->values = false;
+        if (part == layers) {
+            checked();
+            kept->transposed = !kJets;
+            if constexpr (kJets) kept->values = false;
+            return gh_.data();
+        }
+        const std::size_t k = layers - 1 - part;
+        const LayerWeights<S, R>& y = w.layers[k];
+        update_reverse(k, n, bar);
+        if constexpr (kJets) {
+            const LayerWeights<S, R>& to = bar->layers[k];
+            for (int l = 0; l <= S::L; ++l) {
+                const std::int64_t at = S::node(n, 0, l, 0);
+                maps.gradient(S::C, S::C, n * (2 * l + 1), sums(k, n) + at, S::C, gh_.data() + at,
+                              S::C, out_of(to.mix[l].w), to.mix[l].in);
+            }
+            atom_sums(n, S::C, gh_.data().d, to.mix_b);
+        }
+        for (int l = 0; l <= S::L; ++l) {
+            const std::int64_t at = S::node(n, 0, l, 0);
+            maps.reverse(y.mix[l], S::C, n * (2 * l + 1), gh_.data() + at, S::C, ga_.data() + at,
+                         S::C, false);
+        }
+        features_before(k, n);
+        node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), y.pre, n_.data());
+        MDAPY_LAUNCHED();
+        messages(n, k, true, bar);
         return gh_.data();
     }
 

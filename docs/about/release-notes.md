@@ -22,6 +22,8 @@
   large meshes more displacements are solved together.
 - `mdapy.mlip.predict` and `committee` compute [many frames at once](../mlip/errors.md) with a
   MIRAP model on the GPU, no longer frame by frame.
+- `train_mirap` trains models with the [ZBL takeover](../mlip/training.md#short-distances) of mirap,
+  `zbl_takeover` in `settings`, and starts from such models. It is off by default.
 - Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a

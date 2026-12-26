@@ -110,6 +110,25 @@ train_mirap(
 
 只说明 mirap 如何运行的键（例如 `compile` 或 `device`）会被忽略。MDAPY 无法照其值执行的键会报错，错误信息指出该键。各键的含义见 [mirap 的文档](https://mushroomfire.github.io/mirap/)。
 
+### 短距离 { #short-distances }
+
+在比训练构型更短的距离上，网络只能外推，即使加上了 ZBL 排斥势也是如此。设置 `zbl_takeover` 后，每对元素有一个距离窗口；在窗口以下，网络对所有原子对看到的都是同一个距离，因此只有 ZBL 随距离变化。默认关闭。如果模型在短距离处出错，请先加入含有这种距离的构型；接管用于无法扩充的数据。
+
+<!-- skip-test -->
+```python
+train_mirap("run", frames, preset="M", settings={"model": {"zbl_takeover": "auto"}})
+```
+
+| `"model"` 的键 | 值 |
+|---|---|
+| `zbl_takeover` | `"auto"`：窗口由训练构型得出，每个窗口的终点取在比它更近的该元素对少于 10 对之处，或共价半径之和的 0.3 倍处。`[x_in, x_out]`：所有元素都用这个窗口，以共价半径之和为单位。`False`：不使用。它需要 `zbl`，各预设档位都已包含 |
+| `zbl_takeover_pairs` | 为某些元素对另行指定的窗口，单位 Å，例如 `{"H-O": [0.6, 0.7]}` |
+| `zbl_takeover_cap` | 用于 `"auto"`：成键元素之间窗口终点的上限，以共价半径之和为单位；默认在不超过 20 种元素时为 1.0，更多元素时为 0.6 |
+
+日志和 `input.toml` 中有这些窗口，日志还给出比窗口终点更近的训练原子对的数目。对于你给出的窗口，当某对元素有 10 对或更多这样的原子对时，日志会给出警告。网络无法为这些原子对修正 ZBL，ZBL 与其标签之间的差异会干扰网络的其他项：这时请把窗口移到更短的距离，或使用 `"auto"`。
+
+MIRAP-X 目前还不能使用接管进行训练：`preset="X"` 时设置 `zbl_takeover` 会报错。
+
 ## 结果 { #results }
 
 `train_mirap` 返回一个 `MIRAPTraining`：
@@ -155,7 +174,7 @@ train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 mirap export model.pt --training model.npz
 ```
 
-mirap 的模型中有两类目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（`zbl_takeover`），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。由 `train_mirap` 训练的 MIRAP-X 可以作为起点，使用它的 `training.npz`。
+带有 [ZBL 接管](#short-distances)的模型（例如已发布的 MPtrj 和 SPICE 模型）需要比 1.2.0 更新的 mirap 来转换。它保留自己的窗口，这些窗口不能更改；没有窗口的模型也不能在这里加上。mirap 训练的 MIRAP-X 目前还不能作为起点：请用 mirap 继续训练它。由 `train_mirap` 训练的 MIRAP-X 可以作为起点，使用它的 `training.npz`。
 
 - **能量。** 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。
 - **元素。** `mirap.txt` 只包含训练构型中的元素，因此 [`MIRAP`](../simulation/potentials/mirap.md) 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。`elements` 可以保留更多元素，并给出警告。`training.npz` 含有 `start` 的全部元素，供以后的训练使用。
@@ -198,4 +217,4 @@ X 档需要的显存多得多：在金属数据上训练，每步 32 个构型�
 !!! quote "请引用"
     MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 4d6486332e0f -->
+<!-- translated from 6f2e0d4722b7 -->

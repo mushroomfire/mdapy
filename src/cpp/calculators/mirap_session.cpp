@@ -58,7 +58,7 @@ bool of_the_neighbor(const std::vector<double>& table, int types, bool all = fal
 
 bool architecture_of(const MirapModel& m, Architecture& a) {
     if (m.spin.features > 0 || m.equivariant.channels > 0 || m.messages.size() > 1 || m.per_type_cutoff ||
-        !m.takeover.empty() || m.rc_angular > m.rc_radial) {
+        m.rc_angular > m.rc_radial) {
         return false;
     }
     if (!of_the_neighbor(m.coef_radial, m.types) || !of_the_neighbor(m.coef_angular, m.types)) return false;
@@ -92,6 +92,7 @@ bool architecture_of(const MirapModel& m, Architecture& a) {
         }
         a.zbl.insert(a.zbl.end(), z, z + 4);
     }
+    a.takeover = m.takeover;
     try {
         a.complete();
     } catch (const std::invalid_argument&) {

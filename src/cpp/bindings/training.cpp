@@ -161,6 +161,7 @@ nb::object session_model(const calculators::MirapModel& model, const std::vector
     d["rc_radial"] = a.rc_radial;
     d["rc_angular"] = a.rc_angular;
     d["zbl"] = a.zbl;
+    d["takeover"] = a.takeover;
     d["features"] = a.net_features();
     d["local"] = invariants(a.local);
     d["messages"] = nb::none();

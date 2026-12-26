@@ -249,7 +249,10 @@ def difference(found, expected):
     ],
 )
 def test_gradient_central_differences(compute, tier, types, zbl):
-    batch, model = make_batch(types), Model(tier, types, zbl)
+    gradient_by_differences(compute, make_batch(types), Model(tier, types, zbl))
+
+
+def gradient_by_differences(compute, batch, model):
     gradient = model.split(model.run(compute, batch)[4])
     rng = np.random.default_rng(3)
     for name, g in gradient.items():
@@ -275,8 +278,11 @@ def test_gradient_central_differences(compute, tier, types, zbl):
     "tier, types", [("M", 1), ("M", 3), ("XL", 1), ("XL", 3), ("X", 3)]
 )
 def test_forces_central_differences(compute, tier, types):
+    forces_by_differences(compute, make_batch(types), Model(tier, types))
+
+
+def forces_by_differences(compute, batch, model):
     """The forces and the virial against the energy of moved atoms."""
-    batch, model = make_batch(types), Model(tier, types)
     _, _, forces, virials, _ = model.run(compute, batch)
     rng = np.random.default_rng(4)
     n, h = len(batch["species"]), 2e-5
@@ -314,7 +320,10 @@ def test_zero_errors_have_no_slope(compute):
 
 @pytest.mark.parametrize("tier", [*TIERS, *PLAIN])
 def test_gpu_as_processor(tier):
-    batch, model = make_batch(3), Model(tier, 3)
+    on_gpu_as_processor(make_batch(3), Model(tier, 3))
+
+
+def on_gpu_as_processor(batch, model):
     expected = model.run(_core.testing.mirap_session, batch)
     found = model.run(gpu().mirap_session, batch)
     assert found[0] == pytest.approx(expected[0], rel=1e-12)
@@ -325,8 +334,9 @@ def test_gpu_as_processor(tier):
         assert difference(g, expected[name]) < 1e-10, name
 
 
-def mirap_model(tier, types, zbl=True):
-    """A tier with random parameters, and the same model in mirap."""
+def mirap_model(tier, types, zbl=True, **others):
+    """A tier with random parameters, and the same model in mirap, with other
+    settings."""
     pytest.importorskip("mirap")
     import torch
     from mirap.model import MIRAPConfig, MIRAPModel
@@ -336,6 +346,7 @@ def mirap_model(tier, types, zbl=True):
         "cutoff_radial": RADIAL,
         "cutoff_angular": ANGULAR,
         "preset": tier.rstrip("0"),
+        **others,
     }
     if tier == "X":
         settings["xnet"] = {"cutoff": EQUIVARIANT}
@@ -349,6 +360,9 @@ def mirap_model(tier, types, zbl=True):
         tables = ("zizj", "a_inv", "rc_inner", "rc_outer")
         table = torch.stack([getattr(theirs, f"zbl_{t}_pair") for t in tables], -1)
         model.architecture["zbl"] = table.ravel().tolist()
+    if others.get("zbl_takeover"):
+        table = [theirs.takeover_rin_pair, theirs.takeover_rout_pair]
+        model.architecture["takeover"] = torch.stack(table, -1).ravel().tolist()
     trained = {k: p for k, p in theirs.named_parameters() if p.requires_grad}
     assert {k: list(p.shape) for k, p in trained.items()} == model.shapes
     with torch.no_grad():
@@ -429,9 +443,9 @@ def test_gradient_of_x_whatever_is_kept(monkeypatch, keep, chunk):
     check_gradient(gpu().mirap_session, "X", 3, True)
 
 
-def check_gradient(compute, tier, types, zbl):
+def check_gradient(compute, tier, types, zbl=True, **others):
     """Every tensor of the gradient, and what comes before it, against mirap."""
-    model, theirs, trained = mirap_model(tier, types, zbl)
+    model, theirs, trained = mirap_model(tier, types, zbl, **others)
     import torch
 
     batch = make_batch(types)

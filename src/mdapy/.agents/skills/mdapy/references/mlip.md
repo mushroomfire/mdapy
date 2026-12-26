@@ -56,6 +56,8 @@ errors.rmse()  # {"energy": eV/atom, "forces": eV/Å, "virial": eV/atom}
 `mdapy.mlip.train_mirap("folder", "train.xyz", valid=0.1)` trains on a GPU, NVIDIA or
 AMD, with the GPU part of MDAPY; the result has `.model`, the file for `MIRAP(...)`, and `.errors`. See `mlip/training.md`.
 
+- A model that is wrong at short distances needs frames that have them. Only where the data cannot be
+  extended: `settings={"model": {"zbl_takeover": "auto"}}`, with `preset` given.
 - Test on frames that are not in the training set nor cut from the same trajectory.
 - A small force error does not prove a potential. Compute lattice constant, elastic constants,
   defect energies and phonons against the DFT, `mdapy.mlip.Validation` does it, and run

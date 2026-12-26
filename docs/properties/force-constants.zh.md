@@ -87,7 +87,7 @@ dft.write("FORCE_CONSTANTS")  # 供 phonopy 使用
 
 ### 需要多少个超胞 { #how-many-supercells }
 
-使用 `"finite"` 时，`displaced_supercells` 返回的超胞数刚好够用：fcc 和 bcc 一个，hcp 两个，L1<sub>2</sub> 三个；没有对称性时，晶胞中每个原子六个。
+使用 `"finite"` 时，`displaced_supercells` 返回的超胞数刚好够用：fcc 和 bcc 一个，hcp 两个，L1<sub>2</sub> 三个；没有对称性时，晶胞中每个原子六个。如果你的计算有磁矩，请把它们作为 `magmoms` 列加到晶胞上，因为磁矩会降低对称性，与 [`phonons`](phonons.md) 相同。
 
 使用 `"random"` 时，由 `count` 决定。fcc 一组就够了。没有对称性时，n 个原子的晶胞至少需要 3n 组。如果构型太少，不能确定全部力常数，`force_constants` 抛出 `InvalidParameter`，并说明能确定多少个。
 
@@ -216,4 +216,4 @@ $$
 - [固态氩的晶格动力学](../examples/argon.md)用本页的工具，从几个有位移的超胞中的力一直算到热导率。
 - phonopy 文档中的 [`FORCE_CONSTANTS` 格式](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants)。
 
-<!-- translated from 76d1ce42c7c3 -->
+<!-- translated from 1591295fdc51 -->

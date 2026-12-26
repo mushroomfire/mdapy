@@ -92,6 +92,21 @@ def held(system):
 
 
 slanted, alloy = leaning(crystal), leaning(crconi)
+
+
+def rod(system, cutoff):
+    """A crystal cut into bricks along z alone, and across it so thin that an
+    atom meets several images of another."""
+    a = 3.6
+    across, along = int(np.ceil((cutoff + 1.5) / a)), int(np.ceil(8 * cutoff / a))
+    cut = build_crystal("fcc", a, elements="Cu", repeat=(across, across, along))
+    assert cut.box.matrix[0, 0] < 2.0 * (cutoff + 1.0)
+    counts = _domain.grid(comm.Get_size(), cut.box.matrix, np.ones(3, dtype=bool))
+    assert tuple(counts) == (1, 1, comm.Get_size())
+    elements = np.random.default_rng(1).choice(sorted(set(system["element"])), len(cut))
+    return cut.with_columns(element=list(elements))
+
+
 CASES = {
     "nve": (crystal, eam, {}),
     # atoms on the slanted faces of the box, on which side they are by
@@ -102,6 +117,20 @@ CASES = {
     "slanted held x": (alloy, equivariant, held(alloy)),
     "film": (film, eam, {"ensemble": "nvt", "temperature": 300}),
     "npt": (crystal, eam, {"ensemble": "npt", "temperature": 300, "pressure": 1.0}),
+    # the ghosts and the lists kept while the box changes shape, and in a box
+    # whose vectors that are not cut are periodic within the reach of the ghosts
+    "slanted npt": (slanted, eam, {"ensemble": "npt", "temperature": 300,
+                                   "pressure": 0.0, "barostat": "tri"}),
+    "npt tri": (crystal, eam, {"ensemble": "npt", "temperature": 300, "pressure": 1.0,
+                               "barostat": "tri"}),
+    "shear": (crystal, eam, {"ensemble": "nvt", "temperature": 300,
+                             "controls": [Deform(xy=0.5, zz=-0.3)]}),
+    "npt rod": (rod(crystal, eam.cutoff), eam,
+                {"ensemble": "npt", "temperature": 300, "pressure": 0.0,
+                 "barostat": "aniso"}),
+    "npt rod message": (rod(crconi, message.cutoff), message,
+                        {"ensemble": "npt", "temperature": 600, "pressure": 0.0,
+                         "barostat": "aniso"}),
     # atoms of two masses, whose noise gives up shares by mass
     "langevin": (crystal.with_columns(
                      mass=np.where(np.arange(len(crystal)) % 3 == 0, 254.184, 63.546)),
@@ -196,7 +225,7 @@ for name, (system, potential, options) in CASES.items():
 
 # a restart file written after 20 of the 40 steps, read by as many processes
 path = comm.bcast(str(files / "md.restart"))
-for name in ("langevin", "mirap", "mirap message"):
+for name in ("langevin", "npt tri", "npt rod message", "mirap", "mirap message"):
     if name not in CASES:
         continue
     system, potential, options = CASES[name]

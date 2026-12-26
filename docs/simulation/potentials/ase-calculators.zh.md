@@ -63,6 +63,12 @@ potential.compute(system, ("energy", "forces", "virial"))
 
 **转换。** 每次计算都用 [`from_ase`](../../structures/interop/ase.md) 或 [`to_ase`](../../structures/interop/ase.md) 转换原子。ASE 的计算器自己搜索近邻，所以它在 MDAPY 中的 `cutoff` 为 0，传给它的近邻列表也不会使用。
 
+**磁矩。** ASE 的计算器把体系的 `magmoms` 列作为初始磁矩。
+
+**固定的原子。** 在 MDAPY 中，ASE 的计算器返回完整的力，`movable` 列固定的原子也不例外，这与 MDAPY 的所有计算器相同。
+
+**何时重新计算。** 只要原子没有变化，ASE 就保留上一次的结果。对于 ASE 中的 MDAPY 计算器，只要它可能读取的任何一个数组有变化，包括磁矩 `magmoms`，就会重新计算。
+
 ## 错误 { #errors }
 
 在 ASE 中，如果要求 MDAPY 计算器不能计算的性质，会抛出 ASE 的 `PropertyNotImplementedError`。在 MDAPY 中，如果要求 ASE 计算器不能计算的性质，会抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
@@ -72,4 +78,4 @@ potential.compute(system, ("energy", "forces", "virial"))
 - [计算器接口](calculators.md)。
 - [ASE 计算器](https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html)。
 
-<!-- translated from 873857adeed5 -->
+<!-- translated from 150650fb53bf -->

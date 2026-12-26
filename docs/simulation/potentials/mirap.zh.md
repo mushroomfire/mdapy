@@ -47,7 +47,7 @@ descriptors = potential.descriptors(aluminum)  # (N, D)
 
 **准确度。** 用双精度时，能量和力与 mirap 的结果一致，只差舍入误差。在 GPU 上用混合精度时，原子能量与双精度的结果相差不到 1e-5 eV，力相差不到 1e-4 eV/Å。用同样的原子重复计算，不管哪种精度，得到的结果每一位都相同。
 
-**热流。** 用 [Green–Kubo](../../properties/green-kubo.md) 或 [HNEMD](../../properties/hnemd.md) 计算热导率时，模型最多只能有一个消息层。这时原子的维里与 mirap 的相同，可以由它们得到热流。消息层更多时，原子的维里加起来仍然等于总维里，但不能再用来计算热流，所以这两种方法会拒绝这样的模型。
+**热流。** 用 [Green–Kubo](../../properties/green-kubo.md) 或 [HNEMD](../../properties/hnemd.md) 计算热导率时，模型最多只能有一个消息层。这时原子的维里与 mirap 的相同，可以由它们得到热流。消息层更多时，原子的维里加起来仍然等于总维里，但不能再用来计算热流，所以这两种方法会拒绝这样的模型。在 CPU 上，有消息层的模型只在你要求 `atomic_virials` 时才计算原子的维里，因为在有一个消息层时，这比只算总维里更费时间。
 
 ## 蒙特卡洛交换原子 { #monte-carlo-of-swaps }
 
@@ -79,7 +79,7 @@ result = potential.compute(iron, ("energy", "forces", "mforces"))
 
 ## MIRAP-X { #mirap-x }
 
-MIRAP-X 在 MIRAP 的描述符上增加了等变消息层，因此更准确，但也慢得多。它的模型只能在 GPU 上运行，用法与其他 MIRAP 模型一样。已发布的模型可以从 [MIRAP_models 的 1.1 版](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1)下载。你自己训练的模型，用 `mirap export model.pt mirap-x.txt` 写成文件，这需要 mirap 1.2.0 或更新的版本。
+MIRAP-X 在 MIRAP 的描述符上增加了等变消息层，因此更准确，但也慢得多。它的模型只能在 GPU 上运行，用法与其他 MIRAP 模型一样。已发布的模型可以从 [MIRAP_models 的 1.1 版](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1)下载。你也可以用 [`train_mirap`](../../mlip/training.md) 和 `preset="X"` 训练自己的模型，它会写出模型文件。如果用 mirap 训练，就用 `mirap export model.pt mirap-x.txt` 写成文件，这需要 mirap 1.2.0 或更新的版本。
 
 <!-- skip-test -->
 ```python
@@ -109,6 +109,8 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 | `MDAPY_MIRAP_BLAS` | `1` | 设为 `0` 时，不用 cuBLAS，改用 MDAPY 自己的矩阵乘法 |
 | `MDAPY_MIRAP_TF32` | `0` | 设为 `1` 时，在混合精度下，cuBLAS 用尾数为 10 位的 TF32 格式计算乘法。这样更快，但精度较低，而且需要 Ampere 或更新的 GPU。没有 cuBLAS 时不起作用 |
 
+**多个进程共用一块 GPU。** 同一个分子动力学模拟或能量最小化的各个进程会平分这块 GPU 的显存。在多个进程上运行的并行回火、`neb` 和路径积分不会这样做。如果它们的进程共用一块 GPU，请把 `MDAPY_MIRAP_KEEP` 设得更小，或设为 `0`。
+
 **不支持的功能。** Green–Kubo 和 HNEMD 会拒绝 MIRAP-X 模型，因为它的原子维里只保证加起来等于总维里，不能用来计算热流。蒙特卡洛交换原子和 `descriptors` 也不能用于这类模型。
 
 **多块 GPU。** 在[多个进程](../processes.md#with-a-gpu-each)上结果相同，但每块 GPU 还要为幽灵原子计算所有的层。幽灵原子是自己那部分盒子周围的原子的副本。已发布的模型，截断半径是 6 Å，再加上 4 层、每层 5 Å，所以幽灵原子要向每一侧延伸 52 Å。范围这么大，除非盒子比它大得多，否则 MIRAP-X 用多块 GPU 快不了多少。
@@ -129,4 +131,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu 等 (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 78eadabe4202 -->
+<!-- translated from 2cdf1ea8fcb9 -->

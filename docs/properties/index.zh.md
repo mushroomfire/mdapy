@@ -123,6 +123,7 @@ hide:
 
 - **[准谐近似](quasi-harmonic.md)** 热膨胀、体积模量、热容和 Gibbs 能。`quasi_harmonic`
 - **[自由能](free-energy.md)** 由经典原子构成的固体或液体的自由能。`free_energy` · *MD*
+- **[化学势差](chemical-potential.md)** 合金中两种元素的化学势之差，用来得到包含短程有序的固溶体的自由能。`chemical_potential_difference` · *MD*
 - **[熔点](melting-point.md)** 由同时含有晶体及其液体的盒子得到。`melting_point` · *MD*
 - **[冲击的 Hugoniot 曲线](shock-hugoniot.md)** 由已经完成的定容分子动力学运行得到。`shock_hugoniot`
 - **[二元相图](phase-diagram.md)** 由几种成分下的自由能得到。`binary_phase_diagram`
@@ -138,4 +139,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from a1f201011eaf -->
+<!-- translated from 0ae7b7d16b4c -->

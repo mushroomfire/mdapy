@@ -338,9 +338,9 @@ and `iterate` raise it when
   `ElectronicStopping` has no table for it;
 - the potential is a [MIRAP](potentials/mirap.md) model with experts, which are merged
   according to the composition;
-- the system has no `element` column, or has columns other than `element`, `id`, `mass` and
-  `movable`, such as `type`. New atoms would have no values in the other columns, so drop
-  those first;
+- the system has no `element` column, or has columns other than `element`, `id`, `mass`,
+  `image` and `movable`, such as `type`. New atoms would have no values in the other
+  columns, so drop those first;
 - the potential has magnetic moments;
 - a run has two `Deposit`, or one together with a `Deform`, a `Switch`, a `TwoTemperature`,
   a `SpinLangevin`, the heat field of

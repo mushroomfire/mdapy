@@ -105,7 +105,7 @@ of them.
 | `train` | list of `System`, or path | | | the frames to train on |
 | `valid` | list of `System`, path or float64 | 0.1 | | the validation frames, on which the errors are computed after each epoch, or the share of `train` to set aside for this |
 | `test` | list of `System`, or path | `None` | | frames on which only the final model is tested |
-| `preset` | str | `"M"` | | the size of the model, from the fastest to the most accurate: `"S"`, `"M"`, `"L"` or `"XL"`, which has a message layer |
+| `preset` | str | `"M"` | | the size of the model, from the fastest to the most accurate: `"S"`, `"M"`, `"L"`, `"XL"`, which has a message layer, or `"X"`, which is [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) with its equivariant message layers |
 | `elements` | sequence of str | `None` | | the elements of the model, by default those of the frames. With `start`, the elements to keep in `mirap.txt`: see [below](#starting-from-another-model) |
 | `cutoff_radial` | float64 | 6 | Å | the cutoff of the distances |
 | `cutoff_angular` | float64 | 5 | Å | the cutoff of the angles |
@@ -153,7 +153,7 @@ explained in [mirap's documentation](https://mushroomfire.github.io/mirap/).
 
 | Name | Type | Unit | Meaning |
 |---|---|---|---|
-| `model` | str | | the path of the model file, for [`MIRAP`](../simulation/potentials/mirap.md) and `pair_style mirap/kk` of LAMMPS |
+| `model` | str | | the path of the model file, for [`MIRAP`](../simulation/potentials/mirap.md) and, except for X, `pair_style mirap/kk` of LAMMPS |
 | `finished` | bool | | `False` when `max_hours` stopped the training; the same call continues it |
 | `errors` | dict | eV per atom, eV/Å, GPa | the errors of the final model for each of `"train"`, `"valid"` and `"test"`: `energy_rmse`, `energy_mae`, `forces_rmse`, `forces_mae`, `stress_rmse`, `stress_mae`. With more than 50 000 training frames, those of `"train"` are computed on 50 000 of them, drawn at random |
 | `table` | polars.DataFrame | as `errors` | a row for each epoch, or with the setting `eval_every` for every so many epochs, with `epoch`, `lr`, `loss` and the errors, named like `train_energy_rmse` or `valid_forces_mae` |
@@ -201,9 +201,10 @@ you trained a model with mirap itself, convert it with mirap 1.2.0 or newer:
 mirap export model.pt --training model.npz
 ```
 
-Some models have to be fine-tuned with mirap for now, because MDAPY [cannot train
-them](#what-is-not-there-yet). Among them are MIRAP-X and the released models of MPtrj and
-SPICE, in which the ZBL repulsion takes over at short distances (`zbl_takeover`).
+Some models of mirap have to be fine-tuned with mirap for now. These are its MIRAP-X models,
+and models in which the ZBL repulsion takes over at short distances (`zbl_takeover`), such
+as the released ones of MPtrj and SPICE. A MIRAP-X model that `train_mirap` trained can be
+fine-tuned here, from its `training.npz`.
 
 A few points decide whether fine-tuning works:
 
@@ -249,7 +250,9 @@ number of epochs, the call raises an error; only `max_hours` and `log` may chang
 
 Stopping does not change the result. With the same build of MDAPY and the same type of GPU,
 the same input gives the same model to the last bit, for the sizes S, M, L and XL. With
-another type of GPU, or another version of MDAPY or CUDA, the models differ slightly.
+another type of GPU, or another version of MDAPY or CUDA, the models differ slightly. Two
+equal trainings of X always differ slightly, because the threads of the GPU add up shared
+sums in a changing order, and the rounding depends on this order.
 
 ## Memory
 
@@ -266,6 +269,12 @@ about 50 neighbors each within 6 Å, it is
 
 If a step does not fit, make `batch_size` or `batch_atoms` smaller.
 
+X needs far more. A training on metals, with steps of 32 frames and 2000 atoms on average,
+took 14 GiB. MDAPY keeps as many intermediate values as the free memory holds and computes
+the others again, so a smaller GPU can train the same model in more time. If other programs
+share the GPU, lower the share that MDAPY keeps with the environment variable
+`MDAPY_MIRAP_KEEP`, from 0 to 1.
+
 The frames themselves stay in the memory of the computer, together with the vectors to all
 neighbors within `cutoff_radial`. Each vector takes 16 bytes, so a million atoms with 50
 neighbors need about 0.8 GB.
@@ -276,8 +285,8 @@ neighbors need about 0.8 GB.
 yet:
 
 - training on several GPUs;
-- other models: the size X, several message layers, magnetic models, models with
-  charges, and models with `zbl_takeover`;
+- other models: several message layers in XL, other numbers of channels, degrees or heads in
+  X, magnetic models, models with charges, and models with `zbl_takeover`;
 - extrapolation grades, one of the ways in which [active
   learning](active-learning.md#training-with-mirap) can choose frames.
 

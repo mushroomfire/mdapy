@@ -4,9 +4,9 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // The loss of a batch of frames and its gradient by the parameters of a MIRAP
-// model without message layers (S, M, L) or with one (XL), written once over a
-// Backend: the processor (mirap_gradient.cpp, the reference of the tests) or the
-// GPU (train/gradient.cu).
+// model without message layers (S, M, L), with one (XL) or with equivariant ones
+// (X), written once over a Backend: the processor (mirap_gradient.cpp, the
+// reference of the tests) or the GPU (train/gradient.cu), which alone has X.
 //
 // With S^b_klm = sum_j chi f_k Y_lm and R^b_k = sum_j chi f_k over the
 // neighbors j of element b, the moments are A_clm = sum_bk C^b_kc S^b_klm over
@@ -32,6 +32,10 @@
 //   G_j[k, c] = sum_i chi f_k sum_lm (-1)^l Y_lm(r_ji) dE/dA_i[c, lm],
 //   dE/dh_j[c] = sum_k W_kc G_j[k, c],   dE/dW_kc = sum_j h_j[c] G_j[k, c].
 //
+// The equivariant layers of X stand between the features of the local part and the
+// net as the message layer does; they are a part of its own of the Backend, which
+// goes through the same two passes (EquivariantTraining).
+//
 // Real is the number of the products over the atoms, float or double. The
 // energies, the virials, the loss and its slopes by them are double in both.
 //
@@ -49,6 +53,8 @@
 //   multiply_each(count, a_step, b_step, c_step, ta, ...)
 //                  the same for count matrices A, B, C, each a_step, b_step, c_step
 //                  numbers after the one before
+//   equivariant<Real>(architecture, layout)
+//                  the EquivariantTraining, or std::invalid_argument
 
 #pragma once
 
@@ -118,6 +124,16 @@ struct Invariants {
     }
 };
 
+// The equivariant layers of MIRAP-X (MirapEquivariant of calculators/mirap.h) as they
+// are trained, the embedding of the elements, type_dim numbers, on its own.
+struct EquivariantSizes {
+    int channels = 0;  // 0: none
+    int l_max = 0, orders = 0, layers = 0, basis = 0, hidden = 0, heads = 0, ffn = 0, type_dim = 0;
+    double cutoff = 0;
+    std::vector<int> paths, gaunt_at;
+    std::vector<double> gaunt;
+};
+
 struct Architecture {
     int types = 0, basis = 0, modes = 0;
     Invariants local;
@@ -131,11 +147,14 @@ struct Architecture {
     // messages.widths[0] channels; none where message_basis is 0.
     int message_basis = 0, message_hidden = 0;
     Invariants messages;
+    EquivariantSizes equivariant;  // in the place of the message layer
 
     // of the local part: its invariants, then the two normalizers
     int features() const { return local.features + 2; }
     // of the net, but for the embedding
-    int net_features() const { return features() + (message_basis > 0 ? messages.features : 0); }
+    int net_features() const {
+        return features() + (message_basis > 0 ? messages.features : 0) + equivariant.channels;
+    }
 
     void complete() {
         if (basis < 1 || basis > kMaxBasis || types < 1 || neurons.empty() ||
@@ -148,6 +167,23 @@ struct Architecture {
             if (message_hidden < 1 || messages.widths[1] > messages.widths[0]) {
                 throw std::invalid_argument("a message layer this training does not support");
             }
+        }
+        const EquivariantSizes& x = equivariant;
+        if (x.channels > 0) {
+            bool fits = message_basis == 0 && x.l_max > 0 && x.orders >= 0 && x.orders <= x.l_max && x.layers > 0 &&
+                        x.basis > 0 && x.hidden > 0 && x.heads > 0 && x.channels % x.heads == 0 && x.ffn > 0 &&
+                        x.type_dim > 0 && x.cutoff > 0 && x.cutoff <= rc_angular && !x.paths.empty() &&
+                        x.paths.size() % 3 == 0 && x.gaunt_at.size() == 4 * x.gaunt.size();
+            for (std::size_t k = 0; fits && k < x.paths.size(); ++k) fits = x.paths[k] >= 0 && x.paths[k] <= x.l_max;
+            for (std::size_t k = 0; fits && k < x.gaunt.size(); ++k) {
+                const int p = x.gaunt_at[4 * k];
+                fits = p >= 0 && p < static_cast<int>(x.paths.size() / 3);
+                for (int e = 0; fits && e < 3; ++e) {
+                    const int m = x.gaunt_at[4 * k + 1 + e];
+                    fits = m >= 0 && m <= 2 * x.paths[3 * p + e];
+                }
+            }
+            if (!fits) throw std::invalid_argument("equivariant layers this training does not support");
         }
         if (!zbl.empty() && zbl.size() != 4u * types * types) {
             throw std::invalid_argument("the ZBL table");
@@ -174,6 +210,15 @@ struct Layout {
     std::int64_t emb = 0, hidden_w[kMaxLayers] = {}, hidden_b[kMaxLayers] = {};
     std::int64_t w_out = 0, linear = 0;
     std::int64_t message_w1 = 0, message_emb = 0, message_w2 = 0, message_radial = 0;
+    struct Equivariant {
+        std::int64_t emb = 0, init_w = 0, init_b = 0, out = 0;
+        struct Layer {
+            std::int64_t rad1_w, rad1_b, rad2_w, rad2_b, att1_w, att1_b, att2_w, att2_b;
+            std::vector<std::int64_t> maps, mix, vec;  // of each order; of each degree, vec from 1 on
+            std::int64_t mix_b, path_w, pre, prod, norm, ffn1_w, ffn1_b, ffn2_w, ffn2_b, gate_w, gate_b;
+        };
+        std::vector<Layer> layers;
+    } equivariant;
     std::int64_t gate_emb = 0, gate_w1 = 0, gate_b1 = 0, gate_w2 = 0, gate_b2 = 0;
 
     explicit Layout(const Architecture& a) {
@@ -209,6 +254,7 @@ struct Layout {
             message_radial = add("mp.w_mp", {a.message_basis, channels});
             messages = add_readout("mp.readout.", a.messages);
         }
+        if (a.equivariant.channels > 0) add_equivariant(a);
         if (a.experts) {
             gate_emb = add("mole_emb", {a.types, a.gate_embedding});
             gate_w1 = add("mole_w1", {a.gate_embedding, a.gate_hidden});
@@ -219,6 +265,50 @@ struct Layout {
     }
 
 private:
+    void add_equivariant(const Architecture& a) {
+        const EquivariantSizes& x = a.equivariant;
+        const int C = x.channels, L = x.l_max, H = x.hidden, F = x.ffn;
+        const std::string root = "xnet.";
+        equivariant.emb = add(root + "type_emb", {a.types, x.type_dim});
+        equivariant.out = add(root + "xs_out", {L + 1, C});
+        equivariant.init_w = add(root + "init0.weight", {C, a.features() + x.type_dim});
+        equivariant.init_b = add(root + "init0.bias", {C});
+        for (int k = 0; k < x.layers; ++k) {
+            const std::string name = root + "layers." + std::to_string(k) + ".";
+            Equivariant::Layer y{};
+            y.path_w = add(name + "xs_prodw", {static_cast<std::int64_t>(x.paths.size() / 3), C});
+            y.pre = add(name + "xs_pre", {L + 1, C});
+            y.prod = add(name + "xs_prod", {L + 1, C});
+            y.norm = add(name + "xs_norm", {L + 1, C});
+            y.rad1_w = add(name + "rad1.weight", {H, x.basis + 2 * x.type_dim});
+            y.rad1_b = add(name + "rad1.bias", {H});
+            y.rad2_w = add(name + "rad2.weight", {(L + 1) * 2 * C, H});
+            y.rad2_b = add(name + "rad2.bias", {(L + 1) * 2 * C});
+            y.att1_w = add(name + "att1.weight", {H, H + 2 * C});
+            y.att1_b = add(name + "att1.bias", {H});
+            y.att2_w = add(name + "att2.weight", {x.heads, H});
+            y.att2_b = add(name + "att2.bias", {x.heads});
+            for (int m = 0; m <= x.orders; ++m) {
+                const std::string map = m == 0 ? "so2_0" : "so2_m." + std::to_string(m - 1);
+                y.maps.push_back(add(name + map + ".weight", {(L - m + 1) * C, (L - m + 1) * 2 * C}));
+            }
+            for (int l = 0; l <= L; ++l) {
+                y.mix.push_back(add(name + "mix." + std::to_string(l) + ".weight", {C, C}));
+                if (l == 0) y.mix_b = add(name + "mix.0.bias", {C});
+            }
+            y.ffn1_w = add(name + "ffn1.weight", {F, C});
+            y.ffn1_b = add(name + "ffn1.bias", {F});
+            y.ffn2_w = add(name + "ffn2.weight", {C, F});
+            y.ffn2_b = add(name + "ffn2.bias", {C});
+            y.gate_w = add(name + "gate.weight", {L * C, F});
+            y.gate_b = add(name + "gate.bias", {L * C});
+            y.vec.push_back(0);
+            for (int l = 1; l <= L; ++l) {
+                y.vec.push_back(add(name + "vec." + std::to_string(l - 1) + ".weight", {C, C}));
+            }
+            equivariant.layers.push_back(std::move(y));
+        }
+    }
     Readout add_readout(const std::string& name, const Invariants& a) {
         Readout to;
         for (int l = 1; l <= a.l_max; ++l) {
@@ -280,12 +370,17 @@ struct Outcome {
 
 // The matrices of the parameters, which Muon trains, and the ranges of the
 // rest: the modulation by the element, the embeddings, the gate, the biases, the
-// linear term, and what has a single row or column.
+// linear term, the scales of the equivariant layers, and what has a single row or
+// column.
 inline void parameter_groups(const Layout& at, std::vector<Matrices>& matrices, std::vector<Range>& rest) {
     for (const Parameter& p : at.list) {
         bool matrix = p.shape.size() > 1 && p.shape.back() > 1 && p.shape[p.shape.size() - 2] > 1;
         for (const char* start : {"gamma_", "beta_", "u_", "type_emb", "b_hidden", "lin_w", "mole_", "mp.type_emb"}) {
             if (p.name.rfind(start, 0) == 0) matrix = false;
+        }
+        if (p.name.rfind("xnet.", 0) == 0) {
+            const std::string leaf = p.name.substr(p.name.rfind('.') + 1);
+            if (leaf.rfind("xs_", 0) == 0 || leaf == "type_emb") matrix = false;
         }
         if (matrix) {
             const int rows = static_cast<int>(p.shape[p.shape.size() - 2]), columns = static_cast<int>(p.shape.back());
@@ -490,6 +585,36 @@ MDAPY_HD inline void put(const Pair<Real>& a, std::int64_t i, const Num& x) {
         a.p[a.half + i] = x.d[0];
     }
 }
+
+// The equivariant layers in the steps of a Gradient. Their edges are the pairs of the
+// batch within their cutoff, atom after atom; second: on numbers with their
+// derivatives along the direction of the atoms.
+template <class Real>
+struct EquivariantBatch {
+    std::int64_t atoms = 0;
+    const std::vector<int>* first = nullptr;  // on the host: the edges of atom i, first[i] .. first[i + 1] - 1
+    const std::int32_t* neighbors = nullptr;
+    const Real* vectors = nullptr;
+    const std::int32_t *species = nullptr, *frame = nullptr;
+    const Real *v = nullptr, *q = nullptr;  // dL/dF and dL/dW, read in the second pass
+};
+template <class Real>
+class EquivariantTraining {
+public:
+    virtual ~EquivariantTraining() = default;
+    virtual void load(const EquivariantBatch<Real>& batch) = 0;
+    // before the first pass: whether the second follows, which needs memory of its own
+    virtual void expect_second(bool second) = 0;
+    virtual void set_parameters(const Real* parameters) = 0;  // all, in the places of the Layout
+    // from the features of the local part in the rows of the input of the net the
+    // ones after them
+    virtual void forward(bool second, const Pair<Real>& input) = 0;
+    // from the slopes of the latter those of the former, added to them; in the second
+    // pass their derivatives alone, and the gradient added to that of all parameters
+    virtual void reverse(bool second, const Pair<Real>& input, const Pair<Real>& input_bar, Real* gradient) = 0;
+    // after the reverse of the first pass: adds to the forces and the virials of the atoms
+    virtual void forces(const ForceSums<Real>& forces, Real* virials) = 0;
+};
 
 // A ProductList where the threads read it.
 template <class Real>
@@ -1732,8 +1857,13 @@ public:
     void set_model(const Numbers& numbers) override {
         put_numbers(parameters_, numbers.parameters, at_.size);
         on_.upload(e_ref_, numbers.e_ref, a_.types);
-        put_numbers(q_mean_, numbers.q_mean, a_.net_features());
-        put_numbers(q_inv_std_, numbers.q_inv_std, a_.net_features());
+        // the features of the equivariant layers go to the net as they are
+        std::vector<double> mean(numbers.q_mean, numbers.q_mean + a_.net_features());
+        std::vector<double> inverse(numbers.q_inv_std, numbers.q_inv_std + a_.net_features());
+        std::fill(mean.end() - a_.equivariant.channels, mean.end(), 0.0);
+        std::fill(inverse.end() - a_.equivariant.channels, inverse.end(), 1.0);
+        put_numbers(q_mean_, mean.data(), a_.net_features());
+        put_numbers(q_inv_std_, inverse.data(), a_.net_features());
         on_.wait();
     }
 
@@ -1754,10 +1884,12 @@ public:
         w_ = in->w;
         batch_.restart();
         take_memory();
+        if (x_) x_->load({w_.n, &in->edges, in->edge_neighbors, in->edge_vectors, w_.species, w_.frame, w_.v, w_.q});
         on_.wait();
     }
 
     double step() override {
+        if (x_) x_->expect_second(true);
         values();
         on_.fill_zero(gradient_, at_.size);
         pass<Jet<Real, 1>>();
@@ -1767,6 +1899,7 @@ public:
     }
 
     double evaluate() override {
+        if (x_) x_->expect_second(false);
         values();
         return out_.loss;
     }
@@ -1798,6 +1931,7 @@ public:
 
     FeatureRanges feature_ranges() override {
         if (input_ == nullptr) throw std::invalid_argument("a step without a batch");
+        if (x_) x_->expect_second(false);
         coefficients_of_model();
         features<Real>();
         on_.each(w_.net_features, FeatureRange<Real>{w_, ranges_});
@@ -1852,6 +1986,9 @@ private:
         const std::int64_t* starts = nullptr;   // the first atom of each group
         std::int64_t piece_count = 0;
         int message_pairs = 1;  // that a team takes at a time
+        std::vector<int> edges;  // of the equivariant layers: EquivariantBatch
+        const std::int32_t* edge_neighbors = nullptr;
+        const Real* edge_vectors = nullptr;
         std::vector<std::int64_t> frames;
         std::vector<double> energy, virial, weight;
         std::vector<std::uint8_t> has_energy, has_virial;
@@ -1870,6 +2007,7 @@ private:
     Outcome out_;
     bool ready_ = false;  // the gradient is that of the last step
     std::unique_ptr<Optimizer<Real, Backend>> optimizer_;
+    std::unique_ptr<EquivariantTraining<Real>> x_;  // or none
     double* ranges_ = nullptr;
 
     Real *parameters_ = nullptr, *gradient_ = nullptr, *q_mean_ = nullptr, *q_inv_std_ = nullptr;
@@ -1900,6 +2038,7 @@ private:
         pass<Real>();
         on_.template teams<Real>(w_.n, PairForces<Real>::scratch(), PairForces<Real>{w_});
         if (messages()) on_.template teams<Real>(w_.n, MessageForces<Real>::scratch(), MessageForces<Real>{w_, m_});
+        if (x_) x_->forces(w_.force_sums, w_.virials);
         if (kIntegerForces) on_.each(3 * w_.n, w_.force_sums);
         on_.each(w_.frames_count, FrameSums<Real>{w_});
         slopes();
@@ -2001,6 +2140,7 @@ private:
             m_.radial = parameters_ + at_.message_radial;
             m_.emb = parameters_ + at_.message_emb;
         }
+        if (a_.equivariant.channels > 0) x_ = on_.template equivariant<Real>(a_, at_);
         w_.emb = parameters_ + at_.emb;
         w_.w_out = parameters_ + at_.w_out;
         w_.linear = parameters_ + at_.linear;
@@ -2174,6 +2314,27 @@ private:
             in.message_pairs = static_cast<int>(std::min<std::int64_t>(most, kMessagePairs<Real>));
         }
         if (kIntegerForces) w.force_sums.largest = ForceSums<Real>::largest_of(most_terms(b));
+        if (a_.equivariant.channels > 0) {
+            const Real* vectors = static_cast<const Real*>(b.vectors);
+            const Real reach = static_cast<Real>(a_.equivariant.cutoff * a_.equivariant.cutoff);
+            std::vector<std::int32_t> to;
+            std::vector<Real> along;
+            in.edges.assign(1, 0);
+            for (std::int64_t i = 0; i < n; ++i) {
+                for (std::int64_t k = i * w.slots; k < (i + 1) * w.slots; ++k) {
+                    for (std::int64_t p = b.first[k]; p < b.near[k]; ++p) {
+                        const Real* d = vectors + 3 * p;
+                        if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] >= reach) continue;
+                        to.push_back(b.neighbors[p]);
+                        along.insert(along.end(), d, d + 3);
+                    }
+                }
+                if (to.size() > (std::size_t(1) << 30)) throw std::invalid_argument("a batch of too many pairs");
+                in.edges.push_back(static_cast<int>(to.size()));
+            }
+            in.edge_neighbors = keep(in.memory, to);
+            in.edge_vectors = keep(in.memory, along);
+        }
         w.labels = numbers(in.memory, b.forces, 3 * n);
         w.weight = numbers(in.memory, b.weight, frames);
         in.frames.assign(b.frames, b.frames + frames + 1);
@@ -2209,11 +2370,12 @@ private:
     }
 
     // The most terms of a force: a pass over the pairs adds one for each pair to the
-    // atom and one for all of its own, and the messages are a second pass.
+    // atom and one for all of its own, and the messages, or the equivariant layers,
+    // are a second pass.
     std::int64_t most_terms(const Batch& b) const {
         std::vector<std::int64_t> terms(static_cast<std::size_t>(b.atoms), 1);
         for (std::int64_t p = 0; p < b.first[b.atoms * b.slots]; ++p) ++terms[b.neighbors[p]];
-        return *std::max_element(terms.begin(), terms.end()) * (messages() ? 2 : 1);
+        return *std::max_element(terms.begin(), terms.end()) * (messages() || a_.equivariant.channels > 0 ? 2 : 1);
     }
 
     // the memory of the steps on the batch
@@ -2338,6 +2500,7 @@ private:
     // C and the weights of the experts of each group, from the parameters as
     // they are now
     void coefficients_of_model() {
+        if (x_) x_->set_parameters(parameters_);
         host_ = fetch(parameters_, at_.local.mix[1]);
         for (int s = 0; s < 2; ++s) {
             const std::vector<double> c = coefficients(a_, at_, host_.data(), s);
@@ -2488,6 +2651,7 @@ private:
         using Sums = PairSums<Num, Real>;
         on_.template teams<Real>(w_.n, Sums::scratch(w_), Sums{w_, Sums::half(w_)});
         on_.template teams<Real>(w_.n, Moments<Num, Real>::scratch(w_), Moments<Num, Real>{w_});
+        if (x_) x_->forward(!std::is_same_v<Num, Real>, w_.input);
         if (!messages()) return;
         on_.multiply(false, false, w_.n, m_.hidden, w_.features, part<Num>(w_.input), w_.inputs,
                      parameters_ + at_.message_w1, m_.hidden, part<Num>(m_.z), m_.hidden, false);
@@ -2563,6 +2727,7 @@ private:
         on_.each(w_.n * w_.net_features, LinearReverse<Num, Real>{w_});
         if constexpr (second) element_gradients();
         if (messages()) messages_reverse<Num>();
+        if (x_) x_->reverse(second, w_.input, w_.input_bar, gradient_);
         using Reverse = MomentsReverse<Num, Real>;
         on_.template teams<Real>(w_.n, Reverse::scratch(w_), Reverse{w_, Reverse::half(w_)});
     }

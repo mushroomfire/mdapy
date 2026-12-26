@@ -49,6 +49,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 有些功能只有 MDAPY 自带的分子动力学才有。想配合 LAMMPS 的势函数使用它们，就加上 `engine="mdapy"`。这时由 MDAPY 移动原子，LAMMPS 在每一步计算力、能量和维里。这样就能使用：
 
 - [路径积分](pimd.md)（`beads`）和 `movable` 列；
+- `mass` 列中的质量与 LAMMPS 所用的不同，例如同位素的质量；
 - [`Switch`](switching.md) 和 [`Deposit`](deposition.md)；
 - `fix ttm` 做不到的 [`TwoTemperature`](two-temperature.md)，即以下任一情况：热容、热导率或耦合系数随温度变化，由电子接收 [`ElectronicStopping`](electronic-stopping.md) 的能量，与电子耦合的原子有几种质量，或者用在[带真空的盒子](two-temperature.md#in-a-box-with-vacuum)中；
 - 任意取向的盒子中的[壁面](walls.md)，以及只沿某些方向[固定](controls.md)的原子；
@@ -118,7 +119,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 | 由谁抛出 | 错误 | 什么时候 |
 |---|---|---|
-| 使用 LAMMPS 计算器的 `MolecularDynamics` | `InvalidParameter` | 有元素没有对应的原子类型；用 `movable` 列固定了原子；LAMMPS 拒绝执行命令；设了 `engine="mdapy"`，却要在多个进程上运行 |
+| 使用 LAMMPS 计算器的 `MolecularDynamics` | `InvalidParameter` | 有元素没有对应的原子类型；用 `movable` 列固定了原子；`mass` 列与 LAMMPS 中的质量相差超过 0.5 %；LAMMPS 拒绝执行命令；设了 `engine="mdapy"`，却要在多个进程上运行 |
 | | `ImportError` | 没有安装 LAMMPS 的 Python 模块 |
 | `run`、`iterate` | `InvalidParameter` | LAMMPS 做不到所要求的事。如果 `engine="mdapy"` 可以做到，错误信息会说明 |
 | `command` | `InvalidParameter` | 模拟在 MDAPY 中进行；LAMMPS 拒绝执行某条命令 |
@@ -126,4 +127,4 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 其他错误见[运行分子动力学](running.md#errors)。
 
-<!-- translated from 8ad5783e35c4 -->
+<!-- translated from 778dc7cffa98 -->

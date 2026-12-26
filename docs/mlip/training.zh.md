@@ -83,7 +83,7 @@ DFT 程序给出的总能量可以直接使用，数值再大也没关系。MDAP
 | `train` | `System` 列表或路径 | | | 训练用的构型 |
 | `valid` | `System` 列表、路径或 float64 | 0.1 | | 验证集，每个 epoch 之后在上面计算误差；也可以是一个比例，表示从 `train` 中留出多少作为验证集 |
 | `test` | `System` 列表或路径 | `None` | | 测试集，只用来检验最终的模型 |
-| `preset` | str | `"M"` | | 模型的大小，从最快到最准依次为 `"S"`、`"M"`、`"L"` 和 `"XL"`，最后一种带一个消息层 |
+| `preset` | str | `"M"` | | 模型的大小，从最快到最准依次为 `"S"`、`"M"`、`"L"`、`"XL"`（带一个消息层）和 `"X"`（即带等变消息层的 [MIRAP-X](../simulation/potentials/mirap.md#mirap-x)） |
 | `elements` | str 序列 | `None` | | 模型包含的元素，默认是构型中出现的元素。给出 `start` 时，表示 `mirap.txt` 中保留哪些元素，见[下文](#starting-from-another-model) |
 | `cutoff_radial` | float64 | 6 | Å | 距离项的截断半径 |
 | `cutoff_angular` | float64 | 5 | Å | 角度项的截断半径 |
@@ -126,7 +126,7 @@ train_mirap(
 
 | 名称 | 类型 | 单位 | 含义 |
 |---|---|---|---|
-| `model` | str | | 模型文件的路径，可以用于 [`MIRAP`](../simulation/potentials/mirap.md) 和 LAMMPS 的 `pair_style mirap/kk` |
+| `model` | str | | 模型文件的路径，可以用于 [`MIRAP`](../simulation/potentials/mirap.md) 和 LAMMPS 的 `pair_style mirap/kk`（X 除外） |
 | `finished` | bool | | 如果训练因为 `max_hours` 而停下，就是 `False`；重复同样的调用会继续训练 |
 | `errors` | dict | 每原子 eV、eV/Å、GPa | 最终模型在 `"train"`、`"valid"` 和 `"test"` 上各自的误差：`energy_rmse`、`energy_mae`、`forces_rmse`、`forces_mae`、`stress_rmse`、`stress_mae`。训练构型超过 50 000 个时，`"train"` 的误差只用随机抽取的 50 000 个构型计算 |
 | `table` | polars.DataFrame | 同 `errors` | 每个 epoch 一行；如果设置了 `eval_every`，就每隔这么多个 epoch 一行。包括 `epoch`、`lr`、`loss` 和各项误差，误差的列名形如 `train_energy_rmse`、`valid_forces_mae` |
@@ -165,7 +165,7 @@ train_mirap("cu-ni-2", "more.xyz", start="cu-ni/training.npz", epochs=30)
 mirap export model.pt --training model.npz
 ```
 
-有些模型 MDAPY [还不能训练](#what-is-not-there-yet)，目前只能用 mirap 微调，例如 MIRAP-X，以及已发布的 MPtrj 和 SPICE 模型，后两者在短距离处改用 ZBL 排斥势（`zbl_takeover`）。
+mirap 的有些模型目前只能用 mirap 微调：一是它的 MIRAP-X 模型，二是在短距离处改用 ZBL 排斥势（`zbl_takeover`）的模型，例如已发布的 MPtrj 和 SPICE 模型。由 `train_mirap` 训练的 MIRAP-X 模型可以在这里微调，从它的 `training.npz` 开始。
 
 微调能不能成功，关键在下面几点：
 
@@ -185,7 +185,7 @@ mirap export model.pt --training model.npz
 
 一个文件夹只对应一次训练。如果换了构型、`start` 或任何设置，包括 epoch 数，调用就会报错，只有 `max_hours` 和 `log` 可以改。
 
-中途停止不影响结果。对 S、M、L 和 XL 这几种大小的模型，只要 MDAPY 是同一次构建的，GPU 型号也相同，同样的输入就会得到逐位相同的模型。换了 GPU 型号，或者换了 MDAPY 或 CUDA 的版本，得到的模型会略有差别。
+中途停止不影响结果。对 S、M、L 和 XL 这几种大小的模型，只要 MDAPY 是同一次构建的，GPU 型号也相同，同样的输入就会得到逐位相同的模型。换了 GPU 型号，或者换了 MDAPY 或 CUDA 的版本，得到的模型会略有差别。大小为 X 时，两次相同的训练总会略有差别，因为 GPU 的各个线程往同一个和里累加时顺序不固定，而舍入与顺序有关。
 
 ## 内存和显存 { #memory }
 
@@ -200,6 +200,8 @@ mirap export model.pt --training model.npz
 
 如果显存放不下一个训练步，就减小 `batch_size` 或 `batch_atoms`。
 
+X 需要的显存多得多。在金属上的一次训练，每步 32 个构型，平均 2000 个原子，用了 14 GiB。MDAPY 把中间结果尽量留在空闲显存里，放不下的部分重新计算，所以显存较小的 GPU 也能训练同样的模型，只是用时更长。如果其他程序共用这块 GPU，可以用环境变量 `MDAPY_MIRAP_KEEP`（0 到 1）降低保留的比例。
+
 构型本身放在计算机的内存里，同时保存的还有每个原子到 `cutoff_radial` 内所有近邻的矢量。每个矢量占 16 字节，所以一百万个原子、每个原子 50 个近邻，大约需要 0.8 GB。
 
 ## 还不支持的功能 { #what-is-not-there-yet }
@@ -207,7 +209,7 @@ mirap export model.pt --training model.npz
 下面这些功能 [mirap](https://mushroomfire.github.io/mirap/) 都有，MDAPY 还没有：
 
 - 用多块 GPU 训练；
-- 训练其他模型，包括大小为 X 的模型、有多个消息层的模型、磁性模型、带电荷的模型，以及用 `zbl_takeover` 的模型；
+- 训练其他模型，包括有多个消息层的 XL 模型，通道数、阶数或注意力头数不同的 X 模型，磁性模型、带电荷的模型，以及用 `zbl_takeover` 的模型；
 - 外推等级，它是[主动学习](active-learning.md#training-with-mirap)挑选构型的方法之一。
 
 ## 错误 { #errors }
@@ -226,4 +228,4 @@ mirap export model.pt --training model.npz
 !!! quote "请引用"
     MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 0a591884481e -->
+<!-- translated from 6f02fbd27656 -->

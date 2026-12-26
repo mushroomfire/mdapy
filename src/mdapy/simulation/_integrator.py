@@ -55,8 +55,9 @@ _EV_PER_A3_TO_GPA = units.EV_PER_A3_TO_GPA
 _CHAIN = 3
 # the skin of the neighbor list kept between steps, in Å
 _SKIN = 1.0
-# the columns the dynamics changes, or leaves out of date
-_MOVING = ("positions", "velocities", "image", "forces", "atomic_energies",
+# the columns the dynamics changes, or leaves out of date, but for the images the
+# atoms came with, from which those of the dynamics go on
+_MOVING = ("positions", "velocities", "forces", "atomic_energies",
            "atomic_virials")  # fmt: skip
 # the components of a symmetric tensor in the order of LAMMPS: xx, yy, zz,
 # yz, xz, xy
@@ -303,7 +304,7 @@ _DEPOSIT_STREAM = 8  # of a Deposit (5 and 6 are those of magnetic moments)
 _PLACES = 100
 # what the systems of a run with a Deposit may tell of each atom, besides what
 # the dynamics gives: what an atom that arrives has too
-_OF_ARRIVALS = ("element", "id", "mass", "movable")
+_OF_ARRIVALS = ("element", "id", "mass", "movable", "image")
 
 
 def _fused(*arrays: np.ndarray) -> bool:
@@ -1256,6 +1257,7 @@ class _Native:
             and getattr(calculator, "_on_device", None) is not None
         )
         if self.__comm is None and on_gpu:
+            _gpu.alone()
             self.__atoms: Any = _device.DeviceAtoms(
                 calculator, system, x, v, masses, _SKIN, self.__movable, self.__rotation
             )
@@ -1444,6 +1446,8 @@ class _Native:
             matrix = matrix[[0, 2, 1]]
         box = Box(matrix, origin=lo @ r.T, pbc=self.__pbc)
         wrapped, image = box.wrap(self.__from_frame(self.__atoms.positions))
+        if "image" in self.__table.columns:
+            image = image + self.__table["image"].to_numpy()
         table = self.__table.with_columns(
             pl.Series("positions", wrapped, dtype=pl.Array(pl.Float64, 3)),
             pl.Series(
@@ -1714,7 +1718,8 @@ class _Native:
             raise InvalidParameter(
                 "the heat flux needs the centroid stress of each atom, which "
                 f"{type(calculator).__name__} does not give; EAM, the pair "
-                "potentials, NEP, Stillinger-Weber and Tersoff give it"
+                "potentials, MIRAP of at most one message layer (not MIRAP-X), NEP, "
+                "Stillinger-Weber and Tersoff give it"
             )
         # the energies of each atom with their velocities a half step on, as
         # the kick that ends the step gives them (Fan et al. 2019 drop them)
@@ -2228,7 +2233,8 @@ class _Native:
         ids = np.arange(self.__last_id + 1, self.__last_id + count + 1)
         self.__last_id += count
         new = pl.DataFrame({"element": elements, "id": ids, "mass": masses,
-                            "movable": [[True] * 3] * count})  # fmt: skip
+                            "movable": [[True] * 3] * count,
+                            "image": [[0] * 3] * count})  # fmt: skip
         schema = self.__table.schema
         self.__table = pl.concat([self.__table, new.select(list(schema)).cast(schema)])
         self.__rows = np.append(self.__rows, np.arange(first, first + count))
@@ -2764,14 +2770,13 @@ class _Native:
         prescribed = np.zeros((n, 3))
         added = np.zeros((n, 3))
         moves, watched, baths, bathed = [], [], [], []
-        constrained = adds = False
+        moved = adds = False
         for control in controls:
             mask = getattr(control, "mask", None)
             if mask is not None:
                 mask = self.__spread(mask)
             if isinstance(control, _controls.Hold):
                 free[mask] &= ~control.axes
-                constrained = constrained or bool(control.mask.any())
             elif isinstance(control, _controls.Langevin):
                 damping = (
                     control.damping
@@ -2800,15 +2805,15 @@ class _Native:
             elif isinstance(control, _controls.Move):
                 free[mask] = False
                 prescribed[mask] = control.velocity
-                constrained = constrained or bool(control.mask.any())
+                moved = moved or bool(control.mask.any())
                 moves.append(control.name)
                 watched.append(mask)
             else:
                 added[mask] += control.force
                 adds = True
-        if barostat and constrained:
+        if barostat and moved:
             raise InvalidParameter(
-                "a barostat with held or moved atoms is not supported"
+                "a barostat with atoms moved by a Move is not supported"
             )
         self.__free = None if free.all() else free
         self.__dof = self.__freedoms()
@@ -3215,7 +3220,7 @@ class _Native:
         if self.__b.style == "tri":
             self.__atoms.shear(0.5 * self.__dt, w)
         self.__atoms.scale(factor)
-        if self.__movable is not None:
+        if self.__free is not None:
             self.__atoms.restrict()
 
     def __remap(self) -> None:

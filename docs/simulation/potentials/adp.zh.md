@@ -83,7 +83,7 @@ $$
 
 ## 错误 { #errors }
 
-文件无法读取，或者其中的名称不是元素时，`ADP` 抛出 `InvalidParameter`。文件缺少下面的某一项，或者某一项有错时，抛出 `FileFormatError`：
+文件无法读取，或者其中的名称不是元素时，`ADP` 抛出 `InvalidParameter`。文件不存在时，这个异常同时也是 `FileNotFoundError`。文件缺少下面的某一项，或者某一项有错时，抛出 `FileFormatError`：
 
 - 元素的个数和名称；
 - 表的信息行，即 Nrho drho Nr dr cutoff，其中 Nrho 和 Nr 至少为 5，其他的值必须是正数；
@@ -95,4 +95,4 @@ $$
 !!! quote "请引用"
     [Mishin、Mehl 和 Papaconstantopoulos (2005)](../../reference/references.md#mishin2005)，以及所用势函数的论文。
 
-<!-- translated from 6430acc33e60 -->
+<!-- translated from 9fa66c458e95 -->

@@ -393,7 +393,10 @@ A `Check` can do more:
 If you know a number, for example from an experiment, give it in `values`. It takes the
 place of the reference, which then does not compute this number. You can also pass labeled
 frames that the potential was never trained on as `test`. The table then contains their root
-mean square errors, for all frames together and for each `config_type`:
+mean square errors, for all frames together and for each `config_type`. The error of the
+virial is over its six independent components, as in the log of the training. If the
+potential gives a number that is not finite for one of these frames, the error is infinite
+and the potential fails the check:
 
 <!-- skip-test -->
 ```python
@@ -465,7 +468,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 | `states` | sequence of tuple | () | Temperatures in K and pressures in GPa, such as `(300, 0)` or `(1000, 0, "liquid")`. |
 | `checks` | sequence of Check | `METALS` | The checks, for example `SEMICONDUCTORS` or `ALLOYS`. If two have the same name, the later one is used. |
 | `tolerances` | dict | None | Your own tolerances, `{check: number}` or `{check: {quantity: number}}`. |
-| `atom_energies` | dict | None | The energy of each element in eV that was subtracted from the labels before the training. |
+| `atom_energies` | dict | None | The energy of each element in eV that was subtracted from the labels before the training. It must contain every element of `test`. |
 | `references` | str | None | Another folder for the numbers of the reference, so that several validations can share them. |
 | `max_force` | float64 | 0.01 | The force in eV/Å at which relaxations stop. |
 | `max_stress` | float64 | 0.05 | The stress in GPa at which the relaxation of a crystal stops. |

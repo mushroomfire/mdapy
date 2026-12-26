@@ -83,7 +83,7 @@ train = {
 
 The loop itself sets the training frames and the number of epochs. With `train_mirap` it
 sets a tenth of the frames aside for the validation errors, unless you give another
-`valid_ratio` above 0 or a `valid_xyz`.
+`valid_ratio`, between 0 and 1, or a `valid_xyz`.
 
 ## What a round does
 
@@ -117,8 +117,8 @@ return.
 **When the loop ends.** The loop ends after `rounds`, or earlier when it reaches the
 `target`. For this, the errors on the random frames plus their standard errors must be
 within `target` in two rounds in a row, and no run of these rounds may be broken. A `target`
-needs at least two structures in `starts`: the standard error compares the runs with each
-other, so with a single run it is not defined, and the loop goes on until `rounds`. With
+needs at least two structures in `starts`, because the standard error compares the runs with
+each other. You can give the same structure twice, as each run has its own seed. With
 `random=0` it also ends when it finds no new frame. The log says why the loop ended. To
 continue, run the same script with a larger `rounds` or another `target`.
 
@@ -308,7 +308,7 @@ So you save most with small cells in `starts`.
 | `closest` | float64 | 0.5 | | a run ends when two atoms are closer than this fraction of the sum of their covalent radii, as in [`check_frames`](checks.md) |
 | `hottest` | float64 | 10000 | K | a run ends when its atoms are hotter than this. The temperature comes from the `velocities` of the frames, if they have them |
 | `max_grade` | float64 | `None`; 10 with `mirap` | | the frames of a run after the first with a higher grade are not used. This needs `mirap`. `None` gives a [loop without grades](#without-grades) and is possible only with `random=1` |
-| `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or of one of them, at which the loop ends |
+| `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or of one of them, at which the loop ends. It needs at least two `starts` |
 | `rounds` | int32 | 10 | | the largest number of rounds |
 | `steps` | int32 | 20000 | | the number of optimizer steps of each training |
 | `atom_energies` | dict | `None` | eV | an energy for each element, which is subtracted from the labels in the training set. The labels in the folder stay as computed |
@@ -418,7 +418,7 @@ The program [mirap](https://github.com/mushroomfire/mirap) (`pip install pymirap
 the training instead of `train_mirap`. You need it for three things:
 
 - models that `train_mirap` [cannot train yet](training.md#what-is-not-there-yet), such as
-  the size X;
+  magnetic models;
 - fine-tuning a universal model, which the loop can do only with mirap;
 - choosing frames by their extrapolation grade.
 

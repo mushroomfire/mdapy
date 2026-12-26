@@ -79,6 +79,18 @@ axes x, y and z onto each other, as in cubic crystals. In crystals such as hcp, 
 turn by 60°, the two differ by the error of the finite differences, which is of the order of
 the displacement squared.
 
+**Magnetic moments.** A symmetry operation is used only if it takes every atom to one with
+the same moment. The moments come from the column `magmoms` of the system or from the
+`magmoms` of [`DFT`](../dft/dft.md). A cubic crystal with antiferromagnetic layers, for
+example, is only tetragonal. If the moments are vectors, or if `DFT` has `spin_orbit=True`,
+a rotation would have to turn the moments too. MDAPY then uses only the translations between
+atoms with equal moments, and the calculation takes longer. The `cell` of the result has the
+moments of `DFT` as its column `magmoms`.
+
+**Masses.** Atoms of one element may have different masses in the column `mass`. The force
+constants do not depend on them and keep their symmetry. The symmetry of the [group
+velocities](#group-velocities) takes them into account.
+
 With the calculator [`DFT`](../dft/dft.md), you can also get the force constants without a
 supercell, from the response of the electrons to each phonon. See
 [`ElectronicStructure.phonons`](../dft/dfpt.md).
@@ -87,9 +99,10 @@ supercell, from the response of the electrons to each phonon. See
 
 `primitive_cell(system, *, tolerance=1e-4)` returns the smallest cell that repeats to the
 same crystal, with short box vectors and the same origin. If the box is already primitive,
-you get `system` back unchanged. Two atoms count as the same when their element, type and
-mass agree. `tolerance` is how far, in Å, an atom may be from the place where a translation
-of the crystal puts it. The function also works for a [sheet](sheets.md).
+you get `system` back unchanged. Two atoms count as the same when their element, type, mass
+and magnetic moment (`magmoms`) agree. `tolerance` is how far, in Å, an atom may be from the
+place where a translation of the crystal puts it. The function also works for a
+[sheet](sheets.md).
 
 ## Results
 

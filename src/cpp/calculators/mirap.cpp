@@ -1257,7 +1257,7 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
                    const index_t* neighbors, const std::int8_t* shifts, double* energies,
                    double* forces, double* virials, const Control& control,
                    const std::int64_t* given, const double* moments, double* fields,
-                   std::int64_t centers) {
+                   std::int64_t centers, bool atomic) {
     check(model, n, species, moments);
     const std::size_t layers = model.messages.size();
     const bool centred = centers >= 0 && centers < n;
@@ -1277,9 +1277,10 @@ void compute_mirap(const MirapModel& model, std::int64_t n, const std::int32_t* 
     // the stages: all of a block at once and the forces; or, with message
     // layers, the descriptors; per layer its features and moments; the net; per
     // layer its backward and that of its features; the descriptors backwards; the
-    // forces; with virials and one layer the three passes of its centroid
-    // virials, each with its forces
-    const bool centroid = virials != nullptr && layers == 1;
+    // forces; with the virials of the atoms and one layer the three passes of
+    // its centroid virials, each with its forces, which only move virial
+    // between atoms: their sum over the atoms is zero
+    const bool centroid = virials != nullptr && atomic && layers == 1;
     const std::int64_t stages =
         layers == 0 ? 2 : 4 + 4 * static_cast<std::int64_t>(layers) + (centroid ? 6 : 0);
     std::int64_t stage_now = 0;

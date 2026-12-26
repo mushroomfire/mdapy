@@ -79,6 +79,34 @@ class VineyardResult(Result):
         return float(out) if out.ndim == 0 else out
 
 
+def _same_elements(initial: System, saddle: System) -> None:
+    """The check that the two states of an event hold the same atoms, in any order.
+
+    Parameters
+    ----------
+    initial, saddle : System
+        The initial state and the saddle point.
+
+    Raises
+    ------
+    InvalidParameter
+        For another number of atoms, or of the atoms of an element or, without
+        elements, of a type.
+    """
+    if len(initial) != len(saddle):
+        raise InvalidParameter(
+            f"the states have {len(initial)} and {len(saddle)} atoms"
+        )
+    for name in ("element", "type"):  # numbers of types only without elements
+        if name in initial.table.columns and name in saddle.table.columns:
+            kinds = (np.sort(np.array(s[name]).astype(str)) for s in (initial, saddle))
+            if not np.array_equal(*kinds):
+                raise InvalidParameter(
+                    f"the states must hold the same atoms: their {name}s differ"
+                )
+            break
+
+
 def _hessian(system: System, calculator: Calculator, displacement: float) -> np.ndarray:
     """(3N, 3N) second derivatives of the energy in eV/Å², from central
     differences of the forces, made symmetric."""
@@ -131,8 +159,8 @@ def vineyard_rate(
         The initial state, a minimum of the energy, periodic, with a ``mass``
         or an ``element`` column.
     saddle : System
-        The saddle point, the same atoms in the same box, such as the image of
-        highest energy of ``neb`` with the climbing image.
+        The saddle point, the same atoms, in any order, in the same box, such
+        as the image of highest energy of ``neb`` with the climbing image.
     calculator : Calculator
         Computes the energy and the forces.
     displacement : float64, optional
@@ -149,17 +177,19 @@ def vineyard_rate(
     Raises
     ------
     InvalidParameter
-        If a state is not periodic in every direction, the two differ in
-        their atoms or their box, there are fewer than two atoms, the
+        If a state is not periodic in every direction, the two differ in the
+        number, elements or masses of their atoms or in their box, an atom has
+        neither an element nor a mass, there are fewer than two atoms, the
         displacement is not positive, the calculator does not compute the
         energy and the forces, the initial state has a mode of negative
         curvature, or the saddle point has not exactly one.
     """
     if not (initial.box.pbc.all() and saddle.box.pbc.all()):
         raise InvalidParameter("both states must be periodic in every direction")
-    if len(initial) != len(saddle):
+    _same_elements(initial, saddle)
+    if not np.allclose(*(np.sort(_masses(s)) for s in (initial, saddle)), rtol=1e-6):
         raise InvalidParameter(
-            f"the states have {len(initial)} and {len(saddle)} atoms"
+            "the states must hold the same atoms: their masses differ"
         )
     if len(initial) < 2:
         raise InvalidParameter("an event needs two atoms or more")

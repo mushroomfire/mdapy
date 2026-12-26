@@ -83,8 +83,9 @@ with plot.style():
 
 `vineyard_rate` 在下面几种情况会抛出 `InvalidParameter`：
 
-- 某个状态不是在每个方向上都是周期的，或者既没有 `mass` 列，也没有 `element` 列；
-- 两个状态的原子数或盒子不同，或者原子少于两个；
+- 某个状态不是在每个方向上都是周期的，或者有原子既没有元素也没有质量；
+- 两个状态的原子数、元素、类型、质量或盒子不同（原子的顺序可以不同）；
+- 原子少于两个；
 - `displacement` 不为正；
 - 计算器不能计算能量和力；
 - 初态有曲率为负的模式，或者鞍点的这种模式不是恰好一个。
@@ -106,4 +107,4 @@ $$
 !!! quote "请引用"
     [Vineyard (1957)](../reference/references.md#vineyard1957)。
 
-<!-- translated from 8ccd87a9c6da -->
+<!-- translated from a9ee851c5de4 -->

@@ -82,6 +82,16 @@ computes `free_energy`, MDAPY therefore uses it as the energy. In the other dire
 [`to_ase`](../../structures/interop/ase.md). A calculator of ASE searches for its neighbors
 itself. In MDAPY its `cutoff` is therefore 0, and it ignores a neighbor list that you pass.
 
+**Magnetic moments.** A calculator of ASE gets the `magmoms` column of the system as the
+initial moments.
+
+**Held atoms.** In MDAPY, a calculator of ASE returns the full forces, also on atoms that a
+`movable` column holds, as every calculator of MDAPY does.
+
+**When ASE computes again.** ASE keeps the last results as long as the atoms are the same. A
+calculator of MDAPY in ASE computes again when any array of the atoms changes that it may
+read, also the moments `magmoms`.
+
 ## Errors
 
 In ASE, a property that the MDAPY calculator does not compute raises

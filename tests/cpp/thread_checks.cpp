@@ -136,8 +136,9 @@ void loops_and_reductions() {
 
 void idle_and_partial_pools() {
     // Regions right after each other, after the workers fall asleep, with
-    // fewer chunks than workers, and with the pool resized in between.
-    for (int threads : {8, 3, 8}) {
+    // fewer chunks than workers, with the pool resized in between, and with more
+    // threads than cores, where most regions end before many workers begin.
+    for (int threads : {8, 3, 64, 8}) {
         mdapy::set_num_threads(threads);
         for (int round = 0; round < 300; ++round) {
             const std::int64_t n = 1 + round % 17;
@@ -571,6 +572,28 @@ void swaps(Make&& make) {
     }
 }
 
+// Each atom alone turned into the other species: the same energies for any
+// thread count.
+void singles(const Pairs& p, double reach, const mdapy::monte_carlo::MakeEnergy& make) {
+    std::vector<std::int64_t> atoms(static_cast<std::size_t>(p.n));
+    std::vector<std::int32_t> to(atoms.size());
+    for (std::size_t i = 0; i < atoms.size(); ++i) {
+        atoms[i] = static_cast<std::int64_t>(i);
+        to[i] = 1 - p.species[i];
+    }
+    std::vector<double> first;
+    for (int threads : kThreads) {
+        mdapy::set_num_threads(threads);
+        std::vector<double> changes(atoms.size());
+        mdapy::monte_carlo::single_changes(
+            reach, make, p.n, p.species.data(), p.positions.data(), p.matrix,
+            p.pairs.offsets.data(), p.pairs.neighbors.data(), p.pairs.shifts.data(), p.n,
+            atoms.data(), to.data(), changes.data());
+        if (first.empty()) first = changes;
+        check(changes == first, "changes of single atoms are the same for any thread count");
+    }
+}
+
 void calculators() {
     // EAM with smooth analytic tables
     const double cutoff = 4.5;
@@ -607,14 +630,13 @@ void calculators() {
             p.pairs.offsets.data(), p.pairs.neighbors.data(), p.pairs.shifts.data(), {{0, 1}},
             nullptr, 3, max_distance);
     };
+    const mdapy::monte_carlo::MakeEnergy of_eam = [&](const mdapy::monte_carlo::Rows& rows) {
+        return std::make_unique<mdapy::monte_carlo::EamSwaps>(eam, rows);
+    };
     swaps([&](double max_distance) {
-        return chain_of(
-            eam.elements, eam.cutoff,
-            [&](const mdapy::monte_carlo::Rows& rows) {
-                return std::make_unique<mdapy::monte_carlo::EamSwaps>(eam, rows);
-            },
-            max_distance);
+        return chain_of(eam.elements, eam.cutoff, of_eam, max_distance);
     });
+    singles(p, eam.cutoff, of_eam);
 
     // NEP with random parameters and ZBL
     mdapy::calculators::NepModel nep;
@@ -650,16 +672,15 @@ void calculators() {
         nep.zbl.insert(nep.zbl.end(), row, row + 12);
     }
     nep.prepare();
+    const mdapy::monte_carlo::MakeEnergy of_nep = [&](const mdapy::monte_carlo::Rows& rows) {
+        return std::make_unique<mdapy::monte_carlo::NepSwaps>(
+            nep, rows, p.positions.data(), p.matrix, p.pairs.offsets.data(),
+            p.pairs.neighbors.data(), p.pairs.shifts.data());
+    };
     swaps([&](double max_distance) {
-        return chain_of(
-            nep.types, nep.cutoff(),
-            [&](const mdapy::monte_carlo::Rows& rows) {
-                return std::make_unique<mdapy::monte_carlo::NepSwaps>(
-                    nep, rows, p.positions.data(), p.matrix, p.pairs.offsets.data(),
-                    p.pairs.neighbors.data(), p.pairs.shifts.data());
-            },
-            max_distance);
+        return chain_of(nep.types, nep.cutoff(), of_nep, max_distance);
     });
+    singles(p, nep.cutoff(), of_nep);
 
     const std::size_t n = static_cast<std::size_t>(p.n);
     std::vector<double> first[2][3];

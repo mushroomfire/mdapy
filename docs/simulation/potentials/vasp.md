@@ -57,9 +57,20 @@ appear in the system. The POTCAR has the same order. The forces that `compute` r
 again in the order of your system.
 
 **INCAR values.** You can use Python values: `True` and `False` become `.TRUE.` and
-`.FALSE.`, and a sequence becomes numbers separated by spaces. The calculator does not sort
-such a list. If you pass a `MAGMOM` with one value per atom, write it in the order of the
-POSCAR.
+`.FALSE.`, and a sequence becomes numbers separated by spaces.
+
+**Tags with values for each atom.** Give these tags in the order of the atoms of your
+system, as a sequence or as text such as `"2*5.0 2*0.0"`. The calculator writes them in the
+order of the POSCAR. They are `MAGMOM`, with one or three values for each atom, `M_CONSTR`
+and `EFOR`, with three, and `PHON_BORN_CHARGES`, with nine. Tags that name atoms by their
+number, such as `LOCPROJ`, are written as you give them, so count the atoms in the order of
+the POSCAR. The calculator does not use a `magmoms` column of the system. Give the moments
+in `MAGMOM`.
+
+**Left-handed boxes.** The POSCAR of such a box has **b** and **c** swapped. The tags that
+belong to the lattice vectors follow them: `DIPOL`, `IDIPOL`, `QSPIRAL`, `NGY` and `NGZ`,
+`NGYF` and `NGZF`, and `NKREDY` and `NKREDZ`. Vectors such as `EFOR`, `M_CONSTR` and `SAXIS`
+are along x, y and z, and stay as they are.
 
 ## Errors
 
@@ -70,6 +81,8 @@ POSCAR.
 
 - `InvalidParameter` when it does not know the folder of the POTCARs, or finds no POTCAR for
   an element;
+- `InvalidParameter` when the POSCAR has the atoms in another order than the system, and a
+  tag with values for each atom has the wrong number of values or text that is not numbers;
 - `MissingProperty` when the system has no `element` column;
 - [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
   when VASP stops with an error or its electronic steps do not converge. The error contains

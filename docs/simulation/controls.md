@@ -125,8 +125,13 @@ The diagram of [a time step](ensembles.md#how-mdapy-integrates) shows where each
 acts.
 
 **Held and moved atoms.** Their velocities are set at the start of the run and stay the
-same. Neither the forces nor the thermostat change them. A barostat or a `Deform` cannot run
-together with held or moved atoms, because the changing box would carry the walls with it.
+same. Neither the forces nor the thermostat change them.
+
+**With a barostat.** Atoms held by `Hold` or by a `movable` column keep their place relative
+to the box, so they move when the box changes. The pressure is that of all atoms, but its
+kinetic part counts only the directions along which atoms can move. A barostat does not work
+with `Move`, because the changing box would carry the wall with it, and in LAMMPS not with
+`Hold` either. A `Deform` works with neither.
 
 **Temperature.** The temperature in `thermo`, which the thermostat also controls, counts
 only the directions along which atoms can move, without those that a control or a `movable`
@@ -193,7 +198,8 @@ The controls themselves raise `InvalidParameter` for:
 - an atom that is both held and moved, is moved by two controls, is in two baths, or is
   moved and in a bath;
 - two controls with the same name;
-- held or moved atoms with a barostat or a `Deform`;
+- atoms moved by `Move` with a barostat, in LAMMPS also held atoms with a barostat, and held
+  or moved atoms with a `Deform`;
 - a `Langevin` bath with `"nvt"`, `"npt"` or `"nphug"`, and any control with `"msst"`;
 - on the GPU, more than 31 groups in one run, counting those of `Move`, of `Langevin` and
   the `mask` of an `ElectronicStopping` or a `TwoTemperature`;

@@ -95,11 +95,12 @@ deform the box, or indent and shock the crystal during a run.
 
 ## Atoms held still
 
-To keep some atoms from moving for the whole simulation, give the system a `movable`
-column. It is an (N, 3) bool array, like the selective dynamics of VASP: an atom does not
-move along the directions where its value is False. The temperature then counts only the
-directions in which atoms can move. This works in MDAPY's dynamics only, so a LAMMPS
-calculator needs `engine="mdapy"`.
+To keep some atoms from moving for the whole simulation, give the system a `movable` column.
+It is an (N, 3) bool array, like the selective dynamics of VASP: an atom does not move along
+the directions where its value is False. The temperature then counts only the directions in
+which atoms can move. This works in MDAPY's dynamics only, so a LAMMPS calculator needs
+`engine="mdapy"`. A barostat moves these atoms with the box, so that they keep their place
+relative to it.
 
 ## Open boundaries
 
@@ -165,7 +166,7 @@ md.run(
 | Parameter of `run` | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `ensemble` | str | `"nve"` | | `"nve"`, `"nvt"`, `"npt"` or `"nph"`, or for a shock `"nphug"` or `"msst"`: see [Ensembles](ensembles.md) |
-| `temperature` | float64 or (float64, float64) | | K | the target of the thermostat for `"nvt"` and `"npt"`; two values, for the start and the end of the run, heat or cool the system |
+| `temperature` | float64 or (float64, float64) | | K | the target of the thermostat for `"nvt"` and `"npt"`; two values, for the start and the end of the run, heat or cool the system. With `beads`, `"nve"` takes it too |
 | `pressure` | float64 or (float64, float64) | | GPa | the target of the barostat for `"npt"`, `"nph"` and `"nphug"`; two values, for the start and the end, change it along the run (not for `"nphug"`) |
 | `barostat` | str | `"iso"` | | how the box may change: `"iso"`, `"aniso"`, `"tri"`, `"xy"`, `"x"`, `"y"` or `"z"`: see [Barostats](ensembles.md#barostats) |
 | `thermostat` | str | `"nose-hoover"` | | `"nose-hoover"`, a chain of thermostats, or `"langevin"`, friction and random forces: see [Thermostats](ensembles.md#thermostats) |
@@ -259,7 +260,7 @@ runs whole cascades.
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `system` | `System` | the atoms and the box as they are now, with `velocities` and `image` columns, and `timestep` and `time` in `info`. The other columns of the starting system are kept, except forces and energies, which would be out of date |
+| `system` | `System` | the atoms and the box as they are now, with `velocities` and `image` columns, and `timestep` and `time` in `info`. The other columns of the starting system are kept, except forces and energies, which would be out of date. The images continue from those of the starting system, so the unwrapped positions stay continuous over several simulations |
 | `thermo` | polars `DataFrame` | the thermodynamic state of all the runs so far, one row per record |
 | `frames` | tuple of `System` | the atoms kept by `save_every` in all the runs so far, each with the same columns as `system` |
 | `step` | int64 | the number of the current time step |
@@ -279,9 +280,11 @@ those that some ensembles and controls add.
 | `set_pka` | `InvalidParameter` | an energy that is not positive; a direction that is not three finite numbers, or is zero; an index that is not an atom; both `index` and `element`; an element no atom is |
 | | `MissingProperty` | a system without masses or elements; `element` for a system without elements |
 | `run`, `iterate` | `InvalidParameter` | a negative number of steps; an unknown ensemble, barostat or thermostat; a damping, `thermo`, `save_every` or `seed` that is not positive; `thermostat_damping=math.inf` without beads; `keep_momentum=True` without the `"langevin"` thermostat in `"nvt"` or `"npt"`, or with atoms held or moved |
+| | | a `temperature` with `"nve"` (without `beads`) or `"nph"`, or a `pressure` with `"nve"` or `"nvt"`, because these ensembles do not control them. To give the atoms a temperature at the start, use `velocities` |
 | | | a thermostat without a positive temperature or with no atom free to move; a barostat without a pressure, or in MDAPY with a calculator without virials, or for `"nph"` and `"nphug"` with atoms at zero temperature (no velocities) |
 | | | a barostat in a box that is periodic neither in every direction nor along its first two vectors; `"x"`, `"y"` or `"z"` in a box that is not periodic along that axis, or whose first vector is not along x or second not in the xy plane |
 | | | `"nphug"` with two pressures, a temperature, Langevin dynamics or a `Langevin` control, `"xy"` or a box that is not periodic; a `hugoniot` that is not three numbers with a positive volume, or that is given to an ensemble other than `"nphug"` and `"msst"`; the errors of `"msst"`, in [Multiscale shock technique](msst.md#errors) |
+| | a warning | an option that the run does not use: a `thermostat` or `barostat` that the ensemble does not have, or a `seed` without the `"langevin"` thermostat |
 | | `CalculationFailed` | in MDAPY, the energy or the forces stop being finite |
 | `iterate` | `InvalidParameter` | no `save_every`. It checks its options at once and raises the other errors of `run` while you read its frames |
 | `run`, `iterate`, `velocities`, `command` | `InvalidParameter` | called while the frames of an `iterate` are being read |

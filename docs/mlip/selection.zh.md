@@ -79,6 +79,7 @@ with plot.style():
 
 - `points` 不是 (M, D)，或者含有非有限值；
 - `count` 不在 0 到 M 之间，或 `start` 不是某个点的索引；
+- `count` 大于互不相同、也与 `selected` 不同的点的个数；
 - 设了 `start=None` 却没有给出 `selected`。
 
 点少于两个、含有非有限值，或 `count` 不在 1 到 D 之间时，`principal_components` 抛出 `InvalidParameter`。
@@ -95,4 +96,4 @@ $$
 
 主成分是 $M$ 个点的协方差矩阵 $\frac{1}{M-1} \sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^\mathsf{T}$ 的本征矢量，其中 $\bar{\mathbf x}$ 是这些点的平均值。它们按本征值从大到小排列，本征值就是沿该主成分的方差。
 
-<!-- translated from ab5862a2be62 -->
+<!-- translated from 4c6fbf228e90 -->

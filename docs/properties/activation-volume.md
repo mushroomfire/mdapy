@@ -114,7 +114,7 @@ first, in a cell so large that the event does not feel its periodic images.
 `activation_volume` raises `InvalidParameter` when
 
 - one of the states is not periodic in every direction;
-- the two states have different numbers of atoms or different boxes;
+- the two states differ in the number or the elements of their atoms, or in their box;
 - the calculator does not compute the energy and the virial;
 - the elastic constants are not of shape (6, 6), or cannot be inverted.
 

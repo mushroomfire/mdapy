@@ -3428,6 +3428,10 @@ public:
     // reach further and are computed whole. Magnetic models run on one process
     // (fits).
     bool thin() const override { return !magnetic() && !net_; }
+    void release_kept() override {
+        if (net_) net_->release();
+    }
+    std::int64_t chunks() const override { return net_ ? net_->chunks() : 0; }
     bool reverse() const override { return thin(); }
     bool gathered() const override { return thin(); }
     int stages() const override { return thin() ? steps() : 1; }
@@ -3435,17 +3439,18 @@ public:
                        bool energy, bool virial, bool heat) override {
         if (stage < 0 || stage >= stages()) return;
         if (thin()) {
-            step(stage, atoms, neighbors, box, energy || heat, virial || heat, true);
+            step(stage, atoms, neighbors, box, energy || heat, virial || heat, heat, true);
         } else {
-            evaluate(atoms, neighbors, box, energy || heat, virial || heat);
+            evaluate(atoms, neighbors, box, energy || heat, virial || heat, heat);
         }
     }
 
     // After step k the features of layer k, of the atoms, to the ghosts; after
-    // the steps back dE / dh, with the virial also g^a (step), from the ghosts.
+    // the steps back dE / dh, with the virials of each atom also g^a (step), from
+    // the ghosts.
     // All of these arrays are allocated in the first step: none of the others
     // moves them.
-    std::vector<Move> moves(int stage, bool virial) override {
+    std::vector<Move> moves(int stage, bool atomic) override {
         const int layers = static_cast<int>(model_.messages.size());
         if (!thin() || stage < 0 || stage >= 2 * layers) return {};
         const bool back = stage >= layers;
@@ -3454,7 +3459,7 @@ public:
         Move move{back, std::is_same_v<Real, float>, {}};
         if (back) {
             move.parts.push_back({layers_[k].hbar.data(), features, 1, run_.pitch});
-            if (virial && layers == 1) {
+            if (atomic && layers == 1) {
                 move.parts.push_back({directions_.data(), 3 * features, 1, run_.pitch});
             }
         } else {
@@ -3465,15 +3470,17 @@ public:
 
     void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
                  bool atomic) override {
-        (void)atomic;  // the virial of each atom is that of the processor
-        evaluate(atoms, neighbors, box, energy, virial);
+        evaluate(atoms, neighbors, box, energy, virial, atomic);
     }
 
     // All the atoms have energies, on many processes the ghosts computed whole
     // with the atoms of the process, as one system, whose energies and virials
     // are summed over these.
-    void evaluate(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial) {
-        for (int k = 0; k < steps(); ++k) step(k, atoms, neighbors, box, energy, virial, false);
+    void evaluate(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
+                  bool atomic) {
+        for (int k = 0; k < steps(); ++k) {
+            step(k, atoms, neighbors, box, energy, virial, atomic, false);
+        }
     }
 
     // The steps of a computation, between which the ghosts of a process need
@@ -3485,12 +3492,12 @@ public:
     // buffers and list (run_, list_, views_) they go on with. centred: the
     // first owned atoms alone have energies, else all.
     void step(int at, Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy, bool virial,
-              bool centred) {
+              bool atomic, bool centred) {
         Atoms::Impl& a = atoms.impl();
         Neighbors::Impl& l = neighbors.impl();
         const MirapModel& m = model_;
         const int layers = static_cast<int>(m.messages.size());
-        const bool centroid = virial && layers == 1;
+        const bool centroid = virial && atomic && layers == 1;
         if (at == 0) {
             fits(a, l);
             const std::int64_t n = a.n, centers = centred ? a.active() : n;
@@ -3508,7 +3515,7 @@ public:
         }
         const Run<Real>& r = run_;
         if (r.m == 0) {
-            nothing(at, a, energy, virial);
+            nothing(at, a, energy, virial, atomic);
             return;
         }
         double* energies = energy ? a.energies.data() : nullptr;
@@ -3556,21 +3563,23 @@ public:
         }
         a.has_energies = energy;
         a.has_virials = virial;
+        a.has_atomic_virials = virial && (atomic || layers != 1);
     }
 
     // The steps of a process that holds no atoms: its ghosts, which may pass on
     // those of others, get nothing from it.
-    void nothing(int at, Atoms::Impl& a, bool energy, bool virial) {
+    void nothing(int at, Atoms::Impl& a, bool energy, bool virial, bool atomic) {
         const int layers = static_cast<int>(model_.messages.size());
         if (at >= layers && at < 2 * layers) {
             layers_[2 * layers - 1 - at].hbar.zero();
-            if (virial && layers == 1) directions_.zero();
+            if (virial && atomic && layers == 1) directions_.zero();
         }
         if (at + 1 < steps()) return;
         a.forces.zero();
         if (virial) a.virials.zero();
         a.has_energies = energy;
         a.has_virials = virial;
+        a.has_atomic_virials = virial && (atomic || layers != 1);
     }
 
     void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) override {

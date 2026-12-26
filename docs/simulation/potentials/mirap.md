@@ -76,7 +76,10 @@ calculation with the same atoms, you get exactly the same bits, in either precis
 [Green–Kubo](../../properties/green-kubo.md) or [HNEMD](../../properties/hnemd.md), the
 model must have at most one message layer. The virials of the atoms are then those of mirap,
 from which the heat flux follows. With more message layers they still add up to the total
-virial, but they no longer give the heat flux, so both methods refuse the model.
+virial, but they no longer give the heat flux, so both methods refuse the model. On the
+processor, a model with message layers computes the virials of the atoms only when you ask
+for `atomic_virials`, because with one layer they take more time than the total virial
+alone.
 
 ## Monte Carlo swaps of atoms { #monte-carlo-of-swaps }
 
@@ -128,9 +131,10 @@ code is optimized for them.
 MIRAP-X adds equivariant message layers to the descriptor of MIRAP. This makes it more
 accurate but also much slower. Its models run only on the GPU, and you use them like any
 other MIRAP model. You can download the released models from [version 1.1 of
-MIRAP_models](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1). For a model
-of your own, write the file with `mirap export model.pt mirap-x.txt`, which needs mirap
-1.2.0 or newer.
+MIRAP_models](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1). You can train
+a model of your own with [`train_mirap`](../../mlip/training.md) and `preset="X"`, which
+writes the model file. If you train with mirap, write the file with
+`mirap export model.pt mirap-x.txt`, which needs mirap 1.2.0 or newer.
 
 <!-- skip-test -->
 ```python
@@ -147,9 +151,9 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 ```
 
 In double precision the energies, forces and virials agree with those of mirap to rounding.
-Two runs with the same atoms also agree to rounding, but not to the last bit. If you
-train a MIRAP-X model yourself, give it the size of the released ones: 64 channels, degree
-and order 4, and 4 heads. MDAPY cannot compute other sizes.
+Two runs with the same atoms also agree to rounding, but not to the last bit. If you train a
+MIRAP-X model with mirap, give it the size of the released ones: 64 channels, degree and
+order 4, and 4 heads. MDAPY cannot compute other sizes.
 
 **Memory.** To save time, MDAPY keeps as many intermediate values as fit into the free
 memory of the GPU and computes the others again when it needs them. You do not have to set
@@ -168,6 +172,11 @@ You can change both with environment variables, which MDAPY reads when it prepar
 | `MDAPY_MIRAP_KEEP` | `1` | the share of the intermediate values to keep, from 0 to 1, as far as the free memory allows. `0` needs the least memory, which helps when other programs use the same GPU |
 | `MDAPY_MIRAP_BLAS` | `1` | `0` uses MDAPY's own matrix products instead of cuBLAS |
 | `MDAPY_MIRAP_TF32` | `0` | `1` lets cuBLAS compute the products in mixed precision in the TF32 format, which has 10 bits of mantissa. This is faster but less exact, and needs an Ampere GPU or a newer one. Without cuBLAS it has no effect |
+
+**Several processes on one GPU.** The processes of one molecular dynamics run or
+minimization divide the memory of the GPU evenly. Parallel tempering, `neb` and path
+integrals on many processes do not. If their processes share a GPU, set `MDAPY_MIRAP_KEEP`
+lower, or to `0`.
 
 **What it does not support.** Green–Kubo and HNEMD refuse a MIRAP-X model, because the
 virials of its atoms only add up to the total virial and do not give the heat flux. Monte

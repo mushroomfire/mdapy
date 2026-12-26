@@ -294,6 +294,53 @@ void make_model_swaps(monte_carlo::SwapChain* chain, const Model& model, Species
         bytes_of(mask), seed, max_distance);
 }
 
+using Atoms = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+
+// atoms: (C,) and to: (C,) the species that each of them alone becomes.
+template <class Swaps, class Model>
+nb::object single_changes(const Model& model, Species species, Positions positions, Matrix matrix,
+                          Offsets offsets, Neighbors neighbors, Shifts shifts, Atoms atoms,
+                          Species to) {
+    int types;
+    double cutoff;
+    if constexpr (std::is_same_v<Swaps, monte_carlo::EamSwaps>) {
+        types = model.elements;
+        cutoff = model.cutoff;
+    } else {
+        types = model.types;
+        cutoff = model.cutoff();
+    }
+    check_swaps(types, species, positions, offsets, neighbors, shifts, std::nullopt);
+    const auto n = static_cast<std::int64_t>(species.shape(0));
+    if (atoms.shape(0) != to.shape(0)) throw std::invalid_argument("a species for each atom");
+    for (std::size_t k = 0; k < atoms.shape(0); ++k) {
+        if (atoms.data()[k] < 0 || atoms.data()[k] >= n || to.data()[k] < 0 ||
+            to.data()[k] >= types) {
+            throw std::invalid_argument("no such atom or species");
+        }
+    }
+    const auto make = [&](const monte_carlo::Rows& rows) -> std::unique_ptr<monte_carlo::SwapEnergy> {
+        if constexpr (std::is_same_v<Swaps, monte_carlo::EamSwaps>) {
+            return std::make_unique<Swaps>(model, rows);
+        } else {
+            return std::make_unique<Swaps>(model, rows, positions.data(), matrix.data(),
+                                           offsets.data(), neighbors.data(), shifts.data());
+        }
+    };
+    double* changes;
+    const std::size_t shape[1] = {atoms.shape(0)};
+    nb::object out = new_array(1, shape, changes);
+    run_released(
+        [&](const Control& control) {
+            monte_carlo::single_changes(cutoff, make, n, species.data(), positions.data(),
+                                        matrix.data(), offsets.data(), neighbors.data(),
+                                        shifts.data(), static_cast<std::int64_t>(shape[0]),
+                                        atoms.data(), to.data(), changes, control);
+        },
+        nb::none(), nullptr);
+    return out;
+}
+
 nb::tuple run_swaps(monte_carlo::SwapChain& chain, std::int64_t batches, std::int64_t first,
                     double kt, nb::handle progress, const CancelToken* cancel) {
     monte_carlo::SwapCounts counts;
@@ -1159,12 +1206,15 @@ const double* moments_of(const std::optional<Positions>& moments, std::int64_t n
 // Energies (n), forces (n x 3) and, with virial, the virials of the atoms
 // (n x 3 x 3, else None); with moments, also minus the derivative of the energy
 // by them (n x 3). With centers, the first centers atoms alone have energies.
+// Without atomic, the sum (3 x 3) of the virials of the first owned atoms, or of
+// all, in their place: what each has then only adds up, and stays here.
 nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
                         Positions positions, Matrix matrix, Offsets offsets, Neighbors neighbors,
                         Shifts shifts, bool virial, nb::handle progress, const CancelToken* cancel,
                         const std::optional<Reverse>& reverse,
                         const std::optional<Positions>& moments,
-                        const std::optional<std::int64_t>& centers) {
+                        const std::optional<std::int64_t>& centers, bool atomic,
+                        const std::optional<std::int64_t>& owned) {
     check_input(model.types, species, positions, offsets, neighbors, shifts);
     const auto n = static_cast<std::int64_t>(species.shape(0));
     const std::int64_t centres = centers ? centres_of(*centers, species) : n;
@@ -1175,7 +1225,18 @@ nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
     const std::size_t shape3[3] = {static_cast<std::size_t>(n), 3, 3};
     nb::object e = new_array(1, shape1, energies);
     nb::object f = new_array(2, shape2, forces);
-    nb::object w = virial ? new_array(3, shape3, virials) : nb::none();
+    const std::int64_t summed = owned ? centres_of(*owned, species) : n;
+    const std::size_t square[2] = {3, 3};
+    double* total = nullptr;
+    std::vector<double> shares;
+    nb::object w = nb::none();
+    if (virial && atomic) {
+        w = new_array(3, shape3, virials);
+    } else if (virial) {
+        w = new_array(2, square, total);
+        shares.resize(9 * static_cast<std::size_t>(n));
+        virials = shares.data();
+    }
     nb::object b = moments ? new_array(2, shape2, fields) : nb::none();
     const std::int64_t* given = reverse_of(reverse, neighbors);
     run_released(
@@ -1183,9 +1244,15 @@ nb::tuple compute_mirap(const calculators::MirapModel& model, Species species,
             calculators::compute_mirap(model, n, species.data(), positions.data(), matrix.data(),
                                        offsets.data(), neighbors.data(), shifts.data(), energies,
                                        forces, virials, control, given, magnetic, fields,
-                                       centres);
+                                       centres, atomic);
         },
         progress, cancel);
+    if (total != nullptr) {
+        std::fill(total, total + 9, 0.0);
+        for (std::size_t k = 0; k < 9 * static_cast<std::size_t>(summed); ++k) {
+            total[k % 9] += shares[k];
+        }
+    }
     return moments ? nb::make_tuple(e, f, w, b) : nb::make_tuple(e, f, w);
 }
 
@@ -1254,7 +1321,8 @@ void bind_calculators(nb::module_& m) {
           nb::arg("positions"), nb::arg("matrix"), nb::arg("offsets"), nb::arg("neighbors"),
           nb::arg("shifts"), nb::arg("virial") = true, nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr, nb::arg("reverse") = nb::none(),
-          nb::arg("moments") = nb::none(), nb::arg("centers") = nb::none());
+          nb::arg("moments") = nb::none(), nb::arg("centers") = nb::none(),
+          nb::arg("atomic") = true, nb::arg("owned") = nb::none());
     nb::class_<calculators::MeamPotential>(m, "MeamPotential")
         .def_ro("elements", &calculators::MeamPotential::elements)
         .def_ro("cutoff", &calculators::MeamPotential::cutoff);
@@ -1437,6 +1505,9 @@ void bind_calculators(nb::module_& m) {
                      [](const monte_carlo::SwapChain& chain) { return copied(chain.species()); })
         .def_prop_ro("origin",
                      [](const monte_carlo::SwapChain& chain) { return copied(chain.origin()); });
+    m.def("single_changes", &single_changes<monte_carlo::EamSwaps, calculators::EamPotential>);
+    m.def("single_changes", &single_changes<monte_carlo::NepSwaps, calculators::NepModel>);
+    m.def("single_changes", &single_changes<monte_carlo::MirapSwaps, calculators::MirapModel>);
     m.def("make_nep", &make_nep, nb::arg("sizes"), nb::arg("rc_radial"), nb::arg("rc_angular"),
           nb::arg("w0"), nb::arg("b0"), nb::arg("w1"), nb::arg("b1"), nb::arg("c_radial"),
           nb::arg("c_angular"), nb::arg("q_scaler"), nb::arg("zbl"));

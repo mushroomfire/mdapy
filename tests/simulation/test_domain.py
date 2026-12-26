@@ -39,7 +39,7 @@ from mdapy.simulation.controls import (
     Switch,
     Wall,
 )
-from simulation import processes
+from simulation import kept_lists, processes
 
 from calculators import gpu_stand_in
 from calculators.gpu_stand_in import stand_in
@@ -417,6 +417,41 @@ def test_a_run_on_gpus_is_the_run_of_one_gpu(monkeypatch, case):
     for split in processes.run(size, lambda rank: run(crystal, potential, options),
                                monkeypatch):  # fmt: skip
         same(split, alone)
+
+
+@pytest.mark.parametrize("size", [2, 4])
+@pytest.mark.parametrize("whole", [False, True])
+@pytest.mark.parametrize("shape", ["slanted", "thin"])
+@pytest.mark.parametrize(
+    "kick, shear, one",
+    [(0.03, 0.002, False), (0.003, 0.02, False), (0.12, 0.0005, True)],
+)
+def test_the_ghosts_are_kept_as_the_box_changes(
+    monkeypatch, size, whole, shape, kick, shear, one
+):
+    """With a GPU each the processes keep their ghosts while the box shears and
+    stretches, all until the same step, that of the bound, and have every pair
+    of their atoms until then: with a potential that needs ghosts within its
+    cutoff, and one that needs them within twice that; in a box cut along
+    several vectors, and in one so thin across the others that atoms meet
+    several images of another."""
+    monkeypatch.setattr(_gpu, "cuda", stand_in)
+    potential = LennardJones({"Cu": (0.4, 2.3)}, 4.0, device="cuda", precision="double")
+    if whole:
+        reach = _domain._reach
+        monkeypatch.setattr(_domain_device, "_reach", lambda *a, **k: (
+            2.0 * reach(*a, **k)[0], reach(*a, **k)[0]))  # fmt: skip
+    if shape == "thin":
+        system = build_crystal("fcc", 3.615, elements="Cu", repeat=(2, 2, 12))
+    else:
+        system = copper(6, tilt=0.2)
+    builds = processes.run(
+        size,
+        lambda rank: kept_lists.walk(processes.world(), potential, system, kick, shear,
+                                     one=one),
+        monkeypatch,
+    )  # fmt: skip
+    assert len(set(builds)) == 1 and 1 <= builds[0] <= 8
 
 
 def test_a_run_on_gpus_through_gpu_aware_mpi(monkeypatch):
@@ -1029,7 +1064,7 @@ def test_restart_files_do_not_depend_on_the_processes(monkeypatch, tmp_path, cas
         same(continued, whole)
 
 
-@pytest.mark.parametrize("case", ["langevin", "hnemd convective", "groups"])
+@pytest.mark.parametrize("case", ["langevin", "hnemd convective", "groups", "npt tri"])
 def test_restart_files_on_gpus_do_not_depend_on_the_processes(monkeypatch, tmp_path,
                                                               case):  # fmt: skip
     """Written by two processes on their GPUs, read by two and by one."""
@@ -1407,6 +1442,53 @@ def test_processes_that_share_a_gpu(monkeypatch, gpus, seen, given, nodes, warne
     assert all(part in text for part in warned)
 
 
+@pytest.mark.parametrize(
+    "gpus, nodes, free, held, expected",
+    [
+        ("aaaa", "nnnn", (9, 8, 8, 8), (1, 2, 3, 0), ((8, 6, 4),) * 4),
+        ("abab", "nnnn", (9, 7, 8, 6), (1, 2, 3, 0),
+         ((8, 4, 2), (6, 2, 2), (8, 4, 2), (6, 2, 2))),
+        # two nodes, whose GPUs may have one name
+        ("aaa", "nnm", (9, 9, 5), (1, 1, 2), ((9, 2, 2), (9, 2, 2), (5, 2, 1))),
+    ],
+    ids=["one", "two", "nodes"],
+)  # fmt: skip
+def test_the_memory_of_a_shared_gpu(monkeypatch, gpus, nodes, free, held, expected):
+    """Before a run by domains each process has the least free memory that one of
+    its GPU saw, what all of them hold there, and their number, after what an
+    earlier run kept was given back; a run alone has the GPU for itself."""
+    here = threading.local()
+
+    def memory():
+        assert here.released
+        return {"free": free[here.rank], "held": held[here.rank], "total": 16}
+
+    fake = types.SimpleNamespace(
+        device_count=lambda: len(set(gpus)),
+        device_properties=lambda: {"uuid": f"GPU-{gpus[here.rank]}"},
+        device_memory=memory,
+        share_memory=lambda *shares: here.shares.append(shares),
+    )
+    monkeypatch.setattr(_gpu, "cuda", lambda: fake)
+    monkeypatch.setattr(_gpu.platform, "node", lambda: nodes[here.rank])
+    monkeypatch.delenv("SLURM_GPUS_ON_NODE", raising=False)
+
+    def task(rank):
+        here.rank, here.shares, here.released = rank, [], False
+        potential = types.SimpleNamespace(
+            release_kept=lambda: setattr(here, "released", True)
+        )
+        calculator = types.SimpleNamespace(
+            _on_device=types.SimpleNamespace(potential=potential)
+        )
+        _gpu.share(processes.world(), calculator)
+        _gpu.alone()
+        return here.shares
+
+    found = processes.run(len(gpus), task, monkeypatch, one_gpu=False)
+    assert found == [[shares, (0, 0, 1)] for shares in expected]
+
+
 @pytest.mark.parametrize("what", ["dynamics", "minimization"])
 def test_a_shared_gpu_is_told_at_the_start(monkeypatch, what):
     from mdapy.simulation import minimize
@@ -1475,12 +1557,15 @@ def minimizations(tmp_path):
                   {"cell": "full", "max_steps": 100}, 2),
         "mirap message": (layered_alloy((4, 4, 6)), MIRAP(MIRAPS / "one_message.txt"),
                           {"max_steps": 100}, 2),
+        "mirap message cell": (layered_alloy((4, 4, 6)),
+                               MIRAP(MIRAPS / "one_message.txt"),
+                               {"cell": "full", "max_steps": 40}, 2),
     }  # fmt: skip
 
 
 @pytest.mark.parametrize(
     "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface", "film",
-             "mirap", "mirap message"]
+             "mirap", "mirap message", "mirap message cell"]
 )  # fmt: skip
 @pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):

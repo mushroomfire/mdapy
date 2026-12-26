@@ -113,7 +113,7 @@ other atoms with respect to its position ([Fan et al.
 `Tersoff` raises `InvalidParameter` for:
 
 - a file that cannot be read, that is in other units than metal, or whose values do not form
-  entries of 17;
+  entries of 17. For a missing file, the error is also a `FileNotFoundError`;
 - an entry with a word instead of a number, a number that is not finite, an m other than 1
   or 3, a negative parameter other than γ, λ3 and cos θ0, or D larger than R;
 - two entries for the same triplet, or a missing triplet of the elements that you use;

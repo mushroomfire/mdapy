@@ -31,7 +31,7 @@ eam = EAM.zhou(["Cu"])
 def nvt(temperature, comm):
     with MolecularDynamics(crystal, eam, timestep=0.002, comm=comm) as md:
         md.velocities(temperature, seed=1)
-        md.run(20, ensemble="nvt", temperature=temperature, seed=2)
+        md.run(20, ensemble="nvt", temperature=temperature)
         return md.system["positions"], md.thermo["temperature"].to_numpy()
 
 

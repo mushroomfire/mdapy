@@ -122,7 +122,7 @@ styles `sw/mod` and `sw/angle/table` of LAMMPS.
 `StillingerWeber` raises `InvalidParameter` for:
 
 - a file that cannot be read, that is in other units than metal, or whose values do not form
-  entries of 14;
+  entries of 14. For a missing file, the error is also a `FileNotFoundError`;
 - an entry with a word instead of a number, a number that is not finite, or a negative
   parameter other than cos θ0;
 - two entries for the same triplet, or a missing triplet of the elements that you use;

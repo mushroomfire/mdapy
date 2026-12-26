@@ -242,9 +242,9 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 - 盒子不满足“沿两个垂直于 z 的矢量是周期的，沿第三个矢量开放”，或者有原子在平面以上；
 - 势函数没有截断半径，或者不认识到达的某种元素，或者 `ElectronicStopping` 没有这种元素的表；
 - 势函数是带有成分专家的 [MIRAP](potentials/mirap.md) 模型，因为专家要按成分混合；
-- 体系没有 `element` 列，或者有 `element`、`id`、`mass` 和 `movable` 以外的列，例如 `type`。新原子在其他列中没有数值，请先去掉这些列；
+- 体系没有 `element` 列，或者有 `element`、`id`、`mass`、`image` 和 `movable` 以外的列，例如 `type`。新原子在其他列中没有数值，请先去掉这些列；
 - 势函数带有磁矩；
 - 一段模拟中有两个 `Deposit`，或者有一个，但同时用了下面任何一项：`Deform`、`Switch`、`TwoTemperature`、`SpinLangevin`、[`thermal_conductivity`](../properties/thermal-conductivity.md) 的热场、没有设 `max_distance` 的 `SwapAtoms`，或者 z 方向高侧的 `Wall`；
 - 多个进程各用一个 GPU，或者多个进程中使用 `SwapAtoms`。这两种情况请只用一个进程。
 
-<!-- translated from 4bc5d6a5f43f -->
+<!-- translated from 982e9dfd0d31 -->

@@ -19,8 +19,11 @@ from mdapy.calculators._base import (
     WITHOUT_VIRIAL,
     Calculator,
     CalculatorResult,
+    _exchanged,
+    _indices_of,
     _Part,
     _reversed_part,
+    _single_changes,
 )
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
@@ -722,6 +725,34 @@ class EAM(Calculator):
             seed,
             max_distance,
         )
+
+    @property
+    def _no_element_changes(self) -> str | None:
+        """Why virtual changes of element do not take this potential, or None."""
+        if self.__average:
+            return (
+                "every atom of an average-atom potential is alike: virtual changes of "
+                "element need the potential of the elements"
+            )
+        return None
+
+    def _element_changes(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        elements: tuple[str, str],
+        atoms: np.ndarray,
+    ) -> np.ndarray:
+        """The change of the energy in eV when each of the atoms, (C,) int64, of
+        one of the two elements, alone becomes the other, (C,) float64, from a
+        list that holds every pair within the cutoff."""
+        species = self._species(system)
+        to = _exchanged(species, _indices_of(elements, self.elements), atoms)
+        if self.__gpu is None:
+            given = {"model": self.__potential}
+        else:
+            given = {"chain": self._swap_chain_on_device([], 0)}
+        return _single_changes(system, species, neighbors, atoms, to, **given)
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""

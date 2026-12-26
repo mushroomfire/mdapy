@@ -100,7 +100,8 @@ The directions refer to the x, y and z axes of the box. If you built the crystal
 | `symmetry` | bool or `None` | `None` | | whether to use the symmetry operations of the crystal, found by [spglib](../analysis/space-group.md), to compute fewer strains. `None` means `True` |
 
 With symmetry, a cubic crystal needs 3 strains instead of 12: a stretch, a compression and a
-shear.
+shear. Magnetic moments lower the symmetry, and if they are vectors there is no symmetry to
+use, as in [`phonons`](phonons.md).
 
 If the box is periodic along two vectors in the x-y plane only, the system is a
 [sheet](sheets.md), and its constants are in N/m.

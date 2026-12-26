@@ -105,7 +105,7 @@ with plot.style():
 以下情况 `activation_volume` 抛出 `InvalidParameter`：
 
 - 其中一个状态不是各方向都周期；
-- 两个状态的原子数不同，或盒子不同；
+- 两个状态的原子数、各原子的元素或盒子不同；
 - 计算器不能计算能量和维里；
 - 弹性常数的形状不是 (6, 6)，或不可逆。
 
@@ -129,4 +129,4 @@ $$
 !!! quote "请引用"
     [Varvenne 和 Clouet (2017)](../reference/references.md#varvenne2017)。
 
-<!-- translated from 93a14af13f43 -->
+<!-- translated from 8c965c24bd0d -->

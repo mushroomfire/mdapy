@@ -80,7 +80,7 @@ def test_ideal_gas(still):
     assert np.isnan(shock.curvature).all()
     missing = shock.states["kinetic_missing"].to_numpy() / (1.5 * K * np.array(at))
     np.testing.assert_allclose(missing, 1.0 if still else 0.0, atol=1e-6)
-    assert shock.phases == (None,) * 3
+    assert shock.phases is None
 
 
 V0 = 32 * 16.0

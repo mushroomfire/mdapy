@@ -98,7 +98,8 @@ dft.write("FORCE_CONSTANTS")  # for phonopy
 
 With `"finite"`, `displaced_supercells` returns exactly as many as are needed, which is one
 for fcc and bcc, two for hcp, three for L1<sub>2</sub>, and six for each atom of the cell
-without symmetry.
+without symmetry. If your calculation has magnetic moments, give them to the cell as a
+column `magmoms`, because they lower the symmetry, as in [`phonons`](phonons.md).
 
 With `"random"` you choose `count`. For fcc, one pattern is enough. Without symmetry, a cell
 of n atoms needs at least 3n patterns. If the frames are too few to determine all force

@@ -50,16 +50,16 @@ write_png("images/orthogonal-cell.png", np.hstack(pictures))
 
 - 每个副本的 id 和大于 0 的分子号加上原体系中的最大值，同 [`replicate`](transform.md)。
 - 有 `image` 列时，每个原子按其未卷回的位置放置，其镜像标志按新盒子计算。
-- 每个键、键角、二面角和反常二面角连接这些副本中位于其第一个原子旁边的原子：依据镜像标志，否则取最近的周期镜像。
+- 每个键、键角、二面角和反常二面角连接这些副本中位于其第一个原子旁边的原子：依据镜像标志，否则取最近的周期镜像；镜像标志使某个键长于最近镜像时也取最近的周期镜像。
 - 描述整个原体系的 `energy` 和 `virial` 从 info 中去掉。
 
 ## 错误 { #errors }
 
-盒子不是每个方向都周期、`max_search` 不是正整数、`tolerance` 不为正，以及在 `max_search` 内找不到沿某个轴的晶格矢量组合的晶体时抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。
+盒子不是每个方向都周期、`max_search` 不是正整数、`tolerance` 不为正，以及在 `max_search` 内找不到沿某个轴的晶格矢量组合的晶体时抛出 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)。使用 `minimal` 时，若有键或其他拓扑项连接不同原胞的原子也抛出该异常，因为原胞容纳不下它们；不用 `minimal` 则保留它们。
 
 ## 另见 { #see-also }
 
 - [周期复制与镜像](transform.md)。
 - atomsk 的 [orthogonal cell](https://atomsk.univ-lille.fr/doc/en/option_orthocell.html)。
 
-<!-- translated from b6afccea55b3 -->
+<!-- translated from 79de569ee9ce -->

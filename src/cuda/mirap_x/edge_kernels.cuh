@@ -19,9 +19,8 @@
 // matrix is read once for four products. The 32 lanes of a group take one, two
 // or four edges, by the channels.
 //
-// T is the type of the numbers. What the kernels need of it: +, -, *, +=, a
-// constructor from a number, the reads and writes of four (load_four,
-// store_four), add_atomic, and the shuffle of a lane.
+// T is the type of the numbers (numbers.cuh). With Jets, for the derivatives by
+// the parameters, those by the vectors of the pairs (tilts) are left out.
 
 #pragma once
 
@@ -30,6 +29,7 @@
 #include <utility>
 
 #include "cuda/mirap_x/edge_shape.h"
+#include "cuda/mirap_x/numbers.cuh"
 #include "cuda/portable.cuh"
 
 namespace mdapy::cuda {
@@ -60,6 +60,22 @@ __device__ __forceinline__ Quad<T> load_four(const T* p) {
     }
 }
 
+template <class R>
+__device__ __forceinline__ Quad<Jet<R, 1>> load_four(const JetsIn<R>& p) {
+    const Quad<R> v = load_four(p.v), d = load_four(p.d);
+    Quad<Jet<R, 1>> out;
+#pragma unroll
+    for (int k = 0; k < 4; ++k) {
+        out[k].v = v[k];
+        out[k].d[0] = d[k];
+    }
+    return out;
+}
+template <class R>
+__device__ __forceinline__ Quad<Jet<R, 1>> load_four(const JetsOut<R>& p) {
+    return load_four(JetsIn<R>(p));
+}
+
 template <class T>
 __device__ __forceinline__ void store_four(T* p, const Quad<T>& a) {
     if constexpr (std::is_same_v<T, float>) {
@@ -69,14 +85,15 @@ __device__ __forceinline__ void store_four(T* p, const Quad<T>& a) {
     }
 }
 
-template <class T>
-__device__ __forceinline__ void add_atomic(T* p, T a) {
-    atomicAdd(p, a);
+template <class R>
+__device__ __forceinline__ void store_four(const JetsOut<R>& p, const Quad<Jet<R, 1>>& a) {
+    store_four(p.v, Quad<R>{{a[0].v, a[1].v, a[2].v, a[3].v}});
+    store_four(p.d, Quad<R>{{a[0].d[0], a[1].d[0], a[2].d[0], a[3].d[0]}});
 }
 
-// a += s b, and a += b c, channel by channel.
-template <class T>
-__device__ __forceinline__ void add_scaled(Quad<T>& a, T s, const Quad<T>& b) {
+// a += s b, and a += b c, channel by channel; b plain where it is of parameters.
+template <class T, class U>
+__device__ __forceinline__ void add_scaled(Quad<T>& a, const T& s, const Quad<U>& b) {
 #pragma unroll
     for (int k = 0; k < 4; ++k) a[k] += s * b[k];
 }
@@ -89,8 +106,8 @@ template <class T>
 __device__ __forceinline__ Quad<T> times(const Quad<T>& b, const Quad<T>& c) {
     return {{b[0] * c[0], b[1] * c[1], b[2] * c[2], b[3] * c[3]}};
 }
-template <class T>
-__device__ __forceinline__ T dot(const Quad<T>& b, const Quad<T>& c) {
+template <class T, class U>
+__device__ __forceinline__ T dot(const Quad<T>& b, const Quad<U>& c) {
     return b[0] * c[0] + b[1] * c[1] + b[2] * c[2] + b[3] * c[3];
 }
 
@@ -99,7 +116,7 @@ __device__ __forceinline__ T dot(const Quad<T>& b, const Quad<T>& c) {
 template <int count, class T>
 __device__ __forceinline__ T sum_lanes(T a) {
     if constexpr (count > 1) {
-        a = a + MDAPY_SHUFFLE_DOWN(a, count / 2);
+        a = a + shuffle_down(a, count / 2);
         return sum_lanes<count / 2>(a);
     } else {
         return a;
@@ -119,8 +136,8 @@ __device__ __forceinline__ void each_degree(F&& f) {
 // The Wigner matrices of an edge.
 template <class S, class T>
 struct EdgeWigner {
-    const T* p;
-    __device__ __forceinline__ EdgeWigner(const T* d, std::int64_t e)
+    In<T> p;
+    __device__ __forceinline__ EdgeWigner(In<T> d, std::int64_t e)
         : p(d + e / kGroup * (S::kWigner * kGroup) + e % kGroup) {}
     // row m, column k of degree l
     template <int l>
@@ -136,7 +153,7 @@ template <int l, int kg, int kz, int m, class T>
 __device__ __forceinline__ void add_tilt(const Quad<T>* g, const Quad<T>* z, T& tx, T& ty) {
     if constexpr (m <= kg && m < kz) {
         constexpr double coefficient = tilt(l, m);
-        const T c = T(coefficient);
+        const auto c = Plain<T>(coefficient);
         const Quad<T>*g0 = g + kg, *z0 = z + kz;
         T x = dot(g0[m], z0[m + 1]), y = dot(g0[m], z0[-m - 1]);
         if constexpr (m < kg) {
@@ -161,10 +178,10 @@ __device__ __forceinline__ void add_tilt(const Quad<T>* g, const Quad<T>* z, T& 
 // quad on: side by side, those of one end, or the sum of both.
 template <class S, class T>
 struct EndFeatures {
-    const T* n;
+    In<T> n;
     std::int64_t atoms;
     int a, b, at;
-    __device__ __forceinline__ EndFeatures(const T* n_, std::int64_t atoms_, int i, int j, int quad)
+    __device__ __forceinline__ EndFeatures(In<T> n_, std::int64_t atoms_, int i, int j, int quad)
         : n(n_), atoms(atoms_) {
         const bool centre = !S::summed && quad >= S::C / 4;
         a = centre ? i : j;
@@ -185,7 +202,7 @@ struct EndFeatures {
 
 // The weights of an edge for the four channels of a lane.
 template <class S, class T>
-__device__ __forceinline__ Quad<T> lane_weights(const T* weights, std::int64_t at, int quad) {
+__device__ __forceinline__ Quad<T> lane_weights(In<T> weights, std::int64_t at, int quad) {
     if constexpr (S::W == S::C) {
         return load_four(weights + at * S::W + 4 * quad);
     } else {
@@ -202,9 +219,9 @@ constexpr int kEdgeRounds = 1;
 template <class S, class T>
 __global__ void gather_rotate(std::int64_t begin, int edges, std::int64_t atoms,
                               const int* __restrict__ ei, const int* __restrict__ ej,
-                              const T* __restrict__ d, std::int64_t d0,
-                              const T* __restrict__ gains, const T* __restrict__ n,
-                              T* __restrict__ o) {
+                              OnlyIn<T> d, std::int64_t d0,
+                              OnlyIn<T> gains, OnlyIn<T> n,
+                              OnlyOut<T> o) {
     constexpr int share = S::K / 4, slots = kLanes / share;
     static_assert(share * slots == kLanes);
     const int thread = static_cast<int>(threadIdx.x);
@@ -217,7 +234,7 @@ __global__ void gather_rotate(std::int64_t begin, int edges, std::int64_t atoms,
         const std::int64_t at = begin + e;
         const EndFeatures<S, T> ends(n, atoms, ei[at], ej[at], quad);
         const EdgeWigner<S, T> D(d, at - d0);
-        const T* g = gains + at * (S::kGains * S::K) + 4 * quad;
+        const In<T> g = gains + at * (S::kGains * S::K) + 4 * quad;
         each_degree<S::LI>([&](auto degree) {
             constexpr int l = decltype(degree)::value, keep = S::kept(l, S::M);
             Quad<T> x[2 * l + 1];
@@ -242,39 +259,51 @@ __global__ void gather_rotate(std::int64_t begin, int edges, std::int64_t atoms,
 
 // The sums of the threads of a block: rows of four channels, each thread one
 // set of them; quads: the sets of channels, threads t with the same t % share
-// - skip (where not negative) hold the same. put(row, quad, sum) for each.
+// - skip (where not negative) hold the same. put(row, quad, sum) for each. The
+// shared memory has room for sum_rows of them at a time.
+template <class T>
+constexpr int sum_rows(int rows) {
+    constexpr int most = 45056 / static_cast<int>(sizeof(Quad<T>) * kEdgeThreads);
+    return rows < most ? rows : most;
+}
 template <int rows, int share, int skip, class T, class Put>
 __device__ __forceinline__ void sum_block(Quad<T> (*shared)[kEdgeThreads], const Quad<T>* mine,
                                           Put&& put) {
     const int thread = static_cast<int>(threadIdx.x);
+    constexpr int quads = share - skip, room = sum_rows<T>(rows);
 #pragma unroll
-    for (int k = 0; k < rows; ++k) shared[k][thread] = mine[k];
-    MDAPY_SYNC_BLOCK();
-    constexpr int quads = share - skip;
-    for (int task = thread; task < rows * quads; task += kEdgeThreads) {
-        const int k = task / quads, quad = task % quads;
-        Quad<T> sum = zero_four<T>();
+    for (int begin = 0; begin < rows; begin += room) {
 #pragma unroll
-        for (int t = 0; t < kEdgeThreads / share; ++t) {
-            const Quad<T> part = shared[k][t * share + skip + quad];
-#pragma unroll
-            for (int c = 0; c < 4; ++c) sum[c] += part[c];
+        for (int k = 0; k < room; ++k) {
+            if (begin + k < rows) shared[k][thread] = mine[begin + k];
         }
-        put(k, quad, sum);
+        MDAPY_SYNC_BLOCK();
+        const int count = rows - begin < room ? rows - begin : room;
+        for (int task = thread; task < count * quads; task += kEdgeThreads) {
+            const int k = task / quads, quad = task % quads;
+            Quad<T> sum = zero_four<T>();
+#pragma unroll
+            for (int t = 0; t < kEdgeThreads / share; ++t) {
+                const Quad<T> part = shared[k][t * share + skip + quad];
+#pragma unroll
+                for (int c = 0; c < 4; ++c) sum[c] += part[c];
+            }
+            put(begin + k, quad, sum);
+        }
+        MDAPY_SYNC_BLOCK();
     }
-    MDAPY_SYNC_BLOCK();
 }
 
 // Atoms first_atom + blockIdx.x, whose edges first[i] .. first[i + 1] - 1 are
 // among those of the chunk. Writes the rows of a.
 template <class S, class T>
 __global__ void rotate_sum(std::int64_t begin, int edges, std::int64_t atoms, int first_atom,
-                           const int* __restrict__ first, const T* __restrict__ d,
-                           std::int64_t d0, const T* __restrict__ weights, const T* __restrict__ y,
-                           T* __restrict__ a) {
+                           const int* __restrict__ first, OnlyIn<T> d,
+                           std::int64_t d0, OnlyIn<T> weights, OnlyIn<T> y,
+                           OnlyOut<T> a) {
     constexpr int share = S::C / 4, slots = kLanes / share;
     static_assert(share * slots == kLanes);
-    __shared__ __align__(16) char room[sizeof(Quad<T>) * (2 * S::L + 1) * kEdgeThreads];
+    __shared__ __align__(16) char room[sizeof(Quad<T>) * sum_rows<T>(2 * S::L + 1) * kEdgeThreads];
     const auto shared = reinterpret_cast<Quad<T>(*)[kEdgeThreads]>(room);
     const int thread = static_cast<int>(threadIdx.x);
     const int quad = thread % share;
@@ -288,7 +317,7 @@ __global__ void rotate_sum(std::int64_t begin, int edges, std::int64_t atoms, in
         for (int at = from; at < to; at += kEdgeGroups * slots) {
             const std::int64_t e = at - begin;
             const EdgeWigner<S, T> D(d, at - d0);
-            const Quad<T> w = lane_weights<S>(weights, at, quad);
+            const Quad<T> w = lane_weights<S, T>(weights, at, quad);
 #pragma unroll
             for (int m = -keep; m <= keep; ++m) {
                 const Quad<T> v =
@@ -307,11 +336,11 @@ __global__ void rotate_sum(std::int64_t begin, int edges, std::int64_t atoms, in
 // stores to lines a kernel has just read cost five times the kernel on an A100.
 template <class S, class T>
 __global__ void rotate_sum_reverse(std::int64_t begin, int edges, std::int64_t atoms,
-                                   const int* __restrict__ ei, const T* __restrict__ d,
-                                   std::int64_t d0, const T* __restrict__ weights,
-                                   const T* __restrict__ ga, const T* __restrict__ y,
-                                   T* __restrict__ gy, T* __restrict__ gweights,
-                                   T* __restrict__ tilts) {
+                                   const int* __restrict__ ei, OnlyIn<T> d,
+                                   std::int64_t d0, OnlyIn<T> weights,
+                                   OnlyIn<T> ga, OnlyIn<T> y,
+                                   OnlyOut<T> gy, OnlyOut<T> gweights,
+                                   OnlyOut<T> tilts) {
     constexpr int share = S::C / 4, slots = kLanes / share;
     const int thread = static_cast<int>(threadIdx.x);
     const int group = thread / kLanes, lane = thread % kLanes;
@@ -328,7 +357,7 @@ __global__ void rotate_sum_reverse(std::int64_t begin, int edges, std::int64_t a
         if (in) {
             const int i = ei[at];
             const EdgeWigner<S, T> D(d, at - d0);
-            const Quad<T> w = lane_weights<S>(weights, at, quad);
+            const Quad<T> w = lane_weights<S, T>(weights, at, quad);
             each_degree<S::L>([&](auto degree) {
                 constexpr int l = decltype(degree)::value;
                 constexpr int keep = S::kept(l, S::M), all = S::kept(l, S::Mout);
@@ -353,11 +382,13 @@ __global__ void rotate_sum_reverse(std::int64_t begin, int edges, std::int64_t a
                     v[m + keep] = times(v[m + keep], w);
                     store_four(gy + p, times(z[m + all], w));
                 }
-                add_tilt<l, keep, all, 0>(v, z, tx, ty);
+                if constexpr (!kIsJet<T>) add_tilt<l, keep, all, 0>(v, z, tx, ty);
             });
         }
-        tx = sum_lanes<share>(tx);
-        ty = sum_lanes<share>(ty);
+        if constexpr (!kIsJet<T>) {
+            tx = sum_lanes<share>(tx);
+            ty = sum_lanes<share>(ty);
+        }
         if constexpr (S::W != S::C) {
             constexpr int lanes = share / S::W;  // of a weight
             const T sum = sum_lanes<lanes>(gw[0] + gw[1] + gw[2] + gw[3]);
@@ -365,9 +396,11 @@ __global__ void rotate_sum_reverse(std::int64_t begin, int edges, std::int64_t a
         } else if (in) {
             store_four(gweights + at * S::W + 4 * quad, gw);
         }
-        if (in && quad == 0) {
-            tilts[2 * at] += tx;
-            tilts[2 * at + 1] += ty;
+        if constexpr (!kIsJet<T>) {
+            if (in && quad == 0) {
+                tilts[2 * at] += tx;
+                tilts[2 * at + 1] += ty;
+            }
         }
     }
 }
@@ -380,21 +413,21 @@ constexpr int kEdgeRun = 256;
 template <class S, class T>
 __global__ void gather_rotate_reverse(std::int64_t begin, int edges, std::int64_t atoms,
                                       int first_atom, const int* __restrict__ first,
-                                      const int* __restrict__ ej, const T* __restrict__ d,
-                                      std::int64_t d0, const T* __restrict__ gains,
-                                      const T* __restrict__ n,
-                                      const T* __restrict__ go, T* __restrict__ gn,
-                                      T* __restrict__ ggains, T* __restrict__ tilts) {
+                                      const int* __restrict__ ej, OnlyIn<T> d,
+                                      std::int64_t d0, OnlyIn<T> gains,
+                                      OnlyIn<T> n,
+                                      OnlyIn<T> go, OnlyOut<T> gn,
+                                      OnlyOut<T> ggains, OnlyOut<T> tilts) {
     constexpr int share = S::K / 4, slots = kLanes / share;
     // the lanes from this one on hold the channels of the centre
     constexpr int centre = S::summed ? 0 : S::C / 4;
-    __shared__ __align__(16) char room[sizeof(Quad<T>) * (2 * S::LI + 1) * kEdgeThreads];
+    __shared__ __align__(16) char room[sizeof(Quad<T>) * sum_rows<T>(2 * S::LI + 1) * kEdgeThreads];
     const auto shared = reinterpret_cast<Quad<T>(*)[kEdgeThreads]>(room);
     const int thread = static_cast<int>(threadIdx.x);
     const int quad = thread % share, slot = thread % kLanes / share;
     const int i = first_atom + static_cast<int>(blockIdx.x);
     const bool to_neighbor = S::summed || quad < centre, to_centre = quad >= centre;
-    __shared__ T turned[2][kEdgeRun];
+    __shared__ T turned[2][kIsJet<T> ? 1 : kEdgeRun];
     for (int run = first[i]; run < first[i + 1]; run += kEdgeRun) {
         const int from = run + thread / share;
         const int to = first[i + 1] - run < kEdgeRun ? first[i + 1] : run + kEdgeRun;
@@ -443,7 +476,7 @@ __global__ void gather_rotate_reverse(std::int64_t begin, int edges, std::int64_
                         }
                         store_four(ggains + p, gg);
                     }
-                    add_tilt<l, keep, all, 0>(g, z, tx, ty);
+                    if constexpr (!kIsJet<T>) add_tilt<l, keep, all, 0>(g, z, tx, ty);
 #pragma unroll
                     for (int k = 0; k <= 2 * l; ++k) {
                         Quad<T> x = zero_four<T>();
@@ -463,7 +496,7 @@ __global__ void gather_rotate_reverse(std::int64_t begin, int edges, std::int64_
                         }
                     }
                 }
-                if constexpr (l > 0) {
+                if constexpr (l > 0 && !kIsJet<T>) {
                     tx = sum_lanes<share>(tx);
                     ty = sum_lanes<share>(ty);
                     if (in && quad == 0) {
@@ -473,14 +506,16 @@ __global__ void gather_rotate_reverse(std::int64_t begin, int edges, std::int64_
                 }
             }
             sum_block<2 * l + 1, share, centre>(shared, sum, [&](int k, int q, const Quad<T>& s) {
-                T* p = gn + (S::summed ? atoms * (S::kLab * S::C) : 0) + S::node(atoms, i, l, k) + 4 * q;
+                const Out<T> p = gn + (S::summed ? atoms * (S::kLab * S::C) : 0) + S::node(atoms, i, l, k) + 4 * q;
 #pragma unroll
                 for (int c = 0; c < 4; ++c) add_atomic(p + c, s[c]);
             });
         });
-        for (int at = run + thread; S::LI > 0 && at < to; at += kEdgeThreads) {
-            tilts[2 * static_cast<std::int64_t>(at)] += turned[0][at - run];
-            tilts[2 * static_cast<std::int64_t>(at) + 1] += turned[1][at - run];
+        if constexpr (S::LI > 0 && !kIsJet<T>) {
+            for (int at = run + thread; at < to; at += kEdgeThreads) {
+                tilts[2 * static_cast<std::int64_t>(at)] += turned[0][at - run];
+                tilts[2 * static_cast<std::int64_t>(at) + 1] += turned[1][at - run];
+            }
         }
         MDAPY_SYNC_BLOCK();
     }

@@ -12,12 +12,22 @@ import itertools
 import numpy as np
 import pytest
 
-from mdapy.calculators._dft.moments import default_radius, magnetic_moments
+from mdapy.calculators._dft.moments import default_radius, jumped, magnetic_moments
 from mdapy.errors import InvalidParameter
 
 CUBIC = np.diag([6.0, 6.0, 6.0])
 TRICLINIC = np.array([[5.0, 0.0, 0.0], [1.5, 5.5, 0.0], [0.8, 1.2, 6.0]])
 SIGMA = 0.25
+
+
+def test_a_jump_of_the_total_moment():
+    """More than one Bohr magneton and a tenth of the absolute magnetization,
+    whatever the direction."""
+    assert jumped(2.80, 1.00, 3.4) and jumped(1.0, 3.0, 1.6) and jumped(0.0, 2.0, 0.0)
+    assert not jumped(4.4, 3.6, 4.7)
+    assert not jumped(220.0, 205.0, 230.0) and jumped(220.0, 180.0, 230.0)
+    assert not jumped(-4.4, 4.4, 4.7)  # the other of two equal states
+    assert not jumped(np.array([4.4, 0.0, 0.0]), np.array([0.0, 0.0, 4.3]), 4.7)
 
 
 def points(cell, shape):

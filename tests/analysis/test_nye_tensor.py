@@ -283,7 +283,7 @@ def test_errors():
         holed.burgers(center, np.linalg.norm((p[one] - center)[:2]))
     slanted = mdapy.Box([[30, 0, 0], [0, 30, 0], [0, 10, 30.0]])
     tilted = mdapy.System(rng.uniform(0, 30, (50, 3)), slanted)
-    with pytest.raises(InvalidParameter, match="periodic along the line"):
+    with pytest.raises(InvalidParameter, match="vector c is not along the z axis"):
         nye.compute(tilted).burgers([15, 15, 15.0], 5.0)
     token = mdapy.CancelToken()
     token.cancel()

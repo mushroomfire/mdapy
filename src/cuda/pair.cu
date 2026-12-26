@@ -164,7 +164,7 @@ public:
             launch<PairStyle::ZBL>(a, l, box, energy, virial);
         }
         a.has_energies = energy;
-        a.has_virials = virial;
+        a.has_virials = a.has_atomic_virials = virial;
     }
 
 private:

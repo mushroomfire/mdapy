@@ -327,3 +327,11 @@ def test_a_damaged_file_gives_an_error_of_a_file(tmp_path):
         except (FileFormatError, InvalidParameter, UnsupportedFormat):
             errors += 1
     assert errors > 20
+
+
+def test_an_integer_beyond_int64_in_information(tmp_path):
+    system = mdapy.System([[0.0, 0, 0]], 5.0)
+    with pytest.raises(InvalidParameter, match=r"info\['n'\] is an integer beyond"):
+        mdapy.io.write(tmp_path / "n.mdapy", system.with_info(n=2**63))
+    mdapy.io.write(tmp_path / "n.mdapy", system.with_info(n=2**63 - 1))
+    assert mdapy.io.read(tmp_path / "n.mdapy").info["n"] == 2**63 - 1

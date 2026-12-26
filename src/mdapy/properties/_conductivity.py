@@ -237,7 +237,7 @@ def thermal_conductivity(
     n = len(cell)
     modes = 3 * n
     reciprocal = 2 * np.pi * np.linalg.inv(cell.box.matrix).T
-    rotations = _rotations(cell, symmetry)
+    rotations = _rotations(cell, symmetry, masses=_masses(cell))
     q, first, rotations = _irreducible(counts, reciprocal, rotations)
     irreducible, weights = np.unique(first, return_counts=True)
     total = len(q)

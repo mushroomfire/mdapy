@@ -94,6 +94,8 @@ returns a `PrincipalComponents`:
 
 - `points` is not (M, D), or contains values that are not finite;
 - `count` is outside 0 to M, or `start` is not the index of a point;
+- `count` is larger than the number of points that differ from each other and from
+  `selected`;
 - `start=None` is given without `selected`.
 
 `principal_components` raises `InvalidParameter` when there are fewer than two points, a

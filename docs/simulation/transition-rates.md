@@ -91,9 +91,10 @@ to any of its eight nearest neighbors, so its total rate is eight times as high.
 
 `vineyard_rate` raises `InvalidParameter` when
 
-- a state is not periodic in every direction, or has neither a `mass` nor an `element`
-  column;
-- the two states differ in their number of atoms or their box, or have fewer than two atoms;
+- a state is not periodic in every direction, or an atom has neither an element nor a mass;
+- the two states differ in the number, elements, types or masses of their atoms, whose order
+  does not matter, or in their box;
+- the states have fewer than two atoms;
 - `displacement` is not positive;
 - the calculator does not compute the energy and the forces;
 - the initial state has a mode of negative curvature, or the saddle point does not have

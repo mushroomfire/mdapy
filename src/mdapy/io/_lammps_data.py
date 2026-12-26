@@ -883,6 +883,21 @@ def _labels(
     return [str(labels[t]) for t in range(1, count + 1)]
 
 
+def _check_types(table: pl.DataFrame, what: str) -> None:
+    """Refuses a type that stands for two elements, of which what holds one."""
+    if "type" not in table.columns or "element" not in table.columns:
+        return
+    known = table.filter(pl.col("element") != "X")
+    kinds = known.group_by("type").agg(pl.col("element").unique())
+    for kind, symbols in kinds.sort("type").iter_rows():
+        if len(symbols) > 1:
+            raise InvalidParameter(
+                f"type {kind} stands for {' and '.join(sorted(symbols))}: {what} has "
+                "one element for a type; renumber the types, or drop the column with "
+                "system.drop('type') for types by element"
+            )
+
+
 def _plan(system: System, atom_style, units, elements, triclinic) -> dict[str, Any]:
     """Everything that goes into the file, checked."""
     table, topology = system.table, system.topology
@@ -901,6 +916,7 @@ def _plan(system: System, atom_style, units, elements, triclinic) -> dict[str, A
     else:
         ids = np.arange(1, n + 1, dtype=np.int64)
     types, named = _atom_types(table, elements)
+    _check_types(table, "a data file")
     counts = {name: int(lammps.get(f"{name}_types", 0)) for name in _TYPE_NAMES}
     counts["atom"] = max(
         counts["atom"], int(types.max()) if n else 0, max(named, default=0)

@@ -70,8 +70,11 @@ Look at the worst frames first. Either the model has not learned such structures
 labels are wrong](checks.md).
 
 With a NEP model, `predict` works on many frames at the same time, one on each
-[thread](../structures/parallelism.md). With other models it takes one frame after the
-other.
+[thread](../structures/parallelism.md). With a MIRAP model on the GPU (`device="cuda"`) it
+computes many frames at once there, in the precision of the calculator, and the numbers
+agree with those of `compute` to rounding. In all other cases it takes one frame after the
+other: with other models, with MIRAP on the processor, with magnetic models and MIRAP-X, and
+for frames of more than 512 atoms. The [committee](uncertainty.md) works in the same way.
 
 ## Output files of GPUMD and torchnep
 
@@ -115,12 +118,13 @@ Its methods summarize the errors:
 
 - `rmse()` returns a dict with the root mean square errors over all frames with labels:
   `energy` in eV/atom, `forces` in eV/Å over the force components, and `virial` in eV/atom
-  over its six independent components, as GPUMD counts them.
+  over its six independent components, as GPUMD and the training of MIRAP count them. If a
+  prediction is not a finite number, the error is infinite.
 - `table()` returns a [polars](https://pola.rs) DataFrame with one row for each frame. Its
   columns are `frame`, `atoms`, `energy` (the label per atom), `energy_error`, `force_rmse`,
   `force_max_error` (the largest error of a component) and `virial_rmse`.
 - `worst(count)` returns the numbers of the frames with the largest errors, the largest
-  first.
+  first. Frames whose prediction is not finite come before all others.
 
 **Energies from different sources.** The energies of two potentials, or of DFT codes with
 other reference energies, differ mainly by a constant for each atom of an element. The mean

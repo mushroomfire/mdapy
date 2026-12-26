@@ -244,9 +244,9 @@ def green_kubo(
         The atoms in a box periodic in every direction, of its size at the
         temperature, with an ``element`` column.
     potential : Calculator
-        The interaction: in MDAPY, EAM, a pair potential, NEP,
-        Stillinger-Weber or Tersoff, whose energies and virials of each atom
-        give the heat flux; in LAMMPS, a many-body one must give LAMMPS the
+        The interaction: in MDAPY, EAM, a pair potential, MIRAP of at most one
+        message layer (not MIRAP-X), NEP, Stillinger-Weber or Tersoff, whose
+        energies and virials of each atom give the heat flux; in LAMMPS, a many-body one must give LAMMPS the
         centroid stress of each atom.
     temperature : float64
         Temperature in K, positive.
@@ -285,7 +285,8 @@ def green_kubo(
         raise InvalidParameter(
             "the heat flux needs the centroid stress of each atom, which "
             f"{type(potential).__name__} does not give; EAM, the pair potentials, "
-            "NEP, Stillinger-Weber and Tersoff give it"
+            "MIRAP of at most one message layer (not MIRAP-X), NEP, "
+            "Stillinger-Weber and Tersoff give it"
         )
     if not system.box.pbc.all():
         raise InvalidParameter(

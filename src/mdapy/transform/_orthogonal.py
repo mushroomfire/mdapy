@@ -12,7 +12,7 @@ from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.core.topology import KINDS, Topology
 from mdapy.errors import InvalidParameter
-from mdapy.transform._periodic import _EXTENSIVE_INFO
+from mdapy.transform._periodic import _EXTENSIVE_INFO, _flags_join
 
 
 def _along_axes(
@@ -77,7 +77,8 @@ def _copies_of_terms(
         atoms = df["atoms"].to_numpy().reshape(len(df), width)
         first = unwrapped[atoms[:, :1]]
         delta = unwrapped[atoms] - first
-        if nearest:  # no image flags: each atom at the image nearest the first
+        # no flags that join the terms: each atom at the image nearest the first
+        if nearest:
             delta = box.minimum_image(delta.reshape(-1, 3)).reshape(delta.shape)
         # the lattice translation that takes each atom next to the first
         shift = np.round((first + delta - unwrapped[atoms]) @ inverse).astype(np.int64)
@@ -132,7 +133,8 @@ def orthogonal_cell(
         the original; with an ``image`` column, each atom is placed by its
         unwrapped position and its image flags are those of the new box; each
         topology term joins the atoms of the copies where they lie next to its
-        first atom. ``energy`` and ``virial`` are left out of the info.
+        first atom, by the flags unless they make a bond longer than its
+        nearest image, as ``replicate`` does. ``energy`` and ``virial`` are left out of the info.
 
     Raises
     ------
@@ -140,7 +142,8 @@ def orthogonal_cell(
         If the box is not periodic in every direction, ``max_search`` is not
         a positive integer, ``tolerance`` is not positive, or no combination
         lies along an axis, as for a crystal turned at an angle with no
-        lattice vector along it.
+        lattice vector along it; or if, with ``minimal``, bonds or other terms
+        of the topology join atoms of different primitive cells.
     """
     if not system.box.pbc.all():
         raise InvalidParameter(
@@ -162,6 +165,17 @@ def orthogonal_cell(
         from mdapy.properties._phonons import primitive_cell
 
         source = primitive_cell(system)
+        copies = len(system) / max(len(source), 1)
+        terms, kept = (
+            {} if s.topology is None else s.topology.tables() for s in (system, source)
+        )
+        for kind in terms:
+            if len(kept.get(kind, ())) * copies != len(terms[kind]):
+                raise InvalidParameter(
+                    f"the primitive cell does not keep all {kind} of the topology, as "
+                    "some join atoms of different primitive cells: leave minimal out, "
+                    "which keeps them"
+                )
     box = source.box
     matrix = box.matrix
     rows, axis = _along_axes(matrix, int(max_search), float(tolerance))
@@ -201,8 +215,9 @@ def orthogonal_cell(
     info = {k: v for k, v in source.info.items() if k not in _EXTENSIVE_INFO}
     topology = source.topology
     if topology is not None:
+        nearest = not imaged or not _flags_join(topology, unwrapped, source.box)
         topology = _copies_of_terms(
-            topology, n, matrix, unwrapped, not imaged, rows, points
+            topology, n, matrix, unwrapped, nearest, rows, points
         )
     made = System(table=table, box=orthogonal, info=info, topology=topology)
     return made.with_columns(**columns)

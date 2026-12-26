@@ -136,7 +136,7 @@ run in LAMMPS. It needs the package `EXTRA-FIX` for solids and `EXTRA-PAIR` for 
 | `repeats` | int32 | 1 | | how many independent calculations are made at the first temperature, two or more for an `error` |
 | `mixing` | bool | `False` | | adds the ideal entropy of mixing of a random solid solution, because the atoms of a solid do not exchange places in the dynamics. A liquid has this entropy already, and `True` is refused for it |
 | `melt_temperature` | float64 | twice the first temperature | K | the temperature at which the liquid is melted |
-| `barostat` | str | `"aniso"`, `"iso"` for a liquid | | how the box may change, as in [`run`](../simulation/running.md#running) |
+| `barostat` | str | `"aniso"`, `"iso"` for a liquid | | how the box may change, as in [`run`](../simulation/running.md#running). A liquid is always equilibrated with `"iso"`, so for a liquid this acts only on the runs over several temperatures |
 | `seed` | int32 | 1 | | the seed of the random numbers, positive |
 | `progress` | callable | `None` | | is called as `progress(done, total)` with the numbers of steps |
 | `cancel` | `CancelToken` | `None` | | stops the calculation, which then raises `Cancelled` |

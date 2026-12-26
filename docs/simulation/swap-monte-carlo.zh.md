@@ -139,7 +139,7 @@ for start in (random, ordered):
         md.thermo["swaps_accepted"]  # 每条记录处已接受的次数
 ```
 
-如果没有交换，4 ps 的动力学之后，两种排布都与原来一样。
+如果没有交换，4 ps 的动力学之后，两种排布都与原来一样。由这种模拟的构型，还可以计算两种元素的[化学势差](../properties/chemical-potential.md)，进而得到合金的自由能。
 
 `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)`：
 
@@ -285,4 +285,4 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 !!! quote "请引用"
     [Metropolis 等 (1953)](../reference/references.md#metropolis1953)；在分子动力学中做交换时，还有 [Sadigh 等 (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from 0c76b8c28475 -->
+<!-- translated from dfb85966a995 -->

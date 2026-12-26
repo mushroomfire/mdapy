@@ -103,18 +103,15 @@ double NepSwaps::repulsion(int a, int b, double r) const {
     return energy;
 }
 
-// The radial descriptors and sums of harmonics of atom i when a and b have
-// traded places, or, for a = b = -1, as the species are, into own. For i = a or
-// b, the atoms around it get a slot in work and the changes they see there.
-// repulsion: of the pairs, half of each for a = -1, else the change of it.
-void NepSwaps::add_row(const std::int32_t* species, std::int64_t i, std::int64_t a, std::int64_t b,
-                       double* own, Work& work, double* repulsion_sum) {
-    const bool swap = a >= 0;
+// The radial descriptors and sums of harmonics of atom i after the move, or, for
+// that of no atom, as the species are, into own. For an atom of the move, the
+// atoms around it get a slot in work and the changes they see there. repulsion:
+// of the pairs, half of each without a move, else the change of it.
+void NepSwaps::add_row(const std::int32_t* species, std::int64_t i, const Move& move, double* own,
+                       Work& work, double* repulsion_sum, std::int32_t* slot) {
+    const bool moves = move.a >= 0;
     const auto types = static_cast<std::size_t>(model_.types);
-    const auto after_of = [&](std::int64_t j) {
-        return species[j == a ? b : j == b ? a : j];
-    };
-    const int from = species[i], to = after_of(i);
+    const int from = species[i], to = move.after(species, i);
     const auto radial_of = [&](int one, int other) {
         return &model_.c_radial_swapped[(static_cast<std::size_t>(one) * types +
                                          static_cast<std::size_t>(other)) *
@@ -142,18 +139,18 @@ void NepSwaps::add_row(const std::int32_t* species, std::int64_t i, std::int64_t
     for (auto p = rows_.offsets[i]; p < rows_.offsets[i + 1]; ++p) {
         const auto j = static_cast<std::int64_t>(rows_.neighbors[p]);
         const double r = rows_.distances[p];
-        const int before = species[j], after = after_of(j);
-        const bool around = swap && j != a && j != b;
+        const int before = species[j], after = move.after(species, j);
+        const bool around = moves && !move.holds(j);
         const bool near = r < near_;
         double* added = nullptr;
         if (around) {
-            if (slot_[j] < 0) {
-                slot_[j] = static_cast<std::int32_t>(work.atoms.size());
+            if (slot[j] < 0) {
+                slot[j] = static_cast<std::int32_t>(work.atoms.size());
                 work.atoms.push_back(j);
                 work.whole.push_back(0);
                 work.added.resize(work.added.size() + inputs_, 0.0);
             }
-            added = &work.added[static_cast<std::size_t>(slot_[j]) * inputs_];
+            added = &work.added[static_cast<std::size_t>(slot[j]) * inputs_];
         }
         add_functions(radial_of(to, after), radial_, work.radial.f,
                       work.radial.at(r, radial_cutoff(to, after)), 1.0, own);
@@ -173,7 +170,7 @@ void NepSwaps::add_row(const std::int32_t* species, std::int64_t i, std::int64_t
                       work.angular.at(r, angular_cutoff(to, after)), 1.0, work.g.data());
         add_harmonics(work.g.data(), false, own + sums_);
         if (around) {
-            work.whole[static_cast<std::size_t>(slot_[j])] = 1;
+            work.whole[static_cast<std::size_t>(slot[j])] = 1;
             std::fill(work.g.begin(), work.g.end(), 0.0);
             add_functions(angular_of(before, to), angular_, work.angular.f,
                           work.angular.at(r, angular_cutoff(before, to)), 1.0, work.g.data());
@@ -184,7 +181,7 @@ void NepSwaps::add_row(const std::int32_t* species, std::int64_t i, std::int64_t
         // a pair of a with b, or of either with an image of itself, is in both
         // rows or twice in one: half of it each time
         *repulsion_sum += (around ? 1.0 : 0.5) *
-                          (repulsion(to, after, r) - (swap ? repulsion(from, before, r) : 0.0));
+                          (repulsion(to, after, r) - (moves ? repulsion(from, before, r) : 0.0));
     }
 }
 
@@ -218,7 +215,7 @@ double NepSwaps::refresh(const std::int32_t* species, const Control& control) {
         for (std::int64_t i = begin; i < end; ++i) {
             double* kept = &kept_[static_cast<std::size_t>(i) * stride_];
             std::fill(kept, kept + inputs_, 0.0);
-            add_row(species, i, -1, -1, kept, work, &repulsion);
+            add_row(species, i, Move{-1, -1, 0, 0}, kept, work, &repulsion, nullptr);
             energy += finish(species[i], kept, work);
         }
         return energy + repulsion;
@@ -227,34 +224,36 @@ double NepSwaps::refresh(const std::int32_t* species, const Control& control) {
                            [](double a, double b) { return a + b; }, control);
 }
 
-double NepSwaps::change(const std::int32_t* species, std::int64_t a, std::int64_t b,
-                        Trial& trial) {
+double NepSwaps::change(const std::int32_t* species, const Move& move, Trial& trial,
+                        std::int32_t* slot) {
     thread_local Work work;
     work.prepare(model_);
     work.atoms.clear();
     work.added.clear();
     work.whole.clear();
-    trial.atoms.assign({a, b});
-    trial.whole.assign(2, 1);
-    trial.values.assign(2 * stride_, 0.0);
+    const auto sides = static_cast<std::size_t>(move.sides());
+    trial.atoms.clear();
+    trial.whole.assign(sides, 1);
+    trial.values.assign(sides * stride_, 0.0);
     double energy = 0.0;
-    for (int side = 0; side < 2; ++side) {
-        const std::int64_t i = side == 0 ? a : b;
+    for (int side = 0; side < move.sides(); ++side) {
+        const std::int64_t i = move.atom(side);
+        trial.atoms.push_back(i);
         double* own = &trial.values[static_cast<std::size_t>(side) * stride_];
-        add_row(species, i, a, b, own, work, &energy);
-        energy += finish(species[side == 0 ? b : a], own, work) -
+        add_row(species, i, move, own, work, &energy, slot);
+        energy += finish(move.to(side), own, work) -
                   kept_[(static_cast<std::size_t>(i) + 1) * stride_ - 1];
     }
     const std::size_t around = work.atoms.size();
     trial.atoms.insert(trial.atoms.end(), work.atoms.begin(), work.atoms.end());
     trial.whole.insert(trial.whole.end(), work.whole.begin(), work.whole.end());
-    trial.values.resize((around + 2) * stride_);
+    trial.values.resize((around + sides) * stride_);
     for (std::size_t s = 0; s < around; ++s) {
         const std::int64_t j = work.atoms[s];
-        slot_[j] = -1;
+        slot[j] = -1;
         const double* kept = &kept_[static_cast<std::size_t>(j) * stride_];
         const double* added = &work.added[s * inputs_];
-        double* now = &trial.values[(s + 2) * stride_];
+        double* now = &trial.values[(s + sides) * stride_];
         if (work.whole[s] != 0) {
             for (std::size_t k = 0; k < inputs_; ++k) {
                 now[k] = kept[k] + added[k];

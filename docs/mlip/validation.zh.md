@@ -301,7 +301,7 @@ own.run({"EAM": EAM.zhou(["Cu"])})
 
 ## 已知数值与测试构型 { #known-numbers-and-test-frames }
 
-如果某个数值是已知的，例如来自实验，请写在 `values` 中。它取代参考的数值，参考也就不再计算这一项。你还可以把势函数从未训练过的带标签的构型作为 `test` 传入。表中就会给出它们的均方根误差，包括所有构型合在一起的误差和每种 `config_type` 的误差：
+如果某个数值是已知的，例如来自实验，请写在 `values` 中。它取代参考的数值，参考也就不再计算这一项。你还可以把势函数从未训练过的带标签的构型作为 `test` 传入。表中就会给出它们的均方根误差，包括所有构型合在一起的误差和每种 `config_type` 的误差。维里的误差对六个独立分量统计，与训练日志相同。如果势函数对某个构型给出的数不是有限的，误差就是无穷大，这一项检查不通过：
 
 <!-- skip-test -->
 ```python
@@ -358,7 +358,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 | `states` | 元组的序列 | () | 以 K 为单位的温度和以 GPa 为单位的压强，例如 `(300, 0)` 或 `(1000, 0, "liquid")`。 |
 | `checks` | Check 的序列 | `METALS` | 检查项，例如 `SEMICONDUCTORS` 或 `ALLOYS`。如果有两项同名，使用后一项。 |
 | `tolerances` | dict | None | 你自己的容差，`{check: number}` 或 `{check: {quantity: number}}`。 |
-| `atom_energies` | dict | None | 训练前从标签中减去的每种元素的能量，单位 eV。 |
+| `atom_energies` | dict | None | 训练前从标签中减去的每种元素的能量，单位 eV。必须包含 `test` 中的所有元素。 |
 | `references` | str | None | 另一个存放参考数值的文件夹，使几次验证可以共用。 |
 | `max_force` | float64 | 0.01 | 力降到这个值时弛豫停止，单位 eV/Å。 |
 | `max_stress` | float64 | 0.05 | 应力降到这个值时晶体的弛豫停止，单位 GPa。 |
@@ -433,4 +433,4 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
 
 使用 `slurm` 时，如果某个作业因错误而结束，或者连续三个作业什么也没有做，`run` 抛出 `CalculationFailed`。消息中包含错误内容或输出的末尾。
 
-<!-- translated from 4c13f9dea116 -->
+<!-- translated from e21c6b6a364f -->

@@ -9,6 +9,7 @@ with matplotlib."""
 import weakref
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from itertools import combinations
 from os import PathLike
 from pathlib import Path
 from typing import Any
@@ -1222,6 +1223,39 @@ def structure_counts(result: Any, *, ax: Any = None) -> Any:
     return ax
 
 
+def _boundaries(result: Any) -> list[list[tuple[float, float]]]:
+    """The boundaries of a binary phase diagram as (fraction, temperature) points:
+    the same end of the tie lines of the same two phases from one temperature to
+    the next. Of several such ends each goes on to the one of its order in the
+    fraction; where their number changes, the nearest go on and the others begin
+    or end."""
+    at: dict[tuple[str, str, int], dict[float, list[float]]] = {}
+    for line in result.tie_lines:
+        for side, x in enumerate((line.first_fraction, line.second_fraction)):
+            rows = at.setdefault((line.first, line.second, side), {})
+            rows.setdefault(line.temperature, []).append(x)
+    found = []
+    for rows in at.values():
+        going: list[list[tuple[float, float]]] = []
+        for t in np.unique(result.temperatures).tolist():
+            now = sorted(rows.get(t, []))
+            before = [points[-1][0] for points in going]
+            few, many = sorted((before, now), key=len)
+            chosen = min(
+                combinations(range(len(many)), len(few)),
+                key=lambda c: sum(abs(many[k] - x) for k, x in zip(c, few)),
+            )
+            if few is before:  # the place now of each that goes on, from before
+                of = {k: going[j] for j, k in enumerate(chosen)}
+            else:
+                of = {j: going[k] for j, k in enumerate(chosen)}
+            going = [of.get(k, []) for k in range(len(now))]
+            found += [points for points in going if not points]
+            for points, x in zip(going, now):
+                points.append((x, t))
+    return found
+
+
 def phase_diagram(result: Any, *, ax: Any = None, labels: bool = True) -> Any:
     """The boundaries of the phases of a
     ``mdapy.properties.thermodynamics.BinaryPhaseDiagram``: where each tie line ends, against
@@ -1243,19 +1277,10 @@ def phase_diagram(result: Any, *, ax: Any = None, labels: bool = True) -> Any:
         The axes.
     """
     ax = _axes(ax)
-    ends: dict[tuple[str, str, int], list[tuple[float, float]]] = {}
-    for line in result.tie_lines:
-        pair = (line.first, line.second)
-        ends.setdefault((*pair, 0), []).append((line.first_fraction, line.temperature))
-        ends.setdefault((*pair, 1), []).append((line.second_fraction, line.temperature))
-    for points in ends.values():
+    for points in _boundaries(result):
         x, t = np.array(points).T
-        # a new line where the boundary jumps: a gap that closed and opened
-        for piece_x, piece_t in zip(
-            np.split(x, np.flatnonzero(np.abs(np.diff(x)) > 0.1) + 1),
-            np.split(t, np.flatnonzero(np.abs(np.diff(x)) > 0.1) + 1),
-        ):
-            ax.plot(piece_x, piece_t, color="black", lw=1.0)
+        # a boundary at one temperature alone is a point
+        ax.plot(x, t, color="black", lw=1.0, marker="." if len(x) == 1 else None)
     if labels:
         for k, name in enumerate(result.phases):
             rows, columns = np.nonzero(result.stable == k)

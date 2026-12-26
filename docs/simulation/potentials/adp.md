@@ -99,8 +99,8 @@ times the y components of their forces.
 ## Errors
 
 `ADP` raises `InvalidParameter` for a file that cannot be read or that contains names that
-are not elements. It raises `FileFormatError` when one of these is missing or wrong in the
-file:
+are not elements. For a missing file, this error is also a `FileNotFoundError`. It raises
+`FileFormatError` when one of these is missing or wrong in the file:
 
 - the number of elements and their names;
 - the line of the tables, Nrho drho Nr dr cutoff, in which Nrho and Nr must be at least 5

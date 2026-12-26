@@ -391,3 +391,31 @@ def test_melting_point(tmp_path, monkeypatch):
     assert result.table["passed"].item() is False
     n, options = asked[0]
     assert n == 4 and options["temperature"] == 1200 and options["num_atoms"] == 4000
+
+
+def test_the_moments_of_a_swap_go_with_the_atoms(monkeypatch):
+    """All that belongs to an atom does, but its place, number and restraint."""
+    cell = build_crystal("cscl", 2.85, elements=("Fe", "Co"))
+    n = len(cell)
+    given = {"Fe": 2.6, "Co": 1.7}
+    names = cell.table["element"].cast(pl.String).to_list()
+    cell = cell.with_columns(
+        magmoms=np.array([given[e] for e in names]), id=np.arange(1, n + 1)
+    )
+    seen = []
+
+    def relaxed(system, *_):
+        seen.append(system)
+        return system.with_info(energy=0.0)
+
+    monkeypatch.setattr(checks, "_relaxed", relaxed)
+    monkeypatch.setattr(checks, "_moved", lambda *_: None)
+    checks._swap(None, cell, pairs=2, length=5.0, max_force=None, max_steps=None)
+    before, *traded = seen
+    assert traded
+    for system in traded:
+        elements = system.table["element"].cast(pl.String).to_list()
+        assert elements != before.table["element"].cast(pl.String).to_list()
+        assert system["magmoms"].tolist() == [given[e] for e in elements]
+        for name in ("positions", "id"):
+            np.testing.assert_array_equal(system[name], before[name])

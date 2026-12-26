@@ -30,10 +30,11 @@ public:
              const double* matrix, const std::int64_t* offsets, const index_t* neighbors,
              const std::int8_t* shifts);
     double refresh(const std::int32_t* species, const Control& control) override;
-    void changes(const std::int32_t* species, const Pair* pairs, std::int64_t count,
-                 Trial* trials) override {
+    void changes(const std::int32_t* species, const Move* moves, std::int64_t count,
+                 Trial* trials, bool apart) override {
+        std::int32_t* slot = own_or(slot_, apart, std::int32_t{-1});
         for (std::int64_t k = 0; k < count; ++k) {
-            trials[k].energy = change(species, pairs[k].first, pairs[k].second, trials[k]);
+            trials[k].energy = change(species, moves[k], trials[k], slot);
         }
     }
     void accept(const Trial& trial) override;
@@ -41,7 +42,8 @@ public:
 
 private:
     struct Work;
-    double change(const std::int32_t* species, std::int64_t a, std::int64_t b, Trial& trial);
+    double change(const std::int32_t* species, const Move& move, Trial& trial,
+                  std::int32_t* slot);
     double radial_cutoff(int a, int b) const {
         return 0.5 * (model_.rc_radial[a] + model_.rc_radial[b]);
     }
@@ -49,8 +51,8 @@ private:
         return 0.5 * (model_.rc_angular[a] + model_.rc_angular[b]);
     }
     double repulsion(int a, int b, double r) const;
-    void add_row(const std::int32_t* species, std::int64_t i, std::int64_t a, std::int64_t b,
-                 double* own, Work& work, double* repulsion);
+    void add_row(const std::int32_t* species, std::int64_t i, const Move& move, double* own,
+                 Work& work, double* repulsion, std::int32_t* slot);
     double finish(int species, double* kept, Work& work) const;
 
     const calculators::NepModel& model_;

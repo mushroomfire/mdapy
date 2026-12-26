@@ -62,6 +62,26 @@ int device_count();
 // Throws std::invalid_argument for one it does not see.
 void use_device(int device);
 
+// The memory of the device in bytes: free, in all, and what the arrays of this
+// process hold; and how many allocations were refused to it so far. What CUDA
+// takes for itself, as its context, and other programs show in free alone.
+struct DeviceMemory {
+    std::int64_t free = 0, total = 0, held = 0, refused = 0;
+};
+DeviceMemory device_memory();
+
+// Before a run: what the potentials may keep to save time (MIRAP-X) is bounded
+// by an equal share of this process among those on its device, of which free
+// bytes are free and held bytes held by all of them; without a bound for one
+// process. A part of the device stays free, once for all processes.
+void share_memory(std::int64_t free, std::int64_t held, int processes);
+
+// For tests: refuses the allocations that would make this process hold more;
+// 0 ends it.
+void refuse_beyond(std::int64_t bytes);
+// For tests: refuses count allocations, those after as many others from now on.
+void refuse_some(std::int64_t after, std::int64_t count);
+
 // Mixed: single precision for the distance and the terms of each pair, as
 // the GPU package of LAMMPS in mixed precision, double precision for the
 // positions and the sums. Double: double precision throughout.
@@ -321,8 +341,11 @@ public:
     // The two halves of update, for processes that build together: whether
     // it would build, and the build itself. Under MPI the atoms of the
     // process come first in the list and the ghosts after them, the atoms
-    // given just before, in the caller's order.
-    bool stale(Atoms& atoms, const Box& box);
+    // given just before, in the caller's order; stale looks at how far those
+    // of the process moved, as its ghosts are atoms of others, and may still
+    // be where they were a step before. ghosts: how far from its brick the
+    // process took them, when that is farther than the cutoff and the skin.
+    bool stale(Atoms& atoms, const Box& box, double ghosts = 0.0);
     void build(Atoms& atoms, const Box& box);
     double cutoff() const;
     double skin() const;
@@ -489,8 +512,10 @@ public:
     virtual int species() const = 0;
     // The forces on the atoms, and their energies and virials when asked:
     // their totals, and with atomic those of each atom as the processor
-    // shares them out; without, a many-body potential may leave the shares of
-    // each term with its centre. The list must be up to date.
+    // shares them out; without, their sums alone are right: a potential may
+    // leave the shares of each term with its centre, or leave out what moves
+    // shares between atoms, and Atoms::get_virials throws. The list must be up
+    // to date.
     virtual void compute(Atoms& atoms, Neighbors& neighbors, const Box& box, bool energy,
                          bool virial, bool atomic) = 0;
     // The forces, and the energies and virials of the atoms that give the
@@ -525,18 +550,24 @@ public:
         }
     }
     // What the processes exchange after a stage, in this order, before the
-    // next; virial, whether the stages compute virials or the heat flux.
+    // next; atomic, whether the stages compute the virials of each atom, for
+    // the heat flux, not their total alone.
     // Which moves there are, their widths and their precision depend on the
     // potential and the arguments alone, not on the atoms, so that they are
     // the same on every process, one without atoms too. Their pointers are
     // those of the arrays as compute_stage(stage) left them, valid until the
     // next compute, compute_heat or compute_stage of the potential, which may
     // allocate them anew: ask again after each stage, keep none.
-    virtual std::vector<Move> moves(int /*stage*/, bool /*virial*/) { return {}; }
+    virtual std::vector<Move> moves(int /*stage*/, bool /*atomic*/) { return {}; }
     // Throws std::logic_error for an error the device recorded in a
     // computation since the last check, one its kernels note rather than
     // stop at. Reads the device, so called where the host waits anyway.
     virtual void check() {}
+    // Gives back the memory that only saves time, until the next computation.
+    virtual void release_kept() {}
+    // For tests: in how many parts the last computation went through the pairs,
+    // for a potential that does so as the memory allows; else 0.
+    virtual std::int64_t chunks() const { return 0; }
     // Whether the energy depends on the magnetic moments of the atoms, and
     // the field -dE/dm on every moment, in eV per Bohr magneton, as the
     // moments (Atoms::set_spins) and the atoms are, kept with the atoms; 0 for
@@ -620,7 +651,8 @@ void end_turn(Atoms& atoms);
 // the draws of the processor, and its decisions but for rounding.
 class SwapChain {
 public:
-    // pairs and max_distance as of monte_carlo::SwapChain.
+    // pairs and max_distance as of monte_carlo::SwapChain; no pairs for changes
+    // of single atoms alone.
     SwapChain(const calculators::EamPotential& potential,
               const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
               double max_distance);
@@ -652,6 +684,10 @@ public:
     std::int64_t size() const;
     void set_size(std::int64_t size);
     monte_carlo::SwapCounts run(std::int64_t batches, std::int64_t first, double kt);
+    // The energy changes in eV when each of count atoms alone becomes one of the
+    // species to, and nothing else changes.
+    void changes(std::int64_t count, const std::int64_t* atoms, const std::int32_t* to,
+                 double* out);
     double energy();
     // (n,) each, in the order of the caller.
     void species(std::int32_t* out) const;

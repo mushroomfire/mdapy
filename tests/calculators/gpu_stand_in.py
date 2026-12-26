@@ -34,6 +34,7 @@ class Atoms:
             raise ValueError("a number of atoms not negative")
         self.size = n
         self.species = self.x = self.v = self.masses = self.result = None
+        self.each = False  # whether the virials are those of each atom
         self.m = n  # the atoms of the process, the first
         self.index = np.arange(n, dtype=np.int64)
         self.image = np.zeros((n, 3), dtype=np.int32)  # the boxes wrap moved them by
@@ -96,6 +97,7 @@ class Atoms:
         self.movable = self.prescribed = self.added = self.groups = None
         self.sites = self.constants = None
         self.result = (np.zeros(n), forces, np.zeros((n, 3, 3)))
+        self.each = False
 
     def _keep(self, rows):
         forces = self.forces()[rows]
@@ -186,7 +188,14 @@ class Atoms:
         return self.result[0]
 
     def virials(self):
+        self.__of_each("no virials of the atoms were computed")
         return self.result[2]
+
+    def __of_each(self, message):
+        """As the device, for every potential: after the total alone was asked
+        for, nobody may read the virials of the atoms."""
+        if not self.each:
+            raise RuntimeError(message)
 
     def total_energy(self):
         return float(self.result[0][: self.m].sum())
@@ -356,6 +365,7 @@ class Atoms:
         return float(energies[: self.m].sum())
 
     def push(self, field):
+        self.__of_each("the field needs the virials of each atom")
         self.pushes = np.einsum("a,iab->ib", field, self.result[2][: self.m])
         return self.pushes.sum(axis=0)
 
@@ -369,6 +379,7 @@ class Atoms:
         self.pushed(self.push(field) / self.m)
 
     def heat_flux(self):
+        self.__of_each("the heat flux needs the virials of each atom")
         m = self.m
         return np.einsum("iab,ib->a", self.result[2][:m], self.v[:m])
 
@@ -509,7 +520,7 @@ def _fixed(values):
 class Neighbors:
     def __init__(self, cutoff, skin):
         self.cutoff, self.skin = cutoff, skin
-        self.built = None  # the positions of the last build
+        self.built = None  # the positions and the box of the last build
         # the builds the device would have made: when the atoms moved half
         # the skin since the last, or the box changed
         self.builds = 0
@@ -529,17 +540,23 @@ class Neighbors:
         self.build(atoms, h, lo, pbc)
         return True
 
-    def stale(self, atoms, h, lo, pbc):
-        if not np.isfinite(atoms.x).all():
+    def stale(self, atoms, h, lo, pbc, ghosts=0.0):
+        m = atoms.m
+        if not np.isfinite(atoms.x[:m]).all():
             raise NotFinite("the positions are not finite")
-        if self.built is None or len(self.built) != atoms.size:
+        self.__check(h, pbc)
+        if self.built is None or len(self.built[0]) != atoms.size:
             return True
-        moved = np.sqrt(((atoms.x - self.built) ** 2).sum(axis=1).max(initial=0.0))
-        return bool(2.0 * moved > self.skin)
+        x, before, old_lo = self.built
+        strain = np.linalg.inv(before) @ h
+        moved = atoms.x[:m] - lo - np.einsum("ij,jk->ik", x[:m] - old_lo, strain)
+        farthest = np.sqrt((moved**2).sum(axis=1).max(initial=0.0))
+        reach = max(self.cutoff + self.skin, ghosts)
+        return bool(
+            2.0 * farthest + reach * np.linalg.norm(strain - np.eye(3)) > self.skin
+        )
 
-    def build(self, atoms, h, lo, pbc):
-        if not np.isfinite(atoms.x).all():
-            raise NotFinite("the positions are not finite")
+    def __check(self, h, pbc):
         thick = np.abs(np.linalg.det(h)) / np.linalg.norm(
             np.cross(h[[1, 2, 0]], h[[2, 0, 1]]), axis=1
         )
@@ -547,7 +564,13 @@ class Neighbors:
             raise ValueError(
                 "the box is too thin: thicker than the cutoff and the skin"
             )
-        self.built = atoms.x.copy()
+
+    def build(self, atoms, h, lo, pbc):
+        if not np.isfinite(atoms.x).all():
+            raise NotFinite("the positions are not finite")
+        self.__check(h, pbc)
+        # the positions, the box and its origin of the last build
+        self.built = atoms.x.copy(), np.array(h), np.array(lo)
 
 
 # a ghost, as the stand-in sends it
@@ -783,7 +806,7 @@ class Potential:
     def embedding(self, embedding):
         self.__here.embedding = embedding
 
-    def moves(self, stage, virial):
+    def moves(self, stage, atomic):
         if self.stages == 1 or stage != 0:
             return []
         # none before the first stage: what the moves are is asked then
@@ -823,6 +846,7 @@ class Potential:
                     out[: len(values)] = values
                 return out
 
+            atoms.each = heat
             atoms.result = (rows(parts[0], ()), rows(parts[1], (3,)),
                             rows(parts[2], (3, 3)))  # fmt: skip
 
@@ -831,6 +855,7 @@ class Potential:
         """centers: the first atoms alone the centres of the terms, as under
         MPI."""
         self.asked.append((energy, virial, atomic))
+        atoms.each = atomic  # with heat too
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
         nl = NeighborList.build(system, neighbors.cutoff)
         # the kernels of three-body terms take heat, the others need none
@@ -858,6 +883,9 @@ class Potential:
             _core.calculators.compute_eam,
         )
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True, heat, centers)
+
+    def release_kept(self):
+        pass
 
     def check(self):
         """The processor records no errors to report later."""
@@ -904,6 +932,7 @@ class OwnPairs(Potential):
 
     def compute(self, atoms, neighbors, h, lo, pbc, energy, virial, atomic, heat=False):
         self.asked.append((energy, virial, atomic))
+        atoms.each = atomic  # with heat too
         system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
         nl = NeighborList.build(system, self.reach)
         atoms.result = self.compute_native(
@@ -932,7 +961,7 @@ class SpinModel:
         self.cutoff = cutoff
         self.order = self.built = None
 
-    def moves(self, stage, virial):
+    def moves(self, stage, atomic):
         return []
 
     def __system(self, atoms, h, lo, pbc):
@@ -946,10 +975,14 @@ class SpinModel:
         # the totals with the first atom: the processor does not share them out
         energies, virials = np.zeros(atoms.size), np.zeros((atoms.size, 3, 3))
         energies[0], virials[0] = out.energy, out.virial
+        atoms.each = atomic
         atoms.result = (energies, out.forces, virials)
 
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True)
+
+    def release_kept(self):
+        pass
 
     def check(self):
         pass
@@ -1071,7 +1104,7 @@ class Overlay:
     def __init__(self, parts):
         self.parts = list(parts)
 
-    def moves(self, stage, virial):
+    def moves(self, stage, atomic):
         return []
 
     def __run(self, atoms, compute):
@@ -1093,6 +1126,9 @@ class Overlay:
 
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
         self.__run(atoms, lambda p: p.compute_heat(atoms, neighbors, h, lo, pbc))
+
+    def release_kept(self):
+        pass
 
     def check(self):
         for part in self.parts:
@@ -1182,7 +1218,11 @@ def stand_in(found=True):
             "multiprocessors": 26,
         }
 
+    def device_memory():
+        return {"free": 10 * 2**30, "total": 12 * 2**30, "held": 0, "refused": 0}
+
     return types.SimpleNamespace(
+        device_memory=device_memory, share_memory=lambda free, held, processes: None,
         Atoms=Atoms, Neighbors=Neighbors, Stopping=Stopping, Exchange=Exchange,
         make_eam=make_eam,
         make_overlay=Overlay,

@@ -157,13 +157,14 @@ def phonon_operations(
     dft/response/phonon.h. The components kept are those with |q + G|^2 / 2
     within cutoff (hartree), which the products of the bands of k and of k +
     q fill, where the box of the grid holds them; positions (N, 3) are
-    fractions of the rows of cell. Six
+    fractions of the rows of cell. Seven
     arrays: the places (n,) of the components kept (those alone at their
     place in the box), their Miller indices (n, 3), of each operation the
     place (n,) of the component each takes its value from (-1 outside the
     kept ones), its 13 numbers (the rotation on Cartesian vectors, t, the
-    reversal), the atom (N,) it takes to each atom, and exp(iq.L) as (re, im)
-    of each atom, L the cells its source moves by."""
+    reversal), the atom (N,) it takes to each atom, exp(iq.L) as (re, im)
+    of each atom, L the cells its source moves by, and the rotations of the
+    real harmonics (those of payload of symmetry.py)."""
     q = np.asarray(q, dtype=float)
     rotations = np.asarray(rotations)
     grid = np.asarray(grid, dtype=np.int64)
@@ -224,6 +225,7 @@ def phonon_operations(
         phase[to] = turn
         sources.append(back_to)
         phases.append(np.stack([phase.real, phase.imag], axis=1).ravel())
+    blocks = symmetries.harmonics(np.array(turns)[:, :9].reshape(-1, 3, 3))
     return (
         np.ascontiguousarray(places, dtype=np.int64),
         np.ascontiguousarray(indices, dtype=np.int32),
@@ -231,6 +233,9 @@ def phonon_operations(
         np.ascontiguousarray(turns, dtype=float),
         np.ascontiguousarray(sources, dtype=np.int32),
         np.ascontiguousarray(phases, dtype=float),
+        np.ascontiguousarray(
+            [np.concatenate([b.ravel() for b in op]) for op in blocks]
+        ),
     )
 
 
@@ -1119,8 +1124,6 @@ def run(
         symmetry, gamma = False, False
     if phonon is not None:  # the response to displacements, of the whole mesh
         refused = {"spinors": spins == 4, "symmetry": bool(symmetry), "gamma": bool(gamma),
-                   "operations with ultrasoft pseudopotentials": phonon.get("operations")
-                   is not None and any(pp.ultrasoft for pp in pseudos),
                    "hubbard": hubbard is not None, "r2scan": functional == "r2scan",
                    "dipole": dipole is not None, "comm": comm is not None,
                    "constraint": constraint is not None}  # fmt: skip

@@ -35,7 +35,7 @@ structures alone).
 | `positions` | Cartesian coordinates, from the origin of the box |
 | `element` | species |
 | `velocities` (Å/ps) | site property `velocities` (Å/fs, as in POSCAR files) |
-| `movable` | site property `selective_dynamics` |
+| `movable` | site property `selective_dynamics`, along the lattice vectors as in [POSCAR files](../../reference/formats/poscar.md#reading) |
 | other numeric columns | site properties of the same name |
 | `info` | properties |
 
@@ -43,6 +43,12 @@ pymatgen has no origin of the lattice: `to_pymatgen` moves the atoms by
 minus the origin, and `from_pymatgen` gives a box at the origin. A
 `Molecule` gets a box that encloses it, not periodic. Columns of strings
 and the topology are not converted.
+
+For the [magnetic models](../../simulation/potentials/mirap.md) of MDAPY `from_pymatgen` gives a
+column `magmoms`, (N, 3) in Bohr magnetons, from the site property `magmom`, or without it from the
+spins of the species, with 0 for a species without one; numbers are along z. With deuterium or
+tritium, whose element is H, a column `mass` keeps the masses. A site property that some site has
+no value of is left out with a warning.
 
 ## Errors
 

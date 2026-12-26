@@ -67,7 +67,7 @@ train = {
 }
 ```
 
-训练构型和 epoch 数由循环自己设置。用 `train_mirap` 训练时，循环留出十分之一的构型计算验证误差，除非你给出另一个大于 0 的 `valid_ratio`，或者给出 `valid_xyz`。
+训练构型和 epoch 数由循环自己设置。用 `train_mirap` 训练时，循环留出十分之一的构型计算验证误差，除非你给出另一个 `valid_ratio`（在 0 和 1 之间），或者给出 `valid_xyz`。
 
 ## 一轮做什么 { #what-a-round-does }
 
@@ -86,7 +86,7 @@ train = {
 
 在此之前的构型会保留。MDAPY 只检查保存下来的构型，所以要到下一个保存的构型才会发现问题。如果想因为别的原因结束运行，让 `explore` 返回即可。
 
-**循环何时结束。** 循环在 `rounds` 轮之后结束，达到 `target` 时提前结束。达到的条件是，连续两轮中随机构型上的误差加上其标准误差都在 `target` 以内，而且这两轮中没有损坏的运行。使用 `target` 时，`starts` 中至少要有两个结构：标准误差来自各次运行之间的比较，只有一次运行时没有定义，循环会一直进行到 `rounds`。设置 `random=0` 时，如果找不到新的构型，循环也会结束。日志会说明循环为什么结束。要继续循环，用更大的 `rounds` 或另一个 `target` 运行同一个脚本即可。
+**循环何时结束。** 循环在 `rounds` 轮之后结束，达到 `target` 时提前结束。达到的条件是，连续两轮中随机构型上的误差加上其标准误差都在 `target` 以内，而且这两轮中没有损坏的运行。使用 `target` 时，`starts` 中至少要有两个结构，因为标准误差来自各次运行之间的比较。同一个结构可以给两次，因为每次运行都有自己的种子。设置 `random=0` 时，如果找不到新的构型，循环也会结束。日志会说明循环为什么结束。要继续循环，用更大的 `rounds` 或另一个 `target` 运行同一个脚本即可。
 
 **最初的构型要仔细选择。** 只用少量构型训练的模型，可能使原子在整个运行中都停留在错误的状态，而原子间距和温度看起来都正常。这样的构型也会被标注。所以请让 `initial` 返回几百个构型，覆盖运行中会出现的体积和无序程度。第一轮之后，请查看 `chosen.csv` 和新标签中最大的力。
 
@@ -232,7 +232,7 @@ with plot.style():
 | `closest` | float64 | 0.5 | | 两个原子之间的距离小于共价半径之和的这个比例时，运行结束，与 [`check_frames`](checks.md) 相同 |
 | `hottest` | float64 | 10000 | K | 原子的温度高于这个值时，运行结束。如果构型带有 `velocities`，温度就由它计算 |
 | `max_grade` | float64 | `None`；用 `mirap` 时为 10 | | 一次运行中，出现第一个等级更高的构型之后，后面的构型不再使用。这需要 `mirap`。`None` 表示[不用等级的循环](#without-grades)，只有在 `random=1` 时才可以 |
-| `target` | dict | `None` | eV/atom，eV/Å | 循环结束时要达到的 `"energy"` 和 `"forces"` 的误差，也可以只给其中一个 |
+| `target` | dict | `None` | eV/atom，eV/Å | 循环结束时要达到的 `"energy"` 和 `"forces"` 的误差，也可以只给其中一个。需要至少两个 `starts` |
 | `rounds` | int32 | 10 | | 最多运行多少轮 |
 | `steps` | int32 | 20000 | | 每次训练的优化器步数 |
 | `atom_energies` | dict | `None` | eV | 每种元素的能量，从训练集的标签中减去。文件夹中的标签仍是计算得到的值 |
@@ -323,7 +323,7 @@ al/
 
 可以用 [mirap](https://github.com/mushroomfire/mirap) 程序（`pip install pymirap`）代替 `train_mirap` 来训练。在以下三种情况下需要它：
 
-- 训练 `train_mirap` [目前还不能训练](training.md#what-is-not-there-yet)的模型，例如 X 档；
+- 训练 `train_mirap` [目前还不能训练](training.md#what-is-not-there-yet)的模型，例如磁性模型；
 - 微调通用模型，循环只有借助 mirap 才能做到；
 - 按外推等级挑选构型。
 
@@ -418,4 +418,4 @@ loop = ActiveLearning(
 !!! quote "请引用"
     外推等级和按它挑选的方法：[Podryabinkin 和 Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 4306aeadd8c1 -->
+<!-- translated from 3faa459bfcac -->

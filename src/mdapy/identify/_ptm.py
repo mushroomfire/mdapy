@@ -75,6 +75,37 @@ class PTMResult(StructureResult):
     ordering_names: tuple[str, ...] = ()
     neighbors: np.ndarray | None = None
 
+    def _is_of(self, system: System) -> bool:
+        """Whether the atoms and the box may be those of a system.
+
+        Parameters
+        ----------
+        system : System
+            The system the result is taken with.
+
+        Returns
+        -------
+        bool
+            False for another number of atoms, another box, or atoms at other
+            places, whichever of their periodic images are given. A result
+            made by hand is compared by its number of atoms alone.
+        """
+        if len(self.structure) != len(system):
+            return False
+        atoms = getattr(self, "_atoms", None)
+        if atoms is None:
+            return True
+        positions, box = atoms
+        now = system["positions"]
+        if not (
+            np.array_equal(box.pbc, system.box.pbc)
+            and np.allclose(box.matrix, system.box.matrix, rtol=0, atol=1e-6)
+        ):
+            return False
+        if positions is now or np.array_equal(positions, now):
+            return True
+        return bool(np.abs(box.minimum_image(now - positions)).max() < 1e-6)
+
     def columns(self) -> dict[str, np.ndarray]:
         found = {
             "ptm_structure": self.structure,
@@ -260,7 +291,7 @@ class PolyhedralTemplateMatching:
         if self.rmsd_cutoff > 0:
             # as OVITO: the other results stay those of the best template
             structure[found["rmsd"] > self.rmsd_cutoff] = 0
-        return PTMResult(
+        result = PTMResult(
             structure,
             self.NAMES,
             self.COLORS,
@@ -275,6 +306,9 @@ class PolyhedralTemplateMatching:
             found.get("neighbors"),
             method="ptm",
         )
+        # the atoms it is of, for those that take the result with a system
+        object.__setattr__(result, "_atoms", (positions, box))
+        return result
 
     def __repr__(self) -> str:
         return (

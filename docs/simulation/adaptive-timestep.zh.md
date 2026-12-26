@@ -85,11 +85,11 @@ with plot.style():
 
 ## 错误 { #errors }
 
-如果 `max_distance`、`min_timestep` 或 `max_timestep` 不是正数，`min_timestep` 不小于 `max_timestep`，或者 `every` 不是正整数，`AdaptiveTimestep` 会抛出 `InvalidParameter`。
+如果 `max_distance`、`min_timestep` 或 `max_timestep` 不是正数，`min_timestep` 不小于 `max_timestep`，或者 `every` 不是正整数，`AdaptiveTimestep` 会抛出 `InvalidParameter`。没有给出 `max_timestep` 时，如果 `min_timestep` 不小于动力学的时间步长，`run` 和 `iterate` 也会抛出它。
 
 `run` 和 `iterate` 在下面几种情况会抛出该异常，在 MDAPY 和 LAMMPS 中都是如此：
 
 - `max_timestep` 为 `None`，而 `min_timestep` 不小于 `MolecularDynamics` 的时间步长；
 - 一段模拟用了两个 `AdaptiveTimestep`，或者把它与 [`Deform`](deformation.md)、移动的[`Wall`](walls.md)、移动的[`Indenter`](indentation.md) 或用 `Move` 移动的原子一起使用。
 
-<!-- translated from 0c6df4f76ca6 -->
+<!-- translated from 597e64f72c20 -->

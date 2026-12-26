@@ -26,7 +26,7 @@ from mdapy.calculators._base import (
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
-from mdapy.errors import InvalidParameter
+from mdapy.errors import InvalidParameter, _unreadable
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -40,7 +40,7 @@ def _entries(path: str | os.PathLike, size: int, kind: str) -> list[list[str]]:
         with open(path, encoding="utf-8") as f:
             text = f.read()
     except OSError as error:
-        raise InvalidParameter(f"cannot read {os.fspath(path)!r}: {error}") from None
+        raise _unreadable(path, error) from None
     lines = text.splitlines()
     first = lines[0] if lines else ""
     if "UNITS:" in first:

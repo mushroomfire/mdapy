@@ -81,7 +81,7 @@ A `BondAngleResult`:
 ## Errors
 
 The constructor raises `InvalidParameter` without exactly one of `cutoff`
-and `cutoffs`, for a cutoff that is not positive, an unknown element or
+and `cutoffs`, for a cutoff that is not positive, an unknown element, empty `cutoffs` or
 fewer than one bin; `compute` raises it for a neighbor list that does not
 fit, and `MissingProperty` for `cutoffs` without an `element` column;
 `triplet` raises `InvalidParameter` for a triplet without counts.

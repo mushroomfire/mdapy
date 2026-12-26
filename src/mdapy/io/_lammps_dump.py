@@ -8,6 +8,7 @@ stable_30Sep2026 writes them."""
 
 import math
 import re
+import warnings
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Any, BinaryIO
 
@@ -38,6 +39,7 @@ _POSITIONS = (
     ("xsu", "ysu", "zsu"),
 )
 _SCALED = {("xs", "ys", "zs"), ("xsu", "ysu", "zsu")}
+_UNWRAPPED = {("xu", "yu", "zu"), ("xsu", "ysu", "zsu")}
 _VECTORS = {
     "image": ("ix", "iy", "iz"),
     "velocities": ("vx", "vy", "vz"),
@@ -84,6 +86,15 @@ class _Frame:
         self.atoms_line = 0  # line of the first atom
 
 
+_READS = "; MDAPY reads dumps of the atom and custom styles"
+# How the dumps of styles without ITEM lines start.
+_OTHER_STYLES = {
+    "cfg": re.compile(rb"Number of particles\s*="),
+    "yaml": re.compile(rb"---\s*\ncreator: LAMMPS"),
+    "xyz": re.compile(rb"\s*[0-9]+\s*\n\s*Atoms\. Timestep:"),
+}
+
+
 def _check_text(source: Source) -> None:
     head = bytes(source.buffer[:256])
     if b"\0" in head:
@@ -91,6 +102,11 @@ def _check_text(source: Source) -> None:
             f"{source.name} is a binary dump; MDAPY reads text dumps (convert it with "
             "the binary2txt tool of LAMMPS)"
         )
+    for style, start in _OTHER_STYLES.items():
+        if start.match(head):
+            raise UnsupportedFormat(
+                f"{source.name} is a dump of the {style} style{_READS}"
+            )
 
 
 def _numbers(reader: TextReader, count: int) -> list[float]:
@@ -174,10 +190,9 @@ def _header(reader: TextReader) -> _Frame:
             frame.atoms_line = reader.line + 1
             return frame
         elif item == ["NUMBER", "OF", "ENTRIES"]:
-            raise UnsupportedFormat(
-                "dump local files are not supported; MDAPY reads dumps of the atom "
-                "and custom styles"
-            )
+            raise UnsupportedFormat(f"dump local files are not supported{_READS}")
+        elif item == ["DIMENSION"] or item[:1] == ["GRID"]:
+            raise UnsupportedFormat(f"dump grid files are not supported{_READS}")
         else:
             raise reader.error(f"unknown item {' '.join(item)!r}")
 
@@ -228,7 +243,9 @@ def _plan_columns(columns: list[str]) -> dict[str, Any]:
             vectors["positions"] = names
             break
     for target, names in _VECTORS.items():
-        if present.issuperset(names):
+        # unwrapped coordinates hold the images already
+        held = target == "image" and vectors.get("positions") in _UNWRAPPED
+        if present.issuperset(names) and not held:
             vectors[target] = names
     used = {name for names in vectors.values() for name in names}
     # name[1] ... name[k] become one array column.
@@ -371,40 +388,37 @@ def _table(
 # ------------------------------------------------------------------ writing
 
 
-def _bounds_lines(box: Box, triclinic: str, vectors: list, image):
-    """BOX BOUNDS lines and positions, other vectors and image flags in the
-    frame of the written box."""
+def _bounds_lines(
+    box: Box, triclinic: str
+) -> tuple[list[str], np.ndarray | None, bool]:
+    """BOX BOUNDS lines, the rotation of vectors, as rows, into the frame of the
+    written box, None for the same frame, and whether its b and c are those of
+    the box exchanged."""
     m, origin = box.matrix, box.origin
-    flags = " ".join("pp" if p else "ff" for p in box.pbc)
+    rotation, swapped = None, False
     restricted = m[0, 1] == m[0, 2] == m[1, 2] == 0 and np.all(np.diag(m) > 0)
     if triclinic == "restricted" and not restricted:
         lammps = box.to_lammps()
-        vectors = [None if v is None else v @ lammps.rotation for v in vectors]
-        if np.linalg.det(m) < 0:
-            pbc = box.pbc[[0, 2, 1]]
-            flags = " ".join("pp" if p else "ff" for p in pbc)
-            if image is not None:
-                image = image[:, [0, 2, 1]]
+        rotation, swapped = lammps.rotation, bool(np.linalg.det(m) < 0)
         lo, hi, tilt = lammps.lo, lammps.hi, lammps.tilt
     elif triclinic != "general" and restricted:
         lo, hi = origin, origin + np.diag(m)
         tilt = np.array([m[1, 0], m[2, 0], m[2, 1]])
     else:
-        if np.linalg.det(m) < 0:  # keep the edge vectors right-handed
+        swapped = bool(np.linalg.det(m) < 0)
+        if swapped:  # keep the edge vectors right-handed
             m = m[[0, 2, 1]]
-            flags = " ".join("pp" if p else "ff" for p in box.pbc[[0, 2, 1]])
-            if image is not None:
-                image = image[:, [0, 2, 1]]
-        lines = [f"ITEM: BOX BOUNDS abc origin {flags}"]
+        lines = [f"ITEM: BOX BOUNDS abc origin {_flags(box, swapped)}"]
         lines += [
             " ".join(repr(float(x)) for x in (*m[i], origin[i])) for i in range(3)
         ]
-        return lines, vectors, image
+        return lines, rotation, swapped
+    flags = _flags(box, swapped)
     if not np.any(tilt):
         lines = [f"ITEM: BOX BOUNDS {flags}"] + [
             f"{float(lo[i])!r} {float(hi[i])!r}" for i in range(3)
         ]
-        return lines, vectors, image
+        return lines, rotation, swapped
     xy, xz, yz = (float(t) for t in tilt)
     bounds_lo = [
         lo[0] + min(0.0, xy, xz, xy + xz),
@@ -420,7 +434,52 @@ def _bounds_lines(box: Box, triclinic: str, vectors: list, image):
         f"{float(bounds_lo[i])!r} {float(bounds_hi[i])!r} {t!r}"
         for i, t in enumerate((xy, xz, yz))
     ]
-    return lines, vectors, image
+    return lines, rotation, swapped
+
+
+def _flags(box: Box, swapped: bool) -> str:
+    pbc = box.pbc[[0, 2, 1]] if swapped else box.pbc
+    return " ".join("pp" if p else "ff" for p in pbc)
+
+
+# Columns of vectors and of tensors that MDAPY knows, besides those with a dump
+# keyword, and others that hold directions and cannot be turned as either.
+_TURNED_VECTORS = frozenset({"displacement", "magmoms", "mforces", "sphere_moment"})
+_TURNED_TENSORS = frozenset({"atomic_virials", "born_charges", "elastic_strain"})
+_DIRECTIONS = frozenset({"ptm_orientation"}).union(
+    *_POSITIONS, _VECTORS["velocities"], _VECTORS["forces"]
+)
+
+
+def _turned(
+    table: pl.DataFrame, names: Sequence[str], rotation: np.ndarray
+) -> tuple[pl.DataFrame, list[str]]:
+    """The table with the known vectors and tensors among the named columns
+    turned as the box, and the other columns that may hold directions."""
+    left = []
+    for name in names:
+        series = table[name]
+        shape = series.dtype.shape if isinstance(series.dtype, pl.Array) else ()
+        width = math.prod(shape)
+        if series.null_count():
+            continue  # refused when it is written
+        if name in _TURNED_VECTORS and width == 3:
+            values = series.to_numpy() @ rotation
+        elif name in _TURNED_TENSORS and width == 9:
+            tensors = series.to_numpy().reshape(-1, 3, 3)
+            values = (rotation.T @ tensors @ rotation).reshape(-1, *shape)
+        else:
+            if name == "movable":  # free or held along every direction alike
+                movable = series.to_numpy()
+                directed = bool((movable.any(axis=1) != movable.all(axis=1)).any())
+            else:
+                # six: a symmetric tensor, as compute stress/atom gives
+                directed = name in _DIRECTIONS or width in (3, 6, 9)
+            if directed:
+                left.append(name)
+            continue
+        table = table.with_columns(pl.Series(name, values))
+    return table, left
 
 
 def _other_columns(table: pl.DataFrame, names: Sequence[str]) -> list[tuple]:
@@ -484,6 +543,7 @@ def _write(
         )
     real = units == "real"
     first = True
+    warned = False
     # Types from elements, without elements=: in the order the elements first
     # appear over the frames, so that an element keeps its type in every frame.
     order: list[str] = []
@@ -511,18 +571,35 @@ def _write(
                     order.append(categories[code])
             given = order
         types, _ = _atom_types(table, given, named=False)
+        flags = ("ix", "iy", "iz")
+        if "image" in names:
+            # plain flags are those of the file that the atoms came from
+            names = [name for name in names if name not in flags]
+        others = [n for n in names if n not in _FIXED and n not in _KEYWORDS]
         vectors = {
-            name: table[name].to_numpy() if name in table.columns else None
-            for name in ("velocities", "forces")
+            name: table[name].to_numpy()
+            for name in ("positions", "velocities", "forces")
+            if name in table.columns
         }
         image = table["image"].to_numpy() if "image" in table.columns else None
-        box_lines, moved, image = _bounds_lines(
-            system.box,
-            triclinic,
-            [system["positions"], vectors["velocities"], vectors["forces"]],
-            image,
-        )
-        positions, vectors["velocities"], vectors["forces"] = moved
+        box_lines, rotation, swapped = _bounds_lines(system.box, triclinic)
+        if rotation is not None and not np.array_equal(rotation, np.eye(3)):
+            vectors = {name: v @ rotation for name, v in vectors.items()}
+            table, left = _turned(table, others, rotation)
+            if left and not warned:
+                warned = True
+                warnings.warn(
+                    f"the box is turned to the restricted form, but not {left}: "
+                    "MDAPY does not know how these columns turn, and writes them as "
+                    "they are",
+                    stacklevel=3,
+                )
+        # positions beside plain flags hold the images, as read from xu yu zu
+        unwrapped = set(flags) <= set(others)
+        if swapped and image is not None:
+            image = image[:, [0, 2, 1]]
+        if swapped and unwrapped:
+            table = table.with_columns(iy=pl.col("iz"), iz=pl.col("iy"))
 
         header_names = ["id", "type"]
         data: list[tuple] = [("i", ids), ("i", types)]
@@ -535,8 +612,8 @@ def _write(
                 raise InvalidParameter("type labels must be words without blanks")
             header_names.append("typelabel")
             data.append(("s", labels))
-        header_names += ["x", "y", "z"]
-        data.append(("f", positions))
+        header_names += ["xu", "yu", "zu"] if unwrapped else ["x", "y", "z"]
+        data.append(("f", vectors["positions"]))
         for name, keywords in _KEYWORDS.items():
             if name not in names or name not in table.columns:
                 continue
@@ -555,7 +632,6 @@ def _write(
                 data.append(("i", table[name].to_numpy()))
             else:
                 data.append(("f", table[name].to_numpy()))
-        others = [n for n in names if n not in _FIXED and n not in _KEYWORDS]
         for dump_names, kind, values in _other_columns(table, others):
             clash = set(dump_names) & set(header_names)
             if clash:

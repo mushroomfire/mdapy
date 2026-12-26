@@ -285,15 +285,19 @@ __global__ void count_near(SwapView v, double distance, double* counts) {
 
 // -- the swaps -----------------------------------------------------------------
 
-template <int L>
+// The swaps of DeviceSwapEnergy::decide, or, for Single, the changes of single
+// atoms of DeviceSwapEnergy::single: these claim nothing, so that they find the
+// first pair of an atom among their own.
+template <int L, bool Single>
 __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t round,
                            bool claimed) {
+    constexpr int kMoved = Single ? 1 : 2;
     __shared__ double parts[kTeam];
     __shared__ unsigned masks[kTeam / kLanes];
     __shared__ int lost, shared_atoms;
     const int index = static_cast<int>(blockIdx.x), t = static_cast<int>(threadIdx.x);
-    const std::int32_t a = v.first[index], b = v.second[index];
-    const SwapRow rows[2] = {row_of(v, a), row_of(v, b)};
+    const std::int32_t a = v.first[index], b = Single ? -1 : v.second[index];
+    const SwapRow rows[2] = {row_of(v, a), row_of(v, Single ? a : b)};
     const std::int64_t room = static_cast<std::int64_t>(index) * m.pairs_most;
     const std::int64_t near_room = static_cast<std::int64_t>(index) * m.near_most;
     const std::int64_t slot_room = static_cast<std::int64_t>(index) * (m.near_most + 2);
@@ -307,9 +311,9 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     if (t == 0) lost = shared_atoms = 0;
     MDAPY_SYNC_BLOCK();
     const Word mine = monte_carlo::claim_of(round, index);
-    bool missed = claimed && (v.claims[a] != mine || v.claims[b] != mine);
+    bool missed = !Single && claimed && (v.claims[a] != mine || v.claims[b] != mine);
     int pairs = 0, nears = 0, pairs_a = 0, nears_a = 0;
-    for (int side = 0; side < 2; ++side) {
+    for (int side = 0; side < kMoved; ++side) {
         for (std::int64_t from = rows[side].begin; from < rows[side].end; from += kTeam) {
             std::int32_t j = 0;
             double d[3] = {0.0, 0.0, 0.0}, r = 0.0;
@@ -321,7 +325,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
             if (inside) {
                 atoms[place] = j;
                 distances[place] = r;
-                missed = missed || (claimed && v.claims[j] != mine);
+                missed = missed || (!Single && claimed && v.claims[j] != mine);
             }
             if (near) {
                 near_atoms[near_place] = j;
@@ -336,9 +340,11 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     if (missed) lost = 1;
     together();
     if (lost != 0) return;
-    if (t == 0) ++v.kept[index];
-    const int kinds[2] = {v.species[a], v.species[b]};
-    if (v.trade[kinds[0] * v.elements + kinds[1]] == 0) return;
+    const int kinds[2] = {v.species[a], Single ? v.second[index] : v.species[b]};
+    if constexpr (!Single) {
+        if (t == 0) ++v.kept[index];
+        if (v.trade[kinds[0] * v.elements + kinds[1]] == 0) return;
+    }
 
     double* radial_own = m.radial_own + room * m.nr;
     double* radial_change = m.radial_change + room * m.nr;
@@ -355,7 +361,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     // a with b, or of either with an image of itself, is in both rows or twice in
     // one, half of it each time
     for (int e = t; e < pairs; e += kTeam) {
-        if (around(atoms[e])) atomicMin(&m.owner[atoms[e]], e);
+        if (!Single && around(atoms[e])) atomicMin(&m.owner[atoms[e]], e);
     }
     for (int task = t; task < pairs * m.nr; task += kTeam) {
         const int e = task / m.nr, side = e >= pairs_a ? 1 : 0;
@@ -379,7 +385,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
         nep::for_harmonics<double, L>(
             m.l_max, nep::Powers<double, L>(u),
             [&](int h, double y) { harmonic[e * m.harmonics + h] = y; });
-        if (around(j)) atomicMin(&m.near_owner[j], e);
+        if (!Single && around(j)) atomicMin(&m.near_owner[j], e);
         if (m.zbl) {
             energy += (around(j) ? 1.0 : 0.5) *
                       (repulsion(m, kinds[1 - side], after_of(j), at.w) -
@@ -394,12 +400,39 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     std::int32_t* whole_pairs = m.whole_pairs + slot_room;
     std::int32_t* far_atoms = m.far_atoms + room;
     std::int32_t* far_pairs = m.far_pairs + room;
-    if (t < 2) whole_atoms[t] = t == 0 ? a : b;
-    int wholes = 2, fars = 0;
+    if (t < kMoved) whole_atoms[t] = t == 0 ? a : b;
+    int wholes = kMoved, fars = 0;
+    // the first pair with the atom of pair e, and whether that of near pair e is
+    const auto owner_of = [&](std::int32_t j) {
+        if constexpr (Single) {
+            int f = 0;
+            while (atoms[f] != j) ++f;
+            return f;
+        } else {
+            return m.owner[j];
+        }
+    };
+    const auto owns_near = [&](int e) {
+        if constexpr (Single) {
+            return first_of(near_atoms, e);
+        } else {
+            return m.near_owner[near_atoms[e]] == e;
+        }
+    };
+    const auto is_near = [&](std::int32_t j) {
+        if constexpr (Single) {
+            for (int f = 0; f < nears; ++f) {
+                if (near_atoms[f] == j) return true;
+            }
+            return false;
+        } else {
+            return m.near_owner[j] != kNoOwner;
+        }
+    };
     for (int from = 0; from < nears; from += kTeam) {
         const int e = from + t;
         const std::int32_t j = e < nears ? near_atoms[e] : a;
-        const bool owns = around(j) && m.near_owner[j] == e;
+        const bool owns = around(j) && owns_near(e);
         const int place = listed<kTeam>(owns, masks, wholes);
         if (owns) {
             whole_atoms[place] = j;
@@ -410,8 +443,9 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
         const int e = from + t;
         const std::int32_t j = e < pairs ? atoms[e] : a;
         const bool there = around(j);
-        if (there && m.owner[j] != e) shared_atoms = 1;
-        const bool owns = there && m.owner[j] == e && m.near_owner[j] == kNoOwner;
+        const bool first = there && owner_of(j) == e;
+        if (there && !first) shared_atoms = 1;
+        const bool owns = first && !is_near(j);
         const int place = listed<kTeam>(owns, masks, fars);
         if (owns) {
             far_atoms[place] = j;
@@ -431,7 +465,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
         for (int task = t; task < pairs * m.nr; task += kTeam) {
             const int e = task / m.nr, n = task % m.nr;
             const std::int32_t j = atoms[e];
-            if (!around(j) || m.owner[j] != e || next[e] < 0) continue;
+            if (!around(j) || next[e] < 0 || owner_of(j) != e) continue;
             double sum = radial_change[task];
             for (int f = next[e]; f >= 0; f = next[f]) sum += radial_change[f * m.nr + n];
             radial_change[task] = sum;
@@ -445,20 +479,20 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     for (int task = t; task < wholes * m.nr; task += kTeam) {
         const int slot = task / m.nr, n = task % m.nr;
         double sum = 0.0;
-        if (slot < 2) {
+        if (slot < kMoved) {
             const int end = slot == 0 ? pairs_a : pairs;
 #pragma unroll 8
             for (int e = slot == 0 ? 0 : pairs_a; e < end; ++e) sum += radial_own[e * m.nr + n];
         } else {
             const std::int64_t j = whole_atoms[slot];
-            sum = m.kept[j * m.stride + n] + radial_change[m.owner[j] * m.nr + n];
+            sum = m.kept[j * m.stride + n] + radial_change[owner_of(static_cast<std::int32_t>(j)) * m.nr + n];
         }
         now[slot * m.stride + n] = sum;
     }
     for (int task = t; task < wholes * sums; task += kTeam) {
         const int slot = task / sums, x = task % sums, k = x / m.harmonics, h = x % m.harmonics;
         double sum = 0.0;
-        if (slot < 2) {
+        if (slot < kMoved) {
             const int end = slot == 0 ? nears_a : nears;
 #pragma unroll 8
             for (int e = slot == 0 ? 0 : nears_a; e < end; ++e) {
@@ -492,7 +526,7 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     together();
     for (int task = t; task < wholes * m.neurons; task += kTeam) {
         const int slot = task / m.neurons, k = task % m.neurons;
-        const int species = slot < 2 ? kinds[1 - slot] : v.species[whole_atoms[slot]];
+        const int species = slot < kMoved ? kinds[1 - slot] : v.species[whole_atoms[slot]];
         double* own = now + slot * m.stride;
         const double input = input_of(m, species, k, own, invariant + slot * m.invariants);
         own[m.inputs + k] = input;
@@ -529,27 +563,31 @@ __global__ void nep_decide(SwapView v, NepView m, double beta, std::uint64_t rou
     }
     __threadfence_block();
     energy = block_sum<kTeam>(parts, energy);
-    const bool accept = accepts(v, index, beta, energy);
-    if (accept) {
-        for (int task = t; task < wholes * m.stride; task += kTeam) {
-            m.kept[static_cast<std::int64_t>(whole_atoms[task / m.stride]) * m.stride +
-                   task % m.stride] = now[task];
+    if constexpr (Single) {
+        if (t == 0) v.changes[index] = energy;
+    } else {
+        const bool accept = accepts(v, index, beta, energy);
+        if (accept) {
+            for (int task = t; task < wholes * m.stride; task += kTeam) {
+                m.kept[static_cast<std::int64_t>(whole_atoms[task / m.stride]) * m.stride +
+                       task % m.stride] = now[task];
+            }
+            for (int task = t; task < fars * m.nr; task += kTeam) {
+                const int slot = task / m.nr, n = task % m.nr;
+                m.kept[static_cast<std::int64_t>(far_atoms[slot]) * m.stride + n] +=
+                    radial_change[far_pairs[slot] * m.nr + n];
+            }
+            for (int task = t; task < fars * (m.neurons + 1); task += kTeam) {
+                m.kept[static_cast<std::int64_t>(far_atoms[task / (m.neurons + 1)]) * m.stride +
+                       m.inputs + task % (m.neurons + 1)] = light[task];
+            }
         }
-        for (int task = t; task < fars * m.nr; task += kTeam) {
-            const int slot = task / m.nr, n = task % m.nr;
-            m.kept[static_cast<std::int64_t>(far_atoms[slot]) * m.stride + n] +=
-                radial_change[far_pairs[slot] * m.nr + n];
+        MDAPY_SYNC_BLOCK();
+        for (int e = t; e < pairs; e += kTeam) {
+            m.owner[atoms[e]] = m.near_owner[atoms[e]] = kNoOwner;
         }
-        for (int task = t; task < fars * (m.neurons + 1); task += kTeam) {
-            m.kept[static_cast<std::int64_t>(far_atoms[task / (m.neurons + 1)]) * m.stride +
-                   m.inputs + task % (m.neurons + 1)] = light[task];
-        }
+        if (t == 0) settle(v, index, accept, energy);
     }
-    MDAPY_SYNC_BLOCK();
-    for (int e = t; e < pairs; e += kTeam) {
-        m.owner[atoms[e]] = m.near_owner[atoms[e]] = kNoOwner;
-    }
-    if (t == 0) settle(v, index, accept, energy);
 }
 
 class NepSwaps final : public DeviceSwapEnergy {
@@ -658,10 +696,20 @@ public:
                 bool claimed) override {
         if (swaps != swaps_) make_room(swaps);
         if (view_.l_max > 4) {
-            nep_decide<8><<<swaps, kTeam>>>(v, view_, beta, round, claimed);
+            nep_decide<8, false><<<swaps, kTeam>>>(v, view_, beta, round, claimed);
         } else {
-            nep_decide<4><<<swaps, kTeam>>>(v, view_, beta, round, claimed);
+            nep_decide<4, false><<<swaps, kTeam>>>(v, view_, beta, round, claimed);
         }
+    }
+
+    void single(const SwapView& v, unsigned count) override {
+        if (count != swaps_) make_room(count);
+        if (view_.l_max > 4) {
+            nep_decide<8, true><<<count, kTeam>>>(v, view_, 0.0, 0, false);
+        } else {
+            nep_decide<4, true><<<count, kTeam>>>(v, view_, 0.0, 0, false);
+        }
+        MDAPY_LAUNCHED();
     }
 
 private:

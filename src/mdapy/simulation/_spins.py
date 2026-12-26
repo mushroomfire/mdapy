@@ -43,8 +43,8 @@ scheme of Mentink et al., J. Phys.: Condens. Matter 22, 176001 (2010)) and
 further turns about the field at the middle found so far bring to the
 implicit midpoint rule: an evaluation of the calculator for each, until the
 middle settles. Each starts from the last three middles mixed (Anderson, J.
-ACM 12, 547 (1965)), which takes four or five where taking the last alone
-takes six or more. Only the part of the field
+ACM 12, 547 (1965)), which takes two to six of them, more for a longer time
+step, and fewer than taking the last alone. Only the part of the field
 across a moment turns it: the part along it, the slope of the energy with
 its size, is no torque, and left in it would turn the moment about an axis
 that is its own direction only at the start. The sizes change with the bath

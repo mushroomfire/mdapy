@@ -28,6 +28,9 @@ from mdapy.calculators._base import (
     Calculator,
     CalculatorResult,
     _element_indices,
+    _exchanged,
+    _indices_of,
+    _single_changes,
 )
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
@@ -145,6 +148,9 @@ class MIRAP(Calculator):
         self.__held: list = []
         # the model of the last swaps on the GPU, of (keep, amount)
         self.__swapped: tuple[tuple, Any] | None = None
+        # the model of the last virtual changes of element on the processor, of
+        # the elements kept
+        self.__exchanged: tuple[tuple, Any] | None = None
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
             _gpu.cuda()  # the GPU part is installed
@@ -207,6 +213,11 @@ class MIRAP(Calculator):
                     )
         return magmoms
 
+    @property
+    def _file_model(self) -> Any:
+        """The model of the file, with all its elements and experts."""
+        return self.__full
+
     def __of_the_gpu(self) -> Any:
         """The model of the file in the GPU part, read once."""
         if not self.__held:
@@ -251,6 +262,53 @@ class MIRAP(Calculator):
         if self.__full.messages:
             return "swaps need a MIRAP model without message layers"
         return None
+
+    @property
+    def _no_element_changes(self) -> str | None:
+        """Why virtual changes of element do not take this model, or None."""
+        if self.magnetic:
+            return "virtual changes of element do not take a magnetic MIRAP model"
+        if self.__full.messages:
+            return (
+                "virtual changes of element need a MIRAP model without message layers"
+            )
+        if self.__experts:
+            return (
+                "virtual changes of element do not take a MIRAP model with experts, "
+                "whose energy depends on the composition of the whole system: train "
+                "one with mole_experts = false"
+            )
+        return None
+
+    def _element_changes(
+        self,
+        system: System,
+        neighbors: NeighborList,
+        elements: tuple[str, str],
+        atoms: np.ndarray,
+    ) -> np.ndarray:
+        """The changes of the energy by virtual changes of element, as of EAM."""
+        pair = _indices_of(elements, self.elements)
+        # the elements of the system and the two: with a model of their own, as
+        # the dynamics may hold that of the system alone, whose indices differ
+        indices = _element_indices(system, self.elements, "MIRAP")
+        kept = np.union1d(indices, pair)
+        species = np.searchsorted(kept, indices).astype(np.int32)
+        to = _exchanged(species, tuple(np.searchsorted(kept, pair)), atoms)
+        keep = () if len(kept) == len(self.elements) else tuple(kept.tolist())
+        if self.__gpu is not None:
+            given = {"chain": self._swap_chain_on_device(keep, (), [], 0)}
+        else:
+            with self.__lock:
+                if self.__exchanged is None or self.__exchanged[0] != keep:
+                    model = (
+                        _native.select_mirap_types(self.__full, list(keep))
+                        if keep
+                        else self.__full
+                    )
+                    self.__exchanged = (keep, model)
+                given = {"model": self.__exchanged[1]}
+        return _single_changes(system, species, neighbors, atoms, to, **given)
 
     def _swap_chain(
         self,
@@ -344,6 +402,30 @@ class MIRAP(Calculator):
         progress: Any = None,
         cancel: Any = None,
     ) -> CalculatorResult:
+        return self.__computed(system, properties, neighbors, progress, cancel)
+
+    def _compute_owned(
+        self,
+        system: System,
+        properties: Iterable[str],
+        owned: int,
+        neighbors: NeighborList | None,
+    ) -> CalculatorResult:
+        """What compute gives of the atoms of a process and the ghosts after
+        them, on the processor, but as virial the part of the first owned atoms,
+        which sums over the processes to that of the whole system. The virials
+        of the atoms, when not asked for, are not needed for it."""
+        return self.__computed(system, properties, neighbors, None, None, owned)
+
+    def __computed(
+        self,
+        system: System,
+        properties: Iterable[str],
+        neighbors: NeighborList | None,
+        progress: Any,
+        cancel: Any,
+        owned: int | None = None,
+    ) -> CalculatorResult:
         wanted = self._check_properties(properties)
         species, model = self.__prepared(system)
         moments = self.__moments(system)
@@ -351,6 +433,9 @@ class MIRAP(Calculator):
             return self.__gpu.compute(system, species, wanted, moments=moments)
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         virial = bool({"virial", "atomic_virials"} & wanted)
+        # with message layers the virials of the atoms take more than their sum,
+        # and are given only when asked for
+        atomic = "atomic_virials" in wanted or not self.__full.messages
         with neighbors._reading():
             energies, forces, virials, *fields = _native.compute_mirap(
                 model,
@@ -365,12 +450,18 @@ class MIRAP(Calculator):
                 _native_token(cancel),
                 neighbors._reverse(),
                 moments,
+                atomic=atomic,
+                owned=owned,
             )
+        if virials is None or not atomic:
+            total, virials = virials, None
+        else:
+            total = virials[:owned].sum(axis=0)
         return CalculatorResult(
             energy=float(energies.sum()),
             atomic_energies=energies,
             forces=forces,
-            virial=None if virials is None else virials.sum(axis=0),
+            virial=total,
             atomic_virials=virials,
             volume=system.box.volume,
             mforces=fields[0] if MFORCES in wanted else None,

@@ -17,12 +17,14 @@ import numpy as np
 import polars as pl
 
 from mdapy._core import neighbor as _neighbors
+from mdapy.calculators import MIRAP
 from mdapy.core._frames import Frames, batches
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import get_num_threads
 from mdapy.elements import COVALENT_RADII
 from mdapy.errors import InvalidParameter, MissingProperty
+from mdapy.mlip._mirap_frames import mirap_results
 from mdapy.neighbor._neighbor_list import _run
 
 # GPUMD's components of a virial, and its mark of a missing reference
@@ -64,7 +66,8 @@ class Predictions(Result):
         """The errors of each frame: of the energy per atom in eV, the root
         mean square and the largest error of the force components in eV/Å,
         and the root mean square error of the virial per atom in eV over its
-        six independent components.
+        six independent components. An error is NaN where the frame has no label,
+        and infinite where it has one and the prediction is not a finite number.
 
         Returns
         -------
@@ -74,31 +77,44 @@ class Predictions(Result):
         """
         frame = self.frame_of_atom
         count = len(self.atoms)
-        error = (self.forces[:, 1] - self.forces[:, 0]) ** 2
+        energy, forces, virial = self._errors()
+        error = forces**2
         with np.errstate(invalid="ignore"):
             sums = np.bincount(frame, error.sum(axis=1), minlength=count)
             largest = np.full(count, np.nan)
-            np.fmax.at(largest, frame, np.sqrt(error).max(axis=1))
+            np.fmax.at(largest, frame, np.abs(forces).max(axis=1))
             force_rmse = np.sqrt(sums / (3 * np.maximum(self.atoms, 1)))
-            virial = np.sqrt((self.__virial_errors() ** 2).mean(axis=1))
+            virial = np.sqrt((virial**2).mean(axis=1))
         return pl.DataFrame(
             {
                 "frame": np.arange(count),
                 "atoms": self.atoms,
                 "energy": self.energy[:, 0],
-                "energy_error": self.energy[:, 1] - self.energy[:, 0],
+                "energy_error": energy,
                 "force_rmse": force_rmse,
                 "force_max_error": largest,
                 "virial_rmse": virial,
             }
         )
 
-    def __virial_errors(self) -> np.ndarray:
-        """(F, 6) the errors of the six independent components of each
-        virial, xx, yy, zz, xy, yz, zx, as GPUMD counts them."""
+    def _errors(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The errors: (F,) of the energies, (A, 3) of the forces and (F, 6) of
+        the six independent components of the virials, xx, yy, zz, xy, yz, zx,
+        as GPUMD and mirap count them. NaN where there is no label, infinite
+        where there is one and the prediction is not finite."""
+
+        def errors(both: np.ndarray) -> np.ndarray:
+            label, prediction = both[:, 0], both[:, 1]
+            wrong = np.isfinite(label) & ~np.isfinite(prediction)
+            with np.errstate(invalid="ignore"):
+                return np.where(wrong, np.inf, prediction - label)
+
         rows, columns = zip(*_GPUMD_VIRIAL)
-        difference = self.virial[:, 1] - self.virial[:, 0]
-        return difference[:, list(rows), list(columns)]
+        if np.isnan(self.virial[:, 1]).all():  # a model that computes none
+            virial = np.full((len(self.virial), 6), np.nan)
+        else:
+            virial = errors(self.virial)[:, list(rows), list(columns)]
+        return errors(self.energy), errors(self.forces), virial
 
     def rmse(self) -> dict[str, float]:
         """The root mean square errors over all frames with labels.
@@ -108,16 +124,12 @@ class Predictions(Result):
         dict
             ``energy`` in eV per atom, ``forces`` in eV/Å over the force
             components, ``virial`` in eV per atom over the six independent
-            components, as GPUMD.
+            components, as GPUMD. Infinite where a prediction is not a finite
+            number, and NaN where no frame has the label.
         """
-        energy = self.energy[:, 1] - self.energy[:, 0]
-        forces = (self.forces[:, 1] - self.forces[:, 0]).ravel()
-        virial = self.__virial_errors().ravel()
         return {
-            name: float(np.sqrt(np.mean(v[np.isfinite(v)] ** 2)))
-            if np.isfinite(v).any()
-            else float("nan")
-            for name, v in (("energy", energy), ("forces", forces), ("virial", virial))
+            name: _root_mean_square(errors)
+            for name, errors in zip(("energy", "forces", "virial"), self._errors())
         }
 
     def worst(self, count: int, *, by: str = "force_rmse") -> np.ndarray:
@@ -134,15 +146,22 @@ class Predictions(Result):
         Returns
         -------
         numpy.ndarray
-            int64 the frames, the largest error first.
+            int64 the frames, the largest error first: those whose prediction is
+            not a finite number, and last those without the label.
         """
         columns = ("energy_error", "force_rmse", "force_max_error", "virial_rmse")
         if by not in columns:
             raise InvalidParameter(f"by must be one of {columns}, not {by!r}")
         values = np.abs(self.table()[by].to_numpy())
-        values = np.where(np.isfinite(values), values, -np.inf)
+        values = np.where(np.isnan(values), -np.inf, values)
         order = np.argsort(-values, kind="stable")
         return order[: max(int(count), 0)]
+
+
+def _root_mean_square(errors: np.ndarray) -> float:
+    """That of the errors that are not NaN; NaN where all are."""
+    errors = errors[~np.isnan(errors)]
+    return float(np.sqrt(np.mean(errors**2))) if errors.size else float("nan")
 
 
 def _labels(frame: System) -> tuple[float, np.ndarray, np.ndarray]:
@@ -169,21 +188,20 @@ def _results(
     frames: list[System], calculator: Any, wanted: Sequence[str]
 ) -> list[tuple[float, np.ndarray, np.ndarray | None]]:
     """The energy, forces and virial (None where not computed) of each frame:
-    of a model of MDAPY many frames at a time, a frame on a thread; of any
-    other, frame by frame."""
+    of a NEP model many frames at a time, a frame on a thread, and of a MIRAP
+    model on the GPU many frames at once; of any other, frame by frame."""
+
+    def alone(frame: System) -> tuple[float, np.ndarray, np.ndarray | None]:
+        r = calculator.compute(frame, wanted)
+        virial = None if r.virial is None else np.asarray(r.virial)
+        return float(r.energy), np.asarray(r.forces), virial
+
+    if isinstance(calculator, MIRAP):
+        found = mirap_results(frames, calculator)
+        return [alone(f) if r is None else r for f, r in zip(frames, found)]
     batch = getattr(calculator, "_frame_results", None)
     if batch is None:
-        found = []
-        for frame in frames:
-            r = calculator.compute(frame, wanted)
-            found.append(
-                (
-                    float(r.energy),
-                    np.asarray(r.forces),
-                    None if r.virial is None else np.asarray(r.virial),
-                )
-            )
-        return found
+        return [alone(frame) for frame in frames]
     packed = Frames(frames)
     energies, forces, virials = batch(packed)
     sizes = np.diff(packed.starts)

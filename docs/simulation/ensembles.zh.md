@@ -127,7 +127,7 @@ flowchart TB
 
 MDAPY 求解的运动方程与 LAMMPS 的 fix `nve`、`nvt`、`npt`、`nph`、`nphug` 和 `msst` 相同，步骤也相同。方法是 velocity Verlet，加上由三个 Nosé–Hoover 恒温器组成的链，以及 Martyna、Tobias 和 Klein 的恒压器，后者作用于盒子的长度和倾斜。Langevin 动力学在每步的开头和结尾各加半步的摩擦力和随机力。
 
-与 LAMMPS 还有两处不同。第一，MDAPY 的物理常数取 CODATA 2018 的值，与 LAMMPS 的 metal 单位相差约百万分之一。第二，MDAPY 的原子质量取自 `mass` 列，没有这一列时按元素取值；而 LAMMPS 使用 EAM 等势函数时，质量取自势函数文件。
+与 LAMMPS 还有两处不同。第一，MDAPY 的物理常数取 CODATA 2018 的值，与 LAMMPS 的 metal 单位相差约百万分之一。第二，MDAPY 的原子质量取自 `mass` 列，没有这一列时按元素取值；LAMMPS 则使用各元素的质量，或者像 EAM 那样使用势函数文件中的质量。如果 `mass` 列与这些质量相差超过 0.5 %，使用 `LAMMPS` 计算器的 `MolecularDynamics` 会抛出 `InvalidParameter`。设 `engine="mdapy"` 时，由 MDAPY 移动原子，使用该列的质量。
 
 MDAPY 在每段模拟开始时计算一次力，之后每步计算一次；如果控制项交换、加入或移除了原子，还要再算一次。如果所有[磁矩](spin-lattice.md#the-motion-and-the-time-step)一起转动，例如使用磁性 MIRAP 模型时，每步还要多调用几次势函数，来计算磁矩感受到的场。近邻列表在截断半径之外多留 1 Å 的 skin，所以一份列表能用很多步，恒压器或 `Deform` 改变盒子时也是如此。一旦原子的运动加上盒子的应变，有可能让列表里没有的原子对进入截断半径，MDAPY 就重建列表。
 
@@ -138,4 +138,4 @@ MDAPY 在每段模拟开始时计算一次力，之后每步计算一次；如�
 !!! quote "请引用"
     使用 MDAPY 自带的分子动力学时，恒温器和恒压器引用 [Martyna 等 (1994)](../reference/references.md#martyna1994)、[Shinoda 等 (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman 等 (2006)](../reference/references.md#tuckerman2006)，Langevin 动力学引用 [Bussi 和 Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from 815539c338c2 -->
+<!-- translated from 259e45a6f6b0 -->

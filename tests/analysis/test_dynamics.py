@@ -225,13 +225,26 @@ def test_time_average_of_moving_atoms():
     np.testing.assert_allclose(charge.value, np.linalg.norm(true, axis=2).mean(0))
     added = frames[0].with_columns(charge)
     np.testing.assert_allclose(added["charge_average"], charge.value)
-    # a component as it is, as positions are without unwrap
+    # a component and an expression follow the atoms too, or take them as they are
     height = TimeAverage("positions.z").compute(frames)
     np.testing.assert_allclose(
         frames[0].with_columns(height)["positions_z_average"],
-        wrapped[:, 2],
+        result.value[:, 2],
         atol=1e-10,
     )
+    total = TimeAverage("positions.x + 2 * positions.y").compute(frames)
+    np.testing.assert_allclose(
+        total.value, result.value[:, 0] + 2 * result.value[:, 1], atol=1e-10
+    )
+    height = TimeAverage("positions.z", unwrap=False).compute(frames)
+    np.testing.assert_allclose(height.value, wrapped[:, 2], atol=1e-10)
+    # an expression with the image flags unwraps the positions itself
+    flagged = [
+        f.with_columns(image=np.tile([1, 0, 0], (len(f), 1)).astype(np.int32))
+        for f in frames
+    ]
+    side = TimeAverage("positions.z + 3 * image.x").compute(flagged)
+    np.testing.assert_allclose(side.value, wrapped[:, 2] + 3, atol=1e-10)
     assert repr(TimeAverage("csp")) == "TimeAverage('csp', unwrap=True)"
 
 
@@ -390,3 +403,15 @@ def test_difference_errors():
     twice = frames[0].with_columns(id=np.ones(12, dtype=np.int64))
     with pytest.raises(InvalidParameter, match="repeated ids"):
         FrameDifference("value").compute(frames[1], twice)
+
+
+def test_time_average_across_the_boundary():
+    """An atom that crosses the boundary and back stays near it."""
+    box = mdapy.Box(10.0)
+    frames = [
+        mdapy.System([[x % 10.0, 5.0, 5.0]], box, elements="Ar")
+        for x in (9.8, 10.1, 9.9, 10.2)
+    ]
+    for name in ("positions.x", "positions.x + 0"):
+        found = TimeAverage(name).compute(frames)
+        np.testing.assert_allclose(found.value, [10.0], atol=1e-12)

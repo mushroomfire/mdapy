@@ -180,8 +180,11 @@ half a time step at the beginning and at the end of each step.
 
 Two differences from LAMMPS remain. The constants of nature are the CODATA 2018 values of
 MDAPY, which differ from the metal units of LAMMPS by about one part in a million. The
-masses come from the `mass` column or, without one, from the elements, while LAMMPS takes
-the masses of some potentials, such as EAM, from the potential file.
+masses come from the `mass` column or, without one, from the elements. LAMMPS takes the
+masses of the elements, or those of the potential file, as for EAM. If the `mass` column
+differs from them by more than 0.5 %, `MolecularDynamics` with a `LAMMPS` calculator raises
+`InvalidParameter`. With `engine="mdapy"`, MDAPY moves the atoms and uses the masses of the
+column.
 
 MDAPY computes the forces once at the start of each run and once in every step, and once
 more when a control has swapped, added or removed atoms. When all [magnetic

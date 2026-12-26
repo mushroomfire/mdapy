@@ -207,6 +207,18 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         out["multiprocessors"] = p.multiprocessors;
         return out;
     });
+    m.def("device_memory", [] {
+        const mdapy::cuda::DeviceMemory memory = mdapy::cuda::device_memory();
+        nb::dict out;
+        out["free"] = memory.free;
+        out["total"] = memory.total;
+        out["held"] = memory.held;
+        out["refused"] = memory.refused;
+        return out;
+    });
+    m.def("share_memory", &mdapy::cuda::share_memory, nb::arg("free"), nb::arg("held"),
+          nb::arg("processes"));
+    m.def("_refuse_beyond", &mdapy::cuda::refuse_beyond, nb::arg("bytes"));
 
     nb::class_<Atoms>(m, "Atoms")
         .def(nb::init<std::int64_t>(), nb::arg("n"))
@@ -596,12 +608,14 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             nb::arg("atoms"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
         .def(
             "stale",
-            [](Neighbors& l, Atoms& a, Matrix h, Vector lo, std::array<bool, 3> pbc) {
+            [](Neighbors& l, Atoms& a, Matrix h, Vector lo, std::array<bool, 3> pbc,
+               double ghosts) {
                 const Box box = make_box(h, lo, pbc);
                 nb::gil_scoped_release release;
-                return l.stale(a, box);
+                return l.stale(a, box, ghosts);
             },
-            nb::arg("atoms"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+            nb::arg("atoms"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
+            nb::arg("ghosts") = 0.0)
         .def(
             "build",
             [](Neighbors& l, Atoms& a, Matrix h, Vector lo, std::array<bool, 3> pbc) {
@@ -798,7 +812,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         .def_prop_ro("reverse", &Potential::reverse)
         .def_prop_ro("gathered", &Potential::gathered)
         .def_prop_ro("stages", &Potential::stages)
-        .def("moves", &Potential::moves, nb::arg("stage"), nb::arg("virial"))
+        .def("moves", &Potential::moves, nb::arg("stage"), nb::arg("atomic"))
         .def(
             "compute_stage",
             [](Potential& p, int stage, Atoms& a, Neighbors& l, Matrix h, Vector lo,
@@ -839,6 +853,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 p.fields(a, l, box);
             },
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+        .def("release_kept", &Potential::release_kept)
+        .def("_chunks", &Potential::chunks)
         .def("check", [](Potential& p) {
             nb::gil_scoped_release release;
             p.check();
@@ -1045,6 +1061,19 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 a.species_changed();
             },
             nb::arg("atoms"))
+        .def(
+            "changes",
+            [](SwapChain& c, Ids atoms, Species to) {
+                if (atoms.shape(0) != to.shape(0)) {
+                    throw std::invalid_argument("a species for each atom");
+                }
+                double* data;
+                nb::object out = new_array({atoms.shape(0)}, data);
+                nb::gil_scoped_release release;
+                c.changes(static_cast<std::int64_t>(atoms.shape(0)), atoms.data(), to.data(), data);
+                return out;
+            },
+            nb::arg("atoms"), nb::arg("to"))
         .def("energy",
              [](SwapChain& c) {
                  nb::gil_scoped_release release;

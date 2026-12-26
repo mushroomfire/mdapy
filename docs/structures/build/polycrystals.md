@@ -167,7 +167,8 @@ boundary forms there too.
 `twin_lamellae` returns two lamellae, 2 × `layers` planes, in the box of
 `cell` along x and y; every lamella is the mirror image of the next across
 the plane between them, which is a coherent twin boundary of fcc, and the
-box repeats them along z.
+box repeats them along z. The atoms keep their columns, such as masses, types and
+charges, but not velocities, ids, molecules, image flags or what a calculator gave.
 
 ## Errors
 
@@ -179,7 +180,8 @@ axes, a box that is not orthogonal when columnar, a negative minimum
 distance, a unit with a topology and no `molecule` column, or terms of a topology across
 molecules. `twin_lamellae` raises it for a cell that is not periodic, whose
 third vector is not along z or first two not in the xy plane, whose atoms
-are not on equally spaced planes, or for fewer than two layers.
+are not on equally spaced planes, or that has a topology, and for `layers` that is not a
+whole number of at least two.
 
 ## See also
 

@@ -7,6 +7,7 @@
 step."""
 
 import re
+import warnings
 from collections.abc import Iterator
 
 import numpy as np
@@ -22,6 +23,8 @@ from mdapy.io._registry import Format, FramePosition, register
 _SYMBOLS = frozenset(SYMBOLS)
 # the line that ends each ionic step, before its energies
 _END = b"FREE ENERGIE OF THE ION-ELECTRON SYSTEM (eV)"
+# the parameter that says whether VASP computed the stress
+_ISIF = re.compile(rb"^[ \t]*ISIF[ \t]*=[ \t]*(-?[0-9]+)", re.MULTILINE)
 _FLOAT = re.compile(r"[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?")
 
 
@@ -101,6 +104,30 @@ def _species(source: Source) -> list[str]:
     return elements
 
 
+def _whole_stress(source: Source) -> bool:
+    """Whether VASP computed every component of the stress, from ISIF 2 on: of 1
+    only the trace is right. The parameters that VASP took follow the INCAR."""
+    if "outcar stress" not in source.cache:
+        ends = _ends(source)
+        head = bytes(source.buffer[: ends[0][0] if ends else len(source.buffer)])
+        found = _ISIF.findall(head)
+        whole = not found or int(found[-1]) >= 2
+        if found and int(found[-1]) == 1:
+            warnings.warn(
+                f"{source.name}: the virials are left out: with ISIF = 1 VASP computes "
+                "only the trace of the stress, and its components are not reliable",
+                stacklevel=2,
+            )
+        elif not found and b"FORCE on cell =-STRESS" in head:
+            warnings.warn(
+                f"{source.name} does not tell ISIF: the virials that it prints are "
+                "read as whole ones, which they are not if ISIF was 1",
+                stacklevel=2,
+            )
+        source.cache["outcar stress"] = whole
+    return source.cache["outcar stress"]
+
+
 def _numbers(text: str, count: int, name: str, line: int) -> list[float]:
     """The first numbers of a line, also where VASP writes them without
     spaces between them, as -10293.69148-10013.02274."""
@@ -125,6 +152,7 @@ def _read(source: Source, position: FramePosition) -> System:
         .splitlines()
     )
     first = position[1]
+    whole = _whole_stress(source)
     matrix = virial = positions = forces = energy = None
     converged = False
     k = 0
@@ -135,7 +163,7 @@ def _read(source: Source, position: FramePosition) -> System:
             matrix = [_numbers(lines[k + i], 3, name, line + i) for i in (1, 2, 3)]
             k += 4
             continue
-        if "FORCE on cell =-STRESS" in text:
+        if whole and "FORCE on cell =-STRESS" in text:
             k += 1
             while k < len(lines) and not lines[k].split()[:1] == ["Total"]:
                 k += 1

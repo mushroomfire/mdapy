@@ -56,6 +56,7 @@ pass `engine="mdapy"`. MDAPY then moves the atoms, and LAMMPS computes the force
 energy and the virial at each step. This adds:
 
 - [path integrals](pimd.md) (`beads`) and the `movable` column;
+- a `mass` column with other masses than those that LAMMPS takes, for example of isotopes;
 - [`Switch`](switching.md) and [`Deposit`](deposition.md);
 - a [`TwoTemperature`](two-temperature.md) that `fix ttm` cannot do: with a heat capacity, a
   conductivity or a coupling that depends on the temperature, together with an
@@ -158,7 +159,7 @@ every frame.
 
 | Raised by | Error | When |
 |---|---|---|
-| `MolecularDynamics` with a LAMMPS calculator | `InvalidParameter` | an element has no atom type; a `movable` column holds atoms; LAMMPS rejects the commands; with `engine="mdapy"`, the dynamics would run on several processes |
+| `MolecularDynamics` with a LAMMPS calculator | `InvalidParameter` | an element has no atom type; a `movable` column holds atoms; the `mass` column differs by more than 0.5 % from the masses in LAMMPS; LAMMPS rejects the commands; with `engine="mdapy"`, the dynamics would run on several processes |
 | | `ImportError` | the LAMMPS Python module is not installed |
 | `run`, `iterate` | `InvalidParameter` | the LAMMPS engine cannot do what you ask for. Where `engine="mdapy"` can, the message says so |
 | `command` | `InvalidParameter` | the simulation runs in MDAPY; LAMMPS rejects a command |

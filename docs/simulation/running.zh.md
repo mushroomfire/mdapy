@@ -76,7 +76,7 @@ MDAPY 和 LAMMPS 的结果逐步一致，只有 Langevin 动力学的随机力�
 
 ## 固定原子 { #atoms-held-still }
 
-想让一些原子在整个模拟中不动，就给体系加一列 `movable`。它是 (N, 3) 的 bool 数组，和 VASP 的选择性动力学（selective dynamics）一样：某个方向的值为 False，原子就不沿这个方向运动。这时计算温度，也只计入原子能运动的方向。只有 MDAPY 自带的分子动力学支持这一列，所以使用 LAMMPS 计算器时要加上 `engine="mdapy"`。
+想让一些原子在整个模拟中不动，就给体系加一列 `movable`。它是 (N, 3) 的 bool 数组，和 VASP 的选择性动力学（selective dynamics）一样：某个方向的值为 False，原子就不沿这个方向运动。这时计算温度，也只计入原子能运动的方向。只有 MDAPY 自带的分子动力学支持这一列，所以使用 LAMMPS 计算器时要加上 `engine="mdapy"`。使用恒压器时，这些原子随盒子一起移动，相对于盒子的位置不变。
 
 ## 开放边界 { #open-boundaries }
 
@@ -136,7 +136,7 @@ md.run(
 | `run` 的参数 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `ensemble` | str | `"nve"` | | `"nve"`、`"nvt"`、`"npt"` 或 `"nph"`，模拟冲击时用 `"nphug"` 或 `"msst"`，见[系综](ensembles.md) |
-| `temperature` | float64 或 (float64, float64) | | K | `"nvt"` 和 `"npt"` 中恒温器的目标温度；给两个值时，分别是开始和结束时的温度，用来升温或降温 |
+| `temperature` | float64 或 (float64, float64) | | K | `"nvt"` 和 `"npt"` 中恒温器的目标温度；给两个值时，分别是开始和结束时的温度，用来升温或降温。使用 `beads` 时，`"nve"` 也接受它 |
 | `pressure` | float64 或 (float64, float64) | | GPa | `"npt"`、`"nph"` 和 `"nphug"` 中恒压器的目标压强；给两个值时，压强在模拟中从第一个值变到第二个值（`"nphug"` 不支持） |
 | `barostat` | str | `"iso"` | | 盒子可以怎样变化：`"iso"`、`"aniso"`、`"tri"`、`"xy"`、`"x"`、`"y"` 或 `"z"`，见[恒压器](ensembles.md#barostats) |
 | `thermostat` | str | `"nose-hoover"` | | `"nose-hoover"` 是恒温器链，`"langevin"` 用摩擦力和随机力控温，见[恒温器](ensembles.md#thermostats) |
@@ -214,7 +214,7 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 
 | 属性 | 类型 | 含义 |
 |---|---|---|
-| `system` | `System` | 当前的原子和盒子，带有 `velocities` 和 `image` 列，`info` 里有 `timestep` 和 `time`。初始体系的其他列也会保留，只有力和能量除外，因为它们已经过时 |
+| `system` | `System` | 当前的原子和盒子，带有 `velocities` 和 `image` 列，`info` 里有 `timestep` 和 `time`。初始体系的其他列也会保留，只有力和能量除外，因为它们已经过时。镜像标志从初始体系的镜像标志继续累加，所以接连做几次模拟时，解折叠的位置是连续的 |
 | `thermo` | polars `DataFrame` | 到目前为止各段模拟的热力学状态，每次记录占一行 |
 | `frames` | `System` 元组 | 到目前为止各段模拟按 `save_every` 保存的原子，每一帧的列与 `system` 相同 |
 | `step` | int64 | 当前的时间步序号 |
@@ -233,9 +233,11 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 | `set_pka` | `InvalidParameter` | 能量不是正数；方向不是三个有限的数，或者为零；给的索引没有对应的原子；同时设了 `index` 和 `element`；体系中没有这种元素的原子 |
 | | `MissingProperty` | 体系没有质量，也没有元素；体系没有元素，却设了 `element` |
 | `run`、`iterate` | `InvalidParameter` | 步数为负；系综、恒压器或恒温器的名称不存在；阻尼时间、`thermo`、`save_every` 或 `seed` 不是正数；没有使用珠子却设了 `thermostat_damping=math.inf`；设了 `keep_momentum=True`，却没有在 `"nvt"` 或 `"npt"` 中使用 `"langevin"` 恒温器，或者有原子被固定或按给定速度移动 |
+| | | 在 `"nve"`（没有 `beads`）或 `"nph"` 中给了 `temperature`，或者在 `"nve"` 或 `"nvt"` 中给了 `pressure`，因为这些系综不控制它们。要设定开始时的温度，请用 `velocities` |
 | | | 使用恒温器但没有设正的温度，或者没有可以运动的原子；使用恒压器但没有设压强，或者在 MDAPY 中所用的计算器不能计算维里，或者在 `"nph"` 和 `"nphug"` 中原子的温度为零（没有速度） |
 | | | 使用恒压器，但盒子既不是各方向都周期，也不是沿前两个矢量周期；用了 `"x"`、`"y"` 或 `"z"`，但盒子沿该轴不是周期的，或者第一个矢量不沿 x，或者第二个矢量不在 xy 平面内 |
 | | | `"nphug"` 给了两个压强、给了温度、用了 Langevin 动力学、`Langevin` 控制项或 `"xy"`，或者盒子不是周期的；`hugoniot` 不是三个数，或其中的体积不是正数，或者用在了 `"nphug"` 和 `"msst"` 以外的系综上；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
+| | 警告 | 给了模拟用不到的选项：系综没有的 `thermostat` 或 `barostat`，或者没有用 `"langevin"` 恒温器却给了 `seed` |
 | | `CalculationFailed` | 在 MDAPY 中，能量或力不再是有限值 |
 | `iterate` | `InvalidParameter` | 没有设 `save_every`。它会立即检查自己的参数，`run` 的其他错误则在读取各帧时才抛出 |
 | `run`、`iterate`、`velocities`、`command` | `InvalidParameter` | 还在读取某次 `iterate` 的帧时就调用 |
@@ -245,4 +247,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自带分子动力学的恒温器和恒压器时，引用 [Martyna 等 (1994)](../reference/references.md#martyna1994)、[Shinoda 等 (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman 等 (2006)](../reference/references.md#tuckerman2006)。使用 Langevin 动力学时，引用 [Bussi 和 Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from b49aa357cea5 -->
+<!-- translated from c1b113e161bc -->

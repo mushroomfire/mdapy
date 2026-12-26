@@ -57,7 +57,7 @@ write_png("images/affine.png", np.hstack(pictures))
 - 移动原子的每个位置 $\mathbf x$ 变为 $M\mathbf x + \mathbf t$；
 - `vectors` 中各列的每个矢量 $\mathbf v$ 变为 $M\mathbf v$，不加平移；
 - 给 `box` 时，无论哪些原子移动，晶格矢量都变为 $M\mathbf a$、$M\mathbf b$ 和 $M\mathbf c$，原点变为 $M\mathbf o + \mathbf t$，因此移动原子的分数坐标保持不变，它们的镜像标志仍按同样的晶格矢量计数；
-- 其他列、拓扑和 `info` 保留。
+- 其他列、拓扑和 `info` 原样保留。旋转之后，给出 `vectors=("velocities", "forces", "displacement", "magmoms")` 时 `magmoms` 中的磁矩也随之转动，但 `info` 中的 `stress` 或 `virial` 以及张量列仍在原来的坐标轴中。
 
 要把盒子变换为给定形状而原子保持分数坐标，用 `system.with_box(box, scale_positions=True)`。
 
@@ -70,4 +70,4 @@ write_png("images/affine.png", np.hstack(pictures))
 - OVITO 的 [affine transformation](https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html)。
 - [周期复制与镜像](transform.md)。
 
-<!-- translated from a643db493d9d -->
+<!-- translated from 6092672cdba3 -->

@@ -83,7 +83,7 @@ class ShockHugoniot(Result):
         distance in rows of the run.
     """
 
-    phases: tuple[str | None, ...]
+    phases: tuple[str, ...] | None
     volume: np.ndarray
     density: np.ndarray
     temperature: np.ndarray
@@ -388,7 +388,7 @@ def shock_hugoniot(
     rows.sort(key=lambda r: -r[1])
     columns = [np.array(c, dtype=float) for c in list(zip(*rows))[1:]]
     return ShockHugoniot(
-        tuple(r[0] for r in rows), columns[0],
+        None if phases is None else tuple(r[0] for r in rows), columns[0],
         mass / (units.AVOGADRO * 1e-24 * columns[0]), *columns[1:],
         states=_table(names, states),
     )  # fmt: skip

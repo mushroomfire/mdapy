@@ -119,8 +119,8 @@ styles `meam/spline` and `meam/sw/spline`.
 
 ## Errors
 
-`MEAM` raises `InvalidParameter` for a file that cannot be read, and for these problems in
-the library:
+`MEAM` raises `InvalidParameter` for a file that cannot be read. For a missing file, this
+error is also a `FileNotFoundError`. The same error is raised for these problems in the library:
 
 - an entry that is missing or that you name twice;
 - two entries of the same element without a mapping;

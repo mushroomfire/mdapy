@@ -113,7 +113,9 @@ to `run` or `iterate` as `controls`.
 
 `AdaptiveTimestep` raises `InvalidParameter` for a `max_distance`, `min_timestep` or
 `max_timestep` that is not positive, a `min_timestep` that is not shorter than
-`max_timestep`, and an `every` that is not a positive integer.
+`max_timestep`, and an `every` that is not a positive integer. Without a `max_timestep`,
+`run` and `iterate` raise it when `min_timestep` is not shorter than the time step of the
+dynamics.
 
 `run` and `iterate` raise it, in MDAPY and in LAMMPS, when
 

@@ -47,7 +47,7 @@ class NEMD:
     times : numpy.ndarray
         (S,) float64 the time in ps of each record of the measurement.
     hot : numpy.ndarray
-        (S,) float64 the heat in eV the hot bath gave since the baths began.
+        (S,) float64 the heat in eV the hot bath gave since the measurement began.
     cold : numpy.ndarray
         (S,) float64 the heat in eV the cold bath gave, negative.
     length : float64

@@ -9,11 +9,8 @@ import functools
 import json
 import math
 import os
-import sys
-import threading
 import time
 import warnings
-from collections import deque
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import closing
@@ -28,11 +25,12 @@ from mdapy.calculators import _gpu
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken, _native_token
-from mdapy.errors import CalculationFailed, Cancelled, InvalidParameter
+from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.io._files import open_output
 from mdapy.mlip import _mirap_files as _files
 from mdapy.mlip import _mirap_settings as _settings
 from mdapy.mlip import _trainer
+from mdapy.mlip._ahead import made_ahead
 from mdapy.mlip._mirap_data import (
     EnergyShift,
     FrameSet,
@@ -44,8 +42,6 @@ from mdapy.mlip._mirap_data import (
 from mdapy.mlip._mirap_settings import Default
 from mdapy.mlip._mirap_start import Start, read_start
 
-# batches prepared while the session takes a step
-_AHEAD = 2
 # the training errors of a larger set are those of so many frames
 _SAMPLE = 50_000
 # the scaling of the messages is that over so many atoms, or a few more
@@ -64,7 +60,6 @@ _COLUMNS = (
     *(f"{part}_{error}" for part in ("train", "valid") for error in _ERRORS),
 )
 _MODEL, _STATE, _RESULT = "mirap.txt", "training.npz", "result.json"
-_THREADS = Path("/proc/self/task")  # of Linux
 
 
 @dataclass(frozen=True)
@@ -74,8 +69,8 @@ class MIRAPTraining(Result):
     Attributes
     ----------
     model : str
-        The path of the file of the model, for ``mdapy.calculators.MIRAP`` and the
-        ``pair_style mirap/kk`` of LAMMPS.
+        The path of the file of the model, for ``mdapy.calculators.MIRAP`` and, but
+        for MIRAP-X, the ``pair_style mirap/kk`` of LAMMPS.
     finished : bool
         Whether the last epoch was reached; False when ``max_hours`` ended the
         training before, and the same call goes on.
@@ -121,10 +116,24 @@ def _start_values(shapes: Any, seed: int) -> np.ndarray:
     numpy's generator."""
     # another stream than that of the order of the batches
     random = np.random.default_rng([seed, 1])
-    values = []
+    values, inputs = [], {n: s[-1] for n, s in shapes if n.endswith(".weight")}
     for name, shape in shapes:
         value = np.zeros(shape)
-        if name.startswith("w_hidden"):  # the experts start equal
+        if name.startswith("xnet."):
+            part = name.removeprefix("xnet.").split(".")
+            if name == "xnet.type_emb":
+                value = random.normal(size=shape)
+            elif part[-1].startswith("xs_"):  # the scales; the weights of products 0
+                value[...] = part[-1] != "xs_prodw"
+            elif len(part) < 3 or part[2] not in ("mix", "ffn2", "vec"):
+                # a layer starts as the identity: what it adds is 0
+                limit = 1 / math.sqrt(
+                    inputs[name.removesuffix("bias") + "weight"]
+                    if name.endswith(".bias")
+                    else shape[-1]
+                )
+                value = random.uniform(-limit, limit, shape)
+        elif name.startswith("w_hidden"):  # the experts start equal
             value[...] = random.normal(size=shape[-2:]) / math.sqrt(shape[-2])
         elif "readout.probe" in name:
             q, r = np.linalg.qr(random.normal(size=shape))
@@ -139,27 +148,6 @@ def _start_values(shapes: Any, seed: int) -> np.ndarray:
             value = random.normal(size=shape) / math.sqrt(shape[0])
         values.append(value.ravel())
     return np.concatenate(values)
-
-
-def _step_aside(thread: int) -> None:
-    """Moves the calling thread off the processor that another thread runs on.
-
-    Linux may leave a thread for long on the processor of the one that woke it: the
-    batches then compete with the steps of the session while others are idle. The
-    calling thread may run anywhere again afterwards, since MDAPY takes the
-    number of its threads from the processors allowed. Does nothing elsewhere."""
-    if sys.platform != "linux":
-        return
-    try:
-        # field 39 of proc_pid_stat(5); the second, a name, may hold spaces
-        stat = (_THREADS / str(thread) / "stat").read_text()
-        taken = int(stat.rpartition(")")[2].split()[36])
-        allowed = os.sched_getaffinity(0)
-        if len(allowed) > 1 and taken in allowed:
-            os.sched_setaffinity(0, allowed - {taken})
-            os.sched_setaffinity(0, allowed)
-    except OSError:  # not allowed in some containers, and only slower without
-        pass
 
 
 class _Training:
@@ -316,27 +304,11 @@ class _Training:
         """The frames of each list, their arrays and the batch of the session, made
         ahead by another thread."""
 
-        steps = threading.get_native_id()
-
         def make(k: int) -> tuple[np.ndarray, dict[str, Any], Any]:
-            _step_aside(steps)
             chosen, batch = frames.batch(lists[k])
             return chosen, batch, self.session.prepare(batch, weights(k))
 
-        with ThreadPoolExecutor(1) as ahead:
-            waiting: deque = deque()
-            try:
-                for k in range(len(lists)):
-                    if self.cancel is not None and self.cancel.cancelled:
-                        raise Cancelled("the training was cancelled")
-                    waiting.append(ahead.submit(make, k))
-                    if len(waiting) > _AHEAD:
-                        yield waiting.popleft().result()
-                while waiting:
-                    yield waiting.popleft().result()
-            finally:
-                for one in waiting:
-                    one.cancel()
+        return made_ahead(make, len(lists), self.cancel, "the training was cancelled")
 
     def __lists(self, frames: FrameSet, order: np.ndarray) -> list[np.ndarray]:
         return frames.batches(
@@ -388,8 +360,9 @@ class _Training:
         # in an order at random, for the first to be a sample
         random = np.random.default_rng(self.train["seed"] + 1)
         lists = self.__lists(frames, random.permutation(np.arange(frames.count)))
-        messages = self.architecture["messages"]
-        local = size - (messages["features"] if messages else 0)
+        messages, x = self.architecture["messages"], self.architecture["equivariant"]
+        # those of the equivariant layers have norms of their own and stay as they are
+        local = size - (messages["features"] if messages else x["channels"] if x else 0)
         self.__scale(slice(0, local), lists)
         if messages:
             atoms = np.cumsum([frames.sizes[chosen].sum() for chosen in lists])
@@ -604,9 +577,14 @@ class _Training:
             f"model   {' '.join(names)} · rc {model['cutoff_radial']:g} / "
             f"{model['cutoff_angular']:g} Å · widths {model['widths']}"
         )
-        experts, mp = model["mole_experts"], model["mp"]
+        experts, mp, x = model["mole_experts"], model["mp"], model["xnet"]
         if mp:
             log(f"        a message layer · widths {mp['widths']}")
+        if x:
+            log(
+                f"        MIRAP-X: {x['layers']} layers of {x['channels']} channels to degree "
+                f"{x['l_max']} · rc {x['cutoff']:g} Å"
+            )
         log(
             f"        fitting net {model['neurons']}"
             f"{f' · MoLE {experts} experts' if experts else ''}"
@@ -869,7 +847,7 @@ def train_mirap(
         Frames for the errors of the final model. Default none.
     preset : str, optional
         The size of the model, ``"S"``, ``"M"``, ``"L"`` or ``"XL"``, the last with a
-        message layer. Default ``"M"``.
+        message layer, or ``"X"`` for MIRAP-X, with equivariant layers. Default ``"M"``.
     elements : sequence of str, optional
         The elements of the model, by default those of the frames by atomic number.
         With ``start``, those of its elements that ``mirap.txt`` has, by default the

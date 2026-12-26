@@ -162,3 +162,48 @@ def test_components_by_name_and_index():
 def test_errors(condition, message):
     with pytest.raises(InvalidParameter, match=message):
         atoms().filter(condition)
+
+
+def test_nan_compares_as_in_numpy():
+    """False, but for !=, whatever gives the NaN; numbers keep their meaning."""
+    v = np.array([1.0, np.nan, 3.0, -4.0])
+    w = np.array([np.nan, np.nan, 3.0, 1.0])
+    s = System(np.zeros((4, 3)), Box(9.0), elements="Cu").with_columns(
+        v=v, w=w, k=[1, 2, 3, 4]
+    )
+    with np.errstate(invalid="ignore"):
+        cases = {
+            "v > 2": v > 2,
+            "v >= 1": v >= 1,
+            "v < 2": v < 2,
+            "2 > v": v < 2,
+            "v <= w": v <= w,
+            "v == w": v == w,
+            "v != w": v != w,
+            "v != v": v != v,
+            "not v < 2": ~(v < 2),
+            "-5 < v < 2": (-5 < v) & (v < 2),
+            "sqrt(v) < 9": np.sqrt(v) < 9,
+            "v in [1.0, 3.0]": np.isin(v, [1, 3]),
+            "v not in [1.0, 3.0]": ~np.isin(v, [1, 3]),
+            "k > v": np.arange(1, 5) > v,
+            "k > 2": np.array([False, False, True, True]),
+        }
+    for condition, expected in cases.items():
+        np.testing.assert_array_equal(s.where(condition), expected, condition)
+        np.testing.assert_array_equal(s[condition], expected, condition)
+    assert not s.where(v=np.nan).any()
+    np.testing.assert_array_equal(s.where(v=1), [True, False, False, False])
+
+
+def test_an_unknown_symbol_as_a_keyword_is_refused():
+    with pytest.raises(InvalidParameter, match="unknown chemical symbol 'Cuu'"):
+        atoms().where(element="Cuu")
+    assert atoms().where(element="Zn").sum() == 0
+
+
+@pytest.mark.parametrize("condition", ["element + v > 2", "-element > 1"])
+def test_a_comparison_that_has_no_type_is_refused(condition):
+    system = System([[0.0, 0, 0]], Box(5.0), elements="Cu")
+    with pytest.raises(InvalidParameter, match="cannot evaluate"):
+        system.with_columns(v=[1.0]).where(condition)

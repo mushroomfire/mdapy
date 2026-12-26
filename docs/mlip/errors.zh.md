@@ -58,7 +58,7 @@ with plot.style():
 
 请先看误差最大的构型。要么模型没有学过这样的结构，要么[标签有错](checks.md)。
 
-使用 NEP 模型时，`predict` 同时处理多个构型，每个[线程](../structures/parallelism.md)一个。使用其他模型时逐个处理。
+使用 NEP 模型时，`predict` 同时处理多个构型，每个[线程](../structures/parallelism.md)一个。使用 GPU 上的 MIRAP 模型（`device="cuda"`）时，它在 GPU 上一次计算许多个构型，精度与计算器相同，结果与 `compute` 的相同，只差舍入误差。其他情况都逐个处理：其他模型、CPU 上的 MIRAP、磁性模型和 MIRAP-X，以及超过 512 个原子的构型。[模型委员会](uncertainty.md)也是这样计算的。
 
 ## GPUMD 和 torchnep 的输出文件 { #output-files-of-gpumd-and-torchnep }
 
@@ -98,9 +98,9 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 
 它的方法汇总这些误差：
 
-- `rmse()` 返回一个字典，给出所有带标签的构型的均方根误差：`energy` 的单位为 eV/atom；`forces` 对各力分量统计，单位为 eV/Å；`virial` 对六个独立分量统计，单位为 eV/atom，与 GPUMD 的算法一致。
+- `rmse()` 返回一个字典，给出所有带标签的构型的均方根误差：`energy` 的单位为 eV/atom；`forces` 对各力分量统计，单位为 eV/Å；`virial` 对六个独立分量统计，单位为 eV/atom，与 GPUMD 和 MIRAP 训练的算法一致。如果某个预测值不是有限的数，误差就是无穷大。
 - `table()` 返回一个 [polars](https://pola.rs) DataFrame，每个构型一行，各列为 `frame`、`atoms`、`energy`（标签，按每个原子计）、`energy_error`、`force_rmse`、`force_max_error`（单个分量的最大误差）和 `virial_rmse`。
-- `worst(count)` 返回误差最大的构型的编号，从大到小排列。
+- `worst(count)` 返回误差最大的构型的编号，从大到小排列。预测值不是有限数的构型排在最前面。
 
 **来源不同的能量。** 两个势函数的能量，或者参考能量不同的两个 DFT 程序的能量，主要相差一个常数，每种元素的每个原子各有一个。这时平均能量误差说明不了模型的好坏，`rmse()` 中的 `energy` 也一样，因为它包含了这个常数。应该比较力的误差，以及成分相同的构型之间能量误差的离散程度。
 
@@ -116,4 +116,4 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 - [验证](validation.md)检验模型给出的性质，而不只是能量和力。
 - [挑选构型](selection.md)为训练集挑选新构型。
 
-<!-- translated from c08f8b9b7ff8 -->
+<!-- translated from ceb2983b829f -->

@@ -95,7 +95,7 @@ $$
 
 `StillingerWeber` 在下面几种情况会抛出 `InvalidParameter`：
 
-- 文件无法读取，单位不是 metal，或者其中的内容不能分成每 14 个值一个的条目；
+- 文件无法读取，单位不是 metal，或者其中的内容不能分成每 14 个值一个的条目。文件不存在时，这个异常同时也是 `FileNotFoundError`；
 - 条目中该写数字的地方写了单词，数值不是有限值，或者除 cos θ0 以外的参数是负数；
 - 同一个三元组有两个条目，或者所用的元素缺少某个三元组；
 - 某种元素不在文件中，或者写了两次；
@@ -106,4 +106,4 @@ $$
 !!! quote "请引用"
     [Stillinger 和 Weber (1985)](../../reference/references.md#stillinger1985)，以及参数来源的论文。
 
-<!-- translated from adca5922a3f8 -->
+<!-- translated from 0bc50be92831 -->

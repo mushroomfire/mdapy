@@ -110,7 +110,7 @@ with plot.style():
 | `repeats` | int32 | 1 | | 在第一个温度下做多少次独立计算；要得到 `error`，至少需要两次 |
 | `mixing` | bool | `False` | | 是否加上无规固溶体的理想混合熵，因为在动力学中，固体的原子不会交换位置。液体已经包含这个熵，因此对液体不能设为 `True` |
 | `melt_temperature` | float64 | 第一个温度的两倍 | K | 在哪个温度下熔化得到液体 |
-| `barostat` | str | `"aniso"`，液体为 `"iso"` | | 盒子可以怎样变化，与 [`run`](../simulation/running.md#running) 相同 |
+| `barostat` | str | `"aniso"`，液体为 `"iso"` | | 盒子可以怎样变化，与 [`run`](../simulation/running.md#running) 相同。液体总是用 `"iso"` 平衡，所以对液体来说，它只作用于扫过多个温度的运行 |
 | `seed` | int32 | 1 | | 随机数种子，为正 |
 | `progress` | callable | `None` | | 以 `progress(done, total)` 的形式调用，参数是步数 |
 | `cancel` | `CancelToken` | `None` | | 停止计算，并抛出 `Cancelled` |
@@ -197,4 +197,4 @@ $$
 !!! quote "请引用"
     固体请引用 [Frenkel 和 Ladd (1984)](../reference/references.md#frenkel1984) 和 [Freitas 等 (2016)](../reference/references.md#freitas2016)，液体请引用 [Paula Leite 等 (2016)](../reference/references.md#paulaleite2016)。
 
-<!-- translated from 6b160f8c3b62 -->
+<!-- translated from eba71c311b36 -->

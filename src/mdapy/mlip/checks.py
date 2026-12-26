@@ -486,15 +486,6 @@ def _cell(crystal: System) -> System:
     return crystal if named is None else named.build()
 
 
-def _symmetry(crystal: System) -> bool:
-    """Whether the symmetry of the places is that of the atoms: not where their
-    magnetic moments differ, which it does not see."""
-    if "magmoms" not in crystal.table.columns:
-        return True
-    moments = crystal["magmoms"]
-    return bool((moments == moments[:1]).all())
-
-
 def _one_element(crystal: System) -> bool:
     return crystal.table["element"].n_unique() == 1
 
@@ -683,7 +674,6 @@ def _elastic(calculator, crystal, *, strain, average, max_force, max_steps):
         strain=strain,
         max_force=max_force,
         max_steps=max_steps,
-        symmetry=_symmetry(crystal),
     ).constants
     # energy goes down under some small strain: not a crystal at rest, or a reference
     # that is not converged
@@ -1208,10 +1198,8 @@ def _phonons(calculator, crystal, *, length, displacement):
     named = _lattice(crystal)
     if named is not None:
         cell = primitive_cell(named.build())
-    elif _symmetry(crystal):
-        cell = primitive_cell(crystal, tolerance=1e-3)
     else:
-        cell = crystal
+        cell = primitive_cell(crystal, tolerance=1e-3)
     # even, so that the points at the faces of the zone are waves of the supercell
     repeat = 2 * np.ceil(length / _thickness(cell) / 2 - 1e-6).astype(int)
     found = _phonons_of(
@@ -1219,7 +1207,6 @@ def _phonons(calculator, crystal, *, length, displacement):
         calculator,
         supercell=repeat,
         displacement=displacement,
-        symmetry=_symmetry(crystal),
     )
     waves = np.indices(repeat).reshape(3, -1).T / repeat
     lowest = float(found.frequencies(waves[1:]).min())
@@ -1554,6 +1541,10 @@ def frames(
 # -- of alloys
 
 
+# the columns of the places of the atoms, which stay when two trade places
+_OF_PLACES = ("positions", "id", "image", "movable")
+
+
 def _swap(calculator, crystal, *, pairs, length, max_force, max_steps):
     if _one_element(crystal):
         return {}
@@ -1579,8 +1570,10 @@ def _swap(calculator, crystal, *, pairs, length, max_force, max_steps):
         i, j = near[a, b]
         order = np.arange(len(big))
         order[[i, j]] = j, i
+        # all that belongs to the atoms goes with them, as their moments
+        moving = [c for c in start.table.columns if c not in _OF_PLACES]
         traded = start.with_table(
-            start.table.with_columns(start.table["element"].gather(order))
+            start.table.with_columns(start.table.select(moving)[order].get_columns())
         )
         end = _relaxed(traded, calculator, None, max_force, max_steps)
         found[f"{elements[a]} {a}, {elements[b]} {b}"] = Quantity(

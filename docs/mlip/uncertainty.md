@@ -73,7 +73,8 @@ point sampling](selection.md).
 | `novelty(points, reference=None)` | `points`: (M, D) points, such as the descriptors of frames. `reference`: (K, D) points to measure from, such as the descriptors of a training set. Without `reference`, each point is measured from the other points, and repeated frames have the distance zero |
 
 `novelty` shares its work among [threads](../structures/parallelism.md). `committee` works
-on many frames at the same time with NEP models, and on one after the other with the rest.
+on many frames at the same time with NEP models and with MIRAP models on the GPU, and on one
+after the other with the rest, as [`predict`](errors.md) does.
 
 ## Results
 

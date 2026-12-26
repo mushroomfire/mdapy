@@ -151,6 +151,9 @@ jobs:
           key: dft-pseudopotentials-${{ runner.os }}-${{ hashFiles('tests/dft/public.py') }}
       - name: Test
         shell: bash
+        env:
+          # each pytest process has a core of its own; two threads still run in parallel
+          MDAPY_NUM_THREADS: 2
         run: pytest -q -n auto ${{ matrix.tests }}
       # Only the runner of macOS has a GPU: here the code and the shaders of Direct3D 12
       # and of Vulkan run on drivers on the processor, which pictures never use otherwise.
@@ -180,6 +183,8 @@ jobs:
       - name: Install
         run: pip install ".[dev]" -Ccmake.define.MDAPY_WERROR=ON -Ccmake.define.MDAPY_INDEX64=ON
       - name: Test
+        env:
+          MDAPY_NUM_THREADS: 2
         run: |
           python -c "import mdapy; assert mdapy.index_dtype == 'int64'"
           pytest -q -n auto
@@ -409,6 +414,8 @@ jobs:
           path: ~/.cache/mdapy/tests
           key: dft-pseudopotentials-${{ runner.os }}-${{ hashFiles('tests/dft/public.py') }}
       - name: Test with coverage
+        env:
+          MDAPY_NUM_THREADS: 2
         run: |
           pytest -q -n auto --cov --cov-report= --cov-fail-under=0
           mv .coverage coverage-${{ matrix.part }}.data

@@ -229,9 +229,9 @@ process, with the whole simulation on its GPU, is then the fastest.
 
 In most steps the GPUs exchange only the positions of the ghosts, the values that the
 potential needs from them, and the few sums for the thermostat and the barostat. The
-neighbor list is built again when an atom of any process has moved half the skin or when the
-box has changed, so with a barostat at every step. At a build the atoms go to the processes
-of their bricks, whose faces move as on the processor, and the ghosts are determined anew.
+neighbor list is built again when the atoms and the box have moved so far that a pair could
+be missed, as on the processor. At a build the atoms go to the processes of their bricks,
+whose faces move as on the processor, and the ghosts are determined anew.
 
 How far the ghosts reach, in addition to the skin, and what is exchanged depends on the
 potential:
@@ -241,7 +241,7 @@ potential:
 | Pair potentials | the cutoff | nothing |
 | EAM | the cutoff | the slopes of the embedding functions, from the atoms to their ghosts |
 | Stillinger–Weber, Tersoff | the cutoff | the forces on the ghosts, back to their atoms, and their virials under a heat field |
-| NEP, MIRAP | the cutoff | the forces on the ghosts, back to their atoms, and their virials whenever virials are computed. For the message layers of MIRAP, such as the one of its size XL, also the features of the atoms to their ghosts, and on the way back the derivatives of the energy by the features of the ghosts |
+| NEP, MIRAP | the cutoff | the forces on the ghosts, back to their atoms, and their virials whenever virials are computed. For the message layers of MIRAP, such as the one of its size XL, also the features of the atoms to their ghosts, and on the way back the derivatives of the energy by the features of the ghosts. Under a heat field these come with three more numbers for each feature, for the virials of the atoms |
 | ADP, MEAM | twice the cutoff | nothing |
 | [MIRAP-X](potentials/mirap.md#mirap-x) | twice the sum of the cutoff and the cutoffs of its layers | nothing |
 

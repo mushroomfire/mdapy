@@ -180,7 +180,10 @@ for start in (random, ordered):
         md.thermo["swaps_accepted"]  # those accepted so far, at each record
 ```
 
-Without the swaps, 4 ps of dynamics leave both arrangements as they were.
+Without the swaps, 4 ps of dynamics leave both arrangements as they were. From the
+configurations of such a run you can also compute the [difference of the chemical
+potentials](../properties/chemical-potential.md) of two elements, and from it the free
+energy of the alloy.
 
 `SwapAtoms(*, every, swaps, temperature=None, pairs=None, mask=None, max_distance=None, seed=None, name=None)`:
 

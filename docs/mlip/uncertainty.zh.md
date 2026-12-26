@@ -62,7 +62,7 @@ with plot.style():
 | `committee(frames, calculators)` | `frames`：构型。`calculators`：两个或更多模型，可以是任何 MDAPY 计算器 |
 | `novelty(points, reference=None)` | `points`：(M, D) 个点，例如构型的描述符。`reference`：作为基准的 (K, D) 个点，例如训练集的描述符。不给出 `reference` 时，计算每个点到其他点的距离，重复的构型距离为零 |
 
-`novelty` 的计算由多个[线程](../structures/parallelism.md)分担。`committee` 对 NEP 模型同时处理多个构型，对其他模型逐个处理。
+`novelty` 的计算由多个[线程](../structures/parallelism.md)分担。`committee` 对 NEP 模型和 GPU 上的 MIRAP 模型同时处理多个构型，对其他模型逐个处理，与 [`predict`](errors.md) 相同。
 
 ## 结果 { #results }
 
@@ -88,4 +88,4 @@ with plot.style():
 - [描述符空间的覆盖度](coverage.md)衡量构型中每个原子有多新，而不是整个构型。
 - [主动学习](active-learning.md)一轮一轮地挑选、标注和训练。
 
-<!-- translated from cd129b27bd3b -->
+<!-- translated from e4a9a566751d -->

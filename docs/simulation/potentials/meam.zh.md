@@ -95,7 +95,7 @@ $$
 
 ## 错误 { #errors }
 
-文件无法读取时，`MEAM` 抛出 `InvalidParameter`。库文件有下面的问题时也会抛出该异常：
+文件无法读取时，`MEAM` 抛出 `InvalidParameter`；文件不存在时，这个异常同时也是 `FileNotFoundError`。库文件有下面的问题时也会抛出该异常：
 
 - 找不到某个条目，或者同一个条目写了两次；
 - 两个条目是同一种元素，却没有传入映射；
@@ -116,4 +116,4 @@ $$
 !!! quote "请引用"
     [Baskes (1992)](../../reference/references.md#baskes1992)；考虑次近邻时，还要引用 [Lee 和 Baskes (2000)](../../reference/references.md#lee2000)；以及参数来源的论文。
 
-<!-- translated from 97fdf3494380 -->
+<!-- translated from eef31060d253 -->

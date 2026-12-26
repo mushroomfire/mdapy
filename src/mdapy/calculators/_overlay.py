@@ -46,8 +46,9 @@ class Overlay(Calculator):
     cutoff : float64
         The largest of their cutoffs in Å.
     elements : tuple of str or None
-        The elements of all of them, in the order they first come; None when
-        one takes any element.
+        The elements that at least one of them has, in the order they first
+        come; None when one takes any element. Atoms of an element that a part
+        does not have are refused by that part in ``compute``.
     implemented : frozenset of str
         The properties every one of them computes, and ``mforces`` when one
         of them is magnetic.

@@ -45,7 +45,11 @@ relaxed = minimize(system, vasp, max_force=0.01).system
 
 **原子的顺序。** VASP 要求同一种元素的原子排在一起。因此计算器在 POSCAR 中重新排列原子，元素按它们在体系中第一次出现的顺序排列，POTCAR 的顺序与此相同。`compute` 返回的力仍按你的体系中原子的顺序排列。
 
-**INCAR 的值。** 可以使用 Python 的值：`True` 和 `False` 会写成 `.TRUE.` 和 `.FALSE.`，序列会写成用空格分开的数。计算器不会重新排列序列中的数。如果 `MAGMOM` 是每个原子一个值，请按 POSCAR 中原子的顺序写。
+**INCAR 的值。** 可以使用 Python 的值：`True` 和 `False` 会写成 `.TRUE.` 和 `.FALSE.`，序列会写成用空格分开的数。
+
+**每个原子都有值的标签。** 这些标签请按你的体系中原子的顺序给出，可以是序列，也可以是 `"2*5.0 2*0.0"` 这样的文本。计算器会按 POSCAR 的顺序写出。它们是 `MAGMOM`（每个原子一个或三个值）、`M_CONSTR` 和 `EFOR`（三个值），以及 `PHON_BORN_CHARGES`（九个值）。用编号指定原子的标签（如 `LOCPROJ`）按原样写出，所以请按 POSCAR 的顺序给原子编号。计算器不使用体系的 `magmoms` 列，磁矩请写在 `MAGMOM` 中。
+
+**左手系的盒子。** 这种盒子的 POSCAR 中交换了 **b** 和 **c**。与晶格矢量对应的标签也随之交换：`DIPOL`、`IDIPOL`、`QSPIRAL`、`NGY` 和 `NGZ`、`NGYF` 和 `NGZF`，以及 `NKREDY` 和 `NKREDZ`。`EFOR`、`M_CONSTR` 和 `SAXIS` 等矢量沿 x、y、z 方向，保持不变。
 
 ## 错误 { #errors }
 
@@ -54,10 +58,11 @@ relaxed = minimize(system, vasp, max_force=0.01).system
 `compute` 会抛出：
 
 - `InvalidParameter`：不知道 POTCAR 在哪个文件夹，或者找不到某个元素的 POTCAR；
+- `InvalidParameter`：POSCAR 中原子的顺序与体系不同，而某个每个原子都有值的标签中，值的个数不对，或者有不是数的文本；
 - `MissingProperty`：体系没有 `element` 列；
 - [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)：VASP 出错停止，或者电子步没有收敛。错误信息包含 VASP 最后打印的几行。
 
 !!! quote "请引用"
     [Kresse 和 Furthmüller (1996)](../../reference/references.md#kresse1996)。
 
-<!-- translated from 5549c1ebb185 -->
+<!-- translated from 7109f2f01d92 -->

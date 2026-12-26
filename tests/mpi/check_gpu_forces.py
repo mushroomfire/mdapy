@@ -7,11 +7,12 @@
 virial of the atoms split among the processes, a GPU each, against those of
 one process, for the potentials that compute the atoms of a process alone:
 in slanted boxes, in boxes thinner than twice the cutoff along the vectors
-that are not cut, and with processes that hold no atoms; in double precision
+that are not cut, in bricks thinner than the cutoff, which pass ghosts on, and
+with processes that hold no atoms; in double precision
 and in mixed. With MIRAP the energy and the virial of every atom too. Prints
 the largest differences and "ok" on the first process, or raises.
 
-    MDAPY_NUM_THREADS=1 mpirun -np 4 python tests/mpi/check_gpu_forces.py
+    MDAPY_NUM_THREADS=1 mpirun -np 4 python tests/mpi/check_gpu_forces.py [POTENTIAL ...]
 """
 
 import sys
@@ -28,6 +29,7 @@ from mdapy.simulation import _domain
 from mdapy.simulation._domain_device import DomainDeviceAtoms
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+from calculators.mirap_files_of_any_size import write_mirap  # noqa: E402
 from calculators.nep_files import write_nep  # noqa: E402
 from calculators.potential_files import write_sw, write_tersoff  # noqa: E402
 
@@ -53,6 +55,11 @@ POTENTIALS = {
         ("two_messages", None),
     )
 } | {
+    "MIRAP-X": (
+        lambda **o: MIRAP(write_mirap(files / "x.txt", [8, 6, 4], [3, 2], [16],
+                                      equivariant={"layers": 3}), **o),
+        ("Cr", "Co", "Ni"), ("fcc", 3.56),
+    ),
     "EAM": (lambda **o: EAM.zhou(["Cu"], **o), ("Cu",), ("fcc", 3.615)),
     "Lennard-Jones": (
         lambda **o: LennardJones({"Cu": (0.4, 2.3)}, 5.0, **o), ("Cu",), ("fcc", 3.615),
@@ -70,6 +77,8 @@ POTENTIALS = {
         ("Si", "C"), ("diamond", 5.43),
     ),
 }  # fmt: skip
+if sys.argv[1:]:
+    POTENTIALS = {name: POTENTIALS[name] for name in sys.argv[1:]}
 
 
 def shaken(system, elements):
@@ -107,6 +116,8 @@ SYSTEMS = {
     "slanted": lambda lattice, c: block(lattice, (4 * c,) * 3, tilt=0.25),
     # cut along z alone; along x and y an atom meets another through two images
     "thin": lambda lattice, c: block(lattice, (c + 1.2, c + 1.2, 10 * c)),
+    # and of four processes into bricks thinner than the cutoff
+    "passed": lambda lattice, c: block(lattice, (c + 1.2, c + 1.2, 3 * c)),
     "slab": lambda lattice, c: block(lattice, (3 * c, 3 * c, 5 * c),
                                      pbc=(True, True, False)),
     "across": lambda lattice, c: across(lattice, 1.0),
@@ -123,6 +134,9 @@ def split(system, potential):
                               None, None, system.box)  # fmt: skip
     energy, virial = atoms.compute(system.table, system.box, True, True)
     m, held = atoms._local, atoms._atoms
+    bricks = atoms._bricks
+    thick = np.linalg.det(bricks.h) / np.linalg.norm(np.cross(bricks.h[0], bricks.h[1]))
+    passes = bricks.counts[2] == 4 and thick / 4 < bricks.reach
     forces = atoms.forces
     rows = [np.zeros(len(x)), np.zeros((len(x), 3, 3))]
     if isinstance(potential, MIRAP):  # the virials of the atoms, not their sum alone
@@ -130,7 +144,7 @@ def split(system, potential):
         for out, values in zip(rows, (held.energies(), held.virials())):
             out[atoms._ids] = values[:m]
             comm.Allreduce(MPI.IN_PLACE, out)
-    return energy, virial, forces, *rows, (m, held.size - m)
+    return energy, virial, forces, *rows, (m, held.size - m, passes)
 
 
 worst, failed, empty = {}, [], 0  # empty: the bricks with ghosts alone
@@ -142,6 +156,10 @@ for name, (make, elements, lattice) in POTENTIALS.items():
             system = shaken(build(lattice, potential.cutoff), chosen)
             energy, virial, forces, energies, virials, held = split(system, potential)
             empty += held[0] == 0 and held[1] > 0
+            assert kind != "passed" or size != 4 or held[2], (
+                name,
+                "no ghosts passed on",
+            )
             if rank:
                 continue
             wanted = ("energy", "forces", "virial", "atomic_energies", "atomic_virials")

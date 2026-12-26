@@ -181,10 +181,9 @@ MEAM and NEP they send the forces on the ghosts back to the atoms.
 MIRAP on the processor computes the atoms and the ghosts together and needs a longer reach,
 twice the sum of its cutoff and the cutoffs of its message layers. For the models of mirap
 with a cutoff of 6 Å this is 12 Å without message layers and 24 Å for the XL models. [On a
-GPU](#with-a-gpu-each) MIRAP needs only the cutoff, except for MIRAP-X. If a model has
-composition experts, they are merged for the composition of the whole system, not of each
-brick. [Models of PyTorch](potentials/torch.md) are computed in the same way as MIRAP on the
-processor.
+GPU](#with-a-gpu-each) MIRAP needs only the cutoff. If a model has composition experts, they
+are merged for the composition of the whole system, not of each brick. [Models of
+PyTorch](potentials/torch.md) are computed in the same way as MIRAP on the processor.
 
 **Moving atoms.** In most steps the ghosts only follow their atoms. When the atoms or the
 box have changed so much that a pair could be missed, atoms that have left a brick go to the
@@ -242,8 +241,8 @@ potential:
 | EAM | the cutoff | the slopes of the embedding functions, from the atoms to their ghosts |
 | Stillinger–Weber, Tersoff | the cutoff | the forces on the ghosts, back to their atoms, and their virials under a heat field |
 | NEP, MIRAP | the cutoff | the forces on the ghosts, back to their atoms, and their virials whenever virials are computed. For the message layers of MIRAP, such as the one of its size XL, also the features of the atoms to their ghosts, and on the way back the derivatives of the energy by the features of the ghosts. Under a heat field these come with three more numbers for each feature, for the virials of the atoms |
+| [MIRAP-X](potentials/mirap.md#mirap-x) | the cutoff | the same as for MIRAP. Before each layer the ghosts receive the normalized features that the layer reads, and on the way back their atoms receive the derivatives of the energy by these features |
 | ADP, MEAM | twice the cutoff | nothing |
-| [MIRAP-X](potentials/mirap.md#mirap-x) | twice the sum of the cutoff and the cutoffs of its layers | nothing |
 
 A [`Deposit`](deposition.md) does not run with a GPU for each of several processes. Use one
 GPU, or many processes on the processor.

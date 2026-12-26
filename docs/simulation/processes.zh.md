@@ -128,7 +128,7 @@ with MolecularDynamics(
 
 使用多体势时，进程在每一步中不只交换位置。EAM 把每个原子的嵌入函数的斜率发给它的幽灵原子；Tersoff、MEAM 和 NEP 把幽灵原子上的力传回给原来的原子。
 
-MIRAP 在 CPU 上把原子和幽灵原子一起计算，需要更大的作用距离：先把它的截断半径与各消息层的截断半径相加，再乘以 2。对 mirap 截断半径为 6 Å 的模型，没有消息层时是 12 Å，XL 模型是 24 Å。[在 GPU 上](#with-a-gpu-each)，除 MIRAP-X 外，MIRAP 只需要截断半径。如果模型有成分专家，专家按整个体系的成分合并，不是按每个区块的成分。[PyTorch 模型](potentials/torch.md)的计算方式与 CPU 上的 MIRAP 相同。
+MIRAP 在 CPU 上把原子和幽灵原子一起计算，需要更大的作用距离：先把它的截断半径与各消息层的截断半径相加，再乘以 2。对 mirap 截断半径为 6 Å 的模型，没有消息层时是 12 Å，XL 模型是 24 Å。[在 GPU 上](#with-a-gpu-each)，MIRAP 只需要截断半径。如果模型有成分专家，专家按整个体系的成分合并，不是按每个区块的成分。[PyTorch 模型](potentials/torch.md)的计算方式与 CPU 上的 MIRAP 相同。
 
 **原子的移动。** 在大多数步中，幽灵原子只跟着原来的原子移动。等到原子或盒子的变化大到可能漏掉某些原子对时，离开区块的原子转到新区块所属的进程，幽灵原子也重新确定。如果盒子不变，就是在有原子移动了半个 skin 的时候。
 
@@ -156,8 +156,8 @@ MIRAP 在 CPU 上把原子和幽灵原子一起计算，需要更大的作用距
 | EAM | 截断半径 | 嵌入函数的斜率，从原子发给它的幽灵原子 |
 | Stillinger–Weber、Tersoff | 截断半径 | 幽灵原子上的力，传回给原来的原子；有热场时（计算热导率）还有它们的维里 |
 | NEP、MIRAP | 截断半径 | 幽灵原子上的力，传回给原来的原子；计算维里时还有它们的维里。如果 MIRAP 有消息层，例如 XL 模型中的那一层，还要把原子的特征发给幽灵原子，返回时传回能量对幽灵原子特征的导数；有热场时，每个特征还多传三个数，用于计算原子的维里 |
+| [MIRAP-X](potentials/mirap.md#mirap-x) | 截断半径 | 与 MIRAP 相同。在每一层之前，幽灵原子收到这一层要读取的归一化特征；返回时，原来的原子收到能量对这些特征的导数 |
 | ADP、MEAM | 截断半径的两倍 | 无 |
-| [MIRAP-X](potentials/mirap.md#mirap-x) | 截断半径与各层截断半径之和的两倍 | 无 |
 
 多个进程各用一块 GPU 时，不能使用 [`Deposit`](deposition.md)。请改用一块 GPU，或者在 CPU 上用多个进程。
 
@@ -202,4 +202,4 @@ srun -N 2 --ntasks-per-node=4 --gpus-per-node=4 --mpi=pmix python heat.py
 - 用了 `SwapAtoms`，或者在每个进程各用一块 GPU 时用了 `Deposit`；
 - 某个原子在两次重建近邻列表之间移动超过一个区块。这说明时间步长太大了。
 
-<!-- translated from 274141b116ca -->
+<!-- translated from 9e36915eee2f -->

@@ -8,8 +8,10 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 #include "cuda/mirap_x/blas.h"
@@ -39,8 +41,22 @@ public:
 
     int layers() const override { return static_cast<int>(weights_.layers.size()); }
 
+    // Of the first layer's features degree 0 alone.
+    Move move(int layer, bool back) override {
+        Move move{back, std::is_same_v<T, float>, {}};
+        for (int l = 0; l <= Layers<S, T>::degrees_read(layer); ++l) {
+            const int width = (2 * l + 1) * S::C;
+            move.parts.push_back({layers_.moved(back, l), width, width, 1});
+        }
+        return move;
+    }
+
+    void begin(std::int64_t n) override { layers_.kept->begin(memory_run(), n); }
+    void necessary(const std::function<void()>& make) override { layers_.kept->necessary(make); }
+    void ghosts_alone(std::int64_t ghosts) override { layers_.ghosts_alone(ghosts); }
+    void nothing_back() override { layers_.nothing_back(); }
+
     T* inputs(std::int64_t n, std::int64_t pitch) override {
-        layers_.kept->begin(memory_run(), n);
         layers_.kept->necessary([&] { bar_.resize(static_cast<std::size_t>(pitch) * S::C); });
         return layers_.inputs(n);
     }
@@ -50,15 +66,16 @@ public:
 
     void forward(int part, const EquivariantPairs<T>& p, T* out) override {
         if (part == 0) prepare(p);
-        layers_.forward(static_cast<std::size_t>(part), p.n, p.species, {1, p.pitch}, out);
+        layers_.forward(static_cast<std::size_t>(part), p.atoms, p.species, {1, p.pitch}, out);
     }
 
     const T* backward(int part, const EquivariantPairs<T>& p, const T* out_bar) override {
-        const T* rows = layers_.backward(static_cast<std::size_t>(part), p.n, {1, p.pitch}, out_bar);
+        const T* rows =
+            layers_.backward(static_cast<std::size_t>(part), p.atoms, {1, p.pitch}, out_bar);
         if (part < layers()) return bar_.data();
-        node_columns<T><<<blocks(p.n * S::C), kBlock>>>(p.n, p.pitch, S::C, rows, bar_.data());
+        node_columns<T><<<blocks(p.atoms * S::C), kBlock>>>(p.atoms, p.pitch, S::C, rows, bar_.data());
         MDAPY_LAUNCHED();
-        net_pairs<T><<<blocks(p.n), kBlock>>>(p, edges_);
+        net_pairs<T><<<blocks(p.atoms), kBlock>>>(p, edges_);
         MDAPY_LAUNCHED();
         return bar_.data();
     }
@@ -66,7 +83,7 @@ public:
 private:
     // The edges, and all room.
     void prepare(const EquivariantPairs<T>& p) {
-        const auto n = static_cast<std::size_t>(p.n);
+        const auto n = static_cast<std::size_t>(p.atoms);
         first_.resize(n + 1);
         MDAPY_CUDA(cudaMemcpy(first_.data() + 1, p.count, n * sizeof(int), cudaMemcpyDeviceToHost));
         first_[0] = 0;
@@ -78,10 +95,10 @@ private:
             }
             first_[i] = static_cast<int>(sum);
         }
-        edges_ = layers_.edges(p.n, first_, basis_, cutoff_);
-        net_edges<T><<<blocks(p.n), kBlock>>>(p, edges_);
+        edges_ = layers_.edges(p.atoms, first_, basis_, cutoff_, p.n - p.atoms);
+        net_edges<T><<<blocks(p.atoms), kBlock>>>(p, edges_);
         MDAPY_LAUNCHED();
-        layers_.plan(weights_, p.n);
+        layers_.plan(weights_, p.atoms);
     }
 
     int basis_;

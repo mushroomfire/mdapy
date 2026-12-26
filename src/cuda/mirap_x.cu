@@ -37,15 +37,35 @@ public:
         if (layers_.chunk < 1) layers_.chunk = kChunkEdges;
     }
 
-    T* inputs(std::int64_t n) override {
+    int layers() const override { return static_cast<int>(weights_.layers.size()); }
+
+    T* inputs(std::int64_t n, std::int64_t pitch) override {
         layers_.kept->begin(memory_run(), n);
+        layers_.kept->necessary([&] { bar_.resize(static_cast<std::size_t>(pitch) * S::C); });
         return layers_.inputs(n);
     }
 
     void release() override { layers_.release(); }
     std::int64_t chunks() const override { return static_cast<std::int64_t>(layers_.kept->chunks.size()); }
 
-    void forward(const EquivariantPairs<T>& p, T* out) override {
+    void forward(int part, const EquivariantPairs<T>& p, T* out) override {
+        if (part == 0) prepare(p);
+        layers_.forward(static_cast<std::size_t>(part), p.n, p.species, {1, p.pitch}, out);
+    }
+
+    const T* backward(int part, const EquivariantPairs<T>& p, const T* out_bar) override {
+        const T* rows = layers_.backward(static_cast<std::size_t>(part), p.n, {1, p.pitch}, out_bar);
+        if (part < layers()) return bar_.data();
+        node_columns<T><<<blocks(p.n * S::C), kBlock>>>(p.n, p.pitch, S::C, rows, bar_.data());
+        MDAPY_LAUNCHED();
+        net_pairs<T><<<blocks(p.n), kBlock>>>(p, edges_);
+        MDAPY_LAUNCHED();
+        return bar_.data();
+    }
+
+private:
+    // The edges, and all room.
+    void prepare(const EquivariantPairs<T>& p) {
         const auto n = static_cast<std::size_t>(p.n);
         first_.resize(n + 1);
         MDAPY_CUDA(cudaMemcpy(first_.data() + 1, p.count, n * sizeof(int), cudaMemcpyDeviceToHost));
@@ -62,18 +82,8 @@ public:
         net_edges<T><<<blocks(p.n), kBlock>>>(p, edges_);
         MDAPY_LAUNCHED();
         layers_.plan(weights_, p.n);
-        layers_.forward(p.n, p.species, {1, p.pitch}, out);
     }
 
-    void backward(const EquivariantPairs<T>& p, const T* out_bar, T* bar) override {
-        const T* rows = layers_.backward(p.n, {1, p.pitch}, out_bar);
-        node_columns<T><<<blocks(p.n * S::C), kBlock>>>(p.n, p.pitch, S::C, rows, bar);
-        MDAPY_LAUNCHED();
-        net_pairs<T><<<blocks(p.n), kBlock>>>(p, edges_);
-        MDAPY_LAUNCHED();
-    }
-
-private:
     int basis_;
     double cutoff_;
     Packed<T> packed_;
@@ -81,6 +91,7 @@ private:
     std::unique_ptr<BlasLibrary> blas_;
     Layers<S, T> layers_;
     NetEdges<T> edges_{};
+    Buffer<T> bar_;  // dE / d h^0 (C, pitch)
     std::vector<int> first_;
 };
 

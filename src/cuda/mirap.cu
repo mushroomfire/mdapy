@@ -3485,8 +3485,11 @@ public:
 
     // The steps of a computation, between which the ghosts of a process need
     // values of their atoms: up to the features of each message layer, up to
-    // dE / dh of the last, of each one before it, and the forces.
-    int steps() const { return 1 + 2 * static_cast<int>(model_.messages.size()); }
+    // dE / dh of the last, of each one before it, and the forces. Of the
+    // equivariant layers the features are the normalized ones that each reads.
+    int steps() const {
+        return 1 + 2 * (net_ ? net_->layers() : static_cast<int>(model_.messages.size()));
+    }
 
     // One of them, the first before the others with the same arguments, whose
     // buffers and list (run_, list_, views_) they go on with. centred: the
@@ -3519,28 +3522,13 @@ public:
             return;
         }
         double* energies = energy ? a.energies.data() : nullptr;
-        // the layer whose dE / dh a step ends with; none in the last
-        const int layer = 2 * layers - 1 - at;
         if (at == 0) local_inputs(r, a, l, box, list_);
-        if (at > 0 && at <= layers) message_moments(r, at - 1, views_[at - 1]);
-        if (at < layers) {
-            message_features(r, at, views_[at]);
-            return;
+        if (net_) {
+            equivariant_step(r, at, energies);
+        } else {
+            message_step(r, at, energies, centroid);
         }
-        if (at == layers) {
-            if (net_) equivariant_forward(r);
-            fit(r, energies);
-            if (net_) equivariant_backward(r);
-        }
-        if (at > layers) {
-            const int k = layer + 1;
-            feature_backward(r, messages_[k], views_[k], views_[k].hbar, true);
-        }
-        if (layer >= 0) {
-            message_slopes(r, layer, views_[layer], layer + 1 < layers,
-                           centroid ? directions_.data() : nullptr);
-            return;
-        }
+        if (at + 1 < steps()) return;
         double* virials = virial ? a.virials.data() : nullptr;
         local_backward(r, r.input_bar, list_, a.forces.data(), virials, energies, -1);
         if (centroid) {
@@ -3722,6 +3710,8 @@ private:
         r.input_bar = input_bar_.data();
         r.work = threads_ ? work_.data() : nullptr;
         r.layout = layout_;
+        // before the equivariant layers give what is left to the values they keep
+        if (net_) reserve_fit(pitch);
         if (messages) {
             // the pairs of the message layers those of the angular ones where
             // the cutoffs are (the same tests in mirap_descriptor and mirap_count)
@@ -3792,7 +3782,29 @@ private:
             message_features(r, k, views[k]);
             message_moments(r, k, views[k]);
         }
-        if (net_) equivariant_forward(r);
+        for (int part = 0; net_ && part <= net_->layers(); ++part) equivariant_forward(r, part);
+    }
+
+    // Step `at` of the message layers, or of none, the fitting net between the
+    // two passes.
+    void message_step(const Run<Real>& r, int at, double* energies, bool centroid) {
+        const int layers = static_cast<int>(model_.messages.size());
+        // the layer whose dE / dh a step ends with; none in the last
+        const int layer = 2 * layers - 1 - at;
+        if (at > 0 && at <= layers) message_moments(r, at - 1, views_[at - 1]);
+        if (at < layers) {
+            message_features(r, at, views_[at]);
+            return;
+        }
+        if (at == layers) fit(r, energies);
+        if (at > layers) {
+            const int k = layer + 1;
+            feature_backward(r, messages_[k], views_[k], views_[k].hbar, true);
+        }
+        if (layer >= 0) {
+            message_slopes(r, layer, views_[layer], layer + 1 < layers,
+                           centroid ? directions_.data() : nullptr);
+        }
     }
 
     // The columns before those of the message layers, and the pairs.
@@ -3854,18 +3866,28 @@ private:
         return {r.n, r.pitch, r.species, tables_.types, r.capm, tables_.takeover, r.mpairs, r.mrj,
                 r.nm, r.mwhere, r.tmb, r.fm};
     }
-    void equivariant_forward(const Run<Real>& r) {
+    // Both in the parts of EquivariantNet.
+    void equivariant_forward(const Run<Real>& r, int part) {
         const calculators::MirapEquivariant& x = model_.equivariant;
-        product(r.n, r.pitch, x.channels, x.inputs, r.input, init_, Unchanged{},
-                ToRows<Real>{net_->inputs(r.n), init_b_, r.species, x.channels});
-        net_->forward(equivariant_pairs(r), r.input + x.offset * r.pitch);
+        if (part == 0) {
+            product(r.n, r.pitch, x.channels, x.inputs, r.input, init_, Unchanged{},
+                    ToRows<Real>{net_->inputs(r.n, r.pitch), init_b_, r.species, x.channels});
+        }
+        net_->forward(part, equivariant_pairs(r), r.input + x.offset * r.pitch);
     }
-    void equivariant_backward(const Run<Real>& r) {
+    void equivariant_backward(const Run<Real>& r, int part) {
         const calculators::MirapEquivariant& x = model_.equivariant;
-        net_bar_.resize(static_cast<std::size_t>(r.pitch) * x.channels);
-        net_->backward(equivariant_pairs(r), r.input_bar + x.offset * r.pitch, net_bar_.data());
-        product(r.n, r.pitch, x.inputs, x.channels, net_bar_.data(), init_t_, Unchanged{},
+        const Real* bar = net_->backward(part, equivariant_pairs(r), r.input_bar + x.offset * r.pitch);
+        if (part < net_->layers()) return;
+        product(r.n, r.pitch, x.inputs, x.channels, bar, init_t_, Unchanged{},
                 IntoInputs<Real>{r.input_bar, r.pitch, true});
+    }
+    // Step `at` of these layers, the fitting net between the two passes.
+    void equivariant_step(const Run<Real>& r, int at, double* energies) {
+        const int layers = net_->layers();
+        if (at <= layers) equivariant_forward(r, at);
+        if (at == layers) fit(r, energies);
+        if (at >= layers) equivariant_backward(r, at - layers);
     }
 
     // The bounds of the kernels of the moments for f as a SpinShape and the
@@ -4454,15 +4476,19 @@ private:
                                m.net_inputs});
     }
 
+    void reserve_fit(std::int64_t pitch) {
+        std::size_t size = 0;
+        for (int k = 0; k < model_.layers; ++k) size += static_cast<std::size_t>(model_.neurons[k]);
+        fit_.resize(static_cast<std::size_t>(pitch) * size);
+    }
+
     // The fitting net: z of each layer, (width, n), then dE / dz in its place;
     // the energies of the atoms and dE / d input into input_bar.
     void fit(const Run<Real>& r, double* energies) {
         const MirapModel& m = model_;
         const Tables<Real>& t = tables_;
         const std::int64_t n = r.m, pitch = r.pitch;
-        std::size_t size = 0;
-        for (int k = 0; k < m.layers; ++k) size += static_cast<std::size_t>(m.neurons[k]);
-        fit_.resize(static_cast<std::size_t>(pitch) * size);
+        reserve_fit(pitch);
         Real* z[kMirapMaxLayers];
         z[0] = fit_.data();
         for (int k = 1; k < m.layers; ++k) z[k] = z[k - 1] + pitch * m.neurons[k - 1];
@@ -4512,7 +4538,6 @@ private:
     // the equivariant layers'
     std::unique_ptr<EquivariantNet<Real>> net_;
     const Real *init_ = nullptr, *init_t_ = nullptr, *init_b_ = nullptr;
-    Buffer<Real> net_bar_;
     // the moments'
     Magnetic<Real> magnetic_{};
     Buffer<Real4<Real>> moments_, spin_pairs_, spin_t_;

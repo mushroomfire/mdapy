@@ -2659,6 +2659,9 @@ built:</p>
 </tr>
 </tbody>
 </table>
+<p>Processes of one dynamics or minimization that share a GPU divide its memory evenly for these
+values. Parallel tempering, <code>neb</code> and path integrals on many processes do not: where they share a
+GPU, set <code>MDAPY_MIRAP_KEEP</code> lower, or to <code>0</code>.</p>
 <p>The virials of the atoms add up to the virial only, so that Green–Kubo and HNEMD refuse the
 model; the Monte Carlo of swaps and <code>descriptors</code> do not take it either.</p>
 <p>The kernels are made for one GPU. A run on <a href="../../processes/">several processes</a> is that of

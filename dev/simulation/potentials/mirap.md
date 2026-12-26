@@ -152,6 +152,10 @@ built:
 | `MDAPY_MIRAP_BLAS` | `1` | `0`: MDAPY's own matrix products |
 | `MDAPY_MIRAP_TF32` | `0` | `1`: in mixed precision, the products of cuBLAS in the TF32 format of the Ampere GPUs and later, 10 bits of mantissa: faster, less exact |
 
+Processes of one dynamics or minimization that share a GPU divide its memory evenly for these
+values. Parallel tempering, `neb` and path integrals on many processes do not: where they share a
+GPU, set `MDAPY_MIRAP_KEEP` lower, or to `0`.
+
 The virials of the atoms add up to the virial only, so that Green–Kubo and HNEMD refuse the
 model; the Monte Carlo of swaps and `descriptors` do not take it either.
 

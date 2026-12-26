@@ -3570,6 +3570,9 @@
   quarter less time, since the virial no longer goes through those of the atoms. <code>compute</code>
   returns <code>atomic_virials</code> of a model with message layers on the processor only when they are
   asked for.</li>
+<li>Fixed: a dynamics or minimization with MIRAP-X on several processes that share a GPU could end
+  with a <code>MemoryError</code>, as the first of them kept intermediate values in nearly all of its memory.
+  They now divide it evenly, and a process that still finds too little keeps less.</li>
 <li>Fixed: <strong>the sign of the dislocation of <code>insert_dislocation</code> for three of the six choices of
   axes.</strong> With (<code>line</code>, <code>normal</code>) = (x, y), (y, z) or (z, x) the Burgers vector along +<code>line</code>
   was the opposite of <code>burgers</code>. It is now <code>burgers</code> for every choice, as documented. The

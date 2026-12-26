@@ -79,6 +79,8 @@ void share_memory(std::int64_t free, std::int64_t held, int processes);
 // For tests: refuses the allocations that would make this process hold more;
 // 0 ends it.
 void refuse_beyond(std::int64_t bytes);
+// For tests: refuses count allocations, those after as many others from now on.
+void refuse_some(std::int64_t after, std::int64_t count);
 
 // Mixed: single precision for the distance and the terms of each pair, as
 // the GPU package of LAMMPS in mixed precision, double precision for the

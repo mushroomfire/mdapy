@@ -4,7 +4,7 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """What the kernels of the training of MIRAP models take
-(src/cpp/calculators/mirap_gradient.h): the architectures of the tiers S, M, L and XL
+(src/cpp/calculators/mirap_gradient.h): the architectures of the tiers S, M, L, XL and X
 and their readout as lists of products, the schedule, and the module _train of the
 GPU part."""
 
@@ -64,6 +64,23 @@ _TIERS["XL"] = {
         "diagonal_triples": (),
         "basis": 8,
         "hidden": 64,
+    },
+}
+_TIERS["X"] = {
+    **_TIERS["XL"],
+    "ranks": (4, 2, 2, 1),
+    "messages": None,
+    "equivariant": {
+        "channels": 64,
+        "l_max": 4,
+        "orders": 4,
+        "layers": 4,
+        "basis": 8,
+        "hidden": 64,
+        "heads": 4,
+        "ffn": 256,
+        "type_dim": 32,
+        "cutoff": 5.0,
     },
 }
 # the coupling (l1, l2) -> L whose norms are the invariants of fourth order
@@ -226,6 +243,26 @@ def _readout(tier: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _products(l_max: int) -> dict[str, Any]:
+    """The products of the features of the equivariant layers: the degrees
+    l1 <= l2, l3 of each path of natural parity, and its nonzero coefficients,
+    each at (path, m1, m2, m3)."""
+    paths = [
+        (l1, l2, l3)
+        for l1 in range(l_max + 1)
+        for l2 in range(l1, l_max + 1)
+        for l3 in range(l_max + 1)
+        if l2 - l1 <= l3 <= l1 + l2 and (l1 + l2 + l3) % 2 == 0
+    ]
+    at: list[int] = []
+    values: list[float] = []
+    for p, path in enumerate(paths):
+        for *m, g in _gaunt(*path):
+            at += [p, *m]
+            values.append(g)
+    return {"paths": list(sum(paths, ())), "gaunt_at": at, "gaunt": values}
+
+
 def architecture(
     tier: str | dict[str, Any],
     types: int,
@@ -238,7 +275,7 @@ def architecture(
     Parameters
     ----------
     tier : str or dict
-        ``"S"``, ``"M"``, ``"L"`` or ``"XL"``, or what these are in ``_TIERS``.
+        ``"S"``, ``"M"``, ``"L"``, ``"XL"`` or ``"X"``, or what these are in ``_TIERS``.
     types : int32
         The number of elements.
     cutoff_radial, cutoff_angular : float64
@@ -253,7 +290,8 @@ def architecture(
     dict
         The architecture as mirap_session takes it; ``features`` is the size of
         the input of the net but for the embedding: the local invariants, the two
-        normalizers, the invariants of the messages.
+        normalizers, the invariants of the messages or the scalars of the
+        equivariant layers.
     """
     of = tier if isinstance(tier, dict) else _TIERS[tier]
     local, messages = _readout(of), of.get("messages")
@@ -265,6 +303,10 @@ def architecture(
             **_readout(messages),
         }
         features += messages["features"]
+    equivariant = of.get("equivariant")
+    if equivariant is not None:
+        equivariant = {**equivariant, **_products(equivariant["l_max"])}
+        features += equivariant["channels"]
     return {
         "types": types,
         "basis": _BASIS,
@@ -280,6 +322,7 @@ def architecture(
         "features": features,
         "local": local,
         "messages": messages,
+        "equivariant": equivariant,
     }
 
 

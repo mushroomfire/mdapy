@@ -74,6 +74,23 @@ inline training::Architecture training_architecture(const nb::dict& d) {
         training_read(messages, "hidden", a.message_hidden);
         training_invariants(messages, a.messages);
     }
+    if (d.contains("equivariant") && !d["equivariant"].is_none()) {
+        const auto from = nb::cast<nb::dict>(d["equivariant"]);
+        training::EquivariantSizes& x = a.equivariant;
+        training_read(from, "channels", x.channels);
+        training_read(from, "l_max", x.l_max);
+        training_read(from, "orders", x.orders);
+        training_read(from, "layers", x.layers);
+        training_read(from, "basis", x.basis);
+        training_read(from, "hidden", x.hidden);
+        training_read(from, "heads", x.heads);
+        training_read(from, "ffn", x.ffn);
+        training_read(from, "type_dim", x.type_dim);
+        training_read(from, "cutoff", x.cutoff);
+        training_read(from, "paths", x.paths);
+        training_read(from, "gaunt_at", x.gaunt_at);
+        training_read(from, "gaunt", x.gaunt);
+    }
     a.complete();
     return a;
 }

@@ -487,7 +487,7 @@ def test_the_settings_of_train_mirap(here):
         ({"train": 3}, "train: settings must be"),
         ({"train": {"train": {"epochs": 3}}}, "must not give epochs: the loop sets"),
         ({"train": {"train": {"init_from": "a.pt"}}}, "init_from.* give it as mirap="),
-        ({"train": {"model": {"preset": "X"}}}, "train: preset must be"),
+        ({"train": {"model": {"preset": "XXL"}}}, "train: preset must be"),
         ({"train": {"train": {"lrr": 1.0}}}, "train: .train. has no keys .'lrr'"),
         ({"train": {"model": {"mole_experts": False}}}, "the model needs a preset"),
         ({"train": TINY, "mirap": "mirap"}, "train must be the input file of mirap"),

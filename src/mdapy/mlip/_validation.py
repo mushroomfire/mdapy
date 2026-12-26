@@ -43,7 +43,7 @@ from mdapy.mlip._jobs import (
     _write_json,
 )
 from mdapy.mlip._slurm import Slurm
-from mdapy.mlip._training import predict
+from mdapy.mlip._training import _root_mean_square, predict
 from mdapy.mlip._validation_sources import (
     _FAILURES,
     _MISSING,
@@ -665,6 +665,13 @@ class Validation:
                 self.__test = list(frames)
         else:
             self.__test = list(test)
+        if self.__atom_energies:
+            missing = {e for f in self.__test for e in _elements(f)}
+            missing = sorted(missing - set(self.__atom_energies))
+            if missing:
+                raise InvalidParameter(
+                    f"atom_energies lack the elements {missing} of the test frames"
+                )
         only_stored = isinstance(reference, str)
         if only_stored and reference != _STORED:
             raise InvalidParameter(
@@ -809,15 +816,15 @@ class Validation:
             return [{**row, "quantity": _ERRORS, "passed": False, "note": _told(error)}]
         shift = np.array(
             [
-                sum(self.__atom_energies.get(e, 0.0) * n for e, n in of.items())
-                / len(f)
+                sum(self.__atom_energies[e] * n for e, n in of.items()) / len(f)
+                if self.__atom_energies
+                else 0.0
                 for f in self.__test
                 for of in [_elements(f)]
             ]
         )
-        energy = (found.energy[:, 1] - found.energy[:, 0] + shift) ** 2
-        forces = ((found.forces[:, 1] - found.forces[:, 0]) ** 2).mean(axis=1)
-        virial = ((found.virial[:, 1] - found.virial[:, 0]) ** 2).mean(axis=(1, 2))
+        energy, forces, virial = found._errors()
+        energy = energy + shift
         kinds = np.array([str(f.info.get("config_type", "")) for f in self.__test])
         groups = {"all": np.full(len(kinds), True)}
         if len(set(kinds)) > 1:
@@ -830,15 +837,14 @@ class Validation:
             )
         rows = []
         for group, chosen in groups.items():
-            for quantity, unit, squares in (
+            for quantity, unit, errors in (
                 ("energy", "meV/atom", energy[chosen]),
                 ("forces", "meV/Å", forces[chosen[found.frame_of_atom]]),
                 ("virial", "meV/atom", virial[chosen]),
             ):
-                squares = squares[np.isfinite(squares)]
-                if not len(squares):
+                rmse = 1e3 * _root_mean_square(errors)
+                if math.isnan(rmse):  # no labels
                     continue
-                rmse = 1e3 * float(np.sqrt(squares.mean()))
                 limit = wanted.get(quantity)
                 rows.append(
                     {
@@ -850,9 +856,13 @@ class Validation:
                         "value_error": 0.0,
                         "error": rmse,
                         "tolerance": limit,
-                        "passed": None if limit is None else rmse <= limit,
+                        "passed": False
+                        if math.isinf(rmse)
+                        else (None if limit is None else rmse <= limit),
                         "source": "labels",
-                        "note": "root mean square error",
+                        "note": "a prediction is not a finite number"
+                        if math.isinf(rmse)
+                        else "root mean square error",
                         "seconds": seconds,
                     }
                 )

@@ -210,7 +210,8 @@ To draw the results, use [`plot.differential_displacement` and
 
 - when the Burgers vector is zero or does not have three numbers;
 - when an axis is unknown;
-- when the system and the reference have different numbers of atoms.
+- when the system and the reference have different numbers of atoms;
+- when an id repeats in one of them.
 
 They raise `MissingProperty` when the reference does not contain the `id` of an atom.
 

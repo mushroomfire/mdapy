@@ -163,7 +163,8 @@ and have at most 2000 atoms. Give it a small cell: spglib compares the atoms pai
 which takes milliseconds for a unit cell but would take minutes for 100,000 atoms.
 
 Atoms of different elements count as different. Without an `element` column, atoms of
-different types do. Without either, all atoms are alike.
+different types do. Without either, all atoms are alike. Magnetic moments and masses are
+not taken into account.
 
 The default tolerance suits relaxed crystals, which keep their symmetry to well below it.
 If the atoms have moved more, as in a crystal at a temperature, you need a larger

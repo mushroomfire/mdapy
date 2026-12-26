@@ -60,6 +60,10 @@ Without any condition, `filter` keeps every atom. A missing value, such as a nul
 column read from a file, does not meet a condition, so atoms with missing values are left
 out.
 
+A comparison with NaN is false, as in NumPy, except for `!=`. Both `v > 2` and `v < 2` therefore
+leave out the atoms whose `v` is NaN, while `not v < 2` selects them. In a polars expression NaN
+is larger than every number, so `pl.col("v") > 2` selects these atoms.
+
 ### Conditions as text
 
 In a condition written as text, the names are columns. MDAPY reads the text with Python's
@@ -209,7 +213,8 @@ by_element = crystal.sort("element")  # by atomic number: Ni (28) first, then Cu
 ```
 
 Atoms that are equal in all keys keep their order, so sorting again gives the same result.
-Elements are sorted by atomic number, not alphabetically.
+Elements are sorted by atomic number, not alphabetically. NaN counts as larger than every
+number: it comes last, or first with `descending=True`.
 
 ## After selecting or reordering
 
@@ -248,6 +253,7 @@ message says what is wrong:
 | Cause | Message |
 |---|---|
 | an unknown column | `no column 'charge'; the columns are positions, element, id` |
+| an unknown chemical symbol | `unknown chemical symbol 'Cuu' (symbols are written as 'Cu')` |
 | an array column without a component | `positions has 3 components; write one of positions.0, positions.1, positions.2, positions.x, positions.y, positions.z` |
 | an unknown component | `stress has no component 'xx'; write one of stress.0, …` |
 | text that is not a Python expression | `cannot read the condition 'type >': invalid syntax` |

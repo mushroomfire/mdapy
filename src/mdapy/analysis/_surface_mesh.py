@@ -17,10 +17,16 @@ from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.errors import InvalidParameter
+from mdapy.neighbor import NeighborList
 
 # the atoms are moved at random by up to this much (Å) before the
 # tessellation, which makes that of a perfect lattice unique
 _JITTER = 1e-4
+# a region of a smaller volume (Å³) is a tetrahedron of atoms in one plane, or
+# several: not a piece of solid or a void
+_FLAT = 1e-3
+# atoms closer than this (Å) are at the same position
+_COINCIDENT = 1e-3
 
 
 @dataclass(frozen=True)
@@ -43,7 +49,8 @@ class SurfaceRegions(Result):
         its own periodic image, without end.
     faces : numpy.ndarray
         (F, 2) int64 the solid and the empty region on the two sides of
-        each triangle of the mesh.
+        each triangle of the mesh; -1 for a flat piece, of atoms in one plane,
+        which has no volume and is no region.
     """
 
     solid: np.ndarray
@@ -151,10 +158,17 @@ class SurfaceMesh:
         ------
         InvalidParameter
             For a periodic box so short that an atom meets its own periodic
-            image: replicate the system first.
+            image: replicate the system first; and for two atoms at the same
+            position.
         """
         box = system.box
         n = len(system)
+        close = NeighborList.build(system, _COINCIDENT)
+        if len(close.i):
+            raise InvalidParameter(
+                f"atoms {close.i[0]} and {close.j[0]} are at the same position: "
+                "remove one of them"
+            )
         jittered = system["positions"] + np.random.default_rng(20261023).uniform(
             -_JITTER, _JITTER, (n, 3)
         )
@@ -191,6 +205,13 @@ class SurfaceMesh:
             raise InvalidParameter(
                 f"{error}: replicate the system along its short periodic directions"
             ) from None
+        except RuntimeError as error:  # the images of few atoms, a perfect lattice
+            if "Voronoi" not in str(error):
+                raise
+            raise InvalidParameter(
+                "the periodic images of so few atoms have no single tessellation: "
+                "replicate the system"
+            ) from None
         mesh = TriangleMesh(
             vertices.reshape(-1, 3), faces.reshape(-1, 3), shifts.reshape(-1, 3, 3), box
         )
@@ -201,13 +222,19 @@ class SurfaceMesh:
             sides = sides.reshape(-1, 2)
             exterior = exterior.astype(bool)
             volume[exterior] = np.inf
+            kept = ~(np.abs(volume) < _FLAT)
+            number = np.append(np.where(kept, np.cumsum(kept) - 1, -1), -1)
+            sides = number[sides]
+            solid, exterior, periodic, volume = (
+                a[kept] for a in (solid, exterior, periodic, volume)
+            )
             count = len(solid)
             regions = SurfaceRegions(
                 solid=solid.astype(bool),
                 volume=volume,
-                area=np.bincount(sides.ravel(), np.repeat(areas, 2), count).astype(
-                    float
-                ),
+                area=np.bincount(sides.ravel() + 1, np.repeat(areas, 2), count + 1)[
+                    1:
+                ].astype(float),
                 exterior=exterior,
                 periodic=periodic.astype(bool),
                 faces=sides,

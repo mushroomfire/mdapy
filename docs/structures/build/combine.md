@@ -63,9 +63,10 @@ and then those of `other`:
 |---|---|
 | columns | The result has the columns of both systems, those of `system` first. Where one system lacks a column, its atoms get a zero: 0, false, an empty text or the element X, and a missing value for other types such as lists. Only `movable` is filled with true, so atoms of a system without this column are movable. If a column has integers in one system and floats in the other, it becomes float |
 | `mass` | If only one system has masses, the atoms of the other get the masses of their elements |
-| `type` | If only one system has types, each atom of the other gets the type that its element has there. An element that is not there, or has several types there, gets a new type after the largest |
+| `type` | If only one system has types, each atom of the other gets the type that its element has there. An element that is not there, or has several types there, gets a new type after the largest. If both have types and a number means different elements in the two, the atoms of `other` with this number get the type of their element in `system`, or a new one |
 | `id` | If either system has ids, the atoms of `system` keep theirs, or are numbered from 1 if they have none. The added atoms are numbered on from the largest, in their order, whatever ids they had |
 | `molecule` | The molecules of `other` are offset by the largest number of `system`. 0, which means no molecule, stays 0 |
+| `image` | The flags of `other` count the vectors of its own box. They are kept along the vectors that both boxes share and set to 0 along the others. The positions stay as given and are not unwrapped |
 | topology | The result has the bonds, angles, dihedrals and impropers of both, with the types unchanged. The terms of `other` still join the same atoms |
 | info | The values of `system` are kept, except for `energy`, `virial` and `entropy_term`, which no longer describe the atoms |
 

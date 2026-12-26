@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 
 from mdapy._core import analysis as _native
+from mdapy.core import _conditions
 from mdapy.core._atoms import _mask
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -99,24 +100,45 @@ class _Unwrapping:
         return last
 
 
+def _reads_positions(column: str, frame: System) -> bool:
+    """Whether a column, a component or an expression is of the positions of
+    the atoms, as they are in the frame: not with their image flags."""
+    schema = frame.table.schema
+    found = _conditions.reference(column, schema)
+    if found is not None:
+        return found[0] == "positions"
+    read = _conditions.expression(column, schema).meta.root_names()
+    return "positions" in read and "image" not in read
+
+
 def _follow(
     frames: Iterable[System], unwrap: bool, column: str = "positions"
 ) -> Iterator[np.ndarray]:
     """The values of a column in each frame, the atoms in the order of the
     first frame, matched by their ids where it has an id column. With
-    unwrap, positions follow each atom from frame to frame."""
-    unwrapping = _Unwrapping() if unwrap and column == "positions" else None
+    unwrap, positions follow each atom from frame to frame, also in a component
+    of them or an expression, unless it reads the image flags itself."""
+    unwrapping = _Unwrapping() if unwrap else None
     matching = _Matching()
     t = -1
     for t, frame in enumerate(frames):
         match = matching(frame)
+        if unwrapping is not None and _reads_positions(column, frame):
+            x = frame["positions"]
+            x = unwrapping(frame, x if match is None else x[match], match)
+            if column == "positions":
+                yield x
+                continue
+            if match is not None:  # in the order of this frame
+                x = x[np.argsort(match)]
+            frame = frame.with_columns(positions=x)
         try:
             x = np.asarray(frame[column], dtype=np.float64)
         except (TypeError, ValueError):
             raise InvalidParameter(f"{column} is not numbers") from None
         if match is not None:
             x = x[match]
-        yield x if unwrapping is None else unwrapping(frame, x, match)
+        yield x
     if t < 0:
         raise InvalidParameter("there are no frames")
 
@@ -223,7 +245,8 @@ class LindemannResult(Result):
         The index averaged over every pair of atoms.
     atomic : numpy.ndarray
         (N,) float64, the index of each atom, averaged over its pairs, the atoms in
-        the order of the first frame.
+        the order of the first frame. The index of a pair divides by its mean
+        distance: it is NaN for two atoms at one position in every frame.
     running : numpy.ndarray
         (T,) float64, the index of the frames up to each one.
     """
@@ -350,12 +373,14 @@ class TimeAverage:
     ----------
     quantity : str or callable
         A column of numbers of the atoms, such as ``"positions"`` or
-        ``"csp"``; ``"box"`` for the lattice vectors; or a function of a frame
+        ``"csp"``, a component such as ``"positions.z"`` or an expression over
+        the columns; ``"box"`` for the lattice vectors; or a function of a frame
         that gives a number, or an array of the same shape in every frame,
         such as the g(r) of a radial distribution function.
     unwrap : bool, optional
-        For positions: follow the atoms through the periodic boundaries
-        (True, default), or average the positions as they are.
+        For positions, their components and the expressions that read them
+        without the ``image`` column: follow the atoms through the periodic
+        boundaries (True, default), or take the positions as they are.
     """
 
     def __init__(self, quantity: str | Callable[[System], Any], *, unwrap: bool = True):
@@ -445,7 +470,8 @@ class TimeSeries:
         A column of numbers, a component such as ``"positions.z"`` or an
         expression over the columns, reduced by ``operation`` in each frame;
         or a function of a frame that gives a number, or an array of the
-        same shape in every frame.
+        same shape in every frame. Positions are those in the frame, not
+        followed through the periodic boundaries.
     operation : str, optional
         For a column, one of ``OPERATIONS`` of ``reduce``. Default mean.
     """

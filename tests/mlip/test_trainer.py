@@ -7,6 +7,7 @@
 differences of the loss, against mirap where it is installed, and the GPU
 against the processor."""
 
+import gc
 import itertools
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -20,8 +21,10 @@ from mdapy.errors import InvalidParameter
 from mdapy.mlip import _trainer
 
 RADIAL, ANGULAR = 5.0, 4.0
+EQUIVARIANT = 3.6  # the cutoff of the layers of X
 TIERS = ("S", "M", "L", "XL")
 PLAIN = ("S0", "M0", "L0", "XL0")  # without experts
+# and X, which runs on the GPU alone: a session on the processor skips the test
 WEIGHTS = (20.0, 20.0, 5.0)  # of the energies, forces and virials
 
 
@@ -58,7 +61,9 @@ def frame(rng, species, length):
     while True:
         counts, neighbors, vectors = any_frame(rng, species, length)
         r = np.linalg.norm(np.reshape(vectors, (-1, 3)), axis=1)
-        if all((np.abs(r - c) > 0.002).all() for c in (RADIAL, ANGULAR, 2.2)):
+        if all(
+            (np.abs(r - c) > 0.002).all() for c in (RADIAL, ANGULAR, EQUIVARIANT, 2.2)
+        ):
             return counts, neighbors, vectors
 
 
@@ -155,12 +160,20 @@ class Model:
         of = _trainer._TIERS[tier.rstrip("0")]
         if tier.endswith("0"):
             of = {**of, "experts": 0}
+        if tier == "X":
+            layers = {**of["equivariant"], "cutoff": EQUIVARIANT}
+            of = {**of, "equivariant": layers}
         self.architecture = _trainer.architecture(of, types, RADIAL, ANGULAR, table)
         self.shapes = dict(_core.testing.mirap_parameters(self.architecture))
         values = []
         for name, shape in self.shapes.items():
-            scale = 0.1
-            if name.startswith(("w_hidden", "mp.w_h")):
+            scale, middle = 0.1, 0.0
+            if name.startswith("xnet."):
+                if ".xs_" in name:
+                    scale, middle = 0.3, 0.0 if "prodw" in name else 1.0
+                elif len(shape) == 2:
+                    scale = 1.0 if "type_emb" in name else shape[-1] ** -0.5
+            elif name.startswith(("w_hidden", "mp.w_h")):
                 scale = shape[-2] ** -0.5
             elif name.startswith(
                 (
@@ -174,7 +187,7 @@ class Model:
                 )
             ):
                 scale = 0.4
-            values.append(rng.normal(0, scale, shape))
+            values.append(rng.normal(middle, scale, shape))
         self.parameters = np.concatenate([v.ravel() for v in values])
         features = self.architecture["features"]
         self.e_ref = rng.normal(size=types)
@@ -201,6 +214,11 @@ class Model:
         session.load(session.prepare(batch, WEIGHTS))
 
     def session(self, compute, parameters=None, single=False):
+        if (
+            self.architecture["equivariant"] is not None
+            and compute is _core.testing.mirap_session
+        ):
+            pytest.skip("X runs on the GPU alone")
         session = compute(self.architecture, single)
         p = self.parameters if parameters is None else parameters
         session.set_model(p, self.e_ref, self.q_mean, self.q_inv_std)
@@ -208,8 +226,13 @@ class Model:
 
 
 def difference(found, expected):
-    """The largest error relative to the largest number expected."""
-    return np.abs(found - expected).max() / np.abs(expected).max()
+    """The largest error relative to the largest number expected; where all of
+    them are 0, as the gradient of the first layer of X in its maps of orders
+    above 0, every number found has to be 0."""
+    largest = np.abs(expected).max()
+    if largest == 0:
+        return np.inf if np.any(found != 0) else 0.0
+    return np.abs(found - expected).max() / largest
 
 
 @pytest.mark.parametrize(
@@ -221,6 +244,7 @@ def difference(found, expected):
         ("M", 3, True),
         ("L", 3, True),
         ("XL", 3, True),
+        ("X", 3, True),
         *((tier, 3, True) for tier in PLAIN),
     ],
 )
@@ -231,7 +255,10 @@ def test_gradient_central_differences(compute, tier, types, zbl):
     for name, g in gradient.items():
         # along the gradient of the group and at random, for errors across it
         along = rng.normal(size=g.shape)
-        along = g / np.linalg.norm(g) + along / np.linalg.norm(along)
+        along /= np.linalg.norm(along)
+        used = g.any()  # not the maps of orders above 0 in the first layer of X
+        if used:
+            along += g / np.linalg.norm(g)
 
         def loss(step):
             p = model.parameters.copy()
@@ -240,10 +267,13 @@ def test_gradient_central_differences(compute, tier, types, zbl):
 
         h = 2e-4
         slope = 8 * (loss(h) - loss(-h)) - (loss(2 * h) - loss(-2 * h))
-        assert slope / (12 * h) == pytest.approx((g * along).sum(), rel=1e-6), name
+        limit = {"rel": 1e-6} if used else {"abs": 1e-9}
+        assert slope / (12 * h) == pytest.approx((g * along).sum(), **limit), name
 
 
-@pytest.mark.parametrize("tier, types", [("M", 1), ("M", 3), ("XL", 1), ("XL", 3)])
+@pytest.mark.parametrize(
+    "tier, types", [("M", 1), ("M", 3), ("XL", 1), ("XL", 3), ("X", 3)]
+)
 def test_forces_central_differences(compute, tier, types):
     """The forces and the virial against the energy of moved atoms."""
     batch, model = make_batch(types), Model(tier, types)
@@ -307,6 +337,8 @@ def mirap_model(tier, types, zbl=True):
         "cutoff_angular": ANGULAR,
         "preset": tier.rstrip("0"),
     }
+    if tier == "X":
+        settings["xnet"] = {"cutoff": EQUIVARIANT}
     if tier.endswith("0"):
         settings["mole_experts"] = False
     if not zbl:
@@ -378,12 +410,27 @@ def mirap_loss(theirs, batch):
     "tier, types, zbl",
     [
         (tier, types, zbl)
-        for tier in (*TIERS, *PLAIN)
+        for tier in (*TIERS, *PLAIN, "X")
         for types in (1, 3)
         for zbl in (True, False)
     ],
 )
 def test_gradient_as_mirap(compute, tier, types, zbl):
+    check_gradient(compute, tier, types, zbl)
+
+
+@pytest.mark.parametrize("chunk", ["32768", "300"])
+@pytest.mark.parametrize("keep", ["1", "0.75", "0.5", "0.25", "0.08", "0"])
+def test_gradient_of_x_whatever_is_kept(monkeypatch, keep, chunk):
+    """All of the values of the first pass and of the outputs, a part, and none."""
+    monkeypatch.setenv("MDAPY_MIRAP_KEEP", keep)
+    monkeypatch.setenv("MDAPY_MIRAP_CHUNK", chunk)
+    print(f"kept: {keep}, edges of a chunk: {chunk}; ", end="")
+    check_gradient(gpu().mirap_session, "X", 3, True)
+
+
+def check_gradient(compute, tier, types, zbl):
+    """Every tensor of the gradient, and what comes before it, against mirap."""
     model, theirs, trained = mirap_model(tier, types, zbl)
     import torch
 
@@ -395,13 +442,32 @@ def test_gradient_as_mirap(compute, tier, types, zbl):
     for ours, their in zip(found[1:4], values):
         assert difference(ours, their.numpy().ravel()) < 1e-10
     ours = model.split(found[4])
-    for name, g in zip(trained, gradient):
-        assert difference(ours[name], g.numpy()) < 1e-10, name
+    errors = {
+        name: difference(ours[name], g.numpy())
+        for name, g in zip(trained, gradient, strict=True)
+    }
+    zero = [name for name, g in zip(trained, gradient, strict=True) if not g.any()]
+    print(
+        f"{tier}, {types} elements: {len(errors)} of {len(model.shapes)} tensors "
+        f"compared, {len(zero)} of them 0 in mirap; largest error {max(errors.values()):.1e}"
+    )
+    assert errors.keys() == ours.keys()
+    assert {k: e for k, e in errors.items() if not e < 1e-10} == {}
+    # the first layer of X reads degree 0 alone: no gradient in its maps of
+    # orders above 0; those of the other layers are compared
+    expected = []
+    if tier == "X":
+        layers = model.architecture["equivariant"]
+        assert layers["layers"] >= 2
+        expected = [f"xnet.layers.0.so2_m.{m}.weight" for m in range(layers["orders"])]
+        assert expected
+    assert zero == expected
 
 
 @pytest.mark.parametrize(
     "tier, types, steps",
-    [(t, n, 1) for t in (*TIERS, *PLAIN) for n in (1, 3)] + [("S", 3, 20)],
+    [(t, n, 1) for t in (*TIERS, *PLAIN, "X") for n in (1, 3)]
+    + [("S", 3, 20), ("X", 3, 4)],
 )
 def test_optimizer_as_mirap(compute, monkeypatch, tier, types, steps):
     """The optimizer and the schedule of mirap, its orthogonalization in double
@@ -522,10 +588,10 @@ def test_feature_ranges(compute, tier):
         np.testing.assert_allclose(found, expected, rtol=1e-11, atol=1e-12)
 
 
-@pytest.mark.parametrize("tier", [*TIERS, *PLAIN])
+@pytest.mark.parametrize("tier", [*TIERS, *PLAIN, "X"])
 def test_single_precision(compute, tier):
     batch, model = make_batch(3), Model(tier, 3)
-    expected = model.run(_core.testing.mirap_session, batch)
+    expected = model.run(compute if tier == "X" else _core.testing.mirap_session, batch)
     session = model.session(compute, single=True)
     model.load(session, batch, single=True)
     assert session.step() == pytest.approx(expected[0], rel=1e-5)
@@ -558,18 +624,19 @@ def test_the_same_bits(tier):
             assert np.array_equal(a, b), name
 
 
-@pytest.mark.parametrize("tier", ["S", "XL"])
+@pytest.mark.parametrize("tier", ["S", "XL", "X"])
 def test_forces_of_any_size(compute, tier):
     """In single precision, through the size from which a force is no longer a sum
     of integers: none wraps. One that is not finite is seen in the loss."""
     batch, sizes = make_batch(3), []
     model = Model(tier, 3, zbl=False)
     start = model.parameters.copy()
+    double = compute if tier == "X" else _core.testing.mirap_session
     for scale in np.geomspace(1.0, 1e10, 31):
         model.parameters[:] = start
         for name in ("w_out", "lin_w"):
             model.split(model.parameters)[name][...] *= scale
-        expected = model.run(_core.testing.mirap_session, batch)
+        expected = model.run(double, batch)
         session = model.session(compute, single=True)
         model.load(session, batch, single=True)
         assert session.step() == pytest.approx(expected[0], rel=1e-5)
@@ -605,9 +672,10 @@ def test_rounding_of_forces(size):
     assert integers <= 1.1 * plain  # the terms themselves are rounded otherwise
 
 
-def test_session_of_many_steps(compute):
+@pytest.mark.parametrize("tier", ["S", "X"])
+def test_session_of_many_steps(compute, tier):
     """Batches of other sizes and other parameters leave nothing behind."""
-    big, model = make_batch(3), Model("S", 3)
+    big, model = make_batch(3), Model(tier, 3)
     small = make_batch(1, seed=5)
     session = model.session(compute)
     for batch, scale in ((big, 1.0), (small, 1.0), (big, 1.1), (big, 1.1), (big, 1.0)):
@@ -618,6 +686,139 @@ def test_session_of_many_steps(compute):
             session.step()
         for a, b in zip(session.outcome(), model.run(compute, batch, p)):
             np.testing.assert_allclose(a, b, rtol=1e-11, atol=1e-13)
+
+
+@pytest.mark.parametrize("tier", ["S", "X"])
+def test_evaluations_between_steps(compute, tier):
+    """The first pass alone, on the batch of a step and on others, changes no step."""
+    big, model = make_batch(3), Model(tier, 3)
+    small = make_batch(1, seed=5)
+    session = model.session(compute)
+    for batch, other in ((small, big), (big, small), (small, big)):
+        expected = model.run(compute, batch)
+        model.load(session, other)
+        assert session.evaluate() == pytest.approx(
+            model.run(compute, other)[0], rel=1e-12
+        )
+        model.load(session, batch)
+        assert session.evaluate() == pytest.approx(expected[0], rel=1e-12)
+        session.step()
+        for a, b in zip(session.outcome(), expected):
+            np.testing.assert_allclose(a, b, rtol=1e-11, atol=1e-13)
+
+
+@pytest.mark.parametrize("keep, chunk", [("0", "64"), ("0.4", "200"), ("1", "64")])
+def test_equivariant_computed_again(monkeypatch, keep, chunk):
+    """What the layers of X keep and how they cut the pairs changes nothing."""
+    batch, model, compute = make_batch(3), Model("X", 3), gpu().mirap_session
+    expected = model.run(compute, batch)
+    monkeypatch.setenv("MDAPY_MIRAP_KEEP", keep)
+    monkeypatch.setenv("MDAPY_MIRAP_CHUNK", chunk)
+    found = model.run(compute, batch)
+    for a, b in zip(found[1:], expected[1:]):
+        assert difference(a, b) < 1e-11
+
+
+@pytest.fixture
+def layers_memory():
+    """The module _train, without a refusal after the test."""
+    module = gpu()
+    gc.collect()  # the sessions of other tests
+    yield module
+    module._refuse_beyond(0)
+    module._refuse_some(0, 0)
+
+
+def same_outcome(found, expected):
+    assert found[0] == pytest.approx(expected[0], rel=1e-12)
+    for a, b in zip(found[1:], expected[1:]):
+        assert difference(a, b) < 1e-10
+
+
+@pytest.mark.parametrize("count", [1, 2, 3])
+@pytest.mark.parametrize("fresh", [False, True], ids=["a larger batch", "first step"])
+def test_equivariant_allocations_refused(layers_memory, count, fresh):
+    """Any allocation of a step is refused, with those after it: that of the
+    derivatives alone of two arrays too, and with two the matrices of the second
+    pass, for which those of the first have to go. Where all was kept before a
+    larger batch, one refusal is made up for by what is kept; and after an error
+    the next step is right."""
+    module, model = layers_memory, Model("X", 3)
+    small, big = make_batch(1, seed=5), make_batch(3)
+    expected, errors = model.run(module.mirap_session, big), 0
+    for after in range(1000):
+        session = model.session(module.mirap_session)
+        if not fresh:
+            model.load(session, small)
+            session.step()
+        model.load(session, big)
+        refused = module._layers_memory()[1]
+        module._refuse_some(after, count)
+        try:
+            session.step()
+        except MemoryError:
+            errors += 1
+        else:
+            same_outcome(session.outcome(), expected)
+        module._refuse_some(0, 0)
+        session.step()
+        same_outcome(session.outcome(), expected)
+        if module._layers_memory()[1] == refused:
+            break  # the step has no more allocations
+    print(f"{after} allocations, {errors} times an error")
+    assert after > 40
+    if count == 1 and not fresh:
+        assert errors == 0
+
+
+@pytest.mark.parametrize("part_kept", [0.6, 0.02])
+def test_equivariant_in_little_memory(layers_memory, monkeypatch, part_kept):
+    """Steps with little more memory than they need with nothing kept: the same
+    gradients, and the refusals come to an end though the batches change."""
+    module, model, held = layers_memory, Model("X", 3), []
+    batches = [make_batch(1, seed=5), make_batch(3)] * 4
+
+    def steps():
+        session, outcomes, refused, most = (
+            model.session(module.mirap_session),
+            [],
+            [],
+            0,
+        )
+        for batch in batches:
+            before = module._layers_memory()[1]
+            model.load(session, batch)
+            session.step()
+            outcomes.append(session.outcome())
+            memory = module._layers_memory()
+            refused.append(memory[1] - before)
+            most = max(most, memory[0])
+        return outcomes, refused, most
+
+    for keep in ("0", "1"):
+        monkeypatch.setenv("MDAPY_MIRAP_KEEP", keep)
+        expected, _, most = steps()
+        held.append(most)
+        gc.collect()
+    limit = int(held[0] + part_kept * (held[1] - held[0]))
+    monkeypatch.delenv("MDAPY_MIRAP_KEEP")
+    assert held[0] < held[1]
+    module._refuse_beyond(limit)
+    outcomes, refused, most = steps()
+    module._refuse_beyond(0)
+    assert 0 < sum(refused) <= 6 and not any(refused[-4:]), refused
+    assert most <= limit
+    for found, wanted in zip(outcomes, expected):
+        same_outcome(found, wanted)
+
+
+def test_equivariant_refused():
+    architecture = Model("X", 1).architecture
+    with pytest.raises(ValueError, match="on a GPU alone"):
+        _core.testing.mirap_session(architecture, False)
+    layers = {**architecture["equivariant"], "cutoff": 2 * ANGULAR}
+    with pytest.raises(ValueError, match="equivariant layers"):
+        _core.testing.mirap_parameters({**architecture, "equivariant": layers})
 
 
 def test_order_of_frames(compute):
@@ -632,6 +833,22 @@ def test_order_of_frames(compute):
     np.testing.assert_allclose(found[1], expected[1][order], rtol=1e-12)
     np.testing.assert_array_equal(session.energies(), found[1])
     assert difference(found[4], expected[4]) < 1e-12
+
+
+@pytest.mark.parametrize("tier", ["S", "XL", "X"])
+def test_batch_of_lonely_atoms(compute, tier):
+    """No pair in the whole batch, as with a free atom in a step of its own."""
+    batch, model = make_batch(3), Model(tier, 3)
+    energy = model.run(compute, batch)[1][4]
+    session = model.session(compute)
+    for chosen in ([4], [4, 4], [0], [4]):  # with pairs between, and again without
+        model.load(session, batch, chosen=chosen)
+        session.step()
+        _, energies, forces, virials, gradient = session.outcome()
+        assert np.isfinite(gradient).all() and gradient.any()
+        if chosen != [0]:
+            np.testing.assert_allclose(energies, energy, rtol=1e-12)
+            assert not np.any(forces) and not np.any(virials)
 
 
 def test_prepared_ahead(compute):

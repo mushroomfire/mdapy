@@ -75,7 +75,7 @@ are those between the unwrapped positions, not those between the nearest periodi
 | Attribute | Type | Meaning |
 |---|---|---|
 | `index` | float64 | the index $\delta$ over every pair of atoms and every frame |
-| `atomic` | (N,) float64 | the index $\delta_i$ of each atom, averaged over its pairs, with the atoms in the order of the first frame; written to the column `lindemann` |
+| `atomic` | (N,) float64 | the index $\delta_i$ of each atom, averaged over its pairs, with the atoms in the order of the first frame; NaN for two atoms that have the same position in every frame; written to the column `lindemann` |
 | `running` | (T,) float64 | the index $\delta$ over the frames from the first to each one; 0 for the first frame |
 
 ## Errors

@@ -207,6 +207,18 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         out["multiprocessors"] = p.multiprocessors;
         return out;
     });
+    m.def("device_memory", [] {
+        const mdapy::cuda::DeviceMemory memory = mdapy::cuda::device_memory();
+        nb::dict out;
+        out["free"] = memory.free;
+        out["total"] = memory.total;
+        out["held"] = memory.held;
+        out["refused"] = memory.refused;
+        return out;
+    });
+    m.def("share_memory", &mdapy::cuda::share_memory, nb::arg("free"), nb::arg("held"),
+          nb::arg("processes"));
+    m.def("_refuse_beyond", &mdapy::cuda::refuse_beyond, nb::arg("bytes"));
 
     nb::class_<Atoms>(m, "Atoms")
         .def(nb::init<std::int64_t>(), nb::arg("n"))
@@ -841,6 +853,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 p.fields(a, l, box);
             },
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+        .def("release_kept", &Potential::release_kept)
+        .def("_chunks", &Potential::chunks)
         .def("check", [](Potential& p) {
             nb::gil_scoped_release release;
             p.check();

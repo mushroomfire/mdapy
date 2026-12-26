@@ -78,7 +78,7 @@ struct Style {
     // toon_levels are not used then.
     int bounces = 0;
     // rays per subpixel, the first through its middle, the others anywhere
-    // in it, for smooth soft shadows, depth of field and global illumination
+    // in it, for smooth soft shadows and global illumination
     int samples = 1;
     // the angular radius of the key light (radians): a disk for soft shadows
     float light_size = 0.0f;

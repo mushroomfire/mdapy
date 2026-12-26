@@ -77,6 +77,29 @@ def test_unconverged_steps_no_stress_and_learned_steps(tmp_path):
     assert [f.info["energy"] for f in every] == pytest.approx([s[3] for s in steps])
 
 
+def test_the_virial_needs_every_component_of_the_stress(tmp_path):
+    """With ISIF = 1 VASP computes only the trace: no virial, but the rest."""
+    path = tmp_path / "OUTCAR"
+    steps = frames(count=2)
+    path.write_text(outcar_text(steps, isif=1))
+    with pytest.warns(UserWarning, match="virials are left out: with ISIF = 1") as told:
+        every = list(mdapy.io.read_trajectory(path))
+    assert len(told) == 1 and len(every) == 2
+    for frame, step in zip(every, steps):
+        assert "virial" not in frame.info and "stress" not in frame.info
+        np.testing.assert_allclose(frame["forces"], step[2], atol=1e-6)
+    # the parameters count, which VASP lists after the INCAR
+    text = outcar_text(steps, isif=2)
+    path.write_text(text.replace(" INCAR:\n", " INCAR:\n   ISIF = 1\n"))
+    assert "virial" in mdapy.io.read(path).info
+    # a file cut down to its steps does not tell
+    path.write_text(text.replace("ISIF", "xxxx"))
+    with pytest.warns(UserWarning, match="does not tell ISIF"):
+        assert "virial" in mdapy.io.read(path).info
+    path.write_text(outcar_text(steps, stress=False).replace("ISIF", "xxxx"))
+    assert "virial" not in mdapy.io.read(path).info
+
+
 def test_training_set(tmp_path):
     """The converged steps of several calculations, without the steps of
     huge forces, written as extended XYZ with their energies and virials."""

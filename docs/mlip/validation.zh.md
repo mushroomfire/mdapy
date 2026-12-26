@@ -278,7 +278,7 @@ own.run({"EAM": EAM.zhou(["Cu"])})
 
 ## 已知数值与测试构型 { #known-numbers-and-test-frames }
 
-`values` 中是代替参考的数值，这些数值不再由参考计算；`test` 是从未用于训练的带标签构型，给出它后会增加其均方根误差（全部构型的，以及按 `config_type` 划分的）：
+`values` 中是代替参考的数值，这些数值不再由参考计算；`test` 是从未用于训练的带标签构型，给出它后会增加其均方根误差（全部构型的，以及按 `config_type` 划分的），其中维里的误差与训练日志一样按六个独立分量计算。若势函数对其中某个构型给不出有限的数，误差为无穷大，判为不通过：
 
 <!-- skip-test -->
 ```python
@@ -333,7 +333,7 @@ validation.run({"new": lambda: MIRAP("model.txt")}).report("report.html")
 | `states` | 元组序列 | () | 温度（K）和压强（GPa），`(300, 0)` 或 `(1000, 0, "liquid")`。 |
 | `checks` | Check 序列 | `METALS` | 检查项，例如 `SEMICONDUCTORS` 或 `ALLOYS`；同名的两项以后者为准。 |
 | `tolerances` | dict | None | `{check: number}` 或 `{check: {quantity: number}}`。 |
-| `atom_energies` | dict | None | 从标签中扣除的各元素能量，单位 eV。 |
+| `atom_energies` | dict | None | 从标签中扣除的各元素能量，单位 eV；须包含 `test` 中的每种元素。 |
 | `references` | str | None | 参考数值的文件夹，用于共享。 |
 | `max_force` | float64 | 0.01 | 所有弛豫的收敛标准，单位 eV/Å。 |
 | `max_stress` | float64 | 0.05 | 晶体的收敛标准，单位 GPa。 |
@@ -397,4 +397,4 @@ iron = iron.with_columns(magmoms=[2.3] * len(iron))
 |---|---|
 | `InvalidParameter` | 参数有误；检查项给出了数值以外的东西；测试构型的标签不是该计算器给出的；或 `label` 和 `reference` 是 DFT 计算器且除 k 点网格外还有其他差别。 |
 
-<!-- translated from ddf86ec0fd78 -->
+<!-- translated from 3c583038c6b6 -->

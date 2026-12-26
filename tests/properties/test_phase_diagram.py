@@ -45,6 +45,39 @@ def test_the_lower_hull():
     x = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
     y = np.array([0.0, 1.0, -1.0, 2.0, 0.0])
     assert _lower_hull(x, y) == [0, 2, 4]
+    # of points at one composition the lowest, whatever their order
+    x = np.array([0.0, 0.0, 1.0, 2.0, 2.0, 2.0])
+    y = np.array([0.0, -1.0, 5.0, 1.0, -1.0, 0.0])
+    assert _lower_hull(x, y) == [1, 4]
+
+
+@pytest.mark.parametrize("end", [0.0, 1.0])
+def test_phases_of_one_composition(end):
+    """At an end the lowest phase is stable, and there is no tie line of no width:
+    a compound above the solution or below it, and two structures of an element."""
+    t = np.array([300.0, 600.0])
+    low, high = (t, np.full(2, -0.04)), (t, np.full(2, 0.04))
+    mixed = solution(t, (zero, zero))
+    k = 0 if end == 0 else -1
+    above = binary_phase_diagram({"mixed": mixed, "own": {end: high}}, t)
+    assert not above.tie_lines
+    assert (above.stable == 0).all()
+    below = binary_phase_diagram({"mixed": mixed, "own": {end: low}}, t)
+    assert (below.stable[:, k] == 1).all()
+    assert len(below.tie_lines) == 2  # one at each temperature
+    for line in below.tie_lines:
+        assert line.second_fraction - line.first_fraction > 0.01
+    # the middle of a grid that does not hold the fraction to the last digit
+    other = (t, np.full(2, -0.02))
+    pure = {
+        "first": {end: other},
+        "second": {end: low},
+        "rest": {1 - end: other},
+        "inside": {0.3: (t, np.full(2, -0.5))},
+    }
+    found = binary_phase_diagram(pure, t, points=11)
+    assert (found.stable[:, k] == 1).all()
+    assert (found.stable[:, 3] == 3).all()
 
 
 def test_the_miscibility_gap_of_a_regular_solution():

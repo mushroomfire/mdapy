@@ -41,6 +41,7 @@ The result is a new object, and changing it does not change the original.
 | `mass` | masses; `from_ase` takes them only if they are set on the atoms |
 | `velocities` (Å/ps) | momenta, with time in the unit of ASE, Å·(amu/eV)<sup>1/2</sup> |
 | `charge` | initial charges |
+| `magmoms` (μB) | an array of the same name, and the initial magnetic moments: one number for each atom if all moments are along z, vectors otherwise |
 | `movable` | `FixAtoms` for atoms that cannot move at all, `FixCartesian` for atoms that are fixed along some axes |
 | other numeric columns | arrays of the same name |
 | `info` | `info` |
@@ -50,6 +51,18 @@ The result is a new object, and changing it does not change the original.
 keeps it as a (3, 3) array in GPa. Both are positive under tension. If a system has both
 `stress` and `virial`, `to_ase` uses `stress`. `from_ase` always returns `stress`, never
 `virial`.
+
+**Results of a calculator.** `from_ase` takes the energy, forces and stress of a calculator
+only if they belong to the atoms as they are now, as ASE itself judges. It leaves them out if
+the atoms have moved since, or if a calculator that several `Atoms` share has computed others
+last. Compute them again before converting, for example with `atoms.get_forces()`. If the
+calculator gives forces and a `free_energy`, this becomes the `energy`, because the forces are
+its derivatives.
+
+**Magnetic moments.** `from_ase` gives the column `magmoms`, (N, 3) in Bohr magnetons, which
+the [magnetic models](../../simulation/potentials/mirap.md) of MDAPY read. It takes the moments
+of the calculator, or else the array `magmoms` of the atoms, or else their initial moments. A
+moment that is a single number is along z.
 
 **Atoms without a cell.** `from_ase` puts atoms without a cell in a box that encloses them
 and is not periodic. If only some cell vectors are zero, for example the one across a

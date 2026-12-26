@@ -73,7 +73,20 @@ _MODEL_FIXED: dict[str, Any] = {
     "zbl_takeover": None,
     "zbl_takeover_pairs": None,
     "zbl_takeover_cap": None,
-    "xnet": None,
+}
+# the equivariant layers, [model.xnet] of mirap with its defaults, in its order
+_XNET: dict[str, Any] = {
+    "channels": 64,
+    "l_max": 2,
+    "m_max": None,
+    "layers": 3,
+    "n_basis": 8,
+    "radial_hidden": 64,
+    "type_dim": 32,
+    "heads": 4,
+    "ffn_mult": 4,
+    "products": True,
+    "cutoff": None,
 }
 # [train] of mirap with its defaults, in its order
 _TRAIN: dict[str, Any] = {
@@ -281,10 +294,10 @@ def _check_readout(of: dict[str, Any], table: str = "") -> None:
 def _tier(model: dict[str, Any]) -> dict[str, Any]:
     """What the kernels take of [model], as _TIERS holds it."""
     preset = model.get("preset")
-    if preset is not None and preset not in ("S", "M", "L", "XL"):
+    if preset is not None and preset not in ("S", "M", "L", "XL", "X"):
         raise InvalidParameter(
-            f'preset must be "S", "M", "L" or "XL", not {preset!r}: mirap trains the '
-            "others"
+            f'preset must be "S", "M", "L", "XL" or "X", not {preset!r}: mirap trains '
+            "the others"
         )
     given = {name: model[key] for key, name in _TIER_KEYS.items() if key in model}
     if preset is None and len(given) < len(_TIER_KEYS):
@@ -382,6 +395,65 @@ def _messages(
     return table, kernels
 
 
+def _equivariant(
+    model: dict[str, Any], of: dict[str, Any] | None, angular: float
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """The equivariant layers by mirap's keys, and as the kernels take them; None
+    without. ``of`` are those of the preset."""
+    given = model.get("xnet", None if of is None else {})
+    if given is None or given is False:
+        return None, None
+    if not isinstance(given, dict):
+        raise InvalidParameter(f"xnet must be a table of its keys, not {given!r}")
+    unknown = sorted(set(given) - set(_XNET))
+    if unknown:
+        raise InvalidParameter(f"xnet has no keys {unknown}")
+    preset = {}
+    if of is not None:
+        preset = {
+            "channels": of["channels"],
+            "l_max": of["l_max"],
+            "layers": of["layers"],
+            "n_basis": of["basis"],
+            "radial_hidden": of["hidden"],
+            "type_dim": of["type_dim"],
+            "heads": of["heads"],
+            "ffn_mult": of["ffn"] // of["channels"],
+            "cutoff": of["cutoff"],
+        }
+    table = {**_XNET, **preset, **given}
+    if table["products"] is not True:
+        raise _only_mirap("xnet.products", table["products"])
+    for key in _XNET:
+        value = table[key]
+        if key in ("products", "cutoff") or (key == "m_max" and value is None):
+            continue
+        if not _is_whole(value) or value < (key != "m_max"):
+            raise InvalidParameter(
+                f"xnet.{key} must be an integer from 1, not {value!r}"
+            )
+        table[key] = int(value)
+    cutoff = angular if table["cutoff"] is None else table["cutoff"]
+    if not _is_real(cutoff) or not 0 < cutoff <= angular:
+        raise InvalidParameter(
+            f"xnet.cutoff must be above 0 and at most cutoff_angular, {angular:g}, not "
+            f"{cutoff!r}"
+        )
+    table["cutoff"] = float(cutoff)
+    return table, {
+        "channels": table["channels"],
+        "l_max": table["l_max"],
+        "orders": table["l_max"] if table["m_max"] is None else table["m_max"],
+        "layers": table["layers"],
+        "basis": table["n_basis"],
+        "hidden": table["radial_hidden"],
+        "heads": table["heads"],
+        "ffn": table["ffn_mult"] * table["channels"],
+        "type_dim": table["type_dim"],
+        "cutoff": table["cutoff"],
+    }
+
+
 def _zbl(model: dict[str, Any]) -> dict[str, Any]:
     """The keys of ZBL, with those of the preset where they are not given."""
     zbl, factor = model.get("zbl"), model.get("zbl_typewise_factor")
@@ -463,7 +535,7 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """[model] with every key at its value, but for the elements, and the tier."""
     known = {"type_names", "cutoff_radial", "cutoff_angular", "preset", "triples"}
     known |= {*_TIER_KEYS, *_MODEL_FIXED, "zbl", "zbl_typewise_factor", "zbl_pairs"}
-    known |= {"mp"}
+    known |= {"mp", "xnet"}
     unknown = sorted(set(model) - known - {"spin", "charge"})
     if unknown:
         raise InvalidParameter(f"[model] has no keys {unknown}")
@@ -486,6 +558,9 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
             f"cutoff_angular must be at most cutoff_radial, not {angular:g} and {radial:g}"
         )
     mp, tier["messages"] = _messages(model, tier.get("messages"), angular)
+    xnet, tier["equivariant"] = _equivariant(model, tier.get("equivariant"), angular)
+    if mp and xnet:
+        raise InvalidParameter("a model has either mp or xnet, not both")
     values = {
         key: list(map(list, tier[name])) if name == "diagonal_triples" else tier[name]
         for key, name in _TIER_KEYS.items()
@@ -498,6 +573,7 @@ def _model(model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         "preset": None,
         **fixed,
         "mp": mp,
+        "xnet": xnet,
         **values,
         **_zbl(model),
     }

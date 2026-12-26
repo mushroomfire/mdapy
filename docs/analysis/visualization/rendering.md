@@ -212,7 +212,8 @@ settings of a style as a dictionary.
 
 Global illumination computes the light in its own way. With `bounces` above 0, as in
 `shiny`, these settings have no effect: `base_light`, `fill`, `fill_intensity`, the three
-of ambient occlusion, `shadows`, `shadow_strength`, `flat` and `toon_levels`.
+of ambient occlusion, `shadows`, `shadow_strength`, `flat` and `toon_levels`. If you set one of
+them all the same, a warning says so.
 
 A key light with a positive `light_size` casts soft shadows in every style with shadows.
 `fast` and `flat` have none. In `fast`, `shadows=True` turns them on. In `flat` you need

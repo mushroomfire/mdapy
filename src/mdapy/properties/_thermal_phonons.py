@@ -11,7 +11,12 @@ from collections.abc import Callable, Iterable
 import numpy as np
 from numpy.typing import ArrayLike
 
-from mdapy.analysis._symmetry import _keeping, _Operations, _symmetry
+from mdapy.analysis._symmetry import (
+    _keeping,
+    _Operations,
+    _symmetry,
+    _with_moments,
+)
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.system import System
@@ -188,7 +193,7 @@ def phonons_from_frames(
             "or more"
         )
     constants = _fit(cell, matrix, moves, forces)
-    operations = _symmetry(cell, symmetry)
+    operations = _symmetry(cell, symmetry, masses=masses)
     if operations is not None:
         constants = _symmetric_average(constants, matrix, operations)
     return Phonons(cell, matrix, _symmetrized(constants, matrix), masses)
@@ -295,6 +300,7 @@ def thermal_phonons(
         if cancel is not None and cancel.cancelled:
             raise Cancelled("the phonons were cancelled")
 
+    cell = _with_moments(cell, potential)
     big = _supercell(cell, matrix)
     if pressure is not None:
         with MolecularDynamics(big, potential, timestep=timestep) as md:
@@ -314,7 +320,7 @@ def thermal_phonons(
         # the box of the cell by the same strain as the mean box of the supercell,
         # with the symmetry of the crystal, which the average only comes close to
         scale = np.linalg.inv(big.box.matrix) @ mean
-        operations = _symmetry(cell, symmetry)
+        operations = _symmetry(cell, symmetry, masses=_masses(cell))
         if operations is not None:
             turns = operations.cartesian
             scale = (turns @ scale @ turns.transpose(0, 2, 1)).mean(axis=0)

@@ -117,7 +117,7 @@ write_png("images/surface-mesh.png", np.hstack(pictures))
 | `area` | (R,) float64 | 每个区域周围的表面的面积，单位为 Å² |
 | `exterior` | (R,) bool | 该区域是否为原子周围的空白区域，它延续到非周期盒子的外面；有这样的区域时，它是第一个 |
 | `periodic` | (R,) bool | 该区域是否跨过周期边界与自身的镜像相连，因而没有尽头，例如平板模型上方的真空 |
-| `faces` | (F, 2) int64 | 网格的每个三角形两侧的固体区域和空区域 |
+| `faces` | (F, 2) int64 | 网格的每个三角形两侧的固体区域和空区域。同一平面内的原子构成的扁平碎片没有体积，不算区域，记为 -1 |
 | `voids` | (K,) int64 | 既不是外部、也不是周期性的空区域的索引，它们四面都被固体封闭 |
 
 在周期性的盒子中，各区域的体积之和等于盒子的体积。平板模型上方的真空在 OVITO 中也叫空洞，在这里它是 `periodic` 的，不在 `voids` 中。
@@ -149,7 +149,7 @@ pieces, triangle = mesh.pieces()  # 在盒子内，用于在别处绘制
 
 ## 错误 { #errors }
 
-`radius` 不为正，或者 `smoothing` 不是非负整数时，构造函数抛出 `InvalidParameter`。周期性的盒子太短，使原子在剖分的一个单元中遇到自身的周期镜像时，`compute` 抛出它；请先复制体系。
+`radius` 不为正，或者 `smoothing` 不是非负整数时，构造函数抛出 `InvalidParameter`。周期性的盒子太短，使原子在剖分的一个单元中遇到自身的周期镜像时，`compute` 抛出它；请先复制体系。两个原子处于同一位置时也会抛出它。
 
 遇到下面的情况，`TriangleMesh` 会抛出 `InvalidParameter`：
 
@@ -192,4 +192,4 @@ $$
 - [Voronoi 分析](voronoi.md)测量单个原子周围的空白区域。
 - [团簇分析](clusters.md)找出成群的原子。
 
-<!-- translated from fc1aa50eebf3 -->
+<!-- translated from 8c146c4fc06b -->

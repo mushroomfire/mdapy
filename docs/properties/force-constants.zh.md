@@ -75,7 +75,7 @@ dft.write("FORCE_CONSTANTS")  # 供 phonopy 使用
 | `seed` | int64 或 `None` | `None` | | 随机方向的种子；`None` 时每次不同 |
 | `symmetry` | bool 或 `None` | `None` | | 对 `"finite"`，只移动不能由对称性彼此联系的原子，并只沿不能由对称性彼此联系的轴移动，同 `phonons` |
 
-超胞带有晶胞的各列，超胞中每个晶胞内按晶胞原子的顺序排列。有限位移就是 `phonons` 的位移：利用晶体对称性时，fcc 和 bcc 需一个超胞，hcp 需 2 个，L1<sub>2</sub> 需 3 个；不利用对称性时晶胞中每个原子需 6 个。随机图样让每个原子沿各自的方向移动 `displacement`，其后紧跟位移为负图样的超胞。
+超胞带有晶胞的各列，超胞中每个晶胞内按晶胞原子的顺序排列。有限位移就是 `phonons` 的位移：利用晶体对称性时，fcc 和 bcc 需一个超胞，hcp 需 2 个，L1<sub>2</sub> 需 3 个；不利用对称性时晶胞中每个原子需 6 个。晶胞带有 `magmoms` 列时，对称性会考虑计算中的磁矩，同 [`phonons`](phonons.md)。随机图样让每个原子沿各自的方向移动 `displacement`，其后紧跟位移为负图样的超胞。
 
 `force_constants` 按位置把每个构型的原子与超胞的原子对应起来，因此从文件读回的构型（原子顺序可能不同、并已卷回盒内）给出相同的力常数；每个构型的盒子即超胞的盒子，超胞矩阵由盒子得出。这些构型必须能确定每一个自由力常数：利用 fcc 的对称性时，一个有限位移或一个随机图样即可；没有对称性时，含 n 个原子的晶胞至少需要 3n 个随机图样。少于此数会抛出 `InvalidParameter`，并说明这些构型能确定多少个自由力常数。
 
@@ -202,4 +202,4 @@ k\gamma} = 0$。
 - [固态氩的晶格动力学](../examples/argon.md)：从几个位移超胞的力到热导率，用到本页及基于它的所有工具。
 - phonopy 文档中的 [`FORCE_CONSTANTS` 格式](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants)。
 
-<!-- translated from 2cdf489e2db4 -->
+<!-- translated from c78184dbe0d1 -->

@@ -9,6 +9,7 @@ sum, as out of the memory of its GPU: the job ends with an error. every: all
 fail, each with its own error. late: process 1 fails after the last sum, and
 the others know. phonons: process 1 fails at its wave vector of the phonons, of
 a DFT that computes nothing. log: the main process cannot write the log.
+gpu: the GPU refuses memory to process 1 at the start of a dynamics there.
 "dynamics|beads|minimize|neb start|middle|every": the potential of process 1
 fails at its first forces or at some later step, or that of every process."""
 
@@ -106,6 +107,15 @@ try:
     elif case == "log":
         crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(6, 6, 6))
         MolecularDynamics(crystal, EAM.zhou(["Cu"]), log="/no/such/folder/md.log")
+    elif case == "gpu":
+        from mdapy.calculators import _gpu
+
+        crystal = build_crystal("fcc", 3.615, elements="Cu", repeat=(12, 12, 12))
+        eam = EAM.zhou(["Cu"], device="cuda")  # its tables are on the GPU already
+        if rank == 1:
+            _gpu.cuda()._refuse_beyond(1)
+        with MolecularDynamics(crystal, eam) as md:
+            md.run(5)
     elif " " in case:
         simulate(*case.split())
     with together(comm):

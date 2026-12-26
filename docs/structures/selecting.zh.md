@@ -52,6 +52,8 @@ assert len(upper_nickel) == len(same)
 
 不给条件时，`filter` 保留所有原子。缺失值（例如从文件读入的列中的空值（null））不满足任何条件，所以有缺失值的原子不会保留。
 
+和 NumPy 一样，与 NaN 比较的结果为假，只有 `!=` 例外。因此，`v > 2` 和 `v < 2` 都不会选中 `v` 为 NaN 的原子，而 `not v < 2` 会选中它们。在 polars 表达式中，NaN 大于任何数，所以 `pl.col("v") > 2` 会选中这些原子。
+
 ### 文本形式的条件 { #conditions-as-text }
 
 在文本形式的条件里，名称指的是列。MDAPY 用 Python 自带的解析器读取文本，把它转换成 polars 表达式。因此它和 polars 一样快，其中的内容也不会当作 Python 代码执行。
@@ -176,7 +178,7 @@ layers = crystal.sort("positions.z", "positions.x", descending=[True, False])
 by_element = crystal.sort("element")  # 按原子序数：先是 Ni (28)，然后是 Cu (29)
 ```
 
-所有依据都相等的原子保持原来的顺序，所以再排一次，结果也一样。元素按原子序数排序，不按字母顺序。
+所有依据都相等的原子保持原来的顺序，所以再排一次，结果也一样。元素按原子序数排序，不按字母顺序。NaN 视为大于任何数，所以排在最后；使用 `descending=True` 时排在最前。
 
 ## 选择或重排之后 { #after-selecting-or-reordering }
 
@@ -207,6 +209,7 @@ nl.fits(crystal.sort("id"))  # False：原子顺序不同
 | 原因 | 信息 |
 |---|---|
 | 未知的列 | `no column 'charge'; the columns are positions, element, id` |
+| 不认识的化学符号 | `unknown chemical symbol 'Cuu' (symbols are written as 'Cu')` |
 | 数组列未指定分量 | `positions has 3 components; write one of positions.0, positions.1, positions.2, positions.x, positions.y, positions.z` |
 | 未知的分量 | `stress has no component 'xx'; write one of stress.0, …` |
 | 不是 Python 表达式的文本 | `cannot read the condition 'type >': invalid syntax` |
@@ -216,4 +219,4 @@ nl.fits(crystal.sort("id"))  # False：原子顺序不同
 | 索引超出范围、重复或不是整数 | `atom index out of range for 864 atoms`, `atom indices must not repeat` |
 | `sort` 没有给出排序依据 | `give a column to sort by` |
 
-<!-- translated from 2055fce09b34 -->
+<!-- translated from c4ffeb31a3a4 -->

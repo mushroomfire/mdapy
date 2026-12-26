@@ -70,9 +70,10 @@ moves by that many times the change of the box, even if it does not diffuse.
 ## From molecular dynamics
 
 The frames of [`MolecularDynamics`](../simulation/records.md) have the `image` column,
-which counts how often each atom has crossed the box since the start. This holds for runs
-in MDAPY, on the GPU and in LAMMPS. The atoms are therefore followed exactly, however far
-they move between two frames:
+which counts how often each atom has crossed the box. The count goes on from the image
+flags of the system that the run began with. This holds for runs in MDAPY, on the GPU and
+in LAMMPS. The atoms are therefore followed exactly, however far they move between two
+frames:
 
 ```python
 from mdapy.build import build_crystal

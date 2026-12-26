@@ -38,7 +38,7 @@ The result is a new object, and changing it does not change the original.
 | `positions` | Cartesian coordinates, from the origin of the box |
 | `element` | species; `from_pymatgen` keeps the element and drops the oxidation state |
 | `velocities` (Å/ps) | site property `velocities` (Å/fs, as in POSCAR files) |
-| `movable` | site property `selective_dynamics` |
+| `movable` | site property `selective_dynamics`, which counts along the lattice vectors, as in [POSCAR files](../../reference/formats/poscar.md#reading) |
 | other numeric columns | site properties of the same name |
 | `info` | properties |
 
@@ -48,7 +48,16 @@ origin at zero.
 
 **Molecules.** A `Molecule` gets a box that encloses it and is not periodic.
 
-Columns of strings and the topology are not converted.
+**Magnetic moments.** `from_pymatgen` gives the column `magmoms`, (N, 3) in Bohr magnetons,
+which the [magnetic models](../../simulation/potentials/mirap.md) of MDAPY read. It takes the
+site property `magmom`, or without it the spins of the species, where a species without a spin
+gets 0. A moment that is a single number is along z.
+
+**Isotopes.** Deuterium and tritium become the element H, and a column `mass` keeps their
+masses.
+
+Columns of strings and the topology are not converted. If some sites have no value of a site
+property, `from_pymatgen` leaves the property out and warns.
 
 ## Errors
 

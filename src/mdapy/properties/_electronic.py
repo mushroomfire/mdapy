@@ -17,7 +17,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy import units
-from mdapy.analysis._symmetry import _Operations, _symmetry
+from mdapy.analysis._symmetry import _symmetry
 from mdapy.calculators._base import Calculator
 from mdapy.core._together import together
 from mdapy.core.box import Box
@@ -54,28 +54,11 @@ from mdapy.properties._phonons import (
     _symmetrized,
     _tetrahedra,
     _tetrahedron_density,
+    _without_moments,
     primitive_cell,
 )
 from mdapy.properties._zero_field import ZeroFieldSplitting, _occupied, _spin_spin
 from mdapy.transform._periodic import replicate
-
-
-def _keeping_moments(operations: _Operations, moments: np.ndarray) -> _Operations:
-    """The operations of a crystal that take every atom to an atom of the
-    same first moment, (N,) float64 in Bohr magnetons: those of a crystal
-    with collinear spins. The others, such as those that take each moment
-    to its opposite, are left out."""
-    kept = np.array(
-        [np.allclose(moments[image], moments, atol=1e-8) for image in operations.atoms]
-    )
-    return _Operations(
-        operations.rotations[kept],
-        operations.translations[kept],
-        operations.cartesian[kept],
-        operations.atoms[kept],
-        operations.shifts[kept],
-    )
-
 
 # the largest distance in 1/Å (with 2 pi) between neighbours of the default
 # mesh of the density of states along each reciprocal lattice vector
@@ -837,7 +820,9 @@ class ElectronicStructure:
             sections = _paths.auto_path(self.system, _kinds(self.system))
         elif isinstance(path, str):
             sections = _paths.standard_path(
-                self.system.box.matrix, primitive_cell(self.system).box.matrix, path
+                self.system.box.matrix,
+                primitive_cell(_without_moments(self.system)).box.matrix,
+                path,
             )
         else:
             sections = _paths.given_path(path)
@@ -993,7 +978,7 @@ class ElectronicStructure:
             sections = _paths.auto_path(primitive, _kinds(primitive))
         elif isinstance(path, str):
             sections = _paths.standard_path(
-                base, primitive_cell(primitive).box.matrix, path
+                base, primitive_cell(_without_moments(primitive)).box.matrix, path
             )
         else:
             sections = _paths.given_path(path)
@@ -1693,6 +1678,14 @@ class ElectronicStructure:
         """
         return self.__respond(supercell, mesh, symmetry)[0]
 
+    def __crystal(self) -> System:
+        """The cell with the first moments of its field, collinear, as its column
+        ``magmoms``."""
+        if self.spins != 2:
+            return _without_moments(self.system)
+        moments = np.asarray(self.__fixed["moments"], dtype=float)
+        return _without_moments(self.system).with_columns(magmoms=moments)
+
     def __respond(
         self,
         supercell: int | ArrayLike,
@@ -1732,14 +1725,12 @@ class ElectronicStructure:
             _warn_apart(counts, repeats, 4)
         masses = _masses(self.system)
         fractions = np.asarray(fixed["positions"], dtype=float)
-        operations = _symmetry(self.system, symmetry)
-        # with ultrasoft pseudopotentials or PAW datasets the operations give the
-        # irreducible wave vectors alone: each matrix whole, on the whole mesh, for now
-        whole = any(pp.ultrasoft for pp in fixed["pseudos"])
-        if operations is not None and self.spins == 2:
-            # the operations that take every atom to one of the same first moment
-            moments = np.asarray(fixed["moments"], dtype=float)
-            operations = _keeping_moments(operations, moments)
+        # the operations that take every atom to one of the same first moment, and
+        # of the same mass for tensors, which hold the masses
+        crystal = self.__crystal()
+        operations = _symmetry(
+            crystal, symmetry, masses=None if tensors is None else masses
+        )
         rotations, cartesian, atoms = (
             (np.eye(3, dtype=int)[None], np.eye(3)[None], np.arange(len(fractions))[None])
             if operations is None
@@ -1781,7 +1772,7 @@ class ElectronicStructure:
                     continue
                 q = points[index] - np.rint(points[index])
                 try:
-                    if operations is None or whole:
+                    if operations is None:
                         known[int(index)] = response(place, index, q)
                         continue
                     # the operations that keep q, and the grid of the density: the
@@ -1840,7 +1831,7 @@ class ElectronicStructure:
                 repeats, fractions, rotations, cartesian, atoms, coupled
             )
         return (
-            Phonons(self.system, matrix, _symmetrized(constants, matrix), masses),
+            Phonons(crystal, matrix, _symmetrized(constants, matrix), masses),
             whole_mesh,
         )
 
@@ -2067,7 +2058,7 @@ class ElectronicStructure:
             rows = {i: r for part in comm.allgather(rows) for i, r in part.items()}
         # each wave vector stands for its star
         points = _dynamical.mesh_points(repeats)
-        operations = _symmetry(self.system, symmetry)
+        operations = _symmetry(self.__crystal(), symmetry, masses=masses)
         rotations = np.eye(3, dtype=int)[None] if operations is None else operations.rotations  # fmt: skip
         stars = _dynamical.stars(repeats, rotations)
         strengths = sum(np.mean(stars == i) * row for i, row in rows.items())

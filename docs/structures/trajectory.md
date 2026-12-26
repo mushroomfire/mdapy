@@ -159,13 +159,15 @@ it:
   and impropers, and the others are renumbered. Frames with all atoms share the `Topology`
   object of the system.
 - **Columns.** The frame has its own columns, and those of the topology system that it
-  lacks. Image flags are an exception: if the frame has none, the old ones of the topology
-  system are dropped.
+  lacks, such as types, charges and columns of your own. What belongs to one configuration
+  only is not taken from the topology system: the velocities, forces, energies and virials of
+  the atoms, their magnetic moments, charges computed by DFT, displacements and image flags.
 - **Box.** The box is that of the frame. LAMMPS dumps, extended XYZ and MDAPY files record
   along which directions it is periodic, and this is used. Other formats, such as POSCAR,
   are periodic by convention, so the periodicity comes from the topology system.
 - **Global values.** The frame has the values of both. Where both have an entry, that of
-  the frame is used.
+  the frame is used. The energy, virial, stress and other DFT results, the time and the time
+  step of the topology system are left out, since they belong to its own configuration.
 
 The periodicity comes from the dump because a LAMMPS data file cannot record the
 boundaries of the simulation. A slab that is read with its dumps therefore stays a slab.

@@ -59,6 +59,8 @@ write_png("images/affine.png", np.hstack(pictures))
 - `box=True` 时，晶格矢量变成 $M\mathbf a$、$M\mathbf b$ 和 $M\mathbf c$，原点变成 $M\mathbf o + \mathbf t$。即使只移动一部分原子，盒子也会这样变。移动的原子分数坐标不变，镜像标志仍然有效。
 - 其他列、拓扑和 `info` 不变。
 
+旋转之后，如果在 `vectors` 中写上 `magmoms` 列，例如 `vectors=("velocities", "forces", "displacement", "magmoms")`，其中的磁矩也会一起转动。`info` 中的 `stress` 或 `virial` 以及张量列仍然沿用旧的坐标轴。
+
 如果知道的是新盒子而不是变换矩阵，用 `system.with_box(box, scale_positions=True)`。这样，原子在给定的盒子里保持原来的分数坐标。
 
 ## 错误 { #errors }
@@ -75,4 +77,4 @@ write_png("images/affine.png", np.hstack(pictures))
 - OVITO 对应的修改器是 [affine transformation](https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html)。
 - [周期复制与镜像](transform.md)把原子平移整数个晶格矢量。
 
-<!-- translated from 95686076a9e5 -->
+<!-- translated from e58f00ceacc6 -->

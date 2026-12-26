@@ -301,7 +301,8 @@ def chemical_potential_difference(
     kt = units.BOLTZMANN * temperature
     in_kt = _estimates(forward / kt, backward / kt, blocks)
     masses = atomic_masses(pair)
-    # the momenta: as in free_energy, by the masses of the elements
+    # the momenta: by the standard masses of the elements, as in free_energy
+    # without a mass column
     moving = 1.5 * math.log(masses[0] / masses[1])
     values = {
         name: None

@@ -181,7 +181,8 @@ with plot.style():
 
 - Burgers 矢量为零，或者不是三个数；
 - 坐标轴未知；
-- 体系与参考构型的原子数不同。
+- 体系与参考构型的原子数不同；
+- 其中一个有重复的 id。
 
 如果参考构型中没有某个原子的 `id`，它们会抛出 `MissingProperty`。
 
@@ -245,4 +246,4 @@ $$
 !!! quote "请引用"
     微分位移引用 [Vitek、Perrin 和 Bowen (1970)](../reference/references.md#vitek1970)，由原子计算的 Nye 张量引用 [Hartley 和 Mishin (2005)](../reference/references.md#hartley2005)。
 
-<!-- translated from 4dd4b341eea1 -->
+<!-- translated from f66d5a3d7199 -->

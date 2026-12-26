@@ -183,7 +183,7 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 | `samples` | 每个子像素的光线数，第一条穿过中心，其余穿过随机的点；数目越多，柔和阴影和全局光照越平滑 |
 | `bounces` | 全局光照的反射次数；0 表示不使用 |
 
-全局光照用自己的方式计算光。`bounces` 大于 0 时，例如在 `shiny` 中，这些设置不起作用：`base_light`、`fill`、`fill_intensity`、环境光遮蔽的三个设置、`shadows`、`shadow_strength`、`flat` 和 `toon_levels`。
+全局光照用自己的方式计算光。`bounces` 大于 0 时，例如在 `shiny` 中，这些设置不起作用：`base_light`、`fill`、`fill_intensity`、环境光遮蔽的三个设置、`shadows`、`shadow_strength`、`flat` 和 `toon_levels`。如果仍然设置了其中某一个，会给出警告。
 
 `light_size` 为正的主光，在所有带阴影的样式中投下柔和的阴影。`fast` 和 `flat` 没有阴影。在 `fast` 中，`shadows=True` 打开阴影。在 `flat` 中，还需要 `flat=False`。每个像素的光线很少时，柔和的阴影看起来有颗粒。增大 `samples` 可以得到更平滑的图，所用的时间按比例增加。
 
@@ -388,4 +388,4 @@ show_image("picture.png", width=400)
 
 这样，不用环境光遮蔽，阴影也变得柔和，角落也变暗，颜色还会映到相邻的表面上。样本数越多，噪声越小。
 
-<!-- translated from 783f266dd24b -->
+<!-- translated from 51f82a3c3b50 -->

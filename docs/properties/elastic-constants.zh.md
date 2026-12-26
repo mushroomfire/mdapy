@@ -27,7 +27,7 @@ result.bulk_modulus(), result.shear_modulus("voigt")
 | `max_steps` | int32 | 5000 | | 每次弛豫的最大步数 |
 | `symmetry` | bool 或 `None` | `None` | | 当某对称操作由一个应变得到另一个应变时，把后者下的应力取为前者应力的像，对称操作由 [spglib](../analysis/space-group.md) 找到：`True` 或 `False`；默认的 `None` 表示 `True` |
 
-立方晶体只需 3 个应变而非 12 个：正反两个方向的拉伸和一个剪切。
+立方晶体只需 3 个应变而非 12 个：正反两个方向的拉伸和一个剪切。磁矩会降低对称性，磁矩为矢量时没有可用的对称性，同 [`phonons`](phonons.md)。
 
 用 [DFT](../dft/dft.md) 时，每个应变晶胞都沿用所给晶体的 k 点网格，即使 `kspacing` 会给它另一套网格；`VASP` 没有这一规则，因此应给它 `kpoints`。使用 `kspacing` 时，应变晶胞从原子和 `magmoms` 出发，而非从计算器的上一个场出发，即使 `restart=True` 也如此；要从它已达到的磁性状态继续，应给出 `kpoints` 和 `restart=True`。金属的弹性常数需要[密的网格](../dft/convergence.md#elastic-constants-of-a-metal)。
 
@@ -149,4 +149,4 @@ $$
 
 当盒子并非每个方向都周期且不是[二维薄片](sheets.md)的盒子、`strain` 不为正、计算器缺少所需的物理量，或弛豫在 `max_steps` 内不收敛时，`elastic_constants` 抛出 `InvalidParameter`。各方法在下列情况抛出该异常：`average` 未知；给出方向时还给了 `average`；一对方向只给了一个；方向形状不同、为零、非有限值，或成对的两个方向不垂直、形状不一致；以及弹性常数不可逆。
 
-<!-- translated from 1570992b00d6 -->
+<!-- translated from 30cb0af8ad66 -->

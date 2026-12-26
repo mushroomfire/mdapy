@@ -55,7 +55,7 @@ with plot.style():
 
 ## 用于分子动力学 { #from-molecular-dynamics }
 
-[`MolecularDynamics`](../simulation/records.md) 的各帧带有 `image` 列，记录每个原子从开始到现在跨过盒子多少次。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪：
+[`MolecularDynamics`](../simulation/records.md) 的各帧带有 `image` 列，记录每个原子跨过盒子多少次。计数从起始体系的镜像标志接着算。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪：
 
 ```python
 from mdapy.build import build_crystal
@@ -119,4 +119,4 @@ $$
 - LAMMPS 的 [`compute msd`](https://docs.lammps.org/compute_msd.html) 给出的结果与 `window=False` 相同。
 - 在 OVITO 中，先用 [Unwrap trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html)，再用 [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)。
 
-<!-- translated from b074a00c8c45 -->
+<!-- translated from 691f1ad6ed21 -->

@@ -58,7 +58,7 @@ with plot.style():
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `quantity` | str or callable | | a column of numbers, a component such as `"positions.z"`, or an expression over the columns, which `operation` reduces in each frame; or a function that takes a frame and returns a number, or an array with the same shape in every frame |
+| `quantity` | str or callable | | a column of numbers, a component such as `"positions.z"`, or an expression over the columns, which `operation` reduces in each frame; or a function that takes a frame and returns a number, or an array with the same shape in every frame. Positions are taken as they are in the frame and are not followed across periodic boundaries |
 | `operation` | str | `"mean"` | for a column, one of the [operations of `reduce`](reduce.md#parameters) |
 
 `compute(frames)` takes an iterable of systems, such as a

@@ -62,11 +62,12 @@ crystal, or its primitive cell with `minimal`.
 - **Ids and molecules.** The `id`s of each copy, and its `molecule` numbers above 0, are
   offset by the largest one of the original, as in [`replicate`](transform.md#results).
 - **Image flags.** With an `image` column, the atoms are placed by their unwrapped
-  positions and get the image flags of the new box. The flags must place bonded atoms next
-  to each other, as for [`replicate`](transform.md#replicate).
+  positions and get the image flags of the new box.
 - **Topology.** Each bond, angle, dihedral and improper joins atoms that lie next to each
-  other. Without an `image` column, each atom of a term is taken at the periodic image
-  nearest to its first atom. The primitive cell of `minimal` cannot hold terms that join
+  other. The image flags say which they are. Without an `image` column, or where the flags
+  make a bond longer than the nearest periodic image would, each atom of a term is taken at
+  the image nearest to its first atom, as in [`replicate`](transform.md#replicate). The
+  primitive cell of `minimal` cannot hold terms that join
   atoms of different primitive cells, and the function then raises an error. Without
   `minimal` they are kept.
 - **Global values.** `info` is kept, except for `energy`, `virial` and `entropy_term`,

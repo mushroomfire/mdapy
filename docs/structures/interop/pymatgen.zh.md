@@ -34,7 +34,7 @@ structure.get_space_group_info()  # ('Fm-3m', 225)
 | `positions` | 笛卡尔坐标，从盒子的原点量起 |
 | `element` | 物种（species）；`from_pymatgen` 保留元素，丢掉氧化态 |
 | `velocities`（Å/ps） | 位点属性 `velocities`（Å/fs，与 POSCAR 文件相同） |
-| `movable` | 位点属性 `selective_dynamics` |
+| `movable` | 位点属性 `selective_dynamics`，它沿晶格矢量计，和 [POSCAR 文件](../../reference/formats/poscar.md#reading)一样 |
 | 其他数值列 | 同名的位点属性 |
 | `info` | 结构的属性（properties） |
 
@@ -42,7 +42,11 @@ structure.get_space_group_info()  # ('Fm-3m', 225)
 
 **分子。** `Molecule` 会得到一个包围它的非周期性盒子。
 
-字符串列和拓扑不会转换。
+**磁矩。** `from_pymatgen` 给出 `magmoms` 列，形状为 (N, 3)，以玻尔磁子为单位，供 MDAPY 的[磁性模型](../../simulation/potentials/mirap.md)读取。它取位点属性 `magmom`，没有时取物种的自旋，没有自旋的物种为 0。只有一个数的磁矩沿 z 方向。
+
+**同位素。** 氘和氚变成元素 H，它们的质量保留在 `mass` 列中。
+
+字符串列和拓扑不会转换。如果某些位点没有某个位点属性的值，`from_pymatgen` 会略去这个属性，并给出警告。
 
 ## 错误 { #errors }
 
@@ -52,4 +56,4 @@ structure.get_space_group_info()  # ('Fm-3m', 225)
 
 - pymatgen 的 [Structure](https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure)。
 
-<!-- translated from 3a7f17d22f7a -->
+<!-- translated from 990256c0cd1a -->

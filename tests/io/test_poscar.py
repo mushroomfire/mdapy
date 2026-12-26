@@ -47,7 +47,9 @@ def poscar(
 
 
 def test_read_contcar(tmp_path):
-    system = read_text(tmp_path, CONTCAR, name="CONTCAR")
+    # free along a and b, which is no pair of x, y and z here
+    with pytest.warns(UserWarning, match="1 atoms, such as 0, are free along some"):
+        system = read_text(tmp_path, CONTCAR, name="CONTCAR")
     np.testing.assert_array_equal(system.box.matrix, CELL)
     assert system.box.pbc.all()
     assert system.table["element"].to_list() == ["B", "N"]
@@ -112,12 +114,15 @@ def test_velocity_blocks(tmp_path):
         tmp_path, poscar(lines=lines, tail="Cartesian\n1 2 3\n4 5 6\n")
     )
     assert labelled.table["velocities"].to_list() == plain.table["velocities"].to_list()
-    direct = read_text(tmp_path, poscar(lines=lines, tail="Direct\n0.25 0 0\n0 0 0\n"))
-    assert direct.table["velocities"].to_list()[0] == [
-        1000.0,
-        0.0,
-        0.0,
-    ]  # 0.25 * 4 Å/fs
+    # all but C, K and a blank line is Direct to VASP: per time step, which the
+    # file does not hold
+    for mode in ("Direct", "xyz"):
+        with pytest.warns(UserWarning, match="velocities are left out: they are Dir"):
+            direct = read_text(
+                tmp_path, poscar(lines=lines, tail=f"{mode}\n0.25 0 0\n0 0 0\n")
+            )
+        assert "velocities" not in direct.table.columns
+        assert direct["positions"].tolist() == plain["positions"].tolist()
     # the lattice block follows the coordinates directly
     lattice = (
         "Lattice velocities and vectors\n1\n"
@@ -224,7 +229,9 @@ def test_write_groups_elements_in_order_of_first_appearance(tmp_path):
     elements = ["Zr", "Cu", "Zr", "Al", "Cu"]
     system = mdapy.System(box.to_cartesian(rng.random((5, 3))), box, elements=elements)
     system = system.with_columns(
-        movable=rng.random((5, 3)) < 0.5, velocities=rng.standard_normal((5, 3))
+        # free along x or x and y, as along a or a and b
+        movable=np.arange(3) < np.array([[1], [2], [3], [0], [2]]),
+        velocities=rng.standard_normal((5, 3)),
     )
     path = tmp_path / "POSCAR"
     mdapy.io.write(path, system)
@@ -304,3 +311,62 @@ def test_no_atoms_to_write(tmp_path):
     system = mdapy.System(np.zeros((0, 3)), mdapy.Box(5.0), elements=[])
     with pytest.raises(InvalidParameter, match="at least one atom"):
         mdapy.io.write(tmp_path / "POSCAR", system, format="poscar")
+
+
+@pytest.mark.parametrize("direct", [True, False])
+def test_left_handed_boxes_are_written_right_handed(tmp_path, direct):
+    """VASP stops at a negative triple product: b and c are exchanged."""
+    rng = np.random.default_rng(4)
+    box = mdapy.Box([[4.0, 0, 0], [0, 5, 0], [0, 0, -6]], origin=[1.0, 2, 3])
+    system = mdapy.System(
+        box.to_cartesian(rng.random((4, 3))), box, elements=["Cu", "Zr"] * 2
+    ).with_columns(movable=rng.random((4, 3)) < 0.5, velocities=rng.random((4, 3)))
+    path = tmp_path / "POSCAR"
+    mdapy.io.write(path, system, direct=direct)
+    back = mdapy.io.read(path)
+    np.testing.assert_array_equal(back.box.matrix, box.matrix[[0, 2, 1]])
+    order = [0, 2, 1, 3]
+    np.testing.assert_allclose(
+        back["positions"], (system["positions"] - box.origin)[order], atol=1e-14
+    )
+    assert back["velocities"].tolist() == system["velocities"][order].tolist()
+    # the flags in the file are of the lattice vectors, those read of x, y, z
+    assert back["movable"].tolist() == system["movable"][order].tolist()
+    flags = [line.split()[3:] for line in path.read_text().splitlines()[9:13]]
+    expected = system["movable"][order][:, [0, 2, 1]]
+    assert flags == [["T" if f else "F" for f in row] for row in expected]
+
+
+def test_selective_dynamics_is_along_the_lattice_vectors(tmp_path):
+    """A slab with its normal, c, along x: atoms that VASP moves along c only move
+    along x in MDAPY."""
+    box = mdapy.Box([[0.0, 3, 0], [0, 1.5, 2.6], [9.0, 0, 0]])
+    text = (
+        "slab\n1.0\n0 3 0\n0 1.5 2.6\n9 0 0\nCu\n4\nSelective\nDirect\n"
+        "0 0 0 F F T\n0 0 0.2 T T F\n0 0 0.4 T T T\n0 0 0.6 F F F\n"
+    )
+    system = read_text(tmp_path, text)
+    np.testing.assert_array_equal(system.box.matrix, box.matrix)
+    free = [[True, False, False], [False, True, True], [True] * 3, [False] * 3]
+    assert system["movable"].tolist() == free
+    mdapy.io.write(tmp_path / "POSCAR", system)
+    lines = (tmp_path / "POSCAR").read_text().splitlines()[9:]
+    assert [" ".join(k.split()[3:]) for k in lines] == [
+        *("F F T", "T T F", "T T T", "F F F")
+    ]
+    # a alone is y, but b alone is no axis: kept as they are
+    tilted = text.replace("F F T", "T F F").replace("T T F", "F T F")
+    with pytest.warns(UserWarning, match="1 atoms, such as 1, are free along some"):
+        kept = read_text(tmp_path, tilted)
+    assert kept["movable"].tolist()[:2] == [[False, True, False]] * 2
+    with pytest.warns(UserWarning, match="1 atoms, such as 0, are free along some"):
+        mdapy.io.write(
+            tmp_path / "POSCAR",
+            system.with_columns(movable=[[False, False, True], *free[1:]]),
+        )
+
+
+def test_a_carriage_return_in_the_comment(tmp_path):
+    system = mdapy.System([[0.0, 0, 0]], 5.0, elements="Cu", info={"comment": "a\rb"})
+    with pytest.raises(InvalidParameter, match="one line of text"):
+        mdapy.io.write(tmp_path / "POSCAR", system)

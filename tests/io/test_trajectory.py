@@ -441,3 +441,40 @@ def test_the_file_of_each_frame(tmp_path):
             wrong.file_of(bad)
     with pytest.raises(TypeError):
         trajectory.file_of(1.5)
+
+
+def test_frames_take_nothing_of_one_configuration_from_their_topology(tmp_path):
+    """Velocities, forces, energies and the time of the topology are not those of
+    the frames; what stays the same is, and columns MDAPY does not know."""
+    rng = np.random.default_rng(3)
+    n = 4
+    start = mdapy.System(rng.random((n, 3)) * 5, 5.0, elements="Cu").with_columns(
+        id=np.arange(1, n + 1),
+        charge=rng.random(n),
+        movable=np.ones((n, 3), dtype=bool),
+        layer=np.arange(n),
+        velocities=np.ones((n, 3)),
+        forces=np.ones((n, 3)),
+        image=np.ones((n, 3), dtype=np.int32),
+        atomic_energies=np.ones(n),
+        atomic_virials=np.ones((n, 3, 3)),
+        magmoms=np.ones(n),
+        mforces=np.ones(n),
+        ix=np.ones(n, dtype=np.int64),
+        xu=np.ones(n),
+    )
+    start = start.with_info(
+        energy=-1.0, virial=np.eye(3), stress=np.eye(3), time=3.0, timestep=9, name="a"
+    )
+    frame = start.select("id", "positions").with_info({"timestep": 5})
+    mdapy.io.write(tmp_path / "x.dump", frame)
+    (got,) = mdapy.io.read_trajectory(tmp_path / "x.dump", topology=start)
+    assert set(got.table.columns) == {
+        *("element", "positions", "id", "type", "charge", "movable", "layer")
+    }
+    assert dict(got.info) == {"name": "a", "timestep": 5}
+    # those of the frame are its own
+    moving = frame.with_columns(velocities=2 * np.ones((n, 3)))
+    mdapy.io.write(tmp_path / "v.dump", moving)
+    (got,) = mdapy.io.read_trajectory(tmp_path / "v.dump", topology=start)
+    assert (got["velocities"] == 2.0).all()

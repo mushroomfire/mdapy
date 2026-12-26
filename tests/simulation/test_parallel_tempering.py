@@ -185,6 +185,7 @@ def test_an_ideal_gas_at_constant_pressure():
         {"ensemble": "npt", "pressure": 0.0, "barostat": "aniso"},
     ],
 )  # fmt: skip
+@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_without_an_exchange_each_replica_is_a_run_of_its_own(options):
     """And the ones on the GPU are those of the processor."""
     temperatures = [300.0, 900.0]

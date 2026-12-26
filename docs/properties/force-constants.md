@@ -86,7 +86,9 @@ makes the supercells:
 The supercells have the columns of the cell, and in each cell of the supercell the
 atoms of the cell in its order. The finite moves are those of `phonons`, one supercell
 for fcc and bcc, 2 for hcp and 3 for L1<sub>2</sub> with the symmetry of the crystal,
-6 for each atom of the cell without it. A random pattern moves every atom by
+6 for each atom of the cell without it. The magnetic moments of a calculation count in the
+symmetry when the cell has them as a column `magmoms`, as in
+[`phonons`](phonons.md). A random pattern moves every atom by
 `displacement` along a direction of its own, and its supercell by minus the pattern
 follows it.
 

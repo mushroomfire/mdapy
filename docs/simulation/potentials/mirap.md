@@ -67,7 +67,9 @@ every run of the same atoms.
 The virials of the atoms sum to the virial. With at most one message layer they are
 mirap's and give the heat flux, so that [Green–Kubo](../../properties/green-kubo.md)
 and [HNEMD](../../properties/hnemd.md) take the model; with more message layers they
-do not, and those two refuse it.
+do not, and those two refuse it. On the processor, a model with message layers gives the
+virials of the atoms only when `atomic_virials` is asked for: with one layer they take more
+time than the virial alone.
 
 ## Monte Carlo of swaps
 
@@ -114,8 +116,8 @@ degree 2, for which the kernels are made, run fastest.
 MIRAP-X adds equivariant message layers to the descriptor of MIRAP: more accurate, and
 much slower. Its models run on the GPU alone, with the same calls. The model files of the released
 ones are in [version 1.1 of MIRAP_models](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1);
-that of a model of your own is written by `mirap export model.pt mirap-x.txt`, with mirap 1.2.0 or
-newer:
+that of a model of your own is written by [`train_mirap`](../../mlip/training.md) with `preset="X"`,
+or by `mirap export model.pt mirap-x.txt`, with mirap 1.2.0 or newer:
 
 <!-- skip-test -->
 ```python
@@ -149,6 +151,10 @@ built:
 | `MDAPY_MIRAP_KEEP` | `1` | the share of the intermediate values to keep, 0 to 1, as far as the free memory allows; `0` takes the least memory, for a GPU that other programs share |
 | `MDAPY_MIRAP_BLAS` | `1` | `0`: MDAPY's own matrix products |
 | `MDAPY_MIRAP_TF32` | `0` | `1`: in mixed precision, the products of cuBLAS in the TF32 format of the Ampere GPUs and later, 10 bits of mantissa: faster, less exact |
+
+Processes of one dynamics or minimization that share a GPU divide its memory evenly for these
+values. Parallel tempering, `neb` and path integrals on many processes do not: where they share a
+GPU, set `MDAPY_MIRAP_KEEP` lower, or to `0`.
 
 The virials of the atoms add up to the virial only, so that Green–Kubo and HNEMD refuse the
 model; the Monte Carlo of swaps and `descriptors` do not take it either.

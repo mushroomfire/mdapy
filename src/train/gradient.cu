@@ -23,6 +23,7 @@
 #include "cuda/out_of_memory.h"
 #include "dft/core/check.h"
 #include "dft/core/device.h"
+#include "train/mirap_x.h"
 
 namespace mdapy::train {
 namespace {
@@ -146,6 +147,26 @@ public:
                                                             a_step, &factor, c, lc, c_step, batch);
         }
         check(status, "a matrix product of cuBLAS");
+    }
+
+    template <class Real>
+    std::unique_ptr<calculators::training::EquivariantTraining<Real>> equivariant(
+        const calculators::training::Architecture& a, const calculators::training::Layout& at) {
+        MatrixProducts products;
+        products.handle = blas_;
+        products.sgemm = [](void* handle, int ta, int tb, int m, int n, int k, const float* alpha, const float* a_,
+                            int lda, const float* b, int ldb, const float* beta, float* c, int ldc) {
+            return static_cast<int>(cublasSgemm(static_cast<cublasHandle_t>(handle), ta ? CUBLAS_OP_T : CUBLAS_OP_N,
+                                                tb ? CUBLAS_OP_T : CUBLAS_OP_N, m, n, k, alpha, a_, lda, b, ldb, beta,
+                                                c, ldc));
+        };
+        products.dgemm = [](void* handle, int ta, int tb, int m, int n, int k, const double* alpha, const double* a_,
+                            int lda, const double* b, int ldb, const double* beta, double* c, int ldc) {
+            return static_cast<int>(cublasDgemm(static_cast<cublasHandle_t>(handle), ta ? CUBLAS_OP_T : CUBLAS_OP_N,
+                                                tb ? CUBLAS_OP_T : CUBLAS_OP_N, m, n, k, alpha, a_, lda, b, ldb, beta,
+                                                c, ldc));
+        };
+        return train::equivariant<Real>(a, at, products);
     }
 
 private:

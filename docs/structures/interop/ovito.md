@@ -55,7 +55,7 @@ The result is a new object, and changing it does not change the original.
 | `ptm_rmsd`, `ptm_interatomic_distance`, `ptm_orientation` | `RMSD`, `Interatomic Distance`, `Orientation` |
 | `shear_strain`, `volumetric_strain`, `d2min` | `Shear Strain`, `Volumetric Strain`, `Nonaffine Squared Displacement` |
 | `voronoi_volume` | `Atomic Volume` |
-| other numeric columns | properties of the same name; `True` and `False`, as in `movable`, become 1 and 0 |
+| other numeric columns | properties of the same name; `True` and `False`, as in `movable`, become 1 and 0, and tensors such as `atomic_virials` become 9 components, row by row |
 | topology | bonds, angles, dihedrals and impropers, with their types and type labels. Each bond stores which periodic image of its second atom is nearest to the first |
 | `info` | global attributes |
 
@@ -72,6 +72,13 @@ The result is a new object, and changing it does not change the original.
   periodic.
 
 OVITO does not assume any units, so all values stay in the units of MDAPY.
+
+## Errors
+
+`to_ovito` raises
+[`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter) when a
+number in the column `type` stands for two elements, because a type has only one name in
+OVITO. Convert `system.drop("type")` instead: the elements are then numbered.
 
 ## See also
 

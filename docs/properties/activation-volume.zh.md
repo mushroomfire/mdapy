@@ -98,7 +98,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-当某个状态不是在每个方向都周期、两个状态的原子或盒子不同、计算器不计算能量和维里，或弹性常数不是 (6, 6) 或不可逆时，`activation_volume` 抛出 `InvalidParameter`。
+当某个状态不是在每个方向都周期、两个状态的原子数、元素或盒子不同、计算器不计算能量和维里，或弹性常数不是 (6, 6) 或不可逆时，`activation_volume` 抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
@@ -120,4 +120,4 @@ $$
 !!! quote "请引用"
     [Varvenne and Clouet (2017)](../reference/references.md#varvenne2017)。
 
-<!-- translated from 52ddb98bc817 -->
+<!-- translated from 2456122f8a6f -->

@@ -66,6 +66,10 @@ by 45° about z. The box follows the atoms.*
   stay valid.
 - The other columns, the topology and `info` do not change.
 
+After a rotation, magnetic moments in the column `magmoms` turn too if you name it in
+`vectors`, as in `vectors=("velocities", "forces", "displacement", "magmoms")`. A `stress` or
+`virial` in `info` and columns of tensors stay in the old axes.
+
 If you know the new box instead of the matrix, use
 `system.with_box(box, scale_positions=True)`. The atoms then keep their fractional
 coordinates in the box you give.

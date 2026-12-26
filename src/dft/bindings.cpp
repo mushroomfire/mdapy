@@ -1880,13 +1880,14 @@ NB_MODULE(_dft, m) {
                     using Long = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
                     using Ints = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;
                     const nb::tuple parts = nb::cast<nb::tuple>(given[9]);
-                    if (parts.size() != 6) throw std::invalid_argument("the operations of phonon take six arrays");
+                    if (parts.size() != 7) throw std::invalid_argument("the operations of phonon take seven arrays");
                     const auto targets = nb::cast<Long>(parts[0]);
                     const auto indices = nb::cast<Ints>(parts[1]);
                     const auto maps = nb::cast<Long>(parts[2]);
                     const auto turns = nb::cast<Rows>(parts[3]);
                     const auto sources = nb::cast<Ints>(parts[4]);
                     const auto phases = nb::cast<Rows>(parts[5]);
+                    const auto harmonics = nb::cast<Rows>(parts[6]);
                     mdapy::dft::PhononSymmetry& sym = opt.phonon_symmetry;
                     sym.operations = static_cast<int>(turns.shape(0));
                     sym.targets.assign(targets.data(), targets.data() + targets.size());
@@ -1895,6 +1896,7 @@ NB_MODULE(_dft, m) {
                     sym.turns.assign(turns.data(), turns.data() + turns.size());
                     sym.sources.assign(sources.data(), sources.data() + sources.size());
                     sym.phases.assign(phases.data(), phases.data() + phases.size());
+                    sym.harmonics.assign(harmonics.data(), harmonics.data() + harmonics.size());
                 }
             }
             opt.adaptive_damping = adaptive_damping;

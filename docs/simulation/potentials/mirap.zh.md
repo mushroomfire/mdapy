@@ -39,7 +39,7 @@ descriptors = potential.descriptors(aluminium)  # (N, D)
 
 能量和力与 mirap 双精度结果一致到舍入误差。在 GPU 混合精度下，原子能量与双精度相差在 1e-5 eV 以内，力在 1e-4 eV/Å 以内。两种精度下，对同样原子的每次运行都给出逐位相同的结果。
 
-原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。
+原子维里之和等于总维里。最多一个消息层时，它们就是 mirap 的原子维里并给出热流，因此 [Green–Kubo](../../properties/green-kubo.md) 和 [HNEMD](../../properties/hnemd.md) 接受该模型；消息层更多时则不给出，这两种方法拒绝该模型。在处理器上，带消息层的模型只在请求 `atomic_virials` 时才给出原子维里：有一个消息层时，它们比只计算总维里更耗时。
 
 ## 原子交换蒙特卡洛 { #monte-carlo-of-swaps }
 
@@ -69,7 +69,7 @@ result = potential.compute(iron, ("energy", "forces", "mforces"))
 
 ## MIRAP-X { #mirap-x }
 
-MIRAP-X 在 MIRAP 描述符上加入等变消息层：更准确，但慢得多。它的模型只能在 GPU 上运行，调用方式相同。已发布模型的模型文件在 [MIRAP_models 的 1.1 版](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1)中；你自己的模型用 mirap 1.2.0 或更新的版本写出模型文件（`mirap export model.pt mirap-x.txt`）：
+MIRAP-X 在 MIRAP 描述符上加入等变消息层：更准确，但慢得多。它的模型只能在 GPU 上运行，调用方式相同。已发布模型的模型文件在 [MIRAP_models 的 1.1 版](https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1)中；你自己的模型的模型文件由 [`train_mirap`](../../mlip/training.md) 以 `preset="X"` 写出，或用 mirap 1.2.0 或更新的版本写出（`mirap export model.pt mirap-x.txt`）：
 
 <!-- skip-test -->
 ```python
@@ -95,6 +95,8 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 | `MDAPY_MIRAP_BLAS` | `1` | `0`：使用 MDAPY 自己的矩阵乘法 |
 | `MDAPY_MIRAP_TF32` | `0` | `1`：混合精度下，cuBLAS 的乘法使用 Ampere 及以后 GPU 的 TF32 格式（10 位尾数）：更快，精度更低 |
 
+同一次动力学或能量最小化的多个进程共用一块 GPU 时，会平分其显存来保留这些中间值。在多个进程上运行的并行回火、`neb` 和路径积分则不会：它们共用一块 GPU 时，请调低 `MDAPY_MIRAP_KEEP`，或设为 `0`。
+
 原子维里只是加起来等于总维里，因此 Green–Kubo 和 HNEMD 拒绝该模型；原子交换蒙特卡洛和 `descriptors` 也不接受它。
 
 内核是为单块 GPU 设计的。在[多个进程](../processes.md)上运行的结果与单进程相同，但每块 GPU 还要计算其幽灵原子的全部消息层，对已发布的模型（截断半径 6 Å，外加 4 层 5 Å）幽灵原子向每侧延伸到 52 Å：只有当区块远厚于此时，它才比单块 GPU 快或能容纳更多原子。
@@ -108,4 +110,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu et al. (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 1cffbb7c99c5 -->
+<!-- translated from 2d8b93b5f54c -->

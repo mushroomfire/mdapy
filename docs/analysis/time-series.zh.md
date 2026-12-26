@@ -53,7 +53,7 @@ with plot.style():
 
 | 名称 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `quantity` | str 或可调用对象 | | 一列数值、一个分量（例如 `"positions.z"`）或由各列组成的表达式，每一帧用 `operation` 归约；或者一个函数，它接受一帧，返回一个数，或返回在各帧中形状相同的数组 |
+| `quantity` | str 或可调用对象 | | 一列数值、一个分量（例如 `"positions.z"`）或由各列组成的表达式，每一帧用 `operation` 归约；或者一个函数，它接受一帧，返回一个数，或返回在各帧中形状相同的数组。位置直接取帧中的值，不跨越周期边界跟踪 |
 | `operation` | str | `"mean"` | 对于一列，是 [`reduce` 的一种操作](reduce.md#parameters) |
 
 `compute(frames)` 接受体系的可迭代对象，例如 [`Trajectory`](../structures/trajectory.md) 或它的切片，每次读取一帧。`trajectory[::10]` 每十帧取一帧。
@@ -78,4 +78,4 @@ with plot.style():
 - [时间平均](time-average.md)计算对各帧的平均值。
 - OVITO 中相同的分析是 [Time series](https://docs.ovito.org/reference/pipelines/modifiers/time_series.html)。
 
-<!-- translated from b16f18e12d28 -->
+<!-- translated from 2a0b3988e810 -->

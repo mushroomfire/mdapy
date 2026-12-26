@@ -1442,6 +1442,53 @@ def test_processes_that_share_a_gpu(monkeypatch, gpus, seen, given, nodes, warne
     assert all(part in text for part in warned)
 
 
+@pytest.mark.parametrize(
+    "gpus, nodes, free, held, expected",
+    [
+        ("aaaa", "nnnn", (9, 8, 8, 8), (1, 2, 3, 0), ((8, 6, 4),) * 4),
+        ("abab", "nnnn", (9, 7, 8, 6), (1, 2, 3, 0),
+         ((8, 4, 2), (6, 2, 2), (8, 4, 2), (6, 2, 2))),
+        # two nodes, whose GPUs may have one name
+        ("aaa", "nnm", (9, 9, 5), (1, 1, 2), ((9, 2, 2), (9, 2, 2), (5, 2, 1))),
+    ],
+    ids=["one", "two", "nodes"],
+)  # fmt: skip
+def test_the_memory_of_a_shared_gpu(monkeypatch, gpus, nodes, free, held, expected):
+    """Before a run by domains each process has the least free memory that one of
+    its GPU saw, what all of them hold there, and their number, after what an
+    earlier run kept was given back; a run alone has the GPU for itself."""
+    here = threading.local()
+
+    def memory():
+        assert here.released
+        return {"free": free[here.rank], "held": held[here.rank], "total": 16}
+
+    fake = types.SimpleNamespace(
+        device_count=lambda: len(set(gpus)),
+        device_properties=lambda: {"uuid": f"GPU-{gpus[here.rank]}"},
+        device_memory=memory,
+        share_memory=lambda *shares: here.shares.append(shares),
+    )
+    monkeypatch.setattr(_gpu, "cuda", lambda: fake)
+    monkeypatch.setattr(_gpu.platform, "node", lambda: nodes[here.rank])
+    monkeypatch.delenv("SLURM_GPUS_ON_NODE", raising=False)
+
+    def task(rank):
+        here.rank, here.shares, here.released = rank, [], False
+        potential = types.SimpleNamespace(
+            release_kept=lambda: setattr(here, "released", True)
+        )
+        calculator = types.SimpleNamespace(
+            _on_device=types.SimpleNamespace(potential=potential)
+        )
+        _gpu.share(processes.world(), calculator)
+        _gpu.alone()
+        return here.shares
+
+    found = processes.run(len(gpus), task, monkeypatch, one_gpu=False)
+    assert found == [[shares, (0, 0, 1)] for shares in expected]
+
+
 @pytest.mark.parametrize("what", ["dynamics", "minimization"])
 def test_a_shared_gpu_is_told_at_the_start(monkeypatch, what):
     from mdapy.simulation import minimize
@@ -1510,12 +1557,15 @@ def minimizations(tmp_path):
                   {"cell": "full", "max_steps": 100}, 2),
         "mirap message": (layered_alloy((4, 4, 6)), MIRAP(MIRAPS / "one_message.txt"),
                           {"max_steps": 100}, 2),
+        "mirap message cell": (layered_alloy((4, 4, 6)),
+                               MIRAP(MIRAPS / "one_message.txt"),
+                               {"cell": "full", "max_steps": 40}, 2),
     }  # fmt: skip
 
 
 @pytest.mark.parametrize(
     "case", ["eam", "eam cell", "lj", "tersoff", "meam", "small", "surface", "film",
-             "mirap", "mirap message"]
+             "mirap", "mirap message", "mirap message cell"]
 )  # fmt: skip
 @pytest.mark.filterwarnings("ignore:the minimization stopped at max_steps")
 def test_a_minimization_on_many_processes(monkeypatch, tmp_path, case):

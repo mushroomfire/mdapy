@@ -113,8 +113,8 @@
   do not follow its bonds**, such as flags of zero with a bond across the boundary, or a chain
   without ends: the bond joined two atoms of one copy, which are far apart in the larger box.
   All terms now join the nearest images, as without an `image` column.
-- Fixed: `DifferentialDisplacement` of a system with repeated ids gave numbers without meaning,
-  and now raises `InvalidParameter`.
+- Fixed: `DifferentialDisplacement` and `disregistry` of a system with repeated ids gave numbers
+  without meaning, and now raise `InvalidParameter`.
 - Fixed: **results that change: the masses of isotopes.** `free_energy` took the masses of the
   elements where the dynamics took those of a `mass` column, an error of 3/2 kT times the
   logarithm of their ratio; the temperature by which `ActiveLearning` judges a frame did too.

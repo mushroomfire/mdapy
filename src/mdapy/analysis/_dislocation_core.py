@@ -80,6 +80,14 @@ class DifferentialDisplacementResult(Result):
     spacing: float
 
 
+def _one_to_one(reference: System, system: System) -> np.ndarray:
+    """(N,) the index in the reference of each atom of a system of as many."""
+    index = _matching(reference, system)
+    if (np.bincount(index, minlength=len(index)) != 1).any():
+        raise InvalidParameter("the system has repeated ids")
+    return index
+
+
 class DifferentialDisplacement:
     """The differential displacements of a dislocation core: how far each
     column of atoms along the line moved relative to its neighbors, against
@@ -149,9 +157,7 @@ class DifferentialDisplacement:
             raise InvalidParameter(
                 f"the system has {len(system)} atoms, the reference {len(reference)}"
             )
-        back = _matching(reference, system)
-        if (np.bincount(back, minlength=len(back)) != 1).any():
-            raise InvalidParameter("the system has repeated ids")
+        back = _one_to_one(reference, system)
         order = np.empty(len(system), dtype=np.int64)
         order[back] = np.arange(len(system))
         pairs = NeighborList.build(reference, self.cutoff)
@@ -286,7 +292,7 @@ def disregistry(
     Raises
     ------
     InvalidParameter
-        For no plane of atoms on one side of height, atoms wrapped into the
+        For repeated ids, no plane of atoms on one side of height, atoms wrapped into the
         box, or planes between which the disregistry does not grow by about one
         Burgers vector: no dislocation, or two of opposite signs.
     """
@@ -299,7 +305,7 @@ def disregistry(
         raise InvalidParameter(
             f"the system has {len(system)} atoms, the reference {len(reference)}"
         )
-    index = _matching(reference, system)
+    index = _one_to_one(reference, system)
     start = np.asarray(reference["positions"])[index]
     moved = np.asarray(system["positions"]) - start
     levels = start[:, n]

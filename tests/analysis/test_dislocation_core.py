@@ -250,6 +250,8 @@ def test_errors():
     repeated = system.with_columns(id=np.where(ids == 6, 1, ids))
     with pytest.raises(InvalidParameter, match="repeated ids"):
         DifferentialDisplacement(numbered, b, 3.0).compute(repeated)
+    with pytest.raises(InvalidParameter, match="repeated ids"):
+        disregistry(repeated, numbered, b)
     with pytest.raises(InvalidParameter, match="atoms"):
         disregistry(half, reference, b)
     with pytest.raises(InvalidParameter, match="normal"):

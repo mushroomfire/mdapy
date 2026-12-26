@@ -81,7 +81,7 @@ new = [runs[k] for k in active.choose(runs, 60)]  # 最多 60 个待标注的构
 - **它能发现新的环境**，但不能发现已知环境的能量有错。它的尺度因模型而异，所以请先把它与一些已标注构型上的误差作比较。
 - **一个活动集只属于一个模型文件。** 请把模型见过的所有构型都交给 `build`。对于微调得到的模型，也包括训练原来那个模型所用的构型。漏掉的构型会被当作新的。
 
-`ActiveSet` 支持不带磁矩的 S、M、L 和 XL 档 MIRAP 模型，在 NVIDIA GPU 上运行，尚未在 AMD GPU 上测试过。对于 MIRAP-X，请用 [mirap](https://mushroomfire.github.io/mirap/) 程序的 `mirap extrapolation`。[主动学习](active-learning.md#the-choice-of-frames)可以在每一轮中使用等级。
+`ActiveSet` 支持不带磁矩的 S、M、L 和 XL 档 MIRAP 模型，在 NVIDIA 或 AMD GPU 上运行。对于 MIRAP-X，请用 [mirap](https://mushroomfire.github.io/mirap/) 程序的 `mirap extrapolation`。[主动学习](active-learning.md#the-choice-of-frames)可以在每一轮中使用等级。
 
 ## 参数 { #parameters }
 
@@ -143,4 +143,4 @@ new = [runs[k] for k in active.choose(runs, 60)]  # 最多 60 个待标注的构
 !!! quote "请引用"
     外推等级：[Podryabinkin 和 Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 (2023)](../reference/references.md#lysogorskiy2023)。
 
-<!-- translated from 415b57f3b80a -->
+<!-- translated from 969c8419d098 -->

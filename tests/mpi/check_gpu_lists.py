@@ -9,7 +9,7 @@ against those found anew at the same step, as sets of pairs within the
 cutoff: with atoms moved and a box compressed and sheared up to the bound at
 which the list is built again, and in runs at constant pressure whose barostat
 shears the box; for potentials that need ghosts within their cutoff and one,
-MIRAP-X, that needs them farther; in slanted boxes, and in one cut along a
+ADP, that needs them within twice that; in slanted boxes, and in one cut along a
 vector alone and thinner than twice the cutoff along the others. Prints "ok"
 on the first process, or raises.
 
@@ -25,28 +25,25 @@ from mpi4py import MPI
 
 import mdapy
 from mdapy.build import build_crystal
-from mdapy.calculators import EAM, MIRAP
+from mdapy.calculators import ADP, EAM, MIRAP
 from mdapy.simulation import MolecularDynamics, _domain
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from simulation import kept_lists  # noqa: E402
 
-from calculators.mirap_files_of_any_size import write_mirap  # noqa: E402
+from calculators.potential_files import write_adp  # noqa: E402
 
 comm = MPI.COMM_WORLD
 size = comm.Get_size()
 files = Path(tempfile.mkdtemp())
 miraps = Path(__file__).parents[1] / "calculators" / "mirap_files"
 gpu = {"device": "cuda", "precision": "double"}
-# one layer of a short cutoff, for ghosts to 15 Å: the pairs grow as its 6th power
-x_file = write_mirap(files / "x.txt", [8, 6, 4], [3, 2], [16],
-                     equivariant={"layers": 1, "cutoff": 2.7})  # fmt: skip
 POTENTIALS = {
     "EAM": (EAM.zhou(["Cu"], **gpu), ("Cu",), 3.615),
     "MIRAP, one message layer": (
         MIRAP(miraps / "one_message.txt", **gpu), ("Cr", "Co", "Ni"), 3.56,
     ),
-    "MIRAP-X": (MIRAP(x_file, **gpu), ("Cr", "Co", "Ni"), 3.56),
+    "ADP": (ADP(write_adp(files / "CuNi.adp"), **gpu), ("Cu", "Ni"), 3.6),
 }  # fmt: skip
 
 
@@ -74,7 +71,7 @@ for name, (potential, elements, a) in POTENTIALS.items():
         "slanted": block(elements, a, (max(1.4 * reach, 2.2 * c),) * 3, tilt=0.15),
         "thin": block(elements, a, (c + 2.5, c + 2.5, max(8 * c, 2.5 * reach))),
     }
-    every = 7 if name == "MIRAP-X" else 1  # its checks take long
+    every = 7 if name == "ADP" else 1  # its checks take long
     for shape, system in boxes.items():
         for kick, shear, one in WALKS:
             builds = kept_lists.walk(

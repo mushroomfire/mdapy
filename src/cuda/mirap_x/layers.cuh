@@ -25,7 +25,9 @@
 // Both passes are cut where a layer reads the normalized features n of the neighbors:
 // forward into parts, each of which ends with those of the next layer, backward into
 // parts that end with dE / dn of one. There, and only there, an atom needs numbers of
-// others.
+// others. Of a process with ghosts (edges), whose atoms alone go through the layers, the
+// ghosts' n come from their atoms after each part forward, and their dE / dn go to these
+// after each part backward: moved. n and dE / dn have rows for them, after the atoms.
 //
 // The first layer reads features of degree 0 alone, the others being zero: its
 // edge block has the one map that is left of those (EdgeShape::LI).
@@ -407,16 +409,21 @@ public:
 
     // The lists of the edges of n atoms, those of atom i first[i] .. first[i + 1] -
     // 1, and room for their numbers, for the caller to fill: i, j, rij, radial, chi
-    // and norm (and back, its own).
-    const NetEdges<T>& edges(std::int64_t n, std::vector<int>& first, int basis, double cutoff) {
+    // and norm (and back, its own). ghosts: the atoms after them that are neighbors alone.
+    const NetEdges<T>& edges(std::int64_t n, std::vector<int>& first, int basis, double cutoff,
+                             std::int64_t ghosts = 0) {
         host_first_.swap(first);
+        ghosts_ = ghosts;
+        rows_ = n + ghosts;
         edges_ = host_first_[static_cast<std::size_t>(n)];
         const auto un = static_cast<std::size_t>(n), e = static_cast<std::size_t>(edges_);
         const int pitch = padded(basis);
-        if (un > planned_atoms_ || e > planned_edges_) {
+        const std::size_t rows = un + static_cast<std::size_t>(ghosts);
+        if (un > planned_atoms_ || rows > planned_rows_ || e > planned_edges_) {
             // more of all else than when what is kept was given what was free
             kept->release();
             planned_atoms_ = un;
+            planned_rows_ = rows + static_cast<std::size_t>(ghosts) / 32;
             planned_edges_ = e + e / 32;
         }
         kept->necessary([&] {
@@ -456,7 +463,7 @@ public:
                             &scores_, &ah_}) {
             b->release();
         }
-        rooms_ = planned_atoms_ = planned_edges_ = 0;
+        rooms_ = planned_atoms_ = planned_rows_ = planned_edges_ = 0;
     }
 
     // Before forward, all rooms: of these layers alone, or with those of the second
@@ -491,6 +498,24 @@ public:
         kept->plan(sizes(), true, keep, room);
     }
 
+    // The features n that layer k reads, or dE / dn, of the atoms and then the ghosts: for
+    // each degree l to degrees_read(k), those above it zero, (rows_, 2 l + 1, C).
+    static constexpr int degrees_read(int k) { return k == 0 ? 0 : S::L; }
+    Out<T> moved(bool back, int l) {
+        return (back ? gn_ : n_).data() + S::node(rows_, 0, l, 0);
+    }
+
+    // Of a process that has ghosts alone, which may be passed on: in place of edges and
+    // plan the room for that, and in place of each part of backward zeros.
+    void ghosts_alone(std::int64_t ghosts) {
+        rows_ = ghosts;
+        kept->necessary([&] {
+            n_.resize(numbers(ghosts));
+            gn_.resize(numbers(ghosts));
+        });
+    }
+    void nothing_back() { gn_.zero(); }
+
     // After plan.
     void forward(std::int64_t n, const std::int32_t* species, OutputPlace place, Out<T> out) {
         const std::size_t layers = w_->layers.size();
@@ -510,6 +535,7 @@ public:
             const std::size_t k = part - 1;
             const LayerWeights<S, R>& y = w.layers[k];
             const Out<T> a = sums(k, n);
+            ghost_features(k, n, true);
             messages(n, k, false);
             const Out<T> h1 = features(k, n);
             copy_numbers(h1, In<T>(h_.data()), numbers(n));
@@ -522,7 +548,8 @@ public:
         }
         features_before(part, n);
         if (part < w.layers.size()) {
-            node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), w.layers[part].pre, n_.data());
+            node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), w.layers[part].pre, rows_,
+                                                     n_.data());
             MDAPY_LAUNCHED();
             return;
         }
@@ -562,8 +589,8 @@ public:
             // h2_, v_, gate_, z_ and hid_ are those of the last layer
         } else {
             const std::size_t k = layers - part;
-            node_normalize_reverse<S, T><<<atoms(n), S::C>>>(n, h_.data(), w.layers[k].pre, gn_.data(),
-                                                             gh_.data(), scale_bar_.data());
+            node_normalize_reverse<S, T><<<atoms(n), S::C>>>(n, h_.data(), w.layers[k].pre, rows_,
+                                                             gn_.data(), gh_.data(), scale_bar_.data());
             MDAPY_LAUNCHED();
             if constexpr (kJets) atom_sums(n, kScales, scale_bar_.data(), bar->layers[k].pre);
             // gh_ = dE / d (the features before layer k) from here on
@@ -592,8 +619,9 @@ public:
                          S::C, false);
         }
         features_before(k, n);
-        node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), y.pre, n_.data());
+        node_normalize<S, T><<<atoms(n), S::C>>>(n, h_.data(), y.pre, rows_, n_.data());
         MDAPY_LAUNCHED();
+        ghost_features(k, n, false);
         messages(n, k, true, bar);
         return gh_.data();
     }
@@ -603,17 +631,21 @@ public:
         w_ = &w;
         const auto un = static_cast<std::size_t>(n);
         const std::size_t all = numbers(n), count = w_->layers.size();
+        const auto more = static_cast<std::size_t>(ghosts_);
         const int hidden = w_->hidden, ffn = w_->ffn;
         first_h_.resize(un * S::C);
         h1_.resize(all * count);
-        for (Store<T>* b : {&h_, &h2_, &n_, &v_, &gh_, &ga_, &gn_}) b->resize(all);
+        for (Store<T>* b : {&h_, &h2_, &v_, &gh_, &ga_}) b->resize(all);
+        for (Store<T>* b : {&n_, &gn_}) b->resize(all + more * kFeatures);
+        ghost_n_.resize(more * (S::C + (count - 1) * kFeatures));
         a_.resize(kJets ? all * count : all);
         z_.resize(un * ffn);
         gz_.resize(un * ffn);
         hid_.resize(un * hidden_pitch(ffn));
         gate_.resize(un * S::L * S::C);
         ggate_.resize(un * S::L * S::C);
-        for (Store<T>* b : {&part_i_, &part_j_, &g_i_, &g_j_}) b->resize(un * hidden);
+        for (Store<T>* b : {&part_i_, &g_i_}) b->resize(un * hidden);
+        for (Store<T>* b : {&part_j_, &g_j_}) b->resize((un + more) * hidden);
         if constexpr (kJets) {
             scale_bar_.resize(un * kScales);
             path_bar_.resize(un * std::max(w_->paths, 1) * S::C);
@@ -688,6 +720,19 @@ private:
     // the sums of the messages of layer k: with Jets each layer has its own
     Out<T> sums(std::size_t k, std::int64_t n) {
         return a_.data() + (kJets ? static_cast<std::int64_t>(k) * n * kFeatures : 0);
+    }
+    // The n of the ghosts that layer k reads, which came after the part before: kept for
+    // the reverse, or back in n_, whose room update takes meanwhile.
+    void ghost_features(std::size_t k, std::int64_t n, bool keep_them) {
+        if (ghosts_ == 0) return;
+        const std::int64_t before = k == 0 ? 0 : S::C + (static_cast<std::int64_t>(k) - 1) * kFeatures;
+        const Out<T> held = ghost_n_.data() + ghosts_ * before;
+        for (int l = 0; l <= degrees_read(static_cast<int>(k)); ++l) {
+            const Out<T> there = held + S::node(ghosts_, 0, l, 0);
+            const Out<T> here = n_.data() + S::node(rows_, n, l, 0);
+            const auto count = static_cast<std::size_t>(ghosts_) * (2 * l + 1) * S::C;
+            copy_numbers(keep_them ? there : here, In<T>(keep_them ? here : there), count);
+        }
     }
     // the places of a gradient are its own
     static R* out_of(const R* p) { return const_cast<R*>(p); }
@@ -789,7 +834,7 @@ private:
         const auto nothing = [](const char*) {};
         // degree 0 of n_ is its first (n, C)
         maps.forward(y.att_i, S::C, n, n_.data(), S::C, part_i_.data(), H, false);
-        maps.forward(y.att_j, S::C, n, n_.data(), S::C, part_j_.data(), H, false);
+        maps.forward(y.att_j, S::C, rows_, n_.data(), S::C, part_j_.data(), H, false);
         if (reverse) {
             gn_.zero();
             g_i_.zero();
@@ -802,7 +847,7 @@ private:
             const std::int64_t begin = c.begin, count = c.edges;
             if (count > 0 && !keep_wigner_) wigner(begin, count);
             constexpr std::int64_t gain = E::kGains * E::K;
-            EdgeInputs<T> in{n, first_.data(), i_.data(), j_.data(), matrices().data(),
+            EdgeInputs<T> in{n, rows_, first_.data(), i_.data(), j_.data(), matrices().data(),
                              keep_wigner_ ? 0 : begin, n_.data(), gains_.data() - begin * gain,
                              weights_.data(), y.maps, o_.data(), gy_.data()};
             const Attention<T> attention{begin, c.edges, H, S::W, y.att_w, y.att_b,
@@ -888,7 +933,7 @@ private:
             MDAPY_LAUNCHED();
         }
         maps.reverse(y.att_i, S::C, n, g_i_.data(), H, gn_.data(), S::C, true);
-        maps.reverse(y.att_j, S::C, n, g_j_.data(), H, gn_.data(), S::C, true);
+        maps.reverse(y.att_j, S::C, rows_, g_j_.data(), H, gn_.data(), S::C, true);
     }
 
     // The gradient by the maps of the orders, from o and gy of a chunk.
@@ -933,7 +978,7 @@ private:
         const int ffn = w_->ffn;
         node_products<S, T><<<atoms(n), S::C>>>(n, features(k, n), y.prod, products(y), h2_.data());
         MDAPY_LAUNCHED();
-        node_normalize<S, T><<<atoms(n), S::C>>>(n, h2_.data(), y.norm, n_.data());
+        node_normalize<S, T><<<atoms(n), S::C>>>(n, h2_.data(), y.norm, n, n_.data());
         MDAPY_LAUNCHED();
         maps.forward(y.ffn1, S::C, n, n_.data(), S::C, z_.data(), ffn, false);
         hidden_values<T><<<blocks(n * (ffn / 4)), kBlock>>>(n, ffn, OneBias<R>{y.ffn1_b}, z_.data(),
@@ -970,7 +1015,7 @@ private:
         MDAPY_LAUNCHED();
         if constexpr (kJets) {
             // n_ again, what the net of the atoms read
-            node_normalize<S, T><<<atoms(n), S::C>>>(n, h2_.data(), y.norm, n_.data());
+            node_normalize<S, T><<<atoms(n), S::C>>>(n, h2_.data(), y.norm, n, n_.data());
             MDAPY_LAUNCHED();
             const LayerWeights<S, R>& to = bar->layers[k];
             for (int l = 1; l <= S::L; ++l) {
@@ -986,7 +1031,7 @@ private:
             atom_sums(n, ffn, JetsIn<R>(gz_.data()).d, to.ffn1_b);
         }
         maps.reverse(y.ffn1, S::C, n, gz_.data(), ffn, gn_.data(), S::C, false);
-        node_normalize_reverse<S, T><<<atoms(n), S::C>>>(n, h2_.data(), y.norm, gn_.data(),
+        node_normalize_reverse<S, T><<<atoms(n), S::C>>>(n, h2_.data(), y.norm, n, gn_.data(),
                                                          gh_.data(), scale_bar_.data());
         MDAPY_LAUNCHED();
         if constexpr (kJets) atom_sums(n, kScales, scale_bar_.data(), bar->layers[k].norm);
@@ -1001,6 +1046,7 @@ private:
 
     const Weights* w_ = nullptr;
     const std::int32_t* species_ = nullptr;
+    std::int64_t ghosts_ = 0, rows_ = 0;  // rows_: the atoms and the ghosts
 
     // the edges
     std::int64_t edges_ = 0;
@@ -1011,6 +1057,7 @@ private:
     // the atoms
     Store<T> first_h_, h1_, h_, h2_, n_, v_, a_, gh_, ga_, gn_;
     Store<T> z_, gz_, hid_, gate_, ggate_, part_i_, part_j_, g_i_, g_j_;
+    Store<T> ghost_n_;  // those of ghost_features, layer after layer
     // a chunk
     Store<T> o_, y_, gy_, gains_, ggains_, gweights_, ez_, eh_, az_, gez_, gaz_, scores_, ah_;
     std::size_t rooms_ = 0;  // the edges these were planned for
@@ -1018,7 +1065,7 @@ private:
     Buffer<R> scale_bar_, path_bar_, e_i_, e_j_, ones_;
     // kept
     bool keep_wigner_ = true;
-    std::size_t planned_atoms_ = 0, planned_edges_ = 0;
+    std::size_t planned_atoms_ = 0, planned_rows_ = 0, planned_edges_ = 0;
     Kept<R> own_kept_;
 };
 

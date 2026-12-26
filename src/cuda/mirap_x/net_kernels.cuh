@@ -53,7 +53,7 @@ template <class T>
 struct NetEdges {
     const int* first;
     int *i, *j;
-    int* back;     // the place of the reverse in to_reverse
+    int* back;     // the place of the reverse in to_reverse, or -1
     Out<T> rij;        // (edges, 3)
     Out<T> radial;     // (edges, basis_pitch): chi f_k
     Out<T> chi;        // (edges)
@@ -69,7 +69,7 @@ struct NetEdges {
 template <class T>
 __global__ void net_edges(EquivariantPairs<T> p, NetEdges<T> e) {
     const std::int64_t i = atom_index();
-    if (i >= p.n) return;
+    if (i >= p.atoms) return;
     T sum = 0;
     for (int k = 0; k < p.count[i] && k < p.cap; ++k) {
         const Real4<T> v = p.pairs[k * p.n + i];
@@ -78,7 +78,9 @@ __global__ void net_edges(EquivariantPairs<T> p, NetEdges<T> e) {
         const std::int64_t at = e.first[i] + k;
         e.i[at] = static_cast<int>(i);
         e.j[at] = j;
-        e.back[at] = static_cast<int>(p.where[reverse] * p.n + j);
+        // (none: a ghost whose kernel rounds a pair at the cutoff apart)
+        const std::int64_t place = p.where[reverse];
+        e.back[at] = place < 0 ? -1 : static_cast<int>(place * p.n + j);
         e.rij[3 * at] = v.x;
         e.rij[3 * at + 1] = v.y;
         e.rij[3 * at + 2] = v.z;
@@ -97,11 +99,12 @@ __global__ void net_edges(EquivariantPairs<T> p, NetEdges<T> e) {
 }
 
 // The derivatives by the vectors of the pairs, from those by the radial
-// numbers and the tilts of the frames.
+// numbers and the tilts of the frames. A ghost has no energy here: zero at the
+// place where the edge from it would write.
 template <class T>
 __global__ void net_pairs(EquivariantPairs<T> p, NetEdges<T> e) {
     const std::int64_t i = atom_index();
-    if (i >= p.n) return;
+    if (i >= p.atoms) return;
     const T norm = e.norm[i];
     const T own = -e.g_norm[i] * norm * norm * norm;  // dE / d (sum chi^2), twice
     double sum[3] = {0, 0, 0};
@@ -126,7 +129,8 @@ __global__ void net_pairs(EquivariantPairs<T> p, NetEdges<T> e) {
         t.y = g * y + a * R[0][1] + b * R[1][1];
         t.z = g * z + a * R[0][2] + b * R[1][2];
         t.w = 0;
-        p.to_reverse[e.back[at]] = t;
+        if (e.back[at] >= 0) p.to_reverse[e.back[at]] = t;
+        if (e.j[at] >= p.atoms) p.to_reverse[(at - e.first[i]) * p.n + i] = Real4<T>{};
         sum[0] += t.x;
         sum[1] += t.y;
         sum[2] += t.z;
@@ -356,9 +360,11 @@ __device__ __forceinline__ T node_load(std::int64_t atoms, std::int64_t i, int c
     return R(1) / sqrt(block_total<S::C>(mean, room) + R(kNormEpsilon));
 }
 
-// n = h scale / rms, the scales by degree and channel.
+// n = h scale / rms, the scales by degree and channel. n has rows atoms, the others
+// after these.
 template <class S, class T>
-__global__ void node_normalize(std::int64_t atoms, In<T> h, const Plain<T>* scale, Out<T> n) {
+__global__ void node_normalize(std::int64_t atoms, In<T> h, const Plain<T>* scale, std::int64_t rows,
+                               Out<T> n) {
     __shared__ T room[S::C / kLanes];
     const int c = static_cast<int>(threadIdx.x);
     const std::int64_t i = blockIdx.x;
@@ -368,7 +374,7 @@ __global__ void node_normalize(std::int64_t atoms, In<T> h, const Plain<T>* scal
         constexpr int l = decltype(degree)::value;
         const T s = inverse * scale[l * S::C + c];
 #pragma unroll
-        for (int k = 0; k <= 2 * l; ++k) n[S::node(atoms, i, l, k) + c] = x[l * l + k] * s;
+        for (int k = 0; k <= 2 * l; ++k) n[S::node(rows, i, l, k) + c] = x[l * l + k] * s;
     });
 }
 
@@ -406,10 +412,10 @@ __device__ __forceinline__ void node_through(const T* x, T inverse, const Plain<
     });
 }
 
-// gh += from gn = dE / dn.
+// gh += from gn = dE / dn, of rows atoms as n.
 template <class S, class T>
-__global__ void node_normalize_reverse(std::int64_t atoms, In<T> h, const Plain<T>* scale, In<T> gn,
-                                       Out<T> gh, Plain<T>* bar) {
+__global__ void node_normalize_reverse(std::int64_t atoms, In<T> h, const Plain<T>* scale,
+                                       std::int64_t rows, In<T> gn, Out<T> gh, Plain<T>* bar) {
     __shared__ T room[S::C / kLanes];
     const int c = static_cast<int>(threadIdx.x);
     const std::int64_t i = blockIdx.x;
@@ -418,7 +424,7 @@ __global__ void node_normalize_reverse(std::int64_t atoms, In<T> h, const Plain<
     each_degree<S::L>([&](auto degree) {
         constexpr int l = decltype(degree)::value;
 #pragma unroll
-        for (int k = 0; k <= 2 * l; ++k) g[l * l + k] = gn[S::node(atoms, i, l, k) + c];
+        for (int k = 0; k <= 2 * l; ++k) g[l * l + k] = gn[S::node(rows, i, l, k) + c];
     });
     node_through<S>(x, inverse, scale, c, g, room, bar + i * ((S::L + 1) * S::C));
     each_degree<S::L>([&](auto degree) {

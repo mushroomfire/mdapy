@@ -47,7 +47,8 @@ inline std::vector<EdgeChunk> edge_chunks(const int* first, int atoms, int limit
 // the orders, of the model's degrees.
 template <class T>
 struct EdgeInputs {
-    std::int64_t atoms;
+    std::int64_t atoms;        // of the sums a and ga
+    std::int64_t rows;         // of the features n and gn: the atoms, then their ghosts
     const int *first, *i, *j;  // the edges of atom a: first[a] .. first[a + 1] - 1
     In<T> wigner;              // edge_wigner of the edges from wigner_begin on
     std::int64_t wigner_begin;
@@ -84,7 +85,7 @@ void edge_inputs(const EdgeChunk& c, const EdgeInputs<T>& in, Mark& mark) {
     if (c.edges == 0) return;
     constexpr int per_block = kEdgeRounds * kEdgeGroups * kLanes / (S::K / 4);
     gather_rotate<S, T><<<(c.edges + per_block - 1) / per_block, kEdgeThreads>>>(
-        c.begin, c.edges, in.atoms, in.i, in.j, in.wigner, in.wigner_begin, in.gains, in.n, in.o);
+        c.begin, c.edges, in.rows, in.i, in.j, in.wigner, in.wigner_begin, in.gains, in.n, in.o);
     mark("gather_rotate");
 }
 
@@ -125,7 +126,7 @@ void edge_reverse_inputs(const EdgeChunk& c, const EdgeInputs<T>& in, In<T> go, 
                          Out<T> ggains, Out<T> tilts, Mark& mark) {
     if (c.edges == 0) return;
     gather_rotate_reverse<S, T><<<c.atoms, kEdgeThreads>>>(
-        c.begin, c.edges, in.atoms, c.first_atom, in.first, in.j, in.wigner, in.wigner_begin,
+        c.begin, c.edges, in.rows, c.first_atom, in.first, in.j, in.wigner, in.wigner_begin,
         in.gains, in.n, go, gn, ggains, tilts);
     mark("gather_rotate reverse");
 }

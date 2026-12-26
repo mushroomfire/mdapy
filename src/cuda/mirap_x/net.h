@@ -10,18 +10,20 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 
 #include "calculators/mirap.h"
+#include "cuda/cuda.h"
 #include "cuda/device.cuh"
 
 namespace mdapy::cuda {
 
 // The atoms and their packed pairs, as Run of cuda/mirap.cu: entry k of atom i
-// at k * n + i.
+// at k * n + i. The first atoms of the n have energies, the others are ghosts.
 template <class Real>
 struct EquivariantPairs {
-    std::int64_t n, pitch;
+    std::int64_t n, atoms, pitch;
     const std::int32_t* species;
     int types;
     int cap;                      // the pairs of an atom held at most
@@ -40,8 +42,18 @@ public:
     virtual ~EquivariantNet() = default;
     // The message layers. forward and backward are done in parts, 0 .. layers() of
     // each, one after the other with the same arguments; between two of them the
-    // neighbors' part of a layer is due (cuda/mirap_x/layers.cuh).
+    // ghosts' part of a layer is due (cuda/mirap_x/layers.cuh): move(k, false) after
+    // part k of forward, move(k, true) after the part of backward that ends with layer k.
     virtual int layers() const = 0;
+    virtual Move move(int layer, bool back) = 0;
+    // Before a computation of n atoms, and the rooms it cannot do without: where the
+    // memory is short, what is kept to save time goes. make may be called twice.
+    virtual void begin(std::int64_t n) = 0;
+    virtual void necessary(const std::function<void()>& make) = 0;
+    // For a process that has ghosts alone, in place of forward and of each part of
+    // backward but the last: room for what moves, and zeros.
+    virtual void ghosts_alone(std::int64_t ghosts) = 0;
+    virtual void nothing_back() = 0;
     // Room for the features h^0 of n atoms, (n, C), which forward reads.
     virtual Real* inputs(std::int64_t n, std::int64_t pitch) = 0;
     // The features (C, pitch) of the atoms for the fitting net, after the last part.

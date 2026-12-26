@@ -10,10 +10,13 @@ fail, each with its own error. late: process 1 fails after the last sum, and
 the others know. phonons: process 1 fails at its wave vector of the phonons, of
 a DFT that computes nothing. log: the main process cannot write the log.
 gpu: the GPU refuses memory to process 1 at the start of a dynamics there.
+gpu x: the same in the first stage of MIRAP-X, before the processes exchange.
 "dynamics|beads|minimize|neb start|middle|every": the potential of process 1
 fails at its first forces or at some later step, or that of every process."""
 
 import sys
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -27,6 +30,8 @@ from mdapy.core._together import together
 from mdapy.errors import InvalidParameter
 from mdapy.properties.electronic import electronic_structure
 from mdapy.simulation import MolecularDynamics, minimize, neb
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
 
 
 class Nothing(DFT):
@@ -116,6 +121,28 @@ try:
             _gpu.cuda()._refuse_beyond(1)
         with MolecularDynamics(crystal, eam) as md:
             md.run(5)
+    elif case == "gpu x":
+        from mdapy.calculators import MIRAP, _gpu
+        from mdapy.simulation._domain_device import DomainDeviceAtoms
+
+        from calculators.mirap_files_of_any_size import write_mirap
+
+        crystal = build_crystal("fcc", 3.56, elements="Ni", repeat=(12, 12, 12))
+        path = Path(tempfile.mkdtemp()) / "x.txt"
+        x = MIRAP(
+            write_mirap(path, [8, 6, 4], [3, 2], [16], equivariant={}), device="cuda"
+        )
+        evaluate = DomainDeviceAtoms._evaluate
+
+        def refused(self, *args):
+            if rank == 1:
+                _gpu.cuda()._refuse_beyond(1)
+            return evaluate(self, *args)
+
+        DomainDeviceAtoms._evaluate = refused
+        with MolecularDynamics(crystal, x) as md:
+            md.run(5)
+        raise AssertionError("no memory was refused")
     elif " " in case:
         simulate(*case.split())
     with together(comm):

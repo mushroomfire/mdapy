@@ -107,7 +107,8 @@ struct Run {
     std::int64_t m;         // the atoms that have energies, the first; n but for those of a
                             // process whose ghosts are others' to compute (Mirap::thin)
     std::int64_t pitch;     // of input, input_bar and the buffers of the fitting nets: m,
-                            // or n with message layers, rounded up to four (product_pitch)
+                            // or n with the message layers of XL, rounded up to four
+                            // (product_pitch)
     const std::int32_t* species;  // of the atoms
     int cap;                // the angular pairs of an atom held at most
     Real4<Real>* angular;   // (cap, n): the vector of each angular pair; w: the neighbor's species
@@ -3424,10 +3425,9 @@ public:
     // atom gathers from the energies of its neighbors, go back to their atoms.
     // With message layers, in stages: each layer takes the features of the
     // ghosts from their atoms, and on the way back dE / dh of the ghosts goes
-    // to them. The equivariant layers of MIRAP-X exchange nothing: their ghosts
-    // reach further and are computed whole. Magnetic models run on one process
-    // (fits).
-    bool thin() const override { return !magnetic() && !net_; }
+    // to them; the equivariant layers of MIRAP-X, the normalized features that
+    // each reads and dE / d these. Magnetic models run on one process (fits).
+    bool thin() const override { return !magnetic(); }
     void release_kept() override {
         if (net_) net_->release();
     }
@@ -3451,10 +3451,11 @@ public:
     // All of these arrays are allocated in the first step: none of the others
     // moves them.
     std::vector<Move> moves(int stage, bool atomic) override {
-        const int layers = static_cast<int>(model_.messages.size());
+        const int layers = steps() / 2;
         if (!thin() || stage < 0 || stage >= 2 * layers) return {};
         const bool back = stage >= layers;
         const int k = back ? 2 * layers - 1 - stage : stage;
+        if (net_) return {net_->move(k, back)};
         const int features = model_.messages[k].features;
         Move move{back, std::is_same_v<Real, float>, {}};
         if (back) {
@@ -3558,6 +3559,10 @@ public:
     // those of others, get nothing from it.
     void nothing(int at, Atoms::Impl& a, bool energy, bool virial, bool atomic) {
         const int layers = static_cast<int>(model_.messages.size());
+        if (net_) {
+            if (at == 0) net_->ghosts_alone(a.n);
+            if (at >= net_->layers() && at < 2 * net_->layers()) net_->nothing_back();
+        }
         if (at >= layers && at < 2 * layers) {
             layers_[2 * layers - 1 - at].hbar.zero();
             if (virial && atomic && layers == 1) directions_.zero();
@@ -3666,9 +3671,18 @@ private:
     }
 
     // The buffers of a computation (after size) of the energies of the first
-    // centers atoms, and those of the message layers into views.
+    // centers atoms, and those of the message layers into views; for them the
+    // equivariant layers give up what they keep where the memory is short.
     Run<Real> buffers(Atoms::Impl& a, Neighbors::Impl& l, std::vector<Layer<Real>>& views,
                       std::int64_t centers) {
+        if (!net_) return buffers_of(a, l, views, centers);
+        Run<Real> r{};
+        net_->begin(centers);
+        net_->necessary([&] { r = buffers_of(a, l, views, centers); });
+        return r;
+    }
+    Run<Real> buffers_of(Atoms::Impl& a, Neighbors::Impl& l, std::vector<Layer<Real>>& views,
+                         std::int64_t centers) {
         const MirapModel& m = model_;
         const std::int64_t n = a.n;
         const auto un = static_cast<std::size_t>(n), um = static_cast<std::size_t>(centers);
@@ -3686,7 +3700,7 @@ private:
         abar_.resize(um * (m.angular_size + 1));
         radj_.resize(un * m.types * radj_pitch(m.basis));
         // dE / dh is of the ghosts too
-        const std::int64_t pitch = product_pitch(messages ? n : centers);
+        const std::int64_t pitch = product_pitch(m.messages.empty() ? centers : n);
         const auto upitch = static_cast<std::size_t>(pitch);
         input_.resize(upitch * m.net_inputs);
         input_bar_.resize(upitch * m.net_inputs);
@@ -3863,15 +3877,15 @@ private:
     // after them into the input; and backwards, dE / d input through them added
     // to input_bar, the derivatives by the vectors of the pairs into tmb and fm.
     EquivariantPairs<Real> equivariant_pairs(const Run<Real>& r) const {
-        return {r.n, r.pitch, r.species, tables_.types, r.capm, tables_.takeover, r.mpairs, r.mrj,
+        return {r.n, r.m, r.pitch, r.species, tables_.types, r.capm, tables_.takeover, r.mpairs, r.mrj,
                 r.nm, r.mwhere, r.tmb, r.fm};
     }
     // Both in the parts of EquivariantNet.
     void equivariant_forward(const Run<Real>& r, int part) {
         const calculators::MirapEquivariant& x = model_.equivariant;
         if (part == 0) {
-            product(r.n, r.pitch, x.channels, x.inputs, r.input, init_, Unchanged{},
-                    ToRows<Real>{net_->inputs(r.n, r.pitch), init_b_, r.species, x.channels});
+            product(r.m, r.pitch, x.channels, x.inputs, r.input, init_, Unchanged{},
+                    ToRows<Real>{net_->inputs(r.m, r.pitch), init_b_, r.species, x.channels});
         }
         net_->forward(part, equivariant_pairs(r), r.input + x.offset * r.pitch);
     }
@@ -3879,7 +3893,7 @@ private:
         const calculators::MirapEquivariant& x = model_.equivariant;
         const Real* bar = net_->backward(part, equivariant_pairs(r), r.input_bar + x.offset * r.pitch);
         if (part < net_->layers()) return;
-        product(r.n, r.pitch, x.inputs, x.channels, bar, init_t_, Unchanged{},
+        product(r.m, r.pitch, x.inputs, x.channels, bar, init_t_, Unchanged{},
                 IntoInputs<Real>{r.input_bar, r.pitch, true});
     }
     // Step `at` of these layers, the fitting net between the two passes.

@@ -182,11 +182,14 @@ lower, or to `0`.
 virials of its atoms only add up to the total virial and do not give the heat flux. Monte
 Carlo swaps of atoms and `descriptors` do not work with it either.
 
-**Several GPUs.** On [several processes](../processes.md#with-a-gpu-each) the results are
-the same, but each GPU also computes all layers for its ghosts, the copies of atoms around
-its part of the box. For the released models, with a cutoff of 6 Å and 4 layers of 5 Å, the
-ghosts reach 52 Å to each side. With such a reach, MIRAP-X gains little from several GPUs
-unless the box is much larger.
+**Several GPUs.** A simulation can run on [several
+processes](../processes.md#with-a-gpu-each) with a GPU each, and its results are the same to
+rounding. Each GPU computes the layers only for the atoms in its part of the box. It needs
+copies of the atoms around that part, called ghosts, up to the cutoff, which is 6 Å for the
+released models, plus the skin. The GPUs exchange the features of the ghosts before each
+layer. The intermediate values are also divided among the GPUs, so more of them fit into the
+memory. With 16,384 atoms, a step took 1052 ms on one V100, 543 ms on two and 288 ms on four.
+The [performance page](../../performance/gpu.md#mirap) also lists the memory in use.
 
 ## Errors
 

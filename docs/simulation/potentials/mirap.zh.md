@@ -113,7 +113,7 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 
 **不支持的功能。** Green–Kubo 和 HNEMD 会拒绝 MIRAP-X 模型，因为它的原子维里只保证加起来等于总维里，不能用来计算热流。蒙特卡洛交换原子和 `descriptors` 也不能用于这类模型。
 
-**多块 GPU。** 在[多个进程](../processes.md#with-a-gpu-each)上结果相同，但每块 GPU 还要为幽灵原子计算所有的层。幽灵原子是自己那部分盒子周围的原子的副本。已发布的模型，截断半径是 6 Å，再加上 4 层、每层 5 Å，所以幽灵原子要向每一侧延伸 52 Å。范围这么大，除非盒子比它大得多，否则 MIRAP-X 用多块 GPU 快不了多少。
+**多块 GPU。** 模拟可以在[多个进程](../processes.md#with-a-gpu-each)上运行，每个进程用一块 GPU，结果相同，只差舍入误差。每块 GPU 只为自己那部分盒子中的原子计算各层。它还需要这部分周围的原子的副本，也就是幽灵原子，范围是截断半径（已发布的模型是 6 Å）再加 skin。在每一层之前，各块 GPU 交换幽灵原子的特征。中间结果也分摊到各块 GPU 上，所以显存能放下更多。体系有 16,384 个原子时，每一步在一块 V100 上用 1052 ms，两块用 543 ms，四块用 288 ms。占用的显存也列在[性能页](../../performance/gpu.md#mirap)中。
 
 ## 错误 { #errors }
 
@@ -131,4 +131,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu 等 (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 2cdf1ea8fcb9 -->
+<!-- translated from 50ef00a716dd -->

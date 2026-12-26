@@ -2666,11 +2666,61 @@
 </table>
 <p>MIRAP 的每个案例运行一次，只有 256 000 个原子的等压案例运行两次，表中是平均值。</p>
 <p>XL 需要很多显存。用混合精度时，一块 32 GB 的 V100 可以容纳 1 000 188 个这种合金的原子，等容和等压都可以。四块在等容时可以容纳 3 456 000 个原子，每块 864 000 个。这些是试过的最大规模，已经用了 31 GiB，剩余的显存很少。这些模拟有 220 步，因为重建近邻列表时，占用的显存会增加。</p>
+<p>最后一个表是 <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> 的结果，用已发布的模型 <code>mirap-x-omat</code>。合金和 GPU 都相同，体积不变，矩阵乘法由 cuBLAS 计算。显存是占用最多的那块 GPU 的用量。每个案例运行两次，表中是平均值：</p>
+<table>
+<thead>
+<tr>
+<th>原子数</th>
+<th style="text-align: right;">GPU 数</th>
+<th style="text-align: right;">X</th>
+<th style="text-align: right;">显存</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16,384</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1052</td>
+<td style="text-align: right;">18.5 GiB</td>
+</tr>
+<tr>
+<td>16,384</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">543 (97 %)</td>
+<td style="text-align: right;">10.3 GiB</td>
+</tr>
+<tr>
+<td>16,384</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">288 (91 %)</td>
+<td style="text-align: right;">6.0 GiB</td>
+</tr>
+<tr>
+<td>32,000</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2283</td>
+<td style="text-align: right;">29.7 GiB</td>
+</tr>
+<tr>
+<td>32,000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1062 (108 %)</td>
+<td style="text-align: right;">18.4 GiB</td>
+</tr>
+<tr>
+<td>32,000</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">549 (104 %)</td>
+<td style="text-align: right;">10.1 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>32 000 个原子时，效率超过 100 %。这是因为一块 GPU 放不下这么多原子的全部中间结果，有一部分要重新计算，而两块 GPU 能全部放下。如果完全不保留中间结果（<code>MDAPY_MIRAP_KEEP=0</code>），这 32 000 个原子在 1、2 和 4 块 GPU 上分别需要 4.7、3.4 和 2.6 GiB，每步用 2962、1502 和 776 ms。这几个案例只运行了一次。</p>
 <h3 id="how-it-was-measured_1">测量方法<a class="headerlink" href="#how-it-was-measured_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>与 KOKKOS 的比较</strong>在能量守恒的条件下进行，skin 为 1 Å。MDAPY 先在一块 GPU 上模拟 50 步，两个程序都从这个状态出发，对 300 步计时。对于 EAM、Lennard-Jones 和 Morse，KOKKOS 用全近邻列表，不使用牛顿第三定律；Stillinger–Weber 和 Tersoff 需要该定律，所以使用它，并用半近邻列表。</li>
 <li><strong>NEP</strong> 从 600 K 开始，以 2 fs 的时间步长模拟 30 步。然后从得到的状态出发，对随后的 100 步计时。</li>
-<li><strong>MIRAP</strong> 在 600 K 的恒定温度下模拟，时间步长 1 fs。先模拟 20 步，然后计时。S、M 和 L 计时 100 步，256 000 个原子时计时 200 步。XL 计时 50 步，256 000 个原子时以及一块 GPU 上 1 000 188 个原子时计时 100 步。等压模拟的压强为 0 GPa。</li>
+<li><strong>MIRAP</strong> 在 600 K 的恒定温度下模拟，时间步长 1 fs。先模拟 20 步，然后计时。S、M 和 L 计时 100 步，256 000 个原子时计时 200 步。XL 计时 50 步，256 000 个原子时以及一块 GPU 上 1 000 188 个原子时计时 100 步。X 计时 20 步，不保留中间结果时计时 10 步。等压模拟的压强为 0 GPa。</li>
 </ul>
 <h3 id="running-it_1">运行<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
 <p>脚本是源码仓库中的 <code>benchmarks/gpus.py</code>，它运行 <code>benchmarks/gpu.py</code> 的一个案例。命令 <code>start</code> 把两个程序共同的起始原子和 LAMMPS 的输入写入一个文件夹，势函数的文件也放在这个文件夹中。命令 <code>mdapy</code> 在你启动的那些进程上给 MDAPY 计时：</p>
@@ -2680,7 +2730,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.run
 </code></pre></div>
-<!-- translated from 58f3207b26bb -->
+<!-- translated from bfc47c3f6bb5 -->
 
 
 

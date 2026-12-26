@@ -2613,7 +2613,7 @@
 </table>
 <p><strong>多个进程共用一块 GPU。</strong> 同一个分子动力学模拟或能量最小化的各个进程会平分这块 GPU 的显存。在多个进程上运行的并行回火、<code>neb</code> 和路径积分不会这样做。如果它们的进程共用一块 GPU，请把 <code>MDAPY_MIRAP_KEEP</code> 设得更小，或设为 <code>0</code>。</p>
 <p><strong>不支持的功能。</strong> Green–Kubo 和 HNEMD 会拒绝 MIRAP-X 模型，因为它的原子维里只保证加起来等于总维里，不能用来计算热流。蒙特卡洛交换原子和 <code>descriptors</code> 也不能用于这类模型。</p>
-<p><strong>多块 GPU。</strong> 在<a href="../../processes/#with-a-gpu-each">多个进程</a>上结果相同，但每块 GPU 还要为幽灵原子计算所有的层。幽灵原子是自己那部分盒子周围的原子的副本。已发布的模型，截断半径是 6 Å，再加上 4 层、每层 5 Å，所以幽灵原子要向每一侧延伸 52 Å。范围这么大，除非盒子比它大得多，否则 MIRAP-X 用多块 GPU 快不了多少。</p>
+<p><strong>多块 GPU。</strong> 模拟可以在<a href="../../processes/#with-a-gpu-each">多个进程</a>上运行，每个进程用一块 GPU，结果相同，只差舍入误差。每块 GPU 只为自己那部分盒子中的原子计算各层。它还需要这部分周围的原子的副本，也就是幽灵原子，范围是截断半径（已发布的模型是 6 Å）再加 skin。在每一层之前，各块 GPU 交换幽灵原子的特征。中间结果也分摊到各块 GPU 上，所以显存能放下更多。体系有 16,384 个原子时，每一步在一块 V100 上用 1052 ms，两块用 543 ms，四块用 288 ms。占用的显存也列在<a href="../../../performance/gpu/#mirap">性能页</a>中。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>文件格式不对或无法解压时，<code>MIRAP</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.FileFormatError"><code>FileFormatError</code></a>，文件不存在时抛出 <code>FileNotFoundError</code>。读取 MIRAP-X 模型却没有设 <code>device="cuda"</code> 时，抛出 <code>InvalidParameter</code>。</p>
 <p>体系没有 <code>element</code> 列，或者用磁性模型时没有 <code>magmoms</code> 列，<code>compute</code> 会抛出 <code>MissingProperty</code>。在下面几种情况会抛出 <code>InvalidParameter</code>：</p>
@@ -2628,7 +2628,7 @@
 <p class="admonition-title">请引用</p>
 <p><a href="../../../reference/references/#wu2026mirap">Wu 等 (2026)</a>，以及所用模型的论文。</p>
 </div>
-<!-- translated from 2cdf1ea8fcb9 -->
+<!-- translated from 50ef00a716dd -->
 
 
 

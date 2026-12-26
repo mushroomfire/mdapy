@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- Faster: molecular dynamics with [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) on several
+  GPUs. Each GPU now computes the message layers only for its own atoms, and the GPUs exchange the
+  features of the ghosts. The ghosts of the released models reach 6 Å and the skin, and no longer
+  52 Å. With 16,384 atoms, a step takes 1052 ms on one V100 (PCIe), 543 ms on two and 288 ms on
+  four. Before, it took 3066 ms on two and 7945 ms on four. The results are the same to rounding.
+
 ## 2.4.0rc1
 
 The first release candidate of MDAPY 2.4. Its features are complete; what follows before 2.4.0 are

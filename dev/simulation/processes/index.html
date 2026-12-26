@@ -2582,10 +2582,9 @@ MEAM and NEP they send the forces on the ghosts back to the atoms.</p>
 <p>MIRAP on the processor computes the atoms and the ghosts together and needs a longer reach,
 twice the sum of its cutoff and the cutoffs of its message layers. For the models of mirap
 with a cutoff of 6 Å this is 12 Å without message layers and 24 Å for the XL models. <a href="#with-a-gpu-each">On a
-GPU</a> MIRAP needs only the cutoff, except for MIRAP-X. If a model has
-composition experts, they are merged for the composition of the whole system, not of each
-brick. <a href="../potentials/torch/">Models of PyTorch</a> are computed in the same way as MIRAP on the
-processor.</p>
+GPU</a> MIRAP needs only the cutoff. If a model has composition experts, they
+are merged for the composition of the whole system, not of each brick. <a href="../potentials/torch/">Models of
+PyTorch</a> are computed in the same way as MIRAP on the processor.</p>
 <p><strong>Moving atoms.</strong> In most steps the ghosts only follow their atoms. When the atoms or the
 box have changed so much that a pair could be missed, atoms that have left a brick go to the
 process of their new brick, and the ghosts are determined anew. In a box that does not
@@ -2656,13 +2655,13 @@ potential:</p>
 <td>the forces on the ghosts, back to their atoms, and their virials whenever virials are computed. For the message layers of MIRAP, such as the one of its size XL, also the features of the atoms to their ghosts, and on the way back the derivatives of the energy by the features of the ghosts. Under a heat field these come with three more numbers for each feature, for the virials of the atoms</td>
 </tr>
 <tr>
-<td>ADP, MEAM</td>
-<td>twice the cutoff</td>
-<td>nothing</td>
+<td><a href="../potentials/mirap/#mirap-x">MIRAP-X</a></td>
+<td>the cutoff</td>
+<td>the same as for MIRAP. Before each layer the ghosts receive the normalized features that the layer reads, and on the way back their atoms receive the derivatives of the energy by these features</td>
 </tr>
 <tr>
-<td><a href="../potentials/mirap/#mirap-x">MIRAP-X</a></td>
-<td>twice the sum of the cutoff and the cutoffs of its layers</td>
+<td>ADP, MEAM</td>
+<td>twice the cutoff</td>
 <td>nothing</td>
 </tr>
 </tbody>

@@ -2729,6 +2729,62 @@ alloy, at constant volume and at constant pressure. Four of them could hold 3 45
 constant volume, 864 000 on each. These are the largest sizes that were tried, and with 31 GiB
 in use they leave little room for more. These runs had 220 steps, because the memory grows
 when the neighbor list is built again.</p>
+<p>The last table is for <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> with the released
+model <code>mirap-x-omat</code>. The alloy and the GPUs are the same, the volume is constant, and cuBLAS
+computes the matrix products. The memory is that in use on the fullest GPU. Each case ran
+twice, and the table gives the mean:</p>
+<table>
+<thead>
+<tr>
+<th>Atoms</th>
+<th style="text-align: right;">GPUs</th>
+<th style="text-align: right;">X</th>
+<th style="text-align: right;">Memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16,384</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1052</td>
+<td style="text-align: right;">18.5 GiB</td>
+</tr>
+<tr>
+<td>16,384</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">543 (97 %)</td>
+<td style="text-align: right;">10.3 GiB</td>
+</tr>
+<tr>
+<td>16,384</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">288 (91 %)</td>
+<td style="text-align: right;">6.0 GiB</td>
+</tr>
+<tr>
+<td>32,000</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2283</td>
+<td style="text-align: right;">29.7 GiB</td>
+</tr>
+<tr>
+<td>32,000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1062 (108 %)</td>
+<td style="text-align: right;">18.4 GiB</td>
+</tr>
+<tr>
+<td>32,000</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">549 (104 %)</td>
+<td style="text-align: right;">10.1 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>With 32 000 atoms the efficiency is above 100 %. One GPU cannot keep all intermediate values of
+so many atoms and has to compute some of them again, while two GPUs can keep them all. If none
+are kept (<code>MDAPY_MIRAP_KEEP=0</code>), the 32 000 atoms need 4.7, 3.4 and 2.6 GiB on 1, 2 and 4 GPUs,
+and a step takes 2962, 1502 and 776 ms. These cases ran once.</p>
 <h3 id="how-it-was-measured_1">How it was measured<a class="headerlink" href="#how-it-was-measured_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>The comparison with KOKKOS</strong> ran at constant energy with a skin of 1 Å. MDAPY runs 50
@@ -2739,8 +2795,9 @@ when the neighbor list is built again.</p>
   timed the next 100 steps.</li>
 <li><strong>MIRAP</strong> ran at a constant temperature of 600 K with a time step of 1 fs. It ran 20 steps
   first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms. For XL, 50
-  steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. The runs at
-  constant pressure were at 0 GPa.</li>
+  steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For X, 20
+  steps were timed, or 10 when no intermediate values were kept. The runs at constant pressure
+  were at 0 GPa.</li>
 </ul>
 <h3 id="running-it_1">Running it<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
 <p>The script is <code>benchmarks/gpus.py</code> in the source repository, which runs a case of

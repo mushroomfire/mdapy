@@ -229,6 +229,25 @@ constant volume, 864 000 on each. These are the largest sizes that were tried, a
 in use they leave little room for more. These runs had 220 steps, because the memory grows
 when the neighbor list is built again.
 
+The last table is for [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) with the released
+model `mirap-x-omat`. The alloy and the GPUs are the same, the volume is constant, and cuBLAS
+computes the matrix products. The memory is that in use on the fullest GPU. Each case ran
+twice, and the table gives the mean:
+
+| Atoms | GPUs | X | Memory |
+|---|---:|---:|---:|
+| 16,384 | 1 | 1052 | 18.5 GiB |
+| 16,384 | 2 | 543 (97 %) | 10.3 GiB |
+| 16,384 | 4 | 288 (91 %) | 6.0 GiB |
+| 32,000 | 1 | 2283 | 29.7 GiB |
+| 32,000 | 2 | 1062 (108 %) | 18.4 GiB |
+| 32,000 | 4 | 549 (104 %) | 10.1 GiB |
+
+With 32 000 atoms the efficiency is above 100 %. One GPU cannot keep all intermediate values of
+so many atoms and has to compute some of them again, while two GPUs can keep them all. If none
+are kept (`MDAPY_MIRAP_KEEP=0`), the 32 000 atoms need 4.7, 3.4 and 2.6 GiB on 1, 2 and 4 GPUs,
+and a step takes 2962, 1502 and 776 ms. These cases ran once.
+
 ### How it was measured
 
 - **The comparison with KOKKOS** ran at constant energy with a skin of 1 Å. MDAPY runs 50
@@ -239,8 +258,9 @@ when the neighbor list is built again.
   timed the next 100 steps.
 - **MIRAP** ran at a constant temperature of 600 K with a time step of 1 fs. It ran 20 steps
   first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms. For XL, 50
-  steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. The runs at
-  constant pressure were at 0 GPa.
+  steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For X, 20
+  steps were timed, or 10 when no intermediate values were kept. The runs at constant pressure
+  were at 0 GPa.
 
 ### Running it
 

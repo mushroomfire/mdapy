@@ -2214,10 +2214,10 @@
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="o">**</span><span class="n">run</span><span class="p">)</span>  <span class="c1"># 达到平衡：晶格和元素排布</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">result</span> <span class="o">=</span> <span class="n">chemical_potential_difference</span><span class="p">(</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span> <span class="o">**</span><span class="n">run</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">),</span> <span class="mf">1000.0</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">md</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span> <span class="o">**</span><span class="n">run</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">),</span> <span class="mf">1000.0</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">result</span><span class="o">.</span><span class="n">excess</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># -0.800 和 0.003 eV，金减铜</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">result</span><span class="o">.</span><span class="n">forward</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">backward</span>  <span class="c1"># 只由一个方向得到：-0.801 和 -0.801 eV</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="n">result</span><span class="o">.</span><span class="n">excess</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">error</span>  <span class="c1"># -0.799 和 0.001 eV，金减铜</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">result</span><span class="o">.</span><span class="n">forward</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">backward</span>  <span class="c1"># 只由一个方向得到：-0.799 和 -0.802 eV</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">result</span><span class="o">.</span><span class="n">effective</span>  <span class="c1"># 每个方向约有多少个变化决定平均值</span>
 </code></pre></div>
 <p>把两个方向的能量变化画出来。两条曲线在能量变化等于自由能变化的地方相交。除了质量带来的一项，这就是要求的化学势差：</p>
@@ -2520,7 +2520,7 @@ F(N_A - 1, N_B + 1) - F(N_A, N_B) = -k_\mathrm{B} T \left[ \ln \frac{N_A}{N_B + 
 <p class="admonition-title">请引用</p>
 <p>改变元素的做法请引用 <a href="../../reference/references/#sindzingre1987">Sindzingre 等 (1987)</a>，结合两个方向的方法请引用 <a href="../../reference/references/#bennett1976">Bennett (1976)</a>。</p>
 </div>
-<!-- translated from 3d59514f0ccc -->
+<!-- translated from cb7b6e4eed66 -->
 
 
 

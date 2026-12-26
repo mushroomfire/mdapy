@@ -37,10 +37,10 @@ run = dict(
 )
 md.run(2000, **run)  # to equilibrium: the lattice and the arrangement
 result = chemical_potential_difference(
-    md.iterate(5000, save_every=250, **run), potential, ("Cu", "Au"), 1000.0
+    md.iterate(10000, save_every=250, **run), potential, ("Cu", "Au"), 1000.0
 )
-result.excess, result.error  # -0.800 and 0.003 eV, of gold minus copper
-result.forward, result.backward  # from each way alone: -0.801 and -0.801 eV
+result.excess, result.error  # -0.799 and 0.001 eV, of gold minus copper
+result.forward, result.backward  # from each way alone: -0.799 and -0.802 eV
 result.effective  # about how many changes of each way carry the average
 ```
 

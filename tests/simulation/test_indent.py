@@ -78,7 +78,6 @@ def cases(top, bottom, length):
 @pytest.mark.parametrize(
     "case", ["sphere", "corner", "cylinder", "high plane", "low plane", "inside"]
 )
-@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_the_same_runs_as_lammps(potentials, lammps_constants, case):  # noqa: F811
     eam, lmp = potentials
     if lmp is None:

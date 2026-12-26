@@ -219,7 +219,7 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 | | | 恒温器没有正的温度或没有可自由运动的原子；恒压器没有压强，或在 MDAPY 中所用计算器不给维里，或 `"nph"` 和 `"nphug"` 中原子没有温度 |
 | | | 盒子无法采用的恒压器：非全周期盒子中的 `"aniso"` 或 `"tri"`，前两个矢量方向不周期的盒子中的 `"xy"`，该轴不周期或不是 LAMMPS 形式的盒子中的 `"x"`、`"y"` 或 `"z"` |
 | | | `"nphug"` 给了两个压强、温度、Langevin 动力学、控制项、`"xy"`，或盒子非周期；`hugoniot` 不是三个数且体积为正，或给了其他系综；`"msst"` 的错误见[多尺度冲击技术](msst.md#errors) |
-| | 警告 | 运行不读取的其他选项：该系综没有的恒温器、恒压器或阻尼时间，或没有 `"langevin"` 恒温器时的 `seed` |
+| | 警告 | 运行不读取的其他选项：该系综没有的恒温器或恒压器，或没有 `"langevin"` 恒温器时的 `seed` |
 | | `CalculationFailed` | 在 MDAPY 中能量或力变为非有限值 |
 | `iterate` | `InvalidParameter` | 没有 `save_every`；它立即检查自身选项，`run` 的其余错误在读取帧时抛出 |
 | `run`、`iterate`、`velocities`、`command` | `InvalidParameter` | 在读取 `iterate` 的帧期间调用 |
@@ -229,4 +229,4 @@ shot = set_pka(warm, 5000.0, (1, 3, 5), element="Ta")
 !!! quote "请引用"
     使用 MDAPY 自己的动力学时：恒温器和恒压器引用 [Martyna et al. (1994)](../reference/references.md#martyna1994)、[Shinoda et al. (2004)](../reference/references.md#shinoda2004) 和 [Tuckerman et al. (2006)](../reference/references.md#tuckerman2006)；Langevin 动力学引用 [Bussi and Parrinello (2007)](../reference/references.md#bussi2007)。
 
-<!-- translated from e06467320b73 -->
+<!-- translated from c587b1e04fed -->

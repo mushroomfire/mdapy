@@ -1117,14 +1117,11 @@ def _check_unread(
     pressure: Any,
     barostat: str,
     thermostat: str,
-    thermostat_damping: Any,
-    barostat_damping: Any,
     seed: Any,
     beads: int,
 ) -> None:
     """Refuses a temperature or a pressure that the ensemble does not hold, and
     warns of the other options that nothing in the run reads."""
-    thermostats, barostats = ("nvt", "npt"), ("npt", "nph", "nphug")
     if temperature is not None and ensemble in ("nve", "nph") and beads == 1:
         raise InvalidParameter(
             f"{ensemble} has no thermostat to hold the temperature: use "
@@ -1136,14 +1133,11 @@ def _check_unread(
             f"{ensemble} has no barostat to hold the pressure: use "
             f'"{"nph" if ensemble == "nve" else "npt"}"'
         )
-    held, langevin = ensemble in thermostats, thermostat == "langevin"
+    held, langevin = ensemble in ("nvt", "npt"), thermostat == "langevin"
     unread = {
         "thermostat": langevin and not held,
-        "thermostat_damping": thermostat_damping is not None
-        and not (held or ensemble == "nphug"),
         "seed": seed is not None and not (held and langevin),
         "barostat": barostat != "iso" and ensemble in ("nve", "nvt"),
-        "barostat_damping": barostat_damping is not None and ensemble not in barostats,
     }
     if any(unread.values()):
         names = " and ".join(name for name, is_unread in unread.items() if is_unread)
@@ -1293,8 +1287,6 @@ def _planned(
         pressure,
         barostat,
         thermostat,
-        thermostat_damping,
-        barostat_damping,
         seed,
         beads,
     )

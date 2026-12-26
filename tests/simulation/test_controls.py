@@ -92,7 +92,6 @@ CASES = [
 
 
 @pytest.mark.parametrize("tilt, directions, options", CASES)
-@pytest.mark.filterwarnings("ignore:.* without effect:UserWarning")
 def test_the_same_runs_as_lammps(
     potentials, lammps_constants, tilt, directions, options
 ):

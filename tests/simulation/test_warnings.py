@@ -161,10 +161,8 @@ def test_options_that_a_run_does_not_read(crystal, copper, tmp_path):
     }  # fmt: skip
     warned = {
         "thermostat and seed": {"thermostat": "langevin", "seed": 3},
-        "thermostat_damping": {"thermostat_damping": 0.1},
         "barostat": {"barostat": "tri"},
-        "barostat and barostat_damping": langevin
-        | {"barostat": "aniso", "barostat_damping": 1.0},
+        "seed and barostat": nvt | {"barostat": "aniso", "seed": 3},
         "seed": nvt | {"seed": 3},
     }
     for potential in engines(copper, tmp_path):
@@ -179,7 +177,9 @@ def test_options_that_a_run_does_not_read(crystal, copper, tmp_path):
                 with pytest.warns(UserWarning, match=f"^{names} without") as caught:
                     md.run(2, **options)
                 assert len(caught) == 1 and caught[0].filename == __file__
-            # what is read gives no warning
+            # what is read gives no warning, nor do dampings, which runs of
+            # several ensembles share
+            md.run(2, thermostat_damping=0.1, barostat_damping=1.0)
             md.run(2, **langevin, seed=3, thermostat_damping=0.1)
             md.run(2, ensemble="nph", pressure=0.0, barostat="tri", barostat_damping=1)
             md.run(2, ensemble="nphug", pressure=9.0, thermostat_damping=0.1)

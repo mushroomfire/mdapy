@@ -37,6 +37,7 @@ from mdapy.errors import CalculationFailed, InvalidParameter, MdapyError
 from mdapy.io import read, read_trajectory, write
 from mdapy.io._files import open_output
 from mdapy.mlip import _mirap_settings, _mirap_steps
+from mdapy.mlip._active_set import ActiveSet
 from mdapy.mlip._jobs import (
     _do_items,
     _do_part,
@@ -224,8 +225,7 @@ class ActiveLearning:
         The most frames to label in a round. Default 60.
     random : float64, optional
         The share of them drawn at random, whatever their grade, on which the
-        errors are measured; the others are chosen by their grade, which needs
-        ``mirap``. Default 1.
+        errors are measured; the others are chosen by their grade. Default 1.
     closest : float64, optional
         A run ends when two atoms are closer than this fraction of the sum of their
         covalent radii. Default 0.5.
@@ -233,9 +233,9 @@ class ActiveLearning:
         A run ends when its atoms are hotter than this temperature in K, by the
         ``velocities`` of its frames where they have them. Default 10000.
     max_grade : float64, optional
-        A run gives no frames after its first of a higher extrapolation grade,
-        which needs ``mirap``. None, only with ``random`` 1, for a loop without
-        grades. Default None, and 10 with ``mirap``.
+        A run gives no frames after its first of a higher extrapolation grade.
+        None, only with ``random`` 1, for a loop without grades. Default None, and 10
+        with ``mirap`` or with ``random`` below 1.
     target : dict, optional
         The errors at which the loop ends: ``"energy"`` in eV per atom,
         ``"forces"`` in eV/Å, or one of them. It needs two ``starts`` or more.
@@ -305,18 +305,9 @@ class ActiveLearning:
             raise InvalidParameter(f"random must be from 0 to 1, not {random!r}")
         self.random = float(random)
         self.mirap = None if mirap is None else os.fspath(mirap)
-        if isinstance(max_grade, Default):
-            max_grade = None if mirap is None else max_grade.value
-        elif mirap is None and max_grade is not None:
-            raise InvalidParameter(
-                "max_grade needs extrapolation grades, which only the program mirap "
-                "computes: give it as mirap=, or leave max_grade out"
-            )
-        if mirap is None and self.random < 1:
-            raise InvalidParameter(
-                "random below 1 chooses frames by extrapolation grades, which only the "
-                "program mirap computes: give it as mirap=, or leave random at 1"
-            )
+        if isinstance(max_grade, Default):  # no grades unless they are asked for
+            graded = mirap is not None or self.random < 1
+            max_grade = max_grade.value if graded else None
         limits = {"closest": closest, "hottest": hottest, "max_grade": max_grade}
         for name, value in limits.items():
             if name == "max_grade" and value is None:
@@ -580,7 +571,13 @@ class ActiveLearning:
                     "now: give it as mirap="
                 )
             tables = {"model": model, "train": train}
-            _, full, _ = _mirap_settings.resolve(defaults, {}, tables)
+            of, full, _ = _mirap_settings.resolve(defaults, {}, tables)
+            if of["xnet"] and self.max_grade is not None:
+                raise InvalidParameter(
+                    "MDAPY has no grades of a MIRAP-X model: leave max_grade out and "
+                    "random at 1, or train with the program mirap, which has them "
+                    "(mirap extrapolation), as mirap="
+                )
             if not full["valid_ratio"] and full["valid_xyz"] is None:
                 if "valid_ratio" in train:
                     raise InvalidParameter(
@@ -663,8 +660,10 @@ class ActiveLearning:
             return self.__see_to_jobs(k, step, items)
         jobs = self.__round(k) / "jobs"
         jobs.mkdir(parents=True, exist_ok=True)
-        trainer = "train_mirap" if self.mirap is None else "mirap"
-        what = f"{len(items)} to do" if items is not None else trainer
+        by = "mirap"
+        if self.mirap is None:
+            by = "train_mirap" if step == "train" else "the active set of the training"
+        what = f"{len(items)} to do" if items is not None else by
         self.__say(f"round {k}, {step}: {what}")
         if items is None:
             self.__prepare(k, step)
@@ -706,6 +705,11 @@ class ActiveLearning:
             # from its checkpoint, where it has one
             if train_mirap(folder, settings=_read_json(folder / "train.json")).finished:
                 _write_text(folder / "trained", "")
+                if self.max_grade is not None:
+                    self.__build_active_set(k)
+            return
+        if step == "grade":
+            self.__grade(k)
             return
         if step == "start":
             for item in items:
@@ -1032,6 +1036,46 @@ class ActiveLearning:
         }
         _write_json(folder / "input.json", options)
 
+    def __build_active_set(self, k: int) -> None:
+        """The environments that the grades of the model of a round refer to, at the
+        end of its training. Where that fails the training is done all the same, and
+        the step of the grades tries again."""
+        try:
+            self.__active_set(k)
+        except (MdapyError, MemoryError, np.linalg.LinAlgError) as error:
+            self.__say(f"round {k}, train: no active set yet: {error}")
+
+    def __active_set(self, k: int) -> ActiveSet:
+        """The active set of the model of a round, built if it is not there."""
+        folder = self.__round(k) / "train"
+        model = _model(folder / "mirap.txt")
+        path = folder / "active-set.npz"
+        if path.exists():
+            return ActiveSet.load(path, model)
+        active = ActiveSet.build(_read_frames(folder / "train.xyz"), model)
+        report = {
+            "converged": active.converged,
+            "train_gamma_max": active._largest,
+        }
+        _write_json(folder / "active.json", report)
+        active.save(path)
+        return active
+
+    def __grade(self, k: int) -> None:
+        """The grades of the frames of the runs, and the choice by them."""
+        folder = self.__round(k) / "grade"
+        frames = _read_frames(folder / "runs.xyz")
+        active = self.__active_set(k)
+        grades = active.grades(frames).frames
+        with open(folder / "part-grades.npz", "wb") as file:
+            np.savez(file, grade=grades)
+        os.replace(folder / "part-grades.npz", folder / "grades.npz")
+        _mirap_steps.choose(
+            folder,
+            grades,
+            lambda rest, count: active.choose([frames[i] for i in rest], count),
+        )
+
     def __draw(self, k: int) -> None:
         """Draws the frames where no grades are asked for, as the grade step does
         where no run is cut."""
@@ -1182,6 +1226,10 @@ class ActiveLearning:
 
     def __repr__(self) -> str:
         return f"ActiveLearning({str(self.folder)!r}, rounds_done={self.rounds_done})"
+
+
+def _model(path: Path) -> MIRAP:
+    return MIRAP(path, device="cuda")
 
 
 def _same_atoms(a: System, b: System) -> bool:

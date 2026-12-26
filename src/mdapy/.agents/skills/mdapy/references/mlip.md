@@ -62,5 +62,5 @@ AMD, with the GPU part of MDAPY; the result has `.model`, the file for `MIRAP(..
 - A small force error does not prove a potential. Compute lattice constant, elastic constants,
   defect energies and phonons against the DFT, `mdapy.mlip.Validation` does it, and run
   dynamics at the highest temperature of interest.
-- Outside its training data a model gives numbers without a warning. `committee`, `novelty`:
-  `mlip/uncertainty.md`.
+- Outside its training data a model gives numbers without a warning. `committee`, `novelty`, and
+  `ActiveSet` for a MIRAP model and its training frames: `mlip/uncertainty.md`.

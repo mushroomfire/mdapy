@@ -74,7 +74,7 @@ train = {
 1. **标注。** 由 `label` 给出的计算器计算每个新构型的能量、力和维里。如果计算失败，例如 DFT 没有收敛，就略去这个构型并计数。对磁性晶胞，请给计算器设置 [`rescue=True`](../dft/scf.md#rescuing-a-field)。
 2. **训练。** 用所有已标注的构型训练一个新模型。每一轮的优化器步数 `steps` 相同，MDAPY 由它算出 epoch 数。
 3. **探索。** 用新模型，从 `starts` 中的每个结构出发各运行一次 `explore`。
-4. **挑选。** 从这些运行的构型中随机抽取，最多 `labels` 个。用 [mirap](#training-with-mirap) 训练时，其中一部分可以改为按外推等级挑选。
+4. **挑选。** 从这些运行的构型中随机抽取，最多 `labels` 个。如果你要求，其中一部分改为按[外推等级](#the-choice-of-frames)挑选。
 5. **测量。** 标注挑出的构型。模型没有用它们训练过，所以在它们上的误差能说明模型有多好，这些误差记入[表格](#the-table)。到了下一轮，这些构型就成为训练集的一部分。
 
 **运行何时算作损坏。** 差的模型可能把原子带到不可能出现的状态。在以下情况下，运行提前结束，并算作损坏：
@@ -228,10 +228,10 @@ with plot.style():
 | `train` | dict、str 或路径 | `None` | | [`train_mirap`](training.md#an-input-file-of-mirap) 的 `settings`，不含 `train_xyz` 和 `epochs`；默认使用 `train_mirap` 的默认值。使用 `mirap` 时，是它的[输入文件](#training-with-mirap) |
 | `test` | 函数 | `None` | | 返回只标注而从不用于训练的构型，只调用一次 |
 | `labels` | int32 | 60 | | 每一轮最多标注多少个构型 |
-| `random` | float64 | 1 | | 这些构型中随机抽取的比例。其余的[按等级挑选](#the-choice-of-frames)，这需要 `mirap` |
+| `random` | float64 | 1 | | 这些构型中随机抽取的比例。其余的[按等级挑选](#the-choice-of-frames) |
 | `closest` | float64 | 0.5 | | 两个原子之间的距离小于共价半径之和的这个比例时，运行结束，与 [`check_frames`](checks.md) 相同 |
 | `hottest` | float64 | 10000 | K | 原子的温度高于这个值时，运行结束。如果构型带有 `velocities`，温度就由它计算 |
-| `max_grade` | float64 | `None`；用 `mirap` 时为 10 | | 一次运行中，出现第一个等级更高的构型之后，后面的构型不再使用。这需要 `mirap`。`None` 表示[不用等级的循环](#without-grades)，只有在 `random=1` 时才可以 |
+| `max_grade` | float64 | `None`；用 `mirap` 或 `random` 小于 1 时为 10 | | 一次运行中，出现第一个[等级](#the-choice-of-frames)更高的构型之后，后面的构型不再使用。`None` 表示[不用等级的循环](#without-grades)，只有在 `random=1` 时才可以 |
 | `target` | dict | `None` | eV/atom，eV/Å | 循环结束时要达到的 `"energy"` 和 `"forces"` 的误差，也可以只给其中一个。需要至少两个 `starts` |
 | `rounds` | int32 | 10 | | 最多运行多少轮 |
 | `steps` | int32 | 20000 | | 每次训练的优化器步数 |
@@ -304,9 +304,10 @@ al/
     to-label.xyz         the frames to label
     labels/00017.xyz     a file for each label, or 00017.failed with the reason
     train/               train.xyz, train.json with the settings, and the folder of train_mirap;
-                         the file trained tells that mirap.txt is the final model
+                         the file trained tells that mirap.txt is the final model;
+                         with grades, active-set.npz is the active set
     runs/0007.xyz        the frames of a run, and 0007.json with why it ended
-    grade/               which frames were chosen, and with mirap their grades
+    grade/               which frames were chosen, and their grades if there are any
     chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
     errors.json          the row of the table
     jobs/                the job scripts as submitted, and what the jobs printed
@@ -325,7 +326,7 @@ al/
 
 - 训练 `train_mirap` [目前还不能训练](training.md#what-is-not-there-yet)的模型，例如磁性模型；
 - 微调通用模型，循环只有借助 mirap 才能做到；
-- 按外推等级挑选构型。
+- 计算 MIRAP-X 模型的[外推等级](#the-choice-of-frames)。
 
 请把它的命令作为 `mirap` 传入；如果它在另一个环境中，就传入它的路径。这时 `train` 是 mirap 的输入文件，其中不写 `train_xyz`、`epochs`、`resume` 和 `out_dir`，它们由循环设置：
 
@@ -362,17 +363,22 @@ loop = ActiveLearning(
 
 `mirap.sh` 是一个会激活 mirap 环境的作业脚本，那个环境中不必安装 MDAPY。输入文件可以包含 mirap 的其他任何键。要微调通用模型，请在 `[train]` 中写 `init_from = "mirap-m-omat.pt"`，并去掉 `[model]` 表。这样每一轮都从该模型开始。
 
-动力学运行结束后，mirap 在一个单独的作业中计算构型的等级。超过一定的等级，模型可能把原子带到真实材料不会到达的状态。因此，循环只使用一次运行中直到第一个超过 `max_grade`（默认为 10）的构型为止的部分，包括这个构型本身。
-
-循环先从这些构型中抽取 `labels` 的一部分，比例为 `random`，不考虑等级。其余的名额由等级最高的构型填补，如果某个构型因为前面已选的构型而不再算新，就跳过它。所以一轮的新构型可能少于 `labels` 个。使用等级时，只有在没有运行超过 `max_grade` 的情况下，循环才会达到 `target`。
+使用 `mirap` 时，除非设置 `max_grade=None`，循环都会计算等级，而且由 mirap 来计算。
 
 ## 构型的挑选 { #the-choice-of-frames }
 
-外推等级说明一个原子的环境对模型来说有多新。对每种元素，mirap 从训练集中选出一组环境，使它们张成的体积尽可能大。等级不超过 1 的环境位于这组环境之内，大于 1 的位于之外。如果某种元素在训练集中没有原子，等级为无穷大。这种方法见 [Podryabinkin 和 Shapeev 2017](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 2023](../reference/references.md#lysogorskiy2023)。
+默认情况下，待标注的构型随机抽取，不计算等级。如果给出 `max_grade`、小于 1 的 `random` 或 `mirap`，循环就计算外推等级：
 
-一个构型的等级是其中所有原子的等级的最大值。它能发现新的环境，但不能发现已知环境的能量有错。
+- **`max_grade`** 限制动力学运行。超过一定的等级，模型可能把原子带到真实材料不会到达的状态。因此，循环只使用一次运行中直到第一个超过 `max_grade` 的构型为止的部分，包括这个构型本身。如果只给出小于 1 的 `random` 或 `mirap`，限值为 10。
+- **小于 1 的 `random`** 表示按等级挑选。循环先从这些构型中抽取 `labels` 的一部分，比例为 `random`，不考虑等级。其余的名额由等级最高的构型填补，如果某个构型因为前面已选的构型而不再算新，就跳过它。所以一轮的新构型可能少于 `labels` 个。
 
-**合适的 `max_grade`** 取决于模型和它的训练。要找到它，请查看 `loop.log` 中按等级列出的误差，以及 `chosen.csv` 中每个构型的误差。如果刚超过限值的构型误差仍然很小，就提高限值；如果低于限值的构型误差已经很大，就降低限值。
+使用等级时，只有在没有运行超过 `max_grade` 的情况下，循环才会达到 `target`。等级在动力学运行结束后，由一个单独的作业计算。
+
+外推等级说明一个原子的环境对模型来说有多新。对每种元素，从训练集中选出一组环境，使它们张成的体积尽可能大，这组环境称为活动集。等级不超过 1 的环境位于这组环境之内，大于 1 的位于之外。如果某种元素在训练集中没有原子，等级为无穷大。这种方法见 [Podryabinkin 和 Shapeev 2017](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 2023](../reference/references.md#lysogorskiy2023)。
+
+一个构型的等级是其中所有原子的等级的最大值。它能发现新的环境，但不能发现已知环境的能量有错。不用循环也可以计算等级，见 [`ActiveSet`](uncertainty.md#the-extrapolation-grade)。
+
+**合适的 `max_grade`** 取决于模型和它的训练。要找到它，请查看 `loop.log` 中按等级列出的误差，以及 `chosen.csv` 中每个构型的误差。如果刚超过限值的构型误差仍然很小，就提高限值；如果低于限值的构型误差已经很大，就降低限值。不要把它设得接近 1，因为等级[在 1 附近并不分明](uncertainty.md#the-extrapolation-grade)。
 
 **随机抽取还是按等级挑选？** 我们用 Al-Zr-Cu 的液体和玻璃比较了这两种方式，标签来自一个 [EAM 势](../simulation/potentials/eam.md)。设置 `random=0.25` 时，四分之三的构型按等级挑选。每种方式各运行了五个循环，模型为 S 档，每个循环有五轮，每轮最多 40 个标签。每个循环有各自的初始模型，两种方式使用同样的五个初始模型。下表是在另外 300 个晶胞上的误差，± 后面是五个循环的标准误差：
 
@@ -386,7 +392,7 @@ loop = ActiveLearning(
 
 ### 不用等级 { #without-grades }
 
-不给出 `mirap`，或者设置 `max_grade=None` 时，不计算等级。这时，待标注的构型从各次运行的所有构型中抽取。能使运行提前结束的只有 `closest`、`hottest`、体积和错误。要达到 `target`，只要没有运行损坏即可。表格中的 `rank`、`beyond` 和 `cut` 为空，日志也不按等级列出误差。
+不给出 `mirap` 时，这是默认情况。给出 `mirap` 时，请设置 `max_grade=None`。这时，待标注的构型从各次运行的所有构型中抽取。能使运行提前结束的只有 `closest`、`hottest`、体积和错误。要达到 `target`，只要没有运行损坏即可。表格中的 `rank`、`beyond` 和 `cut` 为空，日志也不按等级列出误差。
 
 当第一个模型较弱时，等级的限值会有帮助。在一个从 40 个构型开始的铝的循环中，第一批超过等级 10 的构型的力误差为 0.6 到 1.4 eV/Å，其中一次运行继续下去，体积变成了原来的两倍。
 
@@ -396,7 +402,8 @@ loop = ActiveLearning(
 
 - 某个参数无效，或者作业脚本中没有 `{command}`；
 - `train` 中有由循环设置的键，或者有 `train_mirap` 没有的键；
-- 没有给出 `mirap`，却给出了 `max_grade` 或小于 1 的 `random`；
+- `random` 小于 1，而 `max_grade` 为 `None`；
+- 没有给出 `mirap`，却要计算 MIRAP-X 模型的等级；
 - 没有可用于训练的 GPU；
 - 计算器或 `atom_energies` 与第一批标签所用的不同；
 - 循环是用 mirap 开始的，却要用 `train_mirap` 继续，或者反过来；
@@ -418,4 +425,4 @@ loop = ActiveLearning(
 !!! quote "请引用"
     外推等级和按它挑选的方法：[Podryabinkin 和 Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 3faa459bfcac -->
+<!-- translated from b6ac013cb550 -->

@@ -8,6 +8,7 @@ models against training sets, the coverage of descriptor space, the choice
 of frames, perturbed structures, active learning and the validation of models."""
 
 from mdapy.mlip._active import ActiveLearning
+from mdapy.mlip._active_set import ActiveSet, Grades
 from mdapy.mlip._coverage import QUESTS, entropy, information_gain
 from mdapy.mlip._generation import GeneratedStructures, generate_structures
 from mdapy.mlip._mirap_training import MIRAPTraining, train_mirap
@@ -35,6 +36,8 @@ __all__ = [
     "QUESTS",
     "SOAP",
     "ActiveLearning",
+    "ActiveSet",
+    "Grades",
     "Slurm",
     "Validation",
     "ValidationResult",

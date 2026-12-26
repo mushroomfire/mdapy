@@ -28,6 +28,10 @@
 
 ::: mdapy.mlip.novelty
 
+::: mdapy.mlip.ActiveSet
+
+::: mdapy.mlip.Grades
+
 ## Coverage of descriptor space
 
 ::: mdapy.mlip.QUESTS

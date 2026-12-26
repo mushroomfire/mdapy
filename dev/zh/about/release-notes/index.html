@@ -4408,7 +4408,7 @@ corrections. New since 2.4.0a2:</p>
   an older NumPy as well where you use MDAPY 2.3 in several threads.
   <code>mdapy.mlip.novelty</code>, the one function of MDAPY that computed such products from several
   threads, now computes them one at a time. On ARM processors under Linux, NumPy 2.4.6 still
-  does so, rarely: there, compute large products in your own programs from one thread at a time.</li>
+  gives wrong products now and then: compute large ones from one thread at a time there.</li>
 <li>Fixed: <strong>results that change: LAMMPS dumps with <code>xu yu zu</code> (or <code>xsu ysu zsu</code>) and
   <code>ix iy iz</code>.</strong> The positions held the images already, and the <code>image</code> column counted them a
   second time in <code>unwrap</code>, <code>MeanSquaredDisplacement</code> and every other analysis that follows the

@@ -384,7 +384,6 @@
 | 图片样式（style of a picture） | 光照、阴影、环境光遮蔽和轮廓线的组合：fast（类似 OVITO 视口）、matte（类似其 Tachyon 渲染器）、shiny（仿其 OSPRay 渲染器）或 flat（带轮廓线，如 ASE 画原子）。 |
 | 高光（highlight） | 灯光经表面反射到观察者的光：球面上的亮斑。 |
 | 金属度（metalness） | 从 0 到 1，表面像金属的程度：漫反射更少，高光呈其自身颜色。 |
-| 景深（depth of field） | 透镜成像的图片中，对焦平面附近看起来清晰的深度范围；更近和更远的物体模糊。 |
 | 软阴影（soft shadow） | 有一定大小的光源投下的阴影：光源完全被遮处暗，部分被遮处渐淡。 |
 
 ## MLIP { #mlip }
@@ -586,4 +585,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from d04ac94d6beb -->
+<!-- translated from 72f405639456 -->

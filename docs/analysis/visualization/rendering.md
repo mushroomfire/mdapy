@@ -168,7 +168,7 @@ do, in place of linear light: stronger contrast), `ao_samples`,
 (pixels, at most 100), `outline_depth` (Å), `outline_color`, `fog`, `supersample`
 (rays per pixel along each axis), `samples` (rays per subpixel, the first
 through its middle and the others anywhere in it: more for smoother soft
-shadows, depth of field and global illumination), `light_size` (the
+shadows and global illumination), `light_size` (the
 angular radius of the key light in radians, 0 for a point, wider for softer
 shadows) and, for global illumination, `bounces` (0 for none).
 `style_settings(style)` gives every setting of a style as a dictionary.
@@ -384,7 +384,8 @@ next to a different primitive that lies at least `outline_depth` closer, or
 next to the background. The rays of a pixel are averaged, over the
 background, into sRGB.
 
-With `bounces` above 0, each ray instead follows `samples` paths, the first
+With `bounces` above 0, `fill`, `fill_intensity`, `base_light`, `flat`, `toon_levels`, the `ao_`
+and the `shadow` settings do nothing, and a warning says so where they are given: each ray follows `samples` paths, the first
 through the center of its part of the pixel and the others anywhere in it.
 At each surface a path adds the light of the key light, sampled over a disk
 `light_size` wide and blocked by anything in the way, then turns into a

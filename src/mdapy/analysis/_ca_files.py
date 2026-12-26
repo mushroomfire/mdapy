@@ -440,8 +440,9 @@ def read_ca(path: str | os.PathLike) -> "DislocationResult":
     # first as the periodic images allow
     faces = found.faces[:, [0, 2, 1]]
     corners = found.vertices[faces]
-    fraction = (corners - corners[:, :1]) @ box.inverse
-    shifts = -np.where(box.pbc, np.round(fraction), 0.0).astype(np.int32)
+    sides = (corners - corners[:, :1]).reshape(-1, 3)
+    shifts = (box.minimum_image(sides) - sides) @ box.inverse
+    shifts = np.round(shifts).astype(np.int32).reshape(-1, 3, 3)
     return DislocationResult(
         crystal=crystal,
         lines=tuple(lines),

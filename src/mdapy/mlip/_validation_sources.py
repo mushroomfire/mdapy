@@ -74,6 +74,23 @@ class _Moments(Calculator):
     def _for_small_strains(self, system: System) -> Calculator:
         return _Moments(for_small_strains(self.__calculator, system))
 
+    def _first_moments(self, system: System) -> np.ndarray | None:
+        """The moments the calculator starts from: vectors where their direction
+        counts, None without the column."""
+        inner = self.__calculator
+        if "magmoms" not in system.table.columns:
+            own = getattr(inner, "_first_moments", None)
+            return None if own is None else own(system)
+        moments = np.asarray(system["magmoms"], dtype=np.float64)
+        turning = getattr(inner, "magnetic", False) or getattr(
+            inner, "spin_orbit", False
+        )
+        if moments.ndim == 1 and turning:
+            return np.outer(moments, (0.0, 0.0, 1.0))
+        if moments.ndim == 2 and not turning and not moments[:, :2].any():
+            return moments[:, 2]
+        return moments
+
     def compute(
         self,
         system: System,

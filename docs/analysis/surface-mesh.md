@@ -128,7 +128,7 @@ A `SurfaceRegions`:
 | `area` | (R,) float64 | the area of the surface around each region in Å² |
 | `exterior` | (R,) bool | whether the region is the empty space around the atoms, out of a box that is not periodic; the first region when there is one |
 | `periodic` | (R,) bool | whether the region runs across a periodic boundary into its own image, without end, as the vacuum over a slab |
-| `faces` | (F, 2) int64 | the solid and the empty region on the two sides of each triangle of the mesh |
+| `faces` | (F, 2) int64 | the solid and the empty region on the two sides of each triangle of the mesh; -1 for a flat piece, of atoms in one plane, which has no volume and is not a region |
 | `voids` | (K,) int64 | the empty regions that are neither exterior nor periodic: closed by the solid on every side |
 
 In a periodic box the volumes of the regions add up to that of the box.
@@ -169,7 +169,8 @@ pieces, triangle = mesh.pieces()  # in the box, for drawing elsewhere
 The constructor raises `InvalidParameter` for a `radius` that is not
 positive and a `smoothing` that is not an integer of at least 0; `compute`
 raises it for a periodic box so short that an atom meets its own periodic
-image across a cell of the tessellation (replicate the system first).
+image across a cell of the tessellation (replicate the system first), and for two atoms
+at the same position.
 `TriangleMesh` raises it for arrays of the wrong shape, vertices that are
 not finite, faces of vertices that do not exist, and shifts without a box.
 

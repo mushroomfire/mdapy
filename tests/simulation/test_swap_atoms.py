@@ -452,7 +452,7 @@ def test_refused_in_lammps():
     lj = LAMMPS(
         "pair_style lj/cut 5.0\npair_coeff * * 0.1 2.3", ["Cu", "Ni"]
     )  # fmt: skip
-    with dynamics(alloy(), lj) as md:
+    with dynamics(alloy().drop("mass"), lj) as md:
         with pytest.raises(InvalidParameter, match="atom/swap"):
             md.run(
                 1,

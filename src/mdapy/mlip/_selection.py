@@ -120,6 +120,12 @@ def farthest_point_sampling(
     -------
     numpy.ndarray
         (count,) int64 indices of the points chosen, in order.
+
+    Raises
+    ------
+    InvalidParameter
+        For a ``count`` larger than the number of points that differ from one
+        another, and from ``selected``.
     """
     x = np.asarray(points, dtype=float)
     if x.ndim != 2:
@@ -141,9 +147,19 @@ def farthest_point_sampling(
     chosen: list[int] = []
     if count == 0:
         return np.zeros(0, dtype=np.int64)
+    others = "" if selected is None else " and from those selected"
+
+    def none_left() -> InvalidParameter:
+        return InvalidParameter(
+            f"only {len(chosen)} of the {m} points differ from one another{others}: "
+            f"{count} cannot be chosen"
+        )
+
     if start is None:
         if selected is None:
             raise InvalidParameter("start may be None only with selected points")
+        if not nearest.max() > 0:
+            raise none_left()
         first = int(np.argmax(nearest))
     else:
         if not 0 <= start < m:
@@ -153,6 +169,8 @@ def farthest_point_sampling(
     nearest = np.minimum(nearest, np.linalg.norm(x - x[first], axis=1))
     for _ in range(count - 1):
         following = int(np.argmax(nearest))
+        if not nearest[following] > 0:
+            raise none_left()
         chosen.append(following)
         nearest = np.minimum(nearest, np.linalg.norm(x - x[following], axis=1))
     return np.array(chosen, dtype=np.int64)

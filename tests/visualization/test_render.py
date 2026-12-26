@@ -935,6 +935,15 @@ def test_a_lone_sphere_lit_by_the_sky_and_the_key_light():
         one_sphere(style="shiny", samples=0)
     with pytest.raises(InvalidParameter, match="bounces must be"):
         one_sphere(bounces=-1)
+    # what the paths of light take the place of is told, and changes nothing
+    with pytest.warns(UserWarning, match="shadows, ao_strength do nothing with bounc"):
+        told = one_sphere(
+            color, style="shiny", samples=4, shadows=False, ao_strength=0.1
+        )
+    np.testing.assert_array_equal(told, again)
+    with pytest.warns(UserWarning, match="flat does nothing with bounces=2"):
+        one_sphere(style="flat", flat=True, bounces=2, samples=1)
+    one_sphere(style="shiny", bounces=0, samples=1, shadows=False)
 
 
 def floor_and_ball(ball_color, center, size=20.0):

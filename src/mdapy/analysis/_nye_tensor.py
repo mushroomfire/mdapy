@@ -85,8 +85,9 @@ class NyeTensorResult(Result):
         Raises
         ------
         InvalidParameter
-            For a circle that leaves the crystal, or the box along a periodic
-            direction, or meets atoms without a correspondence.
+            For a circle that leaves the crystal or meets atoms without a
+            correspondence, and for a box periodic along the line whose vector
+            is tilted from it.
         """
         axis = _axis(line)
         first, second = (axis + 1) % 3, (axis + 2) % 3
@@ -107,7 +108,10 @@ class NyeTensorResult(Result):
             period = self._box.matrix[axis]
             span = abs(period[axis])
             if not np.isclose(span, np.linalg.norm(period)):
-                raise InvalidParameter("the box must be periodic along the line")
+                raise InvalidParameter(
+                    f"the box vector {'abc'[axis]} is not along the {'xyz'[axis]} axis: a "
+                    "circle in a periodic box needs one along the line"
+                )
             reach = int(np.ceil(self._cutoff / span)) + 1
             images = np.arange(-reach, reach + 1)
             vectors = (vectors[:, None] + images[None, :, None] * period).reshape(-1, 3)

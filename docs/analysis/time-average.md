@@ -60,8 +60,8 @@ averaged over 20 frames, all fcc.*
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `quantity` | str or callable | | | a column of numbers of the atoms, such as `"positions"` or `"csp"`; `"box"` for the lattice vectors; or a function of a frame that gives a number, or an array of the same shape in every frame |
-| `unwrap` | bool | `True` | | for positions: follow the atoms through the periodic boundaries, or average the positions as they are |
+| `quantity` | str or callable | | | a column of numbers of the atoms, such as `"positions"` or `"csp"`, a component such as `"positions.z"` or an expression over the columns; `"box"` for the lattice vectors; or a function of a frame that gives a number, or an array of the same shape in every frame |
+| `unwrap` | bool | `True` | | for positions, their components and expressions with them: follow the atoms through the periodic boundaries, or average the positions as they are; an expression that also reads the `image` column always takes them as they are |
 
 `compute(frames)` takes an iterable of systems, such as a
 [`Trajectory`](../structures/trajectory.md) or a slice of one, read one

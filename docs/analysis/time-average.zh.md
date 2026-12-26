@@ -54,8 +54,8 @@ write_png(
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
-| `quantity` | str or callable | | | 原子的某个数值列，如 `"positions"` 或 `"csp"`；`"box"` 表示晶格矢量；或一帧的函数，返回一个数，或每帧形状相同的数组 |
-| `unwrap` | bool | `True` | | 对位置：跨周期边界追踪原子，否则按原样平均位置 |
+| `quantity` | str or callable | | | 原子的某个数值列，如 `"positions"` 或 `"csp"`，某个分量（如 `"positions.z"`），或对各列的表达式；`"box"` 表示晶格矢量；或一帧的函数，返回一个数，或每帧形状相同的数组 |
+| `unwrap` | bool | `True` | | 对位置、其分量和含位置的表达式：跨周期边界追踪原子，否则按原样平均位置；同时读取 `image` 列的表达式总是按原样取位置 |
 
 `compute(frames)` 接收体系的可迭代对象，如 [`Trajectory`](../structures/trajectory.md) 或其切片，逐帧读取。对于某一列，原子像[均方位移](msd.md#parameters)那样按 id 匹配，位置以同样方式展开：依据镜像标志，否则依据每一步的最近周期镜像。OVITO 的时间平均则按原子出现的顺序取原子，并要求位置事先展开。
 
@@ -73,4 +73,4 @@ write_png(
 
 没有帧时 `compute` 抛出 `InvalidParameter`；各帧原子不同（同[均方位移](msd.md#errors)）、列不是数值，或函数在后面的帧中返回不同形状时也抛出该异常；某帧缺少该列时抛出 `MissingProperty`。给定的量既不是名称也不是函数时，`TimeAverage` 抛出 `InvalidParameter`。
 
-<!-- translated from 5940f295c402 -->
+<!-- translated from b65383d845ba -->

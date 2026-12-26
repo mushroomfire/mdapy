@@ -210,7 +210,7 @@ with plot.style():
 | `closest` | float64 | 0.5 | | 两个原子比其共价半径之和的这一比例更近时结束运行，同 [`check_frames`](checks.md) |
 | `hottest` | float64 | 10000 | K | 原子温度高于它时结束运行，按构型的 `velocities` 计算（有速度时） |
 | `max_grade` | float64 | `None`; 10 with `mirap` | | 运行在第一个超过该等级的构型之后不再给出构型，需要 `mirap`；`None` 仅当 `random=1` 时可用，即[不带等级的循环](#without-grades) |
-| `target` | dict | `None` | eV per atom, eV/Å | 循环结束时要求的 `"energy"` 和 `"forces"` 误差，或其中一个 |
+| `target` | dict | `None` | eV per atom, eV/Å | 循环结束时要求的 `"energy"` 和 `"forces"` 误差，或其中一个；至少需要两个 `starts`，由它们的运行得出误差的可靠程度 |
 | `rounds` | int32 | 10 | | 最多轮数 |
 | `steps` | int32 | 20000 | | 每次训练的优化器步数 |
 | `atom_energies` | dict | `None` | eV | 每种元素的能量，从训练集标签中扣除；文件夹中的标签保持计算值 |
@@ -349,4 +349,4 @@ mirap 的外推等级把一个原子的环境写成训练集中一组环境构�
 !!! quote "请引用"
     等级及按它挑选：[Podryabinkin and Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy et al. (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu et al. (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 54525b5ebabf -->
+<!-- translated from 535a60a89039 -->

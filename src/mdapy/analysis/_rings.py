@@ -156,10 +156,9 @@ class RingStatistics:
                 )
             pairs = topology.bonds["atoms"].to_numpy().astype(np.int64)
             box = system.box
-            step = box.to_fractional(
-                system["positions"][pairs[:, 1]]
-            ) - box.to_fractional(system["positions"][pairs[:, 0]])
-            image = -np.where(box.pbc, np.round(step), 0.0).astype(np.int32)
+            step = system["positions"][pairs[:, 1]] - system["positions"][pairs[:, 0]]
+            nearest = box.minimum_image(step)
+            image = np.round((nearest - step) @ box.inverse).astype(np.int32)
             i = np.concatenate([pairs[:, 0], pairs[:, 1]])
             j = np.concatenate([pairs[:, 1], pairs[:, 0]])
             shifts = np.concatenate([image, -image])

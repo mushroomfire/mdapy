@@ -54,7 +54,9 @@ def main(argv):
         assert options["resume"] is True
         text = Path(options["train_xyz"]).read_bytes()
         log = out / "loss.out"
-        rows = log.read_text().splitlines() if log.exists() else ["# mirap loss.out 3"]
+        # empty where the program was killed between opening the file and writing it
+        rows = log.read_text().splitlines() if log.exists() else []
+        rows = rows or ["# mirap loss.out 3"]
         first = len(rows)
         last = min(options["epochs"], first - 1 + behave["epochs"])
         rows += [f"{e} 1e-3 0.5" for e in range(first, last + 1)]

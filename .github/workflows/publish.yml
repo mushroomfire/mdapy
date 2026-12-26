@@ -183,7 +183,11 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - run: ls -lh dist/
+      # PyPI refuses larger files, after it took the others: nothing is uploaded then.
+      - name: No file larger than the 100 MiB of PyPI
+        run: |
+          ls -lh dist/
+          test -z "$(find dist -type f -size +104857600c)"
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true

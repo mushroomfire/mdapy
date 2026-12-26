@@ -15,7 +15,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy._core import neighbor as _search
-from mdapy.analysis._symmetry import _symmetry
+from mdapy.analysis._symmetry import _different, _symmetry
 from mdapy.core.system import System
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.properties._phonons import (
@@ -361,7 +361,7 @@ def read_force_constants(
             continue
         if big is None:
             big = _supercell(cell, matrix)
-            kinds = np.tile(_kinds(cell), size)
+            kinds = np.tile(_different(cell, _kinds(cell)), size)
         for p, row in given.items():
             if kinds[p] != kinds[a]:
                 continue

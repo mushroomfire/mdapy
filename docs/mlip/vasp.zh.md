@@ -26,11 +26,11 @@ write("train.xyz", frames)  # 每个构型的能量、维里和力
 |---|---|---|
 | 列 | `forces` | (N, 3) eV/Å，`TOTAL-FORCE` |
 | `info` | `energy` | eV，自由能 `TOTEN` |
-| `info` | `virial` | (3, 3) eV，来自 `FORCE on cell =-STRESS`；仅当 VASP 计算了应力时（ISIF ≥ 1） |
+| `info` | `virial` | (3, 3) eV，来自 `FORCE on cell =-STRESS`；仅当 VASP 计算了整个应力时（ISIF ≥ 2） |
 | `info` | `converged` | 电子自洽循环是否达到 EDIFF |
 
 ## 写出 { #writing }
 
 [扩展 XYZ](../reference/formats/extxyz.md) 文件把每个构型的 `energy` 和 `virial` 保存在注释行中，`forces` 保存为一列，mirap、GPUMD 和 torchnep 就是这样读取的。上面把 `converged` 设为 `None`，使文件中不写入它。
 
-<!-- translated from 97220697731d -->
+<!-- translated from 8ab598b1183c -->

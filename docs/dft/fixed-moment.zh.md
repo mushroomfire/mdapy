@@ -121,8 +121,8 @@ for name, moment in (("triplet", 2.0), ("singlet", 0.0)):
 
 - 非共线的 `magmoms`、`spin_orbit` 和 `spin_spiral`，因为旋量不能分成自旋向上和自旋向下的电子。
 - `constrain_moments` 和 `relax_moments`，因为[原子磁矩的约束](constraints.md)已经规定了各个球内的磁矩，它们的总和与晶胞的磁矩几乎相等。
-- [介电响应](dielectric.md)、[微扰理论的声子](dfpt.md)、磁各向异性的[力定理](magnetic-anisotropy.md)、[网格的误差](convergence.md)，以及 [`hot_electrons`](hot-electrons.md) 的两种方法，因为它们把能带填充到同一个费米能级。用有限位移法计算声子时，可以固定磁矩。
+- [介电响应](dielectric.md)、[微扰理论的声子](dfpt.md)、磁各向异性的[力定理](magnetic-anisotropy.md)、[网格的误差](convergence.md)、[`thermal`](bands.md#electrons-at-a-temperature)，以及 [`hot_electrons`](hot-electrons.md) 的两种方法，因为它们把能带填充到同一个费米能级。用有限位移法计算声子时，可以固定磁矩。
 
 如果磁矩大于电子数，或者使用 `smearing="fixed"` 时磁矩使某种自旋的电子数不是整数，也会抛出 `InvalidParameter`。
 
-<!-- translated from 40cc04e94393 -->
+<!-- translated from b9c5c64b4a09 -->

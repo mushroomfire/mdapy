@@ -48,7 +48,7 @@ with MolecularDynamics(crystal, potential, timestep=0.002) as md:
 
 `engine="mdapy"` 在 MDAPY 自己的动力学中运行 LAMMPS 计算器：MDAPY 移动原子，LAMMPS 计算每一步的力、能量和维里。它让 LAMMPS 的任何 pair style 得到 LAMMPS 引擎做不到的功能：
 
-- [路径积分](pimd.md)（`beads`）和 `movable` 列；
+- [路径积分](pimd.md)（`beads`）、`movable` 列，以及与元素质量不同的 `mass` 列（例如同位素）；
 - [`Switch`](switching.md) 和 [`Deposit`](deposition.md)；
 - 热容、热导率或耦合随温度变化、接受 [`ElectronicStopping`](electronic-stopping.md) 能量、耦合多种质量的原子，或处于[带真空的盒子](two-temperature.md#in-a-box-with-vacuum)中的 [`TwoTemperature`](two-temperature.md)；
 - 任意取向盒子中的[壁面](walls.md)和沿某些方向[固定](controls.md)的原子、任意一侧的运动壁面，以及一次运行中超过 24 个控制项；
@@ -101,4 +101,4 @@ LAMMPS 按它保存原子的顺序写出原子，该顺序在运行中会变化�
 
 使用 LAMMPS 计算器的 `MolecularDynamics` 对没有原子类型的元素、固定了原子的 `movable` 列和被 LAMMPS 拒绝的命令抛出 `InvalidParameter`，没有 LAMMPS Python 模块时抛出 `ImportError`；LAMMPS 引擎做不到的功能抛出 `InvalidParameter`，并指出做法 `engine="mdapy"`。在 MDAPY 动力学中，在多个进程上使用 LAMMPS 计算器抛出 `InvalidParameter`。`command` 在 MDAPY 中以及对 LAMMPS 拒绝的命令抛出 `InvalidParameter`；在 MDAPY 中和 `close` 之后访问 `lammps` 也抛出该异常。见[运行](running.md#errors)。
 
-<!-- translated from 455f70f9a7fe -->
+<!-- translated from a52beb07c9b1 -->

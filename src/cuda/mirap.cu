@@ -3428,6 +3428,10 @@ public:
     // reach further and are computed whole. Magnetic models run on one process
     // (fits).
     bool thin() const override { return !magnetic() && !net_; }
+    void release_kept() override {
+        if (net_) net_->release();
+    }
+    std::int64_t chunks() const override { return net_ ? net_->chunks() : 0; }
     bool reverse() const override { return thin(); }
     bool gathered() const override { return thin(); }
     int stages() const override { return thin() ? steps() : 1; }

@@ -73,8 +73,8 @@ class DimerResult(Result):
     max_force : float64
         Largest force on an atom, in eV/Å.
     computations : int32
-        Number of energies and forces computed, of the middle and the far
-        image of the dimer.
+        Number of energies and forces computed: of the middle and the far
+        image of the dimer, and at the saddle point of both images.
     """
 
     system: System

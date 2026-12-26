@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike
 
-from mdapy.analysis._symmetry import _rotations
+from mdapy.analysis._symmetry import _rotations, _with_moments
 from mdapy.calculators._base import Calculator, for_small_strains
 from mdapy.core.box import Box
 from mdapy.core.result import Result
@@ -448,7 +448,8 @@ def elastic_constants(
             f"{type(calculator).__name__} does not compute {sorted(needed)}"
         )
     calculator = for_small_strains(calculator, system)
-    rotations = _rotations(_in_periodic_box(system) if sheet else system, symmetry)
+    crystal = _with_moments(system, calculator)
+    rotations = _rotations(_in_periodic_box(crystal) if sheet else crystal, symmetry)
     known: list[tuple[np.ndarray, np.ndarray]] = []  # strains and their stresses
     pairs = _SHEET_PAIRS if sheet else _PAIRS
     constants = np.zeros((len(pairs), len(pairs)))

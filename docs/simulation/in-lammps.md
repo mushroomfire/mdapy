@@ -54,7 +54,8 @@ is not made for, and how to run it on several threads or a GPU;
 atoms, and LAMMPS computes the forces, the energy and the virial of each step. It
 gives any pair style of LAMMPS what the LAMMPS engine does not do:
 
-- [path integrals](pimd.md) (`beads`) and a `movable` column;
+- [path integrals](pimd.md) (`beads`), a `movable` column, and a `mass` column of other
+  masses than those of the elements, such as of isotopes;
 - [`Switch`](switching.md) and [`Deposit`](deposition.md);
 - a [`TwoTemperature`](two-temperature.md) whose heat capacity, conductivity or
   coupling changes with the temperature, that takes the energy of an

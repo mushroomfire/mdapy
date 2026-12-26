@@ -174,7 +174,7 @@ if the self-consistent field does not converge. Its methods raise:
 | `dos` | `bands` or `sigma` that is not positive; a mesh that is not one or three positive integers | a band does not converge |
 | `projected_dos` | the same as `dos` | a band does not converge |
 | `populations` | | a band does not converge |
-| `thermal` | a negative temperature; a mesh as for `dos` | a band does not converge, or the bands still do not reach 20 kT above the chemical potential after six tries |
+| `thermal` | a negative temperature; a mesh as for `dos`; a fixed total moment, which gives each spin its own Fermi level | a band does not converge, or the bands still do not reach 20 kT above the chemical potential after six tries |
 | `unfold` | a box that is not a supercell of the primitive cell; what `band_structure` refuses. `spectral` of the result refuses a `sigma` that is not positive | a band does not converge |
 | `magnetization` | a field without magnetization; a `direction` with collinear spins, or one of zero length | |
 | `work_function` | an axis that is not 0, 1, 2, x, y or z, or that differs from the axis of the dipole correction; a cell with a charge. `planar_average` of a field refuses the same names of axes | |

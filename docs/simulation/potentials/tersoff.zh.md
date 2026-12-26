@@ -77,9 +77,9 @@ $$
 
 ## 错误 { #errors }
 
-在以下情况下 `Tersoff` 抛出 `InvalidParameter`：文件无法读取、单位不是 metal，或数值不是 17 个一组的条目；条目中应为数字处是单词、数值非有限、m 不是 1 或 3、参数为负或 D 大于 R；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。
+在以下情况下 `Tersoff` 抛出 `InvalidParameter`：文件无法读取（文件不存在时该异常同时也是 `FileNotFoundError`）、单位不是 metal，或数值不是 17 个一组的条目；条目中应为数字处是单词、数值非有限、m 不是 1 或 3、参数为负或 D 大于 R；同一个三元组有两个条目；所用元素缺少某个三元组；元素不在文件中、重复给出，或标签不是元素又没有映射；以及原子的元素没有对应条目。
 
 !!! quote "请引用"
     [Tersoff (1988)](../../reference/references.md#tersoff1988) 和 [Tersoff (1989)](../../reference/references.md#tersoff1989)，以及参数来源的论文。
 
-<!-- translated from 3c773428f6e5 -->
+<!-- translated from e678fcf9e59e -->

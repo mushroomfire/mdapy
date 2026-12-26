@@ -53,7 +53,7 @@ Both need OVITO (`pip install ovito`).
 | `ptm_rmsd`, `ptm_interatomic_distance`, `ptm_orientation` | `RMSD`, `Interatomic Distance`, `Orientation` |
 | `shear_strain`, `volumetric_strain`, `d2min` | `Shear Strain`, `Volumetric Strain`, `Nonaffine Squared Displacement` |
 | `voronoi_volume` | `Atomic Volume` |
-| other numeric columns | properties of the same name; `movable` as 0 and 1 |
+| other numeric columns | properties of the same name; `movable` as 0 and 1; tensors, such as `atomic_virials`, as 9 components by rows |
 | topology | bonds, angles, dihedrals and impropers, with their types and type labels; each bond with the periodic image of its second atom that is nearest to the first |
 | `info` | global attributes |
 
@@ -62,6 +62,9 @@ names are chemical symbols and `type_label` where they are other names.
 Other properties become columns of their names in lowercase with
 underscores, such as `selection` for `Selection`; properties of strings are
 left out. Values keep MDAPY's units both ways; OVITO itself assumes none.
+
+`to_ovito` raises `InvalidParameter` if a number in `type` stands for two elements, since OVITO
+has one name for a type. `system.drop("type")` gives types by element.
 
 ## See also
 

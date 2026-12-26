@@ -306,7 +306,7 @@ A [restart file](restart.md) keeps all of it, and the run goes on with the same 
 [path integrals](pimd.md); an element the potential, or the table of an
 `ElectronicStopping`, does not have; a box not as above; atoms above the plane;
 a potential without a cutoff, or a [MIRAP](potentials/mirap.md) model with experts, which
-are merged by the composition; columns of the system other than `element`, `id`, `mass` and
+are merged by the composition; columns of the system other than `element`, `id`, `mass`, `image` and
 `movable`, for which the arrivals would have no value, such as `type`: drop them; magnetic
 moments; several processes with a GPU each, or with a `SwapAtoms`: run these in one process;
 and a `Deform`, a `Switch`, a `TwoTemperature`, a

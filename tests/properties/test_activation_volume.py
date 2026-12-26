@@ -136,6 +136,10 @@ def test_errors(tungsten, jump):
     assert activation_volume(initial, saddle, eam).volume is None
     with pytest.raises(InvalidParameter, match="the states have 127 and 128 atoms"):
         activation_volume(initial, perfect, eam)
+    other = np.array(saddle["element"], dtype=object)
+    other[3] = "Mo"
+    with pytest.raises(InvalidParameter, match="their elements differ"):
+        activation_volume(initial, saddle.with_columns(element=other), EAM.zhou(["W", "Mo"]))  # fmt: skip
     larger = saddle.with_box(mdapy.Box(saddle.box.matrix * 1.01))
     with pytest.raises(InvalidParameter, match="in the same box"):
         activation_volume(initial, larger, eam)

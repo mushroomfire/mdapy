@@ -12,7 +12,7 @@ from itertools import combinations
 import numpy as np
 
 from mdapy import units
-from mdapy.analysis._symmetry import _rotations
+from mdapy.analysis._symmetry import _rotations, _with_moments
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.result import Result
@@ -23,6 +23,7 @@ from mdapy.properties._phonons import (
     _crossing,
     _cutoff_jump,
     _default_supercell,
+    _masses,
     _phonons,
     _supercell_matrix,
 )
@@ -202,8 +203,8 @@ def thermal_elastic_constants(
         raise InvalidParameter("the quasi-harmonic result has no cells")
     temperatures = qha.temperatures
     n = len(qha.cells[0])
-    # the cells of the grid around the volumes of the temperatures: two more
-    # on either side, and four at least
+    # the cells of the grid around the volumes of the temperatures, with two more
+    # below and one above, and four at least
     first = max(int(np.searchsorted(qha.volumes, qha.volume.min())) - 3, 0)
     last = min(
         int(np.searchsorted(qha.volumes, qha.volume.max())) + 2, len(qha.volumes)
@@ -234,7 +235,9 @@ def thermal_elastic_constants(
         lattices = []
         if method == "quasi-harmonic":
             lattices = [_supercell_matrix(matrix), np.diag(np.broadcast_to(mesh, 3))]
-        rotations = _rotations(cell, symmetry, *lattices)
+        rotations = _rotations(
+            _with_moments(cell, calculator), symmetry, *lattices, masses=_masses(cell)
+        )
         strained, found = [], set()
         for voigt in stencil:
             if _key(voigt, strain) in found:

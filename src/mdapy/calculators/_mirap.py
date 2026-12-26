@@ -213,6 +213,11 @@ class MIRAP(Calculator):
                     )
         return magmoms
 
+    @property
+    def _file_model(self) -> Any:
+        """The model of the file, with all its elements and experts."""
+        return self.__full
+
     def __of_the_gpu(self) -> Any:
         """The model of the file in the GPU part, read once."""
         if not self.__held:
@@ -397,6 +402,30 @@ class MIRAP(Calculator):
         progress: Any = None,
         cancel: Any = None,
     ) -> CalculatorResult:
+        return self.__computed(system, properties, neighbors, progress, cancel)
+
+    def _compute_owned(
+        self,
+        system: System,
+        properties: Iterable[str],
+        owned: int,
+        neighbors: NeighborList | None,
+    ) -> CalculatorResult:
+        """What compute gives of the atoms of a process and the ghosts after
+        them, on the processor, but as virial the part of the first owned atoms,
+        which sums over the processes to that of the whole system. The virials
+        of the atoms, when not asked for, are not needed for it."""
+        return self.__computed(system, properties, neighbors, None, None, owned)
+
+    def __computed(
+        self,
+        system: System,
+        properties: Iterable[str],
+        neighbors: NeighborList | None,
+        progress: Any,
+        cancel: Any,
+        owned: int | None = None,
+    ) -> CalculatorResult:
         wanted = self._check_properties(properties)
         species, model = self.__prepared(system)
         moments = self.__moments(system)
@@ -404,6 +433,9 @@ class MIRAP(Calculator):
             return self.__gpu.compute(system, species, wanted, moments=moments)
         neighbors = _given_or_built(system, self.cutoff, neighbors)
         virial = bool({"virial", "atomic_virials"} & wanted)
+        # with message layers the virials of the atoms take more than their sum,
+        # and are given only when asked for
+        atomic = "atomic_virials" in wanted or not self.__full.messages
         with neighbors._reading():
             energies, forces, virials, *fields = _native.compute_mirap(
                 model,
@@ -418,12 +450,18 @@ class MIRAP(Calculator):
                 _native_token(cancel),
                 neighbors._reverse(),
                 moments,
+                atomic=atomic,
+                owned=owned,
             )
+        if virials is None or not atomic:
+            total, virials = virials, None
+        else:
+            total = virials[:owned].sum(axis=0)
         return CalculatorResult(
             energy=float(energies.sum()),
             atomic_energies=energies,
             forces=forces,
-            virial=None if virials is None else virials.sum(axis=0),
+            virial=total,
             atomic_virials=virials,
             volume=system.box.volume,
             mforces=fields[0] if MFORCES in wanted else None,

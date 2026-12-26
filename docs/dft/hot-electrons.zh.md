@@ -191,7 +191,7 @@ Lin 等发布的铝数据表相当于 185.9 meV²，每原子体积为 16.6 Å³
 | `InvalidParameter` | 使用依赖温度的泛函但没有设置 `electron_temperature`；或者把这种泛函用于 PAW 数据集、介电响应、微扰理论的声子或电声耦合 |
 | `InvalidParameter` | 这个温度需要的能带数超过 `encut` 的平面波数，应提高 `encut` |
 | `CalculationFailed` | 能带增加五次后，最高能带的占据数仍超过上限 |
-| `InvalidParameter` | `hot_electrons`：`dft` 不是 `DFT`，或者设置了 `electron_temperature`；`method` 未知；温度不是正数，或者用 `"self-consistent"` 时低于 1000 K 或高于 113 769 K；`coupling_moment` 不是正数；设置了 `coupling_moment`，但用的是 `smearing="fixed"`，或者费米能级处的态密度为零 |
+| `InvalidParameter` | `hot_electrons`：`dft` 不是 `DFT`，或者设置了 `electron_temperature` 或 `total_magnetization`（后者使两种自旋各有自己的费米能级）；`method` 未知；温度不是正数，或者用 `"self-consistent"` 时低于 1000 K 或高于 113 769 K；`coupling_moment` 不是正数；设置了 `coupling_moment`，但用的是 `smearing="fixed"`，或者费米能级处的态密度为零 |
 | `InvalidParameter` | `table`：名称未知；没有计算耦合；不同的温度少于两个；有的值不是正数 |
 
 `DFT` 在四种情况下发出警告：
@@ -203,4 +203,4 @@ Lin 等发布的铝数据表相当于 185.9 meV²，每原子体积为 16.6 Å³
 
 如果自洽计算只有一个 k 点，且 k<sub>B</sub>T 低于 0.2 eV（2321 K），`hot_electrons` 会发出警告，因为能级太少，构不成态密度。
 
-<!-- translated from 5d2896b14e8c -->
+<!-- translated from 83e4c0aeeacd -->

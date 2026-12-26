@@ -33,7 +33,6 @@ import polars as pl
 from mdapy import units
 from mdapy.calculators import MIRAP
 from mdapy.core.system import System
-from mdapy.elements import atomic_masses
 from mdapy.errors import CalculationFailed, InvalidParameter, MdapyError
 from mdapy.io import read, read_trajectory, write
 from mdapy.io._files import open_output
@@ -55,6 +54,7 @@ from mdapy.mlip._mirap_settings import Default
 from mdapy.mlip._mirap_training import train_mirap
 from mdapy.mlip._slurm import Slurm
 from mdapy.mlip._training import check_frames, predict
+from mdapy.properties._phonons import _masses
 
 # what a job is to do: <folder>:<round>/<step>-<attempt>
 _VARIABLE = "MDAPY_ACTIVE_LEARNING"
@@ -238,7 +238,7 @@ class ActiveLearning:
         grades. Default None, and 10 with ``mirap``.
     target : dict, optional
         The errors at which the loop ends: ``"energy"`` in eV per atom,
-        ``"forces"`` in eV/Å, or one of them.
+        ``"forces"`` in eV/Å, or one of them. It needs two ``starts`` or more.
     rounds : int32, optional
         The most rounds. Default 10.
     steps : int32, optional
@@ -341,6 +341,11 @@ class ActiveLearning:
         if self.target and self.random == 0:
             raise InvalidParameter(
                 "a target needs random frames, on which the errors are measured"
+            )
+        if self.target and len(self.starts) < 2:
+            raise InvalidParameter(
+                "a target needs two starts or more, by whose runs the error of the "
+                "errors is told: give the structure twice, each run has its own seed"
             )
         self.atom_energies = (
             None
@@ -577,6 +582,11 @@ class ActiveLearning:
             tables = {"model": model, "train": train}
             _, full, _ = _mirap_settings.resolve(defaults, {}, tables)
             if not full["valid_ratio"] and full["valid_xyz"] is None:
+                if "valid_ratio" in train:
+                    raise InvalidParameter(
+                        "valid_ratio must be above 0 and below 1: every round keeps "
+                        "some frames for the validation errors"
+                    )
                 train["valid_ratio"] = full["valid_ratio"] = _DEFAULTS["valid"].value
         except InvalidParameter as error:
             raise InvalidParameter(f"train: {error}") from None
@@ -787,7 +797,7 @@ class ActiveLearning:
                 f"closest ({self.closest:g})"
             )
         if "velocities" in frame.table.columns:
-            masses = atomic_masses(frame.table["element"].to_physical().to_numpy())
+            masses = _masses(frame)
             twice_kinetic = float(masses @ (frame["velocities"] ** 2).sum(axis=1))
             temperature = twice_kinetic * units.AMU_A2_PER_PS2_TO_EV
             # without the motion of the whole, as molecular dynamics count it

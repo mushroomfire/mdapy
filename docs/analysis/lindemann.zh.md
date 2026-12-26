@@ -63,7 +63,7 @@ with plot.style():
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `index` | float64 | 对所有原子对和所有帧的指数 $\delta$ |
-| `atomic` | (N,) float64 | 每个原子的指数 $\delta_i$，对其各原子对取平均，原子按第一帧的顺序；对应的列为 `lindemann` |
+| `atomic` | (N,) float64 | 每个原子的指数 $\delta_i$，对其各原子对取平均，原子按第一帧的顺序；对应的列为 `lindemann`。若两个原子在每一帧都位于同一位置，则为 NaN |
 | `running` | (T,) float64 | 从第一帧到每一帧的 $\delta$；第一帧为 0 |
 
 ## 错误 { #errors }
@@ -87,4 +87,4 @@ $\delta$ 是各 $\delta_i$ 的平均值。全部原子的刚体运动使每个�
 !!! quote "请引用"
     [Lindemann (1910)](../reference/references.md#lindemann1910)；基于距离的这一指数另引 [Zhou et al. (2002)](../reference/references.md#zhou2002)。
 
-<!-- translated from def5bbe30bb7 -->
+<!-- translated from aa3413a87f87 -->

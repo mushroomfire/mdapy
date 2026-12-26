@@ -211,6 +211,33 @@ def test_the_free_energy_is_the_energy_where_there_is_one():
     assert from_ase_calculator(Smeared(free=False)).compute(system).energy == -1.0
 
 
+def test_an_ase_calculator_gets_the_moments():
+    """The column magmoms as ASE's initial moments, by which ASE judges
+    whether its results still hold."""
+
+    class Ferromagnet(AseCalculator):
+        implemented_properties = ["energy"]
+        runs = 0
+
+        def calculate(self, atoms=None, properties=("energy",), system_changes=()):
+            super().calculate(atoms, properties, system_changes)
+            self.runs += 1
+            moments = self.atoms.get_initial_magnetic_moments()
+            self.results = {"energy": -float((moments.sum(axis=0) ** 2).sum())}
+
+    ase_calculator = Ferromagnet()
+    calculator = from_ase_calculator(ase_calculator)
+    system = crystal(repeat=1)
+    n = len(system)
+    assert calculator.compute(system, ["energy"]).energy == 0
+    for runs, moment in enumerate(([0, 0, 2.0], [0, 0, 1.0], [3.0, 0, 4.0]), start=2):
+        turned = system.with_columns(magmoms=[moment] * n)
+        for _ in range(2):  # the second from ASE's cache
+            energy = calculator.compute(turned, ["energy"]).energy
+            assert energy == pytest.approx(-(n**2) * np.dot(moment, moment))
+            assert ase_calculator.runs == runs
+
+
 def test_mdapy_relaxes_with_an_ase_calculator_as_ase_does():
     system = crystal(repeat=2, a=3.6, jitter=0.08, seed=6)
     relaxed = minimize(
@@ -265,3 +292,40 @@ def test_a_molecule_without_a_cell():
     assert np.isfinite(energy) and np.allclose(forces[0], -forces[1])
     with pytest.raises(PropertyNotImplementedError):
         pair.get_stress()
+
+
+def test_the_forces_of_atoms_that_are_held():
+    """movable is no part of a calculator: the full forces, as MDAPY's own."""
+    system = crystal(repeat=1, jitter=0.1)
+    held = system.with_columns(
+        movable=[[False] * 3, [True, False, True], [True] * 3, [True] * 3]
+    )
+    free = from_ase_calculator(EMT()).compute(system, ("forces",)).forces
+    np.testing.assert_array_equal(
+        from_ase_calculator(EMT()).compute(held, ("forces",)).forces, free
+    )
+    assert np.abs(free[0]).min() > 1e-3
+
+
+def test_an_array_that_changes_is_a_change():
+    """ASE compares its own arrays only: the moments of a magnetic model."""
+    from mdapy.calculators import SpinHamiltonian
+
+    atoms = to_ase(crystal(repeat=2))
+    rng = np.random.default_rng(0)
+    atoms.set_array("magmoms", rng.normal(size=(len(atoms), 3)))
+    atoms.calc = to_ase_calculator(SpinHamiltonian((0.02, 0.1, 2.5), 3.5))
+    first = atoms.get_potential_energy()
+    assert atoms.calc.check_state(atoms) == []
+    atoms.set_velocities(np.ones((len(atoms), 3)))  # nothing a potential reads
+    assert atoms.calc.check_state(atoms) == []
+    atoms.arrays["magmoms"][:] = [0, 0, 2.0]
+    assert atoms.calc.check_state(atoms) == ["magmoms"]
+    second = atoms.get_potential_energy()
+    fresh = atoms.copy()
+    fresh.calc = to_ase_calculator(SpinHamiltonian((0.02, 0.1, 2.5), 3.5))
+    assert second == fresh.get_potential_energy() != first
+    # initial moments alone serve too, and are compared by ASE itself
+    del atoms.arrays["magmoms"]
+    atoms.set_initial_magnetic_moments([2.0] * len(atoms))
+    assert atoms.get_potential_energy() == second

@@ -224,6 +224,10 @@ def _run_seed(seed: int, stream: int, run: int) -> int:
     )
 
 
+# the masses of one element in the tables of different programs differ by less
+_SAME_MASS = 0.005
+
+
 class _Lammps:
     """The state of the dynamics in LAMMPS and its steps."""
 
@@ -331,7 +335,10 @@ create_box {len(potential.elements)} box
                 + " pxx pyy pzz pyz pxz pxy"
                 + "\nthermo_modify norm no"
             )
-            wrapped, _ = box.wrap(system["positions"])
+            # the images go on from those the atoms came with
+            wrapped, self.__image = box.wrap(system["positions"])
+            if "image" in system.table.columns:
+                self.__image = self.__image + system["image"]
             x = wrapped @ self.__rotation - self.__lo
             ids = list(range(1, self.__n + 1))
             v = None
@@ -343,6 +350,8 @@ create_box {len(potential.elements)} box
                 self.__n, ids, types.tolist(), x.ravel().tolist(), v, shrinkexceed=True
             )
             held = int(lmp.get_natoms())
+            # those of the elements, or of the file of the potential
+            taken = np.array(lmp.numpy.extract_atom("mass"), dtype=float).ravel()
         except Exception as error:
             self.close()
             raise InvalidParameter(f"LAMMPS: {error}") from None
@@ -351,6 +360,25 @@ create_box {len(potential.elements)} box
             raise InvalidParameter(
                 f"LAMMPS holds {held} of the {self.__n} atoms of the system"
             )
+        if "mass" in system.table.columns:
+            wanted = system["mass"]
+            taken = taken[-len(potential.elements) :][types - 1]
+            other = np.flatnonzero(np.abs(wanted - taken) > _SAME_MASS * taken)
+            if len(other):
+                self.close()
+                k = other[0]
+                raise InvalidParameter(
+                    f"the mass column gives atom {k}, {SYMBOLS[numbers[k]]}, a mass of "
+                    f"{wanted[k]:g} amu, and LAMMPS moves it with {taken[k]:g} amu: leave "
+                    "the column out, or run with the masses of the column in "
+                    f"{_ENGINE_MDAPY}"
+                )
+        # an atom that rounding left beside a face LAMMPS takes to the other
+        # without counting it in its flags
+        taken = np.ctypeslib.as_array(lmp.gather_atoms("x", 1, 3)).reshape(-1, 3)
+        h = np.array([[lx, 0, 0], [xy, ly, 0], [xz, yz, lz]])
+        moved = np.round((x - taken) @ np.linalg.inv(h)).astype(np.int64)
+        self.__image = self.__image + (moved[:, [0, 2, 1]] if self.__swapped else moved)
 
     # -- the LAMMPS instance --------------------------------------------
 
@@ -416,6 +444,7 @@ create_box {len(potential.elements)} box
         pbc = self.__pbc
         if self.__swapped:
             matrix, image = matrix[[0, 2, 1]], image[:, [0, 2, 1]]
+        image = image + self.__image
         table = self.__table.with_columns(
             pl.Series(
                 "positions", (x + self.__lo) @ r.T, dtype=pl.Array(pl.Float64, 3)
@@ -1063,7 +1092,8 @@ create_box {len(potential.elements)} box
                 self.__fixes.append(name)
         if barostat and constrained:
             raise InvalidParameter(
-                "a barostat with held or moved atoms is not supported"
+                "a barostat with held or moved atoms is not supported in LAMMPS; "
+                f"{_ENGINE_MDAPY} takes one with Hold"
             )
         self.__moves = tuple(moves)
         self.__baths = tuple(baths)
@@ -1079,6 +1109,44 @@ create_box {len(potential.elements)} box
         self.__computes.append("mdapy_temp")
         self.__temperature = "mdapy_temp"
         return group, extra
+
+
+def _check_unread(
+    ensemble: str,
+    temperature: Any,
+    pressure: Any,
+    barostat: str,
+    thermostat: str,
+    seed: Any,
+    beads: int,
+) -> None:
+    """Refuses a temperature or a pressure that the ensemble does not hold, and
+    warns of the other options that nothing in the run reads."""
+    if temperature is not None and ensemble in ("nve", "nph") and beads == 1:
+        raise InvalidParameter(
+            f"{ensemble} has no thermostat to hold the temperature: use "
+            f'"{"nvt" if ensemble == "nve" else "npt"}", or md.velocities('
+            "temperature, seed=...) for the temperature at the start"
+        )
+    if pressure is not None and ensemble in ("nve", "nvt"):
+        raise InvalidParameter(
+            f"{ensemble} has no barostat to hold the pressure: use "
+            f'"{"nph" if ensemble == "nve" else "npt"}"'
+        )
+    held, langevin = ensemble in ("nvt", "npt"), thermostat == "langevin"
+    unread = {
+        "thermostat": langevin and not held,
+        "seed": seed is not None and not (held and langevin),
+        "barostat": barostat != "iso" and ensemble in ("nve", "nvt"),
+    }
+    if any(unread.values()):
+        names = " and ".join(name for name, is_unread in unread.items() if is_unread)
+        warnings.warn(
+            f"{names} without effect: {ensemble}"
+            + (f" with the {thermostat} thermostat" if held else "")
+            + " does not read it",
+            stacklevel=5,
+        )
 
 
 def _planned(
@@ -1101,9 +1169,23 @@ def _planned(
     hugoniot: tuple[float, float, float] | None = None,
     shock_velocity: float | None = None,
     msst: dict[str, float] | None = None,
+    beads: int = 1,
 ) -> dict[str, Any]:
     """The checked options of a run of count atoms in a box periodic as pbc."""
     checked = _controls.checked(controls, count)
+    for control in checked:
+        # the control itself has compared the bounds it was given
+        if (
+            isinstance(control, _controls.AdaptiveTimestep)
+            and control.min_timestep is not None
+            and control.max_timestep is None
+            and control.min_timestep >= timestep
+        ):
+            raise InvalidParameter(
+                f"min_timestep={control.min_timestep!r} of an AdaptiveTimestep must be "
+                f"less than its longest time step, that of the dynamics, {timestep!r} ps, "
+                "unless max_timestep is given"
+            )
     electrons = next(
         (c for c in checked if isinstance(c, _controls.TwoTemperature)), None
     )
@@ -1199,6 +1281,15 @@ def _planned(
             pbc,
             checked,
         )
+    _check_unread(
+        ensemble,
+        temperature,
+        pressure,
+        barostat,
+        thermostat,
+        seed,
+        beads,
+    )
     if temperatures is not None and ensemble in ("nvt", "npt"):
         if not min(temperatures) > 0:
             raise InvalidParameter(
@@ -1898,10 +1989,10 @@ class MolecularDynamics:
             time step set by the fastest atom, atoms of different elements
             that trade places by Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
-            counts the directions that move freely; held or moved atoms not
-            with a barostat or a deformation, baths not with the thermostat
-            of "nvt" or "npt", a TwoTemperature with "nve" only. Default
-            none.
+            counts the directions that move freely; moved atoms not with a
+            barostat, nor held ones in LAMMPS, neither with a deformation,
+            baths not with the thermostat of "nvt" or "npt", a TwoTemperature
+            with "nve" only. Default none.
         progress : callable, optional
             Called as ``progress(done, total)`` with the steps run.
         cancel : CancelToken, optional
@@ -2052,10 +2143,10 @@ class MolecularDynamics:
             time step set by the fastest atom, atoms of different elements
             that trade places by Monte Carlo. Held and
             moved atoms take no part in the thermostat, and the temperature
-            counts the directions that move freely; held or moved atoms not
-            with a barostat or a deformation, baths not with the thermostat
-            of "nvt" or "npt", a TwoTemperature with "nve" only. Default
-            none.
+            counts the directions that move freely; moved atoms not with a
+            barostat, nor held ones in LAMMPS, neither with a deformation,
+            baths not with the thermostat of "nvt" or "npt", a TwoTemperature
+            with "nve" only. Default none.
         progress : callable, optional
             Called as ``progress(done, total)`` with the steps run.
         cancel : CancelToken, optional
@@ -2131,7 +2222,14 @@ class MolecularDynamics:
 
     def __plan(self, steps: int, *options: Any) -> dict[str, Any]:
         """The checked options of a run, those of _planned after steps."""
-        spec = _planned(self.__engine.count, self.__pbc, self.timestep, steps, *options)
+        spec = _planned(
+            self.__engine.count,
+            self.__pbc,
+            self.timestep,
+            steps,
+            *options,
+            beads=getattr(self.__engine, "beads", 1),
+        )
         self.__open()
         _domain.agree(
             self.__comm,

@@ -173,9 +173,9 @@ The following cannot be combined with `total_magnetization` and raise `InvalidPa
   moment of the cell.
 - The [dielectric response](dielectric.md), [phonons by perturbation theory](dfpt.md), the
   [force theorem](magnetic-anisotropy.md) of the magnetic anisotropy, the [error of the
-  mesh](convergence.md) and [`hot_electrons`](hot-electrons.md) with both of its methods,
-  because they fill the bands up to one Fermi level. Phonons by finite displacements work
-  with a fixed moment.
+  mesh](convergence.md), [`thermal`](bands.md#electrons-at-a-temperature) and
+  [`hot_electrons`](hot-electrons.md) with both of its methods, because they fill the bands
+  up to one Fermi level. Phonons by finite displacements work with a fixed moment.
 
 A moment larger than the number of electrons also raises `InvalidParameter`, as does a
 moment that leaves a fraction of an electron in a spin with `smearing="fixed"`.

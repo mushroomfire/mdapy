@@ -79,7 +79,7 @@ with plot.style():
 
 ## 错误 { #errors }
 
-如果某状态不在每个方向周期、两状态原子或盒子不同、原子少于两个、位移不为正、计算器不计算能量和力、初态有负曲率模式，或鞍点不恰好有一个，`vineyard_rate` 抛出 `InvalidParameter`。温度不为正时 `rate` 抛出 `InvalidParameter`。
+如果某状态不在每个方向周期、两状态的原子数、元素、类型、质量（原子顺序无关）或盒子不同、原子既无元素也无质量、原子少于两个、位移不为正、计算器不计算能量和力、初态有负曲率模式，或鞍点不恰好有一个，`vineyard_rate` 抛出 `InvalidParameter`。温度不为正时 `rate` 抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
@@ -96,4 +96,4 @@ $$
 !!! quote "请引用"
     [Vineyard (1957)](../reference/references.md#vineyard1957)。
 
-<!-- translated from ee1914d60e12 -->
+<!-- translated from c64e868ef13d -->

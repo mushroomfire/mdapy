@@ -106,7 +106,7 @@ with plot.style():
 | `positions` | (B,) float64 | Å | 开始时各切片原子沿轴的平均位置 |
 | `temperatures` | (B,) float64 | K | 各切片原子的平均温度 |
 | `times` | (S,) float64 | ps | 测量中各记录的时间 |
-| `hot`, `cold` | (S,) float64 | eV | 自加上热浴起，高温热浴和低温热浴给出的热量，低温热浴的为负 |
+| `hot`, `cold` | (S,) float64 | eV | 自测量开始起，高温热浴和低温热浴给出的热量，低温热浴的为负 |
 | `length` | float64 | Å | 盒子垂直于切片方向的长度 |
 | `area` | float64 | Å² | 切片面积 |
 
@@ -124,4 +124,4 @@ $$
 
 当盒子沿轴不周期、温度不为正、温差不为正或不小于温度的两倍、轴不是 0、1 或 2、切片数为奇数或小于 10、切片中没有原子、步数或阻尼时间不为正、分块少于两个或每个分块少于两个样本、`potential` 不是计算器，以及出现 [`MolecularDynamics`](../simulation/running.md) 的错误时，`nemd` 抛出 `InvalidParameter`；被中止时抛出 `Cancelled`。
 
-<!-- translated from 6551ad1122e0 -->
+<!-- translated from 379cfa044675 -->

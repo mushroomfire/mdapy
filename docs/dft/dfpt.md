@@ -91,8 +91,10 @@ its [small group](../reference/glossary.md), and those that take it to −**q**,
 with time reversal. Only wave vectors of the electrons that these operations do not relate
 are computed, and only atoms that they do not relate are displaced, each in three
 directions. For silicon at Γ, this leaves 8 of the 64 wave vectors of a 4 × 4 × 4 mesh,
-and one atom instead of two. As many displacements are solved together as the memory
-allows.
+and one atom instead of two. With `symmetry=False`, every atom is displaced on the whole
+mesh. Only at Γ is half of the mesh enough, one of $\mathbf k$ and $-\mathbf k$, because
+their bands are complex conjugates. As many displacements are solved together as the
+memory allows.
 
 ## Crystals with spin
 
@@ -119,11 +121,8 @@ vibrations = electronic_structure(iron, dft).phonons(4)
 ## Ultrasoft pseudopotentials and PAW
 
 Ultrasoft pseudopotentials and PAW datasets work too. The density then has its own cutoff,
-the `ecutrho` of the calculator. `symmetry` reduces only the wave vectors of the phonons
-here: each dynamical matrix is computed from the whole mesh of the electrons and with
-every atom displaced. This costs more, but the result is the same. At Γ, half of the mesh
-is enough, one of $\mathbf k$ and $-\mathbf k$, because their bands are complex
-conjugates.
+the `ecutrho` of the calculator, and the bands respond on their own smooth grid. The
+symmetry of the crystal reduces the computation as with norm-conserving pseudopotentials.
 
 ## Molecules and surfaces
 

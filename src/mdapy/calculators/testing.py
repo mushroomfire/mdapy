@@ -100,8 +100,9 @@ def check_calculator(
     displacement : float64, optional
         Step in Å (and strain step) of the finite differences.
     rtol, atol : float64, optional
-        Relative and absolute tolerances of the comparisons, in the units of
-        each quantity.
+        Relative and absolute tolerances of the forces and the virial against
+        the finite differences, the absolute one in eV/Å and eV. The other
+        comparisons have fixed tolerances, 1e-8 and smaller.
     num_atoms : int32, optional
         Number of atoms whose forces are checked by finite differences.
     seed : int32, optional

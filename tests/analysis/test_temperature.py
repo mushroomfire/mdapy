@@ -95,3 +95,31 @@ def test_columns_isolated_atoms_and_errors():
         AtomicTemperature(3.0).compute(bare)
     with pytest.raises(InvalidParameter, match="cutoff must be positive"):
         AtomicTemperature(0.0)
+
+
+@pytest.mark.parametrize("repeat, cutoff", [(1, 3.0), (1, 5.0), (2, 5.0), (2, 9.0)])
+def test_small_boxes_count_each_atom_once(repeat, cutoff):
+    """However many of its images lie within the cutoff: against the same sum
+    over the atoms, and right on average for the velocities of a temperature."""
+    system = thermal(repeat=(repeat,) * 3, seed=2)
+    rng = np.random.default_rng(4)
+    system = system.with_columns(mass=rng.uniform(10, 100, len(system)))
+    neighbors = mdapy.NeighborList.build(system, cutoff + 0.5)
+    mass, v = system["mass"], system["velocities"]
+    expected = []
+    for i in range(len(system)):
+        near = (neighbors.i == i) & (neighbors.distances <= cutoff)
+        group = sorted({i, *neighbors.j[near].tolist()})
+        m, u = mass[group], v[group]
+        u = u - m @ u / m.sum()
+        twice = (m * (u**2).sum(axis=1)).sum() * units.AMU_A2_PER_PS2_TO_EV
+        expected.append(twice / (3 * (len(group) - 1) * units.BOLTZMANN))
+    for given in (None, neighbors):
+        found = AtomicTemperature(cutoff).compute(system, neighbors=given)
+        np.testing.assert_allclose(found.temperature, expected, rtol=1e-10)
+
+
+def test_an_atom_with_only_its_own_images():
+    alone = mdapy.System([[0.0, 0, 0]], mdapy.Box(2.0), elements="Ar")
+    alone = alone.with_columns(velocities=np.ones((1, 3)))
+    assert np.isnan(AtomicTemperature(3.0).compute(alone).temperature).all()

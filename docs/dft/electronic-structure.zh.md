@@ -144,7 +144,7 @@ with plot.style():
 | `dos` | `bands` 或 `sigma` 不是正数；网格不是一个或三个正整数 | 有能带不收敛 |
 | `projected_dos` | 与 `dos` 相同 | 有能带不收敛 |
 | `populations` | | 有能带不收敛 |
-| `thermal` | 温度为负；网格的要求与 `dos` 相同 | 有能带不收敛，或者试了六次，能带仍达不到化学势以上 20 kT |
+| `thermal` | 温度为负；网格的要求与 `dos` 相同；固定总磁矩，因为这时两种自旋各有自己的费米能级 | 有能带不收敛，或者试了六次，能带仍达不到化学势以上 20 kT |
 | `unfold` | 盒子不是原胞的超胞；`band_structure` 不接受的参数。结果的 `spectral` 方法不接受非正的 `sigma` | 有能带不收敛 |
 | `magnetization` | 计算中没有磁化强度；共线自旋时设置了 `direction`，或者设定的方向长度为零 | |
 | `work_function` | 轴不是 0、1、2、x、y 或 z，或与偶极修正的轴不同；晶胞带电。标量场的 `planar_average` 对轴的名称有同样的要求 | |
@@ -159,4 +159,4 @@ with plot.style():
 - **[约束磁矩](constraints.md)。** 目前还不能计算能带，因为在固定密度下求解能带时，会漏掉约束磁矩的那个场。因此 `energies`、`band_structure`、`dos` 和其他需要能带的方法都不能用。网格上的标量场、`bader`、`hyperfine` 和 `work_function` 仍然可用。
 - **[HSE06](functionals.md#hse06-bands)。** `mesh_error`、`magnetic_anisotropy`、`dielectric`、`dielectric_function`、`phonons`、`hessian` 和 `electron_phonon` 都不能用。如果自洽计算的进程数超过 k 点数乘以自旋数，以致几个进程分担了同一个 k 点的能带，那么所有需要计算能带的方法也都不能用。
 
-<!-- translated from a25dade96375 -->
+<!-- translated from fa588f6fe0ed -->

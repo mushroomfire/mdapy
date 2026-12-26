@@ -32,11 +32,13 @@ structure.get_space_group_info()  # ('Fm-3m', 225)
 | `positions` | 笛卡尔坐标，自盒子原点起 |
 | `element` | species |
 | `velocities` (Å/ps) | 位点属性 `velocities`（Å/fs，同 POSCAR 文件） |
-| `movable` | 位点属性 `selective_dynamics` |
+| `movable` | 位点属性 `selective_dynamics`，与 [POSCAR 文件](../../reference/formats/poscar.md#reading)一样沿晶格矢量 |
 | 其他数值列 | 同名位点属性 |
 | `info` | properties |
 
 pymatgen 的晶格没有原点：`to_pymatgen` 把各原子坐标减去原点，`from_pymatgen` 给出位于原点的盒子。`Molecule` 得到一个包围它的非周期盒子。字符串列和拓扑不转换。
+
+为供 MDAPY 的[磁性模型](../../simulation/potentials/mirap.md)使用，`from_pymatgen` 给出 `magmoms` 列，(N, 3)，单位为玻尔磁子：取自位点属性 `magmom`，没有它时取自 species 的自旋，没有自旋的 species 为 0；单个数值的磁矩沿 z 方向。含氘或氚时（其元素为 H），`mass` 列保留它们的质量。某些位点没有值的位点属性会被略去，并给出警告。
 
 ## 错误 { #errors }
 
@@ -46,4 +48,4 @@ pymatgen 的晶格没有原点：`to_pymatgen` 把各原子坐标减去原点，
 
 - pymatgen 的 [Structure](https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure)。
 
-<!-- translated from 0e68616c2c97 -->
+<!-- translated from de7d8960f01c -->

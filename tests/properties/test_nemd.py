@@ -54,6 +54,8 @@ def test_solid_argon_between_two_baths():
     # the heat the hot bath gave the cold one took, but for the change of the
     # energy of the atoms between, which a short run still sees
     assert result.hot[-1] > 1.0
+    # both count from the start of the measurement, not of the baths
+    assert abs(result.hot[0]) < 0.05 * result.hot[-1]
     assert result.cold[-1] == pytest.approx(-result.hot[-1], rel=0.35)
     t = result.temperatures
     assert t[10] > t[5] > t[0] and t[10] > t[15] > t[0]

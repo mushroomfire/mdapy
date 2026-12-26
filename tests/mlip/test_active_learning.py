@@ -487,7 +487,7 @@ def test_the_settings_of_train_mirap(here):
         ({"train": 3}, "train: settings must be"),
         ({"train": {"train": {"epochs": 3}}}, "must not give epochs: the loop sets"),
         ({"train": {"train": {"init_from": "a.pt"}}}, "init_from.* give it as mirap="),
-        ({"train": {"model": {"preset": "X"}}}, "train: preset must be"),
+        ({"train": {"model": {"preset": "XXL"}}}, "train: preset must be"),
         ({"train": {"train": {"lrr": 1.0}}}, "train: .train. has no keys .'lrr'"),
         ({"train": {"model": {"mole_experts": False}}}, "the model needs a preset"),
         ({"train": TINY, "mirap": "mirap"}, "train must be the input file of mirap"),
@@ -928,6 +928,10 @@ def test_settings_are_told_apart():
     }  # fmt: skip
 
 
+def _one():
+    return build_crystal("fcc", 3.52, elements="Ni")
+
+
 @pytest.mark.parametrize(
     "changed, message",
     [
@@ -946,6 +950,11 @@ def test_settings_are_told_apart():
         ({"target": {"virial": 1.0}}, "target must hold"),
         ({"target": {"energy": 0.0}}, "target must hold"),
         ({"target": {"energy": 1.0}, "random": 0}, "needs random frames"),
+        ({"target": {"energy": 1.0}, "starts": [_one()]}, "needs two starts"),
+        (
+            {"train": {"train": {"valid_ratio": 0}}, "mirap": None, "random": 1},
+            "valid_ratio must be above 0",
+        ),
         ({"slurm": "gpu.sh"}, "slurm must be a Slurm"),
         ({"train": "nowhere.toml"}, "no input file nowhere.toml"),
     ],

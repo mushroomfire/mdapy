@@ -37,6 +37,29 @@ class TemperatureResult(Result):
         return {"temperature": self.temperature}
 
 
+def _of_small_box(
+    neighbors: NeighborList, cutoff: float, mass: np.ndarray, v: np.ndarray
+) -> np.ndarray:
+    """The temperatures with each neighbor counted once, whichever of its
+    periodic images lie within the cutoff; NaN without neighbors."""
+    n = len(mass)
+    near = neighbors.distances <= cutoff
+    pairs = np.unique(neighbors.i[near].astype(np.int64) * n + neighbors.j[near])
+    i, j = np.divmod(pairs, n)
+    atoms = np.arange(n)
+    i, j = np.append(i[i != j], atoms), np.append(j[i != j], atoms)
+    count = np.bincount(i, minlength=n)
+
+    def sums(values: np.ndarray) -> np.ndarray:
+        return np.bincount(i, values[j], minlength=n)
+
+    momentum = np.stack([sums(mass * v[:, e]) for e in range(3)], axis=1)
+    twice = sums(mass * (v**2).sum(axis=1)) - (momentum**2).sum(axis=1) / sums(mass)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        found = twice * units.AMU_A2_PER_PS2_TO_EV / (3 * (count - 1) * units.BOLTZMANN)
+    return np.where(count > 1, found, np.nan)
+
+
 class AtomicTemperature:
     """The temperature of each atom and its neighbors, from their velocities
     relative to their center of mass.
@@ -86,9 +109,14 @@ class AtomicTemperature:
         v = table["velocities"].to_numpy()
         mass = np.ascontiguousarray(mass, dtype=np.float64)
         v = np.ascontiguousarray(v, dtype=np.float64)
-        if neighbors is None:
+        box = system.box
+        if (box.thickness[box.pbc] <= 2 * self.cutoff).any():
+            # one atom may be a neighbor through several of its images
+            temperature = _of_small_box(
+                _given_or_built(system, self.cutoff, neighbors), self.cutoff, mass, v
+            )
+        elif neighbors is None:
             # the neighbors found on the grid, without a list
-            box = system.box
             temperature = _native.atomic_temperature_search(
                 np.ascontiguousarray(system["positions"]),
                 np.ascontiguousarray(box.matrix),

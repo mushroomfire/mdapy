@@ -63,7 +63,7 @@ polar = structure.phonons(4).with_dielectric(response.epsilon, response.born_cha
 
 **电子的网格。** 响应需要 `mesh` 各波矢处的能带，还需要这些波矢都平移 **q** 之后的能带。对金属，`mesh` 应取 `supercell` 的整数倍。否则两组波矢构成不同的网格，可能使频率变成虚数，`phonons` 会对此发出警告（[收敛性](electron-phonon.md#convergence)）。
 
-**对称性。** 在每个 **q** 处，`phonons` 利用两类对称操作：使 **q** 保持不变的操作，即 **q** 的[小群](../reference/glossary.md)；以及把 **q** 变为 −**q** 的操作，这些操作要与时间反演结合。电子的波矢中，只计算这些操作下互不等价的；原子也只移动互不等价的，每个原子沿三个方向。以硅的 Γ 点为例，4 × 4 × 4 网格的 64 个波矢只剩 8 个，两个原子只需移动一个。MDAPY 同时求解多个位移，数量以显存为限。
+**对称性。** 在每个 **q** 处，`phonons` 利用两类对称操作：使 **q** 保持不变的操作，即 **q** 的[小群](../reference/glossary.md)；以及把 **q** 变为 −**q** 的操作，这些操作要与时间反演结合。电子的波矢中，只计算这些操作下互不等价的；原子也只移动互不等价的，每个原子沿三个方向。以硅的 Γ 点为例，4 × 4 × 4 网格的 64 个波矢只剩 8 个，两个原子只需移动一个。使用 `symmetry=False` 时，每个原子都要移动，并使用整个网格。只有在 Γ 点，$\mathbf k$ 与 $-\mathbf k$ 的能带互为复共轭，两者取一即可，所以只需要一半网格。MDAPY 同时求解多个位移，数量以显存为限。
 
 ## 磁性晶体 { #crystals-with-spin }
 
@@ -85,7 +85,7 @@ vibrations = electronic_structure(iron, dft).phonons(4)
 
 ## 超软赝势与 PAW { #ultrasoft-pseudopotentials-and-paw }
 
-超软赝势和 PAW 数据集也可以使用。这时密度有自己的截断能，即计算器的 `ecutrho`。`symmetry` 在这里只约化声子的波矢：每个动力学矩阵都用电子的整个网格计算，并移动每个原子。这样计算量更大，但结果相同。在 Γ 点，$\mathbf k$ 与 $-\mathbf k$ 的能带互为复共轭，所以只需要一半网格。
+超软赝势和 PAW 数据集也可以使用。这时密度有自己的截断能，即计算器的 `ecutrho`，能带的响应则在自己的光滑网格上计算。晶体的对称性减少计算量的方式与模守恒赝势相同。
 
 ## 分子与表面 { #molecules-and-surfaces }
 
@@ -229,4 +229,4 @@ $$
 C_{Ia,Jb}(\mathbf R) = \frac{1}{N_q} \sum_{\mathbf q} D_{Ia,Jb}(\mathbf q)\, e^{-i\mathbf q\cdot\mathbf R}.
 $$
 
-<!-- translated from dbba3731ddb9 -->
+<!-- translated from 78925b3f43d4 -->

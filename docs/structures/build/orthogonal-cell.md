@@ -63,7 +63,7 @@ every column copied; the crystal itself when its box is already orthogonal.
   its image flags are those of the new box.
 - Each bond, angle, dihedral and improper joins the atoms of the copies where
   they lie next to its first atom: by the image flags, or else at the nearest
-  periodic image.
+  periodic image, which is also taken where the flags make a bond longer than it.
 - `energy` and `virial`, which describe the whole original system, are left
   out of the info.
 
@@ -72,7 +72,9 @@ every column copied; the crystal itself when its box is already orthogonal.
 [`InvalidParameter`](../../reference/api/utilities.md#mdapy.errors.InvalidParameter)
 for a box not periodic in every direction, a `max_search` that is not a
 positive integer, a `tolerance` that is not positive, and a crystal with no
-combination of lattice vectors along an axis within `max_search`.
+combination of lattice vectors along an axis within `max_search`. With `minimal` also for
+bonds or other terms of the topology that join atoms of different primitive cells, as the
+primitive cell cannot hold them; without `minimal` they are kept.
 
 ## See also
 

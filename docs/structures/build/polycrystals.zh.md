@@ -130,11 +130,11 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 
 `build_polycrystal` 返回带 `grain` 列（编号与种子点一致）、卷回盒内的原子，以及 `info["seeds"]` 中 (G, 3) 的种子点位置，[`add_graphene`](graphene.md) 据此找到晶界。`unit` 的第一个原子位于每个晶粒的种子点上。与自身周期镜像相接的晶粒，遇到的是平移了一个盒子矢量的副本，它一般不是旋转后晶体的晶格矢量，因此那里也形成晶界。
 
-`twin_lamellae` 返回两个片层，共 2 × `layers` 个面，x 和 y 方向同 `cell` 的盒子；相邻片层关于它们之间的面互为镜像，该面是 fcc 的共格孪晶界，盒子沿 z 周期重复它们。
+`twin_lamellae` 返回两个片层，共 2 × `layers` 个面，x 和 y 方向同 `cell` 的盒子；相邻片层关于它们之间的面互为镜像，该面是 fcc 的共格孪晶界，盒子沿 z 周期重复它们。原子保留其各列，如质量、类型和电荷，但不保留速度、id、分子编号、镜像标志和计算器给出的结果。
 
 ## 错误 { #errors }
 
-下列情况下 `build_polycrystal` 抛出 `InvalidParameter`：结构单元或盒子不是周期的；晶粒数少于一；种子点形状不是 (G, 3)；取向形状不对或不是旋转；柱状多晶的旋转不是绕其轴；盒子沿两个轴都不长于结构单元；柱状时盒子非正交；最小距离为负；结构单元有拓扑而无 `molecule` 列，或拓扑项跨分子。`twin_lamellae` 在晶胞非周期、第三个矢量不沿 z 或前两个不在 xy 平面内、原子不位于等间距面上，或层数少于二时抛出。
+下列情况下 `build_polycrystal` 抛出 `InvalidParameter`：结构单元或盒子不是周期的；晶粒数少于一；种子点形状不是 (G, 3)；取向形状不对或不是旋转；柱状多晶的旋转不是绕其轴；盒子沿两个轴都不长于结构单元；柱状时盒子非正交；最小距离为负；结构单元有拓扑而无 `molecule` 列，或拓扑项跨分子。`twin_lamellae` 在晶胞非周期、第三个矢量不沿 z 或前两个不在 xy 平面内、原子不位于等间距面上、晶胞带有拓扑，或 `layers` 不是至少为二的整数时抛出。
 
 ## 另见 { #see-also }
 
@@ -144,4 +144,4 @@ len(seeds), len(graded)  # 103 个晶粒，122207 个原子
 
 - atomsk 的 [`--polycrystal`](https://atomsk.univ-lille.fr/doc/en/mode_polycrystal.html)。
 
-<!-- translated from c0d64607d670 -->
+<!-- translated from b7da1480685d -->

@@ -106,6 +106,7 @@ def samples(tmp_path) -> dict[str, tuple[str, str, bytes]]:
     return files
 
 
+@pytest.mark.filterwarnings("ignore::UserWarning")  # damage may look odd only
 @pytest.mark.parametrize(
     "sample",
     [

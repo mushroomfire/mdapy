@@ -5,6 +5,7 @@
 
 """Conversion between System and the data collections of OVITO."""
 
+import math
 import re
 from typing import Any
 
@@ -15,7 +16,7 @@ from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.core.topology import KINDS, Topology
 from mdapy.elements import SYMBOLS
-from mdapy.io._lammps_data import _atom_types
+from mdapy.io._lammps_data import _atom_types, _check_types
 
 # Columns of a System and the standard particle properties of OVITO that
 # hold the same values.
@@ -85,11 +86,13 @@ def _type_names(table: pl.DataFrame, types: np.ndarray) -> dict[int, str]:
 
 def _bond_images(system: System, atoms: np.ndarray) -> np.ndarray:
     """The periodic image of the second atom of each bond, as OVITO keeps it:
-    the nearest image of the second atom."""
+    the nearest image of the second atom, in a box of any tilt."""
     box = system.box
-    fractional = box.to_fractional(system["positions"])
-    delta = fractional[atoms[:, 1]] - fractional[atoms[:, 0]]
-    return np.where(box.pbc, -np.round(delta), 0.0).astype(np.int32)
+    positions = system["positions"]
+    delta = positions[atoms[:, 1]] - positions[atoms[:, 0]]
+    # whole numbers of the box vectors, but for rounding
+    moved = (box.minimum_image(delta) - delta) @ box.inverse
+    return np.round(moved).astype(np.int32)
 
 
 def to_ovito(system: System) -> Any:
@@ -112,6 +115,11 @@ def to_ovito(system: System) -> Any:
     -------
     ovito.data.DataCollection
         A new data collection; nothing is shared with the system.
+
+    Raises
+    ------
+    InvalidParameter
+        If a type stands for two elements.
     """
     DataCollection, ParticleType, term_types = _ovito()
     box, table, n = system.box, system.table, len(system)
@@ -123,6 +131,7 @@ def to_ovito(system: System) -> Any:
     particles = data.create_particles(count=n)
     particles.create_property("Position", data=system["positions"])
     if "type" in table.columns or "element" in table.columns:
+        _check_types(table, "OVITO")
         types, named = _atom_types(table, None)
         named = _type_names(table, types) | named
         prop = particles.create_property("Particle Type", data=types.astype(np.int32))
@@ -142,6 +151,8 @@ def to_ovito(system: System) -> Any:
             standard = _STANDARD.get(name, name)
             if structures == [name]:
                 standard = _STANDARD["structure"]
+            if values.ndim > 2:  # a tensor as components, by rows
+                values = values.reshape(n, math.prod(values.shape[1:]))
             particles.create_property(standard, data=values.copy())
     if system.topology is not None:
         for kind, df in system.topology.tables().items():

@@ -898,6 +898,19 @@ def test_moments_are_given_as_a_calculator_takes_them(tmp_path):
     assert along.tolist() == [1.5, -1.5]
     assert across.shape == (2, 3)
     assert own == dft.magmoms == {"Al": 9.0}
+
+    def held(crystal):
+        """The moments that the symmetry of the crystal must keep."""
+        return ready._first_moments(crystal).tolist()
+
+    assert held(crystal) == [9.0, 9.0]
+    assert held(crystal.with_columns(magmoms=moments)) == [1.5, -1.5]
+    across = moments[:, [2, 1, 0]]
+    assert held(crystal.with_columns(magmoms=across)) == across.tolist()
+    dft.spin_orbit = True
+    assert held(crystal.with_columns(magmoms=moments[:, 2])) == moments.tolist()
+    ready = _validation_sources._Moments(EAM.zhou(["Al"]))
+    assert ready._first_moments(crystal) is None
     assert _validation_sources._ready(dft, crystal) is dft
 
     potential = Counted(ZHOU)
@@ -1498,3 +1511,36 @@ def test_one_mesh_over_small_strains(tmp_path, magnetic):
         assert len({n for n, _ in calculator.seen}) == 1 or len(counts) > 1
         assert {moments for _, moments in calculator.seen} == {magnetic}
     assert calculator.points is None and calculator.magmoms is None
+
+
+def test_a_potential_that_gives_no_number_fails(tmp_path):
+    """On one of the test frames, with a tolerance and without; the virial counts
+    its six components, as Predictions and the training."""
+
+    class Broken(Counted):
+        def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+            r = super().compute(system, properties, neighbors=neighbors)
+            if system.info.get("energy") != test[1].info["energy"]:
+                return r
+            return dataclasses.replace(r, energy=np.nan, forces=r.forces * np.nan)
+
+    test = labelled(4, kinds=("a", "b"))
+    result = Validation(
+        tmp_path, {}, test=test, tolerances={"errors": {"energy": 1.0}}
+    ).run({"broken": Broken(ZHOU), "far": far()})
+    table = result.table.filter(pl.col("potential") == "broken")
+    whole = {r["quantity"]: r for r in table.to_dicts() if r["crystal"] == "all"}
+    assert whole["energy"]["passed"] is False and whole["forces"]["passed"] is False
+    assert whole["energy"]["value"] == np.inf
+    assert "not a finite number" in whole["forces"]["note"]
+    table = result.table.filter(
+        (pl.col("potential") == "far")
+        & (pl.col("crystal") == "all")
+        & (pl.col("quantity") == "virial")
+    )
+    from mdapy.mlip import predict
+
+    expected = 1e3 * predict(test, far()).rmse()["virial"]
+    assert table["value"].item() == pytest.approx(expected, rel=1e-12)
+    with pytest.raises(InvalidParameter, match=r"lack the elements \['Al'\]"):
+        Validation(tmp_path, {}, test=test, atom_energies={"Cu": -1.0})

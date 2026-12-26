@@ -10,9 +10,9 @@ the integrator go through the atoms of the brick. Each step sends the
 positions of the atoms other processes keep as ghosts, gathered and
 scattered on the device, and sums the few numbers the thermostats and the
 barostat need over the processes; between two builds of the neighbor list
-nothing else leaves the device. A build, when an atom has moved half the
-skin or the box has changed, is done on the device too, as the bricks of
-simulation/_domain.py do it on the processor: the ghosts dropped, the atoms
+nothing else leaves the device. A build, when the atoms and the box moved so
+far that a pair or a ghost may be missing, is done on the device too, as the
+bricks of simulation/_domain.py do it on the processor: the ghosts dropped, the atoms
 wrapped into the box, those that left the brick sent with all they carry to
 the process of the next brick, then the ghosts found again, each set of
 atoms chosen on the device. What goes from process to process is handed to
@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from mdapy.calculators._base import Calculator
-from mdapy.calculators._gpu import warn_if_shared
+from mdapy.calculators._gpu import share
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
@@ -99,11 +99,13 @@ class DomainDeviceAtoms(DeviceAtoms):
         except ValueError as error:
             raise InvalidParameter(str(error)) from None
         self._comm = comm
-        warn_if_shared(comm)
+        share(comm, calculator)
         x_local, v_local = self.__distribute(x, v)
         self._exchange: Any = None
         self._built = False
         self._sub_box: tuple | None = None  # (h, lo, pbc) of the atoms and the ghosts
+        # its faces below and above at the last build, fractions of the box
+        self._sub_faces: tuple | None = None
         # the messages of the last build: (box vectors added to what each
         # sends, destination, source); those of the two sides of a direction
         # and a hop, which do not wait for each other, grouped
@@ -213,6 +215,12 @@ class DomainDeviceAtoms(DeviceAtoms):
     # -- the builds and the ghosts -----------------------------------------
 
     def _update(self, box: Box, h: np.ndarray, lo: np.ndarray, pbc: Any) -> tuple:
+        """The atoms moved to the processes of their bricks, the ghosts found
+        again and the list built when the atoms of any process and the box
+        moved so far since the last time that a pair or a ghost may be
+        missing (Neighbors::stale); else the ghosts moved with their atoms.
+        The strain of the box is the same on every process, so that the
+        largest of their answers is that of all the atoms."""
         bricks = self._bricks
         if not (
             np.array_equal(box.matrix, bricks.h)
@@ -222,8 +230,10 @@ class DomainDeviceAtoms(DeviceAtoms):
         rebuild = not self._built
         if not rebuild:
             try:
-                stale = self._neighbors.stale(self._atoms, *self._sub_box)
-            except self._module.NotFinite:
+                stale = self._neighbors.stale(
+                    self._atoms, *self._sub_box, ghosts=bricks.reach
+                )
+            except (self._module.NotFinite, ValueError):
                 stale = True  # found again, and raised, at the build
             rebuild = bricks.maximum(float(stale)) > 0.0
         if rebuild:
@@ -325,7 +335,8 @@ class DomainDeviceAtoms(DeviceAtoms):
             self._bricks.set_box(h, lo)
         except ValueError as error:
             raise InvalidParameter(str(error)) from None
-        self._built = False
+        if self._built:
+            self._sub_box = self.__sub_box()
 
     def __build(self) -> None:
         """On the device: the ghosts dropped, the faces of the bricks moved
@@ -384,6 +395,11 @@ class DomainDeviceAtoms(DeviceAtoms):
         self._set_run_arrays()
         if self._sites is not None:
             self._set_springs()
+        cut = bricks.counts > 1
+        self._sub_faces = (
+            np.where(cut, bricks.lower - bricks.fraction - 1e-8, 0.0),
+            np.where(cut, bricks.upper + bricks.fraction + 1e-8, 1.0),
+        )
         self._sub_box = self.__sub_box()
         try:
             self._neighbors.build(atoms, *self._sub_box)
@@ -457,15 +473,16 @@ class DomainDeviceAtoms(DeviceAtoms):
     def __sub_box(self) -> tuple:
         """The box of the atoms and the ghosts: along a vector cut into
         bricks, the brick and the reach of its ghosts on each side, not
-        periodic; along the others the box, periodic where it is."""
+        periodic; along the others the box, periodic where it is. Its faces
+        stay at the fractions of the last build as the box changes, so that
+        both have the same strain."""
         bricks = self._bricks
         h, lo = np.array(bricks.h), np.array(bricks.lo)
-        cut = bricks.counts > 1
-        low = np.where(cut, bricks.lower - bricks.fraction - 1e-8, 0.0)
-        high = np.where(cut, bricks.upper + bricks.fraction + 1e-8, 1.0)
+        low, high = self._sub_faces
         matrix = np.ascontiguousarray(h * (high - low)[:, None])
         origin = np.ascontiguousarray(lo + low @ h)
-        return matrix, origin, tuple(bool(p) for p in bricks.pbc & ~cut)
+        periodic = bricks.pbc & (bricks.counts == 1)
+        return matrix, origin, tuple(bool(p) for p in periodic)
 
     def __forward(self) -> None:
         """The positions of the ghosts from those of their atoms, the two
@@ -486,8 +503,8 @@ class DomainDeviceAtoms(DeviceAtoms):
     def remap(
         self, old_lo: np.ndarray, old: np.ndarray, lo: np.ndarray, new: np.ndarray
     ) -> None:
-        """The atoms carried with the box, and the bricks with it: the
-        ghosts are found again at the next computation."""
+        """The atoms of the process carried with the box, and the bricks with
+        it; the ghosts follow at the next computation."""
         super().remap(old_lo, old, lo, new)
         self.__set_box(new, lo)
 
@@ -540,6 +557,7 @@ class DomainDeviceAtoms(DeviceAtoms):
         "_exchange",
         "_built",
         "_sub_box",
+        "_sub_faces",
         "_local",
         "_DomainDeviceAtoms__rows",
         "_messages",

@@ -65,7 +65,7 @@ structure.electron_phonon(supercell, *, mesh=None, temperature=20000.0,
 | `mesh` | int32 或 (3,) int32 | `None` | | 对电子态对求和时，沿各倒格矢的电子波矢数。态密度使用两倍的数目。`None` 表示取间距不超过 0.2 1/Å 的最小数目 |
 | `temperature` | float64 | `20000.0` | K | 调用 `coupling` 或 `table` 时要用的最高电子温度。它决定能带要计算到多高的能量 |
 | `sigma` | float64 | `None` | eV | 高斯函数 exp(−(ε/σ)²) 的宽度 σ，两个能量 delta 函数都用这种高斯函数代替。`None` 表示宽度随[能带的斜率](#definition)调整 |
-| `symmetry` | bool | `None` | | 是否利用晶体的对称性，与 `phonons` 相同；`None` 表示 `True` |
+| `symmetry` | bool | `None` | | 是否利用晶体的对称性，与 `phonons` 相同，但只用把每个原子移到质量相同的原子上的操作；`None` 表示 `True` |
 
 声子计算的 k 点、截断能和展宽都取自计算器。与 [`phonons`](dfpt.md) 一样，密度先收敛到 1e-12 eV。
 
@@ -180,4 +180,4 @@ $$
 
 两个 delta 函数是 $\delta(\varepsilon_n - \varepsilon_m)$ 和 $\delta(\frac{\varepsilon_n + \varepsilon_m}{2} - \varepsilon)$，各用一个高斯函数代替。默认情况下，高斯函数的宽度取决于其自变量在相邻网格点之间的变化（[Yates 等 2007](../reference/references.md#yates2007)）。对每个 $\mathbf q$，电子网格的平移量都不同，并且避开所有对称面。如果网格落在对称面上，就会有整面的网格点包含能量相等的态对。矩阵 $\langle \sum d^{p*} d^{p'} \delta\delta \rangle$ 对每个星（star）只计算一个 $\mathbf q$，再旋转到其他波矢，与[动力学矩阵](dfpt.md#definition)的做法相同。
 
-<!-- translated from e274b8b44c53 -->
+<!-- translated from 74b9f71f1eb0 -->

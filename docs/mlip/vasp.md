@@ -30,7 +30,7 @@ dynamics, in the format [`outcar`](../reference/formats/outcar.md):
 |---|---|---|
 | column | `forces` | (N, 3) eV/Å, `TOTAL-FORCE` |
 | `info` | `energy` | eV, the free energy `TOTEN` |
-| `info` | `virial` | (3, 3) eV, from `FORCE on cell =-STRESS`; only when VASP computed the stress (ISIF ≥ 1) |
+| `info` | `virial` | (3, 3) eV, from `FORCE on cell =-STRESS`; only when VASP computed the whole stress (ISIF ≥ 2) |
 | `info` | `converged` | whether the electronic loop reached EDIFF |
 
 ## Writing

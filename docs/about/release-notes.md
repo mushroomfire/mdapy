@@ -7,6 +7,8 @@
   alloy of fixed composition, from the energy of changing the element of each atom: the slope of the
   free energy of a solution, its short-range order included, for phase diagrams. The result is a
   `ChemicalPotentialDifference`. With EAM, NEP and MIRAP potentials, on the processor and on the GPU.
+- New: `mdapy.mlip.train_mirap` also trains [MIRAP-X](../simulation/potentials/mirap.md#mirap-x),
+  `preset="X"`. Two equal trainings of this size differ a little.
 - New: a [skill for AI assistants](../getting-started/assistants.md) in the package, so that
   they write code for MDAPY 2.x instead of 1.x, and `llms.txt`, the list of the pages of the
   documentation for them.
@@ -15,6 +17,11 @@
 - Changed: `DFT(restart=True)` warns, once, where a computation with spin leaves the state of the
   last one for another, and the documentation shows how to
   [find the lowest spin state](../dft/charged-cells.md#relaxing-a-defect-with-spin) of a defect.
+- Faster: phonons and Hessian labels by perturbation theory with ultrasoft pseudopotentials and
+  PAW datasets take the symmetry of the crystal, as those with norm-conserving ones do, and on
+  large meshes more displacements are solved together.
+- `mdapy.mlip.predict` and `committee` compute [many frames at once](../mlip/errors.md) with a
+  MIRAP model on the GPU, no longer frame by frame.
 - Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a
@@ -24,6 +31,23 @@
   of the atoms need where their sum alone is asked for, as in molecular dynamics at constant
   pressure, where a step takes a quarter less time: 190 ms in place of 258 ms for 256,000 atoms on a
   V100 (PCIe), and 66 ms in place of 88 ms on four. The virial is the same up to rounding.
+- Molecular dynamics on several GPUs keeps the neighbor list and the ghosts while the box
+  changes shape, as on one GPU, until a pair could be missed. Before, both were found again at
+  every step with a barostat or a `Deform`. At constant pressure on two and four V100 (PCIe) a
+  step of `MIRAP` of mirap's size XL takes 100 and 54 ms in place of 124 and 66 ms for 256,000
+  atoms, and one of `EAM` 9.4 and 5.8 ms in place of 29.6 and 18.2 ms for 2,048,000 atoms.
+- Faster: computations on the processor with few atoms or on a busy machine. A computation no
+  longer waits for threads that have found nothing left to do: with several processes of MDAPY on
+  the same cores, each with as many threads as there are cores, small systems took up to thirty
+  times as long as alone.
+- Faster: molecular dynamics on the processor with a [MIRAP](../simulation/potentials/mirap.md)
+  of one message layer, such as the XL models, on one process or several. A step takes about a
+  quarter less time, since the virial no longer goes through those of the atoms. `compute`
+  returns `atomic_virials` of a model with message layers on the processor only when they are
+  asked for.
+- Fixed: a dynamics or minimization with MIRAP-X on several processes that share a GPU could end
+  with a `MemoryError`, as the first of them kept intermediate values in nearly all of its memory.
+  They now divide it evenly, and a process that still finds too little keeps less.
 - Fixed: **the sign of the dislocation of `insert_dislocation` for three of the six choices of
   axes.** With (`line`, `normal`) = (x, y), (y, z) or (z, x) the Burgers vector along +`line`
   was the opposite of `burgers`. It is now `burgers` for every choice, as documented. The
@@ -41,6 +65,213 @@
   other side, which cut the crystal; they now stay. Along a periodic one an atom a rounding
   error below the boundary went to the other surface, and now stays in its plane; an `image`
   column goes with the atoms.
+- Fixed: **results that change: `SpatialCorrelation` of atoms outside the box.** An atom less
+  than one cell of the grid below the lower face of the box counted in the first cell. It now
+  counts in the last cell along a periodic direction, so that the functions are the same for
+  every image of the atoms, and is left out along an open one. Atoms inside the box give the
+  results they gave, except that an atom on the edge of two cells is now always in the upper.
+- Fixed: `SpatialBinning` left out an atom a rounding error below the lower face of a periodic
+  box. It now counts in the first bin.
+- Fixed: `ElectronicStructure.thermal`, and `hot_electrons` with `method="fixed-dos"`, took one
+  Fermi level for both spins of a `DFT` with `total_magnetization`, which has one for each, and
+  gave wrong results. They now raise `InvalidParameter`. `hot_electrons` with
+  `"self-consistent"` refused it already, and now does so before the first field.
+- New: `Hold` works with a barostat in MDAPY's own dynamics, as a `movable` column already did:
+  the atoms held keep their places relative to the box. In LAMMPS it is refused as before.
+- Fixed: an `AdaptiveTimestep` whose `min_timestep` is not below the time step of the dynamics,
+  without a `max_timestep`, ran at that time step without a word. The run now raises
+  `InvalidParameter`.
+- Fixed: `AtomicDisplacement` with ids that repeat measured atoms from the place of another one,
+  and `GrainSegmentation` took the `PTMResult` of another system of as many atoms. Both now
+  raise `InvalidParameter`.
+- Fixed: `twin_lamellae` lost the masses, types, charges and other columns of the cell, and now
+  keeps them. It refuses a cell with a topology, whose terms it lost.
+- Fixed: `orthogonal_cell(minimal=True)` lost the bonds and other terms between atoms of
+  different primitive cells. It now raises `InvalidParameter` for them.
+- Fixed: `vineyard_rate` took states of other elements or masses, and `activation_volume`
+  those of other elements. Both now raise `InvalidParameter`.
+- Fixed: **a potential that gives no finite number passed the errors of `Validation`.** Its
+  frames were left out, as those without labels are, there and in `Predictions.rmse` and
+  `worst`. The error is now infinite, the check fails, and `worst` puts these frames first.
+- Fixed: **results that change: `TimeAverage` of a component of the positions**, such as
+  `"positions.z"`, or of an expression with them averaged the positions in the box, also with
+  `unwrap=True`, the default, so that an atom that crossed a boundary had its mean in the
+  middle of the box. They now follow the atoms, as `"positions"` did.
+- Fixed: **results that change: the symmetry of crystals with magnetic moments.**
+  `elastic_constants`, `thermal_elastic_constants`, `phonons`, the force constants and all that
+  comes from them took atoms of one element for alike whatever their moments, in a column
+  `magmoms` or in `DFT(magmoms=...)`, so that an antiferromagnet or a ferrimagnet got the
+  constants and the frequencies of too high a symmetry: in a model of fcc iron with layers of
+  opposite moments C33 came out as 135 GPa in place of 100 GPa, and frequencies were off by up
+  to 0.4 THz. `primitive_cell` merged atoms of different moments. Only operations between equal
+  moments are used now, and of moments that are vectors only translations, which takes longer
+  for a ferromagnet with vector moments. With the default `symmetry`, look again at
+  results of crystals whose atoms of one element have different moments, or whose moments are
+  vectors with spin-orbit coupling, an anisotropy or a field; `symmetry=False` was right, and so
+  were the phonons of `ElectronicStructure`.
+- Fixed: **results that change: the group velocities of crystals with isotopes in order.** Where
+  atoms that are equivalent but for their mass have different ones in a `mass` column,
+  `group_velocities`, `thermal_conductivity`, `thermal_elastic_constants`, the average of
+  `phonons_from_frames` and the wave vectors that `WaveVectors.path(symmetry=True)` averages took
+  too high a symmetry. The masses count now. The frequencies were right, and so was a crystal
+  with one mass for each element.
+- Fixed: **results that change: `replicate` and `orthogonal_cell` of a system whose image flags
+  do not follow its bonds**, such as flags of zero with a bond across the boundary, or a chain
+  without ends: the bond joined two atoms of one copy, which are far apart in the larger box.
+  All terms now join the nearest images, as without an `image` column.
+- Fixed: `DifferentialDisplacement` and `disregistry` of a system with repeated ids gave numbers
+  without meaning, and now raise `InvalidParameter`.
+- Fixed: **results that change: the masses of isotopes.** `free_energy` took the masses of the
+  elements where the dynamics took those of a `mass` column, an error of 3/2 kT times the
+  logarithm of their ratio; the temperature by which `ActiveLearning` judges a frame did too.
+  LAMMPS moves the atoms with the masses of the elements or of the potential's file:
+  `MolecularDynamics` with a `LAMMPS` calculator, and all that runs on it, now raises
+  `InvalidParameter` where the `mass` column differs from these by more than 0.5 %.
+- Fixed: **results that change: `binary_phase_diagram` with two free energies at one
+  composition**, such as two structures of an element, or a compound at an end of a solution,
+  could name the higher one stable, and drew a tie line of no width. Only the lowest counts now.
+- Fixed: the check `swap` of `Validation` left the magnetic moments, and the types and masses, on
+  the places of the two atoms, which gave a magnetic MIRAP the moments of the other element. They
+  now go with the atoms. Delete the stored numbers of `swap` of magnetic alloys.
+- Fixed: **results that change: `AtomicTemperature` in a box thinner than twice the cutoff**
+  counted a neighbor once for each of its images, and gave too low a temperature. Each atom
+  now counts once.
+- Changed: `Validation` gives the error of the virial over its six independent components, as
+  `Predictions.rmse` and the log of `train_mirap`, no longer over nine; and it raises
+  `InvalidParameter` where `atom_energies` lack an element of the test frames, which counted
+  as zero.
+- Fixed: `plot.phase_diagram` did not draw a boundary that moves by more than 0.1 in the
+  fraction from one temperature to the next, nor those of two gaps between the same phases at
+  one temperature. It now follows each of them.
+- Fixed: `RingStatistics` with the bonds of a topology, `build_polycrystal` with molecules and
+  `read_ca` took for the nearest image of an atom the one nearest in the fractions of the
+  box, which in a thin tilted box can be another. They now take the nearest.
+- Fixed: `ActiveLearning` took `valid_ratio` 0 in `train` for its default, 0.1, and never reached a
+  `target` with a single structure in `starts`. Both now raise `InvalidParameter`.
+- Messages: `render` warns of settings that do nothing with `bounces`, such as `shadows` in the
+  style `shiny`; `green_kubo` and `hnemd` name MIRAP among their potentials, of at most one
+  message layer and not MIRAP-X; and `NyeTensor.burgers` in a tilted box says which vector of
+  the box must be along the line. The heats of `nemd` count from the start of the measurement,
+  as they did, which the page now says.
+- Fixed: `farthest_point_sampling` returned points twice where fewer differ than were asked
+  for, and now raises `InvalidParameter`.
+- Fixed: `SurfaceMesh(regions=True)` counted flat pieces, of atoms in one plane, as solid
+  regions of zero volume, and no longer does. A single atom in a periodic box, and two atoms at
+  the same position, raise `InvalidParameter`.
+- Fixed: `ShockHugoniot.phases` is `None` without `phases`, as documented, in place of a tuple of
+  `None`; and the message of `green_kubo` about potentials names MIRAP.
+- Changed: a missing file of `ADP`, `MEAM`, `Tersoff` or `StillingerWeber` raises
+  `FileNotFoundError`, as those of the other potentials. The error is an `InvalidParameter` as
+  well, so that scripts that catch this one go on.
+- Fixed: empty `cutoffs` of `CoordinationNumber`, `ClusterAnalysis`, `BondAngleDistribution` and
+  `RingStatistics` raise `InvalidParameter`.
+- Fixed: **results that change: LAMMPS dumps with `xu yu zu` (or `xsu ysu zsu`) and
+  `ix iy iz`.** The positions held the images already, and the `image` column counted them a
+  second time in `unwrap`, `MeanSquaredDisplacement` and every other analysis that follows the
+  atoms. The flags now stay plain columns `ix`, `iy` and `iz`. Look at earlier diffusion
+  coefficients, mean squared displacements and unwrapped positions from such dumps again; those
+  of dumps with `x y z ix iy iz`, or with `xu yu zu` alone, do not change.
+- Fixed: **results that change: `read_trajectory` with a `topology`** gave each frame the
+  velocities, forces, energies, virials, moments and the information (energy, stress, time and so
+  on) of the topology where the frame had none. They are now left out. Look again at
+  temperatures, velocity correlations and energies from frames without their own, such as a dump
+  without `vx vy vz` read with a data file, which `write_data` of LAMMPS gives velocities.
+- Fixed: **LAMMPS dumps written with `triclinic="restricted"`** from a box in another
+  orientation kept `magmoms`, `mforces`, `atomic_virials`, `born_charges` and other vectors and
+  tensors in the old orientation. Those that MDAPY knows are now turned, and a warning names the
+  other columns of 3, 6 or 9 values. Write such dumps again if you use these columns.
+- Fixed: **results that change: OUTCAR files with `ISIF = 1`.** VASP computes only the trace of the
+  stress then, and its components are not reliable, but they were read as `info["virial"]`. They
+  are now left out, with a warning. Look at training sets made from such files again: their
+  virials are not to be trusted, nor the pressures of a potential trained on them. Files with `ISIF` from 2 on
+  were right, and those with 0, the default of molecular dynamics, hold no stress.
+- Fixed: **results that change: CIF files with special positions of two or three digits**, such
+  as 0.333, 0.667, gave several atoms a few hundredths of an Å apart, mostly in large cells.
+  They are now one atom, at the mean of its images. A site of any number of digits on a special
+  position lies on it exactly, which moves it by the error of its digits. Atoms that remain
+  closer than 0.5 Å give a warning. Look at the numbers of atoms of earlier structures from CIF
+  files.
+- Fixed: CIF files without `_atom_site_type_symbol` warn of labels that may name two elements,
+  such as `CA1`. The element read is the same as before.
+- Fixed: **results that change: PDB files.** Without the element columns, hydrogen names of four
+  characters such as `HG11` and `HE21` were mercury and helium. Atoms with alternate locations
+  were all read, on top of each other; the first is now kept, with a warning. Serials that
+  repeat gave equal ids, and a `CONECT` bond to one of them went to the last such atom; the
+  atoms are now numbered from 1 and such bonds left out, with a warning. Look at the elements
+  and the number of atoms of proteins read before.
+- New: CIF and PDB files with deuterium or tritium (`D`, `T`) are read: hydrogen with its mass in
+  the `mass` column. They were refused.
+- Fixed: **results that change: POSCAR files with selective dynamics along some directions.**
+  VASP takes the flags along the lattice vectors, and `movable` is along x, y and z; reading and
+  writing now convert them, `to_pymatgen` and `from_pymatgen` as well, and warn where they
+  cannot. This concerns atoms with both `T` and `F`
+  in boxes whose lattice vectors are not along x, y and z in this order.
+- Fixed: Direct velocities of a POSCAR were read as lattice vectors per fs, which is right for
+  `POTIM = 1` only. The time step is not in the file, so they are left out, with a warning. A
+  line other than a blank one or one that starts with C or K means Direct, as in VASP. The
+  velocities that VASP and ASE write were right.
+- Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. **b** and **c** are
+  now swapped, and with them the `kpoints` of the `VASP` calculator and the INCAR tags that go by
+  the lattice vectors, such as `IDIPOL` and `NGZ`.
+- Fixed: a CIF file with the Hall symbol of its space group alone, without the operations, was
+  read as P1, with too few atoms. It is now refused, as with the other names of the group.
+- Fixed: extended XYZ files with an integer beyond `int64` or a list of uneven lists in `info`
+  raised bare errors of NumPy. They are now read and written, and an MDAPY file with such an
+  integer raises `InvalidParameter`.
+- Fixed: text with a line break in `info` made an extended XYZ file that could not be read. It is
+  now escaped; a key with a line break raises `InvalidParameter`, as does a carriage return in
+  the comment of a POSCAR.
+- Messages: a LAMMPS dump of the grid, cfg, yaml or xyz style raises `UnsupportedFormat` that names
+  the style, as one of the local style did.
+- Fixed: **results that change: `from_ase` took results of a calculator that were not those of the
+  atoms**: those from before the atoms moved, or of other atoms that a shared calculator computed
+  last. It now takes them only where they belong to the atoms as they are, as ASE judges. Look again
+  at training data made with `from_ase` from atoms changed after their calculation. And where the
+  calculator gives forces and a `free_energy`, this is now the energy, from which the forces derive,
+  as the OUTCAR reader takes it; with a smearing it differs from the `energy` of ASE's DFT
+  calculators.
+- Fixed: **results that change: a `MAGMOM` of each atom in `VASP` went to other atoms** where the
+  elements of the system are not grouped: the POSCAR holds the atoms of each element together, and
+  the INCAR kept the order of the system. The values now follow their atoms, as do those of
+  `M_CONSTR`, `EFOR` and `PHON_BORN_CHARGES`, given as sequences or as text such as `"2*5 2*0"`.
+  Look at earlier magnetic computations of such systems again: they began from other moments.
+- Fixed: **results that change: the image flags of a run began at 0**, not at those of the starting
+  system, in MDAPY and in LAMMPS. The unwrapped positions of runs joined, each from the `system` of
+  the last, jumped, and with them mean squared displacements and diffusion coefficients; look at
+  those again. The flags now go on from run to run and over restarts. In LAMMPS, atoms that began
+  outside the box, or by rounding beside a face, jumped by a box vector in the first step.
+- Fixed: **results that change: `from_ase_calculator` gave zero forces for atoms that a `movable`
+  column holds**, and gives the full ones now, as MDAPY's own calculators do. Dynamics and
+  minimizations, which hold the atoms themselves, are the same.
+- Fixed: **results that change: the calculator of `to_ase_calculator` did not notice another
+  `magmoms` array** and gave the energy and forces of the moments before. Look at results of
+  magnetic models in ASE again where the moments changed and the atoms did not.
+- Fixed: **results that change: `combine` of two systems with types** left one number for two
+  elements, such as copper and aluminum both of type 1, and a LAMMPS data file then made them one.
+  The added atoms now get the type of their element or a new one, and writing a data file with a
+  type of two elements raises `InvalidParameter`. Look at data files written so again. The `image`
+  flags of the added atoms, which count the vectors of their own box, are 0 along those the two
+  boxes do not share.
+- Fixed: **results that change: a comparison with NaN in a condition** counted NaN as larger than
+  every number, so that `where("v > 2")` and `filter` selected its atoms. It is now false, as in
+  NumPy, but for `!=`; `not v < 2` selects them. Look at selections by columns with NaN again.
+- Fixed: `to_ovito` gave some bonds in strongly tilted boxes an image of their second atom that is
+  not the nearest, so that OVITO drew them too long.
+- Changed: a run with a `temperature` and the ensembles `"nve"` or `"nph"`, or with a `pressure` and
+  `"nve"` or `"nvt"`, raises `InvalidParameter`: nothing held it, and `md.run(n, temperature=300)`
+  without an ensemble ran at constant energy without a word. Other options that a run does not
+  read, such as a `seed` without the Langevin thermostat, warn.
+- New: `from_ase` and `from_pymatgen` give the magnetic moments of ASE and pymatgen as the column
+  `magmoms` that MDAPY's magnetic models read; `from_pymatgen` keeps the masses of deuterium and
+  tritium, and warns of a site property that some site lacks, which it left out without a word.
+- Fixed: **results that change: an ASE calculator in MDAPY did not get the moments** of a `magmoms`
+  column, and computed magnetic models with the moments of its own defaults, mostly zero.
+  `from_ase_calculator` and `to_ase` now give them as ASE's initial moments. Look at results of
+  magnetic ASE calculators used in MDAPY again.
+- Fixed: `to_ovito` refused columns of tensors such as `atomic_virials`, and gives them as 9
+  components; `where(element="Cuu")` selected nothing, and now raises `InvalidParameter`.
+- Fixed: `to_ovito` lost the elements of a type that stands for two of them, and now raises
+  `InvalidParameter`, as writing a data file does.
 
 ## 2.4.0rc1
 

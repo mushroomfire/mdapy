@@ -27,7 +27,7 @@ script on a cluster, in the job script, so drives VASP through
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `incar` | mapping | `None` | | INCAR tags; NSW, IBRION and ISIF are set for a single point with the stress and may not be given |
-| `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points; without it VASP takes `KSPACING` from the INCAR |
+| `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points; without it VASP takes `KSPACING` from the INCAR; it follows the lattice vectors of the box, also of a left-handed one, whose **b** and **c** the POSCAR swaps |
 | `potcars` | path | `$VASP_PP_PATH` or its `potpaw_PBE` | | the folder of the POTCARs, one folder per element or setup |
 | `setups` | mapping | `None` | | the POTCAR of an element when not its symbol, such as `{"Ti": "Ti_sv"}` |
 | `command` | str | `$MDAPY_VASP_COMMAND`, `$ASE_VASP_COMMAND` or `"vasp_std"` | | the command that runs VASP in the directory, such as `"mpirun -np 128 vasp_std"` |
@@ -43,11 +43,24 @@ The system needs an `element` column. VASP holds the atoms of each element
 together: the POSCAR lists the elements in the order they first appear,
 the POTCAR follows it, and the forces come back in the order of the atoms
 of the system. Python booleans become `.TRUE.` and `.FALSE.` in the INCAR,
-and sequences numbers separated by spaces, as for `MAGMOM`.
+and sequences numbers separated by spaces.
+
+Tags with values for each atom are given in the order of the atoms of the system, as a
+sequence or as text such as `"2*5.0 2*0.0"`, and are written in the order of the POSCAR:
+`MAGMOM`, one or three values for each atom, `M_CONSTR` and `EFOR`, three, and
+`PHON_BORN_CHARGES`, nine. Tags that name atoms by their number, such as `LOCPROJ`, count in the
+order of the POSCAR. A column `magmoms` of the system is not used: give the moments in `MAGMOM`.
+
+In a left-handed box, whose **b** and **c** the POSCAR swaps, the tags that go by the lattice
+vectors follow them: `DIPOL`, `IDIPOL`, `QSPIRAL`, `NGY` and `NGZ`, `NGYF` and `NGZF`, and
+`NKREDY` and `NKREDZ`. Vectors such as `EFOR`, `M_CONSTR` and `SAXIS` are along x, y and z, and
+stay as they are.
 
 The constructor raises `InvalidParameter` for NSW, IBRION or ISIF in the
 INCAR and k-points that are not three positive integers; `compute` raises
-`InvalidParameter` without POTCARs or for an element without its POTCAR,
+`InvalidParameter` without POTCARs or for an element without its POTCAR, and, where the POSCAR
+has the atoms in another order, for a tag of each atom with another number of values or text
+that is not numbers;
 `MissingProperty` without an `element` column, and
 [`CalculationFailed`](../../reference/api/utilities.md#mdapy.errors.CalculationFailed)
 when VASP stops with an error or leaves no converged electronic step, with

@@ -74,7 +74,7 @@ structure.electron_phonon(supercell, *, mesh=None, temperature=20000.0,
 | `mesh` | int32 or (3,) int32 | `None` | | the numbers of electron wave vectors along the reciprocal lattice vectors, for the sums over pairs of states. The density of states uses twice as many. `None` chooses the smallest numbers with a spacing of at most 0.2 1/Å |
 | `temperature` | float64 | `20000.0` | K | the highest electron temperature at which you will call `coupling` or `table`. It decides up to which energy bands are computed |
 | `sigma` | float64 | `None` | eV | the width σ of the Gaussians exp(−(ε/σ)²) that replace the two delta functions of the energies. `None` adapts the widths to the [slope of the bands](#definition) |
-| `symmetry` | bool | `None` | | use the symmetry of the crystal, as in `phonons`; `None` means `True` |
+| `symmetry` | bool | `None` | | use the symmetry of the crystal, as in `phonons`, but only operations that take each atom to one of the same mass; `None` means `True` |
 
 The k-points, cutoff and smearing of the phonon calculation are those of the calculator. As
 for [`phonons`](dfpt.md), the density is first converged to 1e-12 eV.

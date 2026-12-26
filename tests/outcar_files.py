@@ -24,7 +24,12 @@ def frames(count=3, n=4, seed=0):
 
 
 def outcar_text(
-    steps, symbols=("Pd", "Ag"), counts=(0, 4), converged=None, stress=True
+    steps,
+    symbols=("Pd", "Ag"),
+    counts=(0, 4),
+    converged=None,
+    stress=True,
+    isif=3,
 ):
     """The text of an OUTCAR of ionic steps; converged marks each electronic
     loop that reached EDIFF (all by default)."""
@@ -43,7 +48,7 @@ def outcar_text(
         "",
         f"   number of dos      NEDOS =    301   number of ions     NIONS = {n:7d}",
         "   ions per type =  " + "".join(f"{c:4d}" for c in counts),
-        f"   ISIF   =      {3 if stress else 0}    stress and relaxation",
+        f"   ISIF   =      {isif if stress else 0}    stress and relaxation",
         "",
     ]
     first = steps[0][0]

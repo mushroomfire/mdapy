@@ -68,7 +68,7 @@ test = read_gpumd("nep_folder", "test")  # 配合 test.xyz
 other = read_gpumd("predicted", xyz="data/all.xyz")
 ```
 
-在 `predict` 和 `committee` 中，NEP 模型同时计算多个构型，[`set_num_threads`](../structures/parallelism.md) 的每个线程处理一个构型，每个构型的结果与单独计算时相同；其他模型则逐个构型计算。
+在 `predict` 和 `committee` 中，NEP 模型同时计算多个构型，[`set_num_threads`](../structures/parallelism.md) 的每个线程处理一个构型，每个构型的结果与单独计算时相同。使用 `device="cuda"` 的 MIRAP 模型在 GPU 上一次计算许多构型，精度与计算器相同，数值与 `compute` 的结果在舍入误差内一致。其他模型逐个构型计算；在 CPU 上的 MIRAP、磁性模型、MIRAP-X 以及超过 512 个原子的构型也是如此。
 
 ## 参数 { #parameters }
 
@@ -90,7 +90,7 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 | `virial` | (F, 2, 3, 3) float64 | eV/atom | 每个构型维里的标签和预测值，任一缺失时为 NaN，例如模型不计算维里时 |
 | `frame_of_atom` | (A,) int64 | | `forces` 中每个原子所属的构型 |
 
-`rmse()` 给出对有标签构型的均方根误差：`energy` 单位为 eV/atom，`forces` 对各力分量计算、单位为 eV/Å，`virial` 对其各分量计算、单位为 eV/atom。`table()` 给出一个 [polars](https://pola.rs) DataFrame，每个构型一行：`frame`、`atoms`、`energy`（每原子的标签值）、`energy_error`、`force_rmse`、`force_max_error`（分量的最大误差）和 `virial_rmse`。两个势函数的能量，或参考能量不同的 DFT 程序的能量，对每种元素的每个原子相差一个常数；可用来比较它们的是力的误差和能量误差的离散程度。
+`rmse()` 给出对有标签构型的均方根误差：`energy` 单位为 eV/atom，`forces` 对各力分量计算、单位为 eV/Å，`virial` 对其六个独立分量计算（与 MIRAP 的训练和 GPUMD 相同）、单位为 eV/atom。预测值不是有限数时误差为无穷大，`worst` 把相应的构型排在最前。`table()` 给出一个 [polars](https://pola.rs) DataFrame，每个构型一行：`frame`、`atoms`、`energy`（每原子的标签值）、`energy_error`、`force_rmse`、`force_max_error`（分量的最大误差）和 `virial_rmse`。两个势函数的能量，或参考能量不同的 DFT 程序的能量，对每种元素的每个原子相差一个常数；可用来比较它们的是力的误差和能量误差的离散程度。
 
 ## 错误 { #errors }
 
@@ -102,4 +102,4 @@ other = read_gpumd("predicted", xyz="data/all.xyz")
 - [检查构型](checks.md)：训练前看起来有问题的构型。
 - [挑选构型](selection.md)。
 
-<!-- translated from be1348d9e727 -->
+<!-- translated from 2479e40583da -->

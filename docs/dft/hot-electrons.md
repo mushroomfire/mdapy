@@ -295,7 +295,7 @@ the matrix elements at each energy instead.
 | `InvalidParameter` | a functional that depends on the temperature is used without `electron_temperature`, or with PAW datasets, a dielectric response, phonons by perturbation theory or electron-phonon coupling |
 | `InvalidParameter` | the temperature needs more bands than `encut` has plane waves; raise `encut` |
 | `CalculationFailed` | the highest band is still occupied above the limit after bands were added five times |
-| `InvalidParameter` | `hot_electrons`: `dft` is not `DFT`, or has an `electron_temperature`; an unknown `method`; temperatures that are not positive, or with `"self-consistent"` below 1000 K or above 113 769 K; a `coupling_moment` that is not positive; a `coupling_moment` with `smearing="fixed"` or a density of states that is zero at the Fermi level |
+| `InvalidParameter` | `hot_electrons`: `dft` is not `DFT`, or has an `electron_temperature` or a `total_magnetization`, which gives each spin its own Fermi level; an unknown `method`; temperatures that are not positive, or with `"self-consistent"` below 1000 K or above 113 769 K; a `coupling_moment` that is not positive; a `coupling_moment` with `smearing="fixed"` or a density of states that is zero at the Fermi level |
 | `InvalidParameter` | `table`: an unknown name, a coupling that was not computed, fewer than two different temperatures, values that are not positive |
 
 `DFT` warns in four cases:

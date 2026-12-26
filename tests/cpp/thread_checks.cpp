@@ -136,8 +136,9 @@ void loops_and_reductions() {
 
 void idle_and_partial_pools() {
     // Regions right after each other, after the workers fall asleep, with
-    // fewer chunks than workers, and with the pool resized in between.
-    for (int threads : {8, 3, 8}) {
+    // fewer chunks than workers, with the pool resized in between, and with more
+    // threads than cores, where most regions end before many workers begin.
+    for (int threads : {8, 3, 64, 8}) {
         mdapy::set_num_threads(threads);
         for (int round = 0; round < 300; ++round) {
             const std::int64_t n = 1 + round % 17;

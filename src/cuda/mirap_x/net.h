@@ -45,6 +45,11 @@ public:
     // From dE / d out, after forward: dE / d h^0, (C, pitch), and the
     // derivatives by the vectors of the pairs.
     virtual void backward(const EquivariantPairs<Real>& p, const Real* out_bar, Real* bar) = 0;
+    // Gives back what is kept to save time and the rooms of the chunks, whose size
+    // the next forward chooses anew.
+    virtual void release() = 0;
+    // The chunks of edges of the last forward.
+    virtual std::int64_t chunks() const = 0;
 };
 
 // Throws std::invalid_argument for layers of sizes without kernels.

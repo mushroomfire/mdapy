@@ -520,7 +520,7 @@ def _fixed(values):
 class Neighbors:
     def __init__(self, cutoff, skin):
         self.cutoff, self.skin = cutoff, skin
-        self.built = None  # the positions of the last build
+        self.built = None  # the positions and the box of the last build
         # the builds the device would have made: when the atoms moved half
         # the skin since the last, or the box changed
         self.builds = 0
@@ -540,17 +540,23 @@ class Neighbors:
         self.build(atoms, h, lo, pbc)
         return True
 
-    def stale(self, atoms, h, lo, pbc):
-        if not np.isfinite(atoms.x).all():
+    def stale(self, atoms, h, lo, pbc, ghosts=0.0):
+        m = atoms.m
+        if not np.isfinite(atoms.x[:m]).all():
             raise NotFinite("the positions are not finite")
-        if self.built is None or len(self.built) != atoms.size:
+        self.__check(h, pbc)
+        if self.built is None or len(self.built[0]) != atoms.size:
             return True
-        moved = np.sqrt(((atoms.x - self.built) ** 2).sum(axis=1).max(initial=0.0))
-        return bool(2.0 * moved > self.skin)
+        x, before, old_lo = self.built
+        strain = np.linalg.inv(before) @ h
+        moved = atoms.x[:m] - lo - np.einsum("ij,jk->ik", x[:m] - old_lo, strain)
+        farthest = np.sqrt((moved**2).sum(axis=1).max(initial=0.0))
+        reach = max(self.cutoff + self.skin, ghosts)
+        return bool(
+            2.0 * farthest + reach * np.linalg.norm(strain - np.eye(3)) > self.skin
+        )
 
-    def build(self, atoms, h, lo, pbc):
-        if not np.isfinite(atoms.x).all():
-            raise NotFinite("the positions are not finite")
+    def __check(self, h, pbc):
         thick = np.abs(np.linalg.det(h)) / np.linalg.norm(
             np.cross(h[[1, 2, 0]], h[[2, 0, 1]]), axis=1
         )
@@ -558,7 +564,13 @@ class Neighbors:
             raise ValueError(
                 "the box is too thin: thicker than the cutoff and the skin"
             )
-        self.built = atoms.x.copy()
+
+    def build(self, atoms, h, lo, pbc):
+        if not np.isfinite(atoms.x).all():
+            raise NotFinite("the positions are not finite")
+        self.__check(h, pbc)
+        # the positions, the box and its origin of the last build
+        self.built = atoms.x.copy(), np.array(h), np.array(lo)
 
 
 # a ghost, as the stand-in sends it
@@ -872,6 +884,9 @@ class Potential:
         )
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True, heat, centers)
 
+    def release_kept(self):
+        pass
+
     def check(self):
         """The processor records no errors to report later."""
 
@@ -965,6 +980,9 @@ class SpinModel:
 
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
         self.compute(atoms, neighbors, h, lo, pbc, True, True, True)
+
+    def release_kept(self):
+        pass
 
     def check(self):
         pass
@@ -1109,6 +1127,9 @@ class Overlay:
     def compute_heat(self, atoms, neighbors, h, lo, pbc):
         self.__run(atoms, lambda p: p.compute_heat(atoms, neighbors, h, lo, pbc))
 
+    def release_kept(self):
+        pass
+
     def check(self):
         for part in self.parts:
             part.check()
@@ -1197,7 +1218,11 @@ def stand_in(found=True):
             "multiprocessors": 26,
         }
 
+    def device_memory():
+        return {"free": 10 * 2**30, "total": 12 * 2**30, "held": 0, "refused": 0}
+
     return types.SimpleNamespace(
+        device_memory=device_memory, share_memory=lambda free, held, processes: None,
         Atoms=Atoms, Neighbors=Neighbors, Stopping=Stopping, Exchange=Exchange,
         make_eam=make_eam,
         make_overlay=Overlay,

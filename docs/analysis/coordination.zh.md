@@ -58,7 +58,7 @@ render(particle, "images/coordination.png", color=coordination, colormap="labels
 
 ## 错误 { #errors }
 
-`cutoff` 和 `cutoffs` 没有恰好给出一个、截断半径不为正或元素未知时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，给 `cutoffs` 而没有 `element` 列时抛出 `MissingProperty`。
+`cutoff` 和 `cutoffs` 没有恰好给出一个、截断半径不为正、元素未知或 `cutoffs` 为空时，构造函数抛出 `InvalidParameter`；近邻列表不适用时 `compute` 抛出该异常，给 `cutoffs` 而没有 `element` 列时抛出 `MissingProperty`。
 
 ## 定义 { #definition }
 
@@ -69,4 +69,4 @@ render(particle, "images/coordination.png", color=coordination, colormap="labels
 - OVITO [Coordination analysis](https://docs.ovito.org/reference/pipelines/modifiers/coordination_analysis.html)。
 - LAMMPS [`compute coord/atom`](https://docs.lammps.org/compute_coord_atom.html)。
 
-<!-- translated from b97d1dd1ef4f -->
+<!-- translated from c5f229e7a131 -->

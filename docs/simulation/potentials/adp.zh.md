@@ -77,9 +77,9 @@ $$
 
 ## 错误 { #errors }
 
-当文件缺少元素数目及名称、表信息行（Nrho drho Nr dr cutoff，其中 Nrho 和 Nr 至少为 5、其余为正），或某元素的原子序数和质量时，`ADP` 抛出 `FileFormatError`；当文件无法读取、名称不是元素，或原子的元素没有对应的表时，抛出 `InvalidParameter`。
+当文件缺少元素数目及名称、表信息行（Nrho drho Nr dr cutoff，其中 Nrho 和 Nr 至少为 5、其余为正），或某元素的原子序数和质量时，`ADP` 抛出 `FileFormatError`；当文件无法读取（文件不存在时该异常同时也是 `FileNotFoundError`）、名称不是元素，或原子的元素没有对应的表时，抛出 `InvalidParameter`。
 
 !!! quote "请引用"
     [Mishin, Mehl and Papaconstantopoulos (2005)](../../reference/references.md#mishin2005)，以及所用势函数的论文。
 
-<!-- translated from c276150ad16d -->
+<!-- translated from ab1a642f5333 -->

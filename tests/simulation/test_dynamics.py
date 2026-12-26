@@ -558,7 +558,7 @@ def test_masses_that_lammps_does_not_take(potential):
     with MolecularDynamics(system, potential) as md:
         kinds = md.lammps.numpy.extract_atom("type")[: len(system)]
         taken = md.lammps.numpy.extract_atom("mass").ravel()[-2:][kinds - 1]
-        ids = md.lammps.numpy.extract_atom("id")[: len(system)]
+        ids = md.lammps.numpy.extract_atom("id")[: len(system)].copy()
     taken = taken[np.argsort(ids)]
     with MolecularDynamics(system.with_columns(mass=1.004 * taken), potential) as md:
         md.velocities(300, seed=1)

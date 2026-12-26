@@ -1409,6 +1409,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#short-distances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Short distances
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1931,6 +1942,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#short-distances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Short distances
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2280,6 +2302,42 @@ parameter:</p>
 <p>Keys that only tell how mirap runs, such as <code>compile</code> or <code>device</code>, are ignored. A key whose
 value MDAPY cannot follow is an error that names it. The meaning of the keys is in
 <a href="https://mushroomfire.github.io/mirap/">mirap's documentation</a>.</p>
+<h3 id="short-distances">Short distances<a class="headerlink" href="#short-distances" title="Permanent link">&para;</a></h3>
+<p>At distances shorter than those of its training frames a network extrapolates, also with the
+repulsion of ZBL added to it. With <code>zbl_takeover</code> each pair of elements has a window of distances,
+below which the network sees the same distance for every pair of atoms, so that only ZBL changes there.
+It is off by default. Where a model is wrong at short distances, first add frames that have such
+distances; the takeover is for data that cannot be extended.</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="s2">"M"</span><span class="p">,</span> <span class="n">settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"zbl_takeover"</span><span class="p">:</span> <span class="s2">"auto"</span><span class="p">}})</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key of <code>"model"</code></th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zbl_takeover</code></td>
+<td><code>"auto"</code>: the windows come from the training frames, and each ends where fewer than 10 pairs of its elements are closer, or at 0.3 of the sum of the covalent radii. <code>[x_in, x_out]</code>: this window for all elements, in units of the sum of the covalent radii. <code>False</code>: none. It needs <code>zbl</code>, which the presets have</td>
+</tr>
+<tr>
+<td><code>zbl_takeover_pairs</code></td>
+<td>windows in Å for some pairs of elements in place of these, such as <code>{"H-O": [0.6, 0.7]}</code></td>
+</tr>
+<tr>
+<td><code>zbl_takeover_cap</code></td>
+<td>with <code>"auto"</code>, the largest end of a window between bonded elements, in units of the sum of the covalent radii; by default 1.0 for up to 20 elements and 0.6 for more</td>
+</tr>
+</tbody>
+</table>
+<p>The log and <code>input.toml</code> have the windows, and the log the number of training pairs that are closer than
+the ends of their windows. For windows that you give, it warns when a pair of elements has 10 or more
+of them. The network cannot correct ZBL for these pairs, and what ZBL misses of their labels disturbs
+its other terms: move the window to shorter distances then, or take <code>"auto"</code>.</p>
+<p>MIRAP-X cannot be trained with a takeover yet: <code>zbl_takeover</code> with <code>preset="X"</code> is an error.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>train_mirap</code> returns a <code>MIRAPTraining</code>:</p>
 <table>
@@ -2371,21 +2429,21 @@ value MDAPY cannot follow is an error that names it. The meaning of the keys is 
 another training, or a released model of mirap in this form, from
 <a href="https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1">version 1.1 of MIRAP_models</a>:</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </code></pre></div>
 <p>The size, the cutoffs and the other settings of the model come from <code>start</code>; one given that
 differs is an error. The parameters and the scaling of the features are kept, and the optimizer
 and the learning rate begin anew, the rate from 3e-4 unless <code>lr</code> is given. <code>mirap.txt</code> alone
 cannot be started from: its tables do not hold the parameters.</p>
 <p>A model that you trained with mirap itself is converted by mirap 1.2.0 or newer:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
 </code></pre></div>
-<p>Two kinds of mirap's models cannot be started from yet: MIRAP-X, and models in which the repulsion of
-ZBL takes over at short distances (<code>zbl_takeover</code>), such as the released ones of MPtrj and SPICE. Train
-them further with mirap. A MIRAP-X that <code>train_mirap</code> trained can be started from, by its
-<code>training.npz</code>.</p>
+<p>A model with a <a href="#short-distances">ZBL takeover</a>, such as the released ones of MPtrj and SPICE, needs a mirap
+newer than 1.2.0 for this. It keeps its windows, which cannot be changed, and no model can be given
+some here. A MIRAP-X of mirap cannot be started from yet: train it further with mirap. One that
+<code>train_mirap</code> trained can be, by its <code>training.npz</code>.</p>
 <ul>
 <li><strong>Energies.</strong> The reference energy of each element is fitted to the frames before the first
   step, since labels of other DFT settings differ mostly by an energy for each element. The log

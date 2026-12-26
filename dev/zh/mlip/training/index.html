@@ -1411,6 +1411,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#short-distances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        短距离
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1933,6 +1944,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#short-distances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        短距离
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2266,6 +2288,35 @@
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span>
 </code></pre></div>
 <p>只说明 mirap 如何运行的键（例如 <code>compile</code> 或 <code>device</code>）会被忽略。MDAPY 无法照其值执行的键会报错，错误信息指出该键。各键的含义见 <a href="https://mushroomfire.github.io/mirap/">mirap 的文档</a>。</p>
+<h3 id="short-distances">短距离<a class="headerlink" href="#short-distances" title="Permanent link">&para;</a></h3>
+<p>在比训练构型更短的距离上，网络只能外推，即使加上了 ZBL 排斥势也是如此。设置 <code>zbl_takeover</code> 后，每对元素有一个距离窗口；在窗口以下，网络对所有原子对看到的都是同一个距离，因此只有 ZBL 随距离变化。默认关闭。如果模型在短距离处出错，请先加入含有这种距离的构型；接管用于无法扩充的数据。</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="s2">"M"</span><span class="p">,</span> <span class="n">settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"zbl_takeover"</span><span class="p">:</span> <span class="s2">"auto"</span><span class="p">}})</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>"model"</code> 的键</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zbl_takeover</code></td>
+<td><code>"auto"</code>：窗口由训练构型得出，每个窗口的终点取在比它更近的该元素对少于 10 对之处，或共价半径之和的 0.3 倍处。<code>[x_in, x_out]</code>：所有元素都用这个窗口，以共价半径之和为单位。<code>False</code>：不使用。它需要 <code>zbl</code>，各预设档位都已包含</td>
+</tr>
+<tr>
+<td><code>zbl_takeover_pairs</code></td>
+<td>为某些元素对另行指定的窗口，单位 Å，例如 <code>{"H-O": [0.6, 0.7]}</code></td>
+</tr>
+<tr>
+<td><code>zbl_takeover_cap</code></td>
+<td>用于 <code>"auto"</code>：成键元素之间窗口终点的上限，以共价半径之和为单位；默认在不超过 20 种元素时为 1.0，更多元素时为 0.6</td>
+</tr>
+</tbody>
+</table>
+<p>日志和 <code>input.toml</code> 中有这些窗口，日志还给出比窗口终点更近的训练原子对的数目。对于你给出的窗口，当某对元素有 10 对或更多这样的原子对时，日志会给出警告。网络无法为这些原子对修正 ZBL，ZBL 与其标签之间的差异会干扰网络的其他项：这时请把窗口移到更短的距离，或使用 <code>"auto"</code>。</p>
+<p>MIRAP-X 目前还不能使用接管进行训练：<code>preset="X"</code> 时设置 <code>zbl_takeover</code> 会报错。</p>
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>train_mirap</code> 返回一个 <code>MIRAPTraining</code>：</p>
 <table>
@@ -2355,15 +2406,15 @@
 <h2 id="starting-from-another-model">从另一个模型开始<a class="headerlink" href="#starting-from-another-model" title="Permanent link">&para;</a></h2>
 <p><code>start</code> 让一个模型在新的构型上继续训练，用于微调。它接受另一次训练的 <code>training.npz</code>，或 mirap 已发布的模型（转换成同一格式），可从 <a href="https://github.com/mushroomfire/MIRAP_models/releases/tag/v1.1">MIRAP_models 的 1.1 版</a>下载：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># https://github.com/mushroomfire/MIRAP_models/releases/download/v1.1/mirap-m-omat.npz</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni"</span><span class="p">,</span> <span class="s2">"cu_ni.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"mirap-m-omat.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">train_mirap</span><span class="p">(</span><span class="s2">"cu-ni-2"</span><span class="p">,</span> <span class="s2">"more.xyz"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"cu-ni/training.npz"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </code></pre></div>
 <p>模型的档位、截断半径和其他设置都取自 <code>start</code>；给出与之不同的值会报错。参数和特征的缩放保持不变，优化器和学习率则重新开始；不给出 <code>lr</code> 时，学习率从 3e-4 开始。单凭 <code>mirap.txt</code> 不能开始训练：它的表中没有这些参数。</p>
 <p>你自己用 mirap 训练的模型，用 mirap 1.2.0 或更新的版本转换：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>mirap<span class="w"> </span><span class="nb">export</span><span class="w"> </span>model.pt<span class="w"> </span>--training<span class="w"> </span>model.npz
 </code></pre></div>
-<p>mirap 的模型中有两类目前还不能作为起点：MIRAP-X，以及在短距离处由 ZBL 排斥势接管的模型（<code>zbl_takeover</code>），例如已发布的 MPtrj 和 SPICE 模型。请用 mirap 继续训练它们。由 <code>train_mirap</code> 训练的 MIRAP-X 可以作为起点，使用它的 <code>training.npz</code>。</p>
+<p>带有 <a href="#short-distances">ZBL 接管</a>的模型（例如已发布的 MPtrj 和 SPICE 模型）需要比 1.2.0 更新的 mirap 来转换。它保留自己的窗口，这些窗口不能更改；没有窗口的模型也不能在这里加上。mirap 训练的 MIRAP-X 目前还不能作为起点：请用 mirap 继续训练它。由 <code>train_mirap</code> 训练的 MIRAP-X 可以作为起点，使用它的 <code>training.npz</code>。</p>
 <ul>
 <li><strong>能量。</strong> 每种元素的参考能量在第一步之前先对构型拟合，因为不同 DFT 设置的标签主要相差每种元素的一个能量。日志列出这些变化，对出现在少于 10 个构型中的元素给出警告，并在构型无法区分各参考能量时（例如所有构型成分相同）加以说明。</li>
 <li><strong>元素。</strong> <code>mirap.txt</code> 只包含训练构型中的元素，因此 <a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> 会拒绝其他元素：它们的能量仍是旧标签的能量，而模型的其余部分已经改变。<code>elements</code> 可以保留更多元素，并给出警告。<code>training.npz</code> 含有 <code>start</code> 的全部元素，供以后的训练使用。</li>
@@ -2398,7 +2449,7 @@
 <p class="admonition-title">请引用</p>
 <p>MIRAP：<a href="../../reference/references/#wu2026mirap">Wu et al. (2026)</a>。</p>
 </div>
-<!-- translated from 4d6486332e0f -->
+<!-- translated from 6f2e0d4722b7 -->
 
 
 

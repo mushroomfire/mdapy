@@ -3553,6 +3553,8 @@
   large meshes more displacements are solved together.</li>
 <li><code>mdapy.mlip.predict</code> and <code>committee</code> compute <a href="../../mlip/errors/">many frames at once</a> with a
   MIRAP model on the GPU, no longer frame by frame.</li>
+<li><code>train_mirap</code> trains models with the <a href="../../mlip/training/#short-distances">ZBL takeover</a> of mirap,
+  <code>zbl_takeover</code> in <code>settings</code>, and starts from such models. It is off by default.</li>
 <li>Messages: <code>minimize</code> warns when it reaches <code>max_steps</code> before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   <code>md.velocities</code>; <code>with_columns</code> warns of a result without values per atom; <code>System</code> of a

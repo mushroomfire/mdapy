@@ -232,8 +232,7 @@ X 需要的显存多得多。在金属上的一次训练，每步 32 个构型�
 下面这些功能 [mirap](https://mushroomfire.github.io/mirap/) 都有，MDAPY 还没有：
 
 - 用多块 GPU 训练；
-- 训练其他模型，包括有多个消息层的 XL 模型，通道数、阶数或注意力头数不同的 X 模型，磁性模型、带电荷的模型，以及使用 `zbl_takeover` 的 X 模型；
-- 外推等级，它是[主动学习](active-learning.md#training-with-mirap)挑选构型的方法之一。
+- 训练其他模型，包括有多个消息层的 XL 模型，通道数、阶数或注意力头数不同的 X 模型，磁性模型、带电荷的模型，以及使用 `zbl_takeover` 的 X 模型。
 
 ## 错误 { #errors }
 
@@ -251,4 +250,4 @@ X 需要的显存多得多。在金属上的一次训练，每步 32 个构型�
 !!! quote "请引用"
     MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 7be641b2ce65 -->
+<!-- translated from 98018ef668b7 -->

@@ -36,8 +36,10 @@ from mdapy.build import build_crystal
 from mdapy.calculators import EAM, MIRAP
 from mdapy.errors import CalculationFailed, InvalidParameter
 from mdapy.io import read_trajectory, write
-from mdapy.mlip import ActiveLearning, Slurm, perturb, predict
+from mdapy.mlip import ActiveLearning, ActiveSet, Slurm, _trainer, perturb, predict
 from mdapy.simulation import thermal_velocities
+
+from mlip.test_trainer import gpu
 
 STUBS = Path(__file__).with_name("active_stubs")
 MODEL = Path(__file__).parents[1] / "calculators" / "mirap_files" / "tier_s.txt"
@@ -111,10 +113,22 @@ TINY = {
 
 # in the script of a user who names no mirap; the GPU is the processor
 OWN = f"""
+import mdapy.mlip._active as active
 import mdapy.mlip._mirap_training as training
+import mdapy.mlip._trainer as trainer
 from mdapy import _core
 
 training._backend = lambda: (_core.testing, False, "a test")
+trainer.module = lambda: _core.testing
+
+
+def as_on_the_gpu(path):
+    model = MIRAP(path)
+    model.device, model.precision = "cuda", "double"
+    return model
+
+
+active._model = as_on_the_gpu
 
 
 def own(**changed):
@@ -162,9 +176,17 @@ def make_own(folder="loop", **changed):
 
 @pytest.fixture
 def processor(monkeypatch):
-    """train_mirap without a GPU."""
+    """train_mirap and the grades without a GPU."""
     backend = (_core.testing, False, "a test")
     monkeypatch.setattr(mirap_training, "_backend", lambda: backend)
+    monkeypatch.setattr(_trainer, "module", lambda: _core.testing)
+
+    def model(path):
+        found = MIRAP(path)
+        found.device, found.precision = "cuda", "double"
+        return found
+
+    monkeypatch.setattr(active, "_model", model)
 
 
 def behave(here, **how):
@@ -358,12 +380,18 @@ def untimed(files):
     return {k: v for k, v in files.items() if Path(k).name not in TIMED}
 
 
-def test_a_loop_with_train_mirap(here, processor):
+def test_a_loop_with_train_mirap(here, processor, monkeypatch):
     # 24 frames, of which 2 are held out, and no word about grades
     box = NAMES["box"]
     loop = make_own(initial=lambda: perturb(box, 24, displacement=0.05, seed=0))
     assert loop.mirap is None and loop.max_grade is None and loop.random == 1
+    # no grades, no active set and no step for them unless they are asked for
+    for name in ("__init__", "build", "load"):
+        monkeypatch.setattr(ActiveSet, name, None)
     loop.run()
+    names = {path.name for path in (here / "loop").rglob("*")}
+    assert not names & {"grades.npz", "active-set.npz", "active.json"}
+    assert "active set" not in (here / "loop/loop.log").read_text()
     kinds = [f.info["kind"] for f in loop.frames()]
     assert kinds == ["initial"] * 24 + ["random"] * 8
     assert loop.table["beyond"].null_count() == 2
@@ -395,6 +423,85 @@ def test_a_loop_with_train_mirap(here, processor):
     assert not (here / "loop/mirap_steps.py").exists()
 
 
+def shaken():
+    """Starts that lie outside the training set."""
+    return [
+        frame.with_info(temperature=300.0)
+        for frame in perturb(NAMES["box"], 3, displacement=0.25, seed=7)
+    ]
+
+
+def test_the_grades_of_train_mirap(here, processor):
+    """The grades of the frames and the choice by them are those of the active set
+    of the training frames, which the step of the training leaves."""
+    loop = make_own(starts=shaken(), random=0.25, max_grade=1e9)
+    loop.run()
+    for k in range(2):
+        folder = here / f"loop/round-00{k}"
+        model = active._model(folder / "train/mirap.txt")
+        with read_trajectory(folder / "train/train.xyz") as frames:
+            built = ActiveSet.build(list(frames), model)
+        kept = ActiveSet.load(folder / "train/active-set.npz", model)
+        runs = []
+        for path in sorted((folder / "runs").glob("*.xyz")):
+            with read_trajectory(path) as frames:
+                runs += list(frames)
+        with np.load(folder / "grade/grades.npz") as file:
+            grades = file["grade"]
+        for one in (built, kept):
+            np.testing.assert_array_equal(one.grades(runs).frames, grades)
+        choice = json.loads((folder / "grade/choice.json").read_text())
+        assert len(choice["random"]) == 1 and len(choice["chosen"]) > 0
+        rest = [i for i in range(len(runs)) if i not in choice["random"]]
+        chosen = kept.choose([runs[i] for i in rest], 3)
+        assert choice["chosen"] == [rest[i] for i in chosen]
+        report = json.loads((folder / "train/active.json").read_text())
+        assert report["converged"] and report["train_gamma_max"] <= 1.01
+    kinds = [f.info["kind"] for f in loop.frames() if f.info["kind"] != "initial"]
+    assert set(kinds) == {"random", "grade"}
+    listed = pl.read_csv(here / "loop/round-001/chosen.csv")
+    assert listed["grade"].null_count() == 0
+    log = (here / "loop/loop.log").read_text()
+    assert "no active set" not in log and "did not converge" not in log
+
+
+def test_the_grades_on_the_gpu(here):
+    gpu()
+    loop = make_own(starts=shaken(), random=0.25, rounds=1, max_grade=1e9)
+    loop.run()
+    train = here / "loop/round-000/train"
+    assert (train / "active-set.npz").exists()
+    assert "no active set" not in (here / "loop/loop.log").read_text()
+    kinds = [f.info["kind"] for f in loop.frames() if f.info["kind"] != "initial"]
+    assert set(kinds) == {"random", "grade"}
+
+
+@pytest.mark.parametrize("error", [MemoryError, np.linalg.LinAlgError])
+def test_a_training_counts_without_its_active_set(here, processor, monkeypatch, error):
+    """Where the set cannot be built the training is done all the same, and the step
+    of the grades builds it."""
+    make_own("whole", rounds=1, max_grade=10).run()
+    build = ActiveSet.build
+
+    def full(*args, **options):
+        raise error("too little")
+
+    monkeypatch.setattr(ActiveSet, "build", full)
+    loop = make_own(rounds=1, max_grade=10)
+    train = here / "loop/round-000/train"
+    while not (train / "trained").exists():
+        loop.step()
+    assert not (train / "active-set.npz").exists()
+    log = (here / "loop/loop.log").read_text()
+    assert "round 0, train: no active set yet: too little" in log
+    # where it fails there too, the user sees the error
+    with pytest.raises(error, match="too little"):
+        loop.run()
+    monkeypatch.setattr(ActiveSet, "build", build)
+    loop.run()
+    assert loop.table.equals(make_own("whole", max_grade=10).table, null_equal=True)
+
+
 def test_a_training_in_parts_gives_the_same(here, processor):
     make_own("whole").run()
     train = TINY["train"] | {"max_hours": 1e-9}  # an epoch a call
@@ -410,11 +517,15 @@ def test_a_training_in_parts_gives_the_same(here, processor):
         assert Path(loop.model(k)).read_bytes() == Path(whole.model(k)).read_bytes()
 
 
-def test_train_mirap_killed_at_every_rename(here, processor, monkeypatch):
-    make_own().run()
+@pytest.mark.parametrize("graded", [True, False])
+def test_train_mirap_killed_at_every_rename(here, processor, monkeypatch, graded):
+    settings = {"max_grade": None}
+    if graded:
+        settings = {"starts": shaken(), "random": 0.25, "max_grade": 1e9}
+    make_own(**settings).run()
     reference = untimed(files_of(here / "loop"))
     (here / "loop").rename(here / "reference")
-    deaths = die_at_every_rename(monkeypatch, lambda: make_own().run())
+    deaths = die_at_every_rename(monkeypatch, lambda: make_own(**settings).run())
     assert deaths > 50
     found = untimed(files_of(here / "loop"))
     assert set(found) == set(reference)
@@ -464,6 +575,9 @@ def test_new_settings_hold_from_the_next_training_on(here, processor, monkeypatc
     assert result["frames"] == {"train": 4, "valid": 1} and result["epochs"] == 3
 
 
+X = {"model": {"preset": "X"}}
+
+
 def test_the_settings_of_train_mirap(here):
     # the input of a mirap train: what tells only how mirap runs says nothing here
     (here / "input.toml").write_text(
@@ -473,22 +587,21 @@ def test_the_settings_of_train_mirap(here):
     make_own(train="input.toml")
     make_own(train=Path("input.toml"))
     make_own(train=None)
+    make_own(train=X)  # without grades
     given = NAMES["settings"]()
     for name in ("mirap", "random", "train"):
         del given[name]
     ActiveLearning("loop", **given)
     for changed, message in (
-        (
-            {"max_grade": 10},
-            "max_grade needs extrapolation grades, .* give it as mirap=",
-        ),
-        ({"random": 0.5}, "random below 1 chooses .* give it as mirap="),
+        ({"random": 0.5, "max_grade": None}, "with random below 1 frames are"),
         ({"train": "nowhere.toml"}, "no input file nowhere.toml"),
         ({"train": 3}, "train: settings must be"),
         ({"train": {"train": {"epochs": 3}}}, "must not give epochs: the loop sets"),
         ({"train": {"train": {"init_from": "a.pt"}}}, "init_from.* give it as mirap="),
         ({"train": {"model": {"preset": "XXL"}}}, "train: preset must be"),
         ({"train": {"train": {"lrr": 1.0}}}, "train: .train. has no keys .'lrr'"),
+        ({"train": X, "max_grade": 10}, "no grades of a MIRAP-X.*extrapolation"),
+        ({"train": X, "random": 0.5}, "no grades of a MIRAP-X.*extrapolation"),
         ({"train": {"model": {"mole_experts": False}}}, "the model needs a preset"),
         ({"train": TINY, "mirap": "mirap"}, "train must be the input file of mirap"),
         ({"train": None, "mirap": "mirap"}, "train must be the input file of mirap"),
@@ -501,7 +614,11 @@ def test_the_settings_of_train_mirap(here):
 def test_the_limit_of_the_grade_by_default(here):
     given = NAMES["settings"](random=1)
     assert ActiveLearning("loop", **given).max_grade == 10
-    assert make(random=1, max_grade=None).max_grade is None
+    assert make_own().max_grade is None
+    assert make_own(random=0.5).max_grade == 10
+    assert make_own(max_grade=5).max_grade == 5
+    for loop in (make, make_own):
+        assert loop(random=1, max_grade=None).max_grade is None
 
 
 def test_two_trainers_do_not_mix(here, in_process, processor):
@@ -1374,9 +1491,14 @@ def own_script(here, cluster):
     return here / "script.py"
 
 
-def test_train_mirap_in_jobs(here, cluster, processor, own_script):
-    make_own("alone").run()
-    loop = on_cluster_own()
+@pytest.mark.parametrize("graded", [False, True])
+def test_train_mirap_in_jobs(here, cluster, processor, own_script, graded):
+    options = {"max_grade": 10} if graded else {}
+    if graded:
+        script = own_script.read_text().replace("**own(", "**own(max_grade=10, ")
+        own_script.write_text(script)
+    make_own("alone", **options).run()
+    loop = on_cluster_own(**options)
     while not any("train" in name for name in cluster.names()):
         cluster.work()
         loop.step()
@@ -1405,8 +1527,9 @@ def test_train_mirap_in_jobs(here, cluster, processor, own_script):
     assert [n for n in names if "train" in n] == [
         "000-train-1", "000-train-2", "001-train-1",
     ]  # fmt: skip
-    assert not [n for n in names if "grade" in n]
-    alone = make_own("alone")
+    expected = ["000-grade-1", "001-grade-1"] if graded else []
+    assert [n for n in names if "grade" in n] == expected
+    alone = make_own("alone", **options)
     assert loop.table.equals(alone.table, null_equal=True)
     assert Path(loop.model()).read_bytes() == Path(alone.model()).read_bytes()
 

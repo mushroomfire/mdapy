@@ -271,6 +271,17 @@ public:
         return nb::make_tuple(training_array(r.mean), training_array(r.least), training_array(r.most));
     }
 
+    // the last hidden layer and the features of each atom, one after the other
+    nb::object rows() {
+        check();
+        std::vector<double> rows;
+        {
+            nb::gil_scoped_release release;
+            rows = session_->rows();
+        }
+        return training_array(rows);
+    }
+
     // of the frames, in the last step
     nb::object energies() {
         check();
@@ -322,6 +333,7 @@ void bind_training_gradient(nb::module_& m, MakeTrainingSession make) {
         .def("set_optimizer_state", &Session::set_optimizer_state, nb::arg("first"), nb::arg("second"),
              nb::arg("highest"), nb::arg("steps"))
         .def("feature_ranges", &Session::feature_ranges)
+        .def("rows", &Session::rows)
         .def("energies", &Session::energies)
         .def("outcome", &Session::outcome);
     m.def(

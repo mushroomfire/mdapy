@@ -408,7 +408,7 @@ the top of the page finds any name.
 | novelty | The distance of a frame from the nearest frame of a training set in the space of descriptors. |
 | active learning | Rounds of labels, training and molecular dynamics with the model, in which frames of these runs are labelled next: `ActiveLearning`. |
 | extrapolation grade | Of an environment, the largest coefficient when it is written in the basis of the training environments that span the largest volume (MaxVol): up to 1 among them, above 1 outside. Of a frame, that of its worst atom. |
-| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames; None, as without the program mirap, for a loop without grades. |
+| `max_grade` | The extrapolation grade above which a run of active learning gives no more frames; None, the default without the program mirap, for a loop without grades. |
 | `closest`, `hottest` | Of active learning: the least distance of two atoms, as a fraction of the sum of their covalent radii, and the highest temperature at which a run goes on. |
 | `explore`, `starts` | Of active learning: the function that runs molecular dynamics with a model, and the structures it starts from. |
 | validation | Of a potential, the comparison of properties it gives with those of a reference, each with a tolerance: `Validation`. |

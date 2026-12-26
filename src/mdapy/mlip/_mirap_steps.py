@@ -84,7 +84,7 @@ def training_notes(train):
 
 
 def active_set_notes(train):
-    """What mirap 1.1 says of an active set that the user should read."""
+    """What an active set of MDAPY or mirap 1.1 says that the user should read."""
     try:
         report = json.loads((train / "active.json").read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -172,10 +172,25 @@ def chosen_frames(folder):
     return [index[text] for text in read_frames(folder / "selected.xyz")]
 
 
+def choose(folder, grades, select):
+    """Draws the random frames of a round and lets select(rest, count) choose among
+    the rest. choice.json is written last and tells that all is done."""
+    options = json.loads((folder / "input.json").read_text(encoding="utf-8"))
+    kept = candidates(grades, np.array(options["run"]), options["max_grade"])
+    rng = np.random.default_rng(options["seed"])
+    drawn = np.sort(rng.permutation(kept)[: options["random"]])
+    rest = np.setdiff1d(kept, drawn)
+    chosen = []
+    if len(rest) and options["chosen"]:
+        chosen = rest[select(rest, options["chosen"])].tolist()
+    part = folder / "part-choice.json"
+    part.write_text(json.dumps({"random": drawn.tolist(), "chosen": chosen}))
+    os.replace(part, folder / "choice.json")
+
+
 def grade(folder, mirap):
     """Grades the frames of runs.xyz, draws the random ones and lets mirap choose
-    among the rest. choice.json is written last and tells that all is done."""
-    options = json.loads((folder / "input.json").read_text(encoding="utf-8"))
+    among the rest."""
     trained = folder.parent / "train"
     model, active = trained / "mirap_final.pt", trained / "active.pt"
     if not active.exists():
@@ -183,13 +198,8 @@ def grade(folder, mirap):
     part = folder / "part-grades.npz"
     _run([mirap, "extrapolation", "grade", model, active, folder / "runs.xyz", "--out", part])  # fmt: skip
     os.replace(part, folder / "grades.npz")
-    grades = read_grades(folder / "grades.npz")
-    kept = candidates(grades, np.array(options["run"]), options["max_grade"])
-    rng = np.random.default_rng(options["seed"])
-    drawn = np.sort(rng.permutation(kept)[: options["random"]])
-    rest = np.setdiff1d(kept, drawn)
-    chosen = []
-    if len(rest) and options["chosen"]:
+
+    def select(rest, count):
         wanted = set(rest.tolist())
         with open(
             folder / "candidates.xyz", "w", encoding="utf-8", newline="\n"
@@ -198,14 +208,13 @@ def grade(folder, mirap):
                 if i in wanted:
                     out.write(text)
         select = [mirap, "extrapolation", "select", model, active, folder / "candidates.xyz"]  # fmt: skip
-        select += ["--out", folder / "selected.xyz", "--max-frames", options["chosen"]]
+        select += ["--out", folder / "selected.xyz", "--max-frames", count]
         if read_result(trained) is not None:
             select += ["--out-grades", folder / "selected.npz"]
         _run(select)
-        chosen = rest[chosen_frames(folder)].tolist()
-    part = folder / "part-choice.json"
-    part.write_text(json.dumps({"random": drawn.tolist(), "chosen": chosen}))
-    os.replace(part, folder / "choice.json")
+        return chosen_frames(folder)
+
+    choose(folder, read_grades(folder / "grades.npz"), select)
 
 
 if __name__ == "__main__":

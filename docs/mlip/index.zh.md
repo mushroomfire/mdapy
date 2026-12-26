@@ -111,7 +111,7 @@ flowchart LR
 <div class="features" markdown>
 
 - **[模型误差](errors.md)** 逐个构型比较模型与标签，也可以读取 GPUMD 的输出文件。`predict`、`read_gpumd`
-- **[不确定度与新颖度](uncertainty.md)** 不需要标签，就能找出模型没有把握的构型。`committee`、`novelty`
+- **[不确定度与新颖度](uncertainty.md)** 不需要标签，就能找出模型没有把握的构型。`committee`、`novelty`、`ActiveSet`
 - **[验证](validation.md)** 把物相、弹性常数、缺陷和声子与参考值比较，每一项都有容差，也可以加入自己的检查项。`Validation`、`checks`
 
 </div>
@@ -124,4 +124,4 @@ flowchart LR
 
 **其他程序**也能为 MDAPY 训练模型。[NEP 计算器](../simulation/potentials/nep.md)可以读取 [torchnep](https://github.com/mushroomfire/torchnep) 和 [GPUMD](https://gpumd.org) 的程序 `nep` 训练的模型。许多其他模型可以通过各自的 [ASE 计算器](../simulation/potentials/ase-calculators.md)使用。
 
-<!-- translated from 4872fe97b920 -->
+<!-- translated from d72163ad6cac -->

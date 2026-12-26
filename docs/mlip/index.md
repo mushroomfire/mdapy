@@ -140,7 +140,7 @@ The energies, forces and virials of the frames are called their labels.
 - **[Errors of a model](errors.md)** Compare a model with the labels, frame by frame, or
   read the output files of GPUMD. `predict`, `read_gpumd`
 - **[Uncertainty and novelty](uncertainty.md)** Find the frames about which a model is
-  unsure, without any labels. `committee`, `novelty`
+  unsure, without any labels. `committee`, `novelty`, `ActiveSet`
 - **[Validation](validation.md)** Compare phases, elastic constants, defects and phonons
   with a reference, each within a tolerance, and add checks of your own. `Validation`,
   `checks`

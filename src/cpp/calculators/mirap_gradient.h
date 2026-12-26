@@ -444,6 +444,10 @@ struct Session {
     virtual OptimizerState optimizer_state() = 0;
     virtual void set_optimizer_state(const double* const* states, std::int64_t steps) = 0;
     virtual FeatureRanges feature_ranges() = 0;  // of the batch, not standardized
+    // [h, x] of each atom of the batch, one after the other: the last hidden layer and
+    // the features that the net reads, the slopes of its energy by the parameters of
+    // its element
+    virtual std::vector<double> rows() = 0;
 };
 
 // 1 of Real, 2 of Jet<Real, 1>
@@ -1604,6 +1608,18 @@ struct Activate {
     }
 };
 
+// The last hidden layer and the features of each atom one after the other.
+template <class Real>
+struct Rows {
+    const Real *h, *input;
+    Real* to;
+    int width, inputs, size;
+    MDAPY_HD void operator()(std::int64_t t) const {
+        const std::int64_t i = t / size, k = t % size;
+        to[t] = k < width ? h[i * width + k] : input[i * inputs + k - width];
+    }
+};
+
 // The inputs of a layer for all experts at once, [alpha_1 x, .., alpha_K x] of
 // each atom: their product with the weights W_1 .. W_K one below the other is
 // x sum_k alpha_k W_k without the sum of the weights.
@@ -1980,6 +1996,19 @@ public:
         return out;
     }
 
+    std::vector<double> rows() override {
+        if (input_ == nullptr) throw std::invalid_argument("a step without a batch");
+        ready_ = false;
+        coefficients_of_model();
+        features<Real>();
+        for (const Bundle& bundle : input_->bundles) layers<Real>(bundle);
+        const int width = a_.neurons.back(), size = width + w_.net_features;
+        rows_.restart();
+        Real* to = rows_.template take<Real>(w_.n * size);
+        on_.each(w_.n * size, Rows<Real>{h_[a_.neurons.size() - 1].p, w_.input.p, to, width, w_.inputs, size});
+        return fetch(to, w_.n * size);
+    }
+
     void wait() override { on_.wait(); }
     const std::vector<double>& energies() const override { return out_.energies; }
 
@@ -2035,7 +2064,7 @@ private:
     Backend on_;
     const Architecture a_;
     const Layout at_;
-    Shelf fixed_, batch_;  // of the model; of the steps on a batch
+    Shelf fixed_, batch_, rows_;  // of the model; of the steps on a batch; of rows()
     std::unique_ptr<Input> input_;
     Work<Real> w_{}, tables_{};  // tables_: what does not depend on the batch
     Messages<Real> m_{};
@@ -2718,30 +2747,40 @@ private:
         if constexpr (second) message_gradients();
     }
 
+    static std::int64_t atoms_of(const Bundle& bundle) {
+        return bundle.mixed ? bundle.groups * bundle.atoms : bundle.atoms;
+    }
+
+    // the hidden layers of the nets of a bundle
+    template <class Num>
+    void layers(const Bundle& bundle) {
+        const std::int64_t first = input_->groups[bundle.first].first, count = atoms_of(bundle);
+        if (bundle.mixed) mix_experts(bundle);
+        for (int i = 0; i < static_cast<int>(a_.neurons.size()); ++i) {
+            const int out = a_.neurons[i];
+            const Real* bias = net_ + layer_b_[i];
+            if (bundle.mixed) {
+                mixed_layer<Num>(bundle, first, i);
+            } else {
+                bias = net_bar_;
+                unmixed_layer<Num>(bundle, first, i);
+            }
+            on_.each(count * out,
+                     Activate<Num, Real>{z_[i], h_[i], bias, input_->group, first,
+                                         static_cast<std::int64_t>(bundle.first), bundle.mixed ? net_size_ : out, out});
+        }
+    }
+
     template <class Num>
     void pass() {
         constexpr bool second = !std::is_same_v<Num, Real>;
         features<Num>();
         on_.each(w_.n, OneHot<Num, Real>{w_});
-        const int layers = static_cast<int>(a_.neurons.size());
+        const int last = static_cast<int>(a_.neurons.size()) - 1, width = a_.neurons[last];
         for (const Bundle& bundle : input_->bundles) {
             const std::int64_t first = input_->groups[bundle.first].first;
-            const std::int64_t count = bundle.mixed ? bundle.groups * bundle.atoms : bundle.atoms;
-            if (bundle.mixed) mix_experts(bundle);
-            for (int i = 0; i < layers; ++i) {
-                const int out = a_.neurons[i];
-                const Real* bias = net_ + layer_b_[i];
-                if (bundle.mixed) {
-                    mixed_layer<Num>(bundle, first, i);
-                } else {
-                    bias = net_bar_;
-                    unmixed_layer<Num>(bundle, first, i);
-                }
-                on_.each(count * out, Activate<Num, Real>{z_[i], h_[i], bias, input_->group, first,
-                                                          static_cast<std::int64_t>(bundle.first),
-                                                          bundle.mixed ? net_size_ : out, out});
-            }
-            const int last = layers - 1, width = a_.neurons[last];
+            const std::int64_t count = atoms_of(bundle);
+            layers<Num>(bundle);
             on_.each(count * width, OutputReverse<Num, Real>{w_, h_bar_[last], z_bar_[last], first, width});
             for (int i = last; i >= 0; --i) {
                 on_.each(count * a_.neurons[i],
@@ -2760,7 +2799,7 @@ private:
         }
         if constexpr (!second) {
             on_.template teams<Real>(w_.n, Energies<Real>::scratch(),
-                                     Energies<Real>{w_, h_[layers - 1].p, a_.neurons[layers - 1]});
+                                     Energies<Real>{w_, h_[last].p, width});
         }
         on_.each(w_.n * w_.net_features, LinearReverse<Num, Real>{w_});
         if constexpr (second) element_gradients();

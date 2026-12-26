@@ -316,9 +316,7 @@ yet:
 
 - training on several GPUs;
 - other models: several message layers in XL, other numbers of channels, degrees or heads in
-  X, magnetic models, models with charges, and X with `zbl_takeover`;
-- extrapolation grades, one of the ways in which [active
-  learning](active-learning.md#training-with-mirap) can choose frames.
+  X, magnetic models, models with charges, and X with `zbl_takeover`.
 
 ## Errors
 

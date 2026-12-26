@@ -2268,6 +2268,10 @@
 <td>不能移动的原子为 <code>FixAtoms</code>，沿某些轴固定的原子为 <code>FixCartesian</code></td>
 </tr>
 <tr>
+<td><code>magmoms</code> (μB)</td>
+<td>同名数组，并作为初始磁矩：全部沿 z 方向时为单个数值，否则为矢量</td>
+</tr>
+<tr>
 <td>其他数值列</td>
 <td>同名数组</td>
 </tr>
@@ -2281,6 +2285,8 @@
 </tr>
 </tbody>
 </table>
+<p>只有当计算器的结果属于当前的这些原子时，<code>from_ase</code> 才取用它们，判断方法与 ASE 自身相同：原子移动之后的旧结果，以及共用的计算器最后为其他原子算出的结果，都不取。转换之前应重新计算，例如调用 <code>atoms.get_forces()</code>。计算器同时给出力和 <code>free_energy</code> 时，以后者作为 <code>energy</code>，因为力由它导出。</p>
+<p>为供 MDAPY 的<a href="../../../simulation/potentials/mirap/">磁性模型</a>使用，<code>from_ase</code> 给出 <code>magmoms</code> 列，(N, 3)，单位为玻尔磁子：计算器给出磁矩时取它，否则取原子名为 <code>magmoms</code> 的数组，再否则取初始磁矩；单个数值的磁矩沿 z 方向。</p>
 <p>字符串列（如 <code>type_label</code>）不转换。ASE 以 eV/Å³ 给出应力，顺序为 xx、yy、zz、yz、xz、xy；MDAPY 将其保存为 GPa 单位的 (3, 3) 数组。两者都以拉伸为正。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>遇到 <code>FixAtoms</code> 和 <code>FixCartesian</code> 以外的约束时，<code>from_ase</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
@@ -2288,7 +2294,7 @@
 <ul>
 <li><a href="https://wiki.fysik.dtu.dk/ase/ase/atoms.html">ase.Atoms</a> 对象。</li>
 </ul>
-<!-- translated from 58d496711c81 -->
+<!-- translated from 29f08a04392f -->
 
 
 

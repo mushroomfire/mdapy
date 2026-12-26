@@ -2269,6 +2269,11 @@ structures alone).</p>
 minus the origin, and <code>from_pymatgen</code> gives a box at the origin. A
 <code>Molecule</code> gets a box that encloses it, not periodic. Columns of strings
 and the topology are not converted.</p>
+<p>For the <a href="../../../simulation/potentials/mirap/">magnetic models</a> of MDAPY <code>from_pymatgen</code> gives a
+column <code>magmoms</code>, (N, 3) in Bohr magnetons, from the site property <code>magmom</code>, or without it from the
+spins of the species, with 0 for a species without one; numbers are along z. With deuterium or
+tritium, whose element is H, a column <code>mass</code> keeps the masses. A site property that some site has
+no value of is left out with a warning.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>to_pymatgen</code> raises
 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>

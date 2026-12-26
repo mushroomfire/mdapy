@@ -2316,7 +2316,9 @@ modifier does.</p>
   <span class="arithmatex">\(M\mathbf c\)</span> and the origin <span class="arithmatex">\(M\mathbf o + \mathbf t\)</span>, whichever atoms
   move, so the fractional coordinates of the atoms that move stay the
   same and their image flags still count the same lattice vectors;</li>
-<li>the other columns, the topology and <code>info</code> are kept.</li>
+<li>the other columns, the topology and <code>info</code> are kept as they are. After a rotation, moments in
+  <code>magmoms</code> turn too with <code>vectors=("velocities", "forces", "displacement", "magmoms")</code>, but a
+  <code>stress</code> or <code>virial</code> in <code>info</code> and columns of tensors stay in the old axes.</li>
 </ul>
 <p>The transformation of a box to a given shape, the atoms keeping their
 fractional coordinates, is <code>system.with_box(box, scale_positions=True)</code>.</p>

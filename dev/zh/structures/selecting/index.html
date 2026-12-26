@@ -2313,7 +2313,7 @@
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">same</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"positions.z &gt; 10 and element == 'Ni'"</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">upper_nickel</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">same</span><span class="p">)</span>
 </code></pre></div>
-<p>不给条件时，<code>filter</code> 保留所有原子。值缺失的原子（例如从文件读入的某列中的空值）不满足条件。</p>
+<p>不给条件时，<code>filter</code> 保留所有原子。值缺失的原子（例如从文件读入的某列中的空值）不满足条件。与 NumPy 一样，除 <code>!=</code> 外，与 NaN 的比较都为假：<code>v &gt; 2</code> 和 <code>v &lt; 2</code> 都不选 <code>v</code> 为 NaN 的原子，而 <code>not v &lt; 2</code> 会选中它们。在 polars 表达式中，NaN 大于任何数，因此 <code>pl.col("v") &gt; 2</code> 会选中它们。</p>
 <h3 id="conditions-as-text">文本形式的条件<a class="headerlink" href="#conditions-as-text" title="Permanent link">&para;</a></h3>
 <p>写成文本的条件是一个 Python 表达式，其中的名字是列。它由 Python 自身的解析器读取并转成 polars 表达式，因此和 polars 一样快，而且其中没有任何内容作为 Python 代码执行。</p>
 <p>之所以需要文本，是因为 <code>positions.z &gt; 10</code> 这样的条件无法直接在 Python 中写出：在 MDAPY 看到它之前，Python 就会先计算 <code>"z" &gt; 10</code>。</p>
@@ -2468,7 +2468,7 @@
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"positions.z"</span><span class="p">,</span> <span class="s2">"positions.x"</span><span class="p">,</span> <span class="n">descending</span><span class="o">=</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">by_element</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"element"</span><span class="p">)</span>  <span class="c1"># 按原子序数：先是 Ni (28)，然后是 Cu (29)</span>
 </code></pre></div>
-<p>键相等的原子保持原有顺序，因此排序结果可重复。元素按原子序数排序，而不是按字母顺序。</p>
+<p>键相等的原子保持原有顺序，因此排序结果可重复。元素按原子序数排序，而不是按字母顺序。NaN 视为大于任何数：排在最后，<code>descending=True</code> 时排在最前。</p>
 <h2 id="after-selecting-or-reordering">选择或重排之后<a class="headerlink" href="#after-selecting-or-reordering" title="Permanent link">&para;</a></h2>
 <p>分析的逐原子结果以及<a href="../neighbor/">近邻列表</a>，按照计算时所用体系的原子顺序，每个原子对应一项。</p>
 <p>在选择或重排之前，先用 <code>with_columns</code> 把结果附到体系上，它就会跟随各自的原子：</p>
@@ -2496,6 +2496,10 @@
 <tr>
 <td>未知的列</td>
 <td><code>no column 'charge'; the columns are positions, element, id</code></td>
+</tr>
+<tr>
+<td>未知的化学符号</td>
+<td><code>unknown chemical symbol 'Cuu' (symbols are written as 'Cu')</code></td>
 </tr>
 <tr>
 <td>数组列未指定分量</td>
@@ -2531,7 +2535,7 @@
 </tr>
 </tbody>
 </table>
-<!-- translated from c32a84ce01b7 -->
+<!-- translated from a19dd99f5bbf -->
 
 
 

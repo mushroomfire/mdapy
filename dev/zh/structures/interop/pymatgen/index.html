@@ -2265,13 +2265,14 @@
 </tbody>
 </table>
 <p>pymatgen 的晶格没有原点：<code>to_pymatgen</code> 把各原子坐标减去原点，<code>from_pymatgen</code> 给出位于原点的盒子。<code>Molecule</code> 得到一个包围它的非周期盒子。字符串列和拓扑不转换。</p>
+<p>为供 MDAPY 的<a href="../../../simulation/potentials/mirap/">磁性模型</a>使用，<code>from_pymatgen</code> 给出 <code>magmoms</code> 列，(N, 3)，单位为玻尔磁子：取自位点属性 <code>magmom</code>，没有它时取自 species 的自旋，没有自旋的 species 为 0；单个数值的磁矩沿 z 方向。含氘或氚时（其元素为 H），<code>mass</code> 列保留它们的质量。某些位点没有值的位点属性会被略去，并给出警告。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>没有 <code>element</code> 列时，<code>to_pymatgen</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.MissingProperty"><code>MissingProperty</code></a>；对含多于一种元素的无序位点，<code>from_pymatgen</code> 抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>pymatgen 的 <a href="https://pymatgen.org/pymatgen.core.html#pymatgen.core.structure.Structure">Structure</a>。</li>
 </ul>
-<!-- translated from 8302db50d90a -->
+<!-- translated from de7d8960f01c -->
 
 
 

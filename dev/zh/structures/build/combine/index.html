@@ -2277,7 +2277,11 @@
 </tr>
 <tr>
 <td><code>type</code></td>
-<td>一方有类型而另一方没有时，另一方的每个原子取其元素在有类型一方中的类型；对该方没有的元素，取接着编号的新类型</td>
+<td>一方有类型而另一方没有时，另一方的每个原子取其元素在有类型一方中的类型；对该方没有的元素，取接着编号的新类型；双方都有类型而同一编号在 <code>system</code> 和 <code>other</code> 中代表不同元素时，<code>other</code> 中该类型的原子改用其元素在 <code>system</code> 中的类型，或新类型</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>other</code> 的镜像标志以它自己盒子的矢量计数：沿两个盒子相同的矢量保留，沿其他矢量为 0；位置保持给定的值，不展开</td>
 </tr>
 <tr>
 <td><code>id</code></td>
@@ -2300,7 +2304,7 @@
 <p>OVITO 对分子号 0 也做偏移，使 <code>other</code> 中不属于任何分子的原子加入 <code>system</code> 的某个分子；它按名称匹配粒子类型，这里元素的匹配方式与之一样。它用 0 填充缺失的质量，并在 <code>system</code> 没有 id 时给其原子 id 0。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>当某列在两者中的类型无法合并（如一方是文本、另一方是数值），或一方有质量而另一方既没有质量也没有元素时，<code>combine</code> 抛出 <code>InvalidParameter</code>。</p>
-<!-- translated from 667b08033179 -->
+<!-- translated from 0cf5b45ffcae -->
 
 
 

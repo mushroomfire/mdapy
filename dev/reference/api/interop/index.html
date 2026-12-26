@@ -2513,8 +2513,9 @@
               <div class="doc-md-description">
                 <p>The atoms. Elements, masses, velocities, charges and <code>movable</code>
 become the corresponding properties of <code>ase.Atoms</code>; other numeric
-columns become arrays of the same name; the box origin becomes the
-cell displacement; <code>info</code> is copied, and its <code>energy</code> and
+columns become arrays of the same name, and <code>magmoms</code> the initial
+moments too, numbers where all lie along z and vectors otherwise;
+the box origin becomes the cell displacement; <code>info</code> is copied, and its <code>energy</code> and
 <code>stress</code> or <code>virial</code>, with a <code>forces</code> column, become a
 single-point calculator.</p>
               </div>
@@ -2596,7 +2597,11 @@ constraints <code>FixAtoms</code> and <code>FixCartesian</code> become the colum
 become columns of the same name; the cell displacement becomes the
 box origin; <code>info</code> is copied, and the energy, forces and stress
 of an attached calculator become <code>energy</code>, a <code>forces</code> column and
-<code>stress</code> in GPa.</p>
+<code>stress</code> in GPa, where they belong to the atoms as they are now;
+with forces the energy is the free energy they derive from, where
+the calculator gives it. The column <code>magmoms</code> holds the moments
+the calculator gave, or else an array of that name, or else the
+initial ones, (N, 3) in Bohr magnetons, numbers along z.</p>
               </div>
             </td>
             <td>
@@ -2893,6 +2898,29 @@ becomes the global attributes.</p>
     </table>
 
 
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>InvalidParameter</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a type stands for two elements.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
     </div>
 
 </div>
@@ -3123,7 +3151,12 @@ becomes the box, with its periodicity; a molecule gets a box that
 encloses it, not periodic. The site properties <code>velocities</code>
 (Å/fs) and <code>selective_dynamics</code> become <code>velocities</code> (Å/ps) and
 <code>movable</code>, other numeric site properties columns of the same name;
-the properties become <code>info</code>.</p>
+the properties become <code>info</code>. The site property <code>magmom</code>, or the
+spins of the species, 0 where a species has none, become the column
+<code>magmoms</code> too, (N, 3) in Bohr magnetons, numbers along z, unless
+there is one. With deuterium or tritium the column <code>mass</code> holds
+the masses. A site property that lacks a value for some site is left
+out with a warning.</p>
               </div>
             </td>
             <td>

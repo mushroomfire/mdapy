@@ -7142,7 +7142,10 @@ datasets.</p>
 zeros where one has no column (the element X for <code>element</code>), but
 masses of the elements for <code>mass</code>, True for <code>movable</code>, and for
 <code>type</code> the type of an element in the other or new types numbered
-on. Where either has an
+on, as the atoms of other get where a type means one element in
+system and another in other. The <code>image</code> flags of other stay along
+the vectors that both boxes share and are 0 along the others. Where
+either has an
 <code>id</code> column, the atoms of system keep theirs (or are numbered from
 1) and the added atoms are numbered on in their order; molecules of
 other above 0 are offset by the largest molecule of system. The topology terms of both, those

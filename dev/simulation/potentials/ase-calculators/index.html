@@ -2535,6 +2535,10 @@ positive under tension. Each side offers the properties that the other computes.
 calculator in ASE gives its energy as both <code>energy</code> and <code>free_energy</code>; an
 ASE calculator in MDAPY gives <code>free_energy</code> as the energy where it computes
 one, since the forces derive from it.</p>
+<p>An MDAPY calculator in ASE computes again when any array of the atoms changes that it may
+read, such as the moments <code>magmoms</code>. An ASE calculator in MDAPY gets a <code>magmoms</code> column as the
+initial moments, as <a href="../../../structures/interop/ase/"><code>to_ase</code></a> gives them, and returns the
+full forces, also on atoms that a <code>movable</code> column holds, as every calculator of MDAPY does.</p>
 <p>Each calculation converts the atoms with <a href="../../../structures/interop/ase/"><code>from_ase</code></a> or
 <a href="../../../structures/interop/ase/"><code>to_ase</code></a>. An ASE calculator in MDAPY has a <code>cutoff</code> of 0: it
 searches its own neighbors and takes no neighbor list of MDAPY.</p>

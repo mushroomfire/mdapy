@@ -2576,7 +2576,7 @@
 </ul>
 <p>盒子可以逐帧变化。有镜像标志时，原子在某帧中的位置是其位置加上标志乘以该帧的晶格矢量，即 LAMMPS 和 OVITO 的展开方式：盒子变化时，离出发点若干个盒子远的原子随盒子移动，移动量为变化量乘以这个倍数。给 <code>unwrap=False</code> 时（位置已经展开，如 LAMMPS dump 的 <code>xu yu zu</code>），直接使用给定位置。</p>
 <h2 id="from-molecular-dynamics">来自分子动力学的数据<a class="headerlink" href="#from-molecular-dynamics" title="Permanent link">&para;</a></h2>
-<p><a href="../../simulation/records/"><code>MolecularDynamics</code></a> 保存或给出的每一帧都带有 <code>image</code> 列，即每个原子自开始以来跨过的盒子数，在 MDAPY、GPU 和 LAMMPS 中都一样，因此无论原子在两帧之间移动多远都能准确追踪：</p>
+<p><a href="../../simulation/records/"><code>MolecularDynamics</code></a> 保存或给出的每一帧都带有 <code>image</code> 列，即每个原子自开始以来跨过的盒子数（从起始体系的标志接着计数），在 MDAPY、GPU 和 LAMMPS 中都一样，因此无论原子在两帧之间移动多远都能准确追踪：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LennardJones</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
@@ -2640,7 +2640,7 @@
 <li>LAMMPS <a href="https://docs.lammps.org/compute_msd.html"><code>compute msd</code></a>，与 <code>window=False</code> 相同。</li>
 <li>OVITO <a href="https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html">Calculate displacements</a>，在 <a href="https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html">Unwrap trajectories</a> 之后使用。</li>
 </ul>
-<!-- translated from 01691badde69 -->
+<!-- translated from efeb947ea588 -->
 
 
 

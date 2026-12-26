@@ -2524,6 +2524,7 @@
 </tbody>
 </table>
 <p>其中 <span class="arithmatex">\(\sigma\)</span> 是 ASE 的应力，<span class="arithmatex">\(\sigma_i\)</span> 是原子 <span class="arithmatex">\(i\)</span> 的应力，<span class="arithmatex">\(W\)</span> 是维里，<span class="arithmatex">\(V\)</span> 是盒子体积。ASE 按 xx、yy、zz、yz、xz、xy 的顺序给出应力，拉伸时为正。每一侧提供另一侧能计算的性质。ASE 中的 MDAPY 计算器把能量同时作为 <code>energy</code> 和 <code>free_energy</code> 给出；MDAPY 中的 ASE 计算器在能算 <code>free_energy</code> 时以它作为能量，因为力由它导出。</p>
+<p>原子上任何可能被读取的数组（例如磁矩 <code>magmoms</code>）改变后，ASE 中的 MDAPY 计算器都会重新计算。MDAPY 中的 ASE 计算器以 <code>magmoms</code> 列为初始磁矩，与 <a href="../../../structures/interop/ase/"><code>to_ase</code></a> 的转换相同；它给出完整的力，包括被 <code>movable</code> 列固定的原子，与 MDAPY 的所有计算器一致。</p>
 <p>每次计算用 <a href="../../../structures/interop/ase/"><code>from_ase</code></a> 或 <a href="../../../structures/interop/ase/"><code>to_ase</code></a> 转换原子。MDAPY 中的 ASE 计算器 <code>cutoff</code> 为 0：它自己搜索近邻，不接受 MDAPY 的近邻列表。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>对 MDAPY 计算器不计算的性质，ASE 抛出其 <code>PropertyNotImplementedError</code>；MDAPY 中的 ASE 计算器对该 ASE 计算器不计算的性质抛出 <a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
@@ -2532,7 +2533,7 @@
 <li><a href="../calculators/">计算器接口</a>。</li>
 <li><a href="https://wiki.fysik.dtu.dk/ase/ase/calculators/calculators.html">ASE calculators</a>。</li>
 </ul>
-<!-- translated from 7cb55a24daaf -->
+<!-- translated from 4b3ca91d30e6 -->
 
 
 

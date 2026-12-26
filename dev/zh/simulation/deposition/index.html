@@ -2824,8 +2824,8 @@ seed=None, name=None)</code>：</p>
 </table>
 <p><a href="../restart/">续算文件</a>保存这一切，运行以同样的到达继续。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
-<p>以下情况抛出 <code>InvalidParameter</code>：选项超出范围；<code>"nve"</code> 以外的系综；<a href="../pimd/">路径积分</a>的 <code>beads</code>；势函数或 <code>ElectronicStopping</code> 表中没有的元素；不符合上述要求的盒子；平面以上的原子；无截断半径的势函数，或带专家的 <a href="../potentials/mirap/">MIRAP</a> 模型（专家按组分合并）；体系中 <code>element</code>、<code>id</code>、<code>mass</code> 和 <code>movable</code> 以外的列（到达原子没有其值，如 <code>type</code>：请删去）；磁矩；每进程一个 GPU 的多进程，或带 <code>SwapAtoms</code> 的多进程：请在单进程运行；以及同一运行中的 <code>Deform</code>、<code>Switch</code>、<code>TwoTemperature</code>、不带 <code>max_distance</code> 的 <code>SwapAtoms</code> 或沿 z 的高侧 <code>Wall</code>。</p>
-<!-- translated from 9b380a0f45c9 -->
+<p>以下情况抛出 <code>InvalidParameter</code>：选项超出范围；<code>"nve"</code> 以外的系综；<a href="../pimd/">路径积分</a>的 <code>beads</code>；势函数或 <code>ElectronicStopping</code> 表中没有的元素；不符合上述要求的盒子；平面以上的原子；无截断半径的势函数，或带专家的 <a href="../potentials/mirap/">MIRAP</a> 模型（专家按组分合并）；体系中 <code>element</code>、<code>id</code>、<code>mass</code>、<code>image</code> 和 <code>movable</code> 以外的列（到达原子没有其值，如 <code>type</code>：请删去）；磁矩；每进程一个 GPU 的多进程，或带 <code>SwapAtoms</code> 的多进程：请在单进程运行；以及同一运行中的 <code>Deform</code>、<code>Switch</code>、<code>TwoTemperature</code>、不带 <code>max_distance</code> 的 <code>SwapAtoms</code> 或沿 z 的高侧 <code>Wall</code>。</p>
+<!-- translated from 48aeb29e0bea -->
 
 
 

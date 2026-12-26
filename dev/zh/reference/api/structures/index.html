@@ -4835,8 +4835,9 @@ atom without conditions.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For a mask of the wrong length, an unknown column or component, a
-condition that cannot be read or does not give true or false.</p>
+                <p>For a mask of the wrong length, an unknown column, component or
+chemical symbol, a condition that cannot be read or does not give
+true or false.</p>
               </div>
             </td>
           </tr>
@@ -5104,7 +5105,8 @@ given are kept and renumbered; the others are dropped.</p>
                 <p>Columns, components written <code>column.component</code> such as
 <code>"positions.z"</code>, or polars expressions; atoms equal in the
 first are sorted by the second, and so on. Atoms equal in all
-keep their order. Elements sort by atomic number.</p>
+keep their order. Elements sort by atomic number, and NaN as
+larger than every number.</p>
               </div>
             </td>
             <td>

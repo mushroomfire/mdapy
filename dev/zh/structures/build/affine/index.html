@@ -2310,7 +2310,7 @@
 <li>移动原子的每个位置 <span class="arithmatex">\(\mathbf x\)</span> 变为 <span class="arithmatex">\(M\mathbf x + \mathbf t\)</span>；</li>
 <li><code>vectors</code> 中各列的每个矢量 <span class="arithmatex">\(\mathbf v\)</span> 变为 <span class="arithmatex">\(M\mathbf v\)</span>，不加平移；</li>
 <li>给 <code>box</code> 时，无论哪些原子移动，晶格矢量都变为 <span class="arithmatex">\(M\mathbf a\)</span>、<span class="arithmatex">\(M\mathbf b\)</span> 和 <span class="arithmatex">\(M\mathbf c\)</span>，原点变为 <span class="arithmatex">\(M\mathbf o + \mathbf t\)</span>，因此移动原子的分数坐标保持不变，它们的镜像标志仍按同样的晶格矢量计数；</li>
-<li>其他列、拓扑和 <code>info</code> 保留。</li>
+<li>其他列、拓扑和 <code>info</code> 原样保留。旋转之后，给出 <code>vectors=("velocities", "forces", "displacement", "magmoms")</code> 时 <code>magmoms</code> 中的磁矩也随之转动，但 <code>info</code> 中的 <code>stress</code> 或 <code>virial</code> 以及张量列仍在原来的坐标轴中。</li>
 </ul>
 <p>要把盒子变换为给定形状而原子保持分数坐标，用 <code>system.with_box(box, scale_positions=True)</code>。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
@@ -2320,7 +2320,7 @@
 <li>OVITO 的 <a href="https://www.ovito.org/manual/reference/pipelines/modifiers/affine_transformation.html">affine transformation</a>。</li>
 <li><a href="../transform/">周期复制与镜像</a>。</li>
 </ul>
-<!-- translated from a643db493d9d -->
+<!-- translated from 6092672cdba3 -->
 
 
 

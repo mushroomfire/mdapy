@@ -3742,7 +3742,8 @@
   line other than a blank one or one that starts with C or K means Direct, as in VASP. The
   velocities that VASP and ASE write were right.</li>
 <li>Fixed: a left-handed box was written to POSCAR as it is, at which VASP stops. <strong>b</strong> and <strong>c</strong> are
-  now swapped, and with them the <code>kpoints</code> of the <code>VASP</code> calculator.</li>
+  now swapped, and with them the <code>kpoints</code> of the <code>VASP</code> calculator and the INCAR tags that go by
+  the lattice vectors, such as <code>IDIPOL</code> and <code>NGZ</code>.</li>
 <li>Fixed: a CIF file with the Hall symbol of its space group alone, without the operations, was
   read as P1, with too few atoms. It is now refused, as with the other names of the group.</li>
 <li>Fixed: extended XYZ files with an integer beyond <code>int64</code> or a list of uneven lists in <code>info</code>
@@ -3753,6 +3754,55 @@
   the comment of a POSCAR.</li>
 <li>Messages: a LAMMPS dump of the grid, cfg, yaml or xyz style raises <code>UnsupportedFormat</code> that names
   the style, as one of the local style did.</li>
+<li>Fixed: <strong>results that change: <code>from_ase</code> took results of a calculator that were not those of the
+  atoms</strong>: those from before the atoms moved, or of other atoms that a shared calculator computed
+  last. It now takes them only where they belong to the atoms as they are, as ASE judges. Look again
+  at training data made with <code>from_ase</code> from atoms changed after their calculation. And where the
+  calculator gives forces and a <code>free_energy</code>, this is now the energy, from which the forces derive,
+  as the OUTCAR reader takes it; with a smearing it differs from the <code>energy</code> of ASE's DFT
+  calculators.</li>
+<li>Fixed: <strong>results that change: a <code>MAGMOM</code> of each atom in <code>VASP</code> went to other atoms</strong> where the
+  elements of the system are not grouped: the POSCAR holds the atoms of each element together, and
+  the INCAR kept the order of the system. The values now follow their atoms, as do those of
+  <code>M_CONSTR</code>, <code>EFOR</code> and <code>PHON_BORN_CHARGES</code>, given as sequences or as text such as <code>"2*5 2*0"</code>.
+  Look at earlier magnetic computations of such systems again: they began from other moments.</li>
+<li>Fixed: <strong>results that change: the image flags of a run began at 0</strong>, not at those of the starting
+  system, in MDAPY and in LAMMPS. The unwrapped positions of runs joined, each from the <code>system</code> of
+  the last, jumped, and with them mean squared displacements and diffusion coefficients; look at
+  those again. The flags now go on from run to run and over restarts. In LAMMPS, atoms that began
+  outside the box, or by rounding beside a face, jumped by a box vector in the first step.</li>
+<li>Fixed: <strong>results that change: <code>from_ase_calculator</code> gave zero forces for atoms that a <code>movable</code>
+  column holds</strong>, and gives the full ones now, as MDAPY's own calculators do. Dynamics and
+  minimizations, which hold the atoms themselves, are the same.</li>
+<li>Fixed: <strong>results that change: the calculator of <code>to_ase_calculator</code> did not notice another
+  <code>magmoms</code> array</strong> and gave the energy and forces of the moments before. Look at results of
+  magnetic models in ASE again where the moments changed and the atoms did not.</li>
+<li>Fixed: <strong>results that change: <code>combine</code> of two systems with types</strong> left one number for two
+  elements, such as copper and aluminum both of type 1, and a LAMMPS data file then made them one.
+  The added atoms now get the type of their element or a new one, and writing a data file with a
+  type of two elements raises <code>InvalidParameter</code>. Look at data files written so again. The <code>image</code>
+  flags of the added atoms, which count the vectors of their own box, are 0 along those the two
+  boxes do not share.</li>
+<li>Fixed: <strong>results that change: a comparison with NaN in a condition</strong> counted NaN as larger than
+  every number, so that <code>where("v &gt; 2")</code> and <code>filter</code> selected its atoms. It is now false, as in
+  NumPy, but for <code>!=</code>; <code>not v &lt; 2</code> selects them. Look at selections by columns with NaN again.</li>
+<li>Fixed: <code>to_ovito</code> gave some bonds in strongly tilted boxes an image of their second atom that is
+  not the nearest, so that OVITO drew them too long.</li>
+<li>Changed: a run with a <code>temperature</code> and the ensembles <code>"nve"</code> or <code>"nph"</code>, or with a <code>pressure</code> and
+  <code>"nve"</code> or <code>"nvt"</code>, raises <code>InvalidParameter</code>: nothing held it, and <code>md.run(n, temperature=300)</code>
+  without an ensemble ran at constant energy without a word. Other options that a run does not
+  read, such as a <code>seed</code> without the Langevin thermostat, warn.</li>
+<li>New: <code>from_ase</code> and <code>from_pymatgen</code> give the magnetic moments of ASE and pymatgen as the column
+  <code>magmoms</code> that MDAPY's magnetic models read; <code>from_pymatgen</code> keeps the masses of deuterium and
+  tritium, and warns of a site property that some site lacks, which it left out without a word.</li>
+<li>Fixed: <strong>results that change: an ASE calculator in MDAPY did not get the moments</strong> of a <code>magmoms</code>
+  column, and computed magnetic models with the moments of its own defaults, mostly zero.
+  <code>from_ase_calculator</code> and <code>to_ase</code> now give them as ASE's initial moments. Look at results of
+  magnetic ASE calculators used in MDAPY again.</li>
+<li>Fixed: <code>to_ovito</code> refused columns of tensors such as <code>atomic_virials</code>, and gives them as 9
+  components; <code>where(element="Cuu")</code> selected nothing, and now raises <code>InvalidParameter</code>.</li>
+<li>Fixed: <code>to_ovito</code> lost the elements of a type that stands for two of them, and now raises
+  <code>InvalidParameter</code>, as writing a data file does.</li>
 </ul>
 <h2 id="240rc1">2.4.0rc1<a class="headerlink" href="#240rc1" title="Permanent link">&para;</a></h2>
 <p>The first release candidate of MDAPY 2.4: its features are complete, and what follows before

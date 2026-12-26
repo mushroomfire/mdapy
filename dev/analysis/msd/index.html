@@ -2592,7 +2592,7 @@ With <code>unwrap=False</code>, for positions already unwrapped, such as <code>x
 LAMMPS dump, the positions are used as they are.</p>
 <h2 id="from-molecular-dynamics">From molecular dynamics<a class="headerlink" href="#from-molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p>Each frame that <a href="../../simulation/records/"><code>MolecularDynamics</code></a> keeps or gives has
-the <code>image</code> column, the boxes each atom has crossed since the start, in MDAPY, on
+the <code>image</code> column, the boxes each atom has crossed since the start, on from the flags of the system the run began with, in MDAPY, on
 the GPU and in LAMMPS alike, so that the atoms are followed exactly however far
 they move between two frames:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>

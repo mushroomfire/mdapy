@@ -2640,7 +2640,7 @@
 <td>float64 或 (float64, float64)</td>
 <td></td>
 <td>K</td>
-<td>恒温器的温度，或运行开始和结束时的值；用于 <code>"nvt"</code> 和 <code>"npt"</code></td>
+<td>恒温器的温度，或运行开始和结束时的值；用于 <code>"nvt"</code> 和 <code>"npt"</code>，有珠子时也用于 <code>"nve"</code></td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
@@ -2880,7 +2880,7 @@
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>当前的原子，带 <code>velocities</code> 和 <code>image</code> 列、盒子，以及 <code>info</code> 中的 <code>timestep</code> 和 <code>time</code>；带 <code>system</code> 的其他列，但不包括力和能量，因为它们会过时</td>
+<td>当前的原子，带 <code>velocities</code> 和 <code>image</code> 列、盒子，以及 <code>info</code> 中的 <code>timestep</code> 和 <code>time</code>；镜像标志从起始体系的标志接着计数，因此各次运行连接起来后，展开的位置是连续的；带 <code>system</code> 的其他列，但不包括力和能量，因为它们会过时</td>
 </tr>
 <tr>
 <td><code>thermo</code></td>
@@ -2953,6 +2953,11 @@
 <tr>
 <td></td>
 <td></td>
+<td>在 <code>"nve"</code>（没有珠子时）或 <code>"nph"</code> 中给出 <code>temperature</code>，或在 <code>"nve"</code> 或 <code>"nvt"</code> 中给出 <code>pressure</code>，因为没有东西维持它们：起始温度由 <code>velocities</code> 给出</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
 <td>恒温器没有正的温度或没有可自由运动的原子；恒压器没有压强，或在 MDAPY 中所用计算器不给维里，或 <code>"nph"</code> 和 <code>"nphug"</code> 中原子没有温度</td>
 </tr>
 <tr>
@@ -2964,6 +2969,11 @@
 <td></td>
 <td></td>
 <td><code>"nphug"</code> 给了两个压强、温度、Langevin 动力学、控制项、<code>"xy"</code>，或盒子非周期；<code>hugoniot</code> 不是三个数且体积为正，或给了其他系综；<code>"msst"</code> 的错误见<a href="../msst/#errors">多尺度冲击技术</a></td>
+</tr>
+<tr>
+<td></td>
+<td>警告</td>
+<td>运行不读取的其他选项：该系综没有的恒温器或恒压器，或没有 <code>"langevin"</code> 恒温器时的 <code>seed</code></td>
 </tr>
 <tr>
 <td></td>
@@ -2996,7 +3006,7 @@
 <p class="admonition-title">请引用</p>
 <p>使用 MDAPY 自己的动力学时：恒温器和恒压器引用 <a href="../../reference/references/#martyna1994">Martyna et al. (1994)</a>、<a href="../../reference/references/#shinoda2004">Shinoda et al. (2004)</a> 和 <a href="../../reference/references/#tuckerman2006">Tuckerman et al. (2006)</a>；Langevin 动力学引用 <a href="../../reference/references/#bussi2007">Bussi and Parrinello (2007)</a>。</p>
 </div>
-<!-- translated from 5f8e7869fc41 -->
+<!-- translated from c587b1e04fed -->
 
 
 

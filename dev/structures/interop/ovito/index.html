@@ -2270,7 +2270,7 @@ OVITO pipeline and their results come back as columns.</p>
 </tr>
 <tr>
 <td>other numeric columns</td>
-<td>properties of the same name; <code>movable</code> as 0 and 1</td>
+<td>properties of the same name; <code>movable</code> as 0 and 1; tensors, such as <code>atomic_virials</code>, as 9 components by rows</td>
 </tr>
 <tr>
 <td>topology</td>
@@ -2287,6 +2287,8 @@ names are chemical symbols and <code>type_label</code> where they are other name
 Other properties become columns of their names in lowercase with
 underscores, such as <code>selection</code> for <code>Selection</code>; properties of strings are
 left out. Values keep MDAPY's units both ways; OVITO itself assumes none.</p>
+<p><code>to_ovito</code> raises <code>InvalidParameter</code> if a number in <code>type</code> stands for two elements, since OVITO
+has one name for a type. <code>system.drop("type")</code> gives types by element.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://docs.ovito.org/python/">OVITO's Python module</a>.</li>

@@ -1277,6 +1277,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-extrapolation-grade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        外推等级
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1916,6 +1927,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-extrapolation-grade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        外推等级
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1980,10 +2002,11 @@
 
 
 <h1 id="_1">不确定度与新颖度<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>无论什么结构，模型都会给出能量和力，哪怕它与训练过的一切都相差很远。有两种度量不需要标签就能找出这样的构型，从中可以选出值得做 DFT 计算的：</p>
+<p>无论什么结构，模型都会给出能量和力，哪怕它与训练过的一切都相差很远。有三种度量不需要标签就能找出这样的构型，从中可以选出值得做 DFT 计算的：</p>
 <ul>
 <li><code>committee</code> 计算几个模型对一个构型的预测相差多大。它们可以是用不同随机种子训练的 MIRAP 模型，也可以是不同种类的模型。</li>
 <li><code>novelty</code> 计算一个构型离训练集的所有构型有多远。这里的距离是描述符（例如 <a href="../soap/">SOAP</a>）之间的距离。</li>
+<li><code>ActiveSet</code> 计算<a href="#the-extrapolation-grade">外推等级</a>，它说明每个原子对一个 MIRAP 模型来说有多新。这需要训练该模型所用的构型。</li>
 </ul>
 <!-- files: ../examples/crconi -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2030,6 +2053,29 @@
 <p><img alt="候选构型的新颖度与模型委员会的离散度" src="../../../mlip/images/uncertainty.png" /></p>
 <p><em>CrCoNi 的三十个候选构型。训练集是原子位移为 0.02 到 0.08 Å 的同一合金，模型委员会由一个 MIRAP 和一个 EAM 势函数组成。与训练集相似的构型，两种度量都很小。位移更大的构型，两种度量都更大。含空位的构型离训练集很远，两个模型的预测却很一致。</em></p>
 <p>含空位的构型说明，一种度量可能漏掉另一种能找出的构型，所以有条件时请两种都用。要在远离训练集的构型中进一步挑选，请用<a href="../selection/">最远点采样</a>。</p>
+<h2 id="the-extrapolation-grade">外推等级<a class="headerlink" href="#the-extrapolation-grade" title="Permanent link">&para;</a></h2>
+<p>MIRAP 模型用一组数描述一个原子的环境，原子的能量对这组数是线性的。<code>ActiveSet</code>（活动集）为每种元素从训练集中选出一些环境，使它们在这组数的空间中张成的体积尽可能大。把一个原子的环境用选出的环境来表示，其中最大的系数就是这个原子的等级。等级不超过 1 时，它位于这些环境之内；大于 1 时，位于之外（<a href="../../reference/references/#podryabinkin2017">Podryabinkin 和 Shapeev 2017</a>；<a href="../../reference/references/#lysogorskiy2023">Lysogorskiy 等 2023</a>）。</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">ActiveSet</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"alloy/mirap.txt"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"train.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">frames</span><span class="p">:</span>  <span class="c1"># 训练该模型所用的构型</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">active</span> <span class="o">=</span> <span class="n">ActiveSet</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">active</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"active-set.npz"</span><span class="p">)</span>  <span class="c1"># 用 ActiveSet.load("active-set.npz", model) 读取</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"runs.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">frames</span><span class="p">:</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">runs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">active</span><span class="o">.</span><span class="n">grades</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span><span class="o">.</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># 每个构型的等级</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="n">runs</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">active</span><span class="o">.</span><span class="n">choose</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="mi">60</span><span class="p">)]</span>  <span class="c1"># 最多 60 个待标注的构型</span>
+</code></pre></div>
+<ul>
+<li><strong>接近 1 的限值并不分明。</strong> 许多组环境张成的体积几乎相同，找到哪一组由 <code>seed</code> 和舍入误差决定。用两个这样的活动集计算，同一个构型的等级相差百分之十左右，少数构型相差可达一半左右。请使用比 1 大几倍的限值。</li>
+<li><strong>它能发现新的环境</strong>，但不能发现已知环境的能量有错。它的尺度因模型而异，所以请先把它与一些已标注构型上的误差作比较。</li>
+<li><strong>一个活动集只属于一个模型文件。</strong> 请把模型见过的所有构型都交给 <code>build</code>。对于微调得到的模型，也包括训练原来那个模型所用的构型。漏掉的构型会被当作新的。</li>
+</ul>
+<p><code>ActiveSet</code> 支持不带磁矩的 S、M、L 和 XL 档 MIRAP 模型，在 NVIDIA GPU 上运行，尚未在 AMD GPU 上测试过。对于 MIRAP-X，请用 <a href="https://mushroomfire.github.io/mirap/">mirap</a> 程序的 <code>mirap extrapolation</code>。<a href="../active-learning/#the-choice-of-frames">主动学习</a>可以在每一轮中使用等级。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2046,6 +2092,14 @@
 <tr>
 <td><code>novelty(points, reference=None)</code></td>
 <td><code>points</code>：(M, D) 个点，例如构型的描述符。<code>reference</code>：作为基准的 (K, D) 个点，例如训练集的描述符。不给出 <code>reference</code> 时，计算每个点到其他点的距离，重复的构型距离为零</td>
+</tr>
+<tr>
+<td><code>ActiveSet.build(frames, model, *, seed=0)</code></td>
+<td><code>frames</code>：训练构型。<code>model</code>：<code>device="cuda"</code> 的 <code>MIRAP</code>。<code>seed</code>：决定从哪些原子开始挑选</td>
+</tr>
+<tr>
+<td><code>ActiveSet.load(path, model)</code></td>
+<td><code>path</code>：<code>save</code> 写出的文件。<code>model</code>：建立它时所用的模型</td>
 </tr>
 </tbody>
 </table>
@@ -2089,10 +2143,90 @@
 </tbody>
 </table>
 <p><code>novelty</code> 返回 (M,) 的 float64 数组，即每个点到 <code>reference</code> 中最近的点的欧几里得距离。</p>
+<p><code>ActiveSet</code> 有以下方法和属性：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grades(frames)</code></td>
+<td><code>Grades</code></td>
+<td>构型的等级，见下文</td>
+</tr>
+<tr>
+<td><code>choose(frames, count)</code></td>
+<td>int32 的列表</td>
+<td>最多 <code>count</code> 个构型的序号，从等级最高的开始。如果把前面已选的构型加入活动集之后，某个构型的等级不再高于 <code>tolerance</code>，就跳过它</td>
+</tr>
+<tr>
+<td><code>save(path)</code></td>
+<td></td>
+<td>把活动集写入 <code>.npz</code> 文件</td>
+</tr>
+<tr>
+<td><code>elements</code></td>
+<td>str 的元组</td>
+<td>训练构型中的元素</td>
+</tr>
+<tr>
+<td><code>ranks</code></td>
+<td>dict</td>
+<td>每种元素选出的环境数</td>
+</tr>
+<tr>
+<td><code>converged</code></td>
+<td>bool</td>
+<td>是否所有训练原子的等级都不高于 <code>tolerance</code></td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>1.01</td>
+</tr>
+</tbody>
+</table>
+<p><code>Grades</code> 有以下属性：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frames</code></td>
+<td>(F,) float64</td>
+<td>每个构型中原子等级的最大值</td>
+</tr>
+<tr>
+<td><code>atoms</code></td>
+<td>(A,) float64</td>
+<td>所有构型的每个原子的等级，按构型依次排列：取 <code>inside</code> 和 <code>outside</code> 中较大的一个；如果某种元素在训练集中没有原子，则为无穷大</td>
+</tr>
+<tr>
+<td><code>inside</code></td>
+<td>(A,) float64</td>
+<td>该原子的最大系数</td>
+</tr>
+<tr>
+<td><code>outside</code></td>
+<td>(A,) float64</td>
+<td>环境中训练集完全没有张成的部分，相对于训练原子中这一部分的最大值</td>
+</tr>
+</tbody>
+</table>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
 <li>模型少于两个或没有构型时，<code>committee</code> 抛出 <code>InvalidParameter</code>。</li>
 <li>数组不是 D 相同的 (M, D) 和 (K, D)，或者没有其他点可以作为基准时，<code>novelty</code> 抛出 <code>InvalidParameter</code>。</li>
+<li>模型不在 GPU 上或在这里不能计算等级、没有构型，或者文件属于另一个模型时，<code>ActiveSet</code> 抛出 <code>InvalidParameter</code>。GPU 内存不足时，它抛出 <code>MemoryError</code>。</li>
 </ul>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2100,7 +2234,11 @@
 <li><a href="../coverage/">描述符空间的覆盖度</a>衡量构型中每个原子有多新，而不是整个构型。</li>
 <li><a href="../active-learning/">主动学习</a>一轮一轮地挑选、标注和训练。</li>
 </ul>
-<!-- translated from e4a9a566751d -->
+<div class="admonition quote">
+<p class="admonition-title">请引用</p>
+<p>外推等级：<a href="../../reference/references/#podryabinkin2017">Podryabinkin 和 Shapeev (2017)</a> 和 <a href="../../reference/references/#lysogorskiy2023">Lysogorskiy 等 (2023)</a>。</p>
+</div>
+<!-- translated from 415b57f3b80a -->
 
 
 

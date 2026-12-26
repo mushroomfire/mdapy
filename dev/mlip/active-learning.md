@@ -94,9 +94,8 @@ sets a tenth of the frames aside for the validation errors, unless you give anot
 2. **Train.** A new model is trained on all labeled frames. Every round uses the same
    number of optimizer `steps`, and MDAPY computes the number of epochs from it.
 3. **Explore.** `explore` runs once from each structure in `starts`, with the new model.
-4. **Choose.** Up to `labels` frames of these runs are drawn at random. With
-   [mirap](#training-with-mirap), a part of them can be chosen by their extrapolation grade
-   instead.
+4. **Choose.** Up to `labels` frames of these runs are drawn at random. If you ask for it,
+   a part of them is chosen by their [extrapolation grade](#the-choice-of-frames) instead.
 5. **Measure.** The chosen frames are labeled. The model has not been trained on them, so
    its errors on them show how good it is, and they go into the [table](#the-table). In the
    next round these frames belong to the training set.
@@ -304,10 +303,10 @@ So you save most with small cells in `starts`.
 | `train` | dict, str or path | `None` | | the `settings` of [`train_mirap`](training.md#an-input-file-of-mirap), without `train_xyz` and `epochs`; by default the defaults of `train_mirap`. With `mirap`, its [input file](#training-with-mirap) |
 | `test` | function | `None` | | returns frames that are labeled but never used for training; called once |
 | `labels` | int32 | 60 | | the largest number of frames to label in a round |
-| `random` | float64 | 1 | | the share of these frames that is drawn at random. The others are [chosen by their grade](#the-choice-of-frames), which needs `mirap` |
+| `random` | float64 | 1 | | the share of these frames that is drawn at random. The others are [chosen by their grade](#the-choice-of-frames) |
 | `closest` | float64 | 0.5 | | a run ends when two atoms are closer than this fraction of the sum of their covalent radii, as in [`check_frames`](checks.md) |
 | `hottest` | float64 | 10000 | K | a run ends when its atoms are hotter than this. The temperature comes from the `velocities` of the frames, if they have them |
-| `max_grade` | float64 | `None`; 10 with `mirap` | | the frames of a run after the first with a higher grade are not used. This needs `mirap`. `None` gives a [loop without grades](#without-grades) and is possible only with `random=1` |
+| `max_grade` | float64 | `None`; 10 with `mirap` or with `random` below 1 | | the frames of a run after the first with a higher [grade](#the-choice-of-frames) are not used. `None` gives a [loop without grades](#without-grades) and is possible only with `random=1` |
 | `target` | dict | `None` | eV per atom, eV/Å | the errors of `"energy"` and `"forces"`, or of one of them, at which the loop ends. It needs at least two `starts` |
 | `rounds` | int32 | 10 | | the largest number of rounds |
 | `steps` | int32 | 20000 | | the number of optimizer steps of each training |
@@ -391,9 +390,10 @@ al/
     to-label.xyz         the frames to label
     labels/00017.xyz     a file for each label, or 00017.failed with the reason
     train/               train.xyz, train.json with the settings, and the folder of train_mirap;
-                         the file trained tells that mirap.txt is the final model
+                         the file trained tells that mirap.txt is the final model;
+                         with grades, active-set.npz is the active set
     runs/0007.xyz        the frames of a run, and 0007.json with why it ended
-    grade/               which frames were chosen, and with mirap their grades
+    grade/               which frames were chosen, and their grades if there are any
     chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
     errors.json          the row of the table
     jobs/                the job scripts as submitted, and what the jobs printed
@@ -420,7 +420,7 @@ the training instead of `train_mirap`. You need it for three things:
 - models that `train_mirap` [cannot train yet](training.md#what-is-not-there-yet), such as
   magnetic models;
 - fine-tuning a universal model, which the loop can do only with mirap;
-- choosing frames by their extrapolation grade.
+- [extrapolation grades](#the-choice-of-frames) of MIRAP-X models.
 
 Pass its command as `mirap`, or its path if it is in another environment. `train` is then an
 input file of mirap, without `train_xyz`, `epochs`, `resume` and `out_dir`, which the loop
@@ -462,32 +462,43 @@ have to be installed. The input file can contain any other key of mirap. To fine
 universal model, write `init_from = "mirap-m-omat.pt"` into `[train]` and leave out the
 table `[model]`. Every round then starts from that model.
 
-After the runs, mirap computes the grades of their frames in a job of its own. Beyond a
-certain grade the model may drive the atoms into states that no real material reaches. The
-loop therefore uses the frames of a run only up to the first one above `max_grade`, which is
-10 by default, and includes this one.
-
-From these frames the loop draws the share `random` of the `labels`, whatever their grade.
-It fills the rest with the frames of the highest grades, and skips a frame if one chosen
-before makes it no longer new. A round can therefore have fewer than `labels` new frames.
-With grades, the loop reaches its `target` only if no run went beyond `max_grade`.
+With `mirap`, the loop computes grades unless you give `max_grade=None`, and mirap computes
+them.
 
 ## The choice of frames
 
+By default the frames to label are drawn at random, and no grades are computed. The loop
+computes extrapolation grades if you give `max_grade`, `random` below 1, or `mirap`:
+
+- **`max_grade`** limits the runs. Beyond a certain grade the model may drive the atoms into
+  states that no real material reaches. The loop therefore uses the frames of a run only up
+  to the first one above `max_grade`, and includes this one. If you give only `random` below
+  1 or `mirap`, the limit is 10.
+- **`random` below 1** chooses by grade. The loop draws the share `random` of the `labels`
+  from these frames, whatever their grade. It fills the rest with the frames of the highest
+  grades, and skips a frame if one chosen before makes it no longer new. A round can
+  therefore have fewer than `labels` new frames.
+
+With grades, the loop reaches its `target` only if no run went beyond `max_grade`. The
+grades are computed after the runs, in a job of their own.
+
 The extrapolation grade tells how new the environment of an atom is to the model. For each
-element, mirap selects a set of environments from the training set that spans as large a
-volume as possible. An environment with a grade up to 1 lies among them, and one above 1
-lies outside. For an element without training atoms the grade is infinite. The method is
-described by [Podryabinkin and Shapeev, 2017](../reference/references.md#podryabinkin2017)
-and [Lysogorskiy et al., 2023](../reference/references.md#lysogorskiy2023).
+element, some environments of the training set are selected that together span as large a
+volume as possible. They are the active set. An environment with a grade up to 1 lies among
+them, and one above 1 lies outside. For an element without training atoms the grade is
+infinite. The method is described by [Podryabinkin and Shapeev,
+2017](../reference/references.md#podryabinkin2017) and [Lysogorskiy et al.,
+2023](../reference/references.md#lysogorskiy2023).
 
 The grade of a frame is the highest grade among its atoms. It detects new environments, but
-it cannot detect a wrong energy of a known one.
+it cannot detect a wrong energy of a known one. To compute grades without a loop, use
+[`ActiveSet`](uncertainty.md#the-extrapolation-grade).
 
 **The right `max_grade`** depends on the model and its training. To find it, look at the
 errors by grade in `loop.log`, and at those of each frame in `chosen.csv`. Raise the limit
 if the frames just above it still have small errors, and lower it if frames below it have
-large ones.
+large ones. Do not set it close to 1, because the grade
+[is not sharp there](uncertainty.md#the-extrapolation-grade).
 
 **Random or by grade?** We compared both for liquids and glasses of Al-Zr-Cu, with labels
 from an [EAM potential](../simulation/potentials/eam.md). With `random=0.25`, three quarters
@@ -509,10 +520,11 @@ still have an advantage that this comparison does not show.
 
 ### Without grades
 
-Without `mirap`, or with `max_grade=None`, no grades are computed. The frames to label are
-then drawn from all frames of the runs. Only `closest`, `hottest`, the volume and errors can
-end a run early, and to reach the `target` it is enough that no run was broken. In the
-table, `rank`, `beyond` and `cut` are empty, and the log does not list errors by grade.
+This is the default without `mirap`. With `mirap`, give `max_grade=None`. The frames to
+label are then drawn from all frames of the runs. Only `closest`, `hottest`, the volume and
+errors can end a run early, and to reach the `target` it is enough that no run was broken.
+In the table, `rank`, `beyond` and `cut` are empty, and the log does not list errors by
+grade.
 
 The limit of the grade helps when the first model is weak. In a loop for aluminum that
 began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å,
@@ -524,7 +536,8 @@ and one of these runs went on to twice its volume.
 
 - a parameter is not valid, or a job script has no `{command}`;
 - `train` contains a key that the loop sets, or one that `train_mirap` does not have;
-- `max_grade`, or `random` below 1, is given without `mirap`;
+- `random` is below 1 and `max_grade` is `None`;
+- grades of a MIRAP-X model are asked for without `mirap`;
 - there is no GPU for the training;
 - the calculator or `atom_energies` are not those of the first labels;
 - the loop began with mirap and should continue with `train_mirap`, or the other way round;

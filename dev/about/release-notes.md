@@ -24,6 +24,12 @@
   MIRAP model on the GPU, no longer frame by frame.
 - `train_mirap` trains models with the [ZBL takeover](../mlip/training.md#short-distances) of mirap,
   `zbl_takeover` in `settings`, and starts from such models. It is off by default.
+- New: `mdapy.mlip.ActiveSet`, the [extrapolation grade](../mlip/uncertainty.md#the-extrapolation-grade)
+  of frames, as `Grades`, for a MIRAP model of the sizes S, M, L and XL on the GPU, and the choice
+  of new frames by it.
+- `max_grade` and `random` below 1 of `mdapy.mlip.ActiveLearning`, which end runs and choose frames
+  [by these grades](../mlip/active-learning.md#the-choice-of-frames), no longer need the program mirap. The
+  defaults are the same: without `mirap=` a loop computes no grades unless one of the two is given.
 - Messages: `minimize` warns when it reaches `max_steps` before it converges; a run whose
   atoms began at rest and that its Nosé–Hoover thermostat has not heated warns and names
   `md.velocities`; `with_columns` warns of a result without values per atom; `System` of a

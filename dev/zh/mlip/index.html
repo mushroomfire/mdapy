@@ -1917,7 +1917,7 @@ flowchart LR
 <div class="features">
 <ul>
 <li><strong><a href="errors/">模型误差</a></strong> 逐个构型比较模型与标签，也可以读取 GPUMD 的输出文件。<code>predict</code>、<code>read_gpumd</code></li>
-<li><strong><a href="uncertainty/">不确定度与新颖度</a></strong> 不需要标签，就能找出模型没有把握的构型。<code>committee</code>、<code>novelty</code></li>
+<li><strong><a href="uncertainty/">不确定度与新颖度</a></strong> 不需要标签，就能找出模型没有把握的构型。<code>committee</code>、<code>novelty</code>、<code>ActiveSet</code></li>
 <li><strong><a href="validation/">验证</a></strong> 把物相、弹性常数、缺陷和声子与参考值比较，每一项都有容差，也可以加入自己的检查项。<code>Validation</code>、<code>checks</code></li>
 </ul>
 </div>
@@ -1925,7 +1925,7 @@ flowchart LR
 <p><strong>训练集</strong>是由 <code>System</code> 组成的列表，每个构型带有能量、力和维里，可以直接传给 <code>train_mirap</code>。写成扩展 XYZ 文件后，mirap、GPUMD 和大多数其他程序也能读取。<a href="../examples/aluminium-training/">用生成结构构建铝的训练集</a>比较了几种准备训练集的方法。</p>
 <p><strong>MIRAP 模型</strong>的用法与其他势函数相同，可以在 CPU 或 GPU 上做<a href="../simulation/">模拟</a>，也可以计算<a href="../properties/">性质</a>。手头没有 DFT 时，还可以用通用模型计算标签。</p>
 <p><strong>其他程序</strong>也能为 MDAPY 训练模型。<a href="../simulation/potentials/nep/">NEP 计算器</a>可以读取 <a href="https://github.com/mushroomfire/torchnep">torchnep</a> 和 <a href="https://gpumd.org">GPUMD</a> 的程序 <code>nep</code> 训练的模型。许多其他模型可以通过各自的 <a href="../simulation/potentials/ase-calculators/">ASE 计算器</a>使用。</p>
-<!-- translated from 4872fe97b920 -->
+<!-- translated from d72163ad6cac -->
 
 
 

@@ -2139,7 +2139,7 @@
 <li><strong>标注。</strong> 由 <code>label</code> 给出的计算器计算每个新构型的能量、力和维里。如果计算失败，例如 DFT 没有收敛，就略去这个构型并计数。对磁性晶胞，请给计算器设置 <a href="../../dft/scf/#rescuing-a-field"><code>rescue=True</code></a>。</li>
 <li><strong>训练。</strong> 用所有已标注的构型训练一个新模型。每一轮的优化器步数 <code>steps</code> 相同，MDAPY 由它算出 epoch 数。</li>
 <li><strong>探索。</strong> 用新模型，从 <code>starts</code> 中的每个结构出发各运行一次 <code>explore</code>。</li>
-<li><strong>挑选。</strong> 从这些运行的构型中随机抽取，最多 <code>labels</code> 个。用 <a href="#training-with-mirap">mirap</a> 训练时，其中一部分可以改为按外推等级挑选。</li>
+<li><strong>挑选。</strong> 从这些运行的构型中随机抽取，最多 <code>labels</code> 个。如果你要求，其中一部分改为按<a href="#the-choice-of-frames">外推等级</a>挑选。</li>
 <li><strong>测量。</strong> 标注挑出的构型。模型没有用它们训练过，所以在它们上的误差能说明模型有多好，这些误差记入<a href="#the-table">表格</a>。到了下一轮，这些构型就成为训练集的一部分。</li>
 </ol>
 <p><strong>运行何时算作损坏。</strong> 差的模型可能把原子带到不可能出现的状态。在以下情况下，运行提前结束，并算作损坏：</p>
@@ -2387,7 +2387,7 @@
 <td>float64</td>
 <td>1</td>
 <td></td>
-<td>这些构型中随机抽取的比例。其余的<a href="#the-choice-of-frames">按等级挑选</a>，这需要 <code>mirap</code></td>
+<td>这些构型中随机抽取的比例。其余的<a href="#the-choice-of-frames">按等级挑选</a></td>
 </tr>
 <tr>
 <td><code>closest</code></td>
@@ -2406,9 +2406,9 @@
 <tr>
 <td><code>max_grade</code></td>
 <td>float64</td>
-<td><code>None</code>；用 <code>mirap</code> 时为 10</td>
+<td><code>None</code>；用 <code>mirap</code> 或 <code>random</code> 小于 1 时为 10</td>
 <td></td>
-<td>一次运行中，出现第一个等级更高的构型之后，后面的构型不再使用。这需要 <code>mirap</code>。<code>None</code> 表示<a href="#without-grades">不用等级的循环</a>，只有在 <code>random=1</code> 时才可以</td>
+<td>一次运行中，出现第一个<a href="#the-choice-of-frames">等级</a>更高的构型之后，后面的构型不再使用。<code>None</code> 表示<a href="#without-grades">不用等级的循环</a>，只有在 <code>random=1</code> 时才可以</td>
 </tr>
 <tr>
 <td><code>target</code></td>
@@ -2638,13 +2638,14 @@
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    to-label.xyz         the frames to label
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    labels/00017.xyz     a file for each label, or 00017.failed with the reason
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    train/               train.xyz, train.json with the settings, and the folder of train_mirap;
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                         the file trained tells that mirap.txt is the final model
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    runs/0007.xyz        the frames of a run, and 0007.json with why it ended
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    grade/               which frames were chosen, and with mirap their grades
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    errors.json          the row of the table
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    jobs/                the job scripts as submitted, and what the jobs printed
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  round-001/ ...
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                         the file trained tells that mirap.txt is the final model;
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>                         with grades, active-set.npz is the active set
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    runs/0007.xyz        the frames of a run, and 0007.json with why it ended
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    grade/               which frames were chosen, and their grades if there are any
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    errors.json          the row of the table
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    jobs/                the job scripts as submitted, and what the jobs printed
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  round-001/ ...
 </code></pre></div>
 <p>只要文件存在，它就是完整的，不会再次计算。要重做某一步，请删除它的文件，以及由这个文件得到的所有文件。</p>
 <p>在两次启动脚本之间，可以修改 <code>starts</code>、<code>explore</code>、<code>labels</code>、<code>random</code>、<code>max_grade</code>、<code>target</code>、<code>rounds</code> 和 <code>train</code>。修改从下一步开始生效。已经写过检查点的训练保持原来的设置，除非删除它的文件夹 <code>train</code>。不能修改的是计算器、<code>atom_energies</code>，以及用 <code>train_mirap</code> 还是用 mirap 训练。</p>
@@ -2654,7 +2655,7 @@
 <ul>
 <li>训练 <code>train_mirap</code> <a href="../training/#what-is-not-there-yet">目前还不能训练</a>的模型，例如磁性模型；</li>
 <li>微调通用模型，循环只有借助 mirap 才能做到；</li>
-<li>按外推等级挑选构型。</li>
+<li>计算 MIRAP-X 模型的<a href="#the-choice-of-frames">外推等级</a>。</li>
 </ul>
 <p>请把它的命令作为 <code>mirap</code> 传入；如果它在另一个环境中，就传入它的路径。这时 <code>train</code> 是 mirap 的输入文件，其中不写 <code>train_xyz</code>、<code>epochs</code>、<code>resume</code> 和 <code>out_dir</code>，它们由循环设置：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">[model]</span>
@@ -2685,12 +2686,17 @@
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="p">)</span>
 </code></pre></div>
 <p><code>mirap.sh</code> 是一个会激活 mirap 环境的作业脚本，那个环境中不必安装 MDAPY。输入文件可以包含 mirap 的其他任何键。要微调通用模型，请在 <code>[train]</code> 中写 <code>init_from = "mirap-m-omat.pt"</code>，并去掉 <code>[model]</code> 表。这样每一轮都从该模型开始。</p>
-<p>动力学运行结束后，mirap 在一个单独的作业中计算构型的等级。超过一定的等级，模型可能把原子带到真实材料不会到达的状态。因此，循环只使用一次运行中直到第一个超过 <code>max_grade</code>（默认为 10）的构型为止的部分，包括这个构型本身。</p>
-<p>循环先从这些构型中抽取 <code>labels</code> 的一部分，比例为 <code>random</code>，不考虑等级。其余的名额由等级最高的构型填补，如果某个构型因为前面已选的构型而不再算新，就跳过它。所以一轮的新构型可能少于 <code>labels</code> 个。使用等级时，只有在没有运行超过 <code>max_grade</code> 的情况下，循环才会达到 <code>target</code>。</p>
+<p>使用 <code>mirap</code> 时，除非设置 <code>max_grade=None</code>，循环都会计算等级，而且由 mirap 来计算。</p>
 <h2 id="the-choice-of-frames">构型的挑选<a class="headerlink" href="#the-choice-of-frames" title="Permanent link">&para;</a></h2>
-<p>外推等级说明一个原子的环境对模型来说有多新。对每种元素，mirap 从训练集中选出一组环境，使它们张成的体积尽可能大。等级不超过 1 的环境位于这组环境之内，大于 1 的位于之外。如果某种元素在训练集中没有原子，等级为无穷大。这种方法见 <a href="../../reference/references/#podryabinkin2017">Podryabinkin 和 Shapeev 2017</a> 和 <a href="../../reference/references/#lysogorskiy2023">Lysogorskiy 等 2023</a>。</p>
-<p>一个构型的等级是其中所有原子的等级的最大值。它能发现新的环境，但不能发现已知环境的能量有错。</p>
-<p><strong>合适的 <code>max_grade</code></strong> 取决于模型和它的训练。要找到它，请查看 <code>loop.log</code> 中按等级列出的误差，以及 <code>chosen.csv</code> 中每个构型的误差。如果刚超过限值的构型误差仍然很小，就提高限值；如果低于限值的构型误差已经很大，就降低限值。</p>
+<p>默认情况下，待标注的构型随机抽取，不计算等级。如果给出 <code>max_grade</code>、小于 1 的 <code>random</code> 或 <code>mirap</code>，循环就计算外推等级：</p>
+<ul>
+<li><strong><code>max_grade</code></strong> 限制动力学运行。超过一定的等级，模型可能把原子带到真实材料不会到达的状态。因此，循环只使用一次运行中直到第一个超过 <code>max_grade</code> 的构型为止的部分，包括这个构型本身。如果只给出小于 1 的 <code>random</code> 或 <code>mirap</code>，限值为 10。</li>
+<li><strong>小于 1 的 <code>random</code></strong> 表示按等级挑选。循环先从这些构型中抽取 <code>labels</code> 的一部分，比例为 <code>random</code>，不考虑等级。其余的名额由等级最高的构型填补，如果某个构型因为前面已选的构型而不再算新，就跳过它。所以一轮的新构型可能少于 <code>labels</code> 个。</li>
+</ul>
+<p>使用等级时，只有在没有运行超过 <code>max_grade</code> 的情况下，循环才会达到 <code>target</code>。等级在动力学运行结束后，由一个单独的作业计算。</p>
+<p>外推等级说明一个原子的环境对模型来说有多新。对每种元素，从训练集中选出一组环境，使它们张成的体积尽可能大，这组环境称为活动集。等级不超过 1 的环境位于这组环境之内，大于 1 的位于之外。如果某种元素在训练集中没有原子，等级为无穷大。这种方法见 <a href="../../reference/references/#podryabinkin2017">Podryabinkin 和 Shapeev 2017</a> 和 <a href="../../reference/references/#lysogorskiy2023">Lysogorskiy 等 2023</a>。</p>
+<p>一个构型的等级是其中所有原子的等级的最大值。它能发现新的环境，但不能发现已知环境的能量有错。不用循环也可以计算等级，见 <a href="../uncertainty/#the-extrapolation-grade"><code>ActiveSet</code></a>。</p>
+<p><strong>合适的 <code>max_grade</code></strong> 取决于模型和它的训练。要找到它，请查看 <code>loop.log</code> 中按等级列出的误差，以及 <code>chosen.csv</code> 中每个构型的误差。如果刚超过限值的构型误差仍然很小，就提高限值；如果低于限值的构型误差已经很大，就降低限值。不要把它设得接近 1，因为等级<a href="../uncertainty/#the-extrapolation-grade">在 1 附近并不分明</a>。</p>
 <p><strong>随机抽取还是按等级挑选？</strong> 我们用 Al-Zr-Cu 的液体和玻璃比较了这两种方式，标签来自一个 <a href="../../simulation/potentials/eam/">EAM 势</a>。设置 <code>random=0.25</code> 时，四分之三的构型按等级挑选。每种方式各运行了五个循环，模型为 S 档，每个循环有五轮，每轮最多 40 个标签。每个循环有各自的初始模型，两种方式使用同样的五个初始模型。下表是在另外 300 个晶胞上的误差，± 后面是五个循环的标准误差：</p>
 <table>
 <thead>
@@ -2720,14 +2726,15 @@
 </table>
 <p>按等级挑选并没有得到更好的模型。因此默认随机抽取所有构型，这样用来测量误差的构型也更多。EAM 势的能量面比 DFT 的简单得多，所以用 DFT 标签时，按等级挑选仍可能有优势，只是这次比较显示不出来。</p>
 <h3 id="without-grades">不用等级<a class="headerlink" href="#without-grades" title="Permanent link">&para;</a></h3>
-<p>不给出 <code>mirap</code>，或者设置 <code>max_grade=None</code> 时，不计算等级。这时，待标注的构型从各次运行的所有构型中抽取。能使运行提前结束的只有 <code>closest</code>、<code>hottest</code>、体积和错误。要达到 <code>target</code>，只要没有运行损坏即可。表格中的 <code>rank</code>、<code>beyond</code> 和 <code>cut</code> 为空，日志也不按等级列出误差。</p>
+<p>不给出 <code>mirap</code> 时，这是默认情况。给出 <code>mirap</code> 时，请设置 <code>max_grade=None</code>。这时，待标注的构型从各次运行的所有构型中抽取。能使运行提前结束的只有 <code>closest</code>、<code>hottest</code>、体积和错误。要达到 <code>target</code>，只要没有运行损坏即可。表格中的 <code>rank</code>、<code>beyond</code> 和 <code>cut</code> 为空，日志也不按等级列出误差。</p>
 <p>当第一个模型较弱时，等级的限值会有帮助。在一个从 40 个构型开始的铝的循环中，第一批超过等级 10 的构型的力误差为 0.6 到 1.4 eV/Å，其中一次运行继续下去，体积变成了原来的两倍。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>在以下情况抛出 <code>InvalidParameter</code>：</p>
 <ul>
 <li>某个参数无效，或者作业脚本中没有 <code>{command}</code>；</li>
 <li><code>train</code> 中有由循环设置的键，或者有 <code>train_mirap</code> 没有的键；</li>
-<li>没有给出 <code>mirap</code>，却给出了 <code>max_grade</code> 或小于 1 的 <code>random</code>；</li>
+<li><code>random</code> 小于 1，而 <code>max_grade</code> 为 <code>None</code>；</li>
+<li>没有给出 <code>mirap</code>，却要计算 MIRAP-X 模型的等级；</li>
 <li>没有可用于训练的 GPU；</li>
 <li>计算器或 <code>atom_energies</code> 与第一批标签所用的不同；</li>
 <li>循环是用 mirap 开始的，却要用 <code>train_mirap</code> 继续，或者反过来；</li>
@@ -2747,7 +2754,7 @@
 <p class="admonition-title">请引用</p>
 <p>外推等级和按它挑选的方法：<a href="../../reference/references/#podryabinkin2017">Podryabinkin 和 Shapeev (2017)</a> 和 <a href="../../reference/references/#lysogorskiy2023">Lysogorskiy 等 (2023)</a>；MIRAP：<a href="../../reference/references/#wu2026mirap">Wu 等 (2026)</a>。</p>
 </div>
-<!-- translated from 3faa459bfcac -->
+<!-- translated from b6ac013cb550 -->
 
 
 

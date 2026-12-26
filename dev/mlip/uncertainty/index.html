@@ -1275,6 +1275,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-extrapolation-grade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The extrapolation grade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1914,6 +1925,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-extrapolation-grade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The extrapolation grade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1979,13 +2001,15 @@
 
 <h1 id="uncertainty-and-novelty">Uncertainty and novelty<a class="headerlink" href="#uncertainty-and-novelty" title="Permanent link">&para;</a></h1>
 <p>A model gives you energies and forces for any structure, also for those far from everything
-it has learned. Two measures find such frames without labels, so that you can choose the
+it has learned. Three measures find such frames without labels, so that you can choose the
 ones worth a DFT calculation:</p>
 <ul>
 <li><code>committee</code> computes how much several models disagree about a frame. They can be MIRAP
   models that were trained with different seeds, or models of different kinds.</li>
 <li><code>novelty</code> computes how far a frame is from all frames of the training set. The distance is
   measured between descriptors, such as <a href="../soap/">SOAP</a>.</li>
+<li><code>ActiveSet</code> computes the <a href="#the-extrapolation-grade">extrapolation grade</a>, which tells how
+  new each atom is to a MIRAP model. It needs the frames that the model was trained on.</li>
 </ul>
 <!-- files: ../examples/crconi -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2038,6 +2062,44 @@ models agree about them.</em></p>
 <p>As the frames with vacancies show, one measure can miss what the other finds, so use both
 when you can. To choose among the frames that are far from the training set, use <a href="../selection/">farthest
 point sampling</a>.</p>
+<h2 id="the-extrapolation-grade">The extrapolation grade<a class="headerlink" href="#the-extrapolation-grade" title="Permanent link">&para;</a></h2>
+<p>A MIRAP model describes the environment of an atom by a set of numbers in which its energy
+is linear. For each element, an <code>ActiveSet</code> selects environments of the
+training set that span as large a volume as possible in these numbers. The grade of an atom
+is the largest coefficient when its environment is written in the selected ones. Up to 1 it
+lies among them, and above 1 it lies outside
+(<a href="../../reference/references/#podryabinkin2017">Podryabinkin and Shapeev, 2017</a>;
+<a href="../../reference/references/#lysogorskiy2023">Lysogorskiy et al., 2023</a>).</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIRAP</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trajectory</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.mlip</span><span class="w"> </span><span class="kn">import</span> <span class="n">ActiveSet</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">MIRAP</span><span class="p">(</span><span class="s2">"alloy/mirap.txt"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"train.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">frames</span><span class="p">:</span>  <span class="c1"># what the model was trained on</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">active</span> <span class="o">=</span> <span class="n">ActiveSet</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">active</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"active-set.npz"</span><span class="p">)</span>  <span class="c1"># ActiveSet.load("active-set.npz", model) reads it</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">with</span> <span class="n">read_trajectory</span><span class="p">(</span><span class="s2">"runs.xyz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">frames</span><span class="p">:</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">runs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">active</span><span class="o">.</span><span class="n">grades</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span><span class="o">.</span><span class="n">frames</span><span class="p">)</span>  <span class="c1"># a grade for each frame</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="n">runs</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">active</span><span class="o">.</span><span class="n">choose</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="mi">60</span><span class="p">)]</span>  <span class="c1"># at most 60 to label</span>
+</code></pre></div>
+<ul>
+<li><strong>A limit near 1 is not sharp.</strong> Many sets of environments span nearly the same volume,
+  and <code>seed</code> and rounding decide which one is found. Between two such sets, the grade of a
+  frame differs by some ten percent, and for a few frames by up to about half. Use a limit
+  several times larger than 1.</li>
+<li><strong>It detects new environments</strong>, but not a wrong energy of a known one. Its scale differs
+  from model to model, so compare it with the errors on some labeled frames first.</li>
+<li><strong>An active set belongs to one model file.</strong> Give <code>build</code> all frames that the model has
+  seen. For a fine-tuned model, these include the frames of the model it started from.
+  Frames that you leave out count as new.</li>
+</ul>
+<p><code>ActiveSet</code> works with MIRAP models of the sizes S, M, L and XL without magnetic moments, on
+an NVIDIA GPU. It has not been tested on AMD GPUs. For MIRAP-X, use <code>mirap extrapolation</code>
+of the program <a href="https://mushroomfire.github.io/mirap/">mirap</a>. <a href="../active-learning/#the-choice-of-frames">Active
+learning</a> can use the grade in its rounds.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2054,6 +2116,14 @@ point sampling</a>.</p>
 <tr>
 <td><code>novelty(points, reference=None)</code></td>
 <td><code>points</code>: (M, D) points, such as the descriptors of frames. <code>reference</code>: (K, D) points to measure from, such as the descriptors of a training set. Without <code>reference</code>, each point is measured from the other points, and repeated frames have the distance zero</td>
+</tr>
+<tr>
+<td><code>ActiveSet.build(frames, model, *, seed=0)</code></td>
+<td><code>frames</code>: the training frames. <code>model</code>: a <code>MIRAP</code> with <code>device="cuda"</code>. <code>seed</code>: chooses the atoms from which the selection starts</td>
+</tr>
+<tr>
+<td><code>ActiveSet.load(path, model)</code></td>
+<td><code>path</code>: a file written by <code>save</code>. <code>model</code>: the model it was built for</td>
 </tr>
 </tbody>
 </table>
@@ -2100,11 +2170,93 @@ after the other with the rest, as <a href="../errors/"><code>predict</code></a> 
 </table>
 <p><code>novelty</code> returns a (M,) float64 array, the Euclidean distance of each point from the
 nearest point of <code>reference</code>.</p>
+<p>An <code>ActiveSet</code> has these methods and attributes:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grades(frames)</code></td>
+<td><code>Grades</code></td>
+<td>the grades of frames, see below</td>
+</tr>
+<tr>
+<td><code>choose(frames, count)</code></td>
+<td>list of int32</td>
+<td>the indices of at most <code>count</code> frames, beginning with the highest grade. A frame is skipped if its grade is no longer above <code>tolerance</code> once the frames chosen before it belong to the set</td>
+</tr>
+<tr>
+<td><code>save(path)</code></td>
+<td></td>
+<td>writes the set to an <code>.npz</code> file</td>
+</tr>
+<tr>
+<td><code>elements</code></td>
+<td>tuple of str</td>
+<td>the elements of the training frames</td>
+</tr>
+<tr>
+<td><code>ranks</code></td>
+<td>dict</td>
+<td>the number of selected environments of each element</td>
+</tr>
+<tr>
+<td><code>converged</code></td>
+<td>bool</td>
+<td>whether no training atom has a grade above <code>tolerance</code></td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>1.01</td>
+</tr>
+</tbody>
+</table>
+<p><code>Grades</code> has these attributes:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frames</code></td>
+<td>(F,) float64</td>
+<td>the highest grade among the atoms of each frame</td>
+</tr>
+<tr>
+<td><code>atoms</code></td>
+<td>(A,) float64</td>
+<td>the grade of each atom of all frames, one frame after the other: the larger of <code>inside</code> and <code>outside</code>, and infinite for an element without training atoms</td>
+</tr>
+<tr>
+<td><code>inside</code></td>
+<td>(A,) float64</td>
+<td>the largest coefficient of the atom</td>
+</tr>
+<tr>
+<td><code>outside</code></td>
+<td>(A,) float64</td>
+<td>the part of the environment that the training set does not span at all, relative to the largest such part of a training atom</td>
+</tr>
+</tbody>
+</table>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>committee</code> raises <code>InvalidParameter</code> when there are fewer than two models or no frames.</li>
 <li><code>novelty</code> raises <code>InvalidParameter</code> when the arrays are not (M, D) and (K, D) with the
   same D, or when there is no other point to measure from.</li>
+<li><code>ActiveSet</code> raises <code>InvalidParameter</code> when the model is not on the GPU or has no grades
+  here, when there are no frames, or when the file belongs to another model. It raises
+  <code>MemoryError</code> when the GPU has too little memory.</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2113,6 +2265,12 @@ nearest point of <code>reference</code>.</p>
   not the frame as a whole.</li>
 <li><a href="../active-learning/">Active learning</a> chooses, labels and trains in rounds.</li>
 </ul>
+<div class="admonition quote">
+<p class="admonition-title">Please cite</p>
+<p>The extrapolation grade:
+<a href="../../reference/references/#podryabinkin2017">Podryabinkin and Shapeev (2017)</a> and
+<a href="../../reference/references/#lysogorskiy2023">Lysogorskiy et al. (2023)</a>.</p>
+</div>
 
 
 

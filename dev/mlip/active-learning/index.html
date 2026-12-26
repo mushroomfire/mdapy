@@ -2157,9 +2157,8 @@ sets a tenth of the frames aside for the validation errors, unless you give anot
 <li><strong>Train.</strong> A new model is trained on all labeled frames. Every round uses the same
    number of optimizer <code>steps</code>, and MDAPY computes the number of epochs from it.</li>
 <li><strong>Explore.</strong> <code>explore</code> runs once from each structure in <code>starts</code>, with the new model.</li>
-<li><strong>Choose.</strong> Up to <code>labels</code> frames of these runs are drawn at random. With
-   <a href="#training-with-mirap">mirap</a>, a part of them can be chosen by their extrapolation grade
-   instead.</li>
+<li><strong>Choose.</strong> Up to <code>labels</code> frames of these runs are drawn at random. If you ask for it,
+   a part of them is chosen by their <a href="#the-choice-of-frames">extrapolation grade</a> instead.</li>
 <li><strong>Measure.</strong> The chosen frames are labeled. The model has not been trained on them, so
    its errors on them show how good it is, and they go into the <a href="#the-table">table</a>. In the
    next round these frames belong to the training set.</li>
@@ -2461,7 +2460,7 @@ can be chance, but 20,000 steps are enough here.</p>
 <td>float64</td>
 <td>1</td>
 <td></td>
-<td>the share of these frames that is drawn at random. The others are <a href="#the-choice-of-frames">chosen by their grade</a>, which needs <code>mirap</code></td>
+<td>the share of these frames that is drawn at random. The others are <a href="#the-choice-of-frames">chosen by their grade</a></td>
 </tr>
 <tr>
 <td><code>closest</code></td>
@@ -2480,9 +2479,9 @@ can be chance, but 20,000 steps are enough here.</p>
 <tr>
 <td><code>max_grade</code></td>
 <td>float64</td>
-<td><code>None</code>; 10 with <code>mirap</code></td>
+<td><code>None</code>; 10 with <code>mirap</code> or with <code>random</code> below 1</td>
 <td></td>
-<td>the frames of a run after the first with a higher grade are not used. This needs <code>mirap</code>. <code>None</code> gives a <a href="#without-grades">loop without grades</a> and is possible only with <code>random=1</code></td>
+<td>the frames of a run after the first with a higher <a href="#the-choice-of-frames">grade</a> are not used. <code>None</code> gives a <a href="#without-grades">loop without grades</a> and is possible only with <code>random=1</code></td>
 </tr>
 <tr>
 <td><code>target</code></td>
@@ -2723,13 +2722,14 @@ you.</p>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    to-label.xyz         the frames to label
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    labels/00017.xyz     a file for each label, or 00017.failed with the reason
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    train/               train.xyz, train.json with the settings, and the folder of train_mirap;
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                         the file trained tells that mirap.txt is the final model
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    runs/0007.xyz        the frames of a run, and 0007.json with why it ended
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    grade/               which frames were chosen, and with mirap their grades
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    errors.json          the row of the table
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    jobs/                the job scripts as submitted, and what the jobs printed
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  round-001/ ...
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                         the file trained tells that mirap.txt is the final model;
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>                         with grades, active-set.npz is the active set
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    runs/0007.xyz        the frames of a run, and 0007.json with why it ended
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    grade/               which frames were chosen, and their grades if there are any
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    chosen.csv           the chosen frames: grade, run, closest pair, volume, errors
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    errors.json          the row of the table
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    jobs/                the job scripts as submitted, and what the jobs printed
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  round-001/ ...
 </code></pre></div>
 <p>If a file is there, it is complete and will not be computed again. To repeat a step, delete
 its file and all files that were made from it.</p>
@@ -2747,7 +2747,7 @@ the training instead of <code>train_mirap</code>. You need it for three things:<
 <li>models that <code>train_mirap</code> <a href="../training/#what-is-not-there-yet">cannot train yet</a>, such as
   magnetic models;</li>
 <li>fine-tuning a universal model, which the loop can do only with mirap;</li>
-<li>choosing frames by their extrapolation grade.</li>
+<li><a href="#the-choice-of-frames">extrapolation grades</a> of MIRAP-X models.</li>
 </ul>
 <p>Pass its command as <code>mirap</code>, or its path if it is in another environment. <code>train</code> is then an
 input file of mirap, without <code>train_xyz</code>, <code>epochs</code>, <code>resume</code> and <code>out_dir</code>, which the loop
@@ -2783,27 +2783,38 @@ sets:</p>
 have to be installed. The input file can contain any other key of mirap. To fine-tune a
 universal model, write <code>init_from = "mirap-m-omat.pt"</code> into <code>[train]</code> and leave out the
 table <code>[model]</code>. Every round then starts from that model.</p>
-<p>After the runs, mirap computes the grades of their frames in a job of its own. Beyond a
-certain grade the model may drive the atoms into states that no real material reaches. The
-loop therefore uses the frames of a run only up to the first one above <code>max_grade</code>, which is
-10 by default, and includes this one.</p>
-<p>From these frames the loop draws the share <code>random</code> of the <code>labels</code>, whatever their grade.
-It fills the rest with the frames of the highest grades, and skips a frame if one chosen
-before makes it no longer new. A round can therefore have fewer than <code>labels</code> new frames.
-With grades, the loop reaches its <code>target</code> only if no run went beyond <code>max_grade</code>.</p>
+<p>With <code>mirap</code>, the loop computes grades unless you give <code>max_grade=None</code>, and mirap computes
+them.</p>
 <h2 id="the-choice-of-frames">The choice of frames<a class="headerlink" href="#the-choice-of-frames" title="Permanent link">&para;</a></h2>
+<p>By default the frames to label are drawn at random, and no grades are computed. The loop
+computes extrapolation grades if you give <code>max_grade</code>, <code>random</code> below 1, or <code>mirap</code>:</p>
+<ul>
+<li><strong><code>max_grade</code></strong> limits the runs. Beyond a certain grade the model may drive the atoms into
+  states that no real material reaches. The loop therefore uses the frames of a run only up
+  to the first one above <code>max_grade</code>, and includes this one. If you give only <code>random</code> below
+  1 or <code>mirap</code>, the limit is 10.</li>
+<li><strong><code>random</code> below 1</strong> chooses by grade. The loop draws the share <code>random</code> of the <code>labels</code>
+  from these frames, whatever their grade. It fills the rest with the frames of the highest
+  grades, and skips a frame if one chosen before makes it no longer new. A round can
+  therefore have fewer than <code>labels</code> new frames.</li>
+</ul>
+<p>With grades, the loop reaches its <code>target</code> only if no run went beyond <code>max_grade</code>. The
+grades are computed after the runs, in a job of their own.</p>
 <p>The extrapolation grade tells how new the environment of an atom is to the model. For each
-element, mirap selects a set of environments from the training set that spans as large a
-volume as possible. An environment with a grade up to 1 lies among them, and one above 1
-lies outside. For an element without training atoms the grade is infinite. The method is
-described by <a href="../../reference/references/#podryabinkin2017">Podryabinkin and Shapeev, 2017</a>
-and <a href="../../reference/references/#lysogorskiy2023">Lysogorskiy et al., 2023</a>.</p>
+element, some environments of the training set are selected that together span as large a
+volume as possible. They are the active set. An environment with a grade up to 1 lies among
+them, and one above 1 lies outside. For an element without training atoms the grade is
+infinite. The method is described by <a href="../../reference/references/#podryabinkin2017">Podryabinkin and Shapeev,
+2017</a> and <a href="../../reference/references/#lysogorskiy2023">Lysogorskiy et al.,
+2023</a>.</p>
 <p>The grade of a frame is the highest grade among its atoms. It detects new environments, but
-it cannot detect a wrong energy of a known one.</p>
+it cannot detect a wrong energy of a known one. To compute grades without a loop, use
+<a href="../uncertainty/#the-extrapolation-grade"><code>ActiveSet</code></a>.</p>
 <p><strong>The right <code>max_grade</code></strong> depends on the model and its training. To find it, look at the
 errors by grade in <code>loop.log</code>, and at those of each frame in <code>chosen.csv</code>. Raise the limit
 if the frames just above it still have small errors, and lower it if frames below it have
-large ones.</p>
+large ones. Do not set it close to 1, because the grade
+<a href="../uncertainty/#the-extrapolation-grade">is not sharp there</a>.</p>
 <p><strong>Random or by grade?</strong> We compared both for liquids and glasses of Al-Zr-Cu, with labels
 from an <a href="../../simulation/potentials/eam/">EAM potential</a>. With <code>random=0.25</code>, three quarters
 of the frames are chosen by their grade. For each choice we ran five loops with models of
@@ -2841,10 +2852,11 @@ at random, which also gives more frames to measure the errors on. The energy sur
 EAM potential is much simpler than that of DFT, so with DFT labels the choice by grade may
 still have an advantage that this comparison does not show.</p>
 <h3 id="without-grades">Without grades<a class="headerlink" href="#without-grades" title="Permanent link">&para;</a></h3>
-<p>Without <code>mirap</code>, or with <code>max_grade=None</code>, no grades are computed. The frames to label are
-then drawn from all frames of the runs. Only <code>closest</code>, <code>hottest</code>, the volume and errors can
-end a run early, and to reach the <code>target</code> it is enough that no run was broken. In the
-table, <code>rank</code>, <code>beyond</code> and <code>cut</code> are empty, and the log does not list errors by grade.</p>
+<p>This is the default without <code>mirap</code>. With <code>mirap</code>, give <code>max_grade=None</code>. The frames to
+label are then drawn from all frames of the runs. Only <code>closest</code>, <code>hottest</code>, the volume and
+errors can end a run early, and to reach the <code>target</code> it is enough that no run was broken.
+In the table, <code>rank</code>, <code>beyond</code> and <code>cut</code> are empty, and the log does not list errors by
+grade.</p>
 <p>The limit of the grade helps when the first model is weak. In a loop for aluminum that
 began with 40 frames, the first frames above grade 10 had force errors of 0.6 to 1.4 eV/Å,
 and one of these runs went on to twice its volume.</p>
@@ -2853,7 +2865,8 @@ and one of these runs went on to twice its volume.</p>
 <ul>
 <li>a parameter is not valid, or a job script has no <code>{command}</code>;</li>
 <li><code>train</code> contains a key that the loop sets, or one that <code>train_mirap</code> does not have;</li>
-<li><code>max_grade</code>, or <code>random</code> below 1, is given without <code>mirap</code>;</li>
+<li><code>random</code> is below 1 and <code>max_grade</code> is <code>None</code>;</li>
+<li>grades of a MIRAP-X model are asked for without <code>mirap</code>;</li>
 <li>there is no GPU for the training;</li>
 <li>the calculator or <code>atom_energies</code> are not those of the first labels;</li>
 <li>the loop began with mirap and should continue with <code>train_mirap</code>, or the other way round;</li>

@@ -12655,7 +12655,7 @@ time series: a column of the atoms reduced to one number in each frame, as
 <td><code>quantity</code></td>
 <td>str or callable</td>
 <td></td>
-<td>a column of numbers, a component such as <code>"positions.z"</code> or an expression over the columns, reduced by <code>operation</code> in each frame; or a function of a frame that gives a number, or an array of the same shape in every frame</td>
+<td>a column of numbers, a component such as <code>"positions.z"</code> or an expression over the columns, reduced by <code>operation</code> in each frame; or a function of a frame that gives a number, or an array of the same shape in every frame. Positions are those in the frame, not followed through the periodic boundaries</td>
 </tr>
 <tr>
 <td><code>operation</code></td>

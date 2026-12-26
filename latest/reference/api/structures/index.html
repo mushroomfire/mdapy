@@ -15207,8 +15207,9 @@ atom without conditions.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For a mask of the wrong length, an unknown column or component, a
-condition that cannot be read or does not give true or false.</p>
+                <p>For a mask of the wrong length, an unknown column, component or
+chemical symbol, a condition that cannot be read or does not give
+true or false.</p>
               </div>
             </td>
           </tr>
@@ -15476,7 +15477,8 @@ given are kept and renumbered; the others are dropped.</p>
                 <p>Columns, components written <code>column.component</code> such as
 <code>"positions.z"</code>, or polars expressions; atoms equal in the
 first are sorted by the second, and so on. Atoms equal in all
-keep their order. Elements sort by atomic number.</p>
+keep their order. Elements sort by atomic number, and NaN as
+larger than every number.</p>
               </div>
             </td>
             <td>
@@ -17857,9 +17859,11 @@ nothing.</p>
                 <p>A system, such as one read from a LAMMPS data file, whose atoms the
 frames move: each frame gets its atoms, matched by id, in their
 order, with their topology and the columns the frame lacks, such as
-charges, molecules and masses; the box of the frame with the
-periodicity of the system. Atoms missing from a frame are left out
-with their bonds, angles and so on.</p>
+charges, molecules and masses, but not what belongs to one
+configuration, such as velocities, forces, moments, the energy or
+the time; the box of the frame with the periodicity of the system.
+Atoms missing from a frame are left out with their bonds, angles and
+so on.</p>
               </div>
             </td>
             <td>
@@ -18850,7 +18854,9 @@ other columns.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Cutoff radius in Å, positive and at most the cutoff of this list.</p>
+                <p>Cutoff radius in Å, positive and at most the cutoff of this list.
+For a list of nearest neighbors, also at most the distance to the
+last neighbor of every atom: beyond it, pairs are missing.</p>
               </div>
             </td>
             <td>
@@ -18878,6 +18884,30 @@ other columns.</p>
               <div class="doc-md-description">
                 <p>The pairs closer than cutoff, in their order; this list itself
 when cutoff is its own.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a cutoff out of these bounds, and for a list of Voronoi
+neighbors.</p>
               </div>
             </td>
           </tr>

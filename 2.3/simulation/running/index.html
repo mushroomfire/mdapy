@@ -12880,7 +12880,7 @@ they are, whatever the box, are <a href="../../analysis/spatial-binning/#fixed-b
 <td>float64 or (float64, float64)</td>
 <td></td>
 <td>K</td>
-<td>the temperature of the thermostat, or its values at the start and end of the run; for <code>"nvt"</code> and <code>"npt"</code></td>
+<td>the temperature of the thermostat, or its values at the start and end of the run; for <code>"nvt"</code> and <code>"npt"</code>, and with beads also <code>"nve"</code></td>
 </tr>
 <tr>
 <td><code>pressure</code></td>
@@ -13067,7 +13067,7 @@ the n atoms of <code>mask</code>, or over those a <code>movable</code> column fr
 <tr>
 <td><code>system</code></td>
 <td><code>System</code></td>
-<td>the atoms now, with <code>velocities</code> and <code>image</code> columns, the box, and <code>timestep</code> and <code>time</code> in <code>info</code>; the other columns of <code>system</code>, except forces and energies, which would be out of date</td>
+<td>the atoms now, with <code>velocities</code> and <code>image</code> columns, the box, and <code>timestep</code> and <code>time</code> in <code>info</code>; the images go on from those of the starting system, so that the unwrapped positions are continuous over runs joined; the other columns of <code>system</code>, except forces and energies, which would be out of date</td>
 </tr>
 <tr>
 <td><code>thermo</code></td>
@@ -13142,6 +13142,11 @@ the n atoms of <code>mask</code>, or over those a <code>movable</code> column fr
 <td></td>
 <td></td>
 <td><code>"nphug"</code> with two pressures, a temperature, Langevin dynamics, controls, <code>"xy"</code> or a box that is not periodic; a <code>hugoniot</code> that is not three numbers with a positive volume, or that is given to another ensemble; the errors of <code>"msst"</code>, in <a href="../msst/#errors">Multiscale shock technique</a></td>
+</tr>
+<tr>
+<td></td>
+<td>a warning</td>
+<td>an option that the run does not read, such as a <code>temperature</code> with <code>"nve"</code> (without beads) or <code>"nph"</code>, which no thermostat holds: <code>velocities</code> gives the atoms a temperature at the start; a <code>pressure</code> with <code>"nve"</code> or <code>"nvt"</code>; a thermostat or a barostat that the ensemble does not have; or a <code>seed</code> without the <code>"langevin"</code> thermostat</td>
 </tr>
 <tr>
 <td></td>

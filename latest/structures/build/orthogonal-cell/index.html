@@ -12671,7 +12671,7 @@ every column copied; the box itself when it is already orthogonal.</p>
   its image flags are those of the new box.</li>
 <li>Each bond, angle, dihedral and improper joins the atoms of the copies where
   they lie next to its first atom: by the image flags, or else at the nearest
-  periodic image.</li>
+  periodic image, which is also taken where the flags make a bond longer than it.</li>
 <li><code>energy</code> and <code>virial</code>, which describe the whole original system, are left
   out of the info.</li>
 </ul>
@@ -12679,7 +12679,9 @@ every column copied; the box itself when it is already orthogonal.</p>
 <p><a href="../../../reference/api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>
 for a box not periodic in every direction, a <code>max_search</code> that is not a
 positive integer, a <code>tolerance</code> that is not positive, and a crystal with no
-combination of lattice vectors along an axis within <code>max_search</code>.</p>
+combination of lattice vectors along an axis within <code>max_search</code>. With <code>minimal</code> also for
+bonds or other terms of the topology that join atoms of different primitive cells, as the
+primitive cell cannot hold them; without <code>minimal</code> they are kept.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../transform/">Periodic copies and images</a>.</li>

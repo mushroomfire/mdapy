@@ -12716,13 +12716,23 @@ target that rises from 300 K to 900 K, and the box follows it at zero pressure.<
 <p><code>thermostat="nose-hoover"</code>, the default, is a chain of three Nosé–Hoover thermostats:
 deterministic, the same run for the same start. <code>thermostat="langevin"</code> adds friction
 and random forces to every atom, as LAMMPS's <code>fix langevin</code> with <code>fix nve</code> or <code>fix nph</code>,
-with the random numbers of <code>seed</code>; <code>keep_momentum=True</code> makes the random forces sum to
-zero, so that the total momentum is kept, as <code>fix langevin ... zero yes</code>: each atom's
-noise less an equal share of their total momentum, with no atoms held or moved. In mixed
-precision on the GPU the forces, of single precision, move the momentum a little
-themselves. <code>thermostat_damping</code>, 100 time steps by default, is the time over which
-the thermostat brings the temperature to its target. A
+with the random numbers of <code>seed</code>. <code>thermostat_damping</code>, 100 time steps by default, is
+the time over which the thermostat brings the temperature to its target. A
 <a href="../controls/"><code>Langevin</code> control</a> is a heat bath on a group of atoms alone.</p>
+<p><code>keep_momentum=True</code> makes the random forces sum to zero, so that the total momentum is
+kept, with no atoms held or moved. Each atom gives up a share of their sum by its mass,
+which is the velocity that the noise gives the center of mass: the velocities are then
+those of the equilibrium at a fixed momentum, whatever the masses. In mixed precision on
+the GPU the forces, of single precision, move the momentum a little themselves.</p>
+<p>With LAMMPS as the engine this is <code>fix langevin ... zero yes</code>, which takes an equal share
+from each atom. For equal masses that is the same; for unequal ones the temperature is
+too high, by the fraction</p>
+<div class="arithmatex">\[
+\frac{\langle m \rangle \langle 1/m \rangle - 1}{N - 1}
+\]</div>
+<p>of the target for <span class="arithmatex">\(N\)</span> atoms, with the means of the masses <span class="arithmatex">\(m\)</span> and of their inverses over
+the atoms: 1.8 % for 32 atoms, half of them four times as heavy as the others, and
+0.06 % for 1000.</p>
 <h3 id="seeds-over-several-runs">Seeds over several runs<a class="headerlink" href="#seeds-over-several-runs" title="Permanent link">&para;</a></h3>
 <p>In MDAPY's dynamics the random numbers of a <code>seed</code> are one sequence over the runs of a
 <code>MolecularDynamics</code>: a run with a seed goes on where the last run with that seed
@@ -12811,7 +12821,10 @@ one part in a million. Langevin dynamics adds friction and random forces for
 half a step before and after each step. Every step calls the calculator
 once; a neighbor list with a skin of 1 Å serves several steps while the box
 keeps its shape. The masses are those of the <code>mass</code> column, or of the
-elements; LAMMPS takes those of some potential files, such as EAM's.</p>
+elements. LAMMPS takes those of the elements or of the potential's file, such as EAM's, and
+<code>MolecularDynamics</code> with a <code>LAMMPS</code> calculator raises <code>InvalidParameter</code> where the <code>mass</code>
+column differs from them by more than 0.5 %; the dynamics of a potential of MDAPY take the
+masses of the column.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>The ensembles, thermostats and barostats raise what <a href="../running/#errors"><code>run</code></a> raises
 for them.</p>

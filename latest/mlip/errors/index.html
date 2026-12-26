@@ -12724,7 +12724,9 @@ be alone, in <code>predict</code> and <code>committee</code>; other models frame
 </table>
 <p><code>rmse()</code> gives the root mean square errors over the frames with labels:
 <code>energy</code> in eV/atom, <code>forces</code> in eV/Å over the force components, <code>virial</code>
-in eV/atom over its components. <code>table()</code> gives a
+in eV/atom over its six independent components, as GPUMD counts them. A prediction
+that is not a finite number makes the error infinite, and <code>worst</code> puts its frame
+first. <code>table()</code> gives a
 <a href="https://pola.rs">polars</a> DataFrame of one row per frame: <code>frame</code>,
 <code>atoms</code>, <code>energy</code> (the label per atom), <code>energy_error</code>, <code>force_rmse</code>,
 <code>force_max_error</code> (of a component) and <code>virial_rmse</code>. The energies of two

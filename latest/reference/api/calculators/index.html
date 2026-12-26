@@ -17857,7 +17857,9 @@ OUTCAR.</p>
               <div class="doc-md-description">
                 <p>INCAR tags, such as <code>{"ENCUT": 520, "EDIFF": 1e-6, "ISMEAR": 1,
 "SIGMA": 0.1}</code>. NSW, IBRION and ISIF are set for a single point
-with the stress and may not be given.</p>
+with the stress and may not be given. Tags with values for each atom,
+MAGMOM, M_CONSTR, EFOR and PHON_BORN_CHARGES, take them in the order
+of the atoms of the system.</p>
               </div>
             </td>
             <td>
@@ -18294,8 +18296,8 @@ as VASP's KSPACING. Default 0.25.</p>
             <td>
               <div class="doc-md-description">
                 <p><code>"gaussian"</code> (default), <code>"fermi-dirac"</code>, <code>"methfessel-paxton"</code>
-(first order), <code>"marzari-vanderbilt"</code>, or <code>"fixed"</code> for
-insulators.</p>
+(first order; not with <code>"hse"</code>), <code>"marzari-vanderbilt"</code>, or
+<code>"fixed"</code> for insulators.</p>
               </div>
             </td>
             <td>
@@ -18534,7 +18536,10 @@ Kerker's lets wander or fall. Default <code>"kerker"</code>.</p>
               <div class="doc-md-description">
                 <p>Bands per k-point and spin. Default as Quantum ESPRESSO: four or 10 %
 more than the occupied ones for fixed occupations, else the larger
-of 1.2 N/2 and N/2 + 4 for N electrons.</p>
+of 1.2 N/2 and N/2 + 4 for N electrons, with first <code>magmoms</code> of
+collinear spins at least the larger spin and 4, and more where
+electrons belong above them (<code>last["electrons_above"]</code>), as with a
+wide smearing (not with HSE06).</p>
               </div>
             </td>
             <td>
@@ -18590,8 +18595,10 @@ for the steps of a relaxation or of molecular dynamics. True, or
 plus the free atoms where they are now. "second_order": that
 difference extrapolated from the last three computations (Arias,
 Payne and Joannopoulos), which saves iterations along a smooth path
-such as molecular dynamics. Default False: each computation starts
-cold, as the labels of a training set should.</p>
+such as molecular dynamics. A computation starts cold when an atom
+is more than 0.25 Å from where it was in the last one, and starts
+again cold when it does not converge from it. Default False: each
+computation starts cold, as the labels of a training set should.</p>
               </div>
             </td>
             <td>
@@ -18942,7 +18949,10 @@ symmetry used, 1 without), <code>davidson</code> (the
 iterations of the eigensolver over all steps, k-points and spins),
 <code>restarted</code> (from the one before), <code>fermi</code> (eV),
 <code>top_occupation</code> (the largest occupation of the highest band, a
-fraction of a full band: above about 1e-3 the bands are too few),
+fraction of a full band),
+<code>electrons_above</code> (the electrons of the cell that the next bands
+above the highest would hold, NaN where they are not looked for: with
+vectors of the moments, spin-orbit coupling, HSE06 and band groups),
 <code>magnetization</code> and <code>absolute_magnetization</code> (Bohr magnetons, with
 spin), <code>magnetic_moments</code> ((N,) float64 Bohr magnetons, with spin:
 the magnetization density, spin up minus spin down of the density on
@@ -19282,7 +19292,7 @@ asked; its <code>info</code> holds the record of the computation as
             <td>
               <div class="doc-md-description">
                 <p>If the moments the computation started with are gone at its end
-(<code>last["moments_lost"]</code>).</p>
+(<code>last["moments_lost"]</code>), or the bands are too few.</p>
               </div>
             </td>
           </tr>

@@ -12805,10 +12805,10 @@ backslash makes the next character literal.</p>
 plain XYZ file, such as <code>water, relaxed with PBE</code>, kept whole as <code>info["comment"]</code>,
 and its words are not keys. Writing puts it back as <code>comment="..."</code>.</p>
 <p>When writing, numbers, booleans, text and 1-dimensional arrays are written
-as such. Other values (arrays of other shapes, mappings, <code>None</code>, and text that
-would read back as a number) are written as <code>_JSON</code> so that they read back
+as such. Other values (arrays of other shapes, mappings, <code>None</code>, integers beyond
+<code>int64</code>, text with a line break, and text that would read back as a number) are written as <code>_JSON</code> so that they read back
 unchanged. <code>info</code> cannot use the keys <code>Lattice</code>, <code>pbc</code>, <code>Origin</code> and
-<code>Properties</code>, in any case.</p>
+<code>Properties</code>, in any case, nor keys with a line break.</p>
 <h2 id="other-programs">Other programs<a class="headerlink" href="#other-programs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>ASE</strong> stores momenta rather than velocities; MDAPY reads them and writes

@@ -12742,7 +12742,7 @@ xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
 </tr>
 <tr>
 <td><code>ix iy iz</code></td>
-<td><code>image</code></td>
+<td><code>image</code>; beside positions from <code>xu yu zu</code> or <code>xsu ysu zsu</code> they stay <code>ix</code>, <code>iy</code>, <code>iz</code></td>
 <td></td>
 </tr>
 <tr>
@@ -12766,6 +12766,12 @@ xyz dumps can be read as <a href="../extxyz/">extended XYZ</a>.</p>
 sets not used for the positions, keep their names and values; they are read
 as <code>int64</code> when their name starts with <code>i_</code> and as <code>float64</code> otherwise. Rows
 keep the order of the file.</p>
+<p>Unwrapped coordinates (<code>xu yu zu</code>, <code>xsu ysu zsu</code>) hold the images already: the
+flags beside them are not to be added again, and so make no <code>image</code> column.
+Dumps with <code>x y z ix iy iz</code> follow the atoms however far they move between two
+frames; with unwrapped coordinates, analyses such as the
+<a href="../../../analysis/msd/#parameters">mean squared displacement</a> do so with
+<code>unwrap=False</code>.</p>
 <p>When writing, <code>id</code> (or 1 to N), <code>type</code> (from the <code>type</code> column, or from the
 elements as for <a href="../lammps-data/#types-masses-and-elements">LAMMPS data</a>),
 <code>element</code> and <code>typelabel</code> if present, and <code>x y z</code> come first, followed by
@@ -12775,7 +12781,15 @@ columns as <code>name[1]</code> to <code>name[k]</code>. Booleans are written as
 columns other than those of LAMMPS's own integers come back as <code>float64</code>, as
 a dump holds no types; the <a href="../mdapy/">MDAPY format</a> keeps them. The
 first frame starts with <code>ITEM: UNITS</code>; <code>ITEM: TIME</code> is written when <code>info</code>
-has <code>time</code>. Other <code>info</code> values are not written.</p>
+has <code>time</code>. Other <code>info</code> values are not written. A system with the plain
+columns <code>ix</code>, <code>iy</code> and <code>iz</code> gets its positions written as <code>xu yu zu</code>, so that
+it is read back the same; beside an <code>image</code> column they are left out.</p>
+<p>With <code>triclinic="restricted"</code> a box in another orientation is turned, and with
+it the positions, velocities and forces, the other vectors that MDAPY knows
+(<code>magmoms</code>, <code>mforces</code>, <code>sphere_moment</code> and <code>displacement</code>) and its tensors
+(<code>atomic_virials</code>, <code>born_charges</code> and <code>elastic_strain</code>). Other columns that may
+hold directions, those of 3, 6 or 9 values among them, are written as they are,
+with a warning that names them.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li>LAMMPS documentation of <code>dump</code>, <code>dump_modify</code> and <code>read_dump</code>:

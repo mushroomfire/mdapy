@@ -12773,7 +12773,9 @@ A condition is one of:</p>
 </code></pre></div>
 <p>Without a condition, <code>filter</code> keeps every atom. An atom whose value is
 missing, such as a null in a column read from a file, does not meet a
-condition.</p>
+condition. A comparison with NaN is false, as in NumPy, but for <code>!=</code>: <code>v &gt; 2</code> and
+<code>v &lt; 2</code> both leave out the atoms whose <code>v</code> is NaN, and <code>not v &lt; 2</code> selects them. In a polars
+expression, NaN is larger than every number, so that <code>pl.col("v") &gt; 2</code> selects them.</p>
 <h3 id="conditions-as-text">Conditions as text<a class="headerlink" href="#conditions-as-text" title="Permanent link">&para;</a></h3>
 <p>A condition written as text is a Python expression in which the names are
 columns. It is read with Python's own parser and turned into a polars
@@ -12958,7 +12960,8 @@ from 0; negative ones count from the end; each atom may be given once.</p>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">by_element</span> <span class="o">=</span> <span class="n">crystal</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"element"</span><span class="p">)</span>  <span class="c1"># by atomic number: Ni (28) first, then Cu (29)</span>
 </code></pre></div>
 <p>Atoms with equal keys keep their order, so sorting is repeatable. Elements
-sort by atomic number, not alphabetically.</p>
+sort by atomic number, not alphabetically. NaN sorts as larger than every
+number: last, or first with <code>descending=True</code>.</p>
 <h2 id="after-selecting-or-reordering">After selecting or reordering<a class="headerlink" href="#after-selecting-or-reordering" title="Permanent link">&para;</a></h2>
 <p>A per-atom result of an analysis, and a <a href="../neighbor/">neighbor list</a>, hold
 one entry per atom in the order of the system they were computed for.</p>
@@ -12994,6 +12997,10 @@ with what went wrong:</p>
 <tr>
 <td>an unknown column</td>
 <td><code>no column 'charge'; the columns are positions, element, id</code></td>
+</tr>
+<tr>
+<td>an unknown chemical symbol</td>
+<td><code>unknown chemical symbol 'Cuu' (symbols are written as 'Cu')</code></td>
 </tr>
 <tr>
 <td>an array column without a component</td>

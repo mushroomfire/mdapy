@@ -12743,8 +12743,8 @@ in MDAPY. A dump suits a run over several processes with
 of every frame of <code>iterate</code>.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>MolecularDynamics</code> with a LAMMPS calculator raises <code>InvalidParameter</code> for elements
-without an atom type, a <code>movable</code> column that holds atoms and commands that LAMMPS
-rejects, and <code>ImportError</code> without the LAMMPS Python module; <code>command</code> raises
+without an atom type, a <code>movable</code> column that holds atoms, a <code>mass</code> column of <a href="../ensembles/">other
+masses</a> than LAMMPS takes, and commands that LAMMPS rejects, and <code>ImportError</code> without the LAMMPS Python module; <code>command</code> raises
 <code>InvalidParameter</code> in MDAPY and for commands LAMMPS rejects, and <code>lammps</code> in MDAPY and
 after <code>close</code>. See <a href="../running/#errors">Running</a>.</p>
 

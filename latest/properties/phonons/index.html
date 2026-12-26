@@ -12673,10 +12673,18 @@ larger supercell may change the frequencies a little.</p>
 a supercell, from the response of the electrons to displacements of each wave vector
 that the supercell repeats:
 <a href="../../dft/dfpt/"><code>ElectronicStructure.phonons</code></a>.</p>
+<p><strong>Magnetic moments and masses.</strong> An operation of the symmetry must take each atom to one of
+the same moment, given by the column <code>magmoms</code> of the system or by the <code>magmoms</code> of
+<a href="../../dft/dft/"><code>DFT</code></a>: a cubic antiferromagnet of layers is tetragonal. Where the moments are
+vectors, or <code>DFT</code> has <code>spin_orbit=True</code>, only the translations between atoms of equal moments
+are used, since a rotation would have to turn the moments too, and the computation takes
+longer. The cell of the phonons gets the moments of <code>DFT</code> as its column <code>magmoms</code>. Different
+masses of one element, in a column <code>mass</code>, leave the symmetry of the force constants as it is,
+and count for that of the group velocities.</p>
 <p><code>primitive_cell(system, *, tolerance=1e-4)</code> gives the smallest cell of a
 crystal: the atoms of one primitive cell, in a box of short lattice vectors
 of the crystal with the same origin. Atoms are alike when they have the
-same element, type and mass; <code>tolerance</code> is how far in Å an atom may be
+same element, type, mass and magnetic moment (<code>magmoms</code>); <code>tolerance</code> is how far in Å an atom may be
 from the image of another. A box that is already primitive comes back as
 it is.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>

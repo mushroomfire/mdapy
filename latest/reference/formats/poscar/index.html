@@ -12685,10 +12685,19 @@ extension <code>.vasp</code> or <code>.poscar</code>, are recognized.</p>
 <p>Words after the coordinates and flags, such as site labels, and text after
 <code>!</code> are ignored. A VASP 4 file, which has no line of element symbols, needs
 <code>elements=</code>.</p>
-<p>A CONTCAR may continue with velocities: the line after the coordinates gives
-their coordinates (<code>Direct</code> if it starts with D, Cartesian otherwise; VASP
-leaves it blank and ASE writes <code>Cartesian</code>), followed by one line per atom in
-Å/fs, which become <code>velocities</code> in Å/ps. The lattice velocities and vectors
+<p>The flags of selective dynamics are of the directions of the lattice vectors,
+also with Cartesian coordinates, while <code>movable</code> is of x, y and z. MDAPY
+converts them: an atom free along <strong>c</strong> only, with <strong>c</strong> along z, is free along
+z. Where the free lattice vectors of an atom do not span the same line or plane
+as some of x, y and z, its flags are kept as they are, with a warning that names
+such atoms; atoms free or held as a whole are never concerned.</p>
+<p>A CONTCAR may continue with velocities: a line that VASP leaves blank and ASE
+writes as <code>Cartesian</code>, followed by one line per atom in Å/fs, which become
+<code>velocities</code> in Å/ps. As in VASP, the line stands for Cartesian velocities if it
+is blank or starts with C or K, and for <code>Direct</code> ones otherwise. Direct
+velocities are in lattice vectors per time step, and the time step (<code>POTIM</code>) is
+not in the file: they are left out, with a warning. VASP itself never writes
+them. The lattice velocities and vectors
 of a variable-cell run (a line starting with L) and the predictor-corrector
 block of molecular dynamics are skipped.</p>
 <h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
@@ -12696,11 +12705,14 @@ block of molecular dynamics are skipped.</p>
 in the order of first appearance, keeping their order within an element, so
 a system whose elements are already grouped keeps its order. A POSCAR has no
 box origin: coordinates are written relative to the origin of the box, and
-the box read back has its origin at zero. Fractional coordinates are
+the box read back has its origin at zero. VASP stops at left-handed lattice
+vectors, so for such a box <strong>b</strong> and <strong>c</strong> are swapped, as in LAMMPS files; the
+lattice and the positions are unchanged. Fractional coordinates are
 computed from the Cartesian positions, so they can differ from round numbers
 in the last digit, as in the example above. The comment line is
 <code>info["comment"]</code> or "written by MDAPY". The scaling factor is 1. With a
 <code>movable</code> column (three booleans per atom) the file has selective dynamics,
+with the flags along the lattice vectors as in reading,
 and with <code>velocities</code> a velocity block in Å/fs after a blank line, as VASP
 writes it.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>

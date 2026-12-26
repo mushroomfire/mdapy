@@ -12679,6 +12679,11 @@ MDAPY too; see <a href="../../../simulation/potentials/ase-calculators/">ASE cal
 </tr>
 </tbody>
 </table>
+<p><code>from_ase</code> takes the results of a calculator only where they belong to the atoms as they
+are now, as ASE itself judges: not after the atoms were moved, nor those of other atoms
+that a shared calculator computed last. Compute them again, for example with
+<code>atoms.get_forces()</code>, before the conversion. Where the calculator gives forces and a
+<code>free_energy</code>, this is the <code>energy</code>, since the forces derive from it.</p>
 <p>Columns of strings, such as <code>type_label</code>, are not converted. ASE gives the
 stress in eV/Å³ in the order xx, yy, zz, yz, xz, xy; MDAPY keeps it as a
 (3, 3) array in GPa. Both are positive under tension.</p>

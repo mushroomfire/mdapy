@@ -12821,7 +12821,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>str</td>
 <td><code>"gaussian"</code></td>
 <td></td>
-<td><code>"gaussian"</code>, <code>"fermi-dirac"</code>, <code>"methfessel-paxton"</code> (first order), <code>"marzari-vanderbilt"</code>, or <code>"fixed"</code> for insulators</td>
+<td><code>"gaussian"</code>, <code>"fermi-dirac"</code>, <code>"methfessel-paxton"</code> (first order; not with <code>functional="hse"</code>), <code>"marzari-vanderbilt"</code>, or <code>"fixed"</code> for insulators</td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
@@ -12835,7 +12835,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons</td>
+<td>bands per k-point and spin; by default four or 10 % more than the occupied ones for fixed occupations, else the larger of 1.2 N/2 and N/2 + 4 for N electrons, with first <code>magmoms</code> of collinear spins at least the larger spin and 4, and more where electrons belong above them (<code>electrons_above</code>), as with a wide smearing (not with HSE06)</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
@@ -12919,7 +12919,7 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td>float64</td>
 <td>1e-6</td>
 <td>eV</td>
-<td>the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it</td>
+<td>the self-consistent field stops when the energy changes by less and the Hartree energy of the change of the density is below it; forces and virial are corrected for the change left</td>
 </tr>
 <tr>
 <td><code>max_iterations</code></td>
@@ -13160,7 +13160,13 @@ NVIDIA's libraries. Without it, <code>DFT</code> raises an error that says what 
 <td><code>top_occupation</code></td>
 <td>float64</td>
 <td></td>
-<td>the largest occupation of the highest band, a fraction of a full band: above about 1e-3 the bands are too few, more with <code>bands</code></td>
+<td>the largest occupation of the highest band at any k-point, a fraction of a full band; <code>electrons_above</code> tells whether the bands are too few</td>
+</tr>
+<tr>
+<td><code>electrons_above</code></td>
+<td>float64</td>
+<td></td>
+<td>the electrons of the cell that belong in the bands above the highest: they are held below it, and the energy is too high by about <code>sigma</code> for each, or some times that; NaN where those bands are not looked for (vectors of the moments, spin-orbit coupling, HSE06, processes that share the plane waves), where a highest band above about 1e-3 may be too low</td>
 </tr>
 <tr>
 <td><code>net_force</code></td>
@@ -13512,7 +13518,7 @@ as they were. The <a href="../charges/#bader-charges-of-a-ground-state">Bader ch
 <tr>
 <td><code>DFT</code></td>
 <td><code>InvalidParameter</code></td>
-<td>a cutoff, width, tolerance or mesh that is not positive; an unknown smearing; a folder that does not exist</td>
+<td>a cutoff, width, tolerance or mesh that is not positive; an unknown smearing, or <code>"methfessel-paxton"</code> with <code>functional="hse"</code>; a folder that does not exist</td>
 </tr>
 <tr>
 <td><code>compute</code></td>

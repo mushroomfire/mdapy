@@ -4619,6 +4619,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Converging the cutoff and the mesh">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#elastic-constants-of-a-metal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elastic constants of a metal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12532,6 +12549,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Converging the cutoff and the mesh">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#elastic-constants-of-a-metal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elastic constants of a metal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12658,6 +12692,71 @@ and the pressure within 0.1 GPa from 350 eV and 0.3 1/Å.</em></p>
 need the pressure within some 0.1 GPa, which takes a higher cutoff, or the Pulay
 stress below. A metal needs a denser mesh than silicon, the denser the smaller its
 smearing <code>sigma</code>.</p>
+<h3 id="elastic-constants-of-a-metal">Elastic constants of a metal<a class="headerlink" href="#elastic-constants-of-a-metal" title="Permanent link">&para;</a></h3>
+<p>Elastic constants ask for the densest mesh of all, because a strain moves the bands
+across the Fermi level. Those of fcc aluminium in GPa, PBE at 400 eV:</p>
+<table>
+<thead>
+<tr>
+<th><code>smearing</code>, <code>sigma</code> (eV)</th>
+<th><code>kspacing</code> (1/Å)</th>
+<th>Mesh of the cubic cell</th>
+<th>C11</th>
+<th>C12</th>
+<th>C44</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the defaults: Gaussian, 0.1</td>
+<td>0.25</td>
+<td>7 × 7 × 7</td>
+<td>51</td>
+<td>89</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.25</td>
+<td>0.3</td>
+<td>6 × 6 × 6</td>
+<td>145</td>
+<td>45</td>
+<td>−6</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.25</td>
+<td>0.1</td>
+<td>16 × 16 × 16</td>
+<td>140</td>
+<td>49</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.25</td>
+<td>0.065</td>
+<td>24 × 24 × 24</td>
+<td>120</td>
+<td>58</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Marzari-Vanderbilt, 0.5</td>
+<td>0.065</td>
+<td>24 × 24 × 24</td>
+<td>117</td>
+<td>60</td>
+<td>36</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The defaults give an aluminium that is not stable</strong>, C11 below C12, and the second row one
+with a negative C44. Neither is an error of the method: Quantum ESPRESSO gives the same
+constants on the same meshes. Converge <code>kspacing</code> on the elastic constants of a metal, not on
+its energy.</p>
+<p><code>kspacing</code> rounds the number of points up for each cell, so a cell a little longer or
+shorter may take another mesh. The <a href="../../properties/elastic-constants/">elastic constants</a>
+and the <a href="../../properties/quasi-harmonic/">quasi-harmonic</a> properties hold the mesh over their
+small strains; for a fit of your own through a few volumes, give <code>kpoints</code>.</p>
 <h2 id="the-pulay-stress">The Pulay stress<a class="headerlink" href="#the-pulay-stress" title="Permanent link">&para;</a></h2>
 <p>A strained cell keeps the plane waves of its sphere in the derivative that gives the
 virial. At a fixed cutoff a cell under a strain ε holds instead the plane waves of a

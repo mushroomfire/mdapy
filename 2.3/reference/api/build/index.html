@@ -14008,9 +14008,11 @@ before giving up. Default 1000.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The atoms of the system followed by the added ones; columns other
-than the positions and the elements are those of the system, the
-added atoms taking the values of the first atom.</p>
+                <p>The atoms of the system followed by the added ones, with the columns
+of the system. In them the added atoms have the ids after the largest
+one, the mass of the element, the type of its atoms (the column goes
+where they have none or several), True as <code>movable</code>, 0 or False
+in other columns, and the values of the first atom in columns of text.</p>
               </div>
             </td>
           </tr>
@@ -14380,8 +14382,9 @@ slab with two surfaces.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The same atoms, unwrapped across the boundary of that axis so that
-none is cut off, in the longer box; the periodicity is kept.</p>
+                <p>The same atoms in the longer box, the periodicity kept. Along a
+periodic axis they are first wrapped into the box, an <code>image</code>
+column with them; along another they stay where they are.</p>
               </div>
             </td>
           </tr>
@@ -15221,8 +15224,8 @@ unit, the molecules stay whole.</p>
               <div class="doc-md-description">
                 <p>The crystal of every grain, in a periodic box: a unit cell or any
 periodic arrangement, such as twin lamellae. Its other columns, such as
-charges, are kept. With a <code>molecule</code> column, a molecule belongs to the grain
-that holds its center, the atoms too close are removed by whole molecules, and
+charges, are kept, but not the forces, energies and virials of a calculator.
+With a <code>molecule</code> column, a molecule belongs to the grain that holds its center, the atoms too close are removed by whole molecules, and
 the topology is kept; a molecule must be shorter than half the box of the unit.</p>
               </div>
             </td>
@@ -15716,7 +15719,7 @@ z, each the mirror image of the next across the plane between them.</p>
               <div class="doc-md-description">
                 <p>A periodic crystal whose third box vector is along z and whose atoms
 lie on equally spaced planes normal to z, such as fcc with z along
-[111].</p>
+[111]; without a topology.</p>
               </div>
             </td>
             <td>
@@ -15759,7 +15762,35 @@ lie on equally spaced planes normal to z, such as fcc with z along
             <td>
               <div class="doc-md-description">
                 <p>Two lamellae, 2 layers planes along z, with the box of cell in x and
-y; repeated along z, the twin boundaries are equally spaced.</p>
+y; repeated along z, the twin boundaries are equally spaced. The atoms
+keep their columns, such as masses, types and charges, but not
+velocities, ids, molecules, image flags or what a calculator gave.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a cell that is not periodic, whose third vector is not along z or
+first two not in the xy plane, whose atoms are not on equally spaced
+planes, or that has a topology, and for layers that is not a whole
+number of at least 2.</p>
               </div>
             </td>
           </tr>
@@ -16072,9 +16103,10 @@ in a box with the lattice vectors multiplied by <code>repeat</code>. Ids and
 molecules (those above 0) of each copy are offset by the largest of
 the original. With an <code>image</code> column, each atom is placed by its
 unwrapped position and its image flags are those of the new box, and
-topology terms are copied within each copy; without one, the copies
-are translated, and an atom of a term across a periodic boundary is
-joined to the nearest image of its first atom in the next copy.
+topology terms are copied within each copy. Without one, or where the
+flags make a bond longer than its nearest image, as in a chain without
+ends, an atom of a term across a periodic boundary is joined to the
+nearest image of its first atom in the next copy.
 <code>energy</code> and <code>virial</code> are left out of the info.</p>
               </div>
             </td>
@@ -16407,7 +16439,8 @@ molecules (those above 0) of each copy are offset by the largest of
 the original; with an <code>image</code> column, each atom is placed by its
 unwrapped position and its image flags are those of the new box; each
 topology term joins the atoms of the copies where they lie next to its
-first atom. <code>energy</code> and <code>virial</code> are left out of the info.</p>
+first atom, by the flags unless they make a bond longer than its
+nearest image, as <code>replicate</code> does. <code>energy</code> and <code>virial</code> are left out of the info.</p>
               </div>
             </td>
           </tr>
@@ -16433,7 +16466,8 @@ first atom. <code>energy</code> and <code>virial</code> are left out of the info
                 <p>If the box is not periodic in every direction, <code>max_search</code> is not
 a positive integer, <code>tolerance</code> is not positive, or no combination
 lies along an axis, as for a crystal turned at an angle with no
-lattice vector along it.</p>
+lattice vector along it; or if, with <code>minimal</code>, bonds or other terms
+of the topology join atoms of different primitive cells.</p>
               </div>
             </td>
           </tr>
@@ -16713,8 +16747,12 @@ datasets.</p>
               <div class="doc-md-description">
                 <p>The atoms of both in the box of system, with the columns of either:
 zeros where one has no column (the element X for <code>element</code>), but
-masses of the elements for <code>mass</code>, and for <code>type</code> the type of an
-element in the other or new types numbered on. Where either has an
+masses of the elements for <code>mass</code>, True for <code>movable</code>, and for
+<code>type</code> the type of an element in the other or new types numbered
+on, as the atoms of other get where a type means one element in
+system and another in other. The <code>image</code> flags of other stay along
+the vectors that both boxes share and are 0 along the others. Where
+either has an
 <code>id</code> column, the atoms of system keep theirs (or are numbered from
 1) and the added atoms are numbered on in their order; molecules of
 other above 0 are offset by the largest molecule of system. The topology terms of both, those

@@ -14926,8 +14926,8 @@ point energy.</p>
               <div class="doc-md-description">
                 <p>A crystal in a box periodic in every direction, or a sheet, periodic
 along two vectors in the x-y plane and not along a third along z.
-Atoms are alike when they have the same element, type and mass, where
-the system has these columns.</p>
+Atoms are alike when they have the same element, type, mass and
+magnetic moment (<code>magmoms</code>), where the system has these columns.</p>
               </div>
             </td>
             <td>
@@ -14971,7 +14971,8 @@ translation of the crystal. Default 1e-4.</p>
             <td>
               <div class="doc-md-description">
                 <p>The atoms of one primitive cell, with all the columns of system, in
-a box of short lattice vectors of the crystal with the same origin;
+a box of short lattice vectors of the crystal with the same origin,
+without the <code>energy</code> and <code>virial</code> of the info;
 system itself when its box is already primitive.</p>
               </div>
             </td>

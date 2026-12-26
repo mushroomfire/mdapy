@@ -16262,7 +16262,8 @@ periodic is empty space.</p>
             <td>
               <div class="doc-md-description">
                 <p>For a periodic box so short that an atom meets its own periodic
-image: replicate the system first.</p>
+image: replicate the system first; and for two atoms at the same
+position.</p>
               </div>
             </td>
           </tr>
@@ -16530,7 +16531,8 @@ its own periodic image, without end.</p>
             <td>
               <div class="doc-md-description">
                 <p>(F, 2) int64 the solid and the empty region on the two sides of
-each triangle of the mesh.</p>
+each triangle of the mesh; -1 for a flat piece, of atoms in one plane,
+which has no volume and is no region.</p>
               </div>
             </td>
           </tr>
@@ -17776,8 +17778,8 @@ deformation of the box. Default False.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>For atoms not in the reference, or a reference of another
-number of atoms without ids.</p>
+                <p>For atoms not in the reference, repeated ids, or a reference
+of another number of atoms without ids.</p>
               </div>
             </td>
           </tr>

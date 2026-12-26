@@ -12972,7 +12972,9 @@ constraints <code>FixAtoms</code> and <code>FixCartesian</code> become the colum
 become columns of the same name; the cell displacement becomes the
 box origin; <code>info</code> is copied, and the energy, forces and stress
 of an attached calculator become <code>energy</code>, a <code>forces</code> column and
-<code>stress</code> in GPa.</p>
+<code>stress</code> in GPa, where they belong to the atoms as they are now;
+with forces the energy is the free energy they derive from, where
+the calculator gives it.</p>
               </div>
             </td>
             <td>

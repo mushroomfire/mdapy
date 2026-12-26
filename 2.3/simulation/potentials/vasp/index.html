@@ -12508,7 +12508,7 @@ script on a cluster, in the job script, so drives VASP through
 <td>(3,) int32</td>
 <td><code>None</code></td>
 <td></td>
-<td>a Gamma-centered mesh of k-points; without it VASP takes <code>KSPACING</code> from the INCAR</td>
+<td>a Gamma-centered mesh of k-points; without it VASP takes <code>KSPACING</code> from the INCAR; it follows the lattice vectors of the box, also of a left-handed one, whose <strong>b</strong> and <strong>c</strong> the POSCAR swaps</td>
 </tr>
 <tr>
 <td><code>potcars</code></td>
@@ -12569,10 +12569,21 @@ script on a cluster, in the job script, so drives VASP through
 together: the POSCAR lists the elements in the order they first appear,
 the POTCAR follows it, and the forces come back in the order of the atoms
 of the system. Python booleans become <code>.TRUE.</code> and <code>.FALSE.</code> in the INCAR,
-and sequences numbers separated by spaces, as for <code>MAGMOM</code>.</p>
+and sequences numbers separated by spaces.</p>
+<p>Tags with values for each atom are given in the order of the atoms of the system, as a
+sequence or as text such as <code>"2*5.0 2*0.0"</code>, and are written in the order of the POSCAR:
+<code>MAGMOM</code>, one or three values for each atom, <code>M_CONSTR</code> and <code>EFOR</code>, three, and
+<code>PHON_BORN_CHARGES</code>, nine. Tags that name atoms by their number, such as <code>LOCPROJ</code>, count in the
+order of the POSCAR. A column <code>magmoms</code> of the system is not used: give the moments in <code>MAGMOM</code>.</p>
+<p>In a left-handed box, whose <strong>b</strong> and <strong>c</strong> the POSCAR swaps, the tags that go by the lattice
+vectors follow them: <code>DIPOL</code>, <code>IDIPOL</code>, <code>QSPIRAL</code>, <code>NGY</code> and <code>NGZ</code>, <code>NGYF</code> and <code>NGZF</code>, and
+<code>NKREDY</code> and <code>NKREDZ</code>. Vectors such as <code>EFOR</code>, <code>M_CONSTR</code> and <code>SAXIS</code> are along x, y and z, and
+stay as they are.</p>
 <p>The constructor raises <code>InvalidParameter</code> for NSW, IBRION or ISIF in the
 INCAR and k-points that are not three positive integers; <code>compute</code> raises
-<code>InvalidParameter</code> without POTCARs or for an element without its POTCAR,
+<code>InvalidParameter</code> without POTCARs or for an element without its POTCAR, and, where the POSCAR
+has the atoms in another order, for a tag of each atom with another number of values or text
+that is not numbers;
 <code>MissingProperty</code> without an <code>element</code> column, and
 <a href="../../../reference/api/utilities/#mdapy.errors.CalculationFailed"><code>CalculationFailed</code></a>
 when VASP stops with an error or leaves no converged electronic step, with

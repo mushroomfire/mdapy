@@ -12698,9 +12698,9 @@ Right: the slab, with its (111) surfaces (white) facing the vacuum.</em></p>
 <li><code>slip</code> moves the atoms; along a periodic axis the box vector moves with
   them, so that the box holds a single plane of slip, and not a second one
   where the box repeats.</li>
-<li><code>add_vacuum</code> moves the atoms by whole box vectors so that none is cut by
-  the boundary of that axis, and keeps the periodicity: with a periodic axis
-  the slab has two surfaces facing a vacuum of <code>thickness</code>.</li>
+<li><code>add_vacuum</code> keeps the periodicity. Along a periodic axis it moves the atoms by whole
+  box vectors into the box, an <code>image</code> column with them, so that the slab has two surfaces
+  facing a vacuum of <code>thickness</code>; along another axis no atom moves.</li>
 </ul>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>They raise <code>InvalidParameter</code> for an unknown element, both or neither of a

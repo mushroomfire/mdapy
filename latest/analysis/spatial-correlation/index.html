@@ -12827,17 +12827,20 @@ function, <code>correlation / rdf</code>; by the covariance,
 difference correlation,
 <code>(mean_squares.sum() / 2) - correlation</code>. Atoms whose value is NaN are left
 out of the grid and make the means NaN.</p>
+<p>The functions are the same whichever periodic image of an atom is given. In OVITO an
+atom outside the box may count in another cell than its image inside, so wrap the atoms
+(<a href="../../structures/build/transform/"><code>mdapy.transform.wrap</code></a>) before you compare the two.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>SpatialCorrelation</code> raises <code>InvalidParameter</code> for a grid spacing or a
 cutoff that is not positive, and a number of bins that is not a positive
 integer; <code>compute</code> raises it for a property that is not one number per
-atom, a system of no atoms, and a grid spacing larger than a quarter of the
+atom, a system of no atoms, and a grid spacing larger than half the
 shortest distance between opposite faces of the box.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>Each property is summed over the atoms in the cells of a grid of
 <span class="arithmatex">\(n_a \times n_b \times n_c\)</span> cells along the box vectors, <span class="arithmatex">\(n_a\)</span> the length
 of <span class="arithmatex">\(\mathbf a\)</span> over the grid spacing, rounded down; an atom falls in the
-cell its fractional coordinates times <span class="arithmatex">\(n\)</span> give, rounded toward zero. With
+cell its fractional coordinates times <span class="arithmatex">\(n\)</span> give, rounded down. With
 <span class="arithmatex">\(\hat P_1\)</span>, <span class="arithmatex">\(\hat P_2\)</span> and <span class="arithmatex">\(\hat\rho\)</span> the discrete Fourier transforms of the
 grids of the two properties and of the number of atoms,</p>
 <div class="arithmatex">\[

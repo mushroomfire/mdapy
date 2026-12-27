@@ -893,7 +893,7 @@
   <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DFT 使用的 NVIDIA 库
+        训练和 DFT 使用的 NVIDIA 库
       
     </span>
   </a>
@@ -1976,7 +1976,7 @@
   <a href="#nvidias-libraries-for-the-dft" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DFT 使用的 NVIDIA 库
+        训练和 DFT 使用的 NVIDIA 库
       
     </span>
   </a>
@@ -2163,6 +2163,10 @@
 <td><a href="#on-a-gpu"><code>pip install "mdapy[cuda12]"</code></a></td>
 </tr>
 <tr>
+<td>还要在 NVIDIA GPU 上训练势函数</td>
+<td><a href="#nvidias-libraries-for-the-dft"><code>pip install "mdapy[cuda12-vendor]"</code></a></td>
+</tr>
+<tr>
 <td>在 AMD GPU 上运行它们</td>
 <td><a href="#potentials-dynamics-and-dft-on-an-amd-gpu"><code>pip install "mdapy[rocm6]"</code></a></td>
 </tr>
@@ -2217,16 +2221,21 @@
 <li><strong>Linux：</strong> 预编译的包使用 Vulkan。如果自己构建 MDAPY，请先安装 Vulkan 的头文件：在 Debian 和 Ubuntu 上是 <code>libvulkan-dev</code> 包，在 Fedora 和 RHEL 上是 <code>vulkan-headers</code>。Vulkan 的加载器 <code>libvulkan.so.1</code> 和驱动随显卡驱动一起安装，只有当你要求在 GPU 上绘图时，MDAPY 才打开加载器。</li>
 </ul>
 <p>没有 GPU 时，或者在 Linux 上构建时没有头文件，图片在 CPU 上追踪。</p>
-<h3 id="nvidias-libraries-for-the-dft">DFT 使用的 NVIDIA 库<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
-<p>除非你想用 <code>DFT(kernels="vendor")</code>，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 <code>kernels="vendor"</code> 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。<code>mdapy-cuda12</code> 不包含这些库。可选依赖 <code>cuda12-vendor</code> 会把这个包和这些库一起安装：</p>
+<h3 id="nvidias-libraries-for-the-dft">训练和 DFT 使用的 NVIDIA 库<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
+<p>MDAPY 有两处用到 NVIDIA 自己的库，而 <code>mdapy-cuda12</code> 不包含它们：</p>
+<ul>
+<li><strong><a href="../../mlip/training/"><code>train_mirap</code></a></strong> 用 cuBLAS 做矩阵乘法，<a href="../../mlip/active-learning/"><code>ActiveLearning</code></a> 也用它来训练。</li>
+<li><strong><code>DFT(kernels="vendor")</code></strong> 使用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。改用这些库有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。</li>
+</ul>
+<p>可选依赖 <code>cuda12-vendor</code> 会把这些库和 <code>mdapy-cuda12</code> 一起安装：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
 </code></pre></div>
 <ul>
 <li><strong>安装的内容：</strong> <code>mdapy-cuda12</code>，然后是 <code>nvidia-cublas-cu12</code>、<code>nvidia-cufft-cu12</code> 和 <code>nvidia-cusolver-cu12</code>，以及它们依赖的包，例如 cuSOLVER 所需的 <code>nvidia-cusparse-cu12</code> 和 <code>nvidia-nvjitlink-cu12</code>。它适用于 x86-64 的 Windows，以及 x86-64 和 ARM 的 Linux。</li>
-<li><strong>大小：</strong> 这些库很大，下载约 1.6 GB，安装后约 2.3 GB。它们是 NVIDIA 自己在 PyPI 上发布的包。为 CUDA 12 构建的 PyTorch 安装的也是这些包，在装有它的环境中，DFT 不需要再装别的。</li>
-<li><strong>MDAPY 在哪里找它们：</strong> 先在 Python 环境的 <code>nvidia</code> 文件夹中找，<code>pip</code> 把它们放在那里；再到系统查找库的地方找（<code>LD_LIBRARY_PATH</code> 和系统文件夹）。它们在第一次用到时加载。如果找不到，<code>DFT(kernels="vendor")</code> 会抛出错误，其中写出上面的命令。</li>
+<li><strong>大小：</strong> 这些库很大，下载约 1.6 GB，安装后约 2.3 GB。它们是 NVIDIA 自己在 PyPI 上发布的包。为 CUDA 12 构建的 PyTorch 安装的也是这些包，在装有它的环境中，MDAPY 不需要再装别的。</li>
+<li><strong>MDAPY 在哪里找它们：</strong> 先在 Python 环境的 <code>nvidia</code> 文件夹中找，<code>pip</code> 把它们放在那里；再到系统查找库的地方找（<code>LD_LIBRARY_PATH</code> 和系统文件夹）。它们在第一次用到时加载。如果找不到，<code>train_mirap</code> 和 <code>DFT(kernels="vendor")</code> 会抛出错误，其中写出上面的命令。</li>
 </ul>
-<p>在 AMD GPU 上，<code>kernels="vendor"</code> 不需要可选依赖。它从机器上的 ROCm 加载 hipBLAS、hipFFT 和 hipSOLVER，在 <code>LD_LIBRARY_PATH</code>、<code>$ROCM_PATH/lib</code> 和 <code>/opt/rocm/lib</code> 中查找。</p>
+<p>在 AMD GPU 上，两者都不需要可选依赖。MDAPY 从机器上的 ROCm 加载 hipBLAS、hipFFT 和 hipSOLVER，在 <code>LD_LIBRARY_PATH</code>、<code>$ROCM_PATH/lib</code> 和 <code>/opt/rocm/lib</code> 中查找。</p>
 <h2 id="exchange-with-other-programs">与其他程序交换数据<a class="headerlink" href="#exchange-with-other-programs" title="Permanent link">&para;</a></h2>
 <p>要与另一个程序交换数据，也需要安装那个程序：</p>
 <table>
@@ -2341,7 +2350,7 @@
 <ul>
 <li>GPU 部分为本机的 GPU 编译。对于其他 GPU，例如集群的 GPU，请加上类似 <code>-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"</code> 的选项。</li>
 <li>只有再加上 <code>-Ccmake.define.MDAPY_DFT=ON</code>，才构建 DFT。它成为模块 <code>mdapy._dft</code>，构建需要工具包中 cuBLAS、cuFFT 和 cuSOLVER 的头文件。</li>
-<li><code>DFT(kernels="vendor")</code> 在第一次使用时加载这三个库，CUDA 版本与构建时相同。如果装有 NVIDIA 的包，就从中加载，其次从系统加载，最后从构建所用的工具包加载。对于 CUDA 12，这些包用 <code>pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12</code> 安装。</li>
+<li><code>train_mirap</code> 和 <code>DFT(kernels="vendor")</code> 在第一次使用时加载这些库，CUDA 版本与构建时相同。如果装有 NVIDIA 的包，就从中加载，其次从系统加载，最后从构建所用的工具包加载。对于 CUDA 12，这些包用 <code>pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12</code> 安装。</li>
 </ul>
 <p><strong>对于 AMD GPU</strong>，<code>mdapy-rocm6</code> 包由仓库的克隆构建。<code>CMAKE_HIP_ARCHITECTURES</code> 指定 GPU，这里是 Instinct MI200 系列：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mushroomfire/mdapy.git
@@ -2369,7 +2378,7 @@
 </code></pre></div>
 <h2 id="for-development">参与开发<a class="headerlink" href="#for-development" title="Permanent link">&para;</a></h2>
 <p>要开发 MDAPY 本身，请用 <code>pip install -e ".[dev,docs]"</code> 安装克隆的仓库。<a href="../../about/contributing/#development-setup">参与贡献</a>说明其中的可选依赖、各种命令，以及测试所对照的程序。</p>
-<!-- translated from 179e9572d9f4 -->
+<!-- translated from 2844a71090d2 -->
 
 
 

@@ -2065,7 +2065,9 @@
 <h1 id="training-a-model">Training a model<a class="headerlink" href="#training-a-model" title="Permanent link">&para;</a></h1>
 <p>If you have structures with known energies and forces, usually from DFT, <code>train_mirap</code>
 turns them into a <a href="../../simulation/potentials/mirap/">MIRAP</a> potential. You need one
-NVIDIA or AMD <a href="../../getting-started/installation/#on-a-gpu">GPU</a>, but not PyTorch.</p>
+NVIDIA or AMD <a href="../../getting-started/installation/#on-a-gpu">GPU</a>, but not PyTorch. On an
+NVIDIA GPU, install MDAPY with <code>pip install "mdapy[cuda12-vendor]"</code>, because the training
+uses <a href="../../getting-started/installation/#nvidias-libraries-for-the-dft">NVIDIA's cuBLAS</a>.</p>
 <p>You may not have to start from nothing:</p>
 <ul>
 <li><strong>Is a ready-made model good enough?</strong> The <a href="../../simulation/potentials/mirap/">universal MIRAP
@@ -2567,6 +2569,10 @@ yet:</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>RuntimeError</code></td>
+<td>cuBLAS is missing. Install it with <code>pip install "mdapy[cuda12-vendor]"</code></td>
+</tr>
 <tr>
 <td><code>InvalidParameter</code></td>
 <td>there is no GPU, or MDAPY has no <a href="../../getting-started/installation/#on-a-gpu">GPU part</a></td>

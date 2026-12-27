@@ -2385,7 +2385,10 @@ can be chance, but 20,000 steps are enough here.</p>
 <li>0.8 hours for the three trainings;</li>
 <li>0.3 hours for the twelve runs, the grades and the start.</li>
 </ul>
-<p>So you save most with small cells in <code>starts</code>.</p>
+<p>So you save most with small cells in <code>starts</code>. On the GPU, however, a box must stay
+<a href="../../simulation/gpu/">thicker than the cutoff plus the skin</a>, 7 Å with the default MIRAP
+cutoff of 6 Å. For smaller cells leave out <code>device="cuda"</code> in <code>explore</code>: a run of 32 atoms is
+short on the processor too.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>ActiveLearning(folder, *, ...)</code>:</p>
 <table>

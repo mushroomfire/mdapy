@@ -287,7 +287,10 @@ can be chance, but 20,000 steps are enough here.
 - 0.8 hours for the three trainings;
 - 0.3 hours for the twelve runs, the grades and the start.
 
-So you save most with small cells in `starts`.
+So you save most with small cells in `starts`. On the GPU, however, a box must stay
+[thicker than the cutoff plus the skin](../simulation/gpu.md), 7 Å with the default MIRAP
+cutoff of 6 Å. For smaller cells leave out `device="cuda"` in `explore`: a run of 32 atoms is
+short on the processor too.
 
 ## Parameters
 

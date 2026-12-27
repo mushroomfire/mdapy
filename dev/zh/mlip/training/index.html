@@ -2065,7 +2065,7 @@
 
 <!-- needs: gpu -->
 <h1 id="_1">训练模型<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 <code>train_mirap</code> 训练出 <a href="../../simulation/potentials/mirap/">MIRAP</a> 势函数。训练需要一块 NVIDIA 或 AMD 的 <a href="../../getting-started/installation/#on-a-gpu">GPU</a>，不需要 PyTorch。</p>
+<p>如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 <code>train_mirap</code> 训练出 <a href="../../simulation/potentials/mirap/">MIRAP</a> 势函数。训练需要一块 NVIDIA 或 AMD 的 <a href="../../getting-started/installation/#on-a-gpu">GPU</a>，不需要 PyTorch。在 NVIDIA GPU 上，请用 <code>pip install "mdapy[cuda12-vendor]"</code> 安装 MDAPY，因为训练要用到 <a href="../../getting-started/installation/#nvidias-libraries-for-the-dft">NVIDIA 的 cuBLAS</a>。</p>
 <p>不一定要从零开始：</p>
 <ul>
 <li><strong>现成的模型是不是够用？</strong> <a href="../../simulation/potentials/mirap/">通用 MIRAP 模型</a>覆盖 89 种元素，可以先在你的材料上试一试。</li>
@@ -2486,6 +2486,10 @@
 </thead>
 <tbody>
 <tr>
+<td><code>RuntimeError</code></td>
+<td>缺少 cuBLAS。用 <code>pip install "mdapy[cuda12-vendor]"</code> 安装</td>
+</tr>
+<tr>
 <td><code>InvalidParameter</code></td>
 <td>没有 GPU，或者 MDAPY 没有 <a href="../../getting-started/installation/#on-a-gpu">GPU 部分</a></td>
 </tr>
@@ -2523,7 +2527,7 @@
 <p class="admonition-title">请引用</p>
 <p>MIRAP：<a href="../../reference/references/#wu2026mirap">Wu 等 (2026)</a>。</p>
 </div>
-<!-- translated from 98018ef668b7 -->
+<!-- translated from 6f62ec515e3b -->
 
 
 

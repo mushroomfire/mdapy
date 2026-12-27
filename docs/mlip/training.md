@@ -3,7 +3,9 @@
 
 If you have structures with known energies and forces, usually from DFT, `train_mirap`
 turns them into a [MIRAP](../simulation/potentials/mirap.md) potential. You need one
-NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch.
+NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch. On an
+NVIDIA GPU, install MDAPY with `pip install "mdapy[cuda12-vendor]"`, because the training
+uses [NVIDIA's cuBLAS](../getting-started/installation.md#nvidias-libraries-for-the-dft).
 
 You may not have to start from nothing:
 
@@ -322,6 +324,7 @@ yet:
 
 | Error | When |
 |---|---|
+| `RuntimeError` | cuBLAS is missing. Install it with `pip install "mdapy[cuda12-vendor]"` |
 | `InvalidParameter` | there is no GPU, or MDAPY has no [GPU part](../getting-started/installation.md#on-a-gpu) |
 | | a setting is not valid, or only mirap has it |
 | | no frame has a label |

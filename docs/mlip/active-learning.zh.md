@@ -212,7 +212,7 @@ with plot.style():
 - 三次训练用了 0.8 小时；
 - 十二次运行、等级的计算和启动用了 0.3 小时。
 
-所以，在 `starts` 中使用小晶胞最能节省时间。
+所以，在 `starts` 中使用小晶胞最能节省时间。不过在 GPU 上，盒子必须始终[厚于截断半径加上 1 Å 的 skin](../simulation/gpu.md)，MIRAP 的默认截断半径是 6 Å，所以是 7 Å。晶胞更小时，在 `explore` 中去掉 `device="cuda"`：32 个原子在 CPU 上也跑得很快。
 
 ## 参数 { #parameters }
 
@@ -425,4 +425,4 @@ loop = ActiveLearning(
 !!! quote "请引用"
     外推等级和按它挑选的方法：[Podryabinkin 和 Shapeev (2017)](../reference/references.md#podryabinkin2017) 和 [Lysogorskiy 等 (2023)](../reference/references.md#lysogorskiy2023)；MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from b6ac013cb550 -->
+<!-- translated from cc464cf97872 -->

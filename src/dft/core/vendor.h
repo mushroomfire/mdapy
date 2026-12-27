@@ -172,13 +172,13 @@ void find(void* handle, const char* library, const char* name, F& to) {
 // what to do when a library is missing
 inline std::string missing(const std::string& why) {
 #if defined(MDAPY_GPU_HIP)
-    return "hipBLAS, hipFFT and hipSOLVER of ROCm, which DFT(kernels=\"vendor\") takes (and the FFT of a grid "
-           "whose sizes are not products of 2, 3, 5 and 7), could not be loaded (" +
-           why + "): module load rocm, or ROCM_PATH the folder of ROCm, or DFT(kernels=\"mdapy\")";
+    return "hipBLAS, hipFFT and hipSOLVER of ROCm, which train_mirap and DFT(kernels=\"vendor\") take (and the "
+           "FFT of a grid whose sizes are not products of 2, 3, 5 and 7), could not be loaded (" +
+           why + "): module load rocm, or ROCM_PATH the folder of ROCm; for DFT also kernels=\"mdapy\"";
 #else
-    return "NVIDIA's cuBLAS, cuFFT and cuSOLVER, which DFT(kernels=\"vendor\") takes (and the FFT of a grid "
-           "whose sizes are not products of 2, 3, 5 and 7), could not be loaded (" +
-           why + "): pip install \"mdapy[cuda12-vendor]\", or DFT(kernels=\"mdapy\")";
+    return "NVIDIA's cuBLAS, cuFFT and cuSOLVER, which train_mirap and DFT(kernels=\"vendor\") take (and the "
+           "FFT of a grid whose sizes are not products of 2, 3, 5 and 7), could not be loaded (" +
+           why + "): pip install \"mdapy[cuda12-vendor]\"; for DFT also kernels=\"mdapy\"";
 #endif
 }
 

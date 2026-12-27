@@ -40,6 +40,7 @@ Most users need nothing more. The rest depends on what you want to do:
 | You want to | Install |
 |---|---|
 | run potentials, molecular dynamics or the DFT on an NVIDIA GPU | [`pip install "mdapy[cuda12]"`](#on-a-gpu) |
+| also train potentials on an NVIDIA GPU | [`pip install "mdapy[cuda12-vendor]"`](#nvidias-libraries-for-the-dft) |
 | run them on an AMD GPU | [`pip install "mdapy[rocm6]"`](#potentials-dynamics-and-dft-on-an-amd-gpu) |
 | exchange structures with ASE, freud, pymatgen or OVITO, or use the potentials of LAMMPS | [the other program](#exchange-with-other-programs) |
 | use a model written in PyTorch as a potential | [`pip install "mdapy[torch]"`](../simulation/potentials/torch.md) |
@@ -110,14 +111,18 @@ GPU, and this does not need the packages above:
 
 Without a GPU, or in a build without the headers on Linux, pictures are traced on the CPU.
 
-### NVIDIA's libraries for the DFT
+### NVIDIA's libraries for training and for the DFT { #nvidias-libraries-for-the-dft }
 
-You can skip this section unless you want `DFT(kernels="vendor")`. By default the DFT
-computes with MDAPY's own kernels and needs no other library. With `kernels="vendor"` it
-uses the libraries cuBLAS, cuFFT and cuSOLVER of CUDA 12 instead. There are two reasons to
-do so: to compare the two, or to compute on an FFT grid that you give yourself and whose
-sizes are not products of 2, 3, 5 and 7. `mdapy-cuda12` does not contain these libraries.
-The extra `cuda12-vendor` installs them together with it:
+Two parts of MDAPY use NVIDIA's own libraries, which `mdapy-cuda12` does not contain:
+
+- **[`train_mirap`](../mlip/training.md)** multiplies its matrices with cuBLAS, and
+  [`ActiveLearning`](../mlip/active-learning.md) trains with it.
+- **`DFT(kernels="vendor")`** uses cuBLAS, cuFFT and cuSOLVER of CUDA 12. By default the DFT
+  computes with MDAPY's own kernels and needs no other library. There are two reasons to
+  change that: to compare the two, or to compute on an FFT grid that you give yourself and
+  whose sizes are not products of 2, 3, 5 and 7.
+
+The extra `cuda12-vendor` installs these libraries together with `mdapy-cuda12`:
 
 ```bash
 pip install "mdapy[cuda12-vendor]"
@@ -129,15 +134,15 @@ pip install "mdapy[cuda12-vendor]"
   x86-64 and on Linux x86-64 and ARM.
 - **Size:** the libraries are large, about 1.6 GB to download and 2.3 GB installed. They
   are NVIDIA's own packages on PyPI. A PyTorch built for CUDA 12 installs the same ones,
-  and beside it the DFT needs nothing more.
+  and beside it MDAPY needs nothing more.
 - **Where MDAPY looks for them:** first in the folder `nvidia` of the Python environment,
   where `pip` puts them, then where the system finds libraries (`LD_LIBRARY_PATH` and the
   system folders). They are loaded when they are first asked for. If they are missing,
-  `DFT(kernels="vendor")` raises an error that names the command above.
+  `train_mirap` and `DFT(kernels="vendor")` raise an error that names the command above.
 
-On an AMD GPU, `kernels="vendor"` needs no extra. It loads hipBLAS, hipFFT and hipSOLVER
-from the ROCm of the machine, which it looks for in `LD_LIBRARY_PATH`, `$ROCM_PATH/lib`
-and `/opt/rocm/lib`.
+On an AMD GPU, neither needs an extra. MDAPY loads hipBLAS, hipFFT and hipSOLVER from the
+ROCm of the machine, which it looks for in `LD_LIBRARY_PATH`, `$ROCM_PATH/lib` and
+`/opt/rocm/lib`.
 
 ## Exchange with other programs
 
@@ -218,10 +223,10 @@ pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON
 - The DFT is built only if you also add `-Ccmake.define.MDAPY_DFT=ON`. It becomes the
   module `mdapy._dft`, and its build needs the headers of cuBLAS, cuFFT and cuSOLVER from
   the toolkit.
-- `DFT(kernels="vendor")` loads these three libraries when it is first used, in the CUDA
-  version of the build. It takes them from NVIDIA's packages if they are installed, then
-  from the system, and then from the toolkit of the build. For CUDA 12 the packages are
-  `pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12`.
+- `train_mirap` and `DFT(kernels="vendor")` load these libraries when they are first used,
+  in the CUDA version of the build. They take them from NVIDIA's packages if they are
+  installed, then from the system, and then from the toolkit of the build. For CUDA 12 the
+  packages are `pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12`.
 
 **For an AMD GPU**, the package `mdapy-rocm6` is built from a clone of the repository.
 `CMAKE_HIP_ARCHITECTURES` names the GPUs, here the Instinct MI200 series:

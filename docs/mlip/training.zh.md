@@ -1,7 +1,7 @@
 <!-- needs: gpu -->
 # 训练模型
 
-如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 `train_mirap` 训练出 [MIRAP](../simulation/potentials/mirap.md) 势函数。训练需要一块 NVIDIA 或 AMD 的 [GPU](../getting-started/installation.md#on-a-gpu)，不需要 PyTorch。
+如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 `train_mirap` 训练出 [MIRAP](../simulation/potentials/mirap.md) 势函数。训练需要一块 NVIDIA 或 AMD 的 [GPU](../getting-started/installation.md#on-a-gpu)，不需要 PyTorch。在 NVIDIA GPU 上，请用 `pip install "mdapy[cuda12-vendor]"` 安装 MDAPY，因为训练要用到 [NVIDIA 的 cuBLAS](../getting-started/installation.md#nvidias-libraries-for-the-dft)。
 
 不一定要从零开始：
 
@@ -238,6 +238,7 @@ X 需要的显存多得多。在金属上的一次训练，每步 32 个构型�
 
 | 错误 | 什么情况下出现 |
 |---|---|
+| `RuntimeError` | 缺少 cuBLAS。用 `pip install "mdapy[cuda12-vendor]"` 安装 |
 | `InvalidParameter` | 没有 GPU，或者 MDAPY 没有 [GPU 部分](../getting-started/installation.md#on-a-gpu) |
 | | 某项设置无效，或者只有 mirap 支持 |
 | | 所有构型都没有标签 |
@@ -250,4 +251,4 @@ X 需要的显存多得多。在金属上的一次训练，每步 32 个构型�
 !!! quote "请引用"
     MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 98018ef668b7 -->
+<!-- translated from 6f62ec515e3b -->

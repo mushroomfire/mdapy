@@ -7,6 +7,9 @@
   features of the ghosts. The ghosts of the released models reach 6 Å and the skin, and no longer
   52 Å. With 16,384 atoms, a step takes 1052 ms on one V100 (PCIe), 543 ms on two and 288 ms on
   four. Before, it took 3066 ms on two and 7945 ms on four. The results are the same to rounding.
+- Fixed: the documentation did not say that `train_mirap` needs cuBLAS on an NVIDIA GPU, and the
+  error without it spoke only of the DFT. Both now name `pip install "mdapy[cuda12-vendor]"`,
+  which also helps with 2.4.0rc1.
 
 ## 2.4.0rc1
 

@@ -15,7 +15,6 @@ import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import (
     EAM,
-    LennardJones,
     Morse,
     Overlay,
     SpinHamiltonian,
@@ -356,7 +355,3 @@ def arrivals(on, steps):
     (a, _), (b, _) = out
     assert len(a) == len(b) > len(film)
     assert away(a, b) < 1e-7
-
-
-def argon(**options):
-    return LennardJones({"Ar": (0.0104, 3.405)}, 8.5, shift=True, **options)

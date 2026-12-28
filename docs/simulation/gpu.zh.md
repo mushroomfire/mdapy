@@ -113,16 +113,16 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 其他能用 GPU 的计算器，例如[平面波 DFT](../dft/dft.md) 和 PyTorch 模型，只在 GPU 上计算力，原子由 CPU 来移动。与计算这些力相比，移动原子几乎不花时间。
 
-有一条限制比 CPU 上更严：在每个周期方向上，盒子的厚度都必须大于势函数的截断半径加上 1 Å 的 skin。模拟的每一步都要满足这个条件，恒压器改变盒子时也不例外。盒子太薄时，请改在 CPU 上运行，或者先[复制盒子](../structures/build/transform.md)。盒子厚度满足这个条件但不到它的两倍，没有关系，这时一个原子会与同一个近邻的多个镜像相互作用，和 CPU 上一样。
+盒子可以是任意大小，最小可以是只有一个原子的晶胞，结果与 CPU 上相同。当盒子在某个周期方向上比截断半径加 skin 还薄时，GPU 在上面所说的超胞中计算力。模拟过程中，恒压器可以让盒子越过这个界限，变薄或变厚都可以。这样薄的盒子，所用的时间与它的超胞差不多，所以只有几个原子时，CPU 可能更快。使用 `SpinHamiltonian` 的[自旋-晶格 MD](spin-lattice.md) 中，盒子这样薄时，磁矩由 CPU 来转动。[多块 GPU](processes.md#with-a-gpu-each) 不能分担这样的盒子。
 
 ## 错误 { #errors }
 
 用 `device="cuda"` 创建势函数时，如果 MDAPY 没有 GPU 部分、找不到 GPU，或者 `device`、`precision` 的值不在上面的表里，就会抛出 `InvalidParameter`。在 CPU 上指定 `"mixed"` 也会抛出这个错误。
 
-运行 `MolecularDynamics` 时，如果盒子在某个周期方向上太薄，会抛出 `InvalidParameter`；如果位置、能量或力不再是有限值，会抛出 `CalculationFailed`。
+运行 `MolecularDynamics` 时，如果位置、能量或力不再是有限值，会抛出 `CalculationFailed`。
 
 显存不够时会抛出 `MemoryError`，并告诉你申请了多少、还剩多少。这时可以减小体系，使用[多块 GPU](processes.md#with-a-gpu-each)；如果原来用的是双精度，还可以改用混合精度。
 
 GPU 上的模拟有多快，见 [GPU 上的分子动力学](../performance/gpu.md)。
 
-<!-- translated from fcfaf1f2d438 -->
+<!-- translated from 8c7ca7edb9c0 -->

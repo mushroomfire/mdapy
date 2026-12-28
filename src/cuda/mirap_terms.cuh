@@ -876,8 +876,8 @@ MirapProgram geometric(const MirapModel& m) {
 template <class Real>
 class Packed {
 public:
-    // values at target; with align, at a multiple of align numbers
-    void add(const Real** target, const std::vector<double>& values, std::size_t align = 1) {
+    // values at target, at a multiple of align numbers: by four, as the products read them
+    void add(const Real** target, const std::vector<double>& values, std::size_t align = 4) {
         if (values.empty()) {
             *target = nullptr;
             return;

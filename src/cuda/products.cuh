@@ -116,11 +116,11 @@ struct IntoParts {
     }
 };
 
-// Two blocks an SM at least: at most 128 registers a thread.
 template <class Real, bool ByColumns, class Load, class Store>
-__global__ void __launch_bounds__(kProductThreads, 2)
-    product_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
-                  const Real* b, std::int64_t pitch_b, Load load, Store store, int column_tiles) {
+__device__ __forceinline__ void product_tile(std::int64_t rows, std::int64_t pitch, int columns,
+                                             int depth, const Real* a, const Real* b,
+                                             std::int64_t pitch_b, Load load, Store store,
+                                             int column_tiles) {
     // (the parameters are changed for the slices only: a product in one go is
     // compiled as without them)
     if constexpr (std::is_same_v<Store, IntoParts<Real>>) {
@@ -231,6 +231,28 @@ __global__ void __launch_bounds__(kProductThreads, 2)
                                sum[4 * g + 3][y]};
             four(s, c);
         }
+    }
+}
+
+// The products of single precision that the tensor cores take over from
+// compute capability 8.0 (tensor_products.cuh) are left out of the code for it.
+template <class Real, bool ByColumns>
+constexpr bool on_tensor_cores() {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800 && !defined(MDAPY_GPU_HIP)
+    return std::is_same_v<Real, float> && !ByColumns;
+#else
+    return false;
+#endif
+}
+
+// Two blocks an SM at least: at most 128 registers a thread.
+template <class Real, bool ByColumns, class Load, class Store>
+__global__ void __launch_bounds__(kProductThreads, 2)
+    product_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
+                  const Real* b, std::int64_t pitch_b, Load load, Store store, int column_tiles) {
+    if constexpr (!on_tensor_cores<Real, ByColumns>()) {
+        product_tile<Real, ByColumns>(rows, pitch, columns, depth, a, b, pitch_b, load, store,
+                                      column_tiles);
     }
 }
 

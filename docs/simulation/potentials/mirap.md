@@ -163,7 +163,8 @@ a small one, and its results are the same to rounding.
 **Matrix products.** They take two thirds of the time. On an NVIDIA GPU under Linux, the
 library cuBLAS computes them if MDAPY finds it, either loaded in the process already, on the
 library path (from the CUDA toolkit) or in the package `nvidia-cublas-cu12`. Otherwise, and
-always under Windows, MDAPY uses its own kernels, which make a run slower by a fifth.
+always under Windows, MDAPY uses its own kernels. On a V100 a run then takes only 1 to 3 %
+longer, so you do not need to install cuBLAS.
 
 You can change both with environment variables, which MDAPY reads when it prepares a model:
 

@@ -3,9 +3,7 @@
 
 If you have structures with known energies and forces, usually from DFT, `train_mirap`
 turns them into a [MIRAP](../simulation/potentials/mirap.md) potential. You need one
-NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch. On an
-NVIDIA GPU, training is faster with [cuBLAS
-installed](../getting-started/installation.md#nvidias-libraries-for-the-dft).
+NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch.
 
 You may not have to start from nothing:
 

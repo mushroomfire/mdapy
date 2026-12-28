@@ -112,15 +112,12 @@ Without a GPU, or in a build without the headers on Linux, pictures are traced o
 
 ### NVIDIA's libraries for the DFT
 
-You can skip this section unless you want `DFT(kernels="vendor")` or faster
-[training](../mlip/training.md) of MIRAP potentials. By default the DFT
+You can skip this section unless you want `DFT(kernels="vendor")`. By default the DFT
 computes with MDAPY's own kernels and needs no other library. With `kernels="vendor"` it
 uses the libraries cuBLAS, cuFFT and cuSOLVER of CUDA 12 instead. There are two reasons to
 do so: to compare the two, or to compute on an FFT grid that you give yourself and whose
 sizes are not products of 2, 3, 5 and 7. `mdapy-cuda12` does not contain these libraries.
-The extra `cuda12-vendor` installs them together with it. `train_mirap` uses cuBLAS
-whenever it finds it: on a V100, training then takes about three quarters of the time for
-size M and two thirds for size X, with the same result to rounding.
+The extra `cuda12-vendor` installs them together with it.
 
 ```bash
 pip install "mdapy[cuda12-vendor]"
@@ -141,6 +138,10 @@ pip install "mdapy[cuda12-vendor]"
 On an AMD GPU, `kernels="vendor"` needs no extra. It loads hipBLAS, hipFFT and hipSOLVER
 from the ROCm of the machine, which it looks for in `LD_LIBRARY_PATH`, `$ROCM_PATH/lib`
 and `/opt/rocm/lib`.
+
+[Training](../mlip/training.md) and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x)
+need none of these libraries either. They use cuBLAS where they find it, but on a V100 this
+saves only 1 to 3 % of the time, so it is not worth installing for speed.
 
 ## Exchange with other programs
 

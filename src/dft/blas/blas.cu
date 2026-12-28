@@ -493,6 +493,70 @@ __global__ void built_kernel(int* built) {
 }
 #endif
 
+// Where a value of op(a) or op(b) is: that of term t and row (column) r at
+// r of + t next.
+struct SingleSteps {
+    long long of, next;
+};
+
+SingleSteps single_steps(bool terms_along, long long ld) {
+    return terms_along ? SingleSteps{ld, 1} : SingleSteps{1, ld};
+}
+
+// Results of few values and long sums: a block sums segment blockIdx.x of value
+// blockIdx.y of the result, each thread every 256th term, into partial.
+constexpr int kThinTerms = 16 * cuda::kSingleThreads;  // of a block
+__global__ void __launch_bounds__(cuda::kSingleThreads)
+    single_thin_kernel(const cuda::SingleProduct g, const SingleSteps sa, const SingleSteps sb,
+                       const float* __restrict__ a, const float* __restrict__ b, float* partial) {
+    __shared__ float shared[cuda::kSingleThreads];
+    const int tid = static_cast<int>(threadIdx.x), i = blockIdx.y % g.m, j = blockIdx.y / g.m;
+    const long long first = blockIdx.x * static_cast<long long>(kThinTerms) + tid;
+    a += i * sa.of + first * sa.next;
+    b += j * sb.of + first * sb.next;
+    float sum = 0.0f;
+#pragma unroll 1
+    for (int q0 = 0; q0 < 16; q0 += 8) {
+        float x[8], y[8];
+#pragma unroll
+        for (int q = 0; q < 8; ++q) {
+            const long long t = (q0 + q) * cuda::kSingleThreads;
+            const bool in = first + t < g.k;
+            x[q] = in ? a[t * sa.next] : 0.0f;
+            y[q] = in ? b[t * sb.next] : 0.0f;
+        }
+#pragma unroll
+        for (int q = 0; q < 8; ++q) sum += x[q] * y[q];
+    }
+    shared[tid] = sum;
+    for (int half = cuda::kSingleThreads / 2; half > 0; half /= 2) {
+        MDAPY_SYNC_BLOCK();
+        if (tid < half) shared[tid] += shared[tid + half];
+    }
+    MDAPY_SYNC_BLOCK();
+    if (tid == 0) partial[(static_cast<long long>(blockIdx.x) * g.n + j) * g.m + i] = shared[0];
+}
+
+// Narrow results of few terms: a thread sums a value from memory.
+constexpr int kFewTerms = 8;
+__global__ void single_few_kernel(const cuda::SingleProduct g, const SingleSteps sa, const SingleSteps sb,
+                                  const float alpha, const float beta, const float* __restrict__ a,
+                                  const float* __restrict__ b, float* c) {
+    const long long e = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
+    if (e >= static_cast<long long>(g.m) * g.n) return;
+    const long long i = e % g.m, j = e / g.m;
+    float x[kFewTerms], y[kFewTerms];
+#pragma unroll
+    for (int t = 0; t < kFewTerms; ++t) {
+        x[t] = t < g.k ? a[i * sa.of + t * sa.next] : 0.0f;
+        y[t] = t < g.k ? b[j * sb.of + t * sb.next] : 0.0f;
+    }
+    float sum = 0.0f;
+#pragma unroll
+    for (int t = 0; t < kFewTerms; ++t) sum += x[t] * y[t];
+    float* to = c + i + j * g.ldc;
+    *to = beta != 0.0f ? alpha * sum + beta * *to : alpha * sum;
+}
 
 // c = alpha (the sum of the partial results, in their order) + beta c
 template <class S>
@@ -1008,11 +1072,11 @@ void Blas::single_gemm(const cuda::SingleProduct& product, bool trans_a, bool tr
     cuda::SingleProduct g = product;
     const int form = small_tiles_ == 0 || small_tiles_ == 1 ? small_tiles_ : -1;
     const int most = most_segments_ > 0 ? most_segments_ : 256;
-    const cuda::SingleSteps steps_a = cuda::single_steps(trans_a, g.lda), steps_b = cuda::single_steps(!trans_b, g.ldb);
+    const SingleSteps steps_a = single_steps(trans_a, g.lda), steps_b = single_steps(!trans_b, g.ldb);
     const long long values = static_cast<long long>(g.m) * g.n;
     const bool plain = g.batch == 1 && form < 0;
-    if (plain && g.k <= cuda::kFewTerms && (g.m <= kNarrow || g.n <= kNarrow)) {
-        cuda::single_few_kernel<<<blocks(values, kThreads), kThreads>>>(g, steps_a, steps_b, alpha, beta, a, b, c);
+    if (plain && g.k <= kFewTerms && (g.m <= kNarrow || g.n <= kNarrow)) {
+        single_few_kernel<<<blocks(values, kThreads), kThreads>>>(g, steps_a, steps_b, alpha, beta, a, b, c);
         check_cuda(cudaGetLastError(), "a product of few terms");
         return;
     }
@@ -1026,10 +1090,10 @@ void Blas::single_gemm(const cuda::SingleProduct& product, bool trans_a, bool tr
         return reinterpret_cast<float*>(partial_.data());
     };
     if (plain && most > 1 && values <= kThinValues && g.k >= kThinLeast) {
-        g.segments = (g.k - 1) / cuda::kThinTerms + 1;
+        g.segments = (g.k - 1) / kThinTerms + 1;
         float* partial = partials();
-        cuda::single_thin_kernel<<<dim3(static_cast<unsigned>(g.segments), static_cast<unsigned>(values)),
-                                   cuda::kSingleThreads>>>(g, steps_a, steps_b, a, b, partial);
+        single_thin_kernel<<<dim3(static_cast<unsigned>(g.segments), static_cast<unsigned>(values)),
+                             cuda::kSingleThreads>>>(g, steps_a, steps_b, a, b, partial);
         check_cuda(cudaGetLastError(), "a product of long sums");
         gather(partial);
         return;

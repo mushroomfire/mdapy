@@ -56,6 +56,7 @@
 #include "cuda/neighbors.cuh"
 #include "cuda/products.cuh"
 #include "cuda/tensor_products.cuh"
+#include "cuda/warpgroup_products.cuh"
 #if defined(MDAPY_MIRAP_READOUTS)
 #include "cuda/mirap_readouts/readouts.h"
 #endif
@@ -4819,8 +4820,8 @@ private:
 
     // The products (products.cuh), in slices of their depth for few atoms; in
     // single precision on the tensor cores where there are any
-    // (tensor_products.cuh), which read the activations of a layer from
-    // input_bar, not in use before the products backwards.
+    // (tensor_products.cuh, warpgroup_products.cuh), which read the activations
+    // of a layer from input_bar, not in use before the products backwards.
     template <class Load, class Store>
     void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
                  const Real* b, Load load, Store store) {
@@ -4833,6 +4834,10 @@ private:
                     mirap_activate<<<blocks((rows + 3) / 4 * depth), kBlock>>>(rows, pitch, depth, a,
                                                                               input_bar_.data());
                     MDAPY_LAUNCHED();
+                }
+                if (columns > TensorShape::bn && warpgroup_products()) {
+                    warpgroup_product(rows, pitch, columns, depth, from, b, store, &parts_, &split_);
+                    return;
                 }
                 tensor_product(rows, pitch, columns, depth, from, b, store, &parts_);
                 return;
@@ -5237,6 +5242,9 @@ private:
     Buffer<double> fa_;
     Buffer<std::uint32_t> forced_;
     Buffer<Real> parts_;  // of the products
+#if !defined(MDAPY_GPU_HIP)
+    SplitWeights split_;
+#endif
     Buffer<unsigned long long> hbar_parts_;  // of mirap_message_backward
     Buffer<Real> work_, raw_, abar_, radj_, input_, input_bar_, directions_, fit_;
     // the message layers'

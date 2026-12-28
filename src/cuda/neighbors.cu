@@ -315,52 +315,79 @@ __global__ void moved(std::int64_t n, const double4a* x, const double4a* x0, dou
     out[i] = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
 }
 
-// The place of (j, i) in the list of j for each pair (i, j): the code of the
+// The place of (j, i) in the list of j for pair k of atom i: the code of the
 // reverse pair is 26 minus that of the pair, the cell around and the image
 // of the box both reversed; -1 where it is missing, which a list built from
-// the same distances both ways never has. A list built with cells holds the
-// pairs of an atom in the order of their packed values, by the cell around and
-// then the place, so that the place is found by halves.
-__global__ void find_reverse(std::int64_t n, bool ordered, const std::int32_t* indices,
+// the same distances both ways never has. Sorted, by halves (find_reverse).
+template <bool Sorted>
+__device__ __forceinline__ void reverse_of(std::int64_t n, std::int64_t i, int k,
+                                           const std::int32_t* indices,
+                                           const std::int32_t* counts, const std::int32_t* near,
+                                           std::int32_t* reverse, int* missing) {
+    const auto packed = static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
+    const std::int64_t j = packed & kIndexMask;
+    const std::uint32_t wanted =
+        static_cast<std::uint32_t>(i) | ((26u - (packed >> kIndexBits)) << kIndexBits);
+    const auto entry = [&](int m) {
+        return static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(m) * n + j]);
+    };
+    int found = -1, low = 0, high = counts[j];
+    if (near != nullptr) (k < near[i] ? high : low) = near[j];
+    while (Sorted && low + 1 < high) {  // wanted is in [low, high)
+        const int middle = (low + high) / 2;
+        (entry(middle) <= wanted ? low : high) = middle;
+    }
+    for (int m = low; m < high; ++m) {
+        if (entry(m) == wanted) {
+            found = m;
+            break;
+        }
+    }
+    reverse[static_cast<std::int64_t>(k) * n + i] = found;
+    if (found < 0) atomicExch(missing, 1);
+}
+
+// The reverses of a list built with cells, a thread for each atom: such a list
+// holds the pairs of an atom in the order of their packed values, by the cell
+// around and then the place, so that the place is found by halves.
+__global__ void find_reverse(std::int64_t n, const std::int32_t* indices,
                              const std::int32_t* counts, const std::int32_t* near,
                              std::int32_t* reverse, int* missing) {
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
     const int count = counts[i];
     for (int k = 0; k < count; ++k) {
-        const auto packed = static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
-        const std::int64_t j = packed & kIndexMask;
-        const std::uint32_t wanted =
-            static_cast<std::uint32_t>(i) | ((26u - (packed >> kIndexBits)) << kIndexBits);
-        const auto entry = [&](int m) {
-            return static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(m) * n + j]);
-        };
-        int found = -1, low = 0, high = counts[j];
-        if (near != nullptr) (k < near[i] ? high : low) = near[j];
-        while (ordered && low + 1 < high) {  // wanted is in [low, high)
-            const int middle = (low + high) / 2;
-            (entry(middle) <= wanted ? low : high) = middle;
-        }
-        for (int m = low; m < high; ++m) {
-            if (entry(m) == wanted) {
-                found = m;
-                break;
-            }
-        }
-        reverse[static_cast<std::int64_t>(k) * n + i] = found;
-        if (found < 0) atomicExch(missing, 1);
+        reverse_of<true>(n, i, k, indices, counts, near, reverse, missing);
     }
+}
+
+// Those of a list without cells, in no such order, of at most `most` pairs an
+// atom: a thread for each pair goes through the pairs of its neighbor. The
+// boxes are small, and a thread for each atom would go through the pairs of
+// all its neighbors, one after the other, with most of the device idle.
+__global__ void find_reverse_unsorted(std::int64_t n, int most, const std::int32_t* indices,
+                                      const std::int32_t* counts, const std::int32_t* near,
+                                      std::int32_t* reverse, int* missing) {
+    const std::int64_t t = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (t >= n * most) return;
+    const std::int64_t i = t % n;
+    const int k = static_cast<int>(t / n);
+    if (k < counts[i]) reverse_of<false>(n, i, k, indices, counts, near, reverse, missing);
 }
 
 }  // namespace
 
-void reverse_pairs(std::int64_t n, bool ordered, const std::int32_t* indices,
+void reverse_pairs(std::int64_t n, int most, bool ordered, const std::int32_t* indices,
                    const std::int32_t* counts, const std::int32_t* near,
                    std::int32_t* reverse, Buffer<int>& flag) {
     flag.resize(1);
     flag.zero();
-    find_reverse<<<blocks(n), kBlock>>>(n, ordered, indices, counts, near, reverse,
-                                        flag.data());
+    if (ordered) {
+        find_reverse<<<blocks(n), kBlock>>>(n, indices, counts, near, reverse, flag.data());
+    } else {
+        find_reverse_unsorted<<<blocks(n * most), kBlock>>>(n, most, indices, counts, near,
+                                                            reverse, flag.data());
+    }
     MDAPY_LAUNCHED();
     int missing = 0;
     flag.download(&missing, 1);
@@ -372,8 +399,8 @@ void reverse_pairs(std::int64_t n, bool ordered, const std::int32_t* indices,
 const std::int32_t* Neighbors::Impl::reversed() {
     if (reverse_build != builds) {
         reverse.resize(static_cast<std::size_t>(most) * static_cast<std::size_t>(n));
-        reverse_pairs(n, with_cells, indices.data(), counts.data(), nullptr, reverse.data(),
-                      found);
+        reverse_pairs(n, most, with_cells, indices.data(), counts.data(), nullptr,
+                      reverse.data(), found);
         reverse_build = builds;
     }
     return reverse.data();

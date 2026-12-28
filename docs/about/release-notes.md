@@ -5,6 +5,12 @@
 - Faster: `train_mirap` and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.
+- Faster: molecular dynamics of small systems with [MIRAP](../simulation/potentials/mirap.md) on
+  NVIDIA GPUs. The kernels now share the pairs of an atom, and the depth of a matrix product, among
+  more threads, so that a few hundred atoms keep the whole GPU at work. For 512 atoms of diamond at
+  3000 K in mixed precision, a step on an A100 takes 1.36 ms with the size XL, before 3.28 ms, and
+  0.51 ms with the size M, before 1.92 ms. From about 8000 atoms on a V100, the speed is as before.
+  The results are the same to rounding.
 
 ## 2.4.0rc2
 

@@ -1164,6 +1164,9 @@ class _Native:
         self.__baths: tuple = ()  # (control, damping) of each bath
         self.__prescribed = False  # whether controls set velocities
         self.__heat: list = []  # the heat each gave since the run began, eV
+        # the temperature the thermostat left at the end of the last step, or
+        # None where something else set the velocities since
+        self.__t_scaled: float | None = None
         self.__stopping: Any = None  # the ElectronicStopping of the run
         self.__electronic_loss = 0.0  # the energy it took since the run began, eV
         # the electrons of a TwoTemperature, kept after its run for the next;
@@ -2287,6 +2290,7 @@ class _Native:
             v -= (self.__masses @ v) / self.__masses.sum()
         else:
             v *= self.__movable[self.__rows]
+        self.__t_scaled = None
         self.__atoms.velocities = self.__to_frame(v)
         now = self.temperature()
         if temperature == 0.0 or not now > 0.0:
@@ -2361,6 +2365,7 @@ class _Native:
             self.__omega_mass *= ratio
             self.__etap_mass *= ratio
         self.__atoms.scale(math.sqrt(ratio))
+        self.__t_scaled = None
         self.__swap_counts = swaps
 
     # -- a run ---------------------------------------------------------------------
@@ -2371,6 +2376,7 @@ class _Native:
         again: in its middle, for a restart."""
         ensemble = run["ensemble"]
         self.__run = run
+        self.__t_scaled = None
         hugoniostat = ensemble == "nphug"
         thermostat = hugoniostat or (
             ensemble in ("nvt", "npt") and run["thermostat"] == "nose-hoover"
@@ -2936,6 +2942,20 @@ class _Native:
         for k in range(count):
             self.__one_step(k == count - 1 or self.__arriving(self.__step + 1))
 
+    @property
+    def __touched(self) -> bool:
+        """Whether something besides the thermostat changes the velocities, or
+        the atoms, between its half steps of two steps."""
+        return bool(
+            self.__pstat
+            or self.__prescribed
+            or self.__baths
+            or self.__exchanging
+            or self.__swapping is not None
+            or self.__deform is not None
+            or self.__depositing is not None
+        )
+
     # -- one step ------------------------------------------------------------------
 
     def __fraction(self, step: int) -> float:
@@ -2969,7 +2989,11 @@ class _Native:
         if self.__pstat:
             self.__nhc_press()
         if self.__nh:
-            now = self.temperature()
+            # the last step ended as this one begins, with half a step of the
+            # chain, which knows the temperature after it
+            now = self.__t_scaled
+            if now is None:
+                now = self.temperature()
             if self.__hugoniostat:  # the temperature that brings it to the Hugoniot
                 self.__target = now + self.__hugoniot()[0]
             else:
@@ -3025,6 +3049,7 @@ class _Native:
         if self.__nh:
             self.__t_current = self.temperature()
             self.__nhc_temp()
+            self.__t_scaled = None if self.__touched else self.__t_current
         if self.__pstat:
             self.__nhc_press()
         if self.__langevin:

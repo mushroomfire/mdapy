@@ -3,6 +3,7 @@ by atom: in double precision to rounding, in mixed precision to single
 precision; the neighbor list of the GPU against that of the processor, and
 when it is built again. Skipped without the GPU part of MDAPY or a device."""
 
+import math
 import re
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from mdapy.calculators import (
 from mdapy.calculators._base import HEAT_FLUX_TERMS
 from mdapy.errors import InvalidParameter
 from mdapy.neighbor import NeighborList
+from mdapy.transform import replicate
 
 from calculators.eam_files import write_funcfl, write_setfl
 from calculators.meam_files import CASES as MEAM_CASES
@@ -1131,6 +1133,29 @@ def test_mirap_of_many_moments(tmp_path, size):
     same_values(
         mirap_gpu(path, "double", system, species), mirap_cpu(path, system, species)
     )
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", ["zbl_takeover", "tier_s", "two_messages", "wide"])
+def test_mirap_of_many_atoms(tmp_path, precision, name):
+    """The kernels for many atoms: a crystal repeated until its atoms are many
+    for any device, each with the values of the processor for the crystal
+    alone. (The other systems here are of few, which others compute; the depth
+    of the products of wide is cut in slices for few.)"""
+    path = MIRAP_FILES / f"{name}.txt"
+    if name == "wide":
+        path = write_mirap(tmp_path / "model.txt", *SIZES["large"])
+    system, species = mirap_system()
+    repeat = (3, 3, 3)  # 13 500 atoms
+    many = replicate(system, repeat)
+    copies = math.prod(repeat)
+    expected = mirap_cpu(path, system, species)
+    for one, other in ((system, 1), (many, copies)):
+        got = mirap_gpu(path, precision, one, np.tile(species, other))
+        for a, b in zip(got, expected, strict=True):
+            scale = TOLERANCE[precision] * np.abs(b).max()
+            b = np.tile(b, (other,) + (1,) * (b.ndim - 1))
+            np.testing.assert_allclose(a, b, rtol=0, atol=scale)
 
 
 MAGNETIC = ["magnetic", "magnetic_message", "magnetic_wide"]

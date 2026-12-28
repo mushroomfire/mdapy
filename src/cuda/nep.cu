@@ -1103,7 +1103,7 @@ private:
                 nearby_most_ = found + found / 8 + 1;
             }
             reverse_.resize(nearby_.size());
-            reverse_pairs(l.n, l.with_cells, nearby_.data(), nearby_counts_.data(),
+            reverse_pairs(l.n, nearby_most_, l.with_cells, nearby_.data(), nearby_counts_.data(),
                           near_.data(), reverse_.data(), flag_);
             pairs_.nearby = nearby_.data();
             pairs_.nearby_counts = nearby_counts_.data();

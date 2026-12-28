@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <stdexcept>
 #include <type_traits>
 
 #include "cuda/device.cuh"
@@ -302,11 +303,35 @@ inline int product_slices(std::int64_t tiles, int depth) {
 #endif
 }
 
+#if !defined(MDAPY_GPU_HIP)
+// Asked for the capability its file was compiled for, never launched.
+__global__ static void tensor_built() {}
+#endif
+
+// Whether products run on the tensor cores (tensor_products.cuh): the device
+// and the kernels of this build for it are of compute capability 8.0 or later.
+static inline bool tensor_products() {
+#if defined(MDAPY_GPU_HIP)
+    return false;
+#else
+    static const bool there = [] {
+        cudaFuncAttributes built{};
+        MDAPY_CUDA(cudaFuncGetAttributes(&built, tensor_built));
+        return built.ptxVersion >= 80;
+    }();
+    return there;
+#endif
+}
+
 // parts: a buffer for the sums of the slices of the depth, or null for one slice.
 template <class Real, class Load, class Store>
 void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
              const Real* b, Load load, Store store, Buffer<Real>* parts = nullptr) {
     if (rows == 0 || columns == 0) return;
+    if constexpr (std::is_same_v<Real, float>) {
+        // its kernel is empty there (on_tensor_cores)
+        if (tensor_products()) throw std::logic_error("this product is one of the tensor cores");
+    }
     constexpr int kRows = 16 * ProductShape<Real>::tm, kColumns = 16 * ProductShape<Real>::tn;
     const int column_tiles = (columns + kColumns - 1) / kColumns;
     const std::int64_t tiles = (rows + kRows - 1) / kRows * column_tiles;

@@ -265,21 +265,6 @@ __global__ void __launch_bounds__(F::threads, F::per)
 #endif
 }
 
-// Asked for the capability this file was compiled for, never launched.
-__global__ static void tensor_built() {}
-
-// Whether products run on the tensor cores: the device and the kernels of this
-// build for it are of compute capability 8.0 or later. product_tiles is not
-// compiled for these (products.cuh).
-inline bool tensor_products() {
-    static const bool there = [] {
-        cudaFuncAttributes built{};
-        MDAPY_CUDA(cudaFuncGetAttributes(&built, tensor_built));
-        return built.ptxVersion >= 80;
-    }();
-    return there;
-}
-
 // The kernel for the product of slices blocks for each tile.
 template <class F, class Store>
 void launch_tensor(std::int64_t tiles, int slices, std::int64_t rows, std::int64_t pitch, int columns,

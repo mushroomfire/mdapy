@@ -33,7 +33,6 @@ python -c "import mdapy; mdapy.show_versions()"
 | 你想 | 安装 |
 |---|---|
 | 在 NVIDIA GPU 上运行势函数、分子动力学或 DFT | [`pip install "mdapy[cuda12]"`](#on-a-gpu) |
-| 还要在 NVIDIA GPU 上训练势函数 | [`pip install "mdapy[cuda12-vendor]"`](#nvidias-libraries-for-the-dft) |
 | 在 AMD GPU 上运行它们 | [`pip install "mdapy[rocm6]"`](#potentials-dynamics-and-dft-on-an-amd-gpu) |
 | 与 ASE、freud、pymatgen 或 OVITO 交换结构，或使用 LAMMPS 的势函数 | [相应的程序](#exchange-with-other-programs) |
 | 把用 PyTorch 写的模型用作势函数 | [`pip install "mdapy[torch]"`](../simulation/potentials/torch.md) |
@@ -87,24 +86,19 @@ python -c "import mdapy; mdapy.show_versions()"  # “GPU part” 一行给出�
 
 没有 GPU 时，或者在 Linux 上构建时没有头文件，图片在 CPU 上追踪。
 
-### 训练和 DFT 使用的 NVIDIA 库 { #nvidias-libraries-for-the-dft }
+### DFT 使用的 NVIDIA 库 { #nvidias-libraries-for-the-dft }
 
-MDAPY 有两处用到 NVIDIA 自己的库，而 `mdapy-cuda12` 不包含它们：
-
-- **[`train_mirap`](../mlip/training.md)** 用 cuBLAS 做矩阵乘法，[`ActiveLearning`](../mlip/active-learning.md) 也用它来训练。
-- **`DFT(kernels="vendor")`** 使用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。改用这些库有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。
-
-可选依赖 `cuda12-vendor` 会把这些库和 `mdapy-cuda12` 一起安装：
+除非你想用 `DFT(kernels="vendor")`，或者想更快地[训练](../mlip/training.md) MIRAP 势函数，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 `kernels="vendor"` 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。`mdapy-cuda12` 不包含这些库。可选依赖 `cuda12-vendor` 会把这个包和这些库一起安装。只要能找到 cuBLAS，`train_mirap` 就会用它：在 V100 上，M 的训练时间约为原来的四分之三，X 约为三分之二，结果只有舍入上的差别。
 
 ```bash
 pip install "mdapy[cuda12-vendor]"
 ```
 
 - **安装的内容：** `mdapy-cuda12`，然后是 `nvidia-cublas-cu12`、`nvidia-cufft-cu12` 和 `nvidia-cusolver-cu12`，以及它们依赖的包，例如 cuSOLVER 所需的 `nvidia-cusparse-cu12` 和 `nvidia-nvjitlink-cu12`。它适用于 x86-64 的 Windows，以及 x86-64 和 ARM 的 Linux。
-- **大小：** 这些库很大，下载约 1.6 GB，安装后约 2.3 GB。它们是 NVIDIA 自己在 PyPI 上发布的包。为 CUDA 12 构建的 PyTorch 安装的也是这些包，在装有它的环境中，MDAPY 不需要再装别的。
-- **MDAPY 在哪里找它们：** 先在 Python 环境的 `nvidia` 文件夹中找，`pip` 把它们放在那里；再到系统查找库的地方找（`LD_LIBRARY_PATH` 和系统文件夹）。它们在第一次用到时加载。如果找不到，`train_mirap` 和 `DFT(kernels="vendor")` 会抛出错误，其中写出上面的命令。
+- **大小：** 这些库很大，下载约 1.6 GB，安装后约 2.3 GB。它们是 NVIDIA 自己在 PyPI 上发布的包。为 CUDA 12 构建的 PyTorch 安装的也是这些包，在装有它的环境中，DFT 不需要再装别的。
+- **MDAPY 在哪里找它们：** 先在 Python 环境的 `nvidia` 文件夹中找，`pip` 把它们放在那里；再到系统查找库的地方找（`LD_LIBRARY_PATH` 和系统文件夹）。它们在第一次用到时加载。如果找不到，`DFT(kernels="vendor")` 会抛出错误，其中写出上面的命令。
 
-在 AMD GPU 上，两者都不需要可选依赖。MDAPY 从机器上的 ROCm 加载 hipBLAS、hipFFT 和 hipSOLVER，在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找。
+在 AMD GPU 上，`kernels="vendor"` 不需要可选依赖。它从机器上的 ROCm 加载 hipBLAS、hipFFT 和 hipSOLVER，在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找。
 
 ## 与其他程序交换数据 { #exchange-with-other-programs }
 
@@ -172,7 +166,7 @@ pip install mdapy --no-binary mdapy -Ccmake.define.MDAPY_CUDA=ON
 
 - GPU 部分为本机的 GPU 编译。对于其他 GPU，例如集群的 GPU，请加上类似 `-Ccmake.define.CMAKE_CUDA_ARCHITECTURES="80;86;90"` 的选项。
 - 只有再加上 `-Ccmake.define.MDAPY_DFT=ON`，才构建 DFT。它成为模块 `mdapy._dft`，构建需要工具包中 cuBLAS、cuFFT 和 cuSOLVER 的头文件。
-- `train_mirap` 和 `DFT(kernels="vendor")` 在第一次使用时加载这些库，CUDA 版本与构建时相同。如果装有 NVIDIA 的包，就从中加载，其次从系统加载，最后从构建所用的工具包加载。对于 CUDA 12，这些包用 `pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12` 安装。
+- `DFT(kernels="vendor")` 在第一次使用时加载这三个库，CUDA 版本与构建时相同。如果装有 NVIDIA 的包，就从中加载，其次从系统加载，最后从构建所用的工具包加载。对于 CUDA 12，这些包用 `pip install nvidia-cublas-cu12 nvidia-cufft-cu12 nvidia-cusolver-cu12` 安装。
 
 **对于 AMD GPU**，`mdapy-rocm6` 包由仓库的克隆构建。`CMAKE_HIP_ARCHITECTURES` 指定 GPU，这里是 Instinct MI200 系列：
 
@@ -223,4 +217,4 @@ python -c "import polars; print(polars.get_index_type())"   # UInt64
 
 要开发 MDAPY 本身，请用 `pip install -e ".[dev,docs]"` 安装克隆的仓库。[参与贡献](../about/contributing.md#development-setup)说明其中的可选依赖、各种命令，以及测试所对照的程序。
 
-<!-- translated from 2844a71090d2 -->
+<!-- translated from bb1a5c3a3a08 -->

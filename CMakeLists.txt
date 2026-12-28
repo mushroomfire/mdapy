@@ -200,6 +200,6 @@ if(MDAPY_DFT)
   endif()
   set(MDAPY_DFT_PACKAGE mdapy)
   include(cmake/dft.cmake)
-  # the training of MIRAP models, with the DFT's loader of cuBLAS
+  # the training of MIRAP models, with the DFT's matrix products
   include(cmake/train.cmake)
 endif()

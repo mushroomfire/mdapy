@@ -99,7 +99,7 @@ struct Maps {
         reverse(map, inputs, columns, gy.d, ldy, gx.d, ldx, add);
     }
     // bar (outputs, pitch) += the derivative of sum gy x^T over the columns:
-    // the gradient by the weights of y = W x, by cuBLAS alone.
+    // the gradient by the weights of y = W x, by the gemm alone.
     void gradient(int inputs, int outputs, std::int64_t columns, JetsIn<R> x, std::int64_t ldx,
                   JetsIn<R> gy, std::int64_t ldy, R* bar, int pitch) {
         if (columns == 0) return;

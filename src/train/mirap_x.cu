@@ -299,7 +299,7 @@ private:
     void check_products() {
         if (blas_.failed == 0) return;
         const int status = std::exchange(blas_.failed, 0);
-        throw std::runtime_error("a matrix product of cuBLAS failed: status " + std::to_string(status));
+        throw std::runtime_error("a matrix product failed: status " + std::to_string(status));
     }
 
     template <class T>

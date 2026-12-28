@@ -608,7 +608,7 @@ void OneCenter::set_axis(const double* axis, int terms) {
 
 void OneCenter::gemm(bool trans_b, int m, int n, int k, const double* a, int lda, long long stride_a,
                      const double* b, int ldb, double beta, double* c, int ldc, long long stride_c, int batch) {
-    blas_.gemm_batched(trans_b ? Op::T : Op::N, m, n, k, a, lda, stride_a, b, ldb, beta, c, ldc, stride_c, batch);
+    blas_.gemm_batched(Op::N, trans_b ? Op::T : Op::N, m, n, k, a, lda, stride_a, b, ldb, 0, beta, c, ldc, stride_c, batch);
 }
 
 double OneCenter::compute(const std::vector<std::vector<double>>& becsum, std::vector<std::vector<double>>& d,

@@ -5,8 +5,8 @@
 
 # The training of MIRAP models on the GPU, the module _train, beside the module
 # _dft and built with it (after dft.cmake): the target mdapy_dft brings the
-# API, CUDA or HIP, its runtime and the loader of cuBLAS (hipBLAS), which the
-# module loads at its first use. It is installed in MDAPY_DFT_PACKAGE.
+# API, CUDA or HIP, its runtime and the matrix products (dft/blas), MDAPY's own.
+# It is installed in MDAPY_DFT_PACKAGE.
 set(MDAPY_TRAIN_KERNELS "${CMAKE_CURRENT_SOURCE_DIR}/src/train/gradient.cu"
                         "${CMAKE_CURRENT_SOURCE_DIR}/src/train/mirap_x.cu"
                         "${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/memory.cu")

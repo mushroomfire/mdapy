@@ -5,9 +5,9 @@
 //
 // The backend of calculators/mirap_gradient.h on the GPU: a kernel of a thread
 // for each item or a block for the team of an atom, and the matrix products of
-// cuBLAS, loaded at its first use as the DFT does (dft/core/vendor.h). On the
-// default stream of the calling thread, as which this file is compiled
-// (--default-stream per-thread).
+// the DFT (dft/blas/blas.h), MDAPY's own or, where it is installed, those of
+// cuBLAS. On the default stream of the calling thread, as which this file is
+// compiled (--default-stream per-thread).
 
 // first: with HIP it declares the barrier and the atomic sums that the templates
 // of mirap_gradient.h call, which the compiler of CUDA knows without a header
@@ -21,6 +21,7 @@
 #include <string>
 
 #include "cuda/out_of_memory.h"
+#include "dft/blas/blas.h"
 #include "dft/core/check.h"
 #include "dft/core/device.h"
 #include "train/mirap_x.h"
@@ -72,11 +73,7 @@ public:
         dft::DeviceArray<double> data_;
     };
 
-    Gpu() {
-        check(cublasCreate(&blas_), "cublasCreate");
-        check(cublasSetStream(blas_, cudaStreamPerThread), "cublasSetStream");
-    }
-    ~Gpu() { cublasDestroy(blas_); }
+    Gpu() = default;
     Gpu(const Gpu&) = delete;
     Gpu& operator=(const Gpu&) = delete;
 
@@ -131,53 +128,43 @@ public:
         for (const std::int64_t n : {count, rows, columns, depth, a_row, b_row, c_row}) {
             if (n > INT_MAX) throw std::runtime_error("a matrix product beyond 2^31 - 1 rows");
         }
-        const T one = 1, factor = add ? 1 : 0;
-        const auto op_b = tb ? CUBLAS_OP_T : CUBLAS_OP_N, op_a = ta ? CUBLAS_OP_T : CUBLAS_OP_N;
-        const int m = static_cast<int>(columns), n = static_cast<int>(rows), k = static_cast<int>(depth);
-        const int lb = static_cast<int>(b_row), la = static_cast<int>(a_row), lc = static_cast<int>(c_row);
-        const int batch = static_cast<int>(count);
-        cublasStatus_t status;
-        if constexpr (std::is_same_v<T, float>) {
-            status = count == 1 ? cublasSgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc)
-                                : cublasSgemmStridedBatched(blas_, op_b, op_a, m, n, k, &one, b, lb, b_step, a, la,
-                                                            a_step, &factor, c, lc, c_step, batch);
-        } else {
-            status = count == 1 ? cublasDgemm(blas_, op_b, op_a, m, n, k, &one, b, lb, a, la, &factor, c, lc)
-                                : cublasDgemmStridedBatched(blas_, op_b, op_a, m, n, k, &one, b, lb, b_step, a, la,
-                                                            a_step, &factor, c, lc, c_step, batch);
-        }
-        check(status, "a matrix product of cuBLAS");
+        blas_.gemm_batched(tb ? dft::Op::T : dft::Op::N, ta ? dft::Op::T : dft::Op::N, static_cast<int>(columns),
+                           static_cast<int>(rows), static_cast<int>(depth), b, static_cast<int>(b_row), b_step, a,
+                           static_cast<int>(a_row), a_step, add ? T(1) : T(0), c, static_cast<int>(c_row), c_step,
+                           static_cast<int>(count));
     }
 
     template <class Real>
     std::unique_ptr<calculators::training::EquivariantTraining<Real>> equivariant(
         const calculators::training::Architecture& a, const calculators::training::Layout& at) {
         MatrixProducts products;
-        products.handle = blas_;
-        products.sgemm = [](void* handle, int ta, int tb, int m, int n, int k, const float* alpha, const float* a_,
-                            int lda, const float* b, int ldb, const float* beta, float* c, int ldc) {
-            return static_cast<int>(cublasSgemm(static_cast<cublasHandle_t>(handle), ta ? CUBLAS_OP_T : CUBLAS_OP_N,
-                                                tb ? CUBLAS_OP_T : CUBLAS_OP_N, m, n, k, alpha, a_, lda, b, ldb, beta,
-                                                c, ldc));
-        };
-        products.dgemm = [](void* handle, int ta, int tb, int m, int n, int k, const double* alpha, const double* a_,
-                            int lda, const double* b, int ldb, const double* beta, double* c, int ldc) {
-            return static_cast<int>(cublasDgemm(static_cast<cublasHandle_t>(handle), ta ? CUBLAS_OP_T : CUBLAS_OP_N,
-                                                tb ? CUBLAS_OP_T : CUBLAS_OP_N, m, n, k, alpha, a_, lda, b, ldb, beta,
-                                                c, ldc));
-        };
+        products.handle = &blas_;
+        products.sgemm = product<float>;
+        products.dgemm = product<double>;
         return train::equivariant<Real>(a, at, products);
     }
 
 private:
-    static void check(cublasStatus_t status, const char* call) {
-        if (status != CUBLAS_STATUS_SUCCESS) {
-            throw std::runtime_error(std::string(call) + " failed: status " +
-                                     std::to_string(static_cast<int>(status)));
+    template <class T>
+    static int product(void* blas, int ta, int tb, int m, int n, int k, const T* alpha, const T* a, int lda,
+                       const T* b, int ldb, const T* beta, T* c, int ldc) {
+        static_cast<dft::Blas*>(blas)->gemm(ta ? dft::Op::T : dft::Op::N, tb ? dft::Op::T : dft::Op::N, m, n, k,
+                                            *alpha, a, lda, b, ldb, *beta, c, ldc);
+        return 0;
+    }
+
+    // cuBLAS (hipBLAS with HIP) where it is found, faster at the many small
+    // products of a step; the same sums to rounding.
+    static dft::Kernels kernels() {
+        try {
+            dft::vendor::blas();
+            return dft::Kernels::Vendor;
+        } catch (const std::runtime_error&) {
+            return dft::Kernels::Mdapy;
         }
     }
 
-    cublasHandle_t blas_{};
+    dft::Blas blas_{kernels()};
 };
 
 }  // namespace

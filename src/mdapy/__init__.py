@@ -8,7 +8,7 @@
 AI assistants: read ``.agents/skills/mdapy/SKILL.md`` in the folder of this package first.
 """
 
-__version__ = "2.4.0rc1"
+__version__ = "2.4.0rc2"
 
 from mdapy import (
     analysis,

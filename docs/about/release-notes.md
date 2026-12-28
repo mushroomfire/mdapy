@@ -1,6 +1,9 @@
 # Release notes
 
-## Unreleased
+## 2.4.0rc2
+
+The second release candidate of MDAPY 2.4. It corrects two things that did not work in 2.4.0rc1,
+and MIRAP-X is much faster on several GPUs. No result of 2.4.0rc1 changes.
 
 - Faster: molecular dynamics with [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) on several
   GPUs. Each GPU now computes the message layers only for its own atoms, and the GPUs exchange the

@@ -1117,10 +1117,13 @@ def same_values(a, b):
 # channels of the degrees, ranks of the probes and neurons: of values that fit
 # in the shared memory of a block with 32 atoms in double precision, 71 kB, and
 # not on every device, 121 kB; and of values that just fit in 96 kB with 32 atoms
-# and with 16, whose features are staged in many parts
+# and with 16, whose features are staged in many parts; and many neurons, whose
+# products take the tensor cores of the devices that have them, in blocks that
+# the numbers of neurons fill only in part
 SIZES = {
     "fits": ((8, 12, 8, 6, 4), (4, 4, 3, 3), (16,)),
     "large": ((32, 20, 16, 12, 8), (10, 6, 4, 3), (40, 32, 24)),
+    "neurons": ((32, 20, 16, 12, 8), (10, 6, 4, 3), (384, 200, 129)),
     "most of 32": ((32, 24, 16, 10, 6), (3, 2, 1, 1), (16,)),
     "most of 16": ((32, 16, 16, 16, 16), (11, 11, 12, 11), (16,)),
 }
@@ -1136,15 +1139,17 @@ def test_mirap_of_many_moments(tmp_path, size):
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])
-@pytest.mark.parametrize("name", ["zbl_takeover", "tier_s", "two_messages", "wide"])
+@pytest.mark.parametrize(
+    "name", ["zbl_takeover", "tier_s", "two_messages", "large", "neurons"]
+)
 def test_mirap_of_many_atoms(tmp_path, precision, name):
     """The kernels for many atoms: a crystal repeated until its atoms are many
     for any device, each with the values of the processor for the crystal
     alone. (The other systems here are of few, which others compute; the depth
-    of the products of wide is cut in slices for few.)"""
+    of the products of large and neurons is cut in slices for few.)"""
     path = MIRAP_FILES / f"{name}.txt"
-    if name == "wide":
-        path = write_mirap(tmp_path / "model.txt", *SIZES["large"])
+    if name in SIZES:
+        path = write_mirap(tmp_path / "model.txt", *SIZES[name])
     system, species = mirap_system()
     repeat = (3, 3, 3)  # 13 500 atoms
     many = replicate(system, repeat)

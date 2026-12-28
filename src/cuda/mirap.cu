@@ -458,15 +458,37 @@ __device__ __forceinline__ int with_channels(int cb, int pitch, F&& f) {
     return C;
 }
 
+// The sums of the values of the lanes of a warp in its first lane, in a fixed
+// tree. (Its levels a loop: unrolled, they were half of the code of a kernel.)
+template <class Real, int N, int M>
+__device__ __forceinline__ void lanes_total(Real (&values)[N][M]) {
+#pragma unroll 1
+    for (int offset = kLanes / 2; offset > 0; offset /= 2) {
+#pragma unroll
+        for (int a = 0; a < N; ++a) {
+#pragma unroll
+            for (int b = 0; b < M; ++b) values[a][b] += MDAPY_SHUFFLE_DOWN(values[a][b], offset);
+        }
+    }
+}
+template <class Real>
+__device__ __forceinline__ Real lanes_total(Real value) {
+    Real values[1][1] = {{value}};
+    lanes_total(values);
+    return values[0][0];
+}
+
 // The angular sums of channels cb to cb + C of the degrees up to LP over the
 // packed angular pairs of atom i into its column of raw; with cb 0 their sum
 // chi^2 into da. The vector of each pair read one pair ahead (with cb 0 the
-// neighbor's position, the entry two ahead); PL plain.
-template <class Real, int LP, int K, int C, bool PL>
+// neighbor's position, the entry two ahead); PL plain. By one lane, G 1, or by
+// the G = kLanes lanes of a group, each over every G-th pair, whose sums are
+// added in a fixed tree (da those of the lane alone).
+template <class Real, int LP, int K, int C, bool PL, int G>
 __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Real>& m,
                                              const Lists& list, const double* steps,
                                              const double4a& xi, const Real* cang,
-                                             std::int64_t i, int ti, int nq, int cb,
+                                             std::int64_t i, int ti, int nq, int cb, int lane,
                                              Column<Real> raw, Real& da) {
     constexpr int kY = (LP + 1) * (LP + 1);
     const std::int64_t n = r.n;
@@ -490,29 +512,29 @@ __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Re
     double4a x1{};
     Real4<Real> ahead{};
     if (first) {
-        if (nq > 0) {
-            entry1 = entries[i];
+        if (lane < nq) {
+            entry1 = entries[lane * n + i];
             x1 = list.x[ListStream::neighbor(entry1)];
         }
-        if (nq > 1) entry2 = entries[n + i];
-    } else if (nq > 0) {
-        ahead = r.angular[i];
+        if (lane + G < nq) entry2 = entries[(lane + G) * n + i];
+    } else if (lane < nq) {
+        ahead = r.angular[lane * n + i];
     }
-    for (int q = 0; q < nq; ++q) {
+    for (int q = lane; q < nq; q += G) {
         Real4<Real> e;
         if (first) {
             const std::int32_t entry = entry1;
             const double4a xj = x1;
-            if (q + 1 < nq) {
+            if (q + G < nq) {
                 entry1 = entry2;
                 x1 = list.x[ListStream::neighbor(entry1)];
             }
-            if (q + 2 < nq) entry2 = entries[(q + 2) * n + i];
+            if (q + 2 * G < nq) entry2 = entries[(q + 2 * G) * n + i];
             e = pair_vector<Real>(steps, xi, xj, entry);
             r.angular[q * n + i] = e;
         } else {
             e = ahead;
-            if (q + 1 < nq) ahead = r.angular[(q + 1) * n + i];
+            if (q + G < nq) ahead = r.angular[(q + G) * n + i];
         }
         const int pair = ti * types + static_cast<int>(e.w);
         const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
@@ -548,6 +570,10 @@ __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Re
                                });
         if (cb == 0) da += chi * chi;
     }
+    if constexpr (G > 1) {
+        lanes_total(acc);
+        if (lane > 0) return;
+    }
 #pragma unroll
     for (int l = 1; l <= LP; ++l) {
         const int wl = p.widths[l], xo = p.angular_offset[l];
@@ -559,6 +585,58 @@ __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Re
             }
         }
     }
+}
+
+// The angular sums of mirap_descriptor of atom i over its nq packed angular
+// pairs, and their sum chi^2, into its column of raw; by one lane or the lanes
+// of a group (G, lane as in moments_pass).
+template <class Real, int L, int K, bool PL, int G>
+__device__ __forceinline__ void angular_sums(const Run<Real>& r, const Tables<Real>& m,
+                                             const Lists& list, const double* steps,
+                                             const double4a& xi, const Real* cang,
+                                             std::int64_t i, int ti, int nq, int lane,
+                                             Column<Real> raw) {
+    constexpr int kC = channel_block<Real, L>();
+    const std::int64_t n = r.n;
+    const Program<Real>& p = m.p;
+    const bool uniform = uniform_of<PL>(m);
+    const Real* takeover = takeover_of<PL>(m);
+    const int types = m.types;
+    const int wa = p.widths[1], l_max = p.l_max;
+    Real da = 0;
+    if (wa == 0) {
+        const std::int32_t* entries = reinterpret_cast<const std::int32_t*>(r.tb);
+        for (int q = lane; q < nq; q += G) {
+            const std::int32_t entry = entries[q * n + i];
+            const Real4<Real> e =
+                pair_vector<Real>(steps, xi, list.x[ListStream::neighbor(entry)], entry);
+            r.angular[q * n + i] = e;
+            const int pair = ti * types + static_cast<int>(e.w);
+            const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+            Real dq, chi, slope;
+            envelope(effective(takeover, pair, length, dq), angular_cutoff(m, pair, uniform),
+                     angular_inverse(m, pair, uniform), chi, slope);
+            da += chi * chi;
+        }
+    }
+    for (int cb = 0; cb < wa;) {
+        int lp = 1;
+        for (int l = 2; l <= L && l <= l_max; ++l) {
+            if (p.widths[l] > cb) lp = l;
+        }
+        int block = kC;
+        with_degree<L>(lp, [&](auto degree) {
+            constexpr int LP = decltype(degree)::value;
+            constexpr int most = moment_channels<Real, LP>() > kC ? moment_channels<Real, LP>() : kC;
+            block = with_channels<most, kC>(cb, m.cang_pitch, [&](auto channels) {
+                moments_pass<Real, LP, K, decltype(channels)::value, PL, G>(
+                    r, m, list, steps, xi, cang, i, ti, nq, cb, lane, raw, da);
+            });
+        });
+        cb += block;
+    }
+    if constexpr (G > 1) da = lanes_total(da);
+    if (lane == 0) raw[p.angular_size + 1] = da;
 }
 
 // The sums of the local descriptor of each atom, its column of raw: the
@@ -580,7 +658,6 @@ __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Re
 template <class Real, int L, int K, bool PL, bool ST>
 __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<Real> m,
                                                            Lists list, int* over) {
-    constexpr int kC = channel_block<Real, L>();
     __shared__ double steps[81];
     extern __shared__ __align__(16) unsigned char shared[];
     fill_steps(list.images, steps);
@@ -683,41 +760,127 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
         r.nm[i] = nm;
         if (nm > r.capm) atomicMax(over + 1, nm);
     }
-    const int nq = na < r.cap ? na : r.cap;
-    const int wa = p.widths[1], l_max = p.l_max;
-    Real da = 0;
-    if (wa == 0) {
-        const std::int32_t* entries = reinterpret_cast<const std::int32_t*>(r.tb);
-        for (int q = 0; q < nq; ++q) {
-            const std::int32_t entry = entries[q * n + i];
-            const Real4<Real> e =
-                pair_vector<Real>(steps, xi, list.x[ListStream::neighbor(entry)], entry);
-            r.angular[q * n + i] = e;
-            const int pair = ti * types + static_cast<int>(e.w);
+    angular_sums<Real, L, K, PL, 1>(r, m, list, steps, xi, cang, i, ti, na < r.cap ? na : r.cap, 0,
+                                    raw);
+}
+
+// mirap_descriptor by a group of kLanes lanes for each atom, for few atoms, whose
+// threads would leave most of the device idle: the lanes take the pairs of the
+// list in turn, 32 at a time, and pack them in the order of the list, the place
+// of each after those of the lanes before it; their sums are added in a fixed
+// tree. (The bits of forced are those of the lanes.)
+template <class Real, int L, int K, bool ST>
+__global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Tables<Real> m,
+                                                                 Lists list, int* over) {
+    static_assert(kLanes == 32, "a word of forced");
+    __shared__ double steps[81];
+    extern __shared__ __align__(16) unsigned char shared[];
+    fill_steps(list.images, steps);
+    const Real* cang = angular_coefficients<ST>(m, shared);
+    constexpr int kAtoms = kBlock / kLanes;
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const std::int64_t i =
+        static_cast<std::int64_t>(blockIdx.x) * kAtoms + static_cast<int>(threadIdx.x) / kLanes;
+    // every lane takes part in the sums of the lanes; past m with no pairs
+    const bool here = i < r.m;
+    const std::int64_t n = r.n, at = here ? i : 0;
+    const int types = m.types, kr = m.basis, size = m.p.angular_size;
+    constexpr bool uniform = true;  // a plain model (see radial_cutoff)
+    const double4a xi = list.x[at];
+    const int ti = static_cast<int>(xi.w), count = here ? list.counts[at] : 0;
+    const Column<Real> raw = column(r.raw, r.m, at);
+    const unsigned before = (1u << lane) - 1u;
+    Real d0 = 0;
+    int na = 0, nm = 0;
+    for (int b0 = 0; b0 < types; b0 += kTypeBlock) {
+        Real g[kTypeBlock][K];
+#pragma unroll
+        for (int b = 0; b < kTypeBlock; ++b) {
+#pragma unroll
+            for (int k = 0; k < K; ++k) g[b][k] = 0;
+        }
+        for (int q0 = 0; q0 < count; q0 += kLanes) {
+            const int q = q0 + lane;
+            const bool there = q < count;
+            const std::int64_t slot = static_cast<std::int64_t>(there ? q : q0) * n + at;
+            const std::int32_t entry = list.indices[slot];
+            std::int32_t j;
+            const Real4<Real> e = list_pair<Real>(list, steps, xi, entry, j);
+            const int tj = static_cast<int>(e.w), tb = tj - b0;
+            const int pair = ti * types + tj;
             const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-            Real dq, chi, slope;
-            envelope(effective(takeover, pair, length, dq), angular_cutoff(m, pair, uniform),
-                     angular_inverse(m, pair, uniform), chi, slope);
-            da += chi * chi;
+            const Real rc = radial_cutoff(m, pair, uniform), irc = radial_inverse(m, pair, uniform);
+            if (b0 == 0) {
+                const std::int32_t back = there ? list.reverse[slot] : 0;
+                const bool angular = there && length < angular_cutoff(m, pair, uniform);
+                const unsigned held = MDAPY_BALLOT(angular);
+                const int place = na + __popc(held & before);
+                std::int16_t at_angular = -1;
+                if (angular && place < r.cap) {
+                    const std::int64_t to = static_cast<std::int64_t>(place) * n + at;
+                    reinterpret_cast<std::int32_t*>(r.tb)[to] = entry;
+                    r.rj[to] = static_cast<std::int32_t>(back * n + j);
+                    at_angular = static_cast<std::int16_t>(place);
+                }
+                na += __popc(held);
+                if (there) r.where[slot] = at_angular;
+                const unsigned forced = MDAPY_BALLOT(there && length < rc && !angular);
+                if (lane == 0) r.forced[static_cast<std::int64_t>(q0 >> 5) * n + at] = forced;
+                if (r.mwhere != nullptr) {
+                    const bool message = there && length < r.mcut;
+                    const unsigned kept = MDAPY_BALLOT(message);
+                    const int its = nm + __popc(kept & before);
+                    nm += __popc(kept);
+                    if (!r.shared && there) {
+                        std::int16_t at_message = -1;
+                        if (message && its < r.capm) {
+                            const std::int64_t to = static_cast<std::int64_t>(its) * n + at;
+                            r.mpairs[to] = e;
+                            r.mrj[to] = static_cast<std::int32_t>(back * n + j);
+                            at_message = static_cast<std::int16_t>(its);
+                        }
+                        r.mwhere[slot] = at_message;
+                    }
+                }
+            }
+            if (!there || tb < 0 || tb >= kTypeBlock || !(length < rc)) continue;
+            Real chi, slope, f[K];
+            envelope(length, rc, irc, chi, slope);
+            chebyshev_t<K, false>(length, rc, irc, f, f);
+#pragma unroll
+            for (int b = 0; b < kTypeBlock; ++b) {
+                const Real weight = tb == b ? chi : Real(0);
+#pragma unroll
+                for (int k = 0; k < K; ++k) g[b][k] += weight * f[k];
+            }
+            d0 += chi * chi;
+        }
+        lanes_total(g);
+        if (!here || lane > 0) continue;
+#pragma unroll
+        for (int b = 0; b < kTypeBlock; ++b) {
+            if (b0 + b >= types) continue;
+#pragma unroll
+            for (int k = 0; k < K; ++k) {
+                if (k < kr) raw[size + 2 + (b0 + b) * kr + k] = g[b][k];
+            }
         }
     }
-    for (int cb = 0; cb < wa;) {
-        int lp = 1;
-        for (int l = 2; l <= L && l <= l_max; ++l) {
-            if (p.widths[l] > cb) lp = l;
+    d0 = lanes_total(d0);
+    if (here && lane == 0) {
+        raw[size] = d0;
+        r.na[i] = na;
+        if (na > r.cap) atomicMax(over, na);
+        if (r.mwhere != nullptr) {
+            r.nm[i] = nm;
+            if (nm > r.capm) atomicMax(over + 1, nm);
         }
-        int block = kC;
-        with_degree<L>(lp, [&](auto degree) {
-            constexpr int LP = decltype(degree)::value;
-            constexpr int most = moment_channels<Real, LP>() > kC ? moment_channels<Real, LP>() : kC;
-            block = with_channels<most, kC>(cb, m.cang_pitch, [&](auto channels) {
-                moments_pass<Real, LP, K, decltype(channels)::value, PL>(
-                    r, m, list, steps, xi, cang, i, ti, nq, cb, raw, da);
-            });
-        });
-        cb += block;
     }
-    raw[size + 1] = da;
+    // the entries packed by a lane are there for the others
+    MDAPY_SYNC_BLOCK();
+    if (!here) return;
+    angular_sums<Real, L, K, true, kLanes>(r, m, list, steps, xi, cang, i, ti,
+                                           na < r.cap ? na : r.cap, lane, raw);
 }
 
 // The ghosts of a process, from atom m on, whose energies are those of other
@@ -3821,6 +3984,18 @@ private:
         }
     }
 
+    // Whether n atoms are few for the device: a thread for each would leave
+    // most of it idle. (Diamond on a V100: with mirap_descriptor_lanes faster
+    // up to about 70 atoms a multiprocessor.)
+    static bool few(std::int64_t n) {
+#if defined(MDAPY_GPU_HIP)
+        static_cast<void>(n);
+        return false;
+#else
+        return n <= 64 * static_cast<std::int64_t>(multiprocessors());
+#endif
+    }
+
     // The columns before those of the message layers, and the pairs.
     void local_inputs(const Run<Real>& r, Atoms::Impl& a, const Neighbors::Impl& l,
                       const Box& box, const Lists& list) {
@@ -3836,8 +4011,21 @@ private:
             still_fit_ = false;
             with_pair_bounds(plain(), m.l_max, m.basis, [&](auto degree, auto basis, auto plain) {
                 const auto launch = [&](auto staged) {
-                    mirap_descriptor<Real, decltype(degree)::value, decltype(basis)::value,
-                                     decltype(plain)::value, decltype(staged)::value>
+                    constexpr int L = decltype(degree)::value, K = decltype(basis)::value;
+                    constexpr bool PL = decltype(plain)::value, ST = decltype(staged)::value;
+#if !defined(MDAPY_GPU_HIP)
+                    // for the bounds of the released models only: its code is large
+                    if constexpr (PL && L < kMirapMaxL && K < kMaxBasis) {
+                        if (few(r.m)) {
+                            constexpr int kAtoms = kBlock / kLanes;
+                            mirap_descriptor_lanes<Real, L, K, ST>
+                                <<<static_cast<unsigned>((r.m + kAtoms - 1) / kAtoms), kBlock,
+                                   staged_bytes()>>>(r, t, list, over_.data());
+                            return;
+                        }
+                    }
+#endif
+                    mirap_descriptor<Real, L, K, PL, ST>
                         <<<blocks(r.m), kBlock, staged_bytes()>>>(r, t, list, over_.data());
                 };
                 if (t.cang_staged) launch(std::true_type{});

@@ -10,6 +10,7 @@
 
 #include "cuda/atoms.cuh"
 #include "cuda/neighbors.cuh"
+#include "cuda/supercell.cuh"
 
 namespace mdapy::cuda {
 
@@ -27,11 +28,13 @@ struct StoppingTable {
 };
 
 // The first n atoms, those of the process under MPI; pitch the rows of the
-// neighbor list, all the atoms.
+// neighbor list, all the atoms. places: null, or the place of each atom among
+// those of x and the list, of a supercell.
 __global__ void stopping_kernel(std::int64_t n, std::int64_t pitch, StoppingTable t,
                                 const double4a* x,
                                 Images<double> images, const std::int32_t* indices,
-                                const std::int32_t* counts, const double* masses,
+                                const std::int32_t* counts, const std::int32_t* places,
+                                const double* masses,
                                 const double* v, const std::int32_t* groups, double* f,
                                 double* out) {
     __shared__ double steps[81];
@@ -45,13 +48,14 @@ __global__ void stopping_kernel(std::int64_t n, std::int64_t pitch, StoppingTabl
     const double v2 = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
     const double e = 0.5 * t.mvv2e * masses[i] * v2;
     if (!(e >= t.least && e >= t.energies[0])) return;
-    const double4a xi = x[i];
+    const std::int64_t at = places != nullptr ? places[i] : i;
+    const double4a xi = x[at];
     if (t.needed > 0) {
         int close = 0;
-        const int count = counts[i];
+        const int count = counts[at];
         for (int k = 0; k < count; ++k) {
             const auto packed =
-                static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * pitch + i]);
+                static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * pitch + at]);
             const double4a xj = x[packed & kIndexMask];
             double d[3] = {xj.x - xi.x, xj.y - xi.y, xj.z - xi.z};
             add_step(steps, packed >> kIndexBits, d[0], d[1], d[2]);
@@ -109,7 +113,8 @@ Stopping::~Stopping() = default;
 
 void Stopping::apply(Atoms& atoms, Neighbors& neighbors, const Box& box, double least,
                      int needed, double cutoff, int bit, double mvv2e, double* out,
-                     const ElectronGrid* grid, double* cells) const {
+                     const ElectronGrid* grid, double* cells,
+                     const Supercell* supercell) const {
     Atoms::Impl& a = atoms.impl();
     Neighbors::Impl& l = neighbors.impl();
     if (bit >= 0 && a.groups.size() != static_cast<std::size_t>(a.n)) {
@@ -118,12 +123,14 @@ void Stopping::apply(Atoms& atoms, Neighbors& neighbors, const Box& box, double 
     const Impl& s = *impl_;
     const StoppingTable t{s.energies.data(), s.values.data(), s.count, least, needed,
                           cutoff * cutoff, bit, mvv2e};
-    const double4a* x = l.local<double>(a, box);
+    const Atoms::Impl& b = supercell != nullptr ? supercell->impl().atoms.impl() : a;
+    const double4a* x = l.local<double>(b, box);
     const Images<double> images = l.steps<double>(box);
     const std::int64_t m = a.active();
     a.scratch.resize(static_cast<std::size_t>(2 * a.n));
     stopping_kernel<<<blocks(m), kBlock>>>(
-        m, a.n, t, x, images, l.indices.data(), l.counts.data(), a.masses.data(),
+        m, b.n, t, x, images, l.indices.data(), l.counts.data(),
+        supercell != nullptr ? supercell->impl().places.data() : nullptr, a.masses.data(),
         a.velocities.data(), bit >= 0 ? a.groups.data() : nullptr, a.forces.data(),
         a.scratch.data());
     MDAPY_LAUNCHED();

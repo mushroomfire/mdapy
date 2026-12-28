@@ -19,7 +19,9 @@
 // matrix cores (mfma.cuh): the same sums in another order; on the V100 (7.0),
 // whose double precision is half as fast as its single, they take blocks of
 // 128 threads, two or three to a multiprocessor, of which one sums while
-// another waits. A product whose result is small and whose sum is long (the
+// another waits. The products of real single precision, which train_mirap takes
+// too, have kernels of their own on NVIDIA GPUs (cuda/single_products.cuh).
+// A product whose result is small and whose sum is long (the
 // inner products of the bands: a few hundred squared values, each a sum over
 // 1e4 to 1e5 plane waves) is split along the sum: each block sums a segment
 // into a partial result, and a second kernel adds the partial results in their

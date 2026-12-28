@@ -15,9 +15,9 @@
 //   ./dft_blas_check solve TYPE m n [repeats]             one triangular solve of m rows and n columns
 //
 // The environment variable SMALL_TILES has the portable products of double
-// precision take one of their forms whatever the result and the GPU: the large
-// blocks (0), the small ones (1), those of two (2) or three (3) to a
-// multiprocessor. SEGMENTS has the timed products split their sums into at
+// precision and those of real single precision take one of their forms whatever
+// the result and the GPU: the large blocks (0), the small ones (1), in double
+// precision those of two (2) or three (3) to a multiprocessor. SEGMENTS has the timed products split their sums into at
 // most so many segments (1: not at all).
 //
 // Errors are the largest |ours - vendor's| over the largest |vendor's| of a result.
@@ -244,7 +244,10 @@ int check_type(const char* type, double limit) {
     Worst gemm, split, trsm, copy;
     const int shapes[][3] = {{1, 1, 1},      {3, 5, 7},       {32, 32, 16},   {33, 31, 17},  {64, 96, 48},
                              {100, 70, 130}, {257, 129, 65},  {1000, 3, 40},  {3, 1000, 40}, {40, 40, 0},
-                             {2500, 60, 90}, {20000, 24, 50}, {45, 37, 5000}, {70, 70, 1024}, {8, 200, 3001}};
+                             {2500, 60, 90}, {20000, 24, 50}, {45, 37, 5000}, {70, 70, 1024}, {8, 200, 3001},
+                             // few values of long sums, and narrow results of few terms
+                             {1, 1, 1024},   {4, 4, 4097},    {16, 1, 9001},  {5, 3, 1100},   {2, 9, 5},
+                             {4, 700, 1},    {5000, 3, 8},    {60001, 1, 1}};
     unsigned seed = 11;
     for (const auto& s : shapes)
         for (const Op ta : {Op::N, Op::T, Op::C})
@@ -483,7 +486,6 @@ void time_training(const std::vector<TrainingShape>& shapes, int samples) {
         double least[2] = {1e30, 1e30};
         for (int i = -1; i < samples; ++i)
             for (int which = 0; which < 2; ++which) {
-                if (std::getenv("ONLY") != nullptr && which != std::atoi(std::getenv("ONLY"))) continue;
                 Blas& blas = which == 0 ? vendor : own;
                 ok(cudaEventRecord(start, cudaStreamPerThread), "record");
                 for (int r = 0; r < row; ++r) {

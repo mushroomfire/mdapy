@@ -63,22 +63,28 @@ struct SingleReader {
     long long next, between;  // from it to that of the chunk after, and to the thread's next load
     unsigned along, across;  // the place of the first load in the tile, in values and in columns
     unsigned base, rows;     // the first row of the tile, and the rows of the result
-    bool quick;  // the loads are whole in a chunk whose terms all are in the sum: one instruction each
+    bool inside;  // the loads are whole in a chunk whose terms all are in the sum
+    bool aligned;
 
     __device__ __forceinline__ SingleReader(const float* matrix, long long ld, unsigned tid, unsigned base,
                                             unsigned rows, unsigned first, bool aligned)
         : next(Along ? Depth : Depth * ld), between(apart * ld), along(4 * (tid % line)), across(tid / line),
-          base(base), rows(rows) {
+          base(base), rows(rows), aligned(aligned) {
         from = matrix + (Along ? first + along + (base + across) * ld : base + along + (first + across) * ld);
-        quick = aligned && base + (Along ? across + (loads - 1) * apart : along + 3) < rows;
+        inside = base + (Along ? across + (loads - 1) * apart : along + 3) < rows;
     }
     // the chunk of terms from t0 on, of those before last; whole: all of them are
     __device__ __forceinline__ void read(float4 (&out)[loads], unsigned t0, unsigned last, bool whole) {
         const float* p = from;
         from += next;
-        if (quick && whole) {
+        if (inside && whole) {
 #pragma unroll
-            for (int q = 0; q < loads; ++q) out[q] = single_four(p + q * between);
+            for (int q = 0; q < loads; ++q, p += between) {
+                if (aligned)
+                    out[q] = single_four(p);
+                else
+                    out[q] = make_float4(p[0], p[1], p[2], p[3]);
+            }
             return;
         }
 #pragma unroll
@@ -243,6 +249,71 @@ __global__ void __launch_bounds__(kSingleThreads, kSingleBlocks)
             }
         }
     }
+}
+
+// Where a value of op(a) or op(b) is: that of term t and row (column) r at
+// r of + t next.
+struct SingleSteps {
+    long long of, next;
+};
+
+inline SingleSteps single_steps(bool terms_along, long long ld) {
+    return terms_along ? SingleSteps{ld, 1} : SingleSteps{1, ld};
+}
+
+// Results of few values and long sums: a block sums segment blockIdx.x of value
+// blockIdx.y of the result, each thread every 256th term, into partial.
+constexpr int kThinTerms = 16 * kSingleThreads;  // of a block
+inline __global__ void __launch_bounds__(kSingleThreads)
+    single_thin_kernel(const SingleProduct g, const SingleSteps sa, const SingleSteps sb, const float* __restrict__ a,
+                       const float* __restrict__ b, float* partial) {
+    __shared__ float shared[kSingleThreads];
+    const int tid = static_cast<int>(threadIdx.x), i = blockIdx.y % g.m, j = blockIdx.y / g.m;
+    const long long first = blockIdx.x * static_cast<long long>(kThinTerms) + tid;
+    a += i * sa.of + first * sa.next;
+    b += j * sb.of + first * sb.next;
+    float sum = 0.0f;
+#pragma unroll 1
+    for (int q0 = 0; q0 < 16; q0 += 8) {
+        float x[8], y[8];
+#pragma unroll
+        for (int q = 0; q < 8; ++q) {
+            const long long t = (q0 + q) * kSingleThreads;
+            const bool in = first + t < g.k;
+            x[q] = in ? a[t * sa.next] : 0.0f;
+            y[q] = in ? b[t * sb.next] : 0.0f;
+        }
+#pragma unroll
+        for (int q = 0; q < 8; ++q) sum += x[q] * y[q];
+    }
+    shared[tid] = sum;
+    for (int half = kSingleThreads / 2; half > 0; half /= 2) {
+        MDAPY_SYNC_BLOCK();
+        if (tid < half) shared[tid] += shared[tid + half];
+    }
+    MDAPY_SYNC_BLOCK();
+    if (tid == 0) partial[(static_cast<long long>(blockIdx.x) * g.n + j) * g.m + i] = shared[0];
+}
+
+// Narrow results of few terms: a thread sums a value from memory.
+constexpr int kFewTerms = 8;
+inline __global__ void single_few_kernel(const SingleProduct g, const SingleSteps sa, const SingleSteps sb,
+                                         const float alpha, const float beta, const float* __restrict__ a,
+                                         const float* __restrict__ b, float* c) {
+    const long long e = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
+    if (e >= static_cast<long long>(g.m) * g.n) return;
+    const long long i = e % g.m, j = e / g.m;
+    float x[kFewTerms], y[kFewTerms];
+#pragma unroll
+    for (int t = 0; t < kFewTerms; ++t) {
+        x[t] = t < g.k ? a[i * sa.of + t * sa.next] : 0.0f;
+        y[t] = t < g.k ? b[j * sb.of + t * sb.next] : 0.0f;
+    }
+    float sum = 0.0f;
+#pragma unroll
+    for (int t = 0; t < kFewTerms; ++t) sum += x[t] * y[t];
+    float* to = c + i + j * g.ldc;
+    *to = beta != 0.0f ? alpha * sum + beta * *to : alpha * sum;
 }
 
 // The blocks of a product and the segments of its sums, for a GPU of so many

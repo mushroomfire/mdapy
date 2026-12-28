@@ -501,15 +501,16 @@ __global__ void gather_kernel(int m, int n, int segments, const S alpha, const S
     const long long e = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
     const long long size = static_cast<long long>(m) * n;
     if (e >= size) return;
-    // read eight at a time, added in their order
+    // read several at a time, added in their order
+    constexpr int kAt = std::is_same_v<S, float> ? 32 : 8;
     S total = zero_of(S{});
     int s = 0;
-    for (; s + 8 <= segments; s += 8) {
-        S part[8];
+    for (; s + kAt <= segments; s += kAt) {
+        S part[kAt];
 #pragma unroll
-        for (int u = 0; u < 8; ++u) part[u] = partial[(s + u) * size + e];
+        for (int u = 0; u < kAt; ++u) part[u] = partial[(s + u) * size + e];
 #pragma unroll
-        for (int u = 0; u < 8; ++u) total = sum(total, part[u]);
+        for (int u = 0; u < kAt; ++u) total = sum(total, part[u]);
     }
     for (; s < segments; ++s) total = sum(total, partial[s * size + e]);
     S* to = c + e % m + (e / m) * ldc;
@@ -997,11 +998,42 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
 }
 
 // A product of real single precision by the kernels of cuda/single_products.cuh.
+// Those of narrow results of few terms and of few values of long sums, the
+// updates and the inner products of vectors, have kernels of their own: with
+// the others a V100 takes 82 us for an inner product of 110000 terms, cuBLAS 7.
+constexpr int kNarrow = 4;                       // rows or columns
+constexpr int kThinValues = 16, kThinLeast = 1024;  // values of the result and terms
 void Blas::single_gemm(const cuda::SingleProduct& product, bool trans_a, bool trans_b, float alpha, float beta,
                        const float* a, const float* b, float* c) {
     cuda::SingleProduct g = product;
     const int form = small_tiles_ == 0 || small_tiles_ == 1 ? small_tiles_ : -1;
     const int most = most_segments_ > 0 ? most_segments_ : 256;
+    const cuda::SingleSteps steps_a = cuda::single_steps(trans_a, g.lda), steps_b = cuda::single_steps(!trans_b, g.ldb);
+    const long long values = static_cast<long long>(g.m) * g.n;
+    const bool plain = g.batch == 1 && form < 0;
+    if (plain && g.k <= cuda::kFewTerms && (g.m <= kNarrow || g.n <= kNarrow)) {
+        cuda::single_few_kernel<<<blocks(values, kThreads), kThreads>>>(g, steps_a, steps_b, alpha, beta, a, b, c);
+        check_cuda(cudaGetLastError(), "a product of few terms");
+        return;
+    }
+    const auto gather = [&](const float* partial) {
+        gather_kernel<float><<<blocks(values, kThreads), kThreads>>>(g.m, g.n, g.segments, alpha, beta, partial, c,
+                                                                     g.ldc);
+        check_cuda(cudaGetLastError(), "the sum of the partial products");
+    };
+    const auto partials = [&] {
+        partial_.reserve((static_cast<std::size_t>(g.segments) * values + 1) / 2);
+        return reinterpret_cast<float*>(partial_.data());
+    };
+    if (plain && most > 1 && values <= kThinValues && g.k >= kThinLeast) {
+        g.segments = (g.k - 1) / cuda::kThinTerms + 1;
+        float* partial = partials();
+        cuda::single_thin_kernel<<<dim3(static_cast<unsigned>(g.segments), static_cast<unsigned>(values)),
+                                   cuda::kSingleThreads>>>(g, steps_a, steps_b, a, b, partial);
+        check_cuda(cudaGetLastError(), "a product of long sums");
+        gather(partial);
+        return;
+    }
     const cuda::SingleChoice choice = cuda::choose_single(g.m, g.n, g.k, g.batch, processors_, most, form);
     float* partial = nullptr;
     if (choice.segments > 1) {
@@ -1009,8 +1041,7 @@ void Blas::single_gemm(const cuda::SingleProduct& product, bool trans_a, bool tr
         const int length = (g.k + choice.segments - 1) / choice.segments;
         g.length = depth * ((length + depth - 1) / depth);
         g.segments = (g.k + g.length - 1) / g.length;
-        partial_.reserve((static_cast<std::size_t>(g.segments) * g.m * g.n + 1) / 2);
-        partial = reinterpret_cast<float*>(partial_.data());
+        partial = partials();
     }
     if (trans_a && trans_b)
         cuda::launch_single<true, true>(g, choice.small, alpha, beta, a, b, c, partial);
@@ -1021,11 +1052,7 @@ void Blas::single_gemm(const cuda::SingleProduct& product, bool trans_a, bool tr
     else
         cuda::launch_single<false, false>(g, choice.small, alpha, beta, a, b, c, partial);
     check_cuda(cudaGetLastError(), "a product");
-    if (g.segments > 1) {
-        gather_kernel<float><<<blocks(static_cast<long long>(g.m) * g.n, kThreads), kThreads>>>(
-            g.m, g.n, g.segments, alpha, beta, partial, c, g.ldc);
-        check_cuda(cudaGetLastError(), "the sum of the partial products");
-    }
+    if (g.segments > 1) gather(partial);
 }
 
 // The blocks along the second index of the result (a tile has 32 columns or

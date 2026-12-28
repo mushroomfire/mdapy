@@ -13,7 +13,9 @@
 // the fourth is below the rounding of single precision. The cores truncate
 // their sums, so that errors of a long sum would add up: the terms of kSum
 // depths are summed from zero and added to the sums in registers of single
-// precision, which round to nearest.
+// precision, which round to nearest. Each of these partial sums has lost bits
+// of one sign, 9e-8 of itself on average for 16 depths, which would show in
+// the energy: they are added times 1 + 2^-23, by the same instruction.
 //
 // A block holds BM rows by BN columns of the result, its warps WM by WN each
 // as products of 16 x 8 x 8, from BK terms at a time in shared memory in Stages
@@ -41,6 +43,7 @@ struct TensorTiles {
                          per = Per;
     static constexpr int threads = (BM / WM) * (BN / WN) * 32;
     static constexpr int pad = 8;
+    static constexpr float factor = 1.0f + 0x1p-23f;
     static_assert(WM % 16 == 0 && WN % 8 == 0 && BK % 8 == 0 && Sum % BK == 0,
                   "the warps hold whole products of 16 x 8 x 8");
     static_assert(BM * BK / 4 % threads == 0 && BN * BK / 4 % threads == 0,
@@ -49,7 +52,7 @@ struct TensorTiles {
     static constexpr int shared = Stages * BK * (BM + pad + BN + pad);
     static_assert(shared >= BM * BN, "the sums fit the stages");
 };
-using TensorShape = TensorTiles<128, 64, 16, 3, 64, 32, 16, 2>;
+using TensorShape = TensorTiles<128, 64, 16, 4, 64, 32, 16, 3>;
 
 // From memory into shared memory, Bytes (4 or 16) or, where in is 0, zeros.
 template <int Bytes>
@@ -78,30 +81,25 @@ __device__ __forceinline__ void tensor_wait() {
 }
 
 // The nearest TF32 number, ties away from zero: the bits of a single one whose
-// last 13 are zeros.
+// last 13 are zeros (cvt.rna.tf32.f32, which is slower).
 __device__ __forceinline__ unsigned tensor_round(float x) {
-#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
-    unsigned y;
-    asm("cvt.rna.tf32.f32 %0, %1;\n" : "=r"(y) : "f"(x));
-    return y;
-#else
-    return __float_as_uint(x);
-#endif
+    return (__float_as_uint(x) + 0x1000u) & 0xffffe000u;
 }
 
-// d += a b of 16 x 8 by 8 x 8 by the warp (PTX, fragments of mma.m16n8k8):
+// d = a b + c of 16 x 8 by 8 x 8 by the warp (PTX, fragments of mma.m16n8k8):
 // lane 4 g + t holds a[g, t], a[g + 8, t], a[g, t + 4], a[g + 8, t + 4],
 // b[t, g], b[t + 4, g] and d[g, 2 t], d[g, 2 t + 1], d[g + 8, 2 t], d[g + 8, 2 t + 1].
 __device__ __forceinline__ void tensor_mma(float (&d)[4], const unsigned (&a)[4],
-                                           const unsigned (&b)[2]) {
+                                           const unsigned (&b)[2], const float* c) {
 #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
     asm volatile(
         "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32 {%0, %1, %2, %3}, {%4, %5, %6, %7}, "
-        "{%8, %9}, {%0, %1, %2, %3};\n"
-        : "+f"(d[0]), "+f"(d[1]), "+f"(d[2]), "+f"(d[3])
-        : "r"(a[0]), "r"(a[1]), "r"(a[2]), "r"(a[3]), "r"(b[0]), "r"(b[1]));
+        "{%8, %9}, {%10, %11, %12, %13};\n"
+        : "=f"(d[0]), "=f"(d[1]), "=f"(d[2]), "=f"(d[3])
+        : "r"(a[0]), "r"(a[1]), "r"(a[2]), "r"(a[3]), "r"(b[0]), "r"(b[1]), "f"(c[0]), "f"(c[1]),
+          "f"(c[2]), "f"(c[3]));
 #else
-    (void)d, (void)a, (void)b;
+    (void)d, (void)a, (void)b, (void)c;
 #endif
 }
 
@@ -173,6 +171,7 @@ __global__ void __launch_bounds__(F::threads, F::per)
             for (int e = 0; e < 4; ++e) total[h][v][e] = sum[h][v][e] = 0.0f;
         }
     }
+    const float zeros[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     const auto add = [&] {
 #pragma unroll
         for (int h = 0; h < kAM; ++h) {
@@ -180,8 +179,8 @@ __global__ void __launch_bounds__(F::threads, F::per)
             for (int v = 0; v < kAN; ++v) {
 #pragma unroll
                 for (int e = 0; e < 4; ++e) {
-                    total[h][v][e] += sum[h][v][e];
-                    sum[h][v][e] = 0.0f;
+                    total[h][v][e] = fmaf(sum[h][v][e], F::factor, total[h][v][e]);
+                    if (F::sum != kBK) sum[h][v][e] = 0.0f;
                 }
             }
         }
@@ -228,14 +227,16 @@ __global__ void __launch_bounds__(F::threads, F::per)
                 for (int h = 0; h < kAM; ++h) {
 #pragma unroll
                     for (int v = 0; v < kAN; ++v) {
-                        tensor_mma(sum[h][v], pass == 0 ? ar[h] : ab[h], pass == 1 ? br[v] : bb[v]);
+                        const bool from_zero = k == 0 && pass == 0 && F::sum == kBK;
+                        tensor_mma(sum[h][v], pass == 0 ? ar[h] : ab[h], pass == 1 ? br[v] : bb[v],
+                                   from_zero ? zeros : sum[h][v]);
                     }
                 }
             }
         }
         if ((chunk + 1) % (F::sum / kBK) == 0) add();
     }
-    add();
+    if (F::sum != kBK) add();
     tensor_wait<0>();
     __syncthreads();
 #pragma unroll
@@ -299,7 +300,27 @@ void launch_tensor(std::int64_t tiles, int slices, std::int64_t rows, std::int64
     MDAPY_LAUNCHED();
 }
 
-// product of products.cuh, with the slices of the depth for few rows.
+// A product in slices of its depth, multiples of `whole`, for few rows: launch
+// (slices, store) computes them all, into parts summed by product_parts, or the
+// product in one go into its store.
+template <class Store, class Launch>
+void in_slices(std::int64_t rows, int columns, int depth, int whole, int slices, Store store,
+               Buffer<float>* parts, Launch&& launch) {
+    if (slices == 1) {
+        launch(1, store);
+        return;
+    }
+    const int slice = ((depth + slices - 1) / slices + whole - 1) / whole * whole;
+    const int count = (depth + slice - 1) / slice;
+    const std::int64_t pitch = product_pitch(rows);
+    parts->resize(static_cast<std::size_t>(count * columns * pitch));
+    launch(count, IntoParts<float>{parts->data(), pitch, columns, slice});
+    product_parts<float><<<blocks((rows + 3) / 4 * columns), kBlock>>>(rows, pitch, columns, count,
+                                                                       parts->data(), store);
+    MDAPY_LAUNCHED();
+}
+
+// product of products.cuh.
 template <class Store>
 void tensor_product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const float* a,
                     const float* b, Store store, Buffer<float>* parts) {
@@ -307,20 +328,10 @@ void tensor_product(std::int64_t rows, std::int64_t pitch, int columns, int dept
     using F = TensorShape;
     const int column_tiles = (columns + F::bn - 1) / F::bn;
     const std::int64_t tiles = (rows + F::bm - 1) / F::bm * column_tiles;
-    const int slices = product_slices(tiles, depth);
-    if (slices == 1) {
-        launch_tensor<F>(tiles, 1, rows, pitch, columns, depth, a, b, store, column_tiles);
-        return;
-    }
-    const int slice = ((depth + slices - 1) / slices + F::sum - 1) / F::sum * F::sum;
-    const int count = (depth + slice - 1) / slice;
-    const std::int64_t pitch_parts = product_pitch(rows);
-    parts->resize(static_cast<std::size_t>(count * columns * pitch_parts));
-    launch_tensor<F>(tiles, count, rows, pitch, columns, depth, a, b,
-                     IntoParts<float>{parts->data(), pitch_parts, columns, slice}, column_tiles);
-    product_parts<float><<<blocks((rows + 3) / 4 * columns), kBlock>>>(
-        rows, pitch_parts, columns, count, parts->data(), store);
-    MDAPY_LAUNCHED();
+    in_slices(rows, columns, depth, F::sum, product_slices(tiles, depth), store, parts,
+              [&](int slices, auto to) {
+                  launch_tensor<F>(tiles, slices, rows, pitch, columns, depth, a, b, to, column_tiles);
+              });
 }
 
 #endif  // MDAPY_GPU_HIP

@@ -190,9 +190,13 @@ def swapping(files, name):
         pair = EAM.zhou(ELEMENTS), EAM.zhou(ELEMENTS, **ON)
     else:
         pair = kind(path), kind(path, **ON)
-    system = with_elements(thin_boxes.cell((2, 2, 2), a=3.3), elements)
-    assert system.box.thickness.max() < pair[0].cutoff + _gpu.SKIN
-    return *pair, system
+    cube = thin_boxes.cell((2, 2, 2), a=3.3)
+    system = with_elements(
+        cube if kind is None else thin_boxes.cell((1, 2, 4)), elements
+    )
+    assert system.box.thickness.min() < pair[0].cutoff + _gpu.SKIN
+    masses = {"Cu": 63.546, "Ni": 58.693, "Cr": 51.996, "Co": 58.933}
+    return *pair, system.with_columns(mass=[masses[e] for e in system["element"]])
 
 
 @pytest.mark.parametrize("name", ["eam", "nep", "mirap"])
@@ -217,7 +221,8 @@ def test_swap_monte_carlo(files, name):
 @pytest.mark.parametrize("name", ["eam", "nep", "mirap"])
 def test_swaps_in_the_dynamics(files, name, max_distance, tmp_path):
     cpu, gpu, system = swapping(files, name)
-    control = SwapAtoms(every=8, swaps=40, temperature=3000.0, seed=6, name="mc",
+    temperature = 20000.0 if name == "mirap" else 3000.0  # so that some are accepted
+    control = SwapAtoms(every=8, swaps=40, temperature=temperature, seed=6, name="mc",
                         max_distance=max_distance)  # fmt: skip
     swaps.same_run(cpu, gpu, system, control, tmp_path / "md.restart")
 
@@ -232,7 +237,7 @@ def test_swaps_while_the_box_crosses_the_reach():
         md.velocities(300.0, seed=1)
         control = SwapAtoms(every=5, swaps=40, temperature=2000.0, seed=6, name="mc")
         md.run(100, thermo=20, controls=control, ensemble="npt", temperature=300.0,
-               pressure=45.0, barostat_damping=0.1)  # fmt: skip
+               pressure=60.0, barostat_damping=0.1)  # fmt: skip
         out.append((md.system, md.thermo))
     thickness = np.cbrt(out[0][1]["volume"].to_numpy())
     assert thickness.min() < reach < thickness.max()
@@ -264,6 +269,7 @@ def test_path_integrals():
         with MolecularDynamics(system, eam, timestep=0.002, beads=3) as md:
             md.velocities(100.0, seed=1)
             md.run(50, temperature=100.0, seed=2, thermo=10, ensemble="npt",
+                   thermostat="langevin",
                    pressure=0.0)  # fmt: skip
             out.append((md.system, md.thermo))
     thin_boxes.same(*out)

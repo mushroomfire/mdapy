@@ -460,7 +460,7 @@ void check_thickness(const Box& box, double reach, double thick[3]) {
                 "the box is " + std::to_string(thick[k]) + " A thick along its vector " +
                 std::to_string(k + 1) + ": on the GPU it must be thicker than the cutoff "
                 "and the skin, " + std::to_string(reach) +
-                " A, along each periodic direction; compute smaller boxes on the processor");
+                " A, along each periodic direction; compute smaller boxes with one process");
         }
     }
 }

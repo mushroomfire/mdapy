@@ -8,7 +8,7 @@ import pytest
 import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, Calculator, CalculatorResult, LennardJones, _gpu
-from mdapy.errors import CalculationFailed, InvalidParameter
+from mdapy.errors import CalculationFailed
 from mdapy.simulation import MolecularDynamics
 
 from calculators.gpu_stand_in import stand_in
@@ -120,9 +120,6 @@ class _Elsewhere(Calculator):
 
 
 def test_errors(gpu, monkeypatch):
-    potential = EAM.zhou(["Cu", "Ni"], device="cuda")
-    with pytest.raises(InvalidParameter, match="thicker than the cutoff and the skin"):
-        run(crystal(repeat=1), potential, 2)
     # a calculator on the GPU without MDAPY's dynamics there: the steps on
     # the processor, its forces as it computes them
     with MolecularDynamics(crystal(), _Elsewhere(), timestep=0.001) as md:

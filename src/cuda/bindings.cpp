@@ -36,6 +36,7 @@ using mdapy::cuda::Box;
 using mdapy::cuda::ElectronGrid;
 using mdapy::cuda::Move;
 using mdapy::cuda::Neighbors;
+using mdapy::cuda::Supercell;
 using mdapy::cuda::Potential;
 using mdapy::cuda::Precision;
 
@@ -641,6 +642,28 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             return nb::make_tuple(c, i, g);
         });
 
+    nb::class_<Supercell>(m, "Supercell")
+        .def(
+            "__init__",
+            [](Supercell* self, std::int64_t n, std::array<int, 3> copies, double cutoff,
+               double skin) { new (self) Supercell(n, copies.data(), cutoff, skin); },
+            nb::arg("n"), nb::arg("copies"), nb::arg("cutoff"), nb::arg("skin"))
+        .def_prop_ro("size", &Supercell::size)
+        .def_prop_ro("atoms", &Supercell::atoms, nb::rv_policy::reference_internal)
+        .def_prop_ro("neighbors", &Supercell::neighbors, nb::rv_policy::reference_internal)
+        .def(
+            "update",
+            [](Supercell& s, Atoms& a, Matrix h, Vector lo, std::array<bool, 3> pbc) {
+                const Box box = make_box(h, lo, pbc);
+                nb::gil_scoped_release release;
+                return s.update(a, box);
+            },
+            nb::arg("atoms"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"))
+        .def("set_species", &Supercell::set_species, nb::arg("atoms"))
+        .def("set_moments", &Supercell::set_moments, nb::arg("atoms"))
+        .def("fold", &Supercell::fold, nb::arg("atoms"))
+        .def("fold_fields", &Supercell::fold_fields, nb::arg("atoms"));
+
     using mdapy::cuda::Exchange;
     // Memory of the device for MPI, as __cuda_array_interface__ gives it.
     nb::class_<DeviceBytes>(m, "DeviceBytes")
@@ -776,12 +799,13 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "apply",
             [](const mdapy::cuda::Stopping& s, Atoms& a, Neighbors& l, Matrix h, Vector lo,
                std::array<bool, 3> pbc, double least, int needed, double cutoff, int bit,
-               double mvv2e, nb::object electrons) {
+               double mvv2e, nb::object electrons, const Supercell* supercell) {
                 const Box box = make_box(h, lo, pbc);
                 double* data;
                 nb::object out = new_array({2}, data);
                 if (electrons.is_none()) {
-                    s.apply(a, l, box, least, needed, cutoff, bit, mvv2e, data);
+                    s.apply(a, l, box, least, needed, cutoff, bit, mvv2e, data, nullptr,
+                            nullptr, supercell);
                     return out;
                 }
                 // (lo, step, cells) of the grid of the electrons: the losses of each cell too
@@ -792,12 +816,14 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                 double* per;
                 nb::object losses = new_array(
                     {static_cast<std::size_t>(cells[0]) * cells[1] * cells[2]}, per);
-                s.apply(a, l, box, least, needed, cutoff, bit, mvv2e, data, &grid, per);
+                s.apply(a, l, box, least, needed, cutoff, bit, mvv2e, data, &grid, per,
+                        supercell);
                 return nb::object(nb::make_tuple(out, losses));
             },
             nb::arg("atoms"), nb::arg("neighbors"), nb::arg("h"), nb::arg("lo"), nb::arg("pbc"),
             nb::arg("least"), nb::arg("needed"), nb::arg("cutoff"), nb::arg("bit"),
-            nb::arg("mvv2e"), nb::arg("electrons").none() = nb::none());
+            nb::arg("mvv2e"), nb::arg("electrons").none() = nb::none(),
+            nb::arg("supercell").none() = nb::none());
 
     // its arrays are the potential's: used at once, not kept
     nb::class_<Move>(m, "Move")

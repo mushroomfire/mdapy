@@ -148,12 +148,13 @@ Other calculators that use a GPU, such as the [plane-wave DFT](../dft/dft.md) an
 models, compute only the forces there. The processor then moves the atoms, which takes
 almost no time compared with such forces.
 
-One limit is stricter than on the processor. Along every periodic direction the box must be
-thicker than the cutoff of the potential plus the skin of 1 Å, at every step, also while a
-barostat changes the box. Run a thinner box on the processor, or
-[replicate](../structures/build/transform.md) it first. A box thinner than twice that length
-is fine: an atom then interacts with several images of the same neighbor, as on the
-processor.
+The box may have any size, down to a cell of one atom, and gives the same results as on the
+processor. While it is thinner than the cutoff plus the skin along a periodic direction, the
+GPU computes the forces in the supercell described above. A barostat may take the box across
+that limit in the middle of a simulation. Such a box takes about as long as its supercell, so
+with only a few atoms the processor can be faster. In [spin-lattice MD](spin-lattice.md) with
+a `SpinHamiltonian`, the processor turns the moments while the box is that thin.
+[Several GPUs](processes.md#with-a-gpu-each) cannot share such a box.
 
 ## Errors
 
@@ -161,9 +162,8 @@ Creating a potential with `device="cuda"` raises `InvalidParameter` when MDAPY h
 part, when it finds no GPU, or when `device` or `precision` has a value that is not in the
 table above. Asking for `"mixed"` on the processor raises it too.
 
-`MolecularDynamics` raises `InvalidParameter` when the box is too thin along a periodic
-direction, and `CalculationFailed` when the positions, the energy or the forces are no
-longer finite.
+`MolecularDynamics` raises `CalculationFailed` when the positions, the energy or the forces
+are no longer finite.
 
 When the GPU runs out of memory you get a `MemoryError` that says how much was asked for and
 how much is free. Use a smaller system, [several GPUs](processes.md#with-a-gpu-each) or, if

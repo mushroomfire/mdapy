@@ -573,6 +573,48 @@ class Neighbors:
         self.built = atoms.x.copy(), np.array(h), np.array(lo)
 
 
+class Supercell:
+    """The copies of the atoms of a thin box, one box after the other, in the
+    order of the caller."""
+
+    def __init__(self, n, copies, cutoff, skin):
+        self.size, self.copies = n, copies
+        self.count = int(np.prod(copies))
+        self.atoms = Atoms(n * self.count)
+        self.neighbors = Neighbors(cutoff, skin)
+
+    def update(self, atoms, h, lo, pbc):
+        assert atoms.size == self.size
+        shifts = np.indices(self.copies).reshape(3, -1).T @ h
+        self.atoms.x = (shifts[:, None] + atoms.x).reshape(-1, 3)
+        self.set_species(atoms)
+        self.set_moments(atoms)
+        return self.neighbors.update(
+            self.atoms, np.array(self.copies)[:, None] * h, lo, pbc
+        )
+
+    def set_species(self, atoms):
+        self.atoms.species = np.tile(atoms.species, self.count)
+
+    def set_moments(self, atoms):
+        if hasattr(atoms, "spin"):
+            self.atoms.set_spins(np.tile(atoms.spin, (self.count, 1)),
+                                 np.tile(atoms.spin_size, self.count),
+                                 np.tile(atoms.spin_rates, self.count))  # fmt: skip
+
+    def __mean(self, values):
+        if values is None:
+            return None
+        return values.reshape(self.count, self.size, *values.shape[1:]).mean(axis=0)
+
+    def fold(self, atoms):
+        atoms.result = tuple(self.__mean(v) for v in self.atoms.result)
+        atoms.each = self.atoms.each
+
+    def fold_fields(self, atoms):
+        atoms.fields = self.__mean(self.atoms.fields)
+
+
 # a ghost, as the stand-in sends it
 _GHOST = np.dtype([("x", "f8", 3), ("species", "f8"), ("id", "i8")])
 
@@ -738,8 +780,10 @@ class Stopping:
         self.energies, self.values = np.array(energies), np.array(values)
 
     def apply(self, atoms, neighbors, h, lo, pbc, least, needed, cutoff, bit, mvv2e,
-              electrons=None):  # fmt: skip
-        system = System(atoms.x, Box(h, origin=lo, pbc=pbc))
+              electrons=None, supercell=None):  # fmt: skip
+        # of a supercell, the first copy
+        x = atoms.x if supercell is None else supercell.atoms.x
+        system = System(x, Box(h, origin=lo, pbc=pbc))
         losses = None if electrons is None else np.zeros(int(np.prod(electrons[2])))
         nl = NeighborList.build(system, cutoff)
         energies, forces, virials = atoms.result
@@ -1223,7 +1267,8 @@ def stand_in(found=True):
 
     return types.SimpleNamespace(
         device_memory=device_memory, share_memory=lambda free, held, processes: None,
-        Atoms=Atoms, Neighbors=Neighbors, Stopping=Stopping, Exchange=Exchange,
+        Atoms=Atoms, Neighbors=Neighbors, Supercell=Supercell, Stopping=Stopping,
+        Exchange=Exchange,
         make_eam=make_eam,
         make_overlay=Overlay,
         make_pair=make_pair,

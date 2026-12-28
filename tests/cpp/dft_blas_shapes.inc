@@ -64,4 +64,19 @@ const std::vector<Shape>& dft_shapes() {
     return shapes;
 }
 
+// a product of a training: batch of them, how often a step takes it
+struct TrainingShape {
+    int batch;
+    std::string aligned;
+    Op ta, tb;
+    int m, n, k, calls;
+};
+
+const std::vector<TrainingShape>& training_shapes() {
+    static const std::vector<TrainingShape> shapes = {
+        {97, "11110", Op::N, Op::N, 640, 320, 320, 75},
+    };
+    return shapes;
+}
+
 }  // namespace

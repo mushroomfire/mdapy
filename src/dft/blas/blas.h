@@ -36,6 +36,10 @@
 #include "dft/core/device.h"
 #include "dft/core/kernels.h"
 
+namespace mdapy::cuda {
+struct SingleProduct;
+}
+
 namespace mdapy::dft {
 
 // op(a) of a product: a itself, its transpose, or its conjugate transpose.
@@ -96,9 +100,10 @@ public:
     // Products with a long sum are split into at most this many segments
     // (0: the default); 1 for none. For measurements and tests.
     void set_segments(int most) noexcept { most_segments_ = most; }
-    // The blocks of the portable products of double precision: the large ones
-    // (0), the small ones (1), those of two (2) or three (3) to a
-    // multiprocessor, or what fits the result and the GPU (-1, the default).
+    // The blocks of the portable products of double precision and of those of
+    // real single precision: the large ones (0), the small ones (1), in double
+    // precision those of two (2) or three (3) to a multiprocessor, or what
+    // fits the result and the GPU (-1, the default).
     // For measurements and tests.
     void set_small_tiles(int mode) noexcept { small_tiles_ = mode; }
 
@@ -107,6 +112,8 @@ private:
     void own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
                   const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
                   int batch);
+    void single_gemm(const cuda::SingleProduct& product, bool trans_a, bool trans_b, float alpha, float beta,
+                     const float* a, const float* b, float* c);
     // the same in parts whose grids of blocks a launch takes
     template <class S>
     void own_parts(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,

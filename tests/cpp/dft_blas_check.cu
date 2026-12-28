@@ -10,6 +10,7 @@
 //   ./dft_blas_check check             every routine, type and transposition on a set of shapes
 //   ./dft_blas_check bench [repeats]   the products of the shapes of the DFT
 //   ./dft_blas_check large [repeats]   larger products, of cells of hundreds of atoms
+//   ./dft_blas_check training [repeats [FILE]]   those of a step of train_mirap, or of a file (time_training)
 //   ./dft_blas_check time TYPE OPA OPB m n k [repeats]   one product; TYPE z c d s, OP N T C
 //   ./dft_blas_check solve TYPE m n [repeats]             one triangular solve of m rows and n columns
 //
@@ -27,6 +28,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <limits>
 #include <random>
 #include <string>
@@ -433,12 +435,110 @@ void time_any(char type, Op ta, Op tb, int m, int n, int k, int repeats, const c
 
 #include "dft_blas_shapes.inc"
 
+namespace {
+
+// The single-precision products of a training (train_mirap), of the built-in
+// list or of a file of lines "batch aligned ta tb m n k calls": aligned as
+// five digits, whether the columns of a, b and c start on 16 bytes, those of c
+// have no gaps and beta is zero. Each is timed as it runs in a training, many
+// in a row, and counts by its calls.
+void time_training(const std::vector<TrainingShape>& shapes, int samples) {
+    Blas own(Kernels::Mdapy), vendor(Kernels::Vendor);
+    if (std::getenv("SMALL_TILES") != nullptr) own.set_small_tiles(std::atoi(std::getenv("SMALL_TILES")));
+    if (std::getenv("SEGMENTS") != nullptr) own.set_segments(std::atoi(std::getenv("SEGMENTS")));
+    struct Sizes {
+        int lda, ldb, ldc;
+        long long stride_a, stride_b, stride_c;
+    };
+    const auto pitch = [](int n, bool aligned) { return aligned ? (n + 3) / 4 * 4 : n % 4 == 0 ? n + 1 : n; };
+    const auto sizes = [&](const TrainingShape& s) {
+        Sizes z;
+        z.lda = pitch(s.ta == Op::N ? s.m : s.k, s.aligned[0] == '1');
+        z.ldb = pitch(s.tb == Op::N ? s.k : s.n, s.aligned[1] == '1');
+        z.ldc = s.aligned[3] == '1' ? s.m : pitch(s.m, s.aligned[2] == '1');
+        z.stride_a = static_cast<long long>(z.lda) * (s.ta == Op::N ? s.k : s.m);
+        z.stride_b = static_cast<long long>(z.ldb) * (s.tb == Op::N ? s.n : s.k);
+        z.stride_c = static_cast<long long>(z.ldc) * s.n;
+        return z;
+    };
+    long long na = 1, nb = 1, nc = 1;
+    for (const TrainingShape& s : shapes) {
+        const Sizes z = sizes(s);
+        na = std::max(na, z.stride_a * s.batch), nb = std::max(nb, z.stride_b * s.batch), nc = std::max(nc, z.stride_c * s.batch);
+    }
+    Device<float> a(na), b(nb), c(nc);
+    a.put(noise<float>(a.n, 1));
+    b.put(noise<float>(b.n, 2));
+    ok(cudaMemset(c.p, 0, c.n * sizeof(float)), "zeros");
+    cudaEvent_t start, stop;
+    ok(cudaEventCreate(&start), "event");
+    ok(cudaEventCreate(&stop), "event");
+    double total[2] = {0.0, 0.0};
+    std::printf("batch aligned op      m      n      k   calls   vendor us  GFLOP/s     ours us  GFLOP/s   ours/vendor   lost ms\n");
+    for (const TrainingShape& s : shapes) {
+        const Sizes z = sizes(s);
+        const double flops = 2.0 * s.batch * s.m * s.n * static_cast<double>(s.k);
+        const int row = static_cast<int>(std::clamp(2e10 / flops, 3.0, 50.0));
+        const float beta = s.aligned[4] == '1' ? 0.0f : 1.0f;
+        double least[2] = {1e30, 1e30};
+        for (int i = -1; i < samples; ++i)
+            for (int which = 0; which < 2; ++which) {
+                if (std::getenv("ONLY") != nullptr && which != std::atoi(std::getenv("ONLY"))) continue;
+                Blas& blas = which == 0 ? vendor : own;
+                ok(cudaEventRecord(start, cudaStreamPerThread), "record");
+                for (int r = 0; r < row; ++r) {
+                    if (s.batch == 1)
+                        blas.gemm(s.ta, s.tb, s.m, s.n, s.k, 1.0f, a.p, z.lda, b.p, z.ldb, beta, c.p, z.ldc);
+                    else
+                        blas.gemm_batched(s.ta, s.tb, s.m, s.n, s.k, a.p, z.lda, z.stride_a, b.p, z.ldb, z.stride_b, beta,
+                                          c.p, z.ldc, z.stride_c, s.batch);
+                }
+                ok(cudaEventRecord(stop, cudaStreamPerThread), "record");
+                ok(cudaEventSynchronize(stop), "synchronize");
+                float t = 0.0f;
+                ok(cudaEventElapsedTime(&t, start, stop), "elapsed");
+                if (i >= 0) least[which] = std::min(least[which], 1e3 * static_cast<double>(t) / row);
+            }
+        for (int which = 0; which < 2; ++which) total[which] += 1e-3 * least[which] * s.calls;
+        std::printf("%5d   %s %s%s %6d %6d %6d %7d %11.2f %8.0f %11.2f %8.0f %13.3f %9.3f\n", s.batch, s.aligned.c_str(),
+                    name_of(s.ta), name_of(s.tb), s.m, s.n, s.k, s.calls, least[0], flops / least[0] * 1e-3, least[1],
+                    flops / least[1] * 1e-3, least[1] / least[0], 1e-3 * (least[1] - least[0]) * s.calls);
+        std::fflush(stdout);
+    }
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    std::printf("all, by their calls: vendor %.3f ms, ours %.3f ms, ours/vendor %.3f\n", total[0], total[1], total[1] / total[0]);
+}
+
+std::vector<TrainingShape> shapes_of(const char* file) {
+    std::ifstream in(file);
+    if (!in) {
+        std::fprintf(stderr, "%s cannot be read\n", file);
+        std::exit(2);
+    }
+    std::vector<TrainingShape> shapes;
+    TrainingShape s;
+    std::string ta, tb;
+    while (in >> s.batch >> s.aligned >> ta >> tb >> s.m >> s.n >> s.k >> s.calls) {
+        s.ta = op_of(ta.c_str()), s.tb = op_of(tb.c_str());
+        shapes.push_back(s);
+    }
+    return shapes;
+}
+
+}  // namespace
+
 int main(int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "check";
     if (mode == "check") return check();
     if (mode == "bench") {
         const int repeats = argc > 2 ? std::atoi(argv[2]) : 10;
         for (const Shape& s : dft_shapes()) time_any(s.type, s.ta, s.tb, s.m, s.n, s.k, repeats, s.what);
+        return 0;
+    }
+    if (mode == "training") {
+        const int samples = argc > 2 ? std::atoi(argv[2]) : 5;
+        time_training(argc > 3 ? shapes_of(argv[3]) : training_shapes(), samples);
         return 0;
     }
     if (mode == "large") {

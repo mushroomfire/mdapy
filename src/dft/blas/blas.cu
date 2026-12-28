@@ -31,6 +31,7 @@
 #include <dlfcn.h>
 #endif
 
+#include "cuda/single_products.cuh"
 #include "dft/core/check.h"
 #include "dft/core/profile.h"
 
@@ -192,6 +193,14 @@ template <class S>
 struct TrioTiles : Tiles<S> {};
 template <>
 struct TrioTiles<Cx<double>> : Form<4, 4, 8, 16, 8, 3, 1, 1> {};
+// The products of real single precision have kernels of their own
+// (cuda/single_products.cuh). They are not measured on AMD GPUs, which take the
+// form above unless Blas::set_small_tiles asks for them.
+#if defined(MDAPY_GPU_HIP)
+constexpr bool kSingleTiles = false;
+#else
+constexpr bool kSingleTiles = true;
+#endif
 // the forms by their numbers, those of Blas::set_small_tiles
 constexpr int kLarge = 0, kSmall = 1, kPair = 2, kTrio = 3, kForms = 4;
 // The pace of the full blocks of a form on a V100, against the fastest of its
@@ -679,7 +688,8 @@ void launch_gemm(const GemmArgs& g, dim3 grid, S alpha, S beta, const S* a, cons
         if (form == kTrio) return launch_form<S, TransA, TransB, TrioTiles<S>>(g, grid, alpha, beta, a, b, c, partial);
     }
     static_cast<void>(form);
-    launch_form<S, TransA, TransB, Tiles<S>>(g, grid, alpha, beta, a, b, c, partial);
+    if constexpr (!(kSingleTiles && std::is_same_v<S, float>))
+        launch_form<S, TransA, TransB, Tiles<S>>(g, grid, alpha, beta, a, b, c, partial);
 }
 
 #include "dft/blas/dmma.cuh"
@@ -748,6 +758,7 @@ template <class S>
 void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
                     const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
                     int batch) {
+    const bool trans_a = ta != Op::N, trans_b = tb != Op::N;
     GemmArgs g{};
     g.m = m;
     g.n = n;
@@ -763,6 +774,13 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
     g.stride_b = stride_b;
     g.stride_c = stride_c;
     look();
+    if constexpr (std::is_same_v<S, float>) {
+        if (kSingleTiles || small_tiles_ == 0 || small_tiles_ == 1) {
+            single_gemm({m, n, k, lda, ldb, ldc, batch, stride_a, stride_b, stride_c, 1, k}, trans_a, trans_b, alpha,
+                        beta, a, b, c);
+            return;
+        }
+    }
     int kTM = Tiles<S>::tm, kTN = Tiles<S>::tn, kDepth = Tiles<S>::depth;
     constexpr bool kTensorType = std::is_same_v<S, double> || std::is_same_v<S, Cx<double>>;
     bool tensor = false;
@@ -925,7 +943,6 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
         g.swap = 1;
         grid = dim3(grid.y, grid.x, grid.z);
     }
-    const bool trans_a = ta != Op::N, trans_b = tb != Op::N;
 #if !defined(MDAPY_GPU_HIP)
     if constexpr (kTensorType) {
         if (tensor) {
@@ -975,6 +992,38 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
     if (g.segments > 1) {
         gather_kernel<S><<<blocks(static_cast<long long>(m) * n, kThreads), kThreads>>>(m, n, g.segments, alpha, beta,
                                                                                        partial, c, ldc);
+        check_cuda(cudaGetLastError(), "the sum of the partial products");
+    }
+}
+
+// A product of real single precision by the kernels of cuda/single_products.cuh.
+void Blas::single_gemm(const cuda::SingleProduct& product, bool trans_a, bool trans_b, float alpha, float beta,
+                       const float* a, const float* b, float* c) {
+    cuda::SingleProduct g = product;
+    const int form = small_tiles_ == 0 || small_tiles_ == 1 ? small_tiles_ : -1;
+    const int most = most_segments_ > 0 ? most_segments_ : 256;
+    const cuda::SingleChoice choice = cuda::choose_single(g.m, g.n, g.k, g.batch, processors_, most, form);
+    float* partial = nullptr;
+    if (choice.segments > 1) {
+        const int depth = choice.small ? cuda::SmallSingle::depth : cuda::LargeSingle::depth;
+        const int length = (g.k + choice.segments - 1) / choice.segments;
+        g.length = depth * ((length + depth - 1) / depth);
+        g.segments = (g.k + g.length - 1) / g.length;
+        partial_.reserve((static_cast<std::size_t>(g.segments) * g.m * g.n + 1) / 2);
+        partial = reinterpret_cast<float*>(partial_.data());
+    }
+    if (trans_a && trans_b)
+        cuda::launch_single<true, true>(g, choice.small, alpha, beta, a, b, c, partial);
+    else if (trans_a)
+        cuda::launch_single<true, false>(g, choice.small, alpha, beta, a, b, c, partial);
+    else if (trans_b)
+        cuda::launch_single<false, true>(g, choice.small, alpha, beta, a, b, c, partial);
+    else
+        cuda::launch_single<false, false>(g, choice.small, alpha, beta, a, b, c, partial);
+    check_cuda(cudaGetLastError(), "a product");
+    if (g.segments > 1) {
+        gather_kernel<float><<<blocks(static_cast<long long>(g.m) * g.n, kThreads), kThreads>>>(
+            g.m, g.n, g.segments, alpha, beta, partial, c, g.ldc);
         check_cuda(cudaGetLastError(), "the sum of the partial products");
     }
 }

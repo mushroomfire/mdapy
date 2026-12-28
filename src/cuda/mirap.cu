@@ -4387,6 +4387,7 @@ private:
     // descriptor, then of each message layer; null where none matches
     std::vector<const mirap_readouts::Readout*> generated_;
     std::vector<std::vector<float>> generated_constants_;
+    Buffer<float> far_constants_;  // all of them, one readout after another
 #endif
 
     // Whether the forces are gathered in Run::pulls rather than at the reverses
@@ -4829,18 +4830,27 @@ private:
                     generated_constants_[1 + k] = readout_constants(s.readout, s.mean, s.inv_std);
                 }
             }
+            std::vector<float> all;
+            for (const std::vector<float>& c : generated_constants_) {
+                all.insert(all.end(), c.begin(), c.end());
+            }
+            if (!all.empty()) far_constants_.upload(all.data(), all.size());
         }
 #endif
     }
 
 #if defined(MDAPY_MIRAP_READOUTS)
-    // The buffers of a generated readout of r (mixed precision).
-    mirap_readouts::Args readout_args(const Run<Real>& r) const {
+    // The buffers of generated readout k of r (mixed precision).
+    mirap_readouts::Args readout_args(const Run<Real>& r, std::size_t k) const {
         mirap_readouts::Args a;
         a.n = r.m;
         a.pitch = r.pitch;
         a.species = r.species;
         a.types = tables_.types;
+        a.constants = far_constants_.data();
+        for (std::size_t before = 0; before < k; ++before) {
+            a.constants += generated_constants_[before].size();
+        }
         return a;
     }
 #endif
@@ -4952,7 +4962,7 @@ private:
 #if defined(MDAPY_MIRAP_READOUTS)
         if constexpr (std::is_same_v<Real, float>) {
             if (generated_[0] != nullptr) {
-                mirap_readouts::Args a = readout_args(r);
+                mirap_readouts::Args a = readout_args(r, 0);
                 a.raw = r.raw;
                 a.coef_radial = tables_.coef_radial;
                 a.input = r.input;
@@ -5092,7 +5102,7 @@ private:
 #if defined(MDAPY_MIRAP_READOUTS)
         if constexpr (std::is_same_v<Real, float>) {
             if (generated_[1 + k] != nullptr) {
-                mirap_readouts::Args a = readout_args(r);
+                mirap_readouts::Args a = readout_args(r, 1 + k);
                 a.raw = v.raw;
                 a.input = r.input;
                 a.offset = s.offset;
@@ -5129,7 +5139,7 @@ private:
 #if defined(MDAPY_MIRAP_READOUTS)
         if constexpr (std::is_same_v<Real, float>) {
             if (generated_[1 + k] != nullptr) {
-                mirap_readouts::Args a = readout_args(r);
+                mirap_readouts::Args a = readout_args(r, 1 + k);
                 a.raw = v.raw;
                 a.bar = r.input_bar;
                 a.offset = s.offset;
@@ -5276,7 +5286,7 @@ private:
 #if defined(MDAPY_MIRAP_READOUTS)
         if constexpr (std::is_same_v<Real, float>) {
             if (generated_[0] != nullptr) {
-                mirap_readouts::Args a = readout_args(r);
+                mirap_readouts::Args a = readout_args(r, 0);
                 a.raw = r.raw;
                 a.coef_radial = tables_.coef_radial;
                 a.bar = bar;

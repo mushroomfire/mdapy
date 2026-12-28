@@ -170,7 +170,9 @@ def write_readout(gen, p, name, message, out):
                 if team
                 else "__launch_bounds__(kThreadBlock)"
             )
-            + " kernel(Args a, Constants<kConstants> kc) {",
+            + " kernel(Args a, Constants<kConstants"
+            + (", true" if message and part == "forward" else "")
+            + "> kc) {",
             "    MIRAP_TEAM_HEAD(kZ)" if team else "    MIRAP_THREAD_HEAD",
         ]
         body += [t.line(s) for s in code]

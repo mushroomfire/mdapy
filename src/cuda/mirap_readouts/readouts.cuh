@@ -19,12 +19,14 @@
 // Lanes past the last atom run the last atom again and store what it does.
 // The coefficients of the model travel in the parameters of the kernel
 // (Constants), read by the multiply-adds without loads: CUDA 12.1 or later,
-// sm_70 or later.
+// sm_70 or later. From sm_90 on each takes an instruction there too, and a
+// kernel that mixes many channels is faster with them in memory (kFar).
 
 #pragma once
 
 #include <cstdint>
 #include <cstring>
+#include <type_traits>
 
 #include "cuda/device.cuh"
 #include "cuda/mirap_readouts/readouts.h"
@@ -34,9 +36,27 @@
 
 namespace mdapy::cuda::mirap_readouts {
 
-template <int N>
+template <int N, bool kFar = false>
 struct Constants {
-    float v[N];
+    struct Values {
+        float near[N];
+        const float* far;
+        __device__ __forceinline__ float operator[](int k) const {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
+            if constexpr (kFar) {
+                return __ldg(far + k);
+            } else {
+                return near[k];
+            }
+#else
+            return near[k];
+#endif
+        }
+    } v;
+    Constants(const Args& a, const float* constants) {
+        std::memcpy(v.near, constants, sizeof(v.near));
+        v.far = a.constants;
+    }
 };
 
 // mirap's generator: 8 warps for each sub-team; two sub-teams a block
@@ -52,12 +72,11 @@ constexpr std::size_t team_shared(int z) {
     return sizeof(float) * 32 * kSub * (static_cast<std::size_t>(z) + 2 * kWarps);
 }
 
-template <int N>
-bool launch_team(void (*kernel)(Args, Constants<N>), const Args& a, const float* constants,
+template <int N, bool F>
+bool launch_team(void (*kernel)(Args, Constants<N, F>), const Args& a, const float* constants,
                  std::size_t shared) {
     if (a.n <= 0) return true;
-    Constants<N> kc;
-    std::memcpy(kc.v, constants, sizeof(kc.v));
+    const Constants<N, F> kc(a, constants);
     MDAPY_CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize,
                                     static_cast<int>(shared)));
     const auto blocks = static_cast<unsigned>((a.n + 32 * kSub - 1) / (32 * kSub));
@@ -65,11 +84,10 @@ bool launch_team(void (*kernel)(Args, Constants<N>), const Args& a, const float*
     return true;
 }
 
-template <int N>
-bool launch_thread(void (*kernel)(Args, Constants<N>), const Args& a, const float* constants) {
+template <int N, bool F>
+bool launch_thread(void (*kernel)(Args, Constants<N, F>), const Args& a, const float* constants) {
     if (a.n <= 0) return true;
-    Constants<N> kc;
-    std::memcpy(kc.v, constants, sizeof(kc.v));
+    const Constants<N, F> kc(a, constants);
     const auto blocks = static_cast<unsigned>((a.n + kThreadBlock - 1) / kThreadBlock);
     kernel<<<blocks, kThreadBlock>>>(a, kc);
     return true;
@@ -77,12 +95,29 @@ bool launch_thread(void (*kernel)(Args, Constants<N>), const Args& a, const floa
 
 }  // namespace mdapy::cuda::mirap_readouts
 
+namespace mdapy::cuda::mirap_readouts {
+
+// Row k of rows of pitch numbers (below 2^30) from base on: one multiply-add of
+// 32 bits into the 64 of the address.
+template <class T>
+__device__ __forceinline__ T& row_of(T* base, std::int64_t pitch, int k) {
+    const std::uint64_t bytes = static_cast<std::uint64_t>(static_cast<std::uint32_t>(k)) *
+                                static_cast<std::uint32_t>(4 * static_cast<std::uint32_t>(pitch));
+    if constexpr (std::is_const_v<T>) {
+        return *reinterpret_cast<T*>(reinterpret_cast<const char*>(base) + bytes);
+    } else {
+        return *reinterpret_cast<T*>(reinterpret_cast<char*>(base) + bytes);
+    }
+}
+
+}  // namespace mdapy::cuda::mirap_readouts
+
 // the accesses of the code, atom ii of the kernel's Args a
-#define MIRAP_RAW(k) a.raw[static_cast<std::int64_t>(k) * a.n + ii]
+#define MIRAP_RAW(k) row_of(raw_, a.n, k)
 #define MIRAP_COEF(k) __ldg(a.coef_radial + (k))
-#define MIRAP_QSTORE(f, v) a.input[(a.offset + (f)) * a.pitch + ii] = (v)
-#define MIRAP_QBAR(f) a.bar[(a.offset + (f)) * a.pitch + ii]
-#define MIRAP_ABAR(k, v) a.abar[static_cast<std::int64_t>(k) * a.n + ii] = (v)
+#define MIRAP_QSTORE(f, v) row_of(input_, a.pitch, f) = (v)
+#define MIRAP_QBAR(f) row_of(bar_, a.pitch, f)
+#define MIRAP_ABAR(k, v) row_of(abar_, a.n, k) = (v)
 #define MIRAP_RADJ(b, k, v) a.radj[(ii * a.types + (b)) * a.radj_pitch + 1 + (k)] = (v)
 #define MIRAP_S0BAR(v)                                                         \
     do {                                                                       \
@@ -97,9 +132,18 @@ bool launch_thread(void (*kernel)(Args, Constants<N>), const Args& a, const floa
 #define MIRAP_OPAQUE(x) asm volatile("" : "+f"(x))
 #define MIRAP_GEN_SYNC() ((void)0)
 
+// the first row of each buffer, at the atom
+#define MIRAP_ROWS                                                                         \
+    const float* const raw_ = a.raw + ii;                                                  \
+    const float* const bar_ = a.bar + a.offset * a.pitch + ii;                             \
+    float* const input_ = a.input + a.offset * a.pitch + ii;                               \
+    float* const abar_ = a.abar + ii;                                                      \
+    (void)raw_, (void)bar_, (void)input_, (void)abar_;
+
 #define MIRAP_THREAD_HEAD                                                                  \
     const std::int64_t ii = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x; \
     if (ii >= a.n) return;                                                                 \
+    MIRAP_ROWS                                                                             \
     const int T = a.types;                                                                 \
     (void)T;
 
@@ -112,6 +156,7 @@ bool launch_thread(void (*kernel)(Args, Constants<N>), const Args& a, const floa
     const std::int64_t iraw_ = (static_cast<std::int64_t>(blockIdx.x) * kSub + sub_) * 32 + lane_; \
     const std::int64_t ii = iraw_ < a.n ? iraw_ : a.n - 1;                                 \
     float* const zs_ = sc_ + sub_ * 32 * ZR_ + lane_;                                      \
+    MIRAP_ROWS                                                                             \
     const int T = a.types;                                                                 \
     (void)T;
 

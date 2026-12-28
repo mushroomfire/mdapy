@@ -41,6 +41,7 @@ struct Args {
     // a message layer: dE / d (raw moments, sum chi^2), (n, mbar_pitch)
     float* mbar = nullptr;
     int mbar_pitch = 0;
+    const float* constants = nullptr;  // those of the readout, on the device
 };
 
 struct Readout {

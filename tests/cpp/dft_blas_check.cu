@@ -308,6 +308,9 @@ int check() {
     {
         Blas own(Kernels::Mdapy), vendor(Kernels::Vendor);
         if (std::getenv("SMALL_TILES") != nullptr) own.set_small_tiles(std::atoi(std::getenv("SMALL_TILES")));
+        // rows, columns, terms and products; the last: more products than a launch takes
+        constexpr int kShapes[][4] = {
+            {40, 50, 9, 7}, {33, 16, 50, 5}, {600, 110, 25, 64}, {1, 256, 40, 300}, {3, 5, 4, 70000}};
         const auto batches = [&](auto zero, const char* type, double limit) {
             using T = decltype(zero);
             Worst w;
@@ -315,8 +318,7 @@ int check() {
             for (const bool steps : {false, true})
                 for (const Op ta : {Op::N, Op::T})
                     for (const Op tb : {Op::N, Op::T})
-                        // the last: more products than a launch takes
-                        for (const auto& s : {std::array{40, 50, 9, 7}, {33, 16, 50, 5}, {600, 110, 25, 64}, {1, 256, 40, 300}, {3, 5, 4, 70000}}) {
+                        for (const auto& s : kShapes) {
                             char text[96];
                             std::snprintf(text, sizeof text, "%s%s %d x %d, sum of %d, %d products%s", name_of(ta), name_of(tb),
                                           s[0], s[1], s[2], s[3], steps ? ", each its b" : "");

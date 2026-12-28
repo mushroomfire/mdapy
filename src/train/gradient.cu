@@ -5,8 +5,9 @@
 //
 // The backend of calculators/mirap_gradient.h on the GPU: a kernel of a thread
 // for each item or a block for the team of an atom, and the matrix products of
-// the DFT (dft/blas/blas.h), MDAPY's own. On the default stream of the calling
-// thread, as which this file is compiled (--default-stream per-thread).
+// the DFT (dft/blas/blas.h), MDAPY's own or, where it is installed, those of
+// cuBLAS. On the default stream of the calling thread, as which this file is
+// compiled (--default-stream per-thread).
 
 // first: with HIP it declares the barrier and the atomic sums that the templates
 // of mirap_gradient.h call, which the compiler of CUDA knows without a header
@@ -152,7 +153,18 @@ private:
         return 0;
     }
 
-    dft::Blas blas_;
+    // cuBLAS (hipBLAS with HIP) where it is found, faster at the many small
+    // products of a step; the same sums to rounding.
+    static dft::Kernels kernels() {
+        try {
+            dft::vendor::blas();
+            return dft::Kernels::Vendor;
+        } catch (const std::runtime_error&) {
+            return dft::Kernels::Mdapy;
+        }
+    }
+
+    dft::Blas blas_{kernels()};
 };
 
 }  // namespace

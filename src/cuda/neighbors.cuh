@@ -32,7 +32,7 @@ struct Neighbors::Impl {
     Buffer<std::int32_t> cell_begin, cell_end;
     Buffer<unsigned char> sort_scratch;
     Buffer<double> displacement;     // (n,) for the test of the skin
-    Buffer<int> found;               // the most neighbors an atom has
+    Buffer<int> found;               // the most neighbors an atom has; in reversed, see all_found
     // How the pairs are reached. With cells, the code of a pair is the cell
     // of its neighbor around its own, d of -1, 0 or 1 along each vector, and
     // x_j - x_i = l_j - l_i + sum d_k h_k / n_k, l the position of each atom
@@ -54,6 +54,7 @@ struct Neighbors::Impl {
     // For each pair (i, j) of the list, the place of (j, i) in the list of j,
     // for many-body potentials, found once for each build.
     Buffer<std::int32_t> reverse;
+    Buffer<std::uint32_t> first;  // (n, 16): of blocks of the rows, to find it
     std::int64_t reverse_build = -1;
     const std::int32_t* reversed();
 

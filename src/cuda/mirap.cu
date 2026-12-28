@@ -55,6 +55,7 @@
 #include "cuda/mirap_x/net.h"
 #include "cuda/neighbors.cuh"
 #include "cuda/products.cuh"
+#include "cuda/tensor_products.cuh"
 #if defined(MDAPY_MIRAP_READOUTS)
 #include "cuda/mirap_readouts/readouts.h"
 #endif
@@ -1720,6 +1721,23 @@ __device__ __forceinline__ Real product_slope(Real z) {
     const Real s = product_sigmoid(z);
     return s * (Real(1) + z * (Real(1) - s));
 }
+
+#if !defined(MDAPY_GPU_HIP)
+// The activations a of a layer from its z, (width, pitch).
+__global__ void mirap_activate(std::int64_t n, std::int64_t pitch, int width, const float* z,
+                               float* a) {
+    const std::int64_t fours = (n + 3) / 4;
+    const std::int64_t t = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (t >= fours * width) return;
+    const std::int64_t i = t % fours * 4, at = t / fours * pitch + i;
+    const int count = n - i < 4 ? static_cast<int>(n - i) : 4;
+    float v[4];
+    get_four(z + at, count, v);
+#pragma unroll
+    for (int x = 0; x < 4; ++x) v[x] = Activated{}(v[x]);
+    put_four(a + at, count, v);
+}
+#endif
 
 // More stores of the products (products.cuh), as AddBias of mirap_terms.cuh.
 
@@ -3504,6 +3522,8 @@ public:
         e_ref_.upload(m.e_ref.data(), m.e_ref.size());
         t.e_ref = e_ref_.data();
         messages_.resize(m.messages.size());
+        bar_columns_ = m.net_inputs;
+        for (int k = 0; k < m.layers; ++k) bar_columns_ = std::max(bar_columns_, m.neurons[k]);
         for (std::size_t k = 0; k < m.messages.size(); ++k) {
             const MirapMessage& source = m.messages[k];
             if (std::max(source.channels, source.features) > kMaxChannels ||
@@ -3524,6 +3544,7 @@ public:
             s.hidden = source.hidden;
             s.features = source.features;
             s.inputs = source.inputs;
+            bar_columns_ = std::max(bar_columns_, source.hidden);
             s.offset = source.offset;
             const int n1 = source.hidden > 0 ? source.hidden : source.features;
             packed_.add(&s.coef, source.coef);
@@ -3790,6 +3811,7 @@ private:
     MirapProgram local_;  // geometric(model_)
     double cutoff_ = 0.0;
     Real message_cutoff_ = 0;
+    int bar_columns_ = 0;              // of input_bar: net_inputs and the widths of the layers
     int cap_ = 1, capm_ = 1;           // the places of the pairs of an atom
     std::uint64_t sized_serial_ = 0;   // the build of the list they are for
     Layout layout_{};
@@ -3870,7 +3892,7 @@ private:
         const std::int64_t pitch = product_pitch(m.messages.empty() ? centers : n);
         const auto upitch = static_cast<std::size_t>(pitch);
         input_.resize(upitch * m.net_inputs);
-        input_bar_.resize(upitch * m.net_inputs);
+        input_bar_.resize(upitch * bar_columns_);
         Run<Real> r{};
         r.n = n;
         r.m = centers;
@@ -4392,10 +4414,28 @@ private:
         sized_serial_ = l.serial;
     }
 
-    // The products (products.cuh), in slices of their depth for few atoms.
+    // The products (products.cuh), in slices of their depth for few atoms; in
+    // single precision on the tensor cores where there are any
+    // (tensor_products.cuh), which read the activations of a layer from
+    // input_bar, not in use before the products backwards.
     template <class Load, class Store>
     void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
                  const Real* b, Load load, Store store) {
+#if !defined(MDAPY_GPU_HIP)
+        if constexpr (std::is_same_v<Real, float>) {
+            if (tensor_products()) {
+                const Real* from = a;
+                if constexpr (std::is_same_v<Load, Activated>) {
+                    from = input_bar_.data();
+                    mirap_activate<<<blocks((rows + 3) / 4 * depth), kBlock>>>(rows, pitch, depth, a,
+                                                                              input_bar_.data());
+                    MDAPY_LAUNCHED();
+                }
+                tensor_product(rows, pitch, columns, depth, from, b, store, &parts_);
+                return;
+            }
+        }
+#endif
         cuda::product(rows, pitch, columns, depth, a, b, load, store, &parts_);
     }
 

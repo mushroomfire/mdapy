@@ -11,6 +11,12 @@
   3000 K in mixed precision, a step on an A100 takes 1.36 ms with the size XL, before 3.28 ms, and
   0.51 ms with the size M, before 1.92 ms. From about 8000 atoms on a V100, the speed is as before.
   The results are the same to rounding.
+- Faster: molecular dynamics of large systems with [MIRAP](../simulation/potentials/mirap.md) on
+  NVIDIA GPUs. The fitting nets now run on the tensor cores of the GPU, with the accuracy of single
+  precision, and the neighbor list is built with half the work on pairs. For 125,000 atoms of
+  diamond at 3000 K in mixed precision, a step on an A100 takes 20.7 ms with the size L, before
+  29.3 ms, and 11.5 ms with the size M, before 14.5 ms. A V100 has no tensor cores for this and gains
+  2 to 13 % there. The results are the same to rounding.
 
 ## 2.4.0rc2
 

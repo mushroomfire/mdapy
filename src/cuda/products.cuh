@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <stdexcept>
 #include <type_traits>
 
 #include "cuda/device.cuh"
@@ -116,11 +117,11 @@ struct IntoParts {
     }
 };
 
-// Two blocks an SM at least: at most 128 registers a thread.
 template <class Real, bool ByColumns, class Load, class Store>
-__global__ void __launch_bounds__(kProductThreads, 2)
-    product_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
-                  const Real* b, std::int64_t pitch_b, Load load, Store store, int column_tiles) {
+__device__ __forceinline__ void product_tile(std::int64_t rows, std::int64_t pitch, int columns,
+                                             int depth, const Real* a, const Real* b,
+                                             std::int64_t pitch_b, Load load, Store store,
+                                             int column_tiles) {
     // (the parameters are changed for the slices only: a product in one go is
     // compiled as without them)
     if constexpr (std::is_same_v<Store, IntoParts<Real>>) {
@@ -234,6 +235,28 @@ __global__ void __launch_bounds__(kProductThreads, 2)
     }
 }
 
+// The products of single precision that the tensor cores take over from
+// compute capability 8.0 (tensor_products.cuh) are left out of the code for it.
+template <class Real, bool ByColumns>
+constexpr bool on_tensor_cores() {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800 && !defined(MDAPY_GPU_HIP)
+    return std::is_same_v<Real, float> && !ByColumns;
+#else
+    return false;
+#endif
+}
+
+// Two blocks an SM at least: at most 128 registers a thread.
+template <class Real, bool ByColumns, class Load, class Store>
+__global__ void __launch_bounds__(kProductThreads, 2)
+    product_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
+                  const Real* b, std::int64_t pitch_b, Load load, Store store, int column_tiles) {
+    if constexpr (!on_tensor_cores<Real, ByColumns>()) {
+        product_tile<Real, ByColumns>(rows, pitch, columns, depth, a, b, pitch_b, load, store,
+                                      column_tiles);
+    }
+}
+
 // The entries of A as they are.
 struct Unchanged {
     template <class Real>
@@ -280,11 +303,35 @@ inline int product_slices(std::int64_t tiles, int depth) {
 #endif
 }
 
+#if !defined(MDAPY_GPU_HIP)
+// Asked for the capability its file was compiled for, never launched.
+__global__ static void tensor_built() {}
+#endif
+
+// Whether products run on the tensor cores (tensor_products.cuh): the device
+// and the kernels of this build for it are of compute capability 8.0 or later.
+static inline bool tensor_products() {
+#if defined(MDAPY_GPU_HIP)
+    return false;
+#else
+    static const bool there = [] {
+        cudaFuncAttributes built{};
+        MDAPY_CUDA(cudaFuncGetAttributes(&built, tensor_built));
+        return built.ptxVersion >= 80;
+    }();
+    return there;
+#endif
+}
+
 // parts: a buffer for the sums of the slices of the depth, or null for one slice.
 template <class Real, class Load, class Store>
 void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
              const Real* b, Load load, Store store, Buffer<Real>* parts = nullptr) {
     if (rows == 0 || columns == 0) return;
+    if constexpr (std::is_same_v<Real, float>) {
+        // its kernel is empty there (on_tensor_cores)
+        if (tensor_products()) throw std::logic_error("this product is one of the tensor cores");
+    }
     constexpr int kRows = 16 * ProductShape<Real>::tm, kColumns = 16 * ProductShape<Real>::tn;
     const int column_tiles = (columns + kColumns - 1) / kColumns;
     const std::int64_t tiles = (rows + kRows - 1) / kRows * column_tiles;

@@ -361,6 +361,77 @@ __global__ void find_reverse(std::int64_t n, const std::int32_t* indices,
     }
 }
 
+// The same from the rows of the list, rows[j * most + m], as its build leaves
+// them, with few reads: the search by halves through the columns takes one from
+// another part of memory for each half. first[16 j + s] is the first of each
+// block of width = ceil(most / 16) entries of row j, kNoPair past its pairs, and
+// so is the entry after its last one. Only one pair of each two is looked for and
+// written at both; that there are as many of the others shows them all found.
+constexpr std::uint32_t kNoPair = 0xffffffffu;  // no pair has a code of 31
+constexpr int kRowBlocks = 16;
+
+__global__ void sample_rows(std::int64_t n, int most, const std::int32_t* counts,
+                            std::int32_t* rows, std::uint32_t* first) {
+    const std::int64_t t = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    const std::int64_t j = t / kRowBlocks;
+    if (j >= n) return;
+    const int s = static_cast<int>(t % kRowBlocks), width = (most + kRowBlocks - 1) / kRowBlocks;
+    const int m = s * width, count = counts[j];
+    if (s == 0 && count < most) rows[j * most + count] = static_cast<std::int32_t>(kNoPair);
+    first[t] = m < count ? static_cast<std::uint32_t>(rows[j * most + m]) : kNoPair;
+}
+
+__global__ void find_reverse_rows(std::int64_t n, int most, const std::int32_t* rows,
+                                  const std::int32_t* counts, const uint4* first,
+                                  std::int32_t* reverse, int* missing) {
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const int count = counts[i], width = (most + kRowBlocks - 1) / kRowBlocks;
+    int others = 0;
+    for (int k = 0; k < count; ++k) {
+        const auto packed = static_cast<std::uint32_t>(rows[i * most + k]);
+        const std::int64_t j = packed & kIndexMask;
+        const bool mine = i < j || (i == j && packed >> kIndexBits < 13u);
+        others += mine ? -1 : 1;
+        if (!mine) continue;
+        const std::uint32_t wanted =
+            static_cast<std::uint32_t>(i) | ((26u - (packed >> kIndexBits)) << kIndexBits);
+        int block = -1;
+        uint4 q[kRowBlocks / 4];
+#pragma unroll
+        for (int s = 0; s < kRowBlocks / 4; ++s) q[s] = first[j * (kRowBlocks / 4) + s];
+#pragma unroll
+        for (int s = 0; s < kRowBlocks / 4; ++s) {
+            block += (q[s].x <= wanted) + (q[s].y <= wanted) + (q[s].z <= wanted) + (q[s].w <= wanted);
+        }
+        int found = -1;
+        if (block >= 0) {
+            const int low = block * width, high = low + width < most ? low + width : most;
+            for (int m0 = low; m0 < high && found < 0; m0 += 8) {
+                std::uint32_t entry[8];
+#pragma unroll
+                for (int m = 0; m < 8; ++m) {
+                    entry[m] = m0 + m < high ? static_cast<std::uint32_t>(rows[j * most + m0 + m]) : kNoPair;
+                }
+                bool past = false;
+#pragma unroll
+                for (int m = 0; m < 8; ++m) {
+                    past = past || entry[m] == kNoPair;
+                    if (!past && entry[m] == wanted) found = m0 + m;
+                }
+                if (past) break;
+            }
+        }
+        if (found < 0) {
+            atomicExch(missing, 1);
+            continue;
+        }
+        reverse[static_cast<std::int64_t>(k) * n + i] = found;
+        reverse[static_cast<std::int64_t>(found) * n + j] = k;
+    }
+    if (others != 0) atomicAdd(missing + 1, others);
+}
+
 // Those of a list without cells, in no such order, of at most `most` pairs an
 // atom: a thread for each pair goes through the pairs of its neighbor. The
 // boxes are small, and a thread for each atom would go through the pairs of
@@ -377,6 +448,13 @@ __global__ void find_reverse_unsorted(std::int64_t n, int most, const std::int32
 
 }  // namespace
 
+// (missing: a pair not found; those found less the others, of find_reverse_rows)
+static void all_found(const Buffer<int>& missing, std::size_t count = 1) {
+    int any[2] = {0, 0};
+    missing.download(any, count);
+    if (any[0] != 0 || any[1] != 0) throw std::logic_error("the neighbor list is not symmetric");
+}
+
 void reverse_pairs(std::int64_t n, int most, bool ordered, const std::int32_t* indices,
                    const std::int32_t* counts, const std::int32_t* near,
                    std::int32_t* reverse, Buffer<int>& flag) {
@@ -389,18 +467,27 @@ void reverse_pairs(std::int64_t n, int most, bool ordered, const std::int32_t* i
                                                             reverse, flag.data());
     }
     MDAPY_LAUNCHED();
-    int missing = 0;
-    flag.download(&missing, 1);
-    if (missing) {
-        throw std::logic_error("the neighbor list is not symmetric");
-    }
+    all_found(flag);
 }
 
 const std::int32_t* Neighbors::Impl::reversed() {
     if (reverse_build != builds) {
         reverse.resize(static_cast<std::size_t>(most) * static_cast<std::size_t>(n));
-        reverse_pairs(n, most, with_cells, indices.data(), counts.data(), nullptr,
-                      reverse.data(), found);
+        if (with_cells) {
+            found.zero();
+            first.resize(static_cast<std::size_t>(n) * kRowBlocks);
+            sample_rows<<<blocks(n * kRowBlocks), kBlock>>>(n, most, counts.data(), rows.data(),
+                                                            first.data());
+            MDAPY_LAUNCHED();
+            find_reverse_rows<<<blocks(n), kBlock>>>(
+                n, most, rows.data(), counts.data(), reinterpret_cast<const uint4*>(first.data()),
+                reverse.data(), found.data());
+            MDAPY_LAUNCHED();
+            all_found(found, 2);
+        } else {
+            reverse_pairs(n, most, false, indices.data(), counts.data(), nullptr, reverse.data(),
+                          found);
+        }
         reverse_build = builds;
     }
     return reverse.data();
@@ -465,7 +552,7 @@ Neighbors::Neighbors(double cutoff, double skin) : impl_(std::make_unique<Impl>(
     }
     impl_->cutoff = cutoff;
     impl_->skin = skin;
-    impl_->found.resize(1);
+    impl_->found.resize(2);
 }
 
 Neighbors::~Neighbors() = default;

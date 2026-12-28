@@ -519,35 +519,86 @@ __device__ __forceinline__ Real lanes_total(Real value) {
     return values[0][0];
 }
 
-// The angular sums of channels cb to cb + C of the degrees up to LP over the
-// packed angular pairs of atom i into its column of raw; with cb 0 their sum
-// chi^2 into da. The vector of each pair read one pair ahead (with cb 0 the
-// neighbor's position, the entry two ahead); PL plain. By one lane, G 1, or by
-// the G = kLanes lanes of a group, each over every G-th pair, whose sums are
-// added in a fixed tree (da those of the lane alone).
-template <class Real, int LP, int K, int C, bool PL, int G>
+// The angular sums that one pass over the pairs of an atom takes: of each
+// harmonic y of the degrees from kFirst to kDegree the first count(y) of
+// kChannels channels, from place(y) on among kSize numbers. All known to the
+// compiler: with a place that it finds out late the sums stay in memory.
+//
+// C channels of all the degrees up to LP.
+template <int LP, int C>
+struct ChannelBlock {
+    static constexpr int kFirst = 1, kDegree = LP, kChannels = C;
+    static constexpr int kSize = C * ((LP + 1) * (LP + 1) - 1);
+    __host__ __device__ static constexpr int count(int) { return C; }
+    __host__ __device__ static constexpr int place(int y) { return C * (y - 1); }
+};
+// The channels of the degrees of a model from 1 on, known to the compiler.
+template <int W1, int W2, int W3, int W4>
+struct Widths {
+    static constexpr int kDegree = W4 > 0 ? 4 : 3;
+    __host__ __device__ static constexpr int of(int l) {
+        return l == 1 ? W1 : l == 2 ? W2 : l == 3 ? W3 : l == 4 ? W4 : 0;
+    }
+    // the sums of the degrees below l
+    __host__ __device__ static constexpr int below(int l) {
+        return (l > 1 ? 3 * W1 : 0) + (l > 2 ? 5 * W2 : 0) + (l > 3 ? 7 * W3 : 0) +
+               (l > 4 ? 9 * W4 : 0);
+    }
+};
+// The last degree of the first of two passes, or of the only one: a thread holds
+// about 100 sums.
+template <class W>
+constexpr int first_degrees() {
+    return W::below(W::kDegree + 1) <= 100 ? W::kDegree : 2;
+}
+template <class W>
+constexpr int most_channels(int la, int lz) {
+    int most = 0;
+    for (int l = la; l <= lz; ++l) most = W::of(l) > most ? W::of(l) : most;
+    return most;
+}
+using Generic = Widths<0, 0, 0, 0>;
+// All the channels of the degrees LA to LZ of W.
+template <class W, int LA, int LZ>
+struct DegreeGroup {
+    static constexpr int kFirst = LA, kDegree = LZ;
+    static constexpr int kChannels = (most_channels<W>(LA, LZ) + 3) / 4 * 4;
+    static constexpr int kSize = W::below(LZ + 1) - W::below(LA);
+    __host__ __device__ static constexpr int degree(int y) {
+        return y >= 16 ? 4 : y >= 9 ? 3 : y >= 4 ? 2 : 1;
+    }
+    __host__ __device__ static constexpr int count(int y) { return W::of(degree(y)); }
+    __host__ __device__ static constexpr int place(int y) {
+        const int l = degree(y);
+        return W::below(l) - W::below(LA) + (y - l * l) * W::of(l);
+    }
+};
+
+// The angular sums of Sums, its channels from cb on, over the packed angular
+// pairs of atom i into its column of raw; first, the first pass over them, also
+// their sum chi^2 into da. The vector of each pair is read one pair ahead (in the
+// first pass the neighbor's position, and the entry two ahead); PL plain. By one
+// lane, G 1, or by the G = kLanes lanes of a group, each over every G-th pair,
+// whose sums are added in a fixed tree (da those of the lane alone).
+template <class Real, class Sums, int K, bool PL, int G>
 __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Real>& m,
                                              const Lists& list, const double* steps,
                                              const double4a& xi, const Real* cang,
-                                             std::int64_t i, int ti, int nq, int cb, int lane,
-                                             Column<Real> raw, Real& da) {
-    constexpr int kY = (LP + 1) * (LP + 1);
+                                             std::int64_t i, int ti, int nq, bool first, int cb,
+                                             int lane, Column<Real> raw, Real& da) {
+    constexpr int LP = Sums::kDegree, C = Sums::kChannels;
     const std::int64_t n = r.n;
     const Program<Real>& p = m.p;
     const int types = m.types;
     const bool uniform = uniform_of<PL>(m);
     const Real* takeover = takeover_of<PL>(m);
-    Real acc[C][kY];
+    Real acc[1][Sums::kSize];
 #pragma unroll
-    for (int c = 0; c < C; ++c) {
-#pragma unroll
-        for (int y = 0; y < kY; ++y) acc[c][y] = 0;
-    }
+    for (int k = 0; k < Sums::kSize; ++k) acc[0][k] = 0;
     constexpr int kQ = C < quad_of<Real>() ? C : quad_of<Real>();
-    // the first block: the vectors from the entries of the pairs (packed in
+    // the first pass: the vectors from the entries of the pairs (packed in
     // tb), stored in angular, the lanes of a warp at the same place, for the
-    // blocks after it and the kernels that follow
-    const bool first = cb == 0;
+    // passes after it and the kernels that follow
     const std::int32_t* entries = reinterpret_cast<const std::int32_t*>(r.tb);
     std::int32_t entry1 = 0, entry2 = 0;
     double4a x1{};
@@ -603,35 +654,37 @@ __device__ __forceinline__ void moments_pass(const Run<Real>& r, const Tables<Re
 #pragma unroll
         for (int c = 0; c < C; ++c) amp[c] *= chi;
         const Real inverse = Real(1) / length;
-        harmonics_t<LP, false>(e.x * inverse, e.y * inverse, e.z * inverse,
-                               [&](int y, Real value, Real, Real, Real) {
-                                   if (y == 0) return;
+        harmonics_of<Sums::kFirst, LP>(
+            e.x * inverse, e.y * inverse, e.z * inverse, [&](auto harmonic, Real value) {
+                constexpr int y = decltype(harmonic)::value;
+                constexpr int count = Sums::count(y), place = Sums::place(y);
 #pragma unroll
-                                   for (int c = 0; c < C; ++c) acc[c][y] += value * amp[c];
-                               });
-        if (cb == 0) da += chi * chi;
+                for (int c = 0; c < count; ++c) acc[0][place + c] += value * amp[c];
+            });
+        if (first) da += chi * chi;
     }
     if constexpr (G > 1) {
         lanes_total(acc);
         if (lane > 0) return;
     }
-#pragma unroll
-    for (int l = 1; l <= LP; ++l) {
+    each_of<LP - Sums::kFirst + 1>([&](auto above) {
+        constexpr int l = Sums::kFirst + decltype(above)::value;
         const int wl = p.widths[l], xo = p.angular_offset[l];
+        each_of<2 * l + 1>([&](auto order) {
+            constexpr int mm = decltype(order)::value, y = l * l + mm;
+            constexpr int count = Sums::count(y), place = Sums::place(y);
 #pragma unroll
-        for (int mm = 0; mm < 2 * l + 1; ++mm) {
-#pragma unroll
-            for (int c = 0; c < C; ++c) {
-                if (cb + c < wl) raw[xo + mm * wl + cb + c] = acc[c][l * l + mm];
+            for (int c = 0; c < count; ++c) {
+                if (cb + c < wl) raw[xo + mm * wl + cb + c] = acc[0][place + c];
             }
-        }
-    }
+        });
+    });
 }
 
 // The angular sums of mirap_descriptor of atom i over its nq packed angular
 // pairs, and their sum chi^2, into its column of raw; by one lane or the lanes
-// of a group (G, lane as in moments_pass).
-template <class Real, int L, int K, bool PL, int G>
+// of a group (G, lane as in moments_pass). W: the widths of the model, or Generic.
+template <class Real, int L, int K, bool PL, int G, class W>
 __device__ __forceinline__ void angular_sums(const Run<Real>& r, const Tables<Real>& m,
                                              const Lists& list, const double* steps,
                                              const double4a& xi, const Real* cang,
@@ -660,7 +713,16 @@ __device__ __forceinline__ void angular_sums(const Run<Real>& r, const Tables<Re
             da += chi * chi;
         }
     }
-    for (int cb = 0; cb < wa;) {
+    if constexpr (W::of(1) > 0) {
+        constexpr int kFirst = first_degrees<W>();
+        moments_pass<Real, DegreeGroup<W, 1, kFirst>, K, PL, G>(
+            r, m, list, steps, xi, cang, i, ti, nq, true, 0, lane, raw, da);
+        if constexpr (kFirst < W::kDegree) {
+            moments_pass<Real, DegreeGroup<W, kFirst + 1, W::kDegree>, K, PL, G>(
+                r, m, list, steps, xi, cang, i, ti, nq, false, 0, lane, raw, da);
+        }
+    }
+    for (int cb = 0; W::of(1) == 0 && cb < wa;) {
         int lp = 1;
         for (int l = 2; l <= L && l <= l_max; ++l) {
             if (p.widths[l] > cb) lp = l;
@@ -670,14 +732,30 @@ __device__ __forceinline__ void angular_sums(const Run<Real>& r, const Tables<Re
             constexpr int LP = decltype(degree)::value;
             constexpr int most = moment_channels<Real, LP>() > kC ? moment_channels<Real, LP>() : kC;
             block = with_channels<most, kC>(cb, m.cang_pitch, [&](auto channels) {
-                moments_pass<Real, LP, K, decltype(channels)::value, PL, G>(
-                    r, m, list, steps, xi, cang, i, ti, nq, cb, lane, raw, da);
+                moments_pass<Real, ChannelBlock<LP, decltype(channels)::value>, K, PL, G>(
+                    r, m, list, steps, xi, cang, i, ti, nq, cb == 0, cb, lane, raw, da);
             });
         });
         cb += block;
     }
     if constexpr (G > 1) da = lanes_total(da);
     if (lane == 0) raw[p.angular_size + 1] = da;
+}
+
+// The blocks a processor of the device is to hold at once at least, which bounds
+// the registers of a thread (four blocks: 128, three: 168), for the kernels that
+// are faster so. On a V100 they are not, where the compiler takes what it likes.
+constexpr int resident(int blocks) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
+    return blocks;
+#else
+    static_cast<void>(blocks);
+    return 1;
+#endif
+}
+template <class Real, int L, int K, class W>
+constexpr int descriptor_blocks() {
+    return W::of(1) > 0 ? 3 : (sizeof(Real) == 4 && L <= 4 && K <= 9 ? 4 : 1);
 }
 
 // The sums of the local descriptor of each atom, its column of raw: the
@@ -695,10 +773,10 @@ __device__ __forceinline__ void angular_sums(const Run<Real>& r, const Tables<Re
 // chi^2. An
 // atom of more pairs than places records its count in over[0] or over[1]
 // (none can before the list is built again, see Mirap::size). Unrolled to
-// degree L and K radial functions; PL plain.
-template <class Real, int L, int K, bool PL, bool ST>
-__global__ void __launch_bounds__(kBlock, (L <= 4 && K <= 9 ? 4 : 1)) mirap_descriptor(Run<Real> r, Tables<Real> m,
-                                                           Lists list, int* over) {
+// degree L and K radial functions; PL plain; W the widths of the model or Generic.
+template <class Real, int L, int K, bool PL, bool ST, class W>
+__global__ void __launch_bounds__(kBlock, resident(descriptor_blocks<Real, L, K, W>())) mirap_descriptor(
+    Run<Real> r, Tables<Real> m, Lists list, int* over) {
     __shared__ double steps[81];
     extern __shared__ __align__(16) unsigned char shared[];
     fill_steps(list.images, steps);
@@ -775,14 +853,13 @@ __global__ void __launch_bounds__(kBlock, (L <= 4 && K <= 9 ? 4 : 1)) mirap_desc
             Real dq, chi, slope, f[K];
             const Real re = effective(takeover, pair, length, dq);
             envelope(re, rc, irc, chi, slope);
-            chebyshev_t<K, false>(re, rc, irc, f, f);
-            // every species of the block, zero but for that of j (the lanes of
-            // a warp on one path)
+            chebyshev<K>(re, rc, irc, f);
+            // (a warp goes through the species of its lanes alone)
 #pragma unroll
             for (int b = 0; b < kTypeBlock; ++b) {
-                const Real weight = tb == b ? chi : Real(0);
+                if (tb != b) continue;
 #pragma unroll
-                for (int k = 0; k < K; ++k) g[b][k] += weight * f[k];
+                for (int k = 0; k < K; ++k) g[b][k] += chi * f[k];
             }
             d0 += chi * chi;
         }
@@ -790,7 +867,9 @@ __global__ void __launch_bounds__(kBlock, (L <= 4 && K <= 9 ? 4 : 1)) mirap_desc
         for (int b = 0; b < kTypeBlock; ++b) {
 #pragma unroll
             for (int k = 0; k < K; ++k) {
-                if (b0 + b < types && k < kr) raw[size + 2 + (b0 + b) * kr + k] = g[b][k];
+                if (b0 + b < types && k < kr) {
+                    raw[size + 2 + (b0 + b) * kr + k] = Real(0.5) * (g[b][k] + g[b][0]);
+                }
             }
         }
     }
@@ -801,7 +880,7 @@ __global__ void __launch_bounds__(kBlock, (L <= 4 && K <= 9 ? 4 : 1)) mirap_desc
         r.nm[i] = nm;
         if (nm > r.capm) atomicMax(over + 1, nm);
     }
-    angular_sums<Real, L, K, PL, 1>(r, m, list, steps, xi, cang, i, ti, na < r.cap ? na : r.cap, 0,
+    angular_sums<Real, L, K, PL, 1, W>(r, m, list, steps, xi, cang, i, ti, na < r.cap ? na : r.cap, 0,
                                     raw);
 }
 
@@ -810,7 +889,7 @@ __global__ void __launch_bounds__(kBlock, (L <= 4 && K <= 9 ? 4 : 1)) mirap_desc
 // list in turn, 32 at a time, and pack them in the order of the list, the place
 // of each after those of the lanes before it; their sums are added in a fixed
 // tree. (The bits of forced are those of the lanes.)
-template <class Real, int L, int K, bool ST>
+template <class Real, int L, int K, bool ST, class W>
 __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Tables<Real> m,
                                                                  Lists list, int* over) {
     static_assert(kLanes == 32, "a word of forced");
@@ -887,12 +966,12 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Ta
             if (!there || tb < 0 || tb >= kTypeBlock || !(length < rc)) continue;
             Real chi, slope, f[K];
             envelope(length, rc, irc, chi, slope);
-            chebyshev_t<K, false>(length, rc, irc, f, f);
+            chebyshev<K>(length, rc, irc, f);
 #pragma unroll
             for (int b = 0; b < kTypeBlock; ++b) {
-                const Real weight = tb == b ? chi : Real(0);
+                if (tb != b) continue;
 #pragma unroll
-                for (int k = 0; k < K; ++k) g[b][k] += weight * f[k];
+                for (int k = 0; k < K; ++k) g[b][k] += chi * f[k];
             }
             d0 += chi * chi;
         }
@@ -903,7 +982,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Ta
             if (b0 + b >= types) continue;
 #pragma unroll
             for (int k = 0; k < K; ++k) {
-                if (k < kr) raw[size + 2 + (b0 + b) * kr + k] = g[b][k];
+                if (k < kr) raw[size + 2 + (b0 + b) * kr + k] = Real(0.5) * (g[b][k] + g[b][0]);
             }
         }
     }
@@ -920,7 +999,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Ta
     // the entries packed by a lane are there for the others
     MDAPY_SYNC_BLOCK();
     if (!here) return;
-    angular_sums<Real, L, K, true, kLanes>(r, m, list, steps, xi, cang, i, ti,
+    angular_sums<Real, L, K, true, kLanes, W>(r, m, list, steps, xi, cang, i, ti,
                                            na < r.cap ? na : r.cap, lane, raw);
 }
 
@@ -1473,8 +1552,8 @@ __device__ __forceinline__ Real radial_slope(const Real* adjoint, int kr, Real d
 // it is there), or into the sums of j (Run::pulls). Unrolled to degree L and K
 // radial functions; PL plain; ST the coefficients staged in shared memory.
 template <class Real, int L, int K, bool PL, bool ST>
-__global__ void __launch_bounds__(kBlock, (L == 4 && K <= 9 ? 4 : 1)) mirap_angular(Run<Real> r, Tables<Real> m,
-                                                        double* energies, int pitch, bool zbl) {
+__global__ void __launch_bounds__(kBlock, resident(sizeof(Real) == 4 && L == 4 && K <= 9 ? 4 : 1)) mirap_angular(
+    Run<Real> r, Tables<Real> m, double* energies, int pitch, bool zbl) {
     constexpr int kY = (L + 1) * (L + 1);
     const bool uniform = uniform_of<PL>(m);
     const Real* takeover = takeover_of<PL>(m);
@@ -4525,6 +4604,28 @@ private:
 #endif
     }
 
+    // f with the widths of the angular sums of a model of the sizes S, M, L and XL,
+    // whose bounds are L and K: false for others, and without wanted.
+    template <class R, int L, int K, class F>
+    static bool with_widths(bool wanted, const Program<R>& p, F&& f) {
+        const auto one_of = [&](auto widths) {
+            using W = decltype(widths);
+            if (!wanted || p.l_max != W::kDegree) return false;
+            for (int l = 1; l <= p.l_max; ++l) {
+                if (p.widths[l] != W::of(l)) return false;
+            }
+            f(widths);
+            return true;
+        };
+        if constexpr (std::is_same_v<R, float> && K == 9 && L == 3) {
+            return one_of(Widths<8, 6, 4, 0>{});
+        } else if constexpr (std::is_same_v<R, float> && K == 9 && L == 4) {
+            return one_of(Widths<12, 10, 8, 6>{}) || one_of(Widths<16, 12, 8, 6>{});
+        } else {
+            return false;
+        }
+    }
+
     // The columns before those of the message layers, and the pairs.
     void local_inputs(const Run<Real>& r, Atoms::Impl& a, const Neighbors::Impl& l,
                       const Box& box, const Lists& list) {
@@ -4539,7 +4640,8 @@ private:
             placed_serial_ = 0;
             still_fit_ = false;
             with_pair_bounds(plain(), m.l_max, m.basis, [&](auto degree, auto basis, auto plain) {
-                const auto launch = [&](auto staged) {
+                const auto launch = [&](auto staged, auto widths) {
+                    using W = decltype(widths);
                     constexpr int L = decltype(degree)::value, K = decltype(basis)::value;
                     constexpr bool PL = decltype(plain)::value, ST = decltype(staged)::value;
 #if !defined(MDAPY_GPU_HIP)
@@ -4547,18 +4649,21 @@ private:
                     if constexpr (PL && L < kMirapMaxL && K < kMaxBasis) {
                         if (few(r.m)) {
                             constexpr int kAtoms = kBlock / kLanes;
-                            mirap_descriptor_lanes<Real, L, K, ST>
+                            mirap_descriptor_lanes<Real, L, K, ST, W>
                                 <<<static_cast<unsigned>((r.m + kAtoms - 1) / kAtoms), kBlock,
                                    staged_bytes()>>>(r, t, list, over_.data());
                             return;
                         }
                     }
 #endif
-                    mirap_descriptor<Real, L, K, PL, ST>
+                    mirap_descriptor<Real, L, K, PL, ST, W>
                         <<<blocks(r.m), kBlock, staged_bytes()>>>(r, t, list, over_.data());
                 };
-                if (t.cang_staged) launch(std::true_type{});
-                if (!t.cang_staged) launch(std::false_type{});
+                const auto staged = [&](auto widths) { launch(std::true_type{}, widths); };
+                const bool known = with_widths<Real, decltype(degree)::value, decltype(basis)::value>(
+                    t.cang_staged && plain, t.p, staged);
+                if (!known && t.cang_staged) staged(Generic{});
+                if (!t.cang_staged) launch(std::false_type{}, Generic{});
                 MDAPY_LAUNCHED();
             });
             if (r.m < n) {

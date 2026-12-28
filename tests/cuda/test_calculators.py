@@ -659,6 +659,20 @@ def test_mirap_tells_a_list_kept_past_its_skin(precision, name):
     assert np.isfinite(atoms.forces()).all()
 
 
+@pytest.mark.parametrize("name", ["plain", "two_messages"])
+def test_mirap_tells_atoms_at_one_place(name):
+    """In mixed precision the forces are sums of integers, which hold no infinite
+    number: two atoms at the same place are told, and the next step is right."""
+    potential = MIRAP(MIRAP_FILES / f"{name}.txt", device="cuda", precision="mixed")
+    system = shaken(3.56, ("Cr", "Co", "Ni"), 3)
+    before = potential.compute(system, ("forces",)).forces
+    x = np.array(system["positions"])
+    x[1] = x[0]
+    with pytest.raises(RuntimeError, match="same place"):
+        potential.compute(system.with_columns(positions=x), ("forces",))
+    assert np.array_equal(potential.compute(system, ("forces",)).forces, before)
+
+
 TIER_S = MIRAP_FILES / "tier_s.txt"
 
 
@@ -736,6 +750,19 @@ def mirap_gpu(path, precision, system, species):
         atoms.energies()
     assert np.array_equal(atoms.forces(), forces)
     assert np.array_equal(atoms.virials().reshape(-1, 3, 3), virials)
+    # without the virials of the atoms the forces may be gathered another way: the
+    # same to rounding, and the same bits again and with the virial
+    alone = []
+    for virial in (False, False, True):
+        potential.compute(atoms, neighbors, h, lo, pbc, False, virial, False)
+        potential.check()
+        alone.append(atoms.forces().copy())
+        assert np.array_equal(alone[-1], alone[0])
+    scale = TOLERANCE[precision] * np.abs(forces).max()
+    np.testing.assert_allclose(alone[0], forces, rtol=0, atol=scale)
+    scale = VIRIAL[precision] * np.abs(virials).sum(axis=0).max()
+    total = np.array(atoms.total_virial()).reshape(3, 3)
+    np.testing.assert_allclose(total, virials.sum(axis=0), rtol=0, atol=scale)
     return energies, forces, virials
 
 
@@ -828,7 +855,7 @@ def test_mirap_of_the_atoms_of_a_process(monkeypatch, precision, generated, name
     other = shaken(3.4, elements, 5, tilt=0.3, seed=7)["positions"]
     other = np.ascontiguousarray(other)
 
-    def compute(x, owned, virial):
+    def compute(x, owned, virial, atomic):
         atoms = cuda.Atoms(len(x))
         atoms.set_species(species)
         atoms.set_positions(x)
@@ -837,7 +864,7 @@ def test_mirap_of_the_atoms_of_a_process(monkeypatch, precision, generated, name
         neighbors = cuda.Neighbors(potential.cutoff, 1.0)
         neighbors.update(atoms, h, lo, (True,) * 3)
         potential.compute_stage(
-            0, atoms, neighbors, h, lo, (True,) * 3, True, virial, False
+            0, atoms, neighbors, h, lo, (True,) * 3, True, virial, atomic
         )
         potential.check()
         return atoms
@@ -847,20 +874,25 @@ def test_mirap_of_the_atoms_of_a_process(monkeypatch, precision, generated, name
         energies, forces, virials = _native.compute_mirap(
             model, species, positions, h, nl.offsets, nl.j, nl.shifts, centers=owned
         )
-        for virial in (True, False):
-            compute(other, len(system), True)
-            atoms = compute(positions, owned, virial)
+        for virial, atomic in ((True, True), (True, False), (False, False)):
+            compute(other, len(system), True, True)
+            atoms = compute(positions, owned, virial, atomic)
             np.testing.assert_allclose(
                 atoms.energies()[:owned], energies[:owned], rtol=0, atol=bound[0]
             )
             np.testing.assert_allclose(atoms.forces(), forces, rtol=0, atol=bound[1])
-            if virial:
+            if atomic:
                 got = atoms.virials().reshape(-1, 3, 3)
                 np.testing.assert_allclose(got, virials, rtol=0, atol=5 * bound[1])
+            elif virial and owned == len(system):  # else the ghosts have parts of it
+                got = np.array(atoms.total_virial()).reshape(3, 3)
+                np.testing.assert_allclose(
+                    got, virials.sum(axis=0), rtol=0, atol=len(system) * bound[1]
+                )
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])
-@pytest.mark.parametrize("name", ["one_message", "two_messages"])
+@pytest.mark.parametrize("name", ["zbl_takeover", "one_message", "two_messages"])
 @pytest.mark.parametrize("size, apart", [(2, False), (3, False), (4, True)])
 def test_mirap_messages_between_processes(monkeypatch, precision, name, size, apart):
     """The atoms split among threads that stand in for processes, on one GPU,
@@ -961,7 +993,7 @@ def strained_boxes():
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])
-@pytest.mark.parametrize("name", ["one_message", "two_messages"])
+@pytest.mark.parametrize("name", ["zbl_takeover", "one_message", "two_messages"])
 @pytest.mark.parametrize("kind", ["slanted", "thin", "slab"])
 def test_mirap_virial_with_those_of_the_atoms_and_without(precision, name, kind):
     """The virial alone, for which a message layer leaves out what moves

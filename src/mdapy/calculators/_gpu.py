@@ -246,8 +246,10 @@ def box_arguments(box: Box) -> tuple[np.ndarray, np.ndarray, tuple[bool, bool, b
 
 def copies_for(box: Box, reach: float) -> tuple[int, int, int]:
     """The copies of the box along each vector that make it thicker than
-    reach along every periodic direction, 1 where it already is."""
+    reach along every periodic direction, 1 where it already is. A
+    billionth to spare, as the device computes the thickness in its own way."""
     thickness = box.thickness
+    reach = reach * (1.0 + 1e-9)
     return tuple(  # type: ignore[return-value]
         int(np.floor(reach / thickness[k])) + 1
         if box.pbc[k] and thickness[k] <= reach

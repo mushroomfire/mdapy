@@ -366,6 +366,44 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
+// The supercell of the atoms of a box that is thinner than the cutoff and the
+// skin along periodic directions, copies[k] boxes along vector k, so that it is
+// thicker than them: the potentials compute there, on atoms() and neighbors()
+// in box(box), and the results come back to the atoms, whose steps go on as in
+// any box. The order of the atoms on the device must stay while it is used: a
+// neighbor list of their own changes it.
+class Supercell {
+public:
+    Supercell(std::int64_t n, const int* copies, double cutoff, double skin);
+    ~Supercell();
+    Supercell(const Supercell&) = delete;
+    Supercell& operator=(const Supercell&) = delete;
+
+    std::int64_t size() const;  // of the atoms of the box
+    Atoms& atoms();
+    Neighbors& neighbors();
+    Box box(const Box& box) const;
+    // The copies where the atoms are now in their box, with their species and
+    // moments, and the list built when Neighbors::stale says so, true then: the
+    // atoms are wrapped into their box, as Neighbors::update wraps them.
+    bool update(Atoms& atoms, const Box& box);
+    // The species or the moments of the atoms alone, changed since.
+    void set_species(const Atoms& atoms);
+    void set_moments(const Atoms& atoms);
+    // The forces of the last computation of the supercell to the atoms, and the
+    // energies and virials it computed: the mean of the copies of each atom, so
+    // that their sums are those of one box.
+    void fold(Atoms& atoms) const;
+    // The same of the fields on the moments.
+    void fold_fields(Atoms& atoms) const;
+
+    struct Impl;
+    const Impl& impl() const { return *impl_; }
+
+private:
+    std::unique_ptr<Impl> impl_;
+};
+
 // Electronic stopping, as LAMMPS's fix electron/stopping: the stopping power
 // of each species at energies in eV, ascending, linear in between.
 class Stopping {
@@ -382,9 +420,11 @@ public:
     // up to date, slowed by -S v / |v|, S of its species at its energy; out
     // (2,): the sum of S |v| and the number of them beyond the last energy;
     // with a grid, cells (its cells,) the sum of S |v| of the atoms of each.
+    // With a supercell of the atoms, neighbors and box are its own.
     void apply(Atoms& atoms, Neighbors& neighbors, const Box& box, double least, int needed,
                double cutoff, int bit, double mvv2e, double* out,
-               const ElectronGrid* grid = nullptr, double* cells = nullptr) const;
+               const ElectronGrid* grid = nullptr, double* cells = nullptr,
+               const Supercell* supercell = nullptr) const;
 
     struct Impl;
 

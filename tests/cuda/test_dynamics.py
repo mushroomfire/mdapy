@@ -13,7 +13,7 @@ from simulation.two_temperature_cases import Before, filled_run, flying, in_part
 import mdapy
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, LennardJones, _gpu
-from mdapy.errors import CalculationFailed, InvalidParameter
+from mdapy.errors import CalculationFailed
 from mdapy.simulation import MolecularDynamics, _electrons
 from mdapy.simulation.controls import TwoTemperature
 
@@ -378,9 +378,6 @@ def test_held_atoms_stay(precision):
 
 
 def test_errors():
-    gpu = EAM.zhou(["Cu", "Ni"], device="cuda")
-    with pytest.raises(InvalidParameter, match="thicker than the cutoff and the skin"):
-        run(crystal(repeat=1), gpu, 10)
     # two atoms on one site
     lj = LennardJones({"Cu": (0.4, 2.3), "Ni": (0.5, 2.2)}, 5.0, device="cuda")
     system = crystal()

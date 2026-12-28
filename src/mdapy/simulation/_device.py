@@ -9,7 +9,13 @@ integrator on every atom; each step copies back only the few numbers the
 thermostats and the barostat need, and the atoms come back when asked.
 Under MPI a subclass holds the atoms of one process on its GPU, with its
 ghosts (simulation/_domain_device.py): the sums over the atoms then go
-through _total and the arrays of all the atoms through _rows_of."""
+through _total and the arrays of all the atoms through _rows_of.
+
+In a box thinner than the cutoff and the skin along a periodic direction the
+steps are the same, on the same atoms, but the potentials compute in a
+supercell of copies of them on the device (Supercell of src/cuda/cuda.h), whose
+forces, energies and virials come back to the atoms. A box may become so thin,
+or thick again, in the middle of a run."""
 
 import math
 from typing import Any, Callable
@@ -24,6 +30,7 @@ from mdapy.calculators._springs import Springs
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter
+from mdapy.neighbor import NeighborList
 
 _MVV2E = units.AMU_A2_PER_PS2_TO_EV
 _FTM2V = 1.0 / _MVV2E
@@ -93,6 +100,10 @@ class DeviceAtoms:
         self.sums: list = []
         self._cutoff, self._skin = on.cutoff, skin
         self._neighbors = self._module.Neighbors(on.cutoff, skin)
+        # the copies of the atoms while the box is thinner than the cutoff and
+        # the skin, and how many along each vector
+        self._supercell: Any = None
+        self._copies = (1, 1, 1)
         self._potential = on.potential
         self._h = np.zeros((3, 3))  # the box, for the images of the wrapped atoms
         self._seed = 0
@@ -142,14 +153,50 @@ class DeviceAtoms:
 
     def _update(self, box: Box, h: np.ndarray, lo: np.ndarray, pbc: Any) -> tuple:
         """The neighbor list built again when the atoms moved enough; the box
-        the potentials compute in."""
+        the potentials compute in, that of the supercell of a thin one."""
         try:
-            self._neighbors.update(self._atoms, h, lo, pbc)
+            if self._supercell is None:
+                try:
+                    self._neighbors.update(self._atoms, h, lo, pbc)
+                    return h, lo, pbc
+                except ValueError:
+                    if self.__copies(box) == (1, 1, 1):  # not for a thin box
+                        raise
+            return self.__update_supercell(box, h, lo, pbc)
         except ValueError as error:
             raise InvalidParameter(str(error)) from None
         except self._module.NotFinite:
             raise CalculationFailed(_NOT_FINITE) from None
-        return h, lo, pbc
+
+    def __copies(self, box: Box) -> tuple[int, int, int]:
+        return _gpu.copies_for(box, self._neighbors.cutoff + self._skin)
+
+    def __update_supercell(
+        self, box: Box, h: np.ndarray, lo: np.ndarray, pbc: Any
+    ) -> tuple:
+        """_update of a box that was thin at the last step or is now."""
+        copies = self.__copies(box)
+        if copies == (1, 1, 1):  # thick again
+            self._supercell = None
+            return self._update(box, h, lo, pbc)
+        cells = self._supercell
+        if cells is None or copies != self._copies or cells.size != self._atoms.size:
+            self._supercell = None  # its memory first
+            cells = self._module.Supercell(
+                self._atoms.size, copies, self._neighbors.cutoff, self._skin
+            )
+            self._supercell, self._copies = cells, copies
+        cells.update(self._atoms, h, lo, pbc)
+        times = np.array(copies, dtype=np.float64)
+        return np.ascontiguousarray(h * times[:, None]), lo, pbc
+
+    @property
+    def _computed(self) -> tuple[Any, Any]:
+        """The atoms and the neighbor list a potential computes with."""
+        cells = self._supercell
+        if cells is None:
+            return self._atoms, self._neighbors
+        return cells.atoms, cells.neighbors
 
     def _finish_forces(self) -> None:
         """After a potential computed: the forces on the ghosts sent back."""
@@ -248,6 +295,8 @@ class DeviceAtoms:
         "_kinds",
         "_system",
         "_neighbors",
+        "_supercell",
+        "_copies",
         "_potential",
         "_other",
         "_target",
@@ -361,8 +410,8 @@ class DeviceAtoms:
             least, needed, cutoff, bit, last = self._stopping
             grid = None if self.electrons is None else self.electrons[1:]
             out = self._stopper.apply(
-                self._atoms, self._neighbors, *sub, least, needed, cutoff, bit, _MVV2E,
-                grid,
+                self._atoms, self._computed[1], *sub, least, needed, cutoff, bit, _MVV2E,
+                grid, self._supercell,
             )  # fmt: skip
             if grid is not None:
                 out, cells = out
@@ -394,10 +443,28 @@ class DeviceAtoms:
         self, potential: Any, sub: tuple, energy: bool, virial: bool, heat: bool
     ) -> None:
         """A potential on the device computes the atoms."""
+        atoms, neighbors = self._computed
         if heat:
-            potential.compute_heat(self._atoms, self._neighbors, *sub)
+            potential.compute_heat(atoms, neighbors, *sub)
         else:
-            potential.compute(self._atoms, self._neighbors, *sub, energy, virial, False)
+            potential.compute(atoms, neighbors, *sub, energy, virial, False)
+        if self._supercell is not None:
+            self._supercell.fold(self._atoms)
+
+    def _evaluate_fields(self, sub: tuple) -> None:
+        """The potential computes the fields of the moments as they are now."""
+        cells = self._supercell
+        if cells is not None:
+            cells.set_moments(self._atoms)
+        self._potential.fields(*self._computed, *sub)
+        if cells is not None:
+            cells.fold_fields(self._atoms)
+
+    def _set_species(self, species: np.ndarray) -> None:
+        """Other species of the atoms, of its copies too."""
+        self._atoms.set_species(self._rows_of(species))
+        if self._supercell is not None:
+            self._supercell.set_species(self._atoms)
 
     def _drive(self, field: np.ndarray) -> None:
         self._atoms.drive(field)
@@ -424,7 +491,7 @@ class DeviceAtoms:
         else:
             atoms.stash_forces()
             if self._other_species is not None:
-                atoms.set_species(self._rows_of(self._other_species))
+                self._set_species(self._other_species)
             with_virial = virial and "virial" in self._target.implemented
             self._evaluate(self._other.potential, sub, energy, with_virial, False)
             self._finish_forces()
@@ -432,7 +499,7 @@ class DeviceAtoms:
             if with_virial:
                 push = self._total(atoms.total_virial())
             if self._other_species is not None:
-                atoms.set_species(self._rows_of(self._species))
+                self._set_species(self._species)
             atoms.mix_forces(weight, True)
         self.parts = (first, other)
         return (1.0 - weight) * first + weight * other, (
@@ -476,6 +543,7 @@ class DeviceAtoms:
     def _set_neighbors(self, cutoff: float) -> None:
         """A neighbor list of another cutoff, built at the next computation."""
         self._neighbors = self._module.Neighbors(cutoff, self._skin)
+        self._supercell = None
 
     def _set_springs(self) -> None:
         sites, constants = self._sites
@@ -505,8 +573,17 @@ class DeviceAtoms:
         return self._total(flux)
 
     def swap_chain(self, swaps: Any, table: pl.DataFrame, box: Box) -> Any:
-        """As on the processor, of the atoms and the list on the device."""
+        """As on the processor, of the atoms and the list on the device; in a
+        thin box, where a swap moves every image of its two atoms, of the
+        atoms of the box and a list of their images made for it, not of the
+        copies, which would swap apart."""
         sub = self._update(box, *_gpu.box_arguments(box))
+        if self._supercell is not None:
+            self._chain = None
+            current = self.__placed(table, box)
+            return swaps.chain(
+                current, NeighborList.build(current, self._calculator.cutoff)
+            )
         self._chain = swaps.chain_on_device(
             self._atoms, self._neighbors, sub, self._species
         )
@@ -517,7 +594,19 @@ class DeviceAtoms:
         species, mass and velocity, as the last chain has them."""
         self._species = self._species[origin]
         self._masses = self._masses[origin]
+        if self._chain is None:  # of a thin box
+            self.velocities = self.velocities[origin]
+            self._atoms.set_masses(np.ascontiguousarray(self._masses))
+            self._set_species(self._species)
+            return
         self._chain.trade(self._atoms)
+
+    def __placed(self, table: pl.DataFrame, box: Box) -> System:
+        """The atoms of the table where they are now on the device."""
+        x = pl.Series(
+            "positions", self._atoms.positions(), dtype=pl.Array(pl.Float64, 3)
+        )
+        return System(table=table.with_columns(x), box=box)
 
     # -- the magnetic moments -----------------------------
 
@@ -537,12 +626,25 @@ class DeviceAtoms:
     def spin_half(self, spins: Any, model: Any, box: Box, dt: float, kt: float) -> None:
         """Half a time step of the moments on the device, as Spins.half on
         the processor: the sweeps go by the checkerboard of the cells, its
-        order found again whenever the neighbor list was built."""
+        order found again whenever the neighbor list was built. In a thin box
+        the processor turns them, one after the other: a moment turns with
+        all its images, which the copies of a supercell would not."""
         from mdapy.simulation import _spins
 
         h, lo, pbc = _gpu.box_arguments(box)
         self._h = h
         sub = self._update(box, h, lo, pbc)
+        if self._supercell is not None:
+            spins.directions[:] = self.spin_directions()
+            table = pl.DataFrame({
+                name: pl.Series(values, dtype=pl.Array(pl.Float64, 3))
+                for name, values in (("positions", self._atoms.positions()),
+                                     ("magmoms", spins.magmoms))
+            })  # fmt: skip
+            spins.terms = model._spin_terms(System(table=table, box=box), None)
+            spins.half(dt, kt)
+            self.set_spins(spins)
+            return
         device = model._on_device.potential
         built = (id(self._neighbors), self._neighbors.builds)
         if built != self._spin_built:
@@ -571,7 +673,7 @@ class DeviceAtoms:
         h, lo, pbc = _gpu.box_arguments(box)
         self._h = h
         sub = self._update(box, h, lo, pbc)
-        self._potential.fields(self._atoms, self._neighbors, *sub)
+        self._evaluate_fields(sub)
 
     def spin_fields_read(self) -> np.ndarray:
         """(N, 3) the fields kept on the device, in eV per Bohr magneton."""
@@ -605,7 +707,7 @@ class DeviceAtoms:
         turn = (0.5 * dt, _spins.G / _spins.HBAR, alpha, width2, seed, draw)
         device.turn_moments(self._atoms, True, *turn)
         for _ in range(_spins.MOST):
-            self._potential.fields(self._atoms, self._neighbors, *sub)
+            self._evaluate_fields(sub)
             rest, *products = device.turn_moments(self._atoms, False, *turn)
             if not rest > _spins.SETTLED:
                 break
@@ -626,10 +728,7 @@ class DeviceAtoms:
     def spin_terms(self, model: Any, table: pl.DataFrame, box: Box) -> Any:
         """The terms of the moments of the table at the places of the atoms
         now, on the processor, for what is recorded of them."""
-        current = System(table=table.with_columns(
-            pl.Series("positions", self._atoms.positions(), dtype=pl.Array(pl.Float64, 3))
-        ), box=box)  # fmt: skip
-        return model._spin_terms(current, None)
+        return model._spin_terms(self.__placed(table, box), None)
 
     def kick(self, c: float) -> None:
         self._atoms.kick(c)

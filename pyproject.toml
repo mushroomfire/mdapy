@@ -49,7 +49,8 @@ rocm6 = [
     "mdapy-rocm6==2.4.0rc1; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 # the GPU part with NVIDIA's cuBLAS, cuFFT and cuSOLVER (with cuSPARSE and
-# nvJitLink) of CUDA 12, for DFT(kernels="vendor") of mdapy-cuda12, which loads
+# nvJitLink) of CUDA 12, for DFT(kernels="vendor") and faster training with
+# mdapy-cuda12, which loads
 # them where these packages put them; with ROCm the DFT takes the libraries of
 # the machine
 cuda12-vendor = [

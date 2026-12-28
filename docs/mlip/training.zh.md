@@ -1,7 +1,7 @@
 <!-- needs: gpu -->
 # 训练模型
 
-如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 `train_mirap` 训练出 [MIRAP](../simulation/potentials/mirap.md) 势函数。训练需要一块 NVIDIA 或 AMD 的 [GPU](../getting-started/installation.md#on-a-gpu)，不需要 PyTorch。
+如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 `train_mirap` 训练出 [MIRAP](../simulation/potentials/mirap.md) 势函数。训练需要一块 NVIDIA 或 AMD 的 [GPU](../getting-started/installation.md#on-a-gpu)，不需要 PyTorch。在 NVIDIA GPU 上，[装上 cuBLAS](../getting-started/installation.md#nvidias-libraries-for-the-dft) 训练会更快。
 
 不一定要从零开始：
 
@@ -208,7 +208,7 @@ mirap 自己的 MIRAP-X 模型目前仍要用 mirap 微调。由 `train_mirap` �
 
 一个文件夹只对应一次训练。如果换了构型、`start` 或任何设置，包括 epoch 数，调用就会报错，只有 `max_hours` 和 `log` 可以改。
 
-中途停止不影响结果。对 S、M、L 和 XL 这几种大小的模型，只要 MDAPY 是同一次构建的，GPU 型号也相同，同样的输入就会得到逐位相同的模型。换了 GPU 型号，或者换了 MDAPY 或 CUDA 的版本，得到的模型会略有差别。大小为 X 时，两次相同的训练总会略有差别，因为 GPU 的各个线程往同一个和里累加时顺序不固定，而舍入与顺序有关。
+中途停止不影响结果。对 S、M、L 和 XL 这几种大小的模型，只要 MDAPY 是同一次构建的，GPU 型号也相同，同样的输入就会得到逐位相同的模型。换了 GPU 型号，换了 MDAPY 或 CUDA 的版本，或者只有一次训练时装有 cuBLAS，得到的模型会略有差别。大小为 X 时，两次相同的训练总会略有差别，因为 GPU 的各个线程往同一个和里累加时顺序不固定，而舍入与顺序有关。
 
 ## 内存和显存 { #memory }
 
@@ -250,4 +250,4 @@ X 需要的显存多得多。在金属上的一次训练，每步 32 个构型�
 !!! quote "请引用"
     MIRAP：[Wu 等 (2026)](../reference/references.md#wu2026mirap)。
 
-<!-- translated from 98018ef668b7 -->
+<!-- translated from 34f974626a8e -->

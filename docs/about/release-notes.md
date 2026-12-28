@@ -12,8 +12,10 @@
   box of any size](../simulation/gpu.md#molecular-dynamics), down to one atom, with the results of
   the processor.
 - Fixed: `train_mirap` needed NVIDIA's cuBLAS, which `pip install "mdapy[cuda12]"` does not
-  install, and stopped without it. It now multiplies its matrices with MDAPY's own kernels and
-  needs nothing more. With 2.4.0rc1, install `mdapy[cuda12-vendor]` to train.
+  install, and stopped without it. It now needs nothing more: without cuBLAS it multiplies its
+  matrices with MDAPY's own kernels. With
+  [`mdapy[cuda12-vendor]`](../getting-started/installation.md#nvidias-libraries-for-the-dft) it
+  is faster, and 2.4.0rc1 needs that extra to train.
 
 ## 2.4.0rc1
 

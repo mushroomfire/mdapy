@@ -3,7 +3,9 @@
 
 If you have structures with known energies and forces, usually from DFT, `train_mirap`
 turns them into a [MIRAP](../simulation/potentials/mirap.md) potential. You need one
-NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch.
+NVIDIA or AMD [GPU](../getting-started/installation.md#on-a-gpu), but not PyTorch. On an
+NVIDIA GPU, training is faster with [cuBLAS
+installed](../getting-started/installation.md#nvidias-libraries-for-the-dft).
 
 You may not have to start from nothing:
 
@@ -280,9 +282,10 @@ number of epochs, the call raises an error; only `max_hours` and `log` may chang
 
 Stopping does not change the result. With the same build of MDAPY and the same type of GPU,
 the same input gives the same model to the last bit, for the sizes S, M, L and XL. With
-another type of GPU, or another version of MDAPY or CUDA, the models differ slightly. Two
-equal trainings of X always differ slightly, because the threads of the GPU add up shared
-sums in a changing order, and the rounding depends on this order.
+another type of GPU, another version of MDAPY or CUDA, or cuBLAS installed for only one of
+the trainings, the models differ slightly. Two equal trainings of X always differ slightly,
+because the threads of the GPU add up shared sums in a changing order, and the rounding
+depends on this order.
 
 ## Memory
 

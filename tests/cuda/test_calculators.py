@@ -1138,18 +1138,46 @@ def test_mirap_of_many_moments(tmp_path, size):
     )
 
 
+# message layers of the shape of the released model, with kernels of their own in
+# mixed precision, and of others, all with the local part of "fits"
+MESSAGES = {
+    "messages": [{"widths": (64, 32, 16, 16)}, {"widths": (33, 7, 16), "basis": 4}],
+    "wide messages": [{"widths": (32, 16, 24)}, {"widths": (12, 8, 6, 4, 4)}],
+}
+
+
+def model_of_many_atoms(folder, name):
+    if name in SIZES:
+        return write_mirap(folder / "model.txt", *SIZES[name])
+    if name in MESSAGES:
+        return write_mirap(
+            folder / "model.txt", *SIZES["fits"], messages=MESSAGES[name]
+        )
+    path = MIRAP_FILES / f"{name}.txt"
+    if name == "message_takeover":
+        # one_message with the short-range part of zbl_takeover
+        lines = (MIRAP_FILES / "zbl_takeover.txt").read_text().splitlines()
+        more = [line for line in lines if line.split()[0] in ("zbl", "takeover")]
+        text = (MIRAP_FILES / "one_message.txt").read_text().splitlines()
+        path = folder / "model.txt"
+        path.write_text("\n".join([*text[:-1], *more, text[-1]]) + "\n")
+    return path
+
+
 @pytest.mark.parametrize("precision", ["double", "mixed"])
 @pytest.mark.parametrize(
-    "name", ["zbl_takeover", "tier_s", "two_messages", "large", "neurons"]
+    "name",
+    [
+        *("zbl_takeover", "tier_s", "two_messages", "message_takeover"),
+        *("large", "neurons", "messages", "wide messages"),
+    ],
 )
 def test_mirap_of_many_atoms(tmp_path, precision, name):
     """The kernels for many atoms: a crystal repeated until its atoms are many
     for any device, each with the values of the processor for the crystal
     alone. (The other systems here are of few, which others compute; the depth
     of the products of large and neurons is cut in slices for few.)"""
-    path = MIRAP_FILES / f"{name}.txt"
-    if name in SIZES:
-        path = write_mirap(tmp_path / "model.txt", *SIZES[name])
+    path = model_of_many_atoms(tmp_path, name)
     system, species = mirap_system()
     repeat = (3, 3, 3)  # 13 500 atoms
     many = replicate(system, repeat)
@@ -1161,6 +1189,8 @@ def test_mirap_of_many_atoms(tmp_path, precision, name):
             scale = TOLERANCE[precision] * np.abs(b).max()
             b = np.tile(b, (other,) + (1,) * (b.ndim - 1))
             np.testing.assert_allclose(a, b, rtol=0, atol=scale)
+        for a, b in zip(got, mirap_gpu(path, precision, one, np.tile(species, other))):
+            assert np.array_equal(a, b)
 
 
 MAGNETIC = ["magnetic", "magnetic_message", "magnetic_wide"]

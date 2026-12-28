@@ -2522,6 +2522,409 @@ __global__ void __launch_bounds__(kBlock) mirap_message_hbar(Run<Real> r, Tables
     }
 }
 
+#if !defined(MDAPY_GPU_HIP)
+// Message layers in single precision of the shape of the released model (packs):
+// the degrees to 3, at most 64 channels of degree 0, 32 of degree 1 and 16 of the
+// others.
+
+// mirap_message_moments. A lane over the channels alone would idle through the
+// harmonics of the degrees 2 and 3, most of them, half of the time: there the
+// lanes go through two pairs at once.
+constexpr int kPackedBasis = 10;
+
+// A pair held: chi and the neighbor, the radial functions times chi, the
+// harmonics from the first on, the species of the neighbor, and a number for each
+// channel of the degrees 2 and 3.
+struct PackedPair {
+    static constexpr int kPairs = kLanes, kHalf = kLanes / 2;  // pairs held, channels of 2 and 3
+    static constexpr int kY = 15, kHalfY = 12;                 // harmonics 1 to 15, 4 to 15
+    static constexpr int kAhead = 4;                           // pairs whose features are read at once
+    static constexpr int f = 4, y = f + round_four(kPackedBasis), species = y + kY;
+    static constexpr int c = species + 1, stride = c + kHalf;
+};
+
+template <class Real>
+bool packs(const Message<Real>& s) {
+    bool fits = s.basis <= kPackedBasis && s.p.l_max <= 3 && s.p.widths[0] <= 2 * kLanes &&
+                s.channels <= 2 * kLanes && s.features <= 2 * kLanes;
+    for (int l = 1; l <= s.p.l_max; ++l) {
+        fits = fits && s.p.widths[l] <= (l == 1 ? kLanes : PackedPair::kHalf);
+    }
+    return fits;
+}
+
+// The amplitudes G_c of the two channels of a lane for the staged pairs, kAhead
+// at a time: read(k, pair) before, then body(pairs, amplitudes), the pairs -1 past
+// the last. The coefficients stand in registers over the pairs of a species.
+template <class CoefOf, class Read, class Body>
+__device__ __forceinline__ void packed_amplitudes(const Message<float>& s, const float* stage,
+                                                  int pairs, int lane, CoefOf&& coef_of, Read&& read,
+                                                  Body&& body) {
+    using P = PackedPair;
+    const int mine = lane < pairs ? __float_as_int(stage[lane * P::stride + P::species]) : -1;
+    unsigned mask = pairs < 32 ? (1u << pairs) - 1u : ~0u;
+    while (mask != 0u) {
+        const int species =
+            __float_as_int(stage[(__ffs(static_cast<int>(mask)) - 1) * P::stride + P::species]);
+        unsigned group = mask & MDAPY_BALLOT(mine == species);
+        mask &= ~group;
+        float cf[2][kPackedBasis];
+        lane_coefficients(coef_of(species), s.basis, s.channels, lane, cf);
+        while (group != 0u) {
+            int at[P::kAhead];
+            float g[P::kAhead][2];
+#pragma unroll
+            for (int k = 0; k < P::kAhead; ++k) {
+                at[k] = group != 0u ? __ffs(static_cast<int>(group)) - 1 : -1;
+                group &= group - 1u;
+                if (at[k] >= 0) read(k, at[k]);
+            }
+#pragma unroll
+            for (int k = 0; k < P::kAhead; ++k) {
+                g[k][0] = g[k][1] = 0.0f;
+                if (at[k] < 0) continue;
+                float f[round_four(kPackedBasis)];
+                load_pieces(stage + at[k] * P::stride + P::f, f);
+#pragma unroll
+                for (int b = 0; b < kPackedBasis; ++b) {
+                    g[k][0] += f[b] * cf[0][b];
+                    g[k][1] += f[b] * cf[1][b];
+                }
+            }
+            body(at, g);
+        }
+    }
+}
+
+// (five blocks at once on a processor of the device: at most 96 registers)
+__global__ void __launch_bounds__(kBlock, 5) mirap_message_moments_packed(Run<float> r, Tables<float> m,
+                                                                       Message<float> s,
+                                                                       Layer<float> layer) {
+    using P = PackedPair;
+    __shared__ __align__(16) float shared[kBlock / kLanes * P::kPairs * P::stride];
+    const int warp = static_cast<int>(threadIdx.x) / kLanes;
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * (kBlock / kLanes) + warp;
+    if (i >= r.m) return;
+    const std::int64_t n = r.n;
+    float* stage = shared + warp * P::kPairs * P::stride;
+    const Program<float>& p = s.p;
+    const int ti = r.species[i], types = m.types, C = s.channels;
+    const int count = r.nm[i] < r.capm ? r.nm[i] : r.capm;
+    const int half_c = lane % P::kHalf;
+    float scalar[2] = {0.0f, 0.0f}, vector[3] = {0.0f, 0.0f, 0.0f}, half[P::kHalfY], d2 = 0.0f;
+#pragma unroll
+    for (int y = 0; y < P::kHalfY; ++y) half[y] = 0.0f;
+    for (int q0 = 0; q0 < count; q0 += P::kPairs) {
+        // a lane a pair: its radial part and harmonics
+        const int q = q0 + lane;
+        bool inside = false;
+        float chi = 0.0f, f[P::y - P::f] = {}, yv[P::kY + 1] = {};
+        int from = 0;
+        if (q < count) {
+            const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
+            const float4 e = r.mpairs[at];
+            const float length = sqrtf(e.x * e.x + e.y * e.y + e.z * e.z);
+            if (length < s.cutoff) {
+                float dq, slope;
+                const int pair = ti * types + static_cast<int>(e.w);
+                const float re = effective(m.takeover, pair, length, dq);
+                envelope(re, s.cutoff, s.inverse_cutoff, chi, slope);
+                chebyshev_t<kPackedBasis, false>(re, s.cutoff, s.inverse_cutoff, f, f);
+#pragma unroll
+                for (int b = 0; b < kPackedBasis; ++b) f[b] *= chi;
+                yv[P::kY] = __int_as_float(static_cast<int>(e.w));
+                from = r.mrj[at] % static_cast<std::int32_t>(n);
+                const float inverse = 1.0f / length;
+                harmonics_t<3, false>(e.x * inverse, e.y * inverse, e.z * inverse,
+                                      [&](int y, float value, float, float, float) {
+                                          if (y > 0) yv[y - 1] = value;
+                                      });
+                inside = chi != 0.0f;
+            }
+        }
+        // those within the cutoff side by side
+        const unsigned mask = MDAPY_BALLOT(inside);
+        const int pairs = __popc(mask);
+        if (inside) {
+            float* st = stage + __popc(mask & ((1u << lane) - 1u)) * P::stride;
+            *reinterpret_cast<float4*>(st) =
+                make_float4(chi, __int_as_float(from), 0.0f, 0.0f);
+#pragma unroll
+            for (int b = 0; b < P::y - P::f; b += 4) {
+                *reinterpret_cast<float4*>(st + P::f + b) =
+                    make_float4(f[b], f[b + 1], f[b + 2], f[b + 3]);
+            }
+#pragma unroll
+            for (int y = 0; y <= P::kY; y += 4) {
+                *reinterpret_cast<float4*>(st + P::y + y) =
+                    make_float4(yv[y], yv[y + 1], yv[y + 2], yv[y + 3]);
+            }
+        }
+        __syncwarp();
+        // a lane two channels: their amplitudes, the features of the neighbor,
+        // read for kAhead pairs at a time
+        float hc[P::kAhead][2], own[P::kAhead];
+        packed_amplitudes(
+            s, stage, pairs, lane,
+            [&](int species) {
+                return s.coef + static_cast<std::int64_t>(ti * types + species) * s.basis * C;
+            },
+            [&](int k, int t) {
+                const float* st = stage + t * P::stride;
+                own[k] = st[0];
+                lane_features(layer.h, s.features, __float_as_int(st[1]), C, lane, hc[k]);
+            },
+            [&](const int(&at)[P::kAhead], const float(&g)[P::kAhead][2]) {
+#pragma unroll
+                for (int k = 0; k < P::kAhead; ++k) {
+                    if (at[k] < 0) continue;
+                    const float a = g[k][0] * hc[k][0];
+                    scalar[0] += a;
+                    scalar[1] += g[k][1] * hc[k][1];
+                    d2 += own[k] * own[k];
+                    float* st = stage + at[k] * P::stride;
+                    float y[4];
+                    load_channels(st + P::y, y);
+#pragma unroll
+                    for (int d = 0; d < 3; ++d) vector[d] += y[d] * a;
+                    if (lane < P::kHalf) st[P::c + lane] = a;
+                }
+            });
+        __syncwarp();
+        for (int t = lane / P::kHalf; t < pairs; t += kLanes / P::kHalf) {
+            const float* st = stage + t * P::stride;
+            const float a = st[P::c + half_c];
+            float y[P::kY + 1];
+            load_pieces(st + P::y, y);
+#pragma unroll
+            for (int k = 0; k < P::kHalfY; ++k) half[k] += y[k + 3] * a;
+        }
+        __syncwarp();
+    }
+    // the sums of the lanes of a channel, in a fixed order
+#pragma unroll
+    for (int k = 0; k < P::kHalfY; ++k) stage[k * kLanes + lane] = half[k];
+    __syncwarp();
+    const Column<float> raw = column(layer.raw, r.m, i);
+    const int w0 = p.widths[0];
+#pragma unroll
+    for (int u = 0; u < 2; ++u) {
+        if (lane + kLanes * u < w0) raw[lane + kLanes * u] = scalar[u];
+    }
+#pragma unroll
+    for (int l = 1; l <= 3; ++l) {
+        if (l > p.l_max || lane >= p.widths[l]) continue;
+        const int wl = p.widths[l], o = w0 + p.angular_offset[l];
+#pragma unroll
+        for (int mm = 0; mm < 2 * l + 1; ++mm) {
+            float sum;
+            if (l == 1) {
+                sum = vector[mm];
+            } else {
+                const float* lanes = stage + (l * l + mm - 4) * kLanes + lane;
+                sum = lanes[0] + lanes[P::kHalf];
+            }
+            raw[o + mm * wl + lane] = sum;
+        }
+    }
+    if (lane == 0) raw[s.raw] = d2;
+}
+
+// mirap_message_pairs with dE / dh of the neighbors in the same go, in single
+// precision: each pair gives its neighbor chi G_c sum_lm bar_i[c, lm] Y_lm, which
+// mirap_message_hbar gathers from the rows of bar of all the neighbors of an atom,
+// 1.4 KB a pair. Here they are those of the atom of the lanes, in shared memory,
+// and the numbers for the neighbors, 64 a pair, are added to their rows of parts
+// (channels, n) by atomic operations: as integers, units of kHbarUnit, so that
+// their order does not matter. The lanes of a warp, a pair each, put kFlush
+// channels into shared memory, those of the pairs within the cutoff side by side,
+// and add them pair by pair, neighbors in memory together.
+constexpr double kHbarUnit = 0x1p-32;
+constexpr int kFlush = 16;
+
+// (four blocks at once on a processor of the device: at most 128 registers)
+template <bool PL, int G>
+__global__ void __launch_bounds__(kBlock, 4) mirap_message_backward(Run<float> r, Tables<float> m,
+                                                                 Message<float> s, Layer<float> layer,
+                                                                 unsigned long long* parts, int pitch,
+                                                                 bool add, bool pieces) {
+    constexpr int LM = 3, KB = kPackedBasis, kY = (LM + 1) * (LM + 1);
+    const float* takeover = takeover_of<PL>(m);
+    extern __shared__ __align__(16) unsigned char shared[];
+    const int group = static_cast<int>(threadIdx.x) / G, thread = static_cast<int>(threadIdx.x) % G;
+    const int warp = static_cast<int>(threadIdx.x) / kLanes;
+    const int lane = static_cast<int>(threadIdx.x) % kLanes;
+    const int atoms = static_cast<int>(blockDim.x) / G;
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * atoms + group;
+    const std::int64_t n = r.n;
+    const bool here = i < r.m;
+    // the rows of bar, the sums of the threads, the numbers of the pairs of the warps
+    float* bar = reinterpret_cast<float*>(shared) + group * pitch;
+    double* sums = reinterpret_cast<double*>(
+        shared + stage_offset(static_cast<std::size_t>(atoms) * pitch * sizeof(float)));
+    int* who = reinterpret_cast<int*>(sums + 3 * blockDim.x) + warp * kLanes * (1 + kFlush);
+    float* held = reinterpret_cast<float*>(who + kLanes);
+    if (here) {
+        const float* row = layer.bar + i * (s.raw + 1);
+        for (int k = thread; k <= s.raw; k += G) bar[k] = row[k];
+    }
+    MDAPY_SYNC_BLOCK();
+    const Program<float>& p = s.p;
+    const int ti = here ? r.species[i] : 0, types = m.types, C = s.channels, nb = s.basis;
+    const int w0 = p.widths[0], l_max = p.l_max;
+    const int count = here ? (r.nm[i] < r.capm ? r.nm[i] : r.capm) : 0;
+    const float b2 = here ? bar[s.raw] : 0.0f;
+    const auto atoms_n = static_cast<std::int32_t>(n);
+    double own[3] = {0.0, 0.0, 0.0};
+    float4 e1{};
+    std::int32_t place1 = 0;
+    if (thread < count) {
+        e1 = r.mpairs[static_cast<std::int64_t>(thread) * n + i];
+        place1 = r.mrj[static_cast<std::int64_t>(thread) * n + i];
+    }
+    for (int q = thread; MDAPY_BALLOT(q < count) != 0u; q += G) {
+        const float4 e = e1;
+        const std::int32_t place = place1, j = place % atoms_n;
+        if (q + G < count) {
+            const std::int64_t next = static_cast<std::int64_t>(q + G) * n + i;
+            e1 = r.mpairs[next];
+            place1 = r.mrj[next];
+        }
+        const int pair = ti * types + static_cast<int>(e.w);
+        const float length = sqrtf(e.x * e.x + e.y * e.y + e.z * e.z);
+        const bool inside = q < count && length < s.cutoff;
+        const unsigned mask = MDAPY_BALLOT(inside);
+        const int slot = __popc(mask & ((1u << lane) - 1u)), pairs = __popc(mask);
+        if (inside) who[slot] = j;
+        const float inverse = 1.0f / length;
+        const float u[3] = {e.x * inverse, e.y * inverse, e.z * inverse};
+        const float* h = layer.h + static_cast<std::int64_t>(j) * s.features;
+        const float* coef = s.coef_q + static_cast<std::int64_t>(pair) * nb * s.coef_pitch;
+        float dq = 0.0f, chi = 0.0f, slope = 0.0f, f[KB], df[KB], yv[kY], ha[4];
+        if (inside) {
+            piece_features(h, 0, C, pieces, ha);
+            const float re = effective(takeover, pair, length, dq);
+            envelope(re, s.cutoff, s.inverse_cutoff, chi, slope);
+            chebyshev_t<KB, true>(re, s.cutoff, s.inverse_cutoff, f, df);
+            harmonics_t<LM, false>(u[0], u[1], u[2],
+                                   [&](int k, float value, float, float, float) { yv[k] = value; });
+        }
+        // b = sum_c amp h bar of each harmonic, for its slopes; de the slope along
+        // the pair, sum_c damp h (sum_lm bar Y_lm)
+        float b[kY], de = 2.0f * b2 * chi * slope;
+#pragma unroll
+        for (int k = 0; k < kY; ++k) b[k] = 0.0f;
+        for (int first = 0; first < C; first += kFlush) {
+            for (int c0 = first; inside && c0 < first + kFlush && c0 < C; c0 += 4) {
+                float hq[4], v[4], dv[4], sum[4];
+#pragma unroll
+                for (int k = 0; k < 4; ++k) {
+                    hq[k] = ha[k];
+                    v[k] = dv[k] = sum[k] = 0.0f;
+                }
+                if (c0 + 4 < C) piece_features(h, c0 + 4, C, pieces, ha);
+#pragma unroll
+                for (int k = 0; k < KB; ++k) {
+                    if (k < nb) {
+                        float ck[4];
+                        load_channels(coef + k * s.coef_pitch + c0, ck);
+#pragma unroll
+                        for (int c = 0; c < 4; ++c) {
+                            v[c] += f[k] * ck[c];
+                            dv[c] += df[k] * ck[c];
+                        }
+                    }
+                }
+                float ah[4];
+#pragma unroll
+                for (int c = 0; c < 4; ++c) ah[c] = chi * v[c] * hq[c];
+                const int most = C - c0;  // the piece's channels, four or fewer
+#pragma unroll
+                for (int l = 0; l <= LM; ++l) {
+                    if (l > l_max || c0 >= p.widths[l]) continue;
+                    const int wl = p.widths[l], o = l == 0 ? 0 : w0 + p.angular_offset[l];
+#pragma unroll
+                    for (int mm = 0; mm < 2 * l + 1; ++mm) {
+                        float a[4];
+                        piece_of(bar + o + mm * wl + c0, pieces, a);
+#pragma unroll
+                        for (int c = 0; c < 4; ++c) {
+                            if (c < most && c0 + c < wl) {
+                                if (l > 0) b[l * l + mm] += ah[c] * a[c];
+                                sum[c] += a[c] * (l > 0 ? yv[l * l + mm] : 1.0f);
+                            }
+                        }
+                    }
+                }
+                float out[4];
+#pragma unroll
+                for (int c = 0; c < 4; ++c) {
+                    de += (slope * v[c] + chi * dv[c]) * hq[c] * sum[c];
+                    out[c] = chi * v[c] * sum[c];
+                }
+                *reinterpret_cast<float4*>(held + slot * kFlush + (c0 - first)) =
+                    make_float4(out[0], out[1], out[2], out[3]);
+            }
+            MDAPY_SYNC_LANES();
+            const int c = first + lane % kFlush;
+            for (int t = lane / kFlush; c < C && t < pairs; t += kLanes / kFlush) {
+                const long long value = llrintf(held[t * kFlush + lane % kFlush] *
+                                                static_cast<float>(1.0 / kHbarUnit));
+                atomicAdd(parts + static_cast<std::int64_t>(who[t]) * C + c,
+                          static_cast<unsigned long long>(value));
+            }
+            MDAPY_SYNC_LANES();
+        }
+        if (q >= count) continue;
+        float g[3] = {0.0f, 0.0f, 0.0f};
+        if (inside) {
+            float gu[3] = {0.0f, 0.0f, 0.0f};
+            harmonics_t<LM, true>(u[0], u[1], u[2], [&](int k, float, float dx, float dy, float dz) {
+                if (k == 0) return;
+                gu[0] += b[k] * dx;
+                gu[1] += b[k] * dy;
+                gu[2] += b[k] * dz;
+            });
+            const float ud = gu[0] * u[0] + gu[1] * u[1] + gu[2] * u[2];
+            for (int d = 0; d < 3; ++d) g[d] = (gu[d] - ud * u[d]) * inverse + de * dq * u[d];
+        }
+        for (int d = 0; d < 3; ++d) own[d] += static_cast<double>(g[d]);
+        const int back = r.mwhere[place];
+        if (back >= 0) {
+            float4& out = r.tmb[static_cast<std::int64_t>(back) * n + j];
+            out = add ? make_float4(out.x + g[0], out.y + g[1], out.z + g[2], 0.0f)
+                      : make_float4(g[0], g[1], g[2], 0.0f);
+        }
+        // a ghost has no energy here, and writes nothing at its pairs
+        if (!add && j >= r.m) r.tmb[static_cast<std::int64_t>(q) * n + i] = float4{};
+    }
+    for (int d = 0; d < 3; ++d) sums[3 * threadIdx.x + d] = own[d];
+    MDAPY_SYNC_BLOCK();
+    if (here && thread == 0) {
+        const double* mine = sums + 3 * G * group;
+        for (int d = 0; d < 3; ++d) {
+            double total = 0.0;
+            for (int k = 0; k < G; ++k) total += mine[3 * k + d];
+            r.fm[d * n + i] = add ? r.fm[d * n + i] + total : total;
+        }
+    }
+}
+
+// The sums of its atomic operations, (channels, n), as hbar (features, n).
+__global__ void mirap_message_sums(std::int64_t n, std::int64_t pitch, int channels, int features,
+                                   const unsigned long long* parts, float* hbar) {
+    const std::int64_t e = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (e >= n * features) return;
+    const std::int64_t j = e / features;
+    const int c = static_cast<int>(e % features);
+    hbar[c * pitch + j] =
+        c < channels ? static_cast<float>(static_cast<double>(static_cast<long long>(
+                                              parts[j * channels + c])) * kHbarUnit)
+                     : 0.0f;
+}
+#endif
+
 // The magnetic moments of a model (calculators/mirap.h, MirapSpin), in
 // kernels of their own beside those of the geometry, which do not know them:
 //   pack: each atom its pairs within the cutoffs of the moments, and the place
@@ -4462,6 +4865,15 @@ private:
         const auto warps = static_cast<unsigned>((n + kWarps - 1) / kWarps);
         with_message_bounds(model_.messages[k], [&](auto degree, auto basis, auto channels) {
             constexpr int LM = decltype(degree)::value, KB = decltype(basis)::value;
+#if !defined(MDAPY_GPU_HIP)
+            if constexpr (std::is_same_v<Real, float>) {
+                if (packs(s)) {
+                    mirap_message_moments_packed<<<warps, kBlock>>>(r, tables_, s, v);
+                    MDAPY_LAUNCHED();
+                    return;
+                }
+            }
+#endif
             constexpr int stride = MessageStage<LM, KB>::stride;
             const int chunk = chunk_of<Real>(stride);
             mirap_message_moments<Real, LM, KB, decltype(channels)::value>
@@ -4552,6 +4964,44 @@ private:
         const auto warps = static_cast<unsigned>((r.n + kWarps - 1) / kWarps);
         with_message_bounds(model_.messages[k], [&](auto degree, auto basis, auto channels) {
             constexpr int LM = decltype(degree)::value, KB = decltype(basis)::value;
+#if !defined(MDAPY_GPU_HIP)
+            if constexpr (std::is_same_v<Real, float>) {
+                if (packs(s) && directions == nullptr) {
+                    const std::int64_t count = r.n * s.channels;
+                    hbar_parts_.resize(static_cast<std::size_t>(count));
+                    hbar_parts_.zero();
+                    // a warp more of shared memory: its numbers for the neighbors
+                    const std::size_t held = kLanes * (1 + kFlush) * sizeof(float);
+                    const std::size_t least = std::max<std::size_t>(1, kLanes / lanes);
+                    std::size_t most = least;
+                    while (2 * most * lanes <= kBlock &&
+                           stage_offset(2 * most * row_bytes) +
+                                   2 * most * lanes * (3 * sizeof(double) + held / kLanes) <=
+                               kStageBytes) {
+                        most *= 2;
+                    }
+                    const std::size_t bytes = stage_offset(most * row_bytes) +
+                                              most * lanes * (3 * sizeof(double) + held / kLanes);
+                    const auto teams = static_cast<unsigned>((n + most - 1) / most);
+                    const auto run = [&](auto kernel) {
+                        kernel<<<teams, static_cast<unsigned>(most * lanes), bytes>>>(
+                            r, tables_, s, v, hbar_parts_.data(), pitch, add, pieces);
+                    };
+                    if (tables_.takeover != nullptr) {
+                        run(mirap_message_backward<false, kGroup>);
+                    } else if (lanes == kGroup) {
+                        run(mirap_message_backward<true, kGroup>);
+                    } else {
+                        run(mirap_message_backward<true, kManyLanes>);
+                    }
+                    MDAPY_LAUNCHED();
+                    mirap_message_sums<<<blocks(r.n * s.features), kBlock>>>(
+                        r.n, r.pitch, s.channels, s.features, hbar_parts_.data(), v.hbar);
+                    MDAPY_LAUNCHED();
+                    return;
+                }
+            }
+#endif
             // a model with a takeover with the widest bounds (see radial_cutoff)
             const auto pairs = [&](auto kernel) {
                 kernel<<<groups, atoms * lanes, pair_bytes>>>(r, tables_, s, v, pitch, add, pieces);
@@ -4787,6 +5237,7 @@ private:
     Buffer<double> fa_;
     Buffer<std::uint32_t> forced_;
     Buffer<Real> parts_;  // of the products
+    Buffer<unsigned long long> hbar_parts_;  // of mirap_message_backward
     Buffer<Real> work_, raw_, abar_, radj_, input_, input_bar_, directions_, fit_;
     // the message layers'
     Buffer<Real4<Real>> mpairs_, tmb_;

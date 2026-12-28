@@ -149,7 +149,42 @@ struct Run {
     double* fm;             // (3, n): sum_j dE_i / d r_ij through the moments
     bool shared;            // the pairs those of the angular ones: mpairs angular, mrj rj,
                             // mwhere where
+    // (3, n), or null: the sums over the angular pairs (i, j) and those of the message
+    // layers of dE_i / d r_ij at each j, by atomic operations (pull), in place of tb and
+    // tmb at the reverses of the pairs: rj and mrj are the neighbors alone, where and
+    // mwhere null. With keep tb and tmb hold dE_i / d r_ij at the pairs themselves.
+    unsigned long long* pulls;
+    bool keep;
+    // The most of a number added to pulls and to those of mirap_message_backward
+    // (most_added), and where a larger one, or none, is recorded for check.
+    Real pull_most, hbar_most;
+    int* wild;
 };
+
+// Sums by atomic operations are of integers, multiples of a unit, so that they
+// do not depend on the order of the additions: those of Run::pulls (eV / A)
+// and dE / dh of mirap_message_backward (eV).
+constexpr double kPullUnit = 0x1p-28, kHbarUnit = 0x1p-32;
+
+// A sum of at most count numbers no larger than this is below 2^63 units: it is
+// at most 2^62 units, and half a unit for the rounding of each number. (That a
+// part of the sum passes 2^63 on the way does no harm.)
+constexpr double most_added(double unit, int count) { return 0x1p62 * unit / count; }
+
+// dE_i / d r_ij to the sums of j in Run::pulls.
+template <class Real>
+__device__ __forceinline__ void pull(const Run<Real>& r, std::int32_t j, const Real4<Real>& t) {
+    const Real parts[3] = {t.x, t.y, t.z};
+    bool within = true;
+#pragma unroll
+    for (int d = 0; d < 3; ++d) {
+        within = within && fabs(parts[d]) <= r.pull_most;  // false for no number
+        const long long value = llrint(parts[d] * static_cast<Real>(1.0 / kPullUnit));
+        atomicAdd(r.pulls + 3 * static_cast<std::int64_t>(j) + d,
+                  static_cast<unsigned long long>(value));
+    }
+    if (!within) atomicExch(r.wild, 1);
+}
 
 // The neighbor list.
 struct Lists {
@@ -157,7 +192,7 @@ struct Lists {
     Images<double> images;  // the steps of the cells
     const std::int32_t* indices;
     const std::int32_t* counts;
-    const std::int32_t* reverse;  // (most, n): the place of the reverse of each pair
+    const std::int32_t* reverse;  // (most, n): the place of the reverse of each pair, or null
 };
 
 // The vector x_j - x_i of a pair of the list in double, with the step of the
@@ -189,7 +224,7 @@ __device__ inline Real4<Real> list_pair(const Lists& list, const double* steps, 
 // The pairs of the list of an atom in their order, as list_pair, the entry
 // of each read two pairs ahead and the position of the neighbor one, so
 // that the latency of the loads passes behind the work of a pair; the places
-// of the reverses only with backs (0 otherwise).
+// of the reverses only with backs and where the list has them (0 otherwise).
 struct ListStream {
     const Lists& list;
     std::int64_t n, i;
@@ -202,7 +237,7 @@ struct ListStream {
 
     __device__ ListStream(const Lists& l, std::int64_t atoms, std::int64_t atom, int pairs,
                           bool with_backs = true)
-        : list(l), n(atoms), i(atom), count(pairs), backs(with_backs) {
+        : list(l), n(atoms), i(atom), count(pairs), backs(with_backs && l.reverse != nullptr) {
         if (count > 0) {
             entry1 = list.indices[i];
             if (backs) back1 = list.reverse[i];
@@ -662,7 +697,7 @@ __device__ __forceinline__ void angular_sums(const Run<Real>& r, const Tables<Re
 // (none can before the list is built again, see Mirap::size). Unrolled to
 // degree L and K radial functions; PL plain.
 template <class Real, int L, int K, bool PL, bool ST>
-__global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<Real> m,
+__global__ void __launch_bounds__(kBlock, (L <= 4 && K <= 9 ? 4 : 1)) mirap_descriptor(Run<Real> r, Tables<Real> m,
                                                            Lists list, int* over) {
     __shared__ double steps[81];
     extern __shared__ __align__(16) unsigned char shared[];
@@ -707,7 +742,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
                     }
                     ++na;
                 }
-                r.where[slot] = at_angular;
+                if (r.where != nullptr) r.where[slot] = at_angular;
                 // the pairs of mirap_forces: the radial ones past the angular cutoff
                 if (length < radial_cutoff(m, pair, uniform) &&
                     !(length < angular_cutoff(m, pair, uniform))) {
@@ -717,7 +752,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
                     r.forced[static_cast<std::int64_t>(q >> 5) * n + i] = forced;
                     forced = 0;
                 }
-                if (r.mwhere != nullptr) {
+                if (r.nm != nullptr) {
                     // shared: the vector and the places written above
                     std::int16_t place = -1;
                     if (length < r.mcut) {
@@ -731,7 +766,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
                         }
                         ++nm;
                     }
-                    if (!r.shared) r.mwhere[slot] = place;
+                    if (!r.shared && r.mwhere != nullptr) r.mwhere[slot] = place;
                 }
             }
             if (tb < 0 || tb >= kTypeBlock) continue;
@@ -762,7 +797,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor(Run<Real> r, Tables<R
     raw[size] = d0;
     r.na[i] = na;
     if (na > r.cap) atomicMax(over, na);
-    if (r.mwhere != nullptr) {
+    if (r.nm != nullptr) {
         r.nm[i] = nm;
         if (nm > r.capm) atomicMax(over + 1, nm);
     }
@@ -817,7 +852,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Ta
             const Real length = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
             const Real rc = radial_cutoff(m, pair, uniform), irc = radial_inverse(m, pair, uniform);
             if (b0 == 0) {
-                const std::int32_t back = there ? list.reverse[slot] : 0;
+                const std::int32_t back = there && list.reverse != nullptr ? list.reverse[slot] : 0;
                 const bool angular = there && length < angular_cutoff(m, pair, uniform);
                 const unsigned held = MDAPY_BALLOT(angular);
                 const int place = na + __popc(held & before);
@@ -829,10 +864,10 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Ta
                     at_angular = static_cast<std::int16_t>(place);
                 }
                 na += __popc(held);
-                if (there) r.where[slot] = at_angular;
+                if (there && r.where != nullptr) r.where[slot] = at_angular;
                 const unsigned forced = MDAPY_BALLOT(there && length < rc && !angular);
                 if (lane == 0) r.forced[static_cast<std::int64_t>(q0 >> 5) * n + at] = forced;
-                if (r.mwhere != nullptr) {
+                if (r.nm != nullptr) {
                     const bool message = there && length < r.mcut;
                     const unsigned kept = MDAPY_BALLOT(message);
                     const int its = nm + __popc(kept & before);
@@ -845,7 +880,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Ta
                             r.mrj[to] = static_cast<std::int32_t>(back * n + j);
                             at_message = static_cast<std::int16_t>(its);
                         }
-                        r.mwhere[slot] = at_message;
+                        if (r.mwhere != nullptr) r.mwhere[slot] = at_message;
                     }
                 }
             }
@@ -877,7 +912,7 @@ __global__ void __launch_bounds__(kBlock) mirap_descriptor_lanes(Run<Real> r, Ta
         raw[size] = d0;
         r.na[i] = na;
         if (na > r.cap) atomicMax(over, na);
-        if (r.mwhere != nullptr) {
+        if (r.nm != nullptr) {
             r.nm[i] = nm;
             if (nm > r.capm) atomicMax(over + 1, nm);
         }
@@ -927,8 +962,8 @@ __global__ void mirap_ghosts(Run<Real> r, Tables<Real> m, Lists list, int* over)
             } else if (length < radial_cutoff(m, pair, m.uniform)) {
                 forced |= 1u << (q & 31);
             }
-            r.where[slot] = place;
-            if (r.mwhere != nullptr) {
+            if (r.where != nullptr) r.where[slot] = place;
+            if (r.nm != nullptr) {
                 std::int16_t message = -1;
                 if (length < r.mcut) {
                     if (nm < r.capm) {
@@ -936,12 +971,12 @@ __global__ void mirap_ghosts(Run<Real> r, Tables<Real> m, Lists list, int* over)
                         if (!r.shared) r.mpairs[at] = e;
                         // of the reverse the neighbor alone, all that is read of a ghost's
                         r.mrj[at] = j;
-                        r.tmb[at] = Real4<Real>{};
+                        if (r.tmb != nullptr) r.tmb[at] = Real4<Real>{};
                         message = static_cast<std::int16_t>(nm);
                     }
                     ++nm;
                 }
-                if (!r.shared) r.mwhere[slot] = message;
+                if (!r.shared && r.mwhere != nullptr) r.mwhere[slot] = message;
             }
         }
         if ((q & 31) == 31 || q + 1 == count) {
@@ -951,7 +986,7 @@ __global__ void mirap_ghosts(Run<Real> r, Tables<Real> m, Lists list, int* over)
     }
     r.na[i] = na;
     if (na > r.cap) atomicMax(over, na);
-    if (r.mwhere != nullptr) {
+    if (r.nm != nullptr) {
         r.nm[i] = nm;
         if (nm > r.capm) atomicMax(over + 1, nm);
     }
@@ -1435,10 +1470,10 @@ __device__ __forceinline__ Real radial_slope(const Real* adjoint, int kr, Real d
 // the sums of the lanes added in a fixed tree, and each tij into tb at the
 // place of the reverse pair among the angular pairs of j (each place written
 // once: the reverse has the same cutoff and its vector this one negated, so
-// it is there). Unrolled to degree L and K radial functions; PL plain; ST the
-// coefficients staged in shared memory.
+// it is there), or into the sums of j (Run::pulls). Unrolled to degree L and K
+// radial functions; PL plain; ST the coefficients staged in shared memory.
 template <class Real, int L, int K, bool PL, bool ST>
-__global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real> m,
+__global__ void __launch_bounds__(kBlock, (L == 4 && K <= 9 ? 4 : 1)) mirap_angular(Run<Real> r, Tables<Real> m,
                                                         double* energies, int pitch, bool zbl) {
     constexpr int kY = (L + 1) * (L + 1);
     const bool uniform = uniform_of<PL>(m);
@@ -1489,7 +1524,7 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
         // the place of the reverse, its loads ahead of the work of the pair
         const std::int32_t place = __ldg(r.rj + q * n + i);
         const std::int32_t j = place % static_cast<std::int32_t>(n);
-        const int back = __ldg(r.where + place);
+        const int back = r.where != nullptr ? __ldg(r.where + place) : -1;
         const Real4<Real> e = ahead;
         {
             // (the last pair again past the end: no condition on the load)
@@ -1583,6 +1618,11 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
         own[0] += static_cast<double>(t.x);
         own[1] += static_cast<double>(t.y);
         own[2] += static_cast<double>(t.z);
+        if (r.pulls != nullptr) {
+            pull<Real>(r, j, t);
+            if (r.keep) r.tb[q * n + i] = t;
+            continue;
+        }
         if (back >= 0) r.tb[static_cast<std::int64_t>(back) * n + j] = t;
         // a ghost has no terms of its own (Run::m): zeros at the place it leaves
         if (j >= r.m) r.tb[q * n + i] = Real4<Real>{};
@@ -1604,7 +1644,9 @@ __global__ void __launch_bounds__(kBlock) mirap_angular(Run<Real> r, Tables<Real
 // of i's own in fa, tji in tb), those of the message layers from
 // mirap_message_pairs (fm, tmb) and, over the pairs set in forced, the radial
 // terms of both ends past the angular cutoff (the rows of radj of i and of
-// j); with V its virial sum_j r_ij (x) tji. Without row (-1) the forces; with
+// j); with V its virial sum_j r_ij (x) tji. With the sums of tji of each atom
+// (Run::pulls) these for tb and tmb, and the virials of the pairs -sum_j r_ij
+// (x) tij, whose sum over the atoms alone is the same. Without row (-1) the forces; with
 // row, a centroid pass: radial and angular terms only, the force taken from
 // that row of the virials. Unrolled to K radial functions; M with message
 // layers; PL plain.
@@ -1670,13 +1712,20 @@ __global__ void __launch_bounds__(kBlock) mirap_forces(Run<Real> r, Tables<Real>
         }
     }
     // the angular pairs: i's own terms summed, tji at the places of the pairs
-    const int na = r.na[i], nq = na < r.cap ? na : r.cap;
-    for (int a = 0; a < 3; ++a) force[a] += r.fa[a * n + i];
+    const bool pulled = r.pulls != nullptr;
+    const int na = pulled && !V ? 0 : r.na[i], nq = na < r.cap ? na : r.cap;
+    const Real side = pulled ? Real(-1) : Real(1);
+    for (int a = 0; a < 3; ++a) {
+        force[a] += r.fa[a * n + i];
+        if (pulled) force[a] -= static_cast<double>(static_cast<long long>(r.pulls[3 * i + a])) * kPullUnit;
+    }
     for (int q = 0; q < nq; ++q) {
         const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
         const Real4<Real> t = r.tb[at];
-        const Real tji[3] = {t.x, t.y, t.z};
-        for (int a = 0; a < 3; ++a) force[a] -= static_cast<double>(tji[a]);
+        const Real tji[3] = {side * t.x, side * t.y, side * t.z};
+        if (!pulled) {
+            for (int a = 0; a < 3; ++a) force[a] -= static_cast<double>(tji[a]);
+        }
         if constexpr (V) {
             const Real4<Real> e = r.angular[at];
             const Real v[3] = {e.x, e.y, e.z};
@@ -1689,13 +1738,15 @@ __global__ void __launch_bounds__(kBlock) mirap_forces(Run<Real> r, Tables<Real>
     }
     // the pairs of the message layers, as the angular ones
     if (M && row < 0) {
-        const int nm = r.nm[i], nq = nm < r.capm ? nm : r.capm;
+        const int nm = pulled && !V ? 0 : r.nm[i], nq = nm < r.capm ? nm : r.capm;
         for (int a = 0; a < 3; ++a) force[a] += r.fm[a * n + i];
         for (int q = 0; q < nq; ++q) {
             const std::int64_t at = static_cast<std::int64_t>(q) * n + i;
             const Real4<Real> t = r.tmb[at];
-            const Real tji[3] = {t.x, t.y, t.z};
-            for (int a = 0; a < 3; ++a) force[a] -= static_cast<double>(tji[a]);
+            const Real tji[3] = {side * t.x, side * t.y, side * t.z};
+            if (!pulled) {
+                for (int a = 0; a < 3; ++a) force[a] -= static_cast<double>(tji[a]);
+            }
             if constexpr (V) {
                 const Real4<Real> e = r.mpairs[at];
                 const Real v[3] = {e.x, e.y, e.z};
@@ -2741,7 +2792,6 @@ __global__ void __launch_bounds__(kBlock, 5) mirap_message_moments_packed(Run<fl
 // their order does not matter. The lanes of a warp, a pair each, put kFlush
 // channels into shared memory, those of the pairs within the cutoff side by side,
 // and add them pair by pair, neighbors in memory together.
-constexpr double kHbarUnit = 0x1p-32;
 constexpr int kFlush = 16;
 
 // (four blocks at once on a processor of the device: at most 128 registers)
@@ -2814,6 +2864,7 @@ __global__ void __launch_bounds__(kBlock, 4) mirap_message_backward(Run<float> r
         // b = sum_c amp h bar of each harmonic, for its slopes; de the slope along
         // the pair, sum_c damp h (sum_lm bar Y_lm)
         float b[kY], de = 2.0f * b2 * chi * slope;
+        bool within = true;
 #pragma unroll
         for (int k = 0; k < kY; ++k) b[k] = 0.0f;
         for (int first = 0; first < C; first += kFlush) {
@@ -2863,6 +2914,7 @@ __global__ void __launch_bounds__(kBlock, 4) mirap_message_backward(Run<float> r
                 for (int c = 0; c < 4; ++c) {
                     de += (slope * v[c] + chi * dv[c]) * hq[c] * sum[c];
                     out[c] = chi * v[c] * sum[c];
+                    within = within && fabsf(out[c]) <= r.hbar_most;
                 }
                 *reinterpret_cast<float4*>(held + slot * kFlush + (c0 - first)) =
                     make_float4(out[0], out[1], out[2], out[3]);
@@ -2878,6 +2930,7 @@ __global__ void __launch_bounds__(kBlock, 4) mirap_message_backward(Run<float> r
             MDAPY_SYNC_LANES();
         }
         if (q >= count) continue;
+        if (!within) atomicExch(r.wild, 1);
         float g[3] = {0.0f, 0.0f, 0.0f};
         if (inside) {
             float gu[3] = {0.0f, 0.0f, 0.0f};
@@ -2891,6 +2944,15 @@ __global__ void __launch_bounds__(kBlock, 4) mirap_message_backward(Run<float> r
             for (int d = 0; d < 3; ++d) g[d] = (gu[d] - ud * u[d]) * inverse + de * dq * u[d];
         }
         for (int d = 0; d < 3; ++d) own[d] += static_cast<double>(g[d]);
+        if (r.pulls != nullptr) {
+            if (inside) pull<float>(r, j, make_float4(g[0], g[1], g[2], 0.0f));
+            if (r.keep) {
+                float4& out = r.tmb[static_cast<std::int64_t>(q) * n + i];
+                out = add ? make_float4(out.x + g[0], out.y + g[1], out.z + g[2], 0.0f)
+                          : make_float4(g[0], g[1], g[2], 0.0f);
+            }
+            continue;
+        }
         const int back = r.mwhere[place];
         if (back >= 0) {
             float4& out = r.tmb[static_cast<std::int64_t>(back) * n + j];
@@ -3990,19 +4052,25 @@ public:
     int species() const override { return model_.types; }
 
     // An atom of more pairs than its places, recorded by mirap_descriptor,
-    // which wrote the places it has and none past them.
+    // which wrote the places it has and none past them; or a number too large
+    // for the sums of integers (Run::wild).
     void check() override {
         if (sized_serial_ == 0) return;
-        int over[2] = {0, 0};
-        over_.download(over, 2);
+        int over[3] = {0, 0, 0};
+        over_.download(over, 3);
         int moments = 0;
         if (magnetic()) spin_over_.download(&moments, 1);
-        if (over[0] > 0 || over[1] > 0 || moments > 0) {
+        if (over[0] > 0 || over[1] > 0 || over[2] > 0 || moments > 0) {
             over_.zero();
             if (magnetic()) spin_over_.zero();
             // The geometry kept lacks those pairs: the next call places it anew.
             placed_serial_ = 0;
             still_fit_ = false;
+            if (over[0] == 0 && over[1] == 0 && moments == 0) {
+                throw std::runtime_error(
+                    "MIRAP on the device: the force between two atoms is no number or too large "
+                    "for the sums of single precision; atoms may be at the same place");
+            }
             throw std::logic_error(
                 "MIRAP on the device: an atom had more pairs within the cutoffs than the skin "
                 "of the neighbor list allows, the list kept after the atoms moved past it; the "
@@ -4096,6 +4164,8 @@ public:
         const bool centroid = virial && atomic && layers == 1;
         if (at == 0) {
             fits(a, l);
+            pulls_wanted_ = pulls() && !(virial && atomic);
+            keep_ = pulls_wanted_ && virial;
             const std::int64_t n = a.n, centers = centred ? a.active() : n;
             if (virial) a.virials.resize(9 * static_cast<std::size_t>(n));
             if (centers > 0) {
@@ -4144,7 +4214,7 @@ public:
         }
         a.has_energies = energy;
         a.has_virials = virial;
-        a.has_atomic_virials = virial && (atomic || layers != 1);
+        a.has_atomic_virials = virial && (atomic || (layers != 1 && !pulls()));
     }
 
     // The steps of a process that holds no atoms: its ghosts, which may pass on
@@ -4164,7 +4234,7 @@ public:
         if (virial) a.virials.zero();
         a.has_energies = energy;
         a.has_virials = virial;
-        a.has_atomic_virials = virial && (atomic || layers != 1);
+        a.has_atomic_virials = virial && (atomic || (layers != 1 && !pulls()));
     }
 
     void fields(Atoms& atoms, Neighbors& neighbors, const Box& box) override {
@@ -4177,6 +4247,7 @@ public:
         fits(a, l);
         a.spin_fields.resize(static_cast<std::size_t>(3 * a.n));
         if (a.n == 0) return;
+        pulls_wanted_ = keep_ = false;
         const Lists list = lists(a, l, box);
         size(l, list);
         std::vector<Layer<Real>> views(model_.messages.size());
@@ -4239,6 +4310,23 @@ private:
     std::vector<std::vector<float>> generated_constants_;
 #endif
 
+    // Whether the forces are gathered in Run::pulls rather than at the reverses
+    // of the pairs, so that no list of these is needed: in single precision
+    // (the units of the sums are none for double), with the kernels that do so,
+    // when no virials of the atoms are asked for.
+    bool pulls() const {
+#if defined(MDAPY_GPU_HIP)
+        return false;
+#else
+        if (!std::is_same_v<Real, float> || net_ || magnetic()) return false;
+        for (const Message<Real>& s : messages_) {
+            if (!packs(s)) return false;
+        }
+        return true;
+#endif
+    }
+    bool pulls_wanted_ = false, keep_ = false;  // of the computation under way (step)
+
     // Whether the list and, of a magnetic model, the moments are there.
     void fits(const Atoms::Impl& a, const Neighbors::Impl& l) const {
         if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < cutoff_) {
@@ -4253,9 +4341,9 @@ private:
         }
     }
 
-    static Lists lists(Atoms::Impl& a, Neighbors::Impl& l, const Box& box) {
+    Lists lists(Atoms::Impl& a, Neighbors::Impl& l, const Box& box) const {
         return {l.local<double>(a, box), l.steps<double>(box), l.indices.data(), l.counts.data(),
-                l.reversed()};
+                pulls_wanted_ ? nullptr : l.reversed()};
     }
 
     static unsigned groups(std::int64_t n) {
@@ -4284,7 +4372,7 @@ private:
         angular_.resize(static_cast<std::size_t>(cap_) * un);
         na_.resize(un);
         rj_.resize(static_cast<std::size_t>(cap_) * un);
-        where_.resize(planes);
+        if (!pulls_wanted_) where_.resize(planes);
         tb_.resize(static_cast<std::size_t>(cap_) * un);
         fa_.resize(3 * un);
         forced_.resize(static_cast<std::size_t>((l.most + 31) / 32) * un);
@@ -4307,9 +4395,20 @@ private:
         r.na = na_.data();
         r.rj = rj_.data();
         r.tb = tb_.data();
-        r.where = where_.data();
+        r.where = pulls_wanted_ ? nullptr : where_.data();
         r.fa = fa_.data();
         r.forced = forced_.data();
+        if (pulls_wanted_) {
+            pulls_.resize(3 * un);
+            pulls_.zero();
+            r.pulls = pulls_.data();
+            r.keep = keep_;
+            // an atom is the neighbor of at most as many as it has pairs
+            const int terms = cap_ + static_cast<int>(m.messages.size()) * capm_;
+            r.pull_most = static_cast<Real>(most_added(kPullUnit, terms));
+        }
+        r.hbar_most = static_cast<Real>(most_added(kHbarUnit, capm_));
+        r.wild = over_.data() + 2;
         r.raw = raw_.data();
         r.abar = abar_.data();
         r.radj = radj_.data();
@@ -4326,18 +4425,18 @@ private:
             if (!r.shared) {
                 mpairs_.resize(static_cast<std::size_t>(capm_) * un);
                 mrj_.resize(static_cast<std::size_t>(capm_) * un);
-                mwhere_.resize(planes);
+                if (!pulls_wanted_) mwhere_.resize(planes);
             }
             nm_.resize(un);
-            tmb_.resize(static_cast<std::size_t>(capm_) * un);
+            if (!pulls_wanted_ || keep_) tmb_.resize(static_cast<std::size_t>(capm_) * un);
             fm_.resize(3 * un);
             r.mcut = message_cutoff_;
             r.capm = capm_;
             r.mpairs = r.shared ? angular_.data() : mpairs_.data();
             r.mrj = r.shared ? rj_.data() : mrj_.data();
             r.nm = nm_.data();
-            r.mwhere = r.shared ? where_.data() : mwhere_.data();
-            r.tmb = tmb_.data();
+            r.mwhere = r.shared ? r.where : pulls_wanted_ ? nullptr : mwhere_.data();
+            r.tmb = pulls_wanted_ && !keep_ ? nullptr : tmb_.data();
             r.fm = fm_.data();
         }
         for (std::size_t k = 0; k < m.messages.size(); ++k) {
@@ -4789,7 +4888,7 @@ private:
         MDAPY_LAUNCHED();
         int most[2] = {0, 0};
         most_.download(most, 2);
-        over_.resize(2);
+        over_.resize(3);
         over_.zero();
         cap_ = std::max(most[0], 1);
         capm_ = std::max(most[1], 1);
@@ -5120,7 +5219,7 @@ private:
             if (!tables_.cang_staged) launch(mirap_angular<Real, L, K, PL, false>);
             MDAPY_LAUNCHED();
         });
-        const bool messages = r.tmb != nullptr, vectors = virials != nullptr && row < 0;
+        const bool messages = r.nm != nullptr, vectors = virials != nullptr && row < 0;
         // the degree is not the forces' (one kernel for each K and PL)
         with_pair_bounds(plain(), model_.l_max, model_.basis, [&](auto, auto basis, auto plain) {
             constexpr int K = decltype(basis)::value;
@@ -5251,6 +5350,7 @@ private:
     Buffer<Real4<Real>> mpairs_, tmb_;
     Buffer<std::int32_t> mrj_, nm_;
     Buffer<std::int16_t> mwhere_;
+    Buffer<unsigned long long> pulls_;
     Buffer<double> fm_;
     // the equivariant layers'
     std::unique_ptr<EquivariantNet<Real>> net_;

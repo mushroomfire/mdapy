@@ -1017,13 +1017,13 @@ void Blas::own_trsm(int m, int n, const S* r, int ldr, S* b, int ldb) {
             const int rest = g0 + group - j0 - w;
             if (rest > 0)
                 own_gemm<S>(Op::N, Op::N, m, rest, w, minus_one, columns, ldb, 0,
-                            r + j0 + static_cast<long long>(j0 + w) * ldr, ldr, one,
+                            r + j0 + static_cast<long long>(j0 + w) * ldr, ldr, 0, one,
                             columns + static_cast<long long>(w) * ldb, ldb, 0, 1);
         }
         const int beyond = n - g0 - group;
         if (beyond > 0)
             own_gemm<S>(Op::N, Op::N, m, beyond, group, minus_one, b + static_cast<long long>(g0) * ldb, ldb, 0,
-                        r + g0 + static_cast<long long>(g0 + group) * ldr, ldr, one,
+                        r + g0 + static_cast<long long>(g0 + group) * ldr, ldr, 0, one,
                         b + static_cast<long long>(g0 + group) * ldb, ldb, 0, 1);
     }
 }

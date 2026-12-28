@@ -256,10 +256,12 @@ struct SingleChoice {
 };
 
 inline SingleChoice choose_single(int m, int n, int k, int batch, int processors, int most, int form = -1) {
-    // microseconds, as measured on a V100: the sums of a multiprocessor in
-    // one, the pace of the small blocks to that of the large ones, a kernel
-    // more, and the bytes of the partial sums written and read
-    constexpr double kSums = 9e4, kPace = 0.93, kLaunch = 3.0, kBytes = 7e5;
+    // The sums of a multiprocessor in a microsecond, the pace of the small
+    // blocks to that of the large ones, the microseconds of a kernel more, and
+    // the bytes of the partial sums written and read in one: the values whose
+    // choices, of 40 shapes of the training on a V100, take 1.6 % longer than
+    // the best of every shape.
+    constexpr double kSums = 8e4, kPace = 0.95, kLaunch = 2.0, kBytes = 1.2e6;
     constexpr double kAlone = 1.2;  // of a pair of blocks' two: a block alone in its multiprocessor
     constexpr int kSegments[] = {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256};
     constexpr int kLeast = 64;  // terms of a segment

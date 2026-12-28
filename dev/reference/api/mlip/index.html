@@ -7157,8 +7157,7 @@ ones of <code>train</code>.</p>
             <td>
               <div class="doc-md-description">
                 <p>The model that the training starts from, for a fine-tuning: <code>training.npz</code>
-of another folder, or a model of mirap converted by <code>mirap export MODEL.pt
---training MODEL.npz</code>. It has the settings of the model, and those given must
+of another folder, or a model of mirap converted by <code>mirap export MODEL.pt --training MODEL.npz</code>. It has the settings of the model, and those given must
 agree. Its energy references are fitted to the frames before the first step.
 Default none: from new parameters.</p>
               </div>
@@ -7659,8 +7658,7 @@ forces and virial.</p>
             <td>
               <div class="doc-md-description">
                 <p>Where the potential will be used, for the checks that run molecular dynamics:
-<code>(temperature, pressure)</code> in K and GPa, of the crystal, or <code>(temperature,
-pressure, "liquid")</code> of its liquid. Default none: these checks do not run.</p>
+<code>(temperature, pressure)</code> in K and GPa, of the crystal, or <code>(temperature, pressure, "liquid")</code> of its liquid. Default none: these checks do not run.</p>
               </div>
             </td>
             <td>

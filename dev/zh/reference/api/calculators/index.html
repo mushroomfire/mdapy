@@ -5559,8 +5559,7 @@ of LAMMPS. Default "geometric".</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Take off each pair the energy at its cutoff, as <code>pair_modify shift
-yes</code>. Default False.</p>
+                <p>Take off each pair the energy at its cutoff, as <code>pair_modify shift yes</code>. Default False.</p>
               </div>
             </td>
             <td>
@@ -7441,7 +7440,7 @@ l and n, then the four-body and five-body ones by n.</p>
 AOTInductor into a <code>.pt2</code> package, or a <code>torch.nn.Module</code>.</p>
 <p>The model computes the energies of the atoms from the pairs of atoms
 within its cutoff::</p>
-<div class="highlight"><pre><span></span><code>energies, gradient = model(rij, i, j, types)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>energies, gradient = model(rij, i, j, types)
 </code></pre></div>
 <p>with <code>rij</code> (P, 3) the vectors from atom <code>i</code> to atom <code>j</code> in Å, in the
 dtype of the model, <code>i</code> and <code>j</code> (P,) int64, every pair both ways, and
@@ -7452,7 +7451,7 @@ F_i = sum g_ij - sum g_ji and the virial -sum rij (x) g_ij; half of the
 virial of each pair goes to each of its atoms.</p>
 <p>A magnetic model takes the magnetic moments of the atoms too and gives
 the derivative of the energy with them::</p>
-<div class="highlight"><pre><span></span><code>energies, gradient, dm = model(rij, i, j, types, magmoms)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>energies, gradient, dm = model(rij, i, j, types, magmoms)
 </code></pre></div>
 <p><code>magmoms</code> (N, 3) the column <code>magmoms</code> of the system in Bohr
 magnetons, in the dtype of the model, and <code>dm</code> (N, 3) the derivative
@@ -7794,8 +7793,7 @@ units supported: the interaction must be defined for them.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Command-line arguments of LAMMPS, such as <code>["-k", "on", "t", "4",
-"-sf", "kk"]</code> for Kokkos with four threads.</p>
+                <p>Command-line arguments of LAMMPS, such as <code>["-k", "on", "t", "4", "-sf", "kk"]</code> for Kokkos with four threads.</p>
               </div>
             </td>
             <td>
@@ -8125,8 +8123,7 @@ OUTCAR.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>INCAR tags, such as <code>{"ENCUT": 520, "EDIFF": 1e-6, "ISMEAR": 1,
-"SIGMA": 0.1}</code>. NSW, IBRION and ISIF are set for a single point
+                <p>INCAR tags, such as <code>{"ENCUT": 520, "EDIFF": 1e-6, "ISMEAR": 1, "SIGMA": 0.1}</code>. NSW, IBRION and ISIF are set for a single point
 with the stress and may not be given. Tags with values for each atom,
 MAGMOM, M_CONSTR, EFOR and PHON_BORN_CHARGES, take them in the order
 of the atoms of the system.</p>

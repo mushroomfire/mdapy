@@ -2121,8 +2121,7 @@ NEP and MIRAP.</p>
 V100-PCIE-32GB (Volta, driver 580.173.02) and an Intel Xeon Gold 6134; MEAM ran on another
 node of the same kind. Both programs were built with CUDA 12.6.2 and GCC 13.3.0:</p>
 <ul>
-<li>MDAPY 2.4 in development, with <code>-Ccmake.define.MDAPY_CUDA=ON
-  -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70</code>.</li>
+<li>MDAPY 2.4 in development, with <code>-Ccmake.define.MDAPY_CUDA=ON -Ccmake.define.CMAKE_CUDA_ARCHITECTURES=70</code>.</li>
 <li>LAMMPS stable_30Sep2026 with KOKKOS for this GPU (<code>Kokkos_ARCH_VOLTA70</code>), built once with
   <code>KOKKOS_PREC=mixed</code> and once in double precision.</li>
 </ul>

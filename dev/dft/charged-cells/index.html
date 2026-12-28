@@ -2380,8 +2380,7 @@ one of the five found the lowest state:</p>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span> <span class="n">trials</span><span class="p">[</span><span class="n">lowest</span><span class="p">])</span>
 </code></pre></div>
 <p><strong>Staying in one spin state.</strong> A barrier, or the relaxation of a particular spin state,
-needs one spin state from beginning to end. Hold its moment for that, with <code>DFT(...,
-total_magnetization=3)</code> (<a href="../fixed-moment/">Fixed total moment</a>). The calculation can then no
+needs one spin state from beginning to end. Hold its moment for that, with <code>DFT(..., total_magnetization=3)</code> (<a href="../fixed-moment/">Fixed total moment</a>). The calculation can then no
 longer change to a state of another moment, which removes this cause of jumps and of failed
 convergence. States with the same moment but other occupied orbitals can still cross.</p>
 <p>For a nudged elastic band with <code>restart=True</code>, give each image its own calculator. A

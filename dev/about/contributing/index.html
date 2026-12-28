@@ -2159,8 +2159,7 @@ that has a Chinese version, change both.</p>
   <a href="../../reference/glossary/">Glossary</a>. Names of the API, units and numbers stay as they are.</li>
 <li>Code, formulas, links and pictures are the same as in the English page. Comments in the code
   and the words in diagrams are translated.</li>
-<li>Each heading keeps the anchor of the English one, so that links work in both languages: <code>## 参数
-  { #parameters }</code>.</li>
+<li>Each heading keeps the anchor of the English one, so that links work in both languages: <code>## 参数 { #parameters }</code>.</li>
 <li><code>python tests/test_docs_chinese.py docs/mlip/training.md</code> marks the Chinese page as up to date
   with the English one. As long as you have not done this after a change of the English, the
   test fails.</li>
@@ -2179,8 +2178,7 @@ this order, and leaves out those that do not apply:</p>
 <li><code>tests/test_docs.py</code> runs every Python block of every page in order, with shared
   variables.</li>
 <li>A block that is only an illustration is preceded by the line <code>&lt;!-- skip-test --&gt;</code>. It
-  still defines or imports what it uses, or names it in a comment such as <code># slab: a System
-  of a metal slab</code>. A test checks this.</li>
+  still defines or imports what it uses, or names it in a comment such as <code># slab: a System of a metal slab</code>. A test checks this.</li>
 <li>A page whose examples need an optional package starts with a line such as
   <code>&lt;!-- needs: ovito --&gt;</code>. Its examples are skipped when the package is not installed.</li>
 <li>Examples import the package as <code>import mdapy as mp</code> and write <code>mdapy.io.read</code>,
@@ -2198,12 +2196,10 @@ this order, and leaves out those that do not apply:</p>
 <li><strong>Errors</strong>: when the documented exceptions are raised.</li>
 <li><strong>Definition</strong>: what is computed, with formulas, when the reader needs this to understand the
    result. Every analysis has this section.</li>
-<li><strong>Please cite</strong>: for a feature that is based on published work, a box (<code>!!! quote "Please
-   cite"</code>) at the end of the page. It links the papers to cite when the feature is used.</li>
+<li><strong>Please cite</strong>: for a feature that is based on published work, a box (<code>!!! quote "Please cite"</code>) at the end of the page. It links the papers to cite when the feature is used.</li>
 </ol>
 <p>Papers are listed only once, on the <a href="../../reference/references/">References</a> page, each with an
-anchor such as <code>#zhou2004</code>. Other pages do not repeat the entry but link it, for example <code>[Zhou
-et al. (2004)](../reference/references.md#zhou2004)</code>. Web pages that a feature follows, such as
+anchor such as <code>#zhou2004</code>. Other pages do not repeat the entry but link it, for example <code>[Zhou et al. (2004)](../reference/references.md#zhou2004)</code>. Web pages that a feature follows, such as
 the specification of a file format or the LAMMPS documentation of a command, are plain links in
 a <strong>See also</strong> section of the feature page.</p>
 <p>Feature pages do not describe how a feature is implemented, how it is tested or how fast it is.

@@ -3294,8 +3294,7 @@ to 1e-5 eV; a slab of three layers of aluminum (111) with silicon on one side
 cells at a fixed basis to 3e-8 hartree, the water and the slab, with LDA. The vacuum on
 both sides of the water is flat, and the two vacuum levels differ by 4πp/A, the step of
 a layer of dipoles p per area A.</p>
-<p>With the constraint of the moments against <code>pw.x</code> with <code>constrained_magnetization =
-"atomic"</code> and the same <code>lambda</code> (<code>"penalty"</code>, with the linear edge of the weights of
+<p>With the constraint of the moments against <code>pw.x</code> with <code>constrained_magnetization = "atomic"</code> and the same <code>lambda</code> (<code>"penalty"</code>, with the linear edge of the weights of
 <code>pw.x</code> where MDAPY's are smooth): fcc nickel held at 5.4 Bohr magnetons, <code>pw.x</code>'s
 <code>starting_magnetization</code> times the valence, agrees in the radius of the spheres to 1e-4
 bohr, in the moment of the sphere to the 1e-4 Bohr magneton <code>pw.x</code> prints, in the energy
@@ -13320,8 +13319,7 @@ neighbors left out beyond 4/√α and 2e-9 from the reciprocal vectors. The ener
 spin-polarized PBE of <code>pw.x</code>
 (<a href="#the-calculator-against-quantum-espresso">see above</a>), on the plane waves and, with PAW,
 in the sphere of each of the seven atoms.</p>
-<p>With HSE06, the quartet of V⁻ at Γ with <code>exxdiv_treatment =
-'none'</code> and <code>x_gamma_extrapolation = .false.</code>: what the exact exchange adds to PBE,
+<p>With HSE06, the quartet of V⁻ at Γ with <code>exxdiv_treatment = 'none'</code> and <code>x_gamma_extrapolation = .false.</code>: what the exact exchange adds to PBE,
 −1.7142287991 hartree, agrees to 1e-12 hartree, the occupied levels to 5e-8 hartree and
 the forces to 3e-7 hartree/bohr.</p>
 <p>With <a href="../fixed-moment/"><code>total_magnetization</code></a> M in a cell of the charge q, each spin holds

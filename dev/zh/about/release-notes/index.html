@@ -3636,6 +3636,12 @@
 <li>Faster: <code>train_mirap</code> and <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.</li>
+<li>Faster: molecular dynamics of small systems with <a href="../../simulation/potentials/mirap/">MIRAP</a> on
+  NVIDIA GPUs. The kernels now share the pairs of an atom, and the depth of a matrix product, among
+  more threads, so that a few hundred atoms keep the whole GPU at work. For 512 atoms of diamond at
+  3000 K in mixed precision, a step on an A100 takes 1.36 ms with the size XL, before 3.28 ms, and
+  0.51 ms with the size M, before 1.92 ms. From about 8000 atoms on a V100, the speed is as before.
+  The results are the same to rounding.</li>
 </ul>
 <h2 id="240rc2">2.4.0rc2<a class="headerlink" href="#240rc2" title="Permanent link">&para;</a></h2>
 <p>The second release candidate of MDAPY 2.4. It corrects two things that did not work in 2.4.0rc1,
@@ -3715,8 +3721,7 @@ corrections. New since 2.4.0a2:</p>
   column.</li>
 <li><code>free_energy</code> with a <code>mass</code> column, which took the masses of the elements.</li>
 <li>Unwrapped positions, mean squared displacements and diffusion coefficients over several runs
-  joined, each from the <code>system</code> of the last, or from LAMMPS dumps with both <code>xu yu zu</code> and <code>ix iy
-  iz</code>.</li>
+  joined, each from the <code>system</code> of the last, or from LAMMPS dumps with both <code>xu yu zu</code> and <code>ix iy iz</code>.</li>
 <li><code>TimeAverage</code> of a component of the positions, such as <code>"positions.z"</code>; <code>AtomicTemperature</code> in
   thin boxes; <code>SpatialCorrelation</code> of atoms outside the box.</li>
 <li><code>binary_phase_diagram</code> with two free energies at one composition.</li>
@@ -6366,8 +6371,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   pressure, as LAMMPS's <code>barostat BZP</code>: neon at 20 K and zero pressure takes the volume
   of LAMMPS, 5763 ± 7 against 5759 ± 7 Å³, and heavy atoms that of the classical
   crystal. See <a href="../../simulation/pimd/">Path integrals</a>.</li>
-<li>Restart files of molecular dynamics: <code>run(..., restart="md.restart",
-  restart_every=1000)</code> and <code>iterate</code> write the state of the dynamics every so many
+<li>Restart files of molecular dynamics: <code>run(..., restart="md.restart", restart_every=1000)</code> and <code>iterate</code> write the state of the dynamics every so many
   steps and at the end of a run, replacing the last once the new one is whole;
   <code>MolecularDynamics.load(path, potential)</code> reads it, <code>resume()</code> finishes the run it
   stopped in, as if it had not stopped, to the rounding of the forces, and <code>save(path)</code>
@@ -6457,8 +6461,7 @@ draw other numbers than in 2.2. As a preview, details may still change before 2.
   reflections of copper. See
   <a href="../../analysis/powder-diffraction/">Powder diffraction</a>.</li>
 <li><code>mdapy.elements.xray_form_factors(elements, q)</code>, the form factors of the neutral atoms
-  of Waasmaier and Kirfel (1995), and <code>neutron_scattering_lengths(elements,
-  mass_numbers)</code>, the coherent scattering lengths of the elements and their isotopes of
+  of Waasmaier and Kirfel (1995), and <code>neutron_scattering_lengths(elements, mass_numbers)</code>, the coherent scattering lengths of the elements and their isotopes of
   Rauch and Waschkowski (2003).</li>
 <li><code>StructureFactor(weight=...)</code>: each atom weighed by a column, a component or an
   expression over the columns in the sums of the direct method; the magnetic moments of
@@ -6954,8 +6957,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   order force constants of a crystal to the forces of displaced supercells from any
   calculator or from DFT, with the symmetry of the crystal, the exchange of the two atoms
   and the sum rule exact, and gives their number of free <code>parameters</code> and the relative
-  <code>error</code> of the forces; <code>displaced_supercells(cell, *, supercell, method="finite",
-  displacement=0.01, count=1, seed=None, symmetry=None)</code> makes the supercells, the moves of
+  <code>error</code> of the forces; <code>displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)</code> makes the supercells, the moves of
   <code>phonons</code> or random patterns by plus and minus. The atoms of the frames are matched by
   position, so OUTCAR files of VASP serve as they are.</li>
 <li><code>force_constants</code> takes a <code>cutoff</code>: the force constants of the pairs of the crystal no
@@ -6967,8 +6969,7 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   the atoms and summing to zero over the third, fitted with the second order from random
   patterns. <code>ForceConstants</code> holds them as <code>third</code>, (n, nS, nS, 3, 3, 3), with
   <code>cutoff_third</code> and <code>parameters_third</code>, and takes them as its fourth argument.</li>
-<li><code>mdapy.lattice_dynamics.thermal_conductivity(constants, temperatures, *, mesh, sigma=None,
-  symmetry=None)</code> gives the lattice thermal conductivity in the relaxation-time
+<li><code>mdapy.lattice_dynamics.thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None)</code> gives the lattice thermal conductivity in the relaxation-time
   approximation from second and third order force constants, by three-phonon scattering
   with linear tetrahedra of every rotation of the crystal, or Gaussians of width <code>sigma</code>, on
   the irreducible wave vectors of a mesh. Its
@@ -7019,14 +7020,10 @@ and fixes. The API of 2.0.0 holds, and a test keeps it: each addition is named b
   <code>ElasticResult.young_modulus(direction=None, *, average="hill")</code> and
   <code>ElasticResult.linear_compressibility(direction)</code> along a direction or each of many,
   <code>ElasticResult.shear_modulus(average="hill", *, normal=None, direction=None)</code> on a plane
-  along a direction, <code>ElasticResult.poisson_ratio(direction=None, transverse=None, *,
-  average="hill")</code> for a stretch and a direction across it, the Young's modulus and the
+  along a direction, <code>ElasticResult.poisson_ratio(direction=None, transverse=None, *, average="hill")</code> for a stretch and a direction across it, the Young's modulus and the
   Poisson ratio of a polycrystal without directions, and
-  <code>ElasticResult.universal_anisotropy()</code>. <code>plot.elastic_surface(result,
-  quantity="young_modulus", *, ax=None, extreme=None, points=60, colormap="viridis")</code> draws
-  a quantity along every direction as a surface in 3D, and <code>plot.elastic_section(result,
-  quantity="young_modulus", normal=(0, 0, 1), *, ax=None, extreme=None, points=360,
-  color=None, label=None)</code> along the directions of a plane. See
+  <code>ElasticResult.universal_anisotropy()</code>. <code>plot.elastic_surface(result, quantity="young_modulus", *, ax=None, extreme=None, points=60, colormap="viridis")</code> draws
+  a quantity along every direction as a surface in 3D, and <code>plot.elastic_section(result, quantity="young_modulus", normal=(0, 0, 1), *, ax=None, extreme=None, points=360, color=None, label=None)</code> along the directions of a plane. See
   <a href="../../properties/elastic-constants/#along-directions">Elastic constants</a> and
   the example <a href="../../examples/elastic-anisotropy/">Elastic anisotropy of copper and titanium</a>.</li>
 <li><code>md_elastic_constants(..., method="fluctuation")</code> gives the elastic constants from the
@@ -7726,8 +7723,7 @@ error.</p>
   with the volumes and coordination of the cells and, when asked for, their
   faces and Voronoi indices (<code>faces=True</code>), which otherwise are not kept,
   the face and edge thresholds of OVITO, boxes that are not periodic, and
-  the shapes of the cells as polyhedra; <code>NeighborList.build(system,
-  voronoi=True)</code> for the atoms that share a face, and Steinhardt parameters
+  the shapes of the cells as polyhedra; <code>NeighborList.build(system, voronoi=True)</code> for the atoms that share a face, and Steinhardt parameters
   over them, optionally weighted by the face areas.</li>
 <li>Dynamics in <code>mdapy.analysis</code>: the
   <a href="../../analysis/msd/"><code>MeanSquaredDisplacement</code></a> of a trajectory, over

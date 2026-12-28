@@ -2065,7 +2065,7 @@
 
 <!-- needs: gpu -->
 <h1 id="_1">训练模型<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 <code>train_mirap</code> 训练出 <a href="../../simulation/potentials/mirap/">MIRAP</a> 势函数。训练需要一块 NVIDIA 或 AMD 的 <a href="../../getting-started/installation/#on-a-gpu">GPU</a>，不需要 PyTorch。在 NVIDIA GPU 上，请用 <code>pip install "mdapy[cuda12-vendor]"</code> 安装 MDAPY，因为训练要用到 <a href="../../getting-started/installation/#nvidias-libraries-for-the-dft">NVIDIA 的 cuBLAS</a>。</p>
+<p>如果你已经有一批结构，并且知道它们的能量和力（通常来自 DFT），就可以用 <code>train_mirap</code> 训练出 <a href="../../simulation/potentials/mirap/">MIRAP</a> 势函数。训练需要一块 NVIDIA 或 AMD 的 <a href="../../getting-started/installation/#on-a-gpu">GPU</a>，不需要 PyTorch。在 NVIDIA GPU 上，<a href="../../getting-started/installation/#nvidias-libraries-for-the-dft">装上 cuBLAS</a> 训练会更快。</p>
 <p>不一定要从零开始：</p>
 <ul>
 <li><strong>现成的模型是不是够用？</strong> <a href="../../simulation/potentials/mirap/">通用 MIRAP 模型</a>覆盖 89 种元素，可以先在你的材料上试一试。</li>
@@ -2438,7 +2438,7 @@
 <p>训练中途停下，例如到了集群的时间限制，不必从头再来。重复同样的调用，或者重新提交同一个作业，就会从最后一个检查点继续，每个 epoch 结束时都会写一次检查点。如果训练已经完成，调用会立即返回结果。</p>
 <p>在集群上最好设置 <code>max_hours</code>，让训练在放不下下一个 epoch 时自己停下。时间从调用时算起，包括读取构型的时间，而且至少会训练一个 epoch。最后一次拟合参考能量和计算最终误差是在这之后进行的，大约要花一个 epoch 的时间，所以 <code>max_hours</code> 至少要比作业的时间限制少两个 epoch 的时间。</p>
 <p>一个文件夹只对应一次训练。如果换了构型、<code>start</code> 或任何设置，包括 epoch 数，调用就会报错，只有 <code>max_hours</code> 和 <code>log</code> 可以改。</p>
-<p>中途停止不影响结果。对 S、M、L 和 XL 这几种大小的模型，只要 MDAPY 是同一次构建的，GPU 型号也相同，同样的输入就会得到逐位相同的模型。换了 GPU 型号，或者换了 MDAPY 或 CUDA 的版本，得到的模型会略有差别。大小为 X 时，两次相同的训练总会略有差别，因为 GPU 的各个线程往同一个和里累加时顺序不固定，而舍入与顺序有关。</p>
+<p>中途停止不影响结果。对 S、M、L 和 XL 这几种大小的模型，只要 MDAPY 是同一次构建的，GPU 型号也相同，同样的输入就会得到逐位相同的模型。换了 GPU 型号，换了 MDAPY 或 CUDA 的版本，或者只有一次训练时装有 cuBLAS，得到的模型会略有差别。大小为 X 时，两次相同的训练总会略有差别，因为 GPU 的各个线程往同一个和里累加时顺序不固定，而舍入与顺序有关。</p>
 <h2 id="memory">内存和显存<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
 <p>显存用量取决于模型的大小、每个训练步的原子数和近邻数。以覆盖整个元素周期表的训练为例，每步 30 000 个原子，每个原子在 6 Å 内约有 50 个近邻，显存用量为：</p>
 <table>
@@ -2486,10 +2486,6 @@
 </thead>
 <tbody>
 <tr>
-<td><code>RuntimeError</code></td>
-<td>缺少 cuBLAS。用 <code>pip install "mdapy[cuda12-vendor]"</code> 安装</td>
-</tr>
-<tr>
 <td><code>InvalidParameter</code></td>
 <td>没有 GPU，或者 MDAPY 没有 <a href="../../getting-started/installation/#on-a-gpu">GPU 部分</a></td>
 </tr>
@@ -2527,7 +2523,7 @@
 <p class="admonition-title">请引用</p>
 <p>MIRAP：<a href="../../reference/references/#wu2026mirap">Wu 等 (2026)</a>。</p>
 </div>
-<!-- translated from 6f62ec515e3b -->
+<!-- translated from 34f974626a8e -->
 
 
 

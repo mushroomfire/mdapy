@@ -2066,8 +2066,8 @@
 <p>If you have structures with known energies and forces, usually from DFT, <code>train_mirap</code>
 turns them into a <a href="../../simulation/potentials/mirap/">MIRAP</a> potential. You need one
 NVIDIA or AMD <a href="../../getting-started/installation/#on-a-gpu">GPU</a>, but not PyTorch. On an
-NVIDIA GPU, install MDAPY with <code>pip install "mdapy[cuda12-vendor]"</code>, because the training
-uses <a href="../../getting-started/installation/#nvidias-libraries-for-the-dft">NVIDIA's cuBLAS</a>.</p>
+NVIDIA GPU, training is faster with <a href="../../getting-started/installation/#nvidias-libraries-for-the-dft">cuBLAS
+installed</a>.</p>
 <p>You may not have to start from nothing:</p>
 <ul>
 <li><strong>Is a ready-made model good enough?</strong> The <a href="../../simulation/potentials/mirap/">universal MIRAP
@@ -2510,9 +2510,10 @@ than the limit of the job.</p>
 number of epochs, the call raises an error; only <code>max_hours</code> and <code>log</code> may change.</p>
 <p>Stopping does not change the result. With the same build of MDAPY and the same type of GPU,
 the same input gives the same model to the last bit, for the sizes S, M, L and XL. With
-another type of GPU, or another version of MDAPY or CUDA, the models differ slightly. Two
-equal trainings of X always differ slightly, because the threads of the GPU add up shared
-sums in a changing order, and the rounding depends on this order.</p>
+another type of GPU, another version of MDAPY or CUDA, or cuBLAS installed for only one of
+the trainings, the models differ slightly. Two equal trainings of X always differ slightly,
+because the threads of the GPU add up shared sums in a changing order, and the rounding
+depends on this order.</p>
 <h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
 <p>The GPU memory depends on the size of the model, the number of atoms in a step and how many
 neighbors they have. For a training over the periodic table, with steps of 30 000 atoms and
@@ -2569,10 +2570,6 @@ yet:</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>RuntimeError</code></td>
-<td>cuBLAS is missing. Install it with <code>pip install "mdapy[cuda12-vendor]"</code></td>
-</tr>
 <tr>
 <td><code>InvalidParameter</code></td>
 <td>there is no GPU, or MDAPY has no <a href="../../getting-started/installation/#on-a-gpu">GPU part</a></td>

@@ -11,9 +11,11 @@
   periodic direction, also when a barostat made it so thin during a simulation. It now runs in [a
   box of any size](../simulation/gpu.md#molecular-dynamics), down to one atom, with the results of
   the processor.
-- Fixed: the documentation did not say that `train_mirap` needs cuBLAS on an NVIDIA GPU, and the
-  error without it spoke only of the DFT. Both now name `pip install "mdapy[cuda12-vendor]"`,
-  which also helps with 2.4.0rc1.
+- Fixed: `train_mirap` needed NVIDIA's cuBLAS, which `pip install "mdapy[cuda12]"` does not
+  install, and stopped without it. It now needs nothing more: without cuBLAS it multiplies its
+  matrices with MDAPY's own kernels. With
+  [`mdapy[cuda12-vendor]`](../getting-started/installation.md#nvidias-libraries-for-the-dft) it
+  is faster, and 2.4.0rc1 needs that extra to train.
 
 ## 2.4.0rc1
 

@@ -31,6 +31,7 @@
 #include <dlfcn.h>
 #endif
 
+#include "cuda/single_products.cuh"
 #include "dft/core/check.h"
 #include "dft/core/profile.h"
 
@@ -192,6 +193,14 @@ template <class S>
 struct TrioTiles : Tiles<S> {};
 template <>
 struct TrioTiles<Cx<double>> : Form<4, 4, 8, 16, 8, 3, 1, 1> {};
+// The products of real single precision have kernels of their own
+// (cuda/single_products.cuh). They are not measured on AMD GPUs, which take the
+// form above unless Blas::set_small_tiles asks for them.
+#if defined(MDAPY_GPU_HIP)
+constexpr bool kSingleTiles = false;
+#else
+constexpr bool kSingleTiles = true;
+#endif
 // the forms by their numbers, those of Blas::set_small_tiles
 constexpr int kLarge = 0, kSmall = 1, kPair = 2, kTrio = 3, kForms = 4;
 // The pace of the full blocks of a form on a V100, against the fastest of its
@@ -484,6 +493,70 @@ __global__ void built_kernel(int* built) {
 }
 #endif
 
+// Where a value of op(a) or op(b) is: that of term t and row (column) r at
+// r of + t next.
+struct SingleSteps {
+    long long of, next;
+};
+
+SingleSteps single_steps(bool terms_along, long long ld) {
+    return terms_along ? SingleSteps{ld, 1} : SingleSteps{1, ld};
+}
+
+// Results of few values and long sums: a block sums segment blockIdx.x of value
+// blockIdx.y of the result, each thread every 256th term, into partial.
+constexpr int kThinTerms = 16 * cuda::kSingleThreads;  // of a block
+__global__ void __launch_bounds__(cuda::kSingleThreads)
+    single_thin_kernel(const cuda::SingleProduct g, const SingleSteps sa, const SingleSteps sb,
+                       const float* __restrict__ a, const float* __restrict__ b, float* partial) {
+    __shared__ float shared[cuda::kSingleThreads];
+    const int tid = static_cast<int>(threadIdx.x), i = blockIdx.y % g.m, j = blockIdx.y / g.m;
+    const long long first = blockIdx.x * static_cast<long long>(kThinTerms) + tid;
+    a += i * sa.of + first * sa.next;
+    b += j * sb.of + first * sb.next;
+    float sum = 0.0f;
+#pragma unroll 1
+    for (int q0 = 0; q0 < 16; q0 += 8) {
+        float x[8], y[8];
+#pragma unroll
+        for (int q = 0; q < 8; ++q) {
+            const long long t = (q0 + q) * cuda::kSingleThreads;
+            const bool in = first + t < g.k;
+            x[q] = in ? a[t * sa.next] : 0.0f;
+            y[q] = in ? b[t * sb.next] : 0.0f;
+        }
+#pragma unroll
+        for (int q = 0; q < 8; ++q) sum += x[q] * y[q];
+    }
+    shared[tid] = sum;
+    for (int half = cuda::kSingleThreads / 2; half > 0; half /= 2) {
+        MDAPY_SYNC_BLOCK();
+        if (tid < half) shared[tid] += shared[tid + half];
+    }
+    MDAPY_SYNC_BLOCK();
+    if (tid == 0) partial[(static_cast<long long>(blockIdx.x) * g.n + j) * g.m + i] = shared[0];
+}
+
+// Narrow results of few terms: a thread sums a value from memory.
+constexpr int kFewTerms = 8;
+__global__ void single_few_kernel(const cuda::SingleProduct g, const SingleSteps sa, const SingleSteps sb,
+                                  const float alpha, const float beta, const float* __restrict__ a,
+                                  const float* __restrict__ b, float* c) {
+    const long long e = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
+    if (e >= static_cast<long long>(g.m) * g.n) return;
+    const long long i = e % g.m, j = e / g.m;
+    float x[kFewTerms], y[kFewTerms];
+#pragma unroll
+    for (int t = 0; t < kFewTerms; ++t) {
+        x[t] = t < g.k ? a[i * sa.of + t * sa.next] : 0.0f;
+        y[t] = t < g.k ? b[j * sb.of + t * sb.next] : 0.0f;
+    }
+    float sum = 0.0f;
+#pragma unroll
+    for (int t = 0; t < kFewTerms; ++t) sum += x[t] * y[t];
+    float* to = c + i + j * g.ldc;
+    *to = beta != 0.0f ? alpha * sum + beta * *to : alpha * sum;
+}
 
 // c = alpha (the sum of the partial results, in their order) + beta c
 template <class S>
@@ -492,15 +565,16 @@ __global__ void gather_kernel(int m, int n, int segments, const S alpha, const S
     const long long e = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
     const long long size = static_cast<long long>(m) * n;
     if (e >= size) return;
-    // read eight at a time, added in their order
+    // read several at a time, added in their order
+    constexpr int kAt = std::is_same_v<S, float> ? 32 : 8;
     S total = zero_of(S{});
     int s = 0;
-    for (; s + 8 <= segments; s += 8) {
-        S part[8];
+    for (; s + kAt <= segments; s += kAt) {
+        S part[kAt];
 #pragma unroll
-        for (int u = 0; u < 8; ++u) part[u] = partial[(s + u) * size + e];
+        for (int u = 0; u < kAt; ++u) part[u] = partial[(s + u) * size + e];
 #pragma unroll
-        for (int u = 0; u < 8; ++u) total = sum(total, part[u]);
+        for (int u = 0; u < kAt; ++u) total = sum(total, part[u]);
     }
     for (; s < segments; ++s) total = sum(total, partial[s * size + e]);
     S* to = c + e % m + (e / m) * ldc;
@@ -679,7 +753,8 @@ void launch_gemm(const GemmArgs& g, dim3 grid, S alpha, S beta, const S* a, cons
         if (form == kTrio) return launch_form<S, TransA, TransB, TrioTiles<S>>(g, grid, alpha, beta, a, b, c, partial);
     }
     static_cast<void>(form);
-    launch_form<S, TransA, TransB, Tiles<S>>(g, grid, alpha, beta, a, b, c, partial);
+    if constexpr (!(kSingleTiles && std::is_same_v<S, float>))
+        launch_form<S, TransA, TransB, Tiles<S>>(g, grid, alpha, beta, a, b, c, partial);
 }
 
 #include "dft/blas/dmma.cuh"
@@ -748,6 +823,7 @@ template <class S>
 void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
                     const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
                     int batch) {
+    const bool trans_a = ta != Op::N, trans_b = tb != Op::N;
     GemmArgs g{};
     g.m = m;
     g.n = n;
@@ -763,6 +839,13 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
     g.stride_b = stride_b;
     g.stride_c = stride_c;
     look();
+    if constexpr (std::is_same_v<S, float>) {
+        if (kSingleTiles || small_tiles_ == 0 || small_tiles_ == 1) {
+            single_gemm({m, n, k, lda, ldb, ldc, batch, stride_a, stride_b, stride_c, 1, k}, trans_a, trans_b, alpha,
+                        beta, a, b, c);
+            return;
+        }
+    }
     int kTM = Tiles<S>::tm, kTN = Tiles<S>::tn, kDepth = Tiles<S>::depth;
     constexpr bool kTensorType = std::is_same_v<S, double> || std::is_same_v<S, Cx<double>>;
     bool tensor = false;
@@ -925,7 +1008,6 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
         g.swap = 1;
         grid = dim3(grid.y, grid.x, grid.z);
     }
-    const bool trans_a = ta != Op::N, trans_b = tb != Op::N;
 #if !defined(MDAPY_GPU_HIP)
     if constexpr (kTensorType) {
         if (tensor) {
@@ -977,6 +1059,64 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
                                                                                        partial, c, ldc);
         check_cuda(cudaGetLastError(), "the sum of the partial products");
     }
+}
+
+// A product of real single precision by the kernels of cuda/single_products.cuh.
+// Those of narrow results of few terms and of few values of long sums, the
+// updates and the inner products of vectors, have kernels of their own: with
+// the others a V100 takes 82 us for an inner product of 110000 terms, cuBLAS 7.
+constexpr int kNarrow = 4;                       // rows or columns
+constexpr int kThinValues = 16, kThinLeast = 1024;  // values of the result and terms
+void Blas::single_gemm(const cuda::SingleProduct& product, bool trans_a, bool trans_b, float alpha, float beta,
+                       const float* a, const float* b, float* c) {
+    cuda::SingleProduct g = product;
+    const int form = small_tiles_ == 0 || small_tiles_ == 1 ? small_tiles_ : -1;
+    const int most = most_segments_ > 0 ? most_segments_ : 256;
+    const SingleSteps steps_a = single_steps(trans_a, g.lda), steps_b = single_steps(!trans_b, g.ldb);
+    const long long values = static_cast<long long>(g.m) * g.n;
+    const bool plain = g.batch == 1 && form < 0;
+    if (plain && g.k <= kFewTerms && (g.m <= kNarrow || g.n <= kNarrow)) {
+        single_few_kernel<<<blocks(values, kThreads), kThreads>>>(g, steps_a, steps_b, alpha, beta, a, b, c);
+        check_cuda(cudaGetLastError(), "a product of few terms");
+        return;
+    }
+    const auto gather = [&](const float* partial) {
+        gather_kernel<float><<<blocks(values, kThreads), kThreads>>>(g.m, g.n, g.segments, alpha, beta, partial, c,
+                                                                     g.ldc);
+        check_cuda(cudaGetLastError(), "the sum of the partial products");
+    };
+    const auto partials = [&] {
+        partial_.reserve((static_cast<std::size_t>(g.segments) * values + 1) / 2);
+        return reinterpret_cast<float*>(partial_.data());
+    };
+    if (plain && most > 1 && values <= kThinValues && g.k >= kThinLeast) {
+        g.segments = (g.k - 1) / kThinTerms + 1;
+        float* partial = partials();
+        single_thin_kernel<<<dim3(static_cast<unsigned>(g.segments), static_cast<unsigned>(values)),
+                             cuda::kSingleThreads>>>(g, steps_a, steps_b, a, b, partial);
+        check_cuda(cudaGetLastError(), "a product of long sums");
+        gather(partial);
+        return;
+    }
+    const cuda::SingleChoice choice = cuda::choose_single(g.m, g.n, g.k, g.batch, processors_, most, form);
+    float* partial = nullptr;
+    if (choice.segments > 1) {
+        const int depth = choice.small ? cuda::SmallSingle::depth : cuda::LargeSingle::depth;
+        const int length = (g.k + choice.segments - 1) / choice.segments;
+        g.length = depth * ((length + depth - 1) / depth);
+        g.segments = (g.k + g.length - 1) / g.length;
+        partial = partials();
+    }
+    if (trans_a && trans_b)
+        cuda::launch_single<true, true>(g, choice.small, alpha, beta, a, b, c, partial);
+    else if (trans_a)
+        cuda::launch_single<true, false>(g, choice.small, alpha, beta, a, b, c, partial);
+    else if (trans_b)
+        cuda::launch_single<false, true>(g, choice.small, alpha, beta, a, b, c, partial);
+    else
+        cuda::launch_single<false, false>(g, choice.small, alpha, beta, a, b, c, partial);
+    check_cuda(cudaGetLastError(), "a product");
+    if (g.segments > 1) gather(partial);
 }
 
 // The blocks along the second index of the result (a tile has 32 columns or

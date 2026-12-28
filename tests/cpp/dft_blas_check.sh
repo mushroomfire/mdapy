@@ -28,7 +28,8 @@ FLAGS=(-O3 -std=c++17 -arch=sm_${ARCH:-86} -Isrc -Itests/cpp --default-stream pe
        -Wno-deprecated-gpu-targets "-DMDAPY_VENDOR_FOLDER=\"$E/lib\"")
 for f in src/dft/blas/blas.cu src/dft/core/check.cpp src/dft/core/vendor.cpp tests/cpp/dft_blas_check.cu; do
     o=build/blas/$(basename ${f%.*}).o
-    if [ ! -e $o ] || [ $f -nt $o ] || [ src/dft/blas/blas.h -nt $o ] || [ tests/cpp/dft_blas_shapes.inc -nt $o ]; then
+    if [ ! -e $o ] || [ $f -nt $o ] || [ src/dft/blas/blas.h -nt $o ] ||
+        [ src/cuda/single_products.cuh -nt $o ] || [ tests/cpp/dft_blas_shapes.inc -nt $o ]; then
         nvcc "${FLAGS[@]}" -c -o $o $f
     fi
 done

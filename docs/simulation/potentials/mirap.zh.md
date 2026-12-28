@@ -99,7 +99,7 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 
 **显存。** 为了节省时间，MDAPY 会把中间结果尽量留在 GPU 的空闲显存里，放不下的部分用到时再重新计算。这些都不需要你设置。体系占满显存时，速度大约是小体系的四分之三，结果相同，只差舍入误差。
 
-**矩阵乘法。** 三分之二的时间花在矩阵乘法上。在 Linux 上使用 NVIDIA GPU 时，MDAPY 如果能找到 cuBLAS 库，就用它来计算。这个库可以是进程中已经加载的，可以在库路径中（来自 CUDA 工具包），也可以来自 `nvidia-cublas-cu12` 包。其他情况下，包括在 Windows 上，MDAPY 都用自己的内核，模拟会慢五分之一。
+**矩阵乘法。** 三分之二的时间花在矩阵乘法上。在 Linux 上使用 NVIDIA GPU 时，MDAPY 如果能找到 cuBLAS 库，就用它来计算。这个库可以是进程中已经加载的，可以在库路径中（来自 CUDA 工具包），也可以来自 `nvidia-cublas-cu12` 包。其他情况下，包括在 Windows 上，MDAPY 都用自己的内核。在 V100 上，模拟只会多用 1 到 3 % 的时间，所以不需要安装 cuBLAS。
 
 这两项都可以用环境变量调整，MDAPY 在准备模型时读取它们：
 
@@ -131,4 +131,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu 等 (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 50ef00a716dd -->
+<!-- translated from cd6ddffed6f6 -->

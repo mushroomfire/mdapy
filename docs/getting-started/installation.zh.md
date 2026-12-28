@@ -88,7 +88,7 @@ python -c "import mdapy; mdapy.show_versions()"  # “GPU part” 一行给出�
 
 ### DFT 使用的 NVIDIA 库 { #nvidias-libraries-for-the-dft }
 
-除非你想用 `DFT(kernels="vendor")`，或者想更快地[训练](../mlip/training.md) MIRAP 势函数，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 `kernels="vendor"` 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。`mdapy-cuda12` 不包含这些库。可选依赖 `cuda12-vendor` 会把这个包和这些库一起安装。只要能找到 cuBLAS，`train_mirap` 就会用它：在 V100 上，M 的训练时间约为原来的四分之三，X 约为三分之二，结果只有舍入上的差别。
+除非你想用 `DFT(kernels="vendor")`，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 `kernels="vendor"` 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。`mdapy-cuda12` 不包含这些库。可选依赖 `cuda12-vendor` 会把这个包和这些库一起安装。
 
 ```bash
 pip install "mdapy[cuda12-vendor]"
@@ -99,6 +99,8 @@ pip install "mdapy[cuda12-vendor]"
 - **MDAPY 在哪里找它们：** 先在 Python 环境的 `nvidia` 文件夹中找，`pip` 把它们放在那里；再到系统查找库的地方找（`LD_LIBRARY_PATH` 和系统文件夹）。它们在第一次用到时加载。如果找不到，`DFT(kernels="vendor")` 会抛出错误，其中写出上面的命令。
 
 在 AMD GPU 上，`kernels="vendor"` 不需要可选依赖。它从机器上的 ROCm 加载 hipBLAS、hipFFT 和 hipSOLVER，在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找。
+
+[训练](../mlip/training.md)和 [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) 同样不需要这些库。如果能找到 cuBLAS，它们就会使用，但在 V100 上只节省 1 到 3 % 的时间，所以不值得为了速度而安装。
 
 ## 与其他程序交换数据 { #exchange-with-other-programs }
 
@@ -217,4 +219,4 @@ python -c "import polars; print(polars.get_index_type())"   # UInt64
 
 要开发 MDAPY 本身，请用 `pip install -e ".[dev,docs]"` 安装克隆的仓库。[参与贡献](../about/contributing.md#development-setup)说明其中的可选依赖、各种命令，以及测试所对照的程序。
 
-<!-- translated from bb1a5c3a3a08 -->
+<!-- translated from 39dd9e352fe7 -->

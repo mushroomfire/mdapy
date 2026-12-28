@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <type_traits>
 
@@ -94,11 +95,41 @@ __device__ __forceinline__ void put_four(Real* p, int count, const Real (&s)[4])
     }
 }
 
+// The store of a product whose blocks each go through a slice of so many of the
+// depth, the slice blockIdx.y: its sums at parts + blockIdx.y * columns * pitch,
+// (columns, pitch).
+template <class Real>
+struct IntoParts {
+    Real* parts;
+    std::int64_t pitch;
+    int columns, slice;
+    struct Four {
+        Real* out;
+        std::int64_t pitch;
+        int count;
+        __device__ void operator()(const Real (&s)[4], int c) const {
+            put_four(out + c * pitch, count, s);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const {
+        return {parts + blockIdx.y * columns * pitch + i, pitch, count};
+    }
+};
+
 // Two blocks an SM at least: at most 128 registers a thread.
 template <class Real, bool ByColumns, class Load, class Store>
 __global__ void __launch_bounds__(kProductThreads, 2)
     product_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
                   const Real* b, std::int64_t pitch_b, Load load, Store store, int column_tiles) {
+    // (the parameters are changed for the slices only: a product in one go is
+    // compiled as without them)
+    if constexpr (std::is_same_v<Store, IntoParts<Real>>) {
+        static_assert(!ByColumns, "slices of B by rows");
+        const int from = static_cast<int>(blockIdx.y) * store.slice;
+        a += from * pitch;
+        b += static_cast<std::int64_t>(from) * columns;
+        depth = depth - from < store.slice ? depth - from : store.slice;
+    }
     constexpr int tm = ProductShape<Real>::tm, tn = ProductShape<Real>::tn;
     constexpr int kRows = 16 * tm, kColumns = 16 * tn, kDepth = kProductDepth;
     // the entries of A and of B each thread reads of a step, those of A in
@@ -211,15 +242,72 @@ struct Unchanged {
     }
 };
 
+// The sums of the slices added, to the store: a thread for four neighboring
+// rows of a column.
+template <class Real, class Store>
+__global__ void product_parts(std::int64_t rows, std::int64_t pitch, int columns, int slices,
+                              const Real* parts, Store store) {
+    const std::int64_t fours = (rows + 3) / 4;
+    const std::int64_t t = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (t >= fours * columns) return;
+    const std::int64_t i = t % fours * 4;
+    const int c = static_cast<int>(t / fours);
+    const int count = rows - i < 4 ? static_cast<int>(rows - i) : 4;
+    Real sum[4] = {0, 0, 0, 0};
+    for (int s = 0; s < slices; ++s) {
+        Real v[4];
+        get_four(parts + (static_cast<std::int64_t>(s) * columns + c) * pitch + i, count, v);
+#pragma unroll
+        for (int x = 0; x < 4; ++x) sum[x] += v[x];
+    }
+    store.rows(i, count)(sum, c);
+}
+
+// Of how many slices of the depth a product of so many tiles is made, that its
+// blocks reach the multiprocessors of the device: of few rows one block a tile
+// would leave most of them idle for as long as a block takes to go through the
+// depth. Slices of less than kLeastSlice are not worth the sum of the parts.
+constexpr int kLeastSlice = 64, kMostSlices = 16;
+inline int product_slices(std::int64_t tiles, int depth) {
+#if defined(MDAPY_GPU_HIP)
+    static_cast<void>(tiles);
+    static_cast<void>(depth);
+    return 1;
+#else
+    const auto most = std::min(kMostSlices, depth / kLeastSlice);
+    const auto wanted = multiprocessors() / tiles;
+    return static_cast<int>(std::max<std::int64_t>(1, std::min<std::int64_t>(wanted, most)));
+#endif
+}
+
+// parts: a buffer for the sums of the slices of the depth, or null for one slice.
 template <class Real, class Load, class Store>
 void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
-             const Real* b, Load load, Store store) {
+             const Real* b, Load load, Store store, Buffer<Real>* parts = nullptr) {
     if (rows == 0 || columns == 0) return;
     constexpr int kRows = 16 * ProductShape<Real>::tm, kColumns = 16 * ProductShape<Real>::tn;
     const int column_tiles = (columns + kColumns - 1) / kColumns;
     const std::int64_t tiles = (rows + kRows - 1) / kRows * column_tiles;
-    product_tiles<Real, false><<<static_cast<unsigned>(tiles), kProductThreads>>>(
-        rows, pitch, columns, depth, a, b, 0, load, store, column_tiles);
+    const int slices = parts == nullptr ? 1 : product_slices(tiles, depth);
+    if (slices == 1) {
+        product_tiles<Real, false><<<static_cast<unsigned>(tiles), kProductThreads>>>(
+            rows, pitch, columns, depth, a, b, 0, load, store, column_tiles);
+        MDAPY_LAUNCHED();
+        return;
+    }
+    // whole steps of the depth in each but the last
+    const int slice = ((depth + slices - 1) / slices + kProductDepth - 1) / kProductDepth *
+                      kProductDepth;
+    const int count = (depth + slice - 1) / slice;
+    const std::int64_t pitch_parts = product_pitch(rows);
+    parts->resize(static_cast<std::size_t>(count * columns * pitch_parts));
+    product_tiles<Real, false>
+        <<<dim3(static_cast<unsigned>(tiles), static_cast<unsigned>(count)), kProductThreads>>>(
+            rows, pitch, columns, depth, a, b, 0, load,
+            IntoParts<Real>{parts->data(), pitch_parts, columns, slice}, column_tiles);
+    MDAPY_LAUNCHED();
+    product_parts<Real><<<blocks((rows + 3) / 4 * columns), kBlock>>>(
+        rows, pitch_parts, columns, count, parts->data(), store);
     MDAPY_LAUNCHED();
 }
 

@@ -4200,6 +4200,13 @@ private:
         sized_serial_ = l.serial;
     }
 
+    // The products (products.cuh), in slices of their depth for few atoms.
+    template <class Load, class Store>
+    void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
+                 const Real* b, Load load, Store store) {
+        cuda::product(rows, pitch, columns, depth, a, b, load, store, &parts_);
+    }
+
     // Message layer k forwards, its feature net: h of each atom from its input.
     void message_features(const Run<Real>& r, std::size_t k, const Layer<Real>& v) {
         const Message<Real>& s = messages_[k];
@@ -4543,6 +4550,7 @@ private:
     Buffer<int> most_, over_;
     Buffer<double> fa_;
     Buffer<std::uint32_t> forced_;
+    Buffer<Real> parts_;  // of the products
     Buffer<Real> work_, raw_, abar_, radj_, input_, input_bar_, directions_, fit_;
     // the message layers'
     Buffer<Real4<Real>> mpairs_, tmb_;

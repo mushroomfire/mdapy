@@ -59,6 +59,11 @@ DeviceProperties device_properties() {
     return out;
 }
 
+int multiprocessors() {
+    static const int count = device_properties().multiprocessors;
+    return count;
+}
+
 std::string device_name() { return device_properties().name; }
 
 int device_count() {

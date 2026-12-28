@@ -148,6 +148,9 @@ inline unsigned blocks(std::int64_t n) {
     return n > 0 ? static_cast<unsigned>((n + kBlock - 1) / kBlock) : 1u;
 }
 
+// The multiprocessors of the device (of the first asked for: a process uses one).
+int multiprocessors();
+
 // Four doubles aligned to 32 bytes, read in one load; CUDA 13 deprecates
 // its double4, whose alignment depends on the compiler.
 struct alignas(32) double4a {

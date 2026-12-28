@@ -2542,19 +2542,19 @@ and the processor moves the beads.</p>
 <p>Other calculators that use a GPU, such as the <a href="../../dft/dft/">plane-wave DFT</a> and PyTorch
 models, compute only the forces there. The processor then moves the atoms, which takes
 almost no time compared with such forces.</p>
-<p>One limit is stricter than on the processor. Along every periodic direction the box must be
-thicker than the cutoff of the potential plus the skin of 1 Å, at every step, also while a
-barostat changes the box. Run a thinner box on the processor, or
-<a href="../../structures/build/transform/">replicate</a> it first. A box thinner than twice that length
-is fine: an atom then interacts with several images of the same neighbor, as on the
-processor.</p>
+<p>The box may have any size, down to a cell of one atom, and gives the same results as on the
+processor. While it is thinner than the cutoff plus the skin along a periodic direction, the
+GPU computes the forces in the supercell described above. A barostat may take the box across
+that limit in the middle of a simulation. Such a box takes about as long as its supercell, so
+with only a few atoms the processor can be faster. In <a href="../spin-lattice/">spin-lattice MD</a> with
+a <code>SpinHamiltonian</code>, the processor turns the moments while the box is that thin.
+<a href="../processes/#with-a-gpu-each">Several GPUs</a> cannot share such a box.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>Creating a potential with <code>device="cuda"</code> raises <code>InvalidParameter</code> when MDAPY has no GPU
 part, when it finds no GPU, or when <code>device</code> or <code>precision</code> has a value that is not in the
 table above. Asking for <code>"mixed"</code> on the processor raises it too.</p>
-<p><code>MolecularDynamics</code> raises <code>InvalidParameter</code> when the box is too thin along a periodic
-direction, and <code>CalculationFailed</code> when the positions, the energy or the forces are no
-longer finite.</p>
+<p><code>MolecularDynamics</code> raises <code>CalculationFailed</code> when the positions, the energy or the forces
+are no longer finite.</p>
 <p>When the GPU runs out of memory you get a <code>MemoryError</code> that says how much was asked for and
 how much is free. Use a smaller system, <a href="../processes/#with-a-gpu-each">several GPUs</a> or, if
 you were using double precision, mixed precision.</p>

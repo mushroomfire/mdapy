@@ -53,8 +53,8 @@ errors.rmse()  # {"energy": eV/atom, "forces": eV/Å, "virial": eV/atom}
 
 ## Train and test
 
-`mdapy.mlip.train_mirap("folder", "train.xyz", valid=0.1)` trains on a GPU, NVIDIA
-(`pip install "mdapy[cuda12-vendor]"`, it needs cuBLAS) or AMD, with the GPU part of MDAPY; the result has `.model`, the file for `MIRAP(...)`, and `.errors`. See `mlip/training.md`.
+`mdapy.mlip.train_mirap("folder", "train.xyz", valid=0.1)` trains on a GPU, NVIDIA or
+AMD, with the GPU part of MDAPY; the result has `.model`, the file for `MIRAP(...)`, and `.errors`. See `mlip/training.md`.
 
 - A model that is wrong at short distances needs frames that have them. Only where the data cannot be
   extended: `settings={"model": {"zbl_takeover": "auto"}}`, with `preset` given.

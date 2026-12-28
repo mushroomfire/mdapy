@@ -7,7 +7,8 @@
 // the atoms), forward and in reverse, by one of
 //
 //   TiledMaps   the products of cuda/products.cuh;
-//   BlasMaps    the gemm of cuBLAS, opened by its name when it is there.
+//   BlasMaps    a gemm with the arguments of BLAS: that of cuBLAS, opened by its
+//               name when it is there, or the training's own.
 //
 // Both: forward(map, inputs, columns, x, ldx, y, ldy, add), y = map x with the
 // first inputs of the map alone, and reverse(map, inputs, columns, gy, ldy, gx,

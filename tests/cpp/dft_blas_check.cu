@@ -22,6 +22,7 @@
 // Errors are the largest |ours - vendor's| over the largest |vendor's| of a result.
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -214,18 +215,23 @@ double check_real(Blas& own, Blas& vendor, int m, int n, unsigned seed) {
     return error_of(a1.get(), a2.get());
 }
 
-double check_batched(Blas& own, Blas& vendor, Op tb, int m, int n, int k, int batch, unsigned seed) {
-    const int lda = m, ldb = (tb == Op::N ? k : n) + 1, ldc = m;
-    const long long stride_a = static_cast<long long>(lda) * k + 5, stride_c = static_cast<long long>(ldc) * n + 2;
-    Device<double> a(static_cast<std::size_t>(stride_a) * batch), b(static_cast<std::size_t>(ldb) * (tb == Op::N ? n : k));
-    Device<double> c1(static_cast<std::size_t>(stride_c) * batch), c2(c1.n);
-    a.put(noise<double>(a.n, seed));
-    b.put(noise<double>(b.n, seed + 1));
-    const std::vector<double> start = noise<double>(c1.n, seed + 2);
+// steps: every product has its own b
+template <class T>
+double check_batched(Blas& own, Blas& vendor, Op ta, Op tb, int m, int n, int k, int batch, bool steps, unsigned seed) {
+    const int lda = ta == Op::N ? m : k, ldb = (tb == Op::N ? k : n) + 1, ldc = m;
+    const long long stride_a = static_cast<long long>(lda) * (ta == Op::N ? k : m) + 5;
+    const long long stride_c = static_cast<long long>(ldc) * n + 2;
+    const long long one_b = static_cast<long long>(ldb) * (tb == Op::N ? n : k), stride_b = steps ? one_b + 3 : 0;
+    Device<T> a(static_cast<std::size_t>(stride_a) * batch), b(static_cast<std::size_t>(one_b + stride_b * (batch - 1)));
+    Device<T> c1(static_cast<std::size_t>(stride_c) * batch), c2(c1.n);
+    a.put(noise<T>(a.n, seed));
+    b.put(noise<T>(b.n, seed + 1));
+    const std::vector<T> start = noise<T>(c1.n, seed + 2);
     c1.put(start);
     c2.put(start);
-    own.gemm_batched(tb, m, n, k, a.p, lda, stride_a, b.p, ldb, 0.5, c1.p, ldc, stride_c, batch);
-    vendor.gemm_batched(tb, m, n, k, a.p, lda, stride_a, b.p, ldb, 0.5, c2.p, ldc, stride_c, batch);
+    const T beta = static_cast<T>(0.5);
+    own.gemm_batched(ta, tb, m, n, k, a.p, lda, stride_a, b.p, ldb, stride_b, beta, c1.p, ldc, stride_c, batch);
+    vendor.gemm_batched(ta, tb, m, n, k, a.p, lda, stride_a, b.p, ldb, stride_b, beta, c2.p, ldc, stride_c, batch);
     return error_of(c1.get(), c2.get());
 }
 
@@ -302,13 +308,29 @@ int check() {
     {
         Blas own(Kernels::Mdapy), vendor(Kernels::Vendor);
         if (std::getenv("SMALL_TILES") != nullptr) own.set_small_tiles(std::atoi(std::getenv("SMALL_TILES")));
-        Worst w;
-        w.take(check_batched(own, vendor, Op::N, 40, 50, 9, 7, 3), "N, 40 x 50, sum of 9, 7 products");
-        w.take(check_batched(own, vendor, Op::T, 33, 16, 50, 5, 4), "T, 33 x 16, sum of 50, 5 products");
-        w.take(check_batched(own, vendor, Op::N, 600, 110, 25, 64, 5), "N, 600 x 110, sum of 25, 64 products");
-        const bool bad = !(w.error <= 5e-14);
-        failed += bad;
-        std::printf("D %-22s largest error %.3e  (%s)%s\n", "gemm, batched", w.error, w.where.c_str(), bad ? "  FAILED" : "");
+        const auto batches = [&](auto zero, const char* type, double limit) {
+            using T = decltype(zero);
+            Worst w;
+            unsigned seed = 3;
+            for (const bool steps : {false, true})
+                for (const Op ta : {Op::N, Op::T})
+                    for (const Op tb : {Op::N, Op::T})
+                        // the last: more products than a launch takes
+                        for (const auto& s : {std::array{40, 50, 9, 7}, {33, 16, 50, 5}, {600, 110, 25, 64}, {1, 256, 40, 300}, {3, 5, 4, 70000}}) {
+                            char text[96];
+                            std::snprintf(text, sizeof text, "%s%s %d x %d, sum of %d, %d products%s", name_of(ta), name_of(tb),
+                                          s[0], s[1], s[2], s[3], steps ? ", each its b" : "");
+                            w.take(check_batched<T>(own, vendor, ta, tb, s[0], s[1], s[2], s[3], steps, seed += 3), text);
+                        }
+            // more columns than the blocks of a launch hold
+            for (const Op tb : {Op::N, Op::T})
+                w.take(check_gemm<T>(own, vendor, Op::N, tb, 3, 2200000, 4, false, seed += 3), "3 x 2200000, sum of 4");
+            const bool bad = !(w.error <= limit);
+            failed += bad;
+            std::printf("%s %-22s largest error %.3e  (%s)%s\n", type, "gemm, batched", w.error, w.where.c_str(), bad ? "  FAILED" : "");
+        };
+        batches(0.0, "D", 5e-14);
+        batches(0.0f, "S", 3e-5);
     }
     std::printf(failed ? "FAILED: %d\n" : "all within the limits\n", failed);
     return failed ? 1 : 0;

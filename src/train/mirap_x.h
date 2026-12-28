@@ -13,8 +13,8 @@
 
 namespace mdapy::train {
 
-// The gemm of cuBLAS (hipBLAS) as gradient.cu has it loaded, column-major;
-// transposed or not: 1 or 0. They return the status, 0 where all is well.
+// The gemm of gradient.cu, column-major, with the arguments of BLAS; transposed
+// or not: 1 or 0. They return the status, 0 where all is well.
 struct MatrixProducts {
     void* handle = nullptr;
     int (*sgemm)(void*, int, int, int, int, int, const float*, const float*, int, const float*, int,

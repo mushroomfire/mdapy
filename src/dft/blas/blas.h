@@ -61,10 +61,12 @@ public:
     void gemm(Op ta, Op tb, int m, int n, int k, float alpha, const float* a, int lda, const float* b, int ldb,
               float beta, float* c, int ldc);
 
-    // The same of batch products: product i takes a + i stride_a, the one b and
-    // c + i stride_c. c = a op(b) + beta c, tb N or T.
-    void gemm_batched(Op tb, int m, int n, int k, const double* a, int lda, long long stride_a, const double* b,
-                      int ldb, double beta, double* c, int ldc, long long stride_c, int batch);
+    // The same of batch products: product i takes a + i stride_a, b + i
+    // stride_b (0: one b for all) and c + i stride_c. c = op(a) op(b) + beta c.
+    void gemm_batched(Op ta, Op tb, int m, int n, int k, const double* a, int lda, long long stride_a, const double* b,
+                      int ldb, long long stride_b, double beta, double* c, int ldc, long long stride_c, int batch);
+    void gemm_batched(Op ta, Op tb, int m, int n, int k, const float* a, int lda, long long stride_a, const float* b,
+                      int ldb, long long stride_b, float beta, float* c, int ldc, long long stride_c, int batch);
 
     // b = b r^-1: b is (m, n), r (n, n) upper triangular (its lower part is
     // not read).
@@ -103,7 +105,13 @@ public:
 private:
     template <class S>
     void own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
-                  const S* b, long long ldb, S beta, S* c, long long ldc, long long stride_c, int batch);
+                  const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
+                  int batch);
+    // the same in parts whose grids of blocks a launch takes
+    template <class S>
+    void own_parts(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
+                   const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
+                   int batch);
     template <class S>
     void own_trsm(int m, int n, const S* r, int ldr, S* b, int ldb);
 

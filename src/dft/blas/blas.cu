@@ -746,7 +746,8 @@ void Blas::release() { partial_.resize(0); }
 // A grid of blocks has at most 65535 along its second and third index.
 template <class S>
 void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
-                    const S* b, long long ldb, S beta, S* c, long long ldc, long long stride_c, int batch) {
+                    const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
+                    int batch) {
     GemmArgs g{};
     g.m = m;
     g.n = n;
@@ -759,7 +760,7 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
     g.segments = 1;
     g.length = k;
     g.stride_a = stride_a;
-    g.stride_b = 0;
+    g.stride_b = stride_b;
     g.stride_c = stride_c;
     look();
     int kTM = Tiles<S>::tm, kTN = Tiles<S>::tn, kDepth = Tiles<S>::depth;
@@ -783,7 +784,7 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
         return reinterpret_cast<std::uintptr_t>(p) % 16 == 0 && ld % 2 == 0;
     };
     const bool wide =
-        !std::is_same_v<S, double> || (even(a, lda) && even(b, ldb) && (batch == 1 || stride_a % 2 == 0));
+        !std::is_same_v<S, double> || (even(a, lda) && even(b, ldb) && (batch == 1 || (stride_a % 2 == 0 && stride_b % 2 == 0)));
     int form = kLarge;
     if constexpr (std::is_same_v<S, double> || std::is_same_v<S, Cx<double>>) {
         // The forms of the portable products: what a block holds of the
@@ -978,6 +979,23 @@ void Blas::own_gemm(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long
     }
 }
 
+// The blocks along the second index of the result (a tile has 32 columns or
+// more) and the products of a batch are at most 65535 of a launch.
+template <class S>
+void Blas::own_parts(Op ta, Op tb, int m, int n, int k, S alpha, const S* a, long long lda, long long stride_a,
+                     const S* b, long long ldb, long long stride_b, S beta, S* c, long long ldc, long long stride_c,
+                     int batch) {
+    constexpr int kProducts = 65535, kColumns = 32 * 65535;
+    for (long long z = 0; z < batch; z += kProducts) {
+        const int products = static_cast<int>(std::min<long long>(kProducts, batch - z));
+        for (long long j = 0; j < n; j += kColumns) {
+            own_gemm(ta, tb, m, static_cast<int>(std::min<long long>(kColumns, n - j)), k, alpha, a + z * stride_a, lda,
+                     stride_a, b + z * stride_b + (tb == Op::N ? j * ldb : j), ldb, stride_b, beta,
+                     c + z * stride_c + j * ldc, ldc, stride_c, products);
+        }
+    }
+}
+
 // Blocked twice: kSolve columns are solved in registers and taken out of the
 // columns to their right by a product, at once only within their group of
 // kGroup columns; the columns beyond the group take the whole group in one
@@ -1066,11 +1084,6 @@ struct Probe {
 #define MDAPY_PROBE(routine, ta, tb, m, n, k)
 #endif
 
-// whether the grid of a product fits (a tile has 32 columns or more): see own_gemm
-bool fits(int n, int batch) {
-    return n / 32 <= 65535 && batch <= 65535;
-}
-
 }  // namespace
 
 #define MDAPY_GEMM(T, CAST, NAME)                                                                                       \
@@ -1078,8 +1091,9 @@ bool fits(int n, int batch) {
                     T* c, int ldc) {                                                                                \
         if (m < 1 || n < 1) return;                                                                                 \
         MDAPY_PROBE(NAME "gemm", ta, tb, m, n, k);                                                                  \
-        if (kernels_ == Kernels::Mdapy && fits(n, 1))                                                               \
-            own_gemm(ta, tb, m, n, k, CAST(alpha), CAST(a), lda, 0, CAST(b), ldb, CAST(beta), CAST(c), ldc, 0, 1);  \
+        if (kernels_ == Kernels::Mdapy)                                                                             \
+            own_parts(ta, tb, m, n, k, CAST(alpha), CAST(a), lda, 0, CAST(b), ldb, 0, CAST(beta), CAST(c), ldc, 0,  \
+                      1);                                                                                           \
         else                                                                                                        \
             check_blas(vendor_gemm(vendor(), vendor_op(ta), vendor_op(tb), m, n, k, alpha, a, lda, b, ldb, beta, c,  \
                                    ldc),                                                                            \
@@ -1109,19 +1123,22 @@ MDAPY_GEMM(double, own, "D")
 MDAPY_GEMM(float, own, "S")
 #undef MDAPY_GEMM
 
-void Blas::gemm_batched(Op tb, int m, int n, int k, const double* a, int lda, long long stride_a, const double* b,
-                        int ldb, double beta, double* c, int ldc, long long stride_c, int batch) {
-    if (m < 1 || n < 1 || batch < 1) return;
-    MDAPY_PROBE("Dbatched", Op::N, tb, m, n, k);
-    if (kernels_ == Kernels::Mdapy && fits(n, batch)) {
-        own_gemm<double>(Op::N, tb, m, n, k, 1.0, a, lda, stride_a, b, ldb, beta, c, ldc, stride_c, batch);
-        return;
+#define MDAPY_BATCHED(T, VENDOR, NAME)                                                                               \
+    void Blas::gemm_batched(Op ta, Op tb, int m, int n, int k, const T* a, int lda, long long stride_a, const T* b,  \
+                            int ldb, long long stride_b, T beta, T* c, int ldc, long long stride_c, int batch) {     \
+        if (m < 1 || n < 1 || batch < 1) return;                                                                     \
+        MDAPY_PROBE(NAME "batched", ta, tb, m, n, k);                                                                \
+        const T one = 1;                                                                                             \
+        if (kernels_ == Kernels::Mdapy)                                                                              \
+            own_parts<T>(ta, tb, m, n, k, one, a, lda, stride_a, b, ldb, stride_b, beta, c, ldc, stride_c, batch);   \
+        else                                                                                                         \
+            check_blas(VENDOR(vendor(), vendor_op(ta), vendor_op(tb), m, n, k, &one, a, lda, stride_a, b, ldb,       \
+                              stride_b, &beta, c, ldc, stride_c, batch),                                             \
+                       "gemmStridedBatched");                                                                        \
     }
-    const double one = 1.0;
-    check_blas(cublasDgemmStridedBatched(vendor(), CUBLAS_OP_N, vendor_op(tb), m, n, k, &one, a, lda, stride_a, b, ldb,
-                                         0, &beta, c, ldc, stride_c, batch),
-               "gemmStridedBatched");
-}
+MDAPY_BATCHED(double, cublasDgemmStridedBatched, "D")
+MDAPY_BATCHED(float, cublasSgemmStridedBatched, "S")
+#undef MDAPY_BATCHED
 
 #define MDAPY_COPY(T, VENDOR)                                                      \
     void Blas::copy(int n, const T* x, int incx, T* y, int incy) {                 \

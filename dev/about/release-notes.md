@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- Faster: `train_mirap` and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) without cuBLAS on
+  NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
+  install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.
+
 ## 2.4.0rc2
 
 The second release candidate of MDAPY 2.4. It corrects two things that did not work in 2.4.0rc1,

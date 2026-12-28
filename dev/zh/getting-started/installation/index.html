@@ -2218,7 +2218,7 @@
 </ul>
 <p>没有 GPU 时，或者在 Linux 上构建时没有头文件，图片在 CPU 上追踪。</p>
 <h3 id="nvidias-libraries-for-the-dft">DFT 使用的 NVIDIA 库<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
-<p>除非你想用 <code>DFT(kernels="vendor")</code>，或者想更快地<a href="../../mlip/training/">训练</a> MIRAP 势函数，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 <code>kernels="vendor"</code> 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。<code>mdapy-cuda12</code> 不包含这些库。可选依赖 <code>cuda12-vendor</code> 会把这个包和这些库一起安装。只要能找到 cuBLAS，<code>train_mirap</code> 就会用它：在 V100 上，M 的训练时间约为原来的四分之三，X 约为三分之二，结果只有舍入上的差别。</p>
+<p>除非你想用 <code>DFT(kernels="vendor")</code>，否则可以跳过这一节。默认情况下，DFT 用 MDAPY 自己的计算内核，不需要其他库。使用 <code>kernels="vendor"</code> 时，它改用 CUDA 12 的 cuBLAS、cuFFT 和 cuSOLVER 库。这样做有两个理由：比较两者，或者在你自己给出的 FFT 网格上计算，而网格的尺寸不是 2、3、5 和 7 的乘积。<code>mdapy-cuda12</code> 不包含这些库。可选依赖 <code>cuda12-vendor</code> 会把这个包和这些库一起安装。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
 </code></pre></div>
 <ul>
@@ -2227,6 +2227,7 @@
 <li><strong>MDAPY 在哪里找它们：</strong> 先在 Python 环境的 <code>nvidia</code> 文件夹中找，<code>pip</code> 把它们放在那里；再到系统查找库的地方找（<code>LD_LIBRARY_PATH</code> 和系统文件夹）。它们在第一次用到时加载。如果找不到，<code>DFT(kernels="vendor")</code> 会抛出错误，其中写出上面的命令。</li>
 </ul>
 <p>在 AMD GPU 上，<code>kernels="vendor"</code> 不需要可选依赖。它从机器上的 ROCm 加载 hipBLAS、hipFFT 和 hipSOLVER，在 <code>LD_LIBRARY_PATH</code>、<code>$ROCM_PATH/lib</code> 和 <code>/opt/rocm/lib</code> 中查找。</p>
+<p><a href="../../mlip/training/">训练</a>和 <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> 同样不需要这些库。如果能找到 cuBLAS，它们就会使用，但在 V100 上只节省 1 到 3 % 的时间，所以不值得为了速度而安装。</p>
 <h2 id="exchange-with-other-programs">与其他程序交换数据<a class="headerlink" href="#exchange-with-other-programs" title="Permanent link">&para;</a></h2>
 <p>要与另一个程序交换数据，也需要安装那个程序：</p>
 <table>
@@ -2369,7 +2370,7 @@
 </code></pre></div>
 <h2 id="for-development">参与开发<a class="headerlink" href="#for-development" title="Permanent link">&para;</a></h2>
 <p>要开发 MDAPY 本身，请用 <code>pip install -e ".[dev,docs]"</code> 安装克隆的仓库。<a href="../../about/contributing/#development-setup">参与贡献</a>说明其中的可选依赖、各种命令，以及测试所对照的程序。</p>
-<!-- translated from bb1a5c3a3a08 -->
+<!-- translated from 39dd9e352fe7 -->
 
 
 

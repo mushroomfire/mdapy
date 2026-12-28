@@ -2240,15 +2240,12 @@ GPU, and this does not need the packages above:</p>
 </ul>
 <p>Without a GPU, or in a build without the headers on Linux, pictures are traced on the CPU.</p>
 <h3 id="nvidias-libraries-for-the-dft">NVIDIA's libraries for the DFT<a class="headerlink" href="#nvidias-libraries-for-the-dft" title="Permanent link">&para;</a></h3>
-<p>You can skip this section unless you want <code>DFT(kernels="vendor")</code> or faster
-<a href="../../mlip/training/">training</a> of MIRAP potentials. By default the DFT
+<p>You can skip this section unless you want <code>DFT(kernels="vendor")</code>. By default the DFT
 computes with MDAPY's own kernels and needs no other library. With <code>kernels="vendor"</code> it
 uses the libraries cuBLAS, cuFFT and cuSOLVER of CUDA 12 instead. There are two reasons to
 do so: to compare the two, or to compute on an FFT grid that you give yourself and whose
 sizes are not products of 2, 3, 5 and 7. <code>mdapy-cuda12</code> does not contain these libraries.
-The extra <code>cuda12-vendor</code> installs them together with it. <code>train_mirap</code> uses cuBLAS
-whenever it finds it: on a V100, training then takes about three quarters of the time for
-size M and two thirds for size X, with the same result to rounding.</p>
+The extra <code>cuda12-vendor</code> installs them together with it.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"mdapy[cuda12-vendor]"</span>
 </code></pre></div>
 <ul>
@@ -2267,6 +2264,9 @@ size M and two thirds for size X, with the same result to rounding.</p>
 <p>On an AMD GPU, <code>kernels="vendor"</code> needs no extra. It loads hipBLAS, hipFFT and hipSOLVER
 from the ROCm of the machine, which it looks for in <code>LD_LIBRARY_PATH</code>, <code>$ROCM_PATH/lib</code>
 and <code>/opt/rocm/lib</code>.</p>
+<p><a href="../../mlip/training/">Training</a> and <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>
+need none of these libraries either. They use cuBLAS where they find it, but on a V100 this
+saves only 1 to 3 % of the time, so it is not worth installing for speed.</p>
 <h2 id="exchange-with-other-programs">Exchange with other programs<a class="headerlink" href="#exchange-with-other-programs" title="Permanent link">&para;</a></h2>
 <p>To exchange data with another program, you need that program too:</p>
 <table>

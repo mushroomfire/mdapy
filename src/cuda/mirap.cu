@@ -73,6 +73,10 @@ constexpr int kTypeBlock = 4;
 // The lanes of an atom in the angular derivatives.
 constexpr int kGroup = 16;
 static_assert(kLanes % kGroup == 0 && kBlock % kLanes == 0, "groups within warps");
+// Those of an atom in the pairs of a message layer where the atoms are few for
+// the device (Mirap::few): blocks of fewer atoms, enough of them for it.
+constexpr int kManyLanes = 64;
+static_assert(kBlock % kManyLanes == 0, "groups within blocks");
 
 // A message layer on the device, as MirapMessage.
 template <class Real>
@@ -2211,23 +2215,23 @@ __global__ void mirap_message_readout_backward(Run<Real> r, Message<Real> s, Lay
 // by the vectors of its pairs, the features of the neighbors held, each into
 // tmb at the place of the reverse pair among the pairs of j (in place, or
 // added; each place written once, as mirap_angular's tb) and their sum into
-// fm (in place, or added): kGroup lanes for each atom over its pairs,
-// blockDim.x / kGroup atoms a block, its row of bar in shared memory, pitch
+// fm (in place, or added): G lanes for each atom over its pairs,
+// blockDim.x / G atoms a block, its row of bar in shared memory, pitch
 // apart, then the sums of the lanes, in a fixed order. The vector and the
 // place of the reverse of each pair read a pair ahead, the features of the
 // neighbor a piece ahead; with pieces (Mirap::pieces) the features and the
 // rows of bar a piece of 16 bytes a load. Unrolled to degree LM and KB radial
 // functions; PL plain (see radial_cutoff).
-template <class Real, int LM, int KB, bool PL>
+template <class Real, int LM, int KB, bool PL, int G>
 __global__ void __launch_bounds__(kBlock) mirap_message_pairs(Run<Real> r, Tables<Real> m,
                                                               Message<Real> s, Layer<Real> layer,
                                                               int pitch, bool add, bool pieces) {
     constexpr int kY = (LM + 1) * (LM + 1);
     const Real* takeover = takeover_of<PL>(m);
     extern __shared__ __align__(16) unsigned char shared[];
-    const int group = static_cast<int>(threadIdx.x) / kGroup;
-    const int lane = static_cast<int>(threadIdx.x) % kGroup;
-    const int atoms = static_cast<int>(blockDim.x) / kGroup;
+    const int group = static_cast<int>(threadIdx.x) / G;
+    const int lane = static_cast<int>(threadIdx.x) % G;
+    const int atoms = static_cast<int>(blockDim.x) / G;
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * atoms + group;
     const std::int64_t n = r.n;
     const bool here = i < r.m;
@@ -2237,7 +2241,7 @@ __global__ void __launch_bounds__(kBlock) mirap_message_pairs(Run<Real> r, Table
         shared + stage_offset(static_cast<std::size_t>(atoms) * pitch * sizeof(Real)));
     if (here) {
         const Real* row = layer.bar + i * (s.raw + 1);
-        for (int k = lane; k <= s.raw; k += kGroup) bar[k] = row[k];
+        for (int k = lane; k <= s.raw; k += G) bar[k] = row[k];
     }
     MDAPY_SYNC_BLOCK();
     const Program<Real>& p = s.p;
@@ -2254,13 +2258,13 @@ __global__ void __launch_bounds__(kBlock) mirap_message_pairs(Run<Real> r, Table
         e1 = r.mpairs[static_cast<std::int64_t>(lane) * n + i];
         place1 = r.mrj[static_cast<std::int64_t>(lane) * n + i];
     }
-    for (int q = lane; q < count; q += kGroup) {
+    for (int q = lane; q < count; q += G) {
         const Real4<Real> e = e1;
         const std::int32_t j = place1 % atoms_n;
         const int back = r.mwhere[place1];
         const Real* h = layer.h + static_cast<std::int64_t>(j) * s.features;
-        if (q + kGroup < count) {
-            const std::int64_t next = static_cast<std::int64_t>(q + kGroup) * n + i;
+        if (q + G < count) {
+            const std::int64_t next = static_cast<std::int64_t>(q + G) * n + i;
             e1 = r.mpairs[next];
             place1 = r.mrj[next];
         }
@@ -2369,10 +2373,10 @@ __global__ void __launch_bounds__(kBlock) mirap_message_pairs(Run<Real> r, Table
     for (int d = 0; d < 3; ++d) sums[3 * threadIdx.x + d] = own[d];
     MDAPY_SYNC_BLOCK();
     if (here && lane == 0) {
-        const double* mine = sums + 3 * kGroup * group;
+        const double* mine = sums + 3 * G * group;
         for (int d = 0; d < 3; ++d) {
             double total = 0.0;
-            for (int k = 0; k < kGroup; ++k) total += mine[3 * k + d];
+            for (int k = 0; k < G; ++k) total += mine[3 * k + d];
             r.fm[d * n + i] = add ? r.fm[d * n + i] + total : total;
         }
     }
@@ -4497,23 +4501,27 @@ private:
             if (pitch * sizeof(Real) % 128 == 0) pitch += kQ;
         }
         const auto row_bytes = static_cast<std::size_t>(pitch) * sizeof(Real);
-        const std::size_t room = std::min<std::size_t>(kBlock / kGroup, kStageBytes / row_bytes);
+        const int lanes = few(n) && tables_.takeover == nullptr ? kManyLanes : kGroup;
+        const std::size_t room = std::min<std::size_t>(kBlock / lanes, kStageBytes / row_bytes);
         const int atoms = static_cast<int>(std::max<std::size_t>(1, room));
         const auto groups = static_cast<unsigned>((n + atoms - 1) / atoms);
         // the rows, then the sums of the lanes
         const std::size_t pair_bytes = stage_offset(atoms * row_bytes) +
-                                       static_cast<std::size_t>(atoms) * kGroup * 3 * sizeof(double);
+                                       static_cast<std::size_t>(atoms) * lanes * 3 * sizeof(double);
         constexpr int kWarps = kBlock / kLanes;
         const auto warps = static_cast<unsigned>((r.n + kWarps - 1) / kWarps);
         with_message_bounds(model_.messages[k], [&](auto degree, auto basis, auto channels) {
             constexpr int LM = decltype(degree)::value, KB = decltype(basis)::value;
             // a model with a takeover with the widest bounds (see radial_cutoff)
-            if (tables_.takeover == nullptr) {
-                mirap_message_pairs<Real, LM, KB, true><<<groups, atoms * kGroup, pair_bytes>>>(
-                    r, tables_, s, v, pitch, add, pieces);
+            const auto pairs = [&](auto kernel) {
+                kernel<<<groups, atoms * lanes, pair_bytes>>>(r, tables_, s, v, pitch, add, pieces);
+            };
+            if (tables_.takeover != nullptr) {
+                pairs(mirap_message_pairs<Real, kMirapMaxL, kMaxBasis, false, kGroup>);
+            } else if (lanes == kGroup) {
+                pairs(mirap_message_pairs<Real, LM, KB, true, kGroup>);
             } else {
-                mirap_message_pairs<Real, kMirapMaxL, kMaxBasis, false>
-                    <<<groups, atoms * kGroup, pair_bytes>>>(r, tables_, s, v, pitch, add, pieces);
+                pairs(mirap_message_pairs<Real, LM, KB, true, kManyLanes>);
             }
             MDAPY_LAUNCHED();
             constexpr int stride = MessageStage<LM, KB>::stride;

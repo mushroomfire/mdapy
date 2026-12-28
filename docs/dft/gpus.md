@@ -96,7 +96,8 @@ than on one.
 - MDAPY first divides the processes among the pairs, and then into band groups. With 8
   processes and 2 pairs there are 2 groups of 4.
 - The GPUs of a group on one machine pass their data to each other directly. A group across
-  machines has to pass it through the processors, and gains little.
+  machines gains only with NCCL, see below. Without it, the data go through the processors
+  and the calculation can become slower than on one GPU.
 - The bands of noncollinear spins and of spin-orbit coupling form band groups in the same
   way.
 - An [electronic structure](electronic-structure.md#results) made from a `DFT` with `comm`

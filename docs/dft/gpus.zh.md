@@ -72,7 +72,7 @@ if MPI.COMM_WORLD.Get_rank() == 0:
 **进程数多于组合数时。** 只用 Γ 点的大晶胞只有一个组合，有自旋时有两个。这时，处理同一个组合的进程组成一个能带组，分担各条能带的平面波：每个进程存储每条能带和投影子的一部分，各进程一步一步地共同求解能带。这样，晶胞所需的显存就分散到组内的各块 GPU 上，一块 GPU 装不下的晶胞也能用几块 GPU 计算。对几百个原子的晶胞，这样做能节省时间；对几十个原子的晶胞，用几块 GPU 反而比用一块慢。
 
 - MDAPY 先把进程分给各个组合，再组成能带组。例如 8 个进程、2 个组合时，分成 2 组，每组 4 个进程。
-- 同一台机器上，组内的 GPU 直接互传数据。跨机器的能带组必须经过 CPU 传输，几乎没有加速。
+- 同一台机器上，组内的 GPU 直接互传数据。跨机器的能带组只有使用 NCCL（见下文）才有加速。不用 NCCL 时，数据要经过 CPU 传输，计算可能比只用一块 GPU 还慢。
 - 非共线自旋和自旋轨道耦合的能带也以同样的方式组成能带组。
 - 如果 `DFT` 设置了 `comm`，由它得到的[电子结构](electronic-structure.md#results)也会让各进程分担波矢，见[下文](#the-electronic-structure-on-several-gpus)。
 
@@ -193,4 +193,4 @@ response = structure.dielectric(10)
 bands = structure.band_structure("auto")  # 每个进程上都相同
 ```
 
-<!-- translated from 0104b7a8e727 -->
+<!-- translated from a7e940b004df -->

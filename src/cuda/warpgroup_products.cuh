@@ -278,13 +278,16 @@ __global__ static void warpgroup_built(float* out) {
 #endif
 }
 
-inline bool warpgroup_products() {
+// Whether a product of rows rows takes warpgroup_tiles: few leave most of the
+// processors of the device idle, whose smaller blocks of tensor_tiles share
+// them out better (on a GH200 the two are equal at 1000 atoms of L).
+inline bool warpgroup_products(std::int64_t rows) {
     static const bool there = [] {
         cudaFuncAttributes built{};
         MDAPY_CUDA(cudaFuncGetAttributes(&built, warpgroup_built));
         return built.sharedSizeBytes >= 16;
     }();
-    return there;
+    return there && rows >= 1000;
 }
 
 // The weights of products in the form of warpgroup_tiles, split when they are

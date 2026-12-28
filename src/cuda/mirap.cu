@@ -5049,7 +5049,7 @@ private:
                                                                               input_bar_.data());
                     MDAPY_LAUNCHED();
                 }
-                if (columns > TensorShape::bn && warpgroup_products()) {
+                if (columns > TensorShape::bn && warpgroup_products(rows)) {
                     warpgroup_product(rows, pitch, columns, depth, from, b, store, &parts_, &split_);
                     return;
                 }

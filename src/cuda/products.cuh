@@ -235,11 +235,12 @@ __device__ __forceinline__ void product_tile(std::int64_t rows, std::int64_t pit
     }
 }
 
-// The products of single precision that the tensor cores take over from
-// compute capability 8.0 (tensor_products.cuh) are left out of the code for it.
+// The products of single precision that the tensor cores take over on every
+// device that runs the code for a compute capability (tensor_products) are left
+// out of it. That for 8.0 runs on the A100 and on devices without them.
 template <class Real, bool ByColumns>
 constexpr bool on_tensor_cores() {
-#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800 && !defined(MDAPY_GPU_HIP)
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900 && __CUDA_ARCH__ < 1200 && !defined(MDAPY_GPU_HIP)
     return std::is_same_v<Real, float> && !ByColumns;
 #else
     return false;
@@ -308,8 +309,11 @@ inline int product_slices(std::int64_t tiles, int depth) {
 __global__ static void tensor_built() {}
 #endif
 
-// Whether products run on the tensor cores (tensor_products.cuh): the device
-// and the kernels of this build for it are of compute capability 8.0 or later.
+// Whether products run on the tensor cores (tensor_products.cuh), which take three
+// products of TF32 for one: on the GPUs for data centers of compute capability 8.0,
+// 9.0 and 10.0, whose tensor cores do 8 times the TF32 operations of the others in
+// single precision, or more. Those of 8.6, 8.9 and 12.0 (GeForce, RTX, L40S) do
+// twice as many, and are slower so (by 9 to 21 % on an RTX A2000).
 static inline bool tensor_products() {
 #if defined(MDAPY_GPU_HIP)
     return false;
@@ -317,7 +321,11 @@ static inline bool tensor_products() {
     static const bool there = [] {
         cudaFuncAttributes built{};
         MDAPY_CUDA(cudaFuncGetAttributes(&built, tensor_built));
-        return built.ptxVersion >= 80;
+        int device = 0, major = 0, minor = 0;
+        MDAPY_CUDA(cudaGetDevice(&device));
+        MDAPY_CUDA(cudaDeviceGetAttribute(&major, cudaDevAttrComputeCapabilityMajor, device));
+        MDAPY_CUDA(cudaDeviceGetAttribute(&minor, cudaDevAttrComputeCapabilityMinor, device));
+        return built.ptxVersion >= 80 && built.ptxVersion < 120 && (major != 8 || minor == 0);
     }();
     return there;
 #endif
@@ -329,7 +337,7 @@ void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, cons
              const Real* b, Load load, Store store, Buffer<Real>* parts = nullptr) {
     if (rows == 0 || columns == 0) return;
     if constexpr (std::is_same_v<Real, float>) {
-        // its kernel is empty there (on_tensor_cores)
+        // its kernel may be empty there (on_tensor_cores)
         if (tensor_products()) throw std::logic_error("this product is one of the tensor cores");
     }
     constexpr int kRows = 16 * ProductShape<Real>::tm, kColumns = 16 * ProductShape<Real>::tn;

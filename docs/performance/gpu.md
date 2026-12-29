@@ -183,10 +183,27 @@ at the [end of this page](#running-it_1) instead.
 
 ### MIRAP
 
-These runs show how MDAPY scales with [MIRAP](../simulation/potentials/mirap.md). The models
-have the sizes S, M and L of mirap, without message layers, and were trained on OMat24. The
-system is fcc Cr50Co30Ni20 in mixed precision, on four V100-PCIE-32GB of one node with MDAPY
-2.4 in development.
+The first table lists the milliseconds per step on one GPU with the
+[MIRAP](../simulation/potentials/mirap.md) models trained on OMat24. The system is diamond at
+3000 K with a time step of 1 fs, in mixed precision. A step of 1 ms gives 86.4 ns a day.
+
+| GPU | Atoms | S | M | L | XL |
+|---|---:|---:|---:|---:|---:|
+| V100 | 512 | 0.47 | 0.65 | 0.88 | 1.40 |
+| V100 | 8,000 | 1.09 | 1.93 | 3.65 | 8.08 |
+| V100 | 125,000 | 10.4 | 21.8 | 43.4 | 105 |
+| A100 | 512 | 0.39 | 0.48 | 0.65 | 1.09 |
+| A100 | 8,000 | 0.86 | 1.25 | 2.02 | 4.44 |
+| A100 | 125,000 | 5.2 | 10.3 | 19.6 | 53.5 |
+| A100 | 729,000 | 26.6 | 55.0 | 108.6 | 303.9 |
+| GH200 | 512 | 0.30 | 0.35 | 0.45 | 0.77 |
+| GH200 | 8,000 | 0.53 | 0.74 | 1.18 | 2.43 |
+| GH200 | 125,000 | 2.9 | 5.3 | 9.6 | 26.2 |
+
+The runs below show how MDAPY scales over several GPUs. They were made before the kernels of
+MIRAP became faster, so their times on one GPU are longer than MDAPY needs now. The models have
+the sizes S, M and L, without message layers. The system is fcc Cr50Co30Ni20 in mixed precision,
+on four V100-PCIE-32GB of one node with MDAPY 2.4 in development.
 
 The table lists the milliseconds per step and, in brackets, the parallel efficiency. For a
 system of fixed size, this is the time on one GPU divided by the number of GPUs times the time
@@ -256,11 +273,13 @@ and a step takes 2962, 1502 and 776 ms. These cases ran once.
   half lists with the law on for Stillinger–Weber and Tersoff, which need it.
 - **NEP** ran 30 steps from 600 K with a time step of 2 fs. A run from the resulting state
   timed the next 100 steps.
-- **MIRAP** ran at a constant temperature of 600 K with a time step of 1 fs. It ran 20 steps
-  first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms. For XL, 50
-  steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For X, 20
-  steps were timed, or 10 when no intermediate values were kept. The runs at constant pressure
-  were at 0 GPa.
+- **MIRAP on one GPU** ran at a constant temperature with MDAPY 2.4 in development. It ran 200
+  steps first, and at least the next 100 were timed.
+- **MIRAP on several GPUs** ran at a constant temperature of 600 K with a time step of 1 fs. It
+  ran 20 steps first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms.
+  For XL, 50 steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For
+  X, 20 steps were timed, or 10 when no intermediate values were kept. The runs at constant
+  pressure were at 0 GPa.
 
 ### Running it
 

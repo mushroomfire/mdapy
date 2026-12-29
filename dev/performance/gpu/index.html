@@ -2575,10 +2575,107 @@ at the <a href="#running-it_1">end of this page</a> instead.</p>
   256 000 atoms 8.1, 5.0 and 3.0 ms.</li>
 </ul>
 <h3 id="mirap">MIRAP<a class="headerlink" href="#mirap" title="Permanent link">&para;</a></h3>
-<p>These runs show how MDAPY scales with <a href="../../simulation/potentials/mirap/">MIRAP</a>. The models
-have the sizes S, M and L of mirap, without message layers, and were trained on OMat24. The
-system is fcc Cr50Co30Ni20 in mixed precision, on four V100-PCIE-32GB of one node with MDAPY
-2.4 in development.</p>
+<p>The first table lists the milliseconds per step on one GPU with the
+<a href="../../simulation/potentials/mirap/">MIRAP</a> models trained on OMat24. The system is diamond at
+3000 K with a time step of 1 fs, in mixed precision. A step of 1 ms gives 86.4 ns a day.</p>
+<table>
+<thead>
+<tr>
+<th>GPU</th>
+<th style="text-align: right;">Atoms</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">L</th>
+<th style="text-align: right;">XL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V100</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">0.47</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">1.40</td>
+</tr>
+<tr>
+<td>V100</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">1.93</td>
+<td style="text-align: right;">3.65</td>
+<td style="text-align: right;">8.08</td>
+</tr>
+<tr>
+<td>V100</td>
+<td style="text-align: right;">125,000</td>
+<td style="text-align: right;">10.4</td>
+<td style="text-align: right;">21.8</td>
+<td style="text-align: right;">43.4</td>
+<td style="text-align: right;">105</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">0.39</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">1.09</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">2.02</td>
+<td style="text-align: right;">4.44</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">125,000</td>
+<td style="text-align: right;">5.2</td>
+<td style="text-align: right;">10.3</td>
+<td style="text-align: right;">19.6</td>
+<td style="text-align: right;">53.5</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">729,000</td>
+<td style="text-align: right;">26.6</td>
+<td style="text-align: right;">55.0</td>
+<td style="text-align: right;">108.6</td>
+<td style="text-align: right;">303.9</td>
+</tr>
+<tr>
+<td>GH200</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.77</td>
+</tr>
+<tr>
+<td>GH200</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">0.53</td>
+<td style="text-align: right;">0.74</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">2.43</td>
+</tr>
+<tr>
+<td>GH200</td>
+<td style="text-align: right;">125,000</td>
+<td style="text-align: right;">2.9</td>
+<td style="text-align: right;">5.3</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">26.2</td>
+</tr>
+</tbody>
+</table>
+<p>The runs below show how MDAPY scales over several GPUs. They were made before the kernels of
+MIRAP became faster, so their times on one GPU are longer than MDAPY needs now. The models have
+the sizes S, M and L, without message layers. The system is fcc Cr50Co30Ni20 in mixed precision,
+on four V100-PCIE-32GB of one node with MDAPY 2.4 in development.</p>
 <p>The table lists the milliseconds per step and, in brackets, the parallel efficiency. For a
 system of fixed size, this is the time on one GPU divided by the number of GPUs times the time
 on them. Where the number of atoms on each GPU is fixed, it is the time on one GPU divided by
@@ -2792,11 +2889,13 @@ and a step takes 2962, 1502 and 776 ms. These cases ran once.</p>
   half lists with the law on for Stillinger–Weber and Tersoff, which need it.</li>
 <li><strong>NEP</strong> ran 30 steps from 600 K with a time step of 2 fs. A run from the resulting state
   timed the next 100 steps.</li>
-<li><strong>MIRAP</strong> ran at a constant temperature of 600 K with a time step of 1 fs. It ran 20 steps
-  first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms. For XL, 50
-  steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For X, 20
-  steps were timed, or 10 when no intermediate values were kept. The runs at constant pressure
-  were at 0 GPa.</li>
+<li><strong>MIRAP on one GPU</strong> ran at a constant temperature with MDAPY 2.4 in development. It ran 200
+  steps first, and at least the next 100 were timed.</li>
+<li><strong>MIRAP on several GPUs</strong> ran at a constant temperature of 600 K with a time step of 1 fs. It
+  ran 20 steps first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms.
+  For XL, 50 steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For
+  X, 20 steps were timed, or 10 when no intermediate values were kept. The runs at constant
+  pressure were at 0 GPa.</li>
 </ul>
 <h3 id="running-it_1">Running it<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
 <p>The script is <code>benchmarks/gpus.py</code> in the source repository, which runs a case of

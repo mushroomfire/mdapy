@@ -2526,7 +2526,102 @@
 <li><strong>NEP</strong> 只在 MDAPY 中测量，使用 <a href="../../reference/references/#song2024">Song 等 (2024)</a> 的 UNEP-v1 模型，混合精度，体系是 600 K 的 fcc 铜。在 1、2 和 4 块 GPU 上，864 000 个原子每步需要 26.1、15.1 和 8.9 ms，256 000 个原子需要 8.1、5.0 和 3.0 ms。</li>
 </ul>
 <h3 id="mirap">MIRAP<a class="headerlink" href="#mirap" title="Permanent link">&para;</a></h3>
-<p>这些模拟显示 MDAPY 使用 <a href="../../simulation/potentials/mirap/">MIRAP</a> 时，速度怎样随 GPU 数增加。模型的大小是 mirap 的 S、M 和 L，没有消息层，在 OMat24 上训练。体系是 fcc Cr50Co30Ni20，用混合精度，在一个节点的四块 V100-PCIE-32GB 上用开发中的 MDAPY 2.4 运行。</p>
+<p>第一张表列出一块 GPU 上每步的毫秒数，用的是在 OMat24 上训练的 <a href="../../simulation/potentials/mirap/">MIRAP</a> 模型。体系是 3000 K 的金刚石，时间步长 1 fs，用混合精度。每步 1 ms 相当于一天 86.4 ns。</p>
+<table>
+<thead>
+<tr>
+<th>GPU</th>
+<th style="text-align: right;">原子数</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">L</th>
+<th style="text-align: right;">XL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V100</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">0.47</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">1.40</td>
+</tr>
+<tr>
+<td>V100</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">1.93</td>
+<td style="text-align: right;">3.65</td>
+<td style="text-align: right;">8.08</td>
+</tr>
+<tr>
+<td>V100</td>
+<td style="text-align: right;">125,000</td>
+<td style="text-align: right;">10.4</td>
+<td style="text-align: right;">21.8</td>
+<td style="text-align: right;">43.4</td>
+<td style="text-align: right;">105</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">0.39</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">1.09</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">2.02</td>
+<td style="text-align: right;">4.44</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">125,000</td>
+<td style="text-align: right;">5.2</td>
+<td style="text-align: right;">10.3</td>
+<td style="text-align: right;">19.6</td>
+<td style="text-align: right;">53.5</td>
+</tr>
+<tr>
+<td>A100</td>
+<td style="text-align: right;">729,000</td>
+<td style="text-align: right;">26.6</td>
+<td style="text-align: right;">55.0</td>
+<td style="text-align: right;">108.6</td>
+<td style="text-align: right;">303.9</td>
+</tr>
+<tr>
+<td>GH200</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.77</td>
+</tr>
+<tr>
+<td>GH200</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">0.53</td>
+<td style="text-align: right;">0.74</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">2.43</td>
+</tr>
+<tr>
+<td>GH200</td>
+<td style="text-align: right;">125,000</td>
+<td style="text-align: right;">2.9</td>
+<td style="text-align: right;">5.3</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">26.2</td>
+</tr>
+</tbody>
+</table>
+<p>下面的模拟显示速度怎样随 GPU 数增加。它们是在 MIRAP 的计算提速之前测的，所以其中一块 GPU 的时间比现在的 MDAPY 长。模型的大小是 S、M 和 L，没有消息层。体系是 fcc Cr50Co30Ni20，用混合精度，在一个节点的四块 V100-PCIE-32GB 上用开发中的 MDAPY 2.4 运行。</p>
 <p>表中列出每步的毫秒数，括号中是并行效率。体系大小固定时，效率等于一块 GPU 的时间除以 GPU 数与多块 GPU 时间的乘积。每块 GPU 的原子数固定时，效率等于一块 GPU 的时间除以多块 GPU 的时间。</p>
 <table>
 <thead>
@@ -2720,7 +2815,8 @@
 <ul>
 <li><strong>与 KOKKOS 的比较</strong>在能量守恒的条件下进行，skin 为 1 Å。MDAPY 先在一块 GPU 上模拟 50 步，两个程序都从这个状态出发，对 300 步计时。对于 EAM、Lennard-Jones 和 Morse，KOKKOS 用全近邻列表，不使用牛顿第三定律；Stillinger–Weber 和 Tersoff 需要该定律，所以使用它，并用半近邻列表。</li>
 <li><strong>NEP</strong> 从 600 K 开始，以 2 fs 的时间步长模拟 30 步。然后从得到的状态出发，对随后的 100 步计时。</li>
-<li><strong>MIRAP</strong> 在 600 K 的恒定温度下模拟，时间步长 1 fs。先模拟 20 步，然后计时。S、M 和 L 计时 100 步，256 000 个原子时计时 200 步。XL 计时 50 步，256 000 个原子时以及一块 GPU 上 1 000 188 个原子时计时 100 步。X 计时 20 步，不保留中间结果时计时 10 步。等压模拟的压强为 0 GPa。</li>
+<li><strong>一块 GPU 上的 MIRAP</strong> 用开发中的 MDAPY 2.4 在恒定温度下模拟。先模拟 200 步，再计时至少 100 步。</li>
+<li><strong>多块 GPU 上的 MIRAP</strong> 在 600 K 的恒定温度下模拟，时间步长 1 fs。先模拟 20 步，然后计时。S、M 和 L 计时 100 步，256 000 个原子时计时 200 步。XL 计时 50 步，256 000 个原子时以及一块 GPU 上 1 000 188 个原子时计时 100 步。X 计时 20 步，不保留中间结果时计时 10 步。等压模拟的压强为 0 GPa。</li>
 </ul>
 <h3 id="running-it_1">运行<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
 <p>脚本是源码仓库中的 <code>benchmarks/gpus.py</code>，它运行 <code>benchmarks/gpu.py</code> 的一个案例。命令 <code>start</code> 把两个程序共同的起始原子和 LAMMPS 的输入写入一个文件夹，势函数的文件也放在这个文件夹中。命令 <code>mdapy</code> 在你启动的那些进程上给 MDAPY 计时：</p>
@@ -2730,7 +2826,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.run
 </code></pre></div>
-<!-- translated from bfc47c3f6bb5 -->
+<!-- translated from d2ab96ac7a23 -->
 
 
 

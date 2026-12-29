@@ -10,11 +10,13 @@ import math
 import numpy as np
 
 
-def write_mirap(path, widths, ranks, hidden, norm=True, seed=0, equivariant=None):
+def write_mirap(
+    path, widths, ranks, hidden, norm=True, seed=0, equivariant=None, messages=()
+):
     """A model file of random numbers with these channels of the degrees, ranks of
     their probes and layers of neurons; norm, whether the norms of the moments
     are features; equivariant, the keywords of equivariant_lines of a MIRAP-X
-    model."""
+    model; messages, the keywords of message_lines of each message layer."""
     rng = np.random.default_rng(seed)
 
     def row(name, values, scale):
@@ -50,6 +52,12 @@ def write_mirap(path, widths, ranks, hidden, norm=True, seed=0, equivariant=None
         more, channels = equivariant_lines(rng, dim, types, **equivariant)
         lines += more
         dim += channels
+    if messages:
+        lines.append(f"message_layers {len(messages)}")
+    for number, message in enumerate(messages, 1):
+        more, features = message_lines(rng, number, dim, types, **message)
+        lines += more
+        dim += features
     lines.append(" ".join(map(str, ["fitting", len(hidden), *hidden])))
     before = dim
     for n, width in enumerate(hidden):
@@ -61,6 +69,42 @@ def write_mirap(path, widths, ranks, hidden, norm=True, seed=0, equivariant=None
     lines += [row("linear", rng.normal(size=types * dim), 0.01), "end"]
     path.write_text("\n".join(lines) + "\n")
     return path
+
+
+def message_lines(rng, number, inputs, types, widths, basis=9, hidden=24, cutoff=3.8):
+    """The section of a message layer with these channels of the degrees, and the
+    number of its features: its scalars and the products of the channels of each
+    degree."""
+
+    def row(name, count, scale):
+        values = rng.normal(size=count) * scale
+        return " ".join([name, *(repr(float(v)) for v in values)])
+
+    channels = max(widths)
+    lines = [f"message {number}", f"cutoff {cutoff}", f"basis {basis}"]
+    lines.append(" ".join(map(str, ["widths", len(widths), *widths])))
+    lines.append(row("coef", types**2 * basis * channels, 0.5))
+    lines.append(f"feature_net {hidden} {channels} {inputs}")
+    lines += [row("w1", inputs * hidden, inputs**-0.5), row("b1", types * hidden, 0.3)]
+    lines.append(row("w2", hidden * channels, hidden**-0.5))
+    for degree, w in enumerate(widths[1:], 1):
+        lines.append(row(f"mix {degree} {w}", w * w, 0.2))
+    for degree, w in enumerate(widths[1:], 1):
+        lines.append(row(f"probe {degree} {w} 1", w, 0.5))
+    lines += [f"features {len(widths)}", f"scalar {widths[0]}"]
+    dim = widths[0]
+    for degree, w in enumerate(widths[1:], 1):
+        lines.append(f"gram {degree} {w * (w + 1) // 2}")
+        lines += [
+            f"{a} {b} {1 if a == b else 1.4142135381698608}"
+            for a in range(w)
+            for b in range(a, w)
+        ]
+        dim += w * (w + 1) // 2
+    lines += [f"descriptor {dim}", row("m_mean", dim, 1.0)]
+    scales = rng.uniform(0.3, 1.0, dim)
+    lines.append(" ".join(["m_inv_std", *(repr(float(v)) for v in scales)]))
+    return lines, dim
 
 
 def harmonics(points, degree):

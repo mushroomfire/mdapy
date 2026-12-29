@@ -14,7 +14,7 @@ namespace {
 constexpr int kZ = 346, kConstants = 3920;
 
 // The readout of the message layer of XL forwards: D = 1016, Z = 346, the warp-partitioned team.
-__global__ void __launch_bounds__(kTeamThreads, kTeamBlocks) kernel(Args a, Constants<kConstants> kc) {
+__global__ void __launch_bounds__(kTeamThreads, kTeamBlocks) kernel(Args a, Constants<kConstants, true> kc) {
     MIRAP_TEAM_HEAD(kZ)
 const int ti = a.species[ii];
 const float sa = sqrtf(MIRAP_RAW(352) + float(0.25));

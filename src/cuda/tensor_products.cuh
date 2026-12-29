@@ -272,11 +272,12 @@ void launch_tensor(std::int64_t tiles, int slices, std::int64_t rows, std::int64
     constexpr int kBytes = F::shared * static_cast<int>(sizeof(float));
     // above 48 KB a kernel has to ask for its shared memory
     if constexpr (kBytes > 49152) {
-        static const bool asked = [] {
+        // (kBytes by its value: MSVC takes no constant of the function in the lambda)
+        static const bool asked = [](int bytes) {
             MDAPY_CUDA(cudaFuncSetAttribute(tensor_tiles<F, Store>,
-                                            cudaFuncAttributeMaxDynamicSharedMemorySize, kBytes));
+                                            cudaFuncAttributeMaxDynamicSharedMemorySize, bytes));
             return true;
-        }();
+        }(kBytes);
         static_cast<void>(asked);
     }
     tensor_tiles<F>

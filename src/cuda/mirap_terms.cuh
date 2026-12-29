@@ -241,6 +241,18 @@ __device__ __forceinline__ void chebyshev_t(Real r, Real rc, Real irc, Real* f, 
     }
 }
 
+// The polynomials T_k alone: their sums with weights give those of the functions,
+// (sum w T_k + sum w) / 2, with half the work a pair.
+template <int K, class Real>
+__device__ __forceinline__ void chebyshev(Real r, Real rc, Real irc, Real* polynomial) {
+    const Real t = over_cutoff(r, rc, irc) - Real(1);
+    const Real y = Real(2) * t * t - Real(1), y2 = Real(2) * y;
+    polynomial[0] = 1;
+    polynomial[1] = y;
+#pragma unroll
+    for (int k = 2; k < K; ++k) polynomial[k] = y2 * polynomial[k - 1] - polynomial[k - 2];
+}
+
 // The distance the radial functions of a pair see under the ZBL takeover.
 template <class Real>
 __device__ inline Real effective(const Real* takeover, int pair, Real r, Real& dq) {
@@ -268,6 +280,50 @@ __device__ __forceinline__ Real quotient(Real x, int d) {
     } else {
         return x / static_cast<Real>(d);
     }
+}
+
+// f(0), ..., f(N - 1), the numbers as std::integral_constant.
+template <class F, int... I>
+__device__ __forceinline__ void each_of(F&& f, std::integer_sequence<int, I...>) {
+    (f(std::integral_constant<int, I>{}), ...);
+}
+template <int N, class F>
+__device__ __forceinline__ void each_of(F&& f) {
+    each_of(f, std::make_integer_sequence<int, N>{});
+}
+
+// The harmonics of the degrees LA to L, as harmonics_t, each passed to
+// emit(index, y), the index as std::integral_constant.
+template <int LA, int L, class Real, class Emit>
+__device__ __forceinline__ void harmonics_of(Real ux, Real uy, Real uz, Emit&& emit) {
+    Real cm = 1, sm = 0, factorial = 1;
+    each_of<L + 1>([&](auto order) {
+        constexpr int m = decltype(order)::value;
+        if constexpr (m > 0) {
+            const Real c = ux * cm - uy * sm, s = ux * sm + uy * cm;
+            cm = c;
+            sm = s;
+            factorial *= Real(2 * m - 1);
+        }
+        Real q1 = factorial, q2 = 0;
+        each_of<L + 1 - m>([&](auto above) {
+            constexpr int l = m + decltype(above)::value;
+            Real q = q1;
+            if constexpr (l == m + 1) q = Real(2 * m + 1) * uz * q1;
+            if constexpr (l > m + 1) {
+                q = quotient(Real(2 * l - 1) * uz * q1 - Real(l + m - 1) * q2, l - m);
+            }
+            if constexpr (l > m) {
+                q2 = q1;
+                q1 = q;
+            }
+            if constexpr (l >= LA) {
+                const Real value = harmonic_norm<Real>(l * (l + 1) / 2 + m) * q;
+                emit(std::integral_constant<int, l * l + l + m>{}, value * cm);
+                if constexpr (m > 0) emit(std::integral_constant<int, l * l + l - m>{}, value * sm);
+            }
+        });
+    });
 }
 
 // The Schmidt-normalized real harmonics of calculators/mirap.cpp, in its

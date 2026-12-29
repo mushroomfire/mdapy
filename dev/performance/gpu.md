@@ -200,45 +200,28 @@ The first table lists the milliseconds per step on one GPU with the
 | GH200 | 8,000 | 0.53 | 0.74 | 1.18 | 2.43 |
 | GH200 | 125,000 | 2.9 | 5.3 | 9.6 | 26.2 |
 
-The runs below show how MDAPY scales over several GPUs. They were made before the kernels of
-MIRAP became faster, so their times on one GPU are longer than MDAPY needs now. The models have
-the sizes S, M and L, without message layers. The system is fcc Cr50Co30Ni20 in mixed precision,
-on four V100-PCIE-32GB of one node with MDAPY 2.4 in development.
+The runs below show how MDAPY scales over several GPUs. The models are the released
+`mirap-s-omat` to `mirap-xl-omat`. The system is fcc Cr50Co30Ni20 at constant volume in mixed
+precision, on one node with four GH200 and with MDAPY 2.4 in development.
 
 The table lists the milliseconds per step and, in brackets, the parallel efficiency. For a
 system of fixed size, this is the time on one GPU divided by the number of GPUs times the time
 on them. Where the number of atoms on each GPU is fixed, it is the time on one GPU divided by
 the time on several.
 
-| Atoms | GPUs | S | M | L |
-|---|---:|---:|---:|---:|
-| 1,000,188 | 1 | 59.5 | 143.0 | 317.9 |
-| 1,000,188 | 2 | 32.1 (93 %) | 74.2 (96 %) | 159.7 (100 %) |
-| 1,000,188 | 4 | 17.3 (86 %) | 38.8 (92 %) | 82.2 (97 %) |
-| 1,000,188 for each GPU | 2 | 62.2 (96 %) | 145.7 (98 %) | 323.4 (98 %) |
-| 1,000,188 for each GPU | 4 | 64.8 (92 %) | 150.3 (95 %) | 327.9 (97 %) |
-| 256,000 | 1 | 14.5 | 36.2 | 80.0 |
-| 256,000 | 2 | 8.6 (84 %) | 20.0 (91 %) | 41.9 (95 %) |
-| 256,000 | 4 | 5.4 (68 %) | 11.2 (81 %) | 22.3 (90 %) |
+| Atoms | GPUs | S | M | L | XL |
+|---|---:|---:|---:|---:|---:|
+| 256,000 | 1 | 3.81 | 8.30 | 17.2 | 42.8 |
+| 256,000 | 2 | 2.73 (70 %) | 4.99 (83 %) | 9.56 (90 %) | 22.8 (94 %) |
+| 256,000 | 4 | 1.84 (52 %) | 3.05 (68 %) | 5.38 (80 %) | 12.7 (84 %) |
+| 1,000,188 | 1 | 13.9 | 31.8 | 68.3 | 170.2 |
+| 1,000,188 | 2 | 7.87 (89 %) | 16.8 (95 %) | 35.0 (98 %) | 86.9 (98 %) |
+| 1,000,188 | 4 | 4.44 (78 %) | 8.95 (89 %) | 18.0 (95 %) | 44.6 (95 %) |
+| 1,000,188 for each GPU | 2 | 14.6 (95 %) | 32.8 (97 %) | 69.3 (99 %) | 171.6 (99 %) |
+| 1,000,188 for each GPU | 4 | 14.7 (95 %) | 33.1 (96 %) | 69.7 (98 %) | 175.1 (97 %) |
 
-The next table is for the size XL, which has one message layer and was trained on the same
-data. The alloy is the same, and the runs were also on four V100-PCIE-32GB of one node, with
-OpenMPI 4.1.6 built with CUDA. At constant pressure, each step also computes the virial:
-
-| Atoms | GPUs | XL, constant volume | XL, constant pressure |
-|---|---:|---:|---:|
-| 256,000 | 1 | 188.3 | 191.3 |
-| 256,000 | 2 | 98.7 (95 %) | 100.0 (96 %) |
-| 256,000 | 4 | 52.4 (90 %) | 53.7 (89 %) |
-| 1,000,188 | 1 | 762.6 | 765.8 |
-| 1,000,188 | 2 | 392.6 (97 %) | 394.6 (97 %) |
-| 1,000,188 | 4 | 200.7 (95 %) | 203.7 (94 %) |
-| 500,000 for each GPU | 1 | 379.2 | |
-| 500,000 for each GPU | 2 | 386.3 (98 %) | |
-| 500,000 for each GPU | 4 | 398.9 (95 %) | |
-
-Each case of MIRAP ran once, except those of 256 000 atoms at constant pressure, which ran
-twice; the table gives their mean.
+The efficiency grows with the size of the model and with the number of atoms on each GPU,
+because the exchange of atoms between the GPUs then takes a smaller part of a step.
 
 XL needs much memory. In mixed precision, one V100 of 32 GB could hold 1 000 188 atoms of this
 alloy, at constant volume and at constant pressure. Four of them could hold 3 456 000 atoms at
@@ -247,7 +230,8 @@ in use they leave little room for more. These runs had 220 steps, because the me
 when the neighbor list is built again.
 
 The last table is for [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) with the released
-model `mirap-x-omat`. The alloy and the GPUs are the same, the volume is constant, and cuBLAS
+model `mirap-x-omat`. The alloy is the same and the volume is constant. The GPUs are four
+V100-PCIE-32GB of one node, with OpenMPI 4.1.6 built with CUDA, and cuBLAS
 computes the matrix products. The memory is that in use on the fullest GPU. Each case ran
 twice, and the table gives the mean:
 
@@ -275,11 +259,10 @@ and a step takes 2962, 1502 and 776 ms. These cases ran once.
   timed the next 100 steps.
 - **MIRAP on one GPU** ran at a constant temperature with MDAPY 2.4 in development. It ran 200
   steps first, and at least the next 100 were timed.
-- **MIRAP on several GPUs** ran at a constant temperature of 600 K with a time step of 1 fs. It
-  ran 20 steps first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms.
-  For XL, 50 steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For
-  X, 20 steps were timed, or 10 when no intermediate values were kept. The runs at constant
-  pressure were at 0 GPa.
+- **MIRAP on several GPUs** ran at a constant temperature of 600 K with a time step of 1 fs. For S
+  to XL, 100 steps came first. Then three runs were timed, of 100 steps each, or of 40 for XL,
+  and the table gives their median. For X, 20 steps came first and 20 were timed, or 10 when no
+  intermediate values were kept.
 
 ### Running it
 

@@ -2672,10 +2672,9 @@ at the <a href="#running-it_1">end of this page</a> instead.</p>
 </tr>
 </tbody>
 </table>
-<p>The runs below show how MDAPY scales over several GPUs. They were made before the kernels of
-MIRAP became faster, so their times on one GPU are longer than MDAPY needs now. The models have
-the sizes S, M and L, without message layers. The system is fcc Cr50Co30Ni20 in mixed precision,
-on four V100-PCIE-32GB of one node with MDAPY 2.4 in development.</p>
+<p>The runs below show how MDAPY scales over several GPUs. The models are the released
+<code>mirap-s-omat</code> to <code>mirap-xl-omat</code>. The system is fcc Cr50Co30Ni20 at constant volume in mixed
+precision, on one node with four GH200 and with MDAPY 2.4 in development.</p>
 <p>The table lists the milliseconds per step and, in brackets, the parallel efficiency. For a
 system of fixed size, this is the time on one GPU divided by the number of GPUs times the time
 on them. Where the number of atoms on each GPU is fixed, it is the time on one GPU divided by
@@ -2688,145 +2687,86 @@ the time on several.</p>
 <th style="text-align: right;">S</th>
 <th style="text-align: right;">M</th>
 <th style="text-align: right;">L</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1,000,188</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">59.5</td>
-<td style="text-align: right;">143.0</td>
-<td style="text-align: right;">317.9</td>
-</tr>
-<tr>
-<td>1,000,188</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">32.1 (93 %)</td>
-<td style="text-align: right;">74.2 (96 %)</td>
-<td style="text-align: right;">159.7 (100 %)</td>
-</tr>
-<tr>
-<td>1,000,188</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">17.3 (86 %)</td>
-<td style="text-align: right;">38.8 (92 %)</td>
-<td style="text-align: right;">82.2 (97 %)</td>
-</tr>
-<tr>
-<td>1,000,188 for each GPU</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">62.2 (96 %)</td>
-<td style="text-align: right;">145.7 (98 %)</td>
-<td style="text-align: right;">323.4 (98 %)</td>
-</tr>
-<tr>
-<td>1,000,188 for each GPU</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">64.8 (92 %)</td>
-<td style="text-align: right;">150.3 (95 %)</td>
-<td style="text-align: right;">327.9 (97 %)</td>
-</tr>
-<tr>
-<td>256,000</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">14.5</td>
-<td style="text-align: right;">36.2</td>
-<td style="text-align: right;">80.0</td>
-</tr>
-<tr>
-<td>256,000</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">8.6 (84 %)</td>
-<td style="text-align: right;">20.0 (91 %)</td>
-<td style="text-align: right;">41.9 (95 %)</td>
-</tr>
-<tr>
-<td>256,000</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">5.4 (68 %)</td>
-<td style="text-align: right;">11.2 (81 %)</td>
-<td style="text-align: right;">22.3 (90 %)</td>
-</tr>
-</tbody>
-</table>
-<p>The next table is for the size XL, which has one message layer and was trained on the same
-data. The alloy is the same, and the runs were also on four V100-PCIE-32GB of one node, with
-OpenMPI 4.1.6 built with CUDA. At constant pressure, each step also computes the virial:</p>
-<table>
-<thead>
-<tr>
-<th>Atoms</th>
-<th style="text-align: right;">GPUs</th>
-<th style="text-align: right;">XL, constant volume</th>
-<th style="text-align: right;">XL, constant pressure</th>
+<th style="text-align: right;">XL</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">188.3</td>
-<td style="text-align: right;">191.3</td>
+<td style="text-align: right;">3.81</td>
+<td style="text-align: right;">8.30</td>
+<td style="text-align: right;">17.2</td>
+<td style="text-align: right;">42.8</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">98.7 (95 %)</td>
-<td style="text-align: right;">100.0 (96 %)</td>
+<td style="text-align: right;">2.73 (70 %)</td>
+<td style="text-align: right;">4.99 (83 %)</td>
+<td style="text-align: right;">9.56 (90 %)</td>
+<td style="text-align: right;">22.8 (94 %)</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">52.4 (90 %)</td>
-<td style="text-align: right;">53.7 (89 %)</td>
+<td style="text-align: right;">1.84 (52 %)</td>
+<td style="text-align: right;">3.05 (68 %)</td>
+<td style="text-align: right;">5.38 (80 %)</td>
+<td style="text-align: right;">12.7 (84 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">762.6</td>
-<td style="text-align: right;">765.8</td>
+<td style="text-align: right;">13.9</td>
+<td style="text-align: right;">31.8</td>
+<td style="text-align: right;">68.3</td>
+<td style="text-align: right;">170.2</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">392.6 (97 %)</td>
-<td style="text-align: right;">394.6 (97 %)</td>
+<td style="text-align: right;">7.87 (89 %)</td>
+<td style="text-align: right;">16.8 (95 %)</td>
+<td style="text-align: right;">35.0 (98 %)</td>
+<td style="text-align: right;">86.9 (98 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">200.7 (95 %)</td>
-<td style="text-align: right;">203.7 (94 %)</td>
+<td style="text-align: right;">4.44 (78 %)</td>
+<td style="text-align: right;">8.95 (89 %)</td>
+<td style="text-align: right;">18.0 (95 %)</td>
+<td style="text-align: right;">44.6 (95 %)</td>
 </tr>
 <tr>
-<td>500,000 for each GPU</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">379.2</td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>500,000 for each GPU</td>
+<td>1,000,188 for each GPU</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">386.3 (98 %)</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">14.6 (95 %)</td>
+<td style="text-align: right;">32.8 (97 %)</td>
+<td style="text-align: right;">69.3 (99 %)</td>
+<td style="text-align: right;">171.6 (99 %)</td>
 </tr>
 <tr>
-<td>500,000 for each GPU</td>
+<td>1,000,188 for each GPU</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">398.9 (95 %)</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">14.7 (95 %)</td>
+<td style="text-align: right;">33.1 (96 %)</td>
+<td style="text-align: right;">69.7 (98 %)</td>
+<td style="text-align: right;">175.1 (97 %)</td>
 </tr>
 </tbody>
 </table>
-<p>Each case of MIRAP ran once, except those of 256 000 atoms at constant pressure, which ran
-twice; the table gives their mean.</p>
+<p>The efficiency grows with the size of the model and with the number of atoms on each GPU,
+because the exchange of atoms between the GPUs then takes a smaller part of a step.</p>
 <p>XL needs much memory. In mixed precision, one V100 of 32 GB could hold 1 000 188 atoms of this
 alloy, at constant volume and at constant pressure. Four of them could hold 3 456 000 atoms at
 constant volume, 864 000 on each. These are the largest sizes that were tried, and with 31 GiB
 in use they leave little room for more. These runs had 220 steps, because the memory grows
 when the neighbor list is built again.</p>
 <p>The last table is for <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> with the released
-model <code>mirap-x-omat</code>. The alloy and the GPUs are the same, the volume is constant, and cuBLAS
+model <code>mirap-x-omat</code>. The alloy is the same and the volume is constant. The GPUs are four
+V100-PCIE-32GB of one node, with OpenMPI 4.1.6 built with CUDA, and cuBLAS
 computes the matrix products. The memory is that in use on the fullest GPU. Each case ran
 twice, and the table gives the mean:</p>
 <table>
@@ -2891,11 +2831,10 @@ and a step takes 2962, 1502 and 776 ms. These cases ran once.</p>
   timed the next 100 steps.</li>
 <li><strong>MIRAP on one GPU</strong> ran at a constant temperature with MDAPY 2.4 in development. It ran 200
   steps first, and at least the next 100 were timed.</li>
-<li><strong>MIRAP on several GPUs</strong> ran at a constant temperature of 600 K with a time step of 1 fs. It
-  ran 20 steps first. After that, 100 steps were timed for S, M and L, or 200 for 256 000 atoms.
-  For XL, 50 steps were timed, or 100 for 256 000 atoms and for 1 000 188 atoms on one GPU. For
-  X, 20 steps were timed, or 10 when no intermediate values were kept. The runs at constant
-  pressure were at 0 GPa.</li>
+<li><strong>MIRAP on several GPUs</strong> ran at a constant temperature of 600 K with a time step of 1 fs. For S
+  to XL, 100 steps came first. Then three runs were timed, of 100 steps each, or of 40 for XL,
+  and the table gives their median. For X, 20 steps came first and 20 were timed, or 10 when no
+  intermediate values were kept.</li>
 </ul>
 <h3 id="running-it_1">Running it<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
 <p>The script is <code>benchmarks/gpus.py</code> in the source repository, which runs a case of

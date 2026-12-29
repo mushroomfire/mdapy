@@ -2621,7 +2621,7 @@
 </tr>
 </tbody>
 </table>
-<p>下面的模拟显示速度怎样随 GPU 数增加。它们是在 MIRAP 的计算提速之前测的，所以其中一块 GPU 的时间比现在的 MDAPY 长。模型的大小是 S、M 和 L，没有消息层。体系是 fcc Cr50Co30Ni20，用混合精度，在一个节点的四块 V100-PCIE-32GB 上用开发中的 MDAPY 2.4 运行。</p>
+<p>下面的模拟显示速度怎样随 GPU 数增加。模型是已发布的 <code>mirap-s-omat</code> 到 <code>mirap-xl-omat</code>。体系是 fcc Cr50Co30Ni20，体积不变，用混合精度，在一个有四块 GH200 的节点上用开发中的 MDAPY 2.4 运行。</p>
 <p>表中列出每步的毫秒数，括号中是并行效率。体系大小固定时，效率等于一块 GPU 的时间除以 GPU 数与多块 GPU 时间的乘积。每块 GPU 的原子数固定时，效率等于一块 GPU 的时间除以多块 GPU 的时间。</p>
 <table>
 <thead>
@@ -2631,137 +2631,79 @@
 <th style="text-align: right;">S</th>
 <th style="text-align: right;">M</th>
 <th style="text-align: right;">L</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1,000,188</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">59.5</td>
-<td style="text-align: right;">143.0</td>
-<td style="text-align: right;">317.9</td>
-</tr>
-<tr>
-<td>1,000,188</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">32.1 (93 %)</td>
-<td style="text-align: right;">74.2 (96 %)</td>
-<td style="text-align: right;">159.7 (100 %)</td>
-</tr>
-<tr>
-<td>1,000,188</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">17.3 (86 %)</td>
-<td style="text-align: right;">38.8 (92 %)</td>
-<td style="text-align: right;">82.2 (97 %)</td>
-</tr>
-<tr>
-<td>每块 GPU 1,000,188 个</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">62.2 (96 %)</td>
-<td style="text-align: right;">145.7 (98 %)</td>
-<td style="text-align: right;">323.4 (98 %)</td>
-</tr>
-<tr>
-<td>每块 GPU 1,000,188 个</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">64.8 (92 %)</td>
-<td style="text-align: right;">150.3 (95 %)</td>
-<td style="text-align: right;">327.9 (97 %)</td>
-</tr>
-<tr>
-<td>256,000</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">14.5</td>
-<td style="text-align: right;">36.2</td>
-<td style="text-align: right;">80.0</td>
-</tr>
-<tr>
-<td>256,000</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">8.6 (84 %)</td>
-<td style="text-align: right;">20.0 (91 %)</td>
-<td style="text-align: right;">41.9 (95 %)</td>
-</tr>
-<tr>
-<td>256,000</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">5.4 (68 %)</td>
-<td style="text-align: right;">11.2 (81 %)</td>
-<td style="text-align: right;">22.3 (90 %)</td>
-</tr>
-</tbody>
-</table>
-<p>下一个表是 XL 模型的结果，它有一个消息层，训练数据相同。合金也相同，同样在一个节点的四块 V100-PCIE-32GB 上运行，使用带 CUDA 构建的 OpenMPI 4.1.6。等压时，每一步还要计算维里：</p>
-<table>
-<thead>
-<tr>
-<th>原子数</th>
-<th style="text-align: right;">GPU 数</th>
-<th style="text-align: right;">XL，等容</th>
-<th style="text-align: right;">XL，等压</th>
+<th style="text-align: right;">XL</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">188.3</td>
-<td style="text-align: right;">191.3</td>
+<td style="text-align: right;">3.81</td>
+<td style="text-align: right;">8.30</td>
+<td style="text-align: right;">17.2</td>
+<td style="text-align: right;">42.8</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">98.7 (95 %)</td>
-<td style="text-align: right;">100.0 (96 %)</td>
+<td style="text-align: right;">2.73 (70 %)</td>
+<td style="text-align: right;">4.99 (83 %)</td>
+<td style="text-align: right;">9.56 (90 %)</td>
+<td style="text-align: right;">22.8 (94 %)</td>
 </tr>
 <tr>
 <td>256,000</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">52.4 (90 %)</td>
-<td style="text-align: right;">53.7 (89 %)</td>
+<td style="text-align: right;">1.84 (52 %)</td>
+<td style="text-align: right;">3.05 (68 %)</td>
+<td style="text-align: right;">5.38 (80 %)</td>
+<td style="text-align: right;">12.7 (84 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">762.6</td>
-<td style="text-align: right;">765.8</td>
+<td style="text-align: right;">13.9</td>
+<td style="text-align: right;">31.8</td>
+<td style="text-align: right;">68.3</td>
+<td style="text-align: right;">170.2</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">392.6 (97 %)</td>
-<td style="text-align: right;">394.6 (97 %)</td>
+<td style="text-align: right;">7.87 (89 %)</td>
+<td style="text-align: right;">16.8 (95 %)</td>
+<td style="text-align: right;">35.0 (98 %)</td>
+<td style="text-align: right;">86.9 (98 %)</td>
 </tr>
 <tr>
 <td>1,000,188</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">200.7 (95 %)</td>
-<td style="text-align: right;">203.7 (94 %)</td>
+<td style="text-align: right;">4.44 (78 %)</td>
+<td style="text-align: right;">8.95 (89 %)</td>
+<td style="text-align: right;">18.0 (95 %)</td>
+<td style="text-align: right;">44.6 (95 %)</td>
 </tr>
 <tr>
-<td>每块 GPU 500,000 个</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">379.2</td>
-<td style="text-align: right;"></td>
-</tr>
-<tr>
-<td>每块 GPU 500,000 个</td>
+<td>每块 GPU 1,000,188 个</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">386.3 (98 %)</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">14.6 (95 %)</td>
+<td style="text-align: right;">32.8 (97 %)</td>
+<td style="text-align: right;">69.3 (99 %)</td>
+<td style="text-align: right;">171.6 (99 %)</td>
 </tr>
 <tr>
-<td>每块 GPU 500,000 个</td>
+<td>每块 GPU 1,000,188 个</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">398.9 (95 %)</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">14.7 (95 %)</td>
+<td style="text-align: right;">33.1 (96 %)</td>
+<td style="text-align: right;">69.7 (98 %)</td>
+<td style="text-align: right;">175.1 (97 %)</td>
 </tr>
 </tbody>
 </table>
-<p>MIRAP 的每个案例运行一次，只有 256 000 个原子的等压案例运行两次，表中是平均值。</p>
+<p>模型越大、每块 GPU 上的原子越多，效率就越高，因为 GPU 之间交换原子在每一步中占的时间更少。</p>
 <p>XL 需要很多显存。用混合精度时，一块 32 GB 的 V100 可以容纳 1 000 188 个这种合金的原子，等容和等压都可以。四块在等容时可以容纳 3 456 000 个原子，每块 864 000 个。这些是试过的最大规模，已经用了 31 GiB，剩余的显存很少。这些模拟有 220 步，因为重建近邻列表时，占用的显存会增加。</p>
-<p>最后一个表是 <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> 的结果，用已发布的模型 <code>mirap-x-omat</code>。合金和 GPU 都相同，体积不变，矩阵乘法由 cuBLAS 计算。显存是占用最多的那块 GPU 的用量。每个案例运行两次，表中是平均值：</p>
+<p>最后一个表是 <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> 的结果，用已发布的模型 <code>mirap-x-omat</code>。合金相同，体积不变。GPU 是一个节点的四块 V100-PCIE-32GB，使用带 CUDA 构建的 OpenMPI 4.1.6，矩阵乘法由 cuBLAS 计算。显存是占用最多的那块 GPU 的用量。每个案例运行两次，表中是平均值：</p>
 <table>
 <thead>
 <tr>
@@ -2816,7 +2758,7 @@
 <li><strong>与 KOKKOS 的比较</strong>在能量守恒的条件下进行，skin 为 1 Å。MDAPY 先在一块 GPU 上模拟 50 步，两个程序都从这个状态出发，对 300 步计时。对于 EAM、Lennard-Jones 和 Morse，KOKKOS 用全近邻列表，不使用牛顿第三定律；Stillinger–Weber 和 Tersoff 需要该定律，所以使用它，并用半近邻列表。</li>
 <li><strong>NEP</strong> 从 600 K 开始，以 2 fs 的时间步长模拟 30 步。然后从得到的状态出发，对随后的 100 步计时。</li>
 <li><strong>一块 GPU 上的 MIRAP</strong> 用开发中的 MDAPY 2.4 在恒定温度下模拟。先模拟 200 步，再计时至少 100 步。</li>
-<li><strong>多块 GPU 上的 MIRAP</strong> 在 600 K 的恒定温度下模拟，时间步长 1 fs。先模拟 20 步，然后计时。S、M 和 L 计时 100 步，256 000 个原子时计时 200 步。XL 计时 50 步，256 000 个原子时以及一块 GPU 上 1 000 188 个原子时计时 100 步。X 计时 20 步，不保留中间结果时计时 10 步。等压模拟的压强为 0 GPa。</li>
+<li><strong>多块 GPU 上的 MIRAP</strong> 在 600 K 的恒定温度下模拟，时间步长 1 fs。S 到 XL 先模拟 100 步，然后计时三次，每次 100 步，XL 每次 40 步，表中是中位数。X 先模拟 20 步，再计时 20 步，不保留中间结果时计时 10 步。</li>
 </ul>
 <h3 id="running-it_1">运行<a class="headerlink" href="#running-it_1" title="Permanent link">&para;</a></h3>
 <p>脚本是源码仓库中的 <code>benchmarks/gpus.py</code>，它运行 <code>benchmarks/gpu.py</code> 的一个案例。命令 <code>start</code> 把两个程序共同的起始原子和 LAMMPS 的输入写入一个文件夹，势函数的文件也放在这个文件夹中。命令 <code>mdapy</code> 在你启动的那些进程上给 MDAPY 计时：</p>
@@ -2826,7 +2768,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">cd</span><span class="w"> </span>potentials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>srun<span class="w"> </span>--ntasks-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--gpus-per-node<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mpi<span class="o">=</span>pmix<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>lmp<span class="w"> </span>-k<span class="w"> </span>on<span class="w"> </span>g<span class="w"> </span><span class="m">4</span><span class="w"> </span>-sf<span class="w"> </span>kk<span class="w"> </span>-pk<span class="w"> </span>kokkos<span class="w"> </span>neigh<span class="w"> </span>full<span class="w"> </span>newton<span class="w"> </span>off<span class="w"> </span>-in<span class="w"> </span><span class="k">in</span>.run
 </code></pre></div>
-<!-- translated from d2ab96ac7a23 -->
+<!-- translated from 78db7cc5895e -->
 
 
 

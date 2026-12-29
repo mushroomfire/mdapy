@@ -4,8 +4,8 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // The products of products.cuh in single precision on the tensor cores of
-// NVIDIA GPUs from compute capability 8.0 (mma.sync): C = A B with the same
-// storage and the same stores.
+// NVIDIA GPUs from compute capability 8.0 (mma.sync), where these are fast enough
+// (tensor_products): C = A B with the same storage and the same stores.
 //
 // The tensor cores multiply numbers of 11 significant bits (TF32). Each entry
 // is the sum of two of them, x = xb + xs, xb the nearest one to x and xs that
@@ -107,7 +107,7 @@ template <class F, class Store>
 __global__ void __launch_bounds__(F::threads, F::per)
     tensor_tiles(std::int64_t rows, std::int64_t pitch, int columns, int depth, const float* a,
                  const float* b, Store store, int column_tiles) {
-#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800 && __CUDA_ARCH__ < 1200  // see tensor_products
     if constexpr (std::is_same_v<Store, IntoParts<float>>) {
         const int from = static_cast<int>(blockIdx.y) * store.slice;
         a += from * pitch;

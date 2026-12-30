@@ -105,6 +105,11 @@
   29.3 ms, and 53.5 ms with XL, before 80.9 ms. On a V100, whose tensor cores cannot do this, a
   step takes 14 to 44 % less time. The results are the same to rounding. In mixed precision, two atoms at
   the same place, or nearly so, now raise an error.
+- Faster: molecular dynamics with [Stillinger–Weber](../simulation/potentials/stillinger-weber.md) and
+  [Tersoff](../simulation/potentials/tersoff.md) on a GPU. For 4 096 to 2 million atoms of silicon on an
+  NVIDIA V100 or A100, Stillinger–Weber is 2.0 to 2.6 times as fast as before and Tersoff 1.3 to 1.6
+  times, in mixed and in double precision. The results are the same to rounding. On one GPU, both are now faster than the
+  KOKKOS package of LAMMPS at [every size measured](../performance/gpu.md).
 
 ## 2.4.0rc2
 

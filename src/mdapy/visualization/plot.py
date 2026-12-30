@@ -1307,6 +1307,135 @@ def unfolded_phonons(
     return ax
 
 
+def _temperature_index(result: Any, temperature: float | None) -> int:
+    """The index of a temperature among those of a result, the first for None."""
+    if temperature is None:
+        return 0
+    at = np.flatnonzero(np.isclose(result.temperatures, temperature))
+    if len(at) == 0:
+        raise InvalidParameter(
+            f"temperature must be one of {result.temperatures.tolist()}, "
+            f"not {temperature!r}"
+        )
+    return int(at[0])
+
+
+def phonon_spectral_function(
+    result: Any,
+    *,
+    ax: Any = None,
+    temperature: float | None = None,
+    frequencies: Any = None,
+    broadening: float = 0.03,
+    vmax: float | None = None,
+    cmap: str = "viridis",
+) -> Any:
+    """The spectral function of the phonons of a crystal along a path, a
+    ``mdapy.properties.phonons.PhononLineShapes``, summed over the modes, as a
+    map of colors, the frequencies upward, with the special points marked and
+    labeled.
+
+    Parameters
+    ----------
+    result : PhononLineShapes
+        The line shapes, computed with ``path``.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    temperature : float64, optional
+        The temperature in K, one of those of the result. Default the first.
+    frequencies : array_like of float64, optional
+        The frequencies in THz of the map. Default 501 from 0 to a little
+        above the highest harmonic frequency.
+    broadening : float64, optional
+        Half width in THz of the Lorentzian that broadens the lines, so that
+        none falls between two frequencies of the map. Default 0.03.
+    vmax : float64, optional
+        The value of the last color. Default the largest value.
+    cmap : str, optional
+        The colormap. Default "viridis".
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    if result.distances is None:
+        raise InvalidParameter("a map needs the line shapes along a path")
+    at = _temperature_index(result, temperature)
+    if frequencies is None:
+        y = np.linspace(0.0, 1.05 * float(result.frequencies.max()), 501)
+    else:
+        y = np.asarray(frequencies, dtype=float)
+    values = result.spectral(y, broadening=broadening)[at].sum(axis=1)
+    ax = _axes(ax)
+    image = ax.pcolormesh(_edges(result.distances), _edges(y), values.T, cmap=cmap,
+                          vmin=0.0, vmax=vmax, rasterized=True)  # fmt: skip
+    ax.figure.colorbar(image, ax=ax).set_label("spectral function (1/THz)")
+    for x, _ in result.labels:
+        ax.axvline(x, color="0.75", lw=0.5)
+    ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
+    ax.set_xlim(result.distances[0], result.distances[-1])
+    ax.set_ylabel("frequency (THz)")
+    return ax
+
+
+def phonon_line_shape(
+    result: Any,
+    q: int,
+    mode: int,
+    *,
+    ax: Any = None,
+    frequencies: Any = None,
+    broadening: float = 0.0,
+) -> Any:
+    """The spectral function of one mode of a
+    ``mdapy.properties.phonons.PhononLineShapes`` at every temperature, with a
+    dotted line at its harmonic frequency.
+
+    Parameters
+    ----------
+    result : PhononLineShapes
+        The line shapes.
+    q : int32
+        The index of the wave vector.
+    mode : int32
+        The index of the mode, in the order of the harmonic frequencies.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    frequencies : array_like of float64, optional
+        The frequencies in THz. Default 1001 around the lines.
+    broadening : float64, optional
+        Half width in THz of a Lorentzian that broadens the line. Default 0.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    own = float(result.frequencies[q, mode])
+    if frequencies is None:
+        gamma, shift = result.gamma[:, q, mode], result.shift_bubble[:, q, mode]
+        half = max(8 * (float(gamma.max()) + broadening), 0.01 * own)
+        x = np.linspace(
+            max(0.0, own + float(shift.min()) - half),
+            max(own, own + float(shift.max())) + half,
+            1001,
+        )
+    else:
+        x = np.asarray(frequencies, dtype=float)
+    values = result.spectral(x, broadening=broadening)[:, q, mode]
+    ax = _axes(ax)
+    for temperature, line in zip(result.temperatures, values):
+        ax.plot(x, line, lw=1.0, label=f"{temperature:g} K")
+    ax.axvline(own, color="0.5", lw=0.8, ls=":", zorder=0)
+    ax.set_xlim(x[0], x[-1])
+    ax.set_ylim(0.0, None)
+    ax.set_xlabel("frequency (THz)")
+    ax.set_ylabel("spectral function (1/THz)")
+    ax.legend()
+    return ax
+
+
 def electronic_dos(result: Any, *, ax: Any = None) -> Any:
     """The electronic density of states of a
     ``mdapy.properties.electronic.ElectronicDOS``, energies relative to the

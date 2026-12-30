@@ -270,7 +270,10 @@ the top of the page finds any name.
 | shear viscosity | the shear stress in a flowing liquid over the rate of shear (mPa s): `Viscosity.shear`, from `viscosity`. See [Viscosity of liquids](../properties/viscosity.md) |
 | bulk viscosity | the part of the pressure of a liquid proportional to the rate at which its volume changes (mPa s): `Viscosity.bulk`, from `viscosity` |
 | `kappa` | thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation or by the direct solution, from `thermal_conductivity` |
-| `gamma` | of `ThermalConductivity`: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth |
+| `gamma` | of `ThermalConductivity` and `PhononLineShapes`: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth |
+| self energy, `self_energy` | of a phonon: Δ − iΓ (THz) as a function of the frequency, by which its scattering shifts (Δ) and broadens (Γ) its line; the bubble diagram of the third order force constants in `PhononLineShapes`, from `line_shapes`. See [Line shapes of phonons](../properties/phonon-line-shapes.md) |
+| `shift_bubble` | of `PhononLineShapes`: the shift of a phonon at its harmonic frequency by the bubble alone (THz), without the fourth order and the thermal expansion. See [Line shapes of phonons](../properties/phonon-line-shapes.md#what-the-shift-contains) |
+| spectral function of a phonon | the shape of the line of a mode, with an integral of one: `PhononLineShapes.spectral`. See [Line shapes of phonons](../properties/phonon-line-shapes.md#definition) |
 | `gamma_masses`, `gamma_boundary` | of `ThermalConductivity`: the same as `gamma`, by the different masses of the atoms at one site and by the boundaries of the sample (THz) |
 | `mass_variances` | the variance of the mass at a site of a crystal over the square of its mean, of isotopes or of an alloy; an argument of `thermal_conductivity` and a function of `mdapy.elements` |
 | `lifetimes` | of phonons (ps), 1/(4π γ) with the sum γ of `gamma`, `gamma_masses` and `gamma_boundary` |

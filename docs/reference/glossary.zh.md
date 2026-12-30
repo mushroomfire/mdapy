@@ -268,7 +268,10 @@
 | 剪切粘度（shear viscosity） | 流动液体中的剪切应力除以剪切速率（mPa s）：`viscosity` 返回的 `Viscosity.shear`。见[液体的粘度](../properties/viscosity.md) |
 | 体积粘度（bulk viscosity） | 液体压强中与体积变化速率成正比的部分（mPa s）：`viscosity` 返回的 `Viscosity.bulk` |
 | `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
-| `gamma` | `ThermalConductivity` 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半 |
+| `gamma` | `ThermalConductivity` 和 `PhononLineShapes` 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半 |
+| 自能、`self_energy`（self energy） | 声子的 Δ − iΓ（THz），是频率的函数：散射通过 Δ 使谱线移动，通过 Γ 使谱线展宽。`PhononLineShapes` 中是三阶力常数的气泡图，来自 `line_shapes`。见[声子的线形](../properties/phonon-line-shapes.md) |
+| `shift_bubble` | `PhononLineShapes` 中：只由气泡图引起的声子频移，取在简谐频率处（THz），不含四阶力常数和热膨胀的贡献。见[声子的线形](../properties/phonon-line-shapes.md#what-the-shift-contains) |
+| 声子的谱函数（spectral function of a phonon） | 一个模式的谱线形状，积分为 1：`PhononLineShapes.spectral`。见[声子的线形](../properties/phonon-line-shapes.md#definition) |
 | `gamma_masses`、`gamma_boundary` | `ThermalConductivity` 中：与 `gamma` 相同的量，分别来自同一位点上原子质量的差别和样品的边界（THz） |
 | `mass_variances`（质量方差） | 晶体某个位点上质量的方差除以平均质量的平方，来自同位素或合金；`thermal_conductivity` 的参数，也是 `mdapy.elements` 的函数 |
 | `lifetimes` | 声子寿命（ps），1/(4π γ)，γ 是 `gamma`、`gamma_masses` 与 `gamma_boundary` 之和 |

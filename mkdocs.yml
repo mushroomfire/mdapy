@@ -275,6 +275,7 @@ plugins:
             Phonons at finite temperature: 有限温度下的声子
             Self-consistent phonons: 自洽声子
             Thermal conductivity and viscosity: 热导率与粘度
+            Line shapes of phonons: 声子的线形
             From phonons: 由声子计算
             Masses, boundaries, full solution: 质量、边界与完整求解
             Green–Kubo: Green–Kubo
@@ -875,6 +876,7 @@ nav:
           - Phonons at finite temperature: properties/thermal-phonons.md
           - Self-consistent phonons: properties/self-consistent-phonons.md
       - Thermal conductivity and viscosity:
+          - Line shapes of phonons: properties/phonon-line-shapes.md
           - From phonons: properties/thermal-conductivity.md
           - Masses, boundaries, full solution: properties/heat-transport.md
           - Green–Kubo: properties/green-kubo.md

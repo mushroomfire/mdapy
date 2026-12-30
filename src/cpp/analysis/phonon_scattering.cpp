@@ -8,228 +8,655 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <vector>
+#include <numeric>
+#include <utility>
 
 namespace mdapy::analysis {
 
 namespace {
 
 using Complex = std::complex<double>;
+using std::size_t;
 
 constexpr double kPi = 3.14159265358979323846;
 
-// The Gaussian of x of width sigma.
-double gaussian(double x, double sigma) {
-    const double z = x / sigma;
-    return std::exp(-0.5 * z * z) / (sigma * std::sqrt(2.0 * kPi));
+// The modes of q are taken in blocks of this many: every sum runs over a
+// block at once, real parts first, then imaginary parts.
+constexpr size_t kWide = 8;
+constexpr size_t kBlock = 2 * kWide;
+// The modes of q' taken at once, so that what they share stays in the cache.
+constexpr size_t kRows = 8;
+// The rows of modes of q' in one task of the weights, for many modes.
+constexpr size_t kTaskRows = 8;
+
+size_t blocks_of(size_t modes) { return (modes + kWide - 1) / kWide; }
+
+// Tasks per chunk of a parallel loop: enough chunks to share the work, few
+// enough to cost nothing.
+std::int64_t grain_of(size_t tasks) {
+    return static_cast<std::int64_t>(std::max<size_t>(1, tasks / 256));
 }
 
-// The weight of the point, corner 0 of v, of one linear tetrahedron in the
-// integral of the delta function at level x, as phonopy's "I" weights:
-// zero outside the values of the corners, a level on a corner taken with
-// the range above it.
-double corner_weight(const double* v, double x, double same) {
-    double low = v[0], high = v[0];
-    for (int k = 1; k < 4; ++k) {
-        low = std::min(low, v[k]);
-        high = std::max(high, v[k]);
-    }
-    if (!(x >= low && x < high)) {
-        return 0.0;
-    }
-    // the corners in increasing order, those equal in their order, and the
-    // place of the point among them
-    int order[4] = {0, 1, 2, 3};
-    for (int i = 1; i < 4; ++i) {
-        const int key = order[i];
-        int j = i - 1;
-        while (j >= 0 && v[order[j]] > v[key]) {
-            order[j + 1] = order[j];
-            --j;
+// out = sum over j of factors[j] times the block at values + j kBlock, all
+// complex, factors as pairs.
+inline void add_blocks(size_t n, const double* factors, const double* values, double* out) {
+    double re[kWide] = {}, im[kWide] = {};
+    for (size_t j = 0; j < n; ++j) {
+        const double fr = factors[2 * j], fi = factors[2 * j + 1];
+        const double* v = values + j * kBlock;
+        for (size_t s = 0; s < kWide; ++s) {
+            re[s] += fr * v[s] - fi * v[kWide + s];
+            im[s] += fr * v[kWide + s] + fi * v[s];
         }
-        order[j + 1] = key;
     }
-    int place = 0;
+    for (size_t s = 0; s < kWide; ++s) {
+        out[s] = re[s];
+        out[kWide + s] = im[s];
+    }
+}
+
+// exp(2 pi i g R / counts) of points g of a mesh and cells R, looked up by
+// integers: exact whatever cell a wave vector is in.
+class Phases {
+public:
+    explicit Phases(const std::int64_t* counts) {
+        period_ = std::lcm(std::lcm(counts[0], counts[1]), counts[2]);
+        for (int d = 0; d < 3; ++d) {
+            counts_[d] = counts[d];
+            unit_[d] = period_ / counts[d];
+        }
+        roots_.resize(static_cast<size_t>(period_));
+        for (std::int64_t k = 0; k < period_; ++k) {
+            const double angle = 2.0 * kPi * static_cast<double>(k) / static_cast<double>(period_);
+            roots_[static_cast<size_t>(k)] = {std::cos(angle), std::sin(angle)};
+        }
+    }
+
+    // The step of the phase of a cell along each component of g.
+    void steps(const std::int64_t* cell, std::int64_t* out) const {
+        for (int d = 0; d < 3; ++d) {
+            const std::int64_t r = cell[d] % counts_[d];
+            out[d] = (r < 0 ? r + counts_[d] : r) * unit_[d];
+        }
+    }
+
+    const Complex& at(const std::int64_t* g, const std::int64_t* steps) const {
+        const std::int64_t k = g[0] * steps[0] + g[1] * steps[1] + g[2] * steps[2];
+        return roots_[static_cast<size_t>(k % period_)];
+    }
+
+private:
+    std::int64_t period_ = 1;
+    std::int64_t counts_[3] = {1, 1, 1};
+    std::int64_t unit_[3] = {1, 1, 1};
+    std::vector<Complex> roots_;
+};
+
+void point_of(std::int64_t index, const std::int64_t* counts, std::int64_t* g) {
+    g[2] = index % counts[2];
+    g[1] = index / counts[2] % counts[1];
+    g[0] = index / counts[2] / counts[1];
+}
+
+// The values at the corners of a linear tetrahedron in increasing order, and
+// the place of the point, corner 0, among them, before those equal to it.
+struct Corners {
     double s[4];
-    for (int k = 0; k < 4; ++k) {
-        s[k] = v[order[k]];
-        if (order[k] == 0) {
-            place = k;
-        }
-    }
-    auto f = [&](int n, int m) {
+    int place;
+};
+
+inline Corners sorted_corners(double a, double b, double c, double d) {
+    Corners t;
+    t.place = static_cast<int>(b < a) + static_cast<int>(c < a) + static_cast<int>(d < a);
+    if (b < a) std::swap(a, b);
+    if (d < c) std::swap(c, d);
+    if (c < a) std::swap(a, c);
+    if (d < b) std::swap(b, d);
+    if (c < b) std::swap(b, c);
+    t.s[0] = a;
+    t.s[1] = b;
+    t.s[2] = c;
+    t.s[3] = d;
+    return t;
+}
+
+// The weight of the point in the integral of the delta function at level x,
+// within the values of the corners, as phonopy's "I" weights: a level on a
+// corner is taken with the range above it.
+inline double corner_weight(const Corners& t, double x, double same) {
+    const double* s = t.s;
+    const auto f = [&](int n, int m) {
         const double apart = s[n] - s[m];
         return std::abs(apart) < same ? 0.0 : (x - s[m]) / apart;
     };
-    const double f01 = f(0, 1), f02 = f(0, 2), f03 = f(0, 3);
-    const double f10 = f(1, 0), f12 = f(1, 2), f13 = f(1, 3);
-    const double f20 = f(2, 0), f21 = f(2, 1), f23 = f(2, 3);
-    const double f30 = f(3, 0), f31 = f(3, 1), f32 = f(3, 2);
-    const double middle = f12 * f20 + f21 * f13;
-    double w = 0.0;
+    double w;
     if (x < s[1]) {
-        const double of[4] = {f01 + f02 + f03, f10, f20, f30};
-        w = f10 * f20 * of[place];
-    } else if (x < s[2] && middle >= same) {
-        const double of[4] = {f03 * middle + f02 * f20 * f12, f12 * middle + f13 * f13 * f21,
-                              f21 * middle + f20 * f20 * f12, f30 * middle + f31 * f13 * f21};
-        w = of[place];
+        const double f10 = f(1, 0), f20 = f(2, 0);
+        w = f10 * f20;
+        switch (t.place) {
+            case 0: w *= f(0, 1) + f(0, 2) + f(0, 3); break;
+            case 1: w *= f10; break;
+            case 2: w *= f20; break;
+            default: w *= f(3, 0); break;
+        }
     } else if (x < s[2]) {
-        w = 0.0;
+        const double f12 = f(1, 2), f20 = f(2, 0), f21 = f(2, 1), f13 = f(1, 3);
+        const double middle = f12 * f20 + f21 * f13;
+        if (middle < same) {
+            return 0.0;
+        }
+        switch (t.place) {
+            case 0: w = f(0, 3) * middle + f(0, 2) * f20 * f12; break;
+            case 1: w = f12 * middle + f13 * f13 * f21; break;
+            case 2: w = f21 * middle + f20 * f20 * f12; break;
+            default: w = f(3, 0) * middle + f(3, 1) * f13 * f21; break;
+        }
     } else {
-        const double of[4] = {f03, f13, f23, f30 + f31 + f32};
-        w = f13 * f23 * of[place];
+        const double f13 = f(1, 3), f23 = f(2, 3);
+        w = f13 * f23;
+        switch (t.place) {
+            case 0: w *= f(0, 3); break;
+            case 1: w *= f13; break;
+            case 2: w *= f23; break;
+            default: w *= f(3, 0) + f(3, 1) + f(3, 2); break;
+        }
     }
     return w / (s[3] - s[0]);
 }
 
-}  // namespace
+// The least and the most of the values n of four rows.
+inline double least(const double* const* rows, size_t n) {
+    return std::min(std::min(rows[0][n], rows[1][n]), std::min(rows[2][n], rows[3][n]));
+}
 
-void three_phonon_rates(const ScatteringInput& in, double* rates, const Control& control) {
-    const std::int64_t b = in.modes;
-    const std::int64_t t_count = in.temperatures;
-    const auto bb = static_cast<std::size_t>(b);
-    const std::size_t per_rates = static_cast<std::size_t>(t_count) * bb;
-    // the sums of each chunk of wave vectors, added in chunk order so that
-    // the result does not depend on the number of threads
-    std::vector<double> total = parallel_reduce(
-        in.count, 1, std::vector<double>(per_rates, 0.0),
-        [&](std::int64_t begin, std::int64_t end) {
-            std::vector<double> sums(per_rates, 0.0);
-            std::vector<Complex> step1(bb * bb * bb), step2(bb * bb * bb), phi(bb * bb * bb);
-            for (std::int64_t k = begin; k < end; ++k) {
-                const Complex* v = in.constants + static_cast<std::size_t>(k) * bb * bb * bb;
-                const Complex* w1 = in.second + static_cast<std::size_t>(k) * bb * bb;
-                const Complex* w2 = in.third + static_cast<std::size_t>(k) * bb * bb;
-                // step1[A, m, C] = sum_B v[A, B, C] w1[m, B]
-                for (std::size_t a = 0; a < bb; ++a) {
-                    for (std::size_t m = 0; m < bb; ++m) {
-                        for (std::size_t c = 0; c < bb; ++c) {
-                            Complex s = 0.0;
-                            for (std::size_t bi = 0; bi < bb; ++bi) {
-                                s += v[(a * bb + bi) * bb + c] * w1[m * bb + bi];
-                            }
-                            step1[(a * bb + m) * bb + c] = s;
-                        }
-                    }
-                }
-                // step2[A, m, n] = sum_C step1[A, m, C] w2[n, C]
-                for (std::size_t a = 0; a < bb; ++a) {
-                    for (std::size_t m = 0; m < bb; ++m) {
-                        for (std::size_t n = 0; n < bb; ++n) {
-                            Complex s = 0.0;
-                            for (std::size_t c = 0; c < bb; ++c) {
-                                s += step1[(a * bb + m) * bb + c] * w2[n * bb + c];
-                            }
-                            step2[(a * bb + m) * bb + n] = s;
-                        }
-                    }
-                }
-                // phi[l, m, n] = sum_A conj(w0[l, A]) step2[A, m, n]
-                for (std::size_t l = 0; l < bb; ++l) {
-                    for (std::size_t mn = 0; mn < bb * bb; ++mn) {
-                        Complex s = 0.0;
-                        for (std::size_t a = 0; a < bb; ++a) {
-                            s += std::conj(in.first[l * bb + a]) * step2[a * bb * bb + mn];
-                        }
-                        phi[l * bb * bb + mn] = s;
-                    }
-                }
-                const double* f1 = in.frequencies1 + static_cast<std::size_t>(k) * bb;
-                const double* f2 = in.frequencies2 + static_cast<std::size_t>(k) * bb;
-                for (std::size_t l = 0; l < bb; ++l) {
-                    const double w0 = in.frequencies0[l];
-                    if (w0 <= in.live) {
-                        continue;
-                    }
-                    for (std::size_t m = 0; m < bb; ++m) {
-                        if (f1[m] <= in.live) {
-                            continue;
-                        }
-                        for (std::size_t n = 0; n < bb; ++n) {
-                            if (f2[n] <= in.live) {
-                                continue;
-                            }
-                            const std::size_t at = (l * bb + m) * bb + n;
-                            const double strength = std::norm(phi[at]) / (w0 * f1[m] * f2[n]);
-                            double joined, parted;
-                            if (in.sigma > 0.0) {
-                                joined = gaussian(w0 - f1[m] - f2[n], in.sigma);
-                                parted = gaussian(w0 + f1[m] - f2[n], in.sigma) -
-                                         gaussian(w0 - f1[m] + f2[n], in.sigma);
-                            } else {
-                                const std::size_t flat =
-                                    static_cast<std::size_t>(k) * bb * bb * bb + at;
-                                joined = in.joined[flat];
-                                parted = in.parted[flat];
-                            }
-                            for (std::int64_t t = 0; t < t_count; ++t) {
-                                const std::size_t row =
-                                    (static_cast<std::size_t>(t) *
-                                         static_cast<std::size_t>(in.count) +
-                                     static_cast<std::size_t>(k)) *
-                                    bb;
-                                const double n1 = in.occupation1[row + m];
-                                const double n2 = in.occupation2[row + n];
-                                sums[static_cast<std::size_t>(t) * bb + l] +=
-                                    strength * ((n1 + n2 + 1.0) * joined + (n1 - n2) * parted);
-                            }
-                        }
-                    }
-                }
-            }
-            return sums;
-        },
-        [](std::vector<double> a, const std::vector<double>& b2) {
-            for (std::size_t i = 0; i < a.size(); ++i) {
-                a[i] += b2[i];
-            }
-            return a;
-        },
-        control);
-    for (std::size_t i = 0; i < per_rates; ++i) {
-        rates[i] += total[i];
+inline double most(const double* const* rows, size_t n) {
+    return std::max(std::max(rows[0][n], rows[1][n]), std::max(rows[2][n], rows[3][n]));
+}
+
+// The first mode of q that scatters.
+size_t first_live(const PhononTriplets& in) {
+    return static_cast<size_t>(std::upper_bound(in.levels, in.levels + in.modes, in.live) -
+                               in.levels);
+}
+
+TripletWeights empty_weights(const PhononTriplets& in) {
+    const auto b = static_cast<size_t>(in.modes);
+    const size_t size = static_cast<size_t>(in.count) * b * b * b;
+    return {std::vector<double>(size), std::vector<double>(size)};
+}
+
+// The ends of the runs of modes whose frequencies follow each other closer
+// than degenerate.
+void runs_of(const double* frequencies, size_t b, double degenerate, std::vector<size_t>& ends) {
+    ends.clear();
+    for (size_t m = 1; m <= b; ++m) {
+        if (m == b || frequencies[m] - frequencies[m - 1] >= degenerate) {
+            ends.push_back(m);
+        }
     }
 }
 
-void tetrahedron_triplet_weights(std::int64_t count, std::int64_t g, std::int64_t b,
-                                 const double* first, const double* second, const double* levels,
-                                 double same, double* joined, double* parted,
-                                 const Control& control) {
-    const auto bb = static_cast<std::size_t>(b);
-    const auto gg = static_cast<std::size_t>(g);
-    const double scale = 4.0 / static_cast<double>(g);
+// Replaces the blocks of the pairs of modes (b x b x kWide) by their means
+// over the runs of modes of each side.
+void average(const std::vector<size_t>& rows, const std::vector<size_t>& columns, size_t b,
+             double* blocks) {
+    size_t r0 = 0;
+    for (const size_t r1 : rows) {
+        size_t c0 = 0;
+        for (const size_t c1 : columns) {
+            const size_t members = (r1 - r0) * (c1 - c0);
+            if (members > 1) {
+                double sum[kWide] = {};
+                for (size_t r = r0; r < r1; ++r) {
+                    for (size_t c = c0; c < c1; ++c) {
+                        for (size_t s = 0; s < kWide; ++s) {
+                            sum[s] += blocks[(r * b + c) * kWide + s];
+                        }
+                    }
+                }
+                for (double& s : sum) {
+                    s /= static_cast<double>(members);
+                }
+                for (size_t r = r0; r < r1; ++r) {
+                    for (size_t c = c0; c < c1; ++c) {
+                        std::copy(sum, sum + kWide, blocks + (r * b + c) * kWide);
+                    }
+                }
+            }
+            c0 = c1;
+        }
+        r0 = r1;
+    }
+}
+
+}  // namespace
+
+TripletWeights tetrahedron_triplet_weights(const PhononTriplets& in, const TetrahedronStar& star,
+                                           double same, const Control& control) {
+    TripletWeights out = empty_weights(in);
+    const auto b = static_cast<size_t>(in.modes);
+    const auto points = static_cast<size_t>(star.points);
+    const auto tetrahedra = static_cast<size_t>(star.count);
+    const std::int64_t* counts = star.counts;
+    const double* levels = in.levels;
+    const size_t start = first_live(in);
+    const double scale = 4.0 / std::accumulate(star.times, star.times + star.count, 0.0);
+    // the steps moved into the mesh, and those back
+    std::vector<std::int64_t> ahead(3 * points), back(3 * points);
+    for (size_t p = 0; p < 3 * points; ++p) {
+        const std::int64_t c = counts[p % 3];
+        ahead[p] = ((star.steps[p] % c) + c) % c;
+        back[p] = (c - ahead[p]) % c;
+    }
+    const auto corner = [&](std::int64_t index, const std::int64_t* step) {
+        std::int64_t g[3];
+        point_of(index, counts, g);
+        for (int d = 0; d < 3; ++d) {
+            g[d] += step[d];
+            g[d] -= g[d] >= counts[d] ? counts[d] : 0;
+        }
+        return in.frequencies + ((g[0] * counts[1] + g[1]) * counts[2] + g[2]) * in.modes;
+    };
+    const size_t rows = b <= 4 * kTaskRows ? b : kTaskRows;
+    const size_t parts = (b + rows - 1) / rows;
+    const size_t tasks = static_cast<size_t>(in.count) * parts;
+    if (start == b) {
+        return out;
+    }
+    // whether a level of q lies in [from, to]
+    const auto reached = [&](double from, double to) {
+        const double* next = std::lower_bound(levels + start, levels + b, from);
+        return next != levels + b && *next <= to;
+    };
     parallel_for(
-        count, 1,
+        static_cast<std::int64_t>(tasks), grain_of(tasks),
         [&](std::int64_t begin, std::int64_t end) {
-            double sum[4], up[4], down[4];
-            for (std::int64_t c = begin; c < end; ++c) {
-                const std::size_t base = static_cast<std::size_t>(c) * gg * 4 * bb;
-                const std::size_t out = static_cast<std::size_t>(c) * bb * bb * bb;
-                for (std::size_t m = 0; m < bb; ++m) {
-                    for (std::size_t n = 0; n < bb; ++n) {
-                        for (std::size_t l = 0; l < bb; ++l) {
-                            double plus = 0.0, minus = 0.0;
-                            for (std::size_t t = 0; t < gg; ++t) {
-                                for (std::size_t k = 0; k < 4; ++k) {
-                                    const double a = first[base + (t * 4 + k) * bb + m];
-                                    const double c2 = second[base + (t * 4 + k) * bb + n];
-                                    sum[k] = a + c2;
-                                    up[k] = c2 - a;
-                                    down[k] = a - c2;
-                                }
-                                plus += corner_weight(sum, levels[l], same);
-                                minus += corner_weight(up, levels[l], same) -
-                                         corner_weight(down, levels[l], same);
+            // of each point around: frequencies of q' and q'', sums and
+            // differences for one mode of q'
+            std::vector<double> one(points * b), two(points * b);
+            std::vector<double> sum(points * b), apart(points * b);
+            std::vector<double> low(b), high(b), below(b), above(b);
+            std::vector<size_t> summed, parting;
+            for (std::int64_t task = begin; task < end; ++task) {
+                const size_t k = static_cast<size_t>(task) / parts;
+                const size_t m0 = static_cast<size_t>(task) % parts * rows;
+                for (size_t p = 0; p < points; ++p) {
+                    const double* f1 = corner(in.second[k], &ahead[3 * p]);
+                    const double* f2 = corner(in.third[k], &back[3 * p]);
+                    for (size_t n = 0; n < b; ++n) {
+                        one[p * b + n] = std::max(f1[n], 0.0);
+                        two[p * b + n] = std::max(f2[n], 0.0);
+                    }
+                }
+                for (size_t m = m0; m < std::min(b, m0 + rows); ++m) {
+                    for (size_t p = 0; p < points; ++p) {
+                        const double a = one[p * b + m];
+                        for (size_t n = 0; n < b; ++n) {
+                            sum[p * b + n] = two[p * b + n] + a;
+                            apart[p * b + n] = two[p * b + n] - a;
+                        }
+                    }
+                    // the modes of q'' whose sums or differences reach a level
+                    // of q anywhere around
+                    summed.clear();
+                    parting.clear();
+                    for (size_t n = 0; n < b; ++n) {
+                        double s0 = sum[n], s1 = sum[n], d0 = std::abs(apart[n]), d1 = d0;
+                        bool sign = false;
+                        for (size_t p = 1; p < points; ++p) {
+                            const double s = sum[p * b + n], d = apart[p * b + n];
+                            s0 = std::min(s0, s);
+                            s1 = std::max(s1, s);
+                            d0 = std::min(d0, std::abs(d));
+                            d1 = std::max(d1, std::abs(d));
+                            sign |= d * apart[n] <= 0.0;
+                        }
+                        // differences of both signs cross zero
+                        d0 = sign ? 0.0 : d0;
+                        if (reached(s0, s1)) {
+                            summed.push_back(n);
+                        }
+                        if (reached(d0, d1)) {
+                            parting.push_back(n);
+                        }
+                    }
+                    if (summed.empty() && parting.empty()) {
+                        continue;
+                    }
+                    double* joined = &out.joined[(k * b + m) * b * b];
+                    double* parted = &out.parted[(k * b + m) * b * b];
+                    for (size_t t = 0; t < tetrahedra; ++t) {
+                        const double* s[4];
+                        const double* d[4];
+                        for (size_t c = 0; c < 4; ++c) {
+                            const size_t at = static_cast<size_t>(star.corners[4 * t + c]) * b;
+                            s[c] = &sum[at];
+                            d[c] = &apart[at];
+                        }
+                        for (size_t n = 0; n < b; ++n) {
+                            low[n] = least(s, n);
+                            high[n] = most(s, n);
+                            below[n] = least(d, n);
+                            above[n] = most(d, n);
+                        }
+                        // adds sign times the weights of the levels in
+                        // [from, to), the range of the corners
+                        const auto add = [&](double from, double to, double v0, double v1,
+                                             double v2, double v3, double sign, double* into) {
+                            if (!(to > levels[start] && from <= levels[b - 1])) {
+                                return;
                             }
-                            joined[out + (l * bb + m) * bb + n] = plus * scale;
-                            parted[out + (l * bb + m) * bb + n] = minus * scale;
+                            size_t l = start;
+                            while (l < b && levels[l] < from) {
+                                ++l;
+                            }
+                            if (l == b || !(levels[l] < to)) {
+                                return;
+                            }
+                            const Corners corners = sorted_corners(v0, v1, v2, v3);
+                            for (; l < b && levels[l] < to; ++l) {
+                                into[l] += sign * corner_weight(corners, levels[l], same);
+                            }
+                        };
+                        const double times = star.times[t] * scale;
+                        for (const size_t n : summed) {
+                            add(low[n], high[n], s[0][n], s[1][n], s[2][n], s[3][n], times,
+                                joined + n * b);
+                        }
+                        for (const size_t n : parting) {
+                            add(below[n], above[n], d[0][n], d[1][n], d[2][n], d[3][n], times,
+                                parted + n * b);
+                            add(-above[n], -below[n], -d[0][n], -d[1][n], -d[2][n], -d[3][n],
+                                -times, parted + n * b);
                         }
                     }
                 }
             }
         },
         control);
+    return out;
+}
+
+TripletWeights gaussian_triplet_weights(const PhononTriplets& in, double sigma,
+                                        const Control& control) {
+    TripletWeights out = empty_weights(in);
+    const auto b = static_cast<size_t>(in.modes);
+    const double* levels = in.levels;
+    const size_t start = first_live(in);
+    const double height = 1.0 / (sigma * std::sqrt(2.0 * kPi));
+    const auto gaussian = [&](double x) {
+        const double z = x / sigma;
+        const double power = 0.5 * z * z;
+        return power > 746.0 ? 0.0 : height * std::exp(-power);  // zero in float64
+    };
+    const size_t tasks = static_cast<size_t>(in.count) * b;
+    parallel_for(
+        static_cast<std::int64_t>(tasks), grain_of(tasks),
+        [&](std::int64_t begin, std::int64_t end) {
+            for (std::int64_t task = begin; task < end; ++task) {
+                const size_t k = static_cast<size_t>(task) / b;
+                const size_t m = static_cast<size_t>(task) % b;
+                const double w1 = in.frequencies[static_cast<size_t>(in.second[k]) * b + m];
+                const double* f2 = in.frequencies + static_cast<size_t>(in.third[k]) * b;
+                for (size_t n = 0; n < b; ++n) {
+                    const size_t at = (static_cast<size_t>(task) * b + n) * b;
+                    for (size_t l = start; l < b; ++l) {
+                        out.joined[at + l] = gaussian(levels[l] - w1 - f2[n]);
+                        out.parted[at + l] =
+                            gaussian(levels[l] + w1 - f2[n]) - gaussian(levels[l] - w1 + f2[n]);
+                    }
+                }
+            }
+        },
+        control);
+    return out;
+}
+
+// Of each block of modes of q, and each pair of atoms (c, b): the 9 pairs of
+// axes of c and of b, each with the kBlock values of every bond of the pair.
+std::vector<double> fold_constants(const CubicBonds& bonds, const CubicTerms& terms, std::int64_t q,
+                                   const Complex* vectors, const Control& control) {
+    const auto n = static_cast<size_t>(bonds.atoms);
+    const size_t b = 3 * n;
+    const size_t blocks = blocks_of(b);
+    const auto total = static_cast<size_t>(bonds.pair_offsets[n * n]);
+    const Phases phases(bonds.counts);
+    std::int64_t g[3];
+    point_of(q, bonds.counts, g);
+    // the conjugate vectors by blocks of modes, (blocks, b, kBlock)
+    std::vector<double> turned(blocks * b * kBlock, 0.0);
+    for (size_t l = 0; l < b; ++l) {
+        for (size_t a = 0; a < b; ++a) {
+            double* at = &turned[(l / kWide * b + a) * kBlock + l % kWide];
+            at[0] = vectors[l * b + a].real();
+            at[kWide] = -vectors[l * b + a].imag();
+        }
+    }
+    std::vector<double> out(blocks * total * 9 * kBlock);
+    const size_t tasks = n * n;
+    parallel_for(
+        static_cast<std::int64_t>(tasks), grain_of(tasks),
+        [&](std::int64_t begin, std::int64_t end) {
+            for (std::int64_t pair = begin; pair < end; ++pair) {
+                const auto first = static_cast<size_t>(bonds.pair_offsets[pair]);
+                const auto last = static_cast<size_t>(bonds.pair_offsets[pair + 1]);
+                for (size_t bond = first; bond < last; ++bond) {
+                    std::int64_t term = terms.offsets[bond];
+                    while (term < terms.offsets[bond + 1]) {
+                        // the terms of one atom of the cell of q
+                        const std::int64_t atom = terms.atoms[term];
+                        Complex sum[27] = {};
+                        for (; term < terms.offsets[bond + 1] && terms.atoms[term] == atom;
+                             ++term) {
+                            std::int64_t steps[3];
+                            phases.steps(terms.cells + 3 * term, steps);
+                            const Complex phase = phases.at(g, steps);
+                            const double* values = terms.values + 27 * term;
+                            for (size_t i = 0; i < 27; ++i) {
+                                sum[i] += phase * values[i];
+                            }
+                        }
+                        for (size_t block = 0; block < blocks; ++block) {
+                            const double* modes =
+                                &turned[(block * b + 3 * static_cast<size_t>(atom)) * kBlock];
+                            for (size_t beta = 0; beta < 3; ++beta) {
+                                for (size_t gamma = 0; gamma < 3; ++gamma) {
+                                    double factors[6], add[kBlock];
+                                    for (size_t alpha = 0; alpha < 3; ++alpha) {
+                                        const Complex& v = sum[(alpha * 3 + beta) * 3 + gamma];
+                                        factors[2 * alpha] = v.real();
+                                        factors[2 * alpha + 1] = v.imag();
+                                    }
+                                    add_blocks(3, factors, modes, add);
+                                    double* into =
+                                        &out[((block * total + first) * 9 +
+                                              (gamma * 3 + beta) * (last - first) + bond - first) *
+                                             kBlock];
+                                    for (size_t s = 0; s < kBlock; ++s) {
+                                        into[s] += add[s];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        control);
+    return out;
+}
+
+std::vector<double> three_phonon_rates(const PhononTriplets& in, const CubicBonds& bonds,
+                                       const double* folded, const double* joined,
+                                       const double* parted, const double* times,
+                                       const Complex* vectors, const double* occupations,
+                                       std::int64_t temperatures, double degenerate,
+                                       const Control& control) {
+    const auto n = static_cast<size_t>(bonds.atoms);
+    const auto b = static_cast<size_t>(in.modes);
+    const auto t_count = static_cast<size_t>(temperatures);
+    const size_t blocks = blocks_of(b);
+    const auto total = static_cast<size_t>(bonds.pair_offsets[n * n]);
+    const double* levels = in.levels;
+    const Phases phases(bonds.counts);
+    std::vector<std::int64_t> steps(3 * total);
+    for (size_t bond = 0; bond < total; ++bond) {
+        phases.steps(bonds.steps + 3 * bond, &steps[3 * bond]);
+    }
+    // the number of points of the mesh, between the temperatures of the
+    // occupations
+    const auto points = static_cast<size_t>(bonds.counts[0] * bonds.counts[1] *
+                                            bonds.counts[2]);
+    // a task is one pair q', q'' and one block of modes of q; the sums of the
+    // tasks are kept apart and added in order, so that the result does not
+    // depend on the number of threads
+    const size_t tasks = static_cast<size_t>(in.count) * blocks;
+    std::vector<double> parts(tasks * t_count * kWide, 0.0);
+    parallel_for(
+        static_cast<std::int64_t>(tasks), grain_of(tasks),
+        [&](std::int64_t begin, std::int64_t end) {
+            std::vector<Complex> phase(total);
+            std::vector<double> tensor(b * b * kBlock), half(kRows * b * kBlock);
+            std::vector<double> plus(b * b * kWide), minus(b * b * kWide);
+            std::vector<double> first(b * kWide), second(b * kWide);
+            std::vector<char> active(b * b);
+            std::vector<size_t> runs1, runs2;
+            for (std::int64_t task = begin; task < end; ++task) {
+                const size_t k = static_cast<size_t>(task) / blocks;
+                const size_t block = static_cast<size_t>(task) % blocks;
+                const size_t l0 = block * kWide, wide = std::min(kWide, b - l0);
+                const auto q1 = static_cast<size_t>(in.second[k]);
+                const auto q2 = static_cast<size_t>(in.third[k]);
+                const double* w1 = in.frequencies + q1 * b;
+                const double* w2 = in.frequencies + q2 * b;
+
+                // the weights of this block, averaged over degenerate modes
+                std::fill(plus.begin(), plus.end(), 0.0);
+                std::fill(minus.begin(), minus.end(), 0.0);
+                for (size_t mn = 0; mn < b * b; ++mn) {
+                    for (size_t s = 0; s < wide; ++s) {
+                        const size_t at = (k * b * b + mn) * b + l0 + s;
+                        plus[mn * kWide + s] = joined[at];
+                        minus[mn * kWide + s] = parted[at];
+                    }
+                }
+                runs_of(w1, b, degenerate, runs1);
+                runs_of(w2, b, degenerate, runs2);
+                average(runs1, runs2, b, plus.data());
+                average(runs1, runs2, b, minus.data());
+                bool any = false;
+                for (size_t m = 0; m < b; ++m) {
+                    for (size_t c = 0; c < b; ++c) {
+                        const size_t at = (m * b + c) * kWide;
+                        bool some = false;
+                        for (size_t s = 0; s < kWide; ++s) {
+                            some |= plus[at + s] != 0.0 || minus[at + s] != 0.0;
+                        }
+                        some = some && w1[m] > in.live && w2[c] > in.live;
+                        active[m * b + c] = static_cast<char>(some);
+                        any |= some;
+                    }
+                }
+                if (!any) {
+                    continue;
+                }
+
+                // the Fourier sum over the bonds: tensor (C, B, kBlock) by the
+                // components C of q'' and B of q'
+                std::int64_t g[3];
+                point_of(in.second[k], bonds.counts, g);
+                for (size_t bond = 0; bond < total; ++bond) {
+                    phase[bond] = phases.at(g, &steps[3 * bond]);
+                }
+                for (size_t c = 0; c < n; ++c) {
+                    for (size_t a = 0; a < n; ++a) {
+                        const auto from = static_cast<size_t>(bonds.pair_offsets[c * n + a]);
+                        const auto to = static_cast<size_t>(bonds.pair_offsets[c * n + a + 1]);
+                        const auto* factors = reinterpret_cast<const double*>(phase.data() + from);
+                        for (size_t gamma = 0; gamma < 3; ++gamma) {
+                            for (size_t beta = 0; beta < 3; ++beta) {
+                                add_blocks(to - from, factors,
+                                           folded + ((block * total + from) * 9 +
+                                                     (gamma * 3 + beta) * (to - from)) *
+                                                        kBlock,
+                                           &tensor[((3 * c + gamma) * b + 3 * a + beta) * kBlock]);
+                            }
+                        }
+                    }
+                }
+
+                const auto* e1 = reinterpret_cast<const double*>(vectors + q1 * b * b);
+                const auto* e2 = reinterpret_cast<const double*>(vectors + q2 * b * b);
+                // the sums of the weighted strengths: over all, those that go
+                // with the occupation of each mode of q', and of q''
+                double all[kWide] = {};
+                std::fill(first.begin(), first.end(), 0.0);
+                std::fill(second.begin(), second.end(), 0.0);
+                for (size_t m0 = 0; m0 < b; m0 += kRows) {
+                    const size_t m1 = std::min(b, m0 + kRows);
+                    bool busy[kRows];
+                    for (size_t m = m0; m < m1; ++m) {
+                        const char* row = &active[m * b];
+                        busy[m - m0] = std::any_of(row, row + b, [](char x) { return x != 0; });
+                    }
+                    // the modes of q': half (m, C, kBlock)
+                    for (size_t c = 0; c < b; ++c) {
+                        for (size_t m = m0; m < m1; ++m) {
+                            if (busy[m - m0]) {
+                                add_blocks(b, e1 + 2 * m * b, &tensor[c * b * kBlock],
+                                           &half[((m - m0) * b + c) * kBlock]);
+                            }
+                        }
+                    }
+                    // the modes of q'', where a weight is not zero
+                    for (size_t m = m0; m < m1; ++m) {
+                        for (size_t c = 0; c < b; ++c) {
+                            if (!active[m * b + c]) {
+                                continue;
+                            }
+                            double phi[kBlock];
+                            add_blocks(b, e2 + 2 * c * b, &half[(m - m0) * b * kBlock], phi);
+                            const double over = 1.0 / (w1[m] * w2[c]);
+                            const double* p = &plus[(m * b + c) * kWide];
+                            const double* d = &minus[(m * b + c) * kWide];
+                            for (size_t s = 0; s < kWide; ++s) {
+                                const double strength =
+                                    (phi[s] * phi[s] + phi[kWide + s] * phi[kWide + s]) * over;
+                                all[s] += strength * p[s];
+                                first[m * kWide + s] += strength * (p[s] + d[s]);
+                                second[c * kWide + s] += strength * (p[s] - d[s]);
+                            }
+                        }
+                    }
+                }
+                for (size_t t = 0; t < t_count; ++t) {
+                    double* into = &parts[(static_cast<size_t>(task) * t_count + t) * kWide];
+                    const double* n1 = occupations + (t * points + q1) * b;
+                    const double* n2 = occupations + (t * points + q2) * b;
+                    std::copy(all, all + kWide, into);
+                    for (size_t m = 0; m < b; ++m) {
+                        for (size_t s = 0; s < kWide; ++s) {
+                            into[s] += n1[m] * first[m * kWide + s] + n2[m] * second[m * kWide + s];
+                        }
+                    }
+                    for (size_t s = 0; s < wide; ++s) {
+                        const double w0 = levels[l0 + s];
+                        into[s] = w0 > in.live ? into[s] * times[k] / w0 : 0.0;
+                    }
+                }
+            }
+        },
+        control);
+    std::vector<double> rates(t_count * b, 0.0);
+    for (size_t task = 0; task < tasks; ++task) {
+        const size_t l0 = task % blocks * kWide, wide = std::min(kWide, b - l0);
+        for (size_t t = 0; t < t_count; ++t) {
+            for (size_t s = 0; s < wide; ++s) {
+                rates[t * b + l0 + s] += parts[(task * t_count + t) * kWide + s];
+            }
+        }
+    }
+    return rates;
 }
 
 }  // namespace mdapy::analysis

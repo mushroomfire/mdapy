@@ -20,8 +20,10 @@ from mdapy.build import build_crystal
 from mdapy.calculators import EAM
 from mdapy.core.threads import CancelToken
 from mdapy.errors import Cancelled, InvalidParameter
+from mdapy.properties import _conductivity
 from mdapy.properties.phonons import (
     ForceConstants,
+    Phonons,
     displaced_supercells,
     force_constants,
     primitive_cell,
@@ -86,13 +88,121 @@ def test_the_irreducible_wave_vectors_give_the_whole_mesh(copper):
     )
 
 
-def test_the_same_for_any_number_of_threads(copper):
+@pytest.fixture(scope="module")
+def slanted(tmp_path_factory):
+    """The force constants of layers of Cu Cu Ni Cu Ni Ni in a slanted cell:
+    no symmetry but the identity, so no inversion either."""
+    potential = EAM(write_setfl(tmp_path_factory.mktemp("eam") / "CuNi.eam.alloy"))
+    a = 3.29
+    side = a / np.sqrt(2)
+    matrix = np.array([[side, 0, 0], [0.1, side, 0], [0.2, 0.15, 3 * a]])
+    layers = np.arange(6)
+    fractional = np.column_stack([layers % 2 / 2, layers % 2 / 2, layers / 6])
+    cell = mdapy.System(
+        fractional @ matrix,
+        mdapy.Box(matrix),
+        elements=["Cu", "Cu", "Ni", "Cu", "Ni", "Ni"],
+    )
+    cell = minimize(cell, potential, max_force=1e-10, max_steps=10000).system
+    frames = displaced_supercells(
+        cell, supercell=(3, 3, 1), method="random", displacement=0.01, count=30, seed=3
+    )
+    frames = [
+        f.with_columns(forces=potential.compute(f, ("forces",)).forces) for f in frames
+    ]
+    return force_constants(cell, frames, cutoff=3.0, cutoff_third=2.6)
+
+
+def every_pair(index, grid, counts, images):
+    """The pairs of wave vectors of ``_triplets`` without any reduction."""
+    partner = (grid[index] - grid) % counts @ [counts[1] * counts[2], counts[2], 1]
+    return np.arange(len(grid)), partner, np.ones(len(grid))
+
+
+@pytest.mark.parametrize("sigma", [0.3, None])
+@pytest.mark.parametrize(
+    "crystal, mesh", [("copper", 6), ("copper", (4, 4, 6)), ("slanted", (4, 3, 2))]
+)
+def test_the_irreducible_pairs_give_all_pairs(
+    request, monkeypatch, crystal, mesh, sigma
+):
+    """The pairs of wave vectors that differ by a rotation, by time reversal or
+    by their order scatter alike: one of each, times their number, gives what
+    all of them give."""
+    constants = request.getfixturevalue(crystal)
+    few = thermal_conductivity(constants, [50.0, 300.0], mesh=mesh, sigma=sigma)
+    monkeypatch.setattr(_conductivity, "_triplets", every_pair)
+    every = thermal_conductivity(constants, [50.0, 300.0], mesh=mesh, sigma=sigma)
+    np.testing.assert_allclose(
+        few.gamma, every.gamma, rtol=1e-10, atol=1e-13 * every.gamma.max()
+    )
+    np.testing.assert_allclose(few.kappa, every.kappa, rtol=1e-10, atol=1e-9)
+
+
+@pytest.mark.parametrize("sigma", [0.3, None])
+def test_time_reversal_without_inversion(slanted, monkeypatch, sigma):
+    """In a crystal without inversion q and -q still have the same phonons and
+    widths: with the identity as the only operation, every wave vector of the
+    mesh gives the width of the irreducible one that stands for it."""
+    mesh = (4, 3, 2)
+    modes = Phonons.modes
+
+    def rounded(self, q):
+        # q and -q the same to the last bit, as levels at the corners of
+        # tetrahedra need
+        frequencies, vectors = modes(self, q)
+        return np.round(frequencies, 9), vectors
+
+    monkeypatch.setattr(Phonons, "modes", rounded)
+    reduced = thermal_conductivity(slanted, [300.0], mesh=mesh, sigma=sigma)
+    assert len(reduced.q) == 14 and reduced.weights.sum() == 24
+    irreducible = _conductivity._irreducible
+    stands_for = []
+
+    def identity(counts, reciprocal, rotations):
+        q, first, _, _ = irreducible(counts, reciprocal, rotations)
+        stands_for.append(first)
+        points = np.arange(len(q))
+        return q, points, np.eye(3)[None], points[None]
+
+    # the tetrahedra keep the opposite of each, as with time reversal
+    star = _conductivity._tetrahedron_star
+    monkeypatch.setattr(_conductivity, "_irreducible", identity)
+    monkeypatch.setattr(
+        _conductivity,
+        "_tetrahedron_star",
+        lambda counts, reciprocal, rotations: star(
+            counts, reciprocal, np.array([np.eye(3), -np.eye(3)])
+        ),
+    )
+    whole = thermal_conductivity(slanted, [300.0], mesh=mesh, sigma=sigma)
+    assert len(whole.q) == 24
+    slots = np.searchsorted(np.unique(stands_for[0]), stands_for[0])
+    np.testing.assert_allclose(
+        whole.gamma, reduced.gamma[:, slots], rtol=1e-9, atol=1e-12
+    )
+    np.testing.assert_allclose(whole.kappa, reduced.kappa, rtol=1e-9)
+
+
+def test_the_same_for_any_number_of_pairs_at_once(slanted, monkeypatch):
+    seen = []
+    whole = thermal_conductivity(slanted, [300.0], mesh=3)
+    monkeypatch.setattr(_conductivity, "_ELEMENTS", 5 * 18**3)
+    parts = thermal_conductivity(
+        slanted, [300.0], mesh=3, progress=lambda done, total: seen.append(total)
+    )
+    assert seen[0] > len(whole.q)
+    np.testing.assert_allclose(parts.gamma, whole.gamma, rtol=1e-12)
+
+
+@pytest.mark.parametrize("sigma", [0.2, None])
+def test_the_same_for_any_number_of_threads(slanted, sigma):
     before = mdapy.get_num_threads()
     try:
         mdapy.set_num_threads(1)
-        one = thermal_conductivity(copper, [300.0], mesh=5, sigma=0.2)
+        one = thermal_conductivity(slanted, [300.0], mesh=3, sigma=sigma)
         mdapy.set_num_threads(4)
-        four = thermal_conductivity(copper, [300.0], mesh=5, sigma=0.2)
+        four = thermal_conductivity(slanted, [300.0], mesh=3, sigma=sigma)
     finally:
         mdapy.set_num_threads(before)
     np.testing.assert_array_equal(one.gamma, four.gamma)
@@ -196,23 +306,22 @@ def test_errors(copper):
         thermal_conductivity(flat, [300.0], mesh=4, sigma=0.2)
 
 
-def single(values, levels):
-    """(M, L) the tetrahedron weights of M points, of (M, G, 4) values at the
-    corners of their tetrahedra, at the levels: those of three phonons whose
-    second frequencies are zero, from the kernel."""
+def weights_at(frequencies, counts, star, level):
+    """(N, B) the weights that the kernel takes for a level of the frequencies
+    (N, B) at each point of a mesh: those of three phonons, one of the level
+    and one of no frequency."""
     from mdapy._core import analysis
 
-    count, around, _ = values.shape
-    found = []
-    for level in levels:
-        joined, _ = analysis.tetrahedron_triplet_weights(
-            np.ascontiguousarray(values[..., None], dtype=float),
-            np.zeros((count, around, 4, 1)),
-            np.array([level]),
-            1e-10,
-        )
-        found.append(joined)
-    return np.stack(found, axis=1)
+    points, bands = frequencies.shape
+    still = np.column_stack([frequencies, np.zeros(points)])  # one more band
+    levels = np.zeros(bands + 1)
+    levels[-1] = level
+    where = np.arange(points)
+    joined, _ = analysis.tetrahedron_triplet_weights(
+        still, levels, where, where, 0.0, np.array(counts), **star, same=1e-10
+    )
+    assert (joined[..., :-1] == 0).all()  # modes of no frequency
+    return joined[:, :bands, bands, bands]
 
 
 @pytest.mark.parametrize(
@@ -229,33 +338,39 @@ def test_the_weights_of_a_tetrahedron_integrate_to_one(corners):
     quarter of it, which the function returns as one; the point itself may
     be any corner, and corners may be equal."""
     corners = np.array(corners)
-    levels = np.linspace(-0.5, 4.0, 4501)
+    levels = np.linspace(0.0, 4.0, 4001)
     for first in range(4):
         order = [first] + [k for k in range(4) if k != first]
-        weights = single(corners[order][None, None], levels)[0]
+        star = {
+            "steps": np.array([[0, 0, k] for k in range(4)]),
+            "corners": np.array([[0, 1, 2, 3]]),
+            "times": np.ones(1),
+        }
+        weights = [
+            weights_at(corners[order][:, None], (1, 1, 4), star, level)[0, 0]
+            for level in levels
+        ]
         assert np.trapezoid(weights, levels) == pytest.approx(1.0, abs=2e-3)
 
 
 def test_the_weights_sum_to_the_density_of_states(copper):
     """Over all points of the mesh, the weights of the frequencies of the
     modes are the density of states of the tetrahedron method of Phonons."""
-    from mdapy.properties._conductivity import _tetrahedra_around
-
     phonons = copper.phonons()
     counts = np.array([6, 6, 6])
     axes = [np.arange(c) for c in counts]
     grid = np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 3)
     frequencies = phonons.frequencies(grid / counts)
     reciprocal = 2 * np.pi * np.linalg.inv(copper.cell.box.matrix).T
-    around = _tetrahedra_around(counts, reciprocal)
-    corners = (grid[:, None, None] + around) % counts
-    flat = (corners[..., 0] * counts[1] + corners[..., 1]) * counts[2] + corners[..., 2]
+    star = _conductivity._tetrahedron_star(counts, reciprocal, np.eye(3)[None])
     levels = np.linspace(0.5, 8.0, 40)
-    total = sum(
-        single(frequencies[flat, band], levels).sum(axis=0) for band in range(3)
-    ) / len(grid)
+    total = [
+        weights_at(frequencies, counts, star, level).sum() / len(grid)
+        for level in levels
+    ]
     expected = phonons.dos(6, frequencies=levels).dos  # per atom, one atom
-    np.testing.assert_allclose(total, expected, rtol=1e-10, atol=1e-12)
+    # the acoustic modes at Γ, of 1e-6 THz by rounding, count as zero here
+    np.testing.assert_allclose(total, expected, rtol=1e-5, atol=1e-7)
 
 
 def test_the_tetrahedra_keep_the_symmetry(copper):

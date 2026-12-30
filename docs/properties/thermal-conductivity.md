@@ -88,8 +88,9 @@ copper with `EAM.zhou` at 300 K, in W/(m K):
 - **`mesh`**: 7.72 with 11, 7.89 with 15 and 7.96 with 19.
 
 The time grows with the number of irreducible wave vectors times the number of all wave
-vectors, and with the fourth power of the number of modes. For copper, a mesh of 11 takes 4
-s and a mesh of 15 takes 22 s.
+vectors, and in large cells with the fourth power of the number of modes. On an Apple M5 with
+10 cores, copper takes 0.08 s with a mesh of 11, 0.3 s with 15 and 0.9 s with 19. A cell of 64
+atoms takes 10 s with a mesh of 3.
 
 ### Conservation of energy
 

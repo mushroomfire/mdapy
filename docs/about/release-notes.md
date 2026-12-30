@@ -63,8 +63,20 @@
   that of third and fourth order. The phonons and the thermal conductivity then use this
   `supercell_second`. See [Force
   constants](../properties/force-constants.md#second-order-from-a-larger-supercell).
+- New: `pressure_elastic_constants` computes the elastic constants of a crystal under a list of
+  pressures or tensions and the pressure at which it becomes mechanically unstable, in a
+  `PressureElasticResult`. `third_order_elastic_constants` computes the elastic constants of third
+  order of a crystal of any symmetry, in a `ThirdOrderElasticResult`, which also returns the
+  derivatives of the elastic constants with respect to pressure. `ElasticResult` has the new methods
+  `sound_velocities`, `strain_modes` and `is_stable`. See [Elastic constants under
+  pressure](../properties/elastic-pressure.md).
 - Improved: `force_constants` with third order needs less memory, about half for a crystal of low
   symmetry.
+- Fixed: `elastic_constants`, `thermal_elastic_constants` and `quasi_harmonic` with a potential on
+  the GPU in mixed precision, the default there, often stopped with an error that a relaxation did
+  not converge. They now compute in [double precision](../simulation/gpu.md#precision) on the same
+  GPU. With a `Torch` model in float32, `elastic_constants` relaxes the atoms as far as the rounding
+  of its forces allows.
 - Fixed: `thermal_phonons` and `phonons_from_frames` returned wrong frequencies when the crystal
   as a whole had moved by about half the supercell during the dynamics, as in long simulations of
   few atoms. For 27 atoms of copper after 40 ps, the error was more than 1 THz.

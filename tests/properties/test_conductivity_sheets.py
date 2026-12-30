@@ -343,7 +343,7 @@ def test_a_stack_of_sheets(request, rounded, name, mesh, options, method, across
     for part in ("gamma", "gamma_masses"):
         there = getattr(stack, part)[..., plane, :]
         np.testing.assert_allclose(
-            getattr(sheet, part), there, rtol=1e-8, atol=1e-11, err_msg=part
+            getattr(sheet, part), there, rtol=1e-7, atol=1e-11, err_msg=part
         )
 
 

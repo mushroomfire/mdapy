@@ -2957,7 +2957,7 @@
 </tr>
 <tr>
 <td><code>ForceConstants</code></td>
-<td>超胞中某晶胞的二阶力常数 <code>second</code>，来自数组或文件；<code>phonons()</code> 给出它们的 <code>Phonons</code></td>
+<td>晶胞在超胞中的力常数：二阶 <code>second</code>，以及拟合得到的三阶 <code>third</code> 和四阶 <code>fourth</code>，来自力、数组或文件；<code>phonons()</code> 返回二阶力常数的 <code>Phonons</code></td>
 </tr>
 <tr>
 <td><code>second</code></td>
@@ -2970,6 +2970,18 @@
 <tr>
 <td><code>cutoff_third</code></td>
 <td><code>force_constants</code> 中：拟合三阶力常数时三个原子中任意两个之间的最大距离（Å）</td>
+</tr>
+<tr>
+<td><code>fourth</code></td>
+<td><code>ForceConstants</code> 的四阶力常数，类型为 <code>FourthOrder</code>：对 Q 个四原子组，数组为 (Q, 3, 3, 3, 3)（eV/Å⁴），即能量对这四个原子位置的四阶导数</td>
+</tr>
+<tr>
+<td><code>cutoff_fourth</code></td>
+<td><code>force_constants</code> 中：拟合四阶力常数时四个原子中任意两个之间的最大距离（Å）</td>
+</tr>
+<tr>
+<td><code>supercell_second</code></td>
+<td><code>ForceConstants</code> 中：二阶力常数与三阶的超胞不同时，二阶所用的超胞；见 <code>with_second</code></td>
 </tr>
 <tr>
 <td>自由力常数（free force constants）</td>
@@ -2990,6 +3002,10 @@
 <tr>
 <td><code>FORCE_CONSTANTS</code></td>
 <td>phonopy 的力常数文本文件（eV/Å²），紧凑格式（晶胞原子）或完整格式（超胞的每个原子）；<code>ForceConstants.write</code>、<code>read_force_constants</code></td>
+</tr>
+<tr>
+<td><code>FORCE_CONSTANTS_4TH</code></td>
+<td>FourPhonon 和 ShengBTE 的四阶力常数文本文件（eV/Å⁴）；<code>FourthOrder.write</code>、<code>read_fourth_order</code></td>
 </tr>
 <tr>
 <td>频率（frequencies）</td>
@@ -4480,7 +4496,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from b137eb0f9615 -->
+<!-- translated from c4a65ec933dd -->
 
 
 

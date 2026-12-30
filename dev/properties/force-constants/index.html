@@ -1425,6 +1425,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#fourth-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fourth order
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#second-order-from-a-larger-supercell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Second order from a larger supercell
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1439,6 +1461,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fourthorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FourthOrder
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1446,6 +1485,17 @@
     <span class="md-ellipsis">
       
         phonopy's FORCE_CONSTANTS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#force_constants_4th" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FORCE_CONSTANTS_4TH
       
     </span>
   </a>
@@ -2141,6 +2191,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#fourth-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fourth order
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#second-order-from-a-larger-supercell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Second order from a larger supercell
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2155,6 +2227,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fourthorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FourthOrder
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2162,6 +2251,17 @@
     <span class="md-ellipsis">
       
         phonopy's FORCE_CONSTANTS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#force_constants_4th" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FORCE_CONSTANTS_4TH
       
     </span>
   </a>
@@ -2231,7 +2331,7 @@ any program:</p>
 <li><code>displaced_supercells</code> makes supercells with displaced atoms.</li>
 <li>You compute the forces on their atoms, with a calculator or with a DFT code.</li>
 <li><code>force_constants</code> fits the force constants to these forces. It can fit those of third
-   order too, which describe the lowest anharmonic terms.</li>
+   and fourth order too, which describe the lowest anharmonic terms.</li>
 </ol>
 <p>The result, a <code>ForceConstants</code>, gives you the phonons. It can also read and write the file
 <code>FORCE_CONSTANTS</code> of <a href="https://phonopy.github.io/phonopy/">phonopy</a>.</p>
@@ -2284,7 +2384,7 @@ which atom is which:</p>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">dft</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># for phonopy</span>
 </code></pre></div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)</code></p>
+<p><code>force_constants(cell, frames, *, cutoff=None, cutoff_third=None, cutoff_fourth=None, symmetry=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2323,6 +2423,13 @@ which atom is which:</p>
 <td><code>None</code></td>
 <td>Å</td>
 <td>fit <a href="#third-order">third order</a> force constants too, for groups of three atoms that are all within this distance of each other</td>
+</tr>
+<tr>
+<td><code>cutoff_fourth</code></td>
+<td>float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>fit <a href="#fourth-order">fourth order</a> force constants as well, for groups of four atoms that are all within this distance of each other. Needs <code>cutoff_third</code></td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
@@ -2445,6 +2552,57 @@ the two and the third order part does not, so neither disturbs the other.</p>
 alone. It falls to 0.7 % with the third order of the nearest neighbors, and to 0.2 % with
 all within 5 Å. Interactions beyond the nearest neighbors therefore matter, so increase
 <code>cutoff_third</code> until your result no longer changes.</p>
+<h3 id="fourth-order">Fourth order<a class="headerlink" href="#fourth-order" title="Permanent link">&para;</a></h3>
+<p>The force constants of fourth order describe the scattering of four phonons, which lowers the
+thermal conductivity of some crystals and of many crystals at high temperature. To fit them
+together with second and third order, give <code>cutoff_fourth</code> too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">s</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">]</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">quartic</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">cutoff_fourth</span><span class="o">=</span><span class="mf">3.7</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">quartic</span><span class="o">.</span><span class="n">parameters_fourth</span>  <span class="c1"># 88 with two shells of neighbors</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">quartic</span><span class="o">.</span><span class="n">fourth</span><span class="o">.</span><span class="n">atoms</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (1255, 4), the groups of four atoms</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">quartic</span><span class="o">.</span><span class="n">fourth</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span>  <span class="c1"># (1255, 3, 3, 3, 3), eV/Å⁴</span>
+</code></pre></div>
+<p>The result is stored in <code>fourth</code>, a <a href="#fourthorder"><code>FourthOrder</code></a>. It contains only the groups
+of four atoms within the cutoff, because an array over all atoms of the supercell would be far
+too large.</p>
+<p><strong>Cutoff.</strong> Start with the nearest neighbors. The number of groups grows quickly with the
+cutoff: for copper there are 421 with one shell of neighbors, 1255 with two and 12 751 with
+three (4.5 Å). The free force constants are 27, 88 and 841. In the example above, <code>error</code> is
+0.52 % without fourth order, 0.10 % with one shell and 0.08 % with two.</p>
+<p><strong>Displacement.</strong> The fourth order part of the force grows with the cube of the displacement and
+is therefore small. For a calculator without noise, use about 0.05 Å. Smaller displacements go
+wrong when a shell of neighbors lies at the cutoff of the potential, because the forces jump a
+little as atoms cross it. This happens in copper with <code>EAM.zhou</code>, whose cutoff is at the fifth
+shell: 0.01 Å gives an error of 10 %, but only 0.4 % with a lattice constant of 3.70 Å. For the
+forces of DFT, use 0.08 to 0.1 Å. As a test, noise of 1 meV/Å was added to the forces of springs
+between nearest neighbors in fcc, with four random patterns. The fourth order force constants
+were then wrong by 50 % with displacements of 0.04 Å and by 5 % with 0.08 Å. Without noise, the
+errors were 0.2 % and 0.9 %.</p>
+<p><strong>Number of frames.</strong> There must be enough frames for all free force constants, and noise
+needs several times more. If there are too few, <code>force_constants</code> raises <code>InvalidParameter</code>
+and says how many force constants they determine.</p>
+<h3 id="second-order-from-a-larger-supercell">Second order from a larger supercell<a class="headerlink" href="#second-order-from-a-larger-supercell" title="Permanent link">&para;</a></h3>
+<p>Force constants of second order often reach farther than those of third and fourth order. You
+can compute them in a larger supercell, where one or a few frames are enough, and keep the many
+random frames in a smaller one. <code>with_second</code> then combines the two fits:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">s</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">potential</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">]</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">combined</span> <span class="o">=</span> <span class="n">quartic</span><span class="o">.</span><span class="n">with_second</span><span class="p">(</span><span class="n">larger</span><span class="p">)</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">combined</span><span class="o">.</span><span class="n">supercell_second</span>  <span class="c1"># 6 x 6 x 6 cells, and 4 x 4 x 4 in combined.supercell</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">combined</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+</code></pre></div>
+<p><code>combined</code> has the second order of <code>larger</code> and the third and fourth order of <code>quartic</code>. Its
+<code>phonons()</code> use the larger supercell, and so does the <a href="../thermal-conductivity/">thermal
+conductivity</a> that you compute from it. <code>with_second</code> also accepts the
+<code>Phonons</code> of <a href="../phonons/"><code>phonons</code></a>, for example those with a supercell chosen by MDAPY.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>displaced_supercells</code> returns a list of <code>System</code> with the columns of the cell. They consist
 of one cell after the other, each with its atoms in the order of <code>cell</code>.</p>
@@ -2467,6 +2625,11 @@ of one cell after the other, each with its atoms in the order of <code>cell</cod
 <td><code>supercell</code></td>
 <td>(3, 3) int64</td>
 <td>the matrix of the supercell, read-only</td>
+</tr>
+<tr>
+<td><code>supercell_second</code></td>
+<td>(3, 3) int64</td>
+<td>the matrix of the supercell of <code>second</code>, read-only. It is <code>supercell</code> unless the second order comes from <a href="#second-order-from-a-larger-supercell">another supercell</a></td>
 </tr>
 <tr>
 <td><code>second</code></td>
@@ -2499,6 +2662,21 @@ of one cell after the other, each with its atoms in the order of <code>cell</cod
 <td>how many free third order force constants the fit had, or <code>None</code></td>
 </tr>
 <tr>
+<td><code>fourth</code></td>
+<td><a href="#fourthorder"><code>FourthOrder</code></a> or <code>None</code></td>
+<td>the fourth order force constants. <code>None</code> if there are none</td>
+</tr>
+<tr>
+<td><code>cutoff_fourth</code></td>
+<td>float64 or <code>None</code></td>
+<td>the <code>cutoff_fourth</code> of the fit in Å, or <code>None</code></td>
+</tr>
+<tr>
+<td><code>parameters_fourth</code></td>
+<td>int64 or <code>None</code></td>
+<td>how many free fourth order force constants the fit had, or <code>None</code></td>
+</tr>
+<tr>
 <td><code>error</code></td>
 <td>float64 or <code>None</code></td>
 <td>the relative error of the forces in the fit. <code>None</code> without a fit</td>
@@ -2507,6 +2685,11 @@ of one cell after the other, each with its atoms in the order of <code>cell</cod
 <td><code>phonons()</code></td>
 <td><code>Phonons</code></td>
 <td>the <a href="../phonons/#results">phonons</a> of the second order force constants</td>
+</tr>
+<tr>
+<td><code>with_second(other)</code></td>
+<td><code>ForceConstants</code></td>
+<td>the same third and fourth order with the second order of <code>other</code>, a <code>ForceConstants</code> or <code>Phonons</code> of the same cell</td>
 </tr>
 <tr>
 <td><code>write(path, *, full=False)</code></td>
@@ -2525,18 +2708,59 @@ and back and cancels in the fit, though not in the error.</p>
 constants as with <code>phonons</code> in crystals such as fcc and bcc, in which symmetry turns the
 axes x, y and z onto each other. In others the two differ by the error of the finite
 differences. For hcp and L1<sub>2</sub> with 0.01 Å this is about 1e-4 THz.</p>
-<p><strong>Force constants from arrays.</strong> <code>ForceConstants(cell, supercell, second, third=None)</code> makes
-the object from arrays that you already have, such as the <code>force_constants</code> of <code>Phonons</code>.
+<p><strong>Force constants from arrays.</strong> <code>ForceConstants(cell, supercell, second, third=None, *, fourth=None, supercell_second=None)</code> makes the object from arrays that you already have, such
+as the <code>force_constants</code> of <code>Phonons</code>. Give <code>supercell_second</code> if <code>second</code> is of another
+supercell than <code>third</code>.
 Third order force constants take a lot of memory, for example 57 MB for a cell of four atoms
 in a supercell of 256. MDAPY refuses arrays of more than 2 GB.</p>
+<h3 id="fourthorder">FourthOrder<a class="headerlink" href="#fourthorder" title="Permanent link">&para;</a></h3>
+<p><code>FourthOrder(cell, atoms, cells, values)</code> contains the fourth order force constants of Q groups
+of four atoms. Every order of the four atoms is a group of its own. The first atom is always in
+the cell itself.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute or method</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cell</code></td>
+<td><code>System</code></td>
+<td>the cell of the crystal</td>
+</tr>
+<tr>
+<td><code>atoms</code></td>
+<td>(Q, 4) int64</td>
+<td>the four atoms of each group, as indices in <code>cell</code>, read-only</td>
+</tr>
+<tr>
+<td><code>cells</code></td>
+<td>(Q, 3, 3) int64</td>
+<td>in which cell of the crystal the second, third and fourth atom are: the lattice vectors from the first cell to theirs, in units of the vectors of <code>cell</code>, read-only</td>
+</tr>
+<tr>
+<td><code>values</code></td>
+<td>(Q, 3, 3, 3, 3) float64</td>
+<td>the force constants <span class="arithmatex">\(\mathrm X\)</span> of each group in eV/Å⁴, read-only</td>
+</tr>
+<tr>
+<td><code>write(path)</code></td>
+<td></td>
+<td>writes a <a href="#force_constants_4th"><code>FORCE_CONSTANTS_4TH</code></a> file</td>
+</tr>
+</tbody>
+</table>
 <h2 id="phonopys-force_constants">phonopy's FORCE_CONSTANTS<a class="headerlink" href="#phonopys-force_constants" title="Permanent link">&para;</a></h2>
 <p><code>write</code> writes the second order force constants to a file that phonopy can read, and
 <code>read_force_constants(path, cell, supercell)</code> reads such a file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_force_constants</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">constants</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># phonopy reads it</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_force_constants</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">back</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_force_constants</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">constants</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">)</span>  <span class="c1"># phonopy reads it</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_force_constants</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS"</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">back</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2594,6 +2818,22 @@ first line of a block names the two atoms, counted from 1, and the other three c
 does, because the second follows from the order of the blocks. The atoms are in the order of
 phonopy, which lists all copies of the first atom of the cell, then all copies of the
 second, and so on. Among the copies, the cell moves fastest along its first vector.</p>
+<h2 id="force_constants_4th">FORCE_CONSTANTS_4TH<a class="headerlink" href="#force_constants_4th" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/FourPhonon/FourPhonon">FourPhonon</a>, an extension of ShengBTE, computes the
+scattering of four phonons (<a href="../../reference/references/#han2022">Han et al. 2022</a>). It reads the
+fourth order force constants from a file <code>FORCE_CONSTANTS_4TH</code>. <code>FourthOrder.write</code> writes this
+file and <code>read_fourth_order(path, cell)</code> reads it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_fourth_order</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">quartic</span><span class="o">.</span><span class="n">fourth</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">back</span> <span class="o">=</span> <span class="n">read_fourth_order</span><span class="p">(</span><span class="s2">"FORCE_CONSTANTS_4TH"</span><span class="p">,</span> <span class="n">cell</span><span class="p">)</span>  <span class="c1"># a FourthOrder</span>
+</code></pre></div>
+<p><code>cell</code> must be the cell of the calculation, with its atoms in the same order.</p>
+<p><strong>Format.</strong> The first line contains the number of groups. Each group is a block that starts
+with a blank line and its number, counted from 1. The next three lines are the Cartesian
+coordinates in Å of the cells of the second, third and fourth atom. One line with the four
+atoms follows, counted from 1. The block ends with 81 lines, each with four Cartesian axes from
+1 to 3 and the force constant in eV/Å⁴. The last axis changes fastest.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>force_constants</code> raises <code>InvalidParameter</code> when</p>
 <ul>
@@ -2602,33 +2842,44 @@ second, and so on. Among the copies, the cell moves fastest along its first vect
 <li>the box of a frame is not the supercell, a frame has no forces, or its atoms do not match
   those of the supercell in place, element and type;</li>
 <li>the frames do not determine all free force constants;</li>
-<li><code>cutoff</code> or <code>cutoff_third</code> is not positive, or longer than the limit given
-  <a href="#within-a-cutoff">above</a>. The message says how long it may be;</li>
-<li>the fit or the third order force constants would take more than 2 GB. This happens for a
+<li>a cutoff is not positive, or longer than the limit given <a href="#within-a-cutoff">above</a>. The
+  message says how long it may be;</li>
+<li><code>cutoff_fourth</code> is given without <code>cutoff_third</code>;</li>
+<li>the fit or the force constants of one order would take more than 2 GB. This happens for a
   cell with many atoms, little symmetry and a large supercell. You can then use
   <a href="../phonons/"><code>phonons</code></a>, which does not need a fit.</li>
 </ul>
 <p><code>displaced_supercells</code> raises <code>InvalidParameter</code> when the box is not of the kinds above or
 has no atoms, when <code>supercell</code> is not valid, <code>method</code> is unknown, <code>displacement</code> is not
 positive, or <code>count</code> is not a positive integer.</p>
-<p><code>ForceConstants</code> raises <code>InvalidParameter</code> when the box or the supercell is not valid, or
-when an array has the wrong shape, contains values that are not finite, or is larger than 2
-GB in third order. Its <code>phonons()</code> raises it when an atom has neither element nor mass.</p>
+<p><code>ForceConstants</code> raises <code>InvalidParameter</code> when the box or a supercell is not valid, when an
+array has the wrong shape, contains values that are not finite, or is larger than 2 GB in third
+order, and when <code>fourth</code> is not a <code>FourthOrder</code> of the same cell. Its <code>phonons()</code> raises it when
+an atom has neither element nor mass, and <code>with_second</code> when the other force constants are not
+of the same cell.</p>
+<p><code>FourthOrder</code> raises <code>InvalidParameter</code> when an array has the wrong shape, <code>atoms</code> or <code>cells</code>
+are not integers, an atom is not in the cell, a group comes twice, or a value is not finite.</p>
 <p><code>read_force_constants</code> raises <code>FileFormatError</code> when the file is not in the format or names
 an atom that the supercell does not have. It raises <code>InvalidParameter</code> when the file is for
 another number of atoms, or when the force constants of an atom of the cell are missing and
 do not follow from a translation of the crystal.</p>
+<p><code>read_fourth_order</code> raises <code>FileFormatError</code> when the file is not in the format. It raises
+<code>InvalidParameter</code> when the file names an atom that the cell does not have, or when its cells do
+not fit the lattice of <code>cell</code>.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>The atoms of the supercell are displaced by <span class="arithmatex">\(\mathbf u_j\)</span> from their places. The force on
-atom <span class="arithmatex">\(i\)</span> is then, up to second order in the displacements,</p>
+atom <span class="arithmatex">\(i\)</span> is then, up to third order in the displacements,</p>
 <div class="arithmatex">\[
 F_{i\alpha} = -\sum_{j\beta} \Phi_{i\alpha, j\beta}\, u_{j\beta}
-- \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma} ,
+- \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma}
+- \frac16 \sum_{j\beta, k\gamma, l\delta} \mathrm X_{i\alpha, j\beta, k\gamma, l\delta}\,
+u_{j\beta} u_{k\gamma} u_{l\delta} ,
 \]</div>
-<p>where <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(j\)</span> and <span class="arithmatex">\(k\)</span> are atoms of the supercell, and <span class="arithmatex">\(\alpha\)</span>, <span class="arithmatex">\(\beta\)</span> and <span class="arithmatex">\(\gamma\)</span> the
-Cartesian directions x, y and z. <span class="arithmatex">\(\Phi\)</span> are the second derivatives of the energy with
-respect to the displacements (<code>second</code>), and <span class="arithmatex">\(\Psi\)</span> the third derivatives (<code>third</code>). The
-second term is present only with <code>cutoff_third</code>.</p>
+<p>where <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(j\)</span>, <span class="arithmatex">\(k\)</span> and <span class="arithmatex">\(l\)</span> are atoms of the supercell, and <span class="arithmatex">\(\alpha\)</span>, <span class="arithmatex">\(\beta\)</span>, <span class="arithmatex">\(\gamma\)</span> and
+<span class="arithmatex">\(\delta\)</span> the Cartesian directions x, y and z. <span class="arithmatex">\(\Phi\)</span> are the second derivatives of the energy with
+respect to the displacements (<code>second</code>), <span class="arithmatex">\(\Psi\)</span> the third derivatives (<code>third</code>), and
+<span class="arithmatex">\(\mathrm X\)</span> the fourth derivatives (<code>fourth</code>). The second term is present only with
+<code>cutoff_third</code>, and the third only with <code>cutoff_fourth</code>.</p>
 <p>The force constants of second order obey these relations exactly:</p>
 <ul>
 <li><strong>Symmetry.</strong> An operation <span class="arithmatex">\(g = (R, \mathbf t)\)</span> of the crystal, a rotation <span class="arithmatex">\(R\)</span> followed by
@@ -2643,9 +2894,10 @@ second term is present only with <code>cutoff_third</code>.</p>
 <p>Those of third order obey the same relations,
 <span class="arithmatex">\(\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)\)</span>, where <span class="arithmatex">\(\otimes\)</span> is the tensor
 product and <span class="arithmatex">\(R\)</span> turns each of the three directions. They do not depend on the order of the
-three atoms, and <span class="arithmatex">\(\sum_k \Psi_{i\alpha, j\beta, k\gamma} = 0\)</span>.</p>
-<p>The components that these relations leave free are the parameters of the fit, <code>parameters</code>
-and <code>parameters_third</code> of them. The fit minimizes the sum of
+three atoms, and <span class="arithmatex">\(\sum_k \Psi_{i\alpha, j\beta, k\gamma} = 0\)</span>. Those of fourth order obey them
+too, with four factors <span class="arithmatex">\(R\)</span> and <span class="arithmatex">\(\sum_l \mathrm X_{i\alpha, j\beta, k\gamma, l\delta} = 0\)</span>.</p>
+<p>The components that these relations leave free are the parameters of the fit. Their numbers are
+<code>parameters</code>, <code>parameters_third</code> and <code>parameters_fourth</code>. The fit minimizes the sum of
 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}|^2\)</span> over the frames, where <span class="arithmatex">\(\mathbf F\)</span> are the forces of
 the frames and <span class="arithmatex">\(\mathbf F_\text{fit}\)</span> those of the force constants. <code>error</code> is
 <span class="arithmatex">\(|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|\)</span>. The displacement of an atom is measured
@@ -2654,6 +2906,8 @@ from the nearest atom of the supercell, through the periodic boundaries.</p>
 <ul>
 <li><a href="../../examples/argon/">Lattice dynamics of solid argon</a> goes from the forces of a few
   displaced supercells to the thermal conductivity, with the tools of this page.</li>
+<li><a href="../../reference/references/#han2022">Han et al. (2022)</a> describe FourPhonon and the
+  scattering of four phonons.</li>
 <li><a href="https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants">The format of
   <code>FORCE_CONSTANTS</code></a>
   in the documentation of phonopy.</li>

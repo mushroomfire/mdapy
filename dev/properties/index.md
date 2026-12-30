@@ -119,8 +119,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
   symmetry of the modes. `phonons`
 - **[Unfolded phonons](phonon-unfolding.md)** The phonons of an alloy or a crystal with a
   defect on the path of the small ideal cell. `Phonons.unfold`
-- **[Force constants](force-constants.md)** Of second and third order, fitted to forces.
-  `force_constants`
+- **[Force constants](force-constants.md)** Of second, third and fourth order, fitted to
+  forces. `force_constants`
 - **[Bond stiffness](bond-stiffness.md)** The stiffness of each kind of bond, from which you
   get the phonons of any arrangement of the elements. `bond_stiffness`
 - **[Phonons at finite temperature](thermal-phonons.md)** From the motion of the atoms in

@@ -2181,6 +2181,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ForceConstants.with_second" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        with_second
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.ForceConstants.write" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2201,6 +2212,45 @@
     <span class="md-ellipsis">
       
         read_force_constants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FourthOrder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FourthOrder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FourthOrder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FourthOrder.write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.read_fourth_order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_fourth_order
       
     </span>
   </a>
@@ -3182,6 +3232,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ForceConstants.with_second" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        with_second
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.ForceConstants.write" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3202,6 +3263,45 @@
     <span class="md-ellipsis">
       
         read_force_constants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FourthOrder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FourthOrder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FourthOrder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FourthOrder.write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        write
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.read_fourth_order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read_fourth_order
       
     </span>
   </a>
@@ -6878,13 +6978,13 @@ at the ends of the lines have no names.</p>
 
 
 <a href="#mdapy.properties.phonons.force_constants" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cutoff_fourth</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
-        <p>Second order force constants of a crystal, and third order ones,
-fitted to the forces on atoms displaced in a supercell.</p>
+        <p>Second order force constants of a crystal, and third and fourth order
+ones, fitted to the forces on atoms displaced in a supercell.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6976,6 +7076,25 @@ default second order only.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>cutoff_fourth</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With cutoff_third, fit fourth order force constants too, of four
+atoms each no farther than this from the others, in Å, with the same
+limit and the same displacements, larger if the forces hold noise.
+By default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>symmetry</code>
             </td>
             <td>
@@ -7044,9 +7163,10 @@ the relative error of the forces.</p>
                 <p>If the box is neither periodic nor that of a sheet, there are no
 atoms or no frames, a frame is not a supercell of the cell with
 forces, its atoms one at each atom of the supercell, a cutoff is not
-positive or too long for the supercell, the frames do not determine
-every free parameter, or the fit or the third order force constants
-are too large for memory.</p>
+positive or too long for the supercell, cutoff_fourth is given
+without cutoff_third, the frames do not determine every free
+parameter, or the fit or its force constants are too large for
+memory.</p>
               </div>
             </td>
           </tr>
@@ -7277,15 +7397,15 @@ is not positive, or count is not a positive integer.</p>
   </span>
 
 <a href="#mdapy.properties.phonons.ForceConstants" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ForceConstants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">third</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ForceConstants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">third</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">fourth</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">supercell_second</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
 
 
-        <p>Second order, and third order, force constants of a crystal in a
-supercell.</p>
+        <p>Second order, and third and fourth order, force constants of a crystal
+in a supercell.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -7373,6 +7493,44 @@ of the supercell, the atoms as for second. Default None.</p>
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fourth</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FourthOrder
+
+
+  
+      dataclass
+   (mdapy.properties._fourth_order.FourthOrder)" href="#mdapy.properties.phonons.FourthOrder">FourthOrder</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The fourth order force constants of the cell. Default None.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell_second</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The supercell of second alone, if it is not that of third. Default
+None, which means supercell.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -7410,6 +7568,18 @@ of the supercell, the atoms as for second. Default None.</p>
             </td>
           </tr>
           <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ForceConstants.supercell_second">supercell_second</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) int64 matrix of the supercell of the second order force
+constants, supercell unless given; read-only.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
             <td><code><span title="mdapy.properties.phonons.ForceConstants.second">second</span></code></td>
             <td>
                   <code>ndarray</code>
@@ -7430,6 +7600,22 @@ read-only.</p>
               <div class="doc-md-description">
                 <p>(n, n S, n S, 3, 3, 3) float64 third order force constants in eV/Å³,
 or None; read-only.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ForceConstants.fourth">fourth</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FourthOrder
+
+
+  
+      dataclass
+   (mdapy.properties._fourth_order.FourthOrder)" href="#mdapy.properties.phonons.FourthOrder">FourthOrder</a> or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The fourth order force constants in eV/Å⁴, or None.</p>
               </div>
             </td>
           </tr>
@@ -7484,6 +7670,30 @@ otherwise.</p>
             </td>
           </tr>
           <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ForceConstants.cutoff_fourth">cutoff_fourth</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cutoff in Å of the fourth order force constants of a fit by
+<code>force_constants</code>, for four atoms; None otherwise.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ForceConstants.parameters_fourth">parameters_fourth</span></code></td>
+            <td>
+                  <code>int64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of free fourth order force constants of a fit; None
+otherwise.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
             <td><code><span title="mdapy.properties.phonons.ForceConstants.error">error</span></code></td>
             <td>
                   <code>float64 or None</code>
@@ -7516,10 +7726,11 @@ norm of the forces; None otherwise.</p>
             <td>
               <div class="doc-md-description">
                 <p>If the box is neither periodic nor that of a sheet, there are no
-atoms, the supercell is not positive integers or a matrix of them
+atoms, a supercell is not positive integers or a matrix of them
 with a positive determinant, second or third is not of the shape of
-the cell and the supercell or not finite, or third would take more
-than 2 GB.</p>
+the cell and the supercell or not finite, third would take more
+than 2 GB, or fourth is not that of a cell of these vectors with so
+many atoms.</p>
               </div>
             </td>
           </tr>
@@ -7617,6 +7828,116 @@ states and thermal properties, as <code>phonons</code> gives them.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.properties.phonons.ForceConstants.with_second" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">with_second</span>
+
+
+<a href="#mdapy.properties.phonons.ForceConstants.with_second" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">with_second</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>These force constants with the second order of others, such as
+those of a larger supercell.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>other</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ForceConstants
+
+
+  
+      dataclass
+   (mdapy.properties._force_constants.ForceConstants)" href="#mdapy.properties.phonons.ForceConstants">ForceConstants</a> or <a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Second order force constants of the same cell in any supercell.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ForceConstants
+
+
+  
+      dataclass
+   (mdapy.properties._force_constants.ForceConstants)" href="#mdapy.properties.phonons.ForceConstants">ForceConstants</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The second order force constants of other in its supercell,
+<code>supercell_second</code>, with its <code>cutoff</code> and <code>parameters</code>, and
+the third and fourth order of these, with the error of their fit.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If other is neither, or not of the same cell.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.properties.phonons.ForceConstants.write" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">write</span>
 
@@ -7627,7 +7948,7 @@ states and thermal properties, as <code>phonons</code> gives them.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Writes the force constants in the format of phonopy's
+        <p>Writes the second order force constants in the format of phonopy's
 FORCE_CONSTANTS, in its order of the atoms of the supercell.</p>
 
 
@@ -7835,6 +8156,404 @@ takes to them.</p>
                 <p>If the file holds the force constants of another number of atoms
 than the supercell has, or neither those of an atom of the cell nor
 those of an atom that a translation of the crystal takes to it.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.phonons.FourthOrder" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">FourthOrder</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.phonons.FourthOrder" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">FourthOrder</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Fourth order force constants of a crystal: those of the sets of four
+atoms, in every order, whose force constants are not taken as zero.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell of the crystal.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>atoms</code>
+            </td>
+            <td>
+                  <code>array_like of int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 4) the four atoms of each set, by their index in the cell. The
+first is in the cell itself.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cells</code>
+            </td>
+            <td>
+                  <code>array_like of int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3, 3) the lattice vectors, in units of the vectors of the cell,
+from the cell to those of the second, third and fourth atom.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>values</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3, 3, 3, 3) the fourth derivatives of the energy in eV/Å⁴ with
+respect to the positions of the four atoms.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FourthOrder.cell">cell</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell of the crystal.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FourthOrder.atoms">atoms</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 4) int64 the four atoms of each set; read-only.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FourthOrder.cells">cells</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3, 3) int64 the cells of the last three; read-only.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FourthOrder.values">values</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3, 3, 3, 3) float64 force constants in eV/Å⁴; read-only.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the arrays are not of these shapes, the atoms are not in the cell,
+a set comes twice, or a value is not finite.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.FourthOrder.write" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">write</span>
+
+
+<a href="#mdapy.properties.phonons.FourthOrder.write" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">write</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Writes the force constants in the format of the
+FORCE_CONSTANTS_4TH of FourPhonon and ShengBTE.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or path - like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.phonons.read_fourth_order" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">read_fourth_order</span>
+
+
+<a href="#mdapy.properties.phonons.read_fourth_order" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">read_fourth_order</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">cell</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Fourth order force constants from a file in the format of the
+FORCE_CONSTANTS_4TH of FourPhonon and ShengBTE.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or path - like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The file, in Å and eV/Å⁴.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell of the crystal of the file, its atoms in its order.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FourthOrder
+
+
+  
+      dataclass
+   (mdapy.properties._fourth_order.FourthOrder)" href="#mdapy.properties.phonons.FourthOrder">FourthOrder</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The force constants, the sets of atoms in the order of the file.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FileFormatError (mdapy.errors.FileFormatError)" href="../../utilities/#mdapy.errors.FileFormatError">FileFormatError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the file is not in that format.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the file names an atom that the cell does not have, or a cell that
+is not a whole number of cells away.</p>
               </div>
             </td>
           </tr>

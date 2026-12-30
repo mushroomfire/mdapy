@@ -40,6 +40,12 @@ Phys.* **143**, 244306 (2015).
 [doi:10.1103/PhysRevLett.59.1460](https://doi.org/10.1103/PhysRevLett.59.1460)
 { #allen1987 }
 
+**Allen et al. (2013).** P. B. Allen, T. Berlijn, D. A. Casavant and J. M. Soler,
+Recovering hidden Bloch character: Unfolding electrons, phonons, and slabs, *Phys. Rev. B*
+**87**, 085322 (2013).
+[doi:10.1103/PhysRevB.87.085322](https://doi.org/10.1103/PhysRevB.87.085322)
+{ #allen2013 }
+
 **Alkauskas et al. (2014).** A. Alkauskas, B. B. Buckley, D. D. Awschalom and C. G. Van
 de Walle, First-principles theory of the luminescence lineshape for the triplet
 transition in diamond NV centres, *New J. Phys.* **16**, 073026 (2014).
@@ -819,6 +825,12 @@ trans-edge-sharing molybdenum octahedra: metal-metal bonding in extended systems
 method and application to spin glass simulations, *J. Phys. Soc. Jpn.* **65**, 1604
 (1996). [doi:10.1143/JPSJ.65.1604](https://doi.org/10.1143/JPSJ.65.1604)
 { #hukushima1996 }
+
+**Ikeda et al. (2017).** Y. Ikeda, A. Carreras, A. Seko, A. Togo and I. Tanaka, Mode
+decomposition based on crystallographic symmetry in the band-unfolding method, *Phys. Rev.
+B* **95**, 024305 (2017).
+[doi:10.1103/PhysRevB.95.024305](https://doi.org/10.1103/PhysRevB.95.024305)
+{ #ikeda2017 }
 
 **Irons and Tuck (1969).** B. M. Irons and R. C. Tuck, A version of the Aitken
 accelerator for computer iteration, *Int. J. Numer. Methods Eng.* **1**, 275 (1969).

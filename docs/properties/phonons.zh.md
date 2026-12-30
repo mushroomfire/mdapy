@@ -86,6 +86,7 @@ with plot.style():
 | `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | 振动的[热力学性质](#thermodynamic-properties) |
 | `gruneisen(q, *, smaller, larger)` | (3n,) 或 (K, 3n) float64 | [模式 Grüneisen 参数](#mode-gruneisen-parameters)，由较小体积和较大体积下的声子得到 |
 | `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | 每个原子沿每对坐标轴的[位移](#thermal-displacements)之积的平均值，单位 Å² |
+| `unfold(primitive, path, *, points=51)` | `UnfoldedPhonons` | 把大晶胞（例如合金）的声子[反折叠到小晶胞的路径上](phonon-unfolding.md) |
 | `with_dielectric(epsilon, born_charges)` | `Phonons` | 同样的声子，加上[极性晶体](#polar-crystals)的修正 |
 | `epsilon`、`born_charges` | (3, 3) 和 (n, 3, 3) float64 或 `None` | 上述修正所用的介电张量和 Born 有效电荷 |
 
@@ -259,6 +260,8 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 - `smaller` 或 `larger` 的原子数不同，或它们的体积不是分别小于和大于这些声子的体积；
 - `epsilon` 的形状不是 (3, 3)，或 `born_charges` 的形状不是 (n, 3, 3)。
 
+`unfold` 的错误列在[它的页面](phonon-unfolding.md#errors)上。
+
 如果文件不是 `band.dat` 的格式，`read_band_structure` 抛出 `FileFormatError`。
 
 ## 定义 { #definition }
@@ -357,4 +360,4 @@ $$
 
 其中 $\mathbf G$ 和 $\mathbf K$ 在面内，位于一个圆内，圆中约有 300 个这样的矢量。$\varepsilon_\parallel$ 是高度为 $c$ 的周期盒子的介电张量的面内分量，$r$ 是薄片的屏蔽长度，它不依赖于 $c$。**K** = 0 的项为零，因此 Γ 处的频率不依赖于方向。
 
-<!-- translated from f57821ffc2e1 -->
+<!-- translated from 359e98094586 -->

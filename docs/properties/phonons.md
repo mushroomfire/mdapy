@@ -127,6 +127,7 @@ otherwise.
 | `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | the [thermodynamic properties](#thermodynamic-properties) of the vibrations |
 | `gruneisen(q, *, smaller, larger)` | (3n,) or (K, 3n) float64 | the [mode Grüneisen parameters](#mode-gruneisen-parameters), from the phonons at a smaller and a larger volume |
 | `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | the mean products of the [displacements](#thermal-displacements) of each atom along each pair of axes, in Å² |
+| `unfold(primitive, path, *, points=51)` | `UnfoldedPhonons` | the phonons of a large cell, such as an alloy, [on the path of a small one](phonon-unfolding.md) |
 | `with_dielectric(epsilon, born_charges)` | `Phonons` | the same phonons with the correction for [polar crystals](#polar-crystals) |
 | `epsilon`, `born_charges` | (3, 3) and (n, 3, 3) float64 or `None` | the dielectric tensor and the Born effective charges of this correction |
 
@@ -376,6 +377,8 @@ The methods of `Phonons` raise `InvalidParameter` when
 - `smaller` or `larger` has another number of atoms, or their volumes are not smaller and
   larger than that of these phonons;
 - `epsilon` is not (3, 3), or `born_charges` not (n, 3, 3).
+
+The errors of `unfold` are on [its page](phonon-unfolding.md#errors).
 
 `read_band_structure` raises `FileFormatError` when the file is not in the format of
 `band.dat`.

@@ -8,6 +8,8 @@
 
 ::: mdapy.properties.phonons.Phonons
 
+::: mdapy.properties.phonons.UnfoldedPhonons
+
 ::: mdapy.properties.phonons.PhononDOS
 
 ::: mdapy.properties.phonons.ThermalProperties

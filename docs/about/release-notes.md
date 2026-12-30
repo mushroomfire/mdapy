@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: `Phonons.unfold` puts the phonons of an alloy, or of a crystal with a defect, on a path
+  through the Brillouin zone of the small ideal cell. Each mode has its spectral weight there,
+  and you also get the part of each element. The result is an `UnfoldedPhonons`, whose
+  `spectral` is the spectral function, and `plot.unfolded_phonons` draws it. See [unfolded
+  phonons](../properties/phonon-unfolding.md).
 - Faster: `train_mirap` and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.

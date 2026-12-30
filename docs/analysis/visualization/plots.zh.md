@@ -113,6 +113,7 @@ with plot.style():
 |---|---|
 | `band_structure(result, *, ax=None, color=None)` | 沿路径的声子频率，标出特殊点；每个声子支一种颜色，或全部用一种颜色 |
 | `phonon_dos(result, *, ax=None, projected=False)` | 声子态密度，频率向上，便于放在能带图旁边；用 `projected` 时还有晶胞中每个原子的 |
+| `unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")` | 超胞的[声子谱函数](../../properties/phonon-unfolding.md)沿小晶胞路径的色图，每个模式用 `sigma` THz 展宽。`element` 只画一种元素的部分，`vmax` 是最后一种颜色对应的值 |
 | `electronic_bands(result, *, ax=None, color=None)` | 沿路径的电子能量，相对于 Fermi 能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线 |
 | `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | 超胞的能带反折叠到原胞的路径上。每个态是一个点，面积为 `size` 乘以它的谱权重，权重低于 1 % 的态略去。有自旋时，向上和向下用两种颜色 |
 | `electronic_dos(result, *, ax=None)` | 电子态密度，能量向上，便于放在能带图旁边。有自旋时，向上在右边，向下在左边 |
@@ -168,4 +169,4 @@ with plot.style():
 - `elastic_surface`：matplotlib 不认识色图，或者坐标轴不是三维的；
 - `elastic_section`：`normal` 不是三个有限数，或者为零。
 
-<!-- translated from fcf7b4410aab -->
+<!-- translated from 2673f529a67b -->

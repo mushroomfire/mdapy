@@ -32,6 +32,14 @@ from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
 from mdapy.properties import _paths
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
+from mdapy.properties._unfolding import (
+    UnfoldedPhonons,
+    _elements,
+    _shared,
+    _sites,
+    _supercell_of,
+    _weights,
+)
 
 # the frequency in THz of an eigenvalue of 1 eV/(Å² amu) of a dynamical matrix
 _THZ = 1 / (2 * np.pi * np.sqrt(units.AMU_A2_PER_PS2_TO_EV))
@@ -245,6 +253,44 @@ def _kinds(system: System) -> np.ndarray:
 def _without_moments(system: System) -> System:
     """The crystal of the atoms, whose lattice names a path of wave vectors."""
     return system.drop("magmoms") if "magmoms" in system.table.columns else system
+
+
+def _sections(
+    cell: System, path: str | Sequence[Sequence[tuple[str, ArrayLike]]]
+) -> list[list[tuple[str, np.ndarray]]]:
+    """The sections of a path through the Brillouin zone of a cell, as
+    ``Phonons.band_structure`` takes it; of a standard path of a sheet those
+    in its plane, cut where they leave it."""
+    if not isinstance(path, str):
+        return _paths.given_path(path)
+    sheet = _is_sheet(cell.box, "phonons")
+    if path == "auto":
+        periodic = _in_periodic_box(cell) if sheet else cell
+        sections = _paths.auto_path(periodic, _kinds(periodic))
+    else:
+        sections = _paths.standard_path(
+            cell.box.matrix, primitive_cell(_without_moments(cell)).box.matrix, path
+        )
+    if not sheet:
+        return sections
+    kept = []
+    for section in sections:
+        piece = []
+        for point in [*section, None]:
+            if point is not None and abs(point[1][2]) < 1e-9:
+                piece.append(point)
+                continue
+            if len(piece) > 1:
+                kept.append(piece)
+            piece = []
+    return kept
+
+
+def _directions(q: np.ndarray, points: int) -> np.ndarray:
+    """(P, 3) the direction of the line of the path that each wave vector is on,
+    from which a polar crystal approaches Γ; each line holds points of them."""
+    lines = q.reshape(-1, points, 3)
+    return np.repeat(lines[:, -1] - lines[:, 0], points, axis=0)
 
 
 def _lattice_basis(rows: np.ndarray) -> np.ndarray:
@@ -1021,12 +1067,13 @@ class Phonons:
         self.__vectors = np.concatenate(vectors)
         self.__weights = np.concatenate(weights)
         self.__constants = force_constants[self.__a, self.__j].reshape(-1, 9)
-        b = self.__j % n
-        self.__blocks = [
-            (a, c, np.flatnonzero((self.__a == a) & (b == c)))
-            for a in range(n)
-            for c in range(n)
-        ]
+        # the pairs of each two atoms of the cell
+        both = self.__a * n + self.__j % n
+        pairs = np.split(
+            np.argsort(both, kind="stable"),
+            np.cumsum(np.bincount(both, minlength=n * n))[:-1],
+        )
+        self.__blocks = [(*divmod(k, n), here) for k, here in enumerate(pairs)]
         self.__masses = masses
         self.__reciprocal = 2 * np.pi * np.linalg.inv(matrix).T
         self.__reference = reference
@@ -1452,23 +1499,6 @@ class Phonons:
             )
         return out[0] if single else out
 
-    def __in_plane(self, sections: list) -> list:
-        """The sections of a path that lie in the plane of a sheet, cut where
-        they leave it."""
-        if not self.__sheet:
-            return sections
-        kept = []
-        for section in sections:
-            piece = []
-            for point in [*section, None]:
-                if point is not None and abs(point[1][2]) < 1e-9:
-                    piece.append(point)
-                    continue
-                if len(piece) > 1:
-                    kept.append(piece)
-                piece = []
-        return kept
-
     def __mesh_counts(self, mesh: int | ArrayLike) -> np.ndarray:
         """The mesh, one integer meaning the plane of a sheet."""
         if self.__sheet and np.ndim(mesh) == 0:
@@ -1511,26 +1541,10 @@ class Phonons:
             The wave vectors, their distances along the path, the
             frequencies and the labels of the special points.
         """
-        if path == "auto":
-            cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
-            sections = self.__in_plane(_paths.auto_path(cell, _kinds(cell)))
-        elif isinstance(path, str):
-            sections = self.__in_plane(
-                _paths.standard_path(
-                    self.cell.box.matrix,
-                    primitive_cell(_without_moments(self.cell)).box.matrix,
-                    path,
-                )
-            )
-        else:
-            sections = _paths.given_path(path)
         q, distances, labels, starts = _paths.sample(
-            sections, points, self.__reciprocal
+            _sections(self.cell, path), points, self.__reciprocal
         )
-        # each line of the path its own direction, which a polar crystal takes
-        # at Γ
-        lines = q.reshape(-1, int(points), 3)
-        directions = np.repeat(lines[:, -1] - lines[:, 0], int(points), axis=0)
+        directions = _directions(q, int(points))
         if connected:
             frequencies, vectors = self.__solve(q, vectors=True, directions=directions)
             frequencies = _connected(frequencies, vectors, starts, _DEGENERATE)
@@ -1540,6 +1554,87 @@ class Phonons:
             q=q,
             distances=distances,
             frequencies=frequencies,
+            labels=labels,
+        )
+
+    def unfold(
+        self,
+        primitive: System,
+        path: str | Sequence[Sequence[tuple[str, ArrayLike]]],
+        *,
+        points: int = 51,
+    ) -> UnfoldedPhonons:
+        """The phonons of a supercell, such as an alloy or a crystal with a
+        defect, unfolded onto a path through the Brillouin zone of a primitive
+        cell: at each wave vector of the path every mode of the supercell,
+        weighed by the part of it that has the translational symmetry of the
+        primitive cell at that wave vector.
+
+        Parameters
+        ----------
+        primitive : System
+            The primitive cell, whose lattice vectors the box of ``cell`` is an
+            integer combination of, with its atoms on the sites of the ideal
+            crystal; its elements and masses do not count but for "auto". Each
+            atom of ``cell`` belongs to the site it is nearest, wherever the
+            crystal as a whole lies.
+        path : str or sequence of sequences of (str, array_like)
+            As ``band_structure``, in the primitive cell: "auto", "sc",
+            "fcc", "bcc" or "hexagonal", or the sections of a path in units
+            of its reciprocal lattice vectors.
+        points : int32, optional
+            Number of wave vectors on each line, its ends included.
+            Default 51.
+
+        Returns
+        -------
+        UnfoldedPhonons
+            The wave vectors, their distances, the frequencies of the
+            supercell, their spectral weights, the part of each element and the
+            labels of the special points.
+
+        Raises
+        ------
+        InvalidParameter
+            For a primitive cell without atoms or of which the box of ``cell``
+            is not a supercell, two atoms nearest the same site, a path as
+            ``band_structure`` refuses it, or fewer than 2 points.
+        """
+        if len(primitive) == 0:
+            raise InvalidParameter("the primitive cell has no atoms")
+        if _is_sheet(primitive.box, "phonons") != self.__sheet:
+            raise InvalidParameter("the primitive cell of a sheet must be a sheet")
+        whole = _supercell_of(self.cell, primitive)
+        base = primitive.box.matrix
+        site, off = _sites(self.cell, primitive, whole, _reduced(base))
+        elements, kind = _elements(self.cell)
+        reciprocal = 2 * np.pi * np.linalg.inv(base).T
+        q, distances, labels, _ = _paths.sample(
+            _sections(primitive, path), points, reciprocal
+        )
+        directions = _directions(q, int(points)) @ whole.T
+        phases = np.exp(1j * (q @ reciprocal) @ off.T)
+        cells = round(abs(np.linalg.det(whole)))
+        modes = 3 * len(self.cell)
+        frequencies = np.empty((len(q), modes))
+        weights = np.empty((len(q), modes, kind.max() + 1))
+        # a few at a time: the vectors of a large cell take much memory
+        chunk = max(1, 2**22 // modes**2)
+        for start in range(0, len(q), chunk):
+            here = slice(start, start + chunk)
+            frequencies[here], vectors = self.__solve(
+                q[here] @ whole.T, vectors=True, directions=directions[here]
+            )
+            weights[here] = _weights(vectors, phases[here], site, kind, cells)
+        for k in range(len(q)):
+            weights[k] = _shared(frequencies[k], weights[k])
+        return UnfoldedPhonons(
+            q=q,
+            distances=distances,
+            frequencies=frequencies,
+            weights=weights.sum(axis=2),
+            projected=weights[:, :, : len(elements)],
+            elements=elements,
             labels=labels,
         )
 

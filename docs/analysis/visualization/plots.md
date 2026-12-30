@@ -128,6 +128,7 @@ axes. Functions with `options` pass them to `ax.plot`, for example a `label`.
 |---|---|
 | `band_structure(result, *, ax=None, color=None)` | phonon frequencies along a path, with the special points marked; one color for each branch, or one for all |
 | `phonon_dos(result, *, ax=None, projected=False)` | a phonon density of states with the frequency upward, to stand beside a band structure; with `projected` also that of each atom of the cell |
+| `unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")` | a map of the [spectral function of the phonons](../../properties/phonon-unfolding.md) of a supercell along the path of a small cell, each mode broadened by `sigma` THz. `element` draws the part of one element, and `vmax` is the value of the last color |
 | `electronic_bands(result, *, ax=None, color=None)` | the energies of the electrons along a path relative to the Fermi level, with the special points marked. With spin, up is solid and down is dashed |
 | `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | the bands of a supercell unfolded onto the path of a primitive cell. Each state is a dot whose area is `size` times its spectral weight, and states with a weight below 1 % are left out. With spin, up and down have two colors |
 | `electronic_dos(result, *, ax=None)` | an electronic density of states with the energy upward, to stand beside a band structure. With spin, up is to the right and down to the left |

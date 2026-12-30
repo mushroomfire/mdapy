@@ -107,6 +107,7 @@ class _PairCalculator(Calculator):
     """A pair potential computed natively from tables of coefficients."""
 
     _takes_wider_lists = True
+    _concurrent = True
     # on one thread under MPI, each pair once among the processes
     _pairs_once = True
     # takes the pairs of a list by _summed, once each on one thread

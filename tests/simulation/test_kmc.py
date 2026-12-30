@@ -31,7 +31,8 @@ from mdapy.simulation import (
     minimize,
     neb,
 )
-from mdapy.simulation._kmc import _choose, _confidence
+from mdapy.simulation._kmc import _choose
+from mdapy.simulation._kmc_events import _confidence
 from mdapy.units import BOLTZMANN
 from simulation.test_neb import Energies, MullerBrown, atom, muller_brown, newton
 

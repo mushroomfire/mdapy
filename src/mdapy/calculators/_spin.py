@@ -190,6 +190,7 @@ class SpinHamiltonian(Calculator):
     implemented = frozenset({"energy", "forces", "virial", MFORCES})
     elements = None
     _takes_wider_lists = True
+    _concurrent = True
     # no species: on the GPU an Overlay takes those of its other potentials
     _any_species = True
 

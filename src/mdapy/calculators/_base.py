@@ -214,6 +214,10 @@ class Calculator(ABC):
     # cutoff of each pair, so that the dynamics can give it the list with its
     # skin as it is between two builds, the pairs in the same order
     _takes_wider_lists: bool = False
+    # whether on the processor several threads of Python may call compute at once,
+    # each computing on its own, as MDAPY's potentials do; not one with a program or
+    # a state behind it
+    _concurrent: bool = False
     # whether WITHOUT_ENERGY is for it, which the dynamics tells no other: a class
     # that asks another calculator and adds to its energy needs one at every step
     _leaves_energy_out: bool = False

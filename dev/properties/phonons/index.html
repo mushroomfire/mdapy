@@ -1213,6 +1213,8 @@
       
         
       
+        
+      
     
     
     
@@ -1648,6 +1650,34 @@
     
   
     Self-consistent phonons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phonon-line-shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Line shapes of phonons
   
 
     
@@ -2554,7 +2584,7 @@ otherwise.</p>
 <td>the frequencies in THz at one or K wave vectors, in ascending order. Imaginary frequencies appear as negative numbers. <code>direction</code> matters only at Γ in <a href="#polar-crystals">polar crystals</a></td>
 </tr>
 <tr>
-<td><code>modes(q)</code></td>
+<td><code>modes(q, *, direction=None)</code></td>
 <td>tuple of float64 and complex128 arrays</td>
 <td>the frequencies, and the polarization vector of each mode, of shape (3n, n, 3) or (K, 3n, n, 3)</td>
 </tr>

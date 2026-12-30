@@ -3631,6 +3631,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <a href="../../properties/phonon-line-shapes/">line shapes of phonons</a>. <code>line_shapes</code> computes how
+  the scattering of three phonons broadens and shifts the line of each mode, at any wave vector or
+  along a path, from the third order force constants. <code>PhononLineShapes.spectral</code> is the spectral
+  function, which <code>plot.phonon_spectral_function</code> and <code>plot.phonon_line_shape</code> draw. The shift does
+  not contain the fourth order or the thermal expansion.</li>
+<li>New: <code>Phonons.modes</code> takes a <code>direction</code>, as <code>Phonons.frequencies</code> does, for the modes at Γ of a
+  polar crystal.</li>
 <li><a href="../../properties/heat-transport/">Thermal conductivity from phonons</a> now covers more than three
   phonons scattering in a perfect crystal. <code>thermal_conductivity</code> includes isotopes and random alloys
   with <code>mass_variances</code>, grain boundaries with <code>boundary</code>, and polar crystals with <code>phonons</code>.

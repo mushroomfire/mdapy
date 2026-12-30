@@ -284,6 +284,7 @@ it first. The links below are the Markdown of the pages.
 - [Bond stiffness](https://mushroomfire.github.io/mdapy/dev/properties/bond-stiffness.md): `bond_stiffness` describes the vibrations of an alloy by springs along and across its bonds.
 - [Phonons at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-phonons.md): In a hot crystal, the atoms move so far from their places that their vibrations are no longer harmonic, and the crystal has expanded.
 - [Self-consistent phonons](https://mushroomfire.github.io/mdapy/dev/properties/self-consistent-phonons.md): `self_consistent_phonons` computes the phonons of a crystal at a temperature with quantum statistics, so it includes the zero point motion of the atoms.
+- [Line shapes of phonons](https://mushroomfire.github.io/mdapy/dev/properties/phonon-line-shapes.md): In a harmonic crystal, every phonon lives forever and has one sharp frequency.
 
 ## Properties: Thermal conductivity
 

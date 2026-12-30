@@ -3073,7 +3073,19 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td><code>gamma</code></td>
-<td>of <code>ThermalConductivity</code>: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth</td>
+<td>of <code>ThermalConductivity</code> and <code>PhononLineShapes</code>: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth</td>
+</tr>
+<tr>
+<td>self energy, <code>self_energy</code></td>
+<td>of a phonon: Δ − iΓ (THz) as a function of the frequency, by which its scattering shifts (Δ) and broadens (Γ) its line; the bubble diagram of the third order force constants in <code>PhononLineShapes</code>, from <code>line_shapes</code>. See <a href="../../properties/phonon-line-shapes/">Line shapes of phonons</a></td>
+</tr>
+<tr>
+<td><code>shift_bubble</code></td>
+<td>of <code>PhononLineShapes</code>: the shift of a phonon at its harmonic frequency by the bubble alone (THz), without the fourth order and the thermal expansion. See <a href="../../properties/phonon-line-shapes/#what-the-shift-contains">Line shapes of phonons</a></td>
+</tr>
+<tr>
+<td>spectral function of a phonon</td>
+<td>the shape of the line of a mode, with an integral of one: <code>PhononLineShapes.spectral</code>. See <a href="../../properties/phonon-line-shapes/#definition">Line shapes of phonons</a></td>
 </tr>
 <tr>
 <td><code>gamma_masses</code>, <code>gamma_boundary</code></td>

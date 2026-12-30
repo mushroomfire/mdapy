@@ -3073,7 +3073,19 @@
 </tr>
 <tr>
 <td><code>gamma</code></td>
-<td><code>ThermalConductivity</code> 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半</td>
+<td><code>ThermalConductivity</code> 和 <code>PhononLineShapes</code> 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半</td>
+</tr>
+<tr>
+<td>自能、<code>self_energy</code>（self energy）</td>
+<td>声子的 Δ − iΓ（THz），是频率的函数：散射通过 Δ 使谱线移动，通过 Γ 使谱线展宽。<code>PhononLineShapes</code> 中是三阶力常数的气泡图，来自 <code>line_shapes</code>。见<a href="../../properties/phonon-line-shapes/">声子的线形</a></td>
+</tr>
+<tr>
+<td><code>shift_bubble</code></td>
+<td><code>PhononLineShapes</code> 中：只由气泡图引起的声子频移，取在简谐频率处（THz），不含四阶力常数和热膨胀的贡献。见<a href="../../properties/phonon-line-shapes/#what-the-shift-contains">声子的线形</a></td>
+</tr>
+<tr>
+<td>声子的谱函数（spectral function of a phonon）</td>
+<td>一个模式的谱线形状，积分为 1：<code>PhononLineShapes.spectral</code>。见<a href="../../properties/phonon-line-shapes/#definition">声子的线形</a></td>
 </tr>
 <tr>
 <td><code>gamma_masses</code>、<code>gamma_boundary</code></td>
@@ -4496,7 +4508,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from c4a65ec933dd -->
+<!-- translated from ebc9cfa009a7 -->
 
 
 

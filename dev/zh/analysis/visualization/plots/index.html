@@ -2697,6 +2697,14 @@
 <td>超胞的<a href="../../../properties/phonon-unfolding/">声子谱函数</a>沿小晶胞路径的色图，每个模式用 <code>sigma</code> THz 展宽。<code>element</code> 只画一种元素的部分，<code>vmax</code> 是最后一种颜色对应的值</td>
 </tr>
 <tr>
+<td><code>phonon_spectral_function(result, *, ax=None, temperature=None, frequencies=None, broadening=0.03, vmax=None, cmap="viridis")</code></td>
+<td>晶体在一个温度下的<a href="../../../properties/phonon-line-shapes/">声子谱函数</a>沿路径的色图，对各模式求和，每条谱线用半宽为 <code>broadening</code> THz 的Lorentz 函数展宽。<code>vmax</code> 是最后一种颜色对应的值</td>
+</tr>
+<tr>
+<td><code>phonon_line_shape(result, q, mode, *, ax=None, frequencies=None, broadening=0.0)</code></td>
+<td>一个模式在各个温度下的<a href="../../../properties/phonon-line-shapes/">谱线</a>，点线标出简谐频率。<code>q</code> 和 <code>mode</code> 是波矢和模式的索引</td>
+</tr>
+<tr>
 <td><code>electronic_bands(result, *, ax=None, color=None)</code></td>
 <td>沿路径的电子能量，相对于 Fermi 能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线</td>
 </tr>
@@ -2804,7 +2812,7 @@
 <li><code>elastic_surface</code>：matplotlib 不认识色图，或者坐标轴不是三维的；</li>
 <li><code>elastic_section</code>：<code>normal</code> 不是三个有限数，或者为零。</li>
 </ul>
-<!-- translated from 1c214dd57a51 -->
+<!-- translated from 03006c3b02ef -->
 
 
 

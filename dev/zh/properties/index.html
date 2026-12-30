@@ -1215,6 +1215,8 @@
       
         
       
+        
+      
     
     
     
@@ -1963,6 +1965,7 @@
 <li><strong><a href="bond-stiffness/">键刚度</a></strong> 每种键的刚度，由此可得元素任意排布时的声子。<code>bond_stiffness</code></li>
 <li><strong><a href="thermal-phonons/">有限温度下的声子</a></strong> 由分子动力学中原子的运动得到。<code>thermal_phonons</code> · <em>MD</em></li>
 <li><strong><a href="self-consistent-phonons/">自洽声子</a></strong> 按量子统计计算给定温度下的声子，也适用于静止时不稳定的晶体。<code>self_consistent_phonons</code></li>
+<li><strong><a href="phonon-line-shapes/">声子的线形</a></strong> 由三声子散射计算每个模式的线宽、频移和谱函数。<code>line_shapes</code></li>
 </ul>
 </div>
 <h2 id="thermal-conductivity">热导率<a class="headerlink" href="#thermal-conductivity" title="Permanent link">&para;</a></h2>
@@ -2037,7 +2040,7 @@
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>这些函数在五个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
 <p>下面的示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from e841c1ea20dc -->
+<!-- translated from b7af75f9f44f -->
 
 
 

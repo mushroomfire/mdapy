@@ -1215,6 +1215,8 @@
       
         
       
+        
+      
     
     
     
@@ -1650,6 +1652,34 @@
     
   
     自洽声子
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phonon-line-shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    声子的线形
   
 
     
@@ -2515,7 +2545,7 @@
 <td>一个或 K 个波矢处的频率，单位 THz，按升序排列。虚频以负数表示。<code>direction</code> 只在<a href="#polar-crystals">极性晶体</a>的 Γ 处起作用</td>
 </tr>
 <tr>
-<td><code>modes(q)</code></td>
+<td><code>modes(q, *, direction=None)</code></td>
 <td>float64 和 complex128 数组的元组</td>
 <td>频率，以及每个模式的极化矢量，形状为 (3n, n, 3) 或 (K, 3n, n, 3)</td>
 </tr>
@@ -3128,7 +3158,7 @@ e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j
 \qquad r = \frac{c}{2}(\varepsilon_\parallel - 1).
 \]</div>
 <p>其中 <span class="arithmatex">\(\mathbf G\)</span> 和 <span class="arithmatex">\(\mathbf K\)</span> 在面内，位于一个圆内，圆中约有 300 个这样的矢量。<span class="arithmatex">\(\varepsilon_\parallel\)</span> 是高度为 <span class="arithmatex">\(c\)</span> 的周期盒子的介电张量的面内分量，<span class="arithmatex">\(r\)</span> 是薄片的屏蔽长度，它不依赖于 <span class="arithmatex">\(c\)</span>。<strong>K</strong> = 0 的项为零，因此 Γ 处的频率不依赖于方向。</p>
-<!-- translated from 98840c8f60f1 -->
+<!-- translated from b0dfaa2573df -->
 
 
 

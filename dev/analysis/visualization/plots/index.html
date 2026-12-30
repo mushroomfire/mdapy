@@ -2710,6 +2710,14 @@ axes. Functions with <code>options</code> pass them to <code>ax.plot</code>, for
 <td>a map of the <a href="../../../properties/phonon-unfolding/">spectral function of the phonons</a> of a supercell along the path of a small cell, each mode broadened by <code>sigma</code> THz. <code>element</code> draws the part of one element, and <code>vmax</code> is the value of the last color</td>
 </tr>
 <tr>
+<td><code>phonon_spectral_function(result, *, ax=None, temperature=None, frequencies=None, broadening=0.03, vmax=None, cmap="viridis")</code></td>
+<td>a map of the <a href="../../../properties/phonon-line-shapes/">spectral function of the phonons</a> of a crystal along a path at one temperature, summed over the modes, each line broadened by a Lorentzian of half width <code>broadening</code> THz. <code>vmax</code> is the value of the last color</td>
+</tr>
+<tr>
+<td><code>phonon_line_shape(result, q, mode, *, ax=None, frequencies=None, broadening=0.0)</code></td>
+<td>the <a href="../../../properties/phonon-line-shapes/">line</a> of one mode at every temperature, with a dotted line at its harmonic frequency. <code>q</code> and <code>mode</code> are the indices of the wave vector and of the mode</td>
+</tr>
+<tr>
 <td><code>electronic_bands(result, *, ax=None, color=None)</code></td>
 <td>the energies of the electrons along a path relative to the Fermi level, with the special points marked. With spin, up is solid and down is dashed</td>
 </tr>

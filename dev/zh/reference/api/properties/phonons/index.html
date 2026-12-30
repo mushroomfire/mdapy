@@ -2313,6 +2313,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#line-shapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Line shapes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Line shapes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.line_shapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        line_shapes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.PhononLineShapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PhononLineShapes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PhononLineShapes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.PhononLineShapes.spectral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spectral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#phonons-at-finite-temperature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3364,6 +3420,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#line-shapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Line shapes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Line shapes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.line_shapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        line_shapes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.PhononLineShapes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PhononLineShapes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PhononLineShapes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.PhononLineShapes.spectral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spectral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#phonons-at-finite-temperature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3992,7 +4104,7 @@ as negative.</p>
 
 
 <a href="#mdapy.properties.phonons.Phonons.modes" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">modes</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">modes</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4026,6 +4138,23 @@ lattice vectors of the cell.</p>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>direction</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) the direction from which Γ is approached, as in
+<code>frequencies</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>
@@ -9115,6 +9244,622 @@ cutoff.</p>
                 <p>If the cell has no element column, a bond is of a pair of
 elements and a shell that the springs do not hold, or the
 supercell is not valid or too small for the shells.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="line-shapes">Line shapes<a class="headerlink" href="#line-shapes" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.phonons.line_shapes" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">line_shapes</span>
+
+
+<a href="#mdapy.properties.phonons.line_shapes" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">line_shapes</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">51</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>The widths, the shifts and the shapes of the lines of the phonons of a
+crystal by their scattering in threes, the bubble diagram of the third
+order force constants, at any wave vectors.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>constants</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ForceConstants
+
+
+  
+      dataclass
+   (mdapy.properties._force_constants.ForceConstants)" href="#mdapy.properties.phonons.ForceConstants">ForceConstants</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Second and third order force constants of a crystal periodic in every
+direction, each atom with an element or a mass, such as those of
+<code>force_constants</code> with <code>cutoff_third</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperatures</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperatures in K, zero or positive.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector, of a
+mesh through Γ, of the phonons that those at <code>q</code> scatter with.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A wave vector or (Q, 3) wave vectors, in units of the reciprocal
+lattice vectors of the cell, on the mesh or not. Either these or a
+<code>path</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code>str or sequence of sequences of (str, array_like)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A path through the Brillouin zone, as <code>Phonons.band_structure</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>points</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors on each line of the path, its ends included.
+Default 51.</p>
+              </div>
+            </td>
+            <td>
+                  <code>51</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>step</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Spacing in THz of the frequencies at which the imaginary part is
+computed and between which it is taken as straight; default the
+highest frequency of the mesh over 200, and no more than a fifth of
+<code>sigma</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in THz of a Gaussian that stands for the conservation of
+energy in each scattering; by default the linear tetrahedron method,
+as in <code>thermal_conductivity</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>phonons</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Phonons of the same cell to take in place of those of the second
+order force constants, such as those of a polar crystal,
+<code>constants.phonons().with_dielectric(epsilon, born_charges)</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>symmetry</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Compute only the scatterings that differ by the symmetry of the
+crystal, found by spglib. Default None, which means True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the number of wave vectors
+computed.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the calculation, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="PhononLineShapes
+
+
+  
+      dataclass
+   (mdapy.properties._line_shapes.PhononLineShapes)" href="#mdapy.properties.phonons.PhononLineShapes">PhononLineShapes</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The half widths and the shifts of the modes at each wave vector and
+temperature, and their self energies on a grid of frequencies, from
+which its method <code>spectral</code> computes the shapes of the lines.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the force constants have no third order, the box is not periodic
+in every direction, an atom has no mass, a temperature is negative,
+the mesh is not positive integers, both or none of q and path are
+given or they are not wave vectors, step or sigma is not positive, or
+the phonons are those of another cell.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.phonons.PhononLineShapes" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">PhononLineShapes</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.phonons.PhononLineShapes" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">PhononLineShapes</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">shift_bubble</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">self_energy</span><span class="p">,</span> <span class="n">distances</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">())</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The self energy Δ - iΓ of phonons by their scattering in threes, the
+bubble diagram, at each temperature and wave vector: what broadens and
+shifts the line of each mode.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.temperatures">temperatures</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T,) float64 temperatures in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.q">q</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3) float64 wave vectors in units of the reciprocal lattice vectors
+of the cell.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.frequencies">frequencies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3n) float64 harmonic frequencies in THz, ascending at each wave
+vector.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.gamma">gamma</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, Q, 3n) float64 Γ of each mode at its harmonic frequency in THz,
+half the full width of its line at half of the height; as that of
+<code>ThermalConductivity</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.shift_bubble">shift_bubble</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, Q, 3n) float64 Δ of each mode at its harmonic frequency in THz:
+the shift of its line by the bubble alone.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.grid">grid</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F,) float64 frequencies in THz from zero, equally spaced, to above
+the highest at which Γ is not zero.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.self_energy">self_energy</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, Q, 3n, F) complex128 the self energy Δ - iΓ of each mode by the
+bubble at each frequency of <code>grid</code> in THz.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.distances">distances</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q,) float64 distance of each wave vector along the path in 1/Å; None
+for wave vectors given by <code>q</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononLineShapes.labels">labels</span></code></td>
+            <td>
+                  <code>tuple of (float64, str)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The distance and the label of each special point of the path.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.PhononLineShapes.spectral" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">spectral</span>
+
+
+<a href="#mdapy.properties.phonons.PhononLineShapes.spectral" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">spectral</span><span class="p">(</span><span class="n">frequencies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The spectral function of each mode, whose integral from zero to
+infinity is one.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>frequencies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(M,) frequencies in THz. Default <code>grid</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>broadening</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Half the full width in THz at half of the height of a Lorentzian
+that the spectral function is convolved with, such as the
+resolution of an instrument. Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, Q, 3n, M) float64 the spectral function per THz; zero for
+modes of zero or imaginary frequency.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the frequencies are not a list of numbers or the broadening is
+negative.</p>
               </div>
             </td>
           </tr>

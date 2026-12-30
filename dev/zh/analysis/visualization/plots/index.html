@@ -2663,6 +2663,10 @@
 <td>声子态密度，频率向上，便于放在能带图旁边；用 <code>projected</code> 时还有晶胞中每个原子的</td>
 </tr>
 <tr>
+<td><code>unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")</code></td>
+<td>超胞的<a href="../../../properties/phonon-unfolding/">声子谱函数</a>沿小晶胞路径的色图，每个模式用 <code>sigma</code> THz 展宽。<code>element</code> 只画一种元素的部分，<code>vmax</code> 是最后一种颜色对应的值</td>
+</tr>
+<tr>
 <td><code>electronic_bands(result, *, ax=None, color=None)</code></td>
 <td>沿路径的电子能量，相对于 Fermi 能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线</td>
 </tr>
@@ -2769,7 +2773,7 @@
 <li><code>elastic_surface</code>：matplotlib 不认识色图，或者坐标轴不是三维的；</li>
 <li><code>elastic_section</code>：<code>normal</code> 不是三个有限数，或者为零。</li>
 </ul>
-<!-- translated from fcf7b4410aab -->
+<!-- translated from 2673f529a67b -->
 
 
 

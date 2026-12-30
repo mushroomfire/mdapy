@@ -279,6 +279,7 @@ it first. The links below are the Markdown of the pages.
 ## Properties: Phonons
 
 - [Phonons](https://mushroomfire.github.io/mdapy/dev/properties/phonons.md): The atoms of a crystal vibrate around their places, and the vibrations travel through it as waves, the phonons.
+- [Unfolded phonons](https://mushroomfire.github.io/mdapy/dev/properties/phonon-unfolding.md): In an alloy or a crystal with a defect, no small cell repeats.
 - [Force constants](https://mushroomfire.github.io/mdapy/dev/properties/force-constants.md): Force constants tell how the force on one atom changes when another atom moves.
 - [Bond stiffness](https://mushroomfire.github.io/mdapy/dev/properties/bond-stiffness.md): `bond_stiffness` describes the vibrations of an alloy by springs along and across its bonds.
 - [Phonons at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-phonons.md): In a hot crystal, the atoms move so far from their places that their vibrations are no longer harmonic, and the crystal has expanded.

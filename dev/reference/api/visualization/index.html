@@ -2610,6 +2610,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.unfolded_phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unfolded_phonons
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.visualization.plot.electronic_dos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3781,6 +3792,17 @@
     <span class="md-ellipsis">
       
         unfolded_bands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.visualization.plot.unfolded_phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unfolded_phonons
       
     </span>
   </a>
@@ -9553,6 +9575,180 @@ with spin, up blue and down orange-red.</p>
             </td>
             <td>
                   <code>4.0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>Axes</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.visualization.plot.unfolded_phonons" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">unfolded_phonons</span>
+
+
+<a href="#mdapy.visualization.plot.unfolded_phonons" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">unfolded_phonons</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">frequencies</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'viridis'</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The spectral function of the phonons of a supercell along the path of a
+primitive cell, a <code>mdapy.properties.phonons.UnfoldedPhonons</code>, as a map of
+colors, the frequencies upward, with the special points marked and labeled.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>result</code>
+            </td>
+            <td>
+                  <code>UnfoldedPhonons</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The unfolded phonons.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ax</code>
+            </td>
+            <td>
+                  <code>Axes</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The axes.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>frequencies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The frequencies in THz of the map. Default 501 from 0, or a little
+below the lowest imaginary frequency, to a little above the highest.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in THz of a Gaussian for each mode. Default 0.1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>element</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The part of the atoms of this element alone; where it is negative it
+has the color of 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>vmax</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The value of the last color. Default the largest value.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cmap</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The colormap. Default "viridis".</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;viridis&#39;</code>
             </td>
           </tr>
       </tbody>

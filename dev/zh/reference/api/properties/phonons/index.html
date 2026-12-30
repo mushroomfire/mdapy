@@ -1887,6 +1887,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.unfold" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unfold
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.irreps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        irreps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.displace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        displace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.dos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1921,6 +1954,45 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.UnfoldedPhonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UnfoldedPhonons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="UnfoldedPhonons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.UnfoldedPhonons.spectral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spectral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.PhononIrreps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PhononIrreps
+      
+    </span>
+  </a>
   
 </li>
         
@@ -2727,6 +2799,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.unfold" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unfold
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.irreps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        irreps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.displace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        displace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.dos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2761,6 +2866,45 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.UnfoldedPhonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UnfoldedPhonons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="UnfoldedPhonons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.UnfoldedPhonons.spectral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spectral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.PhononIrreps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PhononIrreps
+      
+    </span>
+  </a>
   
 </li>
         
@@ -4134,6 +4278,434 @@ frequencies and the labels of the special points.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="mdapy.properties.phonons.Phonons.unfold" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">unfold</span>
+
+
+<a href="#mdapy.properties.phonons.Phonons.unfold" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">unfold</span><span class="p">(</span><span class="n">primitive</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">51</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The phonons of a supercell, such as an alloy or a crystal with a
+defect, unfolded onto a path through the Brillouin zone of a primitive
+cell: at each wave vector of the path every mode of the supercell,
+weighed by the part of it that has the translational symmetry of the
+primitive cell at that wave vector.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>primitive</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The primitive cell, whose lattice vectors the box of <code>cell</code> is an
+integer combination of, with its atoms on the sites of the ideal
+crystal; its elements and masses do not count but for "auto". Each
+atom of <code>cell</code> belongs to the site it is nearest, wherever the
+crystal as a whole lies.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>path</code>
+            </td>
+            <td>
+                  <code>str or sequence of sequences of (str, array_like)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As <code>band_structure</code>, in the primitive cell: "auto", "sc",
+"fcc", "bcc" or "hexagonal", or the sections of a path in units
+of its reciprocal lattice vectors.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>points</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors on each line, its ends included.
+Default 51.</p>
+              </div>
+            </td>
+            <td>
+                  <code>51</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="UnfoldedPhonons
+
+
+  
+      dataclass
+   (mdapy.properties._unfolding.UnfoldedPhonons)" href="#mdapy.properties.phonons.UnfoldedPhonons">UnfoldedPhonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The wave vectors, their distances, the frequencies of the
+supercell, their spectral weights, the part of each element and the
+labels of the special points.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a primitive cell without atoms or of which the box of <code>cell</code>
+is not a supercell, two atoms nearest the same site, a path as
+<code>band_structure</code> refuses it, or fewer than 2 points.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.Phonons.irreps" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">irreps</span>
+
+
+<a href="#mdapy.properties.phonons.Phonons.irreps" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">irreps</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The irreducible representations of the modes at a wave vector: how
+many modes have each frequency by symmetry and how they turn into each
+other under the operations that keep the wave vector; at Γ also their
+Mulliken labels and which of them light can excite or scatter from.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) a wave vector in units of the reciprocal lattice vectors of
+the cell.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="PhononIrreps
+
+
+  
+      dataclass
+   (mdapy.properties._irreps.PhononIrreps)" href="#mdapy.properties.phonons.PhononIrreps">PhononIrreps</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The representations in the order of their frequencies, those of the
+dynamical matrix averaged over the operations.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a wave vector that is not three numbers, or a cell that is not
+primitive.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.Phonons.displace" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">displace</span>
+
+
+<a href="#mdapy.properties.phonons.Phonons.displace" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">displace</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">amplitude</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">phase</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>A supercell with its atoms displaced along a mode, or along the sum
+of several.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) the wave vector of the mode, or (K, 3) those of K modes, in
+units of the reciprocal lattice vectors of the cell.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mode</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The mode, or K of them, by its place in <code>frequencies(q)</code>, from 0.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>amplitude</code>
+            </td>
+            <td>
+                  <code>float64 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How far in Å the atom that moves most along the mode goes from its
+place; one number, or one for each mode.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>phase</code>
+            </td>
+            <td>
+                  <code>float64 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The phase of the wave in radians, one number or one for each mode;
+from 0 to 2π it goes through one period of the vibration.
+Default 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As that of <code>phonons</code>. Default the fewest repeats of the cell along
+each of its vectors, up to 24, that hold whole waves.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The supercell, its atoms cell by cell in the order of <code>cell</code> with
+all its columns.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For wave vectors that are not three numbers each, a mode that is
+not an integer from 0 to 3n - 1, amplitudes or phases that are not
+finite, numbers of them that do not match, or a supercell that does
+not hold whole waves.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="mdapy.properties.phonons.Phonons.dos" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">dos</span>
 
@@ -4527,6 +5099,487 @@ imaginary frequencies on the mesh.</p>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.phonons.UnfoldedPhonons" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">UnfoldedPhonons</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.phonons.UnfoldedPhonons" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">UnfoldedPhonons</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">projected</span><span class="p">,</span> <span class="n">elements</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The phonons of a supercell along a path through the Brillouin zone of a
+primitive cell, each mode with its spectral weight there.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.UnfoldedPhonons.q">q</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, 3) float64 wave vectors in units of the reciprocal lattice vectors
+of the primitive cell.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.UnfoldedPhonons.distances">distances</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P,) float64 distance of each wave vector along the path, in 1/Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.UnfoldedPhonons.frequencies">frequencies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, 3N) float64 frequencies of the supercell in THz, ascending at each
+wave vector; imaginary ones as negative.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.UnfoldedPhonons.weights">weights</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, 3N) float64 the spectral weight of each mode at the wave vector,
+from 0 to 1: the part of it with the translational symmetry of the
+primitive cell at that wave vector.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.UnfoldedPhonons.projected">projected</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, 3N, E) float64 the part of each weight that belongs to the atoms of
+each element, which add up to it; negative for an element that moves
+against the rest. E is 0 without elements.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.UnfoldedPhonons.elements">elements</span></code></td>
+            <td>
+                  <code>tuple of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The E elements of <code>projected</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.UnfoldedPhonons.labels">labels</span></code></td>
+            <td>
+                  <code>tuple of (float64, str)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The distance and the label of each special point.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.UnfoldedPhonons.spectral" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">spectral</span>
+
+
+<a href="#mdapy.properties.phonons.UnfoldedPhonons.spectral" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">spectral</span><span class="p">(</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The spectral function: the weight of the modes near each frequency
+at each wave vector.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>frequencies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(F,) frequencies in THz.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sigma</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Width in THz of a Gaussian for each mode. Default 0.1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>element</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The part of the atoms of this element alone. Default all atoms.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(P, F) float64 weights per THz.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a sigma that is not positive, or an element that is not among
+<code>elements</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.phonons.PhononIrreps" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">PhononIrreps</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.phonons.PhononIrreps" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">PhononIrreps</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">point_group</span><span class="p">,</span> <span class="n">rotations</span><span class="p">,</span> <span class="n">translations</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">dimensions</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">characters</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">infrared</span><span class="p">,</span> <span class="n">raman</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Result
+
+
+  
+      dataclass
+   (mdapy.core.result.Result)" href="../../utilities/#mdapy.core.Result">Result</a></code></p>
+
+
+
+        <p>The irreducible representations of the phonons at a wave vector, those
+of its little group, the G symmetry operations of the crystal that keep it.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.q">q</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3,) float64 the wave vector in units of the reciprocal lattice vectors
+of the cell.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.point_group">point_group</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The Hermann–Mauguin symbol of the rotations of the little group, such
+as "m-3m".</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.rotations">rotations</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(G, 3, 3) float64 the rotations of the little group, acting on
+Cartesian column vectors.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.translations">translations</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(G, 3) float64 their translations in Å: operation g moves the point r
+to <code>rotations[g] @ r + translations[g]</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.frequencies">frequencies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(I,) float64 the frequency in THz of the modes of each representation,
+ascending; imaginary ones as negative.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.dimensions">dimensions</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(I,) int64 the number of modes of each.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.first">first</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(I,) int64 the first of these modes in the order of
+<code>Phonons.frequencies</code>; the others follow it.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.characters">characters</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(I, G) complex128 the character of each representation for each
+operation, with the phases of the translations.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.labels">labels</span></code></td>
+            <td>
+                  <code>tuple of str or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The Mulliken label of each representation at Γ, such as "T1u"; None at
+other wave vectors.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.PhononIrreps.infrared, raman">infrared, raman</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(I,) bool whether symmetry lets infrared light excite the modes of
+each representation, and whether it lets light scatter from them, at
+Γ; False for the translations of the crystal. None at other wave
+vectors.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 

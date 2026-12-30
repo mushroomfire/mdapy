@@ -3024,6 +3024,14 @@
 <td>模式的 −(V/ω) dω/dV，来自 <code>Phonons.gruneisen</code></td>
 </tr>
 <tr>
+<td>声子反折叠（unfolded phonons）</td>
+<td>把超胞（合金或含缺陷晶体）的模式放到小晶胞布里渊区中的路径上，每个模式在该处带有谱权重：<code>UnfoldedPhonons</code>，来自 <code>Phonons.unfold</code>。详见<a href="../../properties/phonon-unfolding/">声子反折叠</a></td>
+</tr>
+<tr>
+<td>不可约表示（irreducible representation）</td>
+<td>一个波矢处的模式：同一频率的模式在保持该波矢的晶体对称操作下怎样互相变换；在 Γ 处带有 Mulliken 标记，例如 T1u：<code>PhononIrreps</code>，来自 <code>Phonons.irreps</code>。详见<a href="../../properties/phonons/#irreducible-representations">声子</a></td>
+</tr>
+<tr>
 <td>热位移（thermal displacements）</td>
 <td>晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 <code>Phonons.thermal_displacements</code></td>
 </tr>
@@ -4440,7 +4448,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 59188e012dc5 -->
+<!-- translated from 76077b7a40dd -->
 
 
 

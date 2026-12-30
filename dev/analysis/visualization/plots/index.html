@@ -2676,6 +2676,10 @@ axes. Functions with <code>options</code> pass them to <code>ax.plot</code>, for
 <td>a phonon density of states with the frequency upward, to stand beside a band structure; with <code>projected</code> also that of each atom of the cell</td>
 </tr>
 <tr>
+<td><code>unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")</code></td>
+<td>a map of the <a href="../../../properties/phonon-unfolding/">spectral function of the phonons</a> of a supercell along the path of a small cell, each mode broadened by <code>sigma</code> THz. <code>element</code> draws the part of one element, and <code>vmax</code> is the value of the last color</td>
+</tr>
+<tr>
 <td><code>electronic_bands(result, *, ax=None, color=None)</code></td>
 <td>the energies of the electrons along a path relative to the Fermi level, with the special points marked. With spin, up is solid and down is dashed</td>
 </tr>

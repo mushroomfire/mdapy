@@ -4,7 +4,8 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Elastic constants: from the stress under small strains at 0 K, under
-pressure, of third order from finite strains, at finite temperature in the quasi-harmonic approximation, and from molecular dynamics.
+pressure, of third order from finite strains, at finite temperature in the
+quasi-harmonic approximation, and from molecular dynamics.
 
 >>> from mdapy.properties.elastic import elastic_constants
 """

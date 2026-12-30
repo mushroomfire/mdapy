@@ -131,7 +131,7 @@ MDAPY finds the strains that are needed from the symmetry of the crystal. A cubi
 as copper or silicon needs 9 cells, hcp needs 19, and a crystal without symmetry 45. The
 symmetry works for every crystal class.
 
-**With DFT.** Two things matter:
+**With DFT.** Three things matter:
 
 - The constants of third order come from second differences of the stress, which enlarge its
   noise. With an error of 0.001 GPa in each stress, the constants of a cubic crystal are uncertain
@@ -140,6 +140,9 @@ symmetry works for every crystal class.
 - [`DFT`](../dft/dft.md) keeps the k-point mesh of `system` for all strains and all pressures. If
   you compress the crystal by a lot, choose a mesh that is dense enough for the smallest cell.
   `VASP` does not keep the mesh, so give it `kpoints`.
+- For the third order, the atoms of the crystal without strain relax until their forces are below
+  1 % of `max_force`. If the atoms are free to move and the forces are not that exact, set a
+  larger `max_force`.
 
 **With a potential that ends abruptly at its cutoff**, neighbors that cross the cutoff under the
 strains spoil the third order more than the second. The estimated errors show it: they no longer

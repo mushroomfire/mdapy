@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike
 
+from mdapy import units
 from mdapy.analysis._symmetry import _rotations, _with_moments
 from mdapy.calculators._base import Calculator, for_small_strains
 from mdapy.core.box import Box
@@ -26,6 +27,13 @@ _VOIGT = np.array([[0, 5, 4], [5, 1, 3], [4, 3, 2]])
 # a shear component of the compliance in Voigt order holds its tensor entry
 # twice, as an engineering strain is twice the tensor one
 _HALF_SHEAR = np.array([1.0, 1.0, 1.0, 0.5, 0.5, 0.5])
+# a strain in Voigt order times these is a tensor of the same norm as the six
+# numbers, whose rotations are orthogonal
+_ORTHONORMAL = np.array([1.0, 1.0, 1.0, *3 * [np.sqrt(0.5)]])
+# makes of constants in Voigt order a matrix with the eigenvalues of the tensor
+_TENSORIAL = 1 / np.outer(_ORTHONORMAL, _ORTHONORMAL)
+# Å/ps in km/s
+_KM_PER_S = 0.1
 # the same order in the plane of a sheet
 _SHEET_PAIRS = ((0, 0), (1, 1), (0, 1))
 # N/m per GPa Å
@@ -291,6 +299,68 @@ class ElasticResult(Result):
         )
         return float(compressibility) if n.ndim == 1 else compressibility
 
+    def sound_velocities(self, system: System, direction: ArrayLike) -> np.ndarray:
+        """The velocities of the three sound waves along a direction, at rest or
+        under hydrostatic pressure.
+
+        Parameters
+        ----------
+        system : System
+            The crystal of these constants, with a ``mass`` or an ``element``
+            column, for its density.
+        direction : array_like
+            The direction (3,) float64 of the wave vector in the axes of the
+            box, of any length, or directions (N, 3) float64.
+
+        Returns
+        -------
+        numpy.ndarray
+            (3,) or (N, 3) float64 velocities in km/s, from the softest wave to
+            the stiffest; NaN for a wave against which the crystal is not
+            stable.
+
+        Raises
+        ------
+        InvalidParameter
+            For a direction of another shape, zero or not finite.
+        MissingProperty
+            If the system has neither masses nor elements.
+        """
+        n = _directions(direction)
+        c = 0.5 * (self.constants + self.constants.T)
+        tensor = c[_VOIGT[:, :, None, None], _VOIGT[None, None, :, :]]
+        christoffel = np.einsum("...j,...l,ijkl->...ik", n, n, tensor)
+        density = _minimize._masses(system).sum() / system.box.volume
+        square = np.linalg.eigvalsh(christoffel) * units.GPA_TO_EV_PER_A3 / density
+        square /= units.AMU_A2_PER_PS2_TO_EV  # Å²/ps²
+        with np.errstate(invalid="ignore"):
+            return np.sqrt(square) * _KM_PER_S
+
+    def strain_modes(self) -> tuple[np.ndarray, np.ndarray]:
+        """The strains that the crystal answers with a stress along
+        themselves, and its stiffness against each. The crystal is stable
+        against a homogeneous strain if every stiffness is positive.
+
+        Returns
+        -------
+        stiffnesses : numpy.ndarray
+            (6,) float64 eigenvalues of the elastic constants in GPa, ascending.
+        strains : numpy.ndarray
+            (6, 3, 3) float64 strain tensor of each, of norm 1.
+        """
+        values, vectors = np.linalg.eigh(
+            0.5 * (self.constants + self.constants.T) * _TENSORIAL
+        )
+        strains = np.zeros((6, 3, 3))
+        for k, (a, b) in enumerate(_PAIRS):
+            strains[:, a, b] = strains[:, b, a] = vectors[k] * _ORTHONORMAL[k]
+        return values, strains
+
+    def is_stable(self) -> bool:
+        """Whether the crystal is stable against every small homogeneous
+        strain, at rest or under hydrostatic pressure."""
+        return bool(self.strain_modes()[0][0] > 0)
+
     def universal_anisotropy(self) -> float:
         """The universal anisotropy index, zero for an isotropic crystal."""
         shear_voigt, shear_reuss = self.__shear()
@@ -390,6 +460,47 @@ def _image(
     return None
 
 
+def _check_calculator(calculator: Calculator, relax: bool) -> None:
+    """Raises for a calculator without the virial, or without what a
+    relaxation needs."""
+    needed = {"virial"} | ({"energy", "forces"} if relax else set())
+    if not needed <= calculator.implemented:
+        raise InvalidParameter(
+            f"{type(calculator).__name__} does not compute {sorted(needed)}"
+        )
+
+
+def _relaxed_stress(
+    strained: System,
+    calculator: Calculator,
+    name: str,
+    *,
+    relax: bool,
+    max_force: float,
+    max_steps: int,
+    tolerance: float | None = None,
+) -> np.ndarray:
+    """(3, 3) the stress in GPa of a strained crystal, after its atoms relaxed
+    in the strained box until their forces are below the tolerance in eV/Å:
+    by default max_force, or a part of the forces that the strain makes."""
+    if not relax:
+        return calculator.compute(strained, ("virial",)).stress
+    # the stress follows the relaxation as the forces left over those the
+    # strain makes: a fixed tolerance near those forces, as at small strains,
+    # leaves the atoms half relaxed
+    if tolerance is None:
+        made = np.abs(calculator.compute(strained, ("forces",)).forces).max()
+        tolerance = min(max_force, max(_RELATIVE * made, 1e-3 * max_force))
+    outcome = _minimize.relaxed(
+        strained, calculator, max_force=tolerance, max_steps=max_steps
+    )
+    if not outcome.converged:
+        raise InvalidParameter(
+            f"the relaxation under {name} did not converge in {max_steps} steps"
+        )
+    return outcome.stress
+
+
 def elastic_constants(
     system: System,
     calculator: Calculator,
@@ -442,11 +553,7 @@ def elastic_constants(
     sheet = _is_sheet(system.box, "elastic constants")
     if not strain > 0:
         raise InvalidParameter(f"strain must be positive, not {strain!r}")
-    needed = {"virial"} | ({"energy", "forces"} if relax else set())
-    if not needed <= calculator.implemented:
-        raise InvalidParameter(
-            f"{type(calculator).__name__} does not compute {sorted(needed)}"
-        )
+    _check_calculator(calculator, relax)
     calculator = for_small_strains(calculator, system)
     crystal = _with_moments(system, calculator)
     rotations = _rotations(_in_periodic_box(crystal) if sheet else crystal, symmetry)
@@ -465,23 +572,14 @@ def elastic_constants(
             if image is not None:
                 stresses.append(_components(image, pairs))
                 continue
-            strained = _strained(system, tensor)
-            if relax:
-                # the stress follows the relaxation as the forces left over
-                # those the strain makes: a fixed tolerance near those forces,
-                # as at small strains, leaves the atoms half relaxed
-                made = np.abs(calculator.compute(strained, ("forces",)).forces).max()
-                tolerance = min(max_force, max(_RELATIVE * made, 1e-3 * max_force))
-                outcome = _minimize.relaxed(
-                    strained, calculator, max_force=tolerance, max_steps=max_steps
-                )
-                if not outcome.converged:
-                    raise InvalidParameter(
-                        f"the relaxation under strain {k} did not converge in {max_steps} steps"
-                    )
-                stress = outcome.stress
-            else:
-                stress = calculator.compute(strained, ("virial",)).stress
+            stress = _relaxed_stress(
+                _strained(system, tensor),
+                calculator,
+                f"strain {k}",
+                relax=relax,
+                max_force=max_force,
+                max_steps=max_steps,
+            )
             known.append((tensor, stress))
             stresses.append(_components(stress, pairs))
         constants[:, k] = (stresses[0] - stresses[1]) / (2 * strain)

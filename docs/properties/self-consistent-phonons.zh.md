@@ -111,7 +111,7 @@ for temperature in (200.0, 400.0, 600.0):
 
 ### 频率的含义 { #what-the-frequencies-mean }
 
-自洽频率属于最接近真实晶体的那个简谐晶体，它们决定原子的平均运动和自由能。中子或 X 射线散射测得的频率，则与原子平均位置移动时自由能的曲率有关。这个曲率还多出两项，分别来自能量的三阶和四阶导数（[Bianco et al. (2017)](../reference/references.md#bianco2017)）。三阶导数的那一项会降低频率。二级相变表现在曲率上，在自洽频率中看不出来。MDAPY 不计算这两项，这里也不计算声子寿命。
+自洽频率属于最接近真实晶体的那个简谐晶体，它们决定原子的平均运动和自由能。中子或 X 射线散射测得的频率，则与原子平均位置移动时自由能的曲率有关。这个曲率还多出两项，分别来自能量的三阶和四阶导数（[Bianco 等 (2017)](../reference/references.md#bianco2017)）。三阶导数的那一项会降低频率。二级相变表现在曲率上，在自洽频率中看不出来。MDAPY 不计算这两项，这里也不计算声子寿命。
 
 [`thermal_phonons`](thermal-phonons.md) 用经典分子动力学的数据拟合力常数，得到的频率包含三阶导数引起的软化。因此它们低于 `self_consistent_phonons` 在 `quantum=False` 时的频率，差别与温度成正比。用 EAM 势函数计算铜时，这一差别在 75 K 最大为 0.03 THz，在 300 K 最大为 0.11 THz。
 
@@ -169,7 +169,7 @@ $$
 \Phi = \Big\langle \frac{\partial^2 V}{\partial R\,\partial R} \Big\rangle_{R,\Phi}
 $$
 
-（[Hooton (1955)](../reference/references.md#hooton1955)，[Errea et al. (2014)](../reference/references.md#errea2014)）。对高斯分布，二阶导数的这个平均，也正是用最小二乘法拟合移动后原子的受力 $f$ 所得到的 $\Phi$（[van Roekeghem et al. (2021)](../reference/references.md#vanroekeghem2021)）。所以 MDAPY 直接拟合力常数，拟合时使用晶体的对称性，并包括超胞中的所有原子对。位移的协方差为
+（[Hooton (1955)](../reference/references.md#hooton1955)，[Errea 等 (2014)](../reference/references.md#errea2014)）。对高斯分布，二阶导数的这个平均，也正是用最小二乘法拟合移动后原子的受力 $f$ 所得到的 $\Phi$（[van Roekeghem 等 (2021)](../reference/references.md#vanroekeghem2021)）。所以 MDAPY 直接拟合力常数，拟合时使用晶体的对称性，并包括超胞中的所有原子对。位移的协方差为
 
 $$
 \langle u\,u^T \rangle = M^{-1/2} \sum_\mu e_\mu \frac{\hbar}{2\omega_\mu}
@@ -178,9 +178,9 @@ $$
 
 其中 $M$ 是质量，$\omega_\mu$ 和 $e_\mu$ 是各模式的频率和极化矢量。经典情形下，两个矢量之间的因子换成 $k_B T/\omega_\mu^2$。
 
-前面各轮的构型服从不同的分布。每个构型的权重为 $\rho / \sum_k (n_k/N)\,\rho_k$，其中 $\rho$ 是当前的分布，$\rho_k$ 是第 $k$ 轮的分布，$N$ 个构型中有 $n_k$ 个来自这一轮。应力是自由能对应变的导数（[Monacelli et al. (2018)](../reference/references.md#monacelli2018)）。把构型分成十组，每次去掉一组重新计算，就得到误差。
+前面各轮的构型服从不同的分布。每个构型的权重为 $\rho / \sum_k (n_k/N)\,\rho_k$，其中 $\rho$ 是当前的分布，$\rho_k$ 是第 $k$ 轮的分布，$N$ 个构型中有 $n_k$ 个来自这一轮。应力是自由能对应变的导数（[Monacelli 等 (2018)](../reference/references.md#monacelli2018)）。把构型分成十组，每次去掉一组重新计算，就得到误差。
 
 !!! quote "请引用"
-    方法请引用 [Errea et al. (2014)](../reference/references.md#errea2014)，拟合请引用 [van Roekeghem et al. (2021)](../reference/references.md#vanroekeghem2021)。
+    方法请引用 [Errea 等 (2014)](../reference/references.md#errea2014)，拟合请引用 [van Roekeghem 等 (2021)](../reference/references.md#vanroekeghem2021)。
 
 <!-- translated from e80f8b6409b4 -->

@@ -4,7 +4,9 @@ In a crystal, phonons carry heat until they scatter with other phonons.
 `thermal_conductivity` computes how far each phonon gets, from the scattering of three
 phonons with each other, and adds up the heat that all of them carry. This is the
 relaxation-time approximation. It needs the second and third order [force
-constants](force-constants.md) of the crystal and no molecular dynamics.
+constants](force-constants.md) of the crystal and no molecular dynamics. [Masses, boundaries
+and the full solution](heat-transport.md) shows how to include isotopes, alloying atoms,
+grain boundaries and polar crystals, and how to go beyond this approximation.
 
 ```python
 import numpy as np
@@ -63,14 +65,18 @@ temperature it falls as 1/T. Right: lifetime of each mode at the irreducible wav
 
 ## Parameters
 
-`thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)`
+`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
 | `constants` | `ForceConstants` | | | the second and third order force constants of the crystal, for example from [`force_constants`](force-constants.md) with `cutoff_third`. The crystal must be periodic in every direction, and each atom needs an element or a mass |
 | `temperatures` | float64 or (T,) float64 | | K | the temperatures, positive |
 | `mesh` | int32 or (3,) int32 | | | the number of wave vectors along each reciprocal lattice vector. The mesh contains Γ |
+| `method` | str | `"relaxation"` | | `"relaxation"` for the relaxation-time approximation, or `"direct"` for the [full Boltzmann equation](heat-transport.md#direct-solution) |
 | `sigma` | float64 or `None` | `None` | THz | the width of the Gaussians that replace the conservation of energy, see [below](#conservation-of-energy). By default MDAPY uses the linear tetrahedron method |
+| `phonons` | `Phonons` or `None` | `None` | | phonons of the same cell to use instead of those of the second order, for example those of a [polar crystal](heat-transport.md#polar-crystals) |
+| `mass_variances` | bool, dict or (n,) float64 | `None` | | scattering by [isotopes and alloying atoms](heat-transport.md#masses): `True` for natural isotopes, or the variance of the mass relative to its mean squared, for each element or each atom of the cell. `None` means none |
+| `boundary` | float64 or `None` | `None` | Å | the size of the sample or of its grains, whose [boundaries](heat-transport.md#boundaries) scatter the phonons. `None` means none |
 | `symmetry` | bool or `None` | `None` | | whether to use the symmetry of the crystal, found by [spglib](../analysis/space-group.md), to compute only the irreducible wave vectors. `None` means `True` |
 | `progress` | callable | `None` | | called as `progress(done, total)` with the number of finished pieces of the calculation |
 | `cancel` | `CancelToken` | `None` | | stops the calculation at the next piece, which raises `Cancelled` |
@@ -121,15 +127,21 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 
 | Attribute | Type | Unit | Meaning |
 |---|---|---|---|
+| `method` | str | | `"relaxation"` or `"direct"` |
 | `temperatures` | (T,) float64 | K | the temperatures |
-| `kappa` | (T, 3, 3) float64 | W/(m K) | the thermal conductivity |
+| `kappa` | (T, 3, 3) float64 | W/(m K) | the thermal conductivity, from the heat that phonons carry with their group velocities |
+| `kappa_coherences` | (T, 3, 3) float64 | W/(m K) | what the [coherences](heat-transport.md#coherences) between modes add to it |
 | `q` | (Q, 3) float64 | | the irreducible wave vectors, in units of the reciprocal lattice vectors of the cell |
 | `weights` | (Q,) int64 | | how many wave vectors of the mesh each irreducible one stands for |
 | `frequencies` | (Q, 3n) float64 | THz | the frequencies |
 | `group_velocities` | (Q, 3n, 3) float64 | Å/ps | the group velocities, as from [`Phonons.group_velocities`](phonons.md#group-velocities) |
-| `gamma` | (T, Q, 3n) float64 | THz | the imaginary part of the self energy of each mode, which is half its linewidth |
-| `lifetimes` | (T, Q, 3n) float64 | ps | the lifetime of each mode, 1/(4π `gamma`). It is infinite for modes that do not scatter, and these are left out of the conductivity |
+| `gamma` | (T, Q, 3n) float64 | THz | the imaginary part of the self energy of each mode from the scattering of three phonons, which is half its linewidth |
+| `gamma_masses`, `gamma_boundary` | (Q, 3n) float64 | THz | the same from the masses and the boundaries. They are zero without these |
+| `lifetimes` | (T, Q, 3n) float64 | ps | the lifetime of each mode, 1/(4π γ), with γ the sum of these three. It is infinite for modes that do not scatter, and these are left out of the conductivity |
 | `heat_capacities` | (T, Q, 3n) float64 | eV/K | the heat capacity of each mode |
+| `mean_free_paths` | (T, Q, 3n, 3) float64 | Å | how far each mode carries its heat, as a vector. This is the group velocity times the lifetime, and in the direct solution what replaces it. It is zero for modes that do not scatter |
+| `by_mean_free_path(lengths=None)` | (M,) and (T, M, 3, 3) float64 | Å, W/(m K) | the lengths, and the [part of `kappa`](heat-transport.md#which-phonons) from modes whose mean free path is no longer than each. By default, 200 lengths between the shortest and the longest |
+| `by_frequency(frequencies=None)` | (M,) and (T, M, 3, 3) float64 | THz, W/(m K) | the same up to each frequency. By default, 200 frequencies from zero to the highest |
 
 ## Errors
 
@@ -138,7 +150,16 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 - the force constants have no third order;
 - the box is not periodic in every direction. [Sheets](sheets.md) are not supported;
 - an atom has neither element nor mass;
-- a temperature or `sigma` is not positive, or `mesh` does not consist of positive integers.
+- a temperature, `sigma` or `boundary` is not positive, or `mesh` does not consist of
+  positive integers;
+- `method` is neither of the two, or `phonons` are those of another cell;
+- `mass_variances` are negative, lack an element, or are not one for each atom of the cell;
+- the direct solution would need more than half of the memory of the machine;
+- the collision matrix of the direct solution is not positive definite, because the mesh is
+  too coarse for the temperature or `sigma` is too small.
+
+The methods `by_mean_free_path` and `by_frequency` raise it when the limits are not a list of
+numbers.
 
 It raises `Cancelled` when it is cancelled.
 

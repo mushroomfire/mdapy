@@ -258,9 +258,14 @@
 | 自洽声子（self-consistent phonons） | 给定温度下，用某个简谐晶体的原子分布计算自由能，自由能最低的那个简谐晶体的声子，可用量子或经典统计：`SelfConsistentPhonons`，来自 `self_consistent_phonons`。详见[自洽声子](../properties/self-consistent-phonons.md) |
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
-| `kappa` | 声子在弛豫时间近似下的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
+| `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
 | `gamma` | `ThermalConductivity` 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半 |
-| `lifetimes` | 声子寿命（ps），1/(4π `gamma`) |
+| `gamma_masses`、`gamma_boundary` | `ThermalConductivity` 中：与 `gamma` 相同的量，分别来自同一位点上原子质量的差别和样品的边界（THz） |
+| `mass_variances`（质量方差） | 晶体某个位点上质量的方差除以平均质量的平方，来自同位素或合金；`thermal_conductivity` 的参数，也是 `mdapy.elements` 的函数 |
+| `lifetimes` | 声子寿命（ps），1/(4π γ)，γ 是 `gamma`、`gamma_masses` 与 `gamma_boundary` 之和 |
+| 直接求解（direct solution） | 用完整的碰撞矩阵求解声子的线性化 Boltzmann 方程，碰撞也能把热量传下去：`thermal_conductivity(method="direct")`。见[质量、边界与完整求解](../properties/heat-transport.md#direct-solution) |
+| `mean_free_paths`（平均自由程） | 声子的群速度乘以寿命（Å），直接求解时是代替它的量，每个模式一个矢量 |
+| 相干贡献、`kappa_coherences`（coherences） | Wigner 理论中，波在同一波矢的两个模式之间携带的热量（W/(m K)）。见[质量、边界与完整求解](../properties/heat-transport.md#coherences) |
 | `sigma` | 高斯展宽的宽度，单位与被展宽的量相同，频率为 THz |
 | `thermal_expansion` | 体积热膨胀系数（1/K） |
 | `bulk_modulus` | 等温体模量（GPa） |
@@ -588,4 +593,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from c475a7dce2bf -->
+<!-- translated from 611bf9443cda -->

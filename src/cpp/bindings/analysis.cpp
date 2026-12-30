@@ -659,21 +659,23 @@ analysis::PhononTriplets phonon_triplets(const Doubles& frequencies, const Doubl
             live};
 }
 
-// The weights of the two deltas of the conservation of energy of the
-// triplets, each (count, modes of q', of q'', of q).
+// The weights of the deltas of the conservation of energy of the triplets,
+// each (count, modes of q', of q'', of q); the third None unless asked for.
 nb::tuple triplet_weights(analysis::TripletWeights&& weights, const Integers& second,
                           const Doubles& frequencies) {
     const std::size_t b = frequencies.shape(1);
     const nb::tuple shape = nb::make_tuple(second.size(), b, b, b);
     return nb::make_tuple(as_array(std::move(weights.joined)).attr("reshape")(shape),
-                          as_array(std::move(weights.parted)).attr("reshape")(shape));
+                          as_array(std::move(weights.parted)).attr("reshape")(shape),
+                          weights.whole.empty()
+                              ? nb::object(nb::none())
+                              : as_array(std::move(weights.whole)).attr("reshape")(shape));
 }
 
-nb::tuple tetrahedron_triplet_weights(Doubles frequencies, Doubles levels, Integers second,
-                                      Integers third, double live, Int3 counts, Integers steps,
-                                      Tetrahedra corners, Doubles times, double same) {
-    const analysis::PhononTriplets triplets =
-        phonon_triplets(frequencies, levels, second, third, live);
+// The tetrahedra around a point of a mesh of frequencies (N, b).
+analysis::TetrahedronStar tetrahedron_star(const Doubles& frequencies, const Int3& counts,
+                                           const Integers& steps, const Tetrahedra& corners,
+                                           const Doubles& times) {
     analysis::TetrahedronStar star{};
     std::copy(counts.data(), counts.data() + 3, star.counts);
     star.steps = steps.data();
@@ -685,30 +687,58 @@ nb::tuple tetrahedron_triplet_weights(Doubles frequencies, Doubles levels, Integ
         star.counts[2] < 1 ||
         star.counts[0] * star.counts[1] * star.counts[2] !=
             static_cast<std::int64_t>(frequencies.shape(0))) {
-        throw std::invalid_argument("tetrahedron_triplet_weights: arrays of inconsistent sizes");
+        throw std::invalid_argument("tetrahedra: arrays of inconsistent sizes");
     }
     for (std::size_t i = 0; i < corners.size(); ++i) {
         if (corners.data()[i] < 0 || corners.data()[i] >= star.points) {
-            throw std::invalid_argument("tetrahedron_triplet_weights: a corner is no point");
+            throw std::invalid_argument("tetrahedra: a corner is no point");
         }
     }
+    return star;
+}
+
+nb::tuple tetrahedron_triplet_weights(Doubles frequencies, Doubles levels, Integers second,
+                                      Integers third, double live, Int3 counts, Integers steps,
+                                      Tetrahedra corners, Doubles times, double same, bool whole) {
+    const analysis::PhononTriplets triplets =
+        phonon_triplets(frequencies, levels, second, third, live);
+    const analysis::TetrahedronStar star =
+        tetrahedron_star(frequencies, counts, steps, corners, times);
     analysis::TripletWeights weights;
     run_released(
         [&](const Control& control) {
-            weights = analysis::tetrahedron_triplet_weights(triplets, star, same, control);
+            weights = analysis::tetrahedron_triplet_weights(triplets, star, same, whole, control);
         },
         nb::none(), nullptr);
     return triplet_weights(std::move(weights), second, frequencies);
 }
 
+// Those of elastic scattering to points, (count, modes there, modes of q).
+nb::object tetrahedron_weights(Doubles frequencies, Doubles levels, Integers points, double live,
+                               Int3 counts, Integers steps, Tetrahedra corners, Doubles times,
+                               double same) {
+    const analysis::PhononTriplets triplets =
+        phonon_triplets(frequencies, levels, points, points, live);
+    const analysis::TetrahedronStar star =
+        tetrahedron_star(frequencies, counts, steps, corners, times);
+    std::vector<double> weights;
+    run_released(
+        [&](const Control& control) {
+            weights = analysis::tetrahedron_weights(triplets, star, same, control);
+        },
+        nb::none(), nullptr);
+    return as_array(std::move(weights))
+        .attr("reshape")(points.size(), frequencies.shape(1), frequencies.shape(1));
+}
+
 nb::tuple gaussian_triplet_weights(Doubles frequencies, Doubles levels, Integers second,
-                                   Integers third, double live, double sigma) {
+                                   Integers third, double live, double sigma, bool whole) {
     const analysis::PhononTriplets triplets =
         phonon_triplets(frequencies, levels, second, third, live);
     analysis::TripletWeights weights;
     run_released(
         [&](const Control& control) {
-            weights = analysis::gaussian_triplet_weights(triplets, sigma, control);
+            weights = analysis::gaussian_triplet_weights(triplets, sigma, whole, control);
         },
         nb::none(), nullptr);
     return triplet_weights(std::move(weights), second, frequencies);
@@ -758,9 +788,10 @@ nb::object fold_constants(Int3 counts, Integers pair_offsets, Integers steps, In
     return as_array(std::move(folded));
 }
 
-nb::object three_phonon_rates(Doubles frequencies, Doubles levels, Integers second, Integers third,
+nb::tuple three_phonon_rates(Doubles frequencies, Doubles levels, Integers second, Integers third,
                               double live, Int3 counts, Integers pair_offsets, Integers steps,
-                              Doubles folded, Doubles joined, Doubles parted, Doubles times,
+                              Doubles folded, Doubles joined, Doubles parted,
+                              std::optional<Doubles> whole, Doubles times,
                               Doubles vectors, Doubles occupations, double degenerate) {
     const analysis::PhononTriplets triplets =
         phonon_triplets(frequencies, levels, second, third, live);
@@ -770,22 +801,32 @@ nb::object three_phonon_rates(Doubles frequencies, Doubles levels, Integers seco
     const std::size_t weights = second.size() * b * b * b;
     // blocks of 8 modes, 9 pairs of axes, 8 complex numbers
     if (b % 3 != 0 || folded.size() != (b + 7) / 8 * (steps.size() / 3) * 9 * 16 ||
-        joined.size() != weights || parted.size() != weights || times.size() != second.size() ||
+        joined.size() != weights || parted.size() != weights ||
+        (whole && whole->size() != weights) || times.size() != second.size() ||
         vectors.size() != 2 * points * b * b || occupations.ndim() != 3 ||
         occupations.size() != occupations.shape(0) * points * b ||
         static_cast<std::size_t>(bonds.counts[0] * bonds.counts[1] * bonds.counts[2]) != points) {
         throw std::invalid_argument("three_phonon_rates: arrays of inconsistent sizes");
     }
-    std::vector<double> rates;
+    analysis::ScatteringRates found;
     run_released(
         [&](const Control& control) {
-            rates = analysis::three_phonon_rates(
-                triplets, bonds, folded.data(), joined.data(), parted.data(), times.data(),
-                complex_data(vectors), occupations.data(),
-                static_cast<std::int64_t>(occupations.shape(0)), degenerate, control);
+            found = analysis::three_phonon_rates(
+                triplets, bonds, folded.data(), joined.data(), parted.data(),
+                whole ? whole->data() : nullptr, times.data(), complex_data(vectors),
+                occupations.data(), static_cast<std::int64_t>(occupations.shape(0)), degenerate,
+                control);
         },
         nb::none(), nullptr);
-    return as_array(std::move(rates));
+    const std::size_t temperatures = occupations.shape(0);
+    nb::object rates =
+        as_array(std::move(found.rates)).attr("reshape")(nb::make_tuple(temperatures, b));
+    if (!whole) {
+        return nb::make_tuple(rates, nb::none(), nb::none());
+    }
+    const nb::tuple shape = nb::make_tuple(second.size(), temperatures, b, b);
+    return nb::make_tuple(rates, as_array(std::move(found.second)).attr("reshape")(shape),
+                          as_array(std::move(found.third)).attr("reshape")(shape));
 }
 
 // The integrals of parts (points, channels) over the surfaces where values
@@ -1469,22 +1510,25 @@ void bind_analysis(nb::module_& m) {
           nb::arg("min_size"), nb::arg("max_size"), nb::arg("progress") = nb::none(),
           nb::arg("cancel").none() = nullptr);
     m.def("gaussian_triplet_weights", &gaussian_triplet_weights, nb::arg("frequencies"),
-          nb::arg("levels"), nb::arg("second"), nb::arg("third"), nb::arg("live"),
-          nb::arg("sigma"));
+          nb::arg("levels"), nb::arg("second"), nb::arg("third"), nb::arg("live"), nb::arg("sigma"),
+          nb::arg("whole"));
     m.def("fold_constants", &fold_constants, nb::arg("counts"), nb::arg("pair_offsets"),
           nb::arg("steps"), nb::arg("offsets"), nb::arg("atoms"), nb::arg("cells"),
           nb::arg("values"), nb::arg("q"), nb::arg("vectors"));
     m.def("three_phonon_rates", &three_phonon_rates, nb::arg("frequencies"), nb::arg("levels"),
           nb::arg("second"), nb::arg("third"), nb::arg("live"), nb::arg("counts"),
           nb::arg("pair_offsets"), nb::arg("steps"), nb::arg("folded"), nb::arg("joined"),
-          nb::arg("parted"), nb::arg("times"), nb::arg("vectors"), nb::arg("occupations"),
-          nb::arg("degenerate"));
+          nb::arg("parted"), nb::arg("whole").none(), nb::arg("times"), nb::arg("vectors"),
+          nb::arg("occupations"), nb::arg("degenerate"));
     m.def("level_surfaces", &level_surfaces, nb::arg("values"), nb::arg("parts"),
           nb::arg("tetrahedra"), nb::arg("start"), nb::arg("step"), nb::arg("count"));
+    m.def("tetrahedron_weights", &tetrahedron_weights, nb::arg("frequencies"), nb::arg("levels"),
+          nb::arg("points"), nb::arg("live"), nb::arg("counts"), nb::arg("steps"),
+          nb::arg("corners"), nb::arg("times"), nb::arg("same"));
     m.def("tetrahedron_triplet_weights", &tetrahedron_triplet_weights, nb::arg("frequencies"),
           nb::arg("levels"), nb::arg("second"), nb::arg("third"), nb::arg("live"),
           nb::arg("counts"), nb::arg("steps"), nb::arg("corners"), nb::arg("times"),
-          nb::arg("same"));
+          nb::arg("same"), nb::arg("whole"));
     m.def("isosurface", &isosurface, nb::arg("values"), nb::arg("pbc"), nb::arg("level"),
           nb::arg("left_handed"));
     m.def("basins", &basins, nb::arg("reference"), nb::arg("integrands"), nb::arg("offsets"),

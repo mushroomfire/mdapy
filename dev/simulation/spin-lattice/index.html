@@ -2552,7 +2552,10 @@ the quantities of the atoms:</p>
 μ<sub>B</sub> of aligned moments as the bath turns them, and it falls further at a higher
 temperature. b: Temperatures of the moments and of the atoms at 500 K. The moments start
 aligned, at 0 K. Both reach the temperature of their baths.</em></p>
-<p><code>md.system</code> and the frames of a run contain the current moments in <code>magmoms</code>.</p>
+<p><code>md.system</code> and the frames of a run contain the current moments in <code>magmoms</code>. You can <a href="../../analysis/visualization/vibrations-and-moments/#magnetic-structures">draw them
+as arrows</a>, and
+<code>spiral_supercell</code> sets up a <a href="../../analysis/visualization/vibrations-and-moments/#spin-waves">spiral or a spin
+wave</a> to start from.</p>
 <h2 id="moments-of-free-sizes">Moments of free sizes<a class="headerlink" href="#moments-of-free-sizes" title="Permanent link">&para;</a></h2>
 <p>When a metal warms, the moment of an atom changes not only its direction but also its size.
 To simulate this, give the <code>SpinHamiltonian</code> an energy of the size with <code>landau</code>, and let

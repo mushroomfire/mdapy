@@ -4425,7 +4425,8 @@ Default light gray.</p>
             <td>
               <div class="doc-md-description">
                 <p>A column of three components, such as displacement, velocities or
-forces, or (N, 3) vectors: an arrow for each atom shown.</p>
+forces, or (N, 3) vectors: an arrow for each atom shown. A column of one
+component or (N,) values, such as collinear moments, are arrows along z.</p>
               </div>
             </td>
             <td>
@@ -7133,7 +7134,8 @@ None, which a picture takes from the radii of its atoms, and
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The file; its suffix, such as <code>.mp4</code>, tells FFmpeg the format.</p>
+                <p>The file; its suffix, such as <code>.mp4</code>, tells FFmpeg the format. A
+<code>.gif</code> repeats without end.</p>
               </div>
             </td>
             <td>
@@ -9164,7 +9166,7 @@ points given and the curves fitted.</p>
 
 
 <a href="#mdapy.visualization.plot.band_structure" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">band_structure</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">band_structure</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">color_by</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -9234,6 +9236,41 @@ through its crossings.</p>
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>color_by</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Color the branches by what moves in them, with a color bar from 0 to 1:
+"longitudinal", "participation_ratio" or an element. The band structure
+must have been computed with <code>parts=True</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cmap</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or Colormap</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The colormap of <code>color_by</code>. Default from blue for 0 to orange-red
+for 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -9254,6 +9291,30 @@ through its crossings.</p>
             <td>
               <div class="doc-md-description">
                 <p>The axes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For <code>color_by</code> with a band structure without parts, an element that the
+cell does not have, or a <code>color</code> as well.</p>
               </div>
             </td>
           </tr>

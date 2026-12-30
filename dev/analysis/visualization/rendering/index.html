@@ -1704,6 +1704,8 @@
       
         
       
+        
+      
     
     
     
@@ -2066,6 +2068,34 @@
     
   
     Movies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vibrations-and-moments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vibrations and magnetic structures
   
 
     
@@ -2922,10 +2952,10 @@ is the default, matte and fast. Bottom: shiny and flat.</em></p>
 </tr>
 <tr>
 <td><code>vectors</code></td>
-<td>str or (N, 3) float32</td>
+<td>str, (N, 3) or (N,) float32</td>
 <td><code>None</code></td>
 <td></td>
-<td>an <a href="#vectors">arrow</a> for each atom drawn: a column with three components, such as <code>displacement</code>, <code>velocities</code> or <code>forces</code>, or an array</td>
+<td>an <a href="#vectors">arrow</a> for each atom drawn: a column with three components, such as <code>displacement</code>, <code>velocities</code> or <code>forces</code>, or an array. Single numbers, such as the moments of a collinear calculation in <code>magmoms</code>, are arrows along z</td>
 </tr>
 <tr>
 <td><code>vector_scale</code></td>
@@ -3419,6 +3449,8 @@ has the radius <code>vector_radius</code>, which is the arrow width of OVITO. Th
 as wide and 4.5 times as long as that radius. An arrow shorter than its head is only a
 cone, narrowed in proportion. By default OVITO draws flat arrows that face the viewer.
 Zero vectors have no arrow, and neither have atoms that are not drawn.</p>
+<p><a href="../vibrations-and-moments/">Vibrations and magnetic structures</a> draws the displacements of
+phonons and magnetic moments in this way.</p>
 <h2 id="scenes">Scenes<a class="headerlink" href="#scenes" title="Permanent link">&para;</a></h2>
 <p>A <code>Scene</code> is a picture that you build from spheres, cylinders and polygons:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

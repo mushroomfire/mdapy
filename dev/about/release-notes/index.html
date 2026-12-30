@@ -3651,6 +3651,15 @@
 <li>New: <code>Phonons.displace</code> returns a supercell with its atoms displaced along one or several
   modes, to follow an unstable mode to a more stable structure or to show how the atoms
   vibrate. See <a href="../../properties/phonons/#displaced-supercells">Phonons</a>.</li>
+<li>New: a page on <a href="../../analysis/visualization/vibrations-and-moments/">vibrations and magnetic
+  structures</a> shows how to draw them as pictures
+  and movies. <code>Phonons.mode_parts</code> tells what moves in each mode, in a <code>ModeParts</code>: the part of each
+  atom, how far the mode is longitudinal, and the participation ratio, which finds the localized
+  modes of a defect or a glass. <code>Phonons.band_structure</code> returns the same with <code>parts=True</code>, and
+  <code>plot.band_structure</code> colors the bands by it with <code>color_by</code> and <code>cmap</code>. <code>spiral_supercell</code> of
+  <code>mdapy.properties.magnetism</code> returns the atoms and moments of a spin spiral or of a spin wave.
+  <code>render</code> draws moments given as numbers as arrows along z, and <code>write_movie</code> takes the colors of a
+  GIF from its pictures.</li>
 <li>New: <code>self_consistent_phonons</code> computes the phonons, the free energy and the pressure of a crystal
   at a temperature with quantum statistics, also of a crystal that is unstable at rest. It works
   with every calculator, returns statistical errors in a <code>SelfConsistentPhonons</code>, and starts from

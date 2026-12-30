@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/analysis/visualization/plots/">
       
       
-        <link rel="prev" href="../movies/">
+        <link rel="prev" href="../vibrations-and-moments/">
       
       
         <link rel="next" href="../../fitting/interpolation/">
@@ -1704,6 +1704,8 @@
       
         
       
+        
+      
     
     
     
@@ -1848,6 +1850,34 @@
     
   
     Movies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vibrations-and-moments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vibrations and magnetic structures
   
 
     
@@ -2668,8 +2698,8 @@ axes. Functions with <code>options</code> pass them to <code>ax.plot</code>, for
 </thead>
 <tbody>
 <tr>
-<td><code>band_structure(result, *, ax=None, color=None)</code></td>
-<td>phonon frequencies along a path, with the special points marked; one color for each branch, or one for all</td>
+<td><code>band_structure(result, *, ax=None, color=None, color_by=None, cmap=None)</code></td>
+<td>phonon frequencies along a path, with the special points marked; one color for each branch, or one for all. <code>color_by</code> colors them by <a href="../vibrations-and-moments/#bands-colored-by-what-moves">what moves</a>, with a color bar from 0 to 1: <code>"longitudinal"</code>, <code>"participation_ratio"</code> or an element. The bands must have been computed with <code>parts=True</code>. <code>cmap</code> is a colormap of matplotlib, by default from blue for 0 to orange-red for 1</td>
 </tr>
 <tr>
 <td><code>phonon_dos(result, *, ax=None, projected=False)</code></td>
@@ -2795,6 +2825,8 @@ or the largest value over this second direction.</p>
 <li><code>dynamic_structure_factor</code> when <code>quantity</code> or <code>unit</code> is unknown, or the quantity was not
   computed;</li>
 <li><code>van_hove</code> when no atom has the <code>element</code>;</li>
+<li><code>band_structure</code> when you give <code>color_by</code> and the bands were computed without <code>parts=True</code>,
+  when the cell has no atoms of the element, or when you also give <code>color</code>;</li>
 <li><code>differential_displacement</code> when <code>component</code> is neither <code>"screw"</code> nor <code>"edge"</code>, or
   <code>scale</code> is not positive;</li>
 <li><code>elastic_surface</code> and <code>elastic_section</code> when <code>quantity</code> is unknown, when <code>extreme</code> is
@@ -2838,7 +2870,7 @@ or the largest value over this second direction.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../movies/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Movies">
+          <a href="../vibrations-and-moments/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Vibrations and magnetic structures">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2848,7 +2880,7 @@ or the largest value over this second direction.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Movies
+                Vibrations and magnetic structures
               </div>
             </div>
           </a>

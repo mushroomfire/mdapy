@@ -2826,7 +2826,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td>spin spiral, generalized Bloch theorem</td>
-<td>moments that turn by 2π <strong>q</strong> · <strong>R</strong> about z from the cell at the origin to the cell at <strong>R</strong>, flat or in a cone; without spin-orbit coupling its spinors take the spin up on the plane waves <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong> and the spin down on <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong>, so that the spiral of any <strong>q</strong> is computed in the cell of its atoms, the density and the fields in the frame that turns with it; <code>DFT(spin_spiral=q)</code>. See <a href="../../dft/spin-spirals/">Spin spirals</a></td>
+<td>moments that turn by 2π <strong>q</strong> · <strong>R</strong> about z from the cell at the origin to the cell at <strong>R</strong>, flat or in a cone; without spin-orbit coupling its spinors take the spin up on the plane waves <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong> and the spin down on <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong>, so that the spiral of any <strong>q</strong> is computed in the cell of its atoms, the density and the fields in the frame that turns with it; <code>DFT(spin_spiral=q)</code>. <code>spiral_supercell</code> makes the supercell with the moments of the whole wave. See <a href="../../dft/spin-spirals/">Spin spirals</a></td>
 </tr>
 <tr>
 <td>exchange interactions, Heisenberg model</td>
@@ -3026,6 +3026,14 @@ the top of the page finds any name.</p>
 <tr>
 <td>unfolded phonons</td>
 <td>the modes of a supercell, of an alloy or a crystal with a defect, on a path through the Brillouin zone of a small cell, each with its spectral weight there: <code>UnfoldedPhonons</code>, from <code>Phonons.unfold</code>. See <a href="../../properties/phonon-unfolding/">Unfolded phonons</a></td>
+</tr>
+<tr>
+<td>longitudinal part</td>
+<td>of a phonon mode: the part of its kinetic energy in the motion along the wave vector, 1 for a longitudinal and 0 for a transverse mode: <code>ModeParts.longitudinal</code>, from <code>Phonons.mode_parts</code>. See <a href="../../properties/phonons/#mode-parts">Phonons</a></td>
+</tr>
+<tr>
+<td>participation ratio</td>
+<td>of a phonon mode: 1/(n Σ P²) with P the part of each of the n atoms in its kinetic energy, 1 when all have the same part and 1/n when one atom moves, so that it is small for a localized mode: <code>ModeParts.participation_ratio</code>. See <a href="../../properties/phonons/#mode-parts">Phonons</a></td>
 </tr>
 <tr>
 <td>irreducible representation</td>

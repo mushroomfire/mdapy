@@ -2534,7 +2534,7 @@
 </code></pre></div>
 <p><img alt="三个温度下铁的平均磁矩随时间的变化，以及 500 K 时磁矩和原子的温度" src="../../../simulation/images/spin-lattice.png" /></p>
 <p><em>a：三个温度下原子的平均磁矩随时间的变化。热浴让磁矩转向，平均磁矩从全部同向时的 2.2 μ<sub>B</sub> 下降，温度越高，降得越多。b：500 K 时磁矩和原子的温度。磁矩开始时全部同向，相当于 0 K。两者都达到了各自热浴的温度。</em></p>
-<p><code>md.system</code> 和模拟的各帧在 <code>magmoms</code> 中保存当前的磁矩。</p>
+<p><code>md.system</code> 和模拟的各帧在 <code>magmoms</code> 中保存当前的磁矩。你可以<a href="../../analysis/visualization/vibrations-and-moments/#magnetic-structures">把它们画成箭头</a>，也可以用 <code>spiral_supercell</code> 设置<a href="../../analysis/visualization/vibrations-and-moments/#spin-waves">自旋螺旋或自旋波</a>作为初始状态。</p>
 <h2 id="moments-of-free-sizes">大小可变的磁矩<a class="headerlink" href="#moments-of-free-sizes" title="Permanent link">&para;</a></h2>
 <p>金属升温时，原子的磁矩不仅方向会变，大小也会变。要模拟这一点，用 <code>landau</code> 给 <code>SpinHamiltonian</code> 加上与磁矩大小有关的能量，再用 <code>longitudinal</code> 让热浴改变磁矩的大小：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">well</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">)</span>  <span class="c1"># A m² + B m⁴ 的 A (eV/μB²) 和 B (eV/μB⁴)，最低点在 2.24 μB</span>
@@ -2839,7 +2839,7 @@ E = -\sum_{i \ne j} J(r_{ij})\,(\mathbf e_i \cdot \mathbf e_j - 1)
 <li><a href="../../reference/references/#leimkuhler2013">Leimkuhler 和 Matthews (2013)</a> 把一步的随机运动分到相邻两步。</li>
 <li><a href="../../reference/references/#nurdin2000">Nurdin 和 Schotte (2000)</a> 推导了怎样由磁矩的构型计算温度。</li>
 </ul>
-<!-- translated from e61ab34248fc -->
+<!-- translated from 20fd5b9c2600 -->
 
 
 

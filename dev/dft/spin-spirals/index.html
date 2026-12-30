@@ -2401,6 +2401,10 @@ also stays the same if you add a reciprocal lattice vector to <strong>q</strong>
 accordingly. In a flat spiral whose <strong>q</strong> is half a reciprocal lattice vector, the moments
 of neighboring cells along it are opposite. With one atom in the cell, this is the
 collinear antiferromagnet of a cell twice as long.</p>
+<p><strong>A picture of a spiral.</strong> <code>spiral_supercell(system, q)</code> of <code>mdapy.properties.magnetism</code> returns a
+supercell with the moments of the whole wave, which you can
+<a href="../../analysis/visualization/vibrations-and-moments/#spin-spirals">draw</a> or use as the start of a
+<a href="../../simulation/spin-lattice/">spin-lattice simulation</a>.</p>
 <h2 id="choosing-the-settings">Choosing the settings<a class="headerlink" href="#choosing-the-settings" title="Permanent link">&para;</a></h2>
 <p><strong>Compare energies at the same density cutoff.</strong> By default, the density cutoff grows with
 |<strong>q</strong>|. The cores of the pseudopotentials would then be cut off at different spheres,

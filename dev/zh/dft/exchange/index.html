@@ -2563,7 +2563,7 @@
 <p>有两个方法可以计算任意波矢处的结果，波矢以倒格矢的分数表示：</p>
 <ul>
 <li><code>energy(q)</code> 返回平面自旋螺旋的能量，单位 meV/磁性原子。它在网格点上是精确的，在网格点之间由交换相互作用插值。</li>
-<li><code>magnons(q)</code> 返回自旋波的能量，即 4 <code>energy(q)</code> / <code>moment</code>，单位 meV。</li>
+<li><code>magnons(q)</code> 返回自旋波的能量，即 4 <code>energy(q)</code> / <code>moment</code>，单位 meV。想看磁矩在其中怎样运动，可以制作<a href="../../analysis/visualization/vibrations-and-moments/#spin-waves">自旋波的视频</a>。</li>
 </ul>
 <h3 id="the-range-of-j">J 的作用范围<a class="headerlink" href="#the-range-of-j" title="Permanent link">&para;</a></h3>
 <p>J 由网格上的能量经傅里叶求和得到。沿某个矢量有 N 个波矢的网格，只能分辨 N 个晶胞的超胞以内的相互作用。更远的相互作用会折叠到超胞以内：一个近邻星的 J，是它在各个超胞中的镜像的 J 之和。如果一个近邻星正好落在超胞 Wigner–Seitz 原胞的边界上，J 就平均分给它的各个镜像，<code>inside</code> 为 False。</p>
@@ -2619,7 +2619,7 @@ k_B T_C^{\mathrm{RPA}} = \frac{2}{3} \Bigl\langle \frac{1}{\Delta E(\mathbf q)} 
 \]</div>
 <p>其中的平均对布里渊区进行。第一个平均取自网格上的自旋螺旋。第二个平均则把 ΔE 插值到沿每个矢量有 32、64 和 128 个波矢的网格上，不含 Γ 点，再外推到无限密的网格。</p>
 <p><code>exchange</code> 不支持每个晶胞有几个磁性原子、锥形自旋螺旋，也不支持固定磁矩的大小；除无规相近似外，它不对居里温度做其他修正。由自旋轨道耦合引起的 <a href="../dmi/">Dzyaloshinskii–Moriya 相互作用</a>另有一页。</p>
-<!-- translated from 5c9bb0e11629 -->
+<!-- translated from 46fa487c8b3e -->
 
 
 

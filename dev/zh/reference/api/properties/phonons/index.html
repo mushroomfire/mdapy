@@ -1887,6 +1887,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.mode_parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mode_parts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.unfold" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1957,6 +1968,34 @@
     <span class="md-ellipsis">
       
         thermal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ModeParts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ModeParts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ModeParts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ModeParts.element" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        element
       
     </span>
   </a>
@@ -2849,6 +2888,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.mode_parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mode_parts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.unfold" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2919,6 +2969,34 @@
     <span class="md-ellipsis">
       
         thermal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ModeParts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ModeParts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ModeParts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.ModeParts.element" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        element
       
     </span>
   </a>
@@ -4262,7 +4340,7 @@ larger than that of these.</p>
 
 
 <a href="#mdapy.properties.phonons.Phonons.band_structure" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">band_structure</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">51</span><span class="p">,</span> <span class="n">connected</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">band_structure</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">51</span><span class="p">,</span> <span class="n">connected</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">parts</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4338,6 +4416,22 @@ are ascending at each wave vector. Default False.</p>
                   <code>False</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>parts</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Also find what moves in each mode, as <code>mode_parts</code>. Default False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -4363,7 +4457,90 @@ are ascending at each wave vector. Default False.</p>
             <td>
               <div class="doc-md-description">
                 <p>The wave vectors, their distances along the path, the
-frequencies and the labels of the special points.</p>
+frequencies, the labels of the special points and the parts.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.Phonons.mode_parts" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">mode_parts</span>
+
+
+<a href="#mdapy.properties.phonons.Phonons.mode_parts" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">mode_parts</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>What moves in each mode at wave vectors: the part of each atom, how
+far the mode is longitudinal, and the fraction of the atoms that take
+part, by which the localized modes of a defect or a glass stand out.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A wave vector or (K, 3) wave vectors, in units of the reciprocal
+lattice vectors of the cell. The direction of a wave is that of the
+wave vector as given, also outside the first Brillouin zone.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ModeParts
+
+
+  
+      dataclass
+   (mdapy.properties._mode_parts.ModeParts)" href="#mdapy.properties.phonons.ModeParts">ModeParts</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The parts of the modes, in the order of <code>frequencies(q)</code>.</p>
               </div>
             </td>
           </tr>
@@ -4720,7 +4897,8 @@ place; one number, or one for each mode.</p>
             <td>
               <div class="doc-md-description">
                 <p>The phase of the wave in radians, one number or one for each mode;
-from 0 to 2π it goes through one period of the vibration.
+from 0 to 2π it goes through one period of the vibration, the wave
+running against the wave vector, and from 0 to -2π along it.
 Default 0.</p>
               </div>
             </td>
@@ -4765,7 +4943,8 @@ each of its vectors, up to 24, that hold whole waves.</p>
             <td>
               <div class="doc-md-description">
                 <p>The supercell, its atoms cell by cell in the order of <code>cell</code> with
-all its columns.</p>
+all its columns, and how far each is from its place in the column
+<code>displacement</code>, (N, 3) float64 in Å.</p>
               </div>
             </td>
           </tr>
@@ -5340,6 +5519,231 @@ below 1e-3 THz, the translations of the crystal, are left out.</p>
               <div class="doc-md-description">
                 <p>For a negative temperature, a mesh that is not positive, or
 imaginary frequencies on the mesh.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.phonons.ModeParts" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ModeParts</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.phonons.ModeParts" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ModeParts</span><span class="p">(</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">projected</span><span class="p">,</span> <span class="n">longitudinal</span><span class="p">,</span> <span class="n">participation_ratio</span><span class="p">,</span> <span class="n">elements</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>What moves in each phonon mode at one or K wave vectors. Modes of one
+frequency, which can be mixed at will, each have the mean over them.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ModeParts.frequencies">frequencies</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3n,) or (K, 3n) float64 frequencies in THz, ascending; imaginary ones
+as negative. In a connected <code>BandStructure</code> each column is a branch,
+here and in the other arrays.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ModeParts.projected">projected</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3n, n) or (K, 3n, n) float64 the part of each atom of the cell in the
+kinetic energy of the mode; their sum is 1.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ModeParts.longitudinal">longitudinal</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3n,) or (K, 3n) float64 the part of the kinetic energy of the motion
+along the wave vector: 1 for a longitudinal and 0 for a transverse
+mode; NaN at Γ.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ModeParts.participation_ratio">participation_ratio</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3n,) or (K, 3n) float64 the fraction of the atoms of the cell that take
+part in the mode: 1 when all of them have the same part and 1/n when a
+single one moves.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.ModeParts.elements">elements</span></code></td>
+            <td>
+                  <code>tuple of str or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element of each atom of the cell.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.ModeParts.element" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">element</span>
+
+
+<a href="#mdapy.properties.phonons.ModeParts.element" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">element</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The part of the atoms of one element in the modes.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The element.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3n,) or (K, 3n) float64 the sum of <code>projected</code> over its atoms.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For an element that the cell does not have.</p>
               </div>
             </td>
           </tr>
@@ -6193,7 +6597,7 @@ system itself when its box is already primitive.</p>
   </span>
 
 <a href="#mdapy.properties.phonons.BandStructure" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BandStructure</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BandStructure</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">distances</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">parts</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -6257,6 +6661,22 @@ column a branch when connected; imaginary ones as negative.</p>
               <div class="doc-md-description">
                 <p>The distance and the label of each special point; two points that
 meet at a break of the path share a label such as "U|K".</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.BandStructure.parts">parts</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ModeParts
+
+
+  
+      dataclass
+   (mdapy.properties._mode_parts.ModeParts)" href="#mdapy.properties.phonons.ModeParts">ModeParts</a> or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What moves in each mode, in the order of <code>frequencies</code>, when asked for.</p>
               </div>
             </td>
           </tr>

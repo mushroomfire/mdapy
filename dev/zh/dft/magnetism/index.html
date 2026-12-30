@@ -2312,6 +2312,7 @@
 <p>在密度还远未收敛时，MDAPY 会保护初始磁矩：最初几步把磁化强度固定为 <code>magmoms</code> 给定的值，只混合总密度。等总密度残差的 Hartree 能降到 0.27 eV/原子以下，磁化强度才放开，但最多固定 12 步。<code>last["held_steps"]</code> 记录固定了多少步，日志会标出从哪一步开始、到哪一步结束。</p>
 <p>之所以要这样做，是因为第一步使用的是自由原子叠加而成的势。在这个势里，无论能带求解得多精确，都得不到设定的磁矩。以上面的 Co2CrNi 晶胞为例，初始时 Co 和 Ni 合计 3.6 Bohr 磁子（每个 Co 为 1.5，Ni 为 0.6），Cr 为 −1。第一步得到 0.6 和 −0.5，第二步得到 2.2 和 −0.1。随着密度趋于稳定，后面的步得到 2.0 和 −1.2，逐渐接近最终收敛到的亚铁磁态，即 2.1 和 −2.2。如果从第一步就开始混合磁化强度，密度还没有算准，初始磁矩就已经丢失了。计算最后会落到磁矩更小或没有磁矩的态，能量偏高几十 meV/原子。</p>
 <p>如果计算从已有的基态出发（<code>restart</code> 或 <code>start</code>），就不固定任何量，因为它已经带有那个态的磁化强度。</p>
+<p>要查看磁矩，可以<a href="../../analysis/visualization/vibrations-and-moments/#magnetic-structures">把它们画成箭头</a>。</p>
 <h3 id="recognizing-a-wrong-state">怎样发现磁态不对<a class="headerlink" href="#recognizing-a-wrong-state" title="Permanent link">&para;</a></h3>
 <p>有三种迹象说明计算可能落到了错误的态：</p>
 <ul>
@@ -2332,7 +2333,7 @@
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">dft</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">])</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">lowest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">states</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
-<!-- translated from 05c81b106c2a -->
+<!-- translated from 8adf812d1146 -->
 
 
 

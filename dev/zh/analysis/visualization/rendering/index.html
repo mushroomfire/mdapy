@@ -1706,6 +1706,8 @@
       
         
       
+        
+      
     
     
     
@@ -2068,6 +2070,34 @@
     
   
     视频
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vibrations-and-moments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    振动与磁结构
   
 
     
@@ -2917,10 +2947,10 @@
 </tr>
 <tr>
 <td><code>vectors</code></td>
-<td>str 或 (N, 3) float32</td>
+<td>str、(N, 3) 或 (N,) float32</td>
 <td><code>None</code></td>
 <td></td>
-<td>每个所画原子的<a href="#vectors">箭头</a>：有三个分量的列，例如 <code>displacement</code>、<code>velocities</code> 或 <code>forces</code>，或一个数组</td>
+<td>每个所画原子的<a href="#vectors">箭头</a>：有三个分量的列，例如 <code>displacement</code>、<code>velocities</code> 或 <code>forces</code>，或一个数组。每个原子只有一个数值时，例如共线计算存在 <code>magmoms</code> 中的磁矩，画成沿 z 的箭头</td>
 </tr>
 <tr>
 <td><code>vector_scale</code></td>
@@ -3369,6 +3399,7 @@
 <p><img alt="额外原子周围的位移" src="../../../../analysis/visualization/images/vectors.png" /></p>
 <p><em>铜原子在一个额外原子周围的位移，额外原子位于一个 (001) 面的中央。箭头从原来的位置出发，长度是位移的五倍，颜色表示长度。这个平面内的四个最近邻向外移动 0.44 Å，次近邻移动 0.13 Å，其他原子移动得更少。</em></p>
 <p>这些箭头与 OVITO 的矢量显示在普通着色（normal，相对于 flat）下的箭头相似。箭杆的半径为 <code>vector_radius</code>，即 OVITO 的箭头宽度。箭头尖的宽度是这个半径的 2.5 倍，长度是它的 4.5 倍。比箭头尖还短的箭头只是一个圆锥，宽度按比例缩小。OVITO 默认画朝向观察者的平面箭头。零矢量没有箭头，没有画出的原子也没有。</p>
+<p><a href="../vibrations-and-moments/">振动与磁结构</a>用这种方法画出声子的位移和磁矩。</p>
 <h2 id="scenes">场景<a class="headerlink" href="#scenes" title="Permanent link">&para;</a></h2>
 <p><code>Scene</code> 是你用球、圆柱和多边形搭建的图：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -3459,7 +3490,7 @@
 <li>如果离开场景，就加上天空的光，其亮度为 <code>ambient</code>。否则到达下一个表面，它的光乘以它遇到过的各表面的颜色。这样至多再经过 <code>bounces</code> 个表面。</li>
 </ol>
 <p>这样，不用环境光遮蔽，阴影也变得柔和，角落也变暗，颜色还会映到相邻的表面上。样本数越多，噪声越小。</p>
-<!-- translated from 51f82a3c3b50 -->
+<!-- translated from 8e5114de7a45 -->
 
 
 

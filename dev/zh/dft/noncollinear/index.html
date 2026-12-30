@@ -2319,7 +2319,7 @@
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetization"</span><span class="p">]</span>  <span class="c1"># 晶胞磁矩矢量，接近零</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">dft</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="s2">"magnetic_moments"</span><span class="p">]</span>  <span class="c1"># (3, 3)：每个原子的矢量</span>
 </code></pre></div>
-<p>按元素设置的字典中，如果有的元素是矢量，有的是数值，数值就表示沿 z 的磁矩。</p>
+<p>按元素设置的字典中，如果有的元素是矢量，有的是数值，数值就表示沿 z 的磁矩。怎样把磁矩画成箭头，见<a href="../../analysis/visualization/vibrations-and-moments/#magnetic-structures">振动与磁结构</a>。</p>
 <p>自洽计算中，磁矩转动得很慢。初始磁矩应接近你要找的态。</p>
 <ul>
 <li><strong>方向。</strong> 不考虑自旋轨道耦合时，能量只取决于磁矩之间的夹角。如果所有初始磁矩相互平行，能量、力、应力和能级就与共线计算相同。</li>
@@ -2360,7 +2360,7 @@
 <h3 id="how-it-is-computed">怎样计算<a class="headerlink" href="#how-it-is-computed" title="Permanent link">&para;</a></h3>
 <p>投影子作用在总角动量为 j 的态上（<a href="../../reference/references/#theurich2001">Theurich 和 Hill 2001</a>）。使用超软和 PAW 赝势时，计算包含缀加电荷（<a href="../../reference/references/#dalcorso2005">Dal Corso 和 Mosca Conte 2005</a>、<a href="../../reference/references/#dalcorso2010">Dal Corso 2010</a>）。</p>
 <p>使用 PBE 且所有初始磁矩相互平行时，梯度修正使用 <strong>m</strong> 沿磁矩方向的符号。自旋轨道耦合会使某些点的 <strong>m</strong> 偏离这个方向超过 90°，符号在那里跳变，<code>pw.x</code> 的计算因此稳定不下来。MDAPY 改用平滑的符号函数，使 PAW 的铁在 20 步左右收敛。磁各向异性能与 <code>pw.x</code> 的值相差不超过 1%，磁矩小 0.01 到 0.04 μB。</p>
-<!-- translated from 3f9490605c7b -->
+<!-- translated from e9f4419d81ac -->
 
 
 

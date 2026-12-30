@@ -1378,6 +1378,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mode-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模式中是什么在动
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#densities-of-states" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2222,6 +2233,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mode-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模式中是什么在动
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#densities-of-states" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2508,9 +2530,14 @@
 <td>每个模式的<a href="#group-velocities">群速度</a>，单位 Å/ps，顺序与频率相同</td>
 </tr>
 <tr>
-<td><code>band_structure(path, *, points=51, connected=False)</code></td>
+<td><code>band_structure(path, *, points=51, connected=False, parts=False)</code></td>
 <td><code>BandStructure</code></td>
 <td>沿<a href="#band-structures">路径</a>的频率</td>
+</tr>
+<tr>
+<td><code>mode_parts(q)</code></td>
+<td><code>ModeParts</code></td>
+<td><a href="#mode-parts">每个模式中是什么在动</a>：各原子的占比、纵向占比和参与率</td>
 </tr>
 <tr>
 <td><code>dos(mesh=20, *, frequencies=None, sigma=None, projected=False)</code></td>
@@ -2568,6 +2595,7 @@
 </ul>
 <p>自定义路径中的波矢以所给晶胞的矢量为准。在 <code>primitive_cell</code> 给出的 fcc 原胞中，X 是 (0.5, 0.5, 0.5)，而不是教科书中的 (0.5, 0, 0.5)，因为教科书选用的原胞矢量不同。因此，从表格中抄来的路径可能是错的，而按名称给出的路径不会错。</p>
 <p><code>points</code> 是每条直线上的波矢数。默认情况下，每个波矢处的频率按升序排列，因此两个分支相交时会在该处互换所在的列。使用 <code>connected=True</code> 时，每一列跟随一个分支穿过交点。为此，MDAPY 比较相邻波矢的极化矢量。如果几个分支的频率相同（许多特殊点处就是如此），它们的极化矢量会混合，此时每个分支用到达该点之前的极化矢量继续跟踪。</p>
+<p>使用 <code>parts=True</code> 时，还可以得到<a href="#mode-parts">每个模式中是什么在动</a>，<code>plot.band_structure(bands, color_by="longitudinal")</code> 可以据此<a href="../../analysis/visualization/vibrations-and-moments/#bands-colored-by-what-moves">给声子谱着色</a>。</p>
 <table>
 <thead>
 <tr>
@@ -2598,6 +2626,11 @@
 <td>每个特殊点的距离和标记。路径跳跃处的两个标记合在一起，如 <code>"U\|K"</code></td>
 </tr>
 <tr>
+<td><code>parts</code></td>
+<td><code>ModeParts</code> 或 <code>None</code></td>
+<td>每个模式中是什么在动，顺序与 <code>frequencies</code> 相同</td>
+</tr>
+<tr>
 <td><code>write(path)</code></td>
 <td></td>
 <td>按 phonopy 的 <code>band.dat</code> 格式写出声子谱</td>
@@ -2616,6 +2649,58 @@
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dft</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
 </code></pre></div>
+<h3 id="mode-parts">模式中是什么在动<a class="headerlink" href="#mode-parts" title="Permanent link">&para;</a></h3>
+<p><code>mode_parts</code> 说明每个模式中哪些原子在动，以及它们是沿波的方向运动，还是垂直于波的方向运动。<code>result</code> 来自第一个例子：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">parts</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">mode_parts</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">])</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">parts</span><span class="o">.</span><span class="n">longitudinal</span>  <span class="c1"># 纵波为 1，横波为 0</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">parts</span><span class="o">.</span><span class="n">element</span><span class="p">(</span><span class="s2">"Cu"</span><span class="p">)</span>  <span class="c1"># 铜原子的占比，这里是 1</span>
+</code></pre></div>
+<p>占比指的是在动能中的占比。结果是一个 <code>ModeParts</code>；如果给出多个波矢，各数组的第一个轴对应波矢：</p>
+<table>
+<thead>
+<tr>
+<th>属性或方法</th>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frequencies</code></td>
+<td>(3n,) 或 (K, 3n) float64</td>
+<td>频率，单位 THz，按升序排列</td>
+</tr>
+<tr>
+<td><code>projected</code></td>
+<td>(3n, n) 或 (K, 3n, n) float64</td>
+<td>晶胞中每个原子在模式中的占比，总和为 1</td>
+</tr>
+<tr>
+<td><code>element(name)</code></td>
+<td>(3n,) 或 (K, 3n) float64</td>
+<td>一种元素的所有原子的占比</td>
+</tr>
+<tr>
+<td><code>longitudinal</code></td>
+<td>(3n,) 或 (K, 3n) float64</td>
+<td>沿波矢方向的运动的占比，其余为横向。在 Γ 处波没有方向，这个值为 NaN</td>
+</tr>
+<tr>
+<td><code>participation_ratio</code></td>
+<td>(3n,) 或 (K, 3n) float64</td>
+<td>参与率：晶胞中所有原子的占比都相同时为 1，只有一个原子运动时为 1/n</td>
+</tr>
+<tr>
+<td><code>elements</code></td>
+<td>str 的元组或 <code>None</code></td>
+<td>晶胞中每个原子的元素</td>
+</tr>
+</tbody>
+</table>
+<p><strong>频率相同的模式</strong>可以任意混合。因此，频率相差不超过 1e-4 THz 的模式都取它们的平均值，结果与混合方式无关。</p>
+<p><strong>波的方向。</strong> 纵向占比以你给出的波矢为准。给 <strong>q</strong> 加上一个倒格矢，模式不变，但 <strong>q</strong> 的方向变了，纵向占比也随之改变。请取第一布里渊区内的 <strong>q</strong>。</p>
+<p><a href="../../analysis/visualization/vibrations-and-moments/">振动与磁结构</a>用这些值给声子谱着色，并用参与率找出缺陷的<a href="../../analysis/visualization/vibrations-and-moments/#localized-modes">局域模</a>。</p>
 <h3 id="densities-of-states">态密度<a class="headerlink" href="#densities-of-states" title="Permanent link">&para;</a></h3>
 <p><code>dos</code> 在波矢网格上计算模式，沿每个倒格矢有 <code>mesh</code> 个波矢，网格包含 Γ。态密度默认用线性四面体方法计算。如果给出 <code>sigma</code>，每个模式变为以它为宽度（THz）的高斯函数。</p>
 <p><code>frequencies</code> 指定要在哪些频率处计算态密度，默认为从 0 到略高于最高频率的 501 个值。如果晶体不稳定，出现虚频，虚频以负频率表示，默认范围从略低于最低频率处开始。使用 <code>projected=True</code> 还可以得到晶胞中每个原子的贡献。</p>
@@ -2692,27 +2777,27 @@
 <h3 id="group-velocities">群速度<a class="headerlink" href="#group-velocities" title="Permanent link">&para;</a></h3>
 <p>群速度是模式传递能量的速度，等于其角频率对波矢的导数：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span><span class="o">.</span><span class="n">group_velocities</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">])</span>  <span class="c1"># (3, 3) Å/ps</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">result</span><span class="o">.</span><span class="n">group_velocities</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">])</span>  <span class="c1"># (3, 3) Å/ps</span>
 </code></pre></div>
 <p>默认情况下，群速度对保持该波矢不变的晶体对称操作取平均，因此具有晶体的对称性。使用 <code>symmetry=False</code> 时不取平均。</p>
 <p>频率相差不超过 1e-4 THz 的模式可以任意混合，其群速度取决于混合方式。MDAPY 与 <a href="https://phonopy.github.io/phonopy/">phonopy</a> 一样，选择使动力学矩阵沿 (1, 2, 3) 的导数为对角矩阵的混合方式。低于 1e-4 THz 的模式（例如 Γ 处的平移）群速度取为零。</p>
 <h3 id="polar-crystals">极性晶体<a class="headerlink" href="#polar-crystals" title="Permanent link">&para;</a></h3>
 <p>在离子晶体中，振动的离子通过偶极子发生长程相互作用。在 Γ 附近，这使纵光学模（原子沿 <strong>q</strong> 运动）的频率高于横光学模。有限超胞中的力不包含这种 LO-TO 劈裂。<code>with_dielectric</code> 由 Born 有效电荷和高频介电张量加上它。这两个量可以用 MDAPY 的 <a href="../../dft/electronic-structure/#results">DFT</a> 计算，也可以取自其他程序：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"zincblende"</span><span class="p">,</span> <span class="mf">4.36</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Si"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">]))</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">response</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">polar</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">with_dielectric</span><span class="p">(</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">response</span><span class="o">.</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">born_charges</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">)</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># 在 Γ 处每条线段取其自身的方向</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 仅横向模</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 沿 a* 的 LO</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFT</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.electronic</span><span class="w"> </span><span class="kn">import</span> <span class="n">electronic_structure</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">build_crystal</span><span class="p">(</span><span class="s2">"zincblende"</span><span class="p">,</span> <span class="mf">4.36</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Si"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">]))</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">dft</span> <span class="o">=</span> <span class="n">DFT</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="n">kspacing</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smearing</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">response</span> <span class="o">=</span> <span class="n">electronic_structure</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">)</span><span class="o">.</span><span class="n">dielectric</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">polar</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">dft</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">with_dielectric</span><span class="p">(</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">response</span><span class="o">.</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">born_charges</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="p">)</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="s2">"auto"</span><span class="p">)</span>  <span class="c1"># 在 Γ 处每条线段取其自身的方向</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 仅横向模</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 沿 a* 的 LO</span>
 </code></pre></div>
 <p>在 Γ 处，频率取决于 <strong>q</strong> 从哪个方向趋近。不给 <code>direction</code> 时，<code>frequencies</code> 返回没有劈裂的频率；给出时，返回该方向的频率。在声子谱中，每条直线有自己的方向，因此在两条直线之间的 Γ 处可以看到两组频率。群速度也包含这一修正。</p>
 <p>电荷要按晶胞中原子的顺序给出。晶胞内的电荷之和应为零，这称为声学求和规则。MDAPY 不检查这一点。</p>
@@ -2722,38 +2807,38 @@
 <h3 id="infrared-intensities">红外强度<a class="headerlink" href="#infrared-intensities" title="Permanent link">&para;</a></h3>
 <p>红外光激发 Γ 处能改变晶胞偶极矩的模式。<code>infrared_intensities</code> 由 Born 有效电荷计算激发的强度。<code>polar</code> 和 <code>response</code> 来自上面的示例：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">frequencies</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># THz</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">intensities</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">infrared_intensities</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">born_charges</span><span class="p">)</span>  <span class="c1"># e²/amu</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">frequencies</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">frequencies</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># THz</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">intensities</span> <span class="o">=</span> <span class="n">polar</span><span class="o">.</span><span class="n">infrared_intensities</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">born_charges</span><span class="p">)</span>  <span class="c1"># e²/amu</span>
 </code></pre></div>
 <p>1 e²/amu 等于 974.9 km/mol，后者是分子常用的单位。这些强度对应没有 LO-TO 劈裂的频率，也就是红外吸收的频率。如果几个模式的频率相同，只有它们的强度之和有意义。如果电荷之和为零，晶体平移的强度为零；因此，平移的强度反映了电荷之和偏离零的程度。</p>
 <h3 id="irreducible-representations">不可约表示<a class="headerlink" href="#irreducible-representations" title="Permanent link">&para;</a></h3>
 <p>哪些模式频率相同，哪些能在红外光谱或拉曼光谱中看到，都由对称性决定。<code>irreps</code> 按不可约表示（irreducible representation）把一个波矢处的模式分类。下面是有序合金 Cu<sub>3</sub>Au 在 Γ 处的例子：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">eam</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">])</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.75</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">]),</span> <span class="n">eam</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># Cu3Au</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">vibrations</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">ordered</span><span class="p">,</span> <span class="n">eam</span><span class="p">)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">irreps</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">irreps</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="n">irreps</span><span class="o">.</span><span class="n">labels</span>  <span class="c1"># ("T1u", "T1u", "T2u", "T1u")</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="n">irreps</span><span class="o">.</span><span class="n">frequencies</span>  <span class="c1"># THz: 0, 3.5, 4.3, 6.7</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="n">irreps</span><span class="o">.</span><span class="n">dimensions</span>  <span class="c1"># 3 modes each</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="n">irreps</span><span class="o">.</span><span class="n">infrared</span>  <span class="c1"># False、True、False、True</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="n">path</span> <span class="o">=</span> <span class="p">[[(</span><span class="s2">"X"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"Γ"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"R"</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))]]</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.4"</span><span class="p">)</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>    <span class="n">gamma</span> <span class="o">=</span> <span class="n">bands</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># its distance along the path</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">frequency</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">irreps</span><span class="o">.</span><span class="n">labels</span><span class="p">,</span> <span class="n">irreps</span><span class="o">.</span><span class="n">frequencies</span><span class="p">):</span>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="n">gamma</span><span class="p">,</span> <span class="n">frequency</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">textcoords</span><span class="o">=</span><span class="s2">"offset points"</span><span class="p">)</span>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/phonon-irreps"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">eam</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">])</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">ordered</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"l1_2"</span><span class="p">,</span> <span class="mf">3.75</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Au"</span><span class="p">]),</span> <span class="n">eam</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># Cu3Au</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">vibrations</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">ordered</span><span class="p">,</span> <span class="n">eam</span><span class="p">)</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">irreps</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">irreps</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">irreps</span><span class="o">.</span><span class="n">labels</span>  <span class="c1"># ("T1u", "T1u", "T2u", "T1u")</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">irreps</span><span class="o">.</span><span class="n">frequencies</span>  <span class="c1"># THz: 0, 3.5, 4.3, 6.7</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">irreps</span><span class="o">.</span><span class="n">dimensions</span>  <span class="c1"># 3 modes each</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">irreps</span><span class="o">.</span><span class="n">infrared</span>  <span class="c1"># False、True、False、True</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="n">path</span> <span class="o">=</span> <span class="p">[[(</span><span class="s2">"X"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"Γ"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"R"</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))]]</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">bands</span> <span class="o">=</span> <span class="n">vibrations</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">band_structure</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.4"</span><span class="p">)</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>    <span class="n">gamma</span> <span class="o">=</span> <span class="n">bands</span><span class="o">.</span><span class="n">labels</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># its distance along the path</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">frequency</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">irreps</span><span class="o">.</span><span class="n">labels</span><span class="p">,</span> <span class="n">irreps</span><span class="o">.</span><span class="n">frequencies</span><span class="p">):</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="n">gamma</span><span class="p">,</span> <span class="n">frequency</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">textcoords</span><span class="o">=</span><span class="s2">"offset points"</span><span class="p">)</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/phonon-irreps"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="有序铜金合金的声子谱和 Γ 处各模式的标记" src="../../../properties/images/phonon-irreps.png" /></p>
 <p><em>L1<sub>2</sub> 结构的 Cu<sub>3</sub>Au 的声子谱，图中标出了 Γ 处每组三个模式的标记。红外光能激发上面的两组 T1u，不能激发 T2u。频率为零的 T1u 是晶体的平移。</em></p>
@@ -2825,31 +2910,31 @@
 <p>晶胞必须是<a href="#primitive-cell">原胞</a>，原子要位于对称的位置上，误差不超过 1e-5 Å。MDAPY 先把动力学矩阵对所有对称操作取平均，消除有限差分的微小误差，再给模式分类。因此这里的频率可能与 <code>frequencies</code> 的略有不同。如果带有<a href="#polar-crystals">极性晶体</a>的修正，Γ 处的模式不含 LO-TO 劈裂。</p>
 <h3 id="displaced-supercells">让原子沿一个模式位移<a class="headerlink" href="#displaced-supercells" title="Permanent link">&para;</a></h3>
 <p>虚频说明，原子沿这个模式移动时能量会降低。要找到更稳定的结构，可以让原子沿它位移，再弛豫。<code>displace</code> 返回原子位移后的超胞。下面的例子中，bcc 镍在布里渊区的 N 点不稳定：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">eam</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">])</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">)</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">minimize</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">eam</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span><span class="p">)</span><span class="o">.</span><span class="n">system</span><span class="p">)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">unstable</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">bcc</span><span class="p">,</span> <span class="n">eam</span><span class="p">)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">n</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># bcc 布里渊区的 N 点</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">unstable</span><span class="o">.</span><span class="n">frequencies</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>  <span class="c1"># THz: -2.4, 5.5, 9.2</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">amplitudes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>  <span class="c1"># Å</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">moved</span> <span class="o">=</span> <span class="p">[</span><span class="n">unstable</span><span class="o">.</span><span class="n">displace</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">amplitudes</span><span class="p">]</span>  <span class="c1"># 每个有两个原子</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="n">energies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">eam</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,))</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span><span class="p">])</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">,</span> <span class="mi">1000</span> <span class="o">*</span> <span class="p">(</span><span class="n">energies</span> <span class="o">-</span> <span class="n">energies</span><span class="p">[</span><span class="mi">15</span><span class="p">]),</span> <span class="s2">"o-"</span><span class="p">)</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"amplitude (Å)"</span><span class="p">)</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"energy (meV per atom)"</span><span class="p">)</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/phonon-displace"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="n">lower</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="mi">20</span><span class="p">],</span> <span class="n">eam</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># hcp</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.properties.phonons</span><span class="w"> </span><span class="kn">import</span> <span class="n">phonons</span><span class="p">,</span> <span class="n">primitive_cell</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">eam</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Ni"</span><span class="p">])</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"bcc"</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Ni"</span><span class="p">)</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">bcc</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">minimize</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="n">eam</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"isotropic"</span><span class="p">)</span><span class="o">.</span><span class="n">system</span><span class="p">)</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">unstable</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">bcc</span><span class="p">,</span> <span class="n">eam</span><span class="p">)</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="n">n</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># bcc 布里渊区的 N 点</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="n">unstable</span><span class="o">.</span><span class="n">frequencies</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>  <span class="c1"># THz: -2.4, 5.5, 9.2</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="n">amplitudes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>  <span class="c1"># Å</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="n">moved</span> <span class="o">=</span> <span class="p">[</span><span class="n">unstable</span><span class="o">.</span><span class="n">displace</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">amplitudes</span><span class="p">]</span>  <span class="c1"># 每个有两个原子</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="n">energies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">eam</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,))</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span><span class="p">])</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">,</span> <span class="mi">1000</span> <span class="o">*</span> <span class="p">(</span><span class="n">energies</span> <span class="o">-</span> <span class="n">energies</span><span class="p">[</span><span class="mi">15</span><span class="p">]),</span> <span class="s2">"o-"</span><span class="p">)</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"amplitude (Å)"</span><span class="p">)</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"energy (meV per atom)"</span><span class="p">)</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/phonon-displace"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="n">lower</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="mi">20</span><span class="p">],</span> <span class="n">eam</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span><span class="o">.</span><span class="n">system</span>  <span class="c1"># hcp</span>
 </code></pre></div>
 <p><img alt="bcc 镍的能量随不稳定模式的变化" src="../../../properties/images/phonon-displace.png" /></p>
 <p><em>bcc 镍的原子沿 N 点的不稳定模式位移时的能量，以未位移的晶体为零点。位移增大到 0.18 Å 时，能量降低 10 meV/原子。如果盒子也弛豫，晶体变成 hcp，能量比 bcc 低 67 meV/原子。</em></p>
@@ -2890,7 +2975,7 @@
 <td>float64 或 (K,) float64</td>
 <td>0.0</td>
 <td>rad</td>
-<td>振动的相位。从 0 到 2π，原子经历一个周期</td>
+<td>振动的相位。从 0 到 2π，原子经历一个周期，波逆着 <strong>q</strong> 传播。从 0 到 −2π，波沿 <strong>q</strong> 传播</td>
 </tr>
 <tr>
 <td><code>supercell</code></td>
@@ -2901,36 +2986,36 @@
 </tr>
 </tbody>
 </table>
-<p>超胞中的原子按晶胞依次排列，每个晶胞内的顺序与原晶胞相同，并保留所有列。</p>
+<p>超胞中的原子按晶胞依次排列，每个晶胞内的顺序与原晶胞相同，并保留所有列。新增的 <code>displacement</code> 列，(N, 3) float64，是每个原子偏离原位的位移，单位 Å，<code>render</code> 可以把它<a href="../../analysis/visualization/vibrations-and-moments/">画成箭头</a>。</p>
 <p><strong>多个模式。</strong> 给每个模式各写一个值，原子就沿这些模式之和位移，例如 <code>displace([[0.5, 0, 0], [0, 0.5, 0]], [0, 0], [0.1, 0.1])</code>。只写一个值时，它对所有模式都适用。</p>
 <p><strong>频率相同的模式</strong>可以任意混合。MDAPY 这样选取混合方式：在模式允许的范围内，运动幅度最大的原子在第一个模式中沿 x 移动，在下一个中沿 y，在第三个中沿 z。结果不随机器而变。</p>
 <p><strong>振幅。</strong> 原子沿直线或椭圆运动。在 Γ 或 N 等波矢处，所有原子在相位为 0 时达到最大位移。在其他波矢处波是行进的，在给定的相位下，可能没有原子正好处于最大位移。</p>
-<p><strong>动画。</strong> 要展示原子怎样振动，可以计算一个周期中的各帧，写入文件用 OVITO 查看，或制作成<a href="../../analysis/visualization/movies/">视频</a>：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">unstable</span><span class="o">.</span><span class="n">displace</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="n">phase</span><span class="o">=</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">k</span> <span class="o">/</span> <span class="mi">20</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">]</span>
+<p><strong>动画。</strong> 要展示原子怎样振动，可以计算一个周期中的各帧，写入文件用 OVITO 查看，或制作成<a href="../../analysis/visualization/vibrations-and-moments/#a-movie-of-a-wave">视频</a>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">unstable</span><span class="o">.</span><span class="n">displace</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="n">phase</span><span class="o">=-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">k</span> <span class="o">/</span> <span class="mi">20</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="p">]</span>
 </code></pre></div>
 <h3 id="mode-gruneisen-parameters">模式 Grüneisen 参数<a class="headerlink" href="#mode-gruneisen-parameters" title="Permanent link">&para;</a></h3>
 <p>Grüneisen 参数 γ = −(V/ω) dω/dV 说明晶体膨胀时一个模式的频率降低多少。计算它需要体积略小和略大（例如 ±1 %）时的声子，原子的顺序要相同：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">volume</span><span class="p">):</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="k">return</span> <span class="n">cell</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>        <span class="n">positions</span><span class="o">=</span><span class="n">cell</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="p">)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">smaller</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">result</span><span class="o">.</span><span class="n">gruneisen</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">smaller</span><span class="o">=</span><span class="n">smaller</span><span class="p">,</span> <span class="n">larger</span><span class="o">=</span><span class="n">larger</span><span class="p">)</span>  <span class="c1"># 在 X 处</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">volume</span><span class="p">):</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="k">return</span> <span class="n">cell</span><span class="o">.</span><span class="n">with_box</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">box</span><span class="o">.</span><span class="n">matrix</span> <span class="o">*</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>        <span class="n">positions</span><span class="o">=</span><span class="n">cell</span><span class="p">[</span><span class="s2">"positions"</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="p">)</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">smaller</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="n">larger</span> <span class="o">=</span> <span class="n">phonons</span><span class="p">(</span><span class="n">scaled</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">potential</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">supercell</span><span class="p">)</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="n">result</span><span class="o">.</span><span class="n">gruneisen</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">smaller</span><span class="o">=</span><span class="n">smaller</span><span class="p">,</span> <span class="n">larger</span><span class="o">=</span><span class="n">larger</span><span class="p">)</span>  <span class="c1"># 在 X 处</span>
 </code></pre></div>
 <p>如果晶体中的原子可以在晶胞内移动而不破坏对称性，请在每个体积下固定盒子并弛豫原子。低于 1e-3 THz 的模式没有这个参数，值为 NaN。</p>
 <h3 id="thermal-displacements">热位移<a class="headerlink" href="#thermal-displacements" title="Permanent link">&para;</a></h3>
 <p><code>thermal_displacements</code> 计算原子偏离各自位置的程度，用沿两个轴的位移之积的平均值 ⟨u<sub>α</sub>u<sub>β</sub>⟩ 表示，包含零点运动。对角元是沿 x、y 和 z 的均方位移：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">300.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># (1, n, 3, 3) Å²</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">isotropic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">u</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">thermal_displacements</span><span class="p">([</span><span class="mf">300.0</span><span class="p">],</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># (1, n, 3, 3) Å²</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">isotropic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
 </code></pre></div>
 <p>由沿散射矢量的均方位移可以得到 X 射线和中子衍射的 Debye–Waller 因子，B = 8π² ⟨u<sup>2</sup>⟩。对使用 <code>EAM.zhou</code> 的铜，300 K 时沿每个轴的均方位移为 0.0067 Å²，因此 B = 0.53 Å²。与 <code>thermal</code> 一样，不计入低于 1e-3 THz 的模式。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
@@ -2952,6 +3037,7 @@
 <li><code>smaller</code> 或 <code>larger</code> 的原子数不同，或它们的体积不是分别小于和大于这些声子的体积；</li>
 <li><code>epsilon</code> 的形状不是 (3, 3)，或 <code>born_charges</code> 的形状不是 (n, 3, 3)；</li>
 <li>给 <code>irreps</code> 传入了多个波矢，或晶胞不是原胞；</li>
+<li><code>ModeParts.element</code> 的元素在晶胞中不存在；</li>
 <li>在 <code>displace</code> 中，<code>mode</code> 不是 0 到 3n − 1 的整数，波矢、模式、振幅和相位的个数不匹配，振幅或相位不是有限值，超胞不含整数个波，或沿某个矢量重复 24 次以内的超胞都不含整数个波。</li>
 </ul>
 <p><code>unfold</code> 的错误列在<a href="../phonon-unfolding/#errors">它的页面</a>上。</p>
@@ -2975,6 +3061,13 @@ e^{i\mathbf q\cdot(\mathbf r_j + \mathbf T - \mathbf r_a)}.
 g(\nu) = \frac{1}{Kn}\sum_{\mathbf q, s} \delta(\nu - \nu_{\mathbf q s}),
 \]</div>
 <p>其中 <span class="arithmatex">\(\nu_{\mathbf q s}\)</span> 是波矢 <span class="arithmatex">\(\mathbf q\)</span> 处分支 <span class="arithmatex">\(s\)</span> 的频率，分支共有 <span class="arithmatex">\(3n\)</span> 个。在四面体方法中，δ 函数 <span class="arithmatex">\(\delta\)</span> 展开到网格的每个四面体各顶点的频率之间（<a href="../../reference/references/#blochl1994">Blöchl 等 (1994)</a>）。使用 <code>sigma</code> 时，用高斯函数代替它。在原子 <span class="arithmatex">\(a\)</span> 的投影态密度中，每个模式的权重为 <span class="arithmatex">\(|\mathbf e_a|^2\)</span>，对四面体的各顶点取平均。</p>
+<p><strong>模式中是什么在动。</strong> 极化矢量的长度为 1。原子 <span class="arithmatex">\(a\)</span> 在模式中的占比、纵向占比 <span class="arithmatex">\(l\)</span> 和参与率 <span class="arithmatex">\(p\)</span> 为</p>
+<div class="arithmatex">\[
+P_a = |\mathbf e_a|^2, \qquad
+l = \sum_a \left| \frac{\mathbf q}{|\mathbf q|} \cdot \mathbf e_a \right|^2, \qquad
+p = \frac{1}{n \sum_a P_a^2},
+\]</div>
+<p>其中 <span class="arithmatex">\(\mathbf q\)</span> 取笛卡尔坐标。对频率相同的模式，<span class="arithmatex">\(P_a\)</span> 和 <span class="arithmatex">\(l\)</span> 取它们的平均值，<span class="arithmatex">\(p\)</span> 由平均后的 <span class="arithmatex">\(P_a\)</span> 得到。</p>
 <p><strong>热力学性质。</strong> 设 <span class="arithmatex">\(h\)</span> 为 Planck 常数，<span class="arithmatex">\(k_B\)</span> 为 Boltzmann 常数，<span class="arithmatex">\(T\)</span> 为温度，<span class="arithmatex">\(x = h\nu/k_B T\)</span>。频率为 <span class="arithmatex">\(\nu\)</span> 的模式对自由能 <span class="arithmatex">\(F\)</span>、能量 <span class="arithmatex">\(E\)</span>、熵 <span class="arithmatex">\(S\)</span> 和定容热容 <span class="arithmatex">\(C_V\)</span> 的贡献为</p>
 <div class="arithmatex">\[
 F = \frac{h\nu}{2} + k_BT\ln(1 - e^{-x}),\quad
@@ -3001,7 +3094,7 @@ I_s = \sum_\alpha \left| \sum_{a\beta} Z^*_{a,\alpha\beta}\,
 \frac{\mathbf w_b}{\sqrt{m_b}}\, e^{i(\mathbf q\cdot\mathbf R + \varphi)}\right],
 \qquad \mathbf w_b = \mathbf e_b\, e^{i\mathbf q\cdot\mathbf r_b},
 \]</div>
-<p>其中 <span class="arithmatex">\(\varphi\)</span> 是 <code>phase</code>，因子 <span class="arithmatex">\(A\)</span> 使运动幅度最大的原子在一个周期中的最大位移等于 <code>amplitude</code>。位移很小时，能量升高 <span class="arithmatex">\(\frac12\omega^2\sum m u^2\)</span>，对超胞中的所有原子求和。</p>
+<p>其中 <span class="arithmatex">\(\varphi\)</span> 是 <code>phase</code>，对沿 <span class="arithmatex">\(\mathbf q\)</span> 传播的波，它相当于 <span class="arithmatex">\(-\omega t\)</span>。因子 <span class="arithmatex">\(A\)</span> 使运动幅度最大的原子在一个周期中的最大位移等于 <code>amplitude</code>。位移很小时，能量升高 <span class="arithmatex">\(\frac12\omega^2\sum m u^2\)</span>，对超胞中的所有原子求和。</p>
 <p><strong>模式 Grüneisen 参数。</strong> 对晶胞体积 <span class="arithmatex">\(V\)</span> 下本征值为 <span class="arithmatex">\(\omega^2\)</span>、极化矢量为 <span class="arithmatex">\(\mathbf e\)</span> 的模式，有</p>
 <div class="arithmatex">\[
 \gamma = -\frac{V}{\omega}\frac{\partial \omega}{\partial V}
@@ -3035,7 +3128,7 @@ e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j
 \qquad r = \frac{c}{2}(\varepsilon_\parallel - 1).
 \]</div>
 <p>其中 <span class="arithmatex">\(\mathbf G\)</span> 和 <span class="arithmatex">\(\mathbf K\)</span> 在面内，位于一个圆内，圆中约有 300 个这样的矢量。<span class="arithmatex">\(\varepsilon_\parallel\)</span> 是高度为 <span class="arithmatex">\(c\)</span> 的周期盒子的介电张量的面内分量，<span class="arithmatex">\(r\)</span> 是薄片的屏蔽长度，它不依赖于 <span class="arithmatex">\(c\)</span>。<strong>K</strong> = 0 的项为零，因此 Γ 处的频率不依赖于方向。</p>
-<!-- translated from c07c835b7689 -->
+<!-- translated from 98840c8f60f1 -->
 
 
 

@@ -2386,6 +2386,7 @@
 <p><strong>晶胞中只有一个原子。</strong> 如果原子在原点，直接设置它的磁矩：平面螺旋沿 x，锥形螺旋从 z 倾斜一个锥角。</p>
 <p><strong>有多个原子。</strong> 为每个原子设置它在原点处晶胞中的磁矩。如果螺旋的相位跟随原子的位置，如上面的例子，就把 <strong>x</strong> 处原子的磁矩转过 2π <strong>q</strong> · <strong>x</strong>。也可以让晶胞内的原子从别的相位开始。这些相位与没有螺旋的晶胞中一样自由，自洽计算会让它们弛豫。</p>
 <p><strong>等价的螺旋。</strong> <strong>q</strong> 和 −<strong>q</strong> 的螺旋能量相同。给 <strong>q</strong> 加上一个倒格矢，并相应地转动磁矩，能量也不变。如果平面螺旋的 <strong>q</strong> 是半个倒格矢，沿这个方向相邻的晶胞磁矩相反。晶胞中只有一个原子时，这就是两倍长晶胞的共线反铁磁体。</p>
+<p><strong>螺旋的图片。</strong> <code>mdapy.properties.magnetism</code> 的 <code>spiral_supercell(system, q)</code> 返回含有整个波的磁矩的超胞，可以用它<a href="../../analysis/visualization/vibrations-and-moments/#spin-spirals">画图</a>，也可以用作<a href="../../simulation/spin-lattice/">自旋-晶格模拟</a>的初始构型。</p>
 <h2 id="choosing-the-settings">选择设置<a class="headerlink" href="#choosing-the-settings" title="Permanent link">&para;</a></h2>
 <p><strong>在相同的密度截断能下比较能量。</strong> 默认的密度截断能随 |<strong>q</strong>| 增大。这样，赝势的芯会在不同的球面上截断，使各个螺旋的能量发生相对移动。应当把所有螺旋的 <code>ecutrho</code> 都设为最大的 <strong>q</strong> 所需的值，如上面的例子。默认值为 (√(8 E<sub>cut</sub>) + |<strong>q</strong>|)²/2 hartree，其中 E<sub>cut</sub> 以 hartree 为单位，长度 |<strong>q</strong>| 以 1/bohr 为单位，包含因子 2π。它比没有螺旋的晶胞的 4 倍 <code>encut</code> 略高。</p>
 <p><strong>使用同一个密的 k 点网格。</strong> 螺旋之间的能量差是每原子毫电子伏的量级，所以需要的网格与计算磁各向异性时一样密。一般来说，晶体的任何对称操作都不能保持螺旋不变，因此 MDAPY 不用对称性减少网格的点，设置 <code>symmetry=True</code> 会报错。只有一个例外：平面螺旋的所有 <code>magmoms</code> 都垂直于 z，<strong>k</strong> 和 −<strong>k</strong> 等价，用一半网格就够了。锥形螺旋需要整个网格。</p>
@@ -2455,7 +2456,7 @@
 <p>能带是满足广义 Bloch 定理的旋量（<a href="../../reference/references/#sandratskii1991">Sandratskii 1991</a>）。对每个波矢 <strong>k</strong>，自旋向上的分量用平面波 <strong>k</strong> − <strong>q</strong>/2 + <strong>G</strong> 展开，自旋向下的分量用 <strong>k</strong> + <strong>q</strong>/2 + <strong>G</strong> 展开，各自以 <code>encut</code> 为限。</p>
 <p>在随螺旋转动的坐标系中，密度、磁化强度和势都以晶胞为周期。MDAPY 就在这个坐标系中做自洽计算。对 LDA，交换关联是局域的。对 PBE 和 PBEsol，磁化强度的梯度取晶体中的梯度，再变换到转动的坐标系中。能带的乘积在这个坐标系中能达到的最大波矢，它对应的能量就是默认的密度截断能。</p>
 <p>在平面螺旋中，<strong>k</strong> 和 −<strong>k</strong> 等价，原因是：时间反演使磁矩反向，再让自旋绕 z 转半圈，磁矩就回到原来的方向。</p>
-<!-- translated from 47c146ac5871 -->
+<!-- translated from 8ea0616de550 -->
 
 
 

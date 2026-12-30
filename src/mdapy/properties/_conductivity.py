@@ -8,7 +8,7 @@ order force constants, by the Boltzmann equation of its phonons in the
 relaxation-time approximation or solved directly."""
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import KW_ONLY, dataclass, field
 
 import numpy as np
 import polars as pl
@@ -101,26 +101,30 @@ class ThermalConductivity:
         modes that do not scatter.
     """
 
-    method: str
     temperatures: np.ndarray
     kappa: np.ndarray
-    kappa_coherences: np.ndarray
     q: np.ndarray
     weights: np.ndarray
     frequencies: np.ndarray
     group_velocities: np.ndarray
     gamma: np.ndarray
-    gamma_masses: np.ndarray
-    gamma_boundary: np.ndarray
     lifetimes: np.ndarray
     heat_capacities: np.ndarray
-    mean_free_paths: np.ndarray
-    _mode_kappa: np.ndarray  # (T, Q, 3n, 3, 3) that sum to kappa
+    _: KW_ONLY
+    # with defaults for code that makes one of the arrays before 2.4 alone
+    method: str = "relaxation"
+    kappa_coherences: np.ndarray | None = None
+    gamma_masses: np.ndarray | None = None
+    gamma_boundary: np.ndarray | None = None
+    mean_free_paths: np.ndarray | None = None
+    # (T, Q, 3n, 3, 3) that sum to kappa
+    _mode_kappa: np.ndarray | None = field(init=False, default=None)
 
     def __post_init__(self):
         for name in self.__dataclass_fields__:
-            if name != "method":
-                getattr(self, name).flags.writeable = False
+            value = getattr(self, name)
+            if isinstance(value, np.ndarray):
+                value.flags.writeable = False
 
     def __repr__(self) -> str:
         return (
@@ -652,7 +656,7 @@ def thermal_conductivity(
     )
     operator = phonons._velocity_operator(q[irreducible], reduced, polarizations)
     wigner = _wigner(reduced, operator, np.where(alive, widths, 0.0), carried)
-    return ThermalConductivity(
+    result = ThermalConductivity(
         method=method,
         temperatures=temperatures,
         kappa=mode_kappa.sum(axis=(1, 2)),
@@ -667,5 +671,7 @@ def thermal_conductivity(
         lifetimes=lifetimes,
         heat_capacities=heat,
         mean_free_paths=paths,
-        _mode_kappa=mode_kappa,
     )
+    mode_kappa.flags.writeable = False
+    object.__setattr__(result, "_mode_kappa", mode_kappa)
+    return result

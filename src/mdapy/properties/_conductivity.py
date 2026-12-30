@@ -332,6 +332,9 @@ def thermal_conductivity(
 
     # the phonons of the mesh
     frequencies, vectors = phonons.modes(q)  # THz, (Q, 3n, n, 3)
+    # equal frequencies equal to the last bit: a level at the corner of a
+    # tetrahedron, such as that of q' = q, lies on one side of it or the other
+    frequencies = frequencies[first]
     # the phase of the place of each atom in the cell makes them periodic in q
     phases = np.exp(2j * np.pi * q @ cell.box.to_fractional(cell["positions"]).T)
     vectors = vectors * (phases / np.sqrt(masses))[:, None, :, None]
@@ -369,13 +372,14 @@ def thermal_conductivity(
 
     check()
     for slot, index in enumerate(irreducible):
+        levels = frequencies[index]
         second, third, times = _triplets(index, grid, counts, images)
         folded = _scattering.fold_constants(
             counts, **bonds, **terms, q=index, vectors=flat(vectors[index])
         )
         for start in range(0, len(second), chunk):
             part = slice(start, start + chunk)
-            pairs = (frequencies, index, second[part], third[part], _SAME_VELOCITY)
+            pairs = (frequencies, levels, second[part], third[part], _SAME_VELOCITY)
             if sigma is None:
                 joined, parted = _scattering.tetrahedron_triplet_weights(
                     *pairs, counts, **star, same=_SAME_VERTEX

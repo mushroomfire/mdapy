@@ -29,7 +29,7 @@ namespace mdapy::analysis {
 struct PhononTriplets {
     const double* frequencies;  // (N x b) of every point, ascending in each
     std::int64_t modes;         // b
-    std::int64_t q;
+    const double* levels;       // (b) those of q
     std::int64_t count;
     const std::int64_t* second;  // (count) q'
     const std::int64_t* third;   // (count) q''
@@ -71,10 +71,10 @@ TripletWeights gaussian_triplet_weights(const PhononTriplets& triplets, double s
 // atom c: each is the step from the cell of c to that of b, of one pair (c, b)
 // of atoms of the cell, in the order of the pairs, c first.
 struct CubicBonds {
-    std::int64_t atoms;               // n of the cell
-    std::int64_t counts[3];           // of the mesh
+    std::int64_t atoms;                // n of the cell
+    std::int64_t counts[3];            // of the mesh
     const std::int64_t* pair_offsets;  // (n n + 1) the bonds of each pair
-    const std::int64_t* steps;        // (bonds x 3) cells
+    const std::int64_t* steps;         // (bonds x 3) cells
 };
 
 // The force constants themselves, those of each bond together, in the order

@@ -164,10 +164,19 @@ inline double corner_weight(const Corners& t, double x, double same) {
     return w / (s[3] - s[0]);
 }
 
+// The least and the most of the values n of four rows.
+inline double least(const double* const* rows, size_t n) {
+    return std::min(std::min(rows[0][n], rows[1][n]), std::min(rows[2][n], rows[3][n]));
+}
+
+inline double most(const double* const* rows, size_t n) {
+    return std::max(std::max(rows[0][n], rows[1][n]), std::max(rows[2][n], rows[3][n]));
+}
+
 // The first mode of q that scatters.
 size_t first_live(const PhononTriplets& in) {
-    const double* levels = in.frequencies + in.q * in.modes;
-    return static_cast<size_t>(std::upper_bound(levels, levels + in.modes, in.live) - levels);
+    return static_cast<size_t>(std::upper_bound(in.levels, in.levels + in.modes, in.live) -
+                               in.levels);
 }
 
 TripletWeights empty_weights(const PhononTriplets& in) {
@@ -229,7 +238,7 @@ TripletWeights tetrahedron_triplet_weights(const PhononTriplets& in, const Tetra
     const auto points = static_cast<size_t>(star.points);
     const auto tetrahedra = static_cast<size_t>(star.count);
     const std::int64_t* counts = star.counts;
-    const double* levels = in.frequencies + in.q * in.modes;
+    const double* levels = in.levels;
     const size_t start = first_live(in);
     const double scale = 4.0 / std::accumulate(star.times, star.times + star.count, 0.0);
     // the steps moved into the mesh, and those back
@@ -254,13 +263,20 @@ TripletWeights tetrahedron_triplet_weights(const PhononTriplets& in, const Tetra
     if (start == b) {
         return out;
     }
+    // whether a level of q lies in [from, to]
+    const auto reached = [&](double from, double to) {
+        const double* next = std::lower_bound(levels + start, levels + b, from);
+        return next != levels + b && *next <= to;
+    };
     parallel_for(
         static_cast<std::int64_t>(tasks), grain_of(tasks),
         [&](std::int64_t begin, std::int64_t end) {
             // of each point around: frequencies of q' and q'', sums and
             // differences for one mode of q'
-            std::vector<double> one(points * b), two(points * b), sum(points * b), apart(points * b);
+            std::vector<double> one(points * b), two(points * b);
+            std::vector<double> sum(points * b), apart(points * b);
             std::vector<double> low(b), high(b), below(b), above(b);
+            std::vector<size_t> summed, parting;
             for (std::int64_t task = begin; task < end; ++task) {
                 const size_t k = static_cast<size_t>(task) / parts;
                 const size_t m0 = static_cast<size_t>(task) % parts * rows;
@@ -280,6 +296,33 @@ TripletWeights tetrahedron_triplet_weights(const PhononTriplets& in, const Tetra
                             apart[p * b + n] = two[p * b + n] - a;
                         }
                     }
+                    // the modes of q'' whose sums or differences reach a level
+                    // of q anywhere around
+                    summed.clear();
+                    parting.clear();
+                    for (size_t n = 0; n < b; ++n) {
+                        double s0 = sum[n], s1 = sum[n], d0 = std::abs(apart[n]), d1 = d0;
+                        bool sign = false;
+                        for (size_t p = 1; p < points; ++p) {
+                            const double s = sum[p * b + n], d = apart[p * b + n];
+                            s0 = std::min(s0, s);
+                            s1 = std::max(s1, s);
+                            d0 = std::min(d0, std::abs(d));
+                            d1 = std::max(d1, std::abs(d));
+                            sign |= d * apart[n] <= 0.0;
+                        }
+                        // differences of both signs cross zero
+                        d0 = sign ? 0.0 : d0;
+                        if (reached(s0, s1)) {
+                            summed.push_back(n);
+                        }
+                        if (reached(d0, d1)) {
+                            parting.push_back(n);
+                        }
+                    }
+                    if (summed.empty() && parting.empty()) {
+                        continue;
+                    }
                     double* joined = &out.joined[(k * b + m) * b * b];
                     double* parted = &out.parted[(k * b + m) * b * b];
                     for (size_t t = 0; t < tetrahedra; ++t) {
@@ -291,10 +334,10 @@ TripletWeights tetrahedron_triplet_weights(const PhononTriplets& in, const Tetra
                             d[c] = &apart[at];
                         }
                         for (size_t n = 0; n < b; ++n) {
-                            low[n] = std::min(std::min(s[0][n], s[1][n]), std::min(s[2][n], s[3][n]));
-                            high[n] = std::max(std::max(s[0][n], s[1][n]), std::max(s[2][n], s[3][n]));
-                            below[n] = std::min(std::min(d[0][n], d[1][n]), std::min(d[2][n], d[3][n]));
-                            above[n] = std::max(std::max(d[0][n], d[1][n]), std::max(d[2][n], d[3][n]));
+                            low[n] = least(s, n);
+                            high[n] = most(s, n);
+                            below[n] = least(d, n);
+                            above[n] = most(d, n);
                         }
                         // adds sign times the weights of the levels in
                         // [from, to), the range of the corners
@@ -316,9 +359,11 @@ TripletWeights tetrahedron_triplet_weights(const PhononTriplets& in, const Tetra
                             }
                         };
                         const double times = star.times[t] * scale;
-                        for (size_t n = 0; n < b; ++n) {
+                        for (const size_t n : summed) {
                             add(low[n], high[n], s[0][n], s[1][n], s[2][n], s[3][n], times,
                                 joined + n * b);
+                        }
+                        for (const size_t n : parting) {
                             add(below[n], above[n], d[0][n], d[1][n], d[2][n], d[3][n], times,
                                 parted + n * b);
                             add(-above[n], -below[n], -d[0][n], -d[1][n], -d[2][n], -d[3][n],
@@ -336,7 +381,7 @@ TripletWeights gaussian_triplet_weights(const PhononTriplets& in, double sigma,
                                         const Control& control) {
     TripletWeights out = empty_weights(in);
     const auto b = static_cast<size_t>(in.modes);
-    const double* levels = in.frequencies + in.q * in.modes;
+    const double* levels = in.levels;
     const size_t start = first_live(in);
     const double height = 1.0 / (sigma * std::sqrt(2.0 * kPi));
     const auto gaussian = [&](double x) {
@@ -406,8 +451,9 @@ std::vector<double> fold_constants(const CubicBonds& bonds, const CubicTerms& te
                             std::int64_t steps[3];
                             phases.steps(terms.cells + 3 * term, steps);
                             const Complex phase = phases.at(g, steps);
+                            const double* values = terms.values + 27 * term;
                             for (size_t i = 0; i < 27; ++i) {
-                                sum[i] += phase * terms.values[27 * term + static_cast<std::int64_t>(i)];
+                                sum[i] += phase * values[i];
                             }
                         }
                         for (size_t block = 0; block < blocks; ++block) {
@@ -451,7 +497,7 @@ std::vector<double> three_phonon_rates(const PhononTriplets& in, const CubicBond
     const auto t_count = static_cast<size_t>(temperatures);
     const size_t blocks = blocks_of(b);
     const auto total = static_cast<size_t>(bonds.pair_offsets[n * n]);
-    const double* levels = in.frequencies + in.q * in.modes;
+    const double* levels = in.levels;
     const Phases phases(bonds.counts);
     std::vector<std::int64_t> steps(3 * total);
     for (size_t bond = 0; bond < total; ++bond) {

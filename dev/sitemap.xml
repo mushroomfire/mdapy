@@ -1359,6 +1359,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/quasi-harmonic/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/properties/self-consistent-phonons/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/self-consistent-phonons/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/self-consistent-phonons/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/properties/sheets/</loc>
         <lastmod>2026-12-30</lastmod>
         <changefreq>daily</changefreq>
@@ -3548,6 +3555,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/quasi-harmonic/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/quasi-harmonic/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/self-consistent-phonons/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/self-consistent-phonons/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/self-consistent-phonons/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/sheets/</loc>

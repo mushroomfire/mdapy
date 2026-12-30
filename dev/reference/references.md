@@ -166,6 +166,13 @@ computational studies of the glass transition, *Nat. Rev. Phys.* **5**, 102 (202
 [doi:10.1038/s42254-022-00548-x](https://doi.org/10.1038/s42254-022-00548-x)
 { #berthier2023 }
 
+**Bianco et al. (2017).** R. Bianco, I. Errea, L. Paulatto, M. Calandra and F. Mauri,
+Second-order structural phase transitions, free energy curvature, and
+temperature-dependent anharmonic phonons in the self-consistent harmonic approximation:
+Theory and stochastic implementation, *Phys. Rev. B* **96**, 014111 (2017).
+[doi:10.1103/PhysRevB.96.014111](https://doi.org/10.1103/PhysRevB.96.014111)
+{ #bianco2017 }
+
 **Biktagirov et al. (2020).** T. Biktagirov, W. G. Schmidt and U. Gerstmann, Spin
 decontamination for magnetic dipolar coupling calculations: Application to high-spin
 molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020).
@@ -501,6 +508,12 @@ approach to the many-electron problem, *Phys. Rev.* **115**, 786 (1959).
 [doi:10.1103/PhysRev.115.786](https://doi.org/10.1103/PhysRev.115.786)
 { #ehrenreich1959 }
 
+**Errea et al. (2014).** I. Errea, M. Calandra and F. Mauri, Anharmonic free energies and
+phonon dispersions from the stochastic self-consistent harmonic approximation:
+Application to platinum and palladium hydrides, *Phys. Rev. B* **89**, 064302 (2014).
+[doi:10.1103/PhysRevB.89.064302](https://doi.org/10.1103/PhysRevB.89.064302)
+{ #errea2014 }
+
 **Evans (1982).** D. J. Evans, Homogeneous NEMD algorithm for thermal
 conductivity: application of non-canonical linear response theory,
 *Phys. Lett. A* **91**, 457 (1982).
@@ -819,6 +832,11 @@ Molecular dynamics study of melting and freezing of small Lennard-Jones
 clusters, *J. Phys. Chem.* **91**, 4950 (1987).
 [doi:10.1021/j100303a014](https://doi.org/10.1021/j100303a014)
 { #honeycutt1987 }
+
+**Hooton (1955).** D. J. Hooton, A new treatment of anharmonicity in lattice
+thermodynamics: I, *Philos. Mag.* **46**, 422 (1955).
+[doi:10.1080/14786440408520575](https://doi.org/10.1080/14786440408520575)
+{ #hooton1955 }
 
 **Huang and Rhys (1950).** K. Huang and A. Rhys, Theory of light absorption and
 non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (1950).
@@ -1258,6 +1276,12 @@ first-principles calculations and atomistic simulations, *Acta Mater.* **53**,
 some molecular crystals, *J. Phys. Chem. C* **118**, 7615 (2014).
 [doi:10.1021/jp501237c](https://doi.org/10.1021/jp501237c)
 { #moellmann2014 }
+
+**Monacelli et al. (2018).** L. Monacelli, I. Errea, M. Calandra and F. Mauri, Pressure
+and stress tensor of complex anharmonic crystals within the stochastic self-consistent
+harmonic approximation, *Phys. Rev. B* **98**, 024106 (2018).
+[doi:10.1103/PhysRevB.98.024106](https://doi.org/10.1103/PhysRevB.98.024106)
+{ #monacelli2018 }
 
 **Mori and Okamoto (2010).** Y. Mori and Y. Okamoto, Generalized-ensemble algorithms
 for the isobaric–isothermal ensemble, *J. Phys. Soc. Jpn.* **79**, 074003 (2010).
@@ -1826,6 +1850,12 @@ lattice vibrations on substitutional alloy thermodynamics, *Rev. Mod. Phys.* **7
 11 (2002).
 [doi:10.1103/RevModPhys.74.11](https://doi.org/10.1103/RevModPhys.74.11)
 { #vandewalle2002 }
+
+**van Roekeghem et al. (2021).** A. van Roekeghem, J. Carrete and N. Mingo, Quantum
+self-consistent ab-initio lattice dynamics, *Comput. Phys. Commun.* **263**, 107945
+(2021).
+[doi:10.1016/j.cpc.2021.107945](https://doi.org/10.1016/j.cpc.2021.107945)
+{ #vanroekeghem2021 }
 
 **van Setten et al. (2018).** M. J. van Setten, M. Giantomassi, E. Bousquet,
 M. J. Verstraete, D. R. Hamann, X. Gonze and G.-M. Rignanese, The PseudoDojo:

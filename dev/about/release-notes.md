@@ -22,6 +22,15 @@
 - New: `Phonons.displace` returns a supercell with its atoms displaced along one or several
   modes, to follow an unstable mode to a more stable structure or to show how the atoms
   vibrate. See [Phonons](../properties/phonons.md#displaced-supercells).
+- New: `self_consistent_phonons` computes the phonons, the free energy and the pressure of a crystal
+  at a temperature with quantum statistics, also of a crystal that is unstable at rest. It works
+  with every calculator, returns statistical errors in a `SelfConsistentPhonons`, and starts from
+  the harmonic phonons. `Phonons.thermal_supercells` returns supercells with random displacements as
+  in the harmonic crystal at a temperature, for forces from another program. See [Self-consistent
+  phonons](../properties/self-consistent-phonons.md).
+- Fixed: `thermal_phonons` and `phonons_from_frames` returned wrong frequencies when the crystal
+  as a whole had moved by about half the supercell during the dynamics, as in long simulations of
+  few atoms. For 27 atoms of copper after 40 ps, the error was more than 1 THz.
 - Fixed: `Phonons.band_structure` with `connected=True` could jump from one branch to another
   after a line of the path along which branches have the same frequency, for example from Γ to R in
   the L1₂ structure. The frequencies themselves were right.

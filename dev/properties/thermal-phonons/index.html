@@ -16,7 +16,7 @@
         <link rel="prev" href="../bond-stiffness/">
       
       
-        <link rel="next" href="../thermal-conductivity/">
+        <link rel="next" href="../self-consistent-phonons/">
       
       
         
@@ -1211,6 +1211,8 @@
       
         
       
+        
+      
     
     
     
@@ -1482,6 +1484,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-consistent-phonons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-consistent phonons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2131,8 +2161,9 @@ special points coincide:</p>
 9 to 17 % lower. The crystal has expanded by 5.5 % in volume, and the atoms move further
 from their places.</em></p>
 <p><strong>When to use it.</strong> The atoms in molecular dynamics are classical. Well below the Debye
-temperature, where quantum effects matter, use harmonic phonons with the <a href="../quasi-harmonic/">quasi-harmonic
-approximation</a> instead.</p>
+temperature, where quantum effects matter, use <a href="../self-consistent-phonons/">self-consistent
+phonons</a>, or harmonic phonons with the <a href="../quasi-harmonic/">quasi-harmonic
+approximation</a>.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>thermal_phonons(cell, potential, temperature, *, supercell=None, pressure=0.0, timestep=0.001, equilibration=10.0, production=100.0, num_frames=200, symmetry=None, seed=1, progress=None, cancel=None)</code></p>
 <table>
@@ -2386,13 +2417,13 @@ over the symmetry operations of the crystal that map the supercell onto itself.<
         
         
           
-          <a href="../thermal-conductivity/" class="md-footer__link md-footer__link--next" aria-label="Next: From phonons">
+          <a href="../self-consistent-phonons/" class="md-footer__link md-footer__link--next" aria-label="Next: Self-consistent phonons">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                From phonons
+                Self-consistent phonons
               </div>
             </div>
             <div class="md-footer__button md-icon">

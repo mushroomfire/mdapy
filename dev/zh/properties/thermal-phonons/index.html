@@ -16,7 +16,7 @@
         <link rel="prev" href="../bond-stiffness/">
       
       
-        <link rel="next" href="../thermal-conductivity/">
+        <link rel="next" href="../self-consistent-phonons/">
       
       
         
@@ -1213,6 +1213,8 @@
       
         
       
+        
+      
     
     
     
@@ -1484,6 +1486,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-consistent-phonons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自洽声子
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2119,7 +2149,7 @@
 </code></pre></div>
 <p><img alt="静止时和 1000 K 时铜的声子" src="../../../properties/images/thermal-phonons.png" /></p>
 <p><em>铜的声子谱，简谐（灰色）和 1000 K（蓝色）。1000 K 时频率低 9 到 17 %。晶体的体积膨胀了 5.5 %，原子偏离各自的位置也更远。</em></p>
-<p><strong>何时使用。</strong> 分子动力学中的原子是经典的。温度远低于德拜温度时，量子效应很重要，应改用简谐声子和<a href="../quasi-harmonic/">准谐近似</a>。</p>
+<p><strong>何时使用。</strong> 分子动力学中的原子是经典的。温度远低于德拜温度时，量子效应很重要，应改用<a href="../self-consistent-phonons/">自洽声子</a>，或者简谐声子和<a href="../quasi-harmonic/">准谐近似</a>。</p>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>thermal_phonons(cell, potential, temperature, *, supercell=None, pressure=0.0, timestep=0.001, equilibration=10.0, production=100.0, num_frames=200, symmetry=None, seed=1, progress=None, cancel=None)</code></p>
 <table>
@@ -2296,7 +2326,7 @@
 <p class="admonition-title">请引用</p>
 <p>所用方法：<a href="../../reference/references/#hellman2011">Hellman 等 (2011)</a>。</p>
 </div>
-<!-- translated from 1f63888a5b10 -->
+<!-- translated from 0c89c5cf8e4f -->
 
 
 
@@ -2349,13 +2379,13 @@
         
         
           
-          <a href="../thermal-conductivity/" class="md-footer__link md-footer__link--next" aria-label="下一页: 由声子计算">
+          <a href="../self-consistent-phonons/" class="md-footer__link md-footer__link--next" aria-label="下一页: 自洽声子">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                由声子计算
+                自洽声子
               </div>
             </div>
             <div class="md-footer__button md-icon">

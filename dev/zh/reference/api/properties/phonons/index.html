@@ -1920,6 +1920,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.thermal_supercells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thermal_supercells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.dos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2243,6 +2254,45 @@
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.self_consistent_phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        self_consistent_phonons
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.SelfConsistentPhonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelfConsistentPhonons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SelfConsistentPhonons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.SelfConsistentPhonons.free_energy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        free_energy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -2832,6 +2882,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.Phonons.thermal_supercells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thermal_supercells
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mdapy.properties.phonons.Phonons.dos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3155,6 +3216,45 @@
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.self_consistent_phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        self_consistent_phonons
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.SelfConsistentPhonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SelfConsistentPhonons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SelfConsistentPhonons">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.SelfConsistentPhonons.free_energy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        free_energy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -4692,6 +4792,157 @@ all its columns.</p>
 not an integer from 0 to 3n - 1, amplitudes or phases that are not
 finite, numbers of them that do not match, or a supercell that does
 not hold whole waves.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.Phonons.thermal_supercells" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">thermal_supercells</span>
+
+
+<a href="#mdapy.properties.phonons.Phonons.thermal_supercells" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal_supercells</span><span class="p">(</span><span class="n">temperature</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">quantum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Supercells with the atoms displaced at random as in the harmonic
+crystal at a temperature, in the supercell of the force constants.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K; 0 for the zero point motion alone.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>count</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of random patterns, each giving two supercells: the
+displacements and their opposites. Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>quantum</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Quantum statistics, or classical ones when False. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random displacements. Default None, a new one each time.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>list of System</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The supercells, with the columns of the cell, the atoms of each cell
+of the supercell in the order of the cell. The center of the atoms
+does not move.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a negative temperature, or 0 K with classical statistics, a
+count that is not a positive integer, a supercell of one atom, or
+imaginary frequencies at the wave vectors of the supercell.</p>
               </div>
             </td>
           </tr>
@@ -8227,6 +8478,657 @@ frames for the force constants.</p>
       </tbody>
     </table>
 
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mdapy.properties.phonons.self_consistent_phonons" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">self_consistent_phonons</span>
+
+
+<a href="#mdapy.properties.phonons.self_consistent_phonons" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">self_consistent_phonons</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">potential</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">quantum</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">num_frames</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_rounds</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Phonons of a crystal at a temperature with quantum statistics: the
+harmonic crystal whose density of the atoms gives the lowest free energy
+with the potential, found from the forces on supercells with random
+displacements. The box is kept.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>cell</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The cell of the crystal, periodic in every direction, best its
+primitive cell. Each atom needs an element or a mass.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>potential</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="../../calculators/#mdapy.calculators.Calculator">Calculator</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The interaction: any calculator of energies and forces.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Temperature in K; 0 for the zero point motion alone.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>supercell</code>
+            </td>
+            <td>
+                  <code>int32 or array_like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>As that of <code>phonons</code>, with the same default. With start, the default
+is its supercell.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>quantum</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Quantum statistics, or classical ones when False. Default True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>start</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The phonons to start from, of the same cell and supercell, such as
+those of a temperature nearby. Default the harmonic phonons.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>num_frames</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of supercells of each round, even and at least 4: random
+displacements and their opposites. Default 100.</p>
+              </div>
+            </td>
+            <td>
+                  <code>100</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_rounds</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The most rounds. Default 30.</p>
+              </div>
+            </td>
+            <td>
+                  <code>30</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>tolerance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The calculation ends when the root mean square of the changes of the
+frequencies, and that of their errors, are below this, in THz.
+Default 0.02.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.02</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>symmetry</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Use the symmetry of the cell, found by spglib. Default None, which
+means True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>seed</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seed of the random displacements, not negative. Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called as <code>progress(done, total)</code> with the supercells computed, the
+total for max_rounds.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the calculation, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SelfConsistentPhonons
+
+
+  
+      dataclass
+   (mdapy.properties._self_consistent.SelfConsistentPhonons)" href="#mdapy.properties.phonons.SelfConsistentPhonons">SelfConsistentPhonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The phonons, the free energy, the stress, their errors and the history
+of the rounds.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For invalid options, a box not periodic in every direction, a crystal
+of one atom in the supercell, a potential without energies or forces,
+a start of another crystal or supercell, or too few frames for the free
+parameters.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.phonons.SelfConsistentPhonons" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SelfConsistentPhonons</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.phonons.SelfConsistentPhonons" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SelfConsistentPhonons</span><span class="p">(</span><span class="n">phonons</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">quantum</span><span class="p">,</span> <span class="n">converged</span><span class="p">,</span> <span class="n">frequency_error</span><span class="p">,</span> <span class="n">anharmonic_energy</span><span class="p">,</span> <span class="n">free_energy_error</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">stress_error</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">pressure_error</span><span class="p">,</span> <span class="n">num_frames</span><span class="p">,</span> <span class="n">effective_frames</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">_harmonic</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>The result of <code>self_consistent_phonons</code>. Errors are standard errors
+of the random displacements.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.phonons">phonons</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The phonons of the self-consistent force constants. Their <code>cell</code>
+has the atoms at their mean places.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.quantum">quantum</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the statistics are quantum, else classical.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.converged">converged</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the change of the frequencies in the last round and their
+error came below the tolerance.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.frequency_error">frequency_error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The error of the frequencies in THz, the root mean square over the
+modes at the wave vectors of the supercell.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.anharmonic_energy">anharmonic_energy</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The mean of the potential energy less that of the harmonic crystal, in
+eV per atom. It holds the energy of the crystal at rest.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.free_energy_error">free_energy_error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The error in eV per atom of <code>anharmonic_energy</code> and so of the free
+energy.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.stress">stress</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 stress in GPa, positive under tension, with the motion
+of the atoms; None for a calculator without the virial.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.stress_error">stress_error</span></code></td>
+            <td>
+                  <code>ndarray or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3, 3) float64 its error in GPa.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.pressure">pressure</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The pressure in GPa, minus the mean of the diagonal of the stress.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.pressure_error">pressure_error</span></code></td>
+            <td>
+                  <code>float64 or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Its error in GPa.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.num_frames">num_frames</span></code></td>
+            <td>
+                  <code>int64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of supercells computed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.effective_frames">effective_frames</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of frames of equal weight that hold as much as the weighted
+ones.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.SelfConsistentPhonons.history">history</span></code></td>
+            <td>
+                  <code>dict of numpy.ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One float64 value of each round: <code>change</code> and <code>error</code> of the
+frequencies in THz, <code>lowest_frequency</code> in THz, imaginary ones
+negative, all of the new force constants; <code>free_energy</code> and
+<code>free_energy_error</code> in eV per atom at the wave vectors of the
+supercell, and <code>effective_frames</code>, of those of the round's frames.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.SelfConsistentPhonons.free_energy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">free_energy</span>
+
+
+<a href="#mdapy.properties.phonons.SelfConsistentPhonons.free_energy" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">free_energy</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The free energy per atom, with the energy of the crystal at rest.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>mesh</code>
+            </td>
+            <td>
+                  <code>int32 or array_like or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of wave vectors along each reciprocal lattice vector for
+the harmonic part, of a mesh through Γ. None for the wave vectors
+of the supercell, without the translations: the free energy that
+the calculation minimizes. Default 20.</p>
+              </div>
+            </td>
+            <td>
+                  <code>20</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The free energy in eV per atom. Modes below 1e-3 THz are left out.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a mesh that is not positive, or imaginary frequencies between
+the wave vectors of the supercell.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
 
     </div>
 

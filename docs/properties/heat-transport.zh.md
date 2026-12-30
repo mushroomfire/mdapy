@@ -40,9 +40,7 @@ constants = constants_of(primitive_cell(crystal), potential, 4, 2, 4.5)
 
 ```python
 plain = thermal_conductivity(constants, [100.0, 300.0], mesh=11)
-natural = thermal_conductivity(
-    constants, [100.0, 300.0], mesh=11, mass_variances=True
-)
+natural = thermal_conductivity(constants, [100.0, 300.0], mesh=11, mass_variances=True)
 plain.kappa[:, 0, 0]  # W/(m K)：100 K 时 21.9，300 K 时 7.70
 natural.kappa[:, 0, 0]  # 21.2 和 7.62
 ```
@@ -262,4 +260,4 @@ $$
 
     质量引起的散射请引用 [Tamura (1983)](../reference/references.md#tamura1983)，直接求解请引用 [Chaput (2013)](../reference/references.md#chaput2013)，相干贡献请引用 [Simoncelli 等 (2019)](../reference/references.md#simoncelli2019)。
 
-<!-- translated from 0b6dc0458eb3 -->
+<!-- translated from c908b442009a -->

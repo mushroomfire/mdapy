@@ -47,9 +47,7 @@ natural isotopes of every element:
 
 ```python
 plain = thermal_conductivity(constants, [100.0, 300.0], mesh=11)
-natural = thermal_conductivity(
-    constants, [100.0, 300.0], mesh=11, mass_variances=True
-)
+natural = thermal_conductivity(constants, [100.0, 300.0], mesh=11, mass_variances=True)
 plain.kappa[:, 0, 0]  # W/(m K): 21.9 at 100 K, 7.70 at 300 K
 natural.kappa[:, 0, 0]  # 21.2 and 7.62
 ```

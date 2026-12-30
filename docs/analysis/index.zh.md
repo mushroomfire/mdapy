@@ -199,6 +199,7 @@ hide:
 - **[原子着色](visualization/colors.md)** 按某一列的值或按类型给原子着色，或者给选定的原子指定一种颜色。
 - **[配位多面体](visualization/polyhedra.md)** 画出选定原子周围的八面体和四面体。
 - **[视频](visualization/movies.md)** 用 FFmpeg 把一系列图片写成视频。
+- **[振动与磁结构](visualization/vibrations-and-moments.md)** 用图片和视频展示原子在声子中怎样运动，以及磁矩怎样排列。
 - **[绘图](visualization/plots.md)** 按期刊的样式绘制结果。
 - **[插值](fitting/interpolation.md)** 用样条穿过直线或网格上的值。
 - **[曲线拟合](fitting/curve-fitting.md)** 用最小二乘法拟合多项式、曲面和其他任意函数。
@@ -278,4 +279,4 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 - 体系缺少分析需要的列时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；
 - 取消计算时，抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。
 
-<!-- translated from 1bf3eb0b5122 -->
+<!-- translated from f1c70229e384 -->

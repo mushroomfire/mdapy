@@ -201,7 +201,7 @@
 | 磁群（magnetic group） | 带非共线自旋或自旋轨道耦合的 DFT 中：把每个原子的磁矩（轴矢量）变到其映射到的原子磁矩的晶体操作，以及结合时间反演使磁矩反向的操作；`DFT(symmetry=True)` 用它们约化 k 点，并把磁化强度按轴矢量对称化。见[非共线磁性](../dft/noncollinear.md#noncollinear-magnetism) |
 | 磁各向异性、力定理（magnetic anisotropy, force theorem） | 磁体磁化沿一个方向与沿另一方向的能量差，来自自旋轨道耦合；按力定理（`ElectronicStructure.magnetic_anisotropy`），是带自旋轨道耦合的旋量在同一共线场势中、磁化转向各方向时能带自由能之差。见[磁各向异性](../dft/magnetic-anisotropy.md) |
 | 标量相对论平均（scalar-relativistic average） | 全相对论赝势中每个 l 的 j = l + 1/2 和 l − 1/2 投影函数按权重 2j + 1 合并为一个，与 Quantum ESPRESSO 的 `average_pp` 相同：`DFT` 不带 `spin_orbit` 时对这类文件的处理 |
-| 自旋螺旋、广义 Bloch 定理（spin spiral, generalized Bloch theorem） | 从原点晶胞到晶胞 **R** 处绕 z 转过 2π **q** · **R** 的磁矩，平面或锥形；不带自旋轨道耦合时，其旋量取自旋向上于平面波 **k** − **q**/2 + **G**、自旋向下于 **k** + **q**/2 + **G**，因此任意 **q** 的螺旋都可在其原子的晶胞中计算，密度和场取在随之旋转的坐标系中；`DFT(spin_spiral=q)`。见[自旋螺旋](../dft/spin-spirals.md) |
+| 自旋螺旋、广义 Bloch 定理（spin spiral, generalized Bloch theorem） | 从原点晶胞到晶胞 **R** 处绕 z 转过 2π **q** · **R** 的磁矩，平面或锥形；不带自旋轨道耦合时，其旋量取自旋向上于平面波 **k** − **q**/2 + **G**、自旋向下于 **k** + **q**/2 + **G**，因此任意 **q** 的螺旋都可在其原子的晶胞中计算，密度和场取在随之旋转的坐标系中；`DFT(spin_spiral=q)`。`spiral_supercell` 构建含有整个波的磁矩的超胞。见[自旋螺旋](../dft/spin-spirals.md) |
 | 交换相互作用、Heisenberg 模型（exchange interactions, Heisenberg model） | H = −Σ<sub>i≠j</sub> J<sub>ij</sub> **e**<sub>i</sub> · **e**<sub>j</sub> 中的 J（磁矩单位矢量上，每对计两次，J > 0 为铁磁）；铁磁体的 J 由网格上平面自旋螺旋的能量经 Fourier 求和得到，并给出自旋波刚度以及平均场和无规相近似下的居里温度；`mdapy.properties.magnetism.exchange`。见[交换相互作用](../dft/exchange.md) |
 | 星（star） | 晶体的对称操作相互变换的一组矢量。一个波矢星中的波矢（也可借助时间反演）能量和频率相同，因此每个星只计算一个；一个近邻星中的近邻距离相同、J 也相同，同一距离的近邻壳层可以含有几个星；[`exchange`](../dft/exchange.md) 的 `shells` |
 | Dzyaloshinskii–Moriya 相互作用、螺旋化（Dzyaloshinskii–Moriya interaction, spiralization） | 无反演对称晶体中偏好磁矩某一旋转方向的自旋轨道耦合能量；对缓变磁矩，是小 **q** 平面螺旋（磁矩绕 **n** 转动）每晶胞能量 **n** · D **q** 的张量 D，单位 meV Å，或按体积用 mJ/m²；`mdapy.properties.magnetism.spiralization`。见[Dzyaloshinskii–Moriya 相互作用](../dft/dmi.md) |
@@ -254,6 +254,8 @@
 | `free_energy` | Helmholtz 自由能（eV）；`ThermalProperties` 中为振动的自由能，含零点能 |
 | 模式 Grüneisen 参数（mode Grüneisen parameter） | 模式的 −(V/ω) dω/dV，来自 `Phonons.gruneisen` |
 | 声子反折叠（unfolded phonons） | 把超胞（合金或含缺陷晶体）的模式放到小晶胞布里渊区中的路径上，每个模式在该处带有谱权重：`UnfoldedPhonons`，来自 `Phonons.unfold`。详见[声子反折叠](../properties/phonon-unfolding.md) |
+| 纵向占比（longitudinal part） | 声子模式的动能中，沿波矢方向的运动所占的比例，纵波为 1，横波为 0：`ModeParts.longitudinal`，来自 `Phonons.mode_parts`。详见[声子](../properties/phonons.md#mode-parts) |
+| 参与率（participation ratio） | 声子模式的 1/(n Σ P²)，其中 P 是 n 个原子各自在模式动能中的占比；所有原子的占比相同时为 1，只有一个原子运动时为 1/n，因此局域模的参与率很小：`ModeParts.participation_ratio`。详见[声子](../properties/phonons.md#mode-parts) |
 | 不可约表示（irreducible representation） | 一个波矢处的模式：同一频率的模式在保持该波矢的晶体对称操作下怎样互相变换；在 Γ 处带有 Mulliken 标记，例如 T1u：`PhononIrreps`，来自 `Phonons.irreps`。详见[声子](../properties/phonons.md#irreducible-representations) |
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
@@ -587,4 +589,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 76077b7a40dd -->
+<!-- translated from 47b803efdfa7 -->

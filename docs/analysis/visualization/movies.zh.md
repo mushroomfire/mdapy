@@ -31,6 +31,8 @@ write_movie("run.mp4", pictures, fps=30)
 
 如果 FFmpeg 对所用的格式支持 H.264，视频就用 H.264 编码，`.mp4` 通常如此。播放器要求尺寸是偶数，所以尺寸为奇数的图片会加上边。视频没有透明度，所以画图片时请使用 `background`。
 
+`.gif` 会不断循环播放，在网页和幻灯片中也是如此。它的 256 种颜色按图片选取。它比 `.mp4` 大得多，所以只适合几秒钟的视频。只有当 100/`fps` 是整数时，例如每秒 20 或 25 张图片，播放器才以正确的速度播放 GIF。
+
 ## 错误 { #errors }
 
 `write_movie` 会抛出：
@@ -41,6 +43,7 @@ write_movie("run.mp4", pictures, fps=30)
 
 ## 另见 { #see-also }
 
+- [振动与磁结构](vibrations-and-moments.md)制作声子和自旋波的视频，循环播放时看不出接缝。
 - [穿越晶体的视频](../../examples/movie.md)用一个体系制作视频。
 
-<!-- translated from 6539555c31e4 -->
+<!-- translated from 0c925f61b48e -->

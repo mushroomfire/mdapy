@@ -82,7 +82,7 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 | `burgers_scale` | float32 | 3 | | 这些箭头的长度，以 Burgers 矢量为单位 |
 | `burgers_radius` | float32 | 0.3 | Å | 这些箭头的箭杆半径 |
 | `burgers_color` | 颜色或 `"family"` | 浅灰色 | | 这些箭头共用的颜色，或每条线的颜色 |
-| `vectors` | str 或 (N, 3) float32 | `None` | | 每个所画原子的[箭头](#vectors)：有三个分量的列，例如 `displacement`、`velocities` 或 `forces`，或一个数组 |
+| `vectors` | str、(N, 3) 或 (N,) float32 | `None` | | 每个所画原子的[箭头](#vectors)：有三个分量的列，例如 `displacement`、`velocities` 或 `forces`，或一个数组。每个原子只有一个数值时，例如共线计算存在 `magmoms` 中的磁矩，画成沿 z 的箭头 |
 | `vector_scale` | float32 | 1 | | 箭头的长度，以矢量为单位；负值使箭头反向 |
 | `vector_radius` | float32 | 0.5 | Å | 箭头的箭杆半径 |
 | `vector_color` | 颜色或 `"atom"` | 橙色 | | 箭头共用的颜色，或每个原子的颜色 |
@@ -302,6 +302,8 @@ render(
 
 这些箭头与 OVITO 的矢量显示在普通着色（normal，相对于 flat）下的箭头相似。箭杆的半径为 `vector_radius`，即 OVITO 的箭头宽度。箭头尖的宽度是这个半径的 2.5 倍，长度是它的 4.5 倍。比箭头尖还短的箭头只是一个圆锥，宽度按比例缩小。OVITO 默认画朝向观察者的平面箭头。零矢量没有箭头，没有画出的原子也没有。
 
+[振动与磁结构](vibrations-and-moments.md)用这种方法画出声子的位移和磁矩。
+
 ## 场景 { #scenes }
 
 `Scene` 是你用球、圆柱和多边形搭建的图：
@@ -388,4 +390,4 @@ show_image("picture.png", width=400)
 
 这样，不用环境光遮蔽，阴影也变得柔和，角落也变暗，颜色还会映到相邻的表面上。样本数越多，噪声越小。
 
-<!-- translated from 51f82a3c3b50 -->
+<!-- translated from 8e5114de7a45 -->

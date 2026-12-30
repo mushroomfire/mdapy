@@ -122,7 +122,8 @@ otherwise.
 | `modes(q)` | tuple of float64 and complex128 arrays | the frequencies, and the polarization vector of each mode, of shape (3n, n, 3) or (K, 3n, n, 3) |
 | `infrared_intensities(born_charges)` | (3n,) float64 | the [infrared intensity](#infrared-intensities) of each mode at Γ in e²/amu, in the order of the frequencies |
 | `group_velocities(q, *, symmetry=None)` | (3n, 3) or (K, 3n, 3) float64 | the [group velocity](#group-velocities) of each mode in Å/ps, in the order of the frequencies |
-| `band_structure(path, *, points=51, connected=False)` | `BandStructure` | the frequencies along a [path](#band-structures) |
+| `band_structure(path, *, points=51, connected=False, parts=False)` | `BandStructure` | the frequencies along a [path](#band-structures) |
+| `mode_parts(q)` | `ModeParts` | [what moves in each mode](#mode-parts): the part of each atom, the longitudinal part and the participation ratio |
 | `dos(mesh=20, *, frequencies=None, sigma=None, projected=False)` | `PhononDOS` | the [density of states](#densities-of-states) |
 | `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | the [thermodynamic properties](#thermodynamic-properties) of the vibrations |
 | `gruneisen(q, *, smaller, larger)` | (3n,) or (K, 3n) float64 | the [mode Grüneisen parameters](#mode-gruneisen-parameters), from the phonons at a smaller and a larger volume |
@@ -161,12 +162,17 @@ the polarization vectors from one wave vector to the next. Where several branche
 same frequency, as at many special points, their vectors mix, and each branch is then
 continued with the vector it had before that point.
 
+With `parts=True` you also get [what moves in each mode](#mode-parts), and
+`plot.band_structure(bands, color_by="longitudinal")` [colors the
+bands](../analysis/visualization/vibrations-and-moments.md#bands-colored-by-what-moves) by it.
+
 | Attribute | Type | Meaning |
 |---|---|---|
 | `q` | (P, 3) float64 | the wave vectors |
 | `distances` | (P,) float64 | their distances along the path in 1/Å |
 | `frequencies` | (P, 3n) float64 | the frequencies in THz, in ascending order, or one branch in each column with `connected` |
 | `labels` | tuple of (float64, str) | the distance and the label of each special point. Where the path jumps, the two labels are joined, as in `"U\|K"` |
+| `parts` | `ModeParts` or `None` | what moves in each mode, in the order of `frequencies` |
 | `write(path)` | | writes the band structure in the format of phonopy's `band.dat` |
 
 **Comparing with other calculations.** `BandStructure.write` writes a file like phonopy's
@@ -188,6 +194,41 @@ x = np.interp(dft.distances, ends, [d for d, _ in bands.labels])
 ax = plot.band_structure(bands)
 ax.plot(x, dft.frequencies, color="k", lw=0.8)
 ```
+
+### What moves in a mode { #mode-parts }
+
+`mode_parts` tells which atoms move in each mode and whether they move along the wave or across
+it. With `result` from the first example:
+
+<!-- skip-test -->
+```python
+parts = result.mode_parts([0.25, 0, 0.25])
+parts.longitudinal  # 1 for a longitudinal, 0 for a transverse mode
+parts.element("Cu")  # the part of the copper atoms, 1 here
+```
+
+The parts are those of the kinetic energy. The result is a `ModeParts`, with a first axis for
+the wave vectors if you give several:
+
+| Attribute or method | Type | Meaning |
+|---|---|---|
+| `frequencies` | (3n,) or (K, 3n) float64 | the frequencies in THz, in ascending order |
+| `projected` | (3n, n) or (K, 3n, n) float64 | the part of each atom of the cell in the mode. Their sum is 1 |
+| `element(name)` | (3n,) or (K, 3n) float64 | the part of all atoms of one element |
+| `longitudinal` | (3n,) or (K, 3n) float64 | the part of the motion along the wave vector. The rest is transverse. At Γ there is no direction of the wave, and the value is NaN |
+| `participation_ratio` | (3n,) or (K, 3n) float64 | 1 if all atoms of the cell have the same part in the mode, 1/n if a single one moves |
+| `elements` | tuple of str or `None` | the element of each atom of the cell |
+
+**Modes of the same frequency** can be mixed at will. Modes within 1e-4 THz of each other
+therefore all get the mean over them, so the values do not depend on the mixture.
+
+**Direction of the wave.** The longitudinal part refers to the wave vector as you give it. If you
+add a reciprocal lattice vector to **q**, the modes stay the same, but the direction of
+**q** changes, and with it the longitudinal part. Take **q** in the first Brillouin zone.
+
+[Vibrations and magnetic structures](../analysis/visualization/vibrations-and-moments.md)
+shows these values in colored bands and uses the participation ratio to find the [localized
+modes](../analysis/visualization/vibrations-and-moments.md#localized-modes) of a defect.
 
 ### Densities of states { #densities-of-states }
 
@@ -438,11 +479,13 @@ the box relaxes too, the crystal becomes hcp, 67 meV per atom below bcc.*
 | `q` | (3,) or (K, 3) float64 | | | the wave vector of the mode, or of each of K modes |
 | `mode` | int32 or (K,) int32 | | | the index of the mode in `frequencies(q)`, from 0. An unstable mode comes first |
 | `amplitude` | float64 or (K,) float64 | | Å | the displacement of the atom that moves most |
-| `phase` | float64 or (K,) float64 | 0.0 | rad | the phase of the vibration. From 0 to 2π the atoms go through one period |
+| `phase` | float64 or (K,) float64 | 0.0 | rad | the phase of the vibration. From 0 to 2π the atoms go through one period, while the wave runs against **q**. From 0 to −2π it runs along **q** |
 | `supercell` | int32, (3,) int32 or (3, 3) int32 | | | the supercell, as for [`phonons`](#parameters). It must contain whole waves. By default MDAPY repeats the cell along each vector as few times as this needs, up to 24 |
 
 The supercell contains the atoms cell by cell, each in the order of the cell, with all its
-columns.
+columns. A new column `displacement`, (N, 3) float64, tells how far each atom is from its place
+in Å, which `render` can [draw as
+arrows](../analysis/visualization/vibrations-and-moments.md).
 
 **Several modes.** Give one value for each mode to displace the atoms along the sum of
 several modes, for example `displace([[0.5, 0, 0], [0, 0.5, 0]], [0, 0], [0.1, 0.1])`. One
@@ -457,11 +500,12 @@ the third, as far as the modes allow it. The result does not depend on the machi
 travels, and at a given phase no atom may be exactly at its largest displacement.
 
 **Animation.** To show how the atoms vibrate, compute the frames of one period and write them
-to a file for OVITO, or make a [movie](../analysis/visualization/movies.md) of them:
+to a file for OVITO, or make a [movie](../analysis/visualization/vibrations-and-moments.md#a-movie-of-a-wave)
+of them:
 
 ```python
 frames = [
-    unstable.displace(n, 2, 0.3, phase=2 * np.pi * k / 20, supercell=4)
+    unstable.displace(n, 2, 0.3, phase=-2 * np.pi * k / 20, supercell=4)
     for k in range(20)
 ]
 ```
@@ -534,6 +578,7 @@ The methods of `Phonons` raise `InvalidParameter` when
   larger than that of these phonons;
 - `epsilon` is not (3, 3), or `born_charges` not (n, 3, 3);
 - `irreps` gets several wave vectors, or the cell is not primitive;
+- `ModeParts.element` gets an element that the cell does not have;
 - in `displace`, `mode` is not an integer from 0 to 3n − 1, the numbers of wave vectors,
   modes, amplitudes and phases do not match, an amplitude or a phase is not finite, the
   supercell does not contain whole waves, or no supercell of up to 24 cells along a vector
@@ -597,6 +642,18 @@ frequencies between the corners of each tetrahedron of the mesh ([Blöchl et al.
 In the projected density of atom $a$, each mode has the weight $|\mathbf e_a|^2$, averaged
 over the corners of the tetrahedron.
 
+**What moves in a mode.** The polarization vectors have the length 1. The part of atom $a$ in
+the mode, the longitudinal part $l$ and the participation ratio $p$ are
+
+$$
+P_a = |\mathbf e_a|^2, \qquad
+l = \sum_a \left| \frac{\mathbf q}{|\mathbf q|} \cdot \mathbf e_a \right|^2, \qquad
+p = \frac{1}{n \sum_a P_a^2},
+$$
+
+with $\mathbf q$ in Cartesian coordinates. For modes of the same frequency, $P_a$ and $l$ are
+the means over them, and $p$ follows from the mean $P_a$.
+
 **Thermodynamic properties.** With the Planck constant $h$, the Boltzmann constant $k_B$,
 the temperature $T$ and $x = h\nu/k_B T$, a mode of frequency $\nu$ adds to the free energy
 $F$, the energy $E$, the entropy $S$ and the heat capacity at constant volume $C_V$
@@ -647,9 +704,10 @@ $$
 \qquad \mathbf w_b = \mathbf e_b\, e^{i\mathbf q\cdot\mathbf r_b},
 $$
 
-where $\varphi$ is `phase`, and the factor $A$ gives the atom that moves most the largest
-displacement `amplitude` over one period. For small displacements, the energy rises by
-$\frac12\omega^2\sum m u^2$, summed over the atoms of the supercell.
+where $\varphi$ is `phase`, which corresponds to $-\omega t$ for a wave along $\mathbf q$,
+and the factor $A$ gives the atom that moves most the largest displacement `amplitude` over
+one period. For small displacements, the energy rises by $\frac12\omega^2\sum m u^2$, summed
+over the atoms of the supercell.
 
 **Mode Grüneisen parameters.** For a mode with eigenvalue $\omega^2$ and polarization
 $\mathbf e$ at the volume $V$ of the cell,

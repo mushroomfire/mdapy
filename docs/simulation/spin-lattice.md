@@ -90,7 +90,10 @@ with plot.style():
 temperature. b: Temperatures of the moments and of the atoms at 500 K. The moments start
 aligned, at 0 K. Both reach the temperature of their baths.*
 
-`md.system` and the frames of a run contain the current moments in `magmoms`.
+`md.system` and the frames of a run contain the current moments in `magmoms`. You can [draw them
+as arrows](../analysis/visualization/vibrations-and-moments.md#magnetic-structures), and
+`spiral_supercell` sets up a [spiral or a spin
+wave](../analysis/visualization/vibrations-and-moments.md#spin-waves) to start from.
 
 ## Moments of free sizes
 

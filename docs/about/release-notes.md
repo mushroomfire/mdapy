@@ -14,6 +14,15 @@
 - New: `Phonons.displace` returns a supercell with its atoms displaced along one or several
   modes, to follow an unstable mode to a more stable structure or to show how the atoms
   vibrate. See [Phonons](../properties/phonons.md#displaced-supercells).
+- New: a page on [vibrations and magnetic
+  structures](../analysis/visualization/vibrations-and-moments.md) shows how to draw them as pictures
+  and movies. `Phonons.mode_parts` tells what moves in each mode, in a `ModeParts`: the part of each
+  atom, how far the mode is longitudinal, and the participation ratio, which finds the localized
+  modes of a defect or a glass. `Phonons.band_structure` returns the same with `parts=True`, and
+  `plot.band_structure` colors the bands by it with `color_by` and `cmap`. `spiral_supercell` of
+  `mdapy.properties.magnetism` returns the atoms and moments of a spin spiral or of a spin wave.
+  `render` draws moments given as numbers as arrows along z, and `write_movie` takes the colors of a
+  GIF from its pictures.
 - Fixed: `Phonons.band_structure` with `connected=True` could jump from one branch to another
   after a line of the path along which branches have the same frequency, for example from Γ to R in
   the L1₂ structure. The frequencies themselves were right.

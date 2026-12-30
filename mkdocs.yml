@@ -356,6 +356,7 @@ plugins:
             Coloring atoms: 原子着色
             Coordination polyhedra: 配位多面体
             Movies: 视频
+            Vibrations and magnetic structures: 振动与磁结构
             Plots: 绘图
             Interpolation: 插值
             Curve fitting: 曲线拟合
@@ -953,6 +954,7 @@ nav:
           - Coloring atoms: analysis/visualization/colors.md
           - Coordination polyhedra: analysis/visualization/polyhedra.md
           - Movies: analysis/visualization/movies.md
+          - Vibrations and magnetic structures: analysis/visualization/vibrations-and-moments.md
           - Plots: analysis/visualization/plots.md
           - Interpolation: analysis/fitting/interpolation.md
           - Curve fitting: analysis/fitting/curve-fitting.md

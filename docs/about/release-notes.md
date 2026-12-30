@@ -10,6 +10,11 @@
   widths by masses and boundaries (`gamma_masses`, `gamma_boundary`), the `mean_free_paths`, and with
   `by_mean_free_path` and `by_frequency` the parts of the conductivity by path and by frequency.
   `mdapy.elements.mass_variances` returns the variances of natural isotopes and of mixtures.
+- New: [`thermal_conductivity`](../properties/thermal-conductivity.md#on-a-gpu) runs on NVIDIA and AMD
+  GPUs with `device="cuda"`, with everything it computes on the processor and the same results to
+  rounding. On an NVIDIA V100, Cu<sub>3</sub>Ni with a mesh of 19 takes 1.0 s and an alloy with 72
+  atoms in the cell and a mesh of 3 takes 2.7 s. `precision="mixed"` is for consumer GPUs, which are
+  slow in double precision.
 - New: `Phonons.unfold` puts the phonons of an alloy, or of a crystal with a defect, on a path
   through the Brillouin zone of the small ideal cell. Each mode has its spectral weight there,
   and you also get the part of each element. The result is an `UnfoldedPhonons`, whose

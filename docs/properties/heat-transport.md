@@ -200,7 +200,8 @@ The direct solution needs a matrix of (9 n Q)² numbers for each temperature, fo
 the cell and Q irreducible wave vectors. For copper on a mesh of 19 that is 31 MB, and the
 calculation takes 1.5 s instead of 0.9 s. When the matrices would need more than half of the
 memory of the machine, MDAPY refuses before it starts. Take fewer temperatures at once or a
-coarser mesh then.
+coarser mesh then. On a [GPU](thermal-conductivity.md#on-a-gpu) the matrices stay in the
+memory of the card if they fit, and otherwise in that of the machine.
 
 At a few kelvin, only phonons with very long waves are left, and a coarse mesh does not
 contain them. The matrix then has no meaningful solution, and MDAPY raises an error instead

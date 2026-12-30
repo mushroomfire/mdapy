@@ -156,6 +156,12 @@ with only a few atoms the processor can be faster. In [spin-lattice MD](spin-lat
 a `SpinHamiltonian`, the processor turns the moments while the box is that thin.
 [Several GPUs](processes.md#with-a-gpu-each) cannot share such a box.
 
+## Phonons
+
+The [thermal conductivity from phonons](../properties/thermal-conductivity.md#on-a-gpu) needs
+no simulation and no potential, only force constants. It also runs on a GPU, with its own
+`device` argument, in double precision by default.
+
 ## Errors
 
 Creating a potential with `device="cuda"` raises `InvalidParameter` when MDAPY has no GPU

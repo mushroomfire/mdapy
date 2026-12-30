@@ -115,6 +115,10 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 盒子可以是任意大小，最小可以是只有一个原子的晶胞，结果与 CPU 上相同。当盒子在某个周期方向上比截断半径加 skin 还薄时，GPU 在上面所说的超胞中计算力。模拟过程中，恒压器可以让盒子越过这个界限，变薄或变厚都可以。这样薄的盒子，所用的时间与它的超胞差不多，所以只有几个原子时，CPU 可能更快。使用 `SpinHamiltonian` 的[自旋-晶格 MD](spin-lattice.md) 中，盒子这样薄时，磁矩由 CPU 来转动。[多块 GPU](processes.md#with-a-gpu-each) 不能分担这样的盒子。
 
+## 声子 { #phonons }
+
+计算[声子的热导率](../properties/thermal-conductivity.md#on-a-gpu)不需要模拟，也不需要势函数，只需要力常数。它也可以在 GPU 上运行，有自己的 `device` 参数，默认使用双精度。
+
 ## 错误 { #errors }
 
 用 `device="cuda"` 创建势函数时，如果 MDAPY 没有 GPU 部分、找不到 GPU，或者 `device`、`precision` 的值不在上面的表里，就会抛出 `InvalidParameter`。在 CPU 上指定 `"mixed"` 也会抛出这个错误。
@@ -125,4 +129,4 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 GPU 上的模拟有多快，见 [GPU 上的分子动力学](../performance/gpu.md)。
 
-<!-- translated from 8c7ca7edb9c0 -->
+<!-- translated from 6fa5e1cec1c4 -->

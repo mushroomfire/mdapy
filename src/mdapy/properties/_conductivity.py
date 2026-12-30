@@ -68,7 +68,8 @@ class ThermalConductivity:
         (T,) float64 temperatures in K.
     kappa : numpy.ndarray
         (T, 3, 3) float64 thermal conductivity in W/(m K), of the heat that
-        the phonons carry with their group velocities.
+        the phonons carry with their group velocities; of a sheet that of a
+        layer as thick as ``thickness``, zero along z.
     kappa_coherences : numpy.ndarray
         (T, 3, 3) float64 what the coherences between two modes of one wave
         vector add to ``kappa`` in the Wigner formulation, in W/(m K), with
@@ -105,6 +106,9 @@ class ThermalConductivity:
         its group velocity times its lifetime in the relaxation-time
         approximation, what stands for that in the direct solution. Zero for
         modes that do not scatter.
+    thickness : float64 or None
+        The thickness of a sheet in Å that ``kappa`` and
+        ``kappa_coherences`` are over; None for a crystal.
     """
 
     temperatures: np.ndarray
@@ -614,14 +618,17 @@ def thermal_conductivity(
     ----------
     constants : ForceConstants
         Second and third order force constants of a crystal periodic in every
-        direction, each atom with an element or a mass, such as those of
+        direction, or of a sheet, periodic along two vectors in the x-y plane
+        and not along a third along z; each atom with an element or a mass.
+        Such as those of
         ``force_constants`` with ``cutoff_third``; for four phonons of fourth
         order too, with ``cutoff_fourth``.
     temperatures : array_like of float64
         Temperatures in K, positive.
     mesh : int32 or array_like
         Number of wave vectors along each reciprocal lattice vector, of a
-        mesh through Γ.
+        mesh through Γ; one integer means the plane of a sheet, whose third
+        is 1.
     method : str, optional
         ``"relaxation"``, the default, for the relaxation-time approximation,
         in which each mode loses its heat by itself, or ``"direct"`` for the
@@ -629,8 +636,8 @@ def thermal_conductivity(
     sigma : float64, optional
         Width in THz of a Gaussian that stands for the conservation of
         energy in each scattering; by default the linear tetrahedron method,
-        with the tetrahedra of every rotation of the crystal and the weights
-        averaged over modes of one frequency, and for four phonons Gaussians
+        with the tetrahedra (for a sheet, triangles) of every rotation of the
+        crystal and the weights averaged over modes of one frequency, and for four phonons Gaussians
         whose widths follow from the group velocities and the mesh.
     four_phonons : bool, optional
         Add the scattering of four phonons, from the fourth order force
@@ -651,6 +658,10 @@ def thermal_conductivity(
     boundary : float64, optional
         Scattering by the boundaries of a sample of this size in Å: each mode
         at the rate of its group velocity over the size. By default none.
+    thickness : float64, optional
+        For a sheet alone, which needs it: the thickness in Å that its heat
+        flux is taken over, such as the distance of the layers in the bulk
+        crystal, 3.35 for graphene. The conductivity goes as its inverse.
     symmetry : bool, optional
         Compute the irreducible wave vectors only, and average the group
         velocities, with the rotations of the crystal found by spglib.
@@ -679,11 +690,12 @@ def thermal_conductivity(
     ------
     InvalidParameter
         If the force constants have no third order, or no fourth for four
-        phonons, the box is not periodic
-        in every direction, an atom has no mass, a temperature is not
-        positive, the mesh is not positive integers, the method is none of
-        the two, sigma or boundary is not positive, the phonons are those of
-        another cell, the variances are negative or not those of the atoms,
+        phonons, the box is neither periodic in every direction nor that of a
+        sheet, an atom has no mass, a temperature is not positive, the mesh
+        is not positive integers or has more than one wave vector across a
+        sheet, the method is none of the two, sigma, boundary or thickness is
+        not positive, a sheet has no thickness or a crystal has one, the
+        phonons are those of another cell, the variances are negative or not those of the atoms,
         the collision matrix is too large for the memory of the machine, or
         the device is not there or not one of the two.
     MemoryError

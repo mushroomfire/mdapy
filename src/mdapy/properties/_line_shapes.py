@@ -304,13 +304,16 @@ def line_shapes(
     ----------
     constants : ForceConstants
         Second and third order force constants of a crystal periodic in every
-        direction, each atom with an element or a mass, such as those of
+        direction, or of a sheet, periodic along two vectors in the x-y plane
+        and not along a third along z; each atom with an element or a mass.
+        Such as those of
         ``force_constants`` with ``cutoff_third``.
     temperatures : array_like of float64
         Temperatures in K, zero or positive.
     mesh : int32 or array_like
         Number of wave vectors along each reciprocal lattice vector, of a
-        mesh through Γ, of the phonons that those at ``q`` scatter with.
+        mesh through Γ, of the phonons that those at ``q`` scatter with; one
+        integer means the plane of a sheet, whose third is 1.
     q : array_like of float64, optional
         A wave vector or (Q, 3) wave vectors, in units of the reciprocal
         lattice vectors of the cell, on the mesh or not. Either these or a
@@ -352,9 +355,10 @@ def line_shapes(
     Raises
     ------
     InvalidParameter
-        If the force constants have no third order, the box is not periodic
-        in every direction, an atom has no mass, a temperature is negative,
-        the mesh is not positive integers, both or none of q and path are
+        If the force constants have no third order, the box is neither
+        periodic in every direction nor that of a sheet, an atom has no mass,
+        a temperature is negative, the mesh is not positive integers or has
+        more than one wave vector across a sheet, both or none of q and path are
         given or they are not wave vectors, step or sigma is not positive, or
         the phonons are those of another cell.
     Cancelled

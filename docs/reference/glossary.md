@@ -272,6 +272,7 @@ the top of the page finds any name.
 | thermal displacements | ⟨u<sub>α</sub>u<sub>β</sub>⟩ (Å²) of each atom of a crystal by its vibrations, with the zero point motion, (T, n, 3, 3), from `Phonons.thermal_displacements` |
 | heat flux | the energy carried through a unit area per unit time by the atoms, (eV Å/ps) times the volume as LAMMPS's `compute heat/flux` gives it; the Green–Kubo conductivity integrates its correlation |
 | `kappa` | thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation or by the direct solution, from `thermal_conductivity` |
+| `thickness` | of a sheet: the thickness (Å) over which its thermal conductivity is taken, an argument of `thermal_conductivity`, such as the 3.35 Å between the layers of graphite. See [Two-dimensional materials](../properties/sheets.md#thermal-conductivity) |
 | `gamma` | of `ThermalConductivity` and `PhononLineShapes`: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth |
 | `gamma_four` | of `ThermalConductivity`: the same as `gamma`, by four-phonon scattering (THz). It is zero without `four_phonons` |
 | four-phonon scattering, `four_phonons` | collisions in which one phonon splits into three, three merge into one, or two turn into two others, from the force constants of fourth order; an argument of `thermal_conductivity`. See [Masses, boundaries and the full solution](../properties/heat-transport.md#four-phonons) |

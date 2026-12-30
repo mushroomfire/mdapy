@@ -247,7 +247,7 @@ $B_{11} - B_{12}$ and $2B_{44}$, so the conditions are
 
 $$
 B_{11} + 2B_{12} > 0, \quad B_{11} - B_{12} > 0, \quad B_{44} > 0
-\qquad\text{or}\qquad
+\quad\Longleftrightarrow\quad
 C_{11} + 2C_{12} + P > 0, \quad C_{11} - C_{12} - 2P > 0, \quad C_{44} - P > 0 .
 $$
 

@@ -195,7 +195,7 @@ $$
 
 $$
 B_{11} + 2B_{12} > 0, \quad B_{11} - B_{12} > 0, \quad B_{44} > 0
-\qquad\text{或}\qquad
+\quad\Longleftrightarrow\quad
 C_{11} + 2C_{12} + P > 0, \quad C_{11} - C_{12} - 2P > 0, \quad C_{44} - P > 0 .
 $$
 
@@ -222,4 +222,4 @@ $$
 
 `pressures` 为空或不是有限值，或者晶体不能弛豫到第一个压强时，`pressure_elastic_constants` 也抛出该异常。晶体的应力不是静水压强时，方法 `pressure_derivatives` 和 `bulk_modulus_derivative` 抛出该异常。
 
-<!-- translated from 23ed045908b1 -->
+<!-- translated from cfd80ab45047 -->

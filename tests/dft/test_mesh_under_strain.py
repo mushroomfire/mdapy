@@ -24,7 +24,9 @@ from mdapy.properties._md_elastic import _born
 from mdapy.properties.elastic import (
     elastic_constants,
     md_elastic_constants,
+    pressure_elastic_constants,
     thermal_elastic_constants,
+    third_order_elastic_constants,
 )
 from mdapy.properties.phonons import primitive_cell
 from mdapy.properties.thermodynamics import quasi_harmonic
@@ -85,6 +87,18 @@ def test_elastic_constants_keep_the_mesh(without_gpu):
     after = {k: v for k, v in vars(dft).items() if not k.endswith("__writer")}
     assert before.keys() == after.keys()
     assert all(after[k] is before[k] for k in before)
+
+
+def test_large_strains_and_pressures_keep_the_mesh(without_gpu):
+    crystal = aluminium()
+    settings = {"kspacing": switching(4.0495, 5e-3)}
+    dft = Recorded(**settings)
+    third_order_elastic_constants(crystal, dft)
+    assert dft.meshes(4) == {(9, 9, 9)}
+    dft = Recorded(**settings)
+    result = pressure_elastic_constants(crystal, dft, [0.0, 10.0])
+    assert dft._kpoint_mesh(result.systems[1]) != (9, 9, 9)
+    assert dft.meshes(4) == {(9, 9, 9)}
 
 
 def test_a_ground_state_to_start_from(without_gpu, tmp_path, monkeypatch):

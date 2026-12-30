@@ -282,9 +282,17 @@ class OnDevice:
     computed as the supercell of the fewest copies thicker than them, its
     results folded back onto the atoms of the box."""
 
-    def __init__(self, potential: Any, cutoff: float):
+    def __init__(
+        self,
+        potential: Any,
+        cutoff: float,
+        make: Callable[[str], Any] | None = None,
+    ):
+        """make: of what the potential is made in a precision, for a second one
+        in double precision."""
         self.potential = potential
         self.cutoff = float(cutoff)
+        self.make = make
         self.__atoms: Any = None
         self.__neighbors: Any = None
         self.__lock = threading.Lock()

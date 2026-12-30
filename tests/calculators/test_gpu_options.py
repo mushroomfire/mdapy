@@ -289,3 +289,139 @@ def test_the_gpu_part_built_with_mdapy(monkeypatch):
     monkeypatch.setattr(mdapy, "_hip", amd, raising=False)
     assert _gpu.module() is amd
     assert mdapy.core.versions._gpu_part().startswith("built with MDAPY; ")
+
+
+def test_in_double_precision(monkeypatch, tmp_path):
+    """The potential in double precision for differences and tight relaxations:
+    made once and kept, the calculator of the user left as it is."""
+    from mdapy.calculators import (
+        ADP,
+        D3,
+        MEAM,
+        MIRAP,
+        NEP,
+        Overlay,
+        SpinHamiltonian,
+        StillingerWeber,
+        Tersoff,
+    )
+    from mdapy.calculators._base import for_differences, in_double
+
+    from .meam_files import write_library
+    from .nep_files import write_nep
+    from .potential_files import write_adp, write_sw, write_tersoff
+    from .test_mirap import FILES
+
+    module, made = stand_in(), []
+
+    def noted(make):
+        def call(*arguments):
+            made.append(arguments[-1])
+            return make(*arguments)
+
+        return call
+
+    for name in ("eam", "adp", "stillinger_weber", "tersoff", "meam", "nep", "mirap",
+                 "d3", "pair"):  # fmt: skip
+        monkeypatch.setattr(
+            module, f"make_{name}", noted(getattr(module, f"make_{name}"))
+        )
+    monkeypatch.setattr(_gpu, "cuda", lambda: module)
+    copper = mdapy.build.build_crystal("fcc", 3.615, elements="Cu", repeat=(4, 4, 4))
+    silicon = mdapy.build.build_crystal(
+        "diamond", 5.43, elements="Si", repeat=(3, 3, 3)
+    )
+    alloyed = alloy(repeat=4, a=3.6)
+    mirap_file = tmp_path / "plain.txt"
+    mirap_file.write_bytes((FILES / "plain.txt").read_bytes())
+    chromium = mdapy.build.build_crystal("bcc", 2.9, elements="Cr", repeat=(4, 4, 4))
+    cases = [
+        (EAM.zhou(["Cu"], device="cuda"), copper),
+        (LennardJones((0.4, 2.3), 4.0, device="cuda"), copper),
+        (ADP(write_adp(tmp_path / "a.adp"), device="cuda"), alloyed),
+        (
+            StillingerWeber(write_sw(tmp_path / "Si.sw", ("Si",)), device="cuda"),
+            silicon,
+        ),
+        (Tersoff(write_tersoff(tmp_path / "Si.t", ("Si",)), device="cuda"), silicon),
+        (MEAM(write_library(tmp_path / "l.meam"), ["Cu"], device="cuda"), copper),
+        (NEP(write_nep(tmp_path / "nep.txt"), device="cuda"), alloyed),
+        (D3("pbe", cutoff=9.0, cn_cutoff=8.0, device="cuda"), copper),
+        (MIRAP(mirap_file, device="cuda"), chromium),
+    ]
+    for calculator, system in cases:
+        name = type(calculator).__name__
+        double = for_differences(calculator, system)
+        if name == "MIRAP":  # read by now: the file may go
+            mirap_file.unlink()
+        assert type(double) is type(calculator) and double is not calculator, name
+        assert (calculator.precision, double.precision) == ("mixed", "double")
+        assert double.device == "cuda"
+        assert in_double(calculator) is double and in_double(double) is double
+        made_before = len(made)
+        forces = double.compute(system).forces
+        assert set(made[made_before:]) <= {"double"}, name
+        assert made[-1] == "double", name
+        assert calculator._on_device.potential is not double._on_device.potential
+        np.testing.assert_array_equal(calculator.compute(system).forces, forces)
+    # the sum of its parts in double precision
+    eam = cases[0][0]
+    total = Overlay([eam, LennardJones({"Cu": (0.4, 2.3)}, 4.0, device="cuda")])
+    double = in_double(total)
+    assert (total.precision, double.precision) == ("mixed", "double")
+    assert in_double(total) is double and in_double(double) is double
+    assert double.calculators[0] is in_double(eam)
+    np.testing.assert_allclose(
+        double.compute(copper).forces, total.compute(copper).forces
+    )
+    # already double: itself
+    cpu = EAM.zhou(["Cu"])
+    assert in_double(cpu) is cpu
+    spin = SpinHamiltonian((0.03, 0.4, 1.8), 3.0, device="cuda")
+    assert (spin.precision, in_double(spin).precision) == ("mixed", "double")
+    # no other precision, or no calculator of MDAPY's
+    for other in (types.SimpleNamespace(), Rounded()):
+        assert in_double(other) is other
+
+
+class Rounded(mdapy.calculators.Calculator):
+    """A calculator of single precision that has no other."""
+
+    precision = "mixed"
+
+    def compute(self, system, properties=("energy", "forces"), *, neighbors=None):
+        raise NotImplementedError
+
+
+def test_differences_take_double_precision(monkeypatch):
+    """What takes differences of strained cells, or relaxes them below the noise
+    of single precision, never computes in mixed precision."""
+    from mdapy.properties import elastic, thermodynamics
+    from mdapy.properties._md_elastic import _born
+
+    module = stand_in()
+
+    def make_pair(*arguments, make=module.make_pair):
+        potential = make(*arguments)
+        if arguments[-1] != "double":
+            potential.compute = lambda *a, **k: pytest.fail("in mixed precision")
+        return potential
+
+    module.make_pair = make_pair
+    monkeypatch.setattr(_gpu, "cuda", lambda: module)
+    cell = mdapy.build.build_crystal("fcc", 3.7, elements="Cu")
+    cpu = Morse({"Cu": (0.3429, 1.3588, 2.866)}, 4.9)
+    gpu = Morse({"Cu": (0.3429, 1.3588, 2.866)}, 4.9, device="cuda")
+    cell = mdapy.simulation.minimize(
+        cell, cpu, cell="full", max_force=1e-8, max_stress=1e-6
+    ).system
+    quasi = dict(supercell=2, mesh=4)
+    for run in (
+        lambda c: elastic.elastic_constants(cell, c).constants,
+        lambda c: elastic.third_order_elastic_constants(cell, c).third,
+        lambda c: elastic.pressure_elastic_constants(cell, c, [0.0, 5.0]).constants,
+        lambda c: _born(cell, c),
+        lambda c: thermodynamics.quasi_harmonic(cell, c, [0.0, 300.0], **quasi).volume,
+    ):
+        a, b = run(cpu), run(gpu)
+        np.testing.assert_allclose(b, a, rtol=0, atol=1e-5 * np.abs(a).max())

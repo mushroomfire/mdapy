@@ -219,6 +219,9 @@
 | 名称 | 含义 |
 |---|---|
 | 弹性常数（elastic constants） | (6, 6)（GPa），Voigt 顺序 xx、yy、zz、yz、xz、xy |
+| 应力-应变系数（stress–strain coefficients） | 晶体在压强下的弹性常数，定义为微小应变引起的应力变化，也叫 Birch 系数；它们决定声速、模量和稳定性，MDAPY 的各个函数返回的都是它们。能量对 Lagrange 应变的二阶导数与它们相差压强项。见[压强下的弹性常数](../properties/elastic-pressure.md#which-constants-these-are) |
+| 三阶弹性常数（elastic constants of third order） | (6, 6, 6)（GPa），单位体积能量对 Lagrange 应变的三阶导数：`ThirdOrderElasticResult.third`，来自 `third_order_elastic_constants` |
+| 力学稳定性（mechanical stability） | 晶体的任何微小均匀应变都使焓升高：`ElasticResult.is_stable()`；随压强的变化见 `PressureElasticResult.stability`，即应力-应变系数的最小特征值（GPa），以及 `stability_limits()` |
 | 尝试频率（attempt frequency） | 简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：`VineyardResult.prefactor`，来自 `vineyard_rate`，其 `rate(temperature)` 将它乘以 exp(−势垒 / k_B T) |
 | 弹性偶极子（elastic dipole） | 点缺陷的弹性偶极子，(3, 3)（eV）：负的体积乘以它在完美晶体盒子中留下的应力，推开晶体的缺陷为正：`ElasticDipoleResult.dipole`，来自 `elastic_dipole` |
 | 晶界能（grain boundary energy） | 晶界给晶体增加的单位面积能量（J/m²），对晶粒平移和晶界处原子取最小：`GrainBoundaryResult.energy`，来自 `grain_boundary_energy`。见[晶界能](../properties/grain-boundary-energy.md) |
@@ -262,6 +265,8 @@
 | 参与率（participation ratio） | 声子模式的 1/(n Σ P²)，其中 P 是 n 个原子各自在模式动能中的占比；所有原子的占比相同时为 1，只有一个原子运动时为 1/n，因此局域模的参与率很小：`ModeParts.participation_ratio`。详见[声子](../properties/phonons.md#mode-parts) |
 | 不可约表示（irreducible representation） | 一个波矢处的模式：同一频率的模式在保持该波矢的晶体对称操作下怎样互相变换；在 Γ 处带有 Mulliken 标记，例如 T1u：`PhononIrreps`，来自 `Phonons.irreps`。详见[声子](../properties/phonons.md#irreducible-representations) |
 | 自洽声子（self-consistent phonons） | 给定温度下，用某个简谐晶体的原子分布计算自由能，自由能最低的那个简谐晶体的声子，可用量子或经典统计：`SelfConsistentPhonons`，来自 `self_consistent_phonons`。详见[自洽声子](../properties/self-consistent-phonons.md) |
+| 自由能曲率（free energy curvature） | 自洽声子的自由能对原子平均位置的二阶导数，对应晶体在该温度下的静态声子，晶体不稳定时出现虚频：`FreeEnergyCurvature`，来自 `SelfConsistentPhonons.curvature`。详见[自由能曲率](../properties/free-energy-curvature.md) |
+| 气泡项（bubble） | 自由能曲率中只来自能量三阶导数的一项，会降低频率的平方：`FreeEnergyCurvature.bubble` |
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
 | `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |

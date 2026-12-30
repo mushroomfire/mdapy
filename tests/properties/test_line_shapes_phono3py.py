@@ -14,14 +14,15 @@ from mdapy.properties import _line_shapes
 from mdapy.properties._line_shapes import _transformed
 from mdapy.properties.phonons import line_shapes
 
-from .test_conductivity_phono3py import (  # noqa: F401 (a fixture)
+# before the import: without phono3py the module below stops half way
+pytest.importorskip("phono3py")
+
+from .test_conductivity_phono3py import (  # noqa: E402, F401 (a fixture)
     CRYSTALS,
     assert_close,
     constants_of,
     phono3py_of,
 )
-
-pytest.importorskip("phono3py")
 
 TEMPERATURES = [100.0, 300.0]
 POINTS = np.array([[1, 2, 0], [0, 0, 0], [2, 1, 1]])  # of the mesh

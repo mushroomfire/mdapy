@@ -7,6 +7,7 @@
 
 import os
 from collections.abc import Iterable
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -330,11 +331,12 @@ class NEP(Calculator):
         self.__model = _native.make_nep(*self.__arguments)
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
+            make = partial(_gpu.cuda().make_nep, *self.__arguments)
             try:
-                made = _gpu.cuda().make_nep(*self.__arguments, self.precision)
+                made = make(self.precision)
             except ValueError as error:  # too large for the GPU
                 raise InvalidParameter(str(error)) from None
-            self.__gpu = _gpu.OnDevice(made, self.cutoff)
+            self.__gpu = _gpu.OnDevice(made, self.cutoff, make)
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the potential, (N,) int32."""

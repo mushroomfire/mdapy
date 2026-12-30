@@ -20,7 +20,8 @@ result.bulk_modulus(), result.shear_modulus("voigt")
     The function does not relax the box. If the box is under stress, you get the constants
     of a strained crystal, so relax it to zero stress first, as above.
 
-For the constants at a temperature, see [the quasi-harmonic
+For the constants under pressure and those of third order, see [Elastic constants under
+pressure](elastic-pressure.md). For the constants at a temperature, see [the quasi-harmonic
 approximation](thermal-elastic.md) or [molecular dynamics](md-elastic.md).
 
 ## Along directions
@@ -134,6 +135,9 @@ because neighbors near the cutoff enter or leave it. This happens for fcc metals
 | `poisson_ratio(direction=None, transverse=None, *, average="hill")` | float64 or (N,) float64 | the Poisson ratio for a stretch along `direction` and the contraction along `transverse`, which must be perpendicular, for one pair or N pairs. Without them, that of a polycrystal |
 | `linear_compressibility(direction)` | float64 or (N,) float64 | the linear compressibility in 1/GPa along one or N directions |
 | `universal_anisotropy()` | float64 | the universal anisotropy index $A^\mathrm U$ |
+| `sound_velocities(system, direction)` | (3,) or (N, 3) float64 | the velocities in km/s of the three sound waves along one or N directions, from the softest to the stiffest. The density comes from `system`, the crystal of these constants, which needs a `mass` or an `element` column. A wave against which the crystal is unstable has NaN |
+| `strain_modes()` | (6,) float64, (6, 3, 3) float64 | the eigenvalues of the elastic constants in GPa, ascending, and the strain tensor of each. A crystal pushed along one of these strains answers with a stress along the same strain |
+| `is_stable()` | bool | whether the crystal is stable against every small strain, which means that all six eigenvalues are positive |
 | `errors` | (6, 6) float64 or `None` | the standard errors in GPa when the constants come from [molecular dynamics](md-elastic.md); `None` here |
 
 For a sheet it returns a [`SheetElasticResult`](sheets.md).
@@ -152,6 +156,11 @@ $$
 Here $\delta$ is `strain`, $\mathbf e_k$ is the unit strain of component $k$ alone, and
 $\sigma_j(\pm\delta\, \mathbf e_k)$ is component $j$ of the stress of the strained, relaxed
 crystal. Both $j$ and $k$ run over the six Voigt components.
+
+If the crystal is under a pressure, these are the stress–strain coefficients, which are the right
+ones for the moduli, the sound velocities and the stability ([more on
+this](elastic-pressure.md#which-constants-these-are)). Under a stress that is not hydrostatic,
+the matrix is not symmetric, and you should not use the methods of the result.
 
 **Moduli of a polycrystal.** Let $S = C^{-1}$ be the compliances, and number the entries
 $S_{jk}$ and $C_{jk}$ from 1 to 6 in Voigt order. The Voigt (V) and Reuss (R) averages are

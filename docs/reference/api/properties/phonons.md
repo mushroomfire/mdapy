@@ -57,3 +57,5 @@
 ::: mdapy.properties.phonons.self_consistent_phonons
 
 ::: mdapy.properties.phonons.SelfConsistentPhonons
+
+::: mdapy.properties.phonons.FreeEnergyCurvature

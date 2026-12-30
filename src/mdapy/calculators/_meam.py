@@ -10,6 +10,7 @@ set up as LAMMPS pair_style meam does, the rest computed natively."""
 import os
 import re
 from collections.abc import Iterable, Mapping, Sequence
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -803,9 +804,8 @@ class MEAM(Calculator):
         self.__potential = _native.make_meam(*tables)
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
-            self.__gpu = _gpu.OnDevice(
-                _gpu.cuda().make_meam(*tables, self.precision), self.cutoff
-            )
+            make = partial(_gpu.cuda().make_meam, *tables)
+            self.__gpu = _gpu.OnDevice(make(self.precision), self.cutoff, make)
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""

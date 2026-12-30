@@ -150,6 +150,11 @@ Rod and P. Erhart, Dynasor 2: From simulation to experiment through correlation 
 [doi:10.1016/j.cpc.2025.109759](https://doi.org/10.1016/j.cpc.2025.109759)
 { #berger2025 }
 
+**Berglund and Wieser (2011).** M. Berglund and M. E. Wieser, Isotopic compositions of the
+elements 2009 (IUPAC Technical Report), *Pure Appl. Chem.* **83**, 397-410 (2011).
+[doi:10.1351/PAC-REP-10-06-02](https://doi.org/10.1351/PAC-REP-10-06-02)
+{ #berglund2011 }
+
 **Berthier and Reichman (2023).** L. Berthier and D. R. Reichman, Modern
 computational studies of the glass transition, *Nat. Rev. Phys.* **5**, 102 (2023).
 [doi:10.1038/s42254-022-00548-x](https://doi.org/10.1038/s42254-022-00548-x)
@@ -314,6 +319,11 @@ Manolopoulos, Efficient stochastic thermostatting of path integral molecular dyn
 *J. Chem. Phys.* **133**, 124104 (2010).
 [doi:10.1063/1.3489925](https://doi.org/10.1063/1.3489925)
 { #ceriotti2010 }
+
+**Chaput (2013).** L. Chaput, Direct solution to the linearized phonon Boltzmann equation,
+*Phys. Rev. Lett.* **110**, 265506 (2013).
+[doi:10.1103/PhysRevLett.110.265506](https://doi.org/10.1103/PhysRevLett.110.265506)
+{ #chaput2013 }
 
 **Cheng et al. (2009).** Y. Q. Cheng, E. Ma and H. W. Sheng, Atomic level structure in
 multicomponent bulk metallic glass, *Phys. Rev. Lett.* **102**, 245501 (2009).
@@ -1550,6 +1560,16 @@ stress, *Phys. Rev. B* **69**, 134103 (2004).
 [doi:10.1103/PhysRevB.69.134103](https://doi.org/10.1103/PhysRevB.69.134103)
 { #shinoda2004 }
 
+**Simoncelli et al. (2019).** M. Simoncelli, N. Marzari and F. Mauri, Unified theory of
+thermal transport in crystals and glasses, *Nat. Phys.* **15**, 809-813 (2019).
+[doi:10.1038/s41567-019-0520-x](https://doi.org/10.1038/s41567-019-0520-x)
+{ #simoncelli2019 }
+
+**Simoncelli et al. (2022).** M. Simoncelli, N. Marzari and F. Mauri, Wigner formulation of
+thermal transport in solids, *Phys. Rev. X* **12**, 041011 (2022).
+[doi:10.1103/PhysRevX.12.041011](https://doi.org/10.1103/PhysRevX.12.041011)
+{ #simoncelli2022 }
+
 **Sindzingre et al. (1987).** P. Sindzingre, G. Ciccotti, C. Massobrio and D. Frenkel,
 Partial enthalpies and related quantities in mixtures from computer simulation,
 *Chem. Phys. Lett.* **136**, 35 (1987).
@@ -1677,6 +1697,11 @@ scheme for propagating the time dependent Schrödinger equation, *J. Chem. Phys.
 3967 (1984).
 [doi:10.1063/1.448136](https://doi.org/10.1063/1.448136)
 { #talezer1984 }
+
+**Tamura (1983).** S. Tamura, Isotope scattering of dispersive phonons in Ge, *Phys. Rev. B*
+**27**, 858-866 (1983).
+[doi:10.1103/PhysRevB.27.858](https://doi.org/10.1103/PhysRevB.27.858)
+{ #tamura1983 }
 
 **Taubin (1995).** G. Taubin, A signal processing approach to fair surface
 design, in *Proceedings of SIGGRAPH 95* (ACM, New York, 1995), p. 351.

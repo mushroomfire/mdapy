@@ -1,6 +1,6 @@
 # 由声子计算热导率
 
-晶体中的热量由声子携带，直到声子被其他声子散射。`thermal_conductivity` 由三个声子之间的散射计算每个声子能走多远，再把所有声子携带的热量加起来。这就是弛豫时间近似。它需要晶体的二阶和三阶[力常数](force-constants.md)，不需要分子动力学。
+晶体中的热量由声子携带，直到声子被其他声子散射。`thermal_conductivity` 由三个声子之间的散射计算每个声子能走多远，再把所有声子携带的热量加起来。这就是弛豫时间近似。它需要晶体的二阶和三阶[力常数](force-constants.md)，不需要分子动力学。怎样考虑同位素、合金原子、晶界和极性晶体，以及怎样超出这个近似，见[质量、边界与完整求解](heat-transport.md)。
 
 ```python
 import numpy as np
@@ -54,14 +54,18 @@ with plot.style():
 
 ## 参数 { #parameters }
 
-`thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)`
+`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
 | `constants` | `ForceConstants` | | | 晶体的二阶和三阶力常数，例如由给出 `cutoff_third` 的 [`force_constants`](force-constants.md) 得到。晶体必须在各方向都周期，每个原子需要有元素或质量 |
 | `temperatures` | float64 或 (T,) float64 | | K | 温度，必须为正 |
 | `mesh` | int32 或 (3,) int32 | | | 沿每个倒格矢的波矢数。网格包含 Γ |
+| `method` | str | `"relaxation"` | | `"relaxation"` 表示弛豫时间近似，`"direct"` 表示求解[完整的 Boltzmann 方程](heat-transport.md#direct-solution) |
 | `sigma` | float64 或 `None` | `None` | THz | 代替能量守恒条件的高斯函数的宽度，见[下文](#conservation-of-energy)。默认使用线性四面体方法 |
+| `phonons` | `Phonons` 或 `None` | `None` | | 同一晶胞的声子，用来代替由二阶力常数得到的声子，例如[极性晶体](heat-transport.md#polar-crystals)的声子 |
+| `mass_variances` | bool、dict 或 (n,) float64 | `None` | | [同位素与合金原子](heat-transport.md#masses)的散射：`True` 表示天然同位素；也可以按元素或按晶胞中的每个原子给出质量方差与平均质量平方之比。`None` 表示不考虑 |
+| `boundary` | float64 或 `None` | `None` | Å | 样品或晶粒的尺寸，其[边界](heat-transport.md#boundaries)散射声子。`None` 表示不考虑 |
 | `symmetry` | bool 或 `None` | `None` | | 是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称性，只计算不可约波矢。`None` 等同于 `True` |
 | `progress` | callable | `None` | | 以 `progress(done, total)` 的形式调用，参数是已完成的计算块数和总块数 |
 | `cancel` | `CancelToken` | `None` | | 在下一个计算块处停止计算，并抛出 `Cancelled` |
@@ -94,15 +98,21 @@ with plot.style():
 
 | 属性 | 类型 | 单位 | 含义 |
 |---|---|---|---|
+| `method` | str | | `"relaxation"` 或 `"direct"` |
 | `temperatures` | (T,) float64 | K | 温度 |
-| `kappa` | (T, 3, 3) float64 | W/(m K) | 热导率 |
+| `kappa` | (T, 3, 3) float64 | W/(m K) | 热导率，来自声子以群速度携带的热量 |
+| `kappa_coherences` | (T, 3, 3) float64 | W/(m K) | 模式之间的[相干贡献](heat-transport.md#coherences)，要加到上一项 |
 | `q` | (Q, 3) float64 | | 不可约波矢，以晶胞的倒格矢为单位 |
 | `weights` | (Q,) int64 | | 每个不可约波矢代表网格上多少个波矢 |
 | `frequencies` | (Q, 3n) float64 | THz | 频率 |
 | `group_velocities` | (Q, 3n, 3) float64 | Å/ps | 群速度，与 [`Phonons.group_velocities`](phonons.md#group-velocities) 给出的相同 |
-| `gamma` | (T, Q, 3n) float64 | THz | 每个模式自能的虚部，等于其线宽的一半 |
-| `lifetimes` | (T, Q, 3n) float64 | ps | 每个模式的寿命，1/(4π `gamma`)。不发生散射的模式寿命为无穷大，不计入热导率 |
+| `gamma` | (T, Q, 3n) float64 | THz | 三声子散射引起的每个模式自能的虚部，等于其线宽的一半 |
+| `gamma_masses`、`gamma_boundary` | (Q, 3n) float64 | THz | 质量和边界引起的同一个量，不考虑它们时为零 |
+| `lifetimes` | (T, Q, 3n) float64 | ps | 每个模式的寿命，1/(4π γ)，γ 是上面三项之和。不发生散射的模式寿命为无穷大，不计入热导率 |
 | `heat_capacities` | (T, Q, 3n) float64 | eV/K | 每个模式的热容 |
+| `mean_free_paths` | (T, Q, 3n, 3) float64 | Å | 每个模式能把热量带多远，是一个矢量。它等于群速度乘以寿命，直接求解时是代替它的量。不发生散射的模式为零 |
+| `by_mean_free_path(lengths=None)` | (M,) 和 (T, M, 3, 3) float64 | Å、W/(m K) | 各个长度，以及平均自由程不超过它的模式[对 `kappa` 的贡献](heat-transport.md#which-phonons)。默认在最短与最长之间取 200 个长度 |
+| `by_frequency(frequencies=None)` | (M,) 和 (T, M, 3, 3) float64 | THz、W/(m K) | 不超过各个频率的模式的贡献。默认从零到最高频率取 200 个频率 |
 
 ## 错误 { #errors }
 
@@ -111,7 +121,13 @@ with plot.style():
 - 力常数没有三阶部分；
 - 盒子不是各方向都周期。不支持[二维薄片](sheets.md)；
 - 某个原子既没有元素也没有质量；
-- 某个温度或 `sigma` 不为正，或 `mesh` 不是由正整数组成。
+- 某个温度、`sigma` 或 `boundary` 不为正，或 `mesh` 不是由正整数组成；
+- `method` 不是上面两种之一，或 `phonons` 属于另一个晶胞；
+- `mass_variances` 为负，缺少某种元素，或不是晶胞中每个原子一个；
+- 直接求解需要的内存超过机器的一半；
+- 直接求解的碰撞矩阵不是正定的，因为网格对这个温度太粗，或 `sigma` 太小。
+
+`by_mean_free_path` 和 `by_frequency` 的上限不是一列数时，也会报同样的错误。
 
 取消计算时抛出 `Cancelled`。
 
@@ -153,4 +169,4 @@ $$
 
     [Togo 等 (2015)](../reference/references.md#togo2015)，MDAPY 采用其方法。
 
-<!-- translated from 4c826309273e -->
+<!-- translated from f46123ccd108 -->

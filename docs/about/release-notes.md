@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- [Thermal conductivity from phonons](../properties/heat-transport.md) now covers more than three
+  phonons scattering in a perfect crystal. `thermal_conductivity` includes isotopes and random alloys
+  with `mass_variances`, grain boundaries with `boundary`, and polar crystals with `phonons`.
+  `method="direct"` solves the full linearized Boltzmann equation instead of the relaxation-time
+  approximation. The result also contains the coherences between modes (`kappa_coherences`), the
+  widths by masses and boundaries (`gamma_masses`, `gamma_boundary`), the `mean_free_paths`, and with
+  `by_mean_free_path` and `by_frequency` the parts of the conductivity by path and by frequency.
+  `mdapy.elements.mass_variances` returns the variances of natural isotopes and of mixtures.
 - Faster: [`thermal_conductivity`](../properties/thermal-conductivity.md) takes 20 to 400 times less
   time on the processor. MDAPY now computes only the scatterings that the symmetry of the crystal
   does not relate to each other, and skips those that cannot conserve the energy. On an Apple M5,

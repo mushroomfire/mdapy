@@ -2778,7 +2778,7 @@
 
 
 <a href="#mdapy.properties.transport.thermal_conductivity" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mass_variances</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mass_variances</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -2967,6 +2967,40 @@ Default None, which means True.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"cpu"</code>, the default, or <code>"cuda"</code> for the scattering and the
+direct solution on an NVIDIA or AMD GPU.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;cpu&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>precision</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"double"</code>, the default, or on the GPU <code>"mixed"</code>, which computes
+the strength of each scattering in single precision.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>progress</code>
             </td>
             <td>
@@ -3053,7 +3087,18 @@ in every direction, an atom has no mass, a temperature is not
 positive, the mesh is not positive integers, the method is none of
 the two, sigma or boundary is not positive, the phonons are those of
 another cell, the variances are negative or not those of the atoms,
-or the collision matrix is too large for the memory of the machine.</p>
+the collision matrix is too large for the memory of the machine, or
+the device is not there or not one of the two.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="MemoryError">MemoryError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the phonons of the mesh do not fit in the memory of the GPU.</p>
               </div>
             </td>
           </tr>

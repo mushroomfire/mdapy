@@ -2289,7 +2289,7 @@
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 300 K 时 7.70 和 10.34 W/(m K)</span>
 </code></pre></div>
 <p>对铜来说，热导率因此增加三分之一。在金刚石这类原子轻、键强的晶体中，以及在倒逆过程很少的低温下，两者差别很大。倒逆过程占主导时，差别很小。</p>
-<p>直接求解时，每个温度需要一个含 (9 n Q)² 个数的矩阵，其中 n 是晶胞的原子数，Q 是不可约波矢数。铜的网格为 19 时，矩阵占 31 MB，计算需要 1.5 s，而弛豫时间近似需要 0.9 s。如果矩阵会占用机器一半以上的内存，MDAPY 在计算开始之前就报错。这时可以减少一次计算的温度个数，或使用较粗的网格。</p>
+<p>直接求解时，每个温度需要一个含 (9 n Q)² 个数的矩阵，其中 n 是晶胞的原子数，Q 是不可约波矢数。铜的网格为 19 时，矩阵占 31 MB，计算需要 1.5 s，而弛豫时间近似需要 0.9 s。如果矩阵会占用机器一半以上的内存，MDAPY 在计算开始之前就报错。这时可以减少一次计算的温度个数，或使用较粗的网格。在 <a href="../thermal-conductivity/#on-a-gpu">GPU</a> 上，这些矩阵能放进显存就留在显存里，放不下时存放在机器的内存中。</p>
 <p>温度只有几开尔文时，只剩下波长很长的声子，而较粗的网格不包含它们。这时矩阵没有有意义的解，MDAPY 会报错，而不是返回一个数。</p>
 <h2 id="coherences">相干贡献<a class="headerlink" href="#coherences" title="Permanent link">&para;</a></h2>
 <p>到这里为止，每个声子都像一个粒子，以群速度携带热量。如果晶体有许多频率相近的模式，波还能在同一波矢的两个模式之间传递热量（<a href="../../reference/references/#simoncelli2022">Simoncelli 等 (2022)</a>）。在热导率较低的复杂晶体中，这一部分很重要；在玻璃中，剩下的就是这一部分。无论用哪种方法，它都保存在 <code>kappa_coherences</code> 中，总热导率是两者之和：</p>
@@ -2361,7 +2361,7 @@ s_\lambda = \sqrt{n_\lambda (n_\lambda + 1)},
 <p class="admonition-title">请引用</p>
 <p>质量引起的散射请引用 <a href="../../reference/references/#tamura1983">Tamura (1983)</a>，直接求解请引用 <a href="../../reference/references/#chaput2013">Chaput (2013)</a>，相干贡献请引用 <a href="../../reference/references/#simoncelli2019">Simoncelli 等 (2019)</a>。</p>
 </div>
-<!-- translated from c908b442009a -->
+<!-- translated from 4dd5d998005e -->
 
 
 

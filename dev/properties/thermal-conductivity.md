@@ -65,7 +65,7 @@ temperature it falls as 1/T. Right: lifetime of each mode at the irreducible wav
 
 ## Parameters
 
-`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)`
+`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -78,6 +78,8 @@ temperature it falls as 1/T. Right: lifetime of each mode at the irreducible wav
 | `mass_variances` | bool, dict or (n,) float64 | `None` | | scattering by [isotopes and alloying atoms](heat-transport.md#masses): `True` for natural isotopes, or the variance of the mass relative to its mean squared, for each element or each atom of the cell. `None` means none |
 | `boundary` | float64 or `None` | `None` | Å | the size of the sample or of its grains, whose [boundaries](heat-transport.md#boundaries) scatter the phonons. `None` means none |
 | `symmetry` | bool or `None` | `None` | | whether to use the symmetry of the crystal, found by [spglib](../analysis/space-group.md), to compute only the irreducible wave vectors. `None` means `True` |
+| `device` | str | `"cpu"` | | `"cpu"` for the processor or `"cuda"` for a [GPU](#on-a-gpu) |
+| `precision` | str or `None` | `None` | | `"double"` or, on a GPU only, [`"mixed"`](#on-a-gpu). `None` means `"double"` |
 | `progress` | callable | `None` | | called as `progress(done, total)` with the number of finished pieces of the calculation |
 | `cancel` | `CancelToken` | `None` | | stops the calculation at the next piece, which raises `Cancelled` |
 
@@ -97,6 +99,37 @@ The time grows with the number of irreducible wave vectors times the number of a
 vectors, and in large cells with the fourth power of the number of modes. On an Apple M5 with
 10 cores, copper takes 0.08 s with a mesh of 11, 0.3 s with 15 and 0.9 s with 19. A cell of 64
 atoms takes 10 s with a mesh of 3.
+
+### On a GPU { #on-a-gpu }
+
+Fine meshes and large cells are much faster on a [GPU](../getting-started/installation.md#on-a-gpu).
+Set `device="cuda"`:
+
+<!-- skip-test -->
+```python
+result = thermal_conductivity(constants, temperatures, mesh=19, device="cuda")
+```
+
+The GPU computes the scattering, including the scattering by masses, and solves the [full
+Boltzmann equation](heat-transport.md#direct-solution). The processor computes the phonons
+of the mesh and the group velocities. The results are the same as on the processor to
+rounding. The table shows the time in s for one temperature on two GPUs and on six cores of
+an Intel Xeon E5-2698 v4:
+
+| Crystal | Mesh | 6 cores | V100 | A100 |
+|---|---|---|---|---|
+| Cu, 1 atom in the cell | 19 | 3.6 | 0.3 | 0.2 |
+| Cu<sub>3</sub>Ni, 4 atoms | 19 | 55 | 1.0 | 0.7 |
+| alloy, 8 atoms | 9 | 17 | 0.5 | 0.3 |
+| alloy, 36 atoms | 4 | 51 | 1.3 | 0.8 |
+| alloy, 72 atoms | 3 | 153 | 2.7 | 1.8 |
+
+These times are in double precision, the default here. Most consumer GPUs are slow in double
+precision. On an RTX A2000, the cell of 4 atoms takes longer than on the processor of the
+same computer. With `precision="mixed"`, the GPU computes the strength of each scattering in
+single precision and everything else in double. The conductivity and the lifetimes then
+change by less than 1e-6 of their value, and on that card the cell of 36 atoms takes 7 s
+instead of 20 s.
 
 ### Conservation of energy
 
@@ -155,13 +188,16 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 - `method` is neither of the two, or `phonons` are those of another cell;
 - `mass_variances` are negative, lack an element, or are not one for each atom of the cell;
 - the direct solution would need more than half of the memory of the machine;
+- `device` or `precision` has another value, `precision` is `"mixed"` on the processor, or
+  there is no GPU for `device="cuda"`;
 - the collision matrix of the direct solution is not positive definite, because the mesh is
   too coarse for the temperature or `sigma` is too small.
 
 The methods `by_mean_free_path` and `by_frequency` raise it when the limits are not a list of
 numbers.
 
-It raises `Cancelled` when it is cancelled.
+It raises `Cancelled` when it is cancelled, and `MemoryError` when the phonons of the mesh do
+not fit in the memory of the GPU.
 
 ## Definition
 

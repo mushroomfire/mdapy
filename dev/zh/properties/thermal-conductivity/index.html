@@ -1414,6 +1414,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#on-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        在 GPU 上计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#conservation-of-energy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2072,6 +2083,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#on-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        在 GPU 上计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#conservation-of-energy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2198,7 +2220,7 @@
 <p>结果只是声子的热导率。在铜这样的金属中，大部分热量由电子携带，约为 400 W/(m K)，这个计算不包含它们。</p>
 </div>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2274,6 +2296,20 @@
 <td>是否利用由 <a href="../../analysis/space-group/">spglib</a> 找到的晶体对称性，只计算不可约波矢。<code>None</code> 等同于 <code>True</code></td>
 </tr>
 <tr>
+<td><code>device</code></td>
+<td>str</td>
+<td><code>"cpu"</code></td>
+<td></td>
+<td><code>"cpu"</code> 在 CPU 上计算，<code>"cuda"</code> 在 <a href="#on-a-gpu">GPU</a> 上计算</td>
+</tr>
+<tr>
+<td><code>precision</code></td>
+<td>str 或 <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td><code>"double"</code>，或者只能在 GPU 上使用的 <a href="#on-a-gpu"><code>"mixed"</code></a>。<code>None</code> 表示 <code>"double"</code></td>
+</tr>
+<tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
@@ -2297,6 +2333,61 @@
 <li><strong><code>mesh</code></strong>：11 时为 7.72，15 时为 7.89，19 时为 7.96。</li>
 </ul>
 <p>计算时间与不可约波矢数乘以全部波矢数成正比，晶胞较大时还与模式数的四次方成正比。在 10 核的 Apple M5 上，铜的网格为 11 时需要 0.08 s，15 时需要 0.3 s，19 时需要 0.9 s。64 个原子的晶胞，网格为 3 时需要 10 s。</p>
+<h3 id="on-a-gpu">在 GPU 上计算<a class="headerlink" href="#on-a-gpu" title="Permanent link">&para;</a></h3>
+<p>网格较密或晶胞较大时，用 <a href="../../getting-started/installation/#on-a-gpu">GPU</a> 计算要快得多，只需设置 <code>device="cuda"</code>：</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+</code></pre></div>
+<p>GPU 计算散射，包括质量引起的散射，并求解<a href="../heat-transport/#direct-solution">完整的 Boltzmann 方程</a>。网格上的声子和群速度由 CPU 计算。结果与 CPU 上的只差舍入误差。下表是计算一个温度所需的时间，单位 s，比较两种 GPU 和 Intel Xeon E5-2698 v4 的六个核：</p>
+<table>
+<thead>
+<tr>
+<th>晶体</th>
+<th>网格</th>
+<th>6 核</th>
+<th>V100</th>
+<th>A100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cu，晶胞含 1 个原子</td>
+<td>19</td>
+<td>3.6</td>
+<td>0.3</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Cu<sub>3</sub>Ni，4 个原子</td>
+<td>19</td>
+<td>55</td>
+<td>1.0</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td>合金，8 个原子</td>
+<td>9</td>
+<td>17</td>
+<td>0.5</td>
+<td>0.3</td>
+</tr>
+<tr>
+<td>合金，36 个原子</td>
+<td>4</td>
+<td>51</td>
+<td>1.3</td>
+<td>0.8</td>
+</tr>
+<tr>
+<td>合金，72 个原子</td>
+<td>3</td>
+<td>153</td>
+<td>2.7</td>
+<td>1.8</td>
+</tr>
+</tbody>
+</table>
+<p>表中的时间都用双精度，这也是这里的默认精度。大多数消费级显卡的双精度计算很慢。例如在 RTX A2000 上，计算 4 个原子的晶胞比用同一台计算机的 CPU 还慢。设置 <code>precision="mixed"</code> 后，GPU 用单精度计算每次散射的强度，其余部分仍用双精度。这时热导率和寿命的相对变化小于 1e-6，而在这块显卡上，36 个原子的晶胞只需 7 s，双精度则需要 20 s。</p>
 <h3 id="conservation-of-energy">能量守恒<a class="headerlink" href="#conservation-of-energy" title="Permanent link">&para;</a></h3>
 <p>只有能量匹配的三个声子才能发生散射。在波矢网格上，能量不会严格匹配，因此需要把这个条件展宽到一段能量范围。</p>
 <p>默认情况下，MDAPY 用线性四面体方法在网格点之间对频率插值（<a href="../../reference/references/#togo2015">Togo 等 (2015)</a>）。它对晶体对称操作产生的各种四面体取平均，也对频率相同的模式取平均，因此结果保持晶体的对称性。</p>
@@ -2417,10 +2508,11 @@
 <li><code>method</code> 不是上面两种之一，或 <code>phonons</code> 属于另一个晶胞；</li>
 <li><code>mass_variances</code> 为负，缺少某种元素，或不是晶胞中每个原子一个；</li>
 <li>直接求解需要的内存超过机器的一半；</li>
+<li><code>device</code> 或 <code>precision</code> 是其他值，在 CPU 上把 <code>precision</code> 设为 <code>"mixed"</code>，或设置了 <code>device="cuda"</code> 却没有 GPU；</li>
 <li>直接求解的碰撞矩阵不是正定的，因为网格对这个温度太粗，或 <code>sigma</code> 太小。</li>
 </ul>
 <p><code>by_mean_free_path</code> 和 <code>by_frequency</code> 的上限不是一列数时，也会报同样的错误。</p>
-<p>取消计算时抛出 <code>Cancelled</code>。</p>
+<p>取消计算时抛出 <code>Cancelled</code>。网格上的声子放不进显存时，抛出 <code>MemoryError</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>模式 <span class="arithmatex">\(\lambda = (\mathbf q, s)\)</span> 是波矢 <span class="arithmatex">\(\mathbf q\)</span> 处的分支 <span class="arithmatex">\(s\)</span>，角频率为 <span class="arithmatex">\(\omega_\lambda\)</span>。它与另外两个模式 <span class="arithmatex">\(\lambda' = (\mathbf q', s')\)</span> 和 <span class="arithmatex">\(\lambda'' = (\mathbf q'', s'')\)</span> 发生散射，三者满足 <span class="arithmatex">\(\mathbf q = \mathbf q' + \mathbf q''\)</span>，可以相差一个倒格矢。散射率的一半为</p>
 <div class="arithmatex">\[
@@ -2450,7 +2542,7 @@ v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#togo2015">Togo 等 (2015)</a>，MDAPY 采用其方法。</p>
 </div>
-<!-- translated from f46123ccd108 -->
+<!-- translated from bf29d7261b7d -->
 
 
 

@@ -1412,6 +1412,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#on-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#conservation-of-energy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2070,6 +2081,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#on-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#conservation-of-energy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2207,7 +2229,7 @@ electrons carry most of the heat, about 400 W/(m K), and this calculation does n
 include them.</p>
 </div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2283,6 +2305,20 @@ include them.</p>
 <td>whether to use the symmetry of the crystal, found by <a href="../../analysis/space-group/">spglib</a>, to compute only the irreducible wave vectors. <code>None</code> means <code>True</code></td>
 </tr>
 <tr>
+<td><code>device</code></td>
+<td>str</td>
+<td><code>"cpu"</code></td>
+<td></td>
+<td><code>"cpu"</code> for the processor or <code>"cuda"</code> for a <a href="#on-a-gpu">GPU</a></td>
+</tr>
+<tr>
+<td><code>precision</code></td>
+<td>str or <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td><code>"double"</code> or, on a GPU only, <a href="#on-a-gpu"><code>"mixed"</code></a>. <code>None</code> means <code>"double"</code></td>
+</tr>
+<tr>
 <td><code>progress</code></td>
 <td>callable</td>
 <td><code>None</code></td>
@@ -2313,6 +2349,71 @@ copper with <code>EAM.zhou</code> at 300 K, in W/(m K):</p>
 vectors, and in large cells with the fourth power of the number of modes. On an Apple M5 with
 10 cores, copper takes 0.08 s with a mesh of 11, 0.3 s with 15 and 0.9 s with 19. A cell of 64
 atoms takes 10 s with a mesh of 3.</p>
+<h3 id="on-a-gpu">On a GPU<a class="headerlink" href="#on-a-gpu" title="Permanent link">&para;</a></h3>
+<p>Fine meshes and large cells are much faster on a <a href="../../getting-started/installation/#on-a-gpu">GPU</a>.
+Set <code>device="cuda"</code>:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+</code></pre></div>
+<p>The GPU computes the scattering, including the scattering by masses, and solves the <a href="../heat-transport/#direct-solution">full
+Boltzmann equation</a>. The processor computes the phonons
+of the mesh and the group velocities. The results are the same as on the processor to
+rounding. The table shows the time in s for one temperature on two GPUs and on six cores of
+an Intel Xeon E5-2698 v4:</p>
+<table>
+<thead>
+<tr>
+<th>Crystal</th>
+<th>Mesh</th>
+<th>6 cores</th>
+<th>V100</th>
+<th>A100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cu, 1 atom in the cell</td>
+<td>19</td>
+<td>3.6</td>
+<td>0.3</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Cu<sub>3</sub>Ni, 4 atoms</td>
+<td>19</td>
+<td>55</td>
+<td>1.0</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td>alloy, 8 atoms</td>
+<td>9</td>
+<td>17</td>
+<td>0.5</td>
+<td>0.3</td>
+</tr>
+<tr>
+<td>alloy, 36 atoms</td>
+<td>4</td>
+<td>51</td>
+<td>1.3</td>
+<td>0.8</td>
+</tr>
+<tr>
+<td>alloy, 72 atoms</td>
+<td>3</td>
+<td>153</td>
+<td>2.7</td>
+<td>1.8</td>
+</tr>
+</tbody>
+</table>
+<p>These times are in double precision, the default here. Most consumer GPUs are slow in double
+precision. On an RTX A2000, the cell of 4 atoms takes longer than on the processor of the
+same computer. With <code>precision="mixed"</code>, the GPU computes the strength of each scattering in
+single precision and everything else in double. The conductivity and the lifetimes then
+change by less than 1e-6 of their value, and on that card the cell of 36 atoms takes 7 s
+instead of 20 s.</p>
 <h3 id="conservation-of-energy">Conservation of energy<a class="headerlink" href="#conservation-of-energy" title="Permanent link">&para;</a></h3>
 <p>Three phonons can scatter only if their energies match. On a mesh of wave vectors they never
 match exactly, so the condition has to be spread over a range of energies.</p>
@@ -2445,12 +2546,15 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <li><code>method</code> is neither of the two, or <code>phonons</code> are those of another cell;</li>
 <li><code>mass_variances</code> are negative, lack an element, or are not one for each atom of the cell;</li>
 <li>the direct solution would need more than half of the memory of the machine;</li>
+<li><code>device</code> or <code>precision</code> has another value, <code>precision</code> is <code>"mixed"</code> on the processor, or
+  there is no GPU for <code>device="cuda"</code>;</li>
 <li>the collision matrix of the direct solution is not positive definite, because the mesh is
   too coarse for the temperature or <code>sigma</code> is too small.</li>
 </ul>
 <p>The methods <code>by_mean_free_path</code> and <code>by_frequency</code> raise it when the limits are not a list of
 numbers.</p>
-<p>It raises <code>Cancelled</code> when it is cancelled.</p>
+<p>It raises <code>Cancelled</code> when it is cancelled, and <code>MemoryError</code> when the phonons of the mesh do
+not fit in the memory of the GPU.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>A mode <span class="arithmatex">\(\lambda = (\mathbf q, s)\)</span> is the branch <span class="arithmatex">\(s\)</span> at the wave vector <span class="arithmatex">\(\mathbf q\)</span>, with the
 angular frequency <span class="arithmatex">\(\omega_\lambda\)</span>. It scatters with two others,

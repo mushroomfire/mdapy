@@ -1430,6 +1430,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phonons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2305,6 +2316,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phonons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2549,6 +2571,10 @@ that limit in the middle of a simulation. Such a box takes about as long as its 
 with only a few atoms the processor can be faster. In <a href="../spin-lattice/">spin-lattice MD</a> with
 a <code>SpinHamiltonian</code>, the processor turns the moments while the box is that thin.
 <a href="../processes/#with-a-gpu-each">Several GPUs</a> cannot share such a box.</p>
+<h2 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
+<p>The <a href="../../properties/thermal-conductivity/#on-a-gpu">thermal conductivity from phonons</a> needs
+no simulation and no potential, only force constants. It also runs on a GPU, with its own
+<code>device</code> argument, in double precision by default.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>Creating a potential with <code>device="cuda"</code> raises <code>InvalidParameter</code> when MDAPY has no GPU
 part, when it finds no GPU, or when <code>device</code> or <code>precision</code> has a value that is not in the

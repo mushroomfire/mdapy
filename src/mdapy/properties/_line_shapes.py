@@ -39,9 +39,10 @@ from mdapy.properties._phonons import (
     _directions,
     _flat,
     _masses,
-    _repeat,
+    _mesh_counts,
     _sections,
 )
+from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 
 # a wave vector this near to a point of the mesh, in units of the reciprocal
 # lattice vectors, is that point
@@ -197,14 +198,16 @@ class _Mesh:
     def __init__(self, constants, phonons, mesh, symmetry):
         cell = constants.cell
         self.phonons = phonons
-        self.counts = _repeat(mesh, "mesh")
+        self.sheet = _is_sheet(cell.box, "phonons")
+        self.counts = _mesh_counts(mesh, self.sheet)
         masses = _masses(cell)
         self.reciprocal = 2 * np.pi * np.linalg.inv(cell.box.matrix).T
         self.__sites = cell.box.to_fractional(cell["positions"])
         self.__roots = np.sqrt(masses * _AMU)
         self.modes = 3 * len(cell)
+        periodic = _in_periodic_box(cell) if self.sheet else cell
         self.q, first, self.rotations, self.images = _irreducible(
-            self.counts, self.reciprocal, _rotations(cell, symmetry, masses=masses)
+            self.counts, self.reciprocal, _rotations(periodic, symmetry, masses=masses)
         )
         self.steps = np.round(self.q * self.counts).astype(np.int64)
         frequencies, vectors = phonons.modes(self.q)
@@ -385,7 +388,9 @@ def line_shapes(
     bonds, terms = _cubic(constants)
     star = {"star_steps": None, "corners": None, "star_times": None, "same": 0.0}
     if sigma is None:
-        star = _tetrahedron_star(around.counts, around.reciprocal, around.rotations)
+        star = _tetrahedron_star(
+            around.counts, around.reciprocal, around.rotations, around.sheet
+        )
         del star["counts"]
         star["star_steps"], star["star_times"] = star.pop("steps"), star.pop("times")
     with np.errstate(divide="ignore"):

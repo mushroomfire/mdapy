@@ -36,10 +36,10 @@ from mdapy.properties._phonons import (
     Phonons,
     _flat,
     _masses,
-    _repeat,
+    _mesh_counts,
     _supercell,
 )
-from mdapy.properties._sheets import _is_sheet
+from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 
 _HBAR = units.PLANCK_SI / (2 * np.pi)  # J s
 _EV = units.ELEMENTARY_CHARGE  # J
@@ -124,6 +124,7 @@ class ThermalConductivity:
     gamma_masses: np.ndarray | None = None
     gamma_boundary: np.ndarray | None = None
     mean_free_paths: np.ndarray | None = None
+    thickness: float | None = None
     # (T, Q, 3n, 3, 3) that sum to kappa
     _mode_kappa: np.ndarray | None = field(init=False, default=None)
 
@@ -285,25 +286,36 @@ def _tetrahedra_around(counts: np.ndarray, reciprocal: np.ndarray) -> np.ndarray
 
 
 def _tetrahedron_star(
-    counts: np.ndarray, reciprocal: np.ndarray, rotations: np.ndarray
+    counts: np.ndarray,
+    reciprocal: np.ndarray,
+    rotations: np.ndarray,
+    sheet: bool = False,
 ) -> dict[str, np.ndarray | float]:
     """The tetrahedra around a mesh point turned by every rotation, those sets
     of 24 that differ once each, so that the weights keep the symmetry, as
     the kernel takes them: the steps to the points around, the corners of
     each tetrahedron among them, the point first, and how many sets share
-    it."""
+    it.
+
+    On the mesh of a sheet the frequencies do not change across it, and those
+    interpolated in the tetrahedra are those interpolated in the triangles
+    that the tetrahedra cover: the steps across are left out, so that two
+    corners of each tetrahedron are one point, and the weights are those of
+    linear triangles."""
     around = _tetrahedra_around(counts, reciprocal)
     inverse = np.linalg.inv(reciprocal)
     sets = {}
     for rotation in rotations:
         turn = reciprocal @ rotation.T @ inverse
         turned = np.round((around / counts) @ turn * counts).astype(np.int64)
+        if sheet:
+            turned[..., 2] = 0
         # the order of the three corners but the point does not matter
         tetrahedra = [(t[0], *sorted(t[1:])) for t in map(_as_tuples, turned)]
-        sets.setdefault(frozenset(tetrahedra), None)
+        sets.setdefault(tuple(sorted(tetrahedra)), None)
     times = {}
     for tetrahedra in sets:
-        for tetrahedron in sorted(tetrahedra):
+        for tetrahedron in tetrahedra:
             times[tetrahedron] = times.get(tetrahedron, 0) + 1
     steps = sorted({step for tetrahedron in times for step in tetrahedron})
     place = {step: k for k, step in enumerate(steps)}
@@ -410,8 +422,7 @@ def _checked(
             "force_constants(..., cutoff_third=...)"
         )
     cell = constants.cell
-    if _is_sheet(cell.box, subject):
-        raise InvalidParameter(f"{subject} needs a box periodic in every direction")
+    _is_sheet(cell.box, "phonons")  # refuses other boxes
     if phonons is None:
         return constants.phonons()
     if not (
@@ -588,6 +599,7 @@ def thermal_conductivity(
     phonons: Phonons | None = None,
     mass_variances: bool | Mapping[str, float] | ArrayLike | None = None,
     boundary: float | None = None,
+    thickness: float | None = None,
     symmetry: bool | None = None,
     device: str = "cpu",
     precision: str | None = None,
@@ -695,19 +707,34 @@ def thermal_conductivity(
     precision = _gpu.resolve(device, precision or "double")[1]
     if device == "cuda":
         _gpu.cuda()  # refuses before any work where there is no GPU
-    for name, value in (("sigma", sigma), ("boundary", boundary)):
+    sheet = _is_sheet(cell.box, "phonons")
+    if sheet and thickness is None:
+        raise InvalidParameter(
+            "the thermal conductivity of a sheet needs its thickness in Å, such as "
+            "the distance of its layers in the bulk crystal"
+        )
+    if not sheet and thickness is not None:
+        raise InvalidParameter("thickness is that of a sheet, not of a crystal")
+    for name, value in (
+        ("sigma", sigma),
+        ("boundary", boundary),
+        ("thickness", thickness),
+    ):
         if value is not None and not value > 0:
             raise InvalidParameter(f"{name} must be positive, not {value!r}")
     variances = _variances(cell, mass_variances)
-    counts = _repeat(mesh, "mesh")
+    counts = _mesh_counts(mesh, sheet)
     masses = _masses(cell) * _AMU
     n = len(cell)
     modes = 3 * n
     reciprocal = 2 * np.pi * np.linalg.inv(cell.box.matrix).T
-    rotations = _rotations(cell, symmetry, masses=_masses(cell))
+    periodic = _in_periodic_box(cell) if sheet else cell
+    rotations = _rotations(periodic, symmetry, masses=_masses(cell))
     if variances is not None and len(rotations) > 1:
         # rotations that take an atom to one of another variance do not hold
-        rotations = _rotations(cell, symmetry, masses=_masses(cell) * (1 + variances))
+        rotations = _rotations(
+            periodic, symmetry, masses=_masses(cell) * (1 + variances)
+        )
     q, first, rotations, images = _irreducible(counts, reciprocal, rotations)
     irreducible, weights = np.unique(first, return_counts=True)
     total = len(q)
@@ -733,6 +760,11 @@ def thermal_conductivity(
     velocities, operator = phonons._velocities(
         q[irreducible], reduced, vectors[irreducible] / phases[irreducible], symmetry
     )
+    if sheet:
+        # nothing moves across it: what is left are the places of the atoms
+        # in the phases, and rounding
+        velocities[..., 2] = 0.0
+        operator[:, 2] = 0.0
     live = frequencies > _SAME_VELOCITY
     omega = 2 * np.pi * frequencies * 1e12  # rad/s
     x_ = np.where(
@@ -742,7 +774,9 @@ def thermal_conductivity(
 
     bonds, terms = _cubic(constants)
     star = (
-        None if sigma is not None else _tetrahedron_star(counts, reciprocal, rotations)
+        _tetrahedron_star(counts, reciprocal, rotations, sheet)
+        if sigma is None
+        else None
     )
     scale = _rate_scale(total)
     matrix = None
@@ -849,7 +883,11 @@ def thermal_conductivity(
     turned = np.einsum("rab,rcd->acbd", rotations, rotations) / len(rotations)
     turned = 0.5 * (turned + turned.transpose(1, 0, 2, 3))
     # eV/(K ps Å) to W/(m K)
-    unit = _EV * 1e22 / (total * abs(np.linalg.det(cell.box.matrix)))
+    if sheet:
+        volume = abs(np.linalg.det(cell.box.matrix[:2, :2])) * thickness
+    else:
+        volume = abs(np.linalg.det(cell.box.matrix))
+    unit = _EV * 1e22 / (total * volume)
     carried = unit * weights[:, None] * heat  # (T, Q, 3n)
     mode_kappa = np.einsum(
         "tqm,qmb,tqmd,acbd->tqmac", carried, velocities, paths, turned, optimize=True
@@ -881,6 +919,7 @@ def thermal_conductivity(
         lifetimes=lifetimes,
         heat_capacities=heat,
         mean_free_paths=paths,
+        thickness=None if thickness is None else float(thickness),
     )
     mode_kappa.flags.writeable = False
     object.__setattr__(result, "_mode_kappa", mode_kappa)

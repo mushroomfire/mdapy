@@ -216,6 +216,26 @@ def test_tersoff(tmp_path, precision, tilt, heat):
 
 
 @pytest.mark.parametrize("precision", ["double", "mixed"])
+@pytest.mark.parametrize("name", ["sw", "tersoff"])
+def test_many_body_of_crowded_atoms(tmp_path, precision, name):
+    """More than 64 pairs in the list of an atom and some 40 within the
+    cutoff, where silicon has 4."""
+    if name == "sw":
+        kind, path = StillingerWeber, write_sw(tmp_path / "SiGe.sw")
+        system = shaken(2.9, ("Si", "Ge"), 4, jitter=0.05)
+    else:
+        kind, path = Tersoff, write_tersoff(tmp_path / "SiC.tersoff")
+        system = shaken(2.35, ("Si", "C"), 5, jitter=0.03)
+    cpu = kind(path)
+    listed, within = (
+        NeighborList.build(system, cutoff).counts
+        for cutoff in (cpu.cutoff + 1.0, cpu.cutoff)
+    )
+    assert listed.max() > 64 and within.max() > 32
+    compare(kind(path, device="cuda", precision=precision), cpu, system, precision)
+
+
+@pytest.mark.parametrize("precision", ["double", "mixed"])
 @pytest.mark.parametrize("case", sorted(MEAM_CASES))
 def test_meam(tmp_path, precision, case):
     """Every case of the CPU's tests: the reference structures, the alloys of

@@ -95,6 +95,7 @@ hide:
 - **[键刚度](bond-stiffness.md)** 每种键的刚度，由此可得元素任意排布时的声子。`bond_stiffness`
 - **[有限温度下的声子](thermal-phonons.md)** 由分子动力学中原子的运动得到。`thermal_phonons` · *MD*
 - **[自洽声子](self-consistent-phonons.md)** 按量子统计计算给定温度下的声子，也适用于静止时不稳定的晶体。`self_consistent_phonons`
+- **[声子的线形](phonon-line-shapes.md)** 由三声子散射计算每个模式的线宽、频移和谱函数。`line_shapes`
 
 </div>
 
@@ -145,4 +146,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from cd37678bab7b -->
+<!-- translated from 3223d24ca1a0 -->

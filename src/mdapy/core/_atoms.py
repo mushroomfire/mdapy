@@ -8,7 +8,7 @@
 import numpy as np
 from numpy.typing import ArrayLike
 
-from mdapy.errors import InvalidParameter
+from mdapy.errors import InvalidParameter, _UnknownAtom
 
 
 def _mask(atoms: ArrayLike, n: int) -> np.ndarray:
@@ -32,8 +32,6 @@ def _mask(atoms: ArrayLike, n: int) -> np.ndarray:
 def _matching(reference, system) -> np.ndarray:
     """(N,) the index in reference of each atom of system: by the id column
     where both have one, else the same order, which needs as many atoms."""
-    from mdapy.errors import MissingProperty
-
     if "id" in system.table.columns and "id" in reference.table.columns:
         theirs = reference.table["id"].to_numpy()
         order = np.argsort(theirs, kind="stable")
@@ -47,7 +45,7 @@ def _matching(reference, system) -> np.ndarray:
             sorted_ids[place] != mine if len(sorted_ids) else np.ones(len(mine), bool)
         )
         if missing.any():
-            raise MissingProperty(
+            raise _UnknownAtom(
                 f"atom {mine[np.flatnonzero(missing)[0]]} is not in the reference"
             )
         return order[place]

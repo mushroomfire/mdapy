@@ -59,6 +59,11 @@ class MissingProperty(MdapyError, LookupError):
     """A required per-atom or global property is not present."""
 
 
+class _UnknownAtom(InvalidParameter, MissingProperty):
+    """An atom whose id the reference does not have: some analyses raised the one
+    error before, others the other."""
+
+
 class UnsupportedFormat(MdapyError, ValueError):
     """A file format is unknown, or an operation is not supported for it."""
 

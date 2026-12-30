@@ -111,6 +111,11 @@
   step takes 14 to 44 % less time. The results are the same to rounding. In mixed precision, two atoms at
   the same place, or nearly so, now raise an error.
 
+- `AtomicDisplacement`, `AtomicStrain` and the other functions with a reference raise the same error
+  for an atom that is not in the reference. It is a `MissingProperty` and an `InvalidParameter`.
+- `EAM`, `NEP` and `Torch` raise an error for a missing file that is both a `FileNotFoundError` and
+  an `InvalidParameter`, as `Tersoff`, `StillingerWeber`, `ADP` and `MEAM` do.
+
 ## 2.4.0rc2
 
 The second release candidate of MDAPY 2.4. It corrects two things that did not work in 2.4.0rc1,

@@ -82,7 +82,9 @@ the nearest image is considered. For longer paths, use unwrapped positions and
 
 `compute` raises `InvalidParameter`
 
-- when the id of an atom is not in the reference;
+- when the id of an atom is not in the reference; this error is also a
+  [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty), as in the
+  other analyses with a reference;
 - when an id repeats in one of the two systems;
 - when the two systems have different numbers of atoms and are not matched by ids.
 

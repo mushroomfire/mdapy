@@ -131,7 +131,10 @@ same. Neither the forces nor the thermostat change them.
 to the box, so they move when the box changes. The pressure is that of all atoms, but its
 kinetic part counts only the directions along which atoms can move. A barostat does not work
 with `Move`, because the changing box would carry the wall with it, and in LAMMPS not with
-`Hold` either. A `Deform` works with neither.
+`Hold` either.
+
+**With a `Deform`.** Atoms held by a `movable` column are carried with the box like all the
+others, and their velocities stay zero. `Hold` and `Move` do not work with a `Deform`.
 
 **Temperature.** The temperature in `thermo`, which the thermostat also controls, counts
 only the directions along which atoms can move, without those that a control or a `movable`

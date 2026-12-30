@@ -72,9 +72,9 @@ around N. At 300 K all frequencies are real.*
     frequencies are always real at the wave vectors of the supercell. In this example they are
     real at 100 K too, but in molecular dynamics at 100 K with the same potential the crystal
     leaves the bcc structure. From 200 K on, it stays bcc. To find out whether a crystal is
-    stable, compare its free energy with that of the other structures, or run molecular
-    dynamics where quantum effects are small. See [what the frequencies
-    mean](#what-the-frequencies-mean).
+    stable against small shifts of its atoms, compute the [curvature of its free
+    energy](free-energy-curvature.md). To find out whether another structure is more stable,
+    compare the free energies, or run molecular dynamics where quantum effects are small.
 
 ## Parameters
 
@@ -134,6 +134,7 @@ several volumes and take the one with the `pressure` you want.
 | `temperature`, `quantum` | float64, bool | K | the temperature and the statistics |
 | `num_frames` | int64 | | the number of supercells computed |
 | `effective_frames` | float64 | | how many frames of equal weight would hold as much information |
+| `curvature(cutoff_third, cutoff_fourth=None)` | `FreeEnergyCurvature` | | the phonons of the [free energy curvature](free-energy-curvature.md), which show whether the crystal is stable |
 | `history` | dict of float64 arrays | | one value per round of `change` and `error` (THz), `lowest_frequency` (THz), `free_energy` and `free_energy_error` (eV/atom, with `mesh=None`), and `effective_frames` |
 
 ### What the frequencies mean
@@ -144,8 +145,9 @@ scattering are related to the curvature of the free energy when the mean places 
 shift. This curvature contains two more terms, from the third and fourth derivatives of the
 energy ([Bianco et al. (2017)](../reference/references.md#bianco2017)). The term from the third
 derivatives lowers the frequencies. A phase transition of second order shows in the curvature and
-not in the self-consistent frequencies. MDAPY does not compute these terms, and it does not
-compute the lifetimes of the phonons here either.
+not in the self-consistent frequencies. [`SelfConsistentPhonons.curvature`](free-energy-curvature.md)
+computes it from the supercells of the calculation. MDAPY does not compute the lifetimes of the
+phonons here.
 
 [`thermal_phonons`](thermal-phonons.md) fits force constants to classical molecular dynamics.
 Its frequencies include the softening by the third derivatives. They are therefore

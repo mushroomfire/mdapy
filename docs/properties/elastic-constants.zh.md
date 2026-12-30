@@ -16,7 +16,7 @@ result.bulk_modulus(), result.shear_modulus("voigt")
 !!! warning "先弛豫盒子"
     这个函数不弛豫盒子。如果盒子受到应力，得到的是有应变的晶体的弹性常数，因此请像上面那样先把盒子弛豫到零应力。
 
-某一温度下的弹性常数见[准谐近似](thermal-elastic.md)或[分子动力学](md-elastic.md)。
+压强下的弹性常数和三阶弹性常数见[压强下的弹性常数](elastic-pressure.md)。某一温度下的弹性常数见[准谐近似](thermal-elastic.md)或[分子动力学](md-elastic.md)。
 
 ## 沿不同方向 { #along-directions }
 
@@ -112,6 +112,9 @@ with plot.style():
 | `poisson_ratio(direction=None, transverse=None, *, average="hill")` | float64 或 (N,) float64 | 沿 `direction` 拉伸、沿 `transverse` 收缩时的泊松比，两个方向必须垂直，可以是一对或 N 对。不给方向时，是多晶的泊松比 |
 | `linear_compressibility(direction)` | float64 或 (N,) float64 | 沿一个或 N 个方向的线压缩率，单位 1/GPa |
 | `universal_anisotropy()` | float64 | 通用各向异性指数 $A^\mathrm U$ |
+| `sound_velocities(system, direction)` | (3,) 或 (N, 3) float64 | 沿一个或 N 个方向的三个声波的速度，单位 km/s，从最软的波到最硬的波。密度取自 `system`，即具有这些弹性常数的晶体，需要有 `mass` 或 `element` 列。如果晶体对某个波不稳定，对应的值为 NaN |
+| `strain_modes()` | (6,) float64、(6, 3, 3) float64 | 弹性常数的特征值，单位 GPa，从小到大排列，以及每个特征值的应变张量。沿其中一个应变推动晶体，产生的应力也沿同一个应变 |
+| `is_stable()` | bool | 晶体对任何微小应变是否都稳定，即六个特征值是否都为正 |
 | `errors` | (6, 6) float64 或 `None` | 弹性常数来自[分子动力学](md-elastic.md)时的标准误差，单位 GPa；这里为 `None` |
 
 对二维薄片，返回 [`SheetElasticResult`](sheets.md)。
@@ -125,6 +128,8 @@ C_{jk} = \frac{\sigma_j(+\delta\, \mathbf e_k) - \sigma_j(-\delta\, \mathbf e_k)
 $$
 
 其中 $\delta$ 是 `strain`，$\mathbf e_k$ 是只有分量 $k$ 的单位应变，$\sigma_j(\pm\delta\, \mathbf e_k)$ 是有应变并弛豫后的晶体的应力的第 $j$ 个分量。$j$ 和 $k$ 都取遍六个 Voigt 分量。
+
+如果晶体处在压强下，得到的是应力-应变系数，计算模量、声速和稳定性用的正是它们（[详细说明](elastic-pressure.md#which-constants-these-are)）。如果应力不是静水压强，矩阵就不对称，不应使用结果的各个方法。
 
 **多晶的模量。** 设 $S = C^{-1}$ 为柔度，$S_{jk}$ 和 $C_{jk}$ 的下标按 Voigt 顺序从 1 到 6 编号。Voigt（V）平均和 Reuss（R）平均是体积模量 $K$ 和剪切模量 $G$ 的界限，Hill（H）平均是两者的平均值（[Hill (1952)](../reference/references.md#hill1952)）：
 
@@ -185,4 +190,4 @@ $$
 - 方向为零、不是有限值，或形状不是 (3,) 或 (N, 3)；
 - 弹性常数不可逆。
 
-<!-- translated from bfa3e0a6fc31 -->
+<!-- translated from 47043c880ad1 -->

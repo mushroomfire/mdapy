@@ -54,7 +54,7 @@ with plot.style():
 *体心立方镁的声子谱：简谐声子（灰色）和 300 K 的自洽声子（蓝色），盒子相同。虚频画成负值。静止时，有一支在 N 点附近是虚频。300 K 时所有频率都是实数。*
 
 !!! warning "频率为实数不能证明晶体稳定"
-    自洽力常数属于一个确实存在的简谐晶体，所以在超胞的波矢处，频率总是实数。在这个例子里，100 K 时频率也是实数，但用同一个势函数在 100 K 做分子动力学，晶体会离开 bcc 结构；从 200 K 起才保持 bcc。要判断晶体是否稳定，应该与其他结构比较自由能，或者在量子效应很小时做分子动力学。详见[频率的含义](#what-the-frequencies-mean)。
+    自洽力常数属于一个确实存在的简谐晶体，所以在超胞的波矢处，频率总是实数。在这个例子里，100 K 时频率也是实数，但用同一个势函数在 100 K 做分子动力学，晶体会离开 bcc 结构；从 200 K 起才保持 bcc。原子稍微移动时晶体是否稳定，要看[自由能的曲率](free-energy-curvature.md)。另一种结构是否更稳定，则要比较自由能，或者在量子效应很小时做分子动力学。
 
 ## 参数 { #parameters }
 
@@ -107,11 +107,12 @@ for temperature in (200.0, 400.0, 600.0):
 | `temperature`、`quantum` | float64、bool | K | 温度和所用的统计 |
 | `num_frames` | int64 | | 计算过的超胞总数 |
 | `effective_frames` | float64 | | 有效构型数，即多少个等权重的构型含有同样多的信息 |
+| `curvature(cutoff_third, cutoff_fourth=None)` | `FreeEnergyCurvature` | | [自由能曲率](free-energy-curvature.md)对应的声子，可以看出晶体是否稳定 |
 | `history` | float64 数组的字典 | | 每轮一个值：`change` 和 `error`（THz）、`lowest_frequency`（THz）、`free_energy` 和 `free_energy_error`（eV/atom，对应 `mesh=None`），以及 `effective_frames` |
 
 ### 频率的含义 { #what-the-frequencies-mean }
 
-自洽频率属于最接近真实晶体的那个简谐晶体，它们决定原子的平均运动和自由能。中子或 X 射线散射测得的频率，则与原子平均位置移动时自由能的曲率有关。这个曲率还多出两项，分别来自能量的三阶和四阶导数（[Bianco 等 (2017)](../reference/references.md#bianco2017)）。三阶导数的那一项会降低频率。二级相变表现在曲率上，在自洽频率中看不出来。MDAPY 不计算这两项，这里也不计算声子寿命。
+自洽频率属于最接近真实晶体的那个简谐晶体，它们决定原子的平均运动和自由能。中子或 X 射线散射测得的频率，则与原子平均位置移动时自由能的曲率有关。这个曲率还多出两项，分别来自能量的三阶和四阶导数（[Bianco 等 (2017)](../reference/references.md#bianco2017)）。三阶导数的那一项会降低频率。二级相变表现在曲率上，在自洽频率中看不出来。[`SelfConsistentPhonons.curvature`](free-energy-curvature.md) 用这次计算的超胞算出曲率。这里不计算声子寿命。
 
 [`thermal_phonons`](thermal-phonons.md) 用经典分子动力学的数据拟合力常数，得到的频率包含三阶导数引起的软化。因此它们低于 `self_consistent_phonons` 在 `quantum=False` 时的频率，差别与温度成正比。用 EAM 势函数计算铜时，这一差别在 75 K 最大为 0.03 THz，在 300 K 最大为 0.11 THz。
 
@@ -183,4 +184,4 @@ $$
 !!! quote "请引用"
     方法请引用 [Errea 等 (2014)](../reference/references.md#errea2014)，拟合请引用 [van Roekeghem 等 (2021)](../reference/references.md#vanroekeghem2021)。
 
-<!-- translated from e80f8b6409b4 -->
+<!-- translated from 5f1a434cac8b -->

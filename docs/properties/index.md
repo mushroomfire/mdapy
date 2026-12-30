@@ -34,7 +34,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 
     **[Elasticity](#elasticity)**
 
-    Compute the elastic constants of crystals and sheets, at rest or at a temperature.
+    Compute the elastic constants of crystals and sheets, at rest, under pressure or at a
+    temperature.
 
 -   [![The phonon bands of copper beside their density of states](images/phonons.png)](#phonons)
 
@@ -91,6 +92,9 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 
 - **[Elastic constants](elastic-constants.md)** At 0 K, with the moduli and the stiffness
   along every direction. `elastic_constants`
+- **[Elastic constants under pressure](elastic-pressure.md)** With the pressure at which the
+  crystal becomes unstable, and the constants of third order. `pressure_elastic_constants`,
+  `third_order_elastic_constants`
 - **[Elastic constants at finite temperature](thermal-elastic.md)** In the quasi-harmonic
   approximation. `thermal_elastic_constants`
 - **[Elastic constants from molecular dynamics](md-elastic.md)** With all anharmonic
@@ -105,11 +109,13 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
     | Call | Temperature | What it includes | Cost | Use it for |
     |---|---|---|---|---|
     | `elastic_constants` | 0 K | the relaxed crystal | a few relaxations | a first number, with any calculator, also DFT |
+    | `pressure_elastic_constants` | 0 K | the crystal relaxed to each pressure | a few relaxations for each pressure | sound, moduli and stability under pressure or tension |
+    | `third_order_elastic_constants` | 0 K | finite strains of the crystal at rest | 9 relaxations for a cubic crystal, 45 without symmetry | the nonlinear response, and how the constants change with pressure |
     | `thermal_elastic_constants` | any, quasi-harmonic | thermal expansion and harmonic vibrations | phonons at several strains | crystals well below their melting point |
     | `md_elastic_constants` | one, in MD | all anharmonic effects, with standard errors | long runs under small strains | high temperatures, alloys, and checks of the others |
 
-    At low temperature the three agree. Near the melting point the quasi-harmonic constants
-    are too high, because they miss the anharmonic softening.
+    At rest and at low temperature, `elastic_constants`, `thermal_elastic_constants` and
+    `md_elastic_constants` agree. Near the melting point the quasi-harmonic constants are too high, because they miss the anharmonic softening.
 
 ## Phonons
 
@@ -127,6 +133,11 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
   molecular dynamics. `thermal_phonons` · *MD*
 - **[Self-consistent phonons](self-consistent-phonons.md)** At a temperature with quantum
   statistics, also of crystals that are unstable at rest. `self_consistent_phonons`
+- **[Line shapes of phonons](phonon-line-shapes.md)** How wide the line of each mode is, how
+  far it shifts, and its spectral function, from the scattering of three phonons.
+  `line_shapes`
+- **[Free energy curvature](free-energy-curvature.md)** Whether a crystal is stable at a
+  temperature, and where a second order transition happens. `SelfConsistentPhonons.curvature`
 
 </div>
 

@@ -265,6 +265,7 @@ plugins:
             Stacking faults at finite temperature: 有限温度下的层错
             Elasticity: 弹性
             Elastic constants: 弹性常数
+            Elastic constants under pressure: 压强下的弹性常数
             Elastic constants at finite temperature: 有限温度下的弹性常数
             Elastic constants from molecular dynamics: 由分子动力学计算弹性常数
             Two-dimensional materials: 二维材料
@@ -274,6 +275,8 @@ plugins:
             Bond stiffness: 键刚度
             Phonons at finite temperature: 有限温度下的声子
             Self-consistent phonons: 自洽声子
+            Line shapes of phonons: 声子的线形
+            Free energy curvature: 自由能曲率
             Thermal conductivity: 热导率
             From phonons: 由声子计算
             Masses, boundaries, full solution: 质量、边界与完整求解
@@ -863,6 +866,7 @@ nav:
           - Stacking faults at finite temperature: properties/stacking-fault-temperature.md
       - Elasticity:
           - Elastic constants: properties/elastic-constants.md
+          - Elastic constants under pressure: properties/elastic-pressure.md
           - Elastic constants at finite temperature: properties/thermal-elastic.md
           - Elastic constants from molecular dynamics: properties/md-elastic.md
           - Two-dimensional materials: properties/sheets.md
@@ -873,6 +877,8 @@ nav:
           - Bond stiffness: properties/bond-stiffness.md
           - Phonons at finite temperature: properties/thermal-phonons.md
           - Self-consistent phonons: properties/self-consistent-phonons.md
+          - Line shapes of phonons: properties/phonon-line-shapes.md
+          - Free energy curvature: properties/free-energy-curvature.md
       - Thermal conductivity:
           - From phonons: properties/thermal-conductivity.md
           - Masses, boundaries, full solution: properties/heat-transport.md

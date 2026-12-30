@@ -393,6 +393,40 @@ def _variances(
     return values
 
 
+def _checked(
+    constants: ForceConstants, phonons: Phonons | None, subject: str
+) -> Phonons:
+    """The phonons to take for a calculation with the third order force
+    constants, those given or those of the constants; refuses constants of
+    which this subject cannot be computed."""
+    if constants.third is None:
+        raise InvalidParameter(
+            f"{subject} needs third order force constants: "
+            "force_constants(..., cutoff_third=...)"
+        )
+    cell = constants.cell
+    if _is_sheet(cell.box, subject):
+        raise InvalidParameter(f"{subject} needs a box periodic in every direction")
+    if phonons is None:
+        return constants.phonons()
+    if not (
+        len(phonons.cell) == len(cell)
+        and np.allclose(phonons.cell.box.matrix, cell.box.matrix)
+        and np.allclose(phonons.cell["positions"], cell["positions"])
+    ):
+        raise InvalidParameter("phonons must be those of the cell of the constants")
+    return phonons
+
+
+def _rate_scale(points: int) -> float:
+    """What the sums of the kernel over a mesh of so many points, in units of
+    THz to the -4 and of the constants of ``_cubic``, are times in THz."""
+    return (
+        18 * np.pi / _HBAR**2 * (_HBAR / 2) ** 3 / 36 / points
+        / (2 * np.pi * 1e12) ** 5
+    )  # fmt: skip
+
+
 class _OnProcessor:
     """The scattering of the modes of the irreducible wave vectors, computed
     by the kernels of the processor: added up triplet by triplet, and with a
@@ -594,16 +628,8 @@ def thermal_conductivity(
     Cancelled
         If cancelled.
     """
-    if constants.third is None:
-        raise InvalidParameter(
-            "thermal conductivity needs third order force constants: "
-            "force_constants(..., cutoff_third=...)"
-        )
+    phonons = _checked(constants, phonons, "thermal conductivity")
     cell = constants.cell
-    if _is_sheet(cell.box, "thermal conductivity"):
-        raise InvalidParameter(
-            "thermal conductivity needs a box periodic in every direction"
-        )
     temperatures = np.atleast_1d(np.asarray(temperatures, dtype=float))
     if temperatures.ndim != 1 or not (temperatures > 0).all():
         raise InvalidParameter("temperatures must be positive")
@@ -616,14 +642,6 @@ def thermal_conductivity(
     for name, value in (("sigma", sigma), ("boundary", boundary)):
         if value is not None and not value > 0:
             raise InvalidParameter(f"{name} must be positive, not {value!r}")
-    if phonons is None:
-        phonons = constants.phonons()
-    elif not (
-        len(phonons.cell) == len(cell)
-        and np.allclose(phonons.cell.box.matrix, cell.box.matrix)
-        and np.allclose(phonons.cell["positions"], cell["positions"])
-    ):
-        raise InvalidParameter("phonons must be those of the cell of the constants")
     variances = _variances(cell, mass_variances)
     counts = _repeat(mesh, "mesh")
     masses = _masses(cell) * _AMU
@@ -666,9 +684,7 @@ def thermal_conductivity(
     star = (
         None if sigma is not None else _tetrahedron_star(counts, reciprocal, rotations)
     )
-    # from the sums of the kernel, over 1/THz⁴, to THz
-    scale = 18 * np.pi / _HBAR**2 * (_HBAR / 2) ** 3 / 36 / total
-    scale /= (2 * np.pi * 1e12) ** 5
+    scale = _rate_scale(total)
     matrix = None
     if direct:
         matrix = _CollisionMatrix(

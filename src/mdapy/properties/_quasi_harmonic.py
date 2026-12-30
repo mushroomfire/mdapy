@@ -11,7 +11,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy import units
-from mdapy.calculators._base import Calculator, for_small_strains
+from mdapy.calculators._base import Calculator, for_small_strains, in_double
 from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -431,6 +431,7 @@ def quasi_harmonic(
     if supercell is None:  # the same supercell at every volume
         default = _default_sheet_supercell if sheet else _default_supercell
         supercell = default(system.box.matrix, 2 * calculator.cutoff)
+    calculator = in_double(calculator)  # the relaxations go below single precision
     of_supercells = calculator
     if pressures is None:
         default = np.linspace(1.0, 1.04, 9) if sheet else np.linspace(0.97, 1.09, 9)

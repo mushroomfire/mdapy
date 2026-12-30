@@ -8,6 +8,7 @@ Stillinger–Weber."""
 
 import os
 from collections.abc import Iterable, Mapping, Sequence
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -314,12 +315,12 @@ class Tersoff(_ThreeBody):
         )
         self.cutoff = float(self._potential.cutoff)
         if self.device == "cuda":
-            self._gpu_potential = _gpu.OnDevice(
-                _gpu.cuda().make_tersoff(
-                    len(chosen), np.ascontiguousarray(rows.ravel()), self.precision
-                ),
-                self.cutoff,
+            make = partial(
+                _gpu.cuda().make_tersoff,
+                len(chosen),
+                np.ascontiguousarray(rows.ravel()),
             )
+            self._gpu_potential = _gpu.OnDevice(make(self.precision), self.cutoff, make)
 
 
 class StillingerWeber(_ThreeBody):
@@ -383,9 +384,9 @@ class StillingerWeber(_ThreeBody):
         )
         self.cutoff = float(self._potential.cutoff)
         if self.device == "cuda":
-            self._gpu_potential = _gpu.OnDevice(
-                _gpu.cuda().make_stillinger_weber(
-                    len(chosen), np.ascontiguousarray(rows.ravel()), self.precision
-                ),
-                self.cutoff,
+            make = partial(
+                _gpu.cuda().make_stillinger_weber,
+                len(chosen),
+                np.ascontiguousarray(rows.ravel()),
             )
+            self._gpu_potential = _gpu.OnDevice(make(self.precision), self.cutoff, make)

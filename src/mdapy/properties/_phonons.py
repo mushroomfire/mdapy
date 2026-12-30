@@ -1706,7 +1706,8 @@ class Phonons:
         if np.abs(q - np.round(q)).max() < 1e-5:  # Γ
             q = np.zeros((1, 3))
         cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
-        return _irreps(cell, q[0], self.__dynamical(q)[0], self.__masses)
+        scale = np.abs(self.force_constants).max() / self.__masses.min()
+        return _irreps(cell, q[0], self.__dynamical(q)[0], self.__masses, scale)
 
     def displace(
         self,

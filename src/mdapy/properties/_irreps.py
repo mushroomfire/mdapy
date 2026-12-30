@@ -213,10 +213,15 @@ def _split(matrices: np.ndarray, real: bool) -> list[np.ndarray]:
 
 
 def _irreps(
-    cell: System, q: np.ndarray, dynamical: np.ndarray, masses: np.ndarray
+    cell: System,
+    q: np.ndarray,
+    dynamical: np.ndarray,
+    masses: np.ndarray,
+    scale: float,
 ) -> PhononIrreps:
     """The representations of the modes of the dynamical matrix (3n, 3n) of a
-    periodic cell at the wave vector q (3,), zero for Γ."""
+    periodic cell at the wave vector q (3,), zero for Γ. Scale is the size of
+    the eigenvalues of the crystal, at any wave vector."""
     import spglib  # loaded when used, so importing MDAPY stays quick
 
     operations = _operations(cell, _TOLERANCE, masses)
@@ -248,7 +253,8 @@ def _irreps(
     # the finite differences break the symmetry a little
     dynamical = np.mean([m @ dynamical @ m.conj().T for m in matrices], axis=0)
     values, vectors = np.linalg.eigh(dynamical)
-    apart = np.flatnonzero(np.diff(values) > 1e-9 * np.abs(values).max()) + 1
+    # not of the largest one here: at Γ a crystal of one atom has only zeros
+    apart = np.flatnonzero(np.diff(values) > 1e-9 * scale) + 1
     if gamma:
         setting = _dataset(cell, _TOLERANCE, _different(cell, _rounded(masses)))
         to_standard = np.asarray(setting.transformation_matrix)

@@ -16,6 +16,7 @@ import pytest
 import mdapy
 from mdapy.build import build_crystal
 from mdapy.errors import InvalidParameter
+from mdapy.properties._irreps import _irreps
 from mdapy.properties.phonons import PhononIrreps, phonons, primitive_cell
 
 from . import phonopy_reference
@@ -270,3 +271,16 @@ def test_sheets_and_errors():
         result.irreps([0, 0])
     # a reciprocal lattice vector is Γ
     assert result.irreps([1, 0, -1]).labels == ("T1u",)
+
+
+def test_one_atom_at_gamma():
+    # only translations, whose eigenvalues are zero but for rounding, which
+    # must not tell them apart
+    cell = primitive_cell(build_crystal("fcc", 3.6, elements="Ar"))
+    rng = np.random.default_rng(1)
+    for _ in range(5):
+        noise = rng.normal(size=(3, 3))
+        noise = 1e-17 * (noise + noise.T - 2 * np.trace(noise) / 3 * np.eye(3))
+        found = _irreps(cell, np.zeros(3), noise, np.array([39.95]), 1.0)
+        assert found.labels == ("T1u",)
+        assert not found.infrared.any()

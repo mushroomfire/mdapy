@@ -127,6 +127,9 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
   molecular dynamics. `thermal_phonons` · *MD*
 - **[Self-consistent phonons](self-consistent-phonons.md)** At a temperature with quantum
   statistics, also of crystals that are unstable at rest. `self_consistent_phonons`
+- **[Line shapes of phonons](phonon-line-shapes.md)** How wide the line of each mode is, how
+  far it shifts, and its spectral function, from the scattering of three phonons.
+  `line_shapes`
 - **[Free energy curvature](free-energy-curvature.md)** Whether a crystal is stable at a
   temperature, and where a second order transition happens. `SelfConsistentPhonons.curvature`
 

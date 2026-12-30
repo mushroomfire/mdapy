@@ -119,7 +119,7 @@ otherwise.
 | `supercell` | (3, 3) int64 | the matrix of the supercell, read-only |
 | `force_constants` | (n, nS, 3, 3) float64 | the force constants $\Phi$ in eV/Å² between each atom of the cell and each atom of the supercell, read-only. The supercell holds S cells, and the first of them is the cell itself. [`ForceConstants`](force-constants.md) can write them for phonopy |
 | `frequencies(q, *, direction=None)` | (3n,) or (K, 3n) float64 | the frequencies in THz at one or K wave vectors, in ascending order. Imaginary frequencies appear as negative numbers. `direction` matters only at Γ in [polar crystals](#polar-crystals) |
-| `modes(q)` | tuple of float64 and complex128 arrays | the frequencies, and the polarization vector of each mode, of shape (3n, n, 3) or (K, 3n, n, 3) |
+| `modes(q, *, direction=None)` | tuple of float64 and complex128 arrays | the frequencies, and the polarization vector of each mode, of shape (3n, n, 3) or (K, 3n, n, 3) |
 | `infrared_intensities(born_charges)` | (3n,) float64 | the [infrared intensity](#infrared-intensities) of each mode at Γ in e²/amu, in the order of the frequencies |
 | `group_velocities(q, *, symmetry=None)` | (3n, 3) or (K, 3n, 3) float64 | the [group velocity](#group-velocities) of each mode in Å/ps, in the order of the frequencies |
 | `band_structure(path, *, points=51, connected=False, parts=False)` | `BandStructure` | the frequencies along a [path](#band-structures) |

@@ -93,6 +93,7 @@ hide:
 - **[有限温度下的声子](thermal-phonons.md)** 由分子动力学中原子的运动得到。`thermal_phonons` · *MD*
 - **[自洽声子](self-consistent-phonons.md)** 按量子统计计算给定温度下的声子，也适用于静止时不稳定的晶体。`self_consistent_phonons`
 - **[自由能曲率](free-energy-curvature.md)** 判断晶体在给定温度下是否稳定，找出二级相变发生的温度。`SelfConsistentPhonons.curvature`
+- **[声子的线形](phonon-line-shapes.md)** 由三声子散射计算每个模式的线宽、频移和谱函数。`line_shapes`
 
 </div>
 

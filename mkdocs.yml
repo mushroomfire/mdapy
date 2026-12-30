@@ -274,6 +274,7 @@ plugins:
             Bond stiffness: 键刚度
             Phonons at finite temperature: 有限温度下的声子
             Self-consistent phonons: 自洽声子
+            Line shapes of phonons: 声子的线形
             Free energy curvature: 自由能曲率
             Thermal conductivity: 热导率
             From phonons: 由声子计算
@@ -874,6 +875,7 @@ nav:
           - Bond stiffness: properties/bond-stiffness.md
           - Phonons at finite temperature: properties/thermal-phonons.md
           - Self-consistent phonons: properties/self-consistent-phonons.md
+          - Line shapes of phonons: properties/phonon-line-shapes.md
           - Free energy curvature: properties/free-energy-curvature.md
       - Thermal conductivity:
           - From phonons: properties/thermal-conductivity.md

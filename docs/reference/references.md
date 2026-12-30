@@ -1193,6 +1193,11 @@ in ab initio calculations, *Phys. Rev. B* **51**, 4014 (1995).
 [doi:10.1103/PhysRevB.51.4014](https://doi.org/10.1103/PhysRevB.51.4014)
 { #makov1995 }
 
+**Maradudin and Fein (1962).** A. A. Maradudin and A. E. Fein, Scattering of neutrons by
+an anharmonic crystal, *Phys. Rev.* **128**, 2589 (1962).
+[doi:10.1103/PhysRev.128.2589](https://doi.org/10.1103/PhysRev.128.2589)
+{ #maradudin1962 }
+
 **Maradudin and Vosko (1968).** A. A. Maradudin and S. H. Vosko, Symmetry properties of
 the normal vibrations of a crystal, *Rev. Mod. Phys.* **40**, 1 (1968).
 [doi:10.1103/RevModPhys.40.1](https://doi.org/10.1103/RevModPhys.40.1)

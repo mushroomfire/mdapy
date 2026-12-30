@@ -42,6 +42,12 @@
 
 ::: mdapy.properties.phonons.BondStiffness
 
+## Line shapes
+
+::: mdapy.properties.phonons.line_shapes
+
+::: mdapy.properties.phonons.PhononLineShapes
+
 ## Phonons at finite temperature
 
 ::: mdapy.properties.phonons.thermal_phonons

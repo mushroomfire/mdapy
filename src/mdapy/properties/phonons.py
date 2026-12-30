@@ -5,8 +5,9 @@
 
 """Phonons and force constants: harmonic phonons, band structures, densities of
 states, unfolding, irreducible representations, force constants of second, third
-and fourth order, bond stiffness, and phonons at a temperature, from molecular dynamics or
-self-consistent with quantum statistics.
+and fourth order, line widths, shifts and shapes from the third, bond stiffness, and
+phonons at a temperature, from molecular dynamics or self-consistent with quantum
+statistics.
 
 >>> from mdapy.properties.phonons import phonons
 """
@@ -24,6 +25,7 @@ from mdapy.properties._force_constants import (
 )
 from mdapy.properties._fourth_order import FourthOrder, read_fourth_order
 from mdapy.properties._irreps import PhononIrreps
+from mdapy.properties._line_shapes import PhononLineShapes, line_shapes
 from mdapy.properties._mode_parts import ModeParts
 from mdapy.properties._phonons import (
     BandStructure,
@@ -53,6 +55,7 @@ __all__ = [
     "ModeParts",
     "PhononDOS",
     "PhononIrreps",
+    "PhononLineShapes",
     "Phonons",
     "SelfConsistentPhonons",
     "ThermalProperties",
@@ -60,6 +63,7 @@ __all__ = [
     "bond_stiffness",
     "displaced_supercells",
     "force_constants",
+    "line_shapes",
     "phonons",
     "phonons_from_frames",
     "primitive_cell",

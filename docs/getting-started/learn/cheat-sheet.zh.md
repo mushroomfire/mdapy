@@ -158,6 +158,7 @@ system = system.with_columns(result)  # 逐原子的值，作为列
 | 热导率 | `thermal_conductivity(constants, temperatures, mesh=11)`，然后 `result.kappa` |
 | 计算热导率所需的三阶力常数 | 对 `displaced_supercells(cell, supercell=4, method="random", count=2)` 用 `force_constants(cell, frames, cutoff_third=4.5)` |
 | 由分子动力学得到热导率 | `green_kubo(system, potential, 300.0)`，然后 `result.kappa` |
+| 液体的粘度 | `viscosity(liquid, potential, 1600.0, runs=4)`，然后 `result.shear`，单位 mPa s |
 
 ## 用 DFT 计算 { #compute-with-dft }
 
@@ -216,7 +217,7 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | `mdapy.properties.elastic` | `elastic_constants`、`thermal_elastic_constants`、`md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`、`force_constants`、`thermal_phonons`、`bond_stiffness` 等 |
-| `mdapy.properties.transport` | `thermal_conductivity`、`green_kubo`、`hnemd`、`nemd` |
+| `mdapy.properties.transport` | `thermal_conductivity`、`green_kubo`、`hnemd`、`nemd`、`viscosity` |
 | `mdapy.properties.thermodynamics` | `quasi_harmonic`、`free_energy`、`melting_point`、相图、`shock_hugoniot` |
 | `mdapy.fitting` | `Spline`、`GridSpline`、`fit_polynomial`、`fit_curve`、`fit_eos` 等 |
 | `mdapy.mlip` | `perturb`、`generate_structures`、`check_frames`、`predict`、`farthest_point_sampling`、描述符 |

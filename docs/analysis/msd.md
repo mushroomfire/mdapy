@@ -67,6 +67,10 @@ unwrapped position of an atom is its position plus its flags times the box vecto
 frame, as in LAMMPS and OVITO. An atom that has crossed the box several times therefore
 moves by that many times the change of the box, even if it does not diffuse.
 
+**Diffusion in a small box.** A periodic box slows the diffusion in a liquid, by 10 % or more
+for a few hundred atoms. The [viscosity](../properties/viscosity.md#diffusion) of the liquid
+gives the correction.
+
 ## From molecular dynamics
 
 The frames of [`MolecularDynamics`](../simulation/records.md) have the `image` column,

@@ -251,6 +251,7 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 有些函数会替你运行 MD，调用一次就返回一项性质。它们属于[性质](../properties/index.md)部分，各自的页面说明在哪里运行：
 
 - 热导率，用 [Green–Kubo](../properties/green-kubo.md)、[HNEMD](../properties/hnemd.md) 或 [NEMD](../properties/nemd.md) 计算；
+- [液体的粘度](../properties/viscosity.md)；
 - [自由能](../properties/free-energy.md)、[熔点](../properties/melting-point.md)、[二元相图](../properties/phase-diagram.md)和[压强–温度相图](../properties/pressure-temperature.md)；
 - [由分子动力学计算弹性常数](../properties/md-elastic.md)、[有限温度下的声子](../properties/thermal-phonons.md)和[有限温度下的层错](../properties/stacking-fault-temperature.md)。
 

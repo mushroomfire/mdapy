@@ -216,8 +216,8 @@ def molten(temperature, density):
 
 def test_a_hot_dense_liquid():
     """The whole calculation on 108 atoms of a Lennard-Jones liquid at
-    T* = 2 and density 0.8, where the viscosity is near 2.2 (runs of 2048
-    atoms by hand), with the progress and the seed of each run."""
+    T* = 2 and density 0.8, where LAMMPS under slow shear (fix nvt/sllod, 864
+    atoms, by hand) finds 1.87 ± 0.02, with the progress and the seed of each run."""
     system, potential = molten(2.0, 0.8)
     calls = []
     result = viscosity(
@@ -239,7 +239,7 @@ def test_a_hot_dense_liquid():
     assert result.volume == pytest.approx(system.box.volume)
     assert result.times[1] == pytest.approx(4 * 0.003 * TIME)
     assert 0.05 < result.shear_error / result.shear < 0.4
-    assert abs(result.shear / ETA - 2.2) < 3 * result.shear_error / ETA
+    assert abs(result.shear / ETA - 1.87) < 3 * result.shear_error / ETA
     assert result.bulk is not None
     # each run has velocities of its own
     assert np.abs(result.stress[0, 0] - result.stress[1, 0]).max() > 1e-3
@@ -370,4 +370,4 @@ def test_against_fix_ave_correlate_of_lammps(tmp_path):
         production=6000,
         every=every,
     )
-    assert abs(ours.shear / ETA - 2.2) < 3 * ours.shear_error / ETA
+    assert abs(ours.shear / ETA - 1.87) < 3 * ours.shear_error / ETA

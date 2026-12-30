@@ -45,9 +45,9 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 
 -   [![The thermal conductivity of copper against temperature, and the lifetimes of its phonons](images/thermal-conductivity.png)](#thermal-conductivity)
 
-    **[Thermal conductivity](#thermal-conductivity)**
+    **[Thermal conductivity and viscosity](#thermal-conductivity)**
 
-    Compute how a material conducts heat, from its phonons or with molecular dynamics.
+    Compute how a material conducts heat, and how a liquid flows.
 
 -   [![The phase diagram of copper and nickel, with the lens between solid and liquid](images/phase-diagram.png)](#thermodynamics)
 
@@ -130,7 +130,7 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 
 </div>
 
-## Thermal conductivity
+## Thermal conductivity and viscosity { #thermal-conductivity }
 
 <div class="features" markdown>
 
@@ -143,6 +143,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 - **[HNEMD](hnemd.md)** From the heat flux of a crystal under a small driving field. `hnemd`
   · *MD*
 - **[NEMD](nemd.md)** From the heat that flows between a hot and a cold bath. `nemd` · *MD*
+- **[Viscosity of liquids](viscosity.md)** The shear and the bulk viscosity from the
+  fluctuations of the stress. `viscosity` · *MD*
 
 </div>
 

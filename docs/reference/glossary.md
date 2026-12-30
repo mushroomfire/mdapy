@@ -266,6 +266,9 @@ the top of the page finds any name.
 | self-consistent phonons | the phonons of the harmonic crystal whose density of the atoms gives the lowest free energy with the potential at a temperature, with quantum or classical statistics: `SelfConsistentPhonons`, from `self_consistent_phonons`. See [Self-consistent phonons](../properties/self-consistent-phonons.md) |
 | thermal displacements | ⟨u<sub>α</sub>u<sub>β</sub>⟩ (Å²) of each atom of a crystal by its vibrations, with the zero point motion, (T, n, 3, 3), from `Phonons.thermal_displacements` |
 | heat flux | the energy carried through a unit area per unit time by the atoms, (eV Å/ps) times the volume as LAMMPS's `compute heat/flux` gives it; the Green–Kubo conductivity integrates its correlation |
+| Green–Kubo relation | a transport coefficient as the integral over time of a correlation in equilibrium: of the heat flux for the thermal conductivity (`green_kubo`), of the stress for the viscosity (`viscosity`) |
+| shear viscosity | the shear stress in a flowing liquid over the rate of shear (mPa s): `Viscosity.shear`, from `viscosity`. See [Viscosity of liquids](../properties/viscosity.md) |
+| bulk viscosity | the part of the pressure of a liquid proportional to the rate at which its volume changes (mPa s): `Viscosity.bulk`, from `viscosity` |
 | `kappa` | thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation or by the direct solution, from `thermal_conductivity` |
 | `gamma` | of `ThermalConductivity`: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth |
 | `gamma_masses`, `gamma_boundary` | of `ThermalConductivity`: the same as `gamma`, by the different masses of the atoms at one site and by the boundaries of the sample (THz) |

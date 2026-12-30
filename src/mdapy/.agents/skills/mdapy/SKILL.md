@@ -127,6 +127,7 @@ marked with a file, read that file first: it holds what goes wrong there.
 | thermal expansion | `mdapy.properties.thermodynamics.quasi_harmonic` | `properties/quasi-harmonic.md` |
 | melting point; free energy | `mdapy.properties.thermodynamics.melting_point`, `mdapy.properties.thermodynamics.free_energy` | `properties/melting-point.md` |
 | thermal conductivity | `mdapy.properties.transport.thermal_conductivity`, `mdapy.properties.transport.green_kubo` | `properties/index.md` |
+| viscosity of a liquid | `mdapy.properties.transport.viscosity` | `properties/viscosity.md` |
 | **Analysis** ([references/analysis.md](references/analysis.md)) | | |
 | fcc, bcc, hcp atoms | `mdapy.identify.CommonNeighborAnalysis` | `analysis/cna.md` |
 | the same in hot or strained crystals | `mdapy.identify.PolyhedralTemplateMatching` | `analysis/ptm.md` |

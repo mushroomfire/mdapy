@@ -85,6 +85,12 @@ der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 [doi:10.1063/1.1723844](https://doi.org/10.1063/1.1723844)
 { #axilrod1943 }
 
+**Assael et al. (2010).** M. J. Assael, A. E. Kalyva, K. D. Antoniadis, R. M. Banish, I.
+Egry, J. Wu, E. Kaschnitz and W. A. Wakeham, Reference data for the density and viscosity of
+liquid copper and liquid tin, *J. Phys. Chem. Ref. Data* **39**, 033105 (2010).
+[doi:10.1063/1.3467496](https://doi.org/10.1063/1.3467496)
+{ #assael2010 }
+
 **Bader (1990).** R. F. W. Bader, *Atoms in Molecules: A Quantum Theory* (Oxford
 University Press, Oxford, 1990).
 { #bader1990 }
@@ -389,6 +395,11 @@ Self-consistent versus non-self-consistent spin-spiral calculations of magnetic
 exchange interactions in VASP, *Phys. Rev. B* **113**, 214401 (2026).
 [doi:10.1103/pfn2-p6jb](https://doi.org/10.1103/pfn2-p6jb)
 { #daglum2026 }
+
+**Daivis and Evans (1994).** P. J. Daivis and D. J. Evans, Comparison of constant pressure
+and constant volume nonequilibrium simulations of sheared model decane, *J. Chem. Phys.*
+**100**, 541 (1994). [doi:10.1063/1.466970](https://doi.org/10.1063/1.466970)
+{ #daivis1994 }
 
 **Dal Corso (2001).** A. Dal Corso, Density-functional perturbation theory with
 ultrasoft pseudopotentials, *Phys. Rev. B* **64**, 235118 (2001).
@@ -1223,6 +1234,11 @@ metals at high electronic temperatures, *Phys. Rev. B* **102**, 064302 (2020).
 [doi:10.1515/pac-2015-0305](https://doi.org/10.1515/pac-2015-0305)
 { #meija2016 }
 
+**Meier, Laesecke and Kabelac (2004).** K. Meier, A. Laesecke and S. Kabelac, Transport
+coefficients of the Lennard-Jones model fluid. I. Viscosity, *J. Chem. Phys.* **121**, 3671
+(2004). [doi:10.1063/1.1770695](https://doi.org/10.1063/1.1770695)
+{ #meier2004 }
+
 **Melander, Laasonen and Jónsson (2015).** M. Melander, K. Laasonen and H. Jónsson,
 Removing external degrees of freedom from transition-state search methods using
 quaternions, *J. Chem. Theory Comput.* **11**, 1055 (2015).
@@ -1392,6 +1408,12 @@ Robust parameterization of elastic and absorptive electron atomic scattering
 factors, *Acta Cryst.* **A52**, 257 (1996).
 [doi:10.1107/S0108767395014371](https://doi.org/10.1107/S0108767395014371)
 { #peng1996 }
+
+**Palla, Pierleoni and Ciccotti (2008).** P. L. Palla, C. Pierleoni and G. Ciccotti, Bulk
+viscosity of the Lennard-Jones system at the triple point by dynamical nonequilibrium
+molecular dynamics, *Phys. Rev. E* **78**, 021204 (2008).
+[doi:10.1103/PhysRevE.78.021204](https://doi.org/10.1103/PhysRevE.78.021204)
+{ #palla2008 }
 
 **Perdew and Wang (1992).** J. P. Perdew and Y. Wang, Accurate and simple
 analytic representation of the electron-gas correlation energy, *Phys. Rev. B*
@@ -1902,6 +1924,11 @@ rate processes, *J. Phys. Chem. Solids* **3**, 121 (1957).
 [doi:10.1016/0022-3697(57)90059-8](https://doi.org/10.1016/0022-3697(57)90059-8)
 { #vineyard1957 }
 
+**Viscardy, Servantie and Gaspard (2007).** S. Viscardy, J. Servantie and P. Gaspard,
+Transport and Helfand moments in the Lennard-Jones fluid. I. Shear viscosity, *J. Chem.
+Phys.* **126**, 184512 (2007). [doi:10.1063/1.2724820](https://doi.org/10.1063/1.2724820)
+{ #viscardy2007 }
+
 **Vitek, Perrin and Bowen (1970).** V. Vitek, R. C. Perrin and D. K. Bowen, The core
 structure of ½(111) screw dislocations in b.c.c. crystals, *Philos. Mag.* **21**,
 1049–1073 (1970).
@@ -2024,6 +2051,12 @@ spin-polarization correction in pseudopotential-based electronic structure calcu
 [doi:10.1103/PhysRevB.71.115110](https://doi.org/10.1103/PhysRevB.71.115110)
 { #yazyev2005 }
 
+**Yeh and Hummer (2004).** I.-C. Yeh and G. Hummer, System-size dependence of diffusion
+coefficients and viscosities from molecular dynamics simulations with periodic boundary
+conditions, *J. Phys. Chem. B* **108**, 15873 (2004).
+[doi:10.1021/jp0477147](https://doi.org/10.1021/jp0477147)
+{ #yeh2004 }
+
 **Ying et al. (2025).** P. Ying, W. Zhou, L. Svensson, E. Berger, E. Fransson, F.
 Eriksson, K. Xu, T. Liang, J. Xu, B. Song, S. Chen, P. Erhart and Z. Fan, Highly
 efficient path-integral molecular dynamics simulations with GPUMD using neuroevolution
@@ -2064,3 +2097,8 @@ Bernard, Special quasirandom structures, *Phys. Rev. Lett.* **65**, 353
 **Ziegler et al. (1985).** J. F. Ziegler, J. P. Biersack and U. Littmark,
 *The Stopping and Range of Ions in Solids* (Pergamon, New York, 1985).
 { #ziegler1985 }
+
+**Zwanzig (1965).** R. Zwanzig, Time-correlation functions and transport coefficients in
+statistical mechanics, *Annu. Rev. Phys. Chem.* **16**, 67 (1965).
+[doi:10.1146/annurev.pc.16.100165.000435](https://doi.org/10.1146/annurev.pc.16.100165.000435)
+{ #zwanzig1965 }

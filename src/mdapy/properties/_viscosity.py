@@ -177,19 +177,21 @@ def _plateau(
     correlation: np.ndarray, running: np.ndarray, parts: np.ndarray
 ) -> int | None:
     """The first lag m, in steps of 3 %, of at least six mean times of the
-    correlation up to it, from which the integral stays within two standard
+    correlation up to it, from which the integral stays within about two standard
     errors of its value there until 2m; None if there is none."""
     lags = np.arange(len(correlation))
     moment = _integrals(lags * correlation)
     whole = _integrals(correlation)
     last = (len(correlation) - 1) // 2
     steps = np.arange(int(math.log(last) / math.log(1.03)) + 1)
+    # wider for few parts, about as the quantiles of Student's distribution are
+    within = _WITHIN * (1 + 1.5 / (len(parts) - 1))
     for m in np.unique(np.round(1.03**steps).astype(int)):
         if whole[m] <= 0 or m * whole[m] < _MEAN_TIMES * moment[m]:
             continue
         after = slice(m + 1, 2 * m + 1)
         change = np.abs(running[after] - running[m])
-        if (change <= _WITHIN * _error(parts[:, after] - parts[:, [m]])).all():
+        if (change <= within * _error(parts[:, after] - parts[:, [m]])).all():
             return int(m)
     return None
 
@@ -301,7 +303,7 @@ def _evaluated(
     if solid:
         signs.append(f"no viscosity, because {solid}")
     elif signs:
-        signs.append("a longer run may help; a glass or a crystal has no viscosity")
+        signs.append("a longer run may help, but not for a glass")
     if shear.correlation[1] < 0.5 * shear.correlation[0]:
         signs.append(
             "the shear stress loses more than half of its correlation from one "

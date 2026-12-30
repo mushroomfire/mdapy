@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New: `viscosity` computes the shear and the bulk viscosity of a liquid from the fluctuations of its
+  stress in molecular dynamics, by the Green–Kubo relations. It works with every calculator that
+  computes the virial, chooses the time at which the integral is read, returns the error and the whole
+  integral in a `Viscosity`, and warns when the stress does not relax, as in a glass.
+  `viscosity_from_stress` does the same with a stress that you have recorded, and
+  `Viscosity.diffusion_correction` corrects a diffusion coefficient for the size of the box. See
+  [Viscosity of liquids](../properties/viscosity.md).
 - [Thermal conductivity from phonons](../properties/heat-transport.md) now covers more than three
   phonons scattering in a perfect crystal. `thermal_conductivity` includes isotopes and random alloys
   with `mass_variances`, grain boundaries with `boundary`, and polar crystals with `phonons`.

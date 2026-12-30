@@ -6,11 +6,15 @@
 """The thermal conductivity by phonons on the GPU against the processor, mode
 by mode: by tetrahedra and Gaussians, with masses and boundaries, solved with
 the collision matrix on the GPU and taken from it row by row, in batches of
-little memory, and in mixed precision; cells of 3, 12 and 24 branches.
+little memory, and in mixed precision; cells of 3, 12 and 24 branches; four
+phonons in the same ways.
 Skipped without the GPU part of MDAPY or a device."""
+
+import sys
 
 import numpy as np
 import pytest
+from properties.springs import with_springs
 
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, _gpu
@@ -56,13 +60,19 @@ def constants():
     return out
 
 
+@pytest.fixture(scope="module")
+def quartic(constants):
+    """Those with a fourth order, that of springs between neighbors."""
+    return {b: with_springs(c, 2.8) for b, c in constants.items()}
+
+
 def compare(constants, tolerance, precision=None, **options):
     expected = thermal_conductivity(constants, TEMPERATURES, **options)
     found = thermal_conductivity(
         constants, TEMPERATURES, device="cuda", precision=precision, **options
     )
     assert expected.kappa.max() > 0
-    for name in ("gamma", "gamma_masses", "mean_free_paths", "kappa"):
+    for name in ("gamma", "gamma_four", "gamma_masses", "mean_free_paths", "kappa"):
         there, here = getattr(found, name), getattr(expected, name)
         np.testing.assert_allclose(
             there, here, rtol=0, atol=tolerance * np.abs(here).max(), err_msg=name
@@ -86,6 +96,23 @@ def test_little_memory(constants, monkeypatch, branches, room):
 @pytest.mark.parametrize("branches", [3, 12, 24])
 def test_mixed_precision(constants, branches):
     compare(constants[branches], 1e-5, precision="mixed", mesh=3, method="direct")
+
+
+@pytest.mark.parametrize("sigma", [None, 0.3])
+@pytest.mark.parametrize("branches, mesh", [(3, 6), (3, (3, 4, 5)), (12, (2, 3, 2)), (24, (1, 2, 2))])  # fmt: skip
+def test_four_phonons(quartic, branches, mesh, sigma):
+    options = dict(mesh=mesh, sigma=sigma, four_phonons=True)
+    compare(quartic[branches], 1e-10, **options)
+    compare(quartic[branches], 1e-5, precision="mixed", **options)
+
+
+@pytest.mark.parametrize("branches, room", [(3, 200_000), (12, 2_000_000), (24, 6_000_000)])  # fmt: skip
+def test_four_phonons_in_little_memory(quartic, monkeypatch, branches, room):
+    """The quadruplets in batches, of some modes at a time, and more
+    temperatures than a thread sums."""
+    monkeypatch.setattr(_conductivity_device, "_BYTES", room)
+    monkeypatch.setattr(sys.modules[__name__], "TEMPERATURES", [100.0 * (t + 1) for t in range(9)])  # fmt: skip
+    compare(quartic[branches], 1e-10, mesh=(1, 2, 2), four_phonons=True)
 
 
 def test_freed(constants):

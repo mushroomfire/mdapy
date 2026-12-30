@@ -125,7 +125,7 @@ both.parameters, both.parameters_third  # 17 和 10
 
 ### 四阶力常数 { #fourth-order }
 
-四阶力常数描述四声子散射。这种散射会降低某些晶体的热导率，在高温下对许多晶体都有影响。要把四阶与二阶、三阶一起拟合，再给出 `cutoff_fourth`：
+四阶力常数描述[四声子散射](heat-transport.md#four-phonons)。这种散射会降低某些晶体的热导率，在高温下对许多晶体都有影响。要把四阶与二阶、三阶一起拟合，再给出 `cutoff_fourth`：
 
 ```python
 moved = displaced_supercells(
@@ -299,4 +299,4 @@ $$
 - [Han 等 (2022)](../reference/references.md#han2022) 介绍 FourPhonon 和四声子散射。
 - phonopy 文档中的 [`FORCE_CONSTANTS` 格式](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants)。
 
-<!-- translated from 3185d6cd3225 -->
+<!-- translated from c66cb7f6246a -->

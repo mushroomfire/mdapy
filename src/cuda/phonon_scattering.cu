@@ -17,6 +17,10 @@
 // and the sums of strength times weights: the rates, and with the collision
 // matrix the coupling of the modes. Every sum has a fixed order, so that a
 // result does not change from run to run.
+//
+// Four phonons, q = q1 + q2 + q3, are three of q2 and q3 for each pair of modes
+// (l, m) of q and q1, a lane, with the constants folded with both. In cells of
+// one or two atoms a thread does all of one lane by itself.
 
 #include "cuda/phonons.h"
 
@@ -376,15 +380,17 @@ __global__ void bond_phases(std::int64_t count, int bonds, Mesh mesh, const int*
 template <class Real>
 __global__ void fourier(std::int64_t items, int wide, int b, int bonds, const int* pairs,
                         const Complex<Real>* phases, const Complex<Real>* folded,
-                        Complex<Real>* tensor) {
+                        const int* which, Complex<Real>* tensor) {
     const std::int64_t i = thread_index();
     if (i >= items * b * b) return;
     const std::int64_t item = i / (b * b);
     const int at = static_cast<int>(i % (b * b)), row = at / b, column = at % b;
     const int pair = row / 3 * (b / 3) + column / 3;
     const Complex<Real>* p = phases + item / wide * bonds;
+    // of several folded constants, those that the wave vectors take
+    const std::int64_t of = which == nullptr ? 0 : which[item / wide];
     const Complex<Real>* f =
-        folded + (item % wide * 9 + row % 3 * 3 + column % 3) * bonds;
+        folded + ((of * wide + item % wide) * 9 + row % 3 * 3 + column % 3) * bonds;
     Real re = Real(0), im = Real(0);
     for (int bond = pairs[pair]; bond < pairs[pair + 1]; ++bond) {
         const Complex<Real> x = p[bond], y = f[bond];
@@ -567,6 +573,271 @@ __global__ void mass_rates(std::int64_t count, int b, double scale, const int* w
     out[i] = levels[l] * levels[l] * sum;
 }
 
+// ----------------------------------------------------------- four phonons
+
+// Cells of so many modes at most have a thread for each lane, and so many
+// temperatures are summed by a thread.
+constexpr int kSmall = 6, kTemperatures = 8;
+
+// The quadruplets of a batch, count of them, and lanes (l, m), l from first to
+// first + wide; as QuarticMesh of analysis/four_phonon.h.
+struct FourPhonons {
+    std::int64_t count;
+    int b, first, wide, q;
+    std::int64_t points;
+    int temperatures;
+    double live, same, sigma, unit;
+    const double *changes, *frequencies, *occupations;
+    const int *q1, *q2, *q3, *times;
+};
+
+// The sum of the products of two rows.
+template <class Real>
+__device__ __forceinline__ Complex<Real> product(const Complex<Real>* x, const Complex<Real>* y,
+                                                 int n) {
+    Real re = Real(0), im = Real(0);
+    for (int j = 0; j < n; ++j) {
+        re += x[j].x * y[j].x - x[j].y * y[j].y;
+        im += x[j].x * y[j].y + x[j].y * y[j].x;
+    }
+    return {re, im};
+}
+
+// The squares of the widths, and the energies as of the kernel of the
+// processor, of one mode of each wave vector; and from these the factors of the
+// occupations.
+struct FourModes {
+    double wide[4], apart[8];
+    __device__ FourModes(const FourPhonons& a, double w0, double w1, double w2, double w3,
+                         std::int64_t at1, std::int64_t at2, std::int64_t at3) {
+        if (a.changes == nullptr) {
+            for (double& x : wide) x = a.sigma * a.sigma;
+        } else {
+            const double* x = a.changes + 4 * at1;
+            const double* y = a.changes + 4 * at2;
+            const double* z = a.changes + 4 * at3;
+            const double xy = x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
+            const double xz = x[0] * z[0] + x[1] * z[1] + x[2] * z[2];
+            const double yz = y[0] * z[0] + y[1] * z[1] + y[2] * z[2];
+            const double all = x[3] + y[3] + z[3];
+            const double square[4] = {all - xy - xz - yz, all + xy + xz - yz, all + xy - xz + yz,
+                                      all - xy + xz + yz};
+            for (int k = 0; k < 4; ++k) {
+                wide[k] = a.sigma * a.sigma + 4.0 / 3.0 * fmax(square[k], 0.0);
+            }
+        }
+        apart[0] = apart[4] = w0 - w1 - w2 - w3;
+        apart[1] = w0 + w1 - w2 - w3;
+        apart[2] = w0 - w1 + w2 - w3;
+        apart[3] = w0 - w1 - w2 + w3;
+        apart[5] = w0 - w1 + w2 + w3;
+        apart[6] = w0 + w1 - w2 + w3;
+        apart[7] = w0 + w1 + w2 - w3;
+    }
+    __device__ bool within(int k) const {
+        return apart[k] * apart[k] < analysis::kReach * analysis::kReach * wide[k % 4];
+    }
+    __device__ bool near() const {
+        bool any = false;
+        for (int k = 0; k < 8; ++k) any |= within(k);
+        return any;
+    }
+    __device__ void forward(const FourPhonons& a, std::int64_t k, double w0, double w1, double w2,
+                            double w3) {
+        const auto alike = [&](double x, double y) { return fabs(x - y) < a.same; };
+        const bool one = a.q1[k] == a.q && alike(w1, w0) && alike(w2, w3);
+        const bool two = a.q2[k] == a.q && alike(w2, w0) && alike(w3, w1);
+        const bool three = a.q3[k] == a.q && alike(w3, w0) && alike(w2, w1);
+        if (two || three) apart[1] = 1e150;
+        if (one || three) apart[2] = 1e150;
+        if (one || two) apart[3] = 1e150;
+    }
+    __device__ void factors(double* f) const {
+        double d[4] = {0.0, 0.0, 0.0, 0.0};
+        for (int k = 0; k < 8; ++k) {
+            if (k == 4 || !within(k)) continue;
+            const double over = 1.0 / wide[k % 4];
+            d[k % 4] += 0.3989422804014327 * sqrt(over) * exp(-0.5 * apart[k] * apart[k] * over);
+        }
+        f[0] = 2.0 * (d[0] + d[1] + d[2] + d[3]);
+        f[1] = 0.5 * (d[0] + d[1] - d[2] - d[3]);
+        f[2] = 0.5 * (d[0] - d[1] + d[2] - d[3]);
+        f[3] = 0.5 * (d[0] - d[1] - d[2] + d[3]);
+    }
+};
+
+// The fourth order constants with the modes of q from first on, conjugate:
+// (wide, triples, 27), the axes of d, c and b, the last fastest.
+__global__ void fold_sets(std::int64_t triples, Mesh mesh, int q, int first, int wide, int b,
+                          const double2* roots, const std::int64_t* starts, const int* atoms,
+                          const int* steps, const double* values, const Complex<double>* vectors,
+                          Complex<double>* out) {
+    const std::int64_t i = thread_index();
+    if (i >= triples * wide * 27) return;
+    const int axes = static_cast<int>(i % 27);
+    const std::int64_t triple = i / 27 % triples, l = first + i / 27 / triples;
+    const int from = (axes % 3 * 3 + axes / 3 % 3) * 3 + axes / 9;
+    int g[3];
+    mesh.point(q, g);
+    double re = 0.0, im = 0.0;
+    for (std::int64_t s = starts[triple]; s < starts[triple + 1]; ++s) {
+        const double2 phase = roots[mesh.phase(g, steps + 3 * s)];
+        const Complex<double>* e = vectors + (static_cast<std::int64_t>(q) * b + l) * b + 3 * atoms[s];
+        double x = 0.0, y = 0.0;
+        for (int alpha = 0; alpha < 3; ++alpha) {
+            const double value = values[81 * s + 27 * alpha + from];
+            x += value * e[alpha].x;
+            y -= value * e[alpha].y;
+        }
+        re += phase.x * x - phase.y * y;
+        im += phase.x * y + phase.y * x;
+    }
+    out[i] = {re, im};
+}
+
+// These with the modes of each point q1 of firsts and its phases: (firsts,
+// lanes, 9, bonds), as fold_groups.
+template <class Real>
+__global__ void fold_firsts(int firsts, int wide, int b, int bonds, std::int64_t triples,
+                            Mesh mesh, const int* where, const double2* roots,
+                            const std::int64_t* starts, const int* atoms, const int* steps,
+                            const Complex<double>* folded, const Complex<double>* vectors,
+                            Complex<Real>* out) {
+    const std::int64_t i = thread_index();
+    if (i >= static_cast<std::int64_t>(firsts) * wide * b * 9 * bonds) return;
+    const int bond = static_cast<int>(i % bonds), axes = static_cast<int>(i / bonds % 9);
+    const std::int64_t lane = i / bonds / 9;
+    const int m = static_cast<int>(lane % b), l = static_cast<int>(lane / b % wide);
+    const int q1 = where[lane / b / wide];
+    int g[3];
+    mesh.point(q1, g);
+    const Complex<double>* e = vectors + (static_cast<std::int64_t>(q1) * b + m) * b;
+    double re = 0.0, im = 0.0;
+    for (std::int64_t t = starts[bond]; t < starts[bond + 1]; ++t) {
+        const double2 phase = roots[mesh.phase(g, steps + 3 * t)];
+        const Complex<double>* v = folded + (l * triples + t) * 27 + 3 * axes;
+        double x = 0.0, y = 0.0;
+        for (int beta = 0; beta < 3; ++beta) {
+            const Complex<double> f = e[3 * atoms[t] + beta];
+            x += f.x * v[beta].x - f.y * v[beta].y;
+            y += f.x * v[beta].y + f.y * v[beta].x;
+        }
+        re += phase.x * x - phase.y * y;
+        im += phase.x * y + phase.y * x;
+    }
+    out[i] = {static_cast<Real>(re), static_cast<Real>(im)};
+}
+
+// Marks the tiles (k, l, m, tile of n, tile of p) of modes n of q2 and p of q3
+// that a Gaussian reaches.
+__global__ void find_reached(FourPhonons a, int tile, int across, std::uint8_t* busy) {
+    const std::int64_t i = thread_index();
+    const int b = a.b;
+    if (i >= a.count * a.wide * b * b * b) return;
+    const int p = static_cast<int>(i % b), n = static_cast<int>(i / b % b);
+    const int m = static_cast<int>(i / b / b % b), l = static_cast<int>(i / b / b / b % a.wide);
+    const std::int64_t k = i / b / b / b / a.wide;
+    const std::int64_t at1 = static_cast<std::int64_t>(a.q1[k]) * b + m;
+    const std::int64_t at2 = static_cast<std::int64_t>(a.q2[k]) * b + n;
+    const std::int64_t at3 = static_cast<std::int64_t>(a.q3[k]) * b + p;
+    const double w0 = a.frequencies[static_cast<std::int64_t>(a.q) * b + a.first + l];
+    const double w1 = a.frequencies[at1], w2 = a.frequencies[at2], w3 = a.frequencies[at3];
+    if (!(w0 > a.live && w1 > a.live && w2 > a.live && w3 > a.live)) return;
+    if (FourModes(a, w0, w1, w2, w3, at1, at2, at3).near()) {
+        busy[(((k * a.wide + l) * b + m) * across + n / tile) * across + p / tile] = 1;
+    }
+}
+
+// The sums (T, wide, count, b) over the modes of q2 and q3 of each lane, a
+// thread for each and for kTemperatures: with the strengths (k, l, m, n, p) of
+// ToStrength, or for none, of cells of kSmall modes at most, with those that the
+// thread computes from the constants of fold_firsts.
+template <class Real>
+__global__ void sum_four(FourPhonons a, const double* strength, int bonds, const int* pairs,
+                         const Complex<Real>* phases, const Complex<Real>* folded,
+                         const int* which, const Complex<Real>* vectors, double* out) {
+    const std::int64_t i = thread_index();
+    const int b = a.b;
+    const std::int64_t lanes = static_cast<std::int64_t>(a.wide) * b, items = a.count * lanes;
+    const int from = static_cast<int>(i / items) * kTemperatures;
+    if (from >= a.temperatures) return;
+    const int to = min(from + kTemperatures, a.temperatures);
+    const std::int64_t item = i % items, k = item / lanes;
+    const int m = static_cast<int>(item % b), l = static_cast<int>(item / b % a.wide);
+    const std::int64_t at0 = static_cast<std::int64_t>(a.q) * b + a.first + l;
+    const std::int64_t at1 = static_cast<std::int64_t>(a.q1[k]) * b + m;
+    const std::int64_t at2 = static_cast<std::int64_t>(a.q2[k]) * b;
+    const std::int64_t at3 = static_cast<std::int64_t>(a.q3[k]) * b;
+    const double w0 = a.frequencies[at0], w1 = a.frequencies[at1];
+    const bool forward = a.q1[k] == a.q || a.q2[k] == a.q || a.q3[k] == a.q;
+    double sum[kTemperatures] = {}, first[kTemperatures] = {};
+    if (w0 > a.live && w1 > a.live) {
+        for (int t = from; t < to; ++t) {
+            first[t - from] = a.occupations[t * a.points * b + at1] + 0.5;
+        }
+        Complex<Real> own[kSmall * kSmall], half[kSmall];
+        bool summed = false;
+        for (int n = 0; n < b; ++n) {
+            const double w2 = a.frequencies[at2 + n];
+            if (!(w2 > a.live)) continue;
+            bool halved = false;
+            for (int p = 0; p < b; ++p) {
+                const double w3 = a.frequencies[at3 + p];
+                double s = 0.0;
+                if (strength != nullptr) {
+                    s = strength[(item * b + n) * b + p];
+                    if (s == 0.0) continue;
+                }
+                if (!(w3 > a.live)) continue;
+                FourModes modes(a, w0, w1, w2, w3, at1, at2 + n, at3 + p);
+                if (forward) modes.forward(a, k, w0, w1, w2, w3);
+                if (!modes.near()) continue;
+                if (strength == nullptr) {
+                    if (!summed) {
+                        const Complex<Real>* x = phases + k * bonds;
+                        const Complex<Real>* f = folded + (which[k] * lanes + item % lanes) * 9 * bonds;
+                        for (int e = 0; e < b * b; ++e) {
+                            const int row = e / b, column = e % b;
+                            const int pair = row / 3 * (b / 3) + column / 3;
+                            const Complex<Real>* y = f + (row % 3 * 3 + column % 3) * bonds;
+                            Real re = Real(0), im = Real(0);
+                            for (int bond = pairs[pair]; bond < pairs[pair + 1]; ++bond) {
+                                re += x[bond].x * y[bond].x - x[bond].y * y[bond].y;
+                                im += x[bond].x * y[bond].y + x[bond].y * y[bond].x;
+                            }
+                            own[e] = {re, im};
+                        }
+                        summed = true;
+                    }
+                    if (!halved) {
+                        const Complex<Real>* e = vectors + (at2 + n) * b;
+                        for (int row = 0; row < b; ++row) half[row] = product(own + row * b, e, b);
+                        halved = true;
+                    }
+                    const Complex<Real> phi = product(half, vectors + (at3 + p) * b, b);
+                    const double re = phi.x, im = phi.y;
+                    s = a.unit * (re * re + im * im) / (w2 * w3);
+                }
+                double f[4];
+                modes.factors(f);
+                for (int t = from; t < to; ++t) {
+                    const double one = first[t - from];
+                    const double two = a.occupations[t * a.points * b + at2 + n] + 0.5;
+                    const double three = a.occupations[t * a.points * b + at3 + p] + 0.5;
+                    sum[t - from] +=
+                        s * (two * (one * three * f[0] + f[2]) + one * f[1] + three * f[3]);
+                }
+            }
+        }
+    }
+    for (int t = from; t < to; ++t) {
+        const double over = w1 * w0 * (1.0 + 2.0 * a.occupations[t * a.points * b + at0]);
+        const double x = sum[t - from];
+        out[(static_cast<std::int64_t>(t) * a.wide + l) * a.count * b + k * b + m] =
+            x == 0.0 ? 0.0 : x * a.times[k] / over;
+    }
+}
+
 // ------------------------------------------------------- collision matrix
 
 // Takes the coupling (count, T or 1, b, b) of the modes of a slot to those of
@@ -631,6 +902,17 @@ std::vector<int> narrow(const std::int64_t* values, std::int64_t n) {
     return std::vector<int>(values, values + n);
 }
 
+// The steps of the phases of cells along each component of a point.
+std::vector<int> phase_steps(const std::int64_t* cells, std::int64_t count,
+                             const std::int64_t* counts, int period) {
+    std::vector<int> out(3 * static_cast<std::size_t>(count));
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        const std::int64_t c = counts[i % 3];
+        out[i] = static_cast<int>((cells[i] % c + c) % c * (period / c));
+    }
+    return out;
+}
+
 template <class T>
 void send(Buffer<T>& buffer, const std::vector<T>& values) {
     buffer.upload(values.data(), values.size());
@@ -663,6 +945,8 @@ struct PhononScattering::Impl {
     virtual ~Impl() = default;
     virtual void scatter(std::int64_t slot, std::int64_t count, const std::int64_t* second,
                          const std::int64_t* third, const double* times) = 0;
+    virtual void scatter_four(std::int64_t slot, std::int64_t count,
+                              const std::int32_t* quadruplets, const std::int32_t* times) = 0;
 
     Impl(const PhononMesh& in, const CollisionLayout* layout, double scale);
     void scatter_masses(std::int64_t slot, std::int64_t count, const std::int64_t* points,
@@ -711,7 +995,7 @@ struct PhononScattering::Impl {
     Buffer<char> work_;
     std::int64_t work_bytes_ = 0, at_once_ = 1;
     // the results
-    Buffer<double> rates_, mass_rates_, matrix_, x_, y_;
+    Buffer<double> rates_, four_rates_, mass_rates_, matrix_, x_, y_;
     std::vector<std::int64_t> slot_of_;
     std::vector<double> turns_, roots_;
     std::int64_t size_ = 0;
@@ -792,6 +1076,10 @@ PhononScattering::Impl::Impl(const PhononMesh& in, const CollisionLayout* layout
     const std::size_t modes = static_cast<std::size_t>(slots_) * b;
     rates_.resize(static_cast<std::size_t>(temperatures_) * modes);
     rates_.zero();
+    if (in.quartic != nullptr) {
+        four_rates_.resize(static_cast<std::size_t>(temperatures_) * modes);
+        four_rates_.zero();
+    }
     mass_rates_.resize(modes);
     mass_rates_.zero();
     if (direct_) {
@@ -1003,6 +1291,14 @@ struct PhononScattering::Kernels final : PhononScattering::Impl {
     Kernels(const PhononMesh& in, const CollisionLayout* layout, double scale, std::int64_t most);
     void scatter(std::int64_t slot, std::int64_t count, const std::int64_t* second,
                  const std::int64_t* third, const double* times) override;
+    void scatter_four(std::int64_t slot, std::int64_t count, const std::int32_t* quadruplets,
+                      const std::int32_t* times) override;
+    void take_quartic(const PhononMesh& in, double longest);
+    std::int64_t for_first(int wide) const {
+        return static_cast<std::int64_t>(wide) * b_ * 9 * four_.bonds *
+               static_cast<std::int64_t>(sizeof(Complex<Real>));
+    }
+    std::int64_t for_quadruplet(int wide) const;
     void fold(std::int64_t q, int first, int wide);
     std::int64_t needed(std::int64_t count, int wide) const;
     const Complex<Real>* vectors() const {
@@ -1023,6 +1319,21 @@ struct PhononScattering::Kernels final : PhononScattering::Impl {
     Buffer<std::int64_t> group_starts_, bond_groups_;
     Buffer<double> values_;
     Buffer<Complex<Real>> narrowed_, grouped_, folded_;
+
+    // the fourth order
+    struct {
+        bool there = false;
+        int bonds = 0, wide = 0;
+        std::int64_t triples = 0, folded_q = -1;
+        int folded_first = -1;
+        double sigma = 0.0, unit = 1.0;
+        std::int64_t bytes = 0;  // for the quadruplets at once
+        Buffer<double> changes, values;
+        Buffer<int> pairs, bond_steps, seconds, triple_steps, atoms, set_steps;
+        Buffer<std::int64_t> bond_starts, set_starts;
+        Buffer<int> firsts, which, q1, q2, q3, times;
+        Buffer<Complex<double>> folded;
+    } four_;
 };
 
 template <class Real>
@@ -1048,30 +1359,25 @@ PhononScattering::Kernels<Real>::Kernels(const PhononMesh& in, const CollisionLa
         roots[k] = double2{std::cos(angle), std::sin(angle)};
     }
     send(roots_there_, roots);
-    // the steps of the phases of cells along each component of a point
     const auto steps = [&](const std::int64_t* cells, std::int64_t count) {
-        std::vector<int> out(3 * static_cast<std::size_t>(count));
-        for (std::size_t i = 0; i < out.size(); ++i) {
-            const std::int64_t c = in.bonds.counts[i % 3];
-            out[i] = static_cast<int>((cells[i] % c + c) % c * (mesh_.period / c));
-        }
-        return out;
+        return phase_steps(cells, count, in.bonds.counts, mesh_.period);
     };
     send(pairs_, narrow(in.bonds.pair_offsets, n * n + 1));
     send(bond_steps_, steps(in.bonds.steps, bonds_));
     const std::int64_t terms = in.terms.offsets[bonds_];
     send(term_steps_, steps(in.terms.cells, terms));
     std::vector<double> values(in.terms.values, in.terms.values + 27 * terms);
-    double of_vectors = 1.0;
+    double of_vectors = 1.0, longest = 1.0;
     if constexpr (!std::is_same_v<Real, double>) {
-        double largest = 0.0, longest = 0.0;
+        double largest = 0.0;
+        longest = 0.0;
         for (const double v : values) largest = std::max(largest, std::fabs(v));
         for (std::int64_t i = 0; i < points_ * b_ * b_; ++i) {
             longest = std::max(longest, std::abs(in.vectors[i]));
         }
+        of_vectors = 1.0 / longest;
         if (largest > 0.0) {
             for (double& v : values) v /= largest;
-            of_vectors = 1.0 / longest;
             unit_ = std::pow(largest * std::pow(longest, 3), 2);
         }
     }
@@ -1103,6 +1409,7 @@ PhononScattering::Kernels<Real>::Kernels(const PhononMesh& in, const CollisionLa
         send(narrowed_, narrowed);
     }
     grouped_.resize(27 * static_cast<std::size_t>(groups_));
+    if (in.quartic != nullptr) take_quartic(in, longest);
 
     // the triplets of one q are half of the points and those that are their
     // own partners, eight at most
@@ -1130,6 +1437,14 @@ PhononScattering::Kernels<Real>::Kernels(const PhononMesh& in, const CollisionLa
     at_once_ = low;
     folded_.resize(static_cast<std::size_t>(wide_) * 9 * static_cast<std::size_t>(bonds_));
     work_bytes_ = needed(low, wide_);
+    if (four_.there) {
+        four_.wide = b_;
+        const auto least = [&] { return for_first(four_.wide) + for_quadruplet(four_.wide) + 512; };
+        while (four_.wide > 1 && least() > bytes) four_.wide = (four_.wide + 1) / 2;
+        const std::int64_t many = 2048 * for_first(four_.wide) + 1048576 * for_quadruplet(four_.wide);
+        four_.bytes = std::max(least(), std::min(bytes, many));
+        work_bytes_ = std::max(work_bytes_, four_.bytes);
+    }
     work_.resize(static_cast<std::size_t>(work_bytes_));
 }
 
@@ -1207,7 +1522,7 @@ void PhononScattering::Kernels<Real>::scatter(std::int64_t slot, std::int64_t co
         }
         auto* sum = reinterpret_cast<Complex<Real>*>(tensor);
         fourier<Real><<<grid_of(all), kBlock>>>(items, wide, b_, bonds_, pairs_.data(), phases,
-                                                folded_.data(), sum);
+                                                folded_.data(), nullptr, sum);
         MDAPY_LAUNCHED();
         launch_products<Real>(items, tiles_, b_,
                               ToHalf<Real>{wide, b_, tiles_.tile, across, second_.data(), sum, vectors(), busy, half});
@@ -1237,6 +1552,168 @@ void PhononScattering::Kernels<Real>::scatter(std::int64_t slot, std::int64_t co
     }
 }
 
+template <class Real>
+void PhononScattering::Kernels<Real>::take_quartic(const PhononMesh& in, double longest) {
+    const PhononQuartic& given = *in.quartic;
+    const std::int64_t n = given.bonds.atoms;
+    const analysis::QuarticTerms& terms = given.terms;
+    const std::int64_t bonds = given.bonds.pair_offsets[n * n];
+    const auto steps = [&](const std::int64_t* cells, std::int64_t count) {
+        return phase_steps(cells, count, in.bonds.counts, mesh_.period);
+    };
+    four_.there = true;
+    four_.bonds = static_cast<int>(bonds);
+    four_.triples = terms.bond_offsets[bonds];
+    four_.sigma = given.sigma;
+    const std::int64_t sets = terms.set_offsets[four_.triples];
+    send(four_.pairs, narrow(given.bonds.pair_offsets, n * n + 1));
+    send(four_.bond_steps, steps(given.bonds.steps, bonds));
+    four_.bond_starts.upload(terms.bond_offsets, static_cast<std::size_t>(bonds + 1));
+    send(four_.seconds, narrow(terms.seconds, four_.triples));
+    send(four_.triple_steps, steps(terms.steps, four_.triples));
+    four_.set_starts.upload(terms.set_offsets, static_cast<std::size_t>(four_.triples + 1));
+    send(four_.atoms, narrow(terms.atoms, sets));
+    send(four_.set_steps, steps(terms.cells, sets));
+    std::vector<double> values(terms.values, terms.values + 81 * sets);
+    if constexpr (!std::is_same_v<Real, double>) {
+        double largest = 0.0;
+        for (const double v : values) largest = std::max(largest, std::fabs(v));
+        if (largest > 0.0) {
+            // the modes of q and q1 are folded in double precision
+            const double all = largest * longest * longest;
+            for (double& v : values) v /= all;
+            four_.unit = std::pow(all * longest * longest, 2);
+        }
+    }
+    send(four_.values, values);
+    if (given.changes != nullptr) {
+        four_.changes.upload(given.changes, static_cast<std::size_t>(4 * points_ * b_));
+    }
+}
+
+template <class Real>
+std::int64_t PhononScattering::Kernels<Real>::for_quadruplet(int wide) const {
+    const std::int64_t lanes = static_cast<std::int64_t>(wide) * b_, tiles = tiles_.across;
+    const auto complex = static_cast<std::int64_t>(sizeof(Complex<Real>));
+    const std::int64_t own = four_.bonds * complex + temperatures_ * lanes * 8;
+    if (b_ <= kSmall) return own;
+    return own + lanes * (tiles * tiles + b_ * b_ * (16 + complex));
+}
+
+template <class Real>
+void PhononScattering::Kernels<Real>::scatter_four(std::int64_t slot, std::int64_t count,
+                                                   const std::int32_t* quadruplets,
+                                                   const std::int32_t* times) {
+    const std::int64_t q = irreducible_[static_cast<std::size_t>(slot)];
+    const std::int64_t bb = static_cast<std::int64_t>(b_) * b_;
+    const int across = tiles_.across, bonds = four_.bonds;
+    if (bonds == 0) return;
+    std::vector<int> firsts, which, points[3];
+    for (int first = 0; first < b_; first += four_.wide) {
+        const int wide = std::min(four_.wide, b_ - first), lanes = wide * b_;
+        if (four_.folded_q != q || four_.folded_first != first) {
+            const std::int64_t threads = four_.triples * wide * 27;
+            four_.folded.resize(static_cast<std::size_t>(threads));
+            fold_sets<<<grid_of(threads), kBlock>>>(
+                four_.triples, mesh_, static_cast<int>(q), first, wide, b_, roots_there_.data(),
+                four_.set_starts.data(), four_.atoms.data(), four_.set_steps.data(),
+                four_.values.data(), vectors_.data(), four_.folded.data());
+            MDAPY_LAUNCHED();
+            four_.folded_q = q;
+            four_.folded_first = first;
+        }
+        std::int64_t from = 0;
+        while (from < count) {
+            // as many as fit, with the constants of each q1
+            std::int64_t left = four_.bytes - 512;
+            firsts.clear();
+            which.clear();
+            for (auto& each : points) each.clear();
+            std::int64_t to = from;
+            for (; to < count; ++to) {
+                const std::int32_t* own = quadruplets + 3 * to;
+                const bool fresh = firsts.empty() || firsts.back() != own[0];
+                left -= for_quadruplet(wide) + (fresh ? for_first(wide) : 0);
+                if (left < 0 && to > from) break;
+                if (fresh) firsts.push_back(own[0]);
+                which.push_back(static_cast<int>(firsts.size()) - 1);
+                for (int d = 0; d < 3; ++d) points[d].push_back(own[d]);
+            }
+            const std::int64_t k = to - from, items = k * lanes, all = items * bb;
+            send(four_.firsts, firsts);
+            send(four_.which, which);
+            send(four_.q1, points[0]);
+            send(four_.q2, points[1]);
+            send(four_.q3, points[2]);
+            four_.times.upload(times + from, static_cast<std::size_t>(k));
+            from = to;
+            const auto q1s = static_cast<int>(firsts.size());
+            Parts parts(work_.data());
+            auto* twice = parts.take<Complex<Real>>(static_cast<std::int64_t>(q1s) * lanes * 9 * bonds);
+            auto* phases = parts.take<Complex<Real>>(k * bonds);
+            double* sums = parts.take<double>(items * temperatures_);
+            fold_firsts<Real><<<grid_of(static_cast<std::int64_t>(q1s) * lanes * 9 * bonds), kBlock>>>(
+                q1s, wide, b_, bonds, four_.triples, mesh_, four_.firsts.data(), roots_there_.data(),
+                four_.bond_starts.data(), four_.seconds.data(), four_.triple_steps.data(),
+                four_.folded.data(), vectors_.data(), twice);
+            MDAPY_LAUNCHED();
+            bond_phases<Real><<<grid_of(k * bonds), kBlock>>>(k, bonds, mesh_, four_.q2.data(),
+                                                              four_.bond_steps.data(),
+                                                              roots_there_.data(), phases);
+            MDAPY_LAUNCHED();
+            FourPhonons a{};
+            a.count = k;
+            a.b = b_;
+            a.first = first;
+            a.wide = wide;
+            a.q = static_cast<int>(q);
+            a.points = points_;
+            a.temperatures = static_cast<int>(temperatures_);
+            a.live = live_;
+            a.same = live_;
+            a.sigma = four_.sigma;
+            a.unit = four_.unit;
+            a.changes = four_.changes.size() > 0 ? four_.changes.data() : nullptr;
+            a.frequencies = frequencies_.data();
+            a.occupations = occupations_.data();
+            a.q1 = four_.q1.data();
+            a.q2 = four_.q2.data();
+            a.q3 = four_.q3.data();
+            a.times = four_.times.data();
+            double* strength = nullptr;
+            if (b_ > kSmall) {
+                auto* busy = parts.take<std::uint8_t>(items * across * across);
+                auto* tensor = parts.take<Complex<double>>(all);
+                auto* half = parts.take<Complex<Real>>(all);
+                MDAPY_CUDA(cudaMemset(busy, 0, static_cast<std::size_t>(items * across * across)));
+                find_reached<<<grid_of(all), kBlock>>>(a, tiles_.tile, across, busy);
+                MDAPY_LAUNCHED();
+                auto* sum = reinterpret_cast<Complex<Real>*>(tensor);
+                fourier<Real><<<grid_of(all), kBlock>>>(items, lanes, b_, bonds, four_.pairs.data(),
+                                                        phases, twice, four_.which.data(), sum);
+                MDAPY_LAUNCHED();
+                launch_products<Real>(items, tiles_, b_,
+                                      ToHalf<Real>{lanes, b_, tiles_.tile, across, a.q2, sum,
+                                                   vectors(), busy, half});
+                strength = reinterpret_cast<double*>(tensor);
+                MDAPY_CUDA(cudaMemset(strength, 0, static_cast<std::size_t>(all) * sizeof(double)));
+                launch_products<Real>(items, tiles_, b_,
+                                      ToStrength<Real>{lanes, b_, tiles_.tile, across, live_,
+                                                       four_.unit, a.q2, a.q3, frequencies_.data(),
+                                                       half, vectors(), busy, strength});
+            }
+            const std::int64_t rounds = (temperatures_ + kTemperatures - 1) / kTemperatures;
+            sum_four<Real><<<grid_of(items * rounds), kBlock>>>(
+                a, strength, bonds, four_.pairs.data(), phases, twice, four_.which.data(),
+                vectors(), sums);
+            MDAPY_LAUNCHED();
+            add_sums<<<static_cast<unsigned>(temperatures_ * wide), kBlock>>>(
+                k * b_, wide, slots_ * b_, sums, four_rates_.data() + slot * b_ + first);
+            MDAPY_LAUNCHED();
+        }
+    }
+}
+
 PhononScattering::PhononScattering(const PhononMesh& mesh, const CollisionLayout* layout,
                                    double scale, std::int64_t most, bool single) {
     if (single) {
@@ -1247,6 +1724,8 @@ PhononScattering::PhononScattering(const PhononMesh& mesh, const CollisionLayout
 }
 
 PhononScattering::~PhononScattering() = default;
+
+std::int64_t PhononScattering::points() const { return impl_->points_; }
 
 std::array<std::int64_t, 3> PhononScattering::shape() const {
     return {impl_->temperatures_, impl_->slots_, impl_->b_};
@@ -1271,8 +1750,21 @@ void PhononScattering::scatter_masses(std::int64_t slot, std::int64_t count,
     impl_->scatter_masses(slot, count, points, times, beside);
 }
 
-void PhononScattering::rates(double* phonons, double* masses) const {
+void PhononScattering::scatter_four(std::int64_t slot, std::int64_t count,
+                                    const std::int32_t* quadruplets, const std::int32_t* times) {
+    if (slot < 0 || slot >= impl_->slots_ || impl_->four_rates_.size() == 0) {
+        throw std::invalid_argument("phonon scattering: no slot, or no fourth order");
+    }
+    impl_->scatter_four(slot, count, quadruplets, times);
+}
+
+void PhononScattering::rates(double* phonons, double* four, double* masses) const {
     impl_->rates_.download(phonons, impl_->rates_.size());
+    if (impl_->four_rates_.size() > 0) {
+        impl_->four_rates_.download(four, impl_->four_rates_.size());
+    } else {
+        std::fill(four, four + impl_->rates_.size(), 0.0);
+    }
     impl_->mass_rates_.download(masses, impl_->mass_rates_.size());
 }
 

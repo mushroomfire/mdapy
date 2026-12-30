@@ -113,6 +113,11 @@ Phonons and related crystal properties from density-functional perturbation theo
 [doi:10.1103/RevModPhys.73.515](https://doi.org/10.1103/RevModPhys.73.515)
 { #baroni2001 }
 
+**Barron and Klein (1965).** T. H. K. Barron and M. L. Klein, Second-order elastic
+constants of a solid under stress, *Proc. Phys. Soc.* **85**, 523 (1965).
+[doi:10.1088/0370-1328/85/3/313](https://doi.org/10.1088/0370-1328/85/3/313)
+{ #barron1965 }
+
 **Bartók, Kondor and Csányi (2013).** A. P. Bartók, R. Kondor and G. Csányi,
 On representing chemical environments, *Phys. Rev. B* **87**, 184115 (2013).
 [doi:10.1103/PhysRevB.87.184115](https://doi.org/10.1103/PhysRevB.87.184115)
@@ -278,6 +283,11 @@ plasmonic metals, *Phys. Rev. B* **94**, 075120 (2016).
 *Phys. Rev.* **130**, 1677 (1963).
 [doi:10.1103/PhysRev.130.1677](https://doi.org/10.1103/PhysRev.130.1677)
 { #brown1963 }
+
+**Brugger (1964).** K. Brugger, Thermodynamic definition of higher order elastic
+coefficients, *Phys. Rev.* **133**, A1611 (1964).
+[doi:10.1103/PhysRev.133.A1611](https://doi.org/10.1103/PhysRev.133.A1611)
+{ #brugger1964 }
 
 **Bruneval et al. (2015).** F. Bruneval, C. Varvenne, J.-P. Crocombette and E. Clouet,
 Pressure, relaxation volume, and elastic interactions in charged simulation cells,
@@ -1936,6 +1946,11 @@ Time-resolved electron-temperature measurement in a highly excited gold target u
 femtosecond thermionic emission, *Phys. Rev. B* **50**, 8016 (1994).
 [doi:10.1103/PhysRevB.50.8016](https://doi.org/10.1103/PhysRevB.50.8016)
 { #wang1994 }
+
+**Wang et al. (1995).** J. Wang, J. Li, S. Yip, S. Phillpot and D. Wolf, Mechanical
+instabilities of homogeneous crystals, *Phys. Rev. B* **52**, 12627 (1995).
+[doi:10.1103/PhysRevB.52.12627](https://doi.org/10.1103/PhysRevB.52.12627)
+{ #wang1995 }
 
 **Warren, Averbach and Roberts (1951).** B. E. Warren, B. L. Averbach and
 B. W. Roberts, Atomic size effect in the x-ray scattering by alloys, *J. Appl. Phys.*

@@ -283,6 +283,19 @@ def test_limit_of_stability():
     for strain in strains[:2]:
         np.testing.assert_allclose(strain, np.diag(np.diag(strain)), atol=1e-6)
         assert abs(np.trace(strain)) < 1e-6
+    # a box stretched a little comes back to the cube where it is stable, and only there
+    ratios = []
+    for k in (0, 3):
+        box = minimize(
+            _strained(result.systems[k], np.diag([0.004, -0.002, -0.002])),
+            potential,
+            cell="full",
+            pressure=result.pressures[k],
+            max_stress=1e-3,
+            max_steps=5000,
+        ).system.box.matrix
+        ratios.append(box[0, 0] / box[1, 1])
+    assert abs(ratios[0] - 1) > 0.02 and ratios[1] == pytest.approx(1, abs=1e-3)
     # the wave along [110] that shears the same way
     waves = result.results[0].sound_velocities(crystal, [[1, 1, 0], [1, 0, 0]])
     assert waves.shape == (2, 3)

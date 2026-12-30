@@ -3633,6 +3633,14 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../properties/heat-transport/">Thermal conductivity from phonons</a> now covers more than three
+  phonons scattering in a perfect crystal. <code>thermal_conductivity</code> includes isotopes and random alloys
+  with <code>mass_variances</code>, grain boundaries with <code>boundary</code>, and polar crystals with <code>phonons</code>.
+  <code>method="direct"</code> solves the full linearized Boltzmann equation instead of the relaxation-time
+  approximation. The result also contains the coherences between modes (<code>kappa_coherences</code>), the
+  widths by masses and boundaries (<code>gamma_masses</code>, <code>gamma_boundary</code>), the <code>mean_free_paths</code>, and with
+  <code>by_mean_free_path</code> and <code>by_frequency</code> the parts of the conductivity by path and by frequency.
+  <code>mdapy.elements.mass_variances</code> returns the variances of natural isotopes and of mixtures.</li>
 <li>New: <code>Phonons.unfold</code> puts the phonons of an alloy, or of a crystal with a defect, on a path
   through the Brillouin zone of the small ideal cell. Each mode has its spectral weight there,
   and you also get the part of each element. The result is an <code>UnfoldedPhonons</code>, whose

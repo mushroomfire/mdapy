@@ -16,7 +16,7 @@
         <link rel="prev" href="../thermal-phonons/">
       
       
-        <link rel="next" href="../green-kubo/">
+        <link rel="next" href="../heat-transport/">
       
       
         
@@ -1275,6 +1275,8 @@
       
         
       
+        
+      
     
     
     
@@ -1473,6 +1475,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../heat-transport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    质量、边界与完整求解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2120,7 +2150,7 @@
 
 
 <h1 id="_1">由声子计算热导率<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>晶体中的热量由声子携带，直到声子被其他声子散射。<code>thermal_conductivity</code> 由三个声子之间的散射计算每个声子能走多远，再把所有声子携带的热量加起来。这就是弛豫时间近似。它需要晶体的二阶和三阶<a href="../force-constants/">力常数</a>，不需要分子动力学。</p>
+<p>晶体中的热量由声子携带，直到声子被其他声子散射。<code>thermal_conductivity</code> 由三个声子之间的散射计算每个声子能走多远，再把所有声子携带的热量加起来。这就是弛豫时间近似。它需要晶体的二阶和三阶<a href="../force-constants/">力常数</a>，不需要分子动力学。怎样考虑同位素、合金原子、晶界和极性晶体，以及怎样超出这个近似，见<a href="../heat-transport/">质量、边界与完整求解</a>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2166,7 +2196,7 @@
 <p>结果只是声子的热导率。在铜这样的金属中，大部分热量由电子携带，约为 400 W/(m K)，这个计算不包含它们。</p>
 </div>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2200,11 +2230,39 @@
 <td>沿每个倒格矢的波矢数。网格包含 Γ</td>
 </tr>
 <tr>
+<td><code>method</code></td>
+<td>str</td>
+<td><code>"relaxation"</code></td>
+<td></td>
+<td><code>"relaxation"</code> 表示弛豫时间近似，<code>"direct"</code> 表示求解<a href="../heat-transport/#direct-solution">完整的 Boltzmann 方程</a></td>
+</tr>
+<tr>
 <td><code>sigma</code></td>
 <td>float64 或 <code>None</code></td>
 <td><code>None</code></td>
 <td>THz</td>
 <td>代替能量守恒条件的高斯函数的宽度，见<a href="#conservation-of-energy">下文</a>。默认使用线性四面体方法</td>
+</tr>
+<tr>
+<td><code>phonons</code></td>
+<td><code>Phonons</code> 或 <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>同一晶胞的声子，用来代替由二阶力常数得到的声子，例如<a href="../heat-transport/#polar-crystals">极性晶体</a>的声子</td>
+</tr>
+<tr>
+<td><code>mass_variances</code></td>
+<td>bool、dict 或 (n,) float64</td>
+<td><code>None</code></td>
+<td></td>
+<td><a href="../heat-transport/#masses">同位素与合金原子</a>的散射：<code>True</code> 表示天然同位素；也可以按元素或按晶胞中的每个原子给出质量方差与平均质量平方之比。<code>None</code> 表示不考虑</td>
+</tr>
+<tr>
+<td><code>boundary</code></td>
+<td>float64 或 <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>样品或晶粒的尺寸，其<a href="../heat-transport/#boundaries">边界</a>散射声子。<code>None</code> 表示不考虑</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
@@ -2256,6 +2314,12 @@
 </thead>
 <tbody>
 <tr>
+<td><code>method</code></td>
+<td>str</td>
+<td></td>
+<td><code>"relaxation"</code> 或 <code>"direct"</code></td>
+</tr>
+<tr>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
 <td>K</td>
@@ -2265,7 +2329,13 @@
 <td><code>kappa</code></td>
 <td>(T, 3, 3) float64</td>
 <td>W/(m K)</td>
-<td>热导率</td>
+<td>热导率，来自声子以群速度携带的热量</td>
+</tr>
+<tr>
+<td><code>kappa_coherences</code></td>
+<td>(T, 3, 3) float64</td>
+<td>W/(m K)</td>
+<td>模式之间的<a href="../heat-transport/#coherences">相干贡献</a>，要加到上一项</td>
 </tr>
 <tr>
 <td><code>q</code></td>
@@ -2295,19 +2365,43 @@
 <td><code>gamma</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>THz</td>
-<td>每个模式自能的虚部，等于其线宽的一半</td>
+<td>三声子散射引起的每个模式自能的虚部，等于其线宽的一半</td>
+</tr>
+<tr>
+<td><code>gamma_masses</code>、<code>gamma_boundary</code></td>
+<td>(Q, 3n) float64</td>
+<td>THz</td>
+<td>质量和边界引起的同一个量，不考虑它们时为零</td>
 </tr>
 <tr>
 <td><code>lifetimes</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>ps</td>
-<td>每个模式的寿命，1/(4π <code>gamma</code>)。不发生散射的模式寿命为无穷大，不计入热导率</td>
+<td>每个模式的寿命，1/(4π γ)，γ 是上面三项之和。不发生散射的模式寿命为无穷大，不计入热导率</td>
 </tr>
 <tr>
 <td><code>heat_capacities</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>eV/K</td>
 <td>每个模式的热容</td>
+</tr>
+<tr>
+<td><code>mean_free_paths</code></td>
+<td>(T, Q, 3n, 3) float64</td>
+<td>Å</td>
+<td>每个模式能把热量带多远，是一个矢量。它等于群速度乘以寿命，直接求解时是代替它的量。不发生散射的模式为零</td>
+</tr>
+<tr>
+<td><code>by_mean_free_path(lengths=None)</code></td>
+<td>(M,) 和 (T, M, 3, 3) float64</td>
+<td>Å、W/(m K)</td>
+<td>各个长度，以及平均自由程不超过它的模式<a href="../heat-transport/#which-phonons">对 <code>kappa</code> 的贡献</a>。默认在最短与最长之间取 200 个长度</td>
+</tr>
+<tr>
+<td><code>by_frequency(frequencies=None)</code></td>
+<td>(M,) 和 (T, M, 3, 3) float64</td>
+<td>THz、W/(m K)</td>
+<td>不超过各个频率的模式的贡献。默认从零到最高频率取 200 个频率</td>
 </tr>
 </tbody>
 </table>
@@ -2317,8 +2411,13 @@
 <li>力常数没有三阶部分；</li>
 <li>盒子不是各方向都周期。不支持<a href="../sheets/">二维薄片</a>；</li>
 <li>某个原子既没有元素也没有质量；</li>
-<li>某个温度或 <code>sigma</code> 不为正，或 <code>mesh</code> 不是由正整数组成。</li>
+<li>某个温度、<code>sigma</code> 或 <code>boundary</code> 不为正，或 <code>mesh</code> 不是由正整数组成；</li>
+<li><code>method</code> 不是上面两种之一，或 <code>phonons</code> 属于另一个晶胞；</li>
+<li><code>mass_variances</code> 为负，缺少某种元素，或不是晶胞中每个原子一个；</li>
+<li>直接求解需要的内存超过机器的一半；</li>
+<li>直接求解的碰撞矩阵不是正定的，因为网格对这个温度太粗，或 <code>sigma</code> 太小。</li>
 </ul>
+<p><code>by_mean_free_path</code> 和 <code>by_frequency</code> 的上限不是一列数时，也会报同样的错误。</p>
 <p>取消计算时抛出 <code>Cancelled</code>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>模式 <span class="arithmatex">\(\lambda = (\mathbf q, s)\)</span> 是波矢 <span class="arithmatex">\(\mathbf q\)</span> 处的分支 <span class="arithmatex">\(s\)</span>，角频率为 <span class="arithmatex">\(\omega_\lambda\)</span>。它与另外两个模式 <span class="arithmatex">\(\lambda' = (\mathbf q', s')\)</span> 和 <span class="arithmatex">\(\lambda'' = (\mathbf q'', s'')\)</span> 发生散射，三者满足 <span class="arithmatex">\(\mathbf q = \mathbf q' + \mathbf q''\)</span>，可以相差一个倒格矢。散射率的一半为</p>
@@ -2349,7 +2448,7 @@ v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#togo2015">Togo 等 (2015)</a>，MDAPY 采用其方法。</p>
 </div>
-<!-- translated from 4c826309273e -->
+<!-- translated from f46123ccd108 -->
 
 
 
@@ -2402,13 +2501,13 @@ v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
         
         
           
-          <a href="../green-kubo/" class="md-footer__link md-footer__link--next" aria-label="下一页: Green–Kubo">
+          <a href="../heat-transport/" class="md-footer__link md-footer__link--next" aria-label="下一页: 质量、边界与完整求解">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                Green–Kubo
+                质量、边界与完整求解
               </div>
             </div>
             <div class="md-footer__button md-icon">

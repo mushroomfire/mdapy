@@ -287,6 +287,7 @@ it first. The links below are the Markdown of the pages.
 ## Properties: Thermal conductivity
 
 - [From phonons](https://mushroomfire.github.io/mdapy/dev/properties/thermal-conductivity.md): In a crystal, phonons carry heat until they scatter with other phonons.
+- [Masses, boundaries, full solution](https://mushroomfire.github.io/mdapy/dev/properties/heat-transport.md): On the page about the thermal conductivity from phonons, phonons scatter only with each other, and each one loses its heat on its own.
 - [Green–Kubo](https://mushroomfire.github.io/mdapy/dev/properties/green-kubo.md): Even in equilibrium, heat flows back and forth in a material at random.
 - [HNEMD](https://mushroomfire.github.io/mdapy/dev/properties/hnemd.md): `hnemd` computes the thermal conductivity by homogeneous nonequilibrium molecular dynamics (Fan et al. (2019)).
 - [NEMD](https://mushroomfire.github.io/mdapy/dev/properties/nemd.md): `nemd` computes the thermal conductivity of a crystal in the way one would measure it (nonequilibrium molecular dynamics, NEMD).

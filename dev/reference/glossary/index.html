@@ -3041,15 +3041,35 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td><code>kappa</code></td>
-<td>thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation, from <code>thermal_conductivity</code></td>
+<td>thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation or by the direct solution, from <code>thermal_conductivity</code></td>
 </tr>
 <tr>
 <td><code>gamma</code></td>
 <td>of <code>ThermalConductivity</code>: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth</td>
 </tr>
 <tr>
+<td><code>gamma_masses</code>, <code>gamma_boundary</code></td>
+<td>of <code>ThermalConductivity</code>: the same as <code>gamma</code>, by the different masses of the atoms at one site and by the boundaries of the sample (THz)</td>
+</tr>
+<tr>
+<td><code>mass_variances</code></td>
+<td>the variance of the mass at a site of a crystal over the square of its mean, of isotopes or of an alloy; an argument of <code>thermal_conductivity</code> and a function of <code>mdapy.elements</code></td>
+</tr>
+<tr>
 <td><code>lifetimes</code></td>
-<td>of phonons (ps), 1/(4π <code>gamma</code>)</td>
+<td>of phonons (ps), 1/(4π γ) with the sum γ of <code>gamma</code>, <code>gamma_masses</code> and <code>gamma_boundary</code></td>
+</tr>
+<tr>
+<td>direct solution</td>
+<td>the linearized Boltzmann equation of the phonons solved with the whole collision matrix, where collisions also pass heat on: <code>thermal_conductivity(method="direct")</code>. See <a href="../../properties/heat-transport/#direct-solution">Masses, boundaries and the full solution</a></td>
+</tr>
+<tr>
+<td><code>mean_free_paths</code></td>
+<td>of phonons (Å): the group velocity times the lifetime, or what replaces it in the direct solution, a vector for each mode</td>
+</tr>
+<tr>
+<td>coherences, <code>kappa_coherences</code></td>
+<td>the heat that waves carry between two modes of one wave vector, in the Wigner formulation (W/(m K)). See <a href="../../properties/heat-transport/#coherences">Masses, boundaries and the full solution</a></td>
 </tr>
 <tr>
 <td><code>sigma</code></td>

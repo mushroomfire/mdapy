@@ -1275,6 +1275,8 @@
       
         
       
+        
+      
     
     
     
@@ -1964,6 +1966,7 @@
 <div class="features">
 <ul>
 <li><strong><a href="thermal-conductivity/">由声子计算</a></strong> 由三声子散射计算，采用弛豫时间近似。<code>thermal_conductivity</code></li>
+<li><strong><a href="heat-transport/">质量、边界与完整求解</a></strong> 同位素、合金、晶粒和极性晶体，完整的 Boltzmann 方程，以及相干贡献。<code>thermal_conductivity</code></li>
 <li><strong><a href="green-kubo/">Green–Kubo</a></strong> 由晶体或液体中热流的涨落计算。<code>green_kubo</code> · <em>MD</em></li>
 <li><strong><a href="hnemd/">HNEMD</a></strong> 由晶体在小驱动场下的热流计算。<code>hnemd</code> · <em>MD</em></li>
 <li><strong><a href="nemd/">NEMD</a></strong> 由高温热浴与低温热浴之间流过的热量计算。<code>nemd</code> · <em>MD</em></li>
@@ -1985,7 +1988,7 @@
 <tbody>
 <tr>
 <td><code>thermal_conductivity</code></td>
-<td>三个简谐声子之间的散射，采用弛豫时间近似</td>
+<td>三个简谐声子之间的散射，采用弛豫时间近似或求解完整的 Boltzmann 方程</td>
 <td>二阶和三阶力常数，不需要动力学</td>
 <td>任意</td>
 <td>低温和中等温度下的晶体，以及每个声子的贡献</td>
@@ -2031,7 +2034,7 @@
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>这些函数在五个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
 <p>下面的示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from ea4c5ae6c9ef -->
+<!-- translated from 27297e949c68 -->
 
 
 

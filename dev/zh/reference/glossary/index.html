@@ -3041,15 +3041,35 @@
 </tr>
 <tr>
 <td><code>kappa</code></td>
-<td>声子在弛豫时间近似下的热导率（W/(m K)），(T, 3, 3)，来自 <code>thermal_conductivity</code></td>
+<td>声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 <code>thermal_conductivity</code></td>
 </tr>
 <tr>
 <td><code>gamma</code></td>
 <td><code>ThermalConductivity</code> 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半</td>
 </tr>
 <tr>
+<td><code>gamma_masses</code>、<code>gamma_boundary</code></td>
+<td><code>ThermalConductivity</code> 中：与 <code>gamma</code> 相同的量，分别来自同一位点上原子质量的差别和样品的边界（THz）</td>
+</tr>
+<tr>
+<td><code>mass_variances</code>（质量方差）</td>
+<td>晶体某个位点上质量的方差除以平均质量的平方，来自同位素或合金；<code>thermal_conductivity</code> 的参数，也是 <code>mdapy.elements</code> 的函数</td>
+</tr>
+<tr>
 <td><code>lifetimes</code></td>
-<td>声子寿命（ps），1/(4π <code>gamma</code>)</td>
+<td>声子寿命（ps），1/(4π γ)，γ 是 <code>gamma</code>、<code>gamma_masses</code> 与 <code>gamma_boundary</code> 之和</td>
+</tr>
+<tr>
+<td>直接求解（direct solution）</td>
+<td>用完整的碰撞矩阵求解声子的线性化 Boltzmann 方程，碰撞也能把热量传下去：<code>thermal_conductivity(method="direct")</code>。见<a href="../../properties/heat-transport/#direct-solution">质量、边界与完整求解</a></td>
+</tr>
+<tr>
+<td><code>mean_free_paths</code>（平均自由程）</td>
+<td>声子的群速度乘以寿命（Å），直接求解时是代替它的量，每个模式一个矢量</td>
+</tr>
+<tr>
+<td>相干贡献、<code>kappa_coherences</code>（coherences）</td>
+<td>Wigner 理论中，波在同一波矢的两个模式之间携带的热量（W/(m K)）。见<a href="../../properties/heat-transport/#coherences">质量、边界与完整求解</a></td>
 </tr>
 <tr>
 <td><code>sigma</code></td>
@@ -4448,7 +4468,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 76077b7a40dd -->
+<!-- translated from 2a17816821bd -->
 
 
 

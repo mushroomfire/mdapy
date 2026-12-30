@@ -16,7 +16,7 @@
         <link rel="prev" href="../thermal-phonons/">
       
       
-        <link rel="next" href="../green-kubo/">
+        <link rel="next" href="../heat-transport/">
       
       
         
@@ -1273,6 +1273,8 @@
       
         
       
+        
+      
     
     
     
@@ -1471,6 +1473,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../heat-transport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masses, boundaries, full solution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2122,7 +2152,9 @@
 <code>thermal_conductivity</code> computes how far each phonon gets, from the scattering of three
 phonons with each other, and adds up the heat that all of them carry. This is the
 relaxation-time approximation. It needs the second and third order <a href="../force-constants/">force
-constants</a> of the crystal and no molecular dynamics.</p>
+constants</a> of the crystal and no molecular dynamics. <a href="../heat-transport/">Masses, boundaries
+and the full solution</a> shows how to include isotopes, alloying atoms,
+grain boundaries and polar crystals, and how to go beyond this approximation.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2173,7 +2205,7 @@ electrons carry most of the heat, about 400 W/(m K), and this calculation does n
 include them.</p>
 </div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, sigma=None, symmetry=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2207,11 +2239,39 @@ include them.</p>
 <td>the number of wave vectors along each reciprocal lattice vector. The mesh contains Γ</td>
 </tr>
 <tr>
+<td><code>method</code></td>
+<td>str</td>
+<td><code>"relaxation"</code></td>
+<td></td>
+<td><code>"relaxation"</code> for the relaxation-time approximation, or <code>"direct"</code> for the <a href="../heat-transport/#direct-solution">full Boltzmann equation</a></td>
+</tr>
+<tr>
 <td><code>sigma</code></td>
 <td>float64 or <code>None</code></td>
 <td><code>None</code></td>
 <td>THz</td>
 <td>the width of the Gaussians that replace the conservation of energy, see <a href="#conservation-of-energy">below</a>. By default MDAPY uses the linear tetrahedron method</td>
+</tr>
+<tr>
+<td><code>phonons</code></td>
+<td><code>Phonons</code> or <code>None</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>phonons of the same cell to use instead of those of the second order, for example those of a <a href="../heat-transport/#polar-crystals">polar crystal</a></td>
+</tr>
+<tr>
+<td><code>mass_variances</code></td>
+<td>bool, dict or (n,) float64</td>
+<td><code>None</code></td>
+<td></td>
+<td>scattering by <a href="../heat-transport/#masses">isotopes and alloying atoms</a>: <code>True</code> for natural isotopes, or the variance of the mass relative to its mean squared, for each element or each atom of the cell. <code>None</code> means none</td>
+</tr>
+<tr>
+<td><code>boundary</code></td>
+<td>float64 or <code>None</code></td>
+<td><code>None</code></td>
+<td>Å</td>
+<td>the size of the sample or of its grains, whose <a href="../heat-transport/#boundaries">boundaries</a> scatter the phonons. <code>None</code> means none</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
@@ -2281,6 +2341,12 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 </thead>
 <tbody>
 <tr>
+<td><code>method</code></td>
+<td>str</td>
+<td></td>
+<td><code>"relaxation"</code> or <code>"direct"</code></td>
+</tr>
+<tr>
 <td><code>temperatures</code></td>
 <td>(T,) float64</td>
 <td>K</td>
@@ -2290,7 +2356,13 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <td><code>kappa</code></td>
 <td>(T, 3, 3) float64</td>
 <td>W/(m K)</td>
-<td>the thermal conductivity</td>
+<td>the thermal conductivity, from the heat that phonons carry with their group velocities</td>
+</tr>
+<tr>
+<td><code>kappa_coherences</code></td>
+<td>(T, 3, 3) float64</td>
+<td>W/(m K)</td>
+<td>what the <a href="../heat-transport/#coherences">coherences</a> between modes add to it</td>
 </tr>
 <tr>
 <td><code>q</code></td>
@@ -2320,19 +2392,43 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <td><code>gamma</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>THz</td>
-<td>the imaginary part of the self energy of each mode, which is half its linewidth</td>
+<td>the imaginary part of the self energy of each mode from the scattering of three phonons, which is half its linewidth</td>
+</tr>
+<tr>
+<td><code>gamma_masses</code>, <code>gamma_boundary</code></td>
+<td>(Q, 3n) float64</td>
+<td>THz</td>
+<td>the same from the masses and the boundaries. They are zero without these</td>
 </tr>
 <tr>
 <td><code>lifetimes</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>ps</td>
-<td>the lifetime of each mode, 1/(4π <code>gamma</code>). It is infinite for modes that do not scatter, and these are left out of the conductivity</td>
+<td>the lifetime of each mode, 1/(4π γ), with γ the sum of these three. It is infinite for modes that do not scatter, and these are left out of the conductivity</td>
 </tr>
 <tr>
 <td><code>heat_capacities</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>eV/K</td>
 <td>the heat capacity of each mode</td>
+</tr>
+<tr>
+<td><code>mean_free_paths</code></td>
+<td>(T, Q, 3n, 3) float64</td>
+<td>Å</td>
+<td>how far each mode carries its heat, as a vector. This is the group velocity times the lifetime, and in the direct solution what replaces it. It is zero for modes that do not scatter</td>
+</tr>
+<tr>
+<td><code>by_mean_free_path(lengths=None)</code></td>
+<td>(M,) and (T, M, 3, 3) float64</td>
+<td>Å, W/(m K)</td>
+<td>the lengths, and the <a href="../heat-transport/#which-phonons">part of <code>kappa</code></a> from modes whose mean free path is no longer than each. By default, 200 lengths between the shortest and the longest</td>
+</tr>
+<tr>
+<td><code>by_frequency(frequencies=None)</code></td>
+<td>(M,) and (T, M, 3, 3) float64</td>
+<td>THz, W/(m K)</td>
+<td>the same up to each frequency. By default, 200 frequencies from zero to the highest</td>
 </tr>
 </tbody>
 </table>
@@ -2342,8 +2438,16 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <li>the force constants have no third order;</li>
 <li>the box is not periodic in every direction. <a href="../sheets/">Sheets</a> are not supported;</li>
 <li>an atom has neither element nor mass;</li>
-<li>a temperature or <code>sigma</code> is not positive, or <code>mesh</code> does not consist of positive integers.</li>
+<li>a temperature, <code>sigma</code> or <code>boundary</code> is not positive, or <code>mesh</code> does not consist of
+  positive integers;</li>
+<li><code>method</code> is neither of the two, or <code>phonons</code> are those of another cell;</li>
+<li><code>mass_variances</code> are negative, lack an element, or are not one for each atom of the cell;</li>
+<li>the direct solution would need more than half of the memory of the machine;</li>
+<li>the collision matrix of the direct solution is not positive definite, because the mesh is
+  too coarse for the temperature or <code>sigma</code> is too small.</li>
 </ul>
+<p>The methods <code>by_mean_free_path</code> and <code>by_frequency</code> raise it when the limits are not a list of
+numbers.</p>
 <p>It raises <code>Cancelled</code> when it is cancelled.</p>
 <h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>A mode <span class="arithmatex">\(\lambda = (\mathbf q, s)\)</span> is the branch <span class="arithmatex">\(s\)</span> at the wave vector <span class="arithmatex">\(\mathbf q\)</span>, with the
@@ -2444,13 +2548,13 @@ lifetime. MDAPY sums over the irreducible wave vectors with their weights, and a
         
         
           
-          <a href="../green-kubo/" class="md-footer__link md-footer__link--next" aria-label="Next: Green–Kubo">
+          <a href="../heat-transport/" class="md-footer__link md-footer__link--next" aria-label="Next: Masses, boundaries, full solution">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Green–Kubo
+                Masses, boundaries, full solution
               </div>
             </div>
             <div class="md-footer__button md-icon">

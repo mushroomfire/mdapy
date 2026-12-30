@@ -1834,6 +1834,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="ThermalConductivity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.transport.ThermalConductivity.by_mean_free_path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        by_mean_free_path
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.transport.ThermalConductivity.by_frequency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        by_frequency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -2481,6 +2509,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="ThermalConductivity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.transport.ThermalConductivity.by_mean_free_path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        by_mean_free_path
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.transport.ThermalConductivity.by_frequency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        by_frequency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -2722,13 +2778,13 @@
 
 
 <a href="#mdapy.properties.transport.thermal_conductivity" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mass_variances</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
-        <p>The lattice thermal conductivity of a crystal in the relaxation-time
-approximation, from three-phonon scattering.</p>
+        <p>The lattice thermal conductivity of a crystal from three-phonon
+scattering, by the linearized Boltzmann equation of the phonons.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2800,6 +2856,24 @@ mesh through Γ.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>method</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"relaxation"</code>, the default, for the relaxation-time approximation,
+in which each mode loses its heat by itself, or <code>"direct"</code> for the
+solution of the equation with the whole collision matrix.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;relaxation&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>sigma</code>
             </td>
             <td>
@@ -2811,6 +2885,62 @@ mesh through Γ.</p>
 energy in each scattering; by default the linear tetrahedron method,
 with the tetrahedra of every rotation of the crystal and the weights
 averaged over modes of one frequency.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>phonons</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="../phonons/#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Phonons of the same cell to take in place of those of the second
+order force constants, such as those of a polar crystal with its
+non-analytic correction,
+<code>constants.phonons().with_dielectric(epsilon, born_charges)</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mass_variances</code>
+            </td>
+            <td>
+                  <code>bool, dict of float64 or array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Scattering by atoms of different masses at one site, as isotopes:
+the mean of (m / <m> - 1)² of each site. True for natural isotopes,
+a dict for one number by element, or (n,) numbers, one for each atom
+of the cell, such as those of <code>mdapy.elements.mass_variances</code>. By
+default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>boundary</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Scattering by the boundaries of a sample of this size in Å: each mode
+at the rate of its group velocity over the size. By default none.</p>
               </div>
             </td>
             <td>
@@ -2920,8 +3050,10 @@ irreducible wave vectors.</p>
               <div class="doc-md-description">
                 <p>If the force constants have no third order, the box is not periodic
 in every direction, an atom has no mass, a temperature is not
-positive, the mesh is not positive integers, or sigma is not
-positive.</p>
+positive, the mesh is not positive integers, the method is none of
+the two, sigma or boundary is not positive, the phonons are those of
+another cell, the variances are negative or not those of the atoms,
+or the collision matrix is too large for the memory of the machine.</p>
               </div>
             </td>
           </tr>
@@ -2956,15 +3088,16 @@ positive.</p>
   </span>
 
 <a href="#mdapy.properties.transport.ThermalConductivity" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ThermalConductivity</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">kappa</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">group_velocities</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">lifetimes</span><span class="p">,</span> <span class="n">heat_capacities</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ThermalConductivity</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">kappa</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">group_velocities</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">lifetimes</span><span class="p">,</span> <span class="n">heat_capacities</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">kappa_coherences</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma_masses</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma_boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mean_free_paths</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
 
 
-        <p>The lattice thermal conductivity of a crystal in the relaxation-time
-approximation, with the phonons of the irreducible wave vectors of the
+        <p>The lattice thermal conductivity of a crystal from the linearized
+Boltzmann equation of its phonons, in the relaxation-time approximation or
+solved directly, with the phonons of the irreducible wave vectors of the
 mesh.</p>
 
 
@@ -2978,6 +3111,17 @@ mesh.</p>
         </tr>
       </thead>
       <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.transport.ThermalConductivity.method">method</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"relaxation"</code> or <code>"direct"</code>, that of <code>kappa</code>.</p>
+              </div>
+            </td>
+          </tr>
           <tr class="doc-section-item">
             <td><code><span title="mdapy.properties.transport.ThermalConductivity.temperatures">temperatures</span></code></td>
             <td>
@@ -2996,7 +3140,21 @@ mesh.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(T, 3, 3) float64 thermal conductivity in W/(m K).</p>
+                <p>(T, 3, 3) float64 thermal conductivity in W/(m K), of the heat that
+the phonons carry with their group velocities.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.transport.ThermalConductivity.kappa_coherences">kappa_coherences</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, 3, 3) float64 what the coherences between two modes of one wave
+vector add to <code>kappa</code> in the Wigner formulation, in W/(m K), with
+the lifetimes of the modes.</p>
               </div>
             </td>
           </tr>
@@ -3059,14 +3217,38 @@ mode by three-phonon scattering, half its linewidth, in THz.</p>
             </td>
           </tr>
           <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.transport.ThermalConductivity.gamma_masses">gamma_masses</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3n) float64 that by the different masses of the atoms at one
+site, in THz; zero without <code>mass_variances</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.transport.ThermalConductivity.gamma_boundary">gamma_boundary</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(Q, 3n) float64 that by boundaries, in THz; zero without
+<code>boundary</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
             <td><code><span title="mdapy.properties.transport.ThermalConductivity.lifetimes">lifetimes</span></code></td>
             <td>
                   <code>ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>(T, Q, 3n) float64 lifetimes in ps, 1/(4π gamma); infinite for modes
-that do not scatter.</p>
+                <p>(T, Q, 3n) float64 lifetimes in ps, 1/(4π gamma) with the sum of the
+three; infinite for modes that do not scatter.</p>
               </div>
             </td>
           </tr>
@@ -3078,6 +3260,20 @@ that do not scatter.</p>
             <td>
               <div class="doc-md-description">
                 <p>(T, Q, 3n) float64 heat capacity of each mode in eV/K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.transport.ThermalConductivity.mean_free_paths">mean_free_paths</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, Q, 3n, 3) float64 the mean free displacement of each mode in Å:
+its group velocity times its lifetime in the relaxation-time
+approximation, what stands for that in the direct solution. Zero for
+modes that do not scatter.</p>
               </div>
             </td>
           </tr>
@@ -3104,6 +3300,179 @@ that do not scatter.</p>
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.transport.ThermalConductivity.by_mean_free_path" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">by_mean_free_path</span>
+
+
+<a href="#mdapy.properties.transport.ThermalConductivity.by_mean_free_path" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">by_mean_free_path</span><span class="p">(</span><span class="n">lengths</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The part of <code>kappa</code> of the modes whose mean free path, the
+length of their <code>mean_free_paths</code>, is no longer than each length.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>lengths</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(M,) lengths in Å; by default 200 from the shortest to the
+longest mean free path at any temperature, equally spaced in
+their logarithm.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>lengths</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(M,) float64 the lengths in Å.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td><code>kappa</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, M, 3, 3) float64 the conductivity in W/(m K).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.transport.ThermalConductivity.by_frequency" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">by_frequency</span>
+
+
+<a href="#mdapy.properties.transport.ThermalConductivity.by_frequency" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">by_frequency</span><span class="p">(</span><span class="n">frequencies</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The part of <code>kappa</code> of the modes whose frequency is no higher
+than each frequency.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>frequencies</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(M,) frequencies in THz; by default 200 from zero to the highest
+of the crystal.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>frequencies</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(M,) float64 the frequencies in THz.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td><code>kappa</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, M, 3, 3) float64 the conductivity in W/(m K).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
 
 
 

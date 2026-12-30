@@ -73,9 +73,9 @@ class Surroundings:
         The state.
     kind : numpy.ndarray
         (N,) int64 of kinds, the same in every state.
-    held : numpy.ndarray or None
+    movable : numpy.ndarray or None
         (N, 3) bool, the directions each atom may move along; None for all.
-    reach : float
+    reach : float64
         How far around an atom, in Å, its surroundings extend.
     """
 

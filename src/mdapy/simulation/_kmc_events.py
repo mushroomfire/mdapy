@@ -170,12 +170,9 @@ class _Compare:
 
     def __init__(self, system: System, calculator: Calculator):
         self.__box = system.box
-        movable = (
-            system.table["movable"].to_numpy().astype(bool)
-            if "movable" in system.table.columns
-            else np.ones((len(system), 3), dtype=bool)
+        self.__shifts = (
+            bool(_movable(system).all()) and calculator._translation_invariant
         )
-        self.__shifts = bool(movable.all()) and calculator._translation_invariant
 
     def __call__(self, a: System, b: System) -> float:
         d = self.__box.minimum_image(
@@ -352,7 +349,7 @@ class _Finder:
         The checked options of find_events.
     centers : numpy.ndarray, callable or None
         The atoms a search may centre on.
-    reuse : float or None
+    reuse : float64 or None
         How far around an atom, in Å, its surroundings must be those of an
         atom searched before for its searches to count; None to search every
         state afresh.

@@ -426,6 +426,7 @@ def kinetic_monte_carlo(
             )
     finder = _Finder(calculator, options, centers, reuse_radius)
     catalogs: list[EventCatalog] = []
+    places: list[np.ndarray] = []  # the positions of the atoms of each state
     computations = 0
 
     def visit(system: System, last: int | None = None) -> int:
@@ -440,12 +441,20 @@ def kinetic_monte_carlo(
                     raise CalculationFailed(
                         f"a product did not relax within {options['max_steps']} steps"
                     )
+            # the states with the atom that moved the farthest at its place from
+            # the one that moved the least, then atom by atom
             compare = _Compare(system, calculator)
-            for i, known in enumerate(catalogs):
+            x = np.asarray(system["positions"])
+            d = system.box.minimum_image(x - places[last])
+            d = np.linalg.norm(d - np.median(d, axis=0), axis=1)
+            a, b = int(d.argmax()), int(d.argmin())
+            apart = np.array([p[a] - p[b] for p in places]) - (x[a] - x[b])
+            apart = np.linalg.norm(system.box.minimum_image(apart), axis=1)
+            for i in np.flatnonzero(apart < 2.0 * options["distance"]).tolist():
                 if (
-                    abs(known.energy - float(system.info["energy"]))
+                    abs(catalogs[i].energy - float(system.info["energy"]))
                     < options["barrier_difference"]
-                    and compare(known.system, system) < options["distance"]
+                    and compare(catalogs[i].system, system) < options["distance"]
                 ):
                     return i
         catalog = finder.find(
@@ -458,6 +467,7 @@ def kinetic_monte_carlo(
                 f"{catalog.searches} searches"
             )
         catalogs.append(catalog)
+        places.append(np.asarray(catalog.system["positions"]))
         return len(catalogs) - 1
 
     times = np.zeros(steps + 1)

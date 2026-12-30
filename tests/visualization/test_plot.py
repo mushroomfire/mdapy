@@ -352,6 +352,27 @@ def test_phonons():
     assert [t.get_text() for t in ax.get_xticklabels()] == [x for _, x in bands.labels]
     one = plot.band_structure(bands, color="k")
     assert all(line.get_color() == "k" for line in one.lines[:6])
+    # colored by what moves: a piece for each step but those across the breaks
+    bands = result.band_structure("fcc", points=5, parts=True)
+    for name in ("longitudinal", "participation_ratio", "Ar"):
+        ax = plot.band_structure(bands, color_by=name)
+        (pieces,) = ax.collections
+        assert len(pieces.get_segments()) == 3 * 6 * 4
+        values = pieces.get_array()
+        assert np.isfinite(values).all() and pieces.get_clim() == (0, 1)
+        assert len(ax.figure.axes) == 2 and ax.get_ylim()[1] > bands.frequencies.max()
+        if name != "longitudinal":
+            np.testing.assert_allclose(values, 1)
+        else:  # next to Γ the values of the other end: two transverse, then one
+            np.testing.assert_allclose(values[:3], [0, 0, 1], atol=1e-6)
+    with pytest.raises(InvalidParameter, match="parts=True"):
+        plot.band_structure(
+            result.band_structure("fcc", points=5), color_by="longitudinal"
+        )
+    with pytest.raises(InvalidParameter, match="not both"):
+        plot.band_structure(bands, color="k", color_by="longitudinal")
+    with pytest.raises(InvalidParameter, match="no atoms of 'Cu'"):
+        plot.band_structure(bands, color_by="Cu")
     dos = result.dos(6, sigma=0.2, projected=True)
     assert len(plot.phonon_dos(dos).lines) == 1
     assert len(plot.phonon_dos(dos, projected=True).get_legend().get_texts()) == 2

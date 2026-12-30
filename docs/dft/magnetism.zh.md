@@ -38,6 +38,8 @@ print(dft.last["magnetic_moments"], dft.last["held_steps"])
 
 如果计算从已有的基态出发（`restart` 或 `start`），就不固定任何量，因为它已经带有那个态的磁化强度。
 
+要查看磁矩，可以[把它们画成箭头](../analysis/visualization/vibrations-and-moments.md#magnetic-structures)。
+
 ### 怎样发现磁态不对 { #recognizing-a-wrong-state }
 
 有三种迹象说明计算可能落到了错误的态：
@@ -61,4 +63,4 @@ for name, magmoms in patterns.items():
 lowest = min(states, key=lambda name: states[name][0])
 ```
 
-<!-- translated from 05c81b106c2a -->
+<!-- translated from 8adf812d1146 -->

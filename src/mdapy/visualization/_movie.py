@@ -32,6 +32,21 @@ def _picture(picture: np.ndarray) -> np.ndarray:
 
 def _command(ffmpeg: str, path: str, shape: tuple, fps: float) -> list[str]:
     height, width, channels = shape
+    if path.lower().endswith(".gif"):
+        # 256 colors chosen from the pictures, not the fixed ones of FFmpeg, and
+        # no dithering, which flickers and makes the file larger
+        encoding = [
+            "-filter_complex",
+            "split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none",
+        ]
+    else:
+        # movies for players have even sizes
+        encoding = [
+            "-vf",
+            "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+            "-pix_fmt",
+            "yuv420p",
+        ]
     return [
         ffmpeg,
         "-y",
@@ -47,11 +62,7 @@ def _command(ffmpeg: str, path: str, shape: tuple, fps: float) -> list[str]:
         str(fps),
         "-i",
         "-",
-        # movies for players have even sizes
-        "-vf",
-        "pad=ceil(iw/2)*2:ceil(ih/2)*2",
-        "-pix_fmt",
-        "yuv420p",
+        *encoding,
         path,
     ]
 
@@ -64,7 +75,8 @@ def write_movie(
     Parameters
     ----------
     path : str or path-like
-        The file; its suffix, such as ``.mp4``, tells FFmpeg the format.
+        The file; its suffix, such as ``.mp4``, tells FFmpeg the format. A
+        ``.gif`` repeats without end.
     pictures : iterable of numpy.ndarray
         (H, W, 3) or (H, W, 4) uint8 images of one size, rows from the top.
         They are taken one at a time, so a generator of pictures writes a long

@@ -89,7 +89,7 @@ lines=None, line_radius=0.1, line_color=(0.6, 0.6, 0.6), wrap_lines=False, legen
 | `burgers_scale` | float32 | 3 | | the length of these arrows in units of the Burgers vector |
 | `burgers_radius` | float32 | 0.3 | Å | the radius of the shafts of these arrows |
 | `burgers_color` | color or `"family"` | light gray | | one color for these arrows, or the color of each line |
-| `vectors` | str or (N, 3) float32 | `None` | | an [arrow](#vectors) for each atom drawn: a column with three components, such as `displacement`, `velocities` or `forces`, or an array |
+| `vectors` | str, (N, 3) or (N,) float32 | `None` | | an [arrow](#vectors) for each atom drawn: a column with three components, such as `displacement`, `velocities` or `forces`, or an array. Single numbers, such as the moments of a collinear calculation in `magmoms`, are arrows along z |
 | `vector_scale` | float32 | 1 | | the length of the arrows in units of the vectors; a negative value reverses them |
 | `vector_radius` | float32 | 0.5 | Å | the radius of the shafts of the arrows |
 | `vector_color` | color or `"atom"` | orange | | one color for the arrows, or the color of each atom |
@@ -353,6 +353,9 @@ has the radius `vector_radius`, which is the arrow width of OVITO. The head is 2
 as wide and 4.5 times as long as that radius. An arrow shorter than its head is only a
 cone, narrowed in proportion. By default OVITO draws flat arrows that face the viewer.
 Zero vectors have no arrow, and neither have atoms that are not drawn.
+
+[Vibrations and magnetic structures](vibrations-and-moments.md) draws the displacements of
+phonons and magnetic moments in this way.
 
 ## Scenes
 

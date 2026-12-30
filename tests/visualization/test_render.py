@@ -826,6 +826,9 @@ def test_vector_arrows():
     blue = tinted[added][:, :3].astype(int)
     blue = blue[blue.max(axis=1) > 100]
     assert len(blue) > 20 and (blue[:, 2] > blue[:, 0] + 50).mean() > 0.9
+    # numbers, such as collinear moments, are arrows along z
+    numbers = render(moved, atoms=shown, radius=0.3, vectors=vectors[:, 2], **options)
+    np.testing.assert_array_equal(numbers, column)
     # reversed, the arrows point down from the same atoms
     down = render(
         moved, atoms=shown, radius=0.3, vectors=vectors, vector_scale=-1, **options

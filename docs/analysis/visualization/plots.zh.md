@@ -111,7 +111,7 @@ with plot.style():
 
 | 函数 | 画出 |
 |---|---|
-| `band_structure(result, *, ax=None, color=None)` | 沿路径的声子频率，标出特殊点；每个声子支一种颜色，或全部用一种颜色 |
+| `band_structure(result, *, ax=None, color=None, color_by=None, cmap=None)` | 沿路径的声子频率，标出特殊点；每个声子支一种颜色，或全部用一种颜色。`color_by` 按[模式中是什么在动](vibrations-and-moments.md#bands-colored-by-what-moves)着色，色标从 0 到 1，可以是 `"longitudinal"`、`"participation_ratio"` 或一种元素；计算声子谱时必须用过 `parts=True`。`cmap` 是 matplotlib 的色图，默认从表示 0 的蓝色到表示 1 的橙红色 |
 | `phonon_dos(result, *, ax=None, projected=False)` | 声子态密度，频率向上，便于放在能带图旁边；用 `projected` 时还有晶胞中每个原子的 |
 | `unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")` | 超胞的[声子谱函数](../../properties/phonon-unfolding.md)沿小晶胞路径的色图，每个模式用 `sigma` THz 展宽。`element` 只画一种元素的部分，`vmax` 是最后一种颜色对应的值 |
 | `electronic_bands(result, *, ax=None, color=None)` | 沿路径的电子能量，相对于 Fermi 能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线 |
@@ -164,9 +164,10 @@ with plot.style():
 - `warren_cowley`：结果有几个壳层，而 `shell` 没有给出或不存在；或者结果只有一个壳层，却给出了 `shell`；
 - `dynamic_structure_factor`：`quantity` 或 `unit` 未知，或者没有计算这个量；
 - `van_hove`：没有原子属于这种 `element`；
+- `band_structure`：给出了 `color_by`，但计算声子谱时没有用 `parts=True`，或晶胞中没有这种元素的原子，或同时给出了 `color`；
 - `differential_displacement`：`component` 既不是 `"screw"` 也不是 `"edge"`，或者 `scale` 不为正；
 - `elastic_surface` 和 `elastic_section`：`quantity` 未知；对剪切模量或 Poisson 比没有给出 `extreme`，或对其他量给出了它；或者 `points` 小于 3；
 - `elastic_surface`：matplotlib 不认识色图，或者坐标轴不是三维的；
 - `elastic_section`：`normal` 不是三个有限数，或者为零。
 
-<!-- translated from 2673f529a67b -->
+<!-- translated from 1c214dd57a51 -->

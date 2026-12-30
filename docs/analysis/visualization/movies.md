@@ -38,6 +38,10 @@ The movie is encoded with H.264 if FFmpeg offers it for the format, which is usu
 `.mp4`. Players need even sizes, so a picture with an odd size is padded. A movie has no
 transparency, so draw the pictures with a `background`.
 
+A `.gif` repeats without end, also on a web page and in a presentation. Its 256 colors are
+chosen from the pictures. It is much larger than an `.mp4`, so use it for a few seconds only. Players
+show a GIF at its right speed when 100/`fps` is an integer, such as for 20 or 25 pictures per second.
+
 ## Errors
 
 `write_movie` raises
@@ -52,5 +56,7 @@ transparency, so draw the pictures with a `background`.
 
 ## See also
 
+- [Vibrations and magnetic structures](vibrations-and-moments.md) makes movies of a phonon and
+  of a spin wave that repeat without a visible end.
 - [A movie that flies through a crystal](../../examples/movie.md) makes a movie from a
   single system.

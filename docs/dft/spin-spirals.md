@@ -75,6 +75,11 @@ accordingly. In a flat spiral whose **q** is half a reciprocal lattice vector, t
 of neighboring cells along it are opposite. With one atom in the cell, this is the
 collinear antiferromagnet of a cell twice as long.
 
+**A picture of a spiral.** `spiral_supercell(system, q)` of `mdapy.properties.magnetism` returns a
+supercell with the moments of the whole wave, which you can
+[draw](../analysis/visualization/vibrations-and-moments.md#spin-spirals) or use as the start of a
+[spin-lattice simulation](../simulation/spin-lattice.md).
+
 ## Choosing the settings
 
 **Compare energies at the same density cutoff.** By default, the density cutoff grows with

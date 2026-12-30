@@ -153,6 +153,10 @@ def test_the_phase_the_supercell_and_sums(crystal):
     ]
     most = int(np.argmax(np.linalg.norm(u[0], axis=1)))
     np.testing.assert_allclose(np.array(u)[:, most], 0.1 * np.eye(3), atol=1e-9)
+    # how far each atom is from its place
+    np.testing.assert_allclose(
+        both["displacement"], displacements(both, cell, (4, 2, 1)), atol=1e-12
+    )
     # the columns of the cell stay
     assert (np.array(both["element"]) == np.tile(np.array(cell["element"]), 8)).all()
 

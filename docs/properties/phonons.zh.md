@@ -81,7 +81,8 @@ with plot.style():
 | `modes(q)` | float64 和 complex128 数组的元组 | 频率，以及每个模式的极化矢量，形状为 (3n, n, 3) 或 (K, 3n, n, 3) |
 | `infrared_intensities(born_charges)` | (3n,) float64 | Γ 处每个模式的[红外强度](#infrared-intensities)，单位 e²/amu，顺序与频率相同 |
 | `group_velocities(q, *, symmetry=None)` | (3n, 3) 或 (K, 3n, 3) float64 | 每个模式的[群速度](#group-velocities)，单位 Å/ps，顺序与频率相同 |
-| `band_structure(path, *, points=51, connected=False)` | `BandStructure` | 沿[路径](#band-structures)的频率 |
+| `band_structure(path, *, points=51, connected=False, parts=False)` | `BandStructure` | 沿[路径](#band-structures)的频率 |
+| `mode_parts(q)` | `ModeParts` | [每个模式中是什么在动](#mode-parts)：各原子的占比、纵向占比和参与率 |
 | `dos(mesh=20, *, frequencies=None, sigma=None, projected=False)` | `PhononDOS` | [态密度](#densities-of-states) |
 | `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | 振动的[热力学性质](#thermodynamic-properties) |
 | `gruneisen(q, *, smaller, larger)` | (3n,) 或 (K, 3n) float64 | [模式 Grüneisen 参数](#mode-gruneisen-parameters)，由较小体积和较大体积下的声子得到 |
@@ -104,12 +105,15 @@ with plot.style():
 
 `points` 是每条直线上的波矢数。默认情况下，每个波矢处的频率按升序排列，因此两个分支相交时会在该处互换所在的列。使用 `connected=True` 时，每一列跟随一个分支穿过交点。为此，MDAPY 比较相邻波矢的极化矢量。如果几个分支的频率相同（许多特殊点处就是如此），它们的极化矢量会混合，此时每个分支用到达该点之前的极化矢量继续跟踪。
 
+使用 `parts=True` 时，还可以得到[每个模式中是什么在动](#mode-parts)，`plot.band_structure(bands, color_by="longitudinal")` 可以据此[给声子谱着色](../analysis/visualization/vibrations-and-moments.md#bands-colored-by-what-moves)。
+
 | 属性 | 类型 | 含义 |
 |---|---|---|
 | `q` | (P, 3) float64 | 波矢 |
 | `distances` | (P,) float64 | 波矢沿路径的距离，单位 1/Å |
 | `frequencies` | (P, 3n) float64 | 频率，单位 THz，按升序排列；使用 `connected` 时每列为一个分支 |
 | `labels` | (float64, str) 的元组 | 每个特殊点的距离和标记。路径跳跃处的两个标记合在一起，如 `"U\|K"` |
+| `parts` | `ModeParts` 或 `None` | 每个模式中是什么在动，顺序与 `frequencies` 相同 |
 | `write(path)` | | 按 phonopy 的 `band.dat` 格式写出声子谱 |
 
 **与其他计算比较。** `BandStructure.write` 写出的文件与 phonopy 的 `band.dat` 相同，因此两个程序的文件可以用同样的方法绘制。文件中的距离不含因子 2π。`read_band_structure(path)` 读取这样的文件，并把这个因子乘回去。文件中没有波矢，因此 `q` 为 NaN。
@@ -127,6 +131,34 @@ x = np.interp(dft.distances, ends, [d for d, _ in bands.labels])
 ax = plot.band_structure(bands)
 ax.plot(x, dft.frequencies, color="k", lw=0.8)
 ```
+
+### 模式中是什么在动 { #mode-parts }
+
+`mode_parts` 说明每个模式中哪些原子在动，以及它们是沿波的方向运动，还是垂直于波的方向运动。`result` 来自第一个例子：
+
+<!-- skip-test -->
+```python
+parts = result.mode_parts([0.25, 0, 0.25])
+parts.longitudinal  # 纵波为 1，横波为 0
+parts.element("Cu")  # 铜原子的占比，这里是 1
+```
+
+占比指的是在动能中的占比。结果是一个 `ModeParts`；如果给出多个波矢，各数组的第一个轴对应波矢：
+
+| 属性或方法 | 类型 | 含义 |
+|---|---|---|
+| `frequencies` | (3n,) 或 (K, 3n) float64 | 频率，单位 THz，按升序排列 |
+| `projected` | (3n, n) 或 (K, 3n, n) float64 | 晶胞中每个原子在模式中的占比，总和为 1 |
+| `element(name)` | (3n,) 或 (K, 3n) float64 | 一种元素的所有原子的占比 |
+| `longitudinal` | (3n,) 或 (K, 3n) float64 | 沿波矢方向的运动的占比，其余为横向。在 Γ 处波没有方向，这个值为 NaN |
+| `participation_ratio` | (3n,) 或 (K, 3n) float64 | 参与率：晶胞中所有原子的占比都相同时为 1，只有一个原子运动时为 1/n |
+| `elements` | str 的元组或 `None` | 晶胞中每个原子的元素 |
+
+**频率相同的模式**可以任意混合。因此，频率相差不超过 1e-4 THz 的模式都取它们的平均值，结果与混合方式无关。
+
+**波的方向。** 纵向占比以你给出的波矢为准。给 **q** 加上一个倒格矢，模式不变，但 **q** 的方向变了，纵向占比也随之改变。请取第一布里渊区内的 **q**。
+
+[振动与磁结构](../analysis/visualization/vibrations-and-moments.md)用这些值给声子谱着色，并用参与率找出缺陷的[局域模](../analysis/visualization/vibrations-and-moments.md#localized-modes)。
 
 ### 态密度 { #densities-of-states }
 
@@ -310,10 +342,10 @@ lower = minimize(moved[20], eam, cell="full", max_steps=5000).system  # hcp
 | `q` | (3,) 或 (K, 3) float64 | | | 模式的波矢，或 K 个模式各自的波矢 |
 | `mode` | int32 或 (K,) int32 | | | 模式在 `frequencies(q)` 中的索引，从 0 开始。不稳定的模式排在最前面 |
 | `amplitude` | float64 或 (K,) float64 | | Å | 运动幅度最大的原子的位移 |
-| `phase` | float64 或 (K,) float64 | 0.0 | rad | 振动的相位。从 0 到 2π，原子经历一个周期 |
+| `phase` | float64 或 (K,) float64 | 0.0 | rad | 振动的相位。从 0 到 2π，原子经历一个周期，波逆着 **q** 传播。从 0 到 −2π，波沿 **q** 传播 |
 | `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 超胞，写法与 [`phonons`](#parameters) 相同，必须含整数个波。默认沿每个矢量重复晶胞，次数取满足这个要求的最小值，至多 24 |
 
-超胞中的原子按晶胞依次排列，每个晶胞内的顺序与原晶胞相同，并保留所有列。
+超胞中的原子按晶胞依次排列，每个晶胞内的顺序与原晶胞相同，并保留所有列。新增的 `displacement` 列，(N, 3) float64，是每个原子偏离原位的位移，单位 Å，`render` 可以把它[画成箭头](../analysis/visualization/vibrations-and-moments.md)。
 
 **多个模式。** 给每个模式各写一个值，原子就沿这些模式之和位移，例如 `displace([[0.5, 0, 0], [0, 0.5, 0]], [0, 0], [0.1, 0.1])`。只写一个值时，它对所有模式都适用。
 
@@ -321,11 +353,11 @@ lower = minimize(moved[20], eam, cell="full", max_steps=5000).system  # hcp
 
 **振幅。** 原子沿直线或椭圆运动。在 Γ 或 N 等波矢处，所有原子在相位为 0 时达到最大位移。在其他波矢处波是行进的，在给定的相位下，可能没有原子正好处于最大位移。
 
-**动画。** 要展示原子怎样振动，可以计算一个周期中的各帧，写入文件用 OVITO 查看，或制作成[视频](../analysis/visualization/movies.md)：
+**动画。** 要展示原子怎样振动，可以计算一个周期中的各帧，写入文件用 OVITO 查看，或制作成[视频](../analysis/visualization/vibrations-and-moments.md#a-movie-of-a-wave)：
 
 ```python
 frames = [
-    unstable.displace(n, 2, 0.3, phase=2 * np.pi * k / 20, supercell=4)
+    unstable.displace(n, 2, 0.3, phase=-2 * np.pi * k / 20, supercell=4)
     for k in range(20)
 ]
 ```
@@ -383,6 +415,7 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 - `smaller` 或 `larger` 的原子数不同，或它们的体积不是分别小于和大于这些声子的体积；
 - `epsilon` 的形状不是 (3, 3)，或 `born_charges` 的形状不是 (n, 3, 3)；
 - 给 `irreps` 传入了多个波矢，或晶胞不是原胞；
+- `ModeParts.element` 的元素在晶胞中不存在；
 - 在 `displace` 中，`mode` 不是 0 到 3n − 1 的整数，波矢、模式、振幅和相位的个数不匹配，振幅或相位不是有限值，超胞不含整数个波，或沿某个矢量重复 24 次以内的超胞都不含整数个波。
 
 `unfold` 的错误列在[它的页面](phonon-unfolding.md#errors)上。
@@ -418,6 +451,16 @@ g(\nu) = \frac{1}{Kn}\sum_{\mathbf q, s} \delta(\nu - \nu_{\mathbf q s}),
 $$
 
 其中 $\nu_{\mathbf q s}$ 是波矢 $\mathbf q$ 处分支 $s$ 的频率，分支共有 $3n$ 个。在四面体方法中，δ 函数 $\delta$ 展开到网格的每个四面体各顶点的频率之间（[Blöchl 等 (1994)](../reference/references.md#blochl1994)）。使用 `sigma` 时，用高斯函数代替它。在原子 $a$ 的投影态密度中，每个模式的权重为 $|\mathbf e_a|^2$，对四面体的各顶点取平均。
+
+**模式中是什么在动。** 极化矢量的长度为 1。原子 $a$ 在模式中的占比、纵向占比 $l$ 和参与率 $p$ 为
+
+$$
+P_a = |\mathbf e_a|^2, \qquad
+l = \sum_a \left| \frac{\mathbf q}{|\mathbf q|} \cdot \mathbf e_a \right|^2, \qquad
+p = \frac{1}{n \sum_a P_a^2},
+$$
+
+其中 $\mathbf q$ 取笛卡尔坐标。对频率相同的模式，$P_a$ 和 $l$ 取它们的平均值，$p$ 由平均后的 $P_a$ 得到。
 
 **热力学性质。** 设 $h$ 为 Planck 常数，$k_B$ 为 Boltzmann 常数，$T$ 为温度，$x = h\nu/k_B T$。频率为 $\nu$ 的模式对自由能 $F$、能量 $E$、熵 $S$ 和定容热容 $C_V$ 的贡献为
 
@@ -457,7 +500,7 @@ $$
 \qquad \mathbf w_b = \mathbf e_b\, e^{i\mathbf q\cdot\mathbf r_b},
 $$
 
-其中 $\varphi$ 是 `phase`，因子 $A$ 使运动幅度最大的原子在一个周期中的最大位移等于 `amplitude`。位移很小时，能量升高 $\frac12\omega^2\sum m u^2$，对超胞中的所有原子求和。
+其中 $\varphi$ 是 `phase`，对沿 $\mathbf q$ 传播的波，它相当于 $-\omega t$。因子 $A$ 使运动幅度最大的原子在一个周期中的最大位移等于 `amplitude`。位移很小时，能量升高 $\frac12\omega^2\sum m u^2$，对超胞中的所有原子求和。
 
 **模式 Grüneisen 参数。** 对晶胞体积 $V$ 下本征值为 $\omega^2$、极化矢量为 $\mathbf e$ 的模式，有
 
@@ -505,4 +548,4 @@ $$
 
 其中 $\mathbf G$ 和 $\mathbf K$ 在面内，位于一个圆内，圆中约有 300 个这样的矢量。$\varepsilon_\parallel$ 是高度为 $c$ 的周期盒子的介电张量的面内分量，$r$ 是薄片的屏蔽长度，它不依赖于 $c$。**K** = 0 的项为零，因此 Γ 处的频率不依赖于方向。
 
-<!-- translated from c07c835b7689 -->
+<!-- translated from 98840c8f60f1 -->

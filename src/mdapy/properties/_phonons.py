@@ -7,7 +7,7 @@
 
 import os
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import NamedTuple
 
@@ -34,6 +34,7 @@ from mdapy.neighbor import NeighborList
 from mdapy.properties import _paths
 from mdapy.properties._gaussian import _expanded, _Gaussian
 from mdapy.properties._irreps import PhononIrreps, _irreps
+from mdapy.properties._mode_parts import ModeParts, _parts
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 from mdapy.properties._unfolding import (
     UnfoldedPhonons,
@@ -86,12 +87,15 @@ class BandStructure:
     labels : tuple of (float64, str)
         The distance and the label of each special point; two points that
         meet at a break of the path share a label such as "U|K".
+    parts : ModeParts or None
+        What moves in each mode, in the order of ``frequencies``, when asked for.
     """
 
     q: np.ndarray
     distances: np.ndarray
     frequencies: np.ndarray
     labels: tuple[tuple[float, str], ...]
+    parts: ModeParts | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         _read_only(self.q, self.distances, self.frequencies)
@@ -831,14 +835,14 @@ def _assigned(overlap: np.ndarray) -> np.ndarray:
 def _connected(
     frequencies: np.ndarray, vectors: np.ndarray, starts: list[int], tolerance: float
 ) -> np.ndarray:
-    """Frequencies along a path, each column one branch followed from point
+    """The mode of each branch (K, 3n) along a path, followed from point
     to point by the overlap of its polarization vectors; within a set of
     equal frequencies the vectors mix, so a branch takes the vector of their
     space nearest the one it had, and branches that come out of such a set at the start of a
     section are matched as one."""
     count, branches = frequencies.shape
     flat = vectors.reshape(count, branches, -1)
-    out = frequencies.copy()
+    out = np.tile(np.arange(branches), (count, 1))
     ends = starts[1:] + [count]
     for start, end in zip(starts, ends):
         reference = flat[start].copy()
@@ -850,7 +854,7 @@ def _connected(
             mode = _assigned(overlap)
             for group in loose:
                 mode[group] = sorted(mode[group], key=lambda m: frequencies[k, m])
-            out[k] = frequencies[k, mode]
+            out[k] = mode
             equal = _groups(frequencies[k], tolerance)
             before = reference
             reference = flat[k, mode]
@@ -1599,6 +1603,7 @@ class Phonons:
         *,
         points: int = 51,
         connected: bool = False,
+        parts: bool = False,
     ) -> BandStructure:
         """Phonon frequencies along a path through the Brillouin zone.
 
@@ -1619,20 +1624,38 @@ class Phonons:
             Follow each branch along the path by its polarization vector, so
             that branches that cross stay apart; otherwise the frequencies
             are ascending at each wave vector. Default False.
+        parts : bool, optional
+            Also find what moves in each mode, as ``mode_parts``. Default False.
 
         Returns
         -------
         BandStructure
             The wave vectors, their distances along the path, the
-            frequencies and the labels of the special points.
+            frequencies, the labels of the special points and the parts.
         """
         q, distances, labels, starts = _paths.sample(
             _sections(self.cell, path), points, self.__reciprocal
         )
         directions = _directions(q, int(points))
+        moving = self.__parts(q, directions) if parts else None
         if connected:
             frequencies, vectors = self.__solve(q, vectors=True, directions=directions)
-            frequencies = _connected(frequencies, vectors, starts, _DEGENERATE)
+            order = _connected(frequencies, vectors, starts, _DEGENERATE)
+            frequencies = np.take_along_axis(frequencies, order, axis=1)
+            if moving is not None:
+                moving = ModeParts(
+                    frequencies=frequencies,
+                    projected=np.take_along_axis(
+                        moving.projected, order[:, :, None], axis=1
+                    ),
+                    longitudinal=np.take_along_axis(moving.longitudinal, order, axis=1),
+                    participation_ratio=np.take_along_axis(
+                        moving.participation_ratio, order, axis=1
+                    ),
+                    elements=moving.elements,
+                )
+        elif moving is not None:
+            frequencies = moving.frequencies
         else:
             frequencies, _ = self.__solve(q, vectors=False, directions=directions)
         return BandStructure(
@@ -1640,6 +1663,64 @@ class Phonons:
             distances=distances,
             frequencies=frequencies,
             labels=labels,
+            parts=moving,
+        )
+
+    def mode_parts(self, q: ArrayLike) -> ModeParts:
+        """What moves in each mode at wave vectors: the part of each atom, how
+        far the mode is longitudinal, and the fraction of the atoms that take
+        part, by which the localized modes of a defect or a glass stand out.
+
+        Parameters
+        ----------
+        q : array_like of float64
+            A wave vector or (K, 3) wave vectors, in units of the reciprocal
+            lattice vectors of the cell. The direction of a wave is that of the
+            wave vector as given, also outside the first Brillouin zone.
+
+        Returns
+        -------
+        ModeParts
+            The parts of the modes, in the order of ``frequencies(q)``.
+        """
+        q, single = self.__wave_vectors(q)
+        parts = self.__parts(q, None)
+        if not single:
+            return parts
+        return ModeParts(
+            frequencies=parts.frequencies[0],
+            projected=parts.projected[0],
+            longitudinal=parts.longitudinal[0],
+            participation_ratio=parts.participation_ratio[0],
+            elements=parts.elements,
+        )
+
+    def __parts(self, q: np.ndarray, directions: np.ndarray | None) -> ModeParts:
+        n = len(self.cell)
+        frequencies = np.empty((len(q), 3 * n))
+        projected = np.empty((len(q), 3 * n, n))
+        longitudinal, ratio = np.empty((2, len(q), 3 * n))
+        # a few at a time: the vectors of a large cell take much memory
+        chunk = max(1, 2**22 // (3 * n) ** 2)
+        for start in range(0, len(q), chunk):
+            here = slice(start, start + chunk)
+            frequencies[here], vectors = self.__solve(
+                q[here],
+                vectors=True,
+                directions=None if directions is None else directions[here],
+            )
+            projected[here], longitudinal[here], ratio[here] = _parts(
+                q[here], q[here] @ self.__reciprocal, frequencies[here], vectors
+            )
+        names = None
+        if "element" in self.cell.table.columns:
+            names = tuple(self.cell.table["element"].cast(pl.String).to_list())
+        return ModeParts(
+            frequencies=frequencies,
+            projected=projected,
+            longitudinal=longitudinal,
+            participation_ratio=ratio,
+            elements=names,
         )
 
     def unfold(
@@ -1780,7 +1861,8 @@ class Phonons:
             place; one number, or one for each mode.
         phase : float64 or array_like, optional
             The phase of the wave in radians, one number or one for each mode;
-            from 0 to 2π it goes through one period of the vibration.
+            from 0 to 2π it goes through one period of the vibration, the wave
+            running against the wave vector, and from 0 to -2π along it.
             Default 0.
         supercell : int32 or array_like, optional
             As that of ``phonons``. Default the fewest repeats of the cell along
@@ -1790,7 +1872,8 @@ class Phonons:
         -------
         System
             The supercell, its atoms cell by cell in the order of ``cell`` with
-            all its columns.
+            all its columns, and how far each is from its place in the column
+            ``displacement``, (N, 3) float64 in Å.
 
         Raises
         ------
@@ -1843,7 +1926,10 @@ class Phonons:
             turn = np.exp(1j * (2 * np.pi * repeats @ wave + angle))
             moved += size / reach.max() * (turn[:, None, None] * along).real
         made = _supercell(self.cell, matrix)
-        return made.with_columns(positions=made["positions"] + moved.reshape(-1, 3))
+        moved = moved.reshape(-1, 3)
+        return made.with_columns(
+            positions=made["positions"] + moved, displacement=moved
+        )
 
     def thermal_supercells(
         self,

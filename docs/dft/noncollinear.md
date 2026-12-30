@@ -32,6 +32,9 @@ dft.last["magnetic_moments"]  # (3, 3): the vector of each atom
 ```
 
 In a mapping by element, a number among the vectors stands for a moment along z.
+[Vibrations and magnetic
+structures](../analysis/visualization/vibrations-and-moments.md#magnetic-structures) shows how to
+draw the moments as arrows.
 
 Turning moments relax slowly in the self-consistent calculation. Start from moments near
 the state you look for.

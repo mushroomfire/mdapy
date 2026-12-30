@@ -101,7 +101,7 @@ with plot.style():
 有两个方法可以计算任意波矢处的结果，波矢以倒格矢的分数表示：
 
 - `energy(q)` 返回平面自旋螺旋的能量，单位 meV/磁性原子。它在网格点上是精确的，在网格点之间由交换相互作用插值。
-- `magnons(q)` 返回自旋波的能量，即 4 `energy(q)` / `moment`，单位 meV。
+- `magnons(q)` 返回自旋波的能量，即 4 `energy(q)` / `moment`，单位 meV。想看磁矩在其中怎样运动，可以制作[自旋波的视频](../analysis/visualization/vibrations-and-moments.md#spin-waves)。
 
 ### J 的作用范围 { #the-range-of-j }
 
@@ -179,4 +179,4 @@ $$
 
 `exchange` 不支持每个晶胞有几个磁性原子、锥形自旋螺旋，也不支持固定磁矩的大小；除无规相近似外，它不对居里温度做其他修正。由自旋轨道耦合引起的 [Dzyaloshinskii–Moriya 相互作用](dmi.md)另有一页。
 
-<!-- translated from 5c9bb0e11629 -->
+<!-- translated from 46fa487c8b3e -->

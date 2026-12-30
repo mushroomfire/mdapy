@@ -146,7 +146,9 @@ lattice vectors:
 
 - `energy(q)` returns the energy of a flat spiral in meV per magnetic atom. It is exact at
   the points of the mesh and interpolated by the exchange interactions between them.
-- `magnons(q)` returns the energy of the spin wave, 4 `energy(q)` / `moment`, in meV.
+- `magnons(q)` returns the energy of the spin wave, 4 `energy(q)` / `moment`, in meV. To see how
+  the moments move in it, make [a movie of the spin
+  wave](../analysis/visualization/vibrations-and-moments.md#spin-waves).
 
 ### The range of J
 

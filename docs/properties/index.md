@@ -130,6 +130,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 - **[Line shapes of phonons](phonon-line-shapes.md)** How wide the line of each mode is, how
   far it shifts, and its spectral function, from the scattering of three phonons.
   `line_shapes`
+- **[Free energy curvature](free-energy-curvature.md)** Whether a crystal is stable at a
+  temperature, and where a second order transition happens. `SelfConsistentPhonons.curvature`
 
 </div>
 

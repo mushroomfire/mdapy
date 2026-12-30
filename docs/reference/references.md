@@ -577,6 +577,17 @@ negatively charged nitrogen vacancy center in diamond, *Phys. Rev. B* **79**, 07
 [doi:10.1103/PhysRevB.79.075203](https://doi.org/10.1103/PhysRevB.79.075203)
 { #felton2009 }
 
+**Feng and Ruan (2016).** T. Feng and X. Ruan, Quantum mechanical prediction of four-phonon
+scattering rates and reduced thermal conductivity of solids, *Phys. Rev. B* **93**, 045202
+(2016).
+[doi:10.1103/PhysRevB.93.045202](https://doi.org/10.1103/PhysRevB.93.045202)
+{ #feng2016 }
+
+**Feng et al. (2017).** T. Feng, L. Lindsay and X. Ruan, Four-phonon scattering significantly
+reduces intrinsic thermal conductivity of solids, *Phys. Rev. B* **96**, 161201 (2017).
+[doi:10.1103/PhysRevB.96.161201](https://doi.org/10.1103/PhysRevB.96.161201)
+{ #feng2017 }
+
 **Fessenden (1967).** R. W. Fessenden, Electron spin resonance spectra of some isotopically
 substituted hydrocarbon radicals, *J. Phys. Chem.* **71**, 74 (1967).
 [doi:10.1021/j100860a009](https://doi.org/10.1021/j100860a009)

@@ -105,7 +105,7 @@ hide:
 <div class="features" markdown>
 
 - **[由声子计算](thermal-conductivity.md)** 由三声子散射计算，采用弛豫时间近似。`thermal_conductivity`
-- **[质量、边界与完整求解](heat-transport.md)** 同位素、合金、晶粒和极性晶体，完整的 Boltzmann 方程，以及相干贡献。`thermal_conductivity`
+- **[质量、边界与完整求解](heat-transport.md)** 同位素、合金、晶粒、四声子散射和极性晶体，完整的 Boltzmann 方程，以及相干贡献。`thermal_conductivity`
 - **[Green–Kubo](green-kubo.md)** 由晶体或液体中热流的涨落计算。`green_kubo` · *MD*
 - **[HNEMD](hnemd.md)** 由晶体在小驱动场下的热流计算。`hnemd` · *MD*
 - **[NEMD](nemd.md)** 由高温热浴与低温热浴之间流过的热量计算。`nemd` · *MD*
@@ -147,4 +147,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from 7f57831aef7f -->
+<!-- translated from 37536432757c -->

@@ -147,8 +147,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 
 - **[From phonons](thermal-conductivity.md)** From the scattering of three phonons, in the
   relaxation-time approximation. `thermal_conductivity`
-- **[Masses, boundaries and the full solution](heat-transport.md)** Isotopes, alloys, grains
-  and polar crystals, the full Boltzmann equation and coherences. `thermal_conductivity`
+- **[Masses, boundaries and the full solution](heat-transport.md)** Isotopes, alloys, grains,
+  four phonons and polar crystals, the full Boltzmann equation and coherences. `thermal_conductivity`
 - **[Green–Kubo](green-kubo.md)** From the fluctuations of the heat flux in a crystal or a
   liquid. `green_kubo` · *MD*
 - **[HNEMD](hnemd.md)** From the heat flux of a crystal under a small driving field. `hnemd`

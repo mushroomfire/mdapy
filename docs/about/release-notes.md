@@ -28,6 +28,11 @@
   widths by masses and boundaries (`gamma_masses`, `gamma_boundary`), the `mean_free_paths`, and with
   `by_mean_free_path` and `by_frequency` the parts of the conductivity by path and by frequency.
   `mdapy.elements.mass_variances` returns the variances of natural isotopes and of mixtures.
+- New: `thermal_conductivity` includes the scattering of [four
+  phonons](../properties/heat-transport.md#four-phonons) with `four_phonons=True`, on the processor
+  and on NVIDIA and AMD GPUs. It uses the fourth order of `force_constants`, and the result contains
+  the widths as `gamma_four`. In silicon with a Stillinger–Weber potential, four phonons lower the
+  conductivity by 8 % at 300 K and by 28 % at 1300 K.
 - New: [`thermal_conductivity`](../properties/thermal-conductivity.md#on-a-gpu) runs on NVIDIA and AMD
   GPUs with `device="cuda"`, with everything it computes on the processor and the same results to
   rounding. On an NVIDIA V100, Cu<sub>3</sub>Ni with a mesh of 19 takes 1.0 s and an alloy with 72

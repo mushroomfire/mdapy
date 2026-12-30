@@ -43,3 +43,7 @@
 ::: mdapy.properties.phonons.thermal_phonons
 
 ::: mdapy.properties.phonons.phonons_from_frames
+
+::: mdapy.properties.phonons.self_consistent_phonons
+
+::: mdapy.properties.phonons.SelfConsistentPhonons

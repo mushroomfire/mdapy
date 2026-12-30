@@ -58,7 +58,7 @@ with plot.style():
 
 *铜的声子谱，简谐（灰色）和 1000 K（蓝色）。1000 K 时频率低 9 到 17 %。晶体的体积膨胀了 5.5 %，原子偏离各自的位置也更远。*
 
-**何时使用。** 分子动力学中的原子是经典的。温度远低于德拜温度时，量子效应很重要，应改用简谐声子和[准谐近似](quasi-harmonic.md)。
+**何时使用。** 分子动力学中的原子是经典的。温度远低于德拜温度时，量子效应很重要，应改用[自洽声子](self-consistent-phonons.md)，或者简谐声子和[准谐近似](quasi-harmonic.md)。
 
 ## 参数 { #parameters }
 
@@ -133,4 +133,4 @@ $$
 !!! quote "请引用"
     所用方法：[Hellman 等 (2011)](../reference/references.md#hellman2011)。
 
-<!-- translated from 1f63888a5b10 -->
+<!-- translated from 0c89c5cf8e4f -->

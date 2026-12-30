@@ -32,6 +32,7 @@ from mdapy.elements import atomic_masses
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
 from mdapy.properties import _paths
+from mdapy.properties._gaussian import _expanded, _Gaussian
 from mdapy.properties._irreps import PhononIrreps, _irreps
 from mdapy.properties._mode_parts import ModeParts, _parts
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
@@ -483,6 +484,35 @@ def _lattice_points(matrix: np.ndarray) -> np.ndarray:
     # the cell itself first
     origin = np.flatnonzero((points == 0).all(axis=1))
     return np.concatenate([points[origin], np.delete(points, origin, axis=0)])
+
+
+def _cell_of(points: np.ndarray, matrix: np.ndarray) -> np.ndarray:
+    """The index in ``_lattice_points(matrix)`` of the cell that each lattice
+    point, in units of the cell, is a copy of in the supercell."""
+    repeats = _lattice_points(matrix)
+    fractional = points @ np.linalg.inv(matrix)
+    inside = np.round((fractional - np.floor(fractional + 1e-9)) @ matrix).astype(int)
+    span = np.ptp(repeats, axis=0) + 1
+    low = repeats.min(axis=0)
+
+    def key(p: np.ndarray) -> np.ndarray:
+        return ((p[..., 0] - low[0]) * span[1] + p[..., 1] - low[1]) * span[2] + (
+            p[..., 2] - low[2]
+        )
+
+    table = np.full(int(np.prod(span)), -1, dtype=np.int64)
+    table[key(repeats)] = np.arange(len(repeats))
+    return table[key(inside)]
+
+
+def _translated(cell: System, matrix: np.ndarray) -> np.ndarray:
+    """(S, N) the atom of the supercell that each atom is, moved by each
+    cell of the supercell."""
+    n = len(cell)
+    points = _lattice_points(matrix)
+    moved = _cell_of(points[:, None, :] + points[None, :, :], matrix)
+    atom = np.arange(n * len(points))
+    return moved[:, atom // n] * n + atom % n
 
 
 def _widths(matrix: np.ndarray) -> np.ndarray:
@@ -1900,6 +1930,73 @@ class Phonons:
         return made.with_columns(
             positions=made["positions"] + moved, displacement=moved
         )
+
+    def thermal_supercells(
+        self,
+        temperature: float,
+        *,
+        count: int = 1,
+        quantum: bool = True,
+        seed: int | None = None,
+    ) -> list[System]:
+        """Supercells with the atoms displaced at random as in the harmonic
+        crystal at a temperature, in the supercell of the force constants.
+
+        Parameters
+        ----------
+        temperature : float64
+            Temperature in K; 0 for the zero point motion alone.
+        count : int32, optional
+            The number of random patterns, each giving two supercells: the
+            displacements and their opposites. Default 1.
+        quantum : bool, optional
+            Quantum statistics, or classical ones when False. Default True.
+        seed : int64, optional
+            Seed of the random displacements. Default None, a new one each time.
+
+        Returns
+        -------
+        list of System
+            The supercells, with the columns of the cell, the atoms of each cell
+            of the supercell in the order of the cell. The center of the atoms
+            does not move.
+
+        Raises
+        ------
+        InvalidParameter
+            For a negative temperature, or 0 K with classical statistics, a
+            count that is not a positive integer, a supercell of one atom, or
+            imaginary frequencies at the wave vectors of the supercell.
+        """
+        if not (np.isfinite(temperature) and temperature >= 0):
+            raise InvalidParameter(
+                f"temperature must not be negative, not {temperature!r}"
+            )
+        if temperature == 0 and not quantum:
+            raise InvalidParameter("classical atoms do not move at 0 K")
+        if (
+            isinstance(count, bool)
+            or not isinstance(count, (int, np.integer))
+            or count < 1
+        ):
+            raise InvalidParameter(f"count must be a positive integer, not {count!r}")
+        big = _supercell(self.cell, self.supercell)
+        if len(big) < 2:
+            raise InvalidParameter("the supercell must hold two atoms or more")
+        moved = _translated(self.cell, self.supercell)
+        density = _Gaussian(
+            _expanded(self.force_constants, moved),
+            np.tile(self.__masses, len(moved)),
+            float(temperature),
+            bool(quantum),
+        )
+        if not density.stable:
+            raise InvalidParameter(
+                f"imaginary frequencies down to {density.frequencies[0]:.3g} THz: the "
+                "atoms of an unstable harmonic crystal have no places"
+            )
+        moves = density.draw(np.random.default_rng(seed), int(count))
+        return [big.with_columns(positions=big["positions"] + move) for move in moves]
 
     def __pattern(self, q: np.ndarray, mode: int) -> np.ndarray:
         """(n, 3) complex displacements of the atoms of the first cell in a mode,

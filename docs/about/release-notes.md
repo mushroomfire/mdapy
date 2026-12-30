@@ -42,6 +42,17 @@
   the harmonic phonons. `Phonons.thermal_supercells` returns supercells with random displacements as
   in the harmonic crystal at a temperature, for forces from another program. See [Self-consistent
   phonons](../properties/self-consistent-phonons.md).
+- New: `force_constants` fits force constants of fourth order too, with `cutoff_fourth`, in the same
+  fit as second and third order. The result, `fourth` with its number `parameters_fourth`, is a
+  `FourthOrder`. It is the input for the scattering of four phonons, and `FourthOrder.write` and
+  `read_fourth_order` write and read it as a `FORCE_CONSTANTS_4TH` of FourPhonon. See [Force
+  constants](../properties/force-constants.md#fourth-order).
+- New: `ForceConstants.with_second` takes the second order from another, usually larger supercell than
+  that of third and fourth order. The phonons and the thermal conductivity then use this
+  `supercell_second`. See [Force
+  constants](../properties/force-constants.md#second-order-from-a-larger-supercell).
+- Improved: `force_constants` with third order needs less memory, about half for a crystal of low
+  symmetry.
 - Fixed: `thermal_phonons` and `phonons_from_frames` returned wrong frequencies when the crystal
   as a whole had moved by about half the supercell during the dynamics, as in long simulations of
   few atoms. For 27 atoms of copper after 40 ps, the error was more than 1 THz.

@@ -6,9 +6,8 @@
 """Force constants of a crystal in a supercell, and the FORCE_CONSTANTS files
 of phonopy."""
 
-import itertools
 import os
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -18,6 +17,17 @@ from mdapy._core import neighbor as _search
 from mdapy.analysis._symmetry import _different, _symmetry
 from mdapy.core.system import System
 from mdapy.errors import FileFormatError, InvalidParameter
+from mdapy.properties._clusters import (
+    _cluster_design,
+    _cluster_values,
+    _clusters,
+    _lookup,
+    _operations,
+    _orthogonal,
+    _pair_images,
+    _pair_table,
+)
+from mdapy.properties._fourth_order import FourthOrder
 from mdapy.properties._phonons import (
     Phonons,
     _cell_of,
@@ -26,12 +36,10 @@ from mdapy.properties._phonons import (
     _lattice_points,
     _masses,
     _moves,
-    _reduced,
     _sheet_supercell,
     _supercell,
     _supercell_matrix,
     _translated,
-    _widths,
 )
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 
@@ -40,18 +48,15 @@ from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 _TOLERANCE = 1e-3
 # the most memory in bytes that the basis of a fit may take
 _MEMORY = 2e9
-# pairs this much farther apart in Å than the cutoff are within it, so that
-# a cutoff typed at the distance of a shell holds the whole shell
-_SHELL = 1e-4
-# the cutoff stays this much in Å below half the shortest vector of the
-# supercell, so that each pair has one shortest image
-_MARGIN = 1e-3
+# singular values of a fit below this fraction of the largest are zero: far
+# above rounding, far below those of displacements that determine the fit
+_RANK = 1e-10
 
 
 @dataclass(frozen=True, eq=False, repr=False)
 class ForceConstants:
-    """Second order, and third order, force constants of a crystal in a
-    supercell.
+    """Second order, and third and fourth order, force constants of a crystal
+    in a supercell.
 
     Parameters
     ----------
@@ -73,6 +78,11 @@ class ForceConstants:
         (n, n S, n S, 3, 3, 3) third derivatives of the energy in eV/Å³ with
         respect to the positions of each atom of the cell and of two atoms
         of the supercell, the atoms as for second. Default None.
+    fourth : FourthOrder, optional
+        The fourth order force constants of the cell. Default None.
+    supercell_second : int32 or array_like, optional
+        The supercell of second alone, if it is not that of third. Default
+        None, which means supercell.
 
     Attributes
     ----------
@@ -80,12 +90,17 @@ class ForceConstants:
         The cell of the crystal.
     supercell : numpy.ndarray
         (3, 3) int64 matrix of the supercell; read-only.
+    supercell_second : numpy.ndarray
+        (3, 3) int64 matrix of the supercell of the second order force
+        constants, supercell unless given; read-only.
     second : numpy.ndarray
         (n, n S, 3, 3) float64 second order force constants in eV/Å²;
         read-only.
     third : numpy.ndarray or None
         (n, n S, n S, 3, 3, 3) float64 third order force constants in eV/Å³,
         or None; read-only.
+    fourth : FourthOrder or None
+        The fourth order force constants in eV/Å⁴, or None.
     cutoff : float64 or None
         The cutoff in Å of a fit by ``force_constants`` beyond which the
         force constants are zero; None for every pair of the supercell, or
@@ -100,6 +115,12 @@ class ForceConstants:
     parameters_third : int64 or None
         The number of free third order force constants of a fit; None
         otherwise.
+    cutoff_fourth : float64 or None
+        The cutoff in Å of the fourth order force constants of a fit by
+        ``force_constants``, for four atoms; None otherwise.
+    parameters_fourth : int64 or None
+        The number of free fourth order force constants of a fit; None
+        otherwise.
     error : float64 or None
         The relative error of the forces of a fit by ``force_constants``:
         the norm of the forces less those of the force constants over the
@@ -109,36 +130,47 @@ class ForceConstants:
     ------
     InvalidParameter
         If the box is neither periodic nor that of a sheet, there are no
-        atoms, the supercell is not positive integers or a matrix of them
+        atoms, a supercell is not positive integers or a matrix of them
         with a positive determinant, second or third is not of the shape of
-        the cell and the supercell or not finite, or third would take more
-        than 2 GB.
+        the cell and the supercell or not finite, third would take more
+        than 2 GB, or fourth is not that of a cell of these vectors with so
+        many atoms.
     """
 
     cell: System
     supercell: np.ndarray
     second: np.ndarray
     third: np.ndarray | None = None
+    fourth: FourthOrder | None = field(default=None, kw_only=True)
+    supercell_second: np.ndarray | None = field(default=None, kw_only=True)
     cutoff: float | None = field(default=None, init=False)
     parameters: int | None = field(default=None, init=False)
     cutoff_third: float | None = field(default=None, init=False)
     parameters_third: int | None = field(default=None, init=False)
+    cutoff_fourth: float | None = field(default=None, init=False)
+    parameters_fourth: int | None = field(default=None, init=False)
     error: float | None = field(default=None, init=False)
 
     def __post_init__(self):
         matrix = _matrix(self.cell, self.supercell)
         n, size = len(self.cell), round(np.linalg.det(matrix))
+        larger = matrix
+        if self.supercell_second is not None:
+            larger = _matrix(self.cell, self.supercell_second)
+            larger.flags.writeable = False
+        cells = round(np.linalg.det(larger))
         second = np.array(self.second, dtype=float)
-        if second.shape != (n, n * size, 3, 3):
+        if second.shape != (n, n * cells, 3, 3):
             raise InvalidParameter(
-                f"second must be of shape {(n, n * size, 3, 3)} for {n} atoms in "
-                f"a supercell of {size} cells, not {second.shape}"
+                f"second must be of shape {(n, n * cells, 3, 3)} for {n} atoms in "
+                f"a supercell of {cells} cells, not {second.shape}"
             )
         if not np.isfinite(second).all():
             raise InvalidParameter("second must be finite")
         matrix.flags.writeable = False
         second.flags.writeable = False
         object.__setattr__(self, "supercell", matrix)
+        object.__setattr__(self, "supercell_second", larger)
         object.__setattr__(self, "second", second)
         if self.third is not None:
             count = n * size
@@ -157,9 +189,14 @@ class ForceConstants:
                 raise InvalidParameter("third must be finite")
             third.flags.writeable = False
             object.__setattr__(self, "third", third)
+        if self.fourth is not None and not (
+            isinstance(self.fourth, FourthOrder)
+            and _same_cell(self.fourth.cell, self.cell)
+        ):
+            raise InvalidParameter("fourth must be a FourthOrder of the same cell")
 
     def __repr__(self) -> str:
-        cells = round(np.linalg.det(self.supercell))
+        cells = round(np.linalg.det(self.supercell_second))
         atoms = f"{len(self.cell)} atom" + ("s" if len(self.cell) > 1 else "")
         return f"ForceConstants({atoms}, supercell of {cells} cells)"
 
@@ -177,10 +214,66 @@ class ForceConstants:
         InvalidParameter
             If an atom of the cell has neither element nor mass.
         """
-        return Phonons(self.cell, self.supercell, self.second, _masses(self.cell))
+        return Phonons(
+            self.cell, self.supercell_second, self.second, _masses(self.cell)
+        )
+
+    def with_second(self, other: "ForceConstants | Phonons") -> "ForceConstants":
+        """These force constants with the second order of others, such as
+        those of a larger supercell.
+
+        Parameters
+        ----------
+        other : ForceConstants or Phonons
+            Second order force constants of the same cell in any supercell.
+
+        Returns
+        -------
+        ForceConstants
+            The second order force constants of other in its supercell,
+            ``supercell_second``, with its ``cutoff`` and ``parameters``, and
+            the third and fourth order of these, with the error of their fit.
+
+        Raises
+        ------
+        InvalidParameter
+            If other is neither, or not of the same cell.
+        """
+        if isinstance(other, Phonons):
+            second, supercell = other.force_constants, other.supercell
+        elif isinstance(other, ForceConstants):
+            second, supercell = other.second, other.supercell_second
+        else:
+            raise InvalidParameter(
+                f"with_second needs ForceConstants or Phonons, not {type(other).__name__}"
+            )
+        if not _same_cell(other.cell, self.cell):
+            raise InvalidParameter(
+                "the second order force constants must be those of the same cell, "
+                "its atoms in the same order"
+            )
+        result = ForceConstants(
+            self.cell,
+            self.supercell,
+            second,
+            self.third,
+            fourth=self.fourth,
+            supercell_second=supercell,
+        )
+        for name in (
+            "cutoff_third",
+            "parameters_third",
+            "cutoff_fourth",
+            "parameters_fourth",
+            "error",
+        ):
+            object.__setattr__(result, name, getattr(self, name))
+        for name in ("cutoff", "parameters"):
+            object.__setattr__(result, name, getattr(other, name, None))
+        return result
 
     def write(self, path: str | os.PathLike, *, full: bool = False) -> None:
-        """Writes the force constants in the format of phonopy's
+        """Writes the second order force constants in the format of phonopy's
         FORCE_CONSTANTS, in its order of the atoms of the supercell.
 
         Parameters
@@ -193,7 +286,7 @@ class ForceConstants:
             atoms of the cell, which phonopy reads when its primitive cell is
             the cell. Default False.
         """
-        n, matrix = len(self.cell), self.supercell
+        n, matrix = len(self.cell), self.supercell_second
         size = round(np.linalg.det(matrix))
         ours = _phonopy_atoms(matrix, n)  # mdapy's atom of each of phonopy's
         if full:
@@ -216,6 +309,24 @@ class ForceConstants:
                 )
         with open(path, "w") as f:
             f.write("\n".join(lines) + "\n")
+
+
+def _same_cell(a: System, b: System) -> bool:
+    """Whether two cells have the same vectors and atoms, to the digits of a
+    file."""
+    if len(a) != len(b) or not np.allclose(a.box.matrix, b.box.matrix, atol=1e-4):
+        return False
+    apart = b.box.minimum_image(
+        (a["positions"] - a.box.origin) - (b["positions"] - b.box.origin)
+    )
+    if (np.linalg.norm(apart, axis=1) > _TOLERANCE).any():
+        return False
+    # numbers of kinds are those of one system: the names are compared
+    return all(
+        (a.table[column].to_numpy() == b.table[column].to_numpy()).all()
+        for column in ("element", "type")
+        if column in a.table.columns and column in b.table.columns
+    )
 
 
 def _matrix(cell: System, supercell: int | ArrayLike) -> np.ndarray:
@@ -450,22 +561,6 @@ def displaced_supercells(
     raise InvalidParameter(f'method must be "finite" or "random", not {method!r}')
 
 
-def _orthogonal(matrices: np.ndarray) -> np.ndarray:
-    """The nearest orthogonal matrices, which the Cartesian rotations of
-    spglib's operations are to its tolerance."""
-    u, _, vt = np.linalg.svd(matrices)
-    return u @ vt
-
-
-def _operations(
-    cell: System, symmetry: bool | None
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
-    """The symmetry operations of the cell, found by spglib when wanted: a
-    sheet's in a box periodic along z too; None without symmetry."""
-    sheet = _is_sheet(cell.box, "force constants")
-    return _symmetry(_in_periodic_box(cell) if sheet else cell, symmetry)
-
-
 def _torus_pairs(
     cell: System, matrix: np.ndarray, symmetry: bool | None
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -492,98 +587,6 @@ def _torus_pairs(
     opposite = _cell_of(-repeats, matrix)
     exchanged = second % n * count + opposite[second // n] * n + first
     return first, second, cartesian, np.concatenate([images, exchanged[images]])
-
-
-def _shortest(vectors: np.ndarray) -> float:
-    """The length of the shortest vector of the lattice of these vectors."""
-    reduced = _reduced(vectors)
-    combinations = np.stack(
-        np.meshgrid(*[np.arange(-2, 3)] * 3, indexing="ij"), -1
-    ).reshape(-1, 3)
-    lengths = np.linalg.norm(combinations @ reduced, axis=1)
-    return float(lengths[lengths > 1e-9].min())
-
-
-def _pair_table(
-    cell: System, matrix: np.ndarray, cutoff: float, what: str = "cutoff"
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The pairs of atoms of the crystal no farther apart than the cutoff,
-    the first in the cell: the first atom, the second, and the cell of the
-    second, in units of the cell. The cutoff is at most half the shortest
-    vector of the supercell less a margin, so that each pair is its own
-    shortest image in the supercell."""
-    n = len(cell)
-    box, positions = cell.box.matrix, cell["positions"]
-    sheet = _is_sheet(cell.box, "force constants")
-    big = matrix @ box
-    if sheet:
-        # a sheet has images in its plane only
-        limit = 0.5 * _shortest(np.vstack([big[:2], [0.0, 0.0, 1e6]]))
-    else:
-        limit = 0.5 * _shortest(big)
-    if not 0 < cutoff <= limit - _MARGIN:
-        raise InvalidParameter(
-            f"{what} must be positive and at most {limit - _MARGIN:.4g} Å, half "
-            f"the shortest vector of the supercell less {_MARGIN} Å, not {cutoff!r}"
-        )
-    reach = np.ceil((cutoff + _SHELL) / _widths(box)).astype(int) + 1
-    if sheet:
-        reach[2] = 0
-    grid = np.stack(
-        np.meshgrid(*(np.arange(-r, r + 1) for r in reach), indexing="ij"), -1
-    ).reshape(-1, 3)
-    first, second, cells = [], [], []
-    for a in range(n):
-        vectors = (grid @ box)[:, None, :] + positions[None] - positions[a]
-        g, b = np.nonzero(np.linalg.norm(vectors, axis=2) <= cutoff + _SHELL)
-        first.append(np.full(len(g), a))
-        second.append(b)
-        cells.append(grid[g])
-    return tuple(np.concatenate(x) for x in (first, second, cells))
-
-
-def _lookup(a: np.ndarray, b: np.ndarray, lattice: np.ndarray, n: int):
-    """A function that finds the index of pairs in a table of pairs, by their
-    first atom, second atom and cell of the second; -1 for pairs not in it."""
-    low = lattice.min(axis=0)
-    span = np.ptp(lattice, axis=0) + 1
-
-    def key(a: np.ndarray, b: np.ndarray, cell: np.ndarray) -> np.ndarray:
-        r = cell - low
-        inside = ((r >= 0) & (r < span)).all(axis=-1)
-        k = (((a * n + b) * span[0] + r[..., 0]) * span[1] + r[..., 1]) * span[2] + r[
-            ..., 2
-        ]
-        return np.where(inside, k, -1)
-
-    table = np.full(n * n * int(np.prod(span)), -1, dtype=np.int64)
-    table[key(a, b, lattice)] = np.arange(len(a))
-
-    def find(a: np.ndarray, b: np.ndarray, cell: np.ndarray) -> np.ndarray:
-        k = key(a, b, cell)
-        return np.where(k >= 0, table[np.maximum(k, 0)], -1)
-
-    return find
-
-
-def _pair_images(
-    a: np.ndarray, b: np.ndarray, lattice: np.ndarray, find, operations
-) -> np.ndarray:
-    """(K, P) the pair that each operation takes each pair to."""
-    rotations, _, atoms, shifts = operations
-    images = np.stack(
-        [
-            find(
-                atoms[k, a],
-                atoms[k, b],
-                lattice @ rotations[k].T + shifts[k, b] - shifts[k, a],
-            )
-            for k in range(len(rotations))
-        ]
-    )
-    # distances are kept, so every image is a pair of the table
-    assert (images >= 0).all()
-    return images
 
 
 def _cutoff_pairs(
@@ -744,169 +747,6 @@ def _design(
     return np.concatenate(rows), np.concatenate(values)
 
 
-# the six orders of three atoms
-_PERMUTATIONS = tuple(itertools.permutations(range(3)))
-
-
-@dataclass(frozen=True)
-class _Third:
-    """The free third order force constants of a crystal within a cutoff:
-    its triplets, each two pairs of the pair table with the same first atom
-    in the cell (the first atom, the supercell atom of the second and of the
-    third), the orbits of the triplets with the (m, 27, f) force constants of
-    each free parameter of their representative, components by rows, and the
-    null space of the sum rule."""
-
-    first: np.ndarray
-    second: np.ndarray
-    third: np.ndarray
-    orbits: list
-    null: np.ndarray
-
-
-def _third(
-    cell: System, matrix: np.ndarray, cutoff: float, symmetry: bool | None
-) -> _Third:
-    """The triplets of atoms of the crystal no farther apart than the cutoff
-    each from the others, under every operation of the crystal and the six
-    orders of the three atoms, and the sum rule over the third atom."""
-    n = len(cell)
-    a, b, lattice = _pair_table(cell, matrix, cutoff, "cutoff_third")
-    pairs = len(a)
-    find = _lookup(a, b, lattice, n)
-    vectors = lattice @ cell.box.matrix + cell["positions"][b] - cell["positions"][a]
-    # two pairs of the same first atom whose second atoms are near enough too
-    first, second = [], []
-    for atom in range(n):
-        mine = np.flatnonzero(a == atom)
-        apart = np.linalg.norm(vectors[mine][:, None] - vectors[mine][None], axis=2)
-        i, j = np.nonzero(apart <= cutoff + _SHELL)
-        first.append(mine[i])
-        second.append(mine[j])
-    p, q = np.concatenate(first), np.concatenate(second)
-    order = np.argsort(p * pairs + q)
-    p, q = p[order], q[order]
-    keys = p * pairs + q
-
-    def triplet(p: np.ndarray, q: np.ndarray) -> np.ndarray:
-        at = np.minimum(np.searchsorted(keys, p * pairs + q), len(keys) - 1)
-        # distances are kept, so every image is a triplet of the table
-        assert (keys[at] == p * pairs + q).all()
-        return at
-
-    operations = _kept(_operations(cell, symmetry), np.eye(3), n)
-    images = _pair_images(a, b, lattice, find, operations)
-    turned = np.stack([triplet(images[k, p], images[k, q]) for k in range(len(images))])
-    # the atom and the cell of each of the three atoms, in each order, the
-    # first moved back into the cell
-    members = (
-        (a[p], np.zeros_like(lattice[p])),
-        (b[p], lattice[p]),
-        (b[q], lattice[q]),
-    )
-    reordered = []
-    for permutation in _PERMUTATIONS:
-        (x, lx), (y, ly), (z, lz) = (members[m] for m in permutation)
-        reordered.append(triplet(find(x, y, ly - lx), find(x, z, lz - lx)))
-    maps = np.concatenate([permuted[turned] for permuted in reordered])
-    cartesian = _orthogonal(operations[1])
-    turns = np.einsum("kab,kcd,kef->kacebdf", cartesian, cartesian, cartesian)
-    index = np.arange(27).reshape(3, 3, 3)
-    matrices = np.concatenate(
-        [
-            np.eye(27)[index.transpose(permutation).reshape(-1)]
-            @ turns.reshape(-1, 27, 27)
-            for permutation in _PERMUTATIONS
-        ]
-    )
-    orbits, done = [], np.zeros(len(p), dtype=bool)
-    for r in range(len(p)):
-        if done[r]:
-            continue
-        reached = maps[:, r]
-        projector = matrices[reached == r].mean(axis=0)
-        u, s, _ = np.linalg.svd(projector)
-        free = u[:, s > 0.5]
-        orbit, by = np.unique(reached, return_index=True)
-        done[orbit] = True
-        if free.shape[1]:
-            orbits.append((orbit, matrices[by] @ free))
-    total = sum(block.shape[2] for _, block in orbits)
-    # the sum rule over the third atom, for one pair of each orbit of pairs:
-    # the operations carry it to the others
-    representatives = np.unique(images.min(axis=0))
-    slot = np.full(pairs, -1)
-    slot[representatives] = np.arange(len(representatives))
-    sums = np.zeros((len(representatives), 27, total))
-    column = 0
-    for orbit, block in orbits:
-        width = block.shape[2]
-        mine = slot[p[orbit]] >= 0
-        np.add.at(
-            sums[:, :, column : column + width], slot[p[orbit][mine]], block[mine]
-        )
-        column += width
-    _, s, vt = np.linalg.svd(sums.reshape(-1, total))
-    rank = int((s > 1e-9 * max(1.0, s[0] if len(s) else 0.0)).sum())
-    atoms = _cell_of(lattice, matrix) * n + b  # the atom of the supercell of each pair
-    return _Third(a[p], atoms[p], atoms[q], orbits, vt[rank:].T)
-
-
-def _third_design(
-    cell: System,
-    matrix: np.ndarray,
-    third: _Third,
-    matched: Sequence[tuple[np.ndarray, np.ndarray]],
-) -> np.ndarray:
-    """The forces of each free third order parameter on the atoms of the
-    matched frames, flat over the frames, atoms and axes: minus half the
-    force constants of each triplet times the displacements of its second
-    and third atoms, moved by each cell."""
-    n = len(cell)
-    translated = _translated(cell, matrix)
-    size = len(translated)
-    total = third.null.shape[0]
-    rows = []
-    for u, _ in matched:
-        raw = np.zeros((size, n, 3, total))
-        column = 0
-        for orbit, block in third.orbits:
-            width = block.shape[2]
-            # (S, m, 9) the products of the displacements of the two atoms
-            uj = u[translated[:, third.second[orbit]]]
-            uk = u[translated[:, third.third[orbit]]]
-            products = (uj[..., :, None] * uk[..., None, :]).reshape(
-                size, len(orbit), 9
-            )
-            blocks = block.reshape(len(orbit), 3, 9, width)
-            for atom in np.unique(third.first[orbit]):
-                mine = third.first[orbit] == atom
-                weights = blocks[mine].transpose(1, 3, 0, 2).reshape(3 * width, -1)
-                raw[:, atom, :, column : column + width] += (
-                    products[:, mine].reshape(size, -1) @ weights.T
-                ).reshape(size, 3, width)
-            column += width
-        rows.append(-0.5 * raw.reshape(size * n * 3, total) @ third.null)
-    return np.concatenate(rows)
-
-
-def _dense_third(
-    cell: System, matrix: np.ndarray, third: _Third, solution: np.ndarray
-) -> np.ndarray:
-    """(n, N, N, 3, 3, 3) the third order force constants of the parameters."""
-    n, count = len(cell), len(cell) * round(np.linalg.det(matrix))
-    values = third.null @ solution
-    out = np.zeros((n, count, count, 27))
-    column = 0
-    for orbit, block in third.orbits:
-        width = block.shape[2]
-        out[third.first[orbit], third.second[orbit], third.third[orbit]] = (
-            block @ values[column : column + width]
-        )
-        column += width
-    return out.reshape(n, count, count, 3, 3, 3)
-
-
 def _supercell_of(cell: System, frames: Sequence[System]) -> np.ndarray:
     """The matrix of the supercell of the cell that the box of the first
     frame is."""
@@ -916,16 +756,55 @@ def _supercell_of(cell: System, frames: Sequence[System]) -> np.ndarray:
     return _matrix(cell, np.round(repeats).astype(np.int64))
 
 
+def _fitted(
+    designs: Callable[[slice], Iterator[np.ndarray]],
+    matched: Sequence[tuple[np.ndarray, np.ndarray]],
+    parameters: int,
+    refused: Callable[[int], str],
+) -> tuple[np.ndarray, float]:
+    """The parameters that give the forces of the matched frames best, and
+    the relative error of the forces. ``designs`` gives the forces of each
+    parameter for a slice of the frames, by columns, a part for each order.
+    Only the triangle of the frames so far is kept, which holds all that the
+    fit needs."""
+    rows = matched[0][0].size
+    step = max(1, -(-parameters // rows))
+    triangle = np.zeros((0, parameters + 1))
+    for start in range(0, len(matched), step):
+        part = slice(start, start + step)
+        kept = len(triangle)
+        stacked = np.empty((kept + rows * len(matched[part]), parameters + 1))
+        stacked[:kept] = triangle
+        column = 0
+        for design in designs(part):
+            stacked[kept:, column : column + design.shape[1]] = design
+            column += design.shape[1]
+        stacked[kept:, -1] = np.concatenate([f.reshape(-1) for _, f in matched[part]])
+        triangle = np.linalg.qr(stacked, mode="r")
+    design, forces = triangle[:, :-1], triangle[:, -1]
+    # the columns of the orders differ as the displacements do
+    scale = np.linalg.norm(design, axis=0)
+    scale[scale == 0] = 1.0
+    solution, _, rank, _ = np.linalg.lstsq(design / scale, forces, rcond=_RANK)
+    if rank < parameters:
+        raise InvalidParameter(refused(rank))
+    solution /= scale
+    norm = np.linalg.norm(forces)
+    error = np.linalg.norm(forces - design @ solution) / norm if norm > 0 else 0.0
+    return solution, float(error)
+
+
 def force_constants(
     cell: System,
     frames: Sequence[System],
     *,
     cutoff: float | None = None,
     cutoff_third: float | None = None,
+    cutoff_fourth: float | None = None,
     symmetry: bool | None = None,
 ) -> ForceConstants:
-    """Second order force constants of a crystal, and third order ones,
-    fitted to the forces on atoms displaced in a supercell.
+    """Second order force constants of a crystal, and third and fourth order
+    ones, fitted to the forces on atoms displaced in a supercell.
 
     Parameters
     ----------
@@ -949,6 +828,11 @@ def force_constants(
         the supercell less 1e-3 Å, with every symmetry operation of the
         crystal; they need random displacements, by plus and minus. By
         default second order only.
+    cutoff_fourth : float64, optional
+        With cutoff_third, fit fourth order force constants too, of four
+        atoms each no farther than this from the others, in Å, with the same
+        limit and the same displacements, larger if the forces hold noise.
+        By default none.
     symmetry : bool, optional
         Use the symmetry of the cell, found by spglib, in the fit. Default
         None, which means True.
@@ -967,9 +851,10 @@ def force_constants(
         If the box is neither periodic nor that of a sheet, there are no
         atoms or no frames, a frame is not a supercell of the cell with
         forces, its atoms one at each atom of the supercell, a cutoff is not
-        positive or too long for the supercell, the frames do not determine
-        every free parameter, or the fit or the third order force constants
-        are too large for memory.
+        positive or too long for the supercell, cutoff_fourth is given
+        without cutoff_third, the frames do not determine every free
+        parameter, or the fit or its force constants are too large for
+        memory.
     """
     frames = list(frames)
     if len(cell) == 0:
@@ -978,12 +863,17 @@ def force_constants(
         )
     if not frames:
         raise InvalidParameter("force constants need frames with forces")
+    if cutoff_fourth is not None and cutoff_third is None:
+        raise InvalidParameter(
+            "cutoff_fourth needs cutoff_third: the forces that hold fourth order "
+            "hold third order too"
+        )
     matrix = _supercell_of(cell, frames)
     n, count = len(cell), len(cell) * round(np.linalg.det(matrix))
     if cutoff is not None:
         cutoff = float(cutoff)
     basis, parameters = _basis(cell, matrix, cutoff, symmetry)
-    third, more = None, 0
+    higher = []
     if cutoff_third is not None:
         cutoff_third = float(cutoff_third)
         if n * count * count * 27 * 8 > _MEMORY:
@@ -991,38 +881,64 @@ def force_constants(
                 f"third order force constants of {n} atoms in a supercell of "
                 f"{count} take {n * count * count * 27 * 8 / 1e9:.0f} GB: too many"
             )
-        third = _third(cell, matrix, cutoff_third, symmetry)
-        more = third.null.shape[1]
-    matched = _matched(cell, matrix, frames)
-    design, forces = _design(cell, matrix, basis, matched)
-    if third is not None:
-        design = np.hstack([design, _third_design(cell, matrix, third, matched)])
-    # the columns of the two orders differ as the displacements do
-    scale = np.linalg.norm(design, axis=0)
-    scale[scale == 0] = 1.0
-    solution, _, rank, _ = np.linalg.lstsq(design / scale, forces)
-    if rank < parameters + more:
-        what = "second and third order" if third is not None else "free"
-        raise InvalidParameter(
-            f"the frames determine {rank} of the {parameters + more} {what} force "
-            "constants: displace more atoms, along more directions"
-            + ("; third order needs random displacements" if third is not None else "")
+        higher.append(
+            _clusters(cell, matrix, cutoff_third, symmetry, 3, "cutoff_third", _MEMORY)
         )
-    solution /= scale
+    if cutoff_fourth is not None:
+        cutoff_fourth = float(cutoff_fourth)
+        higher.append(
+            _clusters(
+                cell, matrix, cutoff_fourth, symmetry, 4, "cutoff_fourth", _MEMORY
+            )
+        )
+    numbers = [parameters] + [c.null.shape[1] for c in higher]
+    matched = _matched(cell, matrix, frames)
+
+    def designs(part: slice) -> Iterator[np.ndarray]:
+        yield _design(cell, matrix, basis, matched[part])[0]
+        displacements = np.stack([u for u, _ in matched[part]])
+        for clusters in higher:
+            yield _cluster_design(cell, matrix, clusters, displacements)
+
+    def refused(rank: int) -> str:
+        what = ("free", "second and third order", "second, third and fourth order")
+        more = (
+            "",
+            "; third order needs random displacements",
+            "; third and fourth order need random displacements, in enough frames",
+        )
+        return (
+            f"the frames determine {rank} of the {sum(numbers)} {what[len(higher)]} "
+            "force constants: displace more atoms, along more directions"
+            f"{more[len(higher)]}"
+        )
+
+    solution, error = _fitted(designs, matched, sum(numbers), refused)
+    parts = np.split(solution, np.cumsum(numbers)[:-1])
+    third = fourth = None
+    if len(higher) > 0:
+        clusters = higher[0]
+        third = np.zeros((n, count, count, 3, 3, 3))
+        third[clusters.first, clusters.sites[:, 0], clusters.sites[:, 1]] = (
+            _cluster_values(clusters, parts[1])
+        )
+    if len(higher) > 1:
+        clusters = higher[1]
+        fourth = FourthOrder(
+            cell,
+            np.column_stack([clusters.first, clusters.atoms]),
+            clusters.cells,
+            _cluster_values(clusters, parts[2]),
+        )
     result = ForceConstants(
-        cell,
-        matrix,
-        (basis @ solution[:parameters]).reshape(n, count, 3, 3),
-        None
-        if third is None
-        else _dense_third(cell, matrix, third, solution[parameters:]),
+        cell, matrix, (basis @ parts[0]).reshape(n, count, 3, 3), third, fourth=fourth
     )
-    norm = np.linalg.norm(forces)
-    error = np.linalg.norm(forces - design @ solution) / norm if norm > 0 else 0.0
-    object.__setattr__(result, "cutoff", cutoff)
-    object.__setattr__(result, "parameters", int(parameters))
-    if third is not None:
-        object.__setattr__(result, "cutoff_third", cutoff_third)
-        object.__setattr__(result, "parameters_third", int(more))
-    object.__setattr__(result, "error", float(error))
+    found = {"cutoff": cutoff, "parameters": int(parameters), "error": error}
+    for name, clusters, reach in zip(
+        ("third", "fourth"), higher, (cutoff_third, cutoff_fourth)
+    ):
+        found[f"cutoff_{name}"] = reach
+        found[f"parameters_{name}"] = int(clusters.null.shape[1])
+    for name, value in found.items():
+        object.__setattr__(result, name, value)
     return result

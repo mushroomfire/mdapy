@@ -58,6 +58,9 @@ def _displacements(reference: System, frame: System) -> np.ndarray:
     fractional = reference.box.to_fractional(
         frame["positions"]
     ) - reference.box.to_fractional(reference["positions"])
+    # the crystal may have moved as a whole, in long dynamics by half the box: the
+    # nearest images are those of the displacements from that of one atom
+    fractional -= fractional[:1]
     shifts = (fractional - np.round(fractional)) @ reference.box.matrix
     return shifts - shifts.mean(axis=0)
 

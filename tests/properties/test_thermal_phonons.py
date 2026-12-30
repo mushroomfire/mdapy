@@ -311,3 +311,14 @@ def test_invalid_input(dynamics, potential):
             dynamics,
             100.0,
         )
+
+
+def test_a_crystal_that_drifts_through_the_box(potential):
+    # in long dynamics of a small crystal it moves by more than half the box
+    cell = primitive_cell(relaxed(potential, "fcc"))
+    frames = shaken(cell, potential, (3, 3, 3), 0.05, 12)
+    still = phonons_from_frames(cell, frames, supercell=3).frequencies(Q)
+    drift = 0.5 * (cell.box.matrix * 3).sum(axis=0)
+    moved = [f.with_columns(positions=f["positions"] + drift) for f in frames]
+    moving = phonons_from_frames(cell, moved, supercell=3).frequencies(Q)
+    np.testing.assert_allclose(moving, still, atol=1e-6)

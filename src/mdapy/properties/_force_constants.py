@@ -20,6 +20,7 @@ from mdapy.core.system import System
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.properties._phonons import (
     Phonons,
+    _cell_of,
     _kept,
     _kinds,
     _lattice_points,
@@ -29,6 +30,7 @@ from mdapy.properties._phonons import (
     _sheet_supercell,
     _supercell,
     _supercell_matrix,
+    _translated,
     _widths,
 )
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
@@ -225,25 +227,6 @@ def _matrix(cell: System, supercell: int | ArrayLike) -> np.ndarray:
     if _is_sheet(cell.box, "force constants"):
         return _sheet_supercell(supercell).astype(np.int64)
     return _supercell_matrix(supercell).astype(np.int64)
-
-
-def _cell_of(points: np.ndarray, matrix: np.ndarray) -> np.ndarray:
-    """The index in ``_lattice_points(matrix)`` of the cell that each lattice
-    point, in units of the cell, is a copy of in the supercell."""
-    repeats = _lattice_points(matrix)
-    fractional = points @ np.linalg.inv(matrix)
-    inside = np.round((fractional - np.floor(fractional + 1e-9)) @ matrix).astype(int)
-    span = np.ptp(repeats, axis=0) + 1
-    low = repeats.min(axis=0)
-
-    def key(p: np.ndarray) -> np.ndarray:
-        return ((p[..., 0] - low[0]) * span[1] + p[..., 1] - low[1]) * span[2] + (
-            p[..., 2] - low[2]
-        )
-
-    table = np.full(int(np.prod(span)), -1, dtype=np.int64)
-    table[key(repeats)] = np.arange(len(repeats))
-    return table[key(inside)]
 
 
 def _phonopy_atoms(matrix: np.ndarray, n: int) -> np.ndarray:
@@ -729,16 +712,6 @@ def _matched(
     frame, its atoms matched by position."""
     big = _supercell(cell, matrix)
     return [_displacements(big, frame, k, 1e-4) for k, frame in enumerate(frames)]
-
-
-def _translated(cell: System, matrix: np.ndarray) -> np.ndarray:
-    """(S, N) the atom of the supercell that each atom is, moved by each
-    cell of the supercell."""
-    n = len(cell)
-    points = _lattice_points(matrix)
-    moved = _cell_of(points[:, None, :] + points[None, :, :], matrix)
-    atom = np.arange(n * len(points))
-    return moved[:, atom // n] * n + atom % n
 
 
 def _design(

@@ -67,6 +67,11 @@
   pressure](../properties/elastic-pressure.md).
 - Improved: `force_constants` with third order needs less memory, about half for a crystal of low
   symmetry.
+- Fixed: `elastic_constants`, `thermal_elastic_constants` and `quasi_harmonic` with a potential on
+  the GPU in mixed precision, the default there, often stopped with an error that a relaxation did
+  not converge. They now compute in [double precision](../simulation/gpu.md#precision) on the same
+  GPU. With a `Torch` model in float32, `elastic_constants` relaxes the atoms as far as the rounding
+  of its forces allows.
 - Fixed: `thermal_phonons` and `phonons_from_frames` returned wrong frequencies when the crystal
   as a whole had moved by about half the supercell during the dynamics, as in long simulations of
   few atoms. For 27 atoms of copper after 40 ps, the error was more than 1 THz.

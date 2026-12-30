@@ -19,6 +19,7 @@ from mdapy.calculators._base import (
     CalculatorResult,
     _Part,
     for_small_strains,
+    in_double,
 )
 from mdapy.calculators._mirap import MIRAP
 from mdapy.core.system import System
@@ -129,6 +130,17 @@ class Overlay(Calculator):
         if all(a is b for a, b in zip(parts, self.calculators)):
             return self
         return Overlay(parts)
+
+    # the sum in double precision, once _in_double made it
+    __double: Calculator | None = None
+
+    def _in_double(self) -> Calculator:
+        if self.__double is None:
+            parts = [in_double(p) for p in self.calculators]
+            if all(a is b for a, b in zip(parts, self.calculators)):
+                return self
+            self.__double = Overlay(parts)
+        return self.__double
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

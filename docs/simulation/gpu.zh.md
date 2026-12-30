@@ -107,6 +107,8 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 随机力不影响这个比较。`seed` 相同时，Langevin 动力学在 GPU 和 CPU 上用的是同样的随机数。
 
+有些计算需要的有效位数比混合精度更多。[弹性常数](../properties/elastic-constants.md)（包括[压力下](../properties/elastic-pressure.md)和[有限温度下](../properties/thermal-elastic.md)的弹性常数）和[准谐近似](../properties/quasi-harmonic.md)要把原子弛豫到力非常小，还要比较相差很小的晶胞。这些计算不论势函数的 `precision` 是什么，MDAPY 都在同一块 GPU 上用双精度计算势函数；其中的分子动力学仍使用你选的精度。自己调用 [`minimize`](minimize.md) 时，如果 `max_force` 小于约 1e-5 eV/Å，请用 `precision="double"`，因为混合精度可能达不到。
+
 ## 分子动力学 { #molecular-dynamics }
 
 使用上表中的势函数时，力和时间积分都在 GPU 上计算。[MDAPY 自带的分子动力学](ensembles.md#how-mdapy-integrates)在 CPU 上能做的，在 GPU 上也都能做，包括所有系综（`"nve"`、`"nvt"`、`"npt"`、`"nph"`、`"nphug"` 和 `"msst"`）、所有恒压器、两种恒温器、`movable` 列和各种[控制项](controls.md)。只有[路径积分](pimd.md)不同，它的力在 GPU 上计算，珠子由 CPU 移动。
@@ -129,4 +131,4 @@ GPU 上运行的代码是一个单独的包，只需安装一次，不同显卡�
 
 GPU 上的模拟有多快，见 [GPU 上的分子动力学](../performance/gpu.md)。
 
-<!-- translated from 6fa5e1cec1c4 -->
+<!-- translated from c87f402fc593 -->

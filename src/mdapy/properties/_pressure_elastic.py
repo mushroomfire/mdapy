@@ -12,7 +12,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from mdapy.analysis._symmetry import _rotations, _with_moments
-from mdapy.calculators._base import Calculator, for_small_strains
+from mdapy.calculators._base import Calculator, for_differences
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
@@ -135,7 +135,7 @@ def pressure_elastic_constants(
     if pressures.ndim != 1 or not pressures.size or not np.isfinite(pressures).all():
         raise InvalidParameter("pressures must be one or more finite numbers in GPa")
     # one mesh of k-points along the whole path
-    calculator = for_small_strains(calculator, system)
+    calculator = for_differences(calculator, system)
     rotations = _rotations(_with_moments(system, calculator), symmetry)
     # a cubic crystal beyond its limit stays what it is only in a cubic box
     cell = "isotropic" if _is_cubic(rotations) else "full"

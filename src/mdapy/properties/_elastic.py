@@ -12,7 +12,7 @@ from numpy.typing import ArrayLike
 
 from mdapy import units
 from mdapy.analysis._symmetry import _rotations, _with_moments
-from mdapy.calculators._base import Calculator, for_small_strains
+from mdapy.calculators._base import Calculator, for_differences
 from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -470,6 +470,29 @@ def _check_calculator(calculator: Calculator, relax: bool) -> None:
         )
 
 
+def _noise(calculator: Calculator, system: System) -> float:
+    """The force in eV/Å that a relaxation reaches with a calculator that has no
+    double precision, such as a model of PyTorch in float32; zero for one in
+    double precision. The rounding is what is left of the forces of atoms moved
+    by plus and minus a step so small that their mean is that of the atoms in
+    their places."""
+    if getattr(calculator, "precision", "double") == "double":
+        return 0.0
+    positions = system["positions"]
+    random = np.random.default_rng(0)
+
+    def forces(step: np.ndarray | float) -> np.ndarray:
+        moved = system.with_columns(positions=positions + step)
+        return calculator.compute(moved, ("forces",)).forces
+
+    here, largest = forces(0.0), 0.0
+    for _ in range(4):  # a small cell has few forces to sample
+        step = random.uniform(-1e-5, 1e-5, positions.shape)
+        left = forces(step) + forces(-step) - 2 * here
+        largest = max(largest, float(np.linalg.norm(left, axis=1).max()))
+    return 2 * largest  # the largest of the few samples is not the largest there is
+
+
 def _relaxed_stress(
     strained: System,
     calculator: Calculator,
@@ -491,6 +514,7 @@ def _relaxed_stress(
     if tolerance is None:
         made = np.abs(calculator.compute(strained, ("forces",)).forces).max()
         tolerance = min(max_force, max(_RELATIVE * made, 1e-3 * max_force))
+    tolerance = max(tolerance, _noise(calculator, strained))
     outcome = _minimize.relaxed(
         strained, calculator, max_force=tolerance, max_steps=max_steps
     )
@@ -554,7 +578,7 @@ def elastic_constants(
     if not strain > 0:
         raise InvalidParameter(f"strain must be positive, not {strain!r}")
     _check_calculator(calculator, relax)
-    calculator = for_small_strains(calculator, system)
+    calculator = for_differences(calculator, system)
     crystal = _with_moments(system, calculator)
     rotations = _rotations(_in_periodic_box(crystal) if sheet else crystal, symmetry)
     known: list[tuple[np.ndarray, np.ndarray]] = []  # strains and their stresses

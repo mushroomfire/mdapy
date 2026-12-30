@@ -347,3 +347,35 @@ def test_errors():
         result.pressure_derivatives()
     with pytest.raises(InvalidParameter, match="hydrostatic pressure"):
         result.bulk_modulus_derivative()
+
+
+def test_a_model_in_single_precision():
+    """A model of PyTorch in float32, which has no other precision: its atoms
+    relax down to its noise, measured, instead of never converging."""
+    torch = pytest.importorskip("torch")
+    from mdapy.calculators import Torch
+    from mdapy.properties._elastic import _noise
+
+    class Pairs(torch.nn.Module):
+        elements, cutoff = ("Cu",), CUTOFF
+
+        def forward(self, rij, i, j, types):
+            r = torch.linalg.vector_norm(rij, dim=1)
+            x = torch.exp(-ALPHA * (r - R0))
+            energies = torch.zeros(len(types), dtype=rij.dtype)
+            energies = energies.index_add(0, i, 0.5 * D0 * (x * x - 2.0 * x))
+            slope = D0 * ALPHA * (x - x * x)
+            return energies, (slope / r).unsqueeze(1) * rij
+
+    double, single = Torch(Pairs()), Torch(Pairs(), dtype="float32")
+    crystal = minimize(
+        build_crystal("hcp", 2.6, c=4.25, elements="Cu"), double,
+        cell="full", max_force=1e-8, max_stress=1e-6, max_steps=20000,
+    ).system  # fmt: skip
+    assert _noise(double, crystal) == 0.0
+    assert 1e-7 < _noise(single, crystal) < 1e-5
+    a, b = (elastic_constants(crystal, c).constants for c in (double, single))
+    np.testing.assert_allclose(b, a, rtol=0, atol=0.1)
+    a, b = (third_order_elastic_constants(crystal, c) for c in (double, single))
+    np.testing.assert_allclose(b.second, a.second, rtol=0, atol=0.05)
+    np.testing.assert_allclose(b.third, a.third, rtol=0, atol=5.0)

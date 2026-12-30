@@ -135,6 +135,16 @@ There are two cases to know about:
 Random forces do not change this comparison. For the same `seed`, Langevin dynamics draws the
 same random numbers on the GPU as on the processor.
 
+Some calculations need more digits than mixed precision has. The [elastic
+constants](../properties/elastic-constants.md), also [under
+pressure](../properties/elastic-pressure.md) and [at a
+temperature](../properties/thermal-elastic.md), and the [quasi-harmonic
+approximation](../properties/quasi-harmonic.md) relax atoms very tightly and compare cells that
+differ little. For these MDAPY computes with your potential in double precision on the same GPU,
+whatever its `precision`; molecular dynamics keeps the one you chose. In your own calls of
+[`minimize`](minimize.md), use `precision="double"` for a `max_force` below about 1e-5 eV/Å, which
+mixed precision may not reach.
+
 ## Molecular dynamics
 
 With a potential of the table above, both the forces and the time steps are computed on the

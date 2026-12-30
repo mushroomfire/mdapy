@@ -11,7 +11,7 @@ from itertools import combinations, permutations
 import numpy as np
 
 from mdapy.analysis._symmetry import _rotations, _with_moments
-from mdapy.calculators._base import Calculator, for_small_strains
+from mdapy.calculators._base import Calculator, for_differences
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
@@ -273,7 +273,7 @@ def third_order_elastic_constants(
     if not 0 < strain <= 0.2:
         raise InvalidParameter(f"strain must be between 0 and 0.2, not {strain!r}")
     _check_calculator(calculator, relax)
-    calculator = for_small_strains(calculator, system)
+    calculator = for_differences(calculator, system)
     rotations = _rotations(_with_moments(system, calculator), symmetry)
     # as rotations of the six numbers of a symmetric tensor
     turns = np.einsum(

@@ -4,8 +4,8 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Phonons and force constants: harmonic phonons, band structures, densities of
-states, force constants of second and third order, bond stiffness, and phonons at
-a temperature from molecular dynamics.
+states, unfolding, irreducible representations, force constants of second and third
+order, bond stiffness, and phonons at a temperature from molecular dynamics.
 
 >>> from mdapy.properties.phonons import phonons
 """
@@ -20,6 +20,7 @@ from mdapy.properties._force_constants import (
     force_constants,
     read_force_constants,
 )
+from mdapy.properties._irreps import PhononIrreps
 from mdapy.properties._phonons import (
     BandStructure,
     PhononDOS,
@@ -33,14 +34,17 @@ from mdapy.properties._thermal_phonons import (
     phonons_from_frames,
     thermal_phonons,
 )
+from mdapy.properties._unfolding import UnfoldedPhonons
 
 __all__ = [
     "BandStructure",
     "BondStiffness",
     "ForceConstants",
     "PhononDOS",
+    "PhononIrreps",
     "Phonons",
     "ThermalProperties",
+    "UnfoldedPhonons",
     "bond_stiffness",
     "displaced_supercells",
     "force_constants",

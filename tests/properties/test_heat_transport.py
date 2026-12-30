@@ -22,6 +22,7 @@ from mdapy.calculators import EAM
 from mdapy.elements import mass_variances
 from mdapy.errors import InvalidParameter
 from mdapy.properties import _boltzmann, _conductivity
+from mdapy.properties._boltzmann import _degenerate_means
 from mdapy.properties._phonons import _supercell
 from mdapy.properties.phonons import (
     ForceConstants,
@@ -378,6 +379,8 @@ def lost_energy(constants, monkeypatch, name, even=True, **keywords):
     held = rows.sum()
     for slot, points, coupling in columns:
         rows[slot] -= np.einsum("klm,km->l", coupling[:, 0], energies[points])
+    # modes of one frequency can be mixed at will, only their mean has a meaning
+    rows = np.einsum("qlm,qm->ql", _degenerate_means(result.frequencies), rows)
     return np.abs(rows).sum() / held
 
 
@@ -389,7 +392,7 @@ def test_collisions_conserve_energy(copper, monkeypatch):
     coarse, fine = (
         lost_energy(copper, monkeypatch, name, mesh=mesh) for mesh in (5, 11)
     )
-    assert coarse < 0.06 and fine < 0.3 * coarse
+    assert coarse < 0.005 and fine < 0.3 * coarse
     assert lost_energy(copper, monkeypatch, name, even=False, mesh=5) > 0.3
     name = "gaussian_triplet_weights"
     assert lost_energy(copper, monkeypatch, name, mesh=9, sigma=0.2) < 0.02

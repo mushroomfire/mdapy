@@ -10,6 +10,21 @@
   widths by masses and boundaries (`gamma_masses`, `gamma_boundary`), the `mean_free_paths`, and with
   `by_mean_free_path` and `by_frequency` the parts of the conductivity by path and by frequency.
   `mdapy.elements.mass_variances` returns the variances of natural isotopes and of mixtures.
+- New: `Phonons.unfold` puts the phonons of an alloy, or of a crystal with a defect, on a path
+  through the Brillouin zone of the small ideal cell. Each mode has its spectral weight there,
+  and you also get the part of each element. The result is an `UnfoldedPhonons`, whose
+  `spectral` is the spectral function, and `plot.unfolded_phonons` draws it. See [unfolded
+  phonons](../properties/phonon-unfolding.md).
+- New: `Phonons.irreps` finds the irreducible representations of the modes at a wave vector,
+  with their characters. At Γ it also gives their labels, such as T1u, and tells which modes
+  are infrared or Raman active, in a `PhononIrreps`. See
+  [Phonons](../properties/phonons.md#irreducible-representations).
+- New: `Phonons.displace` returns a supercell with its atoms displaced along one or several
+  modes, to follow an unstable mode to a more stable structure or to show how the atoms
+  vibrate. See [Phonons](../properties/phonons.md#displaced-supercells).
+- Fixed: `Phonons.band_structure` with `connected=True` could jump from one branch to another
+  after a line of the path along which branches have the same frequency, for example from Γ to R in
+  the L1₂ structure. The frequencies themselves were right.
 - Faster: [`thermal_conductivity`](../properties/thermal-conductivity.md) takes 20 to 400 times less
   time on the processor. MDAPY now computes only the scatterings that the symmetry of the crystal
   does not relate to each other, and skips those that cannot conserve the energy. On an Apple M5,

@@ -1006,7 +1006,14 @@ def configuration_coordinate(result: Any, *, ax: Any = None) -> Any:
     return ax
 
 
-def band_structure(result: Any, *, ax: Any = None, color: str | None = None) -> Any:
+def band_structure(
+    result: Any,
+    *,
+    ax: Any = None,
+    color: str | None = None,
+    color_by: str | None = None,
+    cmap: Any = None,
+) -> Any:
     """The phonon frequencies of a
     ``mdapy.properties.phonons.BandStructure`` along its path, with the
     special points marked and labeled.
@@ -1020,17 +1027,34 @@ def band_structure(result: Any, *, ax: Any = None, color: str | None = None) -> 
         The axes.
     color : str, optional
         One color for every branch; by default each branch its own.
+    color_by : str, optional
+        Color the branches by what moves in them, with a color bar from 0 to 1:
+        "longitudinal", "participation_ratio" or an element. The band structure
+        must have been computed with ``parts=True``.
+    cmap : str or matplotlib.colors.Colormap, optional
+        The colormap of ``color_by``. Default from blue for 0 to orange-red
+        for 1.
 
     Returns
     -------
     matplotlib.axes.Axes
         The axes.
+
+    Raises
+    ------
+    InvalidParameter
+        For ``color_by`` with a band structure without parts, an element that the
+        cell does not have, or a ``color`` as well.
     """
+    if color_by is not None:
+        values, label = _band_values(result, color_by, color)
     ax = _axes(ax)
     # a line for each straight piece, so that breaks of the path stay open
     distances, frequencies = result.distances, result.frequencies
     breaks = np.flatnonzero(np.diff(distances) == 0) + 1
-    for k, branch in enumerate(frequencies.T):
+    if color_by is not None:
+        _colored_bands(ax, distances, frequencies, values, breaks, cmap, label)
+    for k, branch in enumerate(frequencies.T if color_by is None else ()):
         options = {"color": color if color is not None else f"C{k % 10}", "lw": 1.0}
         for piece_d, piece_f in zip(
             np.split(distances, breaks), np.split(branch, breaks)
@@ -1043,6 +1067,60 @@ def band_structure(result: Any, *, ax: Any = None, color: str | None = None) -> 
     ax.set_xlim(distances[0], distances[-1])
     ax.set_ylabel("frequency (THz)")
     return ax
+
+
+def _band_values(result: Any, color_by: str, color: Any) -> tuple[np.ndarray, str]:
+    """(P, 3n) values from 0 to 1 of the modes of a band structure and their
+    name."""
+    if color is not None:
+        raise InvalidParameter("give color or color_by, not both")
+    if result.parts is None:
+        raise InvalidParameter(
+            "color_by needs a band structure computed with parts=True"
+        )
+    if color_by == "longitudinal":
+        return result.parts.longitudinal, "longitudinal part"
+    if color_by == "participation_ratio":
+        return result.parts.participation_ratio, "participation ratio"
+    return result.parts.element(color_by), f"part of {color_by}"
+
+
+def _colored_bands(
+    ax: Any,
+    distances: np.ndarray,
+    frequencies: np.ndarray,
+    values: np.ndarray,
+    breaks: np.ndarray,
+    cmap: Any,
+    label: str,
+) -> None:
+    from matplotlib.collections import LineCollection
+    from matplotlib.colors import LinearSegmentedColormap
+
+    if cmap is None:
+        # through a gray darker than the paper, so that every value is seen
+        cmap = LinearSegmentedColormap.from_list(
+            "parts", [COLORS[0], "#a7a3a0", COLORS[3]]
+        )
+    points = np.stack(np.broadcast_arrays(distances[:, None], frequencies), axis=2)
+    lines = np.stack([points[:-1], points[1:]], axis=2)  # (P - 1, 3n, 2, 2)
+    # the mean of the two ends of each piece, that of one where the other, at Γ,
+    # has no value
+    ends = np.stack([values[:-1], values[1:]])
+    known = np.isfinite(ends)
+    shades = np.where(known, ends, 0.0).sum(axis=0) / np.maximum(known.sum(axis=0), 1)
+    inside = np.delete(np.arange(len(lines)), breaks - 1)
+    bands = LineCollection(
+        lines[inside].reshape(-1, 2, 2),
+        array=shades[inside].reshape(-1),
+        cmap=cmap,
+        clim=(0.0, 1.0),
+        lw=1.2,
+        capstyle="round",
+    )
+    ax.add_collection(bands)
+    ax.autoscale_view()
+    ax.figure.colorbar(bands, ax=ax).set_label(label)
 
 
 def phonon_dos(result: Any, *, ax: Any = None, projected: bool = False) -> Any:

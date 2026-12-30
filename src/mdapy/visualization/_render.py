@@ -535,7 +535,8 @@ def render(
         Default light gray.
     vectors : str or array_like, optional
         A column of three components, such as displacement, velocities or
-        forces, or (N, 3) vectors: an arrow for each atom shown.
+        forces, or (N, 3) vectors: an arrow for each atom shown. A column of one
+        component or (N,) values, such as collinear moments, are arrows along z.
     vector_scale : float32, optional
         Length of the arrows in units of the vectors; negative reverses
         them. Default 1.
@@ -857,9 +858,11 @@ def _vector_arrows(
     n = len(system)
     values = system[vectors] if isinstance(vectors, str) else vectors
     values = np.asarray(values, dtype=float)
+    if values.shape == (n,):  # along z, as collinear moments
+        values = values[:, None] * np.array([0.0, 0.0, 1.0])
     if values.shape != (n, 3):
         raise InvalidParameter(
-            f"vectors must be a column of three components or ({n}, 3), "
+            f"vectors must be a column of one or three components, ({n},) or ({n}, 3), "
             f"not shape {values.shape}"
         )
     if not (np.isfinite(scale) and scale != 0):

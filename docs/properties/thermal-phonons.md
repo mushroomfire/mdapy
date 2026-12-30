@@ -72,8 +72,9 @@ with plot.style():
 from their places.*
 
 **When to use it.** The atoms in molecular dynamics are classical. Well below the Debye
-temperature, where quantum effects matter, use harmonic phonons with the [quasi-harmonic
-approximation](quasi-harmonic.md) instead.
+temperature, where quantum effects matter, use [self-consistent
+phonons](self-consistent-phonons.md), or harmonic phonons with the [quasi-harmonic
+approximation](quasi-harmonic.md).
 
 ## Parameters
 

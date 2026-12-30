@@ -189,13 +189,15 @@ cutoff: for copper there are 421 with one shell of neighbors, 1255 with two and 
 three (4.5 Å). The free force constants are 27, 88 and 841. In the example above, `error` is
 0.52 % without fourth order, 0.10 % with one shell and 0.08 % with two.
 
-**Displacement.** The fourth order part of the force grows with the cube of the displacement
-and is therefore small. For a calculator without noise, use about 0.05 Å. Do not go below
-0.02 Å with a potential made of tables, because the fourth derivatives of its splines are not
-smooth. For the forces of DFT, use 0.08 to 0.1 Å. As a test, noise of 1 meV/Å was added to the
-forces of springs between nearest neighbors in fcc, with four random patterns. The fourth
-order force constants were then wrong by 50 % with displacements of 0.04 Å and by 5 % with
-0.08 Å. Without noise, the errors were 0.2 % and 0.9 %.
+**Displacement.** The fourth order part of the force grows with the cube of the displacement and
+is therefore small. For a calculator without noise, use about 0.05 Å. Smaller displacements go
+wrong when a shell of neighbors lies at the cutoff of the potential, because the forces jump a
+little as atoms cross it. This happens in copper with `EAM.zhou`, whose cutoff is at the fifth
+shell: 0.01 Å gives an error of 10 %, but only 0.4 % with a lattice constant of 3.70 Å. For the
+forces of DFT, use 0.08 to 0.1 Å. As a test, noise of 1 meV/Å was added to the forces of springs
+between nearest neighbors in fcc, with four random patterns. The fourth order force constants
+were then wrong by 50 % with displacements of 0.04 Å and by 5 % with 0.08 Å. Without noise, the
+errors were 0.2 % and 0.9 %.
 
 **Number of frames.** There must be enough frames for all free force constants, and noise
 needs several times more. If there are too few, `force_constants` raises `InvalidParameter`

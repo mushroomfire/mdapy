@@ -1340,6 +1340,13 @@ class Phonons:
             list(map(solve, starts))
         return frequencies, modes.reshape(len(q), 3 * n, n, 3) if vectors else None
 
+    @staticmethod
+    def __toward(direction: ArrayLike | None, q: np.ndarray) -> np.ndarray | None:
+        """The direction from which each wave vector is approached."""
+        if direction is None:
+            return None
+        return np.broadcast_to(np.asarray(direction, dtype=float), q.shape)
+
     def frequencies(
         self, q: ArrayLike, *, direction: ArrayLike | None = None
     ) -> np.ndarray:
@@ -1363,15 +1370,13 @@ class Phonons:
             as negative.
         """
         q, single = self.__wave_vectors(q)
-        directions = (
-            None
-            if direction is None
-            else np.broadcast_to(np.asarray(direction, dtype=float), q.shape)
-        )
+        directions = self.__toward(direction, q)
         frequencies, _ = self.__solve(q, vectors=False, directions=directions)
         return frequencies[0] if single else frequencies
 
-    def modes(self, q: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
+    def modes(
+        self, q: ArrayLike, *, direction: ArrayLike | None = None
+    ) -> tuple[np.ndarray, np.ndarray]:
         """Phonon frequencies and polarization vectors at wave vectors.
 
         Parameters
@@ -1379,6 +1384,9 @@ class Phonons:
         q : array_like of float64
             A wave vector or (K, 3) wave vectors, in units of the reciprocal
             lattice vectors of the cell.
+        direction : array_like of float64, optional
+            (3,) the direction from which Γ is approached, as in
+            ``frequencies``.
 
         Returns
         -------
@@ -1391,7 +1399,8 @@ class Phonons:
             root of its mass, times exp(i q · (R + r_b)).
         """
         q, single = self.__wave_vectors(q)
-        frequencies, vectors = self.__solve(q, vectors=True)
+        directions = self.__toward(direction, q)
+        frequencies, vectors = self.__solve(q, vectors=True, directions=directions)
         if single:
             return frequencies[0], vectors[0]
         return frequencies, vectors

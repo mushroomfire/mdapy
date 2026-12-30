@@ -103,6 +103,11 @@ std::vector<double> fold_constants(const CubicBonds& bonds, const CubicTerms& te
                                    const std::complex<double>* vectors,
                                    const Control& control = {});
 
+// The same for any q, in units of the reciprocal lattice vectors.
+std::vector<double> fold_constants_at(const CubicBonds& bonds, const CubicTerms& terms,
+                                      const double* q, const std::complex<double>* vectors,
+                                      const Control& control = {});
+
 // The rates (temperatures x b) of the modes of q: the sum over the pairs q',
 // q'', times (count) each, and over their modes, of |Phi|^2 / (w w' w'') times
 // the deltas weighted by the occupations.
@@ -131,5 +136,42 @@ ScatteringRates three_phonon_rates(const PhononTriplets& triplets, const CubicBo
                                    const std::complex<double>* vectors, const double* occupations,
                                    std::int64_t temperatures, double degenerate,
                                    const Control& control = {});
+
+// The pairs q', q'' of a wave vector q that need not be a point of the mesh.
+// q' is a point of the mesh; the frequencies of q'' are those of a mesh of the
+// same steps through another point, (N x b) as well.
+struct SpectrumPairs {
+    const double* second_frequencies;  // (N x b) ascending in each
+    const double* third_frequencies;   // (N x b)
+    std::int64_t modes;                // b
+    std::int64_t count;
+    const std::int64_t* second;  // (count) q'
+    const std::int64_t* third;   // (count) q'' in its own mesh
+    const double* times;         // (count) how many times each pair counts
+    // (count x b x b) of the modes of q' and of q'', over the square roots of
+    // the masses
+    const std::complex<double>* second_vectors;
+    const std::complex<double>* third_vectors;
+    double live;  // modes at or below this frequency do not scatter
+};
+
+// The rates of three_phonon_rates, not divided by the frequencies of the modes
+// of q, as functions of the frequency: (temperatures x b x (count + own)). The
+// first count values are at the frequencies 0, step, 2 step, ..., each the mean
+// over the frequencies around it, weighed by the triangle that falls to zero at
+// the next, so that the straight lines between them keep the integral of the
+// rate and its first moment however narrow a peak is; the others at the levels,
+// ascending, themselves. The deltas are integrated by linear tetrahedra,
+// corners closer than same one value, or without a star replaced by Gaussians
+// of the width, cut at ten times it and wide against the step, whose rates are
+// those at the frequencies. thermal is, of each temperature, what times a
+// frequency is the energy over kT.
+std::vector<double> three_phonon_spectrum(const SpectrumPairs& pairs, const CubicBonds& bonds,
+                                          const double* folded, const TetrahedronStar* star,
+                                          double same, double width, double step,
+                                          std::int64_t count, const double* levels,
+                                          std::int64_t own, const double* thermal,
+                                          std::int64_t temperatures, double degenerate,
+                                          const Control& control = {});
 
 }  // namespace mdapy::analysis

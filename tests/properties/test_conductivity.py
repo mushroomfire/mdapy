@@ -7,7 +7,8 @@
 irreducible wave vectors give what the whole mesh gives, the widths go as
 the square of the third order and as the temperature where it is high, the
 symmetry of the crystal holds. phono3py on the same force constants is in
-test_conductivity_phono3py.py."""
+test_conductivity_phono3py.py, what else scatters and the direct solution in
+test_heat_transport.py."""
 
 import dataclasses
 
@@ -246,7 +247,7 @@ def test_the_results_cannot_change(copper):
     result = thermal_conductivity(copper, 300.0, mesh=4, sigma=0.3)
     with pytest.raises(dataclasses.FrozenInstanceError):
         result.kappa = None
-    for name in ("kappa", "gamma", "q", "weights", "group_velocities"):
+    for name in ("kappa", "gamma", "q", "weights", "mean_free_paths"):
         with pytest.raises(ValueError):
             getattr(result, name)[0] = 0
 
@@ -288,6 +289,10 @@ def test_errors(copper):
             thermal_conductivity(copper, temperatures, mesh=4, sigma=0.2)
     with pytest.raises(InvalidParameter, match="sigma"):
         thermal_conductivity(copper, [300.0], mesh=4, sigma=0.0)
+    with pytest.raises(InvalidParameter, match="boundary must be positive"):
+        thermal_conductivity(copper, [300.0], mesh=4, boundary=-1.0)
+    with pytest.raises(InvalidParameter, match="method is"):
+        thermal_conductivity(copper, [300.0], mesh=4, method="exact")
     with pytest.raises(InvalidParameter, match="mesh"):
         thermal_conductivity(copper, [300.0], mesh=0, sigma=0.2)
     side = 2.5
@@ -317,9 +322,11 @@ def weights_at(frequencies, counts, star, level):
     levels = np.zeros(bands + 1)
     levels[-1] = level
     where = np.arange(points)
-    joined, _ = analysis.tetrahedron_triplet_weights(
-        still, levels, where, where, 0.0, np.array(counts), **star, same=1e-10
+    star = {**star, "counts": np.array(counts), "same": 1e-10}
+    joined, _, whole = analysis.tetrahedron_triplet_weights(
+        still, levels, where, where, 0.0, **star, whole=False
     )
+    assert whole is None
     assert (joined[..., :-1] == 0).all()  # modes of no frequency
     return joined[:, :bands, bands, bands]
 

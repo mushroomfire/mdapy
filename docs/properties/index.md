@@ -134,6 +134,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
 
 - **[From phonons](thermal-conductivity.md)** From the scattering of three phonons, in the
   relaxation-time approximation. `thermal_conductivity`
+- **[Masses, boundaries and the full solution](heat-transport.md)** Isotopes, alloys, grains
+  and polar crystals, the full Boltzmann equation and coherences. `thermal_conductivity`
 - **[Green–Kubo](green-kubo.md)** From the fluctuations of the heat flux in a crystal or a
   liquid. `green_kubo` · *MD*
 - **[HNEMD](hnemd.md)** From the heat flux of a crystal under a small driving field. `hnemd`
@@ -150,7 +152,7 @@ layer. `green_kubo` can also use LAMMPS.
 
     | Call | What it includes | Cost | Calculators | Use it for |
     |---|---|---|---|---|
-    | `thermal_conductivity` | scattering of three harmonic phonons, in the relaxation-time approximation | force constants of two orders, no dynamics | any | crystals at low and moderate temperature, and the part of each phonon |
+    | `thermal_conductivity` | scattering of three harmonic phonons, in the relaxation-time approximation or with the full Boltzmann equation | force constants of two orders, no dynamics | any | crystals at low and moderate temperature, and the part of each phonon |
     | `green_kubo` | all orders of anharmonicity, in equilibrium | long runs with many seeds, because the integral converges slowly | those listed above, and LAMMPS | crystals and liquids |
     | `hnemd` | all orders, under a field small enough for a linear response | one run for each direction, faster than Green–Kubo | those listed above | crystals |
     | `nemd` | all orders, over a finite length | a long box between two baths. The conductivity grows with its length | any | nanostructures and interfaces, and how the conductivity depends on the length |

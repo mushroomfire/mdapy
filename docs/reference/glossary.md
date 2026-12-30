@@ -261,9 +261,14 @@ the top of the page finds any name.
 | irreducible representation | of the modes at a wave vector: how the modes of one frequency turn into each other under the symmetry operations of the crystal that keep the wave vector; at Γ with a Mulliken label such as T1u: `PhononIrreps`, from `Phonons.irreps`. See [Phonons](../properties/phonons.md#irreducible-representations) |
 | thermal displacements | ⟨u<sub>α</sub>u<sub>β</sub>⟩ (Å²) of each atom of a crystal by its vibrations, with the zero point motion, (T, n, 3, 3), from `Phonons.thermal_displacements` |
 | heat flux | the energy carried through a unit area per unit time by the atoms, (eV Å/ps) times the volume as LAMMPS's `compute heat/flux` gives it; the Green–Kubo conductivity integrates its correlation |
-| `kappa` | thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation, from `thermal_conductivity` |
+| `kappa` | thermal conductivity (W/(m K)), (T, 3, 3), of the phonons in the relaxation-time approximation or by the direct solution, from `thermal_conductivity` |
 | `gamma` | of `ThermalConductivity`: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth |
-| `lifetimes` | of phonons (ps), 1/(4π `gamma`) |
+| `gamma_masses`, `gamma_boundary` | of `ThermalConductivity`: the same as `gamma`, by the different masses of the atoms at one site and by the boundaries of the sample (THz) |
+| `mass_variances` | the variance of the mass at a site of a crystal over the square of its mean, of isotopes or of an alloy; an argument of `thermal_conductivity` and a function of `mdapy.elements` |
+| `lifetimes` | of phonons (ps), 1/(4π γ) with the sum γ of `gamma`, `gamma_masses` and `gamma_boundary` |
+| direct solution | the linearized Boltzmann equation of the phonons solved with the whole collision matrix, where collisions also pass heat on: `thermal_conductivity(method="direct")`. See [Masses, boundaries and the full solution](../properties/heat-transport.md#direct-solution) |
+| `mean_free_paths` | of phonons (Å): the group velocity times the lifetime, or what replaces it in the direct solution, a vector for each mode |
+| coherences, `kappa_coherences` | the heat that waves carry between two modes of one wave vector, in the Wigner formulation (W/(m K)). See [Masses, boundaries and the full solution](../properties/heat-transport.md#coherences) |
 | `sigma` | the width of a Gaussian in the units of what it spreads, THz for frequencies |
 | `thermal_expansion` | volumetric thermal expansion coefficient (1/K) |
 | `bulk_modulus` | isothermal bulk modulus (GPa) |

@@ -275,6 +275,7 @@ plugins:
             Phonons at finite temperature: 有限温度下的声子
             Thermal conductivity: 热导率
             From phonons: 由声子计算
+            Masses, boundaries, full solution: 质量、边界与完整求解
             Green–Kubo: Green–Kubo
             HNEMD: HNEMD
             NEMD: NEMD
@@ -872,6 +873,7 @@ nav:
           - Phonons at finite temperature: properties/thermal-phonons.md
       - Thermal conductivity:
           - From phonons: properties/thermal-conductivity.md
+          - Masses, boundaries, full solution: properties/heat-transport.md
           - Green–Kubo: properties/green-kubo.md
           - HNEMD: properties/hnemd.md
           - NEMD: properties/nemd.md

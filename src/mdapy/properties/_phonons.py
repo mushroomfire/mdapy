@@ -1469,6 +1469,23 @@ class Phonons:
                 out[start + k] = v
         return out[0] if single else out
 
+    def _velocity_operator(
+        self, q: np.ndarray, frequencies: np.ndarray, vectors: np.ndarray
+    ) -> np.ndarray:
+        """(K, 3, 3n, 3n) the derivative by the Cartesian wave vector of the
+        square root of the dynamical matrix between the modes at wave vectors
+        (K, 3), of frequencies (K, 3n) in THz and polarization vectors
+        (K, 3n, 3n), in Å/ps: on its diagonal the group velocities; zero for
+        modes without a frequency."""
+        out = np.zeros((len(q), 3, *frequencies.shape[1:] * 2), dtype=complex)
+        for k in range(len(q)):
+            moving = frequencies[k] > _SAME_VELOCITY
+            sums = frequencies[k][:, None] + frequencies[k]
+            sums = np.where(moving[:, None] & moving, sums, np.inf)
+            along = vectors[k].conj() @ self.__derivatives(q[k : k + 1])[0]
+            out[k] = 2 * np.pi * _THZ**2 * (along @ vectors[k].T) / sums
+        return out
+
     def gruneisen(
         self, q: ArrayLike, *, smaller: "Phonons", larger: "Phonons"
     ) -> np.ndarray:

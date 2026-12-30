@@ -3,23 +3,35 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The lattice thermal conductivity of a crystal in the relaxation-time
-approximation, from its second and third order force constants."""
+"""The lattice thermal conductivity of a crystal from its second and third
+order force constants, by the Boltzmann equation of its phonons in the
+relaxation-time approximation or solved directly."""
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import KW_ONLY, dataclass, field
 
 import numpy as np
+import polars as pl
 from numpy.typing import ArrayLike
 
 from mdapy import units
 from mdapy._core import analysis as _scattering
 from mdapy.analysis._symmetry import _rotations
+from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
+from mdapy.elements import mass_variances as _natural_variances
 from mdapy.errors import Cancelled, InvalidParameter
+from mdapy.properties._boltzmann import (
+    _check_memory,
+    _CollisionMatrix,
+    _degenerate_means,
+    _MassDisorder,
+    _wigner,
+)
 from mdapy.properties._force_constants import ForceConstants
 from mdapy.properties._phonons import (
     _SAME_VELOCITY,
+    Phonons,
     _masses,
     _repeat,
     _supercell,
@@ -40,16 +52,24 @@ _ELEMENTS = 4_000_000
 
 @dataclass(frozen=True, eq=False, repr=False)
 class ThermalConductivity:
-    """The lattice thermal conductivity of a crystal in the relaxation-time
-    approximation, with the phonons of the irreducible wave vectors of the
+    """The lattice thermal conductivity of a crystal from the linearized
+    Boltzmann equation of its phonons, in the relaxation-time approximation or
+    solved directly, with the phonons of the irreducible wave vectors of the
     mesh.
 
     Attributes
     ----------
+    method : str
+        ``"relaxation"`` or ``"direct"``, that of ``kappa``.
     temperatures : numpy.ndarray
         (T,) float64 temperatures in K.
     kappa : numpy.ndarray
-        (T, 3, 3) float64 thermal conductivity in W/(m K).
+        (T, 3, 3) float64 thermal conductivity in W/(m K), of the heat that
+        the phonons carry with their group velocities.
+    kappa_coherences : numpy.ndarray
+        (T, 3, 3) float64 what the coherences between two modes of one wave
+        vector add to ``kappa`` in the Wigner formulation, in W/(m K), with
+        the lifetimes of the modes.
     q : numpy.ndarray
         (Q, 3) float64 the irreducible wave vectors of the mesh, in units of
         the reciprocal lattice vectors of the cell.
@@ -63,11 +83,22 @@ class ThermalConductivity:
     gamma : numpy.ndarray
         (T, Q, 3n) float64 the imaginary part of the self energy of each
         mode by three-phonon scattering, half its linewidth, in THz.
+    gamma_masses : numpy.ndarray
+        (Q, 3n) float64 that by the different masses of the atoms at one
+        site, in THz; zero without ``mass_variances``.
+    gamma_boundary : numpy.ndarray
+        (Q, 3n) float64 that by boundaries, in THz; zero without
+        ``boundary``.
     lifetimes : numpy.ndarray
-        (T, Q, 3n) float64 lifetimes in ps, 1/(4π gamma); infinite for modes
-        that do not scatter.
+        (T, Q, 3n) float64 lifetimes in ps, 1/(4π gamma) with the sum of the
+        three; infinite for modes that do not scatter.
     heat_capacities : numpy.ndarray
         (T, Q, 3n) float64 heat capacity of each mode in eV/K.
+    mean_free_paths : numpy.ndarray
+        (T, Q, 3n, 3) float64 the mean free displacement of each mode in Å:
+        its group velocity times its lifetime in the relaxation-time
+        approximation, what stands for that in the direct solution. Zero for
+        modes that do not scatter.
     """
 
     temperatures: np.ndarray
@@ -79,16 +110,97 @@ class ThermalConductivity:
     gamma: np.ndarray
     lifetimes: np.ndarray
     heat_capacities: np.ndarray
+    _: KW_ONLY
+    # with defaults for code that makes one of the arrays before 2.4 alone
+    method: str = "relaxation"
+    kappa_coherences: np.ndarray | None = None
+    gamma_masses: np.ndarray | None = None
+    gamma_boundary: np.ndarray | None = None
+    mean_free_paths: np.ndarray | None = None
+    # (T, Q, 3n, 3, 3) that sum to kappa
+    _mode_kappa: np.ndarray | None = field(init=False, default=None)
 
     def __post_init__(self):
         for name in self.__dataclass_fields__:
-            getattr(self, name).flags.writeable = False
+            value = getattr(self, name)
+            if isinstance(value, np.ndarray):
+                value.flags.writeable = False
 
     def __repr__(self) -> str:
         return (
             f"ThermalConductivity({len(self.temperatures)} temperatures, "
             f"{len(self.q)} irreducible wave vectors)"
         )
+
+    def by_mean_free_path(
+        self, lengths: ArrayLike | None = None
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """The part of ``kappa`` of the modes whose mean free path, the
+        length of their ``mean_free_paths``, is no longer than each length.
+
+        Parameters
+        ----------
+        lengths : array_like of float64, optional
+            (M,) lengths in Å; by default 200 from the shortest to the
+            longest mean free path at any temperature, equally spaced in
+            their logarithm.
+
+        Returns
+        -------
+        lengths : numpy.ndarray
+            (M,) float64 the lengths in Å.
+        kappa : numpy.ndarray
+            (T, M, 3, 3) float64 the conductivity in W/(m K).
+        """
+        paths = np.linalg.norm(self.mean_free_paths, axis=-1)
+        if lengths is None:
+            moving = paths[paths > 0]
+            if len(moving) == 0:
+                raise InvalidParameter("no mode has a mean free path: give lengths")
+            lengths = np.geomspace(moving.min(), moving.max(), 200)
+            lengths[-1] = moving.max()  # to the last bit
+        return self.__accumulated(paths, lengths, "lengths")
+
+    def by_frequency(
+        self, frequencies: ArrayLike | None = None
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """The part of ``kappa`` of the modes whose frequency is no higher
+        than each frequency.
+
+        Parameters
+        ----------
+        frequencies : array_like of float64, optional
+            (M,) frequencies in THz; by default 200 from zero to the highest
+            of the crystal.
+
+        Returns
+        -------
+        frequencies : numpy.ndarray
+            (M,) float64 the frequencies in THz.
+        kappa : numpy.ndarray
+            (T, M, 3, 3) float64 the conductivity in W/(m K).
+        """
+        if frequencies is None:
+            frequencies = np.linspace(0.0, self.frequencies.max(), 200)
+        every = np.broadcast_to(self.frequencies, self.gamma.shape)
+        return self.__accumulated(every, frequencies, "frequencies")
+
+    def __accumulated(
+        self, values: np.ndarray, limits: ArrayLike, name: str
+    ) -> tuple[np.ndarray, np.ndarray]:
+        limits = np.array(limits, dtype=float)
+        if limits.ndim != 1 or not np.isfinite(limits).all():
+            raise InvalidParameter(f"{name} must be a list of numbers")
+        out = np.zeros((len(self.temperatures), len(limits), 3, 3))
+        for t in range(len(out)):
+            order = np.argsort(values[t], axis=None)
+            sums = np.zeros((len(order) + 1, 3, 3))
+            np.cumsum(
+                self._mode_kappa[t].reshape(-1, 3, 3)[order], axis=0, out=sums[1:]
+            )
+            below = values[t].reshape(-1)[order]
+            out[t] = sums[np.searchsorted(below, limits, side="right")]
+        return limits, out
 
 
 def _irreducible(
@@ -166,7 +278,7 @@ def _tetrahedra_around(counts: np.ndarray, reciprocal: np.ndarray) -> np.ndarray
 
 def _tetrahedron_star(
     counts: np.ndarray, reciprocal: np.ndarray, rotations: np.ndarray
-) -> dict[str, np.ndarray]:
+) -> dict[str, np.ndarray | float]:
     """The tetrahedra around a mesh point turned by every rotation, those sets
     of 24 that differ once each, so that the weights keep the symmetry, as
     the kernel takes them: the steps to the points around, the corners of
@@ -188,6 +300,8 @@ def _tetrahedron_star(
     steps = sorted({step for tetrahedron in times for step in tetrahedron})
     place = {step: k for k, step in enumerate(steps)}
     return {
+        "counts": np.asarray(counts, dtype=np.int64),
+        "same": _SAME_VERTEX,
         "steps": np.array(steps, dtype=np.int64),
         "corners": np.array([[place[s] for s in t] for t in times], dtype=np.int64),
         "times": np.array(list(times.values()), dtype=float),
@@ -247,18 +361,51 @@ def _cubic(
     )
 
 
+def _variances(
+    cell: System, mass_variances: bool | Mapping[str, float] | ArrayLike | None
+) -> np.ndarray | None:
+    """(n,) the variance of the mass at each site of a cell, relative to its
+    square; None without any."""
+    if mass_variances is None or mass_variances is False:
+        return None
+    if mass_variances is True or isinstance(mass_variances, Mapping):
+        if "element" not in cell.table.columns:
+            raise InvalidParameter(
+                "mass_variances by element need atoms with elements: give one "
+                "number for each atom"
+            )
+        names = cell.table["element"].cast(pl.String).to_list()
+        if mass_variances is True:
+            return _natural_variances(names)
+        missing = sorted(set(names) - set(mass_variances))
+        if missing:
+            raise InvalidParameter(f"mass_variances has no {', '.join(missing)}")
+        mass_variances = [mass_variances[name] for name in names]
+    values = np.array(mass_variances, dtype=float)
+    if values.shape != (len(cell),) or not (values >= 0).all():
+        raise InvalidParameter(
+            f"mass_variances must be True, numbers by element or {len(cell)} "
+            "numbers, not negative"
+        )
+    return values
+
+
 def thermal_conductivity(
     constants: ForceConstants,
     temperatures: ArrayLike,
     *,
     mesh: int | ArrayLike,
+    method: str = "relaxation",
     sigma: float | None = None,
+    phonons: Phonons | None = None,
+    mass_variances: bool | Mapping[str, float] | ArrayLike | None = None,
+    boundary: float | None = None,
     symmetry: bool | None = None,
     progress: Callable[[int, int], None] | None = None,
     cancel: CancelToken | None = None,
 ) -> ThermalConductivity:
-    """The lattice thermal conductivity of a crystal in the relaxation-time
-    approximation, from three-phonon scattering.
+    """The lattice thermal conductivity of a crystal from three-phonon
+    scattering, by the linearized Boltzmann equation of the phonons.
 
     Parameters
     ----------
@@ -271,11 +418,29 @@ def thermal_conductivity(
     mesh : int32 or array_like
         Number of wave vectors along each reciprocal lattice vector, of a
         mesh through Γ.
+    method : str, optional
+        ``"relaxation"``, the default, for the relaxation-time approximation,
+        in which each mode loses its heat by itself, or ``"direct"`` for the
+        solution of the equation with the whole collision matrix.
     sigma : float64, optional
         Width in THz of a Gaussian that stands for the conservation of
         energy in each scattering; by default the linear tetrahedron method,
         with the tetrahedra of every rotation of the crystal and the weights
         averaged over modes of one frequency.
+    phonons : Phonons, optional
+        Phonons of the same cell to take in place of those of the second
+        order force constants, such as those of a polar crystal with its
+        non-analytic correction,
+        ``constants.phonons().with_dielectric(epsilon, born_charges)``.
+    mass_variances : bool, dict of float64 or array_like of float64, optional
+        Scattering by atoms of different masses at one site, as isotopes:
+        the mean of (m / <m> - 1)² of each site. True for natural isotopes,
+        a dict for one number by element, or (n,) numbers, one for each atom
+        of the cell, such as those of ``mdapy.elements.mass_variances``. By
+        default none.
+    boundary : float64, optional
+        Scattering by the boundaries of a sample of this size in Å: each mode
+        at the rate of its group velocity over the size. By default none.
     symmetry : bool, optional
         Compute the irreducible wave vectors only, and average the group
         velocities, with the rotations of the crystal found by spglib.
@@ -299,8 +464,10 @@ def thermal_conductivity(
     InvalidParameter
         If the force constants have no third order, the box is not periodic
         in every direction, an atom has no mass, a temperature is not
-        positive, the mesh is not positive integers, or sigma is not
-        positive.
+        positive, the mesh is not positive integers, the method is none of
+        the two, sigma or boundary is not positive, the phonons are those of
+        another cell, the variances are negative or not those of the atoms,
+        or the collision matrix is too large for the memory of the machine.
     Cancelled
         If cancelled.
     """
@@ -317,24 +484,42 @@ def thermal_conductivity(
     temperatures = np.atleast_1d(np.asarray(temperatures, dtype=float))
     if temperatures.ndim != 1 or not (temperatures > 0).all():
         raise InvalidParameter("temperatures must be positive")
-    if sigma is not None and not sigma > 0:
-        raise InvalidParameter(f"sigma must be positive, not {sigma!r}")
+    if method not in ("relaxation", "direct"):
+        raise InvalidParameter(f'method is "relaxation" or "direct", not {method!r}')
+    direct = method == "direct"
+    for name, value in (("sigma", sigma), ("boundary", boundary)):
+        if value is not None and not value > 0:
+            raise InvalidParameter(f"{name} must be positive, not {value!r}")
+    if phonons is None:
+        phonons = constants.phonons()
+    elif not (
+        len(phonons.cell) == len(cell)
+        and np.allclose(phonons.cell.box.matrix, cell.box.matrix)
+        and np.allclose(phonons.cell["positions"], cell["positions"])
+    ):
+        raise InvalidParameter("phonons must be those of the cell of the constants")
+    variances = _variances(cell, mass_variances)
     counts = _repeat(mesh, "mesh")
-    phonons = constants.phonons()
     masses = _masses(cell) * _AMU
     n = len(cell)
     modes = 3 * n
     reciprocal = 2 * np.pi * np.linalg.inv(cell.box.matrix).T
     rotations = _rotations(cell, symmetry, masses=_masses(cell))
+    if variances is not None and len(rotations) > 1:
+        # rotations that take an atom to one of another variance do not hold
+        rotations = _rotations(cell, symmetry, masses=_masses(cell) * (1 + variances))
     q, first, rotations, images = _irreducible(counts, reciprocal, rotations)
     irreducible, weights = np.unique(first, return_counts=True)
     total = len(q)
+    if direct:
+        _check_memory(len(temperatures), 3 * modes * len(irreducible))
 
     # the phonons of the mesh
     frequencies, vectors = phonons.modes(q)  # THz, (Q, 3n, n, 3)
     # equal frequencies equal to the last bit: a level at the corner of a
     # tetrahedron, such as that of q' = q, lies on one side of it or the other
     frequencies = frequencies[first]
+    polarizations = vectors[irreducible].reshape(-1, modes, modes)
     # the phase of the place of each atom in the cell makes them periodic in q
     phases = np.exp(2j * np.pi * q @ cell.box.to_fractional(cell["positions"]).T)
     vectors = vectors * (phases / np.sqrt(masses))[:, None, :, None]
@@ -356,7 +541,26 @@ def thermal_conductivity(
     )
     grid = np.round(q * counts).astype(np.int64)
     flat_vectors = flat(vectors)
-    rates = np.zeros((len(temperatures), len(irreducible), modes))
+    # from the sums of the kernel, over 1/THz⁴, to THz
+    scale = 18 * np.pi / _HBAR**2 * (_HBAR / 2) ** 3 / 36 / total
+    scale /= (2 * np.pi * 1e12) ** 5
+    gamma = np.zeros((len(temperatures), len(irreducible), modes))
+    gamma_masses = np.zeros((len(irreducible), modes))
+    disorder = matrix = None
+    if variances is not None:
+        disorder = _MassDisorder(
+            frequencies, vectors, variances * masses**2, images, star, sigma
+        )
+    if direct:
+        matrix = _CollisionMatrix(
+            len(temperatures),
+            frequencies,
+            irreducible,
+            first,
+            weights,
+            rotations,
+            images,
+        )
     chunk = max(1, _ELEMENTS // modes**3)
     pieces = sum(
         -(-len(_triplets(index, grid, counts, images)[0]) // chunk)
@@ -373,6 +577,10 @@ def thermal_conductivity(
     check()
     for slot, index in enumerate(irreducible):
         levels = frequencies[index]
+        if disorder is not None:
+            gamma_masses[slot], points, coupling = disorder.scattering(index)
+            if direct:
+                matrix.add(slot, points, coupling[:, None])
         second, third, times = _triplets(index, grid, counts, images)
         folded = _scattering.fold_constants(
             counts, **bonds, **terms, q=index, vectors=flat(vectors[index])
@@ -381,61 +589,89 @@ def thermal_conductivity(
             part = slice(start, start + chunk)
             pairs = (frequencies, levels, second[part], third[part], _SAME_VELOCITY)
             if sigma is None:
-                joined, parted = _scattering.tetrahedron_triplet_weights(
-                    *pairs, counts, **star, same=_SAME_VERTEX
+                deltas = _scattering.tetrahedron_triplet_weights(
+                    *pairs, **star, whole=direct
                 )
             else:
-                joined, parted = _scattering.gaussian_triplet_weights(*pairs, sigma)
-            rates[:, slot] += _scattering.three_phonon_rates(
+                deltas = _scattering.gaussian_triplet_weights(*pairs, sigma, direct)
+            rates, to_second, to_third = _scattering.three_phonon_rates(
                 *pairs,
                 counts,
                 **bonds,
                 folded=folded,
-                joined=joined,
-                parted=parted,
+                joined=deltas[0],
+                parted=deltas[1],
+                whole=deltas[2],
                 times=times[part],
                 vectors=flat_vectors,
                 occupations=occupation,
                 degenerate=_SAME_VELOCITY,
-            ).reshape(len(temperatures), modes)
+            )
+            gamma[:, slot] += scale * rates
+            if direct:
+                many = (scale * times[part])[:, None, None, None]
+                matrix.add(slot, second[part], many * to_second)
+                matrix.add(slot, third[part], many * to_third)
             done += 1
             check()
-    # of 1/THz⁴ to s⁴
-    rates /= (2 * np.pi * 1e12) ** 4
-    gamma = rates * (18 * np.pi / _HBAR**2) * (_HBAR / 2) ** 3 / 36 / total
-    gamma /= 2 * np.pi * 1e12  # THz
     # modes of one frequency share their width
     reduced = frequencies[irreducible]
-    for slot in range(len(irreducible)):
-        apart = np.flatnonzero(np.diff(reduced[slot]) >= _SAME_VELOCITY) + 1
-        for same in np.split(np.arange(modes), apart):
-            gamma[:, slot, same] = gamma[:, slot, same].mean(axis=1, keepdims=True)
+    gamma = np.einsum("qlm,tqm->tql", _degenerate_means(reduced), gamma)
 
     velocities = phonons.group_velocities(q[irreducible], symmetry=symmetry)
-    alive = live[irreducible][None] & (gamma > 0)
-    lifetimes = np.where(alive, 1 / (4 * np.pi * np.where(alive, gamma, 1.0)), np.inf)
+    gamma_boundary = np.zeros((len(irreducible), modes))
+    if boundary is not None:
+        gamma_boundary = np.linalg.norm(velocities, axis=2) / (4 * np.pi * boundary)
+    widths = gamma + gamma_masses + gamma_boundary
+    alive = live[irreducible][None] & (widths > 0)
+    lifetimes = np.where(alive, 1 / (4 * np.pi * np.where(alive, widths, 1.0)), np.inf)
     x = x_[:, irreducible]
     heat = np.where(
-        live[irreducible][None], _KB * x**2 * np.exp(x) / np.expm1(x) ** 2, 0.0
+        live[irreducible][None], _KB / _EV * x**2 * np.exp(x) / np.expm1(x) ** 2, 0.0
     )
-    # v v over the rotations, as the wave vectors of the orbit hold them
-    v = velocities * 100  # m/s
-    pairs = np.einsum("rab,qmb,rcd,qmd->qmac", rotations, v, rotations, v) / len(
-        rotations
+    if direct:
+        paths = matrix.solve(
+            temperatures, np.where(alive, widths, 0.0), heat, velocities
+        )
+    else:
+        paths = velocities * np.where(alive, lifetimes, 0.0)[..., None]
+    # over the rotations, as the wave vectors of the orbit hold them
+    turned = np.einsum("rab,rcd->acbd", rotations, rotations) / len(rotations)
+    turned = 0.5 * (turned + turned.transpose(1, 0, 2, 3))
+    # eV/(K ps Å) to W/(m K)
+    unit = _EV * 1e22 / (total * abs(np.linalg.det(cell.box.matrix)))
+    carried = unit * weights[:, None] * heat  # (T, Q, 3n)
+    mode_kappa = np.einsum(
+        "tqm,qmb,tqmd,acbd->tqmac", carried, velocities, paths, turned, optimize=True
     )
-    seconds = np.where(alive, lifetimes, 0.0) * 1e-12
-    volume = abs(np.linalg.det(cell.box.matrix)) * 1e-30
-    kappa = np.einsum("q,tqm,qmac,tqm->tac", weights, heat, pairs, seconds) / (
-        total * volume
+    # the whole of the Wigner formulation less what the group velocities and
+    # the lifetimes hold
+    spread = np.einsum(
+        "tqm,qmb,qmd,tqm->tbd",
+        carried,
+        velocities,
+        velocities,
+        np.where(alive, lifetimes, 0.0),
+        optimize=True,
     )
-    return ThermalConductivity(
+    operator = phonons._velocity_operator(q[irreducible], reduced, polarizations)
+    wigner = _wigner(reduced, operator, np.where(alive, widths, 0.0), carried)
+    result = ThermalConductivity(
+        method=method,
         temperatures=temperatures,
-        kappa=kappa,
+        kappa=mode_kappa.sum(axis=(1, 2)),
+        kappa_coherences=np.einsum("acbd,tbd->tac", turned, wigner - spread),
         q=q[irreducible],
         weights=weights.astype(np.int64),
         frequencies=reduced,
         group_velocities=velocities,
         gamma=gamma,
+        gamma_masses=gamma_masses,
+        gamma_boundary=gamma_boundary,
         lifetimes=lifetimes,
-        heat_capacities=heat / _EV,
+        heat_capacities=heat,
+        mean_free_paths=paths,
     )
+    mode_kappa.flags.writeable = False
+    object.__setattr__(result, "_mode_kappa", mode_kappa)
+    return result

@@ -253,6 +253,8 @@
 | `gibbs_energy` | 每原子 Gibbs 能（eV），含静态能量、振动自由能和压强乘体积 |
 | `free_energy` | Helmholtz 自由能（eV）；`ThermalProperties` 中为振动的自由能，含零点能 |
 | 模式 Grüneisen 参数（mode Grüneisen parameter） | 模式的 −(V/ω) dω/dV，来自 `Phonons.gruneisen` |
+| 声子反折叠（unfolded phonons） | 把超胞（合金或含缺陷晶体）的模式放到小晶胞布里渊区中的路径上，每个模式在该处带有谱权重：`UnfoldedPhonons`，来自 `Phonons.unfold`。详见[声子反折叠](../properties/phonon-unfolding.md) |
+| 不可约表示（irreducible representation） | 一个波矢处的模式：同一频率的模式在保持该波矢的晶体对称操作下怎样互相变换；在 Γ 处带有 Mulliken 标记，例如 T1u：`PhononIrreps`，来自 `Phonons.irreps`。详见[声子](../properties/phonons.md#irreducible-representations) |
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
 | `kappa` | 声子在弛豫时间近似下的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
@@ -585,4 +587,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 59188e012dc5 -->
+<!-- translated from 76077b7a40dd -->

@@ -652,6 +652,12 @@ _SPIN_SPECTRA = {
 }
 
 
+def _edges(at: np.ndarray) -> np.ndarray:
+    """The edges of the cells of a map around the points at, ascending: the
+    middles between them, and the first and the last point."""
+    return np.concatenate([at[:1], 0.5 * (at[1:] + at[:-1]), at[-1:]])
+
+
 def dynamic_structure_factor(
     result: Any,
     quantity: str = "s",
@@ -711,18 +717,13 @@ def dynamic_structure_factor(
     else:
         x = np.arange(len(waves), dtype=float)
     y = result.frequencies if unit == "THz" else result.energies
-
-    def edges(at: np.ndarray) -> np.ndarray:
-        middle = 0.5 * (at[1:] + at[:-1])
-        return np.concatenate([at[:1], middle, at[-1:]])
-
-    ends = edges(x) if len(x) > 1 else np.array([x[0] - 0.5, x[0] + 0.5])
+    ends = _edges(x) if len(x) > 1 else np.array([x[0] - 0.5, x[0] + 0.5])
     if vmax is None:
         vmax = float(np.nanmax(values))
     norm = LogNorm(vmax * 1e-4, vmax, clip=True) if log else Normalize(0.0, vmax)
     ax = _axes(ax)
     image = ax.pcolormesh(
-        ends, edges(y), values.T, cmap=cmap, norm=norm, rasterized=True
+        ends, _edges(y), values.T, cmap=cmap, norm=norm, rasterized=True
     )
     ax.figure.colorbar(image, ax=ax).set_label(spectra[quantity])
     if waves.labels is not None:
@@ -1169,6 +1170,62 @@ def unfolded_bands(
         ax.legend(
             loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=2, borderaxespad=0.2
         )
+    return ax
+
+
+def unfolded_phonons(
+    result: Any,
+    *,
+    ax: Any = None,
+    frequencies: Any = None,
+    sigma: float = 0.1,
+    element: str | None = None,
+    vmax: float | None = None,
+    cmap: str = "viridis",
+) -> Any:
+    """The spectral function of the phonons of a supercell along the path of a
+    primitive cell, a ``mdapy.properties.phonons.UnfoldedPhonons``, as a map of
+    colors, the frequencies upward, with the special points marked and labeled.
+
+    Parameters
+    ----------
+    result : UnfoldedPhonons
+        The unfolded phonons.
+    ax : matplotlib.axes.Axes, optional
+        The axes.
+    frequencies : array_like of float64, optional
+        The frequencies in THz of the map. Default 501 from 0, or a little
+        below the lowest imaginary frequency, to a little above the highest.
+    sigma : float64, optional
+        Width in THz of a Gaussian for each mode. Default 0.1.
+    element : str, optional
+        The part of the atoms of this element alone; where it is negative it
+        has the color of 0.
+    vmax : float64, optional
+        The value of the last color. Default the largest value.
+    cmap : str, optional
+        The colormap. Default "viridis".
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes.
+    """
+    if frequencies is None:
+        low, high = float(result.frequencies.min()), float(result.frequencies.max())
+        y = np.linspace(1.05 * low if low < -0.01 else 0.0, 1.03 * high, 501)
+    else:
+        y = np.asarray(frequencies, dtype=float)
+    values = result.spectral(y, sigma, element=element)
+    ax = _axes(ax)
+    image = ax.pcolormesh(_edges(result.distances), _edges(y), values.T, cmap=cmap,
+                          vmin=0.0, vmax=vmax, rasterized=True)  # fmt: skip
+    ax.figure.colorbar(image, ax=ax).set_label("spectral function (1/THz)")
+    for x, _ in result.labels:
+        ax.axvline(x, color="0.75", lw=0.5)
+    ax.set_xticks([x for x, _ in result.labels], [name for _, name in result.labels])
+    ax.set_xlim(result.distances[0], result.distances[-1])
+    ax.set_ylabel("frequency (THz)")
     return ax
 
 

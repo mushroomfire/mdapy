@@ -285,6 +285,20 @@ def test_connected_branches_cross():
         np.testing.assert_array_equal(np.argsort(bands.frequencies[43]), np.arange(3))
 
 
+def test_connected_branches_after_lines_of_equal_frequencies():
+    """Branches that are equal along whole lines stay smooth on the next ones."""
+    potential = EAM.zhou(["Cu", "Au"])
+    cell = build_crystal("l1_2", 3.75, elements=("Cu", "Au"))
+    result = phonons(cell, potential, supercell=2)
+    x, m, r = [0, 0.5, 0], [0.5, 0.5, 0], [0.5, 0.5, 0.5]
+    path = [[("Γ", [0, 0, 0]), ("X", x), ("M", m), ("Γ", [0, 0, 0]), ("R", r)]]
+    joined = result.band_structure(path, points=51, connected=True).frequencies
+    plain = result.band_structure(path, points=51).frequencies
+    np.testing.assert_allclose(np.sort(joined, axis=1), plain, atol=1e-6)
+    step = np.abs(np.diff(plain, axis=0)).max()
+    assert np.abs(np.diff(joined, axis=0)).max() < 1.5 * step
+
+
 @pytest.mark.parametrize(
     "structure, a, lattice",
     [("fcc", 3.6, "fcc"), ("bcc", 3.0, "bcc"), ("hcp", 3.0, "hexagonal")],

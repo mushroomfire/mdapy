@@ -269,6 +269,7 @@ plugins:
             Elastic constants from molecular dynamics: 由分子动力学计算弹性常数
             Two-dimensional materials: 二维材料
             Phonons: 声子
+            Unfolded phonons: 声子反折叠
             Force constants: 力常数
             Bond stiffness: 键刚度
             Phonons at finite temperature: 有限温度下的声子
@@ -864,6 +865,7 @@ nav:
           - Two-dimensional materials: properties/sheets.md
       - Phonons:
           - Phonons: properties/phonons.md
+          - Unfolded phonons: properties/phonon-unfolding.md
           - Force constants: properties/force-constants.md
           - Bond stiffness: properties/bond-stiffness.md
           - Phonons at finite temperature: properties/thermal-phonons.md

@@ -8,6 +8,7 @@
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import NamedTuple
 
 import numpy as np
@@ -31,7 +32,16 @@ from mdapy.elements import atomic_masses
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
 from mdapy.properties import _paths
+from mdapy.properties._irreps import PhononIrreps, _irreps
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
+from mdapy.properties._unfolding import (
+    UnfoldedPhonons,
+    _elements,
+    _shared,
+    _sites,
+    _supercell_of,
+    _weights,
+)
 
 # the frequency in THz of an eigenvalue of 1 eV/(Å² amu) of a dynamical matrix
 _THZ = 1 / (2 * np.pi * np.sqrt(units.AMU_A2_PER_PS2_TO_EV))
@@ -245,6 +255,44 @@ def _kinds(system: System) -> np.ndarray:
 def _without_moments(system: System) -> System:
     """The crystal of the atoms, whose lattice names a path of wave vectors."""
     return system.drop("magmoms") if "magmoms" in system.table.columns else system
+
+
+def _sections(
+    cell: System, path: str | Sequence[Sequence[tuple[str, ArrayLike]]]
+) -> list[list[tuple[str, np.ndarray]]]:
+    """The sections of a path through the Brillouin zone of a cell, as
+    ``Phonons.band_structure`` takes it; of a standard path of a sheet those
+    in its plane, cut where they leave it."""
+    if not isinstance(path, str):
+        return _paths.given_path(path)
+    sheet = _is_sheet(cell.box, "phonons")
+    if path == "auto":
+        periodic = _in_periodic_box(cell) if sheet else cell
+        sections = _paths.auto_path(periodic, _kinds(periodic))
+    else:
+        sections = _paths.standard_path(
+            cell.box.matrix, primitive_cell(_without_moments(cell)).box.matrix, path
+        )
+    if not sheet:
+        return sections
+    kept = []
+    for section in sections:
+        piece = []
+        for point in [*section, None]:
+            if point is not None and abs(point[1][2]) < 1e-9:
+                piece.append(point)
+                continue
+            if len(piece) > 1:
+                kept.append(piece)
+            piece = []
+    return kept
+
+
+def _directions(q: np.ndarray, points: int) -> np.ndarray:
+    """(P, 3) the direction of the line of the path that each wave vector is on,
+    from which a polar crystal approaches Γ; each line holds points of them."""
+    lines = q.reshape(-1, points, 3)
+    return np.repeat(lines[:, -1] - lines[:, 0], points, axis=0)
 
 
 def _lattice_basis(rows: np.ndarray) -> np.ndarray:
@@ -706,6 +754,38 @@ def _groups(frequencies: np.ndarray, tolerance: float) -> list[np.ndarray]:
     return [g for g in np.split(np.arange(len(frequencies)), apart) if len(g) > 1]
 
 
+def _aligned(vectors: np.ndarray) -> np.ndarray:
+    """(m, M) the same space as the orthonormal columns vectors (M, m), as rows
+    that do not depend on the choice of them: the projections of the axes that
+    lie most in it, one after the other, each with its component along its
+    axis real and positive."""
+    left = vectors @ vectors.conj().T
+    rows = []
+    for _ in range(vectors.shape[1]):
+        size = np.diag(left).real
+        axis = int(np.flatnonzero(size > (1 - 1e-6) * size.max())[0])
+        row = left[:, axis] / np.sqrt(size[axis])
+        rows.append(row)
+        left = left - np.outer(row, row.conj())
+    return np.array(rows)
+
+
+def _repeating(q: np.ndarray) -> np.ndarray:
+    """(3,) the fewest repeats of the cell along its vectors after which the
+    waves of the wave vectors q (K, 3) come back to where they began."""
+    repeats = [1, 1, 1]
+    for wave in q:
+        for axis, x in enumerate(wave):
+            fraction = Fraction(float(x)).limit_denominator(24)
+            if abs(float(fraction) - x) > 1e-5:
+                raise InvalidParameter(
+                    f"no supercell of up to 24 cells along a vector repeats the wave "
+                    f"vector {tuple(float(v) for v in wave)}: give the supercell"
+                )
+            repeats[axis] = int(np.lcm(repeats[axis], fraction.denominator))
+    return np.array(repeats)
+
+
 def _assigned(overlap: np.ndarray) -> np.ndarray:
     """The mode of each branch, the largest overlaps first, each mode once."""
     count = len(overlap)
@@ -723,8 +803,8 @@ def _connected(
 ) -> np.ndarray:
     """Frequencies along a path, each column one branch followed from point
     to point by the overlap of its polarization vectors; within a set of
-    equal frequencies the vectors mix, so a branch keeps the vector it had
-    before them, and branches that come out of such a set at the start of a
+    equal frequencies the vectors mix, so a branch takes the vector of their
+    space nearest the one it had, and branches that come out of such a set at the start of a
     section are matched as one."""
     count, branches = frequencies.shape
     flat = vectors.reshape(count, branches, -1)
@@ -742,14 +822,18 @@ def _connected(
                 mode[group] = sorted(mode[group], key=lambda m: frequencies[k, m])
             out[k] = frequencies[k, mode]
             equal = _groups(frequencies[k], tolerance)
-            mixed = np.zeros(branches, dtype=bool)
+            before = reference
+            reference = flat[k, mode]
             for group in equal:
-                mixed[np.isin(mode, group)] = True
+                # the vectors of these branches turned into the space of the set,
+                # each as near as it can stay to what it was
+                here = np.isin(mode, group)
+                space = flat[k, group]
+                left, _, right = np.linalg.svd(before[here] @ space.conj().T)
+                reference[here] = left @ right @ space
             was_loose = np.zeros(branches, dtype=bool)
             for group in loose:
                 was_loose[group] = True
-            renew = ~mixed | was_loose
-            reference[renew] = flat[k, mode[renew]]
             loose = [
                 np.flatnonzero(np.isin(mode, group) & was_loose) for group in equal
             ]
@@ -1021,12 +1105,13 @@ class Phonons:
         self.__vectors = np.concatenate(vectors)
         self.__weights = np.concatenate(weights)
         self.__constants = force_constants[self.__a, self.__j].reshape(-1, 9)
-        b = self.__j % n
-        self.__blocks = [
-            (a, c, np.flatnonzero((self.__a == a) & (b == c)))
-            for a in range(n)
-            for c in range(n)
-        ]
+        # the pairs of each two atoms of the cell
+        both = self.__a * n + self.__j % n
+        pairs = np.split(
+            np.argsort(both, kind="stable"),
+            np.cumsum(np.bincount(both, minlength=n * n))[:-1],
+        )
+        self.__blocks = [(*divmod(k, n), here) for k, here in enumerate(pairs)]
         self.__masses = masses
         self.__reciprocal = 2 * np.pi * np.linalg.inv(matrix).T
         self.__reference = reference
@@ -1452,23 +1537,6 @@ class Phonons:
             )
         return out[0] if single else out
 
-    def __in_plane(self, sections: list) -> list:
-        """The sections of a path that lie in the plane of a sheet, cut where
-        they leave it."""
-        if not self.__sheet:
-            return sections
-        kept = []
-        for section in sections:
-            piece = []
-            for point in [*section, None]:
-                if point is not None and abs(point[1][2]) < 1e-9:
-                    piece.append(point)
-                    continue
-                if len(piece) > 1:
-                    kept.append(piece)
-                piece = []
-        return kept
-
     def __mesh_counts(self, mesh: int | ArrayLike) -> np.ndarray:
         """The mesh, one integer meaning the plane of a sheet."""
         if self.__sheet and np.ndim(mesh) == 0:
@@ -1511,26 +1579,10 @@ class Phonons:
             The wave vectors, their distances along the path, the
             frequencies and the labels of the special points.
         """
-        if path == "auto":
-            cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
-            sections = self.__in_plane(_paths.auto_path(cell, _kinds(cell)))
-        elif isinstance(path, str):
-            sections = self.__in_plane(
-                _paths.standard_path(
-                    self.cell.box.matrix,
-                    primitive_cell(_without_moments(self.cell)).box.matrix,
-                    path,
-                )
-            )
-        else:
-            sections = _paths.given_path(path)
         q, distances, labels, starts = _paths.sample(
-            sections, points, self.__reciprocal
+            _sections(self.cell, path), points, self.__reciprocal
         )
-        # each line of the path its own direction, which a polar crystal takes
-        # at Γ
-        lines = q.reshape(-1, int(points), 3)
-        directions = np.repeat(lines[:, -1] - lines[:, 0], int(points), axis=0)
+        directions = _directions(q, int(points))
         if connected:
             frequencies, vectors = self.__solve(q, vectors=True, directions=directions)
             frequencies = _connected(frequencies, vectors, starts, _DEGENERATE)
@@ -1542,6 +1594,226 @@ class Phonons:
             frequencies=frequencies,
             labels=labels,
         )
+
+    def unfold(
+        self,
+        primitive: System,
+        path: str | Sequence[Sequence[tuple[str, ArrayLike]]],
+        *,
+        points: int = 51,
+    ) -> UnfoldedPhonons:
+        """The phonons of a supercell, such as an alloy or a crystal with a
+        defect, unfolded onto a path through the Brillouin zone of a primitive
+        cell: at each wave vector of the path every mode of the supercell,
+        weighed by the part of it that has the translational symmetry of the
+        primitive cell at that wave vector.
+
+        Parameters
+        ----------
+        primitive : System
+            The primitive cell, whose lattice vectors the box of ``cell`` is an
+            integer combination of, with its atoms on the sites of the ideal
+            crystal; its elements and masses do not count but for "auto". Each
+            atom of ``cell`` belongs to the site it is nearest, wherever the
+            crystal as a whole lies.
+        path : str or sequence of sequences of (str, array_like)
+            As ``band_structure``, in the primitive cell: "auto", "sc",
+            "fcc", "bcc" or "hexagonal", or the sections of a path in units
+            of its reciprocal lattice vectors.
+        points : int32, optional
+            Number of wave vectors on each line, its ends included.
+            Default 51.
+
+        Returns
+        -------
+        UnfoldedPhonons
+            The wave vectors, their distances, the frequencies of the
+            supercell, their spectral weights, the part of each element and the
+            labels of the special points.
+
+        Raises
+        ------
+        InvalidParameter
+            For a primitive cell without atoms or of which the box of ``cell``
+            is not a supercell, two atoms nearest the same site, a path as
+            ``band_structure`` refuses it, or fewer than 2 points.
+        """
+        if len(primitive) == 0:
+            raise InvalidParameter("the primitive cell has no atoms")
+        if _is_sheet(primitive.box, "phonons") != self.__sheet:
+            raise InvalidParameter("the primitive cell of a sheet must be a sheet")
+        whole = _supercell_of(self.cell, primitive)
+        base = primitive.box.matrix
+        site, off = _sites(self.cell, primitive, whole, _reduced(base))
+        elements, kind = _elements(self.cell)
+        reciprocal = 2 * np.pi * np.linalg.inv(base).T
+        q, distances, labels, _ = _paths.sample(
+            _sections(primitive, path), points, reciprocal
+        )
+        directions = _directions(q, int(points)) @ whole.T
+        phases = np.exp(1j * (q @ reciprocal) @ off.T)
+        cells = round(abs(np.linalg.det(whole)))
+        modes = 3 * len(self.cell)
+        frequencies = np.empty((len(q), modes))
+        weights = np.empty((len(q), modes, kind.max() + 1))
+        # a few at a time: the vectors of a large cell take much memory
+        chunk = max(1, 2**22 // modes**2)
+        for start in range(0, len(q), chunk):
+            here = slice(start, start + chunk)
+            frequencies[here], vectors = self.__solve(
+                q[here] @ whole.T, vectors=True, directions=directions[here]
+            )
+            weights[here] = _weights(vectors, phases[here], site, kind, cells)
+        for k in range(len(q)):
+            weights[k] = _shared(frequencies[k], weights[k])
+        return UnfoldedPhonons(
+            q=q,
+            distances=distances,
+            frequencies=frequencies,
+            weights=weights.sum(axis=2),
+            projected=weights[:, :, : len(elements)],
+            elements=elements,
+            labels=labels,
+        )
+
+    def irreps(self, q: ArrayLike) -> PhononIrreps:
+        """The irreducible representations of the modes at a wave vector: how
+        many modes have each frequency by symmetry and how they turn into each
+        other under the operations that keep the wave vector; at Γ also their
+        Mulliken labels and which of them light can excite or scatter from.
+
+        Parameters
+        ----------
+        q : array_like of float64
+            (3,) a wave vector in units of the reciprocal lattice vectors of
+            the cell.
+
+        Returns
+        -------
+        PhononIrreps
+            The representations in the order of their frequencies, those of the
+            dynamical matrix averaged over the operations.
+
+        Raises
+        ------
+        InvalidParameter
+            For a wave vector that is not three numbers, or a cell that is not
+            primitive.
+        """
+        q, single = self.__wave_vectors(q)
+        if not single:
+            raise InvalidParameter("irreps takes one wave vector")
+        if np.abs(q - np.round(q)).max() < 1e-5:  # Γ
+            q = np.zeros((1, 3))
+        cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
+        scale = np.abs(self.force_constants).max() / self.__masses.min()
+        return _irreps(cell, q[0], self.__dynamical(q)[0], self.__masses, scale)
+
+    def displace(
+        self,
+        q: ArrayLike,
+        mode: int | ArrayLike,
+        amplitude: float | ArrayLike,
+        *,
+        phase: float | ArrayLike = 0.0,
+        supercell: int | ArrayLike | None = None,
+    ) -> System:
+        """A supercell with its atoms displaced along a mode, or along the sum
+        of several.
+
+        Parameters
+        ----------
+        q : array_like of float64
+            (3,) the wave vector of the mode, or (K, 3) those of K modes, in
+            units of the reciprocal lattice vectors of the cell.
+        mode : int32 or array_like
+            The mode, or K of them, by its place in ``frequencies(q)``, from 0.
+        amplitude : float64 or array_like
+            How far in Å the atom that moves most along the mode goes from its
+            place; one number, or one for each mode.
+        phase : float64 or array_like, optional
+            The phase of the wave in radians, one number or one for each mode;
+            from 0 to 2π it goes through one period of the vibration.
+            Default 0.
+        supercell : int32 or array_like, optional
+            As that of ``phonons``. Default the fewest repeats of the cell along
+            each of its vectors, up to 24, that hold whole waves.
+
+        Returns
+        -------
+        System
+            The supercell, its atoms cell by cell in the order of ``cell`` with
+            all its columns.
+
+        Raises
+        ------
+        InvalidParameter
+            For wave vectors that are not three numbers each, a mode that is
+            not an integer from 0 to 3n - 1, amplitudes or phases that are not
+            finite, numbers of them that do not match, or a supercell that does
+            not hold whole waves.
+        """
+        q, _ = self.__wave_vectors(q)
+        mode = np.asarray(mode)
+        n = len(self.cell)
+        if (
+            not np.issubdtype(mode.dtype, np.integer)
+            or mode.size == 0
+            or not ((mode >= 0) & (mode < 3 * n)).all()
+        ):
+            raise InvalidParameter(f"mode must be an integer from 0 to {3 * n - 1}")
+        try:
+            amplitude = np.asarray(amplitude, dtype=float)
+            phase = np.asarray(phase, dtype=float)
+            count = np.broadcast_shapes(
+                (len(q),), mode.shape, amplitude.shape, phase.shape
+            )
+            q = np.broadcast_to(q, (*count, 3))
+        except ValueError:
+            raise InvalidParameter(
+                "q, mode, amplitude and phase must be of one mode or of the same "
+                "number of modes"
+            ) from None
+        if not np.isfinite(amplitude).all() or not np.isfinite(phase).all():
+            raise InvalidParameter("amplitude and phase must be finite")
+        mode, amplitude, phase = (
+            np.broadcast_to(x, count) for x in (mode, amplitude, phase)
+        )
+        if supercell is None:
+            supercell = _repeating(q)
+        matrix = (_sheet_supercell if self.__sheet else _supercell_matrix)(supercell)
+        waves = q @ matrix.T
+        if np.abs(waves - np.round(waves)).max() > 1e-4:
+            raise InvalidParameter("the supercell does not hold whole waves of q")
+        repeats = _lattice_points(matrix)
+        moved = np.zeros((len(repeats), n, 3))
+        for wave, m, size, angle in zip(q, mode, amplitude, phase):
+            along = self.__pattern(wave, int(m))
+            # the largest displacement of each atom over a period, half the long
+            # axis of its ellipse
+            squared = (np.abs(along) ** 2).sum(axis=1)
+            reach = np.sqrt((squared + np.abs((along**2).sum(axis=1))) / 2)
+            turn = np.exp(1j * (2 * np.pi * repeats @ wave + angle))
+            moved += size / reach.max() * (turn[:, None, None] * along).real
+        made = _supercell(self.cell, matrix)
+        return made.with_columns(positions=made["positions"] + moved.reshape(-1, 3))
+
+    def __pattern(self, q: np.ndarray, mode: int) -> np.ndarray:
+        """(n, 3) complex displacements of the atoms of the first cell in a mode,
+        those of the cell at R turned by exp(i q · R): of modes of one frequency
+        those of ``_aligned``, and real where the wave is its own opposite."""
+        n = len(self.cell)
+        places = np.repeat(self.cell["positions"], 3, axis=0)
+        phases = np.exp(1j * places @ (q @ self.__reciprocal))
+        matrix = phases[:, None] * self.__dynamical(q[None])[0] * phases.conj()
+        if np.abs(2 * q - np.round(2 * q)).max() < 1e-9:
+            matrix = matrix.real
+        values, vectors = np.linalg.eigh(matrix)
+        frequencies = np.sign(values) * np.sqrt(np.abs(values)) * _THZ
+        group = np.cumsum(np.concatenate([[0], np.diff(frequencies) > _DEGENERATE]))
+        same = np.flatnonzero(group == group[mode])
+        vector = _aligned(vectors[:, same])[mode - same[0]]
+        return vector.reshape(n, 3) / np.sqrt(self.__masses)[:, None]
 
     def __on_mesh(self, mesh, vectors: bool, stable: bool):
         q = _mesh(mesh)

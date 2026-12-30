@@ -86,6 +86,9 @@ with plot.style():
 | `thermal(temperatures, *, mesh=20)` | `ThermalProperties` | 振动的[热力学性质](#thermodynamic-properties) |
 | `gruneisen(q, *, smaller, larger)` | (3n,) 或 (K, 3n) float64 | [模式 Grüneisen 参数](#mode-gruneisen-parameters)，由较小体积和较大体积下的声子得到 |
 | `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | 每个原子沿每对坐标轴的[位移](#thermal-displacements)之积的平均值，单位 Å² |
+| `unfold(primitive, path, *, points=51)` | `UnfoldedPhonons` | 把大晶胞（例如合金）的声子[反折叠到小晶胞的路径上](phonon-unfolding.md) |
+| `irreps(q)` | `PhononIrreps` | 一个波矢处各模式的[不可约表示](#irreducible-representations)，在 Γ 处还有标记 |
+| `displace(q, mode, amplitude, *, phase=0.0, supercell=None)` | `System` | [原子沿一个模式位移](#displaced-supercells)后的超胞 |
 | `with_dielectric(epsilon, born_charges)` | `Phonons` | 同样的声子，加上[极性晶体](#polar-crystals)的修正 |
 | `epsilon`、`born_charges` | (3, 3) 和 (n, 3, 3) float64 或 `None` | 上述修正所用的介电张量和 Born 有效电荷 |
 
@@ -206,6 +209,127 @@ intensities = polar.infrared_intensities(response.born_charges)  # e²/amu
 
 1 e²/amu 等于 974.9 km/mol，后者是分子常用的单位。这些强度对应没有 LO-TO 劈裂的频率，也就是红外吸收的频率。如果几个模式的频率相同，只有它们的强度之和有意义。如果电荷之和为零，晶体平移的强度为零；因此，平移的强度反映了电荷之和偏离零的程度。
 
+### 不可约表示 { #irreducible-representations }
+
+哪些模式频率相同，哪些能在红外光谱或拉曼光谱中看到，都由对称性决定。`irreps` 按不可约表示（irreducible representation）把一个波矢处的模式分类。下面是有序合金 Cu<sub>3</sub>Au 在 Γ 处的例子：
+
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import EAM
+from mdapy.properties.phonons import phonons
+from mdapy.simulation import minimize
+from mdapy.visualization import plot
+
+eam = EAM.zhou(["Cu", "Au"])
+ordered = minimize(
+    build_crystal("l1_2", 3.75, elements=["Cu", "Au"]), eam, cell="isotropic"
+).system  # Cu3Au
+vibrations = phonons(ordered, eam)
+irreps = vibrations.irreps([0, 0, 0])
+irreps.labels  # ("T1u", "T1u", "T2u", "T1u")
+irreps.frequencies  # THz: 0, 3.5, 4.3, 6.7
+irreps.dimensions  # 3 modes each
+irreps.infrared  # False、True、False、True
+
+path = [[("X", (0, 0.5, 0)), ("Γ", (0, 0, 0)), ("R", (0.5, 0.5, 0.5))]]
+bands = vibrations.band_structure(path)
+with plot.style():
+    fig, ax = plot.figure("single")
+    plot.band_structure(bands, ax=ax, color="0.4")
+    gamma = bands.labels[1][0]  # its distance along the path
+    for label, frequency in zip(irreps.labels, irreps.frequencies):
+        ax.annotate(label, (gamma, frequency), (4, 4), textcoords="offset points")
+    plot.save(fig, "images/phonon-irreps", formats=("png",))
+```
+
+![有序铜金合金的声子谱和 Γ 处各模式的标记](images/phonon-irreps.png)
+
+*L1<sub>2</sub> 结构的 Cu<sub>3</sub>Au 的声子谱，图中标出了 Γ 处每组三个模式的标记。红外光能激发上面的两组 T1u，不能激发 T2u。频率为零的 T1u 是晶体的平移。*
+
+`irreps` 返回一个 `PhononIrreps`。表中 I 是表示的个数，G 是保持波矢不变的对称操作数：
+
+| 属性 | 类型 | 含义 |
+|---|---|---|
+| `q` | (3,) float64 | 波矢 |
+| `frequencies` | (I,) float64 | 每个表示的频率，单位 THz，按升序排列 |
+| `dimensions` | (I,) int64 | 每个表示包含几个模式，对称性使这些模式频率相同 |
+| `first` | (I,) int64 | 这些模式中的第一个在 `frequencies(q)` 中的索引，其余的紧随其后 |
+| `labels` | str 的元组或 `None` | Γ 处的 Mulliken 标记，例如 `"T1u"` |
+| `infrared`、`raman` | (I,) bool 或 `None` | 对称性是否允许红外光激发这些模式，是否允许它们散射光（拉曼）。只在 Γ 处给出。晶体的平移两者都不算 |
+| `characters` | (I, G) complex128 | 每个表示对每个操作的特征标 |
+| `point_group` | str | 保持波矢不变的旋转所构成的群，用 Hermann–Mauguin 符号表示 |
+| `rotations` | (G, 3, 3) float64 | 这些旋转，用笛卡尔坐标表示 |
+| `translations` | (G, 3) float64 | 每个旋转所带的平移，单位 Å |
+
+**标记。** 字母 A 和 B 表示一个模式，E 表示两个，T 表示三个。哪些模式叫 B1，哪些叫 B2，取决于坐标轴的选择。MDAPY 采用国际晶体学表的坐标轴，选择与 phonopy 相同。如果晶体有主轴，下标为 1 的模式在垂直于主轴的二次轴下不变号；如果群中没有这样的轴，则在包含主轴的镜面下不变号。这样的轴或镜面有两类时，看沿 **a** 的轴，或垂直于 **a** 的镜面。在正交晶体中，B1、B2 和 B3 分别在沿 **c**、**b** 和 **a** 的二次轴下不变号；在 mm2 群中，B1 在垂直于 **b** 的镜面下不变号。有些论文中这些标记是对调的。
+
+**其他波矢。** 在 Γ 以外，可以得到特征标和维数，但没有标记。如果晶体有螺旋轴或滑移面，布里渊区边界上的特征标包含分数平移的相位。时间反演可能使两个表示的频率相同，这时它们作为两项列出。
+
+**“允许”的含义。** 对称性只说明一个模式能不能有活性。它吸收得多强，要由 [Born 有效电荷](#infrared-intensities)计算。
+
+晶胞必须是[原胞](#primitive-cell)，原子要位于对称的位置上，误差不超过 1e-5 Å。MDAPY 先把动力学矩阵对所有对称操作取平均，消除有限差分的微小误差，再给模式分类。因此这里的频率可能与 `frequencies` 的略有不同。如果带有[极性晶体](#polar-crystals)的修正，Γ 处的模式不含 LO-TO 劈裂。
+
+### 让原子沿一个模式位移 { #displaced-supercells }
+
+虚频说明，原子沿这个模式移动时能量会降低。要找到更稳定的结构，可以让原子沿它位移，再弛豫。`displace` 返回原子位移后的超胞。下面的例子中，bcc 镍在布里渊区的 N 点不稳定：
+
+```python
+import numpy as np
+from mdapy.build import build_crystal
+from mdapy.calculators import EAM
+from mdapy.properties.phonons import phonons, primitive_cell
+from mdapy.simulation import minimize
+from mdapy.visualization import plot
+
+eam = EAM.zhou(["Ni"])
+crystal = build_crystal("bcc", 2.8, elements="Ni")
+bcc = primitive_cell(minimize(crystal, eam, cell="isotropic").system)
+unstable = phonons(bcc, eam)
+n = [0.5, 0, 0]  # bcc 布里渊区的 N 点
+unstable.frequencies(n)  # THz: -2.4, 5.5, 9.2
+
+amplitudes = np.linspace(-0.3, 0.3, 31)  # Å
+moved = [unstable.displace(n, 0, x) for x in amplitudes]  # 每个有两个原子
+energies = np.array([eam.compute(s, ("energy",)).energy / 2 for s in moved])
+with plot.style():
+    fig, ax = plot.figure("single")
+    ax.plot(amplitudes, 1000 * (energies - energies[15]), "o-")
+    ax.set_xlabel("amplitude (Å)")
+    ax.set_ylabel("energy (meV per atom)")
+    plot.save(fig, "images/phonon-displace", formats=("png",))
+
+lower = minimize(moved[20], eam, cell="full", max_steps=5000).system  # hcp
+```
+
+![bcc 镍的能量随不稳定模式的变化](images/phonon-displace.png)
+
+*bcc 镍的原子沿 N 点的不稳定模式位移时的能量，以未位移的晶体为零点。位移增大到 0.18 Å 时，能量降低 10 meV/原子。如果盒子也弛豫，晶体变成 hcp，能量比 bcc 低 67 meV/原子。*
+
+| 参数 | 类型 | 默认值 | 单位 | 含义 |
+|---|---|---|---|---|
+| `q` | (3,) 或 (K, 3) float64 | | | 模式的波矢，或 K 个模式各自的波矢 |
+| `mode` | int32 或 (K,) int32 | | | 模式在 `frequencies(q)` 中的索引，从 0 开始。不稳定的模式排在最前面 |
+| `amplitude` | float64 或 (K,) float64 | | Å | 运动幅度最大的原子的位移 |
+| `phase` | float64 或 (K,) float64 | 0.0 | rad | 振动的相位。从 0 到 2π，原子经历一个周期 |
+| `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 超胞，写法与 [`phonons`](#parameters) 相同，必须含整数个波。默认沿每个矢量重复晶胞，次数取满足这个要求的最小值，至多 24 |
+
+超胞中的原子按晶胞依次排列，每个晶胞内的顺序与原晶胞相同，并保留所有列。
+
+**多个模式。** 给每个模式各写一个值，原子就沿这些模式之和位移，例如 `displace([[0.5, 0, 0], [0, 0.5, 0]], [0, 0], [0.1, 0.1])`。只写一个值时，它对所有模式都适用。
+
+**频率相同的模式**可以任意混合。MDAPY 这样选取混合方式：在模式允许的范围内，运动幅度最大的原子在第一个模式中沿 x 移动，在下一个中沿 y，在第三个中沿 z。结果不随机器而变。
+
+**振幅。** 原子沿直线或椭圆运动。在 Γ 或 N 等波矢处，所有原子在相位为 0 时达到最大位移。在其他波矢处波是行进的，在给定的相位下，可能没有原子正好处于最大位移。
+
+**动画。** 要展示原子怎样振动，可以计算一个周期中的各帧，写入文件用 OVITO 查看，或制作成[视频](../analysis/visualization/movies.md)：
+
+```python
+frames = [
+    unstable.displace(n, 2, 0.3, phase=2 * np.pi * k / 20, supercell=4)
+    for k in range(20)
+]
+```
+
 ### 模式 Grüneisen 参数 { #mode-gruneisen-parameters }
 
 Grüneisen 参数 γ = −(V/ω) dω/dV 说明晶体膨胀时一个模式的频率降低多少。计算它需要体积略小和略大（例如 ±1 %）时的声子，原子的顺序要相同：
@@ -257,7 +381,11 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 - `mesh` 或 `sigma` 不为正；
 - 温度为负，或 `thermal`、`thermal_displacements` 的网格上有低于 −0.01 THz 的虚频。这说明晶体不稳定，或超胞太小；
 - `smaller` 或 `larger` 的原子数不同，或它们的体积不是分别小于和大于这些声子的体积；
-- `epsilon` 的形状不是 (3, 3)，或 `born_charges` 的形状不是 (n, 3, 3)。
+- `epsilon` 的形状不是 (3, 3)，或 `born_charges` 的形状不是 (n, 3, 3)；
+- 给 `irreps` 传入了多个波矢，或晶胞不是原胞；
+- 在 `displace` 中，`mode` 不是 0 到 3n − 1 的整数，波矢、模式、振幅和相位的个数不匹配，振幅或相位不是有限值，超胞不含整数个波，或沿某个矢量重复 24 次以内的超胞都不含整数个波。
+
+`unfold` 的错误列在[它的页面](phonon-unfolding.md#errors)上。
 
 如果文件不是 `band.dat` 的格式，`read_band_structure` 抛出 `FileFormatError`。
 
@@ -311,6 +439,26 @@ $$
 
 其中 $Z^*_{a,\alpha\beta}$ 是原子 $a$ 沿 $\beta$ 移动时晶胞偶极矩沿 $\alpha$ 的变化率（[Gonze 和 Lee (1997)](../reference/references.md#gonze1997)）。
 
+**不可约表示。** 晶体的一个对称操作把点 $\mathbf r$ 移到 $R\mathbf r + \mathbf t$，把原子 $a$ 移到位置 $\mathbf r'$，那里有原子 $b$ 的一个副本。如果这个操作保持波矢不变，即 $R\mathbf q = \mathbf q$，至多相差一个倒格矢，它对极化矢量的作用为
+
+$$
+\mathbf e'_b = R\,\mathbf e_a\, e^{i\mathbf q\cdot(\mathbf r_a - \mathbf r')} .
+$$
+
+同一频率的各个模式构成这些操作的一个表示，特征标就是表示矩阵的迹。平移一个晶格矢量 $\mathbf l$ 对应因子 $e^{-i\mathbf q\cdot\mathbf l}$（[Maradudin 和 Vosko (1968)](../reference/references.md#maradudin1968)）。如果不同表示的模式碰巧频率相同，MDAPY 会把它们分开。在 Γ 处极化矢量为实数，两个互为复共轭的表示算作一个，标记为 E。
+
+在 Γ 处，如果一个模式的表示包含在矢量的表示中，这个模式就有红外活性；如果包含在二阶对称张量的表示中，就有拉曼活性。
+
+**位移后的原子。** 在晶格矢量 $\mathbf R$ 处的晶胞中，原子 $b$ 的位移为
+
+$$
+\mathbf u_b(\mathbf R) = A\,\mathrm{Re}\left[
+\frac{\mathbf w_b}{\sqrt{m_b}}\, e^{i(\mathbf q\cdot\mathbf R + \varphi)}\right],
+\qquad \mathbf w_b = \mathbf e_b\, e^{i\mathbf q\cdot\mathbf r_b},
+$$
+
+其中 $\varphi$ 是 `phase`，因子 $A$ 使运动幅度最大的原子在一个周期中的最大位移等于 `amplitude`。位移很小时，能量升高 $\frac12\omega^2\sum m u^2$，对超胞中的所有原子求和。
+
 **模式 Grüneisen 参数。** 对晶胞体积 $V$ 下本征值为 $\omega^2$、极化矢量为 $\mathbf e$ 的模式，有
 
 $$
@@ -357,4 +505,4 @@ $$
 
 其中 $\mathbf G$ 和 $\mathbf K$ 在面内，位于一个圆内，圆中约有 300 个这样的矢量。$\varepsilon_\parallel$ 是高度为 $c$ 的周期盒子的介电张量的面内分量，$r$ 是薄片的屏蔽长度，它不依赖于 $c$。**K** = 0 的项为零，因此 Γ 处的频率不依赖于方向。
 
-<!-- translated from f57821ffc2e1 -->
+<!-- translated from c07c835b7689 -->

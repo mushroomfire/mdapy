@@ -10,6 +10,7 @@ Axilrod, Teller and Muto, as s-dftd3 computes them."""
 
 import math
 from collections.abc import Iterable, Sequence
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -337,9 +338,8 @@ class D3(Calculator):
         self.__potential = _native.make_d3(*arguments)
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
-            self.__gpu = _gpu.OnDevice(
-                _gpu.cuda().make_d3(*arguments, self.precision), _DEVICE_LIST
-            )
+            make = partial(_gpu.cuda().make_d3, *arguments)
+            self.__gpu = _gpu.OnDevice(make(self.precision), _DEVICE_LIST, make)
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

@@ -152,6 +152,8 @@ class MIRAP(Calculator):
         # the model of the last virtual changes of element on the processor, of
         # the elements kept
         self.__exchanged: tuple[tuple, Any] | None = None
+        # this potential in double precision, once _in_double made it
+        self.__double: MIRAP | None = None
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
             _gpu.cuda()  # the GPU part is installed
@@ -380,19 +382,35 @@ class MIRAP(Calculator):
         the model of the elements of the whole system, its experts merged for
         the composition of the whole, whatever the part holds, as one process
         computes it."""
-        part = copy.copy(self)
+        part = self.__another()
         part.__whole = np.bincount(
             _element_indices(whole, self.elements, "MIRAP"),
             minlength=len(self.elements),
         )
-        part.__key = None
-        part.__lock = threading.Lock()
         # the model of the GPU may still have to be read from the file of
         # this one, which goes with it
         part.__origin = self
-        if self.__gpu is not None:
-            part.__gpu = _gpu.OnDevice(None, self.cutoff)
         return part
+
+    def __another(self) -> "MIRAP":
+        """This potential with a model of its own to build."""
+        other = copy.copy(self)
+        other.__key = other.__double = None
+        other.__lock = threading.Lock()
+        if self.__gpu is not None:
+            other.__gpu = _gpu.OnDevice(None, self.cutoff)
+        return other
+
+    def _in_double(self) -> "MIRAP":
+        if self.precision == "double":
+            return self
+        if self.__double is None:
+            # read before the file of this one can go, which the other shares
+            self.__of_the_gpu()
+            double = self.__another()
+            double.precision = "double"
+            self.__double = double
+        return self.__double
 
     def compute(
         self,

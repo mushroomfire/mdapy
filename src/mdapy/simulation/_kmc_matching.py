@@ -58,15 +58,6 @@ class Motion:
             d = box.minimum_image(d)
         return self.to + d @ self.turn
 
-    def then(self, other: "Motion") -> "Motion":
-        """This motion and other after it."""
-        return Motion(
-            self.turn @ other.turn,
-            self.pivot,
-            other.to + (self.to - other.pivot) @ other.turn,
-            self.local or other.local,
-        )
-
 
 def shift(vector: np.ndarray) -> Motion:
     """The motion that only shifts by a vector."""
@@ -221,7 +212,13 @@ def motions(
         if not fits:
             continue
         near, d = nearest(to + va @ turn, len(la))
-        if np.linalg.norm(to) < tolerance and (d[inner] < tolerance).all():
+        met = np.zeros(len(lb), dtype=bool)
+        met[near[d < tolerance]] = True
+        if (
+            np.linalg.norm(to) < tolerance
+            and (d[inner] < tolerance).all()
+            and met[lb < target.reach - tolerance].all()
+        ):
             yield _preserving(
                 Motion(turn, source.positions[a], target.positions[b] + to), target.box
             )

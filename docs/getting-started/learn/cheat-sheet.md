@@ -166,6 +166,7 @@ conductivity](../../properties/thermal-conductivity.md).
 | the moduli of a polycrystal | `result.bulk_modulus()`, `result.shear_modulus()`, `result.young_modulus()` |
 | a modulus along a direction | `result.young_modulus([1, 1, 1])`, `result.poisson_ratio([1, 0, 0], [0, 1, 0])` |
 | Young's modulus along every direction | `plot.elastic_surface(result)` |
+| elastic constants under pressure | `pressure_elastic_constants(relaxed, potential, [0, 10, 20])` in GPa |
 | elastic constants at a temperature | `md_elastic_constants(relaxed, potential, 300.0)` |
 | phonons | `result = phonons(cell, potential)`, then `result.frequencies([0.5, 0.5, 0.5])` in THz |
 | the bands and the density of states of the phonons | `plot.band_structure(result.band_structure("fcc"))`, `plot.phonon_dos(result.dos(20))` |
@@ -236,7 +237,7 @@ frames](../../mlip/selection.md).
 | `mdapy.calculators` | `EAM`, `MEAM`, `Tersoff`, `MIRAP`, `NEP`, `Overlay`, `D3`, `DFT`, `LAMMPS`, `VASP` and others |
 | `mdapy.simulation` | `MolecularDynamics`, `minimize`, `thermal_velocities`, `set_pka`; the controls in `mdapy.simulation.controls` |
 | `mdapy.properties.defects` | `vacancy_formation_energy`, `interstitial_formation_energy`, `surface_energy`, `stacking_fault_energy`, `grain_boundary_energy`, `stacking_fault_free_energy`, `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels`, `huang_rhys` |
-| `mdapy.properties.elastic` | `elastic_constants`, `thermal_elastic_constants`, `md_elastic_constants` |
+| `mdapy.properties.elastic` | `elastic_constants`, `pressure_elastic_constants`, `third_order_elastic_constants`, `thermal_elastic_constants`, `md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`, `force_constants`, `thermal_phonons`, `bond_stiffness` and others |
 | `mdapy.properties.transport` | `thermal_conductivity`, `green_kubo`, `hnemd`, `nemd` |

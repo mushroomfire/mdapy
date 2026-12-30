@@ -221,6 +221,9 @@ the top of the page finds any name.
 | Name | Meaning |
 |---|---|
 | elastic constants | (6, 6) (GPa) in Voigt order xx, yy, zz, yz, xz, xy |
+| stress–strain coefficients | the elastic constants of a crystal under pressure as the change of its stress per small strain, also called Birch coefficients; they fix the sound velocities, the moduli and the stability, and every function of MDAPY returns them. The second derivatives of the energy with respect to the Lagrangian strain differ from them by the pressure. See [Elastic constants under pressure](../properties/elastic-pressure.md#which-constants-these-are) |
+| elastic constants of third order | (6, 6, 6) (GPa), the third derivatives of the energy per volume with respect to the Lagrangian strain: `ThirdOrderElasticResult.third`, from `third_order_elastic_constants` |
+| mechanical stability | of a crystal, that every small homogeneous strain costs enthalpy: `ElasticResult.is_stable()`; against pressure, `PressureElasticResult.stability`, the smallest eigenvalue of the stress–strain coefficients (GPa), and `stability_limits()` |
 | attempt frequency | of a thermally activated event in harmonic transition state theory, the product of the frequencies of the initial state over that of the stable modes of the saddle point (THz): `VineyardResult.prefactor`, from `vineyard_rate`, whose `rate(temperature)` multiplies it by exp(−barrier / k_B T) |
 | elastic dipole | of a point defect, (3, 3) (eV): minus the volume times the stress it leaves in the box of the perfect crystal, positive for a defect that pushes the crystal apart: `ElasticDipoleResult.dipole`, from `elastic_dipole` |
 | grain boundary energy | the energy a grain boundary adds to the crystal per area (J/m²), least over the translations of the grains and the atoms at the boundary: `GrainBoundaryResult.energy`, from `grain_boundary_energy`. See [Grain boundary energy](../properties/grain-boundary-energy.md) |

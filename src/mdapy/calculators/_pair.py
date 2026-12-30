@@ -9,6 +9,7 @@ Ziegler, Biersack and Littmark, as LAMMPS pair_style lj/cut, morse, ufm and
 zbl."""
 
 from collections.abc import Iterable, Mapping, Sequence
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -141,12 +142,8 @@ class _PairCalculator(Calculator):
         self.__potential = _native.make_pair(self._style, *tables)
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
-            self.__gpu = _gpu.OnDevice(
-                _gpu.cuda().make_pair(
-                    self._style, len(cutoffs), *tables, self.precision
-                ),
-                self.cutoff,
-            )
+            make = partial(_gpu.cuda().make_pair, self._style, len(cutoffs), *tables)
+            self.__gpu = _gpu.OnDevice(make(self.precision), self.cutoff, make)
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""

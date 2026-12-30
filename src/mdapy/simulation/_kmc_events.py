@@ -24,13 +24,13 @@ import warnings
 from collections import Counter, OrderedDict
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
 import polars as pl
 
-from mdapy.calculators._base import Calculator
+from mdapy.calculators._base import Calculator, in_double
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import num_threads
@@ -243,35 +243,21 @@ class _Events:
         return int((counts > 0).sum()), int(counts.sum())
 
 
-class _Moved(Sequence):
-    """The saddle points or the products of a state that a rigid motion takes
-    onto another, made when they are asked for."""
+class _Made(Sequence):
+    """The saddle points, products or directions of a state that a rigid
+    motion made of another, made when they are asked for: a long walk has many
+    such states."""
 
-    def __init__(self, items, energies, source, target, partner, turn):
-        self.__items, self.__energies = items, energies
-        self.__source, self.__target = source, target
-        self.__partner, self.__turn = partner, turn
+    def __init__(self, count: int, make: Callable[[int], Any]):
+        self.__count, self.__make = count, make
 
     def __len__(self) -> int:
-        return len(self.__items)
+        return self.__count
 
     def __getitem__(self, index):
         if isinstance(index, slice):
             return tuple(self[k] for k in range(*index.indices(len(self))))
-        target = self.__target
-        item = self.__items[index]
-        d = _displaced(self.__source, item)[self.__partner] @ self.__turn
-        columns = {"positions": np.asarray(target["positions"]) + d}
-        # what a calculator gives each atom goes with it
-        if "forces" in item.table.columns:
-            forces = np.asarray(item["forces"])
-            columns["forces"] = forces[self.__partner] @ self.__turn
-        if "atomic_energies" in item.table.columns:
-            energies = np.asarray(item["atomic_energies"])
-            columns["atomic_energies"] = energies[self.__partner]
-        return target.with_columns(**columns).with_info(
-            energy=float(self.__energies[index]), virial=None, stress=None
-        )
+        return self.__make(range(self.__count)[index])
 
 
 def _displaced(start: System, system: System) -> np.ndarray:
@@ -333,31 +319,26 @@ class _Crew:
 
 @dataclass
 class _State:
-    # A state with its events: the direction of the dimer at each saddle
-    # point; for each center the rows of the events that its searches found,
-    # with how many found each; the centers, of them those searched here; and
-    # where the others were: the state they were searched in, the motion from
-    # there to here and which they are
+    # A state with its events: the direction of the dimer at each saddle point,
+    # for each center the rows of the events that its searches found, with how
+    # many found each, and the centers
     catalog: EventCatalog
     modes: Sequence
     hits: dict[int, Counter]
     pool: np.ndarray
-    own: np.ndarray
-    origins: list[tuple[int, Motion, np.ndarray]] = field(default_factory=list)
-    distances: np.ndarray | None = None  # (centers, 64), of a state computed
+    distances: np.ndarray | None = None  # (centers, 64), not of a moved state
 
 
 @dataclass
 class _Taken:
     # centers of a new state taken over from an earlier one: the atom there of
-    # each atom here, the turn of the motion, which centers, which atoms have
-    # the same surroundings, and where the centers were searched
+    # each atom here, the turn of the motion, which centers, and which atoms
+    # have the same surroundings
     state: _State
     partner: np.ndarray
     turn: np.ndarray
     centers: np.ndarray
     whole: np.ndarray
-    origin: tuple[int, Motion]
 
 
 class _Finder:
@@ -666,16 +647,6 @@ class _Finder:
             start, pool, events, min(reached, default=0.0), searches, outcomes, made,
             reused,
         )  # fmt: skip
-        # the centers with searches of their own here are searched here; the
-        # others stay where they were
-        for t in taken:
-            topped = np.zeros(len(start), dtype=bool)
-            if fresh["old"]:
-                topped = old
-            kept = t.centers & old & ~topped
-            if kept.any():
-                state.origins.append((*t.origin, kept))
-                state.own &= ~kept
         if here is not None:
             state.distances = here.distances[pool]
         self.states.append(state)
@@ -730,17 +701,16 @@ class _Finder:
             atom: Counter({int(place[row]): n for row, n in rows.items()})
             for atom, rows in events.hits.items()
         }
-        return _State(
-            catalog, tuple(found[k].mode for k in order), hits, pool, pool.copy()
-        )
+        return _State(catalog, tuple(found[k].mode for k in order), hits, pool)
 
     def __rows(self, system: System, atoms: np.ndarray) -> Iterator[np.ndarray]:
         """Of each of the atoms, (3, N, 3) float64 second derivatives of the
         energy in eV/Å², from central differences of the forces."""
         x = np.asarray(system["positions"], dtype=float)
+        calculator = in_double(self.__calculator)
 
         def work(atom: int, stop: Any) -> np.ndarray:
-            lists = _minimize._Neighbors(self.__calculator)
+            lists = _minimize._Neighbors(calculator)
             out = np.empty((3, *x.shape))
             for a in range(3):
                 forces = []
@@ -748,7 +718,7 @@ class _Finder:
                     moved = x.copy()
                     moved[atom, a] += sign * _DIFFERENCE
                     state = system.with_columns(positions=moved)
-                    result = self.__calculator.compute(
+                    result = calculator.compute(
                         state, ("energy", "forces"), neighbors=lists.of(state)
                     )
                     forces.append(np.asarray(result.forces, dtype=float))
@@ -759,8 +729,8 @@ class _Finder:
 
     def __prefactors(self, start: System, events: _Events) -> int:
         """Puts the prefactors of the events that lack one: the one given,
-        or of a relevant event Vineyard's, from the atoms around the one that
-        moves the farthest, the others held. Returns the computations."""
+        or of a relevant event Vineyard's, from every atom or those around the
+        one that moves the farthest, the others held. Returns the computations."""
         given = self.__options["prefactor"]
         if given != "vineyard":
             events.events = [replace(e, prefactor=given) for e in events.events]
@@ -778,7 +748,8 @@ class _Finder:
             hub = np.linalg.norm(d - d.mean(axis=0), axis=1).argmax()
             away = np.linalg.norm(start.box.minimum_image(x - x[hub]), axis=1)
             atoms = np.flatnonzero(
-                (away <= self.__options["prefactor_radius"]) & movable.any(axis=1)
+                (away <= (self.__options["prefactor_radius"] or np.inf))
+                & movable.any(axis=1)
             )
             missing = np.array([a for a in atoms if a not in known], dtype=int)
             known.update(zip(missing.tolist(), list(self.__rows(start, missing))))
@@ -894,43 +865,45 @@ class _Finder:
         partner: np.ndarray,
     ) -> _State:
         state = self.states[index]
-        catalog, energy = state.catalog, float(start.info["energy"])
-        up = energy + catalog.events["barrier"].to_numpy()
-        down = up - catalog.events["reverse_barrier"].to_numpy()
-        there = (catalog.system, start, partner, motion.turn)
-        counts = catalog.events["count"].sum()
-        moved = EventCatalog(
+        there, energy = state.catalog, float(start.info["energy"])
+        up = energy + there.events["barrier"].to_numpy()
+        down = up - there.events["reverse_barrier"].to_numpy()
+
+        def moved(item: System, energy: float) -> System:
+            d = _displaced(there.system, item)[partner] @ motion.turn
+            columns = {"positions": np.asarray(start["positions"]) + d}
+            # what a calculator gives each atom goes with it
+            if "forces" in item.table.columns:
+                forces = np.asarray(item["forces"])
+                columns["forces"] = forces[partner] @ motion.turn
+            if "atomic_energies" in item.table.columns:
+                columns["atomic_energies"] = np.asarray(item["atomic_energies"])[
+                    partner
+                ]
+            return start.with_columns(**columns).with_info(
+                energy=float(energy), virial=None, stress=None
+            )
+
+        catalog = replace(
+            there,
             system=start,
             energy=energy,
-            temperature=catalog.temperature,
-            events=catalog.events,
-            saddles=_Moved(catalog.saddles, up, *there),
-            products=_Moved(catalog.products, down, *there),
-            confidence=catalog.confidence,
+            saddles=_Made(len(up), lambda k: moved(there.saddles[k], up[k])),
+            products=_Made(len(up), lambda k: moved(there.products[k], down[k])),
             searches=0,
             outcomes=dict.fromkeys(_OUTCOMES, 0),
             computations=made,
-            reused=int(counts),
+            reused=int(there.events["count"].sum()),
         )
         hits = {
             int(k): state.hits[int(partner[k])]
             for k in np.flatnonzero(pool)
             if int(partner[k]) in state.hits
         }
-        origins = [
-            (origin, first.then(motion), centers[partner])
-            for origin, first, centers in state.origins
-        ]
-        if state.own.any():
-            origins.append((index, motion, state.own[partner]))
-        return _State(
-            moved,
-            _Turned(state.modes, partner, motion.turn),
-            hits,
-            pool,
-            np.zeros_like(pool),
-            origins,
+        modes = _Made(
+            len(up), lambda k: np.asarray(state.modes[k])[partner] @ motion.turn
         )
+        return _State(catalog, modes, hits, pool)
 
     def __taken(
         self, start: System, here: Surroundings, pool: np.ndarray, last: int | None
@@ -950,26 +923,11 @@ class _Finder:
             by = shift(np.median(d, axis=0) if whole_box else np.zeros(3))
             partner = paired(before, here, by, near)
             whole = covered(before, here, partner)
-            origins = list(state.origins)
-            if state.own.any():
-                origins.append((last, shift(np.zeros(3)), state.own))
-            for origin, first, centers in origins:
-                # against where they were searched, so that small changes do
-                # not add up over the states between
-                motion = first.then(by)
-                still = whole
-                if origin != last:
-                    there = self.__surroundings(origin)
-                    still = whole & covered(
-                        there, here, paired(there, here, motion, near)
-                    )
-                these = rest & still
-                these[these] = centers[partner[these]]
-                if these.any():
-                    rest &= ~these
-                    taken.append(
-                        _Taken(state, partner, by.turn, these, whole, (origin, motion))
-                    )
+            these = pool & whole
+            these[these] = state.pool[partner[these]]
+            if these.any():
+                rest &= ~these
+                taken.append(_Taken(state, partner, by.turn, these, whole))
         distances = here.distances
         while invariant and rest.any():
             atom, own = self.__rarest(distances, np.flatnonzero(rest))
@@ -985,25 +943,22 @@ class _Finder:
         self, here: Surroundings, atom: int, own: np.ndarray, rest: np.ndarray
     ) -> _Taken | None:
         """The centers among rest, atom one of them, that a rigid motion
-        makes of centers searched in an earlier state."""
+        makes of centers of an earlier state."""
         near = self.__options["distance"]
         for index in range(len(self.states) - 1, -1, -1):
             state = self.states[index]
-            if state.distances is None or not state.own.any():
+            if state.distances is None:
                 continue
             alike = np.abs(state.distances - own).max(axis=1) < 2.0 * near
-            others = np.flatnonzero(state.pool)[alike]
-            for other in others[state.own[others]]:
+            for other in np.flatnonzero(state.pool)[alike]:
                 there = self.__surroundings(index)
                 for motion in motions(there, int(other), here, atom, near):
                     partner = paired(there, here, motion, near)
                     whole = covered(there, here, partner)
                     these = rest & whole
-                    these[these] = state.own[partner[these]]
+                    these[these] = state.pool[partner[these]]
                     if these[atom]:
-                        return _Taken(
-                            state, partner, motion.turn, these, whole, (index, motion)
-                        )
+                        return _Taken(state, partner, motion.turn, these, whole)
         return None
 
     def __take_over(
@@ -1100,17 +1055,3 @@ class _Finder:
                     events.hits[int(atom)] = here
         taken[:] = [t for t in taken if t.centers.any()]
         return made
-
-
-class _Turned(Sequence):
-    """The directions of the dimers of a state that a rigid motion takes onto
-    another."""
-
-    def __init__(self, modes: Sequence, partner: np.ndarray, turn: np.ndarray):
-        self.__modes, self.__partner, self.__turn = modes, partner, turn
-
-    def __len__(self) -> int:
-        return len(self.__modes)
-
-    def __getitem__(self, index: int) -> np.ndarray:
-        return np.asarray(self.__modes[index])[self.__partner] @ self.__turn

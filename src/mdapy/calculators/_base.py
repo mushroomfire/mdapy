@@ -5,6 +5,7 @@
 
 """The calculator interface: energies, forces and virials of systems."""
 
+import copy
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -279,6 +280,30 @@ class Calculator(ABC):
         """
         return self
 
+    # this calculator in double precision, once _in_double made it
+    __double: "Calculator | None" = None
+
+    def _in_double(self) -> "Calculator":
+        """This calculator in double precision on the same device, made once and
+        kept, for differences of forces and stresses that lose the digits of
+        single precision: one of MDAPY's potentials on the GPU. This calculator
+        itself where it is in double precision, or has no other."""
+        if self.precision == "double":
+            return self
+        if self.__double is None:
+            parts = {
+                name: type(part)(part.make("double"), part.cutoff, part.make)
+                for name, part in vars(self).items()
+                if getattr(part, "make", None) is not None
+            }
+            if not parts:
+                return self
+            double = copy.copy(self)
+            double.precision = "double"
+            vars(double).update(parts)
+            self.__double = double
+        return self.__double
+
     def _check_properties(self, properties: Iterable[str]) -> frozenset[str]:
         wanted = frozenset(properties) - {
             HEAT_FLUX_TERMS,
@@ -378,3 +403,18 @@ def for_small_strains(calculator: Calculator, system: System) -> Calculator:
     """
     own = getattr(calculator, "_for_small_strains", None)
     return calculator if own is None else own(system)
+
+
+def in_double(calculator: Calculator) -> Calculator:
+    """The calculator in double precision, by its ``_in_double``; a class of the
+    user's without it stays as it is."""
+    own = getattr(calculator, "_in_double", None)
+    return calculator if own is None else own()
+
+
+def for_differences(calculator: Calculator, system: System) -> Calculator:
+    """The calculator for finite differences between strained cells of a system
+    and for tight relaxations of them: ``for_small_strains``, in double
+    precision. The dynamics of strained cells, whose noise is thermal, take
+    ``for_small_strains`` alone."""
+    return in_double(for_small_strains(calculator, system))

@@ -265,6 +265,7 @@ plugins:
             Stacking faults at finite temperature: 有限温度下的层错
             Elasticity: 弹性
             Elastic constants: 弹性常数
+            Elastic constants under pressure: 压强下的弹性常数
             Elastic constants at finite temperature: 有限温度下的弹性常数
             Elastic constants from molecular dynamics: 由分子动力学计算弹性常数
             Two-dimensional materials: 二维材料
@@ -865,6 +866,7 @@ nav:
           - Stacking faults at finite temperature: properties/stacking-fault-temperature.md
       - Elasticity:
           - Elastic constants: properties/elastic-constants.md
+          - Elastic constants under pressure: properties/elastic-pressure.md
           - Elastic constants at finite temperature: properties/thermal-elastic.md
           - Elastic constants from molecular dynamics: properties/md-elastic.md
           - Two-dimensional materials: properties/sheets.md

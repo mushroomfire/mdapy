@@ -13,7 +13,7 @@ import numpy as np
 
 from mdapy import units
 from mdapy.analysis._symmetry import _rotations, _with_moments
-from mdapy.calculators._base import Calculator
+from mdapy.calculators._base import Calculator, in_double
 from mdapy.core.box import Box
 from mdapy.core.result import Result
 from mdapy.core.system import System
@@ -201,6 +201,7 @@ def thermal_elastic_constants(
         raise InvalidParameter(f"strain must be positive, not {strain!r}")
     if not qha.cells:
         raise InvalidParameter("the quasi-harmonic result has no cells")
+    calculator = in_double(calculator)  # for second differences of the energy
     temperatures = qha.temperatures
     n = len(qha.cells[0])
     # the cells of the grid around the volumes of the temperatures, with two more

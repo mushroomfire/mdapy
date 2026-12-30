@@ -83,6 +83,7 @@ def test_the_events_of_the_minima_of_the_surface():
         assert events.schema == {
             "barrier": pl.Float64,
             "reverse_barrier": pl.Float64,
+            "prefactor": pl.Float64,
             "rate": pl.Float64,
             "count": pl.Int32,
             "relevant": pl.Boolean,

@@ -138,7 +138,9 @@ def _options(
         "max_barrier": _positive("max_barrier", max_barrier),
         "max_searches": _count("max_searches", max_searches, 1),
         "prefactor": prefactor,
-        "prefactor_radius": _positive("prefactor_radius", prefactor_radius),
+        "prefactor_radius": None
+        if prefactor_radius is None
+        else _positive("prefactor_radius", prefactor_radius),
         "distance": _positive("distance", distance),
         "barrier_difference": _positive("barrier_difference", barrier_difference),
         "max_force": _positive("max_force", max_force),
@@ -162,7 +164,7 @@ def find_events(
     max_barrier: float = 20.0,
     max_searches: int = 1000,
     prefactor: float | str = 10.0,
-    prefactor_radius: float = 6.0,
+    prefactor_radius: float | None = None,
     distance: float = 0.1,
     barrier_difference: float = 0.01,
     max_force: float = 0.01,
@@ -212,12 +214,12 @@ def find_events(
         Largest number of searches. Default 1000.
     prefactor : float64 or str, optional
         Attempt frequency of every event, in THz, or ``"vineyard"`` for that
-        of each relevant event in harmonic transition state theory, from the
-        vibrations of the atoms around it. Default 10.0.
-    prefactor_radius : float64, optional
-        With ``prefactor="vineyard"``, the atoms within this distance of the
-        one that moves the farthest vibrate, the others held, in Å. Default
-        6.0.
+        of each relevant event in harmonic transition state theory, as
+        ``mdapy.properties.transport.vineyard_rate``. Default 10.0.
+    prefactor_radius : float64 or None, optional
+        With ``prefactor="vineyard"``, only the atoms within this distance of
+        the one that moves the farthest vibrate, the others held, in Å: an
+        approximation for cells too large for all. Default None, every atom.
     distance : float64, optional
         Two configurations are the same when no atom is farther than this
         from its place in the other, in Å. Default 0.1.
@@ -321,7 +323,7 @@ def kinetic_monte_carlo(
     max_barrier: float = 20.0,
     max_searches: int = 1000,
     prefactor: float | str = 10.0,
-    prefactor_radius: float = 6.0,
+    prefactor_radius: float | None = None,
     distance: float = 0.1,
     barrier_difference: float = 0.01,
     max_force: float = 0.01,

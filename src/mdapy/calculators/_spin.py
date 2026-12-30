@@ -20,6 +20,7 @@ style spin/exchange counts a pair once: its J is twice this one. The field
 on a moment, -dE/dm_i, is what turns it in the dynamics
 (simulation/_spins.py)."""
 
+import copy
 import math
 from collections.abc import Iterable
 from typing import Any, NamedTuple
@@ -301,6 +302,12 @@ class SpinHamiltonian(Calculator):
                 ),
                 self.cutoff,
             )
+
+    def _in_double(self) -> "Calculator":
+        """The same: its terms are computed in double precision either way."""
+        double = copy.copy(self)
+        double.precision = "double"
+        return double
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

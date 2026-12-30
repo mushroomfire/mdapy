@@ -7,6 +7,7 @@
 
 import os
 from collections.abc import Iterable, Mapping, Sequence
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -392,19 +393,17 @@ class EAM(Calculator):
         self.device, self.precision = placement
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
-            self.__gpu = _gpu.OnDevice(
-                _gpu.cuda().make_eam(
-                    tables["embedding"],
-                    tables["density"],
-                    tables["pair"],
-                    tables["drho"],
-                    tables["dr"],
-                    tables["cutoff"],
-                    self.__potential.rho_max,
-                    self.precision,
-                ),
-                self.cutoff,
+            make = partial(
+                _gpu.cuda().make_eam,
+                tables["embedding"],
+                tables["density"],
+                tables["pair"],
+                tables["drho"],
+                tables["dr"],
+                tables["cutoff"],
+                self.__potential.rho_max,
             )
+            self.__gpu = _gpu.OnDevice(make(self.precision), self.cutoff, make)
         self.__species = np.full(len(SYMBOLS), -1, dtype=np.int32)
         if average:
             self.elements = None

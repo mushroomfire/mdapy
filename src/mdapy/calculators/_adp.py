@@ -7,6 +7,7 @@
 
 import os
 from collections.abc import Iterable
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -167,20 +168,18 @@ class ADP(Calculator):
         )
         self.__gpu: _gpu.OnDevice | None = None
         if self.device == "cuda":
-            self.__gpu = _gpu.OnDevice(
-                _gpu.cuda().make_adp(
-                    tables["embedding"],
-                    tables["density"],
-                    tables["pair"],
-                    tables["dipole"],
-                    tables["quadrupole"],
-                    tables["drho"],
-                    tables["dr"],
-                    tables["cutoff"],
-                    self.precision,
-                ),
-                self.cutoff,
+            make = partial(
+                _gpu.cuda().make_adp,
+                tables["embedding"],
+                tables["density"],
+                tables["pair"],
+                tables["dipole"],
+                tables["quadrupole"],
+                tables["drho"],
+                tables["dr"],
+                tables["cutoff"],
             )
+            self.__gpu = _gpu.OnDevice(make(self.precision), self.cutoff, make)
 
     def _species(self, system: System) -> np.ndarray:
         """The index of each atom in the tables, (N,) int32."""

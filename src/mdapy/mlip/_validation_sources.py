@@ -30,7 +30,7 @@ import numpy as np
 import polars as pl
 
 from mdapy.calculators import DFT, VASP, Calculator, CalculatorResult
-from mdapy.calculators._base import for_small_strains
+from mdapy.calculators._base import for_small_strains, in_double
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import Cancelled, InvalidParameter, MdapyError
@@ -73,6 +73,9 @@ class _Moments(Calculator):
 
     def _for_small_strains(self, system: System) -> Calculator:
         return _Moments(for_small_strains(self.__calculator, system))
+
+    def _in_double(self) -> Calculator:
+        return _Moments(in_double(self.__calculator))
 
     def _first_moments(self, system: System) -> np.ndarray | None:
         """The moments the calculator starts from: vectors where their direction

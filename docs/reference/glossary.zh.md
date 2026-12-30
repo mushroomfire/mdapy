@@ -219,6 +219,9 @@
 | 名称 | 含义 |
 |---|---|
 | 弹性常数（elastic constants） | (6, 6)（GPa），Voigt 顺序 xx、yy、zz、yz、xz、xy |
+| 应力-应变系数（stress–strain coefficients） | 晶体在压强下的弹性常数，定义为微小应变引起的应力变化，也叫 Birch 系数；它们决定声速、模量和稳定性，MDAPY 的各个函数返回的都是它们。能量对 Lagrange 应变的二阶导数与它们相差压强项。见[压强下的弹性常数](../properties/elastic-pressure.md#which-constants-these-are) |
+| 三阶弹性常数（elastic constants of third order） | (6, 6, 6)（GPa），单位体积能量对 Lagrange 应变的三阶导数：`ThirdOrderElasticResult.third`，来自 `third_order_elastic_constants` |
+| 力学稳定性（mechanical stability） | 晶体的任何微小均匀应变都使焓升高：`ElasticResult.is_stable()`；随压强的变化见 `PressureElasticResult.stability`，即应力-应变系数的最小特征值（GPa），以及 `stability_limits()` |
 | 尝试频率（attempt frequency） | 简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：`VineyardResult.prefactor`，来自 `vineyard_rate`，其 `rate(temperature)` 将它乘以 exp(−势垒 / k_B T) |
 | 弹性偶极子（elastic dipole） | 点缺陷的弹性偶极子，(3, 3)（eV）：负的体积乘以它在完美晶体盒子中留下的应力，推开晶体的缺陷为正：`ElasticDipoleResult.dipole`，来自 `elastic_dipole` |
 | 晶界能（grain boundary energy） | 晶界给晶体增加的单位面积能量（J/m²），对晶粒平移和晶界处原子取最小：`GrainBoundaryResult.energy`，来自 `grain_boundary_energy`。见[晶界能](../properties/grain-boundary-energy.md) |
@@ -604,4 +607,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f7b21078e2f5 -->
+<!-- translated from 0ca7cbc80b4e -->

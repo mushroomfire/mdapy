@@ -123,7 +123,7 @@ def test_against_phono3py(potential, name, sigma):
     # stands for each of phono3py's
     counts = np.array(mesh)
     reciprocal = 2 * np.pi * np.linalg.inv(cell.box.matrix).T
-    _, first, _ = _irreducible(counts, reciprocal, _rotations(cell, True))
+    _, first, *_ = _irreducible(counts, reciprocal, _rotations(cell, True))
     grid = np.round(result.qpoints * counts).astype(np.int64) % counts
     index = (grid[:, 0] * counts[1] + grid[:, 1]) * counts[2] + grid[:, 2]
     slots = np.searchsorted(np.unique(first), first[index])

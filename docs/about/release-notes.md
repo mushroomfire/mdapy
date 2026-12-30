@@ -17,6 +17,11 @@
 - Fixed: `Phonons.band_structure` with `connected=True` could jump from one branch to another
   after a line of the path along which branches have the same frequency, for example from Γ to R in
   the L1₂ structure. The frequencies themselves were right.
+- Faster: [`thermal_conductivity`](../properties/thermal-conductivity.md) takes 20 to 400 times less
+  time on the processor. MDAPY now computes only the scatterings that the symmetry of the crystal
+  does not relate to each other, and skips those that cannot conserve the energy. On an Apple M5,
+  copper with a mesh of 19 takes 0.9 s, before 78 s, and an alloy of 16 atoms with a mesh of 3 takes
+  0.2 s, before 81 s. The results are the same to rounding.
 - Faster: `train_mirap` and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.

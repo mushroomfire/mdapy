@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <optional>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -622,6 +623,7 @@ nb::tuple nye_tensor(Positions3 positions, Matrix3 matrix, Offsets offsets, Neig
 
 using Doubles = nb::ndarray<const double, nb::c_contig, nb::device::cpu>;
 using Int3 = nb::ndarray<const std::int64_t, nb::shape<3>, nb::c_contig, nb::device::cpu>;
+using Double3 = nb::ndarray<const double, nb::shape<3>, nb::c_contig, nb::device::cpu>;
 using Tetrahedra = nb::ndarray<const std::int64_t, nb::shape<-1, 4>, nb::c_contig, nb::device::cpu>;
 
 // The complex numbers of an array of float64 pairs, real and imaginary.
@@ -762,9 +764,11 @@ analysis::CubicBonds cubic_bonds(std::int64_t n, const Int3& counts, const Integ
     return bonds;
 }
 
-// Complex arrays come and go as float64 pairs.
+// Complex arrays come and go as float64 pairs. q is a point of the mesh, or
+// (3) a wave vector.
+template <class Point>
 nb::object fold_constants(Int3 counts, Integers pair_offsets, Integers steps, Integers offsets,
-                          Integers atoms, Integers cells, Doubles values, std::int64_t q,
+                          Integers atoms, Integers cells, Doubles values, Point q,
                           Doubles vectors) {
     const auto modes = static_cast<std::int64_t>(vectors.shape(0));
     const analysis::CubicBonds bonds = cubic_bonds(modes / 3, counts, pair_offsets, steps);
@@ -780,9 +784,14 @@ nb::object fold_constants(Int3 counts, Integers pair_offsets, Integers steps, In
     std::vector<double> folded;
     run_released(
         [&](const Control& control) {
-            folded = analysis::fold_constants(
-                bonds, {offsets.data(), atoms.data(), cells.data(), values.data()}, q,
-                complex_data(vectors), control);
+            const analysis::CubicTerms parts{offsets.data(), atoms.data(), cells.data(),
+                                             values.data()};
+            if constexpr (std::is_same_v<Point, std::int64_t>) {
+                folded = analysis::fold_constants(bonds, parts, q, complex_data(vectors), control);
+            } else {
+                folded = analysis::fold_constants_at(bonds, parts, q.data(), complex_data(vectors),
+                                                     control);
+            }
         },
         nb::none(), nullptr);
     return as_array(std::move(folded));
@@ -827,6 +836,58 @@ nb::tuple three_phonon_rates(Doubles frequencies, Doubles levels, Integers secon
     const nb::tuple shape = nb::make_tuple(second.size(), temperatures, b, b);
     return nb::make_tuple(rates, as_array(std::move(found.second)).attr("reshape")(shape),
                           as_array(std::move(found.third)).attr("reshape")(shape));
+}
+
+// (temperatures, modes, count + levels); with the tetrahedra of steps and corners, or
+// without them by Gaussians of the width.
+nb::object three_phonon_spectrum(Doubles second_frequencies, Doubles third_frequencies,
+                                 Integers second, Integers third, Doubles times,
+                                 Doubles second_vectors, Doubles third_vectors, double live,
+                                 Int3 counts, Integers pair_offsets, Integers steps,
+                                 Doubles folded, double step, std::int64_t count,
+                                 Doubles levels, Doubles thermal, double degenerate, double width,
+                                 std::optional<Integers> star_steps,
+                                 std::optional<Tetrahedra> corners,
+                                 std::optional<Doubles> star_times, double same,
+                                 const CancelToken* cancel) {
+    const std::size_t points = second_frequencies.shape(0), b = second_frequencies.shape(1);
+    const std::size_t triplets = second.size();
+    const analysis::CubicBonds bonds =
+        cubic_bonds(static_cast<std::int64_t>(b / 3), counts, pair_offsets, steps);
+    if (b % 3 != 0 || !(step > 0.0) || count < 2 || third_frequencies.size() != points * b || third.size() != triplets ||
+        times.size() != triplets || second_vectors.size() != 2 * triplets * b * b ||
+        third_vectors.size() != 2 * triplets * b * b ||
+        folded.size() != (b + 7) / 8 * (steps.size() / 3) * 9 * 16 ||
+        static_cast<std::size_t>(bonds.counts[0] * bonds.counts[1] * bonds.counts[2]) != points) {
+        throw std::invalid_argument("three_phonon_spectrum: arrays of inconsistent sizes");
+    }
+    const char* outside = "three_phonon_spectrum: a wave vector is no point of the mesh";
+    check_indices(second, static_cast<std::int64_t>(points), outside);
+    check_indices(third, static_cast<std::int64_t>(points), outside);
+    std::optional<analysis::TetrahedronStar> star;
+    if (star_steps) {
+        star = tetrahedron_star(second_frequencies, counts, *star_steps, *corners, *star_times);
+    }
+    const analysis::SpectrumPairs pairs{second_frequencies.data(),
+                                        third_frequencies.data(),
+                                        static_cast<std::int64_t>(b),
+                                        static_cast<std::int64_t>(triplets),
+                                        second.data(),
+                                        third.data(),
+                                        times.data(),
+                                        complex_data(second_vectors),
+                                        complex_data(third_vectors),
+                                        live};
+    std::vector<double> found;
+    run_released(
+        [&](const Control& control) {
+            found = analysis::three_phonon_spectrum(
+                pairs, bonds, folded.data(), star ? &*star : nullptr, same, width, step, count,
+                levels.data(), static_cast<std::int64_t>(levels.size()), thermal.data(),
+                static_cast<std::int64_t>(thermal.size()), degenerate, control);
+        },
+        nb::none(), cancel);
+    return as_array(std::move(found)).attr("reshape")(thermal.size(), b, static_cast<std::size_t>(count) + levels.size());
 }
 
 // The integrals of parts (points, channels) over the surfaces where values
@@ -1512,9 +1573,19 @@ void bind_analysis(nb::module_& m) {
     m.def("gaussian_triplet_weights", &gaussian_triplet_weights, nb::arg("frequencies"),
           nb::arg("levels"), nb::arg("second"), nb::arg("third"), nb::arg("live"), nb::arg("sigma"),
           nb::arg("whole"));
-    m.def("fold_constants", &fold_constants, nb::arg("counts"), nb::arg("pair_offsets"),
+    m.def("fold_constants", &fold_constants<std::int64_t>, nb::arg("counts"), nb::arg("pair_offsets"),
           nb::arg("steps"), nb::arg("offsets"), nb::arg("atoms"), nb::arg("cells"),
           nb::arg("values"), nb::arg("q"), nb::arg("vectors"));
+    m.def("fold_constants_at", &fold_constants<Double3>, nb::arg("counts"),
+          nb::arg("pair_offsets"), nb::arg("steps"), nb::arg("offsets"), nb::arg("atoms"),
+          nb::arg("cells"), nb::arg("values"), nb::arg("q"), nb::arg("vectors"));
+    m.def("three_phonon_spectrum", &three_phonon_spectrum, nb::arg("second_frequencies"),
+          nb::arg("third_frequencies"), nb::arg("second"), nb::arg("third"), nb::arg("times"),
+          nb::arg("second_vectors"), nb::arg("third_vectors"), nb::arg("live"), nb::arg("counts"),
+          nb::arg("pair_offsets"), nb::arg("steps"), nb::arg("folded"), nb::arg("step"),
+          nb::arg("count"), nb::arg("levels"), nb::arg("thermal"), nb::arg("degenerate"), nb::arg("width"),
+          nb::arg("star_steps").none(), nb::arg("corners").none(), nb::arg("star_times").none(),
+          nb::arg("same"), nb::arg("cancel").none() = nullptr);
     m.def("three_phonon_rates", &three_phonon_rates, nb::arg("frequencies"), nb::arg("levels"),
           nb::arg("second"), nb::arg("third"), nb::arg("live"), nb::arg("counts"),
           nb::arg("pair_offsets"), nb::arg("steps"), nb::arg("folded"), nb::arg("joined"),

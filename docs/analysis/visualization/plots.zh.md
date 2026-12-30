@@ -114,6 +114,8 @@ with plot.style():
 | `band_structure(result, *, ax=None, color=None, color_by=None, cmap=None)` | 沿路径的声子频率，标出特殊点；每个声子支一种颜色，或全部用一种颜色。`color_by` 按[模式中是什么在动](vibrations-and-moments.md#bands-colored-by-what-moves)着色，色标从 0 到 1，可以是 `"longitudinal"`、`"participation_ratio"` 或一种元素；计算声子谱时必须用过 `parts=True`。`cmap` 是 matplotlib 的色图，默认从表示 0 的蓝色到表示 1 的橙红色 |
 | `phonon_dos(result, *, ax=None, projected=False)` | 声子态密度，频率向上，便于放在能带图旁边；用 `projected` 时还有晶胞中每个原子的 |
 | `unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")` | 超胞的[声子谱函数](../../properties/phonon-unfolding.md)沿小晶胞路径的色图，每个模式用 `sigma` THz 展宽。`element` 只画一种元素的部分，`vmax` 是最后一种颜色对应的值 |
+| `phonon_spectral_function(result, *, ax=None, temperature=None, frequencies=None, broadening=0.03, vmax=None, cmap="viridis")` | 晶体在一个温度下的[声子谱函数](../../properties/phonon-line-shapes.md)沿路径的色图，对各模式求和，每条谱线用半宽为 `broadening` THz 的Lorentz 函数展宽。`vmax` 是最后一种颜色对应的值 |
+| `phonon_line_shape(result, q, mode, *, ax=None, frequencies=None, broadening=0.0)` | 一个模式在各个温度下的[谱线](../../properties/phonon-line-shapes.md)，点线标出简谐频率。`q` 和 `mode` 是波矢和模式的索引 |
 | `electronic_bands(result, *, ax=None, color=None)` | 沿路径的电子能量，相对于 Fermi 能级，标出特殊点。有自旋时，自旋向上为实线，向下为虚线 |
 | `unfolded_bands(result, *, ax=None, color=None, size=4.0)` | 超胞的能带反折叠到原胞的路径上。每个态是一个点，面积为 `size` 乘以它的谱权重，权重低于 1 % 的态略去。有自旋时，向上和向下用两种颜色 |
 | `electronic_dos(result, *, ax=None)` | 电子态密度，能量向上，便于放在能带图旁边。有自旋时，向上在右边，向下在左边 |
@@ -170,4 +172,4 @@ with plot.style():
 - `elastic_surface`：matplotlib 不认识色图，或者坐标轴不是三维的；
 - `elastic_section`：`normal` 不是三个有限数，或者为零。
 
-<!-- translated from 1c214dd57a51 -->
+<!-- translated from 03006c3b02ef -->

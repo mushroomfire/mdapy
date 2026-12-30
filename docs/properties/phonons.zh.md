@@ -78,7 +78,7 @@ with plot.style():
 | `supercell` | (3, 3) int64 | 超胞的矩阵，只读 |
 | `force_constants` | (n, nS, 3, 3) float64 | 晶胞中每个原子与超胞中每个原子之间的力常数 $\Phi$，单位 eV/Å²，只读。超胞含 S 个晶胞，第一个就是晶胞本身。[`ForceConstants`](force-constants.md) 可以把它写成 phonopy 的文件 |
 | `frequencies(q, *, direction=None)` | (3n,) 或 (K, 3n) float64 | 一个或 K 个波矢处的频率，单位 THz，按升序排列。虚频以负数表示。`direction` 只在[极性晶体](#polar-crystals)的 Γ 处起作用 |
-| `modes(q)` | float64 和 complex128 数组的元组 | 频率，以及每个模式的极化矢量，形状为 (3n, n, 3) 或 (K, 3n, n, 3) |
+| `modes(q, *, direction=None)` | float64 和 complex128 数组的元组 | 频率，以及每个模式的极化矢量，形状为 (3n, n, 3) 或 (K, 3n, n, 3) |
 | `infrared_intensities(born_charges)` | (3n,) float64 | Γ 处每个模式的[红外强度](#infrared-intensities)，单位 e²/amu，顺序与频率相同 |
 | `group_velocities(q, *, symmetry=None)` | (3n, 3) 或 (K, 3n, 3) float64 | 每个模式的[群速度](#group-velocities)，单位 Å/ps，顺序与频率相同 |
 | `band_structure(path, *, points=51, connected=False, parts=False)` | `BandStructure` | 沿[路径](#band-structures)的频率 |
@@ -548,4 +548,4 @@ $$
 
 其中 $\mathbf G$ 和 $\mathbf K$ 在面内，位于一个圆内，圆中约有 300 个这样的矢量。$\varepsilon_\parallel$ 是高度为 $c$ 的周期盒子的介电张量的面内分量，$r$ 是薄片的屏蔽长度，它不依赖于 $c$。**K** = 0 的项为零，因此 Γ 处的频率不依赖于方向。
 
-<!-- translated from 98840c8f60f1 -->
+<!-- translated from b0dfaa2573df -->

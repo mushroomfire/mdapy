@@ -15,6 +15,7 @@ import numpy as np
 
 from mdapy.calculators import _gpu
 from mdapy.properties._boltzmann import _BESIDE, _CollisionMatrix, _elastic_points
+from mdapy.properties._four_phonons import _Quartic
 from mdapy.properties._phonons import _SAME_VELOCITY, _flat
 
 # the bytes of the memory of the GPU for the collision matrix and the triplets
@@ -60,12 +61,14 @@ class _OnDevice:
         variances: np.ndarray | None,
         scale: float,
         matrix: _CollisionMatrix | None,
+        quartic: _Quartic | None,
         precision: str,
     ):
         self.__irreducible = irreducible
         self.__images = images
         self.__scale = scale
         self.__matrix = matrix
+        self.__four = quartic
         self.__kernels = _gpu.cuda().PhononScattering(
             frequencies=np.ascontiguousarray(frequencies),
             vectors=_flat(vectors),
@@ -83,6 +86,7 @@ class _OnDevice:
             scale=scale,
             most=_BYTES,
             precision=precision,
+            quartic=None if quartic is None else vars(quartic),
         )
         self.__rows = matrix is not None and not self.__kernels.keeps_matrix
         if self.__rows:
@@ -105,13 +109,21 @@ class _OnDevice:
             np.ascontiguousarray(times),
         )
 
+    @_advised
+    def by_four_phonons(
+        self, slot: int, quadruplets: np.ndarray, times: np.ndarray
+    ) -> None:
+        self.__kernels.scatter_four(slot, quadruplets, times)
+
     def finish(self, slot: int) -> None:
         if self.__rows:
             self.__matrix.put(slot, self.__kernels.rows())
 
-    def rates(self) -> tuple[np.ndarray, np.ndarray]:
-        phonons, masses = self.__kernels.rates()
-        return self.__scale * phonons, masses
+    def rates(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        phonons, four, masses = self.__kernels.rates()
+        if self.__four is not None:
+            four = self.__four.scale * four
+        return self.__scale * phonons, four, masses
 
     def solve(self, *arguments: np.ndarray) -> np.ndarray:
         if self.__rows:

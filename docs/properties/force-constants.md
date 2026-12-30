@@ -163,8 +163,9 @@ all within 5 Å. Interactions beyond the nearest neighbors therefore matter, so 
 
 ### Fourth order
 
-The force constants of fourth order describe the scattering of four phonons, which lowers the
-thermal conductivity of some crystals and of many crystals at high temperature. To fit them
+The force constants of fourth order describe the scattering of [four
+phonons](heat-transport.md#four-phonons), which lowers the thermal conductivity of some
+crystals and of many crystals at high temperature. To fit them
 together with second and third order, give `cutoff_fourth` too:
 
 ```python

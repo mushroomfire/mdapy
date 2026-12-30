@@ -1,6 +1,6 @@
 # 质量、边界与完整求解
 
-在[由声子计算热导率](thermal-conductivity.md)那一页里，声子只被其他声子散射，而且每个声子各自失去热量。真实样品里还有别的因素：同位素和合金原子，晶界，极性晶体中的电场，能把热量传下去的碰撞，以及波在两个模式之间携带的热量。本页说明怎样把它们算进来。每一项都只需要给 `thermal_conductivity` 加一个参数，或者已经在它的结果里。
+在[由声子计算热导率](thermal-conductivity.md)那一页里，声子只被其他声子散射，而且每个声子各自失去热量。真实样品里还有别的因素：同位素和合金原子，晶界，四个声子之间的散射，极性晶体中的电场，能把热量传下去的碰撞，以及波在两个模式之间携带的热量。本页说明怎样把它们算进来。每一项都只需要给 `thermal_conductivity` 加一个参数，或者已经在它的结果里。
 
 下面的例子都用铜，力常数与那一页相同：
 
@@ -137,6 +137,80 @@ with plot.style():
 
 *铜。左：平均自由程不超过某个长度的声子所占的热导率比例，以及 300 K 时晶粒为该尺寸的热导率与完整晶体之比。右：不超过某个频率的声子所占的比例。300 K 时，一半热量由平均自由程不到 45 Å 的声子携带。*
 
+## 四声子散射 { #four-phonons }
+
+温度较高时，四个声子之间的散射也变得频繁：一个声子分裂成三个，三个合并成一个，或者两个变成另外两个。设置 `four_phonons=True` 就会把它们算进来。四声子散射由[四阶力常数](force-constants.md#fourth-order)决定，所以拟合时要给出 `cutoff_fourth`。下面用 [Stillinger–Weber 势](../simulation/potentials/stillinger-weber.md)计算硅：
+
+```python
+from pathlib import Path
+
+from mdapy.calculators import StillingerWeber
+
+Path("Si.sw").write_text(
+    "Si Si Si 2.1683 2.0951 1.80 21.0 1.20 -0.333333333333 7.049556277 0.6022245584 4.0 0.0 0.0\n"
+)
+sw = StillingerWeber("Si.sw")
+crystal = minimize(
+    build_crystal("diamond", 5.431, elements="Si"), sw, cell="full", max_stress=1e-4
+).system
+cell = primitive_cell(crystal)
+moved = displaced_supercells(
+    cell, supercell=4, method="random", displacement=0.03, count=10, seed=1
+)
+frames = [s.with_columns(forces=sw.compute(s, ("forces",)).forces) for s in moved]
+silicon = force_constants(cell, frames, cutoff_third=4.0, cutoff_fourth=4.0)
+
+hot = np.arange(300.0, 1301.0, 100.0)
+three = thermal_conductivity(silicon, hot, mesh=7)
+four = thermal_conductivity(silicon, hot, mesh=7, four_phonons=True)
+three.kappa[[0, 9], 0, 0]  # W/(m K)：300 K 时 465，1200 K 时 103
+four.kappa[[0, 9], 0, 0]  # 430 和 75.8
+```
+
+```python
+with plot.style():
+    fig, (left, right) = plot.figure("single", ncols=2)
+    left.plot(hot, three.kappa[:, 0, 0], label="three phonons")
+    left.plot(hot, four.kappa[:, 0, 0], label="and four")
+    left.set(xlabel="Temperature (K)", ylabel="κ (W/(m K))", ylim=(0, None))
+    left.legend()
+    right.scatter(four.frequencies, four.gamma[9], s=4, label="three phonons")
+    right.scatter(four.frequencies, four.gamma_four[9], s=4, label="four phonons")
+    right.set(
+        xlabel="Frequency (THz)",
+        ylabel="Γ/2π at 1200 K (THz)",
+        yscale="log",
+        ylim=(1e-5, None),
+    )
+    right.legend()
+    plot.save(fig, "images/heat-four-phonons", formats=("png",))
+```
+
+![考虑和不考虑四声子散射时硅的热导率](images/heat-four-phonons.png)
+
+*使用 Stillinger–Weber 势的硅。左：只考虑三声子散射，以及同时考虑三声子和四声子散射的热导率。右：1200 K 时这两种散射给每个模式带来的线宽的一半。*
+
+四声子散射使热导率在 300 K 时降低 8%，在 1300 K 时降低 28%。它随温度的平方增长，而三声子散射只与温度成正比，因此热导率下降得比 1/T 更快。在 BAs 这样的晶体里，能满足能量守恒的三声子散射很少，四声子散射在 300 K 就已经重要（[Feng 等 (2017)](../reference/references.md#feng2017)）。另外，这个势函数本身高估了硅的热导率：300 K 时的实验值约为 150 W/(m K)。
+
+**选择网格。** 散射过程的数目与波矢数的三次方成正比，所以四声子散射比三声子散射耗时得多。不过它的影响在较粗的网格上就能收敛。300 K 时，网格为 7 的硅热导率降低 7.5%，网格为 9 时降低 7.1%，网格为 11 时降低 7.0%。因此可以用较粗的网格算出这个比例，再用较密的网格计算只有三声子散射时的热导率。这里用 [GPU](thermal-conductivity.md#on-a-gpu) 计算最有帮助。下表是计算一个温度所需的时间，单位 s，比较 Intel Xeon E5-2698 v4 的六个核和两种 GPU：
+
+| 晶体 | 网格 | 6 核 | V100 | A100 |
+|---|---|---|---|---|
+| Cu，晶胞含 1 个原子 | 13 | 75 | 3.0 | 2.2 |
+| Cu，晶胞含 1 个原子 | 16 |  | 18 | 12 |
+| Si，2 个原子 | 9 | 27 | 2.0 | 0.9 |
+| Si，2 个原子 | 11 | 156 | 12 | 5.3 |
+| Si，2 个原子 | 13 |  | 57 | 25 |
+
+多个温度应在一次调用中一起计算，因为它们共用大部分计算量。以网格为 9 的硅为例，计算十一个温度所需的时间，在 CPU 上是一个温度的 1.4 倍，在 GPU 上是 2.0 到 2.4 倍。设置 [`precision="mixed"`](thermal-conductivity.md#on-a-gpu) 后，网格为 11 的硅在 V100 上需要 5.6 s，双精度则需要 12 s。
+
+**能量守恒。** 对四声子散射，MDAPY 总是使用高斯函数。它根据声子的群速度和网格点的间距，为每个散射过程选择宽度，所以网格越密，宽度越窄。给出 `sigma` 时，三声子和四声子散射的高斯函数都用这个宽度。
+
+!!! warning "没有包含的内容"
+    使用 `method="direct"` 时，四声子散射只作为损失计入：它缩短每个声子的寿命，而模式之间的交换只包含三声子散射和质量引起的散射。大多数四声子散射是两个声子变成另外两个，其中许多会把热量传下去。因此，考虑四声子散射时，直接求解得到的热导率通常会偏低一些。
+
+    三阶力常数也能通过一个中间声子，分两步引起四声子散射。MDAPY 不包含这一部分，FourPhonon 也是如此（[Han 等 (2022)](../reference/references.md#han2022)）。四阶力常数还会使频率随温度变化。要考虑这一点，把每个温度的[自洽声子](self-consistent-phonons.md)作为 `phonons` 传入。
+
 ## 极性晶体 { #polar-crystals }
 
 在极性晶体中，振动产生的电场会改变 Γ 附近光学模式的频率和速度。先给[声子](phonons.md#polar-crystals)加上这项修正，再传给函数：
@@ -207,7 +281,7 @@ with plot.style():
 
 ## 各部分如何相加 { #how-these-add-up }
 
-声子、质量和边界引起的散射直接相加：模式的寿命由 `gamma`、`gamma_masses` 与 `gamma_boundary` 之和决定。所有参数可以一起使用，两种方法都支持。各部分保存在哪里，见[结果表](thermal-conductivity.md#results)。
+三声子、四声子、质量和边界引起的散射直接相加：模式的寿命由 `gamma`、`gamma_four`、`gamma_masses` 与 `gamma_boundary` 之和决定。所有参数可以一起使用，两种方法都支持。各部分保存在哪里，见[结果表](thermal-conductivity.md#results)。
 
 ## 定义 { #definition }
 
@@ -221,6 +295,27 @@ $$
 
 相距 $L$ 的边界引起的散射率为 $2\Gamma^{\mathrm b}_\lambda =
 |\mathbf v_\lambda|/L$。天然同位素的方差由 [NIST 标准参考数据库 144](https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses) 中的同位素组成和质量算出，其中的组成来自 IUPAC（[Berglund 和 Wieser (2011)](../reference/references.md#berglund2011)）。
+
+四个声子 $\lambda$、$\lambda_1$、$\lambda_2$ 和 $\lambda_3$ 的波矢满足 $\mathbf q = s_1\mathbf q_1 + s_2\mathbf q_2 + s_3\mathbf q_3$（可以相差一个倒格矢）时才会散射，其中发射的声子取 $s_i = 1$，吸收的声子取 $-1$。散射率的一半为（[Feng 与 Ruan (2016)](../reference/references.md#feng2016)）
+
+$$
+\Gamma^{(4)}_\lambda = \frac{\pi\hbar^2}{96 N^2} \sum_{\lambda_1\lambda_2\lambda_3}
+\sum_{s_1 s_2 s_3}
+\frac{|V|^2}{\omega_\lambda \omega_{\lambda_1} \omega_{\lambda_2} \omega_{\lambda_3}}\,
+\big(P_{\mathrm{out}} - P_{\mathrm{in}}\big)\,
+\delta(\omega_\lambda - s_1\omega_{\lambda_1} - s_2\omega_{\lambda_2} - s_3\omega_{\lambda_3}) .
+$$
+
+$P_{\mathrm{out}}$ 是一个乘积，每个发射的声子贡献 $n_i + 1$，每个吸收的声子贡献 $n_i$；$P_{\mathrm{in}}$ 则把两者对调。MDAPY 用 $(P_{\mathrm{out}} + P_{\mathrm{in}})/(2n_\lambda + 1)$ 计算两者之差：能量严格守恒时它们相等，而高斯函数有一定宽度时，这个写法不会得到负值。散射强度为
+
+$$
+V = \sum_{a\alpha, b\beta, c\gamma, d\delta} \mathrm X_{a\alpha, b\beta, c\gamma, d\delta}\,
+\frac{e^*_{a\alpha}(\lambda)\, e_{b\beta}(s_1\lambda_1)\, e_{c\gamma}(s_2\lambda_2)\,
+e_{d\delta}(s_3\lambda_3)}{\sqrt{m_a m_b m_c m_d}}\;
+e^{i(s_1\mathbf q_1\cdot\mathbf r_{ab} + s_2\mathbf q_2\cdot\mathbf r_{ac} + s_3\mathbf q_3\cdot\mathbf r_{ad})} ,
+$$
+
+其中 $\mathrm X$ 是四阶力常数。如果散射后的声子与散射前相同，就什么也没有改变，MDAPY 不计入这样的过程。$\delta$ 函数用高斯函数代替，超出宽度五倍的部分截去。宽度为 `sigma`；不给出 `sigma` 时，让各波矢在网格的小格内变化，由群速度估计能量的标准差，取它的一半作为宽度。取一半时，铜和硅的散射率最接近密网格的极限。
 
 存在温度梯度时，每个模式的占据数改变 $-\,(\partial n_\lambda/\partial T)\,\mathbf F_\lambda\cdot\nabla T$。矢量 $\mathbf F_\lambda$ 就是 `mean_free_paths`，在弛豫时间近似下等于 $\mathbf v_\lambda \tau_\lambda$。直接求解时由下式得到（[Chaput (2013)](../reference/references.md#chaput2013)）：
 
@@ -258,6 +353,6 @@ $$
 
 !!! quote "请引用"
 
-    质量引起的散射请引用 [Tamura (1983)](../reference/references.md#tamura1983)，直接求解请引用 [Chaput (2013)](../reference/references.md#chaput2013)，相干贡献请引用 [Simoncelli 等 (2019)](../reference/references.md#simoncelli2019)。
+    质量引起的散射请引用 [Tamura (1983)](../reference/references.md#tamura1983)，四声子散射请引用 [Feng 与 Ruan (2016)](../reference/references.md#feng2016)，直接求解请引用 [Chaput (2013)](../reference/references.md#chaput2013)，相干贡献请引用 [Simoncelli 等 (2019)](../reference/references.md#simoncelli2019)。
 
-<!-- translated from 4dd5d998005e -->
+<!-- translated from 104e16d2c540 -->

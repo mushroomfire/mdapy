@@ -18,6 +18,9 @@ _STABLE = 1e-8
 # an eigenvalue that is not positive becomes its size, and at least that of this
 # part of the highest frequency
 _LIFTED = 0.05
+# eigenvalues that differ by less than this part of their sum are equal in a
+# difference quotient
+_EQUAL = 1e-5
 _HBAR = units.PLANCK / (2 * np.pi)  # eV ps
 
 
@@ -97,6 +100,31 @@ class _Gaussian:
             x = np.inf if kt == 0 else quanta / (2 * kt)
             return np.sqrt(0.5 * quanta / np.tanh(x) / self.values)
         return np.sqrt(kt / self.values)
+
+    @cached_property
+    def response_root(self) -> np.ndarray:
+        """(M, M) the root of minus the change of the covariance of two modes
+        with the dynamical matrix between them."""
+        # the covariance is a function of the dynamical matrix, whose derivative
+        # in the modes is the difference quotient of the function
+        values, squares = self.values, self.spread**2
+        gap = values[:, None] - values
+        total = values[:, None] + values
+        same = np.abs(gap) < _EQUAL * total
+        rise = squares - squares[:, None]
+        middle = 0.5 * total[same]
+        quotient = rise / np.where(same, 1.0, gap)
+        kt = units.BOLTZMANN * self.temperature
+        if self.quantum:
+            quanta = _HBAR * np.sqrt(middle / units.AMU_A2_PER_PS2_TO_EV)
+            slope = 0.25 * quanta / middle**2
+            if kt > 0:
+                x = np.minimum(quanta / (2 * kt), 300.0)  # beyond, zero
+                slope = slope * (1 / np.tanh(x) + x / np.sinh(x) ** 2)
+        else:
+            slope = kt / middle**2
+        quotient[same] = slope
+        return np.sqrt(quotient)
 
     def constants(self) -> np.ndarray:
         """(3N, 3N) the force constants in eV/Å² of these eigenvalues."""

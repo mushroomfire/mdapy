@@ -15,6 +15,7 @@ from mdapy.properties._bond_stiffness import (
     BondStiffness,
     bond_stiffness,
 )
+from mdapy.properties._curvature import FreeEnergyCurvature
 from mdapy.properties._force_constants import (
     ForceConstants,
     displaced_supercells,
@@ -48,6 +49,7 @@ __all__ = [
     "BondStiffness",
     "ForceConstants",
     "FourthOrder",
+    "FreeEnergyCurvature",
     "ModeParts",
     "PhononDOS",
     "PhononIrreps",

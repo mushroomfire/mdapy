@@ -76,6 +76,9 @@ thermal = vibrations.thermal([300.0])  # free energy, entropy, heat capacity
   along its cube axes.
 - An imaginary frequency means an unstable structure, an unrelaxed one or a supercell too
   small. Find out which before reporting it.
+- Under pressure: `pressure_elastic_constants(cell, potential, [0, 20, 40])`, with
+  `stability_limits()`; how the constants change with pressure, from the crystal at rest:
+  `third_order_elastic_constants(cell, potential).pressure_derivatives()`.
 - At a temperature: `md_elastic_constants` (dynamics, with errors), or `quasi_harmonic` and
   `thermal_elastic_constants`, which hold well below melting only.
 

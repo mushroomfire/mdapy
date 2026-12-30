@@ -25,6 +25,7 @@
 #include "analysis/distribution.h"
 #include "analysis/elastic_strain.h"
 #include "analysis/tessellation.h"
+#include "analysis/four_phonon.h"
 #include "analysis/geometry.h"
 #include "analysis/isosurface.h"
 #include "analysis/level_surfaces.h"
@@ -890,6 +891,125 @@ nb::object three_phonon_spectrum(Doubles second_frequencies, Doubles third_frequ
     return as_array(std::move(found)).attr("reshape")(thermal.size(), b, static_cast<std::size_t>(count) + levels.size());
 }
 
+// The operations images (operations, N), of the mesh; firsts, the points q1.
+nb::tuple phonon_quadruplets(Int3 counts, std::int64_t q, Integers images, Integers firsts) {
+    const std::int64_t* c = counts.data();
+    const char* outside = "phonon quadruplets: a wave vector is no point of the mesh";
+    if (c[0] < 1 || c[1] < 1 || c[2] < 1 || q < 0 || q >= c[0] * c[1] * c[2]) {
+        throw std::invalid_argument(outside);
+    }
+    const std::int64_t points = c[0] * c[1] * c[2];
+    const auto operations = static_cast<std::int64_t>(images.size()) / points;
+    if (operations < 1 || static_cast<std::int64_t>(images.size()) != operations * points) {
+        throw std::invalid_argument("phonon quadruplets: arrays of inconsistent sizes");
+    }
+    check_indices(images, points, outside);
+    check_indices(firsts, points, outside);
+    analysis::PhononQuadruplets found;
+    run_released(
+        [&](const Control& control) {
+            found = analysis::phonon_quadruplets(c, q, images.data(), operations, firsts.data(),
+                                                 static_cast<std::int64_t>(firsts.size()), control);
+        },
+        nb::none(), nullptr);
+    const std::size_t count = found.times.size();
+    return nb::make_tuple(
+        as_array(std::move(found.points)).attr("reshape")(nb::make_tuple(count, 3)),
+        as_array(std::move(found.times)));
+}
+
+// The fourth order terms of the bonds, by the keywords of their dictionary.
+analysis::QuarticTerms quartic_terms(const analysis::CubicBonds& bonds, const nb::dict& terms) {
+    const auto ints = [&](const char* name) { return nb::cast<Integers>(terms[name]); };
+    const Integers bond_offsets = ints("bond_offsets"), seconds = ints("seconds");
+    const Integers steps = ints("steps"), set_offsets = ints("set_offsets");
+    const Integers atoms = ints("atoms"), cells = ints("cells");
+    const auto values = nb::cast<Doubles>(terms["values"]);
+    const std::int64_t total = bonds.pair_offsets[bonds.atoms * bonds.atoms];
+    const auto rising = [](const Integers& offsets, std::size_t count, std::size_t last) {
+        const std::int64_t* o = offsets.data();
+        return offsets.size() == count + 1 && o[0] == 0 && std::is_sorted(o, o + count + 1) &&
+               static_cast<std::size_t>(o[count]) == last;
+    };
+    if (!rising(bond_offsets, static_cast<std::size_t>(total), seconds.size()) ||
+        !rising(set_offsets, seconds.size(), atoms.size()) || steps.size() != 3 * seconds.size() ||
+        cells.size() != 3 * atoms.size() || values.size() != 81 * atoms.size()) {
+        throw std::invalid_argument("quartic force constants: arrays of inconsistent sizes");
+    }
+    check_indices(seconds, bonds.atoms, "quartic force constants: an atom is not in the cell");
+    check_indices(atoms, bonds.atoms, "quartic force constants: an atom is not in the cell");
+    // the dictionary keeps the arrays
+    return {bond_offsets.data(), seconds.data(), steps.data(), set_offsets.data(),
+            atoms.data(),        cells.data(),   values.data()};
+}
+
+// Complex arrays come and go as float64 pairs.
+nb::object fold_quartic(Int3 counts, Integers pair_offsets, Integers steps, nb::dict terms,
+                        std::int64_t q, Doubles vectors) {
+    const auto b = static_cast<std::int64_t>(vectors.shape(0));
+    const analysis::CubicBonds bonds = cubic_bonds(b / 3, counts, pair_offsets, steps);
+    const analysis::QuarticTerms quartic = quartic_terms(bonds, terms);
+    if (vectors.size() != 2 * vectors.shape(0) * vectors.shape(0)) {
+        throw std::invalid_argument("fold_quartic: arrays of inconsistent sizes");
+    }
+    std::vector<double> folded;
+    run_released(
+        [&](const Control& control) {
+            folded = analysis::fold_quartic(bonds, quartic, q, complex_data(vectors), control);
+        },
+        nb::none(), nullptr);
+    return as_array(std::move(folded));
+}
+
+using Points32 = nb::ndarray<const std::int32_t, nb::c_contig, nb::device::cpu>;
+
+nb::object four_phonon_rates(Doubles frequencies, Doubles vectors, Doubles occupations,
+                             std::optional<Doubles> changes, double sigma, double live, double same,
+                             Int3 counts, Integers pair_offsets, Integers steps, nb::dict terms,
+                             std::int64_t q, Doubles folded, Points32 quadruplets,
+                             Points32 times) {
+    if (frequencies.ndim() != 2 || occupations.ndim() != 3) {
+        throw std::invalid_argument("four_phonon_rates: arrays of inconsistent sizes");
+    }
+    const std::size_t points = frequencies.shape(0), b = frequencies.shape(1);
+    const analysis::CubicBonds bonds =
+        cubic_bonds(static_cast<std::int64_t>(b / 3), counts, pair_offsets, steps);
+    const analysis::QuarticTerms quartic = quartic_terms(bonds, terms);
+    const auto triples =
+        static_cast<std::size_t>(quartic.bond_offsets[bonds.pair_offsets[b / 3 * (b / 3)]]);
+    if (b % 3 != 0 || vectors.size() != 2 * points * b * b ||
+        occupations.size() != occupations.shape(0) * points * b ||
+        (changes && changes->size() != 4 * points * b) || folded.size() != 2 * b * triples * 27 ||
+        quadruplets.size() != 3 * times.size() || q < 0 ||
+        q >= static_cast<std::int64_t>(points) || !(sigma > 0.0) ||
+        static_cast<std::size_t>(bonds.counts[0] * bonds.counts[1] * bonds.counts[2]) != points) {
+        throw std::invalid_argument("four_phonon_rates: arrays of inconsistent sizes");
+    }
+    for (std::size_t i = 0; i < quadruplets.size(); ++i) {
+        if (quadruplets.data()[i] < 0 ||
+            static_cast<std::size_t>(quadruplets.data()[i]) >= points) {
+            throw std::invalid_argument("four_phonon_rates: a wave vector is no point of the mesh");
+        }
+    }
+    const analysis::QuarticMesh mesh{frequencies.data(),
+                                     complex_data(vectors),
+                                     occupations.data(),
+                                     static_cast<std::int64_t>(occupations.shape(0)),
+                                     changes ? changes->data() : nullptr,
+                                     sigma,
+                                     live,
+                                     same};
+    std::vector<double> rates;
+    run_released(
+        [&](const Control& control) {
+            rates = analysis::four_phonon_rates(mesh, bonds, quartic, q, complex_data(folded),
+                                                quadruplets.data(), times.data(),
+                                                static_cast<std::int64_t>(times.size()), control);
+        },
+        nb::none(), nullptr);
+    return as_array(std::move(rates)).attr("reshape")(nb::make_tuple(occupations.shape(0), b));
+}
+
 // The integrals of parts (points, channels) over the surfaces where values
 // (points) are start + i step, by the tetrahedra (t, 4); flat, count first.
 nb::object level_surfaces(Values values, Doubles parts, Tetrahedra tetrahedra, double start,
@@ -1591,6 +1711,15 @@ void bind_analysis(nb::module_& m) {
           nb::arg("pair_offsets"), nb::arg("steps"), nb::arg("folded"), nb::arg("joined"),
           nb::arg("parted"), nb::arg("whole").none(), nb::arg("times"), nb::arg("vectors"),
           nb::arg("occupations"), nb::arg("degenerate"));
+    m.def("phonon_quadruplets", &phonon_quadruplets, nb::arg("counts"), nb::arg("q"),
+          nb::arg("images"), nb::arg("firsts"));
+    m.def("fold_quartic", &fold_quartic, nb::arg("counts"), nb::arg("pair_offsets"),
+          nb::arg("steps"), nb::arg("terms"), nb::arg("q"), nb::arg("vectors"));
+    m.def("four_phonon_rates", &four_phonon_rates, nb::arg("frequencies"), nb::arg("vectors"),
+          nb::arg("occupations"), nb::arg("changes").none(), nb::arg("sigma"), nb::arg("live"),
+          nb::arg("same"), nb::arg("counts"), nb::arg("pair_offsets"), nb::arg("steps"),
+          nb::arg("terms"), nb::arg("q"), nb::arg("folded"), nb::arg("quadruplets"),
+          nb::arg("times"));
     m.def("level_surfaces", &level_surfaces, nb::arg("values"), nb::arg("parts"),
           nb::arg("tetrahedra"), nb::arg("start"), nb::arg("step"), nb::arg("count"));
     m.def("tetrahedron_weights", &tetrahedron_weights, nb::arg("frequencies"), nb::arg("levels"),

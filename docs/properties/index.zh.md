@@ -23,7 +23,7 @@ hide:
 
     **[弹性](#elasticity)**
 
-    计算晶体和二维薄片在静止时或某一温度下的弹性常数。
+    计算晶体和二维薄片在静止时、压强下或某一温度下的弹性常数。
 
 -   [![铜的声子谱和旁边的态密度](images/phonons.png)](#phonons)
 
@@ -66,6 +66,7 @@ hide:
 <div class="features" markdown>
 
 - **[弹性常数](elastic-constants.md)** 0 K 的弹性常数，以及各种模量和沿任意方向的刚度。`elastic_constants`
+- **[压强下的弹性常数](elastic-pressure.md)** 晶体在多大的压强下失稳，以及三阶弹性常数。`pressure_elastic_constants`、`third_order_elastic_constants`
 - **[有限温度下的弹性常数](thermal-elastic.md)** 采用准谐近似。`thermal_elastic_constants`
 - **[由分子动力学计算弹性常数](md-elastic.md)** 包含全部非谐效应，并给出标准误差。`md_elastic_constants` · *MD*
 - **[二维材料](sheets.md)** 计算石墨烯这样的二维薄片时有哪些不同。`young_modulus`
@@ -77,10 +78,12 @@ hide:
     | 函数 | 温度 | 包含什么 | 代价 | 适用场合 |
     |---|---|---|---|---|
     | `elastic_constants` | 0 K | 弛豫后的晶体 | 几次弛豫 | 初步估计，任意计算器都可以，包括 DFT |
+    | `pressure_elastic_constants` | 0 K | 弛豫到各个压强的晶体 | 每个压强几次弛豫 | 压强或拉力下的声速、模量和稳定性 |
+    | `third_order_elastic_constants` | 0 K | 静止晶体的有限应变 | 立方晶体 9 次弛豫，没有对称性时 45 次 | 非线性响应，以及弹性常数怎样随压强变化 |
     | `thermal_elastic_constants` | 任意，准谐近似 | 热膨胀和简谐振动 | 几个应变下的声子 | 远低于熔点的晶体 |
     | `md_elastic_constants` | 一个温度，在 MD 中 | 全部非谐效应，带标准误差 | 小应变下的长时间运行 | 高温、合金，以及检验另外两种方法 |
 
-    低温下三者一致。接近熔点时，准谐近似的弹性常数偏高，因为它不包含非谐软化。
+    晶体静止、温度很低时，`elastic_constants`、`thermal_elastic_constants` 和 `md_elastic_constants` 一致。接近熔点时，准谐近似的弹性常数偏高，因为它不包含非谐软化。
 
 ## 声子 { #phonons }
 
@@ -92,6 +95,7 @@ hide:
 - **[键刚度](bond-stiffness.md)** 每种键的刚度，由此可得元素任意排布时的声子。`bond_stiffness`
 - **[有限温度下的声子](thermal-phonons.md)** 由分子动力学中原子的运动得到。`thermal_phonons` · *MD*
 - **[自洽声子](self-consistent-phonons.md)** 按量子统计计算给定温度下的声子，也适用于静止时不稳定的晶体。`self_consistent_phonons`
+- **[自由能曲率](free-energy-curvature.md)** 判断晶体在给定温度下是否稳定，找出二级相变发生的温度。`SelfConsistentPhonons.curvature`
 - **[声子的线形](phonon-line-shapes.md)** 由三声子散射计算每个模式的线宽、频移和谱函数。`line_shapes`
 
 </div>
@@ -101,7 +105,7 @@ hide:
 <div class="features" markdown>
 
 - **[由声子计算](thermal-conductivity.md)** 由三声子散射计算，采用弛豫时间近似。`thermal_conductivity`
-- **[质量、边界与完整求解](heat-transport.md)** 同位素、合金、晶粒和极性晶体，完整的 Boltzmann 方程，以及相干贡献。`thermal_conductivity`
+- **[质量、边界与完整求解](heat-transport.md)** 同位素、合金、晶粒、四声子散射和极性晶体，完整的 Boltzmann 方程，以及相干贡献。`thermal_conductivity`
 - **[Green–Kubo](green-kubo.md)** 由晶体或液体中热流的涨落计算。`green_kubo` · *MD*
 - **[HNEMD](hnemd.md)** 由晶体在小驱动场下的热流计算。`hnemd` · *MD*
 - **[NEMD](nemd.md)** 由高温热浴与低温热浴之间流过的热量计算。`nemd` · *MD*

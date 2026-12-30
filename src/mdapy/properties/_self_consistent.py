@@ -18,6 +18,8 @@ from mdapy.calculators._base import Calculator
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
 from mdapy.errors import Cancelled, InvalidParameter
+from mdapy.properties._clusters import _cluster_design, _Clusters, _clusters
+from mdapy.properties._curvature import FreeEnergyCurvature, _curvature, _Samples
 from mdapy.properties._force_constants import _basis, _design
 from mdapy.properties._gaussian import _expanded, _Gaussian, _harmonic_free_energy
 from mdapy.properties._phonons import (
@@ -28,6 +30,7 @@ from mdapy.properties._phonons import (
     _kept,
     _masses,
     _mesh,
+    _moves,
     _phonons,
     _read_only,
     _supercell,
@@ -39,6 +42,8 @@ from mdapy.properties._phonons import (
 _GROUPS = 10
 # frames whose equations are set up at once
 _CHUNK = 20
+# the bytes of the third and fourth order equations set up at once
+_LOT = 3e8
 # the least and the most part of the way to the new force constants that a round
 # goes
 _LEAST_STEP, _MOST_STEP = 0.03, 0.5
@@ -48,6 +53,8 @@ _LEFT = 0.25
 # free force constants that the frames determine less than this, of the best
 # determined one, are not determined
 _RANK = 1e-9
+# the most memory in bytes that third and fourth order force constants may take
+_MEMORY = 2e9
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -113,6 +120,7 @@ class SelfConsistentPhonons:
     effective_frames: float
     history: dict[str, np.ndarray]
     _harmonic: float = field(default=0.0)
+    _samples: _Samples | None = field(default=None)
 
     def __post_init__(self):
         _read_only(self.stress, self.stress_error, *self.history.values())
@@ -160,21 +168,92 @@ class SelfConsistentPhonons:
         )
         return self.anharmonic_energy + float(parts.sum()) * 3 / values.size
 
+    def curvature(
+        self,
+        cutoff_third: float,
+        cutoff_fourth: float | None = None,
+        *,
+        cancel: CancelToken | None = None,
+    ) -> FreeEnergyCurvature:
+        """The curvature of the free energy when the mean places of the atoms
+        shift, with its phonons: whether the crystal is stable. The third and
+        fourth derivatives of the energy it needs, averaged over the density
+        of the atoms, are fitted to the forces of the supercells computed so
+        far.
+
+        Parameters
+        ----------
+        cutoff_third : float64
+            Third derivatives of three atoms each no farther than this from
+            the others, in Å, at most half the shortest vector of the
+            supercell less 1e-3 Å.
+        cutoff_fourth : float64, optional
+            Fourth derivatives too, of four atoms, with the same limit.
+            Default None, without them.
+        cancel : CancelToken, optional
+            Stops the calculation, which raises ``mdapy.errors.Cancelled``.
+
+        Returns
+        -------
+        FreeEnergyCurvature
+            The phonons of the curvature, the squares of their frequencies
+            with errors, and the averaged derivatives.
+
+        Raises
+        ------
+        InvalidParameter
+            For a cutoff that is not positive or too long for the supercell,
+            too few frames for the free parameters, fits too large for memory,
+            or fourth derivatives with which the self-consistent phonons are
+            not a minimum of the free energy.
+        Cancelled
+            If cancelled.
+        """
+        samples = self._samples
+        cell, matrix, symmetry = samples.cell, samples.matrix, samples.symmetry
+        n, count = self.phonons.force_constants.shape[:2]
+        if n * count * count * 27 * 8 > _MEMORY:
+            raise InvalidParameter(
+                f"third order force constants of {n} atoms in a supercell of "
+                f"{count} take {n * count * count * 27 * 8 / 1e9:.0f} GB: too many"
+            )
+        cutoffs = [float(cutoff_third)]
+        if cutoff_fourth is not None:
+            cutoffs.append(float(cutoff_fourth))
+        problem = _Problem(cell, matrix, symmetry)
+        for order, cutoff in enumerate(cutoffs, 3):
+            what = ("cutoff_third", "cutoff_fourth")[order - 3]
+            problem.clusters.append(
+                _clusters(cell, matrix, cutoff, symmetry, order, what, _MEMORY)
+            )
+        return _curvature(
+            problem,
+            self.phonons,
+            samples,
+            self.temperature,
+            self.quantum,
+            *(cutoffs + [None])[:2],
+            cancel,
+        )
+
 
 class _Problem:
     """The free parameters of a crystal in a supercell, and the best ones for the
-    forces of weighted frames: the force constants, by a basis, and the places
-    of the atoms that the symmetry leaves free."""
+    forces of weighted frames: the force constants, by a basis, the places of
+    the atoms that the symmetry leaves free, and the force constants of third
+    and fourth order of the ``clusters`` that it is given."""
 
     def __init__(self, cell: System, matrix: np.ndarray, symmetry: bool | None):
         self.cell, self.matrix = cell, matrix
         self.basis, self.parameters = _basis(cell, matrix, None, symmetry)
         self.moved = _translated(cell, matrix)
         self.masses = np.tile(_masses(cell), len(self.moved))
+        self.clusters: list[_Clusters] = []
         n = len(cell)
         # the vectors on the atoms of the cell that every operation keeps, less
         # those that move all atoms together
         _, cartesian, atoms, _ = _kept(_symmetry(cell, symmetry), matrix, n)
+        self.moves = _moves(cartesian, atoms)
         mean = np.zeros((n, 3, n, 3))
         for turn, to in zip(cartesian, atoms):
             mean[to, :, np.arange(n), :] += turn / len(cartesian)
@@ -183,6 +262,12 @@ class _Problem:
         mean = mean - mean @ together @ together.T
         u, s, _ = np.linalg.svd(mean - together @ (together.T @ mean))
         self.free = u[:, s > 0.5]  # (3n, C)
+
+    @property
+    def size(self) -> int:
+        """The number of free parameters."""
+        higher = sum(c.null.shape[1] for c in self.clusters)
+        return self.parameters + self.free.shape[1] + higher
 
     def constants(self, parameters: np.ndarray) -> np.ndarray:
         """(n, N, 3, 3) the force constants of the parameters."""
@@ -229,22 +314,34 @@ class _Problem:
         forces: np.ndarray,
         weights: np.ndarray,
         groups: np.ndarray,
+        check: Callable[[], None] = lambda: None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """The normal equations of each group of frames, for the change of the
-        parameters and the mean forces on the free places."""
-        size = self.parameters + self.free.shape[1]
+        parameters, the mean forces on the free places, and the force constants
+        of the clusters."""
+        size = self.size
         count = groups.max() + 1
         left, right = np.zeros((count, size, size)), np.zeros((count, size))
         full = self.full(parameters)
         rests = forces.reshape(len(forces), -1) + moves.reshape(len(moves), -1) @ full
         constant = np.tile(self.free, (len(self.moved), 1))  # (3N, C)
-        for start in range(0, len(moves), _CHUNK):
-            frames = np.arange(start, min(start + _CHUNK, len(moves)))
+        # more frames at once where the clusters are turned for each lot
+        raw = sum(c.null.shape[0] for c in self.clusters)
+        chunk = max(_CHUNK, int(_LOT // (8 * len(full) * raw)) if raw else 0)
+        for start in range(0, len(moves), chunk):
+            frames = np.arange(start, min(start + chunk, len(moves)))
             matched = [(moves[f], forces[f]) for f in frames]
             rows, _ = _design(self.cell, self.matrix, self.basis, matched)
             rows = rows.reshape(len(frames), -1, self.parameters)
-            for f, design in zip(frames, rows):
-                design = np.hstack([design, constant])
+            higher = [
+                _cluster_design(self.cell, self.matrix, c, moves[frames]).reshape(
+                    len(frames), len(full), -1
+                )
+                for c in self.clusters
+            ]
+            check()
+            for k, f in enumerate(frames):
+                design = np.hstack([rows[k], constant] + [part[k] for part in higher])
                 weighted = weights[f] * design.T
                 left[groups[f]] += weighted @ design
                 right[groups[f]] += weighted @ rests[f]
@@ -559,6 +656,16 @@ def self_consistent_phonons(
         effective_frames=float(weights.sum() ** 2 / (weights**2).sum()),
         history={name: np.array(values) for name, values in history.items()},
         _harmonic=harmonic,
+        _samples=_Samples(
+            cell=cell,
+            matrix=matrix,
+            symmetry=symmetry,
+            parameters=parameters,
+            moves=shifted(moves, center),
+            forces=forces,
+            weights=weights,
+            groups=groups,
+        ),
     )
 
 

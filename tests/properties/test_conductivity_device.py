@@ -17,9 +17,10 @@ import pytest
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, _gpu
 from mdapy.errors import InvalidParameter
-from mdapy.properties import _conductivity
+from mdapy.properties import _conductivity, _four_phonons
 from mdapy.properties.phonons import displaced_supercells, force_constants
 from mdapy.properties.transport import thermal_conductivity
+from properties.springs import with_springs
 
 
 @pytest.fixture(scope="module")
@@ -31,7 +32,7 @@ def alloy():
     frames = [
         f.with_columns(forces=potential.compute(f, ("forces",)).forces) for f in frames
     ]
-    return force_constants(cell, frames, cutoff_third=2.8)
+    return with_springs(force_constants(cell, frames, cutoff_third=2.8), 2.8)
 
 
 @pytest.fixture
@@ -53,7 +54,9 @@ def stand_in(monkeypatch):
     class PhononScattering:
         at_once = 5
 
-        def __init__(self, *, layout, live, degenerate, most, precision, **mesh):
+        def __init__(
+            self, *, layout, live, degenerate, most, precision, quartic, **mesh
+        ):
             options.made.append(precision)
             self.keeps_matrix = options.keeps_matrix
             self.matrix = None
@@ -63,9 +66,12 @@ def stand_in(monkeypatch):
             shape = mesh["frequencies"].shape
             mesh["vectors"] = mesh["vectors"].view(complex).reshape(*shape, -1)
             mesh["sigma"] = mesh["sigma"] or None
-            self.scale = mesh["scale"]
+            self.scale, self.four_scale = mesh["scale"], 1.0
+            if quartic is not None:
+                quartic = _four_phonons._Quartic(**quartic)
+                self.four_scale = quartic.scale
             self.kernels = _conductivity._OnProcessor(
-                **mesh, images=whole["images"], matrix=self.matrix
+                **mesh, images=whole["images"], matrix=self.matrix, quartic=quartic
             )
 
         def scatter(self, slot, second, third, times):
@@ -79,9 +85,13 @@ def stand_in(monkeypatch):
             assert len(points) == len(times) and beside > 0
             self.kernels.by_masses(slot)
 
+        def scatter_four(self, slot, quadruplets, times):
+            assert quadruplets.shape == (len(times), 3)
+            self.kernels.by_four_phonons(slot, quadruplets, times)
+
         def rates(self):
-            phonons, masses = self.kernels.rates()
-            return phonons / self.scale, masses
+            phonons, four, masses = self.kernels.rates()
+            return phonons / self.scale, four / self.four_scale, masses
 
         @property
         def elements(self):
@@ -111,6 +121,7 @@ def stand_in(monkeypatch):
     [
         {},
         {"sigma": 0.4, "mass_variances": True},
+        {"four_phonons": True},
         {"method": "direct"},
         {"method": "direct", "sigma": 0.4, "mass_variances": True},
     ],
@@ -129,7 +140,7 @@ def test_the_way_to_the_gpu_and_back(alloy, stand_in, options, keeps_matrix):
     )
     assert stand_in.made == ["double"]
     assert steps[-1][0] == steps[-1][1] > len(found.q)  # in pieces
-    for name in ("gamma", "gamma_masses", "kappa", "mean_free_paths"):
+    for name in ("gamma", "gamma_four", "gamma_masses", "kappa", "mean_free_paths"):
         there, here = getattr(found, name), getattr(expected, name)
         np.testing.assert_allclose(there, here, atol=1e-11 * np.abs(here).max())
 

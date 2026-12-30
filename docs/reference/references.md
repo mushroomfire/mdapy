@@ -58,6 +58,12 @@ Van de Walle, Tutorial: Defects in semiconductors — Combining experiment and t
 [doi:10.1063/1.4948245](https://doi.org/10.1063/1.4948245)
 { #alkauskas2016 }
 
+**Almairac et al. (1977).** R. Almairac, M. Rousseau, J. Y. Gesland, J. Nouet and B. Hennion,
+The 193 K phase transition in RbCaF3: II. Critical neutron scattering, *J. Phys. (Paris)*
+**38**, 1429–1434 (1977).
+[doi:10.1051/jphys:0197700380110142900](https://doi.org/10.1051/jphys:0197700380110142900)
+{ #almairac1977 }
+
 **Alvarez (2013).** S. Alvarez, A cartography of the van der Waals
 territories, *Dalton Trans.* **42**, 8617 (2013).
 [doi:10.1039/C3DT50599E](https://doi.org/10.1039/C3DT50599E)
@@ -118,6 +124,11 @@ Phonons and related crystal properties from density-functional perturbation theo
 *Rev. Mod. Phys.* **73**, 515 (2001).
 [doi:10.1103/RevModPhys.73.515](https://doi.org/10.1103/RevModPhys.73.515)
 { #baroni2001 }
+
+**Barron and Klein (1965).** T. H. K. Barron and M. L. Klein, Second-order elastic
+constants of a solid under stress, *Proc. Phys. Soc.* **85**, 523 (1965).
+[doi:10.1088/0370-1328/85/3/313](https://doi.org/10.1088/0370-1328/85/3/313)
+{ #barron1965 }
 
 **Bartók, Kondor and Csányi (2013).** A. P. Bartók, R. Kondor and G. Csányi,
 On representing chemical environments, *Phys. Rev. B* **87**, 184115 (2013).
@@ -284,6 +295,11 @@ plasmonic metals, *Phys. Rev. B* **94**, 075120 (2016).
 *Phys. Rev.* **130**, 1677 (1963).
 [doi:10.1103/PhysRev.130.1677](https://doi.org/10.1103/PhysRev.130.1677)
 { #brown1963 }
+
+**Brugger (1964).** K. Brugger, Thermodynamic definition of higher order elastic
+coefficients, *Phys. Rev.* **133**, A1611 (1964).
+[doi:10.1103/PhysRev.133.A1611](https://doi.org/10.1103/PhysRev.133.A1611)
+{ #brugger1964 }
 
 **Bruneval et al. (2015).** F. Bruneval, C. Varvenne, J.-P. Crocombette and E. Clouet,
 Pressure, relaxation volume, and elastic interactions in charged simulation cells,
@@ -571,6 +587,17 @@ D. Fisher, D. J. Twitchen and J. M. Baker, Hyperfine interaction in the ground s
 negatively charged nitrogen vacancy center in diamond, *Phys. Rev. B* **79**, 075203 (2009).
 [doi:10.1103/PhysRevB.79.075203](https://doi.org/10.1103/PhysRevB.79.075203)
 { #felton2009 }
+
+**Feng and Ruan (2016).** T. Feng and X. Ruan, Quantum mechanical prediction of four-phonon
+scattering rates and reduced thermal conductivity of solids, *Phys. Rev. B* **93**, 045202
+(2016).
+[doi:10.1103/PhysRevB.93.045202](https://doi.org/10.1103/PhysRevB.93.045202)
+{ #feng2016 }
+
+**Feng et al. (2017).** T. Feng, L. Lindsay and X. Ruan, Four-phonon scattering significantly
+reduces intrinsic thermal conductivity of solids, *Phys. Rev. B* **96**, 161201 (2017).
+[doi:10.1103/PhysRevB.96.161201](https://doi.org/10.1103/PhysRevB.96.161201)
+{ #feng2017 }
 
 **Fessenden (1967).** R. W. Fessenden, Electron spin resonance spectra of some isotopically
 substituted hydrocarbon radicals, *J. Phys. Chem.* **71**, 74 (1967).
@@ -1968,6 +1995,11 @@ Time-resolved electron-temperature measurement in a highly excited gold target u
 femtosecond thermionic emission, *Phys. Rev. B* **50**, 8016 (1994).
 [doi:10.1103/PhysRevB.50.8016](https://doi.org/10.1103/PhysRevB.50.8016)
 { #wang1994 }
+
+**Wang et al. (1995).** J. Wang, J. Li, S. Yip, S. Phillpot and D. Wolf, Mechanical
+instabilities of homogeneous crystals, *Phys. Rev. B* **52**, 12627 (1995).
+[doi:10.1103/PhysRevB.52.12627](https://doi.org/10.1103/PhysRevB.52.12627)
+{ #wang1995 }
 
 **Warren, Averbach and Roberts (1951).** B. E. Warren, B. L. Averbach and
 B. W. Roberts, Atomic size effect in the x-ray scattering by alloys, *J. Appl. Phys.*

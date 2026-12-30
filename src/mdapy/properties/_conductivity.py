@@ -30,6 +30,7 @@ from mdapy.properties._boltzmann import (
 )
 from mdapy.properties._conductivity_device import _OnDevice
 from mdapy.properties._force_constants import ForceConstants
+from mdapy.properties._four_phonons import _changes, _Quadruplets, _Quartic, _quartic
 from mdapy.properties._phonons import (
     _SAME_VELOCITY,
     Phonons,
@@ -85,6 +86,9 @@ class ThermalConductivity:
     gamma : numpy.ndarray
         (T, Q, 3n) float64 the imaginary part of the self energy of each
         mode by three-phonon scattering, half its linewidth, in THz.
+    gamma_four : numpy.ndarray
+        (T, Q, 3n) float64 that by four-phonon scattering, in THz; zero
+        without ``four_phonons``.
     gamma_masses : numpy.ndarray
         (Q, 3n) float64 that by the different masses of the atoms at one
         site, in THz; zero without ``mass_variances``.
@@ -93,7 +97,7 @@ class ThermalConductivity:
         ``boundary``.
     lifetimes : numpy.ndarray
         (T, Q, 3n) float64 lifetimes in ps, 1/(4π gamma) with the sum of the
-        three; infinite for modes that do not scatter.
+        four; infinite for modes that do not scatter.
     heat_capacities : numpy.ndarray
         (T, Q, 3n) float64 heat capacity of each mode in eV/K.
     mean_free_paths : numpy.ndarray
@@ -116,6 +120,7 @@ class ThermalConductivity:
     # with defaults for code that makes one of the arrays before 2.4 alone
     method: str = "relaxation"
     kappa_coherences: np.ndarray | None = None
+    gamma_four: np.ndarray | None = None
     gamma_masses: np.ndarray | None = None
     gamma_boundary: np.ndarray | None = None
     mean_free_paths: np.ndarray | None = None
@@ -448,6 +453,7 @@ class _OnProcessor:
         variances: np.ndarray | None,
         scale: float,
         matrix: _CollisionMatrix | None,
+        quartic: _Quartic | None,
     ):
         # vectors (N, B, B) over the square roots of the masses; variances (n,)
         # of the masses; scale from the sums of the kernels to THz
@@ -470,8 +476,11 @@ class _OnProcessor:
             matrix.reserve()
         shape = (len(irreducible), frequencies.shape[1])
         self.__gamma = np.zeros((len(occupations), *shape))
+        self.__gamma_four = np.zeros_like(self.__gamma)
         self.__gamma_masses = np.zeros(shape)
         self.__folded = (-1, None)  # the slot and the constants folded for it
+        self.__quartic = quartic
+        self.__folded_four = (-1, None)
         #: the triplets that by_phonons takes at once
         self.at_once = max(1, _ELEMENTS // frequencies.shape[1] ** 3)
 
@@ -524,12 +533,44 @@ class _OnProcessor:
             self.__matrix.add(slot, second, many * to_second)
             self.__matrix.add(slot, third, many * to_third)
 
+    def by_four_phonons(
+        self, slot: int, quadruplets: np.ndarray, times: np.ndarray
+    ) -> None:
+        """Adds the scattering of a slot with sets of three wave vectors."""
+        index, given = self.__irreducible[slot], self.__quartic
+        if self.__folded_four[0] != slot:
+            folded = _scattering.fold_quartic(
+                self.__counts,
+                **given.bonds,
+                terms=given.terms,
+                q=index,
+                vectors=_flat(self.__vectors[index]),
+            )
+            self.__folded_four = (slot, folded)
+        self.__gamma_four[:, slot] += given.scale * _scattering.four_phonon_rates(
+            self.__frequencies,
+            self.__flat_vectors,
+            self.__occupations,
+            changes=given.changes,
+            sigma=given.sigma,
+            live=_SAME_VELOCITY,
+            same=_SAME_VELOCITY,
+            counts=self.__counts,
+            **given.bonds,
+            terms=given.terms,
+            q=index,
+            folded=self.__folded_four[1],
+            quadruplets=quadruplets,
+            times=times,
+        )
+
     def finish(self, slot: int) -> None:
         """Called after all of a slot."""
 
-    def rates(self) -> tuple[np.ndarray, np.ndarray]:
-        """(T, Q, B) and (Q, B) gamma in THz by phonons and by masses."""
-        return self.__gamma, self.__gamma_masses
+    def rates(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(T, Q, B) gamma in THz by three and by four phonons, and (Q, B) by
+        masses."""
+        return self.__gamma, self.__gamma_four, self.__gamma_masses
 
     def solve(self, *arguments: np.ndarray) -> np.ndarray:
         """The solution with the collision matrix, ``_CollisionMatrix.solve``."""
@@ -543,6 +584,7 @@ def thermal_conductivity(
     mesh: int | ArrayLike,
     method: str = "relaxation",
     sigma: float | None = None,
+    four_phonons: bool = False,
     phonons: Phonons | None = None,
     mass_variances: bool | Mapping[str, float] | ArrayLike | None = None,
     boundary: float | None = None,
@@ -552,15 +594,17 @@ def thermal_conductivity(
     progress: Callable[[int, int], None] | None = None,
     cancel: CancelToken | None = None,
 ) -> ThermalConductivity:
-    """The lattice thermal conductivity of a crystal from three-phonon
-    scattering, by the linearized Boltzmann equation of the phonons.
+    """The lattice thermal conductivity of a crystal from the scattering of
+    three, and if asked for four, phonons, by the linearized Boltzmann equation
+    of the phonons.
 
     Parameters
     ----------
     constants : ForceConstants
         Second and third order force constants of a crystal periodic in every
         direction, each atom with an element or a mass, such as those of
-        ``force_constants`` with ``cutoff_third``.
+        ``force_constants`` with ``cutoff_third``; for four phonons of fourth
+        order too, with ``cutoff_fourth``.
     temperatures : array_like of float64
         Temperatures in K, positive.
     mesh : int32 or array_like
@@ -574,7 +618,13 @@ def thermal_conductivity(
         Width in THz of a Gaussian that stands for the conservation of
         energy in each scattering; by default the linear tetrahedron method,
         with the tetrahedra of every rotation of the crystal and the weights
-        averaged over modes of one frequency.
+        averaged over modes of one frequency, and for four phonons Gaussians
+        whose widths follow from the group velocities and the mesh.
+    four_phonons : bool, optional
+        Add the scattering of four phonons, from the fourth order force
+        constants. By default three phonons alone. In the direct solution it
+        enters as a loss of each mode, without the heat that the other phonons
+        take on.
     phonons : Phonons, optional
         Phonons of the same cell to take in place of those of the second
         order force constants, such as those of a polar crystal with its
@@ -616,7 +666,8 @@ def thermal_conductivity(
     Raises
     ------
     InvalidParameter
-        If the force constants have no third order, the box is not periodic
+        If the force constants have no third order, or no fourth for four
+        phonons, the box is not periodic
         in every direction, an atom has no mass, a temperature is not
         positive, the mesh is not positive integers, the method is none of
         the two, sigma or boundary is not positive, the phonons are those of
@@ -629,6 +680,11 @@ def thermal_conductivity(
         If cancelled.
     """
     phonons = _checked(constants, phonons, "thermal conductivity")
+    if four_phonons and constants.fourth is None:
+        raise InvalidParameter(
+            "four_phonons needs fourth order force constants: "
+            "force_constants(..., cutoff_fourth=...)"
+        )
     cell = constants.cell
     temperatures = np.atleast_1d(np.asarray(temperatures, dtype=float))
     if temperatures.ndim != 1 or not (temperatures > 0).all():
@@ -673,6 +729,10 @@ def thermal_conductivity(
     phases = np.repeat(phases / np.sqrt(masses), 3, axis=1)[:, None]
     vectors[half] = solved.reshape(-1, modes, modes) * phases[half]
     vectors[opposite[half]] = vectors[half].conj()
+    reduced = frequencies[irreducible]
+    velocities, operator = phonons._velocities(
+        q[irreducible], reduced, vectors[irreducible] / phases[irreducible], symmetry
+    )
     live = frequencies > _SAME_VELOCITY
     omega = 2 * np.pi * frequencies * 1e12  # rad/s
     x_ = np.where(
@@ -696,6 +756,21 @@ def thermal_conductivity(
             rotations,
             images,
         )
+    quartic = None
+    if four_phonons:
+        changes, width = None, sigma
+        if sigma is None:
+            changes, width = _changes(
+                counts,
+                reciprocal,
+                reduced,
+                operator,
+                irreducible,
+                first,
+                rotations,
+                images,
+            )
+        quartic = _quartic(constants.fourth, total, changes, width)
     mesh_phonons = {
         "counts": counts,
         "frequencies": frequencies,
@@ -710,6 +785,7 @@ def thermal_conductivity(
         "variances": None if variances is None else variances * masses**2,
         "scale": scale,
         "matrix": matrix,
+        "quartic": quartic,
     }
     if device == "cuda":
         scattering = _OnDevice(**mesh_phonons, precision=precision)
@@ -720,6 +796,8 @@ def thermal_conductivity(
         -(-len(_triplets(index, grid, counts, images)[0]) // chunk)
         for index in irreducible
     )
+    if four_phonons:
+        pieces += sum(len(_Quadruplets(k, counts, images)) for k in irreducible)
     done = 0
 
     def check() -> None:
@@ -738,19 +816,23 @@ def thermal_conductivity(
             scattering.by_phonons(slot, second[part], third[part], times[part])
             done += 1
             check()
+        if four_phonons:
+            sets = _Quadruplets(index, counts, images)
+            for part in range(len(sets)):
+                scattering.by_four_phonons(slot, *sets[part])
+                done += 1
+                check()
         scattering.finish(slot)
-    gamma, gamma_masses = scattering.rates()
+    gamma, gamma_four, gamma_masses = scattering.rates()
     # modes of one frequency share their width
-    reduced = frequencies[irreducible]
-    gamma = np.einsum("qlm,tqm->tql", _degenerate_means(reduced), gamma)
+    means = _degenerate_means(reduced)
+    gamma = np.einsum("qlm,tqm->tql", means, gamma)
+    gamma_four = np.einsum("qlm,tqm->tql", means, gamma_four)
 
-    velocities, operator = phonons._velocities(
-        q[irreducible], reduced, vectors[irreducible] / phases[irreducible], symmetry
-    )
     gamma_boundary = np.zeros((len(irreducible), modes))
     if boundary is not None:
         gamma_boundary = np.linalg.norm(velocities, axis=2) / (4 * np.pi * boundary)
-    widths = gamma + gamma_masses + gamma_boundary
+    widths = gamma + gamma_four + gamma_masses + gamma_boundary
     alive = live[irreducible][None] & (widths > 0)
     lifetimes = np.where(alive, 1 / (4 * np.pi * np.where(alive, widths, 1.0)), np.inf)
     x = x_[:, irreducible]
@@ -793,6 +875,7 @@ def thermal_conductivity(
         frequencies=reduced,
         group_velocities=velocities,
         gamma=gamma,
+        gamma_four=gamma_four,
         gamma_masses=gamma_masses,
         gamma_boundary=gamma_boundary,
         lifetimes=lifetimes,

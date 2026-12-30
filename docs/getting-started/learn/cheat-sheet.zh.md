@@ -148,6 +148,7 @@ system = system.with_columns(result)  # 逐原子的值，作为列
 | 多晶的模量 | `result.bulk_modulus()`、`result.shear_modulus()`、`result.young_modulus()` |
 | 沿某方向的模量 | `result.young_modulus([1, 1, 1])`、`result.poisson_ratio([1, 0, 0], [0, 1, 0])` |
 | 沿所有方向的 Young 模量 | `plot.elastic_surface(result)` |
+| 压强下的弹性常数 | `pressure_elastic_constants(relaxed, potential, [0, 10, 20])`，单位 GPa |
 | 某温度下的弹性常数 | `md_elastic_constants(relaxed, potential, 300.0)` |
 | 声子 | `result = phonons(cell, potential)`，然后 `result.frequencies([0.5, 0.5, 0.5])`，单位 THz |
 | 声子的能带和态密度 | `plot.band_structure(result.band_structure("fcc"))`、`plot.phonon_dos(result.dos(20))` |
@@ -214,7 +215,7 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | `mdapy.calculators` | `EAM`、`MEAM`、`Tersoff`、`MIRAP`、`NEP`、`Overlay`、`D3`、`DFT`、`LAMMPS`、`VASP` 等 |
 | `mdapy.simulation` | `MolecularDynamics`、`minimize`、`thermal_velocities`、`set_pka`；控制项在 `mdapy.simulation.controls` 中 |
 | `mdapy.properties.defects` | `vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`stacking_fault_energy`、`grain_boundary_energy`、`stacking_fault_free_energy`、`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`、`huang_rhys` |
-| `mdapy.properties.elastic` | `elastic_constants`、`thermal_elastic_constants`、`md_elastic_constants` |
+| `mdapy.properties.elastic` | `elastic_constants`、`pressure_elastic_constants`、`third_order_elastic_constants`、`thermal_elastic_constants`、`md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`、`force_constants`、`thermal_phonons`、`bond_stiffness` 等 |
 | `mdapy.properties.transport` | `thermal_conductivity`、`green_kubo`、`hnemd`、`nemd`、`viscosity` |

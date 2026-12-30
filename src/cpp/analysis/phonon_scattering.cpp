@@ -10,94 +10,19 @@
 #include <cstddef>
 #include <numeric>
 
+#include "analysis/phonon_blocks.h"
 #include "analysis/tetrahedron_weight.h"
 
 namespace mdapy::analysis {
 
 namespace {
 
-using Complex = std::complex<double>;
-using std::size_t;
+using namespace phonon_blocks;
 
-constexpr double kPi = 3.14159265358979323846;
-
-// The modes of q are taken in blocks of this many: every sum runs over a
-// block at once, real parts first, then imaginary parts.
-constexpr size_t kWide = 8;
-constexpr size_t kBlock = 2 * kWide;
 // The modes of q' taken at once, so that what they share stays in the cache.
 constexpr size_t kRows = 8;
 // The rows of modes of q' in one task of the weights, for many modes.
 constexpr size_t kTaskRows = 8;
-
-size_t blocks_of(size_t modes) { return (modes + kWide - 1) / kWide; }
-
-// Tasks per chunk of a parallel loop: enough chunks to share the work, few
-// enough to cost nothing.
-std::int64_t grain_of(size_t tasks) {
-    return static_cast<std::int64_t>(std::max<size_t>(1, tasks / 256));
-}
-
-// out = sum over j of factors[j] times the block at values + j kBlock, all
-// complex, factors as pairs.
-inline void add_blocks(size_t n, const double* factors, const double* values, double* out) {
-    double re[kWide] = {}, im[kWide] = {};
-    for (size_t j = 0; j < n; ++j) {
-        const double fr = factors[2 * j], fi = factors[2 * j + 1];
-        const double* v = values + j * kBlock;
-        for (size_t s = 0; s < kWide; ++s) {
-            re[s] += fr * v[s] - fi * v[kWide + s];
-            im[s] += fr * v[kWide + s] + fi * v[s];
-        }
-    }
-    for (size_t s = 0; s < kWide; ++s) {
-        out[s] = re[s];
-        out[kWide + s] = im[s];
-    }
-}
-
-// exp(2 pi i g R / counts) of points g of a mesh and cells R, looked up by
-// integers: exact whatever cell a wave vector is in.
-class Phases {
-public:
-    explicit Phases(const std::int64_t* counts) {
-        period_ = std::lcm(std::lcm(counts[0], counts[1]), counts[2]);
-        for (int d = 0; d < 3; ++d) {
-            counts_[d] = counts[d];
-            unit_[d] = period_ / counts[d];
-        }
-        roots_.resize(static_cast<size_t>(period_));
-        for (std::int64_t k = 0; k < period_; ++k) {
-            const double angle = 2.0 * kPi * static_cast<double>(k) / static_cast<double>(period_);
-            roots_[static_cast<size_t>(k)] = {std::cos(angle), std::sin(angle)};
-        }
-    }
-
-    // The step of the phase of a cell along each component of g.
-    void steps(const std::int64_t* cell, std::int64_t* out) const {
-        for (int d = 0; d < 3; ++d) {
-            const std::int64_t r = cell[d] % counts_[d];
-            out[d] = (r < 0 ? r + counts_[d] : r) * unit_[d];
-        }
-    }
-
-    const Complex& at(const std::int64_t* g, const std::int64_t* steps) const {
-        const std::int64_t k = g[0] * steps[0] + g[1] * steps[1] + g[2] * steps[2];
-        return roots_[static_cast<size_t>(k % period_)];
-    }
-
-private:
-    std::int64_t period_ = 1;
-    std::int64_t counts_[3] = {1, 1, 1};
-    std::int64_t unit_[3] = {1, 1, 1};
-    std::vector<Complex> roots_;
-};
-
-void point_of(std::int64_t index, const std::int64_t* counts, std::int64_t* g) {
-    g[2] = index % counts[2];
-    g[1] = index / counts[2] % counts[1];
-    g[0] = index / counts[2] / counts[1];
-}
 
 // The least and the most of the values n of four rows.
 inline double least(const double* const* rows, size_t n) {
@@ -588,29 +513,6 @@ std::vector<double> fold(const CubicBonds& bonds, const CubicTerms& terms, const
     return out;
 }
 
-// The Fourier sum over the bonds with the phase of q' at each: tensor (b x b x
-// kBlock) by the components of q'' and of q', for one block of the folded
-// constants.
-void sum_bonds(const CubicBonds& bonds, const double* folded, const Complex* phase,
-               double* tensor) {
-    const auto n = static_cast<size_t>(bonds.atoms);
-    const size_t b = 3 * n;
-    for (size_t c = 0; c < n; ++c) {
-        for (size_t a = 0; a < n; ++a) {
-            const auto from = static_cast<size_t>(bonds.pair_offsets[c * n + a]);
-            const auto to = static_cast<size_t>(bonds.pair_offsets[c * n + a + 1]);
-            const auto* factors = reinterpret_cast<const double*>(phase + from);
-            for (size_t gamma = 0; gamma < 3; ++gamma) {
-                for (size_t beta = 0; beta < 3; ++beta) {
-                    add_blocks(to - from, factors,
-                               folded + (from * 9 + (gamma * 3 + beta) * (to - from)) * kBlock,
-                               tensor + ((3 * c + gamma) * b + 3 * a + beta) * kBlock);
-                }
-            }
-        }
-    }
-}
-
 }  // namespace
 
 std::vector<double> fold_constants(const CubicBonds& bonds, const CubicTerms& terms, std::int64_t q,
@@ -752,7 +654,7 @@ ScatteringRates three_phonon_rates(const PhononTriplets& in, const CubicBonds& b
                 for (size_t bond = 0; bond < total; ++bond) {
                     phase[bond] = phases.at(g, &steps[3 * bond]);
                 }
-                sum_bonds(bonds, folded + block * total * 9 * kBlock, phase.data(), tensor.data());
+                sum_bonds(bonds, phase.data(), folded + block * total * 9 * kBlock, tensor.data());
 
                 const auto* e1 = reinterpret_cast<const double*>(vectors + q1 * b * b);
                 const auto* e2 = reinterpret_cast<const double*>(vectors + q2 * b * b);
@@ -1024,7 +926,7 @@ std::vector<double> three_phonon_spectrum(const SpectrumPairs& in, const CubicBo
                     const auto* e1 = reinterpret_cast<const double*>(in.second_vectors + k * b * b);
                     const auto* e2 = reinterpret_cast<const double*>(in.third_vectors + k * b * b);
                     for (size_t block = 0; block < blocks; ++block) {
-                        sum_bonds(bonds, folded + block * total * 9 * kBlock, phase.data(),
+                        sum_bonds(bonds, phase.data(), folded + block * total * 9 * kBlock,
                                   tensor.data());
                         for (size_t m = 0; m < b; ++m) {
                             for (size_t c = 0; c < b; ++c) {

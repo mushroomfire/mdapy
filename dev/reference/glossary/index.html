@@ -3096,6 +3096,14 @@ the top of the page finds any name.</p>
 <td>of <code>ThermalConductivity</code> and <code>PhononLineShapes</code>: the imaginary part of the self energy of each mode by three-phonon scattering (THz), half its linewidth</td>
 </tr>
 <tr>
+<td><code>gamma_four</code></td>
+<td>of <code>ThermalConductivity</code>: the same as <code>gamma</code>, by four-phonon scattering (THz). It is zero without <code>four_phonons</code></td>
+</tr>
+<tr>
+<td>four-phonon scattering, <code>four_phonons</code></td>
+<td>collisions in which one phonon splits into three, three merge into one, or two turn into two others, from the force constants of fourth order; an argument of <code>thermal_conductivity</code>. See <a href="../../properties/heat-transport/#four-phonons">Masses, boundaries and the full solution</a></td>
+</tr>
+<tr>
 <td>self energy, <code>self_energy</code></td>
 <td>of a phonon: Δ − iΓ (THz) as a function of the frequency, by which its scattering shifts (Δ) and broadens (Γ) its line; the bubble diagram of the third order force constants in <code>PhononLineShapes</code>, from <code>line_shapes</code>. See <a href="../../properties/phonon-line-shapes/">Line shapes of phonons</a></td>
 </tr>
@@ -3117,7 +3125,7 @@ the top of the page finds any name.</p>
 </tr>
 <tr>
 <td><code>lifetimes</code></td>
-<td>of phonons (ps), 1/(4π γ) with the sum γ of <code>gamma</code>, <code>gamma_masses</code> and <code>gamma_boundary</code></td>
+<td>of phonons (ps), 1/(4π γ) with the sum γ of <code>gamma</code>, <code>gamma_four</code>, <code>gamma_masses</code> and <code>gamma_boundary</code></td>
 </tr>
 <tr>
 <td>direct solution</td>

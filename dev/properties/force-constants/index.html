@@ -2615,8 +2615,9 @@ alone. It falls to 0.7 % with the third order of the nearest neighbors, and to 0
 all within 5 Å. Interactions beyond the nearest neighbors therefore matter, so increase
 <code>cutoff_third</code> until your result no longer changes.</p>
 <h3 id="fourth-order">Fourth order<a class="headerlink" href="#fourth-order" title="Permanent link">&para;</a></h3>
-<p>The force constants of fourth order describe the scattering of four phonons, which lowers the
-thermal conductivity of some crystals and of many crystals at high temperature. To fit them
+<p>The force constants of fourth order describe the scattering of <a href="../heat-transport/#four-phonons">four
+phonons</a>, which lowers the thermal conductivity of some
+crystals and of many crystals at high temperature. To fit them
 together with second and third order, give <code>cutoff_fourth</code> too:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span>

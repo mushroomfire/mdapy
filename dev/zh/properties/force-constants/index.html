@@ -2579,7 +2579,7 @@
 <p><strong>位移。</strong> 两阶力常数的误差都与位移的平方成正比。计算器没有噪声时用 0.01 Å，DFT 的力用约 0.03 Å。</p>
 <p><strong>截断半径。</strong> 对使用上述随机位移的铜，只有二阶时 <code>error</code> 为 4 %，加上最近邻的三阶力常数后降到 0.7 %，加上 5 Å 以内的全部三阶力常数后降到 0.2 %。可见最近邻以外的相互作用也有影响，因此请增大 <code>cutoff_third</code>，直到结果不再变化。</p>
 <h3 id="fourth-order">四阶力常数<a class="headerlink" href="#fourth-order" title="Permanent link">&para;</a></h3>
-<p>四阶力常数描述四声子散射。这种散射会降低某些晶体的热导率，在高温下对许多晶体都有影响。要把四阶与二阶、三阶一起拟合，再给出 <code>cutoff_fourth</code>：</p>
+<p>四阶力常数描述<a href="../heat-transport/#four-phonons">四声子散射</a>。这种散射会降低某些晶体的热导率，在高温下对许多晶体都有影响。要把四阶与二阶、三阶一起拟合，再给出 <code>cutoff_fourth</code>：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">)</span>
@@ -2842,7 +2842,7 @@ u_{j\beta} u_{k\gamma} u_{l\delta} ,
 <li><a href="../../reference/references/#han2022">Han 等 (2022)</a> 介绍 FourPhonon 和四声子散射。</li>
 <li>phonopy 文档中的 <a href="https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants"><code>FORCE_CONSTANTS</code> 格式</a>。</li>
 </ul>
-<!-- translated from 3185d6cd3225 -->
+<!-- translated from c66cb7f6246a -->
 
 
 

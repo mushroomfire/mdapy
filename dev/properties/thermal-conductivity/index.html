@@ -2184,7 +2184,8 @@ phonons with each other, and adds up the heat that all of them carry. This is th
 relaxation-time approximation. It needs the second and third order <a href="../force-constants/">force
 constants</a> of the crystal and no molecular dynamics. <a href="../heat-transport/">Masses, boundaries
 and the full solution</a> shows how to include isotopes, alloying atoms,
-grain boundaries and polar crystals, and how to go beyond this approximation.</p>
+grain boundaries, the scattering of four phonons and polar crystals, and how to go beyond this
+approximation.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2235,7 +2236,7 @@ electrons carry most of the heat, about 400 W/(m K), and this calculation does n
 include them.</p>
 </div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2252,7 +2253,7 @@ include them.</p>
 <td><code>ForceConstants</code></td>
 <td></td>
 <td></td>
-<td>the second and third order force constants of the crystal, for example from <a href="../force-constants/"><code>force_constants</code></a> with <code>cutoff_third</code>. The crystal must be periodic in every direction, and each atom needs an element or a mass</td>
+<td>the second and third order force constants of the crystal, for example from <a href="../force-constants/"><code>force_constants</code></a> with <code>cutoff_third</code>, and the fourth order too for <code>four_phonons</code>. The crystal must be periodic in every direction, and each atom needs an element or a mass</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
@@ -2281,6 +2282,13 @@ include them.</p>
 <td><code>None</code></td>
 <td>THz</td>
 <td>the width of the Gaussians that replace the conservation of energy, see <a href="#conservation-of-energy">below</a>. By default MDAPY uses the linear tetrahedron method</td>
+</tr>
+<tr>
+<td><code>four_phonons</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>whether to add the scattering of <a href="../heat-transport/#four-phonons">four phonons</a>. <code>constants</code> must contain the fourth order</td>
 </tr>
 <tr>
 <td><code>phonons</code></td>
@@ -2361,7 +2369,8 @@ Set <code>device="cuda"</code>:</p>
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
 </code></pre></div>
-<p>The GPU computes the scattering, including the scattering by masses, and solves the <a href="../heat-transport/#direct-solution">full
+<p>The GPU computes the scattering, including that of <a href="../heat-transport/#four-phonons">four
+phonons</a> and that by masses, and solves the <a href="../heat-transport/#direct-solution">full
 Boltzmann equation</a>. The processor computes the phonons
 of the mesh and the group velocities. The results are the same as on the processor to
 rounding. The table shows the time in s for one temperature on two GPUs and on six cores of
@@ -2504,6 +2513,12 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <td>the imaginary part of the self energy of each mode from the scattering of three phonons, which is half its linewidth</td>
 </tr>
 <tr>
+<td><code>gamma_four</code></td>
+<td>(T, Q, 3n) float64</td>
+<td>THz</td>
+<td>the same from the scattering of four phonons. It is zero without <code>four_phonons</code></td>
+</tr>
+<tr>
 <td><code>gamma_masses</code>, <code>gamma_boundary</code></td>
 <td>(Q, 3n) float64</td>
 <td>THz</td>
@@ -2513,7 +2528,7 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <td><code>lifetimes</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>ps</td>
-<td>the lifetime of each mode, 1/(4π γ), with γ the sum of these three. It is infinite for modes that do not scatter, and these are left out of the conductivity</td>
+<td>the lifetime of each mode, 1/(4π γ), with γ the sum of these four. It is infinite for modes that do not scatter, and these are left out of the conductivity</td>
 </tr>
 <tr>
 <td><code>heat_capacities</code></td>
@@ -2544,7 +2559,7 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p><code>thermal_conductivity</code> raises <code>InvalidParameter</code> when</p>
 <ul>
-<li>the force constants have no third order;</li>
+<li>the force constants have no third order, or no fourth order for <code>four_phonons</code>;</li>
 <li>the box is not periodic in every direction. <a href="../sheets/">Sheets</a> are not supported;</li>
 <li>an atom has neither element nor mass;</li>
 <li>a temperature, <code>sigma</code> or <code>boundary</code> is not positive, or <code>mesh</code> does not consist of

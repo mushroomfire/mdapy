@@ -3096,6 +3096,14 @@
 <td><code>ThermalConductivity</code> 和 <code>PhononLineShapes</code> 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半</td>
 </tr>
 <tr>
+<td><code>gamma_four</code></td>
+<td><code>ThermalConductivity</code> 中：与 <code>gamma</code> 相同的量，来自四声子散射（THz）。不使用 <code>four_phonons</code> 时为零</td>
+</tr>
+<tr>
+<td>四声子散射、<code>four_phonons</code>（four-phonon scattering）</td>
+<td>一个声子分裂成三个、三个合并成一个，或两个变成另外两个的散射，由四阶力常数决定；<code>thermal_conductivity</code> 的参数。见<a href="../../properties/heat-transport/#four-phonons">质量、边界与完整求解</a></td>
+</tr>
+<tr>
 <td>自能、<code>self_energy</code>（self energy）</td>
 <td>声子的 Δ − iΓ（THz），是频率的函数：散射通过 Δ 使谱线移动，通过 Γ 使谱线展宽。<code>PhononLineShapes</code> 中是三阶力常数的气泡图，来自 <code>line_shapes</code>。见<a href="../../properties/phonon-line-shapes/">声子的线形</a></td>
 </tr>
@@ -3117,7 +3125,7 @@
 </tr>
 <tr>
 <td><code>lifetimes</code></td>
-<td>声子寿命（ps），1/(4π γ)，γ 是 <code>gamma</code>、<code>gamma_masses</code> 与 <code>gamma_boundary</code> 之和</td>
+<td>声子寿命（ps），1/(4π γ)，γ 是 <code>gamma</code>、<code>gamma_four</code>、<code>gamma_masses</code> 与 <code>gamma_boundary</code> 之和</td>
 </tr>
 <tr>
 <td>直接求解（direct solution）</td>
@@ -4528,7 +4536,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 0ca7cbc80b4e -->
+<!-- translated from 3a60494734f9 -->
 
 
 

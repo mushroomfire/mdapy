@@ -6,7 +6,8 @@ phonons with each other, and adds up the heat that all of them carry. This is th
 relaxation-time approximation. It needs the second and third order [force
 constants](force-constants.md) of the crystal and no molecular dynamics. [Masses, boundaries
 and the full solution](heat-transport.md) shows how to include isotopes, alloying atoms,
-grain boundaries and polar crystals, and how to go beyond this approximation.
+grain boundaries, the scattering of four phonons and polar crystals, and how to go beyond this
+approximation.
 
 ```python
 import numpy as np
@@ -65,15 +66,16 @@ temperature it falls as 1/T. Right: lifetime of each mode at the irreducible wav
 
 ## Parameters
 
-`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
+`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
-| `constants` | `ForceConstants` | | | the second and third order force constants of the crystal, for example from [`force_constants`](force-constants.md) with `cutoff_third`. The crystal must be periodic in every direction, and each atom needs an element or a mass |
+| `constants` | `ForceConstants` | | | the second and third order force constants of the crystal, for example from [`force_constants`](force-constants.md) with `cutoff_third`, and the fourth order too for `four_phonons`. The crystal must be periodic in every direction, and each atom needs an element or a mass |
 | `temperatures` | float64 or (T,) float64 | | K | the temperatures, positive |
 | `mesh` | int32 or (3,) int32 | | | the number of wave vectors along each reciprocal lattice vector. The mesh contains Γ |
 | `method` | str | `"relaxation"` | | `"relaxation"` for the relaxation-time approximation, or `"direct"` for the [full Boltzmann equation](heat-transport.md#direct-solution) |
 | `sigma` | float64 or `None` | `None` | THz | the width of the Gaussians that replace the conservation of energy, see [below](#conservation-of-energy). By default MDAPY uses the linear tetrahedron method |
+| `four_phonons` | bool | `False` | | whether to add the scattering of [four phonons](heat-transport.md#four-phonons). `constants` must contain the fourth order |
 | `phonons` | `Phonons` or `None` | `None` | | phonons of the same cell to use instead of those of the second order, for example those of a [polar crystal](heat-transport.md#polar-crystals) |
 | `mass_variances` | bool, dict or (n,) float64 | `None` | | scattering by [isotopes and alloying atoms](heat-transport.md#masses): `True` for natural isotopes, or the variance of the mass relative to its mean squared, for each element or each atom of the cell. `None` means none |
 | `boundary` | float64 or `None` | `None` | Å | the size of the sample or of its grains, whose [boundaries](heat-transport.md#boundaries) scatter the phonons. `None` means none |
@@ -110,7 +112,8 @@ Set `device="cuda"`:
 result = thermal_conductivity(constants, temperatures, mesh=19, device="cuda")
 ```
 
-The GPU computes the scattering, including the scattering by masses, and solves the [full
+The GPU computes the scattering, including that of [four
+phonons](heat-transport.md#four-phonons) and that by masses, and solves the [full
 Boltzmann equation](heat-transport.md#direct-solution). The processor computes the phonons
 of the mesh and the group velocities. The results are the same as on the processor to
 rounding. The table shows the time in s for one temperature on two GPUs and on six cores of
@@ -169,8 +172,9 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 | `frequencies` | (Q, 3n) float64 | THz | the frequencies |
 | `group_velocities` | (Q, 3n, 3) float64 | Å/ps | the group velocities, as from [`Phonons.group_velocities`](phonons.md#group-velocities) |
 | `gamma` | (T, Q, 3n) float64 | THz | the imaginary part of the self energy of each mode from the scattering of three phonons, which is half its linewidth |
+| `gamma_four` | (T, Q, 3n) float64 | THz | the same from the scattering of four phonons. It is zero without `four_phonons` |
 | `gamma_masses`, `gamma_boundary` | (Q, 3n) float64 | THz | the same from the masses and the boundaries. They are zero without these |
-| `lifetimes` | (T, Q, 3n) float64 | ps | the lifetime of each mode, 1/(4π γ), with γ the sum of these three. It is infinite for modes that do not scatter, and these are left out of the conductivity |
+| `lifetimes` | (T, Q, 3n) float64 | ps | the lifetime of each mode, 1/(4π γ), with γ the sum of these four. It is infinite for modes that do not scatter, and these are left out of the conductivity |
 | `heat_capacities` | (T, Q, 3n) float64 | eV/K | the heat capacity of each mode |
 | `mean_free_paths` | (T, Q, 3n, 3) float64 | Å | how far each mode carries its heat, as a vector. This is the group velocity times the lifetime, and in the direct solution what replaces it. It is zero for modes that do not scatter |
 | `by_mean_free_path(lengths=None)` | (M,) and (T, M, 3, 3) float64 | Å, W/(m K) | the lengths, and the [part of `kappa`](heat-transport.md#which-phonons) from modes whose mean free path is no longer than each. By default, 200 lengths between the shortest and the longest |
@@ -180,7 +184,7 @@ contains the modes at the irreducible wave vectors. All attributes are read-only
 
 `thermal_conductivity` raises `InvalidParameter` when
 
-- the force constants have no third order;
+- the force constants have no third order, or no fourth order for `four_phonons`;
 - the box is not periodic in every direction. [Sheets](sheets.md) are not supported;
 - an atom has neither element nor mass;
 - a temperature, `sigma` or `boundary` is not positive, or `mesh` does not consist of

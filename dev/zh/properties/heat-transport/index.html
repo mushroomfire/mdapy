@@ -1458,6 +1458,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#four-phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四声子散射
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#polar-crystals" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2093,6 +2104,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#four-phonons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四声子散射
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#polar-crystals" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2168,7 +2190,7 @@
 
 
 <h1 id="_1">质量、边界与完整求解<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>在<a href="../thermal-conductivity/">由声子计算热导率</a>那一页里，声子只被其他声子散射，而且每个声子各自失去热量。真实样品里还有别的因素：同位素和合金原子，晶界，极性晶体中的电场，能把热量传下去的碰撞，以及波在两个模式之间携带的热量。本页说明怎样把它们算进来。每一项都只需要给 <code>thermal_conductivity</code> 加一个参数，或者已经在它的结果里。</p>
+<p>在<a href="../thermal-conductivity/">由声子计算热导率</a>那一页里，声子只被其他声子散射，而且每个声子各自失去热量。真实样品里还有别的因素：同位素和合金原子，晶界，四个声子之间的散射，极性晶体中的电场，能把热量传下去的碰撞，以及波在两个模式之间携带的热量。本页说明怎样把它们算进来。每一项都只需要给 <code>thermal_conductivity</code> 加一个参数，或者已经在它的结果里。</p>
 <p>下面的例子都用铜，力常数与那一页相同：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
@@ -2279,57 +2301,159 @@
 </code></pre></div>
 <p><img alt="热导率按平均自由程和频率的累积" src="../../../properties/images/heat-carriers.png" /></p>
 <p><em>铜。左：平均自由程不超过某个长度的声子所占的热导率比例，以及 300 K 时晶粒为该尺寸的热导率与完整晶体之比。右：不超过某个频率的声子所占的比例。300 K 时，一半热量由平均自由程不到 45 Å 的声子携带。</em></p>
+<h2 id="four-phonons">四声子散射<a class="headerlink" href="#four-phonons" title="Permanent link">&para;</a></h2>
+<p>温度较高时，四个声子之间的散射也变得频繁：一个声子分裂成三个，三个合并成一个，或者两个变成另外两个。设置 <code>four_phonons=True</code> 就会把它们算进来。四声子散射由<a href="../force-constants/#fourth-order">四阶力常数</a>决定，所以拟合时要给出 <code>cutoff_fourth</code>。下面用 <a href="../../simulation/potentials/stillinger-weber/">Stillinger–Weber 势</a>计算硅：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">StillingerWeber</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"Si.sw"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="s2">"Si Si Si 2.1683 2.0951 1.80 21.0 1.20 -0.333333333333 7.049556277 0.6022245584 4.0 0.0 0.0</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">sw</span> <span class="o">=</span> <span class="n">StillingerWeber</span><span class="p">(</span><span class="s2">"Si.sw"</span><span class="p">)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"diamond"</span><span class="p">,</span> <span class="mf">5.431</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Si"</span><span class="p">),</span> <span class="n">sw</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">cell</span> <span class="o">=</span> <span class="n">primitive_cell</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">moved</span> <span class="o">=</span> <span class="n">displaced_supercells</span><span class="p">(</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="n">cell</span><span class="p">,</span> <span class="n">supercell</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">,</span> <span class="n">displacement</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="p">)</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">forces</span><span class="o">=</span><span class="n">sw</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="p">(</span><span class="s2">"forces"</span><span class="p">,))</span><span class="o">.</span><span class="n">forces</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">moved</span><span class="p">]</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="n">silicon</span> <span class="o">=</span> <span class="n">force_constants</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">cutoff_third</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">cutoff_fourth</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">300.0</span><span class="p">,</span> <span class="mf">1301.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="n">three</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">hot</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="n">four</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">silicon</span><span class="p">,</span> <span class="n">hot</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">four_phonons</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="n">three</span><span class="o">.</span><span class="n">kappa</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># W/(m K)：300 K 时 465，1200 K 时 103</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="n">four</span><span class="o">.</span><span class="n">kappa</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 430 和 75.8</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hot</span><span class="p">,</span> <span class="n">three</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"three phonons"</span><span class="p">)</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hot</span><span class="p">,</span> <span class="n">four</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"and four"</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Temperature (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"κ (W/(m K))"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">right</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">four</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">four</span><span class="o">.</span><span class="n">gamma</span><span class="p">[</span><span class="mi">9</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"three phonons"</span><span class="p">)</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">right</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">four</span><span class="o">.</span><span class="n">frequencies</span><span class="p">,</span> <span class="n">four</span><span class="o">.</span><span class="n">gamma_four</span><span class="p">[</span><span class="mi">9</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"four phonons"</span><span class="p">)</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>        <span class="n">xlabel</span><span class="o">=</span><span class="s2">"Frequency (THz)"</span><span class="p">,</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>        <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Γ/2π at 1200 K (THz)"</span><span class="p">,</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>        <span class="n">yscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">,</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>        <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">1e-5</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="p">)</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/heat-four-phonons"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="考虑和不考虑四声子散射时硅的热导率" src="../../../properties/images/heat-four-phonons.png" /></p>
+<p><em>使用 Stillinger–Weber 势的硅。左：只考虑三声子散射，以及同时考虑三声子和四声子散射的热导率。右：1200 K 时这两种散射给每个模式带来的线宽的一半。</em></p>
+<p>四声子散射使热导率在 300 K 时降低 8%，在 1300 K 时降低 28%。它随温度的平方增长，而三声子散射只与温度成正比，因此热导率下降得比 1/T 更快。在 BAs 这样的晶体里，能满足能量守恒的三声子散射很少，四声子散射在 300 K 就已经重要（<a href="../../reference/references/#feng2017">Feng 等 (2017)</a>）。另外，这个势函数本身高估了硅的热导率：300 K 时的实验值约为 150 W/(m K)。</p>
+<p><strong>选择网格。</strong> 散射过程的数目与波矢数的三次方成正比，所以四声子散射比三声子散射耗时得多。不过它的影响在较粗的网格上就能收敛。300 K 时，网格为 7 的硅热导率降低 7.5%，网格为 9 时降低 7.1%，网格为 11 时降低 7.0%。因此可以用较粗的网格算出这个比例，再用较密的网格计算只有三声子散射时的热导率。这里用 <a href="../thermal-conductivity/#on-a-gpu">GPU</a> 计算最有帮助。下表是计算一个温度所需的时间，单位 s，比较 Intel Xeon E5-2698 v4 的六个核和两种 GPU：</p>
+<table>
+<thead>
+<tr>
+<th>晶体</th>
+<th>网格</th>
+<th>6 核</th>
+<th>V100</th>
+<th>A100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cu，晶胞含 1 个原子</td>
+<td>13</td>
+<td>75</td>
+<td>3.0</td>
+<td>2.2</td>
+</tr>
+<tr>
+<td>Cu，晶胞含 1 个原子</td>
+<td>16</td>
+<td></td>
+<td>18</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Si，2 个原子</td>
+<td>9</td>
+<td>27</td>
+<td>2.0</td>
+<td>0.9</td>
+</tr>
+<tr>
+<td>Si，2 个原子</td>
+<td>11</td>
+<td>156</td>
+<td>12</td>
+<td>5.3</td>
+</tr>
+<tr>
+<td>Si，2 个原子</td>
+<td>13</td>
+<td></td>
+<td>57</td>
+<td>25</td>
+</tr>
+</tbody>
+</table>
+<p>多个温度应在一次调用中一起计算，因为它们共用大部分计算量。以网格为 9 的硅为例，计算十一个温度所需的时间，在 CPU 上是一个温度的 1.4 倍，在 GPU 上是 2.0 到 2.4 倍。设置 <a href="../thermal-conductivity/#on-a-gpu"><code>precision="mixed"</code></a> 后，网格为 11 的硅在 V100 上需要 5.6 s，双精度则需要 12 s。</p>
+<p><strong>能量守恒。</strong> 对四声子散射，MDAPY 总是使用高斯函数。它根据声子的群速度和网格点的间距，为每个散射过程选择宽度，所以网格越密，宽度越窄。给出 <code>sigma</code> 时，三声子和四声子散射的高斯函数都用这个宽度。</p>
+<div class="admonition warning">
+<p class="admonition-title">没有包含的内容</p>
+<p>使用 <code>method="direct"</code> 时，四声子散射只作为损失计入：它缩短每个声子的寿命，而模式之间的交换只包含三声子散射和质量引起的散射。大多数四声子散射是两个声子变成另外两个，其中许多会把热量传下去。因此，考虑四声子散射时，直接求解得到的热导率通常会偏低一些。</p>
+<p>三阶力常数也能通过一个中间声子，分两步引起四声子散射。MDAPY 不包含这一部分，FourPhonon 也是如此（<a href="../../reference/references/#han2022">Han 等 (2022)</a>）。四阶力常数还会使频率随温度变化。要考虑这一点，把每个温度的<a href="../self-consistent-phonons/">自洽声子</a>作为 <code>phonons</code> 传入。</p>
+</div>
 <h2 id="polar-crystals">极性晶体<a class="headerlink" href="#polar-crystals" title="Permanent link">&para;</a></h2>
 <p>在极性晶体中，振动产生的电场会改变 Γ 附近光学模式的频率和速度。先给<a href="../phonons/#polar-crystals">声子</a>加上这项修正，再传给函数：</p>
 <!-- skip-test -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># epsilon 和 born_charges：晶体的介电张量和 Born 有效电荷，例如由 MDAPY 的 DFT 计算</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">phonons</span> <span class="o">=</span> <span class="n">constants</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">with_dielectric</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">born_charges</span><span class="p">)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="n">phonons</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># epsilon 和 born_charges：晶体的介电张量和 Born 有效电荷，例如由 MDAPY 的 DFT 计算</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">phonons</span> <span class="o">=</span> <span class="n">constants</span><span class="o">.</span><span class="n">phonons</span><span class="p">()</span><span class="o">.</span><span class="n">with_dielectric</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">born_charges</span><span class="p">)</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="n">phonons</span><span class="p">)</span>
 </code></pre></div>
 <p>这时频率、极化矢量和速度都取自 <code>phonons</code>，三阶力常数仍取自 <code>constants</code>。在 Γ 点上，这项修正与方向有关，MDAPY 在这一点不加修正。网格越密，这一个点的影响越小。</p>
 <h2 id="direct-solution">完整的 Boltzmann 方程<a class="headerlink" href="#direct-solution" title="Permanent link">&para;</a></h2>
 <p>弛豫时间近似把每次碰撞都当作热量的损失。但是，如果两个声子合并成一个，继续沿同一方向前进，热量也跟着前进。真正阻碍热量的，是晶体吸收动量的碰撞，即倒逆过程（umklapp）。<code>method="direct"</code> 求解线性化的 Boltzmann 方程，其中包含所有模式之间的交换：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">801.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">direct</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 300 K 时 7.70 和 10.34 W/(m K)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">temperatures</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">801.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">relaxed</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">direct</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 300 K 时 7.70 和 10.34 W/(m K)</span>
 </code></pre></div>
 <p>对铜来说，热导率因此增加三分之一。在金刚石这类原子轻、键强的晶体中，以及在倒逆过程很少的低温下，两者差别很大。倒逆过程占主导时，差别很小。</p>
 <p>直接求解时，每个温度需要一个含 (9 n Q)² 个数的矩阵，其中 n 是晶胞的原子数，Q 是不可约波矢数。铜的网格为 19 时，矩阵占 31 MB，计算需要 1.5 s，而弛豫时间近似需要 0.9 s。如果矩阵会占用机器一半以上的内存，MDAPY 在计算开始之前就报错。这时可以减少一次计算的温度个数，或使用较粗的网格。在 <a href="../thermal-conductivity/#on-a-gpu">GPU</a> 上，这些矩阵能放进显存就留在显存里，放不下时存放在机器的内存中。</p>
 <p>温度只有几开尔文时，只剩下波长很长的声子，而较粗的网格不包含它们。这时矩阵没有有意义的解，MDAPY 会报错，而不是返回一个数。</p>
 <h2 id="coherences">相干贡献<a class="headerlink" href="#coherences" title="Permanent link">&para;</a></h2>
 <p>到这里为止，每个声子都像一个粒子，以群速度携带热量。如果晶体有许多频率相近的模式，波还能在同一波矢的两个模式之间传递热量（<a href="../../reference/references/#simoncelli2022">Simoncelli 等 (2022)</a>）。在热导率较低的复杂晶体中，这一部分很重要；在玻璃中，剩下的就是这一部分。无论用哪种方法，它都保存在 <code>kappa_coherences</code> 中，总热导率是两者之和：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">alloy_potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">])</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">disordered</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.58</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">element</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">]</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="p">)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">disordered</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">disordered</span><span class="p">,</span> <span class="n">alloy_potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="n">constants_of</span><span class="p">(</span><span class="n">disordered</span><span class="p">,</span> <span class="n">alloy_potential</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">12</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">),</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">3</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="p">)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">kappa</span> <span class="o">+</span> <span class="n">result</span><span class="o">.</span><span class="n">kappa_coherences</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">)</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"relaxation"</span><span class="p">)</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Temperature (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"κ (W/(m K))"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    <span class="n">carried</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">kappa</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="n">coherent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">kappa_coherences</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="n">right</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">carried</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"group velocities"</span><span class="p">)</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>    <span class="n">right</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">coherent</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"coherences"</span><span class="p">)</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Temperature (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"κ (W/(m K))"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/heat-direct"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">alloy_potential</span> <span class="o">=</span> <span class="n">EAM</span><span class="o">.</span><span class="n">zhou</span><span class="p">([</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">])</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">disordered</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">3.58</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Cu"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="n">element</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Ni"</span><span class="p">,</span> <span class="s2">"Cu"</span><span class="p">]</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="p">)</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">disordered</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">disordered</span><span class="p">,</span> <span class="n">alloy_potential</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">max_stress</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">max_force</span><span class="o">=</span><span class="mf">1e-6</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="p">)</span><span class="o">.</span><span class="n">system</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    <span class="n">constants_of</span><span class="p">(</span><span class="n">disordered</span><span class="p">,</span> <span class="n">alloy_potential</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">12</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">),</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">3</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="p">)</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">total</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">kappa</span> <span class="o">+</span> <span class="n">result</span><span class="o">.</span><span class="n">kappa_coherences</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>    <span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">direct</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"direct"</span><span class="p">)</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>    <span class="n">left</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">relaxed</span><span class="o">.</span><span class="n">kappa</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"relaxation"</span><span class="p">)</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>    <span class="n">left</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Temperature (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"κ (W/(m K))"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>    <span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>    <span class="n">carried</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">kappa</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>    <span class="n">coherent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">kappa_coherences</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>    <span class="n">right</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">carried</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"group velocities"</span><span class="p">)</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>    <span class="n">right</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">coherent</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"coherences"</span><span class="p">)</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>    <span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Temperature (K)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"κ (W/(m K))"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>    <span class="n">right</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/heat-direct"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
 </code></pre></div>
 <p><img alt="铜的直接求解结果，以及合金中的相干贡献" src="../../../properties/images/heat-direct.png" /></p>
 <p><em>左：铜在弛豫时间近似下和直接求解得到的热导率。右：含四个铜原子和四个镍原子的晶胞。以群速度携带的热量按 1/T 下降，相干贡献下降得更慢，在总热导率中的比例从 100 K 时的 5% 增加到 800 K 时的 15%。</em></p>
 <p>在铜这样的简单晶体中，相干贡献是网格带来的小误差。对称性高的网格中，有许多波矢处的两个模式频率相同，MDAPY 把这两个模式之间的交换算在这里。网格越密，这类波矢所占的比例越小：300 K 时，铜的相干贡献在网格为 9 时是 0.40 W/(m K)，网格为 19 时是 0.21 W/(m K)，其中 0.12 来自频率不同的模式。</p>
 <h2 id="how-these-add-up">各部分如何相加<a class="headerlink" href="#how-these-add-up" title="Permanent link">&para;</a></h2>
-<p>声子、质量和边界引起的散射直接相加：模式的寿命由 <code>gamma</code>、<code>gamma_masses</code> 与 <code>gamma_boundary</code> 之和决定。所有参数可以一起使用，两种方法都支持。各部分保存在哪里，见<a href="../thermal-conductivity/#results">结果表</a>。</p>
+<p>三声子、四声子、质量和边界引起的散射直接相加：模式的寿命由 <code>gamma</code>、<code>gamma_four</code>、<code>gamma_masses</code> 与 <code>gamma_boundary</code> 之和决定。所有参数可以一起使用，两种方法都支持。各部分保存在哪里，见<a href="../thermal-conductivity/#results">结果表</a>。</p>
 <h2 id="definition">定义<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
 <p>沿用<a href="../thermal-conductivity/#definition">三声子散射</a>的记号。设晶胞中原子 <span class="arithmatex">\(b\)</span> 的质量方差为 <span class="arithmatex">\(g_b = \langle (m_b/\langle m_b\rangle - 1)^2 \rangle\)</span>，它对模式的散射率为（<a href="../../reference/references/#tamura1983">Tamura (1983)</a>）</p>
 <div class="arithmatex">\[
@@ -2339,6 +2463,22 @@
 \]</div>
 <p>相距 <span class="arithmatex">\(L\)</span> 的边界引起的散射率为 <span class="arithmatex">\(2\Gamma^{\mathrm b}_\lambda =
 |\mathbf v_\lambda|/L\)</span>。天然同位素的方差由 <a href="https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses">NIST 标准参考数据库 144</a> 中的同位素组成和质量算出，其中的组成来自 IUPAC（<a href="../../reference/references/#berglund2011">Berglund 和 Wieser (2011)</a>）。</p>
+<p>四个声子 <span class="arithmatex">\(\lambda\)</span>、<span class="arithmatex">\(\lambda_1\)</span>、<span class="arithmatex">\(\lambda_2\)</span> 和 <span class="arithmatex">\(\lambda_3\)</span> 的波矢满足 <span class="arithmatex">\(\mathbf q = s_1\mathbf q_1 + s_2\mathbf q_2 + s_3\mathbf q_3\)</span>（可以相差一个倒格矢）时才会散射，其中发射的声子取 <span class="arithmatex">\(s_i = 1\)</span>，吸收的声子取 <span class="arithmatex">\(-1\)</span>。散射率的一半为（<a href="../../reference/references/#feng2016">Feng 与 Ruan (2016)</a>）</p>
+<div class="arithmatex">\[
+\Gamma^{(4)}_\lambda = \frac{\pi\hbar^2}{96 N^2} \sum_{\lambda_1\lambda_2\lambda_3}
+\sum_{s_1 s_2 s_3}
+\frac{|V|^2}{\omega_\lambda \omega_{\lambda_1} \omega_{\lambda_2} \omega_{\lambda_3}}\,
+\big(P_{\mathrm{out}} - P_{\mathrm{in}}\big)\,
+\delta(\omega_\lambda - s_1\omega_{\lambda_1} - s_2\omega_{\lambda_2} - s_3\omega_{\lambda_3}) .
+\]</div>
+<p><span class="arithmatex">\(P_{\mathrm{out}}\)</span> 是一个乘积，每个发射的声子贡献 <span class="arithmatex">\(n_i + 1\)</span>，每个吸收的声子贡献 <span class="arithmatex">\(n_i\)</span>；<span class="arithmatex">\(P_{\mathrm{in}}\)</span> 则把两者对调。MDAPY 用 <span class="arithmatex">\((P_{\mathrm{out}} + P_{\mathrm{in}})/(2n_\lambda + 1)\)</span> 计算两者之差：能量严格守恒时它们相等，而高斯函数有一定宽度时，这个写法不会得到负值。散射强度为</p>
+<div class="arithmatex">\[
+V = \sum_{a\alpha, b\beta, c\gamma, d\delta} \mathrm X_{a\alpha, b\beta, c\gamma, d\delta}\,
+\frac{e^*_{a\alpha}(\lambda)\, e_{b\beta}(s_1\lambda_1)\, e_{c\gamma}(s_2\lambda_2)\,
+e_{d\delta}(s_3\lambda_3)}{\sqrt{m_a m_b m_c m_d}}\;
+e^{i(s_1\mathbf q_1\cdot\mathbf r_{ab} + s_2\mathbf q_2\cdot\mathbf r_{ac} + s_3\mathbf q_3\cdot\mathbf r_{ad})} ,
+\]</div>
+<p>其中 <span class="arithmatex">\(\mathrm X\)</span> 是四阶力常数。如果散射后的声子与散射前相同，就什么也没有改变，MDAPY 不计入这样的过程。<span class="arithmatex">\(\delta\)</span> 函数用高斯函数代替，超出宽度五倍的部分截去。宽度为 <code>sigma</code>；不给出 <code>sigma</code> 时，让各波矢在网格的小格内变化，由群速度估计能量的标准差，取它的一半作为宽度。取一半时，铜和硅的散射率最接近密网格的极限。</p>
 <p>存在温度梯度时，每个模式的占据数改变 <span class="arithmatex">\(-\,(\partial n_\lambda/\partial T)\,\mathbf F_\lambda\cdot\nabla T\)</span>。矢量 <span class="arithmatex">\(\mathbf F_\lambda\)</span> 就是 <code>mean_free_paths</code>，在弛豫时间近似下等于 <span class="arithmatex">\(\mathbf v_\lambda \tau_\lambda\)</span>。直接求解时由下式得到（<a href="../../reference/references/#chaput2013">Chaput (2013)</a>）：</p>
 <div class="arithmatex">\[
 \sum_{\lambda'} \Omega_{\lambda\lambda'}\, s_{\lambda'} \omega_{\lambda'} \mathbf F_{\lambda'}
@@ -2365,9 +2505,9 @@ s_\lambda = \sqrt{n_\lambda (n_\lambda + 1)},
 <p><code>kappa_coherences</code> 就是这个总量减去弛豫时间近似下由群速度得到的热导率。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
-<p>质量引起的散射请引用 <a href="../../reference/references/#tamura1983">Tamura (1983)</a>，直接求解请引用 <a href="../../reference/references/#chaput2013">Chaput (2013)</a>，相干贡献请引用 <a href="../../reference/references/#simoncelli2019">Simoncelli 等 (2019)</a>。</p>
+<p>质量引起的散射请引用 <a href="../../reference/references/#tamura1983">Tamura (1983)</a>，四声子散射请引用 <a href="../../reference/references/#feng2016">Feng 与 Ruan (2016)</a>，直接求解请引用 <a href="../../reference/references/#chaput2013">Chaput (2013)</a>，相干贡献请引用 <a href="../../reference/references/#simoncelli2019">Simoncelli 等 (2019)</a>。</p>
 </div>
-<!-- translated from 4dd5d998005e -->
+<!-- translated from 104e16d2c540 -->
 
 
 

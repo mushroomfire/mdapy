@@ -2180,7 +2180,7 @@
 
 
 <h1 id="_1">由声子计算热导率<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>晶体中的热量由声子携带，直到声子被其他声子散射。<code>thermal_conductivity</code> 由三个声子之间的散射计算每个声子能走多远，再把所有声子携带的热量加起来。这就是弛豫时间近似。它需要晶体的二阶和三阶<a href="../force-constants/">力常数</a>，不需要分子动力学。怎样考虑同位素、合金原子、晶界和极性晶体，以及怎样超出这个近似，见<a href="../heat-transport/">质量、边界与完整求解</a>。</p>
+<p>晶体中的热量由声子携带，直到声子被其他声子散射。<code>thermal_conductivity</code> 由三个声子之间的散射计算每个声子能走多远，再把所有声子携带的热量加起来。这就是弛豫时间近似。它需要晶体的二阶和三阶<a href="../force-constants/">力常数</a>，不需要分子动力学。怎样考虑同位素、合金原子、晶界、四声子散射和极性晶体，以及怎样超出这个近似，见<a href="../heat-transport/">质量、边界与完整求解</a>。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EAM</span>
@@ -2226,7 +2226,7 @@
 <p>结果只是声子的热导率。在铜这样的金属中，大部分热量由电子携带，约为 400 W/(m K)，这个计算不包含它们。</p>
 </div>
 <h2 id="parameters">参数<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
-<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
+<p><code>thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, four_phonons=False, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2243,7 +2243,7 @@
 <td><code>ForceConstants</code></td>
 <td></td>
 <td></td>
-<td>晶体的二阶和三阶力常数，例如由给出 <code>cutoff_third</code> 的 <a href="../force-constants/"><code>force_constants</code></a> 得到。晶体必须在各方向都周期，每个原子需要有元素或质量</td>
+<td>晶体的二阶和三阶力常数，例如由给出 <code>cutoff_third</code> 的 <a href="../force-constants/"><code>force_constants</code></a> 得到；使用 <code>four_phonons</code> 时还要有四阶力常数。晶体必须在各方向都周期，每个原子需要有元素或质量</td>
 </tr>
 <tr>
 <td><code>temperatures</code></td>
@@ -2272,6 +2272,13 @@
 <td><code>None</code></td>
 <td>THz</td>
 <td>代替能量守恒条件的高斯函数的宽度，见<a href="#conservation-of-energy">下文</a>。默认使用线性四面体方法</td>
+</tr>
+<tr>
+<td><code>four_phonons</code></td>
+<td>bool</td>
+<td><code>False</code></td>
+<td></td>
+<td>是否加入<a href="../heat-transport/#four-phonons">四声子散射</a>。这时 <code>constants</code> 必须包含四阶力常数</td>
 </tr>
 <tr>
 <td><code>phonons</code></td>
@@ -2344,7 +2351,7 @@
 <!-- skip-test -->
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span> <span class="o">=</span> <span class="n">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
 </code></pre></div>
-<p>GPU 计算散射，包括质量引起的散射，并求解<a href="../heat-transport/#direct-solution">完整的 Boltzmann 方程</a>。网格上的声子和群速度由 CPU 计算。结果与 CPU 上的只差舍入误差。下表是计算一个温度所需的时间，单位 s，比较两种 GPU 和 Intel Xeon E5-2698 v4 的六个核：</p>
+<p>GPU 计算散射，包括<a href="../heat-transport/#four-phonons">四声子散射</a>和质量引起的散射，并求解<a href="../heat-transport/#direct-solution">完整的 Boltzmann 方程</a>。网格上的声子和群速度由 CPU 计算。结果与 CPU 上的只差舍入误差。下表是计算一个温度所需的时间，单位 s，比较两种 GPU 和 Intel Xeon E5-2698 v4 的六个核：</p>
 <table>
 <thead>
 <tr>
@@ -2467,6 +2474,12 @@
 <td>三声子散射引起的每个模式自能的虚部，等于其线宽的一半</td>
 </tr>
 <tr>
+<td><code>gamma_four</code></td>
+<td>(T, Q, 3n) float64</td>
+<td>THz</td>
+<td>四声子散射引起的同一个量，不使用 <code>four_phonons</code> 时为零</td>
+</tr>
+<tr>
 <td><code>gamma_masses</code>、<code>gamma_boundary</code></td>
 <td>(Q, 3n) float64</td>
 <td>THz</td>
@@ -2476,7 +2489,7 @@
 <td><code>lifetimes</code></td>
 <td>(T, Q, 3n) float64</td>
 <td>ps</td>
-<td>每个模式的寿命，1/(4π γ)，γ 是上面三项之和。不发生散射的模式寿命为无穷大，不计入热导率</td>
+<td>每个模式的寿命，1/(4π γ)，γ 是上面四项之和。不发生散射的模式寿命为无穷大，不计入热导率</td>
 </tr>
 <tr>
 <td><code>heat_capacities</code></td>
@@ -2507,7 +2520,7 @@
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>以下情况 <code>thermal_conductivity</code> 抛出 <code>InvalidParameter</code>：</p>
 <ul>
-<li>力常数没有三阶部分；</li>
+<li>力常数没有三阶部分，或使用 <code>four_phonons</code> 时没有四阶部分；</li>
 <li>盒子不是各方向都周期。不支持<a href="../sheets/">二维薄片</a>；</li>
 <li>某个原子既没有元素也没有质量；</li>
 <li>某个温度、<code>sigma</code> 或 <code>boundary</code> 不为正，或 <code>mesh</code> 不是由正整数组成；</li>
@@ -2548,7 +2561,7 @@ v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#togo2015">Togo 等 (2015)</a>，MDAPY 采用其方法。</p>
 </div>
-<!-- translated from bf29d7261b7d -->
+<!-- translated from ff3d97562d02 -->
 
 
 

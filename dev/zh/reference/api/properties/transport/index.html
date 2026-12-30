@@ -2778,13 +2778,14 @@
 
 
 <a href="#mdapy.properties.transport.thermal_conductivity" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mass_variances</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">thermal_conductivity</span><span class="p">(</span><span class="n">constants</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">four_phonons</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">phonons</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mass_variances</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
-        <p>The lattice thermal conductivity of a crystal from three-phonon
-scattering, by the linearized Boltzmann equation of the phonons.</p>
+        <p>The lattice thermal conductivity of a crystal from the scattering of
+three, and if asked for four, phonons, by the linearized Boltzmann equation
+of the phonons.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2814,7 +2815,8 @@ scattering, by the linearized Boltzmann equation of the phonons.</p>
               <div class="doc-md-description">
                 <p>Second and third order force constants of a crystal periodic in every
 direction, each atom with an element or a mass, such as those of
-<code>force_constants</code> with <code>cutoff_third</code>.</p>
+<code>force_constants</code> with <code>cutoff_third</code>; for four phonons of fourth
+order too, with <code>cutoff_fourth</code>.</p>
               </div>
             </td>
             <td>
@@ -2884,11 +2886,31 @@ solution of the equation with the whole collision matrix.</p>
                 <p>Width in THz of a Gaussian that stands for the conservation of
 energy in each scattering; by default the linear tetrahedron method,
 with the tetrahedra of every rotation of the crystal and the weights
-averaged over modes of one frequency.</p>
+averaged over modes of one frequency, and for four phonons Gaussians
+whose widths follow from the group velocities and the mesh.</p>
               </div>
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>four_phonons</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Add the scattering of four phonons, from the fourth order force
+constants. By default three phonons alone. In the direct solution it
+enters as a loss of each mode, without the heat that the other phonons
+take on.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -3082,7 +3104,8 @@ irreducible wave vectors.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the force constants have no third order, the box is not periodic
+                <p>If the force constants have no third order, or no fourth for four
+phonons, the box is not periodic
 in every direction, an atom has no mass, a temperature is not
 positive, the mesh is not positive integers, the method is none of
 the two, sigma or boundary is not positive, the phonons are those of
@@ -3133,7 +3156,7 @@ the device is not there or not one of the two.</p>
   </span>
 
 <a href="#mdapy.properties.transport.ThermalConductivity" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ThermalConductivity</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">kappa</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">group_velocities</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">lifetimes</span><span class="p">,</span> <span class="n">heat_capacities</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">kappa_coherences</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma_masses</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma_boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mean_free_paths</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ThermalConductivity</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">kappa</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">,</span> <span class="n">group_velocities</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">lifetimes</span><span class="p">,</span> <span class="n">heat_capacities</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'relaxation'</span><span class="p">,</span> <span class="n">kappa_coherences</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma_four</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma_masses</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">gamma_boundary</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mean_free_paths</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -3262,6 +3285,18 @@ mode by three-phonon scattering, half its linewidth, in THz.</p>
             </td>
           </tr>
           <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.transport.ThermalConductivity.gamma_four">gamma_four</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(T, Q, 3n) float64 that by four-phonon scattering, in THz; zero
+without <code>four_phonons</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
             <td><code><span title="mdapy.properties.transport.ThermalConductivity.gamma_masses">gamma_masses</span></code></td>
             <td>
                   <code>ndarray</code>
@@ -3293,7 +3328,7 @@ site, in THz; zero without <code>mass_variances</code>.</p>
             <td>
               <div class="doc-md-description">
                 <p>(T, Q, 3n) float64 lifetimes in ps, 1/(4π gamma) with the sum of the
-three; infinite for modes that do not scatter.</p>
+four; infinite for modes that do not scatter.</p>
               </div>
             </td>
           </tr>

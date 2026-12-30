@@ -49,13 +49,13 @@ with plot.style():
 - 如果相邻两帧都有镜像标志，就使用它们。镜像标志是 `image` 列，在 LAMMPS 的 dump 中是 `ix iy iz`。
 - 否则，取离前一帧的位置最近的周期镜像。这要求每个原子在两帧之间移动的距离小于盒子的一半。
 
-使用 `unwrap=False` 时，MDAPY 直接使用给出的位置。如果位置已经展开，例如 LAMMPS 的 dump 中的 `xu yu zu`，就选用它。
+使用 `unwrap=False` 时，MDAPY 直接使用给出的位置。如果位置已经展开，就选用它。读取带 `xu yu zu` 的 LAMMPS dump 时不需要这样设置，因为 MDAPY 会给各帧加上[全为零的镜像标志](../reference/formats/lammps-dump.md#columns)。
 
 **变化的盒子。** 各帧的盒子可以不同。有镜像标志时，原子展开后的位置是它的位置加上标志乘以这一帧的盒子矢量，与 LAMMPS 和 OVITO 相同。因此，如果一个原子已经跨过盒子 n 次，盒子变化时，它的位置就随之移动盒子变化量的 n 倍，即使它并没有扩散。
 
 ## 用于分子动力学 { #from-molecular-dynamics }
 
-[`MolecularDynamics`](../simulation/records.md) 的各帧带有 `image` 列，记录每个原子跨过盒子多少次。计数从起始体系的镜像标志接着算。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪：
+[`MolecularDynamics`](../simulation/records.md) 的各帧带有 `image` 列，记录每个原子跨过盒子多少次。计数从起始体系的镜像标志接着算。在 MDAPY 中、在 GPU 上和在 LAMMPS 中运行都是如此。因此，不论原子在两帧之间移动多远，都能准确跟踪。只有在 LAMMPS 中有一个限制：在 `thermo` 的两行之间，一个原子最多跨过盒子 511 次。
 
 ```python
 from mdapy.build import build_crystal
@@ -119,4 +119,4 @@ $$
 - LAMMPS 的 [`compute msd`](https://docs.lammps.org/compute_msd.html) 给出的结果与 `window=False` 相同。
 - 在 OVITO 中，先用 [Unwrap trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html)，再用 [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)。
 
-<!-- translated from 691f1ad6ed21 -->
+<!-- translated from 639fc6e950b6 -->

@@ -348,6 +348,11 @@ def _table(
             elif target == "forces" and real:
                 values = values * _units.KCAL_PER_MOL_TO_EV
             series.append(pl.Series(target, values))
+            if target == "positions" and names in _UNWRAPPED:
+                # flags of zero: an analysis adds nothing, and knows that the
+                # atoms have not jumped between two frames
+                flags = np.zeros((frame.count, 3), dtype=np.int32)
+                series.append(pl.Series("image", flags))
         elif name in plan["used"]:
             continue
         elif name == "element":
@@ -572,16 +577,19 @@ def _write(
             given = order
         types, _ = _atom_types(table, given, named=False)
         flags = ("ix", "iy", "iz")
+        image = table["image"].to_numpy() if "image" in table.columns else None
         if "image" in names:
-            # plain flags are those of the file that the atoms came from
-            names = [name for name in names if name not in flags]
+            # plain flags are those of the file that the atoms came from: they
+            # stay beside its positions of xu yu zu, whose image column is zero
+            read = set(flags) <= set(names) and not image.any()
+            left = ("image",) if read else flags
+            names = [name for name in names if name not in left]
         others = [n for n in names if n not in _FIXED and n not in _KEYWORDS]
         vectors = {
             name: table[name].to_numpy()
             for name in ("positions", "velocities", "forces")
             if name in table.columns
         }
-        image = table["image"].to_numpy() if "image" in table.columns else None
         box_lines, rotation, swapped = _bounds_lines(system.box, triclinic)
         if rotation is not None and not np.array_equal(rotation, np.eye(3)):
             vectors = {name: v @ rotation for name, v in vectors.items()}

@@ -111,6 +111,14 @@
   step takes 14 to 44 % less time. The results are the same to rounding. In mixed precision, two atoms at
   the same place, or nearly so, now raise an error.
 
+- Fixed: **results that change: LAMMPS dumps with `xu yu zu` or `xsu ysu zsu`.** The mean squared
+  displacement and the other analyses that follow the atoms took each step to the nearest periodic
+  image, which was wrong for an atom that moved more than half the box between two frames. The
+  unwrapped coordinates are now used as they are: the frames have an `image` column of zeros.
+  Results with `unwrap=False`, or with shorter steps in a box that does not change, stay the same.
+- Fixed: **results that change: molecular dynamics in LAMMPS.** The `image` column was wrong for an
+  atom that had crossed the box more than 511 times along one direction, where the image flags of
+  LAMMPS start again from the other end. MDAPY now goes on counting.
 - `AtomicDisplacement`, `AtomicStrain` and the other functions with a reference raise the same error
   for an atom that is not in the reference. It is a `MissingProperty` and an `InvalidParameter`.
 - `EAM`, `NEP` and `Torch` raise an error for a missing file that is both a `FileNotFoundError` and

@@ -12,7 +12,7 @@ Covalent radii are those of Cordero et al. (2008), van der Waals radii those
 of Alvarez (2013).
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from math import nan
 from typing import Any
 
@@ -29,6 +29,7 @@ __all__ = [
     "VDW_RADII",
     "atomic_numbers",
     "atomic_masses",
+    "mass_variances",
     "covalent_radii",
     "vdw_radii",
     "element_from_mass",
@@ -606,6 +607,152 @@ def atomic_masses(elements: Iterable[str] | Iterable[int]) -> np.ndarray:
         name = repr(SYMBOLS[bad]) if 0 <= bad < len(SYMBOLS) else bad
         raise InvalidParameter(f"no atomic weight for element {name}")
     return ATOMIC_MASSES[z].copy()
+
+
+# The variance of the mass of the natural isotopes of each element over the
+# square of its mean, sum_i f_i (m_i / m - 1)^2, from the isotopic compositions
+# and relative atomic masses of the NIST Standard Reference Database 144
+# (J. S. Coursey et al., "Atomic Weights and Isotopic Compositions", version
+# 4.1; compositions of IUPAC, M. Berglund and M. E. Wieser, 2011), up to
+# uranium; index = atomic number, NaN without natural isotopes.
+_MASS_VARIANCES = (
+    nan,  # X
+    0.000114607,  # H
+    8.14102e-08,  # He
+    0.00145882,  # Li
+    0.0,  # Be
+    0.00135392,  # B
+    7.38723e-05,  # C
+    1.83767e-05,  # N
+    3.3588e-05,  # O
+    0.0,  # F
+    0.000827831,  # Ne
+    0.0,  # Na
+    0.000739883,  # Mg
+    0.0,  # Al
+    0.0002007,  # Si
+    0.0,  # P
+    0.000165128,  # S
+    0.000582701,  # Cl
+    3.48037e-05,  # Ar
+    0.000164,  # K
+    0.000297564,  # Ca
+    0.0,  # Sc
+    0.000286456,  # Ti
+    9.54832e-07,  # V
+    0.00013287,  # Cr
+    0.0,  # Mn
+    8.24441e-05,  # Fe
+    0.0,  # Co
+    0.000430704,  # Ni
+    0.000210933,  # Cu
+    0.000593153,  # Zn
+    0.000197127,  # Ga
+    0.000586966,  # Ge
+    0.0,  # As
+    0.00046279,  # Se
+    0.000156277,  # Br
+    0.000248807,  # Kr
+    0.000109696,  # Rb
+    6.0997e-05,  # Sr
+    0.0,  # Y
+    0.000342629,  # Zr
+    0.0,  # Nb
+    0.000596108,  # Mo
+    nan,  # Tc
+    0.000406666,  # Ru
+    0.0,  # Rh
+    0.000309478,  # Pd
+    8.57985e-05,  # Ag
+    0.000271604,  # Cd
+    1.24559e-05,  # In
+    0.000334085,  # Sn
+    6.60755e-05,  # Sb
+    0.000283933,  # Te
+    0.0,  # I
+    0.000267557,  # Xe
+    0.0,  # Cs
+    6.23701e-05,  # Ba
+    4.59175e-08,  # La
+    2.24956e-05,  # Ce
+    0.0,  # Pr
+    0.000232372,  # Nd
+    nan,  # Pm
+    0.000334686,  # Sm
+    4.32794e-05,  # Eu
+    0.000127675,  # Gd
+    0.0,  # Tb
+    5.19807e-05,  # Dy
+    0.0,  # Ho
+    7.23248e-05,  # Er
+    0.0,  # Tm
+    8.55603e-05,  # Yb
+    8.30079e-07,  # Lu
+    5.25385e-05,  # Hf
+    3.67151e-09,  # Ta
+    6.96681e-05,  # W
+    2.7085e-05,  # Re
+    7.45235e-05,  # Os
+    2.53787e-05,  # Ir
+    3.42851e-05,  # Pt
+    0.0,  # Au
+    6.52519e-05,  # Hg
+    1.99644e-05,  # Tl
+    1.94378e-05,  # Pb
+    0.0,  # Bi
+    nan,  # Po
+    nan,  # At
+    nan,  # Rn
+    nan,  # Fr
+    nan,  # Ra
+    nan,  # Ac
+    0.0,  # Th
+    0.0,  # Pa
+    1.15646e-06,  # U
+)
+
+
+def mass_variances(
+    sites: Iterable[str | Mapping[str, float]],
+) -> np.ndarray:
+    """The variance of the mass at sites of a crystal, over the square of its
+    mean: of the natural isotopes of an element, or of a mixture of elements
+    and their isotopes, as of an alloy treated as one average crystal.
+
+    Parameters
+    ----------
+    sites : iterable of str or dict of float64
+        For each site its chemical symbol, or the parts of the elements there,
+        such as ``{"Cu": 0.5, "Ni": 0.5}``, positive, of any sum.
+
+    Returns
+    -------
+    numpy.ndarray
+        (N,) float64, the mean of (m / <m> - 1)² of each site.
+
+    Raises
+    ------
+    InvalidParameter
+        If an element is unknown or has no natural isotopes, or the parts of a
+        site are not positive.
+    """
+    out = []
+    for site in sites:
+        parts = {site: 1.0} if isinstance(site, str) else dict(site)
+        shares = np.array(list(parts.values()), dtype=float)
+        if len(shares) == 0 or not (shares > 0).all():
+            raise InvalidParameter(f"the parts of a site must be positive: {parts}")
+        numbers = atomic_numbers(list(parts))
+        own = np.array([_MASS_VARIANCES[z] if z < 93 else nan for z in numbers])
+        if np.isnan(own).any():
+            name = SYMBOLS[numbers[np.flatnonzero(np.isnan(own))[0]]]
+            raise InvalidParameter(f"{name} has no natural isotopes")
+        shares /= shares.sum()
+        masses = ATOMIC_MASSES[numbers]
+        mean = shares @ masses
+        # between the elements, and within each
+        out.append(shares @ ((masses / mean - 1) ** 2 + own * (masses / mean) ** 2))
+    return np.array(out, dtype=np.float64)
 
 
 def _radii(

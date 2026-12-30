@@ -233,3 +233,44 @@ def test_neutron_scattering_lengths_unknown():
         InvalidParameter, match="no neutron scattering length for element 'X'"
     ):
         elements.neutron_scattering_lengths(["X"])
+
+
+def test_mass_variances():
+    """Of natural isotopes from their masses and parts in NIST's database, and
+    of mixtures from all the isotopes in them."""
+    isotopes = {
+        "Cu": [(62.92959772, 0.6915), (64.92778970, 0.3085)],
+        "Si": [
+            (27.97692653465, 0.92223),
+            (28.97649466490, 0.04685),
+            (29.973770136, 0.03092),
+        ],
+        "Ga": [(68.9255735, 0.60108), (70.92470258, 0.39892)],
+        "Al": [(26.98153853, 1.0)],
+    }
+
+    def variance(parts):
+        masses, shares = np.array(
+            [(m, c * f) for name, c in parts.items() for m, f in isotopes[name]]
+        ).T
+        shares = shares / shares.sum()
+        mean = shares @ masses
+        return shares @ (masses / mean - 1) ** 2
+
+    np.testing.assert_allclose(
+        elements.mass_variances(list(isotopes)),
+        [variance({name: 1.0}) for name in isotopes],
+        rtol=1e-4,
+    )
+    mixtures = [{"Cu": 0.25, "Al": 0.75}, {"Si": 3, "Ga": 1}]
+    np.testing.assert_allclose(
+        elements.mass_variances(mixtures), [variance(m) for m in mixtures], rtol=1e-4
+    )
+    assert elements.mass_variances([]).shape == (0,)
+    with pytest.raises(InvalidParameter, match="Tc has no natural isotopes"):
+        elements.mass_variances(["Cu", "Tc"])
+    with pytest.raises(InvalidParameter, match="Pu has no natural isotopes"):
+        elements.mass_variances(["Pu"])
+    for bad in ({}, {"Cu": 0.0}, {"Cu": 1.0, "Al": -0.5}):
+        with pytest.raises(InvalidParameter, match="must be positive"):
+            elements.mass_variances([bad])

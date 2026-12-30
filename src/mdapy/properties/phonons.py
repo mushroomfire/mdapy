@@ -23,6 +23,7 @@ from mdapy.properties._force_constants import (
 )
 from mdapy.properties._fourth_order import FourthOrder, read_fourth_order
 from mdapy.properties._irreps import PhononIrreps
+from mdapy.properties._mode_parts import ModeParts
 from mdapy.properties._phonons import (
     BandStructure,
     PhononDOS,
@@ -47,6 +48,7 @@ __all__ = [
     "BondStiffness",
     "ForceConstants",
     "FourthOrder",
+    "ModeParts",
     "PhononDOS",
     "PhononIrreps",
     "Phonons",

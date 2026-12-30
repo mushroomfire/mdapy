@@ -58,6 +58,9 @@ none, tens of meV per atom too high.
 A calculation that starts from a ground state (`restart` or `start`) keeps nothing fixed,
 because it already has the magnetization of that state.
 
+To look at the moments, [draw them as
+arrows](../analysis/visualization/vibrations-and-moments.md#magnetic-structures).
+
 ### Recognizing a wrong state
 
 Three things tell you that a calculation may have ended in the wrong state:

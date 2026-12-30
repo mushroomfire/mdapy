@@ -126,7 +126,7 @@ axes. Functions with `options` pass them to `ax.plot`, for example a `label`.
 
 | Function | Draws |
 |---|---|
-| `band_structure(result, *, ax=None, color=None)` | phonon frequencies along a path, with the special points marked; one color for each branch, or one for all |
+| `band_structure(result, *, ax=None, color=None, color_by=None, cmap=None)` | phonon frequencies along a path, with the special points marked; one color for each branch, or one for all. `color_by` colors them by [what moves](vibrations-and-moments.md#bands-colored-by-what-moves), with a color bar from 0 to 1: `"longitudinal"`, `"participation_ratio"` or an element. The bands must have been computed with `parts=True`. `cmap` is a colormap of matplotlib, by default from blue for 0 to orange-red for 1 |
 | `phonon_dos(result, *, ax=None, projected=False)` | a phonon density of states with the frequency upward, to stand beside a band structure; with `projected` also that of each atom of the cell |
 | `unfolded_phonons(result, *, ax=None, frequencies=None, sigma=0.1, element=None, vmax=None, cmap="viridis")` | a map of the [spectral function of the phonons](../../properties/phonon-unfolding.md) of a supercell along the path of a small cell, each mode broadened by `sigma` THz. `element` draws the part of one element, and `vmax` is the value of the last color |
 | `electronic_bands(result, *, ax=None, color=None)` | the energies of the electrons along a path relative to the Fermi level, with the special points marked. With spin, up is solid and down is dashed |
@@ -193,6 +193,8 @@ These functions raise `InvalidParameter`:
 - `dynamic_structure_factor` when `quantity` or `unit` is unknown, or the quantity was not
   computed;
 - `van_hove` when no atom has the `element`;
+- `band_structure` when you give `color_by` and the bands were computed without `parts=True`,
+  when the cell has no atoms of the element, or when you also give `color`;
 - `differential_displacement` when `component` is neither `"screw"` nor `"edge"`, or
   `scale` is not positive;
 - `elastic_surface` and `elastic_section` when `quantity` is unknown, when `extreme` is

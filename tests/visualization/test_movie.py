@@ -59,6 +59,14 @@ def test_pictures_go_to_ffmpeg(stand_in, tmp_path, channels, encoding):
     assert arguments[-1] == str(out)
 
 
+def test_a_gif_has_the_colors_of_its_pictures(stand_in, tmp_path):
+    out = tmp_path / "movie.GIF"
+    write_movie(out, [picture(height=5)])
+    arguments = json.loads(out.read_text())["arguments"]
+    assert "palettegen" in arguments[arguments.index("-filter_complex") + 1]
+    assert "yuv420p" not in arguments and "-vf" not in arguments
+
+
 def test_a_list_of_pictures_at_the_default_rate(stand_in, tmp_path):
     out = tmp_path / "movie.mp4"
     write_movie(out, [picture(), picture()])
@@ -132,6 +140,14 @@ def test_a_real_movie_of_odd_size(tmp_path):
         fps=5,
     )
     assert out.read_bytes()[4:8] == b"ftyp"
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="no ffmpeg")
+def test_a_real_gif_repeats(tmp_path):
+    out = tmp_path / "movie.gif"
+    write_movie(out, [picture(height=33, width=47), picture(height=33, width=47) + 200])
+    data = out.read_bytes()
+    assert data[:6] == b"GIF89a" and b"NETSCAPE2.0" in data
 
 
 def test_a_movie_too_large_for_h264_is_refused_before_ffmpeg(stand_in, tmp_path):

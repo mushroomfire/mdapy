@@ -58,6 +58,8 @@ with plot.style():
 
 **等价的螺旋。** **q** 和 −**q** 的螺旋能量相同。给 **q** 加上一个倒格矢，并相应地转动磁矩，能量也不变。如果平面螺旋的 **q** 是半个倒格矢，沿这个方向相邻的晶胞磁矩相反。晶胞中只有一个原子时，这就是两倍长晶胞的共线反铁磁体。
 
+**螺旋的图片。** `mdapy.properties.magnetism` 的 `spiral_supercell(system, q)` 返回含有整个波的磁矩的超胞，可以用它[画图](../analysis/visualization/vibrations-and-moments.md#spin-spirals)，也可以用作[自旋-晶格模拟](../simulation/spin-lattice.md)的初始构型。
+
 ## 选择设置 { #choosing-the-settings }
 
 **在相同的密度截断能下比较能量。** 默认的密度截断能随 |**q**| 增大。这样，赝势的芯会在不同的球面上截断，使各个螺旋的能量发生相对移动。应当把所有螺旋的 `ecutrho` 都设为最大的 **q** 所需的值，如上面的例子。默认值为 (√(8 E<sub>cut</sub>) + |**q**|)²/2 hartree，其中 E<sub>cut</sub> 以 hartree 为单位，长度 |**q**| 以 1/bohr 为单位，包含因子 2π。它比没有螺旋的晶胞的 4 倍 `encut` 略高。
@@ -104,4 +106,4 @@ with plot.style():
 
 在平面螺旋中，**k** 和 −**k** 等价，原因是：时间反演使磁矩反向，再让自旋绕 z 转半圈，磁矩就回到原来的方向。
 
-<!-- translated from 47c146ac5871 -->
+<!-- translated from 8ea0616de550 -->

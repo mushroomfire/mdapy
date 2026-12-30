@@ -25,7 +25,7 @@ dft.last["magnetization"]  # 晶胞磁矩矢量，接近零
 dft.last["magnetic_moments"]  # (3, 3)：每个原子的矢量
 ```
 
-按元素设置的字典中，如果有的元素是矢量，有的是数值，数值就表示沿 z 的磁矩。
+按元素设置的字典中，如果有的元素是矢量，有的是数值，数值就表示沿 z 的磁矩。怎样把磁矩画成箭头，见[振动与磁结构](../analysis/visualization/vibrations-and-moments.md#magnetic-structures)。
 
 自洽计算中，磁矩转动得很慢。初始磁矩应接近你要找的态。
 
@@ -80,4 +80,4 @@ dft.compute(iron)  # 沿 z 磁化；沿 x 磁化时能量不同
 
 使用 PBE 且所有初始磁矩相互平行时，梯度修正使用 **m** 沿磁矩方向的符号。自旋轨道耦合会使某些点的 **m** 偏离这个方向超过 90°，符号在那里跳变，`pw.x` 的计算因此稳定不下来。MDAPY 改用平滑的符号函数，使 PAW 的铁在 20 步左右收敛。磁各向异性能与 `pw.x` 的值相差不超过 1%，磁矩小 0.01 到 0.04 μB。
 
-<!-- translated from 3f9490605c7b -->
+<!-- translated from e9f4419d81ac -->

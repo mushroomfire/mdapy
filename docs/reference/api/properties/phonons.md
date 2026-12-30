@@ -8,6 +8,8 @@
 
 ::: mdapy.properties.phonons.Phonons
 
+::: mdapy.properties.phonons.ModeParts
+
 ::: mdapy.properties.phonons.UnfoldedPhonons
 
 ::: mdapy.properties.phonons.PhononIrreps

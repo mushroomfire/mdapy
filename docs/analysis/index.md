@@ -258,6 +258,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   tetrahedra around chosen atoms.
 - **[Movies](visualization/movies.md)** Writes a series of pictures as a movie, with
   FFmpeg.
+- **[Vibrations and magnetic structures](visualization/vibrations-and-moments.md)** Draws how
+  the atoms move in a phonon and how magnetic moments are ordered, as pictures and movies.
 - **[Plots](visualization/plots.md)** Draws figures of results in the style of journals.
 - **[Interpolation](fitting/interpolation.md)** Puts splines through values on a line or a
   grid.

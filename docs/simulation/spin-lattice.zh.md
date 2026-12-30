@@ -70,7 +70,7 @@ with plot.style():
 
 *a：三个温度下原子的平均磁矩随时间的变化。热浴让磁矩转向，平均磁矩从全部同向时的 2.2 μ<sub>B</sub> 下降，温度越高，降得越多。b：500 K 时磁矩和原子的温度。磁矩开始时全部同向，相当于 0 K。两者都达到了各自热浴的温度。*
 
-`md.system` 和模拟的各帧在 `magmoms` 中保存当前的磁矩。
+`md.system` 和模拟的各帧在 `magmoms` 中保存当前的磁矩。你可以[把它们画成箭头](../analysis/visualization/vibrations-and-moments.md#magnetic-structures)，也可以用 `spiral_supercell` 设置[自旋螺旋或自旋波](../analysis/visualization/vibrations-and-moments.md#spin-waves)作为初始状态。
 
 ## 大小可变的磁矩 { #moments-of-free-sizes }
 
@@ -249,4 +249,4 @@ LAMMPS 在每次转动开始时计算易轴的力矩和阻尼，会损失能量�
 - [Leimkuhler 和 Matthews (2013)](../reference/references.md#leimkuhler2013) 把一步的随机运动分到相邻两步。
 - [Nurdin 和 Schotte (2000)](../reference/references.md#nurdin2000) 推导了怎样由磁矩的构型计算温度。
 
-<!-- translated from e61ab34248fc -->
+<!-- translated from 20fd5b9c2600 -->

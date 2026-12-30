@@ -99,6 +99,7 @@ hide:
 <div class="features" markdown>
 
 - **[由声子计算](thermal-conductivity.md)** 由三声子散射计算，采用弛豫时间近似。`thermal_conductivity`
+- **[质量、边界与完整求解](heat-transport.md)** 同位素、合金、晶粒和极性晶体，完整的 Boltzmann 方程，以及相干贡献。`thermal_conductivity`
 - **[Green–Kubo](green-kubo.md)** 由晶体或液体中热流的涨落计算。`green_kubo` · *MD*
 - **[HNEMD](hnemd.md)** 由晶体在小驱动场下的热流计算。`hnemd` · *MD*
 - **[NEMD](nemd.md)** 由高温热浴与低温热浴之间流过的热量计算。`nemd` · *MD*
@@ -111,7 +112,7 @@ hide:
 
     | 函数 | 包含什么 | 代价 | 计算器 | 适用场合 |
     |---|---|---|---|---|
-    | `thermal_conductivity` | 三个简谐声子之间的散射，采用弛豫时间近似 | 二阶和三阶力常数，不需要动力学 | 任意 | 低温和中等温度下的晶体，以及每个声子的贡献 |
+    | `thermal_conductivity` | 三个简谐声子之间的散射，采用弛豫时间近似或求解完整的 Boltzmann 方程 | 二阶和三阶力常数，不需要动力学 | 任意 | 低温和中等温度下的晶体，以及每个声子的贡献 |
     | `green_kubo` | 平衡态下各阶非谐性 | 用许多随机数种子长时间运行，因为积分收敛很慢 | 上面列出的势函数，以及 LAMMPS | 晶体和液体 |
     | `hnemd` | 各阶非谐性，驱动场小到响应为线性 | 每个方向运行一次，比 Green–Kubo 快 | 上面列出的势函数 | 晶体 |
     | `nemd` | 各阶非谐性，长度有限 | 两个热浴之间的长盒子。热导率随其长度增大 | 任意 | 纳米结构和界面，以及热导率对长度的依赖 |
@@ -140,4 +141,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from ea4c5ae6c9ef -->
+<!-- translated from 27297e949c68 -->

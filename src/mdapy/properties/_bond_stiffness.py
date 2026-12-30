@@ -14,14 +14,13 @@ from numpy.typing import ArrayLike
 
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
+from mdapy.properties._clusters import _SHELL, _pair_table
 from mdapy.properties._force_constants import (
-    _SHELL,
     ForceConstants,
     _cell_of,
     _design,
     _matched,
     _matrix,
-    _pair_table,
     _supercell_of,
 )
 

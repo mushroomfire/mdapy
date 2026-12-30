@@ -725,6 +725,12 @@ and Ni, *Phys. Rev. B* **58**, 293 (1998).
 [doi:10.1103/PhysRevB.58.293](https://doi.org/10.1103/PhysRevB.58.293)
 { #halilov1998 }
 
+**Han et al. (2022).** Z. Han, X. Yang, W. Li, T. Feng and X. Ruan, FourPhonon: An
+extension module to ShengBTE for computing four-phonon scattering rates and thermal
+conductivity, *Comput. Phys. Commun.* **270**, 108179 (2022).
+[doi:10.1016/j.cpc.2021.108179](https://doi.org/10.1016/j.cpc.2021.108179)
+{ #han2022 }
+
 **Hardrat et al. (2012).** B. Hardrat, F. Freimuth, S. Heinze and Y. Mokrousov, Conductance
 fingerprints of noncollinear magnetic states in single-atom contacts: A first-principles
 Wannier-functions study, *Phys. Rev. B* **86**, 165449 (2012).

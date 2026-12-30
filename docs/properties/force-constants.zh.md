@@ -4,7 +4,7 @@
 
 1. `displaced_supercells` 生成原子有位移的超胞。
 2. 用计算器或 DFT 程序计算其中原子的受力。
-3. `force_constants` 用这些力拟合力常数。它还能拟合三阶力常数，即最低阶的非谐项。
+3. `force_constants` 用这些力拟合力常数。它还能拟合三阶和四阶力常数，即最低阶的非谐项。
 
 得到的 `ForceConstants` 可以给出声子，也可以读写 [phonopy](https://phonopy.github.io/phonopy/) 的 `FORCE_CONSTANTS` 文件。
 
@@ -63,7 +63,7 @@ dft.write("FORCE_CONSTANTS")  # 供 phonopy 使用
 
 ## 参数 { #parameters }
 
-`force_constants(cell, frames, *, cutoff=None, cutoff_third=None, symmetry=None)`
+`force_constants(cell, frames, *, cutoff=None, cutoff_third=None, cutoff_fourth=None, symmetry=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -71,6 +71,7 @@ dft.write("FORCE_CONSTANTS")  # 供 phonopy 使用
 | `frames` | `System` 的序列 | | | 由该晶胞构成、原子有位移的超胞，带有 `forces` 列，单位 eV/Å。原子的顺序任意 |
 | `cutoff` | float64 或 `None` | `None` | Å | 只拟合距离不超过它的原子对，见[下文](#within-a-cutoff)。默认拟合超胞中的所有原子对 |
 | `cutoff_third` | float64 或 `None` | `None` | Å | 同时拟合[三阶](#third-order)力常数，只计入两两距离都不超过它的三个原子 |
+| `cutoff_fourth` | float64 或 `None` | `None` | Å | 再拟合[四阶](#fourth-order)力常数，只计入两两距离都不超过它的四个原子。必须同时给出 `cutoff_third` |
 | `symmetry` | bool 或 `None` | `None` | | 拟合时是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称操作。`None` 等同于 `True` |
 
 `displaced_supercells(cell, *, supercell, method="finite", displacement=0.01, count=1, seed=None, symmetry=None)`
@@ -122,6 +123,48 @@ both.parameters, both.parameters_third  # 17 和 10
 
 **截断半径。** 对使用上述随机位移的铜，只有二阶时 `error` 为 4 %，加上最近邻的三阶力常数后降到 0.7 %，加上 5 Å 以内的全部三阶力常数后降到 0.2 %。可见最近邻以外的相互作用也有影响，因此请增大 `cutoff_third`，直到结果不再变化。
 
+### 四阶力常数 { #fourth-order }
+
+四阶力常数描述四声子散射。这种散射会降低某些晶体的热导率，在高温下对许多晶体都有影响。要把四阶与二阶、三阶一起拟合，再给出 `cutoff_fourth`：
+
+```python
+moved = displaced_supercells(
+    cell, supercell=4, method="random", displacement=0.05, count=4, seed=2
+)
+frames = [
+    s.with_columns(forces=potential.compute(s, ("forces",)).forces) for s in moved
+]
+quartic = force_constants(cell, frames, cutoff_third=5.0, cutoff_fourth=3.7)
+quartic.parameters_fourth  # 两个近邻壳层，88 个
+quartic.fourth.atoms.shape  # (1255, 4)，各组的四个原子
+quartic.fourth.values.shape  # (1255, 3, 3, 3, 3)，eV/Å⁴
+```
+
+结果保存在 `fourth` 中，类型是 [`FourthOrder`](#fourthorder)。它只包含截断半径以内的四原子组，因为覆盖超胞中所有原子的数组会大得多，内存放不下。
+
+**截断半径。** 先从最近邻开始。组数随截断半径增长很快：铜在一个近邻壳层内有 421 组，两个壳层 1255 组，三个壳层（4.5 Å）12 751 组，自由力常数分别为 27、88 和 841 个。在上面的例子中，没有四阶时 `error` 为 0.52 %，加上一个壳层的四阶后为 0.10 %，两个壳层为 0.08 %。
+
+**位移。** 力的四阶部分与位移的三次方成正比，所以很小。计算器没有噪声时，用约 0.05 Å。如果某个近邻壳层正好在势函数的截断处，位移更小时会出错，因为原子越过截断时力有微小的跳变。用 `EAM.zhou` 计算铜时就是这样，它的截断在第五近邻壳层：位移为 0.01 Å 时误差是 10 %，而晶格常数为 3.70 Å 时只有 0.4 %。对 DFT 的力，用 0.08 到 0.1 Å。我们做过一个测试：fcc 中最近邻原子之间用弹簧相连，取四组随机位移，在力上加 1 meV/Å 的噪声。位移为 0.04 Å 时，四阶力常数的误差是 50 %，0.08 Å 时是 5 %。没有噪声时，误差分别为 0.2 % 和 0.9 %。
+
+**构型数。** 构型必须足够多，才能确定所有自由力常数；力有噪声时，还需要多出几倍。如果太少，`force_constants` 抛出 `InvalidParameter`，并说明这些构型能确定多少个力常数。
+
+### 用更大超胞的二阶力常数 { #second-order-from-a-larger-supercell }
+
+二阶力常数的作用范围往往比三阶和四阶更远。可以在较大的超胞中计算二阶，那里只需一个或几个构型；三阶和四阶需要很多随机构型，仍用较小的超胞。然后用 `with_second` 把两次拟合合在一起：
+
+```python
+moved = displaced_supercells(cell, supercell=6)
+frames = [
+    s.with_columns(forces=potential.compute(s, ("forces",)).forces) for s in moved
+]
+larger = force_constants(cell, frames)
+combined = quartic.with_second(larger)
+combined.supercell_second  # 6 x 6 x 6 个晶胞，combined.supercell 仍是 4 x 4 x 4
+combined.phonons().frequencies([0.5, 0.5, 0.5])
+```
+
+`combined` 的二阶来自 `larger`，三阶和四阶来自 `quartic`。它的 `phonons()` 使用较大的超胞，由它计算的[热导率](thermal-conductivity.md)也是如此。`with_second` 也接受 [`phonons`](phonons.md) 返回的 `Phonons`，例如超胞由 MDAPY 选定的结果。
+
 ## 结果 { #results }
 
 `displaced_supercells` 返回 `System` 的列表，各列与晶胞相同。超胞由晶胞依次排列而成，每个晶胞中原子的顺序与 `cell` 相同。
@@ -132,21 +175,38 @@ both.parameters, both.parameters_third  # 17 和 10
 |---|---|---|
 | `cell` | `System` | 晶体的晶胞 |
 | `supercell` | (3, 3) int64 | 超胞的矩阵，只读 |
+| `supercell_second` | (3, 3) int64 | `second` 所用超胞的矩阵，只读。除非二阶来自[另一个超胞](#second-order-from-a-larger-supercell)，否则与 `supercell` 相同 |
 | `second` | (n, nS, 3, 3) float64 | 晶胞中每个原子与超胞中每个原子之间的二阶力常数 $\Phi$，单位 eV/Å²，只读。超胞含 S 个晶胞，每个晶胞中原子的顺序与 `cell` 相同，第一个就是晶胞本身，与 `Phonons` 的 `force_constants` 相同 |
 | `cutoff` | float64 或 `None` | 拟合所用的 `cutoff`，单位 Å。拟合了所有原子对，或力常数不是来自拟合时，为 `None` |
 | `parameters` | int64 或 `None` | 考虑对称性和求和规则之后，拟合有多少个自由力常数。不是来自拟合时为 `None` |
 | `third` | (n, nS, nS, 3, 3, 3) float64 或 `None` | 晶胞中每个原子与超胞中两个原子之间的三阶力常数 $\Psi$，单位 eV/Å³，顺序与 `second` 相同，只读。没有时为 `None` |
 | `cutoff_third` | float64 或 `None` | 拟合所用的 `cutoff_third`，单位 Å，或 `None` |
 | `parameters_third` | int64 或 `None` | 拟合有多少个自由的三阶力常数，或 `None` |
+| `fourth` | [`FourthOrder`](#fourthorder) 或 `None` | 四阶力常数。没有时为 `None` |
+| `cutoff_fourth` | float64 或 `None` | 拟合所用的 `cutoff_fourth`，单位 Å，或 `None` |
+| `parameters_fourth` | int64 或 `None` | 拟合有多少个自由的四阶力常数，或 `None` |
 | `error` | float64 或 `None` | 拟合中力的相对误差。不是来自拟合时为 `None` |
 | `phonons()` | `Phonons` | 由二阶力常数得到的[声子](phonons.md#results) |
+| `with_second(other)` | `ForceConstants` | 三阶和四阶不变，二阶换成 `other` 的，后者是同一晶胞的 `ForceConstants` 或 `Phonons` |
 | `write(path, *, full=False)` | | 把二阶力常数写成 phonopy 的 `FORCE_CONSTANTS` 文件 |
 
 **怎样理解 `error`。** 它是力常数不能解释的那部分力的大小，除以全部力的大小。不能解释的部分包括非谐力和计算器的噪声。在上面的示例中，一个原子移动 0.01 Å 时它小于 1 %，随机位移为 0.03 Å 时为 4 %。误差为百分之几的二阶拟合仍然可以给出很好的力常数，因为力的三次项在向前和向后的位移中相同，在拟合中抵消，但在误差中不抵消。
 
 **与 `phonons` 比较。** 使用 `"finite"` 的超胞时，在 fcc 和 bcc 等由对称性把 x、y、z 轴互相变换的晶体中，得到的力常数与 `phonons` 相同。在其他晶体中，两者相差有限差分的误差。对 hcp 和 L1<sub>2</sub>，位移为 0.01 Å 时，差别约为 1e-4 THz。
 
-**由数组得到力常数。** `ForceConstants(cell, supercell, second, third=None)` 用已有的数组创建对象，例如 `Phonons` 的 `force_constants`。三阶力常数占用很多内存，例如晶胞有四个原子、超胞有 256 个原子时为 57 MB。MDAPY 拒绝超过 2 GB 的数组。
+**由数组得到力常数。** `ForceConstants(cell, supercell, second, third=None, *, fourth=None, supercell_second=None)` 用已有的数组创建对象，例如 `Phonons` 的 `force_constants`。如果 `second` 与 `third` 的超胞不同，请给出 `supercell_second`。三阶力常数占用很多内存，例如晶胞有四个原子、超胞有 256 个原子时为 57 MB。MDAPY 拒绝超过 2 GB 的数组。
+
+### FourthOrder { #fourthorder }
+
+`FourthOrder(cell, atoms, cells, values)` 保存 Q 个四原子组的四阶力常数。同样四个原子的每一种排列顺序都单独算一组。第一个原子总在晶胞本身之中。
+
+| 属性或方法 | 类型 | 含义 |
+|---|---|---|
+| `cell` | `System` | 晶体的晶胞 |
+| `atoms` | (Q, 4) int64 | 每组的四个原子，用在 `cell` 中的索引表示，只读 |
+| `cells` | (Q, 3, 3) int64 | 第二、第三和第四个原子在晶体的哪个晶胞中：从第一个原子的晶胞到它们所在晶胞的晶格矢量，以 `cell` 的矢量为单位，只读 |
+| `values` | (Q, 3, 3, 3, 3) float64 | 每组的力常数 $\mathrm X$，单位 eV/Å⁴，只读 |
+| `write(path)` | | 写出 [`FORCE_CONSTANTS_4TH`](#force_constants_4th) 文件 |
 
 ## phonopy 的 FORCE_CONSTANTS 文件 { #phonopys-force_constants }
 
@@ -173,6 +233,21 @@ back.phonons().frequencies([0.5, 0.5, 0.5])
 
 **格式。** 第一行是行数和列数；两者相等时只有一个数。之后每四行为一块，对应一对原子。每块的第一行给出两个原子的编号，从 1 开始；另外三行是 3 × 3 的力常数。读取时，MDAPY 与 phonopy 一样只使用第一个原子的编号，因为第二个原子可由块的顺序得到。原子按 phonopy 的顺序排列：先是晶胞中第一个原子的所有副本，然后是第二个原子的所有副本，依此类推。在各副本之间，晶胞沿第一个矢量变化最快。
 
+## FORCE_CONSTANTS_4TH 文件 { #force_constants_4th }
+
+[FourPhonon](https://github.com/FourPhonon/FourPhonon) 是 ShengBTE 的扩展，用来计算四声子散射（[Han 等 2022](../reference/references.md#han2022)）。它从 `FORCE_CONSTANTS_4TH` 文件读取四阶力常数。`FourthOrder.write` 写这种文件，`read_fourth_order(path, cell)` 读取它：
+
+```python
+from mdapy.properties.phonons import read_fourth_order
+
+quartic.fourth.write("FORCE_CONSTANTS_4TH")
+back = read_fourth_order("FORCE_CONSTANTS_4TH", cell)  # 一个 FourthOrder
+```
+
+`cell` 必须是该计算所用的晶胞，原子的顺序也要相同。
+
+**格式。** 第一行是组数。每组为一块，以一个空行开头，接着是从 1 开始的编号。随后三行是第二、第三和第四个原子所在晶胞的笛卡尔坐标，单位 Å。再下一行是四个原子的编号，从 1 开始。最后是 81 行，每行有四个笛卡尔轴（1 到 3）和单位为 eV/Å⁴ 的力常数，最后一个轴变化最快。
+
 ## 错误 { #errors }
 
 以下情况 `force_constants` 抛出 `InvalidParameter`：
@@ -181,25 +256,32 @@ back.phonons().frequencies([0.5, 0.5, 0.5])
 - 晶胞没有原子，或没有给出构型；
 - 某个构型的盒子不是超胞，或没有力，或其中原子的位置、元素和类型与超胞的原子不匹配；
 - 给出的构型不能确定所有自由力常数；
-- `cutoff` 或 `cutoff_third` 不为正，或超过[上文](#within-a-cutoff)给出的上限。错误信息会说明最大可以是多少；
-- 拟合或三阶力常数需要超过 2 GB 的内存。晶胞的原子很多、对称性很低而超胞很大时会出现这种情况。这时可以使用 [`phonons`](phonons.md)，它不需要拟合。
+- 某个截断半径不为正，或超过[上文](#within-a-cutoff)给出的上限。错误信息会说明最大可以是多少；
+- 给出了 `cutoff_fourth`，却没有给出 `cutoff_third`；
+- 拟合或某一阶的力常数需要超过 2 GB 的内存。晶胞的原子很多、对称性很低而超胞很大时会出现这种情况。这时可以使用 [`phonons`](phonons.md)，它不需要拟合。
 
 以下情况 `displaced_supercells` 抛出 `InvalidParameter`：盒子不属于上述类型或没有原子，`supercell` 无效，`method` 未知，`displacement` 不为正，或 `count` 不是正整数。
 
-以下情况 `ForceConstants` 抛出 `InvalidParameter`：盒子或超胞无效，或者数组的形状不对、含有非有限值，或三阶数组超过 2 GB。如果某个原子既没有元素也没有质量，它的 `phonons()` 抛出该异常。
+以下情况 `ForceConstants` 抛出 `InvalidParameter`：盒子或某个超胞无效；数组的形状不对、含有非有限值，或三阶数组超过 2 GB；`fourth` 不是同一晶胞的 `FourthOrder`。如果某个原子既没有元素也没有质量，它的 `phonons()` 抛出该异常；如果另一组力常数不属于同一晶胞，`with_second` 抛出该异常。
+
+以下情况 `FourthOrder` 抛出 `InvalidParameter`：数组的形状不对，`atoms` 或 `cells` 不是整数，某个原子不在晶胞中，某一组出现两次，或含有非有限值。
 
 如果文件的格式不对，或其中有超胞所没有的原子，`read_force_constants` 抛出 `FileFormatError`。如果文件的原子数不同，或晶胞中某个原子的力常数缺失，又不能由晶体的平移得到，它抛出 `InvalidParameter`。
 
+如果文件的格式不对，`read_fourth_order` 抛出 `FileFormatError`。如果文件中有晶胞所没有的原子，或其中的晶胞位置与 `cell` 的晶格不符，它抛出 `InvalidParameter`。
+
 ## 定义 { #definition }
 
-设超胞中的原子偏离各自位置的位移为 $\mathbf u_j$。准确到位移的二阶项，原子 $i$ 的受力为
+设超胞中的原子偏离各自位置的位移为 $\mathbf u_j$。准确到位移的三阶项，原子 $i$ 的受力为
 
 $$
 F_{i\alpha} = -\sum_{j\beta} \Phi_{i\alpha, j\beta}\, u_{j\beta}
-- \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma} ,
+- \frac12 \sum_{j\beta, k\gamma} \Psi_{i\alpha, j\beta, k\gamma}\, u_{j\beta} u_{k\gamma}
+- \frac16 \sum_{j\beta, k\gamma, l\delta} \mathrm X_{i\alpha, j\beta, k\gamma, l\delta}\,
+u_{j\beta} u_{k\gamma} u_{l\delta} ,
 $$
 
-其中 $i$、$j$ 和 $k$ 是超胞中的原子，$\alpha$、$\beta$ 和 $\gamma$ 是笛卡尔方向 x、y 和 z。$\Phi$ 是能量对位移的二阶导数（`second`），$\Psi$ 是三阶导数（`third`）。只有给出 `cutoff_third` 时才有第二项。
+其中 $i$、$j$、$k$ 和 $l$ 是超胞中的原子，$\alpha$、$\beta$、$\gamma$ 和 $\delta$ 是笛卡尔方向 x、y 和 z。$\Phi$ 是能量对位移的二阶导数（`second`），$\Psi$ 是三阶导数（`third`），$\mathrm X$ 是四阶导数（`fourth`）。只有给出 `cutoff_third` 时才有第二项，只有给出 `cutoff_fourth` 时才有第三项。
 
 二阶力常数严格满足以下关系：
 
@@ -207,13 +289,14 @@ $$
 - **交换两个原子。** $\Phi_{i\alpha, j\beta} = \Phi_{j\beta, i\alpha}$。
 - **求和规则。** $\sum_j \Phi_{i\alpha, j\beta} = 0$，这样平移整个晶体不改变能量。
 
-三阶力常数满足同样的关系，$\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)$，其中 $\otimes$ 是张量积，$R$ 转动三个方向中的每一个。它们与三个原子的顺序无关，并且 $\sum_k \Psi_{i\alpha, j\beta, k\gamma} = 0$。
+三阶力常数满足同样的关系，$\Psi(g i, g j, g k) = R \otimes R \otimes R\, \Psi(i, j, k)$，其中 $\otimes$ 是张量积，$R$ 转动三个方向中的每一个。它们与三个原子的顺序无关，并且 $\sum_k \Psi_{i\alpha, j\beta, k\gamma} = 0$。四阶力常数也满足这些关系，只是有四个因子 $R$，求和规则为 $\sum_l \mathrm X_{i\alpha, j\beta, k\gamma, l\delta} = 0$。
 
-这些关系没有确定的分量就是拟合参数，数目为 `parameters` 和 `parameters_third`。拟合使 $|\mathbf F - \mathbf F_\text{fit}|^2$ 对所有构型之和最小，其中 $\mathbf F$ 是构型中的力，$\mathbf F_\text{fit}$ 是力常数给出的力。`error` 等于 $|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|$。原子的位移从超胞中离它最近的原子算起，考虑周期边界。
+这些关系没有确定的分量就是拟合参数，各阶的数目为 `parameters`、`parameters_third` 和 `parameters_fourth`。拟合使 $|\mathbf F - \mathbf F_\text{fit}|^2$ 对所有构型之和最小，其中 $\mathbf F$ 是构型中的力，$\mathbf F_\text{fit}$ 是力常数给出的力。`error` 等于 $|\mathbf F - \mathbf F_\text{fit}| / |\mathbf F|$。原子的位移从超胞中离它最近的原子算起，考虑周期边界。
 
 ## 另见 { #see-also }
 
 - [固态氩的晶格动力学](../examples/argon.md)用本页的工具，从几个有位移的超胞中的力一直算到热导率。
+- [Han 等 (2022)](../reference/references.md#han2022) 介绍 FourPhonon 和四声子散射。
 - phonopy 文档中的 [`FORCE_CONSTANTS` 格式](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants)。
 
-<!-- translated from 1591295fdc51 -->
+<!-- translated from 3185d6cd3225 -->

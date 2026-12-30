@@ -88,6 +88,7 @@ with plot.style():
 | `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | 每个原子沿每对坐标轴的[位移](#thermal-displacements)之积的平均值，单位 Å² |
 | `unfold(primitive, path, *, points=51)` | `UnfoldedPhonons` | 把大晶胞（例如合金）的声子[反折叠到小晶胞的路径上](phonon-unfolding.md) |
 | `irreps(q)` | `PhononIrreps` | 一个波矢处各模式的[不可约表示](#irreducible-representations)，在 Γ 处还有标记 |
+| `displace(q, mode, amplitude, *, phase=0.0, supercell=None)` | `System` | [原子沿一个模式位移](#displaced-supercells)后的超胞 |
 | `with_dielectric(epsilon, born_charges)` | `Phonons` | 同样的声子，加上[极性晶体](#polar-crystals)的修正 |
 | `epsilon`、`born_charges` | (3, 3) 和 (n, 3, 3) float64 或 `None` | 上述修正所用的介电张量和 Born 有效电荷 |
 
@@ -268,6 +269,67 @@ with plot.style():
 
 晶胞必须是[原胞](#primitive-cell)，原子要位于对称的位置上，误差不超过 1e-5 Å。MDAPY 先把动力学矩阵对所有对称操作取平均，消除有限差分的微小误差，再给模式分类。因此这里的频率可能与 `frequencies` 的略有不同。如果带有[极性晶体](#polar-crystals)的修正，Γ 处的模式不含 LO-TO 劈裂。
 
+### 让原子沿一个模式位移 { #displaced-supercells }
+
+虚频说明，原子沿这个模式移动时能量会降低。要找到更稳定的结构，可以让原子沿它位移，再弛豫。`displace` 返回原子位移后的超胞。下面的例子中，bcc 镍在布里渊区的 N 点不稳定：
+
+```python
+import numpy as np
+from mdapy.build import build_crystal
+from mdapy.calculators import EAM
+from mdapy.properties.phonons import phonons, primitive_cell
+from mdapy.simulation import minimize
+from mdapy.visualization import plot
+
+eam = EAM.zhou(["Ni"])
+crystal = build_crystal("bcc", 2.8, elements="Ni")
+bcc = primitive_cell(minimize(crystal, eam, cell="isotropic").system)
+unstable = phonons(bcc, eam)
+n = [0.5, 0, 0]  # bcc 布里渊区的 N 点
+unstable.frequencies(n)  # THz: -2.4, 5.5, 9.2
+
+amplitudes = np.linspace(-0.3, 0.3, 31)  # Å
+moved = [unstable.displace(n, 0, x) for x in amplitudes]  # 每个有两个原子
+energies = np.array([eam.compute(s, ("energy",)).energy / 2 for s in moved])
+with plot.style():
+    fig, ax = plot.figure("single")
+    ax.plot(amplitudes, 1000 * (energies - energies[15]), "o-")
+    ax.set_xlabel("amplitude (Å)")
+    ax.set_ylabel("energy (meV per atom)")
+    plot.save(fig, "images/phonon-displace", formats=("png",))
+
+lower = minimize(moved[20], eam, cell="full", max_steps=5000).system  # hcp
+```
+
+![bcc 镍的能量随不稳定模式的变化](images/phonon-displace.png)
+
+*bcc 镍的原子沿 N 点的不稳定模式位移时的能量，以未位移的晶体为零点。位移增大到 0.18 Å 时，能量降低 10 meV/原子。如果盒子也弛豫，晶体变成 hcp，能量比 bcc 低 67 meV/原子。*
+
+| 参数 | 类型 | 默认值 | 单位 | 含义 |
+|---|---|---|---|---|
+| `q` | (3,) 或 (K, 3) float64 | | | 模式的波矢，或 K 个模式各自的波矢 |
+| `mode` | int32 或 (K,) int32 | | | 模式在 `frequencies(q)` 中的索引，从 0 开始。不稳定的模式排在最前面 |
+| `amplitude` | float64 或 (K,) float64 | | Å | 运动幅度最大的原子的位移 |
+| `phase` | float64 或 (K,) float64 | 0.0 | rad | 振动的相位。从 0 到 2π，原子经历一个周期 |
+| `supercell` | int32、(3,) int32 或 (3, 3) int32 | | | 超胞，写法与 [`phonons`](#parameters) 相同，必须含整数个波。默认沿每个矢量重复晶胞，次数取满足这个要求的最小值，至多 24 |
+
+超胞中的原子按晶胞依次排列，每个晶胞内的顺序与原晶胞相同，并保留所有列。
+
+**多个模式。** 给每个模式各写一个值，原子就沿这些模式之和位移，例如 `displace([[0.5, 0, 0], [0, 0.5, 0]], [0, 0], [0.1, 0.1])`。只写一个值时，它对所有模式都适用。
+
+**频率相同的模式**可以任意混合。MDAPY 这样选取混合方式：在模式允许的范围内，运动幅度最大的原子在第一个模式中沿 x 移动，在下一个中沿 y，在第三个中沿 z。结果不随机器而变。
+
+**振幅。** 原子沿直线或椭圆运动。在 Γ 或 N 等波矢处，所有原子在相位为 0 时达到最大位移。在其他波矢处波是行进的，在给定的相位下，可能没有原子正好处于最大位移。
+
+**动画。** 要展示原子怎样振动，可以计算一个周期中的各帧，写入文件用 OVITO 查看，或制作成[视频](../analysis/visualization/movies.md)：
+
+```python
+frames = [
+    unstable.displace(n, 2, 0.3, phase=2 * np.pi * k / 20, supercell=4)
+    for k in range(20)
+]
+```
+
 ### 模式 Grüneisen 参数 { #mode-gruneisen-parameters }
 
 Grüneisen 参数 γ = −(V/ω) dω/dV 说明晶体膨胀时一个模式的频率降低多少。计算它需要体积略小和略大（例如 ±1 %）时的声子，原子的顺序要相同：
@@ -320,7 +382,8 @@ isotropic = np.trace(u, axis1=2, axis2=3) / 3
 - 温度为负，或 `thermal`、`thermal_displacements` 的网格上有低于 −0.01 THz 的虚频。这说明晶体不稳定，或超胞太小；
 - `smaller` 或 `larger` 的原子数不同，或它们的体积不是分别小于和大于这些声子的体积；
 - `epsilon` 的形状不是 (3, 3)，或 `born_charges` 的形状不是 (n, 3, 3)；
-- 给 `irreps` 传入了多个波矢，或晶胞不是原胞。
+- 给 `irreps` 传入了多个波矢，或晶胞不是原胞；
+- 在 `displace` 中，`mode` 不是 0 到 3n − 1 的整数，波矢、模式、振幅和相位的个数不匹配，振幅或相位不是有限值，超胞不含整数个波，或沿某个矢量重复 24 次以内的超胞都不含整数个波。
 
 `unfold` 的错误列在[它的页面](phonon-unfolding.md#errors)上。
 
@@ -386,6 +449,16 @@ $$
 
 在 Γ 处，如果一个模式的表示包含在矢量的表示中，这个模式就有红外活性；如果包含在二阶对称张量的表示中，就有拉曼活性。
 
+**位移后的原子。** 在晶格矢量 $\mathbf R$ 处的晶胞中，原子 $b$ 的位移为
+
+$$
+\mathbf u_b(\mathbf R) = A\,\mathrm{Re}\left[
+\frac{\mathbf w_b}{\sqrt{m_b}}\, e^{i(\mathbf q\cdot\mathbf R + \varphi)}\right],
+\qquad \mathbf w_b = \mathbf e_b\, e^{i\mathbf q\cdot\mathbf r_b},
+$$
+
+其中 $\varphi$ 是 `phase`，因子 $A$ 使运动幅度最大的原子在一个周期中的最大位移等于 `amplitude`。位移很小时，能量升高 $\frac12\omega^2\sum m u^2$，对超胞中的所有原子求和。
+
 **模式 Grüneisen 参数。** 对晶胞体积 $V$ 下本征值为 $\omega^2$、极化矢量为 $\mathbf e$ 的模式，有
 
 $$
@@ -432,4 +505,4 @@ $$
 
 其中 $\mathbf G$ 和 $\mathbf K$ 在面内，位于一个圆内，圆中约有 300 个这样的矢量。$\varepsilon_\parallel$ 是高度为 $c$ 的周期盒子的介电张量的面内分量，$r$ 是薄片的屏蔽长度，它不依赖于 $c$。**K** = 0 的项为零，因此 Γ 处的频率不依赖于方向。
 
-<!-- translated from 282ffa50973b -->
+<!-- translated from c07c835b7689 -->

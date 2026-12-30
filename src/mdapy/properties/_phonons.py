@@ -8,6 +8,7 @@
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import NamedTuple
 
 import numpy as np
@@ -751,6 +752,38 @@ def _groups(frequencies: np.ndarray, tolerance: float) -> list[np.ndarray]:
     the next."""
     apart = np.flatnonzero(np.diff(frequencies) > tolerance) + 1
     return [g for g in np.split(np.arange(len(frequencies)), apart) if len(g) > 1]
+
+
+def _aligned(vectors: np.ndarray) -> np.ndarray:
+    """(m, M) the same space as the orthonormal columns vectors (M, m), as rows
+    that do not depend on the choice of them: the projections of the axes that
+    lie most in it, one after the other, each with its component along its
+    axis real and positive."""
+    left = vectors @ vectors.conj().T
+    rows = []
+    for _ in range(vectors.shape[1]):
+        size = np.diag(left).real
+        axis = int(np.flatnonzero(size > (1 - 1e-6) * size.max())[0])
+        row = left[:, axis] / np.sqrt(size[axis])
+        rows.append(row)
+        left = left - np.outer(row, row.conj())
+    return np.array(rows)
+
+
+def _repeating(q: np.ndarray) -> np.ndarray:
+    """(3,) the fewest repeats of the cell along its vectors after which the
+    waves of the wave vectors q (K, 3) come back to where they began."""
+    repeats = [1, 1, 1]
+    for wave in q:
+        for axis, x in enumerate(wave):
+            fraction = Fraction(float(x)).limit_denominator(24)
+            if abs(float(fraction) - x) > 1e-5:
+                raise InvalidParameter(
+                    f"no supercell of up to 24 cells along a vector repeats the wave "
+                    f"vector {tuple(float(v) for v in wave)}: give the supercell"
+                )
+            repeats[axis] = int(np.lcm(repeats[axis], fraction.denominator))
+    return np.array(repeats)
 
 
 def _assigned(overlap: np.ndarray) -> np.ndarray:
@@ -1670,6 +1703,112 @@ class Phonons:
             q = np.zeros((1, 3))
         cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
         return _irreps(cell, q[0], self.__dynamical(q)[0], self.__masses)
+
+    def displace(
+        self,
+        q: ArrayLike,
+        mode: int | ArrayLike,
+        amplitude: float | ArrayLike,
+        *,
+        phase: float | ArrayLike = 0.0,
+        supercell: int | ArrayLike | None = None,
+    ) -> System:
+        """A supercell with its atoms displaced along a mode, or along the sum
+        of several.
+
+        Parameters
+        ----------
+        q : array_like of float64
+            (3,) the wave vector of the mode, or (K, 3) those of K modes, in
+            units of the reciprocal lattice vectors of the cell.
+        mode : int32 or array_like
+            The mode, or K of them, by its place in ``frequencies(q)``, from 0.
+        amplitude : float64 or array_like
+            How far in Å the atom that moves most along the mode goes from its
+            place; one number, or one for each mode.
+        phase : float64 or array_like, optional
+            The phase of the wave in radians, one number or one for each mode;
+            from 0 to 2π it goes through one period of the vibration.
+            Default 0.
+        supercell : int32 or array_like, optional
+            As that of ``phonons``. Default the fewest repeats of the cell along
+            each of its vectors, up to 24, that hold whole waves.
+
+        Returns
+        -------
+        System
+            The supercell, its atoms cell by cell in the order of ``cell`` with
+            all its columns.
+
+        Raises
+        ------
+        InvalidParameter
+            For wave vectors that are not three numbers each, a mode that is
+            not an integer from 0 to 3n - 1, amplitudes or phases that are not
+            finite, numbers of them that do not match, or a supercell that does
+            not hold whole waves.
+        """
+        q, _ = self.__wave_vectors(q)
+        mode = np.asarray(mode)
+        n = len(self.cell)
+        if (
+            not np.issubdtype(mode.dtype, np.integer)
+            or mode.size == 0
+            or not ((mode >= 0) & (mode < 3 * n)).all()
+        ):
+            raise InvalidParameter(f"mode must be an integer from 0 to {3 * n - 1}")
+        try:
+            amplitude = np.asarray(amplitude, dtype=float)
+            phase = np.asarray(phase, dtype=float)
+            count = np.broadcast_shapes(
+                (len(q),), mode.shape, amplitude.shape, phase.shape
+            )
+            q = np.broadcast_to(q, (*count, 3))
+        except ValueError:
+            raise InvalidParameter(
+                "q, mode, amplitude and phase must be of one mode or of the same "
+                "number of modes"
+            ) from None
+        if not np.isfinite(amplitude).all() or not np.isfinite(phase).all():
+            raise InvalidParameter("amplitude and phase must be finite")
+        mode, amplitude, phase = (
+            np.broadcast_to(x, count) for x in (mode, amplitude, phase)
+        )
+        if supercell is None:
+            supercell = _repeating(q)
+        matrix = (_sheet_supercell if self.__sheet else _supercell_matrix)(supercell)
+        waves = q @ matrix.T
+        if np.abs(waves - np.round(waves)).max() > 1e-4:
+            raise InvalidParameter("the supercell does not hold whole waves of q")
+        repeats = _lattice_points(matrix)
+        moved = np.zeros((len(repeats), n, 3))
+        for wave, m, size, angle in zip(q, mode, amplitude, phase):
+            along = self.__pattern(wave, int(m))
+            # the largest displacement of each atom over a period, half the long
+            # axis of its ellipse
+            squared = (np.abs(along) ** 2).sum(axis=1)
+            reach = np.sqrt((squared + np.abs((along**2).sum(axis=1))) / 2)
+            turn = np.exp(1j * (2 * np.pi * repeats @ wave + angle))
+            moved += size / reach.max() * (turn[:, None, None] * along).real
+        made = _supercell(self.cell, matrix)
+        return made.with_columns(positions=made["positions"] + moved.reshape(-1, 3))
+
+    def __pattern(self, q: np.ndarray, mode: int) -> np.ndarray:
+        """(n, 3) complex displacements of the atoms of the first cell in a mode,
+        those of the cell at R turned by exp(i q · R): of modes of one frequency
+        those of ``_aligned``, and real where the wave is its own opposite."""
+        n = len(self.cell)
+        places = np.repeat(self.cell["positions"], 3, axis=0)
+        phases = np.exp(1j * places @ (q @ self.__reciprocal))
+        matrix = phases[:, None] * self.__dynamical(q[None])[0] * phases.conj()
+        if np.abs(2 * q - np.round(2 * q)).max() < 1e-9:
+            matrix = matrix.real
+        values, vectors = np.linalg.eigh(matrix)
+        frequencies = np.sign(values) * np.sqrt(np.abs(values)) * _THZ
+        group = np.cumsum(np.concatenate([[0], np.diff(frequencies) > _DEGENERATE]))
+        same = np.flatnonzero(group == group[mode])
+        vector = _aligned(vectors[:, same])[mode - same[0]]
+        return vector.reshape(n, 3) / np.sqrt(self.__masses)[:, None]
 
     def __on_mesh(self, mesh, vectors: bool, stable: bool):
         q = _mesh(mesh)

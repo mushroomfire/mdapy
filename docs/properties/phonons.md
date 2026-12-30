@@ -129,6 +129,7 @@ otherwise.
 | `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | the mean products of the [displacements](#thermal-displacements) of each atom along each pair of axes, in Å² |
 | `unfold(primitive, path, *, points=51)` | `UnfoldedPhonons` | the phonons of a large cell, such as an alloy, [on the path of a small one](phonon-unfolding.md) |
 | `irreps(q)` | `PhononIrreps` | the [irreducible representations](#irreducible-representations) of the modes at one wave vector, with their labels at Γ |
+| `displace(q, mode, amplitude, *, phase=0.0, supercell=None)` | `System` | a supercell with its atoms [displaced along a mode](#displaced-supercells) |
 | `with_dielectric(epsilon, born_charges)` | `Phonons` | the same phonons with the correction for [polar crystals](#polar-crystals) |
 | `epsilon`, `born_charges` | (3, 3) and (n, 3, 3) float64 or `None` | the dielectric tensor and the Born effective charges of this correction |
 
@@ -391,6 +392,80 @@ symmetry operations, which removes the small errors of the finite differences. T
 frequencies can therefore differ slightly from those of `frequencies`. With the correction
 for [polar crystals](#polar-crystals), the modes at Γ are those without the LO-TO splitting.
 
+### Displacing the atoms along a mode { #displaced-supercells }
+
+An imaginary frequency means that the energy falls when the atoms move along this mode. To
+find the more stable structure, displace the atoms along it and relax them. `displace`
+returns the supercell with the displaced atoms. In this example, bcc nickel is unstable at
+the point N of the Brillouin zone:
+
+```python
+import numpy as np
+from mdapy.build import build_crystal
+from mdapy.calculators import EAM
+from mdapy.properties.phonons import phonons, primitive_cell
+from mdapy.simulation import minimize
+from mdapy.visualization import plot
+
+eam = EAM.zhou(["Ni"])
+crystal = build_crystal("bcc", 2.8, elements="Ni")
+bcc = primitive_cell(minimize(crystal, eam, cell="isotropic").system)
+unstable = phonons(bcc, eam)
+n = [0.5, 0, 0]  # the point N of the zone of bcc
+unstable.frequencies(n)  # THz: -2.4, 5.5, 9.2
+
+amplitudes = np.linspace(-0.3, 0.3, 31)  # Å
+moved = [unstable.displace(n, 0, x) for x in amplitudes]  # two atoms each
+energies = np.array([eam.compute(s, ("energy",)).energy / 2 for s in moved])
+with plot.style():
+    fig, ax = plot.figure("single")
+    ax.plot(amplitudes, 1000 * (energies - energies[15]), "o-")
+    ax.set_xlabel("amplitude (Å)")
+    ax.set_ylabel("energy (meV per atom)")
+    plot.save(fig, "images/phonon-displace", formats=("png",))
+
+lower = minimize(moved[20], eam, cell="full", max_steps=5000).system  # hcp
+```
+
+![Energy of bcc nickel along its unstable mode](images/phonon-displace.png)
+
+*Energy of bcc nickel with the atoms displaced along the unstable mode at N, relative to the
+undisplaced crystal. It falls by 10 meV per atom until the displacement reaches 0.18 Å. When
+the box relaxes too, the crystal becomes hcp, 67 meV per atom below bcc.*
+
+| Parameter | Type | Default | Unit | Meaning |
+|---|---|---|---|---|
+| `q` | (3,) or (K, 3) float64 | | | the wave vector of the mode, or of each of K modes |
+| `mode` | int32 or (K,) int32 | | | the index of the mode in `frequencies(q)`, from 0. An unstable mode comes first |
+| `amplitude` | float64 or (K,) float64 | | Å | the displacement of the atom that moves most |
+| `phase` | float64 or (K,) float64 | 0.0 | rad | the phase of the vibration. From 0 to 2π the atoms go through one period |
+| `supercell` | int32, (3,) int32 or (3, 3) int32 | | | the supercell, as for [`phonons`](#parameters). It must contain whole waves. By default MDAPY repeats the cell along each vector as few times as this needs, up to 24 |
+
+The supercell contains the atoms cell by cell, each in the order of the cell, with all its
+columns.
+
+**Several modes.** Give one value for each mode to displace the atoms along the sum of
+several modes, for example `displace([[0.5, 0, 0], [0, 0.5, 0]], [0, 0], [0.1, 0.1])`. One
+value alone holds for all of them.
+
+**Modes of the same frequency** can be mixed at will. MDAPY chooses the mixtures so that the
+atom that moves most does so along x in the first mode, along y in the next and along z in
+the third, as far as the modes allow it. The result does not depend on the machine.
+
+**Amplitude.** The atoms move on straight lines or on ellipses. At some wave vectors, such as
+Γ or N, all atoms reach their largest displacement at the phase 0. Elsewhere the wave
+travels, and at a given phase no atom may be exactly at its largest displacement.
+
+**Animation.** To show how the atoms vibrate, compute the frames of one period and write them
+to a file for OVITO, or make a [movie](../analysis/visualization/movies.md) of them:
+
+```python
+frames = [
+    unstable.displace(n, 2, 0.3, phase=2 * np.pi * k / 20, supercell=4)
+    for k in range(20)
+]
+```
+
 ### Mode Grüneisen parameters { #mode-gruneisen-parameters }
 
 The Grüneisen parameter γ = −(V/ω) dω/dV tells how much the frequency of a mode falls when
@@ -458,7 +533,11 @@ The methods of `Phonons` raise `InvalidParameter` when
 - `smaller` or `larger` has another number of atoms, or their volumes are not smaller and
   larger than that of these phonons;
 - `epsilon` is not (3, 3), or `born_charges` not (n, 3, 3);
-- `irreps` gets several wave vectors, or the cell is not primitive.
+- `irreps` gets several wave vectors, or the cell is not primitive;
+- in `displace`, `mode` is not an integer from 0 to 3n − 1, the numbers of wave vectors,
+  modes, amplitudes and phases do not match, an amplitude or a phase is not finite, the
+  supercell does not contain whole waves, or no supercell of up to 24 cells along a vector
+  does.
 
 The errors of `unfold` are on [its page](phonon-unfolding.md#errors).
 
@@ -559,6 +638,18 @@ complex conjugate representations count as one, labeled E.
 
 A mode at Γ is infrared active if its representation occurs among those of a vector, and
 Raman active if it occurs among those of a symmetric tensor of rank two.
+
+**Displaced atoms.** In the cell at the lattice vector $\mathbf R$, atom $b$ moves by
+
+$$
+\mathbf u_b(\mathbf R) = A\,\mathrm{Re}\left[
+\frac{\mathbf w_b}{\sqrt{m_b}}\, e^{i(\mathbf q\cdot\mathbf R + \varphi)}\right],
+\qquad \mathbf w_b = \mathbf e_b\, e^{i\mathbf q\cdot\mathbf r_b},
+$$
+
+where $\varphi$ is `phase`, and the factor $A$ gives the atom that moves most the largest
+displacement `amplitude` over one period. For small displacements, the energy rises by
+$\frac12\omega^2\sum m u^2$, summed over the atoms of the supercell.
 
 **Mode Grüneisen parameters.** For a mode with eigenvalue $\omega^2$ and polarization
 $\mathbf e$ at the volume $V$ of the cell,

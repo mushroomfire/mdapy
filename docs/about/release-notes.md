@@ -11,6 +11,9 @@
   with their characters. At Γ it also gives their labels, such as T1u, and tells which modes
   are infrared or Raman active, in a `PhononIrreps`. See
   [Phonons](../properties/phonons.md#irreducible-representations).
+- New: `Phonons.displace` returns a supercell with its atoms displaced along one or several
+  modes, to follow an unstable mode to a more stable structure or to show how the atoms
+  vibrate. See [Phonons](../properties/phonons.md#displaced-supercells).
 - Faster: `train_mirap` and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.

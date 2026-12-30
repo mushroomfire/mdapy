@@ -189,6 +189,7 @@ mdapy::calculators::NepModel nep_of(const std::vector<int>& sizes, Flat rc_radia
 }
 
 using Integers = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
+using Quadruplets = nb::ndarray<const std::int32_t, nb::shape<-1, 3>, nb::c_contig, nb::device::cpu>;
 
 // Throws unless an array has a size, and unless its numbers are from 0 to
 // limit - 1 where there is a limit.
@@ -214,13 +215,14 @@ void check_offsets(const Integers& values, std::size_t last, const char* name) {
 
 // PhononScattering of the arrays that the kernels of the processor take
 // (bindings/analysis.cpp), complex numbers as pairs; star (steps, corners,
-// times, same) or sigma; layout (slots, turns, roots) for the collision matrix.
+// times, same) or sigma; quartic (bonds, terms, changes, sigma) for four
+// phonons; layout (slots, turns, roots) for the collision matrix.
 std::unique_ptr<mdapy::cuda::PhononScattering> make_phonon_scattering(
     Array frequencies, Array vectors, Array occupations, Integers irreducible, double live,
     double degenerate, Integers counts, const nb::dict& bonds, const nb::dict& terms,
     const std::optional<nb::dict>& star, double sigma, const std::optional<Array>& variances,
     const std::optional<nb::tuple>& layout, double scale, std::int64_t most,
-    const std::string& precision) {
+    const std::string& precision, const std::optional<nb::dict>& quartic) {
     const auto ints = [](const nb::handle& h) { return nb::cast<Integers>(h); };
     const auto doubles = [](const nb::handle& h) { return nb::cast<Array>(h); };
     if (frequencies.ndim() != 2 || occupations.ndim() != 3 || counts.size() != 3) {
@@ -296,6 +298,42 @@ std::unique_ptr<mdapy::cuda::PhononScattering> make_phonon_scattering(
         check_size(turns->size(), 9 * points, "turns");
         check_size(roots->size(), irreducible.size(), "roots");
         matrix = {slots->data(), turns->data(), roots->data()};
+    }
+    mdapy::cuda::PhononQuartic fourth{};
+    if (quartic) {
+        // the dictionaries keep the arrays
+        const auto bond = nb::cast<nb::dict>((*quartic)["bonds"]);
+        const auto term = nb::cast<nb::dict>((*quartic)["terms"]);
+        const Integers offsets4 = ints(bond["pair_offsets"]), steps4 = ints(bond["steps"]);
+        const Integers triples = ints(term["bond_offsets"]), seconds = ints(term["seconds"]);
+        const Integers moves = ints(term["steps"]), sets = ints(term["set_offsets"]);
+        const Integers atoms4 = ints(term["atoms"]), cells4 = ints(term["cells"]);
+        const Array values4 = doubles(term["values"]);
+        check_size(offsets4.size(), n * n + 1, "pair_offsets");
+        check_offsets(offsets4, steps4.size() / 3, "pair_offsets");
+        check_size(triples.size(), steps4.size() / 3 + 1, "bond_offsets");
+        check_offsets(triples, seconds.size(), "bond_offsets");
+        check_indices(seconds, static_cast<std::int64_t>(n), "seconds");
+        check_size(moves.size(), 3 * seconds.size(), "steps");
+        check_size(sets.size(), seconds.size() + 1, "set_offsets");
+        check_offsets(sets, atoms4.size(), "set_offsets");
+        check_indices(atoms4, static_cast<std::int64_t>(n), "atoms");
+        check_size(cells4.size(), 3 * atoms4.size(), "cells");
+        check_size(values4.size(), 81 * atoms4.size(), "values");
+        fourth.bonds = {static_cast<std::int64_t>(n), {c[0], c[1], c[2]}, offsets4.data(),
+                        steps4.data()};
+        fourth.terms = {triples.data(), seconds.data(), moves.data(),  sets.data(),
+                        atoms4.data(),  cells4.data(),  values4.data()};
+        if (!(*quartic)["changes"].is_none()) {
+            const Array changes = doubles((*quartic)["changes"]);
+            check_size(changes.size(), 4 * points * b, "changes");
+            fourth.changes = changes.data();
+        }
+        fourth.sigma = nb::cast<double>((*quartic)["sigma"]);
+        if (!(fourth.sigma > 0.0)) {
+            throw std::invalid_argument("phonon scattering: the widths of four phonons");
+        }
+        mesh.quartic = &fourth;
     }
     const bool single = precision_of(precision) == Precision::Mixed;
     nb::gil_scoped_release release;
@@ -1395,7 +1433,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
              nb::arg("vectors"), nb::arg("occupations"), nb::arg("irreducible"), nb::arg("live"),
              nb::arg("degenerate"), nb::arg("counts"), nb::arg("bonds"), nb::arg("terms"),
              nb::arg("star").none(), nb::arg("sigma"), nb::arg("variances").none(),
-             nb::arg("layout").none(), nb::arg("scale"), nb::arg("most"), nb::arg("precision"))
+             nb::arg("layout").none(), nb::arg("scale"), nb::arg("most"), nb::arg("precision"),
+             nb::arg("quartic").none())
         .def_prop_ro("at_once", &PhononScattering::at_once)
         .def_prop_ro("keeps_matrix", &PhononScattering::keeps_matrix)
         .def(
@@ -1409,6 +1448,21 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                           third.data(), times.data());
             },
             nb::arg("slot"), nb::arg("second"), nb::arg("third"), nb::arg("times"))
+        .def(
+            "scatter_four",
+            [](PhononScattering& p, std::int64_t slot, Quadruplets quadruplets, Species times) {
+                check_size(quadruplets.size(), 3 * times.size(), "quadruplets");
+                const std::int64_t points = p.points();
+                for (std::size_t i = 0; i < quadruplets.size(); ++i) {
+                    if (quadruplets.data()[i] < 0 || quadruplets.data()[i] >= points) {
+                        throw std::invalid_argument("quadruplets: no point of the mesh");
+                    }
+                }
+                nb::gil_scoped_release release;
+                p.scatter_four(slot, static_cast<std::int64_t>(times.size()), quadruplets.data(),
+                               times.data());
+            },
+            nb::arg("slot"), nb::arg("quadruplets"), nb::arg("times"))
         .def(
             "scatter_masses",
             [](PhononScattering& p, std::int64_t slot, Integers points, Flat times,
@@ -1424,14 +1478,15 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
                  const std::array<std::int64_t, 3> n = p.shape();
                  const auto t = static_cast<std::size_t>(n[0]), q = static_cast<std::size_t>(n[1]),
                             b = static_cast<std::size_t>(n[2]);
-                 double *phonons, *masses;
+                 double *phonons, *four, *masses;
                  nb::object first = new_array<double>({t, q, b}, phonons);
-                 nb::object second = new_array<double>({q, b}, masses);
+                 nb::object second = new_array<double>({t, q, b}, four);
+                 nb::object third = new_array<double>({q, b}, masses);
                  {
                      nb::gil_scoped_release release;
-                     p.rates(phonons, masses);
+                     p.rates(phonons, four, masses);
                  }
-                 return nb::make_tuple(first, second);
+                 return nb::make_tuple(first, second, third);
              })
         .def("rows",
              [](PhononScattering& p) {

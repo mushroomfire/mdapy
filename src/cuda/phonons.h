@@ -16,9 +16,18 @@
 #include <cstdint>
 #include <memory>
 
+#include "analysis/four_phonon.h"
 #include "analysis/phonon_scattering.h"
 
 namespace mdapy::cuda {
+
+// The fourth order force constants, and the widths of QuarticMesh.
+struct PhononQuartic {
+    analysis::CubicBonds bonds;
+    analysis::QuarticTerms terms;
+    const double* changes;
+    double sigma;
+};
 
 // What a calculation takes, on the host, read by the constructor alone.
 struct PhononMesh {
@@ -39,6 +48,7 @@ struct PhononMesh {
     std::int64_t slots;                     // Q, the irreducible points
     const std::int64_t* irreducible;        // (Q) ascending
     const double* variances;                // (n) of the masses, null for none
+    const PhononQuartic* quartic;           // null for three phonons alone
 };
 
 // What the collision matrix takes beside: the slot of the irreducible point of
@@ -60,6 +70,7 @@ public:
                      std::int64_t most, bool single);
     ~PhononScattering();
 
+    std::int64_t points() const;
     // T, Q and b.
     std::array<std::int64_t, 3> shape() const;
     // The most triplets that scatter takes at once.
@@ -68,13 +79,17 @@ public:
     // points q' and q'', times each. Returns before the device has finished.
     void scatter(std::int64_t slot, std::int64_t count, const std::int64_t* second,
                  const std::int64_t* third, const double* times);
+    // Adds that with the quadruplets (count x 3), those of one q1 together, times
+    // each, as four_phonon_rates.
+    void scatter_four(std::int64_t slot, std::int64_t count, const std::int32_t* quadruplets,
+                      const std::int32_t* times);
     // Adds the elastic scattering to points by the variances of the masses,
     // by tetrahedra the mean of the levels beside below and above.
     void scatter_masses(std::int64_t slot, std::int64_t count, const std::int64_t* points,
                         const double* times, double beside);
-    // The sums so far: by three phonons (T x Q x b), as three_phonon_rates,
-    // and by masses (Q x b).
-    void rates(double* phonons, double* masses) const;
+    // The sums so far: by three phonons (T x Q x b), as three_phonon_rates, by
+    // four (T x Q x b), as four_phonon_rates, and by masses (Q x b).
+    void rates(double* phonons, double* four, double* masses) const;
 
     // The matrix (T x S x S), S = 3 b Q, is kept on the device where it fits.
     // Where it does not, the rows of a slot (T x 3 b x S) are to be taken

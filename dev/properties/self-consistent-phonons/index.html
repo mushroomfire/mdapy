@@ -1215,6 +1215,8 @@
       
         
       
+        
+      
     
     
     
@@ -1562,6 +1564,34 @@
     
   
     Line shapes of phonons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../free-energy-curvature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Free energy curvature
   
 
     
@@ -2249,9 +2279,9 @@ around N. At 300 K all frequencies are real.</em></p>
 frequencies are always real at the wave vectors of the supercell. In this example they are
 real at 100 K too, but in molecular dynamics at 100 K with the same potential the crystal
 leaves the bcc structure. From 200 K on, it stays bcc. To find out whether a crystal is
-stable, compare its free energy with that of the other structures, or run molecular
-dynamics where quantum effects are small. See <a href="#what-the-frequencies-mean">what the frequencies
-mean</a>.</p>
+stable against small shifts of its atoms, compute the <a href="../free-energy-curvature/">curvature of its free
+energy</a>. To find out whether another structure is more stable,
+compare the free energies, or run molecular dynamics where quantum effects are small.</p>
 </div>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p><code>self_consistent_phonons(cell, potential, temperature, *, supercell=None, quantum=True, start=None, num_frames=100, max_rounds=30, tolerance=0.02, symmetry=None, seed=1, progress=None, cancel=None)</code></p>
@@ -2454,6 +2484,12 @@ several volumes and take the one with the <code>pressure</code> you want.</p>
 <td>how many frames of equal weight would hold as much information</td>
 </tr>
 <tr>
+<td><code>curvature(cutoff_third, cutoff_fourth=None)</code></td>
+<td><code>FreeEnergyCurvature</code></td>
+<td></td>
+<td>the phonons of the <a href="../free-energy-curvature/">free energy curvature</a>, which show whether the crystal is stable</td>
+</tr>
+<tr>
 <td><code>history</code></td>
 <td>dict of float64 arrays</td>
 <td></td>
@@ -2468,8 +2504,9 @@ scattering are related to the curvature of the free energy when the mean places 
 shift. This curvature contains two more terms, from the third and fourth derivatives of the
 energy (<a href="../../reference/references/#bianco2017">Bianco et al. (2017)</a>). The term from the third
 derivatives lowers the frequencies. A phase transition of second order shows in the curvature and
-not in the self-consistent frequencies. MDAPY does not compute these terms, and it does not
-compute the lifetimes of the phonons here either.</p>
+not in the self-consistent frequencies. <a href="../free-energy-curvature/"><code>SelfConsistentPhonons.curvature</code></a>
+computes it from the supercells of the calculation. MDAPY does not compute the lifetimes of the
+phonons here.</p>
 <p><a href="../thermal-phonons/"><code>thermal_phonons</code></a> fits force constants to classical molecular dynamics.
 Its frequencies include the softening by the third derivatives. They are therefore
 lower than those of <code>self_consistent_phonons</code> with <code>quantum=False</code>, and the difference grows in

@@ -1261,6 +1261,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/force-constants/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/properties/free-energy-curvature/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/free-energy-curvature/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/free-energy-curvature/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/properties/free-energy/</loc>
         <lastmod>2026-12-30</lastmod>
         <changefreq>daily</changefreq>
@@ -3471,6 +3478,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/force-constants/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/force-constants/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/free-energy-curvature/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/free-energy-curvature/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/free-energy-curvature/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/free-energy/</loc>

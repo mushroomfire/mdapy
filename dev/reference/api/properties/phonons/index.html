@@ -2434,6 +2434,45 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.SelfConsistentPhonons.curvature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        curvature
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FreeEnergyCurvature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FreeEnergyCurvature
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FreeEnergyCurvature">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FreeEnergyCurvature.squared_frequencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        squared_frequencies
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3535,6 +3574,45 @@
     <span class="md-ellipsis">
       
         free_energy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.SelfConsistentPhonons.curvature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        curvature
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FreeEnergyCurvature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FreeEnergyCurvature
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FreeEnergyCurvature">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.properties.phonons.FreeEnergyCurvature.squared_frequencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        squared_frequencies
       
     </span>
   </a>
@@ -10697,7 +10775,7 @@ parameters.</p>
   </span>
 
 <a href="#mdapy.properties.phonons.SelfConsistentPhonons" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SelfConsistentPhonons</span><span class="p">(</span><span class="n">phonons</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">quantum</span><span class="p">,</span> <span class="n">converged</span><span class="p">,</span> <span class="n">frequency_error</span><span class="p">,</span> <span class="n">anharmonic_energy</span><span class="p">,</span> <span class="n">free_energy_error</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">stress_error</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">pressure_error</span><span class="p">,</span> <span class="n">num_frames</span><span class="p">,</span> <span class="n">effective_frames</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">_harmonic</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">SelfConsistentPhonons</span><span class="p">(</span><span class="n">phonons</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">quantum</span><span class="p">,</span> <span class="n">converged</span><span class="p">,</span> <span class="n">frequency_error</span><span class="p">,</span> <span class="n">anharmonic_energy</span><span class="p">,</span> <span class="n">free_energy_error</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">stress_error</span><span class="p">,</span> <span class="n">pressure</span><span class="p">,</span> <span class="n">pressure_error</span><span class="p">,</span> <span class="n">num_frames</span><span class="p">,</span> <span class="n">effective_frames</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">_harmonic</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">_samples</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -10997,6 +11075,426 @@ the calculation minimizes. Default 20.</p>
               <div class="doc-md-description">
                 <p>For a mesh that is not positive, or imaginary frequencies between
 the wave vectors of the supercell.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.SelfConsistentPhonons.curvature" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">curvature</span>
+
+
+<a href="#mdapy.properties.phonons.SelfConsistentPhonons.curvature" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">curvature</span><span class="p">(</span><span class="n">cutoff_third</span><span class="p">,</span> <span class="n">cutoff_fourth</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cancel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The curvature of the free energy when the mean places of the atoms
+shift, with its phonons: whether the crystal is stable. The third and
+fourth derivatives of the energy it needs, averaged over the density
+of the atoms, are fitted to the forces of the supercells computed so
+far.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff_third</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Third derivatives of three atoms each no farther than this from
+the others, in Å, at most half the shortest vector of the
+supercell less 1e-3 Å.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cutoff_fourth</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fourth derivatives too, of four atoms, with the same limit.
+Default None, without them.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CancelToken (mdapy.core.threads.CancelToken)" href="../../utilities/#mdapy.CancelToken">CancelToken</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Stops the calculation, which raises <code>mdapy.errors.Cancelled</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="FreeEnergyCurvature
+
+
+  
+      dataclass
+   (mdapy.properties._curvature.FreeEnergyCurvature)" href="#mdapy.properties.phonons.FreeEnergyCurvature">FreeEnergyCurvature</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The phonons of the curvature, the squares of their frequencies
+with errors, and the averaged derivatives.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a cutoff that is not positive or too long for the supercell,
+too few frames for the free parameters, fits too large for memory,
+or fourth derivatives with which the self-consistent phonons are
+not a minimum of the free energy.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cancelled (mdapy.errors.Cancelled)" href="../../utilities/#mdapy.errors.Cancelled">Cancelled</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If cancelled.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.properties.phonons.FreeEnergyCurvature" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">FreeEnergyCurvature</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mdapy.properties.phonons.FreeEnergyCurvature" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">FreeEnergyCurvature</span><span class="p">(</span><span class="n">phonons</span><span class="p">,</span> <span class="n">bubble</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">quantum</span><span class="p">,</span> <span class="n">frequency_error</span><span class="p">,</span> <span class="n">wave_vectors</span><span class="p">,</span> <span class="n">constants</span><span class="p">,</span> <span class="n">_without</span><span class="o">=</span><span class="p">())</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>The result of <code>SelfConsistentPhonons.curvature</code>. Errors are standard
+errors of the random displacements.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FreeEnergyCurvature.phonons">phonons</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The phonons whose force constants are the second derivatives of the
+free energy with respect to the mean places of the atoms. An imaginary
+frequency means that the crystal is not stable.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FreeEnergyCurvature.bubble">bubble</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Phonons (mdapy.properties._phonons.Phonons)" href="#mdapy.properties.phonons.Phonons">Phonons</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The same without the fourth order force constants; <code>phonons</code> itself
+when these were not asked for.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FreeEnergyCurvature.temperature">temperature</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature in K.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FreeEnergyCurvature.quantum">quantum</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the statistics are quantum, else classical.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FreeEnergyCurvature.frequency_error">frequency_error</span></code></td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The error of the frequencies of <code>phonons</code> in THz, the root mean
+square over the modes at the wave vectors of the supercell.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FreeEnergyCurvature.wave_vectors">wave_vectors</span></code></td>
+            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(S, 3) float64 the wave vectors of the supercell, in units of the
+reciprocal lattice vectors of the cell, the first zero.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.properties.phonons.FreeEnergyCurvature.constants">constants</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ForceConstants
+
+
+  
+      dataclass
+   (mdapy.properties._force_constants.ForceConstants)" href="#mdapy.properties.phonons.ForceConstants">ForceConstants</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The self-consistent second order force constants and the third and
+fourth derivatives of the energy, averaged over the density of the
+atoms.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.properties.phonons.FreeEnergyCurvature.squared_frequencies" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">squared_frequencies</span>
+
+
+<a href="#mdapy.properties.phonons.FreeEnergyCurvature.squared_frequencies" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">squared_frequencies</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The squares of the frequencies of <code>phonons</code> and their errors.
+A square passes through zero where the crystal becomes unstable.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>q</code>
+            </td>
+            <td>
+                  <code>array_like of float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A wave vector or (K, 3) wave vectors, in units of the reciprocal
+lattice vectors of the cell.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>squares</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(3n,) or (K, 3n) float64 squares in THz², ascending; negative for
+imaginary frequencies.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td><code>errors</code></td>            <td>
+                  <code>ndarray</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Their errors in THz², of the same shape.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For a q of another shape.</p>
               </div>
             </td>
           </tr>

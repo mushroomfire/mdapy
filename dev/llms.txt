@@ -285,6 +285,7 @@ it first. The links below are the Markdown of the pages.
 - [Phonons at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/thermal-phonons.md): In a hot crystal, the atoms move so far from their places that their vibrations are no longer harmonic, and the crystal has expanded.
 - [Self-consistent phonons](https://mushroomfire.github.io/mdapy/dev/properties/self-consistent-phonons.md): `self_consistent_phonons` computes the phonons of a crystal at a temperature with quantum statistics, so it includes the zero point motion of the atoms.
 - [Line shapes of phonons](https://mushroomfire.github.io/mdapy/dev/properties/phonon-line-shapes.md): In a harmonic crystal, every phonon lives forever and has one sharp frequency.
+- [Free energy curvature](https://mushroomfire.github.io/mdapy/dev/properties/free-energy-curvature.md): `SelfConsistentPhonons.curvature` tells you whether a crystal is stable at a temperature.
 
 ## Properties: Thermal conductivity
 

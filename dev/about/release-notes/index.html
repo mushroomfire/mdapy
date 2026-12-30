@@ -3678,6 +3678,11 @@
   the harmonic phonons. <code>Phonons.thermal_supercells</code> returns supercells with random displacements as
   in the harmonic crystal at a temperature, for forces from another program. See <a href="../../properties/self-consistent-phonons/">Self-consistent
   phonons</a>.</li>
+<li>New: <code>SelfConsistentPhonons.curvature</code> computes the curvature of the free energy when the mean
+  places of the atoms shift. Its phonons, in a <code>FreeEnergyCurvature</code>, become imaginary where the
+  crystal is not stable, which shows phase transitions of second order. It includes the third
+  and, with <code>cutoff_fourth</code>, the fourth derivatives of the energy, and needs no new forces. See <a href="../../properties/free-energy-curvature/">Free
+  energy curvature</a>.</li>
 <li>New: <code>force_constants</code> fits force constants of fourth order too, with <code>cutoff_fourth</code>, in the same
   fit as second and third order. The result, <code>fourth</code> with its number <code>parameters_fourth</code>, is a
   <code>FourthOrder</code>. It is the input for the scattering of four phonons, and <code>FourthOrder.write</code> and

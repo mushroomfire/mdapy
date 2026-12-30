@@ -16,7 +16,7 @@
         <link rel="prev" href="../stacking-fault-temperature/">
       
       
-        <link rel="next" href="../thermal-elastic/">
+        <link rel="next" href="../elastic-pressure/">
       
       
         
@@ -1147,6 +1147,8 @@
       
         
       
+        
+      
     
     
     
@@ -1317,6 +1319,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../elastic-pressure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Elastic constants under pressure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2088,7 +2118,8 @@ Young's moduli, for a polycrystal or along any direction of the crystal.</p>
 <p>The function does not relax the box. If the box is under stress, you get the constants
 of a strained crystal, so relax it to zero stress first, as above.</p>
 </div>
-<p>For the constants at a temperature, see <a href="../thermal-elastic/">the quasi-harmonic
+<p>For the constants under pressure and those of third order, see <a href="../elastic-pressure/">Elastic constants under
+pressure</a>. For the constants at a temperature, see <a href="../thermal-elastic/">the quasi-harmonic
 approximation</a> or <a href="../md-elastic/">molecular dynamics</a>.</p>
 <h2 id="along-directions">Along directions<a class="headerlink" href="#along-directions" title="Permanent link">&para;</a></h2>
 <p>A crystal is stiffer along some directions than along others. The methods of the result take
@@ -2273,6 +2304,21 @@ because neighbors near the cutoff enter or leave it. This happens for fcc metals
 <td>the universal anisotropy index <span class="arithmatex">\(A^\mathrm U\)</span></td>
 </tr>
 <tr>
+<td><code>sound_velocities(system, direction)</code></td>
+<td>(3,) or (N, 3) float64</td>
+<td>the velocities in km/s of the three sound waves along one or N directions, from the softest to the stiffest. The density comes from <code>system</code>, the crystal of these constants, which needs a <code>mass</code> or an <code>element</code> column. A wave against which the crystal is unstable has NaN</td>
+</tr>
+<tr>
+<td><code>strain_modes()</code></td>
+<td>(6,) float64, (6, 3, 3) float64</td>
+<td>the eigenvalues of the elastic constants in GPa, ascending, and the strain tensor of each. A crystal pushed along one of these strains answers with a stress along the same strain</td>
+</tr>
+<tr>
+<td><code>is_stable()</code></td>
+<td>bool</td>
+<td>whether the crystal is stable against every small strain, which means that all six eigenvalues are positive</td>
+</tr>
+<tr>
 <td><code>errors</code></td>
 <td>(6, 6) float64 or <code>None</code></td>
 <td>the standard errors in GPa when the constants come from <a href="../md-elastic/">molecular dynamics</a>; <code>None</code> here</td>
@@ -2291,6 +2337,10 @@ C_{jk} = \frac{\sigma_j(+\delta\, \mathbf e_k) - \sigma_j(-\delta\, \mathbf e_k)
 <p>Here <span class="arithmatex">\(\delta\)</span> is <code>strain</code>, <span class="arithmatex">\(\mathbf e_k\)</span> is the unit strain of component <span class="arithmatex">\(k\)</span> alone, and
 <span class="arithmatex">\(\sigma_j(\pm\delta\, \mathbf e_k)\)</span> is component <span class="arithmatex">\(j\)</span> of the stress of the strained, relaxed
 crystal. Both <span class="arithmatex">\(j\)</span> and <span class="arithmatex">\(k\)</span> run over the six Voigt components.</p>
+<p>If the crystal is under a pressure, these are the stress–strain coefficients, which are the right
+ones for the moduli, the sound velocities and the stability (<a href="../elastic-pressure/#which-constants-these-are">more on
+this</a>). Under a stress that is not hydrostatic,
+the matrix is not symmetric, and you should not use the methods of the result.</p>
 <p><strong>Moduli of a polycrystal.</strong> Let <span class="arithmatex">\(S = C^{-1}\)</span> be the compliances, and number the entries
 <span class="arithmatex">\(S_{jk}\)</span> and <span class="arithmatex">\(C_{jk}\)</span> from 1 to 6 in Voigt order. The Voigt (V) and Reuss (R) averages are
 bounds of the bulk modulus <span class="arithmatex">\(K\)</span> and the shear modulus <span class="arithmatex">\(G\)</span>, and the Hill (H) average is their
@@ -2402,13 +2452,13 @@ A^\mathrm U = 5\,\frac{G_\mathrm V}{G_\mathrm R} + \frac{K_\mathrm V}{K_\mathrm 
         
         
           
-          <a href="../thermal-elastic/" class="md-footer__link md-footer__link--next" aria-label="Next: Elastic constants at finite temperature">
+          <a href="../elastic-pressure/" class="md-footer__link md-footer__link--next" aria-label="Next: Elastic constants under pressure">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Elastic constants at finite temperature
+                Elastic constants under pressure
               </div>
             </div>
             <div class="md-footer__button md-icon">

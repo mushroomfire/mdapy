@@ -2888,6 +2888,18 @@ the top of the page finds any name.</p>
 <td>(6, 6) (GPa) in Voigt order xx, yy, zz, yz, xz, xy</td>
 </tr>
 <tr>
+<td>stress–strain coefficients</td>
+<td>the elastic constants of a crystal under pressure as the change of its stress per small strain, also called Birch coefficients; they fix the sound velocities, the moduli and the stability, and every function of MDAPY returns them. The second derivatives of the energy with respect to the Lagrangian strain differ from them by the pressure. See <a href="../../properties/elastic-pressure/#which-constants-these-are">Elastic constants under pressure</a></td>
+</tr>
+<tr>
+<td>elastic constants of third order</td>
+<td>(6, 6, 6) (GPa), the third derivatives of the energy per volume with respect to the Lagrangian strain: <code>ThirdOrderElasticResult.third</code>, from <code>third_order_elastic_constants</code></td>
+</tr>
+<tr>
+<td>mechanical stability</td>
+<td>of a crystal, that every small homogeneous strain costs enthalpy: <code>ElasticResult.is_stable()</code>; against pressure, <code>PressureElasticResult.stability</code>, the smallest eigenvalue of the stress–strain coefficients (GPa), and <code>stability_limits()</code></td>
+</tr>
+<tr>
 <td>attempt frequency</td>
 <td>of a thermally activated event in harmonic transition state theory, the product of the frequencies of the initial state over that of the stable modes of the saddle point (THz): <code>VineyardResult.prefactor</code>, from <code>vineyard_rate</code>, whose <code>rate(temperature)</code> multiplies it by exp(−barrier / k_B T)</td>
 </tr>

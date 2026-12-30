@@ -1147,6 +1147,8 @@
       
         
       
+        
+      
     
     
     
@@ -1887,7 +1889,8 @@ defects.</p>
 <li>
 <p><a href="#elasticity"><img alt="The Young's modulus of copper and of titanium along every direction" src="images/elastic-surfaces.png" /></a></p>
 <p><strong><a href="#elasticity">Elasticity</a></strong></p>
-<p>Compute the elastic constants of crystals and sheets, at rest or at a temperature.</p>
+<p>Compute the elastic constants of crystals and sheets, at rest, under pressure or at a
+temperature.</p>
 </li>
 <li>
 <p><a href="#phonons"><img alt="The phonon bands of copper beside their density of states" src="images/phonons.png" /></a></p>
@@ -1938,6 +1941,9 @@ temperature.</p>
 <ul>
 <li><strong><a href="elastic-constants/">Elastic constants</a></strong> At 0 K, with the moduli and the stiffness
   along every direction. <code>elastic_constants</code></li>
+<li><strong><a href="elastic-pressure/">Elastic constants under pressure</a></strong> With the pressure at which the
+  crystal becomes unstable, and the constants of third order. <code>pressure_elastic_constants</code>,
+  <code>third_order_elastic_constants</code></li>
 <li><strong><a href="thermal-elastic/">Elastic constants at finite temperature</a></strong> In the quasi-harmonic
   approximation. <code>thermal_elastic_constants</code></li>
 <li><strong><a href="md-elastic/">Elastic constants from molecular dynamics</a></strong> With all anharmonic
@@ -1967,6 +1973,20 @@ temperature.</p>
 <td>a first number, with any calculator, also DFT</td>
 </tr>
 <tr>
+<td><code>pressure_elastic_constants</code></td>
+<td>0 K</td>
+<td>the crystal relaxed to each pressure</td>
+<td>a few relaxations for each pressure</td>
+<td>sound, moduli and stability under pressure or tension</td>
+</tr>
+<tr>
+<td><code>third_order_elastic_constants</code></td>
+<td>0 K</td>
+<td>finite strains of the crystal at rest</td>
+<td>9 relaxations for a cubic crystal, 45 without symmetry</td>
+<td>the nonlinear response, and how the constants change with pressure</td>
+</tr>
+<tr>
 <td><code>thermal_elastic_constants</code></td>
 <td>any, quasi-harmonic</td>
 <td>thermal expansion and harmonic vibrations</td>
@@ -1982,8 +2002,8 @@ temperature.</p>
 </tr>
 </tbody>
 </table>
-<p>At low temperature the three agree. Near the melting point the quasi-harmonic constants
-are too high, because they miss the anharmonic softening.</p>
+<p>At rest and at low temperature, <code>elastic_constants</code>, <code>thermal_elastic_constants</code> and
+<code>md_elastic_constants</code> agree. Near the melting point the quasi-harmonic constants are too high, because they miss the anharmonic softening.</p>
 </details>
 <h2 id="phonons">Phonons<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
 <div class="features">

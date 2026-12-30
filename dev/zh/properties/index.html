@@ -1149,6 +1149,8 @@
       
         
       
+        
+      
     
     
     
@@ -1878,7 +1880,7 @@
 <li>
 <p><a href="#elasticity"><img alt="铜和钛沿各方向的杨氏模量" src="../../properties/images/elastic-surfaces.png" /></a></p>
 <p><strong><a href="#elasticity">弹性</a></strong></p>
-<p>计算晶体和二维薄片在静止时或某一温度下的弹性常数。</p>
+<p>计算晶体和二维薄片在静止时、压强下或某一温度下的弹性常数。</p>
 </li>
 <li>
 <p><a href="#phonons"><img alt="铜的声子谱和旁边的态密度" src="../../properties/images/phonons.png" /></a></p>
@@ -1915,6 +1917,7 @@
 <div class="features">
 <ul>
 <li><strong><a href="elastic-constants/">弹性常数</a></strong> 0 K 的弹性常数，以及各种模量和沿任意方向的刚度。<code>elastic_constants</code></li>
+<li><strong><a href="elastic-pressure/">压强下的弹性常数</a></strong> 晶体在多大的压强下失稳，以及三阶弹性常数。<code>pressure_elastic_constants</code>、<code>third_order_elastic_constants</code></li>
 <li><strong><a href="thermal-elastic/">有限温度下的弹性常数</a></strong> 采用准谐近似。<code>thermal_elastic_constants</code></li>
 <li><strong><a href="md-elastic/">由分子动力学计算弹性常数</a></strong> 包含全部非谐效应，并给出标准误差。<code>md_elastic_constants</code> · <em>MD</em></li>
 <li><strong><a href="sheets/">二维材料</a></strong> 计算石墨烯这样的二维薄片时有哪些不同。<code>young_modulus</code></li>
@@ -1941,6 +1944,20 @@
 <td>初步估计，任意计算器都可以，包括 DFT</td>
 </tr>
 <tr>
+<td><code>pressure_elastic_constants</code></td>
+<td>0 K</td>
+<td>弛豫到各个压强的晶体</td>
+<td>每个压强几次弛豫</td>
+<td>压强或拉力下的声速、模量和稳定性</td>
+</tr>
+<tr>
+<td><code>third_order_elastic_constants</code></td>
+<td>0 K</td>
+<td>静止晶体的有限应变</td>
+<td>立方晶体 9 次弛豫，没有对称性时 45 次</td>
+<td>非线性响应，以及弹性常数怎样随压强变化</td>
+</tr>
+<tr>
 <td><code>thermal_elastic_constants</code></td>
 <td>任意，准谐近似</td>
 <td>热膨胀和简谐振动</td>
@@ -1956,7 +1973,7 @@
 </tr>
 </tbody>
 </table>
-<p>低温下三者一致。接近熔点时，准谐近似的弹性常数偏高，因为它不包含非谐软化。</p>
+<p>晶体静止、温度很低时，<code>elastic_constants</code>、<code>thermal_elastic_constants</code> 和 <code>md_elastic_constants</code> 一致。接近熔点时，准谐近似的弹性常数偏高，因为它不包含非谐软化。</p>
 </details>
 <h2 id="phonons">声子<a class="headerlink" href="#phonons" title="Permanent link">&para;</a></h2>
 <div class="features">
@@ -2043,7 +2060,7 @@
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>这些函数在五个模块中：<code>mdapy.properties.defects</code>、<code>.elastic</code>、<code>.phonons</code>、<code>.transport</code> 和 <code>.thermodynamics</code>。每个函数返回一个结果对象，其中有 NumPy 数组和 polars 表格，可以<a href="../analysis/visualization/plots/">绘图</a>或<a href="../analysis/fitting/curve-fitting/">拟合</a>。</p>
 <p>下面的示例把几项性质放在一起计算：<a href="../examples/elastic-anisotropy/">弹性各向异性</a>、<a href="../examples/defect-energies/">缺陷能量</a>和<a href="../examples/dft-potential/">从 DFT 得到势函数</a>。</p>
-<!-- translated from 30e8a9c85d8f -->
+<!-- translated from 7f57831aef7f -->
 
 
 

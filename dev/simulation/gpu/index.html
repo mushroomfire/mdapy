@@ -2554,6 +2554,15 @@ precision relative to a cell of the neighbor list, only a few Å away.</p>
 </ul>
 <p>Random forces do not change this comparison. For the same <code>seed</code>, Langevin dynamics draws the
 same random numbers on the GPU as on the processor.</p>
+<p>Some calculations need more digits than mixed precision has. The <a href="../../properties/elastic-constants/">elastic
+constants</a>, also <a href="../../properties/elastic-pressure/">under
+pressure</a> and <a href="../../properties/thermal-elastic/">at a
+temperature</a>, and the <a href="../../properties/quasi-harmonic/">quasi-harmonic
+approximation</a> relax atoms very tightly and compare cells that
+differ little. For these MDAPY computes with your potential in double precision on the same GPU,
+whatever its <code>precision</code>; molecular dynamics keeps the one you chose. In your own calls of
+<a href="../minimize/"><code>minimize</code></a>, use <code>precision="double"</code> for a <code>max_force</code> below about 1e-5 eV/Å, which
+mixed precision may not reach.</p>
 <h2 id="molecular-dynamics">Molecular dynamics<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p>With a potential of the table above, both the forces and the time steps are computed on the
 GPU. Everything that <a href="../ensembles/#how-mdapy-integrates">MDAPY's own dynamics</a> can do on the

@@ -2888,6 +2888,18 @@
 <td>(6, 6)（GPa），Voigt 顺序 xx、yy、zz、yz、xz、xy</td>
 </tr>
 <tr>
+<td>应力-应变系数（stress–strain coefficients）</td>
+<td>晶体在压强下的弹性常数，定义为微小应变引起的应力变化，也叫 Birch 系数；它们决定声速、模量和稳定性，MDAPY 的各个函数返回的都是它们。能量对 Lagrange 应变的二阶导数与它们相差压强项。见<a href="../../properties/elastic-pressure/#which-constants-these-are">压强下的弹性常数</a></td>
+</tr>
+<tr>
+<td>三阶弹性常数（elastic constants of third order）</td>
+<td>(6, 6, 6)（GPa），单位体积能量对 Lagrange 应变的三阶导数：<code>ThirdOrderElasticResult.third</code>，来自 <code>third_order_elastic_constants</code></td>
+</tr>
+<tr>
+<td>力学稳定性（mechanical stability）</td>
+<td>晶体的任何微小均匀应变都使焓升高：<code>ElasticResult.is_stable()</code>；随压强的变化见 <code>PressureElasticResult.stability</code>，即应力-应变系数的最小特征值（GPa），以及 <code>stability_limits()</code></td>
+</tr>
+<tr>
 <td>尝试频率（attempt frequency）</td>
 <td>简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：<code>VineyardResult.prefactor</code>，来自 <code>vineyard_rate</code>，其 <code>rate(temperature)</code> 将它乘以 exp(−势垒 / k_B T)</td>
 </tr>
@@ -4516,7 +4528,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from f7b21078e2f5 -->
+<!-- translated from 0ca7cbc80b4e -->
 
 
 

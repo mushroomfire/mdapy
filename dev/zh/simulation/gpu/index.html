@@ -2528,6 +2528,7 @@
 <li><strong>在消费级显卡上用双精度。</strong> 这类显卡的双精度比单精度慢得多，最好用混合精度。</li>
 </ul>
 <p>随机力不影响这个比较。<code>seed</code> 相同时，Langevin 动力学在 GPU 和 CPU 上用的是同样的随机数。</p>
+<p>有些计算需要的有效位数比混合精度更多。<a href="../../properties/elastic-constants/">弹性常数</a>（包括<a href="../../properties/elastic-pressure/">压力下</a>和<a href="../../properties/thermal-elastic/">有限温度下</a>的弹性常数）和<a href="../../properties/quasi-harmonic/">准谐近似</a>要把原子弛豫到力非常小，还要比较相差很小的晶胞。这些计算不论势函数的 <code>precision</code> 是什么，MDAPY 都在同一块 GPU 上用双精度计算势函数；其中的分子动力学仍使用你选的精度。自己调用 <a href="../minimize/"><code>minimize</code></a> 时，如果 <code>max_force</code> 小于约 1e-5 eV/Å，请用 <code>precision="double"</code>，因为混合精度可能达不到。</p>
 <h2 id="molecular-dynamics">分子动力学<a class="headerlink" href="#molecular-dynamics" title="Permanent link">&para;</a></h2>
 <p>使用上表中的势函数时，力和时间积分都在 GPU 上计算。<a href="../ensembles/#how-mdapy-integrates">MDAPY 自带的分子动力学</a>在 CPU 上能做的，在 GPU 上也都能做，包括所有系综（<code>"nve"</code>、<code>"nvt"</code>、<code>"npt"</code>、<code>"nph"</code>、<code>"nphug"</code> 和 <code>"msst"</code>）、所有恒压器、两种恒温器、<code>movable</code> 列和各种<a href="../controls/">控制项</a>。只有<a href="../pimd/">路径积分</a>不同，它的力在 GPU 上计算，珠子由 CPU 移动。</p>
 <p>其他能用 GPU 的计算器，例如<a href="../../dft/dft/">平面波 DFT</a> 和 PyTorch 模型，只在 GPU 上计算力，原子由 CPU 来移动。与计算这些力相比，移动原子几乎不花时间。</p>
@@ -2539,7 +2540,7 @@
 <p>运行 <code>MolecularDynamics</code> 时，如果位置、能量或力不再是有限值，会抛出 <code>CalculationFailed</code>。</p>
 <p>显存不够时会抛出 <code>MemoryError</code>，并告诉你申请了多少、还剩多少。这时可以减小体系，使用<a href="../processes/#with-a-gpu-each">多块 GPU</a>；如果原来用的是双精度，还可以改用混合精度。</p>
 <p>GPU 上的模拟有多快，见 <a href="../../performance/gpu/">GPU 上的分子动力学</a>。</p>
-<!-- translated from 6fa5e1cec1c4 -->
+<!-- translated from c87f402fc593 -->
 
 
 

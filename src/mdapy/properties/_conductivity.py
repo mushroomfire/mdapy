@@ -17,21 +17,23 @@ from numpy.typing import ArrayLike
 from mdapy import units
 from mdapy._core import analysis as _scattering
 from mdapy.analysis._symmetry import _rotations
+from mdapy.calculators import _gpu
 from mdapy.core.system import System
 from mdapy.core.threads import CancelToken
 from mdapy.elements import mass_variances as _natural_variances
 from mdapy.errors import Cancelled, InvalidParameter
 from mdapy.properties._boltzmann import (
-    _check_memory,
     _CollisionMatrix,
     _degenerate_means,
     _MassDisorder,
     _wigner,
 )
+from mdapy.properties._conductivity_device import _OnDevice
 from mdapy.properties._force_constants import ForceConstants
 from mdapy.properties._phonons import (
     _SAME_VELOCITY,
     Phonons,
+    _flat,
     _masses,
     _repeat,
     _supercell,
@@ -241,12 +243,13 @@ def _triplets(
     index, one of each set of pairs that scatter alike: q' and q'' in either
     order, turned by the operations (R, Q) ``images`` that keep q. The
     indices of q' and of q'', and the number of q' that each stands for."""
-    strides = np.array([counts[1] * counts[2], counts[2], 1])
-    partner = (grid[index] - grid) % counts @ strides
+    x, y, z = ((here - np.arange(c)) % c for here, c in zip(grid[index], counts))
+    partner = ((x[:, None, None] * counts[1] + y[:, None]) * counts[2] + z).reshape(-1)
     kept = images[images[:, index] == index]
-    first = np.minimum(kept.min(axis=0), kept[:, partner].min(axis=0))
-    second, times = np.unique(first, return_counts=True)
-    return second, partner[second], times.astype(float)
+    first = kept.min(axis=0)
+    times = np.bincount(np.minimum(first, first[partner]))
+    second = np.flatnonzero(times)
+    return second, partner[second], times[second].astype(float)
 
 
 def _tetrahedra_around(counts: np.ndarray, reciprocal: np.ndarray) -> np.ndarray:
@@ -390,6 +393,115 @@ def _variances(
     return values
 
 
+class _OnProcessor:
+    """The scattering of the modes of the irreducible wave vectors, computed
+    by the kernels of the processor: added up triplet by triplet, and with a
+    collision matrix its elements. ``_OnDevice`` is the same on a GPU."""
+
+    def __init__(
+        self,
+        *,
+        counts: np.ndarray,
+        frequencies: np.ndarray,
+        vectors: np.ndarray,
+        occupations: np.ndarray,
+        irreducible: np.ndarray,
+        images: np.ndarray,
+        bonds: dict[str, np.ndarray],
+        terms: dict[str, np.ndarray],
+        star: dict[str, np.ndarray | float] | None,
+        sigma: float | None,
+        variances: np.ndarray | None,
+        scale: float,
+        matrix: _CollisionMatrix | None,
+    ):
+        # vectors (N, B, B) over the square roots of the masses; variances (n,)
+        # of the masses; scale from the sums of the kernels to THz
+        self.__counts = counts
+        self.__frequencies = frequencies
+        self.__vectors = vectors
+        self.__occupations = occupations
+        self.__irreducible = irreducible
+        self.__bonds, self.__terms = bonds, terms
+        self.__star, self.__sigma = star, sigma
+        self.__scale = scale
+        self.__matrix = matrix
+        self.__flat_vectors = _flat(vectors)
+        self.__disorder = None
+        if variances is not None:
+            self.__disorder = _MassDisorder(
+                frequencies, vectors, variances, images, star, sigma
+            )
+        if matrix is not None:
+            matrix.reserve()
+        shape = (len(irreducible), frequencies.shape[1])
+        self.__gamma = np.zeros((len(occupations), *shape))
+        self.__gamma_masses = np.zeros(shape)
+        self.__folded = (-1, None)  # the slot and the constants folded for it
+        #: the triplets that by_phonons takes at once
+        self.at_once = max(1, _ELEMENTS // frequencies.shape[1] ** 3)
+
+    def by_masses(self, slot: int) -> None:
+        """Adds the scattering of a slot by the masses."""
+        rates, points, coupling = self.__disorder.scattering(self.__irreducible[slot])
+        self.__gamma_masses[slot] = rates
+        if self.__matrix is not None:
+            self.__matrix.add(slot, points, coupling[:, None])
+
+    def by_phonons(
+        self, slot: int, second: np.ndarray, third: np.ndarray, times: np.ndarray
+    ) -> None:
+        """Adds the scattering of a slot with pairs of wave vectors."""
+        index = self.__irreducible[slot]
+        if self.__folded[0] != slot:
+            folded = _scattering.fold_constants(
+                self.__counts,
+                **self.__bonds,
+                **self.__terms,
+                q=index,
+                vectors=_flat(self.__vectors[index]),
+            )
+            self.__folded = (slot, folded)
+        whole = self.__matrix is not None
+        levels = self.__frequencies[index]
+        pairs = (self.__frequencies, levels, second, third, _SAME_VELOCITY)
+        if self.__sigma is None:
+            deltas = _scattering.tetrahedron_triplet_weights(
+                *pairs, **self.__star, whole=whole
+            )
+        else:
+            deltas = _scattering.gaussian_triplet_weights(*pairs, self.__sigma, whole)
+        rates, to_second, to_third = _scattering.three_phonon_rates(
+            *pairs,
+            self.__counts,
+            **self.__bonds,
+            folded=self.__folded[1],
+            joined=deltas[0],
+            parted=deltas[1],
+            whole=deltas[2],
+            times=times,
+            vectors=self.__flat_vectors,
+            occupations=self.__occupations,
+            degenerate=_SAME_VELOCITY,
+        )
+        self.__gamma[:, slot] += self.__scale * rates
+        if whole:
+            many = (self.__scale * times)[:, None, None, None]
+            self.__matrix.add(slot, second, many * to_second)
+            self.__matrix.add(slot, third, many * to_third)
+
+    def finish(self, slot: int) -> None:
+        """Called after all of a slot."""
+
+    def rates(self) -> tuple[np.ndarray, np.ndarray]:
+        """(T, Q, B) and (Q, B) gamma in THz by phonons and by masses."""
+        return self.__gamma, self.__gamma_masses
+
+    def solve(self, *arguments: np.ndarray) -> np.ndarray:
+        """The solution with the collision matrix, ``_CollisionMatrix.solve``."""
+        return self.__matrix.solve(*arguments)
+
+
 def thermal_conductivity(
     constants: ForceConstants,
     temperatures: ArrayLike,
@@ -401,6 +513,8 @@ def thermal_conductivity(
     mass_variances: bool | Mapping[str, float] | ArrayLike | None = None,
     boundary: float | None = None,
     symmetry: bool | None = None,
+    device: str = "cpu",
+    precision: str | None = None,
     progress: Callable[[int, int], None] | None = None,
     cancel: CancelToken | None = None,
 ) -> ThermalConductivity:
@@ -445,6 +559,12 @@ def thermal_conductivity(
         Compute the irreducible wave vectors only, and average the group
         velocities, with the rotations of the crystal found by spglib.
         Default None, which means True.
+    device : str, optional
+        ``"cpu"``, the default, or ``"cuda"`` for the scattering and the
+        direct solution on an NVIDIA or AMD GPU.
+    precision : str, optional
+        ``"double"``, the default, or on the GPU ``"mixed"``, which computes
+        the strength of each scattering in single precision.
     progress : callable, optional
         Called as ``progress(done, total)`` with the pieces of the scattering
         computed, those of each irreducible wave vector in turn.
@@ -467,7 +587,10 @@ def thermal_conductivity(
         positive, the mesh is not positive integers, the method is none of
         the two, sigma or boundary is not positive, the phonons are those of
         another cell, the variances are negative or not those of the atoms,
-        or the collision matrix is too large for the memory of the machine.
+        the collision matrix is too large for the memory of the machine, or
+        the device is not there or not one of the two.
+    MemoryError
+        If the phonons of the mesh do not fit in the memory of the GPU.
     Cancelled
         If cancelled.
     """
@@ -487,6 +610,9 @@ def thermal_conductivity(
     if method not in ("relaxation", "direct"):
         raise InvalidParameter(f'method is "relaxation" or "direct", not {method!r}')
     direct = method == "direct"
+    precision = _gpu.resolve(device, precision or "double")[1]
+    if device == "cuda":
+        _gpu.cuda()  # refuses before any work where there is no GPU
     for name, value in (("sigma", sigma), ("boundary", boundary)):
         if value is not None and not value > 0:
             raise InvalidParameter(f"{name} must be positive, not {value!r}")
@@ -511,19 +637,24 @@ def thermal_conductivity(
     q, first, rotations, images = _irreducible(counts, reciprocal, rotations)
     irreducible, weights = np.unique(first, return_counts=True)
     total = len(q)
-    if direct:
-        _check_memory(len(temperatures), 3 * modes * len(irreducible))
 
-    # the phonons of the mesh
-    frequencies, vectors = phonons.modes(q)  # THz, (Q, 3n, n, 3)
+    grid = np.round(q * counts).astype(np.int64)
+
+    # the phonons of the mesh, those of -q the conjugate of those of q
+    opposite = -grid % counts @ [counts[1] * counts[2], counts[2], 1]
+    half = np.flatnonzero(np.arange(total) <= opposite)
+    frequencies = np.zeros((total, modes))  # THz
+    vectors = np.zeros((total, modes, modes), dtype=complex)
+    frequencies[half], solved = phonons.modes(q[half])
+    frequencies[opposite[half]] = frequencies[half]
     # equal frequencies equal to the last bit: a level at the corner of a
     # tetrahedron, such as that of q' = q, lies on one side of it or the other
     frequencies = frequencies[first]
-    polarizations = vectors[irreducible].reshape(-1, modes, modes)
     # the phase of the place of each atom in the cell makes them periodic in q
     phases = np.exp(2j * np.pi * q @ cell.box.to_fractional(cell["positions"]).T)
-    vectors = vectors * (phases / np.sqrt(masses))[:, None, :, None]
-    vectors = vectors.reshape(total, modes, modes)
+    phases = np.repeat(phases / np.sqrt(masses), 3, axis=1)[:, None]
+    vectors[half] = solved.reshape(-1, modes, modes) * phases[half]
+    vectors[opposite[half]] = vectors[half].conj()
     live = frequencies > _SAME_VELOCITY
     omega = 2 * np.pi * frequencies * 1e12  # rad/s
     x_ = np.where(
@@ -531,26 +662,14 @@ def thermal_conductivity(
     )
     occupation = np.where(live[None], 1.0 / np.expm1(x_), 0.0)  # (T, Q, 3n)
 
-    def flat(values: np.ndarray) -> np.ndarray:
-        """Complex values as float64 pairs, for the kernel."""
-        return np.ascontiguousarray(values, dtype=complex).view(np.float64)
-
     bonds, terms = _cubic(constants)
     star = (
         None if sigma is not None else _tetrahedron_star(counts, reciprocal, rotations)
     )
-    grid = np.round(q * counts).astype(np.int64)
-    flat_vectors = flat(vectors)
     # from the sums of the kernel, over 1/THz⁴, to THz
     scale = 18 * np.pi / _HBAR**2 * (_HBAR / 2) ** 3 / 36 / total
     scale /= (2 * np.pi * 1e12) ** 5
-    gamma = np.zeros((len(temperatures), len(irreducible), modes))
-    gamma_masses = np.zeros((len(irreducible), modes))
-    disorder = matrix = None
-    if variances is not None:
-        disorder = _MassDisorder(
-            frequencies, vectors, variances * masses**2, images, star, sigma
-        )
+    matrix = None
     if direct:
         matrix = _CollisionMatrix(
             len(temperatures),
@@ -561,7 +680,26 @@ def thermal_conductivity(
             rotations,
             images,
         )
-    chunk = max(1, _ELEMENTS // modes**3)
+    mesh_phonons = {
+        "counts": counts,
+        "frequencies": frequencies,
+        "vectors": vectors,
+        "occupations": occupation,
+        "irreducible": irreducible,
+        "images": images,
+        "bonds": bonds,
+        "terms": terms,
+        "star": star,
+        "sigma": sigma,
+        "variances": None if variances is None else variances * masses**2,
+        "scale": scale,
+        "matrix": matrix,
+    }
+    if device == "cuda":
+        scattering = _OnDevice(**mesh_phonons, precision=precision)
+    else:
+        scattering = _OnProcessor(**mesh_phonons)
+    chunk = scattering.at_once
     pieces = sum(
         -(-len(_triplets(index, grid, counts, images)[0]) // chunk)
         for index in irreducible
@@ -576,49 +714,23 @@ def thermal_conductivity(
 
     check()
     for slot, index in enumerate(irreducible):
-        levels = frequencies[index]
-        if disorder is not None:
-            gamma_masses[slot], points, coupling = disorder.scattering(index)
-            if direct:
-                matrix.add(slot, points, coupling[:, None])
+        if variances is not None:
+            scattering.by_masses(slot)
         second, third, times = _triplets(index, grid, counts, images)
-        folded = _scattering.fold_constants(
-            counts, **bonds, **terms, q=index, vectors=flat(vectors[index])
-        )
         for start in range(0, len(second), chunk):
             part = slice(start, start + chunk)
-            pairs = (frequencies, levels, second[part], third[part], _SAME_VELOCITY)
-            if sigma is None:
-                deltas = _scattering.tetrahedron_triplet_weights(
-                    *pairs, **star, whole=direct
-                )
-            else:
-                deltas = _scattering.gaussian_triplet_weights(*pairs, sigma, direct)
-            rates, to_second, to_third = _scattering.three_phonon_rates(
-                *pairs,
-                counts,
-                **bonds,
-                folded=folded,
-                joined=deltas[0],
-                parted=deltas[1],
-                whole=deltas[2],
-                times=times[part],
-                vectors=flat_vectors,
-                occupations=occupation,
-                degenerate=_SAME_VELOCITY,
-            )
-            gamma[:, slot] += scale * rates
-            if direct:
-                many = (scale * times[part])[:, None, None, None]
-                matrix.add(slot, second[part], many * to_second)
-                matrix.add(slot, third[part], many * to_third)
+            scattering.by_phonons(slot, second[part], third[part], times[part])
             done += 1
             check()
+        scattering.finish(slot)
+    gamma, gamma_masses = scattering.rates()
     # modes of one frequency share their width
     reduced = frequencies[irreducible]
     gamma = np.einsum("qlm,tqm->tql", _degenerate_means(reduced), gamma)
 
-    velocities = phonons.group_velocities(q[irreducible], symmetry=symmetry)
+    velocities, operator = phonons._velocities(
+        q[irreducible], reduced, vectors[irreducible] / phases[irreducible], symmetry
+    )
     gamma_boundary = np.zeros((len(irreducible), modes))
     if boundary is not None:
         gamma_boundary = np.linalg.norm(velocities, axis=2) / (4 * np.pi * boundary)
@@ -630,7 +742,7 @@ def thermal_conductivity(
         live[irreducible][None], _KB / _EV * x**2 * np.exp(x) / np.expm1(x) ** 2, 0.0
     )
     if direct:
-        paths = matrix.solve(
+        paths = scattering.solve(
             temperatures, np.where(alive, widths, 0.0), heat, velocities
         )
     else:
@@ -654,7 +766,6 @@ def thermal_conductivity(
         np.where(alive, lifetimes, 0.0),
         optimize=True,
     )
-    operator = phonons._velocity_operator(q[irreducible], reduced, polarizations)
     wigner = _wigner(reduced, operator, np.where(alive, widths, 0.0), carried)
     result = ThermalConductivity(
         method=method,

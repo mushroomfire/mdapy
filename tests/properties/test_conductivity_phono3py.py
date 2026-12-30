@@ -313,15 +313,16 @@ def test_the_coherences(constants_of, monkeypatch, name):
 
     plain = ours()
     assert_close(plain, total(changed=False), 0.1)
-    operator = Phonons._velocity_operator
+    both = Phonons._velocities
 
-    def divided(self, q, frequencies, vectors):
-        out = operator(self, q, frequencies, vectors)
+    def divided(self, q, frequencies, *more):
+        velocities, operator = both(self, q, frequencies, *more)
         roots = np.sqrt(np.maximum(frequencies, 1e-3))
         sums = frequencies[:, :, None] + frequencies[:, None]
-        return out * (sums / (2 * roots[:, :, None] * roots[:, None]))[:, None]
+        operator *= (sums / (2 * roots[:, :, None] * roots[:, None]))[:, None]
+        return velocities, operator
 
-    monkeypatch.setattr(Phonons, "_velocity_operator", divided)
+    monkeypatch.setattr(Phonons, "_velocities", divided)
     expected = total(changed=True)
     assert_close(ours(), expected)
     assert np.abs(plain - expected).max() > 10 * CLOSE * expected.max()

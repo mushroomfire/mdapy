@@ -54,7 +54,7 @@ with plot.style():
 
 ## 参数 { #parameters }
 
-`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, progress=None, cancel=None)`
+`thermal_conductivity(constants, temperatures, *, mesh, method="relaxation", sigma=None, phonons=None, mass_variances=None, boundary=None, symmetry=None, device="cpu", precision=None, progress=None, cancel=None)`
 
 | 名称 | 类型 | 默认值 | 单位 | 含义 |
 |---|---|---|---|---|
@@ -67,6 +67,8 @@ with plot.style():
 | `mass_variances` | bool、dict 或 (n,) float64 | `None` | | [同位素与合金原子](heat-transport.md#masses)的散射：`True` 表示天然同位素；也可以按元素或按晶胞中的每个原子给出质量方差与平均质量平方之比。`None` 表示不考虑 |
 | `boundary` | float64 或 `None` | `None` | Å | 样品或晶粒的尺寸，其[边界](heat-transport.md#boundaries)散射声子。`None` 表示不考虑 |
 | `symmetry` | bool 或 `None` | `None` | | 是否利用由 [spglib](../analysis/space-group.md) 找到的晶体对称性，只计算不可约波矢。`None` 等同于 `True` |
+| `device` | str | `"cpu"` | | `"cpu"` 在 CPU 上计算，`"cuda"` 在 [GPU](#on-a-gpu) 上计算 |
+| `precision` | str 或 `None` | `None` | | `"double"`，或者只能在 GPU 上使用的 [`"mixed"`](#on-a-gpu)。`None` 表示 `"double"` |
 | `progress` | callable | `None` | | 以 `progress(done, total)` 的形式调用，参数是已完成的计算块数和总块数 |
 | `cancel` | `CancelToken` | `None` | | 在下一个计算块处停止计算，并抛出 `Cancelled` |
 
@@ -79,6 +81,27 @@ with plot.style():
 - **`mesh`**：11 时为 7.72，15 时为 7.89，19 时为 7.96。
 
 计算时间与不可约波矢数乘以全部波矢数成正比，晶胞较大时还与模式数的四次方成正比。在 10 核的 Apple M5 上，铜的网格为 11 时需要 0.08 s，15 时需要 0.3 s，19 时需要 0.9 s。64 个原子的晶胞，网格为 3 时需要 10 s。
+
+### 在 GPU 上计算 { #on-a-gpu }
+
+网格较密或晶胞较大时，用 [GPU](../getting-started/installation.md#on-a-gpu) 计算要快得多，只需设置 `device="cuda"`：
+
+<!-- skip-test -->
+```python
+result = thermal_conductivity(constants, temperatures, mesh=19, device="cuda")
+```
+
+GPU 计算散射，包括质量引起的散射，并求解[完整的 Boltzmann 方程](heat-transport.md#direct-solution)。网格上的声子和群速度由 CPU 计算。结果与 CPU 上的只差舍入误差。下表是计算一个温度所需的时间，单位 s，比较两种 GPU 和 Intel Xeon E5-2698 v4 的六个核：
+
+| 晶体 | 网格 | 6 核 | V100 | A100 |
+|---|---|---|---|---|
+| Cu，晶胞含 1 个原子 | 19 | 3.6 | 0.3 | 0.2 |
+| Cu<sub>3</sub>Ni，4 个原子 | 19 | 55 | 1.0 | 0.7 |
+| 合金，8 个原子 | 9 | 17 | 0.5 | 0.3 |
+| 合金，36 个原子 | 4 | 51 | 1.3 | 0.8 |
+| 合金，72 个原子 | 3 | 153 | 2.7 | 1.8 |
+
+表中的时间都用双精度，这也是这里的默认精度。大多数消费级显卡的双精度计算很慢。例如在 RTX A2000 上，计算 4 个原子的晶胞比用同一台计算机的 CPU 还慢。设置 `precision="mixed"` 后，GPU 用单精度计算每次散射的强度，其余部分仍用双精度。这时热导率和寿命的相对变化小于 1e-6，而在这块显卡上，36 个原子的晶胞只需 7 s，双精度则需要 20 s。
 
 ### 能量守恒 { #conservation-of-energy }
 
@@ -125,11 +148,12 @@ with plot.style():
 - `method` 不是上面两种之一，或 `phonons` 属于另一个晶胞；
 - `mass_variances` 为负，缺少某种元素，或不是晶胞中每个原子一个；
 - 直接求解需要的内存超过机器的一半；
+- `device` 或 `precision` 是其他值，在 CPU 上把 `precision` 设为 `"mixed"`，或设置了 `device="cuda"` 却没有 GPU；
 - 直接求解的碰撞矩阵不是正定的，因为网格对这个温度太粗，或 `sigma` 太小。
 
 `by_mean_free_path` 和 `by_frequency` 的上限不是一列数时，也会报同样的错误。
 
-取消计算时抛出 `Cancelled`。
+取消计算时抛出 `Cancelled`。网格上的声子放不进显存时，抛出 `MemoryError`。
 
 ## 定义 { #definition }
 
@@ -169,4 +193,4 @@ $$
 
     [Togo 等 (2015)](../reference/references.md#togo2015)，MDAPY 采用其方法。
 
-<!-- translated from f46123ccd108 -->
+<!-- translated from bf29d7261b7d -->

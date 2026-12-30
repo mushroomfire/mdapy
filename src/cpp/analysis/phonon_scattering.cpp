@@ -9,7 +9,8 @@
 #include <cmath>
 #include <cstddef>
 #include <numeric>
-#include <utility>
+
+#include "analysis/tetrahedron_weight.h"
 
 namespace mdapy::analysis {
 
@@ -96,72 +97,6 @@ void point_of(std::int64_t index, const std::int64_t* counts, std::int64_t* g) {
     g[2] = index % counts[2];
     g[1] = index / counts[2] % counts[1];
     g[0] = index / counts[2] / counts[1];
-}
-
-// The values at the corners of a linear tetrahedron in increasing order, and
-// the place of the point, corner 0, among them, before those equal to it.
-struct Corners {
-    double s[4];
-    int place;
-};
-
-inline Corners sorted_corners(double a, double b, double c, double d) {
-    Corners t;
-    t.place = static_cast<int>(b < a) + static_cast<int>(c < a) + static_cast<int>(d < a);
-    if (b < a) std::swap(a, b);
-    if (d < c) std::swap(c, d);
-    if (c < a) std::swap(a, c);
-    if (d < b) std::swap(b, d);
-    if (c < b) std::swap(b, c);
-    t.s[0] = a;
-    t.s[1] = b;
-    t.s[2] = c;
-    t.s[3] = d;
-    return t;
-}
-
-// The weight of the point in the integral of the delta function at level x,
-// within the values of the corners, as phonopy's "I" weights: a level on a
-// corner is taken with the range above it.
-inline double corner_weight(const Corners& t, double x, double same) {
-    const double* s = t.s;
-    const auto f = [&](int n, int m) {
-        const double apart = s[n] - s[m];
-        return std::abs(apart) < same ? 0.0 : (x - s[m]) / apart;
-    };
-    double w;
-    if (x < s[1]) {
-        const double f10 = f(1, 0), f20 = f(2, 0);
-        w = f10 * f20;
-        switch (t.place) {
-            case 0: w *= f(0, 1) + f(0, 2) + f(0, 3); break;
-            case 1: w *= f10; break;
-            case 2: w *= f20; break;
-            default: w *= f(3, 0); break;
-        }
-    } else if (x < s[2]) {
-        const double f12 = f(1, 2), f20 = f(2, 0), f21 = f(2, 1), f13 = f(1, 3);
-        const double middle = f12 * f20 + f21 * f13;
-        if (middle < same) {
-            return 0.0;
-        }
-        switch (t.place) {
-            case 0: w = f(0, 3) * middle + f(0, 2) * f20 * f12; break;
-            case 1: w = f12 * middle + f13 * f13 * f21; break;
-            case 2: w = f21 * middle + f20 * f20 * f12; break;
-            default: w = f(3, 0) * middle + f(3, 1) * f13 * f21; break;
-        }
-    } else {
-        const double f13 = f(1, 3), f23 = f(2, 3);
-        w = f13 * f23;
-        switch (t.place) {
-            case 0: w *= f(0, 3); break;
-            case 1: w *= f13; break;
-            case 2: w *= f23; break;
-            default: w *= f(3, 0) + f(3, 1) + f(3, 2); break;
-        }
-    }
-    return w / (s[3] - s[0]);
 }
 
 // The least and the most of the values n of four rows.

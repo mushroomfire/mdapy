@@ -265,6 +265,8 @@
 | 参与率（participation ratio） | 声子模式的 1/(n Σ P²)，其中 P 是 n 个原子各自在模式动能中的占比；所有原子的占比相同时为 1，只有一个原子运动时为 1/n，因此局域模的参与率很小：`ModeParts.participation_ratio`。详见[声子](../properties/phonons.md#mode-parts) |
 | 不可约表示（irreducible representation） | 一个波矢处的模式：同一频率的模式在保持该波矢的晶体对称操作下怎样互相变换；在 Γ 处带有 Mulliken 标记，例如 T1u：`PhononIrreps`，来自 `Phonons.irreps`。详见[声子](../properties/phonons.md#irreducible-representations) |
 | 自洽声子（self-consistent phonons） | 给定温度下，用某个简谐晶体的原子分布计算自由能，自由能最低的那个简谐晶体的声子，可用量子或经典统计：`SelfConsistentPhonons`，来自 `self_consistent_phonons`。详见[自洽声子](../properties/self-consistent-phonons.md) |
+| 自由能曲率（free energy curvature） | 自洽声子的自由能对原子平均位置的二阶导数，对应晶体在该温度下的静态声子，晶体不稳定时出现虚频：`FreeEnergyCurvature`，来自 `SelfConsistentPhonons.curvature`。详见[自由能曲率](../properties/free-energy-curvature.md) |
+| 气泡项（bubble） | 自由能曲率中只来自能量三阶导数的一项，会降低频率的平方：`FreeEnergyCurvature.bubble` |
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
 | `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |

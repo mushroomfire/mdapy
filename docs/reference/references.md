@@ -58,6 +58,12 @@ Van de Walle, Tutorial: Defects in semiconductors — Combining experiment and t
 [doi:10.1063/1.4948245](https://doi.org/10.1063/1.4948245)
 { #alkauskas2016 }
 
+**Almairac et al. (1977).** R. Almairac, M. Rousseau, J. Y. Gesland, J. Nouet and B. Hennion,
+The 193 K phase transition in RbCaF3: II. Critical neutron scattering, *J. Phys. (Paris)*
+**38**, 1429–1434 (1977).
+[doi:10.1051/jphys:0197700380110142900](https://doi.org/10.1051/jphys:0197700380110142900)
+{ #almairac1977 }
+
 **Alvarez (2013).** S. Alvarez, A cartography of the van der Waals
 territories, *Dalton Trans.* **42**, 8617 (2013).
 [doi:10.1039/C3DT50599E](https://doi.org/10.1039/C3DT50599E)

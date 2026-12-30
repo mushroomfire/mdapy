@@ -3633,6 +3633,11 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Faster: <a href="../../properties/thermal-conductivity/"><code>thermal_conductivity</code></a> takes 20 to 400 times less
+  time on the processor. MDAPY now computes only the scatterings that the symmetry of the crystal
+  does not relate to each other, and skips those that cannot conserve the energy. On an Apple M5,
+  copper with a mesh of 19 takes 0.9 s, before 78 s, and an alloy of 16 atoms with a mesh of 3 takes
+  0.2 s, before 81 s. The results are the same to rounding.</li>
 <li>Faster: <code>train_mirap</code> and <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a> without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.</li>

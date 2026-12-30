@@ -2234,7 +2234,7 @@
 <li>力常数的<strong>超胞</strong>：4 × 4 × 4 个原胞时为 7.72，5 × 5 × 5 个原胞时为 7.67。</li>
 <li><strong><code>mesh</code></strong>：11 时为 7.72，15 时为 7.89，19 时为 7.96。</li>
 </ul>
-<p>计算时间与不可约波矢数乘以全部波矢数成正比，也与模式数的四次方成正比。对铜，网格为 11 时需要 4 s，网格为 15 时需要 22 s。</p>
+<p>计算时间与不可约波矢数乘以全部波矢数成正比，晶胞较大时还与模式数的四次方成正比。在 10 核的 Apple M5 上，铜的网格为 11 时需要 0.08 s，15 时需要 0.3 s，19 时需要 0.9 s。64 个原子的晶胞，网格为 3 时需要 10 s。</p>
 <h3 id="conservation-of-energy">能量守恒<a class="headerlink" href="#conservation-of-energy" title="Permanent link">&para;</a></h3>
 <p>只有能量匹配的三个声子才能发生散射。在波矢网格上，能量不会严格匹配，因此需要把这个条件展宽到一段能量范围。</p>
 <p>默认情况下，MDAPY 用线性四面体方法在网格点之间对频率插值（<a href="../../reference/references/#togo2015">Togo 等 (2015)</a>）。它对晶体对称操作产生的各种四面体取平均，也对频率相同的模式取平均，因此结果保持晶体的对称性。</p>
@@ -2347,7 +2347,7 @@ v_{\lambda\alpha} v_{\lambda\beta}\, \tau_\lambda ,
 <p class="admonition-title">请引用</p>
 <p><a href="../../reference/references/#togo2015">Togo 等 (2015)</a>，MDAPY 采用其方法。</p>
 </div>
-<!-- translated from 883d98ff1358 -->
+<!-- translated from 4c826309273e -->
 
 
 

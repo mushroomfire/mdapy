@@ -2246,8 +2246,9 @@ copper with <code>EAM.zhou</code> at 300 K, in W/(m K):</p>
 <li><strong><code>mesh</code></strong>: 7.72 with 11, 7.89 with 15 and 7.96 with 19.</li>
 </ul>
 <p>The time grows with the number of irreducible wave vectors times the number of all wave
-vectors, and with the fourth power of the number of modes. For copper, a mesh of 11 takes 4
-s and a mesh of 15 takes 22 s.</p>
+vectors, and in large cells with the fourth power of the number of modes. On an Apple M5 with
+10 cores, copper takes 0.08 s with a mesh of 11, 0.3 s with 15 and 0.9 s with 19. A cell of 64
+atoms takes 10 s with a mesh of 3.</p>
 <h3 id="conservation-of-energy">Conservation of energy<a class="headerlink" href="#conservation-of-energy" title="Permanent link">&para;</a></h3>
 <p>Three phonons can scatter only if their energies match. On a mesh of wave vectors they never
 match exactly, so the condition has to be spread over a range of energies.</p>

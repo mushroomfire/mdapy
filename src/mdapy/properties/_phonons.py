@@ -803,8 +803,8 @@ def _connected(
 ) -> np.ndarray:
     """Frequencies along a path, each column one branch followed from point
     to point by the overlap of its polarization vectors; within a set of
-    equal frequencies the vectors mix, so a branch keeps the vector it had
-    before them, and branches that come out of such a set at the start of a
+    equal frequencies the vectors mix, so a branch takes the vector of their
+    space nearest the one it had, and branches that come out of such a set at the start of a
     section are matched as one."""
     count, branches = frequencies.shape
     flat = vectors.reshape(count, branches, -1)
@@ -822,14 +822,18 @@ def _connected(
                 mode[group] = sorted(mode[group], key=lambda m: frequencies[k, m])
             out[k] = frequencies[k, mode]
             equal = _groups(frequencies[k], tolerance)
-            mixed = np.zeros(branches, dtype=bool)
+            before = reference
+            reference = flat[k, mode]
             for group in equal:
-                mixed[np.isin(mode, group)] = True
+                # the vectors of these branches turned into the space of the set,
+                # each as near as it can stay to what it was
+                here = np.isin(mode, group)
+                space = flat[k, group]
+                left, _, right = np.linalg.svd(before[here] @ space.conj().T)
+                reference[here] = left @ right @ space
             was_loose = np.zeros(branches, dtype=bool)
             for group in loose:
                 was_loose[group] = True
-            renew = ~mixed | was_loose
-            reference[renew] = flat[k, mode[renew]]
             loose = [
                 np.flatnonzero(np.isin(mode, group) & was_loose) for group in equal
             ]

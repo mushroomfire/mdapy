@@ -14,6 +14,9 @@
 - New: `Phonons.displace` returns a supercell with its atoms displaced along one or several
   modes, to follow an unstable mode to a more stable structure or to show how the atoms
   vibrate. See [Phonons](../properties/phonons.md#displaced-supercells).
+- Fixed: `Phonons.band_structure` with `connected=True` could jump from one branch to another
+  after a line of the path along which branches have the same frequency, for example from Γ to R in
+  the L1₂ structure. The frequencies themselves were right.
 - Faster: `train_mirap` and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.

@@ -9,6 +9,9 @@ linearized Boltzmann equation solved with its whole collision matrix, and the
 coherences between the modes of one wave vector. Rates are the imaginary part
 of the self energy, gamma in THz, as in ``ThermalConductivity``."""
 
+from collections.abc import Callable
+from functools import partial
+
 import numpy as np
 
 from mdapy._core import analysis as _scattering
@@ -38,6 +41,15 @@ def _degenerate_means(frequencies: np.ndarray) -> np.ndarray:
     return same / same.sum(axis=2, keepdims=True)
 
 
+def _elastic_points(index: int, images: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The wave vectors that the one at an index scatters to elastically, one
+    of each set that the operations (R, Q) ``images`` that keep it turn into
+    each other, and how many each stands for."""
+    kept = images[images[:, index] == index]
+    points, times = np.unique(kept.min(axis=0), return_counts=True)
+    return points, times.astype(float)
+
+
 class _MassDisorder:
     """Elastic scattering by atoms of different masses at one site: Tamura's
     rate, π/2 of ω² sum_b g_b |e_b* e_b'|² times the deltas of the
@@ -59,8 +71,7 @@ class _MassDisorder:
         wave vectors that it scatters to, one of each set that the operations
         which keep it turn into each other; and (K, B, B) the coupling of its
         modes to those of each set."""
-        kept = self.__images[self.__images[:, index] == index]
-        points, times = np.unique(kept.min(axis=0), return_counts=True)
+        points, times = _elastic_points(index, self.__images)
         levels = self.__frequencies[index]
         live = levels > _SAME_VELOCITY
         if self.__sigma is None:
@@ -117,8 +128,9 @@ class _CollisionMatrix:
         images: np.ndarray,
     ):
         q, b = len(irreducible), frequencies.shape[1]
+        self.__temperatures = temperatures
         self.__shape = (q, b, 3, q, b, 3)
-        self.__matrix = np.zeros((temperatures, 3 * q * b, 3 * q * b))
+        self.__matrix = None
         self.__slots = np.searchsorted(irreducible, first)
         self.__points = irreducible
         self.__roots = np.sqrt(weights)
@@ -128,6 +140,25 @@ class _CollisionMatrix:
         turns = np.zeros((len(first), 3, 3))
         np.add.at(turns, images[:, irreducible], rotations[:, None])
         self.__turns = turns * (weights / len(rotations))[self.__slots][:, None, None]
+
+    @property
+    def layout(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """What the kernels of the GPU take: the slot of the irreducible wave
+        vector of each of the mesh, the rotation from that to it, and the
+        roots of the weights."""
+        return self.__slots.astype(np.int64), self.__turns, self.__roots
+
+    def reserve(self) -> None:
+        """The memory of the matrix, all zero; refuses what would take more
+        than half of that of the machine."""
+        size = 3 * self.__shape[0] * self.__shape[1]
+        _check_memory(self.__temperatures, size)
+        self.__matrix = np.zeros((self.__temperatures, size, size))
+
+    def put(self, slot: int, rows: np.ndarray) -> None:
+        """The rows (T, 3B, S) of the modes of an irreducible wave vector."""
+        width = rows.shape[1]
+        self.__matrix[:, slot * width : (slot + 1) * width] = rows
 
     def add(self, slot: int, points: np.ndarray, coupling: np.ndarray) -> None:
         """Takes the coupling of the modes of an irreducible wave vector to
@@ -154,17 +185,21 @@ class _CollisionMatrix:
         widths: np.ndarray,
         heat: np.ndarray,
         velocities: np.ndarray,
+        product: Callable[[int, np.ndarray], np.ndarray] | None = None,
     ) -> np.ndarray:
         """(T, Q, B, 3) F of each mode in Å: for modes of widths (T, Q, B),
         zero for those that do not scatter, of heat capacities (T, Q, B),
-        proportional to n (n + 1) ω², and group velocities (Q, B, 3)."""
+        proportional to n (n + 1) ω², and group velocities (Q, B, 3); with
+        the products of a matrix that is elsewhere, of a temperature by its
+        number and a vector."""
         out = np.zeros((*widths.shape, 3))
         for t in range(len(out)):
             moving = widths[t] > 0
             root = np.sqrt(heat[t]) * moving * self.__roots[:, None]
             force = (root[..., None] * velocities).reshape(-1) / (4 * np.pi)
             diagonal = np.repeat(np.where(moving, widths[t], 1.0), 3)
-            found = _conjugate_gradients(self.__matrix[t], diagonal, force)
+            rest = self.__matrix[t] if product is None else partial(product, t)
+            found = _conjugate_gradients(rest, diagonal, force)
             if found is None:
                 raise InvalidParameter(
                     "the collision matrix is not positive definite at "
@@ -178,12 +213,15 @@ class _CollisionMatrix:
 
 
 def _conjugate_gradients(
-    rest: np.ndarray, diagonal: np.ndarray, force: np.ndarray
+    rest: np.ndarray | Callable[[np.ndarray], np.ndarray],
+    diagonal: np.ndarray,
+    force: np.ndarray,
 ) -> np.ndarray | None:
     """The solution of a symmetric positive definite matrix, given as its
-    diagonal and as a matrix of the rest that is symmetrized here, for a
-    force, from that of the diagonal alone; None where a direction shows
-    that the matrix is not positive definite."""
+    diagonal and as a matrix of the rest that is symmetrized here, or the
+    products of a symmetric one with vectors, for a force, from that of the
+    diagonal alone; None where a direction shows that the matrix is not
+    positive definite."""
     found = np.zeros_like(force)
     left = force.copy()
     step = left / diagonal
@@ -191,7 +229,8 @@ def _conjugate_gradients(
     for _ in range(len(force) + 100):
         if size <= _TOLERANCE**2 * first:
             return found
-        product = diagonal * step + 0.5 * (rest @ step + step @ rest)
+        other = rest(step) if callable(rest) else 0.5 * (rest @ step + step @ rest)
+        product = diagonal * step + other
         curvature = step @ product
         # a fraction of what the diagonal alone gives
         if curvature <= _SMALLEST * (step @ (diagonal * step)):

@@ -324,9 +324,9 @@ def test_the_collision_matrix(request, monkeypatch, crystal, mesh):
 def test_the_direct_solution_of_the_whole_mesh(copper, monkeypatch, sigma):
     """With and without the rotations of the crystal, the velocities those of
     the crystal both times."""
-    velocities = Phonons.group_velocities
+    velocities = Phonons._velocities
     monkeypatch.setattr(
-        Phonons, "group_velocities", lambda self, q, symmetry: velocities(self, q)
+        Phonons, "_velocities", lambda self, *modes: velocities(self, *modes[:3], None)
     )
     keywords = dict(mesh=5, sigma=sigma, method="direct")
     reduced = thermal_conductivity(copper, [300.0], **keywords)
@@ -553,7 +553,7 @@ def test_the_velocity_operator(four):
     q = np.array([[0.13, 0.21, 0.37]])
     frequencies, vectors = phonons.modes(q)
     vectors = vectors.reshape(1, 12, 12)
-    operator = phonons._velocity_operator(q, frequencies, vectors)[0]
+    operator = phonons._velocities(q, frequencies, vectors, None)[1][0]
     np.testing.assert_allclose(operator, operator.conj().transpose(0, 2, 1), atol=1e-9)
     np.testing.assert_allclose(
         np.einsum("amm->ma", operator).real, phonons.group_velocities(q)[0], atol=1e-8

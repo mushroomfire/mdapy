@@ -7,6 +7,7 @@
 
 import os
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import NamedTuple
@@ -28,6 +29,7 @@ from mdapy.analysis._symmetry import (
 from mdapy.calculators._base import Calculator
 from mdapy.core.box import Box
 from mdapy.core.system import System
+from mdapy.core.threads import get_num_threads
 from mdapy.elements import atomic_masses
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
@@ -233,6 +235,11 @@ def read_band_structure(path: str | os.PathLike) -> BandStructure:
         frequencies=data,
         labels=tuple((float(e) * scale, "") for e in ends),
     )
+
+
+def _flat(values: np.ndarray) -> np.ndarray:
+    """Complex values as float64 pairs, for the kernels."""
+    return np.ascontiguousarray(values, dtype=complex).view(np.float64)
 
 
 def _masses(system: System) -> np.ndarray:
@@ -1139,13 +1146,11 @@ class Phonons:
         self.__vectors = np.concatenate(vectors)
         self.__weights = np.concatenate(weights)
         self.__constants = force_constants[self.__a, self.__j].reshape(-1, 9)
-        # the pairs of each two atoms of the cell
-        both = self.__a * n + self.__j % n
-        pairs = np.split(
-            np.argsort(both, kind="stable"),
-            np.cumsum(np.bincount(both, minlength=n * n))[:-1],
-        )
-        self.__blocks = [(*divmod(k, n), here) for k, here in enumerate(pairs)]
+        # the pairs in the order of the two atoms of the cell, and where those
+        # of each two start
+        block = self.__a * n + self.__j % n
+        self.__order = np.argsort(block, kind="stable")
+        self.__blocks, self.__starts = np.unique(block[self.__order], return_index=True)
         self.__masses = masses
         self.__reciprocal = 2 * np.pi * np.linalg.inv(matrix).T
         self.__reference = reference
@@ -1240,19 +1245,32 @@ class Phonons:
     def __fourier(self, q: np.ndarray, constants: np.ndarray) -> np.ndarray:
         """(K, 3n, 3n) the Hermitian Fourier sum of the force constants of the
         pairs, mass-weighted, eV/(Å² amu)."""
+        return self.__hermitian(q, self.__weights[None], constants)[:, 0]
+
+    def __hermitian(
+        self, q: np.ndarray, factors: np.ndarray, constants: np.ndarray
+    ) -> np.ndarray:
+        """(K, X, 3n, 3n) the Hermitian Fourier sums of the force constants of
+        the pairs times each of the factors (X, pairs), mass-weighted."""
         n = len(self.cell)
-        phase = np.exp(1j * (q @ self.__reciprocal) @ self.__vectors.T) * self.__weights
-        blocks = np.zeros((len(q), n, n, 9), dtype=complex)
-        for a, b, pairs in self.__blocks:
-            blocks[:, a, b] = phase[:, pairs] @ constants[pairs]
-        masses = np.sqrt(np.outer(self.__masses, self.__masses))
-        blocks /= masses[None, :, :, None]
+        order = self.__order
+        masses = np.sqrt(self.__masses[self.__a] * self.__masses[self.__j % n])
+        values = (constants / masses[:, None])[order].T  # (9, pairs)
+        across = (q @ self.__reciprocal) @ self.__vectors[order].T
+        phase = np.exp(1j * across)
+        out = np.zeros((len(q), len(factors), n * n, 9), dtype=complex)
+        for x, factor in enumerate(factors):
+            weighted = phase * factor[order]
+            for axes in range(9):
+                out[:, x, self.__blocks, axes] = np.add.reduceat(
+                    weighted * values[axes], self.__starts, axis=1
+                )
         matrices = (
-            blocks.reshape(len(q), n, n, 3, 3)
-            .transpose(0, 1, 3, 2, 4)
-            .reshape(len(q), 3 * n, 3 * n)
+            out.reshape(len(q), len(factors), n, n, 3, 3)
+            .transpose(0, 1, 2, 4, 3, 5)
+            .reshape(len(q), len(factors), 3 * n, 3 * n)
         )
-        return 0.5 * (matrices + matrices.conj().transpose(0, 2, 1))
+        return 0.5 * (matrices + matrices.conj().transpose(0, 1, 3, 2))
 
     def __dynamical(
         self, q: np.ndarray, directions: np.ndarray | None = None
@@ -1278,70 +1296,49 @@ class Phonons:
     def __derivatives(self, q: np.ndarray) -> np.ndarray:
         """(K, 3, 3n, 3n) derivatives of the dynamical matrices with respect
         to the Cartesian wave vector, in eV Å/(Å² amu)."""
-        n = len(self.cell)
-        phase = np.exp(1j * (q @ self.__reciprocal) @ self.__vectors.T) * self.__weights
-        blocks = np.zeros((len(q), 3, n, n, 9), dtype=complex)
-        for a, b, pairs in self.__blocks:
-            for x in range(3):
-                weighted = 1j * phase[:, pairs] * self.__vectors[pairs, x]
-                blocks[:, x, a, b] = weighted @ self.__constants[pairs]
-        masses = np.sqrt(np.outer(self.__masses, self.__masses))
-        blocks /= masses[None, None, :, :, None]
-        matrices = (
-            blocks.reshape(len(q), 3, n, n, 3, 3)
-            .transpose(0, 1, 2, 4, 3, 5)
-            .reshape(len(q), 3, 3 * n, 3 * n)
-        )
-        out = 0.5 * (matrices + matrices.conj().transpose(0, 1, 3, 2))
-        if self.__dipoles is not None:  # of the short-range constants and the dipoles
-            out -= self.__derivatives_of(q, self.__constants)
-            out += self.__derivatives_of(q, self.__short)
-            for k in range(len(q)):
-                out[k] += self.__dipoles.derivatives(q[k], self.__masses)
+        if self.__dipoles is None:
+            return self.__derivatives_of(q, self.__constants)
+        # of the short-range constants and the dipoles
+        out = self.__derivatives_of(q, self.__short)
+        for k in range(len(q)):
+            out[k] += self.__dipoles.derivatives(q[k], self.__masses)
         return out
 
     def __derivatives_of(self, q: np.ndarray, constants: np.ndarray) -> np.ndarray:
         """(K, 3, 3n, 3n) the derivatives of the Fourier sum of constants."""
-        n = len(self.cell)
-        phase = np.exp(1j * (q @ self.__reciprocal) @ self.__vectors.T) * self.__weights
-        blocks = np.zeros((len(q), 3, n, n, 9), dtype=complex)
-        for a, b, pairs in self.__blocks:
-            for x in range(3):
-                weighted = 1j * phase[:, pairs] * self.__vectors[pairs, x]
-                blocks[:, x, a, b] = weighted @ constants[pairs]
-        masses = np.sqrt(np.outer(self.__masses, self.__masses))
-        blocks /= masses[None, None, :, :, None]
-        matrices = (
-            blocks.reshape(len(q), 3, n, n, 3, 3)
-            .transpose(0, 1, 2, 4, 3, 5)
-            .reshape(len(q), 3, 3 * n, 3 * n)
-        )
-        return 0.5 * (matrices + matrices.conj().transpose(0, 1, 3, 2))
+        factors = 1j * self.__vectors.T * self.__weights
+        return self.__hermitian(q, factors, constants)
 
     def __solve(
         self,
         q: np.ndarray,
         vectors: bool,
-        chunk: int = 2048,
+        chunk: int = 256,
         directions: np.ndarray | None = None,
     ):
-        frequencies, modes = [], []
-        for start in range(0, len(q), chunk):
+        n = len(self.cell)
+        frequencies = np.zeros((len(q), 3 * n))
+        modes = np.zeros((len(q), 3 * n, 3 * n), dtype=complex) if vectors else None
+
+        def solve(start: int) -> None:
+            part = slice(start, start + chunk)
             matrices = self.__dynamical(
-                q[start : start + chunk],
-                None if directions is None else directions[start : start + chunk],
+                q[part], None if directions is None else directions[part]
             )
             if vectors:
                 values, eigen = np.linalg.eigh(matrices)
-                modes.append(eigen.transpose(0, 2, 1))
+                modes[part] = eigen.transpose(0, 2, 1)
             else:
                 values = np.linalg.eigvalsh(matrices)
-            frequencies.append(np.sign(values) * np.sqrt(np.abs(values)) * _THZ)
-        frequencies = np.concatenate(frequencies)
-        if not vectors:
-            return frequencies, None
-        n = len(self.cell)
-        return frequencies, np.concatenate(modes).reshape(len(q), 3 * n, n, 3)
+            frequencies[part] = np.sign(values) * np.sqrt(np.abs(values)) * _THZ
+
+        starts = range(0, len(q), chunk)
+        if len(starts) > 1 and n <= 20:  # NumPy gives large matrices threads
+            with ThreadPoolExecutor(get_num_threads()) as pool:
+                list(pool.map(solve, starts))
+        else:
+            list(map(solve, starts))
+        return frequencies, modes.reshape(len(q), 3 * n, n, 3) if vectors else None
 
     def frequencies(
         self, q: ArrayLike, *, direction: ArrayLike | None = None
@@ -1459,62 +1456,64 @@ class Phonons:
             For wave vectors that are not three numbers each.
         """
         q, single = self.__wave_vectors(q)
-        cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
-        rotations = _rotations(cell, symmetry, masses=self.__masses)
-        inverse = np.linalg.inv(self.__reciprocal)
         n3 = 3 * len(self.cell)
         out = np.zeros((len(q), n3, 3))
-        for start in range(0, len(q), 512):
-            chunk = q[start : start + 512]
-            values, vectors = np.linalg.eigh(self.__dynamical(chunk))
-            frequencies = np.sign(values) * np.sqrt(np.abs(values)) * _THZ
-            derivatives = self.__derivatives(chunk)
-            along = np.einsum("x,kxij->kij", _APART, derivatives)
-            for k in range(len(chunk)):
-                v = np.zeros((n3, 3))
-                apart = np.flatnonzero(np.diff(frequencies[k]) >= _SAME_VELOCITY) + 1
-                for modes in np.split(np.arange(n3), apart):
-                    # modes of one frequency: the basis in which the derivative
-                    # along a direction of no symmetry is diagonal
-                    e = vectors[k][:, modes]
-                    _, turn = np.linalg.eigh(e.conj().T @ along[k] @ e)
-                    e = e @ turn
-                    v[modes] = np.einsum(
-                        "im,xij,jm->mx", e.conj(), derivatives[k], e
-                    ).real
-                # v = dω/dk = 2π dν/dk, with ν = c sqrt(λ)
-                moving = frequencies[k] > _SAME_VELOCITY
-                v[moving] *= (np.pi * _THZ**2 / frequencies[k][moving])[:, None]
-                v[~moving] = 0.0
-                if len(rotations) > 1:
-                    # the rotations that keep the wave vector, not moved back
-                    # by a reciprocal lattice vector
-                    wave = (chunk[k] - np.round(chunk[k])) @ self.__reciprocal
-                    kept = [
-                        r
-                        for r in rotations
-                        if np.abs((r @ wave - wave) @ inverse).max() < 1e-5
-                    ]
-                    v = np.mean([v @ r.T for r in kept], axis=0)
-                out[start + k] = v
+        chunk = max(1, 1_000_000 // n3**2)
+        for start in range(0, len(q), chunk):
+            part = slice(start, start + chunk)
+            frequencies, vectors = self.__solve(q[part], vectors=True)
+            out[part] = self._velocities(
+                q[part], frequencies, vectors.reshape(-1, n3, n3), symmetry
+            )[0]
         return out[0] if single else out
 
-    def _velocity_operator(
-        self, q: np.ndarray, frequencies: np.ndarray, vectors: np.ndarray
-    ) -> np.ndarray:
-        """(K, 3, 3n, 3n) the derivative by the Cartesian wave vector of the
-        square root of the dynamical matrix between the modes at wave vectors
-        (K, 3), of frequencies (K, 3n) in THz and polarization vectors
-        (K, 3n, 3n), in Å/ps: on its diagonal the group velocities; zero for
-        modes without a frequency."""
-        out = np.zeros((len(q), 3, *frequencies.shape[1:] * 2), dtype=complex)
-        for k in range(len(q)):
-            moving = frequencies[k] > _SAME_VELOCITY
-            sums = frequencies[k][:, None] + frequencies[k]
-            sums = np.where(moving[:, None] & moving, sums, np.inf)
-            along = vectors[k].conj() @ self.__derivatives(q[k : k + 1])[0]
-            out[k] = 2 * np.pi * _THZ**2 * (along @ vectors[k].T) / sums
-        return out
+    def _velocities(
+        self,
+        q: np.ndarray,
+        frequencies: np.ndarray,
+        vectors: np.ndarray,
+        symmetry: bool | None,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """(K, 3n, 3) the group velocities of the modes at wave vectors
+        (K, 3), of frequencies (K, 3n) in THz and polarization vectors (K,
+        3n, 3n), and (K, 3, 3n, 3n) the derivative by the Cartesian wave
+        vector of the square root of the dynamical matrix between them, both
+        in Å/ps; zero for modes without a frequency."""
+        e = vectors[:, None]
+        between = np.zeros((len(q), 3, *frequencies.shape[1:] * 2), dtype=complex)
+        chunk = max(1, 1_000_000 // frequencies.shape[1] ** 2)
+        for start in range(0, len(q), chunk):
+            part = slice(start, start + chunk)
+            moved = self.__derivatives(q[part]) @ e[part].transpose(0, 1, 3, 2)
+            between[part] = e[part].conj() @ moved
+        velocities = np.einsum("kxmm->kmx", between).real.copy()
+        same = np.diff(frequencies, axis=1) < _SAME_VELOCITY
+        for k in np.flatnonzero(same.any(axis=1)):
+            for modes in np.split(np.arange(same.shape[1] + 1), np.flatnonzero(~same[k]) + 1):  # fmt: skip
+                if len(modes) == 1:
+                    continue
+                # modes of one frequency: the basis in which the derivative
+                # along a direction of no symmetry is diagonal
+                block = between[k][:, modes[:, None], modes]
+                _, turn = np.linalg.eigh(np.tensordot(_APART, block, 1))
+                velocities[k, modes] = np.einsum(
+                    "im,xij,jm->mx", turn.conj(), block, turn
+                ).real
+        # v = dω/dk = 2π dν/dk, with ν = c sqrt(λ)
+        moving = frequencies > _SAME_VELOCITY
+        halves = np.where(moving, frequencies, np.inf)
+        velocities *= np.pi * _THZ**2 / halves[..., None]
+        cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
+        rotations = _rotations(cell, symmetry, masses=self.__masses)
+        if len(rotations) > 1:
+            inverse = np.linalg.inv(self.__reciprocal)
+            for k, wave in enumerate((q - np.round(q)) @ self.__reciprocal):
+                # the rotations that keep the wave vector, not moved back by a
+                # reciprocal lattice vector
+                moves = np.abs((rotations @ wave - wave) @ inverse).max(axis=1)
+                velocities[k] = velocities[k] @ rotations[moves < 1e-5].mean(axis=0).T
+        sums = halves[:, :, None] + halves[:, None, :]
+        return velocities, 2 * np.pi * _THZ**2 * between / sums[:, None]
 
     def gruneisen(
         self, q: ArrayLike, *, smaller: "Phonons", larger: "Phonons"

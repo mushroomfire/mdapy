@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "cuda/cuda.h"
+#include "cuda/phonons.h"
 
 namespace nb = nanobind;
 
@@ -185,6 +186,121 @@ mdapy::calculators::NepModel nep_of(const std::vector<int>& sizes, Flat rc_radia
     model.zbl = flat(zbl);
     model.prepare();
     return model;
+}
+
+using Integers = nb::ndarray<const std::int64_t, nb::c_contig, nb::device::cpu>;
+
+// Throws unless an array has a size, and unless its numbers are from 0 to
+// limit - 1 where there is a limit.
+void check_size(std::size_t size, std::size_t expected, const char* name) {
+    if (size != expected) {
+        throw std::invalid_argument(std::string("phonon scattering: the size of ") + name);
+    }
+}
+void check_indices(const Integers& values, std::int64_t limit, const char* name) {
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (values.data()[i] < 0 || values.data()[i] >= limit) {
+            throw std::invalid_argument(std::string("phonon scattering: the range of ") + name);
+        }
+    }
+}
+void check_offsets(const Integers& values, std::size_t last, const char* name) {
+    bool rising = values.size() > 0 && values.data()[0] == 0;
+    for (std::size_t i = 1; i < values.size(); ++i) rising &= values.data()[i] >= values.data()[i - 1];
+    if (!rising || static_cast<std::size_t>(values.data()[values.size() - 1]) != last) {
+        throw std::invalid_argument(std::string("phonon scattering: the range of ") + name);
+    }
+}
+
+// PhononScattering of the arrays that the kernels of the processor take
+// (bindings/analysis.cpp), complex numbers as pairs; star (steps, corners,
+// times, same) or sigma; layout (slots, turns, roots) for the collision matrix.
+std::unique_ptr<mdapy::cuda::PhononScattering> make_phonon_scattering(
+    Array frequencies, Array vectors, Array occupations, Integers irreducible, double live,
+    double degenerate, Integers counts, const nb::dict& bonds, const nb::dict& terms,
+    const std::optional<nb::dict>& star, double sigma, const std::optional<Array>& variances,
+    const std::optional<nb::tuple>& layout, double scale, std::int64_t most,
+    const std::string& precision) {
+    const auto ints = [](const nb::handle& h) { return nb::cast<Integers>(h); };
+    const auto doubles = [](const nb::handle& h) { return nb::cast<Array>(h); };
+    if (frequencies.ndim() != 2 || occupations.ndim() != 3 || counts.size() != 3) {
+        throw std::invalid_argument("phonon scattering: the shape of the arrays");
+    }
+    const std::size_t points = frequencies.shape(0), b = frequencies.shape(1), n = b / 3;
+    const std::int64_t* c = counts.data();
+    if (n < 1 || b % 3 != 0 || c[0] < 1 || c[1] < 1 || c[2] < 1 ||
+        static_cast<std::size_t>(c[0] * c[1] * c[2]) != points) {
+        throw std::invalid_argument("phonon scattering: the mesh or the modes");
+    }
+    check_size(vectors.size(), 2 * points * b * b, "vectors");
+    check_size(occupations.size(), occupations.shape(0) * points * b, "occupations");
+    check_indices(irreducible, static_cast<std::int64_t>(points), "irreducible");
+    const Integers pairs = ints(bonds["pair_offsets"]), steps = ints(bonds["steps"]);
+    const Integers offsets = ints(terms["offsets"]), atoms = ints(terms["atoms"]);
+    const Integers cells = ints(terms["cells"]);
+    const Array values = doubles(terms["values"]);
+    check_size(pairs.size(), n * n + 1, "pair_offsets");
+    check_offsets(pairs, steps.size() / 3, "pair_offsets");
+    check_size(offsets.size(), steps.size() / 3 + 1, "offsets");
+    check_offsets(offsets, atoms.size(), "offsets");
+    check_indices(atoms, static_cast<std::int64_t>(n), "atoms");
+    check_size(cells.size(), 3 * atoms.size(), "cells");
+    check_size(values.size(), 27 * atoms.size(), "values");
+    mdapy::cuda::PhononMesh mesh{};
+    mesh.points = static_cast<std::int64_t>(points);
+    mesh.modes = static_cast<std::int64_t>(b);
+    mesh.frequencies = frequencies.data();
+    mesh.vectors = reinterpret_cast<const std::complex<double>*>(vectors.data());
+    mesh.live = live;
+    mesh.degenerate = degenerate;
+    mesh.bonds = {static_cast<std::int64_t>(n), {c[0], c[1], c[2]}, pairs.data(), steps.data()};
+    mesh.terms = {offsets.data(), atoms.data(), cells.data(), values.data()};
+    mdapy::analysis::TetrahedronStar tetrahedra{};
+    std::optional<Integers> star_steps, corners;
+    std::optional<Array> star_times;
+    if (star) {
+        star_steps = ints((*star)["steps"]);
+        corners = ints((*star)["corners"]);
+        star_times = doubles((*star)["times"]);
+        check_size(corners->size(), 4 * star_times->size(), "corners");
+        check_indices(*corners, static_cast<std::int64_t>(star_steps->size() / 3), "corners");
+        tetrahedra = {{c[0], c[1], c[2]},
+                      star_steps->data(),
+                      static_cast<std::int64_t>(star_steps->size() / 3),
+                      corners->data(),
+                      star_times->data(),
+                      static_cast<std::int64_t>(star_times->size())};
+        mesh.star = &tetrahedra;
+        mesh.same = nb::cast<double>((*star)["same"]);
+    } else if (!(sigma > 0.0)) {
+        throw std::invalid_argument("phonon scattering: sigma or tetrahedra");
+    }
+    mesh.sigma = sigma;
+    mesh.temperatures = static_cast<std::int64_t>(occupations.shape(0));
+    mesh.occupations = occupations.data();
+    mesh.slots = static_cast<std::int64_t>(irreducible.size());
+    mesh.irreducible = irreducible.data();
+    if (variances) {
+        check_size(variances->size(), n, "variances");
+        mesh.variances = variances->data();
+    }
+    mdapy::cuda::CollisionLayout matrix{};
+    std::optional<Integers> slots;
+    std::optional<Array> turns, roots;
+    if (layout) {
+        slots = ints((*layout)[0]);
+        turns = doubles((*layout)[1]);
+        roots = doubles((*layout)[2]);
+        check_size(slots->size(), points, "slots");
+        check_indices(*slots, mesh.slots, "slots");
+        check_size(turns->size(), 9 * points, "turns");
+        check_size(roots->size(), irreducible.size(), "roots");
+        matrix = {slots->data(), turns->data(), roots->data()};
+    }
+    const bool single = precision_of(precision) == Precision::Mixed;
+    nb::gil_scoped_release release;
+    return std::make_unique<mdapy::cuda::PhononScattering>(mesh, layout ? &matrix : nullptr,
+                                                           scale, most, single);
 }
 
 }  // namespace
@@ -1272,4 +1388,73 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("s9"), nb::arg("a1"), nb::arg("a2"), nb::arg("rs6"), nb::arg("rs8"),
         nb::arg("alpha"), nb::arg("hartree"), nb::arg("cutoff"), nb::arg("cn_cutoff"),
         nb::arg("three_body_cutoff"), nb::arg("precision"));
+
+    using mdapy::cuda::PhononScattering;
+    nb::class_<PhononScattering>(m, "PhononScattering")
+        .def(nb::new_(&make_phonon_scattering), nb::kw_only(), nb::arg("frequencies"),
+             nb::arg("vectors"), nb::arg("occupations"), nb::arg("irreducible"), nb::arg("live"),
+             nb::arg("degenerate"), nb::arg("counts"), nb::arg("bonds"), nb::arg("terms"),
+             nb::arg("star").none(), nb::arg("sigma"), nb::arg("variances").none(),
+             nb::arg("layout").none(), nb::arg("scale"), nb::arg("most"), nb::arg("precision"))
+        .def_prop_ro("at_once", &PhononScattering::at_once)
+        .def_prop_ro("keeps_matrix", &PhononScattering::keeps_matrix)
+        .def(
+            "scatter",
+            [](PhononScattering& p, std::int64_t slot, Integers second, Integers third,
+               Flat times) {
+                check_size(second.size(), times.size(), "second");
+                check_size(third.size(), times.size(), "third");
+                nb::gil_scoped_release release;
+                p.scatter(slot, static_cast<std::int64_t>(times.size()), second.data(),
+                          third.data(), times.data());
+            },
+            nb::arg("slot"), nb::arg("second"), nb::arg("third"), nb::arg("times"))
+        .def(
+            "scatter_masses",
+            [](PhononScattering& p, std::int64_t slot, Integers points, Flat times,
+               double beside) {
+                check_size(points.size(), times.size(), "points");
+                nb::gil_scoped_release release;
+                p.scatter_masses(slot, static_cast<std::int64_t>(times.size()), points.data(),
+                                 times.data(), beside);
+            },
+            nb::arg("slot"), nb::arg("points"), nb::arg("times"), nb::arg("beside"))
+        .def("rates",
+             [](const PhononScattering& p) {
+                 const std::array<std::int64_t, 3> n = p.shape();
+                 const auto t = static_cast<std::size_t>(n[0]), q = static_cast<std::size_t>(n[1]),
+                            b = static_cast<std::size_t>(n[2]);
+                 double *phonons, *masses;
+                 nb::object first = new_array<double>({t, q, b}, phonons);
+                 nb::object second = new_array<double>({q, b}, masses);
+                 {
+                     nb::gil_scoped_release release;
+                     p.rates(phonons, masses);
+                 }
+                 return nb::make_tuple(first, second);
+             })
+        .def("rows",
+             [](PhononScattering& p) {
+                 const std::array<std::int64_t, 3> n = p.shape();
+                 double* out;
+                 nb::object rows = new_array<double>(
+                     {static_cast<std::size_t>(n[0]), static_cast<std::size_t>(3 * n[2]),
+                      static_cast<std::size_t>(3 * n[1] * n[2])},
+                     out);
+                 p.rows(out);
+                 return rows;
+             })
+        .def("symmetrize", &PhononScattering::symmetrize,
+             nb::call_guard<nb::gil_scoped_release>())
+        .def(
+            "multiply",
+            [](PhononScattering& p, std::int64_t temperature, Flat x) {
+                const std::array<std::int64_t, 3> n = p.shape();
+                check_size(x.size(), static_cast<std::size_t>(3 * n[1] * n[2]), "x");
+                double* y;
+                nb::object out = new_array<double>({x.size()}, y);
+                p.multiply(temperature, x.data(), y);
+                return out;
+            },
+            nb::arg("temperature"), nb::arg("x"));
 }

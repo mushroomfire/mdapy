@@ -808,6 +808,8 @@ cublasHandle_t Blas::vendor() {
     if (vendor_ == nullptr) {
         check_blas(cublasCreate(&vendor_), "cublasCreate");
         check_blas(cublasSetStream(vendor_, cudaStreamPerThread), "cublasSetStream");
+        // the same bits at each run: rocBLAS else adds floats in the order of the threads
+        check_blas(cublasSetAtomicsMode(vendor_, CUBLAS_ATOMICS_NOT_ALLOWED), "cublasSetAtomicsMode");
     }
     return vendor_;
 }

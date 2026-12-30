@@ -32,6 +32,10 @@
 
 ::: mdapy.properties.phonons.read_force_constants
 
+::: mdapy.properties.phonons.FourthOrder
+
+::: mdapy.properties.phonons.read_fourth_order
+
 ::: mdapy.properties.phonons.bond_stiffness
 
 ::: mdapy.properties.phonons.BondStiffness

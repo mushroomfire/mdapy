@@ -236,15 +236,19 @@
 | 激活体积（activation volume） | 热激活事件（如空位跳跃）的激活体积：柔度与从初态到鞍点的弹性偶极子变化之积 S ΔP，(3, 3)（Å³），势垒按它与应力之积降低：`ActivationVolumeResult.volume`，来自 `activation_volume` |
 | 弛豫体积（relaxation volume） | 点缺陷周围无应力晶体的体积变化；柔度与弹性偶极子之积 S P，(3, 3)（Å³）：`ElasticDipoleResult.relaxation_volume` |
 | `force_constants` | 能量对两个原子位置的二阶导数，(n, nS, 3, 3)（eV/Å²），在晶胞原子与其超胞原子之间 |
-| `ForceConstants` | 超胞中某晶胞的二阶力常数 `second`，来自数组或文件；`phonons()` 给出它们的 `Phonons` |
+| `ForceConstants` | 晶胞在超胞中的力常数：二阶 `second`，以及拟合得到的三阶 `third` 和四阶 `fourth`，来自力、数组或文件；`phonons()` 返回二阶力常数的 `Phonons` |
 | `second` | `ForceConstants` 的二阶力常数，(n, nS, 3, 3)（eV/Å²），即 `Phonons` 的 `force_constants` |
 | `third` | `ForceConstants` 的三阶力常数，(n, nS, nS, 3, 3, 3)（eV/Å³），能量对晶胞中一个原子和超胞中两个原子位置的三阶导数 |
 | `cutoff_third` | `force_constants` 中：拟合三阶力常数时三个原子中任意两个之间的最大距离（Å） |
+| `fourth` | `ForceConstants` 的四阶力常数，类型为 `FourthOrder`：对 Q 个四原子组，数组为 (Q, 3, 3, 3, 3)（eV/Å⁴），即能量对这四个原子位置的四阶导数 |
+| `cutoff_fourth` | `force_constants` 中：拟合四阶力常数时四个原子中任意两个之间的最大距离（Å） |
+| `supercell_second` | `ForceConstants` 中：二阶力常数与三阶的超胞不同时，二阶所用的超胞；见 `with_second` |
 | 自由力常数（free force constants） | 力常数经晶体对称性、两原子交换和求和规则约束后剩下的独立分量；`force_constants` 拟合的 `parameters` |
 | 位移超胞（displaced supercells） | 原子偏离格点的晶体超胞，其力给出力常数：沿一个轴移动一个原子（`"finite"`），或每个原子沿随机方向正负移动（`"random"`） |
 | 键刚度（bond stiffness） | 沿（`longitudinal`）和垂直（`transverse`）于晶体化学键的弹簧，其刚度是键长的多项式，每对元素、每个近邻壳层各一，来自 `bond_stiffness`；其 `force_constants` 给出元素任意排布的声子 |
 | 壳层（shell） | `bond_stiffness` 中：长度不超过其外半径且大于前一个半径的键，每一壳层有自己的弹簧 |
 | `FORCE_CONSTANTS` | phonopy 的力常数文本文件（eV/Å²），紧凑格式（晶胞原子）或完整格式（超胞的每个原子）；`ForceConstants.write`、`read_force_constants` |
+| `FORCE_CONSTANTS_4TH` | FourPhonon 和 ShengBTE 的四阶力常数文本文件（eV/Å⁴）；`FourthOrder.write`、`read_fourth_order` |
 | 频率（frequencies） | 振动频率，单位 THz；虚频用负数表示 |
 | 波矢 `q`（wave vector） | 以晶胞倒格矢为单位：`(h, k, l)` 为 h **b**1 + k **b**2 + l **b**3，其中 **a**i · **b**j = 2π δij |
 | `mesh` | 过 Γ 点网格沿每个倒格矢的波矢数 |
@@ -593,4 +597,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 611bf9443cda -->
+<!-- translated from b078f4a7c6cc -->

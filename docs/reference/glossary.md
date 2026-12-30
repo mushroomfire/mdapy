@@ -238,15 +238,19 @@ the top of the page finds any name.
 | activation volume | of a thermally activated event, such as the jump of a vacancy: the tensor S ΔP of the compliance and the change of the elastic dipole from the initial state to the saddle point, (3, 3) (Å³), by whose product with a stress the barrier falls: `ActivationVolumeResult.volume`, from `activation_volume` |
 | relaxation volume | of a point defect, the change of volume of a crystal free of stress around it; the tensor S P of the compliance and the elastic dipole, (3, 3) (Å³): `ElasticDipoleResult.relaxation_volume` |
 | `force_constants` | second derivatives of the energy with respect to the positions of two atoms, (n, nS, 3, 3) (eV/Å²), between the atoms of a cell and of its supercell |
-| `ForceConstants` | the second order force constants `second` of a cell in a supercell, from an array or a file; `phonons()` gives their `Phonons` |
+| `ForceConstants` | the force constants of a cell in a supercell, `second` and, if fitted, `third` and `fourth`, from forces, arrays or a file; `phonons()` returns the `Phonons` of the second order |
 | `second` | of `ForceConstants`: the second order force constants, (n, nS, 3, 3) (eV/Å²), as the `force_constants` of `Phonons` |
 | `third` | of `ForceConstants`: the third order force constants, (n, nS, nS, 3, 3, 3) (eV/Å³), third derivatives of the energy with respect to the positions of an atom of the cell and two atoms of the supercell |
 | `cutoff_third` | of `force_constants`: the longest distance in Å between any two of three atoms whose third order force constants are fitted |
+| `fourth` | of `ForceConstants`: the fourth order force constants, a `FourthOrder` with a (Q, 3, 3, 3, 3) array (eV/Å⁴) for Q groups of four atoms, fourth derivatives of the energy with respect to their positions |
+| `cutoff_fourth` | of `force_constants`: the longest distance in Å between any two of four atoms whose fourth order force constants are fitted |
+| `supercell_second` | of `ForceConstants`: the supercell of the second order force constants, if it is not that of third order; see `with_second` |
 | free force constants | the components of the force constants that the symmetry of the crystal, the exchange of the two atoms and the sum rule leave; `parameters` of a fit by `force_constants` |
 | displaced supercells | supercells of a crystal with atoms moved from their sites, whose forces give the force constants: one atom along an axis (`"finite"`) or every atom along a random direction, by plus and minus (`"random"`) |
 | bond stiffness | springs along (`longitudinal`) and across (`transverse`) the bonds of crystals, of stiffness a polynomial of the length of the bond for each pair of elements in each shell of neighbors, from `bond_stiffness`; its `force_constants` give the phonons of any arrangement of the elements |
 | shell | of `bond_stiffness`: the bonds no longer than its outer radius and longer than the radius before it, each with springs of their own |
 | `FORCE_CONSTANTS` | phonopy's text file of force constants (eV/Å²), compact (the atoms of the cell) or full (every atom of the supercell); `ForceConstants.write`, `read_force_constants` |
+| `FORCE_CONSTANTS_4TH` | the text file of fourth order force constants (eV/Å⁴) of FourPhonon and ShengBTE; `FourthOrder.write`, `read_fourth_order` |
 | frequencies | of vibrations, in THz; imaginary ones as negative numbers |
 | wave vector `q` | in units of the reciprocal lattice vectors of the cell: `(h, k, l)` is h **b**1 + k **b**2 + l **b**3, with **a**i · **b**j = 2π δij |
 | `mesh` | number of wave vectors along each reciprocal lattice vector, of a mesh through Γ |

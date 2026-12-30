@@ -7,7 +7,8 @@
   events are converged again in the new state, and only the other centers are searched, up to the
   same confidence. A walk of a single vacancy in a crystal of one element searches its first state
   alone. `EventCatalog.reused` counts the searches taken over, and `reuse_radius=None` searches
-  every new state from the start, as before.
+  every new state from the start, as before. With the default, the same `seed` gives another walk
+  than in earlier versions.
 - New: `prefactor="vineyard"` of `find_events` and `kinetic_monte_carlo` computes the attempt
   frequency of each relevant event from its vibrations, as `vineyard_rate` does, with
   `prefactor_radius` for large cells. The table of events has a column `prefactor`.

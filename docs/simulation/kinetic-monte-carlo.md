@@ -304,9 +304,18 @@ vacancy, divided by the value from every atom of the cell:
 | 10 Å | 1.30 | 0.98 |
 | `None` | 1 (4.31 THz) | 1 (37.7 THz) |
 
-With 8 Å the errors are 30 % and 10 %. An error of 30 % in the rate at 600 K is as large as that
-of a barrier that is wrong by 14 meV. In copper a larger radius does not help before it takes in
-nearly the whole cell, so use every atom whenever the time allows it.
+In tungsten the value approaches that of the whole cell as the radius grows. In copper it settles
+30 % above it, which at 600 K has the same effect on the rate as a barrier lower by 14 meV. This
+is because the box keeps its volume. The crystal needs more room at the saddle point, 0.11 atomic
+volumes in copper, and in a box of fixed volume all its atoms are compressed a little instead. The
+effect on each atom shrinks as the cell grows, but their sum does not. Without the change of
+pressure, that is, with the box at zero pressure in both states, the prefactor of copper is
+7.6 THz instead of 4.3 THz, in cells of 107, 255 and 499 atoms alike. A small radius leaves out the
+atoms far away, and with them a part of this effect.
+
+For the same reason, give the box the lattice constant at the temperature of the walk rather than
+that at 0 K. The barrier is then the one of the expanded crystal, which makes up for the
+difference between the two prefactors.
 
 **Limits.** Events with a low barrier can slow a walk down. When an atom jumps back and forth
 between two sites, most steps are spent on these jumps, because MDAPY does not group such

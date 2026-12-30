@@ -39,10 +39,13 @@ struct PhononTriplets {
 // The weights of the two deltas of the conservation of energy, each
 // (count x b x b x b) by the mode of q', of q'' and of q: joined of
 // w - w' - w'' and parted of (w + w' - w'') - (w - w' + w''), per unit of the
-// frequencies; zero for the modes of q that do not scatter.
+// frequencies; zero for the modes of q that do not scatter. whole, only where
+// it is asked for, is the sum of all three deltas, which the coupling of q to
+// q' and q'' takes.
 struct TripletWeights {
     std::vector<double> joined;
     std::vector<double> parted;
+    std::vector<double> whole;
 };
 
 // The tetrahedra that share a point of the mesh: steps (points x 3) to the
@@ -60,11 +63,18 @@ struct TetrahedronStar {
 // The weights by linear tetrahedra, q'' stepping back as q' steps, negative
 // frequencies taken as zero. Corners closer than same are one value.
 TripletWeights tetrahedron_triplet_weights(const PhononTriplets& triplets,
-                                           const TetrahedronStar& star, double same,
+                                           const TetrahedronStar& star, double same, bool whole,
                                            const Control& control = {});
 
 // The weights by Gaussians of width sigma.
-TripletWeights gaussian_triplet_weights(const PhononTriplets& triplets, double sigma,
+TripletWeights gaussian_triplet_weights(const PhononTriplets& triplets, double sigma, bool whole,
+                                        const Control& control = {});
+
+// The weights by linear tetrahedra of the delta of w - w' for elastic
+// scattering from q to each wave vector q' of the triplets, whose third is not
+// used: (count x b x b) by the mode of q' and of q.
+std::vector<double> tetrahedron_weights(const PhononTriplets& triplets,
+                                        const TetrahedronStar& star, double same,
                                         const Control& control = {});
 
 // The bonds of the third order force constants of an atom a, an atom b and an
@@ -96,19 +106,30 @@ std::vector<double> fold_constants(const CubicBonds& bonds, const CubicTerms& te
 // The rates (temperatures x b) of the modes of q: the sum over the pairs q',
 // q'', times (count) each, and over their modes, of |Phi|^2 / (w w' w'') times
 // the deltas weighted by the occupations.
+// And, where the weights hold the whole of the deltas, the coupling of the
+// modes of q to those of q' and of q'' in the symmetrized Boltzmann equation,
+// of which the rates are the diagonal, each (count x temperatures x b x b) by
+// the mode of q first: the sum over the third modes of |Phi|^2 / (w w' w'')
+// times the whole of the deltas times sqrt(n (n + 1)) of the third mode, for
+// one pair of the times.
+struct ScatteringRates {
+    std::vector<double> rates;
+    std::vector<double> second;
+    std::vector<double> third;
+};
+
 // vectors (N x b x b) the polarization vectors of every point, mode first,
 //   over the square roots of the masses;
-// folded, of fold_constants for q; joined and parted, the weights of the
-//   triplets; occupations (temperatures x N x b) those
-//   of Bose and Einstein.
+// folded, of fold_constants for q; joined, parted and whole, the weights of
+//   the triplets, whole null without the coupling; occupations (temperatures
+//   x N x b) those of Bose and Einstein.
 // Weights are averaged over the modes of q' and of q'' whose frequencies
 // follow each other closer than degenerate.
-std::vector<double> three_phonon_rates(const PhononTriplets& triplets,
-                                       const CubicBonds& bonds,
-                                       const double* folded, const double* joined,
-                                       const double* parted, const double* times,
-                                       const std::complex<double>* vectors,
-                                       const double* occupations, std::int64_t temperatures,
-                                       double degenerate, const Control& control = {});
+ScatteringRates three_phonon_rates(const PhononTriplets& triplets, const CubicBonds& bonds,
+                                   const double* folded, const double* joined, const double* parted,
+                                   const double* whole, const double* times,
+                                   const std::complex<double>* vectors, const double* occupations,
+                                   std::int64_t temperatures, double degenerate,
+                                   const Control& control = {});
 
 }  // namespace mdapy::analysis

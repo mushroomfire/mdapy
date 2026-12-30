@@ -278,9 +278,9 @@ In structures, files and other programs:
 - New: `ElectronicStructure.dielectric_function`, [optical spectra](../dft/dielectric-function.md)
   of insulators and metals by DFT: the dielectric tensor at the frequencies of light, of
   independent electrons, with the refractive index, reflectivity, absorption, conductivity and
-  energy loss; the free carriers of metals, also of hot electrons; norm-conserving and
-  ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U with
-  norm-conserving ones.
+  energy loss, in a `DielectricFunction`; the free carriers of metals, also of hot electrons;
+  norm-conserving and ultrasoft pseudopotentials and PAW datasets, collinear spins, and DFT+U
+  with norm-conserving ones.
 - New: `DFT(rescue=True)`, for labels of magnetic cells: a field that does not converge is
   [started again with other settings](../dft/scf.md#rescuing-a-field), a smaller mixing, the
   other preconditioner and a relaxation of the moments, until one converges to the same
@@ -375,9 +375,9 @@ In structures, files and other programs:
   `electronic_stopping` in `mdapy.properties.electronic` takes an atom through a crystal
   at constant velocity while the electrons follow in real time by time-dependent density
   functional theory, on the GPU, and gives the energy they gain per length of the path as
-  the table that `ElectronicStopping` takes. LDA, PBE and PBEsol with norm-conserving
-  pseudopotentials, k-points, collinear spins, a log of every step and restarts. The
-  pseudopotential of the moving atom carries the phase of its motion.
+  the table that `ElectronicStopping` takes, in a `StoppingPower`. LDA, PBE and PBEsol with
+  norm-conserving pseudopotentials, k-points, collinear spins, a log of every step and restarts.
+  The pseudopotential of the moving atom carries the phase of its motion.
 - `DFT` tells how deep the cores of its pseudopotentials overlap in compressed matter,
   `last["core_overlap"]`, and warns once where they do too much.
 - Flat spin spirals of the DFT, and with them `exchange` and `spiral_energies`, take
@@ -1165,24 +1165,24 @@ before 2.4.0.
   (or higher spin) of a defect or a molecule by the magnetic dipolar interaction of its
   electrons, from the orbitals of a collinear field at Γ with norm-conserving
   pseudopotentials: the tensor in MHz, D, E and the principal axes, and the tensor of the
-  unpaired electrons alone, free of spin contamination. Each electron acts on those within
-  half the thickness of the box and on none of the images. Without the part of spin-orbit
-  coupling. Checked against integrals in closed form and PyZFS on the same orbitals. See
-  [Zero-field splitting](../dft/zero-field-splitting.md).
+  unpaired electrons alone, free of spin contamination, in a `ZeroFieldSplitting`. Each electron
+  acts on those within half the thickness of the box and on none of the images. Without the part
+  of spin-orbit coupling. Checked against integrals in closed form and PyZFS on the same
+  orbitals. See [Zero-field splitting](../dft/zero-field-splitting.md).
 - `exchange` and `spiral_energies` in the new `mdapy.properties.magnetism`: the
   exchange interactions of a ferromagnet of one magnetic atom per cell from the energies
   of flat spin spirals of the DFT on a mesh of wave vectors through Γ, by their Fourier
-  sum over the stars of neighbours, the spin-wave stiffness from spirals of small q, and
-  the Curie temperature in the mean field and random phase approximations. Spirals
-  whose q/2 is not a k-point, those of the stiffness, take both spins on the plane waves
-  of k, so that their energy grows smoothly from the ferromagnet. Checked against
-  classical Heisenberg models: the shells that fit the mesh come back exactly, the
-  Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron.
-  bcc iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of
-  200 ± 20 meV Å² from 24³ k-points on, as a published plane-wave value (220) and
-  below those of the atomic sphere approximation and the measurements
-  ([How it was checked](../dft/verification.md#exchange-interactions)).
-  See [Exchange interactions](../dft/exchange.md).
+  sum over the stars of neighbours, the energies of spirals (`SpiralEnergies`), the spin-wave
+  stiffness from spirals of small q, and the Curie temperature in the mean field and random
+  phase approximations. Spirals whose q/2 is not a k-point, those of the stiffness, take both
+  spins on the plane waves of k, so that their energy grows smoothly from the ferromagnet.
+  Checked against classical Heisenberg models: the shells that fit the mesh come back exactly,
+  the Watson integrals to 1e-5 and the 1414 K of Pajda et al. from their shells of iron. bcc
+  iron with PBE: J₁ 30 to 31 meV, 1585 K and 819 to 862 K, a stiffness of 200 ± 20 meV Å² from
+  24³ k-points on, as a published plane-wave value (220) and below those of the atomic sphere
+  approximation and the measurements ([How it was
+  checked](../dft/verification.md#exchange-interactions)). See [Exchange
+  interactions](../dft/exchange.md).
 - Fixed: a program that made one `DFT` after another could, rarely, stop forever: when
   Python freed the pseudopotentials of an old one while those of a new one were prepared.
   2.3.0 has this too.
@@ -1420,8 +1420,9 @@ details may still change before 2.4.0.
 - `ElectronicStructure.cohp(cutoff)`: the crystal orbital Hamilton and overlap populations
   (COHP, COOP) of every pair of atoms closer than the cutoff, and their integrals up to the
   Fermi level, from the bands on a mesh projected on the pseudo-orbitals of the atoms made
-  orthonormal, as LOBSTER's projected COHP; with collinear spin, norm-conserving,
-  ultrasoft and PAW pseudopotentials. See [Bonds, COHP and COOP](../dft/bonding.md).
+  orthonormal, as LOBSTER's projected COHP, in a `CrystalOrbitalPopulations`; with collinear
+  spin, norm-conserving, ultrasoft and PAW pseudopotentials. See [Bonds, COHP and
+  COOP](../dft/bonding.md).
 - `ElectronicStructure.elf()` of magnetized spinors, with noncollinear spins or a moment
   with spin-orbit coupling: the two spins along the magnetization at each point, and a von
   Weizsäcker term that adds the turning of the magnetization, the least kinetic energy

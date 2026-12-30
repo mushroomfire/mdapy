@@ -1153,6 +1153,11 @@ in ab initio calculations, *Phys. Rev. B* **51**, 4014 (1995).
 [doi:10.1103/PhysRevB.51.4014](https://doi.org/10.1103/PhysRevB.51.4014)
 { #makov1995 }
 
+**Maradudin and Vosko (1968).** A. A. Maradudin and S. H. Vosko, Symmetry properties of
+the normal vibrations of a crystal, *Rev. Mod. Phys.* **40**, 1 (1968).
+[doi:10.1103/RevModPhys.40.1](https://doi.org/10.1103/RevModPhys.40.1)
+{ #maradudin1968 }
+
 **Maras et al. (2016).** E. Maras, O. Trushin, A. Stukowski, T. Ala-Nissila
 and H. Jónsson, Global transition path search for dislocation formation in Ge
 on Si(001), *Comput. Phys. Commun.* **205**, 13 (2016).

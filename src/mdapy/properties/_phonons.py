@@ -31,6 +31,7 @@ from mdapy.elements import atomic_masses
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.neighbor import NeighborList
 from mdapy.properties import _paths
+from mdapy.properties._irreps import PhononIrreps, _irreps
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 from mdapy.properties._unfolding import (
     UnfoldedPhonons,
@@ -1637,6 +1638,38 @@ class Phonons:
             elements=elements,
             labels=labels,
         )
+
+    def irreps(self, q: ArrayLike) -> PhononIrreps:
+        """The irreducible representations of the modes at a wave vector: how
+        many modes have each frequency by symmetry and how they turn into each
+        other under the operations that keep the wave vector; at Γ also their
+        Mulliken labels and which of them light can excite or scatter from.
+
+        Parameters
+        ----------
+        q : array_like of float64
+            (3,) a wave vector in units of the reciprocal lattice vectors of
+            the cell.
+
+        Returns
+        -------
+        PhononIrreps
+            The representations in the order of their frequencies, those of the
+            dynamical matrix averaged over the operations.
+
+        Raises
+        ------
+        InvalidParameter
+            For a wave vector that is not three numbers, or a cell that is not
+            primitive.
+        """
+        q, single = self.__wave_vectors(q)
+        if not single:
+            raise InvalidParameter("irreps takes one wave vector")
+        if np.abs(q - np.round(q)).max() < 1e-5:  # Γ
+            q = np.zeros((1, 3))
+        cell = _in_periodic_box(self.cell) if self.__sheet else self.cell
+        return _irreps(cell, q[0], self.__dynamical(q)[0], self.__masses)
 
     def __on_mesh(self, mesh, vectors: bool, stable: bool):
         q = _mesh(mesh)

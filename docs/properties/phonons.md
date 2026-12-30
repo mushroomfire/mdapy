@@ -128,6 +128,7 @@ otherwise.
 | `gruneisen(q, *, smaller, larger)` | (3n,) or (K, 3n) float64 | the [mode Grüneisen parameters](#mode-gruneisen-parameters), from the phonons at a smaller and a larger volume |
 | `thermal_displacements(temperatures, *, mesh=20)` | (T, n, 3, 3) float64 | the mean products of the [displacements](#thermal-displacements) of each atom along each pair of axes, in Å² |
 | `unfold(primitive, path, *, points=51)` | `UnfoldedPhonons` | the phonons of a large cell, such as an alloy, [on the path of a small one](phonon-unfolding.md) |
+| `irreps(q)` | `PhononIrreps` | the [irreducible representations](#irreducible-representations) of the modes at one wave vector, with their labels at Γ |
 | `with_dielectric(epsilon, born_charges)` | `Phonons` | the same phonons with the correction for [polar crystals](#polar-crystals) |
 | `epsilon`, `born_charges` | (3, 3) and (n, 3, 3) float64 or `None` | the dielectric tensor and the Born effective charges of this correction |
 
@@ -310,6 +311,86 @@ modes have the same frequency, only the sum of their intensities has a meaning. 
 translations of the crystal have none if the charges add up to zero, so what you find there
 shows how well they do.
 
+### Irreducible representations { #irreducible-representations }
+
+Symmetry decides which modes have the same frequency, and which of them you can see in an
+infrared or a Raman spectrum. `irreps` sorts the modes at a wave vector by their irreducible
+representations. This example does it for the ordered alloy Cu<sub>3</sub>Au at Γ:
+
+```python
+from mdapy.build import build_crystal
+from mdapy.calculators import EAM
+from mdapy.properties.phonons import phonons
+from mdapy.simulation import minimize
+from mdapy.visualization import plot
+
+eam = EAM.zhou(["Cu", "Au"])
+ordered = minimize(
+    build_crystal("l1_2", 3.75, elements=["Cu", "Au"]), eam, cell="isotropic"
+).system  # Cu3Au
+vibrations = phonons(ordered, eam)
+irreps = vibrations.irreps([0, 0, 0])
+irreps.labels  # ("T1u", "T1u", "T2u", "T1u")
+irreps.frequencies  # THz: 0, 3.5, 4.3, 6.7
+irreps.dimensions  # 3 modes each
+irreps.infrared  # False, True, False, True
+
+path = [[("X", (0, 0.5, 0)), ("Γ", (0, 0, 0)), ("R", (0.5, 0.5, 0.5))]]
+bands = vibrations.band_structure(path)
+with plot.style():
+    fig, ax = plot.figure("single")
+    plot.band_structure(bands, ax=ax, color="0.4")
+    gamma = bands.labels[1][0]  # its distance along the path
+    for label, frequency in zip(irreps.labels, irreps.frequencies):
+        ax.annotate(label, (gamma, frequency), (4, 4), textcoords="offset points")
+    plot.save(fig, "images/phonon-irreps", formats=("png",))
+```
+
+![Phonons of ordered copper-gold with the labels of the modes at Γ](images/phonon-irreps.png)
+
+*Phonon bands of Cu<sub>3</sub>Au with the L1<sub>2</sub> structure, with the label of each
+set of three modes at Γ. Infrared light excites the two upper T1u sets, but not T2u. The T1u
+set at zero frequency contains the translations of the crystal.*
+
+`irreps` returns a `PhononIrreps`. In the table, I is the number of representations and G the
+number of symmetry operations that keep the wave vector:
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `q` | (3,) float64 | the wave vector |
+| `frequencies` | (I,) float64 | the frequency of each representation in THz, ascending |
+| `dimensions` | (I,) int64 | the number of its modes, which symmetry gives the same frequency |
+| `first` | (I,) int64 | the index of the first of these modes in `frequencies(q)`. The others follow it |
+| `labels` | tuple of str or `None` | the Mulliken labels at Γ, such as `"T1u"` |
+| `infrared`, `raman` | (I,) bool or `None` | whether symmetry allows infrared light to excite the modes, and light to scatter from them (Raman). Only at Γ. The translations count as neither |
+| `characters` | (I, G) complex128 | the character of each representation for each operation |
+| `point_group` | str | the Hermann–Mauguin symbol of the rotations that keep the wave vector |
+| `rotations` | (G, 3, 3) float64 | these rotations, in Cartesian coordinates |
+| `translations` | (G, 3) float64 | the translation in Å that belongs to each rotation |
+
+**Labels.** The letters A and B stand for one mode, E for two and T for three. Which modes
+are called B1 and B2 depends on the choice of the axes. MDAPY uses the axes of the
+International Tables and the same choice as phonopy. In crystals with a main axis, the modes
+with the subscript 1 keep their sign under the twofold axes across it, or, in groups without
+such axes, under the mirrors that contain it. Where there are two kinds of them, those along
+**a** decide, or the mirrors perpendicular to **a**. In an orthorhombic crystal, B1, B2 and
+B3 keep their sign under the twofold axis along **c**, **b** and **a**, and in the group mm2,
+B1 keeps it under the mirror perpendicular to **b**. Some papers interchange these labels.
+
+**Other wave vectors.** Away from Γ you get the characters and the dimensions, but no labels.
+In crystals with screw axes or glide planes, the characters at the boundary of the Brillouin
+zone contain the phases of the fractional translations. Two representations can have the same
+frequency because of time reversal. They then appear as two entries.
+
+**What allowed means.** Symmetry only tells whether a mode can be active. How strongly it
+absorbs follows from the [Born effective charges](#infrared-intensities).
+
+The cell must be the [primitive cell](#primitive-cell), with its atoms at the symmetric
+positions to 1e-5 Å. Before MDAPY sorts the modes, it averages the dynamical matrix over the
+symmetry operations, which removes the small errors of the finite differences. The
+frequencies can therefore differ slightly from those of `frequencies`. With the correction
+for [polar crystals](#polar-crystals), the modes at Γ are those without the LO-TO splitting.
+
 ### Mode Grüneisen parameters { #mode-gruneisen-parameters }
 
 The Grüneisen parameter γ = −(V/ω) dω/dV tells how much the frequency of a mode falls when
@@ -376,7 +457,8 @@ The methods of `Phonons` raise `InvalidParameter` when
   the supercell too small;
 - `smaller` or `larger` has another number of atoms, or their volumes are not smaller and
   larger than that of these phonons;
-- `epsilon` is not (3, 3), or `born_charges` not (n, 3, 3).
+- `epsilon` is not (3, 3), or `born_charges` not (n, 3, 3);
+- `irreps` gets several wave vectors, or the cell is not primitive.
 
 The errors of `unfold` are on [its page](phonon-unfolding.md#errors).
 
@@ -458,6 +540,25 @@ $$
 
 where $Z^*_{a,\alpha\beta}$ is the change of the dipole of the cell along $\alpha$ when atom
 $a$ moves along $\beta$ ([Gonze and Lee (1997)](../reference/references.md#gonze1997)).
+
+**Irreducible representations.** An operation of the crystal takes the point $\mathbf r$ to
+$R\mathbf r + \mathbf t$, and atom $a$ to a place $\mathbf r'$, where there is a copy of atom
+$b$. If it keeps the wave vector, $R\mathbf q = \mathbf q$ to within a reciprocal lattice
+vector, it acts on the polarization vectors as
+
+$$
+\mathbf e'_b = R\,\mathbf e_a\, e^{i\mathbf q\cdot(\mathbf r_a - \mathbf r')} .
+$$
+
+The modes of one frequency are a representation of these operations, and the character is the
+trace of its matrix. A translation by the lattice vector $\mathbf l$ has the factor
+$e^{-i\mathbf q\cdot\mathbf l}$ ([Maradudin and Vosko
+(1968)](../reference/references.md#maradudin1968)). If modes of different representations
+happen to have the same frequency, MDAPY separates them. At Γ the vectors are real, and two
+complex conjugate representations count as one, labeled E.
+
+A mode at Γ is infrared active if its representation occurs among those of a vector, and
+Raman active if it occurs among those of a symmetric tensor of rank two.
 
 **Mode Grüneisen parameters.** For a mode with eigenvalue $\omega^2$ and polarization
 $\mathbf e$ at the volume $V$ of the cell,

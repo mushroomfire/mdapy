@@ -86,7 +86,7 @@ hide:
 
 <div class="features" markdown>
 
-- **[声子](phonons.md)** 简谐近似下的声子谱、态密度和热力学性质。`phonons`
+- **[声子](phonons.md)** 简谐近似下的声子谱、态密度和热力学性质，以及各模式的对称性。`phonons`
 - **[声子反折叠](phonon-unfolding.md)** 把合金或含缺陷晶体的声子放到理想小晶胞的路径上。`Phonons.unfold`
 - **[力常数](force-constants.md)** 由原子受力拟合的二阶和三阶力常数。`force_constants`
 - **[键刚度](bond-stiffness.md)** 每种键的刚度，由此可得元素任意排布时的声子。`bond_stiffness`
@@ -140,4 +140,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from 4c09ddd128c9 -->
+<!-- translated from ea4c5ae6c9ef -->

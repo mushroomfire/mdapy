@@ -7,6 +7,10 @@
   and you also get the part of each element. The result is an `UnfoldedPhonons`, whose
   `spectral` is the spectral function, and `plot.unfolded_phonons` draws it. See [unfolded
   phonons](../properties/phonon-unfolding.md).
+- New: `Phonons.irreps` finds the irreducible representations of the modes at a wave vector,
+  with their characters. At Γ it also gives their labels, such as T1u, and tells which modes
+  are infrared or Raman active, in a `PhononIrreps`. See
+  [Phonons](../properties/phonons.md#irreducible-representations).
 - Faster: `train_mirap` and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) without cuBLAS on
   NVIDIA GPUs. On a V100 they now take only 1 to 3 % longer than with it, so there is no need to
   install it. Before, molecular dynamics with MIRAP-X took 14 to 22 % longer.

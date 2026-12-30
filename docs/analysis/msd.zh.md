@@ -121,4 +121,4 @@ $$
 - LAMMPS 的 [`compute msd`](https://docs.lammps.org/compute_msd.html) 给出的结果与 `window=False` 相同。
 - 在 OVITO 中，先用 [Unwrap trajectories](https://docs.ovito.org/reference/pipelines/modifiers/unwrap_trajectories.html)，再用 [Calculate displacements](https://docs.ovito.org/reference/pipelines/modifiers/displacement_vectors.html)。
 
-<!-- translated from 691f1ad6ed21 -->
+<!-- translated from 67087d5a3f62 -->

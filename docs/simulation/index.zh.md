@@ -259,4 +259,4 @@ with MolecularDynamics(crystal, copper, timestep=0.002) as md:
 
 `md.thermo` 是一张 polars 表，每次记录占一行。`md.frames`、`md.iterate` 和 `md.system` 返回 `System` 对象，和从文件读入的结构一样，可以用于所有[分析](../analysis/index.md)和[画图](../analysis/visualization/rendering.md)。有三个例子演示了完整的研究：[铜团簇熔化](../examples/cluster-melting.md)、[钨和 MoNbTaVW 的辐照损伤](../examples/radiation-cascade.md)以及[铜的冲击与层裂](../examples/shock.md)。
 
-<!-- translated from ea25d089d505 -->
+<!-- translated from ff81399258a5 -->

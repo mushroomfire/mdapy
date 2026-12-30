@@ -22,7 +22,7 @@ potential = EAM.zhou(["Cu"], device="cuda")
 
 
 def liquid_copper(temperature):
-    """4000 atoms at that temperature, in a box of the mean volume."""
+    # 4000 atoms at that temperature, in a box of the mean volume
     crystal = build_crystal("fcc", 3.75, elements="Cu", repeat=10)
     with MolecularDynamics(crystal, potential, timestep=0.001) as md:
         md.velocities(6000, seed=1)
@@ -37,13 +37,13 @@ def liquid_copper(temperature):
 
 
 result = viscosity(liquid_copper(1600), potential, 1600, production=250000, runs=4)
-result  # @RESULT@
+result  # Viscosity(shear 2.392 ± 0.055 mPa s, bulk 0.3206 ± 0.011 mPa s at 1602.38 K)
 result.shear, result.shear_error  # mPa s
-result.shear_time  # @TIME@ ps, where the integral is read
+result.shear_time  # 0.49 ps, where the integral is read
 ```
 
 `production` is the length of a run in steps, here 250 ps, and `runs` is the number of
-independent runs. All four took @SECONDS@ on one V100.
+independent runs. All four took about five minutes on one V100.
 
 Always look at the integral of the correlation against its upper limit. The viscosity is its
 value where the curve is flat:
@@ -96,22 +96,25 @@ t = np.array([r.temperature for r in results])
 shear = np.array([r.shear for r in results])
 error = np.array([r.shear_error for r in results])
 slope, offset = np.polyfit(1 / t, np.log(shear), 1, w=shear / error)
-slope * 8.617e-5  # activation energy in eV, @EA@
+slope * 8.617e-5  # activation energy in eV, 0.19
 
 line = np.linspace(1356, 1950)
 with plot.style():
     fig, ax = plot.figure("single")
-    ax.errorbar(1000 / t, shear, error, fmt="o", label="MDAPY, EAM")
-    ax.plot(1000 / line, np.exp(offset + slope / line), c="C0", lw=0.8)
-    ax.plot(1000 / line, 10 ** (-0.4220 + 1393.4 / line), "k--", label="measured")
-    ax.set(xlabel="1000 / T (1/K)", ylabel="Shear viscosity (mPa s)", yscale="log")
+    ax.errorbar(t, shear, error, fmt="o", label="MDAPY, EAM")
+    ax.plot(line, np.exp(offset + slope / line), c="C0", lw=0.8)
+    ax.plot(line, 10 ** (-0.4220 + 1393.4 / line), "k--", label="measured")
+    ax.set(xlabel="Temperature (K)", ylabel="Shear viscosity (mPa s)", ylim=(0, None))
     ax.legend()
     plot.save(fig, "images/viscosity", formats=("png",))
 ```
 
-![The shear viscosity of liquid copper on a logarithmic scale against the inverse temperature](images/viscosity.png)
+![The shear viscosity of liquid copper against temperature, computed and measured](images/viscosity.png)
 
-*@CAPTION@*
+*The shear viscosity of liquid copper at zero pressure. Circles: with the EAM potential,
+with standard errors. Blue line: a fit with one activation energy, 0.19 eV. Dashed line:
+measured, with 0.28 eV. The potential gives a viscosity that is 7 % too small at 1800 K and
+25 % too small at 1400 K, near the melting point.*
 
 ## Parameters
 
@@ -142,13 +145,15 @@ time of all runs. For an error of 5 %, record about 400 times `shear_time`. The 
 atoms does not matter for the error. The bulk viscosity has one component where the shear
 viscosity has five, so its relative error is about twice as large.
 
-**How often to record.** In simple liquids and metals, the stress loses half of its
-correlation in 0.05 to 0.1 ps, so every 5 to 10 fs is enough. Each record needs the virial
-and costs up to one more step. On a V100, a record every 5 steps makes a run of 4000 atoms
-23 % longer and one of 32 000 atoms 14 % longer. On the processor it takes 2 to 9 %.
+**How often to record.** In the copper above, the correlation of the shear stress falls to
+half in 0.05 ps and that of the pressure in 0.02 ps, so every 5 fs is enough. Each record
+needs the virial and costs up to one more step. On a V100, a record every 5 steps makes a
+run of 4000 atoms 23 % longer and one of 32 000 atoms 14 % longer. On the processor it takes
+2 to 9 %.
 
 **How large a box.** The shear viscosity depends little on the size of the box. In a
-Lennard-Jones liquid near its triple point, @SIZES@.
+Lennard-Jones liquid near its triple point, it was 3.13 ± 0.09 with 108 atoms and 3.28 ±
+0.02 with 864, in reduced units.
 
 **Mixtures and molecules** need nothing else. The stress is that of the whole box.
 
@@ -181,14 +186,16 @@ in the result. This happens when
 - the atoms have moved by less than half the distance between them, as in a glass or a
   crystal.
 
-A longer run helps if the liquid relaxes at all. @GLASS@ MDAPY also warns when the
-temperature at constant energy is more than 5 % away from the one you asked for. The liquid
-was then not in equilibrium, or it crystallized.
+A longer run helps if the liquid relaxes at all. For liquid Cu₅₀Zr₅₀, two runs of 200 ps
+gave 4.7 ± 0.3 mPa s at 2000 K and 15 ± 2 mPa s at 1400 K. At 1000 K the integral was still
+rising at 20 ps, so the same runs gave `nan`. MDAPY also warns when the temperature at
+constant energy is more than 5 % away from the one you asked for. The liquid was then not in
+equilibrium, or it crystallized.
 
 !!! warning "A slow relaxation can hide in the noise"
 
-    If a run is only a few tens of times longer than the slowest relaxation, the slow part
-    can be smaller than the noise of the integral. The viscosity is then too small, and no
+    If a run is less than about a hundred times longer than the slowest relaxation, the slow
+    part can be smaller than the noise of the integral. The viscosity is then too small, and no
     check on this run can tell. For a cold liquid, compare with a run several times as long.
 
 ### From a stress of your own
@@ -234,10 +241,11 @@ own.shear, own.shear_error  # about 0.16 and 0.01 mPa s
 | `blocks` | int32 | 5 | | as above |
 | `constant_energy` | bool | `False` | | whether the runs were at constant energy. Only then does the result contain the bulk viscosity |
 
-The shear viscosity is nearly the same with a weak Nosé–Hoover thermostat. The bulk
-viscosity is not, because the pressure then also follows the fluctuations of the energy. At
-constant pressure neither is right. LAMMPS writes the pressure in bar in metal units, so
-multiply it by 10⁻⁴.
+The runs may also have a Nosé–Hoover thermostat, but only for the shear viscosity. For a
+Lennard-Jones liquid with 108 atoms, it was the same with and without the thermostat, while
+the bulk viscosity became five times too large, because the pressure then also follows the
+fluctuations of the energy. Do not use runs at constant pressure. LAMMPS writes the pressure
+in bar in metal units, so multiply it by 10⁻⁴.
 
 ## Correcting a diffusion coefficient { #diffusion }
 
@@ -325,9 +333,16 @@ time difference is averaged over all starting times in the run, and the integral
 computed with the trapezoidal rule.
 
 **How it was checked.** For a Lennard-Jones liquid near its triple point (temperature 0.722
-and density 0.8442 in reduced units), @TRIPLE@ At the temperature 2 and the density 0.8,
-@HOT@ On the same recorded stress, the correlation agrees with `fix ave/correlate` of LAMMPS
-to rounding.
+and density 0.8442 in reduced units), the shear viscosity of 864 atoms was 3.28 ± 0.02 in 80
+runs. [Viscardy et al. (2007)](../reference/references.md#viscardy2007) published 3.25 ±
+0.03 for the same number of atoms, and [Meier et al.
+(2004)](../reference/references.md#meier2004) 3.26 ± 0.03 for an endless liquid. The bulk
+viscosity was 1.16 ± 0.02. [Palla et al. (2008)](../reference/references.md#palla2008) found
+1.22 ± 0.03 with a slightly different cutoff of the force. The results of the 80 runs
+scatter by 0.18, and the mean error that MDAPY states is 0.17. At the temperature 2 and the
+density 0.8, the shear viscosity was 1.88 ± 0.02. Sheared at a rate of 0.1 with
+`fix nvt/sllod` of LAMMPS, the same liquid gave 1.88 ± 0.02. On the same recorded stress, the
+correlation agrees with `fix ave/correlate` of LAMMPS to rounding.
 
 !!! quote "Please cite"
 

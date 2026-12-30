@@ -224,4 +224,4 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | `mdapy.visualization` | `render`、`plot`、`write_movie` |
 | `mdapy.interop` | `to_ase`、`from_ase`、`to_ovito`、`from_ovito` 等 |
 
-<!-- translated from 17f75e85ce78 -->
+<!-- translated from c8ef7574fb43 -->

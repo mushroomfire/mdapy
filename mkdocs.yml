@@ -328,6 +328,7 @@ plugins:
             Electron diffraction: 电子衍射
             Transmission electron microscopy: 透射电子显微术
             Scanning transmission electron microscopy: 扫描透射电子显微术
+            Diffraction contrast: 衍射衬度
             Defects and deformation: 缺陷与变形
             Dislocation analysis: 位错分析
             Dislocation cores: 位错芯
@@ -936,6 +937,7 @@ nav:
           - Electron diffraction: analysis/electron-diffraction.md
           - Transmission electron microscopy: analysis/electron-microscopy.md
           - Scanning transmission electron microscopy: analysis/scanning-microscopy.md
+          - Diffraction contrast: analysis/diffraction-contrast.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
           - Dislocation cores: analysis/dislocation-cores.md

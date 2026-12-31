@@ -323,6 +323,8 @@ MDAPY as its grid becomes finer.
 
 - [Scanning transmission electron microscopy](scanning-microscopy.md) computes the images of a focused
   probe, such as HAADF.
+- [Diffraction contrast](diffraction-contrast.md) computes the images of dislocations and loops in
+  large samples from one beam.
 - [Electron diffraction](electron-diffraction.md) computes the kinematic pattern for a periodic box
   of any shape.
 - [Atomic vibrations](atomic-vibrations.md) measures the mean square displacements of a simulation.

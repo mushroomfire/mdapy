@@ -411,6 +411,11 @@
 | 高角环形暗场像、环形明场像（HAADF, ABF） | 前者来自大角度的环形探测器，重原子亮；后者来自探针圆盘以内的环形探测器，也能看到轻原子；`Scan.image` |
 | 积分质心、积分差分相位衬度（iCOM, iDPC） | 样品的相位，由样品后面电子的质心积分得到，或由探测器各分区之差积分得到；`Scan.phase` |
 | 4D-STEM | 扫描中每一点的衍射花样；`Scan.patterns` |
+| 衍射衬度（diffraction contrast） | 只用晶体的一束电子成像时缺陷的衬度：缺陷附近弯曲的晶面衍射的电子更多或更少；`DiffractionContrast` |
+| 双束条件（two-beam condition） | 只有透射束和一个反射较强的晶体倾角；`DiffractionContrast.reflections` |
+| 偏离参量（excitation error） | 反射沿晶带轴方向到 Ewald 球的距离 s，单位 1/Å，在球内为正，满足 Bragg 条件时为 0；`excitation_error` |
+| 消光距离（extinction distance） | 满足 Bragg 条件时，电子从透射束转到反射再回到透射束所经过的厚度；`DiffractionContrast.extinction_distance` |
+| 弱束法（weak-beam method） | 用偏离参量很大的反射成暗场像，只有位错附近弯曲很强的晶面是亮的 |
 | 冻结声子（frozen phonons） | 对振动原子的多个构型平均强度，电子穿过时原子看作静止；`vibrations`，或模拟的各帧 |
 
 ## 图片 { #pictures }
@@ -629,4 +634,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from cb84c72e9464 -->
+<!-- translated from 2fc0866f25ea -->

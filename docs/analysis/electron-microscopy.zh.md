@@ -244,8 +244,9 @@ $$
 ## 另见 { #see-also }
 
 - [扫描透射电子显微术](scanning-microscopy.md)计算聚焦探针的像，例如 HAADF 像。
+- [衍射衬度](diffraction-contrast.md)用一束电子计算大样品中位错和位错环的像。
 - [电子衍射](electron-diffraction.md)计算任意形状的周期性盒子的运动学花样。
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from f5cbc00479bb -->
+<!-- translated from d0d426a56bab -->

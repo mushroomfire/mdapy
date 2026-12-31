@@ -196,6 +196,11 @@ molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020
 [doi:10.1103/PhysRevResearch.2.022024](https://doi.org/10.1103/PhysRevResearch.2.022024)
 { #biktagirov2020 }
 
+**Bird and King (1990).** D. M. Bird and Q. A. King, Absorptive form factors for high-energy
+electron diffraction, *Acta Cryst. A* **46**, 202 (1990).
+[doi:10.1107/S0108767389011906](https://doi.org/10.1107/S0108767389011906)
+{ #bird1990 }
+
 **Birch (1947).** F. Birch, Finite elastic strain of cubic crystals,
 *Phys. Rev.* **71**, 809 (1947).
 [doi:10.1103/PhysRev.71.809](https://doi.org/10.1103/PhysRev.71.809)
@@ -388,6 +393,12 @@ simulations of atomic scale systems, *Modelling Simul. Mater. Sci. Eng.* **22**,
 point-defects and their interaction, *Comput. Mater. Sci.* **147**, 49 (2018).
 [doi:10.1016/j.commatsci.2018.01.053](https://doi.org/10.1016/j.commatsci.2018.01.053)
 { #clouet2018 }
+
+**Cockayne, Ray and Whelan (1969).** D. J. H. Cockayne, I. L. F. Ray and M. J. Whelan,
+Investigations of dislocation strain fields using weak beams, *Philos. Mag.* **20**, 1265
+(1969).
+[doi:10.1080/14786436908228210](https://doi.org/10.1080/14786436908228210)
+{ #cockayne1969 }
 
 **Cococcioni and de Gironcoli (2005).** M. Cococcioni and S. de Gironcoli,
 Linear response approach to the calculation of the effective interaction
@@ -786,6 +797,12 @@ and Ni, *Phys. Rev. B* **58**, 293 (1998).
 [doi:10.1103/PhysRevB.58.293](https://doi.org/10.1103/PhysRevB.58.293)
 { #halilov1998 }
 
+**Hall and Hirsch (1965).** C. R. Hall and P. B. Hirsch, Effect of thermal diffuse scattering
+on propagation of high energy electrons through crystals, *Proc. R. Soc. Lond. A* **286**,
+158 (1965).
+[doi:10.1098/rspa.1965.0136](https://doi.org/10.1098/rspa.1965.0136)
+{ #hall1965 }
+
 **Han et al. (2022).** Z. Han, X. Yang, W. Li, T. Feng and X. Ruan, FourPhonon: An
 extension module to ShengBTE for computing four-phonon scattering rates and thermal
 conductivity, *Comput. Phys. Commun.* **270**, 108179 (2022).
@@ -909,6 +926,12 @@ clusters, *J. Phys. Chem.* **91**, 4950 (1987).
 thermodynamics: I, *Philos. Mag.* **46**, 422 (1955).
 [doi:10.1080/14786440408520575](https://doi.org/10.1080/14786440408520575)
 { #hooton1955 }
+
+**Howie and Whelan (1961).** A. Howie and M. J. Whelan, Diffraction contrast of electron
+microscope images of crystal lattice defects. II. The development of a dynamical theory,
+*Proc. R. Soc. Lond. A* **263**, 217 (1961).
+[doi:10.1098/rspa.1961.0157](https://doi.org/10.1098/rspa.1961.0157)
+{ #howie1961 }
 
 **Huang and Rhys (1950).** K. Huang and A. Rhys, Theory of light absorption and
 non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (1950).
@@ -1310,6 +1333,12 @@ M. C. Payne, Thermal contraction and disordering of the Al(110) surface,
 *Phys. Rev. Lett.* **82**, 3296 (1999).
 [doi:10.1103/PhysRevLett.82.3296](https://doi.org/10.1103/PhysRevLett.82.3296)
 { #marzari1999 }
+
+**Mason et al. (2024).** D. R. Mason, M. Boleininger, J. Haley, E. Prestat, G. He, F. Hofmann
+and S. L. Dudarev, Simulated TEM imaging of a heavily irradiated metal, *Acta Mater.* **277**,
+120162 (2024).
+[doi:10.1016/j.actamat.2024.120162](https://doi.org/10.1016/j.actamat.2024.120162)
+{ #mason2024 }
 
 **Medvedev and Milov (2020).** N. Medvedev and I. Milov, Electron-phonon coupling in
 metals at high electronic temperatures, *Phys. Rev. B* **102**, 064302 (2020).

@@ -413,6 +413,11 @@ the top of the page finds any name.
 | HAADF, ABF | the images of a high-angle annular dark-field detector, on which heavy atoms are bright, and of an annular bright-field detector inside the disk of the probe, on which light atoms show too; `Scan.image` |
 | iCOM, iDPC | the phase of the sample integrated from the center of mass of the electrons behind it, or from the differences between the segments of a detector; `Scan.phase` |
 | 4D-STEM | the diffraction pattern at every point of a scan; `Scan.patterns` |
+| diffraction contrast | the contrast of defects in images from one beam of a crystal: the bent planes around a defect diffract more or fewer electrons; `DiffractionContrast` |
+| two-beam condition | a tilt of the crystal at which only the transmitted beam and one reflection are strong; `DiffractionContrast.reflections` |
+| excitation error | the distance s of a reflection from the Ewald sphere along the zone axis in 1/Å, positive inside the sphere, 0 at the Bragg condition; `excitation_error` |
+| extinction distance | the thickness over which the electrons go from the transmitted beam to a reflection and back at the Bragg condition; `DiffractionContrast.extinction_distance` |
+| weak-beam method | a dark-field image of a reflection with a large excitation error, in which only the strongly bent planes close to a dislocation are bright |
 | frozen phonons | the average of the intensities over arrangements of vibrating atoms, each standing still while an electron passes; `vibrations`, or frames of a simulation |
 
 ## Pictures

@@ -57,5 +57,13 @@ Bands and densities of states: `mdapy.properties.electronic.electronic_structure
 A field that does not converge: `dft/scf.md`, not a looser `tolerance`. Every topic, from
 hybrids to magnetic anisotropy, is listed in `dft/index.md`.
 
+In `mdapy.properties.electronic`, in real time on the GPU as every `DFT`:
+
+- `kick_spectrum`: the optical spectrum with the response of the electrons to each other, from
+  the current after a sudden kick of the field; a metal needs `damping`. `dft/laser-pulses.md`
+- `KickSpectrum`: its result for one direction, `epsilon`, `energy_loss` and
+  `plasma_frequency`, which is near 0 in an insulator if the mesh is dense enough.
+  `dft/laser-pulses.md`
+
 VASP instead: `mdapy.calculators.VASP` runs it, and `read_trajectory("OUTCAR")` reads finished
 calculations with energies, forces and virials.

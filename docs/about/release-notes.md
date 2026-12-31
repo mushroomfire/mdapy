@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: `thermal_conductivity` and `line_shapes` accept
+  [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
+  the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or
+  Gaussians conserve the energy. The conductivity of a sheet needs its `thickness` in Å.
 - New: `viscosity` computes the shear and the bulk viscosity of a liquid from the fluctuations of its
   stress in molecular dynamics, by the Green–Kubo relations. It works with every calculator that
   computes the virial, chooses the time at which the integral is read, returns the error and the whole

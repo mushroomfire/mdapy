@@ -273,6 +273,7 @@
 | 剪切粘度（shear viscosity） | 流动液体中的剪切应力除以剪切速率（mPa s）：`viscosity` 返回的 `Viscosity.shear`。见[液体的粘度](../properties/viscosity.md) |
 | 体积粘度（bulk viscosity） | 液体压强中与体积变化速率成正比的部分（mPa s）：`viscosity` 返回的 `Viscosity.bulk` |
 | `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
+| `thickness` | 二维薄片的厚度（Å），热导率按它计算，是 `thermal_conductivity` 的参数，例如石墨的层间距 3.35 Å。见[二维材料](../properties/sheets.md#thermal-conductivity) |
 | `gamma` | `ThermalConductivity` 和 `PhononLineShapes` 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半 |
 | `gamma_four` | `ThermalConductivity` 中：与 `gamma` 相同的量，来自四声子散射（THz）。不使用 `four_phonons` 时为零 |
 | 四声子散射、`four_phonons`（four-phonon scattering） | 一个声子分裂成三个、三个合并成一个，或两个变成另外两个的散射，由四阶力常数决定；`thermal_conductivity` 的参数。见[质量、边界与完整求解](../properties/heat-transport.md#four-phonons) |
@@ -612,4 +613,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f97050ea1236 -->
+<!-- translated from f21ab1c2c434 -->

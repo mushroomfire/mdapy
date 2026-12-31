@@ -138,7 +138,7 @@ with plot.style():
 遇到下面的情况，`line_shapes` 抛出 `InvalidParameter`：
 
 - 力常数没有三阶部分；
-- 盒子不是在每个方向都有周期性。不支持[二维材料](sheets.md)；
+- 盒子既不是在每个方向都有周期性，也不是[二维薄片](sheets.md)的盒子；
 - 有原子既没有元素也没有质量；
 - 温度为负，`sigma` 或 `step` 不是正数，或 `mesh` 不是正整数；
 - `q` 和 `path` 都给出或都没有给出，`q` 不是波矢列表，或者 [`band_structure`](phonons.md#band-structures) 不接受这条路径；
@@ -187,4 +187,4 @@ $$
 
     [Togo 等 (2015)](../reference/references.md#togo2015)，四面体方法和散射强度的计算采用其方法。
 
-<!-- translated from ccfeaf34646c -->
+<!-- translated from b4c344eb2051 -->

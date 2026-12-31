@@ -245,6 +245,12 @@ A. Hollocou, Hierarchical graph clustering using node pair sampling,
 Crystal Lattices* (Oxford University Press, Oxford, 1954).
 { #born1954 }
 
+**Bonini et al. (2012).** N. Bonini, J. Garg and N. Marzari, Acoustic phonon lifetimes and
+thermal transport in free-standing and strained graphene, *Nano Lett.* **12**, 2673–2678
+(2012).
+[doi:10.1021/nl202694m](https://doi.org/10.1021/nl202694m)
+{ #bonini2012 }
+
 **Borisov et al. (2021).** V. Borisov, Y. O. Kvashnin, N. Ntallis, D. Thonig,
 P. Thunström, M. Pereiro, A. Bergman, E. Sjöqvist, A. Delin, L. Nordström and
 O. Eriksson, Heisenberg and anisotropic exchange interactions in magnetic materials with
@@ -599,6 +605,12 @@ reduces intrinsic thermal conductivity of solids, *Phys. Rev. B* **96**, 161201 
 [doi:10.1103/PhysRevB.96.161201](https://doi.org/10.1103/PhysRevB.96.161201)
 { #feng2017 }
 
+**Feng and Ruan (2018).** T. Feng and X. Ruan, Four-phonon scattering reduces intrinsic
+thermal conductivity of graphene and the contributions from flexural phonons, *Phys. Rev. B*
+**97**, 045202 (2018).
+[doi:10.1103/PhysRevB.97.045202](https://doi.org/10.1103/PhysRevB.97.045202)
+{ #feng2018 }
+
 **Fessenden (1967).** R. W. Fessenden, Electron spin resonance spectra of some isotopically
 substituted hydrocarbon radicals, *J. Phys. Chem.* **71**, 74 (1967).
 [doi:10.1021/j100860a009](https://doi.org/10.1021/j100860a009)
@@ -768,6 +780,11 @@ extension module to ShengBTE for computing four-phonon scattering rates and ther
 conductivity, *Comput. Phys. Commun.* **270**, 108179 (2022).
 [doi:10.1016/j.cpc.2021.108179](https://doi.org/10.1016/j.cpc.2021.108179)
 { #han2022 }
+
+**Han and Ruan (2023).** Z. Han and X. Ruan, Thermal conductivity of monolayer graphene:
+Convergent and lower than diamond, *Phys. Rev. B* **108**, L121412 (2023).
+[doi:10.1103/PhysRevB.108.L121412](https://doi.org/10.1103/PhysRevB.108.L121412)
+{ #han2023 }
 
 **Hardrat et al. (2012).** B. Hardrat, F. Freimuth, S. Heinze and Y. Mokrousov, Conductance
 fingerprints of noncollinear magnetic states in single-atom contacts: A first-principles
@@ -1162,6 +1179,11 @@ thermal transport in carbon nanotubes and graphene, *Phys. Rev. B* **81**, 20544
 (2010).
 [doi:10.1103/PhysRevB.81.205441](https://doi.org/10.1103/PhysRevB.81.205441)
 { #lindsay2010 }
+
+**Lindsay et al. (2010).** L. Lindsay, D. A. Broido and N. Mingo, Flexural phonons and
+thermal transport in graphene, *Phys. Rev. B* **82**, 115427 (2010).
+[doi:10.1103/PhysRevB.82.115427](https://doi.org/10.1103/PhysRevB.82.115427)
+{ #lindsay2010b }
 
 **Liu et al. (2025).** J. Liu, J. Byggmästar, Z. Fan, B. Bai, P. Qian and Y. Su,
 Utilizing a machine-learned potential to explore enhanced radiation tolerance in the

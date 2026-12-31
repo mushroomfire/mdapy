@@ -49,6 +49,7 @@
 #include "bindings/frames.h"
 #include "bindings/list_view.h"
 #include "bindings/multislice.h"
+#include "bindings/positron.h"
 #include "core/buffer.h"
 #include "core/parallel.h"
 
@@ -1934,6 +1935,18 @@ void bind_analysis(nb::module_& m) {
     bind_multislice<double>(m, "MultisliceDouble");
     bind_few_beams<float>(m, "FewBeamsSingle");
     bind_few_beams<double>(m, "FewBeamsDouble");
+    bind_positron(m, "positron_state",
+                  [](const analysis::PositronSample& s, bool single, double* density,
+                     double* shares, const nb::object& progress, const CancelToken* cancel) {
+                      analysis::PositronResult r;
+                      run_released(
+                          [&](const Control& control) {
+                              r = single ? analysis::positron_state<float>(s, density, shares, control)
+                                         : analysis::positron_state<double>(s, density, shares, control);
+                          },
+                          progress, cancel);
+                      return r;
+                  });
     m.def("lens_image", &lens_image, nb::kw_only(), nb::arg("nx"), nb::arg("ny"),
           nb::arg("spectrum"), nb::arg("lx"), nb::arg("ly"), nb::arg("wavelength"),
           nb::arg("aperture"), nb::arg("aberrations"), nb::arg("illumination"),

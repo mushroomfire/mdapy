@@ -130,6 +130,7 @@ system = system.with_columns(result)  # 逐原子的值，作为列
 | 沿 x 以每 ps 2 % 拉伸盒子 | `md.run(5000, ensemble="npt", temperature=300, pressure=0.0, barostat="aniso", controls=[Deform(xx=0.02)])` |
 | 固定原子，或让原子以某速度运动 | `controls=[Hold(bottom), Move(top, (0.2, 0.0, 0.0))]`，每组原子是一个布尔掩码，速度单位为 Å/ps |
 | 空位的能量 | `vacancy_formation_energy(crystal, potential).energy` |
+| 正电子的寿命 | `positron_lifetime(system).lifetime`，单位 ps |
 | 自间隙原子的能量 | `interstitial_formation_energy(crystal, potential, dumbbell=(1, 0, 0)).energy` |
 | 表面能 | `surface_energy(crystal, potential).energy` |
 | 熔点 | `melting_point(crystal, potential, 1000.0).temperature` |
@@ -214,7 +215,7 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | `mdapy.analysis` | 其余所有分析，包括 `DislocationAnalysis` 和 `read_dislocations` |
 | `mdapy.calculators` | `EAM`、`MEAM`、`Tersoff`、`MIRAP`、`NEP`、`Overlay`、`D3`、`DFT`、`LAMMPS`、`VASP` 等 |
 | `mdapy.simulation` | `MolecularDynamics`、`minimize`、`thermal_velocities`、`set_pka`；控制项在 `mdapy.simulation.controls` 中 |
-| `mdapy.properties.defects` | `vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`stacking_fault_energy`、`grain_boundary_energy`、`grain_boundary_search`、`stacking_fault_free_energy`、`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`、`huang_rhys` |
+| `mdapy.properties.defects` | `vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`stacking_fault_energy`、`grain_boundary_energy`、`grain_boundary_search`、`stacking_fault_free_energy`、`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`、`huang_rhys`、`positron_lifetime` |
 | `mdapy.properties.elastic` | `elastic_constants`、`pressure_elastic_constants`、`third_order_elastic_constants`、`thermal_elastic_constants`、`md_elastic_constants` |
 | `mdapy.properties.electronic` | `electronic_structure` |
 | `mdapy.properties.phonons` | `phonons`、`force_constants`、`thermal_phonons`、`bond_stiffness` 等 |
@@ -225,4 +226,4 @@ DFT 需要 GPU，还需要赝势，放在 `MDAPY_PSEUDO_DIR` 指定的文件夹�
 | `mdapy.visualization` | `render`、`plot`、`write_movie` |
 | `mdapy.interop` | `to_ase`、`from_ase`、`to_ovito`、`from_ovito` 等 |
 
-<!-- translated from 4739941b4300 -->
+<!-- translated from bff3cd50f95f -->

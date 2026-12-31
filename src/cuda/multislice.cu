@@ -20,7 +20,6 @@
 #include <vector>
 
 #include "cuda/device.cuh"
-#include "cuda/fft_passes.cuh"
 #include "cuda/line_kernels.cuh"
 
 namespace mdapy::cuda {

@@ -63,6 +63,7 @@ struct Blas {
     decltype(&cublasCreate) create;
     decltype(&cublasDestroy) destroy;
     decltype(&cublasSetStream) set_stream;
+    decltype(&cublasSetAtomicsMode) set_atomics_mode;
     decltype(&cublasScopy) scopy;
     decltype(&cublasDcopy) dcopy;
     decltype(&cublasCcopy) ccopy;
@@ -235,6 +236,7 @@ inline const Blas& blas() {
         MDAPY_VENDOR_FIND(create, cublasCreate);
         MDAPY_VENDOR_FIND(destroy, cublasDestroy);
         MDAPY_VENDOR_FIND(set_stream, cublasSetStream);
+        MDAPY_VENDOR_FIND(set_atomics_mode, cublasSetAtomicsMode);
         MDAPY_VENDOR_FIND(scopy, cublasScopy);
         MDAPY_VENDOR_FIND(dcopy, cublasDcopy);
         MDAPY_VENDOR_FIND(ccopy, cublasCcopy);

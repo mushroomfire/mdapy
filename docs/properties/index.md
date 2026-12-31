@@ -77,6 +77,9 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
   `finite_size_correction`, `defect_formation_energy`, `charge_transition_levels`
 - **[Luminescence of defects](luminescence.md)** The light that a defect emits and absorbs,
   with its Huang–Rhys factors. `huang_rhys`, `configuration_coordinate`
+- **[Positron lifetimes](positron-lifetimes.md)** How long a positron lives in a crystal, a
+  vacancy or a void, as measured to identify defects. `positron_lifetime`,
+  `positron_trapping`
 - **[Elastic dipoles](elastic-dipole.md)** How a point defect strains the crystal around it,
   and its relaxation volume. `elastic_dipole`
 - **[Activation volumes](activation-volume.md)** How a stress changes the barrier of an

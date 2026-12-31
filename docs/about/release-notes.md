@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more
+  the fewer the atoms: on one GCD of an MI250X in mixed precision, a step of 8,192 atoms takes
+  1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).
+  Swap Monte Carlo is 2 to 5 times faster. Training gives the same bits at each run, and a step
+  takes 0.36 to 0.71 of the time.
 - [`DFT`](../dft/dft.md) takes boxes that are not periodic along a vector where the atoms leave at least
   10 Å empty, with one k-point along it. `phonons`, `elastic_constants` and `quasi_harmonic` of a
   [sheet](../properties/sheets.md#with-dft) can therefore use it, also with `electrons=True`.
@@ -11,6 +16,13 @@
   high-resolution images as a `Micrograph` through a `Lens` with aberrations, aperture, partial
   coherence and noise, and the `DiffractionPattern` for every thickness. `ConvergentBeamDiffraction`
   computes patterns of a focused beam, and `specimen` cuts and turns a block of any crystal for the beam.
+- New: [positron lifetimes](../properties/positron-lifetimes.md). `positron_lifetime` computes how long
+  a positron lives in a crystal, a vacancy or a void, for the atoms of any system up to large cells of
+  molecular dynamics, from the electrons of free atoms, on the processor and on NVIDIA and AMD GPUs. It
+  offers six functionals. The `PositronLifetimeResult` holds the share of each atom, of each element
+  and of the cores in the annihilation, and the density of the positron. `positron_trapping` gives the
+  spectrum of a sample with several kinds of traps by the standard trapping model, as a
+  `PositronTrappingResult`.
 - New: [scanning transmission electron microscopy](../analysis/scanning-microscopy.md).
   `ScanningMicroscopy` moves a focused probe over a sample and returns a `Scan` with the images of ring
   detectors (BF, ABF, HAADF), the phase from the center of mass (iCOM) or from a segmented `Detector`

@@ -107,6 +107,12 @@ hyperfine calculations through perturbative core-level polarization, *Phys. Rev.
 [doi:10.1103/PhysRevB.76.035124](https://doi.org/10.1103/PhysRevB.76.035124)
 { #bahramy2007 }
 
+**Barbiellini et al. (1995).** B. Barbiellini, M. J. Puska, T. Torsti and R. M.
+Nieminen, Gradient correction for positron states in solids, *Phys. Rev. B* **51**, 7341
+(1995).
+[doi:10.1103/PhysRevB.51.7341](https://doi.org/10.1103/PhysRevB.51.7341)
+{ #barbiellini1995 }
+
 **Barca, Gilbert and Gill (2018).** G. M. J. Barca, A. T. B. Gilbert and P. M. W.
 Gill, Simple models for difficult electronic excitations, *J. Chem. Theory Comput.*
 **14**, 1501 (2018).
@@ -264,6 +270,11 @@ correlated electronic structure and significant spin-orbit coupling, *Phys. Rev.
 [doi:10.1103/PhysRevB.103.174422](https://doi.org/10.1103/PhysRevB.103.174422)
 { #borisov2021 }
 
+**Boroński and Nieminen (1986).** E. Boroński and R. M. Nieminen, Electron-positron
+density-functional theory, *Phys. Rev. B* **34**, 3820 (1986).
+[doi:10.1103/PhysRevB.34.3820](https://doi.org/10.1103/PhysRevB.34.3820)
+{ #boronski1986 }
+
 **Bortz et al. (1975).** A. B. Bortz, M. H. Kalos and J. L. Lebowitz, A new
 algorithm for Monte Carlo simulation of Ising spin systems, *J. Comput. Phys.* **17**,
 10 (1975).
@@ -347,6 +358,12 @@ functions, *École thématique de la Société Française de la Neutronique*
 **12**, 201 (2011).
 [doi:10.1051/sfn/201112010](https://doi.org/10.1051/sfn/201112010)
 { #calandrini2011 }
+
+**Campillo Robles et al. (2007).** J. M. Campillo Robles, E. Ogando and F. Plazaola,
+Positron lifetime calculation for the elements of the periodic table, *J. Phys.:
+Condens. Matter* **19**, 176222 (2007).
+[doi:10.1088/0953-8984/19/17/176222](https://doi.org/10.1088/0953-8984/19/17/176222)
+{ #campillorobles2007 }
 
 **Castro et al. (2004).** A. Castro, M. A. L. Marques and A. Rubio, Propagators for the
 time-dependent Kohn–Sham equations, *J. Chem. Phys.* **121**, 3425 (2004).
@@ -511,6 +528,12 @@ Hamilton populations (COHP): energy-resolved visualization of chemical bonding i
 solids based on density-functional calculations, *J. Phys. Chem.* **97**, 8617 (1993).
 [doi:10.1021/j100135a014](https://doi.org/10.1021/j100135a014)
 { #dronskowski1993 }
+
+**Drummond et al. (2011).** N. D. Drummond, P. López Ríos, R. J. Needs and C. J.
+Pickard, Quantum Monte Carlo study of a positron in an electron gas, *Phys. Rev. Lett.*
+**107**, 207402 (2011).
+[doi:10.1103/PhysRevLett.107.207402](https://doi.org/10.1103/PhysRevLett.107.207402)
+{ #drummond2011 }
 
 **Dudarev et al. (1998).** S. L. Dudarev, G. A. Botton, S. Y. Savrasov, C. J.
 Humphreys and A. P. Sutton, Electron-energy-loss spectra and the structural
@@ -1298,6 +1321,11 @@ application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2
 [doi:10.1002/jcc.23424](https://doi.org/10.1002/jcc.23424)
 { #maintz2013 }
 
+**Makkonen and Puska (2007).** I. Makkonen and M. J. Puska, Energetics of positron
+states trapped at vacancies in solids, *Phys. Rev. B* **76**, 054119 (2007).
+[doi:10.1103/PhysRevB.76.054119](https://doi.org/10.1103/PhysRevB.76.054119)
+{ #makkonen2007 }
+
 **Makov and Payne (1995).** G. Makov and M. C. Payne, Periodic boundary conditions
 in ab initio calculations, *Phys. Rev. B* **51**, 4014 (1995).
 [doi:10.1103/PhysRevB.51.4014](https://doi.org/10.1103/PhysRevB.51.4014)
@@ -1579,6 +1607,11 @@ Y. Gao and Y. Xiao, Non-collinear density functional theory, *Phys. Rev. Res.* *
 013036 (2023).
 [doi:10.1103/PhysRevResearch.5.013036](https://doi.org/10.1103/PhysRevResearch.5.013036)
 { #pu2023 }
+
+**Puska and Nieminen (1983).** M. J. Puska and R. M. Nieminen, Defect spectroscopy with
+positrons: a general calculational method, *J. Phys. F: Met. Phys.* **13**, 333 (1983).
+[doi:10.1088/0305-4608/13/2/009](https://doi.org/10.1088/0305-4608/13/2/009)
+{ #puska1983 }
 
 **Pyykkö and Atsumi (2009).** P. Pyykkö and M. Atsumi, Molecular single-bond
 covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
@@ -1982,6 +2015,12 @@ ensemble, *J. Phys. A: Math. Gen.* **39**, 5629 (2006).
 [doi:10.1088/0305-4470/39/19/S18](https://doi.org/10.1088/0305-4470/39/19/S18)
 { #tuckerman2006 }
 
+**Tuomisto and Makkonen (2013).** F. Tuomisto and I. Makkonen, Defect identification in
+semiconductors with positron annihilation: Experiment and theory, *Rev. Mod. Phys.*
+**85**, 1583 (2013).
+[doi:10.1103/RevModPhys.85.1583](https://doi.org/10.1103/RevModPhys.85.1583)
+{ #tuomisto2013 }
+
 **Turiansky et al. (2021).** M. E. Turiansky, A. Alkauskas, M. Engel, G. Kresse, D.
 Wickramaratne, J.-X. Shen, C. E. Dreyer and C. G. Van de Walle, Nonrad: Computing
 nonradiative capture coefficients from first principles, *Comput. Phys. Commun.* **267**,
@@ -2195,6 +2234,11 @@ potentials: Case studies on thermal properties of materials, *J. Chem. Phys.* **
 Bader charge integration, *J. Chem. Phys.* **134**, 064111 (2011).
 [doi:10.1063/1.3553716](https://doi.org/10.1063/1.3553716)
 { #yu2011 }
+
+**Zhang et al. (2015).** W. Zhang, B. Gu, J. Liu and B. Ye, Accurate theoretical
+prediction on positron lifetime of bulk materials, arXiv:1510.06471 (2015).
+[arXiv:1510.06471](https://arxiv.org/abs/1510.06471)
+{ #zhang2015positron }
 
 **Zhang et al. (2018).** X. Zhang, B. Grabowski, F. Körmann, A. V. Ruban, Y. Gong, R. C.
 Reed, T. Hickel and J. Neugebauer, Temperature dependence of the stacking-fault Gibbs

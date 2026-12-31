@@ -34,6 +34,7 @@
 #include "analysis/geometry.h"
 #include "analysis/diffraction_contrast.h"
 #include "analysis/multislice.h"
+#include "analysis/positron.h"
 #include "analysis/nufft.h"
 #include "analysis/wave_modes.h"
 #include "analysis/quests.h"
@@ -2145,6 +2146,55 @@ void electron_waves() {
     }
 }
 
+// The state of a positron in a crystal of soft atoms, one left out.
+void positron_states() {
+    constexpr int points = 200, sites = 3;
+    constexpr double cutoff = 6.0, length = 12.0;
+    const double step = std::sqrt(cutoff) * 1.01 / (points - 1);
+    std::vector<double> table;
+    for (int i = 0; i < points; ++i) {
+        const double r = (i * step) * (i * step), n = 0.1 * std::exp(-r), v = 3.0 * r * std::exp(-r);
+        const double by = 2.0 * i * step * step;
+        for (const double f : {n, -n * by, 0.5 * n, -0.5 * n * by, v, (3.0 * std::exp(-r) - v) * by}) {
+            table.push_back(f);
+        }
+    }
+    std::vector<double> positions;
+    for (int i = 1; i < sites * sites * sites; ++i) {
+        for (const int c : {i / 9, i / 3 % 3, i % 3}) positions.push_back(c * length / sites);
+    }
+    const std::vector<int> kinds(positions.size() / 3, 0);
+    mdapy::analysis::PositronSample sample{};
+    for (int d = 0; d < 3; ++d) {
+        sample.grid.n[d] = 24;
+        sample.grid.cell[4 * d] = length;
+        sample.grid.inverse[4 * d] = 1.0 / length;
+        sample.grid.metric[4 * d] = 2.0 * 9.869604401089358 / (length * length);
+    }
+    sample.grid.nearest = 1e-3;
+    sample.tables = {points, step, table.data(), &cutoff};
+    sample.functional = {2, 0.063, 1.0};
+    sample.count = static_cast<std::int64_t>(kinds.size());
+    sample.positions = positions.data();
+    sample.kinds = kinds.data();
+    sample.images = true;
+    sample.tolerance = 1e-5;
+    sample.steps = 200;
+    std::vector<double> first, first_shares;
+    for (const int threads : {1, 4, 7}) {
+        mdapy::set_num_threads(threads);
+        std::vector<double> density(24 * 24 * 24), shares(2 * kinds.size());
+        const auto result = mdapy::analysis::positron_state<float>(sample, density.data(), shares.data(), {});
+        check(result.converged, "the state of a positron converges");
+        if (threads == 1) {
+            first = density;
+            first_shares = shares;
+        }
+        check(density == first && shares == first_shares,
+              "the state of a positron is the same for any thread count");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -2152,6 +2202,7 @@ int main() {
     surfaces_of_a_band();
     electron_waves();
     few_beams();
+    positron_states();
     idle_and_partial_pools();
     progress_cancellation_and_errors();
     nested_and_concurrent_regions();

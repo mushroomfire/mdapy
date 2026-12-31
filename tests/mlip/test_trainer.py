@@ -203,9 +203,9 @@ class Model:
         assert first == len(flat)
         return out
 
-    def run(self, compute, batch, parameters=None):
+    def run(self, compute, batch, parameters=None, **options):
         session = self.session(compute, parameters)
-        self.load(session, batch)
+        self.load(session, batch, **options)
         session.step()
         return session.outcome()
 
@@ -323,9 +323,15 @@ def test_gpu_as_processor(tier):
     on_gpu_as_processor(make_batch(3), Model(tier, 3))
 
 
-def on_gpu_as_processor(batch, model):
-    expected = model.run(_core.testing.mirap_session, batch)
-    found = model.run(gpu().mirap_session, batch)
+@pytest.mark.parametrize("tier", ["S", "XL"])
+def test_gpu_as_processor_of_many_frames(tier):
+    """Sums over thousands of pairs, which a GPU cuts into segments."""
+    on_gpu_as_processor(make_batch(3), Model(tier, 3), chosen=list(range(6)) * 16)
+
+
+def on_gpu_as_processor(batch, model, **options):
+    expected = model.run(_core.testing.mirap_session, batch, **options)
+    found = model.run(gpu().mirap_session, batch, **options)
     assert found[0] == pytest.approx(expected[0], rel=1e-12)
     for a, b in zip(found[1:4], expected[1:4]):
         assert difference(a, b) < 1e-10

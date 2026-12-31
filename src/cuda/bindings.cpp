@@ -25,11 +25,14 @@
 #include <utility>
 #include <vector>
 
+#include "bindings/control.h"
 #include "bindings/diffraction_contrast.h"
 #include "bindings/multislice.h"
+#include "bindings/positron.h"
 #include "cuda/cuda.h"
 #include "cuda/diffraction_contrast.h"
 #include "cuda/multislice.h"
+#include "cuda/positron.h"
 #include "cuda/phonons.h"
 
 namespace nb = nanobind;
@@ -1566,6 +1569,20 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
     bind_few_beams<double>(m, "FewBeamsDouble");
     bind_multislice<float>(m, "MultisliceSingle");
     bind_multislice<double>(m, "MultisliceDouble");
+    // cancel is for the caller, in progress
+    mdapy::bindings::bind_positron(
+        m, "positron_state",
+        [](const mdapy::analysis::PositronSample& s, bool single, double* density, double* shares,
+           const nb::object& progress, const mdapy::CancelToken*) {
+            mdapy::analysis::PositronResult r;
+            mdapy::bindings::run_released(
+                [&](const mdapy::Control& control) {
+                    r = single ? mdapy::cuda::positron_state<float>(s, density, shares, control)
+                               : mdapy::cuda::positron_state<double>(s, density, shares, control);
+                },
+                progress, nullptr);
+            return r;
+        });
     m.def(
         "lens_image",
         [](int nx, int ny, mdapy::bindings::Spectrum spectrum, double lx, double ly,

@@ -346,6 +346,7 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
         std::vector<Complex> within(ny * kept);
         const auto cut = [&](std::size_t, std::size_t c, std::size_t lines, Work& block, Work&) {
             Work in(lines_y_);
+            in.zero();
             block.take_columns(phase.data() + c, lines, kept);
             block.transform(false);
             for (std::size_t l = 0; l < lines; ++l) {

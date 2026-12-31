@@ -1660,6 +1660,11 @@ class MolecularDynamics:
         )  # fmt: skip
 
     @property
+    def _latest(self) -> dict:
+        """The last row of ``thermo``, for a loop of many short runs."""
+        return self.__rows[-1]
+
+    @property
     def thermo(self) -> pl.DataFrame:
         """The thermodynamic state every ``thermo`` steps of the runs: step,
         time (ps), temperature (K), potential, kinetic and total energy

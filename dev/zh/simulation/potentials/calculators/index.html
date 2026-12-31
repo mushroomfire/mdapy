@@ -2624,6 +2624,13 @@
 <td><a href="../../../dft/dft/">DFT 计算器</a></td>
 </tr>
 <tr>
+<td><code>OrbitalFreeDFT</code></td>
+<td>只用电子密度、不用轨道，可以计算几千个原子，适合少数简单金属</td>
+<td>局域赝势</td>
+<td style="text-align: center;">✓</td>
+<td><a href="../../../dft/orbital-free/">无轨道 DFT</a></td>
+</tr>
+<tr>
 <td><code>VASP</code></td>
 <td>用 VASP 计算，MDAPY 为每个构型启动一次 VASP</td>
 <td>VASP 的输入</td>
@@ -2802,7 +2809,7 @@ W_{ab} = -\frac{\partial E}{\partial \varepsilon_{ab}} = \sum_i x_{i,a} F_{i,b},
 \]</div>
 <p>其中 <span class="arithmatex">\(E\)</span> 是总能量，<span class="arithmatex">\(a\)</span> 和 <span class="arithmatex">\(b\)</span> 是笛卡尔方向 x、y、z，<span class="arithmatex">\(x_{i,a}\)</span> 和 <span class="arithmatex">\(F_{i,b}\)</span> 分别是原子 <span class="arithmatex">\(i\)</span> 的位置和它受的力的分量。求和包括所有原子，而且第二个等式只适用于没有周期方向的体系。在上面的表中，<span class="arithmatex">\(\sigma\)</span> 是应力，<span class="arithmatex">\(V\)</span> 是盒子的体积。</p>
 <p>想自己写一个计算器，见<a href="../writing/">编写计算器</a>。</p>
-<!-- translated from e3649ae0787d -->
+<!-- translated from 097d49738e68 -->
 
 
 

@@ -3635,6 +3635,11 @@
 <ul>
 <li>New: <a href="../../dft/dft/"><code>DFT</code></a> reads <a href="../../dft/functionals/#local-pseudopotentials">local pseudopotentials</a>
   in ABINIT's format psp8, such as those of the BLPS library.</li>
+<li>New: <a href="../../dft/orbital-free/">orbital-free DFT</a>. <code>OrbitalFreeDFT</code> computes energies, forces and
+  virials from the density of the electrons alone, with the kinetic functionals of Wang and Teter, of
+  Luo, Karasiev and Trickey, and of Thomas and Fermi with von Weizsäcker's term, on the processor and
+  on GPUs. The last two take electrons at a temperature. It needs local pseudopotentials and is
+  accurate for a few simple metals only. The page compares it with Kohn-Sham DFT for aluminum.</li>
 <li>New: <code>mdapy.properties.defects.relax_dislocation</code> relaxes the <a href="../../properties/flexible-boundary/">core of a dislocation with few
   atoms</a>, for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

@@ -1,0 +1,3083 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An all-in-one Python toolkit for atomistic simulation">
+      
+      
+      
+        <link rel="canonical" href="https://mushroomfire.github.io/mdapy/dev/dft/orbital-free/">
+      
+      
+        <link rel="prev" href="../gpus/">
+      
+      
+        <link rel="next" href="../magnetism/">
+      
+      
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+          <link rel="alternate" href="../../zh/dft/orbital-free/" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Orbital-free DFT - MDAPY</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#orbital-free-dft" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+  This is the documentation of another version of MDAPY than the latest release.
+  <a href="../../.."><strong>Go to the latest.</strong></a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MDAPY" class="md-header__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MDAPY
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Orbital-free DFT
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+
+<div class="md-header__option">
+  <div class="md-select">
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          
+          <li class="md-select__item">
+            <a href="../../zh/dft/orbital-free/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mushroomfire/mdapy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../structures/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Structures
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  DFT
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mlip/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  MLIP
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulation
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../properties/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Properties
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../analysis/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Analysis
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Performance
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/release-notes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MDAPY" class="md-nav__button md-logo" aria-label="MDAPY" data-md-component="logo">
+      
+  <img src="../../assets/mdapy-mark.png" alt="logo">
+
+    </a>
+    MDAPY
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mushroomfire/mdapy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mushroomfire/mdapy
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../getting-started/installation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structures/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structures
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DFT
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DFT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A first calculation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The calculator
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The calculator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The DFT calculator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functionals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pseudopotentials and functionals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../convergence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutoffs, k-points and their errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When the field does not converge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logs, labels and restarts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPUs, memory and precision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orbital-free DFT
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orbital-free DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-functional-is-good-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each functional is good for
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vacuum-and-the-reference-density" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vacuum and the reference density
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#electrons-at-a-temperature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electrons at a temperature
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pseudopotentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pseudopotentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#time-and-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Time and memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../magnetism/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Magnetism
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../electronic-structure/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electronic structure
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../dfpt/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phonons and response
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../slabs/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surfaces and defects
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../hot-electrons/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hot electrons and fast atoms
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it was checked
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mlip/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MLIP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../simulation/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../properties/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Properties
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysis
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../examples/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../performance/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../reference/api/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../about/release-notes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-functional-is-good-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each functional is good for
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vacuum-and-the-reference-density" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vacuum and the reference density
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#electrons-at-a-temperature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Electrons at a temperature
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pseudopotentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pseudopotentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#time-and-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Time and memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="orbital-free-dft">Orbital-free DFT<a class="headerlink" href="#orbital-free-dft" title="Permanent link">&para;</a></h1>
+<p class="runs-on"><strong>Runs on</strong> the processor or a <a href="../../getting-started/installation/#on-a-gpu">GPU</a> · <a href="../verification/#orbital-free-dft">How it was checked</a></p>
+<p>Kohn-Sham DFT computes an orbital for every electron, and its time grows with the cube of
+the number of atoms. Orbital-free DFT keeps only the density of the electrons. Its time
+and memory grow in proportion to the atoms, so that thousands of atoms fit on a
+workstation and there are no k-points to converge.</p>
+<p>The price is the kinetic energy, which must now be a functional of the density as well.
+The known ones are good for a few simple metals and poor for most other materials. Read
+<a href="#what-each-functional-is-good-for">what each functional is good for</a> before you trust a
+number.</p>
+<p><code>OrbitalFreeDFT</code> is a <a href="../../simulation/potentials/calculators/">calculator</a>, so relaxations,
+molecular dynamics and elastic constants use it like any potential. The example computes
+a crystal of aluminum, then melts 256 atoms and averages the radial distribution function
+of the liquid at 1000 K. It takes four minutes on six threads of an Apple M5. The file of
+the <a href="#pseudopotentials">pseudopotential</a> is one that you download:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">RadialDistributionFunction</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.build</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_crystal</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.calculators</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrbitalFreeDFT</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolecularDynamics</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mdapy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">calculator</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span><span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">})</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">crystal</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.05</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">result</span> <span class="o">=</span> <span class="n">calculator</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">crystal</span><span class="p">)</span>  <span class="c1"># -57.898 eV per atom</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">result</span><span class="o">.</span><span class="n">stress</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 3.68 GPa: the lattice constant is 3.985 Å</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">liquid</span> <span class="o">=</span> <span class="n">build_crystal</span><span class="p">(</span><span class="s2">"fcc"</span><span class="p">,</span> <span class="mf">4.23</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s2">"Al"</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">with</span> <span class="n">MolecularDynamics</span><span class="p">(</span><span class="n">liquid</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">timestep</span><span class="o">=</span><span class="mf">0.002</span><span class="p">)</span> <span class="k">as</span> <span class="n">md</span><span class="p">:</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">md</span><span class="o">.</span><span class="n">velocities</span><span class="p">(</span><span class="mf">6000.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1500</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="p">(</span><span class="mf">3000.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">))</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">md</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">3000</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">=</span><span class="s2">"nvt"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">save_every</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">frames</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">frames</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">rdf</span> <span class="o">=</span> <span class="n">RadialDistributionFunction</span><span class="p">(</span><span class="n">cutoff</span><span class="o">=</span><span class="mf">8.0</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">160</span><span class="p">)</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">shells</span> <span class="o">=</span> <span class="p">[</span><span class="n">rdf</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="k">with</span> <span class="n">plot</span><span class="o">.</span><span class="n">style</span><span class="p">():</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="s2">"single"</span><span class="p">)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">shells</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">s</span><span class="o">.</span><span class="n">g</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shells</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"r (Å)"</span><span class="p">)</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"g(r)"</span><span class="p">)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"images/orbital-free-aluminium"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,))</span>
+</code></pre></div>
+<p><img alt="The radial distribution function of liquid aluminum" src="../images/orbital-free-aluminium.png" /></p>
+<p><em>Radial distribution function of liquid aluminum at 1000 K and 2.37 g/cm³, from 6 ps with
+<code>kinetic="wt"</code>.</em></p>
+<h2 id="what-each-functional-is-good-for">What each functional is good for<a class="headerlink" href="#what-each-functional-is-good-for" title="Permanent link">&para;</a></h2>
+<p><code>kinetic</code> chooses the functional of the kinetic energy:</p>
+<table>
+<thead>
+<tr>
+<th><code>kinetic</code></th>
+<th>What it is</th>
+<th>Electron temperature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"wt"</code> (default)</td>
+<td>Wang and Teter: a nonlocal functional with the linear response of the uniform electron gas</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>"lkt"</code></td>
+<td>Luo, Karasiev and Trickey: a generalized gradient approximation</td>
+<td>yes, as LKTF</td>
+</tr>
+<tr>
+<td><code>"tf-vw"</code></td>
+<td>Thomas and Fermi, plus <code>gradient_weight</code> times the term of von Weizsäcker</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>We compared them with Kohn-Sham DFT for aluminum. Both used the same local
+pseudopotential, so the differences come from the kinetic functional alone. <strong>These
+numbers are for aluminum only.</strong> For other elements, make such a comparison yourself, since
+<a href="../dft/"><code>DFT</code></a> reads the same file.</p>
+<table>
+<thead>
+<tr>
+<th>fcc aluminum, LDA</th>
+<th style="text-align: right;">a (Å)</th>
+<th style="text-align: right;">Bulk modulus (GPa)</th>
+<th style="text-align: right;">Vacancy (eV)</th>
+<th style="text-align: right;">(001) surface (J/m²)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kohn-Sham</td>
+<td style="text-align: right;">3.967</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">1.12</td>
+</tr>
+<tr>
+<td><code>"wt"</code></td>
+<td style="text-align: right;">3.985</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">2.73</td>
+</tr>
+<tr>
+<td><code>"lkt"</code></td>
+<td style="text-align: right;">4.066</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">2.15</td>
+<td style="text-align: right;">2.95</td>
+</tr>
+<tr>
+<td><code>"tf-vw"</code></td>
+<td style="text-align: right;">4.049</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: right;">3.29</td>
+<td style="text-align: right;">4.16</td>
+</tr>
+</tbody>
+</table>
+<p><em>The vacancy is one of 108 sites, relaxed at constant volume. The surface is that of 9 layers
+at a = 4.05 Å with 12 Å of vacuum, not relaxed, with the reference density of the crystal for
+<code>"wt"</code>. The Kohn-Sham values of the vacancy (4 × 4 × 4 k-points) and of the surface were not
+converged further.</em></p>
+<table>
+<thead>
+<tr>
+<th>Error of the force, root mean square (eV/Å)</th>
+<th style="text-align: right;">Kohn-Sham force</th>
+<th style="text-align: right;"><code>"wt"</code></th>
+<th style="text-align: right;"><code>"lkt"</code></th>
+<th style="text-align: right;"><code>"tf-vw"</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>crystal, 32 atoms, displaced at random by 0.1 Å along each axis</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.57</td>
+</tr>
+<tr>
+<td>by 0.2 Å</td>
+<td style="text-align: right;">1.17</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">1.09</td>
+</tr>
+<tr>
+<td>by 0.3 Å</td>
+<td style="text-align: right;">2.44</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">1.52</td>
+</tr>
+<tr>
+<td>liquid at 1000 K, 64 atoms, five snapshots</td>
+<td style="text-align: right;">0.64</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">0.76</td>
+</tr>
+</tbody>
+</table>
+<p><em>The snapshots of the liquid come from a simulation with <code>"wt"</code>. The Kohn-Sham forces on them
+used 600 eV and 3 × 3 × 2 k-points. The mean pressure of the five is −3.0 GPa with Kohn-Sham,
+−3.2 with <code>"wt"</code>, −1.5 with <code>"lkt"</code> and −3.6 with <code>"tf-vw"</code>.</em></p>
+<p>From these numbers:</p>
+<ul>
+<li><strong><code>"wt"</code> describes bulk aluminum near its normal density.</strong> Its forces are wrong by a tenth
+  in the crystal and by a fifth in the liquid, where they are too small by 11 %. Use it for the
+  structure and the dynamics of the solid and the liquid.</li>
+<li><strong><code>"lkt"</code> is poor for cold aluminum.</strong> Its forces are wrong by a third to two thirds. It
+  becomes useful for <a href="#electrons-at-a-temperature">hot electrons</a>.</li>
+<li><strong><code>"tf-vw"</code> has force errors about as large as the forces.</strong> It is the simplest model, for
+  comparisons and teaching.</li>
+<li><strong>No functional gives good surfaces</strong>, and the vacancy is too high by a factor of almost two
+  or more.</li>
+<li><strong><code>"wt"</code> is wrong when matter expands</strong>, if its reference density is the mean density. At
+  a = 8 Å it puts the energy of aluminum at −59.4 eV per atom, below the crystal. The next
+  section says what to do.</li>
+</ul>
+<h2 id="vacuum-and-the-reference-density">Vacuum and the reference density<a class="headerlink" href="#vacuum-and-the-reference-density" title="Permanent link">&para;</a></h2>
+<p><code>"wt"</code> refers to a uniform gas of a certain density. By default this is the number of
+electrons over the volume of the cell, which is right for a bulk solid or liquid. With
+vacuum in the cell the mean density no longer means anything. <code>OrbitalFreeDFT</code> then stops
+with an error where the least density is below a thousandth of the mean, and you have to
+pass <code>reference_density</code>, the valence electrons per Å³ of the solid:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">slab_calculator</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="mf">600.0</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">},</span> <span class="n">reference_density</span><span class="o">=</span><span class="mi">12</span> <span class="o">/</span> <span class="mf">3.985</span><span class="o">**</span><span class="mi">3</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
+</code></pre></div>
+<p>The limit of a thousandth was chosen for aluminum. A cell that you stretch a lot can be
+wrong before it is reached. Along a vector of the box that is not periodic, at least 10 Å
+must be empty, as for <a href="../dft/"><code>DFT</code></a>. <code>"lkt"</code> and <code>"tf-vw"</code> have no reference density.</p>
+<h2 id="electrons-at-a-temperature">Electrons at a temperature<a class="headerlink" href="#electrons-at-a-temperature" title="Permanent link">&para;</a></h2>
+<p>With <code>electron_temperature</code>, the energy is the free energy of electrons at that
+temperature, and the forces and the virial are its derivatives. <code>entropy_term</code> of the
+result is −TS. <code>"lkt"</code> then becomes the functional LKTF, and <code>"tf-vw"</code> becomes the
+Thomas-Fermi free energy with the gradient term of Perrot, whose usual
+<code>gradient_weight</code> is 1/9:</p>
+<!-- skip-test -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">OrbitalFreeDFT</span><span class="p">(</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="mf">900.0</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">kinetic</span><span class="o">=</span><span class="s2">"lkt"</span><span class="p">,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">pseudopotentials</span><span class="o">=</span><span class="p">{</span><span class="s2">"Al"</span><span class="p">:</span> <span class="s2">"al.lda.lps"</span><span class="p">},</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">electron_temperature</span><span class="o">=</span><span class="mf">23209.0</span><span class="p">,</span>  <span class="c1"># K, k_B T of 2 eV</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">hot</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">crystal</span><span class="p">,</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"virial"</span><span class="p">))</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">result</span><span class="o">.</span><span class="n">energy</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">entropy_term</span>  <span class="c1"># the internal energy</span>
+</code></pre></div>
+<p>The hotter the electrons, the better the functional. The table compares fcc aluminum at
+4.05 Å with Kohn-Sham DFT and the same pseudopotential:</p>
+<table>
+<thead>
+<tr>
+<th>k<sub>B</sub>T</th>
+<th style="text-align: right;">Pressure, <code>"lkt"</code> (GPa)</th>
+<th style="text-align: right;">Kohn-Sham (GPa)</th>
+<th style="text-align: right;">−TS, <code>"lkt"</code> (eV per atom)</th>
+<th style="text-align: right;">Kohn-Sham (eV per atom)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 eV</td>
+<td style="text-align: right;">4.8</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">−1.17</td>
+<td style="text-align: right;">−1.26</td>
+</tr>
+<tr>
+<td>2 eV</td>
+<td style="text-align: right;">15.2</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">−4.56</td>
+<td style="text-align: right;">−4.95</td>
+</tr>
+<tr>
+<td>5 eV</td>
+<td style="text-align: right;">73.9</td>
+<td style="text-align: right;">74.0</td>
+<td style="text-align: right;">−25.4</td>
+<td style="text-align: right;">−26.0</td>
+</tr>
+</tbody>
+</table>
+<p>There is no upper limit of the temperature, but above a few eV real atoms also lose inner
+electrons, which a pseudopotential keeps frozen. MDAPY warns once above 5 eV. The
+exchange and correlation of the ground state can be replaced by the free energies
+<code>"lda_gdsmfb"</code> and <code>"kdt16"</code>, as <a href="../functionals/#free-energies-for-hot-electrons">in <code>DFT</code></a>.</p>
+<h2 id="pseudopotentials">Pseudopotentials<a class="headerlink" href="#pseudopotentials" title="Permanent link">&para;</a></h2>
+<p>Without orbitals there is no angular momentum, so only a <strong>local</strong> pseudopotential can be
+used. The <a href="../functionals/#local-pseudopotentials">BLPS library</a> has them for Li, Mg, Al,
+Si, P, Ga, As, In and Sb. That a file exists does not mean that a functional describes the
+element well. The files of the folders <code>LDA/real</code> and <code>GGA/real</code> can be read, and UPF files
+without projectors too.</p>
+<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Default</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encut</code></td>
+<td>float64</td>
+<td></td>
+<td>eV</td>
+<td>the energy of the shortest wave on the grid of the density; see below</td>
+</tr>
+<tr>
+<td><code>kinetic</code></td>
+<td>str</td>
+<td><code>"wt"</code></td>
+<td></td>
+<td>the <a href="#what-each-functional-is-good-for">functional of the kinetic energy</a></td>
+</tr>
+<tr>
+<td><code>gradient_weight</code></td>
+<td>float64</td>
+<td>1</td>
+<td></td>
+<td>the weight of the gradient term of <code>"tf-vw"</code>, only with it</td>
+</tr>
+<tr>
+<td><code>pseudopotentials</code></td>
+<td>mapping, str or path-like</td>
+<td><code>MDAPY_PSEUDO_DIR</code></td>
+<td></td>
+<td>local pseudopotentials by element, or a folder of UPF files</td>
+</tr>
+<tr>
+<td><code>functional</code></td>
+<td>str</td>
+<td>that of the files</td>
+<td></td>
+<td>exchange and correlation: <code>"lda_pw"</code>, <code>"lda_pw_mod"</code>, <code>"pbe"</code>, <code>"pbe_pw"</code>, <code>"pbesol"</code>, <code>"pbesol_pw"</code>, and with an electron temperature <code>"lda_gdsmfb"</code>, <code>"kdt16"</code></td>
+</tr>
+<tr>
+<td><code>electron_temperature</code></td>
+<td>float64</td>
+<td><code>None</code></td>
+<td>K</td>
+<td>the temperature of the electrons, with <code>"lkt"</code> and <code>"tf-vw"</code></td>
+</tr>
+<tr>
+<td><code>reference_density</code></td>
+<td>float64</td>
+<td>electrons over volume</td>
+<td>electrons/Å³</td>
+<td>the <a href="#vacuum-and-the-reference-density">density of the gas</a> that <code>"wt"</code> refers to</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>float64</td>
+<td>1e-7</td>
+<td>eV per electron</td>
+<td>the estimated error of the energy at which the minimization stops</td>
+</tr>
+<tr>
+<td><code>max_iterations</code></td>
+<td>int32</td>
+<td>200</td>
+<td></td>
+<td>iterations before it gives up</td>
+</tr>
+<tr>
+<td><code>restart</code></td>
+<td>bool</td>
+<td><code>True</code></td>
+<td></td>
+<td>start from the densities of the last computations</td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>str</td>
+<td><code>"cpu"</code></td>
+<td></td>
+<td><code>"cuda"</code> for a GPU</td>
+</tr>
+<tr>
+<td><code>gpu</code></td>
+<td>int32</td>
+<td>the current one</td>
+<td></td>
+<td>the number of the GPU</td>
+</tr>
+<tr>
+<td><code>log</code></td>
+<td>str, path-like or stream</td>
+<td><code>None</code></td>
+<td></td>
+<td>a file or stream that gets one row per iteration</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The cutoff.</strong> <code>encut</code> is not that of <code>DFT</code>. The density of a Kohn-Sham calculation holds
+waves up to twice the length of its <code>encut</code>. Here the grid itself is chosen, so a value of
+600 eV means about 0.25 Å between its points. For aluminum, 600 eV is converged to 3e-5 eV
+per atom with <code>"wt"</code>. <code>"lkt"</code> needs more: the error is 1e-3 eV per atom at 600 eV and 3e-4
+at 900 eV.</p>
+<p><strong>The tolerance.</strong> With the default, the forces are within about 5e-4 eV/Å and the pressure
+within 3e-3 GPa of the minimum. Use 1e-8 or less for phonons and elastic constants.</p>
+<p><strong>Restarts.</strong> In molecular dynamics each step starts from the last densities, extrapolated,
+which takes about a third of the work. The result then depends on the earlier steps, but
+only within the tolerance. With <code>restart=False</code> it does not.</p>
+<p>The same input gives the same bits at every run on the same device, on the processor for
+any number of threads.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>compute</code> returns <code>energy</code>, <code>forces</code>, <code>virial</code> and, with an electron temperature,
+<code>entropy_term</code>. The mean force on the atoms, a small error of the grid, is taken away from
+the forces. After a computation, <code>calculator.density()</code> returns the density as a
+<a href="../fields/"><code>VolumetricField</code></a> and <code>calculator.last</code> holds:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parts</code></td>
+<td>eV</td>
+<td>the parts of the energy: <code>von_weizsacker</code>, <code>local_kinetic</code>, <code>nonlocal_kinetic</code>, <code>external</code>, <code>hartree</code>, <code>exchange_correlation</code>, <code>ions</code></td>
+</tr>
+<tr>
+<td><code>chemical_potential</code></td>
+<td>eV</td>
+<td>the derivative of the energy with the number of electrons</td>
+</tr>
+<tr>
+<td><code>least_density</code>, <code>largest_density</code></td>
+<td>electrons/Å³</td>
+<td>the extremes of the density</td>
+</tr>
+<tr>
+<td><code>reference_density</code></td>
+<td>electrons/Å³</td>
+<td>the one used, with <code>"wt"</code></td>
+</tr>
+<tr>
+<td><code>grid</code></td>
+<td></td>
+<td>the points along each vector</td>
+</tr>
+<tr>
+<td><code>electrons</code></td>
+<td></td>
+<td>the valence electrons of the cell</td>
+</tr>
+<tr>
+<td><code>residual</code></td>
+<td>eV per electron</td>
+<td>the estimated error of the energy</td>
+</tr>
+<tr>
+<td><code>iterations</code>, <code>transforms</code></td>
+<td></td>
+<td>iterations and Fourier transforms of the minimization</td>
+</tr>
+<tr>
+<td><code>started_from</code></td>
+<td></td>
+<td>how many earlier densities it started from, 0 for the atoms</td>
+</tr>
+<tr>
+<td><code>net_force</code></td>
+<td>eV/Å</td>
+<td>the sum of the forces before the mean was taken away</td>
+</tr>
+</tbody>
+</table>
+<h2 id="time-and-memory">Time and memory<a class="headerlink" href="#time-and-memory" title="Permanent link">&para;</a></h2>
+<p>Measured for aluminum on an NVIDIA V100 with 32 GB:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Atoms</th>
+<th style="text-align: right;">Grid</th>
+<th style="text-align: right;">First calculation (s)</th>
+<th style="text-align: right;">Step of dynamics (s)</th>
+<th style="text-align: right;">GPU memory (GiB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"wt"</code>, 600 eV</td>
+<td style="text-align: right;">2,048</td>
+<td style="text-align: right;">140³</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">270³</td>
+<td style="text-align: right;">0.54</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align: right;">108,000</td>
+<td style="text-align: right;">486³</td>
+<td style="text-align: right;">4.3</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">10.3</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align: right;">256,000</td>
+<td style="text-align: right;">648³</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">24.4</td>
+</tr>
+<tr>
+<td><code>"lkt"</code>, 900 eV</td>
+<td style="text-align: right;">2,048</td>
+<td style="text-align: right;">160³</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">0.49</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">320³</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">3.9</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align: right;">108,000</td>
+<td style="text-align: right;">600³</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7.3</td>
+<td style="text-align: right;">25.8</td>
+</tr>
+</tbody>
+</table>
+<p><em>Energy, forces and virial of a crystal displaced at random by 0.05 Å along each axis. The step
+is the mean of ten steps of 2 fs, started from the crystal with velocities of 900 K.</em></p>
+<p>The memory is 96 bytes for each point of the grid with <code>"wt"</code> and 128 with <code>"lkt"</code>, which is
+about 0.1 GB for 1000 atoms of aluminum at 600 eV and 0.25 GB with <code>"lkt"</code> at 900 eV. On the
+processor, four threads of an Apple M5 take 0.14 s for the first calculation of 256 atoms with
+<code>"wt"</code> at 600 eV, and 1.1 s for 2,048 atoms.</p>
+<h2 id="definition">Definition<a class="headerlink" href="#definition" title="Permanent link">&para;</a></h2>
+<p>The density n = φ² minimizes</p>
+<div class="arithmatex">\[
+F[n] = T_s[n] + \int v_\text{ext}\, n + E_H[n] + E_{xc}[n] + E_{II}
+\]</div>
+<p>at a given number of electrons. The kinetic energies are, with C = (3/10)(3π²)<sup>2/3</sup>
+in hartree units,</p>
+<div class="arithmatex">\[
+T_\text{vW} = \tfrac12 \int |\nabla \varphi|^2 , \qquad
+T_\text{TF} = C \int n^{5/3} , \qquad
+T_\text{LKT} = T_\text{vW} + C \int \frac{n^{5/3}}{\cosh(1.3\, s)} ,
+\]</div>
+<p>with s = |∇n| / (2 (3π²)<sup>1/3</sup> n<sup>4/3</sup>), and</p>
+<div class="arithmatex">\[
+T_\text{WT} = T_\text{TF} + T_\text{vW} +
+\frac{4C}{5} \iint n^{5/6}(\mathbf r)\, G(\mathbf r - \mathbf r')\, n^{5/6}(\mathbf r') ,
+\qquad
+G(\eta) = \frac{1}{F(\eta)} - 3\eta^2 - 1 ,
+\]</div>
+<p>where F is the Lindhard function, equal to 1 at η = 0, and η = q / 2k<sub>F</sub> of the
+reference density. At a temperature, C n<sup>5/3</sup> becomes the free energy of the
+uniform gas and the gradient terms take the coefficients of Perrot, for <code>"lkt"</code> as in the
+paper of LKTF.</p>
+<p>φ lives on all points of the grid, and L-BFGS minimizes the energy at a fixed number of
+electrons, preconditioned with the response of the uniform gas. The structure factors and
+the electrostatic energy of the ions use B-splines of order 10 on the same grid. The
+forces and the virial are the derivatives of the energy that is minimized, and with the
+default reference density the virial includes its change with the volume.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>an argument out of range, or that does not belong to the chosen <code>kinetic</code>; no GPU part with <code>device="cuda"</code></td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>a pseudopotential is missing, has projectors or a core charge, or the files of a cell were made with different functionals and <code>functional</code> is not given</td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>less than 10 Å are empty along a vector that is not periodic</td>
+</tr>
+<tr>
+<td><code>MissingProperty</code></td>
+<td>the system has no <code>element</code> column</td>
+</tr>
+<tr>
+<td><code>CalculationFailed</code></td>
+<td>the minimization did not converge in <code>max_iterations</code>, or there is vacuum and no <code>reference_density</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>"wt"</code>: <a href="../../reference/references/#wang1992">Wang and Teter (1992)</a>.</li>
+<li><code>"lkt"</code>: <a href="../../reference/references/#luo2018">Luo, Karasiev and Trickey (2018)</a>, at a
+  temperature <a href="../../reference/references/#luo2020">Luo, Karasiev and Trickey (2020)</a>.</li>
+<li>The gradient term at a temperature: <a href="../../reference/references/#perrot1979">Perrot (1979)</a>.</li>
+<li>The pseudopotentials: <a href="../../reference/references/#huang2008">Huang and Carter (2008)</a>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../gpus/" class="md-footer__link md-footer__link--prev" aria-label="Previous: GPUs, memory and precision">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                GPUs, memory and precision
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../magnetism/" class="md-footer__link md-footer__link--next" aria-label="Next: Magnetic states and first moments">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Magnetic states and first moments
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022–2026 Yongchao Wu · MPL-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.top", "navigation.prune", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -97,6 +97,7 @@ it first. The links below are the Markdown of the pages.
 - [When the field does not converge](https://mushroomfire.github.io/mdapy/dev/dft/scf.md): If a self-consistent field has not converged after `max_iterations` steps, MDAPY raises `CalculationFailed`, and the message contains the last energies.
 - [Logs, labels and restarts](https://mushroomfire.github.io/mdapy/dev/dft/logs.md): The DFT leaves three kinds of record.
 - [GPUs, memory and precision](https://mushroomfire.github.io/mdapy/dev/dft/gpus.md): A single GPU is enough for most calculations.
+- [Orbital-free DFT](https://mushroomfire.github.io/mdapy/dev/dft/orbital-free.md): Kohn-Sham DFT computes an orbital for every electron, and its time grows with the cube of the number of atoms.
 
 ## DFT: Magnetism
 

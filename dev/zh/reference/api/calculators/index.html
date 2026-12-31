@@ -2054,6 +2054,45 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.OrbitalFreeDFT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OrbitalFreeDFT
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="OrbitalFreeDFT">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.OrbitalFreeDFT.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.OrbitalFreeDFT.density" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        density
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3035,6 +3074,45 @@
     <span class="md-ellipsis">
       
         compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.OrbitalFreeDFT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OrbitalFreeDFT
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="OrbitalFreeDFT">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.OrbitalFreeDFT.compute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        compute
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mdapy.calculators.OrbitalFreeDFT.density" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        density
       
     </span>
   </a>
@@ -9870,6 +9948,607 @@ pseudopotential is missing.</p>
                 <p>If the self-consistent field does not converge, or converges with
 spin to an absolute magnetization above its electrons, where its
 steps ran away.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mdapy.calculators.OrbitalFreeDFT" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">OrbitalFreeDFT</span>
+
+
+<a href="#mdapy.calculators.OrbitalFreeDFT" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">OrbitalFreeDFT</span><span class="p">(</span><span class="n">encut</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">kinetic</span><span class="o">=</span><span class="s1">'wt'</span><span class="p">,</span> <span class="n">gradient_weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pseudopotentials</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">functional</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">electron_temperature</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reference_density</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-07</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">restart</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Calculator (mdapy.calculators._base.Calculator)" href="#mdapy.calculators.Calculator">Calculator</a></code></p>
+
+
+
+        <p>Energies, forces and virials from orbital-free density functional
+theory: the density of the electrons is minimized alone, without orbitals,
+with a functional of the density for their kinetic energy, on the processor or
+a GPU. The time and the memory grow in proportion to the atoms.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>encut</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The kinetic energy in eV of the shortest wave that the grid of the density
+holds along each vector of the box. Not the <code>encut</code> of <code>DFT</code>,
+whose density holds waves of twice the length of its cutoff.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kinetic</code>
+            </td>
+            <td>
+                  <code>(&#39;wt&#39;, &#39;lkt&#39;, &#39;tf-vw&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The functional of the kinetic energy: <code>"wt"</code> of Wang and Teter, with
+the linear response of the uniform electron gas; <code>"lkt"</code> of Luo,
+Karasiev and Trickey, a generalized gradient approximation; <code>"tf-vw"</code>
+of Thomas and Fermi with <code>gradient_weight</code> times the term of von
+Weizsäcker. Default <code>"wt"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;wt&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gradient_weight</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The share of von Weizsäcker's term in <code>"tf-vw"</code>, only with it.
+Default 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>pseudopotentials</code>
+            </td>
+            <td>
+                  <code>mapping or <span title="str">str</span> or path - like</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Local pseudopotentials in psp8 or UPF by element, or a folder with one
+UPF file of each element, as those of <code>DFT</code>. Default the environment
+variable <code>MDAPY_PSEUDO_DIR</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>functional</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exchange and correlation: <code>"lda_pw"</code>, <code>"lda_pw_mod"</code>, <code>"pbe"</code>,
+<code>"pbe_pw"</code>, <code>"pbesol"</code>, <code>"pbesol_pw"</code>, or for electrons at an
+<code>electron_temperature</code>, which they need, <code>"lda_gdsmfb"</code> or
+<code>"kdt16"</code>, as in <code>DFT</code>. Default that of the pseudopotentials.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>electron_temperature</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The temperature of the electrons in K, with <code>"lkt"</code> and <code>"tf-vw"</code>:
+the energy is then their free energy, and the forces and the virial its
+derivatives. Default none, the ground state.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>reference_density</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The density in electrons/Å³ of the uniform gas whose response
+<code>"wt"</code> has. Default the electrons of the cell over its volume; a
+cell with vacuum needs one, that of the solid.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>tolerance</code>
+            </td>
+            <td>
+                  <code>float64</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The minimization stops when its estimate of the error of the energy
+is below this, in eV per electron. Default 1e-7.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1e-07</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_iterations</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The iterations of the minimization before it fails. Default 200.</p>
+              </div>
+            </td>
+            <td>
+                  <code>200</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>restart</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether a computation starts from the densities of the last ones,
+extrapolated, where the atoms moved little, as in dynamics. Default
+True.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code>(&#39;cpu&#39;, &#39;cuda&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where to compute; <code>"cuda"</code> is a GPU of NVIDIA or AMD. Default
+<code>"cpu"</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;cpu&#34;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>gpu</code>
+            </td>
+            <td>
+                  <code>int32</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The number of the GPU. Default the current one.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> or path - like or stream</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A file or a stream with <code>write</code> that takes a row for each iteration.
+Default none.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="mdapy.calculators.OrbitalFreeDFT.last">last</span></code></td>
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What the last computation gave besides its result: <code>grid</code>; <code>parts</code>
+of the energy in eV; <code>chemical_potential</code> in eV; <code>least_density</code>
+and <code>largest_density</code> in electrons/Å³; <code>reference_density</code>;
+<code>residual</code>, the estimated error in eV per electron; <code>iterations</code>;
+<code>transforms</code>, the Fourier transforms of the minimization;
+<code>started_from</code>, the number of earlier densities it started from;
+and <code>net_force</code> in eV/Å, the sum of the forces that was taken away.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For arguments that do not go together or are out of range.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.calculators.OrbitalFreeDFT.compute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute</span>
+
+
+<a href="#mdapy.calculators.OrbitalFreeDFT.compute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">compute</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">properties</span><span class="o">=</span><span class="p">(</span><span class="s1">'energy'</span><span class="p">,</span> <span class="s1">'forces'</span><span class="p">),</span> <span class="o">*</span><span class="p">,</span> <span class="n">neighbors</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Computes the energy, the forces and the virial of a cell.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>system</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="System (mdapy.core.system.System)" href="../structures/#mdapy.System">System</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>With an <code>element</code> column. Along a vector of the box that is not
+periodic, at least 10 Å must be empty.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>properties</code>
+            </td>
+            <td>
+                  <code>iterable of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Of <code>energy</code>, <code>forces</code> and <code>virial</code>; the energy and the forces
+always come.</p>
+              </div>
+            </td>
+            <td>
+                  <code>(&#39;energy&#39;, &#39;forces&#39;)</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>neighbors</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="NeighborList (mdapy.neighbor._neighbor_list.NeighborList)" href="../structures/#mdapy.NeighborList">NeighborList</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Not used.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculatorResult
+
+
+  
+      dataclass
+   (mdapy.calculators._base.CalculatorResult)" href="#mdapy.calculators.CalculatorResult">CalculatorResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The energy in eV, with an electron temperature the free energy and
+its <code>entropy_term</code>; the forces in eV/Å, and the virial in eV when
+asked; its <code>info</code> holds the parameters as <code>orbital_free</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="UserWarning">UserWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Once, if the electrons are hotter than the frozen cores of the
+pseudopotentials allow for.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the box has too little empty space along a vector that is not
+periodic, or a pseudopotential is missing or has projectors.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MissingProperty (mdapy.errors.MissingProperty)" href="../utilities/#mdapy.errors.MissingProperty">MissingProperty</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the system lacks the element column.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CalculationFailed (mdapy.errors.CalculationFailed)" href="../utilities/#mdapy.errors.CalculationFailed">CalculationFailed</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the minimization does not converge, or if there is vacuum in the
+cell and no <code>reference_density</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mdapy.calculators.OrbitalFreeDFT.density" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">density</span>
+
+
+<a href="#mdapy.calculators.OrbitalFreeDFT.density" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">density</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The density of the electrons of the last computation.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>VolumetricField</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Electrons per Å³ on the grid; its integral is the number of
+valence electrons.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidParameter (mdapy.errors.InvalidParameter)" href="../utilities/#mdapy.errors.InvalidParameter">InvalidParameter</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Before a computation.</p>
               </div>
             </td>
           </tr>

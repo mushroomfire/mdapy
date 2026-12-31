@@ -2793,6 +2793,14 @@ the top of the page finds any name.</p>
 <td>the electron localization function of Becke and Edgecombe, from the kinetic energy density of the bands, near 1 where electrons pair, ½ in the uniform gas: <code>ElectronicStructure.elf()</code>. See <a href="../../dft/fields/#definition">Densities and potentials on the grid</a></td>
 </tr>
 <tr>
+<td>orbital-free DFT</td>
+<td>density functional theory of the density of the electrons alone, whose kinetic energy is a functional of the density too, without orbitals: <code>OrbitalFreeDFT</code>. See <a href="../../dft/orbital-free/">Orbital-free DFT</a></td>
+</tr>
+<tr>
+<td>reference density</td>
+<td>of the kinetic functional of Wang and Teter, <code>OrbitalFreeDFT(reference_density=...)</code>: the density of the uniform electron gas whose linear response it has, by default the electrons of the cell over its volume</td>
+</tr>
+<tr>
 <td>free energy of exchange and correlation</td>
 <td>of hot electrons, <code>DFT(functional="kdt16", electron_temperature=...)</code>: at each point that of the uniform electron gas at the density there and the temperature of the electrons (<code>"lda_gdsmfb"</code>, Groth et al. 2017) or with the gradient of the density too (<code>"kdt16"</code>, Karasiev et al. 2018), with an entropy of its own, <code>last["xc_entropy"]</code>. See <a href="../../dft/functionals/#free-energies-for-hot-electrons">Free energies for hot electrons</a></td>
 </tr>

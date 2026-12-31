@@ -898,6 +898,8 @@
       
         
       
+        
+      
     
     
     
@@ -2059,6 +2061,7 @@
 <li><strong><a href="scf/">自洽迭代不收敛怎么办</a></strong> 先改哪个参数，不行再试什么。<code>preconditioner</code>、<code>mixing</code>、<code>rescue</code></li>
 <li><strong><a href="logs/">日志、标签与续算</a></strong> 通过日志文件了解计算进展，从以前算好的基态接着算。<code>log</code>、<code>save</code>、<code>start</code></li>
 <li><strong><a href="gpus/">GPU、显存与精度</a></strong> 用多块 GPU 分担一个或多个晶胞，让大晶胞放得进显存。<code>comm</code>、<code>precision</code></li>
+<li><strong><a href="orbital-free/">无轨道 DFT</a></strong> 只用电子密度，计算简单金属的几千个原子。<code>OrbitalFreeDFT</code></li>
 </ul>
 </div>
 <h2 id="magnetism">磁性<a class="headerlink" href="#magnetism" title="Permanent link">&para;</a></h2>
@@ -2144,7 +2147,7 @@ flowchart TB
 </ul>
 <h2 id="what-comes-out">输出结果<a class="headerlink" href="#what-comes-out" title="Permanent link">&para;</a></h2>
 <p>DFT 的结果与势函数的结果形式相同，所以用法也相同，可以用于<a href="../simulation/minimize/">能量最小化</a>、<a href="../simulation/running/">分子动力学</a>、<a href="../properties/">性质计算</a>和<a href="../mlip/">训练集</a>。电子结构的结果有两种：表格和数组可以直接<a href="../analysis/visualization/plots/">画图</a>，<code>VolumetricField</code> 网格数据可以画成<a href="../analysis/isosurface/">等值面</a>，也可以写入文件。<a href="../examples/dft-potential/">从 DFT 得到势函数</a>这个例子从准备结构、标注开始，一直做到训练出势函数。</p>
-<!-- translated from ec6f85cdb2c2 -->
+<!-- translated from b2c0860afa5b -->
 
 
 

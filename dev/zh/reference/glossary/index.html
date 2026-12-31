@@ -2793,6 +2793,14 @@
 <td>Becke 和 Edgecombe 的电子局域化函数，由能带的动能密度得到，电子配对处接近 1，均匀电子气中为 ½：<code>ElectronicStructure.elf()</code>。见<a href="../../dft/fields/#definition">网格上的密度与势</a></td>
 </tr>
 <tr>
+<td>无轨道 DFT（orbital-free DFT）</td>
+<td>只以电子密度为变量的密度泛函理论，动能也是密度的泛函，不需要轨道：<code>OrbitalFreeDFT</code>。见<a href="../../dft/orbital-free/">无轨道 DFT</a></td>
+</tr>
+<tr>
+<td>参考密度（reference density）</td>
+<td>Wang-Teter 动能泛函的参数 <code>OrbitalFreeDFT(reference_density=...)</code>：泛函的线性响应取自这个密度的均匀电子气，默认为晶胞的电子数除以体积</td>
+</tr>
+<tr>
 <td>交换关联自由能（free energy of exchange and correlation）</td>
 <td>热电子的 <code>DFT(functional="kdt16", electron_temperature=...)</code>：每点取该处密度和电子温度下均匀电子气的值（<code>"lda_gdsmfb"</code>，Groth 等 2017），或同时含密度梯度（<code>"kdt16"</code>，Karasiev 等 2018），并带自身的熵 <code>last["xc_entropy"]</code>。见<a href="../../dft/functionals/#free-energies-for-hot-electrons">热电子的自由能</a></td>
 </tr>
@@ -4660,7 +4668,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 487337f38a4a -->
+<!-- translated from 63e5203ca3be -->
 
 
 

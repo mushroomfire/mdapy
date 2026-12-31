@@ -14263,9 +14263,14 @@ is on <a href="../orbital-free/#what-each-functional-is-good-for">the page of th
 <td>1e-7 hartree/bohr; 3e-6 hartree</td>
 </tr>
 <tr>
-<td>the second derivative of <code>"wt"</code> with a small wave in the uniform gas</td>
+<td>the second derivative of <code>"wt"</code> and <code>"wgc"</code> with a small wave in the uniform gas</td>
 <td>Lindhard's response at four wave lengths</td>
 <td>2e-6, relative</td>
+</tr>
+<tr>
+<td>the nonlocal energy of <code>"wgc"</code></td>
+<td>a sum over all pairs of points with the kernel at the density of each pair</td>
+<td>what differs is of the third order in the density, as the expansion leaves out</td>
 </tr>
 <tr>
 <td>the free energy and the entropy of the uniform gas, for k<sub>B</sub>T from 1e-4 to 1e4 hartree</td>
@@ -14322,6 +14327,12 @@ distorted cell of four atoms.</p>
 <p>They took the parametrization of Perdew and Zunger for the correlation of the electron gas, MDAPY
 that of Perdew and Wang. This moves the energy of the crystal by 0.027 eV per atom, and the lattice
 constant and the bulk modulus by no more than 1e-4 Å and 0.1 GPa.</p>
+<p>For <code>"wgc"</code>, Qiu et al. give a vacancy of 0.7947 eV, and MDAPY 0.793 eV with 107 atoms.
+<strong>The lattice constants differ</strong>: theirs is 3.9725 Å, that of MDAPY 3.9690 Å. We do not know
+why. In MDAPY the volume of zero pressure is that of least energy. A finer grid, another γ
+between 2.2 and 3.2 and a fixed reference density do not give their number. It is found when
+the virial leaves out how the expansion about the reference density changes with the volume,
+but the vacancy at that lattice constant is then 0.800 eV, farther from theirs.</p>
 
 
 

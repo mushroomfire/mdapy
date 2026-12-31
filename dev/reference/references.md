@@ -2175,6 +2175,12 @@ femtosecond thermionic emission, *Phys. Rev. B* **50**, 8016 (1994).
 [doi:10.1103/PhysRevB.50.8016](https://doi.org/10.1103/PhysRevB.50.8016)
 { #wang1994 }
 
+**Wang et al. (1999).** Y. A. Wang, N. Govind and E. A. Carter, Orbital-free kinetic-energy
+density functionals with a density-dependent kernel, *Phys. Rev. B* **60**, 16350 (1999);
+erratum *Phys. Rev. B* **64**, 089903 (2001).
+[doi:10.1103/PhysRevB.60.16350](https://doi.org/10.1103/PhysRevB.60.16350)
+{ #wang1999 }
+
 **Wang et al. (1995).** J. Wang, J. Li, S. Yip, S. Phillpot and D. Wolf, Mechanical
 instabilities of homogeneous crystals, *Phys. Rev. B* **52**, 12627 (1995).
 [doi:10.1103/PhysRevB.52.12627](https://doi.org/10.1103/PhysRevB.52.12627)

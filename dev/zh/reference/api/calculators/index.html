@@ -10025,12 +10025,14 @@ whose density holds waves of twice the length of its cutoff.</p>
                 <code>kinetic</code>
             </td>
             <td>
-                  <code>(&#39;wt&#39;, &#39;lkt&#39;, &#39;tf-vw&#39;)</code>
+                  <code>(&#39;wt&#39;, &#39;wgc&#39;, &#39;lkt&#39;, &#39;tf-vw&#39;)</code>
             </td>
             <td>
               <div class="doc-md-description">
                 <p>The functional of the kinetic energy: <code>"wt"</code> of Wang and Teter, with
-the linear response of the uniform electron gas; <code>"lkt"</code> of Luo,
+the linear response of the uniform electron gas; <code>"wgc"</code> of Wang,
+Govind and Carter, whose kernel depends on the density, for defects and
+surfaces of crystals of simple metals; <code>"lkt"</code> of Luo,
 Karasiev and Trickey, a generalized gradient approximation; <code>"tf-vw"</code>
 of Thomas and Fermi with <code>gradient_weight</code> times the term of von
 Weizsäcker. Default <code>"wt"</code>.</p>
@@ -10122,7 +10124,7 @@ derivatives. Default none, the ground state.</p>
             <td>
               <div class="doc-md-description">
                 <p>The density in electrons/Å³ of the uniform gas whose response
-<code>"wt"</code> has. Default the electrons of the cell over its volume; a
+<code>"wt"</code> and <code>"wgc"</code> have. Default the electrons of the cell over its volume; a
 cell with vacuum needs one, that of the solid.</p>
               </div>
             </td>
@@ -10480,8 +10482,9 @@ periodic, or a pseudopotential is missing or has projectors.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the minimization does not converge, or if there is vacuum in the
-cell and no <code>reference_density</code>.</p>
+                <p>If the minimization does not converge, if the energy of <code>"wgc"</code> has
+no minimum, or if there is vacuum in the cell and no
+<code>reference_density</code>.</p>
               </div>
             </td>
           </tr>

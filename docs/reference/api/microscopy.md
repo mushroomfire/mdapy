@@ -22,6 +22,12 @@ The names of this page are in `mdapy.analysis.microscopy`.
 
 ::: mdapy.analysis.microscopy.Scan
 
+## Diffraction contrast
+
+::: mdapy.analysis.microscopy.DiffractionContrast
+
+::: mdapy.analysis.microscopy.ContrastWave
+
 ## Lens and sample
 
 ::: mdapy.analysis.microscopy.Lens

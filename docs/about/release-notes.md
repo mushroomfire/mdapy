@@ -4,6 +4,13 @@
 
 - New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
   in ABINIT's format psp8, such as those of the BLPS library.
+- New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
+  atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
+  cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A
+  few hundred atoms and 10 to 20 calculations of the forces give a core that otherwise needs
+  thousands of atoms. The result is a `RelaxedDislocationResult`. `dislocation_cylinder` takes
+  `force_constants`, which shift the sublattices of crystals such as diamond. Its box is wider by
+  one Burgers vector, so that [DFT](../dft/dft.md) finds the 10 Å of vacuum that it needs.
 - [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more
   the fewer the atoms: on one GCD of an MI250X in mixed precision, a step of 8,192 atoms takes
   1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).
@@ -22,11 +29,22 @@
   high-resolution images as a `Micrograph` through a `Lens` with aberrations, aperture, partial
   coherence and noise, and the `DiffractionPattern` for every thickness. `ConvergentBeamDiffraction`
   computes patterns of a focused beam, and `specimen` cuts and turns a block of any crystal for the beam.
+- New: [positron lifetimes](../properties/positron-lifetimes.md). `positron_lifetime` computes how long
+  a positron lives in a crystal, a vacancy or a void, for the atoms of any system up to large cells of
+  molecular dynamics, from the electrons of free atoms, on the processor and on NVIDIA and AMD GPUs. It
+  offers six functionals. The `PositronLifetimeResult` holds the share of each atom, of each element
+  and of the cores in the annihilation, and the density of the positron. `positron_trapping` gives the
+  spectrum of a sample with several kinds of traps by the standard trapping model, as a
+  `PositronTrappingResult`.
 - New: [scanning transmission electron microscopy](../analysis/scanning-microscopy.md).
   `ScanningMicroscopy` moves a focused probe over a sample and returns a `Scan` with the images of ring
   detectors (BF, ABF, HAADF), the phase from the center of mass (iCOM) or from a segmented `Detector`
   (iDPC), and on request the diffraction pattern at every point (4D-STEM), on the processor and on
   NVIDIA and AMD GPUs.
+- New: [diffraction contrast](../analysis/diffraction-contrast.md) of dislocations, loops, faults and
+  grains. `DiffractionContrast` follows a few beams through a sample of millions of atoms, on the
+  processor and on NVIDIA and AMD GPUs, and its `ContrastWave` returns bright-field, dark-field and
+  weak-beam images, with the absorption by the vibrations of the atoms.
 - New: `mdapy.elements.electron_form_factors` takes `parametrization="lobato"`, the scattering factors
   of [Lobato et al. (2026)](../reference/references.md#lobato2026) for H to Og at any angle.
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128

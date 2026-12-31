@@ -239,6 +239,10 @@ the top of the page finds any name.
 | Huang–Rhys factor | of an optical transition of a defect: the mean number of phonons it makes at 0 K, the sum over the modes of E q²/2ħ²: `HuangRhysResult.total`, from `huang_rhys`, that of each mode `partial`. See [Luminescence of defects](../properties/luminescence.md) |
 | Debye–Waller factor | of an optical transition: the part of the zero-phonon line in the spectral function, exp(−S) at 0 K with the Huang–Rhys factor S: `HuangRhysResult.debye_waller()`; its part in the luminescence, where each photon counts with the cube of its energy, is larger, `LineshapeResult.zero_phonon_weight` |
 | zero-phonon line | the line of an optical transition that makes no phonon (eV) |
+| positron lifetime | the mean time until a positron in a solid annihilates with an electron (ps), longer where the electrons are fewer, as in a vacancy: `PositronLifetimeResult.lifetime`, from `positron_lifetime`. See [Positron lifetimes](../properties/positron-lifetimes.md) |
+| superposition of atoms | the electron density and the potential of a solid as the sum of those of its free atoms; `positron_lifetime` finds the state of the positron in them |
+| enhancement factor | the electron density at a positron over that without it, which its attraction raises: a function of the density and its gradient, given by the `functional` of `positron_lifetime` |
+| trapping rate | of positrons in the traps of a kind: the concentration of the traps times their specific trapping rate (1/ns): `rates` of `positron_trapping` |
 | ΔQ, ΔR | between the structures of two electronic states: the root of the sum of the squares of the displacements, with (amu<sup>1/2</sup> Å) and without (Å) the mass of each atom as weight: `DisplacementResult.delta_q` and `delta_r`, from `configuration_displacement` |
 | configuration coordinate diagram | the energies of two electronic states along the straight path between their structures, against the mass-weighted distance Q (amu<sup>1/2</sup> Å): `ConfigurationCoordinateResult`, from `configuration_coordinate` |
 | activation volume | of a thermally activated event, such as the jump of a vacancy: the tensor S ΔP of the compliance and the change of the elastic dipole from the initial state to the saddle point, (3, 3) (Å³), by whose product with a stress the barrier falls: `ActivationVolumeResult.volume`, from `activation_volume` |
@@ -367,6 +371,8 @@ the top of the page finds any name.
 | gamma surface | The energy per area of a crystal slipped along a plane by every vector in it, the atoms relaxed along the normal: the generalized stacking fault energy as a map; `gamma_surface`. |
 | Peierls stress | The shear stress that moves a straight dislocation through the crystal at 0 K; the Peierls energy is the barrier to the next row of atoms without stress. `peierls_nabarro` gives their order of magnitude. |
 | width of a dislocation core | The distance between the places where the disregistry reaches a quarter and three quarters of the Burgers vector. |
+| flexible boundary | The outer atoms of a cell with a dislocation are not fixed but follow the inner ones as those of an infinite harmonic crystal would; `relax_dislocation`. |
+| lattice Green function | The displacement of each atom of a harmonic crystal under a force on another atom, the inverse of the force constants. |
 | family of Burgers vectors | The Burgers vectors of one kind, the same in any order and sign of their components, such as `1/2<110>` or `1/6<112>`. |
 | CA file | OVITO's crystal analysis file: the box, the structures and their families of Burgers vectors, the crystal clusters, the dislocation lines with their junctions and the defect mesh, as `DislocationResult.write` writes it and `read_dislocations` reads it. |
 | form factor | how strongly an atom scatters X-rays at a wave number, about its number of electrons at q = 0 and falling with q; `xray_form_factors` |
@@ -413,6 +419,11 @@ the top of the page finds any name.
 | HAADF, ABF | the images of a high-angle annular dark-field detector, on which heavy atoms are bright, and of an annular bright-field detector inside the disk of the probe, on which light atoms show too; `Scan.image` |
 | iCOM, iDPC | the phase of the sample integrated from the center of mass of the electrons behind it, or from the differences between the segments of a detector; `Scan.phase` |
 | 4D-STEM | the diffraction pattern at every point of a scan; `Scan.patterns` |
+| diffraction contrast | the contrast of defects in images from one beam of a crystal: the bent planes around a defect diffract more or fewer electrons; `DiffractionContrast` |
+| two-beam condition | a tilt of the crystal at which only the transmitted beam and one reflection are strong; `DiffractionContrast.reflections` |
+| excitation error | the distance s of a reflection from the Ewald sphere along the zone axis in 1/Å, positive inside the sphere, 0 at the Bragg condition; `excitation_error` |
+| extinction distance | the thickness over which the electrons go from the transmitted beam to a reflection and back at the Bragg condition; `DiffractionContrast.extinction_distance` |
+| weak-beam method | a dark-field image of a reflection with a large excitation error, in which only the strongly bent planes close to a dislocation are bright |
 | frozen phonons | the average of the intensities over arrangements of vibrating atoms, each standing still while an electron passes; `vibrations`, or frames of a simulation |
 
 ## Pictures

@@ -129,7 +129,7 @@ with plot.style():
 
 *左：金晶体沿 [001]、300 kV 下，透射束和三类斑点中各一个斑点所占的电子份额，电子在各束之间来回转移。中、右：硅沿 [111]、200 kV、厚 300 Å 的会聚束花样，范围到 2 1/Å，对数标度。原子像室温下那样振动时，圆盘之间也有散射电子。*
 
-`ConvergentBeamDiffraction(lens, voltage=200, position=None, ...)` 把电子束聚焦在 `position` 上，即该点从盒子一角算起的 x 和 y，单位 Å，默认在正中。透镜的 `aperture` 是会聚半角，`defocus` 从入射面算起。这里的电子束是相干的，所以两个展宽必须为零。
+`ConvergentBeamDiffraction(lens, voltage=200, position=None, ...)` 把电子束聚焦在 `position` 上，即该点从盒子一角算起的 x 和 y，单位 Å，默认在正中。透镜的 `aperture` 是会聚半角，`defocus` 是焦点在入射面以下的深度。这里的电子束是相干的，所以两个展宽必须为零。
 
 ## 热运动 { #thermal-motion }
 
@@ -247,4 +247,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 373e62f4cc6a -->
+<!-- translated from 275efa311fb5 -->

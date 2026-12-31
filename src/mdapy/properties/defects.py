@@ -67,6 +67,12 @@ from mdapy.properties._peierls_nabarro import (
     PeierlsNabarroResult,
     peierls_nabarro,
 )
+from mdapy.properties._positron import (
+    PositronLifetimeResult,
+    PositronTrappingResult,
+    positron_lifetime,
+    positron_trapping,
+)
 
 __all__ = [
     "ActivationVolumeResult",
@@ -85,6 +91,8 @@ __all__ = [
     "InterstitialResult",
     "LineshapeResult",
     "PeierlsNabarroResult",
+    "PositronLifetimeResult",
+    "PositronTrappingResult",
     "StackingFaultResult",
     "SurfaceResult",
     "TransitionLevelsResult",
@@ -103,6 +111,8 @@ __all__ = [
     "huang_rhys",
     "interstitial_formation_energy",
     "peierls_nabarro",
+    "positron_lifetime",
+    "positron_trapping",
     "stacking_fault_energy",
     "stacking_fault_free_energy",
     "surface_energy",

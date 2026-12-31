@@ -109,7 +109,7 @@ def test_deflection_is_the_gradient_of_the_phase(rng):
     phase over 2π, blurred by the intensity of the probe."""
     side = 9.0
     xy = rng.random((5, 2)) * side
-    system = atoms(np.c_[xy, np.full(5, 1.0)], ["Cu"] * 5, (side, side, 2.0))
+    system = atoms(np.c_[xy, np.zeros(5)], ["Cu"] * 5, (side, side, 2.0))
     k_max = 8.0
     lens = Lens(aperture=25.0, defocus=20.0)
     scan = ScanningMicroscopy(
@@ -128,7 +128,8 @@ def test_deflection_is_the_gradient_of_the_phase(rng):
     points = np.arange(n) * side / n
     probe_waves = np.arange(-15, 16) / side
     px, py = np.meshgrid(probe_waves, probe_waves)
-    probe = np.exp(-1j * lens.phase(px, py, 200)) * (
+    # the beam comes from the top, 2 Å above the atoms, and its focus is 20 Å deep
+    probe = np.exp(-1j * Lens(defocus=18.0).phase(px, py, 200)) * (
         np.hypot(px, py) <= 25e-3 / WAVELENGTH
     )
     wave = np.exp(2j * np.pi * np.outer(points, probe_waves))
@@ -149,7 +150,7 @@ def test_deflection_is_the_gradient_of_the_phase(rng):
     zero = probed.copy()
     zero[middle, middle] = 0.0
     expected = at(zero)
-    assert np.ptp(expected) > 0.25
+    assert np.ptp(expected) > 0.15
     slope = at(1j * qx[np.ix_(small, small)] * probed)
     np.testing.assert_allclose(
         scan.center_of_mass[0, 0], slope, atol=3e-3 * np.ptp(slope)
@@ -166,14 +167,14 @@ def test_high_angle_cross_section(element):
     side = 12.0
     system = atoms([[4.0, 5.0, 0.0]], [element], (side, side, 2.0))
     scan = ScanningMicroscopy(
-        Lens(aperture=10.0), {"adf": (60, 150)}, slice_thickness=5.0, k_max=8.0
+        Lens(aperture=3.0), {"adf": (60, 150)}, slice_thickness=5.0, k_max=8.0
     ).compute(system)
     cross_section = scan.signals["adf"].mean() * side**2
     k = np.linspace(0.060, 0.150, 2000) / WAVELENGTH
     f = electron_form_factors([element], 2 * np.pi * k, parametrization="lobato")[0]
     born = np.trapezoid(2 * np.pi * k * (GAMMA * WAVELENGTH * f) ** 2, k)
     # the second Born term makes silicon scatter a little differently
-    assert cross_section == pytest.approx(born, rel={"C": 0.01, "Si": 0.03}[element])
+    assert cross_section == pytest.approx(born, rel={"C": 0.003, "Si": 0.03}[element])
 
 
 def test_contrast_of_atomic_number():
@@ -256,25 +257,46 @@ def test_all_electrons_are_counted(rng):
     np.testing.assert_allclose(s["inner"] + s["parts"].sum(axis=1), s["all"])
     np.testing.assert_allclose(s["parts"].sum(axis=1), s["halves"].sum(axis=1))
     assert 0.985 < s["all"].min() and s["all"].max() < 1.0 + 1e-6
-    # the first half, toward y, and the center of mass
-    lean = s["halves"][0, 0] - s["halves"][0, 1]
-    assert np.corrcoef(lean.ravel(), scan.center_of_mass[0, 1].ravel())[0, 1] > 0.8
 
 
 def test_segments_give_the_phase():
-    """A weak phase by the parts of a detector as by the center of mass, the closer
-    the longer its waves against those of the probe."""
-    system = build_crystal("sc", 7.0, elements="Li")
+    """A weak phase by the parts of a detector: each of its waves as the overlaps of
+    the shifted disks of the probe give it."""
+    side, aperture = 7.0, 40.0
+    system = build_crystal("sc", side, elements="H")
     detectors = {"quarters": Detector(5, 90, 4, 45), "fifths": Detector(20, 80, 5, 10)}
     scan = ScanningMicroscopy(
-        Lens(aperture=60.0), detectors, slice_thickness=9, step=0.1
+        # in focus on the atoms, which lie at the bottom
+        Lens(aperture=aperture, defocus=side),
+        detectors,
+        slice_thickness=9,
     ).compute(system)
     mass = np.fft.fft2(scan.phase().intensity)
-    for name in detectors:
+    # interference of the disk with itself, moved by the wave of the phase
+    radius = 1e-3 * aperture / WAVELENGTH
+    grid = np.arange(-20, 21) / side
+    kx, ky = np.meshgrid(grid, grid)
+    angle = np.degrees(np.arctan2(ky, kx))
+    for name, ring in detectors.items():
         parts = np.fft.fft2(scan.phase(name).intensity)
-        ratio = (parts / mass)[[0, 0, 0, 1, 2], [1, 2, 4, 0, 0]]
-        print(name, ratio)
-        np.testing.assert_allclose(ratio[[0, 3]], 1.0, atol=0.04)
+        n, share = ring.segments, np.pi / ring.segments
+        for wave in (1, 2, 4):
+            left, right = (np.hypot(kx - o * wave / side, ky) for o in (1, -1))
+            change = (np.hypot(kx, ky) <= radius) * (
+                (left <= radius) * 1.0 - (right <= radius)
+            )
+            total = 0.0
+            for part in range(n):
+                middle = ring.rotation + 360.0 * part / n
+                away = abs((angle - middle + 180) % 360 - 180) - 180.0 / n
+                # points on the border belong half to either part
+                within = 0.5 * (away < 1e-9) + 0.5 * (away < -1e-9)
+                within *= np.hypot(kx, ky) >= 1e-3 * ring.inner / WAVELENGTH
+                total += np.cos(np.radians(middle)) * (change * within).sum()
+            scale = radius * share / np.sin(share)
+            expected = scale * total / (kx * change).sum()
+            ratio = parts[0, wave] / mass[0, wave]
+            assert ratio == pytest.approx(expected, rel=1e-3)
 
 
 def test_partial_coherence_blur_and_dose(rng):

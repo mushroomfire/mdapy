@@ -386,8 +386,8 @@ class ScanningMicroscopy:
     ----------
     lens : Lens
         The lens that forms the probe. Its aperture is the semi-angle of
-        convergence; its focus is measured from the entrance surface, positive
-        when it lies above it. Its angular_spread must be zero: the size of the
+        convergence; its defocus is the depth of the focus below the entrance
+        surface. Its angular_spread must be zero: the size of the
         source is the ``blur`` of an image.
     detectors : dict of str to tuple of float64 or Detector
         The detectors by name, each a pair of angles in mrad, inner and outer, or

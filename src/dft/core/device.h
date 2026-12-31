@@ -94,6 +94,30 @@ inline void give_back(std::size_t keep) noexcept {
     static_cast<void>(cudaMemPoolTrimTo(pool, keep));
 }
 
+// bytes of memory of the pool, by the stream of this thread.
+//
+// The pool of HIP does not split the blocks given back to it: it serves an
+// array with the smallest free block that holds it, whatever its size, so that
+// 10 kB took a block of 1 GiB freed before, all of it in use (ROCm 6.3.4 on an
+// MI250X). A block of a quarter and 256 KiB more than asked is given back, the
+// free blocks with it, and the array asked for once more; what a block holds
+// is known within 1 us.
+inline void* take(std::size_t bytes) {
+    void* memory = nullptr;
+    keep_pool();
+    check_cuda(cudaMallocAsync(&memory, bytes, cudaStreamPerThread), "cudaMallocAsync");
+#if defined(MDAPY_GPU_HIP)
+    std::size_t held = 0;
+    if (hipMemPtrGetInfo(memory, &held) == hipSuccess && held > bytes + bytes / 4 + (std::size_t{1} << 18)) {
+        cudaFreeAsync(memory, cudaStreamPerThread);
+        memory = nullptr;
+        give_back(0);
+        check_cuda(cudaMallocAsync(&memory, bytes, cudaStreamPerThread), "cudaMallocAsync");
+    }
+#endif
+    return memory;
+}
+
 template <class T>
 class DeviceArray {
 public:
@@ -119,10 +143,7 @@ public:
         if (size == size_) return;
         release();
         if (size > 0) {
-            void* memory = nullptr;
-            keep_pool();
-            check_cuda(cudaMallocAsync(&memory, size * sizeof(T), cudaStreamPerThread), "cudaMallocAsync");
-            data_ = static_cast<T*>(memory);
+            data_ = static_cast<T*>(take(size * sizeof(T)));
             size_ = size;
         }
     }

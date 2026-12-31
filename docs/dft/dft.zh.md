@@ -192,7 +192,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 | `hubbard_energy` | float64 | eV | U 的能量 |
 | `hubbard_occupations` | (S, 2l + 1, 2l + 1) float64 的列表 | | 每个带 U 的原子在每个自旋通道中的轨道占据数；非共线自旋时为 (2, 2, 2l + 1, 2l + 1) complex128，每对自旋一个矩阵块 |
 
-体系沿 a、b、c 都必须是周期性的，并带有 `element` 列。返回的能量是包含展宽的自由能，相当于 VASP 的 TOTEN。
+体系必须带有 `element` 列。平面波让盒子在各个方向都重复。因此，对于薄片、平板或分子，沿盒子不周期的矢量，原子必须留出至少 10 Å 的真空，这个方向只用一个 k 点。返回的能量是包含展宽的自由能，相当于 VASP 的 TOTEN。
 
 训练集的标签只有用同样的方式计算，才能相互比较。`provenance` 列出了它们应当相同的内容：每个赝势的 SHA-256、截断能、网格、展宽方法和宽度、泛函、U、自旋、密度网格和能带数。其中也有 `kernels`，但它对结果的影响只有舍入误差（[精度与计算内核](gpus.md#precision-and-kernels)）。
 
@@ -243,7 +243,7 @@ frame.info["energy"], frame.info["fermi"], frame.info["magnetization"]
 | 由谁抛出 | 错误 | 何时抛出 |
 |---|---|---|
 | `DFT` | `InvalidParameter` | 截断能、宽度、收敛容差或网格不是正数；未知的展宽方法，或者 `"methfessel-paxton"` 与 `functional="hse"` 同时使用；文件夹不存在 |
-| `compute` | `InvalidParameter` | 盒子沿 a、b、c 不全是周期性的；有元素没有赝势；磁矩列表的长度不等于原子数 |
+| `compute` | `InvalidParameter` | 沿不周期的矢量真空不到 10 Å，或者 `kpoints` 在这个方向上多于一个点；有元素没有赝势；磁矩列表的长度不等于原子数 |
 | | `ValueError` | 赝势中没有 `hubbard` 指定的轨道 |
 | | `MissingProperty` | 体系没有 `element` 列 |
 | | `MemoryError` | 显存不足。错误消息说明能带最多占多少、计算停止后还剩多少、其他进程占用多少，并说明解决办法：增大 `kspacing`、降低 `encut`、用 `comm` 让几块 GPU 分担 k 点，或者减少同一块 GPU 上同时进行的计算 |
@@ -275,4 +275,4 @@ DFT 的全部文档曾经都在这一页。如果你是从旧链接来到这里�
 - [原子的电荷与磁矩](charges.md){#charges-and-moments-of-the-atoms}
 - [平板模型与偶极修正](slabs.md#slabs-and-the-dipole-correction){#slabs-and-the-dipole-correction}
 
-<!-- translated from 3d4111c30130 -->
+<!-- translated from 0643a2e6b4cf -->

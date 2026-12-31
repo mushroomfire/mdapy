@@ -9,6 +9,8 @@
   with L. In 8,192 atoms an RTX A2000, slow in double precision, attempts 3 times as many with S and
   8.5 times with L. Swaps in double precision are faster too, by up to a fifth. Pass
   `precision="double"` to the potential to keep double precision.
+- New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
+  in ABINIT's format psp8, such as those of the BLPS library.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
   atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

@@ -21,7 +21,9 @@ from there are timed. LAMMPS reports the time of its loop; MDAPY that of
 MolecularDynamics.run, which records the state at its start and end. KOKKOS runs with full neighbor
 lists and Newton's third law off, its default on GPUs, and with half lists and
 the law on; both are kept, and a setting a style does not take is left out. A
-LAMMPS not given by its variable is left out. --rest waits that many seconds
+LAMMPS not given by its variable is left out. --times measures each run that
+many times, the programs one after the other each time, and the tables and the
+picture take the medians. --rest waits that many seconds
 before each run, for a GPU that slows down as it warms to cool first.
 """
 
@@ -31,6 +33,7 @@ import json
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -84,7 +87,7 @@ CASES = {
         "crystal": SILICON,
         "temperature": 1000.0,
         "timestep": 0.001,
-        "repeats": (16, 32, 48, 64),
+        "repeats": (8, 16, 32, 48, 64),
         "lammps": "pair_style sw\npair_coeff * * Si.sw Si",
         "files": ("Si.sw",),
     },
@@ -93,7 +96,7 @@ CASES = {
         "crystal": SILICON,
         "temperature": 1000.0,
         "timestep": 0.001,
-        "repeats": (16, 32, 48, 64),
+        "repeats": (8, 16, 32, 48, 64),
         "lammps": "pair_style tersoff\npair_coeff * * Si.tersoff Si",
         "files": ("Si.tersoff",),
     },
@@ -225,7 +228,7 @@ def machine() -> dict:
     return out
 
 
-def run(output: Path, rest: float, names: list[str]) -> None:
+def run(output: Path, rest: float, names: list[str], times: int) -> None:
     from mdapy.calculators import EAM
     from mdapy.io import write
 
@@ -277,7 +280,7 @@ def run(output: Path, rest: float, names: list[str]) -> None:
                             ),
                         )
                     )
-                for program, setting, measure in runs:
+                for program, setting, measure in runs * times:
                     time.sleep(rest)
                     try:
                         seconds = measure()
@@ -300,12 +303,17 @@ def run(output: Path, rest: float, names: list[str]) -> None:
 
 
 def best(records: list[dict]) -> dict:
-    """The shortest time of each case, program and size, over settings."""
-    out = {}
+    """The time of each case, program and size: the median of its runs, the shortest
+    over settings."""
+    runs = {}
     for r in records:
-        key = (r["case"], r["program"], r["atoms"])
-        if key not in out or r["seconds_per_step"] < out[key]["seconds_per_step"]:
-            out[key] = r
+        key = (r["case"], r["program"], r["atoms"]), r["setting"]
+        runs.setdefault(key, []).append(r["seconds_per_step"])
+    out = {}
+    for (key, _), seconds in runs.items():
+        middle = statistics.median(seconds)
+        if key not in out or middle < out[key]["seconds_per_step"]:
+            out[key] = {"seconds_per_step": middle}
     return out
 
 
@@ -383,6 +391,7 @@ def main() -> int:
     r = sub.add_parser("run")
     r.add_argument("--output", type=Path, default=Path("gpu.json"))
     r.add_argument("--rest", type=float, default=0.0)
+    r.add_argument("--times", type=int, default=1)
     r.add_argument("--cases", nargs="+", choices=list(CASES), default=list(CASES))
     t = sub.add_parser("table")
     t.add_argument("path", type=Path)
@@ -391,7 +400,7 @@ def main() -> int:
     p.add_argument("image", type=Path)
     args = parser.parse_args()
     if args.command == "run":
-        run(args.output, args.rest, args.cases)
+        run(args.output, args.rest, args.cases, args.times)
     elif args.command == "table":
         table(args.path)
     else:

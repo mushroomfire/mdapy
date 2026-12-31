@@ -17,6 +17,8 @@
 
 // The loop after it has no dependence from one turn to the next.
 #if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wpass-failed"  // without optimization
 #define MDAPY_VECTORS _Pragma("clang loop vectorize(assume_safety)")
 #elif defined(__GNUC__)
 #define MDAPY_VECTORS _Pragma("GCC ivdep")
@@ -234,4 +236,7 @@ private:
 
 }  // namespace mdapy::analysis
 
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 #undef MDAPY_VECTORS

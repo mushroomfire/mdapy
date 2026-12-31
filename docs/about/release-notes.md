@@ -13,6 +13,8 @@
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
   atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
   block that had been freed before. The time is the same.
+- [`DFT`](../dft/dft.md) with `precision="mixed"` no longer iterates on bands that single precision
+  cannot improve further. A step of 54 atoms of tungsten took up to 278 iterations for this reason.
 - New: `thermal_conductivity` and `line_shapes` accept
   [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
   the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or

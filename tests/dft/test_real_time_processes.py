@@ -38,7 +38,7 @@ def pulse(comm=None, **options):
     cell = 0.5 * 5.43 * np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
     silicon = System(np.array([[0, 0, 0], [0.26, 0.24, 0.25]]) @ cell, cell,
                      elements=["Si"] * 2)  # fmt: skip
-    dft = DFT(170, pseudopotentials={"Si": espresso.pseudo("Si_std.upf")}, kpoints=(2, 2, 1),
+    dft = DFT(170, pseudopotentials={"Si": espresso.pseudo("Si_std.upf")}, kpoints=(2, 2, 2),
               functional="lda_pw", smearing="fixed", sigma=0.0, tolerance=1e-9, comm=comm)  # fmt: skip
     r = laser_excitation(silicon, dft, PULSE, after=0.0002, **options)
     return {"energies": r.energies, "current": r.current, "excited": r.excited_electrons}  # fmt: skip

@@ -32,6 +32,8 @@ _native = _core.analysis
 # the width in points of the kernel that spreads the atoms, for a relative
 # error of about 1e-6 and 1e-10 on a grid 1.5 times as fine as the waves need
 _WIDTH = {"mixed": 8, "double": 14}
+# the distance in 1/Å of the points at which the scattering factors are computed
+_RADIUS = 0.002
 # the most bytes of the transmissions kept at a time on the processor
 _KEPT = 2**29
 
@@ -126,21 +128,19 @@ class _Path:
         progress: Any,
         cancel: Any,
     ) -> Iterator[tuple["_Grid", np.ndarray]]:
-        """The grid, and the spectra (waves, depths, rows, columns) complex128 in
-        the order of the kernels, for each arrangement of the atoms. start
+        """The grid, and the spectra (waves, depths, rows, columns) complex64, or
+        complex128 in double precision, in the order of the kernels, for each arrangement of the atoms. start
         returns the spectra (waves, rows, columns) of the waves that enter."""
         frames = _frames(system)
-        view = _View.of(frames[0].box, self.zone_axis)
+        view = _View.of(frames, self.zone_axis)
         elements = sorted({e for f in frames for e in set(f["element"].tolist())})
         total = len(frames) * (1 if self.vibrations is None else self.samples)
-        grid = None
+        grid = _Grid(self, view, elements or ["H"])
+        entering = start(grid)
         for index, (positions, symbols) in enumerate(
             _samples(frames, self.vibrations, self.samples, self.seed)
         ):
-            xy, depth, thickness = view.place(positions)
-            if grid is None or thickness != grid.thickness:
-                grid = _Grid(self, view, thickness, elements or ["H"])
-                entering = start(grid)
+            xy, depth = view.place(positions)
             kind = np.searchsorted(np.array(grid.elements), symbols)
             kernel = grid.kernel(xy, depth, kind)
 
@@ -155,9 +155,9 @@ class _Grid:
     """The grids of a sample: the points of the plane, the waves on them and the
     planes of the atoms."""
 
-    def __init__(self, path: _Path, view: _View, thickness: float, elements: list[str]):
+    def __init__(self, path: _Path, view: _View, elements: list[str]):
         self.path, self.view, self.elements = path, view, elements
-        self.thickness = thickness
+        thickness = view.thickness
         lx, ly = view.size
         self.reach = (int(path.k_max * lx), int(path.k_max * ly))  # of x and y
         self.shape = tuple(
@@ -179,56 +179,53 @@ class _Grid:
         #: the waves of the columns and of the rows of a spectrum in 1/Å
         self.kx = _order(self.reach[0]) / lx
         self.ky = _order(self.reach[1]) / ly
-        lam = path.wavelength
-        # the change of the wave along the beam: exact for free electrons, where
-        # the usual -λ k² / 2 leaves out λ³ k⁴ / 8, which counts at high angles
-        kx, ky = np.sin(1e-3 * np.array(path.tilt)) / lam
-        across = (self.kx + kx) ** 2 + (self.ky[:, None] + ky) ** 2
-        start = kx * kx + ky * ky
-        change = (start - across) / (
-            np.sqrt(np.maximum(lam**-2 - across, 0.0)) + np.sqrt(lam**-2 - start)
-        )
-        self.propagator = np.exp(2j * np.pi * self.step * change)
         # the planes before which the waves are kept; the number of planes for
         # the waves behind the sample
         planes = np.array([self.steps + 1])
         if path.depths is not None:
-            if path.depths[-1] > thickness * (1 + 1e-9) + 1e-9:
+            most = max(thickness, view.height)
+            if path.depths[-1] > most * (1 + 1e-9):
                 raise InvalidParameter(
-                    f"a depth of {path.depths[-1]:g} Å lies behind the sample, which is "
-                    f"{thickness:g} Å thick"
+                    f"a depth of {path.depths[-1]:g} Å lies behind the box, which is "
+                    f"{most:g} Å thick"
                 )
             planes = np.rint(path.depths / max(self.step, 1e-30)).astype(np.int64)
             planes = np.unique(np.where(planes >= self.steps, self.steps + 1, planes))
         self.stops = planes
         #: the depths of the waves kept in Å
         self.depths = np.minimum(planes, self.steps) * self.step
-        self.__factors = self.__phases()
+        width = _WIDTH[path.precision]
+        self.__settings: dict[str, Any] = dict(
+            nx=self.shape[0],
+            ny=self.shape[1],
+            size=np.array(view.size, dtype=np.float64),
+            wavelength=path.wavelength,
+            tilt=np.sin(1e-3 * np.array(path.tilt)) / path.wavelength,
+            step=self.step,
+            limits=self.limits[0],
+            fine_limits=self.limits[1],
+            phases=self.__phases(),
+            radius=_RADIUS,
+            width=width,
+            beta=self.beta,
+        )
+        for axis, r, n in zip("xy", self.reach, self.shape):
+            kernel = _kernel_transform(np.arange(2 * r + 1), 2 * n, width, self.beta)
+            self.__settings[f"unspread_{axis}"] = 1.0 / kernel
 
     def __phases(self) -> np.ndarray:
-        """(elements, 2 reach_y + 1, 2 reach_x + 1) float64: the phase shift in
-        radians that an atom at the origin gives each wave from 0 on, over the transform of
-        the kernel that spreads the atoms."""
+        """(elements, radii) float64: the phase shift in radians that an atom at
+        the origin gives a wave of the potential, at multiples of _RADIUS."""
         lx, ly = self.view.size
-        width = _WIDTH[self.path.precision]
-        h, k = (np.arange(2 * r + 1) for r in self.reach)
-        kernel = [
-            _kernel_transform(m, 2 * n, width, self.beta)
-            for m, n in zip((h, k), self.shape)
-        ]
-        length = np.hypot(h / lx, (k / ly)[:, None])
+        radii = np.arange(math.ceil(2.0 * self.path.k_max / _RADIUS) + 5) * _RADIUS
         # the phase shift is σ times the projected potential, whose transform is
         # h² f / 2π m0 e, with σ = 2π m e λ / h²: (m / m0) λ f
         energy = ELEMENTARY_CHARGE * self.path.voltage * 1e3
         gamma = 1.0 + energy / (_ELECTRON_MASS * _LIGHT**2)
         scale = gamma * self.path.wavelength / (lx * ly)
-        scale = scale / (kernel[1][:, None] * kernel[0])
-        q = 2.0 * np.pi * length.ravel()
-        phases = np.empty((len(self.elements), *length.shape))
-        for phase, element in zip(phases, self.elements):
-            f = electron_form_factors([element], q, parametrization="lobato")[0]
-            phase[...] = scale * f.reshape(length.shape)
-        return phases
+        return scale * electron_form_factors(
+            self.elements, 2.0 * np.pi * radii, parametrization="lobato"
+        )
 
     @property
     def beta(self) -> float:
@@ -257,23 +254,15 @@ class _Grid:
         offsets[1:] = np.cumsum(np.bincount(blocks, minlength=count))
         points = 2.0 * xy[atoms[order]] / self.view.size * self.shape
         single = self.path.precision == "mixed"
-        arguments = dict(
-            nx=self.shape[0],
-            ny=self.shape[1],
-            limits=self.limits[0],
-            fine_limits=self.limits[1],
-            factors=self.__factors,
-            width=_WIDTH[self.path.precision],
-            beta=self.beta,
+        module = _native if self.path.device == "cpu" else _gpu.cuda()
+        kind_of = "MultisliceSingle" if single else "MultisliceDouble"
+        return getattr(module, kind_of)(
+            **self.__settings,
             x=np.ascontiguousarray(points[:, 0]),
             y=np.ascontiguousarray(points[:, 1]),
             weights=weights[order],
             offsets=offsets,
-            propagator=self.propagator,
         )
-        module = _native if self.path.device == "cpu" else _gpu.cuda()
-        kind_of = "MultisliceSingle" if single else "MultisliceDouble"
-        return getattr(module, kind_of)(**arguments)
 
     def run(
         self,
@@ -291,7 +280,8 @@ class _Grid:
             * (8 if self.path.precision == "mixed" else 16)
         )
         chunk = 2 * max(1, _KEPT // (2 * bytes_of_plane))
-        kernel.start(np.ascontiguousarray(entering, dtype=np.complex128))
+        kind = np.complex64 if self.path.precision == "mixed" else np.complex128
+        kernel.start(np.ascontiguousarray(entering, dtype=kind))
         spectra = []
         planes = self.steps + 1
         for first in range(0, planes, chunk):
@@ -309,6 +299,5 @@ class _Grid:
             kernel.propagate(at, last - at, token)
             report(last, planes)
         if self.stops[-1] == planes:
-            # behind the last plane the waves went a step too far
-            spectra.append(kernel.spectra() * np.conj(self.propagator))
+            spectra.append(kernel.spectra())
         return np.stack(spectra, axis=1)

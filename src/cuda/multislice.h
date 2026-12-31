@@ -28,9 +28,9 @@ public:
     std::size_t rows() const;
     std::size_t columns() const;
     void load(int first, int count);
-    void start(std::int64_t count, const std::complex<double>* spectra);
+    void start(std::int64_t count, const std::complex<Real>* spectra);
     void propagate(int first, int count);
-    void spectra(std::complex<double>* out) const;
+    void spectra(std::complex<Real>* out) const;
 
 private:
     struct State;

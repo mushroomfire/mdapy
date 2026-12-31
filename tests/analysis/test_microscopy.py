@@ -159,8 +159,11 @@ def test_depths_come_from_one_run(rng):
         40 - ny // 2 : 41 + ny // 2, 35 - nx // 2 : 36 + nx // 2
     ]
     np.testing.assert_allclose(result.amplitudes[0, 1], thin, atol=1e-9)
-    with pytest.raises(InvalidParameter, match="behind the sample"):
-        TransmissionMicroscopy(depths=[9.0]).compute(system)
+    # the atoms extend over 7.5 Å of a box of 9 Å
+    whole = TransmissionMicroscopy(k_max=2.0, depths=[9.0]).compute(system)
+    assert whole.thickness == pytest.approx([7.5])
+    with pytest.raises(InvalidParameter, match="behind the box"):
+        TransmissionMicroscopy(depths=[9.5]).compute(system)
 
 
 def test_results_do_not_depend_on_the_threads(rng):

@@ -298,8 +298,8 @@ class TransmissionMicroscopy:
         beam. Default (0, 0).
     depths : array_like, optional
         Depths in Å below the entrance surface at which the wave is kept, for
-        samples of these thicknesses, each at the nearest plane. Default None,
-        the whole sample.
+        samples of these thicknesses, each at the nearest plane; at most the
+        height of the box, for the whole sample. Default None, the whole sample.
     vibrations : float64, dict of str to float64, or array_like, optional
         Mean square displacements of the atoms in Å², along the three axes
         together, for random displacements: one, one of each element, or one of
@@ -355,7 +355,7 @@ class TransmissionMicroscopy:
             The atoms, with an ``element`` column, or frames of a simulation in
             one box, whose intensities are averaged. Across the beam the sample
             is periodic with its box; along it, the box is the sample when it is
-            periodic in that direction, otherwise the atoms.
+            periodic in that direction, otherwise what the atoms extend over.
 
         Returns
         -------
@@ -368,7 +368,7 @@ class TransmissionMicroscopy:
             Without an ``element`` column.
         InvalidParameter
             For a box without two vectors across the beam at right angles, frames
-            with different boxes, a depth behind the sample, or a device that is
+            with different boxes, a depth behind the box, or a device that is
             not there.
         """
 
@@ -377,10 +377,9 @@ class TransmissionMicroscopy:
             wave[0, 0, 0] = 1.0
             return wave
 
-        kind = np.complex64 if self.__path.precision == "mixed" else np.complex128
         kept = []
         for grid, spectra in self.__path.waves(system, start, progress, cancel):
-            kept.append(np.fft.fftshift(spectra[0], axes=(-2, -1)).astype(kind))
+            kept.append(np.fft.fftshift(spectra[0], axes=(-2, -1)))
         return ExitWave(
             amplitudes=np.stack(kept),
             kx=np.fft.fftshift(grid.kx),

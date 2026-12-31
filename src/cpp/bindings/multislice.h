@@ -12,6 +12,7 @@
 #include <nanobind/ndarray.h>
 
 #include <algorithm>
+#include <cmath>
 #include <complex>
 #include <cstdint>
 #include <stdexcept>
@@ -22,36 +23,49 @@ namespace mdapy::bindings {
 
 namespace nb = nanobind;
 
-using Spectra = nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
+template <class Real>
+using Spectra = nb::ndarray<const std::complex<Real>, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
 using Spectrum =
     nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
-using Cube = nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
+using Table = nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
+using Two = nb::ndarray<const double, nb::shape<2>, nb::c_contig, nb::device::cpu>;
 using Quadruples = nb::ndarray<const double, nb::shape<-1, 4>, nb::c_contig, nb::device::cpu>;
 using Reals = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Indices1 = nb::ndarray<const std::int32_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Offsets1 = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
-// What a multislice calculation takes from Python: the reach of the waves from the shape of factors,
-// (elements, 2 reach_y + 1, 2 reach_x + 1), the planes from the offsets.
-inline analysis::SliceSample slice_sample(int nx, int ny, Indices1 limits, Indices1 fine_limits,
-                                          Cube factors, int width, double beta, Reals x, Reals y,
-                                          Reals weights, Offsets1 offsets, Spectrum propagator) {
+// What a multislice calculation takes from Python: the reach of the waves from the length of the
+// limits and of unspread_y, the planes from the offsets.
+inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavelength, Two tilt,
+                                          double step, Indices1 limits, Indices1 fine_limits,
+                                          Table phases, double radius, int width, double beta,
+                                          Reals unspread_x, Reals unspread_y, Reals x, Reals y,
+                                          Reals weights, Offsets1 offsets) {
     analysis::SliceSample s{};
     s.nx = nx;
     s.ny = ny;
-    s.elements = static_cast<int>(factors.shape(0));
-    s.reach_y = static_cast<int>(factors.shape(1) / 2);
-    s.reach_x = static_cast<int>(factors.shape(2) / 2);
+    s.elements = static_cast<int>(phases.shape(0));
+    s.radii = static_cast<int>(phases.shape(1));
+    s.radius = radius;
+    s.reach_y = static_cast<int>(unspread_y.shape(0) / 2);
+    s.reach_x = static_cast<int>(unspread_x.shape(0) / 2);
+    s.lx = size.data()[0];
+    s.ly = size.data()[1];
+    s.wavelength = wavelength;
+    s.tilt_x = tilt.data()[0];
+    s.tilt_y = tilt.data()[1];
+    s.step = step;
     s.atoms = static_cast<std::int64_t>(x.shape(0));
     const auto blocks = static_cast<std::int64_t>(offsets.shape(0)) - 1;
-    if (s.elements < 1 || factors.shape(1) % 2 != 1 || factors.shape(2) % 2 != 1 || nx <= 3 * s.reach_x ||
+    if (s.elements < 1 || unspread_y.shape(0) % 2 != 1 || unspread_x.shape(0) % 2 != 1 || nx <= 3 * s.reach_x ||
         ny <= 3 * s.reach_y || blocks < 1 || blocks % s.elements != 0 ||
         static_cast<int>(limits.shape(0)) != s.reach_x + 1 ||
-        fine_limits.shape(0) != factors.shape(2) || y.shape(0) != x.shape(0) ||
-        weights.shape(0) != x.shape(0) || width < 2 || width > std::min(nx, ny) ||
-        static_cast<int>(propagator.shape(0)) != 2 * s.reach_y + 1 ||
-        static_cast<int>(propagator.shape(1)) != 2 * s.reach_x + 1) {
+        fine_limits.shape(0) != unspread_x.shape(0) || y.shape(0) != x.shape(0) ||
+        weights.shape(0) != x.shape(0) || width < 2 || width > std::min(nx, ny)) {
         throw std::invalid_argument("multislice: the shape of the arrays");
+    }
+    if (!(s.lx > 0.0) || !(s.ly > 0.0) || !(wavelength > 0.0) || !(radius > 0.0)) {
+        throw std::invalid_argument("multislice: the lengths");
     }
     for (std::size_t h = 0; h < limits.shape(0); ++h) {
         if (limits.data()[h] < 0 || limits.data()[h] > s.reach_y) {
@@ -61,6 +75,10 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Indices1 limits, Indic
     for (std::size_t h = 0; h < fine_limits.shape(0); ++h) {
         if (fine_limits.data()[h] < 0 || fine_limits.data()[h] > 2 * s.reach_y) {
             throw std::invalid_argument("multislice: the limits of the potential");
+        }
+        if (!(std::hypot(static_cast<double>(h) / s.lx, fine_limits.data()[h] / s.ly) / radius <
+              s.radii - 3)) {
+            throw std::invalid_argument("multislice: the phases end too early");
         }
     }
     for (std::int64_t b = 0; b < blocks; ++b) {
@@ -74,14 +92,15 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Indices1 limits, Indic
     s.limits = limits.data();
     s.fine_limits = fine_limits.data();
     s.planes = static_cast<int>(blocks / s.elements);
-    s.factors = factors.data();
+    s.phases = phases.data();
+    s.unspread_x = unspread_x.data();
+    s.unspread_y = unspread_y.data();
     s.width = width;
     s.beta = beta;
     s.x = x.data();
     s.y = y.data();
     s.weights = weights.data();
     s.offsets = offsets.data();
-    s.propagator = propagator.data();
     return s;
 }
 

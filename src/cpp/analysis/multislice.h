@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "analysis/electron_tables.h"
 #include "analysis/fourier_lines.h"
 #include "core/parallel.h"
 
@@ -37,12 +38,20 @@ struct SliceSample {
     int planes, elements;
     // (2 reach_x + 1): the largest |k| at each |h| of the potential, up to 2 reach_y
     const int* fine_limits;
-    // elements x (2 reach_y + 1) x (2 reach_x + 1): the phase shift of each wave
-    // |k|, |h| of the potential by an atom of the element at the origin, over
-    // the transform of the kernel of the spreading
-    const double* factors;
-    int width;    // of the spreading, in points
+    double lx, ly;                  // Å
+    double wavelength;              // Å
+    double tilt_x, tilt_y;          // the wave of the beam across the planes, 1/Å
+    double step;                    // from a plane to the next, Å
+    // elements x radii: the phase shift of a wave of the potential by an atom of
+    // the element at the origin, at the waves 0, radius, 2 radius, ... (1/Å)
+    const double* phases;
+    int radii;
+    double radius;
+    int width;    // of the spreading of the atoms, in points
     double beta;  // the shape of its kernel exp(beta (sqrt(1 - z^2) - 1))
+    // (2 reach_x + 1) and (2 reach_y + 1): one over the transform of the kernel
+    const double* unspread_x;
+    const double* unspread_y;
     // the atoms by plane and within it by element: those of element e of plane
     // p are offsets[p elements + e] up to the next
     std::int64_t atoms;
@@ -50,9 +59,20 @@ struct SliceSample {
     const double* y;
     const double* weights;
     const std::int64_t* offsets;  // (planes elements + 1)
-    // (2 reach_y + 1) x (2 reach_x + 1): from a plane to the next
-    const std::complex<double>* propagator;
 };
+
+// The phase shift of the wave |k|, |h| of the potential by an atom of an element
+// at the origin, over the transform of the kernel of the spreading. The limits
+// and the tables are given apart, for on a GPU they lie in its memory.
+MDAPY_HOST_DEVICE inline double atom_phase(const SliceSample& s, const int* fine_limits,
+                                           const double* phases, const double* unspread_x,
+                                           const double* unspread_y, int element, int k, int h) {
+    if (k > fine_limits[h]) return 0.0;
+    const double x = h / s.lx, y = k / s.ly;
+    return at_radius(phases + static_cast<std::int64_t>(element) * s.radii,
+                     std::sqrt(x * x + y * y) / s.radius) *
+           unspread_x[h] * unspread_y[k];
+}
 
 // The incoherent sum of images of a wave through a lens.
 struct LensSample {
@@ -83,12 +103,12 @@ public:
     // of those kept before.
     void load(int first, int count, const Control& control);
     // Starts count waves from their spectra at the first plane.
-    void start(std::int64_t count, const std::complex<double>* spectra);
+    void start(std::int64_t count, const Complex* spectra);
     // Takes the waves through count planes from first on, all loaded, and after
-    // each to the place of the next.
+    // each but the last of the sample to the place of the next.
     void propagate(int first, int count, const Control& control);
     // Their spectra now.
-    void spectra(std::complex<double>* out, const Control& control) const;
+    void spectra(Complex* out, const Control& control) const;
 
 private:
     // The largest |k| of a column of waves h.

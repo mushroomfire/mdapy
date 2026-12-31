@@ -1995,8 +1995,7 @@ void electron_waves() {
         }
         fine_limits.push_back(static_cast<int>(std::sqrt(4 * reach * reach - h * h)));
     }
-    const std::vector<double> factors(static_cast<std::size_t>(kept * kept), 1e-5);
-    const std::vector<Complex> propagator(static_cast<std::size_t>(kept * kept), Complex(0.6, 0.8));
+    const std::vector<double> phases(400, 1e-5), unspread(static_cast<std::size_t>(kept), 1.0);
     std::vector<double> x, y;
     for (int i = 0; i < 300; ++i) {
         x.push_back(std::fmod(17.3 * i, 100.0));
@@ -2011,7 +2010,13 @@ void electron_waves() {
     sample.planes = planes;
     sample.elements = 1;
     sample.fine_limits = fine_limits.data();
-    sample.factors = factors.data();
+    sample.lx = sample.ly = 10.0;
+    sample.wavelength = 0.025;
+    sample.step = 2.0;
+    sample.phases = phases.data();
+    sample.radii = 400;
+    sample.radius = 0.01;
+    sample.unspread_x = sample.unspread_y = unspread.data();
     sample.width = 8;
     sample.beta = 16.0;
     sample.atoms = 300;
@@ -2019,18 +2024,19 @@ void electron_waves() {
     sample.y = y.data();
     sample.weights = weights.data();
     sample.offsets = offsets.data();
-    sample.propagator = propagator.data();
     std::vector<Complex> start(static_cast<std::size_t>(kept * kept)), first;
     start[0] = 1.0;
+    const std::vector<std::complex<float>> entering(start.begin(), start.end());
     std::vector<double> first_image;
     for (int threads : kThreads) {
         mdapy::set_num_threads(threads);
         mdapy::analysis::Multislice<float> waves(sample);
         waves.load(0, planes, {});
-        waves.start(1, start.data());
+        waves.start(1, entering.data());
         waves.propagate(0, planes, {});
-        std::vector<Complex> spectra(start.size());
-        waves.spectra(spectra.data(), {});
+        std::vector<std::complex<float>> leaving(start.size());
+        waves.spectra(leaving.data(), {});
+        const std::vector<Complex> spectra(leaving.begin(), leaving.end());
         const double aberrations[4] = {1.0, 0.0, -100.0, 0.0};
         const double illumination[8] = {0.5, 0.0, 0.0, 0.0, 0.5, 10.0, 0.01, 0.0};
         const mdapy::analysis::LensSample lens{10.0, 10.0, 0.025, 1.0, 1, aberrations, 2,

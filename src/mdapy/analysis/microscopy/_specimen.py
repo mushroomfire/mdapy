@@ -49,12 +49,16 @@ class _View:
     zone: np.ndarray  # (3,) towards the source
     corner: np.ndarray  # (2,) the smallest x and y of the box in Å
     size: tuple[float, float]  # Å
-    top: float  # of the box along the zone axis
-    thickness: float
+    top: float  # of the sample along the zone axis
+    thickness: float  # of the sample
+    height: float  # of the box
     periodic: bool  # along the beam
 
     @classmethod
-    def of(cls, box: Box, direction: Any) -> "_View":
+    def of(cls, frames: list[System], direction: Any) -> "_View":
+        """The sample is the box when it is periodic along the beam, otherwise what
+        the atoms of all the frames extend over."""
+        box = frames[0].box
         zone = _unit(direction, "zone_axis")
         matrix = np.asarray(box.matrix, dtype=np.float64)
         lengths = np.linalg.norm(matrix, axis=1)
@@ -71,31 +75,35 @@ class _View:
         beam = 3 - across.sum()
         height = matrix[beam] @ zone
         base = axes @ box.origin
+        top, thickness = float(box.origin @ zone + max(height, 0.0)), float(abs(height))
+        if not box.pbc[beam]:
+            heights = [frame["positions"] @ zone for frame in frames if len(frame)]
+            if heights:
+                top = float(max(h.max() for h in heights))
+                thickness = top - float(min(h.min() for h in heights))
         return cls(
             axes=axes,
             zone=zone,
             # y may run against the second vector
             corner=base + np.minimum([axes[0] @ a, axes[1] @ b], 0.0),
             size=(float(np.linalg.norm(a)), float(np.linalg.norm(b))),
-            top=float(box.origin @ zone + max(height, 0.0)),
-            thickness=float(abs(height)),
+            top=top,
+            thickness=thickness,
+            height=float(abs(height)),
             periodic=bool(box.pbc[beam]),
         )
 
-    def place(self, positions: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+    def place(self, positions: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """x and y (N, 2) from the corner and the depth (N,) below the entrance
-        surface of each atom, in Å, and the thickness of the sample: that of the
-        box when it is periodic along the beam, otherwise that of the atoms."""
+        surface of each atom, in Å."""
         xy = positions @ self.axes.T - self.corner
-        height = positions @ self.zone
-        if not self.periodic:
-            depth = height.max(initial=0.0) - height if len(height) else height
-            return xy, depth, float(depth.max(initial=0.0))
-        depth = self.top - height
-        slack = 1e-6 * self.thickness
-        outside = (depth < -slack) | (depth > self.thickness + slack)
-        depth[outside] %= self.thickness
-        return xy, np.clip(depth, 0.0, self.thickness), self.thickness
+        depth = self.top - positions @ self.zone
+        if self.periodic:
+            slack = 1e-6 * self.thickness
+            outside = (depth < -slack) | (depth > self.thickness + slack)
+            depth[outside] %= self.thickness
+        # a displacement may take an atom of a surface a little out of the sample
+        return xy, np.clip(depth, 0.0, self.thickness)
 
 
 def _frames(system: System | Iterable[System]) -> list[System]:
@@ -188,7 +196,7 @@ def specimen(
     -------
     System
         The atoms in the block, with their columns, in an orthogonal box periodic
-        in x and y. Its x axis is the first box vector of the system that is not
+        in x and y, without the global information of the system. Its x axis is the first box vector of the system that is not
         along the zone axis, made perpendicular to it. Vectors of atoms, such as
         velocities, are not turned. The crystal does not continue across the
         edges of the block: leave a margin of some Å around what is looked at.
@@ -243,7 +251,6 @@ def specimen(
     block = System(
         table=table.drop("image", strict=False),
         box=Box(np.diag(extent), pbc=(True, True, False)),
-        info=system.info,
     )
     if "id" in table.columns:
         block = block.with_columns(id=np.arange(1, len(chosen) + 1))

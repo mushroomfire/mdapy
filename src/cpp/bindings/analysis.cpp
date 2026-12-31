@@ -1285,21 +1285,23 @@ nb::tuple wave_densities_at(Positions3 positions, Matrix3 matrix, Types type, in
 
 template <class Real>
 std::unique_ptr<analysis::Multislice<Real>> make_multislice(
-    int nx, int ny, Indices1 limits, Indices1 fine_limits, Cube factors, int width, double beta,
-    Reals x, Reals y, Reals weights, Offsets1 offsets, Spectrum propagator) {
+    int nx, int ny, Two size, double wavelength, Two tilt, double step, Indices1 limits,
+    Indices1 fine_limits, Table phases, double radius, int width, double beta, Reals unspread_x,
+    Reals unspread_y, Reals x, Reals y, Reals weights, Offsets1 offsets) {
     return std::make_unique<analysis::Multislice<Real>>(
-        slice_sample(nx, ny, limits, fine_limits, factors, width, beta, x, y, weights, offsets,
-                     propagator));
+        slice_sample(nx, ny, size, wavelength, tilt, step, limits, fine_limits, phases, radius,
+                     width, beta, unspread_x, unspread_y, x, y, weights, offsets));
 }
 
 template <class Real>
 void bind_multislice(nb::module_& m, const char* name) {
     using Kernel = analysis::Multislice<Real>;
     nb::class_<Kernel>(m, name)
-        .def(nb::new_(&make_multislice<Real>), nb::kw_only(), nb::arg("nx"), nb::arg("ny"),
-             nb::arg("limits"), nb::arg("fine_limits"), nb::arg("factors"), nb::arg("width"),
-             nb::arg("beta"), nb::arg("x"), nb::arg("y"), nb::arg("weights"), nb::arg("offsets"),
-             nb::arg("propagator"))
+        .def(nb::new_(&make_multislice<Real>), nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("size"),
+             nb::arg("wavelength"), nb::arg("tilt"), nb::arg("step"), nb::arg("limits"),
+             nb::arg("fine_limits"), nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
+             nb::arg("beta"), nb::arg("unspread_x"), nb::arg("unspread_y"), nb::arg("x"),
+             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"))
         .def(
             "load",
             [](Kernel& k, int first, int count, const CancelToken* cancel) {
@@ -1309,7 +1311,7 @@ void bind_multislice(nb::module_& m, const char* name) {
             nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nullptr)
         .def(
             "start",
-            [](Kernel& k, Spectra spectra) {
+            [](Kernel& k, Spectra<Real> spectra) {
                 if (spectra.shape(1) != k.rows() || spectra.shape(2) != k.columns()) {
                     throw std::invalid_argument("multislice: the shape of the spectra");
                 }
@@ -1327,13 +1329,12 @@ void bind_multislice(nb::module_& m, const char* name) {
         .def("spectra", [](const Kernel& k) {
             const std::size_t shape[3] = {static_cast<std::size_t>(k.count()), k.rows(),
                                           k.columns()};
-            auto* values = new std::complex<double>[shape[0] * shape[1] * shape[2]];
-            nb::capsule owner(values, [](void* p) noexcept {
-                delete[] static_cast<std::complex<double>*>(p);
-            });
+            auto* values = new std::complex<Real>[shape[0] * shape[1] * shape[2]];
+            nb::capsule owner(
+                values, [](void* p) noexcept { delete[] static_cast<std::complex<Real>*>(p); });
             run_released([&](const Control& control) { k.spectra(values, control); }, nb::none(),
                          nullptr);
-            return nb::ndarray<nb::numpy, std::complex<double>>(values, 3, shape, owner);
+            return nb::ndarray<nb::numpy, std::complex<Real>>(values, 3, shape, owner);
         });
 }
 

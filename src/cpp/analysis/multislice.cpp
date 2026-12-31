@@ -110,13 +110,31 @@ Multislice<Real>::Multislice(const SliceSample& s)
       weights_(s.weights, s.weights + s.atoms),
       offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.elements + 1),
       lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny) {
+    const std::int64_t rows_of = 2 * reach_y_ + 1;
     factors_.resize(size(elements_) * rows() * columns());
-    std::transform(s.factors, s.factors + factors_.size(), factors_.begin(),
-                   [](double f) { return static_cast<Real>(f); });
+    parallel_for(elements_ * rows_of, 16, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t r = begin; r < end; ++r) {
+            const int element = static_cast<int>(r / rows_of), k = static_cast<int>(r % rows_of);
+            for (int h = 0; h <= 2 * reach_x_; ++h) {
+                factors_[size(r) * columns() + size(h)] =
+                    static_cast<Real>(atom_phase(s, s.fine_limits, s.phases, s.unspread_x,
+                                                 s.unspread_y, element, k, h));
+            }
+        }
+    });
     propagator_.resize(rows() * columns());
-    const double over_ny = 1.0 / ny_;
-    std::transform(s.propagator, s.propagator + propagator_.size(), propagator_.begin(),
-                   [over_ny](const std::complex<double>& c) { return Complex(over_ny * c); });
+    parallel_for(rows_of, 16, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t r = begin; r < end; ++r) {
+            const double ky = static_cast<double>(r <= reach_y_ ? r : r - rows_of) / s.ly;
+            for (int c = 0; c <= 2 * reach_x_; ++c) {
+                const double kx = (c <= reach_x_ ? c : c - 2 * reach_x_ - 1) / s.lx;
+                const double angle = 2.0 * kPi * s.step *
+                                     along_beam(s.wavelength, s.tilt_x, s.tilt_y, kx, ky);
+                propagator_[size(r) * columns() + size(c)] =
+                    Complex(std::polar(1.0 / ny_, angle));
+            }
+        }
+    });
 }
 
 template <class Real>
@@ -290,7 +308,7 @@ void Multislice<Real>::load(int first, int count, const Control& control) {
 }
 
 template <class Real>
-void Multislice<Real>::start(std::int64_t count, const std::complex<double>* spectra) {
+void Multislice<Real>::start(std::int64_t count, const Complex* spectra) {
     const std::size_t ny = size(ny_), kept = columns(), all = rows();
     count_ = count;
     waves_.resize(size(count) * ny * kept);
@@ -298,11 +316,11 @@ void Multislice<Real>::start(std::int64_t count, const std::complex<double>* spe
                           Block<Real>&) {
         block.zero();
         for (std::size_t r = 0; r < all; ++r) {
-            const std::complex<double>* from = spectra + (wave * all + r) * kept + c;
+            const Complex* from = spectra + (wave * all + r) * kept + c;
             const int k = static_cast<int>(std::min(r, all - r));
             Real* to = block.point(place(r, reach_y_, ny_));
             for (std::size_t l = 0; l < lines; ++l) {
-                if (k <= limit(c + l)) block.put(to + l, Complex(from[l]));
+                if (k <= limit(c + l)) block.put(to + l, from[l]);
             }
         }
         block.transform(true);
@@ -338,6 +356,7 @@ void Multislice<Real>::propagate(int first, int count, const Control& control) {
             block.transform(false);
             block.give_rows(at, lines, kept, reach_x_);
         };
+        const bool last = p + 1 == planes_;  // with nowhere to go on to
         const auto onward = [&](std::size_t wave, std::size_t c, std::size_t lines,
                                 Block<Real>& block, Block<Real>& turned) {
             Complex* at = waves_.data() + wave * ny * kept + c;
@@ -348,7 +367,8 @@ void Multislice<Real>::propagate(int first, int count, const Control& control) {
                 const int most = limit(c + l);
                 for (int k = -most; k <= most; ++k) {
                     const std::size_t row = size(k < 0 ? k + 2 * reach_y_ + 1 : k);
-                    const Complex f = propagator_[row * kept + c + l];
+                    const Complex f = last ? Complex(static_cast<Real>(1.0 / ny_))
+                                           : propagator_[row * kept + c + l];
                     const Real fr = f.real(), fi = f.imag();
                     const Real* from = block.point(size(k < 0 ? k + ny_ : k)) + l;
                     Real* to = turned.point(size(k < 0 ? k + ny_ : k)) + l;
@@ -366,20 +386,19 @@ void Multislice<Real>::propagate(int first, int count, const Control& control) {
 }
 
 template <class Real>
-void Multislice<Real>::spectra(std::complex<double>* out, const Control& control) const {
+void Multislice<Real>::spectra(Complex* out, const Control& control) const {
     const std::size_t ny = size(ny_), kept = columns(), all = rows();
-    const double scale = 1.0 / ny_;
+    const Real scale = static_cast<Real>(1.0 / ny_);
     const auto forward = [&](std::size_t wave, std::size_t c, std::size_t lines, Block<Real>& block,
                              Block<Real>&) {
         block.take_columns(waves_.data() + wave * ny * kept + c, lines, kept);
         block.transform(false);
         for (std::size_t r = 0; r < all; ++r) {
             const Real* from = block.point(place(r, reach_y_, ny_));
-            std::complex<double>* to = out + (wave * all + r) * kept + c;
+            Complex* to = out + (wave * all + r) * kept + c;
             const int k = static_cast<int>(std::min(r, all - r));
             for (std::size_t l = 0; l < lines; ++l) {
-                to[l] = 0.0;
-                if (k <= limit(c + l)) to[l] = scale * std::complex<double>(block.get(from + l));
+                to[l] = k <= limit(c + l) ? scale * block.get(from + l) : Complex(0);
             }
         }
     };

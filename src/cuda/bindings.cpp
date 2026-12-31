@@ -349,17 +349,20 @@ void bind_multislice(nb::module_& m, const char* name) {
     namespace b = mdapy::bindings;
     using Kernel = mdapy::cuda::Multislice<Real>;
     nb::class_<Kernel>(m, name)
-        .def(nb::new_([](int nx, int ny, b::Indices1 limits, b::Indices1 fine_limits,
-                         b::Cube factors, int width, double beta, b::Reals x, b::Reals y,
-                         b::Reals weights, b::Offsets1 offsets, b::Spectrum propagator) {
-                 return std::make_unique<Kernel>(
-                     b::slice_sample(nx, ny, limits, fine_limits, factors, width, beta, x, y,
-                                     weights, offsets, propagator));
+        .def(nb::new_([](int nx, int ny, b::Two size, double wavelength, b::Two tilt, double step,
+                         b::Indices1 limits, b::Indices1 fine_limits, b::Table phases,
+                         double radius, int width, double beta, b::Reals unspread_x,
+                         b::Reals unspread_y, b::Reals x, b::Reals y, b::Reals weights,
+                         b::Offsets1 offsets) {
+                 return std::make_unique<Kernel>(b::slice_sample(
+                     nx, ny, size, wavelength, tilt, step, limits, fine_limits, phases, radius,
+                     width, beta, unspread_x, unspread_y, x, y, weights, offsets));
              }),
-             nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("limits"),
-             nb::arg("fine_limits"), nb::arg("factors"), nb::arg("width"), nb::arg("beta"),
-             nb::arg("x"), nb::arg("y"), nb::arg("weights"), nb::arg("offsets"),
-             nb::arg("propagator"))
+             nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("size"),
+             nb::arg("wavelength"), nb::arg("tilt"), nb::arg("step"), nb::arg("limits"),
+             nb::arg("fine_limits"), nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
+             nb::arg("beta"), nb::arg("unspread_x"), nb::arg("unspread_y"), nb::arg("x"),
+             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"))
         .def(
             "load",
             [](Kernel& k, int first, int count, nb::handle) {
@@ -369,7 +372,7 @@ void bind_multislice(nb::module_& m, const char* name) {
             nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nb::none())
         .def(
             "start",
-            [](Kernel& k, b::Spectra spectra) {
+            [](Kernel& k, b::Spectra<Real> spectra) {
                 if (spectra.shape(1) != k.rows() || spectra.shape(2) != k.columns()) {
                     throw std::invalid_argument("multislice: the shape of the spectra");
                 }
@@ -385,8 +388,8 @@ void bind_multislice(nb::module_& m, const char* name) {
             },
             nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nb::none())
         .def("spectra", [](const Kernel& k) {
-            std::complex<double>* values;
-            nb::object out = new_array<std::complex<double>>(
+            std::complex<Real>* values;
+            nb::object out = new_array<std::complex<Real>>(
                 {static_cast<std::size_t>(k.count()), k.rows(), k.columns()}, values);
             nb::gil_scoped_release release;
             k.spectra(values);

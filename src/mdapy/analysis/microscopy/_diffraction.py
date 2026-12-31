@@ -148,7 +148,7 @@ class ConvergentBeamDiffraction:
 
         total, count = 0.0, 0
         for grid, spectra in self.__path.waves(system, start, progress, cancel):
-            total = total + np.abs(spectra[0]) ** 2
+            total = total + np.abs(spectra[0].astype(np.complex128)) ** 2
             count += 1
         return _pattern(grid, total / count)
 

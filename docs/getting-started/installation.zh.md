@@ -100,7 +100,7 @@ pip install "mdapy[cuda12-vendor]"
 
 在 AMD GPU 上，`kernels="vendor"` 不需要可选依赖。它从机器上的 ROCm 加载 hipBLAS、hipFFT 和 hipSOLVER，在 `LD_LIBRARY_PATH`、`$ROCM_PATH/lib` 和 `/opt/rocm/lib` 中查找。
 
-[训练](../mlip/training.md)和 [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) 同样不需要这些库。如果能找到 cuBLAS，它们就会使用，但在 V100 上只节省 1 到 3 % 的时间，所以不值得为了速度而安装。
+[训练](../mlip/training.md)和 [MIRAP-X](../simulation/potentials/mirap.md#mirap-x) 同样不需要这些库。如果能找到 cuBLAS，它们就会使用，但在 V100 上只节省 1 到 3 % 的时间，所以不值得为了速度而安装。在 AMD GPU 上，MIRAP 的所有档都使用本机 ROCm 中的 hipBLAS 和 rocBLAS，它们比 MDAPY 自己的矩阵乘法更快。
 
 ## 与其他程序交换数据 { #exchange-with-other-programs }
 
@@ -219,4 +219,4 @@ python -c "import polars; print(polars.get_index_type())"   # UInt64
 
 要开发 MDAPY 本身，请用 `pip install -e ".[dev,docs]"` 安装克隆的仓库。[参与贡献](../about/contributing.md#development-setup)说明其中的可选依赖、各种命令，以及测试所对照的程序。
 
-<!-- translated from 39dd9e352fe7 -->
+<!-- translated from 6610d38f7485 -->

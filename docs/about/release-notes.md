@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more
+  the fewer the atoms: on one GCD of an MI250X in mixed precision, a step of 8,192 atoms takes
+  1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).
+  Swap Monte Carlo is 2 to 5 times faster. Training gives the same bits at each run, and a step
+  takes 0.36 to 0.71 of the time.
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
   atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
   block that had been freed before. The time is the same.

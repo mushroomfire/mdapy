@@ -117,7 +117,7 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 
 ## 错误 { #errors }
 
-文件格式不对或无法解压时，`MIRAP` 抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)，文件不存在时抛出 `FileNotFoundError`。读取 MIRAP-X 模型却没有设 `device="cuda"` 时，抛出 `InvalidParameter`。
+文件格式不对或无法解压时，`MIRAP` 抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)。读取 MIRAP-X 模型却没有设 `device="cuda"`，或者文件不存在时，抛出 `InvalidParameter`；文件不存在时，这个异常同时也是 `FileNotFoundError`。
 
 体系没有 `element` 列，或者用磁性模型时没有 `magmoms` 列，`compute` 会抛出 `MissingProperty`。在下面几种情况会抛出 `InvalidParameter`：
 
@@ -131,4 +131,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu 等 (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from 475c9f15c22d -->
+<!-- translated from 9873c374c0cd -->

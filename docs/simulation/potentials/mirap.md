@@ -198,8 +198,9 @@ The [performance page](../../performance/gpu.md#mirap) also lists the memory in 
 
 `MIRAP` raises
 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError) when the
-file is malformed or cannot be decompressed, and `FileNotFoundError` when it does not exist.
-It raises `InvalidParameter` for a MIRAP-X model without `device="cuda"`.
+file is malformed or cannot be decompressed. It raises `InvalidParameter` for a MIRAP-X
+model without `device="cuda"` and for a missing file, where the error is also a
+`FileNotFoundError`.
 
 `compute` raises `MissingProperty` when the system has no `element` column or, for a
 magnetic model, no `magmoms` column. It raises `InvalidParameter` for:

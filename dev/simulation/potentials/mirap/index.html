@@ -2646,7 +2646,9 @@ a small one, and its results are the same to rounding.</p>
 library cuBLAS computes them if MDAPY finds it, either loaded in the process already, on the
 library path (from the CUDA toolkit) or in the package <code>nvidia-cublas-cu12</code>. Otherwise, and
 always under Windows, MDAPY uses its own kernels. On a V100 a run then takes only 1 to 3 %
-longer, so you do not need to install cuBLAS.</p>
+longer, so you do not need to install cuBLAS. On an AMD GPU, MDAPY uses hipBLAS and rocBLAS
+of the ROCm of the machine, for the other tiers of MIRAP too. These are part of a full ROCm
+installation, and without them a run takes longer.</p>
 <p>You can change both with environment variables, which MDAPY reads when it prepares a model:</p>
 <table>
 <thead>
@@ -2665,7 +2667,7 @@ longer, so you do not need to install cuBLAS.</p>
 <tr>
 <td><code>MDAPY_MIRAP_BLAS</code></td>
 <td><code>1</code></td>
-<td><code>0</code> uses MDAPY's own matrix products instead of cuBLAS</td>
+<td><code>0</code> uses MDAPY's own matrix products instead of cuBLAS or, on AMD GPUs, rocBLAS</td>
 </tr>
 <tr>
 <td><code>MDAPY_MIRAP_TF32</code></td>

@@ -2266,7 +2266,9 @@ from the ROCm of the machine, which it looks for in <code>LD_LIBRARY_PATH</code>
 and <code>/opt/rocm/lib</code>.</p>
 <p><a href="../../mlip/training/">Training</a> and <a href="../../simulation/potentials/mirap/#mirap-x">MIRAP-X</a>
 need none of these libraries either. They use cuBLAS where they find it, but on a V100 this
-saves only 1 to 3 % of the time, so it is not worth installing for speed.</p>
+saves only 1 to 3 % of the time, so it is not worth installing for speed. On AMD GPUs all
+tiers of MIRAP use hipBLAS and rocBLAS of the ROCm of the machine, which are faster than
+MDAPY's own matrix products.</p>
 <h2 id="exchange-with-other-programs">Exchange with other programs<a class="headerlink" href="#exchange-with-other-programs" title="Permanent link">&para;</a></h2>
 <p>To exchange data with another program, you need that program too:</p>
 <table>

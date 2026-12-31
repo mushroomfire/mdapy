@@ -155,6 +155,43 @@ void check_probes(const Kernel& k, int nx, int ny, std::size_t rows, std::size_t
     if (!right) throw std::invalid_argument("multislice: the probes");
 }
 
+using Amplitudes = nb::ndarray<const std::complex<double>, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
+using Turns = nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
+using Places = nb::ndarray<const std::int32_t, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
+
+// The probes of a scan as sums of beams; kept is one more than the largest place.
+template <class Kernel>
+analysis::BeamSum beam_sum(const Kernel& k, const Indices1& columns, const Indices1& rows,
+                           const Amplitudes& amplitudes, const Turns& along_x,
+                           const Turns& along_y, const Weights& weights, const Places& places) {
+    const std::size_t beams = columns.shape(0);
+    bool right = rows.shape(0) == beams && amplitudes.shape(0) == beams &&
+                 weights.shape(1) == k.rows() && weights.shape(2) == k.columns() &&
+                 places.shape(0) == k.rows() && places.shape(1) == k.columns();
+    for (std::size_t b = 0; right && b < beams; ++b) {
+        right = columns.data()[b] >= 0 && rows.data()[b] >= 0 &&
+                static_cast<std::size_t>(columns.data()[b]) < along_x.shape(1) &&
+                static_cast<std::size_t>(rows.data()[b]) < along_y.shape(1);
+    }
+    if (!right) throw std::invalid_argument("multislice: the beams of the probes");
+    std::int32_t most = -1;
+    for (std::size_t i = 0; i < places.size(); ++i) most = std::max(most, places.data()[i]);
+    return {static_cast<std::int64_t>(beams),
+            columns.data(),
+            rows.data(),
+            amplitudes.data(),
+            static_cast<int>(along_x.shape(1)),
+            static_cast<int>(along_y.shape(1)),
+            static_cast<std::int64_t>(along_x.shape(0)),
+            static_cast<std::int64_t>(along_y.shape(0)),
+            along_x.data(),
+            along_y.data(),
+            static_cast<std::int64_t>(weights.shape(0)),
+            weights.data(),
+            static_cast<std::int64_t>(most) + 1,
+            places.data()};
+}
+
 // The lens of the image of a spectrum on ny x nx points.
 inline analysis::LensSample lens_sample(int nx, int ny, const Spectrum& spectrum, double lx,
                                         double ly, double wavelength, double aperture,

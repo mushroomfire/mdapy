@@ -546,6 +546,122 @@ void Multislice<Real>::detect(std::int64_t detectors, const double* weights, dou
     });
 }
 
+template <class Real>
+void Multislice<Real>::hold(std::int64_t beams, std::int64_t stops) {
+    disc_.clear();
+    for (std::size_t r = 0; r < rows(); ++r) {
+        for (std::size_t c = 0; c < columns(); ++c) {
+            if (static_cast<int>(std::min(r, rows() - r)) <= limit(c)) {
+                disc_.push_back(static_cast<std::int64_t>(r * columns() + c));
+            }
+        }
+    }
+    beams_ = beams;
+    stops_ = stops;
+    matrix_.resize(size(beams * stops) * disc_.size());
+}
+
+template <class Real>
+void Multislice<Real>::keep(std::int64_t stop, std::int64_t first, const Control& control) {
+    if (stop < 0 || stop >= stops_ || first < 0 || first + count_ > beams_) {
+        throw std::invalid_argument("multislice: no room for these beams");
+    }
+    const std::size_t waves = rows() * columns();
+    std::vector<Complex> all(size(count_) * waves);
+    spectra(all.data(), control);
+    parallel_for(count_, 1, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            const Complex* from = all.data() + size(i) * waves;
+            Complex* to = matrix_.data() + size(stop * beams_ + first + i) * disc_.size();
+            for (std::size_t k = 0; k < disc_.size(); ++k) to[k] = from[disc_[k]];
+        }
+    });
+}
+
+template <class Real>
+void Multislice<Real>::combine(std::int64_t stop, const BeamSum& sum, double* signals,
+                               float* patterns, const Control& control) const {
+    if (stop < 0 || stop >= stops_ || sum.beams != beams_) {
+        throw std::invalid_argument("multislice: these beams were not kept");
+    }
+    // so many waves at a time, side by side, their real and imaginary parts apart
+    constexpr std::size_t kSide = 512;
+    const std::size_t nx = size(sum.nx), ny = size(sum.ny);
+    const std::size_t mx = size(sum.waves_x), my = size(sum.waves_y);
+    const std::size_t waves = disc_.size(), detectors = size(sum.detectors);
+    const Complex* matrix = matrix_.data() + size(stop * beams_) * waves;
+    std::fill(signals, signals + nx * ny * detectors, 0.0);
+    std::vector<std::vector<std::int64_t>> of_row(my);
+    for (std::int64_t b = 0; b < beams_; ++b) of_row[size(sum.rows[b])].push_back(b);
+    const auto add = [](Real* to, const Real* re, const Real* im, std::complex<double> f,
+                        std::size_t n) {
+        const Real fr = static_cast<Real>(f.real()), fi = static_cast<Real>(f.imag());
+        for (std::size_t k = 0; k < n; ++k) {
+            to[k] += re[k] * fr - im[k] * fi;
+            to[kSide + k] += re[k] * fi + im[k] * fr;
+        }
+    };
+    std::vector<Real> half(my * nx * 2 * kSide);  // summed along x, (my x nx x 2 x kSide)
+    for (std::size_t first = 0; first < waves; first += kSide) {
+        const std::size_t n = std::min(kSide, waves - first);
+        const Control silent{control.cancel, {}};
+        std::fill(half.begin(), half.end(), Real(0));
+        parallel_for(
+            sum.waves_y, 1,
+            [&](std::int64_t begin, std::int64_t end) {
+                std::vector<Real> beam(2 * kSide);
+                for (std::int64_t row = begin; row < end; ++row) {
+                    for (const std::int64_t b : of_row[size(row)]) {
+                        const Complex* from = matrix + size(b) * waves + first;
+                        for (std::size_t k = 0; k < n; ++k) {
+                            beam[k] = from[k].real();
+                            beam[kSide + k] = from[k].imag();
+                        }
+                        for (std::size_t x = 0; x < nx; ++x) {
+                            add(half.data() + (size(row) * nx + x) * 2 * kSide, beam.data(),
+                                beam.data() + kSide,
+                                sum.amplitudes[b] * sum.along_x[x * mx + size(sum.columns[b])], n);
+                        }
+                    }
+                }
+            },
+            silent);
+        parallel_for(
+            static_cast<std::int64_t>(nx * ny), 8,
+            [&](std::int64_t begin, std::int64_t end) {
+                std::vector<Real> wave(2 * kSide);
+                std::vector<double> square(kSide);
+                for (std::size_t i = size(begin); i < size(end); ++i) {
+                    const std::size_t y = i / nx, x = i % nx;
+                    std::fill(wave.begin(), wave.end(), Real(0));
+                    for (std::size_t row = 0; row < my; ++row) {
+                        const Real* from = half.data() + (row * nx + x) * 2 * kSide;
+                        add(wave.data(), from, from + kSide, sum.along_y[y * my + row], n);
+                    }
+                    for (std::size_t k = 0; k < n; ++k) {
+                        const double re = wave[k], im = wave[kSide + k];
+                        square[k] = re * re + im * im;
+                    }
+                    for (std::size_t k = 0; k < n && patterns != nullptr; ++k) {
+                        const std::int32_t place = sum.places[disc_[first + k]];
+                        if (place >= 0) {
+                            patterns[size(place) * nx * ny + i] = static_cast<float>(square[k]);
+                        }
+                    }
+                    for (std::size_t d = 0; d < detectors; ++d) {
+                        const double* weight = sum.weights + d * rows() * columns();
+                        double part = 0.0;
+                        for (std::size_t k = 0; k < n; ++k) {
+                            part += weight[disc_[first + k]] * square[k];
+                        }
+                        signals[i * detectors + d] += part;
+                    }
+                }
+            },
+            silent);
+    }
+}
+
 double lens_phase(const LensSample& lens, double defocus, double kx, double ky) {
     // C (λk)^(n + 1) cos(m (φ - φ_nm)) / (n + 1), by powers of w = λ (kx + i ky)
     const std::complex<double> w(lens.wavelength * kx, lens.wavelength * ky);

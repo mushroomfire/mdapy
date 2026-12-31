@@ -7,7 +7,7 @@
 point over the sample, and detectors behind it count the scattered electrons."""
 
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -21,6 +21,7 @@ from mdapy.analysis.microscopy._transmission import Micrograph
 from mdapy.calculators import _gpu
 from mdapy.core.result import Result
 from mdapy.core.system import System
+from mdapy.core.threads import _native_token
 from mdapy.errors import InvalidParameter
 
 # the bytes of transmissions and of waves held at a time on the processor
@@ -377,6 +378,24 @@ def _memory(grid: _Grid) -> tuple[int, int]:
     return waves, int(free - waves * wave)
 
 
+def _beams(
+    grid: _Grid, probe: np.ndarray, probes: int, positions: int, kept: int
+) -> np.ndarray | None:
+    """The waves (places in a spectrum) of a probe, when fewer beams than probes have
+    to go through the sample, of which every probe is a sum, and there is room."""
+    beams = np.flatnonzero(probe)
+    # the window is the whole sample: the beams of one probe are those of all
+    if grid.points != grid.shape or len(beams) >= probes:
+        return None
+    held = len(beams) * len(grid.stops) * probe.size * np.dtype(grid.kind).itemsize
+    if grid.path.device == "cpu":
+        room = _KEPT
+    else:
+        held += 4 * kept * positions
+        room = int(0.5 * _gpu.cuda().device_memory()["free"])
+    return beams if held <= room else None
+
+
 class ScanningMicroscopy:
     """Scanning transmission electron microscopy (STEM) of a sample, with multiple
     scattering: images of ring detectors (BF, ABF, HAADF), of segmented detectors
@@ -561,6 +580,36 @@ class ScanningMicroscopy:
                 points = grid.view.size / np.array(grid.shape)
                 places, corners = _windows(at / points, grid)
                 count = total * len(illumination) * len(at)
+                turns = tuple(
+                    np.exp(-2j * np.pi * np.outer(place, k))
+                    for place, k in ((x, grid.kx), (y, grid.ky))
+                )
+                beams = _beams(
+                    grid,
+                    probe,
+                    len(illumination) * len(at),
+                    len(at),
+                    0 if keep is None else len(rows) * len(columns),
+                )
+            if beams is not None:
+                spectra = [
+                    probe * np.exp(-1j * np.pi * path.wavelength * focus * k2)
+                    for _, focus, _, _ in illumination
+                ]
+                for number, stop, found, seen in self.__combined(
+                    grid, kernel, beams, spectra, turns, weights, keep, cancel,
+                    None if progress is None else lambda part: progress(
+                        round((index + part) * count / total), count
+                    ),
+                ):  # fmt: skip
+                    w = illumination[number][0]
+                    sums[stop] += w * found.reshape(len(at), -1)
+                    if patterns is not None:
+                        seen = seen.reshape(len(rows), len(columns), len(at))
+                        patterns[stop] += (w / total) * np.moveaxis(seen, 2, 0)
+                kernel = None
+                grid.forget()
+                continue
             waves, transmissions = _memory(grid)
             for number, (weight, focus, _, _) in enumerate(illumination):
                 spectrum = probe * np.exp(-1j * np.pi * path.wavelength * focus * k2)
@@ -613,6 +662,66 @@ class ScanningMicroscopy:
             wavelength=path.wavelength,
             whole=self.region is None,
         )
+
+    @staticmethod
+    def __combined(
+        grid: _Grid,
+        kernel: Any,
+        beams: np.ndarray,
+        spectra: list[np.ndarray],
+        turns: tuple[np.ndarray, np.ndarray],
+        weights: np.ndarray,
+        keep: tuple[np.ndarray, np.ndarray] | None,
+        cancel: Any,
+        report: Any,
+    ) -> Iterator[tuple[int, int, np.ndarray, np.ndarray]]:
+        """Takes the beams through the sample, then yields the number of each
+        spectrum of a probe and of each stop, with the signals (y, x, detectors) of
+        its probes and their patterns (waves, y, x)."""
+        rows, columns = np.divmod(beams, len(grid.kx))
+        shape = (len(grid.ky), len(grid.kx))
+        kernel.hold(len(beams), len(grid.stops))
+        waves, transmissions = _memory(grid)
+        size = len(grid.ky) * len(grid.kx) * np.dtype(grid.kind).itemsize
+        waves = min(waves, max(1, _WAVES // size))
+        for first in range(0, len(beams), waves):
+            here = np.arange(first, min(first + waves, len(beams)))
+            entering = np.zeros((len(here), *shape), dtype=grid.kind)
+            entering[here - first, rows[here], columns[here]] = 1.0
+            kernel.start(entering)
+            grid.through(
+                kernel,
+                transmissions,
+                lambda stop, first=first: kernel.keep(stop, first),
+                lambda *_: None,
+                cancel,
+            )
+            if report is not None:
+                report((here[-1] + 1) / (len(beams) + 1))
+        places = np.full(shape, -1, dtype=np.int32)
+        if keep is not None:
+            places[np.ix_(*keep)] = np.arange(len(keep[0]) * len(keep[1])).reshape(
+                len(keep[0]), len(keep[1])
+            )
+        # only the rows and the columns of the aperture
+        used_x, column = np.unique(columns, return_inverse=True)
+        used_y, row = np.unique(rows, return_inverse=True)
+        for number, spectrum in enumerate(spectra):
+            for stop in range(len(grid.stops)):
+                signals, seen = kernel.combine(
+                    stop,
+                    column.astype(np.int32),
+                    row.astype(np.int32),
+                    np.asarray(spectrum, dtype=np.complex128).ravel()[beams],
+                    np.ascontiguousarray(turns[0][:, used_x]),
+                    np.ascontiguousarray(turns[1][:, used_y]),
+                    weights,
+                    places,
+                    _native_token(cancel),
+                )
+                yield number, stop, signals, seen
+        if report is not None:
+            report(1.0)
 
     def __width(self, thickness: float) -> float:
         """Of the window in Å."""

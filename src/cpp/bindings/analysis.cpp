@@ -1354,6 +1354,37 @@ void bind_multislice(nb::module_& m, const char* name) {
                 return nb::ndarray<nb::numpy, double>(values, 2, shape, owner);
             },
             nb::arg("weights"))
+        .def("hold", &Kernel::hold, nb::arg("beams"), nb::arg("stops"))
+        .def(
+            "keep",
+            [](Kernel& k, std::int64_t stop, std::int64_t first, const CancelToken* cancel) {
+                run_released([&](const Control& control) { k.keep(stop, first, control); }, nb::none(), cancel);
+            },
+            nb::arg("stop"), nb::arg("first"), nb::arg("cancel").none() = nullptr)
+        .def(
+            "combine",
+            [](const Kernel& k, std::int64_t stop, Indices1 columns, Indices1 rows,
+               Amplitudes amplitudes, Turns along_x, Turns along_y, Weights weights,
+               Places places, const CancelToken* cancel) {
+                const analysis::BeamSum sum =
+                    beam_sum(k, columns, rows, amplitudes, along_x, along_y, weights, places);
+                const std::size_t ny = along_y.shape(0), nx = along_x.shape(0);
+                const std::size_t kept = static_cast<std::size_t>(sum.kept);
+                const std::size_t shape[3] = {ny, nx, weights.shape(0)}, seen[3] = {kept, ny, nx};
+                auto* signals = new double[ny * nx * weights.shape(0)];
+                nb::capsule owner(signals, [](void* p) noexcept { delete[] static_cast<double*>(p); });
+                auto* patterns = new float[kept * ny * nx]();
+                nb::capsule keeper(patterns, [](void* p) noexcept { delete[] static_cast<float*>(p); });
+                run_released(
+                    [&](const Control& control) {
+                        k.combine(stop, sum, signals, kept > 0 ? patterns : nullptr, control);
+                    },
+                    nb::none(), cancel);
+                return nb::make_tuple(nb::ndarray<nb::numpy, double>(signals, 3, shape, owner),
+                                      nb::ndarray<nb::numpy, float>(patterns, 3, seen, keeper));
+            },
+            nb::arg("stop"), nb::arg("columns"), nb::arg("rows"), nb::arg("amplitudes"), nb::arg("along_x"),
+            nb::arg("along_y"), nb::arg("weights"), nb::arg("places"), nb::arg("cancel").none() = nullptr)
         .def("spectra", [](const Kernel& k) {
             const std::size_t shape[3] = {static_cast<std::size_t>(k.count()), k.rows(),
                                           k.columns()};

@@ -101,7 +101,7 @@ def test_reciprocity(rng):
     expected = np.reshape(expected, x.shape) / inside.sum()
     assert np.ptp(expected) > 0.3 * expected.mean()
     assert image.intensity.mean() == pytest.approx(axis.mean() * inside.sum(), rel=5e-3)
-    np.testing.assert_allclose(axis, expected, rtol=0.02)
+    np.testing.assert_allclose(axis, expected, rtol=1e-6)
 
 
 def test_deflection_is_the_gradient_of_the_phase(rng):
@@ -190,6 +190,34 @@ def test_contrast_of_atomic_number():
         total.append(scan.signals["haadf"].mean())
     slope = np.polyfit(np.log(list(z.values())), np.log(total), 1)[0]
     assert 1.6 < slope < 2.0
+
+
+@pytest.mark.parametrize("precision, tolerance", [("double", 1e-14), ("mixed", 3e-7)])
+def test_probes_as_sums_of_beams(rng, precision, tolerance, monkeypatch):
+    """Where the window is the whole sample, the beams of the aperture go through it
+    once for all probes and foci; without room for them the probes go themselves."""
+    system = glass(rng, (10.0, 9.0, 8.0), 60)
+    scan = ScanningMicroscopy(
+        Lens(aperture=16.0, defocus=20.0, focal_spread=25.0),
+        {"adf": (40, 90), "parts": Detector(5, 30, 4, 45.0)},
+        patterns=20.0, depths=[4.0, 8.0], vibrations=0.02, samples=2, k_max=4.0,
+        precision=precision,
+    )  # fmt: skip
+    done = []
+    beams = scan.compute(system, progress=lambda i, n: done.append((i, n)))
+    assert done[-1][0] == done[-1][1] and done == sorted(done)
+    taken = []
+    monkeypatch.setattr(_scanning, "_KEPT", 1)
+    probes = scan.compute(system, progress=lambda i, n: taken.append(n))
+    assert taken[-1] == done[-1][1]
+    for name in beams.signals:
+        np.testing.assert_allclose(
+            beams.signals[name], probes.signals[name], atol=tolerance
+        )
+    np.testing.assert_allclose(
+        beams.center_of_mass, probes.center_of_mass, atol=10 * tolerance
+    )
+    np.testing.assert_allclose(beams.patterns, probes.patterns, rtol=1e-6, atol=2e-8)
 
 
 def test_points_between_the_probes_are_exact(rng):

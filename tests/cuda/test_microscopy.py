@@ -98,14 +98,15 @@ def test_convergent_beam_as_on_the_processor():
 
 
 @pytest.mark.parametrize("precision, tolerance", [("double", 1e-12), ("mixed", 2e-6)])
-@pytest.mark.parametrize("window", [9.0, 50.0])
-def test_scan_as_on_the_processor(window, precision, tolerance, monkeypatch):
+@pytest.mark.parametrize("window, region", [(9.0, True), (50.0, True), (50.0, False)])
+def test_scan_as_on_the_processor(window, region, precision, tolerance, monkeypatch):
     system = alloy((21.0, 16.0, 12.0), 250, ("Al", "Cu"))
     lens = Lens(aperture=20.0, defocus=30.0, aberrations={"C12": (20.0, 30.0)})
     options = {
         "k_max": 4.0,
         "window": window,
-        "region": (15.0, 1.0, 24.0, 5.0),
+        # the whole sample goes through as beams, a region as probes
+        "region": (15.0, 1.0, 24.0, 5.0) if region else None,
         "patterns": 30.0,
         "depths": [5.0, 12.0],
         "vibrations": 0.02,

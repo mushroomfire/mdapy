@@ -580,6 +580,102 @@ __global__ void detect_kernel(const long long waves, const long long parts, cons
     }
 }
 
+// The waves of the disc of spectra, side by side.
+template <class R>
+__global__ void keep_kernel(const long long count, const long long waves, const long long disc,
+                            const int* __restrict__ places, const Cx<R>* __restrict__ spectra,
+                            Cx<R>* __restrict__ out) {
+    for (long long i = blockIdx.x * static_cast<long long>(kBlock) + threadIdx.x; i < count * disc;
+         i += static_cast<long long>(gridDim.x) * kBlock) {
+        const long long wave = i / disc, k = i - wave * disc;
+        out[i] = spectra[wave * waves + places[k]];
+    }
+}
+
+// The sums of the beams of a scan: the waves of the disc in groups of kGroup.
+constexpr int kGroup = 16, kSummers = 128;
+struct SumArgs {
+    long long disc, first, waves;  // the disc, the first wave of these groups, of a spectrum
+    int mx, my, nx, ny, detectors;
+    long long points;              // of the scan
+};
+
+// Along x: a block does a group for a row of beams.
+template <class R>
+__global__ void beams_x_kernel(const SumArgs a, const int* __restrict__ beam_of,
+                               const Cx<R>* __restrict__ amplitudes, const Cx<R>* __restrict__ turns,
+                               const Cx<R>* __restrict__ matrix, Cx<R>* __restrict__ half) {
+    Cx<R>* shared = shared_memory<R>();
+    const int row = blockIdx.x % a.my;
+    const long long group = blockIdx.x / a.my, first = a.first + group * kGroup;
+    for (int e = threadIdx.x; e < a.mx * kGroup; e += kSummers) {
+        const int g = e % kGroup, b = beam_of[row * a.mx + e / kGroup];
+        shared[e] = b < 0 || first + g >= a.disc ? none<R>() : mul(matrix[b * a.disc + first + g], amplitudes[b]);
+    }
+    MDAPY_SYNC_BLOCK();
+    Cx<R>* out = half + blockIdx.x * static_cast<long long>(a.nx) * kGroup;
+    for (int e = threadIdx.x; e < a.nx * kGroup; e += kSummers) {
+        const int g = e % kGroup, x = e / kGroup;
+        Cx<R> sum = none<R>();
+        for (int h = 0; h < a.mx; ++h) {
+            const Cx<R> v = shared[h * kGroup + g], t = turns[x * a.mx + h];
+            sum.x += v.x * t.x - v.y * t.y;
+            sum.y += v.x * t.y + v.y * t.x;
+        }
+        out[e] = sum;
+    }
+}
+
+// Then along y, and what the detectors count of the group: a block does a group
+// for a column of the scan.
+template <class R>
+__global__ void beams_y_kernel(const SumArgs a, const int* __restrict__ places, const int* __restrict__ pixels,
+                               const double* __restrict__ weights, const Cx<R>* __restrict__ turns,
+                               const Cx<R>* __restrict__ half, double* __restrict__ parts,
+                               float* __restrict__ patterns) {
+    Cx<R>* shared = shared_memory<R>();
+    const int x = blockIdx.x % a.nx;
+    const long long group = blockIdx.x / a.nx, first = a.first + group * kGroup;
+    for (int e = threadIdx.x; e < a.my * kGroup; e += kSummers) {
+        shared[e] = half[((group * a.my + e / kGroup) * a.nx + x) * kGroup + e % kGroup];
+    }
+    MDAPY_SYNC_BLOCK();
+    const int n = a.disc - first < kGroup ? static_cast<int>(a.disc - first) : kGroup;
+    for (int y = threadIdx.x; y < a.ny; y += kSummers) {
+        double square[kGroup];
+        const long long at = static_cast<long long>(y) * a.nx + x;
+        for (int g = 0; g < n; ++g) {
+            Cx<R> sum = none<R>();
+            for (int h = 0; h < a.my; ++h) {
+                const Cx<R> v = shared[h * kGroup + g], t = turns[y * a.my + h];
+                sum.x += v.x * t.x - v.y * t.y;
+                sum.y += v.x * t.y + v.y * t.x;
+            }
+            const double re = sum.x, im = sum.y;
+            square[g] = re * re + im * im;
+            if (patterns != nullptr) {
+                const int pixel = pixels[places[first + g]];
+                if (pixel >= 0) patterns[pixel * a.points + at] = static_cast<float>(square[g]);
+            }
+        }
+        for (int d = 0; d < a.detectors; ++d) {
+            double sum = 0.0;
+            for (int g = 0; g < n; ++g) sum += weights[d * a.waves + places[first + g]] * square[g];
+            parts[(group * a.points + at) * a.detectors + d] = sum;
+        }
+    }
+}
+
+// The groups, in order, added to the signals.
+__global__ void groups_kernel(const long long values, const long long groups, const double* __restrict__ parts,
+                              double* __restrict__ signals) {
+    const long long i = blockIdx.x * static_cast<long long>(kBlock) + threadIdx.x;
+    if (i >= values) return;
+    double sum = signals[i];
+    for (long long g = 0; g < groups; ++g) sum += parts[g * values + i];
+    signals[i] = sum;
+}
+
 // Spectra to the points along y (Sign 1), or back within the disc, over ny.
 template <class R, int Sign>
 __global__ void spectra_kernel(const LineArgs l, const SliceArgs s, const Cx<R>* __restrict__ roots,
@@ -799,6 +895,9 @@ struct Multislice<Real>::State {
     std::int64_t count = 0;
     Buffer<Complex> waves;
     mutable Buffer<Complex> passing;
+    std::int64_t disc = 0, beams = 0, stops = 0;
+    Buffer<int> disc_places;  // of the waves of the disc in a spectrum
+    Buffer<Complex> matrix;   // (stops x beams x disc)
 
     explicit State(const analysis::SliceSample& s)
         : nx(s.nx), ny(s.ny), reach_x(s.reach_x), reach_y(s.reach_y), kept(2 * s.reach_x + 1),
@@ -1124,6 +1223,113 @@ void Multislice<Real>::detect(std::int64_t detectors, const double* weights, dou
         const std::size_t block = i / static_cast<std::size_t>(detectors), d = i % static_cast<std::size_t>(detectors);
         out[block / static_cast<std::size_t>(parts) * static_cast<std::size_t>(detectors) + d] += part[i];
     }
+}
+
+template <class Real>
+void Multislice<Real>::hold(std::int64_t beams, std::int64_t stops) {
+    State& s = *state_;
+    std::vector<int> limits(static_cast<std::size_t>(s.wave.reach_x + 1)), places;
+    s.wave_limits.download(limits.data(), limits.size());
+    for (int r = 0; r <= 2 * s.wave.reach_y; ++r) {
+        for (int c = 0; c < s.wave.kept; ++c) {
+            if (std::min(r, 2 * s.wave.reach_y + 1 - r) <= limits[static_cast<std::size_t>(std::min(c, s.wave.kept - c))]) {
+                places.push_back(r * s.wave.kept + c);
+            }
+        }
+    }
+    s.disc = static_cast<std::int64_t>(places.size());
+    s.disc_places.upload(places.data(), places.size());
+    s.beams = beams;
+    s.stops = stops;
+    s.matrix.resize(static_cast<std::size_t>(beams * stops * s.disc));
+}
+
+template <class Real>
+void Multislice<Real>::keep(std::int64_t stop, std::int64_t first) {
+    State& s = *state_;
+    if (stop < 0 || stop >= s.stops || first < 0 || first + s.count > s.beams) {
+        throw std::invalid_argument("multislice: no room for these beams");
+    }
+    if (s.count == 0) return;
+    s.forward();
+    keep_kernel<Real><<<blocks(s.count * s.disc), kBlock>>>(s.count, static_cast<long long>(rows() * columns()), s.disc,
+                                                          s.disc_places.data(), s.passing.data(),
+                                                          s.matrix.data() + (stop * s.beams + first) * s.disc);
+    MDAPY_LAUNCHED();
+    wait();
+}
+
+template <class Real>
+void Multislice<Real>::combine(std::int64_t stop, const analysis::BeamSum& sum, double* signals,
+                               float* patterns) const {
+    const State& s = *state_;
+    if (stop < 0 || stop >= s.stops || sum.beams != s.beams) {
+        throw std::invalid_argument("multislice: these beams were not kept");
+    }
+    SumArgs a{};
+    a.disc = s.disc;
+    a.waves = static_cast<long long>(rows() * columns());
+    a.mx = sum.waves_x;
+    a.my = sum.waves_y;
+    a.nx = static_cast<int>(sum.nx);
+    a.ny = static_cast<int>(sum.ny);
+    a.detectors = static_cast<int>(sum.detectors);
+    a.points = sum.nx * sum.ny;
+    const std::size_t shared = static_cast<std::size_t>(std::max(a.mx, a.my)) * kGroup * sizeof(Cx<Real>);
+    if (shared > s.most) {
+        throw std::invalid_argument("multislice: the aperture holds too many waves for a block of this GPU");
+    }
+    const auto table = [](const std::complex<double>* from, std::int64_t n, Buffer<Cx<Real>>& to) {
+        std::vector<Cx<Real>> values(static_cast<std::size_t>(n));
+        for (std::size_t i = 0; i < values.size(); ++i) {
+            values[i] = {static_cast<Real>(from[i].real()), static_cast<Real>(from[i].imag())};
+        }
+        to.upload(values.data(), values.size());
+    };
+    std::vector<int> of(static_cast<std::size_t>(a.mx) * static_cast<std::size_t>(a.my), -1);
+    for (std::int64_t b = 0; b < sum.beams; ++b) {
+        of[static_cast<std::size_t>(sum.rows[b]) * static_cast<std::size_t>(a.mx) +
+           static_cast<std::size_t>(sum.columns[b])] = static_cast<int>(b);
+    }
+    Buffer<int> beam_of, pixels;
+    Buffer<Cx<Real>> amplitudes, turns_x, turns_y, half;
+    Buffer<double> weights, parts, totals;
+    Buffer<float> seen;
+    beam_of.upload(of.data(), of.size());
+    pixels.upload(sum.places, static_cast<std::size_t>(a.waves));
+    table(sum.amplitudes, sum.beams, amplitudes);
+    table(sum.along_x, sum.nx * a.mx, turns_x);
+    table(sum.along_y, sum.ny * a.my, turns_y);
+    weights.upload(sum.weights, static_cast<std::size_t>(a.detectors * a.waves));
+    const long long values = a.points * a.detectors;
+    totals.resize(static_cast<std::size_t>(values));
+    totals.zero();
+    seen.resize(static_cast<std::size_t>(sum.kept * a.points));
+    seen.zero();
+    // so many groups at a time that their sums take 128 MB
+    const long long bytes = std::max(static_cast<long long>(a.my) * a.nx * kGroup * static_cast<long long>(sizeof(Cx<Real>)),
+                                     values * static_cast<long long>(sizeof(double)));
+    const long long groups = (s.disc + kGroup - 1) / kGroup;
+    const long long together = std::min(groups, std::max(1LL, (128LL << 20) / std::max(1LL, bytes)));
+    half.resize(static_cast<std::size_t>(together * a.my * a.nx * kGroup));
+    parts.resize(static_cast<std::size_t>(together * values));
+    allow(beams_x_kernel<Real>, shared);
+    allow(beams_y_kernel<Real>, shared);
+    for (long long g = 0; g < groups; g += together) {
+        const long long here = std::min(together, groups - g);
+        a.first = g * kGroup;
+        beams_x_kernel<Real><<<static_cast<unsigned>(here * a.my), kSummers, shared>>>(
+            a, beam_of.data(), amplitudes.data(), turns_x.data(), s.matrix.data() + stop * s.beams * s.disc, half.data());
+        MDAPY_LAUNCHED();
+        beams_y_kernel<Real><<<static_cast<unsigned>(here * a.nx), kSummers, shared>>>(
+            a, s.disc_places.data(), pixels.data(), weights.data(), turns_y.data(), half.data(), parts.data(),
+            sum.kept > 0 ? seen.data() : static_cast<float*>(nullptr));
+        MDAPY_LAUNCHED();
+        groups_kernel<<<blocks(values), kBlock>>>(values, here, parts.data(), totals.data());
+        MDAPY_LAUNCHED();
+    }
+    totals.download(signals, static_cast<std::size_t>(values));
+    seen.download(patterns, static_cast<std::size_t>(sum.kept * a.points));
 }
 
 template <class Real>

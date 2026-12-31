@@ -36,6 +36,9 @@ public:
     void propagate(int first, int count);
     void spectra(std::complex<Real>* out) const;
     void detect(std::int64_t detectors, const double* weights, double* out) const;
+    void hold(std::int64_t beams, std::int64_t stops);
+    void keep(std::int64_t stop, std::int64_t first);
+    void combine(std::int64_t stop, const analysis::BeamSum& sum, double* signals, float* patterns) const;
 
 private:
     struct State;

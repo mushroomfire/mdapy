@@ -412,6 +412,34 @@ void bind_multislice(nb::module_& m, const char* name) {
                 return out;
             },
             nb::arg("weights"))
+        .def("hold", &Kernel::hold, nb::arg("beams"), nb::arg("stops"))
+        .def(
+            "keep",
+            [](Kernel& k, std::int64_t stop, std::int64_t first, nb::handle) {
+                nb::gil_scoped_release release;
+                k.keep(stop, first);
+            },
+            nb::arg("stop"), nb::arg("first"), nb::arg("cancel").none() = nb::none())
+        .def(
+            "combine",
+            [](const Kernel& k, std::int64_t stop, b::Indices1 columns, b::Indices1 rows,
+               b::Amplitudes amplitudes, b::Turns along_x, b::Turns along_y,
+               b::Weights weights, b::Places places, nb::handle) {
+                const mdapy::analysis::BeamSum sum =
+                    b::beam_sum(k, columns, rows, amplitudes, along_x, along_y, weights, places);
+                double* signals;
+                float* patterns;
+                const std::size_t ny = along_y.shape(0), nx = along_x.shape(0);
+                nb::object out = new_array<double>({ny, nx, weights.shape(0)}, signals);
+                nb::object seen = new_array<float>({static_cast<std::size_t>(sum.kept), ny, nx}, patterns);
+                {
+                    nb::gil_scoped_release release;
+                    k.combine(stop, sum, signals, patterns);
+                }
+                return nb::make_tuple(out, seen);
+            },
+            nb::arg("stop"), nb::arg("columns"), nb::arg("rows"), nb::arg("amplitudes"), nb::arg("along_x"),
+            nb::arg("along_y"), nb::arg("weights"), nb::arg("places"), nb::arg("cancel").none() = nb::none())
         .def("spectra", [](const Kernel& k) {
             std::complex<Real>* values;
             nb::object out = new_array<std::complex<Real>>(

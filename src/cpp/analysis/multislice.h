@@ -101,6 +101,24 @@ struct LensSample {
     const double* illumination;
 };
 
+// Probes at every pair of nx places along x and ny along y, each the sum of the
+// same beams, plane waves, turned by its place.
+struct BeamSum {
+    std::int64_t beams;
+    const std::int32_t* columns;  // of along_x and of along_y, for each beam
+    const std::int32_t* rows;
+    const std::complex<double>* amplitudes;
+    int waves_x, waves_y;
+    std::int64_t nx, ny;
+    const std::complex<double>* along_x;  // (nx x waves_x)
+    const std::complex<double>* along_y;  // (ny x waves_y)
+    std::int64_t detectors;
+    const double* weights;  // (detectors x rows x columns), as those of detect
+    // The place of a wave (rows x columns) among those kept of the patterns, or -1
+    std::int64_t kept;
+    const std::int32_t* places;
+};
+
 template <class Real>
 class Multislice {
 public:
@@ -133,6 +151,14 @@ public:
     // (detectors x rows x columns) of each wave.
     void detect(std::int64_t detectors, const double* weights, double* out,
                 const Control& control) const;
+    // Makes room for the spectra of so many beams at so many stops, and keeps
+    // there those of the waves now, the beams from first on.
+    void hold(std::int64_t beams, std::int64_t stops);
+    void keep(std::int64_t stop, std::int64_t first, const Control& control);
+    // The signals (ny x nx x detectors) of the probes and their patterns
+    // (kept x ny x nx), from the beams kept at a stop.
+    void combine(std::int64_t stop, const BeamSum& sum, double* signals, float* patterns,
+                 const Control& control) const;
 
 private:
     // The largest |k| of a column of waves h.
@@ -173,6 +199,9 @@ private:
     std::int64_t count_ = 0;
     std::vector<std::int32_t> corners_;  // (count x 2), columns and rows
     std::vector<Complex> waves_;         // (count x wave_ny x columns)
+    std::vector<std::int64_t> disc_;     // the waves within the limits, in a spectrum
+    std::int64_t beams_ = 0, stops_ = 0;
+    std::vector<Complex> matrix_;  // (stops x beams x waves of the disc)
 };
 
 // image (ny x nx), overwritten: the sum over the points of the illumination of

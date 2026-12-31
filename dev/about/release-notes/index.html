@@ -3631,6 +3631,9 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../dft/dft/"><code>DFT</code></a> on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
+  atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
+  block that had been freed before. The time is the same.</li>
 <li>New: <code>thermal_conductivity</code> and <code>line_shapes</code> accept
   <a href="../../properties/sheets/#thermal-conductivity">sheets</a> such as graphene, on the processor and, for
   the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or

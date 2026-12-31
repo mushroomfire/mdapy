@@ -20,6 +20,13 @@
   high-resolution images as a `Micrograph` through a `Lens` with aberrations, aperture, partial
   coherence and noise, and the `DiffractionPattern` for every thickness. `ConvergentBeamDiffraction`
   computes patterns of a focused beam, and `specimen` cuts and turns a block of any crystal for the beam.
+- New: [positron lifetimes](../properties/positron-lifetimes.md). `positron_lifetime` computes how long
+  a positron lives in a crystal, a vacancy or a void, for the atoms of any system up to large cells of
+  molecular dynamics, from the electrons of free atoms, on the processor and on NVIDIA and AMD GPUs. It
+  offers six functionals. The `PositronLifetimeResult` holds the share of each atom, of each element
+  and of the cores in the annihilation, and the density of the positron. `positron_trapping` gives the
+  spectrum of a sample with several kinds of traps by the standard trapping model, as a
+  `PositronTrappingResult`.
 - New: [scanning transmission electron microscopy](../analysis/scanning-microscopy.md).
   `ScanningMicroscopy` moves a focused probe over a sample and returns a `Scan` with the images of ring
   detectors (BF, ABF, HAADF), the phase from the center of mass (iCOM) or from a segmented `Detector`

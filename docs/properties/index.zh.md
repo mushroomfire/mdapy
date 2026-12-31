@@ -55,6 +55,7 @@ hide:
 - **[晶界结构搜索](grain-boundary-search.md)** 在更大的晶胞中对随机初始结构退火，晶界处的原子数也可以变化。`grain_boundary_search`
 - **[带电缺陷](charged-defects.md)** 半导体和绝缘体中缺陷的形成能和跃迁能级，经晶胞尺寸修正。`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`
 - **[缺陷发光](luminescence.md)** 缺陷发射和吸收的光，及其 Huang–Rhys 因子。`huang_rhys`、`configuration_coordinate`
+- **[正电子寿命](positron-lifetimes.md)** 正电子在晶体、空位或空洞中存活多久，实验用它鉴别缺陷。`positron_lifetime`、`positron_trapping`
 - **[弹性偶极子](elastic-dipole.md)** 点缺陷怎样使周围的晶体变形，以及它的弛豫体积。`elastic_dipole`
 - **[激活体积](activation-volume.md)** 应力怎样改变一个事件的势垒。`activation_volume`
 - **[有限温度下的层错](stacking-fault-temperature.md)** 层错的自由能。`stacking_fault_free_energy` · *MD*
@@ -149,4 +150,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from 4583059a15dd -->
+<!-- translated from a83b7b85a3a9 -->

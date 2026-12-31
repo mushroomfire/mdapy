@@ -223,6 +223,7 @@ struct SliceArgs {
     int nx, ny, reach_x, reach_y, kept;  // kept = 2 reach_x + 1
     int elements;                        // of the planes of a potential
     int from, to;                        // the planes of the pair that a block makes
+    int wide, high;                      // points of the sample, for waves in windows
 };
 
 // The lines of the grid of the atoms along x to the waves up to 2 reach_x.
@@ -349,28 +350,33 @@ __global__ void cut_kernel(const LineArgs l, const SliceArgs s, const R scale,
     });
 }
 
-// The phase shift of each wave by an atom of each element, and the propagator over
-// ny.
+// The phase shift of each wave by an atom of each element.
 template <class R>
-__global__ void tables_kernel(const analysis::SliceSample s, const int* __restrict__ fine_limits,
-                              const double* __restrict__ phases,
-                              const double* __restrict__ unspread_x,
-                              const double* __restrict__ unspread_y, R* __restrict__ factors,
-                              Cx<R>* __restrict__ propagator) {
+__global__ void factors_kernel(const analysis::SliceSample s, const int* __restrict__ fine_limits,
+                               const double* __restrict__ phases,
+                               const double* __restrict__ unspread_x,
+                               const double* __restrict__ unspread_y, R* __restrict__ factors) {
     const long long w = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
     const long long columns = 2 * s.reach_x + 1, disc = (2 * s.reach_y + 1) * columns;
     if (w >= disc) return;
-    const int row = static_cast<int>(w / columns), column = static_cast<int>(w % columns);
     for (int e = 0; e < s.elements; ++e) {
-        factors[e * disc + w] = static_cast<R>(
-            atom_phase(s, fine_limits, phases, unspread_x, unspread_y, e, row, column));
+        factors[e * disc + w] = static_cast<R>(atom_phase(s, fine_limits, phases, unspread_x, unspread_y, e,
+                                                          static_cast<int>(w / columns),
+                                                          static_cast<int>(w % columns)));
     }
+}
+
+// The propagator of each wave of a grid from a plane to the next, over its ny.
+template <class R>
+__global__ void propagator_kernel(const analysis::SliceSample s, const SliceArgs g,
+                                  Cx<R>* __restrict__ propagator) {
+    const long long w = blockIdx.x * static_cast<long long>(blockDim.x) + threadIdx.x;
+    if (w >= static_cast<long long>(2 * g.reach_y + 1) * g.kept) return;
+    const double kx = wave_of(static_cast<int>(w % g.kept), g.reach_x) / (s.lx * g.nx / g.wide);
+    const double ky = wave_of(static_cast<int>(w / g.kept), g.reach_y) / (s.ly * g.ny / g.high);
     double re, im;
-    turn(kTwoPi * s.step *
-             analysis::along_beam(s.wavelength, s.tilt_x, s.tilt_y,
-                                  wave_of(column, s.reach_x) / s.lx, wave_of(row, s.reach_y) / s.ly),
-         re, im);
-    propagator[w] = {static_cast<R>(re / s.ny), static_cast<R>(im / s.ny)};
+    turn(kTwoPi * s.step * analysis::along_beam(s.wavelength, s.tilt_x, s.tilt_y, kx, ky), re, im);
+    propagator[w] = {static_cast<R>(re / g.ny), static_cast<R>(im / g.ny)};
 }
 
 // Lines of kept waves to the points along x.
@@ -396,7 +402,8 @@ __global__ void points_kernel(const LineArgs l, const SliceArgs s, const Cx<R>* 
 template <class R>
 __global__ void through_kernel(const LineArgs l, const SliceArgs s, const R over_nx,
                                const Cx<R>* __restrict__ roots, const int* __restrict__ places,
-                               const Cx<R>* __restrict__ transmission, Cx<R>* waves) {
+                               const Cx<R>* __restrict__ transmission,
+                               const int* __restrict__ corners, Cx<R>* waves) {
     Cx<R>* shared = shared_memory<R>();
     const Rows b(l, s.ny);
     Cx<R>* at = waves + b.first * s.kept;
@@ -405,14 +412,23 @@ __global__ void through_kernel(const LineArgs l, const SliceArgs s, const R over
         return h < 0 ? none<R>() : at[c * s.kept + h];
     });
     run_passes<R, 1, true>(shared, b.shape(l), l.pass, l.passes, roots, b.valid);
-    const Cx<R>* t = transmission + (b.first % s.ny) * l.n;
+    // where the first line of the block and its first point lie on the sample
+    const long long wave = b.first / s.ny;
+    const unsigned left = static_cast<unsigned>(corners[2 * wave]), wide = static_cast<unsigned>(s.wide);
+    const unsigned low = static_cast<unsigned>(corners[2 * wave + 1] + (b.first - wave * s.ny));
+    const unsigned high = static_cast<unsigned>(s.high);
     const unsigned n = static_cast<unsigned>(l.n), all = b.valid * n;
     for (unsigned e0 = threadIdx.x; e0 < all; e0 += kAhead * blockDim.x) {
         Ahead<R> value;
 #pragma unroll
         for (int i = 0; i < kAhead; ++i) {
             const unsigned e = e0 + i * blockDim.x;
-            if (e < all) value.put(i, t[e]);
+            if (e < all) {
+                const unsigned c = __umulhi(e, l.inv_n);
+                const unsigned row = low + c, column = left + (e - c * n);
+                value.put(i, transmission[static_cast<long long>(row < high ? row : row - high) * wide +
+                                          (column < wide ? column : column - wide)]);
+            }
         }
 #pragma unroll
         for (int i = 0; i < kAhead; ++i) {
@@ -461,6 +477,64 @@ __global__ void onward_kernel(const LineArgs l, const SliceArgs s, const Cx<R>* 
         at[static_cast<long long>(j) * s.kept + c] =
             shared[(static_cast<unsigned>(j) << l.log_c) + c];
     });
+}
+
+// Probes of one spectrum at their places, along y.
+template <class R>
+__global__ void probes_kernel(const LineArgs l, const SliceArgs s, const Cx<R>* __restrict__ roots,
+                              const int* __restrict__ places, const int* __restrict__ limits,
+                              const double* __restrict__ at, const Cx<R>* __restrict__ spectrum,
+                              Cx<R>* __restrict__ out) {
+    Cx<R>* shared = shared_memory<R>();
+    const Columns b(l, s.kept);
+    const double x = at[2 * b.array] / s.nx, y = at[2 * b.array + 1] / s.ny;
+    load_columns(shared, l, b, [&](unsigned c, int j) {
+        const int row = column_of(j, l.n, s.reach_y), column = b.first + static_cast<int>(c);
+        if (row < 0) return none<R>();
+        const int h = wave_of(column, s.reach_x), k = wave_of(row, s.reach_y);
+        if ((k < 0 ? -k : k) > limits[h < 0 ? -h : h]) return none<R>();
+        const Cx<R> value = spectrum[static_cast<long long>(row) * s.kept + column];
+        if (value.x == 0 && value.y == 0) return value;
+        double re, im;
+        turn(-kTwoPi * (h * x + k * y), re, im);
+        return mul(value, Cx<R>{static_cast<R>(re), static_cast<R>(im)});
+    });
+    run_passes<R, 1, true>(shared, b.shape(l), l.pass, l.passes, roots, b.valid);
+    Cx<R>* to = out + b.array * (static_cast<long long>(s.ny) * s.kept) + b.first;
+    each_of_columns(l, b, [&](unsigned c, int j) {
+        to[static_cast<long long>(j) * s.kept + c] =
+            shared[(static_cast<unsigned>(places[j]) << l.log_c) + c];
+    });
+}
+
+// The intensities of a wave of spectra times the weights of a detector: a block
+// sums a part of them, kPart waves, and the parts are summed in order elsewhere.
+constexpr int kPart = 4096;
+template <class R>
+__global__ void detect_kernel(const long long waves, const long long parts, const int detectors,
+                              const double* __restrict__ weights,
+                              const Cx<R>* __restrict__ spectra, double* __restrict__ sums) {
+    const long long wave = blockIdx.x / parts, part = blockIdx.x - wave * parts;
+    const Cx<R>* from = spectra + wave * waves;
+    const long long first = part * kPart, last = first + kPart < waves ? first + kPart : waves;
+    __shared__ double mine[kBlock];
+    for (int d = 0; d < detectors; ++d) {
+        double sum = 0.0;
+        for (long long k = first + threadIdx.x; k < last; k += blockDim.x) {
+            const double w = weights[d * waves + k];
+            if (w != 0.0) {
+                const double re = from[k].x, im = from[k].y;
+                sum += w * (re * re + im * im);
+            }
+        }
+        mine[threadIdx.x] = sum;
+        for (unsigned reach = kBlock / 2; reach > 0; reach /= 2) {
+            MDAPY_SYNC_BLOCK();
+            if (threadIdx.x < reach) mine[threadIdx.x] += mine[threadIdx.x + reach];
+        }
+        if (threadIdx.x == 0) sums[(wave * parts + part) * detectors + d] = mine[0];
+        MDAPY_SYNC_BLOCK();
+    }
 }
 
 // Spectra to the points along y (Sign 1), or back within the disc, over ny.
@@ -656,6 +730,7 @@ struct Multislice<Real>::State {
     using Complex = Cx<Real>;
 
     int nx, ny, reach_x, reach_y, kept, planes, elements, width;
+    SliceArgs wave;  // the grid of the waves
     double beta, scale;
     std::size_t most;
     std::vector<std::int64_t> offsets;
@@ -663,7 +738,8 @@ struct Multislice<Real>::State {
     Buffer<Real> factors;
     Buffer<double> x, y, weights;
     Buffer<Complex> propagator;
-    Plan<Real> line_x, line_y, fine_x, fine_y;
+    Plan<Real> line_x, line_y, fine_x, fine_y, wave_x, wave_y;
+    Buffer<int> wave_limits, corners;
     int first = 0, loaded = 0;
     Buffer<Pair<Real>> grid;
     Buffer<Complex> atoms, potential, phases, within, transmissions;
@@ -675,7 +751,15 @@ struct Multislice<Real>::State {
         : nx(s.nx), ny(s.ny), reach_x(s.reach_x), reach_y(s.reach_y), kept(2 * s.reach_x + 1),
           planes(s.planes), elements(s.elements), width(s.width), beta(s.beta), most(most_shared()),
           offsets(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.elements + 1),
-          line_x(s.nx), line_y(s.ny), fine_x(2 * s.nx), fine_y(2 * s.ny) {
+          line_x(s.nx), line_y(s.ny), fine_x(2 * s.nx), fine_y(2 * s.ny), wave_x(s.wave_nx),
+          wave_y(s.wave_ny) {
+        wave.nx = s.wave_nx;
+        wave.ny = s.wave_ny;
+        wave.reach_x = s.wave_reach_x;
+        wave.reach_y = s.wave_reach_y;
+        wave.kept = 2 * s.wave_reach_x + 1;
+        wave.wide = nx;
+        wave.high = ny;
         if (!fine_x.fits(1, most) || !fine_y.fits(elements > 1 ? 2 : 1, most)) {
             throw std::invalid_argument(
                 "the lines of the grid are too long for the memory of a block of this GPU: compute "
@@ -685,14 +769,17 @@ struct Multislice<Real>::State {
         fine_limits.upload(s.fine_limits, static_cast<std::size_t>(kept));
         const std::size_t disc = static_cast<std::size_t>(2 * reach_y + 1) * static_cast<std::size_t>(kept);
         factors.resize(static_cast<std::size_t>(elements) * disc);
-        propagator.resize(disc);
+        const std::size_t waves = static_cast<std::size_t>(2 * wave.reach_y + 1) * static_cast<std::size_t>(wave.kept);
+        propagator.resize(waves);
+        wave_limits.upload(s.wave_limits, static_cast<std::size_t>(wave.reach_x + 1));
         Buffer<double> phases, unspread_x, unspread_y;
         phases.upload(s.phases, static_cast<std::size_t>(elements) * static_cast<std::size_t>(s.radii));
         unspread_x.upload(s.unspread_x, static_cast<std::size_t>(kept));
         unspread_y.upload(s.unspread_y, static_cast<std::size_t>(2 * reach_y + 1));
-        tables_kernel<Real><<<blocks(static_cast<long long>(disc)), kBlock>>>(
-            s, fine_limits.data(), phases.data(), unspread_x.data(), unspread_y.data(), factors.data(),
-            propagator.data());
+        factors_kernel<Real><<<blocks(static_cast<long long>(disc)), kBlock>>>(
+            s, fine_limits.data(), phases.data(), unspread_x.data(), unspread_y.data(), factors.data());
+        MDAPY_LAUNCHED();
+        propagator_kernel<Real><<<blocks(static_cast<long long>(waves)), kBlock>>>(s, wave, propagator.data());
         MDAPY_LAUNCHED();
         wait();
         x.upload(s.x, static_cast<std::size_t>(s.atoms));
@@ -736,6 +823,17 @@ struct Multislice<Real>::State {
         s.reach_y = reach_y;
         s.kept = kept;
         return s;
+    }
+
+    // The spectra of the waves, into passing.
+    void forward() const {
+        passing.resize(static_cast<std::size_t>(count) * static_cast<std::size_t>(2 * wave.reach_y + 1) *
+                       static_cast<std::size_t>(wave.kept));
+        if (count == 0) return;
+        Launch launch;
+        const LineArgs l = wave_y.lines(true, 1, count, wave.kept, most, launch);
+        run(spectra_kernel<Real, -1>, launch, l, wave, wave_y.roots.data(), wave_y.places.data(),
+            wave_limits.data(), waves.data(), passing.data());
     }
 
     // The transmissions of parts planes from plane on; the elements in them are
@@ -807,11 +905,11 @@ std::int64_t Multislice<Real>::count() const {
 }
 template <class Real>
 std::size_t Multislice<Real>::rows() const {
-    return static_cast<std::size_t>(2 * state_->reach_y + 1);
+    return static_cast<std::size_t>(2 * state_->wave.reach_y + 1);
 }
 template <class Real>
 std::size_t Multislice<Real>::columns() const {
-    return static_cast<std::size_t>(state_->kept);
+    return static_cast<std::size_t>(state_->wave.kept);
 }
 
 template <class Real>
@@ -853,12 +951,35 @@ void Multislice<Real>::start(std::int64_t count, const std::complex<Real>* spect
     State& s = *state_;
     const std::size_t size = static_cast<std::size_t>(count) * rows() * columns();
     s.passing.upload(reinterpret_cast<const Cx<Real>*>(spectra), size);
+    const std::vector<int> corners(static_cast<std::size_t>(2 * count), 0);
+    s.corners.upload(corners.data(), corners.size());
     s.count = count;
-    s.waves.resize(static_cast<std::size_t>(count) * static_cast<std::size_t>(s.ny) * columns());
+    s.waves.resize(static_cast<std::size_t>(count) * static_cast<std::size_t>(s.wave.ny) * columns());
+    if (count == 0) return;
     Launch launch;
-    const LineArgs l = s.line_y.lines(true, 1, count, s.kept, s.most, launch);
-    run(spectra_kernel<Real, 1>, launch, l, s.slice(), s.line_y.roots.data(), s.line_y.places.data(),
-        s.limits.data(), s.passing.data(), s.waves.data());
+    const LineArgs l = s.wave_y.lines(true, 1, count, s.wave.kept, s.most, launch);
+    run(spectra_kernel<Real, 1>, launch, l, s.wave, s.wave_y.roots.data(), s.wave_y.places.data(),
+        s.wave_limits.data(), s.passing.data(), s.waves.data());
+    wait();
+}
+
+template <class Real>
+void Multislice<Real>::probes(std::int64_t count, const std::complex<Real>* spectrum, const double* places,
+                              const std::int32_t* corners) {
+    State& s = *state_;
+    s.corners.upload(corners, static_cast<std::size_t>(2 * count));
+    s.count = count;
+    s.waves.resize(static_cast<std::size_t>(count) * static_cast<std::size_t>(s.wave.ny) * columns());
+    if (count == 0) return;
+    Buffer<double> at;
+    at.upload(places, static_cast<std::size_t>(2 * count));
+    Buffer<Cx<Real>> one;
+    one.upload(reinterpret_cast<const Cx<Real>*>(spectrum), rows() * columns());
+    Launch launch;
+    const LineArgs l = s.wave_y.lines(true, 1, count, s.wave.kept, s.most, launch);
+    run(probes_kernel<Real>, launch, l, s.wave, s.wave_y.roots.data(), s.wave_y.places.data(),
+        s.wave_limits.data(), at.data(), one.data(), s.waves.data());
+    wait();
 }
 
 template <class Real>
@@ -870,16 +991,16 @@ void Multislice<Real>::propagate(int first, int count) {
     if (s.count == 0) return;
     const std::size_t plane = static_cast<std::size_t>(s.nx) * static_cast<std::size_t>(s.ny);
     Launch rows, columns;
-    const LineArgs lx = s.line_x.lines(false, 1, s.count, s.ny, s.most, rows);
-    const LineArgs ly = s.line_y.lines(true, 1, s.count, s.kept, s.most, columns);
+    const LineArgs lx = s.wave_x.lines(false, 1, s.count, s.wave.ny, s.most, rows);
+    const LineArgs ly = s.wave_y.lines(true, 1, s.count, s.wave.kept, s.most, columns);
     for (int p = first; p < first + count; ++p) {
         if (!s.empty(p)) {
-            run(through_kernel<Real>, rows, lx, s.slice(), static_cast<Real>(1.0 / s.nx), s.line_x.roots.data(),
-                s.line_x.places.data(), s.transmissions.data() + static_cast<std::size_t>(p - s.first) * plane,
-                s.waves.data());
+            run(through_kernel<Real>, rows, lx, s.wave, static_cast<Real>(1.0 / s.wave.nx), s.wave_x.roots.data(),
+                s.wave_x.places.data(), s.transmissions.data() + static_cast<std::size_t>(p - s.first) * plane,
+                s.corners.data(), s.waves.data());
         }
-        run(onward_kernel<Real>, columns, ly, s.slice(), s.line_y.roots.data(), s.line_y.places.data(),
-            s.limits.data(), p + 1 < s.planes ? s.propagator.data() : static_cast<const Cx<Real>*>(nullptr),
+        run(onward_kernel<Real>, columns, ly, s.wave, s.wave_y.roots.data(), s.wave_y.places.data(),
+            s.wave_limits.data(), p + 1 < s.planes ? s.propagator.data() : static_cast<const Cx<Real>*>(nullptr),
             s.waves.data());
     }
     wait();
@@ -887,15 +1008,40 @@ void Multislice<Real>::propagate(int first, int count) {
 
 template <class Real>
 void Multislice<Real>::spectra(std::complex<Real>* out) const {
+    state_->forward();
+    state_->passing.download(reinterpret_cast<Cx<Real>*>(out), static_cast<std::size_t>(count()) * rows() * columns());
+}
+
+template <class Real>
+void Multislice<Real>::detect(std::int64_t detectors, const double* weights, double* out) const {
     const State& s = *state_;
-    const std::size_t size = static_cast<std::size_t>(s.count) * rows() * columns();
-    if (size == 0) return;
-    s.passing.resize(size);
-    Launch launch;
-    const LineArgs l = s.line_y.lines(true, 1, s.count, s.kept, s.most, launch);
-    run(spectra_kernel<Real, -1>, launch, l, s.slice(), s.line_y.roots.data(), s.line_y.places.data(),
-        s.limits.data(), s.waves.data(), s.passing.data());
-    s.passing.download(reinterpret_cast<Cx<Real>*>(out), size);
+    const long long waves = static_cast<long long>(rows() * columns());
+    const long long parts = (waves + kPart - 1) / kPart;
+    if (s.count == 0 || detectors == 0) return;
+    s.forward();
+    Buffer<double> w, sums;
+    w.upload(weights, static_cast<std::size_t>(detectors * waves));
+    const std::size_t size = static_cast<std::size_t>(s.count * parts * detectors);
+    sums.resize(size);
+    detect_kernel<Real><<<static_cast<unsigned>(s.count * parts), kBlock>>>(
+        waves, parts, static_cast<int>(detectors), w.data(), s.passing.data(), sums.data());
+    MDAPY_LAUNCHED();
+    std::vector<double> part(size);
+    sums.download(part.data(), size);
+    std::fill(out, out + s.count * detectors, 0.0);
+    for (std::size_t i = 0; i < size; ++i) {
+        const std::size_t block = i / static_cast<std::size_t>(detectors), d = i % static_cast<std::size_t>(detectors);
+        out[block / static_cast<std::size_t>(parts) * static_cast<std::size_t>(detectors) + d] += part[i];
+    }
+}
+
+template <class Real>
+int Multislice<Real>::points_x() const {
+    return state_->nx;
+}
+template <class Real>
+int Multislice<Real>::points_y() const {
+    return state_->ny;
 }
 
 void lens_image(int nx, int ny, int reach_x, int reach_y, const std::complex<double>* spectrum,

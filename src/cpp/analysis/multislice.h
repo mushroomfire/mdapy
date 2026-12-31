@@ -59,6 +59,12 @@ struct SliceSample {
     const double* y;
     const double* weights;
     const std::int64_t* offsets;  // (planes elements + 1)
+    // The waves go on a grid of these points, as far apart as those of the
+    // sample, and see the part of it that starts at a corner of their own: all
+    // of it, or a window as wide as a probe needs. Their reach and limits as
+    // those above.
+    int wave_nx, wave_ny, wave_reach_x, wave_reach_y;
+    const int* wave_limits;
 };
 
 // The phase shift of the wave |k|, |h| of the potential by an atom of an element
@@ -95,42 +101,58 @@ public:
 
     explicit Multislice(const SliceSample& sample);
 
-    // The waves started, and the shape of their spectra.
+    // The points of the sample, the waves started, and the shape of their spectra.
+    int points_x() const { return nx_; }
+    int points_y() const { return ny_; }
     std::int64_t count() const { return count_; }
-    std::size_t rows() const { return static_cast<std::size_t>(2 * reach_y_ + 1); }
-    std::size_t columns() const { return static_cast<std::size_t>(2 * reach_x_ + 1); }
+    std::size_t rows() const { return static_cast<std::size_t>(2 * wave_reach_y_ + 1); }
+    std::size_t columns() const { return static_cast<std::size_t>(2 * wave_reach_x_ + 1); }
     // Computes and keeps the transmission of count planes from first on, instead
     // of those kept before.
     void load(int first, int count, const Control& control);
-    // Starts count waves from their spectra at the first plane.
+    // Starts count waves from their spectra at the first plane, on the whole
+    // sample or the window at its corner.
     void start(std::int64_t count, const Complex* spectra);
+    // Starts count probes of one spectrum: each at a place (x, y) from the corner
+    // of its window, in points, the corner (column, row) a point of the sample.
+    void probes(std::int64_t count, const Complex* spectrum, const double* places,
+                const std::int32_t* corners);
     // Takes the waves through count planes from first on, all loaded, and after
     // each but the last of the sample to the place of the next.
     void propagate(int first, int count, const Control& control);
     // Their spectra now.
     void spectra(Complex* out, const Control& control) const;
+    // The sums (count x detectors) of their intensities times the weights
+    // (detectors x rows x columns) of each wave.
+    void detect(std::int64_t detectors, const double* weights, double* out,
+                const Control& control) const;
 
 private:
     // The largest |k| of a column of waves h.
     int limit(std::size_t column) const {
-        return limits_[column <= static_cast<std::size_t>(reach_x_) ? column : columns() - column];
+        return wave_limits_[column <= static_cast<std::size_t>(wave_reach_x_) ? column
+                                                                             : columns() - column];
     }
+    void enter(std::int64_t count, const Complex* spectra, const Complex* along_x,
+               const Complex* along_y);
     bool empty(int plane) const;
     void spread(int plane, int element, int part, std::vector<Complex>& grid) const;
     void transmission(int first, int parts, Complex* out, const Control& control);
 
     int nx_, ny_, reach_x_, reach_y_, planes_, elements_, width_;
+    int wave_nx_, wave_ny_, wave_reach_x_, wave_reach_y_;
     double beta_;
-    std::vector<int> limits_, fine_limits_;
+    std::vector<int> limits_, fine_limits_, wave_limits_;
     std::vector<Real> factors_;
     std::vector<double> x_, y_, weights_;
     std::vector<std::int64_t> offsets_;
     std::vector<Complex> propagator_;  // over the points along y
-    Lines<Real> lines_x_, lines_y_, fine_x_, fine_y_;
+    Lines<Real> lines_x_, lines_y_, fine_x_, fine_y_, wave_x_, wave_y_;
     int first_ = 0, loaded_ = 0;
     std::vector<Complex> transmissions_;  // (loaded x ny x nx), unset of empty planes
     std::int64_t count_ = 0;
-    std::vector<Complex> waves_;  // (count x ny x columns)
+    std::vector<std::int32_t> corners_;  // (count x 2), columns and rows
+    std::vector<Complex> waves_;         // (count x wave_ny x columns)
 };
 
 // image (ny x nx), overwritten: the sum over the points of the illumination of

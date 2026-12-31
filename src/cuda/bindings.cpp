@@ -353,16 +353,19 @@ void bind_multislice(nb::module_& m, const char* name) {
                          b::Indices1 limits, b::Indices1 fine_limits, b::Table phases,
                          double radius, int width, double beta, b::Reals unspread_x,
                          b::Reals unspread_y, b::Reals x, b::Reals y, b::Reals weights,
-                         b::Offsets1 offsets) {
+                         b::Offsets1 offsets, int wave_nx, int wave_ny,
+                         b::Indices1 wave_limits) {
                  return std::make_unique<Kernel>(b::slice_sample(
                      nx, ny, size, wavelength, tilt, step, limits, fine_limits, phases, radius,
-                     width, beta, unspread_x, unspread_y, x, y, weights, offsets));
+                     width, beta, unspread_x, unspread_y, x, y, weights, offsets, wave_nx,
+                     wave_ny, wave_limits));
              }),
              nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("size"),
              nb::arg("wavelength"), nb::arg("tilt"), nb::arg("step"), nb::arg("limits"),
              nb::arg("fine_limits"), nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
              nb::arg("beta"), nb::arg("unspread_x"), nb::arg("unspread_y"), nb::arg("x"),
-             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"))
+             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"), nb::arg("wave_nx"), nb::arg("wave_ny"),
+             nb::arg("wave_limits"))
         .def(
             "load",
             [](Kernel& k, int first, int count, nb::handle) {
@@ -387,6 +390,30 @@ void bind_multislice(nb::module_& m, const char* name) {
                 k.propagate(first, count);
             },
             nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nb::none())
+        .def(
+            "probes",
+            [](Kernel& k, b::OneSpectrum<Real> spectrum, b::Pairs places, b::Corners corners) {
+                b::check_probes(k, k.points_x(), k.points_y(), spectrum.shape(0), spectrum.shape(1),
+                                places, corners);
+                nb::gil_scoped_release release;
+                k.probes(static_cast<std::int64_t>(places.shape(0)), spectrum.data(), places.data(),
+                         corners.data());
+            },
+            nb::arg("spectrum"), nb::arg("places"), nb::arg("corners"))
+        .def(
+            "detect",
+            [](const Kernel& k, b::Weights weights) {
+                if (weights.shape(1) != k.rows() || weights.shape(2) != k.columns()) {
+                    throw std::invalid_argument("multislice: the shape of the detectors");
+                }
+                double* values;
+                nb::object out = new_array<double>(
+                    {static_cast<std::size_t>(k.count()), weights.shape(0)}, values);
+                nb::gil_scoped_release release;
+                k.detect(static_cast<std::int64_t>(weights.shape(0)), weights.data(), values);
+                return out;
+            },
+            nb::arg("weights"))
         .def("spectra", [](const Kernel& k) {
             std::complex<Real>* values;
             nb::object out = new_array<std::complex<Real>>(

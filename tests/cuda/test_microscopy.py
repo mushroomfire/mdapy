@@ -12,8 +12,11 @@ import pytest
 import mdapy as mp
 from mdapy.analysis.microscopy import (
     ConvergentBeamDiffraction,
+    Detector,
     Lens,
+    ScanningMicroscopy,
     TransmissionMicroscopy,
+    _scanning,
 )
 from mdapy.calculators import _gpu
 
@@ -92,3 +95,33 @@ def test_convergent_beam_as_on_the_processor():
         for d in ("cpu", "cuda")
     )
     np.testing.assert_allclose(gpu, cpu, atol=1e-13)
+
+
+@pytest.mark.parametrize("precision, tolerance", [("double", 1e-12), ("mixed", 2e-6)])
+@pytest.mark.parametrize("window", [9.0, 50.0])
+def test_scan_as_on_the_processor(window, precision, tolerance, monkeypatch):
+    system = alloy((21.0, 16.0, 12.0), 250, ("Al", "Cu"))
+    lens = Lens(aperture=20.0, defocus=30.0, aberrations={"C12": (20.0, 30.0)})
+    options = {
+        "k_max": 4.0,
+        "window": window,
+        "region": (15.0, 1.0, 24.0, 5.0),
+        "patterns": 30.0,
+        "depths": [5.0, 12.0],
+        "vibrations": 0.02,
+        "samples": 2,
+        "precision": precision,
+    }
+    detectors = {"adf": (40, 95), "parts": Detector(5, 25, 4)}
+    cpu, gpu = (
+        ScanningMicroscopy(lens, detectors, device=d, **options).compute(system)
+        for d in ("cpu", "cuda")
+    )
+    for name in detectors:
+        np.testing.assert_allclose(gpu.signals[name], cpu.signals[name], atol=tolerance)
+    np.testing.assert_allclose(gpu.center_of_mass, cpu.center_of_mass, atol=tolerance)
+    np.testing.assert_allclose(gpu.patterns, cpu.patterns, atol=1e-6)
+    # few probes and few planes at a time
+    monkeypatch.setattr(_scanning, "_memory", lambda grid: (7, 4 * grid.bytes_of_plane))
+    few = ScanningMicroscopy(lens, detectors, device="cuda", **options).compute(system)
+    np.testing.assert_array_equal(few.signals["adf"], gpu.signals["adf"])

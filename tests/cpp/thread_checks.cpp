@@ -2024,6 +2024,9 @@ void electron_waves() {
     sample.y = y.data();
     sample.weights = weights.data();
     sample.offsets = offsets.data();
+    sample.wave_nx = sample.wave_ny = n;
+    sample.wave_reach_x = sample.wave_reach_y = reach;
+    sample.wave_limits = limits.data();
     std::vector<Complex> start(static_cast<std::size_t>(kept * kept)), first;
     start[0] = 1.0;
     const std::vector<std::complex<float>> entering(start.begin(), start.end());

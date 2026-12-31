@@ -56,6 +56,14 @@ def _voltage(value: Any) -> float:
     return float(value)
 
 
+def _disc(k_max: float, lx: float, ly: float) -> np.ndarray:
+    """(reach along x + 1,) int32: the largest wave along y at each along x of the
+    waves up to k_max of a box; the first is the reach along y."""
+    h = np.arange(int(k_max * lx) + 1)
+    across = np.sqrt(np.maximum(k_max**2 - (h / lx) ** 2, 0.0))
+    return (across * ly).astype(np.int32)
+
+
 def _order(reach: int) -> np.ndarray:
     """The waves -reach, ..., reach in the order of the kernels, 0, 1, ...,
     reach, -reach, ..., -1."""
@@ -121,6 +129,23 @@ class _Path:
             )
         self.device, self.precision = device, precision
 
+    def kernels(
+        self, system: System | Iterable[System], window: float | None = None
+    ) -> Iterator[tuple["_Grid", Any, int, int]]:
+        """The grid, the kernel with the atoms, the number and the count of each
+        arrangement of the atoms."""
+        frames = _frames(system)
+        view = _View.of(frames, self.zone_axis)
+        elements = sorted({e for f in frames for e in set(f["element"].tolist())})
+        total = len(frames) * (1 if self.vibrations is None else self.samples)
+        grid = _Grid(self, view, elements or ["H"], window)
+        for index, (positions, symbols) in enumerate(
+            _samples(frames, self.vibrations, self.samples, self.seed)
+        ):
+            xy, depth = view.place(positions)
+            kind = np.searchsorted(np.array(grid.elements), symbols)
+            yield grid, grid.kernel(xy, depth, kind), index, total
+
     def waves(
         self,
         system: System | Iterable[System],
@@ -131,18 +156,9 @@ class _Path:
         """The grid, and the spectra (waves, depths, rows, columns) complex64, or
         complex128 in double precision, in the order of the kernels, for each arrangement of the atoms. start
         returns the spectra (waves, rows, columns) of the waves that enter."""
-        frames = _frames(system)
-        view = _View.of(frames, self.zone_axis)
-        elements = sorted({e for f in frames for e in set(f["element"].tolist())})
-        total = len(frames) * (1 if self.vibrations is None else self.samples)
-        grid = _Grid(self, view, elements or ["H"])
-        entering = start(grid)
-        for index, (positions, symbols) in enumerate(
-            _samples(frames, self.vibrations, self.samples, self.seed)
-        ):
-            xy, depth = view.place(positions)
-            kind = np.searchsorted(np.array(grid.elements), symbols)
-            kernel = grid.kernel(xy, depth, kind)
+        entering = None
+        for grid, kernel, index, total in self.kernels(system):
+            entering = start(grid) if entering is None else entering
 
             def report(done: int, count: int, index: int = index) -> None:
                 if progress is not None:
@@ -153,32 +169,57 @@ class _Path:
 
 class _Grid:
     """The grids of a sample: the points of the plane, the waves on them and the
-    planes of the atoms."""
+    planes of the atoms. With a window, the waves are probes that see the part of
+    the sample within this width in Å."""
 
-    def __init__(self, path: _Path, view: _View, elements: list[str]):
+    def __init__(
+        self,
+        path: _Path,
+        view: _View,
+        elements: list[str],
+        window: float | None = None,
+    ):
         self.path, self.view, self.elements = path, view, elements
         thickness = view.thickness
         lx, ly = view.size
-        self.reach = (int(path.k_max * lx), int(path.k_max * ly))  # of x and y
-        self.shape = tuple(
-            _grid_size(max(3 * r + 1, _WIDTH[path.precision])) for r in self.reach
-        )
+        limits = _disc(path.k_max, lx, ly)
+        self.reach = (len(limits) - 1, int(limits[0]))  # of x and y
+        least = [3 * r + 1 for r in self.reach]
+        if window is not None:
+            # so close that the waves of a window of any width fit
+            least = [math.ceil(3.0 * path.k_max * side) + 1 for side in view.size]
+        self.shape = tuple(_grid_size(max(n, _WIDTH[path.precision])) for n in least)
+        #: the points and the width in Å of the grid of the waves
+        self.points, self.size = self.shape, view.size
+        if window is not None:
+            wanted = (
+                _grid_size(math.ceil(window / s * n))
+                for s, n in zip(view.size, self.shape)
+            )
+            self.points = tuple(min(m, n) for m, n in zip(wanted, self.shape))
+            self.size = tuple(
+                s * m / n for s, m, n in zip(view.size, self.points, self.shape)
+            )
         self.steps = max(1, math.ceil(thickness / path.slice_thickness - 1e-9))
         if thickness == 0:
             self.steps = 0
         self.step = thickness / max(1, self.steps)
-        # the largest wave along y at each along x, of the waves and of the
-        # potentials, which reach twice as far
-        self.limits = [
-            np.minimum(
-                np.sqrt(np.maximum((n * path.k_max) ** 2 - (h / lx) ** 2, 0.0)) * ly,
-                n * self.reach[1],
-            ).astype(np.int32)
-            for n, h in ((n, np.arange(n * self.reach[0] + 1)) for n in (1, 2))
-        ]
+        # the potentials reach twice as far as the waves
+        fine = np.minimum(
+            np.sqrt(
+                np.maximum(
+                    (2 * path.k_max) ** 2
+                    - (np.arange(2 * self.reach[0] + 1) / lx) ** 2,
+                    0.0,
+                )
+            )
+            * ly,
+            2 * self.reach[1],
+        ).astype(np.int32)
         #: the waves of the columns and of the rows of a spectrum in 1/Å
-        self.kx = _order(self.reach[0]) / lx
-        self.ky = _order(self.reach[1]) / ly
+        wave_limits = _disc(path.k_max, *self.size)
+        self.kx = _order(len(wave_limits) - 1) / self.size[0]
+        self.ky = _order(int(wave_limits[0])) / self.size[1]
         # the planes before which the waves are kept; the number of planes for
         # the waves behind the sample
         planes = np.array([self.steps + 1])
@@ -194,6 +235,7 @@ class _Grid:
         self.stops = planes
         #: the depths of the waves kept in Å
         self.depths = np.minimum(planes, self.steps) * self.step
+        self.__held = None  # the kernel that holds the transmissions of all planes
         width = _WIDTH[path.precision]
         self.__settings: dict[str, Any] = dict(
             nx=self.shape[0],
@@ -202,12 +244,15 @@ class _Grid:
             wavelength=path.wavelength,
             tilt=np.sin(1e-3 * np.array(path.tilt)) / path.wavelength,
             step=self.step,
-            limits=self.limits[0],
-            fine_limits=self.limits[1],
+            limits=limits,
+            fine_limits=fine,
             phases=self.__phases(),
             radius=_RADIUS,
             width=width,
             beta=self.beta,
+            wave_nx=self.points[0],
+            wave_ny=self.points[1],
+            wave_limits=wave_limits,
         )
         for axis, r, n in zip("xy", self.reach, self.shape):
             kernel = _kernel_transform(np.arange(2 * r + 1), 2 * n, width, self.beta)
@@ -264,6 +309,16 @@ class _Grid:
             offsets=offsets,
         )
 
+    @property
+    def kind(self) -> type:
+        """The complex numbers of the waves."""
+        return np.complex64 if self.path.precision == "mixed" else np.complex128
+
+    @property
+    def bytes_of_plane(self) -> int:
+        """Of the transmission of a plane."""
+        return self.shape[0] * self.shape[1] * np.dtype(self.kind).itemsize
+
     def run(
         self,
         kernel: Any,
@@ -273,31 +328,48 @@ class _Grid:
     ) -> np.ndarray:
         """The spectra (waves, depths, rows, columns) of waves of the spectra
         entering at each stop."""
-        token = _native_token(cancel)
-        bytes_of_plane = (
-            self.shape[0]
-            * self.shape[1]
-            * (8 if self.path.precision == "mixed" else 16)
+        kernel.start(np.ascontiguousarray(entering, dtype=self.kind))
+        spectra: list[np.ndarray] = []
+        self.through(
+            kernel, _KEPT, lambda _: spectra.append(kernel.spectra()), report, cancel
         )
-        chunk = 2 * max(1, _KEPT // (2 * bytes_of_plane))
-        kind = np.complex64 if self.path.precision == "mixed" else np.complex128
-        kernel.start(np.ascontiguousarray(entering, dtype=kind))
-        spectra = []
+        return np.stack(spectra, axis=1)
+
+    def forget(self) -> None:
+        """Lets the last kernel go."""
+        self.__held = None
+
+    def through(
+        self,
+        kernel: Any,
+        kept: int,
+        record: Callable[[int], None],
+        report: Callable[[int, int], None],
+        cancel: Any,
+    ) -> None:
+        """Takes the waves of a kernel through the sample and calls record with
+        the number of each stop there. At most kept bytes of transmissions are
+        held at a time; all of them, once computed, serve the next waves too."""
+        token = _native_token(cancel)
+        chunk = 2 * max(1, kept // (2 * self.bytes_of_plane))
         planes = self.steps + 1
+        number = 0
         for first in range(0, planes, chunk):
             last = min(first + chunk, planes)
             if first >= self.stops[-1]:
                 break
             if cancel is not None and cancel.cancelled:
                 raise Cancelled("the multislice calculation was cancelled")
-            kernel.load(first, last - first, token)
+            if self.__held is not kernel:
+                kernel.load(first, last - first, token)
+                self.__held = kernel if last - first == planes else None
             at = first
             for stop in self.stops[(self.stops >= first) & (self.stops < last)]:
                 kernel.propagate(at, int(stop) - at, token)
-                spectra.append(kernel.spectra())
+                record(number)
+                number += 1
                 at = int(stop)
             kernel.propagate(at, last - at, token)
             report(last, planes)
         if self.stops[-1] == planes:
-            spectra.append(kernel.spectra())
-        return np.stack(spectra, axis=1)
+            record(number)

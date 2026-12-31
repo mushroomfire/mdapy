@@ -28,9 +28,14 @@ public:
     std::size_t rows() const;
     std::size_t columns() const;
     void load(int first, int count);
+    int points_x() const;
+    int points_y() const;
     void start(std::int64_t count, const std::complex<Real>* spectra);
+    void probes(std::int64_t count, const std::complex<Real>* spectrum, const double* places,
+                const std::int32_t* corners);
     void propagate(int first, int count);
     void spectra(std::complex<Real>* out) const;
+    void detect(std::int64_t detectors, const double* weights, double* out) const;
 
 private:
     struct State;

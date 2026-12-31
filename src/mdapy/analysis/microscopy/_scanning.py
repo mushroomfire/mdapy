@@ -371,7 +371,7 @@ def _memory(grid: _Grid) -> tuple[int, int]:
         return max(1, _WAVES // wave), _KEPT
     free = _gpu.cuda().device_memory()["free"]
     # the potentials of two planes are computed on a grid twice as fine
-    work = 4 * grid.bytes_of_plane * (4 + len(grid.elements))
+    work = 4 * grid.bytes_of_plane * (5 + (len(grid.elements) > 1))
     free = max(0.8 * free - work, 0.2 * free)
     waves = max(1, min(_PROBES, int(0.4 * free) // wave))
     return waves, int(free - waves * wave)

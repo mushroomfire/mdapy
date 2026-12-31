@@ -30,35 +30,44 @@
 
 namespace mdapy::analysis {
 
+// A part of the potentials of the atoms, on a grid of its own.
+struct AtomPart {
+    int reach_x, reach_y;  // the largest waves
+    const int* limits;     // (reach_x + 1): the largest |k| at each |h|
+    // (reach_x + 1) and (reach_y + 1): one over the transform of the kernel that
+    // spreads the atoms on the grid
+    const double* unspread_x;
+    const double* unspread_y;
+};
+
 // What a calculation takes; the arrays are read by the constructors alone.
 struct SliceSample {
     int nx, ny;            // points of the grid
     int reach_x, reach_y;  // largest waves
     const int* limits;     // (reach_x + 1): the largest |k| at each |h|
     int planes, elements;
-    int fine_reach_x, fine_reach_y;  // largest waves of the potentials
-    const int* fine_limits;          // (fine_reach_x + 1), of these
+    // what varies slowly in the potentials, on the nx x ny points, and the rest, on
+    // a grid twice as fine
+    AtomPart slow, rest;
     double lx, ly;                  // Å
     double wavelength;              // Å
     double tilt_x, tilt_y;          // the wave of the beam across the planes, 1/Å
     double step;                    // from a plane to the next, Å
-    // elements x radii: the phase shift of a wave of the potential by an atom of
-    // the element at the origin, at the waves 0, radius, 2 radius, ... (1/Å)
+    // kinds x radii: the phase shift of a wave of the potential by an atom at the
+    // origin, at the waves 0, radius, 2 radius, ... (1/Å). The kinds are the slow
+    // part of each element, then the rest of each
     const double* phases;
     int radii;
     double radius;
     int width;    // of the spreading of the atoms, in points
     double beta;  // the shape of its kernel exp(beta (sqrt(1 - z^2) - 1))
-    // (fine_reach_x + 1) and (fine_reach_y + 1): one over the transform of the kernel
-    const double* unspread_x;
-    const double* unspread_y;
-    // the atoms by plane and within it by element: those of element e of plane
-    // p are offsets[p elements + e] up to the next
+    // the atoms by plane and within it by kind: those of kind e of plane p are
+    // offsets[p kinds + e] up to the next
     std::int64_t atoms;
     const double* x;  // in points of the grid twice as fine, any image
     const double* y;
     const double* weights;
-    const std::int64_t* offsets;  // (planes elements + 1)
+    const std::int64_t* offsets;  // (planes kinds + 1)
     // The waves go on a grid of these points, as far apart as those of the
     // sample, and see the part of it that starts at a corner of their own: all
     // of it, or a window as wide as a probe needs. Their reach and limits as
@@ -67,17 +76,15 @@ struct SliceSample {
     const int* wave_limits;
 };
 
-// The phase shift of the wave |k|, |h| of the potential by an atom of an element
-// at the origin, over the transform of the kernel of the spreading. The limits
-// and the tables are given apart, for on a GPU they lie in its memory.
-MDAPY_HOST_DEVICE inline double atom_phase(const SliceSample& s, const int* fine_limits,
-                                           const double* phases, const double* unspread_x,
-                                           const double* unspread_y, int element, int k, int h) {
-    if (k > fine_limits[h]) return 0.0;
+// The phase shift of the wave |k|, |h| of a part of the potential by an atom of a
+// kind at the origin, over the transform of the kernel of the spreading.
+MDAPY_HOST_DEVICE inline double atom_phase(const SliceSample& s, const AtomPart& part, int kind,
+                                           int k, int h) {
+    if (k > part.limits[h]) return 0.0;
     const double x = h / s.lx, y = k / s.ly;
-    return at_radius(phases + static_cast<std::int64_t>(element) * s.radii,
+    return at_radius(s.phases + static_cast<std::int64_t>(kind) * s.radii,
                      std::sqrt(x * x + y * y) / s.radius) *
-           unspread_x[h] * unspread_y[k];
+           part.unspread_x[h] * part.unspread_y[k];
 }
 
 // The incoherent sum of images of a wave through a lens.
@@ -136,14 +143,27 @@ private:
     void enter(std::int64_t count, const Complex* spectra, const Complex* along_x,
                const Complex* along_y);
     bool empty(int plane) const;
-    void spread(int plane, int element, int part, std::vector<Complex>& grid) const;
+    // One of the two parts of the potentials.
+    struct Part {
+        int reach_x, reach_y, nx, ny;
+        std::vector<int> limits;
+        std::vector<Real> factors;  // elements x (reach_y + 1) x (reach_x + 1)
+        std::size_t columns() const { return static_cast<std::size_t>(2 * reach_x + 1); }
+    };
+    static Part part_of(const SliceSample& s, const AtomPart& a, int first_kind, int finer);
+    std::int64_t atoms_of(int plane, int kind) const;
+    void spread(int plane, int kind, int side, const Part& part, std::vector<Complex>& grid) const;
+    bool along_x(int first, int planes, int kind, const Part& part, const Lines<Real>& lines,
+                 std::vector<Complex>& grid, std::vector<Complex>& atoms,
+                 const Control& control) const;
     void transmission(int first, int parts, Complex* out, const Control& control);
 
-    int nx_, ny_, reach_x_, reach_y_, fine_reach_x_, fine_reach_y_, planes_, elements_, width_;
+    int nx_, ny_, reach_x_, reach_y_, planes_, elements_, width_;
     int wave_nx_, wave_ny_, wave_reach_x_, wave_reach_y_;
     double beta_;
-    std::vector<int> limits_, fine_limits_, wave_limits_;
-    std::vector<Real> factors_;  // elements x (fine_reach_y + 1) x (fine_reach_x + 1)
+    std::vector<int> limits_;
+    Part slow_, rest_;
+    std::vector<int> wave_limits_;
     std::vector<double> x_, y_, weights_;
     std::vector<std::int64_t> offsets_;
     std::vector<Complex> propagator_;  // over the points along y

@@ -38,8 +38,11 @@ _REACH = 2.75
 _WIDTH = {"mixed": 16, "double": 28}
 # the potential of an atom between two planes: what varies slowly across the beam
 # is shared by both, the rest lies on the nearer one. A wave k changes its phase
-# by π λ k² Δ from plane to plane; the shares fall as exp(-(this / _SHARED)²)
+# by π λ k² Δ from plane to plane; the shared part falls as exp(-(this / _SHARED)²),
+# but at least to 1e-10 at half of the reach, all that its grid of half as many
+# points along each axis holds
 _SHARED = 0.3
+_SHARED_END = 4.8
 # the distance in 1/Å of the points at which the scattering factors are computed
 _RADIUS = 0.002
 # the most bytes of the transmissions kept at a time on the processor
@@ -220,7 +223,6 @@ class _Grid:
         if thickness == 0:
             self.steps = 0
         self.step = thickness / max(1, self.steps)
-        fine = _disc(_REACH * path.k_max, lx, ly)
         #: the waves of the columns and of the rows of a spectrum in 1/Å
         wave_limits = _disc(path.k_max, *self.size)
         self.kx = _order(len(wave_limits) - 1) / self.size[0]
@@ -250,7 +252,6 @@ class _Grid:
             tilt=np.sin(1e-3 * np.array(path.tilt)) / path.wavelength,
             step=self.step,
             limits=limits,
-            fine_limits=fine,
             phases=self.__phases(),
             radius=_RADIUS,
             width=width,
@@ -259,9 +260,17 @@ class _Grid:
             wave_ny=self.points[1],
             wave_limits=wave_limits,
         )
-        for axis, r, n in zip("xy", (len(fine) - 1, int(fine[0])), self.shape):
-            kernel = _kernel_transform(np.arange(r + 1), 2 * n, width, self.beta)
-            self.__settings[f"unspread_{axis}"] = 1.0 / kernel
+        # both parts reach as far on their grids
+        for name, finer in (("slow", 1), ("rest", 2)):
+            disc = _disc(0.5 * finer * _REACH * path.k_max, lx, ly)
+            self.__settings[name] = (
+                disc,
+                *(
+                    1.0
+                    / _kernel_transform(np.arange(r + 1), finer * n, width, self.beta)
+                    for r, n in zip((len(disc) - 1, int(disc[0])), self.shape)
+                ),
+            )
 
     def __phases(self) -> np.ndarray:
         """(2 elements, radii) float64: the phase shift in radians that an atom at
@@ -277,8 +286,9 @@ class _Grid:
             self.elements, 2.0 * np.pi * radii, parametrization="lobato"
         )
         phases = phases * (gamma * path.wavelength / (lx * ly))
-        turn = np.pi * path.wavelength * radii**2 * self.step
-        shared = np.exp(-((turn / _SHARED) ** 2))
+        turn = np.pi * path.wavelength * radii**2 * self.step / _SHARED
+        end = _SHARED_END * (2.0 * radii / (_REACH * path.k_max)) ** 2
+        shared = np.exp(-(np.maximum(turn, end) ** 2))
         return np.concatenate([phases * shared, phases * (1.0 - shared)])
 
     @property

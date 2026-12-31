@@ -10,12 +10,14 @@
 
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
+#include <nanobind/stl/tuple.h>
 
 #include <algorithm>
 #include <cmath>
 #include <complex>
 #include <cstdint>
 #include <stdexcept>
+#include <tuple>
 
 #include "analysis/multislice.h"
 
@@ -40,22 +42,47 @@ using Reals = nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::c
 using Indices1 = nb::ndarray<const std::int32_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 using Offsets1 = nb::ndarray<const std::int64_t, nb::ndim<1>, nb::c_contig, nb::device::cpu>;
 
-// What a multislice calculation takes from Python: the reach of the waves from the limits, that of
-// the potentials from the lengths of unspread_x and _y, the planes from the offsets.
+// The limits, unspread_x and unspread_y of a part of the potentials.
+using PartTables = std::tuple<Indices1, Reals, Reals>;
+
+// A part of the potentials, whose reaches are the lengths of the tables, below those that its grid
+// has room for.
+inline analysis::AtomPart atom_part(const analysis::SliceSample& s, const PartTables& tables,
+                                    int room_x, int room_y) {
+    const auto& [limits, unspread_x, unspread_y] = tables;
+    const analysis::AtomPart part{static_cast<int>(unspread_x.shape(0)) - 1,
+                                  static_cast<int>(unspread_y.shape(0)) - 1, limits.data(),
+                                  unspread_x.data(), unspread_y.data()};
+    if (part.reach_x < 0 || part.reach_y < 0 || part.reach_x >= room_x || part.reach_y >= room_y ||
+        limits.shape(0) != unspread_x.shape(0)) {
+        throw std::invalid_argument("multislice: the shape of the arrays");
+    }
+    for (std::size_t h = 0; h < limits.shape(0); ++h) {
+        const int most = limits.data()[h];
+        if (most < 0 || most > part.reach_y) {
+            throw std::invalid_argument("multislice: the limits of the potential");
+        }
+        if (!(std::hypot(static_cast<double>(h) / s.lx, most / s.ly) / s.radius < s.radii - 3)) {
+            throw std::invalid_argument("multislice: the phases end too early");
+        }
+    }
+    return part;
+}
+
+// What a multislice calculation takes from Python: the reach of the waves from the limits, the
+// planes from the offsets.
 inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavelength, Two tilt,
-                                          double step, Indices1 limits, Indices1 fine_limits,
-                                          Table phases, double radius, int width, double beta,
-                                          Reals unspread_x, Reals unspread_y, Reals x, Reals y,
-                                          Reals weights, Offsets1 offsets, int wave_nx,
+                                          double step, Indices1 limits, Table phases,
+                                          double radius, int width, double beta,
+                                          const PartTables& slow, const PartTables& rest, Reals x,
+                                          Reals y, Reals weights, Offsets1 offsets, int wave_nx,
                                           int wave_ny, Indices1 wave_limits) {
     analysis::SliceSample s{};
     s.nx = nx;
     s.ny = ny;
-    s.elements = static_cast<int>(phases.shape(0));
+    s.elements = static_cast<int>(phases.shape(0) / 2);
     s.radii = static_cast<int>(phases.shape(1));
     s.radius = radius;
-    s.fine_reach_x = static_cast<int>(unspread_x.shape(0)) - 1;
-    s.fine_reach_y = static_cast<int>(unspread_y.shape(0)) - 1;
     s.reach_x = static_cast<int>(limits.shape(0)) - 1;
     s.reach_y = s.reach_x >= 0 ? limits.data()[0] : -1;
     s.lx = size.data()[0];
@@ -66,11 +93,9 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
     s.step = step;
     s.atoms = static_cast<std::int64_t>(x.shape(0));
     const auto blocks = static_cast<std::int64_t>(offsets.shape(0)) - 1;
-    if (s.elements < 1 || s.reach_y < 0 || s.fine_reach_x < s.reach_x || s.fine_reach_x >= nx ||
-        s.fine_reach_y < s.reach_y || s.fine_reach_y >= ny || nx <= 3 * s.reach_x ||
-        ny <= 3 * s.reach_y || blocks < 1 || blocks % s.elements != 0 ||
-        fine_limits.shape(0) != unspread_x.shape(0) || y.shape(0) != x.shape(0) ||
-        weights.shape(0) != x.shape(0) || width < 2 || width > std::min(nx, ny)) {
+    if (s.elements < 1 || phases.shape(0) % 2 != 0 || s.reach_y < 0 || nx <= 3 * s.reach_x ||
+        ny <= 3 * s.reach_y || blocks < 1 || blocks % (2 * s.elements) != 0 ||
+        y.shape(0) != x.shape(0) || weights.shape(0) != x.shape(0) || width < 2 || width > std::min(nx, ny)) {
         throw std::invalid_argument("multislice: the shape of the arrays");
     }
     if (!(s.lx > 0.0) || !(s.ly > 0.0) || !(wavelength > 0.0) || !(radius > 0.0)) {
@@ -81,15 +106,8 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
             throw std::invalid_argument("multislice: the limits of the waves");
         }
     }
-    for (std::size_t h = 0; h < fine_limits.shape(0); ++h) {
-        if (fine_limits.data()[h] < 0 || fine_limits.data()[h] > s.fine_reach_y) {
-            throw std::invalid_argument("multislice: the limits of the potential");
-        }
-        if (!(std::hypot(static_cast<double>(h) / s.lx, fine_limits.data()[h] / s.ly) / radius <
-              s.radii - 3)) {
-            throw std::invalid_argument("multislice: the phases end too early");
-        }
-    }
+    s.slow = atom_part(s, slow, (nx + 1) / 2, (ny + 1) / 2);
+    s.rest = atom_part(s, rest, nx, ny);
     for (std::int64_t b = 0; b < blocks; ++b) {
         if (offsets.data()[b + 1] < offsets.data()[b]) {
             throw std::invalid_argument("multislice: the offsets");
@@ -114,11 +132,8 @@ inline analysis::SliceSample slice_sample(int nx, int ny, Two size, double wavel
         }
     }
     s.limits = limits.data();
-    s.fine_limits = fine_limits.data();
-    s.planes = static_cast<int>(blocks / s.elements);
+    s.planes = static_cast<int>(blocks / (2 * s.elements));
     s.phases = phases.data();
-    s.unspread_x = unspread_x.data();
-    s.unspread_y = unspread_y.data();
     s.width = width;
     s.beta = beta;
     s.x = x.data();

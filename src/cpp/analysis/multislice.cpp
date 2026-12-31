@@ -101,32 +101,37 @@ void each_block(const Lines<Real>& plan, std::int64_t count, std::size_t n, cons
 }  // namespace
 
 template <class Real>
-Multislice<Real>::Multislice(const SliceSample& s)
-    : nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y),
-      fine_reach_x_(s.fine_reach_x), fine_reach_y_(s.fine_reach_y), planes_(s.planes),
-      elements_(s.elements), width_(s.width), wave_nx_(s.wave_nx), wave_ny_(s.wave_ny),
-      wave_reach_x_(s.wave_reach_x), wave_reach_y_(s.wave_reach_y), beta_(s.beta),
-      limits_(s.limits, s.limits + s.reach_x + 1),
-      fine_limits_(s.fine_limits, s.fine_limits + s.fine_reach_x + 1),
-      wave_limits_(s.wave_limits, s.wave_limits + s.wave_reach_x + 1), x_(s.x, s.x + s.atoms),
-      y_(s.y, s.y + s.atoms),
-      weights_(s.weights, s.weights + s.atoms),
-      offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * s.elements + 1),
-      lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny), wave_x_(s.wave_nx),
-      wave_y_(s.wave_ny) {
-    const std::int64_t fine_rows = fine_reach_y_ + 1;
-    const std::size_t fine_columns = size(fine_reach_x_ + 1);
-    factors_.resize(size(elements_ * fine_rows) * fine_columns);
-    parallel_for(elements_ * fine_rows, 16, [&](std::int64_t begin, std::int64_t end) {
+typename Multislice<Real>::Part Multislice<Real>::part_of(const SliceSample& s, const AtomPart& a,
+                                                          int first_kind, int finer) {
+    Part part{a.reach_x, a.reach_y, finer * s.nx, finer * s.ny, {a.limits, a.limits + a.reach_x + 1},
+              {}};
+    const std::int64_t rows = a.reach_y + 1;
+    const std::size_t columns = size(a.reach_x + 1);
+    part.factors.resize(size(s.elements * rows) * columns);
+    parallel_for(s.elements * rows, 16, [&](std::int64_t begin, std::int64_t end) {
         for (std::int64_t r = begin; r < end; ++r) {
-            const int element = static_cast<int>(r / fine_rows), k = static_cast<int>(r % fine_rows);
-            for (int h = 0; h <= fine_reach_x_; ++h) {
-                factors_[size(r) * fine_columns + size(h)] =
-                    static_cast<Real>(atom_phase(s, s.fine_limits, s.phases, s.unspread_x,
-                                                 s.unspread_y, element, k, h));
+            const int kind = first_kind + static_cast<int>(r / rows), k = static_cast<int>(r % rows);
+            for (int h = 0; h <= a.reach_x; ++h) {
+                part.factors[size(r) * columns + size(h)] =
+                    static_cast<Real>(atom_phase(s, a, kind, k, h));
             }
         }
     });
+    return part;
+}
+
+template <class Real>
+Multislice<Real>::Multislice(const SliceSample& s)
+    : nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y), planes_(s.planes),
+      elements_(s.elements), width_(s.width), wave_nx_(s.wave_nx), wave_ny_(s.wave_ny),
+      wave_reach_x_(s.wave_reach_x), wave_reach_y_(s.wave_reach_y), beta_(s.beta),
+      limits_(s.limits, s.limits + s.reach_x + 1), slow_(part_of(s, s.slow, 0, 1)),
+      rest_(part_of(s, s.rest, s.elements, 2)),
+      wave_limits_(s.wave_limits, s.wave_limits + s.wave_reach_x + 1), x_(s.x, s.x + s.atoms), y_(s.y, s.y + s.atoms),
+      weights_(s.weights, s.weights + s.atoms),
+      offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * 2 * s.elements + 1),
+      lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny), wave_x_(s.wave_nx),
+      wave_y_(s.wave_ny) {
     const double lx = s.lx * wave_nx_ / nx_, ly = s.ly * wave_ny_ / ny_;
     propagator_.resize(rows() * columns());
     parallel_for(static_cast<std::int64_t>(rows()), 16, [&](std::int64_t begin, std::int64_t end) {
@@ -144,16 +149,25 @@ Multislice<Real>::Multislice(const SliceSample& s)
 }
 
 template <class Real>
-bool Multislice<Real>::empty(int plane) const {
-    const std::int64_t first = static_cast<std::int64_t>(plane) * elements_;
-    return offsets_[size(first)] == offsets_[size(first + elements_)];
+std::int64_t Multislice<Real>::atoms_of(int plane, int kind) const {
+    const std::size_t block = size(static_cast<std::int64_t>(plane) * 2 * elements_ + kind);
+    return offsets_[block + 1] - offsets_[block];
 }
 
-// The atoms of an element of a plane, their weights spread over the points of
-// the grid near them, into the real parts (part 0) or the imaginary ones (1).
 template <class Real>
-void Multislice<Real>::spread(int plane, int element, int part, std::vector<Complex>& grid) const {
-    const std::size_t block = size(static_cast<std::int64_t>(plane) * elements_ + element);
+bool Multislice<Real>::empty(int plane) const {
+    const std::int64_t first = static_cast<std::int64_t>(plane) * 2 * elements_;
+    return offsets_[size(first)] == offsets_[size(first + 2 * elements_)];
+}
+
+// The atoms of a kind of a plane, their weights spread over the points of the
+// grid of the part near them, into the real numbers (side 0) or the imaginary (1).
+template <class Real>
+void Multislice<Real>::spread(int plane, int kind, int side, const Part& part,
+                              std::vector<Complex>& grid) const {
+    const std::size_t block = size(static_cast<std::int64_t>(plane) * 2 * elements_ + kind);
+    // the places are in points of the finer grid
+    const double finer = static_cast<double>(part.nx) / (2 * nx_);
     std::vector<double> fx(size(width_)), fy(size(width_));
     std::vector<std::size_t> ix(size(width_)), iy(size(width_));
     const double half = 0.5 * width_;
@@ -167,18 +181,45 @@ void Multislice<Real>::spread(int plane, int element, int part, std::vector<Comp
         }
     };
     // a complex number is its two parts one after the other
-    Real* data = reinterpret_cast<Real*>(grid.data()) + part;
+    Real* data = reinterpret_cast<Real*>(grid.data()) + side;
     for (std::int64_t atom = offsets_[block]; atom < offsets_[block + 1]; ++atom) {
-        along(x_[size(atom)], 2 * nx_, fx, ix);
-        along(y_[size(atom)], 2 * ny_, fy, iy);
+        along(finer * x_[size(atom)], part.nx, fx, ix);
+        along(finer * y_[size(atom)], part.ny, fy, iy);
         for (std::size_t j = 0; j < fy.size(); ++j) {
             const double f = weights_[size(atom)] * fy[j];
-            Real* line = data + 2 * iy[j] * size(2 * nx_);
+            Real* line = data + 2 * iy[j] * size(part.nx);
             for (std::size_t k = 0; k < fx.size(); ++k) {
                 line[2 * ix[k]] += static_cast<Real>(f * fx[k]);
             }
         }
     }
+}
+
+// atoms (ny x columns of the part): the atoms of a kind of one or two planes from
+// first on, transformed along x; false without any.
+template <class Real>
+bool Multislice<Real>::along_x(int first, int planes, int kind, const Part& part,
+                               const Lines<Real>& lines, std::vector<Complex>& grid,
+                               std::vector<Complex>& atoms, const Control& control) const {
+    std::int64_t count = 0;
+    for (int p = first; p < first + planes; ++p) count += atoms_of(p, kind);
+    if (count == 0) return false;
+    const std::size_t nx = size(part.nx), ny = size(part.ny), kept = part.columns();
+    grid.assign(nx * ny, Complex(0));
+    for (int p = 0; p < planes; ++p) spread(first + p, kind, p, part, grid);
+    atoms.resize(ny * kept);
+    const auto forward = [&](std::size_t, std::size_t y, std::size_t wide, Block<Real>& block,
+                             Block<Real>&) {
+        block.zero();
+        for (std::size_t l = 0; l < wide; ++l) {
+            const Complex* from = grid.data() + (y + l) * nx;
+            for (std::size_t x = 0; x < nx; ++x) block.put(block.point(x) + l, from[x]);
+        }
+        block.transform(false);
+        block.give_rows(atoms.data() + y * kept, wide, kept, part.reach_x);
+    };
+    each_block(lines, 1, ny, control, forward);
+    return true;
 }
 
 // The transmission of the plane first, and with parts 2 of the next, whose
@@ -191,48 +232,64 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
     constexpr std::size_t W = Block<Real>::W;
     using Work = Block<Real>;
     const std::size_t nx = size(nx_), ny = size(ny_), kept = size(2 * reach_x_ + 1);
-    const std::size_t fine_nx = 2 * nx, fine_ny = 2 * ny, fine_kept = size(2 * fine_reach_x_ + 1);
+    const std::size_t fine_nx = 2 * nx, fine_ny = 2 * ny, fine_kept = rest_.columns();
+    const int fine_reach_x = rest_.reach_x;
+    std::vector<Complex> grid, along;
+    // the waves of the slow part: the sum of the elements times their factors
+    const std::size_t slow_kept = slow_.columns();
+    std::vector<Complex> slow(size(2 * slow_.reach_y + 1) * slow_kept);
+    for (int e = 0; e < elements_; ++e) {
+        if (!along_x(first, parts, e, slow_, lines_x_, grid, along, control)) continue;
+        const Real* factors =
+            slow_.factors.data() + size(e) * size(slow_.reach_y + 1) * size(slow_.reach_x + 1);
+        const auto add = [&](std::size_t, std::size_t c, std::size_t lines, Work& block, Work&) {
+            block.take_columns(along.data() + c, lines, slow_kept);
+            block.transform(false);
+            for (std::size_t l = 0; l < lines; ++l) {
+                const std::size_t h = std::min(c + l, slow_kept - (c + l));
+                const int most = slow_.limits[h];
+                for (int k = -most; k <= most; ++k) {
+                    const std::size_t row = size(k < 0 ? k + 2 * slow_.reach_y + 1 : k);
+                    slow[row * slow_kept + c + l] +=
+                        factors[size(std::abs(k)) * size(slow_.reach_x + 1) + h] *
+                        Work::get(block.point(size(k < 0 ? k + ny_ : k)) + l);
+                }
+            }
+        };
+        each_block(lines_y_, 1, slow_kept, control, add);
+    }
+    // the atoms of each element in the rest
+    std::vector<std::vector<Complex>> atoms(size(elements_));
     std::vector<int> present;
     for (int e = 0; e < elements_; ++e) {
-        std::int64_t count = 0;
-        for (int p = first; p < first + parts; ++p) {
-            const std::size_t block = size(static_cast<std::int64_t>(p) * elements_ + e);
-            count += offsets_[block + 1] - offsets_[block];
+        if (along_x(first, parts, elements_ + e, rest_, fine_x_, grid, atoms[size(e)], control)) {
+            present.push_back(e);
         }
-        if (count > 0) present.push_back(e);
     }
-    // the atoms of each element, transformed along x
-    std::vector<std::vector<Complex>> atoms(present.size());
-    std::vector<Complex> grid(fine_nx * fine_ny);
-    for (std::size_t e = 0; e < present.size(); ++e) {
-        std::fill(grid.begin(), grid.end(), Complex(0));
-        for (int part = 0; part < parts; ++part) spread(first + part, present[e], part, grid);
-        atoms[e].resize(fine_ny * fine_kept);
-        const auto forward = [&](std::size_t, std::size_t y, std::size_t lines, Work& block,
-                                 Work&) {
-            block.zero();
-            for (std::size_t l = 0; l < lines; ++l) {
-                const Complex* from = grid.data() + (y + l) * fine_nx;
-                for (std::size_t x = 0; x < fine_nx; ++x) Work::put(block.point(x) + l, from[x]);
-            }
-            block.transform(false);
-            block.give_rows(atoms[e].data() + y * fine_kept, lines, fine_kept, fine_reach_x_);
-        };
-        each_block(fine_x_, 1, fine_ny, control, forward);
-    }
-    // the potential: the sum of the elements times their factors, back along y
+    // the potential, back along y
     std::vector<Complex> potential(fine_ny * fine_kept);
     const auto weigh = [&](std::size_t, std::size_t c, std::size_t lines, Work& block, Work& sum) {
         sum.zero();
-        for (std::size_t e = 0; e < present.size(); ++e) {
-            block.take_columns(atoms[e].data() + c, lines, fine_kept);
+        for (std::size_t l = 0; l < lines; ++l) {
+            const std::size_t h = std::min(c + l, fine_kept - (c + l));
+            if (h > size(slow_.reach_x)) continue;
+            const std::size_t column = c + l == h ? h : slow_kept - h;
+            for (int k = -slow_.limits[h]; k <= slow_.limits[h]; ++k) {
+                const std::size_t row = size(k < 0 ? k + 2 * slow_.reach_y + 1 : k);
+                Work::put(sum.point(size(k < 0 ? k + 2 * ny_ : k)) + l,
+                          slow[row * slow_kept + column]);
+            }
+        }
+        for (const int e : present) {
+            block.take_columns(atoms[size(e)].data() + c, lines, fine_kept);
             block.transform(false);
-            const Real* factors = factors_.data() + size(present[e]) * size(fine_reach_y_ + 1) * size(fine_reach_x_ + 1);
+            const Real* factors =
+                rest_.factors.data() + size(e) * size(rest_.reach_y + 1) * size(fine_reach_x + 1);
             for (std::size_t l = 0; l < lines; ++l) {
                 const std::size_t h = std::min(c + l, fine_kept - (c + l));
-                const int most = fine_limits_[h];
+                const int most = rest_.limits[h];
                 for (int k = -most; k <= most; ++k) {
-                    const Real f = factors[size(std::abs(k)) * size(fine_reach_x_ + 1) + h];
+                    const Real f = factors[size(std::abs(k)) * size(fine_reach_x + 1) + h];
                     const Real* from = block.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
                     Real* to = sum.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
                     to[0] += f * from[0];
@@ -248,7 +305,7 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
     std::vector<Complex> phases[2];
     for (int p = 0; p < parts; ++p) phases[p].resize(fine_ny * kept);
     const auto turn = [&](std::size_t, std::size_t y, std::size_t lines, Work& block, Work& both) {
-        both.take_rows(potential.data() + y * fine_kept, lines, fine_kept, fine_reach_x_);
+        both.take_rows(potential.data() + y * fine_kept, lines, fine_kept, fine_reach_x);
         both.transform(true);
         for (int p = 0; p < parts; ++p) {
             for (std::size_t x = 0; x < fine_nx; ++x) {

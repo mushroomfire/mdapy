@@ -1988,36 +1988,35 @@ void surfaces_of_a_band() {
 void electron_waves() {
     using Complex = std::complex<double>;
     const int n = 50, reach = 16, planes = 3, kept = 2 * reach + 1;
-    std::vector<int> limits, fine_limits;
+    std::vector<int> limits, rest;
     for (int h = 0; h <= 2 * reach; ++h) {
         if (h <= reach) {
             limits.push_back(static_cast<int>(std::sqrt(reach * reach - h * h)));
         }
-        fine_limits.push_back(static_cast<int>(std::sqrt(4 * reach * reach - h * h)));
+        rest.push_back(static_cast<int>(std::sqrt(4 * reach * reach - h * h)));
     }
-    const std::vector<double> phases(400, 1e-5), unspread(static_cast<std::size_t>(kept), 1.0);
+    const std::vector<double> phases(800, 1e-5), unspread(static_cast<std::size_t>(kept), 1.0);
     std::vector<double> x, y;
     for (int i = 0; i < 300; ++i) {
         x.push_back(std::fmod(17.3 * i, 100.0));
         y.push_back(std::fmod(31.7 * i, 100.0));
     }
     const std::vector<double> weights(300, 1.0);
-    const std::vector<std::int64_t> offsets{0, 100, 200, 300};
+    const std::vector<std::int64_t> offsets{0, 50, 100, 150, 200, 250, 300};
     mdapy::analysis::SliceSample sample{};
     sample.nx = sample.ny = n;
     sample.reach_x = sample.reach_y = reach;
     sample.limits = limits.data();
     sample.planes = planes;
     sample.elements = 1;
-    sample.fine_reach_x = sample.fine_reach_y = 2 * reach;
-    sample.fine_limits = fine_limits.data();
+    sample.slow = {reach, reach, limits.data(), unspread.data(), unspread.data()};
+    sample.rest = {2 * reach, 2 * reach, rest.data(), unspread.data(), unspread.data()};
     sample.lx = sample.ly = 10.0;
     sample.wavelength = 0.025;
     sample.step = 2.0;
     sample.phases = phases.data();
     sample.radii = 400;
     sample.radius = 0.01;
-    sample.unspread_x = sample.unspread_y = unspread.data();
     sample.width = 8;
     sample.beta = 16.0;
     sample.atoms = 300;

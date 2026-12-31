@@ -158,6 +158,12 @@ def test_the_lowest_eigenpairs_in_single_precision(overlap, factor, options):
     # the whole sphere from the half: every G but 0 counts twice
     norms = np.sqrt(2 * np.sum(np.abs(r[:, 1:]) ** 2, axis=1) + np.abs(r[:, 0]) ** 2)
     assert norms.max() < (factor + 2) * floor
+    # a little below its rounding it stops by itself, with bands as good as it can
+    best, _, iterations, *_ = _dft.davidson(
+        half, guess, tolerance=0.2 * floor, single=True, max_iterations=400
+    )
+    assert iterations < 60
+    np.testing.assert_allclose(best, e_double, rtol=0, atol=2 * floor)
     # rubbish in Im c_0 of the guess changes nothing
     dirty = guess.copy()
     dirty[:, 0] += 0.3j

@@ -99,14 +99,14 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 
 **显存。** 为了节省时间，MDAPY 会把中间结果尽量留在 GPU 的空闲显存里，放不下的部分用到时再重新计算。这些都不需要你设置。体系占满显存时，速度大约是小体系的四分之三，结果相同，只差舍入误差。
 
-**矩阵乘法。** 三分之二的时间花在矩阵乘法上。在 Linux 上使用 NVIDIA GPU 时，MDAPY 如果能找到 cuBLAS 库，就用它来计算。这个库可以是进程中已经加载的，可以在库路径中（来自 CUDA 工具包），也可以来自 `nvidia-cublas-cu12` 包。其他情况下，包括在 Windows 上，MDAPY 都用自己的内核。在 V100 上，模拟只会多用 1 到 3 % 的时间，所以不需要安装 cuBLAS。
+**矩阵乘法。** 三分之二的时间花在矩阵乘法上。在 Linux 上使用 NVIDIA GPU 时，MDAPY 如果能找到 cuBLAS 库，就用它来计算。这个库可以是进程中已经加载的，可以在库路径中（来自 CUDA 工具包），也可以来自 `nvidia-cublas-cu12` 包。其他情况下，包括在 Windows 上，MDAPY 都用自己的内核。在 V100 上，模拟只会多用 1 到 3 % 的时间，所以不需要安装 cuBLAS。在 AMD GPU 上，MDAPY 使用本机 ROCm 中的 hipBLAS 和 rocBLAS，MIRAP 的其他档也是如此。完整安装的 ROCm 包含这两个库；没有它们时，模拟用时会更长。
 
 这两项都可以用环境变量调整，MDAPY 在准备模型时读取它们：
 
 | 变量 | 默认值 | 含义 |
 |---|---|---|
 | `MDAPY_MIRAP_KEEP` | `1` | 保留多大比例的中间结果，取 0 到 1，但不会超出空闲显存。`0` 占用的显存最少，适合与其他程序共用一块 GPU 的情况 |
-| `MDAPY_MIRAP_BLAS` | `1` | 设为 `0` 时，不用 cuBLAS，改用 MDAPY 自己的矩阵乘法 |
+| `MDAPY_MIRAP_BLAS` | `1` | 设为 `0` 时，不用 cuBLAS（在 AMD GPU 上是 rocBLAS），改用 MDAPY 自己的矩阵乘法 |
 | `MDAPY_MIRAP_TF32` | `0` | 设为 `1` 时，在混合精度下，cuBLAS 用尾数为 10 位的 TF32 格式计算乘法。这样更快，但精度较低，而且需要 Ampere 或更新的 GPU。没有 cuBLAS 时不起作用 |
 
 **多个进程共用一块 GPU。** 同一个分子动力学模拟或能量最小化的各个进程会平分这块 GPU 的显存。在多个进程上运行的并行回火、`neb` 和路径积分不会这样做。如果它们的进程共用一块 GPU，请把 `MDAPY_MIRAP_KEEP` 设得更小，或设为 `0`。
@@ -131,4 +131,4 @@ with MolecularDynamics(nickel, potential, timestep=0.001) as md:
 !!! quote "请引用"
     [Wu 等 (2026)](../../reference/references.md#wu2026mirap)，以及所用模型的论文。
 
-<!-- translated from cd6ddffed6f6 -->
+<!-- translated from 475c9f15c22d -->

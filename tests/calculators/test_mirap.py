@@ -451,8 +451,9 @@ def test_errors(tmp_path):
     bad.write_text("nep4 1 Cu\n")
     with pytest.raises(FileFormatError):
         MIRAP(bad)
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(FileNotFoundError) as caught:
         MIRAP(tmp_path / "missing.txt")
+    assert isinstance(caught.value, InvalidParameter)
 
 
 def test_on_the_gpu_stand_in(monkeypatch):

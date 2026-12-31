@@ -141,7 +141,9 @@ and `/opt/rocm/lib`.
 
 [Training](../mlip/training.md) and [MIRAP-X](../simulation/potentials/mirap.md#mirap-x)
 need none of these libraries either. They use cuBLAS where they find it, but on a V100 this
-saves only 1 to 3 % of the time, so it is not worth installing for speed.
+saves only 1 to 3 % of the time, so it is not worth installing for speed. On AMD GPUs all
+tiers of MIRAP use hipBLAS and rocBLAS of the ROCm of the machine, which are faster than
+MDAPY's own matrix products.
 
 ## Exchange with other programs
 

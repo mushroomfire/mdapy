@@ -8,7 +8,7 @@ the atoms at the boundary."""
 
 import itertools
 import warnings
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -101,12 +101,10 @@ class GrainBoundaryResult(Result):
 
 
 class _Search:
-    """The starts of one boundary, and their relaxation."""
+    """The relaxation of boundaries in one crystal, and the starts of a search."""
 
-    def __init__(self, geometry: _Bicrystal, calculator: Calculator, max_steps: int):
-        self.__geometry, self.__calculator = geometry, calculator
-        self.__max_steps = max_steps
-        crystal = geometry.crystal
+    def __init__(self, crystal: System, calculator: Calculator, max_steps: int):
+        self.__calculator, self.__max_steps = calculator, max_steps
         bulk = calculator.compute(crystal, ("energy", "forces", "virial"))
         self.__energy = bulk.energy / len(crystal)
         self.__volume = crystal.box.volume / len(crystal)
@@ -120,9 +118,10 @@ class _Search:
                 stacklevel=3,
             )
 
-    def starts(self, thickness: float, spacing: float) -> Iterator[tuple]:
+    def starts(
+        self, geometry: _Bicrystal, thickness: float, spacing: float
+    ) -> Iterator[tuple]:
         """(translation, cuts, removed, system) of each start."""
-        geometry = self.__geometry
         lengths = np.linalg.norm(geometry.period, axis=1)
         count = tuple(max(1, int(np.ceil(v / spacing))) for v in lengths)
         cuts = [range(len(grain.cuts)) for grain in geometry.grains]
@@ -155,7 +154,8 @@ class _Search:
             max_stress=stress,
             max_steps=self.__max_steps,
         )
-        n, area = len(system), 2 * self.__geometry.area
+        a, b = system.box.matrix[:2]
+        n, area = len(system), 2 * float(np.linalg.norm(np.cross(a, b)))
         energy = (result.energy - n * self.__energy) / area
         volume = (result.system.box.volume - n * self.__volume) / area
         return (
@@ -164,6 +164,55 @@ class _Search:
             result.system,
             result.converged,
         )
+
+    def lowest(
+        self,
+        found: Iterable[tuple[float, float, Callable[[], System]]],
+        thickness: float,
+        max_force: float,
+        nearest: float,
+    ) -> tuple:
+        """The lowest of the boundaries found, given from the lowest up as their energy,
+        excess volume and start in grains of twice the thickness: each is relaxed there
+        until none left can be lower. (which, energy, volume, system, start, change,
+        converged)."""
+        seen: list[tuple[float, float]] = []
+        best = None
+        for k, (before, size, start_of) in enumerate(found):
+            if best is not None and before >= best[1]:
+                break
+            if any(_same(before, size, *other) for other in seen):
+                continue
+            seen.append((before, size))
+            start = start_of()
+            try:
+                energy, volume, system, done = self.relaxed(start, max_force, _STRESS)
+            except CalculationFailed:
+                continue
+            if not _whole(start, system, nearest):
+                continue
+            if done and (best is None or energy < best[1]):
+                best = (k, energy, volume, system, start, float(energy - before))
+        if best is None:
+            raise CalculationFailed(
+                "no boundary relaxed with grains of twice the thickness: raise max_steps, "
+                "or the thickness if the two boundaries of the box met"
+            )
+        change = best[-1]
+        converged = abs(change) < max(_CHANGE, _RELATIVE_CHANGE * abs(best[1]))
+        if not converged:
+            warnings.warn(
+                f"the energy of the boundary changes by {change:.2g} J/m² from grains of "
+                f"{thickness:g} Å to {2 * thickness:g} Å: raise the thickness",
+                UserWarning,
+                stacklevel=3,
+            )
+        return (*best, converged)
+
+
+def _same(energy: float, volume: float, other: float, size: float) -> bool:
+    """Whether two boundaries of these energies and excess volumes are one."""
+    return abs(energy - other) < _SAME_ENERGY and abs(volume - size) < _SAME_VOLUME
 
 
 def grain_boundary_energy(
@@ -208,22 +257,14 @@ def grain_boundary_energy(
     GrainBoundaryResult
         The energy, the structure, and the energies of all the starts.
     """
-    if not spacing > 0:
-        raise InvalidParameter(f"spacing must be positive, not {spacing!r}")
-    if not thickness > 0:
-        raise InvalidParameter(f"thickness must be positive, not {thickness!r}")
-    if not max_force > 0:
-        raise InvalidParameter(f"max_force must be positive, not {max_force!r}")
-    geometry = _Bicrystal(crystal, boundary, repeat)
-    if not geometry.central:
-        raise InvalidParameter(
-            "the crystal has no inversion center: the two boundaries of the box differ, "
-            "and only their mean energy is defined"
-        )
-    search = _Search(geometry, calculator, max_steps)
+    _positive(spacing=spacing, thickness=thickness, max_force=max_force)
+    geometry = _central(crystal, boundary, repeat)
+    search = _Search(crystal, calculator, max_steps)
     starts, relaxed = [], []
     loose = max(max_force, _START_FORCE), max(_STRESS, _START_STRESS)
-    for t, cut, removed, system in search.starts(float(thickness), float(spacing)):
+    for t, cut, removed, system in search.starts(
+        geometry, float(thickness), float(spacing)
+    ):
         if not geometry.pure and not _alike(system, crystal):
             continue
         starts.append((t, cut, removed))
@@ -241,43 +282,19 @@ def grain_boundary_energy(
     if np.isnan(energies).all():
         raise CalculationFailed("no start of the search relaxed; raise max_steps")
 
-    # the lowest again in thicker grains, until none left can be lower
-    seen: list[tuple[float, float]] = []
-    best = None
-    for k in np.argsort(energies):
-        if np.isnan(energies[k]) or (best is not None and energies[k] >= best[1]):
-            break
-        if any(
-            abs(energies[k] - e) < _SAME_ENERGY and abs(volumes[k] - v) < _SAME_VOLUME
-            for e, v in seen
-        ):
-            continue
-        seen.append((energies[k], volumes[k]))
+    # the lowest again in thicker grains
+    def thick(k: int) -> Callable[[], System]:
         t, cut, removed = starts[k]
-        start = geometry.build(2 * float(thickness), t, removed, cut)
-        try:
-            energy, volume, system, done = search.relaxed(start, max_force, _STRESS)
-        except CalculationFailed:
-            continue
-        if not _whole(start, system, geometry.nearest):
-            continue
-        if done and (best is None or energy < best[1]):
-            best = (k, energy, volume, system, start)
-    if best is None:
-        raise CalculationFailed(
-            "no boundary relaxed with grains of twice the thickness: raise max_steps, or "
-            "the thickness if the two boundaries of the box met"
-        )
-    k, energy, volume, system, start = best
-    change = float(energy - energies[k])
-    converged = abs(change) < max(_CHANGE, _RELATIVE_CHANGE * abs(energy))
-    if not converged:
-        warnings.warn(
-            f"the energy of the boundary changes by {change:.2g} J/m² from grains of "
-            f"{thickness:g} Å to {2 * thickness:g} Å: raise the thickness",
-            UserWarning,
-            stacklevel=2,
-        )
+        return lambda: geometry.build(2 * float(thickness), t, removed, cut)
+
+    order = [k for k in np.argsort(energies) if not np.isnan(energies[k])]
+    which, energy, volume, system, start, change, converged = search.lowest(
+        [(energies[k], volumes[k], thick(k)) for k in order],
+        float(thickness),
+        max_force,
+        geometry.nearest,
+    )
+    k = order[which]
     # the third box vector leans by twice the shift of the grains
     slide = (system.box.matrix[2] - start.box.matrix[2])[:2] / 2
     period = geometry.period[:, :2]
@@ -300,6 +317,29 @@ def grain_boundary_energy(
         energies=energies,
         excess_volumes=volumes,
     )
+
+
+def _positive(**values: float) -> None:
+    for name, value in values.items():
+        if not value > 0:
+            raise InvalidParameter(f"{name} must be positive, not {value!r}")
+
+
+def _central(
+    crystal: System,
+    boundary: GrainBoundary | TwinBoundary,
+    repeat: Sequence[int],
+    *,
+    upright: bool = False,
+) -> _Bicrystal:
+    """The geometry of a boundary, refused where the two of the box would differ."""
+    geometry = _Bicrystal(crystal, boundary, repeat, upright=upright)
+    if not geometry.central:
+        raise InvalidParameter(
+            "the crystal has no inversion center: the two boundaries of the box differ, "
+            "and only their mean energy is defined"
+        )
+    return geometry
 
 
 def _whole(start: System, relaxed: System, nearest: float) -> bool:

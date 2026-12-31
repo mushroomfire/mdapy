@@ -370,6 +370,8 @@ class _Bicrystal:
         crystal: System,
         boundary: GrainBoundary | TwinBoundary,
         repeat: Sequence[int] = (1, 1),
+        *,
+        upright: bool = False,
     ):
         if not isinstance(boundary, (GrainBoundary, TwinBoundary)):
             raise InvalidParameter(
@@ -465,6 +467,8 @@ class _Bicrystal:
         cell = np.array([first, second], dtype=float) @ shape @ turn.T * unit
         cell[0, 1:] = cell[1, 2] = 0.0
         self.cell = cell * times[:, None]
+        if upright:  # less whole periods along the first vector
+            self.cell[1] -= np.round(self.cell[1, 0] / cell[0, 0]) * cell[0]
         period = np.array(same, dtype=float) @ shape @ turn.T * unit / sigma
         for row in period:  # each toward x, or along y
             if row[np.abs(row) > _SAME * a][0] < 0:
@@ -596,7 +600,7 @@ class _Bicrystal:
         cuts: tuple[int, int] = (0, 0),
     ) -> System:
         """The bicrystal, atoms removed at each boundary."""
-        table, box, _ = self.__stacked(thickness, translation, cuts)
+        table, box, _ = self.stacked(thickness, translation, cuts)
         if removed:
             left = self.removals(thickness, translation, cuts)
             found = next(itertools.islice(left, removed, None), None)
@@ -612,12 +616,9 @@ class _Bicrystal:
     ) -> Iterator[tuple[float, tuple]]:
         """The bicrystal with 0, 1, 2, ... atoms removed at each boundary, the closest
         pair merged at its middle each time, with the distance of the closest pair."""
-        (x, site, grain), box, center = self.__stacked(thickness, translation, cuts)
-        top = box.matrix[2, 2]
-        first = np.round(np.abs(x[:, 2] - (2 * center[2] - top)), 6)
-        second = np.round(np.minimum(x[:, 2], top - x[:, 2]), 6)
+        (x, site, grain), box, center = self.stacked(thickness, translation, cuts)
         reach = _NEAR * self.nearest
-        near, far = first < reach, (first >= reach) & (second >= reach)
+        near, far = self.split(x, box, center, reach)
         if 2 * near.sum() + far.sum() != len(x):
             raise InvalidParameter(
                 f"grains of {thickness} Å are too thin to remove atoms: "
@@ -652,6 +653,28 @@ class _Bicrystal:
             d[:, i] = d[i][:, ::-1]  # the images in the opposite order
             d[i, i] = np.inf
 
+    @staticmethod
+    def split(
+        x: np.ndarray, box: Box, center: np.ndarray, reach: float
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """The atoms nearer than reach to the boundary between the grains, and those that
+        far from both boundaries; the others are the images of the first by the inversion
+        of the second grain."""
+        top = box.matrix[2, 2]
+        first = np.round(np.abs(x[:, 2] - (2 * center[2] - top)), 6)
+        second = np.round(np.minimum(x[:, 2], top - x[:, 2]), 6)
+        return first < reach, (first >= reach) & (second >= reach)
+
+    def surplus(self, cuts: tuple[int, int]) -> int:
+        """The atoms at a boundary between these cuts, beyond those between the first cut
+        of each grain."""
+        counts = []
+        for grain, cut in zip(self.grains, cuts):
+            above = np.mod(grain.sites[:, 2] - grain.cuts[0], grain.spacing)
+            height = np.mod(grain.cuts[cut] - grain.cuts[0], grain.spacing)
+            counts.append(int((above < height).sum()) * grain.count)
+        return counts[0] - counts[1]
+
     def system(self, table: tuple, box: Box) -> System:
         x, site, grain = table
         source = self.crystal.table[self.basis[site]]
@@ -662,7 +685,11 @@ class _Bicrystal:
         columns["grain"] = pl.Series(grain, dtype=pl.Int64)
         return System(table=pl.DataFrame(columns), box=box)
 
-    def __stacked(self, thickness, translation, cuts) -> tuple[tuple, Box, np.ndarray]:
+    def stacked(
+        self, thickness: float, translation: ArrayLike, cuts: tuple[int, int]
+    ) -> tuple[tuple, Box, np.ndarray]:
+        """The two perfect grains: their atoms (positions, sites, grains), not wrapped
+        into the box, the box, and the inversion center of the second grain."""
         # Each grain lies between a cut and the image of that cut by an inversion of the
         # crystal, so that it has an inversion center; the inversion of the second grain
         # maps the first on its image a box vector c = 2 (center of 2 - center of 1)

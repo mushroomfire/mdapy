@@ -52,6 +52,7 @@ hide:
 - **[缺陷能量](defect-energies.md)** 空位、间隙原子、表面或层错的能量，以及某个面内任意滑移的能量。`vacancy_formation_energy`、`interstitial_formation_energy`、`surface_energy`、`stacking_fault_energy`、`gamma_surface`
 - **[Peierls–Nabarro 模型](peierls-nabarro.md)** 位错芯有多宽，大约多大的应力能使位错运动。`peierls_nabarro`
 - **[晶界能](grain-boundary-energy.md)** 尝试一个晶界的多种结构，找出能量最低的一种。`grain_boundary_energy`
+- **[晶界结构搜索](grain-boundary-search.md)** 在更大的晶胞中对随机初始结构退火，晶界处的原子数也可以变化。`grain_boundary_search`
 - **[带电缺陷](charged-defects.md)** 半导体和绝缘体中缺陷的形成能和跃迁能级，经晶胞尺寸修正。`finite_size_correction`、`defect_formation_energy`、`charge_transition_levels`
 - **[缺陷发光](luminescence.md)** 缺陷发射和吸收的光，及其 Huang–Rhys 因子。`huang_rhys`、`configuration_coordinate`
 - **[弹性偶极子](elastic-dipole.md)** 点缺陷怎样使周围的晶体变形，以及它的弛豫体积。`elastic_dipole`
@@ -148,4 +149,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from 252f2ba64dd5 -->
+<!-- translated from 4583059a15dd -->

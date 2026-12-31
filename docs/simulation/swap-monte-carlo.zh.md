@@ -199,7 +199,9 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 
 ## 在 GPU 上 { #on-the-gpu }
 
-势函数在 GPU 上时，例如 `EAM.zhou(["Cu", "Au"], device="cuda")` 或 `NEP("nep.txt", device="cuda")`，`swap_monte_carlo` 和 `SwapAtoms` 都在 GPU 上做交换，而且总是用双精度计算。如果势函数使用混合精度，也只有动力学部分以混合精度运行。
+势函数在 GPU 上时，例如 `EAM.zhou(["Cu", "Au"], device="cuda")` 或 `NEP("nep.txt", device="cuda")`，`swap_monte_carlo` 和 `SwapAtoms` 都在 GPU 上做交换。对 EAM 和 NEP，交换总是用双精度计算；如果势函数使用混合精度，也只有动力学部分以混合精度运行。对 MIRAP，交换使用势函数自己的精度：在 GPU 上默认是混合精度，传入 `precision="double"` 则是双精度。
+
+混合精度下，MIRAP 的读出和拟合网络用单精度计算，而交换所改变的各个累加量以双精度保存。在 1024 个原子的 VTa 中，一次交换的能量变化与双精度相差约 1e-5 eV。误差不随交换次数增长：平均每个原子接受 50 次交换后，全部原子的总能量误差仍在 2e-5 eV 以内。
 
 `seed` 相同时，GPU 上的交换与 CPU 上的相同，只有能量变化的舍入误差起作用时例外。如果盒子的宽度超过势函数截断半径的两倍，在 GPU 上重复同一段模拟，结果逐位相同。
 
@@ -209,13 +211,21 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 
 **MIRAP。** 同样是原子数达到几千时，用 GPU 就划算。下表比较 V100 和用 20 个线程的 Xeon Gold 6248，数字是在随机的 CrCoNi 中每秒尝试的交换次数：
 
-| 原子数 | S, GPU | S, CPU | M, GPU | M, CPU | L, GPU | L, CPU |
-|---|---|---|---|---|---|---|
-| 6912 | 8 700 | 5 800 | 4 400 | 2 100 | 2 600 | 820 |
-| 55 296 | 54 000 | 9 600 | 26 000 | 3 100 | 12 000 | 990 |
-| 442 368 | 120 000 | 8 300 | 41 000 | 2 300 | 17 000 | 570 |
+| 原子数 | 尺寸 | GPU，混合精度 | GPU，双精度 | CPU |
+|---|---|---|---|---|
+| 6912 | S | 10 000 | 9 300 | 5 800 |
+| | M | 5 700 | 4 800 | 2 100 |
+| | L | 3 400 | 2 800 | 820 |
+| 55 296 | S | 58 000 | 55 000 | 9 600 |
+| | M | 34 000 | 28 000 | 3 100 |
+| | L | 20 000 | 12 000 | 990 |
+| 442 368 | S | 150 000 | 115 000 | 8 300 |
+| | M | 56 000 | 39 000 | 2 300 |
+| | L | 27 000 | 16 000 | 570 |
 
-一轮交换除交换本身外，还需要 4 到 7 步的时间。对一百万个原子，`swap_monte_carlo` 用 S 时需要 2.5 GB 显存，用 M 时 4.6 GB，用 L 时 6.1 GB。使用混合精度的分子动力学，用 S 时需要 8.9 GB，交换再增加 2.0 GB。势函数第一次做交换时，MDAPY 会重新读取模型，S 需要 0.6 s，L 需要 2.4 s。
+多数消费级和工作站 GPU 的双精度很慢，因此提速更明显。在 8192 个原子的 VTa 中，RTX A2000 用 S 时，混合精度每秒尝试 12 500 次交换，双精度 4200 次；用 L 时分别是 5900 次和 690 次。
+
+一轮交换除交换本身外，还需要 4 到 7 步的时间。对一百万个原子，`swap_monte_carlo` 用双精度时，S 需要 2.5 GB 显存，M 需要 4.6 GB，L 需要 6.1 GB。使用混合精度的分子动力学，用 S 时需要 8.9 GB，交换再增加 2.0 GB。势函数第一次做交换时，MDAPY 会重新读取模型，S 需要 0.6 s，L 需要 2.4 s。
 
 ## 参数 { #parameters }
 
@@ -285,4 +295,4 @@ result = swap_monte_carlo(alloy, potential, temperature=700.0, swaps=20_000)
 !!! quote "请引用"
     [Metropolis 等 (1953)](../reference/references.md#metropolis1953)；在分子动力学中做交换时，还有 [Sadigh 等 (2012)](../reference/references.md#sadigh2012)。
 
-<!-- translated from dfb85966a995 -->
+<!-- translated from 0648acb0fbc7 -->

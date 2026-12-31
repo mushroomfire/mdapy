@@ -162,13 +162,7 @@ struct AddToKept {
             get_four(sums + c * pitch, count, v);
 #pragma unroll
             for (int x = 0; x < 4; ++x) {
-                float change = s[x];
-#if defined(MDAPY_GPU_HIP)
-                // else clang takes the last product of a sum, of some rows only, into
-                // the addition in double precision: other bits by the place of a row
-                __asm__ volatile("" : "+v"(change));
-#endif
-                v[x] += change;
+                v[x] += s[x];
                 out[x] = static_cast<float>(v[x]);
             }
             put_four(sums + c * pitch, count, v);

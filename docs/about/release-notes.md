@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- [Swap Monte Carlo](../simulation/swap-monte-carlo.md#on-the-gpu) with a
+  [`MIRAP`](../simulation/potentials/mirap.md) on the GPU takes the precision of the potential,
+  mixed by default; before it was always double. In 442,368 atoms of CrCoNi an NVIDIA V100 attempts
+  1.3 times as many swaps a second with S as in double precision, 1.4 times with M and 1.7 times
+  with L. In 8,192 atoms an RTX A2000, slow in double precision, attempts 3 times as many with S and
+  8.5 times with L. Swaps in double precision are faster too, by up to a fifth. Pass
+  `precision="double"` to the potential to keep double precision.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
   atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

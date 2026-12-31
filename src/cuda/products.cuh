@@ -207,10 +207,12 @@ __device__ __forceinline__ void product_tile(std::int64_t rows, std::int64_t pit
             for (int g = 0; g < tn / 4; ++g) {
                 product_four(&bs[buffer][k][64 * g + 4 * tx], bv + 4 * g);
             }
+            // (fma by its name: clang for AMD GPUs else rounds the products of some
+            // of the rows on their own, and their bits depend on their place)
 #pragma unroll
             for (int x = 0; x < tm; ++x) {
 #pragma unroll
-                for (int y = 0; y < tn; ++y) sum[x][y] += av[x] * bv[y];
+                for (int y = 0; y < tn; ++y) sum[x][y] = fma(av[x], bv[y], sum[x][y]);
             }
         }
         // the other buffer was last read before the barrier of the step before

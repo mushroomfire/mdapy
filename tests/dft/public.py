@@ -4,8 +4,8 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """Public files for the tests: pseudopotentials for the tests of the DFT on
-the processor, a few small files of the library of Quantum ESPRESSO and of
-GBRV, one of each kind that read_upf reads; and the densities of states and
+the processor, a few small files of the library of Quantum ESPRESSO, of GBRV
+and of BLPS, one of each kind that read_pseudopotential reads; and the densities of states and
 the tables of the heat capacity and of the electron-phonon coupling of hot
 electrons that Lin, Zhigilei and Celli distribute with Phys. Rev. B 77,
 075133 (2008). Downloaded once into the folder MDAPY_TEST_CACHE (default
@@ -24,6 +24,11 @@ import pytest
 
 _QE = "https://pseudopotentials.quantum-espresso.org/upf_files/"
 _GBRV = "https://www.physics.rutgers.edu/gbrv/"
+# the bulk-derived local pseudopotentials of Carter's group (CC BY-ND 4.0), at a commit
+_BLPS = (
+    "https://raw.githubusercontent.com/PrincetonUniversity/BLPSLibrary/"
+    "b3406622cd129478002ef16e53044e175321ad71/"
+)
 _LZC = "https://compmat.org/electron-phonon-coupling/"
 
 FILES = {
@@ -64,6 +69,19 @@ FILES = {
     "ni_pbe_v1.4.uspp.F.UPF": (
         _GBRV,
         "f76b86ce60cde3d83dfcc8df79ba05478db573d158289f1b226919442d977d25",
+    ),
+    # local, psp8 without projectors: LDA of aluminum and silicon, PBE of aluminum
+    "LDA/real/al.lda.lps": (
+        _BLPS,
+        "c56cb5db5b738ad3307a5beea9d2210ca7cd2f36dfbe255aaf747dc8e94adffb",
+    ),
+    "LDA/real/si.lda.lps": (
+        _BLPS,
+        "e26b53025cdc2a062c2b4a38040278b92352932dd9c946994a003d6d87fb7218",
+    ),
+    "GGA/real/al.gga.psp": (
+        _BLPS,
+        "d76ceac60058e230eac514fc419269433a33b199eb6abfa7d6ab43cde248bd1d",
     ),
     # Lin, Zhigilei and Celli: G(T_e) in 1e17 W/(m3 K), C_e(T_e) in 1e5 J/(m3 K),
     # both with T_e in 1e4 K, and the density of states they were made from,

@@ -52,7 +52,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 |---|---|---|---|---|
 | `encut` | float64 | | eV | 平面波的动能截断，相当于 VASP 的 ENCUT |
 | `ecutrho` | float64 | 4 倍 `encut`，超软或 PAW 赝势为 8 倍 | eV | 密度的截断能，相当于 Quantum ESPRESSO 的 `ecutrho` |
-| `pseudopotentials` | 字典或路径 | `$MDAPY_PSEUDO_DIR` | | 每种元素对应的 UPF 文件；或者一个文件夹，每种元素一个文件，命名为 `{element}.upf`、`{element}_*.upf`、`{element}.*.upf` 或 `{element}-*.upf`，大小写均可 |
+| `pseudopotentials` | 字典或路径 | `$MDAPY_PSEUDO_DIR` | | 每种元素对应的 UPF 文件或[局域 psp8 文件](functionals.md#local-pseudopotentials)；或者一个文件夹，每种元素一个文件，命名为 `{element}.upf`、`{element}_*.upf`、`{element}.*.upf` 或 `{element}-*.upf`，大小写均可 |
 | `kpoints` | (3,) int32 | `None` | | 以 Γ 为中心的 k 点网格 |
 | `kspacing` | float64 | 0.25 | 1/Å | 没有设置 `kpoints` 时使用：网格的最大间距，含 2π，相当于 VASP 的 KSPACING |
 | `smearing` | str | `"gaussian"` | | `"gaussian"`、`"fermi-dirac"`、`"methfessel-paxton"`（一阶；不能与 `functional="hse"` 同时使用）、`"marzari-vanderbilt"`，绝缘体用 `"fixed"` |

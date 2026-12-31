@@ -265,7 +265,7 @@ pip install lammps-build/lammps-*.whl
 | 德语或法语 locale | 在以逗号作小数点的 locale 下的数字 |
 | 带 DFT 的 GPU 部分（由 `cuda12/` 构建的 `mdapy_cuda12._dft`）、已安装 NVIDIA 的 cuBLAS、cuFFT 和 cuSOLVER（测试用它们与 MDAPY 的计算内核比较）和一块 NVIDIA GPU；或用 ROCm 从 `rocm6/` 构建的 `mdapy_rocm6._dft` 和一块 AMD GPU（见[下文](#the-gpu-part)） | 平面波 DFT |
 | `pylibxc`，即 [libxc](https://libxc.gitlab.io) 的 Python 模块，CPU 构建 | DFT 的泛函，对照 libxc |
-| 一次网络访问 | [Quantum ESPRESSO](https://pseudopotentials.quantum-espresso.org) 库和 [GBRV](https://www.physics.rutgers.edu/gbrv/) 的 UPF 文件，DFT 读取的每种类型各一个，对照文件自身的数值；`tests/dft/public.py` 把这些文件下载到文件夹 `MDAPY_TEST_CACHE`（默认 `~/.cache/mdapy/tests`） |
+| 一次网络访问 | [Quantum ESPRESSO](https://pseudopotentials.quantum-espresso.org) 库、[GBRV](https://www.physics.rutgers.edu/gbrv/) 和 [BLPS](https://github.com/PrincetonUniversity/BLPSLibrary) 的赝势文件，DFT 读取的每种类型各一个，对照文件自身的数值；`tests/dft/public.py` 把这些文件下载到文件夹 `MDAPY_TEST_CACHE`（默认 `~/.cache/mdapy/tests`） |
 | `PATH` 上的 [Quantum ESPRESSO](https://www.quantum-espresso.org) 7.6 的 `pw.x`，以及文件夹 `MDAPY_PSEUDO_DIR` 中的 [PseudoDojo](http://www.pseudo-dojo.org) 模守恒赝势（PBE，standard），其子文件夹 `pslibrary` 中由 [pslibrary](https://github.com/dalcorso/pslibrary) 1.0.0 的 `us_ps_high.job` 和 `paw_ps_high.job` 用 `ld1.x` 生成的 Al、Si、Fe 和 Ni 的超软和 PAW 文件，以及子文件夹 `sssp` 中的 [SSSP](https://www.materialscloud.org/discover/sssp) 1.3 precision 文件 | DFT 对照 Quantum ESPRESSO（用相同输入运行）；如果用 `MDAPY_REFERENCE_CACHE` 指定文件夹，运行结果就保存在那里，输入、赝势和程序相同时直接读回 |
 | [mpi4py](https://mpi4py.readthedocs.io) 及 `mpirun` | 多个进程分担一个构型 k 点的 DFT |
 

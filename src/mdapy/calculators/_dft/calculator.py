@@ -420,9 +420,9 @@ class DFT(Calculator):
         8 encut with ultrasoft or PAW pseudopotentials, whose augmentation charges
         need more.
     pseudopotentials : mapping or str or path-like, optional
-        Norm-conserving, ultrasoft or PAW pseudopotentials in UPF, by element, or a folder
-        that holds ``{element}.upf`` or one ``{element}_*.upf`` of each
-        element. Default the environment variable ``MDAPY_PSEUDO_DIR``.
+        Norm-conserving, ultrasoft or PAW pseudopotentials in UPF, or local
+        ones in UPF or psp8, by element; or a folder that holds
+        ``{element}.upf`` or one ``{element}_*.upf`` of each element. Default the environment variable ``MDAPY_PSEUDO_DIR``.
     kpoints : sequence of int32, optional
         A Gamma-centered mesh of k-points, three numbers. Default from
         ``kspacing``.
@@ -1443,11 +1443,11 @@ class DFT(Calculator):
         return _find_pseudopotential(self.__folder, element)
 
     def __pseudopotential(self, element: str):
-        from mdapy.calculators._dft.upf import read_upf
+        from mdapy.calculators._dft.psp8 import read_pseudopotential
 
         if element not in self.__read:
             path = self._pseudopotential_file(element)
-            pp = read_upf(path)
+            pp = read_pseudopotential(path)
             if pp.element != element:
                 raise InvalidParameter(
                     f"{path} is a pseudopotential of {pp.element}, not {element}"

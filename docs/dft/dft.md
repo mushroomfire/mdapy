@@ -62,7 +62,7 @@ DFT(encut, *, ecutrho=None, pseudopotentials=None, kpoints=None, kspacing=0.25,
 |---|---|---|---|---|
 | `encut` | float64 | | eV | the kinetic energy cutoff of the plane waves, ENCUT in VASP |
 | `ecutrho` | float64 | 4 `encut`, 8 with ultrasoft or PAW pseudopotentials | eV | the cutoff of the density, `ecutrho` in Quantum ESPRESSO |
-| `pseudopotentials` | mapping or path | `$MDAPY_PSEUDO_DIR` | | a UPF file for each element, or a folder with one file for each element, named `{element}.upf`, `{element}_*.upf`, `{element}.*.upf` or `{element}-*.upf` in upper or lower case |
+| `pseudopotentials` | mapping or path | `$MDAPY_PSEUDO_DIR` | | a UPF file or a [local psp8 file](functionals.md#local-pseudopotentials) for each element, or a folder with one file for each element, named `{element}.upf`, `{element}_*.upf`, `{element}.*.upf` or `{element}-*.upf` in upper or lower case |
 | `kpoints` | (3,) int32 | `None` | | a Gamma-centered mesh of k-points |
 | `kspacing` | float64 | 0.25 | 1/Å | used if `kpoints` is not given: the largest spacing of the mesh, 2π included, KSPACING in VASP |
 | `smearing` | str | `"gaussian"` | | `"gaussian"`, `"fermi-dirac"`, `"methfessel-paxton"` (first order; not with `functional="hse"`), `"marzari-vanderbilt"`, or `"fixed"` for insulators |

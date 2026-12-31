@@ -4,7 +4,7 @@
 
 Two choices decide how well a [DFT calculation](dft.md) can describe a material: the
 pseudopotentials, which stand for the nuclei and the inner electrons, and the functional
-of exchange and correlation. The calculator reads pseudopotentials from UPF files and uses
+of exchange and correlation. The calculator reads pseudopotentials from files and uses
 the functional they were made with, unless you choose another one with `functional`. With
 `hubbard` you can add a Hubbard U. The equations that MDAPY solves are under
 [Definition](#definition) at the end of the page.
@@ -34,10 +34,33 @@ MDAPY reads these files:
   or of atompaw do.
 - **UPF 1**, norm-conserving or ultrasoft, such as the files of GBRV. Their augmentation
   charges are pseudized inside `rinner` in the same way as in Quantum ESPRESSO.
+- **psp8 without projectors**, a [local pseudopotential](#local-pseudopotentials) in the
+  format of ABINIT. Name these files by element, because a folder is searched for UPF only.
 
 Every file of SSSP 1.3 can be read, and you can use its folder as `pseudopotentials`. We
 tested the norm-conserving tables of PseudoDojo, the ultrasoft and PAW files of pslibrary
 1.0.0, the ultrasoft tungsten of GBRV and the lanthanum of atompaw.
+
+### Local pseudopotentials
+
+A local pseudopotential is the same for electrons of every angular momentum, so it has no
+projectors. It is accurate for a few simple metals and semiconductors only, but it is what
+methods without orbitals need. The [BLPS
+library](https://github.com/PrincetonUniversity/BLPSLibrary) has such files for Li, Mg, Al,
+Si, P, Ga, As, In and Sb, made from the densities of crystals. Download the file from the
+folder `LDA/real` or `GGA/real`. MDAPY does not bring any, because their license does not
+allow changed copies:
+
+<!-- skip-test -->
+```python
+dft = DFT(600.0, pseudopotentials={"Al": "al.lda.lps"})
+```
+
+With this file fcc aluminum has a lattice constant of 3.967 Å and a bulk modulus of 84 GPa
+(`"lda_pw"`, 600 eV, 16 × 16 × 16 k-points). A psp8 file has no density of the free atom, so
+the calculation starts from Gaussian atoms, and [`hirshfeld`](charges.md) is not available.
+Files of the same library in the format `.recpot`, and psp8 files with projectors, are
+refused. PseudoDojo offers UPF files of the latter.
 
 ### Iron with moments
 

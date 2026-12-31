@@ -2,7 +2,7 @@
 
 <p class="runs-on" markdown>**运行环境** [GPU](../getting-started/installation.md#on-a-gpu) · [验证方法](verification.md)</p>
 
-[DFT 计算](dft.md)能把材料描述得多好，取决于两个选择：代替原子核和内层电子的赝势，以及交换关联泛函。计算器从 UPF 文件读取赝势，并使用生成赝势时所用的泛函，除非你用 `functional` 另选一个。用 `hubbard` 可以加入 Hubbard U。MDAPY 求解的方程见本页末尾的[定义](#definition)。
+[DFT 计算](dft.md)能把材料描述得多好，取决于两个选择：代替原子核和内层电子的赝势，以及交换关联泛函。计算器从文件读取赝势，并使用生成赝势时所用的泛函，除非你用 `functional` 另选一个。用 `hubbard` 可以加入 Hubbard U。MDAPY 求解的方程见本页末尾的[定义](#definition)。
 
 ## 赝势文件 { #pseudopotential-files }
 
@@ -22,8 +22,20 @@ MDAPY 可以读取以下文件：
 
 - **UPF 2**：模守恒、超软或 PAW。如果文件含有非线性芯修正的芯电荷，就会使用。超软和 PAW 文件必须按角动量存储缀加电荷（`q_with_l`），较新的 `ld1.x` 或 atompaw 生成的文件都是这样。
 - **UPF 1**：模守恒或超软，例如 GBRV 的文件。它们的缀加电荷在 `rinner` 以内做赝化，方法与 Quantum ESPRESSO 相同。
+- **不含投影函数的 psp8**：ABINIT 格式的[局域赝势](#local-pseudopotentials)。这类文件要按元素逐个指定，因为在文件夹中只查找 UPF 文件。
 
 SSSP 1.3 的所有文件都能读取，可以直接把它的文件夹用作 `pseudopotentials`。我们测试过 PseudoDojo 的模守恒赝势表、pslibrary 1.0.0 的超软和 PAW 文件、GBRV 的超软钨赝势，以及 atompaw 的镧。
+
+### 局域赝势 { #local-pseudopotentials }
+
+局域赝势对所有角动量的电子都相同，因此没有投影函数。它只对少数简单金属和半导体足够准确，但不使用轨道的方法需要它。[BLPS 库](https://github.com/PrincetonUniversity/BLPSLibrary)提供 Li、Mg、Al、Si、P、Ga、As、In 和 Sb 的这类文件，它们由晶体的电子密度得到。请从 `LDA/real` 或 `GGA/real` 文件夹下载。MDAPY 不附带这些文件，因为它们的许可证不允许分发修改过的副本：
+
+<!-- skip-test -->
+```python
+dft = DFT(600.0, pseudopotentials={"Al": "al.lda.lps"})
+```
+
+用这个文件算得的 fcc 铝晶格常数为 3.967 Å，体积模量为 84 GPa（`"lda_pw"`，600 eV，16 × 16 × 16 的 k 点网格）。psp8 文件不含自由原子的电子密度，所以计算从高斯型原子密度开始，也不能使用 [`hirshfeld`](charges.md)。同一个库中 `.recpot` 格式的文件，以及含投影函数的 psp8 文件，都会被拒绝。后者可以在 PseudoDojo 找到相应的 UPF 文件。
 
 ### 带磁矩的铁 { #iron-with-moments }
 

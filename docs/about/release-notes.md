@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
+  in ABINIT's format psp8, such as those of the BLPS library.
 - [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more
   the fewer the atoms: on one GCD of an MI250X in mixed precision, a step of 8,192 atoms takes
   1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).

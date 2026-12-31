@@ -34,7 +34,12 @@ from mdapy.calculators._base import (
 )
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
-from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty
+from mdapy.errors import (
+    FileFormatError,
+    InvalidParameter,
+    MissingProperty,
+    _MissingFile,
+)
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -93,7 +98,7 @@ class MIRAP(Calculator):
         self.device, self.precision = _gpu.resolve(device, precision)
         self.path = os.fspath(path)
         if not os.path.isfile(self.path):
-            raise FileNotFoundError(f"no MIRAP model file {self.path}")
+            raise _MissingFile(f"no MIRAP model file {self.path}")
         self.__file = self.path
         opener = _OPENERS.get(os.path.splitext(self.path)[1].lower())
         if opener is not None:

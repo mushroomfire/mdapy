@@ -7,6 +7,10 @@
   1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).
   Swap Monte Carlo is 2 to 5 times faster. Training gives the same bits at each run, and a step
   takes 0.36 to 0.71 of the time.
+- The matrix products of [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs run by rocBLAS of
+  the ROCm of the machine where it is found. On one GCD of an MI250X a step of molecular dynamics
+  takes 0.51 to 0.96 of the time, the least in double precision: 6.8 instead of 13.0 ms for 8,192
+  atoms with the L tier. MIRAP-X is 1.4 times faster. `MDAPY_MIRAP_BLAS=0` keeps MDAPY's own products.
 - [`DFT`](../dft/dft.md) takes boxes that are not periodic along a vector where the atoms leave at least
   10 Å empty, with one k-point along it. `phonons`, `elastic_constants` and `quasi_harmonic` of a
   [sheet](../properties/sheets.md#with-dft) can therefore use it, also with `electrons=True`.
@@ -33,6 +37,8 @@
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
   atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
   block that had been freed before. The time is the same.
+- [`DFT`](../dft/dft.md) with `precision="mixed"` no longer iterates on bands that single precision
+  cannot improve further. A step of 54 atoms of tungsten took up to 278 iterations for this reason.
 - New: `thermal_conductivity` and `line_shapes` accept
   [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
   the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or
@@ -190,8 +196,8 @@
   LAMMPS start again from the other end. MDAPY now goes on counting.
 - `AtomicDisplacement`, `AtomicStrain` and the other functions with a reference raise the same error
   for an atom that is not in the reference. It is a `MissingProperty` and an `InvalidParameter`.
-- `EAM`, `NEP` and `Torch` raise an error for a missing file that is both a `FileNotFoundError` and
-  an `InvalidParameter`, as `Tersoff`, `StillingerWeber`, `ADP` and `MEAM` do.
+- `EAM`, `NEP`, `MIRAP` and `Torch` raise an error for a missing file that is both a
+  `FileNotFoundError` and an `InvalidParameter`, as `Tersoff`, `StillingerWeber`, `ADP` and `MEAM` do.
 
 ## 2.4.0rc2
 

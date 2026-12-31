@@ -56,6 +56,7 @@
 #include "cuda/neighbors.cuh"
 #include "cuda/products.cuh"
 #include "cuda/tensor_products.cuh"
+#include "cuda/vendor_products.cuh"
 #include "cuda/warpgroup_products.cuh"
 #if defined(MDAPY_MIRAP_READOUTS)
 #include "cuda/mirap_readouts/readouts.h"
@@ -1469,17 +1470,6 @@ void plan_team(const MirapProgram& p, bool local, int largest, std::size_t share
         constexpr int Lanes = decltype(lanes)::value;
         if (largest >= Lanes) team_readout<Real, Lanes>(p, local, shared, most, out);
         return out.ok;
-    });
-}
-
-// Calls f(shape, lanes) with the shape and the atoms of a team as constants.
-template <class Real, class F>
-void with_team(const TeamReadout<Real>& t, F&& f) {
-    each_team<Real>([&](auto lanes) {
-        constexpr int Lanes = decltype(lanes)::value;
-        if (t.lanes != Lanes) return false;
-        with_team_shape<Lanes>(t.shape, [&](auto shape) { f(shape, lanes); });
-        return true;
     });
 }
 
@@ -5013,7 +5003,8 @@ private:
     // The products (products.cuh), in slices of their depth for few atoms; in
     // single precision on the tensor cores where there are any
     // (tensor_products.cuh, warpgroup_products.cuh), which read the activations
-    // of a layer from input_bar, not in use before the products backwards.
+    // of a layer from input_bar, not in use before the products backwards; on AMD
+    // GPUs by rocBLAS where it is there (vendor_products.cuh).
     template <class Load, class Store>
     void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
                  const Real* b, Load load, Store store) {
@@ -5034,6 +5025,11 @@ private:
                 tensor_product(rows, pitch, columns, depth, from, b, store, &parts_);
                 return;
             }
+        }
+#else
+        if (library_) {
+            vendor_product(*library_, rows, pitch, columns, depth, a, b, load, store, parts_);
+            return;
         }
 #endif
         cuda::product(rows, pitch, columns, depth, a, b, load, store, &parts_);
@@ -5430,6 +5426,8 @@ private:
     Buffer<Real> parts_;  // of the products
 #if !defined(MDAPY_GPU_HIP)
     SplitWeights split_;
+#else
+    std::unique_ptr<BlasLibrary> library_ = find_product_library();
 #endif
     Buffer<unsigned long long> hbar_parts_;  // of mirap_message_backward
     Buffer<Real> work_, raw_, abar_, radj_, input_, input_bar_, directions_, fit_;

@@ -33,6 +33,7 @@
 #include "calculators/mirap.h"
 #include "cuda/mirap_terms.cuh"
 #include "cuda/swap.cuh"
+#include "cuda/vendor_products.cuh"
 
 namespace mdapy::cuda {
 
@@ -873,11 +874,13 @@ private:
         each_team<double>([&](auto lanes) {
             constexpr int Lanes = decltype(lanes)::value;
             if (most >= Lanes) team_readout<double, Lanes>(model_, true, room, room, team_);
-            if (!team_.ok) return false;
-            with_team_shape<Lanes>(team_.shape, [&](auto shape) {
-                allow_shared(mirap_swap_team<decltype(shape)::width, Lanes>, team_.forward_bytes);
-            });
-            return true;
+            return team_.ok;
+        });
+        if (!team_.ok) return;
+        with_team<double>(team_, [&](auto shape, auto lanes) {
+            using Shape = decltype(shape);
+            constexpr int Lanes = decltype(lanes)::value;
+            allow_shared(mirap_swap_team<Shape::width, Lanes>, team_.forward_bytes);
         });
     }
 
@@ -922,13 +925,10 @@ private:
 
     void readout(const Group& g) {
         if (team_.ok) {
-            each_team<double>([&](auto lanes) {
+            with_team<double>(team_, [&](auto shape, auto lanes) {
+                using Shape = decltype(shape);
                 constexpr int Lanes = decltype(lanes)::value;
-                if (team_.lanes != Lanes) return false;
-                with_team_shape<Lanes>(team_.shape, [&](auto shape) {
-                    launch_team<decltype(shape)::width, Lanes>(g);
-                });
-                return true;
+                launch_team<Shape::width, Lanes>(g);
             });
             return;
         }
@@ -942,6 +942,21 @@ private:
         mirap_swap_team<Width, Lanes><<<teams, kTeamThreads, team_.forward_bytes>>>(view_, g,
                                                                                     team_.view);
         MDAPY_LAUNCHED();
+    }
+
+    template <class Load, class Store>
+    void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const double* a,
+                 const double* b, Load load, Store store) {
+#if defined(MDAPY_GPU_HIP)
+        if (library_) {
+            // the same bits however the swaps are divided into batches
+            constexpr std::int64_t kBlockRows = 2048;
+            vendor_product(*library_, rows, pitch, columns, depth, a, b, load, store, parts_,
+                           kBlockRows);
+            return;
+        }
+#endif
+        cuda::product(rows, pitch, columns, depth, a, b, load, store);
     }
 
     // The readout of the whole atoms, the net and the energies of all.
@@ -1002,6 +1017,10 @@ private:
     std::vector<Found> host_;
     std::vector<Placed> places_;
     Buffer<double> kept_;
+#if defined(MDAPY_GPU_HIP)
+    Buffer<double> parts_;  // of the products
+    std::unique_ptr<BlasLibrary> library_ = find_product_library();
+#endif
     Buffer<int> owner_, whole_;
     Buffer<Found> found_;
     Buffer<Placed> device_places_;

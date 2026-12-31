@@ -351,9 +351,11 @@ def test_models_refused(potentials):
         swap_monte_carlo(system, both, **options)
 
 
-def test_the_model_given_to_the_gpu(monkeypatch):
+@pytest.mark.parametrize("precision", ["mixed", "double"])
+def test_the_model_given_to_the_gpu(monkeypatch, precision):
     """A MIRAP on the GPU gives its swaps there the file, the elements and the
-    amounts of the atoms at hand, and the atoms; it reads the file once."""
+    amounts of the atoms at hand, its precision and the atoms; it reads the
+    file once."""
     made, reads, files = [], [], []
 
     class Chain:
@@ -380,7 +382,7 @@ def test_the_model_given_to_the_gpu(monkeypatch):
     )
     monkeypatch.setattr(_gpu, "cuda", lambda: module)
     path = FILES / "experts.txt"
-    potential = MIRAP(path, device="cuda")
+    potential = MIRAP(path, device="cuda", precision=precision)
     system = alloy((3, 3, 3)).with_columns(element=["Cr", "Ni", "Ni"] * 36)
     mask = system["positions"][:, 0] < 5.0
     neighbors = NeighborList.build(system, potential.cutoff)
@@ -389,7 +391,7 @@ def test_the_model_given_to_the_gpu(monkeypatch):
     model, atoms = made
     # Cr and Ni of the three elements of the file, one to two
     assert reads == [(str(path), [0, 2], [1.0, 2.0])]
-    assert model == (reads[0], [(0, 1)], 3, 0.0)
+    assert model == (reads[0], [(0, 1)], 3, 0.0, precision)
     np.testing.assert_array_equal(atoms[0], potential._species(system))
     np.testing.assert_array_equal(atoms[4], neighbors.j)
     np.testing.assert_array_equal(atoms[-1], mask)

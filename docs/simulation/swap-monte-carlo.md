@@ -281,8 +281,15 @@ composition the swaps do not change.
 
 When the potential is on the GPU, for example `EAM.zhou(["Cu", "Au"], device="cuda")` or
 `NEP("nep.txt", device="cuda")`, both `swap_monte_carlo` and `SwapAtoms` make the swaps
-there. They always compute them in double precision. With a potential in mixed precision
-only the dynamics runs in mixed precision.
+there. With EAM and NEP they always compute them in double precision, and with a potential in
+mixed precision only the dynamics runs in mixed precision. With MIRAP they take the precision of
+the potential, which is mixed on the GPU unless you pass `precision="double"`.
+
+In mixed precision the readout and the fitting net of a MIRAP run in single precision, and the
+sums that a swap changes are kept in double precision. In 1024 atoms of VTa the energy change of
+a swap differs by about 1e-5 eV from that in double precision. The error does not grow with the
+number of swaps: after 50 accepted swaps for each atom, the energy of all the atoms is still
+right to 2e-5 eV.
 
 With the same `seed` the GPU makes the same swaps as the processor, except where the
 rounding of an energy change matters. A run on the GPU repeats itself to the last bit if the
@@ -306,14 +313,25 @@ mixed precision needs 9.4 GB with the swaps and 6.6 GB without.
 **MIRAP.** The GPU pays off from some thousand atoms too. The table compares the V100 with
 the Xeon Gold 6248 on 20 threads, in swaps attempted per second in a random CrCoNi:
 
-| Atoms | S, GPU | S, processor | M, GPU | M, processor | L, GPU | L, processor |
-|---|---|---|---|---|---|---|
-| 6912 | 8 700 | 5 800 | 4 400 | 2 100 | 2 600 | 820 |
-| 55 296 | 54 000 | 9 600 | 26 000 | 3 100 | 12 000 | 990 |
-| 442 368 | 120 000 | 8 300 | 41 000 | 2 300 | 17 000 | 570 |
+| Atoms | Size | GPU, mixed | GPU, double | Processor |
+|---|---|---|---|---|
+| 6912 | S | 10 000 | 9 300 | 5 800 |
+| | M | 5 700 | 4 800 | 2 100 |
+| | L | 3 400 | 2 800 | 820 |
+| 55 296 | S | 58 000 | 55 000 | 9 600 |
+| | M | 34 000 | 28 000 | 3 100 |
+| | L | 20 000 | 12 000 | 990 |
+| 442 368 | S | 150 000 | 115 000 | 8 300 |
+| | M | 56 000 | 39 000 | 2 300 |
+| | L | 27 000 | 16 000 | 570 |
+
+Most consumer and workstation GPUs are slow in double precision, and gain more. In 8192 atoms of
+VTa an RTX A2000 attempts 12 500 swaps a second with S in mixed precision and 4200 in double, and
+5900 against 690 with L.
 
 A round costs, besides its swaps, as much as 4 to 7 steps. For one million atoms
-`swap_monte_carlo` needs 2.5 GB of the GPU's memory with S, 4.6 GB with M and 6.1 GB with L.
+`swap_monte_carlo` in double precision needs 2.5 GB of the GPU's memory with S, 4.6 GB with M
+and 6.1 GB with L.
 Molecular dynamics in mixed precision needs 8.9 GB with S, and the swaps add 2.0 GB. When a
 potential makes its first swaps, MDAPY reads the model again, which takes 0.6 s with S and
 2.4 s with L.

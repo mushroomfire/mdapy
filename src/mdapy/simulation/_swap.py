@@ -314,7 +314,8 @@ def swap_monte_carlo(
         The atoms, with an ``element`` column.
     calculator : EAM, NEP or MIRAP
         The potential, on the processor or on the GPU, a MIRAP without message
-        layers and magnetic moments. The swaps are computed in double precision.
+        layers and magnetic moments. The swaps are computed in double precision,
+        those of a MIRAP on the GPU in the precision of the potential.
     temperature : float64
         Temperature in K, positive.
     swaps : int64

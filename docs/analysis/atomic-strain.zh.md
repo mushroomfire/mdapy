@@ -91,7 +91,7 @@ render(twisted, "images/atomic-strain.png", atoms=p[:, 1] < 0, color=shear, colo
 
 - `InvalidParameter`：体系与参考构型的原子数或周期方向不同；
 - `InvalidParameter`：需要按 id 对应原子，而 id 有重复；
-- [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)：某个原子的 id 不在参考构型中。
+- [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)：某个原子的 id 不在参考构型中，这个异常同时也是 `InvalidParameter`。
 
 ## 定义 { #definition }
 
@@ -122,4 +122,4 @@ $$
 !!! quote "请引用"
     [Shimizu 等 (2007)](../reference/references.md#shimizu2007)；使用 $D^2_\text{min}$ 时，引用 [Falk 和 Langer (1998)](../reference/references.md#falk1998)。
 
-<!-- translated from 1075d4e71d13 -->
+<!-- translated from 778718d15565 -->

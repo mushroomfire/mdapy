@@ -259,7 +259,7 @@ A [magnetic model](#magnetic-models) runs in one process only.
 ## Errors
 
 `Torch` raises `ImportError` when PyTorch is not installed, `FileNotFoundError` for a
-missing file and
+missing file, which is also an `InvalidParameter`, and
 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError) for a
 file that is not a package. It raises `InvalidParameter` for:
 

@@ -39,9 +39,10 @@ from mdapy.properties._phonons import (
     _directions,
     _flat,
     _masses,
-    _repeat,
+    _mesh_counts,
     _sections,
 )
+from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 
 # a wave vector this near to a point of the mesh, in units of the reciprocal
 # lattice vectors, is that point
@@ -197,14 +198,16 @@ class _Mesh:
     def __init__(self, constants, phonons, mesh, symmetry):
         cell = constants.cell
         self.phonons = phonons
-        self.counts = _repeat(mesh, "mesh")
+        self.sheet = _is_sheet(cell.box, "phonons")
+        self.counts = _mesh_counts(mesh, self.sheet)
         masses = _masses(cell)
         self.reciprocal = 2 * np.pi * np.linalg.inv(cell.box.matrix).T
         self.__sites = cell.box.to_fractional(cell["positions"])
         self.__roots = np.sqrt(masses * _AMU)
         self.modes = 3 * len(cell)
+        periodic = _in_periodic_box(cell) if self.sheet else cell
         self.q, first, self.rotations, self.images = _irreducible(
-            self.counts, self.reciprocal, _rotations(cell, symmetry, masses=masses)
+            self.counts, self.reciprocal, _rotations(periodic, symmetry, masses=masses)
         )
         self.steps = np.round(self.q * self.counts).astype(np.int64)
         frequencies, vectors = phonons.modes(self.q)
@@ -301,13 +304,16 @@ def line_shapes(
     ----------
     constants : ForceConstants
         Second and third order force constants of a crystal periodic in every
-        direction, each atom with an element or a mass, such as those of
+        direction, or of a sheet, periodic along two vectors in the x-y plane
+        and not along a third along z; each atom with an element or a mass.
+        Such as those of
         ``force_constants`` with ``cutoff_third``.
     temperatures : array_like of float64
         Temperatures in K, zero or positive.
     mesh : int32 or array_like
         Number of wave vectors along each reciprocal lattice vector, of a
-        mesh through Γ, of the phonons that those at ``q`` scatter with.
+        mesh through Γ, of the phonons that those at ``q`` scatter with; one
+        integer means the plane of a sheet, whose third is 1.
     q : array_like of float64, optional
         A wave vector or (Q, 3) wave vectors, in units of the reciprocal
         lattice vectors of the cell, on the mesh or not. Either these or a
@@ -349,9 +355,10 @@ def line_shapes(
     Raises
     ------
     InvalidParameter
-        If the force constants have no third order, the box is not periodic
-        in every direction, an atom has no mass, a temperature is negative,
-        the mesh is not positive integers, both or none of q and path are
+        If the force constants have no third order, the box is neither
+        periodic in every direction nor that of a sheet, an atom has no mass,
+        a temperature is negative, the mesh is not positive integers or has
+        more than one wave vector across a sheet, both or none of q and path are
         given or they are not wave vectors, step or sigma is not positive, or
         the phonons are those of another cell.
     Cancelled
@@ -385,7 +392,9 @@ def line_shapes(
     bonds, terms = _cubic(constants)
     star = {"star_steps": None, "corners": None, "star_times": None, "same": 0.0}
     if sigma is None:
-        star = _tetrahedron_star(around.counts, around.reciprocal, around.rotations)
+        star = _tetrahedron_star(
+            around.counts, around.reciprocal, around.rotations, around.sheet
+        )
         del star["counts"]
         star["star_steps"], star["star_times"] = star.pop("steps"), star.pop("times")
     with np.errstate(divide="ignore"):

@@ -28,7 +28,7 @@ from mdapy.core._frames import Frames
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
-from mdapy.errors import FileFormatError, InvalidParameter
+from mdapy.errors import FileFormatError, InvalidParameter, _unreadable
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built, _run
 
@@ -95,8 +95,11 @@ class _Header:
 def _read_nep(path: str | os.PathLike) -> dict[str, Any]:
     """The parameters of a nep4 or nep4_zbl file, with the coefficients as
     (type, type, n, k) arrays and the weights as (type, neuron, ...)."""
-    with open(path, encoding="utf-8") as f:
-        lines = f.read().splitlines()
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except FileNotFoundError as error:
+        raise _unreadable(path, error) from None
     header = _Header(path, lines)
     while header.line < len(lines) and not lines[header.line].split():
         header.line += 1
@@ -289,6 +292,7 @@ class NEP(Calculator):
     """
 
     _takes_wider_lists = True
+    _concurrent = True
 
     # the virial of each atom from the energies of the others, as GPUMD's
     _heat_flux = True

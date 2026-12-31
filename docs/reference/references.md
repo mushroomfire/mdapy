@@ -91,6 +91,12 @@ der Waals type between three atoms, *J. Chem. Phys.* **11**, 299 (1943).
 [doi:10.1063/1.1723844](https://doi.org/10.1063/1.1723844)
 { #axilrod1943 }
 
+**Assael et al. (2010).** M. J. Assael, A. E. Kalyva, K. D. Antoniadis, R. M. Banish, I.
+Egry, J. Wu, E. Kaschnitz and W. A. Wakeham, Reference data for the density and viscosity of
+liquid copper and liquid tin, *J. Phys. Chem. Ref. Data* **39**, 033105 (2010).
+[doi:10.1063/1.3467496](https://doi.org/10.1063/1.3467496)
+{ #assael2010 }
+
 **Bader (1990).** R. F. W. Bader, *Atoms in Molecules: A Quantum Theory* (Oxford
 University Press, Oxford, 1990).
 { #bader1990 }
@@ -238,6 +244,12 @@ A. Hollocou, Hierarchical graph clustering using node pair sampling,
 **Born and Huang (1954).** M. Born and K. Huang, *Dynamical Theory of
 Crystal Lattices* (Oxford University Press, Oxford, 1954).
 { #born1954 }
+
+**Bonini et al. (2012).** N. Bonini, J. Garg and N. Marzari, Acoustic phonon lifetimes and
+thermal transport in free-standing and strained graphene, *Nano Lett.* **12**, 2673–2678
+(2012).
+[doi:10.1021/nl202694m](https://doi.org/10.1021/nl202694m)
+{ #bonini2012 }
 
 **Borisov et al. (2021).** V. Borisov, Y. O. Kvashnin, N. Ntallis, D. Thonig,
 P. Thunström, M. Pereiro, A. Bergman, E. Sjöqvist, A. Delin, L. Nordström and
@@ -405,6 +417,11 @@ Self-consistent versus non-self-consistent spin-spiral calculations of magnetic
 exchange interactions in VASP, *Phys. Rev. B* **113**, 214401 (2026).
 [doi:10.1103/pfn2-p6jb](https://doi.org/10.1103/pfn2-p6jb)
 { #daglum2026 }
+
+**Daivis and Evans (1994).** P. J. Daivis and D. J. Evans, Comparison of constant pressure
+and constant volume nonequilibrium simulations of sheared model decane, *J. Chem. Phys.*
+**100**, 541 (1994). [doi:10.1063/1.466970](https://doi.org/10.1063/1.466970)
+{ #daivis1994 }
 
 **Dal Corso (2001).** A. Dal Corso, Density-functional perturbation theory with
 ultrasoft pseudopotentials, *Phys. Rev. B* **64**, 235118 (2001).
@@ -588,6 +605,12 @@ reduces intrinsic thermal conductivity of solids, *Phys. Rev. B* **96**, 161201 
 [doi:10.1103/PhysRevB.96.161201](https://doi.org/10.1103/PhysRevB.96.161201)
 { #feng2017 }
 
+**Feng and Ruan (2018).** T. Feng and X. Ruan, Four-phonon scattering reduces intrinsic
+thermal conductivity of graphene and the contributions from flexural phonons, *Phys. Rev. B*
+**97**, 045202 (2018).
+[doi:10.1103/PhysRevB.97.045202](https://doi.org/10.1103/PhysRevB.97.045202)
+{ #feng2018 }
+
 **Fessenden (1967).** R. W. Fessenden, Electron spin resonance spectra of some isotopically
 substituted hydrocarbon radicals, *J. Phys. Chem.* **71**, 74 (1967).
 [doi:10.1021/j100860a009](https://doi.org/10.1021/j100860a009)
@@ -757,6 +780,11 @@ extension module to ShengBTE for computing four-phonon scattering rates and ther
 conductivity, *Comput. Phys. Commun.* **270**, 108179 (2022).
 [doi:10.1016/j.cpc.2021.108179](https://doi.org/10.1016/j.cpc.2021.108179)
 { #han2022 }
+
+**Han and Ruan (2023).** Z. Han and X. Ruan, Thermal conductivity of monolayer graphene:
+Convergent and lower than diamond, *Phys. Rev. B* **108**, L121412 (2023).
+[doi:10.1103/PhysRevB.108.L121412](https://doi.org/10.1103/PhysRevB.108.L121412)
+{ #han2023 }
 
 **Hardrat et al. (2012).** B. Hardrat, F. Freimuth, S. Heinze and Y. Mokrousov, Conductance
 fingerprints of noncollinear magnetic states in single-atom contacts: A first-principles
@@ -1152,6 +1180,11 @@ thermal transport in carbon nanotubes and graphene, *Phys. Rev. B* **81**, 20544
 [doi:10.1103/PhysRevB.81.205441](https://doi.org/10.1103/PhysRevB.81.205441)
 { #lindsay2010 }
 
+**Lindsay et al. (2010).** L. Lindsay, D. A. Broido and N. Mingo, Flexural phonons and
+thermal transport in graphene, *Phys. Rev. B* **82**, 115427 (2010).
+[doi:10.1103/PhysRevB.82.115427](https://doi.org/10.1103/PhysRevB.82.115427)
+{ #lindsay2010b }
+
 **Liu et al. (2025).** J. Liu, J. Byggmästar, Z. Fan, B. Bai, P. Qian and Y. Su,
 Utilizing a machine-learned potential to explore enhanced radiation tolerance in the
 MoNbTaVW high-entropy alloy, *J. Nucl. Mater.* **616**, 156004 (2025).
@@ -1254,6 +1287,11 @@ metals at high electronic temperatures, *Phys. Rev. B* **102**, 064302 (2020).
 (IUPAC Technical Report), *Pure Appl. Chem.* **88**, 265 (2016).
 [doi:10.1515/pac-2015-0305](https://doi.org/10.1515/pac-2015-0305)
 { #meija2016 }
+
+**Meier, Laesecke and Kabelac (2004).** K. Meier, A. Laesecke and S. Kabelac, Transport
+coefficients of the Lennard-Jones model fluid. I. Viscosity, *J. Chem. Phys.* **121**, 3671
+(2004). [doi:10.1063/1.1770695](https://doi.org/10.1063/1.1770695)
+{ #meier2004 }
 
 **Melander, Laasonen and Jónsson (2015).** M. Melander, K. Laasonen and H. Jónsson,
 Removing external degrees of freedom from transition-state search methods using
@@ -1424,6 +1462,12 @@ Robust parameterization of elastic and absorptive electron atomic scattering
 factors, *Acta Cryst.* **A52**, 257 (1996).
 [doi:10.1107/S0108767395014371](https://doi.org/10.1107/S0108767395014371)
 { #peng1996 }
+
+**Palla, Pierleoni and Ciccotti (2008).** P. L. Palla, C. Pierleoni and G. Ciccotti, Bulk
+viscosity of the Lennard-Jones system at the triple point by dynamical nonequilibrium
+molecular dynamics, *Phys. Rev. E* **78**, 021204 (2008).
+[doi:10.1103/PhysRevE.78.021204](https://doi.org/10.1103/PhysRevE.78.021204)
+{ #palla2008 }
 
 **Perdew and Wang (1992).** J. P. Perdew and Y. Wang, Accurate and simple
 analytic representation of the electron-gas correlation energy, *Phys. Rev. B*
@@ -1934,6 +1978,11 @@ rate processes, *J. Phys. Chem. Solids* **3**, 121 (1957).
 [doi:10.1016/0022-3697(57)90059-8](https://doi.org/10.1016/0022-3697(57)90059-8)
 { #vineyard1957 }
 
+**Viscardy, Servantie and Gaspard (2007).** S. Viscardy, J. Servantie and P. Gaspard,
+Transport and Helfand moments in the Lennard-Jones fluid. I. Shear viscosity, *J. Chem.
+Phys.* **126**, 184512 (2007). [doi:10.1063/1.2724820](https://doi.org/10.1063/1.2724820)
+{ #viscardy2007 }
+
 **Vitek, Perrin and Bowen (1970).** V. Vitek, R. C. Perrin and D. K. Bowen, The core
 structure of ½(111) screw dislocations in b.c.c. crystals, *Philos. Mag.* **21**,
 1049–1073 (1970).
@@ -2045,6 +2094,11 @@ ultra-efficient and accurate training of neuroevolution potentials (2026).
 [arXiv:2606.19557](https://arxiv.org/abs/2606.19557)
 { #wu2026torchnep }
 
+**Xu and Henkelman (2008).** L. Xu and G. Henkelman, Adaptive kinetic Monte Carlo for
+first-principles accelerated dynamics, *J. Chem. Phys.* **129**, 114104 (2008).
+[doi:10.1063/1.2976010](https://doi.org/10.1063/1.2976010)
+{ #xu2008 }
+
 **Yang et al. (2024).** H. Yang et al., MatterSim: A deep learning atomistic
 model across elements, temperatures and pressures (2024).
 [arXiv:2405.04967](https://arxiv.org/abs/2405.04967)
@@ -2060,6 +2114,12 @@ spin-polarization correction in pseudopotential-based electronic structure calcu
 *Phys. Rev. B* **71**, 115110 (2005).
 [doi:10.1103/PhysRevB.71.115110](https://doi.org/10.1103/PhysRevB.71.115110)
 { #yazyev2005 }
+
+**Yeh and Hummer (2004).** I.-C. Yeh and G. Hummer, System-size dependence of diffusion
+coefficients and viscosities from molecular dynamics simulations with periodic boundary
+conditions, *J. Phys. Chem. B* **108**, 15873 (2004).
+[doi:10.1021/jp0477147](https://doi.org/10.1021/jp0477147)
+{ #yeh2004 }
 
 **Ying et al. (2025).** P. Ying, W. Zhou, L. Svensson, E. Berger, E. Fransson, F.
 Eriksson, K. Xu, T. Liang, J. Xu, B. Song, S. Chen, P. Erhart and Z. Fan, Highly
@@ -2101,3 +2161,8 @@ Bernard, Special quasirandom structures, *Phys. Rev. Lett.* **65**, 353
 **Ziegler et al. (1985).** J. F. Ziegler, J. P. Biersack and U. Littmark,
 *The Stopping and Range of Ions in Solids* (Pergamon, New York, 1985).
 { #ziegler1985 }
+
+**Zwanzig (1965).** R. Zwanzig, Time-correlation functions and transport coefficients in
+statistical mechanics, *Annu. Rev. Phys. Chem.* **16**, 67 (1965).
+[doi:10.1146/annurev.pc.16.100165.000435](https://doi.org/10.1146/annurev.pc.16.100165.000435)
+{ #zwanzig1965 }

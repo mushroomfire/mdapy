@@ -7,7 +7,7 @@
 by mode: by tetrahedra and Gaussians, with masses and boundaries, solved with
 the collision matrix on the GPU and taken from it row by row, in batches of
 little memory, and in mixed precision; cells of 3, 12 and 24 branches; four
-phonons in the same ways.
+phonons in the same ways; sheets.
 Skipped without the GPU part of MDAPY or a device."""
 
 import sys
@@ -15,6 +15,7 @@ import sys
 import numpy as np
 import pytest
 from properties.springs import with_springs
+from properties.test_conductivity_sheets import graphene, slanted  # noqa: F401
 
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, _gpu
@@ -113,6 +114,18 @@ def test_four_phonons_in_little_memory(quartic, monkeypatch, branches, room):
     monkeypatch.setattr(_conductivity_device, "_BYTES", room)
     monkeypatch.setattr(sys.modules[__name__], "TEMPERATURES", [100.0 * (t + 1) for t in range(9)])  # fmt: skip
     compare(quartic[branches], 1e-10, mesh=(1, 2, 2), four_phonons=True)
+
+
+@pytest.mark.parametrize("sigma", [None, 0.6])
+@pytest.mark.parametrize("name, mesh", [("graphene", 9), ("slanted", (6, 5, 1))])
+def test_sheets(request, monkeypatch, name, mesh, sigma):
+    """With every scattering at once, in batches too."""
+    options = dict(mesh=mesh, sigma=sigma, thickness=3.0, **EVERYTHING)
+    sheet = request.getfixturevalue(name)
+    compare(sheet, 1e-10, four_phonons=True, **options)
+    compare(sheet, 1e-5, precision="mixed", four_phonons=True, **options)
+    monkeypatch.setattr(_conductivity_device, "_BYTES", 2_000_000)
+    compare(sheet, 1e-10, **options)
 
 
 def test_freed(constants):

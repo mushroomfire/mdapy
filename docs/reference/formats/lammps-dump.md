@@ -76,7 +76,7 @@ them.
 | `q` | `charge` | |
 | `mass` | `mass` | |
 | `x y z`, else `xs ys zs`, else `xu yu zu`, else `xsu ysu zsu` | `positions` | scaled coordinates become Cartesian |
-| `ix iy iz` | `image`, but not beside positions from `xu yu zu` or `xsu ysu zsu` | |
+| `ix iy iz` | `image`; beside positions from `xu yu zu` or `xsu ysu zsu`, the columns `ix`, `iy` and `iz` | |
 | `vx vy vz` | `velocities` | real: Å/fs to Å/ps, by moving the decimal point, without rounding |
 | `fx fy fz` | `forces` | real: kcal/mol/Å to eV/Å |
 | `name[1]` ... `name[k]` | `name`, an array column | |
@@ -88,9 +88,9 @@ all others `float64`. The rows keep the order of the file.
 
 **Unwrapped coordinates.** The coordinates `xu yu zu` and `xsu ysu zsu` already include the
 periodic images. The flags beside them must not be added again, so they stay plain columns `ix`,
-`iy` and `iz`. From a dump with `x y z ix iy iz`, an analysis such as the
-[mean squared displacement](../../analysis/msd.md#parameters) follows the atoms however far they
-move between two frames. With unwrapped coordinates, it does so if you set `unwrap=False`.
+`iy` and `iz`, and the `image` column that MDAPY adds is zero. An analysis such as the
+[mean squared displacement](../../analysis/msd.md#parameters) therefore follows the atoms however
+far they move between two frames, as it does with `x y z ix iy iz`.
 
 MDAPY writes the columns in this order:
 
@@ -103,7 +103,8 @@ MDAPY writes the columns in this order:
 
 If a system has the plain columns `ix`, `iy` and `iz`, its positions include the images. MDAPY
 then writes them as `xu yu zu` instead of `x y z`, so that the file reads back the same. If the
-system also has an `image` column, MDAPY leaves the three plain columns out.
+system also has an `image` column that is not zero, for example after `wrap`, MDAPY writes
+`x y z` with the flags of that column and leaves the three plain columns out.
 
 The first frame starts with `ITEM: UNITS`. The time step is `info["timestep"]`, or 0 without
 one, and `ITEM: TIME` appears when `info` has `time`. Other values of `info` are not written.

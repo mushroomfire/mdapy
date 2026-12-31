@@ -713,6 +713,17 @@ def _default_sheet_supercell(cell: np.ndarray, reach: float) -> np.ndarray:
     return matrix
 
 
+def _mesh_counts(mesh: int | ArrayLike, sheet: bool) -> np.ndarray:
+    """(3,) the numbers of wave vectors of a mesh, one integer meaning the
+    plane of a sheet."""
+    if sheet and np.ndim(mesh) == 0:
+        return _repeat((mesh, mesh, 1), "mesh")
+    counts = _repeat(mesh, "mesh")
+    if sheet and counts[2] != 1:
+        raise InvalidParameter("the mesh of a sheet has one wave vector along z")
+    return counts
+
+
 def _sheet_supercell(value: int | ArrayLike) -> np.ndarray:
     """(3, 3) integer matrix of a supercell of a sheet, repeated in its plane
     only: one integer repeats along both vectors of the plane."""
@@ -1597,13 +1608,7 @@ class Phonons:
         return out[0] if single else out
 
     def __mesh_counts(self, mesh: int | ArrayLike) -> np.ndarray:
-        """The mesh, one integer meaning the plane of a sheet."""
-        if self.__sheet and np.ndim(mesh) == 0:
-            return _repeat((mesh, mesh, 1), "mesh")
-        counts = _repeat(mesh, "mesh")
-        if self.__sheet and counts[2] != 1:
-            raise InvalidParameter("the mesh of a sheet has one wave vector along z")
-        return counts
+        return _mesh_counts(mesh, self.__sheet)
 
     def band_structure(
         self,

@@ -172,8 +172,8 @@ def test_time_reversal_without_inversion(slanted, monkeypatch, sigma):
     monkeypatch.setattr(
         _conductivity,
         "_tetrahedron_star",
-        lambda counts, reciprocal, rotations: star(
-            counts, reciprocal, np.array([np.eye(3), -np.eye(3)])
+        lambda counts, reciprocal, rotations, sheet: star(
+            counts, reciprocal, np.array([np.eye(3), -np.eye(3)]), sheet
         ),
     )
     whole = thermal_conductivity(slanted, [300.0], mesh=mesh, sigma=sigma)
@@ -295,20 +295,8 @@ def test_errors(copper):
         thermal_conductivity(copper, [300.0], mesh=4, method="exact")
     with pytest.raises(InvalidParameter, match="mesh"):
         thermal_conductivity(copper, [300.0], mesh=0, sigma=0.2)
-    side = 2.5
-    plane = np.array(
-        [[side, 0, 0], [-side / 2, side * np.sqrt(3) / 2, 0], [0, 0, 10.0]]
-    )
-    sheet = mdapy.System(
-        np.array([[0, 0, 5.0]]),
-        mdapy.Box(plane, pbc=(True, True, False)),
-        elements=["C"],
-    )
-    flat = ForceConstants(
-        sheet, 2, np.zeros((1, 4, 3, 3)), np.zeros((1, 4, 4, 3, 3, 3))
-    )
-    with pytest.raises(InvalidParameter, match="periodic in every direction"):
-        thermal_conductivity(flat, [300.0], mesh=4, sigma=0.2)
+    with pytest.raises(InvalidParameter, match="thickness is that of a sheet"):
+        thermal_conductivity(copper, [300.0], mesh=4, thickness=3.0)
 
 
 def weights_at(frequencies, counts, star, level):

@@ -31,7 +31,8 @@ from mdapy.simulation import (
     minimize,
     neb,
 )
-from mdapy.simulation._kmc import _choose, _confidence
+from mdapy.simulation._kmc import _choose
+from mdapy.simulation._kmc_events import _confidence
 from mdapy.units import BOLTZMANN
 from simulation.test_neb import Energies, MullerBrown, atom, muller_brown, newton
 
@@ -82,6 +83,7 @@ def test_the_events_of_the_minima_of_the_surface():
         assert events.schema == {
             "barrier": pl.Float64,
             "reverse_barrier": pl.Float64,
+            "prefactor": pl.Float64,
             "rate": pl.Float64,
             "count": pl.Int32,
             "relevant": pl.Boolean,

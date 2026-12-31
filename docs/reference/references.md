@@ -2094,6 +2094,11 @@ ultra-efficient and accurate training of neuroevolution potentials (2026).
 [arXiv:2606.19557](https://arxiv.org/abs/2606.19557)
 { #wu2026torchnep }
 
+**Xu and Henkelman (2008).** L. Xu and G. Henkelman, Adaptive kinetic Monte Carlo for
+first-principles accelerated dynamics, *J. Chem. Phys.* **129**, 114104 (2008).
+[doi:10.1063/1.2976010](https://doi.org/10.1063/1.2976010)
+{ #xu2008 }
+
 **Yang et al. (2024).** H. Yang et al., MatterSim: A deep learning atomistic
 model across elements, temperatures and pressures (2024).
 [arXiv:2405.04967](https://arxiv.org/abs/2405.04967)

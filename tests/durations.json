@@ -224,6 +224,7 @@
 "tests/simulation/test_indent.py": 1.8,
 "tests/simulation/test_kept_lists.py": 126.5,
 "tests/simulation/test_kmc.py": 48.5,
+"tests/simulation/test_kmc_reuse.py": 23.6,
 "tests/simulation/test_log.py": 0.2,
 "tests/simulation/test_minimize.py": 3.2,
 "tests/simulation/test_minimize_lammps.py": 1.0,

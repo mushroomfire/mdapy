@@ -240,7 +240,9 @@ includes all beams, by 11 % with two beams, by 4 % with the systematic row, and 
 
 **Cost.** The time is proportional to the number of atoms, plus a part for the area of the image times
 the number of slabs. On the ten cores of an Apple M5, ten million atoms of iron (373 × 373 × 860 Å)
-took 1.4 s with two beams and 2.6 s with the systematic row, and 1.1 GB of memory.
+took 0.7 s with two beams and 2.1 s with the systematic row, and 0.7 GB of memory. With the
+systematic row, a V100 with 16 GB took 0.9 s for the same sample, and 10 s for a hundred million atoms
+(802 × 802 × 1834 Å). `vibrations` adds about 10 to 20 %.
 
 ## Results { #results }
 

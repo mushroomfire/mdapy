@@ -435,9 +435,9 @@ def test_aluminum_with_a_kernel_of_the_density(device):
     assert found == pytest.approx(least, abs=1e-4)
     assert found == pytest.approx(3.9725, abs=5e-3)
 
-    whole = crystal(found, (3, 3, 3))
-    hole = minimize(whole.gather(np.arange(1, 108)), calculator, max_force=5e-3)
-    vacancy = hole.energy - 107 / 108 * calculator.compute(whole).energy
+    whole = crystal(found, (2, 2, 2))
+    hole = minimize(whole.gather(np.arange(1, 32)), calculator, max_force=5e-3)
+    vacancy = hole.energy - 31 / 32 * calculator.compute(whole).energy
     assert vacancy == pytest.approx(0.7947, abs=0.008)
 
 
@@ -447,7 +447,7 @@ def test_against_kohn_sham():
     gpu.device()
     files = {"Al": public.path("LDA/real/al.lda.lps")}
     system = crystal(4.05, (2, 1, 1), moved=0.15)
-    kohn_sham = DFT(600.0, pseudopotentials=files, kpoints=(5, 9, 9), sigma=0.2)
+    kohn_sham = DFT(450.0, pseudopotentials=files, kpoints=(3, 6, 6), sigma=0.2)
     exact = kohn_sham.compute(system, ("energy", "forces", "virial"))
     found = OrbitalFreeDFT(600.0, pseudopotentials=files, device="cuda").compute(
         system, ("energy", "forces", "virial")

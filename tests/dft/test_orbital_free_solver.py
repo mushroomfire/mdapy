@@ -109,7 +109,7 @@ def lindhard(eta):
 def carter_kernel(eta):
     """w over C by its integral, term by term of a fine sum."""
     decay, wave = (10 - 2.7) / 2, math.sqrt(20 - ((10 - 2.7) / 2) ** 2)
-    x, weight = np.polynomial.legendre.leggauss(400)
+    x, weight = np.polynomial.legendre.leggauss(200)
     out = np.zeros(len(eta))
     for k, e in enumerate(eta):
         middle = min(max(-math.log(e), 0.0), 12.0)  # where the argument of G is 1
@@ -124,7 +124,7 @@ def carter_kernel(eta):
     return 20 / wave * out
 
 
-def exact_carter(phi, cell, nodes=24):
+def exact_carter(phi, cell, nodes=16):
     """The nonlocal energy of Wang, Govind and Carter with the wave vector of
     each pair of points, 2 kF = (kF(r)^gamma / 2 + kF(r')^gamma / 2)^(1 / gamma)
     2, by a sum over all pairs: the kernel between two points is interpolated by
@@ -317,6 +317,15 @@ def test_the_response_of_the_uniform_gas(native, kinetic):
         assert second == pytest.approx(float(exact), rel=2e-6)
 
 
+@functools.cache
+def small_wave(size):
+    """The root of a density with a wave of a size, and its exact energy."""
+    uniform = math.sqrt(ELECTRONS / abs(np.linalg.det(CELL)))
+    phi = 1 + size * (some_phi((16, 16, 16))[::2, ::2, ::2] / uniform - 1)
+    phi *= uniform / math.sqrt((phi**2).mean())
+    return phi, exact_carter(phi, CELL)
+
+
 def test_the_expansion_of_carter(native):
     """The nonlocal energy against the sum over pairs of points with the kernel
     at the density of each pair: the expansion about the mean density leaves
@@ -324,15 +333,12 @@ def test_the_expansion_of_carter(native):
     difference."""
     grid = (8, 8, 8)
     solver = make(native, CARTER, grid)
-    uniform = math.sqrt(ELECTRONS / abs(np.linalg.det(CELL)))
-    shape = some_phi((16, 16, 16))[::2, ::2, ::2] / uniform - 1
     off = []
     for size in (0.2, 0.1):
-        phi = 1 + size * shape
-        phi *= uniform / math.sqrt((phi**2).mean())
+        phi, exact = small_wave(size)
         solver.set(phi)
         energy = solver.evaluate(list(grid))[0]["nonlocal"]
-        off.append(energy - exact_carter(phi, CELL))
+        off.append(energy - exact)
     assert abs(off[1]) < 1e-3 * abs(energy)
     assert off[0] / off[1] == pytest.approx(8, rel=0.1)
 

@@ -6,7 +6,7 @@
   in ABINIT's format psp8, such as those of the BLPS library.
 - New: [orbital-free DFT](../dft/orbital-free.md). `OrbitalFreeDFT` computes energies, forces and
   virials from the density of the electrons alone, with the kinetic functionals of Wang and Teter, of
-  Luo, Karasiev and Trickey, and of Thomas and Fermi with von Weizsäcker's term, on the processor and
+  Wang, Govind and Carter, of Luo, Karasiev and Trickey, and of Thomas and Fermi with von Weizsäcker's term, on the processor and
   on GPUs. The last two take electrons at a temperature. It needs local pseudopotentials and is
   accurate for a few simple metals only. The page compares it with Kohn-Sham DFT for aluminum.
 - [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more

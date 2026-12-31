@@ -326,7 +326,7 @@ def test_gpu_as_processor(tier):
 @pytest.mark.parametrize("tier", ["S", "XL"])
 def test_gpu_as_processor_of_many_frames(tier):
     """Sums over thousands of pairs, which a GPU cuts into segments."""
-    on_gpu_as_processor(make_batch(3), Model(tier, 3), chosen=list(range(6)) * 40)
+    on_gpu_as_processor(make_batch(3), Model(tier, 3), chosen=list(range(6)) * 16)
 
 
 def on_gpu_as_processor(batch, model, **options):

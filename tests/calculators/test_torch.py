@@ -552,8 +552,9 @@ def test_errors(tmp_path, package):
             Torch(Bare(), **options)
     with pytest.raises(InvalidParameter, match="path of a .pt2 package"):
         Torch(object())
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(FileNotFoundError) as caught:
         Torch(tmp_path / "missing.pt2")
+    assert isinstance(caught.value, InvalidParameter)
     (tmp_path / "junk.pt2").write_text("not a package")
     with pytest.raises(FileFormatError, match="not a package of AOTInductor"):
         Torch(tmp_path / "junk.pt2")

@@ -25,7 +25,12 @@ from mdapy.calculators._base import (
 from mdapy.core.system import System
 from mdapy.core.threads import get_num_threads
 from mdapy.elements import SYMBOLS
-from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty
+from mdapy.errors import (
+    FileFormatError,
+    InvalidParameter,
+    MissingProperty,
+    _MissingFile,
+)
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -138,7 +143,7 @@ class Torch(Calculator):
         if isinstance(model, (str, os.PathLike)):
             self.path: str | None = os.fspath(model)
             if not os.path.isfile(self.path):
-                raise FileNotFoundError(f"no model file {self.path}")
+                raise _MissingFile(f"no model file {self.path}")
             try:
                 loaded = torch._inductor.aoti_load_package(self.path)
                 metadata = dict(loaded.get_metadata())

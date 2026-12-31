@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from mdapy.core._atoms import _matching
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.errors import InvalidParameter
@@ -79,26 +80,15 @@ class AtomicDisplacement:
         Raises
         ------
         InvalidParameter
-            For atoms not in the reference, repeated ids, or a reference
-            of another number of atoms without ids.
+            For atoms not in the reference, which is also a MissingProperty,
+            repeated ids, or a reference of another number of atoms without
+            ids.
         """
         reference = self.reference
-        start = reference["positions"]
-        if "id" in system.table.columns and "id" in reference.table.columns:
-            ids, known = system["id"], reference["id"]
-            for name, column in (("system", ids), ("reference", known)):
-                if len(np.unique(column)) != len(column):
-                    raise InvalidParameter(f"the {name} has repeated ids")
-            order = np.argsort(known, kind="stable")
-            rows = order[np.clip(np.searchsorted(known[order], ids), 0, len(known) - 1)]
-            if len(known) == 0 or not np.array_equal(known[rows], ids):
-                raise InvalidParameter("an atom of the system is not in the reference")
-            start = start[rows]
-        elif len(system) != len(reference):
-            raise InvalidParameter(
-                f"the system has {len(system)} atoms, the reference {len(reference)}, "
-                "and no ids to match them"
-            )
+        rows = _matching(reference, system)
+        if len(np.unique(rows)) != len(rows):
+            raise InvalidParameter("the system has repeated ids")
+        start = reference["positions"][rows]
         box = reference.box if self.affine else system.box
         current = system["positions"]
         if self.affine:

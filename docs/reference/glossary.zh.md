@@ -127,6 +127,7 @@
 | 事件目录（event catalog） | `find_events` 找到的从某状态出发的事件：各自的势垒、逆势垒、速率和找到它的搜索次数，以及鞍点和产物；`EventCatalog` |
 | 置信度（事件搜索的 confidence） | `find_events` 的置信度：按每个相关事件被搜索找到的频率加权后，相关事件被找到的期望比例，由找到的事件数和找到它们的搜索次数得到；并非全部找到的概率 |
 | 窗口（事件的 window） | `find_events` 中：势垒在最低势垒的 `window` kT 以内的事件，即相关事件 |
+| 重复使用的事件（events used again） | `kinetic_monte_carlo` 的行走中，早先某个状态的事件，如果搜索中心周围 `reuse_radius` 以内的所有原子排列与当时相同（转动或镜像之后相同也算），就在新状态中继续使用；`EventCatalog.reused` 是相应的搜索次数 |
 | 原子交换蒙特卡洛（Monte Carlo of swaps） | 不同元素的原子交换位置，每次交换按 Metropolis 概率 min(1, exp(−ΔE / k<sub>B</sub>T)) 接受：恒定成分下合金的平衡原子排布；`swap_monte_carlo`，分子动力学过程中用 `SwapAtoms` |
 | 虚拟换元（virtual change） | 在一个构型中把某元素的一个原子试作另一元素：只计算能量变化，不作任何改变；`chemical_potential_difference` |
 | 过剩化学势差（excess） | 一种元素的化学势减去另一种的，不含理想混合项 k<sub>B</sub>T ln(x / (1 − x))，在纯晶体中也有限：`ChemicalPotentialDifference.excess` |
@@ -222,7 +223,7 @@
 | 应力-应变系数（stress–strain coefficients） | 晶体在压强下的弹性常数，定义为微小应变引起的应力变化，也叫 Birch 系数；它们决定声速、模量和稳定性，MDAPY 的各个函数返回的都是它们。能量对 Lagrange 应变的二阶导数与它们相差压强项。见[压强下的弹性常数](../properties/elastic-pressure.md#which-constants-these-are) |
 | 三阶弹性常数（elastic constants of third order） | (6, 6, 6)（GPa），单位体积能量对 Lagrange 应变的三阶导数：`ThirdOrderElasticResult.third`，来自 `third_order_elastic_constants` |
 | 力学稳定性（mechanical stability） | 晶体的任何微小均匀应变都使焓升高：`ElasticResult.is_stable()`；随压强的变化见 `PressureElasticResult.stability`，即应力-应变系数的最小特征值（GPa），以及 `stability_limits()` |
-| 尝试频率（attempt frequency） | 简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：`VineyardResult.prefactor`，来自 `vineyard_rate`，其 `rate(temperature)` 将它乘以 exp(−势垒 / k_B T) |
+| 尝试频率（attempt frequency） | 简谐过渡态理论中热激活事件的尝试频率，即初态频率之积除以鞍点稳定模式频率之积（THz）：`VineyardResult.prefactor`，来自 `vineyard_rate`，其 `rate(temperature)` 将它乘以 exp(−势垒 / k_B T)；也可由 `find_events` 和 `kinetic_monte_carlo` 的 `prefactor="vineyard"` 得到 |
 | 弹性偶极子（elastic dipole） | 点缺陷的弹性偶极子，(3, 3)（eV）：负的体积乘以它在完美晶体盒子中留下的应力，推开晶体的缺陷为正：`ElasticDipoleResult.dipole`，来自 `elastic_dipole` |
 | 晶界能（grain boundary energy） | 晶界给晶体增加的单位面积能量（J/m²），对晶粒平移和晶界处原子取最小：`GrainBoundaryResult.energy`，来自 `grain_boundary_energy`。见[晶界能](../properties/grain-boundary-energy.md) |
 | 过剩体积（excess volume） | 晶界给晶体增加的单位面积体积（Å）：`GrainBoundaryResult.excess_volume` |
@@ -270,7 +271,11 @@
 | 气泡项（bubble） | 自由能曲率中只来自能量三阶导数的一项，会降低频率的平方：`FreeEnergyCurvature.bubble` |
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
+| Green–Kubo 关系（Green–Kubo relation） | 把输运系数写成平衡态下某个关联函数对时间的积分：热导率用热流（`green_kubo`），粘度用应力（`viscosity`） |
+| 剪切粘度（shear viscosity） | 流动液体中的剪切应力除以剪切速率（mPa s）：`viscosity` 返回的 `Viscosity.shear`。见[液体的粘度](../properties/viscosity.md) |
+| 体积粘度（bulk viscosity） | 液体压强中与体积变化速率成正比的部分（mPa s）：`viscosity` 返回的 `Viscosity.bulk` |
 | `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
+| `thickness` | 二维薄片的厚度（Å），热导率按它计算，是 `thermal_conductivity` 的参数，例如石墨的层间距 3.35 Å。见[二维材料](../properties/sheets.md#thermal-conductivity) |
 | `gamma` | `ThermalConductivity` 和 `PhononLineShapes` 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半 |
 | `gamma_four` | `ThermalConductivity` 中：与 `gamma` 相同的量，来自四声子散射（THz）。不使用 `four_phonons` 时为零 |
 | 四声子散射、`four_phonons`（four-phonon scattering） | 一个声子分裂成三个、三个合并成一个，或两个变成另外两个的散射，由四阶力常数决定；`thermal_conductivity` 的参数。见[质量、边界与完整求解](../properties/heat-transport.md#four-phonons) |
@@ -610,4 +615,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from f8a0f4294fef -->
+<!-- translated from 6041fceca406 -->

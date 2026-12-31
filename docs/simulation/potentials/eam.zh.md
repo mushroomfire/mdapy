@@ -186,6 +186,7 @@ $$
 
 文件格式不对时，抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)，并指出是哪一行。下面几种情况抛出 `InvalidParameter`：
 
+- `EAM` 的文件不存在，这个异常同时也是 `FileNotFoundError`；
 - `EAM`：传入了几个文件，但它们不全是 funcfl 文件，或者有两个 funcfl 文件是同一种元素；
 - `EAM.zhou`：元素未知或重复，或者表的点数少于 5；
 - `average`：比例无效，给出了势函数中没有的元素，势函数是 Finnis–Sinclair 势，或者已经取过平均；
@@ -193,4 +194,4 @@ $$
 
 体系没有 `element` 列时，`compute` 抛出 `MissingProperty`。平均原子势不需要这一列。
 
-<!-- translated from 82d712bf98b6 -->
+<!-- translated from 63fe49d69631 -->

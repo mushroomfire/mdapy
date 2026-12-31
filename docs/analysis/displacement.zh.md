@@ -72,7 +72,7 @@ render(
 
 遇到下面的情况，`compute` 会抛出 `InvalidParameter`：
 
-- 某个原子的 id 不在参考构型中；
+- 某个原子的 id 不在参考构型中，这个异常同时也是 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)，与其他使用参考构型的分析相同；
 - 两个体系之一中有重复的 id；
 - 两个体系的原子数不同，又不是按 id 对应。
 
@@ -90,4 +90,4 @@ render(
 - [均方位移](msd.md)把轨迹中各原子的位移取平均。
 - [原子应变](atomic-strain.md)衡量每个原子周围相对参考构型的变形。
 
-<!-- translated from e20faddbb574 -->
+<!-- translated from edbb7c227acb -->

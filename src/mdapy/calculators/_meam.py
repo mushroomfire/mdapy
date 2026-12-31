@@ -717,6 +717,7 @@ class MEAM(Calculator):
     """
 
     _takes_wider_lists = True
+    _concurrent = True
     # on one thread each process of MPI takes every pair of its own atoms
     # alone, and puts the forces straight on the atoms
     _pairs_once = True

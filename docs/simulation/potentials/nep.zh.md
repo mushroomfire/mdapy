@@ -54,11 +54,11 @@ $$
 
 ## 错误 { #errors }
 
-文件格式不对，或者文件是 GPUMD 的其他模型时，`NEP` 抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)。其他模型指 NEP3、NEP5，以及电荷、偶极和极化率模型。在 GPU 上，如果模型的径向函数或角度函数超过 20 个，或者其中任一种的 Chebyshev 多项式超过 20 个，则抛出 `InvalidParameter`。这个限制与 GPUMD 相同。
+文件格式不对，或者文件是 GPUMD 的其他模型时，`NEP` 抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)。其他模型指 NEP3、NEP5，以及电荷、偶极和极化率模型。在 GPU 上，如果模型的径向函数或角度函数超过 20 个，或者其中任一种的 Chebyshev 多项式超过 20 个，则抛出 `InvalidParameter`。这个限制与 GPUMD 相同。文件不存在时也抛出 `InvalidParameter`，这个异常同时也是 `FileNotFoundError`。
 
 体系没有 `element` 列时，`compute` 抛出 `MissingProperty`。体系中有势函数不包含的元素时，抛出 `InvalidParameter`。
 
 !!! quote "请引用"
     [Fan 等 (2022)](../../reference/references.md#fan2022) 和 [Song 等 (2024)](../../reference/references.md#song2024)；带 ZBL 时还要引用 [Ziegler 等 (1985)](../../reference/references.md#ziegler1985)；以及所用势函数的论文。
 
-<!-- translated from 7b385d42fd74 -->
+<!-- translated from adcac730029e -->

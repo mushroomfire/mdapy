@@ -1321,11 +1321,12 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
             "__init__",
             [](SwapChain* self, const SwapMirap& model,
                const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-               double max_distance, std::int64_t at_once, int team) {
-                new (self) SwapChain(model.model, pairs, seed, max_distance, at_once, team);
+               double max_distance, const std::string& precision, std::int64_t at_once, int team) {
+                new (self) SwapChain(model.model, pairs, seed, max_distance,
+                                     precision_of(precision), at_once, team);
             },
             nb::arg("model"), nb::arg("pairs"), nb::arg("seed"), nb::arg("max_distance"),
-            nb::arg("at_once") = 32768, nb::arg("team") = 32)
+            nb::arg("precision") = "double", nb::arg("at_once") = 32768, nb::arg("team") = 32)
         .def_prop_ro("near", &SwapChain::near)
         .def(
             "place",

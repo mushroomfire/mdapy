@@ -305,7 +305,9 @@ class MIRAP(Calculator):
         to = _exchanged(species, tuple(np.searchsorted(kept, pair)), atoms)
         keep = () if len(kept) == len(self.elements) else tuple(kept.tolist())
         if self.__gpu is not None:
-            given = {"chain": self._swap_chain_on_device(keep, (), [], 0)}
+            given = {
+                "chain": self._swap_chain_on_device(keep, (), [], 0, precision="double")
+            }
         else:
             with self.__lock:
                 if self.__exchanged is None or self.__exchanged[0] != keep:
@@ -359,15 +361,19 @@ class MIRAP(Calculator):
         pairs: list[tuple[int, int]],
         seed: int,
         max_distance: float = 0.0,
+        precision: str | None = None,
     ) -> Any:
-        """The same on the GPU, as that of EAM, with the model of _swap_model."""
+        """The same on the GPU, as that of EAM, with the model of _swap_model; in the
+        precision of the potential for None."""
         cuda, held = _gpu.cuda(), self.__swapped
         if held is None or held[0] != (keep, amount):
             model = cuda.SwapMirap(
                 self.__of_the_gpu(), list(keep), [float(a) for a in amount]
             )
             self.__swapped = held = ((keep, amount), model)
-        return cuda.SwapChain(held[1], pairs, seed, max_distance)
+        return cuda.SwapChain(
+            held[1], pairs, seed, max_distance, precision or self.precision
+        )
 
     @property
     def _on_device(self) -> _gpu.OnDevice | None:

@@ -51,14 +51,18 @@ def potentials(files, tmp_path_factory):
         "no_norm": ((8, 6, 4), (2, 2), (16, 8), False),
     }.items():
         out[name] = MIRAP(write_mirap(folder / f"{name}.txt", *options))
-    # the swaps are in double precision with a potential in mixed too
-    precision = {"plain": "mixed"}
     return {
-        name: (
-            cpu,
-            MIRAP(cpu.path, device="cuda", precision=precision.get(name, "double")),
-        )
+        name: (cpu, MIRAP(cpu.path, device="cuda", precision="double"))
         for name, cpu in out.items()
+    }
+
+
+@pytest.fixture(scope="module")
+def mixed(potentials):
+    """The same with the readout and the net of the GPU in single precision."""
+    return {
+        name: (cpu, MIRAP(cpu.path, device="cuda", precision="mixed"))
+        for name, (cpu, _) in potentials.items()
     }
 
 
@@ -108,20 +112,34 @@ def test_one_swap_changes_the_whole_energy_by_as_much(potentials, way, name, a, 
     swaps.one_swap(*potentials[name], mirap.alloy(cells, seed=3, a=a), within=1e-9)
 
 
+@pytest.mark.parametrize("name", _MODELS)
+@pytest.mark.parametrize("a, cells", [(3.56, (2, 2, 1)), (3.56, (4, 4, 4))])
+def test_one_swap_in_mixed_precision(mixed, way, name, a, cells):
+    swaps.one_swap(*mixed[name], mirap.alloy(cells, seed=3, a=a), within=2e-5)
+
+
+@pytest.mark.parametrize("name", _MODELS)
+def test_the_chain_in_mixed_precision(mixed, way, name):
+    """The same swaps accepted as on the processor, and energies as near."""
+    swaps.same_chain(*mixed[name], mirap.alloy((6, 6, 6), seed=3), size=20, within=2e-4)
+
+
 @pytest.mark.parametrize("name", ["tier_s", "wide_takeover"])
 def test_the_changes_of_a_batch_add_up(potentials, way, name):
     swaps.batch_adds_up(*potentials[name], mirap.alloy((14, 14, 14), seed=1))
 
 
+@pytest.mark.parametrize("precision", ["double", "mixed"])
 @pytest.mark.parametrize("name", ["tier_s", "large", "uneven"])
-def test_how_the_swaps_are_divided(potentials, name):
+def test_how_the_swaps_are_divided(potentials, mixed, name, precision):
     """However many atoms are computed at once, the same bits."""
+    potential = (potentials if precision == "double" else mixed)[name][1]
     system = mirap.alloy((12, 12, 12), seed=1)
     ends = []
     for at_once in (1 << 15, 1000, 64):
         with pytest.MonkeyPatch.context() as patch:
             patch.setattr(cuda, "SwapChain", partial(cuda.SwapChain, at_once=at_once))
-            chain = fixed.chain_of(system, potentials[name][1], size=60)
+            chain = fixed.chain_of(system, potential, size=60)
         start = chain.energy()
         ends.append((start, chain.run(10, 0, 0.3), chain.energy(), chain.origin))
     for end in ends[1:]:
@@ -148,6 +166,13 @@ def test_atoms_alone(potentials, way):
 def test_what_the_kept_values_gather(potentials):
     system = mirap.alloy((4, 4, 4), seed=2)
     swaps.kept_values_gather(*potentials["zbl_takeover"], system, 60_000, 40_000)
+
+
+@pytest.mark.parametrize("name", ["zbl_takeover", "tier_s"])
+def test_what_mixed_precision_gathers(mixed, name):
+    """No more after many swaps than the rounding of one energy."""
+    system = mirap.alloy((4, 4, 4), seed=2)
+    swaps.kept_values_gather(*mixed[name], system, 60_000, 40_000, within=5e-5)
 
 
 def test_the_transitions_of_the_rule(tmp_path, way):

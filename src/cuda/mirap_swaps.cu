@@ -24,6 +24,12 @@
 //   decide: the energy, the decision and, when accepted, what is kept.
 // The order of the atoms and of every sum is that of the pairs of the swap, so
 // that no bit depends on the threads or on how the swaps are divided.
+//
+// In mixed precision the readout and the net are in single precision. All that a
+// swap adds to what was there before is kept, and added, in double precision,
+// so that rounding does not gather: the moments, the norms, the inputs of the
+// first layer and the linear term. The energies are differences of the same
+// numbers before and after, which add up to the last bit.
 
 #include <algorithm>
 #include <stdexcept>
@@ -33,6 +39,7 @@
 #include "calculators/mirap.h"
 #include "cuda/mirap_terms.cuh"
 #include "cuda/swap.cuh"
+#include "cuda/tensor_products.cuh"
 #include "cuda/vendor_products.cuh"
 
 namespace mdapy::cuda {
@@ -73,7 +80,6 @@ struct MirapView {
     const int* parts;   // (size), of an angular moment: its harmonic, whether its
                         // degree is odd (bit 7) and its channel (from bit 8 on)
     const int* few_of;  // (few), the features that change with the radial moments
-    const double* few_weights;  // (few, first), the first layer from them
     double* kept;               // (n, stride)
     int* owner;  // (n), the first pair of a swap that reaches the atom, else kNoOwner
     int* whole;  // (n), whether a swap changes the atom as a whole, else 0
@@ -87,6 +93,22 @@ struct MirapView {
     std::int32_t* short_pairs;  // of a short one
 };
 
+// Numbers of the net, in its precision.
+struct Numbers {
+    double* wide;   // null in mixed precision
+    float* narrow;  // else null
+    __device__ double operator[](std::int64_t k) const { return wide != nullptr ? wide[k] : narrow[k]; }
+    __device__ void put(std::int64_t k, double value) const {
+        if (wide != nullptr) {
+            wide[k] = value;
+        } else {
+            narrow[k] = static_cast<float>(value);
+        }
+    }
+};
+__host__ inline Numbers numbers(double* p) { return {p, nullptr}; }
+__host__ inline Numbers numbers(float* p) { return {nullptr, p}; }
+
 // The atoms whose energies are computed together: whole ones in the rows up to
 // wholes, short ones from shorts to rows.
 struct Group {
@@ -95,11 +117,10 @@ struct Group {
     std::int32_t* species;  // (rows)
     std::int32_t* atoms;    // (rows)
     double* moments;        // (inputs, pitch), as kept
-    double* input;          // (dim, pitch), of a short atom the changes of few
-    double* neurons;        // (first, pitch), the inputs of the first layer
-    double* last;           // (width of the last layer, pitch)
+    Numbers input;          // (dim, pitch), of a short atom the changes of few
+    Numbers neurons;        // (first, pitch), the inputs of the first layer
+    double* sums;           // (first, pitch), those of the short atoms to keep
     double* energies;       // (2, pitch), of the net and of the linear term
-    double* work;           // of the readout by a thread for each atom
     // of each swap, or of each atom when all is computed from the species
     const Placed* places;
     double* repulsion;
@@ -111,6 +132,44 @@ struct Group {
                          // and by how much its share of the other changes
     double* channel;     // (nears, 2, w1)
     double* harmonic;    // (nears, harmonics)
+};
+
+// The readout and the net in their precision, and the numbers of the atoms at hand.
+template <class Real>
+struct Net {
+    Tables<Real> m;
+    const Real* few_weights;  // (few, first), the first layer from the few features
+    Real* input;              // of Group
+    Real* neurons;            // of Group
+    Real* last;               // (width of the last layer, pitch)
+    Real* work;               // of the readout by a thread for each atom
+};
+
+// The sums of the first layer of the short atoms: those of before in double
+// precision and the change, for the next layer in single.
+struct AddToKept {
+    float* z;
+    double* sums;
+    std::int64_t pitch;
+    struct Four {
+        float* z;
+        double* sums;
+        std::int64_t pitch;
+        int count;
+        __device__ void operator()(const float (&s)[4], int c) const {
+            double v[4];
+            float out[4];
+            get_four(sums + c * pitch, count, v);
+#pragma unroll
+            for (int x = 0; x < 4; ++x) {
+                v[x] += s[x];
+                out[x] = static_cast<float>(v[x]);
+            }
+            put_four(sums + c * pitch, count, v);
+            put_four(z + c * pitch, count, out);
+        }
+    };
+    __device__ Four rows(std::int64_t i, int count) const { return {z + i, sums + i, pitch, count}; }
 };
 
 // The radial functions of a pair at distance r within its cutoff, times the
@@ -232,7 +291,10 @@ __global__ void mirap_keep_angular(SwapView v, MirapView m, Group g, std::int64_
 __device__ inline double number_of(const MirapView& m, const Group& g, std::int64_t row, int k) {
     if (k < m.inputs) return g.moments[k * g.pitch + row];
     k -= m.inputs;
-    if (k < m.first) return g.neurons[k * g.pitch + row];
+    if (k < m.first) {
+        const std::int64_t at = k * g.pitch + row;
+        return row < g.wholes ? g.neurons[at] : g.sums[at];
+    }
     return g.energies[(k - m.first) * g.pitch + row];
 }
 
@@ -265,80 +327,87 @@ __global__ void mirap_count_pairs(SwapView v, double* counts) {
 // -- the energies of the atoms at hand ----------------------------------------
 
 // The scaled features of each whole atom from its moments.
-__global__ void mirap_swap_readout(MirapView m, Group g) {
+template <class Real>
+__global__ void mirap_swap_readout(MirapView m, Net<Real> net, Group g) {
     const std::int64_t row = atom_index();
     if (row >= g.wholes) return;
-    const Program<double>& p = m.m.p;
+    const Program<Real>& p = net.m.p;
     const Column<double> moments = column(g.moments, g.pitch, row);
-    const Column<double> input = column(g.input, g.pitch, row);
-    const Column<double> a0 = column(g.work, g.pitch, row), x = a0 + m.w0, z = x + m.size;
-    const Column<double> inter = z + p.z_size;
+    const Column<Real> input = column(net.input, g.pitch, row);
+    const Column<Real> a0 = column(net.work, g.pitch, row), x = a0 + m.w0, z = x + m.size;
+    const Column<Real> inter = z + p.z_size;
     const double s0 = normalizer(moments[m.norms]), sa = normalizer(moments[m.norms + 1]);
-    for (int c = 0; c < m.w0; ++c) a0[c] = moments[c] / s0;
-    for (int k = 0; k < m.size; ++k) x[k] = moments[m.w0 + k] / sa;
+    for (int c = 0; c < m.w0; ++c) a0[c] = static_cast<Real>(moments[c] / s0);
+    for (int k = 0; k < m.size; ++k) x[k] = static_cast<Real>(moments[m.w0 + k] / sa);
     mix_forward(p, x, z, inter);
     features_forward(p, a0, z, inter, input);
     if (p.f_s0 >= 0) {
-        input[p.f_s0] = s0;
-        input[p.f_sa] = sa;
+        input[p.f_s0] = static_cast<Real>(s0);
+        input[p.f_sa] = static_cast<Real>(sa);
     }
-    for (int f = 0; f < p.dim; ++f) input[f] = (input[f] - m.m.q_mean[f]) * m.m.q_inv_std[f];
+    for (int f = 0; f < p.dim; ++f) input[f] = (input[f] - net.m.q_mean[f]) * net.m.q_inv_std[f];
 }
 
 // The same by teams of Lanes atoms.
-template <int Width, int Lanes>
-__global__ void __launch_bounds__(kTeamThreads, team_blocks<double>(Width))
-    mirap_swap_team(MirapView m, Group g, Team<double> tm) {
+template <class Real, int Width, int Lanes>
+__global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Width))
+    mirap_swap_team(MirapView m, Net<Real> net, Group g, Team<Real> tm) {
     extern __shared__ __align__(16) unsigned char shared[];
-    double* v = reinterpret_cast<double*>(shared + team_stream_bytes<double, Lanes>());
+    Real* v = reinterpret_cast<Real*>(shared + team_stream_bytes<Real, Lanes>());
     const int lane = static_cast<int>(threadIdx.x) % Lanes;
     const int warp = static_cast<int>(threadIdx.x) / Lanes;
-    const TeamStream<double> st = team_stream_of<double, Lanes>(shared, warp);
+    const TeamStream<Real> st = team_stream_of<Real, Lanes>(shared, warp);
     bool here = false;
     const std::int64_t row = team_atom<Lanes>(g.wholes, lane, here);
-    const Program<double>& p = m.m.p;
+    const Program<Real>& p = net.m.p;
     const Column<double> moments = column(g.moments, g.pitch, row);
-    const Column<double> input = column(g.input, g.pitch, row);
+    const Column<Real> input = column(net.input, g.pitch, row);
     const double s0 = normalizer(moments[m.norms]), sa = normalizer(moments[m.norms + 1]);
-    double* vl = v + lane;
+    Real* vl = v + lane;
     const auto* vb = reinterpret_cast<const unsigned char*>(vl);
-    const auto put = [&](int f, double value) {
-        if (here) input[f] = (value - m.m.q_mean[f]) * m.m.q_inv_std[f];
+    const auto put = [&](int f, Real value) {
+        if (here) input[f] = (value - net.m.q_mean[f]) * net.m.q_inv_std[f];
     };
-    if (warp == 0) vl[tm.one * Lanes] = 1.0;
-    for (int c = warp; c < p.scalars; c += team_warps<Lanes>()) put(c, moments[c] / s0);
-    if (warp == 0 && p.f_s0 >= 0) {
-        put(p.f_s0, s0);
-        put(p.f_sa, sa);
+    if (warp == 0) vl[tm.one * Lanes] = Real(1);
+    for (int c = warp; c < p.scalars; c += team_warps<Lanes>()) {
+        put(c, static_cast<Real>(moments[c] / s0));
     }
-    team_mix<Width, Lanes>(p, v, warp, lane, [&](int k) { return moments[m.w0 + k] / sa; });
+    if (warp == 0 && p.f_s0 >= 0) {
+        put(p.f_s0, static_cast<Real>(s0));
+        put(p.f_sa, static_cast<Real>(sa));
+    }
+    team_mix<Width, Lanes>(p, v, warp, lane, [&](int k) {
+        return static_cast<Real>(moments[m.w0 + k] / sa);
+    });
     team_products<Lanes>(tm, 0, vb, warp, lane, st,
-                         [&](int k, double s) { vl[(p.z_size + k) * Lanes] = s; });
+                         [&](int k, Real s) { vl[(p.z_size + k) * Lanes] = s; });
     MDAPY_SYNC_BLOCK();
     team_products<Lanes>(tm, 1, vb, warp, lane, st, put);
 }
 
 // The energies of each atom from its last layer of neurons.
-__global__ void mirap_swap_top(MirapView m, Group g) {
+template <class Real>
+__global__ void mirap_swap_top(MirapView m, Net<Real> n, Group g) {
     const std::int64_t row = atom_index();
     if (row >= g.rows || (row >= g.wholes && row < g.shorts)) return;
     const bool whole = row < g.wholes;
     const int s = g.species[row], last = m.m.neurons[m.m.layers - 1];
-    const Column<double> z = column(g.last, g.pitch, row);
-    const double* w = m.m.w_out + s * last;
-    double net = 0.0, linear = 0.0;
+    const Column<Real> z = column(n.last, g.pitch, row);
+    const Real* w = n.m.w_out + s * last;
+    Real net = 0, linear = 0;
 #pragma unroll 4
     for (int o = 0; o < last; ++o) net += w[o] * silu(z[o]);
-    if (!whole) linear = m.kept[(static_cast<std::int64_t>(g.atoms[row]) + 1) * m.stride - 1];
-    if (m.m.linear != nullptr) {
-        const double* c = m.m.linear + s * m.m.net_inputs;
-        const Column<double> x = column(g.input, g.pitch, row);
+    if (n.m.linear != nullptr) {
+        const Real* c = n.m.linear + s * m.m.net_inputs;
+        const Column<Real> x = column(n.input, g.pitch, row);
         const int count = whole ? m.m.p.dim : m.few;
 #pragma unroll 4
         for (int q = 0; q < count; ++q) linear += c[whole ? q : m.few_of[q]] * x[q];
     }
     g.energies[row] = net;
-    g.energies[g.pitch + row] = linear;
+    double sum = linear;
+    if (!whole) sum += m.kept[(static_cast<std::int64_t>(g.atoms[row]) + 1) * m.stride - 1];
+    g.energies[g.pitch + row] = sum;
 }
 
 // -- the swaps -----------------------------------------------------------------
@@ -643,8 +712,8 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
         if (slot >= f.wholes && c < m.m.p.scalars) {
             const double* kept = kept_of(slot);
             const double now = normalizer(g.moments[m.norms * g.pitch + row]);
-            g.input[c * g.pitch + row] =
-                (sum / now - kept[c] / normalizer(kept[m.norms])) * m.m.q_inv_std[c];
+            g.input.put(c * g.pitch + row,
+                        (sum / now - kept[c] / normalizer(kept[m.norms])) * m.m.q_inv_std[c]);
         }
     }
     if (m.few > m.m.p.scalars) {
@@ -652,13 +721,13 @@ __global__ void mirap_terms(SwapView v, MirapView m, Group g) {
             const std::int64_t row = row_at(slot);
             const double change = normalizer(g.moments[m.norms * g.pitch + row]) -
                                   normalizer(kept_of(slot)[m.norms]);
-            g.input[m.m.p.scalars * g.pitch + row] = change * m.m.q_inv_std[m.m.p.f_s0];
+            g.input.put(m.m.p.scalars * g.pitch + row, change * m.m.q_inv_std[m.m.p.f_s0]);
         }
     }
     // the inputs of the first layer of the short atoms before the swap
     for (int task = t; task < f.shorts * m.first; task += kTeam) {
         const int slot = f.wholes + task / m.first, o = task % m.first;
-        g.neurons[o * g.pitch + row_at(slot)] = kept_of(slot)[m.inputs + o];
+        g.sums[o * g.pitch + row_at(slot)] = kept_of(slot)[m.inputs + o];
     }
 
     // the angular moments of the whole atoms
@@ -732,6 +801,7 @@ __global__ void mirap_decide(SwapView v, MirapView m, Group g, double beta) {
     if (t == 0) settle(v, at.index, accept, energy);
 }
 
+template <class Real>
 class MirapSwaps final : public DeviceSwapEnergy {
 public:
     MirapSwaps(const MirapModel& model, std::int64_t at_once, int team)
@@ -778,8 +848,10 @@ public:
         }
         packed_.add(&m.parts, parts);
         packed_.add(&m.few_of, few);
-        packed_.add(&m.few_weights, weights);
         packed_.upload();
+        describe(model, geometric(model), net_.m, packed_net_);
+        packed_net_.add(&net_.few_weights, weights);
+        packed_net_.upload();
         plan_team(team);
     }
 
@@ -871,16 +943,16 @@ private:
     // The shape of the teams of the readout, of as many atoms as fit, up to most.
     void plan_team(int most) {
         const std::size_t room = shared_room().most;
-        each_team<double>([&](auto lanes) {
+        each_team<Real>([&](auto lanes) {
             constexpr int Lanes = decltype(lanes)::value;
-            if (most >= Lanes) team_readout<double, Lanes>(model_, true, room, room, team_);
+            if (most >= Lanes) team_readout<Real, Lanes>(model_, true, room, room, team_);
             return team_.ok;
         });
         if (!team_.ok) return;
-        with_team<double>(team_, [&](auto shape, auto lanes) {
+        with_team<Real>(team_, [&](auto shape, auto lanes) {
             using Shape = decltype(shape);
             constexpr int Lanes = decltype(lanes)::value;
-            allow_shared(mirap_swap_team<Shape::width, Lanes>, team_.forward_bytes);
+            allow_shared(mirap_swap_team<Real, Shape::width, Lanes>, team_.forward_bytes);
         });
     }
 
@@ -912,41 +984,50 @@ private:
         species_.zero();  // the rows between the two kinds go through the net too
         g.atoms = resized(atoms_, g.pitch);
         g.moments = resized(moments_, m.inputs * g.pitch);
-        g.input = resized(input_, std::max(model_.dim, m.few) * g.pitch);
-        g.neurons = resized(neurons_, neurons * g.pitch);
-        g.last = g.neurons + (neurons - model_.neurons[model_.layers - 1]) * g.pitch;
+        net_.input = resized(input_, std::max(model_.dim, m.few) * g.pitch);
+        net_.neurons = resized(neurons_, neurons * g.pitch);
+        net_.last = net_.neurons + (neurons - model_.neurons[model_.layers - 1]) * g.pitch;
+        g.input = numbers(net_.input);
+        g.neurons = numbers(net_.neurons);
+        if constexpr (std::is_same_v<Real, double>) {
+            g.sums = net_.neurons;
+        } else {
+            // of the short atoms alone, from row g.shorts on
+            g.sums = resized(sums_, m.first * g.pitch);
+        }
         g.energies = resized(energies_, 2 * g.pitch);
         if (!team_.ok) {
             const std::int64_t work = m.w0 + m.size + model_.z_size + model_.inter_size;
-            g.work = resized(work_, work * g.pitch);
+            net_.work = resized(work_, work * g.pitch);
         }
         return g;
     }
 
     void readout(const Group& g) {
         if (team_.ok) {
-            with_team<double>(team_, [&](auto shape, auto lanes) {
+            with_team<Real>(team_, [&](auto shape, auto lanes) {
                 using Shape = decltype(shape);
                 constexpr int Lanes = decltype(lanes)::value;
                 launch_team<Shape::width, Lanes>(g);
             });
             return;
         }
-        mirap_swap_readout<<<blocks(g.wholes), kBlock>>>(view_, g);
+        mirap_swap_readout<Real><<<blocks(g.wholes), kBlock>>>(view_, net_, g);
         MDAPY_LAUNCHED();
     }
 
     template <int Width, int Lanes>
     void launch_team(const Group& g) {
         const auto teams = static_cast<unsigned>((g.wholes + Lanes - 1) / Lanes);
-        mirap_swap_team<Width, Lanes><<<teams, kTeamThreads, team_.forward_bytes>>>(view_, g,
-                                                                                    team_.view);
+        mirap_swap_team<Real, Width, Lanes>
+            <<<teams, kTeamThreads, team_.forward_bytes>>>(view_, net_, g, team_.view);
         MDAPY_LAUNCHED();
     }
 
+    // The products, whole and not in slices, whose number depends on the rows.
     template <class Load, class Store>
-    void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const double* a,
-                 const double* b, Load load, Store store) {
+    void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const Real* a,
+                 const Real* b, Load load, Store store) {
 #if defined(MDAPY_GPU_HIP)
         if (library_) {
             // the same bits however the swaps are divided into batches
@@ -954,6 +1035,20 @@ private:
             vendor_product(*library_, rows, pitch, columns, depth, a, b, load, store, parts_,
                            kBlockRows);
             return;
+        }
+#else
+        if constexpr (std::is_same_v<Real, float>) {
+            if (tensor_products()) {
+                const float* from = a;
+                if constexpr (std::is_same_v<Load, Activated>) {
+                    from = resized(activations_, depth * pitch);
+                    mirap_activate<<<blocks((rows + 3) / 4 * depth), kBlock>>>(
+                        rows, pitch, depth, a, activations_.data());
+                    MDAPY_LAUNCHED();
+                }
+                tensor_product(rows, pitch, columns, depth, from, b, store, nullptr);
+                return;
+            }
         }
 #endif
         cuda::product(rows, pitch, columns, depth, a, b, load, store);
@@ -964,21 +1059,29 @@ private:
         const MirapView& m = view_;
         const std::int64_t rows = g.rows, pitch = g.pitch, shorts = rows - g.shorts;
         readout(g);
-        product(g.wholes, pitch, m.first, model_.dim, g.input, m.m.weights[0], Unchanged{},
-                AddBias<double>{g.neurons, m.m.biases[0], g.species, pitch, m.first, true});
-        double* first = g.neurons + g.shorts;
-        product(shorts, pitch, m.first, m.few, g.input + g.shorts, m.few_weights, Unchanged{},
-                AddTo<double>{first, first, pitch});
-        double* z = g.neurons;
+        const Tables<Real>& t = net_.m;
+        product(g.wholes, pitch, m.first, model_.dim, net_.input, t.weights[0], Unchanged{},
+                AddBias<Real>{net_.neurons, t.biases[0], g.species, pitch, m.first, true});
+        Real* first = net_.neurons + g.shorts;
+        const auto from_few = [&](auto store) {
+            product(shorts, pitch, m.first, m.few, net_.input + g.shorts, net_.few_weights,
+                    Unchanged{}, store);
+        };
+        if constexpr (std::is_same_v<Real, double>) {
+            from_few(AddTo<double>{first, first, pitch});
+        } else {
+            from_few(AddToKept{first, g.sums + g.shorts, pitch});
+        }
+        Real* z = net_.neurons;
         for (int k = 1; k < model_.layers; ++k) {
-            double* above = z + model_.neurons[k - 1] * pitch;
-            product(rows, pitch, model_.neurons[k], model_.neurons[k - 1], z, m.m.weights[k],
+            Real* above = z + model_.neurons[k - 1] * pitch;
+            product(rows, pitch, model_.neurons[k], model_.neurons[k - 1], z, t.weights[k],
                     Activated{},
-                    AddBias<double>{above, m.m.biases[k], g.species, pitch, model_.neurons[k],
+                    AddBias<Real>{above, t.biases[k], g.species, pitch, model_.neurons[k],
                                     false});
             z = above;
         }
-        mirap_swap_top<<<blocks(rows), kBlock>>>(m, g);
+        mirap_swap_top<Real><<<blocks(rows), kBlock>>>(m, net_, g);
         MDAPY_LAUNCHED();
     }
 
@@ -1012,13 +1115,15 @@ private:
     std::int64_t at_once_;
     MirapView view_{};
     Packed<double> packed_;
-    TeamReadout<double> team_;
+    Net<Real> net_{};
+    Packed<Real> packed_net_;
+    TeamReadout<Real> team_;
     unsigned swaps_ = 0;  // that the room is for
     std::vector<Found> host_;
     std::vector<Placed> places_;
     Buffer<double> kept_;
 #if defined(MDAPY_GPU_HIP)
-    Buffer<double> parts_;  // of the products
+    Buffer<Real> parts_;  // of the products
     std::unique_ptr<BlasLibrary> library_ = find_product_library();
 #endif
     Buffer<int> owner_, whole_;
@@ -1026,15 +1131,20 @@ private:
     Buffer<Placed> device_places_;
     Buffer<double4a> vectors_;
     Buffer<std::int32_t> pair_atoms_, near_of_, whole_pairs_, short_pairs_, next_, species_, atoms_;
-    Buffer<double> moments_, input_, neurons_, energies_, work_, repulsion_, radial_, angular_,
-        scalar_, channel_, harmonic_;
+    Buffer<Real> input_, neurons_, work_, activations_;
+    Buffer<double> moments_, sums_, energies_, repulsion_, radial_, angular_, scalar_, channel_,
+        harmonic_;
 };
 
 }  // namespace
 
 std::unique_ptr<DeviceSwapEnergy> make_mirap_swaps(const calculators::MirapModel& model,
-                                                   std::int64_t at_once, int team) {
-    return std::make_unique<MirapSwaps>(model, at_once, team);
+                                                   Precision precision, std::int64_t at_once,
+                                                   int team) {
+    if (precision == Precision::Mixed) {
+        return std::make_unique<MirapSwaps<float>>(model, at_once, team);
+    }
+    return std::make_unique<MirapSwaps<double>>(model, at_once, team);
 }
 
 }  // namespace mdapy::cuda

@@ -429,10 +429,10 @@ SwapChain::SwapChain(const calculators::NepModel& model,
 
 SwapChain::SwapChain(const calculators::MirapModel& model,
                      const std::vector<std::pair<int, int>>& pairs, std::uint64_t seed,
-                     double max_distance, std::int64_t at_once, int team)
+                     double max_distance, Precision precision, std::int64_t at_once, int team)
     : impl_(std::make_unique<Impl>()) {
     impl_->prepare(model.types, model.cutoff(), pairs, seed, max_distance);
-    impl_->energy = make_mirap_swaps(model, at_once, team);
+    impl_->energy = make_mirap_swaps(model, precision, at_once, team);
 }
 
 SwapChain::~SwapChain() = default;

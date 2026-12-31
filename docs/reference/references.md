@@ -366,6 +366,12 @@ Manolopoulos, Efficient stochastic thermostatting of path integral molecular dyn
 [doi:10.1103/PhysRevLett.110.265506](https://doi.org/10.1103/PhysRevLett.110.265506)
 { #chaput2013 }
 
+**Chen et al. (2024).** E. Chen, T. W. Heo, B. C. Wood, M. Asta and T. Frolov, Grand
+canonically optimized grain boundary phases in hexagonal close-packed titanium, *Nat.
+Commun.* **15**, 7049 (2024).
+[doi:10.1038/s41467-024-51330-9](https://doi.org/10.1038/s41467-024-51330-9)
+{ #chen2024 }
+
 **Cheng et al. (2009).** Y. Q. Cheng, E. Ma and H. W. Sheng, Atomic level structure in
 multicomponent bulk metallic glass, *Phys. Rev. Lett.* **102**, 245501 (2009).
 [doi:10.1103/PhysRevLett.102.245501](https://doi.org/10.1103/PhysRevLett.102.245501)
@@ -2152,6 +2158,12 @@ Misfit-energy-increasing dislocations in vapor-deposited CoFe/NiFe
 multilayers, *Phys. Rev. B* **69**, 144113 (2004).
 [doi:10.1103/PhysRevB.69.144113](https://doi.org/10.1103/PhysRevB.69.144113)
 { #zhou2004 }
+
+**Zhu et al. (2018).** Q. Zhu, A. Samanta, B. Li, R. E. Rudd and T. Frolov, Predicting phase
+behavior of grain boundaries with evolutionary search and machine learning, *Nat. Commun.*
+**9**, 467 (2018).
+[doi:10.1038/s41467-018-02937-2](https://doi.org/10.1038/s41467-018-02937-2)
+{ #zhu2018 }
 
 **Zunger et al. (1990).** A. Zunger, S.-H. Wei, L. G. Ferreira and J. E.
 Bernard, Special quasirandom structures, *Phys. Rev. Lett.* **65**, 353

@@ -9705,7 +9705,7 @@ the occupations of PAW or DFT+U, the k-points and the bands
 
     <div class="doc doc-contents ">
 
-        <p>Computes the energy, the forces and the virial of a periodic cell.</p>
+        <p>Computes the energy, the forces and the virial of a cell.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -9728,7 +9728,8 @@ the occupations of PAW or DFT+U, the k-points and the bands
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Periodic along a, b and c, with an <code>element</code> column.</p>
+                <p>With an <code>element</code> column. Along a vector of the box that is not
+periodic, at least 10 Å must be empty.</p>
               </div>
             </td>
             <td>
@@ -9843,7 +9844,8 @@ remedy of <code>rescue</code>.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the box is not periodic along a, b and c, or a
+                <p>If the box has too little empty space along a vector that is
+not periodic, or <code>kpoints</code> more than one point, or a
 pseudopotential is missing.</p>
               </div>
             </td>

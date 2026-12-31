@@ -2813,7 +2813,7 @@
 <p>电荷要按晶胞中原子的顺序给出。晶胞内的电荷之和应为零，这称为声学求和规则。MDAPY 不检查这一点。</p>
 <p>所用方法来自 <a href="../../reference/references/#gonze1997">Gonze 和 Lee (1997)</a>，它也是 phonopy 的默认方法。先在与超胞相容的波矢处从力常数中减去偶极子的相互作用，再在每个 <strong>q</strong> 处加回来。因此，在超胞的波矢处，结果与原来的力常数给出的结果相同。</p>
 <p><strong>二维薄片。</strong> 在<a href="../sheets/">二维薄片</a>中，纵光学模和横光学模在 Γ 处相交，劈裂随 |<strong>q</strong>| 线性增长。MDAPY 把偶极子当作真空中单个薄片的偶极子处理（<a href="../../reference/references/#sohier2017">Sohier 等 2017</a>），与 Quantum ESPRESSO 的 <code>matdyn.x</code> 使用 <code>loto_2d</code> 时相同。<code>epsilon</code> 应给出这样一个盒子的介电张量：它在所有方向都周期，矢量与薄片的盒子相同；对这个盒子做 DFT 计算就能得到。只有 <code>epsilon</code> 和电荷中对应面内电场的分量起作用。</p>
-<p>薄片的周期镜像也会影响超胞中的力。真空层的厚度不小于超胞的宽度时，这种影响很小。<a href="../sheets/#with-dft">用 DFT 计算</a>说明怎样计算力，因为 <code>DFT</code> 不接受二维薄片的盒子。</p>
+<p>薄片的周期镜像也会影响超胞中的力。真空层的厚度不小于超胞的宽度时，这种影响很小。另见<a href="../sheets/#with-dft">用 DFT 计算</a>。</p>
 <h3 id="infrared-intensities">红外强度<a class="headerlink" href="#infrared-intensities" title="Permanent link">&para;</a></h3>
 <p>红外光激发 Γ 处能改变晶胞偶极矩的模式。<code>infrared_intensities</code> 由 Born 有效电荷计算激发的强度。<code>polar</code> 和 <code>response</code> 来自上面的示例：</p>
 <!-- skip-test -->
@@ -3138,7 +3138,7 @@ e^{-|\mathbf K|^2/4\Lambda^2} e^{2\pi i \mathbf G\cdot(\mathbf r_i - \mathbf r_j
 \qquad r = \frac{c}{2}(\varepsilon_\parallel - 1).
 \]</div>
 <p>其中 <span class="arithmatex">\(\mathbf G\)</span> 和 <span class="arithmatex">\(\mathbf K\)</span> 在面内，位于一个圆内，圆中约有 300 个这样的矢量。<span class="arithmatex">\(\varepsilon_\parallel\)</span> 是高度为 <span class="arithmatex">\(c\)</span> 的周期盒子的介电张量的面内分量，<span class="arithmatex">\(r\)</span> 是薄片的屏蔽长度，它不依赖于 <span class="arithmatex">\(c\)</span>。<strong>K</strong> = 0 的项为零，因此 Γ 处的频率不依赖于方向。</p>
-<!-- translated from b0dfaa2573df -->
+<!-- translated from 003b829057dc -->
 
 
 

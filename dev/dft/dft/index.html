@@ -3202,7 +3202,9 @@ AMD GPUs. If it is missing, <code>DFT</code> raises an error that says what to i
 </tr>
 </tbody>
 </table>
-<p>The system must be periodic along a, b and c and have an <code>element</code> column. The energy is the
+<p>The system must have an <code>element</code> column. Plane waves repeat the box in every direction. Along a
+vector that is not periodic, for a sheet, a slab or a molecule, the atoms must therefore leave
+at least 10 Å empty, and one k-point is used. The energy is the
 free energy of the smearing, called TOTEN in VASP.</p>
 <p>The labels of a training set are comparable only if they were computed alike. <code>provenance</code>
 contains what they should share: the SHA-256 of each pseudopotential, the cutoff, the
@@ -3379,7 +3381,7 @@ with <code>system.with_columns(result)</code>.</p>
 <tr>
 <td><code>compute</code></td>
 <td><code>InvalidParameter</code></td>
-<td>a box that is not periodic along a, b and c; an element without a pseudopotential; a list of moments whose length is not the number of atoms</td>
+<td>less than 10 Å of vacuum along a vector that is not periodic, or several <code>kpoints</code> along it; an element without a pseudopotential; a list of moments whose length is not the number of atoms</td>
 </tr>
 <tr>
 <td></td>

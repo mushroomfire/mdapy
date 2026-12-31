@@ -3633,6 +3633,9 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../dft/dft/"><code>DFT</code></a> takes boxes that are not periodic along a vector where the atoms leave at least
+  10 Å empty, with one k-point along it. <code>phonons</code>, <code>elastic_constants</code> and <code>quasi_harmonic</code> of a
+  <a href="../../properties/sheets/#with-dft">sheet</a> can therefore use it, also with <code>electrons=True</code>.</li>
 <li>New: <a href="../../analysis/electron-microscopy/">transmission electron microscopy</a> from atomic structures,
   in <code>mdapy.analysis.microscopy</code>. <code>TransmissionMicroscopy</code> computes the wave of the electrons behind a
   sample by the multislice method, on the processor and on NVIDIA and AMD GPUs. The <code>ExitWave</code> returns

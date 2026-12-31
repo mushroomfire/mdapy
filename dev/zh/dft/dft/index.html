@@ -3194,7 +3194,7 @@
 </tr>
 </tbody>
 </table>
-<p>体系沿 a、b、c 都必须是周期性的，并带有 <code>element</code> 列。返回的能量是包含展宽的自由能，相当于 VASP 的 TOTEN。</p>
+<p>体系必须带有 <code>element</code> 列。平面波让盒子在各个方向都重复。因此，对于薄片、平板或分子，沿盒子不周期的矢量，原子必须留出至少 10 Å 的真空，这个方向只用一个 k 点。返回的能量是包含展宽的自由能，相当于 VASP 的 TOTEN。</p>
 <p>训练集的标签只有用同样的方式计算，才能相互比较。<code>provenance</code> 列出了它们应当相同的内容：每个赝势的 SHA-256、截断能、网格、展宽方法和宽度、泛函、U、自旋、密度网格和能带数。其中也有 <code>kernels</code>，但它对结果的影响只有舍入误差（<a href="../gpus/#precision-and-kernels">精度与计算内核</a>）。</p>
 <p>磁矩由网格上的平滑密度得到。超软和 PAW 赝势的密度包含缀加电荷，但不包含 PAW 的单中心修正。磁矩的数值与球的半径有关。这些球没有填满晶胞，所以各原子磁矩之和不等于 <code>magnetization</code>，后者统计整个晶胞。只有 <code>moment_radius</code> 相同时，才能比较不同标签的磁矩。</p>
 <h2 id="the-results-in-the-system">写入体系的结果<a class="headerlink" href="#the-results-in-the-system" title="Permanent link">&para;</a></h2>
@@ -3353,7 +3353,7 @@
 <tr>
 <td><code>compute</code></td>
 <td><code>InvalidParameter</code></td>
-<td>盒子沿 a、b、c 不全是周期性的；有元素没有赝势；磁矩列表的长度不等于原子数</td>
+<td>沿不周期的矢量真空不到 10 Å，或者 <code>kpoints</code> 在这个方向上多于一个点；有元素没有赝势；磁矩列表的长度不等于原子数</td>
 </tr>
 <tr>
 <td></td>
@@ -3402,7 +3402,7 @@
 <li><a href="../charges/" id="charges-and-moments-of-the-atoms">原子的电荷与磁矩</a></li>
 <li><a href="../slabs/#slabs-and-the-dipole-correction" id="slabs-and-the-dipole-correction">平板模型与偶极修正</a></li>
 </ul>
-<!-- translated from 3d4111c30130 -->
+<!-- translated from 0643a2e6b4cf -->
 
 
 

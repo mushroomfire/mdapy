@@ -281,4 +281,4 @@ rdf = RadialDistributionFunction(cutoff=6.0).compute(system, neighbors=nl)
 - 体系缺少分析需要的列时，抛出 [`MissingProperty`](../reference/api/utilities.md#mdapy.errors.MissingProperty)；
 - 取消计算时，抛出 [`Cancelled`](../reference/api/utilities.md#mdapy.errors.Cancelled)。
 
-<!-- translated from ad74e7077a47 -->
+<!-- translated from 058b0a415837 -->

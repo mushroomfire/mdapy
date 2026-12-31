@@ -12,7 +12,9 @@ import pytest
 import mdapy as mp
 from mdapy.analysis.microscopy import (
     ConvergentBeamDiffraction,
+    Detector,
     Lens,
+    ScanningMicroscopy,
     TransmissionMicroscopy,
     _multislice,
 )
@@ -141,3 +143,30 @@ def test_convergent_beam_as_abtem(sample):
     theirs = theirs[kept, kept]
     ours = pattern.intensity[0]
     assert np.abs(ours - theirs).max() < 1e-2 * ours.max()
+
+
+def test_scan_as_abtem(sample):
+    system, potential = sample
+    detectors = {"bf": Detector(0, 12), "haadf": Detector(60, 180)}
+    scan = ScanningMicroscopy(
+        Lens(aperture=20.0, defocus=30.0), detectors, 200, region=(1, 2, 5.5, 5),
+        step=1.5, k_max=12.0, slice_thickness=STEP, precision="double",
+    ).compute(system)  # fmt: skip
+    x, y = (axis.ravel() for axis in np.meshgrid(scan.x, scan.y))
+    probe = abtem.Probe(energy=200e3, semiangle_cutoff=20.0, defocus=30.0, soft=False)
+    waves = probe.multislice(potential, scan=np.c_[x, y]).compute().array
+    half = 70
+    k = np.arange(-half, half + 1) / SIDE
+    middle = slice(POINTS // 2 - half, POINTS // 2 + half + 1)
+    for i, wave in enumerate(np.asarray(waves)):
+        theirs = np.abs(np.fft.fftshift(np.fft.fft2(wave)).T) ** 2
+        theirs = (theirs / theirs.sum())[middle, middle]
+        at = np.unravel_index(i, (len(scan.y), len(scan.x)))
+        for name, detector in detectors.items():
+            weights = detector._weights(k, k, scan.wavelength)[0]
+            signal = scan.signals[name][0][at]
+            assert signal == pytest.approx((weights * theirs).sum(), rel=0.02)
+        mass = [(theirs * k).sum(), (theirs * k[:, None]).sum()]
+        np.testing.assert_allclose(
+            scan.center_of_mass[(0, slice(None), *at)], mass, atol=0.01
+        )

@@ -138,8 +138,9 @@ For a thin sample, the phase is the projected potential times the interaction co
 blurred by the probe. In thick samples this no longer holds, and the contrast can even change its
 sign, so compare images of the same thickness.
 
-`patterns` is the largest angle in mrad to keep. Their points are the waves of the `window`. The patterns take much memory: in this example,
-11 million numbers for four unit cells. Therefore use a small `region`, or a larger `step`.
+`patterns` is the largest angle in mrad to keep. The points of a pattern are the waves of the
+`window`. The patterns take much memory: in this example, 11 million numbers for four unit cells.
+Therefore use a small `region`, or a larger `step`.
 
 ## Where the probe goes
 
@@ -149,8 +150,8 @@ mirror image, which matters only within about 1 Å of the edges, and more for th
 
 The points are $1/4k_a$ apart or a little closer, where $k_a$ is the largest wave that passes the
 aperture. An image has no waves beyond $2k_a$, so these points contain everything. For the
-example this is 0.31 Å. A larger `step` saves time, but then `image` returns only the points
-themselves. The phase does not need this limit.
+first example this is 0.31 Å. A larger `step` saves time, but then `image` returns only the points
+themselves.
 
 Each probe sees only the part of the sample around it, a square of width `window`. The default is at
 least 25 Å, and more if the probe spreads widely because of its focus, its aberrations or a thick
@@ -191,8 +192,9 @@ those of [`TransmissionMicroscopy`](electron-microscopy.md#parameters).
 `compute(system, *, progress=None, cancel=None)` accepts one system or several frames, with an
 `element` column. `progress` is called with the number of probes done and the number of all probes.
 
-**Accuracy.** A detector counts too few electrons if `k_max` ends close to its outer angle: for gold, a detector from 80 to 125 mrad counts 13 % too few with `k_max` at 125 mrad, and less than
-1 % with the default. An explicit `k_max` may be smaller than the default, but not smaller than the
+**Accuracy.** A detector counts too few electrons if `k_max` ends close to its outer angle: for gold,
+a detector from 80 to 125 mrad counts 13 % too few with `k_max` at 125 mrad, and less than 1 % too
+few with the default. An explicit `k_max` may be smaller than the default, but not smaller than the
 angle of a detector.
 
 **Cost.** The time is proportional to the number of points, to the area of the window, to `k_max`
@@ -257,13 +259,14 @@ with the phase $\chi$ of the lens. It goes through the sample as described for
 [transmission electron microscopy](electron-microscopy.md#definition), and
 $|\psi(\mathbf k)|^2$ behind it is the diffraction pattern. A detector sums the pattern over its
 angles $\lambda k$. The center of mass is $\langle\mathbf k\rangle = \sum\mathbf k|\psi(\mathbf
-k)|^2/\sum|\psi(\mathbf k)|^2$, and the phase $\varphi$ solves
+k)|^2/\sum|\psi(\mathbf k)|^2$, and the phase $\varphi$ solves, in
+the sense of least squares and through its Fourier series,
 
 $$
-\nabla\varphi = 2\pi\langle\mathbf k\rangle
+\nabla\varphi = 2\pi\langle\mathbf k\rangle .
 $$
 
-in the sense of least squares, through its Fourier series. With $n$ segments in the directions
+With $n$ segments in the directions
 $\mathbf u_s$ and their signals $I_s$, the center of mass is replaced by
 
 $$

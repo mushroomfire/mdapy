@@ -96,6 +96,29 @@ def test_the_box_follows_the_rates(potentials):  # noqa: F811
     np.testing.assert_allclose(twice[0, 0], once[0, 0], rtol=1e-14)
 
 
+def test_held_atoms_go_with_the_box(potentials):  # noqa: F811
+    """Those of a movable column: at the same place in the box, with no velocity,
+    and along the free directions as the others."""
+    eam, _ = potentials
+    system = build_crystal("fcc", 3.615, elements="Cu", repeat=(3, 3, 3))
+    movable = np.ones((len(system), 3), dtype=bool)
+    movable[:20], movable[20:40, 1] = False, False
+    with MolecularDynamics(
+        system.with_columns(movable=movable), eam, timestep=0.002
+    ) as md:
+        md.velocities(300, seed=1)
+        md.run(100, controls=Deform(xx=0.1, yy=-0.05))
+        after = md.system
+    np.testing.assert_allclose(np.diag(after.box.matrix)[:2] / 10.845, [1.02, 0.99])
+    moved = after.box.to_fractional(after["positions"]) - system.box.to_fractional(
+        system["positions"]
+    )
+    moved -= np.round(moved)
+    assert np.abs(moved[~movable]).max() < 1e-13
+    assert np.abs(moved[movable]).min() > 1e-7
+    assert not after["velocities"][~movable].any()
+
+
 def test_on_the_gpu(monkeypatch):
     """The deformation on the GPU, its module stood in for on the processor:
     the runs of the processor."""

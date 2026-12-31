@@ -67,6 +67,23 @@ def test_runs_joined(setfl, engine, swapped):
     np.testing.assert_allclose(msd, (0.2 * np.arange(7)) ** 2 * (SPEED @ SPEED))
 
 
+def test_more_boxes_than_the_flags_of_lammps_hold():
+    """740 boxes in a run, where LAMMPS counts to 512 and goes on from -512, and
+    as many in the next."""
+    pytest.importorskip("lammps")
+    atom = mdapy.System([[1.0, 1, 1]], mdapy.Box(4.0), elements="Cu")
+    pair = LAMMPS("pair_style lj/cut 1.0\npair_coeff * * 0.1 0.9", ["Cu"])
+    fast = atom.with_columns(velocities=[[1000.0, 0, -900]])
+    with MolecularDynamics(fast, pair, timestep=0.001) as md:
+        for time in (2.96, 5.92):
+            md.run(2960, thermo=100)
+            np.testing.assert_allclose(
+                unwrap(md.system)["positions"],
+                [[1 + 1000 * time, 1, 1 - 900 * time]],
+                atol=1e-6,
+            )
+
+
 @pytest.mark.parametrize("engine", ["mdapy", "lammps"])
 def test_atoms_that_start_outside_the_box(setfl, engine):
     """The first wrap counts: at the start the atoms are where they were."""

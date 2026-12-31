@@ -1030,6 +1030,107 @@ mdapy.properties.elastic.ThermalElasticResult.temperatures	field
 mdapy.properties.elastic.elastic_constants	function	system	calculator	*	strain=0.001	relax=True	max_force=0.0001	max_steps=5000	symmetry=None
 mdapy.properties.elastic.md_elastic_constants	function	system	potential	temperature	*	pressure=0.0	strain=0.01	timestep=0.001	equilibration=10000	production=20000	every=10	blocks=5	barostat='tri'	seed=1	method=None
 mdapy.properties.elastic.thermal_elastic_constants	function	qha	calculator	*	method='quasi-harmonic'	strain=0.005	supercell=None	mesh=20	displacement=0.01	max_force=1e-06	max_steps=5000	symmetry=None
+mdapy.properties.electronic.BaderResult	result
+mdapy.properties.electronic.BaderResult.charges	field
+mdapy.properties.electronic.BaderResult.columns	method
+mdapy.properties.electronic.BaderResult.moments	field
+mdapy.properties.electronic.BaderResult.nonnuclear	field
+mdapy.properties.electronic.BaderResult.vacuum_electrons	field
+mdapy.properties.electronic.BaderResult.vacuum_volume	field
+mdapy.properties.electronic.BaderResult.volumes	field
+mdapy.properties.electronic.DielectricResponse	result
+mdapy.properties.electronic.DielectricResponse.born_charges	field
+mdapy.properties.electronic.DielectricResponse.columns	method
+mdapy.properties.electronic.DielectricResponse.epsilon	field
+mdapy.properties.electronic.DielectricResponse.mesh	field
+mdapy.properties.electronic.ElectronicBandStructure	class	k	distances	energies	fermi	labels
+mdapy.properties.electronic.ElectronicBandStructure.distances	field
+mdapy.properties.electronic.ElectronicBandStructure.energies	field
+mdapy.properties.electronic.ElectronicBandStructure.fermi	field
+mdapy.properties.electronic.ElectronicBandStructure.k	field
+mdapy.properties.electronic.ElectronicBandStructure.labels	field
+mdapy.properties.electronic.ElectronicDOS	class	energies	dos	fermi	mesh
+mdapy.properties.electronic.ElectronicDOS.dos	field
+mdapy.properties.electronic.ElectronicDOS.energies	field
+mdapy.properties.electronic.ElectronicDOS.fermi	field
+mdapy.properties.electronic.ElectronicDOS.mesh	field
+mdapy.properties.electronic.ElectronicStructure	class	system	calculator
+mdapy.properties.electronic.ElectronicStructure.bader	method
+mdapy.properties.electronic.ElectronicStructure.band_structure	method	path	*	points=51	bands=None
+mdapy.properties.electronic.ElectronicStructure.density	method
+mdapy.properties.electronic.ElectronicStructure.dielectric	method	mesh=None
+mdapy.properties.electronic.ElectronicStructure.dos	method	mesh=None	*	energies=None	sigma=None	bands=None
+mdapy.properties.electronic.ElectronicStructure.electrostatic_potential	method
+mdapy.properties.electronic.ElectronicStructure.elf	method
+mdapy.properties.electronic.ElectronicStructure.energies	method	k	*	bands=None
+mdapy.properties.electronic.ElectronicStructure.kinetic_energy_density	method
+mdapy.properties.electronic.ElectronicStructure.magnetic_anisotropy	method	directions	*	mesh=None
+mdapy.properties.electronic.ElectronicStructure.magnetization	method	direction=None
+mdapy.properties.electronic.ElectronicStructure.mesh_error	method	fold=2
+mdapy.properties.electronic.ElectronicStructure.phonons	method	supercell	*	mesh=None	symmetry=None
+mdapy.properties.electronic.ElectronicStructure.populations	method
+mdapy.properties.electronic.ElectronicStructure.projected_dos	method	mesh=None	*	energies=None	sigma=None	bands=None
+mdapy.properties.electronic.ElectronicStructure.thermal	method	temperatures	*	mesh=None
+mdapy.properties.electronic.ElectronicStructure.unfold	method	primitive	path	*	points=51	bands=None
+mdapy.properties.electronic.ElectronicStructure.work_function	method	axis=None
+mdapy.properties.electronic.ElectronicThermalProperties	class	temperatures	free_energy	energy	entropy	heat_capacity	chemical_potential
+mdapy.properties.electronic.ElectronicThermalProperties.chemical_potential	field
+mdapy.properties.electronic.ElectronicThermalProperties.energy	field
+mdapy.properties.electronic.ElectronicThermalProperties.entropy	field
+mdapy.properties.electronic.ElectronicThermalProperties.free_energy	field
+mdapy.properties.electronic.ElectronicThermalProperties.heat_capacity	field
+mdapy.properties.electronic.ElectronicThermalProperties.temperatures	field
+mdapy.properties.electronic.MagneticAnisotropy	result
+mdapy.properties.electronic.MagneticAnisotropy.band_energies	field
+mdapy.properties.electronic.MagneticAnisotropy.columns	method
+mdapy.properties.electronic.MagneticAnisotropy.directions	field
+mdapy.properties.electronic.MagneticAnisotropy.energies	field
+mdapy.properties.electronic.MagneticAnisotropy.fermi	field
+mdapy.properties.electronic.MagneticAnisotropy.kpoints	field
+mdapy.properties.electronic.MagneticAnisotropy.mesh	field
+mdapy.properties.electronic.MeshError	result
+mdapy.properties.electronic.MeshError.columns	method
+mdapy.properties.electronic.MeshError.correction	field
+mdapy.properties.electronic.MeshError.corrections	field
+mdapy.properties.electronic.MeshError.denser	field
+mdapy.properties.electronic.MeshError.mesh	field
+mdapy.properties.electronic.MeshError.ranks	field
+mdapy.properties.electronic.MeshError.uncertainty	field
+mdapy.properties.electronic.OrbitalPopulations	result
+mdapy.properties.electronic.OrbitalPopulations.atoms	field
+mdapy.properties.electronic.OrbitalPopulations.channels	field
+mdapy.properties.electronic.OrbitalPopulations.columns	method
+mdapy.properties.electronic.OrbitalPopulations.moments	field
+mdapy.properties.electronic.OrbitalPopulations.of_atoms	method
+mdapy.properties.electronic.OrbitalPopulations.populations	field
+mdapy.properties.electronic.OrbitalPopulations.spilling	field
+mdapy.properties.electronic.ProjectedDOS	result
+mdapy.properties.electronic.ProjectedDOS.channels	field
+mdapy.properties.electronic.ProjectedDOS.columns	method
+mdapy.properties.electronic.ProjectedDOS.dos	field
+mdapy.properties.electronic.ProjectedDOS.energies	field
+mdapy.properties.electronic.ProjectedDOS.fermi	field
+mdapy.properties.electronic.ProjectedDOS.mesh	field
+mdapy.properties.electronic.ProjectedDOS.projected	field
+mdapy.properties.electronic.ProjectedDOS.spilling	field
+mdapy.properties.electronic.UnfoldedBandStructure	result
+mdapy.properties.electronic.UnfoldedBandStructure.columns	method
+mdapy.properties.electronic.UnfoldedBandStructure.distances	field
+mdapy.properties.electronic.UnfoldedBandStructure.energies	field
+mdapy.properties.electronic.UnfoldedBandStructure.fermi	field
+mdapy.properties.electronic.UnfoldedBandStructure.k	field
+mdapy.properties.electronic.UnfoldedBandStructure.labels	field
+mdapy.properties.electronic.UnfoldedBandStructure.spectral	method	energies	sigma=0.05
+mdapy.properties.electronic.UnfoldedBandStructure.weights	field
+mdapy.properties.electronic.VolumetricField	result
+mdapy.properties.electronic.VolumetricField.box	field
+mdapy.properties.electronic.VolumetricField.columns	method
+mdapy.properties.electronic.VolumetricField.integral	method
+mdapy.properties.electronic.VolumetricField.isosurface	method	level
+mdapy.properties.electronic.VolumetricField.planar_average	method	axis=2
+mdapy.properties.electronic.VolumetricField.unit	field
+mdapy.properties.electronic.VolumetricField.values	field
+mdapy.properties.electronic.electronic_structure	function	system	calculator
 mdapy.properties.phonons.BandStructure	class	q	distances	frequencies	labels
 mdapy.properties.phonons.BandStructure.distances	field
 mdapy.properties.phonons.BandStructure.frequencies	field

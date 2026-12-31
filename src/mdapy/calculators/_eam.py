@@ -29,7 +29,7 @@ from mdapy.calculators._base import (
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
 from mdapy.elements import SYMBOLS
-from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty
+from mdapy.errors import FileFormatError, InvalidParameter, MissingProperty, _unreadable
 from mdapy.neighbor import NeighborList
 from mdapy.neighbor._neighbor_list import _given_or_built
 
@@ -159,8 +159,11 @@ def _is_funcfl(path: str | os.PathLike) -> bool:
     """Whether the file is a funcfl file of LAMMPS pair_style eam, of one
     element: its fourth line holds values, where that of a setfl file names
     the elements."""
-    with open(path, encoding="utf-8") as f:
-        lines = [f.readline() for _ in range(4)]
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = [f.readline() for _ in range(4)]
+    except FileNotFoundError as error:
+        raise _unreadable(path, error) from None
     words = lines[3].split("#")[0].split()
     return not (len(words) > 1 and words[1][:1].isalpha())
 

@@ -78,7 +78,8 @@ The `zbl` line of the file determines the two cutoffs and the screening function
 malformed file and for other models of GPUMD: NEP3, NEP5, and the charge, dipole and
 polarizability models. On the GPU it raises `InvalidParameter` for a model with more than 20
 radial or 20 angular functions, or more than 20 Chebyshev polynomials of either kind. This
-limit is the same as in GPUMD.
+limit is the same as in GPUMD. It also raises `InvalidParameter` for a missing file, and this
+error is also a `FileNotFoundError`.
 
 `compute` raises `MissingProperty` when the system has no `element` column, and
 `InvalidParameter` for an element that the potential does not have.

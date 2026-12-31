@@ -24,13 +24,6 @@ inline int wave_at(std::size_t c, int reach) {
     return h <= reach ? h : h - (2 * reach + 1);
 }
 
-// The first of the points that the kernel of an atom at a place reaches.
-inline double first_point(double at, int width) { return std::ceil(at - 0.5 * width); }
-inline int wrapped(double point, int n) {
-    const int i = static_cast<int>(point - n * std::floor(point / n));
-    return i >= n ? i - n : i;
-}
-
 // Rows by stripes: a stripe has at least as many as the kernel, so that an atom
 // reaches its own and the next, and their number is even: of neighbours, one of the
 // two is even.
@@ -41,50 +34,6 @@ int stripes_of(int ny, int width) {
 
 }  // namespace
 
-AtomOrder atom_order(const BeamSample& s, int stripes, const Control& control) {
-    if (s.atoms > static_cast<std::int64_t>(std::numeric_limits<std::uint32_t>::max())) {
-        throw std::invalid_argument("diffraction contrast: more than 4e9 atoms");
-    }
-    const std::int64_t bins = static_cast<std::int64_t>(s.slabs) * stripes;
-    const auto bin = [&](std::int64_t i) {
-        const PlacedAtom a = placed(s, s.positions + 3 * i);
-        std::int64_t stripe = 0;
-        if (stripes > 1) {
-            stripe = static_cast<std::int64_t>(wrapped(first_point(a.y, s.width), s.ny)) * stripes / s.ny;
-        }
-        return a.slab * static_cast<std::int64_t>(stripes) + stripe;
-    };
-    // the atoms of a chunk that come into each bin; the order does not depend on
-    // the number of chunks
-    const std::int64_t chunks = std::clamp<std::int64_t>(s.atoms / std::max<std::int64_t>(bins, 4096), 1, 64);
-    const std::int64_t grain = std::max<std::int64_t>(1, (s.atoms + chunks - 1) / chunks);
-    std::vector<std::int64_t> counts(size(chunks * bins), 0);
-    const auto counted = [&](std::int64_t begin, std::int64_t end) {
-        std::int64_t* mine = counts.data() + begin / grain * bins;
-        for (std::int64_t i = begin; i < end; ++i) ++mine[bin(i)];
-    };
-    parallel_for(s.atoms, grain, counted, control);
-    AtomOrder order{stripes, std::vector<std::int64_t>(size(bins + 1), 0), {}};
-    std::int64_t sum = 0;
-    for (std::int64_t b = 0; b < bins; ++b) {
-        for (std::int64_t c = 0; c < chunks; ++c) {
-            const std::int64_t here = counts[size(c * bins + b)];
-            counts[size(c * bins + b)] = sum;
-            sum += here;
-        }
-        order.offsets[size(b + 1)] = sum;
-    }
-    order.atoms.resize(size(s.atoms));
-    const auto put = [&](std::int64_t begin, std::int64_t end) {
-        std::int64_t* mine = counts.data() + begin / grain * bins;
-        for (std::int64_t i = begin; i < end; ++i) {
-            order.atoms[size(mine[bin(i)]++)] = static_cast<std::uint32_t>(i);
-        }
-    };
-    parallel_for(s.atoms, grain, put, control);
-    return order;
-}
-
 template <class Real>
 FewBeams<Real>::FewBeams(const BeamSample& s, const Control& control)
     : sample_(s), nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y),
@@ -94,7 +43,7 @@ FewBeams<Real>::FewBeams(const BeamSample& s, const Control& control)
       field_limits_(s.field_limits, s.field_limits + s.field_x + 1),
       steps_(s.steps, s.steps + 2 * static_cast<std::ptrdiff_t>(s.differences)),
       pairs_(s.pairs, s.pairs + static_cast<std::ptrdiff_t>(s.beams) * s.beams),
-      shares_(s.shares, s.shares + s.beams), order_(atom_order(s, stripes_of(s.ny, s.width), control)),
+      shares_(s.shares, s.shares + s.beams), order_(atom_order(s, stripes_of(s.ny, s.width), 1, control)),
       lines_x_(s.nx), lines_y_(s.ny) {
     const std::size_t high = size(2 * field_y_ + 1), wide = size(2 * field_x_ + 1);
     factors_.resize(size(fields_) * size(elements_) * high * wide);

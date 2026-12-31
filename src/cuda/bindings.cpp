@@ -25,8 +25,10 @@
 #include <utility>
 #include <vector>
 
+#include "bindings/diffraction_contrast.h"
 #include "bindings/multislice.h"
 #include "cuda/cuda.h"
+#include "cuda/diffraction_contrast.h"
 #include "cuda/multislice.h"
 #include "cuda/phonons.h"
 
@@ -341,6 +343,30 @@ std::unique_ptr<mdapy::cuda::PhononScattering> make_phonon_scattering(
     nb::gil_scoped_release release;
     return std::make_unique<mdapy::cuda::PhononScattering>(mesh, layout ? &matrix : nullptr,
                                                            scale, most, single);
+}
+
+// As those of mdapy._core.analysis.
+template <class Real>
+void bind_few_beams(nb::module_& m, const char* name) {
+    namespace b = mdapy::bindings;
+    using Kernel = mdapy::cuda::FewBeams<Real>;
+    using Held = b::HeldBeams<Kernel>;
+    nb::class_<Held>(m, name)
+        .def(nb::new_([](nb::dict settings) {
+                 return b::held_beams<Kernel>(settings, [](const mdapy::analysis::BeamSample& s) {
+                     return std::make_unique<Kernel>(s);
+                 });
+             }),
+             nb::arg("settings"))
+        .def("start", [](Held& h) { h.kernel->start(); })
+        .def(
+            "advance",
+            [](Held& h, int first, int count, nb::handle) {
+                nb::gil_scoped_release release;
+                h.kernel->advance(first, count);
+            },
+            nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nb::none())
+        .def("spectra", [](const Held& h) { return b::beam_spectra<Real>(*h.kernel); });
 }
 
 // As those of mdapy._core.analysis; cancel is for the caller, between the calls.
@@ -1536,6 +1562,8 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("alpha"), nb::arg("hartree"), nb::arg("cutoff"), nb::arg("cn_cutoff"),
         nb::arg("three_body_cutoff"), nb::arg("precision"));
 
+    bind_few_beams<float>(m, "FewBeamsSingle");
+    bind_few_beams<double>(m, "FewBeamsDouble");
     bind_multislice<float>(m, "MultisliceSingle");
     bind_multislice<double>(m, "MultisliceDouble");
     m.def(

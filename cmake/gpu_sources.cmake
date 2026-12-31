@@ -7,6 +7,7 @@
 # the kernels, and the host code they share with mdapy._core.
 file(GLOB MDAPY_GPU_KERNELS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/*.cu")
 set(MDAPY_GPU_HOST_SOURCES
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/analysis/beam_atoms.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/calculators/eam.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/calculators/pair.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/calculators/d3.cpp"

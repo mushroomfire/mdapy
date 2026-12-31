@@ -111,18 +111,27 @@ MDAPY_HOST_DEVICE inline PlacedAtom placed(const BeamSample& s, const double* p)
     return a;
 }
 
-// The atoms by slab and within it by stripe, rows of the grid of about the same
-// number, in which the first row that an atom reaches lies; then as they came.
+// The first of the points that the kernel of an atom at a place reaches, and a point
+// in the periods of the grid.
+MDAPY_HOST_DEVICE inline double first_point(double at, int width) { return std::ceil(at - 0.5 * width); }
+MDAPY_HOST_DEVICE inline int wrapped(double point, int n) {
+    const int i = static_cast<int>(point - n * std::floor(point / n));
+    return i >= n ? i - n : i;
+}
+
+// The atoms by slab and within it by tile, stripes along y times across along x, in
+// which the first point that an atom reaches lies: point x is in tile
+// floor(x across / nx); then as they came.
 struct AtomOrder {
-    int stripes;
-    std::vector<std::int64_t> offsets;  // (slabs stripes + 1)
+    int stripes, across;
+    std::vector<std::int64_t> offsets;  // (slabs stripes across + 1)
     std::vector<std::uint32_t> atoms;
 };
-AtomOrder atom_order(const BeamSample& s, int stripes, const Control& control);
+AtomOrder atom_order(const BeamSample& s, int stripes, int across, const Control& control);
 
 // The parts of M: w of the difference d is field d, and for its opposite, which
 // differs only where there is absorption, the conjugate of field differences + d - 1.
-inline int field_count(const BeamSample& s) {
+MDAPY_HOST_DEVICE inline int field_count(const BeamSample& s) {
     return s.absorption == nullptr ? s.differences : 2 * s.differences - 1;
 }
 

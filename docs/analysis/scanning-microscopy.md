@@ -93,9 +93,7 @@ oxygen alone. It also keeps the diffraction patterns:
 
 ```python
 a = 3.905
-titanate = build_crystal(
-    "perovskite", a, elements=("Sr", "Ti", "O"), repeat=(7, 7, 10)
-)
+titanate = build_crystal("perovskite", a, elements=("Sr", "Ti", "O"), repeat=(7, 7, 10))
 microscope = ScanningMicroscopy(
     Lens(aperture=25, defocus=20),  # the focus in the middle of the sample
     {"HAADF": (60, 110), "ABF": (12.5, 25), "quarters": Detector(8, 50, 4, 45)},

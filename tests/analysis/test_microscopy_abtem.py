@@ -145,8 +145,35 @@ def test_convergent_beam_as_abtem(sample):
     assert np.abs(ours - theirs).max() < 1e-2 * ours.max()
 
 
-def test_scan_as_abtem(sample):
+def band_limited(system, limit):
+    """The potentials of the planes without the waves beyond a limit (1/Å), as an
+    array of abTEM."""
+    factors = abtem.parametrizations.LobatoParametrization()
+    k = np.fft.fftfreq(POINTS, SIDE / POINTS)
+    square = k[:, None] ** 2 + k**2
+    x, y, z = np.asarray(system["positions"]).T
+    names = np.asarray(system["element"].to_list())
+    plane = LAYERS - 1 - np.rint(z / STEP).astype(int)
+    potential = np.zeros((LAYERS, POINTS, POINTS))
+    for layer, element in {*zip(plane.tolist(), names.tolist(), strict=True)}:
+        here = (plane == layer) & (names == element)
+        waves = np.exp(-2j * np.pi * np.outer(k, x[here]))
+        waves = waves @ np.exp(-2j * np.pi * np.outer(y[here], k))
+        waves *= factors.scattering_factor(element)(square) * (square < limit**2)
+        # h^2 / (2 pi m e) in V Å^2
+        potential[layer] += np.fft.ifft2(waves).real * 47.8780 * POINTS**2 / SIDE**2
+    return abtem.PotentialArray(potential, slice_thickness=STEP, sampling=SIDE / POINTS)
+
+
+# With the waves of the potentials ending where ours do (2.75 k_max), the signals are
+# the same; those beyond, which abTEM has, are 0.7 % of the signal at large angles.
+@pytest.mark.parametrize(
+    ("limited", "tolerance"), [(True, 1e-3), (False, 0.02)], ids=["limited", "full"]
+)
+def test_scan_as_abtem(sample, limited, tolerance):
     system, potential = sample
+    if limited:
+        potential = band_limited(system, 33.0)
     detectors = {"bf": Detector(0, 12), "haadf": Detector(60, 180)}
     scan = ScanningMicroscopy(
         Lens(aperture=20.0, defocus=30.0), detectors, 200, region=(1, 2, 5.5, 5),
@@ -165,7 +192,7 @@ def test_scan_as_abtem(sample):
         for name, detector in detectors.items():
             weights = detector._weights(k, k, scan.wavelength)[0]
             signal = scan.signals[name][0][at]
-            assert signal == pytest.approx((weights * theirs).sum(), rel=0.02)
+            assert signal == pytest.approx((weights * theirs).sum(), rel=tolerance)
         mass = [(theirs * k).sum(), (theirs * k[:, None]).sum()]
         np.testing.assert_allclose(
             scan.center_of_mass[(0, slice(None), *at)], mass, atol=0.01

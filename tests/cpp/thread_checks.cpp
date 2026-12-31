@@ -2030,7 +2030,14 @@ void electron_waves() {
     std::vector<Complex> start(static_cast<std::size_t>(kept * kept)), first;
     start[0] = 1.0;
     const std::vector<std::complex<float>> entering(start.begin(), start.end());
-    std::vector<double> first_image;
+    std::vector<double> first_image, first_sums;
+    // Probes at five places, their windows at corners of the sample
+    const double places[10] = {25.0, 25.0, 24.5, 25.5, 25.25, 24.0, 25.0, 25.0, 25.5, 24.5};
+    const std::int32_t corners[10] = {0, 0, 7, 3, 49, 20, 13, 41, 30, 30};
+    std::vector<double> detectors(static_cast<std::size_t>(2 * kept * kept), 1.0);
+    for (std::size_t i = 0; i < detectors.size() / 2; ++i) {
+        detectors[i] = static_cast<double>(i % 3);
+    }
     for (int threads : kThreads) {
         mdapy::set_num_threads(threads);
         mdapy::analysis::Multislice<float> waves(sample);
@@ -2039,6 +2046,10 @@ void electron_waves() {
         waves.propagate(0, planes, {});
         std::vector<std::complex<float>> leaving(start.size());
         waves.spectra(leaving.data(), {});
+        waves.probes(5, entering.data(), places, corners);
+        waves.propagate(0, planes, {});
+        std::vector<double> sums(10);
+        waves.detect(2, detectors.data(), sums.data(), {});
         const std::vector<Complex> spectra(leaving.begin(), leaving.end());
         const double aberrations[4] = {1.0, 0.0, -100.0, 0.0};
         const double illumination[8] = {0.5, 0.0, 0.0, 0.0, 0.5, 10.0, 0.01, 0.0};
@@ -2049,7 +2060,9 @@ void electron_waves() {
         if (first.empty()) {
             first = spectra;
             first_image = image;
+            first_sums = sums;
         }
+        check(sums == first_sums, "signals of probes are the same for any thread count");
         check(spectra == first, "electron waves are the same for any thread count");
         check(image == first_image, "images of a lens are the same for any thread count");
     }

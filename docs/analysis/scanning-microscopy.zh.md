@@ -70,9 +70,7 @@ with plot.style():
 
 ```python
 a = 3.905
-titanate = build_crystal(
-    "perovskite", a, elements=("Sr", "Ti", "O"), repeat=(7, 7, 10)
-)
+titanate = build_crystal("perovskite", a, elements=("Sr", "Ti", "O"), repeat=(7, 7, 10))
 microscope = ScanningMicroscopy(
     Lens(aperture=25, defocus=20),  # 焦点在样品中间
     {"HAADF": (60, 110), "ABF": (12.5, 25), "quarters": Detector(8, 50, 4, 45)},
@@ -223,4 +221,4 @@ $$
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [多晶](../structures/build/polycrystals.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 8b06b21881f8 -->
+<!-- translated from ec12b6a16e6b -->

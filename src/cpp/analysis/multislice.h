@@ -1,0 +1,167 @@
+// Copyright (c) 2022-2026, Yongchao Wu
+// This Source Code Form is subject to the terms of the Mozilla Public License,
+// v. 2.0. If a copy of the MPL was not distributed with this file, You can
+// obtain one at https://mozilla.org/MPL/2.0/.
+//
+// The path of fast electrons through a sample by the multislice method: thin
+// planes of projected potential, and free propagation from each to the next.
+//
+// A function of the plane perpendicular to the beam is periodic over nx x ny
+// points, y first, and holds the waves (h, k), |h| <= reach_x, |k| <= limits(h),
+// a disc. n > 3 reach along each axis: then the waves that the product of two
+// such functions has beyond half of the grid fold back outside the disc, where
+// they are cut. The spectra are stored as (2 reach_y + 1) x (2 reach_x + 1)
+// complex numbers, the waves in the order 0, 1, ..., reach, -reach, ..., -1.
+//
+// Between two planes the waves are kept transformed along y alone (point y, wave
+// h). A step along x (back to the points of x, times the transmission of the
+// plane, forward to the waves h) and one along y (forward to the waves k, times
+// the propagator, back to y) go from plane to plane, each through memory once.
+
+#pragma once
+
+#include <complex>
+#include <cstdint>
+#include <vector>
+
+#include "analysis/electron_tables.h"
+#include "analysis/fourier_lines.h"
+#include "core/parallel.h"
+
+namespace mdapy::analysis {
+
+// A part of the potentials of the atoms, on a grid of its own.
+struct AtomPart {
+    int reach_x, reach_y;  // the largest waves
+    const int* limits;     // (reach_x + 1): the largest |k| at each |h|
+    // (reach_x + 1) and (reach_y + 1): one over the transform of the kernel that
+    // spreads the atoms on the grid
+    const double* unspread_x;
+    const double* unspread_y;
+};
+
+// What a calculation takes; the arrays are read by the constructors alone.
+struct SliceSample {
+    int nx, ny;            // points of the grid
+    int reach_x, reach_y;  // largest waves
+    const int* limits;     // (reach_x + 1): the largest |k| at each |h|
+    int planes, elements;
+    // what varies slowly in the potentials, on the nx x ny points, and the rest, on
+    // a grid twice as fine
+    AtomPart slow, rest;
+    double lx, ly;                  // Å
+    double wavelength;              // Å
+    double tilt_x, tilt_y;          // the wave of the beam across the planes, 1/Å
+    double step;                    // from a plane to the next, Å
+    // kinds x radii: the phase shift of a wave of the potential by an atom at the
+    // origin, at the waves 0, radius, 2 radius, ... (1/Å). The kinds are the slow
+    // part of each element, then the rest of each
+    const double* phases;
+    int radii;
+    double radius;
+    int width;    // of the spreading of the atoms, in points
+    double beta;  // the shape of its kernel exp(beta (sqrt(1 - z^2) - 1))
+    // the atoms by plane and within it by kind: those of kind e of plane p are
+    // offsets[p kinds + e] up to the next
+    std::int64_t atoms;
+    const double* x;  // in points of the grid twice as fine, any image
+    const double* y;
+    const double* weights;
+    const std::int64_t* offsets;  // (planes kinds + 1)
+};
+
+// The phase shift of the wave |k|, |h| of a part of the potential by an atom of a
+// kind at the origin, over the transform of the kernel of the spreading.
+MDAPY_HOST_DEVICE inline double atom_phase(const SliceSample& s, const AtomPart& part, int kind,
+                                           int k, int h) {
+    if (k > part.limits[h]) return 0.0;
+    const double x = h / s.lx, y = k / s.ly;
+    return at_radius(s.phases + static_cast<std::int64_t>(kind) * s.radii,
+                     std::sqrt(x * x + y * y) / s.radius) *
+           part.unspread_x[h] * part.unspread_y[k];
+}
+
+// The incoherent sum of images of a wave through a lens.
+struct LensSample {
+    double lx, ly;      // Å
+    double wavelength;  // Å
+    double aperture;    // the largest wave that passes, 1/Å; infinity for all
+    // (terms x 4): n, m, the coefficient in Å and its angle in radians
+    std::int64_t terms;
+    const double* aberrations;
+    // (points x 4): the weight, what is added to C10 in Å, and the wave (1/Å)
+    // of the illumination, of each image of the sum
+    std::int64_t points;
+    const double* illumination;
+};
+
+template <class Real>
+class Multislice {
+public:
+    using Complex = std::complex<Real>;
+
+    explicit Multislice(const SliceSample& sample);
+
+    // The waves started, and the shape of their spectra.
+    std::int64_t count() const { return count_; }
+    std::size_t rows() const { return static_cast<std::size_t>(2 * reach_y_ + 1); }
+    std::size_t columns() const { return static_cast<std::size_t>(2 * reach_x_ + 1); }
+    // Computes and keeps the transmission of count planes from first on, instead
+    // of those kept before.
+    void load(int first, int count, const Control& control);
+    // Starts count waves from their spectra at the first plane.
+    void start(std::int64_t count, const Complex* spectra);
+    // Takes the waves through count planes from first on, all loaded, and after
+    // each but the last of the sample to the place of the next.
+    void propagate(int first, int count, const Control& control);
+    // Their spectra now.
+    void spectra(Complex* out, const Control& control) const;
+
+private:
+    // The largest |k| of a column of waves h.
+    int limit(std::size_t column) const {
+        return limits_[column <= static_cast<std::size_t>(reach_x_) ? column : columns() - column];
+    }
+    bool empty(int plane) const;
+    // One of the two parts of the potentials.
+    struct Part {
+        int reach_x, reach_y, nx, ny;
+        std::vector<int> limits;
+        std::vector<Real> factors;  // elements x (reach_y + 1) x (reach_x + 1)
+        std::size_t columns() const { return static_cast<std::size_t>(2 * reach_x + 1); }
+    };
+    static Part part_of(const SliceSample& s, const AtomPart& a, int first_kind, int finer);
+    std::int64_t atoms_of(int plane, int kind) const;
+    void spread(int plane, int kind, int side, const Part& part, std::vector<Complex>& grid) const;
+    bool along_x(int first, int planes, int kind, const Part& part, const Lines<Real>& lines,
+                 std::vector<Complex>& grid, std::vector<Complex>& atoms,
+                 const Control& control) const;
+    void transmission(int first, int parts, Complex* out, const Control& control);
+
+    int nx_, ny_, reach_x_, reach_y_, planes_, elements_, width_;
+    double beta_;
+    std::vector<int> limits_;
+    Part slow_, rest_;
+    std::vector<double> x_, y_, weights_;
+    std::vector<std::int64_t> offsets_;
+    std::vector<Complex> propagator_;  // over the points along y
+    Lines<Real> lines_x_, lines_y_, fine_x_, fine_y_;
+    int first_ = 0, loaded_ = 0;
+    std::vector<Complex> transmissions_;  // (loaded x ny x nx), unset of empty planes
+    std::int64_t count_ = 0;
+    std::vector<Complex> waves_;  // (count x ny x columns)
+};
+
+// image (ny x nx), overwritten: the sum over the points of the illumination of
+// weight |wave|^2, the wave of a spectrum through the lens, for unit electrons
+// a point when the squares of the spectrum sum to 1.
+void lens_image(int nx, int ny, int reach_x, int reach_y, const std::complex<double>* spectrum,
+                const LensSample& lens, double* image, const Control& control);
+
+// The phase of the lens at the wave (kx, ky), 1/Å.
+double lens_phase(const LensSample& lens, double defocus, double kx, double ky);
+
+extern template class Multislice<float>;
+extern template class Multislice<double>;
+
+}  // namespace mdapy::analysis

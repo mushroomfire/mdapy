@@ -205,6 +205,7 @@ pip install ovito==3.18.0 freud-analysis==3.6.1 phonopy==4.8.6 phono3py==4.8.2 \
 | 包 | 用它测试的内容 |
 |---|---|
 | [OVITO](https://www.ovito.org) | 结构分析、颜色和图片，对照 OVITO |
+| [abTEM](https://abtem.github.io/doc) | 电子显微术，对照 abTEM；`pip install abtem==1.1.0` 会一并装上 ASE |
 | [freud](https://freud.readthedocs.io) | 分析和转换，对照 freud |
 | [phonopy](https://phonopy.github.io/phonopy) | 声子及其文件，对照 phonopy；phonopy 的依赖 symfc 用于拟合力常数，对照 symfc |
 | [phono3py](https://phonopy.github.io/phono3py) | 热导率，对照 phono3py；需与 phonopy 和 symfc 一起安装，因为更新的 phono3py 会升级它们 |
@@ -305,4 +306,4 @@ MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mda
 - 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
 - 提交信息用简短的英文句子说明改动。
 
-<!-- translated from 1b860278a65c -->
+<!-- translated from b570f460a15c -->

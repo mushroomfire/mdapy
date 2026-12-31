@@ -175,7 +175,7 @@ def test_swaps_hold_the_temperature_of_each_element(potential, monkeypatch):
 
 def test_the_temperature_of_the_swaps(potential, monkeypatch):
     """That of the thermostat at the step, or its own, both along a ramp."""
-    from mdapy.simulation import _swap
+    from mdapy.simulation.monte_carlo import _swap
 
     seen = []
     advance = _swap._Swaps.advance

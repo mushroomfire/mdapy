@@ -18,7 +18,7 @@ from mdapy.build import build_crystal
 from mdapy.calculators import EAM
 from mdapy.elements import atomic_masses
 from mdapy.properties.thermodynamics import chemical_potential_difference
-from mdapy.simulation import swap_monte_carlo
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 from mdapy.units import BOLTZMANN
 
 from calculators.eam_files import write_setfl

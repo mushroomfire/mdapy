@@ -15,13 +15,9 @@ import pytest
 
 from mdapy.build import build_crystal
 from mdapy.calculators import EAM, MIRAP, NEP, Overlay, StillingerWeber, _gpu
-from mdapy.simulation import (
-    MolecularDynamics,
-    ParallelTempering,
-    minimize,
-    swap_monte_carlo,
-)
+from mdapy.simulation import MolecularDynamics, ParallelTempering, minimize
 from mdapy.simulation.controls import SwapAtoms
+from mdapy.simulation.monte_carlo import swap_monte_carlo
 from mdapy.transform import replicate
 
 cuda = _gpu.module()

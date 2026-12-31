@@ -23,16 +23,15 @@ from mdapy.calculators._base import Calculator, CalculatorResult
 from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
-from mdapy.simulation import (
+from mdapy.simulation import minimize, neb
+from mdapy.simulation.monte_carlo import (
     EventCatalog,
     KineticMonteCarloResult,
     find_events,
     kinetic_monte_carlo,
-    minimize,
-    neb,
 )
-from mdapy.simulation._kmc import _choose
-from mdapy.simulation._kmc_events import _confidence
+from mdapy.simulation.monte_carlo._kmc import _choose
+from mdapy.simulation.monte_carlo._kmc_events import _confidence
 from mdapy.units import BOLTZMANN
 from simulation.test_neb import Energies, MullerBrown, atom, muller_brown, newton
 

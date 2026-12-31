@@ -29,8 +29,8 @@ from mdapy.errors import (
     MissingProperty,
 )
 from mdapy.neighbor import NeighborList
-from mdapy.simulation._kmc import _count, _positive
 from mdapy.simulation._log import _apart, _Log, _machine
+from mdapy.simulation.monte_carlo._kmc import _count, _positive
 from mdapy.units import BOLTZMANN
 
 # what goes with an atom to its new place, of the columns of a system; and

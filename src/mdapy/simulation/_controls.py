@@ -1068,7 +1068,7 @@ class SwapAtoms:
         seed: int | None = None,
         name: str | None = None,
     ):
-        from mdapy.simulation._swap import _distance_of, _pairs_of
+        from mdapy.simulation.monte_carlo._swap import _distance_of, _pairs_of
 
         def positive(value: Any, what: str) -> int:
             if (

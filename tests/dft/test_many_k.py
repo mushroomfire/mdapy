@@ -99,9 +99,9 @@ def test_the_motion_is_the_derivative_by_the_velocity(waves):
     assert "motion" not in p.measure()
     p.set_velocities(np.array(TURNED))
     slope = p.measure(motion=True)["motion"]
-    assert np.abs(slope).min() > 1e-4
+    assert np.abs(slope[:2]).min() > 1e-3  # hydrogen has hardly a projector
     step = 1e-3
-    for atom, d in ((0, 1), (1, 2), (2, 0)):
+    for atom, d in ((0, 1), (1, 0), (1, 2), (2, 1)):
         energies = []
         for s in (1, -1, 2, -2):
             v = np.array(TURNED) @ CELL

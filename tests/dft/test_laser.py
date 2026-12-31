@@ -446,6 +446,8 @@ def test_atoms_that_move(folder, crystal):
     assert np.ptp(b.energies[b.times >= PULSE.duration]) < 1e-3 * b.energies[-1]
 
 
+# of a gain that is all error
+@pytest.mark.filterwarnings("ignore:the work of the field")
 def test_atoms_that_move_slowly_stay_on_their_ground_state(folder, crystal):
     """Without a field, of which one is so weak that it does nothing: what the
     atoms gain is what the ground state loses."""

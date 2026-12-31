@@ -400,6 +400,14 @@
 | Ewald 球（Ewald sphere） | 过倒易空间原点、半径 1/λ、球心沿晶带轴在 1/λ 处的球面，位于其上的矢量散射波长为 λ 的束流 |
 | 晶带轴（zone axis） | 电子束穿过晶体的方向，沿它的晶面产生图中的斑点；以晶胞的 [uvw] 表示 |
 | 电子散射因子（scattering factor of electrons） | 原子在某波数处散射电子的强弱（Å），随 q 下降快于其 X 射线形状因子；`electron_form_factors` |
+| 多片层法（multislice method） | 快电子穿过样品的算法：每个平面按投影势改变波的相位，平面之间自由传播；`TransmissionMicroscopy` |
+| 出射波（exit wave） | 电子离开样品表面处的波，还没有经过透镜；`ExitWave` |
+| 高分辨透射电子显微术（HRTEM） | 出射波经物镜形成的干涉像，能看到原子柱；`ExitWave.image` |
+| 会聚束衍射（convergent beam diffraction, CBED） | 电子束聚焦在样品一点上的衍射花样，每个斑点展开成一个圆盘；`ConvergentBeamDiffraction` |
+| 离焦量（defocus） | 透镜焦点在样品出射面之前多远，欠焦为正；`Lens` |
+| 球差（spherical aberration, C<sub>S</sub>） | 透镜对大角度射线偏折过强的系数，即波前的 C30；`Lens` |
+| 衬度传递函数（contrast transfer function） | 样品在每个波矢处的弱相位在像中有多强、符号如何；`Lens.contrast_transfer` |
+| 冻结声子（frozen phonons） | 对振动原子的多个构型平均强度，电子穿过时原子看作静止；`vibrations`，或模拟的各帧 |
 
 ## 图片 { #pictures }
 
@@ -617,4 +625,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 8fa9529ba210 -->
+<!-- translated from fca25e6f96f9 -->

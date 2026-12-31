@@ -924,18 +924,21 @@ _ELECTRON_S_MAX = 2.0
 
 
 def electron_form_factors(
-    elements: Iterable[str] | Iterable[int], q: Any
+    elements: Iterable[str] | Iterable[int], q: Any, *, parametrization: str = "peng"
 ) -> np.ndarray:
-    """Elastic scattering factors of neutral atoms for electrons (Peng et al.
-    1996, International Tables for Crystallography Vol. C, Table 4.3.2.2).
+    """Elastic scattering factors of neutral atoms for electrons.
 
     Parameters
     ----------
     elements : iterable of str or int32
-        Chemical symbols or atomic numbers, from H to Cf (1-98).
+        Chemical symbols or atomic numbers.
     q : float64 or array_like
-        Wave numbers in 1/Å, q = 4π sin(θ)/λ, from 0 to 4π × 2 = 25.13 (the
-        range of the fits).
+        Wave numbers in 1/Å with the factor 2π, q = 4π sin(θ)/λ = 2π/d.
+    parametrization : {"peng", "lobato"}, optional
+        "peng", Peng et al. (1996), International Tables for Crystallography
+        Vol. C, Table 4.3.2.2: H to Cf (1-98), q up to 4π × 2 = 25.13. "lobato",
+        Lobato et al. (2026): H to Og (1-118), any q, for scattering to high
+        angles. Default "peng".
 
     Returns
     -------
@@ -946,26 +949,46 @@ def electron_form_factors(
     Raises
     ------
     InvalidParameter
-        If an element is unknown or beyond Cf, or a wave number is negative,
-        beyond the range or not finite.
+        If an element is unknown or beyond those of the parametrization, a wave
+        number is negative, beyond its range or not finite, or there is no such
+        parametrization.
     """
-    from mdapy._scattering_tables import ELECTRON
+    from mdapy._scattering_tables import ELECTRON, ELECTRON_WIDE
 
+    if parametrization not in ("peng", "lobato"):
+        raise InvalidParameter(
+            f'parametrization must be "peng" or "lobato", not {parametrization!r}'
+        )
+    peng = parametrization == "peng"
+    count = len(ELECTRON if peng else ELECTRON_WIDE)
+    s_max = _ELECTRON_S_MAX if peng else np.inf
     z = _numbers(elements)
-    if z.size and (z.min() < 1 or z.max() >= len(ELECTRON)):
-        bad = int(z[(z < 1) | (z >= len(ELECTRON))][0])
+    if z.size and (z.min() < 1 or z.max() >= count):
+        bad = int(z[(z < 1) | (z >= count)][0])
         name = repr(SYMBOLS[bad]) if 0 <= bad < len(SYMBOLS) else bad
         raise InvalidParameter(f"no electron scattering factor for element {name}")
     q = np.asarray(q, dtype=np.float64)
     s = q / (4.0 * np.pi)
-    if not np.isfinite(q).all() or (q < 0).any() or (s > _ELECTRON_S_MAX + 1e-12).any():
+    if not np.isfinite(q).all() or (q < 0).any() or (s > s_max + 1e-12).any():
         raise InvalidParameter(
-            f"wave numbers must be from 0 to {4 * np.pi * _ELECTRON_S_MAX:.2f} 1/Å"
+            f"wave numbers must be from 0 to {4 * np.pi * s_max:.2f} 1/Å: "
+            'parametrization="lobato" has no such limit'
+            if peng
+            else "wave numbers must be finite and at least 0"
         )
-    table = np.array([ELECTRON[k] for k in z], dtype=np.float64).reshape(-1, 10)
-    a, b = table[:, :5], table[:, 5:]
     s2 = np.atleast_1d(s) ** 2
-    f = np.einsum("nk,nkm->nm", a, np.exp(-b[:, :, None] * s2[None, None, :]))
+    if peng:
+        table = np.array([ELECTRON[k] for k in z], dtype=np.float64).reshape(-1, 10)
+        a, b = table[:, :5], table[:, 5:]
+        f = np.einsum("nk,nkm->nm", a, np.exp(-b[:, :, None] * s2[None, None, :]))
+    else:
+        f = np.zeros((len(z), len(s2)))
+        for row, k in zip(f, z):
+            a, b = np.reshape(ELECTRON_WIDE[k], (-1, 2)).T
+            x = 4.0 * b[:, None] * s2
+            row += a[:-1] @ ((2.0 + x[:-1]) / (1.0 + x[:-1]) ** 2)
+            x = x[-1]
+            row += a[-1] * (3.0 + 3.0 * x + x * x) / (1.0 + x) ** 3
     return f[:, 0] if q.ndim == 0 else f
 
 

@@ -25,7 +25,9 @@
 #include <utility>
 #include <vector>
 
+#include "bindings/multislice.h"
 #include "cuda/cuda.h"
+#include "cuda/multislice.h"
 #include "cuda/phonons.h"
 
 namespace nb = nanobind;
@@ -339,6 +341,59 @@ std::unique_ptr<mdapy::cuda::PhononScattering> make_phonon_scattering(
     nb::gil_scoped_release release;
     return std::make_unique<mdapy::cuda::PhononScattering>(mesh, layout ? &matrix : nullptr,
                                                            scale, most, single);
+}
+
+// As those of mdapy._core.analysis; cancel is for the caller, between the calls.
+template <class Real>
+void bind_multislice(nb::module_& m, const char* name) {
+    namespace b = mdapy::bindings;
+    using Kernel = mdapy::cuda::Multislice<Real>;
+    nb::class_<Kernel>(m, name)
+        .def(nb::new_([](int nx, int ny, b::Two size, double wavelength, b::Two tilt, double step,
+                         b::Indices1 limits, b::Table phases,
+                         double radius, int width, double beta, const b::PartTables& slow, const b::PartTables& rest, b::Reals x, b::Reals y, b::Reals weights,
+                         b::Offsets1 offsets) {
+                 return std::make_unique<Kernel>(b::slice_sample(
+                     nx, ny, size, wavelength, tilt, step, limits, phases, radius,
+                     width, beta, slow, rest, x, y, weights, offsets));
+             }),
+             nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("size"),
+             nb::arg("wavelength"), nb::arg("tilt"), nb::arg("step"), nb::arg("limits"),
+             nb::arg("phases"), nb::arg("radius"), nb::arg("width"),
+             nb::arg("beta"), nb::arg("slow"), nb::arg("rest"), nb::arg("x"),
+             nb::arg("y"), nb::arg("weights"), nb::arg("offsets"))
+        .def(
+            "load",
+            [](Kernel& k, int first, int count, nb::handle) {
+                nb::gil_scoped_release release;
+                k.load(first, count);
+            },
+            nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nb::none())
+        .def(
+            "start",
+            [](Kernel& k, b::Spectra<Real> spectra) {
+                if (spectra.shape(1) != k.rows() || spectra.shape(2) != k.columns()) {
+                    throw std::invalid_argument("multislice: the shape of the spectra");
+                }
+                nb::gil_scoped_release release;
+                k.start(static_cast<std::int64_t>(spectra.shape(0)), spectra.data());
+            },
+            nb::arg("spectra"))
+        .def(
+            "propagate",
+            [](Kernel& k, int first, int count, nb::handle) {
+                nb::gil_scoped_release release;
+                k.propagate(first, count);
+            },
+            nb::arg("first"), nb::arg("count"), nb::arg("cancel").none() = nb::none())
+        .def("spectra", [](const Kernel& k) {
+            std::complex<Real>* values;
+            nb::object out = new_array<std::complex<Real>>(
+                {static_cast<std::size_t>(k.count()), k.rows(), k.columns()}, values);
+            nb::gil_scoped_release release;
+            k.spectra(values);
+            return out;
+        });
 }
 
 }  // namespace
@@ -1426,6 +1481,30 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         nb::arg("s9"), nb::arg("a1"), nb::arg("a2"), nb::arg("rs6"), nb::arg("rs8"),
         nb::arg("alpha"), nb::arg("hartree"), nb::arg("cutoff"), nb::arg("cn_cutoff"),
         nb::arg("three_body_cutoff"), nb::arg("precision"));
+
+    bind_multislice<float>(m, "MultisliceSingle");
+    bind_multislice<double>(m, "MultisliceDouble");
+    m.def(
+        "lens_image",
+        [](int nx, int ny, mdapy::bindings::Spectrum spectrum, double lx, double ly,
+           double wavelength, double aperture, mdapy::bindings::Quadruples aberrations,
+           mdapy::bindings::Quadruples illumination, nb::handle) {
+            const mdapy::analysis::LensSample lens = mdapy::bindings::lens_sample(
+                nx, ny, spectrum, lx, ly, wavelength, aperture, aberrations, illumination);
+            double* values;
+            nb::object image = new_array<double>(
+                {static_cast<std::size_t>(ny), static_cast<std::size_t>(nx)}, values);
+            {
+                nb::gil_scoped_release release;
+                mdapy::cuda::lens_image(nx, ny, static_cast<int>(spectrum.shape(1) / 2),
+                                        static_cast<int>(spectrum.shape(0) / 2), spectrum.data(),
+                                        lens, values);
+            }
+            return image;
+        },
+        nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("spectrum"), nb::arg("lx"),
+        nb::arg("ly"), nb::arg("wavelength"), nb::arg("aperture"), nb::arg("aberrations"),
+        nb::arg("illumination"), nb::arg("cancel").none() = nb::none());
 
     using mdapy::cuda::PhononScattering;
     nb::class_<PhononScattering>(m, "PhononScattering")

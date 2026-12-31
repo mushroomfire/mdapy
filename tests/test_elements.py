@@ -206,6 +206,49 @@ def test_electron_form_factors_out_of_range(q):
         elements.electron_form_factors(["Cu"], q)
 
 
+def test_wide_electron_form_factors_as_other_fits():
+    """The fits for any angle agree with those of Peng et al. from s of 0.25 to
+    1 1/Å to within 4.5 %, but for hydrogen, whose fit by five Gaussians is off,
+    and beyond them with the form factors of X-rays by the Mott-Bethe formula."""
+    s = np.linspace(0.25, 1.0, 40)
+    z = np.arange(1, 99)
+    wide = elements.electron_form_factors(z, 4 * np.pi * s, parametrization="lobato")
+    peng = elements.electron_form_factors(z, 4 * np.pi * s)
+    np.testing.assert_allclose(wide[0], peng[0], rtol=0.15)
+    np.testing.assert_allclose(wide[1:], peng[1:], rtol=0.045)
+    bohr = 0.529177210544
+    s = np.linspace(1.0, 6.0, 40)
+    for number in (6, 13, 29, 47, 79, 92):
+        xray = elements.xray_form_factors([number], 4 * np.pi * s)[0]
+        mott = (number - xray) / (8 * np.pi**2 * bohr * s**2)
+        ours = elements.electron_form_factors(
+            [number], 4 * np.pi * s, parametrization="lobato"
+        )[0]
+        np.testing.assert_allclose(ours, mott, rtol=5e-3, err_msg=str(number))
+
+
+def test_wide_electron_form_factors_far_out():
+    """Far out every nucleus scatters alone: Z / (8π² a0 s²), and the curves
+    fall all the way."""
+    z = np.arange(1, 119)
+    q = np.array([1e5])
+    nucleus = z / (8 * np.pi**2 * 0.529177210544 * (q / (4 * np.pi)) ** 2)
+    far = elements.electron_form_factors(z, q, parametrization="lobato")[:, 0]
+    np.testing.assert_allclose(far, nucleus, rtol=1e-4)
+    curves = elements.electron_form_factors(
+        z, np.linspace(0.0, 80.0, 400), parametrization="lobato"
+    )
+    assert (np.diff(curves, axis=1) < 0).all()
+    for bad, message in ((119, "no electron"), (0, "no electron")):
+        with pytest.raises(InvalidParameter, match=message):
+            elements.electron_form_factors([bad], 1.0, parametrization="lobato")
+    for q in (-1.0, np.inf):
+        with pytest.raises(InvalidParameter, match="finite and at least 0"):
+            elements.electron_form_factors(["Cu"], q, parametrization="lobato")
+    with pytest.raises(InvalidParameter, match='"peng" or "lobato"'):
+        elements.electron_form_factors(["Cu"], 1.0, parametrization="kirkland")
+
+
 def test_neutron_scattering_lengths():
     lengths = elements.neutron_scattering_lengths(
         ["H", "H", "O", "Ni", "V", "Au"], [None, 2, None, 62, None, None]

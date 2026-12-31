@@ -402,6 +402,14 @@ the top of the page finds any name.
 | Ewald sphere | the sphere of radius 1/λ through the origin of reciprocal space, centered 1/λ along the zone axis, on which the vectors lie that scatter a beam of wavelength λ |
 | zone axis | the direction of a beam through a crystal, along which the planes whose spots it shows lie; [uvw] of the cell |
 | scattering factor of electrons | how strongly an atom scatters electrons at a wave number, in Å, falling with q faster than its form factor for X-rays; `electron_form_factors` |
+| multislice method | the path of fast electrons through a sample: planes that change the phase of the wave by their projected potential, and free propagation from each to the next; `TransmissionMicroscopy` |
+| exit wave | the wave of the electrons at the surface where they leave the sample, before the lens; `ExitWave` |
+| HRTEM | high-resolution transmission electron microscopy: the interference image of the exit wave through the objective lens, which shows columns of atoms; `ExitWave.image` |
+| convergent beam diffraction, CBED | the pattern of a beam focused on a point of the sample: a disk for each spot; `ConvergentBeamDiffraction` |
+| defocus | how far the focus of a lens lies before the exit surface of the sample, positive for underfocus; `Lens` |
+| spherical aberration, C<sub>S</sub> | the coefficient by which a lens bends rays at large angles too strongly, C30 of its wave front; `Lens` |
+| contrast transfer function | how strongly, and with which sign, a weak phase of the sample at each wave appears in the image; `Lens.contrast_transfer` |
+| frozen phonons | the average of the intensities over arrangements of vibrating atoms, each standing still while an electron passes; `vibrations`, or frames of a simulation |
 
 ## Pictures
 

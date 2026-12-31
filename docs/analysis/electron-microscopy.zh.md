@@ -227,7 +227,7 @@ $$
 -\sqrt{1/\lambda^2-k_0^2}\right)}\,\psi(\mathbf k),
 $$
 
-其中 $\mathbf k_0$ 对应 `tilt`。这就是 [Cowley 和 Moodie (1957)](../reference/references.md#cowley1957) 的多片层法，只是传播因子用严格的形式，不用小角近似。透镜的相位是
+其中 $\mathbf k_0$ 对应 `tilt`。电子束倾斜 $\theta$ 角时，在每个薄片中走过的路程变为 $1/\cos\theta$ 倍，相位移动也乘以同一因子。这就是 [Cowley 和 Moodie (1957)](../reference/references.md#cowley1957) 的多片层法，只是传播因子用严格的形式，不用小角近似。透镜的相位是
 
 $$
 \chi(\mathbf k) = \frac{2\pi}{\lambda}\sum_{nm}\frac{C_{nm}}{n+1}(\lambda k)^{n+1}
@@ -244,8 +244,9 @@ $$
 ## 另见 { #see-also }
 
 - [扫描透射电子显微术](scanning-microscopy.md)计算聚焦探针的像，例如 HAADF 像。
+- [衍射衬度](diffraction-contrast.md)用一束电子计算大样品中位错和位错环的像。
 - [电子衍射](electron-diffraction.md)计算任意形状的周期性盒子的运动学花样。
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
 
-<!-- translated from 4a8ddfdc9f55 -->
+<!-- translated from d0d426a56bab -->

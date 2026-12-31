@@ -170,6 +170,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   images and diffraction patterns with multiple scattering.
 - **[Scanning transmission electron microscopy](scanning-microscopy.md)** Computes HAADF, ABF
   and phase images of a focused probe, and 4D-STEM data.
+- **[Diffraction contrast](diffraction-contrast.md)** Computes bright-field, dark-field and
+  weak-beam images of dislocations, loops and faults in samples of millions of atoms.
 
 </div>
 

@@ -279,13 +279,17 @@ class _Grid:
         path, (lx, ly) = self.path, self.view.size
         radii = np.arange(math.ceil(_REACH * path.k_max / _RADIUS) + 5) * _RADIUS
         # the phase shift is σ times the projected potential, whose transform is
-        # h² f / 2π m0 e, with σ = 2π m e λ / h²: (m / m0) λ f
+        # h² f / 2π m0 e, with σ = 2π m e λ / h²: (m / m0) λ f; a beam tilted by an
+        # angle goes through a slab along a path longer by one over its cosine
         energy = ELEMENTARY_CHARGE * path.voltage * 1e3
         gamma = 1.0 + energy / (_ELECTRON_MASS * _LIGHT**2)
         phases = electron_form_factors(
             self.elements, 2.0 * np.pi * radii, parametrization="lobato"
         )
-        phases = phases * (gamma * path.wavelength / (lx * ly))
+        cosine = math.sqrt(
+            1.0 - sum(math.sin(1e-3 * angle) ** 2 for angle in path.tilt)
+        )
+        phases = phases * (gamma * path.wavelength / (lx * ly * cosine))
         turn = np.pi * path.wavelength * radii**2 * self.step / _SHARED
         end = _SHARED_END * (2.0 * radii / (_REACH * path.k_max)) ** 2
         shared = np.exp(-(np.maximum(turn, end) ** 2))

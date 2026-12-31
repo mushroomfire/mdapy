@@ -20,45 +20,11 @@
 #include <vector>
 
 #include "cuda/device.cuh"
-#include "cuda/fft_lines.cuh"
+#include "cuda/line_kernels.cuh"
 
 namespace mdapy::cuda {
 
 namespace {
-
-using namespace fft;
-
-constexpr double kTwoPi = 6.28318530717958647692528676656;
-
-// What the atoms are summed in: fixed point, the same in any order.
-template <class R>
-using Fixed = std::conditional_t<std::is_same_v<R, float>, int, unsigned long long>;
-template <class R>
-struct Pair {
-    Fixed<R> x, y;
-};
-
-// The column of the kept waves 0, ..., reach, -reach, ..., -1 of a component f
-// of a line of n, or -1.
-__device__ __forceinline__ int column_of(int f, int n, int reach) {
-    return f <= reach ? f : f >= n - reach ? f - n + 2 * reach + 1 : -1;
-}
-__device__ __forceinline__ int wave_of(int column, int reach) {
-    return column <= reach ? column : column - (2 * reach + 1);
-}
-
-__device__ __forceinline__ void turn(float angle, float& c, float& s) { sincosf(angle, &s, &c); }
-__device__ __forceinline__ void turn(double angle, double& c, double& s) { sincos(angle, &s, &c); }
-__device__ __forceinline__ void add_to(int* at, double v) {
-    atomicAdd(at, static_cast<int>(rint(v)));
-}
-__device__ __forceinline__ void add_to(unsigned long long* at, double v) {
-    atomicAdd(at, static_cast<unsigned long long>(static_cast<long long>(rint(v))));
-}
-__device__ __forceinline__ float number(int v) { return static_cast<float>(v); }
-__device__ __forceinline__ double number(unsigned long long v) {
-    return static_cast<double>(static_cast<long long>(v));
-}
 
 struct SpreadArgs {
     long long first, middle, last;  // atoms of the first plane, then of the second

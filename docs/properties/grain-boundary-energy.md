@@ -155,7 +155,8 @@ If `converged` is `False`, you also get a warning. Use a larger `thickness` then
 - **The true energy may be lower.** The search returns the lowest structure that it tried,
   so its energy is an upper bound. For Σ5 (310) and (210) of copper, Frolov et al. found
   split kites in simulations at high temperature, with 0.911 and 0.936 J/m². For (210) this
-  is lower than the kites found here, and this search does not find them.
+  is lower than the kites found here, and this search does not find them. Use [Grain boundary
+  structure search](grain-boundary-search.md) for them.
 - **Some boundaries rebuild over several periods**, and a cell of one period cannot contain
   such a structure. With a larger `repeat` it can, and a part of a lattice plane can be
   removed. However, all starts from which only whole planes are removed still repeat with
@@ -236,5 +237,7 @@ $$
 
 ## See also
 
+- [Grain boundary structure search](grain-boundary-search.md) also anneals the starts, in larger
+  cells and with any number of atoms at the boundary.
 - [Grain boundaries](../structures/build/grain-boundaries.md) describes how to build them.
 - [Defect energies](defect-energies.md) covers surfaces and stacking faults.

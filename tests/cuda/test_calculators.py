@@ -296,11 +296,13 @@ def test_meam_at_the_edge_of_screening(tmp_path, precision, cmin):
     assert np.isfinite(got.forces).all()
     # the slope of the screening changes fastest here, so that the forces are
     # as uncertain as the rounding of the positions makes them: in cells of
-    # 5 A in single precision, in the box in double precision
+    # 5 A in single precision, in the box in double precision. Of twelve
+    # seeds the largest error of the forces in mixed precision was 1.4 to 3.0
+    # times this change on a V100 and 1.4 to 3.6 times on an MI250X
     rounding = 2.0**-22 if precision == "mixed" else 2.0**-53 * n * apart
     moved = system["positions"] + rng.uniform(-rounding, rounding, (3 * count, 3))
     change = cpu.compute(system.with_columns(positions=moved)).forces - expected.forces
-    assert np.abs(got.forces - expected.forces).max() < 3.0 * np.abs(change).max()
+    assert np.abs(got.forces - expected.forces).max() < 5.0 * np.abs(change).max()
     assert got.energy == pytest.approx(expected.energy, rel=TOLERANCE[precision])
 
 

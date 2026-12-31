@@ -4,8 +4,9 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 
 """The energies of defects: of a vacancy, an interstitial, a surface, a stacking fault and a grain
-boundary at 0 K, and the free energy of a stacking fault at a temperature; the elastic dipole of a
-point defect and its relaxation volume, and the activation volume of an event;
+boundary at 0 K, and the free energy of a stacking fault at a temperature; the structures of
+a grain boundary found by annealing; the elastic dipole of a point defect and its relaxation
+volume, and the activation volume of an event;
 the formation energies of charged point defects and their transition levels; the
 luminescence and absorption lineshapes of a defect from its phonons; the gamma
 surface of a plane, and the core of a dislocation in it by the Peierls-Nabarro model.
@@ -48,6 +49,11 @@ from mdapy.properties._grain_boundary import (
     GrainBoundaryResult,
     grain_boundary_energy,
 )
+from mdapy.properties._grain_boundary_search import (
+    GrainBoundarySearchResult,
+    GrainBoundaryStructure,
+    grain_boundary_search,
+)
 from mdapy.properties._luminescence import (
     ConfigurationCoordinateResult,
     DisplacementResult,
@@ -73,6 +79,8 @@ __all__ = [
     "FiniteSizeResult",
     "GammaSurfaceResult",
     "GrainBoundaryResult",
+    "GrainBoundarySearchResult",
+    "GrainBoundaryStructure",
     "HuangRhysResult",
     "InterstitialResult",
     "LineshapeResult",
@@ -91,6 +99,7 @@ __all__ = [
     "finite_size_correction",
     "gamma_surface",
     "grain_boundary_energy",
+    "grain_boundary_search",
     "huang_rhys",
     "interstitial_formation_energy",
     "peierls_nabarro",

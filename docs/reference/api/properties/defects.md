@@ -36,6 +36,12 @@
 
 ::: mdapy.properties.defects.GrainBoundaryResult
 
+::: mdapy.properties.defects.grain_boundary_search
+
+::: mdapy.properties.defects.GrainBoundarySearchResult
+
+::: mdapy.properties.defects.GrainBoundaryStructure
+
 ## Charged defects
 
 ::: mdapy.properties.defects.finite_size_correction

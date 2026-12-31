@@ -144,6 +144,9 @@ class Pseudopotential:
         points, without the terms whose multipoles vanish.
     paw : Paw or None
         The one-center parts of a PAW dataset.
+    reach : float64
+        The radius in bohr up to which the local parts are integrated: 10 for
+        UPF, as in Quantum ESPRESSO.
     """
 
     element: str
@@ -162,6 +165,7 @@ class Pseudopotential:
     augmentation: dict | None = None
     paw: Paw | None = None
     core_tau: np.ndarray | None = None
+    reach: float = 10.0
 
     @property
     def ultrasoft(self) -> bool:

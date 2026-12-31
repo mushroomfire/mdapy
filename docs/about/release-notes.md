@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
+  in ABINIT's format psp8, such as those of the BLPS library.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
   atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

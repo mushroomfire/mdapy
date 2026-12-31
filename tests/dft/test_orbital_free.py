@@ -273,6 +273,48 @@ def test_vacuum(files, device):
         solid.compute(thin)
 
 
+@pytest.mark.parametrize("kinetic", ["wt", "wgc"])
+def test_a_wide_vacuum(files, device, kinetic):
+    """The preconditioner follows the density: the minimum of a slab comes in few
+    iterations to a tight tolerance however wide the vacuum, and the pressure
+    of the solid, not of the empty space, is left in the virial."""
+    slab = crystal(repeat=(1, 1, 3))
+    energies = []
+    for empty in (16.0, 40.0):
+        box = slab.box.matrix.copy()
+        box[2, 2] += empty
+        solid = OrbitalFreeDFT(
+            300.0, kinetic=kinetic, reference_density=12 / 4.1**3, tolerance=1e-9,
+            pseudopotentials=files, device=device,
+        )  # fmt: skip
+        result = solid.compute(slab.with_box(Box(box)), ("energy", "virial"))
+        assert solid.last["iterations"] < 60
+        energies.append(result.energy)
+    assert energies[0] == pytest.approx(energies[1], abs=0.02)
+
+
+def test_a_functional_without_a_minimum(device):
+    """The energy of Wang, Govind and Carter falls without end where atoms are
+    close, which is found out; with vacuum too the missing reference density is
+    what the error names. The others have a minimum there."""
+    files = {"Al": public.path("LDA/real/al.lda.lps")}
+    close = crystal(4.05, (2, 2, 2), moved=0.4, seed=2)
+    given = dict(pseudopotentials=files, device=device)
+    calculator = OrbitalFreeDFT(300.0, kinetic="wgc", **given)
+    with pytest.raises(CalculationFailed, match="no minimum .*Take kinetic='wt'"):
+        calculator.compute(close)
+    # the next computation does not start from that density
+    calculator.compute(crystal(4.05, (2, 2, 2)))
+    assert calculator.last["started_from"] == 0
+    for kinetic in ("wt", "lkt"):
+        OrbitalFreeDFT(300.0, kinetic=kinetic, **given).compute(close)
+    slab = crystal(4.05, (1, 1, 2))
+    box = slab.box.matrix.copy()
+    box[2, 2] += 14.0
+    with pytest.raises(CalculationFailed, match="kinetic='wgc' refers to. Give"):
+        calculator.compute(slab.with_box(Box(box)))
+
+
 def test_not_converged(files):
     calculator = OrbitalFreeDFT(300.0, pseudopotentials=files, max_iterations=2)
     with pytest.raises(CalculationFailed, match="did not converge in 2 iterations"):
@@ -374,13 +416,38 @@ def test_aluminum_against_published_numbers(device):
     assert vacancy == pytest.approx(1.3456, abs=0.008)
 
 
+def test_aluminum_with_a_kernel_of_the_density(device):
+    """Wang, Govind and Carter with the aluminum of BLPS: the vacancy of Qiu et
+    al., 0.7947 eV, and zero pressure at the volume of least energy. Their
+    lattice constant, 3.9725 angstrom, is 0.0035 larger than that of MDAPY."""
+    files = {"Al": public.path("LDA/real/al.lda.lps")}
+    calculator = OrbitalFreeDFT(
+        600.0, kinetic="wgc", pseudopotentials=files, device=device, tolerance=1e-9
+    )
+    fixed = calculator._for_small_strains(crystal(3.969))
+    a = np.array([3.949, 3.959, 3.969, 3.979, 3.989])
+    results = [fixed.compute(crystal(x), ("energy", "virial")) for x in a]
+    p = [-np.trace(r.stress) / 3 for r in results]
+    found = float(np.polyval(np.polyfit(p, a, 3), 0.0))
+    energies = np.polyder(np.polyfit(a - 3.969, [r.energy for r in results], 4))
+    roots = np.roots(energies)
+    least = roots[np.argmin(np.abs(roots))].real + 3.969
+    assert found == pytest.approx(least, abs=1e-4)
+    assert found == pytest.approx(3.9725, abs=5e-3)
+
+    whole = crystal(found, (2, 2, 2))
+    hole = minimize(whole.gather(np.arange(1, 32)), calculator, max_force=5e-3)
+    vacancy = hole.energy - 31 / 32 * calculator.compute(whole).energy
+    assert vacancy == pytest.approx(0.7947, abs=0.008)
+
+
 def test_against_kohn_sham():
     """The forces of a displaced crystal of aluminum with Wang and Teter are within
     15 % of those of Kohn-Sham DFT with the same local pseudopotential."""
     gpu.device()
     files = {"Al": public.path("LDA/real/al.lda.lps")}
     system = crystal(4.05, (2, 1, 1), moved=0.15)
-    kohn_sham = DFT(600.0, pseudopotentials=files, kpoints=(5, 9, 9), sigma=0.2)
+    kohn_sham = DFT(450.0, pseudopotentials=files, kpoints=(3, 6, 6), sigma=0.2)
     exact = kohn_sham.compute(system, ("energy", "forces", "virial"))
     found = OrbitalFreeDFT(600.0, pseudopotentials=files, device="cuda").compute(
         system, ("energy", "forces", "virial")

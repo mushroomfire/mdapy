@@ -18,12 +18,12 @@ from mdapy._core import orbital_free as processor
 from mdapy import get_num_threads, set_num_threads
 from mdapy.calculators._dft import ewald, radial
 from mdapy.calculators._dft.psp8 import read_pseudopotential
-from mdapy.calculators._orbital_free import gas
+from mdapy.calculators._orbital_free import carter, gas
 
 from dft import gpu
 from dft import orbital_free_ions as ions
 
-GRADIENT, WANG_TETER, LKT = 0, 1, 3
+GRADIENT, WANG_TETER, CARTER, LKT = 0, 1, 2, 3
 THOMAS_FERMI = 0.3 * (3 * math.pi**2) ** (2 / 3)
 PARTS = ("gradient", "local", "nonlocal", "external", "hartree")
 # four atoms off their sites in an oblique cell, bohr
@@ -55,11 +55,13 @@ def species():
 
 
 def make(native, kinetic, grid=(18, 18, 18), functional="lda_pw", kt=0.0, weight=1.0,
-         reference=0.0, cell=CELL):  # fmt: skip
+         reference=0.0, cell=CELL, most=0.0):  # fmt: skip
+    of = carter if kinetic == CARTER else gas
+    used = kt > 0 or kinetic == CARTER
     solver = native.OrbitalFree(
         grid=list(grid), kinetic=kinetic, functional=functional, species=species(), kt=kt,
-        weight=weight, reference=reference, gas=gas.table().ravel().tolist() if kt else [],
-        gas_first=gas.FIRST, gas_step=gas.STEP,
+        weight=weight, reference=reference, table=of.table().ravel().tolist() if used else [],
+        table_first=of.FIRST, table_step=of.STEP, most=most,
     )  # fmt: skip
     place(solver, cell, PLACES, kt)
     return solver
@@ -102,6 +104,52 @@ def lindhard(eta):
     with np.errstate(divide="ignore", invalid="ignore"):
         f = 0.5 + (1 - eta**2) / (4 * eta) * np.log(np.abs((1 + eta) / (1 - eta)))
     return np.where(eta < 1e-6, 1.0, f)
+
+
+def carter_kernel(eta):
+    """w over C by its integral, term by term of a fine sum."""
+    decay, wave = (10 - 2.7) / 2, math.sqrt(20 - ((10 - 2.7) / 2) ** 2)
+    x, weight = np.polynomial.legendre.leggauss(200)
+    out = np.zeros(len(eta))
+    for k, e in enumerate(eta):
+        middle = min(max(-math.log(e), 0.0), 12.0)  # where the argument of G is 1
+        for low, high in ((0.0, middle), (middle, 12.0)):
+            u = 0.5 * (low + high) + 0.5 * (high - low) * x
+            y = e * np.exp(u)
+            closed = np.minimum(y, 40)
+            g = 1 / lindhard(closed) - 3 * closed**2 - 1
+            g = np.where(y > 40, -1.6 - 24 / 175 / y**2, g)  # two terms of its series
+            f = np.exp(-decay * u) * np.sin(wave * u) * g
+            out[k] += 0.5 * (high - low) * (weight * f).sum()
+    return 20 / wave * out
+
+
+def exact_carter(phi, cell, nodes=16):
+    """The nonlocal energy of Wang, Govind and Carter with the wave vector of
+    each pair of points, 2 kF = (kF(r)^gamma / 2 + kF(r')^gamma / 2)^(1 / gamma)
+    2, by a sum over all pairs: the kernel between two points is interpolated by
+    polynomials between its values at some wave vectors."""
+    grid, volume, gamma = phi.shape, abs(np.linalg.det(cell)), 2.7
+    n = (phi**2).ravel()
+    q = np.sqrt((waves(grid, cell)[1] ** 2).sum(-1)).ravel()
+    k = (3 * math.pi**2 * n) ** (gamma / 3)
+    pairs = np.log(0.5 * (k[:, None] + k)) / gamma
+    low, high = pairs.min() - 1e-9, pairs.max() + 1e-9
+    angle = math.pi * (np.arange(nodes) + 0.5) / nodes
+    level = 0.5 * (low + high) + 0.5 * (high - low) * np.cos(angle)
+    index = np.stack(np.unravel_index(np.arange(n.size), grid), -1)
+    apart = (index[:, None] - index) % np.array(grid)
+    apart = np.ravel_multi_index(tuple(np.moveaxis(apart, -1, 0)), grid)
+    distinct, back = np.unique(q[1:].round(12), return_inverse=True)
+    above = below = 0.0
+    for j in range(nodes):
+        w = np.append(0.0, carter_kernel(distinct / (2 * math.exp(level[j])))[back])
+        between = np.fft.ifftn(w.reshape(grid)).real.ravel() * n.size / volume
+        share = (-1) ** j * math.sin(angle[j]) / (pairs - level[j])
+        above = above + share * between[apart]
+        below = below + share
+    a, b = n ** ((5 + math.sqrt(5)) / 6), n ** ((5 - math.sqrt(5)) / 6)
+    return THOMAS_FERMI * a @ (above / below) @ b * (volume / n.size) ** 2
 
 
 def references(phi, cell, kinetic, weight=1.0, reference=None):
@@ -171,6 +219,10 @@ CASES = {
     "wang-teter": dict(kinetic=WANG_TETER),
     "given-reference": dict(kinetic=WANG_TETER, reference=0.03),
     "wang-teter-pbe": dict(kinetic=WANG_TETER, functional="pbe_pw"),
+    "carter": dict(kinetic=CARTER),
+    "carter-given-reference-pbe": dict(
+        kinetic=CARTER, reference=0.03, functional="pbe_pw"
+    ),
     "thomas-fermi": dict(kinetic=GRADIENT, weight=0.2),
     "lkt": dict(kinetic=LKT),
     "lkt-pbe": dict(kinetic=LKT, functional="pbe_pw"),
@@ -236,7 +288,7 @@ def test_derivatives(native, name):
         )
 
 
-@pytest.mark.parametrize("kinetic", [GRADIENT, WANG_TETER])
+@pytest.mark.parametrize("kinetic", [GRADIENT, WANG_TETER, CARTER])
 def test_the_response_of_the_uniform_gas(native, kinetic):
     """A small wave in the uniform density: the kinetic energy to second order is
     that of Lindhard's response for Wang and Teter at each wave length, below
@@ -260,9 +312,35 @@ def test_the_response_of_the_uniform_gas(native, kinetic):
             kinetic_energy(size) + kinetic_energy(-size) - 2 * kinetic_energy(0.0)
         ) / size**2
         eta = 2 * math.pi * m / 9.0 / (2 * kf)
-        inverse = 1 / lindhard(eta) if kinetic == WANG_TETER else 1 + 3 * eta**2
+        inverse = 1 / lindhard(eta) if kinetic != GRADIENT else 1 + 3 * eta**2
         exact = 9.0**3 * density**2 / 2 * math.pi**2 / kf * inverse
         assert second == pytest.approx(float(exact), rel=2e-6)
+
+
+@functools.cache
+def small_wave(size):
+    """The root of a density with a wave of a size, and its exact energy."""
+    uniform = math.sqrt(ELECTRONS / abs(np.linalg.det(CELL)))
+    phi = 1 + size * (some_phi((16, 16, 16))[::2, ::2, ::2] / uniform - 1)
+    phi *= uniform / math.sqrt((phi**2).mean())
+    return phi, exact_carter(phi, CELL)
+
+
+def test_the_expansion_of_carter(native):
+    """The nonlocal energy against the sum over pairs of points with the kernel
+    at the density of each pair: the expansion about the mean density leaves
+    out the third order, so that half the wave gives an eighth of the
+    difference."""
+    grid = (8, 8, 8)
+    solver = make(native, CARTER, grid)
+    off = []
+    for size in (0.2, 0.1):
+        phi, exact = small_wave(size)
+        solver.set(phi)
+        energy = solver.evaluate(list(grid))[0]["nonlocal"]
+        off.append(energy - exact)
+    assert abs(off[1]) < 1e-3 * abs(energy)
+    assert off[0] / off[1] == pytest.approx(8, rel=0.1)
 
 
 def fermi_integrals(x):
@@ -335,14 +413,15 @@ def test_the_entropy(native, kinetic):
     assert free[0.1][1] == pytest.approx(slope, rel=1e-6)
 
 
-def test_the_same_bits(native):
+@pytest.mark.parametrize("kinetic", [LKT, CARTER])
+def test_the_same_bits(native, kinetic):
     """Two solvers give the same numbers to the last bit, from the atoms and
     from the last densities, and for any number of threads."""
     out = []
     before = get_num_threads()
     for threads in (1, 1, 3):
         set_num_threads(threads)
-        solver = make(native, LKT, functional="pbe_pw")
+        solver = make(native, kinetic, functional="pbe_pw")
         first = solver.minimize(0, 1e-10, 200, None)
         solver.keep()
         place(solver, CELL, PLACES + 1e-3)

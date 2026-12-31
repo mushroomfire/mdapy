@@ -27,12 +27,13 @@ from mdapy.calculators._dft.calculator import (
     _find_pseudopotential,
     _with_images,
 )
-from mdapy.calculators._orbital_free import gas
+from mdapy.calculators._orbital_free import carter, gas
 from mdapy.core.system import System
 from mdapy.errors import CalculationFailed, InvalidParameter, MissingProperty
 
 # the functionals of the kinetic energy, as Kinetic of pointwise.h numbers them
-_KINETIC = {"tf-vw": 0, "wt": 1, "lkt": 3}
+_KINETIC = {"tf-vw": 0, "wt": 1, "wgc": 2, "lkt": 3}
+_NONLOCAL = ("wt", "wgc")  # those with a reference density
 _WITH_TEMPERATURE = ("tf-vw", "lkt")
 _FUNCTIONALS = (
     "lda_pw",
@@ -46,6 +47,9 @@ _FUNCTIONALS = (
 )
 # the least density over the reference density N / V below which there is vacuum
 _VACUUM = 1e-3
+# the density over the reference density above which "wgc" has run away: minima that
+# were found stay below 10 on the way, and one that is lost passes 100 at once
+_RUN_AWAY = 30.0
 # k_B T in eV above which the frozen cores are told of, as DFT does
 _HOT_WARN = 5.0
 # Å: with every atom nearer than this to where the last densities put it, the
@@ -86,9 +90,11 @@ class OrbitalFreeDFT(Calculator):
         The kinetic energy in eV of the shortest wave that the grid of the density
         holds along each vector of the box. Not the ``encut`` of ``DFT``,
         whose density holds waves of twice the length of its cutoff.
-    kinetic : {"wt", "lkt", "tf-vw"}, optional
+    kinetic : {"wt", "wgc", "lkt", "tf-vw"}, optional
         The functional of the kinetic energy: ``"wt"`` of Wang and Teter, with
-        the linear response of the uniform electron gas; ``"lkt"`` of Luo,
+        the linear response of the uniform electron gas; ``"wgc"`` of Wang,
+        Govind and Carter, whose kernel depends on the density, for defects and
+        surfaces of crystals of simple metals; ``"lkt"`` of Luo,
         Karasiev and Trickey, a generalized gradient approximation; ``"tf-vw"``
         of Thomas and Fermi with ``gradient_weight`` times the term of von
         Weizsäcker. Default ``"wt"``.
@@ -110,7 +116,7 @@ class OrbitalFreeDFT(Calculator):
         derivatives. Default none, the ground state.
     reference_density : float64, optional
         The density in electrons/Å³ of the uniform gas whose response
-        ``"wt"`` has. Default the electrons of the cell over its volume; a
+        ``"wt"`` and ``"wgc"`` have. Default the electrons of the cell over its volume; a
         cell with vacuum needs one, that of the solid.
     tolerance : float64, optional
         The minimization stops when its estimate of the error of the energy
@@ -216,8 +222,8 @@ class OrbitalFreeDFT(Calculator):
             )
         self.reference_density = None
         if reference_density is not None:
-            if kinetic != "wt":
-                raise InvalidParameter("reference_density is of kinetic='wt'")
+            if kinetic not in _NONLOCAL:
+                raise InvalidParameter("reference_density is of kinetic='wt' and 'wgc'")
             self.reference_density = positive("reference_density", reference_density)
         self.tolerance = positive("tolerance", tolerance)
         if max_iterations < 1:
@@ -355,6 +361,8 @@ class OrbitalFreeDFT(Calculator):
         else:
             from mdapy._core import orbital_free as native
         reference = self.reference_density
+        of_table = carter if self.kinetic == "wgc" else gas
+        table = of_table.table() if kt > 0 or self.kinetic == "wgc" else np.empty(0)
         self.__solver = None  # its memory first
         self.__solver = native.OrbitalFree(
             grid=list(grid),
@@ -364,9 +372,10 @@ class OrbitalFreeDFT(Calculator):
             kt=kt,
             weight=self.gradient_weight,
             reference=0.0 if reference is None else reference * BOHR**3,
-            gas=gas.table().ravel().tolist() if kt > 0 else [],
-            gas_first=gas.FIRST,
-            gas_step=gas.STEP,
+            table=table.ravel().tolist(),
+            table_first=of_table.FIRST,
+            table_step=of_table.STEP,
+            most=_RUN_AWAY if self.kinetic == "wgc" else 0.0,
         )
         self.__solver_of = (of, points)
         self.__kept = []
@@ -486,8 +495,9 @@ class OrbitalFreeDFT(Calculator):
         MissingProperty
             If the system lacks the element column.
         CalculationFailed
-            If the minimization does not converge, or if there is vacuum in the
-            cell and no ``reference_density``.
+            If the minimization does not converge, if the energy of ``"wgc"`` has
+            no minimum, or if there is vacuum in the cell and no
+            ``reference_density``.
         """
         from mdapy.calculators._dft import scf
 
@@ -577,7 +587,7 @@ class OrbitalFreeDFT(Calculator):
             "least_density": r["least"] / BOHR**3,
             "largest_density": r["most"] / BOHR**3,
             "reference_density": (self.reference_density or density / BOHR**3)
-            if self.kinetic == "wt"
+            if self.kinetic in _NONLOCAL
             else None,
             "residual": r["residual"] * HARTREE,
             "iterations": r["iterations"],
@@ -602,23 +612,32 @@ class OrbitalFreeDFT(Calculator):
         """Raises unless a minimization found the ground state of a cell that the
         kinetic functional is for."""
         problem = None
-        if not r["converged"]:
+        if (
+            self.kinetic in _NONLOCAL
+            and self.reference_density is None
+            and (r["vacuum"] if r["ran_away"] else r["least"] < _VACUUM * density)
+        ):
+            problem = (
+                f"the least density is {r['least'] / density:.1e} of the mean: there is "
+                "vacuum in the cell, and the electrons of the cell over its volume are not "
+                f"the density of the uniform gas that kinetic={self.kinetic!r} refers to. "
+                "Give reference_density, the valence electrons per Å³ of the solid"
+            )
+        elif r["ran_away"]:
+            problem = (
+                f"the energy has no minimum that the minimization could find: after "
+                f"{r['iterations']} iterations the largest density is above {_RUN_AWAY:g} "
+                "times the reference density. kinetic='wgc' is an expansion about that "
+                "density and has no lower bound where the density is far above it, as "
+                "between close atoms, in a liquid or in a semiconductor. Take kinetic='wt' or "
+                "'lkt'"
+            )
+        elif not r["converged"]:
             problem = (
                 f"the minimization of the density did not converge in {r['iterations']} "
                 f"iterations: its estimated error is {r['residual'] * HARTREE:.1e} eV per "
                 f"electron, the tolerance {self.tolerance:g}. Raise max_iterations, or "
                 "tolerance where the error no longer falls"
-            )
-        elif (
-            self.kinetic == "wt"
-            and self.reference_density is None
-            and r["least"] < _VACUUM * density
-        ):
-            problem = (
-                f"the least density is {r['least'] / density:.1e} of the mean: there is "
-                "vacuum in the cell, and the electrons of the cell over its volume are not "
-                "the density of the uniform gas that kinetic='wt' refers to. Give "
-                "reference_density, the valence electrons per Å³ of the solid"
             )
         if problem is not None:
             self.__kept = []

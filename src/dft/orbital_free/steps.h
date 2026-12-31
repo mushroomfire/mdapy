@@ -191,6 +191,70 @@ struct NonlocalStep {  // h += (5/3) n^(-1/6) v phi; sums phi h
     }
 };
 
+// The nonlocal term of Wang, Govind and Carter, expanded about n* in
+// theta = n / n* - 1: the fields a (1, theta, theta^2 / 2) with a = n^alpha, and
+// with b = n^beta, and the kernels between them. n is phi^2 with kEmpty n* added:
+// the derivative of phi^(2 beta) has no bound at 0, and in a wide vacuum the
+// minimization would stop short of its minimum. A slab of 9 layers changes by
+// less than 1e-6 eV an atom.
+constexpr double kEmpty = 1e-8;
+
+struct CarterField {
+    const double* phi;
+    double* out;
+    double reference, exponent;
+    int order;
+    MDAPY_HD void operator()(std::size_t i, double*) const {
+        const double n = phi[i] * phi[i] + kEmpty * reference, theta = n / reference - 1.0;
+        out[i] = std::pow(n, exponent) * (order == 0 ? 1.0 : order == 1 ? theta : 0.5 * theta * theta);
+    }
+};
+
+struct CarterStep {  // the three spectra of one side times the kernels, for the other side
+    Grid grid;
+    const double *lindhard, *kernel;  // G; w and eta w' of each wave
+    double* c[3];
+    MDAPY_HD void operator()(std::size_t i, double*) const {
+        const CarterKernels k(kernel[2 * i], kernel[2 * i + 1], lindhard[i]);
+        const double scale = kThomasFermi / static_cast<double>(grid.points);
+        for (int j = 0; j < 2; ++j) {
+            const std::size_t at = 2 * i + static_cast<std::size_t>(j);
+            const double x = scale * c[0][at], y = scale * c[1][at], z = scale * c[2][at];
+            c[0][at] = k.k0 * x + k.k1 * y + k.k11 * z;
+            c[1][at] = k.k1 * x + k.k12 * y;
+            c[2][at] = k.k11 * x;
+        }
+    }
+};
+
+// h += phi v times the derivative of the field of an order by n; sums phi h and
+// the energy, the field times v
+struct CarterPotential {
+    const double *phi, *v;
+    double* h;
+    double reference, exponent;
+    int order;
+    MDAPY_HD void operator()(std::size_t i, double* sum) const {
+        const double n = phi[i] * phi[i] + kEmpty * reference, x = n / reference, theta = x - 1.0;
+        const double power = std::pow(n, exponent);
+        const double field = order == 0 ? 1.0 : order == 1 ? theta : 0.5 * theta * theta;
+        const double slope = exponent * field + (order == 0 ? 0.0 : order == 1 ? x : theta * x);
+        h[i] += phi[i] * power / n * slope * v[i];
+        sum[0] += phi[i] * h[i];
+        sum[1] += power * field * v[i];
+    }
+};
+
+struct CarterWaves {  // w and eta w' of each wave
+    Grid grid;
+    CarterTable table;
+    double diameter;  // 2 kF
+    double* out;
+    MDAPY_HD void operator()(std::size_t i, double*) const {
+        out[2 * i] = table(i == 0 ? 0.0 : std::sqrt(grid.wave(i).g2) / diameter, out[2 * i + 1]);
+    }
+};
+
 struct LindhardWaves {  // G(eta) of each wave
     Grid grid;
     double diameter;  // 2 kF
@@ -230,6 +294,61 @@ struct Precondition {
         c[2 * i] *= k;
         c[2 * i + 1] *= k;
     }
+};
+
+// The preconditioner that follows the density, for cells with vacuum: the inverse
+// of D + 2 phi C phi, D the kinetic response of the uniform gas and C the Coulomb
+// potential, by Woodbury's formula with the inverse M of g^2 / (8 pi) + n0 / D in
+// place of the inverse of 1 / (2 C) + phi 1/D phi, in the form
+//   (1 - S) 1/D (1 - S)^T + 1/D phi M (g^2 / 8 pi) M phi 1/D,  S = 1/D phi M phi,
+// which is positive for any positive M
+struct Screen {
+    Response response;
+    MDAPY_HD double kinetic(std::size_t i, double g2) const {  // 1 / D
+        const double eta2 = g2 / (4.0 * response.fermi * response.fermi);
+        return 0.5 / (response.density *
+                      (kPi * kPi / response.fermi * (response.lindhard[i] + 3.0 * eta2 + 1.0) + response.hot));
+    }
+    MDAPY_HD double inner(std::size_t i, double g2) const {  // M
+        return 1.0 / (g2 / (8.0 * kPi) + response.density * kinetic(i, g2));
+    }
+};
+
+struct ScreenWaves {  // out = c / D
+    Screen screen;
+    const double* c;
+    double* out;
+    MDAPY_HD void operator()(std::size_t i, double*) const {
+        const double k = screen.kinetic(i, screen.response.grid.wave(i).g2);
+        out[2 * i] = k * c[2 * i];
+        out[2 * i + 1] = k * c[2 * i + 1];
+    }
+};
+
+struct ScreenInner {  // u and out: M u
+    Screen screen;
+    double *u, *out;
+    MDAPY_HD void operator()(std::size_t i, double*) const {
+        const double m = screen.inner(i, screen.response.grid.wave(i).g2);
+        for (std::size_t k = 2 * i; k < 2 * i + 2; ++k) out[k] = u[k] = m * u[k];
+    }
+};
+
+struct ScreenOuter {  // z = M (g^2 / (8 pi) u - z)
+    Screen screen;
+    const double* u;
+    double* z;
+    MDAPY_HD void operator()(std::size_t i, double*) const {
+        const double g2 = screen.response.grid.wave(i).g2, m = screen.inner(i, g2);
+        for (std::size_t k = 2 * i; k < 2 * i + 2; ++k) z[k] = m * (g2 / (8.0 * kPi) * u[k] - z[k]);
+    }
+};
+
+struct Times {  // x = a phi x
+    const double* phi;
+    double* x;
+    double a;
+    MDAPY_HD void operator()(std::size_t i, double*) const { x[i] *= a * phi[i]; }
 };
 
 struct Estimate {  // sums <r|P|r>
@@ -618,6 +737,41 @@ struct KernelStrain {  // of Wang and Teter; follows: n0 = N / V goes with the c
         const double x = 0.8 * kThomasFermi * w.weight * grid.volume * scale * scale *
                          (c[2 * i] * c[2 * i] + c[2 * i + 1] * c[2 * i + 1]);
         add_strain(sum, w.g, x * (-2.0 / 3.0 * k + (follows ? slope / 3.0 : 0.0)), -x * slope / w.g2);
+    }
+};
+
+struct CarterStrain {  // of Wang, Govind and Carter; the spectra of both sides
+    Grid grid;
+    CarterTable table;
+    const double *a[3], *b[3];
+    double diameter;
+    bool follows;
+    MDAPY_HD void operator()(std::size_t i, double* sum) const {
+        if (i == 0) return;
+        const Wave w = grid.wave(i);
+        const double eta = std::sqrt(w.g2) / diameter;
+        double d, g_slope;
+        const double value = table(eta, d), g = lindhard(eta, &g_slope);
+        const CarterKernels k(value, d, g), s = CarterKernels::slopes(value, d, g, g_slope);
+        double p[3][3];  // the products of the fields
+        for (int m = 0; m < 3; ++m)
+            for (int n = 0; n < 3; ++n) p[m][n] = a[m][2 * i] * b[n][2 * i] + a[m][2 * i + 1] * b[n][2 * i + 1];
+        const double scale = 1.0 / static_cast<double>(grid.points);
+        const double x = kThomasFermi * w.weight * grid.volume * scale * scale;
+        const double one = p[0][1] + p[1][0], two = p[0][2] + p[2][0];
+        const double total = k.k0 * p[0][0] + k.k1 * one + k.k11 * two + k.k12 * p[1][1];
+        const double slope = s.k0 * p[0][0] + s.k1 * one + s.k11 * two + s.k12 * p[1][1];
+        double whole = -2.0 / 3.0 * total;
+        if (follows) {
+            whole += slope / 3.0;
+        } else {
+            // n* does not go with the cell, so that theta changes: d theta = -(1 + theta) d ln V, of
+            // the fields -(f0 + f1) and -(f1 + 2 f2)
+            const double by_one = 2.0 * p[0][0] + one, by_two = one + 2.0 * two;
+            const double cross = one + 2.0 * p[1][1];
+            whole -= k.k1 * by_one + k.k11 * by_two + k.k12 * cross;
+        }
+        add_strain(sum, w.g, x * whole, -x * slope / w.g2);
     }
 };
 

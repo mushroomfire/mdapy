@@ -28,7 +28,7 @@ constexpr double kReduced = 38.283120002509224;       // 4 (3 pi^2)^(2/3): s^2 =
 constexpr double kLkt = 1.3;                          // a of LKT
 constexpr double kLeast = 1e-24;                      // the density below which a point is empty
 
-enum class Kinetic : int { Gradient = 0, WangTeter = 1, Lkt = 3 };
+enum class Kinetic : int { Gradient = 0, WangTeter = 1, WangGovindCarter = 2, Lkt = 3 };
 
 // f of a point, its derivatives by n and sigma, and T df/dT
 struct Density {
@@ -269,6 +269,70 @@ MDAPY_HD double lindhard(double eta, double* slope = nullptr) {
     if (slope != nullptr) *slope = 18.0 * yd / q - 54.0 * d * y * (d + yd) / (q * q);
     return -9.0 * d / q - 1.0;
 }
+
+// The kernel w(eta) of Wang, Govind and Carter (Phys. Rev. B 60, 16350, 1999) over C, with
+// alpha, beta = (5 +- sqrt 5) / 6 and gamma = 2.7, the bounded solution of
+//   eta^2 w'' + (gamma - 9) eta w' + 20 w = 20 G(eta).
+// Between the ends of the table, in ln eta, by cubic Hermite polynomials (rows
+// of w, its slope and its second derivative by ln eta); below it as eta^2,
+// above it by the series in 1 / eta^2 whose coefficients follow the rows.
+constexpr double kAlpha = 1.2060113295832983, kBeta = 0.46065533708336838, kGamma = 2.7;
+constexpr int kCarterSeries = 24;
+
+struct CarterTable {
+    const double* rows = nullptr;
+    int count = 0;
+    double first = 0.0, step = 0.0;
+
+    // w and eta w'
+    MDAPY_HD double operator()(double eta, double& slope) const {
+        slope = 0.0;
+        if (!(eta > 0.0)) return 0.0;
+        const double at = (std::log(eta) - first) / step;
+        if (at >= count - 1) {
+            const double y = 1.0 / (eta * eta), *c = rows + 3 * count;
+            double w = 0.0;
+            for (int k = kCarterSeries - 1; k >= 0; --k) {
+                w = w * y + c[k];
+                slope = slope * y - 2.0 * k * c[k];
+            }
+            return w;
+        }
+        if (at <= 0.0) {
+            const double x = eta * std::exp(-first);
+            slope = rows[1] * x * x;
+            return rows[0] * x * x;
+        }
+        const int i = static_cast<int>(at);
+        const double u = at - i, v = 1.0 - u, *p = rows + 3 * i, *q = p + 3;
+        auto value = [&](int k) {
+            return v * v * ((1.0 + 2.0 * u) * p[k] + u * step * p[k + 1]) +
+                   u * u * ((3.0 - 2.0 * u) * q[k] - v * step * q[k + 1]);
+        };
+        slope = value(1);
+        return value(0);
+    }
+};
+
+// The kernels of the expansion about n* to the second order in n / n* - 1, all
+// over C, from w, d = eta w' and G: of 1 and 1, of 1 and theta, of 1 and
+// theta^2 / 2, and of theta and theta
+struct CarterKernels {
+    double k0, k1, k11, k12;
+
+    MDAPY_HD CarterKernels(double w, double d, double g) {
+        const double second = 20.0 * (g - w) + (9.0 - kGamma) * d;  // eta^2 w''
+        k0 = w;
+        k1 = -d / 6.0;
+        k11 = (second + (7.0 - kGamma) * d) / 36.0;
+        k12 = (second + (1.0 + kGamma) * d) / 36.0;
+    }
+    // eta times their derivatives, with that of G
+    MDAPY_HD static CarterKernels slopes(double w, double d, double g, double g_slope) {
+        const double second = 20.0 * (g - w) + (9.0 - kGamma) * d;
+        return {d, second + d, g_slope};
+    }
+};
 
 constexpr int kOrder = 10;  // of the B-splines
 

@@ -2940,7 +2940,8 @@ is on [the page of the calculator](orbital-free.md#what-each-functional-is-good-
 | the kinetic, electrostatic and external energies of a density in an oblique cell, on grids of even and odd numbers of points | sums over all points and waves written with NumPy | 1e-9, the external energy and the ions 2e-6 (hartree) |
 | the potential of every functional | differences of energies | 3e-8, relative |
 | the forces and the six components of the virial at the minimum | differences of energies | 1e-7 hartree/bohr; 3e-6 hartree |
-| the second derivative of `"wt"` with a small wave in the uniform gas | Lindhard's response at four wave lengths | 2e-6, relative |
+| the second derivative of `"wt"` and `"wgc"` with a small wave in the uniform gas | Lindhard's response at four wave lengths | 2e-6, relative |
+| the nonlocal energy of `"wgc"` | a sum over all pairs of points with the kernel at the density of each pair | what differs is of the third order in the density, as the expansion leaves out |
 | the free energy and the entropy of the uniform gas, for k<sub>B</sub>T from 1e-4 to 1e4 hartree | Fermi integrals summed numerically | 1e-7 and 1e-5, relative |
 | −TS of a crystal at its minimum | T times the difference of free energies of two temperatures | 1e-6, relative |
 
@@ -2966,3 +2967,10 @@ distorted cell of four atoms.
 They took the parametrization of Perdew and Zunger for the correlation of the electron gas, MDAPY
 that of Perdew and Wang. This moves the energy of the crystal by 0.027 eV per atom, and the lattice
 constant and the bulk modulus by no more than 1e-4 Å and 0.1 GPa.
+
+For `"wgc"`, Qiu et al. give a vacancy of 0.7947 eV, and MDAPY 0.793 eV with 107 atoms.
+**The lattice constants differ**: theirs is 3.9725 Å, that of MDAPY 3.9690 Å. We do not know
+why. In MDAPY the volume of zero pressure is that of least energy. A finer grid, another γ
+between 2.2 and 3.2 and a fixed reference density do not give their number. It is found when
+the virial leaves out how the expansion about the reference density changes with the volume,
+but the vacancy at that lattice constant is then 0.800 eV, farther from theirs.

@@ -20,8 +20,6 @@
   grains. `DiffractionContrast` follows a few beams through a sample of millions of atoms, on the
   processor and on NVIDIA and AMD GPUs, and its `ContrastWave` returns bright-field, dark-field and
   weak-beam images, with the absorption by the vibrations of the atoms.
-- Changed: in transmission and scanning transmission electron microscopy, the phase shift of a tilted
-  beam includes its longer path through the sample, one over the cosine of the tilt.
 - New: `mdapy.elements.electron_form_factors` takes `parametrization="lobato"`, the scattering factors
   of [Lobato et al. (2026)](../reference/references.md#lobato2026) for H to Og at any angle.
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128

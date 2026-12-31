@@ -439,8 +439,10 @@ class DiffractionContrast:
         if roll is None:
             self.roll = self.__best_roll()
         else:
-            if not _finite(roll):
-                raise InvalidParameter(f"roll must be an angle in mrad, not {roll!r}")
+            if not _finite(roll) or abs(roll) > _STEEPEST:
+                raise InvalidParameter(
+                    f"roll must be an angle of at most {_STEEPEST:.0f} mrad, not {roll!r}"
+                )
             self.roll = float(roll)
         self.__incident = self.__beam(self.roll)
         steepest = 1e3 * math.asin(

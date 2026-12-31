@@ -53,3 +53,9 @@
 ::: mdapy.properties.electronic.electronic_stopping
 
 ::: mdapy.properties.electronic.StoppingPower
+
+::: mdapy.properties.electronic.laser_excitation
+
+::: mdapy.properties.electronic.LaserPulse
+
+::: mdapy.properties.electronic.LaserExcitation

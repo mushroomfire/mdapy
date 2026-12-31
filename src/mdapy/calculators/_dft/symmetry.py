@@ -21,6 +21,7 @@ with time reversal. By them:
     operation on Cartesian vectors;
   - the forces on J the average of C F_I, the stress of C s C^T."""
 
+import itertools
 import math
 from dataclasses import dataclass
 
@@ -95,6 +96,83 @@ def fft_factors(symmetry: Symmetry) -> tuple[int, int, int]:
                     factors[i] = math.lcm(factors[i], d)
                     break
     return tuple(factors)
+
+
+def _part(symmetry: Symmetry, keep) -> Symmetry:
+    """The operations of the indices or the mask keep."""
+    return Symmetry(
+        symmetry.rotations[keep], symmetry.translations[keep], symmetry.cartesian[keep],
+        symmetry.atoms[keep], symmetry.reversals[keep],
+    )  # fmt: skip
+
+
+def keeping(symmetry: Symmetry, vectors) -> Symmetry:
+    """The operations that leave each of the Cartesian vectors (M, 3) as it
+    is, as those of a crystal in a uniform field along them; they are a
+    group."""
+    vectors = np.asarray(vectors, dtype=float).reshape(-1, 3)
+    size = np.abs(vectors).max(initial=0.0)
+    turned = np.einsum("kij,mj->kmi", symmetry.cartesian, vectors)
+    return _part(
+        symmetry, np.abs(turned - vectors).max(axis=(1, 2), initial=0.0) <= 1e-5 * size
+    )
+
+
+def _onto_itself(symmetry: Symmetry, counts, offset) -> np.ndarray:
+    """Whether the transposed rotation of each operation takes the mesh of
+    k-points (j + offset) / counts to itself modulo the reciprocal vectors,
+    (K,) bool."""
+    counts, offset = np.asarray(counts, dtype=float), np.asarray(offset, dtype=float)
+    # with k = (j + offset) / counts, counts R^T k - offset is whole for every
+    # j: W = counts R^T / counts whole, and (W - 1) offset too
+    w = np.transpose(symmetry.k_rotations(), (0, 2, 1)) * (
+        counts[:, None] / counts[None]
+    )
+    moved = w @ offset - offset
+    return (np.abs(w - np.round(w)).max(axis=(1, 2)) < 1e-9) & (
+        np.abs(moved - np.round(moved)).max(axis=1) < 1e-9
+    )
+
+
+def on_mesh(symmetry: Symmetry, counts, offset) -> Symmetry:
+    """The operations that take the mesh of k-points of three counts and an
+    offset in steps, as monkhorst_pack makes it, to itself; they are a
+    group."""
+    return _part(symmetry, _onto_itself(symmetry, counts, offset))
+
+
+def half_step(symmetry: Symmetry, counts) -> tuple[float, float, float]:
+    """The offset of a mesh of three counts, half a step along as many
+    reciprocal vectors as leave it a three-fold axis where the mesh through
+    Gamma has one: all three in cubic crystals, the axis alone in hexagonal
+    ones. Of several with as many, that of the most operations. In the
+    primitive cells of face-centred crystals no mesh but that through Gamma
+    has all the operations: the shifted one keeps those of one [111], and
+    completed adds the images under the others."""
+
+    def score(offset):
+        kept = _onto_itself(symmetry, counts, offset)
+        threefold = bool((kept & (np.abs(traces) == 0)).any())
+        return threefold, sum(offset), int(kept.sum())
+
+    # of a proper or improper three-fold rotation the trace is 0
+    traces = np.trace(symmetry.rotations, axis1=1, axis2=2)
+    return max(itertools.product((0.5, 0.0), repeat=3), key=score)
+
+
+def completed(kpoints, rotations) -> tuple[np.ndarray, np.ndarray]:
+    """The mesh kpoints (K, 3) with its images under the transposed rotations
+    of a group, which then take it to itself: the distinct points modulo the
+    reciprocal vectors, those of kpoints first, and their weights adding up to
+    one, of how often each is met."""
+    kpoints = np.asarray(kpoints, dtype=float)
+    images = np.concatenate([kpoints, *(kpoints @ r for r in rotations)])
+    images -= np.floor(images + 0.5 + 1e-9)
+    keys = np.round(images * 1e6).astype(np.int64)
+    _, first, place = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+    times = np.bincount(place.reshape(-1)[len(kpoints) :], minlength=len(first))
+    order = np.argsort(first)
+    return images[first[order]], times[order] / times.sum()
 
 
 def on_grid(symmetry: Symmetry, grid) -> Symmetry:

@@ -4071,7 +4071,9 @@ class DFT(Calculator):
         out *= HARTREE * BOHR
         return e, out
 
-    def _real_time(self, system: System) -> dict[str, Any]:
+    def _real_time(
+        self, system: System, field: np.ndarray | None = None, shift: bool = False
+    ) -> dict[str, Any]:
         """What a run in real time takes of a system, checked, before any
         computation.
 
@@ -4079,6 +4081,15 @@ class DFT(Calculator):
         ----------
         system : System
             As for ``compute``.
+        field : numpy.ndarray, optional
+            (M, 3) float64 vectors that a uniform vector potential keeps to,
+            for atoms at rest: the k-points are then those that the operations
+            of the crystal that leave them as they are cannot make, and an
+            electron temperature is taken. Default none, for moving atoms on
+            the whole mesh.
+        shift : bool, optional
+            With field, the mesh of k-points shifted by half a step where the
+            symmetry of the crystal stays. Default False.
 
         Returns
         -------
@@ -4095,6 +4106,7 @@ class DFT(Calculator):
             what the propagation lacks.
         """
         from mdapy.calculators._dft import scf, upf
+        from mdapy.calculators._dft import symmetry as symmetries
 
         if "element" not in system.table.columns:
             raise MissingProperty("DFT needs the element column")
@@ -4124,7 +4136,13 @@ class DFT(Calculator):
             "rescue": self.rescue,
             "dipole_correction": self.dipole_correction is not None,
             "charge": self.charge != 0.0,
-            "electron_temperature": self.electron_temperature is not None,
+            "electron_temperature": self.electron_temperature is not None
+            and field is None,
+            # the electrons above the bands are then a free gas of the calculator
+            f"an electron temperature of {_GAS_FROM / units.BOLTZMANN:.0f} K or more": self.electron_temperature
+            is not None
+            and field is not None
+            and self.sigma >= _GAS_FROM,
             "an ecutrho above 4 encut": self.ecutrho is not None
             and self.ecutrho > 4 * self.encut * (1 + 1e-12),
             "comm": self.comm is not None and self.comm.Get_size() > 1,
@@ -4154,11 +4172,32 @@ class DFT(Calculator):
             None if moments is None else np.asarray(moments).tolist(),
             np.round(cell, 10).tolist(), np.round(fractional, 10).tolist(),
         ]  # fmt: skip
+        kinds = [species.index(e) for e in elements]
+        offset, group, points = (0.0, 0.0, 0.0), None, None
+        if field is not None:
+            crystal = symmetries.operations(cell, fractional, kinds, moments)
+            if shift:
+                offset = symmetries.half_step(crystal, mesh)
+            # those that keep the field and the mesh through Gamma; the shifted
+            # one with its images under them, which are as many irreducible ones
+            group = symmetries.on_mesh(
+                symmetries.keeping(crystal, field), mesh, (0.0, 0.0, 0.0)
+            )
+            full = loader.module().monkhorst_pack(list(mesh), list(offset), False)[0]
+            points, weights = symmetries.completed(full, group.k_rotations())
+            if symmetries.wanted(self.symmetry):
+                owner = symmetries.stars(points, group.k_rotations(), False)
+                weights = np.bincount(owner, weights)[np.unique(owner)]
+                points = points[np.unique(owner)]
+            else:
+                group = None
+            points = (np.ascontiguousarray(points), np.ascontiguousarray(weights))
+            parts += [offset, None if group is None else group.rotations.tolist()]
         return {
             "cell": np.ascontiguousarray(cell),
             "positions": np.ascontiguousarray(fractional),
-            "kinds": [species.index(e) for e in elements],
-            "pseudos": pseudos, "mesh": mesh, "options": options,
+            "kinds": kinds, "pseudos": pseudos, "mesh": mesh, "options": options,
+            "offset": offset, "symmetry": group, "points": points,
             "key": hashlib.sha256(json.dumps(parts).encode()).hexdigest(),
         }  # fmt: skip
 
@@ -4166,8 +4205,9 @@ class DFT(Calculator):
         self, taken: dict[str, Any], on_step: Any = None
     ) -> dict[str, Any]:
         """The ground state that a run in real time starts from, on the whole
-        mesh of k-points: with a moving atom neither the symmetry of the
-        crystal nor that of k and -k holds.
+        mesh of k-points, as with a moving atom neither the symmetry of the
+        crystal nor that of k and -k holds; in a field on those that the
+        operations that keep it leave.
 
         Parameters
         ----------
@@ -4196,20 +4236,48 @@ class DFT(Calculator):
 
         self.__select_device()
         _dft = loader.module()
-        kpoints, weights = _dft.monkhorst_pack(list(taken["mesh"]), [0.0] * 3, False)
+        group = taken["symmetry"]
+        kpoints, weights = taken["points"] or _dft.monkhorst_pack(
+            list(taken["mesh"]), [0.0] * 3, False
+        )
         state = _dft.State()
+        options, tries = dict(taken["options"]), 1
+        volume = abs(float(np.linalg.det(taken["cell"]))) * BOHR**3
+        reach = self.sigma * math.log(1.0 / _TOP_OCCUPATION)
+        hot = self.electron_temperature is not None and self.bands is None
+        if hot:
+            electrons = sum(taken["pseudos"][s].valence for s in taken["kinds"])
+            options["bands"] = max(
+                _hot_bands(electrons, volume, reach),
+                scf.bands_by_default(electrons, self.smearing, options["magmoms"]),
+            )
 
         def step(number, energy, accuracy, *_):
             on_step(number, energy * HARTREE, accuracy * HARTREE)
 
         try:
-            r = scf.run(
-                taken["cell"], taken["positions"], taken["kinds"], taken["pseudos"],
-                self.encut / HARTREE, density_cutoff=4 * self.encut / HARTREE,
-                kpoints=np.ascontiguousarray(kpoints), weights=np.ascontiguousarray(weights),
-                symmetry=False, gamma=False, stress=False, state=state,
-                on_step=None if on_step is None else step, **taken["options"],
-            )  # fmt: skip
+            while True:
+                r = scf.run(
+                    taken["cell"], taken["positions"], taken["kinds"], taken["pseudos"],
+                    self.encut / HARTREE, density_cutoff=4 * self.encut / HARTREE,
+                    kpoints=np.ascontiguousarray(kpoints), weights=np.ascontiguousarray(weights),
+                    symmetry=False if group is None else group, gamma=False, stress=False,
+                    state=state, on_step=None if on_step is None else step, **options,
+                )  # fmt: skip
+                top = float(r["top_occupation"])
+                if not (hot and r["converged"]) or top <= _TOP_OCCUPATION:
+                    break
+                if tries == _HOT_TRIES:
+                    raise CalculationFailed(
+                        f"{r['bands']} bands still leave {top:.1e} of a full band in the "
+                        f"highest at an electron temperature of {self.electron_temperature:g} K"
+                    )
+                options["bands"] = _more_hot_bands(
+                    int(r["bands"]), np.asarray(r["eigenvalues"]) * HARTREE,
+                    float(r["fermi"]) * HARTREE, volume, reach,
+                )  # fmt: skip
+                tries += 1
+                state = _dft.State()
         except MemoryError as error:
             raise MemoryError(
                 self.__out_of_memory(
@@ -4233,10 +4301,11 @@ class DFT(Calculator):
         return out
 
     def _propagation(
-        self, taken: dict[str, Any], ground: dict[str, Any], velocities: np.ndarray
-    ) -> Any:
+        self, taken: dict[str, Any], ground: dict[str, Any], velocities: np.ndarray,
+        largest: float = 0.0,
+    ) -> Any:  # fmt: skip
         """The electrons of a ground state in real time, the atoms moving
-        at constant velocities.
+        at constant velocities, or at rest in a vector potential.
 
         Parameters
         ----------
@@ -4246,6 +4315,8 @@ class DFT(Calculator):
             Of ``_real_time_ground``.
         velocities : numpy.ndarray
             (N, 3) float64 in bohr per atomic unit of time.
+        largest : float64, optional
+            The largest vector potential of the run in atomic units. Default 0.
 
         Returns
         -------
@@ -4261,6 +4332,7 @@ class DFT(Calculator):
             ground, self.encut / HARTREE, 4 * self.encut / HARTREE,
             bands=[ground[f"bands_{i}"] for i in range(rows)],
             functional=taken["options"]["functional"], kernels=self.kernels,
+            field=largest, symmetry=taken["symmetry"],
         )  # fmt: skip
 
     def _force_theorem(

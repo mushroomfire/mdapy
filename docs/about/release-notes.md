@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- [`DFT`](../dft/dft.md) takes boxes that are not periodic along a vector where the atoms leave at least
+  10 Å empty, with one k-point along it. `phonons`, `elastic_constants` and `quasi_harmonic` of a
+  [sheet](../properties/sheets.md#with-dft) can therefore use it, also with `electrons=True`.
 - New: `thermal_conductivity` and `line_shapes` accept
   [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
   the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or

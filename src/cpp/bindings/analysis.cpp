@@ -31,7 +31,6 @@
 #include "analysis/geometry.h"
 #include "analysis/isosurface.h"
 #include "analysis/level_surfaces.h"
-#include "analysis/multislice.h"
 #include "analysis/nufft.h"
 #include "analysis/nye_tensor.h"
 #include "analysis/phonon_scattering.h"
@@ -48,6 +47,7 @@
 #include "bindings/control.h"
 #include "bindings/frames.h"
 #include "bindings/list_view.h"
+#include "bindings/multislice.h"
 #include "core/buffer.h"
 #include "core/parallel.h"
 
@@ -1283,65 +1283,13 @@ nb::tuple wave_densities_at(Positions3 positions, Matrix3 matrix, Types type, in
 }
 
 
-using Spectra = nb::ndarray<const std::complex<double>, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
-using Spectrum = nb::ndarray<const std::complex<double>, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
-using Cube = nb::ndarray<const double, nb::ndim<3>, nb::c_contig, nb::device::cpu>;
-using Table4 = nb::ndarray<const double, nb::shape<-1, 4>, nb::c_contig, nb::device::cpu>;
-
-// A Multislice of a precision: the reach of the waves from the shape of factors,
-// (elements, 2 reach_y + 1, 2 reach_x + 1), the planes from the offsets.
 template <class Real>
-std::unique_ptr<analysis::Multislice<Real>> make_multislice(int nx, int ny, Types limits,
-                                                            Types fine_limits, Cube factors, int width, double beta,
-                                                            Values x, Values y, Values weights,
-                                                            Offsets offsets, Spectrum propagator) {
-    analysis::SliceSample s{};
-    s.nx = nx;
-    s.ny = ny;
-    s.elements = static_cast<int>(factors.shape(0));
-    s.reach_y = static_cast<int>(factors.shape(1) / 2);
-    s.reach_x = static_cast<int>(factors.shape(2) / 2);
-    s.atoms = static_cast<std::int64_t>(x.shape(0));
-    const auto blocks = static_cast<std::int64_t>(offsets.shape(0)) - 1;
-    if (s.elements < 1 || factors.shape(1) % 2 != 1 || factors.shape(2) % 2 != 1 || nx <= 3 * s.reach_x ||
-        ny <= 3 * s.reach_y || blocks < 1 || blocks % s.elements != 0 ||
-        static_cast<int>(limits.shape(0)) != s.reach_x + 1 ||
-        fine_limits.shape(0) != factors.shape(2) || y.shape(0) != x.shape(0) ||
-        weights.shape(0) != x.shape(0) || width < 2 || width > std::min(nx, ny) ||
-        static_cast<int>(propagator.shape(0)) != 2 * s.reach_y + 1 ||
-        static_cast<int>(propagator.shape(1)) != 2 * s.reach_x + 1) {
-        throw std::invalid_argument("multislice: the shape of the arrays");
-    }
-    for (std::size_t h = 0; h < limits.shape(0); ++h) {
-        if (limits.data()[h] < 0 || limits.data()[h] > s.reach_y) {
-            throw std::invalid_argument("multislice: the limits of the waves");
-        }
-    }
-    for (std::size_t h = 0; h < fine_limits.shape(0); ++h) {
-        if (fine_limits.data()[h] < 0 || fine_limits.data()[h] > 2 * s.reach_y) {
-            throw std::invalid_argument("multislice: the limits of the potential");
-        }
-    }
-    for (std::int64_t b = 0; b < blocks; ++b) {
-        if (offsets.data()[b + 1] < offsets.data()[b]) {
-            throw std::invalid_argument("multislice: the offsets");
-        }
-    }
-    if (offsets.data()[0] != 0 || offsets.data()[blocks] != s.atoms) {
-        throw std::invalid_argument("multislice: the offsets");
-    }
-    s.limits = limits.data();
-    s.fine_limits = fine_limits.data();
-    s.planes = static_cast<int>(blocks / s.elements);
-    s.factors = factors.data();
-    s.width = width;
-    s.beta = beta;
-    s.x = x.data();
-    s.y = y.data();
-    s.weights = weights.data();
-    s.offsets = offsets.data();
-    s.propagator = propagator.data();
-    return std::make_unique<analysis::Multislice<Real>>(s);
+std::unique_ptr<analysis::Multislice<Real>> make_multislice(
+    int nx, int ny, Indices1 limits, Indices1 fine_limits, Cube factors, int width, double beta,
+    Reals x, Reals y, Reals weights, Offsets1 offsets, Spectrum propagator) {
+    return std::make_unique<analysis::Multislice<Real>>(
+        slice_sample(nx, ny, limits, fine_limits, factors, width, beta, x, y, weights, offsets,
+                     propagator));
 }
 
 template <class Real>
@@ -1350,8 +1298,7 @@ void bind_multislice(nb::module_& m, const char* name) {
     nb::class_<Kernel>(m, name)
         .def(nb::new_(&make_multislice<Real>), nb::kw_only(), nb::arg("nx"), nb::arg("ny"),
              nb::arg("limits"), nb::arg("fine_limits"), nb::arg("factors"), nb::arg("width"),
-             nb::arg("beta"),
-             nb::arg("x"), nb::arg("y"), nb::arg("weights"), nb::arg("offsets"),
+             nb::arg("beta"), nb::arg("x"), nb::arg("y"), nb::arg("weights"), nb::arg("offsets"),
              nb::arg("propagator"))
         .def(
             "load",
@@ -1392,22 +1339,12 @@ void bind_multislice(nb::module_& m, const char* name) {
 
 // The image of a spectrum (2 reach_y + 1, 2 reach_x + 1) on ny x nx points.
 nb::object lens_image(int nx, int ny, Spectrum spectrum, double lx, double ly, double wavelength,
-                      double aperture, Table4 aberrations, Table4 illumination, nb::handle progress,
-                      const CancelToken* cancel) {
+                      double aperture, Quadruples aberrations, Quadruples illumination,
+                      nb::handle progress, const CancelToken* cancel) {
+    const analysis::LensSample lens =
+        lens_sample(nx, ny, spectrum, lx, ly, wavelength, aperture, aberrations, illumination);
     const int reach_y = static_cast<int>(spectrum.shape(0) / 2);
     const int reach_x = static_cast<int>(spectrum.shape(1) / 2);
-    if (spectrum.shape(0) % 2 != 1 || spectrum.shape(1) % 2 != 1 || nx <= 2 * reach_x ||
-        ny <= 2 * reach_y) {
-        throw std::invalid_argument("lens_image: the shape of the spectrum");
-    }
-    const analysis::LensSample lens{lx,
-                                    ly,
-                                    wavelength,
-                                    aperture,
-                                    static_cast<std::int64_t>(aberrations.shape(0)),
-                                    aberrations.data(),
-                                    static_cast<std::int64_t>(illumination.shape(0)),
-                                    illumination.data()};
     const std::size_t shape[2] = {static_cast<std::size_t>(ny), static_cast<std::size_t>(nx)};
     auto* values = new double[shape[0] * shape[1]];
     nb::capsule owner(values, [](void* p) noexcept { delete[] static_cast<double*>(p); });

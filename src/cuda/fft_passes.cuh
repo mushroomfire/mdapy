@@ -281,6 +281,63 @@ __device__ __forceinline__ void run_passes(Cx<R>* shared, const Lines l, const P
     MDAPY_SYNC_BLOCK();
 }
 
+// The step back of a pass of the other sign, but for a factor of the radix: of
+// what forward passes of -Sign left, in their order, this makes the transform of
+// Sign in the natural one when the passes are undone from the last to the first
+// (decimation in time).
+template <class R, int Sign, int Radix, bool PowerOfTwo>
+__device__ __forceinline__ void undo_pass(Cx<R>* shared, const Lines l, const Pass ps,
+                                          const Cx<R>* __restrict__ roots, unsigned valid) {
+    const unsigned items = (l.n / Radix) * l.count;
+    const unsigned d = static_cast<unsigned>(ps.m) * l.sj;
+    for (unsigned w = threadIdx.x; w < items; w += blockDim.x) {
+        const unsigned u = PowerOfTwo ? w >> l.log : __umulhi(w, l.inverse);
+        const unsigned c = PowerOfTwo ? w & (l.count - 1u) : w - u * l.count;
+        if (c >= valid) continue;
+        unsigned k = u, j = 0;
+        if (ps.m > 1) {
+            k = __umulhi(u, ps.inv_m);
+            j = u - k * static_cast<unsigned>(ps.m);
+        }
+        Cx<R>* at = shared + (k * static_cast<unsigned>(ps.length) + j) * l.sj + c * l.sc;
+        Cx<R> x[Radix];
+        x[0] = at[0];
+        const unsigned t = j * static_cast<unsigned>(ps.step);
+#pragma unroll
+        for (int q = 1; q < Radix; ++q) {
+            x[q] = at[q * d];
+            if (ps.m > 1) {
+                Cx<R> root = roots[q * t];
+                if (Sign > 0) root.y = -root.y;
+                x[q] = mul(x[q], root);
+            }
+        }
+        butterfly<R, Sign, Radix>(x);
+#pragma unroll
+        for (int q = 0; q < Radix; ++q) at[q * d] = x[q];
+    }
+}
+
+// Every pass undone, the last first, each after a barrier.
+template <class R, int Sign, bool PowerOfTwo>
+__device__ __forceinline__ void undo_passes(Cx<R>* shared, const Lines l, const Pass* pass, int passes,
+                                            const Cx<R>* __restrict__ roots, unsigned valid) {
+    for (int p = passes - 1; p >= 0; --p) {
+        MDAPY_SYNC_BLOCK();
+        const Pass ps = pass[p];
+        switch (ps.radix) {
+            case 2: undo_pass<R, Sign, 2, PowerOfTwo>(shared, l, ps, roots, valid); break;
+            case 3: undo_pass<R, Sign, 3, PowerOfTwo>(shared, l, ps, roots, valid); break;
+            case 4: undo_pass<R, Sign, 4, PowerOfTwo>(shared, l, ps, roots, valid); break;
+            case 5: undo_pass<R, Sign, 5, PowerOfTwo>(shared, l, ps, roots, valid); break;
+            case 7: undo_pass<R, Sign, 7, PowerOfTwo>(shared, l, ps, roots, valid); break;
+            case 8: undo_pass<R, Sign, 8, PowerOfTwo>(shared, l, ps, roots, valid); break;
+            default: undo_pass<R, Sign, 9, PowerOfTwo>(shared, l, ps, roots, valid); break;
+        }
+    }
+    MDAPY_SYNC_BLOCK();
+}
+
 // The radices of the passes of a line of n points, the largest last (the pass
 // that multiplies by no root); empty if n has another prime than 2, 3, 5, 7.
 inline std::vector<int> radices(int n) {

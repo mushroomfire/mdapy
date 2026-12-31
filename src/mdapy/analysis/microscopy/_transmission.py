@@ -21,7 +21,7 @@ from mdapy.calculators import _gpu
 from mdapy.core.result import Result
 from mdapy.core.system import System
 from mdapy.core.threads import _native_token
-from mdapy.errors import InvalidParameter
+from mdapy.errors import Cancelled, InvalidParameter
 
 _native = _core.analysis
 
@@ -187,7 +187,6 @@ class ExitWave(Result):
         ny, nx = _grid_size(2 * rows - 1), _grid_size(2 * columns - 1)
         k_max = float(max(self.kx[-1], self.ky[-1]))
         illumination = lens._illumination(k_max, self.voltage)
-        module = _native if self.device == "cpu" else _gpu.cuda()
         total = np.zeros((ny, nx))
         frames = len(self.amplitudes)
         for index, amplitudes in enumerate(self.amplitudes):
@@ -196,7 +195,7 @@ class ExitWave(Result):
                 if progress is not None:
                     progress(index * count + done, frames * count)
 
-            total += module.lens_image(
+            total += self.__through(
                 nx=nx,
                 ny=ny,
                 spectrum=np.fft.ifftshift(amplitudes[depth]).astype(np.complex128),
@@ -207,7 +206,7 @@ class ExitWave(Result):
                 aberrations=lens._table(self.wavelength),
                 illumination=illumination,
                 progress=report,
-                cancel=_native_token(cancel),
+                cancel=cancel,
             )
         total /= frames
         shape = (ny, nx)
@@ -234,6 +233,25 @@ class ExitWave(Result):
             axes=self.axes,
             thickness=float(self.thickness[depth]),
         )
+
+    def __through(self, *, illumination, progress, cancel, **arguments) -> np.ndarray:
+        """The sum of the coherent images of the points of the illumination."""
+        if self.device == "cpu":
+            return _native.lens_image(
+                illumination=illumination,
+                progress=progress,
+                cancel=_native_token(cancel),
+                **arguments,
+            )
+        # a GPU is not interrupted: some images at a time
+        count, total = len(illumination), 0.0
+        for first in range(0, count, 64):
+            if cancel is not None and cancel.cancelled:
+                raise Cancelled("the image was cancelled")
+            part = illumination[first : first + 64]
+            total += _gpu.cuda().lens_image(illumination=part, **arguments)
+            progress(first + len(part), count)
+        return total
 
     def __pixels(
         self, image: np.ndarray, shape: tuple[int, int], blur: float, mean: bool

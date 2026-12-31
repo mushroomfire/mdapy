@@ -168,6 +168,8 @@ all analyses are [used in the same way](#how-an-analysis-is-used).
   along a zone axis.
 - **[Transmission electron microscopy](electron-microscopy.md)** Computes high-resolution
   images and diffraction patterns with multiple scattering.
+- **[Scanning transmission electron microscopy](scanning-microscopy.md)** Computes HAADF, ABF
+  and phase images of a focused probe, and 4D-STEM data.
 
 </div>
 

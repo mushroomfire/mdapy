@@ -326,6 +326,7 @@ plugins:
             Powder diffraction: 粉末衍射
             Electron diffraction: 电子衍射
             Transmission electron microscopy: 透射电子显微术
+            Scanning transmission electron microscopy: 扫描透射电子显微术
             Defects and deformation: 缺陷与变形
             Dislocation analysis: 位错分析
             Dislocation cores: 位错芯
@@ -932,6 +933,7 @@ nav:
           - Powder diffraction: analysis/powder-diffraction.md
           - Electron diffraction: analysis/electron-diffraction.md
           - Transmission electron microscopy: analysis/electron-microscopy.md
+          - Scanning transmission electron microscopy: analysis/scanning-microscopy.md
       - Defects and deformation:
           - Dislocation analysis: analysis/dislocations.md
           - Dislocation cores: analysis/dislocation-cores.md

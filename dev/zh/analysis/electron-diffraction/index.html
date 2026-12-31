@@ -16,7 +16,7 @@
         <link rel="prev" href="../powder-diffraction/">
       
       
-        <link rel="next" href="../dislocations/">
+        <link rel="next" href="../electron-microscopy/">
       
       
         
@@ -1364,6 +1364,8 @@
       
         
       
+        
+      
     
     
     
@@ -1646,6 +1648,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electron-microscopy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    透射电子显微术
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2545,7 +2575,7 @@ t / 2,
 I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
 \mathbf r_j} \Big|^2, \qquad s = \frac{|\mathbf K|}{2} = \frac{\sin\theta}{\lambda},
 \]</div>
-<p>其中 <span class="arithmatex">\(f_j\)</span> 是原子 <span class="arithmatex">\(j\)</span> 的电子散射因子（<a href="../../reference/references/#peng1996">Peng 等 1996</a>）。这是运动学强度，即每个电子只散射一次。电子经电压 <span class="arithmatex">\(U\)</span> 加速后，波长由相对论公式 <span class="arithmatex">\(\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}\)</span> 给出。</p>
+<p>其中 <span class="arithmatex">\(f_j\)</span> 是原子 <span class="arithmatex">\(j\)</span> 的电子散射因子（<a href="../../reference/references/#peng1996">Peng 等 1996</a>）。这是运动学强度，即每个电子只散射一次。<a href="../electron-microscopy/">透射电子显微术</a>则包含多次散射。电子经电压 <span class="arithmatex">\(U\)</span> 加速后，波长由相对论公式 <span class="arithmatex">\(\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}\)</span> 给出。</p>
 <p>所用的方法见 <a href="../../reference/references/#coleman2013">Coleman、Spearot 和 Capolungo (2013)</a>。LAMMPS 的 <code>compute saed</code> 使用相同的散射因子；对于正交盒子，它使用的矢量也相同，它的 <code>dR_Ewald</code> 相当于这里厚度的一半。两者的结果在舍入误差内一致。</p>
 <div class="admonition quote">
 <p class="admonition-title">请引用</p>
@@ -2553,9 +2583,10 @@ I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
 </div>
 <h2 id="see-also">另见<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../electron-microscopy/">透射电子显微术</a>计算随厚度变化的花样、会聚束花样和像。</li>
 <li><a href="../powder-diffraction/">粉末衍射</a>计算粉末的 X 射线或中子衍射图。</li>
 </ul>
-<!-- translated from f80e02bd01fd -->
+<!-- translated from f42207a4719e -->
 
 
 
@@ -2608,13 +2639,13 @@ I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
         
         
           
-          <a href="../dislocations/" class="md-footer__link md-footer__link--next" aria-label="下一页: 位错分析">
+          <a href="../electron-microscopy/" class="md-footer__link md-footer__link--next" aria-label="下一页: 透射电子显微术">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                位错分析
+                透射电子显微术
               </div>
             </div>
             <div class="md-footer__button md-icon">

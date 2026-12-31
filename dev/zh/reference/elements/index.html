@@ -1938,8 +1938,8 @@
 <td>H 到 Cf 的 X 射线形状因子，单位为电子数，散射矢量 <code>q</code> 从 0 到 75.40 1/Å</td>
 </tr>
 <tr>
-<td><code>electron_form_factors(elements, q)</code></td>
-<td>H 到 Cf 的电子形状因子，单位 Å，<code>q</code> 从 0 到 25.13 1/Å</td>
+<td><code>electron_form_factors(elements, q, *, parametrization="peng")</code></td>
+<td>电子形状因子，单位 Å，散射矢量 <code>q</code> = 2π/d。<code>"peng"</code> 含 H 到 Cf，<code>q</code> 从 0 到 25.13 1/Å（<a href="../references/#peng1996">Peng 等 1996</a>）；<code>"lobato"</code> 含 H 到 Og，<code>q</code> 不限（<a href="../references/#lobato2026">Lobato 等 2026</a>）</td>
 </tr>
 <tr>
 <td><code>neutron_scattering_lengths(elements, mass_numbers=None)</code></td>
@@ -1967,7 +1967,7 @@
 <h2 id="identifying-elements-from-masses">由质量识别元素<a class="headerlink" href="#identifying-elements-from-masses" title="Permanent link">&para;</a></h2>
 <p>有些文件（如 LAMMPS data 文件）只有质量，没有化学符号。<code>element_from_mass</code> 返回原子量与该质量相差不超过 <code>tolerance</code>（默认 0.01 amu）的元素。如果没有元素符合，或者不止一个元素符合，就会抛出 <a href="../api/utilities/#mdapy.errors.InvalidParameter"><code>InvalidParameter</code></a>。</p>
 <p>默认只考虑有标准原子量的元素，即 H 到 Bi（Tc 和 Pm 除外）以及 Th、Pa 和 U。其中任意两个元素的原子量至少相差 0.13 amu，因此结果是唯一的。其他放射性元素必须在 <code>candidates</code> 中列出，因为它们的质量可能与另一元素几乎相等，例如 ²⁰⁹Po 与 Bi 只差 0.002 amu，²⁴⁷Cm 与 ²⁴⁷Bk 只差 0.00004 amu。</p>
-<!-- translated from 98a0a8493dba -->
+<!-- translated from 8ca5b659d664 -->
 
 
 

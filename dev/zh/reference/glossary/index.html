@@ -3602,6 +3602,38 @@
 <td>电子散射因子（scattering factor of electrons）</td>
 <td>原子在某波数处散射电子的强弱（Å），随 q 下降快于其 X 射线形状因子；<code>electron_form_factors</code></td>
 </tr>
+<tr>
+<td>多片层法（multislice method）</td>
+<td>快电子穿过样品的算法：每个平面按投影势改变波的相位，平面之间自由传播；<code>TransmissionMicroscopy</code></td>
+</tr>
+<tr>
+<td>出射波（exit wave）</td>
+<td>电子离开样品表面处的波，还没有经过透镜；<code>ExitWave</code></td>
+</tr>
+<tr>
+<td>高分辨透射电子显微术（HRTEM）</td>
+<td>出射波经物镜形成的干涉像，能看到原子柱；<code>ExitWave.image</code></td>
+</tr>
+<tr>
+<td>会聚束衍射（convergent beam diffraction, CBED）</td>
+<td>电子束聚焦在样品一点上的衍射花样，每个斑点展开成一个圆盘；<code>ConvergentBeamDiffraction</code></td>
+</tr>
+<tr>
+<td>离焦量（defocus）</td>
+<td>透镜焦点在样品出射面之前多远，欠焦为正；<code>Lens</code></td>
+</tr>
+<tr>
+<td>球差（spherical aberration, C<sub>S</sub>）</td>
+<td>透镜对大角度射线偏折过强的系数，即波前的 C30；<code>Lens</code></td>
+</tr>
+<tr>
+<td>衬度传递函数（contrast transfer function）</td>
+<td>样品在每个波矢处的弱相位在像中有多强、符号如何；<code>Lens.contrast_transfer</code></td>
+</tr>
+<tr>
+<td>冻结声子（frozen phonons）</td>
+<td>对振动原子的多个构型平均强度，电子穿过时原子看作静止；<code>vibrations</code>，或模拟的各帧</td>
+</tr>
 </tbody>
 </table>
 <h2 id="pictures">图片<a class="headerlink" href="#pictures" title="Permanent link">&para;</a></h2>
@@ -4568,7 +4600,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from 8fa9529ba210 -->
+<!-- translated from fca25e6f96f9 -->
 
 
 

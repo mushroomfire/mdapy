@@ -204,6 +204,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/electron-diffraction/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/analysis/electron-microscopy/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/analysis/electron-microscopy/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/electron-microscopy/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/entropy/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
@@ -1541,6 +1548,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/reference/api/local-order/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/microscopy/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/reference/api/microscopy/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/reference/api/microscopy/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/reference/api/mlip/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
@@ -2442,6 +2456,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/electron-diffraction/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/electron-diffraction/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/electron-microscopy/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/electron-microscopy/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/electron-microscopy/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/entropy/</loc>
@@ -3779,6 +3800,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/reference/api/local-order/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devreference/api/local-order/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/reference/api/microscopy/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/reference/api/microscopy/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devreference/api/microscopy/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/reference/api/mlip/</loc>

@@ -351,6 +351,7 @@ it first. The links below are the Markdown of the pages.
 - [Diffuse scattering](https://mushroomfire.github.io/mdapy/dev/analysis/diffuse-scattering.md): Between and around its Bragg peaks a crystal also scatters, more weakly, wherever it departs from a perfect lattice.
 - [Powder diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/powder-diffraction.md): A powder diffraction experiment measures the intensity that a sample of many small crystals scatters at each angle 2θ.
 - [Electron diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/electron-diffraction.md): Selected area electron diffraction (SAED) in a transmission electron microscope shows the structure of a thin sample along the direction of the beam.
+- [Transmission electron microscopy](https://mushroomfire.github.io/mdapy/dev/analysis/electron-microscopy.md): A transmission electron microscope sends a beam of fast electrons through a thin sample and magnifies the wave that leaves it.
 
 ## Analysis: Defects and deformation
 
@@ -492,6 +493,7 @@ it first. The links below are the Markdown of the pages.
 
 - [Structure identification](https://mushroomfire.github.io/mdapy/dev/reference/api/identification/)
 - [Local order](https://mushroomfire.github.io/mdapy/dev/reference/api/local-order/): The crystals that `SublatticeOrder` accepts.
+- [Electron microscopy](https://mushroomfire.github.io/mdapy/dev/reference/api/microscopy/): The names of this page are in `mdapy.analysis.microscopy`.
 - [Defects and deformation](https://mushroomfire.github.io/mdapy/dev/reference/api/defects/)
 - [Dynamics and trajectories](https://mushroomfire.github.io/mdapy/dev/reference/api/dynamics/)
 - [Binning and statistics](https://mushroomfire.github.io/mdapy/dev/reference/api/statistics/): What `SpatialBinning` can compute from the atoms of a bin.

@@ -1615,6 +1615,8 @@
       
         
       
+        
+      
     
     
     
@@ -5144,13 +5146,12 @@ beyond the range or not finite.</p>
 
 
 <a href="#mdapy.elements.electron_form_factors" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">electron_form_factors</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">electron_form_factors</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">parametrization</span><span class="o">=</span><span class="s1">'peng'</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Elastic scattering factors of neutral atoms for electrons (Peng et al.
-1996, International Tables for Crystallography Vol. C, Table 4.3.2.2).</p>
+        <p>Elastic scattering factors of neutral atoms for electrons.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5173,7 +5174,7 @@ beyond the range or not finite.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Chemical symbols or atomic numbers, from H to Cf (1-98).</p>
+                <p>Chemical symbols or atomic numbers.</p>
               </div>
             </td>
             <td>
@@ -5189,12 +5190,30 @@ beyond the range or not finite.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Wave numbers in 1/Å, q = 4π sin(θ)/λ, from 0 to 4π × 2 = 25.13 (the
-range of the fits).</p>
+                <p>Wave numbers in 1/Å with the factor 2π, q = 4π sin(θ)/λ = 2π/d.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>parametrization</code>
+            </td>
+            <td>
+                  <code>(&#39;peng&#39;, &#39;lobato&#39;)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>"peng", Peng et al. (1996), International Tables for Crystallography
+Vol. C, Table 4.3.2.2: H to Cf (1-98), q up to 4π × 2 = 25.13. "lobato",
+Lobato et al. (2026): H to Og (1-118), any q, for scattering to high
+angles. Default "peng".</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#34;peng&#34;</code>
             </td>
           </tr>
       </tbody>
@@ -5240,8 +5259,9 @@ wave numbers, in Å; (N,) for one wave number.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If an element is unknown or beyond Cf, or a wave number is negative,
-beyond the range or not finite.</p>
+                <p>If an element is unknown or beyond those of the parametrization, a wave
+number is negative, beyond its range or not finite, or there is no such
+parametrization.</p>
               </div>
             </td>
           </tr>

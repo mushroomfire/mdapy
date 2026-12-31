@@ -1938,8 +1938,8 @@ for your own scripts, or find the element that belongs to a mass.</p>
 <td>the X-ray form factors of H to Cf in electrons, for scattering vectors <code>q</code> from 0 to 75.40 1/Å</td>
 </tr>
 <tr>
-<td><code>electron_form_factors(elements, q)</code></td>
-<td>the electron form factors of H to Cf in Å, for <code>q</code> from 0 to 25.13 1/Å</td>
+<td><code>electron_form_factors(elements, q, *, parametrization="peng")</code></td>
+<td>the electron form factors in Å for scattering vectors <code>q</code> = 2π/d. <code>"peng"</code> contains H to Cf for <code>q</code> from 0 to 25.13 1/Å (<a href="../references/#peng1996">Peng et al. 1996</a>), <code>"lobato"</code> H to Og for any <code>q</code> (<a href="../references/#lobato2026">Lobato et al. 2026</a>)</td>
 </tr>
 <tr>
 <td><code>neutron_scattering_lengths(elements, mass_numbers=None)</code></td>

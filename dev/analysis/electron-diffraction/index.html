@@ -16,7 +16,7 @@
         <link rel="prev" href="../powder-diffraction/">
       
       
-        <link rel="next" href="../dislocations/">
+        <link rel="next" href="../electron-microscopy/">
       
       
         
@@ -1362,6 +1362,8 @@
       
         
       
+        
+      
     
     
     
@@ -1644,6 +1646,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../electron-microscopy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transmission electron microscopy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2576,9 +2606,10 @@ I(\mathbf K) = \frac{1}{N} \Big| \sum_j f_j(s)\, e^{2\pi i \mathbf K \cdot
 \mathbf r_j} \Big|^2, \qquad s = \frac{|\mathbf K|}{2} = \frac{\sin\theta}{\lambda},
 \]</div>
 <p>where <span class="arithmatex">\(f_j\)</span> is the scattering factor of atom <span class="arithmatex">\(j\)</span> for electrons (<a href="../../reference/references/#peng1996">Peng et al.
-1996</a>). This is the kinematic intensity, in which
-each electron is scattered only once. The wavelength of electrons accelerated through a
-voltage <span class="arithmatex">\(U\)</span> is the relativistic <span class="arithmatex">\(\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}\)</span>.</p>
+1996</a>). This is the kinematic intensity, in which each electron
+is scattered only once. <a href="../electron-microscopy/">Transmission electron microscopy</a> includes multiple
+scattering. The wavelength of electrons accelerated through a voltage <span class="arithmatex">\(U\)</span> is the relativistic
+<span class="arithmatex">\(\lambda = h / \sqrt{2 m_e e U (1 + eU / 2 m_e c^2)}\)</span>.</p>
 <p>The method is that of <a href="../../reference/references/#coleman2013">Coleman, Spearot and Capolungo
 (2013)</a>. <code>compute saed</code> of LAMMPS uses the same
 scattering factors and, for an orthogonal box, the same vectors, with half the thickness
@@ -2589,6 +2620,8 @@ as its <code>dR_Ewald</code>. The two agree to round-off.</p>
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../electron-microscopy/">Transmission electron microscopy</a> computes patterns that depend on
+  the thickness, patterns of a convergent beam, and images.</li>
 <li><a href="../powder-diffraction/">Powder diffraction</a> computes the pattern of a powder for X-rays
   or neutrons.</li>
 </ul>
@@ -2644,13 +2677,13 @@ as its <code>dR_Ewald</code>. The two agree to round-off.</p>
         
         
           
-          <a href="../dislocations/" class="md-footer__link md-footer__link--next" aria-label="Next: Dislocation analysis">
+          <a href="../electron-microscopy/" class="md-footer__link md-footer__link--next" aria-label="Next: Transmission electron microscopy">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Dislocation analysis
+                Transmission electron microscopy
               </div>
             </div>
             <div class="md-footer__button md-icon">

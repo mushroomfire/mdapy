@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New: [transmission electron microscopy](../analysis/electron-microscopy.md) from atomic structures,
+  in `mdapy.analysis.microscopy`. `TransmissionMicroscopy` computes the wave of the electrons behind a
+  sample by the multislice method, on the processor and on NVIDIA and AMD GPUs. The `ExitWave` returns
+  high-resolution images as a `Micrograph` through a `Lens` with aberrations, aperture, partial
+  coherence and noise, and the `DiffractionPattern` for every thickness. `ConvergentBeamDiffraction`
+  computes patterns of a focused beam, and `specimen` cuts and turns a block of any crystal for the beam.
+- New: `mdapy.elements.electron_form_factors` takes `parametrization="lobato"`, the scattering factors
+  of [Lobato et al. (2026)](../reference/references.md#lobato2026) for H to Og at any angle.
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
   atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
   block that had been freed before. The time is the same.

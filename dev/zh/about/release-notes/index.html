@@ -3633,6 +3633,14 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <a href="../../analysis/electron-microscopy/">transmission electron microscopy</a> from atomic structures,
+  in <code>mdapy.analysis.microscopy</code>. <code>TransmissionMicroscopy</code> computes the wave of the electrons behind a
+  sample by the multislice method, on the processor and on NVIDIA and AMD GPUs. The <code>ExitWave</code> returns
+  high-resolution images as a <code>Micrograph</code> through a <code>Lens</code> with aberrations, aperture, partial
+  coherence and noise, and the <code>DiffractionPattern</code> for every thickness. <code>ConvergentBeamDiffraction</code>
+  computes patterns of a focused beam, and <code>specimen</code> cuts and turns a block of any crystal for the beam.</li>
+<li>New: <code>mdapy.elements.electron_form_factors</code> takes <code>parametrization="lobato"</code>, the scattering factors
+  of <a href="../../reference/references/#lobato2026">Lobato et al. (2026)</a> for H to Og at any angle.</li>
 <li><a href="../../dft/dft/"><code>DFT</code></a> on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
   atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
   block that had been freed before. The time is the same.</li>

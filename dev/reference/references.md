@@ -412,6 +412,11 @@ revisited, *Dalton Trans.*, 2832 (2008).
 [doi:10.1103/PhysRev.77.669](https://doi.org/10.1103/PhysRev.77.669)
 { #cowley1950 }
 
+**Cowley and Moodie (1957).** J. M. Cowley and A. F. Moodie, The scattering of electrons
+by atoms and crystals. I. A new theoretical approach, *Acta Cryst.* **10**, 609 (1957).
+[doi:10.1107/S0365110X57002194](https://doi.org/10.1107/S0365110X57002194)
+{ #cowley1957 }
+
 **Daalderop et al. (1990).** G. H. O. Daalderop, P. J. Kelly and M. F. H.
 Schuurmans, First-principles calculation of the magnetocrystalline anisotropy
 energy of iron, cobalt, and nickel, *Phys. Rev. B* **41**, 11919 (1990).
@@ -1023,6 +1028,11 @@ polarization of crystalline solids, *Phys. Rev. B* **47**, 1651 (1993).
 [doi:10.1103/PhysRevB.47.1651](https://doi.org/10.1103/PhysRevB.47.1651)
 { #kingsmith1993 }
 
+**Kirkland (2020).** E. J. Kirkland, *Advanced Computing in Electron Microscopy*, 3rd ed.
+(Springer, Cham, 2020).
+[doi:10.1007/978-3-030-33260-0](https://doi.org/10.1007/978-3-030-33260-0)
+{ #kirkland2020 }
+
 **Koelling and Harmon (1977).** D. D. Koelling and B. N. Harmon, A technique for relativistic
 spin-polarised calculations, *J. Phys. C: Solid State Phys.* **10**, 3107 (1977).
 [doi:10.1088/0022-3719/10/16/019](https://doi.org/10.1088/0022-3719/10/16/019)
@@ -1196,6 +1206,18 @@ Utilizing a machine-learned potential to explore enhanced radiation tolerance in
 MoNbTaVW high-entropy alloy, *J. Nucl. Mater.* **616**, 156004 (2025).
 [doi:10.1016/j.jnucmat.2025.156004](https://doi.org/10.1016/j.jnucmat.2025.156004)
 { #liu2025 }
+
+**Loane, Xu and Silcox (1991).** R. F. Loane, P. Xu and J. Silcox, Thermal vibrations in
+convergent-beam electron diffraction, *Acta Cryst. A* **47**, 267 (1991).
+[doi:10.1107/S0108767391000375](https://doi.org/10.1107/S0108767391000375)
+{ #loane1991 }
+
+**Lobato et al. (2026).** I. Lobato, Z. Zhang, S. Van Aert and E. J. Kirkland, Updated
+relativistic Dirac–Fock densities and an element-adaptive parameterization of X-ray and
+electron scattering factors and potentials for neutral atoms, *Acta Cryst. A* **83** (2027),
+published online in 2026.
+[doi:10.1107/S2053273326012635](https://doi.org/10.1107/S2053273326012635)
+{ #lobato2026 }
 
 **Lorch (1969).** E. Lorch, Neutron diffraction by germania, silica and
 radiation-damaged silica glasses, *J. Phys. C: Solid State Phys.* **2**, 229 (1969).

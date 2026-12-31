@@ -15,6 +15,11 @@
   and of the cores in the annihilation, and the density of the positron. `positron_trapping` gives the
   spectrum of a sample with several kinds of traps by the standard trapping model, as a
   `PositronTrappingResult`.
+- New: [scanning transmission electron microscopy](../analysis/scanning-microscopy.md).
+  `ScanningMicroscopy` moves a focused probe over a sample and returns a `Scan` with the images of ring
+  detectors (BF, ABF, HAADF), the phase from the center of mass (iCOM) or from a segmented `Detector`
+  (iDPC), and on request the diffraction pattern at every point (4D-STEM), on the processor and on
+  NVIDIA and AMD GPUs.
 - New: `mdapy.elements.electron_form_factors` takes `parametrization="lobato"`, the scattering factors
   of [Lobato et al. (2026)](../reference/references.md#lobato2026) for H to Og at any angle.
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128

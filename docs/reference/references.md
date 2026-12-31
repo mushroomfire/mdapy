@@ -1235,6 +1235,11 @@ convergent-beam electron diffraction, *Acta Cryst. A* **47**, 267 (1991).
 [doi:10.1107/S0108767391000375](https://doi.org/10.1107/S0108767391000375)
 { #loane1991 }
 
+**Lazić, Bosch and Lazar (2016).** I. Lazić, E. G. T. Bosch and S. Lazar, Phase contrast STEM
+for thin samples: integrated differential phase contrast, *Ultramicroscopy* **160**, 265 (2016).
+[doi:10.1016/j.ultramic.2015.10.011](https://doi.org/10.1016/j.ultramic.2015.10.011)
+{ #lazic2016 }
+
 **Lobato et al. (2026).** I. Lobato, Z. Zhang, S. Van Aert and E. J. Kirkland, Updated
 relativistic Dirac–Fock densities and an element-adaptive parameterization of X-ray and
 electron scattering factors and potentials for neutral atoms, *Acta Cryst. A* **83** (2027),

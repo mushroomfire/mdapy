@@ -2025,10 +2025,20 @@ void electron_waves() {
     sample.y = y.data();
     sample.weights = weights.data();
     sample.offsets = offsets.data();
+    sample.wave_nx = sample.wave_ny = n;
+    sample.wave_reach_x = sample.wave_reach_y = reach;
+    sample.wave_limits = limits.data();
     std::vector<Complex> start(static_cast<std::size_t>(kept * kept)), first;
     start[0] = 1.0;
     const std::vector<std::complex<float>> entering(start.begin(), start.end());
-    std::vector<double> first_image;
+    std::vector<double> first_image, first_sums, first_signals;
+    // Probes at five places, their windows at corners of the sample
+    const double places[10] = {25.0, 25.0, 24.5, 25.5, 25.25, 24.0, 25.0, 25.0, 25.5, 24.5};
+    const std::int32_t corners[10] = {0, 0, 7, 3, 49, 20, 13, 41, 30, 30};
+    std::vector<double> detectors(static_cast<std::size_t>(2 * kept * kept), 1.0);
+    for (std::size_t i = 0; i < detectors.size() / 2; ++i) {
+        detectors[i] = static_cast<double>(i % 3);
+    }
     for (int threads : kThreads) {
         mdapy::set_num_threads(threads);
         mdapy::analysis::Multislice<float> waves(sample);
@@ -2037,6 +2047,19 @@ void electron_waves() {
         waves.propagate(0, planes, {});
         std::vector<std::complex<float>> leaving(start.size());
         waves.spectra(leaving.data(), {});
+        waves.probes(5, entering.data(), places, corners);
+        waves.propagate(0, planes, {});
+        std::vector<double> sums(10);
+        waves.detect(2, detectors.data(), sums.data(), {});
+        waves.hold(5, 1);
+        waves.keep(0, 0, {});
+        const std::int32_t beam_x[5] = {0, 1, 2, 0, 1}, beam_y[5] = {0, 0, 0, 1, 1};
+        const std::vector<Complex> turns(24, Complex(0.6, 0.8));
+        const std::vector<std::int32_t> nowhere(static_cast<std::size_t>(kept * kept), -1);
+        const mdapy::analysis::BeamSum sum{5, beam_x, beam_y, turns.data(), 3, 2, 8, 7, turns.data(),
+                                           turns.data(), 2, detectors.data(), 0, nowhere.data()};
+        std::vector<double> signals(112);
+        waves.combine(0, sum, signals.data(), nullptr, {});
         const std::vector<Complex> spectra(leaving.begin(), leaving.end());
         const double aberrations[4] = {1.0, 0.0, -100.0, 0.0};
         const double illumination[8] = {0.5, 0.0, 0.0, 0.0, 0.5, 10.0, 0.01, 0.0};
@@ -2047,7 +2070,11 @@ void electron_waves() {
         if (first.empty()) {
             first = spectra;
             first_image = image;
+            first_sums = sums;
+            first_signals = signals;
         }
+        check(signals == first_signals, "sums of beams are the same for any thread count");
+        check(sums == first_sums, "signals of probes are the same for any thread count");
         check(spectra == first, "electron waves are the same for any thread count");
         check(image == first_image, "images of a lens are the same for any thread count");
     }

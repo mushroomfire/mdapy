@@ -691,12 +691,12 @@ def test_mirap_tells_atoms_at_one_place(name):
     before = potential.compute(system, ("forces",)).forces
     x = np.array(system["positions"])
     x[1] = x[0]
-    try:
-        forces = potential.compute(system.with_columns(positions=x), ("forces",)).forces
-    except RuntimeError as error:
-        assert "same place" in str(error)
+    clash = system.with_columns(positions=x)
+    if cuda.__name__.endswith("_hip"):
+        assert np.isnan(potential.compute(clash, ("forces",)).forces[:2]).all()
     else:
-        assert np.isnan(forces[:2]).all()
+        with pytest.raises(RuntimeError, match="same place"):
+            potential.compute(clash, ("forces",))
     assert np.array_equal(potential.compute(system, ("forces",)).forces, before)
 
 

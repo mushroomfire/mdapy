@@ -152,7 +152,7 @@ def band_limited(system, limit):
     k = np.fft.fftfreq(POINTS, SIDE / POINTS)
     square = k[:, None] ** 2 + k**2
     x, y, z = np.asarray(system["positions"]).T
-    names = np.asarray(system["element"].to_list())
+    names = np.asarray(system["element"])
     plane = LAYERS - 1 - np.rint(z / STEP).astype(int)
     potential = np.zeros((LAYERS, POINTS, POINTS))
     for layer, element in {*zip(plane.tolist(), names.tolist(), strict=True)}:

@@ -2925,3 +2925,44 @@ displacement, 2.35 from the forces at the excited structure and 3.09 from those 
 structure, where the stiffness of the excited state, 12.7 % larger, lets one expect 3.13. ΔQ is
 0.414 amu<sup>1/2</sup> Å in the smaller cell and 0.576 in the larger one, S 1.50 and 2.46; the
 published values of PBE are 0.62 with 512 sites and 2.78 converged.
+
+## Orbital-free DFT
+
+[`OrbitalFreeDFT`](orbital-free.md) is checked in three steps: whether it computes the
+equations, whether other programs find the same numbers, and how far the kinetic functionals
+are from Kohn-Sham DFT. The first two are about MDAPY, the third is about the functionals and
+is on [the page of the calculator](orbital-free.md#what-each-functional-is-good-for).
+
+*The equations*, on the processor and on a GPU, in hartree atomic units:
+
+| What | Against | Agreement |
+|---|---|---|
+| the kinetic, electrostatic and external energies of a density in an oblique cell, on grids of even and odd numbers of points | sums over all points and waves written with NumPy | 1e-9, the external energy and the ions 2e-6 (hartree) |
+| the potential of every functional | differences of energies | 3e-8, relative |
+| the forces and the six components of the virial at the minimum | differences of energies | 1e-7 hartree/bohr; 3e-6 hartree |
+| the second derivative of `"wt"` with a small wave in the uniform gas | Lindhard's response at four wave lengths | 2e-6, relative |
+| the free energy and the entropy of the uniform gas, for k<sub>B</sub>T from 1e-4 to 1e4 hartree | Fermi integrals summed numerically | 1e-7 and 1e-5, relative |
+| −TS of a crystal at its minimum | T times the difference of free energies of two temperatures | 1e-6, relative |
+
+The virial of `"wt"` cannot be compared with differences where a wave of the grid lies at twice the
+Fermi wave vector of the reference density. The slope of the kernel is infinite there.
+
+*Other programs.* A program for these equations in NumPy, written before MDAPY's, agrees with
+DFTpy 2.2.0 to 2e-7 eV per atom and 7e-5 GPa for `"wt"`, `"lkt"` and `"tf-vw"`, for a perfect and a
+distorted crystal of aluminum. MDAPY agrees with this program to 2e-6 eV in the energy of a
+distorted cell of four atoms.
+
+*Published numbers* of `"wt"` for aluminum with the same pseudopotential, from [Qiu et al.
+(2017)](../reference/references.md#qiu2017) and [Shao et al.
+(2020)](../reference/references.md#shao2020):
+
+| fcc aluminum, `"wt"` | MDAPY | Published |
+|---|---:|---:|
+| lattice constant (Å) | 3.9850 | 3.9849 (Qiu) |
+| volume per atom (Å³) | 15.821 | 15.819 (Shao) |
+| bulk modulus (GPa) | 85.1 | 85.0 (Shao) |
+| vacancy, 107 atoms, relaxed at constant volume (eV) | 1.342 | 1.3456 (Qiu) |
+
+They took the parametrization of Perdew and Zunger for the correlation of the electron gas, MDAPY
+that of Perdew and Wang. This moves the energy of the crystal by 0.027 eV per atom, and the lattice
+constant and the bulk modulus by no more than 1e-4 Å and 0.1 GPa.

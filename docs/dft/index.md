@@ -77,6 +77,8 @@ of silicon. [The DFT calculator](dft.md) explains every parameter.
   from an earlier ground state. `log`, `save`, `start`
 - **[GPUs, memory and precision](gpus.md)** Sharing one cell or many among several GPUs, and
   fitting a large cell in memory. `comm`, `precision`
+- **[Orbital-free DFT](orbital-free.md)** Thousands of atoms of a simple metal, from the
+  density of the electrons alone. `OrbitalFreeDFT`
 
 </div>
 

@@ -385,7 +385,7 @@ def _description(elements, species, mesh, setup) -> str:
     return text
 
 
-def _with_images(system: System) -> System:
+def _with_images(system: System, name: str = "DFT") -> System:
     """The system in a box periodic along a, b and c, as plane waves need it. Along
     a vector that was not periodic the atoms must leave at least 10 Å empty."""
     box = system.box
@@ -398,7 +398,7 @@ def _with_images(system: System) -> System:
         empty = float(heights[axis] * (1.0 - np.ptp(along)))
         if empty < _LEAST_OPEN:
             raise InvalidParameter(
-                f"DFT repeats the box along {'abc'[axis]} although it is not periodic, "
+                f"{name} repeats the box along {'abc'[axis]} although it is not periodic, "
                 f"and the atoms leave {max(empty, 0.0):.1f} Å empty there, less than the "
                 f"{_LEAST_OPEN:g} Å that keep the images apart: make the box higher"
             )

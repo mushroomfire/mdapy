@@ -515,11 +515,11 @@ jobs:
       - name: Build the thread checks with ThreadSanitizer
         run: >
           g++ -std=c++17 -O1 -g -fsanitize=thread -fno-omit-frame-pointer -ffp-contract=off
-          -Wall -Wextra -Wpedantic -Wshadow -Werror -Isrc/cpp -pthread
+          -Wall -Wextra -Wpedantic -Wshadow -Werror -Isrc/cpp -Isrc -pthread
           -o thread_checks src/cpp/core/parallel.cpp src/cpp/io/text.cpp
           src/cpp/neighbor/*.cpp src/cpp/calculators/*.cpp
           src/cpp/identify/*.cpp src/cpp/analysis/*.cpp
-          src/cpp/build/*.cpp src/cpp/monte_carlo/*.cpp
+          src/cpp/build/*.cpp src/cpp/monte_carlo/*.cpp src/cpp/orbital_free/*.cpp
           src/cpp/visualization/*.cpp tests/cpp/thread_checks.cpp
       - name: Run them
         run: |

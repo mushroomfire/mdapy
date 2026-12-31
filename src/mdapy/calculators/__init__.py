@@ -14,6 +14,7 @@ from mdapy.calculators._lammps import LAMMPS
 from mdapy.calculators._meam import MEAM
 from mdapy.calculators._mirap import MIRAP
 from mdapy.calculators._nep import NEP
+from mdapy.calculators._orbital_free.calculator import OrbitalFreeDFT
 from mdapy.calculators._overlay import Overlay
 from mdapy.calculators._pair import ZBL, LennardJones, Morse, UhlenbeckFord
 from mdapy.calculators._spin import SpinHamiltonian
@@ -34,6 +35,7 @@ __all__ = [
     "MEAM",
     "MIRAP",
     "Morse",
+    "OrbitalFreeDFT",
     "Overlay",
     "PROPERTIES",
     "SpinHamiltonian",

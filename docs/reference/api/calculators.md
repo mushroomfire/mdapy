@@ -58,3 +58,5 @@ The quantities that a calculator can be asked for. A magnetic calculator also co
 ## Density functional theory
 
 ::: mdapy.calculators.DFT
+
+::: mdapy.calculators.OrbitalFreeDFT

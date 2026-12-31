@@ -24,6 +24,7 @@
 | `from_ase_calculator` | 任何带 ASE 计算器的模型 | 由模型决定 | | [ASE 计算器](ase-calculators.md) |
 | **第一性原理** | | | | |
 | `DFT` | 晶胞中的电子，最多几百个原子 | UPF 赝势 | 仅 GPU | [DFT 计算器](../../dft/dft.md) |
+| `OrbitalFreeDFT` | 只用电子密度、不用轨道，可以计算几千个原子，适合少数简单金属 | 局域赝势 | ✓ | [无轨道 DFT](../../dft/orbital-free.md) |
 | `VASP` | 用 VASP 计算，MDAPY 为每个构型启动一次 VASP | VASP 的输入 | | [VASP 计算器](vasp.md) |
 | **其他引擎** | | | | |
 | `LAMMPS` | LAMMPS 的任何相互作用。这时分子动力学也在 LAMMPS 中运行 | LAMMPS 命令 | 通过 LAMMPS | [LAMMPS 计算器](lammps.md) |
@@ -102,4 +103,4 @@ $$
 
 想自己写一个计算器，见[编写计算器](writing.md)。
 
-<!-- translated from e3649ae0787d -->
+<!-- translated from 097d49738e68 -->

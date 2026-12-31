@@ -197,15 +197,14 @@ hydrogen away from the channels is too small above about 50 keV ([Schleife et al
 ## What it works with { #what-it-does-not-do }
 
 `electronic_stopping` works with norm-conserving pseudopotentials and LDA, PBE or PBEsol,
-without spin or with collinear moments, on one GPU for each call. It raises
-`InvalidParameter` for:
+without spin or with collinear moments. It raises `InvalidParameter` for:
 
 - ultrasoft and PAW pseudopotentials, r2SCAN, HSE06 and DFT+U;
 - spin-orbit coupling, noncollinear moments, spin spirals, `total_magnetization`,
   `constrain_moments` and `relax_moments`;
 - `charge`, `dipole_correction`, `excitation`, `electron_temperature` and `rescue`;
 - an `ecutrho` above four times `encut`;
-- several GPUs (`comm`).
+- more processes (`comm`) than pairs of spin and k-point.
 
 Two effects are missing. The atoms do not move under the forces. And the functional does not
 remember the density at earlier times, so the friction that this memory would cause at low
@@ -218,6 +217,11 @@ energy. Set `restart` for such runs. The folder then contains the ground state a
 every five minutes, the bands of the run. If a job ends, repeat the same call to continue.
 Energies that are already done are read from the folder, and you can add new ones. A folder
 from another system, calculator or path raises an error.
+
+With the `comm` of the calculator, several GPUs share the k-points and the spins of a run,
+as in a [single calculation](gpus.md#one-configuration-on-several-gpus). Only the first
+process writes the log and the files. A run that stopped can go on with another number of
+GPUs.
 
 The energies in a list do not depend on each other. You can therefore divide them among
 several jobs that run at the same time, each with its own folder.

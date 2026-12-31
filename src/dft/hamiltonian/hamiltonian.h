@@ -99,6 +99,17 @@ struct RowBlocks {
     const int* width;
     const std::size_t* offset;
 };
+// the projectors of a Hamiltonian on the device: what the kernels that make
+// them at other k-points take (many_k.h)
+struct ProjectorSet {
+    int count;
+    const ProjectorColumn* columns;
+    const double* tables;
+    const Complex* strengths;  // D, packed
+    RowBlocks blocks;
+    double dq;
+    int points;
+};
 }  // namespace detail
 
 // Of a hybrid on k-points: the held bands of the k-points, each u(r) on the
@@ -265,6 +276,12 @@ public:
     // dp = D p of count columns of projections (projections(), count) on the
     // device, D of the strengths set last
     void apply_strengths(const Complex* p, int count, Complex* dp) { strengths_times(p, count, dp); }
+    // The projectors with the atoms, the velocities and the vector potential
+    // of the last set_k.
+    detail::ProjectorSet projector_set() const noexcept {
+        return {projectors_, columns_.data(), tables_.data(), dmatrix_.data(), row_blocks(), reciprocal_.dq,
+                reciprocal_.points};
+    }
     // The effective potential V_loc + V_H + V_xc on the grid, real, n1 n2 n3
     // values on the device; of spinors 4 n1 n2 n3, V then Bx, By, Bz.
     void set_potential(const double* potential);
@@ -513,6 +530,7 @@ public:
     const DeviceArray<std::int64_t>& box() const noexcept { return box_; }
     const DeviceArray<double>& potential() const noexcept { return potential_; }
     Fft& fft() noexcept { return fft_; }
+    int batch() const noexcept;  // bands per batch of FFTs
     // The pseudo-orbitals of every atom at the k-point, (plane waves,
     // atomic_functions()) on the device, as the projectors are built; of a
     // band group, the rows of this process, (part_rows(), atomic_functions()).
@@ -532,7 +550,6 @@ private:
         return {g[0], g[1], g[2] / 2 + 1};
     }
     mutable DeviceArray<double> diagonal_partial_;  // (atoms, plane waves): the share of each atom
-    int batch() const noexcept;  // bands per batch of FFTs
     // add_shifted_nonlocal on the first rows of beta held
     void add_shifted(const Complex* p, int count, const double* energies, Complex* out, std::size_t rows);
     // hpsi += F[V F^-1[psi]] of a potential V on the grid, of count bands

@@ -64,6 +64,9 @@
   `FourthOrder`. It is the input for the scattering of four phonons, and `FourthOrder.write` and
   `read_fourth_order` write and read it as a `FORCE_CONSTANTS_4TH` of FourPhonon. See [Force
   constants](../properties/force-constants.md#fourth-order).
+- New: `ForceConstants.write_third` and `read_third_order` write and read third order force constants
+  as a `FORCE_CONSTANTS_3RD` of ShengBTE. See [Force
+  constants](../properties/force-constants.md#force_constants_3rd).
 - New: `ForceConstants.with_second` takes the second order from another, usually larger supercell than
   that of third and fourth order. The phonons and the thermal conductivity then use this
   `supercell_second`. See [Force

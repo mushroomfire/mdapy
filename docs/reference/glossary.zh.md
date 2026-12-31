@@ -251,6 +251,7 @@
 | 键刚度（bond stiffness） | 沿（`longitudinal`）和垂直（`transverse`）于晶体化学键的弹簧，其刚度是键长的多项式，每对元素、每个近邻壳层各一，来自 `bond_stiffness`；其 `force_constants` 给出元素任意排布的声子 |
 | 壳层（shell） | `bond_stiffness` 中：长度不超过其外半径且大于前一个半径的键，每一壳层有自己的弹簧 |
 | `FORCE_CONSTANTS` | phonopy 的力常数文本文件（eV/Å²），紧凑格式（晶胞原子）或完整格式（超胞的每个原子）；`ForceConstants.write`、`read_force_constants` |
+| `FORCE_CONSTANTS_3RD` | ShengBTE 的三阶力常数文本文件（eV/Å³）；`ForceConstants.write_third`、`read_third_order` |
 | `FORCE_CONSTANTS_4TH` | FourPhonon 和 ShengBTE 的四阶力常数文本文件（eV/Å⁴）；`FourthOrder.write`、`read_fourth_order` |
 | 频率（frequencies） | 振动频率，单位 THz；虚频用负数表示 |
 | 波矢 `q`（wave vector） | 以晶胞倒格矢为单位：`(h, k, l)` 为 h **b**1 + k **b**2 + l **b**3，其中 **a**i · **b**j = 2π δij |
@@ -609,4 +610,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 3a60494734f9 -->
+<!-- translated from f8a0f4294fef -->

@@ -22,6 +22,7 @@ from mdapy.properties._force_constants import (
     displaced_supercells,
     force_constants,
     read_force_constants,
+    read_third_order,
 )
 from mdapy.properties._fourth_order import FourthOrder, read_fourth_order
 from mdapy.properties._irreps import PhononIrreps
@@ -70,6 +71,7 @@ __all__ = [
     "read_band_structure",
     "read_force_constants",
     "read_fourth_order",
+    "read_third_order",
     "self_consistent_phonons",
     "thermal_phonons",
 ]

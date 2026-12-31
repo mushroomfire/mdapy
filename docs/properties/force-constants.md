@@ -251,6 +251,7 @@ of one cell after the other, each with its atoms in the order of `cell`.
 | `phonons()` | `Phonons` | the [phonons](phonons.md#results) of the second order force constants |
 | `with_second(other)` | `ForceConstants` | the same third and fourth order with the second order of `other`, a `ForceConstants` or `Phonons` of the same cell |
 | `write(path, *, full=False)` | | writes the second order force constants to a `FORCE_CONSTANTS` file of phonopy |
+| `write_third(path)` | | writes the third order force constants to a [`FORCE_CONSTANTS_3RD`](#force_constants_3rd) file of ShengBTE |
 
 **How to read `error`.** It is the size of the forces that the force constants do not
 explain, divided by the size of all forces. The unexplained part consists of the anharmonic
@@ -323,6 +324,33 @@ does, because the second follows from the order of the blocks. The atoms are in 
 phonopy, which lists all copies of the first atom of the cell, then all copies of the
 second, and so on. Among the copies, the cell moves fastest along its first vector.
 
+## FORCE_CONSTANTS_3RD
+
+[ShengBTE](https://bitbucket.org/sousaw/shengbte) computes the thermal conductivity from the
+scattering of three phonons, as [`thermal_conductivity`](thermal-conductivity.md) does. It reads
+the third order force constants from a file `FORCE_CONSTANTS_3RD`. `write_third` writes this file
+and `read_third_order(path, cell, supercell)` reads it, also when another program wrote it:
+
+```python
+from mdapy.properties.phonons import ForceConstants, read_third_order
+
+both.write_third("FORCE_CONSTANTS_3RD")
+third = read_third_order("FORCE_CONSTANTS_3RD", cell, both.supercell)
+again = ForceConstants(cell, both.supercell, both.second, third)
+```
+
+`cell` must be the cell of the calculation, with its atoms in the same order. You choose the
+supercell: each atom of a group must be nearer to the first atom than its periodic copies are.
+The second order for ShengBTE, `FORCE_CONSTANTS_2ND`, has the
+[format of phonopy](#phonopys-force_constants).
+
+**Format.** The first line contains the number of groups of three atoms. Each group is a block
+that starts with a blank line and its number, counted from 1. The next two lines are the
+Cartesian coordinates in Å of the cells of the second and third atom, seen from the cell of the
+first. One line with the three atoms follows, counted from 1. The block ends with 27 lines, each
+with three Cartesian axes from 1 to 3 and the force constant in eV/Å³. The last axis changes
+fastest.
+
 ## FORCE_CONSTANTS_4TH
 
 [FourPhonon](https://github.com/FourPhonon/FourPhonon), an extension of ShengBTE, computes the
@@ -378,6 +406,12 @@ are not integers, an atom is not in the cell, a group comes twice, or a value is
 an atom that the supercell does not have. It raises `InvalidParameter` when the file is for
 another number of atoms, or when the force constants of an atom of the cell are missing and
 do not follow from a translation of the crystal.
+
+`write_third` raises `InvalidParameter` when there are no third order force constants.
+`read_third_order` raises `FileFormatError` when the file is not in the format. It raises
+`InvalidParameter` when the file names an atom that the cell does not have, when its cells do not
+fit the lattice of `cell`, when the supercell is too small for the groups of the file, or when
+the array would take more than 2 GB.
 
 `read_fourth_order` raises `FileFormatError` when the file is not in the format. It raises
 `InvalidParameter` when the file names an atom that the cell does not have, or when its cells do

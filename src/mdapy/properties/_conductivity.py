@@ -29,7 +29,7 @@ from mdapy.properties._boltzmann import (
     _wigner,
 )
 from mdapy.properties._conductivity_device import _OnDevice
-from mdapy.properties._force_constants import ForceConstants
+from mdapy.properties._force_constants import ForceConstants, _third_places
 from mdapy.properties._four_phonons import _changes, _Quadruplets, _Quartic, _quartic
 from mdapy.properties._phonons import (
     _SAME_VELOCITY,
@@ -37,7 +37,6 @@ from mdapy.properties._phonons import (
     _flat,
     _masses,
     _mesh_counts,
-    _supercell,
 )
 from mdapy.properties._sheets import _in_periodic_box, _is_sheet
 
@@ -343,22 +342,9 @@ def _cubic(
     a of the cell with atoms b and c at the shortest vectors from a, as the
     kernel takes them: the bonds, each a step from the cell of c to that of b
     for one pair of atoms (c, b) of the cell, and the terms of each bond."""
-    cell = constants.cell
-    n = len(cell)
+    n = len(constants.cell)
     third = constants.third
-    big = _supercell(cell, constants.supercell)
-    a, j, k = np.nonzero((third != 0).any(axis=(3, 4, 5)))
-    positions = big["positions"]
-    to_cell = np.linalg.inv(cell.box.matrix)
-
-    def cells(other: np.ndarray) -> np.ndarray:
-        """(terms, 3) the lattice vectors from the cell of a to that of
-        another atom, in units of the cell."""
-        apart = big.box.minimum_image(positions[other] - positions[a])
-        inside = positions[other % n] - positions[a]
-        return np.round((apart - inside) @ to_cell).astype(np.int64)
-
-    cell_b, cell_c = cells(j), cells(k)
+    (a, j, k), cell_b, cell_c = _third_places(constants)
     pair = (k % n) * n + j % n
     keys = np.column_stack([pair, cell_b - cell_c])
     order = np.lexsort((a, keys[:, 3], keys[:, 2], keys[:, 1], keys[:, 0]))

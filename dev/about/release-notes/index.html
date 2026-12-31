@@ -3631,6 +3631,13 @@
 <h1 id="release-notes">Release notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
+<li>New: <code>mdapy.properties.defects.relax_dislocation</code> relaxes the <a href="../../properties/flexible-boundary/">core of a dislocation with few
+  atoms</a>, for example with DFT. The outer atoms of the
+  cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A
+  few hundred atoms and 10 to 20 calculations of the forces give a core that otherwise needs
+  thousands of atoms. The result is a <code>RelaxedDislocationResult</code>. <code>dislocation_cylinder</code> takes
+  <code>force_constants</code>, which shift the sublattices of crystals such as diamond. Its box is wider by
+  one Burgers vector, so that <a href="../../dft/dft/">DFT</a> finds the 10 Å of vacuum that it needs.</li>
 <li><a href="../../simulation/potentials/mirap/"><code>MIRAP</code></a> on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more
   the fewer the atoms: on one GCD of an MI250X in mixed precision, a step of 8,192 atoms takes
   1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).
@@ -3649,11 +3656,22 @@
   high-resolution images as a <code>Micrograph</code> through a <code>Lens</code> with aberrations, aperture, partial
   coherence and noise, and the <code>DiffractionPattern</code> for every thickness. <code>ConvergentBeamDiffraction</code>
   computes patterns of a focused beam, and <code>specimen</code> cuts and turns a block of any crystal for the beam.</li>
+<li>New: <a href="../../properties/positron-lifetimes/">positron lifetimes</a>. <code>positron_lifetime</code> computes how long
+  a positron lives in a crystal, a vacancy or a void, for the atoms of any system up to large cells of
+  molecular dynamics, from the electrons of free atoms, on the processor and on NVIDIA and AMD GPUs. It
+  offers six functionals. The <code>PositronLifetimeResult</code> holds the share of each atom, of each element
+  and of the cores in the annihilation, and the density of the positron. <code>positron_trapping</code> gives the
+  spectrum of a sample with several kinds of traps by the standard trapping model, as a
+  <code>PositronTrappingResult</code>.</li>
 <li>New: <a href="../../analysis/scanning-microscopy/">scanning transmission electron microscopy</a>.
   <code>ScanningMicroscopy</code> moves a focused probe over a sample and returns a <code>Scan</code> with the images of ring
   detectors (BF, ABF, HAADF), the phase from the center of mass (iCOM) or from a segmented <code>Detector</code>
   (iDPC), and on request the diffraction pattern at every point (4D-STEM), on the processor and on
   NVIDIA and AMD GPUs.</li>
+<li>New: <a href="../../analysis/diffraction-contrast/">diffraction contrast</a> of dislocations, loops, faults and
+  grains. <code>DiffractionContrast</code> follows a few beams through a sample of millions of atoms, on the
+  processor and on NVIDIA and AMD GPUs, and its <code>ContrastWave</code> returns bright-field, dark-field and
+  weak-beam images, with the absorption by the vibrations of the atoms.</li>
 <li>New: <code>mdapy.elements.electron_form_factors</code> takes <code>parametrization="lobato"</code>, the scattering factors
   of <a href="../../reference/references/#lobato2026">Lobato et al. (2026)</a> for H to Og at any angle.</li>
 <li><a href="../../dft/dft/"><code>DFT</code></a> on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128

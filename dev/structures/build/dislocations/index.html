@@ -2620,7 +2620,7 @@ close together. The bcc screw dislocation is in its easy core.</p>
 </tr>
 </tbody>
 </table>
-<p><code>dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)</code></p>
+<p><code>dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True, force_constants=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2695,6 +2695,13 @@ close together. The bcc screw dislocation is in its easy core.</p>
 <td></td>
 <td>with <code>False</code>, the same atoms in the same order stay at their places in the perfect crystal. This is the reference for the <a href="../../../analysis/dislocation-cores/">analyses of the core</a></td>
 </tr>
+<tr>
+<td><code>force_constants</code></td>
+<td><code>Phonons</code> or <code>ForceConstants</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>the force constants of the crystal in a cell with the axes of the cylinder and its period along z. They add the shifts of the sublattices under strain, which a crystal such as diamond needs with a <a href="../../../properties/flexible-boundary/">flexible boundary</a></td>
+</tr>
 </tbody>
 </table>
 <p><code>dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)</code></p>
@@ -2719,7 +2726,9 @@ ribbon of stacking fault between them.</p>
 <p><strong><code>dislocation_cylinder</code></strong> returns the cylinder with its axis along z, in a box that is
 periodic only along z. The line is in the middle of x and y; if the dislocation is split,
 the middle lies between the two partials. The column <code>movable</code>, (N, 3) bool, is <code>False</code>
-for the atoms of the shell, so <code>minimize</code> keeps them fixed.</p>
+for the atoms of the shell, so <code>minimize</code> keeps them fixed. To let them follow the core
+instead, so that a small cylinder is enough, use
+<a href="../../../properties/flexible-boundary/"><code>relax_dislocation</code></a>.</p>
 <p><strong><code>dislocation_quadrupole</code></strong> returns a fully periodic crystal. One dislocation is at a
 quarter of the box along x and y; if it is split, its partial on the −x side is there. The
 opposite dislocation is half a box away along both. Each dislocation is therefore

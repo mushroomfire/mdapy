@@ -2960,6 +2960,22 @@ the top of the page finds any name.</p>
 <td>the line of an optical transition that makes no phonon (eV)</td>
 </tr>
 <tr>
+<td>positron lifetime</td>
+<td>the mean time until a positron in a solid annihilates with an electron (ps), longer where the electrons are fewer, as in a vacancy: <code>PositronLifetimeResult.lifetime</code>, from <code>positron_lifetime</code>. See <a href="../../properties/positron-lifetimes/">Positron lifetimes</a></td>
+</tr>
+<tr>
+<td>superposition of atoms</td>
+<td>the electron density and the potential of a solid as the sum of those of its free atoms; <code>positron_lifetime</code> finds the state of the positron in them</td>
+</tr>
+<tr>
+<td>enhancement factor</td>
+<td>the electron density at a positron over that without it, which its attraction raises: a function of the density and its gradient, given by the <code>functional</code> of <code>positron_lifetime</code></td>
+</tr>
+<tr>
+<td>trapping rate</td>
+<td>of positrons in the traps of a kind: the concentration of the traps times their specific trapping rate (1/ns): <code>rates</code> of <code>positron_trapping</code></td>
+</tr>
+<tr>
 <td>ΔQ, ΔR</td>
 <td>between the structures of two electronic states: the root of the sum of the squares of the displacements, with (amu<sup>1/2</sup> Å) and without (Å) the mass of each atom as weight: <code>DisplacementResult.delta_q</code> and <code>delta_r</code>, from <code>configuration_displacement</code></td>
 </tr>
@@ -3463,6 +3479,14 @@ the top of the page finds any name.</p>
 <td>The distance between the places where the disregistry reaches a quarter and three quarters of the Burgers vector.</td>
 </tr>
 <tr>
+<td>flexible boundary</td>
+<td>The outer atoms of a cell with a dislocation are not fixed but follow the inner ones as those of an infinite harmonic crystal would; <code>relax_dislocation</code>.</td>
+</tr>
+<tr>
+<td>lattice Green function</td>
+<td>The displacement of each atom of a harmonic crystal under a force on another atom, the inverse of the force constants.</td>
+</tr>
+<tr>
 <td>family of Burgers vectors</td>
 <td>The Burgers vectors of one kind, the same in any order and sign of their components, such as <code>1/2&lt;110&gt;</code> or <code>1/6&lt;112&gt;</code>.</td>
 </tr>
@@ -3645,6 +3669,26 @@ the top of the page finds any name.</p>
 <tr>
 <td>4D-STEM</td>
 <td>the diffraction pattern at every point of a scan; <code>Scan.patterns</code></td>
+</tr>
+<tr>
+<td>diffraction contrast</td>
+<td>the contrast of defects in images from one beam of a crystal: the bent planes around a defect diffract more or fewer electrons; <code>DiffractionContrast</code></td>
+</tr>
+<tr>
+<td>two-beam condition</td>
+<td>a tilt of the crystal at which only the transmitted beam and one reflection are strong; <code>DiffractionContrast.reflections</code></td>
+</tr>
+<tr>
+<td>excitation error</td>
+<td>the distance s of a reflection from the Ewald sphere along the zone axis in 1/Å, positive inside the sphere, 0 at the Bragg condition; <code>excitation_error</code></td>
+</tr>
+<tr>
+<td>extinction distance</td>
+<td>the thickness over which the electrons go from the transmitted beam to a reflection and back at the Bragg condition; <code>DiffractionContrast.extinction_distance</code></td>
+</tr>
+<tr>
+<td>weak-beam method</td>
+<td>a dark-field image of a reflection with a large excitation error, in which only the strongly bent planes close to a dislocation are bright</td>
 </tr>
 <tr>
 <td>frozen phonons</td>

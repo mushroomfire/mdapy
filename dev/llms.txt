@@ -262,10 +262,12 @@ it first. The links below are the Markdown of the pages.
 
 - [Defect energies](https://mushroomfire.github.io/mdapy/dev/properties/defect-energies.md): These functions compute what a defect costs: a vacancy, an interstitial, a surface, a stacking fault, or any slip in a plane.
 - [Peierls–Nabarro model](https://mushroomfire.github.io/mdapy/dev/properties/peierls-nabarro.md): How wide is the core of a dislocation, and how easily does it move?
+- [Dislocation cores with few atoms](https://mushroomfire.github.io/mdapy/dev/properties/flexible-boundary.md): The atoms around a dislocation are displaced far into the crystal, so a cell of a few hundred atoms has its boundary close to the core.
 - [Grain boundary energy](https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-energy.md): The orientation of two grains and the plane between them do not yet determine a grain boundary.
 - [Grain boundary structure search](https://mushroomfire.github.io/mdapy/dev/properties/grain-boundary-search.md): `grain_boundary_energy` relaxes many starts at 0 K, so each start falls into the nearest minimum.
 - [Charged defects](https://mushroomfire.github.io/mdapy/dev/properties/charged-defects.md): These functions turn the energies of cells with a charged point defect into formation energies and transition levels:
 - [Luminescence of defects](https://mushroomfire.github.io/mdapy/dev/properties/luminescence.md): When a point defect emits or absorbs light, the atoms around it move to new positions, and part of the energy goes into phonons.
+- [Positron lifetimes](https://mushroomfire.github.io/mdapy/dev/properties/positron-lifetimes.md): A positron in a solid lives for 100 to 500 ps until it annihilates with an electron.
 - [Elastic dipoles](https://mushroomfire.github.io/mdapy/dev/properties/elastic-dipole.md): A point defect strains the crystal around it: a vacancy pulls the neighbors in, and an interstitial pushes them apart.
 - [Activation volumes](https://mushroomfire.github.io/mdapy/dev/properties/activation-volume.md): A stress can make it easier or harder for a vacancy to jump, or for any other thermally activated event to happen.
 - [Stacking faults at finite temperature](https://mushroomfire.github.io/mdapy/dev/properties/stacking-fault-temperature.md): The energy of a stacking fault decides how far the partials of a dislocation split, and it changes with temperature.
@@ -353,6 +355,7 @@ it first. The links below are the Markdown of the pages.
 - [Electron diffraction](https://mushroomfire.github.io/mdapy/dev/analysis/electron-diffraction.md): Selected area electron diffraction (SAED) in a transmission electron microscope shows the structure of a thin sample along the direction of the beam.
 - [Transmission electron microscopy](https://mushroomfire.github.io/mdapy/dev/analysis/electron-microscopy.md): A transmission electron microscope sends a beam of fast electrons through a thin sample and magnifies the wave that leaves it.
 - [Scanning transmission electron microscopy](https://mushroomfire.github.io/mdapy/dev/analysis/scanning-microscopy.md): A scanning transmission electron microscope (STEM) focuses its electrons to a probe narrower than an atom and moves it from point to point over a thin sample.
+- [Diffraction contrast](https://mushroomfire.github.io/mdapy/dev/analysis/diffraction-contrast.md): Most electron micrographs of dislocations, dislocation loops and stacking faults are diffraction contrast images.
 
 ## Analysis: Defects and deformation
 

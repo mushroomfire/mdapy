@@ -2960,6 +2960,22 @@
 <td>不产生声子的光学跃迁谱线（eV）</td>
 </tr>
 <tr>
+<td>正电子寿命（positron lifetime）</td>
+<td>固体中的正电子与电子湮没之前的平均时间（ps），在电子较少处（如空位）更长：<code>PositronLifetimeResult.lifetime</code>，来自 <code>positron_lifetime</code>。见<a href="../../properties/positron-lifetimes/">正电子寿命</a></td>
+</tr>
+<tr>
+<td>原子叠加（superposition of atoms）</td>
+<td>把固体的电子密度和势写成其各自由原子的密度和势之和；<code>positron_lifetime</code> 在其中求正电子的态</td>
+</tr>
+<tr>
+<td>增强因子（enhancement factor）</td>
+<td>正电子处的电子密度与没有正电子时之比，正电子的吸引使它增大；它是密度及其梯度的函数，由 <code>positron_lifetime</code> 的 <code>functional</code> 给出</td>
+</tr>
+<tr>
+<td>捕获速率（trapping rate）</td>
+<td>某一种陷阱捕获正电子的速率：陷阱浓度乘以比捕获率（1/ns）：<code>positron_trapping</code> 的 <code>rates</code></td>
+</tr>
+<tr>
 <td>ΔQ、ΔR</td>
 <td>两个电子态结构之间的差：位移平方和的平方根，带（amu<sup>1/2</sup> Å）或不带（Å）原子质量加权：<code>DisplacementResult.delta_q</code> 和 <code>delta_r</code>，来自 <code>configuration_displacement</code></td>
 </tr>
@@ -3463,6 +3479,14 @@
 <td>错排量达到 Burgers 矢量四分之一和四分之三处之间的距离。</td>
 </tr>
 <tr>
+<td>柔性边界（flexible boundary）</td>
+<td>含位错的胞中，外层原子不固定，而是像无限大简谐晶体中的原子那样跟随内层原子移动；<code>relax_dislocation</code>。</td>
+</tr>
+<tr>
+<td>晶格 Green 函数（lattice Green function）</td>
+<td>简谐晶体中，某个原子受力时每个原子的位移，即力常数的逆。</td>
+</tr>
+<tr>
 <td>Burgers 矢量族（family of Burgers vectors）</td>
 <td>同一类 Burgers 矢量，分量顺序和符号任意，如 <code>1/2&lt;110&gt;</code> 或 <code>1/6&lt;112&gt;</code>。</td>
 </tr>
@@ -3645,6 +3669,26 @@
 <tr>
 <td>4D-STEM</td>
 <td>扫描中每一点的衍射花样；<code>Scan.patterns</code></td>
+</tr>
+<tr>
+<td>衍射衬度（diffraction contrast）</td>
+<td>只用晶体的一束电子成像时缺陷的衬度：缺陷附近弯曲的晶面衍射的电子更多或更少；<code>DiffractionContrast</code></td>
+</tr>
+<tr>
+<td>双束条件（two-beam condition）</td>
+<td>只有透射束和一个反射较强的晶体倾角；<code>DiffractionContrast.reflections</code></td>
+</tr>
+<tr>
+<td>偏离参量（excitation error）</td>
+<td>反射沿晶带轴方向到 Ewald 球的距离 s，单位 1/Å，在球内为正，满足 Bragg 条件时为 0；<code>excitation_error</code></td>
+</tr>
+<tr>
+<td>消光距离（extinction distance）</td>
+<td>满足 Bragg 条件时，电子从透射束转到反射再回到透射束所经过的厚度；<code>DiffractionContrast.extinction_distance</code></td>
+</tr>
+<tr>
+<td>弱束法（weak-beam method）</td>
+<td>用偏离参量很大的反射成暗场像，只有位错附近弯曲很强的晶面是亮的</td>
 </tr>
 <tr>
 <td>冻结声子（frozen phonons）</td>
@@ -4616,7 +4660,7 @@
 <li><code>get_*</code> 只读取一个值；从不启动计算。</li>
 </ul>
 <p>单位和符号约定见<a href="../units/">单位与约定</a>。</p>
-<!-- translated from cb84c72e9464 -->
+<!-- translated from 487337f38a4a -->
 
 
 

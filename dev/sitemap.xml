@@ -148,6 +148,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/diamond/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/analysis/diffraction-contrast/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/analysis/diffraction-contrast/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/analysis/diffraction-contrast/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/analysis/diffuse-scattering/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
@@ -1275,6 +1282,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/elastic-pressure/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/properties/flexible-boundary/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/flexible-boundary/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/flexible-boundary/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/properties/force-constants/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
@@ -1392,6 +1406,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/phonons/"/>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/phonons/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/properties/positron-lifetimes/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/dev/properties/positron-lifetimes/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/devzh/properties/positron-lifetimes/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/properties/pressure-temperature/</loc>
@@ -2407,6 +2428,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/diamond/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/diamond/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/diffraction-contrast/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/analysis/diffraction-contrast/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devanalysis/diffraction-contrast/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/analysis/diffuse-scattering/</loc>
@@ -3536,6 +3564,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/elastic-pressure/"/>
     </url>
     <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/flexible-boundary/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/flexible-boundary/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/flexible-boundary/"/>
+    </url>
+    <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/force-constants/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
@@ -3653,6 +3688,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/phonons/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/phonons/"/>
+    </url>
+    <url>
+        <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/positron-lifetimes/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://mushroomfire.github.io/mdapy/dev/zh/properties/positron-lifetimes/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mushroomfire.github.io/mdapy/devproperties/positron-lifetimes/"/>
     </url>
     <url>
         <loc>https://mushroomfire.github.io/mdapy/dev/zh/properties/pressure-temperature/</loc>

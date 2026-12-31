@@ -2596,7 +2596,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)</code></p>
+<p><code>dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True, force_constants=None)</code></p>
 <table>
 <thead>
 <tr>
@@ -2671,6 +2671,13 @@
 <td></td>
 <td>设为 <code>False</code> 时，得到同样的原子和同样的顺序，但它们留在完美晶体中的位置。这就是<a href="../../../analysis/dislocation-cores/">位错芯分析</a>所用的参考构型</td>
 </tr>
+<tr>
+<td><code>force_constants</code></td>
+<td><code>Phonons</code> 或 <code>ForceConstants</code></td>
+<td><code>None</code></td>
+<td></td>
+<td>晶体的力常数，所用晶胞的坐标轴和沿 z 的周期与圆柱相同。它会加上各子晶格在应变下的相对移动，金刚石这样的晶体使用<a href="../../../properties/flexible-boundary/">柔性边界</a>时需要它</td>
+</tr>
 </tbody>
 </table>
 <p><code>dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)</code></p>
@@ -2680,7 +2687,7 @@
 <h2 id="results">结果<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><strong><code>insert_dislocation</code></strong> 返回同样的原子，它们移到了新的位置，盒子不变。如果盒子在垂直于位错线的方向上是周期性的，这些位移就与它不相容，所以晶体在这种盒子的各面上不连续。切割面也会延伸到其中一个面。</p>
 <p><strong><code>edge_dislocation</code></strong> 返回两块晶体的位置和元素。沿 x 方向，下面一块被压缩，上面一块被拉伸，两块都变成 nx + 1/2 个周期长。盒子沿 x 和 y 是周期性的，沿 z 不是。位错线沿 y，在两块晶体之间、x 方向的正中。用势函数弛豫之后，位错芯才会形成。在 fcc 金属中，位错这时会分解成两个 Shockley 不全位错，中间是一条层错带。</p>
-<p><strong><code>dislocation_cylinder</code></strong> 返回轴沿 z 的圆柱，盒子只沿 z 是周期性的。位错线在 x 和 y 的正中；如果位错已分解，正中就在两个不全位错之间。<code>movable</code> 列为 (N, 3) bool，外壳原子的值是 <code>False</code>，所以 <code>minimize</code> 会让它们保持不动。</p>
+<p><strong><code>dislocation_cylinder</code></strong> 返回轴沿 z 的圆柱，盒子只沿 z 是周期性的。位错线在 x 和 y 的正中；如果位错已分解，正中就在两个不全位错之间。<code>movable</code> 列为 (N, 3) bool，外壳原子的值是 <code>False</code>，所以 <code>minimize</code> 会让它们保持不动。如果想让它们跟随位错芯移动，从而只用很小的圆柱，用 <a href="../../../properties/flexible-boundary/"><code>relax_dislocation</code></a>。</p>
 <p><strong><code>dislocation_quadrupole</code></strong> 返回完全周期性的晶体。一个位错在盒子沿 x 和 y 的四分之一处；如果它已分解，位于该处的是 −x 一侧的不全位错。反号的位错沿这两个方向各偏移半个盒子。因此，每个位错周围都有四个反号的位错。盒子按这两个位错的塑性应变倾斜。如果 Burgers 矢量有刃型部分，两个滑移面之间会移去一层原子，原因见<a href="#definition">定义</a>。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>下面的情况都会抛出 <code>InvalidParameter</code>。</p>
@@ -2750,7 +2757,7 @@ u_2 = \frac{b_e}{2\pi}\left[\frac{1-2\nu}{4(1-\nu)} \ln(x_1^2 + x_2^2) + \frac{x
 <li>对于方向相反的 Burgers 矢量，atomsk 的 <a href="https://atomsk.univ-lille.fr/doc/en/option_disloc.html"><code>-dislocation</code></a> 给出相同的位置，只差舍入误差，因为 atomsk 遵循 Hirth 和 Lothe 的约定。这适用于各向同性的螺位错和刃位错；使用弹性张量时，适用于位错线沿 z、切割面垂直于 y 的情况。</li>
 <li><a href="https://github.com/libAtoms/matscipy">matscipy</a> 有一个位错模块，可以构建同样的模型。</li>
 </ul>
-<!-- translated from 437edc8eb2c2 -->
+<!-- translated from a2daefe9ac36 -->
 
 
 

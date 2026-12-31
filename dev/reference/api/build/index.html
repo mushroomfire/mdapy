@@ -4746,7 +4746,7 @@ accept these names, and <code>list(DISLOCATIONS)</code> lists them.</p>
 
 
 <a href="#mdapy.build.dislocation_cylinder" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dislocation_cylinder</span><span class="p">(</span><span class="n">dislocation</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s1">'X'</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">displaced</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dislocation_cylinder</span><span class="p">(</span><span class="n">dislocation</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">elastic</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="s1">'X'</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">dissociation</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">displaced</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">force_constants</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -4919,6 +4919,26 @@ atoms in the same order, the reference of the core. Default True.</p>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>force_constants</code>
+            </td>
+            <td>
+                  <code>Phonons or ForceConstants</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The force constants of the crystal in a cell with the axes and the
+period along z of the cylinder. They add the shifts of the
+sublattices against each other under the strain of the dislocation,
+which a crystal such as diamond has and elasticity does not contain.
+Default None, without these shifts.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>

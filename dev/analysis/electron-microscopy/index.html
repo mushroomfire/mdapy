@@ -1366,6 +1366,8 @@
       
         
       
+        
+      
     
     
     
@@ -1740,6 +1742,34 @@
     
   
     Scanning transmission electron microscopy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diffraction-contrast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diffraction contrast
   
 
     
@@ -3029,9 +3059,10 @@ the sample. From plane to plane, the wave propagates freely,</p>
 \psi(\mathbf k) \rightarrow e^{2\pi i\Delta\left(\sqrt{1/\lambda^2-|\mathbf k+\mathbf k_0|^2}
 -\sqrt{1/\lambda^2-k_0^2}\right)}\,\psi(\mathbf k),
 \]</div>
-<p>where <span class="arithmatex">\(\mathbf k_0\)</span> belongs to the <code>tilt</code>. This is the multislice method of <a href="../../reference/references/#cowley1957">Cowley and Moodie
-(1957)</a>, with the exact propagator instead of the one for
-small angles. The phase of the lens is</p>
+<p>where <span class="arithmatex">\(\mathbf k_0\)</span> belongs to the <code>tilt</code>. A beam tilted by the angle <span class="arithmatex">\(\theta\)</span> takes a path through
+each slice that is longer by <span class="arithmatex">\(1/\cos\theta\)</span>, and its phase shift is larger by the same factor. This
+is the multislice method of <a href="../../reference/references/#cowley1957">Cowley and Moodie (1957)</a>, with
+the exact propagator instead of the one for small angles. The phase of the lens is</p>
 <div class="arithmatex">\[
 \chi(\mathbf k) = \frac{2\pi}{\lambda}\sum_{nm}\frac{C_{nm}}{n+1}(\lambda k)^{n+1}
 \cos\big(m(\phi-\phi_{nm})\big), \qquad C_{10} = -\text{defocus},\quad C_{30} = C_S,
@@ -3052,6 +3083,8 @@ MDAPY as its grid becomes finer.</p>
 <ul>
 <li><a href="../scanning-microscopy/">Scanning transmission electron microscopy</a> computes the images of a focused
   probe, such as HAADF.</li>
+<li><a href="../diffraction-contrast/">Diffraction contrast</a> computes the images of dislocations and loops in
+  large samples from one beam.</li>
 <li><a href="../electron-diffraction/">Electron diffraction</a> computes the kinematic pattern for a periodic box
   of any shape.</li>
 <li><a href="../atomic-vibrations/">Atomic vibrations</a> measures the mean square displacements of a simulation.</li>

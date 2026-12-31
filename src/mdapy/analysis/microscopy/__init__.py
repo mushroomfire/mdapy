@@ -3,7 +3,7 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Images and diffraction patterns of a transmission electron microscope, with
+"""Images and diffraction patterns of transmission electron microscopes, with
 the multiple scattering of the electrons in the sample (the multislice
 method)."""
 
@@ -12,6 +12,7 @@ from mdapy.analysis.microscopy._diffraction import (
     DiffractionPattern,
 )
 from mdapy.analysis.microscopy._lens import Lens
+from mdapy.analysis.microscopy._scanning import Detector, Scan, ScanningMicroscopy
 from mdapy.analysis.microscopy._specimen import specimen
 from mdapy.analysis.microscopy._transmission import (
     ExitWave,
@@ -21,10 +22,13 @@ from mdapy.analysis.microscopy._transmission import (
 
 __all__ = [
     "ConvergentBeamDiffraction",
+    "Detector",
     "DiffractionPattern",
     "ExitWave",
     "Lens",
     "Micrograph",
+    "Scan",
+    "ScanningMicroscopy",
     "TransmissionMicroscopy",
     "specimen",
 ]

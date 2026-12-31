@@ -144,23 +144,26 @@ typename Multislice<Real>::Part Multislice<Real>::part_of(const SliceSample& s, 
 template <class Real>
 Multislice<Real>::Multislice(const SliceSample& s)
     : nx_(s.nx), ny_(s.ny), reach_x_(s.reach_x), reach_y_(s.reach_y), planes_(s.planes),
-      elements_(s.elements), width_(s.width), beta_(s.beta),
+      elements_(s.elements), width_(s.width), wave_nx_(s.wave_nx), wave_ny_(s.wave_ny),
+      wave_reach_x_(s.wave_reach_x), wave_reach_y_(s.wave_reach_y), beta_(s.beta),
       limits_(s.limits, s.limits + s.reach_x + 1), slow_(part_of(s, s.slow, 0, 1)),
-      rest_(part_of(s, s.rest, s.elements, 2)), x_(s.x, s.x + s.atoms), y_(s.y, s.y + s.atoms),
+      rest_(part_of(s, s.rest, s.elements, 2)),
+      wave_limits_(s.wave_limits, s.wave_limits + s.wave_reach_x + 1), x_(s.x, s.x + s.atoms), y_(s.y, s.y + s.atoms),
       weights_(s.weights, s.weights + s.atoms),
       offsets_(s.offsets, s.offsets + static_cast<std::ptrdiff_t>(s.planes) * 2 * s.elements + 1),
-      lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny) {
-    const std::int64_t rows_of = 2 * reach_y_ + 1;
+      lines_x_(s.nx), lines_y_(s.ny), fine_x_(2 * s.nx), fine_y_(2 * s.ny), wave_x_(s.wave_nx),
+      wave_y_(s.wave_ny) {
+    const double lx = s.lx * wave_nx_ / nx_, ly = s.ly * wave_ny_ / ny_;
     propagator_.resize(rows() * columns());
-    parallel_for(rows_of, 16, [&](std::int64_t begin, std::int64_t end) {
+    parallel_for(static_cast<std::int64_t>(rows()), 16, [&](std::int64_t begin, std::int64_t end) {
         for (std::int64_t r = begin; r < end; ++r) {
-            const double ky = static_cast<double>(r <= reach_y_ ? r : r - rows_of) / s.ly;
-            for (int c = 0; c <= 2 * reach_x_; ++c) {
-                const double kx = (c <= reach_x_ ? c : c - 2 * reach_x_ - 1) / s.lx;
+            const double ky = static_cast<double>(r <= wave_reach_y_ ? r : r - 2 * wave_reach_y_ - 1) / ly;
+            for (int c = 0; c <= 2 * wave_reach_x_; ++c) {
+                const double kx = (c <= wave_reach_x_ ? c : c - 2 * wave_reach_x_ - 1) / lx;
                 const double angle = 2.0 * kPi * s.step *
                                      along_beam(s.wavelength, s.tilt_x, s.tilt_y, kx, ky);
                 propagator_[size(r) * columns() + size(c)] =
-                    Complex(std::polar(1.0 / ny_, angle));
+                    Complex(std::polar(1.0 / wave_ny_, angle));
             }
         }
     });
@@ -249,7 +252,7 @@ template <class Real>
 void Multislice<Real>::transmission(int first, int parts, Complex* out, const Control& control) {
     constexpr std::size_t W = Block<Real>::W;
     using Work = Block<Real>;
-    const std::size_t nx = size(nx_), ny = size(ny_), kept = columns();
+    const std::size_t nx = size(nx_), ny = size(ny_), kept = size(2 * reach_x_ + 1);
     const std::size_t fine_nx = 2 * nx, fine_ny = 2 * ny, fine_kept = rest_.columns();
     const int fine_reach_x = rest_.reach_x;
     std::vector<Complex> grid, along;
@@ -350,7 +353,7 @@ void Multislice<Real>::transmission(int first, int parts, Complex* out, const Co
             block.take_columns(phase.data() + c, lines, kept);
             block.transform(false);
             for (std::size_t l = 0; l < lines; ++l) {
-                const int most = limit(c + l);
+                const int most = limits_[std::min(c + l, kept - (c + l))];
                 for (int k = -most; k <= most; ++k) {
                     const Real* from = block.point(size(k < 0 ? k + 2 * ny_ : k)) + l;
                     Work::put(in.point(size(k < 0 ? k + ny_ : k)) + l, scale * Work::get(from));
@@ -390,26 +393,58 @@ void Multislice<Real>::load(int first, int count, const Control& control) {
     loaded_ = count;
 }
 
+// The spectra, one of each wave, or the same times along_x and along_y, (count x
+// columns) and (count x rows), back along y.
 template <class Real>
-void Multislice<Real>::start(std::int64_t count, const Complex* spectra) {
-    const std::size_t ny = size(ny_), kept = columns(), all = rows();
-    count_ = count;
+void Multislice<Real>::enter(std::int64_t count, const Complex* spectra, const Complex* along_x,
+                             const Complex* along_y) {
+    const std::size_t ny = size(wave_ny_), kept = columns(), all = rows();
     waves_.resize(size(count) * ny * kept);
     const auto back = [&](std::size_t wave, std::size_t c, std::size_t lines, Block<Real>& block,
                           Block<Real>&) {
         block.zero();
+        const Complex* spectrum = along_x ? spectra : spectra + wave * all * kept;
         for (std::size_t r = 0; r < all; ++r) {
-            const Complex* from = spectra + (wave * all + r) * kept + c;
+            const Complex* from = spectrum + r * kept + c;
             const int k = static_cast<int>(std::min(r, all - r));
-            Real* to = block.point(place(r, reach_y_, ny_));
+            Real* to = block.point(place(r, wave_reach_y_, wave_ny_));
             for (std::size_t l = 0; l < lines; ++l) {
-                if (k <= limit(c + l)) block.put(to + l, from[l]);
+                if (k > limit(c + l) || from[l] == Complex(0)) continue;
+                block.put(to + l, along_x ? from[l] * (along_x[wave * kept + c + l] *
+                                                       along_y[wave * all + r])
+                                          : from[l]);
             }
         }
         block.transform(true);
         block.give_columns(waves_.data() + wave * ny * kept + c, lines, kept);
     };
-    each_block(lines_y_, count, kept, {}, back);
+    each_block(wave_y_, count, kept, {}, back);
+    count_ = count;
+}
+
+template <class Real>
+void Multislice<Real>::start(std::int64_t count, const Complex* spectra) {
+    corners_.assign(size(2 * count), 0);
+    enter(count, spectra, nullptr, nullptr);
+}
+
+template <class Real>
+void Multislice<Real>::probes(std::int64_t count, const Complex* spectrum, const double* places,
+                              const std::int32_t* corners) {
+    corners_.assign(corners, corners + 2 * count);
+    std::vector<Complex> along[2];
+    for (int axis = 0; axis < 2; ++axis) {
+        const int reach = axis == 0 ? wave_reach_x_ : wave_reach_y_;
+        const int n = axis == 0 ? wave_nx_ : wave_ny_;
+        for (std::int64_t w = 0; w < count; ++w) {
+            for (int c = 0; c <= 2 * reach; ++c) {
+                const int k = c <= reach ? c : c - 2 * reach - 1;
+                along[axis].push_back(
+                    Complex(std::polar(1.0, -2.0 * kPi * k * places[2 * w + axis] / n)));
+            }
+        }
+    }
+    enter(count, spectrum, along[0].data(), along[1].data());
 }
 
 template <class Real>
@@ -418,26 +453,30 @@ void Multislice<Real>::propagate(int first, int count, const Control& control) {
     if (first < first_ || count < 0 || first + count > first_ + loaded_) {
         throw std::invalid_argument("multislice: the planes are not loaded");
     }
-    const std::size_t nx = size(nx_), ny = size(ny_), kept = columns();
-    const Real over_nx = static_cast<Real>(1.0 / nx_);
+    const std::size_t nx = size(wave_nx_), ny = size(wave_ny_), kept = columns();
+    const std::size_t wide = size(nx_), high = size(ny_);
+    const Real over_nx = static_cast<Real>(1.0 / wave_nx_);
     for (int p = first; p < first + count; ++p) {
-        const Complex* transmission = transmissions_.data() + size(p - first_) * nx * ny;
+        const Complex* transmission = transmissions_.data() + size(p - first_) * wide * high;
         const auto through = [&](std::size_t wave, std::size_t y, std::size_t lines,
                                  Block<Real>& block, Block<Real>&) {
             Complex* at = waves_.data() + (wave * ny + y) * kept;
-            block.take_rows(at, lines, kept, reach_x_);
+            const std::size_t left = size(corners_[2 * wave]), low = size(corners_[2 * wave + 1]);
+            block.take_rows(at, lines, kept, wave_reach_x_);
             block.transform(true);
-            for (std::size_t x = 0; x < nx; ++x) {
+            for (std::size_t x = 0, column = left; x < nx; ++x) {
                 Real* value = block.point(x);
                 for (std::size_t l = 0; l < lines; ++l) {
-                    const Complex t = transmission[(y + l) * nx + x];
+                    const std::size_t row = low + y + l;
+                    const Complex t = transmission[(row < high ? row : row - high) * wide + column];
                     const Real re = value[l], im = value[W + l];
                     value[l] = over_nx * (re * t.real() - im * t.imag());
                     value[W + l] = over_nx * (re * t.imag() + im * t.real());
                 }
+                if (++column == wide) column = 0;
             }
             block.transform(false);
-            block.give_rows(at, lines, kept, reach_x_);
+            block.give_rows(at, lines, kept, wave_reach_x_);
         };
         const bool last = p + 1 == planes_;  // with nowhere to go on to
         const auto onward = [&](std::size_t wave, std::size_t c, std::size_t lines,
@@ -449,12 +488,12 @@ void Multislice<Real>::propagate(int first, int count, const Control& control) {
             for (std::size_t l = 0; l < lines; ++l) {
                 const int most = limit(c + l);
                 for (int k = -most; k <= most; ++k) {
-                    const std::size_t row = size(k < 0 ? k + 2 * reach_y_ + 1 : k);
-                    const Complex f = last ? Complex(static_cast<Real>(1.0 / ny_))
+                    const std::size_t row = size(k < 0 ? k + 2 * wave_reach_y_ + 1 : k);
+                    const Complex f = last ? Complex(static_cast<Real>(1.0 / wave_ny_))
                                            : propagator_[row * kept + c + l];
                     const Real fr = f.real(), fi = f.imag();
-                    const Real* from = block.point(size(k < 0 ? k + ny_ : k)) + l;
-                    Real* to = turned.point(size(k < 0 ? k + ny_ : k)) + l;
+                    const Real* from = block.point(size(k < 0 ? k + wave_ny_ : k)) + l;
+                    Real* to = turned.point(size(k < 0 ? k + wave_ny_ : k)) + l;
                     to[0] = from[0] * fr - from[W] * fi;
                     to[W] = from[0] * fi + from[W] * fr;
                 }
@@ -463,21 +502,21 @@ void Multislice<Real>::propagate(int first, int count, const Control& control) {
             turned.give_columns(at, lines, kept);
         };
         const std::int64_t done = 2 * static_cast<std::int64_t>(p - first);
-        if (!empty(p)) each_block(lines_x_, count_, ny, stage(control, done, 2 * count), through);
-        each_block(lines_y_, count_, kept, stage(control, done + 1, 2 * count), onward);
+        if (!empty(p)) each_block(wave_x_, count_, ny, stage(control, done, 2 * count), through);
+        each_block(wave_y_, count_, kept, stage(control, done + 1, 2 * count), onward);
     }
 }
 
 template <class Real>
 void Multislice<Real>::spectra(Complex* out, const Control& control) const {
-    const std::size_t ny = size(ny_), kept = columns(), all = rows();
-    const Real scale = static_cast<Real>(1.0 / ny_);
+    const std::size_t ny = size(wave_ny_), kept = columns(), all = rows();
+    const Real scale = static_cast<Real>(1.0 / wave_ny_);
     const auto forward = [&](std::size_t wave, std::size_t c, std::size_t lines, Block<Real>& block,
                              Block<Real>&) {
         block.take_columns(waves_.data() + wave * ny * kept + c, lines, kept);
         block.transform(false);
         for (std::size_t r = 0; r < all; ++r) {
-            const Real* from = block.point(place(r, reach_y_, ny_));
+            const Real* from = block.point(place(r, wave_reach_y_, wave_ny_));
             Complex* to = out + (wave * all + r) * kept + c;
             const int k = static_cast<int>(std::min(r, all - r));
             for (std::size_t l = 0; l < lines; ++l) {
@@ -485,7 +524,142 @@ void Multislice<Real>::spectra(Complex* out, const Control& control) const {
             }
         }
     };
-    each_block(lines_y_, count_, kept, control, forward);
+    each_block(wave_y_, count_, kept, control, forward);
+}
+
+template <class Real>
+void Multislice<Real>::detect(std::int64_t detectors, const double* weights, double* out,
+                              const Control& control) const {
+    const std::size_t waves = rows() * columns();
+    std::vector<Complex> all(size(count_) * waves);
+    spectra(all.data(), control);
+    parallel_for(count_ * detectors, 1, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            const Complex* wave = all.data() + size(i / detectors) * waves;
+            const double* weight = weights + size(i % detectors) * waves;
+            double sum = 0.0;
+            for (std::size_t k = 0; k < waves; ++k) {
+                sum += weight[k] * std::norm(std::complex<double>(wave[k]));
+            }
+            out[i] = sum;
+        }
+    });
+}
+
+template <class Real>
+void Multislice<Real>::hold(std::int64_t beams, std::int64_t stops) {
+    disc_.clear();
+    for (std::size_t r = 0; r < rows(); ++r) {
+        for (std::size_t c = 0; c < columns(); ++c) {
+            if (static_cast<int>(std::min(r, rows() - r)) <= limit(c)) {
+                disc_.push_back(static_cast<std::int64_t>(r * columns() + c));
+            }
+        }
+    }
+    beams_ = beams;
+    stops_ = stops;
+    matrix_.resize(size(beams * stops) * disc_.size());
+}
+
+template <class Real>
+void Multislice<Real>::keep(std::int64_t stop, std::int64_t first, const Control& control) {
+    if (stop < 0 || stop >= stops_ || first < 0 || first + count_ > beams_) {
+        throw std::invalid_argument("multislice: no room for these beams");
+    }
+    const std::size_t waves = rows() * columns();
+    std::vector<Complex> all(size(count_) * waves);
+    spectra(all.data(), control);
+    parallel_for(count_, 1, [&](std::int64_t begin, std::int64_t end) {
+        for (std::int64_t i = begin; i < end; ++i) {
+            const Complex* from = all.data() + size(i) * waves;
+            Complex* to = matrix_.data() + size(stop * beams_ + first + i) * disc_.size();
+            for (std::size_t k = 0; k < disc_.size(); ++k) to[k] = from[disc_[k]];
+        }
+    });
+}
+
+template <class Real>
+void Multislice<Real>::combine(std::int64_t stop, const BeamSum& sum, double* signals,
+                               float* patterns, const Control& control) const {
+    if (stop < 0 || stop >= stops_ || sum.beams != beams_) {
+        throw std::invalid_argument("multislice: these beams were not kept");
+    }
+    // so many waves at a time, side by side, their real and imaginary parts apart
+    constexpr std::size_t kSide = 512;
+    const std::size_t nx = size(sum.nx), ny = size(sum.ny);
+    const std::size_t mx = size(sum.waves_x), my = size(sum.waves_y);
+    const std::size_t waves = disc_.size(), detectors = size(sum.detectors);
+    const Complex* matrix = matrix_.data() + size(stop * beams_) * waves;
+    std::fill(signals, signals + nx * ny * detectors, 0.0);
+    std::vector<std::vector<std::int64_t>> of_row(my);
+    for (std::int64_t b = 0; b < beams_; ++b) of_row[size(sum.rows[b])].push_back(b);
+    const auto add = [](Real* to, const Real* re, const Real* im, std::complex<double> f,
+                        std::size_t n) {
+        const Real fr = static_cast<Real>(f.real()), fi = static_cast<Real>(f.imag());
+        for (std::size_t k = 0; k < n; ++k) {
+            to[k] += re[k] * fr - im[k] * fi;
+            to[kSide + k] += re[k] * fi + im[k] * fr;
+        }
+    };
+    std::vector<Real> half(my * nx * 2 * kSide);  // summed along x, (my x nx x 2 x kSide)
+    for (std::size_t first = 0; first < waves; first += kSide) {
+        const std::size_t n = std::min(kSide, waves - first);
+        const Control silent{control.cancel, {}};
+        std::fill(half.begin(), half.end(), Real(0));
+        parallel_for(
+            sum.waves_y, 1,
+            [&](std::int64_t begin, std::int64_t end) {
+                std::vector<Real> beam(2 * kSide);
+                for (std::int64_t row = begin; row < end; ++row) {
+                    for (const std::int64_t b : of_row[size(row)]) {
+                        const Complex* from = matrix + size(b) * waves + first;
+                        for (std::size_t k = 0; k < n; ++k) {
+                            beam[k] = from[k].real();
+                            beam[kSide + k] = from[k].imag();
+                        }
+                        for (std::size_t x = 0; x < nx; ++x) {
+                            add(half.data() + (size(row) * nx + x) * 2 * kSide, beam.data(),
+                                beam.data() + kSide,
+                                sum.amplitudes[b] * sum.along_x[x * mx + size(sum.columns[b])], n);
+                        }
+                    }
+                }
+            },
+            silent);
+        parallel_for(
+            static_cast<std::int64_t>(nx * ny), 8,
+            [&](std::int64_t begin, std::int64_t end) {
+                std::vector<Real> wave(2 * kSide);
+                std::vector<double> square(kSide);
+                for (std::size_t i = size(begin); i < size(end); ++i) {
+                    const std::size_t y = i / nx, x = i % nx;
+                    std::fill(wave.begin(), wave.end(), Real(0));
+                    for (std::size_t row = 0; row < my; ++row) {
+                        const Real* from = half.data() + (row * nx + x) * 2 * kSide;
+                        add(wave.data(), from, from + kSide, sum.along_y[y * my + row], n);
+                    }
+                    for (std::size_t k = 0; k < n; ++k) {
+                        const double re = wave[k], im = wave[kSide + k];
+                        square[k] = re * re + im * im;
+                    }
+                    for (std::size_t k = 0; k < n && patterns != nullptr; ++k) {
+                        const std::int32_t place = sum.places[disc_[first + k]];
+                        if (place >= 0) {
+                            patterns[size(place) * nx * ny + i] = static_cast<float>(square[k]);
+                        }
+                    }
+                    for (std::size_t d = 0; d < detectors; ++d) {
+                        const double* weight = sum.weights + d * rows() * columns();
+                        double part = 0.0;
+                        for (std::size_t k = 0; k < n; ++k) {
+                            part += weight[disc_[first + k]] * square[k];
+                        }
+                        signals[i * detectors + d] += part;
+                    }
+                }
+            },
+            silent);
+    }
 }
 
 double lens_phase(const LensSample& lens, double defocus, double kx, double ky) {

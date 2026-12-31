@@ -20,11 +20,18 @@
   high-resolution images as a `Micrograph` through a `Lens` with aberrations, aperture, partial
   coherence and noise, and the `DiffractionPattern` for every thickness. `ConvergentBeamDiffraction`
   computes patterns of a focused beam, and `specimen` cuts and turns a block of any crystal for the beam.
+- New: [scanning transmission electron microscopy](../analysis/scanning-microscopy.md).
+  `ScanningMicroscopy` moves a focused probe over a sample and returns a `Scan` with the images of ring
+  detectors (BF, ABF, HAADF), the phase from the center of mass (iCOM) or from a segmented `Detector`
+  (iDPC), and on request the diffraction pattern at every point (4D-STEM), on the processor and on
+  NVIDIA and AMD GPUs.
 - New: `mdapy.elements.electron_form_factors` takes `parametrization="lobato"`, the scattering factors
   of [Lobato et al. (2026)](../reference/references.md#lobato2026) for H to Og at any angle.
 - [`DFT`](../dft/dft.md) on AMD GPUs takes about a fifth less memory: 19.7 instead of 23.6 GiB for 128
   atoms of tungsten on an MI250X. The memory pool of ROCm gave a small array the whole of a large
   block that had been freed before. The time is the same.
+- [`DFT`](../dft/dft.md) with `precision="mixed"` no longer iterates on bands that single precision
+  cannot improve further. A step of 54 atoms of tungsten took up to 278 iterations for this reason.
 - New: `thermal_conductivity` and `line_shapes` accept
   [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
   the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or

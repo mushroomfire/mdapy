@@ -284,7 +284,6 @@ __global__ void mirap_swap_readout(MirapView m, Group g) {
     for (int f = 0; f < p.dim; ++f) input[f] = (input[f] - m.m.q_mean[f]) * m.m.q_inv_std[f];
 }
 
-#if !defined(MDAPY_GPU_HIP)
 // The same by teams of Lanes atoms.
 template <int Width, int Lanes>
 __global__ void __launch_bounds__(kTeamThreads, team_blocks<double>(Width))
@@ -317,7 +316,6 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<double>(Width))
     MDAPY_SYNC_BLOCK();
     team_products<Lanes>(tm, 1, vb, warp, lane, st, put);
 }
-#endif
 
 // The energies of each atom from its last layer of neurons.
 __global__ void mirap_swap_top(MirapView m, Group g) {
@@ -871,27 +869,16 @@ private:
 
     // The shape of the teams of the readout, of as many atoms as fit, up to most.
     void plan_team(int most) {
-#if !defined(MDAPY_GPU_HIP)
-        int device = 0, optin = 0;
-        MDAPY_CUDA(cudaGetDevice(&device));
-        MDAPY_CUDA(cudaDeviceGetAttribute(&optin, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
-        const auto room = static_cast<std::size_t>(optin);
-        if (most >= kLanes) team_readout<double, kLanes>(model_, true, room, room, team_);
-        if (!team_.ok && most >= kLanes / 2) {
-            team_readout<double, kLanes / 2>(model_, true, room, room, team_);
-        }
-        if (!team_.ok) return;
-        with_team_shape(team_.shape, [&](auto shape) {
-            constexpr int W = decltype(shape)::width;
-            if (team_.lanes == kLanes) {
-                allow_shared(mirap_swap_team<W, kLanes>, team_.forward_bytes);
-            } else {
-                allow_shared(mirap_swap_team<W, kLanes / 2>, team_.forward_bytes);
-            }
+        const std::size_t room = shared_room().most;
+        each_team<double>([&](auto lanes) {
+            constexpr int Lanes = decltype(lanes)::value;
+            if (most >= Lanes) team_readout<double, Lanes>(model_, true, room, room, team_);
+            if (!team_.ok) return false;
+            with_team_shape<Lanes>(team_.shape, [&](auto shape) {
+                allow_shared(mirap_swap_team<decltype(shape)::width, Lanes>, team_.forward_bytes);
+            });
+            return true;
         });
-#else
-        (void)most;
-#endif
     }
 
     void make_room(unsigned swaps) {
@@ -934,24 +921,21 @@ private:
     }
 
     void readout(const Group& g) {
-#if !defined(MDAPY_GPU_HIP)
         if (team_.ok) {
-            with_team_shape(team_.shape, [&](auto shape) {
-                constexpr int W = decltype(shape)::width;
-                if (team_.lanes == kLanes) {
-                    launch_team<W, kLanes>(g);
-                } else {
-                    launch_team<W, kLanes / 2>(g);
-                }
+            each_team<double>([&](auto lanes) {
+                constexpr int Lanes = decltype(lanes)::value;
+                if (team_.lanes != Lanes) return false;
+                with_team_shape<Lanes>(team_.shape, [&](auto shape) {
+                    launch_team<decltype(shape)::width, Lanes>(g);
+                });
+                return true;
             });
             return;
         }
-#endif
         mirap_swap_readout<<<blocks(g.wholes), kBlock>>>(view_, g);
         MDAPY_LAUNCHED();
     }
 
-#if !defined(MDAPY_GPU_HIP)
     template <int Width, int Lanes>
     void launch_team(const Group& g) {
         const auto teams = static_cast<unsigned>((g.wholes + Lanes - 1) / Lanes);
@@ -959,7 +943,6 @@ private:
                                                                                     team_.view);
         MDAPY_LAUNCHED();
     }
-#endif
 
     // The readout of the whole atoms, the net and the energies of all.
     void evaluate(const Group& g) {

@@ -1456,10 +1456,8 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
     if (warp == 0 && here) out[s.raw] = -Real(0.5) * total * is * is;
 }
 
-#if !defined(MDAPY_GPU_HIP)
-// The team readout of a program: of kLanes atoms, or in double, whose values
-// may be more than the shared memory holds, of half as many; at most largest.
-// (In float the smaller team has no kernels: the released models fit.)
+// The team readout of a program: of kLanes atoms, or, where the shared memory
+// does not hold their values, of fewer (least_lanes); at most largest.
 // A readout that just fits stages its features in many phases, each with two
 // barriers. On a V100 such models, of up to 31 phases, are still the faster the
 // larger the team, and two to three times as fast as by a thread per atom at 6912
@@ -1467,29 +1465,23 @@ __global__ void __launch_bounds__(kTeamThreads, team_blocks<Real>(Shape::most))
 template <class Real>
 void plan_team(const MirapProgram& p, bool local, int largest, std::size_t shared,
                std::size_t most, TeamReadout<Real>& out) {
-    if (largest >= kLanes) team_readout<Real>(p, local, shared, most, out);
-    if constexpr (!std::is_same_v<Real, float>) {
-        if (!out.ok && largest >= kLanes / 2) {
-            team_readout<Real, kLanes / 2>(p, local, shared, most, out);
-        }
-    }
+    each_team<Real>([&](auto lanes) {
+        constexpr int Lanes = decltype(lanes)::value;
+        if (largest >= Lanes) team_readout<Real, Lanes>(p, local, shared, most, out);
+        return out.ok;
+    });
 }
 
 // Calls f(shape, lanes) with the shape and the atoms of a team as constants.
 template <class Real, class F>
 void with_team(const TeamReadout<Real>& t, F&& f) {
-    if constexpr (!std::is_same_v<Real, float>) {
-        if (t.lanes != kLanes) {
-            with_team_shape<kLanes / 2>(t.shape, [&](auto shape) {
-                f(shape, std::integral_constant<int, kLanes / 2>{});
-            });
-            return;
-        }
-    }
-    with_team_shape(t.shape,
-                    [&](auto shape) { f(shape, std::integral_constant<int, kLanes>{}); });
+    each_team<Real>([&](auto lanes) {
+        constexpr int Lanes = decltype(lanes)::value;
+        if (t.lanes != Lanes) return false;
+        with_team_shape<Lanes>(t.shape, [&](auto shape) { f(shape, lanes); });
+        return true;
+    });
 }
-#endif
 
 // The radial functions of a pair at length r under the cutoff rc and the
 // takeover of the pair (the table, none null): the envelope chi, its slope, f
@@ -4856,20 +4848,11 @@ private:
 #endif
 
     // The team readouts that fit in the shared memory of a block of the
-    // device, of at most team atoms; none on HIP.
+    // device, of at most team atoms.
     void plan_teams(int team) {
         const std::size_t count = 1 + model_.messages.size();
         teams_ = std::make_unique<TeamReadout<Real>[]>(count);
-#if !defined(MDAPY_GPU_HIP)
-        int device = 0, optin = 0, sm = 0, reserved = 0;
-        MDAPY_CUDA(cudaGetDevice(&device));
-        MDAPY_CUDA(cudaDeviceGetAttribute(&optin, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
-        MDAPY_CUDA(
-            cudaDeviceGetAttribute(&sm, cudaDevAttrMaxSharedMemoryPerMultiprocessor, device));
-        MDAPY_CUDA(
-            cudaDeviceGetAttribute(&reserved, cudaDevAttrReservedSharedMemoryPerBlock, device));
-        const auto most = static_cast<std::size_t>(optin);
-        const auto shared = static_cast<std::size_t>(std::max(sm / 2 - reserved, 0));
+        const auto [most, shared] = shared_room();
         plan_team<Real>(local_, true, team, shared, most, teams_[0]);
         for (std::size_t k = 0; k < model_.messages.size(); ++k) {
             plan_team<Real>(model_.messages[k].readout, false, team, shared, most, teams_[1 + k]);
@@ -4892,9 +4875,6 @@ private:
                 }
             });
         }
-#else
-        (void)team;
-#endif
         threads_ = false;
         for (std::size_t k = 0; k < count; ++k) threads_ = threads_ || !teams_[k].ok;
     }
@@ -4972,7 +4952,6 @@ private:
             }
         }
 #endif
-#if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[0];
         if (t.ok) {
             with_team<Real>(t, [&](auto shape, auto lanes) {
@@ -4982,7 +4961,6 @@ private:
             MDAPY_LAUNCHED();
             return;
         }
-#endif
         mirap_readout<Real><<<blocks(r.m), kBlock>>>(r, tables_);
         MDAPY_LAUNCHED();
     }
@@ -5112,7 +5090,6 @@ private:
             }
         }
 #endif
-#if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[1 + k];
         if (t.ok) {
             with_team<Real>(t, [&](auto shape, auto lanes) {
@@ -5122,7 +5099,6 @@ private:
             MDAPY_LAUNCHED();
             return;
         }
-#endif
         mirap_message_readout<Real><<<blocks(n), kBlock>>>(r, s, v);
         MDAPY_LAUNCHED();
     }
@@ -5150,7 +5126,6 @@ private:
             }
         }
 #endif
-#if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[1 + k];
         if (!team && t.ok) {
             with_team<Real>(t, [&](auto shape, auto lanes) {
@@ -5159,7 +5134,6 @@ private:
             });
             team = true;
         }
-#endif
         if (!team) mirap_message_readout_backward<Real><<<blocks(n), kBlock>>>(r, s, v);
         MDAPY_LAUNCHED();
         // the rows of bar of the groups of a warp on other banks: an odd
@@ -5298,7 +5272,6 @@ private:
             }
         }
 #endif
-#if !defined(MDAPY_GPU_HIP)
         const TeamReadout<Real>& t = teams_[0];
         if (!team && t.ok) {
             with_team<Real>(t, [&](auto shape, auto lanes) {
@@ -5308,7 +5281,6 @@ private:
             });
             team = true;
         }
-#endif
         if (!team) mirap_readout_backward<Real><<<blocks(r.m), kBlock>>>(r, tables_, bar);
         MDAPY_LAUNCHED();
         if (magnetic()) {

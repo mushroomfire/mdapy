@@ -99,6 +99,8 @@
 #define cublasCreate hipblasCreate
 #define cublasDestroy hipblasDestroy
 #define cublasSetStream hipblasSetStream
+#define cublasSetAtomicsMode hipblasSetAtomicsMode
+#define CUBLAS_ATOMICS_NOT_ALLOWED HIPBLAS_ATOMICS_NOT_ALLOWED
 #define cublasScopy hipblasScopy
 #define cublasDcopy hipblasDcopy
 #define cublasCcopy hipblasCcopy
@@ -196,6 +198,7 @@
 #undef cublasCreate
 #undef cublasDestroy
 #undef cublasSetStream
+#undef cublasSetAtomicsMode
 #undef cublasScopy
 #undef cublasDcopy
 #undef cublasCcopy
@@ -245,6 +248,7 @@
 #define cublasCreate ::mdapy::dft::vendor::blas().create
 #define cublasDestroy ::mdapy::dft::vendor::blas().destroy
 #define cublasSetStream ::mdapy::dft::vendor::blas().set_stream
+#define cublasSetAtomicsMode ::mdapy::dft::vendor::blas().set_atomics_mode
 #define cublasScopy ::mdapy::dft::vendor::blas().scopy
 #define cublasDcopy ::mdapy::dft::vendor::blas().dcopy
 #define cublasCcopy ::mdapy::dft::vendor::blas().ccopy

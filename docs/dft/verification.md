@@ -2968,9 +2968,9 @@ They took the parametrization of Perdew and Zunger for the correlation of the el
 that of Perdew and Wang. This moves the energy of the crystal by 0.027 eV per atom, and the lattice
 constant and the bulk modulus by no more than 1e-4 Å and 0.1 GPa.
 
-For `"wgc"`, Qiu et al. give a vacancy of 0.7947 eV, and MDAPY 0.793 eV with 107 atoms. **The lattice
-constants differ**: theirs is 3.9725 Å, that of MDAPY 3.9690 Å. We do not know why. In MDAPY the
-volume of zero pressure is that of least energy. A finer grid, another γ between 2.2 and 3.2 and a
-fixed reference density do not give their number. It is found when the virial leaves out how the
-expansion about the reference density changes with the volume, but the vacancy at that lattice
-constant is then 0.800 eV, farther from theirs.
+For `"wgc"`, Qiu et al. give a vacancy of 0.7947 eV, and MDAPY 0.793 eV with 107 atoms.
+**The lattice constants differ**: theirs is 3.9725 Å, that of MDAPY 3.9690 Å. We do not know
+why. In MDAPY the volume of zero pressure is that of least energy. A finer grid, another γ
+between 2.2 and 3.2 and a fixed reference density do not give their number. It is found when
+the virial leaves out how the expansion about the reference density changes with the volume,
+but the vacancy at that lattice constant is then 0.800 eV, farther from theirs.

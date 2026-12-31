@@ -82,10 +82,10 @@ numbers are for aluminum only.** For other elements, make such a comparison your
 | `"lkt"` | 4.066 | 90 | 2.15 | 2.95 |
 | `"tf-vw"` | 4.049 | 111 | 3.29 | 4.16 |
 
-*The vacancy is one of 108 sites, relaxed at constant volume. The surface is that of 9 layers
-at a = 4.05 Å with 12 Å of vacuum, not relaxed, with the reference density of the crystal for
-`"wt"` and `"wgc"`. The Kohn-Sham values of the vacancy (4 × 4 × 4 k-points) and of the surface were not
-converged further.*
+*The vacancy is one of 108 sites, relaxed at constant volume. The surface is that of 9
+layers at a = 4.05 Å with 12 Å of vacuum, not relaxed, with the reference density of the
+crystal for `"wt"` and `"wgc"`. The Kohn-Sham values of the vacancy (4 × 4 × 4 k-points) and
+of the surface were not converged further.*
 
 | Error of the force, root mean square (eV/Å) | Kohn-Sham force | `"wt"` | `"wgc"` | `"lkt"` | `"tf-vw"` |
 |---|---:|---:|---:|---:|---:|
@@ -119,20 +119,21 @@ From these numbers:
 ## Where `"wgc"` fails { #where-wgc-fails }
 
 The kernel of `"wgc"` depends on the density, and it is computed as an expansion about the
-reference density. Where the density rises far above it, the energy of this expansion falls without
-end, and there is no ground state to find. `OrbitalFreeDFT` stops with an error as soon as the
-density passes 30 times the reference density.
+reference density. Where the density rises far above it, the energy of this expansion falls
+without end, and there is no ground state to find. `OrbitalFreeDFT` stops with an error as
+soon as the density passes 30 times the reference density.
 
-We tried this for aluminum with 108 atoms at 4.05 Å, displaced at random along each axis, ten times
-for each size:
+We tried this for aluminum with 108 atoms at 4.05 Å, displaced at random along each axis,
+ten times for each size:
 
 | Displacement (Å) | 0.1 | 0.15 | 0.2 | 0.25 | 0.3 |
 |---|---:|---:|---:|---:|---:|
 | Minimum found | 10 of 10 | 10 of 10 | 8 of 10 | 1 of 10 | 0 of 10 |
 
-In molecular dynamics, 108 atoms of the crystal at 300, 600 and 900 K ran for 4 ps, while the liquid at
-1000 K failed within 0.1 ps. Crystals of silicon, GaAs, InSb, AlAs and AlP have no minimum even at rest. `"wt"` and `"lkt"` had
-a minimum in every case we tried, which does not yet make them accurate there.
+In molecular dynamics, 108 atoms of the crystal at 300, 600 and 900 K ran for 4 ps, while
+the liquid at 1000 K failed within 0.1 ps. Crystals of silicon, GaAs, InSb, AlAs and AlP
+have no minimum even at rest. `"wt"` and `"lkt"` had a minimum in every case we tried, which
+does not yet make them accurate there.
 
 ## Vacuum and the reference density
 
@@ -153,8 +154,9 @@ The limit of a thousandth was chosen for aluminum. A cell that you stretch a lot
 wrong before it is reached. Along a vector of the box that is not periodic, at least 10 Å
 must be empty, as for [`DFT`](dft.md). `"lkt"` and `"tf-vw"` have no reference density.
 
-The minimization recognizes vacuum by itself, and its preconditioner then follows the density. A slab
-of 65 layers with 12 Å of vacuum takes 21 iterations with `"wt"` instead of 91.
+The minimization recognizes vacuum by itself, and its preconditioner then follows the
+density. A slab of 65 layers with 12 Å of vacuum takes 21 iterations with `"wt"` instead of
+91.
 
 ## Electrons at a temperature
 
@@ -219,8 +221,8 @@ without projectors too.
 **The cutoff.** `encut` is not that of `DFT`. The density of a Kohn-Sham calculation holds
 waves up to twice the length of its `encut`. Here the grid itself is chosen, so a value of
 600 eV means about 0.25 Å between its points. For aluminum, 600 eV is converged to 3e-5 eV
-per atom with `"wt"` and `"wgc"`. `"lkt"` needs more: the error is 1e-3 eV per atom at 600 eV and 3e-4
-at 900 eV.
+per atom with `"wt"` and `"wgc"`. `"lkt"` needs more: the error is 1e-3 eV per atom at 600
+eV and 3e-4 at 900 eV.
 
 **The tolerance.** With the default, the forces are within about 5e-4 eV/Å and the pressure
 within 3e-3 GPa of the minimum. Use 1e-8 or less for phonons and elastic constants.
@@ -262,6 +264,9 @@ Measured for aluminum on an NVIDIA V100 with 32 GB:
 | | 16,384 | 270³ | 0.54 | 0.25 | 1.8 |
 | | 108,000 | 486³ | 4.3 | 2.4 | 10.3 |
 | | 256,000 | 648³ | 20 | | 24.4 |
+| `"wgc"`, 600 eV | 2,048 | 140³ | 0.34 | 0.05 | 0.33 |
+| | 16,384 | 270³ | 1.1 | 0.42 | 2.4 |
+| | 108,000 | 486³ | 8.4 | 4.6 | 13.7 |
 | `"lkt"`, 900 eV | 2,048 | 160³ | 0.20 | 0.06 | 0.49 |
 | | 16,384 | 320³ | 1.5 | 0.66 | 3.9 |
 | | 108,000 | 600³ | 17 | 7.3 | 25.8 |
@@ -269,7 +274,7 @@ Measured for aluminum on an NVIDIA V100 with 32 GB:
 *Energy, forces and virial of a crystal displaced at random by 0.05 Å along each axis. The step
 is the mean of ten steps of 2 fs, started from the crystal with velocities of 900 K.*
 
-The memory is 96 bytes for each point of the grid with `"wt"` and 128 with `"lkt"`, which is
+The memory is 96 bytes for each point of the grid with `"wt"` and 128 with `"wgc"` and `"lkt"`, which is
 about 0.1 GB for 1000 atoms of aluminum at 600 eV and 0.25 GB with `"lkt"` at 900 eV. On the
 processor, four threads of an Apple M5 take 0.14 s for the first calculation of 256 atoms with
 `"wt"` at 600 eV, and 1.1 s for 2,048 atoms.
@@ -309,11 +314,11 @@ C \iint n^{\alpha}(\mathbf r)\, w\!\left(\zeta, \mathbf r - \mathbf r'\right) n^
 \zeta^\gamma = \tfrac12 \left[ k_F^\gamma(\mathbf r) + k_F^\gamma(\mathbf r') \right] ,
 $$
 
-with α, β = (5 ± √5)/6 and γ = 2.7. The kernel w solves the differential equation that gives the
-uniform gas the response of Lindhard, and it is expanded to the second order in n/n* − 1 about the
-reference density n*. At a temperature, C n<sup>5/3</sup> becomes the free energy of the
-uniform gas and the gradient terms take the coefficients of Perrot, for `"lkt"` as in the
-paper of LKTF.
+with α, β = (5 ± √5)/6 and γ = 2.7. The kernel w solves the differential equation that gives
+the uniform gas the response of Lindhard, and it is expanded to the second order in n/n* − 1
+about the reference density n*. At a temperature, C n<sup>5/3</sup> becomes the free energy
+of the uniform gas and the gradient terms take the coefficients of Perrot, for `"lkt"` as in
+the paper of LKTF.
 
 φ lives on all points of the grid, and L-BFGS minimizes the energy at a fixed number of
 electrons, preconditioned with the response of the uniform gas. The structure factors and

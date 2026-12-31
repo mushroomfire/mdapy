@@ -413,14 +413,15 @@ def test_the_entropy(native, kinetic):
     assert free[0.1][1] == pytest.approx(slope, rel=1e-6)
 
 
-def test_the_same_bits(native):
+@pytest.mark.parametrize("kinetic", [LKT, CARTER])
+def test_the_same_bits(native, kinetic):
     """Two solvers give the same numbers to the last bit, from the atoms and
     from the last densities, and for any number of threads."""
     out = []
     before = get_num_threads()
     for threads in (1, 1, 3):
         set_num_threads(threads)
-        solver = make(native, LKT, functional="pbe_pw")
+        solver = make(native, kinetic, functional="pbe_pw")
         first = solver.minimize(0, 1e-10, 200, None)
         solver.keep()
         place(solver, CELL, PLACES + 1e-3)

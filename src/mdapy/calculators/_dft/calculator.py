@@ -422,7 +422,8 @@ class DFT(Calculator):
     pseudopotentials : mapping or str or path-like, optional
         Norm-conserving, ultrasoft or PAW pseudopotentials in UPF, or local
         ones in UPF or psp8, by element; or a folder that holds
-        ``{element}.upf`` or one ``{element}_*.upf`` of each element. Default the environment variable ``MDAPY_PSEUDO_DIR``.
+        ``{element}.upf`` or one ``{element}_*.upf`` of each element. Default
+        the environment variable ``MDAPY_PSEUDO_DIR``.
     kpoints : sequence of int32, optional
         A Gamma-centered mesh of k-points, three numbers. Default from
         ``kspacing``.

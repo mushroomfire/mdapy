@@ -169,7 +169,7 @@ between the disks.*
 
 `ConvergentBeamDiffraction(lens, voltage=200, position=None, ...)` focuses the beam on `position`, the
 x and y of a point in Å from the corner of the box, by default the middle. The `aperture` of the
-lens is the semi-angle of convergence, and `defocus` is measured from the entrance surface. The
+lens is the semi-angle of convergence, and `defocus` is the depth of the focus below the entrance surface. The
 probe is coherent, so the two spreads must be zero.
 
 ## Thermal motion { #thermal-motion }

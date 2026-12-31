@@ -57,9 +57,8 @@ class ConvergentBeamDiffraction:
     ----------
     lens : Lens
         The lens that forms the probe. Its aperture is the semi-angle of
-        convergence; its focus is measured from the entrance surface, positive
-        when it lies above it. The spreads of the focus and of the angle must be
-        zero.
+        convergence; its defocus is the depth of the focus below the entrance
+        surface. The spreads of the focus and of the angle must be zero.
     voltage : float64, optional
         Accelerating voltage in kV. Default 200.
     position : tuple of float64, optional

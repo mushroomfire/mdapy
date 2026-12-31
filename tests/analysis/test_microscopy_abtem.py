@@ -3,7 +3,8 @@
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Electron microscopy against abTEM, where it is installed."""
+"""Electron microscopy against abTEM, where it is installed
+(``pip install abtem==1.1.0``; it is not in the CI)."""
 
 import numpy as np
 import pytest

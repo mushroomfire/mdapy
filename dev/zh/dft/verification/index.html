@@ -1794,6 +1794,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-dislocation-core-in-aluminum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A dislocation core in aluminum
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2853,6 +2864,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-dislocation-core-in-aluminum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A dislocation core in aluminum
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3000,6 +3022,12 @@ functional, where what remains is the error of the pseudopotentials.</p>
 <td>closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT</td>
 <td>bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 %</td>
 <td><a href="#luminescence-of-defects">Luminescence of defects</a></td>
+</tr>
+<tr>
+<td>the core of a screw dislocation in aluminum with a flexible boundary</td>
+<td>published numbers</td>
+<td>distance of the partials 4.9 and 7.3 Å by two measures, published 5.0 and 7.5 Å</td>
+<td><a href="#a-dislocation-core-in-aluminum">A dislocation core in aluminum</a></td>
 </tr>
 </tbody>
 </table>
@@ -14335,6 +14363,88 @@ why. In MDAPY the volume of zero pressure is that of least energy. A finer grid,
 between 2.2 and 3.2 and a fixed reference density do not give their number. It is found when
 the virial leaves out how the expansion about the reference density changes with the volume,
 but the vacancy at that lattice constant is then 0.800 eV, farther from theirs.</p>
+<h2 id="a-dislocation-core-in-aluminum">A dislocation core in aluminum<a class="headerlink" href="#a-dislocation-core-in-aluminum" title="Permanent link">&para;</a></h2>
+<p>The core of the 1/2⟨110⟩ screw dislocation of aluminum, relaxed with a <a href="../../properties/flexible-boundary/">flexible
+boundary</a>, is compared with that of <a href="../../reference/references/#woodward2008">Woodward et al.
+(2008)</a>, who used the same kind of boundary. This is a
+comparison with published numbers. No other program was run on the same input.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MDAPY</th>
+<th>Woodward et al.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>functional, pseudopotential</td>
+<td>PBE, norm-conserving</td>
+<td>PW91, ultrasoft</td>
+</tr>
+<tr>
+<td>cutoff (eV)</td>
+<td>450</td>
+<td>192</td>
+</tr>
+<tr>
+<td>k-points</td>
+<td>1 × 1 × 20</td>
+<td>1 × 1 × 8</td>
+</tr>
+<tr>
+<td>smearing (eV)</td>
+<td>Marzari-Vanderbilt, 0.2</td>
+<td>Methfessel-Paxton, 1</td>
+</tr>
+<tr>
+<td>atoms, those whose forces vanish</td>
+<td>218, 80</td>
+<td>437, 129</td>
+</tr>
+<tr>
+<td>largest force left (eV/Å)</td>
+<td>2.5e-3</td>
+<td>5e-3</td>
+</tr>
+<tr>
+<td>lattice constant (Å)</td>
+<td>4.034</td>
+<td>4.041</td>
+</tr>
+<tr>
+<td>C11, C12, C44 (GPa)</td>
+<td>118, 59, 34</td>
+<td>109, 57, 31</td>
+</tr>
+<tr>
+<td><strong>distance of the partials, Nye tensor (Å)</strong></td>
+<td>4.9</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td><strong>distance of the partials, displacements (Å)</strong></td>
+<td>7.3</td>
+<td>7.5</td>
+</tr>
+</tbody>
+</table>
+<p><em>The Nye tensor.</em> The distance is that between the two extrema of the edge component, as in the
+paper. It says little about the core. In elastic fields whose partials are 2.5, 5 and 7.5 Å
+apart, it is 4.7, 4.8 and 5.4 Å. The tensor is known only at the atoms, and between them it was
+smoothed with a Gaussian of 1.2 Å. With 0.8 to 2 Å the distance in the relaxed core is 4.8 to
+5.7 Å.</p>
+<p><em>The displacements.</em> The two numbers have different definitions. That of MDAPY is the <code>width</code> of
+the <a href="../../analysis/dislocation-cores/">disregistry</a>, from a quarter to three quarters of the
+Burgers vector. The paper takes the distance between two groups of three atoms whose arrows turn
+one way in the map of the differential displacements. The rows of atoms are 2.47 Å apart along
+the glide plane, so its 5.0 and 7.5 Å are two and three rows. The width does follow the core: in
+the same three elastic fields it is 3.8, 5.7 and 7.9 Å. The relaxation began at 5.7 Å and ended
+at 7.3 Å.</p>
+<p>So the core agrees with the published one within the resolution of the two measures, about a row
+of atoms. Three things were not tested: another start, a larger cylinder, and how much the
+remaining <a href="../../properties/flexible-boundary/#choose-the-cell">forces of the surface</a>, about
+0.01 eV/Å, change the core.</p>
 
 
 

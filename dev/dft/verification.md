@@ -30,6 +30,7 @@ functional, where what remains is the error of the pseudopotentials.
 | the correction of a charged defect for the size of its cell | a charge in a dielectric medium, whose energy alone is an integral; pydefect | 1e-6 eV for the charge; the term of the point charges 1e-6 eV | [Charged defects](#charged-defects) |
 | the free energy of exchange and correlation of hot electrons: points, entropy, forces, pressure, `"lda_gdsmfb"` and `"kdt16"` | the program of its authors, libxc, the published equations; T dF/dT and differences of F; ABACUS on the same input; published pressures of aluminum | points 1e-15 of the authors' program; ABACUS 34 μeV per atom, 0.001 GPa; the published change of the pressure within 0.6 GPa in LDA and, in GGA, to about 2 % with an ultrasoft and 12 % with a norm-conserving pseudopotential | [Exchange and correlation of hot electrons](#exchange-and-correlation-of-hot-electrons) |
 | the luminescence and absorption of a defect with its phonons | closed forms, sums over levels, exact arithmetic; nonrad, PyPhotonics; the energies along the path against the force constants, with the DFT | bands 1e-6 of their peak, overlaps 2e-13; the quantum along the path within 0.1 % | [Luminescence of defects](#luminescence-of-defects) |
+| the core of a screw dislocation in aluminum with a flexible boundary | published numbers | distance of the partials 4.9 and 7.3 Å by two measures, published 5.0 and 7.5 Å | [A dislocation core in aluminum](#a-dislocation-core-in-aluminum) |
 
 ## Its own derivatives
 
@@ -2974,3 +2975,42 @@ why. In MDAPY the volume of zero pressure is that of least energy. A finer grid,
 between 2.2 and 3.2 and a fixed reference density do not give their number. It is found when
 the virial leaves out how the expansion about the reference density changes with the volume,
 but the vacancy at that lattice constant is then 0.800 eV, farther from theirs.
+
+## A dislocation core in aluminum
+
+The core of the 1/2⟨110⟩ screw dislocation of aluminum, relaxed with a [flexible
+boundary](../properties/flexible-boundary.md), is compared with that of [Woodward et al.
+(2008)](../reference/references.md#woodward2008), who used the same kind of boundary. This is a
+comparison with published numbers. No other program was run on the same input.
+
+| | MDAPY | Woodward et al. |
+|---|---|---|
+| functional, pseudopotential | PBE, norm-conserving | PW91, ultrasoft |
+| cutoff (eV) | 450 | 192 |
+| k-points | 1 × 1 × 20 | 1 × 1 × 8 |
+| smearing (eV) | Marzari-Vanderbilt, 0.2 | Methfessel-Paxton, 1 |
+| atoms, those whose forces vanish | 218, 80 | 437, 129 |
+| largest force left (eV/Å) | 2.5e-3 | 5e-3 |
+| lattice constant (Å) | 4.034 | 4.041 |
+| C11, C12, C44 (GPa) | 118, 59, 34 | 109, 57, 31 |
+| **distance of the partials, Nye tensor (Å)** | 4.9 | 5.0 |
+| **distance of the partials, displacements (Å)** | 7.3 | 7.5 |
+
+*The Nye tensor.* The distance is that between the two extrema of the edge component, as in the
+paper. It says little about the core. In elastic fields whose partials are 2.5, 5 and 7.5 Å
+apart, it is 4.7, 4.8 and 5.4 Å. The tensor is known only at the atoms, and between them it was
+smoothed with a Gaussian of 1.2 Å. With 0.8 to 2 Å the distance in the relaxed core is 4.8 to
+5.7 Å.
+
+*The displacements.* The two numbers have different definitions. That of MDAPY is the `width` of
+the [disregistry](../analysis/dislocation-cores.md), from a quarter to three quarters of the
+Burgers vector. The paper takes the distance between two groups of three atoms whose arrows turn
+one way in the map of the differential displacements. The rows of atoms are 2.47 Å apart along
+the glide plane, so its 5.0 and 7.5 Å are two and three rows. The width does follow the core: in
+the same three elastic fields it is 3.8, 5.7 and 7.9 Å. The relaxation began at 5.7 Å and ended
+at 7.3 Å.
+
+So the core agrees with the published one within the resolution of the two measures, about a row
+of atoms. Three things were not tested: another start, a larger cylinder, and how much the
+remaining [forces of the surface](../properties/flexible-boundary.md#choose-the-cell), about
+0.01 eV/Å, change the core.

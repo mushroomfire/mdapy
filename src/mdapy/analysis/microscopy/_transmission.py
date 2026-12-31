@@ -236,20 +236,15 @@ class ExitWave(Result):
 
     def __through(self, *, illumination, progress, cancel, **arguments) -> np.ndarray:
         """The sum of the coherent images of the points of the illumination."""
-        if self.device == "cpu":
-            return _native.lens_image(
-                illumination=illumination,
-                progress=progress,
-                cancel=_native_token(cancel),
-                **arguments,
-            )
+        module = _native if self.device == "cpu" else _gpu.cuda()
+        token = _native_token(cancel)
         # a GPU is not interrupted: some images at a time
         count, total = len(illumination), 0.0
         for first in range(0, count, 64):
             if cancel is not None and cancel.cancelled:
                 raise Cancelled("the image was cancelled")
             part = illumination[first : first + 64]
-            total += _gpu.cuda().lens_image(illumination=part, **arguments)
+            total += module.lens_image(illumination=part, cancel=token, **arguments)
             progress(first + len(part), count)
         return total
 

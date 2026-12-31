@@ -242,3 +242,5 @@ $$
 - [电子衍射](electron-diffraction.md)计算任意形状的周期性盒子的运动学花样。
 - [原子振动](atomic-vibrations.md)从模拟中计算均方位移。
 - [晶界](../structures/build/grain-boundaries.md)和[位错](../structures/build/dislocations.md)介绍如何构建样品。
+
+<!-- translated from 07b75e9a4c34 -->

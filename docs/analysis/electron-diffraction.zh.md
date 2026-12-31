@@ -129,4 +129,4 @@ $$
 - [透射电子显微术](electron-microscopy.md)计算随厚度变化的花样、会聚束花样和像。
 - [粉末衍射](powder-diffraction.md)计算粉末的 X 射线或中子衍射图。
 
-<!-- translated from f80e02bd01fd -->
+<!-- translated from f42207a4719e -->

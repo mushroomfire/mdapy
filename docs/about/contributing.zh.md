@@ -306,4 +306,4 @@ MDAPY 从它的计算器所用的同一个 GPU 部分中取得 `_dft`（`src/mda
 - 不可变的对象（`System`、`Box`、`Topology`）不接受新的属性，`copy.copy` 和 `copy.deepcopy` 返回对象本身。
 - 提交信息用简短的英文句子说明改动。
 
-<!-- translated from 1b860278a65c -->
+<!-- translated from b570f460a15c -->

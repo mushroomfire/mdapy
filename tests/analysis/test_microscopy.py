@@ -743,7 +743,12 @@ def test_errors(rng):
     token.cancel()
     with pytest.raises(Cancelled):
         tem.compute(system, cancel=token)
+    with pytest.raises(Cancelled):
+        tem.compute(system).image(Lens(), cancel=token)
     wave = tem.compute(system)
+    done = []
+    wave.image(Lens(), progress=lambda a, b: done.append((a, b)))
+    assert done == [(1, 1)]
     for change in ({"pixel": 0}, {"dose": -1}, {"blur": -1}):
         with pytest.raises(InvalidParameter):
             wave.image(Lens(), **change)

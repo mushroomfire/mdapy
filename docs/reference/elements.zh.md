@@ -54,4 +54,4 @@ s.to_physical()  # [29, 28]
 
 默认只考虑有标准原子量的元素，即 H 到 Bi（Tc 和 Pm 除外）以及 Th、Pa 和 U。其中任意两个元素的原子量至少相差 0.13 amu，因此结果是唯一的。其他放射性元素必须在 `candidates` 中列出，因为它们的质量可能与另一元素几乎相等，例如 ²⁰⁹Po 与 Bi 只差 0.002 amu，²⁴⁷Cm 与 ²⁴⁷Bk 只差 0.00004 amu。
 
-<!-- translated from 98a0a8493dba -->
+<!-- translated from 8ca5b659d664 -->

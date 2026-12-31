@@ -1489,7 +1489,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         "lens_image",
         [](int nx, int ny, mdapy::bindings::Spectrum spectrum, double lx, double ly,
            double wavelength, double aperture, mdapy::bindings::Quadruples aberrations,
-           mdapy::bindings::Quadruples illumination) {
+           mdapy::bindings::Quadruples illumination, nb::handle) {
             const mdapy::analysis::LensSample lens = mdapy::bindings::lens_sample(
                 nx, ny, spectrum, lx, ly, wavelength, aperture, aberrations, illumination);
             double* values;
@@ -1505,7 +1505,7 @@ NB_MODULE(MDAPY_GPU_MODULE, m) {
         },
         nb::kw_only(), nb::arg("nx"), nb::arg("ny"), nb::arg("spectrum"), nb::arg("lx"),
         nb::arg("ly"), nb::arg("wavelength"), nb::arg("aperture"), nb::arg("aberrations"),
-        nb::arg("illumination"));
+        nb::arg("illumination"), nb::arg("cancel").none() = nb::none());
 
     using mdapy::cuda::PhononScattering;
     nb::class_<PhononScattering>(m, "PhononScattering")

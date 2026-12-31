@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <new>
 #include <stdexcept>
 #include <string>
@@ -490,6 +491,15 @@ DavidsonResult DavidsonSingle::solve(Hamiltonian& h, Complex* psi, int count, st
         return result;
     };
     std::vector<float> host;
+    // the largest residual over its tolerance when it last fell by a tenth, and the iterations since
+    double worst = std::numeric_limits<double>::infinity();
+    int idle = 0;
+    // at the rounding of single precision a residual falls no further: the next step of
+    // the field goes on from these bands (one band of 54 tungsten atoms else took 100).
+    // The tolerances asked are not below the rounding, so a halt far above them is no
+    // rounding but a slow start, as in a small basis
+    constexpr int kIdle = 12;
+    constexpr double kNear = 10.0;
     for (int iteration = 1;; ++iteration) {
         result.iterations = iteration;
         const std::size_t element = gamma_ ? sizeof(float) : sizeof(cuComplex);
@@ -555,6 +565,17 @@ DavidsonResult DavidsonSingle::solve(Hamiltonian& h, Complex* psi, int count, st
                     blas_.copy(count, picked_.data(), 1, hsub_.data(), most + 1);
                 }
             }
+        }
+        double now = 0.0;
+        for (const int b : open) {
+            const std::size_t i = static_cast<std::size_t>(b);
+            now = std::max(now, std::sqrt(residuals[i]) / tolerances[i]);
+        }
+        if (now < 0.9 * worst) {
+            worst = now;
+            idle = 0;
+        } else if (++idle >= kIdle && now < kNear) {
+            return finish(full);
         }
         const int add = std::min(static_cast<int>(open.size()), most - nbase);
         if (add == 0) return finish(full);

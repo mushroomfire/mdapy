@@ -10,10 +10,6 @@
   and of Thomas and Fermi with von Weizsäcker's term. The last two take electrons at a temperature.
   It needs local pseudopotentials and is accurate for a few simple metals only. The page compares it
   with Kohn-Sham DFT for aluminum.
-  virials from the density of the electrons alone, with the kinetic functionals of Wang and Teter, of
-  Luo, Karasiev and Trickey, and of Thomas and Fermi with von Weizsäcker's term, on the processor and
-  on GPUs. The last two take electrons at a temperature. It needs local pseudopotentials and is
-  accurate for a few simple metals only. The page compares it with Kohn-Sham DFT for aluminum.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
   atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

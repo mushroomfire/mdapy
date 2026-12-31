@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: `thermal_conductivity` and `line_shapes` accept
+  [sheets](../properties/sheets.md#thermal-conductivity) such as graphene, on the processor and, for
+  the conductivity, on NVIDIA and AMD GPUs. The mesh lies in the plane, and linear triangles or
+  Gaussians conserve the energy. The conductivity of a sheet needs its `thickness` in Å.
 - New: [line shapes of phonons](../properties/phonon-line-shapes.md). `line_shapes` computes how
   the scattering of three phonons broadens and shifts the line of each mode, at any wave vector or
   along a path, from the third order force constants. `PhononLineShapes.spectral` is the spectral

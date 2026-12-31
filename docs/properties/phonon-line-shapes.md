@@ -202,7 +202,7 @@ line of one mode at every temperature. `q` and `mode` are indices into `shapes.f
 `line_shapes` raises `InvalidParameter` when
 
 - the force constants have no third order;
-- the box is not periodic in every direction. [Sheets](sheets.md) are not supported;
+- the box is neither periodic in every direction nor that of a [sheet](sheets.md);
 - an atom has neither element nor mass;
 - a temperature is negative, `sigma` or `step` is not positive, or `mesh` does not consist of
   positive integers;

@@ -33,6 +33,7 @@ from mdapy.properties.phonons import (
 from mdapy.properties.transport import thermal_conductivity
 from mdapy.simulation import minimize
 
+from .test_conductivity_sheets import closed, graphene  # noqa: F401 (a fixture)
 from calculators.eam_files import write_setfl
 
 phono3py = pytest.importorskip("phono3py")
@@ -365,3 +366,21 @@ def test_a_polar_crystal(constants_of, sigma):
     assert_close(six(ours.kappa), result.kappa[0], 1e-5)
     plain = thermal_conductivity(constants, [300.0], mesh=mesh, sigma=sigma)
     assert np.abs(plain.frequencies - ours.frequencies).max() > 0.1
+
+
+@pytest.mark.parametrize("sigma", [0.6, None])
+@pytest.mark.parametrize("method", ["relaxation", "direct"])
+def test_a_sheet(graphene, sigma, method):  # noqa: F811
+    """Graphene, which phono3py takes as a crystal of layers in its box, of
+    which each conducts as the sheet does."""
+    mesh = (8, 8, 1)  # without the corners of the zone, see the direct solution
+    ours = thermal_conductivity(
+        graphene, [300.0], mesh=8, thickness=3.35, sigma=sigma, method=method
+    )
+    theirs = phono3py_of(closed(graphene), mesh, sigma)
+    theirs.run_thermal_conductivity(temperatures=[300.0], is_LBTE=method == "direct")
+    result = theirs.thermal_conductivity
+    slots = slots_of(closed(graphene), mesh, result.qpoints)
+    assert_close(ours.gamma[:, slots], result.gamma[0], 1e-5)
+    height = graphene.cell.box.matrix[2, 2]
+    assert_close(3.35 * six(ours.kappa), height * result.kappa[0], 1e-5)

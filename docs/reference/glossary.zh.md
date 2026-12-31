@@ -270,6 +270,7 @@
 | 热位移（thermal displacements） | 晶体每个原子由振动引起的 ⟨u<sub>α</sub>u<sub>β</sub>⟩（Å²），含零点运动，(T, n, 3, 3)，来自 `Phonons.thermal_displacements` |
 | 热流（heat flux） | 原子在单位时间内通过单位面积携带的能量，(eV Å/ps) 乘体积，即 LAMMPS `compute heat/flux` 给出的量；Green–Kubo 热导率对其关联函数积分 |
 | `kappa` | 声子在弛豫时间近似下或直接求解得到的热导率（W/(m K)），(T, 3, 3)，来自 `thermal_conductivity` |
+| `thickness` | 二维薄片的厚度（Å），热导率按它计算，是 `thermal_conductivity` 的参数，例如石墨的层间距 3.35 Å。见[二维材料](../properties/sheets.md#thermal-conductivity) |
 | `gamma` | `ThermalConductivity` 和 `PhononLineShapes` 中：三声子散射给出的每个模式自能虚部（THz），即其线宽的一半 |
 | `gamma_four` | `ThermalConductivity` 中：与 `gamma` 相同的量，来自四声子散射（THz）。不使用 `four_phonons` 时为零 |
 | 四声子散射、`four_phonons`（four-phonon scattering） | 一个声子分裂成三个、三个合并成一个，或两个变成另外两个的散射，由四阶力常数决定；`thermal_conductivity` 的参数。见[质量、边界与完整求解](../properties/heat-transport.md#four-phonons) |
@@ -609,4 +610,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from 3a60494734f9 -->
+<!-- translated from 9236d7c71e06 -->

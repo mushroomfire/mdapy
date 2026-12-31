@@ -7,8 +7,8 @@ import numpy as np
 from mdapy.build import build_crystal
 from mdapy.properties.defects import positron_lifetime, positron_trapping
 
-aluminium = build_crystal("fcc", 4.05, elements="Al")
-bulk = positron_lifetime(aluminium)
+aluminum = build_crystal("fcc", 4.05, elements="Al")
+bulk = positron_lifetime(aluminum)
 bulk.lifetime  # 168.6 ps
 
 # 一个空位：从 256 个原子中取走一个
@@ -243,4 +243,4 @@ $$
 
     原子叠加法请引用 [Puska 和 Nieminen (1983)](../reference/references.md#puska1983)，并引用所用泛函的论文，见[参数](#parameters)。
 
-<!-- translated from 902ad0db995b -->
+<!-- translated from d2076af491c4 -->

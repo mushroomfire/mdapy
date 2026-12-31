@@ -388,7 +388,8 @@ def positron_lifetime(
         out = run(**arguments, progress=progress, cancel=token)
     else:
         out = _gpu.cuda().positron_state(
-            **arguments, progress=None if progress is cancel is None else report
+            **arguments,
+            progress=None if progress is None and cancel is None else report,
         )
     density, shares, energy, residual, _, converged = out
     if not converged:

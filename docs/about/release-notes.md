@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few
+  atoms](../properties/flexible-boundary.md), for example with DFT. The outer atoms of the
+  cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A
+  few hundred atoms and 10 to 20 calculations of the forces give a core that otherwise needs
+  thousands of atoms. The result is a `RelaxedDislocationResult`. `dislocation_cylinder` takes
+  `force_constants`, which shift the sublattices of crystals such as diamond. Its box is wider by
+  one Burgers vector, so that [DFT](../dft/dft.md) finds the 10 Å of vacuum that it needs.
 - [`MIRAP`](../simulation/potentials/mirap.md) on AMD GPUs is 1.5 to 11 times faster in molecular dynamics, the more
   the fewer the atoms: on one GCD of an MI250X in mixed precision, a step of 8,192 atoms takes
   1.0 ms with the S tier (2.8 before), 2.3 with M (11.2), 4.4 with L (22.1) and 9.9 with XL (38.8).

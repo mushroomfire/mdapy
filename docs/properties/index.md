@@ -68,6 +68,8 @@ magnetic anisotropy, are in [DFT](../dft/index.md).
   `gamma_surface`
 - **[Peierls–Nabarro model](peierls-nabarro.md)** How wide the core of a dislocation is, and
   roughly which stress moves it. `peierls_nabarro`
+- **[Dislocation cores with few atoms](flexible-boundary.md)** Relaxes a core in a small
+  cylinder as if it lay in an infinite crystal, for example with DFT. `relax_dislocation`
 - **[Grain boundary energy](grain-boundary-energy.md)** Tries many structures of a boundary
   and finds the one of lowest energy. `grain_boundary_energy`
 - **[Grain boundary structure search](grain-boundary-search.md)** Anneals random starts in larger

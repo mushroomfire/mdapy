@@ -189,7 +189,7 @@ For another dislocation, define a
 | `elastic` | (3,) or (6, 6) float64 | `None` | any | the elastic constants (C11, C12, C44) or their Voigt matrix, in the axes of the cubic cell. If given, the displacements are those of anisotropic elasticity |
 | `orientation` | three directions | the cubic axes | | the crystal directions along x, y and z, used with `elastic` |
 
-`dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True)`
+`dislocation_cylinder(dislocation, a, elastic, radius, *, elements="X", length=1, fixed=6.0, dissociation=0.0, displaced=True, force_constants=None)`
 
 | Name | Type | Default | Unit | Meaning |
 |---|---|---|---|---|
@@ -202,6 +202,7 @@ For another dislocation, define a
 | `fixed` | float64 | 6 | Å | the thickness of the outer shell whose atoms are fixed. It should be at least the cutoff of the potential |
 | `dissociation` | float64 | 0 | Å | the distance between the two Shockley partials of an fcc or diamond dislocation, rounded to whole rows of atoms. With 0 the dislocation does not split |
 | `displaced` | bool | `True` | | with `False`, the same atoms in the same order stay at their places in the perfect crystal. This is the reference for the [analyses of the core](../../analysis/dislocation-cores.md) |
+| `force_constants` | `Phonons` or `ForceConstants` | `None` | | the force constants of the crystal in a cell with the axes of the cylinder and its period along z. They add the shifts of the sublattices under strain, which a crystal such as diamond needs with a [flexible boundary](../../properties/flexible-boundary.md) |
 
 `dislocation_quadrupole(dislocation, a, elastic, repeat, *, elements="X", dissociation=0.0, displaced=True)`
 
@@ -232,7 +233,9 @@ ribbon of stacking fault between them.
 **`dislocation_cylinder`** returns the cylinder with its axis along z, in a box that is
 periodic only along z. The line is in the middle of x and y; if the dislocation is split,
 the middle lies between the two partials. The column `movable`, (N, 3) bool, is `False`
-for the atoms of the shell, so `minimize` keeps them fixed.
+for the atoms of the shell, so `minimize` keeps them fixed. To let them follow the core
+instead, so that a small cylinder is enough, use
+[`relax_dislocation`](../../properties/flexible-boundary.md).
 
 **`dislocation_quadrupole`** returns a fully periodic crystal. One dislocation is at a
 quarter of the box along x and y; if it is split, its partial on the −x side is there. The

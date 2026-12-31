@@ -677,7 +677,7 @@ double Propagation::measure_together(PropagationEnergies& out, bool forces, bool
         out.norm_error = std::max(out.norm_error, s.norm_error);
         for (std::size_t d = 0; momentum && d < 3; ++d) out.momentum[d] += s.momentum[d];
         for (std::size_t i = 0; i < s.forces.size(); ++i) out.forces[i] += s.forces[i];
-        for (std::size_t i = 0; i < out.motion.size(); ++i) out.motion[i] += s.motion[i];
+        for (std::size_t i = 0; motion && i < out.motion.size(); ++i) out.motion[i] += s.motion[i];
     }
     return sum;
 }

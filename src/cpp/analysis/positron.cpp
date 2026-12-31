@@ -26,7 +26,7 @@ public:
           const Control& control)
         : grid_(grid), n0_(grid.n[0]), n1_(grid.n[1]), n2_(grid.n[2]), half_(grid.n[2] / 2),
           lines0_(grid.n[0]), lines1_(grid.n[1]), lines2_(grid.n[2] / 2), control_{control.cancel, {}},
-          potential_(size(grid.points())), weight_(potential_.size()), x_(potential_.size()),
+          potential_(size(grid.points())), x_(potential_.size()),
           h_(potential_.size()), p_(potential_.size()), q_(potential_.size()),
           waves_(size(static_cast<std::int64_t>(n0_) * n1_) * size(half_ + 1) * 2) {
         for (int k = 0; k <= half_; ++k) {
@@ -35,11 +35,9 @@ public:
         }
         each_row([&](std::int64_t row) {
             for (int k = 0; k < n2_; ++k) {
-                double f[3], at[3], v = 0.0, w = 0.0;
-                positron_point(grid_, static_cast<int>(row / n1_), static_cast<int>(row % n1_), k, f, at);
-                positron_field(s.functional, grid_, s.tables, bins, f, at, v, w);
+                double v = 0.0, w = 0.0;
+                field(s, bins, row, k, v, w);
                 potential_[size(row * n2_ + k)] = static_cast<Real>(v);
-                weight_[size(row * n2_ + k)] = static_cast<Real>(w);
             }
         });
     }
@@ -57,21 +55,23 @@ public:
         });
     }
     // From the grid of every second point, linear between its points.
-    void guess(const Space& coarse) {
+    void guess(const PositronGrid& coarse, const std::vector<Real>& state) {
         each_row([&](std::int64_t row) {
             const int i = static_cast<int>(row / n1_), j = static_cast<int>(row % n1_);
             for (int k = 0; k < n2_; ++k) {
                 double sum = 0.0;
                 for (int c = 0; c < 8; ++c) {
-                    const int a = ((i + (c & 1)) / 2) % coarse.n0_;
-                    const int b = ((j + (c >> 1 & 1)) / 2) % coarse.n1_;
-                    const int d = ((k + (c >> 2)) / 2) % coarse.n2_;
-                    sum += coarse.x_[size((static_cast<std::int64_t>(a) * coarse.n1_ + b) * coarse.n2_ + d)];
+                    const int a = ((i + (c & 1)) / 2) % coarse.n[0];
+                    const int b = ((j + (c >> 1 & 1)) / 2) % coarse.n[1];
+                    const int d = ((k + (c >> 2)) / 2) % coarse.n[2];
+                    sum += state[size((static_cast<std::int64_t>(a) * coarse.n[1] + b) * coarse.n[2] + d)];
                 }
                 x_[size(row * n2_ + k)] = static_cast<Real>(0.125 * sum);
             }
         });
     }
+
+    std::vector<Real>& state() { return x_; }
 
     double apply() {
         const double norm = std::sqrt(sum<1>([&](std::size_t i, std::array<double, 1>& s) {
@@ -151,7 +151,7 @@ public:
     }
 
     // The density of the positron per volume, and what of it each atom meets.
-    void results(const PositronSample& s, double* density, double* shares) const {
+    void results(const PositronSample& s, const PositronBins& bins, double* density, double* shares) {
         double norm = 0.0;
         for (const Real x : x_) norm += static_cast<double>(x) * x;
         const double* c = grid_.cell;
@@ -162,6 +162,9 @@ public:
             for (int k = 0; k < n2_; ++k) {
                 const std::size_t i = size(row * n2_ + k);
                 density[i] = over * x_[i] * x_[i];
+                double v = 0.0, w = 0.0;
+                field(s, bins, row, k, v, w);
+                h_[i] = static_cast<Real>(w);  // of no more use else
             }
         });
         parallel_for(
@@ -362,6 +365,13 @@ private:
         }
     }
 
+    void field(const PositronSample& s, const PositronBins& bins, std::int64_t row, int k,
+               double& potential, double& enhancement) const {
+        double f[3], at[3];
+        positron_point(grid_, static_cast<int>(row / n1_), static_cast<int>(row % n1_), k, f, at);
+        positron_field(s.functional, grid_, s.tables, bins, f, at, potential, enhancement);
+    }
+
     // What an atom has of the electrons that the positron meets: the sum over the
     // points around it.
     void share(const PositronSample& s, std::int64_t atom, double norm, double* out) const {
@@ -396,7 +406,7 @@ private:
                     const std::size_t point = size(row * n2_ + wrap(k, n2_));
                     const PositronValues v =
                         positron_atom(s.tables, kind, std::max(std::sqrt(r2), grid_.nearest));
-                    const double w = static_cast<double>(x_[point]) * x_[point] * weight_[point];
+                    const double w = static_cast<double>(x_[point]) * x_[point] * h_[point];
                     all += w * v.density;
                     core += w * v.core;
                 }
@@ -411,7 +421,7 @@ private:
     Lines<Real> lines0_, lines1_, lines2_;
     Control control_;
     std::vector<Real> turn_;
-    std::vector<Real> potential_, weight_, x_, h_, p_, q_;
+    std::vector<Real> potential_, x_, h_, p_, q_;
     std::vector<Real> waves_;  // complex, n0 x n1 x (n2 / 2 + 1); a real row of n2 at the head of each
 };
 
@@ -422,17 +432,21 @@ PositronResult positron_state(const PositronSample& s, double* density, double* 
                               const Control& control) {
     const PositronAtoms atoms(s.grid, s.tables, s.count, s.positions, s.kinds, s.images);
     const PositronBins bins = atoms.view();
-    Space<Real> space(s, s.grid, bins, control);
+    std::vector<Real> start;
     if (can_coarsen(s.grid)) {
         Space<Real> coarse(s, coarser(s.grid), bins, control);
         coarse.guess();
         positron_ground(coarse, std::max(s.tolerance, 1e-4), s.steps, {control.cancel, {}});
-        space.guess(coarse);
+        start.swap(coarse.state());
+    }
+    Space<Real> space(s, s.grid, bins, control);
+    if (!start.empty()) {
+        space.guess(coarser(s.grid), start);
     } else {
         space.guess();
     }
     const PositronResult result = positron_ground(space, s.tolerance, s.steps, control);
-    space.results(s, density, shares);
+    space.results(s, bins, density, shares);
     return result;
 }
 

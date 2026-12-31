@@ -238,8 +238,9 @@ the warning.
 - `functional`, `device` or `precision` is unknown, or `spacing` is not positive;
 - `high_frequency_dielectric` is below 1, or given with a functional that does not use it.
 
-It raises `CalculationFailed` when the state does not converge, and `Cancelled` when `cancel`
-was used. `positron_trapping` raises `InvalidParameter` when a lifetime is not positive, a rate
+It raises `CalculationFailed` when the state does not converge, `Cancelled` when `cancel` was
+used, and `MemoryError` when the grid does not fit into the memory of the GPU. A larger
+`spacing` or a `region` then helps. `positron_trapping` raises `InvalidParameter` when a lifetime is not positive, a rate
 is negative, there are not as many rates as traps, or a trap has exactly the lifetime of the
 first component.
 

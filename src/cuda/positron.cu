@@ -169,6 +169,8 @@ __device__ __forceinline__ void sum_points(const Lots& a, double* __restrict__ o
     }
 }
 
+// The potential at the points, or by how much the density at the positron exceeds
+// that of the electrons.
 template <class R>
 __global__ void field_kernel(const PositronFunctional f, const PositronGrid g, const PositronTables t,
                              const PositronBins b, R* __restrict__ potential,
@@ -180,8 +182,8 @@ __global__ void field_kernel(const PositronFunctional f, const PositronGrid g, c
     analysis::positron_point(g, static_cast<int>(row / g.n[1]), static_cast<int>(row % g.n[1]),
                              static_cast<int>(i % g.n[2]), fraction, at);
     analysis::positron_field(f, g, t, b, fraction, at, v, w);
-    potential[i] = static_cast<R>(v);
-    weight[i] = static_cast<R>(w);
+    if (potential != nullptr) potential[i] = static_cast<R>(v);
+    if (weight != nullptr) weight[i] = static_cast<R>(w);
 }
 
 // The least of the potential in each block.
@@ -437,11 +439,9 @@ public:
         sums_.resize(static_cast<std::size_t>(parts_) * kMostSums);
 
         const std::size_t n = static_cast<std::size_t>(points_);
-        for (Buffer<Real>* b : {&potential_, &weight_, &x_, &h_, &p_, &q_}) b->resize(n);
+        for (Buffer<Real>* b : {&potential_, &x_, &h_, &p_, &q_}) b->resize(n);
         waves_.resize(static_cast<std::size_t>(rows_) * static_cast<std::size_t>(grid.n[2] / 2 + 1));
-        field_kernel<Real><<<blocks(points_), kBlock>>>(s.functional, grid_, atoms.tables, atoms.view,
-                                                        potential_.data(), weight_.data());
-        MDAPY_LAUNCHED();
+        fields(s, atoms, potential_.data(), nullptr);
     }
 
     void guess() {
@@ -454,11 +454,12 @@ public:
             points_, *std::min_element(parts.begin(), parts.end()), potential_.data(), x_.data());
         MDAPY_LAUNCHED();
     }
-    void guess(const Space& coarse) {
-        finer_kernel<Real><<<blocks(points_), kBlock>>>(grid_, coarse.x_.data(), x_.data());
+    // From the state on the grid of every second point.
+    void guess(const Buffer<Real>& coarse) {
+        finer_kernel<Real><<<blocks(points_), kBlock>>>(grid_, coarse.data(), x_.data());
         MDAPY_LAUNCHED();
-        wait();  // before the coarse grid goes
     }
+    Buffer<Real>& state() { return x_; }
 
     double apply() {
         const Real over = static_cast<Real>(1.0 / std::sqrt(norm()));
@@ -492,6 +493,7 @@ public:
 
     void results(const PositronSample& s, const FreeAtoms& atoms, double* density, double* shares) {
         const double sum = norm();
+        fields(s, atoms, nullptr, h_.data());  // h is of no more use
         const double* c = grid_.cell;
         const double volume = std::abs(c[0] * (c[4] * c[8] - c[5] * c[7]) - c[1] * (c[3] * c[8] - c[5] * c[6]) +
                                        c[2] * (c[3] * c[7] - c[4] * c[6]));
@@ -501,7 +503,7 @@ public:
         kinds.upload(s.kinds, static_cast<std::size_t>(s.count));
         share_kernel<Real><<<static_cast<unsigned>(s.count), kSumThreads, 2 * kSumThreads * sizeof(double)>>>(
             grid_, atoms.tables, s.images, s.count, 1.0 / sum, places.data(), kinds.data(), x_.data(),
-            weight_.data(), out.data());
+            h_.data(), out.data());
         MDAPY_LAUNCHED();
         out.download(shares, out.size());
         std::vector<Real> x(x_.size());
@@ -516,6 +518,12 @@ public:
     }
 
 private:
+    void fields(const PositronSample& s, const FreeAtoms& atoms, Real* potential, Real* weight) {
+        field_kernel<Real><<<blocks(points_), kBlock>>>(s.functional, grid_, atoms.tables, atoms.view,
+                                                        potential, weight);
+        MDAPY_LAUNCHED();
+    }
+
     Real* row_data() { return reinterpret_cast<Real*>(waves_.data()); }
 
     double norm() { return total<1>(norm_kernel<Real>, x_.data())[0]; }
@@ -561,7 +569,7 @@ private:
     Lots lots_{};
     unsigned parts_ = 0;
     Buffer<double> sums_;
-    Buffer<Real> potential_, weight_, x_, h_, p_, q_;
+    Buffer<Real> potential_, x_, h_, p_, q_;
     Buffer<Complex> waves_;
 };
 
@@ -571,12 +579,16 @@ template <class Real>
 PositronResult positron_state(const PositronSample& s, double* density, double* shares,
                               const Control& control) {
     const FreeAtoms atoms(s);
-    Space<Real> space(s, s.grid, atoms);
+    Buffer<Real> start;
     if (analysis::can_coarsen(s.grid)) {
         Space<Real> coarse(s, analysis::coarser(s.grid), atoms);
         coarse.guess();
         analysis::positron_ground(coarse, std::max(s.tolerance, 1e-4), s.steps, {control.cancel, {}});
-        space.guess(coarse);
+        start.swap(coarse.state());
+    }
+    Space<Real> space(s, s.grid, atoms);
+    if (start.size() > 0) {
+        space.guess(start);
     } else {
         space.guess();
     }

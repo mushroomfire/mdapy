@@ -289,6 +289,8 @@ def positron_lifetime(
         If the state does not converge.
     Cancelled
         If ``cancel`` was used.
+    MemoryError
+        If the grid does not fit into the memory of the GPU.
 
     Warns
     -----

@@ -201,7 +201,7 @@ spectrum.trapped  # 0.25 的正电子在空位处湮没
 - `functional`、`device` 或 `precision` 未知，或者 `spacing` 不是正数；
 - `high_frequency_dielectric` 小于 1，或者与不使用它的泛函一起给出。
 
-态不收敛时抛出 `CalculationFailed`，使用了 `cancel` 时抛出 `Cancelled`。当寿命不是正数、速率为负、速率与陷阱的数目不同，或者某个陷阱的寿命恰好等于第一个成分的寿命时，`positron_trapping` 抛出 `InvalidParameter`。
+态不收敛时抛出 `CalculationFailed`，使用了 `cancel` 时抛出 `Cancelled`，网格放不进 GPU 的内存时抛出 `MemoryError`，此时可以增大 `spacing` 或给出 `region`。当寿命不是正数、速率为负、速率与陷阱的数目不同，或者某个陷阱的寿命恰好等于第一个成分的寿命时，`positron_trapping` 抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
 
@@ -243,4 +243,4 @@ $$
 
     原子叠加法请引用 [Puska 和 Nieminen (1983)](../reference/references.md#puska1983)，并引用所用泛函的论文，见[参数](#parameters)。
 
-<!-- translated from ccd6b71df5e4 -->
+<!-- translated from 902ad0db995b -->

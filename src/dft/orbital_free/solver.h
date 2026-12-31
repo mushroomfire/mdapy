@@ -13,7 +13,8 @@
 // Memory of a point: six arrays in double precision (phi, the direction, the
 // residual, the external potential and two for the work), half a one for the
 // Lindhard function, eight in single precision for the history of L-BFGS and
-// three for the phi kept; with gradient terms five in double precision more.
+// three for the phi kept; with gradient terms five in double precision more,
+// with the functional of Wang, Govind and Carter four, and one with vacuum.
 
 #pragma once
 
@@ -43,16 +44,26 @@ public:
         local_.kt = options.kt;
         local_.lambda = options.weight;
         if (options.kt > 0.0) {
-            if (options.kinetic == Kinetic::WangTeter)
-                throw std::invalid_argument("the kernel of Wang and Teter is of the ground state");
-            if (options.gas.size() < 16) throw std::invalid_argument("electrons at a temperature take their table");
-            gas_.assign(options.gas.data(), options.gas.size());
-            local_.table = {gas_.data(), static_cast<int>(options.gas.size() / 8), options.gas_first,
-                            options.gas_step};
+            if (options.kinetic == Kinetic::WangTeter || options.kinetic == Kinetic::WangGovindCarter)
+                throw std::invalid_argument("the nonlocal kernels are of the ground state");
+            if (options.table.size() < 16) throw std::invalid_argument("electrons at a temperature take their table");
+            table_.assign(options.table.data(), options.table.size());
+            local_.table = {table_.data(), static_cast<int>(options.table.size() / 8), options.table_first,
+                            options.table_step};
         } else if (xc::thermal_functional(options.functional)) {
             throw std::invalid_argument("a functional of electrons at a temperature takes one");
         }
         nonlocal_ = options.kinetic == Kinetic::WangTeter;
+        carter_ = options.kinetic == Kinetic::WangGovindCarter;
+        if (carter_) {
+            constexpr std::size_t series = kCarterSeries;
+            if (options.table.size() < series + 6 || (options.table.size() - series) % 3 != 0)
+                throw std::invalid_argument("the kernel of Wang, Govind and Carter takes its table");
+            table_.assign(options.table.data(), options.table.size());
+            carter_table_ = {table_.data(), static_cast<int>((options.table.size() - series) / 3),
+                             options.table_first, options.table_step};
+            kernel_.resize(2 * grid_.spectrum);
+        }
         weight_ = options.kinetic == Kinetic::Gradient ? options.weight : 1.0;  // of the von Weizsaecker term
         std::vector<double> tables;
         for (const Species& s : species_) {
@@ -71,10 +82,9 @@ public:
         potential_.resize(size);
         spectrum_.resize(size);
         lindhard_.resize(grid_.spectrum);
-        if (local_.gradient()) {
-            for (auto& g : gradient_) g.resize(grid_.points);
-            second_.resize(size);
-        }
+        if (local_.gradient() || carter_)
+            for (auto& g : gradient_) g.resize(size);
+        if (local_.gradient()) second_.resize(size);
     }
 
     void place(const std::array<double, 9>& cell, const std::vector<double>& fractional, const std::vector<int>& kinds,
@@ -103,6 +113,8 @@ public:
             fermi_ = fermi;
             waves_of_ = cell;
             backend_.run(grid_.spectrum, LindhardWaves{grid_, 2.0 * fermi_, lindhard_.data()});
+            if (carter_)
+                backend_.run(grid_.spectrum, CarterWaves{grid_, carter_table_, 2.0 * fermi_, kernel_.data()});
         }
         response_ = {grid_, lindhard_.data(), reference, fermi_, hot_response};
         fractional_.assign(fractional_host_.data(), 3 * atoms);
@@ -121,16 +133,24 @@ public:
     Outcome minimize(int order, double tolerance, int most_iterations, const Step& step) override {
         transforms_ = fft_.count();
         start(order);
+        // with vacuum the preconditioner follows the density
+        screened_ = backend_.extremes(phi_.data(), grid_.points)[0] < kVacuum * response_.density;
+        if (screened_) second_.resize(2 * grid_.spectrum);
         sum_ions();
         for (int k = 0; k < 2 * kHistory; ++k) history_[k].resize(grid_.points);
         Outcome out;
         std::vector<int> used;  // the places of the pairs of the history, the oldest first
         std::array<double, kHistory> over{};  // 1 / <s, y> of each
+        out.vacuum = screened_;
         double energy = evaluate(out.parts, out.level);
         for (;; ++out.iterations) {
             out.residual = estimate() / electrons_;
             if (step) step(out.iterations, energy + ion_energy_, out.residual, out.level);
-            if (!std::isfinite(energy)) break;
+            if (options_.most > 0.0 && out.iterations > 0 &&  // the atoms at the start may be dense
+                (!std::isfinite(energy) ||
+                 backend_.extremes(phi_.data(), grid_.points)[1] > options_.most * response_.density))
+                out.ran_away = true;
+            if (out.ran_away || !std::isfinite(energy)) break;
             if (out.residual < tolerance) {
                 out.converged = true;
                 break;
@@ -247,6 +267,17 @@ public:
             add(backend_.template sum<6>(grid_.spectrum,
                                          KernelStrain{grid_, spectrum, 2.0 * fermi_, !(options_.reference > 0.0)}));
         }
+        if (carter_) {
+            double* const a[3] = {gradient_[0].data(), gradient_[1].data(), gradient_[2].data()};
+            double* const b[3] = {spectrum, residual_.data(), direction_.data()};
+            for (int k = 0; k < 3; ++k) {
+                carter_field(kAlpha, k, a[k]);
+                carter_field(kBeta, k, b[k]);
+            }
+            add(backend_.template sum<6>(
+                grid_.spectrum, CarterStrain{grid_, carter_table_, {a[0], a[1], a[2]}, {b[0], b[1], b[2]},
+                                             2.0 * fermi_, !(options_.reference > 0.0)}));
+        }
         return out;
     }
 
@@ -274,6 +305,7 @@ public:
 
 private:
     static constexpr int kHistory = 4;
+    static constexpr double kVacuum = 1e-3;  // the least density over n0 below which a cell has vacuum
 
     double volume_element() const { return grid_.volume / static_cast<double>(grid_.points); }
 
@@ -447,9 +479,65 @@ private:
             fft_.inverse(c, v);
             level = backend_.template sum<1>(n, NonlocalStep{phi, v, h})[0];
         }
+        if (carter_) {
+            double* const g[3] = {gradient_[0].data(), gradient_[1].data(), gradient_[2].data()};
+            for (const double exponent : {kAlpha, kBeta}) {
+                for (int k = 0; k < 3; ++k) carter_field(exponent, k, g[k]);
+                backend_.run(waves, CarterStep{grid_, lindhard_.data(), kernel_.data(), {g[0], g[1], g[2]}});
+                parts.nonlocal = 0.0;  // the same from both sides
+                for (int k = 0; k < 3; ++k) {
+                    fft_.inverse(g[k], v);
+                    const auto both = backend_.template sum<2>(
+                        n, CarterPotential{phi, v, h, response_.density, kAlpha + kBeta - exponent, k});
+                    level = both[0];
+                    parts.nonlocal += both[1] * volume_element();
+                }
+            }
+        }
         level *= volume_element() / electrons_;
         backend_.run(n, Subtract{phi, h, level});
         return parts.total();
+    }
+
+    // the transform of n^exponent (1, theta, theta^2 / 2)
+    void carter_field(double exponent, int order, double* spectrum) {
+        backend_.run(grid_.points,
+                     CarterField{phi_.data(), potential_.data(), response_.density, exponent, order});
+        fft_.forward(potential_.data(), spectrum);
+    }
+
+    // x to its product with the inverse of the response of the uniform gas, or with
+    // vacuum of one that follows the density
+    void precondition(double* x) {
+        double* const g = spectrum_.data();
+        fft_.forward(x, g);
+        if (!screened_) {
+            backend_.run(grid_.spectrum, Precondition{response_, g});
+            fft_.inverse(g, x);
+            return;
+        }
+        const std::size_t n = grid_.points, waves = grid_.spectrum;
+        const Screen screen{response_};
+        double *r = potential_.data(), *u = second_.data(), *c = x;
+        const double a = 1.0 / static_cast<double>(n), *phi = phi_.data();
+        auto through = [&](double* spectrum, double* out) {  // the transform of phi times a spectrum
+            fft_.inverse(spectrum, r);
+            backend_.run(n, Times{phi, r, a});
+            fft_.forward(r, out);
+        };
+        backend_.run(waves, ScreenWaves{screen, g, c});
+        through(c, u);
+        backend_.run(waves, ScreenInner{screen, u, c});
+        through(c, c);
+        backend_.run(2 * waves, Subtract{c, g, 1.0});
+        backend_.run(waves, ScreenWaves{screen, g, c});
+        through(c, c);
+        backend_.run(waves, ScreenOuter{screen, u, c});
+        through(c, c);
+        backend_.run(2 * waves, Subtract{c, g, -1.0});
+        backend_.run(waves, ScreenWaves{screen, g, g});
+        fft_.inverse(g, x);
+        backend_.run(n, Scale{x, a});
     }
 
     double estimate() {
@@ -478,9 +566,7 @@ private:
                     n, AddHistory{d, y(k), k > 0 ? s(k - 1) : nullptr, -a[static_cast<std::size_t>(k)]})[0];
             }
         }
-        fft_.forward(d, spectrum_.data());
-        backend_.run(grid_.spectrum, Precondition{response_, spectrum_.data()});
-        fft_.inverse(spectrum_.data(), d);
+        precondition(d);
         if (count > 0) {
             double product = backend_.template sum<1>(n, AddHistory{d, nullptr, y(0), 0.0})[0];
             for (int k = 0; k < count; ++k) {
@@ -501,7 +587,8 @@ private:
     Grid grid_;
     Local local_;
     Response response_{};
-    bool nonlocal_ = false, ions_ = false;
+    CarterTable carter_table_;
+    bool nonlocal_ = false, carter_ = false, screened_ = false, ions_ = false;
     double weight_ = 1.0, electrons_ = 0.0, fermi_ = 0.0, split_ = 0.0, radius_ = 0.0;
     std::array<double, 9> cell_{}, waves_of_{};
     std::vector<double> fractional_host_, charges_host_;
@@ -512,7 +599,7 @@ private:
     int transforms_ = 0;
     Splines splines_{};
     typename B::template Array<double> phi_, external_, direction_, residual_, potential_, spectrum_, lindhard_;
-    typename B::template Array<double> second_, gradient_[3], gas_, tables_, inverse_;
+    typename B::template Array<double> second_, gradient_[3], kernel_, table_, tables_, inverse_;
     typename B::template Array<double> fractional_, charges_, sorted_, sorted_charges_, forces_;
     typename B::template Array<int> kinds_, starts_, order_;
     typename B::template Array<float> history_[2 * kHistory], kept_[3];

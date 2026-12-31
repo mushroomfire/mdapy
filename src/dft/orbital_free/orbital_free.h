@@ -35,8 +35,10 @@ struct Options {
     double kt = 0.0;             // of the electrons; 0 the ground state
     double weight = 1.0;         // of the gradient term of Kinetic::Gradient
     double reference = 0.0;      // n0 of the nonlocal kernel, bohr^-3; 0: N / V of the cell
-    std::vector<double> gas;     // rows of eight, gas_at's table; empty at kt = 0
-    double gas_first = 0.0, gas_step = 0.0;
+    // gas_at's table with kt, or that of Kinetic::WangGovindCarter; empty with the others
+    std::vector<double> table;
+    double table_first = 0.0, table_step = 0.0;
+    double most = 0.0;           // the density over n0 at which the minimization has run away; 0: none
 };
 
 // The local pseudopotential of a species: radial.local_table's values times
@@ -62,7 +64,8 @@ struct Outcome {
     double residual = 0.0;   // the estimated error, hartree an electron
     double least = 0.0, most = 0.0;  // of the density, bohr^-3
     int iterations = 0, transforms = 0;
-    bool converged = false;
+    bool converged = false, ran_away = false;
+    bool vacuum = false;     // in the density of the start
 };
 
 // iteration, energy with the ions, estimated error, mu

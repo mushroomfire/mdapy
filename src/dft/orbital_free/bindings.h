@@ -71,14 +71,16 @@ void bind_orbital_free(nb::module_& m, dft::Functional (*functional_of)(const st
         d["iterations"] = o.iterations;
         d["transforms"] = o.transforms;
         d["converged"] = o.converged;
+        d["ran_away"] = o.ran_away;
+        d["vacuum"] = o.vacuum;
         return d;
     };
     nb::class_<Bound>(m, "OrbitalFree")
         // species: (table, charge, limit at q = 0) of each
         .def("__init__", [functional_of](Bound* self, std::array<int, 3> grid, int kinetic,
                                          const std::string& functional, nb::list species, double kt,
-                                         double weight, double reference, std::vector<double> gas,
-                                         double gas_first, double gas_step) {
+                                         double weight, double reference, std::vector<double> table,
+                                         double table_first, double table_step, double most) {
             of::Options options;
             options.grid = grid;
             options.kinetic = static_cast<of::Kinetic>(kinetic);
@@ -86,9 +88,10 @@ void bind_orbital_free(nb::module_& m, dft::Functional (*functional_of)(const st
             options.kt = kt;
             options.weight = weight;
             options.reference = reference;
-            options.gas = std::move(gas);
-            options.gas_first = gas_first;
-            options.gas_step = gas_step;
+            options.table = std::move(table);
+            options.table_first = table_first;
+            options.table_step = table_step;
+            options.most = most;
             std::vector<of::Species> all;
             for (nb::handle each : species) {
                 const auto t = nb::cast<nb::tuple>(each);
@@ -96,7 +99,8 @@ void bind_orbital_free(nb::module_& m, dft::Functional (*functional_of)(const st
             }
             new (self) Bound{kMake(options, all)};
         }, nb::arg("grid"), nb::arg("kinetic"), nb::arg("functional"), nb::arg("species"), nb::arg("kt"),
-            nb::arg("weight"), nb::arg("reference"), nb::arg("gas"), nb::arg("gas_first"), nb::arg("gas_step"))
+            nb::arg("weight"), nb::arg("reference"), nb::arg("table"), nb::arg("table_first"),
+            nb::arg("table_step"), nb::arg("most"))
         .def("place", [](Bound& o, OrbitalFreeCell cell, OrbitalFreeRows fractional, std::vector<int> kinds,
                          double hot) {
             std::array<double, 9> a;

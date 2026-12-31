@@ -239,6 +239,10 @@
 | Huang–Rhys 因子（Huang–Rhys factor） | 缺陷光学跃迁在 0 K 产生的平均声子数，即各模式的 E q²/2ħ² 之和：`HuangRhysResult.total`，来自 `huang_rhys`，每个模式的为 `partial`。见[缺陷发光](../properties/luminescence.md) |
 | Debye–Waller 因子（Debye–Waller factor） | 光学跃迁谱函数中零声子线所占的部分，0 K 时为 exp(−S)，S 为 Huang–Rhys 因子：`HuangRhysResult.debye_waller()`；在发光中每个光子按其能量的立方计权，所占部分更大，即 `LineshapeResult.zero_phonon_weight` |
 | 零声子线（zero-phonon line） | 不产生声子的光学跃迁谱线（eV） |
+| 正电子寿命（positron lifetime） | 固体中的正电子与电子湮没之前的平均时间（ps），在电子较少处（如空位）更长：`PositronLifetimeResult.lifetime`，来自 `positron_lifetime`。见[正电子寿命](../properties/positron-lifetimes.md) |
+| 原子叠加（superposition of atoms） | 把固体的电子密度和势写成其各自由原子的密度和势之和；`positron_lifetime` 在其中求正电子的态 |
+| 增强因子（enhancement factor） | 正电子处的电子密度与没有正电子时之比，正电子的吸引使它增大；它是密度及其梯度的函数，由 `positron_lifetime` 的 `functional` 给出 |
+| 捕获速率（trapping rate） | 某一种陷阱捕获正电子的速率：陷阱浓度乘以比捕获率（1/ns）：`positron_trapping` 的 `rates` |
 | ΔQ、ΔR | 两个电子态结构之间的差：位移平方和的平方根，带（amu<sup>1/2</sup> Å）或不带（Å）原子质量加权：`DisplacementResult.delta_q` 和 `delta_r`，来自 `configuration_displacement` |
 | 位形坐标图（configuration coordinate diagram） | 两个电子态沿它们结构间直线路径的能量，对质量加权距离 Q（amu<sup>1/2</sup> Å）作图：`ConfigurationCoordinateResult`，来自 `configuration_coordinate` |
 | 激活体积（activation volume） | 热激活事件（如空位跳跃）的激活体积：柔度与从初态到鞍点的弹性偶极子变化之积 S ΔP，(3, 3)（Å³），势垒按它与应力之积降低：`ActivationVolumeResult.volume`，来自 `activation_volume` |
@@ -367,6 +371,8 @@
 | 广义层错能面、γ 面（gamma surface） | 晶体沿某平面按面内任意矢量滑移后单位面积的能量（原子沿法向弛豫）：以图呈现的广义层错能；`gamma_surface`。 |
 | Peierls 应力（Peierls stress） | 0 K 下使直位错在晶体中运动所需的剪应力；Peierls 能量是无应力时移到下一排原子的势垒。`peierls_nabarro` 给出它们的数量级。 |
 | 位错芯宽度（width of a dislocation core） | 错排量达到 Burgers 矢量四分之一和四分之三处之间的距离。 |
+| 柔性边界（flexible boundary） | 含位错的胞中，外层原子不固定，而是像无限大简谐晶体中的原子那样跟随内层原子移动；`relax_dislocation`。 |
+| 晶格 Green 函数（lattice Green function） | 简谐晶体中，某个原子受力时每个原子的位移，即力常数的逆。 |
 | Burgers 矢量族（family of Burgers vectors） | 同一类 Burgers 矢量，分量顺序和符号任意，如 `1/2<110>` 或 `1/6<112>`。 |
 | CA 文件（CA file） | OVITO 的晶体分析文件：盒子、结构及其 Burgers 矢量族、晶体团簇、带结点的位错线和缺陷网格，由 `DislocationResult.write` 写出、`read_dislocations` 读入。 |
 | 形状因子（form factor） | 原子在某波数处散射 X 射线的强弱，q = 0 时约为电子数，随 q 减小；`xray_form_factors` |
@@ -413,6 +419,11 @@
 | 高角环形暗场像、环形明场像（HAADF, ABF） | 前者来自大角度的环形探测器，重原子亮；后者来自探针圆盘以内的环形探测器，也能看到轻原子；`Scan.image` |
 | 积分质心、积分差分相位衬度（iCOM, iDPC） | 样品的相位，由样品后面电子的质心积分得到，或由探测器各分区之差积分得到；`Scan.phase` |
 | 4D-STEM | 扫描中每一点的衍射花样；`Scan.patterns` |
+| 衍射衬度（diffraction contrast） | 只用晶体的一束电子成像时缺陷的衬度：缺陷附近弯曲的晶面衍射的电子更多或更少；`DiffractionContrast` |
+| 双束条件（two-beam condition） | 只有透射束和一个反射较强的晶体倾角；`DiffractionContrast.reflections` |
+| 偏离参量（excitation error） | 反射沿晶带轴方向到 Ewald 球的距离 s，单位 1/Å，在球内为正，满足 Bragg 条件时为 0；`excitation_error` |
+| 消光距离（extinction distance） | 满足 Bragg 条件时，电子从透射束转到反射再回到透射束所经过的厚度；`DiffractionContrast.extinction_distance` |
+| 弱束法（weak-beam method） | 用偏离参量很大的反射成暗场像，只有位错附近弯曲很强的晶面是亮的 |
 | 冻结声子（frozen phonons） | 对振动原子的多个构型平均强度，电子穿过时原子看作静止；`vibrations`，或模拟的各帧 |
 
 ## 图片 { #pictures }
@@ -631,4 +642,4 @@
 
 单位和符号约定见[单位与约定](units.md)。
 
-<!-- translated from ab791f6819dc -->
+<!-- translated from 63e5203ca3be -->

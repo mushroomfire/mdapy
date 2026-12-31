@@ -107,6 +107,12 @@ hyperfine calculations through perturbative core-level polarization, *Phys. Rev.
 [doi:10.1103/PhysRevB.76.035124](https://doi.org/10.1103/PhysRevB.76.035124)
 { #bahramy2007 }
 
+**Barbiellini et al. (1995).** B. Barbiellini, M. J. Puska, T. Torsti and R. M.
+Nieminen, Gradient correction for positron states in solids, *Phys. Rev. B* **51**, 7341
+(1995).
+[doi:10.1103/PhysRevB.51.7341](https://doi.org/10.1103/PhysRevB.51.7341)
+{ #barbiellini1995 }
+
 **Barca, Gilbert and Gill (2018).** G. M. J. Barca, A. T. B. Gilbert and P. M. W.
 Gill, Simple models for difficult electronic excitations, *J. Chem. Theory Comput.*
 **14**, 1501 (2018).
@@ -196,6 +202,11 @@ molecules and solid-state spin qubits, *Phys. Rev. Research* **2**, 022024 (2020
 [doi:10.1103/PhysRevResearch.2.022024](https://doi.org/10.1103/PhysRevResearch.2.022024)
 { #biktagirov2020 }
 
+**Bird and King (1990).** D. M. Bird and Q. A. King, Absorptive form factors for high-energy
+electron diffraction, *Acta Cryst. A* **46**, 202 (1990).
+[doi:10.1107/S0108767389011906](https://doi.org/10.1107/S0108767389011906)
+{ #bird1990 }
+
 **Birch (1947).** F. Birch, Finite elastic strain of cubic crystals,
 *Phys. Rev.* **71**, 809 (1947).
 [doi:10.1103/PhysRev.71.809](https://doi.org/10.1103/PhysRev.71.809)
@@ -258,6 +269,11 @@ correlated electronic structure and significant spin-orbit coupling, *Phys. Rev.
 **103**, 174422 (2021).
 [doi:10.1103/PhysRevB.103.174422](https://doi.org/10.1103/PhysRevB.103.174422)
 { #borisov2021 }
+
+**Boroński and Nieminen (1986).** E. Boroński and R. M. Nieminen, Electron-positron
+density-functional theory, *Phys. Rev. B* **34**, 3820 (1986).
+[doi:10.1103/PhysRevB.34.3820](https://doi.org/10.1103/PhysRevB.34.3820)
+{ #boronski1986 }
 
 **Bortz et al. (1975).** A. B. Bortz, M. H. Kalos and J. L. Lebowitz, A new
 algorithm for Monte Carlo simulation of Ising spin systems, *J. Comput. Phys.* **17**,
@@ -343,6 +359,12 @@ functions, *École thématique de la Société Française de la Neutronique*
 [doi:10.1051/sfn/201112010](https://doi.org/10.1051/sfn/201112010)
 { #calandrini2011 }
 
+**Campillo Robles et al. (2007).** J. M. Campillo Robles, E. Ogando and F. Plazaola,
+Positron lifetime calculation for the elements of the periodic table, *J. Phys.:
+Condens. Matter* **19**, 176222 (2007).
+[doi:10.1088/0953-8984/19/17/176222](https://doi.org/10.1088/0953-8984/19/17/176222)
+{ #campillorobles2007 }
+
 **Castro et al. (2004).** A. Castro, M. A. L. Marques and A. Rubio, Propagators for the
 time-dependent Kohn–Sham equations, *J. Chem. Phys.* **121**, 3425 (2004).
 [doi:10.1063/1.1774980](https://doi.org/10.1063/1.1774980)
@@ -388,6 +410,12 @@ simulations of atomic scale systems, *Modelling Simul. Mater. Sci. Eng.* **22**,
 point-defects and their interaction, *Comput. Mater. Sci.* **147**, 49 (2018).
 [doi:10.1016/j.commatsci.2018.01.053](https://doi.org/10.1016/j.commatsci.2018.01.053)
 { #clouet2018 }
+
+**Cockayne, Ray and Whelan (1969).** D. J. H. Cockayne, I. L. F. Ray and M. J. Whelan,
+Investigations of dislocation strain fields using weak beams, *Philos. Mag.* **20**, 1265
+(1969).
+[doi:10.1080/14786436908228210](https://doi.org/10.1080/14786436908228210)
+{ #cockayne1969 }
 
 **Cococcioni and de Gironcoli (2005).** M. Cococcioni and S. de Gironcoli,
 Linear response approach to the calculation of the effective interaction
@@ -500,6 +528,12 @@ Hamilton populations (COHP): energy-resolved visualization of chemical bonding i
 solids based on density-functional calculations, *J. Phys. Chem.* **97**, 8617 (1993).
 [doi:10.1021/j100135a014](https://doi.org/10.1021/j100135a014)
 { #dronskowski1993 }
+
+**Drummond et al. (2011).** N. D. Drummond, P. López Ríos, R. J. Needs and C. J.
+Pickard, Quantum Monte Carlo study of a positron in an electron gas, *Phys. Rev. Lett.*
+**107**, 207402 (2011).
+[doi:10.1103/PhysRevLett.107.207402](https://doi.org/10.1103/PhysRevLett.107.207402)
+{ #drummond2011 }
 
 **Dudarev et al. (1998).** S. L. Dudarev, G. A. Botton, S. Y. Savrasov, C. J.
 Humphreys and A. P. Sutton, Electron-energy-loss spectra and the structural
@@ -786,6 +820,12 @@ and Ni, *Phys. Rev. B* **58**, 293 (1998).
 [doi:10.1103/PhysRevB.58.293](https://doi.org/10.1103/PhysRevB.58.293)
 { #halilov1998 }
 
+**Hall and Hirsch (1965).** C. R. Hall and P. B. Hirsch, Effect of thermal diffuse scattering
+on propagation of high energy electrons through crystals, *Proc. R. Soc. Lond. A* **286**,
+158 (1965).
+[doi:10.1098/rspa.1965.0136](https://doi.org/10.1098/rspa.1965.0136)
+{ #hall1965 }
+
 **Han et al. (2022).** Z. Han, X. Yang, W. Li, T. Feng and X. Ruan, FourPhonon: An
 extension module to ShengBTE for computing four-phonon scattering rates and thermal
 conductivity, *Comput. Phys. Commun.* **270**, 108179 (2022).
@@ -909,6 +949,12 @@ clusters, *J. Phys. Chem.* **91**, 4950 (1987).
 thermodynamics: I, *Philos. Mag.* **46**, 422 (1955).
 [doi:10.1080/14786440408520575](https://doi.org/10.1080/14786440408520575)
 { #hooton1955 }
+
+**Howie and Whelan (1961).** A. Howie and M. J. Whelan, Diffraction contrast of electron
+microscope images of crystal lattice defects. II. The development of a dynamical theory,
+*Proc. R. Soc. Lond. A* **263**, 217 (1961).
+[doi:10.1098/rspa.1961.0157](https://doi.org/10.1098/rspa.1961.0157)
+{ #howie1961 }
 
 **Huang and Rhys (1950).** K. Huang and A. Rhys, Theory of light absorption and
 non-radiative transitions in F-centres, *Proc. R. Soc. Lond. A* **204**, 406 (1950).
@@ -1292,6 +1338,11 @@ application to chemical-bonding analysis in solids, *J. Comput. Chem.* **34**, 2
 [doi:10.1002/jcc.23424](https://doi.org/10.1002/jcc.23424)
 { #maintz2013 }
 
+**Makkonen and Puska (2007).** I. Makkonen and M. J. Puska, Energetics of positron
+states trapped at vacancies in solids, *Phys. Rev. B* **76**, 054119 (2007).
+[doi:10.1103/PhysRevB.76.054119](https://doi.org/10.1103/PhysRevB.76.054119)
+{ #makkonen2007 }
+
 **Makov and Payne (1995).** G. Makov and M. C. Payne, Periodic boundary conditions
 in ab initio calculations, *Phys. Rev. B* **51**, 4014 (1995).
 [doi:10.1103/PhysRevB.51.4014](https://doi.org/10.1103/PhysRevB.51.4014)
@@ -1327,6 +1378,12 @@ M. C. Payne, Thermal contraction and disordering of the Al(110) surface,
 *Phys. Rev. Lett.* **82**, 3296 (1999).
 [doi:10.1103/PhysRevLett.82.3296](https://doi.org/10.1103/PhysRevLett.82.3296)
 { #marzari1999 }
+
+**Mason et al. (2024).** D. R. Mason, M. Boleininger, J. Haley, E. Prestat, G. He, F. Hofmann
+and S. L. Dudarev, Simulated TEM imaging of a heavily irradiated metal, *Acta Mater.* **277**,
+120162 (2024).
+[doi:10.1016/j.actamat.2024.120162](https://doi.org/10.1016/j.actamat.2024.120162)
+{ #mason2024 }
 
 **Medvedev and Milov (2020).** N. Medvedev and I. Milov, Electron-phonon coupling in
 metals at high electronic temperatures, *Phys. Rev. B* **102**, 064302 (2020).
@@ -1574,6 +1631,11 @@ Y. Gao and Y. Xiao, Non-collinear density functional theory, *Phys. Rev. Res.* *
 [doi:10.1103/PhysRevResearch.5.013036](https://doi.org/10.1103/PhysRevResearch.5.013036)
 { #pu2023 }
 
+**Puska and Nieminen (1983).** M. J. Puska and R. M. Nieminen, Defect spectroscopy with
+positrons: a general calculational method, *J. Phys. F: Met. Phys.* **13**, 333 (1983).
+[doi:10.1088/0305-4608/13/2/009](https://doi.org/10.1088/0305-4608/13/2/009)
+{ #puska1983 }
+
 **Pyykkö and Atsumi (2009).** P. Pyykkö and M. Atsumi, Molecular single-bond
 covalent radii for elements 1–118, *Chem. Eur. J.* **15**, 186 (2009).
 [doi:10.1002/chem.200800987](https://doi.org/10.1002/chem.200800987)
@@ -1779,6 +1841,12 @@ approaches to ab initio calculations of spin wave stiffness, *Phys. Rev. B* **10
 [doi:10.1103/PhysRevB.101.134409](https://doi.org/10.1103/PhysRevB.101.134409)
 { #sipr2020 }
 
+**Sinclair et al. (1978).** J. E. Sinclair, P. C. Gehlen, R. G. Hoagland and J. P. Hirth,
+Flexible boundary conditions and nonlinear geometric effects in atomic dislocation modeling,
+*J. Appl. Phys.* **49**, 3890 (1978).
+[doi:10.1063/1.325395](https://doi.org/10.1063/1.325395)
+{ #sinclair1978 }
+
 **Smidstrup et al. (2014).** S. Smidstrup, A. Pedersen, K. Stokbro and H.
 Jónsson, Improved initial guess for minimum energy path calculations, *J. Chem.
 Phys.* **140**, 214106 (2014).
@@ -1894,6 +1962,11 @@ scheme for propagating the time dependent Schrödinger equation, *J. Chem. Phys.
 [doi:10.1103/PhysRevB.27.858](https://doi.org/10.1103/PhysRevB.27.858)
 { #tamura1983 }
 
+**Tan and Trinkle (2016).** A. M. Z. Tan and D. R. Trinkle, Computation of the lattice Green
+function for a dislocation, *Phys. Rev. E* **94**, 023308 (2016).
+[doi:10.1103/PhysRevE.94.023308](https://doi.org/10.1103/PhysRevE.94.023308)
+{ #tan2016 }
+
 **Taubin (1995).** G. Taubin, A signal processing approach to fair surface
 design, in *Proceedings of SIGGRAPH 95* (ACM, New York, 1995), p. 351.
 [doi:10.1145/218380.218473](https://doi.org/10.1145/218380.218473)
@@ -1949,6 +2022,11 @@ dynamics and molecular dynamics, *J. Comput. Phys.* **372**, 406 (2018).
 [doi:10.1016/j.jcp.2018.06.042](https://doi.org/10.1016/j.jcp.2018.06.042)
 { #tranchida2018 }
 
+**Trinkle (2008).** D. R. Trinkle, Lattice Green function for extended defect calculations:
+Computation and error estimation with long-range forces, *Phys. Rev. B* **78**, 014110 (2008).
+[doi:10.1103/PhysRevB.78.014110](https://doi.org/10.1103/PhysRevB.78.014110)
+{ #trinkle2008 }
+
 **Trinkle (2025).** D. R. Trinkle, Computing ternary liquid phase diagrams: Fe-Cu-Ni,
 *Phys. Rev. Mater.* **9**, 073801 (2025).
 [doi:10.1103/c1zj-cg88](https://doi.org/10.1103/c1zj-cg88)
@@ -1987,6 +2065,12 @@ integrator for molecular dynamics simulations in the isothermal–isobaric
 ensemble, *J. Phys. A: Math. Gen.* **39**, 5629 (2006).
 [doi:10.1088/0305-4470/39/19/S18](https://doi.org/10.1088/0305-4470/39/19/S18)
 { #tuckerman2006 }
+
+**Tuomisto and Makkonen (2013).** F. Tuomisto and I. Makkonen, Defect identification in
+semiconductors with positron annihilation: Experiment and theory, *Rev. Mod. Phys.*
+**85**, 1583 (2013).
+[doi:10.1103/RevModPhys.85.1583](https://doi.org/10.1103/RevModPhys.85.1583)
+{ #tuomisto2013 }
 
 **Turiansky et al. (2021).** M. E. Turiansky, A. Alkauskas, M. Engel, G. Kresse, D.
 Wickramaratne, J.-X. Shen, C. E. Dreyer and C. G. Van de Walle, Nonrad: Computing
@@ -2212,6 +2296,11 @@ potentials: Case studies on thermal properties of materials, *J. Chem. Phys.* **
 Bader charge integration, *J. Chem. Phys.* **134**, 064111 (2011).
 [doi:10.1063/1.3553716](https://doi.org/10.1063/1.3553716)
 { #yu2011 }
+
+**Zhang et al. (2015).** W. Zhang, B. Gu, J. Liu and B. Ye, Accurate theoretical
+prediction on positron lifetime of bulk materials, arXiv:1510.06471 (2015).
+[arXiv:1510.06471](https://arxiv.org/abs/1510.06471)
+{ #zhang2015positron }
 
 **Zhang et al. (2018).** X. Zhang, B. Grabowski, F. Körmann, A. V. Ruban, Y. Gong, R. C.
 Reed, T. Hickel and J. Neugebauer, Temperature dependence of the stacking-fault Gibbs

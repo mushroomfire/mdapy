@@ -30,6 +30,12 @@
 
 ::: mdapy.properties.defects.PeierlsNabarroResult
 
+## Dislocation cores
+
+::: mdapy.properties.defects.relax_dislocation
+
+::: mdapy.properties.defects.RelaxedDislocationResult
+
 ## Grain boundaries
 
 ::: mdapy.properties.defects.grain_boundary_energy
@@ -75,6 +81,16 @@
 ::: mdapy.properties.defects.ConfigurationCoordinateResult
 
 ::: mdapy.properties.defects.LineshapeResult
+
+## Positron lifetimes
+
+::: mdapy.properties.defects.positron_lifetime
+
+::: mdapy.properties.defects.PositronLifetimeResult
+
+::: mdapy.properties.defects.positron_trapping
+
+::: mdapy.properties.defects.PositronTrappingResult
 
 ## Elastic dipoles
 

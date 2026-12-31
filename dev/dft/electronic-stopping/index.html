@@ -2563,15 +2563,14 @@ hydrogen away from the channels is too small above about 50 keV (<a href="../../
 2015</a>).</p>
 <h2 id="what-it-does-not-do">What it works with<a class="headerlink" href="#what-it-does-not-do" title="Permanent link">&para;</a></h2>
 <p><code>electronic_stopping</code> works with norm-conserving pseudopotentials and LDA, PBE or PBEsol,
-without spin or with collinear moments, on one GPU for each call. It raises
-<code>InvalidParameter</code> for:</p>
+without spin or with collinear moments. It raises <code>InvalidParameter</code> for:</p>
 <ul>
 <li>ultrasoft and PAW pseudopotentials, r2SCAN, HSE06 and DFT+U;</li>
 <li>spin-orbit coupling, noncollinear moments, spin spirals, <code>total_magnetization</code>,
   <code>constrain_moments</code> and <code>relax_moments</code>;</li>
 <li><code>charge</code>, <code>dipole_correction</code>, <code>excitation</code>, <code>electron_temperature</code> and <code>rescue</code>;</li>
 <li>an <code>ecutrho</code> above four times <code>encut</code>;</li>
-<li>several GPUs (<code>comm</code>).</li>
+<li>more processes (<code>comm</code>) than pairs of spin and k-point.</li>
 </ul>
 <p>Two effects are missing. The atoms do not move under the forces. And the functional does not
 remember the density at earlier times, so the friction that this memory would cause at low
@@ -2582,6 +2581,10 @@ energy. Set <code>restart</code> for such runs. The folder then contains the gro
 every five minutes, the bands of the run. If a job ends, repeat the same call to continue.
 Energies that are already done are read from the folder, and you can add new ones. A folder
 from another system, calculator or path raises an error.</p>
+<p>With the <code>comm</code> of the calculator, several GPUs share the k-points and the spins of a run,
+as in a <a href="../gpus/#one-configuration-on-several-gpus">single calculation</a>. Only the first
+process writes the log and the files. A run that stopped can go on with another number of
+GPUs.</p>
 <p>The energies in a list do not depend on each other. You can therefore divide them among
 several jobs that run at the same time, each with its own folder.</p>
 <p><code>log</code> gets a line as soon as each step is finished, and <code>numpy.loadtxt</code> can read it. The

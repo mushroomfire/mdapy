@@ -3654,6 +3654,9 @@
   and of Thomas and Fermi with von Weizsäcker's term. The last two take electrons at a temperature.
   It needs local pseudopotentials and is accurate for a few simple metals only. The page compares it
   with Kohn-Sham DFT for aluminum.</li>
+<li>Faster: <code>laser_excitation</code> and <code>electronic_stopping</code> propagate the k-points of small cells
+  together, and with the <code>comm</code> of the calculator several GPUs share the k-points and the
+  spins.</li>
 <li>New: <code>mdapy.properties.defects.relax_dislocation</code> relaxes the <a href="../../properties/flexible-boundary/">core of a dislocation with few
   atoms</a>, for example with DFT. The outer atoms of the
   cylinder follow the core by the Green function of the lattice, as in an infinite crystal. A

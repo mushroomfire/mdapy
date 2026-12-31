@@ -2513,17 +2513,18 @@ i \frac{\partial \psi}{\partial t} = H[n(t), \mathbf{R}(t)]\, \psi ,
 <p><strong>路径不能回到自己走过的直线上。</strong> 晶胞是周期性的，如果回到原来的直线，入射粒子会遇到已经被它扰动过的电子。如果路径与之前走过的直线相距不到 1 Å，<code>electronic_stopping</code> 会发出警告。例子中晶胞长 16.2 Å，路径长 16 Å。</p>
 <p><strong>结果与穿过晶体的直线有关。</strong> 在沟道中央，入射粒子不会碰到原子芯。如果需要用于各个方向运动的原子的表，应对多条直线取平均，其中包括一些从原子附近经过的直线，每条直线单独计算。在原子附近，芯电子也很重要。这里所用的铝赝势每个原子有 3 个电子，因此能量高于约 50 keV 时，沟道以外氢的阻止本领偏小（<a href="../../reference/references/#schleife2015">Schleife 等 2015</a>）。</p>
 <h2 id="what-it-does-not-do">适用范围<a class="headerlink" href="#what-it-does-not-do" title="Permanent link">&para;</a></h2>
-<p><code>electronic_stopping</code> 支持模守恒赝势和 LDA、PBE 或 PBEsol，可以不考虑自旋，也可以使用共线磁矩，每次调用使用一块 GPU。以下情况抛出 <code>InvalidParameter</code>：</p>
+<p><code>electronic_stopping</code> 支持模守恒赝势和 LDA、PBE 或 PBEsol，可以不考虑自旋，也可以使用共线磁矩。以下情况抛出 <code>InvalidParameter</code>：</p>
 <ul>
 <li>超软赝势和 PAW 赝势、r2SCAN、HSE06 和 DFT+U；</li>
 <li>自旋轨道耦合、非共线磁矩、自旋螺旋、<code>total_magnetization</code>、<code>constrain_moments</code> 和 <code>relax_moments</code>；</li>
 <li><code>charge</code>、<code>dipole_correction</code>、<code>excitation</code>、<code>electron_temperature</code> 和 <code>rescue</code>；</li>
 <li><code>ecutrho</code> 大于 <code>encut</code> 的四倍；</li>
-<li>多块 GPU（<code>comm</code>）。</li>
+<li>进程数（<code>comm</code>）多于自旋与 k 点的组合数。</li>
 </ul>
 <p>有两种效应没有包括。原子不会在力的作用下移动。另外，泛函不记忆更早时刻的密度，因此缺少这种记忆在低速时产生的摩擦（这是绝热近似的结果）。</p>
 <h2 id="long-runs">长时间计算<a class="headerlink" href="#long-runs" title="Permanent link">&para;</a></h2>
 <p>256 个铝原子中的氢，在一块 GH200 上每步需要 3.6 s，每个能量需要 20 分钟。这样的计算应设置 <code>restart</code>。文件夹中保存基态，以及每五分钟更新一次的能带。如果作业中断，再次执行同样的调用就能续算。已经算完的能量从文件夹中读取，也可以增加新的能量。如果文件夹来自另一个体系、计算器或路径，则会报错。</p>
+<p>设置计算器的 <code>comm</code> 后，多块 GPU 可以分担一次计算的 k 点和自旋，用法与<a href="../gpus/#one-configuration-on-several-gpus">单个构型的计算</a>相同。只有第一个进程写日志和文件。中断的计算可以换用不同数量的 GPU 续算。</p>
 <p>列表中的各个能量互不依赖。因此可以把它们分给几个同时运行的作业，每个作业使用自己的文件夹。</p>
 <p>每完成一步，<code>log</code> 就立即写入一行，可以用 <code>numpy.loadtxt</code> 读取。各列依次为：入射粒子的能量、步数、时间（fs）、路径（Å）、获得的能量和力所做的功（eV）、力（eV/Å）、能带范数的最大误差，以及从开始算起的秒数。</p>
 <h2 id="errors">错误<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
@@ -2560,7 +2561,7 @@ i \frac{\partial \psi}{\partial t} = H[n(t), \mathbf{R}(t)]\, \psi ,
 <li><a href="http://www.srim.org">SRIM</a> 根据实验数据计算离子在物质中的阻止本领。</li>
 </ul>
 <p>如果使用这个函数，请引用 <a href="../../reference/references/#schleife2015">Schleife 等 (2015)</a>，他们针对铝中的氢和氦把这种方法与实验作了比较；也请引用<a href="#how-it-is-computed">计算方法</a>中提到的论文。</p>
-<!-- translated from e7f9293a0a85 -->
+<!-- translated from b53b97743cc7 -->
 
 
 

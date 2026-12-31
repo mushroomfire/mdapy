@@ -325,15 +325,15 @@ class TestEntriesThatDisagree:
 
 
 def test_a_missing_file_is_the_same_error_everywhere(tmp_path):
-    """FileNotFoundError for every potential, with the name of the file; those that
-    raised InvalidParameter before raise one that is both."""
+    """One that is a FileNotFoundError and an InvalidParameter, with the name of the
+    file: each was the error of some potentials before."""
     path = tmp_path / "missing"
-    for make in (ADP, Tersoff, StillingerWeber, EAM, NEP, lambda p: MEAM(p, ["Cu"])):
-        with pytest.raises(FileNotFoundError, match="missing"):
+    some = (ADP, Tersoff, StillingerWeber, lambda p: MEAM(p, ["Cu"]))
+    for make in (*some, EAM, NEP):
+        with pytest.raises(FileNotFoundError, match="missing") as caught:
             make(path)
-    for make in (ADP, Tersoff, StillingerWeber, lambda p: MEAM(p, ["Cu"])):
-        with pytest.raises(InvalidParameter) as caught:
-            make(path)
+        assert isinstance(caught.value, InvalidParameter)
         assert caught.value.filename == str(path)
+    for make in some:
         with pytest.raises(InvalidParameter, match="cannot read"):
             make(tmp_path)  # a folder: there, but no file

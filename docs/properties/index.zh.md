@@ -33,9 +33,9 @@ hide:
 
 -   [![铜的热导率随温度的变化，以及其声子的寿命](images/thermal-conductivity.png)](#thermal-conductivity)
 
-    **[热导率](#thermal-conductivity)**
+    **[热导率与粘度](#thermal-conductivity)**
 
-    由声子或用分子动力学计算材料的导热能力。
+    计算材料的导热能力，以及液体流动的难易。
 
 -   [![铜镍相图，固相与液相之间的透镜形区域](images/phase-diagram.png)](#thermodynamics)
 
@@ -101,7 +101,7 @@ hide:
 
 </div>
 
-## 热导率 { #thermal-conductivity }
+## 热导率与粘度 { #thermal-conductivity }
 
 <div class="features" markdown>
 
@@ -110,6 +110,7 @@ hide:
 - **[Green–Kubo](green-kubo.md)** 由晶体或液体中热流的涨落计算。`green_kubo` · *MD*
 - **[HNEMD](hnemd.md)** 由晶体在小驱动场下的热流计算。`hnemd` · *MD*
 - **[NEMD](nemd.md)** 由高温热浴与低温热浴之间流过的热量计算。`nemd` · *MD*
+- **[液体的粘度](viscosity.md)** 由应力的涨落计算剪切粘度和体积粘度。`viscosity` · *MD*
 
 </div>
 
@@ -148,4 +149,4 @@ hide:
 
 下面的示例把几项性质放在一起计算：[弹性各向异性](../examples/elastic-anisotropy.md)、[缺陷能量](../examples/defect-energies.md)和[从 DFT 得到势函数](../examples/dft-potential.md)。
 
-<!-- translated from fd50de271a1d -->
+<!-- translated from 4583059a15dd -->

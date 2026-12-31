@@ -4,14 +4,17 @@
 // obtain one at https://mozilla.org/MPL/2.0/.
 //
 // The Tersoff potential on the device, as calculators/tersoff.cpp computes
-// it, in the passes of calculators/many_body.h. A first pass finds the bond
-// order of each bond i-j, from the zeta of the third atoms k; the second
-// computes, for each pair of a centre, the derivative of the terms of that
-// centre with respect to it: its repulsion, its bond, and the terms of the
-// third atoms of its bonds, once in double precision and from both pairs in
-// single (see tersoff_terms); the third gathers the forces.
+// it. A first pass copies the pairs within the cutoff from the neighbor list; in the
+// second each atom computes the terms it is the centre of and their derivative
+// by the vector of each of its pairs: it first works out what depends on one pair, as
+// unit vectors, distances and cutoff functions, then goes once through
+// the third atoms of each bond for its zeta and the derivatives of zeta, which it
+// adds to those of the pairs once the bond order is known; the third pass
+// gathers the forces. The virials of the single atoms, which share out each
+// term, take a pass of their own.
 
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "calculators/tersoff.h"
@@ -23,10 +26,11 @@ namespace mdapy::cuda {
 
 namespace {
 
+// alike: whether the cutoff function of the entry i j k is that of i k k.
 template <class Real>
 struct TersoffEntry {
-    Real m, gamma, lam3, c2, d2, c2d2, h, n, beta, lam2, b, r, big_d, lam1, a, cutsq, c1, c2_, c3,
-        c4;
+    Real gamma, lam3, c2d2, slope, d2, h, n, beta, lam2, b, r, big_d, lam1, a, cutsq, c1, c4, half;
+    int cubed, alike;
 };
 
 template <class Real>
@@ -34,378 +38,535 @@ struct TersoffTables {
     const TersoffEntry<Real>* entries;  // (i * e + j) * e + k
     const unsigned char* same;          // i * e + j: the repulsions i j j and j i i agree
     int elements;
-    Real cutmax2;
 };
 
 template <class Real>
-__device__ inline Real cutoff_function(Real r, const TersoffEntry<Real>& p) {
-    if (r < p.r - p.big_d) return Real(1);
-    if (r > p.r + p.big_d) return Real(0);
-    return Real(0.5) * (Real(1) - sin(Real(1.57079632679489661923) * (r - p.r) / p.big_d));
+__device__ inline Real dot(const Real* a, const Real* b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+// x^y of a positive x: in double precision by the logarithm, a few times faster
+// than pow and right to some 1e-15 for the y log x of a bond order.
+__device__ inline float power(float x, float y) { return pow(x, y); }
+__device__ inline double power(double x, double y) { return exp(y * log(x)); }
+
+// The functions marked __noinline__ are for what few pairs need: apart from the
+// loops, which run faster the shorter they are.
+
+// The cutoff function and its slope.
+template <class Real>
+struct Cut {
+    Real value, slope;
+};
+
+// The sine and the cosine of pi x.
+__device__ inline void sines_of(float x, float& sine, float& cosine) {
+    sincospif(x, &sine, &cosine);
+}
+__device__ inline void sines_of(double x, double& sine, double& cosine) {
+    sincospi(x, &sine, &cosine);
+}
+
+// Where it falls from one to zero, at d of the half width big_d from the middle.
+template <class Real>
+__device__ __noinline__ Cut<Real> falling(Real d, Real big_d) {
+    Real sine, cosine;
+    sines_of(Real(0.5) * d, sine, cosine);
+    return {Real(0.5) * (Real(1) - sine), -(Real(0.78539816339744830962) / big_d) * cosine};
 }
 
 template <class Real>
-__device__ inline Real cutoff_slope(Real r, const TersoffEntry<Real>& p) {
-    if (r < p.r - p.big_d || r > p.r + p.big_d) return Real(0);
-    return -(Real(0.78539816339744830962) / p.big_d) *
-           cos(Real(1.57079632679489661923) * (r - p.r) / p.big_d);
+__device__ inline Cut<Real> cutoff_of(Real r, const TersoffEntry<Real>& p) {
+    if (r < p.r - p.big_d) return {Real(1), Real(0)};
+    if (r > p.r + p.big_d) return {Real(0), Real(0)};
+    return falling((r - p.r) / p.big_d, p.big_d);
 }
 
+// The bond order b = (1 + (beta zeta)^n)^(-1 / 2n) and its slope. Beyond c1 and
+// below c4 its limits, as the processor takes them; the series that this takes
+// between them and c2 and c3 agree with the function itself to some 1e-16.
 template <class Real>
-__device__ inline Real attraction(Real r, const TersoffEntry<Real>& p) {
-    if (r > p.r + p.big_d) return Real(0);
-    return -p.b * exp(-p.lam2 * r) * cutoff_function(r, p);
-}
-
-template <class Real>
-__device__ inline Real attraction_slope(Real r, const TersoffEntry<Real>& p) {
-    if (r > p.r + p.big_d) return Real(0);
-    return p.b * exp(-p.lam2 * r) * (p.lam2 * cutoff_function(r, p) - cutoff_slope(r, p));
-}
-
-template <class Real>
-__device__ inline Real bond_order(Real zeta, const TersoffEntry<Real>& p) {
+__device__ inline void bond_order(Real zeta, const TersoffEntry<Real>& p, Real& value,
+                                  Real& slope) {
     const Real x = p.beta * zeta;
-    if (x > p.c1) return Real(1) / sqrt(x);
-    if (x > p.c2_) return (Real(1) - pow(x, -p.n) / (Real(2) * p.n)) / sqrt(x);
-    if (x < p.c4) return Real(1);
-    if (x < p.c3) return Real(1) - pow(x, p.n) / (Real(2) * p.n);
-    return pow(Real(1) + pow(x, p.n), Real(-1) / (Real(2) * p.n));
-}
-
-template <class Real>
-__device__ inline Real bond_order_slope(Real zeta, const TersoffEntry<Real>& p) {
-    const Real x = p.beta * zeta;
-    if (x > p.c1) return p.beta * Real(-0.5) * pow(x, Real(-1.5));
-    if (x > p.c2_) {
-        return p.beta * (Real(-0.5) * pow(x, Real(-1.5)) *
-                         (Real(1) - (Real(1) + Real(1) / (Real(2) * p.n)) * pow(x, -p.n)));
+    value = Real(1);
+    slope = Real(0);
+    if (x < p.c4) return;
+    if (x > p.c1) {
+        value = rsqrt(x);
+        slope = Real(-0.5) * value / zeta;
+        return;
     }
-    if (x < p.c4) return Real(0);
-    if (x < p.c3) return Real(-0.5) * p.beta * pow(x, p.n - Real(1));
-    const Real xn = pow(x, p.n);
-    return Real(-0.5) * pow(Real(1) + xn, Real(-1) - (Real(1) / (Real(2) * p.n))) * xn / zeta;
+    const Real xn = power(x, p.n), sum = Real(1) + xn;
+    value = power(sum, -p.half);
+    slope = Real(-0.5) * value * xn / (sum * zeta);
 }
 
+// exp of the stretch t of two bonds or of its cube, and its slope by t.
+template <class Real>
+__device__ __noinline__ Cut<Real> stretched(Real t, bool cubed) {
+    const Real x = cubed ? t * t * t : t;
+    return {x > Real(69.0776) ? Real(1.0e30) : (x < Real(-69.0776) ? Real(0) : exp(x)),
+            cubed ? Real(3) * (t * t) : Real(1)};
+}
+
+// The term of a third atom k in zeta_ij, at the cosine of the angle between the
+// bonds, without the cutoff function of k: its value, and its slopes by the
+// cosine and by r_ij, that by r_ik the opposite of the last; over_k: 1 / r_ik.
 // g(theta) = gamma (1 + c^2/d^2 - c^2 / (d^2 + s^2)), s = h - cos theta, as
 // gamma (1 + c^2/d^2 s^2 / (d^2 + s^2)): the same, without the difference
 // of two numbers of some 1e7 for the c and d of silicon, which single
 // precision would lose
 template <class Real>
-__device__ inline Real angular(Real cosine, const TersoffEntry<Real>& p) {
-    const Real s = p.h - cosine;
-    return p.gamma * (Real(1) + p.c2d2 * (s * s) / (p.d2 + s * s));
-}
-
-template <class Real>
-__device__ inline Real angular_slope(Real cosine, const TersoffEntry<Real>& p) {
-    const Real s = p.h - cosine;
-    const Real inverse = Real(1) / (p.d2 + s * s);
-    return p.gamma * (Real(-2) * p.c2 * s) * inverse * inverse;
-}
-
-template <class Real>
-__device__ inline Real exponential(Real rij, Real rik, const TersoffEntry<Real>& p) {
-    const Real s = p.lam3 * (rij - rik);
-    const Real x = p.m == Real(3) ? s * s * s : s;
-    if (x > Real(69.0776)) return Real(1.0e30);
-    if (x < Real(-69.0776)) return Real(0);
-    return exp(x);
-}
-
-template <class Real>
-__device__ inline Real exponential_slope(Real rij, Real rik, Real value,
-                                         const TersoffEntry<Real>& p) {
-    if (p.m == Real(3)) {
-        const Real d = rij - rik;
-        return Real(3) * p.lam3 * p.lam3 * p.lam3 * d * d * value;
+__device__ inline void third_atom(Real cosine, Real rij, Real over_k, const TersoffEntry<Real>& p,
+                                  Real& value, Real& by_cosine, Real& by_r) {
+    const Real s = p.h - cosine, inverse = Real(1) / (p.d2 + s * s);
+    const Real g = p.gamma + p.c2d2 * (s * s) * inverse;
+    Real ex = Real(1), slope = Real(0);
+    if (p.lam3 != Real(0)) {
+        const Cut<Real> e = stretched(p.lam3 * (rij - Real(1) / over_k), p.cubed != 0);
+        ex = e.value;
+        slope = e.slope * p.lam3;
     }
-    return p.lam3 * value;
+    value = g * ex;
+    by_cosine = p.slope * s * (inverse * inverse) * ex;
+    by_r = value * slope;
 }
 
-// The forces on j and k of the term of k in zeta_ij, times prefactor.
+// The repulsion of an entry at r: adds its energy and its slope, times weight.
 template <class Real>
-__device__ inline void zeta_forces(Real prefactor, const Real* u, Real rij, const Real* v,
-                                   Real rik, const TersoffEntry<Real>& p, Real* fj, Real* fk) {
-    const Real fc = cutoff_function(rik, p), dfc = cutoff_slope(rik, p);
-    const Real ex = exponential(rij, rik, p), dex = exponential_slope(rij, rik, ex, p);
-    const Real cosine = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-    const Real g = angular(cosine, p), dg = angular_slope(cosine, p);
-    for (int a = 0; a < 3; ++a) {
-        const Real dcos_j = (v[a] - cosine * u[a]) / rij;
-        const Real dcos_k = (u[a] - cosine * v[a]) / rik;
-        fj[a] = prefactor * (fc * dg * ex * dcos_j + fc * g * dex * u[a]);
-        fk[a] = prefactor * (dfc * g * ex * v[a] + fc * dg * ex * dcos_k - fc * g * dex * v[a]);
-    }
+__device__ inline void repulsion(const TersoffEntry<Real>& q, Real rsq, Real r, Real weight,
+                                 Real& energy, Real& slope) {
+    if (!(rsq < q.cutsq)) return;
+    const Cut<Real> cut = cutoff_of(r, q);
+    const Real ex = weight * q.a * exp(-q.lam1 * r);
+    energy += ex * cut.value;
+    slope += ex * (cut.slope - cut.value * q.lam1);
 }
+
+// The mean of the repulsions of two entries, its energy and its slope.
+template <class Real>
+__device__ __noinline__ Cut<Real> mean_repulsion(const TersoffEntry<Real>* p,
+                                                 const TersoffEntry<Real>* q, Real rsq, Real r) {
+    Cut<Real> out{Real(0), Real(0)};
+    repulsion(*p, rsq, r, Real(0.5), out.value, out.slope);
+    repulsion(*q, rsq, r, Real(0.5), out.value, out.slope);
+    return out;
+}
+
+// The pairs of the atoms within the cutoff: that k of atom i, and their numbers.
+struct Pairs {
+    const std::int32_t *indices, *counts;
+    std::int64_t n;
+    __device__ std::uint32_t operator()(int k, std::int64_t i) const {
+        return static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
+    }
+};
 
 // x_j - x_i of the pair k of atom i, its length squared and the species of j.
 template <class Real>
-__device__ inline Real vector_of(std::int64_t n, std::int64_t i, int k, const Real4<Real>* x,
-                                 const Real4<Real>& xi, const std::int32_t* indices,
-                                 const Real* steps, Real* r, int& species) {
-    const auto packed = static_cast<std::uint32_t>(indices[static_cast<std::int64_t>(k) * n + i]);
+__device__ inline Real vector_of(std::int64_t i, int k, const Real4<Real>* x,
+                                 const Real4<Real>& xi, const Pairs& pairs, const Real* steps,
+                                 Real* r, int& species) {
+    const std::uint32_t packed = pairs(k, i);
     const Real4<Real> xj = x[packed & kIndexMask];
     r[0] = xj.x - xi.x;
     r[1] = xj.y - xi.y;
     r[2] = xj.z - xi.z;
     add_step(steps, packed >> kIndexBits, r[0], r[1], r[2]);
     species = static_cast<int>(xj.w);
-    return r[0] * r[0] + r[1] * r[1] + r[2] * r[2];
+    return dot(r, r);
 }
 
-// The bond order b_ij of each bond and -dE/dzeta_ij, in planes of pairs.
+// What an atom keeps of each of its pairs while it computes its terms: the unit
+// vector, one over the distance, the cutoff function of the entry i k k and its
+// slope, the derivatives by the pair of the zeta of the bond at hand, along the pair
+// and along the bond, and the derivative of the terms; with several elements that of
+// the other atom too.
+enum Field { kUnit = 0, kInverse = 3, kCut = 4, kCutSlope = 5, kAlong = 6, kBond = 7,
+             kDerivative = 8, kFields = 11 };
+
+// It is in the shared memory of a block of Threads threads, one atom each: the fields
+// of all the threads together, pair after pair, and the elements after those of widest
+// pairs. The blocks are small, one group of threads, so that others take the
+// place of each as soon as it is done, and smaller for atoms of many pairs.
+template <class Real, int Threads>
+struct Kept {
+    Real* values;
+    int widest, thread;
+    __device__ Real& operator()(int k, int field) const {
+        return values[k * (kFields * Threads) + field * Threads + thread];
+    }
+    __device__ Real& element(int k) const {
+        return values[(widest * kFields + k) * Threads + thread];
+    }
+};
+#if defined(__HIP__)
+constexpr int kThreads = 64;
+#else
+constexpr int kThreads = 32;
+#endif
+constexpr int kFewThreads = 4;
+constexpr std::size_t kSharedBytes = 46 * 1024;  // of the 48 KB a block may have
+
+// The bytes that threads atoms of up to widest pairs keep.
 template <class Real>
-__global__ void tersoff_zeta(std::int64_t n, std::int64_t centers, const Real4<Real>* x,
-                             Images<Real> images,
-                             const std::int32_t* indices, const std::int32_t* counts,
-                             TersoffTables<Real> t, Real* order, Real* prefactor) {
-    __shared__ Real steps[81];
-    fill_steps(images, steps);
-    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (i >= centers) return;  // the centre of no term here
+std::size_t kept_bytes(int elements, int widest, int threads) {
+    return sizeof(Real) * static_cast<std::size_t>(kFields + (elements > 1 ? 1 : 0)) *
+           static_cast<std::size_t>(widest) * static_cast<std::size_t>(threads);
+}
+
+// fill_steps in blocks of any number of threads, here fewer than the 27 images.
+template <class Real>
+__device__ inline void fill_steps_of(const Images<Real>& b, Real* table) {
+#pragma unroll 1
+    for (unsigned k = threadIdx.x; k < 81; k += blockDim.x) {
+        const int code = static_cast<int>(k) / 3, c = static_cast<int>(k) % 3;
+        table[k] = (code % 3 - 1) * b.h[c] + ((code / 3) % 3 - 1) * b.h[3 + c] +
+                   (code / 9 - 1) * b.h[6 + c];
+    }
+    MDAPY_SYNC_BLOCK();
+}
+
+// The terms of the first centers atoms, those of the process under MPI: the
+// derivative of each pair, k n + i for pair k of atom i, w the half of its bond
+// for the energy of its neighbor when shared. Tally: the energies and the
+// virials of the centres too, where not null; bonds: null, or the bond order
+// and -dE/dzeta of each pair, for tersoff_virials. Several: for more than one
+// element.
+template <class Real, bool Tally, bool Several, int Threads>
+__device__ inline void terms_of(std::int64_t n, std::int64_t i, const Real4<Real>* x,
+                                const Real* steps, const Pairs& pairs, const TersoffTables<Real>& t,
+                                bool shared, const Kept<Real, Threads>& kept,
+                                Real4<Real>* derivative, double* own_force, double* energies,
+                                double* virials, Real* bonds, std::int64_t plane) {
     const Real4<Real> xi = x[i];
-    const int si = static_cast<int>(xi.w);
-    const int e = t.elements;
-    const int count = counts[i];
+    const int e = Several ? t.elements : 1, si = Several ? static_cast<int>(xi.w) : 0;
+    const int count = pairs.counts[i];
+    double energy = 0.0;
+    int held = -1;
+    TersoffEntry<Real> p{};  // of i j j for the element held
+    if (!Several) p = t.entries[0];
     for (int a = 0; a < count; ++a) {
-        Real rj[3];
+        Real r[3];
         int sj;
-        const Real rsq1 = vector_of(n, i, a, x, xi, indices, steps, rj, sj);
-        const TersoffEntry<Real> pij = t.entries[(si * e + sj) * e + sj];
-        Real bij = 0, pre = 0;
-        if (rsq1 < t.cutmax2 && rsq1 < pij.cutsq) {
-            const Real rij = sqrt(rsq1), inverse = Real(1) / rij;
-            const Real u[3] = {rj[0] * inverse, rj[1] * inverse, rj[2] * inverse};
-            Real zeta = 0;
+        const Real rsq = vector_of(i, a, x, xi, pairs, steps, r, sj);
+        if (Several && sj != held) {
+            p = t.entries[(si * e + sj) * e + sj];
+            held = sj;
+        }
+        const Real inverse = rsqrt(rsq), length = rsq * inverse;
+        Real u[3];
+        for (int c = 0; c < 3; ++c) kept(a, kUnit + c) = u[c] = r[c] * inverse;
+        kept(a, kInverse) = inverse;
+        const Cut<Real> cut = rsq < p.cutsq ? cutoff_of(length, p) : Cut<Real>{Real(0), Real(0)};
+        const Real fc = cut.value, dfc = cut.slope;
+        kept(a, kCut) = fc;
+        kept(a, kCutSlope) = dfc;
+        if (Several) kept.element(a) = static_cast<Real>(sj);
+        // the repulsion, half from each atom, all with the centre
+        Real value = 0, slope = 0;
+        if (!Several || t.same[si * e + sj] != 0) {
+            const Real ex = p.a * exp(-p.lam1 * length);
+            value = ex * fc;
+            slope = ex * (dfc - fc * p.lam1);
+        } else {
+            const Cut<Real> mean = mean_repulsion(t.entries + (si * e + sj) * e + sj,
+                                                  t.entries + (sj * e + si) * e + si, rsq, length);
+            value = mean.value;
+            slope = mean.slope;
+        }
+        if (Tally) energy += static_cast<double>(Real(0.5) * value);
+        for (int c = 0; c < 3; ++c) kept(a, kDerivative + c) = Real(0.5) * slope * u[c];
+    }
+    TersoffEntry<Real> three{};  // of i j k for the elements held
+    const TersoffEntry<Real>& q = Several ? three : p;
+    int held_j = -1, held_k = -1;
+    held = -1;
+    for (int a = 0; a < count; ++a) {
+        const Real u[3] = {kept(a, kUnit), kept(a, kUnit + 1), kept(a, kUnit + 2)};
+        const Real inverse = kept(a, kInverse), rij = Real(1) / inverse;
+        const Real fc = kept(a, kCut), dfc = kept(a, kCutSlope);
+        const int sj = Several ? static_cast<int>(kept.element(a)) : 0;
+        if (Several && sj != held) {
+            p = t.entries[(si * e + sj) * e + sj];
+            held = sj;
+        }
+        Real order = 0, prefactor = 0, share = 0;
+        if (fc != Real(0) || dfc != Real(0)) {
+            // zeta and its derivatives: by the pair of the bond the sums of
+            // those along the unit vectors of the third atoms and along its own
+            Real zeta = 0, across[3] = {0, 0, 0}, back = 0, along = 0;
             for (int b = 0; b < count; ++b) {
                 if (b == a) continue;
-                Real rk[3];
-                int sk;
-                const Real rsq2 = vector_of(n, i, b, x, xi, indices, steps, rk, sk);
-                const TersoffEntry<Real> pijk = t.entries[(si * e + sj) * e + sk];
-                if (!(rsq2 < t.cutmax2) || !(rsq2 < pijk.cutsq)) continue;
-                const Real rik = sqrt(rsq2), kinverse = Real(1) / rik;
-                const Real v[3] = {rk[0] * kinverse, rk[1] * kinverse, rk[2] * kinverse};
-                const Real cosine = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-                zeta += cutoff_function(rik, pijk) * angular(cosine, pijk) *
-                        exponential(rij, rik, pijk);
+                const Real over_k = kept(b, kInverse);
+                Real gc = kept(b, kCut), dgc = kept(b, kCutSlope);
+                const int sk = Several ? static_cast<int>(kept.element(b)) : 0;
+                if (Several && (sk != held_k || sj != held_j)) {
+                    three = t.entries[(si * e + sj) * e + sk];
+                    held_j = sj;
+                    held_k = sk;
+                }
+                if (Several && !q.alike) {
+                    const Real rik = Real(1) / over_k;
+                    const Cut<Real> cut =
+                        rik * rik < q.cutsq ? cutoff_of(rik, q) : Cut<Real>{Real(0), Real(0)};
+                    gc = cut.value;
+                    dgc = cut.slope;
+                }
+                Real by_pair = 0, by_bond = 0;
+                if (gc != Real(0) || dgc != Real(0)) {
+                    const Real v[3] = {kept(b, kUnit), kept(b, kUnit + 1), kept(b, kUnit + 2)};
+                    const Real cosine = dot(u, v);
+                    Real value, by_cosine, by_r;
+                    third_atom(cosine, rij, over_k, q, value, by_cosine, by_r);
+                    const Real turn = gc * by_cosine, stretch = gc * by_r;
+                    zeta += gc * value;
+                    for (int c = 0; c < 3; ++c) across[c] += turn * v[c];
+                    back += turn * cosine;
+                    along += stretch;
+                    by_bond = turn * over_k;
+                    by_pair = dgc * value - stretch - by_bond * cosine;
+                }
+                kept(b, kAlong) = by_pair;
+                kept(b, kBond) = by_bond;
             }
-            bij = bond_order(zeta, pij);
-            pre = Real(-0.5) * attraction(rij, pij) * bond_order_slope(zeta, pij);
+            const Real attraction = -p.b * exp(-p.lam2 * rij);
+            Real order_slope;
+            bond_order(zeta, p, order, order_slope);
+            const Real factor = Real(0.5) * attraction * fc * order_slope;  // dE/dzeta
+            prefactor = -factor;
+            // its bond at fixed zeta, half to each atom, and that of zeta
+            const Real slope = Real(0.5) * order * attraction * (dfc - fc * p.lam2);
+            const Real half = Real(0.25) * order * attraction * fc;
+            if (Tally) energy += static_cast<double>(half);
+            if (Tally && shared) share = half;
+            else if (Tally) energy += static_cast<double>(half);
+            const Real own = slope + factor * (along - back * inverse);
+            const Real over = factor * inverse;
+            for (int c = 0; c < 3; ++c) {
+                kept(a, kDerivative + c) += own * u[c] + over * across[c];
+            }
+            for (int b = 0; b < count; ++b) {
+                if (b == a) continue;
+                const Real f = factor * kept(b, kAlong), g = factor * kept(b, kBond);
+                for (int c = 0; c < 3; ++c) {
+                    kept(b, kDerivative + c) += f * kept(b, kUnit + c) + g * u[c];
+                }
+            }
         }
-        const std::int64_t p = static_cast<std::int64_t>(a) * n + i;
-        order[p] = bij;
-        prefactor[p] = pre;
+        const std::int64_t place = static_cast<std::int64_t>(a) * n + i;
+        if (Tally && shared) derivative[place].w = share;
+        if (Tally && bonds != nullptr) {
+            bonds[place] = order;
+            bonds[plane + place] = prefactor;
+        }
+    }
+    double own[3] = {0.0, 0.0, 0.0};
+    double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    for (int a = 0; a < count; ++a) {
+        const Real d[3] = {kept(a, kDerivative), kept(a, kDerivative + 1),
+                           kept(a, kDerivative + 2)};
+        Real4<Real>& out = derivative[static_cast<std::int64_t>(a) * n + i];
+        out.x = d[0];
+        out.y = d[1];
+        out.z = d[2];
+        for (int c = 0; c < 3; ++c) own[c] += static_cast<double>(d[c]);
+        if (Tally && virials != nullptr) {
+            for (int c = 0; c < 3; ++c) {
+                const Real r = kept(a, kUnit + c) / kept(a, kInverse);
+                for (int f = 0; f < 3; ++f) w[3 * c + f] -= static_cast<double>(r * d[f]);
+            }
+        }
+    }
+    for (int c = 0; c < 3; ++c) own_force[3 * i + c] = own[c];
+    if (Tally && energies != nullptr) energies[i] = energy;
+    if (Tally && virials != nullptr) {
+        for (int c = 0; c < 9; ++c) virials[static_cast<std::int64_t>(c) * n + i] = w[c];
     }
 }
 
-// The repulsion of an entry at r: adds its energy and fpair, times weight.
-template <class Real>
-__device__ inline void repulsion(const TersoffEntry<Real>& q, Real rsq, Real r, Real weight,
-                                 Real& energy, Real& fpair) {
-    if (!(rsq < q.cutsq)) return;
-    const Real fc = cutoff_function(r, q), dfc = cutoff_slope(r, q);
-    const Real ex = exp(-q.lam1 * r);
-    fpair += weight * (-q.a * ex * (dfc - fc * q.lam1) / r);
-    energy += weight * (fc * q.a * ex);
+// store: the shared memory for what the atoms keep of widest pairs each.
+template <class Real, bool Tally, bool Several, int Threads>
+__global__ void tersoff_terms(std::int64_t n, std::int64_t centers, const Real4<Real>* x,
+                              Images<Real> images, Pairs pairs, TersoffTables<Real> t,
+                              bool shared, int widest, Real4<Real>* derivative,
+                              double* own_force, double* energies, double* virials, Real* bonds,
+                              std::int64_t plane) {
+    __shared__ Real steps[81];
+    extern __shared__ Real4<double> store[];
+    fill_steps_of(images, steps);
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    if (i >= centers) {  // the centre of no term here
+        for (int c = 0; c < 3; ++c) own_force[3 * i + c] = 0.0;
+        if (Tally && energies != nullptr) energies[i] = 0.0;
+        return;
+    }
+    const Kept<Real, Threads> kept{reinterpret_cast<Real*>(store), widest,
+                                   static_cast<int>(threadIdx.x)};
+    terms_of<Real, Tally, Several>(n, i, x, steps, pairs, t, shared, kept, derivative, own_force,
+                                   energies, virials, bonds, plane);
 }
 
-// The derivative of the terms of each centre with respect to each of its
-// pairs, a Real4 at k n + i for pair k of atom i: its repulsion, its bond at
-// fixed zeta, and the terms of the third atoms k in zeta_ij. In double
-// precision each term of a third atom is computed once, from its bond, and
-// added to the derivatives of both its pairs, which the thread of the centre
-// holds alone; in single precision, where that arithmetic costs less than
-// the reads and writes it would save, each pair computes the terms it is the
-// third atom of again, and its derivative is written once. Atomic: the energy
-// (1 plane of plane values) and the virial (9 planes) of each pair's share.
-template <class Real, bool Energy, bool Virial, bool Atomic>
-__global__ void tersoff_terms(std::int64_t n, std::int64_t centers, std::int64_t plane,
-                              const Real4<Real>* x,
-                              Images<Real> images, const std::int32_t* indices,
-                              const std::int32_t* counts, TersoffTables<Real> t,
-                              const Real* order, const Real* prefactor, Real4<Real>* derivative,
-                              double* own_force, double* share_energy, double* share_virial,
-                              double* energies, double* virials) {
-    constexpr bool once = sizeof(Real) == sizeof(double);
+// The place of the pair (j, i) among the first of those of j, whose entry is
+// wanted; -1 for none.
+__device__ inline int place_in(std::int64_t j, const Pairs& pairs, int first,
+                               std::uint32_t wanted) {
+    for (int m = 0; m < first; ++m) {
+        if (pairs(m, j) == wanted) return m;
+    }
+    return -1;
+}
+
+// The entry of the pair (j, i) of the entry of a pair (i, j).
+__device__ inline std::uint32_t reverse_entry(std::int64_t i, std::uint32_t packed) {
+    return static_cast<std::uint32_t>(i) | ((26u - (packed >> kIndexBits)) << kIndexBits);
+}
+
+// The force of each atom: the derivatives of its own pairs, summed already, less
+// those of their reverses by its neighbors, centres alone. shared: with the
+// halves of their bonds for its energy. heat: the virial of each atom for the
+// heat flux, that of Fan et al., PRB 92, 094301 (2015), the sum over its pairs
+// of r_ij (x) the derivative of the terms of j by the reverse pair, as the
+// processor's gather computes it with heat; else null. widest: 0, or the most pairs
+// an atom has, to look through as many places of the list of a neighbor without
+// reading how many it has: what older pairs left there is no pair of now.
+template <class Real>
+__global__ void tersoff_gather(std::int64_t n, std::int64_t centers, const Real4<Real>* x,
+                               Images<Real> images, Pairs pairs, int widest,
+                               const Real4<Real>* derivative,
+                               const double* own_force, bool shared, double* forces,
+                               double* energies, double* heat, int* missing) {
     __shared__ Real steps[81];
     fill_steps(images, steps);
     const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (i >= n) return;
-    if (i >= centers) {
-        ghost_terms<Real, Energy, Virial, Atomic>(n, plane, i, counts[i], derivative, own_force,
-                                                  share_energy, share_virial, energies, virials);
-        return;
-    }
-    const Real third = Real(1) / Real(3);
-    const Real4<Real> xi = x[i];
-    const int si = static_cast<int>(xi.w);
-    const int e = t.elements;
-    double own_energy = 0.0;
-    double own_virial[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    double own[3] = {0.0, 0.0, 0.0};  // the sum of the derivatives of its pairs, written once
-    const int count = counts[i];
-    if (once) {
-        for (int a = 0; a < count; ++a) {
-            const std::int64_t pa = static_cast<std::int64_t>(a) * n + i;
-            derivative[pa] = four<Real>(0.0, 0.0, 0.0);
-            if (Atomic) {
-                if (Energy) share_energy[pa] = 0.0;
-                if (Virial) {
-                    for (int c = 0; c < 9; ++c) share_virial[c * plane + pa] = 0.0;
-                }
+    double force[3];
+    for (int c = 0; c < 3; ++c) force[c] = own_force[3 * i + c];
+    double energy = 0.0;
+    double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    const int count = pairs.counts[i];
+    for (int k = 0; k < count; ++k) {
+        const std::uint32_t packed = pairs(k, i);
+        const std::int64_t j = packed & kIndexMask;
+        if (j >= centers) continue;
+        const int m = place_in(j, pairs, widest > 0 ? widest : pairs.counts[j],
+                               reverse_entry(i, packed));
+        if (m < 0) {
+            atomicExch(missing, 1);
+            continue;
+        }
+        const Real4<Real> theirs = derivative[static_cast<std::int64_t>(m) * n + j];
+        const double d[3] = {static_cast<double>(theirs.x), static_cast<double>(theirs.y),
+                             static_cast<double>(theirs.z)};
+        for (int c = 0; c < 3; ++c) force[c] -= d[c];
+        if (shared) energy += static_cast<double>(theirs.w);
+        if (heat != nullptr) {
+            Real r[3];
+            int species;
+            vector_of(i, k, x, x[i], pairs, steps, r, species);
+            for (int a = 0; a < 3; ++a) {
+                for (int b = 0; b < 3; ++b) w[3 * a + b] += static_cast<double>(r[a]) * d[b];
             }
         }
     }
+    for (int c = 0; c < 3; ++c) forces[3 * i + c] = force[c];
+    if (shared) energies[i] += energy;
+    if (heat != nullptr) {
+        for (int c = 0; c < 9; ++c) heat[static_cast<std::int64_t>(c) * n + i] = w[c];
+    }
+}
+
+// A third of the virial of the terms of the third atoms of the bonds of a centre
+// that atom end is in, any of them for end -1: the pairs of the centre c.
+template <class Real>
+__device__ inline void zeta_virials(std::int64_t n, std::int64_t c, int end, const Real4<Real>* x,
+                                    const Real* steps, const Pairs& pairs,
+                                    const TersoffTables<Real>& t, const Real* prefactors,
+                                    double* w) {
+    const Real4<Real> xc = x[c];
+    const int e = t.elements, si = static_cast<int>(xc.w), count = pairs.counts[c];
     for (int a = 0; a < count; ++a) {
-        const std::int64_t pa = static_cast<std::int64_t>(a) * n + i;
-        Real rp[3];
-        int sp;
-        const Real rsq = vector_of(n, i, a, x, xi, indices, steps, rp, sp);
-        double deriv[3] = {0.0, 0.0, 0.0};
-        double share_e = 0.0;
-        double share_w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-        if (rsq < t.cutmax2) {
-            const Real r = sqrt(rsq);
-            const Real inverse = Real(1) / r;
-            const Real u[3] = {rp[0] * inverse, rp[1] * inverse, rp[2] * inverse};
-            // the repulsion, half from each atom, all with the centre
-            const TersoffEntry<Real> pij = t.entries[(si * e + sp) * e + sp];
-            Real energy = 0, fpair = 0;
-            if (t.same[si * e + sp] != 0) {
-                repulsion(pij, rsq, r, Real(1), energy, fpair);
-            } else {
-                repulsion(pij, rsq, r, Real(0.5), energy, fpair);
-                repulsion(t.entries[(sp * e + si) * e + si], rsq, r, Real(0.5), energy, fpair);
-            }
-            if (!(energy == Real(0) && fpair == Real(0))) {
-                if (Energy) own_energy += 0.5 * static_cast<double>(energy);
-                const Real f[3] = {Real(0.5) * fpair * rp[0], Real(0.5) * fpair * rp[1],
-                                   Real(0.5) * fpair * rp[2]};
-                for (int c = 0; c < 3; ++c) {
-                    deriv[c] -= static_cast<double>(f[c]);
-                    if (Virial) {
-                        for (int d = 0; d < 3; ++d) {
-                            own_virial[3 * c + d] += static_cast<double>(rp[c] * f[d]);
-                        }
-                    }
-                }
-            }
-            // its bond at fixed zeta, half to each atom, and the third atoms of it
-            if (rsq < pij.cutsq) {
-                const Real bij = order[pa], pre = prefactor[pa];
-                const Real fa = attraction(r, pij), dfa = attraction_slope(r, pij);
-                const Real bond_energy = Real(0.5) * bij * fa;
-                const Real bond_fpair = Real(0.5) * bij * dfa * inverse;
-                if (Energy) {
-                    own_energy += 0.5 * static_cast<double>(bond_energy);
-                    share_e += 0.5 * static_cast<double>(bond_energy);
-                }
-                const Real f[3] = {-bond_fpair * rp[0], -bond_fpair * rp[1], -bond_fpair * rp[2]};
-                for (int c = 0; c < 3; ++c) {
-                    deriv[c] -= static_cast<double>(f[c]);
-                    if (Virial) {
-                        for (int d = 0; d < 3; ++d) {
-                            const double v = static_cast<double>(rp[c] * f[d]);
-                            share_w[3 * c + d] += 0.5 * v;
-                            own_virial[3 * c + d] += 0.5 * v;
-                        }
-                    }
-                }
-                for (int b = 0; b < count; ++b) {
-                    if (b == a) continue;
-                    Real rk[3];
-                    int sk;
-                    const Real rsq2 = vector_of(n, i, b, x, xi, indices, steps, rk, sk);
-                    if (!(rsq2 < t.cutmax2)) continue;
-                    const TersoffEntry<Real> pijk = t.entries[(si * e + sp) * e + sk];
-                    if (!(rsq2 < pijk.cutsq)) continue;
-                    const Real rik = sqrt(rsq2), kinverse = Real(1) / rik;
-                    const Real v[3] = {rk[0] * kinverse, rk[1] * kinverse, rk[2] * kinverse};
-                    Real fj[3], fk[3];
-                    zeta_forces(pre, u, r, v, rik, pijk, fj, fk);
-                    for (int c = 0; c < 3; ++c) deriv[c] -= static_cast<double>(fj[c]);
-                    const std::int64_t pb = static_cast<std::int64_t>(b) * n + i;
-                    if (once) add_to<Real>(derivative, pb, -fk[0], -fk[1], -fk[2]);
-                    if (Virial) {
-                        for (int c = 0; c < 3; ++c) {
-                            for (int d = 0; d < 3; ++d) {
-                                const double w = static_cast<double>(third * (rp[c] * fj[d] + rk[c] * fk[d]));
-                                own_virial[3 * c + d] += w;
-                                share_w[3 * c + d] += w;
-                                if (once) {
-                                    // the share of k, met once
-                                    if (Atomic) share_virial[(3 * c + d) * plane + pb] += w;
-                                    else own_virial[3 * c + d] += w;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            // as the third atom of each other bond of the centre, again
-            if (!once) {
-                for (int b = 0; b < count; ++b) {
-                    if (b == a) continue;
-                    Real rj[3];
-                    int sj;
-                    const Real rsq1 = vector_of(n, i, b, x, xi, indices, steps, rj, sj);
-                    if (!(rsq1 < t.cutmax2)) continue;
-                    const TersoffEntry<Real> pbond = t.entries[(si * e + sj) * e + sj];
-                    if (!(rsq1 < pbond.cutsq)) continue;
-                    const TersoffEntry<Real> pijk = t.entries[(si * e + sj) * e + sp];
-                    if (!(rsq < pijk.cutsq)) continue;
-                    const Real rij = sqrt(rsq1), jinverse = Real(1) / rij;
-                    const Real uj[3] = {rj[0] * jinverse, rj[1] * jinverse, rj[2] * jinverse};
-                    Real fj[3], fk[3];
-                    zeta_forces(prefactor[static_cast<std::int64_t>(b) * n + i], uj, rij, u, r,
-                                pijk, fj, fk);
-                    for (int c = 0; c < 3; ++c) deriv[c] -= static_cast<double>(fk[c]);
-                    if (Virial) {
-                        for (int c = 0; c < 3; ++c) {
-                            for (int d = 0; d < 3; ++d) {
-                                share_w[3 * c + d] +=
-                                    static_cast<double>(third * (rj[c] * fj[d] + rp[c] * fk[d]));
-                            }
-                        }
-                    }
+        const Real prefactor = prefactors[static_cast<std::int64_t>(a) * n + c];
+        if (prefactor == Real(0)) continue;
+        Real rj[3];
+        int sj;
+        const Real jsq = vector_of(c, a, x, xc, pairs, steps, rj, sj);
+        const Real jinv = rsqrt(jsq), rij = jsq * jinv;
+        for (int b = 0; b < count; ++b) {
+            if (b == a || (end >= 0 && a != end && b != end)) continue;
+            Real rk[3];
+            int sk;
+            const Real ksq = vector_of(c, b, x, xc, pairs, steps, rk, sk);
+            const TersoffEntry<Real> q = t.entries[(si * e + sj) * e + sk];
+            if (!(ksq < q.cutsq)) continue;
+            const Real kinv = rsqrt(ksq);
+            const Real cosine = dot(rj, rk) * jinv * kinv;
+            const Cut<Real> cut = cutoff_of(ksq * kinv, q);
+            const Real fc = cut.value, dfc = cut.slope;
+            Real value, by_cosine, by_r;
+            third_atom(cosine, rij, kinv, q, value, by_cosine, by_r);
+            const Real turn = fc * by_cosine;
+            // the forces on j and k along the vectors of both
+            const Real cross = prefactor * turn * jinv * kinv;
+            const Real alongj = prefactor * (fc * by_r - turn * cosine * jinv) * jinv;
+            const Real alongk =
+                prefactor * (dfc * value - fc * by_r - turn * cosine * kinv) * kinv;
+            for (int p = 0; p < 3; ++p) {
+                for (int s = 0; s < 3; ++s) {
+                    const Real fj = alongj * rj[s] + cross * rk[s], fk = alongk * rk[s] + cross * rj[s];
+                    w[3 * p + s] += static_cast<double>((rj[p] * fj + rk[p] * fk) / Real(3));
                 }
             }
         }
-        if (once) {
-            add_to<Real>(derivative, pa, static_cast<Real>(deriv[0]), static_cast<Real>(deriv[1]),
-                         static_cast<Real>(deriv[2]));
-        } else {
-            derivative[pa] = four<Real>(deriv[0], deriv[1], deriv[2]);
-            for (int c = 0; c < 3; ++c) own[c] += deriv[c];
+    }
+}
+
+// The virial of each atom: half of that of the repulsion of each of its pairs and
+// of each bond at a fixed zeta, from either of its atoms, and a third of that of
+// each term of a third atom, at the centre or at an end.
+template <class Real>
+__global__ void tersoff_virials(std::int64_t n, const Real4<Real>* x, Images<Real> images,
+                                Pairs pairs, TersoffTables<Real> t, const Real* orders,
+                                const Real* prefactors, double* virials) {
+    __shared__ Real steps[81];
+    fill_steps(images, steps);
+    const std::int64_t i = static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const Real4<Real> xi = x[i];
+    const int si = static_cast<int>(xi.w), e = t.elements, count = pairs.counts[i];
+    double w[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    zeta_virials(n, i, -1, x, steps, pairs, t, prefactors, w);
+    for (int a = 0; a < count; ++a) {
+        Real r[3];
+        int sj;
+        const Real rsq = vector_of(i, a, x, xi, pairs, steps, r, sj);
+        const Real inverse = rsqrt(rsq), length = rsq * inverse;
+        const std::uint32_t packed = pairs(a, i);
+        const std::int64_t j = packed & kIndexMask;
+        const int m = place_in(j, pairs, pairs.counts[j], reverse_entry(i, packed));
+        Real slope = 0;
+        for (int side = 0; side < 2; ++side) {
+            const TersoffEntry<Real> p = side == 0 ? t.entries[(si * e + sj) * e + sj]
+                                                   : t.entries[(sj * e + si) * e + si];
+            Real value = 0;
+            repulsion(p, rsq, length, Real(0.25), value, slope);
+            if (!(rsq < p.cutsq) || m < 0) continue;
+            const Cut<Real> cut = cutoff_of(length, p);
+            const Real fc = cut.value, dfc = cut.slope;
+            const Real order = side == 0 ? orders[static_cast<std::int64_t>(a) * n + i]
+                                         : orders[static_cast<std::int64_t>(m) * n + j];
+            slope += Real(0.25) * order * -p.b * exp(-p.lam2 * length) * (dfc - fc * p.lam2);
         }
-        if (Atomic) {
-            if (once) {
-                if (Energy) share_energy[pa] += share_e;
-                if (Virial) {
-                    for (int c = 0; c < 9; ++c) share_virial[c * plane + pa] += share_w[c];
-                }
-            } else {
-                if (Energy) share_energy[pa] = share_e;
-                if (Virial) {
-                    for (int c = 0; c < 9; ++c) share_virial[c * plane + pa] = share_w[c];
-                }
-            }
-        } else {
-            if (Energy) own_energy += share_e;
-            if (Virial) {
-                for (int c = 0; c < 9; ++c) own_virial[c] += share_w[c];
+        for (int c = 0; c < 3; ++c) {
+            for (int d = 0; d < 3; ++d) {
+                w[3 * c + d] -= static_cast<double>(slope * inverse * r[c] * r[d]);
             }
         }
+        zeta_virials(n, j, m, x, steps, pairs, t, prefactors, w);
     }
-    if (!once) {
-        for (int c = 0; c < 3; ++c) own_force[3 * i + c] = own[c];
-    }
-    if (Energy) energies[i] = own_energy;
-    if (Virial) {
-        for (int c = 0; c < 9; ++c) virials[static_cast<std::int64_t>(c) * n + i] = own_virial[c];
-    }
+    for (int c = 0; c < 9; ++c) virials[static_cast<std::int64_t>(c) * n + i] = w[c];
 }
 
 template <class Real>
@@ -417,13 +578,13 @@ public:
         std::vector<TersoffEntry<Real>> entries(static_cast<std::size_t>(e * e * e));
         for (int k = 0; k < e * e * e; ++k) {
             const calculators::TersoffParameters& q = p.parameters[static_cast<std::size_t>(k)];
+            const auto& own = p.of(k / (e * e), k % e, k % e);
             TersoffEntry<Real>& t = entries[static_cast<std::size_t>(k)];
-            t.m = static_cast<Real>(q.m);
             t.gamma = static_cast<Real>(q.gamma);
             t.lam3 = static_cast<Real>(q.lam3);
-            t.c2 = static_cast<Real>(q.c * q.c);
+            t.c2d2 = static_cast<Real>(q.gamma * (q.c * q.c) / (q.d * q.d));
+            t.slope = static_cast<Real>(-2.0 * q.gamma * (q.c * q.c));
             t.d2 = static_cast<Real>(q.d * q.d);
-            t.c2d2 = static_cast<Real>((q.c * q.c) / (q.d * q.d));
             t.h = static_cast<Real>(q.h);
             t.n = static_cast<Real>(q.n);
             t.beta = static_cast<Real>(q.beta);
@@ -435,9 +596,10 @@ public:
             t.a = static_cast<Real>(q.a);
             t.cutsq = static_cast<Real>(q.cutsq);
             t.c1 = static_cast<Real>(q.c1);
-            t.c2_ = static_cast<Real>(q.c2);
-            t.c3 = static_cast<Real>(q.c3);
+            t.half = static_cast<Real>(0.5 / q.n);
             t.c4 = static_cast<Real>(q.c4);
+            t.cubed = q.m == 3;
+            t.alike = q.r == own.r && q.big_d == own.big_d && q.cutsq == own.cutsq;
         }
         std::vector<unsigned char> same(static_cast<std::size_t>(e * e));
         for (int a = 0; a < e; ++a) {
@@ -489,65 +651,68 @@ private:
         if (l.n != a.n || l.builds == 0 || l.cutoff + 1e-12 < cutoff_) {
             throw std::logic_error("the neighbor list does not fit the atoms or the cutoff");
         }
-        const std::int64_t n = a.n;
+        const std::int64_t n = a.n, centers = centred ? a.active() : n;
         if (virial || heat) a.virials.resize(static_cast<std::size_t>(9 * n));
         const Real4<Real>* x = l.local<Real>(a, box);
         const Images<Real> b = l.steps<Real>(box);
-        const TersoffTables<Real> t{entries_.data(), same_.data(), elements_,
-                                    static_cast<Real>(cutoff_ * cutoff_)};
+        const TersoffTables<Real> t{entries_.data(), same_.data(), elements_};
         // the pairs within cutmax, every pair a term counts
-        pairs_.build(l, x, b, t.cutmax2);
-        const std::int32_t* indices = pairs_.indices();
-        const std::int32_t* counts = pairs_.counts();
+        pairs_.keep(l, x, b, cutoff_);
+        const Pairs pairs{pairs_.indices(), pairs_.counts(), n};
         const std::int64_t plane = pairs_.plane(n);
+        const bool each = virial && atomic, shared = energy && atomic;
         at_least(derivative_, static_cast<std::size_t>(plane));
-        at_least(order_, static_cast<std::size_t>(plane));
-        at_least(prefactor_, static_cast<std::size_t>(plane));
-        if (atomic && energy) at_least(share_energy_, static_cast<std::size_t>(plane));
-        if (atomic && virial) at_least(share_virial_, static_cast<std::size_t>(9 * plane));
+        if (each) at_least(bonds_, static_cast<std::size_t>(2 * plane));
         own_force_.resize(static_cast<std::size_t>(3 * n));
         const unsigned g = blocks(n);
-        const std::int64_t centers = centred ? a.active() : n;
-        tersoff_zeta<Real><<<g, kBlock>>>(n, centers, x, b, indices, counts, t, order_.data(),
-                                          prefactor_.data());
-        MDAPY_LAUNCHED();
-        const auto terms = [&](auto kernel) {
-            kernel<<<g, kBlock>>>(n, centers, plane, x, b, indices, counts, t, order_.data(),
-                                  prefactor_.data(), derivative_.data(), own_force_.data(),
-                                  share_energy_.data(), share_virial_.data(), a.energies.data(),
-                                  a.virials.data());
-        };
-        if (atomic) {
-            if (energy && virial) terms(tersoff_terms<Real, true, true, true>);
-            else if (energy) terms(tersoff_terms<Real, true, false, true>);
-            else if (virial) terms(tersoff_terms<Real, false, true, true>);
-            else terms(tersoff_terms<Real, false, false, true>);
-        } else {
-            if (energy && virial) terms(tersoff_terms<Real, true, true, false>);
-            else if (energy) terms(tersoff_terms<Real, true, false, false>);
-            else if (virial) terms(tersoff_terms<Real, false, true, false>);
-            else terms(tersoff_terms<Real, false, false, false>);
+        const int widest = pairs_.widest();
+        const bool few = kept_bytes<Real>(elements_, widest, kThreads) > kSharedBytes;
+        const int threads = few ? kFewThreads : kThreads;
+        const auto store = kept_bytes<Real>(elements_, widest, threads);
+        if (store > kSharedBytes) {
+            throw NotFinite("an atom has " + std::to_string(widest) +
+                            " neighbors within the cutoff of the Tersoff potential, more than the "
+                            "GPU computes: atoms may have overlapped");
         }
+        const auto terms = [&](auto kernel) {
+            kernel<<<static_cast<unsigned>((n + threads - 1) / threads), threads, store>>>(
+                n, centers, x, b, pairs, t, shared, widest, derivative_.data(), own_force_.data(),
+                energy ? a.energies.data() : nullptr,
+                virial && !atomic ? a.virials.data() : nullptr, each ? bonds_.data() : nullptr,
+                plane);
+            MDAPY_LAUNCHED();
+        };
+        const bool tally = energy || virial;
+        if (few && tally) terms(tersoff_terms<Real, true, true, kFewThreads>);
+        else if (few) terms(tersoff_terms<Real, false, true, kFewThreads>);
+        else if (elements_ > 1 && tally) terms(tersoff_terms<Real, true, true, kThreads>);
+        else if (elements_ > 1) terms(tersoff_terms<Real, false, true, kThreads>);
+        else if (tally) terms(tersoff_terms<Real, true, false, kThreads>);
+        else terms(tersoff_terms<Real, false, false, kThreads>);
+        const bool check = pairs_.unchecked(l);
+        tersoff_gather<Real><<<g, kBlock>>>(n, centers, x, b, pairs, check ? 0 : widest,
+                                            derivative_.data(), own_force_.data(), shared,
+                                            a.forces.data(), a.energies.data(),
+                                            heat ? a.virials.data() : nullptr, pairs_.missing());
         MDAPY_LAUNCHED();
-        // in single precision each pair's derivative was written once, and
-        // the terms summed those of each atom's own pairs
-        constexpr bool once = sizeof(Real) == sizeof(double);
-        gather<Real>(n, plane, pairs_, derivative_.data(), share_energy_.data(),
-                     share_virial_.data(), once ? nullptr : own_force_.data(), once, energy,
-                     virial, atomic, a.forces.data(), a.energies.data(), a.virials.data());
-        if (heat) heat_virials<Real>(n, x, b, pairs_, derivative_.data(), a.virials.data());
+        if (check) pairs_.check(l);
+        if (each) {
+            tersoff_virials<Real><<<g, kBlock>>>(n, x, b, pairs, t, bonds_.data(),
+                                                 bonds_.data() + plane, a.virials.data());
+            MDAPY_LAUNCHED();
+        }
         a.has_energies = energy;
         a.has_virials = virial || heat;
-        a.has_atomic_virials = (virial && atomic) || heat;
+        a.has_atomic_virials = each || heat;
     }
 
     double cutoff_;
     int elements_;
     Buffer<TersoffEntry<Real>> entries_;
     Buffer<unsigned char> same_;
-    Buffer<Real> order_, prefactor_;
     Buffer<Real4<Real>> derivative_;
-    Buffer<double> share_energy_, share_virial_, own_force_;
+    Buffer<Real> bonds_;
+    Buffer<double> own_force_;
     ShortPairs pairs_;
 };
 

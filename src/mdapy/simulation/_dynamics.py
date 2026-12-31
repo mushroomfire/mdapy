@@ -379,6 +379,12 @@ create_box {len(potential.elements)} box
         h = np.array([[lx, 0, 0], [xy, ly, 0], [xz, yz, lz]])
         moved = np.round((x - taken) @ np.linalg.inv(h)).astype(np.int64)
         self.__image = self.__image + (moved[:, [0, 2, 1]] if self.__swapped else moved)
+        # the flags as LAMMPS last had them, which go round after 2 IMGMAX boxes,
+        # 1024 where it is built without LAMMPS_BIGBIG, and when they were read
+        self.__flags = np.zeros((self.__n, 3), dtype=np.int64)
+        self.__flags_round = 2 * int(lmp.extract_setting("IMGMAX"))
+        self.__flags_time = self.__time()
+        self.__shortest = float(np.diag(h).min())
 
     # -- the LAMMPS instance --------------------------------------------
 
@@ -429,6 +435,20 @@ create_box {len(potential.elements)} box
     def step(self) -> int:
         return int(self.lammps.extract_global("ntimestep"))
 
+    def __count_images(self) -> np.ndarray:
+        """The boxes each atom has crossed: those counted before, and the change
+        of the flags of LAMMPS since, the shorter way round."""
+        lmp = self.lammps
+        flags = np.ctypeslib.as_array(lmp.gather_atoms("image", 0, 3))
+        flags = flags.reshape(self.__n, 3).astype(np.int64)
+        half = self.__flags_round // 2
+        crossed = (flags - self.__flags + half) % self.__flags_round - half
+        self.__image = self.__image + (
+            crossed[:, [0, 2, 1]] if self.__swapped else crossed
+        )
+        self.__flags, self.__flags_time = flags, self.__time()
+        return self.__image
+
     @property
     def system(self) -> System:
         lmp = self.lammps
@@ -436,15 +456,14 @@ create_box {len(potential.elements)} box
         r = self.__rotation
         x = np.ctypeslib.as_array(lmp.gather_atoms("x", 1, 3)).reshape(n, 3)
         v = np.ctypeslib.as_array(lmp.gather_atoms("v", 1, 3)).reshape(n, 3)
-        image = np.ctypeslib.as_array(lmp.gather_atoms("image", 0, 3)).reshape(n, 3)
+        image = self.__count_images()
         low, _, xy, yz, xz, _, _ = lmp.extract_box()
         lx, ly, lz = (lmp.get_thermo(k) for k in ("lx", "ly", "lz"))
         matrix = np.array([[lx, 0, 0], [xy, ly, 0], [xz, yz, lz]]) @ r.T
         origin = (np.asarray(low) + self.__lo) @ r.T
         pbc = self.__pbc
         if self.__swapped:
-            matrix, image = matrix[[0, 2, 1]], image[:, [0, 2, 1]]
-        image = image + self.__image
+            matrix = matrix[[0, 2, 1]]
         table = self.__table.with_columns(
             pl.Series(
                 "positions", (x + self.__lo) @ r.T, dtype=pl.Array(pl.Float64, 3)
@@ -631,6 +650,11 @@ create_box {len(potential.elements)} box
             f"run {count} start {self.__start} stop {self.__start + self.__steps} "
             f"pre no post no"
         )
+        # before an atom of 1000 Å/ps has crossed a quarter of the boxes the flags hold
+        if (self.__time() - self.__flags_time) * 1000.0 > (
+            self.__shortest * self.__flags_round / 4
+        ):
+            self.__count_images()
 
     @property
     def electron_temperatures(self) -> np.ndarray | None:

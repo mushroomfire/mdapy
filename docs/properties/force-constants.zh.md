@@ -189,6 +189,7 @@ combined.phonons().frequencies([0.5, 0.5, 0.5])
 | `phonons()` | `Phonons` | 由二阶力常数得到的[声子](phonons.md#results) |
 | `with_second(other)` | `ForceConstants` | 三阶和四阶不变，二阶换成 `other` 的，后者是同一晶胞的 `ForceConstants` 或 `Phonons` |
 | `write(path, *, full=False)` | | 把二阶力常数写成 phonopy 的 `FORCE_CONSTANTS` 文件 |
+| `write_third(path)` | | 把三阶力常数写成 ShengBTE 的 [`FORCE_CONSTANTS_3RD`](#force_constants_3rd) 文件 |
 
 **怎样理解 `error`。** 它是力常数不能解释的那部分力的大小，除以全部力的大小。不能解释的部分包括非谐力和计算器的噪声。在上面的示例中，一个原子移动 0.01 Å 时它小于 1 %，随机位移为 0.03 Å 时为 4 %。误差为百分之几的二阶拟合仍然可以给出很好的力常数，因为力的三次项在向前和向后的位移中相同，在拟合中抵消，但在误差中不抵消。
 
@@ -233,6 +234,22 @@ back.phonons().frequencies([0.5, 0.5, 0.5])
 
 **格式。** 第一行是行数和列数；两者相等时只有一个数。之后每四行为一块，对应一对原子。每块的第一行给出两个原子的编号，从 1 开始；另外三行是 3 × 3 的力常数。读取时，MDAPY 与 phonopy 一样只使用第一个原子的编号，因为第二个原子可由块的顺序得到。原子按 phonopy 的顺序排列：先是晶胞中第一个原子的所有副本，然后是第二个原子的所有副本，依此类推。在各副本之间，晶胞沿第一个矢量变化最快。
 
+## FORCE_CONSTANTS_3RD 文件 { #force_constants_3rd }
+
+[ShengBTE](https://bitbucket.org/sousaw/shengbte) 由三声子散射计算热导率，与 [`thermal_conductivity`](thermal-conductivity.md) 相同。它从 `FORCE_CONSTANTS_3RD` 文件读取三阶力常数。`write_third` 写这种文件，`read_third_order(path, cell, supercell)` 读取它，其他程序写出的文件也可以读：
+
+```python
+from mdapy.properties.phonons import ForceConstants, read_third_order
+
+both.write_third("FORCE_CONSTANTS_3RD")
+third = read_third_order("FORCE_CONSTANTS_3RD", cell, both.supercell)
+again = ForceConstants(cell, both.supercell, both.second, third)
+```
+
+`cell` 必须是该计算所用的晶胞，原子的顺序也要相同。超胞由你选择，但要足够大：每组中的原子到第一个原子的距离，必须小于它的周期副本到第一个原子的距离。ShengBTE 所用的二阶力常数文件 `FORCE_CONSTANTS_2ND` 就是 [phonopy 的格式](#phonopys-force_constants)。
+
+**格式。** 第一行是三原子组的组数。每组为一块，以一个空行开头，接着是从 1 开始的编号。随后两行是第二和第三个原子所在晶胞的笛卡尔坐标，以第一个原子的晶胞为原点，单位 Å。再下一行是三个原子的编号，从 1 开始。最后是 27 行，每行有三个笛卡尔轴（1 到 3）和单位为 eV/Å³ 的力常数，最后一个轴变化最快。
+
 ## FORCE_CONSTANTS_4TH 文件 { #force_constants_4th }
 
 [FourPhonon](https://github.com/FourPhonon/FourPhonon) 是 ShengBTE 的扩展，用来计算四声子散射（[Han 等 2022](../reference/references.md#han2022)）。它从 `FORCE_CONSTANTS_4TH` 文件读取四阶力常数。`FourthOrder.write` 写这种文件，`read_fourth_order(path, cell)` 读取它：
@@ -268,6 +285,8 @@ back = read_fourth_order("FORCE_CONSTANTS_4TH", cell)  # 一个 FourthOrder
 
 如果文件的格式不对，或其中有超胞所没有的原子，`read_force_constants` 抛出 `FileFormatError`。如果文件的原子数不同，或晶胞中某个原子的力常数缺失，又不能由晶体的平移得到，它抛出 `InvalidParameter`。
 
+没有三阶力常数时，`write_third` 抛出 `InvalidParameter`。如果文件的格式不对，`read_third_order` 抛出 `FileFormatError`。以下情况它抛出 `InvalidParameter`：文件中有晶胞所没有的原子，其中的晶胞位置与 `cell` 的晶格不符，超胞对文件中的原子组来说太小，或数组会超过 2 GB。
+
 如果文件的格式不对，`read_fourth_order` 抛出 `FileFormatError`。如果文件中有晶胞所没有的原子，或其中的晶胞位置与 `cell` 的晶格不符，它抛出 `InvalidParameter`。
 
 ## 定义 { #definition }
@@ -299,4 +318,4 @@ $$
 - [Han 等 (2022)](../reference/references.md#han2022) 介绍 FourPhonon 和四声子散射。
 - phonopy 文档中的 [`FORCE_CONSTANTS` 格式](https://phonopy.github.io/phonopy/input-files.html#format-of-force-constants)。
 
-<!-- translated from c66cb7f6246a -->
+<!-- translated from b2493ec5aead -->

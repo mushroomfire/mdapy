@@ -276,14 +276,15 @@ plugins:
             Bond stiffness: 键刚度
             Phonons at finite temperature: 有限温度下的声子
             Self-consistent phonons: 自洽声子
+            Thermal conductivity and viscosity: 热导率与粘度
             Line shapes of phonons: 声子的线形
             Free energy curvature: 自由能曲率
-            Thermal conductivity: 热导率
             From phonons: 由声子计算
             Masses, boundaries, full solution: 质量、边界与完整求解
             Green–Kubo: Green–Kubo
             HNEMD: HNEMD
             NEMD: NEMD
+            Viscosity of liquids: 液体的粘度
             Thermodynamics: 热力学
             Quasi-harmonic approximation: 准谐近似
             Free energy: 自由能
@@ -879,14 +880,15 @@ nav:
           - Bond stiffness: properties/bond-stiffness.md
           - Phonons at finite temperature: properties/thermal-phonons.md
           - Self-consistent phonons: properties/self-consistent-phonons.md
+      - Thermal conductivity and viscosity:
           - Line shapes of phonons: properties/phonon-line-shapes.md
           - Free energy curvature: properties/free-energy-curvature.md
-      - Thermal conductivity:
           - From phonons: properties/thermal-conductivity.md
           - Masses, boundaries, full solution: properties/heat-transport.md
           - Green–Kubo: properties/green-kubo.md
           - HNEMD: properties/hnemd.md
           - NEMD: properties/nemd.md
+          - Viscosity of liquids: properties/viscosity.md
       - Thermodynamics:
           - Quasi-harmonic approximation: properties/quasi-harmonic.md
           - Free energy: properties/free-energy.md

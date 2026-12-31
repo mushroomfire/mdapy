@@ -12,6 +12,7 @@ import pytest
 from mdapy.analysis import CoordinationNumber
 from mdapy.build import add_vacancies, build_crystal
 from mdapy.calculators import EAM, _gpu
+from mdapy.properties.transport import vineyard_rate
 from mdapy.simulation import find_events, kinetic_monte_carlo
 
 cuda = _gpu.module()
@@ -69,8 +70,15 @@ def test_a_walk_on_the_gpu():
             CoordinationNumber(cutoff=3.0).compute(state).coordination < 12
         ),
         max_searches=3,
+        prefactor="vineyard",
     )
     # every state a vacancy: the same energy, over a hop of the same barrier
     assert len(walk.catalogs) >= 2
     np.testing.assert_allclose(walk.energies, walk.energies[0], atol=1e-3)
     np.testing.assert_allclose(walk.barriers, 0.5505, atol=2e-3)
+    # the first state alone is searched, and the prefactors of its hops, from
+    # differences of the forces in double precision, are those of the whole cell
+    first = walk.catalogs[0]
+    assert all(c.searches == 0 for c in walk.catalogs[1:])
+    exact = vineyard_rate(first.system, first.saddles[0], EAM.zhou(["Cu"]))
+    assert first.events["prefactor"][0] == pytest.approx(exact.prefactor, rel=1e-3)

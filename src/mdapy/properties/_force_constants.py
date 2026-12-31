@@ -15,6 +15,7 @@ from numpy.typing import ArrayLike
 
 from mdapy._core import neighbor as _search
 from mdapy.analysis._symmetry import _different, _symmetry
+from mdapy.core.box import Box
 from mdapy.core.system import System
 from mdapy.errors import FileFormatError, InvalidParameter
 from mdapy.properties._clusters import (
@@ -27,7 +28,7 @@ from mdapy.properties._clusters import (
     _pair_images,
     _pair_table,
 )
-from mdapy.properties._fourth_order import FourthOrder
+from mdapy.properties._fourth_order import _WHOLE, FourthOrder
 from mdapy.properties._phonons import (
     Phonons,
     _cell_of,
@@ -51,6 +52,11 @@ _MEMORY = 2e9
 # singular values of a fit below this fraction of the largest are zero: far
 # above rounding, far below those of displacements that determine the fit
 _RANK = 1e-10
+# the numbers of a block of a FORCE_CONSTANTS_3RD: its index, the places of two
+# cells, three atoms, and 27 force constants with their three axes
+_NUMBERS = 1 + 6 + 3 + 27 * 4
+# the axes of the components of a flat third order tensor, counted from 1
+_AXES = np.stack(np.unravel_index(np.arange(27), (3, 3, 3)), -1) + 1
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -310,6 +316,60 @@ class ForceConstants:
         with open(path, "w") as f:
             f.write("\n".join(lines) + "\n")
 
+    def write_third(self, path: str | os.PathLike) -> None:
+        """Writes the third order force constants in the format of the
+        FORCE_CONSTANTS_3RD of ShengBTE, those of three atoms that are not all
+        zero, the second and the third atom at their places nearest to the
+        first.
+
+        Parameters
+        ----------
+        path : str or path-like
+            The file.
+
+        Raises
+        ------
+        InvalidParameter
+            If there are no third order force constants.
+        """
+        if self.third is None:
+            raise InvalidParameter("there are no third order force constants to write")
+        n, vectors = len(self.cell), self.cell.box.matrix
+        (a, b, c), cell_b, cell_c = _third_places(self)
+        axes = "\n".join(" ".join(map(str, row)) + " %23.16e" for row in _AXES.tolist())
+        place = " ".join(["%.16e"] * 3)
+        block = f"\n%d\n{place}\n{place}\n%d %d %d\n{axes}\n"
+        places = np.hstack([cell_b @ vectors, cell_c @ vectors])
+        atoms = np.column_stack([a, b % n, c % n]) + 1
+        with open(path, "w") as f:
+            f.write(f"{len(a)}\n")
+            for i in range(len(a)):
+                values = self.third[a[i], b[i], c[i]].ravel().tolist()
+                f.write(
+                    block % (i + 1, *places[i].tolist(), *atoms[i].tolist(), *values)
+                )
+
+
+def _third_places(
+    constants: ForceConstants,
+) -> tuple[tuple[np.ndarray, ...], np.ndarray, np.ndarray]:
+    """The sets of three atoms whose third order force constants are not zero:
+    the atom of the cell and the two of the supercell, and (T, 3) each the
+    lattice vectors from the cell of the first to those of the other two, in
+    units of the cell, at their places nearest to the first."""
+    cell, n = constants.cell, len(constants.cell)
+    big = _supercell(cell, constants.supercell)
+    a, b, c = np.nonzero((constants.third != 0).any(axis=(3, 4, 5)))
+    positions = big["positions"]
+    to_cell = np.linalg.inv(cell.box.matrix)
+
+    def cells(other: np.ndarray) -> np.ndarray:
+        apart = big.box.minimum_image(positions[other] - positions[a])
+        inside = positions[other % n] - positions[a]
+        return np.round((apart - inside) @ to_cell).astype(np.int64)
+
+    return (a, b, c), cells(b), cells(c)
+
 
 def _same_cell(a: System, b: System) -> bool:
     """Whether two cells have the same vectors and atoms, to the digits of a
@@ -469,6 +529,92 @@ def read_force_constants(
                 f"of an atom that a translation of the crystal takes to it"
             )
     return ForceConstants(cell, matrix, second)
+
+
+def read_third_order(
+    path: str | os.PathLike, cell: System, supercell: int | ArrayLike
+) -> np.ndarray:
+    """Third order force constants from a file in the format of the
+    FORCE_CONSTANTS_3RD of ShengBTE.
+
+    Parameters
+    ----------
+    path : str or path-like
+        The file, in Å and eV/Å³.
+    cell : System
+        The cell of the crystal of the file, its atoms in its order.
+    supercell : int32 or array_like
+        Repeats of the cell along its vectors, one or three, or a (3, 3)
+        integer matrix whose rows times the vectors of the cell are the
+        vectors of the supercell: one in which each atom of a set of three is
+        nearer to the first than its periodic copies.
+
+    Returns
+    -------
+    numpy.ndarray
+        (n, n S, n S, 3, 3, 3) float64 force constants in eV/Å³ of the atoms
+        of the cell with two atoms of the supercell, the third of
+        ``ForceConstants``.
+
+    Raises
+    ------
+    FileFormatError
+        If the file is not in that format.
+    InvalidParameter
+        If the file names an atom that the cell does not have, or a cell that
+        is not a whole number of cells away, if the supercell is too small for
+        the sets of the file, or if the array would take more than 2 GB.
+    """
+    try:
+        with open(path) as f:
+            blocks = int(f.readline())
+            numbers = np.fromfile(f, sep=" ", count=blocks * _NUMBERS)
+        if blocks < 0 or len(numbers) != blocks * _NUMBERS:
+            raise ValueError
+    except ValueError:
+        raise FileFormatError("not a FORCE_CONSTANTS_3RD", str(path)) from None
+    numbers = numbers.reshape(blocks, _NUMBERS)
+    lines, atoms = numbers[:, 10:].reshape(blocks, 27, 4), numbers[:, 7:10]
+    if (lines[:, :, :3] != _AXES).any() or (atoms != np.round(atoms)).any():
+        raise FileFormatError("not a FORCE_CONSTANTS_3RD", str(path))
+    atoms = atoms.astype(np.int64) - 1
+    n, matrix = len(cell), _matrix(cell, supercell)
+    if blocks and not ((atoms >= 0) & (atoms < n)).all():
+        raise InvalidParameter(
+            f"the atoms of the file must be from 1 to {n}, those of the cell"
+        )
+    places = numbers[:, 1:7].reshape(blocks, 2, 3) @ np.linalg.inv(cell.box.matrix)
+    cells = np.round(places).astype(np.int64)
+    if np.abs(places - cells).max(initial=0.0) > _WHOLE:
+        raise InvalidParameter(
+            "the cells of the file are not whole numbers of cells away: it is of "
+            "another cell"
+        )
+    count = n * round(np.linalg.det(matrix))
+    if n * count * count * 27 * 8 > _MEMORY:
+        raise InvalidParameter(
+            f"third order force constants of a supercell of {count} atoms take "
+            f"{n * count * count * 27 * 8 / 1e9:.0f} GB: too many"
+        )
+    positions = cell["positions"]
+    apart = cells @ cell.box.matrix + positions[atoms[:, 1:]] - positions[atoms[:, :1]]
+    box = Box(matrix @ cell.box.matrix, pbc=cell.box.pbc)
+    nearest = box.minimum_image(apart.reshape(-1, 3)).reshape(apart.shape)
+    if (
+        np.linalg.norm(apart, axis=2) > np.linalg.norm(nearest, axis=2) + _TOLERANCE
+    ).any():
+        raise InvalidParameter(
+            "an atom of the file is farther from the first than its copy in the "
+            "next supercell: the supercell is too small"
+        )
+    others = _cell_of(cells, matrix) * n + atoms[:, 1:]
+    third = np.zeros((n, count, count, 3, 3, 3))
+    np.add.at(
+        third,
+        (atoms[:, 0], others[:, 0], others[:, 1]),
+        lines[:, :, 3].reshape(blocks, 3, 3, 3),
+    )
+    return third
 
 
 def displaced_supercells(

@@ -180,7 +180,9 @@ def test_coordinates_in_order_of_preference(tmp_path):
         ),
     )
     assert unwrapped.table["positions"].to_list()[0] == [6.5, 0.0, 1.0]
-    assert unwrapped.table.columns == ["id", "type", "positions", "ix", "iy", "iz"]
+    columns = ["id", "type", "positions", "image", "ix", "iy", "iz"]
+    assert unwrapped.table.columns == columns
+    assert not unwrapped["image"].any()
     assert unwrapped["ix"].tolist() == [1, 0]  # held by the positions
 
 
@@ -571,30 +573,41 @@ def test_restricted_option_for_left_handed_boxes_without_images(tmp_path):
 
 
 @pytest.mark.parametrize("names", ["xu yu zu", "xsu ysu zsu"])
-def test_unwrapped_coordinates_hold_the_images(tmp_path, names):
-    """An atom that moves 2 Å per frame in a box of 5 Å: the image flags beside
-    unwrapped coordinates are no image column, which would count them twice."""
-    x = 0.5 + 2.0 * np.arange(6)
+@pytest.mark.parametrize("flags", ["", " ix iy iz"])
+@pytest.mark.parametrize("step", [2.0, 7.0])
+def test_unwrapped_coordinates_hold_the_images(tmp_path, names, flags, step):
+    """An atom that moves 2 or 7 Å per frame in a box of 5 Å: the image column of
+    unwrapped coordinates is zero, so that the flags beside them do not count twice
+    and no step is taken for one to the nearest image."""
+    x = 0.5 + step * np.arange(6)
+    images = np.floor(x / 5).astype(int)
     scale = 5.0 if "s" in names else 1.0
     frames = "".join(
         f"ITEM: TIMESTEP\n{t}\nITEM: NUMBER OF ATOMS\n1\n"
         "ITEM: BOX BOUNDS pp pp pp\n0 5\n0 5\n0 5\n"
-        f"ITEM: ATOMS id type {names} ix iy iz\n1 1 {v / scale} 0 0 {int(v // 5)} 0 0\n"
+        f"ITEM: ATOMS id type {names}{flags}\n1 1 {v / scale} 0 0"
+        f"{f' {images[t]} 0 0' if flags else ''}\n"
         for t, v in enumerate(x)
     )
     (tmp_path / "u.dump").write_text(frames)
     trajectory = mdapy.io.read_trajectory(tmp_path / "u.dump")
-    # written again they are xu yu zu, so that they are read the same
+    # written again they are xu yu zu where the flags tell so, and read the same
     mdapy.io.write(tmp_path / "again.dump", trajectory)
-    assert "type xu yu zu ix iy iz\n" in (tmp_path / "again.dump").read_text()
+    header = f"type {'xu yu zu' if flags else 'x y z'} ix iy iz\n"
+    assert (tmp_path / "again.dump").read_text().count(header) == 6
     for path in ("u.dump", "again.dump"):
         frames = mdapy.io.read_trajectory(tmp_path / path)
-        assert "image" not in frames[0].table.columns
+        assert not any(f["image"].any() for f in frames)
         np.testing.assert_allclose([f["positions"][0, 0] for f in frames], x)
-        assert [f["ix"][0] for f in frames] == [0, 0, 0, 1, 1, 2]
+        if flags:
+            assert [f["ix"][0] for f in frames] == images.tolist()
         for unwrap in (True, False):
             msd = mdapy.analysis.MeanSquaredDisplacement(unwrap=unwrap).compute(frames)
-            np.testing.assert_allclose(msd.msd, (2.0 * np.arange(6)) ** 2)
+            np.testing.assert_allclose(msd.msd, (step * np.arange(6)) ** 2)
+    # wrapped, the image column counts and the plain flags go
+    wrapped = mdapy.transform.wrap(frames[-1])
+    back = mdapy.io.read(round_trip(tmp_path, wrapped))
+    assert back["image"][0, 0] == images[-1] and "ix" not in back.table.columns
 
 
 def test_the_wrapped_coordinates_keep_their_image_flags(tmp_path):

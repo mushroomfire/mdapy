@@ -213,7 +213,7 @@ torch._inductor.aoti_compile_and_package(
 
 ## 错误 { #errors }
 
-没有安装 PyTorch 时，`Torch` 抛出 `ImportError`；文件不存在时抛出 `FileNotFoundError`；文件不是包时抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)。下面几种情况抛出 `InvalidParameter`：
+没有安装 PyTorch 时，`Torch` 抛出 `ImportError`；文件不存在时抛出 `FileNotFoundError`，这个异常同时也是 `InvalidParameter`；文件不是包时抛出 [`FileFormatError`](../../reference/api/utilities.md#mdapy.errors.FileFormatError)。下面几种情况抛出 `InvalidParameter`：
 
 - 模型没有 `elements` 或 `cutoff`，你也没有传入；
 - `device` 与编译包时指定的设备不同；
@@ -226,4 +226,4 @@ torch._inductor.aoti_compile_and_package(
 - 模型不是磁性模型，却要求计算 `mforces`；
 - 模型返回的结果个数不对，或者形状不对。
 
-<!-- translated from b759d1ac2736 -->
+<!-- translated from 932860cbe214 -->

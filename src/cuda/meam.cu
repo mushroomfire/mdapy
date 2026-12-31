@@ -794,7 +794,7 @@ public:
         const unsigned g = blocks(n);
         // the pairs within the radius of the neighbors needed: those within
         // rc, and every atom that can screen one
-        pairs_.build(l, x, b, static_cast<Real>(p_.cutoff * p_.cutoff));
+        pairs_.build(l, x, b, p_.cutoff);
         const std::int32_t* idx = pairs_.indices();
         const std::int32_t* cnt = pairs_.counts();
         const std::int32_t* reverse = pairs_.reverse();
@@ -836,9 +836,8 @@ public:
             else force(meam_force<Real, false, false, false>);
         }
         MDAPY_LAUNCHED();
-        gather<Real>(n, plane, pairs_, derivative_.data(), nullptr, share_virial_.data(),
-                     own_force_.data(), true, false, virial, atomic, a.forces.data(),
-                     a.energies.data(), a.virials.data());
+        gather<Real>(n, plane, pairs_, derivative_.data(), share_virial_.data(), own_force_.data(),
+                     virial && atomic, a.forces.data(), a.virials.data());
         a.has_energies = energy;
         a.has_virials = virial;
         a.has_atomic_virials = virial && atomic;

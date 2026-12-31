@@ -34,6 +34,8 @@
 
 ::: mdapy.properties.phonons.read_force_constants
 
+::: mdapy.properties.phonons.read_third_order
+
 ::: mdapy.properties.phonons.FourthOrder
 
 ::: mdapy.properties.phonons.read_fourth_order

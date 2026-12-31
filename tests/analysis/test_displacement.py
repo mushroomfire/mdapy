@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 import mdapy
-from mdapy.analysis import AtomicDisplacement
-from mdapy.errors import InvalidParameter
+from mdapy.analysis import AtomicDisplacement, AtomicStrain
+from mdapy.errors import InvalidParameter, MissingProperty
 
 
 def pair(seed=0, n=50):
@@ -82,6 +82,11 @@ def test_errors():
     stranger = current.with_columns(id=current["id"] + 1000)
     with pytest.raises(InvalidParameter, match="not in the reference"):
         AtomicDisplacement(reference).compute(stranger)
+    # the same error as of every analysis with a reference
+    with pytest.raises(MissingProperty, match="atom 1001 is not in the reference"):
+        AtomicDisplacement(reference).compute(stranger)
+    with pytest.raises(InvalidParameter, match="atom 1001 is not in the reference"):
+        AtomicStrain(reference, 3.0).compute(stranger)
     twice = np.array(reference["id"])
     twice[1] = twice[0]
     with pytest.raises(InvalidParameter, match="the reference has repeated ids"):
@@ -90,7 +95,7 @@ def test_errors():
         AtomicDisplacement(reference).compute(
             current.with_columns(id=np.full(len(current), current["id"][0]))
         )
-    with pytest.raises(InvalidParameter, match="no ids"):
+    with pytest.raises(InvalidParameter, match="without ids"):
         AtomicDisplacement(reference.drop("id")).compute(
             current.drop("id").gather([0, 1])
         )

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New: [atom probe tomography](../analysis/atom-probe.md) in `mdapy.analysis.atom_probe`. `cut_tip`
+  cuts a tip out of a crystal or an alloy, and `evaporate` lets its atoms leave in the order of their
+  fields and computes where the ions hit the detector, with `Lateral` or `RollUp` energies if you like.
+  `reconstruct` builds the volume back from these or from measured `DetectorHits`, and `degrade` applies
+  the loss and the noise of an instrument to any structure.
 - New: [`DFT`](../dft/dft.md) reads [local pseudopotentials](../dft/functionals.md#local-pseudopotentials)
   in ABINIT's format psp8, such as those of the BLPS library.
 - New: `mdapy.properties.defects.relax_dislocation` relaxes the [core of a dislocation with few

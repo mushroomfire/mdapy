@@ -126,11 +126,19 @@ def test_potential_and_field_of_a_spheroid():
 
 
 def test_charges_of_robins_equation():
-    """On a ball, whose potential Robin's equation holds well, the iteration of
-    Rolland et al. (2015) gives the same fields."""
+    """On a ball, where Robin's equation gives one potential inside, the iteration of
+    Rolland et al. (2015) gives the same pattern of fields and the same force on all
+    charges together.
+
+    The plain mean over the atoms is 5 % larger with Robin's charges at every size. That
+    is the roughness of a crystal surface: the lower atoms of a step carry more of the
+    charge there, and the factor falls to 1.0005 when the atoms are moved to one height.
+    Weighted with the charges, the mean is the force, which the potential and the
+    total charge fix: that ratio is 1.0045 here, and nears 1 as the ball grows.
+    """
     tip = ball(6)
     p = tip["positions"]
-    atoms, _, normal, field = dense(p, np.ones(len(p), bool))
+    atoms, charges, normal, field = dense(p, np.ones(len(p), bool))
     d, r = distances(p[atoms], p[atoms])
     kernel = np.einsum("ik,ijk->ij", normal, d) / r**3 / (2 * math.pi)
     q = np.ones(len(atoms)) / len(atoms)
@@ -144,10 +152,10 @@ def test_charges_of_robins_equation():
     ).remaining
     mine = left["surface_field"][atoms] * field.max()
     assert np.corrcoef(robin, mine)[0, 1] > 0.998
-    # up to a common factor of some percent, as the charges are discrete
     scale = (robin @ mine) / (mine @ mine)
-    assert scale == pytest.approx(1, abs=0.08)
     assert np.sqrt(np.mean((robin / scale - mine) ** 2)) < 0.02 * mine.mean()
+    force = np.average(mine, weights=charges)
+    assert np.average(robin, weights=q) == pytest.approx(force, rel=0.007)
 
 
 def test_field_has_the_symmetry_of_the_crystal():
@@ -363,32 +371,30 @@ def test_ions_that_fall_back_warn(monkeypatch):
 
 
 def test_map_shows_the_poles():
-    """Few ions come from the pole in the middle and from the zone lines through
-    it, and the map has the symmetry of the crystal."""
+    """Hardly any ion comes from the poles of the large terraces: along [012],
+    001 and both 111 lie where the crystal has them, with one compression."""
     tip = atom_probe.cut_tip(
-        build_crystal("fcc", A, elements="Al"), (0, 0, 1), 45, 75, shank_angle=1.5
+        build_crystal("fcc", A, elements="Al"), (0, 1, 2), 45, 75, shank_angle=1.5
     )
-    hits = atom_probe.evaporate(tip, {"Al": 1.9}, 9000)
-    late = hits[np.arange(len(hits)) > 2000]
-    d = late.direction[late.detected]
+    hits = atom_probe.evaporate(tip, {"Al": 1.9}, 8000)
+    d = hits.direction[(np.arange(len(hits)) > 1500) & hits.detected]
+    axes = np.array([[1, 0, 0], [0, 2, -1], [0, 1, 2]]) / [[1], [5**0.5], [5**0.5]]
+    edge = (d[:, 2] > math.cos(math.radians(43))).sum()
 
-    def density(axis, width=4.0):
-        """In a cone around an axis, over the mean within 40 degrees."""
-        near = (d @ axis > math.cos(math.radians(width))).sum()
-        mean = (d[:, 2] > math.cos(math.radians(40))).sum()
-        area = (1 - math.cos(math.radians(width))) / (1 - math.cos(math.radians(40)))
-        return near / (mean * area)
+    def density(hkl, width=4.0):
+        """In a cone around a pole, over the mean of the map."""
+        x, y, z = axes @ hkl / np.linalg.norm(hkl)
+        pole = np.array([x, y, z + 0.2])
+        near = (d @ pole > math.cos(math.radians(width)) * np.linalg.norm(pole)).sum()
+        area = (1 - math.cos(math.radians(width))) / (1 - math.cos(math.radians(43)))
+        return near / (edge * area)
 
-    assert density(np.array([0, 0, 1.0])) < 0.5
-    # fourfold, the map is as full along x as along y, and along both diagonals
-    phi = np.degrees(np.arctan2(d[:, 1], d[:, 0])) % 90
-    halves = np.histogram(phi, bins=[0, 45, 90])[0]
-    assert abs(halves[0] - halves[1]) < 5 * math.sqrt(halves.sum())
-    # the zone lines through the middle, along <110>, are dark
-    off = np.degrees(np.arccos(d[:, 2]))
-    ring = (off > 10) & (off < 35)
-    on_line = (np.abs(phi[ring] - 45) < 5).mean() / (10 / 90)
-    assert on_line < 0.8
+    for hkl in ((0, 0, 1), (1, 1, 1), (-1, 1, 1)):
+        assert density(hkl) < 0.35
+    assert density((0, 1, 2)) > 1
+    # the crystal has a mirror plane across [100]
+    left, right = (d[:, 0] < -0.01).sum(), (d[:, 0] > 0.01).sum()
+    assert abs(left - right) < 0.03 * len(d)
 
 
 # ---- what evaporate takes --------------------------------------------------------

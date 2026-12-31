@@ -33,6 +33,7 @@
 #include "calculators/mirap.h"
 #include "cuda/mirap_terms.cuh"
 #include "cuda/swap.cuh"
+#include "cuda/vendor_products.cuh"
 
 namespace mdapy::cuda {
 
@@ -943,6 +944,21 @@ private:
         MDAPY_LAUNCHED();
     }
 
+    template <class Load, class Store>
+    void product(std::int64_t rows, std::int64_t pitch, int columns, int depth, const double* a,
+                 const double* b, Load load, Store store) {
+#if defined(MDAPY_GPU_HIP)
+        if (library_) {
+            // the same bits however the swaps are divided into batches
+            constexpr std::int64_t kBlockRows = 2048;
+            vendor_product(*library_, rows, pitch, columns, depth, a, b, load, store, parts_,
+                           kBlockRows);
+            return;
+        }
+#endif
+        cuda::product(rows, pitch, columns, depth, a, b, load, store);
+    }
+
     // The readout of the whole atoms, the net and the energies of all.
     void evaluate(const Group& g) {
         const MirapView& m = view_;
@@ -1001,6 +1017,10 @@ private:
     std::vector<Found> host_;
     std::vector<Placed> places_;
     Buffer<double> kept_;
+#if defined(MDAPY_GPU_HIP)
+    Buffer<double> parts_;  // of the products
+    std::unique_ptr<BlasLibrary> library_ = find_product_library();
+#endif
     Buffer<int> owner_, whole_;
     Buffer<Found> found_;
     Buffer<Placed> device_places_;
